@@ -14849,6 +14849,40 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
   });
+  stAdd('Grafik v1.7.20: Ultra brennt Licht ein (Rasenwellen, Randschatten, Baum- und Brueckenschatten), Fahrbahn neutral', () => {
+    const f = [];
+    // Kreisbahn (Radius 100) mit einem Baum am Rand und einem erhoehten Stueck (Bruecke) oben.
+    const pts = [], nrm = [];
+    for (let k = 0; k <= 96; k++) {
+      const a = k / 96 * 2 * Math.PI;
+      pts.push({ x: 100 * Math.cos(a), y: 100 * Math.sin(a), z: (k > 20 && k < 28) ? 12 : 0 });
+      nrm.push({ x: Math.cos(a), y: Math.sin(a) });
+    }
+    const baum = [0, 150, 30];
+    const L = vfUltraLichtMalen(pts, nrm, [baum], 512);
+    const c = L.cv.getContext('2d');
+    const wert = (x, z) => { const u = (x - L.b[0]) * L.b[2] * 512, v = (z - L.b[1]) * L.b[3] * 512; const d = c.getImageData(Math.floor(u), Math.floor(v), 1, 1).data; return d[0]; };
+    const strasse = wert(100, 0), rasenRand = wert(100 + TRACK_HALF_W + TRACK_KERB_W + 2.5, 0);
+    const S = [0.35, 0.9, 0.25], hk = baum[2] * 0.62;
+    const schatten = wert(baum[0] - S[0] / S[1] * hk, baum[1] - S[2] / S[1] * hk);
+    const a0 = 24 / 96 * 2 * Math.PI, bruecke = wert(100 * Math.cos(a0) - S[0] / S[1] * 12, 100 * Math.sin(a0) - S[2] / S[1] * 12);
+    if (Math.abs(strasse - VF_LM_NEUTRAL) > 3) f.push('Fahrbahn nicht neutral: ' + strasse);
+    if (!(rasenRand < VF_LM_NEUTRAL - 25)) f.push('kein Randschatten: ' + rasenRand);
+    if (!(schatten < 150)) f.push('kein Baumschatten: ' + schatten);
+    if (!(bruecke < 150)) f.push('kein Brueckenschatten: ' + bruecke);
+    // Rasenwellen: Werte weit weg von der Strecke streuen.
+    const proben = [];
+    for (let k = 0; k < 12; k++) proben.push(wert(-220 + k * 40, -230));
+    const spanne = Math.max(...proben) - Math.min(...proben);
+    if (!(spanne > 6)) f.push('keine Rasenwellen: ' + spanne);
+    // Eingebaut: Shader, Start der Fahrt, nur mit Ultra-Zugaben.
+    if (vfProgrammFlaeche.toString().indexOf('lmAn') < 0) f.push('Shader ohne Lichtbild');
+    if (virtuellStarten.toString().indexOf('vfUltraLichtBacken(') < 0) f.push('Start backt nicht');
+    if (vfFlaechenMalen.toString().indexOf('vfUltraAn()') < 0) f.push('ohne Wache');
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (gl) { try { vfProgrammFlaeche(gl, true); } catch (e) { f.push('Shader baut nicht: ' + e.message); } }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Fahrbahn ' + strasse + ', Rasenrand ' + rasenRand + ', Baumschatten ' + schatten + ', Bruecke ' + bruecke + ', Wellen ' + spanne };
+  });
   stAdd('Grafik v1.7.17: Ultra (Quality plus Rauch-Sprites, Reifenspuren, mehr Aufloesung), Wache nimmt es zuerst', () => {
     const f = [];
     const merk = localStorage.getItem(VF_GRAFIK_STORE), merkVF = { ultra: VF.ultra, wache: VF.wache, spuren: VF.spuren, x: VF.x, y: VF.y, h: VF.h, dyn: VF.dyn, dp: VF.dp, sl: VF.spurLetzt, hub: VF.hubschrauber, ar: VF.ar, mk: VF.marker };

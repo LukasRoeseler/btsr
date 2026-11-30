@@ -9,7 +9,7 @@
   //     beide Hinterraeder dunkle Streifen auf die Fahrbahn (Ringpuffer, VF_SPUR_MAX Abschnitte, die aeltesten fallen weg);
   //   - Aufloesung bis 2-fach auf dem Handy (Quality 1,5).
   // Die Bildraten-Wache (vfWacheMessen) nimmt die Ultra-Zugaben schon mit ihrer ersten Stufe weg.
-  // Offen (nicht in diesem Paket): eingebrannte Beleuchtung (Lightmap fuer Bahn und Boden).
+  // v1.7.20: dazu eingebranntes Licht (Lightmap fuer Bahn und Boden, vfUltraLichtBacken, unten).
   const VF_SPUR_MAX = 1600;
   function vfGrafikUltra() { return vfGrafik() === 'ultra'; }
   function vfUltraAn() { return !!(VF.ultra && vfWacheStufe() < 1 && !VF.ar && !VF.marker); }
@@ -150,4 +150,114 @@
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+  }
+
+  // ---- Eingebranntes Licht (v1.7.20, WIP) ----
+  // BESTELLT (Paket 7): "baked lighting (Lightmap fuer Bahn und Boden)". Einmal beim Start der Fahrt (nur Ultra) wird ein
+  // Lichtbild von oben gemalt, das der Flaechenshader (Quality-Programm, Einheit 3) mit der Farbe multipliziert:
+  //   - sanfte Helligkeitswellen auf dem Rasen (wie Wolken- und Bodenunterschiede), die Fahrbahn bleibt gleichmaessig;
+  //   - Kontaktschatten am aeusseren Rand der Strecke (Gras neben dem Randstreifen);
+  //   - Schatten der Baeume in Sonnenrichtung (Sonne 0,35/0,9/0,25 wie im Shader) und Dunkel am Stammfuss;
+  //   - Schatten von Bruecken (freie Strecken mit Hoehe) auf Boden und Fahrbahn darunter.
+  // Kodierung: Grauwert 204 = Faktor 1 (Shader: * 1,25), so kann das Bild auch leicht aufhellen. Schattenfarbe leicht
+  // blaeulich (Himmelslicht). Kosten je Bild: ein Texturzugriff; die Bildraten-Wache schaltet es mit Ultra ab.
+  const VF_LM_NEUTRAL = 204;
+  // Faktor f (0..1) als Farbe fuer 'multiply'; Schatten etwas blauer.
+  function vfLmFarbe(f) {
+    const k = Math.max(0, Math.min(1, f)), b = 1 + (1 - k) * 0.12;
+    return 'rgb(' + Math.round(255 * k) + ',' + Math.round(255 * Math.min(1, k * (1 + (1 - k) * 0.05))) + ',' + Math.round(255 * Math.min(1, k * b)) + ')';
+  }
+  // pts/nrm: Mittellinie, orte: Baeume [x, z, hoch], N: Kantenlaenge in Pixeln. Liefert { cv, b: [x0, z0, 1/groesse, 1/groesse] }.
+  function vfUltraLichtMalen(pts, nrm, orte, N) {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    pts.forEach((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.y); z1 = Math.max(z1, p.y); });
+    // Aufloesung fuer die Strecke: das Bild deckt die Strecke plus 160 Einheiten Rand (die Baeume stehen 140-820 weit weg;
+    // nur die nahen werfen hier Schatten, die fernen sieht man nur in der Ferne). Ausserhalb bleibt der Faktor 1 (Rand neutral).
+    x0 -= 160; z0 -= 160; x1 += 160; z1 += 160;
+    const gr = Math.max(x1 - x0, z1 - z0), px = N / gr;
+    const cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+    const c = cv.getContext('2d');
+    const welt = () => c.setTransform(px, 0, 0, px, -x0 * px, -z0 * px);
+    // 1. Grund: sanfte Wellen (kleines Rauschbild, weich hochgezogen).
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const R = document.createElement('canvas'); R.width = 24; R.height = 24;
+    const rc = R.getContext('2d'), rd = rc.createImageData(24, 24);
+    let saat = 991 + pts.length;
+    const zufall = () => { saat = (saat * 16807) % 2147483647; return (saat - 1) / 2147483646; };
+    for (let i = 0; i < 24 * 24; i++) { const v = Math.round(VF_LM_NEUTRAL + (zufall() - 0.5) * 52); rd.data.set([v, v, Math.min(255, v + 2), 255], i * 4); }
+    rc.putImageData(rd, 0, 0);
+    c.imageSmoothingEnabled = true;
+    c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')'; c.fillRect(0, 0, N, N);
+    if ('filter' in c) c.filter = 'blur(' + (N / 40).toFixed(0) + 'px)';
+    c.drawImage(R, -N / 24, -N / 24, N * 26 / 24, N * 26 / 24);
+    if ('filter' in c) c.filter = 'none';
+    welt();
+    const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
+    const dx = -S[0] / S[1], dz = -S[2] / S[1];   // Schattenversatz je Einheit Hoehe
+    const kante = (d) => pts.map((p, i) => [p.x + nrm[i].x * d, p.y + nrm[i].y * d]);
+    const aussen = TRACK_HALF_W + TRACK_KERB_W;
+    const L = kante(aussen), Rr = kante(-aussen);
+    const pfad = (P) => { P.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
+    const weich = (r) => { if ('filter' in c) c.filter = 'blur(' + Math.max(1, r * px).toFixed(1) + 'px)'; };
+    const scharf = () => { if ('filter' in c) c.filter = 'none'; };
+    // 2. Kontaktschatten am Aussenrand (auf dem Gras), dann die Strecke neutral darueber.
+    c.globalCompositeOperation = 'multiply';
+    weich(2.2);
+    c.strokeStyle = vfLmFarbe(0.66); c.lineWidth = 5; c.lineJoin = 'round';
+    c.beginPath(); pfad(L); c.stroke();
+    c.beginPath(); pfad(Rr); c.stroke();
+    scharf();
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')';
+    c.beginPath(); pfad(L); pfad(Rr); c.fill('evenodd');
+    // 3. Baeume: Dunkel am Stammfuss, Kronenschatten in Sonnenrichtung (laenglich), Stammschatten.
+    c.globalCompositeOperation = 'multiply';
+    for (const o of orte || []) {
+      const x = o[0], z = o[1], h = o[2], rk = h * 0.3, hk = h * 0.62;
+      if (x < x0 - 40 || x > x0 + gr + 40 || z < z0 - 40 || z > z0 + gr + 40) continue;
+      const fuss = c.createRadialGradient(x, z, 0, x, z, rk * 0.9);
+      fuss.addColorStop(0, vfLmFarbe(0.62)); fuss.addColorStop(1, vfLmFarbe(1));
+      c.fillStyle = fuss; c.beginPath(); c.arc(x, z, rk * 0.9, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = vfLmFarbe(0.7); c.lineWidth = Math.max(0.6, h * 0.05);
+      c.beginPath(); c.moveTo(x, z); c.lineTo(x + dx * h * 0.32, z + dz * h * 0.32); c.stroke();
+      const sx = x + dx * hk, sz = z + dz * hk, w = Math.atan2(dz, dx);
+      c.save(); c.translate(sx, sz); c.rotate(w); c.scale(sl / S[1], 1);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, rk);
+      g.addColorStop(0, vfLmFarbe(0.55)); g.addColorStop(0.65, vfLmFarbe(0.62)); g.addColorStop(1, vfLmFarbe(1));
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, rk, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+    // 4. Bruecken: erhoehte Abschnitte werfen ihren Schatten (Streckenbreite) versetzt auf den Grund.
+    weich(1.2);
+    c.fillStyle = vfLmFarbe(0.58);
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const za = pts[i].z || 0, zb = pts[i + 1].z || 0;
+      if (za < 0.5 && zb < 0.5) continue;
+      const ecke = (k, s, zz) => [pts[k].x + nrm[k].x * aussen * s + dx * zz, pts[k].y + nrm[k].y * aussen * s + dz * zz];
+      const a1 = ecke(i, 1, za), a2 = ecke(i, -1, za), b1 = ecke(i + 1, 1, zb), b2 = ecke(i + 1, -1, zb);
+      c.beginPath(); c.moveTo(a1[0], a1[1]); c.lineTo(b1[0], b1[1]); c.lineTo(b2[0], b2[1]); c.lineTo(a2[0], a2[1]); c.closePath(); c.fill();
+    }
+    scharf();
+    c.globalCompositeOperation = 'source-over';
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    return { cv, b: [x0, z0, 1 / gr, 1 / gr], px };
+  }
+  function vfUltraLichtBacken(gl, pts, nrm, orte) {
+    const N = navigator.maxTouchPoints > 0 ? 1024 : 2048;
+    const t0 = performance.now();
+    const L = vfUltraLichtMalen(pts, nrm, orte, N);
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    const flip = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, L.cv);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    log('Virtuell: Licht eingebrannt (' + N + ' px, ' + Math.round(performance.now() - t0) + ' ms).', 'info');
+    return { tex, b: L.b };
   }
