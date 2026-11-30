@@ -215,7 +215,7 @@
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
-        .filter((k) => !k.hidden);
+        .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {
         return kacheln.map((k) => ({
           text: (k.querySelector('b') || k).textContent.trim(),
@@ -911,6 +911,7 @@
     // v1.6.23 (Issue #7): Modus Virtuell - die Autos-Kachel zeigt das virtuelle Auto.
     const vfM = fahrModusVirtuell(), vfId = vfM && typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
     document.body.classList.toggle('fm-virtuell', vfM);
+    if (typeof optModusOrdnen === 'function') optModusOrdnen();   // v1.7.13: virtuelle Kacheln oben
     if (typeof chFahrtZeichnen === 'function') chFahrtZeichnen();   // v1.6.56: Umschalter auf der Challenge-Seite
     document.querySelectorAll('#fa-modus [data-fm]').forEach((b) => {
       const an = (b.dataset.fm === 'virtuell') === vfM;

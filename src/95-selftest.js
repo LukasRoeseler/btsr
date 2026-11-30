@@ -14834,6 +14834,10 @@
     if (j) {
       const liv = j.livree || {};
       if (liv.paint !== 'p992gt3r_ext_carpaint_inst.jpg') f.push('paint ' + liv.paint);
+      // v1.7.13: neutrale Grundtextur fuer Lackfarben (hell genug fuer die Kappe des Shaders) und ihre Verwendung.
+      if (liv.neutral !== 'p992gt3r_livree_neutral.jpg') f.push('keine neutrale Grundtextur');
+      else { try { const r = await fetch('img/autos/p992gt3r/' + liv.neutral, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push('neutral ' + r.status); } catch (e) { f.push('neutral fehlt'); } }
+      if (vfModellZeichnen.toString().indexOf('M.livreeTex.__neutral') < 0) f.push('Lackfarbe nutzt die neutrale Textur nicht');
       const ids = (liv.list || []).map((x) => x.id).join(',');
       if (ids !== reg) f.push('auto.json list ' + ids);
       for (const x of (liv.list || [])) {
@@ -14844,6 +14848,72 @@
       if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  stAdd('Optionen v1.7.13: Ansicht Einfach/Erweitert, Schnell-Einstellung, Suche, Setup, Zuruecksetzen, Gruppen', () => {
+    const f = [];
+    for (const id of ['opt-setup', 'opt-suche', 'opt-schnell', 'opt-gruppe-fahren', 'opt-gruppe-ton', 'opt-gruppe-virtuell', 'opt-gruppe-geraete', 'opt-gruppe-hilfe']) if (!$(id)) f.push(id + ' fehlt');
+    if (document.querySelectorAll('#opt-schnell [data-schnell]').length !== 4) f.push('nicht 4 Schnell-Einstellungen');
+    if ($('opt-gruppe-fahren') && !$('opt-gruppe-fahren').querySelector('[data-tab="control"]')) f.push('Renneinstellungen nicht bei Fahren');
+    // Sichern, was der Test anfasst.
+    const ls = (k) => localStorage.getItem(k);
+    const keys = [OPT_STUFE_STORE, 'omegasim-vf-schaltung', 'omegasim-opt-schnell', PRESET_ZULETZT_STORE];
+    const merkLs = keys.map((k) => [k, ls(k)]);
+    const werte = [];
+    document.querySelectorAll('#tab-options .opt-row input[id], #tab-options .opt-row select[id], #tab-control .opt-row input[id], #tab-control .opt-row select[id]').forEach((el) => {
+      if (el.type === 'file' || el.type === 'button' || el.type === 'search') return;
+      werte.push([el.id, el.type === 'checkbox' ? el.checked : el.value]);
+    });
+    try {
+      optStufeSetzen('einfach');
+      if (!document.body.classList.contains('opt-einfach')) f.push('Einfach setzt keine Klasse');
+      const kg = document.querySelector('#sub-home-options [data-sub="opt-ghosts"]');
+      if (!kg || !kg.classList.contains('opt-erw')) f.push('NPC-Kachel nicht fuer Erweitert markiert');
+      const zeile = (id) => $(id) && $(id).closest('.opt-row');
+      if (!zeile('setting-tyre-mix') || !zeile('setting-tyre-mix').classList.contains('opt-erw')) f.push('WIP-Zeile nicht ausgeblendet');
+      if (!zeile('setting-grip') || zeile('setting-grip').classList.contains('opt-erw')) f.push('wichtige Zeile ausgeblendet');
+      if (!$('sub-opt-feel').querySelector(':scope > .opt-alle-knopf')) f.push('kein Knopf Alle Optionen');
+      if (!$('sub-opt-feel').querySelector(':scope > .opt-reset-knopf')) f.push('kein Knopf Seite zuruecksetzen');
+      optStufeSetzen('erweitert');
+      if (document.body.classList.contains('opt-einfach')) f.push('Erweitert laesst Einfach stehen');
+      // Suche.
+      const tr = optSuchen('reifengrip');
+      if (!tr.length || tr[0].r !== zeile('setting-grip')) f.push('Suche findet Reifengrip nicht');
+      if (optSuchen('xyzunsinn').length) f.push('Suche findet Unsinn');
+      // Geaendert-Punkt und Zuruecksetzen.
+      const g = $('setting-grip'), w = g.defaultValue;
+      presetSet('setting-grip', +w === 0.8 ? 0.9 : 0.8);
+      optGeaendertMarkieren($('sub-opt-feel'));
+      if (!zeile('setting-grip').classList.contains('opt-geaendert')) f.push('kein Punkt bei geaendertem Wert');
+      optSeiteZuruecksetzen($('sub-opt-feel'));
+      if (+g.value !== +w || zeile('setting-grip').classList.contains('opt-geaendert')) f.push('Zuruecksetzen wirkt nicht: ' + g.value);
+      // Schnell-Einstellung Einfach.
+      optSchnellAnwenden('einfach');
+      if (+$('setting-fuel-drain').value !== 0 || +$('setting-tyres').value !== 0 || $('setting-announce').checked || !$('setting-autoshift').checked
+          || $('setting-crash-schaden').checked || $('amb-enable').checked) f.push('Schnell Einfach setzt nicht alles');
+      if (!$('setting-announce-pit').checked || !$('setting-announce-battery').checked) f.push('Box/Akku-Ansage aus');
+      if (optStufe() !== 'einfach') f.push('Schnell Einfach setzt die Ansicht nicht');
+      optSchnellAnwenden('simulation');
+      if (+$('setting-tyres').value !== 1 || !$('setting-crash-schaden').checked || $('setting-autoshift').checked || ls('omegasim-vf-schaltung') !== 'manuell') f.push('Simulation');
+      optSchnellAnwenden('party');
+      if ($('race-mode').value !== 'laps' || +$('race-limit').value !== 5) f.push('Party: kein kurzes Rennen');
+      // Setup.
+      const wahl = OPT_SETUP.map((x) => x.wahl[1][1]);
+      optSetupAnwenden(wahl);
+      if ($('setting-announce').checked || $('amb-enable').checked || +$('setting-fuel-drain').value !== 0 || $('setting-autoshift').checked) f.push('Setup wendet nicht an');
+      // Gruppen: echt steht Virtuell nach Ton.
+      if (!fahrModusVirtuell()) { optModusOrdnen(); if ($('opt-gruppe-ton').nextElementSibling !== $('opt-gruppe-virtuell')) f.push('Virtuell nicht nach Ton'); }
+    } finally {
+      for (const [id, v] of werte) presetSet(id, v);
+      for (const [k, v] of merkLs) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+      optStufeAnwenden();
+      optGeaendertMarkieren();
+    }
+    for (const k of ['Geleitetes Setup', 'Schnell-Einstellung', 'Einfach', 'Erweitert', 'Seite zurücksetzen', 'Alle Optionen dieser Seite zeigen', 'Optionen durchsuchen …', 'Geräte & Daten', 'Ton & Ansagen'])
+      if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    OPT_SETUP.forEach((x) => { if (!I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung Setup: ' + x.titel); });
+    Object.values(OPT_SCHNELL).forEach((x) => { if (!I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung Schnell: ' + x.name); });
+    if (I18N_EN['Erweitert'] !== 'Complex' || I18N_EN['Einfach'] !== 'Simple') f.push('Namen nicht Simple/Complex');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ansicht, Suche, Punkt, Zuruecksetzen, vier Schnell-Einstellungen, Setup und Gruppen ok' };
   });
   stAdd('Tutorial v1.7.10: Probefahrt im virtuellen Tutorial (fahren, lenken, Runde, Drift, Helikopter)', () => {
     const f = [];

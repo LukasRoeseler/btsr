@@ -154,7 +154,11 @@ def main():
     for art, datei in (('schwarz', 'p992gt3r_ext_carpaint_inst.jpg'), ('rot', 'p992gt3r_livree_rot.jpg'), ('blau', 'p992gt3r_livree_blau.jpg'), ('weiss', 'p992gt3r_livree_weiss.jpg')):
         malen(D, art).save(os.path.join(ORDNER, datei), quality=90)
         print(art, '->', datei)
-    meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg',
+    # v1.7.13 GEMELDET: "There is always the black grounding underneath them" - eine Lackfarbe faerbte die schwarze
+    # Grundlackierung um (Shader: Helligkeit des Texels mal Farbe), das Auto wurde dunkel. Mit Lackfarbe nimmt die App
+    # deshalb diese neutrale helle Textur (einfarbig, Helligkeit ueber der Kappe des Shaders).
+    Image.new('RGB', (8, 8), (205, 205, 205)).save(os.path.join(ORDNER, 'p992gt3r_livree_neutral.jpg'), quality=95)
+    meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg',
                       'list': [{'id': 'rot', 'name': 'Rot / Silber', 'tex': 'p992gt3r_livree_rot.jpg'},
                                {'id': 'blau', 'name': 'Blau / Silber', 'tex': 'p992gt3r_livree_blau.jpg'},
                                {'id': 'weiss', 'name': 'Weiß / Rot', 'tex': 'p992gt3r_livree_weiss.jpg'}]}

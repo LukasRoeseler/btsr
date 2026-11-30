@@ -714,6 +714,7 @@
  "perf": "auto_perf",
  "livree": {
   "paint": "p992gt3r_ext_carpaint_inst.jpg",
+  "neutral": "p992gt3r_livree_neutral.jpg",
   "list": [
    {
     "id": "rot",

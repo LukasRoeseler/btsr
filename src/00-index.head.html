@@ -1464,7 +1464,7 @@
   #fa-modus .k-modus-wahl b.an { background: rgba(0,163,224,.42); color: #fff; box-shadow: inset 0 -4px 0 #00a3e0; }
   /* v1.6.46 BESTELLT: "wenn virtuell = an, dann hellblaue Akzentfarbe durch rote ersetzen ueberall in den Menues auf der FAHREN
      Seite". Die Akzentfarbe ist --k-blau; im Modus Virtuell auf FAHREN und in der virtuellen Garage rot. */
-  body.fm-virtuell #tab-fahren, body.fm-virtuell #tab-vgarage, body.fm-virtuell #tab-challenges { --k-blau: #e53935; --k-blau-text: #fff; }
+  body.fm-virtuell #tab-fahren, body.fm-virtuell #tab-vgarage, body.fm-virtuell #tab-challenges, body.fm-virtuell #tab-options, body.fm-virtuell #tab-control { --k-blau: #e53935; --k-blau-text: #fff; }
   /* v1.6.56: Umschalter Echt | Virtuell oben auf der Challenge-Seite. */
   .ch-fahrt { display: inline-flex; margin-left: .6em; vertical-align: middle; border: 1px solid var(--k-blau); border-radius: 999px; overflow: hidden;
     padding: 0; background: rgba(0,0,0,.35); cursor: pointer; font: inherit; }
@@ -4168,7 +4168,35 @@
   /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
   .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
-  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
+  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }
+  /* v1.7.13 (Paket 5): Optionen - Startleiste, Ansicht Einfach/Erweitert, Suche, geaenderte Werte */
+  .opt-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; margin: 4px 0 10px; }
+  @media (max-width: 640px) { .opt-start { grid-template-columns: 1fr; } }
+  .opt-setup-kachel { min-height: 120px; justify-content: flex-end; text-align: left; color: #fff;
+    background: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.7)), url(img/optionen.jpg) center / cover no-repeat; }
+  .opt-setup-kachel span { color: rgba(255,255,255,.85); }
+  .opt-start-rechts { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .opt-stufe-zeile, .opt-schnell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .opt-stufe-titel { font-weight: 700; min-width: 9em; }
+  .opt-stufe-wahl, .opt-schnell-knoepfe { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .opt-stufe-wahl button, .opt-schnell-knoepfe button { padding: 6px 12px; border-radius: 6px; }
+  .opt-stufe-wahl button.an { background: var(--k-blau, #00a3e0); color: var(--k-blau-text, #fff); border-color: transparent; }
+  .opt-stufe-hinweis { margin: 0; font-size: 13px; opacity: .8; }
+  .opt-suche { width: 100%; box-sizing: border-box; padding: 8px 12px; font-size: 15px; border-radius: 8px; }
+  .opt-suche-treffer { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+  .opt-treffer { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 8px 12px; border-radius: 8px; }
+  .opt-treffer span { opacity: .65; font-size: 13px; white-space: nowrap; }
+  #sub-home-options.opt-sucht .opt-gruppe, #sub-home-options.opt-sucht > .k-zwischen, #sub-home-options.opt-sucht > .misc-grid { display: none; }
+  body.opt-einfach .opt-stufe-seite:not(.opt-alle) .opt-erw, body.opt-einfach #sub-home-options .misc-tile.opt-erw { display: none !important; }
+  body.fm-virtuell .opt-stufe-seite .opt-row.opt-echt { display: none !important; }
+  .opt-alle-knopf, .opt-reset-knopf { display: block; margin: 12px auto 0; padding: 8px 14px; border-radius: 8px; }
+  .opt-alle-knopf[hidden] { display: none; }
+  body:not(.opt-einfach) .opt-alle-knopf { display: none; }
+  .opt-row.opt-geaendert > .opt-label::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--k-blau, #00a3e0); margin-right: 6px; vertical-align: middle; }
+  .opt-row.opt-blitz { animation: opt-blitz 1.1s ease-in-out 2; }
+  @keyframes opt-blitz { 50% { background: rgba(255, 196, 0, .28); } }
+  body.opt-einfach .vf-z.vf-z-delta { display: none; }   /* schlankere Anzeige in Einfach */   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
   /* v1.7.10: Probefahrt des virtuellen Tutorials - Karte oben in der Mitte, unter der Knopfleiste */
   .vf-tut { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
     background: rgba(12, 16, 22, .86); color: #fff; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--accent, #e3001b);
@@ -7458,6 +7486,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Optionen neu geordnet (WIP): oben das Geleitete Setup (Schritt f&#252;r Schritt: Ansicht, Fahrgef&#252;hl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden, Getriebe), die Ansicht Einfach/Erweitert (Einfach zeigt je Seite nur die wichtigsten Optionen, ohne WIP; "Alle Optionen dieser Seite zeigen" klappt den Rest auf), die Schnell-Einstellungen Einfach, Erweitert, Party und Simulation und eine Suche &#252;ber alle Optionen. Die Kacheln sind gruppiert in Fahren, Ton &amp; Ansagen, Virtuell, Ger&#228;te &amp; Daten und Hilfe; im Modus Virtuell steht Virtuell oben und die Optionen sind rot. Ein Punkt markiert Werte, die von der Werkseinstellung abweichen, und jede Seite hat "Seite zur&#252;cksetzen". Porsche 992: eine Lackfarbe f&#228;rbt jetzt eine helle Grundfarbe statt der schwarzen Grundlackierung, das Auto wird nicht mehr dunkel.</li>
         <li>Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorger&#228;usche (leiser mit Abstand, links/rechts) und bei Ber&#252;hrungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Wei&#223;/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zur&#252;ck.</li>
         <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
         <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
@@ -11340,7 +11369,30 @@
     <div class="ch-sperre-hinweis" id="ch-sperre" hidden>W&auml;hrend einer Challenge sind die Einstellungen gesperrt.</div>
     <div class="card subpage-home" id="sub-home-options">
       <h2>Einstellungen</h2>
-      <div class="k-zwischen">Einstellungen</div>
+      <!-- v1.7.13 (Paket 5, WIP): Startleiste der Optionen - Geleitetes Setup, Ansicht Einfach/Erweitert, Schnell-Einstellung
+           und Suche (98o-optionen-stufe.js). Darunter die Kacheln neu gruppiert: Fahren, Ton & Ansagen, Virtuell,
+           Geraete & Daten, Hilfe. -->
+      <div class="opt-start">
+        <button class="misc-tile opt-setup-kachel" id="opt-setup" type="button">
+          <b>Geleitetes Setup <span class="wip-tag">WIP</span></b>
+          <span>Schritt f&uuml;r Schritt: Ansicht, Fahrgef&uuml;hl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.</span>
+        </button>
+        <div class="opt-start-rechts">
+          <div class="opt-stufe-zeile">
+            <span class="opt-stufe-titel">Ansicht <span class="wip-tag">WIP</span></span>
+            <span class="opt-stufe-wahl"><button type="button" data-stufe="einfach">Einfach</button><button type="button" data-stufe="erweitert">Erweitert</button></span>
+          </div>
+          <p class="opt-stufe-hinweis" id="opt-stufe-hinweis" hidden>Neu hier? Einfach zeigt nur die wichtigsten Optionen, Erweitert alle.</p>
+          <div class="opt-schnell" id="opt-schnell">
+            <span class="opt-stufe-titel">Schnell-Einstellung <span class="wip-tag">WIP</span></span>
+            <span class="opt-schnell-knoepfe"><button type="button" data-schnell="einfach">Einfach</button><button type="button" data-schnell="erweitert">Erweitert</button><button type="button" data-schnell="party">Party</button><button type="button" data-schnell="simulation">Simulation</button></span>
+          </div>
+          <input type="search" id="opt-suche" class="opt-suche" placeholder="Optionen durchsuchen &hellip;" autocomplete="off" data-preset-skip>
+        </div>
+      </div>
+      <div class="opt-suche-treffer" id="opt-suche-treffer" hidden></div>
+      <div class="opt-gruppe" id="opt-gruppe-fahren">
+      <div class="k-zwischen">Fahren</div>
       <div class="misc-grid">
         <button class="misc-tile subpage-open" data-sub="opt-general">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -11364,24 +11416,6 @@
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6v36"/><path d="M10 8h24l-5 7 5 7H10" fill="var(--bad)" stroke="var(--bad)" stroke-linejoin="round"/></svg>
           <b>Renneinstellungen</b>
           <span>Renntyp, Dauer, Wetter, Pflichtstopps, Rennen starten.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-sound">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19h7l9-8v26l-9-8h-7z"/><path d="M32 17a10 10 0 0 1 0 14" stroke="var(--bad)"/><path d="M37 12a17 17 0 0 1 0 24" stroke="var(--bad)"/></svg>
-          <b>Ton</b>
-          <span>Motorsound, Ambience, Lautst&auml;rken &ndash; und die Motorwerkstatt.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-ansagen">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32v20H22l-8 7v-7H8z"/><path d="M15 18h18M15 23h11" stroke="var(--bad)"/></svg>
-          <b>Ansagen</b>
-          <span>Rundenzeiten, Rennstand, Ergebnis und Warnungen zu Schaden, Tank, Reifen, Regen und Akku.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-vibration">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h20a7 7 0 0 1 7 7v3a5 5 0 0 1-9 3l-2-3H18l-2 3a5 5 0 0 1-9-3v-3a7 7 0 0 1 7-7z"/><path d="M4 12l3 3M44 12l-3 3M24 8v4" stroke="var(--bad)"/></svg>
-          <b>Vibration</b>
-          <span>Wann der Controller r&uuml;ttelt: Schalten, ABS, Quietschen, Unter- und &Uuml;bersteuern, Aufprall, Box.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-ghosts">
           <!-- SYMMETRISCH NEU GEZEICHNET. Der alte Pfad war an drei Stellen schief, und
@@ -11412,67 +11446,34 @@
           <b>Safety Car</b>
           <span>Unter Gelb, Parken und Losfahren &ndash; alles an einem Ort.</span>
         </button>
-        <button class="misc-tile subpage-open" data-sub="opt-pad">
+      </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-ton">
+      <div class="k-zwischen">Ton &amp; Ansagen</div>
+      <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-sound">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="16" width="38" height="18" rx="9"/><path d="M14 22v6M11 25h6"/><circle cx="32" cy="23" r="2"/><circle cx="36" cy="27" r="2"/></svg>
-          <b>Controller</b>
-          <span>Erkennung, Tastenbelegung, eigene Zuordnung.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19h7l9-8v26l-9-8h-7z"/><path d="M32 17a10 10 0 0 1 0 14" stroke="var(--bad)"/><path d="M37 12a17 17 0 0 1 0 24" stroke="var(--bad)"/></svg>
+          <b>Ton</b>
+          <span>Motorsound, Ambience, Lautst&auml;rken &ndash; und die Motorwerkstatt.</span>
         </button>
-        <!-- ZWEI CONTROLLER, zwei Autos. Das Symbol ist absichtlich der Controller aus der
-             Kachel darueber, zweimal und versetzt - nicht zwei Autos: was man verbindet,
-             sind Controller, und wer hier landet, sucht den Modus fuer den zweiten. -->
-        <button class="misc-tile subpage-open" data-sub="opt-system">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="6" stroke="var(--bad)"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg>
-          <b>System</b>
-          <span>Sprache, App und Entwicklertools.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-sicherung">
+        <button class="misc-tile subpage-open" data-sub="opt-ansagen">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6a9 9 0 0 1 9 9c0 4-2 6-2 9h-14c0-3-2-5-2-9a9 9 0 0 1 9-9z"/><path d="M14 27h20M16 33h16" stroke="var(--bad)"/><path d="M14 39h20"/></svg>
-          <b>Daten sichern</b>
-          <span>Alle Daten in einer Datei: Einstellungen, Strecken, Zeiten, Autos und Tastenbelegung.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32v20H22l-8 7v-7H8z"/><path d="M15 18h18M15 23h11" stroke="var(--bad)"/></svg>
+          <b>Ansagen</b>
+          <span>Rundenzeiten, Rennstand, Ergebnis und Warnungen zu Schaden, Tank, Reifen, Regen und Akku.</span>
         </button>
-        <button class="misc-tile subpage-open" data-sub="opt-zwei">
+        <button class="misc-tile subpage-open" data-sub="opt-vibration">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="28" height="14" rx="7"/><path d="M11 14v4M9 16h4"/><circle cx="24" cy="16" r="1.8"/><rect x="17" y="25" width="28" height="14" rx="7" stroke="var(--bad)"/><path d="M25 30v4M23 32h4" stroke="var(--bad)"/><circle cx="38" cy="32" r="1.8" stroke="var(--bad)"/></svg>
-          <b>Mehrspieler</b>
-          <span>Zwei oder drei Autos, je ein Controller, alle Drehzahlen im Cockpit. Im Aufbau.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-stats">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 42h36"/><rect x="9" y="26" width="7" height="12"/><rect x="20.5" y="16" width="7" height="22"/><rect x="32" y="8" width="7" height="30" stroke="var(--bad)"/></svg>
-          <b>Statistiken</b>
-          <span>Kilometer, Sitzungen, Fahrzeit, Rennen, Siege, Medaillen und das Ranking deiner Autos.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-telemetrie">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 34l9-12 8 6 9-14 12 10"/><path d="M5 42h38" stroke="var(--bad)"/></svg>
-          <b>Telemetrie <span class="wip-tag">WIP</span></b>
-          <span>Deine Runden Teil f&uuml;r Teil: wo du Zeit gewinnst und verlierst, Tempo, Gas und Bremse.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-online">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" stroke="var(--bad)"/></svg>
-          <b>Online <span class="wip-tag">WIP</span></b>
-          <span>Dein Name in den Bestenlisten und ob Zeiten auf deinen Strecken online gespeichert werden.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-studie" id="opt-studie-kachel" hidden>
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6h12M20 6v12L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L28 18V6"/><path d="M14 30h20" stroke="var(--bad)"/></svg>
-          <b>OmegaLab <span class="wip-tag">WIP</span></b>
-          <span>Studien zum Fahrverhalten: kurz, freiwillig, mit Medaillen. Im Moment nur zum Testen, ohne Datensammlung.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-tutorials">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8a8 8 0 0 0-8-6H8v34h10a8 8 0 0 1 6 3 8 8 0 0 1 6-3h8V2h-8a8 8 0 0 0-6 6z"/><path d="M24 8v31" stroke="var(--bad)"/></svg>
-          <b>Tutorials</b>
-          <span>Alle F&uuml;hrungen: erste Schritte, Steuerung, Editor, Safety Car, Meisterschaft, Time Attack und Challenges.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h20a7 7 0 0 1 7 7v3a5 5 0 0 1-9 3l-2-3H18l-2 3a5 5 0 0 1-9-3v-3a7 7 0 0 1 7-7z"/><path d="M4 12l3 3M44 12l-3 3M24 8v4" stroke="var(--bad)"/></svg>
+          <b>Vibration</b>
+          <span>Wann der Controller r&uuml;ttelt: Schalten, ABS, Quietschen, Unter- und &Uuml;bersteuern, Aufprall, Box.</span>
         </button>
       </div>
-      <!-- INFO OHNE EIGENE EBENE (v0.8.35). BESTELLT: "Die Kacheln aus INFO alles einzeln
-           auflisten, aber extra gruppiert mit Zwischenueberschrift, um klar zu unterscheiden
-           und eine Menue-Ebene zu sparen." Die Unterseiten bleiben im Reiter Info. -->
-      <!-- v1.6.46 BESTELLT: "virtuelle Optionen fuer Fahren und Heli sollten unter den anderen Einstellungen mit eigener Ueberschrift sein". -->
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-virtuell">
+      <!-- v1.6.46 BESTELLT: "virtuelle Optionen fuer Fahren und Heli sollten unter den anderen Einstellungen mit eigener Ueberschrift sein".
+           v1.7.13: im Modus Virtuell steht die Gruppe oben (optModusOrdnen). -->
       <div class="k-zwischen">Virtuell</div>
       <div class="misc-grid">
         <!-- v1.6.41 BESTELLT: "Menues fuer virtuelle Dinge in einer extra Kachel in den Optionen (zB VIRTUELL Kachel und RC Heli
@@ -11488,15 +11489,82 @@
           <span>Gyro-Stabilisierung, Rollen und Nicken umkehren.</span>
         </button>
       </div>
-      <div class="k-zwischen">Zusatz-Hardware</div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-geraete">
+      <div class="k-zwischen">Ger&auml;te &amp; Daten</div>
       <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-pad">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="16" width="38" height="18" rx="9"/><path d="M14 22v6M11 25h6"/><circle cx="32" cy="23" r="2"/><circle cx="36" cy="27" r="2"/></svg>
+          <b>Controller</b>
+          <span>Erkennung, Tastenbelegung, eigene Zuordnung.</span>
+        </button>
         <!-- v1.6.60 (aus Gnen54s Fork): echte Startampel am Tisch (Raspberry Pi / Pico, Bluetooth LE), 74c-startampel.js. -->
         <button class="misc-tile subpage-open" data-sub="opt-addon">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="38" rx="4"/><circle cx="24" cy="14" r="3.5" fill="var(--bad)" stroke="var(--bad)"/><circle cx="24" cy="24" r="3.5"/><circle cx="24" cy="34" r="3.5" fill="var(--good)" stroke="var(--good)"/></svg>
           <b>Startampel</b>
           <span>Echte Startampel am Tisch (Raspberry Pi / Pico).</span>
         </button>
+        <!-- ZWEI CONTROLLER, zwei Autos. Das Symbol ist absichtlich der Controller aus der
+             Kachel darueber, zweimal und versetzt - nicht zwei Autos: was man verbindet,
+             sind Controller, und wer hier landet, sucht den Modus fuer den zweiten. -->
+        <button class="misc-tile subpage-open" data-sub="opt-system">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="6" stroke="var(--bad)"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg>
+          <b>System</b>
+          <span>Sprache, App und Entwicklertools.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-sicherung">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6a9 9 0 0 1 9 9c0 4-2 6-2 9h-14c0-3-2-5-2-9a9 9 0 0 1 9-9z"/><path d="M14 27h20M16 33h16" stroke="var(--bad)"/><path d="M14 39h20"/></svg>
+          <b>Daten sichern</b>
+          <span>Alle Daten in einer Datei: Einstellungen, Strecken, Zeiten, Autos und Tastenbelegung.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-online">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" stroke="var(--bad)"/></svg>
+          <b>Online <span class="wip-tag">WIP</span></b>
+          <span>Dein Name in den Bestenlisten und ob Zeiten auf deinen Strecken online gespeichert werden.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-stats">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 42h36"/><rect x="9" y="26" width="7" height="12"/><rect x="20.5" y="16" width="7" height="22"/><rect x="32" y="8" width="7" height="30" stroke="var(--bad)"/></svg>
+          <b>Statistiken</b>
+          <span>Kilometer, Sitzungen, Fahrzeit, Rennen, Siege, Medaillen und das Ranking deiner Autos.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-telemetrie">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 34l9-12 8 6 9-14 12 10"/><path d="M5 42h38" stroke="var(--bad)"/></svg>
+          <b>Telemetrie <span class="wip-tag">WIP</span></b>
+          <span>Deine Runden Teil f&uuml;r Teil: wo du Zeit gewinnst und verlierst, Tempo, Gas und Bremse.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-zwei">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="28" height="14" rx="7"/><path d="M11 14v4M9 16h4"/><circle cx="24" cy="16" r="1.8"/><rect x="17" y="25" width="28" height="14" rx="7" stroke="var(--bad)"/><path d="M25 30v4M23 32h4" stroke="var(--bad)"/><circle cx="38" cy="32" r="1.8" stroke="var(--bad)"/></svg>
+          <b>Mehrspieler</b>
+          <span>Zwei oder drei Autos, je ein Controller, alle Drehzahlen im Cockpit. Im Aufbau.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-studie" id="opt-studie-kachel" hidden>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6h12M20 6v12L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L28 18V6"/><path d="M14 30h20" stroke="var(--bad)"/></svg>
+          <b>OmegaLab <span class="wip-tag">WIP</span></b>
+          <span>Studien zum Fahrverhalten: kurz, freiwillig, mit Medaillen. Im Moment nur zum Testen, ohne Datensammlung.</span>
+        </button>
       </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-hilfe">
+      <div class="k-zwischen">Hilfe</div>
+      <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-tutorials">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8a8 8 0 0 0-8-6H8v34h10a8 8 0 0 1 6 3 8 8 0 0 1 6-3h8V2h-8a8 8 0 0 0-6 6z"/><path d="M24 8v31" stroke="var(--bad)"/></svg>
+          <b>Tutorials</b>
+          <span>Alle F&uuml;hrungen: erste Schritte, Steuerung, Editor, Safety Car, Meisterschaft, Time Attack und Challenges.</span>
+        </button>
+      </div>
+      </div>
+      <!-- INFO OHNE EIGENE EBENE (v0.8.35). BESTELLT: "Die Kacheln aus INFO alles einzeln
+           auflisten, aber extra gruppiert mit Zwischenueberschrift, um klar zu unterscheiden
+           und eine Menue-Ebene zu sparen." Die Unterseiten bleiben im Reiter Info. -->
       <div class="k-zwischen">Info</div>
       <div class="misc-grid">
         <button class="misc-tile info-open" data-sub="wozu">

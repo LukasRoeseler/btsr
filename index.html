@@ -1464,7 +1464,7 @@
   #fa-modus .k-modus-wahl b.an { background: rgba(0,163,224,.42); color: #fff; box-shadow: inset 0 -4px 0 #00a3e0; }
   /* v1.6.46 BESTELLT: "wenn virtuell = an, dann hellblaue Akzentfarbe durch rote ersetzen ueberall in den Menues auf der FAHREN
      Seite". Die Akzentfarbe ist --k-blau; im Modus Virtuell auf FAHREN und in der virtuellen Garage rot. */
-  body.fm-virtuell #tab-fahren, body.fm-virtuell #tab-vgarage, body.fm-virtuell #tab-challenges { --k-blau: #e53935; --k-blau-text: #fff; }
+  body.fm-virtuell #tab-fahren, body.fm-virtuell #tab-vgarage, body.fm-virtuell #tab-challenges, body.fm-virtuell #tab-options, body.fm-virtuell #tab-control { --k-blau: #e53935; --k-blau-text: #fff; }
   /* v1.6.56: Umschalter Echt | Virtuell oben auf der Challenge-Seite. */
   .ch-fahrt { display: inline-flex; margin-left: .6em; vertical-align: middle; border: 1px solid var(--k-blau); border-radius: 999px; overflow: hidden;
     padding: 0; background: rgba(0,0,0,.35); cursor: pointer; font: inherit; }
@@ -4168,7 +4168,35 @@
   /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
   .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
-  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
+  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }
+  /* v1.7.13 (Paket 5): Optionen - Startleiste, Ansicht Einfach/Erweitert, Suche, geaenderte Werte */
+  .opt-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; margin: 4px 0 10px; }
+  @media (max-width: 640px) { .opt-start { grid-template-columns: 1fr; } }
+  .opt-setup-kachel { min-height: 120px; justify-content: flex-end; text-align: left; color: #fff;
+    background: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.7)), url(img/optionen.jpg) center / cover no-repeat; }
+  .opt-setup-kachel span { color: rgba(255,255,255,.85); }
+  .opt-start-rechts { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .opt-stufe-zeile, .opt-schnell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .opt-stufe-titel { font-weight: 700; min-width: 9em; }
+  .opt-stufe-wahl, .opt-schnell-knoepfe { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .opt-stufe-wahl button, .opt-schnell-knoepfe button { padding: 6px 12px; border-radius: 6px; }
+  .opt-stufe-wahl button.an { background: var(--k-blau, #00a3e0); color: var(--k-blau-text, #fff); border-color: transparent; }
+  .opt-stufe-hinweis { margin: 0; font-size: 13px; opacity: .8; }
+  .opt-suche { width: 100%; box-sizing: border-box; padding: 8px 12px; font-size: 15px; border-radius: 8px; }
+  .opt-suche-treffer { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+  .opt-treffer { display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 8px 12px; border-radius: 8px; }
+  .opt-treffer span { opacity: .65; font-size: 13px; white-space: nowrap; }
+  #sub-home-options.opt-sucht .opt-gruppe, #sub-home-options.opt-sucht > .k-zwischen, #sub-home-options.opt-sucht > .misc-grid { display: none; }
+  body.opt-einfach .opt-stufe-seite:not(.opt-alle) .opt-erw, body.opt-einfach #sub-home-options .misc-tile.opt-erw { display: none !important; }
+  body.fm-virtuell .opt-stufe-seite .opt-row.opt-echt { display: none !important; }
+  .opt-alle-knopf, .opt-reset-knopf { display: block; margin: 12px auto 0; padding: 8px 14px; border-radius: 8px; }
+  .opt-alle-knopf[hidden] { display: none; }
+  body:not(.opt-einfach) .opt-alle-knopf { display: none; }
+  .opt-row.opt-geaendert > .opt-label::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--k-blau, #00a3e0); margin-right: 6px; vertical-align: middle; }
+  .opt-row.opt-blitz { animation: opt-blitz 1.1s ease-in-out 2; }
+  @keyframes opt-blitz { 50% { background: rgba(255, 196, 0, .28); } }
+  body.opt-einfach .vf-z.vf-z-delta { display: none; }   /* schlankere Anzeige in Einfach */   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
   /* v1.7.10: Probefahrt des virtuellen Tutorials - Karte oben in der Mitte, unter der Knopfleiste */
   .vf-tut { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
     background: rgba(12, 16, 22, .86); color: #fff; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--accent, #e3001b);
@@ -7458,6 +7486,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Optionen neu geordnet (WIP): oben das Geleitete Setup (Schritt f&#252;r Schritt: Ansicht, Fahrgef&#252;hl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden, Getriebe), die Ansicht Einfach/Erweitert (Einfach zeigt je Seite nur die wichtigsten Optionen, ohne WIP; "Alle Optionen dieser Seite zeigen" klappt den Rest auf), die Schnell-Einstellungen Einfach, Erweitert, Party und Simulation und eine Suche &#252;ber alle Optionen. Die Kacheln sind gruppiert in Fahren, Ton &amp; Ansagen, Virtuell, Ger&#228;te &amp; Daten und Hilfe; im Modus Virtuell steht Virtuell oben und die Optionen sind rot. Ein Punkt markiert Werte, die von der Werkseinstellung abweichen, und jede Seite hat "Seite zur&#252;cksetzen". Porsche 992: eine Lackfarbe f&#228;rbt jetzt eine helle Grundfarbe statt der schwarzen Grundlackierung, das Auto wird nicht mehr dunkel.</li>
         <li>Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorger&#228;usche (leiser mit Abstand, links/rechts) und bei Ber&#252;hrungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Wei&#223;/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zur&#252;ck.</li>
         <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
         <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
@@ -11340,7 +11369,30 @@
     <div class="ch-sperre-hinweis" id="ch-sperre" hidden>W&auml;hrend einer Challenge sind die Einstellungen gesperrt.</div>
     <div class="card subpage-home" id="sub-home-options">
       <h2>Einstellungen</h2>
-      <div class="k-zwischen">Einstellungen</div>
+      <!-- v1.7.13 (Paket 5, WIP): Startleiste der Optionen - Geleitetes Setup, Ansicht Einfach/Erweitert, Schnell-Einstellung
+           und Suche (98o-optionen-stufe.js). Darunter die Kacheln neu gruppiert: Fahren, Ton & Ansagen, Virtuell,
+           Geraete & Daten, Hilfe. -->
+      <div class="opt-start">
+        <button class="misc-tile opt-setup-kachel" id="opt-setup" type="button">
+          <b>Geleitetes Setup <span class="wip-tag">WIP</span></b>
+          <span>Schritt f&uuml;r Schritt: Ansicht, Fahrgef&uuml;hl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.</span>
+        </button>
+        <div class="opt-start-rechts">
+          <div class="opt-stufe-zeile">
+            <span class="opt-stufe-titel">Ansicht <span class="wip-tag">WIP</span></span>
+            <span class="opt-stufe-wahl"><button type="button" data-stufe="einfach">Einfach</button><button type="button" data-stufe="erweitert">Erweitert</button></span>
+          </div>
+          <p class="opt-stufe-hinweis" id="opt-stufe-hinweis" hidden>Neu hier? Einfach zeigt nur die wichtigsten Optionen, Erweitert alle.</p>
+          <div class="opt-schnell" id="opt-schnell">
+            <span class="opt-stufe-titel">Schnell-Einstellung <span class="wip-tag">WIP</span></span>
+            <span class="opt-schnell-knoepfe"><button type="button" data-schnell="einfach">Einfach</button><button type="button" data-schnell="erweitert">Erweitert</button><button type="button" data-schnell="party">Party</button><button type="button" data-schnell="simulation">Simulation</button></span>
+          </div>
+          <input type="search" id="opt-suche" class="opt-suche" placeholder="Optionen durchsuchen &hellip;" autocomplete="off" data-preset-skip>
+        </div>
+      </div>
+      <div class="opt-suche-treffer" id="opt-suche-treffer" hidden></div>
+      <div class="opt-gruppe" id="opt-gruppe-fahren">
+      <div class="k-zwischen">Fahren</div>
       <div class="misc-grid">
         <button class="misc-tile subpage-open" data-sub="opt-general">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -11364,24 +11416,6 @@
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6v36"/><path d="M10 8h24l-5 7 5 7H10" fill="var(--bad)" stroke="var(--bad)" stroke-linejoin="round"/></svg>
           <b>Renneinstellungen</b>
           <span>Renntyp, Dauer, Wetter, Pflichtstopps, Rennen starten.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-sound">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19h7l9-8v26l-9-8h-7z"/><path d="M32 17a10 10 0 0 1 0 14" stroke="var(--bad)"/><path d="M37 12a17 17 0 0 1 0 24" stroke="var(--bad)"/></svg>
-          <b>Ton</b>
-          <span>Motorsound, Ambience, Lautst&auml;rken &ndash; und die Motorwerkstatt.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-ansagen">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32v20H22l-8 7v-7H8z"/><path d="M15 18h18M15 23h11" stroke="var(--bad)"/></svg>
-          <b>Ansagen</b>
-          <span>Rundenzeiten, Rennstand, Ergebnis und Warnungen zu Schaden, Tank, Reifen, Regen und Akku.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-vibration">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h20a7 7 0 0 1 7 7v3a5 5 0 0 1-9 3l-2-3H18l-2 3a5 5 0 0 1-9-3v-3a7 7 0 0 1 7-7z"/><path d="M4 12l3 3M44 12l-3 3M24 8v4" stroke="var(--bad)"/></svg>
-          <b>Vibration</b>
-          <span>Wann der Controller r&uuml;ttelt: Schalten, ABS, Quietschen, Unter- und &Uuml;bersteuern, Aufprall, Box.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-ghosts">
           <!-- SYMMETRISCH NEU GEZEICHNET. Der alte Pfad war an drei Stellen schief, und
@@ -11412,67 +11446,34 @@
           <b>Safety Car</b>
           <span>Unter Gelb, Parken und Losfahren &ndash; alles an einem Ort.</span>
         </button>
-        <button class="misc-tile subpage-open" data-sub="opt-pad">
+      </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-ton">
+      <div class="k-zwischen">Ton &amp; Ansagen</div>
+      <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-sound">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="16" width="38" height="18" rx="9"/><path d="M14 22v6M11 25h6"/><circle cx="32" cy="23" r="2"/><circle cx="36" cy="27" r="2"/></svg>
-          <b>Controller</b>
-          <span>Erkennung, Tastenbelegung, eigene Zuordnung.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19h7l9-8v26l-9-8h-7z"/><path d="M32 17a10 10 0 0 1 0 14" stroke="var(--bad)"/><path d="M37 12a17 17 0 0 1 0 24" stroke="var(--bad)"/></svg>
+          <b>Ton</b>
+          <span>Motorsound, Ambience, Lautst&auml;rken &ndash; und die Motorwerkstatt.</span>
         </button>
-        <!-- ZWEI CONTROLLER, zwei Autos. Das Symbol ist absichtlich der Controller aus der
-             Kachel darueber, zweimal und versetzt - nicht zwei Autos: was man verbindet,
-             sind Controller, und wer hier landet, sucht den Modus fuer den zweiten. -->
-        <button class="misc-tile subpage-open" data-sub="opt-system">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="6" stroke="var(--bad)"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg>
-          <b>System</b>
-          <span>Sprache, App und Entwicklertools.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-sicherung">
+        <button class="misc-tile subpage-open" data-sub="opt-ansagen">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6a9 9 0 0 1 9 9c0 4-2 6-2 9h-14c0-3-2-5-2-9a9 9 0 0 1 9-9z"/><path d="M14 27h20M16 33h16" stroke="var(--bad)"/><path d="M14 39h20"/></svg>
-          <b>Daten sichern</b>
-          <span>Alle Daten in einer Datei: Einstellungen, Strecken, Zeiten, Autos und Tastenbelegung.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h32v20H22l-8 7v-7H8z"/><path d="M15 18h18M15 23h11" stroke="var(--bad)"/></svg>
+          <b>Ansagen</b>
+          <span>Rundenzeiten, Rennstand, Ergebnis und Warnungen zu Schaden, Tank, Reifen, Regen und Akku.</span>
         </button>
-        <button class="misc-tile subpage-open" data-sub="opt-zwei">
+        <button class="misc-tile subpage-open" data-sub="opt-vibration">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="28" height="14" rx="7"/><path d="M11 14v4M9 16h4"/><circle cx="24" cy="16" r="1.8"/><rect x="17" y="25" width="28" height="14" rx="7" stroke="var(--bad)"/><path d="M25 30v4M23 32h4" stroke="var(--bad)"/><circle cx="38" cy="32" r="1.8" stroke="var(--bad)"/></svg>
-          <b>Mehrspieler</b>
-          <span>Zwei oder drei Autos, je ein Controller, alle Drehzahlen im Cockpit. Im Aufbau.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-stats">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 42h36"/><rect x="9" y="26" width="7" height="12"/><rect x="20.5" y="16" width="7" height="22"/><rect x="32" y="8" width="7" height="30" stroke="var(--bad)"/></svg>
-          <b>Statistiken</b>
-          <span>Kilometer, Sitzungen, Fahrzeit, Rennen, Siege, Medaillen und das Ranking deiner Autos.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-telemetrie">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 34l9-12 8 6 9-14 12 10"/><path d="M5 42h38" stroke="var(--bad)"/></svg>
-          <b>Telemetrie <span class="wip-tag">WIP</span></b>
-          <span>Deine Runden Teil f&uuml;r Teil: wo du Zeit gewinnst und verlierst, Tempo, Gas und Bremse.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-online">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" stroke="var(--bad)"/></svg>
-          <b>Online <span class="wip-tag">WIP</span></b>
-          <span>Dein Name in den Bestenlisten und ob Zeiten auf deinen Strecken online gespeichert werden.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-studie" id="opt-studie-kachel" hidden>
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6h12M20 6v12L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L28 18V6"/><path d="M14 30h20" stroke="var(--bad)"/></svg>
-          <b>OmegaLab <span class="wip-tag">WIP</span></b>
-          <span>Studien zum Fahrverhalten: kurz, freiwillig, mit Medaillen. Im Moment nur zum Testen, ohne Datensammlung.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="opt-tutorials">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8a8 8 0 0 0-8-6H8v34h10a8 8 0 0 1 6 3 8 8 0 0 1 6-3h8V2h-8a8 8 0 0 0-6 6z"/><path d="M24 8v31" stroke="var(--bad)"/></svg>
-          <b>Tutorials</b>
-          <span>Alle F&uuml;hrungen: erste Schritte, Steuerung, Editor, Safety Car, Meisterschaft, Time Attack und Challenges.</span>
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18h20a7 7 0 0 1 7 7v3a5 5 0 0 1-9 3l-2-3H18l-2 3a5 5 0 0 1-9-3v-3a7 7 0 0 1 7-7z"/><path d="M4 12l3 3M44 12l-3 3M24 8v4" stroke="var(--bad)"/></svg>
+          <b>Vibration</b>
+          <span>Wann der Controller r&uuml;ttelt: Schalten, ABS, Quietschen, Unter- und &Uuml;bersteuern, Aufprall, Box.</span>
         </button>
       </div>
-      <!-- INFO OHNE EIGENE EBENE (v0.8.35). BESTELLT: "Die Kacheln aus INFO alles einzeln
-           auflisten, aber extra gruppiert mit Zwischenueberschrift, um klar zu unterscheiden
-           und eine Menue-Ebene zu sparen." Die Unterseiten bleiben im Reiter Info. -->
-      <!-- v1.6.46 BESTELLT: "virtuelle Optionen fuer Fahren und Heli sollten unter den anderen Einstellungen mit eigener Ueberschrift sein". -->
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-virtuell">
+      <!-- v1.6.46 BESTELLT: "virtuelle Optionen fuer Fahren und Heli sollten unter den anderen Einstellungen mit eigener Ueberschrift sein".
+           v1.7.13: im Modus Virtuell steht die Gruppe oben (optModusOrdnen). -->
       <div class="k-zwischen">Virtuell</div>
       <div class="misc-grid">
         <!-- v1.6.41 BESTELLT: "Menues fuer virtuelle Dinge in einer extra Kachel in den Optionen (zB VIRTUELL Kachel und RC Heli
@@ -11488,15 +11489,82 @@
           <span>Gyro-Stabilisierung, Rollen und Nicken umkehren.</span>
         </button>
       </div>
-      <div class="k-zwischen">Zusatz-Hardware</div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-geraete">
+      <div class="k-zwischen">Ger&auml;te &amp; Daten</div>
       <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-pad">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="16" width="38" height="18" rx="9"/><path d="M14 22v6M11 25h6"/><circle cx="32" cy="23" r="2"/><circle cx="36" cy="27" r="2"/></svg>
+          <b>Controller</b>
+          <span>Erkennung, Tastenbelegung, eigene Zuordnung.</span>
+        </button>
         <!-- v1.6.60 (aus Gnen54s Fork): echte Startampel am Tisch (Raspberry Pi / Pico, Bluetooth LE), 74c-startampel.js. -->
         <button class="misc-tile subpage-open" data-sub="opt-addon">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="5" width="16" height="38" rx="4"/><circle cx="24" cy="14" r="3.5" fill="var(--bad)" stroke="var(--bad)"/><circle cx="24" cy="24" r="3.5"/><circle cx="24" cy="34" r="3.5" fill="var(--good)" stroke="var(--good)"/></svg>
           <b>Startampel</b>
           <span>Echte Startampel am Tisch (Raspberry Pi / Pico).</span>
         </button>
+        <!-- ZWEI CONTROLLER, zwei Autos. Das Symbol ist absichtlich der Controller aus der
+             Kachel darueber, zweimal und versetzt - nicht zwei Autos: was man verbindet,
+             sind Controller, und wer hier landet, sucht den Modus fuer den zweiten. -->
+        <button class="misc-tile subpage-open" data-sub="opt-system">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="6" stroke="var(--bad)"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg>
+          <b>System</b>
+          <span>Sprache, App und Entwicklertools.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-sicherung">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6a9 9 0 0 1 9 9c0 4-2 6-2 9h-14c0-3-2-5-2-9a9 9 0 0 1 9-9z"/><path d="M14 27h20M16 33h16" stroke="var(--bad)"/><path d="M14 39h20"/></svg>
+          <b>Daten sichern</b>
+          <span>Alle Daten in einer Datei: Einstellungen, Strecken, Zeiten, Autos und Tastenbelegung.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-online">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" stroke="var(--bad)"/></svg>
+          <b>Online <span class="wip-tag">WIP</span></b>
+          <span>Dein Name in den Bestenlisten und ob Zeiten auf deinen Strecken online gespeichert werden.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-stats">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 42h36"/><rect x="9" y="26" width="7" height="12"/><rect x="20.5" y="16" width="7" height="22"/><rect x="32" y="8" width="7" height="30" stroke="var(--bad)"/></svg>
+          <b>Statistiken</b>
+          <span>Kilometer, Sitzungen, Fahrzeit, Rennen, Siege, Medaillen und das Ranking deiner Autos.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-telemetrie">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 34l9-12 8 6 9-14 12 10"/><path d="M5 42h38" stroke="var(--bad)"/></svg>
+          <b>Telemetrie <span class="wip-tag">WIP</span></b>
+          <span>Deine Runden Teil f&uuml;r Teil: wo du Zeit gewinnst und verlierst, Tempo, Gas und Bremse.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-zwei">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="28" height="14" rx="7"/><path d="M11 14v4M9 16h4"/><circle cx="24" cy="16" r="1.8"/><rect x="17" y="25" width="28" height="14" rx="7" stroke="var(--bad)"/><path d="M25 30v4M23 32h4" stroke="var(--bad)"/><circle cx="38" cy="32" r="1.8" stroke="var(--bad)"/></svg>
+          <b>Mehrspieler</b>
+          <span>Zwei oder drei Autos, je ein Controller, alle Drehzahlen im Cockpit. Im Aufbau.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-studie" id="opt-studie-kachel" hidden>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6h12M20 6v12L9 38a3 3 0 0 0 3 4h24a3 3 0 0 0 3-4L28 18V6"/><path d="M14 30h20" stroke="var(--bad)"/></svg>
+          <b>OmegaLab <span class="wip-tag">WIP</span></b>
+          <span>Studien zum Fahrverhalten: kurz, freiwillig, mit Medaillen. Im Moment nur zum Testen, ohne Datensammlung.</span>
+        </button>
       </div>
+      </div>
+      <div class="opt-gruppe" id="opt-gruppe-hilfe">
+      <div class="k-zwischen">Hilfe</div>
+      <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-tutorials">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8a8 8 0 0 0-8-6H8v34h10a8 8 0 0 1 6 3 8 8 0 0 1 6-3h8V2h-8a8 8 0 0 0-6 6z"/><path d="M24 8v31" stroke="var(--bad)"/></svg>
+          <b>Tutorials</b>
+          <span>Alle F&uuml;hrungen: erste Schritte, Steuerung, Editor, Safety Car, Meisterschaft, Time Attack und Challenges.</span>
+        </button>
+      </div>
+      </div>
+      <!-- INFO OHNE EIGENE EBENE (v0.8.35). BESTELLT: "Die Kacheln aus INFO alles einzeln
+           auflisten, aber extra gruppiert mit Zwischenueberschrift, um klar zu unterscheiden
+           und eine Menue-Ebene zu sparen." Die Unterseiten bleiben im Reiter Info. -->
       <div class="k-zwischen">Info</div>
       <div class="misc-grid">
         <button class="misc-tile info-open" data-sub="wozu">
@@ -18194,6 +18262,46 @@
     "Nächster Schritt": "Next step",
     "Tutorial beenden": "End tutorial",
     "Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorgeräusche (leiser mit Abstand, links/rechts) und bei Berührungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Weiß/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zurück.": "Virtual: the top button bar stays half visible when idle and reacts at once (the pit button used to need a second tap). The hairpin on the loading screen and in the editor looks as before again. NPCs have their own engine sounds (quieter with distance, left/right) and touching them plays a crash sound. RC DRIFT (WIP) pulls away much faster and turns in quicker, the sound is lower and softer, and speed, gear and rpm are hidden. The race-mode tile has a Rennoptionen (race options) button. Porsche 992 GT3 R: liveries like the Carrera HYBRID Porsches (black with silver and a red stripe as the default, red/silver, blue/silver, white/red). The virtual tutorial ends with a test drive (WIP): drive off, steer, one lap, drift mode and helicopter; your settings come back afterwards.",
+    "Geleitetes Setup": "Guided setup",
+    "Schritt für Schritt: Ansicht, Fahrgefühl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.": "Step by step: view, handling, lap times, ambience, fuel, tyres, damage and gearbox.",
+    "Ansicht": "View",
+    "Einfach": "Simple",
+    "Erweitert": "Complex",
+    "Neu hier? Einfach zeigt nur die wichtigsten Optionen, Erweitert alle.": "New here? Simple shows only the most important options, Complex shows all.",
+    "Schnell-Einstellung": "Quick setup",
+    "Party": "Party",
+    "Simulation": "Simulation",
+    "Optionen durchsuchen …": "Search options …",
+    "Ton & Ansagen": "Sound & announcements",
+    "Geräte & Daten": "Devices & data",
+    "Seite zurücksetzen": "Reset page",
+    "Alle Werte dieser Seite auf die Werkseinstellung zurücksetzen?": "Reset all values on this page to the factory settings?",
+    "Werte zurückgesetzt": "values reset",
+    "Weniger Optionen zeigen": "Show fewer options",
+    "Alle Optionen dieser Seite zeigen": "Show all options on this page",
+    "Keine Option gefunden.": "No option found.",
+    "Deine anderen Einstellungen bleiben.": "Your other settings stay as they are.",
+    "Arcade-Fahrgefühl, Automatik, kein Tankverbrauch, kein Reifenverschleiß, kein Schaden, Rundenzeiten nur als Ton, keine Sektoren und kein Ambiente; Ansagen nur für Box und Akku. Die Ansicht wird Einfach.": "Arcade handling, automatic gearbox, no fuel use, no tyre wear, no damage, lap times as a tone only, no sectors and no ambience; announcements only for pit and battery. The view becomes Simple.",
+    "Alle Menüs (ohne Tastenbelegung) auf die Werkseinstellung: Tank, Reifen, Schaden und alle Ansagen wie ausgeliefert. Die Ansicht wird Erweitert.": "All menus (except button mapping) back to factory settings: fuel, tyres, damage and all announcements as shipped. The view becomes Complex.",
+    "Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.": "For several players: arcade handling, no damage, short races (5 laps), race standings announcements and ambience on.",
+    "Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.": "Pro (Pacejka), manual gearbox, normal fuel use and tyre wear (times 1), damage on, brake fade and three sectors.",
+    "Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.": "How many options do you want to see? Simple shows only the most important ones, Complex all of them. You can switch at any time at the top of the options.",
+    "Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.": "How should the car feel? Arcade forgives a lot, Sim+ is balanced, Pro (Pacejka) and LibreCorsa are demanding.",
+    "Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?": "After every lap: announce the time or just the lap tone?",
+    "Hintergrundgeräusche": "Background sounds",
+    "Streckenambiente (Publikum, Umgebung) beim Fahren?": "Track ambience (crowd, surroundings) while driving?",
+    "Verbraucht das Auto Sprit, so dass du an die Box musst?": "Does the car use fuel so that you have to pit?",
+    "Verbrauch an": "Fuel use on",
+    "Kein Verbrauch": "No fuel use",
+    "Reifentemperatur und Verschleiß: kalte Reifen am Start, abgenutzte nach langem Stint.": "Tyre temperature and wear: cold tyres at the start, worn ones after a long stint.",
+    "Machen Crashs Schaden (langsamer bis zur Reparatur in der Box)?": "Do crashes cause damage (slower until repaired in the pit)?",
+    "Schaden an": "Damage on",
+    "Kein Schaden": "No damage",
+    "Automatik oder von Hand schalten (auch für das virtuelle Fahren)?": "Automatic or manual shifting (also for virtual driving)?",
+    "So wird eingestellt:": "This will be set:",
+    "Setup übernommen": "Setup applied",
+    "Pro (Pacejka)": "Pro (Pacejka)",
+    "Optionen neu geordnet (WIP): oben das Geleitete Setup (Schritt für Schritt: Ansicht, Fahrgefühl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden, Getriebe), die Ansicht Einfach/Erweitert (Einfach zeigt je Seite nur die wichtigsten Optionen, ohne WIP; \"Alle Optionen dieser Seite zeigen\" klappt den Rest auf), die Schnell-Einstellungen Einfach, Erweitert, Party und Simulation und eine Suche über alle Optionen. Die Kacheln sind gruppiert in Fahren, Ton & Ansagen, Virtuell, Geräte & Daten und Hilfe; im Modus Virtuell steht Virtuell oben und die Optionen sind rot. Ein Punkt markiert Werte, die von der Werkseinstellung abweichen, und jede Seite hat \"Seite zurücksetzen\". Porsche 992: eine Lackfarbe färbt jetzt eine helle Grundfarbe statt der schwarzen Grundlackierung, das Auto wird nicht mehr dunkel.": "Options reorganised (WIP): at the top the guided setup (step by step: view, handling, lap times, ambience, fuel, tyres, damage, gearbox), the Simple/Complex view (Simple shows only the most important options per page, without WIP; \"Show all options on this page\" expands the rest), the quick setups Simple, Complex, Party and Simulation, and a search across all options. The tiles are grouped into Driving, Sound & announcements, Virtual, Devices & data and Help; in virtual mode Virtual is at the top and the options are red. A dot marks values that differ from the factory setting, and every page has \"Reset page\". Porsche 992: a paint colour now tints a light base instead of the black default livery, so the car no longer turns dark.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21072,6 +21180,49 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Geleitetes Setup": "Configuración guiada",
+    "Schritt für Schritt: Ansicht, Fahrgefühl, Rundenzeiten, Ambiente, Tank, Reifen, Schaden und Getriebe.": "Paso a paso: vista, conducción, tiempos de vuelta, ambiente, combustible, neumáticos, daños y cambio.",
+    "Ansicht": "Vista",
+    "Einfach": "Sencillo",
+    "Erweitert": "Avanzado",
+    "Neu hier? Einfach zeigt nur die wichtigsten Optionen, Erweitert alle.": "¿Eres nuevo? Sencillo muestra solo las opciones más importantes, Avanzado todas.",
+    "Schnell-Einstellung": "Ajuste rápido",
+    "Party": "Fiesta",
+    "Simulation": "Simulación",
+    "Optionen durchsuchen …": "Buscar opciones …",
+    "Ton & Ansagen": "Sonido y anuncios",
+    "Geräte & Daten": "Dispositivos y datos",
+    "Seite zurücksetzen": "Restablecer página",
+    "Alle Werte dieser Seite auf die Werkseinstellung zurücksetzen?": "¿Restablecer todos los valores de esta página a los de fábrica?",
+    "Werte zurückgesetzt": "valores restablecidos",
+    "Weniger Optionen zeigen": "Mostrar menos opciones",
+    "Alle Optionen dieser Seite zeigen": "Mostrar todas las opciones de esta página",
+    "Keine Option gefunden.": "No se encontró ninguna opción.",
+    "Übernehmen": "Aplicar",
+    "Deine anderen Einstellungen bleiben.": "Tus demás ajustes se mantienen.",
+    "Arcade-Fahrgefühl, Automatik, kein Tankverbrauch, kein Reifenverschleiß, kein Schaden, Rundenzeiten nur als Ton, keine Sektoren und kein Ambiente; Ansagen nur für Box und Akku. Die Ansicht wird Einfach.": "Conducción arcade, cambio automático, sin consumo, sin desgaste de neumáticos, sin daños, tiempos de vuelta solo como tono, sin sectores ni ambiente; anuncios solo para boxes y batería. La vista pasa a Sencillo.",
+    "Alle Menüs (ohne Tastenbelegung) auf die Werkseinstellung: Tank, Reifen, Schaden und alle Ansagen wie ausgeliefert. Die Ansicht wird Erweitert.": "Todos los menús (salvo la asignación de botones) a los valores de fábrica: combustible, neumáticos, daños y todos los anuncios como vienen. La vista pasa a Avanzado.",
+    "Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.": "Para varios jugadores: conducción arcade, sin daños, carreras cortas (5 vueltas), anuncios de clasificación y ambiente activados.",
+    "Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.": "Pro (Pacejka), cambio manual, consumo y desgaste normales (por 1), daños activados, fatiga de frenos y tres sectores.",
+    "Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.": "¿Cuántas opciones quieres ver? Sencillo muestra solo las más importantes, Avanzado todas. Puedes cambiar en cualquier momento arriba en las opciones.",
+    "Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.": "¿Cómo debe sentirse el coche? Arcade perdona mucho, Sim+ es equilibrado, Pro (Pacejka) y LibreCorsa son exigentes.",
+    "Rundenzeiten": "Tiempos de vuelta",
+    "Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?": "Tras cada vuelta: ¿anunciar el tiempo o solo el tono de vuelta?",
+    "Hintergrundgeräusche": "Sonidos de fondo",
+    "Streckenambiente (Publikum, Umgebung) beim Fahren?": "¿Ambiente de pista (público, entorno) al conducir?",
+    "Verbraucht das Auto Sprit, so dass du an die Box musst?": "¿Gasta combustible el coche, de modo que tengas que entrar en boxes?",
+    "Verbrauch an": "Consumo activado",
+    "Kein Verbrauch": "Sin consumo",
+    "Reifentemperatur und Verschleiß: kalte Reifen am Start, abgenutzte nach langem Stint.": "Temperatura y desgaste de neumáticos: fríos al salir, gastados tras un stint largo.",
+    "Machen Crashs Schaden (langsamer bis zur Reparatur in der Box)?": "¿Causan daños los choques (más lento hasta reparar en boxes)?",
+    "Schaden an": "Daños activados",
+    "Kein Schaden": "Sin daños",
+    "Getriebe": "Cambio",
+    "Automatik oder von Hand schalten (auch für das virtuelle Fahren)?": "¿Cambio automático o manual (también para la conducción virtual)?",
+    "So wird eingestellt:": "Se ajustará así:",
+    "Setup übernommen": "Configuración aplicada",
+    "Sim+": "Sim+",
+    "Pro (Pacejka)": "Pro (Pacejka)",
     "Probefahrt": "Prueba de conducción",
     "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.": "\"Vamos\" inicia una breve prueba con el Vulture en Balkonia: arrancar, girar, una vuelta, derrape y al final el helicóptero. Después vuelven tus ajustes.",
     "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.": "Acelera hasta que el velocímetro marque 60 km/h: mando R2, teclado flecha arriba, en el móvil empuja la zona derecha hacia arriba.",
@@ -23219,6 +23370,7 @@
     // Challenges: der gemeinsame Inhalt wird in die geoeffnete Seite gehaengt (72-challenges.js).
     if (key && key.indexOf('ch-') === 0 && typeof challengeSeiteZeigen === 'function') challengeSeiteZeigen(key.slice(3));
     window.scrollTo(0, 0);
+    if (typeof optStufeSeite === 'function') optStufeSeite(key);   // v1.7.13: Ansicht Einfach/Erweitert (neu gebaute Seiten)
     if (typeof konsoleNachSubpage === 'function') konsoleNachSubpage(key);
   }
   document.querySelectorAll('.subpage-open').forEach(el => {
@@ -33784,7 +33936,7 @@
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
-        .filter((k) => !k.hidden);
+        .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {
         return kacheln.map((k) => ({
           text: (k.querySelector('b') || k).textContent.trim(),
@@ -34480,6 +34632,7 @@
     // v1.6.23 (Issue #7): Modus Virtuell - die Autos-Kachel zeigt das virtuelle Auto.
     const vfM = fahrModusVirtuell(), vfId = vfM && typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
     document.body.classList.toggle('fm-virtuell', vfM);
+    if (typeof optModusOrdnen === 'function') optModusOrdnen();   // v1.7.13: virtuelle Kacheln oben
     if (typeof chFahrtZeichnen === 'function') chFahrtZeichnen();   // v1.6.56: Umschalter auf der Challenge-Seite
     document.querySelectorAll('#fa-modus [data-fm]').forEach((b) => {
       const an = (b.dataset.fm === 'virtuell') === vfM;
@@ -47306,6 +47459,8 @@
     const livree = daten.meta.livree || null;
     const livreeTex = {};
     if (livree) livree.list.forEach((l) => { livreeTex[l.id] = vfTextur(gl, pfad + l.tex); });
+    // v1.7.13: neutrale helle Grundtextur fuer eine Lackfarbe (sonst faerbt die Farbe eine dunkle Grundlackierung um).
+    if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
              livree, livreeTex,
              aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
@@ -49721,6 +49876,9 @@
       // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
       let tx = M.tex[t.tex];
       if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
+      // v1.7.13 GEMELDET (Porsche 992): "There is always the black grounding underneath them" - mit einer Lackfarbe faerbte
+      // der Shader die schwarze Grundlackierung um, das Auto wurde dunkel. Mit Lackfarbe die neutrale helle Textur.
+      else if (lackHex && M.livree && t.tex === M.livree.paint && M.livreeTex.__neutral) tx = M.livreeTex.__neutral;
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     };
@@ -114305,6 +114463,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (j) {
       const liv = j.livree || {};
       if (liv.paint !== 'p992gt3r_ext_carpaint_inst.jpg') f.push('paint ' + liv.paint);
+      // v1.7.13: neutrale Grundtextur fuer Lackfarben (hell genug fuer die Kappe des Shaders) und ihre Verwendung.
+      if (liv.neutral !== 'p992gt3r_livree_neutral.jpg') f.push('keine neutrale Grundtextur');
+      else { try { const r = await fetch('img/autos/p992gt3r/' + liv.neutral, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push('neutral ' + r.status); } catch (e) { f.push('neutral fehlt'); } }
+      if (vfModellZeichnen.toString().indexOf('M.livreeTex.__neutral') < 0) f.push('Lackfarbe nutzt die neutrale Textur nicht');
       const ids = (liv.list || []).map((x) => x.id).join(',');
       if (ids !== reg) f.push('auto.json list ' + ids);
       for (const x of (liv.list || [])) {
@@ -114315,6 +114477,72 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  stAdd('Optionen v1.7.13: Ansicht Einfach/Erweitert, Schnell-Einstellung, Suche, Setup, Zuruecksetzen, Gruppen', () => {
+    const f = [];
+    for (const id of ['opt-setup', 'opt-suche', 'opt-schnell', 'opt-gruppe-fahren', 'opt-gruppe-ton', 'opt-gruppe-virtuell', 'opt-gruppe-geraete', 'opt-gruppe-hilfe']) if (!$(id)) f.push(id + ' fehlt');
+    if (document.querySelectorAll('#opt-schnell [data-schnell]').length !== 4) f.push('nicht 4 Schnell-Einstellungen');
+    if ($('opt-gruppe-fahren') && !$('opt-gruppe-fahren').querySelector('[data-tab="control"]')) f.push('Renneinstellungen nicht bei Fahren');
+    // Sichern, was der Test anfasst.
+    const ls = (k) => localStorage.getItem(k);
+    const keys = [OPT_STUFE_STORE, 'omegasim-vf-schaltung', 'omegasim-opt-schnell', PRESET_ZULETZT_STORE];
+    const merkLs = keys.map((k) => [k, ls(k)]);
+    const werte = [];
+    document.querySelectorAll('#tab-options .opt-row input[id], #tab-options .opt-row select[id], #tab-control .opt-row input[id], #tab-control .opt-row select[id]').forEach((el) => {
+      if (el.type === 'file' || el.type === 'button' || el.type === 'search') return;
+      werte.push([el.id, el.type === 'checkbox' ? el.checked : el.value]);
+    });
+    try {
+      optStufeSetzen('einfach');
+      if (!document.body.classList.contains('opt-einfach')) f.push('Einfach setzt keine Klasse');
+      const kg = document.querySelector('#sub-home-options [data-sub="opt-ghosts"]');
+      if (!kg || !kg.classList.contains('opt-erw')) f.push('NPC-Kachel nicht fuer Erweitert markiert');
+      const zeile = (id) => $(id) && $(id).closest('.opt-row');
+      if (!zeile('setting-tyre-mix') || !zeile('setting-tyre-mix').classList.contains('opt-erw')) f.push('WIP-Zeile nicht ausgeblendet');
+      if (!zeile('setting-grip') || zeile('setting-grip').classList.contains('opt-erw')) f.push('wichtige Zeile ausgeblendet');
+      if (!$('sub-opt-feel').querySelector(':scope > .opt-alle-knopf')) f.push('kein Knopf Alle Optionen');
+      if (!$('sub-opt-feel').querySelector(':scope > .opt-reset-knopf')) f.push('kein Knopf Seite zuruecksetzen');
+      optStufeSetzen('erweitert');
+      if (document.body.classList.contains('opt-einfach')) f.push('Erweitert laesst Einfach stehen');
+      // Suche.
+      const tr = optSuchen('reifengrip');
+      if (!tr.length || tr[0].r !== zeile('setting-grip')) f.push('Suche findet Reifengrip nicht');
+      if (optSuchen('xyzunsinn').length) f.push('Suche findet Unsinn');
+      // Geaendert-Punkt und Zuruecksetzen.
+      const g = $('setting-grip'), w = g.defaultValue;
+      presetSet('setting-grip', +w === 0.8 ? 0.9 : 0.8);
+      optGeaendertMarkieren($('sub-opt-feel'));
+      if (!zeile('setting-grip').classList.contains('opt-geaendert')) f.push('kein Punkt bei geaendertem Wert');
+      optSeiteZuruecksetzen($('sub-opt-feel'));
+      if (+g.value !== +w || zeile('setting-grip').classList.contains('opt-geaendert')) f.push('Zuruecksetzen wirkt nicht: ' + g.value);
+      // Schnell-Einstellung Einfach.
+      optSchnellAnwenden('einfach');
+      if (+$('setting-fuel-drain').value !== 0 || +$('setting-tyres').value !== 0 || $('setting-announce').checked || !$('setting-autoshift').checked
+          || $('setting-crash-schaden').checked || $('amb-enable').checked) f.push('Schnell Einfach setzt nicht alles');
+      if (!$('setting-announce-pit').checked || !$('setting-announce-battery').checked) f.push('Box/Akku-Ansage aus');
+      if (optStufe() !== 'einfach') f.push('Schnell Einfach setzt die Ansicht nicht');
+      optSchnellAnwenden('simulation');
+      if (+$('setting-tyres').value !== 1 || !$('setting-crash-schaden').checked || $('setting-autoshift').checked || ls('omegasim-vf-schaltung') !== 'manuell') f.push('Simulation');
+      optSchnellAnwenden('party');
+      if ($('race-mode').value !== 'laps' || +$('race-limit').value !== 5) f.push('Party: kein kurzes Rennen');
+      // Setup.
+      const wahl = OPT_SETUP.map((x) => x.wahl[1][1]);
+      optSetupAnwenden(wahl);
+      if ($('setting-announce').checked || $('amb-enable').checked || +$('setting-fuel-drain').value !== 0 || $('setting-autoshift').checked) f.push('Setup wendet nicht an');
+      // Gruppen: echt steht Virtuell nach Ton.
+      if (!fahrModusVirtuell()) { optModusOrdnen(); if ($('opt-gruppe-ton').nextElementSibling !== $('opt-gruppe-virtuell')) f.push('Virtuell nicht nach Ton'); }
+    } finally {
+      for (const [id, v] of werte) presetSet(id, v);
+      for (const [k, v] of merkLs) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+      optStufeAnwenden();
+      optGeaendertMarkieren();
+    }
+    for (const k of ['Geleitetes Setup', 'Schnell-Einstellung', 'Einfach', 'Erweitert', 'Seite zurücksetzen', 'Alle Optionen dieser Seite zeigen', 'Optionen durchsuchen …', 'Geräte & Daten', 'Ton & Ansagen'])
+      if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    OPT_SETUP.forEach((x) => { if (!I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung Setup: ' + x.titel); });
+    Object.values(OPT_SCHNELL).forEach((x) => { if (!I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung Schnell: ' + x.name); });
+    if (I18N_EN['Erweitert'] !== 'Complex' || I18N_EN['Einfach'] !== 'Simple') f.push('Namen nicht Simple/Complex');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ansicht, Suche, Punkt, Zuruecksetzen, vier Schnell-Einstellungen, Setup und Gruppen ok' };
   });
   stAdd('Tutorial v1.7.10: Probefahrt im virtuellen Tutorial (fahren, lenken, Runde, Drift, Helikopter)', () => {
     const f = [];
@@ -141032,6 +141260,363 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Punkt je 10 s mit Min/Max, Fahrzeit nur bei Bewegung, Ladung startet neu, CSV mit vorher/aktuell' };
   });
+  // ============================ OPTIONEN: ANSICHT, SCHNELL-EINSTELLUNG, SUCHE, SETUP (v1.7.13, WIP) ============================
+  //
+  // BESTELLT (Paket 5 der Liste vom 29.11.): "Optionsstruktur ueberarbeiten, zu viele Optionen ueberfordern", mit
+  // Profilen, die der Nutzer umbenannt hat: "Profile umbenennen in: Simple und Complex (Einfach und Erweitert). Ansonsten
+  // ist der Vorschlag gut. Baue alles ein." Der Vorschlag:
+  //   - Ansicht Einfach / Erweitert: Einfach zeigt je Seite nur die wichtigen Zeilen (OPT_WICHTIG), keine WIP-Zeilen und
+  //     nicht die Kacheln fuer Fortgeschrittene (OPT_KACHEL_ERW). "Alle Optionen dieser Seite" klappt den Rest auf.
+  //     Ohne Wahl gilt Erweitert (wie bisher); oben steht dann der Hinweis zur ersten Wahl.
+  //   - Schnell-Einstellung (globale Presets): Einfach, Erweitert, Party, Simulation - setzen Werte ueber mehrere Seiten.
+  //   - Suche ueber alle Optionszeilen (Beschriftung und Erklaertext), Treffer oeffnet die Seite und markiert die Zeile.
+  //   - Geleitetes Setup: Schritt fuer Schritt (nur Text) Ansicht, Fahrgefuehl, Rundenzeiten, Ambiente, Tank, Reifen,
+  //     Schaden, Getriebe; uebernommen wird erst am Ende.
+  //   - Punkt an Zeilen, deren Wert von der Werkseinstellung abweicht; "Seite zuruecksetzen" je Seite.
+  //   - Modus: im Modus Virtuell stehen die virtuellen Kacheln oben, Zeilen nur fuer das echte Auto sind ausgeblendet
+  //     (OPT_NUR_ECHT), und die Optionen tragen den roten Akzent (CSS body.fm-virtuell #tab-options).
+  //   - Schlankere Anzeige in Einfach (CSS body.opt-einfach: kein Delta in der virtuellen Fahrt).
+
+  const OPT_STUFE_STORE = 'omegasim-opt-stufe';
+  // Die wichtigen Zeilen je Seite (Id des Reglers in der Zeile). Seiten ohne Liste zeigen in Einfach alles ausser WIP.
+  const OPT_WICHTIG = {
+    'sub-opt-general': ['setting-cockpit', 'setting-ampel', 'dash-head-toggle', 'setting-ontrack', 'setting-fuel-drain', 'pit-enable',
+      'setting-crash-schaden', 'setting-wx-radar'],
+    'sub-opt-feel': ['driver-assist', 'setting-grip', 'setting-brakepower', 'setting-autoshift', 'setting-topspeed-kmh', 'setting-fuelweight',
+      'setting-tyres', 'setting-steer-calib'],
+    'sub-opt-sound': ['sound-enable', 'sound-volume', 'ghost-sound', 'amb-enable', 'amb-volume', 'setting-rain', 'tyre-volume'],
+    'sub-opt-ansagen': ['setting-announce', 'setting-announce-damage', 'setting-announce-fuel', 'setting-announce-tyre', 'setting-announce-rain',
+      'setting-announce-pit', 'setting-announce-battery', 'setting-announce-battery-crit', 'setting-announce-stand-voice-mode'],
+    'tab-control': ['race-mode', 'race-limit', 'race-flying', 'race-wx-start', 'race-wx-change', 'race-pit-required', 'race-fuel-start', 'sector-count'],
+  };
+  // Kacheln, die Einfach ausblendet (data-sub).
+  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-safetycar', 'opt-zwei', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
+  // Zeilen nur fuer das echte Auto (im Modus Virtuell ausgeblendet).
+  const OPT_NUR_ECHT = ['setting-ontrack', 'setting-battery-comp', 'setting-battery-ref', 'setting-announce-battery', 'setting-announce-battery-crit', 'pit-trigger'];
+  // Regler ohne sinnvolle Werkseinstellung (kein Punkt, kein Zuruecksetzen).
+  const OPT_OHNE_WERK = ['setting-sprache', 'setting-announce-stand-browser-voice', 'setting-announce-stand-browser-voice-key', 'ghost-motor', 'mw-cyl',
+    'sess-plot-pick', 'race-wx-seed', 'sim-ghosts', 'sim-laps', 'sim-fast'];
+  // Seiten mit Zuruecksetzen-Knopf.
+  const OPT_SEITEN = ['sub-opt-general', 'sub-opt-feel', 'sub-opt-sound', 'sub-opt-ansagen', 'sub-opt-vibration', 'sub-opt-ghosts', 'sub-opt-safetycar', 'tab-control'];
+
+  function optStufe() { try { const v = localStorage.getItem(OPT_STUFE_STORE); return v === 'einfach' ? 'einfach' : 'erweitert'; } catch (e) { return 'erweitert'; } }
+  function optStufeGewaehlt() { try { return !!localStorage.getItem(OPT_STUFE_STORE); } catch (e) { return true; } }
+  function optStufeSetzen(s) {
+    try { localStorage.setItem(OPT_STUFE_STORE, s === 'einfach' ? 'einfach' : 'erweitert'); } catch (e) { /* privat */ }
+    optStufeAnwenden();
+  }
+  function optRegler(row) { return row.querySelector('input[id]:not([type=file]):not([type=button]):not([type=search]), select[id]'); }
+  // Markiert Zeilen und Kacheln (einmal und nach dem Neubau einer Seite). Klassen: opt-erw (in Einfach weg),
+  // opt-echt (im Modus Virtuell weg).
+  function optStufeMarkieren(root) {
+    const seiten = root ? [root] : [...document.querySelectorAll('#tab-options .subpage, #tab-control')];
+    for (const s of seiten) {
+      if (!s || !s.id) continue;
+      s.classList.add('opt-stufe-seite');
+      const wichtig = OPT_WICHTIG[s.id];
+      let n = 0;
+      s.querySelectorAll('.opt-row').forEach((r) => {
+        if (r.closest('.menu-preset-box')) { r.classList.add('opt-erw'); return; }
+        const el = optRegler(r);
+        const wip = !!r.querySelector('.opt-label .wip-tag');
+        const erw = wip || (wichtig ? !(el && wichtig.includes(el.id)) : false);
+        r.classList.toggle('opt-erw', erw);
+        r.classList.toggle('opt-echt', !!(el && OPT_NUR_ECHT.includes(el.id)));
+        if (erw && !r.hidden) n++;
+      });
+      const mb = s.querySelector('.menu-preset-box');
+      if (mb) mb.classList.add('opt-erw');
+      // Ueberschriften, unter denen in Einfach nichts mehr steht.
+      s.querySelectorAll('.opt-head').forEach((h) => {
+        let alle = true, zeilen = 0;
+        for (let x = h.nextElementSibling; x && !x.classList.contains('opt-head'); x = x.nextElementSibling) {
+          if (x.classList.contains('opt-row')) { zeilen++; if (!x.classList.contains('opt-erw') && !x.hidden) alle = false; }
+          else if (!x.hidden && !x.classList.contains('opt-alle-knopf') && !x.classList.contains('opt-reset-knopf')) alle = false;
+        }
+        h.classList.toggle('opt-erw', alle && zeilen > 0);
+      });
+      let k = s.querySelector(':scope > .opt-alle-knopf');
+      if (n && !k) {
+        k = document.createElement('button');
+        k.type = 'button';
+        k.className = 'opt-alle-knopf';
+        k.addEventListener('click', () => { s.classList.toggle('opt-alle'); optAlleText(s); });
+        s.appendChild(k);
+      }
+      if (k) { k.dataset.n = n; k.hidden = !n; optAlleText(s); }
+      if (OPT_SEITEN.includes(s.id) && !s.querySelector(':scope > .opt-reset-knopf')) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-reset-knopf';
+        b.textContent = t('Seite zurücksetzen');
+        b.addEventListener('click', () => optSeiteZuruecksetzenFragen(s));
+        s.appendChild(b);
+      }
+      optGeaendertMarkieren(s);
+    }
+    // Fahrgefuehl: das Austauschfeld (JSON) und seine Knoepfe sind fuer Fortgeschrittene.
+    const js = $('preset-json');
+    if (js) {
+      js.classList.add('opt-erw');
+      const vor = js.previousElementSibling, nach = js.nextElementSibling;
+      if (vor && vor.tagName === 'P') vor.classList.add('opt-erw');
+      if (nach && nach.classList.contains('row')) nach.classList.add('opt-erw');
+    }
+    // Kacheln der Startseite.
+    document.querySelectorAll('#sub-home-options .misc-tile[data-sub]').forEach((k) => k.classList.toggle('opt-erw', OPT_KACHEL_ERW.includes(k.dataset.sub)));
+  }
+  function optAlleText(s) {
+    const k = s.querySelector(':scope > .opt-alle-knopf');
+    if (!k) return;
+    k.textContent = s.classList.contains('opt-alle') ? t('Weniger Optionen zeigen') : t('Alle Optionen dieser Seite zeigen') + ' (+' + k.dataset.n + ')';
+  }
+  function optStufeAnwenden() {
+    const einfach = optStufe() === 'einfach';
+    document.body.classList.toggle('opt-einfach', einfach);
+    document.querySelectorAll('.opt-stufe-wahl [data-stufe]').forEach((b) => b.classList.toggle('an', b.dataset.stufe === optStufe()));
+    const h = $('opt-stufe-hinweis');
+    if (h) h.hidden = optStufeGewaehlt();
+    document.querySelectorAll('.opt-stufe-seite').forEach((s) => { s.classList.remove('opt-alle'); optAlleText(s); });
+    optModusOrdnen();
+  }
+  // Im Modus Virtuell stehen die virtuellen Kacheln oben (gleich unter der Startleiste).
+  function optModusOrdnen() {
+    const v = $('opt-gruppe-virtuell'), f = $('opt-gruppe-fahren'), ton = $('opt-gruppe-ton');
+    if (!v || !f || !ton) return;
+    const vfM = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    if (vfM) { if (v.nextElementSibling !== f) f.insertAdjacentElement('beforebegin', v); }
+    else if (ton.nextElementSibling !== v) ton.insertAdjacentElement('afterend', v);
+  }
+
+  // ---- Werte und Werkseinstellung ----
+  function optWerk(el) {
+    if (el.type === 'checkbox') return el.defaultChecked;
+    if (el.tagName === 'SELECT') { const d = [...el.options].find((x) => x.defaultSelected) || el.options[0]; return d ? d.value : ''; }
+    return el.defaultValue;
+  }
+  function optIst(el) { return el.type === 'checkbox' ? el.checked : el.value; }
+  function optAbweichend(el) {
+    if (!el || OPT_OHNE_WERK.includes(el.id)) return false;
+    const w = optWerk(el), i = optIst(el);
+    if (el.type === 'range' || el.type === 'number') return Math.abs(+w - +i) > 1e-9;
+    return String(w) !== String(i);
+  }
+  function optGeaendertMarkieren(root) {
+    (root || document).querySelectorAll(root ? '.opt-row' : '.opt-stufe-seite .opt-row').forEach((r) => {
+      const el = optRegler(r);
+      r.classList.toggle('opt-geaendert', !r.hidden && optAbweichend(el));
+    });
+  }
+  function optSeiteZuruecksetzen(s) {
+    let n = 0;
+    s.querySelectorAll('.opt-row').forEach((r) => {
+      if (r.hidden || r.closest('.menu-preset-box')) return;
+      const el = optRegler(r);
+      if (!el || OPT_OHNE_WERK.includes(el.id) || !optAbweichend(el)) return;
+      if (presetSet(el.id, optWerk(el))) n++;
+    });
+    optGeaendertMarkieren(s);
+    return n;
+  }
+  function optSeiteZuruecksetzenFragen(s) {
+    const h = s.querySelector('h2');
+    konsoleFrage(t('Seite zurücksetzen'), t('Alle Werte dieser Seite auf die Werkseinstellung zurücksetzen?') + (h ? ' (' + h.textContent.trim() + ')' : ''),
+      [[t('Zurücksetzen'), () => { const n = optSeiteZuruecksetzen(s); showHudToast(n + ' ' + t('Werte zurückgesetzt')); }], [t('Abbrechen'), null]]);
+  }
+
+  // ---- Schnell-Einstellung (globale Presets) ----
+  const OPT_SCHNELL = {
+    einfach: { name: 'Einfach', fahr: 'arcade', stufe: 'einfach',
+      text: 'Arcade-Fahrgefühl, Automatik, kein Tankverbrauch, kein Reifenverschleiß, kein Schaden, Rundenzeiten nur als Ton, keine Sektoren und kein Ambiente; Ansagen nur für Box und Akku. Die Ansicht wird Einfach.',
+      v: { 'setting-announce': false, 'setting-announce-sektor': false, 'setting-announce-stand': false, 'setting-announce-damage': false,
+        'setting-announce-fuel': false, 'setting-announce-tyre': false, 'setting-announce-rain': false, 'setting-announce-pit': true,
+        'setting-announce-battery': true, 'setting-announce-battery-crit': true, 'amb-enable': false, 'setting-fuel-drain': 0, 'setting-tyres': 0,
+        'setting-autoshift': true, 'setting-crash-schaden': false, 'sector-count': '1' },
+      vf: { 'omegasim-vf-schaltung': 'auto' } },
+    erweitert: { name: 'Erweitert', werk: true, stufe: 'erweitert',
+      text: 'Alle Menüs (ohne Tastenbelegung) auf die Werkseinstellung: Tank, Reifen, Schaden und alle Ansagen wie ausgeliefert. Die Ansicht wird Erweitert.' },
+    party: { name: 'Party', fahr: 'arcade',
+      text: 'Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.',
+      v: { 'setting-crash-schaden': false, 'race-mode': 'laps', 'race-limit': 5, 'setting-announce-stand': true, 'amb-enable': true, 'setting-autoshift': true } },
+    simulation: { name: 'Simulation', fahr: 'propacejka',
+      text: 'Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.',
+      v: { 'setting-fuel-drain': 1, 'setting-tyres': 1, 'setting-crash-damage': true, 'setting-crash-schaden': true, 'setting-autoshift': false,
+        'setting-brake-fade': true, 'sector-count': '3' },
+      vf: { 'omegasim-vf-schaltung': 'manuell' } },
+  };
+  function optSchnellAnwenden(key) {
+    const p = OPT_SCHNELL[key];
+    if (!p) return 0;
+    let n = 0;
+    if (p.werk && typeof MNP_BEREICHE !== 'undefined') {
+      for (const b of MNP_BEREICHE) { if (!b.pad && b.id !== 'race') n += mnpWerteAnwenden(b, mnpWerksWerte(b)); }
+    }
+    if (p.fahr && typeof applyPreset === 'function') { applyPreset(p.fahr); n++; }
+    for (const [id, v] of Object.entries(p.v || {})) if (presetSet(id, v)) n++;
+    for (const [k, v] of Object.entries(p.vf || {})) { try { localStorage.setItem(k, v); } catch (e) { /* privat */ } }
+    if (p.stufe) optStufeSetzen(p.stufe);
+    try { localStorage.setItem('omegasim-opt-schnell', key); } catch (e) { /* privat */ }
+    optGeaendertMarkieren();
+    return n;
+  }
+  function optSchnellFragen(key) {
+    const p = OPT_SCHNELL[key];
+    if (!p) return;
+    konsoleFrage(t('Schnell-Einstellung') + ': ' + t(p.name), t(p.text) + ' ' + t('Deine anderen Einstellungen bleiben.'),
+      [[t('Übernehmen'), () => { optSchnellAnwenden(key); showHudToast(t('Schnell-Einstellung') + ': ' + t(p.name)); }], [t('Abbrechen'), null]], true);
+  }
+
+  // ---- Suche ----
+  function optFalten(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss'); }
+  function optSucheIndex() {
+    if (typeof vfOptionenSeite === 'function') { try { vfOptionenSeite('opt-virtuell'); vfOptionenSeite('opt-heli'); } catch (e) { /* egal */ } }
+    optStufeMarkieren();
+    const liste = [];
+    document.querySelectorAll('#tab-options .subpage .opt-row, #tab-control .opt-row').forEach((r) => {
+      if (r.hidden || r.closest('[hidden]') || r.closest('.menu-preset-box')) return;
+      const lab = r.querySelector('.opt-label');
+      if (!lab) return;
+      const kopie = lab.cloneNode(true);
+      kopie.querySelectorAll('small, .wip-tag, .opt-info, button').forEach((x) => x.remove());
+      const titel = kopie.textContent.replace(/\s+/g, ' ').trim();
+      if (!titel) return;
+      const sm = lab.querySelector('small');
+      const seite = r.closest('.subpage') || r.closest('#tab-control');
+      const h2 = seite && seite.querySelector('h2');
+      let kopf = null;
+      for (let x = r.previousElementSibling; x; x = x.previousElementSibling) if (x.classList.contains('opt-head')) { kopf = x; break; }
+      const nurText = (el) => { if (!el) return ''; const k = el.cloneNode(true); k.querySelectorAll('.wip-tag, small').forEach((y) => y.remove()); return k.textContent.replace(/\s+/g, ' ').trim(); };
+      const sn = nurText(h2), kn = nurText(kopf);
+      liste.push({ r, titel, seite, seiteName: sn + (kn && kn.toLowerCase() !== sn.toLowerCase() ? ' · ' + kn : ''), such: optFalten(titel + ' ' + (sm ? sm.textContent : '') + ' ' + (h2 ? h2.textContent : '')) });
+    });
+    return liste;
+  }
+  function optSuchen(q) {
+    const w = optFalten(q).split(/\s+/).filter(Boolean);
+    if (!w.length) return [];
+    const treffer = optSucheIndex().filter((e) => w.every((x) => e.such.includes(x)));
+    // Treffer im Titel zuerst.
+    treffer.sort((a, b) => (w.every((x) => optFalten(b.titel).includes(x)) ? 1 : 0) - (w.every((x) => optFalten(a.titel).includes(x)) ? 1 : 0));
+    return treffer;
+  }
+  function optSucheZeigen(q) {
+    const host = $('opt-suche-treffer'), home = $('sub-home-options');
+    if (!host || !home) return;
+    const tr = q.trim() ? optSuchen(q) : null;
+    home.classList.toggle('opt-sucht', !!tr);
+    host.hidden = !tr;
+    host.innerHTML = '';
+    if (!tr) return;
+    if (!tr.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = t('Keine Option gefunden.'); host.appendChild(p); return; }
+    tr.slice(0, 40).forEach((e) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-treffer';
+      b.innerHTML = '<b></b><span></span>';
+      b.querySelector('b').textContent = e.titel;
+      b.querySelector('span').textContent = e.seiteName;
+      b.addEventListener('click', () => optTrefferOeffnen(e));
+      host.appendChild(b);
+    });
+    if (tr.length > 40) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = '+' + (tr.length - 40); host.appendChild(p); }
+  }
+  function optTrefferOeffnen(e) {
+    const s = e.seite;
+    if (!s) return;
+    if (s.id === 'tab-control') { if (typeof showTab === 'function') showTab('control'); }
+    else if (typeof konsoleZeige === 'function') konsoleZeige('options', s.id.replace(/^sub-/, ''));
+    else showSubpage(s.id.replace(/^sub-/, ''));
+    if (e.r.classList.contains('opt-erw')) { s.classList.add('opt-alle'); optAlleText(s); }
+    setTimeout(() => {
+      try { e.r.scrollIntoView({ block: 'center' }); } catch (x) { /* egal */ }
+      e.r.classList.add('opt-blitz');
+      setTimeout(() => e.r.classList.remove('opt-blitz'), 2200);
+    }, 60);
+  }
+
+  // ---- Geleitetes Setup (nur Text) ----
+  const OPT_SETUP = [
+    { titel: 'Ansicht', text: 'Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.',
+      wahl: [['Einfach', { stufe: 'einfach' }], ['Erweitert', { stufe: 'erweitert' }]] },
+    { titel: 'Fahrgefühl', text: 'Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.',
+      wahl: [['Arcade', { fahr: 'arcade' }], ['Sim+', { fahr: 'simplus' }], ['Pro (Pacejka)', { fahr: 'propacejka' }], ['LibreCorsa', { fahr: 'librecorsa' }]] },
+    { titel: 'Rundenzeiten', text: 'Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?',
+      wahl: [['Ansagen', { v: { 'setting-announce': true } }], ['Nur Ton', { v: { 'setting-announce': false } }]] },
+    { titel: 'Hintergrundgeräusche', text: 'Streckenambiente (Publikum, Umgebung) beim Fahren?',
+      wahl: [['An', { v: { 'amb-enable': true } }], ['Aus', { v: { 'amb-enable': false } }]] },
+    { titel: 'Tank', text: 'Verbraucht das Auto Sprit, so dass du an die Box musst?',
+      wahl: [['Verbrauch an', { v: { 'setting-fuel-drain': 1 } }], ['Kein Verbrauch', { v: { 'setting-fuel-drain': 0 } }]] },
+    { titel: 'Reifen', text: 'Reifentemperatur und Verschleiß: kalte Reifen am Start, abgenutzte nach langem Stint.',
+      wahl: [['An', { v: { 'setting-tyres': 1 } }], ['Aus', { v: { 'setting-tyres': 0 } }]] },
+    { titel: 'Schaden', text: 'Machen Crashs Schaden (langsamer bis zur Reparatur in der Box)?',
+      wahl: [['Schaden an', { v: { 'setting-crash-damage': true, 'setting-crash-schaden': true } }], ['Kein Schaden', { v: { 'setting-crash-schaden': false } }]] },
+    { titel: 'Getriebe', text: 'Automatik oder von Hand schalten (auch für das virtuelle Fahren)?',
+      wahl: [['Automatik', { v: { 'setting-autoshift': true }, vf: { 'omegasim-vf-schaltung': 'auto' } }], ['Manuell', { v: { 'setting-autoshift': false }, vf: { 'omegasim-vf-schaltung': 'manuell' } }]] },
+  ];
+  let optSetupWahl = null;
+  function optZurueckText() { return '◀ ' + t('zurück').replace(/^./, (c) => c.toUpperCase()); }
+  function optSetupStarten() { optSetupWahl = []; optSetupSchritt(0); }
+  function optSetupSchritt(i) {
+    if (i >= OPT_SETUP.length) { optSetupFertig(); return; }
+    const s = OPT_SETUP[i];
+    const knoepfe = s.wahl.map(([name, w]) => [t(name), () => { optSetupWahl[i] = w; optSetupSchritt(i + 1); }]);
+    if (i > 0) knoepfe.push([optZurueckText(), () => optSetupSchritt(i - 1)]);
+    knoepfe.push([t('Abbrechen'), () => { optSetupWahl = null; }]);
+    konsoleFrage(t('Geleitetes Setup') + ' ' + (i + 1) + '/' + OPT_SETUP.length + ': ' + t(s.titel), t(s.text), knoepfe, true);
+  }
+  function optSetupFertig() {
+    const zus = OPT_SETUP.map((s, i) => { const w = s.wahl.find((x) => x[1] === optSetupWahl[i]); return t(s.titel) + ': ' + (w ? t(w[0]) : '-'); }).join(' · ');
+    konsoleFrage(t('Geleitetes Setup'), t('So wird eingestellt:') + ' ' + zus,
+      [[t('Übernehmen'), () => { const n = optSetupAnwenden(optSetupWahl); optSetupWahl = null; showHudToast(t('Setup übernommen') + ' (' + n + ')'); }],
+        [optZurueckText(), () => optSetupSchritt(OPT_SETUP.length - 1)], [t('Abbrechen'), () => { optSetupWahl = null; }]], true);
+  }
+  // Erst das Fahrgefuehl (es setzt viele Regler), dann die einzelnen Wahlen.
+  function optSetupAnwenden(wahl) {
+    let n = 0;
+    const w = (wahl || []).filter(Boolean);
+    w.forEach((x) => { if (x.fahr && typeof applyPreset === 'function') { applyPreset(x.fahr); n++; } });
+    w.forEach((x) => {
+      for (const [id, v] of Object.entries(x.v || {})) if (presetSet(id, v)) n++;
+      for (const [k, v] of Object.entries(x.vf || {})) { try { localStorage.setItem(k, v); } catch (e) { /* privat */ } }
+      if (x.stufe) optStufeSetzen(x.stufe);
+    });
+    optGeaendertMarkieren();
+    return n;
+  }
+
+  // ---- Einrichten ----
+  function optStufeSeite(key) {
+    const s = key === 'control' ? $('tab-control') : $('sub-' + key);
+    if (s) optStufeMarkieren(s);
+  }
+  (function optStufeEinrichten() {
+    optStufeMarkieren();
+    document.querySelectorAll('.opt-stufe-wahl [data-stufe]').forEach((b) => b.addEventListener('click', () => optStufeSetzen(b.dataset.stufe)));
+    document.querySelectorAll('#opt-schnell [data-schnell]').forEach((b) => b.addEventListener('click', () => optSchnellFragen(b.dataset.schnell)));
+    const setup = $('opt-setup');
+    if (setup) setup.addEventListener('click', optSetupStarten);
+    const q = $('opt-suche');
+    if (q) {
+      q.addEventListener('input', () => optSucheZeigen(q.value));
+      q.addEventListener('search', () => optSucheZeigen(q.value));
+    }
+    // Punkt "geaendert" nachfuehren.
+    let faellig = null;
+    const nach = (e) => {
+      const r = e.target && e.target.closest && e.target.closest('.opt-row');
+      if (!r) return;
+      clearTimeout(faellig);
+      faellig = setTimeout(() => r.classList.toggle('opt-geaendert', !r.hidden && optAbweichend(optRegler(r))), 120);
+    };
+    ['input', 'change'].forEach((ev) => { const a = $('tab-options'), c = $('tab-control'); if (a) a.addEventListener(ev, nach); if (c) c.addEventListener(ev, nach); });
+    optStufeAnwenden();
+    // Gespeicherte Werte werden erst nach dem Laden in die Regler geschrieben (98b-sicherung.js u. a.).
+    setTimeout(() => optGeaendertMarkieren(), 1500);
+    if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => {
+      document.querySelectorAll('.opt-stufe-seite').forEach(optAlleText);
+      document.querySelectorAll('.opt-reset-knopf').forEach((b) => { b.textContent = t('Seite zurücksetzen'); });
+    });
+  })();
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------
   //
