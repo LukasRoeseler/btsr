@@ -137,7 +137,17 @@
    "ecke0": 2775,
    "ecken": 3671,
    "index0": 13806,
-   "indizes": 20484
+   "indizes": 20271
+  },
+  {
+   "name": "WIREARWINDOW",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "ls1-vulture-v5r.jpg",
+   "ecke0": 2775,
+   "ecken": 3671,
+   "index0": 34077,
+   "indizes": 213
   },
   {
    "name": "TYRE_s_3",

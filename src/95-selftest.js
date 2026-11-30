@@ -15253,6 +15253,32 @@
     for (const k of ['RoRe (Rollrennstrecke)', 'Carrera-Matte', 'Carrera-Kunststoff', 'Asphalt (RoRe)', 'Fahrbahn', 'Lenkkurve']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Scheiben als Glas, Innenraum ohne Schatten und fern weggelassen, Matte/Asphalt/RoRe, Lichter dezenter' };
   });
+  // GEMELDET: "Corvette back window is still black and not shiny". Die Heckscheibe des Vulture V5.R war Teil der
+  // Karosserie (in der Textur schwarz gemalt); tools/v5r_heckscheibe.py trennt sie als Glasteil WIREARWINDOW ab.
+  stAdd('Grafik v1.7.36: Vulture V5.R Heckscheibe ist Glas (WIREARWINDOW), nicht schwarze Karosserie', async () => {
+    const f = [];
+    let j = null;
+    try { j = await (await fetch('img/autos/v5r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
+    if (j) {
+      const teile = j.teile || [];
+      const g = teile.find((t) => t.name === 'WIREARWINDOW');
+      const k = teile.find((t) => t.name === 'BDYCARBODY_s_47');
+      if (!g) f.push('kein Teil WIREARWINDOW');
+      else {
+        if (g.rolle !== 'glas') f.push('Rolle ' + g.rolle);
+        if (!(g.indizes > 0) || g.indizes % 3) f.push('Indizes ' + g.indizes);
+        if (g.indizes / 3 < 60 || g.indizes / 3 > 140) f.push(g.indizes / 3 + ' Dreiecke (erwartet etwa 70 bis 120)');
+        if (!k) f.push('Karosserie fehlt');
+        else {
+          if (k.index0 + k.indizes !== g.index0) f.push('Indexbereich nicht anschliessend');
+          if (k.tex !== g.tex || k.ecke0 !== g.ecke0) f.push('andere Textur/Ecken als die Karosserie');
+        }
+        const summe = teile.reduce((s, t) => s + t.indizes, 0);
+        if (summe !== j.indizes) f.push('Summe der Indizes ' + summe + ' statt ' + j.indizes);
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Heckscheibe als Glasteil, Indexbereiche stimmen' };
+  });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
     const gl = document.createElement('canvas').getContext('webgl', { alpha: false });

@@ -1,5 +1,5 @@
 {"version":"1.7.35","apk":2,"dateien":[
-{"p":"index.html","h":"693e0bf61c5098144519cea68bdab2c90d57202e86ad559281855208603be2c2","g":9623397},
+{"p":"index.html","h":"13773c7268a3327d1f22cfede26ba975e628150476db2b25c5b7cd3bcc97aa56","g":9625571},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -1369,8 +1369,8 @@
 {"p":"img/autos/spirit300/shadow.png","h":"9af9c4d8134a1347ee05c788a1cb90818cd95c5bf0bec81f33be1f28417bd4b0","g":3686},
 {"p":"img/autos/spirit300/vorschau.png","h":"ceba3ac9bac4ac44fb239b4eeab4e29b882bf6dee288db4c14b574a85cf7299e","g":107080},
 {"p":"img/autos/v5r/LIZENZ.txt","h":"8fc78cd52f1fbd6c5606637aa0a821dae776534f9075a9321b4841edc1152deb","g":470},
-{"p":"img/autos/v5r/auto.bin","h":"41c24f63974f07e57656ed1ae2147b59c46a9a09fdf3fff1a5ddce6fc9ba03c2","g":309748},
-{"p":"img/autos/v5r/auto.json","h":"627e346fe48bef50977c1d71399306bd52a1323185b7b0dd808202824587902f","g":4923},
+{"p":"img/autos/v5r/auto.bin","h":"580460de4f9d6d1d23c97ca26a4d360163fcb57a77b873f22f14319b5cdf7055","g":309748},
+{"p":"img/autos/v5r/auto.json","h":"a076edc2f079a4cf434fdf87fe0c1688697da0e8937e15f908bac0e1137a7ec7","g":5107},
 {"p":"img/autos/v5r/carbon.jpg","h":"a324201a972f39d4f3db534765604d9ba24ed56bac0399ff8704e1973cd8277a","g":4628},
 {"p":"img/autos/v5r/frontlights.png","h":"e248a7001008e359dad91a5a8da158556014f0069dee445ff45c190b8f37eb9c","g":102617},
 {"p":"img/autos/v5r/headlightscover.png","h":"f842cebf2f411966d90e6b72492bf39fc8251771aea0755a5b4746cc53bcb870","g":7667},
