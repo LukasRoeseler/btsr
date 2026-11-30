@@ -14850,6 +14850,62 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
   });
+  stAdd('Grafik v1.7.26: Ultra-Zusaetze - Shader, Kies aussen, Ideallinie innen, Funken, Dreck, Radunschaerfe, Spiegelung, Tiefenunschaerfe', () => {
+    const f = [];
+    const merk = { ultra: VF.ultra, wache: VF.wache, ar: VF.ar, mk: VF.marker, fx: VF.fx, dreck: VF.dreck, ab: VF.abseits, x: VF.x, y: VF.y, u2: VF.ultra2, hub: VF.hubschrauber, npcs: VF.npcs, p2: VF.p2 };
+    const merkV = physEngine.state.speedKmh;
+    try {
+      // Shader bauen (frischer Kontext).
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        try { vfProgrammTex(gl, true); } catch (e) { f.push('Autoshader: ' + e.message.slice(0, 120)); }
+        try { vfProgrammFlaeche(gl, true); } catch (e) { f.push('Flaechenshader: ' + e.message.slice(0, 120)); }
+        VF.ultra2 = undefined;
+        if (!vfUltra2Prog(gl)) f.push('Ultra-Programme bauen nicht');
+      }
+      // Kreis gegen den Uhrzeigersinn mit den Normalen der App: Kies liegt aussen, die Ideallinie innen.
+      const pts = [];
+      for (let k = 0; k <= 120; k++) { const a = k / 120 * 2 * Math.PI; pts.push({ x: 30 * Math.cos(a), y: 30 * Math.sin(a) }); }
+      const nrm = trackNormals(pts);
+      const K = vfUltraKiesDaten(pts, nrm);
+      if (!K.length) f.push('kein Kies im engen Kreis');
+      else {
+        let aussen = 0, innen = 0;
+        for (let j = 0; j < K.length; j += 6) { const r = Math.hypot(K[j], K[j + 2]); if (r > 30) aussen++; else innen++; }
+        if (innen > 0) f.push('Kies innen: ' + innen + '/' + (aussen + innen));
+      }
+      const kr = vfUltraKruemmung(pts), k0 = kr[30];
+      const off = Math.max(-0.62, Math.min(0.62, k0 * 22)) * VF_LM_INNEN;
+      const ix = pts[30].x + nrm[30].x * off * 10, iy = pts[30].y + nrm[30].y * off * 10;
+      if (!(Math.hypot(ix, iy) < 30)) f.push('Ideallinie nicht innen');
+      // Teilchen: Funken nur in Ultra, sie vergehen.
+      VF.ultra = true; VF.wache = { stufe: 0 }; VF.ar = null; VF.marker = null; VF.fx = []; VF.hubschrauber = false; VF.npcs = null; VF.p2 = null;
+      if (!vfUltraFunken(0, 0, 12, 0.5) || VF.fx.length !== 12) f.push('keine Funken');
+      vfUltraFxSchritt(2);
+      if (VF.fx.some((p) => p.art === 'funke')) f.push('Funken vergehen nicht');
+      // Dreck: neben der Bahn bei Tempo schnell.
+      VF.dreck = 0; VF.abseits = true; physEngine.state.speedKmh = 1;
+      for (let k = 0; k < 10; k++) vfUltraFxSchritt(0.5);
+      if (!(VF.dreck > 0.1)) f.push('kein Dreck neben der Bahn: ' + VF.dreck);
+      // Radunschaerfe mit dem Tempo.
+      VF.x = 0; VF.y = 0;
+      physEngine.state.speedKmh = 200 / TACHO_SCALE;
+      if (!(vfUltraRadUnschaerfe(0, 0) > 0.5)) f.push('keine Radunschaerfe bei 200 km/h');
+      physEngine.state.speedKmh = 20 / TACHO_SCALE;
+      if (vfUltraRadUnschaerfe(0, 0) > 0) f.push('Radunschaerfe bei 20 km/h');
+      VF.ultra = false;
+      if (vfUltraFunken(0, 0, 5, 1)) f.push('Funken ausserhalb von Ultra');
+      // Eingebaut.
+      if (vfUmweltMalen.toString().indexOf('vfUltraUmwelt(') < 0) f.push('Spiegelung nicht in der Umgebungskarte');
+      if (vfAnsichtMalen.toString().indexOf('vfUltraDofMalen(') < 0 || vfAnsichtMalen.toString().indexOf('vfUltraBlendung(') < 0) f.push('Tiefenunschaerfe/Blendung fehlen');
+      if (vfSzeneMalen.toString().indexOf('vfUltraBodenMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraFxMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraKiesMalen(') < 0) f.push('Szene ohne Zusaetze');
+      if (vfModellZeichnen.toString().indexOf('vfUltraRadUnschaerfe(') < 0 || vfModellZeichnen.toString().indexOf('vfUltraDreckFuer(') < 0) f.push('Auto ohne Dreck/Unschaerfe');
+    } finally {
+      Object.assign(VF, { ultra: merk.ultra, wache: merk.wache, ar: merk.ar, marker: merk.mk, fx: merk.fx, dreck: merk.dreck, abseits: merk.ab, x: merk.x, y: merk.y, ultra2: merk.u2, hubschrauber: merk.hub, npcs: merk.npcs, p2: merk.p2 });
+      physEngine.state.speedKmh = merkV;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Shader bauen, Kies aussen, Ideallinie innen, Funken, Dreck, Unschaerfe, alles eingebaut' };
+  });
   stAdd('Virtuell v1.7.24: geteilter Bildschirm bei zwei Gamepads - Bedingung, Tausch, Runde, Beruehrung, Ende', () => {
     const f = [];
     const merkZahl = vfPadZahl, merkVF = { p2: VF.p2, x: VF.x, y: VF.y, hub: VF.hubschrauber, pts: VF.pts, idx: VF.idx, ziel: VF.zielIdx };
@@ -14940,7 +14996,8 @@
     const L = vfUltraLichtMalen(pts, nrm, [baum], 512);
     const c = L.cv.getContext('2d');
     const wert = (x, z) => { const u = (x - L.b[0]) * L.b[2] * 512, v = (z - L.b[1]) * L.b[3] * 512; const d = c.getImageData(Math.floor(u), Math.floor(v), 1, 1).data; return d[0]; };
-    const strasse = wert(100, 0), rasenRand = wert(100 + TRACK_HALF_W + TRACK_KERB_W + 2.5, 0);
+    // v1.7.26: die Mitte traegt jetzt die Ideallinie, Risse und Flicken - gemessen wird aussen in der Spur (8 Stellen, die hellste).
+    const sp = 100 + TRACK_HALF_W * 0.55, strasse = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((j) => wert(sp * Math.cos(j * 0.7 + 0.2), sp * Math.sin(j * 0.7 + 0.2)))), rasenRand = wert(100 + TRACK_HALF_W + TRACK_KERB_W + 2.5, 0);
     const S = [0.35, 0.9, 0.25], hk = baum[2] * 0.62;
     const schatten = wert(baum[0] - S[0] / S[1] * hk, baum[1] - S[2] / S[1] * hk);
     const a0 = 24 / 96 * 2 * Math.PI, bruecke = wert(100 * Math.cos(a0) - S[0] / S[1] * 12, 100 * Math.sin(a0) - S[2] / S[1] * 12);

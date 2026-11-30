@@ -162,6 +162,8 @@
   // Kodierung: Grauwert 204 = Faktor 1 (Shader: * 1,25), so kann das Bild auch leicht aufhellen. Schattenfarbe leicht
   // blaeulich (Himmelslicht). Kosten je Bild: ein Texturzugriff; die Bildraten-Wache schaltet es mit Ultra ab.
   const VF_LM_NEUTRAL = 204;
+  // Vorzeichen: Kruemmung (vfUltraKruemmung) mal Normale zeigt zur Kurveninnenseite (+1), siehe Selbsttest v1.7.26.
+  const VF_LM_INNEN = -1;
   // Faktor f (0..1) als Farbe fuer 'multiply'; Schatten etwas blauer.
   function vfLmFarbe(f) {
     const k = Math.max(0, Math.min(1, f)), b = 1 + (1 - k) * 0.12;
@@ -184,7 +186,8 @@
     const rc = R.getContext('2d'), rd = rc.createImageData(24, 24);
     let saat = 991 + pts.length;
     const zufall = () => { saat = (saat * 16807) % 2147483647; return (saat - 1) / 2147483646; };
-    for (let i = 0; i < 24 * 24; i++) { const v = Math.round(VF_LM_NEUTRAL + (zufall() - 0.5) * 52); rd.data.set([v, v, Math.min(255, v + 2), 255], i * 4); }
+    // v1.7.26: der Rasen leicht warm (Sonne), Schatten bleiben kuehl.
+    for (let i = 0; i < 24 * 24; i++) { const v = Math.round(VF_LM_NEUTRAL + (zufall() - 0.5) * 60); rd.data.set([Math.min(255, v + 4), v, Math.max(0, v - 5), 255], i * 4); }
     rc.putImageData(rd, 0, 0);
     c.imageSmoothingEnabled = true;
     c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')'; c.fillRect(0, 0, N, N);
@@ -203,13 +206,49 @@
     // 2. Kontaktschatten am Aussenrand (auf dem Gras), dann die Strecke neutral darueber.
     c.globalCompositeOperation = 'multiply';
     weich(2.2);
-    c.strokeStyle = vfLmFarbe(0.66); c.lineWidth = 5; c.lineJoin = 'round';
+    c.strokeStyle = vfLmFarbe(0.58); c.lineWidth = 5.5; c.lineJoin = 'round';   // v1.7.26: kraeftiger
     c.beginPath(); pfad(L); c.stroke();
     c.beginPath(); pfad(Rr); c.stroke();
     scharf();
     c.globalCompositeOperation = 'source-over';
     c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')';
     c.beginPath(); pfad(L); pfad(Rr); c.fill('evenodd');
+    // v1.7.26: Asphalt am Rand etwas dunkler, Ideallinie (Gummiabrieb zur Kurveninnenseite), Risse und Flicken.
+    c.globalCompositeOperation = 'multiply';
+    weich(1.2);
+    c.strokeStyle = vfLmFarbe(0.86); c.lineWidth = 2.2;
+    const innen = TRACK_HALF_W - 1.0;
+    c.beginPath(); pfad(kante(innen)); c.stroke();
+    c.beginPath(); pfad(kante(-innen)); c.stroke();
+    if (typeof vfUltraKruemmung === 'function') {
+      const kr = vfUltraKruemmung(pts);
+      const ideal = pts.map((p, i) => { const off = Math.max(-0.62, Math.min(0.62, kr[i] * 22)) * TRACK_HALF_W * VF_LM_INNEN; return [p.x + nrm[i].x * off, p.y + nrm[i].y * off]; });
+      weich(2.4);
+      c.strokeStyle = vfLmFarbe(0.84); c.lineWidth = VF_AUTO.B * 0.9;
+      c.beginPath(); pfad(ideal); c.stroke();
+    }
+    scharf();
+    for (let i = 0; i < Math.min(140, pts.length); i++) {
+      const k = Math.floor(zufall() * pts.length), p = pts[k], n = nrm[k], q = (zufall() - 0.5) * 1.6 * TRACK_HALF_W;
+      const x = p.x + n.x * q, z = p.y + n.y * q, w = Math.atan2(n.y, n.x);
+      if (zufall() < 0.45) {
+        // Flicken: ein Rechteck, dunkler oder heller.
+        c.save(); c.translate(x, z); c.rotate(w + (zufall() - 0.5) * 0.3);
+        const gw = 1 + zufall() * 3.5, gh = 0.8 + zufall() * 2.5;
+        if (zufall() < 0.6) { c.globalCompositeOperation = 'multiply'; c.fillStyle = vfLmFarbe(0.9); }
+        else { c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(232,232,234,0.16)'; }
+        c.fillRect(-gw / 2, -gh / 2, gw, gh);
+        c.restore();
+      } else {
+        // Riss: ein kurzer Zickzack.
+        c.globalCompositeOperation = 'multiply'; c.strokeStyle = vfLmFarbe(0.72); c.lineWidth = 0.18;
+        c.beginPath(); c.moveTo(x, z);
+        let cx = x, cz = z, r = zufall() * Math.PI * 2;
+        for (let j = 0; j < 4; j++) { r += (zufall() - 0.5) * 1.4; cx += Math.cos(r) * (0.4 + zufall() * 0.9); cz += Math.sin(r) * (0.4 + zufall() * 0.9); c.lineTo(cx, cz); }
+        c.stroke();
+      }
+    }
+    c.globalCompositeOperation = 'source-over';
     // 3. Baeume: Dunkel am Stammfuss, Kronenschatten in Sonnenrichtung (laenglich), Stammschatten.
     c.globalCompositeOperation = 'multiply';
     for (const o of orte || []) {
