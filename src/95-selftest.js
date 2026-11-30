@@ -15228,9 +15228,20 @@
     try {
       vfBodenSetzen('rasen'); vfBahnSetzen('matte');
       if (vfBahnArt() !== 'matte') f.push('Matte nicht waehlbar');
-      vfBodenSetzen('rore');
-      if (vfBahnArt() !== 'asphalt') f.push('RoRe ohne Asphalt');
-      if (!VF_BOEDEN.some((b) => b.id === 'rore' && b.art === 'rasen' && b.erde)) f.push('RoRe-Boden fehlt');
+      // v1.7.34: Asphalt auf jedem Boden waehlbar, beide Rasen waehlbar.
+      for (const b of ['eiche', 'stein', 'rasen', 'rore']) { vfBodenSetzen(b); vfBahnSetzen('asphalt'); if (vfBahnArt() !== 'asphalt') f.push('Asphalt nicht auf ' + b); }
+      if (!VF_BOEDEN.some((b) => b.id === 'rore' && b.art === 'rasen' && b.erde) || !VF_BOEDEN.some((b) => b.id === 'rasen')) f.push('beide Rasen');
+      if (!(vfBahnGlanz() < 0.1)) f.push('Asphalt glaenzt');
+      vfBahnSetzen('kunststoff');
+      if (!(vfBahnGlanz() > 0.35)) f.push('Kunststoff glaenzt nicht');
+      // Waende: ausserhalb des Bodenrands minus 15, Zimmer 2,5 m hoch, nicht im Streckenbereich.
+      const pts = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }, { x: 0, y: 50 }];
+      const W = vfWaendeBauen(pts, vfBodenArt('eiche'));
+      let minX = Infinity, maxY = 0;
+      for (let k = 0; k < W.length; k += 6) { minX = Math.min(minX, W[k]); maxY = Math.max(maxY, W[k + 1]); }
+      if (!(minX < -VF_BODEN_RAND + 30 && minX > -VF_BODEN_RAND - 1)) f.push('Wand nicht am Bodenrand: ' + minX);
+      if (Math.abs(maxY - 250 * TRACK_UNITS_PER_CM) > 1) f.push('Wandhoehe ' + maxY);
+      if (vfSzeneMalen.toString().indexOf('VF.waende') < 0) f.push('Waende nicht gezeichnet');
       vfBahnSetzen('kunststoff'); vfBodenSetzen('rasen');
       if (vfBahnArt() !== 'kunststoff') f.push('Kunststoff');
     } finally {
@@ -28421,7 +28432,7 @@
     try { vorher = localStorage.getItem(VF_BODEN_STORE); } catch (e) { /* privat */ }
     try {
       localStorage.removeItem(VF_BODEN_STORE);
-      if (vfBodenWahl() !== 'rasen') f.push('Standard ist ' + vfBodenWahl());
+      if (vfBodenWahl() !== 'rore') f.push('Standard ist ' + vfBodenWahl());   // v1.7.34: der neue Rasen ist Standard
     } finally {
       try { if (vorher === null) localStorage.removeItem(VF_BODEN_STORE); else localStorage.setItem(VF_BODEN_STORE, vorher); } catch (e) { /* privat */ }
     }

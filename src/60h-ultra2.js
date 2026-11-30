@@ -413,6 +413,20 @@
       gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
+      const L = VF.loc;
+      gl.useProgram(VF.prog);
+      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, VF.waende.b);
+      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      gl.drawArrays(gl.TRIANGLES, 0, VF.waende.n);
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);

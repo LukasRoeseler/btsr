@@ -196,12 +196,12 @@
     // wie marmoriert, nicht schwarz". Nahtlos kachelbare Flaeche 120 x 60 cm, ohne Fugen.
     { id: 'stein', name: 'Stein grau marmoriert', art: 'flaeche', breiteCm: 60, laengeCm: 120, spalten: 1, zeilen: 1,
       ton: [[104, 104, 107]], hell: [130, 130, 133], ader: [70, 70, 75], glanz: 0.34 },
-    { id: 'rasen', name: 'Rasen', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+    { id: 'rasen', name: 'Rasen (klassisch)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[46, 78, 32], [72, 106, 44], [104, 116, 58]], maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
     // v1.7.32 BESTELLT: "mache einen weiteren Untergrund RoRe. Hier soll der Rasen wie auf dem 2. Screenshot aussehen und der
     // Asphalt auch wie die Strasse dort (Rollrennstrecke)". Gedeckteres, olives Gras mit dunklen Bueschelflecken, gelbbraunen
     // trockenen Stellen und Erdflecken (erde); die Fahrbahn wird dazu grauer Asphalt (vfBahnArt).
-    { id: 'rore', name: 'RoRe (Rollrennstrecke)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+    { id: 'rore', name: 'Rasen (RoRe)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[50, 66, 34], [88, 102, 56], [128, 118, 74]], erde: [112, 98, 74], trockenAb: 0.58, halmKontrast: 1.7,
       maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
   ];
@@ -224,21 +224,25 @@
     // Freie Strecken (nur virtuell) liegen immer auf Rasen.
     // v1.7.32: dort auch RoRe (die Toernerschleife ist eine Rollrennstrecke).
     if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) {
-      try { return localStorage.getItem(VF_BODEN_STORE) === 'rore' ? 'rore' : 'rasen'; } catch (e) { return 'rasen'; }
+      try { return localStorage.getItem(VF_BODEN_STORE) === 'rasen' ? 'rasen' : 'rore'; } catch (e) { return 'rore'; }
     }
     // v1.5: Rasen ist der Standard (ohne gespeicherte Wahl).
-    try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rasen'; } catch (e) { return 'rasen'; }
+    // v1.7.34 BESTELLT: "replace the original gras with the new one" und "allow me to choose between the original and the new
+    // grass": ohne Wahl der neue Rasen (RoRe), der alte bleibt als "Rasen (klassisch)".
+    try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rore'; } catch (e) { return 'rore'; }
   }
   function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); } catch (e) { /* privat */ } }
   // v1.7.32 BESTELLT: "Mache eine weitere Textur fuer den schwarzen Teil der Strecke, der moeglichst nah am Ideal sein soll
   // (siehe Foto)" - die Carrera-HYBRID-Matte: tiefschwarz, glatter und glaenzender als die Kunststoffteile, nur feine
   // Stossfugen, kaum Kratzer. RoRe (Boden) faehrt immer auf grauem Asphalt.
   const VF_BAHN_STORE = 'omegasim-vf-bahn';
-  const VF_BAHNEN = [{ id: 'kunststoff', name: 'Carrera-Kunststoff' }, { id: 'matte', name: 'Carrera-Matte' }];
+  // v1.7.34 BESTELLT: "Allow me to choose the asphalt track type for all floors" - Asphalt ist eine eigene Fahrbahn fuer jeden Boden.
+  const VF_BAHNEN = [{ id: 'kunststoff', name: 'Carrera-Kunststoff' }, { id: 'matte', name: 'Carrera-Matte' }, { id: 'asphalt', name: 'Asphalt' }];
   function vfBahnArt() {
-    if (vfBodenWahl() === 'rore') return 'asphalt';
-    try { const v = localStorage.getItem(VF_BAHN_STORE); return v === 'matte' ? 'matte' : 'kunststoff'; } catch (e) { return 'kunststoff'; }
+    try { const v = localStorage.getItem(VF_BAHN_STORE); return VF_BAHNEN.some((b) => b.id === v) ? v : 'kunststoff'; } catch (e) { return 'kunststoff'; }
   }
+  // Glanz der Fahrbahn je Art (Flaechenshader: Fresnel-Schimmer und Sonnenglanzpunkt).
+  function vfBahnGlanz() { const a = vfBahnArt(); return a === 'kunststoff' ? 0.42 : a === 'matte' ? 0.3 : 0.05; }
   function vfBahnSetzen(id) { try { localStorage.setItem(VF_BAHN_STORE, id); } catch (e) { /* privat */ } }
   function vfBodenArt(id) { return VF_BOEDEN.find((b) => b.id === id) || VF_BOEDEN[0]; }
   // Gleichverteilte Zufallszahlen mit Startwert (mulberry32): dieselbe Strecke sieht jedes Mal gleich aus.
@@ -508,8 +512,10 @@
           // Korn in zwei Groessen: das alte (je VF_TEX_K Pixel) und ein feines darin, das erst nah sichtbar wird.
           let v = 30 + fleck[fi] * 2.6 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 5
             + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 3.5 - sp * 1.6;
-          let gl = 0.36 + 0.24 * glanzF[fi] + 0.12 * (sp > 1 ? 1 : sp);
-          let fr = 0.96, fg = 0.98, fb = 1.05;
+          // v1.7.34 BESTELLT: "The plastic track should be much more shiny and plastic like" - glatter Glanz, weniger Korn.
+          v = 30 + fleck[fi] * 1.8 + (v - 30 - fleck[fi] * 2.6) * 0.55;
+          let gl = 0.66 + 0.2 * glanzF[fi] + 0.1 * (sp > 1 ? 1 : sp);
+          let fr = 0.95, fg = 0.98, fb = 1.07;
           if (art === 'matte') {
             // v1.7.32: Matte - tiefschwarz, fein, gleichmaessig glaenzend; nur eine feine Stossfuge.
             v = 15 + fleck[fi] * 1.0 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 2.2 + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 1.6 - sp * 0.5;
@@ -523,7 +529,7 @@
             if (fein > 0.94) v *= 0.55; else if (fein < 0.035) v *= 1.32;
             gl = 0.06 + 0.05 * glanzF[fi];
             fr = 1.0; fg = 1.0; fb = 0.97;
-          } else if (fuge) { v = 12; gl = 0; } else if (halb) { v = 21; gl = 0.1; } else if (fase) { v = 40; gl = 0.2; }
+          } else if (fuge) { v = 12; gl = 0; } else if (halb) { v = 21; gl = 0.25; } else if (fase) { v = 42; gl = 0.5; }
           const i = (y * W + s * SW + x) * 4;
           d[i] = v * fr; d[i + 1] = v * fg; d[i + 2] = v * fb; d[i + 3] = 255;
           glanz[y * W + s * SW + x] = gl * 255;
@@ -747,6 +753,8 @@
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
         + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += vec3(0.80, 0.86, 0.95) * (glanz * e * e * e * t.a);'
+        // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
+        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * t.a * 3.0;'
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c += vec3(dU) * bump * 0.8; }'
         // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1.
         + ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
@@ -1185,6 +1193,56 @@
   // 12 bis 34 Einheiten hoch), Licht fest eingerechnet (Sonne wie im Shader), Farbe je Baum leicht gestreut. Ein
   // Zeichenaufruf mit dem einfachen Farbprogramm (VF.prog); der Nebel laesst die fernen im Horizont verschwimmen.
   const VF_BAUM_N = 420, VF_BAUM_BAND = [140, 820];
+  // v1.7.34: Waende eines Zimmers um die Strecke (Holzboeden: hell, Sockelleiste, Fenster, Tuer) oder Betonleitplanken mit
+  // rot-weissem Band (Steinboden). Kante = Ende des Bodens minus 15 Einheiten; Hoehe 2,5 m echt (Zimmer) bzw. 0,9 m (Planken).
+  // 6 Zahlen je Ecke wie die Baeume (Ort, Farbe mit eingerechnetem Sonnenlicht).
+  function vfWaendeBauen(pts, art) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
+    const R = (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND) - 15;
+    const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
+    const zimmer = art.art !== 'flaeche';
+    const H = (zimmer ? 250 : 90) * cm;
+    const a = [];
+    const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[2]);
+    const quad = (p0, p1, y0, y1, farbe, n, ein) => {
+      // p0, p1: [x, z] am Boden; n: Normale nach innen [nx, nz]; ein: Abstand nach innen (Fenster, Leisten).
+      const k = 0.72 + 0.28 * Math.max(0, (n[0] * S[0] + n[1] * S[2]) / sl), f = [farbe[0] * k, farbe[1] * k, farbe[2] * k];
+      const e = ein || 0, ax = p0[0] + n[0] * e, az = p0[1] + n[1] * e, bx = p1[0] + n[0] * e, bz = p1[1] + n[1] * e;
+      [[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y0, az], [bx, y1, bz], [ax, y1, az]].forEach((q) => a.push(q[0], q[1], q[2], f[0], f[1], f[2]));
+    };
+    const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
+    seiten.forEach(([p0, p1, n], si) => {
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
+      const an = (t) => [p0[0] + ux * t, p0[1] + uz * t];
+      if (zimmer) {
+        quad(p0, p1, 0, H, [0.86, 0.84, 0.80], n);                                  // Wand
+        quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2);                        // Sockelleiste
+        quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8);                   // Deckenleiste
+        // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand.
+        for (const t of [0.3, 0.7]) {
+          const m = len * t, b = 120 * cm;
+          quad(an(m - b / 2), an(m + b / 2), 90 * cm, 220 * cm, [0.93, 0.93, 0.92], n, 0.6);            // Rahmen
+          quad(an(m - b / 2 + 5 * cm), an(m + b / 2 - 5 * cm), 95 * cm, 215 * cm, [0.62, 0.74, 0.88], n, 0.9);  // Glas (Himmel)
+          quad(an(m - 2 * cm), an(m + 2 * cm), 95 * cm, 215 * cm, [0.93, 0.93, 0.92], n, 1.0);         // Sprosse
+        }
+        if (si === 0) {
+          const m = len * 0.5, b = 90 * cm;
+          quad(an(m - b / 2), an(m + b / 2), 0, 205 * cm, [0.70, 0.55, 0.40], n, 0.7);               // Tuer (Holz)
+        }
+      } else {
+        // Betonleitplanken mit Fugen alle 3 m und einem rot-weissen Band oben.
+        quad(p0, p1, 0, H, [0.62, 0.62, 0.60], n);
+        const seg = 300 * cm;
+        for (let t = 0; t < len; t += seg) {
+          quad(an(t), an(Math.min(len, t + 2 * cm)), 0, H, [0.40, 0.40, 0.39], n, 0.5);
+          const rot = Math.floor(t / seg) % 2 === 0;
+          quad(an(t), an(Math.min(len, t + seg)), H - 18 * cm, H - 6 * cm, rot ? [0.80, 0.14, 0.12] : [0.95, 0.95, 0.93], n, 0.6);
+        }
+      }
+    });
+    return a;
+  }
   function vfBaeumeBauen(pts) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
@@ -1450,7 +1508,7 @@
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
       txBahn: vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
-      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten),
+      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -1507,7 +1565,7 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
-    zeichne(F.strasse, F.txBahn, 0.16, VF_BUMP_BAHN);
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN);   // v1.7.34: Glanz je Fahrbahnart
     zeichne(F.rand, F.txRand, 0.10, 0);
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
@@ -5222,6 +5280,13 @@
       zeichne(VF.baeume, VF_EINS);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    // v1.7.34: Waende des Zimmers bzw. Leitplanken (Boden ohne Rasen), weit draussen.
+    if (VF.waende && !VF.ar && !VF.marker) {
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      zeichne(VF.waende, VF_EINS);
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
     const geistDa = !!(VF.geist && VF.geist.aktiv && VF.geist.an);
     // Ohne Modell (Kasten gewaehlt oder Modell noch nicht geladen) bleibt der blaue Kasten als Geist.
     // v1.6.48 (GEMELDET: Ruckeln im Performance-Modus nach ein paar Runden - ab Runde 2 faehrt der Geist): in Performance ist der
@@ -7212,7 +7277,12 @@
       const S = frei ? [] : vfBoxStriche(VF.pts, VF.nrm, tiles, VF.boxBucht);
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
-    VF.baeume = null; VF.weh = null;
+    VF.baeume = null; VF.weh = null; VF.waende = null;
+    // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
+    // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
+    if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art !== 'rasen' && !VF.ar && !VF.marker) {
+      try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
+    }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
       try { const B = vfBaeumeBauen(VF.pts); VF.baumOrte = B.orte; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = { b, n: B.daten.length / 6 };
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
@@ -7598,8 +7668,8 @@
     // v1.7.32: Fahrbahn (Kunststoff oder Carrera-Matte); auf RoRe immer Asphalt.
     {
       const art = vfBahnArt(), jj = Math.max(0, VF_BAHNEN.findIndex((b) => b.id === art));
-      const wahl = (dd) => { if (vfBahnArt() === 'asphalt') return; vfBahnSetzen(VF_BAHNEN[(jj + dd + VF_BAHNEN.length) % VF_BAHNEN.length].id); vfGarageNeu(); };
-      const z = garWertZeile(t('Fahrbahn'), art === 'asphalt' ? t('Asphalt (RoRe)') : t(VF_BAHNEN[jj].name), () => wahl(-1), () => wahl(1));
+      const wahl = (dd) => { vfBahnSetzen(VF_BAHNEN[(jj + dd + VF_BAHNEN.length) % VF_BAHNEN.length].id); vfGarageNeu(); };
+      const z = garWertZeile(t('Fahrbahn'), t(VF_BAHNEN[jj].name), () => wahl(-1), () => wahl(1));
       z.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
       z.dataset.vfBahn = '1';
       rechts.appendChild(z);
