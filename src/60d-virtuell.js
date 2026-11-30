@@ -2350,6 +2350,13 @@
         // Gelbe Flagge / Einfuehrungsrunde: Zieltempo deckeln (wie die Geister unter ghostTick).
         if (gelb) ziel = Math.min(ziel, vfGelbZiel());
         else if (formation) ziel = Math.min(ziel, vfFormationZiel());
+        // v1.7.4: Abstand zum Auto davor in derselben Spur (vfNpcVerkehrPlanen): darunter dessen Tempo, je enger desto
+        // langsamer (Folgeabstand = halbe Wagenlaenge plus 0,45 s Fahrweg, wie LibreCorsa-NPCs mit Zeitluecke).
+        if (npc.vorder) {
+          const soll = VF_AUTO.L * VF_NPC_ABSTAND.min + Math.max(0, v) * K * VF_NPC_ABSTAND.zeit;
+          const lu = npc.vorder.luecke;
+          if (lu < soll) ziel = Math.min(ziel, npc.vorder.kmh * Math.max(0, Math.min(1, lu / soll)));
+        }
         const fehl = ziel - v;
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
@@ -2367,6 +2374,8 @@
     const hier = vfNpcPunkt(B, npc.s, npc.idx);
     npc.idx = hier.j;
     npc.x = hier.x; npc.y = hier.y;
+    // v1.7.4: Spurwechsel zum Ueberholen/Ausweichen (npc.versatz quer zur eigenen Spur, vfNpcVerkehrPlanen).
+    if (npc.versatz && nrm && nrm[hier.j]) { npc.x += nrm[hier.j].x * npc.versatz; npc.y += nrm[hier.j].y * npc.versatz; }
     // Fahrtrichtung aus der Spur 1,5 Einheiten davor und dahinter: stetig, statt von Punkt zu Punkt
     // um bis zu 6 Grad zu springen.
     const a = vfNpcPunkt(B, npc.s - 1.5, hier.j), b = vfNpcPunkt(B, npc.s + 1.5, hier.j);
@@ -2382,6 +2391,84 @@
     const grenze = (npc.P ? npc.P.lenkGrad : 21) * Math.PI / 180;
     npc.lenkWinkel = Math.max(-grenze, Math.min(grenze, Math.atan(achse * k)));
     return npc;
+  }
+  // ---- v1.7.4: NPCs RESPEKTIEREN DEN SPIELER ------------------------------------------------------------------------
+  // GEMELDET: "virtuelle NPCs schieben mich weg -> machen, dass NPCs Abstand halten (entweder wie im echten Fahren oder
+  // wie bei LibreCorsa), ausweichen; auch NPC-Neigung auf min setzen, wenn ich sie hinten anstupse, sollen sie
+  // rausfliegen." Bisher kannte jeder NPC nur seine Spur: kein Abstand, kein Ausweichen, und bei Kontakt wurde nur der
+  // Spieler weggeschoben. Jetzt je Bild (vfNpcVerkehrPlanen): alle Autos auf einer gemeinsamen Laengsachse (Bogenlaenge
+  // der Mittellinie) und quer zur Mittellinie; je NPC das naechste Auto VOR ihm in seiner Breite -> Folgeabstand
+  // (vfNpcSteuern). Ist es langsamer und die andere Spur frei, wechselt er hinueber (npc.versatz, 1,2 s) und spaeter
+  // zurueck. Faehrt ein NPC auf, weicht ER (Kontakt in vfVerkehr). Stoesst der Spieler einen NPC kraeftig von hinten an,
+  // fliegt der NPC heraus (vfNpcRaus): er dreht sich neben der Bahn aus und setzt nach 2,6 s auf seiner Spur neu an.
+  const VF_NPC_ABSTAND = { zeit: 0.45, min: 0.5, voraus: 6, breite: 1.15, ueberhol: 2.5, spurS: 1.2 };
+  const VF_NPC_RAUS = { vnMs: 2.5, ms: 2600 };
+  const VF_NPC_NEIGUNG = 0.5;   // sichtbare Neigung der NPCs (das eigene Auto: Optionen "Neigung sichtbar", ab 1)
+  function vfNpcVerkehrPlanen(dt) {
+    const R = VF.npcRunde || 1, L = VF_AUTO.L, Bq = VF_AUTO.B * VF_NPC_ABSTAND.breite;
+    const autos = [];
+    if (VF.aktiv && !VF.hubschrauber && VF.pts && VF.pts[VF.idx] && VF.nrm[VF.idx]) {
+      const p = VF.pts[VF.idx], nr = VF.nrm[VF.idx];
+      autos.push({ wer: null, s: VF.npcBogen[VF.idx] || 0, q: (VF.x - p.x) * nr.x + (VF.y - p.y) * nr.y, kmh: Math.max(0, physEngine.state.speedKmh || 0) });
+    }
+    for (const n of VF.npcs) {
+      if (n.koAus || n.derbyAus || n.raus) continue;
+      autos.push({ wer: n, s: VF.npcBogen[n.idx] || 0, q: (n.offset || 0) + (n.versatz || 0), kmh: n.kmh || 0 });
+    }
+    const vorn = (a, b) => { let d = (b.s - a.s) % R; if (d < 0) d += R; return d; };   // wie weit b vor a liegt
+    for (const n of VF.npcs) {
+      n.vorder = null;
+      if (n.koAus || n.derbyAus || n.raus) continue;
+      const ich = autos.find((a) => a.wer === n);
+      if (!ich) continue;
+      let best = null;
+      for (const a of autos) {
+        if (a === ich || Math.abs(a.q - ich.q) >= Bq) continue;
+        const d = vorn(ich, a);
+        if (d > L * VF_NPC_ABSTAND.voraus) continue;
+        if (!best || d < best.d) best = { d, kmh: a.kmh, spieler: !a.wer };
+      }
+      if (best) n.vorder = { luecke: best.d - L, kmh: best.kmh, spieler: best.spieler };
+      const spurFrei = (q, vor, hinter) => !autos.some((a) => a !== ich && Math.abs(a.q - q) < Bq && (vorn(ich, a) < L * vor || vorn(a, ich) < L * hinter));
+      // Ausweichen, wenn das Auto davor langsamer ist als das, was der NPC hier fahren will (auch aus dem Stand: ein
+      // stehender Spieler mitten auf der Bahn). Ziele quer: die andere Spur und weiter aussen, aber auf dem Asphalt.
+      const will = (n.bahn && n.bahn.v ? n.bahn.v[n.idx] : (n.kmh || 0)) * (n.faktor || 1);
+      if (!n.versatzZiel && best && best.d < L * VF_NPC_ABSTAND.ueberhol && best.kmh < will * 0.9) {
+        const rand = TRACK_HALF_W - VF_AUTO.B / 2 - 0.4;
+        const ziele = [-(n.offset || 0), 7, -7, n.offset || 0].filter((q) => Math.abs(q) <= rand && Math.abs(q - ich.q) > 0.5)
+          .sort((p, q) => Math.abs(p - ich.q) - Math.abs(q - ich.q));
+        const frei = ziele.find((q) => spurFrei(q, 3, 1.5));
+        if (frei !== undefined) n.versatzZiel = frei - (n.offset || 0);
+      } else if (n.versatzZiel && (!best || best.d > L * 3) && spurFrei(n.offset || 0, 2, 1.5)) n.versatzZiel = 0;
+      const sp = 2 * Math.max(1, Math.abs(n.offset || 3)) / VF_NPC_ABSTAND.spurS;
+      const dv = (n.versatzZiel || 0) - (n.versatz || 0);
+      n.versatz = (n.versatz || 0) + Math.sign(dv) * Math.min(Math.abs(dv), sp * Math.max(0, dt || 0));
+    }
+  }
+  function vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmh) {
+    const K = 100 * TRACK_UNITS_PER_CM / 3.6, vU = Math.max(0, kmh || 0) * K;
+    const seite = lat > 0.05 ? 1 : lat < -0.05 ? -1 : (npc.offset || 0) >= 0 ? 1 : -1;
+    npc.raus = { bis: rennZeitJetzt() + VF_NPC_RAUS.ms, vx: (fwdX * 0.75 + latX * seite * 0.45) * vU, vy: (fwdY * 0.75 + latY * seite * 0.45) * vU,
+      wr: seite * (240 + vU * 6) };
+    npc.kmh = 0; npc.vorder = null; npc.versatz = 0; npc.versatzZiel = 0;
+    if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+  }
+  function vfNpcRausSchritt(npc, dt) {
+    const r = npc.raus;
+    if (!r) return;
+    if (rennZeitJetzt() >= r.bis) {
+      // Wieder einsetzen: auf der eigenen Spur am naechsten Punkt, aus dem Stand.
+      const o = vfOrt(VF.pts, VF.nrm, npc.x, npc.y, npc.idx || 0);
+      npc.idx = o.idx; npc.s = null; npc.raus = null; npc.kmh = 0;
+      if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+      vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
+      return;
+    }
+    const b = Math.exp(-1.6 * dt), w = Math.exp(-1.2 * dt);
+    npc.x += r.vx * dt; npc.y += r.vy * dt;
+    r.vx *= b; r.vy *= b;
+    npc.h = (npc.h + r.wr * dt) % 360; r.wr *= w;
+    npc.kmh = 0; npc.ax = 0; npc.ay = 0;
   }
   // NPCs anlegen: Anzahl aus der Garage, Skins zufaellig ohne Zuruecklegen aus den echten Modellen.
   function vfNpcStarten(gl, start) {
@@ -3093,7 +3180,7 @@
     if (VF.npcs && VF.tprog) {
       for (const npc of VF.npcs) {
         if (!npc.modell) continue;
-        vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, 1, 0, VF.schM);
+        vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
       }
     }
     gl.disableVertexAttribArray(SP.ap);
@@ -4205,8 +4292,10 @@
     // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
     const tNpc0 = performance.now();
     if (VF.npcs && VF.npcBogen) {
+      vfNpcVerkehrPlanen(dt);   // v1.7.4: Abstand, Spurwechsel
       for (const npc of VF.npcs) {
         if (npc.koAus || npc.derbyAus) continue;
+        if (npc.raus) { vfNpcRausSchritt(npc, dt); continue; }
         vfNpcSteuern(npc, dt, VF.pts, VF.nrm);
         if (npc.modell && npc.modell.d && npc.modell.d.reifen) vfFederung(npc.feder, npc.ax || 0, npc.ay || 0, dt, npc.modell.d, 0);
       }
@@ -4340,8 +4429,9 @@
       const total = (VF.limit && (VF.modus === 'endurance' || VF.modus === 'qualifying' || VF.modus === 'practice')) ? VF.limit * 60000 : 5 * 60000;
       VF.wxEinmalAt = rennZeitJetzt() + total * (0.35 + (typeof wxZufall === 'function' ? wxZufall() : Math.random()) * 0.3);
     }
-    if ($('race-flying') && $('race-flying').checked) fehlt.push(t('fliegender Start'));
-    if ($('race-pit-required') && +$('race-pit-required').value > 0) fehlt.push(t('Pflichtboxenstopps'));
+    // v1.7.4: Rennen der App (VF.extern, Start ueber konsoleLosfahren) haben fliegenden Start und Pflichtstopps selbst.
+    if (!VF.extern && $('race-flying') && $('race-flying').checked) fehlt.push(t('fliegender Start'));
+    if (!VF.extern && $('race-pit-required') && +$('race-pit-required').value > 0) fehlt.push(t('Pflichtboxenstopps'));
     if ($('race-zev') && $('race-zev').checked) fehlt.push(t('Zufallsevents'));
     if ($('race-auto-gelb') && $('race-auto-gelb').value && $('race-auto-gelb').value !== 'aus') fehlt.push(t('automatische Gelbe Flagge'));
     if (fehlt.length) {
@@ -4363,6 +4453,19 @@
     setWeather(neu);
     showHudToast(t('Wetter') + ': ' + t(neu === 'rain' ? 'Regen' : 'Trocken'));
   }
+  // v1.7.4 BESTELLT: "virtuell moeglichst komplett verdrahten, sodass auch Meisterschaft und Challenges korrekt
+  // klappen". Ein Rennen (nicht Training) auf der gebauten Bahn startet ueber das Rennen der App (konsoleLosfahren):
+  // Startaufstellung, fliegender Start, Pflichtstopps, Wertung und Ergebnis wie beim echten Fahren. Training und die
+  // freien Strecken (ohne Carrera-Teile) bleiben die eigene virtuelle Fahrt.
+  function vfLosfahrenWahl() {
+    const rennen = typeof raceMode !== 'undefined' && raceMode !== 'practice';
+    const gebaut = !vfFreiWahl() && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 4;
+    if (rennen && gebaut && !vfHubschrauber() && typeof konsoleLosfahren === 'function' && typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
+      konsoleLosfahren();
+      return true;
+    }
+    return virtuellStarten();
+  }
   function vfRennEinstellungenZurueck() {
     if (VF.wxWechsel) { if (typeof wxWechselAt !== 'undefined') wxWechselAt = null; VF.wxWechsel = false; }
     VF.wxEinmalAt = null;
@@ -4377,7 +4480,7 @@
     const frist = (VF.modus === 'derby' || VF.modus === 'knockout') ? 600 : 1500;
     const vAbs = Math.abs(physEngine.state.speedKmh || 0);
     for (const npc of (VF.npcs || [])) {
-      if (npc.koAus || npc.derbyAus) continue;
+      if (npc.koAus || npc.derbyAus || npc.raus) continue;
       // Bruecke (aus PR 4 von gnen54): einer oben, einer unten durch - kein Kontakt, kein Windschatten.
       if (VF.hoehe && Math.abs(vfHz(npc.x, npc.y, npc.h).z - vfHzSpieler().z) > 1.5) { npc.kontakt = false; continue; }
       const dx = npc.x - VF.x, dy = npc.y - VF.y;
@@ -4391,8 +4494,15 @@
       if (Math.abs(long) > VF_AUTO.L * 1.6 || Math.abs(lat) > VF_AUTO.L * 1.6) { npc.kontakt = false; continue; }
       const k = vfKontakt(VF.x, VF.y, VF.h, npc.x, npc.y, npc.h, VF_AUTO.L, VF_AUTO.B);
       if (!k) { npc.kontakt = false; continue; }
-      // Auseinanderschieben: jedes Bild, solange sie sich durchdringen.
-      VF.x += k.nx * k.pen; VF.y += k.ny * k.pen;
+      // Auseinanderschieben: jedes Bild, solange sie sich durchdringen. v1.7.4: Ist der NPC von hinten aufgefahren
+      // (er liegt hinter dem Spieler), weicht ER: er faellt auf seiner Spur zurueck und nimmt Tempo raus; der Spieler
+      // wird nur noch leicht geschoben. Sonst wie bisher (der NPC faehrt auf Schienen und schiebt).
+      const npcHinten = long < -VF_AUTO.L * 0.25;
+      if (npcHinten) {
+        VF.x += k.nx * k.pen * 0.2; VF.y += k.ny * k.pen * 0.2;
+        npc.s = (npc.s || 0) - k.pen * 0.8;
+        if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.min(npc.motor.state.speedKmh || 0, vAbs * 0.9);
+      } else { VF.x += k.nx * k.pen; VF.y += k.ny * k.pen; }
       const neuerKontakt = !npc.kontakt;
       npc.kontakt = true;
       if (neuerKontakt && physEngine.state.speedKmh > 0) {
@@ -4407,6 +4517,11 @@
           if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.max(0, (npc.motor.state.speedKmh || 0) * (1 - Math.min(0.3, st.vnMs * 0.012)));
           padRumble(Math.min(1, 0.2 + st.vnMs * 0.03), Math.min(1, 0.2 + st.vnMs * 0.03), 40, 'crash', 1);
           npc.stossMs = st.vnMs;
+          // v1.7.4: kraeftig von hinten angestossen (Spieler hinter dem NPC, schneller) -> der NPC fliegt raus.
+          if (VF.modus !== 'derby' && VF.modus !== 'knockout' && long > VF_AUTO.L * 0.25 && Math.abs(lat) < VF_AUTO.B
+              && st.vnMs >= VF_NPC_RAUS.vnMs && kmhAlt > (npc.kmh || 0)) {
+            vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmhAlt);
+          }
         }
       }
       if (rennZeitJetzt() >= VF.kollisionsBis && neuerKontakt) {
@@ -4617,7 +4732,7 @@
         // Neigung 1x: "Neigung sichtbar" gilt nur fuer das eigene Auto (v1.2.32 GEMELDET: "sollte auf
         // Stufe 1 sein"). Bremslicht, wenn das Fahrzeugmodell des NPC bremst.
         vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), 1, 0, auge);
+          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge);
       }
     }
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
@@ -4806,7 +4921,7 @@
         for (const npc of (VF.npcs || [])) {
           if (!npc.modell || npc.koAus || npc.derbyAus) continue;
           vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-            !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), 1, 0, auge);
+            !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge);
         }
       }
     } finally {
@@ -6975,7 +7090,7 @@
     los.className = 'primary';
     los.dataset.vf = 'los';
     los.textContent = t('Losfahren');
-    los.onclick = () => virtuellStarten();
+    los.onclick = () => vfLosfahrenWahl();
     z.appendChild(los);
     // v1.6.60 (WIP): Augmented Reality (Chrome auf Android mit ARCore): Strecke und Auto bzw. Hubschrauber im Zimmer.
     {

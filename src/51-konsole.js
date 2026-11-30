@@ -354,7 +354,8 @@
   }
   function konsoleVirtuellStarten() {
     if (kRennenLaeuft()) { showHudToast(t('Erst das laufende Rennen beenden')); return; }
-    if (typeof virtuellStarten === 'function') virtuellStarten();
+    if (typeof vfLosfahrenWahl === 'function') vfLosfahrenWahl();   // v1.7.4: Rennen ueber das Rennen der App
+    else if (typeof virtuellStarten === 'function') virtuellStarten();
   }
   function konsoleQuadWechsel(q, dir) {
     if (q === 'fahrmodus') {

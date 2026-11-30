@@ -14734,6 +14734,88 @@
     if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
   });
+  stAdd('Virtuell v1.7.4: NPCs halten Abstand, ueberholen auf der freien Spur, fliegen nach einem Stoss von hinten raus', () => {
+    const f = [];
+    const merk = { pts: VF.pts, nrm: VF.nrm, bogen: VF.npcBogen, runde: VF.npcRunde, npcs: VF.npcs, aktiv: VF.aktiv };
+    try {
+      const pts = vfSchliessstelle(trackCenterline(codeToTrack('SG11R3G12R3').tiles)), nrm = trackNormals(pts);
+      const bg = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.npcBogen = bg.bogen; VF.npcRunde = bg.runde; VF.aktiv = false;
+      const neu = (idx, offset, faktor) => ({ auto: 'v5r', idx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null, offset, faktor, x: 0, y: 0, h: 0,
+        feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } });
+      // 1. Zwei NPCs in derselben Spur, der hintere schneller; die andere Spur ist durch einen dritten belegt.
+      const a = neu(0, 3, 1.0), b = neu(12, 3, 0.5), c = neu(10, -3, 0.5);
+      VF.npcs = [a, b, c];
+      VF.npcs.forEach((n) => vfNpcSteuern(n, 0, pts, nrm));
+      let minLuecke = Infinity, uebLauf = false;
+      const dt = 1 / 30;
+      for (let k = 0; k < 30 * 40; k++) {
+        vfNpcVerkehrPlanen(dt);
+        VF.npcs.forEach((n) => vfNpcSteuern(n, dt, pts, nrm));
+        // Jedes Paar: gleiche Breite (quer naeher als eine Wagenbreite) und laengs naeher als eine Wagenlaenge = Ueberlappung.
+        for (const p of VF.npcs) for (const q of VF.npcs) {
+          if (p === q) continue;
+          const d = ((VF.npcBogen[q.idx] - VF.npcBogen[p.idx]) % VF.npcRunde + VF.npcRunde) % VF.npcRunde;
+          if (Math.abs((p.offset + (p.versatz || 0)) - (q.offset + (q.versatz || 0))) < VF_AUTO.B && d < VF.npcRunde / 2) minLuecke = Math.min(minLuecke, d - VF_AUTO.L);
+        }
+        if (a.versatz && k < 30 * 3) uebLauf = true;   // in den ersten 3 s ist die andere Spur sicher belegt
+      }
+      if (minLuecke < 0) f.push('Auffahren: Luecke ' + minLuecke.toFixed(2));
+      if (uebLauf) f.push('Spurwechsel trotz belegter Spur');
+      // 2. Andere Spur frei: der schnelle NPC wechselt hinueber.
+      const a2 = neu(0, 3, 1.0), b2 = neu(12, 3, 0.5);
+      VF.npcs = [a2, b2];
+      VF.npcs.forEach((n) => vfNpcSteuern(n, 0, pts, nrm));
+      let gewechselt = false;
+      for (let k = 0; k < 30 * 40 && !gewechselt; k++) {
+        vfNpcVerkehrPlanen(dt);
+        VF.npcs.forEach((n) => vfNpcSteuern(n, dt, pts, nrm));
+        if (Math.abs(a2.versatz || 0) > 5.99 && Math.abs((a2.versatz || 0) - (a2.versatzZiel || 0)) < 0.01) gewechselt = true;
+      }
+      if (!gewechselt) f.push('kein Spurwechsel bei freier Spur');
+      // 3. Raus nach dem Stoss: neben die Bahn, dreht sich, setzt danach auf der Spur wieder an.
+      const r = neu(20, 3, 1);
+      vfNpcSteuern(r, 0, pts, nrm);
+      const h0 = r.h, x0 = r.x, y0 = r.y;
+      vfNpcRaus(r, 0, -1, 1, 0, 0.5, 3);
+      r.raus.bis = rennZeitJetzt() + 100000;
+      for (let k = 0; k < 40; k++) vfNpcRausSchritt(r, 1 / 30);
+      if (Math.hypot(r.x - x0, r.y - y0) < VF_AUTO.L * 0.5) f.push('fliegt nicht raus (' + Math.hypot(r.x - x0, r.y - y0).toFixed(1) + ')');
+      if (Math.abs(((r.h - h0) % 360 + 540) % 360 - 180) < 30) f.push('dreht sich nicht');
+      r.raus.bis = rennZeitJetzt() - 1;
+      vfNpcRausSchritt(r, 1 / 30);
+      if (r.raus) f.push('setzt nicht wieder an');
+      else {
+        const B = vfNpcBahn(r, pts, nrm), p = vfNpcPunkt(B, r.s, r.idx);
+        if (Math.hypot(r.x - p.x, r.y - p.y) > 0.5) f.push('nicht zurueck auf der Spur');
+      }
+      if (!(VF_NPC_NEIGUNG < 1)) f.push('NPC-Neigung nicht gesenkt');
+    } finally { Object.assign(VF, { pts: merk.pts, nrm: merk.nrm, npcBogen: merk.bogen, npcRunde: merk.runde, npcs: merk.npcs, aktiv: merk.aktiv }); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'kein Auffahren, Spurwechsel nur auf freie Spur, Stoss von hinten: raus, dreht, setzt neu an' };
+  });
+  stAdd('Fahren v1.7.4: Einfuehrungsrunde ruhiger (ohne Schlaengeln, mit Abstand, nie unter der Leseschwelle); virtuelles Rennen ueber das Rennen der App', () => {
+    const f = [];
+    if (!(formationPace() * GHOST_FORMATION_ANTEIL < formationPace())) f.push('nicht langsamer');
+    if (!(formationPace() * GHOST_FORMATION_ANTEIL >= GHOST_READ_MIN)) f.push('unter der Leseschwelle');
+    if (GHOST_WEAVE !== 0) f.push('schlaengelt noch');
+    if (ghostTick.toString().indexOf('formationPace() * GHOST_FORMATION_ANTEIL * gelbAbstandFaktor(car)') < 0) f.push('kein Abstand in der Einfuehrungsrunde');
+    // Losfahren: Rennen auf der gebauten Bahn ueber konsoleLosfahren, Training und freie Strecken direkt.
+    const merk = { mode: raceMode, tiles: currentTrackTiles, los: konsoleLosfahren, start: virtuellStarten, fm: localStorage.getItem(FAHR_MODUS_STORE), fr: localStorage.getItem(VF_STRECKE_STORE) };
+    let app = 0, direkt = 0;
+    try {
+      konsoleLosfahren = () => { app++; }; virtuellStarten = () => { direkt++; return true; };
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell'); localStorage.setItem(VF_STRECKE_STORE, '');
+      currentTrackTiles = codeToTrack('SG11R3G12R3').tiles;
+      raceMode = 'laps'; vfLosfahrenWahl();
+      raceMode = 'practice'; vfLosfahrenWahl();
+      if (app !== 1 || direkt !== 1) f.push('Weiche: App ' + app + ', direkt ' + direkt);
+    } finally {
+      konsoleLosfahren = merk.los; virtuellStarten = merk.start; raceMode = merk.mode; currentTrackTiles = merk.tiles;
+      if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merk.fm);
+      if (merk.fr === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merk.fr);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Einfuehrung ' + (formationPace() * GHOST_FORMATION_ANTEIL).toFixed(3) + ' mit Abstand, kein Schlaengeln; Rennen virtuell ueber die App' };
+  });
   stAdd('Virtuell v1.6.114: X am Startbildschirm loest keine Box aus, virtuell ohne Knockout/Derby, Reset-Knopf, Ergebnis-Tabelle', () => {
     const f = [];
     // 1. Renntypen im Modus Virtuell.
@@ -19651,6 +19733,23 @@
   // entscheidet, das Erreichte haengt zusaetzlich an der Physik und an der Kachellaenge. Eine
   // Haarnadel dauert etwa eine Sekunde, und in der Zeit ist nicht jedes Tempo abzubauen -
   // das ist Physik und kein Fehler.
+  stAdd('NPC v1.7.4: vor und in der grossen 30-Grad-Kurve (R2) gedeckelt, auch hinter Start/Ziel; Geraden und MAX unberuehrt', () => {
+    const f = [];
+    const merk = { tiles: currentTrackTiles };
+    try {
+      currentTrackTiles = codeToTrack('SGWWWGGGGGGWWWGGGGGG').tiles;
+      const auto = (i, code) => ({ role: 'ghost', alias: 'R2-Test', tileCode: code, ghost: { tileIndex: i } });
+      const voll = 0.6;
+      const vor = ghostWeitDeckel(auto(0, 0x0a), voll), drin = ghostWeitDeckel(auto(3, 0x09), voll), weg = ghostWeitDeckel(auto(7, 0x02), voll);
+      if (!(vor < voll)) f.push('vor dem R2 (hinter Start/Ziel) nicht gedeckelt: ' + vor);
+      if (!(drin < voll)) f.push('im R2 nicht gedeckelt: ' + drin);
+      if (weg !== voll) f.push('Gerade weit weg gedeckelt: ' + weg);
+      if (!(drin <= (ghostCfg.speed || 0.55))) f.push('Deckel ueber dem Grundtempo: ' + drin);
+      if (ghostTick.toString().indexOf('ghostWeitDeckel(car, target)') < 0) f.push('ghostTick nutzt den Deckel nicht');
+      if (!(ghostWeitDeckel({ role: 'ghost', alias: 'x', tileCode: 0x09, ghost: { tileIndex: null } }, voll) < voll)) f.push('ohne Karte auf R2 nicht gedeckelt');
+    } finally { currentTrackTiles = merk.tiles; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'R2 und zwei Kacheln davor gedeckelt (auch ohne Karte auf der R2-Kachel), Gerade frei' };
+  });
   stAdd('Haarnadel wird staerker gedrosselt als eine 60-Grad-Kurve', async () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.ghostDriveProbe) {
       return { skip: true, mass: 'ghostDriveProbe nicht vorhanden' };
@@ -29423,9 +29522,10 @@
   });
 
   // v1.3.132: Ausparken (Box, Safety Car) schwaecher und kuerzer; das Schlaengeln wieder 0,10.
-  stAdd('Ausparken v1.3.132: Folge schwaecher und kuerzer, endet gerade in Fahrt, Schlaengeln 0,10', () => {
+  stAdd('Ausparken v1.3.132: Folge schwaecher und kuerzer, endet gerade in Fahrt, kein Schlaengeln (v1.7.4)', () => {
     const f = [];
-    if (GHOST_WEAVE !== 0.10) f.push('GHOST_WEAVE ' + GHOST_WEAVE + ' statt 0,10');
+    // v1.7.4 BESTELLT: Einfuehrungsrunde hintereinander ohne Schlaengeln (vorher 0,10).
+    if (GHOST_WEAVE !== 0) f.push('GHOST_WEAVE ' + GHOST_WEAVE + ' statt 0');
     // Kinematik (Fahrradmodell): Tempo ~ Gas, Kursaenderung ~ Lenkung x Tempo. Nur zum VERGLEICHEN.
     const fahr = (sk) => {
       let th = 0, y = 0, lenkSumme = 0;
