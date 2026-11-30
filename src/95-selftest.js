@@ -14850,6 +14850,53 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
   });
+  stAdd('Virtuell v1.7.24: geteilter Bildschirm bei zwei Gamepads - Bedingung, Tausch, Runde, Beruehrung, Ende', () => {
+    const f = [];
+    const merkZahl = vfPadZahl, merkVF = { p2: VF.p2, x: VF.x, y: VF.y, hub: VF.hubschrauber, pts: VF.pts, idx: VF.idx, ziel: VF.zielIdx };
+    const merkZwei = zweiSpieler, merkS = [steerX, throttleY, p2Steer, p2Throttle];
+    const e1 = physEngine, e2 = physEngine2;
+    try {
+      VF.hubschrauber = false;
+      vfPadZahl = () => 1;
+      if (vfSplitMoeglich({})) f.push('mit einem Pad geteilt');
+      vfPadZahl = () => 2;
+      if (!vfSplitMoeglich({})) f.push('mit zwei Pads nicht geteilt');
+      if (vfSplitMoeglich({ extern: 'rennen' }) || vfSplitMoeglich({ studie: true }) || vfSplitMoeglich({ marker: {} })) f.push('auch in Rennen/Studie/AR');
+      // Tausch: Felder, Eingaben und Motoren - zweimal = wie vorher.
+      VF.p2 = { s: { x: 100, y: 200, h: 0 }, getauscht: false, runden: 0, rundeAb: 0, letzte: null, beste: null, kontaktAt: 0 };
+      VF.x = 1; VF.y = 2; steerX = 0.3; p2Steer = -0.7; throttleY = 0.5; p2Throttle = 0.9;
+      vfSplitTausch();
+      if (VF.x !== 100 || steerX !== -0.7 || throttleY !== 0.9 || physEngine !== e2 || physEngine2 !== e1 || !VF.p2.getauscht) f.push('Tausch hinein');
+      vfSplitTausch();
+      if (VF.x !== 1 || VF.p2.s.x !== 100 || steerX !== 0.3 || p2Throttle !== 0.9 || physEngine !== e1 || VF.p2.getauscht) f.push('Tausch zurueck');
+      // Runde: Ueberfahrt der Ziellinie vorwaerts zaehlt, rueckwaerts nicht; die erste startet die Uhr.
+      VF.pts = new Array(100).fill(0).map(() => ({ x: 0, y: 0 })); VF.zielIdx = 10;
+      const P = VF.p2;
+      P.idxVor = undefined; VF.idx = 8; vfSplitRunde(P);
+      VF.idx = 11; if (!vfSplitRunde(P) || P.runden !== 0 || !P.rundeAb) f.push('erste Ueberfahrt startet die Uhr nicht');
+      VF.idx = 9; if (vfSplitRunde(P)) f.push('rueckwaerts gezaehlt');
+      VF.idx = 30; if (vfSplitRunde(P)) f.push('zurueck ueber die Linie und wieder vor = Runde');
+      VF.idx = 60; vfSplitRunde(P); VF.idx = 95; vfSplitRunde(P);
+      VF.idx = 12; if (!vfSplitRunde(P) || P.runden !== 1 || P.letzte === null) f.push('Runde nicht gezaehlt: ' + P.runden);
+      // Beruehrung: zu nah -> auseinander, beide langsamer.
+      VF.x = 0; VF.y = 0; P.s = { x: 1, y: 0, dp: null };
+      physEngine.state.speedKmh = 1; physEngine2.state.speedKmh = 1;
+      if (!vfSplitKontakt(P) || !(P.s.x - VF.x >= VF_AUTO.B * 1.04) || !(physEngine.state.speedKmh < 1) || !(physEngine2.state.speedKmh < 1)) f.push('Beruehrung');
+      // Ende: Zwei-Spieler-Modus wie vorher.
+      zweiSpieler = true; P.zweiVorher = false;
+      vfSplitEnde();
+      if (zweiSpieler !== false || VF.p2 !== null) f.push('Ende stellt nicht zurueck');
+      if (vfBild.toString().indexOf('vfSplitSchritt(dt)') < 0 || vfMalen.toString().indexOf('vfAnsichtMalen(') < 0 || vfPaket.toString().indexOf('vfSplitTakt()') < 0) f.push('nicht eingebaut');
+    } finally {
+      vfPadZahl = merkZahl;
+      if (physEngine !== e1) { physEngine = e1; physEngine2 = e2; }
+      physEngine.state.speedKmh = 0; physEngine2.state.speedKmh = 0;
+      zweiSpieler = merkZwei; [steerX, throttleY, p2Steer, p2Throttle] = merkS;
+      Object.assign(VF, { p2: merkVF.p2, x: merkVF.x, y: merkVF.y, hubschrauber: merkVF.hub, pts: merkVF.pts, idx: merkVF.idx, zielIdx: merkVF.ziel });
+    }
+    for (const k of ['Spieler', 'Zwei Controller: geteilter Bildschirm (WIP)']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur mit zwei Pads, Tausch symmetrisch, Runde vorwaerts, Beruehrung, Ende stellt zurueck' };
+  });
   stAdd('Fahren v1.7.22: STRECKE-Kachel waehlt virtuell die Strecke, ohne gebaute Bahn zeigt sie Balkonia; Rennoptionen ohne Start/Abbruch/Status', () => {
     const f = [];
     const merkT = currentTrackTiles, merkS = localStorage.getItem(VF_STRECKE_STORE), merkOn = $('setting-ontrack').checked, merkFm = localStorage.getItem('omegasim-fahrmodus');
@@ -15334,7 +15381,7 @@
       if (!z) f.push('keine Zeile');
       else { z.querySelector('[data-d="1"]').click(); if (vfZuruecksetzenAn()) f.push('Knopf schaltet nicht aus'); }
       if (VF_OPT_FAHRT.indexOf('Zurücksetzen neben der Bahn') < 0) f.push('nicht unter Optionen > Virtuell');
-      const quelle = String(vfBild);
+      const quelle = String(vfBild) + String(vfSpielerSchritt)   // v1.7.24: Spieler-Schritt aus vfBild herausgeloest;
       if (quelle.indexOf('vfZuruecksetzenAn()') < 0) f.push('vfBild fragt die Option nicht');
     } finally { try { if (merk === null) localStorage.removeItem(VF_ZURUECK_STORE); else localStorage.setItem(VF_ZURUECK_STORE, merk); } catch (e) { /* egal */ } }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ab Werk an, Zeile schaltet aus, unter Optionen > Virtuell' };
@@ -30892,10 +30939,10 @@
       if (vfRandsteinMenge(true, TRACK_HALF_W, kmhVon(120)) !== 0) f.push('Schalter alt: neues Rumpeln nicht stumm');
     } finally { randsteinKlangAlt = merkAlt; }
     // Aufruf im Bild: neues Rumpeln je Bild, altes Rattern nur mit dem Schalter, Controller-Rumpeln unveraendert.
-    const bild = String(vfBild);
+    const bild = String(vfBild) + String(vfSpielerSchritt)   // v1.7.24;
     if (bild.indexOf('vfRandsteinTon(kerb, q, kmh)') < 0) f.push('vfBild ruft vfRandsteinTon nicht');
-    if (bild.indexOf('if (randsteinKlangAlt) vfRattern(') < 0) f.push('altes Rattern nicht am Schalter');
-    if (bild.indexOf("padRumble(0.3, 0.25, 55, 'kerb', 1)") < 0) f.push('Controller-Rumpeln am Randstein fehlt');
+    if (bild.indexOf('randsteinKlangAlt) vfRattern(') < 0) f.push('altes Rattern nicht am Schalter');
+    if (bild.indexOf("padRumble(0.3, 0.25, 55, 'kerb', nr)") < 0) f.push('Controller-Rumpeln am Randstein fehlt');
     // Kette: einmal anlegen, danach keine neuen Knoten je Aufruf. OfflineAudioContext, Zeitachse vorab geplant.
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC) return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne OfflineAudioContext nur Takt/Menge geprueft' };

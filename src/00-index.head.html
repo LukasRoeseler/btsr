@@ -4174,6 +4174,19 @@
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
   .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
   .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }
+  /* v1.7.24: geteilter Bildschirm - Trennstrich, Tacho von Spieler 1 in die linke Haelfte, Anzeige von Spieler 2 rechts */
+  .vf-schicht.vf-split::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%);
+    background: rgba(0,0,0,.75); pointer-events: none; z-index: 2; }
+  .vf-schicht.vf-split .vf-acc { left: 25%; transform: translateX(-50%) scale(.82); transform-origin: bottom center; }
+  .vf-p2hud { position: absolute; left: 75%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3;
+    padding: 6px 12px; min-width: 190px; color: #fff; font-size: 13px; }
+  .vf-p2-kopf, .vf-p1-marke { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .vf-p1-marke { position: absolute; left: 25%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 3;
+    color: #fff; text-shadow: 0 1px 3px #000; }
+  .vf-p2-werte { display: flex; align-items: baseline; gap: 6px; }
+  .vf-p2-werte b { font-size: 22px; }
+  .vf-p2-werte .vf-p2-gang { margin-left: auto; font-size: 24px; }
+  .vf-p2-zeiten { display: flex; gap: 10px; font-size: 12px; opacity: .9; }
   /* v1.7.13 (Paket 5): Optionen - Startleiste, Ansicht Einfach/Erweitert, Suche, geaenderte Werte */
   .opt-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; margin: 4px 0 10px; }
   @media (max-width: 640px) { .opt-start { grid-template-columns: 1fr; } }
@@ -7491,6 +7504,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Geteilter Bildschirm (WIP). Sind beim Start zwei Gamepads verbunden, fahren zwei Spieler nebeneinander: links Spieler 1, rechts Spieler 2 (zweites Pad, Belegung von Spieler 2), beide mit demselben Auto und Fahrgef&#252;hl. Jede H&#228;lfte hat ihre eigene Kamera und zeigt das andere Auto, Spieler 2 hat eine eigene Anzeige mit Tempo, Gang und Rundenzeiten, Ber&#252;hrungen schieben die Autos auseinander. In dieser Fahrt gibt es keine NPCs.</li>
         <li>FAHREN: Die Strecke-Kachel &#246;ffnet im Modus Virtuell eine Auswahl (Gebaute Bahn, T&#246;rnerschleife 2.0, mit Br&#252;cke). Ohne gebaute Bahn zeigt die Kachel die Ersatzstrecke Balkonia, auch beim echten Fahren. Rennoptionen: Die Kn&#246;pfe Rennen starten, Rennen abbrechen und die Statuszeile oben sind weg; gestartet wird &#252;ber FAHREN.</li>
         <li>Grafik Ultra (WIP): Beim Start der Fahrt wird Licht eingebrannt. Der Rasen hat sanfte Helligkeitsunterschiede, neben dem Streckenrand liegt ein weicher Kontaktschatten, B&#228;ume werfen Schatten in Sonnenrichtung und Br&#252;cken auf die Fahrbahn darunter. Die Fahrbahn selbst bleibt gleichm&#228;&#223;ig. Kostet je Bild nur einen Texturzugriff und wird mit den anderen Ultra-Zugaben abgeschaltet, wenn das Ger&#228;t nicht mitkommt.</li>
         <li>Virtuell: neue Grafikstufe Ultra (WIP) &#252;ber Quality. Der Drift-Rauch ist aus weichen Wolken, die beim Aufsteigen wachsen und sich drehen. Rutschende Hinterr&#228;der hinterlassen Reifenspuren auf der Fahrbahn, und auf dem Handy gibt es bis zu doppelte Aufl&#246;sung. Kommt das Ger&#228;t nicht mit, schaltet die Bildraten-Wache zuerst diese Zugaben ab. Wahl in der Garage unter Grafik (Performance, Quality, Ultra).</li>
