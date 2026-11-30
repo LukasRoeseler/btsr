@@ -81,7 +81,19 @@
     gl.vertexAttribPointer(P.e, 2, gl.FLOAT, false, 8, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     const a = auge || [0, 0, 0];
-    const liste = VF.rauch.slice().sort((p, q) => Math.hypot(q.x - a[0], q.y - a[1], q.z - a[2]) - Math.hypot(p.x - a[0], p.y - a[1], p.z - a[2]));
+    // v1.7.32 (Leistung): von hinten nach vorn sortiert nur jedes dritte Bild (dazwischen die alte Reihenfolge plus neue Wolken).
+    VF.rauchTakt = ((VF.rauchTakt || 0) + 1) % 3;
+    let liste;
+    if (VF.rauchTakt === 0 || !VF.rauchReihe) {
+      liste = VF.rauch.slice().sort((p, q) => Math.hypot(q.x - a[0], q.y - a[1], q.z - a[2]) - Math.hypot(p.x - a[0], p.y - a[1], p.z - a[2]));
+      VF.rauchReihe = liste;
+    } else {
+      const lebt = new Set(VF.rauch);
+      liste = VF.rauchReihe.filter((p) => lebt.has(p));
+      const drin = new Set(liste);
+      for (const p of VF.rauch) if (!drin.has(p)) liste.push(p);
+      VF.rauchReihe = liste;
+    }
     for (const p of liste) {
       const u = p.t / p.leben, s = (p.s0 + (p.s1 - p.s0) * Math.sqrt(u)) * 1.15;
       gl.uniform3f(P.mitte, p.x, p.y, p.z);

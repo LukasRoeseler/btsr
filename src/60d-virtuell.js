@@ -198,6 +198,12 @@
       ton: [[104, 104, 107]], hell: [130, 130, 133], ader: [70, 70, 75], glanz: 0.34 },
     { id: 'rasen', name: 'Rasen', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[46, 78, 32], [72, 106, 44], [104, 116, 58]], maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
+    // v1.7.32 BESTELLT: "mache einen weiteren Untergrund RoRe. Hier soll der Rasen wie auf dem 2. Screenshot aussehen und der
+    // Asphalt auch wie die Strasse dort (Rollrennstrecke)". Gedeckteres, olives Gras mit dunklen Bueschelflecken, gelbbraunen
+    // trockenen Stellen und Erdflecken (erde); die Fahrbahn wird dazu grauer Asphalt (vfBahnArt).
+    { id: 'rore', name: 'RoRe (Rollrennstrecke)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+      ton: [[50, 66, 34], [88, 102, 56], [128, 118, 74]], erde: [112, 98, 74], trockenAb: 0.58, halmKontrast: 1.7,
+      maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
   ];
   const VF_ATLAS_B = 2048, VF_ATLAS_H = 1024;   // Bodenatlas (8 MB, mit Mipmaps 10,7 MB)
   // v1.5.88 BESTELLT: "Textur der Strecke verbessern (höhere Auflösung des Belages und der Randstreifen) - sieht vor allem
@@ -216,11 +222,24 @@
   const vfTexZaehler = { bahn: 0, rand: 0, boden: 0 };
   function vfBodenWahl() {
     // Freie Strecken (nur virtuell) liegen immer auf Rasen.
-    if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) return 'rasen';
+    // v1.7.32: dort auch RoRe (die Toernerschleife ist eine Rollrennstrecke).
+    if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) {
+      try { return localStorage.getItem(VF_BODEN_STORE) === 'rore' ? 'rore' : 'rasen'; } catch (e) { return 'rasen'; }
+    }
     // v1.5: Rasen ist der Standard (ohne gespeicherte Wahl).
     try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rasen'; } catch (e) { return 'rasen'; }
   }
   function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); } catch (e) { /* privat */ } }
+  // v1.7.32 BESTELLT: "Mache eine weitere Textur fuer den schwarzen Teil der Strecke, der moeglichst nah am Ideal sein soll
+  // (siehe Foto)" - die Carrera-HYBRID-Matte: tiefschwarz, glatter und glaenzender als die Kunststoffteile, nur feine
+  // Stossfugen, kaum Kratzer. RoRe (Boden) faehrt immer auf grauem Asphalt.
+  const VF_BAHN_STORE = 'omegasim-vf-bahn';
+  const VF_BAHNEN = [{ id: 'kunststoff', name: 'Carrera-Kunststoff' }, { id: 'matte', name: 'Carrera-Matte' }];
+  function vfBahnArt() {
+    if (vfBodenWahl() === 'rore') return 'asphalt';
+    try { const v = localStorage.getItem(VF_BAHN_STORE); return v === 'matte' ? 'matte' : 'kunststoff'; } catch (e) { return 'kunststoff'; }
+  }
+  function vfBahnSetzen(id) { try { localStorage.setItem(VF_BAHN_STORE, id); } catch (e) { /* privat */ } }
   function vfBodenArt(id) { return VF_BOEDEN.find((b) => b.id === id) || VF_BOEDEN[0]; }
   // Gleichverteilte Zufallszahlen mit Startwert (mulberry32): dieselbe Strecke sieht jedes Mal gleich aus.
   function vfZufall(seed) {
@@ -272,7 +291,7 @@
   function* vfGrasStueck(d, AW, x0, y0, w, h, P, rnd) {
     x0 = Math.round(x0); y0 = Math.round(y0); w = Math.round(w); h = Math.round(h);
     const lage = (n, gew) => { const g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = rnd(); return { n, gew, g }; };
-    const lagen = [lage(6, 0.45), lage(14, 0.33), lage(40, 0.22)], trocken = lage(5, 1);
+    const lagen = [lage(6, 0.45), lage(14, 0.33), lage(40, 0.22)], trocken = lage(5, 1), erdeL = lage(7, 1), fleckL = lage(28, 1);
     const glatt = (t) => t * t * (3 - 2 * t);
     const rausch = (L, u, v) => {
       const n = L.n, x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y), fx = glatt(x - xi), fy = glatt(y - yi);
@@ -286,9 +305,15 @@
         const u = x / w, v = y / h;
         let n = 0;
         for (const L of lagen) n += rausch(L, u, v) * L.gew;
-        const t = Math.max(0, Math.min(1, (n - 0.25) * 1.9)), tr = Math.max(0, rausch(trocken, u, v) - 0.62) * 1.6;
+        const t = Math.max(0, Math.min(1, (n - 0.25) * 1.9)), tr = Math.max(0, rausch(trocken, u, v) - (P.trockenAb || 0.62)) * 1.6;
         const i = ((y0 + y) * AW + x0 + x) * 4;
         for (let k = 0; k < 3; k++) d[i + k] = (dunkel[k] + (hell[k] - dunkel[k]) * t) * (1 - tr) + gelb[k] * tr;
+        // v1.7.32 (RoRe): Erdflecken und dunkle Bueschel.
+        if (P.erde) {
+          const e = Math.max(0, Math.min(0.75, (rausch(erdeL, u, v) - 0.58) * 2.2)), fl = rausch(fleckL, u, v);
+          for (let k = 0; k < 3; k++) d[i + k] = d[i + k] * (1 - e) + P.erde[k] * e;
+          if (fl < 0.38) { const dk = 0.7 + fl * 0.75; d[i] *= dk; d[i + 1] *= dk; d[i + 2] *= dk; }
+        }
         d[i + 3] = a;
       }
       if ((y & 63) === 63) yield;
@@ -298,7 +323,8 @@
     for (let k = 0; k < halme; k++) {
       let x = rnd() * w, y = rnd() * h;
       const lang = 3 + rnd() * 9, wi = rnd() * Math.PI * 2, dx = Math.cos(wi), dy = Math.sin(wi);
-      const f = rnd() < 0.55 ? 1.08 + rnd() * 0.12 : 0.78 + rnd() * 0.12;
+      const hk = P.halmKontrast || 1;
+      const f = rnd() < 0.55 ? 1 + (0.08 + rnd() * 0.12) * hk : 1 - (0.1 + rnd() * 0.12) * hk;
       for (let s = 0; s < lang; s++, x += dx, y += dy) {
         const xi = ((Math.floor(x) % w) + w) % w, yi = ((Math.floor(y) % h) + h) % h;
         const i = ((y0 + yi) * AW + x0 + xi) * 4;
@@ -446,17 +472,19 @@
   // eine Spalte: drei Gebrauchsgrade und das Start/Ziel-Teil mit der karierten Linie wie auf dem Foto.
   // Die Steckfuge liegt an beiden Enden (je 2 px = 0,8 mm dunkel, mit heller Kante daneben).
   function vfBahnLauf() {
-    if (!vfTexLauf.bahn) { vfTexZaehler.bahn++; vfTexLauf.bahn = vfBahnBau(); }
+    const art = vfBahnArt();
+    if (!vfTexLauf.bahn || vfTexLauf.bahnArt !== art) { vfTexZaehler.bahn++; vfTexLauf.bahn = vfBahnBau(art); vfTexLauf.bahnArt = art; }
     return vfTexLauf.bahn;
   }
   function vfBahnTexturDaten() {
-    if (vfTexDaten.bahn) return vfTexDaten.bahn;
+    if (vfTexDaten.bahn && vfTexDaten.bahnArt === vfBahnArt()) return vfTexDaten.bahn;
     const L = vfBahnLauf();
     while (!L.next().done) { /* naechste Spalte */ }
     vfTexLauf.bahn = null;
     return vfTexDaten.bahn;
   }
-  function* vfBahnBau() {
+  function* vfBahnBau(art) {
+    art = art || 'kunststoff';
     const W = VF_BAHN_TEX, H = VF_BAHN_TEX, SW = VF_BAHN_SPALTE;
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
@@ -481,9 +509,23 @@
           let v = 30 + fleck[fi] * 2.6 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 5
             + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 3.5 - sp * 1.6;
           let gl = 0.36 + 0.24 * glanzF[fi] + 0.12 * (sp > 1 ? 1 : sp);
-          if (fuge) { v = 12; gl = 0; } else if (halb) { v = 21; gl = 0.1; } else if (fase) { v = 40; gl = 0.2; }
+          let fr = 0.96, fg = 0.98, fb = 1.05;
+          if (art === 'matte') {
+            // v1.7.32: Matte - tiefschwarz, fein, gleichmaessig glaenzend; nur eine feine Stossfuge.
+            v = 15 + fleck[fi] * 1.0 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 2.2 + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 1.6 - sp * 0.5;
+            gl = 0.55 + 0.18 * glanzF[fi] + 0.06 * (sp > 1 ? 1 : sp);
+            if (fuge) { v = 9; gl = 0.25; }
+            fr = 0.97; fg = 0.98; fb = 1.03;
+          } else if (art === 'asphalt') {
+            // v1.7.32 (RoRe): grauer Asphalt mit Splitt - helle und dunkle Koerner, leicht fleckig, matt, ohne Fugen.
+            const fein = vfHash(s * SW + x + 9001, y + 5003);
+            v = 94 + fleck[fi] * 6 + (vfHash(s * 512 + (x / (2 * VF_TEX_K) | 0), y / (2 * VF_TEX_K) | 0) - 0.5) * 16 + (fein - 0.5) * 22 - sp * 3;
+            if (fein > 0.94) v *= 0.55; else if (fein < 0.035) v *= 1.32;
+            gl = 0.06 + 0.05 * glanzF[fi];
+            fr = 1.0; fg = 1.0; fb = 0.97;
+          } else if (fuge) { v = 12; gl = 0; } else if (halb) { v = 21; gl = 0.1; } else if (fase) { v = 40; gl = 0.2; }
           const i = (y * W + s * SW + x) * 4;
-          d[i] = v * 0.96; d[i + 1] = v * 0.98; d[i + 2] = v * 1.05; d[i + 3] = 255;
+          d[i] = v * fr; d[i + 1] = v * fg; d[i + 2] = v * fb; d[i + 3] = 255;
           glanz[y * W + s * SW + x] = gl * 255;
         }
       }
@@ -507,7 +549,7 @@
         g.fillRect(0.3, y0 + kl + 0.08, 24.4, 0.2);
       }
       // Kratzer: kurz, gut die Haelfte laengs (Autos und Raeder), der Rest kreuz und quer.
-      const anzahl = [16, 32, 55, 32][s];
+      const anzahl = Math.round([16, 32, 55, 32][s] * (art === 'matte' ? 0.3 : art === 'asphalt' ? 0 : 1));
       for (let k = 0; k < anzahl; k++) {
         const x = 0.5 + rnd() * 24, y = 0.4 + rnd() * 42.2;
         const lang = 0.2 + Math.pow(rnd(), 3) * 3.2;
@@ -545,6 +587,7 @@
       out[i + 3] = fertig[i + 1] - d[i + 1] > 5 ? glanz[p] * 0.3 : glanz[p];
     }
     vfTexDaten.bahn = { d: out, w: W, h: H };
+    vfTexDaten.bahnArt = art;
   }
   // Randstreifen: weiss mit blauen (links) bzw. roten (rechts) Pfeilen wie auf den Bahnteilen
   // (photos/startgerade.jpg; Masse wie echtRandstreifen in 60-track.js: Pfeil 75 % der Streifenbreite,
@@ -621,7 +664,7 @@
       if (VF.aktiv) { vfVorbereiten = false; return; }
       do {
         const P = vfBodenArt(vfBodenWahl());
-        if (!vfTexDaten.bahn) { if (vfBahnLauf().next().done) vfTexLauf.bahn = null; }
+        if (!(vfTexDaten.bahn && vfTexDaten.bahnArt === vfBahnArt())) { if (vfBahnLauf().next().done) vfTexLauf.bahn = null; }
         else if (!vfTexDaten.rand) vfRandTexturDaten();
         else if (!(vfTexDaten.boden && vfTexDaten.bodenId === P.id)) { if (vfBodenLauf(P).next().done) vfTexLauf.boden = null; }
         else { vfVorbereiten = false; return; }
@@ -2868,6 +2911,7 @@
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
         if (!VF.aktiv || VF.gl !== gl) return;
         npc.modell = vfModellBauen(gl, daten, VF_MODELL_PFADE[auto]);
+        vfModellLodLaden(gl, npc.modell, VF_MODELL_PFADE[auto]);   // v1.7.32
         npc.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
       }).catch(() => { npc.modellFehl = true; /* NPC ohne Modell bleibt unsichtbar */ });
     }
@@ -3345,7 +3389,7 @@
         + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.2, 0.75, -0.6))), 0.0), 24.0);'
         + ' float l = mix(1.0, 0.42 + 0.66 * d, licht); vec3 c = tb * tint * (l * sonne + emis) + vec3(s * 0.35 * licht) * sonne;'
         // v1.7.30: Scheiben glaenzender (heller Himmelsschimmer und ein scharfer Glanzpunkt).
-        + ' c += (vec3(0.55, 0.65, 0.80) * (0.20 + 0.38 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 1.5)) * glas * sonne;'
+        + ' c += (vec3(0.55, 0.65, 0.80) * (0.15 + 0.28 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 1.1)) * glas * sonne;'
         + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
@@ -3383,7 +3427,7 @@
         + ' c += vec3(pow(1.0 - max(dot(N, V), 0.0), 5.0) * glas * 0.9);'
         // v1.7.30 BESTELLT: "make the car windows more shiny". Scheiben spiegeln jetzt Himmel und Umgebung (Umgebungskarte,
         // vorher nur ueber klar = 0 abgeschaltet) und haben einen scharfen Sonnenpunkt.
-        + ' c += env * glas * (0.48 + 1.1 * pow(1.0 - max(dot(N, V), 0.0), 3.0)) + vec3(pow(rv, 140.0) * 1.6 * glas * licht);'
+        + ' c += env * glas * (0.32 + 0.8 * pow(1.0 - max(dot(N, V), 0.0), 3.0)) + vec3(pow(rv, 140.0) * 1.1 * glas * licht);'   // v1.7.32: etwas weniger
         + ' c = pow(filmic(c * 1.05), vec3(1.0/2.2));'
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
         // undefiniert) und auf hoechstens 2 Texel begrenzt (sonst greift der Kern weit in die Karte: falscher Eigenschatten).
@@ -3503,13 +3547,14 @@
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
     gl.useProgram(SP.p);
     matrix(aufbau);
-    gl.bindBuffer(gl.ARRAY_BUFFER, M.vbo);
+    const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
+    gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
     gl.enableVertexAttribArray(SP.ap);
     gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.ibo);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
     // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
     // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
-    for (const t of M.aufbauTeile) {
+    for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
       gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, (t.ecke0 || 0) * 32);
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     }
@@ -3586,6 +3631,35 @@
     }
     gl.disableVertexAttribArray(SP.ap);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  // v1.7.32 (Leistung): in Quality zusaetzlich die leichte Fassung (auto.json "perf", wie in Performance) laden - fuer die
+  // Schattenkarte und fuer Autos weiter als gut drei Wagenlaengen. Caravelle 1,67 Mio. -> 182 000 Dreiecke, 992 233 000 ->
+  // 104 000. Sie teilt die Texturen mit dem vollen Modell (gleiche Namen).
+  function vfModellLodLaden(gl, M, pfad) {
+    if (!VF.grafik || !M || !M.meta || !M.meta.perf || M.lodLaeuft) return;
+    M.lodLaeuft = true;
+    const p = pfad || vfModellPfad();
+    fetch(p + M.meta.perf + '.json').then((r) => (r.ok ? r.json() : null)).then((g) => {
+      if (!g || !g.teile) return null;
+      return fetch(p + M.meta.perf + '.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((bin) => {
+        if (!bin || VF.gl !== gl || bin.byteLength < g.indexAb + g.indizes * 2) return;
+        if (g.teile.some((t) => !M.tex[t.tex])) return;   // nur mit denselben Texturen
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bin, 0, g.ecken * 8), gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bin, g.indexAb, g.indizes), gl.STATIC_DRAW);
+        const teile = g.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
+        const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
+        M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: auf.filter((t) => !vfIstInnen(t)), radTeile: teile.filter((t) => t.gruppe === 'rad'),
+          glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), dreiecke: g.indizes / 3 };
+      });
+    }).catch(() => { /* ohne leichte Fassung: voll wie bisher */ });
+  }
+  // v1.7.32 (Leistung): Teile des Innenraums (Namen INT_..., Lenkrad, Sitze).
+  function vfIstInnen(t) { return /^INT_|^INTERIOR|^SEAT|^STEER/i.test(String(t.name || '')); }
+  // v1.7.32: Scheibe nach Name oder Rolle (ohne Rahmen/Dichtung).
+  function vfIstScheibe(t) {
+    const n = String(t.name || '');
+    if (/BORDER|FRAME|RAHMEN/i.test(n)) return false;
+    return t.rolle === 'scheibe' || /^WIGLASS|^WINDOW_|^WIOUTSIDEWINDOWS/i.test(n);
   }
   // Daten einmal je Sitzung und Auto holen (fetch: ueber file:// nicht ladbar, dann bleibt der Kasten).
   let vfModellLaden = {};
@@ -3697,7 +3771,10 @@
     // Eine kleine Flaeche fuer Schatten, Lichtkegel und Leuchten (wird je Bild neu beschrieben).
     const quad = gl.createBuffer();
     // Teillisten einmal hier statt je Bild per filter (Aufbau ohne Glas, Raeder, Glas).
-    const teile = daten.meta.teile;
+    // v1.7.32 GEMELDET: "Jaguar hat jetzt ein komisches Artefakt auf dem Dach (lynx)" und "Hintere Scheiben auch glaenzend".
+    // Einige Speed-Dreams-Autos fuehren ihre Scheiben als Karosserie (Lynx 220, FMC GT4: WIGLASS..., Kongei: Rolle
+    // "scheibe"): sie lagen deckungsgleich auf dem Dach (Z-Kampf, weisse Flecken) und glaenzten nicht. Sie zaehlen jetzt als Glas.
+    const teile = daten.meta.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
     // v1.6.85 (Issue #17): alternate liveries are loaded as separate textures so they can be swapped
     // in for the base paint texture at draw time (see vfModellZeichnen).
     const livree = daten.meta.livree || null;
@@ -3708,6 +3785,8 @@
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
              livree, livreeTex,
              aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
+             // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
+             schattenTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && !vfIstInnen(t)),
              radTeile: teile.filter((t) => t.gruppe === 'rad'),
              glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas') };
   }
@@ -4008,7 +4087,7 @@
     // weniger Einschlag wie ein Spiel-Lenkfilter; den Rest erledigt das Reifenmodell.
     const vVollL = Math.abs(kmh) * REAL_SCALE / 3.6;
     // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
-    const lenkZiel = Math.max(-1, Math.min(1, typeof steerX === 'number' ? steerX : 0)) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));
+    const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));   // v1.7.32: Totzone + Kurve
     // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
     const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
     if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * REAL_SCALE / 3.6));
@@ -6114,6 +6193,9 @@
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
     const livreeId = (M.livree && M.livreeTex) ? vfLivree(M.meta.kennung) : '';
+    // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
+    const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
+    const Q = (fern && M.lod) ? M.lod : M;
     const s = VF_AUTO.L / d.laenge;
     const lage = vfMal(vfLage(x, y, h), vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
@@ -6163,11 +6245,11 @@
       if (u.glas) gl.uniform1f(u.glas, glas || 0);   // v1.7.30: auch Performance (glaenzende Scheiben)
     };
     const teil = (t) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, M.vbo);
+      gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo);
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, t.ecke0 * 32);
       gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, t.ecke0 * 32 + 12);
       gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, t.ecke0 * 32 + 24);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.ibo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo);
       // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
       let tx = M.tex[t.tex];
       if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
@@ -6210,9 +6292,13 @@
     // v1.6.81 GEMELDET: "Bremslicht in AR ist zu hell (und die anderen Lichter evtl. auch)". Vor dem Kamerabild
     // (AR, Marker-AR) leuchten Lichter schwaecher und die Lichtpunkte sind kleiner (VF_AR_LICHT).
     const arL = (VF.ar || VF.marker) ? VF_AR_LICHT : null;
-    const ruecklichtEmis = (bremst ? 1.7 : (licht ? 0.55 : 0)) * (arL ? arL.emis : 1);
+    // v1.7.32 GEMELDET: "Lichterleuchten realistischer machen (aktuell sehr extrem vor allem beim bremsen)". Seit 1.7.31
+    // wirkt auch das Leuchten (Bloom); Selbstleuchten, Lichtpunkte und Kegel sind deshalb deutlich zurueckgenommen.
+    const ruecklichtEmis = (bremst ? 0.9 : (licht ? 0.4 : 0)) * (arL ? arL.emis : 1);
     const lackTint = vfLackTint(lackHex);
-    for (const t of M.aufbauTeile) {
+    // v1.7.32 (Leistung): ab gut drei Wagenlaengen sieht man den Innenraum durch die Scheiben nicht mehr - weglassen.
+    for (const t of Q.aufbauTeile) {
+      if (fern && vfIstInnen(t)) continue;
       const emis = t.rolle === 'scheinwerfer' ? (licht ? 1.3 * (arL ? arL.emis : 1) : 0) : t.rolle === 'ruecklicht' ? ruecklichtEmis : 0;
       // Karosserie mit leichtem Clear-Coat-Glanz (klar, nur Quality), Scheiben/Glas dagegen nicht.
       // Der Lack betrifft nur Karosserieteile: Scheinwerfer, Ruecklichter und Scheiben bleiben unveraendert.
@@ -6230,7 +6316,7 @@
     }
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
-    const radTeile = M.radTeile;
+    const radTeile = Q.radTeile;
     const halbW = d.breite / 2;
     [[1, 'vorn', d.vorderachse], [-1, 'vorn', d.vorderachse], [1, 'hinten', d.hinterachse], [-1, 'hinten', d.hinterachse]].forEach(([seite, ax, z]) => {
       const r = d.reifen[ax];
@@ -6253,7 +6339,7 @@
       const unsch = radTeile.length ? vfUltraRadUnschaerfe(x, y) : 0;
       if (unsch > 0.05) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-        for (const off of [-0.17, -0.085, 0.085, 0.17]) {
+        for (const off of [-0.13, 0.13]) {   // v1.7.32 (Leistung): zwei statt vier Durchgaenge
           const w2 = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx((raddreh || 0) + off),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; setze(w2, [1, 1, 1], 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t); });
@@ -6287,10 +6373,13 @@
     // v1.6.44 (gnen54, 59a9f1a): sitzt die Kamera IM Auto (Caravelle: hinter der Frontscheibe), nur ein Hauch Glas -
     // sonst waere das Bild durch die Toenung fast schwarz.
     const innen = auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s;
-    for (const t of M.glasTeile) {
+    // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    for (const t of Q.glasTeile) {
       if (t.rolle === 'glas') { setze(aufbau, VF_GLAS_TINT, 0, innen ? 0.12 : 0.86, 0, 1, 0, innen ? 0.2 : 1); teil(t); }
       else { setze(aufbau, VF_WEISS, licht ? 0.6 * (arL ? arL.emis : 1) : 0, 0.9, 1, 1, 0, 0.5); teil(t); }
     }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
     // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const rechts = [blick[0], blick[4], blick[8]], oben = [blick[1], blick[5], blick[9]];
@@ -6306,15 +6395,15 @@
       const vorn = d.laenge / 2 + zSp;
       const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-3.2, 0.02, vorn + 13, 1, 1], [3.2, 0.02, vorn + 13, 0, 1]]
         .map((p) => ort(lage, p).concat(p.slice(3)));
-      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.30 * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (arL ? arL.kegel : 1), 1, 0, 0, 0);
       flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
       (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
-        .forEach((l) => punkt(l, l[3] * 2.6, [1, 0.96, 0.85], 0.95));
+        .forEach((l) => punkt(l, l[3] * 1.8, [1, 0.96, 0.85], 0.6));
       (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
-        .forEach((l) => punkt(l, l[3] * 1.6, [1, 0.1, 0.06], 0.45));
+        .forEach((l) => punkt(l, l[3] * 1.1, [1, 0.1, 0.06], 0.3));
     }
     if (bremst) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
-      .forEach((l) => punkt(l, l[3] * 2.4, [1, 0.08, 0.04], 0.95));
+      .forEach((l) => punkt(l, l[3] * 1.4, [1, 0.08, 0.04], 0.5));
     gl.depthMask(true); gl.disable(gl.BLEND);
     [T.ap, T.an, T.auv].forEach((a) => gl.disableVertexAttribArray(a));
   }
@@ -6495,7 +6584,19 @@
   // Optionen > Virtuell ("Lenkkurve"), Vorgabe Sanft. Der Touch-Stick hat dazu 6 % Totzone, Neigen seine eigene.
   const VF_LENKKURVE_STORE = 'omegasim-vf-lenkkurve';
   const VF_LENKKURVEN = [{ id: 'linear', n: 'Linear', g: 1 }, { id: 'sanft', n: 'Sanft', g: 1.6 }, { id: 'stark', n: 'Stark', g: 2.2 }];
-  const VF_TOUCH_TOT = 0.06;
+  // v1.7.32 BESTELLT: "Lenkung nichtlinear machen, mit deadzone von 5 Grad (+-2,5 Grad nach links und rechts) und so, dass am
+  // Anfang relativ wenig gelenkt wird." Totzone und Kurve wirken jetzt im Lenkschritt der Fahrt (vfLenkEingang) fuer JEDE
+  // Eingabe (Gamepad, Tastatur, Touch, Neigen): +-2,5 Grad Radeinschlag in der Mitte tun nichts, danach die Lenkkurve. Touch
+  // und Neigen haben nur noch ihre kleine Eigen-Totzone (Zittern des Fingers, Neigen 2,5 Grad) und keine eigene Kurve mehr.
+  const VF_TOUCH_TOT = 0.02;
+  const VF_LENK_TOT_GRAD = 2.5;
+  function vfLenkEingang(x) {
+    const lock = (VF.P && VF.P.lenkGrad) || 45;
+    const tot = Math.min(0.2, VF_LENK_TOT_GRAD / lock);
+    const v = Math.max(-1, Math.min(1, typeof x === 'number' ? x : 0)), a = Math.abs(v);
+    if (a <= tot) return 0;
+    return vfLenkKurveAnwenden(Math.sign(v) * Math.min(1, (a - tot) / (1 - tot)));
+  }
   function vfLenkkurve() {
     let v = 'sanft';
     try { v = localStorage.getItem(VF_LENKKURVE_STORE) || 'sanft'; } catch (e) { v = 'sanft'; }
@@ -6505,7 +6606,7 @@
   function vfTouchLenkwert(dx) {
     const a = Math.abs(dx);
     if (a < VF_TOUCH_TOT) return 0;
-    return vfLenkKurveAnwenden(Math.sign(dx) * Math.min(1, (a - VF_TOUCH_TOT) / (1 - VF_TOUCH_TOT)));
+    return Math.sign(dx) * Math.min(1, (a - VF_TOUCH_TOT) / (1 - VF_TOUCH_TOT));   // v1.7.32: Kurve im Lenkschritt
   }
   function vfNeigungLenkwert(grad, mitte, tot) {
     const tz = tot === undefined ? vfNeigenTot() : tot;
@@ -6523,7 +6624,7 @@
     const w = vfNeigungWinkel(g.x, g.y, ang, vfIstIos);
     if (w === null) return;
     if (vfNeigMitte === null) vfNeigMitte = w;
-    applySteerInput(SRC.TOUCH, vfLenkKurveAnwenden(vfNeigungLenkwert(w, vfNeigMitte)));   // v1.7.6: mit Lenkkurve
+    applySteerInput(SRC.TOUCH, vfNeigungLenkwert(w, vfNeigMitte));   // v1.7.32: Totzone und Kurve im Lenkschritt (vfLenkEingang)
   }
   window.addEventListener('devicemotion', vfNeigenEreignis);
   function vfTouchElement() { return VF.schicht ? VF.schicht.querySelector('.vf-touch') : null; }
@@ -7194,6 +7295,7 @@
         vfModellDaten().then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten);
+          vfModellLodLaden(gl, VF.modell);   // v1.7.32
           VF.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
@@ -7346,7 +7448,7 @@
   // Optionen > Virtuell die Einstellungen der Fahrt (VF_OPT_FAHRT), Optionen > RC Heli die des Hubschraubers (VF_OPT_HELI),
   // die virtuelle Garage den Rest (Auto, Lack, Boden, Strecke, Richtung, Handling, NPCs, Losfahren).
   const VF_OPT_FAHRT = ['Schaltung', 'Grafik', 'Tageszeit', 'Sichtfeld mit Tempo', 'Geist folgt meiner Linie', 'Rückspiegel (Motorhaube)',
-    'Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Neigung sichtbar', 'Drift-Gyro', 'Rauch-Auflösung', 'Strecken-Ambience', 'Totzone Neigen', 'Lenkkurve (Touch, Neigen)'];
+    'Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Neigung sichtbar', 'Drift-Gyro', 'Rauch-Auflösung', 'Strecken-Ambience', 'Totzone Neigen', 'Lenkkurve'];
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
@@ -7493,6 +7595,15 @@
     const bodenZeile = garWertZeile(t('Boden'), t(VF_BOEDEN[jb].name), () => bodenWahl(-1), () => bodenWahl(1));
     bodenZeile.dataset.vfBoden = '1';
     rechts.appendChild(bodenZeile);
+    // v1.7.32: Fahrbahn (Kunststoff oder Carrera-Matte); auf RoRe immer Asphalt.
+    {
+      const art = vfBahnArt(), jj = Math.max(0, VF_BAHNEN.findIndex((b) => b.id === art));
+      const wahl = (dd) => { if (vfBahnArt() === 'asphalt') return; vfBahnSetzen(VF_BAHNEN[(jj + dd + VF_BAHNEN.length) % VF_BAHNEN.length].id); vfGarageNeu(); };
+      const z = garWertZeile(t('Fahrbahn'), art === 'asphalt' ? t('Asphalt (RoRe)') : t(VF_BAHNEN[jj].name), () => wahl(-1), () => wahl(1));
+      z.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+      z.dataset.vfBahn = '1';
+      rechts.appendChild(z);
+    }
     // v1.5.150: freie Strecke (Törnerschleife, nur virtuell) oder die gebaute Bahn des Editors.
     const freiListe = vfStreckenListe();
     const jf = Math.max(0, freiListe.indexOf(vfFreiWahl()));
@@ -7631,9 +7742,9 @@
         try { localStorage.setItem(VF_LENKKURVE_STORE, n.id); } catch (e) { /* egal */ }
         vfGarageNeu();
       };
-      const z = garWertZeile(t('Lenkkurve (Touch, Neigen)'), t(k.n), () => w(-1), () => w(1));
+      const z = garWertZeile(t('Lenkkurve'), t(k.n), () => w(-1), () => w(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie stark kleine Bewegungen am Touch-Lenkrad oder beim Neigen lenken. Sanft und Stark: am Anfang wenig, zum Rand hin mehr; voller Ausschlag bleibt voller Einschlag. Der Touch-Stick hat dazu eine kleine Totzone.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie stark kleine Lenkbewegungen lenken, mit Gamepad, Tastatur, Touch und Neigen. In der Mitte tun ±2,5 Grad Radeinschlag nichts (Totzone). Sanft und Stark: am Anfang wenig, zum Rand hin mehr; voller Ausschlag bleibt voller Einschlag.') + '</small>');
       z.dataset.vfLenkkurve = '1';
       rechts.appendChild(z);
     }

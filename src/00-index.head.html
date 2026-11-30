@@ -4295,7 +4295,8 @@
   .vf-touch-hb.vf-an { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
   /* v1.6.113 BESTELLT: "Lenkknopf vergroessern" - groesserer Lenk-Kreis fuer leichteres Anfassen. */
   .vf-touch-lenk { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
-    width: min(38vw, 42vh, 220px); height: min(38vw, 42vh, 220px); border-radius: 50%;
+    /* v1.7.32 BESTELLT: "beide touch flaechen groesser (lenkung breiter, gas/bremse hoeher)" */
+    width: min(54vw, 62vh, 320px); height: min(38vw, 42vh, 220px); border-radius: 50%;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
@@ -4305,14 +4306,14 @@
   /* v1.6.113 BESTELLT: "Gas/Bremse-Rechteck vergroessern und etwas anheben, damit die Bremse nicht
      ganz am unteren Rand liegt." Groesser und um 24px angehoben (Bremse = unteres Ende des Rechtecks). */
   .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
-    width: min(24vw, 30vh, 140px); height: min(40vw, 44vh, 220px); border-radius: 12px;
+    width: min(26vw, 32vh, 150px); height: min(56vw, 66vh, 320px); border-radius: 12px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-gas::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-knauf { pointer-events: none; background: var(--vf-linie); opacity: .85; }
-  .vf-touch-lenk .vf-touch-knauf { width: 48%; height: 48%; border-radius: 50%; }
-  .vf-touch-gas .vf-touch-knauf { width: 70%; height: 32%; border-radius: 8px; }
+  .vf-touch-lenk .vf-touch-knauf { width: 33%; height: 48%; border-radius: 50%; }
+  .vf-touch-gas .vf-touch-knauf { width: 70%; height: 22%; border-radius: 8px; }
   .vf-touch-hinweis { position: absolute; pointer-events: none; color: var(--vf-dim); font-size: calc(var(--vf-s) * .52);
     font-weight: 700; text-transform: uppercase; letter-spacing: .12em; text-align: center; white-space: nowrap; }
   .vf-touch-lenk .vf-touch-hinweis { left: 50%; bottom: 7%; transform: translateX(-50%); }
@@ -7507,6 +7508,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Die Lenkung hat f&#252;r jede Eingabe (Gamepad, Tastatur, Touch, Neigen) eine Totzone von &#177;2,5 Grad Radeinschlag und lenkt am Anfang wenig (Lenkkurve in Optionen &gt; Virtuell). Die Touch-Fl&#228;chen sind gr&#246;&#223;er: Lenken breiter, Gas/Bremse h&#246;her. Scheiben gl&#228;nzen etwas weniger stark; bei Lynx 220, FMC GT4 und Kongei sind die Scheiben jetzt echtes Glas (behebt das Muster auf dem Dach des Lynx). Bremslichter und Scheinwerfer leuchten dezenter. Neu: Fahrbahn Carrera-Matte (tiefschwarz, glatt, nach dem Vorbild der HYBRID-Matte) und Boden RoRe (Rollrennstrecke: olives Gras mit Erdflecken, grauer Asphalt). Schneller in Quality: Schattenkarte ohne Innenraum und aus der leichten Modellfassung, ferne Autos leichter, Ultra-Spiegelung und Radunsch&#228;rfe sparsamer.</li>
         <li>Virtuell (Quality und Ultra): Das Leuchten heller Stellen (Bloom) wirkt jetzt wirklich. Bisher bekam es wegen eines Fehlers nie das Bild und blieb unsichtbar. Die Autoscheiben gl&#228;nzen: In Quality und Ultra spiegeln sie Himmel und Umgebung und haben einen scharfen Sonnenpunkt, in Performance einen hellen Schimmer.</li>
         <li>Tutorial im Modus Virtuell: Die Karten der F&#252;hrung und die Schritte der Probefahrt werden jetzt vorgelesen, auf Deutsch (Kerstin) und Englisch (LJ Speech) als Aufnahme, auf Spanisch mit der Ger&#228;testimme. Das Geleitete Setup in den Optionen bleibt ohne Stimme.</li>
         <li>Grafik Ultra (WIP), viele Zugaben: Der Lack spiegelt jetzt auch Boden, Strecke und B&#228;ume. Unter jedem Auto liegt ein weicher Kontaktschatten. Am Abend und im Regen werfen die Scheinwerfer Lichtkegel auf die Fahrbahn, Bremslichter leuchten, und auf nasser Fahrbahn spiegeln sich die Lichter. Der Lack wird unten staubig (neben der Bahn schneller) und im Regen dunkler und gl&#228;nzender, nach hartem Bremsen gl&#252;hen die Bremsscheiben. Die R&#228;der verschwimmen bei Tempo. Das eingebrannte Licht ist kr&#228;ftiger, mit Ideallinie (Gummiabrieb), Rissen und Flicken im Asphalt. Wolkenschatten ziehen &#252;ber die Strecke, die Fahrbahn gl&#228;nzt im Regen, und beim Blick Richtung Sonne blendet es. Am Rand w&#228;chst mehr Gras, au&#223;en in engen Kurven liegen Kiesbetten. Ber&#252;hrungen schlagen Funken, im Regen spr&#252;ht Gischt hinter den Autos. Die Kameras am Rand (TV, Fahrer am Rand) haben Tiefenunsch&#228;rfe.</li>

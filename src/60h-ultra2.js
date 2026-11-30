@@ -136,7 +136,7 @@
         let bx = aug[0] - c.x, bz = aug[2] - c.y; const bl = Math.hypot(bx, bz) || 1; bx /= bl; bz /= bl;
         const streifen = (ox, oz, farbe, st) => fleck(c.x + ox + bx * L * 0.5, hz, c.y + oz + bz * L * 0.5, bx, bz, L * 0.75, B * 0.09, farbe, st * nass, 0.0, 0);
         if (c.licht && daemmer > 0.25) for (const s of [-1, 1]) streifen(fx * L * 0.5 + rx * B * 0.33 * s, fz * L * 0.5 + rz * B * 0.33 * s, [1, 0.9, 0.7], 0.22);
-        const rot = c.bremst ? 0.45 : (c.licht ? 0.16 : 0);
+        const rot = c.bremst ? 0.26 : (c.licht ? 0.1 : 0);
         if (rot > 0) for (const s of [-1, 1]) streifen(-fx * L * 0.48 + rx * B * 0.3 * s, -fz * L * 0.48 + rz * B * 0.3 * s, [1, 0.12, 0.08], rot);
       }
     }
@@ -208,7 +208,7 @@
     for (const c of autos) {
       const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w), hz = VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0;
       if (c.bremst) for (const s of [-1, 1]) glut.push({ x: c.x - fx * VF_AUTO.L * 0.49 + rx * VF_AUTO.B * 0.31 * s, y: hz + 1.3, z: c.y - fz * VF_AUTO.L * 0.49 + rz * VF_AUTO.B * 0.31 * s,
-        gr: 0.9 + 0.8 * daemmer, f: [1, 0.15, 0.08], a: 0.35 + 0.4 * daemmer });
+        gr: 0.45 + 0.35 * daemmer, f: [1, 0.15, 0.08], a: 0.12 + 0.2 * daemmer });   // v1.7.32: dezenter
       if (c === autos[0] && !VF.hubschrauber && (VF.bremsGlut || 0) > 0.15) for (const s of [-1, 1]) glut.push({ x: c.x + fx * VF_AUTO.L * 0.27 + rx * VF_AUTO.B * 0.4 * s, y: hz + 0.75,
         z: c.y + fz * VF_AUTO.L * 0.27 + rz * VF_AUTO.B * 0.4 * s, gr: 0.55, f: [1, 0.38, 0.06], a: 0.55 * VF.bremsGlut });
     }
@@ -266,7 +266,7 @@
     let kmh = 0;
     if (x === VF.x && y === VF.y) kmh = Math.abs((physEngine.state || {}).speedKmh || 0) * TACHO_SCALE;
     else if (VF.p2 && x === VF.p2.s.x && y === VF.p2.s.y) kmh = Math.abs((physEngine2.state || {}).speedKmh || 0) * TACHO_SCALE;
-    else { const n = (VF.npcs || []).find((q) => q.x === x && q.y === y); kmh = n ? Math.abs(n.kmh || 0) * TACHO_SCALE : 0; }
+    else return 0;   // v1.7.32 (Leistung): NPCs ohne Radunschaerfe
     return Math.max(0, Math.min(1, (kmh - 50) / 140));
   }
 
@@ -361,6 +361,9 @@
 
   // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
   function vfUltraUmwelt(gl, U) {
+    // v1.7.32 (Leistung): nur jedes zweite Bild eine Seite (ganze Karte in 12 Bildern, ~0,2 s).
+    U.takt = ((U.takt || 0) + 1) % 2;
+    if (U.takt && U.fertig) return true;
     if (!U.tiefe) {
       U.tiefe = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, U.tiefe);

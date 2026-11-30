@@ -14808,23 +14808,32 @@
     } finally { pitState = merk.st; pitPlan = merk.plan; pitDone = merk.done; pitTyreTarget = merk.ziel; pitTyreElapsed = merk.lauf; VF.boxHub = merk.hub; VF.boxAnimAt = merk.at; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aufgebockt, hinten dann vorn heraus, kurz weg, wieder herein, danach unten' };
   });
-  stAdd('Virtuell v1.7.6: Touch-Lenkung mit Totzone und Kennlinie (Sanft ab Werk), Neigen mit derselben Kurve, Option in Optionen Virtuell', () => {
+  stAdd('Virtuell v1.7.32: Lenkung fuer jede Eingabe mit Totzone +-2,5 Grad und Kurve (Sanft ab Werk), Touch/Neigen ohne zweite Kurve, Option in Optionen Virtuell', () => {
     const f = [];
-    const merk = localStorage.getItem(VF_LENKKURVE_STORE);
+    const merk = localStorage.getItem(VF_LENKKURVE_STORE), merkP = VF.P;
     try {
       localStorage.removeItem(VF_LENKKURVE_STORE);
+      VF.P = Object.assign({}, VF.P || {}, { lenkGrad: 50 });
       if (vfLenkkurve().id !== 'sanft') f.push('Vorgabe ' + vfLenkkurve().id);
-      if (vfTouchLenkwert(0.04) !== 0) f.push('Totzone fehlt');
-      if (!(vfTouchLenkwert(0.3) > 0 && vfTouchLenkwert(0.3) < 0.2)) f.push('Anfang zu stark: ' + vfTouchLenkwert(0.3).toFixed(3));
-      if (Math.abs(vfTouchLenkwert(1) - 1) > 1e-9 || Math.abs(vfTouchLenkwert(-1) + 1) > 1e-9) f.push('voller Einschlag fehlt');
+      // 2,5 Grad von 50 = 5 % Ausschlag: darunter nichts.
+      if (vfLenkEingang(0.049) !== 0 || vfLenkEingang(-0.049) !== 0) f.push('Totzone fehlt');
+      if (!(vfLenkEingang(0.06) > 0)) f.push('hinter der Totzone kein Einschlag');
+      if (!(vfLenkEingang(0.3) > 0 && vfLenkEingang(0.3) < 0.2)) f.push('Anfang zu stark: ' + vfLenkEingang(0.3).toFixed(3));
+      if (Math.abs(vfLenkEingang(1) - 1) > 1e-9 || Math.abs(vfLenkEingang(-1) + 1) > 1e-9) f.push('voller Einschlag fehlt');
+      VF.P = Object.assign({}, VF.P, { lenkGrad: 25 });
+      if (vfLenkEingang(0.09) !== 0) f.push('Totzone haengt nicht am Einschlag');
       localStorage.setItem(VF_LENKKURVE_STORE, 'linear');
-      if (Math.abs(vfTouchLenkwert(0.53) - 0.5) > 1e-9) f.push('linear: ' + vfTouchLenkwert(0.53));
-      if (vfNeigenEreignis.toString().indexOf('vfLenkKurveAnwenden(') < 0) f.push('Neigen ohne Kurve');
+      VF.P = Object.assign({}, VF.P, { lenkGrad: 50 });
+      if (Math.abs(vfLenkEingang(0.525) - 0.5) > 1e-9) f.push('linear: ' + vfLenkEingang(0.525));
+      // Touch und Neigen: keine eigene Kurve mehr (die kommt im Lenkschritt).
+      if (Math.abs(vfTouchLenkwert(0.51) - 0.5) > 1e-9) f.push('Touch mit eigener Kurve: ' + vfTouchLenkwert(0.51));
+      if (vfNeigenEreignis.toString().indexOf('vfLenkKurveAnwenden(') >= 0) f.push('Neigen mit doppelter Kurve');
+      if (vfFahrTeilschritt.toString().indexOf('vfLenkEingang(steerX)') < 0) f.push('Lenkschritt ohne Totzone/Kurve');
       vfOptionenSeite('opt-virtuell');
       const z = document.querySelector('#opt-virtuell-inhalt [data-vf-lenkkurve]');
       if (!z || !z.querySelector('.wip-tag') || !z.querySelector('.opt-label small')) f.push('Zeile in Optionen Virtuell fehlt');
-    } finally { if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 6 %, Sanft: 30 % Ausschlag -> ' + (() => { try { localStorage.removeItem(VF_LENKKURVE_STORE); return vfTouchLenkwert(0.3).toFixed(2); } finally { if (merk !== null) localStorage.setItem(VF_LENKKURVE_STORE, merk); } })() + ', voll = voll, Neigen mit Kurve' };
+    } finally { VF.P = merkP; if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 2,5 Grad, Sanft: 30 % Ausschlag -> wenig Einschlag, voller Ausschlag = voller Einschlag, fuer alle Eingaben' };
   });
   stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund, rot, blau, weiss mit rotem Dach)', async () => {
     const f = [];
@@ -15203,6 +15212,35 @@
     Object.values(OPT_SCHNELL).forEach((x) => { if (!I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung Schnell: ' + x.name); });
     if (I18N_EN['Erweitert'] !== 'Complex' || I18N_EN['Einfach'] !== 'Simple') f.push('Namen nicht Simple/Complex');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ansicht, Suche, Punkt, Zuruecksetzen, vier Schnell-Einstellungen, Setup und Gruppen ok' };
+  });
+  stAdd('Grafik v1.7.32: Scheiben-Teile als Glas, Lichter dezenter, Fahrbahn Matte/Asphalt, Boden RoRe, Leistung (Schatten ohne Innenraum)', () => {
+    const f = [];
+    // Scheiben, die als Karosserie gefuehrt sind (Lynx, FMC GT4, Kongei), zaehlen als Glas; Rahmen nicht.
+    if (!vfIstScheibe({ name: 'WIGLASS1S0_s_0', rolle: 'karosserie' }) || !vfIstScheibe({ name: 'WINDOW_s_0', rolle: 'scheibe' })) f.push('Scheibe nicht erkannt');
+    if (vfIstScheibe({ name: 'WINDOWBORDER_s_0', rolle: 'scheibe' }) || vfIstScheibe({ name: 'BODY', rolle: 'karosserie' })) f.push('Rahmen/Karosserie als Scheibe');
+    if (!vfIstInnen({ name: 'INT_Carbon_1' }) || vfIstInnen({ name: 'EXT_Carpaint_Inst' })) f.push('Innenraum-Erkennung');
+    if (vfModellSchatten.toString().indexOf('SQ.schattenTeile') < 0) f.push('Schatten mit Innenraum');
+    if (vfModellSchatten.toString().indexOf('M.lod') < 0 || vfModellZeichnen.toString().indexOf('M.lod') < 0) f.push('leichte Fassung nicht genutzt');
+    if (vfModellZeichnen.toString().indexOf('vfIstInnen(t)') < 0) f.push('ferne Autos mit Innenraum');
+    if (vfModellZeichnen.toString().indexOf('POLYGON_OFFSET_FILL') < 0) f.push('Glas ohne Versatz');
+    // Fahrbahn-Art und RoRe.
+    const merkB = localStorage.getItem(VF_BODEN_STORE), merkF = localStorage.getItem(VF_BAHN_STORE);
+    try {
+      vfBodenSetzen('rasen'); vfBahnSetzen('matte');
+      if (vfBahnArt() !== 'matte') f.push('Matte nicht waehlbar');
+      vfBodenSetzen('rore');
+      if (vfBahnArt() !== 'asphalt') f.push('RoRe ohne Asphalt');
+      if (!VF_BOEDEN.some((b) => b.id === 'rore' && b.art === 'rasen' && b.erde)) f.push('RoRe-Boden fehlt');
+      vfBahnSetzen('kunststoff'); vfBodenSetzen('rasen');
+      if (vfBahnArt() !== 'kunststoff') f.push('Kunststoff');
+    } finally {
+      if (merkB === null) localStorage.removeItem(VF_BODEN_STORE); else localStorage.setItem(VF_BODEN_STORE, merkB);
+      if (merkF === null) localStorage.removeItem(VF_BAHN_STORE); else localStorage.setItem(VF_BAHN_STORE, merkF);
+    }
+    // Lichter dezenter (Bremslicht).
+    if (vfModellZeichnen.toString().indexOf('bremst ? 0.9') < 0) f.push('Bremslicht noch grell');
+    for (const k of ['RoRe (Rollrennstrecke)', 'Carrera-Matte', 'Carrera-Kunststoff', 'Asphalt (RoRe)', 'Fahrbahn', 'Lenkkurve']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Scheiben als Glas, Innenraum ohne Schatten und fern weggelassen, Matte/Asphalt/RoRe, Lichter dezenter' };
   });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
