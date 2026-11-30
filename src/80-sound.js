@@ -3059,7 +3059,8 @@
     // v1.6.27 (Issue #15): Der RC Stunt Copter hat keinen Motor, nur den Rotor-Ton (vfHubTon). Der
     // Motor-Ton darf dann weder laufen noch weiterspielen, auch wenn dieser Takt ihn treibt (W drueckt
     // im Helikopter das Gas, und ohne den Ausstieg hoerte man den Motor-Ton mitlaufen).
-    if (typeof VF !== 'undefined' && VF && VF.hubschrauber && audioCtx) {
+    // v1.7.6: RC DRIFT hat statt des Motors den Brushless-Ton (vfRcTon, 60d-virtuell.js).
+    if (typeof VF !== 'undefined' && VF && (VF.hubschrauber || (VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'rcdrift')) && audioCtx) {
       const t = audioCtx.currentTime;
       engineGain.gain.setTargetAtTime(0, t, 0.05);
       if (sampleEngine && sampleEngine.master) sampleEngine.master.gain.setTargetAtTime(0, t, 0.05);
@@ -3106,7 +3107,7 @@
     // Im Fahrgefuehl Drift liegt das Auto die ganze Zeit quer, der Schraeglauf ist also dauerhaft
     // ueber der Schwelle - das Quietschen waere ein Dauergeraeusch, kein Signal. Darum ist es im
     // Drift komplett aus (kein Ton, kein Rumpeln).
-    const vfDriftJetzt = vfAktivJetzt && typeof vfHandling === 'function' && vfHandling() === 'drift';
+    const vfDriftJetzt = vfAktivJetzt && typeof vfIstDrift === 'function' && vfIstDrift();
     // v1.6.114 BESTELLT: "im virtuellen Fahren komplett das Reifenquietschen ausschalten" - in jedem Fahrgefuehl,
     // auch kein Quietsch-Rumpeln. (vfDriftJetzt bleibt fuer die Lesbarkeit der Geschichte stehen.)
     if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }

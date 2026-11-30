@@ -14734,6 +14734,69 @@
     if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
   });
+  stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, rutschiger und staerkerer Gyro, Brushless-Ton statt Motor, Drift-Regeln gelten', () => {
+    const f = [];
+    if (!VF_HANDLING_MODI.some((m) => m.id === 'rcdrift' && /RC DRIFT/.test(m.name))) f.push('nicht in der Liste');
+    const merk = localStorage.getItem(VF_HANDLING_STORE);
+    try {
+      vfHandlingSetzen('rcdrift');   // setzt auch den Zwischenspeicher zurueck
+      if (!vfIstDrift() || vfDriftAuto() !== VF_RCDRIFT_AUTO) f.push('nicht als Drift erkannt');
+      const P = vfHandlingProfil(Object.assign({}, VF_GT3));
+      if (P.lenkGrad !== 60) f.push('Einschlag ' + P.lenkGrad);
+      if (!(VF_RCDRIFT_AUTO.mu < VF_DRIFT_AUTO.mu) || VF_RCDRIFT_AUTO.gears.length !== 1) f.push('Reifen/Gaenge');
+      if (!(vfDriftHilfe().gyro > VF_DRIFT_GYRO_R * vfDriftGyro() - 1e-9)) f.push('Gyro nicht staerker');
+      // Ein Gang: auch bei Vollgas und hohem Tempo bleibt Gang 0.
+      const z = { vx: 5, vy: 0, r: 0, w: 5, ax: 0, d: 0, gear: 0, shift: 0 };
+      for (let k = 0; k < 300; k++) vfDriftSchritt(z, { lenk: 0, gas: 1, bremse: 0, hand: false, hilfe: 0, gyro: 0, mu: 1 }, 0.02, VF_RCDRIFT_AUTO);
+      if (z.gear !== 0) f.push('schaltet: Gang ' + z.gear);
+      if (!(z.vx > 20)) f.push('beschleunigt nicht: ' + z.vx.toFixed(1));
+      if (updateEngineSound.toString().indexOf("vfHandling() === 'rcdrift'") < 0) f.push('Motorton nicht aus');
+      if (typeof vfRcTon !== 'object' || typeof vfRcTon.update !== 'function') f.push('kein Brushless-Ton');
+    } finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Gang, 60 Grad, Gyro staerker, Brushless-Ton; Handbremse/Sprit wie Drift' };
+  });
+  stAdd('Virtuell v1.7.6: Boxenstopp - Auto aufgebockt, abgebaute Raeder gleiten nach aussen, kurz weg, neue herein', () => {
+    const f = [];
+    const merk = { st: pitState, plan: pitPlan, done: pitDone, ziel: pitTyreTarget, lauf: pitTyreElapsed, hub: VF.boxHub, at: VF.boxAnimAt };
+    try {
+      pitState = 'servicing'; pitPlan = { tyres: true }; pitDone = { tyres: false }; pitTyreTarget = 10000;
+      VF.boxHub = 0; VF.boxAnimAt = performance.now() - 50;
+      pitTyreElapsed = 1000;                                   // erstes Fenster (hinten), frueh: Rad gleitet heraus
+      let a = vfBoxAnim();
+      for (let k = 0; k < 10; k++) { VF.boxAnimAt -= 100; a = vfBoxAnim(); }
+      if (!a || !(a.hub > VF_BOX_HUB * 0.99)) f.push('nicht aufgebockt: ' + (a && a.hub));
+      if (!(a.raus[2] > 0 && a.raus[3] > 0) || a.raus[0] || a.raus[1]) f.push('falsche Raeder: ' + JSON.stringify(a.raus));
+      pitTyreElapsed = 5000 * 0.5 * PIT_RAD_AB_ANTEIL * 2 / 2;   // Mitte des abgebauten Teils im ersten Fenster
+      a = vfBoxAnim();
+      if (!(a.weg[2] && a.weg[3])) f.push('Rad nicht kurz weg: ' + JSON.stringify(a.weg));
+      pitTyreElapsed = 5000 + 1000;                            // zweites Fenster: vorn
+      a = vfBoxAnim();
+      if (!(a.raus[0] > 0 && a.raus[1] > 0) || a.raus[2] || a.raus[3]) f.push('vorn nicht dran: ' + JSON.stringify(a.raus));
+      pitDone = { tyres: true };
+      for (let k = 0; k < 10; k++) { VF.boxAnimAt -= 100; a = vfBoxAnim(); }
+      if (a !== null) f.push('nach dem Wechsel nicht wieder unten');
+      if (vfModellZeichnen.length < 19) f.push('vfModellZeichnen ohne boxAnim');
+    } finally { pitState = merk.st; pitPlan = merk.plan; pitDone = merk.done; pitTyreTarget = merk.ziel; pitTyreElapsed = merk.lauf; VF.boxHub = merk.hub; VF.boxAnimAt = merk.at; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aufgebockt, hinten dann vorn heraus, kurz weg, wieder herein, danach unten' };
+  });
+  stAdd('Virtuell v1.7.6: Touch-Lenkung mit Totzone und Kennlinie (Sanft ab Werk), Neigen mit derselben Kurve, Option in Optionen Virtuell', () => {
+    const f = [];
+    const merk = localStorage.getItem(VF_LENKKURVE_STORE);
+    try {
+      localStorage.removeItem(VF_LENKKURVE_STORE);
+      if (vfLenkkurve().id !== 'sanft') f.push('Vorgabe ' + vfLenkkurve().id);
+      if (vfTouchLenkwert(0.04) !== 0) f.push('Totzone fehlt');
+      if (!(vfTouchLenkwert(0.3) > 0 && vfTouchLenkwert(0.3) < 0.2)) f.push('Anfang zu stark: ' + vfTouchLenkwert(0.3).toFixed(3));
+      if (Math.abs(vfTouchLenkwert(1) - 1) > 1e-9 || Math.abs(vfTouchLenkwert(-1) + 1) > 1e-9) f.push('voller Einschlag fehlt');
+      localStorage.setItem(VF_LENKKURVE_STORE, 'linear');
+      if (Math.abs(vfTouchLenkwert(0.53) - 0.5) > 1e-9) f.push('linear: ' + vfTouchLenkwert(0.53));
+      if (vfNeigenEreignis.toString().indexOf('vfLenkKurveAnwenden(') < 0) f.push('Neigen ohne Kurve');
+      vfOptionenSeite('opt-virtuell');
+      const z = document.querySelector('#opt-virtuell-inhalt [data-vf-lenkkurve]');
+      if (!z || !z.querySelector('.wip-tag') || !z.querySelector('.opt-label small')) f.push('Zeile in Optionen Virtuell fehlt');
+    } finally { if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 6 %, Sanft: 30 % Ausschlag -> ' + (() => { try { localStorage.removeItem(VF_LENKKURVE_STORE); return vfTouchLenkwert(0.3).toFixed(2); } finally { if (merk !== null) localStorage.setItem(VF_LENKKURVE_STORE, merk); } })() + ', voll = voll, Neigen mit Kurve' };
+  });
   stAdd('Virtuell v1.7.4: NPCs halten Abstand, ueberholen auf der freien Spur, fliegen nach einem Stoss von hinten raus', () => {
     const f = [];
     const merk = { pts: VF.pts, nrm: VF.nrm, bogen: VF.npcBogen, runde: VF.npcRunde, npcs: VF.npcs, aktiv: VF.aktiv };

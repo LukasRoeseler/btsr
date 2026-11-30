@@ -2076,7 +2076,8 @@
   // ACC). Die Kennung 'gran' bleibt, damit eine gespeicherte Wahl weiter gilt.
   // v1.6.25 (Issue #9) BESTELLT: "Schnell" heisst "Pacejka" - die Kennung 'schnell' bleibt (gespeicherte Wahl).
   const VF_HANDLING_MODI = [{ id: 'gt3', name: 'GT3' }, { id: 'schnell', name: 'Pacejka (wie echte CH Autos, WIP)' },
-                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' }];
+                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' },
+                            { id: 'rcdrift', name: 'RC DRIFT (WIP)' }];
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt; eine gespeicherte Wahl faehrt als LibreCorsa GT3.
   const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa' };
   // Abtrieb fuer Profile ohne eigene Werte (VF_GT3 hat kein kV/kH): N je (m/s)^2 je Achse, etwa
@@ -2593,11 +2594,24 @@
     gears: VF_DRIFT_GEARS, topSpeedMs: VF_DRIFT_TOPSPEED_MS, rpmScale: VF_DRIFT_RPM_SCALE,
     upshiftRpm: 7800, downshiftRpm: 3800, shiftMs: 0.05, driftGrad: 10 };
   const VF_DRIFT_HILFE = 1.6, VF_DRIFT_GYRO_R = 0.6;
-  function vfDriftHilfe() { const f = vfDriftGyro(); return { hilfe: VF_DRIFT_HILFE * f, gyro: VF_DRIFT_GYRO_R * f }; }
+  // v1.7.6 BESTELLT: "RC Drift fuer 1 Gang mit RC-1/10-Feeling einbauen (Name: RC DRIFT). Dabei keinen Motorsound abspielen,
+  // sondern einen Ton, wie er auch bei RC-Autos ist. Maximaler Lenkwinkel darf hier so wie bei RC-Autos sein." Dasselbe
+  // Driftmodell (vfDriftSchritt) mit einem RC-Driftauto: ein Gang (Direktantrieb wie ein Brushless-Motor), harte,
+  // rutschige Reifen (weniger Griff, flachere Kurve), ein leichteres Heck (schnelleres Eindrehen), 60 Grad Einschlag
+  // (RC-Driftchassis) und ein staerkerer Gyro (bei RC-Driftern ab Werk dabei). Statt des Motors der Brushless-Ton (vfRcTon).
+  const VF_RCDRIFT_AUTO = Object.assign({}, VF_DRIFT_AUTO, { mu: 0.78, B: 7.5, Iz: 1050, lenkGrad: 60, leistung: 200000, fMax: 7600,
+    gears: [{ ratio: 1, topFrac: 1 }], rpmScale: REDLINE_RPM, upshiftRpm: Infinity, downshiftRpm: -1, driftGrad: 90 });
+  const VF_RCDRIFT_HILFE = 2.1, VF_RCDRIFT_GYRO_R = 0.9;
+  function vfIstDrift() { const h = vfHandling(); return h === 'drift' || h === 'rcdrift'; }
+  function vfDriftAuto() { return vfHandling() === 'rcdrift' ? VF_RCDRIFT_AUTO : VF_DRIFT_AUTO; }
+  function vfDriftHilfe() {
+    const f = vfDriftGyro(), rc = vfHandling() === 'rcdrift';
+    return { hilfe: (rc ? VF_RCDRIFT_HILFE : VF_DRIFT_HILFE) * f, gyro: (rc ? VF_RCDRIFT_GYRO_R : VF_DRIFT_GYRO_R) * f };
+  }
   // Fuer alles, was VF.P liest (Raddarstellung, Quietschen, Kamera): Geometrie und Reifen des Driftautos.
-  const VF_DRIFT_PROFIL = (P) => ({ m: VF_DRIFT_AUTO.m, Iz: VF_DRIFT_AUTO.Iz, a: VF_DRIFT_AUTO.a, b: VF_DRIFT_AUTO.b, h: VF_DRIFT_AUTO.h,
-    muV: VF_DRIFT_AUTO.mu, muH: VF_DRIFT_AUTO.mu, BV: VF_DRIFT_AUTO.B, BH: VF_DRIFT_AUTO.B, C: VF_DRIFT_AUTO.C, lenkGrad: VF_DRIFT_AUTO.lenkGrad,
-    kV: 0, kH: 0, lastEmpf: VF_DRIFT_AUTO.lastEmpf, yawDamp: 0, tc: 1, abs: 1, bremsVorn: VF_DRIFT_AUTO.bremsVorn, antriebMax: (P && P.antriebMax) || 7 });
+  const VF_DRIFT_PROFIL = (P, A) => { A = A || VF_DRIFT_AUTO; return { m: A.m, Iz: A.Iz, a: A.a, b: A.b, h: A.h,
+    muV: A.mu, muH: A.mu, BV: A.B, BH: A.B, C: A.C, lenkGrad: A.lenkGrad,
+    kV: 0, kH: 0, lastEmpf: A.lastEmpf, yawDamp: 0, tc: 1, abs: 1, bremsVorn: A.bremsVorn, antriebMax: (P && P.antriebMax) || 7 }; };
   // Ein Schritt (dt in s, intern 2 ms). z: { vx, vy, r, w, ax } in echten m/s, rad/s. e: { lenk -1..1, gas 0..1,
   // bremse 0..1, hand (bool), hilfe, gyro, mu (Griff-Faktor) }. Schreibt z.d (Einschlag rad), z.aH, z.aV, z.kap, z.nutzung.
   function vfDriftSchritt(z, e, dt, P) {
@@ -2674,10 +2688,10 @@
     return z;
   }
   // v1.6.58: im Drift braucht das virtuelle Auto keinen Sprit (kein Boxenstopp, X ist die Handbremse).
-  function vfDriftOhneSprit() { try { return !!(VF.aktiv && !VF.hubschrauber && vfHandling() === 'drift'); } catch (e) { return false; } }
+  function vfDriftOhneSprit() { try { return !!(VF.aktiv && !VF.hubschrauber && vfIstDrift()); } catch (e) { return false; } }
   // v1.6.54: X (Tastatur, Gamepad-Taste fuer Box/Gelb) ist im Drift die Handbremse. true = verbraucht.
   function vfHandbremse(an) {
-    if (!VF.aktiv || VF.hubschrauber || vfHandling() !== 'drift') { VF.handbremse = false; return false; }
+    if (!VF.aktiv || VF.hubschrauber || !vfIstDrift()) { VF.handbremse = false; return false; }
     VF.handbremse = !!an;
     return true;
   }
@@ -2697,13 +2711,15 @@
     if (VF.abseits && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);
     const hh = vfDriftHilfe();
     const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? 0.55 : 1);
-    vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, VF_DRIFT_AUTO);
+    const DA = vfDriftAuto();
+    vfDriftSchritt(z, { lenk, gas, bremse, hand: !!VF.handbremse, hilfe: hh.hilfe, gyro: hh.gyro, mu }, sdt, DA);
+    if (DA === VF_RCDRIFT_AUTO) vfRcTon.update(Math.max(0, z.w) / DA.topSpeedMs, gas);
     // v1.6.90: Gang und Drehzahl fuer den Tacho-Block aus dem Drift-Getriebe. Das echte physEngine.update()
     // laeuft im Drift nicht, also blieben Gang und Drehzahl sonst stehen.
     if (st) {
-      const gH = Math.max(0, Math.min(VF_DRIFT_AUTO.gears.length - 1, z.gear | 0));
-      const rH = VF_DRIFT_AUTO.gears[gH].ratio;
-      const rpmH = VF_DRIFT_AUTO.rpmScale * rH * (Math.max(0, z.w) / VF_DRIFT_AUTO.topSpeedMs);
+      const gH = Math.max(0, Math.min(DA.gears.length - 1, z.gear | 0));
+      const rH = DA.gears[gH].ratio;
+      const rpmH = DA.rpmScale * rH * (Math.max(0, z.w) / DA.topSpeedMs);
       st.currentGear = gH;
       st.driveMode = 'forward';
       st.rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpmH));
@@ -2811,6 +2827,7 @@
     const h = vfHandling();
     if (h === 'librecorsa') return Object.assign({}, VF_GT3, VF_LC_GT3);
     if (h === 'drift') return Object.assign({}, P, VF_DRIFT_PROFIL(P));
+    if (h === 'rcdrift') return Object.assign({}, P, VF_DRIFT_PROFIL(P, VF_RCDRIFT_AUTO));
     if (h === 'schnell') {
       // v1.6.25 Pacejka: der Formfaktor der Reifenkurve wie beim echten Fahren (physEngine.config.pacejkaC).
       const pc = typeof physEngine !== 'undefined' && physEngine && physEngine.config ? +physEngine.config.pacejkaC : NaN;
@@ -3604,16 +3621,16 @@
     // weniger Einschlag wie ein Spiel-Lenkfilter; den Rest erledigt das Reifenmodell.
     const vVollL = Math.abs(kmh) * REAL_SCALE / 3.6;
     // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
-    const lenkZiel = Math.max(-1, Math.min(1, typeof steerX === 'number' ? steerX : 0)) / (hand === 'drift' ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));
+    const lenkZiel = Math.max(-1, Math.min(1, typeof steerX === 'number' ? steerX : 0)) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));
     // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
     const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
     if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * REAL_SCALE / 3.6));
     else {
-      const schritt = sdt / (hand === 'drift' ? 0.07 : 0.09);
+      const schritt = sdt / ((hand === 'drift' || hand === 'rcdrift') ? 0.07 : 0.09);
       VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
     }
     const lenk = VF.lenkIst;
-    const driftPhysik = hand === 'drift' && kmh >= 0 && st.driveMode !== 'reverse';
+    const driftPhysik = (hand === 'drift' || hand === 'rcdrift') && kmh >= 0 && st.driveMode !== 'reverse';
     if (!driftPhysik) VF.dp = null;
     if (driftPhysik) vfDriftTeil(sdt, st, lenk);
     else if (kmh < 0) {
@@ -3838,6 +3855,46 @@
   // Oszillatoren), der Heckrotor-Schlag und das Luftrauschen. Alles laeuft ueber die Drehzahl
   // F.rpm (0..1,15) wie im Vorbild: hohes Gas dreht den Rotor hoch, der Ton wird schneller/heller.
   // Der Klang haengt am gleichen audioCtx wie der Motorsound (80-sound.js), also an der Sound-Einstellung.
+  // v1.7.6: Ton eines Brushless-RC-Motors fuer RC DRIFT: Saegezahn (Grundton) plus Rechteck (Oktave), durch einen
+  // Bandpass, Tonhoehe mit der Raddrehzahl (220 bis 1900 Hz), dazu das feine Pfeifen des Reglers (PWM, 7,8 kHz, leise)
+  // beim Gasgeben. Lautstaerke mit dem Motorregler (engineVolume, falls vorhanden).
+  const vfRcTon = {
+    ctx: null, o1: null, o2: null, f: null, g: null, pwm: null, pg: null,
+    init() {
+      if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
+      try {
+        const c = this.ctx = audioCtx;
+        this.o1 = c.createOscillator(); this.o1.type = 'sawtooth';
+        this.o2 = c.createOscillator(); this.o2.type = 'square';
+        this.f = c.createBiquadFilter(); this.f.type = 'bandpass'; this.f.Q.value = 2.2;
+        this.g = c.createGain(); this.g.gain.value = 0.0001;
+        const m2 = c.createGain(); m2.gain.value = 0.35;
+        this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
+        this.f.connect(this.g).connect(c.destination);
+        this.pwm = c.createOscillator(); this.pwm.type = 'sine'; this.pwm.frequency.value = 7800;
+        this.pg = c.createGain(); this.pg.gain.value = 0.0001;
+        this.pwm.connect(this.pg).connect(c.destination);
+        this.o1.start(); this.o2.start(); this.pwm.start();
+      } catch (e) { this.ctx = null; }
+    },
+    update(anteil, gas) {
+      if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime, a = Math.max(0, Math.min(1.2, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
+      const hz = 220 + 1680 * a;
+      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+      this.o1.frequency.setTargetAtTime(hz, t, 0.03); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.03);
+      this.f.frequency.setTargetAtTime(hz * 1.5, t, 0.05);
+      this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.05 + 0.13 * gg + 0.06 * a : 0.0001) * vol, t, 0.05);
+      this.pg.gain.setTargetAtTime((gg > 0.05 ? 0.008 * gg : 0.0001) * vol, t, 0.04);
+    },
+    aus() {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      this.g.gain.setTargetAtTime(0.0001, t, 0.06); this.pg.gain.setTargetAtTime(0.0001, t, 0.06);
+    },
+  };
   const vfHubTon = {
     ctx: null, master: null, bvi: null, bviFilter: null, bviGain: null,
     tail: null, tailFilter: null, tailGain: null,
@@ -5579,7 +5636,34 @@
   function vfModellMalen(gl, pv, blick, auge) {
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell,
       vfLichtMitHupe(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
-      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack());
+      !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), vfBoxAnim());
+  }
+  // v1.7.6 BESTELLT: "beim Boxenstopp soll das Auto aufgebockt werden (wie ueblich bei einem GT3-Auto), erstelle dann
+  // eine Animation, wie die Raeder abgehen nach aussen und neue drankommen". Waehrend des Reifenwechsels (pitState
+  // 'servicing' mit Reifen) hebt sich das ganze Auto um VF_BOX_HUB (Modellmass, ~10 cm) - weich in 0,4 s. Die Raeder,
+  // die der Boxenstopp gerade abgebaut hat (pitWheelsOff, erst hinten, dann vorn), gleiten nach aussen, sind kurz weg
+  // und das neue Rad gleitet herein. Nur das eigene Auto.
+  const VF_BOX_HUB = 0.1;
+  function vfBoxAnim() {
+    const jetzt = performance.now();
+    const dt = VF.boxAnimAt ? Math.min(0.1, (jetzt - VF.boxAnimAt) / 1000) : 0;
+    VF.boxAnimAt = jetzt;
+    let reifen = false;
+    try { reifen = pitState === 'servicing' && !!pitPlan && !!pitPlan.tyres && !!pitDone && !pitDone.tyres; } catch (e) { reifen = false; }
+    const ziel = reifen ? 1 : 0;
+    VF.boxHub = (VF.boxHub || 0) + Math.sign(ziel - (VF.boxHub || 0)) * Math.min(Math.abs(ziel - (VF.boxHub || 0)), dt / 0.4);
+    const raus = [0, 0, 0, 0], weg = [false, false, false, false];
+    if (reifen && typeof pitWheelsOff === 'function' && pitTyreTarget > 0) {
+      const ab = pitWheelsOff();
+      const anteil = Math.max(0, Math.min(0.999, pitTyreElapsed / pitTyreTarget)) * PIT_RAD_PAARE.length;
+      const u = (anteil - Math.floor(anteil)) / PIT_RAD_AB_ANTEIL;   // 0..1 im abgebauten Teil des Fensters
+      for (const i of ab) {
+        raus[i] = u < 0.35 ? u / 0.35 : u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1;
+        weg[i] = u >= 0.45 && u <= 0.55;
+      }
+    }
+    if (!(VF.boxHub > 0) && !raus.some((x) => x > 0)) return null;
+    return { hub: (VF.boxHub || 0) * VF_BOX_HUB, raus, weg };
   }
   // v1.5: wie weit der Reifen an einem Rad gequetscht ist (0 bis VF_REIFEN_Q.max), rein fuer den Selbsttest.
   // Absenkung des Aufbaus am Rad (x = Spurhaelfte mit Seite, zRel = Abstand zum Schwerpunkt laengs), aus Hub fez.z,
@@ -5592,7 +5676,7 @@
   }
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
-  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex) {
+  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
@@ -5602,7 +5686,8 @@
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
-    const aufbau = vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+    const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
+    const aufbau = vfKette(lage, vfT(0, boden - fez.z * g + hub, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     gl.useProgram(T.p);
     for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
@@ -5707,13 +5792,18 @@
     const halbW = d.breite / 2;
     [[1, 'vorn', d.vorderachse], [-1, 'vorn', d.vorderachse], [1, 'hinten', d.hinterachse], [-1, 'hinten', d.hinterachse]].forEach(([seite, ax, z]) => {
       const r = d.reifen[ax];
+      // v1.7.6: Radwechsel - Index wie im Boxenstopp (0 vorn links, 1 vorn rechts, 2 hinten links, 3 hinten rechts).
+      const radNr = (ax === 'vorn' ? 0 : 2) + (seite === 1 ? 0 : 1);
+      const ab = boxAnim ? boxAnim.raus[radNr] : 0;
+      if (boxAnim && boxAnim.weg[radNr]) return;          // kurz ohne Rad: das alte ist ab, das neue noch nicht dran
+      const radX = seite * ab * r.breite * 2.2, radY = hub;
       const dreh = vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0);
       // v1.5 (Quality): Reifenverformung. Der Reifen wird unten flacher und breiter, je tiefer der Aufbau an
       // diesem Rad einfedert (Hub, Wanken, Nicken aus fez wie beim Aufbau oben); die Mitte sinkt mit, damit
       // er auf dem Boden bleibt. Nicht drehend (vor vfRx), Performance unveraendert.
       const q = T.qual ? vfReifenQuetsch(fez, g, seite * r.spur / 2, z - zSp, r.radius, nick) : 0;
       const quetsch = q ? vfS(1 + 0.6 * q, 1 - q, 1) : VF_EINS;
-      const w = vfKette(lage, vfT(seite * r.spur / 2, r.radius * (1 - q), z), dreh, quetsch, vfRx(raddreh || 0),
+      const w = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
         vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
       // v1.5.104 (aus PR 3 von gnen54): Teile mit "achse" (vorn/hinten) nur an dieser Achse - eigene Raeder je Achse (Spider NG1).
       radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; setze(w, [1, 1, 1], 0, 1, 0, 1, 0.2, 0); teil(t); });
@@ -5724,7 +5814,7 @@
           // Mitte des Rads auf der halben Spur; bis 1.5.83 so weit nach aussen, dass es 12 cm UEBER die Karosserie
           // ragte (GEMELDET "stehen zu weit nach außen ab"). Jetzt endet der Reifen hoechstens 3 cm innerhalb der Flanke.
           const xW = seite * vfRadX(r, halbW);
-          const wF = vfKette(lage, vfT(xW, r.radius * (1 - q), z), dreh, quetsch, vfRx(raddreh || 0),
+          const wF = vfKette(lage, vfT(xW + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           setze(wF, [1, 1, 1], 0, 1, 0, 1, 0.2, 0);
           radM.teile.forEach((t) => {
@@ -5945,6 +6035,25 @@
     if (!(Math.hypot(sx, sy) >= 2)) return null;
     return Math.atan2(-sx, sy) * 180 / Math.PI;
   }
+  // v1.7.6 BESTELLT: "virtuelle Touch-Flaeche fuers Lenken so machen, dass eine kleine Totzone da ist und die Lenkung am
+  // Anfang nicht so sensitiv reagiert" und "Lenkungsstaerke nicht linear an Neigung/virtuellen Joystick koppeln, sondern
+  // so, dass am Anfang nicht so viel passiert". Kennlinie wie die Lenk-Expo des echten Fahrens (lenkKennlinie,
+  // 40-physics.js): Wert hoch g - kleine Ausschlaege lenken wenig, voller Ausschlag bleibt voller Einschlag. Waehlbar in
+  // Optionen > Virtuell ("Lenkkurve"), Vorgabe Sanft. Der Touch-Stick hat dazu 6 % Totzone, Neigen seine eigene.
+  const VF_LENKKURVE_STORE = 'omegasim-vf-lenkkurve';
+  const VF_LENKKURVEN = [{ id: 'linear', n: 'Linear', g: 1 }, { id: 'sanft', n: 'Sanft', g: 1.6 }, { id: 'stark', n: 'Stark', g: 2.2 }];
+  const VF_TOUCH_TOT = 0.06;
+  function vfLenkkurve() {
+    let v = 'sanft';
+    try { v = localStorage.getItem(VF_LENKKURVE_STORE) || 'sanft'; } catch (e) { v = 'sanft'; }
+    return VF_LENKKURVEN.find((k) => k.id === v) || VF_LENKKURVEN[1];
+  }
+  function vfLenkKurveAnwenden(x) { return lenkKennlinie(x, vfLenkkurve().g); }
+  function vfTouchLenkwert(dx) {
+    const a = Math.abs(dx);
+    if (a < VF_TOUCH_TOT) return 0;
+    return vfLenkKurveAnwenden(Math.sign(dx) * Math.min(1, (a - VF_TOUCH_TOT) / (1 - VF_TOUCH_TOT)));
+  }
   function vfNeigungLenkwert(grad, mitte, tot) {
     const tz = tot === undefined ? vfNeigenTot() : tot;
     const d = ((grad - (mitte || 0) + 540) % 360) - 180, b = Math.abs(d);
@@ -5961,7 +6070,7 @@
     const w = vfNeigungWinkel(g.x, g.y, ang, vfIstIos);
     if (w === null) return;
     if (vfNeigMitte === null) vfNeigMitte = w;
-    applySteerInput(SRC.TOUCH, vfNeigungLenkwert(w, vfNeigMitte));
+    applySteerInput(SRC.TOUCH, vfLenkKurveAnwenden(vfNeigungLenkwert(w, vfNeigMitte)));   // v1.7.6: mit Lenkkurve
   }
   window.addEventListener('devicemotion', vfNeigenEreignis);
   function vfTouchElement() { return VF.schicht ? VF.schicht.querySelector('.vf-touch') : null; }
@@ -5969,7 +6078,7 @@
     const el = vfTouchElement(), m = vfTouchModus(), heli = !!VF.hubschrauber;
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
-    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfHandling() === 'drift'); }
+    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfIstDrift()); }
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
       kn.classList.toggle('vf-an', an);
@@ -6042,7 +6151,7 @@
         const cx = rect.left + rect.width / 2, r = rect.width / 2;
         if (!(r > 0)) return;   // verborgen (Groesse 0): sonst 0/0 = NaN als Lenkwert
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
-        applySteerInput(SRC.TOUCH, dx);
+        applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
         const kn = lenk.querySelector('.vf-touch-knauf');
         if (kn) kn.style.transform = 'translateX(' + (dx * r * 0.55) + 'px)';
       };
@@ -6766,7 +6875,7 @@
   // Optionen > Virtuell die Einstellungen der Fahrt (VF_OPT_FAHRT), Optionen > RC Heli die des Hubschraubers (VF_OPT_HELI),
   // die virtuelle Garage den Rest (Auto, Lack, Boden, Strecke, Richtung, Handling, NPCs, Losfahren).
   const VF_OPT_FAHRT = ['Schaltung', 'Grafik', 'Tageszeit', 'Sichtfeld mit Tempo', 'Geist folgt meiner Linie', 'Rückspiegel (Motorhaube)',
-    'Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Neigung sichtbar', 'Drift-Gyro', 'Rauch-Auflösung', 'Strecken-Ambience', 'Totzone Neigen'];
+    'Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Neigung sichtbar', 'Drift-Gyro', 'Rauch-Auflösung', 'Strecken-Ambience', 'Totzone Neigen', 'Lenkkurve (Touch, Neigen)'];
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
@@ -7041,6 +7150,20 @@
       z.dataset.vfZurueck = '1';
       rechts.appendChild(z);
     }
+    // v1.7.6: Lenkkurve fuer Touch und Neigen, WIP.
+    {
+      const k = vfLenkkurve(), i = Math.max(0, VF_LENKKURVEN.indexOf(k));
+      const w = (dd) => {
+        const n = VF_LENKKURVEN[(i + dd + VF_LENKKURVEN.length) % VF_LENKKURVEN.length];
+        try { localStorage.setItem(VF_LENKKURVE_STORE, n.id); } catch (e) { /* egal */ }
+        vfGarageNeu();
+      };
+      const z = garWertZeile(t('Lenkkurve (Touch, Neigen)'), t(k.n), () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie stark kleine Bewegungen am Touch-Lenkrad oder beim Neigen lenken. Sanft und Stark: am Anfang wenig, zum Rand hin mehr; voller Ausschlag bleibt voller Einschlag. Der Touch-Stick hat dazu eine kleine Totzone.') + '</small>');
+      z.dataset.vfLenkkurve = '1';
+      rechts.appendChild(z);
+    }
     // v1.6.85: Totzone der Steuerung Neigen (Issue #11), WIP.
     {
       const tz = vfNeigenTot(), i = Math.max(0, VF_NEIGEN_TOT_WERTE.indexOf(tz));
@@ -7275,6 +7398,7 @@
     VF.hoehe = null;
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
+    vfRcTon.aus();   // v1.7.6
     if (!VF.aktiv) return;
     setTimeout(vfAmbienceAnwenden, 0);   // v1.6.46: nach dem Ende wieder der Schalter unter Optionen > Ton
     // Laeuft eine Challenge (z. B. die Studienfahrt) mit dem virtuellen Auto, endet sie mit: abgebrochen,
