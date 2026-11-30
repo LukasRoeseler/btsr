@@ -14849,6 +14849,91 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
   });
+  stAdd('AR v1.7.15: Kreisel dreht die Lage bis jetzt weiter, Querformat-Achsen, mehrere Marker (Lage aus der Strecke, gelernt), Marker-Satz', async () => {
+    const f = [];
+    const merkP = vfMkGyro.proben, merkLs = [VF_MK_ANZAHL_STORE, VF_MK_KREISEL_STORE].map((k) => [k, localStorage.getItem(k)]);
+    const merkVF = { pts: VF.pts, sx: VF.startX, sy: VF.startY, sh: VF.startH };
+    try {
+      // 1. Kreisel: 90 Grad/s um die Geraete-y-Achse (Hochformat) fuer 0,5 s = 45 Grad Drehung nach links.
+      vfMkGyro.proben = [];
+      for (let t = 0; t <= 500; t += 10) vfMkGyroProbe(t, 0, 90, 0, 0);
+      const pose = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -1000, 1];   // Marker 1 m vor der Kamera
+      const P = vfMkGyroVor(pose, 0, 500);
+      if (!(P[12] > 650 && P[12] < 760 && P[14] < -650)) f.push('Kreisel: Marker nicht nach rechts gewandert: ' + P[12].toFixed(0) + '/' + P[14].toFixed(0));
+      const R = vfMkGyroDreh(0, 250);
+      if (Math.abs(Math.acos(Math.max(-1, Math.min(1, R[0]))) * 180 / Math.PI - 22.5) > 1) f.push('Kreisel-Winkel');
+      if (vfMkGyroVor(pose, 500, 500) !== pose) f.push('ohne Zeit veraendert');
+      // 2. Querformat (90 Grad): Drehung um die Geraete-x-Achse ist im Bild die y-Achse.
+      vfMkGyro.proben = [];
+      vfMkGyroProbe(0, 90, 0, 0, 90);
+      const w = vfMkGyro.proben[0].w;
+      if (Math.abs(w[0]) > 1e-6 || Math.abs(w[1] - Math.PI / 2) > 1e-6) f.push('Querformat-Achsen ' + w.map((x) => x.toFixed(2)));
+      // 3. Mehrere Marker: Kreisbahn, Marker 1 von 2 liegt gegenueber und zeigt in die Gegenrichtung.
+      localStorage.setItem(VF_MK_ANZAHL_STORE, '2');
+      const r0 = 100, pts = [];
+      for (let k = 0; k <= 64; k++) { const a = k / 64 * 2 * Math.PI; pts.push({ x: r0 * Math.sin(a), y: -r0 * Math.cos(a) + r0 }); }
+      VF.pts = pts; VF.startX = 0; VF.startY = 0; VF.startH = 90;
+      const mk = { lern: {} };
+      const o1 = vfMkMarkerOrt(1, 2);
+      if (!o1 || Math.hypot(o1.x, o1.y - 2 * r0) > 2 || Math.abs(((o1.h - 270 + 540) % 360) - 180) > 8) f.push('Ort Marker 1: ' + JSON.stringify(o1));
+      const Tk = vfMkTk0(mk, 1), q = vfMkPlanOrt(mk, 1);
+      const cm = 2 * r0 * 10 / TRACK_UNITS_PER_CM * vfMkMassstab() / 10;
+      if (!Tk || !q || Math.abs(Math.hypot(q.x, q.y) - cm) > cm * 0.03) f.push('Planabstand ' + (q && Math.hypot(q.x, q.y).toFixed(1)) + ' statt ' + cm.toFixed(1));
+      if (Tk && Tk[0] > -0.95) f.push('Marker 1 nicht gegenlaeufig: ' + Tk[0].toFixed(2));
+      // Konsistenz: M_k = M_0 * T_k0^-1 ergibt ueber T_k0 wieder M_0.
+      const M0 = vfMal(vfT(30, -40, -900), vfRx(-1.0));
+      const Mk = vfMal(M0, vfMkStarrInv(Tk));
+      const zur = vfMal(Mk, Tk);
+      if (zur.some((x, j) => Math.abs(x - M0[j]) > 1e-6)) f.push('T_k0 nicht konsistent');
+      // 4. Lernen: Blatt 1 liegt 12 cm daneben und 10 Grad verdreht - nach einigen gemeinsamen Bildern stimmt T_k0.
+      const Twahr = vfMal(vfKette(vfT(120, 0, 0), vfRz(10 * Math.PI / 180)), Tk);
+      const Mk2 = vfMal(M0, vfMkStarrInv(Twahr));
+      for (let k = 0; k < 30; k++) vfMkLernen(mk, { 0: { M: M0 }, 1: { M: Mk2 } });
+      if (!mk.lern[1] || mk.lern[1].some((x, j) => Math.abs(x - Twahr[j]) > 0.5)) f.push('Lernen trifft nicht');
+      if (vfMkTk0(mk, 1) !== mk.lern[1]) f.push('gelernte Lage nicht benutzt');
+      // 5. Ende zu Ende: Marker 0 und 1 in einem kuenstlichen Kamerabild, echter Worker.
+      await vfMkLibsLaden();
+      const dic = new AR.Dictionary('ARUCO_MIP_36h12');
+      const v = document.createElement('canvas'); v.width = 960; v.height = 540;
+      const c = v.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 960, 540);
+      const zeichne = (nr, x0, y0, zelle) => {
+        c.fillStyle = '#000'; c.fillRect(x0, y0, 8 * zelle, 8 * zelle);
+        const bits = dic.codeList[nr];
+        c.fillStyle = '#fff';
+        for (let r = 0; r < 6; r++) for (let cc = 0; cc < 6; cc++) if (bits[r * 6 + cc] === '1' || bits[r * 6 + cc] === 1) c.fillRect(x0 + (cc + 1) * zelle, y0 + (r + 1) * zelle, zelle, zelle);
+      };
+      zeichne(0, 120, 120, 28); zeichne(1, 600, 160, 22);
+      Object.defineProperty(v, 'readyState', { value: 2 }); Object.defineProperty(v, 'videoWidth', { value: 960 }); Object.defineProperty(v, 'videoHeight', { value: 540 });
+      const glAlt = VF.gl;
+      const m2 = { video: v, cnv: document.createElement('canvas'), wartet: false, n: 0, bilder: 0, lern: {} };
+      m2.ctx = m2.cnv.getContext('2d', { willReadFrequently: true });
+      try {
+        VF.gl = document.createElement('canvas').getContext('webgl');
+        vfMkWorkerStarten(m2);
+        if (!m2.worker) f.push('kein Worker');
+        else {
+          vfMkErkennen(m2);
+          for (let k = 0; k < 60 && !m2.ids; k++) await new Promise((ok) => setTimeout(ok, 100));
+          if (m2.ids !== '0,1') f.push('erkannt: ' + (m2.ids || 'nichts') + (m2.fehler ? ' ' + m2.fehler : ''));
+          if (!m2.pose) f.push('keine Lage');
+          if (m2.primaer !== 0) f.push('Marker 0 nicht bevorzugt');
+        }
+      } finally { try { if (m2.worker) m2.worker.terminate(); } catch (e) { /* egal */ } VF.gl = glAlt; }
+      // 6. Marker-Satz im Repo und im Leisten-Code.
+      for (const d of ['ar-marker-1-a4.svg', 'ar-marker-2-a4.svg', 'ar-marker-3-a4.svg', 'ar-marker-satz.html']) {
+        try { const r = await fetch(d, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); } catch (e) { f.push(d + ' fehlt'); }
+      }
+      if (vfMkOberflaeche.toString().indexOf('ar-marker-satz.html') < 0) f.push('Druck-Link fuer den Satz fehlt');
+      if (vfMkMalen.toString().indexOf('vfMkGyroVor') < 0) f.push('Malen ohne Kreisel');
+    } finally {
+      vfMkGyro.proben = merkP;
+      for (const [k, x] of merkLs) { if (x === null) localStorage.removeItem(k); else localStorage.setItem(k, x); }
+      VF.pts = merkVF.pts; VF.startX = merkVF.sx; VF.startY = merkVF.sy; VF.startH = merkVF.sh;
+    }
+    for (const k of ['Kreisel', 'Marker-Plan', 'nach vorn', 'nach rechts', 'nach links', 'Von Marker 0 aus (Pfeil = Oberkante des Blatts, Fahrtrichtung):', 'Sind zwei Marker zugleich im Bild, lernt die App ihre echte Lage (✓).'])
+      if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kreisel 45 Grad, Querformat, Marker 1 gegenueber, Lernen, Marker 0+1 im Worker erkannt, Satz da' };
+  });
   stAdd('Optionen v1.7.13: Ansicht Einfach/Erweitert, Schnell-Einstellung, Suche, Setup, Zuruecksetzen, Gruppen', () => {
     const f = [];
     for (const id of ['opt-setup', 'opt-suche', 'opt-schnell', 'opt-gruppe-fahren', 'opt-gruppe-ton', 'opt-gruppe-virtuell', 'opt-gruppe-geraete', 'opt-gruppe-hilfe']) if (!$(id)) f.push(id + ' fehlt');

@@ -1,8 +1,11 @@
 {"version":"1.7.14","apk":2,"dateien":[
-{"p":"index.html","h":"602e0c5f0c409e62965afdd9342f324a7ef5e09b5d6100ee505d7ce7f41f9c25","g":9468868},
+{"p":"index.html","h":"8e535ef5c7fd2d297587f5024f362ed5853a8b356c7f1829ca79f1bb17a4006c","g":9495085},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
+{"p":"ar-marker-1-a4.svg","h":"89ef64a8732489f0467bc65cf8aa24c2f06948f343eb181c0783100b956fa30c","g":2157},
+{"p":"ar-marker-2-a4.svg","h":"32d74c0e461008b485281b39f476f424d2e75ba503c66636e375936c75b98c6a","g":2542},
+{"p":"ar-marker-3-a4.svg","h":"cd0a3d04b3d9a91deb7df4403bdbc3a6964f08c384e7a10dc84d0a82b16b51a5","g":2795},
 {"p":"ar-marker-a4.svg","h":"72138ba2cf9c870ece558eaad35b71b130bf22ef055f9b3703c5e8effa3239f5","g":2387},
 {"p":"audio/CREDITS.md","h":"0750916f226d590e6443d34f832e62f8aa603e73e229bb65813b83e525e09c48","g":43820},
 {"p":"audio/amb_bed.ogg","h":"8e1c557a1914ba8e4bf7e564e07f365f33a309813344cad083ce3f61856f9e5c","g":41200},
