@@ -6184,14 +6184,19 @@
         <span class="k-kopf"><span class="k-kt" id="fa-renn-titel"></span><span class="k-quad-punkte" id="fa-renn-punkte" aria-hidden="true"></span></span>
         <span class="k-kb" id="fa-renn-bild" style="background-image:url(img/rennoptionen.jpg)"></span>
         <span class="k-ki" id="fa-renn-info"></span>
+        <!-- v1.7.8 BESTELLT: "Meisterschaft erstellen Button als normalen grauen Button in der Rennmoduswahl (rechte Kachel
+             auf FAHREN), daneben auch die GT3 Challenge (Karriere, bisher nur unten unter Challenges)." -->
+        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
       </div>
       <div class="k-gitter k-fahren-unten">
       <!-- v0.10.5 BESTELLT: "Meisterschaft-Button unten links im FAHREN-Menue, Bild im Ordner
            (Ford und BMW von hinten), statt Fahrgefuehl (das ist ja in Garage und Optionen)."
            Die Kennung bleibt fa-profil, weil Menuefuehrung und Tutorial sie kennen. -->
+      <!-- v1.7.8 BESTELLT: "Unten links die Kachel behalten mit Bild, aber Tutorial nennen und das vom Startbildschirm machen
+           (bei echtem Fahren) und fuer virtuelles Fahren ein anderes Tutorial erstellen." Kennung bleibt fa-profil. -->
       <div class="k-kachel k-klein k-meister" id="fa-profil" role="button" tabindex="0">
-        <span class="k-kk">Meisterschaft</span>
-        <span class="k-kopf"><span class="k-kt">Meisterschaft erstellen</span></span>
+        <span class="k-kk">Tutorial</span>
+        <span class="k-kopf"><span class="k-kt" id="fa-tutorial-titel">Tutorial starten</span></span>
         <span class="k-ki"></span>
       </div>
       <!-- v1.5 BESTELLT: "den Start Race Button auf 66% der Breite reduzieren und links daneben (33% der aktuellen
@@ -7435,6 +7440,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
         <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
         <li>Virtuelle NPCs halten Abstand zum Auto vor ihnen (auch zu dir), fahren um ein langsames oder stehendes Auto auf einer freien Linie herum und schieben dich nicht mehr weg: f&#228;hrt ein NPC auf, weicht er. St&#246;&#223;t du einen NPC kr&#228;ftig von hinten an, fliegt er heraus, dreht sich und setzt nach gut zwei Sekunden wieder ein. NPCs neigen sich weniger. Echtes Fahren: NPCs gehen langsamer in die gro&#223;e 30-Grad-Kurve (Radius 2), auch direkt hinter Start/Ziel, und Windschatten oder Gummiband schieben sie dort nicht mehr an. Fliegender Start: die Einf&#252;hrungsrunde ist etwas langsamer und gleichm&#228;&#223;ig (kein pl&#246;tzliches Abbremsen in Kurven), alle halten Abstand zum Vordermann und fahren abwechselnd links und rechts hintereinander, ohne Schl&#228;ngeln. Virtuell: Losfahren mit einem Rennmodus auf der gebauten Bahn startet das Rennen wie beim echten Fahren (Startaufstellung, fliegender Start, Pflichtstopps, Ergebnis).</li>
         <li>Virtuell fahren: Nach einem Rennen bleibt die Ergebnis&#252;bersicht wie beim echten Fahren offen, Options/Zur&#252;ck f&#252;hrt von dort nach FAHREN (nicht mehr ins echte Cockpit); eigene Rennen der virtuellen Fahrt zeigen ein Ergebnis mit Rundenzeiten. X auf dem Startbildschirm l&#246;st keinen Boxenstopp mehr aus (es z&#228;hlt nur ein Druck, der in der laufenden Fahrt beginnt). Kein Reifenquietschen und kein Getriebesingen (Pfeifen) mehr im virtuellen Fahren. NPC Knockout und Demolition Derby sind im Modus Virtuell ausgeblendet. Neuer Knopf in der Fahrt: automatisches Zur&#252;cksetzen neben der Bahn an/aus. Rundenzeiten aus Rennen mit dem virtuellen Auto landen jetzt in den virtuellen Listen (vorher lehnte der Server sie ab); das Apps Script muss daf&#252;r neu bereitgestellt werden. Geschlossene Strecken haben an Start/Ziel keine sichtbare L&#252;cke mehr (virtuell und im Editor). Credits: Gnen54 und Mo Kamit bei den Codern, Porsche 992 GT3 R mit Lizenz.</li>

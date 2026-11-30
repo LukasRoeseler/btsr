@@ -6184,14 +6184,19 @@
         <span class="k-kopf"><span class="k-kt" id="fa-renn-titel"></span><span class="k-quad-punkte" id="fa-renn-punkte" aria-hidden="true"></span></span>
         <span class="k-kb" id="fa-renn-bild" style="background-image:url(img/rennoptionen.jpg)"></span>
         <span class="k-ki" id="fa-renn-info"></span>
+        <!-- v1.7.8 BESTELLT: "Meisterschaft erstellen Button als normalen grauen Button in der Rennmoduswahl (rechte Kachel
+             auf FAHREN), daneben auch die GT3 Challenge (Karriere, bisher nur unten unter Challenges)." -->
+        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
       </div>
       <div class="k-gitter k-fahren-unten">
       <!-- v0.10.5 BESTELLT: "Meisterschaft-Button unten links im FAHREN-Menue, Bild im Ordner
            (Ford und BMW von hinten), statt Fahrgefuehl (das ist ja in Garage und Optionen)."
            Die Kennung bleibt fa-profil, weil Menuefuehrung und Tutorial sie kennen. -->
+      <!-- v1.7.8 BESTELLT: "Unten links die Kachel behalten mit Bild, aber Tutorial nennen und das vom Startbildschirm machen
+           (bei echtem Fahren) und fuer virtuelles Fahren ein anderes Tutorial erstellen." Kennung bleibt fa-profil. -->
       <div class="k-kachel k-klein k-meister" id="fa-profil" role="button" tabindex="0">
-        <span class="k-kk">Meisterschaft</span>
-        <span class="k-kopf"><span class="k-kt">Meisterschaft erstellen</span></span>
+        <span class="k-kk">Tutorial</span>
+        <span class="k-kopf"><span class="k-kt" id="fa-tutorial-titel">Tutorial starten</span></span>
         <span class="k-ki"></span>
       </div>
       <!-- v1.5 BESTELLT: "den Start Race Button auf 66% der Breite reduzieren und links daneben (33% der aktuellen
@@ -7435,6 +7440,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
         <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
         <li>Virtuelle NPCs halten Abstand zum Auto vor ihnen (auch zu dir), fahren um ein langsames oder stehendes Auto auf einer freien Linie herum und schieben dich nicht mehr weg: f&#228;hrt ein NPC auf, weicht er. St&#246;&#223;t du einen NPC kr&#228;ftig von hinten an, fliegt er heraus, dreht sich und setzt nach gut zwei Sekunden wieder ein. NPCs neigen sich weniger. Echtes Fahren: NPCs gehen langsamer in die gro&#223;e 30-Grad-Kurve (Radius 2), auch direkt hinter Start/Ziel, und Windschatten oder Gummiband schieben sie dort nicht mehr an. Fliegender Start: die Einf&#252;hrungsrunde ist etwas langsamer und gleichm&#228;&#223;ig (kein pl&#246;tzliches Abbremsen in Kurven), alle halten Abstand zum Vordermann und fahren abwechselnd links und rechts hintereinander, ohne Schl&#228;ngeln. Virtuell: Losfahren mit einem Rennmodus auf der gebauten Bahn startet das Rennen wie beim echten Fahren (Startaufstellung, fliegender Start, Pflichtstopps, Ergebnis).</li>
         <li>Virtuell fahren: Nach einem Rennen bleibt die Ergebnis&#252;bersicht wie beim echten Fahren offen, Options/Zur&#252;ck f&#252;hrt von dort nach FAHREN (nicht mehr ins echte Cockpit); eigene Rennen der virtuellen Fahrt zeigen ein Ergebnis mit Rundenzeiten. X auf dem Startbildschirm l&#246;st keinen Boxenstopp mehr aus (es z&#228;hlt nur ein Druck, der in der laufenden Fahrt beginnt). Kein Reifenquietschen und kein Getriebesingen (Pfeifen) mehr im virtuellen Fahren. NPC Knockout und Demolition Derby sind im Modus Virtuell ausgeblendet. Neuer Knopf in der Fahrt: automatisches Zur&#252;cksetzen neben der Bahn an/aus. Rundenzeiten aus Rennen mit dem virtuellen Auto landen jetzt in den virtuellen Listen (vorher lehnte der Server sie ab); das Apps Script muss daf&#252;r neu bereitgestellt werden. Geschlossene Strecken haben an Start/Ziel keine sichtbare L&#252;cke mehr (virtuell und im Editor). Credits: Gnen54 und Mo Kamit bei den Codern, Porsche 992 GT3 R mit Lizenz.</li>
@@ -18142,6 +18148,16 @@
     "Wie stark kleine Bewegungen am Touch-Lenkrad oder beim Neigen lenken. Sanft und Stark: am Anfang wenig, zum Rand hin mehr; voller Ausschlag bleibt voller Einschlag. Der Touch-Stick hat dazu eine kleine Totzone.": "How strongly small movements of the touch wheel or tilting steer. Gentle and Strong: little at first, more towards the edge; full deflection is still full lock. The touch stick also has a small dead zone.",
     "RC DRIFT (WIP)": "RC DRIFT (WIP)",
     "Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen > Virtuell > Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die Räder gleiten nach außen ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgefühl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kräftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.": "Virtual driving: touch steering wheel with a small dead zone and a gentle steering curve (little at first, more towards the edge, full deflection is still full lock), the same curve when tilting; adjustable in Options > Virtual > Steering curve (Linear, Gentle, Strong). At a pit stop the car is jacked up, the wheels slide off outwards and the new ones slide in (rear first, then front). New handling RC DRIFT (WIP): one gear like a brushless motor, hard slippery tyres, 60 degrees of steering lock and a strong gyro like a 1/10 RC drifter, the sound of an RC motor instead of engine sound; handbrake and no fuel use as in Drift.",
+    "Tutorial starten": "Start tutorial",
+    "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.": "Here you switch between real and virtual driving. Virtually you drive without a Carrera car on your built track or on a free track.",
+    "Dein virtuelles Auto": "Your virtual car",
+    "Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.": "The cars tile shows your virtual car. Garage opens the virtual garage: car, paint colour, handling, NPCs and graphics.",
+    "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.": "The track built in the editor or a free track like the Törnerschleife, plus the driving direction.",
+    "Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.": "Practice, laps, Time Attack and more. Championship and career run with three NPCs in virtual mode.",
+    "Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.": "Starts the drive. Steer with a gamepad, the keyboard (arrows) or on a phone with touch or tilt; set the steering curve in Options > Virtual.",
+    "In der Fahrt": "During the drive",
+    "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result.",
+    "FAHREN: \"Meisterschaft erstellen\" und \"Karriere\" (GT World Challenge) sind graue Knöpfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links heißt die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das geführte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene Führung durch das virtuelle Fahren.": "FAHREN: \"Meisterschaft erstellen\" (create championship) and \"Karriere\" (career, GT World Challenge) are grey buttons in the race options tile; in virtual mode both run with three NPCs. The tile at the bottom left is now called Tutorial (with picture): in real driving it starts the guided tutorial from the start screen, in virtual mode its own tour of virtual driving.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21020,6 +21036,16 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Tutorial starten": "Iniciar tutorial",
+    "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.": "Aquí cambias entre conducción real y virtual. En virtual conduces sin coche Carrera en tu pista construida o en una pista libre.",
+    "Dein virtuelles Auto": "Tu coche virtual",
+    "Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.": "La ficha de coches muestra tu coche virtual. Garaje abre el garaje virtual: coche, color, manejo, NPC y gráficos.",
+    "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.": "La pista construida en el editor o una pista libre como la Törnerschleife, además del sentido de marcha.",
+    "Rennmodus": "Modo de carrera",
+    "Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.": "Entrenamiento, vueltas, Time Attack y más. Campeonato y carrera se corren en virtual con tres NPC.",
+    "Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.": "Inicia la conducción. Gira con mando, teclado (flechas) o en el móvil con táctil o inclinación; la curva de dirección se ajusta en Opciones > Virtual.",
+    "In der Fahrt": "Durante la conducción",
+    "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.": "Arriba los botones: boxes, bandera amarilla, luces, clima, cámara, reiniciar y reinicio automático. Options termina la conducción; tras una carrera ves el resultado.",
     "RC DRIFT (WIP)": "RC DRIFT (WIP)",
     "Lenkkurve (Touch, Neigen)": "Curva de dirección (táctil, inclinación)",
     "Sanft": "Suave",
@@ -34827,7 +34853,11 @@
     kn('fa-laden', () => konsoleZeige('track', 'laden'));
     kn('fa-raum', () => konsoleZeige('track', 'raum'));
     kn('fa-druck', () => konsoleZeige('track', 'print'));
-    kn('fa-profil', () => meisterOeffnen());
+    // v1.7.8: unten links das Tutorial (echt: das gefuehrte vom Startbildschirm, virtuell: K_VIRTUELL); die Meisterschaft
+    // und die Karriere sind Knoepfe in der Rennoptionen-Kachel.
+    kn('fa-profil', () => { if (fahrModusVirtuell()) konsoleTourStart(K_VIRTUELL); else tutorialStarten(); });
+    kn('fa-meister', () => meisterOeffnen());
+    kn('fa-karriere', () => { if (typeof karOeffnen === 'function') karOeffnen(); });
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug starten" im Autos- und Strecken-Menue.
     kn('fa-reinig-stre', () => reinigStarten());
     // BESTELLT: "wenn ich auf den Header tippe, soll es zur naechsten Option schalten".
@@ -35037,8 +35067,24 @@
     { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'Andere ueberholen automatisch',
       text: 'Nach Gruen ueberholen die anderen Autos das Safety Car automatisch und fahren weiter. Es wartet am Rand auf die naechste gelbe Phase.' },
   ];
+  // v1.7.8 BESTELLT: "fuer virtuelles Fahren ein anderes Tutorial erstellen". Eine Kartenfuehrung ueber FAHREN im Modus
+  // Virtuell (unten links, Kachel Tutorial).
+  const K_VIRTUELL = [
+    { tab: 'fahren', ziel: ['#fa-modus'], bild: 'fahren', titel: 'Virtuell fahren',
+      text: 'Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.' },
+    { tab: 'fahren', ziel: ['#fa-auto'], bild: 'fahren', titel: 'Dein virtuelles Auto',
+      text: 'Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.' },
+    { tab: 'fahren', ziel: ['#fa-strecke'], bild: 'fahren', titel: 'Strecke',
+      text: 'Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.' },
+    { tab: 'fahren', ziel: ['#fa-renn'], bild: 'rennoptionen', titel: 'Rennmodus',
+      text: 'Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.' },
+    { tab: 'fahren', ziel: ['#fa-start'], bild: 'start', titel: 'Losfahren',
+      text: 'Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.' },
+    { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'In der Fahrt',
+      text: 'Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.' },
+  ];
   const K_MEISTER = [
-    { tab: 'fahren', ziel: ['#fa-profil'], bild: 'rennen', titel: 'Meisterschaft',
+    { tab: 'fahren', ziel: ['#fa-meister'], bild: 'rennen', titel: 'Meisterschaft',
       text: 'Mehrere Rennen hintereinander. Unter der Kachel Meisterschaft waehlst du die Rennen und siehst den Punktestand.' },
     { tab: 'fahren', ziel: null, bild: 'start', titel: 'Punkte und Aufstellung',
       text: 'Je Platzierung gibt es Punkte. Die Startaufstellung des naechsten Rennens richtet sich nach dem Zwischenstand.' },
@@ -45783,7 +45829,9 @@
   // So weit (s) voraus liest der NPC sein Zieltempo: die Bremse wirkt verhaeltnisgleich zum Fehlbetrag,
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
   const VF_NPC_VORAUS_S = 0.5;
+  var vfNpcFest = null;   // v1.7.8: Meisterschaft/Karriere legen die Zahl fest (3), sonst die Wahl in der Garage
   function vfNpcAnzahl() {
+    if (typeof vfNpcFest === 'number') return vfNpcFest;
     try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= 3) ? v : 3; } catch (e) { return 3; }
   }
   // Handling-Modus (v1.1.52): das Fahrmodell wie in ACC, und eine zweite, insgesamt schnellere
@@ -51118,6 +51166,7 @@
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
     vfRcTon.aus();   // v1.7.6
+    vfNpcFest = null;   // v1.7.8
     if (!VF.aktiv) return;
     setTimeout(vfAmbienceAnwenden, 0);   // v1.6.46: nach dem Ende wieder der Schalter unter Optionen > Ton
     // Laeuft eine Challenge (z. B. die Studienfahrt) mit dem virtuellen Auto, endet sie mit: abgebrochen,
@@ -64744,8 +64793,8 @@
   }
   // Die FAHREN-Kachel sagt, ob eine Meisterschaft pausiert ist und wo es weitergeht.
   function meisterKachelText() {
-    const k = $('fa-profil');
-    const kt = k ? k.querySelector('.k-kt') : null;
+    // v1.7.8: der Knopf in der Rennoptionen-Kachel (fa-meister), nicht mehr die Kachel unten links.
+    const kt = $('fa-meister');
     if (!kt) return;
     const l = meister && meister.lauf;
     const txt = l && !l.fertig
@@ -65174,7 +65223,11 @@
     if (meisterMpAndere().length && typeof mpRennenFuerAlle === 'function') {
       showTab('race');
       mpRennenFuerAlle();
-    } else konsoleLosfahren();
+    } else {
+      // v1.7.8 BESTELLT: "Fuer beide (Meisterschaft, Karriere) bitte je 3 NPCs festlegen" - virtuell fahren drei NPCs mit.
+      if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;
+      konsoleLosfahren();
+    }
   }
 
   // ---- EVENT ENDE --------------------------------------------------------------------------
@@ -113884,6 +113937,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
   });
+  stAdd('Fahren v1.7.8: Meisterschaft und Karriere als graue Knoepfe in der Rennoptionen-Kachel, unten links Tutorial (echt/virtuell), virtuell 3 NPCs', () => {
+    const f = [];
+    const r = $('fa-renn'), m = $('fa-meister'), k = $('fa-karriere'), tu = $('fa-profil');
+    if (!m || !k || !r.contains(m) || !r.contains(k) || !m.classList.contains('k-knopf') || !k.classList.contains('k-knopf')) f.push('Knoepfe fehlen in der Kachel');
+    if (!tu || tu.querySelector('.k-kk').textContent.indexOf(t('Tutorial')) < 0) f.push('Kachel unten links heisst nicht Tutorial');
+    if (!Array.isArray(K_VIRTUELL) || K_VIRTUELL.length < 5) f.push('virtuelles Tutorial fehlt');
+    K_VIRTUELL.forEach((s) => { if (!I18N_EN[s.titel] || !I18N_EN[s.text] || !I18N_ES[s.text]) f.push('Uebersetzung fehlt: ' + s.titel); });
+    const merk = vfNpcFest;
+    try { vfNpcFest = 3; if (vfNpcAnzahl() !== 3) f.push('feste NPC-Zahl wirkt nicht'); } finally { vfNpcFest = merk; }
+    if (meisterEventStarten.toString().indexOf('vfNpcFest = 3') < 0) f.push('Meisterschaft ohne 3 NPCs');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Knoepfe Meisterschaft/Karriere in Rennoptionen, Tutorial unten links, ' + K_VIRTUELL.length + ' Schritte virtuell, 3 NPCs' };
+  });
   stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, rutschiger und staerkerer Gyro, Brushless-Ton statt Motor, Drift-Regeln gelten', () => {
     const f = [];
     if (!VF_HANDLING_MODI.some((m) => m.id === 'rcdrift' && /RC DRIFT/.test(m.name))) f.push('nicht in der Liste');
@@ -139452,6 +139517,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     karSchliessen();
     showHudToast(t('Karriere') + ' · ' + runde.ort + ' · ' + karSessionName(session, runde));
     karTaktStellen();
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;   // v1.7.8: virtuell drei NPCs
     konsoleLosfahren();
   }
   function karriereAktiv() { return !!(karD && karD.laeuft); }

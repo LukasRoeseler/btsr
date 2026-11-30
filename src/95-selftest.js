@@ -14734,6 +14734,18 @@
     if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
   });
+  stAdd('Fahren v1.7.8: Meisterschaft und Karriere als graue Knoepfe in der Rennoptionen-Kachel, unten links Tutorial (echt/virtuell), virtuell 3 NPCs', () => {
+    const f = [];
+    const r = $('fa-renn'), m = $('fa-meister'), k = $('fa-karriere'), tu = $('fa-profil');
+    if (!m || !k || !r.contains(m) || !r.contains(k) || !m.classList.contains('k-knopf') || !k.classList.contains('k-knopf')) f.push('Knoepfe fehlen in der Kachel');
+    if (!tu || tu.querySelector('.k-kk').textContent.indexOf(t('Tutorial')) < 0) f.push('Kachel unten links heisst nicht Tutorial');
+    if (!Array.isArray(K_VIRTUELL) || K_VIRTUELL.length < 5) f.push('virtuelles Tutorial fehlt');
+    K_VIRTUELL.forEach((s) => { if (!I18N_EN[s.titel] || !I18N_EN[s.text] || !I18N_ES[s.text]) f.push('Uebersetzung fehlt: ' + s.titel); });
+    const merk = vfNpcFest;
+    try { vfNpcFest = 3; if (vfNpcAnzahl() !== 3) f.push('feste NPC-Zahl wirkt nicht'); } finally { vfNpcFest = merk; }
+    if (meisterEventStarten.toString().indexOf('vfNpcFest = 3') < 0) f.push('Meisterschaft ohne 3 NPCs');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Knoepfe Meisterschaft/Karriere in Rennoptionen, Tutorial unten links, ' + K_VIRTUELL.length + ' Schritte virtuell, 3 NPCs' };
+  });
   stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, rutschiger und staerkerer Gyro, Brushless-Ton statt Motor, Drift-Regeln gelten', () => {
     const f = [];
     if (!VF_HANDLING_MODI.some((m) => m.id === 'rcdrift' && /RC DRIFT/.test(m.name))) f.push('nicht in der Liste');

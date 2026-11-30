@@ -113,8 +113,24 @@
     { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'Andere ueberholen automatisch',
       text: 'Nach Gruen ueberholen die anderen Autos das Safety Car automatisch und fahren weiter. Es wartet am Rand auf die naechste gelbe Phase.' },
   ];
+  // v1.7.8 BESTELLT: "fuer virtuelles Fahren ein anderes Tutorial erstellen". Eine Kartenfuehrung ueber FAHREN im Modus
+  // Virtuell (unten links, Kachel Tutorial).
+  const K_VIRTUELL = [
+    { tab: 'fahren', ziel: ['#fa-modus'], bild: 'fahren', titel: 'Virtuell fahren',
+      text: 'Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.' },
+    { tab: 'fahren', ziel: ['#fa-auto'], bild: 'fahren', titel: 'Dein virtuelles Auto',
+      text: 'Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.' },
+    { tab: 'fahren', ziel: ['#fa-strecke'], bild: 'fahren', titel: 'Strecke',
+      text: 'Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.' },
+    { tab: 'fahren', ziel: ['#fa-renn'], bild: 'rennoptionen', titel: 'Rennmodus',
+      text: 'Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.' },
+    { tab: 'fahren', ziel: ['#fa-start'], bild: 'start', titel: 'Losfahren',
+      text: 'Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.' },
+    { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'In der Fahrt',
+      text: 'Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.' },
+  ];
   const K_MEISTER = [
-    { tab: 'fahren', ziel: ['#fa-profil'], bild: 'rennen', titel: 'Meisterschaft',
+    { tab: 'fahren', ziel: ['#fa-meister'], bild: 'rennen', titel: 'Meisterschaft',
       text: 'Mehrere Rennen hintereinander. Unter der Kachel Meisterschaft waehlst du die Rennen und siehst den Punktestand.' },
     { tab: 'fahren', ziel: null, bild: 'start', titel: 'Punkte und Aufstellung',
       text: 'Je Platzierung gibt es Punkte. Die Startaufstellung des naechsten Rennens richtet sich nach dem Zwischenstand.' },
