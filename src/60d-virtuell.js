@@ -4494,7 +4494,35 @@
     const fehlt = vfPflichtGilt() ? Math.max(0, vfPflichtBox() - (VF.boxDurch || 0)) : 0;
     const strafe = fehlt ? ' · ' + t('Pflicht-Boxendurchfahrt fehlt') + ': +' + fehlt * (typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10) + ' s' : '';
     showHudToast((ergebnis || (t('Rennen beendet') + ': ' + was)) + strafe);
-    rennZeitTimeout(() => { if (VF.aktiv) virtuellBeenden(); }, 1600);
+    // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren". Die Daten jetzt sichern:
+    // virtuellBeenden raeumt die Fahrt ab.
+    const daten = { titel: ergebnis || (t('Rennen beendet') + ': ' + was), strafe,
+      runden: (VF.zeitLauf && Array.isArray(VF.zeitLauf.runden) ? VF.zeitLauf.runden.slice() : []),
+      beste: VF.beste, modus: VF.modus, zeitS: VF.modusZeit || 0, auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '',
+      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '' };
+    rennZeitTimeout(() => { if (VF.aktiv) { virtuellBeenden(); vfErgebnisZeigen(daten); } }, 1600);
+  }
+  function vfErgebnisHtml(d) {
+    const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const beste = d.runden.filter((x) => x > 0).reduce((m, x) => (m === null || x < m ? x : m), null);
+    const md = (typeof RACE_MODES !== 'undefined' && RACE_MODES[d.modus]) ? t(RACE_MODES[d.modus].label) : d.modus;
+    let h = '<div class="vf-ergebnis"><div class="vf-erg-kopf"><b>' + e(md) + '</b> · ' + e(d.strecke) + ' · ' + e(d.auto) + '</div>'
+      + '<div class="vf-erg-werte"><span>' + e(t('Runden')) + '<b>' + d.runden.length + '</b></span>'
+      + '<span>' + e(t('Bestzeit')) + '<b>' + e(beste ? vfZeitAcc(beste, 3) : '–') + '</b></span>'
+      + (d.zeitS ? '<span>' + e(t('Fahrzeit')) + '<b>' + e(vfZeitAcc(d.zeitS * 1000, 1)) + '</b></span>' : '') + '</div>';
+    if (d.runden.length) {
+      h += '<table class="vf-erg-tab"><tr><th>' + e(t('Runde')) + '</th><th>' + e(t('Rundenzeit')) + '</th></tr>';
+      d.runden.slice(-12).forEach((ms, i) => {
+        const nr = d.runden.length - Math.min(12, d.runden.length) + i + 1;
+        h += '<tr' + (ms === beste ? ' class="vf-erg-beste"' : '') + '><td>' + nr + '</td><td>' + e(vfZeitAcc(ms, 3)) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    return h + '</div>';
+  }
+  function vfErgebnisZeigen(d) {
+    if (typeof konsoleFrage !== 'function') return;
+    konsoleFrage(t('Ergebnis'), d.titel + (d.strafe || ''), [[t('Nochmal'), () => { virtuellStarten(); }], [t('Schließen'), null]], false, vfErgebnisHtml(d));
   }
   // DIAGNOSE (temporaer, Latenz): misst die Quality-Teilpaesse (Schattenkarte, Umgebungskarte,
   // Bloom, Regen) einzeln, damit wir wissen, was auf dem Handy im Quality-Modus wirklich kostet.
@@ -5406,11 +5434,26 @@
     const k = VF.schicht ? VF.schicht.querySelector('[data-vf="' + id + '"]') : null;
     if (k && !k.disabled) k.click();
   }
-  const vfFlagPad = { seit: null, gefeuert: false };
+  const vfFlagPad = { seit: null, gefeuert: false, gesperrt: false, losGesehen: false, schicht: null };
+  // v1.6.114 GEMELDET: "Wenn ich mit X Rennen starten druecke (DualShock), wird ein Boxenstopp getriggert." Dieselbe
+  // Taste bestaetigt den Startbildschirm (race-gridscreen); beim Loslassen lief sie schon in die virtuelle Fahrt und
+  // galt dort als "getippt" = Box. Jetzt zaehlt nur ein Druck, der in der bereiten Fahrt BEGANN: nicht beim Laden,
+  // nicht mit offenem Startbildschirm, nicht im Countdown, und erst nachdem die Taste in dieser Fahrt einmal los war.
+  function vfFlagTasteFrei() {
+    if (VF.laedt || VF.ampel) return false;
+    const g = $('race-gridscreen');
+    if (g && !g.hidden) return false;
+    try { if (raceState === 'countdown') return false; } catch (e) { /* egal */ }
+    return true;
+  }
   function vfFlagTaste(an) {
     // v1.6.54: im Drift ist die Taste die Handbremse (kein Boxenstopp, keine Gelbe Flagge).
     if (vfHandbremse(an)) { vfFlagPad.seit = null; return; }
+    if (vfFlagPad.schicht !== VF.schicht) { vfFlagPad.schicht = VF.schicht; vfFlagPad.losGesehen = false; vfFlagPad.gesperrt = false; vfFlagPad.seit = null; }
+    if (!an) vfFlagPad.losGesehen = true;
+    if (vfFlagPad.gesperrt) { if (!an) vfFlagPad.gesperrt = false; return; }
     const jetzt = performance.now();
+    if (an && vfFlagPad.seit === null && (!vfFlagPad.losGesehen || !vfFlagTasteFrei())) { vfFlagPad.gesperrt = true; return; }
     if (an && vfFlagPad.seit === null) { vfFlagPad.seit = jetzt; vfFlagPad.gefeuert = false; }
     if (an && !vfFlagPad.gefeuert && jetzt - vfFlagPad.seit >= 1000) { vfFlagPad.gefeuert = true; vfKnopf('flag'); }
     if (!an && vfFlagPad.seit !== null) {
@@ -5945,11 +5988,23 @@
     paddiag: '<path d="M6 9h12a3 3 0 0 1 3 3l-1 5a2 2 0 0 1-3.4 1L15 16H9l-1.6 2A2 2 0 0 1 4 17l-1-5a3 3 0 0 1 3-3z"/><path d="M8 12v3M6.5 13.5h3"/><circle cx="16.5" cy="12.5" r="1"/>',
     kam: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+    autoreset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10 15.5l2-6 2 6"/><path d="M10.7 13.5h2.6"/>',
     touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7l-2.2-2.7a1.5 1.5 0 0 1 2.4-1.8L9 16"/>',
     zu: '<path d="M6 6l12 12M18 6L6 18"/>',
     leiste: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   };
   function vfIkon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + VF_IKONEN[id] + '</svg>'; }
+  // v1.6.114 BESTELLT: "virtuelles Fahren Schalter, kein Zuruecksetzen auf die Bahn -> einrichten": derselbe Schalter
+  // wie in Optionen > Virtuell ("Zuruecksetzen neben der Bahn", VF_ZURUECK_STORE), als Knopf in der Fahrt.
+  function vfAutoResetTitel() { return t('Automatisch zurücksetzen') + ': ' + (vfZuruecksetzenAn() ? t('An') : t('Aus')); }
+  function vfAutoResetUmschalten(b) {
+    const an = !vfZuruecksetzenAn();
+    try { localStorage.setItem(VF_ZURUECK_STORE, an ? 'an' : 'aus'); } catch (e) { /* egal */ }
+    VF.abseitsSeit = rennZeitJetzt();   // die 2,5 s laufen ab jetzt
+    if (b) { const ti = vfAutoResetTitel(); b.title = ti; b.setAttribute('aria-label', ti); b.setAttribute('aria-pressed', an ? 'true' : 'false'); }
+    showHudToast(vfAutoResetTitel());
+    if (typeof vfOptionenSeiteOffen === 'function' && vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
+  }
   function vfLeisteZu() { try { return localStorage.getItem(VF_LEISTE_STORE) === 'zu'; } catch (e) { return false; } }
   // v1.6.20 (aus gnen54s testversion, 22.11.): F8 oder Knopf: Pad-Diagnose ueber der Fahrt (padDiagText, 90-ghosts.js).
   var vfPadDiagIv = 0;
@@ -5978,7 +6033,8 @@
     const zu = vfLeisteZu();
     return '<div class="vf-knoepfe' + (zu ? ' vf-knoepfe-zu' : '') + '" role="toolbar" aria-label="' + a(t('Knöpfe der virtuellen Fahrt')) + '">'
       + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('kam', t('Kamera')) + k('paddiag', t('Pad-Diagnose'))
-      + k('reset', t('Zurücksetzen')) + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
+      + k('reset', t('Zurücksetzen')) + k('autoreset', vfAutoResetTitel(), ' aria-pressed="' + (vfZuruecksetzenAn() ? 'true' : 'false') + '"')
+      + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
       + k('leiste', t(zu ? 'Knöpfe einblenden' : 'Knöpfe ausblenden'), ' aria-pressed="' + (zu ? 'true' : 'false') + '"')
       + '</div>';
   }
@@ -6360,7 +6416,7 @@
     // Aus PR 4 von gnen54: die Schliessstelle auch bei gebauten Bahnen kuerzen ("Pendel der NPCs" an der
     // Startlinie: schliessen die Teile nicht genau, lief die Spur ein Stueck ueber den Start hinaus und sprang
     // zurueck, ein NPC fuhr dort hin und her).
-    const ptsVoll = frei ? frei.pts : trackCenterline(tiles);
+    const ptsVoll = frei ? frei.pts : trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
     VF.pts = vfSchliessstelle(ptsVoll);
     VF.nrm = trackNormals(VF.pts);
     vfHoeheVorbereiten();   // Bruecke (freie Strecke): Hoehe je Abschnitt, sonst VF.hoehe = null
@@ -6479,6 +6535,7 @@
       if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu') virtuellBeenden();
       else if (b.dataset.vf === 'leiste') vfLeisteUmschalten();
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
+      else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
       else if (b.dataset.vf === 'kam') vfKameraWechseln();
       else if (b.dataset.vf === 'paddiag') vfPadDiagUmschalten();
       else if (b.dataset.vf === 'touch') vfTouchUmschalten();
@@ -7188,6 +7245,16 @@
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
     if (VF.extern === 'challenge' && typeof showTab === 'function') showTab('challenges');
+    else if (VF.extern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
+      // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren anzeigen" und GEMELDET: "wenn ich
+      // ein Rennen beende und dann zurueck gehe, lande ich im realen Cockpit". Bisher sprang die Fahrt nach FAHREN, die
+      // Uebersicht mit den Ergebnissen (race-ovscreen) blieb ungesehen, und Options fuehrte dann ins Cockpit. Jetzt
+      // bleibt die Uebersicht offen; Options/Zurueck fuehrt von dort nach FAHREN (konsoleZumMenue mit kMenueRueck).
+      showTab('race');
+      if (typeof cockpitScreenZu === 'function') cockpitScreenZu('uebersicht');
+      if (typeof kMenueRueck !== 'undefined') kMenueRueck = { tab: 'fahren', sub: '' };
+      if (typeof kErgebnisWartet !== 'undefined') { kErgebnisWartet = false; const kb = $('k-ergebnis'); if (kb) kb.hidden = true; }
+    }
     else if (VF.extern && typeof showTab === 'function') showTab('fahren');
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;

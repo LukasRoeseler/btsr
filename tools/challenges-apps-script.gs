@@ -732,7 +732,8 @@ function doPost(e) {
     const cs = 'k_' + String(d.geraet).slice(0, 40);
     if (cache.get(cs)) return antwort({ ok: false, fehler: 'zu schnell hintereinander' });
     cache.put(cs, '1', 15);
-    return antwort(d.fahrt === 'virtuell' ? svPost(d) : streckenPost(d));
+    // v1.6.114: auch Eintraege aelterer Apps mit vf-Fahrgefuehl ohne fahrt (lagen im Ausgang) sind virtuelle Zeiten.
+    return antwort((d.fahrt === 'virtuell' || /^vf-/.test(String(d.fahrgefuehl || ''))) ? svPost(d) : streckenPost(d));
   }
   if (d && (d.art === 'community-strecke' || d.art === 'community-zeit')) {
     const cache = CacheService.getScriptCache();

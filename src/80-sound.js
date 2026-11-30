@@ -2925,7 +2925,9 @@
     const uebs = cfg.gears[gang] ? cfg.gears[gang].ratio / Math.max(0.01, cfg.ratioRef) : 1;
     const whineHz = 140 + 1850 * vAnteil * Math.min(2.2, uebs);
     // Leise: es soll UNTER dem Motor liegen und nicht neben ihm.
-    const whineGain = vAnteil > 0.03 ? 0.028 * (0.4 + 0.6 * load) : 0;
+    // v1.6.114 GEMELDET: "beim Motorsound ist ein nerviges Pfeifen, bitte entfernen". Das Getriebesingen (Saegezahn bis
+    // ~4 kHz, mit dem Tempo) ist in der virtuellen Fahrt aus; beim echten Fahren bleibt es (Optionen > Ton > Extras).
+    const whineGain = (vAnteil > 0.03 && !(typeof vfAktiv === 'function' && vfAktiv())) ? 0.028 * (0.4 + 0.6 * load) : 0;
 
     // 6. Der Lader. Ein Ladedruck baut sich AUF und faellt nicht mit dem Gas zusammen -
     //    genau diese Verzoegerung ist das Turboloch, und ohne sie klingt es nach Sirene.
@@ -3105,9 +3107,9 @@
     // ueber der Schwelle - das Quietschen waere ein Dauergeraeusch, kein Signal. Darum ist es im
     // Drift komplett aus (kein Ton, kein Rumpeln).
     const vfDriftJetzt = vfAktivJetzt && typeof vfHandling === 'function' && vfHandling() === 'drift';
-    const vfNutzung = (vfAktivJetzt && !vfDriftJetzt && pst) ? (pst.vfNutzung || 0) : -1;
-    if (vfNutzung >= 0) setTyreSqueal(tyreVfNutzung(vfNutzung, now), TYRE_SQUEAL_VF.start, TYRE_SQUEAL_VF.voll);
-    else if (vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
+    // v1.6.114 BESTELLT: "im virtuellen Fahren komplett das Reifenquietschen ausschalten" - in jedem Fahrgefuehl,
+    // auch kein Quietsch-Rumpeln. (vfDriftJetzt bleibt fuer die Lesbarkeit der Geschichte stehen.)
+    if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
     else { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(Math.max(pst.latUse || 0, pacQuietsch)); }
     // Neben der Bahn: nur auf der Bahn messbar (Schiene meldet 0xff), lauter mit dem Tempo.
     const neben = typeof trackMode !== 'undefined' && trackMode === 'on'

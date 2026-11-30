@@ -14714,6 +14714,97 @@
     if (vfModellZeichnen.toString().indexOf('VF_AR_LICHT') < 0) f.push('vfModellZeichnen ohne AR-Licht');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'still sd ' + sd.toFixed(3) + ' px, Bewegung ' + lag.toFixed(1) + ' px hinterher, Bild wartet auf die Antwort, Lichter gedaempft' };
   });
+  stAdd('Virtuell v1.6.114: Restluecke einer geschlossenen Bahn gleichmaessig verteilt (virtuell und Editor), offene Bahn bleibt offen', () => {
+    const f = [];
+    const tiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2@270').tiles;
+    const roh = trackCenterline(tiles), pts = trackGeschlossen(roh), nrm = trackNormals(pts);
+    const s0 = trackSchluss(roh);
+    if (!s0.closed) f.push('Teststrecke gilt nicht als geschlossen');
+    const e = pts[pts.length - 1], a = pts[0];
+    if (Math.hypot(e.x - a.x, e.y - a.y) > 1e-6) f.push('Luecke bleibt ' + Math.hypot(e.x - a.x, e.y - a.y).toFixed(4));
+    const sch = trackSchluss(pts);
+    if (Math.abs(sch.winkel) > 0.5) f.push('Knick bleibt ' + sch.winkel.toFixed(2) + ' Grad');
+    let maxVers = 0;
+    for (let i = 0; i < pts.length; i++) maxVers = Math.max(maxVers, Math.hypot(pts[i].x - roh[i].x, pts[i].y - roh[i].y));
+    let ausd = 0;
+    for (const q of roh) ausd = Math.max(ausd, Math.hypot(q.x - roh[0].x, q.y - roh[0].y));
+    if (maxVers > ausd * 0.04) f.push('verschiebt zu viel: ' + maxVers.toFixed(2) + ' bei Ausdehnung ' + ausd.toFixed(0));
+    // Offene Bahn bleibt offen.
+    const offen = codeToTrack('SG3HG4HG').tiles, ro = trackCenterline(offen);
+    if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
+  });
+  stAdd('Virtuell v1.6.114: X am Startbildschirm loest keine Box aus, virtuell ohne Knockout/Derby, Reset-Knopf, Ergebnis-Tabelle', () => {
+    const f = [];
+    // 1. Renntypen im Modus Virtuell.
+    const merkModus = localStorage.getItem(FAHR_MODUS_STORE);
+    try {
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      if (renntypErlaubt('knockout') || renntypErlaubt('derby')) f.push('Knockout/Derby virtuell erlaubt');
+      if (!renntypErlaubt('laps') || !renntypErlaubt('bestzeit') || !renntypErlaubt('practice')) f.push('Runden/Time Attack/Training virtuell gesperrt');
+      localStorage.setItem(FAHR_MODUS_STORE, 'echt');
+      if (renntypErlaubt('knockout') !== true) f.push('echt: Knockout gesperrt');
+    } finally { if (merkModus === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkModus); }
+    // 2. X-Taste: nur ein Druck, der in der bereiten Fahrt begann, gilt als "Box".
+    const merk = { schicht: VF.schicht, laedt: VF.laedt, ampel: VF.ampel, pad: Object.assign({}, vfFlagPad) };
+    const g = $('race-gridscreen'), gMerk = g ? g.hidden : true;
+    let box = 0;
+    try {
+      const d = document.createElement('div');
+      d.innerHTML = '<button data-vf="box"></button><button data-vf="flag"></button>';
+      d.querySelector('[data-vf="box"]').onclick = () => { box++; };
+      VF.schicht = d; VF.laedt = false; VF.ampel = false; if (g) g.hidden = true;
+      vfFlagTaste(true); vfFlagTaste(false);                       // schon gedrueckt beim Start der Fahrt
+      if (box) f.push('Druck vom Startbildschirm loest Box aus');
+      vfFlagTaste(true); vfFlagTaste(false);                       // neuer Tipp
+      if (box !== 1) f.push('Tipp in der Fahrt ohne Box (' + box + ')');
+      if (g) { g.hidden = false; vfFlagTaste(true); g.hidden = true; vfFlagTaste(false); }
+      if (box !== 1) f.push('Druck auf dem Startbildschirm loest Box aus');
+      VF.laedt = true; vfFlagTaste(true); VF.laedt = false; vfFlagTaste(false);
+      if (box !== 1) f.push('Druck beim Laden loest Box aus');
+    } finally { VF.schicht = merk.schicht; VF.laedt = merk.laedt; VF.ampel = merk.ampel; Object.assign(vfFlagPad, merk.pad); if (g) g.hidden = gMerk; }
+    // 3. Knopf "Automatisch zuruecksetzen" in der Fahrt, derselbe Schalter wie in den Optionen.
+    const merkZ = localStorage.getItem(VF_ZURUECK_STORE);
+    try {
+      localStorage.removeItem(VF_ZURUECK_STORE);
+      if (vfKnopfLeisteHtml().indexOf('data-vf="autoreset"') < 0 || vfKnopfLeisteHtml().indexOf('aria-pressed="true"') < 0) f.push('Knopf fehlt oder steht nicht auf An');
+      vfAutoResetUmschalten(null);
+      if (vfZuruecksetzenAn()) f.push('Knopf schaltet nicht aus');
+      vfAutoResetUmschalten(null);
+      if (!vfZuruecksetzenAn()) f.push('Knopf schaltet nicht wieder an');
+    } finally { if (merkZ === null) localStorage.removeItem(VF_ZURUECK_STORE); else localStorage.setItem(VF_ZURUECK_STORE, merkZ); }
+    // 4. Ergebnis eines eigenen Rennens der virtuellen Fahrt.
+    const h = vfErgebnisHtml({ runden: [61000, 55500, 58250], modus: 'laps', zeitS: 175, auto: 'Testauto', strecke: 'Teststrecke', titel: 'x' });
+    if ((h.match(/vf-erg-beste/g) || []).length !== 1 || h.indexOf(vfZeitAcc(55500, 3)) < 0 || h.indexOf('Testauto') < 0) f.push('Ergebnis-Tabelle: ' + h.slice(0, 80));
+    // 5. Kein Reifenquietschen und kein Getriebesingen in der virtuellen Fahrt (Code-Pruefung, Ton laeuft hier nicht).
+    if (updateEngineSound.toString().indexOf('if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }') < 0) f.push('Quietschen virtuell nicht aus');
+    if (extrasWerte.toString().indexOf("!(typeof vfAktiv === 'function' && vfAktiv())") < 0) f.push('Getriebesingen virtuell nicht aus');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'X vom Startbildschirm/Laden zaehlt nicht, Tipp in der Fahrt = Box; Knockout/Derby nur echt; Reset-Knopf; Ergebnis mit Bestzeit' };
+  });
+  stAdd('Online v1.6.114: Rennen mit dem virtuellen Auto gehen in die virtuellen Listen (nicht als echte Zeit mit vf-Fahrgefuehl)', () => {
+    const f = [];
+    const m = stSkMerken();
+    const vMerk = localStorage.getItem(SK_V_STORE);
+    try {
+      const st = stSkStrecke();
+      chAusgangSenden = () => {};
+      localStorage.setItem(CH_AUSGANG, '[]');
+      localStorage.removeItem(SK_STORE); localStorage.removeItem(SK_V_STORE);
+      const ms = Math.round(st.minMs * 1.5);
+      const lauf = { tiles: st.tiles, runden: [{ ms, gelesen: st.gelesen, ungueltig: false }], virtuell: true, fahrgefuehl: 'vf-gt3', auto: 'Testauto' };
+      const r = skAuswerten(lauf);
+      if (!r) f.push('keine Wertung');
+      else {
+        const v = skVLokalAlle()[r.key], e = skLokalAlle()[r.key];
+        if (!Array.isArray(v) || v.length !== 1) f.push('nicht in den virtuellen Zeiten');
+        if (Array.isArray(e) && e.length) f.push('auch bei den echten Zeiten');
+        if (v && v[0] && v[0].fahrgefuehl !== 'vf-gt3') f.push('Fahrgefuehl ' + (v[0] && v[0].fahrgefuehl));
+      }
+      // Ein echtes Rennen bleibt echt, auch mit dem Challenges-Schalter auf Virtuell.
+      if (/^vf-/.test(skFgAktuell()) && !vfAktiv()) f.push('echtes Rennen mit vf-Fahrgefuehl');
+    } finally { stSkZurueck(m); if (vMerk === null) localStorage.removeItem(SK_V_STORE); else localStorage.setItem(SK_V_STORE, vMerk); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuelles Rennen -> virtuelle Liste mit vf-Fahrgefuehl, echte Liste unberuehrt' };
+  });
   stAdd('Virtuell v1.6.77: Marker-AR waehlt die Neigung mit Normale nach oben, haelt sie ueber Aussetzer, kommt aus einer falschen Wahl heraus', () => {
     const f = [];
     // POSIT-Zeilen: richtig = Blatt-oben (0, 0,643, -0,766) in GL, Normale (0, 0,766, 0,643); gekippt = Normale (0, -0,766, 0,643).

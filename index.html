@@ -4039,6 +4039,15 @@
   .vf-mk-diag { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 3.2em); z-index: 6;
     max-width: 70vw; padding: .25em .5em; border-radius: 6px; background: rgba(0,0,0,.6); color: #9f9; font: 11px/1.3 monospace; pointer-events: none; }
   .vf-mk-punkt { position: absolute; z-index: 6; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #2f2; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+  .vf-ikon[data-vf="autoreset"][aria-pressed="false"] { opacity: .5; }
+  .vf-ergebnis { text-align: left; }
+  .vf-erg-kopf { margin-bottom: 6px; }
+  .vf-erg-werte { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .vf-erg-werte span { display: flex; flex-direction: column; font-size: 12px; opacity: .85; }
+  .vf-erg-werte b { font-size: 18px; opacity: 1; }
+  .vf-erg-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .vf-erg-tab th, .vf-erg-tab td { padding: 2px 12px 2px 0; text-align: left; }
+  .vf-erg-beste td { color: #b388ff; font-weight: 700; }
   .vf-mk-leiste { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 22%; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
   .vf-mk-leiste > * { padding: .45em .8em; border-radius: 8px; background: rgba(8,10,14,.72); color: #fff; border: 1px solid var(--vf-linie);
     font: inherit; font-size: calc(var(--vf-s) * .7); text-decoration: none; text-align: center; cursor: pointer; }
@@ -7345,8 +7354,12 @@
       <ul class="dank-liste">
         <li><span class="dank-wer" data-i18n-skip>Luuke42</span>
           <span class="dank-rolle">Autor und Hauptentwickler von OmegaSim &ndash; die gesamte App: Programm, Fahrphysik, Sounds, Men&uuml;, Strecken, Selbsttest. Auch das Safety Car selbst (die urspr&uuml;ngliche Variante &bdquo;Fahrbahn&ldquo;: f&auml;hrt beim Start die erste Runde mit und h&auml;lt nach Gelb rechts an Start/Ziel).</span></li>
+        <li><span class="dank-wer" data-i18n-skip>Gnen54</span>
+          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Playdater1974 (Bambi007)</span>
           <span class="dank-rolle">Zwei zus&auml;tzliche Parkmodi f&uuml;r das Safety Car: &bdquo;Fahrbahn, wartet bis Gelb&ldquo; (f&auml;hrt beim Start nicht mit) und &bdquo;Neben der Strecke von Hand&ldquo; (wartet neben der Strecke, kehrt nach Gelb zum Startpunkt zur&uuml;ck und verl&auml;sst die Bahn). Dazu die einstellbare Ausfahrt mit den Reglern und die Grenze, dass Folgeautos nie schneller sind als das Safety Car. Sp&auml;ter die robustere Ausfahrt (klappt auch, wenn der Kachelz&auml;hler die Ausfahrtkachel &uuml;berspringt) und der Regler &bdquo;Rand-Vorlauf&ldquo;, damit die Randfahrt fr&uuml;her beginnt als das Abbremsen. Au&szlig;erdem den experimentellen &bdquo;NPC: R&uuml;ckweg mit Lenkung&ldquo; (h&auml;ngt ein NPC fest, setzt er kurz zur&uuml;ck und lenkt zur Innenseite der Kurve). Gebaut und am Tisch getestet.</span></li>
+        <li><span class="dank-wer" data-i18n-skip>Mo Kamit</span>
+          <span class="dank-rolle">Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht &#8222;Mokamit&#8220; (Digital Dash), die KI-Pers&#246;nlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.</span></li>
       </ul>
       <h3>Danksagungen</h3>
       <p class="muted">Dieses Projekt steckt voller Dinge, die jemand anders herausgefunden, ausprobiert oder geduldig zur&uuml;ckgemeldet hat. Namentlich:</p>
@@ -7357,8 +7370,6 @@
           <span class="muted">F&uuml;rs Teilen seines Wissens zu den Bluetooth-Protokollen.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Carrera Hybrid Players Discord</span>
           <span class="muted">Den Testern dort, f&uuml;r R&uuml;ckmeldungen aus echten Rennen, die keine Simulation liefert.</span></li>
-        <li><span class="dank-wer" data-i18n-skip>gnen54</span>
-          <span class="muted">F&uuml;r das Finden und Berichten zahlreicher Bugs.</span></li>
       </ul>
 
       <!-- BESTELLT: "in credits schreiben, dass manche der Bilder mit KI (Gemini Flash)
@@ -7391,6 +7402,8 @@
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
+      <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
@@ -7422,6 +7435,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.6</span></b></p>
       <ul class="muted" id="patchnotes-16" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell fahren: Nach einem Rennen bleibt die Ergebnis&#252;bersicht wie beim echten Fahren offen, Options/Zur&#252;ck f&#252;hrt von dort nach FAHREN (nicht mehr ins echte Cockpit); eigene Rennen der virtuellen Fahrt zeigen ein Ergebnis mit Rundenzeiten. X auf dem Startbildschirm l&#246;st keinen Boxenstopp mehr aus (es z&#228;hlt nur ein Druck, der in der laufenden Fahrt beginnt). Kein Reifenquietschen und kein Getriebesingen (Pfeifen) mehr im virtuellen Fahren. NPC Knockout und Demolition Derby sind im Modus Virtuell ausgeblendet. Neuer Knopf in der Fahrt: automatisches Zur&#252;cksetzen neben der Bahn an/aus. Rundenzeiten aus Rennen mit dem virtuellen Auto landen jetzt in den virtuellen Listen (vorher lehnte der Server sie ab); das Apps Script muss daf&#252;r neu bereitgestellt werden. Geschlossene Strecken haben an Start/Ziel keine sichtbare L&#252;cke mehr (virtuell und im Editor). Credits: Gnen54 und Mo Kamit bei den Codern, Porsche 992 GT3 R mit Lizenz.</li>
         <li>Virtuell fahren: sechs neue Autos aus Speed Dreams (Free Art License 1.3, beim Kongei KK8S mit CC-BY f&uuml;r das Originalmodell) in der Garage, umgewandelt mit tools/sd_auto.py: Morley R900 (7,0 l V8), Vortex GT (3,2 l V6), Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), FMC Centre RS1 (Ford Focus WRC, 2,0 l Reihen-4) und Saxxon Hatcho RS2 (2,0 l Reihen-4). Morley R900 und Kongei KK8S haben je zwei Alternativ-Lackierungen, der FMC Centre RS1 eine; w&auml;hlbar in der Farbwahl (&#8222;Lackfarbe&#8220;). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; die Vorschaubilder sind neu gezeichnet. Den Motorklang liefern die Aufnahmen der Autos aus Speed Dreams (sd_vortex, sd_kongei, sd_carson); der Morley R900 spielt sd_v8muscle (dieselbe Aufnahme), FMC Centre RS1 und Saxxon Hatcho RS2 den gerechneten Ford-Reihenmotor (capri_zakspeed).</li>
         <li>Virtuell fahren: ein neues Auto aus Speed Dreams (Free Art License 1.3) in der Garage, umgewandelt mit tools/sd_auto.py: der Archer R-9 (Aston Martin DBR9, 6,0 l V12). Er hat elf Alternativ-Lackierungen aus Speed Dreams, die in der Garage in der Farbwahl (&#8222;Lackfarbe&#8220;) mit den Pfeilen w&auml;hlbar sind (die Lackierung ersetzt die Karosserietextur; Farbe und Lackierung schlie&szlig;en sich gegenseitig aus). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; das Vorschaubild ist neu gezeichnet. Den Motorklang liefert die V12-Aufnahme des Autos aus Speed Dreams (statt des Ersatzmotors).</li>
         <li>Virtuell fahren: Tank und Reifen sind zu Rennbeginn immer voll bzw. frisch &#8211; im virtuellen Fahren geht es ums Fahren, nicht um Sprit- und Reifenmanagement (bei jedem Start werden Tank und Reifen zur&#252;ckgesetzt). Das Reifenquietschen ist im Fahrgef&#252;hl Drift aus. Umf&#228;rben f&#228;rbt jetzt nur noch die Karosserie: Auspuff, Scheinwerfer, R&#252;cklichter, K&#252;hlergrill, Scheibenwischer und Motor bleiben unver&#228;ndert. Neue Kamera &#8222;Fahrer am Rand (Zoom)&#8220; (WIP, Kamera-Knopf oder R3): dieselbe Position wie &#8222;Fahrer am Rand&#8220;, aber mit deutlich engerem Sichtfeld. Die TV-Kamera f&#228;hrt jetzt wie bei librecorsa.org als Dolly die Strecke entlang, der Blick eilt dem Auto voraus (Vorhalt), und das Sichtfeld ist ein Tele-Objektiv, das das Auto etwa gleich gro&#223; h&#228;lt.</li>
@@ -18104,6 +18118,17 @@
     "Virtuell fahren: ein neues Auto aus Speed Dreams (Free Art License 1.3) in der Garage, umgewandelt mit tools/sd_auto.py: der Archer R-9 (Aston Martin DBR9, 6,0 l V12). Er hat elf Alternativ-Lackierungen aus Speed Dreams, die in der Garage in der Farbwahl („Lackfarbe“) mit den Pfeilen wählbar sind (die Lackierung ersetzt die Karosserietextur; Farbe und Lackierung schließen sich gegenseitig aus). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; das Vorschaubild ist neu gezeichnet. Den Motorklang liefert die V12-Aufnahme des Autos aus Speed Dreams (statt des Ersatzmotors).": "Virtual driving: a new car from Speed Dreams (Free Art License 1.3) in the garage, converted with tools/sd_auto.py: the Archer R-9 (Aston Martin DBR9, 6.0 l V12). It has eleven alternate liveries from Speed Dreams, selectable in the garage in the paint selection (“Paint colour”) with the arrows (the livery replaces the body texture; paint and livery are mutually exclusive). Driving data, springs, tyres and lights come from the .xml; the preview image is redrawn. The engine sound is the car's own V12 recording from Speed Dreams (instead of the substitute engine).",
     "Virtuell fahren: drei neue Autos aus Speed Dreams (Free Art License 1.3) in der Garage, umgewandelt mit tools/sd_auto.py: Cavallo 360 (Ferrari 360 Modena, 3,6 l V8), Murasama NSX (Honda/Acura NSX 1991, 3,0 l V6) und Spirit 300 (Lotus M250, 3,0 l V6). Jedes hat zwei Alternativ-Lackierungen aus Speed Dreams, die in der Garage in der Farbwahl („Lackfarbe“) mit den Pfeilen wählbar sind (die Lackierung ersetzt die Karosserietextur; Farbe und Lackierung schließen sich gegenseitig aus). Scheiben und Lichter werden beim Umfärben nicht mitgefärbt. Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; die Vorschaubilder sind neu gezeichnet.": "Virtual driving: three new cars from Speed Dreams (Free Art License 1.3) in the garage, converted with tools/sd_auto.py: Cavallo 360 (Ferrari 360 Modena, 3.6 l V8), Murasama NSX (Honda/Acura NSX 1991, 3.0 l V6) and Spirit 300 (Lotus M250, 3.0 l V6). Each has two alternate liveries from Speed Dreams, selectable in the garage in the paint selection (“Paint colour”) with the arrows (the livery replaces the body texture; paint and livery are mutually exclusive). Windows and lights are no longer recoloured when repainting. Driving data, springs, tyres and lights come from the .xml; the preview images are redrawn.",
     "Reifenquietschen in der virtuellen Fahrt: quietscht erst, wenn die Reifen wirklich rutschen (am Scheitel der Reifenkurve und etwas gehalten), nicht mehr bei jedem Lenkeinschlag. Überall halb so laut und ohne mitsteigende Tonhöhe; das hohe Bremsenquietschen ist virtuell aus. Neu in Optionen > Virtuell: Totzone für die Steuerung „Neigen“ (0 bis 15 Grad, Vorgabe 2,5).": "Tyre squeal in virtual driving: it only squeals when the tyres really slide (at the peak of the tyre curve and held for a moment), no longer on every steering input. Half as loud everywhere and without rising pitch; the high brake squeal is off in virtual driving. New in Options > Virtual: dead zone for “Tilt” steering (0 to 15 degrees, default 2.5).",
+    "Automatisch zurücksetzen": "Automatic reset",
+    "gibt es im virtuellen Fahren nicht": "is not available in virtual driving",
+    "Im Modus Virtuell startet „Losfahren“ die Fahrt.": "In virtual mode, “Losfahren” starts the drive.",
+    "Virtuelles Fahren: die Fahrzeuge VW Käfer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der Törnerschleife, Boxengasse und Boxenbucht, Rückwärtsgang, Ladebild, leichte Modelle für Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage „Akku kritisch“ und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.": "Virtual driving: the cars VW Käfer 1303 RS, Spider NG1 and VW Caravelle (OmegaSim CAD), the implementation of the Törnerschleife, pit lane and pit bay, reverse gear, loading screen, light models for Performance, saved times, the hardware start light, the “Battery critical” announcement and the track tools. Plus countless bugs found and reported.",
+    "Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht „Mokamit“ (Digital Dash), die KI-Persönlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.": "Hybrid-Dash 4.0 (MIT licence): the cockpit view “Mokamit” (Digital Dash), the AI personality of the NPCs, the showroom, the career, the incident map, the extended telemetry analysis and the two-laptop mode.",
+    "Porsche 992 GT3 R: Modell „Porsche 992 GT3 R“ von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.": "Porsche 992 GT3 R: model “Porsche 992 GT3 R” by vecarz (Sketchfab), Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0). Converted and reduced for OmegaSim, driving data estimated. Brands and logos on the livery belong to their owners.",
+    "Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 und Saxxon Hatcho RS2. Modelle und Texturen stehen unter der Free Art License 1.3 (beim Kongei KK8S mit CC-BY fuer das Originalmodell), die Fahrzeugdaten unter der GNU General Public License, Version 2 oder später. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.": "The cars of virtual driving come from the free racing game Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 and Saxxon Hatcho RS2. Models and textures are licensed under the Free Art License 1.3 (the Kongei KK8S with CC-BY for the original model), the vehicle data under the GNU General Public License, version 2 or later. Converted with tools/sd_auto.py (interior removed, textures reduced); the licence and source note is in each car's folder.",
+    "Virtuell fahren: sechs neue Autos aus Speed Dreams (Free Art License 1.3, beim Kongei KK8S mit CC-BY für das Originalmodell) in der Garage, umgewandelt mit tools/sd_auto.py: Morley R900 (7,0 l V8), Vortex GT (3,2 l V6), Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), FMC Centre RS1 (Ford Focus WRC, 2,0 l Reihen-4) und Saxxon Hatcho RS2 (2,0 l Reihen-4). Morley R900 und Kongei KK8S haben je zwei Alternativ-Lackierungen, der FMC Centre RS1 eine; wählbar in der Farbwahl („Lackfarbe“). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; die Vorschaubilder sind neu gezeichnet. Den Motorklang liefern die Aufnahmen der Autos aus Speed Dreams (sd_vortex, sd_kongei, sd_carson); der Morley R900 spielt sd_v8muscle (dieselbe Aufnahme), FMC Centre RS1 und Saxxon Hatcho RS2 den gerechneten Ford-Reihenmotor (capri_zakspeed).": "Virtual driving: six new cars from Speed Dreams (Free Art License 1.3, the Kongei KK8S with CC-BY for the original model) in the garage, converted with tools/sd_auto.py: Morley R900 (7.0 l V8), Vortex GT (3.2 l V6), Kongei KK8S (Koenigsegg CC8S, 4.7 l V8), Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3.6 l flat-6), FMC Centre RS1 (Ford Focus WRC, 2.0 l inline-4) and Saxxon Hatcho RS2 (2.0 l inline-4). Morley R900 and Kongei KK8S each have two alternative liveries, the FMC Centre RS1 one; selectable in the colour choice (“Paint colour”). Driving data, springs, tyres and lights come from the .xml; the preview images are newly drawn. The engine sound comes from the Speed Dreams recordings of the cars (sd_vortex, sd_kongei, sd_carson); the Morley R900 plays sd_v8muscle (the same recording), FMC Centre RS1 and Saxxon Hatcho RS2 the computed Ford inline engine (capri_zakspeed).",
+    "Virtuell fahren: Tank und Reifen sind zu Rennbeginn immer voll bzw. frisch – im virtuellen Fahren geht es ums Fahren, nicht um Sprit- und Reifenmanagement (bei jedem Start werden Tank und Reifen zurückgesetzt). Das Reifenquietschen ist im Fahrgefühl Drift aus. Umfärben färbt jetzt nur noch die Karosserie: Auspuff, Scheinwerfer, Rücklichter, Kühlergrill, Scheibenwischer und Motor bleiben unverändert. Neue Kamera „Fahrer am Rand (Zoom)“ (WIP, Kamera-Knopf oder R3): dieselbe Position wie „Fahrer am Rand“, aber mit deutlich engerem Sichtfeld. Die TV-Kamera fährt jetzt wie bei librecorsa.org als Dolly die Strecke entlang, der Blick eilt dem Auto voraus (Vorhalt), und das Sichtfeld ist ein Tele-Objektiv, das das Auto etwa gleich groß hält.": "Virtual driving: tank and tyres are always full and fresh at race start – virtual driving is about driving, not fuel and tyre management (tank and tyres are reset at every start). Tyre squeal is off in the Drift handling. Recolouring now only changes the body: exhaust, headlights, tail lights, grille, wipers and engine stay unchanged. New camera “Driver at the edge (zoom)” (WIP, camera button or R3): the same position as “Driver at the edge”, but with a much narrower field of view. The TV camera now moves along the track as a dolly like on librecorsa.org, the view leads the car, and the field of view is a telephoto lens that keeps the car at about the same size.",
+    "Virtuell fahren, Fahrgefühl Drift: ein 5-Gang-Automatikgetriebe. Es schaltet nach der Drehzahl (wie die Getriebe beim echten Fahren), und im Drift hält es den Gang: solange das Auto quer liegt, schaltet es nicht hoch, damit der Drift nicht abbricht. Der Tacho zeigt Gang und Drehzahl aus dem Getriebe (die Drehzahl steigt mit dem Tempo und fällt beim Hochschalten).": "Virtual driving, Drift handling: a 5-speed automatic gearbox. It shifts by engine speed (like the gearboxes in real driving), and in a drift it holds the gear: as long as the car is sideways it does not shift up, so the drift does not break off. The speedometer shows gear and rpm from the gearbox (the rpm rises with speed and drops on upshifts).",
+    "Virtuell fahren: Nach einem Rennen bleibt die Ergebnisübersicht wie beim echten Fahren offen, Options/Zurück führt von dort nach FAHREN (nicht mehr ins echte Cockpit); eigene Rennen der virtuellen Fahrt zeigen ein Ergebnis mit Rundenzeiten. X auf dem Startbildschirm löst keinen Boxenstopp mehr aus (es zählt nur ein Druck, der in der laufenden Fahrt beginnt). Kein Reifenquietschen und kein Getriebesingen (Pfeifen) mehr im virtuellen Fahren. NPC Knockout und Demolition Derby sind im Modus Virtuell ausgeblendet. Neuer Knopf in der Fahrt: automatisches Zurücksetzen neben der Bahn an/aus. Rundenzeiten aus Rennen mit dem virtuellen Auto landen jetzt in den virtuellen Listen (vorher lehnte der Server sie ab); das Apps Script muss dafür neu bereitgestellt werden. Geschlossene Strecken haben an Start/Ziel keine sichtbare Lücke mehr (virtuell und im Editor). Credits: Gnen54 und Mo Kamit bei den Codern, Porsche 992 GT3 R mit Lizenz.": "Virtual driving: after a race the results overview stays open like in real driving, Options/Back leads from there to FAHREN (no longer into the real cockpit); races of the virtual drive itself show a result with lap times. X on the starting-grid screen no longer triggers a pit stop (only a press that starts during the running drive counts). No more tyre squeal and no gearbox whine (whistle) in virtual driving. NPC Knockout and Demolition Derby are hidden in virtual mode. New button in the drive: automatic off-track reset on/off. Lap times from races with the virtual car now go to the virtual lists (the server rejected them before); the Apps Script has to be redeployed for this. Closed tracks no longer show a gap at start/finish (virtual and in the editor). Credits: Gnen54 and Mo Kamit among the coders, Porsche 992 GT3 R with licence.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -20982,6 +21007,13 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 und Saxxon Hatcho RS2. Modelle und Texturen stehen unter der Free Art License 1.3 (beim Kongei KK8S mit CC-BY fuer das Originalmodell), die Fahrzeugdaten unter der GNU General Public License, Version 2 oder später. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.": "Los coches de la conducción virtual proceden del juego de carreras libre Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 y Saxxon Hatcho RS2. Los modelos y texturas están bajo la Free Art License 1.3 (el Kongei KK8S con CC-BY para el modelo original), los datos del vehículo bajo la GNU General Public License, versión 2 o posterior. Convertidos con tools/sd_auto.py (interior eliminado, texturas reducidas); la licencia y la fuente están en la carpeta de cada coche.",
+    "Automatisch zurücksetzen": "Reinicio automático",
+    "gibt es im virtuellen Fahren nicht": "no está disponible en la conducción virtual",
+    "Im Modus Virtuell startet „Losfahren“ die Fahrt.": "En modo virtual, «Losfahren» inicia la conducción.",
+    "Virtuelles Fahren: die Fahrzeuge VW Käfer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der Törnerschleife, Boxengasse und Boxenbucht, Rückwärtsgang, Ladebild, leichte Modelle für Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage „Akku kritisch“ und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.": "Conducción virtual: los coches VW Käfer 1303 RS, Spider NG1 y VW Caravelle (OmegaSim CAD), la implementación de la Törnerschleife, el pit lane y la bahía de boxes, la marcha atrás, la pantalla de carga, los modelos ligeros para Performance, los tiempos guardados, el semáforo de salida físico, el aviso «Batería crítica» y las herramientas de pista. Además, innumerables errores encontrados y reportados.",
+    "Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht „Mokamit“ (Digital Dash), die KI-Persönlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.": "Hybrid-Dash 4.0 (licencia MIT): la vista de cabina «Mokamit» (Digital Dash), la personalidad IA de los NPC, el showroom, la carrera, el mapa de incidentes, el análisis de telemetría ampliado y el modo con dos portátiles.",
+    "Porsche 992 GT3 R: Modell „Porsche 992 GT3 R“ von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.": "Porsche 992 GT3 R: modelo «Porsche 992 GT3 R» de vecarz (Sketchfab), Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0). Convertido y reducido para OmegaSim, datos de conducción estimados. Las marcas y logotipos de la decoración pertenecen a sus propietarios.",
     "Totzone Neigen": "Zona muerta de inclinación",
     "Steuerung „Neigen“: so viele Grad um die Mitte lenkt das Auto noch nicht. Größer = ruhiger geradeaus, kleiner = feiner. Voller Einschlag bleibt bei 35°.": "Dirección “Inclinar”: dentro de estos grados alrededor del centro el coche aún no gira. Mayor = más estable en recta, menor = más fino. El giro completo sigue en 35°.",
     "fein": "subpíxel",
@@ -33783,6 +33815,7 @@
     try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); } catch (e) { /* egal */ }
     konsoleFahrenZeichnen();
     if (typeof chFahrtGewechselt === 'function') chFahrtGewechselt();   // v1.6.56: Challenges zeigen die Zeiten des Modus
+    if (typeof renntypenFiltern === 'function') renntypenFiltern();     // v1.6.114: virtuell ohne Knockout und Derby
   }
   // Garage im passenden Modus oeffnen: virtuell mit den Optionen der virtuellen Fahrt rechts.
   // v1.6.32: im Modus Virtuell die eigenstaendige virtuelle Garage (#tab-vgarage, 60d-virtuell.js).
@@ -34137,6 +34170,14 @@
     else konsoleZeige('fahren');
   }
   function konsoleInsCockpit(merken) {
+    // v1.6.114 GEMELDET: im Modus Virtuell fuehrte Options aus den Menues ins leere echte Cockpit. Ohne Fahrt, Rennen
+    // oder wartendes Ergebnis geht es dort nach FAHREN (Losfahren startet die virtuelle Fahrt).
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && !kRennenLaeuft()
+        && !(typeof vfAktiv === 'function' && vfAktiv())) {
+      if (kAktiverTab() !== 'fahren') konsoleZeige('fahren');
+      else if (typeof showHudToast === 'function') showHudToast(t('Im Modus Virtuell startet „Losfahren“ die Fahrt.'));
+      return;
+    }
     if (merken) {
       const offen = document.querySelector('.tabpage.active .subpage.on');
       kMenueRueck = { tab: kAktiverTab(), sub: offen ? offen.id.replace(/^sub-/, '') : '' };
@@ -36553,6 +36594,28 @@
     };
   }
 
+  // v1.6.114 GEMELDET: "virtuelle Strecke schliesst nicht perfekt, echte im Editor evtl. auch nicht". Eine Bahn gilt als
+  // geschlossen, wenn trackSchluss() Luecke <= TRACK_SCHLUSS_CM und Knick <= TRACK_SCHLUSS_GRAD meldet; die Restluecke
+  // blieb aber sichtbar (ein Keil an Start/Ziel). Hier wird sie gleichmaessig ueber die ganze Runde verteilt: erst eine
+  // Drehung um den Startpunkt, dann eine Verschiebung, je Punkt anteilig zur Bogenlaenge. Danach liegt der letzte Punkt
+  // genau auf dem ersten und laeuft in dieselbe Richtung. Offene Bahnen bleiben offen (Baufehler bleiben sichtbar).
+  // Nur fuers Zeichnen und die virtuelle Fahrt; trackSchluss() und alles Messen nehmen weiter trackCenterline().
+  function trackGeschlossen(pts) {
+    if (!pts || pts.length < 4) return pts;
+    const s = trackSchluss(pts);
+    if (!s.closed || (!(s.lueckeCm > 1e-4) && !(Math.abs(s.winkel) > 1e-4))) return pts;
+    const n = pts.length, L = [0];
+    for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    const tot = L[n - 1] || 1, ax = pts[0].x, ay = pts[0].y, phi = -s.winkel * Math.PI / 180;
+    const neu = pts.map((p, i) => {
+      const f = L[i] / tot, c = Math.cos(phi * f), sn = Math.sin(phi * f), dx = p.x - ax, dy = p.y - ay;
+      return Object.assign({}, p, { x: ax + dx * c - dy * sn, y: ay + dx * sn + dy * c,
+        heading: typeof p.heading === 'number' ? p.heading + phi * f * 180 / Math.PI : p.heading });
+    });
+    const ex = ax - neu[n - 1].x, ey = ay - neu[n - 1].y;
+    neu.forEach((p, i) => { const f = L[i] / tot; p.x += ex * f; p.y += ey * f; });
+    return neu;
+  }
   function trackCenterline(tiles) {
     const out = [];
     let x = 0, y = 0, heading = trackRotationDeg;
@@ -39285,7 +39348,7 @@
     if (!tiles || tiles.length === 0) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }
-    const pts = trackCenterline(tiles);
+    const pts = trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
     if (pts.length < 2) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }
@@ -48130,7 +48193,35 @@
     const fehlt = vfPflichtGilt() ? Math.max(0, vfPflichtBox() - (VF.boxDurch || 0)) : 0;
     const strafe = fehlt ? ' · ' + t('Pflicht-Boxendurchfahrt fehlt') + ': +' + fehlt * (typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10) + ' s' : '';
     showHudToast((ergebnis || (t('Rennen beendet') + ': ' + was)) + strafe);
-    rennZeitTimeout(() => { if (VF.aktiv) virtuellBeenden(); }, 1600);
+    // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren". Die Daten jetzt sichern:
+    // virtuellBeenden raeumt die Fahrt ab.
+    const daten = { titel: ergebnis || (t('Rennen beendet') + ': ' + was), strafe,
+      runden: (VF.zeitLauf && Array.isArray(VF.zeitLauf.runden) ? VF.zeitLauf.runden.slice() : []),
+      beste: VF.beste, modus: VF.modus, zeitS: VF.modusZeit || 0, auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '',
+      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '' };
+    rennZeitTimeout(() => { if (VF.aktiv) { virtuellBeenden(); vfErgebnisZeigen(daten); } }, 1600);
+  }
+  function vfErgebnisHtml(d) {
+    const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const beste = d.runden.filter((x) => x > 0).reduce((m, x) => (m === null || x < m ? x : m), null);
+    const md = (typeof RACE_MODES !== 'undefined' && RACE_MODES[d.modus]) ? t(RACE_MODES[d.modus].label) : d.modus;
+    let h = '<div class="vf-ergebnis"><div class="vf-erg-kopf"><b>' + e(md) + '</b> · ' + e(d.strecke) + ' · ' + e(d.auto) + '</div>'
+      + '<div class="vf-erg-werte"><span>' + e(t('Runden')) + '<b>' + d.runden.length + '</b></span>'
+      + '<span>' + e(t('Bestzeit')) + '<b>' + e(beste ? vfZeitAcc(beste, 3) : '–') + '</b></span>'
+      + (d.zeitS ? '<span>' + e(t('Fahrzeit')) + '<b>' + e(vfZeitAcc(d.zeitS * 1000, 1)) + '</b></span>' : '') + '</div>';
+    if (d.runden.length) {
+      h += '<table class="vf-erg-tab"><tr><th>' + e(t('Runde')) + '</th><th>' + e(t('Rundenzeit')) + '</th></tr>';
+      d.runden.slice(-12).forEach((ms, i) => {
+        const nr = d.runden.length - Math.min(12, d.runden.length) + i + 1;
+        h += '<tr' + (ms === beste ? ' class="vf-erg-beste"' : '') + '><td>' + nr + '</td><td>' + e(vfZeitAcc(ms, 3)) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    return h + '</div>';
+  }
+  function vfErgebnisZeigen(d) {
+    if (typeof konsoleFrage !== 'function') return;
+    konsoleFrage(t('Ergebnis'), d.titel + (d.strafe || ''), [[t('Nochmal'), () => { virtuellStarten(); }], [t('Schließen'), null]], false, vfErgebnisHtml(d));
   }
   // DIAGNOSE (temporaer, Latenz): misst die Quality-Teilpaesse (Schattenkarte, Umgebungskarte,
   // Bloom, Regen) einzeln, damit wir wissen, was auf dem Handy im Quality-Modus wirklich kostet.
@@ -49042,11 +49133,26 @@
     const k = VF.schicht ? VF.schicht.querySelector('[data-vf="' + id + '"]') : null;
     if (k && !k.disabled) k.click();
   }
-  const vfFlagPad = { seit: null, gefeuert: false };
+  const vfFlagPad = { seit: null, gefeuert: false, gesperrt: false, losGesehen: false, schicht: null };
+  // v1.6.114 GEMELDET: "Wenn ich mit X Rennen starten druecke (DualShock), wird ein Boxenstopp getriggert." Dieselbe
+  // Taste bestaetigt den Startbildschirm (race-gridscreen); beim Loslassen lief sie schon in die virtuelle Fahrt und
+  // galt dort als "getippt" = Box. Jetzt zaehlt nur ein Druck, der in der bereiten Fahrt BEGANN: nicht beim Laden,
+  // nicht mit offenem Startbildschirm, nicht im Countdown, und erst nachdem die Taste in dieser Fahrt einmal los war.
+  function vfFlagTasteFrei() {
+    if (VF.laedt || VF.ampel) return false;
+    const g = $('race-gridscreen');
+    if (g && !g.hidden) return false;
+    try { if (raceState === 'countdown') return false; } catch (e) { /* egal */ }
+    return true;
+  }
   function vfFlagTaste(an) {
     // v1.6.54: im Drift ist die Taste die Handbremse (kein Boxenstopp, keine Gelbe Flagge).
     if (vfHandbremse(an)) { vfFlagPad.seit = null; return; }
+    if (vfFlagPad.schicht !== VF.schicht) { vfFlagPad.schicht = VF.schicht; vfFlagPad.losGesehen = false; vfFlagPad.gesperrt = false; vfFlagPad.seit = null; }
+    if (!an) vfFlagPad.losGesehen = true;
+    if (vfFlagPad.gesperrt) { if (!an) vfFlagPad.gesperrt = false; return; }
     const jetzt = performance.now();
+    if (an && vfFlagPad.seit === null && (!vfFlagPad.losGesehen || !vfFlagTasteFrei())) { vfFlagPad.gesperrt = true; return; }
     if (an && vfFlagPad.seit === null) { vfFlagPad.seit = jetzt; vfFlagPad.gefeuert = false; }
     if (an && !vfFlagPad.gefeuert && jetzt - vfFlagPad.seit >= 1000) { vfFlagPad.gefeuert = true; vfKnopf('flag'); }
     if (!an && vfFlagPad.seit !== null) {
@@ -49581,11 +49687,23 @@
     paddiag: '<path d="M6 9h12a3 3 0 0 1 3 3l-1 5a2 2 0 0 1-3.4 1L15 16H9l-1.6 2A2 2 0 0 1 4 17l-1-5a3 3 0 0 1 3-3z"/><path d="M8 12v3M6.5 13.5h3"/><circle cx="16.5" cy="12.5" r="1"/>',
     kam: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/>',
     reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+    autoreset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10 15.5l2-6 2 6"/><path d="M10.7 13.5h2.6"/>',
     touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7l-2.2-2.7a1.5 1.5 0 0 1 2.4-1.8L9 16"/>',
     zu: '<path d="M6 6l12 12M18 6L6 18"/>',
     leiste: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   };
   function vfIkon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + VF_IKONEN[id] + '</svg>'; }
+  // v1.6.114 BESTELLT: "virtuelles Fahren Schalter, kein Zuruecksetzen auf die Bahn -> einrichten": derselbe Schalter
+  // wie in Optionen > Virtuell ("Zuruecksetzen neben der Bahn", VF_ZURUECK_STORE), als Knopf in der Fahrt.
+  function vfAutoResetTitel() { return t('Automatisch zurücksetzen') + ': ' + (vfZuruecksetzenAn() ? t('An') : t('Aus')); }
+  function vfAutoResetUmschalten(b) {
+    const an = !vfZuruecksetzenAn();
+    try { localStorage.setItem(VF_ZURUECK_STORE, an ? 'an' : 'aus'); } catch (e) { /* egal */ }
+    VF.abseitsSeit = rennZeitJetzt();   // die 2,5 s laufen ab jetzt
+    if (b) { const ti = vfAutoResetTitel(); b.title = ti; b.setAttribute('aria-label', ti); b.setAttribute('aria-pressed', an ? 'true' : 'false'); }
+    showHudToast(vfAutoResetTitel());
+    if (typeof vfOptionenSeiteOffen === 'function' && vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
+  }
   function vfLeisteZu() { try { return localStorage.getItem(VF_LEISTE_STORE) === 'zu'; } catch (e) { return false; } }
   // v1.6.20 (aus gnen54s testversion, 22.11.): F8 oder Knopf: Pad-Diagnose ueber der Fahrt (padDiagText, 90-ghosts.js).
   var vfPadDiagIv = 0;
@@ -49614,7 +49732,8 @@
     const zu = vfLeisteZu();
     return '<div class="vf-knoepfe' + (zu ? ' vf-knoepfe-zu' : '') + '" role="toolbar" aria-label="' + a(t('Knöpfe der virtuellen Fahrt')) + '">'
       + k('box', t('Box')) + k('flag', t('Gelbe Flagge')) + k('licht', t('Licht')) + k('wetter', t('Wetter')) + k('kam', t('Kamera')) + k('paddiag', t('Pad-Diagnose'))
-      + k('reset', t('Zurücksetzen')) + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
+      + k('reset', t('Zurücksetzen')) + k('autoreset', vfAutoResetTitel(), ' aria-pressed="' + (vfZuruecksetzenAn() ? 'true' : 'false') + '"')
+      + k('touch', t('Steuerung'), ' hidden') + k('zu', t('Beenden'))
       + k('leiste', t(zu ? 'Knöpfe einblenden' : 'Knöpfe ausblenden'), ' aria-pressed="' + (zu ? 'true' : 'false') + '"')
       + '</div>';
   }
@@ -49996,7 +50115,7 @@
     // Aus PR 4 von gnen54: die Schliessstelle auch bei gebauten Bahnen kuerzen ("Pendel der NPCs" an der
     // Startlinie: schliessen die Teile nicht genau, lief die Spur ein Stueck ueber den Start hinaus und sprang
     // zurueck, ein NPC fuhr dort hin und her).
-    const ptsVoll = frei ? frei.pts : trackCenterline(tiles);
+    const ptsVoll = frei ? frei.pts : trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
     VF.pts = vfSchliessstelle(ptsVoll);
     VF.nrm = trackNormals(VF.pts);
     vfHoeheVorbereiten();   // Bruecke (freie Strecke): Hoehe je Abschnitt, sonst VF.hoehe = null
@@ -50115,6 +50234,7 @@
       if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu') virtuellBeenden();
       else if (b.dataset.vf === 'leiste') vfLeisteUmschalten();
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
+      else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
       else if (b.dataset.vf === 'kam') vfKameraWechseln();
       else if (b.dataset.vf === 'paddiag') vfPadDiagUmschalten();
       else if (b.dataset.vf === 'touch') vfTouchUmschalten();
@@ -50824,6 +50944,16 @@
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
     if (VF.extern === 'challenge' && typeof showTab === 'function') showTab('challenges');
+    else if (VF.extern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
+      // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren anzeigen" und GEMELDET: "wenn ich
+      // ein Rennen beende und dann zurueck gehe, lande ich im realen Cockpit". Bisher sprang die Fahrt nach FAHREN, die
+      // Uebersicht mit den Ergebnissen (race-ovscreen) blieb ungesehen, und Options fuehrte dann ins Cockpit. Jetzt
+      // bleibt die Uebersicht offen; Options/Zurueck fuehrt von dort nach FAHREN (konsoleZumMenue mit kMenueRueck).
+      showTab('race');
+      if (typeof cockpitScreenZu === 'function') cockpitScreenZu('uebersicht');
+      if (typeof kMenueRueck !== 'undefined') kMenueRueck = { tab: 'fahren', sub: '' };
+      if (typeof kErgebnisWartet !== 'undefined') { kErgebnisWartet = false; const kb = $('k-ergebnis'); if (kb) kb.hidden = true; }
+    }
     else if (VF.extern && typeof showTab === 'function') showTab('fahren');
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;
@@ -54924,6 +55054,9 @@
   // kein Demolition Derby, und wenn ich frei fahre, kein Time Attack." Ein verbotener Typ verschwindet aus Kacheln,
   // Liste und dem Durchschalten auf FAHREN; war er gewaehlt, faellt die Wahl auf Training zurueck.
   function renntypErlaubt(modus) {
+    // v1.6.114 BESTELLT: "virtuelles Fahren ... dort nicht NPC Knockout und Derby anzeigen". Im Modus Virtuell gilt der
+    // Sensormodus nicht (die virtuelle Bahn liest immer alle Teile).
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) return modus !== 'knockout' && modus !== 'derby';
     return trackMode === 'on' ? modus !== 'derby' : modus !== 'bestzeit';
   }
   function renntypenFiltern() {
@@ -54936,7 +55069,9 @@
       s.value = 'practice';
       s.dispatchEvent(new Event('change', { bubbles: true }));
       if (typeof showHudToast === 'function') {
-        showHudToast(t(alt) + ' ' + (trackMode === 'on' ? t('gibt es auf der Bahn nicht') : t('gibt es im Ausdruck-Modus nicht')) + ' – ' + t('Training'));
+        const wo = (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? t('gibt es im virtuellen Fahren nicht')
+          : trackMode === 'on' ? t('gibt es auf der Bahn nicht') : t('gibt es im Ausdruck-Modus nicht');
+        showHudToast(t(alt) + ' ' + wo + ' – ' + t('Training'));
       }
     }
     syncRaceModeTiles();
@@ -63404,7 +63539,9 @@
   // Das aktuelle Fahrgefuehl des Spielers. presetRead() liest alle Regler - nur nach dem Rennen
   // und beim Zeichnen einer Ansicht rufen, nie im Fahrtakt.
   function skFgAktuell() {
-    if (skVirtuellAn() && typeof vfFahrgefuehlId === 'function') return vfFahrgefuehlId();
+    // v1.6.114: nach der FAHRT, nicht nach dem Challenges-Schalter (mit dem Schalter auf Virtuell bekam ein echtes Rennen
+    // sonst ein vf-Fahrgefuehl und der Server lehnte es ab).
+    if (typeof vfAktiv === 'function' && vfAktiv() && typeof vfFahrgefuehlId === 'function') return vfFahrgefuehlId();
     let k = null;
     try { k = typeof presetAktiv === 'function' ? presetAktiv() : null; } catch (e) { k = null; }
     return k && SK_FAHRGEFUEHLE.indexOf(k) >= 0 ? k : 'eigen';
@@ -63464,7 +63601,12 @@
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) { skLauf = null; skGelesen = []; return; }
     if (i === 0 || !skLauf) {
       const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
-      skLauf = tiles.length >= 3 ? { tiles: tiles.slice(), runden: [] } : null;
+      // v1.6.114: merkt, ob mit dem virtuellen Auto gefahren wird (Rennen der App im Modus Virtuell) - dann gehen die
+      // Zeiten in die virtuellen Listen (skVirtuellFahrtEnde), nicht zu den echten.
+      const vfJetzt = typeof vfAktiv === 'function' && vfAktiv();
+      skLauf = tiles.length >= 3 ? { tiles: tiles.slice(), runden: [], virtuell: vfJetzt,
+        fahrgefuehl: vfJetzt && typeof vfFahrgefuehlId === 'function' ? vfFahrgefuehlId() : undefined,
+        auto: vfJetzt && typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '' } : null;
     }
     const gelesen = skGelesen;
     skGelesen = [];
@@ -63497,6 +63639,13 @@
     });
     const gueltig = runden.filter((x) => x > 0);
     if (!gueltig.length) return null;
+    // v1.6.114 GEMELDET: "Rundenzeiten im virtuellen Fahren wurden oft nicht gezaehlt". Rennen der App mit dem
+    // virtuellen Auto gingen als echte Streckenzeit mit vf-Fahrgefuehl hinaus; der Server lehnte sie ab ("unbekanntes
+    // Fahrgefuehl"). Jetzt in die virtuellen Listen, lokal und online (fahrt 'virtuell'), wie die eigene virtuelle Fahrt.
+    if (lauf.virtuell && typeof skVirtuellFahrtEnde === 'function') {
+      const vkey = skSchluessel(tiles);
+      return skVirtuellFahrtEnde({ key: vkey, name: skStreckenName(vkey), runden, fahrgefuehl: lauf.fahrgefuehl, auto: lauf.auto, minMs });
+    }
     const o = chOnline();
     const teilen = skSyncAn() && !!o.url;
     const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '',
@@ -71164,7 +71313,9 @@
     const uebs = cfg.gears[gang] ? cfg.gears[gang].ratio / Math.max(0.01, cfg.ratioRef) : 1;
     const whineHz = 140 + 1850 * vAnteil * Math.min(2.2, uebs);
     // Leise: es soll UNTER dem Motor liegen und nicht neben ihm.
-    const whineGain = vAnteil > 0.03 ? 0.028 * (0.4 + 0.6 * load) : 0;
+    // v1.6.114 GEMELDET: "beim Motorsound ist ein nerviges Pfeifen, bitte entfernen". Das Getriebesingen (Saegezahn bis
+    // ~4 kHz, mit dem Tempo) ist in der virtuellen Fahrt aus; beim echten Fahren bleibt es (Optionen > Ton > Extras).
+    const whineGain = (vAnteil > 0.03 && !(typeof vfAktiv === 'function' && vfAktiv())) ? 0.028 * (0.4 + 0.6 * load) : 0;
 
     // 6. Der Lader. Ein Ladedruck baut sich AUF und faellt nicht mit dem Gas zusammen -
     //    genau diese Verzoegerung ist das Turboloch, und ohne sie klingt es nach Sirene.
@@ -71344,9 +71495,9 @@
     // ueber der Schwelle - das Quietschen waere ein Dauergeraeusch, kein Signal. Darum ist es im
     // Drift komplett aus (kein Ton, kein Rumpeln).
     const vfDriftJetzt = vfAktivJetzt && typeof vfHandling === 'function' && vfHandling() === 'drift';
-    const vfNutzung = (vfAktivJetzt && !vfDriftJetzt && pst) ? (pst.vfNutzung || 0) : -1;
-    if (vfNutzung >= 0) setTyreSqueal(tyreVfNutzung(vfNutzung, now), TYRE_SQUEAL_VF.start, TYRE_SQUEAL_VF.voll);
-    else if (vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
+    // v1.6.114 BESTELLT: "im virtuellen Fahren komplett das Reifenquietschen ausschalten" - in jedem Fahrgefuehl,
+    // auch kein Quietsch-Rumpeln. (vfDriftJetzt bleibt fuer die Lesbarkeit der Geschichte stehen.)
+    if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
     else { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(Math.max(pst.latUse || 0, pacQuietsch)); }
     // Neben der Bahn: nur auf der Bahn messbar (Schiene meldet 0xff), lauter mit dem Tempo.
     const neben = typeof trackMode !== 'undefined' && trackMode === 'on'
@@ -113417,6 +113568,97 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!(VF_AR_LICHT.emis < 1 && VF_AR_LICHT.gross < 1 && VF_AR_LICHT.staerke < 1 && VF_AR_LICHT.kegel < 1)) f.push('AR-Licht nicht gedaempft');
     if (vfModellZeichnen.toString().indexOf('VF_AR_LICHT') < 0) f.push('vfModellZeichnen ohne AR-Licht');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'still sd ' + sd.toFixed(3) + ' px, Bewegung ' + lag.toFixed(1) + ' px hinterher, Bild wartet auf die Antwort, Lichter gedaempft' };
+  });
+  stAdd('Virtuell v1.6.114: Restluecke einer geschlossenen Bahn gleichmaessig verteilt (virtuell und Editor), offene Bahn bleibt offen', () => {
+    const f = [];
+    const tiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2@270').tiles;
+    const roh = trackCenterline(tiles), pts = trackGeschlossen(roh), nrm = trackNormals(pts);
+    const s0 = trackSchluss(roh);
+    if (!s0.closed) f.push('Teststrecke gilt nicht als geschlossen');
+    const e = pts[pts.length - 1], a = pts[0];
+    if (Math.hypot(e.x - a.x, e.y - a.y) > 1e-6) f.push('Luecke bleibt ' + Math.hypot(e.x - a.x, e.y - a.y).toFixed(4));
+    const sch = trackSchluss(pts);
+    if (Math.abs(sch.winkel) > 0.5) f.push('Knick bleibt ' + sch.winkel.toFixed(2) + ' Grad');
+    let maxVers = 0;
+    for (let i = 0; i < pts.length; i++) maxVers = Math.max(maxVers, Math.hypot(pts[i].x - roh[i].x, pts[i].y - roh[i].y));
+    let ausd = 0;
+    for (const q of roh) ausd = Math.max(ausd, Math.hypot(q.x - roh[0].x, q.y - roh[0].y));
+    if (maxVers > ausd * 0.04) f.push('verschiebt zu viel: ' + maxVers.toFixed(2) + ' bei Ausdehnung ' + ausd.toFixed(0));
+    // Offene Bahn bleibt offen.
+    const offen = codeToTrack('SG3HG4HG').tiles, ro = trackCenterline(offen);
+    if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
+  });
+  stAdd('Virtuell v1.6.114: X am Startbildschirm loest keine Box aus, virtuell ohne Knockout/Derby, Reset-Knopf, Ergebnis-Tabelle', () => {
+    const f = [];
+    // 1. Renntypen im Modus Virtuell.
+    const merkModus = localStorage.getItem(FAHR_MODUS_STORE);
+    try {
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      if (renntypErlaubt('knockout') || renntypErlaubt('derby')) f.push('Knockout/Derby virtuell erlaubt');
+      if (!renntypErlaubt('laps') || !renntypErlaubt('bestzeit') || !renntypErlaubt('practice')) f.push('Runden/Time Attack/Training virtuell gesperrt');
+      localStorage.setItem(FAHR_MODUS_STORE, 'echt');
+      if (renntypErlaubt('knockout') !== true) f.push('echt: Knockout gesperrt');
+    } finally { if (merkModus === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkModus); }
+    // 2. X-Taste: nur ein Druck, der in der bereiten Fahrt begann, gilt als "Box".
+    const merk = { schicht: VF.schicht, laedt: VF.laedt, ampel: VF.ampel, pad: Object.assign({}, vfFlagPad) };
+    const g = $('race-gridscreen'), gMerk = g ? g.hidden : true;
+    let box = 0;
+    try {
+      const d = document.createElement('div');
+      d.innerHTML = '<button data-vf="box"></button><button data-vf="flag"></button>';
+      d.querySelector('[data-vf="box"]').onclick = () => { box++; };
+      VF.schicht = d; VF.laedt = false; VF.ampel = false; if (g) g.hidden = true;
+      vfFlagTaste(true); vfFlagTaste(false);                       // schon gedrueckt beim Start der Fahrt
+      if (box) f.push('Druck vom Startbildschirm loest Box aus');
+      vfFlagTaste(true); vfFlagTaste(false);                       // neuer Tipp
+      if (box !== 1) f.push('Tipp in der Fahrt ohne Box (' + box + ')');
+      if (g) { g.hidden = false; vfFlagTaste(true); g.hidden = true; vfFlagTaste(false); }
+      if (box !== 1) f.push('Druck auf dem Startbildschirm loest Box aus');
+      VF.laedt = true; vfFlagTaste(true); VF.laedt = false; vfFlagTaste(false);
+      if (box !== 1) f.push('Druck beim Laden loest Box aus');
+    } finally { VF.schicht = merk.schicht; VF.laedt = merk.laedt; VF.ampel = merk.ampel; Object.assign(vfFlagPad, merk.pad); if (g) g.hidden = gMerk; }
+    // 3. Knopf "Automatisch zuruecksetzen" in der Fahrt, derselbe Schalter wie in den Optionen.
+    const merkZ = localStorage.getItem(VF_ZURUECK_STORE);
+    try {
+      localStorage.removeItem(VF_ZURUECK_STORE);
+      if (vfKnopfLeisteHtml().indexOf('data-vf="autoreset"') < 0 || vfKnopfLeisteHtml().indexOf('aria-pressed="true"') < 0) f.push('Knopf fehlt oder steht nicht auf An');
+      vfAutoResetUmschalten(null);
+      if (vfZuruecksetzenAn()) f.push('Knopf schaltet nicht aus');
+      vfAutoResetUmschalten(null);
+      if (!vfZuruecksetzenAn()) f.push('Knopf schaltet nicht wieder an');
+    } finally { if (merkZ === null) localStorage.removeItem(VF_ZURUECK_STORE); else localStorage.setItem(VF_ZURUECK_STORE, merkZ); }
+    // 4. Ergebnis eines eigenen Rennens der virtuellen Fahrt.
+    const h = vfErgebnisHtml({ runden: [61000, 55500, 58250], modus: 'laps', zeitS: 175, auto: 'Testauto', strecke: 'Teststrecke', titel: 'x' });
+    if ((h.match(/vf-erg-beste/g) || []).length !== 1 || h.indexOf(vfZeitAcc(55500, 3)) < 0 || h.indexOf('Testauto') < 0) f.push('Ergebnis-Tabelle: ' + h.slice(0, 80));
+    // 5. Kein Reifenquietschen und kein Getriebesingen in der virtuellen Fahrt (Code-Pruefung, Ton laeuft hier nicht).
+    if (updateEngineSound.toString().indexOf('if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }') < 0) f.push('Quietschen virtuell nicht aus');
+    if (extrasWerte.toString().indexOf("!(typeof vfAktiv === 'function' && vfAktiv())") < 0) f.push('Getriebesingen virtuell nicht aus');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'X vom Startbildschirm/Laden zaehlt nicht, Tipp in der Fahrt = Box; Knockout/Derby nur echt; Reset-Knopf; Ergebnis mit Bestzeit' };
+  });
+  stAdd('Online v1.6.114: Rennen mit dem virtuellen Auto gehen in die virtuellen Listen (nicht als echte Zeit mit vf-Fahrgefuehl)', () => {
+    const f = [];
+    const m = stSkMerken();
+    const vMerk = localStorage.getItem(SK_V_STORE);
+    try {
+      const st = stSkStrecke();
+      chAusgangSenden = () => {};
+      localStorage.setItem(CH_AUSGANG, '[]');
+      localStorage.removeItem(SK_STORE); localStorage.removeItem(SK_V_STORE);
+      const ms = Math.round(st.minMs * 1.5);
+      const lauf = { tiles: st.tiles, runden: [{ ms, gelesen: st.gelesen, ungueltig: false }], virtuell: true, fahrgefuehl: 'vf-gt3', auto: 'Testauto' };
+      const r = skAuswerten(lauf);
+      if (!r) f.push('keine Wertung');
+      else {
+        const v = skVLokalAlle()[r.key], e = skLokalAlle()[r.key];
+        if (!Array.isArray(v) || v.length !== 1) f.push('nicht in den virtuellen Zeiten');
+        if (Array.isArray(e) && e.length) f.push('auch bei den echten Zeiten');
+        if (v && v[0] && v[0].fahrgefuehl !== 'vf-gt3') f.push('Fahrgefuehl ' + (v[0] && v[0].fahrgefuehl));
+      }
+      // Ein echtes Rennen bleibt echt, auch mit dem Challenges-Schalter auf Virtuell.
+      if (/^vf-/.test(skFgAktuell()) && !vfAktiv()) f.push('echtes Rennen mit vf-Fahrgefuehl');
+    } finally { stSkZurueck(m); if (vMerk === null) localStorage.removeItem(SK_V_STORE); else localStorage.setItem(SK_V_STORE, vMerk); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuelles Rennen -> virtuelle Liste mit vf-Fahrgefuehl, echte Liste unberuehrt' };
   });
   stAdd('Virtuell v1.6.77: Marker-AR waehlt die Neigung mit Normale nach oben, haelt sie ueber Aussetzer, kommt aus einer falschen Wahl heraus', () => {
     const f = [];

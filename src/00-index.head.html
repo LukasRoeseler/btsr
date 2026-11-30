@@ -4039,6 +4039,15 @@
   .vf-mk-diag { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 3.2em); z-index: 6;
     max-width: 70vw; padding: .25em .5em; border-radius: 6px; background: rgba(0,0,0,.6); color: #9f9; font: 11px/1.3 monospace; pointer-events: none; }
   .vf-mk-punkt { position: absolute; z-index: 6; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #2f2; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+  .vf-ikon[data-vf="autoreset"][aria-pressed="false"] { opacity: .5; }
+  .vf-ergebnis { text-align: left; }
+  .vf-erg-kopf { margin-bottom: 6px; }
+  .vf-erg-werte { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .vf-erg-werte span { display: flex; flex-direction: column; font-size: 12px; opacity: .85; }
+  .vf-erg-werte b { font-size: 18px; opacity: 1; }
+  .vf-erg-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .vf-erg-tab th, .vf-erg-tab td { padding: 2px 12px 2px 0; text-align: left; }
+  .vf-erg-beste td { color: #b388ff; font-weight: 700; }
   .vf-mk-leiste { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 22%; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
   .vf-mk-leiste > * { padding: .45em .8em; border-radius: 8px; background: rgba(8,10,14,.72); color: #fff; border: 1px solid var(--vf-linie);
     font: inherit; font-size: calc(var(--vf-s) * .7); text-decoration: none; text-align: center; cursor: pointer; }
@@ -7345,8 +7354,12 @@
       <ul class="dank-liste">
         <li><span class="dank-wer" data-i18n-skip>Luuke42</span>
           <span class="dank-rolle">Autor und Hauptentwickler von OmegaSim &ndash; die gesamte App: Programm, Fahrphysik, Sounds, Men&uuml;, Strecken, Selbsttest. Auch das Safety Car selbst (die urspr&uuml;ngliche Variante &bdquo;Fahrbahn&ldquo;: f&auml;hrt beim Start die erste Runde mit und h&auml;lt nach Gelb rechts an Start/Ziel).</span></li>
+        <li><span class="dank-wer" data-i18n-skip>Gnen54</span>
+          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Playdater1974 (Bambi007)</span>
           <span class="dank-rolle">Zwei zus&auml;tzliche Parkmodi f&uuml;r das Safety Car: &bdquo;Fahrbahn, wartet bis Gelb&ldquo; (f&auml;hrt beim Start nicht mit) und &bdquo;Neben der Strecke von Hand&ldquo; (wartet neben der Strecke, kehrt nach Gelb zum Startpunkt zur&uuml;ck und verl&auml;sst die Bahn). Dazu die einstellbare Ausfahrt mit den Reglern und die Grenze, dass Folgeautos nie schneller sind als das Safety Car. Sp&auml;ter die robustere Ausfahrt (klappt auch, wenn der Kachelz&auml;hler die Ausfahrtkachel &uuml;berspringt) und der Regler &bdquo;Rand-Vorlauf&ldquo;, damit die Randfahrt fr&uuml;her beginnt als das Abbremsen. Au&szlig;erdem den experimentellen &bdquo;NPC: R&uuml;ckweg mit Lenkung&ldquo; (h&auml;ngt ein NPC fest, setzt er kurz zur&uuml;ck und lenkt zur Innenseite der Kurve). Gebaut und am Tisch getestet.</span></li>
+        <li><span class="dank-wer" data-i18n-skip>Mo Kamit</span>
+          <span class="dank-rolle">Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht &#8222;Mokamit&#8220; (Digital Dash), die KI-Pers&#246;nlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.</span></li>
       </ul>
       <h3>Danksagungen</h3>
       <p class="muted">Dieses Projekt steckt voller Dinge, die jemand anders herausgefunden, ausprobiert oder geduldig zur&uuml;ckgemeldet hat. Namentlich:</p>
@@ -7357,8 +7370,6 @@
           <span class="muted">F&uuml;rs Teilen seines Wissens zu den Bluetooth-Protokollen.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Carrera Hybrid Players Discord</span>
           <span class="muted">Den Testern dort, f&uuml;r R&uuml;ckmeldungen aus echten Rennen, die keine Simulation liefert.</span></li>
-        <li><span class="dank-wer" data-i18n-skip>gnen54</span>
-          <span class="muted">F&uuml;r das Finden und Berichten zahlreicher Bugs.</span></li>
       </ul>
 
       <!-- BESTELLT: "in credits schreiben, dass manche der Bilder mit KI (Gemini Flash)
@@ -7391,6 +7402,8 @@
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
+      <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
@@ -7422,6 +7435,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.6</span></b></p>
       <ul class="muted" id="patchnotes-16" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell fahren: Nach einem Rennen bleibt die Ergebnis&#252;bersicht wie beim echten Fahren offen, Options/Zur&#252;ck f&#252;hrt von dort nach FAHREN (nicht mehr ins echte Cockpit); eigene Rennen der virtuellen Fahrt zeigen ein Ergebnis mit Rundenzeiten. X auf dem Startbildschirm l&#246;st keinen Boxenstopp mehr aus (es z&#228;hlt nur ein Druck, der in der laufenden Fahrt beginnt). Kein Reifenquietschen und kein Getriebesingen (Pfeifen) mehr im virtuellen Fahren. NPC Knockout und Demolition Derby sind im Modus Virtuell ausgeblendet. Neuer Knopf in der Fahrt: automatisches Zur&#252;cksetzen neben der Bahn an/aus. Rundenzeiten aus Rennen mit dem virtuellen Auto landen jetzt in den virtuellen Listen (vorher lehnte der Server sie ab); das Apps Script muss daf&#252;r neu bereitgestellt werden. Geschlossene Strecken haben an Start/Ziel keine sichtbare L&#252;cke mehr (virtuell und im Editor). Credits: Gnen54 und Mo Kamit bei den Codern, Porsche 992 GT3 R mit Lizenz.</li>
         <li>Virtuell fahren: sechs neue Autos aus Speed Dreams (Free Art License 1.3, beim Kongei KK8S mit CC-BY f&uuml;r das Originalmodell) in der Garage, umgewandelt mit tools/sd_auto.py: Morley R900 (7,0 l V8), Vortex GT (3,2 l V6), Kongei KK8S (Koenigsegg CC8S, 4,7 l V8), Boxer 96 Carson Tuners Edition (Porsche 911 GT3, 3,6 l Boxer-6), FMC Centre RS1 (Ford Focus WRC, 2,0 l Reihen-4) und Saxxon Hatcho RS2 (2,0 l Reihen-4). Morley R900 und Kongei KK8S haben je zwei Alternativ-Lackierungen, der FMC Centre RS1 eine; w&auml;hlbar in der Farbwahl (&#8222;Lackfarbe&#8220;). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; die Vorschaubilder sind neu gezeichnet. Den Motorklang liefern die Aufnahmen der Autos aus Speed Dreams (sd_vortex, sd_kongei, sd_carson); der Morley R900 spielt sd_v8muscle (dieselbe Aufnahme), FMC Centre RS1 und Saxxon Hatcho RS2 den gerechneten Ford-Reihenmotor (capri_zakspeed).</li>
         <li>Virtuell fahren: ein neues Auto aus Speed Dreams (Free Art License 1.3) in der Garage, umgewandelt mit tools/sd_auto.py: der Archer R-9 (Aston Martin DBR9, 6,0 l V12). Er hat elf Alternativ-Lackierungen aus Speed Dreams, die in der Garage in der Farbwahl (&#8222;Lackfarbe&#8220;) mit den Pfeilen w&auml;hlbar sind (die Lackierung ersetzt die Karosserietextur; Farbe und Lackierung schlie&szlig;en sich gegenseitig aus). Fahrdaten, Federn, Reifen und Lichter kommen aus der .xml; das Vorschaubild ist neu gezeichnet. Den Motorklang liefert die V12-Aufnahme des Autos aus Speed Dreams (statt des Ersatzmotors).</li>
         <li>Virtuell fahren: Tank und Reifen sind zu Rennbeginn immer voll bzw. frisch &#8211; im virtuellen Fahren geht es ums Fahren, nicht um Sprit- und Reifenmanagement (bei jedem Start werden Tank und Reifen zur&#252;ckgesetzt). Das Reifenquietschen ist im Fahrgef&#252;hl Drift aus. Umf&#228;rben f&#228;rbt jetzt nur noch die Karosserie: Auspuff, Scheinwerfer, R&#252;cklichter, K&#252;hlergrill, Scheibenwischer und Motor bleiben unver&#228;ndert. Neue Kamera &#8222;Fahrer am Rand (Zoom)&#8220; (WIP, Kamera-Knopf oder R3): dieselbe Position wie &#8222;Fahrer am Rand&#8220;, aber mit deutlich engerem Sichtfeld. Die TV-Kamera f&#228;hrt jetzt wie bei librecorsa.org als Dolly die Strecke entlang, der Blick eilt dem Auto voraus (Vorhalt), und das Sichtfeld ist ein Tele-Objektiv, das das Auto etwa gleich gro&#223; h&#228;lt.</li>

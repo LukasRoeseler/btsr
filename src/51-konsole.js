@@ -343,6 +343,7 @@
     try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); } catch (e) { /* egal */ }
     konsoleFahrenZeichnen();
     if (typeof chFahrtGewechselt === 'function') chFahrtGewechselt();   // v1.6.56: Challenges zeigen die Zeiten des Modus
+    if (typeof renntypenFiltern === 'function') renntypenFiltern();     // v1.6.114: virtuell ohne Knockout und Derby
   }
   // Garage im passenden Modus oeffnen: virtuell mit den Optionen der virtuellen Fahrt rechts.
   // v1.6.32: im Modus Virtuell die eigenstaendige virtuelle Garage (#tab-vgarage, 60d-virtuell.js).
@@ -697,6 +698,14 @@
     else konsoleZeige('fahren');
   }
   function konsoleInsCockpit(merken) {
+    // v1.6.114 GEMELDET: im Modus Virtuell fuehrte Options aus den Menues ins leere echte Cockpit. Ohne Fahrt, Rennen
+    // oder wartendes Ergebnis geht es dort nach FAHREN (Losfahren startet die virtuelle Fahrt).
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && !kRennenLaeuft()
+        && !(typeof vfAktiv === 'function' && vfAktiv())) {
+      if (kAktiverTab() !== 'fahren') konsoleZeige('fahren');
+      else if (typeof showHudToast === 'function') showHudToast(t('Im Modus Virtuell startet „Losfahren“ die Fahrt.'));
+      return;
+    }
     if (merken) {
       const offen = document.querySelector('.tabpage.active .subpage.on');
       kMenueRueck = { tab: kAktiverTab(), sub: offen ? offen.id.replace(/^sub-/, '') : '' };
