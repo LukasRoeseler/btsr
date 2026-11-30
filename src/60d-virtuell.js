@@ -2117,11 +2117,12 @@
   // aus, qualität (nicht performance)". Ohne eigene Wahl gilt Quality; die Bildraten-Wache (vfWacheMessen) schaltet auf
   // schwachen Geraeten Effekte ab. Wer Performance gewaehlt hat, behaelt es.
   const VF_GRAFIK_STORE = 'omegasim-vf-grafik';
-  const VF_GRAFIK_MODI = [{ id: 'perf', name: 'Performance' }, { id: 'qual', name: 'Quality' }];
+  // v1.7.17: dazu Ultra (WIP, 60g-ultra.js) - Quality plus Rauch-Sprites, Reifenspuren und mehr Aufloesung.
+  const VF_GRAFIK_MODI = [{ id: 'perf', name: 'Performance' }, { id: 'qual', name: 'Quality' }, { id: 'ultra', name: 'Ultra (WIP)' }];
   function vfGrafik() {
-    try { const v = localStorage.getItem(VF_GRAFIK_STORE); return v === 'perf' ? 'perf' : 'qual'; } catch (e) { return 'qual'; }
+    try { const v = localStorage.getItem(VF_GRAFIK_STORE); return v === 'perf' ? 'perf' : v === 'ultra' ? 'ultra' : 'qual'; } catch (e) { return 'qual'; }
   }
-  function vfGrafikQual() { return vfGrafik() === 'qual'; }
+  function vfGrafikQual() { return vfGrafik() !== 'perf'; }
   function vfGrafikSetzen(id) {
     try { localStorage.setItem(VF_GRAFIK_STORE, id); } catch (e) { /* egal */ }
   }
@@ -2921,7 +2922,7 @@
   // ab 4x ein noch feineres (320). 'auto' = 1x in Performance, 1,5x in Quality.
   const VF_RAUCH_STORE = 'omegasim-vf-rauch', VF_RAUCH_STUFEN = ['auto', 1, 1.5, 2, 4, 8];
   function vfRauchStufeWahl() { try { const v = localStorage.getItem(VF_RAUCH_STORE); if (v === null || v === 'auto') return 'auto'; const n = +v; return VF_RAUCH_STUFEN.indexOf(n) >= 0 ? n : 'auto'; } catch (e) { return 'auto'; } }
-  function vfRauchStufe() { const w = vfRauchStufeWahl(); return w === 'auto' ? (VF.grafik ? 1.5 : 1) : w; }
+  function vfRauchStufe() { const w = vfRauchStufeWahl(); return w === 'auto' ? (VF.ultra ? 2 : VF.grafik ? 1.5 : 1) : w; }
   function vfRauchHitze(H, schlupf, vMs, dt) {
     const arbeit = Math.min(1.2, Math.max(0, (Math.abs(schlupf) - 0.08) / 0.35) * Math.min(1, vMs / 15));
     const tau = arbeit > H ? 3 : 6;
@@ -2949,7 +2950,8 @@
       R.push({ x: VF.x - fx * hinten + rx * quer, y: 0.6, z: VF.y - fz * hinten + rz * quer, t: 0,
         leben: 1.2 + 0.9 * H + Math.random() * 0.4, steig: 1.2 + Math.random() * 0.8,
         vx: -fx * 1.5 + (Math.random() - 0.5) * 1.2, vz: -fz * 1.5 + (Math.random() - 0.5) * 1.2,
-        s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3 });
+        s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 3 });   // v1.7.17: Drehung der Ultra-Sprites
     }
   }
   // Ein Ikosaeder mit Radius 1, Flaechen grau abgestuft (oben heller), 6 Zahlen je Ecke wie die Farbmodelle.
@@ -4408,6 +4410,7 @@
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
+    vfUltraSpurenSchritt();   // v1.7.17
     const physMs = performance.now() - tPhys0;
     const lenk = VF.lenkIst;
     // Geist: jede Runde wird von Linie zu Linie aufgezeichnet; die beste faehrt als Kopie mit (vfGeistRunde).
@@ -4895,6 +4898,7 @@
       zeichne(VF.boxStriche, VF_EINS);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    vfUltraSpurenMalen(gl, L);   // v1.7.17: Reifenspuren (Ultra)
     // v1.5: Baeume (nur auf Rasen), vor den Autos. v1.6.60: in AR keine (die echte Umgebung ist zu sehen).
     if (VF.ar || VF.marker) { /* ohne Baeume */ }
     else if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
@@ -4931,8 +4935,8 @@
       zeichne(VF.auto, vfLage(VF.x, VF.y, VF.h));
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    // v1.6.27: Drift-Rauch (halbdurchsichtig, schreibt keine Tiefe), mit dem Farbprogramm.
-    if (VF.rauch && VF.rauch.length) {
+    // v1.6.27: Drift-Rauch (halbdurchsichtig, schreibt keine Tiefe), mit dem Farbprogramm. v1.7.17: in Ultra als Sprites.
+    if (VF.rauch && VF.rauch.length && !vfUltraRauchMalen(gl, pv, blick, auge)) {
       gl.useProgram(VF.prog);
       if (!VF.rauchPuffer) VF.rauchPuffer = vfRauchPufferBauen(gl);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -4968,7 +4972,7 @@
     // Handy (Touch): hoechstens 1,25-fache Aufloesung - die Pixelzahl ist auf dem Handy der teuerste Teil.
     // Quality (v1.3.113) darf mehr Pixel: bis 1,5 auf Touch, bis 2 auf Desktop.
     const qPix = VF.grafik && vfWacheStufe() < 2;   // v1.5: die Bildraten-Wache nimmt ab Stufe 2 die Quality-Aufloesung
-    const dpr = Math.min(navigator.maxTouchPoints > 0 ? (qPix ? 1.5 : 1.25) : (qPix ? 2 : 1.5), window.devicePixelRatio || 1);
+    const dpr = Math.min(navigator.maxTouchPoints > 0 ? (vfUltraAn() ? 2 : qPix ? 1.5 : 1.25) : (qPix ? 2 : 1.5), window.devicePixelRatio || 1);   // v1.7.17: Ultra bis 2x
     const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
@@ -6778,6 +6782,7 @@
     gl.enable(gl.DEPTH_TEST);
     VF.gl = gl; VF.cv = cv; VF.schicht = schicht; VF.hud = schicht.querySelector('.vf-hud');
     VF.grafik = vfGrafikQual();   // v1.3.113: einmal je Fahrt, damit kein localStorage je Bild
+    VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined;   // v1.7.17 (neuer Grafikkontext je Fahrt)
     VF.wache = null; VF.letztRoh = 0;   // v1.5: Bildraten-Wache je Fahrt neu
     VF.tz = vfTageszeit();              // v1.5: Tageszeit je Fahrt einmal
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
@@ -7222,8 +7227,10 @@
     // Grafik: Performance (wie bisher, fuer schwache Handys) oder Quality (Schatten, Tonemapping,
     // besseres Licht, Vignette).
     const gId = vfGrafik();
-    const gWahl = () => { vfGrafikSetzen(gId === 'perf' ? 'qual' : 'perf'); vfGarageNeu(); };
-    const grafikZeile = garWertZeile(t('Grafik'), t(vfGrafik() === 'perf' ? 'Performance' : 'Quality'), gWahl, gWahl);
+    // v1.7.17: drei Stufen, Performance - Quality - Ultra.
+    const gI = Math.max(0, VF_GRAFIK_MODI.findIndex((m) => m.id === gId));
+    const gWahl = (dd) => { vfGrafikSetzen(VF_GRAFIK_MODI[(gI + dd + VF_GRAFIK_MODI.length) % VF_GRAFIK_MODI.length].id); vfGarageNeu(); };
+    const grafikZeile = garWertZeile(t('Grafik'), t(VF_GRAFIK_MODI[gI].name), () => gWahl(-1), () => gWahl(1));
     grafikZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
     rechts.appendChild(grafikZeile);
     // v1.6.52 BESTELLT: "Reifenwahl einbauen, damit ich bei Regen fahren kann". Dieselbe Mischung wie beim echten Fahren (tyres,

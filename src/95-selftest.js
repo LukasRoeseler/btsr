@@ -14849,6 +14849,41 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
   });
+  stAdd('Grafik v1.7.17: Ultra (Quality plus Rauch-Sprites, Reifenspuren, mehr Aufloesung), Wache nimmt es zuerst', () => {
+    const f = [];
+    const merk = localStorage.getItem(VF_GRAFIK_STORE), merkVF = { ultra: VF.ultra, wache: VF.wache, spuren: VF.spuren, x: VF.x, y: VF.y, h: VF.h, dyn: VF.dyn, dp: VF.dp, sl: VF.spurLetzt, hub: VF.hubschrauber, ar: VF.ar, mk: VF.marker };
+    try {
+      if (VF_GRAFIK_MODI.map((m) => m.id).join(',') !== 'perf,qual,ultra') f.push('Modi ' + VF_GRAFIK_MODI.map((m) => m.id));
+      vfGrafikSetzen('ultra');
+      if (vfGrafik() !== 'ultra' || !vfGrafikQual() || !vfGrafikUltra()) f.push('Ultra ist nicht auch Quality');
+      vfGrafikSetzen('perf');
+      if (vfGrafikQual() || vfGrafikUltra()) f.push('Performance');
+      // Reifenspuren: rutschend wachsen sie, still nicht; der Ringpuffer laeuft nicht ueber.
+      VF.ultra = true; VF.wache = { stufe: 0 }; VF.spuren = null; VF.spurLetzt = null; VF.hubschrauber = false; VF.ar = null; VF.marker = null;
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.dp = { vx: 15, vy: 6, r: 0, w: 15 }; VF.dyn = { aH: 0.3 };
+      for (let k = 0; k < 10; k++) { VF.x += 0.5; vfUltraSpurenSchritt(); }
+      if (!VF.spuren || VF.spuren.n !== 18) f.push('Spuren nach 10 Schritten: ' + (VF.spuren && VF.spuren.n));
+      const n0 = VF.spuren ? VF.spuren.n : 0;
+      VF.dp = { vx: 15, vy: 0, r: 0, w: 15 }; VF.dyn = { aH: 0.01 };
+      for (let k = 0; k < 5; k++) { VF.x += 0.5; vfUltraSpurenSchritt(); }
+      if (VF.spuren.n !== n0) f.push('Spuren ohne Rutschen');
+      VF.dp = { vx: 15, vy: 6, r: 0, w: 15 }; VF.dyn = { aH: 0.3 };
+      for (let k = 0; k < VF_SPUR_MAX; k++) { VF.x += 0.3; vfUltraSpurenSchritt(); }
+      if (VF.spuren.n !== VF_SPUR_MAX || VF.spuren.i >= VF_SPUR_MAX) f.push('Ringpuffer ' + VF.spuren.n + '/' + VF.spuren.i);
+      // Wache Stufe 1: Ultra-Zugaben aus.
+      VF.wache = { stufe: 1 };
+      if (vfUltraAn()) f.push('Wache nimmt Ultra nicht weg');
+      // Sprite-Programm baut.
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl && !vfUltraRauchProg(gl)) f.push('Rauch-Programm baut nicht');
+      if (vfSzeneMalen.toString().indexOf('vfUltraRauchMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraSpurenMalen(') < 0) f.push('nicht in der Szene');
+    } finally {
+      if (merk === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, merk);
+      Object.assign(VF, { ultra: merkVF.ultra, wache: merkVF.wache, spuren: merkVF.spuren, x: merkVF.x, y: merkVF.y, h: merkVF.h, dyn: merkVF.dyn, dp: merkVF.dp, spurLetzt: merkVF.sl, hubschrauber: merkVF.hub, ar: merkVF.ar, marker: merkVF.mk });
+    }
+    if (!I18N_EN['Ultra (WIP)'] || !I18N_ES['Ultra (WIP)']) f.push('Uebersetzung Ultra');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Stufen, Spuren beim Rutschen im Ringpuffer, Wache nimmt Ultra zuerst, Sprite-Programm baut' };
+  });
   stAdd('AR v1.7.15: Kreisel dreht die Lage bis jetzt weiter, Querformat-Achsen, mehrere Marker (Lage aus der Strecke, gelernt), Marker-Satz', async () => {
     const f = [];
     const merkP = vfMkGyro.proben, merkLs = [VF_MK_ANZAHL_STORE, VF_MK_KREISEL_STORE].map((k) => [k, localStorage.getItem(k)]);
