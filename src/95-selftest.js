@@ -14714,7 +14714,7 @@
     if (vfModellZeichnen.toString().indexOf('VF_AR_LICHT') < 0) f.push('vfModellZeichnen ohne AR-Licht');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'still sd ' + sd.toFixed(3) + ' px, Bewegung ' + lag.toFixed(1) + ' px hinterher, Bild wartet auf die Antwort, Lichter gedaempft' };
   });
-  stAdd('Virtuell v1.6.114: Restluecke einer geschlossenen Bahn gleichmaessig verteilt (virtuell und Editor), offene Bahn bleibt offen', () => {
+  stAdd('Virtuell v1.6.114: Restluecke einer geschlossenen Bahn gleichmaessig verteilt (nur 3D), offene Bahn bleibt offen; Knopfleiste in Ruhe klickbar', () => {
     const f = [];
     const tiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2@270').tiles;
     const roh = trackCenterline(tiles), pts = trackGeschlossen(roh), nrm = trackNormals(pts);
@@ -14732,12 +14732,18 @@
     // Offene Bahn bleibt offen.
     const offen = codeToTrack('SG3HG4HG').tiles, ro = trackCenterline(offen);
     if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
+    // v1.7.10: Editor/Ladebild zeichnen die rohe Mittellinie (Haarnadel-Formen), die Knopfleiste bleibt in Ruhe klickbar.
+    if (renderTrackPreview.toString().indexOf('trackGeschlossen(trackCenterline') >= 0) f.push('Editor verteilt die Luecke (Haarnadel kaputt)');
+    { const d = document.createElement('div'); d.className = 'vf-knoepfe vf-knoepfe-ruht'; document.body.appendChild(d);
+      const pe = getComputedStyle(d).pointerEvents, op = +getComputedStyle(d).opacity; d.remove();
+      if (pe === 'none' || !(op > 0.1)) f.push('Knopfleiste in Ruhe nicht klickbar/sichtbar'); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
   });
   stAdd('Fahren v1.7.8: Meisterschaft und Karriere als graue Knoepfe in der Rennoptionen-Kachel, unten links Tutorial (echt/virtuell), virtuell 3 NPCs', () => {
     const f = [];
     const r = $('fa-renn'), m = $('fa-meister'), k = $('fa-karriere'), tu = $('fa-profil');
     if (!m || !k || !r.contains(m) || !r.contains(k) || !m.classList.contains('k-knopf') || !k.classList.contains('k-knopf')) f.push('Knoepfe fehlen in der Kachel');
+    if (!$('fa-rennopt') || !r.contains($('fa-rennopt'))) f.push('Knopf Rennoptionen fehlt');
     if (!tu || tu.querySelector('.k-kk').textContent.indexOf(t('Tutorial')) < 0) f.push('Kachel unten links heisst nicht Tutorial');
     if (!Array.isArray(K_VIRTUELL) || K_VIRTUELL.length < 5) f.push('virtuelles Tutorial fehlt');
     K_VIRTUELL.forEach((s) => { if (!I18N_EN[s.titel] || !I18N_EN[s.text] || !I18N_ES[s.text]) f.push('Uebersetzung fehlt: ' + s.titel); });
@@ -14746,7 +14752,7 @@
     if (meisterEventStarten.toString().indexOf('vfNpcFest = 3') < 0) f.push('Meisterschaft ohne 3 NPCs');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Knoepfe Meisterschaft/Karriere in Rennoptionen, Tutorial unten links, ' + K_VIRTUELL.length + ' Schritte virtuell, 3 NPCs' };
   });
-  stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, rutschiger und staerkerer Gyro, Brushless-Ton statt Motor, Drift-Regeln gelten', () => {
+  stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, flache Reifenkurve, kraeftiges Gegenlenken, flott (v1.7.10), weicher Brushless-Ton, ohne Tacho-Block', () => {
     const f = [];
     if (!VF_HANDLING_MODI.some((m) => m.id === 'rcdrift' && /RC DRIFT/.test(m.name))) f.push('nicht in der Liste');
     const merk = localStorage.getItem(VF_HANDLING_STORE);
@@ -14755,8 +14761,8 @@
       if (!vfIstDrift() || vfDriftAuto() !== VF_RCDRIFT_AUTO) f.push('nicht als Drift erkannt');
       const P = vfHandlingProfil(Object.assign({}, VF_GT3));
       if (P.lenkGrad !== 60) f.push('Einschlag ' + P.lenkGrad);
-      if (!(VF_RCDRIFT_AUTO.mu < VF_DRIFT_AUTO.mu) || VF_RCDRIFT_AUTO.gears.length !== 1) f.push('Reifen/Gaenge');
-      if (!(vfDriftHilfe().gyro > VF_DRIFT_GYRO_R * vfDriftGyro() - 1e-9)) f.push('Gyro nicht staerker');
+      if (!(VF_RCDRIFT_AUTO.B < VF_DRIFT_AUTO.B) || VF_RCDRIFT_AUTO.gears.length !== 1) f.push('Reifenkurve/Gaenge');   // v1.7.10: flachere Kurve, ein Gang
+      if (!(vfDriftHilfe().hilfe > VF_DRIFT_HILFE * vfDriftGyro() - 1e-9)) f.push('Gegenlenken nicht staerker');
       // Ein Gang: auch bei Vollgas und hohem Tempo bleibt Gang 0.
       const z = { vx: 5, vy: 0, r: 0, w: 5, ax: 0, d: 0, gear: 0, shift: 0 };
       for (let k = 0; k < 300; k++) vfDriftSchritt(z, { lenk: 0, gas: 1, bremse: 0, hand: false, hilfe: 0, gyro: 0, mu: 1 }, 0.02, VF_RCDRIFT_AUTO);
@@ -14764,6 +14770,16 @@
       if (!(z.vx > 20)) f.push('beschleunigt nicht: ' + z.vx.toFixed(1));
       if (updateEngineSound.toString().indexOf("vfHandling() === 'rcdrift'") < 0) f.push('Motorton nicht aus');
       if (typeof vfRcTon !== 'object' || typeof vfRcTon.update !== 'function') f.push('kein Brushless-Ton');
+      // v1.7.10: flotter (0 auf 30 m/s unter 7 s, Eindrehen ueber 1,2 rad/s), Ton tiefer, Tacho-Block aus.
+      { const z2 = { vx: 0.5, vy: 0, r: 0, w: 0.5, ax: 0, d: 0, gear: 0, shift: 0 }; let t30 = null;
+        for (let t = 0; t < 10 && t30 === null; t += 0.02) { vfDriftSchritt(z2, { lenk: 0, gas: 1, bremse: 0, hand: false, hilfe: 0, gyro: 0, mu: 1 }, 0.02, VF_RCDRIFT_AUTO); if (z2.vx >= 30) t30 = t; }
+        if (t30 === null || t30 > 7) f.push('traege: 0-30 ' + t30);
+        const y = { vx: 15, vy: 0, r: 0, w: 15, ax: 0, d: 0, gear: 0, shift: 0 };
+        for (let k = 0; k < 15; k++) vfDriftSchritt(y, { lenk: 1, gas: 0.6, bremse: 0, hand: false, hilfe: VF_RCDRIFT_HILFE, gyro: VF_RCDRIFT_GYRO_R, mu: 1 }, 0.02, VF_RCDRIFT_AUTO);
+        if (!(y.r > 1.2)) f.push('dreht traege ein: ' + y.r.toFixed(2)); }
+      if (vfRcTon.update.toString().indexOf('80 + 480') < 0 || /7800|pwm/.test(vfRcTon.init.toString())) f.push('Ton noch hoch/Pfeifen');
+      { const d = document.createElement('div'); d.className = 'vf-schicht vf-rcdrift'; d.innerHTML = '<div class="vf-acc-kern"></div>'; document.body.appendChild(d);
+        const aus = getComputedStyle(d.firstChild).display === 'none'; d.remove(); if (!aus) f.push('Tacho-Block sichtbar'); }
     } finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Gang, 60 Grad, Gyro staerker, Brushless-Ton; Handbremse/Sprit wie Drift' };
   });
@@ -14808,6 +14824,70 @@
       if (!z || !z.querySelector('.wip-tag') || !z.querySelector('.opt-label small')) f.push('Zeile in Optionen Virtuell fehlt');
     } finally { if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 6 %, Sanft: 30 % Ausschlag -> ' + (() => { try { localStorage.removeItem(VF_LENKKURVE_STORE); return vfTouchLenkwert(0.3).toFixed(2); } finally { if (merk !== null) localStorage.setItem(VF_LENKKURVE_STORE, merk); } })() + ', voll = voll, Neigen mit Kurve' };
+  });
+  stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund, rot, blau, weiss mit rotem Dach)', async () => {
+    const f = [];
+    const reg = (VF_LIVREES.p992gt3r || []).map(([id]) => id).join(',');
+    if (reg !== 'rot,blau,weiss') f.push('Register: ' + reg);
+    let j = null;
+    try { j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
+    if (j) {
+      const liv = j.livree || {};
+      if (liv.paint !== 'p992gt3r_ext_carpaint_inst.jpg') f.push('paint ' + liv.paint);
+      const ids = (liv.list || []).map((x) => x.id).join(',');
+      if (ids !== reg) f.push('auto.json list ' + ids);
+      for (const x of (liv.list || [])) {
+        try { const r = await fetch('img/autos/p992gt3r/' + x.tex, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(x.tex + ' ' + r.status); } catch (e) { f.push(x.tex + ' fehlt'); }
+      }
+    }
+    for (const n of ['Rot / Silber', 'Blau / Silber', 'Weiß / Rot']) {
+      if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  stAdd('Tutorial v1.7.10: Probefahrt im virtuellen Tutorial (fahren, lenken, Runde, Drift, Helikopter)', () => {
+    const f = [];
+    if (VF_TUT_SCHRITTE.map((x) => x.id).join(',') !== 'gas,lenk,runde,drift,heli') f.push('Schritte ' + VF_TUT_SCHRITTE.map((x) => x.id));
+    const leer = { kmh: 0, links: false, rechts: false, linie: false, drift: 0, tore: 0 };
+    const pr = (id, z) => VF_TUT_SCHRITTE.find((x) => x.id === id).fertig(Object.assign({}, leer, z));
+    if (pr('gas', { kmh: 30 }) || !pr('gas', { kmh: 61 })) f.push('gas');
+    if (pr('lenk', { links: true }) || !pr('lenk', { links: true, rechts: true })) f.push('lenk');
+    if (pr('runde', {}) || !pr('runde', { linie: true })) f.push('runde');
+    if (pr('drift', { drift: 1 }) || !pr('drift', { drift: 1.6 })) f.push('drift');
+    if (pr('heli', {}) || !pr('heli', { tore: 1 })) f.push('heli');
+    if (VF_TUT_SCHRITTE.find((x) => x.id === 'drift').hand !== 'drift' || !VF_TUT_SCHRITTE.find((x) => x.id === 'heli').heli) f.push('Modus je Schritt');
+    // Sichern und Zurueckstellen: Auto, Fahrgefuehl, Renntyp.
+    const ls = (k) => localStorage.getItem(k), rm = $('race-mode');
+    const alt = { a: ls(VF_AUTO_STORE), h: ls(VF_HANDLING_STORE), r: rm && rm.value };
+    try {
+      localStorage.setItem(VF_AUTO_STORE, 'p992gt3r'); vfHandlingSetzen('schnell');
+      const s = vfTutSichern();
+      localStorage.setItem(VF_AUTO_STORE, 'v5r'); vfHandlingSetzen('drift'); if (rm) rm.value = 'practice';
+      vfTutZurueck(s);
+      if (ls(VF_AUTO_STORE) !== 'p992gt3r' || vfHandling() !== 'schnell') f.push('nicht zurueckgestellt: ' + ls(VF_AUTO_STORE) + '/' + vfHandling());
+      if (rm && rm.value !== alt.r) f.push('Renntyp nicht zurueck');
+    } finally {
+      vfTutZurueck({ auto: alt.a, hand: alt.h, renntyp: alt.r });
+    }
+    if (K_VIRTUELL[K_VIRTUELL.length - 1].titel !== 'Probefahrt') f.push('Karte Probefahrt fehlt');
+    if (konsoleTourZu.toString().indexOf('vfTutStarten') < 0) f.push('Tour startet die Probefahrt nicht');
+    if (vfBild.toString().indexOf('vfTutTick(dt)') < 0) f.push('kein Takt');
+    if (virtuellBeenden.toString().indexOf('vfTutFahrtZu()') < 0) f.push('Abbruch stellt nicht zurueck');
+    VF_TUT_SCHRITTE.forEach((x) => { if (!I18N_EN[x.titel] || !I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung: ' + x.id); });
+    for (const k of ['Nächster Schritt', 'Tutorial beenden', 'Geschafft! Deine Einstellungen sind wieder da.', 'Probefahrt']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    if (vfTutLaeuft()) f.push('laeuft noch');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '5 Schritte, Pruefungen greifen, Einstellungen zurueck, Karte und Takt da' };
+  });
+  stAdd('Virtuell v1.7.10: NPCs mit eigener Motorstimme (nach Abstand und Seite) und Crash-Ton bei Beruehrung', () => {
+    const f = [];
+    if (typeof vfNpcStimmeTick !== 'function' || typeof vfNpcStimmeStopp !== 'function') f.push('Stimmen fehlen');
+    if (vfVerkehr.toString().indexOf('playCrashFxStaerke(') < 0) f.push('kein Crash-Ton im Kontakt');
+    if (vfBild.toString().indexOf('vfNpcStimmen()') < 0) f.push('Stimmen werden nicht getaktet');
+    if (virtuellBeenden.toString().indexOf('vfNpcStimmenAus()') < 0) f.push('Stimmen bleiben nach dem Ende');
+    // Stopp raeumt auf (ohne Ton: nichts zu tun, aber kein Fehler).
+    const n = { stimme: null };
+    try { vfNpcStimmeStopp(n); } catch (e) { f.push('Stopp wirft: ' + e.message); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Motorstimme je NPC getaktet und beim Ende gestoppt, Crash-Ton bei Kontakt' };
   });
   stAdd('Virtuell v1.7.4: NPCs halten Abstand, ueberholen auf der freien Spur, fliegen nach einem Stoss von hinten raus', () => {
     const f = [];

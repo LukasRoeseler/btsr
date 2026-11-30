@@ -4165,7 +4165,25 @@
   .vf-knoepfe.vf-knoepfe-zu > button:not([data-vf="leiste"]) { display: none; }
   /* v1.6.44 (gnen54): nach 4 s Ruhe ausgeblendet, bei Bewegung/Tippen wieder da. */
   .vf-knoepfe { transition: opacity .35s; }
-  .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
+  /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
+     auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
+  .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
+  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
+  /* v1.7.10: Probefahrt des virtuellen Tutorials - Karte oben in der Mitte, unter der Knopfleiste */
+  .vf-tut { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
+    background: rgba(12, 16, 22, .86); color: #fff; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--accent, #e3001b);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .vf-tut-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vf-tut-nr { font-size: 12px; opacity: .7; }
+  .vf-tut-titel { font-size: 16px; }
+  .vf-tut-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 8px; overflow: hidden; }
+  .vf-tut-bar[hidden] { display: none; }
+  .vf-tut-bar > i { display: block; height: 100%; width: 0; background: #3ad16b; }
+  .vf-tut-knoepfe { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .vf-tut-knoepfe[hidden] { display: none; }
+  .vf-tut-knoepfe button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  @media (max-height: 420px) { .vf-tut { top: 50px; font-size: 12px; padding: 7px 10px; } .vf-tut-titel { font-size: 14px; } }
   /* v1.6.44 (gnen54): Startampel im virtuellen Rennen und Start-Hinweis ausserhalb der Fahrt. */
   .vf-ampel { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; pointer-events: none; display: flex; gap: 12px;
     background: rgba(10,12,16,.88); padding: 12px 16px; border-radius: 12px; }
@@ -6186,7 +6204,7 @@
         <span class="k-ki" id="fa-renn-info"></span>
         <!-- v1.7.8 BESTELLT: "Meisterschaft erstellen Button als normalen grauen Button in der Rennmoduswahl (rechte Kachel
              auf FAHREN), daneben auch die GT3 Challenge (Karriere, bisher nur unten unter Challenges)." -->
-        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
+        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-rennopt">Rennoptionen</button><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
       </div>
       <div class="k-gitter k-fahren-unten">
       <!-- v0.10.5 BESTELLT: "Meisterschaft-Button unten links im FAHREN-Menue, Bild im Ordner
@@ -7440,6 +7458,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorger&#228;usche (leiser mit Abstand, links/rechts) und bei Ber&#252;hrungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Wei&#223;/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zur&#252;ck.</li>
         <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
         <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
         <li>Virtuelle NPCs halten Abstand zum Auto vor ihnen (auch zu dir), fahren um ein langsames oder stehendes Auto auf einer freien Linie herum und schieben dich nicht mehr weg: f&#228;hrt ein NPC auf, weicht er. St&#246;&#223;t du einen NPC kr&#228;ftig von hinten an, fliegt er heraus, dreht sich und setzt nach gut zwei Sekunden wieder ein. NPCs neigen sich weniger. Echtes Fahren: NPCs gehen langsamer in die gro&#223;e 30-Grad-Kurve (Radius 2), auch direkt hinter Start/Ziel, und Windschatten oder Gummiband schieben sie dort nicht mehr an. Fliegender Start: die Einf&#252;hrungsrunde ist etwas langsamer und gleichm&#228;&#223;ig (kein pl&#246;tzliches Abbremsen in Kurven), alle halten Abstand zum Vordermann und fahren abwechselnd links und rechts hintereinander, ohne Schl&#228;ngeln. Virtuell: Losfahren mit einem Rennmodus auf der gebauten Bahn startet das Rennen wie beim echten Fahren (Startaufstellung, fliegender Start, Pflichtstopps, Ergebnis).</li>

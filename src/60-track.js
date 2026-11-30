@@ -3292,7 +3292,10 @@
     if (!tiles || tiles.length === 0) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }
-    const pts = trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
+    // v1.7.10 GEMELDET: "die Haarnadelkurve im Ladebildschirm ist jetzt die haessliche Version". trackGeschlossen() dreht die
+    // Punkte leicht und macht die Geraden damit minimal krumm - die abgemessenen Haarnadel-Formen (nadelKerbs) erkennen dann
+    // Anlauf und Bogen nicht mehr. Im Editor und im Ladebild deshalb wieder die rohe Mittellinie; verteilt wird nur in 3D.
+    const pts = trackCenterline(tiles);
     if (pts.length < 2) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }

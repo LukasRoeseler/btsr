@@ -4165,7 +4165,25 @@
   .vf-knoepfe.vf-knoepfe-zu > button:not([data-vf="leiste"]) { display: none; }
   /* v1.6.44 (gnen54): nach 4 s Ruhe ausgeblendet, bei Bewegung/Tippen wieder da. */
   .vf-knoepfe { transition: opacity .35s; }
-  .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
+  /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
+     auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
+  .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
+  .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
+  /* v1.7.10: Probefahrt des virtuellen Tutorials - Karte oben in der Mitte, unter der Knopfleiste */
+  .vf-tut { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
+    background: rgba(12, 16, 22, .86); color: #fff; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--accent, #e3001b);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .vf-tut-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vf-tut-nr { font-size: 12px; opacity: .7; }
+  .vf-tut-titel { font-size: 16px; }
+  .vf-tut-bar { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 8px; overflow: hidden; }
+  .vf-tut-bar[hidden] { display: none; }
+  .vf-tut-bar > i { display: block; height: 100%; width: 0; background: #3ad16b; }
+  .vf-tut-knoepfe { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .vf-tut-knoepfe[hidden] { display: none; }
+  .vf-tut-knoepfe button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+  @media (max-height: 420px) { .vf-tut { top: 50px; font-size: 12px; padding: 7px 10px; } .vf-tut-titel { font-size: 14px; } }
   /* v1.6.44 (gnen54): Startampel im virtuellen Rennen und Start-Hinweis ausserhalb der Fahrt. */
   .vf-ampel { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; pointer-events: none; display: flex; gap: 12px;
     background: rgba(10,12,16,.88); padding: 12px 16px; border-radius: 12px; }
@@ -6186,7 +6204,7 @@
         <span class="k-ki" id="fa-renn-info"></span>
         <!-- v1.7.8 BESTELLT: "Meisterschaft erstellen Button als normalen grauen Button in der Rennmoduswahl (rechte Kachel
              auf FAHREN), daneben auch die GT3 Challenge (Karriere, bisher nur unten unter Challenges)." -->
-        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
+        <span class="k-knopfreihe"><button type="button" class="k-knopf" id="fa-rennopt">Rennoptionen</button><button type="button" class="k-knopf" id="fa-meister">Meisterschaft erstellen</button><button type="button" class="k-knopf" id="fa-karriere">Karriere</button></span>
       </div>
       <div class="k-gitter k-fahren-unten">
       <!-- v0.10.5 BESTELLT: "Meisterschaft-Button unten links im FAHREN-Menue, Bild im Ordner
@@ -7440,6 +7458,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorger&#228;usche (leiser mit Abstand, links/rechts) und bei Ber&#252;hrungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Wei&#223;/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zur&#252;ck.</li>
         <li>FAHREN: "Meisterschaft erstellen" und "Karriere" (GT World Challenge) sind graue Kn&#246;pfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links hei&#223;t die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das gef&#252;hrte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene F&#252;hrung durch das virtuelle Fahren.</li>
         <li>Virtuell fahren: Touch-Lenkrad mit kleiner Totzone und sanfter Lenkkurve (am Anfang wenig, zum Rand hin mehr, voller Ausschlag bleibt voller Einschlag), dieselbe Kurve beim Neigen; einstellbar in Optionen &gt; Virtuell &gt; Lenkkurve (Linear, Sanft, Stark). Beim Boxenstopp wird das Auto aufgebockt, die R&#228;der gleiten nach au&#223;en ab und die neuen herein (erst hinten, dann vorn). Neues Fahrgef&#252;hl RC DRIFT (WIP): ein Gang wie ein Brushless-Motor, harte rutschige Reifen, 60 Grad Einschlag und kr&#228;ftiger Gyro wie bei einem 1/10-RC-Drifter, statt Motorsound der Ton eines RC-Motors; Handbremse und kein Spritverbrauch wie im Drift.</li>
         <li>Virtuelle NPCs halten Abstand zum Auto vor ihnen (auch zu dir), fahren um ein langsames oder stehendes Auto auf einer freien Linie herum und schieben dich nicht mehr weg: f&#228;hrt ein NPC auf, weicht er. St&#246;&#223;t du einen NPC kr&#228;ftig von hinten an, fliegt er heraus, dreht sich und setzt nach gut zwei Sekunden wieder ein. NPCs neigen sich weniger. Echtes Fahren: NPCs gehen langsamer in die gro&#223;e 30-Grad-Kurve (Radius 2), auch direkt hinter Start/Ziel, und Windschatten oder Gummiband schieben sie dort nicht mehr an. Fliegender Start: die Einf&#252;hrungsrunde ist etwas langsamer und gleichm&#228;&#223;ig (kein pl&#246;tzliches Abbremsen in Kurven), alle halten Abstand zum Vordermann und fahren abwechselnd links und rechts hintereinander, ohne Schl&#228;ngeln. Virtuell: Losfahren mit einem Rennmodus auf der gebauten Bahn startet das Rennen wie beim echten Fahren (Startaufstellung, fliegender Start, Pflichtstopps, Ergebnis).</li>
@@ -18158,6 +18177,23 @@
     "In der Fahrt": "During the drive",
     "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result.",
     "FAHREN: \"Meisterschaft erstellen\" und \"Karriere\" (GT World Challenge) sind graue Knöpfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links heißt die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das geführte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene Führung durch das virtuelle Fahren.": "FAHREN: \"Meisterschaft erstellen\" (create championship) and \"Karriere\" (career, GT World Challenge) are grey buttons in the race options tile; in virtual mode both run with three NPCs. The tile at the bottom left is now called Tutorial (with picture): in real driving it starts the guided tutorial from the start screen, in virtual mode its own tour of virtual driving.",
+    "Rot / Silber": "Red / Silver",
+    "Blau / Silber": "Blue / Silver",
+    "Weiß / Rot": "White / Red",
+    "Probefahrt": "Test drive",
+    "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.": "\"Let's go\" starts a short test drive with the Vulture on Balkonia: drive off, steer, one lap, drift and finally the helicopter. Your settings come back afterwards.",
+    "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.": "Accelerate until the speedometer shows 60 km/h: gamepad R2, keyboard arrow up, on the phone push the right pad upwards.",
+    "Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.": "Steer clearly left once and right once: gamepad left stick, keyboard arrows left and right, on the phone the left pad or tilting.",
+    "Normales Fahren": "Normal driving",
+    "Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.": "This is the normal handling (GT3). Drive across start/finish and stay on the track. Braking: gamepad L2, keyboard arrow down, on the phone the right pad downwards.",
+    "Drift-Modus": "Drift mode",
+    "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.": "Now the drift mode: the rear steps out more easily. Turn in at a corner, accelerate and hold the drift with countersteering until the bar is full.",
+    "Helikopter": "Helicopter",
+    "Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.": "Finally the RC Stunt Copter: left stick climbs and turns, right stick pitches and rolls. Fly low through the first gate.",
+    "Geschafft! Deine Einstellungen sind wieder da.": "Done! Your settings are back.",
+    "Nächster Schritt": "Next step",
+    "Tutorial beenden": "End tutorial",
+    "Virtuell: Die Knopfleiste oben bleibt in Ruhe halb sichtbar und reagiert sofort (der Boxen-Knopf ging vorher erst beim zweiten Tippen). Die Haarnadel im Ladebild und im Editor sieht wieder aus wie vorher. NPCs haben eigene Motorgeräusche (leiser mit Abstand, links/rechts) und bei Berührungen gibt es einen Crash-Ton. RC DRIFT (WIP) zieht deutlich flotter los und dreht schneller ein, der Ton ist tiefer und weicher, Tempo, Gang und Drehzahl sind ausgeblendet. Die Rennmodus-Kachel hat einen Knopf Rennoptionen. Porsche 992 GT3 R: Lackierungen wie die Carrera-HYBRID-Porsches (schwarz mit Silber und rotem Streifen als Grundlackierung, Rot/Silber, Blau/Silber, Weiß/Rot). Das virtuelle Tutorial endet mit einer Probefahrt (WIP): losfahren, lenken, eine Runde, Drift-Modus und Helikopter, danach kommen deine Einstellungen zurück.": "Virtual: the top button bar stays half visible when idle and reacts at once (the pit button used to need a second tap). The hairpin on the loading screen and in the editor looks as before again. NPCs have their own engine sounds (quieter with distance, left/right) and touching them plays a crash sound. RC DRIFT (WIP) pulls away much faster and turns in quicker, the sound is lower and softer, and speed, gear and rpm are hidden. The race-mode tile has a Rennoptionen (race options) button. Porsche 992 GT3 R: liveries like the Carrera HYBRID Porsches (black with silver and a red stripe as the default, red/silver, blue/silver, white/red). The virtual tutorial ends with a test drive (WIP): drive off, steer, one lap, drift mode and helicopter; your settings come back afterwards.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21036,6 +21072,22 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Probefahrt": "Prueba de conducción",
+    "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.": "\"Vamos\" inicia una breve prueba con el Vulture en Balkonia: arrancar, girar, una vuelta, derrape y al final el helicóptero. Después vuelven tus ajustes.",
+    "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.": "Acelera hasta que el velocímetro marque 60 km/h: mando R2, teclado flecha arriba, en el móvil empuja la zona derecha hacia arriba.",
+    "Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.": "Gira claramente una vez a la izquierda y otra a la derecha: mando stick izquierdo, teclado flechas izquierda y derecha, en el móvil la zona izquierda o inclinando.",
+    "Normales Fahren": "Conducción normal",
+    "Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.": "Este es el modo de conducción normal (GT3). Cruza la línea de salida/meta y mantente en la pista. Frenar: mando L2, teclado flecha abajo, en el móvil la zona derecha hacia abajo.",
+    "Drift-Modus": "Modo derrape",
+    "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.": "Ahora el modo derrape: la parte trasera se suelta con más facilidad. Gira en la curva, acelera y mantén el derrape contravolanteando hasta llenar la barra.",
+    "Helikopter": "Helicóptero",
+    "Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.": "Para terminar, el RC Stunt Copter: el stick izquierdo sube y gira, el derecho inclina y alabea. Vuela bajo a través de la primera puerta.",
+    "Geschafft! Deine Einstellungen sind wieder da.": "¡Hecho! Tus ajustes han vuelto.",
+    "Nächster Schritt": "Siguiente paso",
+    "Tutorial beenden": "Terminar tutorial",
+    "Rot / Silber": "Rojo / Plata",
+    "Blau / Silber": "Azul / Plata",
+    "Weiß / Rot": "Blanco / Rojo",
     "Tutorial starten": "Iniciar tutorial",
     "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.": "Aquí cambias entre conducción real y virtual. En virtual conduces sin coche Carrera en tu pista construida o en una pista libre.",
     "Dein virtuelles Auto": "Tu coche virtual",
@@ -34856,6 +34908,7 @@
     // v1.7.8: unten links das Tutorial (echt: das gefuehrte vom Startbildschirm, virtuell: K_VIRTUELL); die Meisterschaft
     // und die Karriere sind Knoepfe in der Rennoptionen-Kachel.
     kn('fa-profil', () => { if (fahrModusVirtuell()) konsoleTourStart(K_VIRTUELL); else tutorialStarten(); });
+    kn('fa-rennopt', () => konsoleZeige('control'));   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild)
     kn('fa-meister', () => meisterOeffnen());
     kn('fa-karriere', () => { if (typeof karOeffnen === 'function') karOeffnen(); });
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug starten" im Autos- und Strecken-Menue.
@@ -35082,6 +35135,9 @@
       text: 'Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.' },
     { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'In der Fahrt',
       text: 'Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.' },
+    // v1.7.10: danach die Probefahrt (vfTutStarten, 60d-virtuell.js), gestartet aus konsoleTourZu.
+    { tab: 'fahren', ziel: null, bild: 'start', titel: 'Probefahrt',
+      text: 'Mit „Los geht\'s“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.' },
   ];
   const K_MEISTER = [
     { tab: 'fahren', ziel: ['#fa-meister'], bild: 'rennen', titel: 'Meisterschaft',
@@ -35183,6 +35239,8 @@
     document.querySelectorAll('.menu-nav-sel').forEach((el) => el.classList.remove('menu-nav-sel'));
     menuNavEnsureContext();
     if (fertig && K_TOUR_ENDE.get(kTourListe) === 'bleiben') return;
+    // v1.7.10: nach den Karten des virtuellen Tutorials die Probefahrt.
+    if (fertig && kTourListe === K_VIRTUELL && typeof vfTutStarten === 'function') { setTimeout(vfTutStarten, 0); return; }
     if (fertig || kAktiverTab() !== 'fahren') konsoleZeige('fahren');
     setTimeout(() => { menuNavEnsureContext(); konsoleFokusAuf('fa-auto'); }, 0);
   }
@@ -39414,7 +39472,10 @@
     if (!tiles || tiles.length === 0) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }
-    const pts = trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
+    // v1.7.10 GEMELDET: "die Haarnadelkurve im Ladebildschirm ist jetzt die haessliche Version". trackGeschlossen() dreht die
+    // Punkte leicht und macht die Geraden damit minimal krumm - die abgemessenen Haarnadel-Formen (nadelKerbs) erkennen dann
+    // Anlauf und Bogen nicht mehr. Im Editor und im Ladebild deshalb wieder die rohe Mittellinie; verteilt wird nur in 3D.
+    const pts = trackCenterline(tiles);
     if (pts.length < 2) {
       return { html: '<p class="muted">Keine Streckenteile.</p>', closed: false };
     }
@@ -45649,6 +45710,8 @@
   const VF_LIVREES = {
     cavallo360: [['bee', 'Bee'], ['tsubashi', 'Tsubashi']],
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
+    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
+    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -46213,6 +46276,159 @@
       n.versatz = (n.versatz || 0) + Math.sign(dv) * Math.min(Math.abs(dv), sp * Math.max(0, dt || 0));
     }
   }
+  // v1.7.10: Motorstimmen der NPCs (vfNpcStimmeTick, 80-sound.js): Lautstaerke nach Abstand (voll bis 2 Wagenlaengen,
+  // still ab 14), Seite nach der Lage quer zum eigenen Auto. Ausgeschiedene NPCs verstummen.
+  function vfNpcStimmen() {
+    if (typeof vfNpcStimmeTick !== 'function' || !VF.npcs) return;
+    const h = VF.h * Math.PI / 180, latX = Math.cos(h), latY = Math.sin(h), L = VF_AUTO.L;
+    for (const n of VF.npcs) {
+      if (n.koAus || n.derbyAus) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
+      const dx = n.x - VF.x, dy = n.y - VF.y, d = Math.hypot(dx, dy);
+      const nah = Math.max(0, Math.min(1, 1 - (d - 2 * L) / (12 * L)));
+      const pan = d > 0.01 ? (dx * latX + dy * latY) / d : 0;
+      vfNpcStimmeTick(n, VF_MOTOR_FEST[n.auto] || '', nah, pan);
+    }
+  }
+  // ---- v1.7.10: PROBEFAHRT IM VIRTUELLEN TUTORIAL (WIP) ---------------------------------------------------------------
+  // BESTELLT: "Erweitere das virtuelle Tutorial um das eigentliche Fahren (mit Vulture auf der Fallback Strecke). Dabei
+  // kurz fahren, lenken, normaler Fahrmodus, dann Drift Modus, dann Helikopter. Weiterhin nur Text." Nach den Karten von
+  // K_VIRTUELL (51b-tutorial.js) startet vfTutStarten eine Trainingsfahrt ohne NPCs auf Balkonia (VF_ERSATZ_CODE) mit
+  // dem Vulture. Eine Karte oben in der Mitte sagt den Schritt an; jeder Schritt prueft, was der Fahrer wirklich tut
+  // (vfTutTick aus vfBild). Der Helikopter braucht eine eigene Fahrt (er ist ein eigenes "Auto", nur im Training).
+  // Auto, Fahrgefuehl und Renntyp werden vorher gesichert und am Ende (auch bei Abbruch mit Options/Esc) zurueckgestellt.
+  const VF_TUT_SCHRITTE = [
+    { id: 'gas', titel: 'Losfahren', text: 'Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.',
+      fertig: (z) => z.kmh >= 60 },
+    { id: 'lenk', titel: 'Lenken', text: 'Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.',
+      fertig: (z) => z.links && z.rechts },
+    { id: 'runde', titel: 'Normales Fahren', text: 'Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.',
+      fertig: (z) => z.linie },
+    { id: 'drift', titel: 'Drift-Modus', text: 'Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.',
+      hand: 'drift', dauer: 1.5, fertig: (z) => z.drift >= 1.5 },
+    { id: 'heli', titel: 'Helikopter', text: 'Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.',
+      heli: true, fertig: (z) => z.tore >= 1 },
+  ];
+  let vfTut = null;
+  function vfTutLaeuft() { return !!vfTut; }
+  function vfTutSichern() {
+    const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const rm = $('race-mode');
+    return { auto: ls(VF_AUTO_STORE), hand: ls(VF_HANDLING_STORE), renntyp: rm ? rm.value : null };
+  }
+  function vfTutZurueck(s) {
+    if (!s) return;
+    const setz = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+    setz(VF_AUTO_STORE, s.auto);
+    setz(VF_HANDLING_STORE, s.hand);
+    vfHandlingCache = null;
+    const rm = $('race-mode');
+    if (rm && s.renntyp !== null) rm.value = s.renntyp;
+  }
+  // Startet die Fahrt fuer den aktuellen Schritt (Auto oder Helikopter). Training, keine NPCs, Balkonia.
+  function vfTutFahrt() {
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    try { localStorage.setItem(VF_AUTO_STORE, s && s.heli ? VF_HELIKOPTER : 'v5r'); } catch (e) { /* privat */ }
+    vfHandlingSetzen((s && s.hand) || 'gt3');
+    const rm = $('race-mode');
+    if (rm) rm.value = 'practice';
+    vfNpcFest = 0;
+    const p = codeToTrack(VF_ERSATZ_CODE);
+    vfTut.heli = !!(s && s.heli);
+    vfTut.karte = null;
+    return virtuellStarten({ tiles: p && p.tiles });
+  }
+  function vfTutStarten() {
+    if (VF.aktiv || vfTut) return false;
+    vfTut = { i: 0, vorher: vfTutSichern(), z: null, wechsel: false, fertigAb: 0 };
+    vfTutSchrittNeu();
+    if (!vfTutFahrt()) { vfTutEnde(false); return false; }
+    return true;
+  }
+  function vfTutSchrittNeu() {
+    vfTut.z = { kmh: 0, links: false, rechts: false, linie: false, drift: 0, tore: 0, rundeAb: VF.rundeAb || null };
+    vfTut.karte = null;
+  }
+  // Die Karte in der Fahrt (in VF.schicht, neu nach jedem Neustart der Fahrt).
+  function vfTutKarte() {
+    if (!VF.schicht) return null;
+    if (vfTut.karte && vfTut.karte.isConnected) return vfTut.karte;
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    const d = document.createElement('div');
+    d.className = 'vf-tut';
+    d.setAttribute('data-i18n-skip', '');
+    d.innerHTML = '<div class="vf-tut-kopf"><span class="vf-tut-nr"></span><b class="vf-tut-titel"></b> <span class="wip-tag">WIP</span></div>'
+      + '<div class="vf-tut-text"></div><i class="vf-tut-bar"><i></i></i>'
+      + '<div class="vf-tut-knoepfe"><button type="button" class="vf-tut-weiter">' + t('Nächster Schritt') + ' ▶</button>'
+      + '<button type="button" class="vf-tut-ende">' + t('Tutorial beenden') + '</button></div>';
+    d.querySelector('.vf-tut-nr').textContent = s ? (vfTut.i + 1) + ' / ' + VF_TUT_SCHRITTE.length : '';
+    d.querySelector('.vf-tut-titel').textContent = s ? t(s.titel) : t('Probefahrt');
+    d.querySelector('.vf-tut-text').textContent = s ? t(s.text) : t('Geschafft! Deine Einstellungen sind wieder da.');
+    d.querySelector('.vf-tut-bar').hidden = !(s && s.dauer);
+    d.querySelector('.vf-tut-knoepfe').hidden = !s;
+    d.querySelector('.vf-tut-weiter').addEventListener('click', (e) => { e.stopPropagation(); vfTutWeiter(); });
+    d.querySelector('.vf-tut-ende').addEventListener('click', (e) => { e.stopPropagation(); setTimeout(() => vfTutEnde(true), 0); });
+    VF.schicht.appendChild(d);
+    vfTut.karte = d;
+    return d;
+  }
+  // Aus vfBild, je Bild: Zustand messen, Schritt pruefen.
+  function vfTutTick(dt) {
+    if (!vfTut || !VF.aktiv || VF.laedt) return;
+    const karte = vfTutKarte();
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    if (!s) {   // fertig: die Abschlusskarte kurz zeigen, dann aufraeumen
+      if (!vfTut.fertigAb) vfTut.fertigAb = performance.now();
+      else if (performance.now() - vfTut.fertigAb > 2500) { vfTut.fertigAb = Infinity; setTimeout(() => vfTutEnde(true), 0); }
+      return;
+    }
+    const z = vfTut.z, st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
+    z.kmh = Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
+    const l = VF.lenkIst || 0;
+    if (l < -0.5) z.links = true;
+    if (l > 0.5) z.rechts = true;
+    if (VF.rundeAb && VF.rundeAb !== z.rundeAb) z.linie = true;
+    if (VF.dp && VF.dp.vx > 4) {
+      const winkel = Math.atan2(Math.abs(VF.dp.vy || 0), VF.dp.vx) * 180 / Math.PI;
+      z.drift = winkel > 12 ? z.drift + dt : Math.max(0, z.drift - dt * 0.5);
+    } else z.drift = Math.max(0, z.drift - dt * 0.5);
+    z.tore = VF.hubTore ? VF.hubTore.naechstes : 0;
+    if (s.dauer && karte) { const b = karte.querySelector('.vf-tut-bar > i'); if (b) b.style.width = Math.round(Math.min(1, z.drift / s.dauer) * 100) + '%'; }
+    if (s.fertig(z)) vfTutWeiter();
+  }
+  function vfTutWeiter() {
+    if (!vfTut) return;
+    const war = VF_TUT_SCHRITTE[vfTut.i];
+    vfTut.i++;
+    const s = VF_TUT_SCHRITTE[vfTut.i];
+    if (typeof vfHubBling === 'function' && war) { try { vfHubBling(true); } catch (e) { /* ohne Ton */ } }
+    if (vfTut.karte) { vfTut.karte.remove(); vfTut.karte = null; }
+    vfTutSchrittNeu();
+    if (!s) return;
+    if (!!s.heli !== vfTut.heli) {
+      // Helikopter: eigene Fahrt. Erst nach dem Bild beenden (vfBild laeuft gerade), dann neu starten.
+      vfTut.wechsel = true;
+      setTimeout(() => {
+        if (!vfTut) return;
+        virtuellBeenden();
+        vfTut.wechsel = false;
+        if (!vfTutFahrt()) vfTutEnde(false);
+      }, 0);
+    } else vfHandlingSetzen(s.hand || 'gt3');
+  }
+  // Ende (fertig, abgebrochen oder Fahrt beendet): Einstellungen zurueck, nach FAHREN.
+  function vfTutEnde(fahrtBeenden) {
+    if (!vfTut) return;
+    const vorher = vfTut.vorher;
+    vfTut = null;
+    if (fahrtBeenden && VF.aktiv) virtuellBeenden();
+    vfTutZurueck(vorher);
+    vfNpcFest = null;
+    if (typeof konsoleZeige === 'function') { try { konsoleZeige('fahren'); } catch (e) { /* egal */ } }
+    else if (typeof showTab === 'function') showTab('fahren');
+  }
+  // Aus virtuellBeenden: wer die Fahrt selbst beendet (Options, Esc), beendet auch das Tutorial.
+  function vfTutFahrtZu() { if (vfTut && !vfTut.wechsel) setTimeout(() => vfTutEnde(false), 0); }
+  function vfNpcStimmenAus() { if (VF.npcs && typeof vfNpcStimmeStopp === 'function') VF.npcs.forEach(vfNpcStimmeStopp); }
   function vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmh) {
     const K = 100 * TRACK_UNITS_PER_CM / 3.6, vU = Math.max(0, kmh || 0) * K;
     const seite = lat > 0.05 ? 1 : lat < -0.05 ? -1 : (npc.offset || 0) >= 0 ? 1 : -1;
@@ -46366,9 +46582,13 @@
   // Driftmodell (vfDriftSchritt) mit einem RC-Driftauto: ein Gang (Direktantrieb wie ein Brushless-Motor), harte,
   // rutschige Reifen (weniger Griff, flachere Kurve), ein leichteres Heck (schnelleres Eindrehen), 60 Grad Einschlag
   // (RC-Driftchassis) und ein staerkerer Gyro (bei RC-Driftern ab Werk dabei). Statt des Motors der Brushless-Ton (vfRcTon).
-  const VF_RCDRIFT_AUTO = Object.assign({}, VF_DRIFT_AUTO, { mu: 0.78, B: 7.5, Iz: 1050, lenkGrad: 60, leistung: 200000, fMax: 7600,
-    gears: [{ ratio: 1, topFrac: 1 }], rpmScale: REDLINE_RPM, upshiftRpm: Infinity, downshiftRpm: -1, driftGrad: 90 });
-  const VF_RCDRIFT_HILFE = 2.1, VF_RCDRIFT_GYRO_R = 0.9;
+  // v1.7.10 GEMELDET: "RC Drift ist viel zu traege und langsam". Gemessen (vfDriftSchritt): 0 auf 30 m/s 9,7 s, Gierrate
+  // 0,3 s nach vollem Einschlag 0,61 rad/s. Jetzt leichter (850 kg, Gier-Traegheit 600), mehr Griff mit flacher Kurve (mu 1,2,
+  // B 6: rutscht frueh, aber zieht), doppelte Leistung, leichtes Rad, weniger Luft: 6,1 s und 1,45 rad/s. Der Gyro daempft
+  // weniger (0,4 statt 0,9), das Gegenlenken bleibt. Die Lenkung folgt doppelt so schnell (vfBild, 35 ms).
+  const VF_RCDRIFT_AUTO = Object.assign({}, VF_DRIFT_AUTO, { m: 850, Iz: 600, mu: 1.2, B: 6.0, lenkGrad: 60, leistung: 420000, fMax: 14000,
+    mRad: 70, luft: 0.38, gears: [{ ratio: 1, topFrac: 1 }], rpmScale: REDLINE_RPM, upshiftRpm: Infinity, downshiftRpm: -1, driftGrad: 90 });
+  const VF_RCDRIFT_HILFE = 2.1, VF_RCDRIFT_GYRO_R = 0.4;
   function vfIstDrift() { const h = vfHandling(); return h === 'drift' || h === 'rcdrift'; }
   function vfDriftAuto() { return vfHandling() === 'rcdrift' ? VF_RCDRIFT_AUTO : VF_DRIFT_AUTO; }
   function vfDriftHilfe() {
@@ -47393,7 +47613,7 @@
     const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
     if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * REAL_SCALE / 3.6));
     else {
-      const schritt = sdt / ((hand === 'drift' || hand === 'rcdrift') ? 0.07 : 0.09);
+      const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.07 : 0.09);
       VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
     }
     const lenk = VF.lenkIst;
@@ -47625,23 +47845,22 @@
   // v1.7.6: Ton eines Brushless-RC-Motors fuer RC DRIFT: Saegezahn (Grundton) plus Rechteck (Oktave), durch einen
   // Bandpass, Tonhoehe mit der Raddrehzahl (220 bis 1900 Hz), dazu das feine Pfeifen des Reglers (PWM, 7,8 kHz, leise)
   // beim Gasgeben. Lautstaerke mit dem Motorregler (engineVolume, falls vorhanden).
+  // v1.7.6, v1.7.10 GEMELDET: "der Sound ist zu hoch und nervig". Jetzt ein weicher Brushless-Ton: Dreieck (Grundton) plus
+  // leiser Sinus (Oktave), Tiefpass bei 900 Hz, Tonhoehe 80 bis 560 Hz mit der Raddrehzahl, leise; kein Regler-Pfeifen mehr.
   const vfRcTon = {
-    ctx: null, o1: null, o2: null, f: null, g: null, pwm: null, pg: null,
+    ctx: null, o1: null, o2: null, f: null, g: null,
     init() {
       if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
       try {
         const c = this.ctx = audioCtx;
-        this.o1 = c.createOscillator(); this.o1.type = 'sawtooth';
-        this.o2 = c.createOscillator(); this.o2.type = 'square';
-        this.f = c.createBiquadFilter(); this.f.type = 'bandpass'; this.f.Q.value = 2.2;
+        this.o1 = c.createOscillator(); this.o1.type = 'triangle';
+        this.o2 = c.createOscillator(); this.o2.type = 'sine';
+        this.f = c.createBiquadFilter(); this.f.type = 'lowpass'; this.f.frequency.value = 900; this.f.Q.value = 0.7;
         this.g = c.createGain(); this.g.gain.value = 0.0001;
-        const m2 = c.createGain(); m2.gain.value = 0.35;
+        const m2 = c.createGain(); m2.gain.value = 0.25;
         this.o1.connect(this.f); this.o2.connect(m2).connect(this.f);
         this.f.connect(this.g).connect(c.destination);
-        this.pwm = c.createOscillator(); this.pwm.type = 'sine'; this.pwm.frequency.value = 7800;
-        this.pg = c.createGain(); this.pg.gain.value = 0.0001;
-        this.pwm.connect(this.pg).connect(c.destination);
-        this.o1.start(); this.o2.start(); this.pwm.start();
+        this.o1.start(); this.o2.start();
       } catch (e) { this.ctx = null; }
     },
     update(anteil, gas) {
@@ -47649,17 +47868,14 @@
       this.init();
       if (!this.ctx) return;
       const t = this.ctx.currentTime, a = Math.max(0, Math.min(1.2, anteil || 0)), gg = Math.max(0, Math.min(1, gas || 0));
-      const hz = 220 + 1680 * a;
+      const hz = 80 + 480 * a;
       const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
-      this.o1.frequency.setTargetAtTime(hz, t, 0.03); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.03);
-      this.f.frequency.setTargetAtTime(hz * 1.5, t, 0.05);
-      this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.05 + 0.13 * gg + 0.06 * a : 0.0001) * vol, t, 0.05);
-      this.pg.gain.setTargetAtTime((gg > 0.05 ? 0.008 * gg : 0.0001) * vol, t, 0.04);
+      this.o1.frequency.setTargetAtTime(hz, t, 0.04); this.o2.frequency.setTargetAtTime(hz * 2, t, 0.04);
+      this.g.gain.setTargetAtTime((a > 0.01 || gg > 0.02 ? 0.025 + 0.05 * gg + 0.03 * a : 0.0001) * vol, t, 0.06);
     },
     aus() {
       if (!this.ctx) return;
-      const t = this.ctx.currentTime;
-      this.g.gain.setTargetAtTime(0.0001, t, 0.06); this.pg.gain.setTargetAtTime(0.0001, t, 0.06);
+      this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
     },
   };
   const vfHubTon = {
@@ -47989,6 +48205,7 @@
         if (VF.modusZeit >= VF.limit * 60) vfRennenEnde();
       }
       vfHubSchritt(dt);
+      vfTutTick(dt);   // v1.7.10: Probefahrt (Helikopter-Schritt)
       return;
     }
     // Zeitmodi (Endurance, Qualifying): laufen gegen die Rennzeit.
@@ -48126,6 +48343,8 @@
     }
     // v1.3.94: Kollision, Schaden und Windschatten (dreckige Luft) mit den NPCs.
     vfVerkehr(dt);
+    vfNpcStimmen();   // v1.7.10: Motorstimmen der NPCs
+    vfTutTick(dt);   // v1.7.10: Probefahrt des virtuellen Tutorials
     const npcMs = performance.now() - tNpc0;
     // DIAGNOSE (temporaer, Latenz): wie lange das Malen dauert.
     const tMal0 = performance.now();
@@ -48341,6 +48560,7 @@
           if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.max(0, (npc.motor.state.speedKmh || 0) * (1 - Math.min(0.3, st.vnMs * 0.012)));
           padRumble(Math.min(1, 0.2 + st.vnMs * 0.03), Math.min(1, 0.2 + st.vnMs * 0.03), 40, 'crash', 1);
           npc.stossMs = st.vnMs;
+          if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(st.vnMs);   // v1.7.10: Crash-Ton bei Beruehrung
           // v1.7.4: kraeftig von hinten angestossen (Spieler hinter dem NPC, schneller) -> der NPC fliegt raus.
           if (VF.modus !== 'derby' && VF.modus !== 'knockout' && long > VF_AUTO.L * 0.25 && Math.abs(lat) < VF_AUTO.B
               && st.vnMs >= VF_NPC_RAUS.vnMs && kmhAlt > (npc.kmh || 0)) {
@@ -50319,6 +50539,8 @@
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => { try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; } })());
     schicht.classList.add('vf-laedt');
+    // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
+    schicht.classList.toggle('vf-rcdrift', vfHandling() === 'rcdrift' && !vfHubschrauber());
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
@@ -51166,6 +51388,7 @@
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
     vfRcTon.aus();   // v1.7.6
+    vfNpcStimmenAus();   // v1.7.10
     vfNpcFest = null;   // v1.7.8
     if (!VF.aktiv) return;
     setTimeout(vfAmbienceAnwenden, 0);   // v1.6.46: nach dem Ende wieder der Schalter unter Optionen > Ton
@@ -51265,6 +51488,7 @@
     else if (VF.extern && typeof showTab === 'function') showTab('fahren');
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;
+    vfTutFahrtZu();   // v1.7.10
   }
   window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);
   // ==================================================================================================
@@ -70604,6 +70828,50 @@
         for (let i = 0; i < n; i++) xKnallAn(ziel, 0.12 * knallVolume * faktor, Math.random() * 0.2);
       }
     }
+  }
+  // ---- v1.7.10: MOTORSTIMMEN DER VIRTUELLEN NPCs -------------------------------------------------------------------
+  // BESTELLT: "NPCs sollen eigene Motorsounds haben". Je NPC eine Stimme nach dem Muster der Ghost-Stimme: dieselben
+  // geteilten Schleifen, eigener Panner und eigene Lautstaerke. Der Motor ist der feste Klang seines Autos
+  // (VF_MOTOR_FEST), sonst ein geladener Rueckfall. Die Lautstaerke faellt mit dem Abstand zum eigenen Auto (nah 0..1),
+  // die Stereoseite folgt der Lage links/rechts. Gefuettert vom eigenen Motormodell des NPC (npc.motor).
+  function vfNpcStimmeModell(wunsch) {
+    const geladen = (k) => !!(k && sampleEngine.buffers[k] && powerBands(k).length);
+    if (geladen(wunsch)) return wunsch;
+    if (geladen(sampleEngine.car)) return sampleEngine.car;
+    for (const k of Object.keys(sampleEngine.buffers)) if (geladen(k)) return k;
+    return null;
+  }
+  function vfNpcStimmeTick(npc, wunsch, nah, pan) {
+    if (!soundEnabled || !audioCtx || !npc || !npc.motor || !npc.motor.state) return;
+    const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null });
+    if (!st.vol) {
+      st.vol = audioCtx.createGain(); st.vol.gain.value = 0; st.vol.connect(audioCtx.destination);
+      st.pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+      if (st.pan) st.pan.connect(st.vol);
+    }
+    const modell = vfNpcStimmeModell(wunsch);
+    if (!modell) return;
+    if (!st.nodes || st.car !== modell) { if (!startSampleEngineIn(st, modell, () => st.pan || st.vol)) return; }
+    const t = audioCtx.currentTime;
+    st.vol.gain.setTargetAtTime(Math.max(0, Math.min(1, nah)) * GHOST_LEISE * (typeof engineVolume === 'number' ? engineVolume : 1), t, 0.08);
+    if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, pan || 0)), t, 0.08);
+    const eng = npc.motor, load = Math.max(0, Math.min(1, eng.state.engineLoad || 0));
+    const leise = load <= 0.01 && Math.abs(eng.state.speedKmh || 0) < 0.05;
+    updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, 1);
+  }
+  function vfNpcStimmeStopp(npc) {
+    const st = npc && npc.stimme;
+    if (!st || !audioCtx) return;
+    stopSampleEngineIn(st);
+    if (st.pan) { try { st.pan.disconnect(); } catch (e) { /* egal */ } }
+    if (st.vol) { try { st.vol.disconnect(); } catch (e) { /* egal */ } }
+    npc.stimme = null;
+  }
+  // v1.7.10 BESTELLT: "bei Beruehrungen bitte noch Crash-Sounds einbauen". Lautstaerke nach Aufprallstaerke (m/s).
+  function playCrashFxStaerke(ms) {
+    if (!soundEnabled || !audioCtx || !fxBuffers.crash.length) return false;
+    const i = Math.floor(Math.random() * fxBuffers.crash.length);
+    return playFx(fxBuffers.crash[i], Math.max(0.2, Math.min(0.95, 0.25 + (ms || 0) * 0.07)));
   }
   let npcKlangAlt = false;
   if ($('setting-npc-klang-alt')) {
@@ -113917,7 +114185,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (vfModellZeichnen.toString().indexOf('VF_AR_LICHT') < 0) f.push('vfModellZeichnen ohne AR-Licht');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'still sd ' + sd.toFixed(3) + ' px, Bewegung ' + lag.toFixed(1) + ' px hinterher, Bild wartet auf die Antwort, Lichter gedaempft' };
   });
-  stAdd('Virtuell v1.6.114: Restluecke einer geschlossenen Bahn gleichmaessig verteilt (virtuell und Editor), offene Bahn bleibt offen', () => {
+  stAdd('Virtuell v1.6.114: Restluecke einer geschlossenen Bahn gleichmaessig verteilt (nur 3D), offene Bahn bleibt offen; Knopfleiste in Ruhe klickbar', () => {
     const f = [];
     const tiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2@270').tiles;
     const roh = trackCenterline(tiles), pts = trackGeschlossen(roh), nrm = trackNormals(pts);
@@ -113935,12 +114203,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Offene Bahn bleibt offen.
     const offen = codeToTrack('SG3HG4HG').tiles, ro = trackCenterline(offen);
     if (!trackSchluss(ro).closed && trackGeschlossen(ro) !== ro) f.push('offene Bahn veraendert');
+    // v1.7.10: Editor/Ladebild zeichnen die rohe Mittellinie (Haarnadel-Formen), die Knopfleiste bleibt in Ruhe klickbar.
+    if (renderTrackPreview.toString().indexOf('trackGeschlossen(trackCenterline') >= 0) f.push('Editor verteilt die Luecke (Haarnadel kaputt)');
+    { const d = document.createElement('div'); d.className = 'vf-knoepfe vf-knoepfe-ruht'; document.body.appendChild(d);
+      const pe = getComputedStyle(d).pointerEvents, op = +getComputedStyle(d).opacity; d.remove();
+      if (pe === 'none' || !(op > 0.1)) f.push('Knopfleiste in Ruhe nicht klickbar/sichtbar'); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
   });
   stAdd('Fahren v1.7.8: Meisterschaft und Karriere als graue Knoepfe in der Rennoptionen-Kachel, unten links Tutorial (echt/virtuell), virtuell 3 NPCs', () => {
     const f = [];
     const r = $('fa-renn'), m = $('fa-meister'), k = $('fa-karriere'), tu = $('fa-profil');
     if (!m || !k || !r.contains(m) || !r.contains(k) || !m.classList.contains('k-knopf') || !k.classList.contains('k-knopf')) f.push('Knoepfe fehlen in der Kachel');
+    if (!$('fa-rennopt') || !r.contains($('fa-rennopt'))) f.push('Knopf Rennoptionen fehlt');
     if (!tu || tu.querySelector('.k-kk').textContent.indexOf(t('Tutorial')) < 0) f.push('Kachel unten links heisst nicht Tutorial');
     if (!Array.isArray(K_VIRTUELL) || K_VIRTUELL.length < 5) f.push('virtuelles Tutorial fehlt');
     K_VIRTUELL.forEach((s) => { if (!I18N_EN[s.titel] || !I18N_EN[s.text] || !I18N_ES[s.text]) f.push('Uebersetzung fehlt: ' + s.titel); });
@@ -113949,7 +114223,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (meisterEventStarten.toString().indexOf('vfNpcFest = 3') < 0) f.push('Meisterschaft ohne 3 NPCs');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Knoepfe Meisterschaft/Karriere in Rennoptionen, Tutorial unten links, ' + K_VIRTUELL.length + ' Schritte virtuell, 3 NPCs' };
   });
-  stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, rutschiger und staerkerer Gyro, Brushless-Ton statt Motor, Drift-Regeln gelten', () => {
+  stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, flache Reifenkurve, kraeftiges Gegenlenken, flott (v1.7.10), weicher Brushless-Ton, ohne Tacho-Block', () => {
     const f = [];
     if (!VF_HANDLING_MODI.some((m) => m.id === 'rcdrift' && /RC DRIFT/.test(m.name))) f.push('nicht in der Liste');
     const merk = localStorage.getItem(VF_HANDLING_STORE);
@@ -113958,8 +114232,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!vfIstDrift() || vfDriftAuto() !== VF_RCDRIFT_AUTO) f.push('nicht als Drift erkannt');
       const P = vfHandlingProfil(Object.assign({}, VF_GT3));
       if (P.lenkGrad !== 60) f.push('Einschlag ' + P.lenkGrad);
-      if (!(VF_RCDRIFT_AUTO.mu < VF_DRIFT_AUTO.mu) || VF_RCDRIFT_AUTO.gears.length !== 1) f.push('Reifen/Gaenge');
-      if (!(vfDriftHilfe().gyro > VF_DRIFT_GYRO_R * vfDriftGyro() - 1e-9)) f.push('Gyro nicht staerker');
+      if (!(VF_RCDRIFT_AUTO.B < VF_DRIFT_AUTO.B) || VF_RCDRIFT_AUTO.gears.length !== 1) f.push('Reifenkurve/Gaenge');   // v1.7.10: flachere Kurve, ein Gang
+      if (!(vfDriftHilfe().hilfe > VF_DRIFT_HILFE * vfDriftGyro() - 1e-9)) f.push('Gegenlenken nicht staerker');
       // Ein Gang: auch bei Vollgas und hohem Tempo bleibt Gang 0.
       const z = { vx: 5, vy: 0, r: 0, w: 5, ax: 0, d: 0, gear: 0, shift: 0 };
       for (let k = 0; k < 300; k++) vfDriftSchritt(z, { lenk: 0, gas: 1, bremse: 0, hand: false, hilfe: 0, gyro: 0, mu: 1 }, 0.02, VF_RCDRIFT_AUTO);
@@ -113967,6 +114241,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!(z.vx > 20)) f.push('beschleunigt nicht: ' + z.vx.toFixed(1));
       if (updateEngineSound.toString().indexOf("vfHandling() === 'rcdrift'") < 0) f.push('Motorton nicht aus');
       if (typeof vfRcTon !== 'object' || typeof vfRcTon.update !== 'function') f.push('kein Brushless-Ton');
+      // v1.7.10: flotter (0 auf 30 m/s unter 7 s, Eindrehen ueber 1,2 rad/s), Ton tiefer, Tacho-Block aus.
+      { const z2 = { vx: 0.5, vy: 0, r: 0, w: 0.5, ax: 0, d: 0, gear: 0, shift: 0 }; let t30 = null;
+        for (let t = 0; t < 10 && t30 === null; t += 0.02) { vfDriftSchritt(z2, { lenk: 0, gas: 1, bremse: 0, hand: false, hilfe: 0, gyro: 0, mu: 1 }, 0.02, VF_RCDRIFT_AUTO); if (z2.vx >= 30) t30 = t; }
+        if (t30 === null || t30 > 7) f.push('traege: 0-30 ' + t30);
+        const y = { vx: 15, vy: 0, r: 0, w: 15, ax: 0, d: 0, gear: 0, shift: 0 };
+        for (let k = 0; k < 15; k++) vfDriftSchritt(y, { lenk: 1, gas: 0.6, bremse: 0, hand: false, hilfe: VF_RCDRIFT_HILFE, gyro: VF_RCDRIFT_GYRO_R, mu: 1 }, 0.02, VF_RCDRIFT_AUTO);
+        if (!(y.r > 1.2)) f.push('dreht traege ein: ' + y.r.toFixed(2)); }
+      if (vfRcTon.update.toString().indexOf('80 + 480') < 0 || /7800|pwm/.test(vfRcTon.init.toString())) f.push('Ton noch hoch/Pfeifen');
+      { const d = document.createElement('div'); d.className = 'vf-schicht vf-rcdrift'; d.innerHTML = '<div class="vf-acc-kern"></div>'; document.body.appendChild(d);
+        const aus = getComputedStyle(d.firstChild).display === 'none'; d.remove(); if (!aus) f.push('Tacho-Block sichtbar'); }
     } finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Gang, 60 Grad, Gyro staerker, Brushless-Ton; Handbremse/Sprit wie Drift' };
   });
@@ -114011,6 +114295,70 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!z || !z.querySelector('.wip-tag') || !z.querySelector('.opt-label small')) f.push('Zeile in Optionen Virtuell fehlt');
     } finally { if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 6 %, Sanft: 30 % Ausschlag -> ' + (() => { try { localStorage.removeItem(VF_LENKKURVE_STORE); return vfTouchLenkwert(0.3).toFixed(2); } finally { if (merk !== null) localStorage.setItem(VF_LENKKURVE_STORE, merk); } })() + ', voll = voll, Neigen mit Kurve' };
+  });
+  stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund, rot, blau, weiss mit rotem Dach)', async () => {
+    const f = [];
+    const reg = (VF_LIVREES.p992gt3r || []).map(([id]) => id).join(',');
+    if (reg !== 'rot,blau,weiss') f.push('Register: ' + reg);
+    let j = null;
+    try { j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
+    if (j) {
+      const liv = j.livree || {};
+      if (liv.paint !== 'p992gt3r_ext_carpaint_inst.jpg') f.push('paint ' + liv.paint);
+      const ids = (liv.list || []).map((x) => x.id).join(',');
+      if (ids !== reg) f.push('auto.json list ' + ids);
+      for (const x of (liv.list || [])) {
+        try { const r = await fetch('img/autos/p992gt3r/' + x.tex, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(x.tex + ' ' + r.status); } catch (e) { f.push(x.tex + ' fehlt'); }
+      }
+    }
+    for (const n of ['Rot / Silber', 'Blau / Silber', 'Weiß / Rot']) {
+      if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  stAdd('Tutorial v1.7.10: Probefahrt im virtuellen Tutorial (fahren, lenken, Runde, Drift, Helikopter)', () => {
+    const f = [];
+    if (VF_TUT_SCHRITTE.map((x) => x.id).join(',') !== 'gas,lenk,runde,drift,heli') f.push('Schritte ' + VF_TUT_SCHRITTE.map((x) => x.id));
+    const leer = { kmh: 0, links: false, rechts: false, linie: false, drift: 0, tore: 0 };
+    const pr = (id, z) => VF_TUT_SCHRITTE.find((x) => x.id === id).fertig(Object.assign({}, leer, z));
+    if (pr('gas', { kmh: 30 }) || !pr('gas', { kmh: 61 })) f.push('gas');
+    if (pr('lenk', { links: true }) || !pr('lenk', { links: true, rechts: true })) f.push('lenk');
+    if (pr('runde', {}) || !pr('runde', { linie: true })) f.push('runde');
+    if (pr('drift', { drift: 1 }) || !pr('drift', { drift: 1.6 })) f.push('drift');
+    if (pr('heli', {}) || !pr('heli', { tore: 1 })) f.push('heli');
+    if (VF_TUT_SCHRITTE.find((x) => x.id === 'drift').hand !== 'drift' || !VF_TUT_SCHRITTE.find((x) => x.id === 'heli').heli) f.push('Modus je Schritt');
+    // Sichern und Zurueckstellen: Auto, Fahrgefuehl, Renntyp.
+    const ls = (k) => localStorage.getItem(k), rm = $('race-mode');
+    const alt = { a: ls(VF_AUTO_STORE), h: ls(VF_HANDLING_STORE), r: rm && rm.value };
+    try {
+      localStorage.setItem(VF_AUTO_STORE, 'p992gt3r'); vfHandlingSetzen('schnell');
+      const s = vfTutSichern();
+      localStorage.setItem(VF_AUTO_STORE, 'v5r'); vfHandlingSetzen('drift'); if (rm) rm.value = 'practice';
+      vfTutZurueck(s);
+      if (ls(VF_AUTO_STORE) !== 'p992gt3r' || vfHandling() !== 'schnell') f.push('nicht zurueckgestellt: ' + ls(VF_AUTO_STORE) + '/' + vfHandling());
+      if (rm && rm.value !== alt.r) f.push('Renntyp nicht zurueck');
+    } finally {
+      vfTutZurueck({ auto: alt.a, hand: alt.h, renntyp: alt.r });
+    }
+    if (K_VIRTUELL[K_VIRTUELL.length - 1].titel !== 'Probefahrt') f.push('Karte Probefahrt fehlt');
+    if (konsoleTourZu.toString().indexOf('vfTutStarten') < 0) f.push('Tour startet die Probefahrt nicht');
+    if (vfBild.toString().indexOf('vfTutTick(dt)') < 0) f.push('kein Takt');
+    if (virtuellBeenden.toString().indexOf('vfTutFahrtZu()') < 0) f.push('Abbruch stellt nicht zurueck');
+    VF_TUT_SCHRITTE.forEach((x) => { if (!I18N_EN[x.titel] || !I18N_EN[x.text] || !I18N_ES[x.text]) f.push('Uebersetzung: ' + x.id); });
+    for (const k of ['Nächster Schritt', 'Tutorial beenden', 'Geschafft! Deine Einstellungen sind wieder da.', 'Probefahrt']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
+    if (vfTutLaeuft()) f.push('laeuft noch');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '5 Schritte, Pruefungen greifen, Einstellungen zurueck, Karte und Takt da' };
+  });
+  stAdd('Virtuell v1.7.10: NPCs mit eigener Motorstimme (nach Abstand und Seite) und Crash-Ton bei Beruehrung', () => {
+    const f = [];
+    if (typeof vfNpcStimmeTick !== 'function' || typeof vfNpcStimmeStopp !== 'function') f.push('Stimmen fehlen');
+    if (vfVerkehr.toString().indexOf('playCrashFxStaerke(') < 0) f.push('kein Crash-Ton im Kontakt');
+    if (vfBild.toString().indexOf('vfNpcStimmen()') < 0) f.push('Stimmen werden nicht getaktet');
+    if (virtuellBeenden.toString().indexOf('vfNpcStimmenAus()') < 0) f.push('Stimmen bleiben nach dem Ende');
+    // Stopp raeumt auf (ohne Ton: nichts zu tun, aber kein Fehler).
+    const n = { stimme: null };
+    try { vfNpcStimmeStopp(n); } catch (e) { f.push('Stopp wirft: ' + e.message); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Motorstimme je NPC getaktet und beim Ende gestoppt, Crash-Ton bei Kontakt' };
   });
   stAdd('Virtuell v1.7.4: NPCs halten Abstand, ueberholen auf der freien Spur, fliegen nach einem Stoss von hinten raus', () => {
     const f = [];

@@ -711,5 +711,25 @@
    "achse": "vorn"
   }
  ],
- "perf": "auto_perf"
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "p992gt3r_ext_carpaint_inst.jpg",
+  "list": [
+   {
+    "id": "rot",
+    "name": "Rot / Silber",
+    "tex": "p992gt3r_livree_rot.jpg"
+   },
+   {
+    "id": "blau",
+    "name": "Blau / Silber",
+    "tex": "p992gt3r_livree_blau.jpg"
+   },
+   {
+    "id": "weiss",
+    "name": "Weiß / Rot",
+    "tex": "p992gt3r_livree_weiss.jpg"
+   }
+  ]
+ }
 }

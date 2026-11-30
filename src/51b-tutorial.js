@@ -128,6 +128,9 @@
       text: 'Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.' },
     { tab: 'fahren', ziel: null, bild: 'fahren', titel: 'In der Fahrt',
       text: 'Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.' },
+    // v1.7.10: danach die Probefahrt (vfTutStarten, 60d-virtuell.js), gestartet aus konsoleTourZu.
+    { tab: 'fahren', ziel: null, bild: 'start', titel: 'Probefahrt',
+      text: 'Mit „Los geht\'s“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.' },
   ];
   const K_MEISTER = [
     { tab: 'fahren', ziel: ['#fa-meister'], bild: 'rennen', titel: 'Meisterschaft',
@@ -229,6 +232,8 @@
     document.querySelectorAll('.menu-nav-sel').forEach((el) => el.classList.remove('menu-nav-sel'));
     menuNavEnsureContext();
     if (fertig && K_TOUR_ENDE.get(kTourListe) === 'bleiben') return;
+    // v1.7.10: nach den Karten des virtuellen Tutorials die Probefahrt.
+    if (fertig && kTourListe === K_VIRTUELL && typeof vfTutStarten === 'function') { setTimeout(vfTutStarten, 0); return; }
     if (fertig || kAktiverTab() !== 'fahren') konsoleZeige('fahren');
     setTimeout(() => { menuNavEnsureContext(); konsoleFokusAuf('fa-auto'); }, 0);
   }

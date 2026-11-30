@@ -1905,6 +1905,50 @@
       }
     }
   }
+  // ---- v1.7.10: MOTORSTIMMEN DER VIRTUELLEN NPCs -------------------------------------------------------------------
+  // BESTELLT: "NPCs sollen eigene Motorsounds haben". Je NPC eine Stimme nach dem Muster der Ghost-Stimme: dieselben
+  // geteilten Schleifen, eigener Panner und eigene Lautstaerke. Der Motor ist der feste Klang seines Autos
+  // (VF_MOTOR_FEST), sonst ein geladener Rueckfall. Die Lautstaerke faellt mit dem Abstand zum eigenen Auto (nah 0..1),
+  // die Stereoseite folgt der Lage links/rechts. Gefuettert vom eigenen Motormodell des NPC (npc.motor).
+  function vfNpcStimmeModell(wunsch) {
+    const geladen = (k) => !!(k && sampleEngine.buffers[k] && powerBands(k).length);
+    if (geladen(wunsch)) return wunsch;
+    if (geladen(sampleEngine.car)) return sampleEngine.car;
+    for (const k of Object.keys(sampleEngine.buffers)) if (geladen(k)) return k;
+    return null;
+  }
+  function vfNpcStimmeTick(npc, wunsch, nah, pan) {
+    if (!soundEnabled || !audioCtx || !npc || !npc.motor || !npc.motor.state) return;
+    const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null });
+    if (!st.vol) {
+      st.vol = audioCtx.createGain(); st.vol.gain.value = 0; st.vol.connect(audioCtx.destination);
+      st.pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+      if (st.pan) st.pan.connect(st.vol);
+    }
+    const modell = vfNpcStimmeModell(wunsch);
+    if (!modell) return;
+    if (!st.nodes || st.car !== modell) { if (!startSampleEngineIn(st, modell, () => st.pan || st.vol)) return; }
+    const t = audioCtx.currentTime;
+    st.vol.gain.setTargetAtTime(Math.max(0, Math.min(1, nah)) * GHOST_LEISE * (typeof engineVolume === 'number' ? engineVolume : 1), t, 0.08);
+    if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, pan || 0)), t, 0.08);
+    const eng = npc.motor, load = Math.max(0, Math.min(1, eng.state.engineLoad || 0));
+    const leise = load <= 0.01 && Math.abs(eng.state.speedKmh || 0) < 0.05;
+    updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, 1);
+  }
+  function vfNpcStimmeStopp(npc) {
+    const st = npc && npc.stimme;
+    if (!st || !audioCtx) return;
+    stopSampleEngineIn(st);
+    if (st.pan) { try { st.pan.disconnect(); } catch (e) { /* egal */ } }
+    if (st.vol) { try { st.vol.disconnect(); } catch (e) { /* egal */ } }
+    npc.stimme = null;
+  }
+  // v1.7.10 BESTELLT: "bei Beruehrungen bitte noch Crash-Sounds einbauen". Lautstaerke nach Aufprallstaerke (m/s).
+  function playCrashFxStaerke(ms) {
+    if (!soundEnabled || !audioCtx || !fxBuffers.crash.length) return false;
+    const i = Math.floor(Math.random() * fxBuffers.crash.length);
+    return playFx(fxBuffers.crash[i], Math.max(0.2, Math.min(0.95, 0.25 + (ms || 0) * 0.07)));
+  }
   let npcKlangAlt = false;
   if ($('setting-npc-klang-alt')) {
     const el = $('setting-npc-klang-alt');
