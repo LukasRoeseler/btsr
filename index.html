@@ -7491,6 +7491,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>FAHREN: Die Strecke-Kachel &#246;ffnet im Modus Virtuell eine Auswahl (Gebaute Bahn, T&#246;rnerschleife 2.0, mit Br&#252;cke). Ohne gebaute Bahn zeigt die Kachel die Ersatzstrecke Balkonia, auch beim echten Fahren. Rennoptionen: Die Kn&#246;pfe Rennen starten, Rennen abbrechen und die Statuszeile oben sind weg; gestartet wird &#252;ber FAHREN.</li>
         <li>Grafik Ultra (WIP): Beim Start der Fahrt wird Licht eingebrannt. Der Rasen hat sanfte Helligkeitsunterschiede, neben dem Streckenrand liegt ein weicher Kontaktschatten, B&#228;ume werfen Schatten in Sonnenrichtung und Br&#252;cken auf die Fahrbahn darunter. Die Fahrbahn selbst bleibt gleichm&#228;&#223;ig. Kostet je Bild nur einen Texturzugriff und wird mit den anderen Ultra-Zugaben abgeschaltet, wenn das Ger&#228;t nicht mitkommt.</li>
         <li>Virtuell: neue Grafikstufe Ultra (WIP) &#252;ber Quality. Der Drift-Rauch ist aus weichen Wolken, die beim Aufsteigen wachsen und sich drehen. Rutschende Hinterr&#228;der hinterlassen Reifenspuren auf der Fahrbahn, und auf dem Handy gibt es bis zu doppelte Aufl&#246;sung. Kommt das Ger&#228;t nicht mit, schaltet die Bildraten-Wache zuerst diese Zugaben ab. Wahl in der Garage unter Grafik (Performance, Quality, Ultra).</li>
         <li>Marker-AR (WIP): Der Kreisel des Handys dreht die erkannte Lage bis zum aktuellen Kamerabild weiter. Die Strecke folgt jeder Drehung sofort statt ein bis zwei Bilder sp&#228;ter, und Aussetzer bis 3 s werden &#252;berbr&#252;ckt (Knopf Kreisel an/aus). F&#252;r gro&#223;e Strecken gibt es bis zu vier Marker (Knopf Marker: 1-4): Marker 1-3 liegen in gleichen Abst&#228;nden auf der Strecke, der Marker-Plan zeigt wo, und der Druck-Link liefert alle Bl&#228;tter (ar-marker-satz.html). Sind zwei Marker zugleich im Bild, lernt die App ihre echte Lage zueinander.</li>
@@ -10945,7 +10946,9 @@
            .danger-Klasse, die es bisher im Markup nirgends benutzte. -->
       <!-- ALS EINSTELLUNGSZEILE (v0.8.41), damit das Steuerkreuz sie erreicht (menuNavRows nimmt
            auf dieser Seite nur .opt-row). X loest den jeweils freien Knopf aus. -->
-      <div class="opt-row opt-breit"><div class="row" style="gap:10px; margin-bottom:6px">
+      <!-- v1.7.22 BESTELLT: "Nimm aus den Rennoptionen oben den Start/Abort und Status-Knopf weg (echt + virtuell)."
+           Versteckt, nicht geloescht: Code, Tasten und Tests nutzen die Knoepfe weiter (gestartet wird ueber FAHREN). -->
+      <div class="opt-row opt-breit" id="race-knopf-zeile" hidden><div class="row" style="gap:10px; margin-bottom:6px">
         <button id="race-start-btn" class="race-go">🏁 Rennen starten</button>
         <button id="race-stop-btn" class="danger" disabled>Rennen abbrechen</button>
         <span class="muted" id="race-clock" style="font-family:monospace"></span>
@@ -10964,7 +10967,7 @@
                schlaegt Textknoten als Ganzes nach. Ein zusammengesetzter Knoten hat keinen
                Eintrag und bleibt daher beim Sprachwechsel stehen, bis er sich das naechste
                Mal neu bildet - dann steht er richtig da. Veraltet, nicht falsch. -->
-          <div class="muted">Status: <b data-i18n-skip id="race-status">Bereit</b></div>
+          <div class="muted" id="race-status-zeile" hidden>Status: <b data-i18n-skip id="race-status">Bereit</b></div>
           <div class="muted" style="font-size:11.5px">L1: Bahn oder Ausdruck · R1: Automatik oder von Hand · Kreuz: tippen Boxenstopp, 1 s halten gelbe Flagge · Options: Menü · Select: Wetter umschalten</div>
           <div class="muted" id="race-lap-current-row" style="display:none">Aktuelle Runde: <b id="race-lap-current">-</b></div>
         </div>
@@ -18322,6 +18325,9 @@
     "Ultra (WIP)": "Ultra (WIP)",
     "Virtuell: neue Grafikstufe Ultra (WIP) über Quality. Der Drift-Rauch ist aus weichen Wolken, die beim Aufsteigen wachsen und sich drehen. Rutschende Hinterräder hinterlassen Reifenspuren auf der Fahrbahn, und auf dem Handy gibt es bis zu doppelte Auflösung. Kommt das Gerät nicht mit, schaltet die Bildraten-Wache zuerst diese Zugaben ab. Wahl in der Garage unter Grafik (Performance, Quality, Ultra).": "Virtual: new graphics level Ultra (WIP) above Quality. Drift smoke is made of soft clouds that grow and turn as they rise. Sliding rear wheels leave skid marks on the road, and phones get up to double resolution. If the device cannot keep up, the frame-rate guard switches these extras off first. Choose it in the garage under Grafik (Performance, Quality, Ultra).",
     "Grafik Ultra (WIP): Beim Start der Fahrt wird Licht eingebrannt. Der Rasen hat sanfte Helligkeitsunterschiede, neben dem Streckenrand liegt ein weicher Kontaktschatten, Bäume werfen Schatten in Sonnenrichtung und Brücken auf die Fahrbahn darunter. Die Fahrbahn selbst bleibt gleichmäßig. Kostet je Bild nur einen Texturzugriff und wird mit den anderen Ultra-Zugaben abgeschaltet, wenn das Gerät nicht mitkommt.": "Ultra graphics (WIP): light is baked in when the drive starts. The grass has gentle brightness variation, a soft contact shadow lies along the track edge, trees cast shadows in the sun direction and bridges onto the road below. The road itself stays even. It costs one texture lookup per frame and is switched off with the other Ultra extras if the device cannot keep up.",
+    "Ersatzstrecke Balkonia": "Fallback track Balkonia",
+    "Welche Strecke fährst du virtuell?": "Which track do you want to drive virtually?",
+    "FAHREN: Die Strecke-Kachel öffnet im Modus Virtuell eine Auswahl (Gebaute Bahn, Törnerschleife 2.0, mit Brücke). Ohne gebaute Bahn zeigt die Kachel die Ersatzstrecke Balkonia, auch beim echten Fahren. Rennoptionen: Die Knöpfe Rennen starten, Rennen abbrechen und die Statuszeile oben sind weg; gestartet wird über FAHREN.": "FAHREN: in virtual mode the track tile opens a choice (built track, Törnerschleife 2.0, with bridge). Without a built track the tile shows the fallback track Balkonia, also in real driving. Race options: the start race and abort race buttons and the status line at the top are gone; races start from FAHREN.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21200,6 +21206,8 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Ersatzstrecke Balkonia": "Circuito de reserva Balkonia",
+    "Welche Strecke fährst du virtuell?": "¿Qué circuito quieres conducir virtualmente?",
     "Ultra (WIP)": "Ultra (WIP)",
     "Kreisel": "Giroscopio",
     "Marker-Plan": "Plano de marcadores",
@@ -34365,6 +34373,17 @@
     menuNavRender();
     konsoleZeichnen();
   }
+  // v1.7.22: Auswahl der Strecke fuer die virtuelle Fahrt (gebaute Bahn oder eine freie Strecke), Haken an der aktuellen.
+  function konsoleStreckeWaehlen() {
+    if (typeof vfStreckenListe !== 'function') return;
+    const jetzt = vfFreiWahl();
+    const knoepfe = vfStreckenListe().map((k) => {
+      const name = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      return [(k === jetzt ? '✓ ' : '') + name, () => { vfStreckeSetzen(k); konsoleFahrenZeichnen(); }];
+    });
+    knoepfe.push([t('Abbrechen'), null]);
+    konsoleFrage(t('Strecke'), t('Welche Strecke fährst du virtuell?'), knoepfe);
+  }
   function konsoleFrageZu() {
     const d = $('k-frage');
     kFrageOffen = false;
@@ -34771,14 +34790,18 @@
     // zeigt das Band die Streckenvorschau aus dem Editor statt des Beispielbilds.
     let teileAn = 0;
     try { teileAn = currentTrackTiles.length; } catch (e) { teileAn = 0; }
-    const vorschauAn = (vfM ? !vfK : bahn) && teileAn >= 3 && typeof renderTrackPreview === 'function';
+    // v1.7.22 BESTELLT: "Bei BUILT TRACK soll immer direkt die gebaute Strecke angezeigt werden. Wenn keine da ist, zeig
+    // die Fallbackstrecke an (auch im REAL modus)." Ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
+    let vorschauTiles = teileAn >= 3 ? currentTrackTiles : null, ersatzVorschau = false;
+    if (!vorschauTiles) { try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; } } catch (e) { /* ohne */ } }
+    const vorschauAn = (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
     if (faStrecke) faStrecke.classList.toggle('k-vorschau', vorschauAn || !!vfFreiKarte);
     // Im Ausdruck-Modus zeigt das Band das eigene Streckenfoto, sobald es eines gibt. Nur neu
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
     if (vorschauAn) {
-      try { bildNeu = 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
+      try { bildNeu = ersatzVorschau ? 'karte:ersatz' : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
       catch (e) { bildNeu = 'karte'; }
     } else {
       bildNeu = !bahn && foto ? 'foto:' + foto.length : (bahn ? 'strecke-bahn' : 'strecke-frei');
@@ -34788,7 +34811,7 @@
       let gezeichnet = false;
       if (vorschauAn) {
         try {
-          const res = renderTrackPreview(currentTrackTiles, null, { detailed: true });
+          const res = renderTrackPreview(vorschauTiles, null, { detailed: true });
           bild.style.backgroundImage = 'none';
           bild.innerHTML = res.html;
           gezeichnet = true;
@@ -34806,9 +34829,9 @@
     }
     kZeilen($('fa-strecke-info'), vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
-         vfK ? [t('Strecke'), t('nur virtuell')] : [t('Teile'), String(kTeile())]]
+         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), t('Ersatzstrecke Balkonia')] : [t('Teile'), String(kTeile())]]
       : bahn
-      ? [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']]
+      ? (ersatzVorschau ? [[t('Strecke'), t('Ersatzstrecke Balkonia')], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
       : [[t('Modus'), t('Ausdruck, ohne Bahn')], [t('Streckenfoto'), foto ? t('hochgeladen') : t('keins')]]);
     // v0.9.45 BESTELLT: "zeige im FAHREN-Menue in der Streckenkachel (wenn sie auf Bahn
     // eingestellt ist) 'Raum' an".
@@ -35081,7 +35104,9 @@
     };
     kn('fa-renn', kachelKlick('renntyp', () => konsoleZeige('control')));
     // v1.6.23: im Modus Virtuell oeffnet das Bild die Optionen der virtuellen Fahrt (dort auch Strecke und Richtung).
-    kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleGarageOeffnen(); else konsoleZeige('track'); }));
+    // v1.7.22 BESTELLT: "Wenn ich auf die TRACK Kachel druecke im virtuellen Modus, soll sich eine Auswahl oeffnen zwischen
+    // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
+    kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleStreckeWaehlen(); else konsoleZeige('track'); }));
     kn('fa-richtung', () => { if (typeof vfRichtungWechseln === 'function') vfRichtungWechseln(); menuNavTonVerstellen(); konsoleFahrenZeichnen(); });
     kn('fa-scan', () => konsoleZeige('track', 'scan'));
     kn('fa-editor', () => konsoleZeige('track', 'edit'));
@@ -45797,6 +45822,13 @@
     const n = l[(j + (dir || 1) + l.length) % l.length];
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
     if (n) vfFreiLaden(n).catch(() => {});
+    return n;
+  }
+  // v1.7.22: Strecke direkt setzen ('' = gebaute Bahn), freie Strecke vorladen.
+  function vfStreckeSetzen(k) {
+    const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
+    try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    if (n) vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
     return n;
   }
   function vfFreiWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return VF_FREIE[v] ? v : ''; } catch (e) { return ''; } }
@@ -114038,7 +114070,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if ($('race-mode').selectedIndex === vor && vor < $('race-mode').options.length - 1) f.push('rechts schaltet den Renntyp nicht');
       }
       if (!rows.some((r) => r.el.classList && r.el.classList.contains('misc-back'))) f.push('Zurueck-Knopf nicht erreichbar');
-      if (!rows.some((r) => r.control && r.control.id === 'race-start-btn')) f.push('Rennen starten nicht erreichbar');
+      // v1.7.22 BESTELLT: Start/Abbruch oben in den Rennoptionen weg - die Zeile ist versteckt und darf nicht erreichbar sein.
+      if (rows.some((r) => r.control && r.control.id === 'race-start-btn')) f.push('versteckter Start-Knopf noch erreichbar');
       // Pads: ohne Zwei-Spieler-Modus und mit "tauschen" bleibt p1 stehen.
       const merkTausch = padTauschenLesen();
       padTauschenSetzen(true);
@@ -115023,6 +115056,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  stAdd('Fahren v1.7.22: STRECKE-Kachel waehlt virtuell die Strecke, ohne gebaute Bahn zeigt sie Balkonia; Rennoptionen ohne Start/Abbruch/Status', () => {
+    const f = [];
+    const merkT = currentTrackTiles, merkS = localStorage.getItem(VF_STRECKE_STORE), merkOn = $('setting-ontrack').checked, merkFm = localStorage.getItem('omegasim-fahrmodus');
+    try {
+      // Ohne gebaute Bahn: Balkonia in der Kachel (echt, Bahn-Modus).
+      currentTrackTiles = [];
+      if (!merkOn) { $('setting-ontrack').checked = true; }
+      konsoleFahrenZeichnen();
+      if (!$('fa-strecke-bild').querySelector('.tp-karte') && !$('fa-strecke-bild').querySelector('svg')) f.push('keine Ersatzkarte (echt)');
+      if ($('fa-strecke-info').textContent.indexOf(t('Ersatzstrecke Balkonia')) < 0) f.push('Info ohne Ersatzstrecke');
+      // Auswahl: gebaute Bahn und die freien Strecken als Knoepfe, Wahl setzt die Strecke.
+      konsoleStreckeWaehlen();
+      const kn = [...document.querySelectorAll('#k-frage-knoepfe button')].map((b) => b.textContent);
+      if (kn.length !== vfStreckenListe().length + 1) f.push('Auswahl: ' + kn.join('/'));
+      if (!kn.some((x) => x.indexOf(t('Gebaute Bahn')) >= 0)) f.push('Gebaute Bahn fehlt in der Auswahl');
+      konsoleFrageZu();
+      vfStreckeSetzen('indeq');
+      if (vfFreiWahl() !== 'indeq') f.push('Wahl wirkt nicht');
+      vfStreckeSetzen('');
+      if (vfFreiWahl() !== '') f.push('Gebaute Bahn nicht waehlbar');
+    } finally {
+      currentTrackTiles = merkT; $('setting-ontrack').checked = merkOn;
+      if (merkS === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkS);
+      konsoleFahrenZeichnen();
+    }
+    if (!$('race-knopf-zeile').hidden || !$('race-status-zeile').hidden) f.push('Start/Abbruch/Status noch sichtbar');
+    if (!$('race-start-btn') || !$('race-stop-btn') || !$('race-status')) f.push('Knoepfe fehlen im Dokument');
+    void merkFm;
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auswahl mit gebauter Bahn und freien Strecken, Balkonia als Ersatzbild, Start/Abbruch/Status ausgeblendet' };
   });
   stAdd('Grafik v1.7.20: Ultra brennt Licht ein (Rasenwellen, Randschatten, Baum- und Brueckenschatten), Fahrbahn neutral', () => {
     const f = [];

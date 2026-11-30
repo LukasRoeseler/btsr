@@ -1790,6 +1790,13 @@
     if (n) vfFreiLaden(n).catch(() => {});
     return n;
   }
+  // v1.7.22: Strecke direkt setzen ('' = gebaute Bahn), freie Strecke vorladen.
+  function vfStreckeSetzen(k) {
+    const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
+    try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    if (n) vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
+    return n;
+  }
   function vfFreiWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return VF_FREIE[v] ? v : ''; } catch (e) { return ''; } }
   const vfFreiCache = {};
   function vfFreiLaden(k) {

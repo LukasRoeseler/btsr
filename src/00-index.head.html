@@ -7491,6 +7491,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>FAHREN: Die Strecke-Kachel &#246;ffnet im Modus Virtuell eine Auswahl (Gebaute Bahn, T&#246;rnerschleife 2.0, mit Br&#252;cke). Ohne gebaute Bahn zeigt die Kachel die Ersatzstrecke Balkonia, auch beim echten Fahren. Rennoptionen: Die Kn&#246;pfe Rennen starten, Rennen abbrechen und die Statuszeile oben sind weg; gestartet wird &#252;ber FAHREN.</li>
         <li>Grafik Ultra (WIP): Beim Start der Fahrt wird Licht eingebrannt. Der Rasen hat sanfte Helligkeitsunterschiede, neben dem Streckenrand liegt ein weicher Kontaktschatten, B&#228;ume werfen Schatten in Sonnenrichtung und Br&#252;cken auf die Fahrbahn darunter. Die Fahrbahn selbst bleibt gleichm&#228;&#223;ig. Kostet je Bild nur einen Texturzugriff und wird mit den anderen Ultra-Zugaben abgeschaltet, wenn das Ger&#228;t nicht mitkommt.</li>
         <li>Virtuell: neue Grafikstufe Ultra (WIP) &#252;ber Quality. Der Drift-Rauch ist aus weichen Wolken, die beim Aufsteigen wachsen und sich drehen. Rutschende Hinterr&#228;der hinterlassen Reifenspuren auf der Fahrbahn, und auf dem Handy gibt es bis zu doppelte Aufl&#246;sung. Kommt das Ger&#228;t nicht mit, schaltet die Bildraten-Wache zuerst diese Zugaben ab. Wahl in der Garage unter Grafik (Performance, Quality, Ultra).</li>
         <li>Marker-AR (WIP): Der Kreisel des Handys dreht die erkannte Lage bis zum aktuellen Kamerabild weiter. Die Strecke folgt jeder Drehung sofort statt ein bis zwei Bilder sp&#228;ter, und Aussetzer bis 3 s werden &#252;berbr&#252;ckt (Knopf Kreisel an/aus). F&#252;r gro&#223;e Strecken gibt es bis zu vier Marker (Knopf Marker: 1-4): Marker 1-3 liegen in gleichen Abst&#228;nden auf der Strecke, der Marker-Plan zeigt wo, und der Druck-Link liefert alle Bl&#228;tter (ar-marker-satz.html). Sind zwei Marker zugleich im Bild, lernt die App ihre echte Lage zueinander.</li>
@@ -10945,7 +10946,9 @@
            .danger-Klasse, die es bisher im Markup nirgends benutzte. -->
       <!-- ALS EINSTELLUNGSZEILE (v0.8.41), damit das Steuerkreuz sie erreicht (menuNavRows nimmt
            auf dieser Seite nur .opt-row). X loest den jeweils freien Knopf aus. -->
-      <div class="opt-row opt-breit"><div class="row" style="gap:10px; margin-bottom:6px">
+      <!-- v1.7.22 BESTELLT: "Nimm aus den Rennoptionen oben den Start/Abort und Status-Knopf weg (echt + virtuell)."
+           Versteckt, nicht geloescht: Code, Tasten und Tests nutzen die Knoepfe weiter (gestartet wird ueber FAHREN). -->
+      <div class="opt-row opt-breit" id="race-knopf-zeile" hidden><div class="row" style="gap:10px; margin-bottom:6px">
         <button id="race-start-btn" class="race-go">🏁 Rennen starten</button>
         <button id="race-stop-btn" class="danger" disabled>Rennen abbrechen</button>
         <span class="muted" id="race-clock" style="font-family:monospace"></span>
@@ -10964,7 +10967,7 @@
                schlaegt Textknoten als Ganzes nach. Ein zusammengesetzter Knoten hat keinen
                Eintrag und bleibt daher beim Sprachwechsel stehen, bis er sich das naechste
                Mal neu bildet - dann steht er richtig da. Veraltet, nicht falsch. -->
-          <div class="muted">Status: <b data-i18n-skip id="race-status">Bereit</b></div>
+          <div class="muted" id="race-status-zeile" hidden>Status: <b data-i18n-skip id="race-status">Bereit</b></div>
           <div class="muted" style="font-size:11.5px">L1: Bahn oder Ausdruck · R1: Automatik oder von Hand · Kreuz: tippen Boxenstopp, 1 s halten gelbe Flagge · Options: Menü · Select: Wetter umschalten</div>
           <div class="muted" id="race-lap-current-row" style="display:none">Aktuelle Runde: <b id="race-lap-current">-</b></div>
         </div>

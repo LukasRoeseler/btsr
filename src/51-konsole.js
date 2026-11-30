@@ -614,6 +614,17 @@
     menuNavRender();
     konsoleZeichnen();
   }
+  // v1.7.22: Auswahl der Strecke fuer die virtuelle Fahrt (gebaute Bahn oder eine freie Strecke), Haken an der aktuellen.
+  function konsoleStreckeWaehlen() {
+    if (typeof vfStreckenListe !== 'function') return;
+    const jetzt = vfFreiWahl();
+    const knoepfe = vfStreckenListe().map((k) => {
+      const name = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      return [(k === jetzt ? '✓ ' : '') + name, () => { vfStreckeSetzen(k); konsoleFahrenZeichnen(); }];
+    });
+    knoepfe.push([t('Abbrechen'), null]);
+    konsoleFrage(t('Strecke'), t('Welche Strecke fährst du virtuell?'), knoepfe);
+  }
   function konsoleFrageZu() {
     const d = $('k-frage');
     kFrageOffen = false;
@@ -1020,14 +1031,18 @@
     // zeigt das Band die Streckenvorschau aus dem Editor statt des Beispielbilds.
     let teileAn = 0;
     try { teileAn = currentTrackTiles.length; } catch (e) { teileAn = 0; }
-    const vorschauAn = (vfM ? !vfK : bahn) && teileAn >= 3 && typeof renderTrackPreview === 'function';
+    // v1.7.22 BESTELLT: "Bei BUILT TRACK soll immer direkt die gebaute Strecke angezeigt werden. Wenn keine da ist, zeig
+    // die Fallbackstrecke an (auch im REAL modus)." Ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
+    let vorschauTiles = teileAn >= 3 ? currentTrackTiles : null, ersatzVorschau = false;
+    if (!vorschauTiles) { try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; } } catch (e) { /* ohne */ } }
+    const vorschauAn = (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
     if (faStrecke) faStrecke.classList.toggle('k-vorschau', vorschauAn || !!vfFreiKarte);
     // Im Ausdruck-Modus zeigt das Band das eigene Streckenfoto, sobald es eines gibt. Nur neu
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
     if (vorschauAn) {
-      try { bildNeu = 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
+      try { bildNeu = ersatzVorschau ? 'karte:ersatz' : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
       catch (e) { bildNeu = 'karte'; }
     } else {
       bildNeu = !bahn && foto ? 'foto:' + foto.length : (bahn ? 'strecke-bahn' : 'strecke-frei');
@@ -1037,7 +1052,7 @@
       let gezeichnet = false;
       if (vorschauAn) {
         try {
-          const res = renderTrackPreview(currentTrackTiles, null, { detailed: true });
+          const res = renderTrackPreview(vorschauTiles, null, { detailed: true });
           bild.style.backgroundImage = 'none';
           bild.innerHTML = res.html;
           gezeichnet = true;
@@ -1055,9 +1070,9 @@
     }
     kZeilen($('fa-strecke-info'), vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
-         vfK ? [t('Strecke'), t('nur virtuell')] : [t('Teile'), String(kTeile())]]
+         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), t('Ersatzstrecke Balkonia')] : [t('Teile'), String(kTeile())]]
       : bahn
-      ? [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']]
+      ? (ersatzVorschau ? [[t('Strecke'), t('Ersatzstrecke Balkonia')], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
       : [[t('Modus'), t('Ausdruck, ohne Bahn')], [t('Streckenfoto'), foto ? t('hochgeladen') : t('keins')]]);
     // v0.9.45 BESTELLT: "zeige im FAHREN-Menue in der Streckenkachel (wenn sie auf Bahn
     // eingestellt ist) 'Raum' an".
@@ -1330,7 +1345,9 @@
     };
     kn('fa-renn', kachelKlick('renntyp', () => konsoleZeige('control')));
     // v1.6.23: im Modus Virtuell oeffnet das Bild die Optionen der virtuellen Fahrt (dort auch Strecke und Richtung).
-    kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleGarageOeffnen(); else konsoleZeige('track'); }));
+    // v1.7.22 BESTELLT: "Wenn ich auf die TRACK Kachel druecke im virtuellen Modus, soll sich eine Auswahl oeffnen zwischen
+    // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
+    kn('fa-strecke', kachelKlick('bahn', () => { if (fahrModusVirtuell()) konsoleStreckeWaehlen(); else konsoleZeige('track'); }));
     kn('fa-richtung', () => { if (typeof vfRichtungWechseln === 'function') vfRichtungWechseln(); menuNavTonVerstellen(); konsoleFahrenZeichnen(); });
     kn('fa-scan', () => konsoleZeige('track', 'scan'));
     kn('fa-editor', () => konsoleZeige('track', 'edit'));

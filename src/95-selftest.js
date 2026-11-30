@@ -13863,7 +13863,8 @@
         if ($('race-mode').selectedIndex === vor && vor < $('race-mode').options.length - 1) f.push('rechts schaltet den Renntyp nicht');
       }
       if (!rows.some((r) => r.el.classList && r.el.classList.contains('misc-back'))) f.push('Zurueck-Knopf nicht erreichbar');
-      if (!rows.some((r) => r.control && r.control.id === 'race-start-btn')) f.push('Rennen starten nicht erreichbar');
+      // v1.7.22 BESTELLT: Start/Abbruch oben in den Rennoptionen weg - die Zeile ist versteckt und darf nicht erreichbar sein.
+      if (rows.some((r) => r.control && r.control.id === 'race-start-btn')) f.push('versteckter Start-Knopf noch erreichbar');
       // Pads: ohne Zwei-Spieler-Modus und mit "tauschen" bleibt p1 stehen.
       const merkTausch = padTauschenLesen();
       padTauschenSetzen(true);
@@ -14848,6 +14849,36 @@
       if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  stAdd('Fahren v1.7.22: STRECKE-Kachel waehlt virtuell die Strecke, ohne gebaute Bahn zeigt sie Balkonia; Rennoptionen ohne Start/Abbruch/Status', () => {
+    const f = [];
+    const merkT = currentTrackTiles, merkS = localStorage.getItem(VF_STRECKE_STORE), merkOn = $('setting-ontrack').checked, merkFm = localStorage.getItem('omegasim-fahrmodus');
+    try {
+      // Ohne gebaute Bahn: Balkonia in der Kachel (echt, Bahn-Modus).
+      currentTrackTiles = [];
+      if (!merkOn) { $('setting-ontrack').checked = true; }
+      konsoleFahrenZeichnen();
+      if (!$('fa-strecke-bild').querySelector('.tp-karte') && !$('fa-strecke-bild').querySelector('svg')) f.push('keine Ersatzkarte (echt)');
+      if ($('fa-strecke-info').textContent.indexOf(t('Ersatzstrecke Balkonia')) < 0) f.push('Info ohne Ersatzstrecke');
+      // Auswahl: gebaute Bahn und die freien Strecken als Knoepfe, Wahl setzt die Strecke.
+      konsoleStreckeWaehlen();
+      const kn = [...document.querySelectorAll('#k-frage-knoepfe button')].map((b) => b.textContent);
+      if (kn.length !== vfStreckenListe().length + 1) f.push('Auswahl: ' + kn.join('/'));
+      if (!kn.some((x) => x.indexOf(t('Gebaute Bahn')) >= 0)) f.push('Gebaute Bahn fehlt in der Auswahl');
+      konsoleFrageZu();
+      vfStreckeSetzen('indeq');
+      if (vfFreiWahl() !== 'indeq') f.push('Wahl wirkt nicht');
+      vfStreckeSetzen('');
+      if (vfFreiWahl() !== '') f.push('Gebaute Bahn nicht waehlbar');
+    } finally {
+      currentTrackTiles = merkT; $('setting-ontrack').checked = merkOn;
+      if (merkS === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkS);
+      konsoleFahrenZeichnen();
+    }
+    if (!$('race-knopf-zeile').hidden || !$('race-status-zeile').hidden) f.push('Start/Abbruch/Status noch sichtbar');
+    if (!$('race-start-btn') || !$('race-stop-btn') || !$('race-status')) f.push('Knoepfe fehlen im Dokument');
+    void merkFm;
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auswahl mit gebauter Bahn und freien Strecken, Balkonia als Ersatzbild, Start/Abbruch/Status ausgeblendet' };
   });
   stAdd('Grafik v1.7.20: Ultra brennt Licht ein (Rasenwellen, Randschatten, Baum- und Brueckenschatten), Fahrbahn neutral', () => {
     const f = [];
