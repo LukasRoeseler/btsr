@@ -57,4 +57,4 @@ mockup/omegalab-studien.html
 
 # ManyLaps-Ausgabe: tools/build_manylaps.py baut manylaps/index.html (erzeugt, 9 MB). Veroeffentlicht wird sie
 # ueber tools/manylaps_export.py im eigenen Repo, nicht hier.
-manylaps/
+/manylaps/
