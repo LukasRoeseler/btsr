@@ -15279,6 +15279,26 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Heckscheibe als Glasteil, Indexbereiche stimmen' };
   });
+  // Die ManyLaps-Ausgabe (editions/manylaps, tools/build_manylaps.py) haengt sich mit zwei Haken an die virtuelle Fahrt
+  // und baut Randsteine nur aussen. In OmegaSim darf davon nichts wirken.
+  stAdd('ManyLaps-Haken: in OmegaSim aus (keine Ausgabe, Randsteine beidseitig, keine Haken gesetzt)', () => {
+    const f = [];
+    if (typeof window.OMEGA_EDITION !== 'undefined') f.push('OMEGA_EDITION gesetzt: ' + window.OMEGA_EDITION);
+    if (vfNurAussenKerbs()) f.push('Randsteine nur aussen aktiv');
+    if (VF.rundeHook || VF.endeHook) f.push('Haken gesetzt');
+    if (vfRundeAnLinie.toString().indexOf('VF.rundeHook') < 0) f.push('Rundenhaken fehlt');
+    if (virtuellBeenden.toString().indexOf('VF.endeHook') < 0) f.push('Endehaken fehlt');
+    // Kurvenseite: Viertelkreis gegen den Uhrzeigersinn (Mitte links), nrm zeigt nach links -> aussen = -1.
+    const P = [], N = [];
+    for (let k = 0; k <= 8; k++) { const w = k / 8 * Math.PI / 2; P.push({ x: Math.sin(w), y: 1 - Math.cos(w) }); N.push({ x: -Math.sin(w), y: Math.cos(w) }); }
+    if (vfKurvenAussen(P, N, 0, 7) !== -1) f.push('Kurve links: ' + vfKurvenAussen(P, N, 0, 7));
+    const N2 = N.map((v) => ({ x: -v.x, y: -v.y }));
+    if (vfKurvenAussen(P, N2, 0, 7) !== 1) f.push('nrm umgedreht: ' + vfKurvenAussen(P, N2, 0, 7));
+    const G = [0, 1, 2, 3].map((k) => ({ x: k, y: 0 })), GN = G.map(() => ({ x: 0, y: 1 }));
+    if (vfKurvenAussen(G, GN, 0, 2) !== 0) f.push('Gerade nicht 0');
+    if (vfOhneKerbBauen(P, N) !== null) f.push('Innenseite ohne Randstein ausserhalb der Ausgabe');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Kurvenseite stimmt' };
+  });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
     const gl = document.createElement('canvas').getContext('webgl', { alpha: false });

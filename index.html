@@ -44968,8 +44968,38 @@
   // auf sein Ende). Fahrbahn: v = 0..1 ueber das Teil, eine zufaellige Spalte (Gebrauchsgrad), zufaellig
   // gespiegelt, Helligkeit je Teil leicht anders. Randstein: eine ganze Zahl Pfeiltakte je Teil und
   // Seite (wie im Editor), an beiden Enden ein dunkles Stueck als Steckfuge. Rein (ohne WebGL).
+  // ManyLaps-Ausgabe (BESTELLT: "outer kerbs only"): in Kurven nur der Randstein an der Aussenseite, Geraden behalten
+  // beide. Nur in der Ausgabe (window.OMEGA_EDITION), OmegaSim baut wie bisher.
+  function vfNurAussenKerbs() { return typeof window !== 'undefined' && window.OMEGA_EDITION === 'manylaps'; }
+  // Aussenseite eines Teils (Punkte i0..i1+1): +1/-1 in Richtung nrm, 0 = Gerade (Pfeilhoehe unter 4 % der Sehne).
+  function vfKurvenAussen(pts, nrm, i0, i1) {
+    const a = pts[i0], b = pts[i1 + 1], m = (i0 + i1 + 1) >> 1;
+    const sehne = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!(sehne > 1e-6)) return 0;
+    const cx = (a.x + b.x) / 2 - pts[m].x, cy = (a.y + b.y) / 2 - pts[m].y;   // zur Sehnenmitte = nach innen
+    const innen = cx * nrm[m].x + cy * nrm[m].y;
+    if (Math.abs(innen) < sehne * 0.04) return 0;
+    return innen > 0 ? -1 : 1;
+  }
+  // Je Punkt der Mittellinie die Seite OHNE Randstein (Innenseite einer Kurve: +1/-1 in Richtung nrm, 0 = beide Seiten
+  // haben einen). null ausserhalb der ManyLaps-Ausgabe. Dort ist innen gleich hinter der Fahrbahnkante Rasen: kein
+  // Rattern, und "neben der Bahn" beginnt dort, wo sonst der Randstein endet, schon an der Kante.
+  function vfOhneKerbBauen(pts, nrm) {
+    if (!vfNurAussenKerbs() || !pts || !nrm) return null;
+    const n = pts.length, seite = new Int8Array(n);
+    let i0 = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const ende = i === n - 2 || pts[i + 2].tile !== pts[i + 1].tile;
+      if (!ende) continue;
+      const a = vfKurvenAussen(pts, nrm, i0, i);
+      if (a) for (let k = i0; k <= i + 1 && k < n; k++) seite[k] = -a;
+      i0 = i + 1;
+    }
+    return seite;
+  }
   function vfBahnGeometrie(pts, nrm, tiles, ao) {
     const strasse = [], rand = [];
+    const nurAussen = vfNurAussenKerbs();
     const half = TRACK_HALF_W, kw = TRACK_KERB_W, ky = 0.09, n = pts.length;
     const rnd = vfZufall(4242 + tiles.length * 31 + Math.round(Math.abs(pts[n - 1].x) * 7));
     const off = (i, d) => [pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d];
@@ -45043,7 +45073,9 @@
           vfViereck(strasse, [e0[0], 0, e0[1], kante, v0], [e1[0], 0, e1[1], kante, v1], [f1[0], 0, f1[1], uq(bucht[i + 1]), v1], [f0[0], 0, f0[1], uq(bucht[i]), v0], ct);
         }
       }
+      const aussenSg = nurAussen ? vfKurvenAussen(pts, nrm, tl.i0, tl.i1) : 0;
       for (const sg of [1, -1]) {
+        if (aussenSg && sg !== aussenSg) continue;   // ManyLaps: kein Randstein innen
         if (freiT) {
           // Freie Strecke (nur virtuell): statt Carrera-Randstein Asphalt bis zur Kante (die Rumpelzone, so breit
           // wie ein Carrera-Randstein) und ein SCHMALER weisser Strich direkt an der Fahrbahnkante (BESTELLT
@@ -48139,6 +48171,8 @@
       vfGeistRunde(best || !(VF.geist && VF.geist.beste));
       // Rundenrennen: nach der Ziel-Lap ist Schluss.
       VF.runden = (VF.runden || 0) + 1;
+      // ManyLaps-Ausgabe (editions/manylaps): bekommt jede volle Runde. In OmegaSim nie gesetzt.
+      if (typeof VF.rundeHook === 'function') { try { VF.rundeHook(Math.round(VF.letzte), VF.runden); } catch (e) { /* Ausgabe */ } }
       if (VF.modus === 'laps' && VF.runden >= VF.limit) vfRennenEnde();
       // Time Attack wertet hier NICHT: die Runde laeuft ueber onCarNotify in die Zeitnahme der App,
       // und 70-race.js ruft dort bestzeitRunde/bestzeitMeldung (bis 1.3.131 doppelt, mit der
@@ -49011,14 +49045,17 @@
     // Fahrtrichtung (in der Gegenrichtung die andere Seite der Mittellinie).
     const bucht = (VF.boxBucht && o.quer * (VF.boxSeite || VF_BOX_SEITE) > 0) ? VF.boxBucht.b[o.idx] : 0;
     if (p1) vfBoxDurchfahrt(o, bucht);   // v1.7.24: Box nur fuer Spieler 1
-    const ab = Math.abs(o.quer) > TRACK_HALF_W * 1.19 + bucht + VF_AUTO.B * 0.3;
+    // ManyLaps-Ausgabe: auf der Innenseite einer Kurve liegt kein Randstein - dort beginnt "neben der Bahn" an der Kante.
+    if (VF.ohneKerbPts !== VF.pts) { VF.ohneKerb = vfOhneKerbBauen(VF.pts, VF.nrm); VF.ohneKerbPts = VF.pts; }
+    const ohneKerb = !!(VF.ohneKerb && VF.ohneKerb[o.idx] && Math.sign(o.quer) === VF.ohneKerb[o.idx]);
+    const ab = Math.abs(o.quer) > (ohneKerb ? TRACK_HALF_W : TRACK_HALF_W * 1.19) + bucht + VF_AUTO.B * 0.3;
     if (ab && !VF.abseits) VF.abseitsSeit = rennZeitJetzt();
     VF.abseits = ab;
     // Randstein (v1.2.62): der erhabene Stein links/rechts der Fahrbahn. Faehrt das Auto mit dem
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
     const kerbRand = TRACK_HALF_W * 2 * 0.095;
-    const kerb = !ab && q > TRACK_HALF_W + bucht - VF_AUTO.B * 0.5 && q < TRACK_HALF_W + bucht + kerbRand;
+    const kerb = !ab && !ohneKerb && q > TRACK_HALF_W + bucht - VF_AUTO.B * 0.5 && q < TRACK_HALF_W + bucht + kerbRand;
     VF.kerbJetzt = kerb;
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
@@ -52252,6 +52289,10 @@
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;
     vfTutFahrtZu();   // v1.7.10
+    // ManyLaps-Ausgabe: erfaehrt, dass die Fahrt zu Ende ist (auch mit Escape/Beenden). In OmegaSim nie gesetzt.
+    const ende = VF.endeHook;
+    VF.endeHook = null; VF.rundeHook = null;
+    if (typeof ende === 'function') { try { ende(); } catch (e) { /* Ausgabe */ } }
   }
   window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);
   // ==================================================================================================
@@ -116563,6 +116604,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Heckscheibe als Glasteil, Indexbereiche stimmen' };
+  });
+  // Die ManyLaps-Ausgabe (editions/manylaps, tools/build_manylaps.py) haengt sich mit zwei Haken an die virtuelle Fahrt
+  // und baut Randsteine nur aussen. In OmegaSim darf davon nichts wirken.
+  stAdd('ManyLaps-Haken: in OmegaSim aus (keine Ausgabe, Randsteine beidseitig, keine Haken gesetzt)', () => {
+    const f = [];
+    if (typeof window.OMEGA_EDITION !== 'undefined') f.push('OMEGA_EDITION gesetzt: ' + window.OMEGA_EDITION);
+    if (vfNurAussenKerbs()) f.push('Randsteine nur aussen aktiv');
+    if (VF.rundeHook || VF.endeHook) f.push('Haken gesetzt');
+    if (vfRundeAnLinie.toString().indexOf('VF.rundeHook') < 0) f.push('Rundenhaken fehlt');
+    if (virtuellBeenden.toString().indexOf('VF.endeHook') < 0) f.push('Endehaken fehlt');
+    // Kurvenseite: Viertelkreis gegen den Uhrzeigersinn (Mitte links), nrm zeigt nach links -> aussen = -1.
+    const P = [], N = [];
+    for (let k = 0; k <= 8; k++) { const w = k / 8 * Math.PI / 2; P.push({ x: Math.sin(w), y: 1 - Math.cos(w) }); N.push({ x: -Math.sin(w), y: Math.cos(w) }); }
+    if (vfKurvenAussen(P, N, 0, 7) !== -1) f.push('Kurve links: ' + vfKurvenAussen(P, N, 0, 7));
+    const N2 = N.map((v) => ({ x: -v.x, y: -v.y }));
+    if (vfKurvenAussen(P, N2, 0, 7) !== 1) f.push('nrm umgedreht: ' + vfKurvenAussen(P, N2, 0, 7));
+    const G = [0, 1, 2, 3].map((k) => ({ x: k, y: 0 })), GN = G.map(() => ({ x: 0, y: 1 }));
+    if (vfKurvenAussen(G, GN, 0, 2) !== 0) f.push('Gerade nicht 0');
+    if (vfOhneKerbBauen(P, N) !== null) f.push('Innenseite ohne Randstein ausserhalb der Ausgabe');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Kurvenseite stimmt' };
   });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
