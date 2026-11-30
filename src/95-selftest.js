@@ -15204,6 +15204,31 @@
     if (I18N_EN['Erweitert'] !== 'Complex' || I18N_EN['Einfach'] !== 'Simple') f.push('Namen nicht Simple/Complex');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ansicht, Suche, Punkt, Zuruecksetzen, vier Schnell-Einstellungen, Setup und Gruppen ok' };
   });
+  stAdd('Tutorial v1.7.28: virtuelle Fuehrung und Probefahrt mit Sprachclips (de, en), Wortlaut = Kartentext', async () => {
+    const f = [];
+    const soll = {};
+    K_VIRTUELL.forEach((k) => { if (!k.ton) f.push('Karte ohne Clip: ' + k.titel); else soll[k.ton] = k.text; });
+    VF_TUT_SCHRITTE.forEach((x) => { if (!x.ton) f.push('Schritt ohne Clip: ' + x.id); else soll[x.ton] = x.text; });
+    soll.vt_fertig = 'Geschafft! Deine Einstellungen sind wieder da.';
+    if (Object.keys(soll).sort().join() !== TUT_TON_VIRTUELL.slice().sort().join()) f.push('Clipliste passt nicht: ' + Object.keys(soll).join());
+    try {
+      const m = await (await fetch('audio/tutorial.json', { cache: 'no-store' })).json();
+      for (const k of TUT_TON_VIRTUELL) {
+        const de = m.de && m.de[k], en = m.en && m.en[k];
+        if (!de || de.text !== soll[k]) f.push('de: ' + k + (de ? ' Wortlaut' : ' fehlt'));
+        if (de && /Gamepad|OmegaSim|\bApp\b|Tutorial/.test(de.sprech || '')) f.push('Sprechtext mit englischer Schreibung: ' + k);
+        if (!en || en.text !== I18N_EN[soll[k]]) f.push('en: ' + k + (en ? ' Wortlaut' : ' fehlt'));
+        for (const e of [de, en]) {
+          if (!e) continue;
+          try { const r = await fetch('audio/' + e.datei, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(e.datei + ' ' + r.status); } catch (x) { f.push(e.datei + ' fehlt'); }
+          if (!(e.dauer > 0.5 && e.dauer < 20)) f.push('Dauer ' + e.datei);
+        }
+      }
+    } catch (e) { f.push('Manifest: ' + e.message); }
+    if (konsoleTourZeigen.toString().indexOf('tutSprechenEcht(ton, text)') < 0 || vfTutKarte.toString().indexOf('tutSprechenEcht(ton, text)') < 0) f.push('spricht nicht');
+    if (konsoleTourZu.toString().indexOf('tutVerstummen()') < 0) f.push('verstummt beim Schliessen nicht');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : TUT_TON_VIRTUELL.length + ' Clips je Sprache, Wortlaut gleich, Dateien da' };
+  });
   stAdd('Tutorial v1.7.10: Probefahrt im virtuellen Tutorial (fahren, lenken, Runde, Drift, Helikopter)', () => {
     const f = [];
     if (VF_TUT_SCHRITTE.map((x) => x.id).join(',') !== 'gas,lenk,runde,drift,heli') f.push('Schritte ' + VF_TUT_SCHRITTE.map((x) => x.id));

@@ -2675,15 +2675,15 @@
   // (vfTutTick aus vfBild). Der Helikopter braucht eine eigene Fahrt (er ist ein eigenes "Auto", nur im Training).
   // Auto, Fahrgefuehl und Renntyp werden vorher gesichert und am Ende (auch bei Abbruch mit Options/Esc) zurueckgestellt.
   const VF_TUT_SCHRITTE = [
-    { id: 'gas', titel: 'Losfahren', text: 'Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.',
+    { ton: 'vt_gas', id: 'gas', titel: 'Losfahren', text: 'Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.',
       fertig: (z) => z.kmh >= 60 },
-    { id: 'lenk', titel: 'Lenken', text: 'Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.',
+    { ton: 'vt_lenk', id: 'lenk', titel: 'Lenken', text: 'Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.',
       fertig: (z) => z.links && z.rechts },
-    { id: 'runde', titel: 'Normales Fahren', text: 'Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.',
+    { ton: 'vt_runde', id: 'runde', titel: 'Normales Fahren', text: 'Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.',
       fertig: (z) => z.linie },
-    { id: 'drift', titel: 'Drift-Modus', text: 'Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.',
+    { ton: 'vt_drift', id: 'drift', titel: 'Drift-Modus', text: 'Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.',
       hand: 'drift', dauer: 1.5, fertig: (z) => z.drift >= 1.5 },
-    { id: 'heli', titel: 'Helikopter', text: 'Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.',
+    { ton: 'vt_heli', id: 'heli', titel: 'Helikopter', text: 'Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.',
       heli: true, fertig: (z) => z.tore >= 1 },
   ];
   let vfTut = null;
@@ -2747,6 +2747,11 @@
     d.querySelector('.vf-tut-ende').addEventListener('click', (e) => { e.stopPropagation(); setTimeout(() => vfTutEnde(true), 0); });
     VF.schicht.appendChild(d);
     vfTut.karte = d;
+    // v1.7.28: der Schritt wird vorgelesen (Clip; Spanisch ueber die Geraetestimme).
+    if (typeof tutSprechenEcht === 'function') {
+      const ton = s ? s.ton : 'vt_fertig', text = s ? s.text : 'Geschafft! Deine Einstellungen sind wieder da.';
+      Promise.resolve(typeof tutClipsLaden === 'function' ? tutClipsLaden() : null).then(() => { if (vfTut && vfTut.karte === d) tutSprechenEcht(ton, text); });
+    }
     return d;
   }
   // Aus vfBild, je Bild: Zustand messen, Schritt pruefen.
@@ -2796,6 +2801,7 @@
   // Ende (fertig, abgebrochen oder Fahrt beendet): Einstellungen zurueck, nach FAHREN.
   function vfTutEnde(fahrtBeenden) {
     if (!vfTut) return;
+    if (typeof tutVerstummen === 'function') tutVerstummen();   // v1.7.28
     const vorher = vfTut.vorher;
     vfTut = null;
     if (fahrtBeenden && VF.aktiv) virtuellBeenden();
