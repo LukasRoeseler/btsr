@@ -15204,6 +15204,25 @@
     if (I18N_EN['Erweitert'] !== 'Complex' || I18N_EN['Einfach'] !== 'Simple') f.push('Namen nicht Simple/Complex');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ansicht, Suche, Punkt, Zuruecksetzen, vier Schnell-Einstellungen, Setup und Gruppen ok' };
   });
+  stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
+    const f = [];
+    const gl = document.createElement('canvas').getContext('webgl', { alpha: false });
+    if (!gl) return { ok: true, mass: 'kein WebGL im Test' };
+    try {
+      const B = vfBloomBauen(gl);
+      vfBloomGroesse(gl, B, 32, 32);
+      while (gl.getError()) { /* leeren */ }
+      gl.bindTexture(gl.TEXTURE_2D, B.szene);
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, 32, 32);
+      const e = gl.getError();
+      if (e) f.push('Bloom-Kopie GL-Fehler ' + e);
+    } catch (e) { f.push('Bloom: ' + e.message); }
+    const q = vfProgrammTex.toString();
+    if (q.indexOf('env * glas *') < 0 || q.indexOf('pow(rv, 140.0)') < 0) f.push('Quality-Scheiben ohne Spiegelung');
+    if (q.indexOf('pow(s, 4.0)') < 0) f.push('Performance-Scheiben ohne Glanz');
+    try { vfProgrammTex(gl, true); vfProgrammTex(gl, false); } catch (e) { f.push('Autoshader: ' + e.message.slice(0, 100)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bloom-Kopie ohne Fehler, Scheiben spiegeln in Quality und glaenzen in Performance' };
+  });
   stAdd('Tutorial v1.7.28: virtuelle Fuehrung und Probefahrt mit Sprachclips (de, en), Wortlaut = Kartentext', async () => {
     const f = [];
     const soll = {};
