@@ -826,7 +826,10 @@
   // zurueckgeht. In der Bucht weisse Parkstriche, an der Fahrbahnkante eine Punktreihe. Seite wie im Editor (-1 = rechts,
   // siehe 60-track.js "Pit bulge").
   let VF_BOX_SEITE = -1;   // Boxenseite: -1 = rechts (Editor), freie Strecken setzen sie um (boxSeite)
-  const VF_BOX_TIEFE = 1.1, VF_BOX_RAMPE = 0.2;
+  // v1.7.52 GEMELDET: "Die Boxengasse ist im virtuellen fahren breiter als im editor (ueberlagert sich auf der fallbackstrecke
+  // mit einem anderen teil)". Die Bucht war 1,1 halbe Breiten tief (Editor 0,95) mit 20 % Rampe (Editor 19 %). Jetzt dieselben
+  // Masse wie der Editor (BOX_BUCHT, BOX_RAMPE in 60-track.js), damit beide nicht wieder auseinanderlaufen.
+  const VF_BOX_TIEFE = BOX_BUCHT, VF_BOX_RAMPE = BOX_RAMPE;
   function vfBoxForm(u) {
     const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     return u < VF_BOX_RAMPE ? sm(u / VF_BOX_RAMPE) : u > 1 - VF_BOX_RAMPE ? sm((1 - u) / VF_BOX_RAMPE) : 1;
@@ -1389,8 +1392,16 @@
     const a = [], n = pts.length, rnd = vfZufall(5557 + n);
     const rand = TRACK_HALF_W + TRACK_KERB_W, frei = rand + 0.25, frei2 = frei * frei;
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
+    // v1.7.52 GEMELDET: "es waechst gras durch" (in der Boxenbucht). Die Pruefung kannte die Bucht nicht: Bueschel von den
+    // Nachbarpunkten (laengs verstreut) lagen in der Bucht. Jetzt auf der Boxenseite jeder Punkt mit Rand plus Buchttiefe.
     const zuNah = (x, z) => {
-      for (let i = 0; i < n; i += 2) { const dx = pts[i].x - x, dz = pts[i].y - z; if (dx * dx + dz * dz < frei2) return true; }
+      for (let i = 0; i < n; i++) {
+        const b = bucht ? bucht[i] : 0;
+        if (!b && i % 2) continue;
+        const dx = x - pts[i].x, dz = z - pts[i].y, q = dx * dx + dz * dz;
+        if (q < frei2) return true;
+        if (b > 0 && (dx * nrm[i].x + dz * nrm[i].y) * VF_BOX_SEITE > 0) { const r = frei + b; if (q < r * r) return true; }
+      }
       return false;
     };
     let bueschel = 0;

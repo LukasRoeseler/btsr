@@ -15432,6 +15432,28 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne auto.bin faehrt der Kaefer mit auto_perf' };
   });
+  stAdd('Virtuell v1.7.52: Boxenbucht so breit wie im Editor, kein Gras in der Bucht (Balkonia)', () => {
+    const f = [];
+    if (VF_BOX_TIEFE !== BOX_BUCHT || VF_BOX_RAMPE !== BOX_RAMPE) f.push('Masse ' + VF_BOX_TIEFE + '/' + VF_BOX_RAMPE + ' statt ' + BOX_BUCHT + '/' + BOX_RAMPE);
+    const tiles = codeToTrack(VF_ERSATZ_CODE).tiles;
+    const pts = vfSchliessstelle(trackGeschlossen(trackCenterline(tiles))), nrm = trackNormals(pts);
+    const B = vfBoxBucht(pts, tiles);
+    let maxB = 0; for (const v of B.b) maxB = Math.max(maxB, v);
+    if (Math.abs(maxB - BOX_BUCHT * TRACK_HALF_W) > 1e-3) f.push('Bucht ' + maxB.toFixed(2) + ' statt ' + (BOX_BUCHT * TRACK_HALF_W).toFixed(2));
+    const G = vfGrasBueschel(pts, nrm, B.b), rand = TRACK_HALF_W + TRACK_KERB_W;
+    let drin = 0;
+    for (let k = 0; k < G.daten.length; k += 21) {
+      const x = G.daten[k], z = G.daten[k + 2];
+      for (let i = 0; i < pts.length; i++) {
+        if (!(B.b[i] > 0)) continue;
+        const dx = x - pts[i].x, dz = z - pts[i].y, quer = (dx * nrm[i].x + dz * nrm[i].y) * VF_BOX_SEITE;
+        const laengs = Math.abs(Math.hypot(dx, dz) * Math.sqrt(Math.max(0, 1 - Math.pow(quer / (Math.hypot(dx, dz) || 1), 2))));
+        if (quer > 0 && quer < rand + B.b[i] && laengs < 1.5) { drin++; break; }
+      }
+    }
+    if (drin) f.push(drin + ' Grasbueschel in der Boxenbucht');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bucht ' + maxB.toFixed(1) + ' (Editor-Mass), kein Gras darin' };
+  });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
     const gl = document.createElement('canvas').getContext('webgl', { alpha: false });
