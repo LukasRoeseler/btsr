@@ -3804,18 +3804,25 @@
     pfad = pfad || vfModellPfad();
     const perf = vfGrafik() === 'perf', schl = pfad + (perf ? '|perf' : '');
     if (!vfModellLaden[schl]) {
+      const perfMeta = (meta) => fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
+        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod }) : null));
+      const binLaden = (meta, datei) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
+        .then((bin) => {
+          if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
+          return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
+        });
       vfModellLaden[schl] = fetch(pfad + 'auto.json').then((r) => { if (!r.ok) throw new Error('auto.json ' + r.status); return r.json(); })
         .then((meta) => {
           if (!perf || !meta.perf) return [meta, 'auto'];
-          return fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
-            .then((g) => (g && g.teile ? [Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod }), meta.perf] : [meta, 'auto']))
-            .catch(() => [meta, 'auto']);
+          return perfMeta(meta).then((m) => (m ? [m, meta.perf] : [meta, 'auto'])).catch(() => [meta, 'auto']);
         })
-        .then(([meta, datei]) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
-          .then((bin) => {
-            if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
-            return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
-          }))
+        // v1.7.43: In der APK fehlen die grossen vollen Modelle (tools/apk_www.py: GitHub nimmt keine Datei ueber 100 MB, die
+        // APK war 112 MB). Bis die naechste Aktualisierung sie nachlaedt (OmegaUpdate laedt, was nicht kopierbar ist), faehrt
+        // das Auto mit der leichten Fassung.
+        .then(([meta, datei]) => binLaden(meta, datei).catch((e) => {
+          if (datei !== 'auto' || !meta.perf) throw e;
+          return perfMeta(meta).then((m) => { if (!m) throw e; return binLaden(m, meta.perf); });
+        }))
         .catch((e) => { vfModellLaden[schl] = null; throw e; });
     }
     return vfModellLaden[schl];
@@ -5529,7 +5536,9 @@
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.
     if (voll && vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Bloom aus (' + e.message + ').', 'info'); } });
     // v1.7.26 (Ultra): Tiefenunschaerfe in den Kameras am Rand, Blendung Richtung Sonne.
-    if (voll) { try { vfUltraDofMalen(gl, w, h, pv); } catch (e) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); } vfUltraBlendung(k); }
+    // v1.7.43 BESTELLT: "Und das Verschwimmen wegmachen, was bei einigen Kamera-Perspektiven da ist im Ultra-Modus" - die
+    // Tiefenunschaerfe (TV- und Randkameras, vfUltraDofMalen) ist aus; die Blendung bleibt.
+    if (voll) vfUltraBlendung(k);
     // v1.5.19: Regen zuletzt (durchsichtig, ohne Tiefe zu schreiben).
     vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } });
     if (voll) { try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); } }
@@ -6778,6 +6787,7 @@
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
     if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfIstDrift()); }
+    if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
       kn.classList.toggle('vf-an', an);

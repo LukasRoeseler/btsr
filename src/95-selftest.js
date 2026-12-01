@@ -14906,7 +14906,9 @@
       if (vfUltraFunken(0, 0, 5, 1)) f.push('Funken ausserhalb von Ultra');
       // Eingebaut.
       if (vfUmweltMalen.toString().indexOf('vfUltraUmwelt(') < 0) f.push('Spiegelung nicht in der Umgebungskarte');
-      if (vfAnsichtMalen.toString().indexOf('vfUltraDofMalen(') < 0 || vfAnsichtMalen.toString().indexOf('vfUltraBlendung(') < 0) f.push('Tiefenunschaerfe/Blendung fehlen');
+      // v1.7.43: keine Tiefenunschaerfe mehr (BESTELLT: "das Verschwimmen wegmachen"), die Blendung bleibt.
+      if (vfAnsichtMalen.toString().indexOf('vfUltraDofMalen(') >= 0 || vfUltraDofAn()) f.push('Tiefenunschaerfe noch an');
+      if (vfAnsichtMalen.toString().indexOf('vfUltraBlendung(') < 0) f.push('Blendung fehlt');
       if (vfSzeneMalen.toString().indexOf('vfUltraBodenMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraFxMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraKiesMalen(') < 0) f.push('Szene ohne Zusaetze');
       if (vfModellZeichnen.toString().indexOf('vfUltraRadUnschaerfe(') < 0 || vfModellZeichnen.toString().indexOf('vfUltraDreckFuer(') < 0) f.push('Auto ohne Dreck/Unschaerfe');
     } finally {
@@ -15383,6 +15385,42 @@
       if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Darstellung, Virtuell und Garage getrennt; Kunststoff/Asphalt je Streckenart' };
+  });
+  stAdd('Touch v1.7.43: Lenkfeld niedriger, Tacho mit Touch kleiner', () => {
+    const f = [];
+    const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
+    const r = (sel) => css.find((x) => x.selectorText === sel);
+    const lenk = r('.vf-touch-lenk'), acc = r('.vf-schicht.vf-mit-touch .vf-acc');
+    if (!lenk || lenk.style.height.indexOf('175px') < 0) f.push('Lenkfeld-Hoehe ' + (lenk && lenk.style.height));
+    if (!acc || acc.style.transform.indexOf('scale') < 0) f.push('Tacho mit Touch nicht kleiner');
+    if (vfTouchAnzeigen.toString().indexOf('vf-mit-touch') < 0) f.push('Klasse vf-mit-touch wird nicht gesetzt');
+    const hoch = css.find((x) => x.media && x.conditionText && x.conditionText.indexOf('portrait') >= 0
+      && [...x.cssRules].some((y) => y.selectorText === '.vf-schicht.vf-mit-touch .vf-acc' && y.style.display === 'none'));
+    if (!hoch) f.push('hochkant mit Touch: unteres HUD nicht ausgeblendet');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lenkfeld 175 px hoch, Tacho mit Touch auf 80 %, hochkant ausgeblendet' };
+  });
+  // v1.7.43: In der APK fehlen grosse volle Modelle (tools/apk_www.py). Fehlt auto.bin, faehrt das Auto mit der leichten Fassung.
+  stAdd('APK v1.7.43: fehlt das volle Modell, laedt das Auto die leichte Fassung', async () => {
+    const f = [], pfad = VF_MODELL_PFADE.kaefer, orig = window.fetch;
+    const alt = Object.assign({}, vfModellLaden);
+    let perfJson = null;
+    try {
+      perfJson = await (await orig(pfad + 'auto_perf.json', { cache: 'no-store' })).json();
+      window.fetch = (u, o) => (String(u).indexOf(pfad + 'auto.bin') >= 0 ? Promise.resolve(new Response('', { status: 404 })) : orig(u, o));
+      Object.keys(vfModellLaden).forEach((k) => { if (k.indexOf(pfad) === 0) delete vfModellLaden[k]; });
+      const merkG = vfGrafik();
+      vfGrafikSetzen('qual');
+      try {
+        const d = await vfModellDaten(pfad);
+        if (!d || d.meta.indizes !== perfJson.indizes) f.push('nicht die leichte Fassung (' + (d && d.meta.indizes) + ' statt ' + perfJson.indizes + ')');
+      } catch (e) { f.push('Laden scheitert: ' + e.message); }
+      vfGrafikSetzen(merkG);
+    } finally {
+      window.fetch = orig;
+      Object.keys(vfModellLaden).forEach((k) => { if (k.indexOf(pfad) === 0) delete vfModellLaden[k]; });
+      Object.assign(vfModellLaden, alt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne auto.bin faehrt der Kaefer mit auto_perf' };
   });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];

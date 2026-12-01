@@ -454,7 +454,8 @@
   }
 
   // ---- Tiefenunschaerfe in den Kameras am Rand ----
-  function vfUltraDofAn() { const id = vfKameraId(); return vfUltraAn() && (id === 'tv' || id === 'fahrer' || id === 'fahrerzoom'); }
+  // v1.7.43: aus (BESTELLT: "das Verschwimmen wegmachen"); vfAnsichtMalen ruft vfUltraDofMalen nicht mehr.
+  function vfUltraDofAn() { return false; }
   function vfUltraDofMalen(gl, w, h, pv) {
     if (!vfUltraDofAn()) return false;
     const U = vfUltra2Prog(gl);

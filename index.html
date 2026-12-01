@@ -4125,6 +4125,14 @@
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
+  /* v1.7.43 BESTELLT: "die Geschwindigkeitsanzeige etwas verkleinern, sodass sich beide nicht überschneiden" - mit
+     Touch-Steuerung (vfTouchAnzeigen setzt vf-mit-touch) ist der Tacho-Block kleiner. */
+  .vf-schicht.vf-mit-touch .vf-acc { transform: translateX(-50%) scale(.8); transform-origin: 50% 100%; }
+  /* v1.7.43 BESTELLT: "Bei hochkant, kannst du das untere HUD ausblenden (Geschwindigkeit, Gang, usw)" - hochkant mit
+     Touch-Steuerung passt der Block nicht zwischen Lenkfeld und Gas/Bremse. */
+  @media (orientation: portrait) {
+    .vf-schicht.vf-mit-touch .vf-acc { display: none; }
+  }
   .vf-acc-kern { width: 14em; padding: .45em .6em .35em; display: grid; gap: .3em; }
   .vf-acc-dreh { position: relative; height: .5em;
     background: linear-gradient(90deg, rgba(255,255,255,.13) 0 calc(100% - 2px), transparent 0) 0 0 / 5% 100% repeat-x; }
@@ -4310,7 +4318,8 @@
   .vf-touch-lenk { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
     /* v1.7.32 BESTELLT: "beide touch flaechen groesser (lenkung breiter, gas/bremse hoeher)" */
     /* v1.7.38 BESTELLT: "Make the virtual touch stick for steering a rectangle with rounded edges rather than a circle". */
-    width: min(54vw, 62vh, 320px); height: min(38vw, 42vh, 220px); border-radius: 18px;
+    /* v1.7.43 BESTELLT: "die Höhe des virtuellen Lenksliders (links/rechts) etwas reduzieren" (38vw/42vh/220px). */
+    width: min(54vw, 62vh, 320px); height: min(30vw, 33vh, 175px); border-radius: 18px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
@@ -7525,6 +7534,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Das Lenkfeld auf dem Touchscreen ist niedriger und der Tacho-Block mit Touch-Steuerung kleiner, damit sich beide nicht mehr &#252;berschneiden; hochkant ist das untere HUD (Tempo, Gang, Drehzahl) mit Touch-Steuerung ausgeblendet. Ultra: kein Verschwimmen mehr in der TV- und den Randkameras (die Tiefenunsch&#228;rfe ist aus). Android-App: Die APK ist deutlich kleiner (vorher 112 MB). Die gro&#223;en vollen Modelle von VW Caravelle, Spider NG1, Porsche 992 GT3 R und VW K&#228;fer sind nicht mehr eingebaut; diese Autos fahren nach einer Neuinstallation mit ihrer leichten Fassung, bis die n&#228;chste Aktualisierung in der App die vollen Modelle nachl&#228;dt. Im Browser &#228;ndert sich nichts.</li>
         <li>Virtuell: Neues Untermen&#252; Optionen &gt; Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen &gt; Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage beh&#228;lt Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gew&#228;hlt: gebaute Bahn ab Werk Carrera-Kunststoff, T&#246;rnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und gl&#228;nzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas gr&#246;&#223;er. Die Karte des virtuellen Tutorials ist klein am oberen Rand und l&#228;sst sich mit &#9662;/&#9652; auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan &#8222;Die offene Simulation f&#252;r echte und virtuelle Rennen&#8220;. Echtes Tutorial: &#8222;F&#252;r die Einf&#252;hrung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller&#8220; (Text und Stimme).</li>
         <li>Virtuell: Die Heckscheibe des Vulture V5.R ist jetzt echtes Glas statt schwarz lackierter Karosserie. Sie spiegelt Himmel und Umgebung wie die anderen Scheiben, und man sieht durch sie hindurch.</li>
         <li>Virtuell: Asphalt ist jetzt eine eigene Fahrbahn und auf jedem Boden w&#228;hlbar (Garage &gt; Fahrbahn: Kunststoff, Matte, Asphalt). Der neue Rasen ist Standard (Rasen (RoRe)), der alte bleibt als Rasen (klassisch) w&#228;hlbar. Die Kunststoff-Fahrbahn gl&#228;nzt deutlich mehr, mit Sonnenglanz. Auf B&#246;den ohne Rasen stehen am Horizont W&#228;nde eines Zimmers mit Fenstern und T&#252;r (Holzb&#246;den) bzw. Betonleitplanken (Stein), weit au&#223;erhalb der Strecke und ohne Einfluss aufs Fahren.</li>
@@ -18409,6 +18419,7 @@
     "Steuerung, Strecke und Regeln, Geist, Ambiente.": "Controls, track and rules, spirit, ambience.",
     "Grafik, Fahrbahn, Boden, Tageszeit, Kamera.": "Graphics, road surface, floor, time of day, camera.",
     "Virtuell: Neues Untermenü Optionen > Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen > Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage behält Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gewählt: gebaute Bahn ab Werk Carrera-Kunststoff, Törnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und glänzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas größer. Die Karte des virtuellen Tutorials ist klein am oberen Rand und lässt sich mit ▾/▴ auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan „Die offene Simulation für echte und virtuelle Rennen“. Echtes Tutorial: „Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller“ (Text und Stimme).": "Virtual: new sub-menu Options > Appearance (WIP) with graphics, road surface, floor, time of day and camera; Options > Virtual is grouped into controls, track and rules, and sound; the garage keeps car, colour, track, handling, tyres and NPCs. The road surface is chosen per track type: built track defaults to Carrera plastic, Törner rings default to asphalt. The Carrera plastic is darker and glossier, and the trapezoids of the sensor pattern on real track pieces show through faintly. Touch: the throttle/brake bar is shorter, the steering field is a rounded rectangle instead of a circle, the RC heli sticks are a bit larger. The virtual tutorial card sits small at the top edge and expands/collapses with ▾/▴. Start screen: no tutorial button any more (the tutorial is in the DRIVE tile), new slogan \"The open simulation for real and virtual racing\". Real tutorial: \"For the tutorial you need a connected Carrera Hybrid car and a controller\" (text and voice).",
+    "Virtuell: Das Lenkfeld auf dem Touchscreen ist niedriger und der Tacho-Block mit Touch-Steuerung kleiner, damit sich beide nicht mehr überschneiden; hochkant ist das untere HUD (Tempo, Gang, Drehzahl) mit Touch-Steuerung ausgeblendet. Ultra: kein Verschwimmen mehr in der TV- und den Randkameras (die Tiefenunschärfe ist aus). Android-App: Die APK ist deutlich kleiner (vorher 112 MB). Die großen vollen Modelle von VW Caravelle, Spider NG1, Porsche 992 GT3 R und VW Käfer sind nicht mehr eingebaut; diese Autos fahren nach einer Neuinstallation mit ihrer leichten Fassung, bis die nächste Aktualisierung in der App die vollen Modelle nachlädt. Im Browser ändert sich nichts.": "Virtual: the touch steering field is lower and the speed block is smaller with touch controls, so the two no longer overlap; in portrait the lower HUD (speed, gear, rpm) is hidden with touch controls. Ultra: no more blur in the TV and trackside cameras (depth of field is off). Android app: the APK is much smaller (was 112 MB). The large full models of the VW Caravelle, Spider NG1, Porsche 992 GT3 R and VW Beetle are no longer built in; after a fresh install these cars drive with their light version until the next in-app update downloads the full models. Nothing changes in the browser.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -47953,18 +47964,25 @@
     pfad = pfad || vfModellPfad();
     const perf = vfGrafik() === 'perf', schl = pfad + (perf ? '|perf' : '');
     if (!vfModellLaden[schl]) {
+      const perfMeta = (meta) => fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
+        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod }) : null));
+      const binLaden = (meta, datei) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
+        .then((bin) => {
+          if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
+          return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
+        });
       vfModellLaden[schl] = fetch(pfad + 'auto.json').then((r) => { if (!r.ok) throw new Error('auto.json ' + r.status); return r.json(); })
         .then((meta) => {
           if (!perf || !meta.perf) return [meta, 'auto'];
-          return fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
-            .then((g) => (g && g.teile ? [Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod }), meta.perf] : [meta, 'auto']))
-            .catch(() => [meta, 'auto']);
+          return perfMeta(meta).then((m) => (m ? [m, meta.perf] : [meta, 'auto'])).catch(() => [meta, 'auto']);
         })
-        .then(([meta, datei]) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
-          .then((bin) => {
-            if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
-            return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
-          }))
+        // v1.7.43: In der APK fehlen die grossen vollen Modelle (tools/apk_www.py: GitHub nimmt keine Datei ueber 100 MB, die
+        // APK war 112 MB). Bis die naechste Aktualisierung sie nachlaedt (OmegaUpdate laedt, was nicht kopierbar ist), faehrt
+        // das Auto mit der leichten Fassung.
+        .then(([meta, datei]) => binLaden(meta, datei).catch((e) => {
+          if (datei !== 'auto' || !meta.perf) throw e;
+          return perfMeta(meta).then((m) => { if (!m) throw e; return binLaden(m, meta.perf); });
+        }))
         .catch((e) => { vfModellLaden[schl] = null; throw e; });
     }
     return vfModellLaden[schl];
@@ -49678,7 +49696,9 @@
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.
     if (voll && vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Bloom aus (' + e.message + ').', 'info'); } });
     // v1.7.26 (Ultra): Tiefenunschaerfe in den Kameras am Rand, Blendung Richtung Sonne.
-    if (voll) { try { vfUltraDofMalen(gl, w, h, pv); } catch (e) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); } vfUltraBlendung(k); }
+    // v1.7.43 BESTELLT: "Und das Verschwimmen wegmachen, was bei einigen Kamera-Perspektiven da ist im Ultra-Modus" - die
+    // Tiefenunschaerfe (TV- und Randkameras, vfUltraDofMalen) ist aus; die Blendung bleibt.
+    if (voll) vfUltraBlendung(k);
     // v1.5.19: Regen zuletzt (durchsichtig, ohne Tiefe zu schreiben).
     vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } });
     if (voll) { try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); } }
@@ -50927,6 +50947,7 @@
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
     if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfIstDrift()); }
+    if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
       kn.classList.toggle('vf-an', an);
@@ -54226,7 +54247,8 @@
   }
 
   // ---- Tiefenunschaerfe in den Kameras am Rand ----
-  function vfUltraDofAn() { const id = vfKameraId(); return vfUltraAn() && (id === 'tv' || id === 'fahrer' || id === 'fahrerzoom'); }
+  // v1.7.43: aus (BESTELLT: "das Verschwimmen wegmachen"); vfAnsichtMalen ruft vfUltraDofMalen nicht mehr.
+  function vfUltraDofAn() { return false; }
   function vfUltraDofMalen(gl, w, h, pv) {
     if (!vfUltraDofAn()) return false;
     const U = vfUltra2Prog(gl);
@@ -116354,7 +116376,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (vfUltraFunken(0, 0, 5, 1)) f.push('Funken ausserhalb von Ultra');
       // Eingebaut.
       if (vfUmweltMalen.toString().indexOf('vfUltraUmwelt(') < 0) f.push('Spiegelung nicht in der Umgebungskarte');
-      if (vfAnsichtMalen.toString().indexOf('vfUltraDofMalen(') < 0 || vfAnsichtMalen.toString().indexOf('vfUltraBlendung(') < 0) f.push('Tiefenunschaerfe/Blendung fehlen');
+      // v1.7.43: keine Tiefenunschaerfe mehr (BESTELLT: "das Verschwimmen wegmachen"), die Blendung bleibt.
+      if (vfAnsichtMalen.toString().indexOf('vfUltraDofMalen(') >= 0 || vfUltraDofAn()) f.push('Tiefenunschaerfe noch an');
+      if (vfAnsichtMalen.toString().indexOf('vfUltraBlendung(') < 0) f.push('Blendung fehlt');
       if (vfSzeneMalen.toString().indexOf('vfUltraBodenMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraFxMalen(') < 0 || vfSzeneMalen.toString().indexOf('vfUltraKiesMalen(') < 0) f.push('Szene ohne Zusaetze');
       if (vfModellZeichnen.toString().indexOf('vfUltraRadUnschaerfe(') < 0 || vfModellZeichnen.toString().indexOf('vfUltraDreckFuer(') < 0) f.push('Auto ohne Dreck/Unschaerfe');
     } finally {
@@ -116831,6 +116855,42 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Darstellung, Virtuell und Garage getrennt; Kunststoff/Asphalt je Streckenart' };
+  });
+  stAdd('Touch v1.7.43: Lenkfeld niedriger, Tacho mit Touch kleiner', () => {
+    const f = [];
+    const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
+    const r = (sel) => css.find((x) => x.selectorText === sel);
+    const lenk = r('.vf-touch-lenk'), acc = r('.vf-schicht.vf-mit-touch .vf-acc');
+    if (!lenk || lenk.style.height.indexOf('175px') < 0) f.push('Lenkfeld-Hoehe ' + (lenk && lenk.style.height));
+    if (!acc || acc.style.transform.indexOf('scale') < 0) f.push('Tacho mit Touch nicht kleiner');
+    if (vfTouchAnzeigen.toString().indexOf('vf-mit-touch') < 0) f.push('Klasse vf-mit-touch wird nicht gesetzt');
+    const hoch = css.find((x) => x.media && x.conditionText && x.conditionText.indexOf('portrait') >= 0
+      && [...x.cssRules].some((y) => y.selectorText === '.vf-schicht.vf-mit-touch .vf-acc' && y.style.display === 'none'));
+    if (!hoch) f.push('hochkant mit Touch: unteres HUD nicht ausgeblendet');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lenkfeld 175 px hoch, Tacho mit Touch auf 80 %, hochkant ausgeblendet' };
+  });
+  // v1.7.43: In der APK fehlen grosse volle Modelle (tools/apk_www.py). Fehlt auto.bin, faehrt das Auto mit der leichten Fassung.
+  stAdd('APK v1.7.43: fehlt das volle Modell, laedt das Auto die leichte Fassung', async () => {
+    const f = [], pfad = VF_MODELL_PFADE.kaefer, orig = window.fetch;
+    const alt = Object.assign({}, vfModellLaden);
+    let perfJson = null;
+    try {
+      perfJson = await (await orig(pfad + 'auto_perf.json', { cache: 'no-store' })).json();
+      window.fetch = (u, o) => (String(u).indexOf(pfad + 'auto.bin') >= 0 ? Promise.resolve(new Response('', { status: 404 })) : orig(u, o));
+      Object.keys(vfModellLaden).forEach((k) => { if (k.indexOf(pfad) === 0) delete vfModellLaden[k]; });
+      const merkG = vfGrafik();
+      vfGrafikSetzen('qual');
+      try {
+        const d = await vfModellDaten(pfad);
+        if (!d || d.meta.indizes !== perfJson.indizes) f.push('nicht die leichte Fassung (' + (d && d.meta.indizes) + ' statt ' + perfJson.indizes + ')');
+      } catch (e) { f.push('Laden scheitert: ' + e.message); }
+      vfGrafikSetzen(merkG);
+    } finally {
+      window.fetch = orig;
+      Object.keys(vfModellLaden).forEach((k) => { if (k.indexOf(pfad) === 0) delete vfModellLaden[k]; });
+      Object.assign(vfModellLaden, alt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne auto.bin faehrt der Kaefer mit auto_perf' };
   });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];

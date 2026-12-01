@@ -4125,6 +4125,14 @@
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
+  /* v1.7.43 BESTELLT: "die Geschwindigkeitsanzeige etwas verkleinern, sodass sich beide nicht überschneiden" - mit
+     Touch-Steuerung (vfTouchAnzeigen setzt vf-mit-touch) ist der Tacho-Block kleiner. */
+  .vf-schicht.vf-mit-touch .vf-acc { transform: translateX(-50%) scale(.8); transform-origin: 50% 100%; }
+  /* v1.7.43 BESTELLT: "Bei hochkant, kannst du das untere HUD ausblenden (Geschwindigkeit, Gang, usw)" - hochkant mit
+     Touch-Steuerung passt der Block nicht zwischen Lenkfeld und Gas/Bremse. */
+  @media (orientation: portrait) {
+    .vf-schicht.vf-mit-touch .vf-acc { display: none; }
+  }
   .vf-acc-kern { width: 14em; padding: .45em .6em .35em; display: grid; gap: .3em; }
   .vf-acc-dreh { position: relative; height: .5em;
     background: linear-gradient(90deg, rgba(255,255,255,.13) 0 calc(100% - 2px), transparent 0) 0 0 / 5% 100% repeat-x; }
@@ -4310,7 +4318,8 @@
   .vf-touch-lenk { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
     /* v1.7.32 BESTELLT: "beide touch flaechen groesser (lenkung breiter, gas/bremse hoeher)" */
     /* v1.7.38 BESTELLT: "Make the virtual touch stick for steering a rectangle with rounded edges rather than a circle". */
-    width: min(54vw, 62vh, 320px); height: min(38vw, 42vh, 220px); border-radius: 18px;
+    /* v1.7.43 BESTELLT: "die Höhe des virtuellen Lenksliders (links/rechts) etwas reduzieren" (38vw/42vh/220px). */
+    width: min(54vw, 62vh, 320px); height: min(30vw, 33vh, 175px); border-radius: 18px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
@@ -7525,6 +7534,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Das Lenkfeld auf dem Touchscreen ist niedriger und der Tacho-Block mit Touch-Steuerung kleiner, damit sich beide nicht mehr &#252;berschneiden; hochkant ist das untere HUD (Tempo, Gang, Drehzahl) mit Touch-Steuerung ausgeblendet. Ultra: kein Verschwimmen mehr in der TV- und den Randkameras (die Tiefenunsch&#228;rfe ist aus). Android-App: Die APK ist deutlich kleiner (vorher 112 MB). Die gro&#223;en vollen Modelle von VW Caravelle, Spider NG1, Porsche 992 GT3 R und VW K&#228;fer sind nicht mehr eingebaut; diese Autos fahren nach einer Neuinstallation mit ihrer leichten Fassung, bis die n&#228;chste Aktualisierung in der App die vollen Modelle nachl&#228;dt. Im Browser &#228;ndert sich nichts.</li>
         <li>Virtuell: Neues Untermen&#252; Optionen &gt; Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen &gt; Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage beh&#228;lt Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gew&#228;hlt: gebaute Bahn ab Werk Carrera-Kunststoff, T&#246;rnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und gl&#228;nzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas gr&#246;&#223;er. Die Karte des virtuellen Tutorials ist klein am oberen Rand und l&#228;sst sich mit &#9662;/&#9652; auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan &#8222;Die offene Simulation f&#252;r echte und virtuelle Rennen&#8220;. Echtes Tutorial: &#8222;F&#252;r die Einf&#252;hrung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller&#8220; (Text und Stimme).</li>
         <li>Virtuell: Die Heckscheibe des Vulture V5.R ist jetzt echtes Glas statt schwarz lackierter Karosserie. Sie spiegelt Himmel und Umgebung wie die anderen Scheiben, und man sieht durch sie hindurch.</li>
         <li>Virtuell: Asphalt ist jetzt eine eigene Fahrbahn und auf jedem Boden w&#228;hlbar (Garage &gt; Fahrbahn: Kunststoff, Matte, Asphalt). Der neue Rasen ist Standard (Rasen (RoRe)), der alte bleibt als Rasen (klassisch) w&#228;hlbar. Die Kunststoff-Fahrbahn gl&#228;nzt deutlich mehr, mit Sonnenglanz. Auf B&#246;den ohne Rasen stehen am Horizont W&#228;nde eines Zimmers mit Fenstern und T&#252;r (Holzb&#246;den) bzw. Betonleitplanken (Stein), weit au&#223;erhalb der Strecke und ohne Einfluss aufs Fahren.</li>
