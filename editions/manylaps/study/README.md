@@ -8,6 +8,8 @@ the analysis code and mock data.
 | 1. Do players think they drive better than average? | Svenson (1981), better-than-average effect | [btae](btae/) | Draft, test mode, no data collection |
 | 2. Does a random number change how fast players expect to be? | Tversky & Kahneman (1974), anchoring | [anchoring](anchoring/) | Draft, test mode, no data collection |
 | 3. Do players drive faster with an opponent? | Triplett (1898), competition and social facilitation | [competition](competition/) | Draft, test mode, no data collection |
+| 4. Does a clear goal make players faster? | Locke & Latham (2002), goal setting | [goal-setting](goal-setting/) | Draft, test mode, no data collection |
+| 5. Do players value a car more when they chose it? | Langer (1975), illusion of control | [illusion-of-control](illusion-of-control/) | Draft, test mode, no data collection |
 
 Files in each study folder:
 

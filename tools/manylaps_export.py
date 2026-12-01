@@ -83,6 +83,11 @@ def autos_und_studien():
         lade = f.read()
     for rel in sorted(set(re.findall(r'url\((img/[^)]+)\)', lade) + re.findall(r'href="(img/[^"]+)"', lade))):
         paare.append((os.path.join(REPO, *rel.split('/')), rel))
+    # Bilder der Studienkarten (ML_STUDIEN bild: img/manylaps/studie-<id>.jpg), Aufnahmen aus dem virtuellen Fahren.
+    bilder = os.path.join(AUSGABE, 'img')
+    for n in sorted(os.listdir(bilder)) if os.path.isdir(bilder) else []:
+        if n.lower().endswith(('.jpg', '.png', '.webp')):
+            paare.append((os.path.join(bilder, n), 'img/manylaps/' + n))
     studie = os.path.join(AUSGABE, 'study')
     for wurzel, ordner, dateien in os.walk(studie):
         ordner[:] = [o for o in ordner if not o.endswith('_files') and not o.startswith('.')]

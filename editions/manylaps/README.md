@@ -9,7 +9,7 @@ page, then choose a study from the list. The start page lists every study they h
 Only the first run of each study counts; players may play again, but repeated runs are marked as not counted.
 
 Everyone drives under the same conditions: the same track (Balkonia with two straights instead of the pit lane, asphalt, red and yellow kerbs on both sides), the
-same handling for every car, dry weather at midday, no other cars (except the opponent in study 3). Players choose a car model from Speed Dreams by its picture; all
+same handling for every car, dry weather at midday, no other cars (except the opponent in study 3). Players choose a car model from Speed Dreams by its picture (in study 5 half of them get one drawn by lot); all
 models drive exactly the same. There are no settings to change and nothing is heard except the car.
 
 ## Studies
@@ -19,6 +19,8 @@ models drive exactly the same. There are no settings to change and nothing is he
 | 1. Do players think they drive better than average? | Svenson (1981) | [study/btae/preregistration.html](study/btae/preregistration.html) |
 | 2. Does a random number change how fast players expect to be? | Tversky & Kahneman (1974) | [study/anchoring/preregistration.html](study/anchoring/preregistration.html) |
 | 3. Do players drive faster with an opponent? | Triplett (1898) | [study/competition/preregistration.html](study/competition/preregistration.html) |
+| 4. Does a clear goal make players faster? | Locke & Latham (2002) | [study/goal-setting/preregistration.html](study/goal-setting/preregistration.html) |
+| 5. Do players value a car more when they chose it? | Langer (1975) | [study/illusion-of-control/preregistration.html](study/illusion-of-control/preregistration.html) |
 
 The `study` folder holds one folder per study with the preregistration (HTML with table of contents), the Quarto
 source, the analysis code in R and mock data. See [study/README.md](study/README.md).
@@ -31,13 +33,21 @@ browser and can be deleted on the start page. The page enforces this three times
 `MANYLAPS_SENDEN = false` in the study code. There is no analytics, no service worker, no Bluetooth and no speech
 output.
 
-## Studies 2 and 3 (draft)
+## Studies 2 to 5 (draft)
 
 - **Study 2, anchoring.** After the practice lap, players are randomly shown a low or a high number (0.7 or 1.5 times
   their practice lap) and asked whether their best timed lap will be faster or slower. Then they estimate their best
   lap in seconds and drive three timed laps. The results show the estimate next to the best lap.
 - **Study 3, competition.** Players drive the practice lap alone, then three timed laps either alone or with one
   opponent car (randomly assigned).
+- **Study 4, goal setting.** After the practice lap, players randomly get either a specific target time for the three
+  timed laps (90 % of their practice lap, also shown next to the lap counter while driving) or the instruction to do
+  their best.
+- **Study 5, illusion of control.** Players either choose their car or get one drawn by lot (randomly assigned). After
+  the practice lap they rate how much they like driving it (0 to 100) and are offered to swap it for a random other
+  car before the three timed laps.
+
+Each study card on the start page shows a picture from the game (`img/`, taken on the ManyLaps track).
 
 ## Study 1: procedure (draft)
 

@@ -195,7 +195,42 @@ def main():
             for ms, n in ((60000, 1), (59000, 2), (58500, 3)):
                 p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
             p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('gegner_ergebnis')
-            p.click('[data-ml="portal"]'); time.sleep(0.4); bild('portal_alle')
+            # Studie 4: Zielzeit (90 % der Uebungsrunde von 60 s = 54 s) oder "Gib dein Bestes".
+            p.click('[data-ml="portal"]')
+            p.click('[data-ml="start"][data-studie="ziel"]'); p.click('[data-ml="weiter"]')
+            p.click('[data-ml="uebung"]'); fahrt_bereit()
+            p.evaluate('() => window.__x.vf().rundeHook(60000, 1)')
+            p.wait_for_selector('#ml-ziel', timeout=20000); bild('ziel_info')
+            ziel_info = p.inner_text('#ml-ziel')
+            p.click('[data-ml="messung"]'); fahrt_bereit(); time.sleep(0.5)
+            ziel_hud = p.inner_text('#ml-hud')
+            for ms, n in ((55000, 1), (53500, 2), (53000, 3)):
+                p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
+            p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('ziel_ergebnis')
+            ziel_ergebnis = p.inner_text('#ml-app')
+            # Studie 5: Auto selbst gewaehlt oder zugelost, Gefallen, Tauschangebot (hier: tauschen).
+            p.click('[data-ml="portal"]')
+            p.click('[data-ml="start"][data-studie="wahl"]'); time.sleep(0.3)
+            wahl_los = p.evaluate("() => !!document.getElementById('ml-auto-los')")
+            wahl_gitter = p.evaluate("() => document.querySelectorAll('[data-ml-auto]').length")
+            bild('wahl_auto')
+            if not wahl_los:
+                p.click('[data-ml-auto="kongei"]')
+            p.click('[data-ml="weiter"]')
+            p.click('[data-ml="uebung"]'); fahrt_bereit()
+            p.evaluate('() => window.__x.vf().rundeHook(61000, 1)')
+            regler(80); bild('wahl_gefallen'); p.click('#ml-weiter')
+            p.wait_for_selector('[data-ml="tausch"][data-wert="tauschen"]', timeout=10000); bild('wahl_tausch')
+            p.click('[data-ml="tausch"][data-wert="tauschen"]'); time.sleep(0.3)
+            wahl_info = p.inner_text('#ml-app')
+            p.click('[data-ml="messung"]'); fahrt_bereit()
+            wahl_modell = p.evaluate("() => localStorage.getItem('omegasim-vf-auto')")
+            for ms, n in ((60000, 1), (59000, 2), (58500, 3)):
+                p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
+            p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('wahl_ergebnis')
+            wahl_ergebnis = p.inner_text('#ml-app')
+            p.click('[data-ml="portal"]'); time.sleep(1.5); bild('portal_alle')
+            karten_bilder = p.evaluate("() => [...document.querySelectorAll('.ml-studie-bild')].map((i) => i.complete && i.naturalWidth > 0)")
             portal_alle = p.evaluate("() => document.querySelectorAll('[data-ml=\"meine\"]').length")
             kv = {it['name']: it['value'] for o in ctx.storage_state()['origins'] for it in o['localStorage']}
             fremde_schluessel = [k for k in kv if not k.startswith('manylaps:')]
@@ -214,11 +249,39 @@ def main():
         probleme.append('Fehler: %s' % fehler[:5])
     if fremde_schluessel:
         probleme.append('Speicherschluessel ausserhalb von manylaps: %s' % fremde_schluessel[:5])
-    if len(rec) != 4:
-        probleme.append('%d Datensaetze statt 4' % len(rec))
+    if karten_bilder != [True] * 5:
+        probleme.append('Bilder der Studienkarten: %r' % karten_bilder)
+    if len(rec) != 6:
+        probleme.append('%d Datensaetze statt 6' % len(rec))
     else:
         d = rec[0]
         a_, g_ = rec[2], rec[3]
+        z_, w_ = rec[4], rec[5]
+        # Studie 4: Zielzeit
+        if z_.get('studie') != 'ziel' or z_.get('bedingung') not in ('bestes', 'ziel'):
+            probleme.append('Ziel-Datensatz: %r' % {k: z_.get(k) for k in ('studie', 'bedingung')})
+        elif z_['bedingung'] == 'ziel':
+            if z_.get('ziel_s') != 54 or '54' not in ziel_info or 'Ziel 54 s' not in ziel_hud or 'in 2 von 3 Runden' not in ziel_ergebnis:
+                probleme.append('Zielzeit: %r, Info %r, HUD %r' % (z_.get('ziel_s'), ziel_info, ziel_hud))
+        else:
+            if z_.get('ziel_s') is not None or 'Gib dein Bestes' not in ziel_info or 'Ziel' in ziel_hud or 'keine (Gib dein Bestes)' not in ziel_ergebnis:
+                probleme.append('Ohne Ziel: %r, Info %r, HUD %r' % (z_.get('ziel_s'), ziel_info, ziel_hud))
+        # Studie 5: Wahl oder Los, Gefallen, Tausch
+        if w_.get('studie') != 'wahl' or w_.get('bedingung') not in ('gewaehlt', 'zugelost'):
+            probleme.append('Wahl-Datensatz: %r' % {k: w_.get(k) for k in ('studie', 'bedingung')})
+        else:
+            if (w_['bedingung'] == 'zugelost') != wahl_los or (wahl_gitter > 0) == wahl_los:
+                probleme.append('Autowahl bei %s: Los-Bild %r, Gitter %r' % (w_['bedingung'], wahl_los, wahl_gitter))
+            if w_['bedingung'] == 'gewaehlt' and w_.get('auto_vorher') != 'kongei':
+                probleme.append('gewaehltes Auto %r' % w_.get('auto_vorher'))
+            if w_.get('gefallen') != 80 or w_.get('tausch') is not True or not w_.get('auto_vorher') or w_.get('auto') == w_.get('auto_vorher'):
+                probleme.append('Wahl-Werte: %r' % {k: w_.get(k) for k in ('gefallen', 'tausch', 'auto', 'auto_vorher')})
+            if wahl_modell != w_.get('auto'):
+                probleme.append('gefahrenes Modell %r statt %r' % (wahl_modell, w_.get('auto')))
+            if 'Du fährst jetzt dieses Auto.' not in wahl_info or '80 von 100' not in wahl_ergebnis or 'getauscht' not in wahl_ergebnis:
+                probleme.append('Wahl-Texte fehlen')
+            if 'Deine Einschätzung vorher' in wahl_ergebnis or 'Deine Einschätzung vorher' in ziel_ergebnis:
+                probleme.append('Einschaetzung aus Studie 1 in Studie 4 oder 5')
         if a_.get('studie') != 'anker' or a_.get('bedingung') not in ('niedrig', 'hoch'):
             probleme.append('Anker-Datensatz: %r' % {k: a_.get(k) for k in ('studie', 'bedingung')})
         else:
@@ -238,10 +301,9 @@ def main():
             hinweis = 'Ein zweites Auto fährt mit.' if g_['bedingung'] == 'gegner' else 'Du fährst die drei Runden allein.'
             if hinweis not in gegner_info:
                 probleme.append('Hinweis zur Bedingung fehlt')
-        if portal_alle != 3:
-            probleme.append('Portal zeigt %r Studien mit Ergebnis statt 3' % portal_alle)
-    if not lade_da or not lade_weg:
-        probleme.append('Ladebild: da %r, danach weg %r' % (lade_da, lade_weg))
+        if portal_alle != 5:
+            probleme.append('Portal zeigt %r Studien mit Ergebnis statt 5' % portal_alle)
+        # (vor 0.4 standen die folgenden Pruefungen versehentlich unter der Ladebild-Bedingung und liefen nie)
         if rec[1].get('gewertet') is not False:
             probleme.append('zweiter Durchgang gewertet')
         if 'Dieser Durchgang zählt nicht' not in zweiter:
@@ -256,6 +318,8 @@ def main():
                 probleme.append('Datensatz %s = %r statt %r' % (k, d.get(k), v))
         if not str(d.get('code', '')).startswith('ML-'):
             probleme.append('Code %r' % d.get('code'))
+    if not lade_da or not lade_weg:
+        probleme.append('Ladebild: da %r, danach weg %r' % (lade_da, lade_weg))
     # Nur Klaenge des Autos: Vulture-Motor (c5r/sd_v5r) mit Start, Schalten, Bremse, Reifen, Gelaende, Aufprall, Auspuff.
     auto = re.compile(r'/audio/(c5r_|sd_v5r_|shift_|brake_squeal|tyre_squeal|sd_offroad|crash_|sd_crash_|sd_backfire)')
     # Gerechnete Puffer (ohne Datei) zaehlen, wenn sie aus den Klaengen des Autos kommen: Motor-Extras, Schaltschlag,
