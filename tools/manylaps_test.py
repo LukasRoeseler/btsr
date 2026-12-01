@@ -97,8 +97,14 @@ def main():
                 p.evaluate("(v) => { const r = document.getElementById('ml-regler'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }", wert)
                 time.sleep(0.2)
 
-            p.goto(basis + 'index.html', wait_until='load')
+            # Ladebild: sichtbar, solange das Skript laedt, danach weg.
+            p.goto(basis + 'index.html', wait_until='commit')
+            time.sleep(0.4)
+            lade_da = p.evaluate("() => !!document.getElementById('ml-lade')")
+            bild('ladebild')
+            p.wait_for_load_state('load')
             time.sleep(3)
+            lade_weg = p.evaluate("() => !document.getElementById('ml-lade')")
             p.click('[data-ml-sprache="de"]')
             bild('portal_angaben')
             # Portal: Angaben einmal (Einwilligung, 18+, Alter, Geschlecht).
@@ -160,6 +166,37 @@ def main():
             regler(58); p.click('#ml-weiter'); time.sleep(0.4)
             zweiter = p.inner_text('#ml-app'); bild('zweiter')
             texte = p.evaluate("() => document.getElementById('ml-app').innerText")
+            # Studie 2: Anker (niedrig 0,7 oder hoch 1,5 mal die Uebungsrunde von 60 s), Schaetzung, drei Runden.
+            p.click('[data-ml="portal"]')
+            p.click('[data-ml="start"][data-studie="anker"]'); p.click('[data-ml="weiter"]')
+            p.click('[data-ml="uebung"]'); fahrt_bereit()
+            p.evaluate('() => window.__x.vf().rundeHook(60000, 1)')
+            p.wait_for_selector('[data-ml="anker"]', timeout=20000); bild('anker')
+            anker_text = p.inner_text('#ml-app')
+            p.click('[data-ml="anker"][data-wert="schneller"]')
+            p.wait_for_selector('#ml-schaetzung', timeout=10000)
+            schaetz_gesperrt = p.is_disabled('#ml-weiter')
+            p.fill('#ml-schaetzung', '55,5'); time.sleep(0.2); bild('schaetzung'); p.click('#ml-weiter')
+            p.click('[data-ml="messung"]'); fahrt_bereit()
+            for ms, n in ((58000, 1), (57000, 2), (56500, 3)):
+                p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
+            p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('anker_ergebnis')
+            # Studie 3: allein oder mit Gegner (ein Vulture als NPC nur in den gewerteten Runden).
+            p.click('[data-ml="portal"]')
+            p.click('[data-ml="start"][data-studie="gegner"]'); p.click('[data-ml="weiter"]')
+            p.click('[data-ml="uebung"]'); fahrt_bereit()
+            npc_uebung = p.evaluate('() => (window.__x.vf().npcs || []).length')
+            p.evaluate('() => window.__x.vf().rundeHook(61000, 1)')
+            p.wait_for_selector('[data-ml="messung"]', timeout=20000); bild('gegner_info')
+            gegner_info = p.inner_text('#ml-app')
+            p.click('[data-ml="messung"]'); fahrt_bereit(); time.sleep(2)
+            npc_messung = p.evaluate("() => (window.__x.vf().npcs || []).map((n) => n.auto)")
+            bild('gegner_fahrt')
+            for ms, n in ((60000, 1), (59000, 2), (58500, 3)):
+                p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
+            p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('gegner_ergebnis')
+            p.click('[data-ml="portal"]'); time.sleep(0.4); bild('portal_alle')
+            portal_alle = p.evaluate("() => document.querySelectorAll('[data-ml=\"meine\"]').length")
             kv = {it['name']: it['value'] for o in ctx.storage_state()['origins'] for it in o['localStorage']}
             fremde_schluessel = [k for k in kv if not k.startswith('manylaps:')]
             rec = json.loads(kv.get('manylaps:manylaps.v1', '[]'))
@@ -177,10 +214,34 @@ def main():
         probleme.append('Fehler: %s' % fehler[:5])
     if fremde_schluessel:
         probleme.append('Speicherschluessel ausserhalb von manylaps: %s' % fremde_schluessel[:5])
-    if len(rec) != 2:
-        probleme.append('%d Datensaetze statt 2' % len(rec))
+    if len(rec) != 4:
+        probleme.append('%d Datensaetze statt 4' % len(rec))
     else:
         d = rec[0]
+        a_, g_ = rec[2], rec[3]
+        if a_.get('studie') != 'anker' or a_.get('bedingung') not in ('niedrig', 'hoch'):
+            probleme.append('Anker-Datensatz: %r' % {k: a_.get(k) for k in ('studie', 'bedingung')})
+        else:
+            soll_anker = 42 if a_['bedingung'] == 'niedrig' else 90
+            if a_.get('anker_s') != soll_anker or str(soll_anker) not in anker_text:
+                probleme.append('Anker %r statt %r' % (a_.get('anker_s'), soll_anker))
+            if a_.get('schaetzung_s') != 55.5 or a_.get('anker_antwort') != 'schneller' or a_.get('beste_ms') != 56500 or a_.get('gewertet') is not True:
+                probleme.append('Anker-Werte: %r' % {k: a_.get(k) for k in ('schaetzung_s', 'anker_antwort', 'beste_ms', 'gewertet')})
+        if not schaetz_gesperrt:
+            probleme.append('Schaetzung ohne Zahl moeglich')
+        if g_.get('studie') != 'gegner' or g_.get('bedingung') not in ('allein', 'gegner'):
+            probleme.append('Gegner-Datensatz: %r' % {k: g_.get(k) for k in ('studie', 'bedingung')})
+        else:
+            soll = ['v5r'] if g_['bedingung'] == 'gegner' else []
+            if npc_messung != soll or npc_uebung != 0:
+                probleme.append('Gegner in der Fahrt: Uebung %r, Messung %r bei %s' % (npc_uebung, npc_messung, g_['bedingung']))
+            hinweis = 'Ein zweites Auto fährt mit.' if g_['bedingung'] == 'gegner' else 'Du fährst die drei Runden allein.'
+            if hinweis not in gegner_info:
+                probleme.append('Hinweis zur Bedingung fehlt')
+        if portal_alle != 3:
+            probleme.append('Portal zeigt %r Studien mit Ergebnis statt 3' % portal_alle)
+    if not lade_da or not lade_weg:
+        probleme.append('Ladebild: da %r, danach weg %r' % (lade_da, lade_weg))
         if rec[1].get('gewertet') is not False:
             probleme.append('zweiter Durchgang gewertet')
         if 'Dieser Durchgang zählt nicht' not in zweiter:

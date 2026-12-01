@@ -6,6 +6,8 @@ the analysis code and mock data.
 | Study | Original | Folder | Status |
 |---|---|---|---|
 | 1. Do players think they drive better than average? | Svenson (1981), better-than-average effect | [btae](btae/) | Draft, test mode, no data collection |
+| 2. Does a random number change how fast players expect to be? | Tversky & Kahneman (1974), anchoring | [anchoring](anchoring/) | Draft, test mode, no data collection |
+| 3. Do players drive faster with an opponent? | Triplett (1898), competition and social facilitation | [competition](competition/) | Draft, test mode, no data collection |
 
 Files in each study folder:
 

@@ -10,7 +10,7 @@
   //
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.2.0';
+  const ML_VERSION = '0.3.0';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
@@ -24,10 +24,21 @@
   const ML_AUTOS = ['v5r', 'archerr9', 'boxer96', 'carson96', 'cavallo360', 'fmccentre04', 'fmcgt4', 'kongei', 'lynx220',
     'morley900', 'nsx', 'saxxon', 'spirit300', 'vortexgt'];
   // Die Studien des Portals. Neue Studien kommen hier dazu (id, Titel, Kurztext, Dauer, Start, Ergebnis).
+  // ablauf: die Schritte der Studie; UEBUNG und MESSUNG sind die Fahrten. bedingungen: zufaellig zugeteilt (Zwischensubjekt).
+  // 01.12.2026 BESTELLT: "Add 2 more studies to manylaps" - Anker (Tversky und Kahneman, 1974) und Wettbewerb (Triplett, 1898).
   const ML_STUDIEN = [
     { id: 'btae', titel: 'Wie gut fährst du?', dauer: 8,
-      text: 'Schätze ein, wie gut du im Vergleich zu den anderen fährst. Dann fährst du eine Übungsrunde und drei gewertete Runden.' },
+      text: 'Schätze ein, wie gut du im Vergleich zu den anderen fährst. Dann fährst du eine Übungsrunde und drei gewertete Runden.',
+      ablauf: ['auto', 'steuerung', 'UEBUNG', 'vorher', 'messung-info', 'MESSUNG', 'nachher', 'ergebnis'] },
+    { id: 'anker', titel: 'Wie schnell wirst du sein?', dauer: 7,
+      text: 'Nach einer Übungsrunde schätzt du, wie schnell deine beste Runde wird. Dann fährst du drei gewertete Runden.',
+      ablauf: ['auto', 'steuerung', 'UEBUNG', 'anker', 'schaetzung', 'messung-info', 'MESSUNG', 'ergebnis'], bedingungen: ['niedrig', 'hoch'] },
+    { id: 'gegner', titel: 'Allein oder mit Gegner?', dauer: 6,
+      text: 'Du fährst eine Übungsrunde und drei gewertete Runden. Manche fahren die gewerteten Runden allein, manche mit einem zweiten Auto auf der Strecke.',
+      ablauf: ['auto', 'steuerung', 'UEBUNG', 'messung-info', 'MESSUNG', 'ergebnis'], bedingungen: ['allein', 'gegner'] },
   ];
+  // Anker in Studie 2: das Vielfache der eigenen Uebungsrunde (niedrig 0,7, hoch 1,5), auf ganze Sekunden gerundet.
+  const ML_ANKER = { niedrig: 0.7, hoch: 1.5 };
 
   // ---- Uebersetzungen (nur diese Ausgabe) ----
   const ML_TEXTE = {
@@ -120,6 +131,28 @@
     'Sprache': ['Language', 'Idioma'],
     'ManyLaps {v}. Auf Grundlage von OmegaSim {o} (AGPL-3.0).': ['ManyLaps {v}. Based on OmegaSim {o} (AGPL-3.0).', 'ManyLaps {v}. Basado en OmegaSim {o} (AGPL-3.0).'],
     'Quelltext': ['Source code', 'Código fuente'],
+    'Wie schnell wirst du sein?': ['How fast will you be?', '¿Qué tan rápido serás?'],
+    'Nach einer Übungsrunde schätzt du, wie schnell deine beste Runde wird. Dann fährst du drei gewertete Runden.': ['After a practice lap you estimate how fast your best lap will be. Then you drive three timed laps.', 'Después de una vuelta de práctica estimas lo rápida que será tu mejor vuelta. Luego conduces tres vueltas cronometradas.'],
+    'Allein oder mit Gegner?': ['Alone or with an opponent?', '¿Solo o con un rival?'],
+    'Du fährst eine Übungsrunde und drei gewertete Runden. Manche fahren die gewerteten Runden allein, manche mit einem zweiten Auto auf der Strecke.': ['You drive one practice lap and three timed laps. Some drive the timed laps alone, some with a second car on the track.', 'Conduces una vuelta de práctica y tres vueltas cronometradas. Algunos conducen las vueltas cronometradas solos, otros con un segundo coche en la pista.'],
+    'Eine Frage vorab': ['A question first', 'Primero una pregunta'],
+    'Wird deine beste der drei gewerteten Runden schneller oder langsamer als {x} Sekunden?': ['Will your best of the three timed laps be faster or slower than {x} seconds?', '¿Tu mejor vuelta de las tres cronometradas será más rápida o más lenta que {x} segundos?'],
+    'Schneller': ['Faster', 'Más rápida'],
+    'Langsamer': ['Slower', 'Más lenta'],
+    'Deine Schätzung': ['Your estimate', 'Tu estimación'],
+    'Wie viele Sekunden wird deine beste der drei gewerteten Runden dauern?': ['How many seconds will your best of the three timed laps take?', '¿Cuántos segundos durará tu mejor vuelta de las tres cronometradas?'],
+    'Sekunden': ['seconds', 'segundos'],
+    'Bitte eine Zahl zwischen 5 und 600 eintragen.': ['Please enter a number between 5 and 600.', 'Introduce un número entre 5 y 600.'],
+    'Du fährst die drei Runden allein.': ['You drive the three laps alone.', 'Conduces las tres vueltas solo.'],
+    'Ein zweites Auto fährt mit.': ['A second car drives with you.', 'Un segundo coche conduce contigo.'],
+    'Frage: schneller oder langsamer als {x} s?': ['Question: faster or slower than {x} s?', 'Pregunta: ¿más rápida o más lenta que {x} s?'],
+    'Deine Antwort': ['Your answer', 'Tu respuesta'],
+    'Abweichung': ['Difference', 'Diferencia'],
+    'Du bist gefahren': ['You drove', 'Has conducido'],
+    'allein': ['alone', 'solo'],
+    'mit Gegner': ['with an opponent', 'con un rival'],
+    'Die Frage nach {x} Sekunden war ein Anker: Manche bekamen eine niedrige Zahl, manche eine hohe. Viele Studien zeigen, dass eine solche Zahl spätere Schätzungen in ihre Richtung zieht, auch wenn sie zufällig ist. Diese Studie prüft, ob das auch für die eigene Rundenzeit gilt.': ['The question about {x} seconds was an anchor: some got a low number, some a high one. Many studies show that such a number pulls later estimates towards it, even when it is random. This study tests whether this also holds for your own lap time.', 'La pregunta sobre {x} segundos era un ancla: unos recibieron un número bajo, otros uno alto. Muchos estudios muestran que un número así arrastra las estimaciones posteriores hacia él, aunque sea aleatorio. Este estudio comprueba si eso vale también para tu propio tiempo por vuelta.'],
+    'Fährt man schneller, wenn ein anderes Auto mitfährt? Schon 1898 fiel auf, dass Radfahrer mit Schrittmacher oder Gegner schneller waren als allein. Diese Studie vergleicht die Rundenzeiten von Spielern, die allein fahren, mit denen von Spielern mit Gegner.': ['Do people drive faster when another car is on the track? As early as 1898 it was noticed that cyclists were faster with a pacemaker or opponent than alone. This study compares the lap times of players who drive alone with those of players with an opponent.', '¿Se conduce más rápido cuando hay otro coche en la pista? Ya en 1898 se observó que los ciclistas eran más rápidos con un marcapasos o un rival que solos. Este estudio compara los tiempos por vuelta de quienes conducen solos con los de quienes tienen un rival.'],
   };
   Object.keys(ML_TEXTE).forEach((k) => {
     if (!Object.prototype.hasOwnProperty.call(I18N_EN, k)) I18N_EN[k] = ML_TEXTE[k][0];
@@ -138,7 +171,8 @@
   let ml = null;
   function mlNeu() {
     return { schritt: 'portal', volljaehrig: false, einwilligung: false, alter: '', geschlecht: '', studie: null, auto: 'v5r',
-             vorher: null, nachher: null, uebung: [], runden: [], fahrt: null, abbrueche: 0, eingabe: {}, rec: null, loeschen: false };
+             vorher: null, nachher: null, uebung: [], runden: [], fahrt: null, abbrueche: 0, eingabe: {}, rec: null, loeschen: false,
+             bedingung: '', anker_s: null, anker_antwort: '', schaetzung_s: null };
   }
   function mlCode() {
     const z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(8);
@@ -185,7 +219,7 @@
 .ml-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .ml-zeile{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
 .ml-zeile label{min-width:90px}
-#ml-app input[type=number],#ml-app select{font:inherit;color:#e6edf3;background:#0d1117;border:1px solid #33425a;border-radius:8px;padding:8px 10px;min-height:44px}
+#ml-app input[type=number],#ml-app input[type=text],#ml-app select{font:inherit;color:#e6edf3;background:#0d1117;border:1px solid #33425a;border-radius:8px;padding:8px 10px;min-height:44px}
 .ml-haken{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}
 .ml-haken input{width:22px;height:22px;margin-top:2px;flex:none}
 .ml-hinweis{color:#f0a3ad;min-height:1.5em;font-size:14px}
@@ -269,18 +303,34 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
   }
   // Ergebnistabelle eines Durchgangs (nach der Studie und unter "Meine Ergebnisse").
   function mlErgebnisHtml(r) {
-    const runden = r.runden_ms || [], beste = r.beste_ms;
-    return '<table class="ml-tab"><tbody>'
-      + '<tr><td>' + mlEsc(t('Auto')) + '</td><td><img class="ml-auto-klein" src="' + mlEsc(vfVorschauUrl(r.auto || 'v5r')) + '" alt="' + mlEsc(mlAutoName(r.auto || 'v5r')) + '"></td></tr>'
-      + '<tr class="ml-leise"><td>' + mlEsc(t('Übungsrunde')) + '</td><td>' + mlZeit(r.uebung_ms) + '</td></tr>'
+    const runden = r.runden_ms || [], beste = r.beste_ms, zeile = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
+    let h = '<table class="ml-tab"><tbody>'
+      + zeile(mlEsc(t('Auto')), '<img class="ml-auto-klein" src="' + mlEsc(vfVorschauUrl(r.auto || 'v5r')) + '" alt="' + mlEsc(mlAutoName(r.auto || 'v5r')) + '">');
+    if (r.studie === 'gegner') h += zeile(mlEsc(t('Du bist gefahren')), mlEsc(t(r.bedingung === 'gegner' ? 'mit Gegner' : 'allein')));
+    h += '<tr class="ml-leise"><td>' + mlEsc(t('Übungsrunde')) + '</td><td>' + mlZeit(r.uebung_ms) + '</td></tr>'
       + runden.map((ms, i) => '<tr' + (ms === beste ? ' class="ml-beste"' : '') + '><td>' + mlEsc(mlT('Runde {n}', { n: i + 1 })) + '</td><td>' + mlZeit(ms) + '</td></tr>').join('')
-      + '<tr><td><b>' + mlEsc(t('Beste Runde')) + '</b></td><td><b>' + mlZeit(beste) + '</b></td></tr>'
-      + '<tr><td>' + mlEsc(t('Mittel der drei Runden')) + '</td><td>' + mlZeit(r.mittel_ms) + '</td></tr>'
-      + '<tr><td>' + mlEsc(t('Deine Einschätzung vorher')) + '</td><td>' + mlEsc(mlT('besser als {p} %', { p: r.einschaetzung_vorher })) + '</td></tr>'
-      + '<tr><td>' + mlEsc(t('Deine Einschätzung nachher')) + '</td><td>' + mlEsc(mlT('besser als {p} %', { p: r.einschaetzung_nachher })) + '</td></tr>'
-      + '</tbody></table>'
-      + '<p class="ml-leise">' + mlEsc(t('Wie viele tatsächlich langsamer waren, siehst du hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.')) + '</p>';
+      + zeile('<b>' + mlEsc(t('Beste Runde')) + '</b>', '<b>' + mlZeit(beste) + '</b>')
+      + zeile(mlEsc(t('Mittel der drei Runden')), mlZeit(r.mittel_ms));
+    if (r.studie === 'anker') {
+      h += zeile(mlEsc(mlT('Frage: schneller oder langsamer als {x} s?', { x: r.anker_s })), mlEsc(t(r.anker_antwort === 'schneller' ? 'Schneller' : 'Langsamer')))
+        + zeile(mlEsc(t('Deine Schätzung')), mlZeit((r.schaetzung_s || 0) * 1000))
+        + zeile(mlEsc(t('Abweichung')), (beste && r.schaetzung_s ? ((r.schaetzung_s * 1000 - beste) / 1000).toLocaleString(mlSpr(), { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'always' }) + ' s' : t('keine')));
+    } else if (r.studie !== 'gegner') {
+      h += zeile(mlEsc(t('Deine Einschätzung vorher')), mlEsc(mlT('besser als {p} %', { p: r.einschaetzung_vorher })))
+        + zeile(mlEsc(t('Deine Einschätzung nachher')), mlEsc(mlT('besser als {p} %', { p: r.einschaetzung_nachher })));
+    }
+    h += '</tbody></table>';
+    if (r.studie !== 'anker' && r.studie !== 'gegner') h += '<p class="ml-leise">' + mlEsc(t('Wie viele tatsächlich langsamer waren, siehst du hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.')) + '</p>';
+    return h;
   }
+  function mlErklaerung(r) {
+    if (r.studie === 'anker') return mlT('Die Frage nach {x} Sekunden war ein Anker: Manche bekamen eine niedrige Zahl, manche eine hohe. Viele Studien zeigen, dass eine solche Zahl spätere Schätzungen in ihre Richtung zieht, auch wenn sie zufällig ist. Diese Studie prüft, ob das auch für die eigene Rundenzeit gilt.', { x: r.anker_s });
+    if (r.studie === 'gegner') return t('Fährt man schneller, wenn ein anderes Auto mitfährt? Schon 1898 fiel auf, dass Radfahrer mit Schrittmacher oder Gegner schneller waren als allein. Diese Studie vergleicht die Rundenzeiten von Spielern, die allein fahren, mit denen von Spielern mit Gegner.');
+    return t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.');
+  }
+  function mlStudie() { return ML_STUDIEN.find((x) => x.id === ml.studie) || ML_STUDIEN[0]; }
+  // Naechster Schritt der Studie nach dem Schritt "von" (bei den Fahrten nach UEBUNG bzw. MESSUNG).
+  function mlNaechster(von) { const ab = mlStudie().ablauf; const i = ab.indexOf(von); return i >= 0 ? ab[i + 1] : null; }
   function mlDatum(iso) { try { return new Date(iso).toLocaleDateString(mlSpr()); } catch (e) { return ''; } }
 
   function mlZeichnen() {
@@ -341,7 +391,7 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
         + (ml.loeschen ? '<p class="ml-hinweis">' + mlEsc(t('Wirklich alles löschen? Dazu nochmal tippen.')) + '</p>' : '')
         + '<div class="ml-knoepfe"><button type="button" class="ml-warn" data-ml="loeschen">' + mlEsc(t('Alle meine Daten löschen')) + '</button></div>';
     } else if (s === 'meine') {
-      const st = ML_STUDIEN.find((x) => x.id === ml.studie) || ML_STUDIEN[0], r = mlErster(st.id);
+      const st = mlStudie(), r = mlErster(st.id);
       h += '<h1>' + mlEsc(t(st.titel)) + '</h1><h2>' + mlEsc(t('Meine Ergebnisse')) + '</h2>'
         + (r ? mlErgebnisHtml(r) : '<p>' + mlEsc(t('Noch nicht gespielt')) + '</p>')
         + '<div class="ml-knoepfe">' + zurUebersicht + '</div>';
@@ -368,8 +418,20 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
         + '<p class="ml-leise">' + mlEsc(t('Stell ein, wie viel Prozent der anderen schlechter fahren als du. 50 % heißt genau durchschnittlich.')) + '</p>'
         + mlRegler(w, 'ml-regler')
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="weiter" id="ml-weiter"' + (w === null ? ' disabled' : '') + '>' + mlEsc(t('Weiter')) + '</button></div>';
+    } else if (s === 'anker') {
+      h += '<h1>' + mlEsc(t('Eine Frage vorab')) + '</h1>'
+        + '<p style="font-size:18px">' + mlEsc(mlT('Wird deine beste der drei gewerteten Runden schneller oder langsamer als {x} Sekunden?', { x: ml.anker_s })) + '</p>'
+        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="anker" data-wert="schneller">' + mlEsc(t('Schneller')) + '</button>'
+        + '<button type="button" class="ml-los" data-ml="anker" data-wert="langsamer">' + mlEsc(t('Langsamer')) + '</button></div>';
+    } else if (s === 'schaetzung') {
+      h += '<h1>' + mlEsc(t('Deine Schätzung')) + '</h1>'
+        + '<p style="font-size:18px">' + mlEsc(t('Wie viele Sekunden wird deine beste der drei gewerteten Runden dauern?')) + '</p>'
+        + '<div class="ml-zeile"><input type="text" id="ml-schaetzung" inputmode="decimal" autocomplete="off" style="width:140px" value="' + mlEsc(ml.schaetzung_s === null ? '' : ml.schaetzung_s) + '"><span>' + mlEsc(t('Sekunden')) + '</span></div>'
+        + '<p class="ml-hinweis" id="ml-hinweis"></p>'
+        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="weiter" id="ml-weiter"' + (ml.schaetzung_s === null ? ' disabled' : '') + '>' + mlEsc(t('Weiter')) + '</button></div>';
     } else if (s === 'messung-info') {
       h += '<h1>' + mlEsc(t('Jetzt drei gewertete Runden')) + '</h1>'
+        + (ml.studie === 'gegner' ? '<p><b>' + mlEsc(t(ml.bedingung === 'gegner' ? 'Ein zweites Auto fährt mit.' : 'Du fährst die drei Runden allein.')) + '</b></p>' : '')
         + '<p>' + mlEsc(t('Fahr so schnell, wie du sicher kannst. Alle drei Runden zählen.')) + '</p>'
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="messung">' + mlEsc(t('Gewertete Runden starten')) + '</button></div>';
     } else if (s === 'abbruch') {
@@ -387,7 +449,7 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
         + (r.gewertet === false ? '<p class="ml-hinweis">' + mlEsc(t('Dieser Durchgang zählt nicht. Gewertet wird nur dein erster.')) + '</p>' : '')
         + mlErgebnisHtml(r)
         + '<h2>' + mlEsc(t('Worum es ging')) + '</h2>'
-        + '<p>' + mlEsc(t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.')) + '</p>'
+        + '<p>' + mlEsc(mlErklaerung(r)) + '</p>'
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="portal">' + mlEsc(t('Fertig')) + '</button></div>';
     }
     h += '</div><div class="ml-fuss">' + mlEsc(mlT('ManyLaps {v}. Auf Grundlage von OmegaSim {o} (AGPL-3.0).', { v: ML_VERSION, o: mlOmegaVersion() }))
@@ -400,6 +462,14 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
   // Formularpruefung (Angaben im Portal): Weiter nur, wenn alles da ist.
   function mlPruefen() {
     const b = $('ml-weiter'), hin = $('ml-hinweis');
+    if (b && ml && ml.schritt === 'schaetzung') {
+      const v = parseFloat(String(($('ml-schaetzung') || {}).value || '').replace(',', '.'));
+      const ok = v >= 5 && v <= 600;
+      ml.schaetzung_s = ok ? Math.round(v * 10) / 10 : null;
+      b.disabled = !ok;
+      if (hin) hin.textContent = ok || !($('ml-schaetzung') || {}).value ? '' : t('Bitte eine Zahl zwischen 5 und 600 eintragen.');
+      return;
+    }
     if (!b || !ml || ml.schritt !== 'portal') return;
     ml.volljaehrig = !!($('ml-18') || {}).checked;
     ml.einwilligung = !!($('ml-ok') || {}).checked;
@@ -424,13 +494,23 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     }
     mlPruefen();
   }
-  const ML_FOLGE = { auto: 'steuerung', vorher: 'messung-info' };
   const ML_VORHER = { steuerung: 'auto' };
+  function mlZufall(n) {
+    try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); }
+  }
   function mlStudieBeginnen(id) {
     const prof = mlProfil();
     const neu = mlNeu();
     Object.assign(neu, { schritt: 'auto', studie: id, alter: prof.alter, geschlecht: prof.geschlecht, auto: ml && ml.auto ? ml.auto : 'v5r' });
     ml = neu;
+    const st = mlStudie();
+    if (st.bedingungen) ml.bedingung = st.bedingungen[mlZufall(st.bedingungen.length)];
+  }
+  // Zum naechsten Schritt; vor dem Ergebnis wird gespeichert. Der Anker entsteht aus der Uebungsrunde.
+  function mlWeiterZu(naechster) {
+    if (naechster === 'ergebnis') mlSpeichern();
+    if (naechster === 'anker') ml.anker_s = Math.max(5, Math.round((ml.uebung[0] || 60000) / 1000 * (ML_ANKER[ml.bedingung] || 1)));
+    ml.schritt = naechster || 'portal';
   }
   function mlKlick(ev) {
     const sp = ev.target.closest('[data-ml-sprache]');
@@ -452,10 +532,9 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     else if (a === 'loeschen') {
       if (!ml.loeschen) { ml.loeschen = true; }
       else { try { localStorage.removeItem(ML_STORE); localStorage.removeItem(ML_PROFIL_STORE); } catch (e) { /* privat */ } ml = mlNeu(); }
-    } else if (a === 'weiter') {
-      if (ml.schritt === 'nachher') { mlSpeichern(); ml.schritt = 'ergebnis'; }
-      else ml.schritt = ML_FOLGE[ml.schritt] || ml.schritt;
-    } else if (a === 'zurueck') ml.schritt = ML_VORHER[ml.schritt] || ml.schritt;
+    } else if (a === 'weiter') mlWeiterZu(mlNaechster(ml.schritt));
+    else if (a === 'anker') { ml.anker_antwort = b.dataset.wert; mlWeiterZu(mlNaechster('anker')); }
+    else if (a === 'zurueck') ml.schritt = ML_VORHER[ml.schritt] || ml.schritt;
     else if (a === 'uebung') { mlFahrtStarten('uebung'); return; }
     else if (a === 'messung') { mlFahrtStarten('messung'); return; }
     else if (a === 'nochmal') { mlFahrtStarten(ml.fahrt ? ml.fahrt.art : 'uebung'); return; }
@@ -550,10 +629,11 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
   // ---- Fahrt ----
   // Gleiche Bedingungen fuer alle: Fahrdaten des Vulture V5.R (OMEGA_PHYSIK) fuer jedes Modell, keine NPCs, kein Geist,
   // GT3-Fahrgefuehl, Automatik, Quality (mit Bildraten-Wache), Mittag, trocken, Asphalt, RoRe-Rasen, Originallack.
-  function mlEinstellen() {
+  function mlEinstellen(art) {
+    const npcs = ml.studie === 'gegner' && ml.bedingung === 'gegner' && art === 'messung' ? 1 : 0;
     try {
       localStorage.setItem(VF_AUTO_STORE, ML_AUTOS.indexOf(ml.auto) >= 0 ? ml.auto : 'v5r');
-      localStorage.setItem(VF_NPC_STORE, '0');
+      localStorage.setItem(VF_NPC_STORE, String(npcs));
       localStorage.setItem(VF_GEIST_STORE, 'aus');
       localStorage.setItem(VF_SCHALTUNG_STORE, 'auto');
     } catch (e) { /* Speicher */ }
@@ -564,13 +644,15 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     vfBodenSetzen('rore');
     vfLackSetzen('');
     if (typeof setWeather === 'function') { try { setWeather('dry'); } catch (e) { /* ohne */ } }
-    vfNpcFest = 0;
+    vfNpcFest = npcs;
   }
+  // Der Gegner ist immer ein Vulture V5.R (gleiches Modell, gleiche Fahrdaten, Motorklang ausgeliefert).
+  try { VF_NPC_POOL.length = 0; VF_NPC_POOL.push('v5r'); } catch (e) { /* ohne */ }
   function mlHud(text) { const h = $('ml-hud'); if (!h) return; h.hidden = !text; h.textContent = text || ''; }
   function mlRundeText(f) { return f.art === 'uebung' ? t('Übungsrunde') : mlT('Runde {n} von {m}', { n: f.runden.length + 1, m: f.soll }); }
   function mlFahrtStarten(art) {
     if (VF.aktiv) return;
-    mlEinstellen();
+    mlEinstellen(art);
     ml.fahrt = { art, runden: [], soll: art === 'uebung' ? ML_UEBUNG_RUNDEN : ML_MESS_RUNDEN, fertig: false };
     mlZeigen(false);
     let ok = false;
@@ -599,10 +681,10 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
       ml.schritt = 'abbruch';
     } else if (f.art === 'uebung') {
       ml.uebung = f.runden.slice();
-      ml.schritt = 'vorher';
+      mlWeiterZu(mlNaechster('UEBUNG'));
     } else {
       ml.runden = f.runden.slice();
-      ml.schritt = 'nachher';
+      mlWeiterZu(mlNaechster('MESSUNG'));
     }
     mlZeichnen();
     const app = $('ml-app'); if (app) app.scrollTop = 0;
@@ -620,7 +702,8 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     const rec = {
       studie: ml.studie || 'btae', code: prof.code, zeit: new Date().toISOString(), version: ML_VERSION, omegasim: mlOmegaVersion().slice(0, 20),
       sprache: mlSpr(), alter: prof.alter, geschlecht: prof.geschlecht, auto: ml.auto,
-      einschaetzung_vorher: ml.vorher, einschaetzung_nachher: ml.nachher,
+      einschaetzung_vorher: ml.vorher, einschaetzung_nachher: ml.nachher, bedingung: ml.bedingung || null,
+      anker_s: ml.anker_s, anker_antwort: ml.anker_antwort || null, schaetzung_s: ml.schaetzung_s,
       uebung_ms: ml.uebung[0] || null, runden_ms: r.slice(), beste_ms: r.length ? Math.min.apply(null, r) : null, mittel_ms: mlMittel(r),
       eingabe: Object.keys(ml.eingabe).sort().join('+') || 'unbekannt',
       bildschirm: window.innerWidth < 600 ? 'klein' : window.innerWidth < 1100 ? 'mittel' : 'gross',
@@ -643,6 +726,9 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     // Fahrdaten des Vulture V5.R fuer jedes Modell (60d-virtuell.js liest window.OMEGA_PHYSIK).
     fetch('img/autos/v5r/auto.json').then((r) => r.json()).then((m) => { if (m && m.physik) window.OMEGA_PHYSIK = m.physik; }).catch(() => { /* dann die des Modells */ });
     mlZeichnen();
+    // Ladebild (editions/manylaps/lade.html) ausblenden, sobald die Startseite steht.
+    const lade = $('ml-lade');
+    if (lade) { lade.classList.add('ml-weg'); setTimeout(() => lade.remove(), 600); }
   }
   if (window.OMEGA_EDITION === 'manylaps') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mlStart); else mlStart();

@@ -9,7 +9,7 @@ page, then choose a study from the list. The start page lists every study they h
 Only the first run of each study counts; players may play again, but repeated runs are marked as not counted.
 
 Everyone drives under the same conditions: the same track (Balkonia with two straights instead of the pit lane, asphalt, red and yellow kerbs on both sides), the
-same handling for every car, dry weather at midday, no other cars. Players choose a car model from Speed Dreams by its picture; all
+same handling for every car, dry weather at midday, no other cars (except the opponent in study 3). Players choose a car model from Speed Dreams by its picture; all
 models drive exactly the same. There are no settings to change and nothing is heard except the car.
 
 ## Studies
@@ -17,6 +17,8 @@ models drive exactly the same. There are no settings to change and nothing is he
 | Study | Original | Preregistration |
 |---|---|---|
 | 1. Do players think they drive better than average? | Svenson (1981) | [study/btae/preregistration.html](study/btae/preregistration.html) |
+| 2. Does a random number change how fast players expect to be? | Tversky & Kahneman (1974) | [study/anchoring/preregistration.html](study/anchoring/preregistration.html) |
+| 3. Do players drive faster with an opponent? | Triplett (1898) | [study/competition/preregistration.html](study/competition/preregistration.html) |
 
 The `study` folder holds one folder per study with the preregistration (HTML with table of contents), the Quarto
 source, the analysis code in R and mock data. See [study/README.md](study/README.md).
@@ -28,6 +30,14 @@ browser and can be deleted on the start page. The page enforces this three times
 (connections only to this site), a guard that refuses every POST and every request to another host, and
 `MANYLAPS_SENDEN = false` in the study code. There is no analytics, no service worker, no Bluetooth and no speech
 output.
+
+## Studies 2 and 3 (draft)
+
+- **Study 2, anchoring.** After the practice lap, players are randomly shown a low or a high number (0.7 or 1.5 times
+  their practice lap) and asked whether their best timed lap will be faster or slower. Then they estimate their best
+  lap in seconds and drive three timed laps. The results show the estimate next to the best lap.
+- **Study 3, competition.** Players drive the practice lap alone, then three timed laps either alone or with one
+  opponent car (randomly assigned).
 
 ## Study 1: procedure (draft)
 

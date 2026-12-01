@@ -77,6 +77,12 @@ def autos_und_studien():
         for n in sorted(os.listdir(ordner)):
             if os.path.isfile(os.path.join(ordner, n)):
                 paare.append((os.path.join(ordner, n), 'img/autos/%s/%s' % (id_, n)))
+    # Bilder des Ladebilds (editions/manylaps/lade.html): url(...) und href="img/..." - sie laden oft erst, wenn das Ladebild
+    # schon weg ist, und fehlen dann in der aufgezeichneten Liste.
+    with open(os.path.join(AUSGABE, 'lade.html'), encoding='utf-8') as f:
+        lade = f.read()
+    for rel in sorted(set(re.findall(r'url\((img/[^)]+)\)', lade) + re.findall(r'href="(img/[^"]+)"', lade))):
+        paare.append((os.path.join(REPO, *rel.split('/')), rel))
     studie = os.path.join(AUSGABE, 'study')
     for wurzel, ordner, dateien in os.walk(studie):
         ordner[:] = [o for o in ordner if not o.endswith('_files') and not o.startswith('.')]
