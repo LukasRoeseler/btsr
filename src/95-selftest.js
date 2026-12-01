@@ -875,6 +875,13 @@
       // einen Wert, der zufaellig durchging - die Ausnahme ist also neu aufgeschrieben und
       // nicht neu erfunden.
       if (el.closest('.gt3-marke')) continue;
+      // v1.7.49 (BESTELLT: "Fix the kontrast check"): Emoji und reine Zeichen ohne Buchstaben oder Ziffern (Flaggen,
+      // Pfeile) zeichnet der Browser in eigenen Farben - die CSS-Textfarbe, die hier gemessen wird, sagt ueber sie nichts.
+      // Bis 1.7.48 war deshalb die Flagge im Sprachknopf mit 1,00:1 der "schlechteste" Text und der Test immer rot.
+      if (!/[\p{L}\p{N}]/u.test(el.textContent)) continue;
+      // Reine Zierde ist nach WCAG 1.4.3 ausgenommen ("incidental text"): was aria-hidden traegt, ist fuer niemanden
+      // Auskunft, z. B. das grosse Omega hinter dem Titel (.home-omega).
+      if (el.closest('[aria-hidden="true"]')) continue;
       if (!sichtbar(el)) continue;
       const vg = stParse(getComputedStyle(el).color);
       if (!vg) continue;
