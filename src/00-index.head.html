@@ -4219,7 +4219,9 @@
   @keyframes opt-blitz { 50% { background: rgba(255, 196, 0, .28); } }
   body.opt-einfach .vf-z.vf-z-delta { display: none; }   /* schlankere Anzeige in Einfach */   /* v1.7.10: RC DRIFT ohne Tempo, Gang, Drehzahl */
   /* v1.7.10: Probefahrt des virtuellen Tutorials - Karte oben in der Mitte, unter der Knopfleiste */
-  .vf-tut { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
+  /* v1.7.38 BESTELLT: "Das Textfeld versperrt mir die Sicht, bitte automatisch nur ganz klein und oben am Rand mit Button zum
+     aus- und einklappen machen." Zu (Vorgabe): nur Schritt, Titel und Fortschritt in einer Zeile am oberen Rand. */
+  .vf-tut { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 6; width: min(440px, calc(100% - 32px));
     background: rgba(12, 16, 22, .86); color: #fff; border: 1px solid rgba(255,255,255,.18); border-left: 4px solid var(--accent, #e3001b);
     border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   .vf-tut-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
@@ -4232,7 +4234,17 @@
   .vf-tut-knoepfe[hidden] { display: none; }
   .vf-tut-knoepfe button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3);
     background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
-  @media (max-height: 420px) { .vf-tut { top: 50px; font-size: 12px; padding: 7px 10px; } .vf-tut-titel { font-size: 14px; } }
+  @media (max-height: 420px) { .vf-tut { top: 4px; font-size: 12px; padding: 7px 10px; } .vf-tut-titel { font-size: 14px; } }
+  .vf-tut-kopf { align-items: center; }
+  .vf-opt-weiter { display: block; width: 100%; margin: 0 0 10px; padding: 10px 14px; text-align: left; font: inherit; font-weight: 700; cursor: pointer;
+    border-radius: 8px; border: 1px solid var(--line, #333); background: var(--card2, rgba(255,255,255,.05)); color: inherit; }
+  .vf-tut-klapp { margin-left: auto; flex: none; min-width: 34px; min-height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 13px; line-height: 1; }
+  .vf-tut.vf-tut-zu { width: auto; max-width: min(440px, calc(100% - 32px)); padding: 3px 6px 4px 10px; font-size: 12px; opacity: .92; }
+  .vf-tut.vf-tut-zu .vf-tut-text, .vf-tut.vf-tut-zu .vf-tut-knoepfe { display: none; }
+  .vf-tut.vf-tut-zu .vf-tut-kopf { margin-bottom: 0; gap: 6px; }
+  .vf-tut.vf-tut-zu .vf-tut-titel { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+  .vf-tut.vf-tut-zu .vf-tut-bar { margin-top: 3px; height: 3px; }
   /* v1.6.44 (gnen54): Startampel im virtuellen Rennen und Start-Hinweis ausserhalb der Fahrt. */
   .vf-ampel { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3; pointer-events: none; display: flex; gap: 12px;
     background: rgba(10,12,16,.88); padding: 12px 16px; border-radius: 12px; }
@@ -4277,7 +4289,8 @@
   /* v1.6.23: Neigen - gelenkt wird mit dem Handy, der Stick links entfaellt, das Pedal rechts bleibt. */
   .vf-touch.vf-touch-neigen .vf-touch-lenk { display: none; }
   /* v1.6.37: Hubschrauber - zwei Kreis-Sticks statt Lenkung und Pedal. */
-  .vf-touch-heli { display: none; position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: min(36vw, 36vh, 200px); aspect-ratio: 1;
+  /* v1.7.38 BESTELLT: "RC Helicopter virtual sticks should be slightly bigger" (36vw/36vh/200px -> 42vw/44vh/240px). */
+  .vf-touch-heli { display: none; position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: min(42vw, 44vh, 240px); aspect-ratio: 1;
     border-radius: 50%; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.28); touch-action: none; pointer-events: auto; }
   .vf-touch-heli-l { left: max(14px, env(safe-area-inset-left)); }
   .vf-touch-heli-r { right: max(14px, env(safe-area-inset-right)); }
@@ -4296,7 +4309,8 @@
   /* v1.6.113 BESTELLT: "Lenkknopf vergroessern" - groesserer Lenk-Kreis fuer leichteres Anfassen. */
   .vf-touch-lenk { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
     /* v1.7.32 BESTELLT: "beide touch flaechen groesser (lenkung breiter, gas/bremse hoeher)" */
-    width: min(54vw, 62vh, 320px); height: min(38vw, 42vh, 220px); border-radius: 50%;
+    /* v1.7.38 BESTELLT: "Make the virtual touch stick for steering a rectangle with rounded edges rather than a circle". */
+    width: min(54vw, 62vh, 320px); height: min(38vw, 42vh, 220px); border-radius: 18px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-lenk::before { content: ""; position: absolute; inset: 50% auto 0 50%; width: 1px; height: 50%;
@@ -4306,13 +4320,14 @@
   /* v1.6.113 BESTELLT: "Gas/Bremse-Rechteck vergroessern und etwas anheben, damit die Bremse nicht
      ganz am unteren Rand liegt." Groesser und um 24px angehoben (Bremse = unteres Ende des Rechtecks). */
   .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
-    width: min(26vw, 32vh, 150px); height: min(56vw, 66vh, 320px); border-radius: 12px;
+    /* v1.7.38 BESTELLT: "Reduce the height of the accelerate/break slider" (1.7.32 war 56vw/66vh/320px). */
+    width: min(26vw, 32vh, 150px); height: min(38vw, 44vh, 220px); border-radius: 12px;
     background: rgba(8,10,14,.5); border: 2px solid var(--vf-linie); touch-action: none; pointer-events: auto;
     display: grid; place-items: center; }
   .vf-touch-gas::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-knauf { pointer-events: none; background: var(--vf-linie); opacity: .85; }
-  .vf-touch-lenk .vf-touch-knauf { width: 33%; height: 48%; border-radius: 50%; }
+  .vf-touch-lenk .vf-touch-knauf { width: 33%; height: 48%; border-radius: 12px; }
   .vf-touch-gas .vf-touch-knauf { width: 70%; height: 22%; border-radius: 8px; }
   .vf-touch-hinweis { position: absolute; pointer-events: none; color: var(--vf-dim); font-size: calc(var(--vf-s) * .52);
     font-weight: 700; text-transform: uppercase; letter-spacing: .12em; text-align: center; white-space: nowrap; }
@@ -6125,7 +6140,8 @@
       <span class="home-titel-text k-glitch-blau" data-text="OMEGA">OMEGA</span><span
         class="home-titel-text k-glitch-rot" data-text="SIM">SIM</span>
     </div>
-      <h2 class="k-slogan">Vollst&auml;ndige Gestaltungsfreiheit f&uuml;r deine Carrera Hybrid&nbsp;Bahn</h2>
+      <!-- v1.7.38 BESTELLT: neuer Slogan statt "Vollstaendige Gestaltungsfreiheit fuer deine Carrera Hybrid Bahn". -->
+      <h2 class="k-slogan">Die offene Simulation f&uuml;r echte und virtuelle Rennen</h2>
       <!-- TUTORIAL (51b-tutorial.js): Klick, Dreieck oder T. -->
       <div class="k-tutorial-reihe">
         <!-- BESTELLT: "Wiki" links neben Tutorial/Steuerung/Starten, so gross wie ein
@@ -6135,7 +6151,8 @@
              Start ausgewaehlt und blau ausgefuellt". Die Wahl fuehrt 96-home.js (homeFokus). -->
         <a class="k-tutorial-knopf k-wiki" id="k-wiki" href="https://omegasim.miraheze.org/wiki/Hauptseite"
            target="_blank" rel="noopener noreferrer" aria-label="Wiki">Wiki</a>
-        <button type="button" id="k-tutorial-start" class="k-tutorial-knopf">Tutorial</button>
+        <!-- v1.7.38 BESTELLT: "Tutorial Button von der Startseite entfernen, das ist ja jetzt in der FAHREN kachel." -->
+        <button type="button" id="k-tutorial-start" class="k-tutorial-knopf" hidden>Tutorial</button>
         <!-- BESTELLT: "neben dem Tutorial-Button noch einen Button zur Steuerung ... dass es nur
              mit Gamepad funktioniert, zeige die Tasten und am Ende, wo man das Bild vom
              Controller mit allen Tasten sieht und die Belegung aendern kann". -->
@@ -7508,6 +7525,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Neues Untermen&#252; Optionen &gt; Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen &gt; Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage beh&#228;lt Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gew&#228;hlt: gebaute Bahn ab Werk Carrera-Kunststoff, T&#246;rnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und gl&#228;nzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas gr&#246;&#223;er. Die Karte des virtuellen Tutorials ist klein am oberen Rand und l&#228;sst sich mit &#9662;/&#9652; auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan &#8222;Die offene Simulation f&#252;r echte und virtuelle Rennen&#8220;. Echtes Tutorial: &#8222;F&#252;r die Einf&#252;hrung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller&#8220; (Text und Stimme).</li>
         <li>Virtuell: Die Heckscheibe des Vulture V5.R ist jetzt echtes Glas statt schwarz lackierter Karosserie. Sie spiegelt Himmel und Umgebung wie die anderen Scheiben, und man sieht durch sie hindurch.</li>
         <li>Virtuell: Asphalt ist jetzt eine eigene Fahrbahn und auf jedem Boden w&#228;hlbar (Garage &gt; Fahrbahn: Kunststoff, Matte, Asphalt). Der neue Rasen ist Standard (Rasen (RoRe)), der alte bleibt als Rasen (klassisch) w&#228;hlbar. Die Kunststoff-Fahrbahn gl&#228;nzt deutlich mehr, mit Sonnenglanz. Auf B&#246;den ohne Rasen stehen am Horizont W&#228;nde eines Zimmers mit Fenstern und T&#252;r (Holzb&#246;den) bzw. Betonleitplanken (Stein), weit au&#223;erhalb der Strecke und ohne Einfluss aufs Fahren.</li>
         <li>Virtuell: Die Lenkung hat f&#252;r jede Eingabe (Gamepad, Tastatur, Touch, Neigen) eine Totzone von &#177;2,5 Grad Radeinschlag und lenkt am Anfang wenig (Lenkkurve in Optionen &gt; Virtuell). Die Touch-Fl&#228;chen sind gr&#246;&#223;er: Lenken breiter, Gas/Bremse h&#246;her. Scheiben gl&#228;nzen etwas weniger stark; bei Lynx 220, FMC GT4 und Kongei sind die Scheiben jetzt echtes Glas (behebt das Muster auf dem Dach des Lynx). Bremslichter und Scheinwerfer leuchten dezenter. Neu: Fahrbahn Carrera-Matte (tiefschwarz, glatt, nach dem Vorbild der HYBRID-Matte) und Boden RoRe (Rollrennstrecke: olives Gras mit Erdflecken, grauer Asphalt). Schneller in Quality: Schattenkarte ohne Innenraum und aus der leichten Modellfassung, ferne Autos leichter, Ultra-Spiegelung und Radunsch&#228;rfe sparsamer.</li>
@@ -11516,7 +11534,12 @@
         <button class="misc-tile subpage-open" data-sub="opt-virtuell">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="10" width="36" height="24" rx="3"/><path d="M16 40h16M24 34v6"/><path d="M13 28l7-9 5 6 4-4 6 7" stroke="var(--bad)"/></svg>
           <b>Virtuell</b>
-          <span>Grafik, Tageszeit, Sicht, Geist, Spiegel, Schaltung, Boxendurchfahrt.</span>
+          <span>Steuerung, Strecke und Regeln, Geist, Ambiente.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-sub="opt-vdarstellung">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6" stroke="var(--bad)"/></svg>
+          <b>Darstellung</b>
+          <span>Grafik, Fahrbahn, Boden, Tageszeit, Kamera.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-heli">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h36M24 12v5"/><path d="M14 24a10 7 0 0 1 10-7h4a8 8 0 0 1 8 8v2a3 3 0 0 1-3 3H19a5 5 0 0 1-5-6z"/><path d="M36 25h8M44 21v8" stroke="var(--bad)"/><path d="M18 30l-2 6M30 30l2 6M12 36h24"/></svg>
@@ -11956,6 +11979,12 @@
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Virtuell <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-virtuell-inhalt"></div>
+    </div>
+    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung) fuer Grafik, Fahrbahn, Boden, Tageszeit und Kamera. -->
+    <div class="card subpage" id="sub-opt-vdarstellung">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Darstellung <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>

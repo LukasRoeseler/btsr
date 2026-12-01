@@ -15299,6 +15299,91 @@
     if (vfOhneKerbBauen(P, N) !== null) f.push('Innenseite ohne Randstein ausserhalb der Ausgabe');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Kurvenseite stimmt' };
   });
+  stAdd('v1.7.38: Touch (Gas niedriger, Lenkfeld eckig), Kunststoff mit Trapezen, Tutorial-Karte klein, Startseite, Slogan', async () => {
+    const f = [];
+    // Touch: Gas/Bremse niedriger als 1.7.32, Lenkfeld und Knauf abgerundete Rechtecke.
+    const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
+    const regel = (sel) => css.find((r) => r.selectorText === sel);
+    const gas = regel('.vf-touch-gas'), lenk = regel('.vf-touch-lenk'), knauf = regel('.vf-touch-lenk .vf-touch-knauf');
+    if (!gas || gas.style.height.indexOf('220px') < 0) f.push('Gas-Hoehe ' + (gas && gas.style.height));
+    if (!lenk || lenk.style.borderRadius === '50%' || !lenk.style.borderRadius) f.push('Lenkfeld rund');
+    if (!knauf || knauf.style.borderRadius === '50%') f.push('Lenkknauf rund');
+    // Kunststoff: dunkler, glaenzender, Trapeze.
+    if (vfTrapez(0, 1.25, 20) < 0.99 || vfTrapez(0, 0, 20) > 0.01) f.push('Trapez schmaler Rand falsch');
+    if (vfTrapez(25, 0.4, 20) < 0.99 || vfTrapez(25, 0, 20) > 0.01) f.push('Trapez breiter Rand falsch');
+    let merk = null;
+    try { merk = localStorage.getItem(VF_BAHN_STORE); localStorage.setItem(VF_BAHN_STORE, 'kunststoff'); } catch (e) { /* privat */ }
+    if (vfBahnGlanz() <= 0.42) f.push('Kunststoff-Glanz ' + vfBahnGlanz());
+    try { if (merk === null) localStorage.removeItem(VF_BAHN_STORE); else localStorage.setItem(VF_BAHN_STORE, merk); } catch (e) { /* privat */ }
+    const L = vfBahnBau('kunststoff'); while (!L.next().done) { /* ganz */ }
+    const B = vfTexDaten.bahn, SW = VF_BAHN_SPALTE;
+    // Spalte 0, Mitte der Laenge: mittlerer Glanz (Alpha) auf Trapez- und auf Lueckenpixeln (Kratzer gleichen sich aus).
+    let hell = 0, n = 0;
+    const gl = { t: 0, tn: 0, l: 0, ln: 0 };
+    for (let y = Math.round(B.h * 0.2); y < Math.round(B.h * 0.8); y++) {
+      for (let x = Math.round(SW * 0.1); x < Math.round(SW * 0.9); x += 3) {
+        const i = (y * B.w + x) * 4, tz = vfTrapez(x / SW * 25, y / B.h * 43, B.h / 43);
+        hell += B.d[i + 1]; n++;
+        if (tz > 0.99) { gl.t += B.d[i + 3]; gl.tn++; } else if (tz < 0.01) { gl.l += B.d[i + 3]; gl.ln++; }
+      }
+    }
+    const gT = gl.t / gl.tn, gL = gl.l / gl.ln, rel = 1 - gT / gL;
+    if (hell / n > 22) f.push('Kunststoff nicht dunkel genug (' + Math.round(hell / n) + ')');
+    if (gL < 190) f.push('Glanz zu schwach (' + Math.round(gL) + ')');
+    if (rel < 0.06) f.push('Trapeze im Glanz nicht zu sehen (' + (rel * 100).toFixed(1) + ' %)');
+    if (rel > 0.2) f.push('Trapeze zu deutlich (' + (rel * 100).toFixed(1) + ' %)');
+    // Tutorial-Karte: zugeklappt mit Knopf.
+    if (vfTutKarte.toString().indexOf('vf-tut-klapp') < 0 || vfTutKarte.toString().indexOf("'vf-tut-zu'") < 0) f.push('Karte ohne Klappknopf');
+    if (!regel('.vf-tut.vf-tut-zu .vf-tut-text, .vf-tut.vf-tut-zu .vf-tut-knoepfe')) f.push('zugeklappt zeigt Text');
+    // Startseite und Texte.
+    if (!$('k-tutorial-start').hidden || HOME_KNOEPFE.includes('k-tutorial-start')) f.push('Tutorial-Knopf auf der Startseite');
+    const sl = document.querySelector('#tab-home .k-slogan');
+    if (!sl || sl.textContent.indexOf('offene Simulation') < 0 && sl.textContent.indexOf('open simulation') < 0 && sl.textContent.indexOf('simulación abierta') < 0) f.push('Slogan: ' + (sl && sl.textContent));
+    for (const k of ['Die offene Simulation für echte und virtuelle Rennen', TUT_SPRUCH.voraussetzung, 'Einklappen', 'Ausklappen']) {
+      if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k.slice(0, 30));
+    }
+    if (TUT_SPRUCH.voraussetzung.indexOf('Carrera Hybrid Auto und einen Controller') < 0) f.push('Tutorialtext alt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Touch, Bahn, Karte, Startseite und Texte wie bestellt' };
+  });
+  stAdd('v1.7.38: Darstellung als eigenes Untermenue, Garage mit Auto/NPCs/Fahrgefuehl, Fahrbahn je Streckenart, Heli-Sticks groesser', () => {
+    const f = [];
+    const merk = [VF_BAHN_STORE, VF_BAHN_FREI_STORE].map((k) => localStorage.getItem(k));
+    try {
+      localStorage.removeItem(VF_BAHN_STORE); localStorage.removeItem(VF_BAHN_FREI_STORE);
+      if (vfBahnArt(false) !== 'kunststoff') f.push('gebaute Bahn ab Werk ' + vfBahnArt(false));
+      if (vfBahnArt(true) !== 'asphalt') f.push('Toernerring ab Werk ' + vfBahnArt(true));
+      vfBahnSetzen('matte', true);
+      if (vfBahnArt(true) !== 'matte' || vfBahnArt(false) !== 'kunststoff') f.push('Wahl je Streckenart nicht getrennt');
+    } finally {
+      [VF_BAHN_STORE, VF_BAHN_FREI_STORE].forEach((k, i) => { if (merk[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, merk[i]); });
+    }
+    // Seiten: Darstellung, Virtuell, Garage.
+    if (!$('sub-opt-vdarstellung') || !document.querySelector('.misc-tile[data-sub="opt-vdarstellung"]')) f.push('Untermenue Darstellung fehlt');
+    vfOptionenSeite('opt-vdarstellung');
+    const titel = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+    const d = titel('opt-vdarstellung-inhalt');
+    for (const x of ['Grafik', 'Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (d.indexOf(t(x)) < 0) f.push('Darstellung ohne ' + x);
+    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 3) f.push('Darstellung ohne Gruppen');
+    vfOptionenSeite('opt-virtuell');
+    const v = titel('opt-virtuell-inhalt');
+    if (v.indexOf(t('Grafik')) >= 0 || v.indexOf(t('Boden')) >= 0) f.push('Grafik/Boden noch unter Virtuell');
+    if (v.indexOf(t('Schaltung')) < 0 || !$('opt-virtuell-inhalt').querySelector('.vf-opt-weiter')) f.push('Virtuell unvollstaendig');
+    const g = document.createElement('div');
+    vfGarageOptionen(g);
+    vfZeilenWahl(g, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
+    const gt = [...g.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+    for (const x of ['Auto', 'Handling', 'NPCs', 'Strecke']) if (gt.indexOf(t(x)) < 0) f.push('Garage ohne ' + x);
+    for (const x of ['Boden', 'Grafik']) if (gt.indexOf(t(x)) >= 0) f.push('Garage noch mit ' + x);
+    if (gt.some((x) => x.indexOf(t('Fahrbahn')) === 0)) f.push('Garage noch mit Fahrbahn');
+    // Heli-Sticks groesser.
+    const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
+    const h = css.find((r) => r.selectorText === '.vf-touch-heli');
+    if (!h || h.style.width.indexOf('240px') < 0) f.push('Heli-Stick ' + (h && h.style.width));
+    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Darstellung', 'Strecke und Regeln', 'Bahn und Umgebung', 'Kamera und Auto']) {
+      if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Darstellung, Virtuell und Garage getrennt; Kunststoff/Asphalt je Streckenart' };
+  });
   stAdd('Grafik v1.7.30: Leuchten (Bloom) bekommt das Bild (RGB-Kopie ohne GL-Fehler), Scheiben spiegeln', () => {
     const f = [];
     const gl = document.createElement('canvas').getContext('webgl', { alpha: false });
@@ -15945,7 +16030,8 @@
     try {
       if (!document.querySelector('#tab-options [data-sub="opt-virtuell"]') || !document.querySelector('#tab-options [data-sub="opt-heli"]')) f.push('Kacheln fehlen');
       showTab('options'); showSubpage('opt-virtuell');
-      const titel = (host) => [...host.children].map((z) => vfZeileTitel(z));
+      // v1.7.38: nur die Optionszeilen zaehlen (dazu kommen Gruppenkoepfe und der Knopf zur Darstellung).
+      const titel = (host) => [...host.children].filter((z) => z.classList.contains('gk-zeile')).map((z) => vfZeileTitel(z));
       const tv = titel($('opt-virtuell-inhalt'));
       VF_OPT_FAHRT.forEach((x) => { if (tv.indexOf(t(x)) < 0) f.push('Virtuell ohne ' + x); });
       if (tv.length !== VF_OPT_FAHRT.length) f.push('Virtuell: ' + tv.length + ' Zeilen');
@@ -17166,13 +17252,13 @@
       const zeile = document.querySelector('#tab-home .k-tutorial-reihe');
       if (!zeile || zeile.querySelector('.k-tutorial-taste') || /[△○✕]|\/ T|\/ S|Enter/.test(zeile.textContent)) f.push('Tastenhinweise noch da');
       const bg = (id) => getComputedStyle($(id)).backgroundColor;
-      if (bg('k-starten-start') === bg('k-tutorial-start')) f.push('gewaehlter Knopf nicht anders gefuellt');
+      if (bg('k-starten-start') === bg('k-steuerung-start')) f.push('gewaehlter Knopf nicht anders gefuellt');
       const blauStart = bg('k-starten-start');
       taste('ArrowLeft');
       if (gewaehlt().join() !== 'k-steuerung-start') f.push('Pfeil links -> ' + gewaehlt().join());
       if (bg('k-steuerung-start') !== blauStart || bg('k-starten-start') === blauStart) f.push('Fuellung wandert nicht mit');
-      taste('ArrowLeft'); taste('ArrowLeft');
-      if (gewaehlt().join() !== 'k-wiki') f.push('Pfeil links x3 -> ' + gewaehlt().join());
+      taste('ArrowLeft');   // v1.7.38: ohne Tutorial-Knopf drei Knoepfe
+      if (gewaehlt().join() !== 'k-wiki') f.push('Pfeil links x2 -> ' + gewaehlt().join());
       taste('ArrowLeft');
       if (gewaehlt().join() !== 'k-starten-start') f.push('kein Umlauf -> ' + gewaehlt().join());
       kTitelSperre = false;
@@ -17180,11 +17266,11 @@
       if (gewaehlt().join() !== 'k-steuerung-start') f.push('Steuerkreuz links -> ' + gewaehlt().join());
       pad(15);
       if (gewaehlt().join() !== 'k-starten-start') f.push('Steuerkreuz rechts -> ' + gewaehlt().join());
-      $('k-tutorial-start').dispatchEvent(new PointerEvent('pointerenter'));
-      if (gewaehlt().join() !== 'k-tutorial-start') f.push('Maus waehlt nicht');
-      taste('ArrowRight'); taste('ArrowRight');
+      $('k-steuerung-start').dispatchEvent(new PointerEvent('pointerenter'));
+      if (gewaehlt().join() !== 'k-steuerung-start') f.push('Maus waehlt nicht');
+      taste('ArrowRight');
       if (kAktiverTab() !== 'home') f.push('Pfeil verlaesst den Titel');
-      if (gewaehlt().join() !== 'k-starten-start') f.push('Pfeil rechts x2 -> ' + gewaehlt().join());
+      if (gewaehlt().join() !== 'k-starten-start') f.push('Pfeil rechts -> ' + gewaehlt().join());
       taste('Enter');
       if (kAktiverTab() !== 'fahren') f.push('Enter auf Starten fuehrt nach ' + kAktiverTab());
       showTab('home');
@@ -29471,9 +29557,10 @@
     // Fuge oben: VF_TEX_K Zeilen dunkel (12), dann Halbschatten (21) - in cm so breit wie bei 1024 px.
     const px = (x, y) => B.d[(y * B.w + x) * 4 + 1];
     const x = 100;
-    for (let y = 0; y < VF_TEX_K; y++) if (Math.abs(px(x, y) - 12) > 1) f.push('Fuge Zeile ' + y + ' = ' + px(x, y));
-    if (Math.abs(px(x, VF_TEX_K) - 21) > 1) f.push('Halbschatten = ' + px(x, VF_TEX_K));
-    if (px(x, 3 * VF_TEX_K + 5) < 22) f.push('Belag unter der Fase zu dunkel');
+    // v1.7.38 BESTELLT: "Carrera-Kunststoff ... dunkler" - Fuge 9, Halbschatten 16, Belag mindestens 12 (bis 1.7.37: 12/21/22).
+    for (let y = 0; y < VF_TEX_K; y++) if (Math.abs(px(x, y) - 9) > 1) f.push('Fuge Zeile ' + y + ' = ' + px(x, y));
+    if (Math.abs(px(x, VF_TEX_K) - 16) > 1) f.push('Halbschatten = ' + px(x, VF_TEX_K));
+    if (px(x, 3 * VF_TEX_K + 5) < 12) f.push('Belag unter der Fase zu dunkel');
     // Ziellinie in der Startspalte (3) bei rund 80 % der Laenge: helle Kaestchen.
     let hell = 0;
     const y80 = Math.round(B.h * VF_ZIEL_ANTEIL);

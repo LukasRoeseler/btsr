@@ -3,9 +3,9 @@
   "de": {
     "voraussetzung": {
       "datei": "tutorial_voraussetzung_de.ogg",
-      "dauer": 6.12,
-      "text": "Für die Einführung brauchst du ein verbundenes Auto und ein Gamepad. Ich warte, bis beides bereit ist.",
-      "sprech": "Für die Einführung brauchst du ein verbundenes Auto und einen Kontroller. Ich warte, bis beides bereit ist."
+      "dauer": 7.22,
+      "text": "Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. Ich warte, bis beides bereit ist.",
+      "sprech": "Für die Einführung brauchst du ein verbundenes Karrera Hei-brid Auto und einen Kontroller. Ich warte, bis beides bereit ist."
     },
     "willkommen": {
       "datei": "tutorial_willkommen_de.ogg",
@@ -276,9 +276,9 @@
   "en": {
     "voraussetzung": {
       "datei": "tutorial_voraussetzung_en.ogg",
-      "dauer": 5.82,
-      "text": "For this introduction you need a connected car and a gamepad. I'll wait until both are ready.",
-      "sprech": "For this introduction you need a connected car and a gamepad. I'll wait until both are ready."
+      "dauer": 6.62,
+      "text": "For this introduction you need a connected Carrera Hybrid car and a controller. I'll wait until both are ready.",
+      "sprech": "For this introduction you need a connected Carrera Hybrid car and a controller. I'll wait until both are ready."
     },
     "willkommen": {
       "datei": "tutorial_willkommen_en.ogg",

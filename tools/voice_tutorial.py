@@ -61,7 +61,7 @@ STIMME_EN = 'en_US-ljspeech-medium'
 # Schluessel = Clipname in der App (TUT_SPRUCH in src/51b-tutorial.js). Keine Gedankenstriche.
 # Anzeigetext; was Piper sprechen soll, steht in SPRECH (fehlt ein Schluessel: derselbe Text).
 TEXTE = {
-    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Auto und ein Gamepad. '
+    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. '
                      'Ich warte, bis beides bereit ist.',
     'willkommen': 'Willkommen bei OmegaSim! In dieser Einführung lernst du die App kennen '
                   'und drehst deine ersten Runden.',
@@ -124,7 +124,7 @@ TEXTE = {
 }
 # Lautschreibung fuer Piper (nur die Aussprache; der Schirm zeigt TEXTE).
 SPRECH = {
-    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Auto und einen Kontroller. '
+    'voraussetzung': 'Für die Einführung brauchst du ein verbundenes Karrera Hei-brid Auto und einen Kontroller. '
                      'Ich warte, bis beides bereit ist.',
     'willkommen': 'Willkommen bei Omega-ßimm! In dieser Einführung lernst du die Äpp kennen '
                   'und drehst deine ersten Runden.',

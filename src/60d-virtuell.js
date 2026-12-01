@@ -238,12 +238,34 @@
   const VF_BAHN_STORE = 'omegasim-vf-bahn';
   // v1.7.34 BESTELLT: "Allow me to choose the asphalt track type for all floors" - Asphalt ist eine eigene Fahrbahn fuer jeden Boden.
   const VF_BAHNEN = [{ id: 'kunststoff', name: 'Carrera-Kunststoff' }, { id: 'matte', name: 'Carrera-Matte' }, { id: 'asphalt', name: 'Asphalt' }];
-  function vfBahnArt() {
-    try { const v = localStorage.getItem(VF_BAHN_STORE); return VF_BAHNEN.some((b) => b.id === v) ? v : 'kunststoff'; } catch (e) { return 'kunststoff'; }
+  // v1.7.38 BESTELLT: "Make the plastic track default for built track and asphalt for RoRe (törnerring)". Je Streckenart
+  // eine eigene Wahl: gebaute Bahn (Vorgabe Kunststoff, Schluessel wie bisher) und Toernerringe (Vorgabe Asphalt). Ohne
+  // Angabe gilt die Strecke der laufenden Fahrt (VF.frei ist dort gesetzt, auch null), sonst die Wahl in der Garage.
+  const VF_BAHN_FREI_STORE = 'omegasim-vf-bahn-frei';
+  function vfBahnFreiJetzt() { return (typeof VF !== 'undefined' && VF.frei !== undefined) ? !!VF.frei : !!vfFreiWahl(); }
+  function vfBahnArt(frei) {
+    if (frei === undefined) frei = vfBahnFreiJetzt();
+    const std = frei ? 'asphalt' : 'kunststoff';
+    try { const v = localStorage.getItem(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE); return VF_BAHNEN.some((b) => b.id === v) ? v : std; } catch (e) { return std; }
   }
   // Glanz der Fahrbahn je Art (Flaechenshader: Fresnel-Schimmer und Sonnenglanzpunkt).
-  function vfBahnGlanz() { const a = vfBahnArt(); return a === 'kunststoff' ? 0.42 : a === 'matte' ? 0.3 : 0.05; }
-  function vfBahnSetzen(id) { try { localStorage.setItem(VF_BAHN_STORE, id); } catch (e) { /* privat */ } }
+  // v1.7.38 BESTELLT: "Carrera-Kunststoff sollte noch glänzender sein und dunkler" (0,42 -> 0,5; dazu mehr Glanz in der
+  // Textur und ein dunklerer Grund - zusammen etwas mehr Schimmer, ohne dass die Bahn vom Himmel hell wird).
+  function vfBahnGlanz() { const a = vfBahnArt(); return a === 'kunststoff' ? 0.5 : a === 'matte' ? 0.3 : 0.05; }
+  // v1.7.38 BESTELLT: "die trapeze sollten schwach durchscheinen". Das Sensormuster der echten Carrera-Hybrid-Teile
+  // (tools/make_pattern_sheets.py): Keile nebeneinander laengs der Fahrbahn, quer ueber die ganze Breite, am einen Rand
+  // ~5 mm und am anderen ~20 mm breit, die Luecken dieselbe Form kopfueber (Takt 25 mm). Schwarz auf Schwarz - auf der
+  // Bahn nur als etwas mattere, eine Spur dunklere Flaeche im Glanz zu sehen. Ergebnis: Deckung 0..1 (Kante geglaettet).
+  const VF_TRAPEZ_TAKT_CM = 2.5;
+  function vfTrapez(querCm, laengsCm, pxJeCm) {
+    const w = 0.5 + 1.5 * Math.max(0, Math.min(1, querCm / 25));
+    const P = VF_TRAPEZ_TAKT_CM, ph = ((laengsCm % P) + P) % P - P / 2;
+    return Math.max(0, Math.min(1, (w / 2 - Math.abs(ph)) * pxJeCm + 0.5));
+  }
+  function vfBahnSetzen(id, frei) {
+    if (frei === undefined) frei = vfBahnFreiJetzt();
+    try { localStorage.setItem(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE, id); } catch (e) { /* privat */ }
+  }
   function vfBodenArt(id) { return VF_BOEDEN.find((b) => b.id === id) || VF_BOEDEN[0]; }
   // Gleichverteilte Zufallszahlen mit Startwert (mulberry32): dieselbe Strecke sieht jedes Mal gleich aus.
   function vfZufall(seed) {
@@ -513,8 +535,9 @@
           let v = 30 + fleck[fi] * 2.6 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 5
             + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 3.5 - sp * 1.6;
           // v1.7.34 BESTELLT: "The plastic track should be much more shiny and plastic like" - glatter Glanz, weniger Korn.
-          v = 30 + fleck[fi] * 1.8 + (v - 30 - fleck[fi] * 2.6) * 0.55;
-          let gl = 0.66 + 0.2 * glanzF[fi] + 0.1 * (sp > 1 ? 1 : sp);
+          // v1.7.38: noch dunkler (30 -> 18) und glaenzender (0,66 -> 0,8).
+          v = 18 + fleck[fi] * 1.3 + (v - 30 - fleck[fi] * 2.6) * 0.42;
+          let gl = 0.8 + 0.14 * glanzF[fi] + 0.06 * (sp > 1 ? 1 : sp);
           let fr = 0.95, fg = 0.98, fb = 1.07;
           if (art === 'matte') {
             // v1.7.32: Matte - tiefschwarz, fein, gleichmaessig glaenzend; nur eine feine Stossfuge.
@@ -529,7 +552,11 @@
             if (fein > 0.94) v *= 0.55; else if (fein < 0.035) v *= 1.32;
             gl = 0.06 + 0.05 * glanzF[fi];
             fr = 1.0; fg = 1.0; fb = 0.97;
-          } else if (fuge) { v = 12; gl = 0; } else if (halb) { v = 21; gl = 0.25; } else if (fase) { v = 42; gl = 0.5; }
+          } else if (fuge) { v = 9; gl = 0; } else if (halb) { v = 16; gl = 0.25; } else if (fase) { v = 36; gl = 0.55; }
+          if (art === 'kunststoff' && !fuge && !halb && !fase) {
+            const tz = vfTrapez(x / SW * 25, y / H * 43, H / 43);
+            if (tz > 0) { v -= 1.0 * tz; gl *= 1 - 0.09 * tz; }
+          }
           const i = (y * W + s * SW + x) * 4;
           d[i] = v * fr; d[i + 1] = v * fg; d[i + 2] = v * fb; d[i + 3] = 255;
           glanz[y * W + s * SW + x] = gl * 255;
@@ -2867,7 +2894,12 @@
     const d = document.createElement('div');
     d.className = 'vf-tut';
     d.setAttribute('data-i18n-skip', '');
-    d.innerHTML = '<div class="vf-tut-kopf"><span class="vf-tut-nr"></span><b class="vf-tut-titel"></b> <span class="wip-tag">WIP</span></div>'
+    // v1.7.38: standardmaessig zugeklappt (nur Kopfzeile am oberen Rand); der Knopf klappt auf, der Zustand gilt fuer
+    // die weiteren Schritte dieser Probefahrt (vfTut.offen).
+    const offen = !!vfTut.offen;
+    d.classList.toggle('vf-tut-zu', !offen);
+    d.innerHTML = '<div class="vf-tut-kopf"><span class="vf-tut-nr"></span><b class="vf-tut-titel"></b> <span class="wip-tag">WIP</span>'
+      + '<button type="button" class="vf-tut-klapp" aria-expanded="' + offen + '" aria-label="' + t(offen ? 'Einklappen' : 'Ausklappen') + '" title="' + t(offen ? 'Einklappen' : 'Ausklappen') + '">' + (offen ? '▴' : '▾') + '</button></div>'
       + '<div class="vf-tut-text"></div><i class="vf-tut-bar"><i></i></i>'
       + '<div class="vf-tut-knoepfe"><button type="button" class="vf-tut-weiter">' + t('Nächster Schritt') + ' ▶</button>'
       + '<button type="button" class="vf-tut-ende">' + t('Tutorial beenden') + '</button></div>';
@@ -2877,6 +2909,7 @@
     d.querySelector('.vf-tut-bar').hidden = !(s && s.dauer);
     d.querySelector('.vf-tut-knoepfe').hidden = !s;
     d.querySelector('.vf-tut-weiter').addEventListener('click', (e) => { e.stopPropagation(); vfTutWeiter(); });
+    d.querySelector('.vf-tut-klapp').addEventListener('click', (e) => { e.stopPropagation(); vfTutKlappen(d); });
     d.querySelector('.vf-tut-ende').addEventListener('click', (e) => { e.stopPropagation(); setTimeout(() => vfTutEnde(true), 0); });
     VF.schicht.appendChild(d);
     vfTut.karte = d;
@@ -2886,6 +2919,16 @@
       Promise.resolve(typeof tutClipsLaden === 'function' ? tutClipsLaden() : null).then(() => { if (vfTut && vfTut.karte === d) tutSprechenEcht(ton, text); });
     }
     return d;
+  }
+  function vfTutKlappen(d) {
+    if (!vfTut) return;
+    vfTut.offen = !vfTut.offen;
+    d.classList.toggle('vf-tut-zu', !vfTut.offen);
+    const b = d.querySelector('.vf-tut-klapp');
+    if (b) {
+      const ti = t(vfTut.offen ? 'Einklappen' : 'Ausklappen');
+      b.textContent = vfTut.offen ? '▴' : '▾'; b.title = ti; b.setAttribute('aria-label', ti); b.setAttribute('aria-expanded', String(vfTut.offen));
+    }
   }
   // Aus vfBild, je Bild: Zustand messen, Schritt pruefen.
   function vfTutTick(dt) {
@@ -7554,8 +7597,18 @@
   // Kachel und RC Heli Kachel)." Die Zeilen entstehen weiter in vfGarageOptionen; je Seite werden die passenden genommen:
   // Optionen > Virtuell die Einstellungen der Fahrt (VF_OPT_FAHRT), Optionen > RC Heli die des Hubschraubers (VF_OPT_HELI),
   // die virtuelle Garage den Rest (Auto, Lack, Boden, Strecke, Richtung, Handling, NPCs, Losfahren).
-  const VF_OPT_FAHRT = ['Schaltung', 'Grafik', 'Tageszeit', 'Sichtfeld mit Tempo', 'Geist folgt meiner Linie', 'Rückspiegel (Motorhaube)',
-    'Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Neigung sichtbar', 'Drift-Gyro', 'Rauch-Auflösung', 'Strecken-Ambience', 'Totzone Neigen', 'Lenkkurve'];
+  // v1.7.38 BESTELLT: "move the options to virtual settings and an own sub-menu 'Appearance' where also the graphics go. Make
+  // a useful division of settings. The garage should of course still have the NPCs, car, driving feel." Optionen > Virtuell:
+  // Steuerung, Strecke und Regeln, Ton. Optionen > Darstellung: Grafik, Bahn und Umgebung, Kamera und Auto. Die Garage
+  // behaelt Auto, Lackfarbe, Strecke, Handling (Fahrgefuehl), Reifen und NPCs.
+  const VF_OPT_FAHRT_GRUPPEN = [['Steuerung', ['Schaltung', 'Lenkkurve', 'Totzone Neigen', 'Drift-Gyro']],
+    ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
+    ['Ton', ['Strecken-Ambience']]];
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']],
+    ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']]];
+  const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
+  const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
@@ -7582,11 +7635,27 @@
     const tmp = document.createElement('div');
     vfGarageOptionen(tmp, { heliImmer: true });
     host.innerHTML = '';
-    vfZeilenWahl(tmp, key === 'opt-heli' ? VF_OPT_HELI : VF_OPT_FAHRT).forEach((z) => host.appendChild(z));
+    // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung.
+    if (key === 'opt-virtuell') {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf-opt-weiter';
+      b.textContent = t('Darstellung') + ' ▸';
+      b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vdarstellung'); else if (typeof showSubpage === 'function') showSubpage('opt-vdarstellung'); });
+      host.appendChild(b);
+    }
+    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
+    for (const [kopf, liste] of gruppen) {
+      const zeilen = vfZeilenWahl(tmp, liste).sort((a, b) => liste.map((x) => t(x)).indexOf(vfZeileTitel(a)) - liste.map((x) => t(x)).indexOf(vfZeileTitel(b)));
+      if (!zeilen.length) continue;
+      if (kopf) { const h = document.createElement('div'); h.className = 'opt-head'; h.textContent = t(kopf); host.appendChild(h); }
+      zeilen.forEach((z) => host.appendChild(z));
+    }
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
   }
   function vfGarageNeu() {
     if (vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
+    else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
     else if (vfOptionenSeiteOffen('opt-heli')) vfOptionenSeite('opt-heli');
     else if (vfGarageSeiteOffen()) vfGarageSeite();
     else renderGarage();
@@ -7601,7 +7670,7 @@
     host.innerHTML = '';
     vfGarageOptionen(host);
     // v1.6.41: Einstellungen der Fahrt und des Hubschraubers stehen in den Optionen (Kacheln Virtuell und RC Heli).
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_HELI)).forEach((z) => z.remove());
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -7702,13 +7771,14 @@
     const bodenZeile = garWertZeile(t('Boden'), t(VF_BOEDEN[jb].name), () => bodenWahl(-1), () => bodenWahl(1));
     bodenZeile.dataset.vfBoden = '1';
     rechts.appendChild(bodenZeile);
-    // v1.7.32: Fahrbahn (Kunststoff oder Carrera-Matte); auf RoRe immer Asphalt.
-    {
-      const art = vfBahnArt(), jj = Math.max(0, VF_BAHNEN.findIndex((b) => b.id === art));
-      const wahl = (dd) => { vfBahnSetzen(VF_BAHNEN[(jj + dd + VF_BAHNEN.length) % VF_BAHNEN.length].id); vfGarageNeu(); };
-      const z = garWertZeile(t('Fahrbahn'), t(VF_BAHNEN[jj].name), () => wahl(-1), () => wahl(1));
+    // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
+    // Kunststoff, Toernerringe: Vorgabe Asphalt); beide stehen in Optionen > Darstellung.
+    for (const frei of [false, true]) {
+      const art = vfBahnArt(frei), jj = Math.max(0, VF_BAHNEN.findIndex((b) => b.id === art));
+      const wahl = (dd) => { vfBahnSetzen(VF_BAHNEN[(jj + dd + VF_BAHNEN.length) % VF_BAHNEN.length].id, frei); vfGarageNeu(); };
+      const z = garWertZeile(t(frei ? 'Fahrbahn (Törnerringe)' : 'Fahrbahn (gebaute Bahn)'), t(VF_BAHNEN[jj].name), () => wahl(-1), () => wahl(1));
       z.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
-      z.dataset.vfBahn = '1';
+      z.dataset.vfBahn = frei ? 'frei' : 'bahn';
       rechts.appendChild(z);
     }
     // v1.5.150: freie Strecke (Törnerschleife, nur virtuell) oder die gebaute Bahn des Editors.

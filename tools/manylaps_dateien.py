@@ -7,7 +7,8 @@
 
 Nicht raten (MANYLAPS.md 2.3): die Ausgabe einmal ganz durchlaufen lassen (Chromium ohne Kopf, Playwright) -
 Einwilligung, Angaben, Farbe, Uebungsfahrt, gewertete Fahrt (Runden ueber VF.rundeHook), Rueckmeldung - und jede
-Anfrage an die eigene Adresse mitschreiben. Dazu kommen die Lizenztexte der Ordner, aus denen etwas geladen wird, und audio/ ganz (siehe unten).
+Anfrage an die eigene Adresse mitschreiben. Dazu kommen die Lizenztexte der Ordner, aus denen etwas geladen wird. audio/ steht nicht in der Liste:
+das schreibt tools/manylaps_export.py nach editions/manylaps/klang.json (nur Klaenge des Autos).
 tools/manylaps_export.py kopiert genau diese Liste.
 """
 import os
@@ -81,6 +82,8 @@ def durchlauf(br, html, sprache, pfade):
 
 
 def ausgeben(pfade):
+    # audio/ schreibt tools/manylaps_export.py selbst (nur Klaenge des Autos, editions/manylaps/klang.json).
+    pfade = {x for x in pfade if not x.startswith('audio/')}
     fehlt = [x for x in sorted(pfade) if not os.path.isfile(os.path.join(REPO, x))]
     dateien = [x for x in sorted(pfade) if os.path.isfile(os.path.join(REPO, x))]
     # Lizenztexte der Ordner, aus denen geladen wird (LIZENZ.txt, LICENSE*, README mit Quellenangabe).
@@ -91,13 +94,6 @@ def ausgeben(pfade):
                 rel = (o + '/' + n) if o else n
                 if rel not in dateien and os.path.isfile(os.path.join(REPO, rel)):
                     dateien.append(rel)
-    # audio/ ganz: die Klangmaschine laedt Motoraufnahmen nach und nach im Hintergrund (80-sound.js), welche bis zum Ende
-    # eines Durchlaufs angefragt sind, haengt von der Zeit ab (gefunden: capri_zakspeed_low.ogg fehlte einmal). 21 MB.
-    for wurzel, _o, ns in os.walk(os.path.join(REPO, 'audio')):
-        for n in ns:
-            rel = os.path.relpath(os.path.join(wurzel, n), REPO).replace(os.sep, '/')
-            if rel not in dateien:
-                dateien.append(rel)
     if 'LICENSE' not in dateien and os.path.isfile(os.path.join(REPO, 'LICENSE')):
         dateien.append('LICENSE')
     dateien.sort()

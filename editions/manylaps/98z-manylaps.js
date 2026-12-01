@@ -179,8 +179,8 @@
 .ml-code{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:.06em}
 .ml-fuss{max-width:640px;margin:0 auto 24px;padding:0 16px;color:#6e7b88;font-size:12px}
 .ml-fuss a{color:#8fb4e3}
-body.ml-faehrt .vf-knoepfe [data-vf="box"],body.ml-faehrt .vf-knoepfe [data-vf="flag"],body.ml-faehrt .vf-knoepfe [data-vf="licht"],
-body.ml-faehrt .vf-knoepfe [data-vf="wetter"],body.ml-faehrt .vf-knoepfe [data-vf="paddiag"]{display:none!important}
+body.ml-faehrt .vf-knoepfe [data-vf]:not([data-vf="reset"]):not([data-vf="zu"]){display:none!important}
+body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kamfrei{display:none!important}
 .ml-hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#000a;color:#fff;padding:4px 12px;border-radius:6px;font:700 15px system-ui,sans-serif;pointer-events:none}
 .ml-hud[hidden]{display:none}
 .ml-hud{white-space:nowrap}
@@ -394,6 +394,8 @@ body.ml-faehrt .vf-knoepfe [data-vf="wetter"],body.ml-faehrt .vf-knoepfe [data-v
     vfHandlingSetzen('gt3');
     vfGrafikSetzen('qual');
     vfTageszeitSetzen('mittag');
+    vfBahnSetzen('kunststoff', false);   // gebaute Bahn: Carrera-Kunststoff
+    vfBodenSetzen('rore');
     const f = VF_LACK_FARBEN.find((x) => x.id === ml.farbe) || VF_LACK_FARBEN[0];
     vfLackSetzen(f.v);
     if (typeof setWeather === 'function') { try { setWeather('dry'); } catch (e) { /* ohne */ } }
@@ -409,6 +411,7 @@ body.ml-faehrt .vf-knoepfe [data-vf="wetter"],body.ml-faehrt .vf-knoepfe [data-v
     let ok = false;
     try { ok = virtuellStarten({ tiles: codeToTrack(ML_STRECKE).tiles, studie: true }); } catch (e) { ok = false; }
     if (!ok) { mlZeigen(true); ml.schritt = 'startfehler'; mlZeichnen(); return; }
+    requestAnimationFrame(mlLichtAus);
     mlHud(mlRundeText(ml.fahrt));
     VF.rundeHook = (ms) => {
       const f = ml.fahrt;
@@ -467,8 +470,91 @@ body.ml-faehrt .vf-knoepfe [data-vf="wetter"],body.ml-faehrt .vf-knoepfe [data-v
     if (MANYLAPS_SENDEN) { /* nach dem Ethikvotum: eigener Endpunkt, nie das Challenge-Blatt von OmegaSim */ }
   }
 
+  // ---- Nur das Auto, keine Einstellungen (BESTELLT 01.12.2026) ----
+  // "There should be no settings and it should only be one car, one track, one feeling, one weather, no tyre wear etc.
+  // There shouldn't be any sounds except car sounds." Feste Werte der App (wie die Schnell-Einstellung "Einfach", dazu
+  // ohne jede Ansage), und die Funktionen, die etwas anderes als das Auto hoeren lassen oder eine Einstellung aendern,
+  // tun hier nichts. Die Ausgabe liefert ausserdem nur Klangdateien des Autos aus (editions/manylaps/klang.json).
+  const ML_WERTE = { 'setting-announce': false, 'setting-announce-sektor': false, 'setting-announce-stand': false,
+    'setting-announce-damage': false, 'setting-announce-fuel': false, 'setting-announce-tyre': false, 'setting-announce-rain': false,
+    'setting-announce-pit': false, 'setting-announce-battery': false, 'setting-announce-battery-crit': false, 'amb-enable': false,
+    'setting-fuel-drain': 0, 'setting-tyres': 0, 'setting-autoshift': true, 'setting-crash-schaden': false, 'setting-crash-damage': false,
+    'sector-count': '1' };
+  function mlWerteSetzen() {
+    for (const [id, v] of Object.entries(ML_WERTE)) { try { presetSet(id, v); } catch (e) { /* fehlt in dieser Fassung */ } }
+  }
+  const mlNichts = () => false, mlLeer = () => Promise.resolve(null);
+  // Ansagen, Glocken, Menue- und Signaltoene, Umgebung, Tutorialstimme - und ihr Laden.
+  if (typeof playAnsageClip === 'function') playAnsageClip = mlNichts;
+  if (typeof lapClipsSpielen === 'function') lapClipsSpielen = mlNichts;
+  if (typeof ansage === 'function') ansage = mlNichts;
+  if (typeof ansageSofort === 'function') ansageSofort = mlNichts;
+  if (typeof speakLap === 'function') speakLap = mlNichts;
+  if (typeof statusAnsageAusloesen === 'function') statusAnsageAusloesen = mlNichts;
+  if (typeof playFuelWarning === 'function') playFuelWarning = mlNichts;
+  if (typeof fuelPulse === 'function') fuelPulse = mlNichts;
+  if (typeof spielerWechselTon === 'function') spielerWechselTon = mlNichts;
+  if (typeof akkuKritischMelden === 'function') akkuKritischMelden = mlNichts;
+  if (typeof startAnsageSprechen === 'function') startAnsageSprechen = mlNichts;
+  if (typeof startAnsageVorwaermen === 'function') startAnsageVorwaermen = mlNichts;
+  if (typeof startAmbienceBeds === 'function') startAmbienceBeds = mlNichts;
+  if (typeof playAmbienceOneShot === 'function') playAmbienceOneShot = mlNichts;
+  if (typeof scheduleAmbienceEvent === 'function') scheduleAmbienceEvent = mlNichts;
+  if (typeof triggerLightning === 'function') triggerLightning = mlNichts;
+  if (typeof ansagenPufferSpielen === 'function') ansagenPufferSpielen = mlNichts;
+  if (typeof ansagenTextSpielen === 'function') ansagenTextSpielen = mlNichts;
+  if (typeof rennstandSprechen === 'function') rennstandSprechen = mlNichts;
+  if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare = mlNichts;
+  if (typeof playLetzteRundeGlocke === 'function') playLetzteRundeGlocke = mlNichts;
+  if (typeof playLapChime === 'function') playLapChime = mlNichts;
+  if (typeof playLapChimeUngueltig === 'function') playLapChimeUngueltig = mlNichts;
+  if (typeof playTone === 'function') playTone = mlNichts;
+  if (typeof tutSprechenEcht === 'function') tutSprechenEcht = mlNichts;
+  if (typeof loadVoiceSamples === 'function') loadVoiceSamples = mlLeer;
+  if (typeof loadAmbience === 'function') loadAmbience = mlLeer;
+  if (typeof rennstandClipsLaden === 'function') rennstandClipsLaden = mlLeer;
+  if (typeof zahlenClipsLaden === 'function') zahlenClipsLaden = mlLeer;
+  if (typeof rennEreignisClipsLaden === 'function') rennEreignisClipsLaden = mlLeer;
+  if (typeof tutClipsLaden === 'function') tutClipsLaden = mlLeer;
+  // Einstellungen waehrend der Fahrt: Kamera, Wetter, Flagge/Box, Licht, Pad-Diagnose, Ruecksetz-Automatik, Knopfleiste.
+  if (typeof vfKameraWechseln === 'function') vfKameraWechseln = mlNichts;
+  if (typeof vfKameraTaste === 'function') vfKameraTaste = mlNichts;
+  if (typeof vfWetterKnopf === 'function') vfWetterKnopf = mlNichts;
+  if (typeof vfWetterEinmal === 'function') vfWetterEinmal = mlNichts;
+  if (typeof vfFlagTaste === 'function') vfFlagTaste = mlNichts;
+  if (typeof requestPitStop === 'function') requestPitStop = mlNichts;
+  if (typeof vfPadDiagUmschalten === 'function') vfPadDiagUmschalten = mlNichts;
+  if (typeof vfAutoResetUmschalten === 'function') vfAutoResetUmschalten = mlNichts;
+  if (typeof vfTouchUmschalten === 'function') vfTouchUmschalten = mlNichts;
+  if (typeof vfLeisteUmschalten === 'function') vfLeisteUmschalten = mlNichts;
+  // Pad: auf den Studienseiten bedient es nicht das verdeckte OmegaSim-Menue; in der Fahrt beendet Options sie (wie Escape).
+  const mlAppSichtbar = () => { const a = $('ml-app'); return !!(a && !a.hidden); };
+  const mlNurFahrt = (f) => function () { if (mlAppSichtbar()) return false; return f.apply(this, arguments); };
+  if (typeof konsolePadTitel === 'function') konsolePadTitel = mlNurFahrt(konsolePadTitel);
+  if (typeof menuNavMove === 'function') menuNavMove = mlNurFahrt(menuNavMove);
+  if (typeof menuNavActivate === 'function') menuNavActivate = mlNurFahrt(menuNavActivate);
+  if (typeof menuNavAdjustPad === 'function') menuNavAdjustPad = mlNurFahrt(menuNavAdjustPad);
+  if (typeof menuNavTabWechsel === 'function') menuNavTabWechsel = mlNurFahrt(menuNavTabWechsel);
+  if (typeof menuNavOpenInfo === 'function') menuNavOpenInfo = mlNurFahrt(menuNavOpenInfo);
+  if (typeof menuNavSeitwaerts === 'function') menuNavSeitwaerts = mlNurFahrt(menuNavSeitwaerts);
+  if (typeof konsoleOptionsTaste === 'function') {
+    const orig = konsoleOptionsTaste;
+    konsoleOptionsTaste = function (gedrueckt) {
+      if (VF.aktiv) return orig(gedrueckt);
+      konsoleOptionsTaste.vorher = gedrueckt;
+      return false;
+    };
+  }
+  // Licht bleibt aus (Mittag; Dreieck/Licht-Knopf schalten es sonst um).
+  function mlLichtAus() {
+    if (!VF.aktiv) return;
+    try { if (headlightsOn) headlightsOn = false; } catch (e) { /* ohne */ }
+    requestAnimationFrame(mlLichtAus);
+  }
+
   // ---- Start: die Studie ueberdeckt OmegaSim ----
   function mlStart() {
+    mlWerteSetzen();
     mlAufbauen();
     ml = mlNeu();
     if ((window.__mlBlockiert || []).some((x) => x.art === 'speicher')) ml.schritt = 'speicher';

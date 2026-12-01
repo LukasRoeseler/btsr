@@ -52,6 +52,18 @@
       navigator.serviceWorker.register = function () { return Promise.reject(new Error('ManyLaps: kein Service Worker')); };
     }
   } catch (e) { /* egal */ }
+  // Only car sounds (01.12.2026): no browser speech at all, and no Bluetooth (the study is virtual only).
+  try { if (window.speechSynthesis) window.speechSynthesis.speak = function () { /* ManyLaps: keine Ansagen */ }; } catch (e) { /* egal */ }
+  try {
+    if (navigator.bluetooth) navigator.bluetooth.requestDevice = function () { return Promise.reject(new Error('ManyLaps: kein Bluetooth')); };
+  } catch (e) { /* egal */ }
+  // While a study screen is shown, keys belong to it alone: OmegaSim's title screen (hidden underneath) would otherwise
+  // take Enter/Space/arrows (it registers its capture listener later, so this one runs first). No preventDefault:
+  // typing, ticking boxes and pressing buttons keep working.
+  function studieSichtbar() { var a = document.getElementById('ml-app'); return !!(a && !a.hidden); }
+  ['keydown', 'keyup'].forEach(function (art) {
+    window.addEventListener(art, function (e) { if (studieSichtbar()) e.stopImmediatePropagation(); }, true);
+  });
 
   // Namespaced localStorage (falls back to memory when storage is blocked).
   var P = 'manylaps:';

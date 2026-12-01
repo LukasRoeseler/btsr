@@ -393,7 +393,8 @@
   // Manifest) mit Lautschreibung fuer englische Woerter. GEMELDET: "'Tutorial / App' wird deutsch
   // ausgesprochen. Nimm dann lieber deutsche Begriffe 'Einfuehrung' und 'Aepp'."
   const TUT_SPRUCH = {
-    voraussetzung: 'Für die Einführung brauchst du ein verbundenes Auto und ein Gamepad. Ich warte, bis beides bereit ist.',
+    // v1.7.38 BESTELLT: "Für die Einführung brauchst du ein verbundenes *Carrera Hybrid* Auto und einen Controller ..."
+    voraussetzung: 'Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. Ich warte, bis beides bereit ist.',
     willkommen: 'Willkommen bei OmegaSim! In dieser Einführung lernst du die App kennen und drehst deine ersten Runden.',
     gas: 'Drücke die Gas-Taste, um zu beschleunigen.',
     bremse: 'Drücke jetzt die Bremstaste, um zu bremsen.',
