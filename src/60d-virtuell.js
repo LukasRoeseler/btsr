@@ -635,15 +635,19 @@
     const g = cv.getContext('2d', { willReadFrequently: true });
     const bild = g.createImageData(W, H), d = bild.data;
     const rnd = vfZufall(7717), fleck = vfFeld(rnd, 4, 24, W, H);
+    // Ausgaben (z. B. ManyLaps, BESTELLT: "make them all red and yellow") setzen window.OMEGA_RAND_FARBEN = { grund: [r,g,b],
+    // pfeile: ['css-farbe links', 'css-farbe rechts'] }. OmegaSim: weiss mit blauen und roten Pfeilen.
+    const RF = (typeof window !== 'undefined' && window.OMEGA_RAND_FARBEN) || null;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const p = y * W + x, v = 236 + fleck[p] * 5 + (vfHash(x / VF_TEX_K | 0, (y / VF_TEX_K | 0) + 9000) - 0.5) * 6, i = p * 4;
+        if (RF) { d[i] = RF.grund[0] + v - 236; d[i + 1] = RF.grund[1] + v - 236; d[i + 2] = RF.grund[2] + v - 236; d[i + 3] = 255; continue; }
         d[i] = v - 2; d[i + 1] = v - 1; d[i + 2] = v + 1; d[i + 3] = 255;
       }
     }
     g.putImageData(bild, 0, 0);
     const ph = SB * ECHT_PFEIL_H, pl = TK * (ECHT_PFEIL_L / ECHT_TAKT), kerbe = pl * 0.5 / ECHT_PFEIL_L;
-    [['rgb(33,158,218)', 0], ['rgb(222,38,32)', SB]].forEach(([farbe, x0]) => {
+    [[RF ? RF.pfeile[0] : 'rgb(33,158,218)', 0], [RF ? RF.pfeile[1] : 'rgb(222,38,32)', SB]].forEach(([farbe, x0]) => {
       for (let p = 0; p < 4; p++) {
         const cx = x0 + SB / 2, cy = p * TK + TK / 2, l = pl / 2, hh = ph / 2;
         g.fillStyle = farbe;
@@ -898,9 +902,9 @@
   // auf sein Ende). Fahrbahn: v = 0..1 ueber das Teil, eine zufaellige Spalte (Gebrauchsgrad), zufaellig
   // gespiegelt, Helligkeit je Teil leicht anders. Randstein: eine ganze Zahl Pfeiltakte je Teil und
   // Seite (wie im Editor), an beiden Enden ein dunkles Stueck als Steckfuge. Rein (ohne WebGL).
-  // ManyLaps-Ausgabe (BESTELLT: "outer kerbs only"): in Kurven nur der Randstein an der Aussenseite, Geraden behalten
-  // beide. Nur in der Ausgabe (window.OMEGA_EDITION), OmegaSim baut wie bisher.
-  function vfNurAussenKerbs() { return typeof window !== 'undefined' && window.OMEGA_EDITION === 'manylaps'; }
+  // Randsteine nur aussen (in Kurven nur an der Aussenseite, Geraden beidseitig). v1.7.38 fuer ManyLaps gebaut; seit 1.7.47
+  // (BESTELLT: "kerbs should be inside and outside") ein eigener Schalter window.OMEGA_KERBS = 'aussen', den niemand setzt.
+  function vfNurAussenKerbs() { return typeof window !== 'undefined' && window.OMEGA_KERBS === 'aussen'; }
   // Aussenseite eines Teils (Punkte i0..i1+1): +1/-1 in Richtung nrm, 0 = Gerade (Pfeilhoehe unter 4 % der Sehne).
   function vfKurvenAussen(pts, nrm, i0, i1) {
     const a = pts[i0], b = pts[i1 + 1], m = (i0 + i1 + 1) >> 1;
@@ -7456,7 +7460,9 @@
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten);
           vfModellLodLaden(gl, VF.modell);   // v1.7.32
-          VF.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
+          // Ausgaben mit festem Fahrverhalten (ManyLaps, BESTELLT: "say that they all drive the same") setzen
+          // window.OMEGA_PHYSIK (Fahrdaten eines Autos); jedes Modell faehrt dann damit. OmegaSim: die Daten des Modells.
+          VF.P = vfHandlingProfil(vfPhysikAus((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik));
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }

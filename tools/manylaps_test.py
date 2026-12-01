@@ -53,7 +53,10 @@ def main():
         raise SystemExit('FEHLER: Einhaengepunkt fuer den Testzugriff nicht gefunden')
     # Nur im Test (die Datei bleibt unveraendert): Zugriff auf VF und eine echte Ziel-Ueberfahrt (wie vfPaket sie meldet -
     # die App zaehlt die Runde dann ueber dieselbe Kette wie beim echten Auto, mit allen Ansagen und Glocken).
-    html = html.replace(ALT, ALT + ' window.__x = { vf: () => VF, ziel: () => { const j = rennZeitJetzt(); VF.zielAt = j; VF.fort = 0; vfRundeAnLinie(j); } };')
+    html = html.replace(ALT, ALT + ' window.__x = { vf: () => VF, ziel: () => { const j = rennZeitJetzt(); VF.zielAt = j; VF.fort = 0; vfRundeAnLinie(j); },'
+                        + ' ton: () => (typeof audioCtx !== "undefined" && audioCtx ? audioCtx.state : "kein"),'
+                        + ' ohneBox: () => !!VF.tiles && VF.tiles.length > 0 && VF.tiles.every((x) => x.type !== TILE_TYPE.PIT),'
+                        + ' rand: () => { const R = vfRandTexturDaten(), i = (40 * R.w + 4) * 4; return [R.d[i], R.d[i + 1], R.d[i + 2]]; } };')
     if a.bilder:
         os.makedirs(a.bilder, exist_ok=True)
     from playwright.sync_api import sync_playwright
@@ -97,18 +100,28 @@ def main():
             p.goto(basis + 'index.html', wait_until='load')
             time.sleep(3)
             p.click('[data-ml-sprache="de"]')
-            bild('willkommen')
+            bild('portal_angaben')
+            # Portal: Angaben einmal (Einwilligung, 18+, Alter, Geschlecht).
             if not p.is_disabled('#ml-weiter'):
                 raise SystemExit('FEHLER: Weiter ohne Einwilligung moeglich')
-            p.check('#ml-18'); p.check('#ml-ok'); p.click('#ml-weiter')
+            p.check('#ml-18'); p.check('#ml-ok')
             p.fill('#ml-alter', '17'); time.sleep(0.2)
             if not p.is_disabled('#ml-weiter'):
                 raise SystemExit('FEHLER: Alter 17 angenommen')
-            p.fill('#ml-alter', '34'); p.select_option('#ml-geschlecht', 'w'); bild('person'); p.click('#ml-weiter')
-            p.click('[data-ml-farbe="gelb"]'); bild('farbe'); p.click('[data-ml="weiter"]')
-            bild('steuerung'); p.click('[data-ml="uebung"]'); fahrt_bereit(); time.sleep(1); bild('fahrt')
-            f = p.evaluate("() => { const V = window.__x.vf(); return { auto: V.modell && V.modell.meta && V.modell.meta.kennung, npcs: (V.npcs || []).length, geist: !!(V.geist && V.geist.an), innen: !!V.ohneKerb || true }; }")
-            if f['auto'] != 'v5r' or f['npcs'] or f['geist']:
+            p.fill('#ml-alter', '34'); p.select_option('#ml-geschlecht', 'w'); p.click('#ml-weiter')
+            p.wait_for_selector('[data-ml="start"][data-studie="btae"]', timeout=10000)
+            motto = p.inner_text('.ml-motto')
+            bild('portal')
+            p.click('[data-ml="start"][data-studie="btae"]')
+            # Modellwahl statt Lackfarbe: nur Speed-Dreams-Modelle; alle fahren gleich.
+            p.wait_for_selector('[data-ml-auto="nsx"]', timeout=10000)
+            autos = p.evaluate("() => [...document.querySelectorAll('[data-ml-auto]')].map((b) => b.dataset.mlAuto)")
+            autos_namen = p.evaluate("() => [...document.querySelectorAll('[data-ml-auto]')].map((b) => b.innerText.trim()).filter(Boolean)")
+            p.click('[data-ml-auto="nsx"]'); time.sleep(0.5); bild('auto'); p.click('[data-ml="weiter"]')
+            bild('steuerung'); p.click('[data-ml="uebung"]'); fahrt_bereit(); time.sleep(1.5); bild('fahrt')
+            strecke_ohne_box = p.evaluate("() => window.__x.ohneBox()")
+            f = p.evaluate("() => { const V = window.__x.vf(); return { auto: V.modell && V.modell.meta && V.modell.meta.kennung, masse: V.P && V.P.m, npcs: (V.npcs || []).length, geist: !!(V.geist && V.geist.an), ohneKerb: !!V.ohneKerb, rand: window.__x.rand() }; }")
+            if f['auto'] != 'nsx' or f['npcs'] or f['geist']:
                 raise SystemExit('FEHLER: Fahrbedingungen %s' % f)
             # Keine Einstellungen: Knopfleiste nur Zuruecksetzen und Beenden, kein Reifen/Tank, Taste C ohne Wirkung.
             ein = p.evaluate(EINST_JS)
@@ -117,6 +130,8 @@ def main():
             ein['kamera_gleich'] = p.evaluate('() => JSON.stringify(window.__x.vf().kam || null)') == kam0
             p.keyboard.down('ArrowUp'); time.sleep(3); p.keyboard.up('ArrowUp')
             p.keyboard.press('Escape'); p.wait_for_selector('[data-ml="nochmal"]', timeout=20000); bild('abbruch')
+            time.sleep(0.5)
+            ton_nach_fahrt = p.evaluate('() => window.__x.ton()')
             # Uebung ueber die echte Ziel-Kette: erste Ueberfahrt startet die Uhr, die zweite ist die Runde.
             p.click('[data-ml="nochmal"]'); fahrt_bereit()
             p.keyboard.down('ArrowUp'); time.sleep(1.5)
@@ -127,7 +142,24 @@ def main():
             for ms, n in ((68100, 1), (66543, 2), (67012, 3)):
                 p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
             regler(61); bild('nachher'); p.click('#ml-weiter')
-            bild('ergebnis'); p.click('[data-ml="weiter"]'); bild('danke')
+            time.sleep(0.6)
+            ton_ergebnis = p.evaluate('() => window.__x.ton()')
+            bild('ergebnis'); p.click('[data-ml="portal"]')
+            # Portal: Ergebnisse ansehen, dann nochmal spielen (zaehlt nicht).
+            p.wait_for_selector('[data-ml="meine"][data-studie="btae"]', timeout=10000); bild('portal_gespielt')
+            p.click('[data-ml="meine"][data-studie="btae"]'); time.sleep(0.4); bild('meine')
+            meine = p.inner_text('#ml-app')
+            p.click('[data-ml="portal"]')
+            p.click('[data-ml="start"][data-studie="btae"]'); p.click('[data-ml="weiter"]')
+            p.click('[data-ml="uebung"]'); fahrt_bereit()
+            p.evaluate('() => window.__x.vf().rundeHook(70000, 1)')
+            regler(55); p.click('#ml-weiter')
+            p.click('[data-ml="messung"]'); fahrt_bereit()
+            for ms, n in ((65000, 1), (64000, 2), (63000, 3)):
+                p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
+            regler(58); p.click('#ml-weiter'); time.sleep(0.4)
+            zweiter = p.inner_text('#ml-app'); bild('zweiter')
+            texte = p.evaluate("() => document.getElementById('ml-app').innerText")
             kv = {it['name']: it['value'] for o in ctx.storage_state()['origins'] for it in o['localStorage']}
             fremde_schluessel = [k for k in kv if not k.startswith('manylaps:')]
             rec = json.loads(kv.get('manylaps:manylaps.v1', '[]'))
@@ -145,15 +177,19 @@ def main():
         probleme.append('Fehler: %s' % fehler[:5])
     if fremde_schluessel:
         probleme.append('Speicherschluessel ausserhalb von manylaps: %s' % fremde_schluessel[:5])
-    if len(rec) != 1:
-        probleme.append('%d Datensaetze statt 1' % len(rec))
+    if len(rec) != 2:
+        probleme.append('%d Datensaetze statt 2' % len(rec))
     else:
         d = rec[0]
+        if rec[1].get('gewertet') is not False:
+            probleme.append('zweiter Durchgang gewertet')
+        if 'Dieser Durchgang zählt nicht' not in zweiter:
+            probleme.append('zweiter Durchgang ohne Hinweis')
         if not (1000 <= (d.get('uebung_ms') or 0) <= 4000):
             probleme.append('Uebungsrunde ueber die Ziel-Kette: %r ms' % d.get('uebung_ms'))
-        soll = {'alter': 34, 'geschlecht': 'w', 'farbe': 'gelb', 'einschaetzung_vorher': 72, 'einschaetzung_nachher': 61,
+        soll = {'studie': 'btae', 'alter': 34, 'geschlecht': 'w', 'auto': 'nsx', 'einschaetzung_vorher': 72, 'einschaetzung_nachher': 61,
                 'runden_ms': [68100, 66543, 67012], 'beste_ms': 66543, 'mittel_ms': 67218,
-                'abbrueche': 1, 'randsteine': 'aussen', 'gesendet': False}
+                'abbrueche': 1, 'fahrbahn': 'asphalt', 'randsteine': 'beidseitig', 'gewertet': True, 'gesendet': False}
         for k, v in soll.items():
             if d.get(k) != v:
                 probleme.append('Datensatz %s = %r statt %r' % (k, d.get(k), v))
@@ -176,6 +212,28 @@ def main():
         probleme.append('Reifen/Tank sichtbar')
     if ein['werte'] != ['0', '0', False, False, False]:
         probleme.append('feste Werte (Tank, Reifen, Ansagen, Umgebung, Schaden): %s' % ein['werte'])
+    # Portal, Modelle, Physik, Randsteine, Stille, Schrift.
+    if autos_namen:
+        probleme.append('Modellnamen sichtbar: %s' % autos_namen[:3])
+    if strecke_ohne_box is not True:
+        probleme.append('Strecke mit Boxengasse')
+    if motto.strip() != 'ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!':
+        probleme.append('Motto: %r' % motto)
+    if 'v5r' not in autos or 'p992gt3r' in autos or 'caravelle' in autos or len(autos) < 10:
+        probleme.append('Modellwahl: %s' % autos)
+    if f['masse'] != 1180:
+        probleme.append('Fahrdaten nicht vom Vulture (Masse %r)' % f['masse'])
+    if f['ohneKerb']:
+        probleme.append('Randsteine nicht beidseitig')
+    r_, g_, b_ = f['rand']
+    if not (r_ > 200 and g_ > 150 and b_ < 90):
+        probleme.append('Randstein nicht gelb: %s' % f['rand'])
+    if ton_nach_fahrt == 'running' or ton_ergebnis == 'running':
+        probleme.append('Ton laeuft auf den Studienseiten (%s, %s)' % (ton_nach_fahrt, ton_ergebnis))
+    if '68,100' not in meine and '68.100' not in meine:
+        probleme.append('Meine Ergebnisse ohne Runde 1')
+    if '\u00b7' in texte or '\u2014' in texte or '\u2013' in texte or '\u00b7' in zweiter:
+        probleme.append('Mittelpunkt oder Gedankenstrich im Text')
     if not ein['kamera_gleich']:
         probleme.append('Taste C wechselt die Kamera')
     print('Klaenge:', sorted({k.split('/')[-1] for k in klaenge}))

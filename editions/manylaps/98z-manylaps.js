@@ -1,48 +1,55 @@
   // ============================== MANYLAPS (Ausgabe, WIP) ==============================
   //
-  // BESTELLT (29.11.2026, deepseek-anleitung/MANYLAPS.md): ein eigenes Projekt "manylaps" aus btsr: Replikation des
-  // Better-than-average-Effekts (Svenson, 1981, Acta Psychologica 47, 143-148) mit virtuellem Fahren; nur
-  // Aussen-Randsteine; Auto Vulture V5.R; Studienformat mit Rueckmeldung; Alter, Geschlecht und Lackfarbe wie im
-  // Spielmenue; KEINE Datensammlung vor dem Ethikvotum. 30.11.2026: "build the standalone manylaps study but do not
-  // upload it yet".
+  // BESTELLT (29.11.2026, deepseek-anleitung/MANYLAPS.md): ein eigenes Projekt "manylaps" aus btsr. Replikationen
+  // psychologischer Befunde mit einem virtuellen Rennspiel; die erste Studie ist der Better-than-average-Effekt
+  // (Svenson, 1981, Acta Psychologica 47, 143-148). KEINE Datensammlung vor dem Ethikvotum.
+  // 01.12.2026 BESTELLT (Ueberarbeitung): Portal mit Motto "ManyLaps: Play a virtual racing game for science!", Angaben
+  // (Alter, Geschlecht, Einwilligung) nur einmal, Liste aller Studien mit eigenen Ergebnissen; nur der erste Durchgang je
+  // Studie zaehlt; Auto-MODELL statt Lackfarbe (nur Speed-Dreams-Modelle, alle fahren gleich); Asphalt, Randsteine innen
+  // und aussen in Rot und Gelb; kein kuenstlicher Motorton nach der Fahrt; Texte ohne Mittelpunkte und Gedankenstriche.
   //
-  // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/, und kommt
-  // nur in manylaps/index.html. editions/manylaps/vor.js hat vorher Senden gesperrt und den Speicher auf
-  // "manylaps:..." umgeleitet.
-  //
-  // Ablauf: Willkommen/Einwilligung -> Alter/Geschlecht -> Lackfarbe -> Steuerung -> 1 Uebungsrunde -> Einschaetzung
-  // vorher -> 3 gewertete Runden -> Einschaetzung nachher -> Rueckmeldung -> Danke. Wortlaut, Rundenzahl und Strecke
-  // sind Vorschlaege (WIP) und warten auf die Entscheidung des Nutzers.
-  const ML_VERSION = '0.1.0';
+  // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
+  // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
+  const ML_VERSION = '0.2.0';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
-  // Solange false, sendet nichts (vor.js sperrt zusaetzlich jedes Senden).
   const MANYLAPS_SENDEN = false;
-  const ML_STORE = 'manylaps.v1';
+  const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
+  const ML_PROFIL_STORE = 'manylaps.profil';
   const ML_UEBUNG_RUNDEN = 1, ML_MESS_RUNDEN = 3;
-  const ML_STRECKE = VF_ERSATZ_CODE;   // Balkonia (Vorschlag)
+  // Balkonia ohne Boxengasse (BESTELLT 01.12.2026: "Die Boxengasse aus der Manylaps-Studie entfernen und durch zwei
+  // Geraden ersetzen"): das Boxenteil B ist so lang wie zwei Geraden (tileLength), die Strecke schliesst wie vorher.
+  const ML_STRECKE = 'SG2RLGR3LGHLGLJR4G3R2@270';
   const ML_GESCHLECHT = [['w', 'weiblich'], ['m', 'männlich'], ['d', 'divers'], ['k', 'keine Angabe']];
+  // Nur Modelle aus Speed Dreams (Free Art License 1.3). Alle fahren mit den Fahrdaten des Vulture V5.R (OMEGA_PHYSIK).
+  const ML_AUTOS = ['v5r', 'archerr9', 'boxer96', 'carson96', 'cavallo360', 'fmccentre04', 'fmcgt4', 'kongei', 'lynx220',
+    'morley900', 'nsx', 'saxxon', 'spirit300', 'vortexgt'];
+  // Die Studien des Portals. Neue Studien kommen hier dazu (id, Titel, Kurztext, Dauer, Start, Ergebnis).
+  const ML_STUDIEN = [
+    { id: 'btae', titel: 'Wie gut fährst du?', dauer: 8,
+      text: 'Schätze ein, wie gut du im Vergleich zu den anderen fährst. Dann fährst du eine Übungsrunde und drei gewertete Runden.' },
+  ];
 
-  // ---- Uebersetzungen (nur diese Ausgabe; OmegaSims Woerterbuch bleibt unberuehrt) ----
+  // ---- Uebersetzungen (nur diese Ausgabe) ----
   const ML_TEXTE = {
+    'ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!': ['ManyLaps: Play a virtual racing game for science!', 'ManyLaps: ¡Juega a un juego de carreras virtual por la ciencia!'],
+    'ManyLaps wiederholt bekannte Befunde der Psychologie. Jede Studie dauert ein paar Minuten und findet in einem virtuellen Rennspiel statt.': ['ManyLaps repeats well-known findings from psychology. Each study takes a few minutes and takes place in a virtual racing game.', 'ManyLaps repite hallazgos conocidos de la psicología. Cada estudio dura unos minutos y tiene lugar en un juego de carreras virtual.'],
     'Testbetrieb': ['Test mode', 'Modo de prueba'],
     'Es werden keine Daten gesendet. Alles bleibt auf diesem Gerät.': ['No data is sent. Everything stays on this device.', 'No se envía ningún dato. Todo se queda en este dispositivo.'],
-    'Wie gut fährst du?': ['How well do you drive?', '¿Qué tan bien conduces?'],
-    'Eine kurze Studie mit virtuellem Fahren: ein paar Fragen, eine Übungsrunde und drei gewertete Runden auf einer Carrera-Bahn. Dauer etwa 8 Minuten.': ['A short study with virtual driving: a few questions, one practice lap and three timed laps on a Carrera track. About 8 minutes.', 'Un estudio breve con conducción virtual: unas preguntas, una vuelta de práctica y tres vueltas cronometradas en una pista Carrera. Unos 8 minutos.'],
+    'Bevor es losgeht': ['Before you start', 'Antes de empezar'],
+    'Diese Angaben machst du nur einmal. Sie gelten für alle Studien.': ['You give these answers only once. They apply to all studies.', 'Estas respuestas solo las das una vez. Valen para todos los estudios.'],
     'Einwilligung': ['Consent', 'Consentimiento'],
-    'Platzhalter: Der endgültige Einwilligungstext folgt mit dem Ethikvotum.': ['Placeholder: the final consent text follows with the ethics approval.', 'Texto provisional: el texto definitivo de consentimiento llegará con la aprobación ética.'],
-    'Die Teilnahme ist freiwillig, und du musst mindestens 18 Jahre alt sein.': ['Taking part is voluntary, and you must be at least 18 years old.', 'La participación es voluntaria y debes tener al menos 18 años.'],
-    'Du kannst jederzeit abbrechen. Es entstehen dir keine Nachteile.': ['You can stop at any time. There are no disadvantages for you.', 'Puedes abandonar en cualquier momento. No tendrás ninguna desventaja.'],
-    'Erfasst werden Alter, Geschlecht, die gewählte Farbe, deine Einschätzungen, deine Rundenzeiten und das Eingabegerät, mit einem zufälligen Code und ohne deinen Namen.': ['We record age, gender, the chosen colour, your ratings, your lap times and the input device, with a random code and without your name.', 'Se registran la edad, el género, el color elegido, tus valoraciones, tus tiempos por vuelta y el dispositivo de entrada, con un código aleatorio y sin tu nombre.'],
-    'Im Testbetrieb wird nichts gesendet; der Datensatz bleibt nur auf diesem Gerät und lässt sich am Ende löschen.': ['In test mode nothing is sent; the record stays on this device only and can be deleted at the end.', 'En modo de prueba no se envía nada; el registro se queda solo en este dispositivo y puede borrarse al final.'],
+    'Platzhalter: Der endgültige Text kommt mit dem Ethikvotum.': ['Placeholder: the final text comes with the ethics approval.', 'Texto provisional: el texto definitivo llegará con la aprobación ética.'],
+    'Die Teilnahme ist freiwillig. Du musst mindestens 18 Jahre alt sein.': ['Taking part is voluntary. You must be at least 18 years old.', 'La participación es voluntaria. Debes tener al menos 18 años.'],
+    'Du kannst jederzeit aufhören. Das hat keine Nachteile für dich.': ['You can stop at any time. This has no disadvantages for you.', 'Puedes parar en cualquier momento. No tiene desventajas para ti.'],
+    'Gespeichert werden Alter, Geschlecht, deine Antworten, deine Rundenzeiten und das Eingabegerät. Dazu kommt ein zufälliger Code, aber nicht dein Name.': ['We store age, gender, your answers, your lap times and the input device, together with a random code. Your name is not stored.', 'Se guardan la edad, el género, tus respuestas, tus tiempos por vuelta y el dispositivo de entrada, junto con un código aleatorio. Tu nombre no se guarda.'],
+    'Im Testbetrieb wird nichts gesendet. Deine Daten bleiben nur auf diesem Gerät, und du kannst sie hier löschen.': ['In test mode nothing is sent. Your data stays on this device only, and you can delete it here.', 'En modo de prueba no se envía nada. Tus datos se quedan solo en este dispositivo y puedes borrarlos aquí.'],
     'Kontakt': ['Contact', 'Contacto'],
     'folgt': ['to follow', 'pendiente'],
     'Ich bin mindestens 18 Jahre alt.': ['I am at least 18 years old.', 'Tengo al menos 18 años.'],
-    'Ich habe den Text gelesen und nehme freiwillig teil.': ['I have read the text and take part voluntarily.', 'He leído el texto y participo voluntariamente.'],
-    'Weiter': ['Next', 'Siguiente'],
-    'Zurück': ['Back', 'Atrás'],
-    'Zu dir': ['About you', 'Sobre ti'],
+    'Ich habe den Text gelesen und mache freiwillig mit.': ['I have read the text and take part voluntarily.', 'He leído el texto y participo voluntariamente.'],
     'Alter': ['Age', 'Edad'],
     'Geschlecht': ['Gender', 'Género'],
+    'Bitte wählen': ['Please choose', 'Elige'],
     'weiblich': ['female', 'femenino'],
     'männlich': ['male', 'masculino'],
     'divers': ['diverse', 'diverso'],
@@ -50,57 +57,68 @@
     'Alter zwischen 18 und 99 eintragen.': ['Enter an age between 18 and 99.', 'Introduce una edad entre 18 y 99.'],
     'Geschlecht wählen (auch „keine Angabe“ geht).': ['Choose a gender ("prefer not to say" is fine).', 'Elige un género ("prefiero no decirlo" también vale).'],
     'Bitte beide Punkte bestätigen.': ['Please confirm both points.', 'Confirma ambos puntos.'],
+    'Speichern und weiter': ['Save and continue', 'Guardar y continuar'],
+    'Studien': ['Studies', 'Estudios'],
+    'Wie gut fährst du?': ['How well do you drive?', '¿Qué tan bien conduces?'],
+    'Schätze ein, wie gut du im Vergleich zu den anderen fährst. Dann fährst du eine Übungsrunde und drei gewertete Runden.': ['Rate how well you drive compared with the others. Then you drive one practice lap and three timed laps.', 'Valora qué tan bien conduces en comparación con los demás. Después conduces una vuelta de práctica y tres vueltas cronometradas.'],
+    'etwa {n} Minuten': ['about {n} minutes', 'unos {n} minutos'],
+    'Noch nicht gespielt': ['Not played yet', 'Aún no jugado'],
+    'Gespielt am {d}': ['Played on {d}', 'Jugado el {d}'],
+    'Starten': ['Start', 'Empezar'],
+    'Meine Ergebnisse': ['My results', 'Mis resultados'],
+    'Nochmal spielen (zählt nicht)': ['Play again (not counted)', 'Jugar de nuevo (no cuenta)'],
+    'Deine Angaben': ['Your details', 'Tus datos'],
+    '{a} Jahre, {g}. Dein Code: {c}': ['{a} years, {g}. Your code: {c}', '{a} años, {g}. Tu código: {c}'],
+    'Alle meine Daten löschen': ['Delete all my data', 'Borrar todos mis datos'],
+    'Wirklich alles löschen? Dazu nochmal tippen.': ['Really delete everything? Tap again to confirm.', '¿Borrar todo de verdad? Toca otra vez para confirmar.'],
+    'Zur Übersicht': ['Back to overview', 'Volver al resumen'],
     'Dein Auto': ['Your car', 'Tu coche'],
-    'Vulture V5.R. Wähle eine Farbe; sie gilt in der Fahrt.': ['Vulture V5.R. Choose a colour; it is used in the drive.', 'Vulture V5.R. Elige un color; se usará en la conducción.'],
-    'Original': ['Original', 'Original'],
-    'Rot': ['Red', 'Rojo'], 'Blau': ['Blue', 'Azul'], 'Weiß': ['White', 'Blanco'], 'Schwarz': ['Black', 'Negro'], 'Gelb': ['Yellow', 'Amarillo'],
-    'Violett': ['Purple', 'Violeta'], 'Grün': ['Green', 'Verde'], 'Orange': ['Orange', 'Naranja'],
+    'Wähle ein Modell. Alle Autos fahren genau gleich, nur das Aussehen ist anders.': ['Choose a model. All cars drive exactly the same, only the look differs.', 'Elige un modelo. Todos los coches se conducen exactamente igual, solo cambia el aspecto.'],
+    'Weiter': ['Next', 'Siguiente'],
+    'Zurück': ['Back', 'Atrás'],
     'Die Strecke und die Steuerung': ['The track and the controls', 'La pista y los controles'],
-    'Alle fahren dieselbe Strecke mit demselben Auto, trocken und bei Tag, allein auf der Bahn.': ['Everyone drives the same track with the same car, dry and in daylight, alone on the track.', 'Todos conducen la misma pista con el mismo coche, en seco y de día, solos en la pista.'],
-    'Tastatur: Pfeiltasten (hoch Gas, runter Bremse, links/rechts lenken).': ['Keyboard: arrow keys (up throttle, down brake, left/right steer).', 'Teclado: flechas (arriba acelerar, abajo frenar, izquierda/derecha girar).'],
+    'Alle fahren dieselbe Strecke, trocken und bei Tag, allein auf der Bahn.': ['Everyone drives the same track, dry and in daylight, alone on the track.', 'Todos conducen la misma pista, en seco y de día, solos en la pista.'],
+    'Tastatur: Pfeiltasten (hoch Gas, runter Bremse, links und rechts lenken).': ['Keyboard: arrow keys (up throttle, down brake, left and right steer).', 'Teclado: flechas (arriba acelerar, abajo frenar, izquierda y derecha girar).'],
     'Gamepad: linker Stick lenkt, rechter Trigger Gas, linker Trigger Bremse.': ['Gamepad: left stick steers, right trigger throttle, left trigger brake.', 'Mando: el stick izquierdo gira, gatillo derecho acelera, gatillo izquierdo frena.'],
     'Touch: linke Fläche lenkt, rechte Fläche Gas (oben) und Bremse (unten).': ['Touch: left area steers, right area throttle (top) and brake (bottom).', 'Táctil: el área izquierda gira, la derecha acelera (arriba) y frena (abajo).'],
-    'Die Uhr startet, wenn du zum ersten Mal über Start/Ziel fährst. Kommst du von der Bahn ab, setzt dich der Knopf „Zurücksetzen“ zurück.': ['The clock starts the first time you cross start/finish. If you leave the track, the "Reset" button puts you back.', 'El reloj empieza la primera vez que cruzas la salida/meta. Si te sales de la pista, el botón "Reiniciar" te devuelve.'],
+    'Die Uhr startet, wenn du zum ersten Mal über Start und Ziel fährst. Kommst du von der Bahn ab, bringt dich der Knopf „Zurücksetzen“ zurück.': ['The clock starts the first time you cross the start line. If you leave the track, the "Reset" button puts you back.', 'El reloj empieza la primera vez que cruzas la línea de salida. Si te sales de la pista, el botón "Reiniciar" te devuelve.'],
+    'Zuerst kommt eine Übungsrunde. Sie zählt nicht.': ['First comes one practice lap. It does not count.', 'Primero hay una vuelta de práctica. No cuenta.'],
     'Übungsrunde starten': ['Start practice lap', 'Empezar vuelta de práctica'],
-    'Zuerst eine Übungsrunde zum Kennenlernen. Sie wird nicht gewertet.': ['First one practice lap to get to know the track. It is not counted.', 'Primero una vuelta de práctica para conocer la pista. No cuenta.'],
     'Deine Einschätzung': ['Your rating', 'Tu valoración'],
     'Wie gut fährst du auf dieser Strecke im Vergleich zu den anderen Teilnehmenden?': ['How well do you drive on this track compared with the other participants?', '¿Qué tan bien conduces en esta pista en comparación con los demás participantes?'],
-    'Stell ein, wie viel Prozent der anderen Teilnehmenden schlechter fahren als du. 50 % heißt: genau durchschnittlich.': ['Set what percentage of the other participants drive worse than you. 50 % means exactly average.', 'Indica qué porcentaje de los demás participantes conduce peor que tú. 50 % significa exactamente en la media.'],
+    'Stell ein, wie viel Prozent der anderen schlechter fahren als du. 50 % heißt genau durchschnittlich.': ['Set what percentage of the others drive worse than you. 50 % means exactly average.', 'Indica qué porcentaje de los demás conduce peor que tú. 50 % significa exactamente en la media.'],
     'Ich fahre besser als {p} % der anderen.': ['I drive better than {p} % of the others.', 'Conduzco mejor que el {p} % de los demás.'],
     'Bitte den Regler bewegen.': ['Please move the slider.', 'Mueve el control deslizante.'],
     'schlechter als alle': ['worse than everyone', 'peor que todos'],
     'durchschnittlich': ['average', 'en la media'],
     'besser als alle': ['better than everyone', 'mejor que todos'],
     'Jetzt drei gewertete Runden': ['Now three timed laps', 'Ahora tres vueltas cronometradas'],
-    'Fahr so schnell, wie du sicher kannst. Gewertet werden alle drei Runden.': ['Drive as fast as you safely can. All three laps count.', 'Conduce tan rápido como puedas con seguridad. Cuentan las tres vueltas.'],
+    'Fahr so schnell, wie du sicher kannst. Alle drei Runden zählen.': ['Drive as fast as you safely can. All three laps count.', 'Conduce tan rápido como puedas con seguridad. Cuentan las tres vueltas.'],
     'Gewertete Runden starten': ['Start timed laps', 'Empezar vueltas cronometradas'],
     'Und jetzt, nach den gewerteten Runden?': ['And now, after the timed laps?', '¿Y ahora, después de las vueltas cronometradas?'],
     'Deine Ergebnisse': ['Your results', 'Tus resultados'],
-    'Runde': ['Lap', 'Vuelta'],
+    'Runde {n}': ['Lap {n}', 'Vuelta {n}'],
     'Übungsrunde': ['Practice lap', 'Vuelta de práctica'],
     'Beste Runde': ['Best lap', 'Mejor vuelta'],
     'Mittel der drei Runden': ['Mean of the three laps', 'Media de las tres vueltas'],
     'Deine Einschätzung vorher': ['Your rating before', 'Tu valoración antes'],
     'Deine Einschätzung nachher': ['Your rating after', 'Tu valoración después'],
     'besser als {p} %': ['better than {p} %', 'mejor que el {p} %'],
-    'Wie viele Teilnehmende tatsächlich langsamer waren, zeigen wir hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.': ['How many participants were actually slower will be shown here once the study runs with ethics approval. In test mode there is no comparison yet.', 'Cuántos participantes fueron realmente más lentos se mostrará aquí cuando el estudio funcione con aprobación ética. En modo de prueba aún no hay comparación.'],
+    'Auto': ['Car', 'Coche'],
+    'keine': ['none', 'ninguna'],
+    'Wie viele tatsächlich langsamer waren, siehst du hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.': ['Once the study runs with ethics approval, you will see here how many were actually slower. In test mode there is no comparison yet.', 'Cuando el estudio funcione con aprobación ética, verás aquí cuántos fueron realmente más lentos. En modo de prueba aún no hay comparación.'],
+    'Dieser Durchgang zählt nicht. Gewertet wird nur dein erster.': ['This run does not count. Only your first run is counted.', 'Esta partida no cuenta. Solo cuenta la primera.'],
     'Worum es ging': ['What this was about', 'De qué se trataba'],
-    'Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt, obwohl das nicht für die Mehrheit stimmen kann (Better-than-average-Effekt). Diese Studie prüft, ob das auch beim virtuellen Fahren so ist und ob sich die Einschätzung nach dem Fahren ändert.': ['Most people believe they drive better than average, although that cannot be true for the majority (better-than-average effect). This study tests whether that also holds for virtual driving and whether the rating changes after driving.', 'La mayoría de las personas cree que conduce mejor que la media, aunque eso no puede ser cierto para la mayoría (efecto mejor que la media). Este estudio comprueba si eso también ocurre en la conducción virtual y si la valoración cambia después de conducir.'],
-    'Fertig': ['Finish', 'Terminar'],
-    'Danke für deine Teilnahme!': ['Thank you for taking part!', '¡Gracias por participar!'],
-    'Dein Code': ['Your code', 'Tu código'],
-    'Testbetrieb: Der Datensatz liegt nur auf diesem Gerät.': ['Test mode: the record is on this device only.', 'Modo de prueba: el registro está solo en este dispositivo.'],
-    'Datensatz löschen': ['Delete record', 'Borrar registro'],
-    'Datensatz gelöscht.': ['Record deleted.', 'Registro borrado.'],
-    'Von vorn beginnen': ['Start again', 'Empezar de nuevo'],
-    'Die Fahrt wurde beendet, bevor alle Runden gefahren waren.': ['The drive ended before all laps were completed.', 'La conducción terminó antes de completar todas las vueltas.'],
+    'Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.': ['Most people think they drive better than average. That cannot be true for the majority. This is called the better-than-average effect. This study tests whether it also shows up in a virtual racing game and whether the rating changes after driving.', 'La mayoría de las personas cree que conduce mejor que la media. Eso no puede ser cierto para la mayoría. Se llama efecto mejor que la media. Este estudio comprueba si también aparece en un juego de carreras virtual y si la valoración cambia después de conducir.'],
+    'Fertig': ['Done', 'Listo'],
+    'Die Fahrt wurde beendet, bevor alle Runden gefahren waren.': ['The drive ended before all laps were done.', 'La conducción terminó antes de completar todas las vueltas.'],
     'Nochmal fahren': ['Drive again', 'Conducir de nuevo'],
     'Studie abbrechen': ['Stop the study', 'Abandonar el estudio'],
-    'Die Fahrt ließ sich nicht starten. Dieses Gerät oder dieser Browser unterstützt WebGL vielleicht nicht.': ['The drive could not be started. This device or browser may not support WebGL.', 'No se pudo iniciar la conducción. Puede que este dispositivo o navegador no admita WebGL.'],
-    'Der Speicher dieses Browsers lässt sich nicht abtrennen; die Studie startet deshalb nicht.': ['This browser\'s storage cannot be separated, so the study does not start.', 'El almacenamiento de este navegador no se puede separar, por eso el estudio no se inicia.'],
+    'Die Fahrt ließ sich nicht starten. Dieses Gerät oder dieser Browser kann vielleicht kein WebGL.': ['The drive could not start. This device or browser may not support WebGL.', 'No se pudo iniciar la conducción. Puede que este dispositivo o navegador no admita WebGL.'],
+    'Der Speicher dieses Browsers lässt sich nicht abtrennen. Deshalb startet ManyLaps nicht.': ['This browser\'s storage cannot be separated, so ManyLaps does not start.', 'El almacenamiento de este navegador no se puede separar, por eso ManyLaps no se inicia.'],
     'Runde {n} von {m}': ['Lap {n} of {m}', 'Vuelta {n} de {m}'],
     'Sprache': ['Language', 'Idioma'],
-    'Auf Grundlage von OmegaSim (AGPL-3.0)': ['Based on OmegaSim (AGPL-3.0)', 'Basado en OmegaSim (AGPL-3.0)'],
+    'ManyLaps {v}. Auf Grundlage von OmegaSim {o} (AGPL-3.0).': ['ManyLaps {v}. Based on OmegaSim {o} (AGPL-3.0).', 'ManyLaps {v}. Basado en OmegaSim {o} (AGPL-3.0).'],
     'Quelltext': ['Source code', 'Código fuente'],
   };
   Object.keys(ML_TEXTE).forEach((k) => {
@@ -108,11 +126,19 @@
     if (!Object.prototype.hasOwnProperty.call(I18N_ES, k)) I18N_ES[k] = ML_TEXTE[k][1];
   });
 
+  // ---- Speicher ----
+  function mlLesen(k, leer) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? leer : v; } catch (e) { return leer; } }
+  function mlSchreiben(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privat */ } }
+  function mlListe() { const v = mlLesen(ML_STORE, []); return Array.isArray(v) ? v : []; }
+  function mlProfil() { const p = mlLesen(ML_PROFIL_STORE, null); return p && p.code && p.einwilligung ? p : null; }
+  // Der gewertete Durchgang einer Studie: der erste (BESTELLT: "only count players' first round of racing").
+  function mlErster(studie) { return mlListe().filter((x) => x.studie === studie).sort((a, b) => String(a.zeit).localeCompare(String(b.zeit)))[0] || null; }
+
   // ---- Zustand ----
   let ml = null;
   function mlNeu() {
-    return { schritt: 'willkommen', volljaehrig: false, einwilligung: false, alter: '', geschlecht: '', farbe: 'auto',
-             vorher: null, nachher: null, uebung: [], runden: [], fahrt: null, abbrueche: 0, eingabe: {}, code: '' };
+    return { schritt: 'portal', volljaehrig: false, einwilligung: false, alter: '', geschlecht: '', studie: null, auto: 'v5r',
+             vorher: null, nachher: null, uebung: [], runden: [], fahrt: null, abbrueche: 0, eingabe: {}, rec: null, loeschen: false };
   }
   function mlCode() {
     const z = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(8);
@@ -121,14 +147,15 @@
   }
   function mlEsc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
   function mlT(s, w) { let r = t(s); if (w) Object.keys(w).forEach((k) => { r = r.split('{' + k + '}').join(w[k]); }); return r; }
+  function mlSpr() { return (typeof lang === 'string' && lang) || 'de'; }
   function mlZeit(ms) {
-    if (!(ms > 0)) return '–';
-    const s = ms / 1000, spr = (typeof lang === 'string' && lang) || 'de';
-    return s.toLocaleString(spr, { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' s';
+    if (!(ms > 0)) return t('keine');
+    return (ms / 1000).toLocaleString(mlSpr(), { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' s';
   }
   function mlMittel(r) { return r.length ? Math.round(r.reduce((a, b) => a + b, 0) / r.length) : null; }
-  function mlListe() { try { const v = JSON.parse(localStorage.getItem(ML_STORE) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function mlListeSchreiben(l) { try { localStorage.setItem(ML_STORE, JSON.stringify(l)); } catch (e) { /* privat */ } }
+  // Modellname ohne Klammerzusatz der Garage (Vorbild, Quelle): "Murasama NSX" statt "Murasama NSX (Honda/Acura ..., Speed Dreams)".
+  function mlAutoName(id) { return String(vfAutoName(id)).replace(/\s*\([^)]*\)\s*$/, ''); }
+  function mlOmegaVersion() { return (($('app-version') || {}).textContent || '').trim().replace(/^v/, ''); }
 
   // ---- Oberflaeche ----
   const ML_CSS = `
@@ -141,10 +168,11 @@
 .ml-sprachen{margin-left:auto;display:flex;gap:4px}
 #ml-app .ml-sprachen button{min-width:44px;padding:4px 8px;font-size:13px}
 .ml-test{background:#3a2a05;color:#f8dd8b;border-bottom:1px solid #5c4710;padding:8px 16px;font-size:14px}
-.ml-karte{max-width:640px;margin:20px auto 40px;padding:0 16px}
-.ml-karte h1{font-size:24px;margin:8px 0 12px}
-.ml-karte h2{font-size:18px;margin:20px 0 8px}
+.ml-karte{max-width:680px;margin:20px auto 40px;padding:0 16px}
+.ml-karte h1{font-size:24px;margin:8px 0 12px;line-height:1.25}
+.ml-karte h2{font-size:18px;margin:22px 0 8px}
 .ml-karte p{margin:8px 0}
+.ml-motto{font-size:26px;font-weight:800;line-height:1.2;margin:10px 0 8px}
 .ml-leise{color:#9aa7b4;font-size:14px}
 .ml-karte ul{padding-left:20px;margin:8px 0}
 .ml-karte li{margin:4px 0}
@@ -153,6 +181,7 @@
 #ml-app button.ml-los{background:#c8102e;border-color:#c8102e;color:#fff;font-weight:700}
 #ml-app button.ml-los:disabled{background:#3a2228;border-color:#3a2228;color:#9a8288;cursor:not-allowed}
 #ml-app button.ml-an{border-color:#e6edf3;background:#2b3a50}
+#ml-app button.ml-warn{border-color:#7a2a32;color:#f0a3ad}
 .ml-knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .ml-zeile{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
 .ml-zeile label{min-width:90px}
@@ -160,10 +189,14 @@
 .ml-haken{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}
 .ml-haken input{width:22px;height:22px;margin-top:2px;flex:none}
 .ml-hinweis{color:#f0a3ad;min-height:1.5em;font-size:14px}
-.ml-farben{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:12px 0}
-#ml-app .ml-farben button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px}
-.ml-tupfer{width:36px;height:36px;border-radius:50%;border:2px solid #fff3;display:block}
-.ml-vorschau{display:block;width:100%;max-width:420px;border-radius:10px;margin:8px 0;border:4px solid transparent}
+.ml-studie{border:1px solid #263041;border-radius:12px;padding:14px 16px;margin:12px 0;background:#111821}
+.ml-studie h3{margin:0 0 4px;font-size:18px}
+.ml-studie .ml-knoepfe{margin-top:12px}
+.ml-autos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+#ml-app .ml-autos button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;text-align:center}
+.ml-autos img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#1c2633;display:block}
+#ml-app .ml-autos button.ml-an{outline:3px solid #c8102e;outline-offset:1px}
+.ml-auto-klein{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;vertical-align:middle}
 .ml-bahn{max-width:420px;margin:8px 0}
 .ml-bahn svg{width:100%;height:auto;display:block}
 .ml-regler{margin:20px 0 6px}
@@ -176,15 +209,13 @@
 .ml-tab td{padding:6px 8px;border-bottom:1px solid #263041;text-align:left}
 .ml-tab td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .ml-tab tr.ml-beste td{color:#7ee787;font-weight:700}
-.ml-code{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:.06em}
-.ml-fuss{max-width:640px;margin:0 auto 24px;padding:0 16px;color:#6e7b88;font-size:12px}
+.ml-fuss{max-width:680px;margin:0 auto 24px;padding:0 16px;color:#6e7b88;font-size:12px}
 .ml-fuss a{color:#8fb4e3}
 body.ml-faehrt .vf-knoepfe [data-vf]:not([data-vf="reset"]):not([data-vf="zu"]){display:none!important}
 body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kamfrei{display:none!important}
-.ml-hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#000a;color:#fff;padding:4px 12px;border-radius:6px;font:700 15px system-ui,sans-serif;pointer-events:none}
+.ml-hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#000a;color:#fff;padding:4px 12px;border-radius:6px;font:700 15px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .ml-hud[hidden]{display:none}
-.ml-hud{white-space:nowrap}
-@media (max-width:600px){.ml-hud{top:56px;font-size:13px}}
+@media (max-width:600px){.ml-hud{top:56px;font-size:13px}.ml-motto{font-size:22px}}
 @media (max-width:480px){.ml-karte h1{font-size:21px}.ml-kopf{padding:10px 12px}}
 `;
   function mlAufbauen() {
@@ -208,7 +239,19 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     document.body.classList.add('ml-edition');
     document.title = 'ManyLaps';
   }
-  function mlZeigen(an) { const a = $('ml-app'); if (a) a.hidden = !an; document.body.classList.toggle('ml-faehrt', !an); }
+  // Ausserhalb der Fahrt ist es still (BESTELLT: "After the 3 laps, i hear a synthetic car sound"): der Motorklang der App
+  // lief nach dem Ende der Fahrt als kuenstlicher Ton weiter. Auf den Studienseiten wird die Tonausgabe angehalten.
+  function mlTonAus() {
+    try { if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running' && !VF.aktiv) audioCtx.suspend(); } catch (e) { /* ohne Ton */ }
+  }
+  function mlTonAn() {
+    try { if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) { /* ohne Ton */ }
+  }
+  function mlZeigen(an) {
+    const a = $('ml-app'); if (a) a.hidden = !an;
+    document.body.classList.toggle('ml-faehrt', !an);
+    if (an) mlTonAus(); else mlTonAn();
+  }
 
   function mlRegler(wert, id) {
     const neu = wert === null || wert === undefined;
@@ -224,12 +267,27 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
       try { return renderTrackPreview(tiles, null, { detailed: true, echt: true, ohneLinie: true }).html; } finally { trackRotationDeg = merk; }
     } catch (e) { return ''; }
   }
+  // Ergebnistabelle eines Durchgangs (nach der Studie und unter "Meine Ergebnisse").
+  function mlErgebnisHtml(r) {
+    const runden = r.runden_ms || [], beste = r.beste_ms;
+    return '<table class="ml-tab"><tbody>'
+      + '<tr><td>' + mlEsc(t('Auto')) + '</td><td><img class="ml-auto-klein" src="' + mlEsc(vfVorschauUrl(r.auto || 'v5r')) + '" alt="' + mlEsc(mlAutoName(r.auto || 'v5r')) + '"></td></tr>'
+      + '<tr class="ml-leise"><td>' + mlEsc(t('Übungsrunde')) + '</td><td>' + mlZeit(r.uebung_ms) + '</td></tr>'
+      + runden.map((ms, i) => '<tr' + (ms === beste ? ' class="ml-beste"' : '') + '><td>' + mlEsc(mlT('Runde {n}', { n: i + 1 })) + '</td><td>' + mlZeit(ms) + '</td></tr>').join('')
+      + '<tr><td><b>' + mlEsc(t('Beste Runde')) + '</b></td><td><b>' + mlZeit(beste) + '</b></td></tr>'
+      + '<tr><td>' + mlEsc(t('Mittel der drei Runden')) + '</td><td>' + mlZeit(r.mittel_ms) + '</td></tr>'
+      + '<tr><td>' + mlEsc(t('Deine Einschätzung vorher')) + '</td><td>' + mlEsc(mlT('besser als {p} %', { p: r.einschaetzung_vorher })) + '</td></tr>'
+      + '<tr><td>' + mlEsc(t('Deine Einschätzung nachher')) + '</td><td>' + mlEsc(mlT('besser als {p} %', { p: r.einschaetzung_nachher })) + '</td></tr>'
+      + '</tbody></table>'
+      + '<p class="ml-leise">' + mlEsc(t('Wie viele tatsächlich langsamer waren, siehst du hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.')) + '</p>';
+  }
+  function mlDatum(iso) { try { return new Date(iso).toLocaleDateString(mlSpr()); } catch (e) { return ''; } }
 
   function mlZeichnen() {
     const app = $('ml-app');
     if (!app) return;
     if (!ml) ml = mlNeu();
-    const spr = (typeof lang === 'string' && lang) || 'de';
+    const spr = mlSpr();
     app.setAttribute('lang', spr);
     let h = '<div class="ml-kopf"><span class="ml-name">MANYLAPS</span><span class="ml-wip">WIP</span>'
       + '<div class="ml-sprachen" role="group" aria-label="' + mlEsc(t('Sprache')) + '">'
@@ -237,111 +295,121 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
       + '</div></div>'
       + '<div class="ml-test"><b>' + mlEsc(t('Testbetrieb')) + ':</b> ' + mlEsc(t('Es werden keine Daten gesendet. Alles bleibt auf diesem Gerät.')) + '</div>'
       + '<div class="ml-karte">';
-    const s = ml.schritt;
+    const s = ml.schritt, prof = mlProfil();
+    const zurUebersicht = '<button type="button" data-ml="portal">' + mlEsc(t('Zur Übersicht')) + '</button>';
     const zurueck = '<button type="button" data-ml="zurueck">' + mlEsc(t('Zurück')) + '</button>';
     if (s === 'speicher') {
-      h += '<h1>ManyLaps</h1><p>' + mlEsc(t('Der Speicher dieses Browsers lässt sich nicht abtrennen; die Studie startet deshalb nicht.')) + '</p>';
-    } else if (s === 'willkommen') {
-      h += '<h1>' + mlEsc(t('Wie gut fährst du?')) + '</h1>'
-        + '<p>' + mlEsc(t('Eine kurze Studie mit virtuellem Fahren: ein paar Fragen, eine Übungsrunde und drei gewertete Runden auf einer Carrera-Bahn. Dauer etwa 8 Minuten.')) + '</p>'
+      h += '<h1>ManyLaps</h1><p>' + mlEsc(t('Der Speicher dieses Browsers lässt sich nicht abtrennen. Deshalb startet ManyLaps nicht.')) + '</p>';
+    } else if (s === 'portal' && !prof) {
+      h += '<p class="ml-motto">' + mlEsc(t('ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!')) + '</p>'
+        + '<p>' + mlEsc(t('ManyLaps wiederholt bekannte Befunde der Psychologie. Jede Studie dauert ein paar Minuten und findet in einem virtuellen Rennspiel statt.')) + '</p>'
+        + '<h2>' + mlEsc(t('Bevor es losgeht')) + '</h2>'
+        + '<p class="ml-leise">' + mlEsc(t('Diese Angaben machst du nur einmal. Sie gelten für alle Studien.')) + '</p>'
         + '<h2>' + mlEsc(t('Einwilligung')) + '</h2>'
-        + '<p class="ml-leise">' + mlEsc(t('Platzhalter: Der endgültige Einwilligungstext folgt mit dem Ethikvotum.')) + '</p><ul>'
-        + ['Die Teilnahme ist freiwillig, und du musst mindestens 18 Jahre alt sein.', 'Du kannst jederzeit abbrechen. Es entstehen dir keine Nachteile.',
-           'Erfasst werden Alter, Geschlecht, die gewählte Farbe, deine Einschätzungen, deine Rundenzeiten und das Eingabegerät, mit einem zufälligen Code und ohne deinen Namen.',
-           'Im Testbetrieb wird nichts gesendet; der Datensatz bleibt nur auf diesem Gerät und lässt sich am Ende löschen.']
+        + '<p class="ml-leise">' + mlEsc(t('Platzhalter: Der endgültige Text kommt mit dem Ethikvotum.')) + '</p><ul>'
+        + ['Die Teilnahme ist freiwillig. Du musst mindestens 18 Jahre alt sein.', 'Du kannst jederzeit aufhören. Das hat keine Nachteile für dich.',
+           'Gespeichert werden Alter, Geschlecht, deine Antworten, deine Rundenzeiten und das Eingabegerät. Dazu kommt ein zufälliger Code, aber nicht dein Name.',
+           'Im Testbetrieb wird nichts gesendet. Deine Daten bleiben nur auf diesem Gerät, und du kannst sie hier löschen.']
           .map((z) => '<li>' + mlEsc(t(z)) + '</li>').join('') + '</ul>'
         + '<p><b>' + mlEsc(t('Kontakt')) + ':</b> ' + mlEsc(t('folgt')) + '</p>'
         + '<label class="ml-haken"><input type="checkbox" id="ml-18"' + (ml.volljaehrig ? ' checked' : '') + '><span>' + mlEsc(t('Ich bin mindestens 18 Jahre alt.')) + '</span></label>'
-        + '<label class="ml-haken"><input type="checkbox" id="ml-ok"' + (ml.einwilligung ? ' checked' : '') + '><span>' + mlEsc(t('Ich habe den Text gelesen und nehme freiwillig teil.')) + '</span></label>'
-        + '<p class="ml-hinweis" id="ml-hinweis"></p>'
-        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="weiter" id="ml-weiter">' + mlEsc(t('Weiter')) + '</button></div>';
-    } else if (s === 'person') {
-      h += '<h1>' + mlEsc(t('Zu dir')) + '</h1>'
+        + '<label class="ml-haken"><input type="checkbox" id="ml-ok"' + (ml.einwilligung ? ' checked' : '') + '><span>' + mlEsc(t('Ich habe den Text gelesen und mache freiwillig mit.')) + '</span></label>'
         + '<div class="ml-zeile"><label for="ml-alter">' + mlEsc(t('Alter')) + '</label><input type="number" id="ml-alter" min="18" max="99" step="1" inputmode="numeric" style="width:100px" value="' + mlEsc(ml.alter) + '"></div>'
-        + '<div class="ml-zeile"><label for="ml-geschlecht">' + mlEsc(t('Geschlecht')) + '</label><select id="ml-geschlecht"><option value="">–</option>'
+        + '<div class="ml-zeile"><label for="ml-geschlecht">' + mlEsc(t('Geschlecht')) + '</label><select id="ml-geschlecht"><option value="">' + mlEsc(t('Bitte wählen')) + '</option>'
         + ML_GESCHLECHT.map((g) => '<option value="' + g[0] + '"' + (ml.geschlecht === g[0] ? ' selected' : '') + '>' + mlEsc(t(g[1])) + '</option>').join('') + '</select></div>'
         + '<p class="ml-hinweis" id="ml-hinweis"></p>'
-        + '<div class="ml-knoepfe">' + zurueck + '<button type="button" class="ml-los" data-ml="weiter" id="ml-weiter">' + mlEsc(t('Weiter')) + '</button></div>';
-    } else if (s === 'farbe') {
-      const f = VF_LACK_FARBEN.find((x) => x.id === ml.farbe) || VF_LACK_FARBEN[0];
-      h += '<h1>' + mlEsc(t('Dein Auto')) + '</h1><p>' + mlEsc(t('Vulture V5.R. Wähle eine Farbe; sie gilt in der Fahrt.')) + '</p>'
-        + '<img class="ml-vorschau" src="img/autos/v5r/vorschau.png" alt="Vulture V5.R" style="border-color:' + (f.v || 'transparent') + '">'
-        + '<div class="ml-farben" role="group">' + VF_LACK_FARBEN.map((x) => '<button type="button" data-ml-farbe="' + x.id + '" aria-pressed="' + (x.id === ml.farbe) + '"' + (x.id === ml.farbe ? ' class="ml-an"' : '') + '>'
-          + '<span class="ml-tupfer" style="background:' + (x.v || 'conic-gradient(#1b3f8f 0 25%,#e8e8e8 0 50%,#c8102e 0 75%,#1b3f8f 0)') + '"></span><span>' + mlEsc(t(x.n)) + '</span></button>').join('') + '</div>'
-        + '<div class="ml-knoepfe">' + zurueck + '<button type="button" class="ml-los" data-ml="weiter">' + mlEsc(t('Weiter')) + '</button></div>';
+        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="profil" id="ml-weiter">' + mlEsc(t('Speichern und weiter')) + '</button></div>';
+    } else if (s === 'portal') {
+      const g = ML_GESCHLECHT.find((x) => x[0] === prof.geschlecht);
+      h += '<p class="ml-motto">' + mlEsc(t('ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!')) + '</p>'
+        + '<p>' + mlEsc(t('ManyLaps wiederholt bekannte Befunde der Psychologie. Jede Studie dauert ein paar Minuten und findet in einem virtuellen Rennspiel statt.')) + '</p>'
+        + '<h2>' + mlEsc(t('Studien')) + '</h2>'
+        + ML_STUDIEN.map((st) => {
+          const erst = mlErster(st.id);
+          return '<div class="ml-studie" data-studie="' + st.id + '"><h3>' + mlEsc(t(st.titel)) + '</h3>'
+            + '<p>' + mlEsc(t(st.text)) + '</p>'
+            + '<p class="ml-leise">' + mlEsc(mlT('etwa {n} Minuten', { n: st.dauer })) + '. '
+            + mlEsc(erst ? mlT('Gespielt am {d}', { d: mlDatum(erst.zeit) }) : t('Noch nicht gespielt')) + '.</p>'
+            + '<div class="ml-knoepfe">'
+            + (erst ? '<button type="button" class="ml-los" data-ml="meine" data-studie="' + st.id + '">' + mlEsc(t('Meine Ergebnisse')) + '</button>'
+                + '<button type="button" data-ml="start" data-studie="' + st.id + '">' + mlEsc(t('Nochmal spielen (zählt nicht)')) + '</button>'
+              : '<button type="button" class="ml-los" data-ml="start" data-studie="' + st.id + '">' + mlEsc(t('Starten')) + '</button>')
+            + '</div></div>';
+        }).join('')
+        + '<h2>' + mlEsc(t('Deine Angaben')) + '</h2>'
+        + '<p class="ml-leise">' + mlEsc(mlT('{a} Jahre, {g}. Dein Code: {c}', { a: prof.alter, g: t(g ? g[1] : 'keine Angabe'), c: prof.code })) + '</p>'
+        + (ml.loeschen ? '<p class="ml-hinweis">' + mlEsc(t('Wirklich alles löschen? Dazu nochmal tippen.')) + '</p>' : '')
+        + '<div class="ml-knoepfe"><button type="button" class="ml-warn" data-ml="loeschen">' + mlEsc(t('Alle meine Daten löschen')) + '</button></div>';
+    } else if (s === 'meine') {
+      const st = ML_STUDIEN.find((x) => x.id === ml.studie) || ML_STUDIEN[0], r = mlErster(st.id);
+      h += '<h1>' + mlEsc(t(st.titel)) + '</h1><h2>' + mlEsc(t('Meine Ergebnisse')) + '</h2>'
+        + (r ? mlErgebnisHtml(r) : '<p>' + mlEsc(t('Noch nicht gespielt')) + '</p>')
+        + '<div class="ml-knoepfe">' + zurUebersicht + '</div>';
+    } else if (s === 'auto') {
+      h += '<h1>' + mlEsc(t('Dein Auto')) + '</h1><p>' + mlEsc(t('Wähle ein Modell. Alle Autos fahren genau gleich, nur das Aussehen ist anders.')) + '</p>'
+        // BESTELLT: "Do not show the names of the cars in manylaps, only the pictures as a grid" (der Name bleibt nur fuer Screenreader).
+        + '<div class="ml-autos" role="group">' + ML_AUTOS.map((id) => '<button type="button" data-ml-auto="' + id + '" aria-pressed="' + (id === ml.auto) + '" aria-label="' + mlEsc(mlAutoName(id)) + '"' + (id === ml.auto ? ' class="ml-an"' : '') + '>'
+          + '<img src="' + mlEsc(vfVorschauUrl(id)) + '" alt="" loading="lazy"></button>').join('') + '</div>'
+        + '<div class="ml-knoepfe">' + zurUebersicht + '<button type="button" class="ml-los" data-ml="weiter">' + mlEsc(t('Weiter')) + '</button></div>';
     } else if (s === 'steuerung') {
       h += '<h1>' + mlEsc(t('Die Strecke und die Steuerung')) + '</h1>'
         + '<div class="ml-bahn" data-i18n-skip>' + mlBahnSvg() + '</div>'
-        + '<p>' + mlEsc(t('Alle fahren dieselbe Strecke mit demselben Auto, trocken und bei Tag, allein auf der Bahn.')) + '</p><ul>'
-        + ['Tastatur: Pfeiltasten (hoch Gas, runter Bremse, links/rechts lenken).', 'Gamepad: linker Stick lenkt, rechter Trigger Gas, linker Trigger Bremse.',
+        + '<p>' + mlEsc(t('Alle fahren dieselbe Strecke, trocken und bei Tag, allein auf der Bahn.')) + '</p><ul>'
+        + ['Tastatur: Pfeiltasten (hoch Gas, runter Bremse, links und rechts lenken).', 'Gamepad: linker Stick lenkt, rechter Trigger Gas, linker Trigger Bremse.',
            'Touch: linke Fläche lenkt, rechte Fläche Gas (oben) und Bremse (unten).'].map((z) => '<li>' + mlEsc(t(z)) + '</li>').join('') + '</ul>'
-        + '<p>' + mlEsc(t('Die Uhr startet, wenn du zum ersten Mal über Start/Ziel fährst. Kommst du von der Bahn ab, setzt dich der Knopf „Zurücksetzen“ zurück.')) + '</p>'
-        + '<p><b>' + mlEsc(t('Zuerst eine Übungsrunde zum Kennenlernen. Sie wird nicht gewertet.')) + '</b></p>'
+        + '<p>' + mlEsc(t('Die Uhr startet, wenn du zum ersten Mal über Start und Ziel fährst. Kommst du von der Bahn ab, bringt dich der Knopf „Zurücksetzen“ zurück.')) + '</p>'
+        + '<p><b>' + mlEsc(t('Zuerst kommt eine Übungsrunde. Sie zählt nicht.')) + '</b></p>'
         + '<div class="ml-knoepfe">' + zurueck + '<button type="button" class="ml-los" data-ml="uebung">' + mlEsc(t('Übungsrunde starten')) + '</button></div>';
     } else if (s === 'vorher' || s === 'nachher') {
       const w = s === 'vorher' ? ml.vorher : ml.nachher;
       h += '<h1>' + mlEsc(t('Deine Einschätzung')) + '</h1>'
         + (s === 'nachher' ? '<p><b>' + mlEsc(t('Und jetzt, nach den gewerteten Runden?')) + '</b></p>' : '')
         + '<p style="font-size:18px">' + mlEsc(t('Wie gut fährst du auf dieser Strecke im Vergleich zu den anderen Teilnehmenden?')) + '</p>'
-        + '<p class="ml-leise">' + mlEsc(t('Stell ein, wie viel Prozent der anderen Teilnehmenden schlechter fahren als du. 50 % heißt: genau durchschnittlich.')) + '</p>'
+        + '<p class="ml-leise">' + mlEsc(t('Stell ein, wie viel Prozent der anderen schlechter fahren als du. 50 % heißt genau durchschnittlich.')) + '</p>'
         + mlRegler(w, 'ml-regler')
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="weiter" id="ml-weiter"' + (w === null ? ' disabled' : '') + '>' + mlEsc(t('Weiter')) + '</button></div>';
     } else if (s === 'messung-info') {
       h += '<h1>' + mlEsc(t('Jetzt drei gewertete Runden')) + '</h1>'
-        + '<p>' + mlEsc(t('Fahr so schnell, wie du sicher kannst. Gewertet werden alle drei Runden.')) + '</p>'
+        + '<p>' + mlEsc(t('Fahr so schnell, wie du sicher kannst. Alle drei Runden zählen.')) + '</p>'
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="messung">' + mlEsc(t('Gewertete Runden starten')) + '</button></div>';
     } else if (s === 'abbruch') {
       h += '<h1>' + mlEsc(ml.fahrt && ml.fahrt.art === 'uebung' ? t('Übungsrunde') : t('Jetzt drei gewertete Runden')) + '</h1>'
         + '<p>' + mlEsc(t('Die Fahrt wurde beendet, bevor alle Runden gefahren waren.')) + '</p>'
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="nochmal">' + mlEsc(t('Nochmal fahren')) + '</button>'
-        + '<button type="button" data-ml="neu">' + mlEsc(t('Studie abbrechen')) + '</button></div>';
+        + '<button type="button" data-ml="portal">' + mlEsc(t('Studie abbrechen')) + '</button></div>';
     } else if (s === 'startfehler') {
-      h += '<p>' + mlEsc(t('Die Fahrt ließ sich nicht starten. Dieses Gerät oder dieser Browser unterstützt WebGL vielleicht nicht.')) + '</p>'
+      h += '<p>' + mlEsc(t('Die Fahrt ließ sich nicht starten. Dieses Gerät oder dieser Browser kann vielleicht kein WebGL.')) + '</p>'
         + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="nochmal">' + mlEsc(t('Nochmal fahren')) + '</button>'
-        + '<button type="button" data-ml="neu">' + mlEsc(t('Studie abbrechen')) + '</button></div>';
+        + '<button type="button" data-ml="portal">' + mlEsc(t('Studie abbrechen')) + '</button></div>';
     } else if (s === 'ergebnis') {
-      const r = ml.runden, beste = r.length ? Math.min.apply(null, r) : null;
-      h += '<h1>' + mlEsc(t('Deine Ergebnisse')) + '</h1><table class="ml-tab"><tbody>'
-        + '<tr class="ml-leise"><td>' + mlEsc(t('Übungsrunde')) + '</td><td>' + mlZeit(ml.uebung[0]) + '</td></tr>'
-        + r.map((ms, i) => '<tr' + (ms === beste ? ' class="ml-beste"' : '') + '><td>' + mlEsc(t('Runde')) + ' ' + (i + 1) + '</td><td>' + mlZeit(ms) + '</td></tr>').join('')
-        + '<tr><td><b>' + mlEsc(t('Beste Runde')) + '</b></td><td><b>' + mlZeit(beste) + '</b></td></tr>'
-        + '<tr><td>' + mlEsc(t('Mittel der drei Runden')) + '</td><td>' + mlZeit(mlMittel(r)) + '</td></tr>'
-        + '<tr><td>' + mlEsc(t('Deine Einschätzung vorher')) + '</td><td>' + mlEsc(mlT('besser als {p} %', { p: ml.vorher })) + '</td></tr>'
-        + '<tr><td>' + mlEsc(t('Deine Einschätzung nachher')) + '</td><td>' + mlEsc(mlT('besser als {p} %', { p: ml.nachher })) + '</td></tr>'
-        + '</tbody></table>'
-        + '<p class="ml-leise">' + mlEsc(t('Wie viele Teilnehmende tatsächlich langsamer waren, zeigen wir hier, sobald die Studie mit Ethikvotum läuft. Im Testbetrieb gibt es noch keinen Vergleich.')) + '</p>'
+      const r = ml.rec || {};
+      h += '<h1>' + mlEsc(t('Deine Ergebnisse')) + '</h1>'
+        + (r.gewertet === false ? '<p class="ml-hinweis">' + mlEsc(t('Dieser Durchgang zählt nicht. Gewertet wird nur dein erster.')) + '</p>' : '')
+        + mlErgebnisHtml(r)
         + '<h2>' + mlEsc(t('Worum es ging')) + '</h2>'
-        + '<p>' + mlEsc(t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt, obwohl das nicht für die Mehrheit stimmen kann (Better-than-average-Effekt). Diese Studie prüft, ob das auch beim virtuellen Fahren so ist und ob sich die Einschätzung nach dem Fahren ändert.')) + '</p>'
-        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="weiter">' + mlEsc(t('Fertig')) + '</button></div>';
-    } else if (s === 'danke') {
-      h += '<h1>' + mlEsc(t('Danke für deine Teilnahme!')) + '</h1>'
-        + '<p>' + mlEsc(t('Dein Code')) + ': <span class="ml-code" data-i18n-skip>' + mlEsc(ml.code) + '</span></p>'
-        + '<p class="ml-leise">' + mlEsc(ml.geloescht ? t('Datensatz gelöscht.') : t('Testbetrieb: Der Datensatz liegt nur auf diesem Gerät.')) + '</p>'
-        + '<div class="ml-knoepfe">' + (ml.geloescht ? '' : '<button type="button" data-ml="loeschen">' + mlEsc(t('Datensatz löschen')) + '</button>')
-        + '<button type="button" data-ml="neu">' + mlEsc(t('Von vorn beginnen')) + '</button></div>';
+        + '<p>' + mlEsc(t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.')) + '</p>'
+        + '<div class="ml-knoepfe"><button type="button" class="ml-los" data-ml="portal">' + mlEsc(t('Fertig')) + '</button></div>';
     }
-    h += '</div><div class="ml-fuss">ManyLaps ' + ML_VERSION + ' · ' + mlEsc(t('Auf Grundlage von OmegaSim (AGPL-3.0)')) + ' '
-      + mlEsc((($('app-version') || {}).textContent || '').trim()) + ' · <a href="https://github.com/LukasRoeseler/btsr" target="_blank" rel="noopener noreferrer">' + mlEsc(t('Quelltext')) + '</a></div>';
+    h += '</div><div class="ml-fuss">' + mlEsc(mlT('ManyLaps {v}. Auf Grundlage von OmegaSim {o} (AGPL-3.0).', { v: ML_VERSION, o: mlOmegaVersion() }))
+      + ' <a href="https://github.com/LukasRoeseler/btsr" target="_blank" rel="noopener noreferrer">' + mlEsc(t('Quelltext')) + '</a></div>';
     app.innerHTML = h;
     mlPruefen();
+    mlTonAus();
   }
 
-  // Formularpruefung (Willkommen, Person): Weiter nur, wenn alles da ist.
+  // Formularpruefung (Angaben im Portal): Weiter nur, wenn alles da ist.
   function mlPruefen() {
     const b = $('ml-weiter'), hin = $('ml-hinweis');
-    if (!b || !ml) return;
+    if (!b || !ml || ml.schritt !== 'portal') return;
+    ml.volljaehrig = !!($('ml-18') || {}).checked;
+    ml.einwilligung = !!($('ml-ok') || {}).checked;
+    const a = parseInt(($('ml-alter') || {}).value, 10);
+    ml.alter = Number.isFinite(a) ? a : '';
+    ml.geschlecht = ($('ml-geschlecht') || {}).value || '';
     let fehlt = '';
-    if (ml.schritt === 'willkommen') {
-      ml.volljaehrig = !!($('ml-18') || {}).checked;
-      ml.einwilligung = !!($('ml-ok') || {}).checked;
-      if (!ml.volljaehrig || !ml.einwilligung) fehlt = t('Bitte beide Punkte bestätigen.');
-    } else if (ml.schritt === 'person') {
-      const a = parseInt(($('ml-alter') || {}).value, 10);
-      ml.alter = Number.isFinite(a) ? a : '';
-      ml.geschlecht = ($('ml-geschlecht') || {}).value || '';
-      if (!(a >= 18 && a <= 99)) fehlt = t('Alter zwischen 18 und 99 eintragen.');
-      else if (!ml.geschlecht) fehlt = t('Geschlecht wählen (auch „keine Angabe“ geht).');
-    } else return;
+    if (!ml.volljaehrig || !ml.einwilligung) fehlt = t('Bitte beide Punkte bestätigen.');
+    else if (!(a >= 18 && a <= 99)) fehlt = t('Alter zwischen 18 und 99 eintragen.');
+    else if (!ml.geschlecht) fehlt = t('Geschlecht wählen (auch „keine Angabe“ geht).');
     b.disabled = !!fehlt;
     if (hin) hin.textContent = fehlt;
   }
@@ -356,37 +424,135 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     }
     mlPruefen();
   }
-  const ML_FOLGE = { willkommen: 'person', person: 'farbe', farbe: 'steuerung', vorher: 'messung-info', nachher: 'ergebnis', ergebnis: 'danke' };
-  const ML_VORHER = { person: 'willkommen', farbe: 'person', steuerung: 'farbe' };
+  const ML_FOLGE = { auto: 'steuerung', vorher: 'messung-info' };
+  const ML_VORHER = { steuerung: 'auto' };
+  function mlStudieBeginnen(id) {
+    const prof = mlProfil();
+    const neu = mlNeu();
+    Object.assign(neu, { schritt: 'auto', studie: id, alter: prof.alter, geschlecht: prof.geschlecht, auto: ml && ml.auto ? ml.auto : 'v5r' });
+    ml = neu;
+  }
   function mlKlick(ev) {
     const sp = ev.target.closest('[data-ml-sprache]');
     if (sp) { if (typeof setLang === 'function') setLang(sp.dataset.mlSprache); mlZeichnen(); return; }
-    const fb = ev.target.closest('[data-ml-farbe]');
-    if (fb) { ml.farbe = fb.dataset.mlFarbe; mlZeichnen(); return; }
+    const au = ev.target.closest('[data-ml-auto]');
+    if (au) { ml.auto = au.dataset.mlAuto; mlZeichnen(); return; }
     const b = ev.target.closest('[data-ml]');
     if (!b || b.disabled) return;
     const a = b.dataset.ml;
-    if (a === 'weiter') {
+    if (a !== 'loeschen') ml.loeschen = false;
+    if (a === 'profil') {
       mlPruefen();
       if (b.disabled) return;
-      if (ml.schritt === 'ergebnis') mlSpeichern();
-      ml.schritt = ML_FOLGE[ml.schritt] || ml.schritt;
+      mlSchreiben(ML_PROFIL_STORE, { code: mlCode(), alter: ml.alter, geschlecht: ml.geschlecht, volljaehrig: true, einwilligung: true, zeit: new Date().toISOString() });
+      ml.schritt = 'portal';
+    } else if (a === 'start') mlStudieBeginnen(b.dataset.studie);
+    else if (a === 'meine') { ml.schritt = 'meine'; ml.studie = b.dataset.studie; }
+    else if (a === 'portal') { if (VF.aktiv) virtuellBeenden(); const auto = ml.auto; ml = mlNeu(); ml.auto = auto; }
+    else if (a === 'loeschen') {
+      if (!ml.loeschen) { ml.loeschen = true; }
+      else { try { localStorage.removeItem(ML_STORE); localStorage.removeItem(ML_PROFIL_STORE); } catch (e) { /* privat */ } ml = mlNeu(); }
+    } else if (a === 'weiter') {
+      if (ml.schritt === 'nachher') { mlSpeichern(); ml.schritt = 'ergebnis'; }
+      else ml.schritt = ML_FOLGE[ml.schritt] || ml.schritt;
     } else if (a === 'zurueck') ml.schritt = ML_VORHER[ml.schritt] || ml.schritt;
     else if (a === 'uebung') { mlFahrtStarten('uebung'); return; }
     else if (a === 'messung') { mlFahrtStarten('messung'); return; }
     else if (a === 'nochmal') { mlFahrtStarten(ml.fahrt ? ml.fahrt.art : 'uebung'); return; }
-    else if (a === 'neu') { if (VF.aktiv) virtuellBeenden(); ml = mlNeu(); }
-    else if (a === 'loeschen') { mlListeSchreiben(mlListe().filter((x) => x.code !== ml.code)); ml.geloescht = true; }
     mlZeichnen();
     const app = $('ml-app'); if (app) app.scrollTop = 0;
   }
 
+  // ---- Nur das Auto, keine Einstellungen (BESTELLT 01.12.2026) ----
+  // "There should be no settings and it should only be one car, one track, one feeling, one weather, no tyre wear etc.
+  // There shouldn't be any sounds except car sounds." Feste Werte der App (wie die Schnell-Einstellung "Einfach", dazu
+  // ohne jede Ansage), und die Funktionen, die etwas anderes als das Auto hoeren lassen oder eine Einstellung aendern,
+  // tun hier nichts. Die Ausgabe liefert ausserdem nur Klangdateien des Autos aus (editions/manylaps/klang.json).
+  const ML_WERTE = { 'setting-announce': false, 'setting-announce-sektor': false, 'setting-announce-stand': false,
+    'setting-announce-damage': false, 'setting-announce-fuel': false, 'setting-announce-tyre': false, 'setting-announce-rain': false,
+    'setting-announce-pit': false, 'setting-announce-battery': false, 'setting-announce-battery-crit': false, 'amb-enable': false,
+    'setting-fuel-drain': 0, 'setting-tyres': 0, 'setting-autoshift': true, 'setting-crash-schaden': false, 'setting-crash-damage': false,
+    'sector-count': '1' };
+  function mlWerteSetzen() {
+    for (const [id, v] of Object.entries(ML_WERTE)) { try { presetSet(id, v); } catch (e) { /* fehlt in dieser Fassung */ } }
+  }
+  const mlNichts = () => false, mlLeer = () => Promise.resolve(null);
+  // Ansagen, Glocken, Menue- und Signaltoene, Umgebung, Tutorialstimme, und ihr Laden.
+  if (typeof playAnsageClip === 'function') playAnsageClip = mlNichts;
+  if (typeof lapClipsSpielen === 'function') lapClipsSpielen = mlNichts;
+  if (typeof ansage === 'function') ansage = mlNichts;
+  if (typeof ansageSofort === 'function') ansageSofort = mlNichts;
+  if (typeof speakLap === 'function') speakLap = mlNichts;
+  if (typeof statusAnsageAusloesen === 'function') statusAnsageAusloesen = mlNichts;
+  if (typeof playFuelWarning === 'function') playFuelWarning = mlNichts;
+  if (typeof fuelPulse === 'function') fuelPulse = mlNichts;
+  if (typeof spielerWechselTon === 'function') spielerWechselTon = mlNichts;
+  if (typeof akkuKritischMelden === 'function') akkuKritischMelden = mlNichts;
+  if (typeof startAnsageSprechen === 'function') startAnsageSprechen = mlNichts;
+  if (typeof startAnsageVorwaermen === 'function') startAnsageVorwaermen = mlNichts;
+  if (typeof startAmbienceBeds === 'function') startAmbienceBeds = mlNichts;
+  if (typeof playAmbienceOneShot === 'function') playAmbienceOneShot = mlNichts;
+  if (typeof scheduleAmbienceEvent === 'function') scheduleAmbienceEvent = mlNichts;
+  if (typeof triggerLightning === 'function') triggerLightning = mlNichts;
+  if (typeof ansagenPufferSpielen === 'function') ansagenPufferSpielen = mlNichts;
+  if (typeof ansagenTextSpielen === 'function') ansagenTextSpielen = mlNichts;
+  if (typeof rennstandSprechen === 'function') rennstandSprechen = mlNichts;
+  if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare = mlNichts;
+  if (typeof playLetzteRundeGlocke === 'function') playLetzteRundeGlocke = mlNichts;
+  if (typeof playLapChime === 'function') playLapChime = mlNichts;
+  if (typeof playLapChimeUngueltig === 'function') playLapChimeUngueltig = mlNichts;
+  if (typeof playTone === 'function') playTone = mlNichts;
+  if (typeof tutSprechenEcht === 'function') tutSprechenEcht = mlNichts;
+  if (typeof loadVoiceSamples === 'function') loadVoiceSamples = mlLeer;
+  if (typeof loadAmbience === 'function') loadAmbience = mlLeer;
+  if (typeof rennstandClipsLaden === 'function') rennstandClipsLaden = mlLeer;
+  if (typeof zahlenClipsLaden === 'function') zahlenClipsLaden = mlLeer;
+  if (typeof rennEreignisClipsLaden === 'function') rennEreignisClipsLaden = mlLeer;
+  if (typeof tutClipsLaden === 'function') tutClipsLaden = mlLeer;
+  // Ein Motorklang fuer alle Modelle (sie fahren auch gleich): der des Vulture V5.R.
+  if (typeof vfMotorFest === 'function') vfMotorFest = () => 'c5r';
+  // Einstellungen waehrend der Fahrt: Kamera, Wetter, Flagge/Box, Licht, Pad-Diagnose, Ruecksetz-Automatik, Knopfleiste.
+  if (typeof vfKameraWechseln === 'function') vfKameraWechseln = mlNichts;
+  if (typeof vfKameraTaste === 'function') vfKameraTaste = mlNichts;
+  if (typeof vfWetterKnopf === 'function') vfWetterKnopf = mlNichts;
+  if (typeof vfWetterEinmal === 'function') vfWetterEinmal = mlNichts;
+  if (typeof vfFlagTaste === 'function') vfFlagTaste = mlNichts;
+  if (typeof requestPitStop === 'function') requestPitStop = mlNichts;
+  if (typeof vfPadDiagUmschalten === 'function') vfPadDiagUmschalten = mlNichts;
+  if (typeof vfAutoResetUmschalten === 'function') vfAutoResetUmschalten = mlNichts;
+  if (typeof vfTouchUmschalten === 'function') vfTouchUmschalten = mlNichts;
+  if (typeof vfLeisteUmschalten === 'function') vfLeisteUmschalten = mlNichts;
+  // Pad: auf den Studienseiten bedient es nicht das verdeckte OmegaSim-Menue; in der Fahrt beendet Options sie (wie Escape).
+  const mlAppSichtbar = () => { const a = $('ml-app'); return !!(a && !a.hidden); };
+  const mlNurFahrt = (f) => function () { if (mlAppSichtbar()) return false; return f.apply(this, arguments); };
+  if (typeof konsolePadTitel === 'function') konsolePadTitel = mlNurFahrt(konsolePadTitel);
+  if (typeof menuNavMove === 'function') menuNavMove = mlNurFahrt(menuNavMove);
+  if (typeof menuNavActivate === 'function') menuNavActivate = mlNurFahrt(menuNavActivate);
+  if (typeof menuNavAdjustPad === 'function') menuNavAdjustPad = mlNurFahrt(menuNavAdjustPad);
+  if (typeof menuNavTabWechsel === 'function') menuNavTabWechsel = mlNurFahrt(menuNavTabWechsel);
+  if (typeof menuNavOpenInfo === 'function') menuNavOpenInfo = mlNurFahrt(menuNavOpenInfo);
+  if (typeof menuNavSeitwaerts === 'function') menuNavSeitwaerts = mlNurFahrt(menuNavSeitwaerts);
+  if (typeof konsoleOptionsTaste === 'function') {
+    const orig = konsoleOptionsTaste;
+    konsoleOptionsTaste = function (gedrueckt) {
+      if (VF.aktiv) return orig(gedrueckt);
+      konsoleOptionsTaste.vorher = gedrueckt;
+      return false;
+    };
+  }
+  // Licht bleibt aus (Mittag; Dreieck und Licht-Knopf schalten es sonst um).
+  function mlLichtAus() {
+    if (!VF.aktiv) return;
+    try { if (headlightsOn) headlightsOn = false; } catch (e) { /* ohne */ }
+    requestAnimationFrame(mlLichtAus);
+  }
+
   // ---- Fahrt ----
-  // Gleiche Bedingungen fuer alle: Vulture, keine NPCs, kein Geist, GT3-Fahrgefuehl, Automatik, Quality (mit
-  // Bildraten-Wache), Mittag, trocken, die gewaehlte Farbe. Alles im eigenen Speicher (vor.js).
+  // Gleiche Bedingungen fuer alle: Fahrdaten des Vulture V5.R (OMEGA_PHYSIK) fuer jedes Modell, keine NPCs, kein Geist,
+  // GT3-Fahrgefuehl, Automatik, Quality (mit Bildraten-Wache), Mittag, trocken, Asphalt, RoRe-Rasen, Originallack.
   function mlEinstellen() {
     try {
-      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      localStorage.setItem(VF_AUTO_STORE, ML_AUTOS.indexOf(ml.auto) >= 0 ? ml.auto : 'v5r');
       localStorage.setItem(VF_NPC_STORE, '0');
       localStorage.setItem(VF_GEIST_STORE, 'aus');
       localStorage.setItem(VF_SCHALTUNG_STORE, 'auto');
@@ -394,15 +560,14 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
     vfHandlingSetzen('gt3');
     vfGrafikSetzen('qual');
     vfTageszeitSetzen('mittag');
-    vfBahnSetzen('kunststoff', false);   // gebaute Bahn: Carrera-Kunststoff
+    vfBahnSetzen('asphalt', false);   // BESTELLT: "The track texture should be the asphalt one"
     vfBodenSetzen('rore');
-    const f = VF_LACK_FARBEN.find((x) => x.id === ml.farbe) || VF_LACK_FARBEN[0];
-    vfLackSetzen(f.v);
+    vfLackSetzen('');
     if (typeof setWeather === 'function') { try { setWeather('dry'); } catch (e) { /* ohne */ } }
     vfNpcFest = 0;
   }
   function mlHud(text) { const h = $('ml-hud'); if (!h) return; h.hidden = !text; h.textContent = text || ''; }
-  function mlRundeText(f) { return mlT('Runde {n} von {m}', { n: f.runden.length + 1, m: f.soll }) + (f.art === 'uebung' ? ' · ' + t('Übungsrunde') : ''); }
+  function mlRundeText(f) { return f.art === 'uebung' ? t('Übungsrunde') : mlT('Runde {n} von {m}', { n: f.runden.length + 1, m: f.soll }); }
   function mlFahrtStarten(art) {
     if (VF.aktiv) return;
     mlEinstellen();
@@ -448,116 +613,35 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
   window.addEventListener('touchstart', () => { if (ml && VF.aktiv) ml.eingabe.touch = true; }, { capture: true, passive: true });
   window.addEventListener('gamepadconnected', () => { if (ml) ml.eingabe.gamepad = true; });
 
-  // Datensatz (nur auf dem Geraet; Senden erst nach dem Ethikvotum, MANYLAPS_SENDEN).
-  function mlDatensatz() {
-    const r = ml.runden;
-    return {
-      code: ml.code, zeit: new Date().toISOString(), version: ML_VERSION,
-      omegasim: (($('app-version') || {}).textContent || '').trim().slice(0, 20),
-      sprache: (typeof lang === 'string' && lang) || '', alter: ml.alter, geschlecht: ml.geschlecht, farbe: ml.farbe,
+  // Datensatz (nur auf dem Geraet; Senden erst nach dem Ethikvotum, MANYLAPS_SENDEN). Gewertet ist nur der erste
+  // Durchgang einer Studie; Wiederholungen werden mit gewertet: false gespeichert.
+  function mlSpeichern() {
+    const prof = mlProfil() || {}, r = ml.runden;
+    const rec = {
+      studie: ml.studie || 'btae', code: prof.code, zeit: new Date().toISOString(), version: ML_VERSION, omegasim: mlOmegaVersion().slice(0, 20),
+      sprache: mlSpr(), alter: prof.alter, geschlecht: prof.geschlecht, auto: ml.auto,
       einschaetzung_vorher: ml.vorher, einschaetzung_nachher: ml.nachher,
       uebung_ms: ml.uebung[0] || null, runden_ms: r.slice(), beste_ms: r.length ? Math.min.apply(null, r) : null, mittel_ms: mlMittel(r),
       eingabe: Object.keys(ml.eingabe).sort().join('+') || 'unbekannt',
       bildschirm: window.innerWidth < 600 ? 'klein' : window.innerWidth < 1100 ? 'mittel' : 'gross',
-      abbrueche: ml.abbrueche, strecke: ML_STRECKE, randsteine: 'aussen', gesendet: false,
+      abbrueche: ml.abbrueche, strecke: ML_STRECKE, fahrbahn: 'asphalt', randsteine: 'beidseitig',
+      gewertet: !mlErster(ml.studie || 'btae'), gesendet: false,
     };
-  }
-  function mlSpeichern() {
-    if (!ml.code) ml.code = mlCode();
-    const l = mlListe().filter((x) => x.code !== ml.code);
-    l.push(mlDatensatz());
-    mlListeSchreiben(l);
+    const l = mlListe();
+    l.push(rec);
+    mlSchreiben(ML_STORE, l);
+    ml.rec = rec;
     if (MANYLAPS_SENDEN) { /* nach dem Ethikvotum: eigener Endpunkt, nie das Challenge-Blatt von OmegaSim */ }
   }
 
-  // ---- Nur das Auto, keine Einstellungen (BESTELLT 01.12.2026) ----
-  // "There should be no settings and it should only be one car, one track, one feeling, one weather, no tyre wear etc.
-  // There shouldn't be any sounds except car sounds." Feste Werte der App (wie die Schnell-Einstellung "Einfach", dazu
-  // ohne jede Ansage), und die Funktionen, die etwas anderes als das Auto hoeren lassen oder eine Einstellung aendern,
-  // tun hier nichts. Die Ausgabe liefert ausserdem nur Klangdateien des Autos aus (editions/manylaps/klang.json).
-  const ML_WERTE = { 'setting-announce': false, 'setting-announce-sektor': false, 'setting-announce-stand': false,
-    'setting-announce-damage': false, 'setting-announce-fuel': false, 'setting-announce-tyre': false, 'setting-announce-rain': false,
-    'setting-announce-pit': false, 'setting-announce-battery': false, 'setting-announce-battery-crit': false, 'amb-enable': false,
-    'setting-fuel-drain': 0, 'setting-tyres': 0, 'setting-autoshift': true, 'setting-crash-schaden': false, 'setting-crash-damage': false,
-    'sector-count': '1' };
-  function mlWerteSetzen() {
-    for (const [id, v] of Object.entries(ML_WERTE)) { try { presetSet(id, v); } catch (e) { /* fehlt in dieser Fassung */ } }
-  }
-  const mlNichts = () => false, mlLeer = () => Promise.resolve(null);
-  // Ansagen, Glocken, Menue- und Signaltoene, Umgebung, Tutorialstimme - und ihr Laden.
-  if (typeof playAnsageClip === 'function') playAnsageClip = mlNichts;
-  if (typeof lapClipsSpielen === 'function') lapClipsSpielen = mlNichts;
-  if (typeof ansage === 'function') ansage = mlNichts;
-  if (typeof ansageSofort === 'function') ansageSofort = mlNichts;
-  if (typeof speakLap === 'function') speakLap = mlNichts;
-  if (typeof statusAnsageAusloesen === 'function') statusAnsageAusloesen = mlNichts;
-  if (typeof playFuelWarning === 'function') playFuelWarning = mlNichts;
-  if (typeof fuelPulse === 'function') fuelPulse = mlNichts;
-  if (typeof spielerWechselTon === 'function') spielerWechselTon = mlNichts;
-  if (typeof akkuKritischMelden === 'function') akkuKritischMelden = mlNichts;
-  if (typeof startAnsageSprechen === 'function') startAnsageSprechen = mlNichts;
-  if (typeof startAnsageVorwaermen === 'function') startAnsageVorwaermen = mlNichts;
-  if (typeof startAmbienceBeds === 'function') startAmbienceBeds = mlNichts;
-  if (typeof playAmbienceOneShot === 'function') playAmbienceOneShot = mlNichts;
-  if (typeof scheduleAmbienceEvent === 'function') scheduleAmbienceEvent = mlNichts;
-  if (typeof triggerLightning === 'function') triggerLightning = mlNichts;
-  if (typeof ansagenPufferSpielen === 'function') ansagenPufferSpielen = mlNichts;
-  if (typeof ansagenTextSpielen === 'function') ansagenTextSpielen = mlNichts;
-  if (typeof rennstandSprechen === 'function') rennstandSprechen = mlNichts;
-  if (typeof playRaceEndFanfare === 'function') playRaceEndFanfare = mlNichts;
-  if (typeof playLetzteRundeGlocke === 'function') playLetzteRundeGlocke = mlNichts;
-  if (typeof playLapChime === 'function') playLapChime = mlNichts;
-  if (typeof playLapChimeUngueltig === 'function') playLapChimeUngueltig = mlNichts;
-  if (typeof playTone === 'function') playTone = mlNichts;
-  if (typeof tutSprechenEcht === 'function') tutSprechenEcht = mlNichts;
-  if (typeof loadVoiceSamples === 'function') loadVoiceSamples = mlLeer;
-  if (typeof loadAmbience === 'function') loadAmbience = mlLeer;
-  if (typeof rennstandClipsLaden === 'function') rennstandClipsLaden = mlLeer;
-  if (typeof zahlenClipsLaden === 'function') zahlenClipsLaden = mlLeer;
-  if (typeof rennEreignisClipsLaden === 'function') rennEreignisClipsLaden = mlLeer;
-  if (typeof tutClipsLaden === 'function') tutClipsLaden = mlLeer;
-  // Einstellungen waehrend der Fahrt: Kamera, Wetter, Flagge/Box, Licht, Pad-Diagnose, Ruecksetz-Automatik, Knopfleiste.
-  if (typeof vfKameraWechseln === 'function') vfKameraWechseln = mlNichts;
-  if (typeof vfKameraTaste === 'function') vfKameraTaste = mlNichts;
-  if (typeof vfWetterKnopf === 'function') vfWetterKnopf = mlNichts;
-  if (typeof vfWetterEinmal === 'function') vfWetterEinmal = mlNichts;
-  if (typeof vfFlagTaste === 'function') vfFlagTaste = mlNichts;
-  if (typeof requestPitStop === 'function') requestPitStop = mlNichts;
-  if (typeof vfPadDiagUmschalten === 'function') vfPadDiagUmschalten = mlNichts;
-  if (typeof vfAutoResetUmschalten === 'function') vfAutoResetUmschalten = mlNichts;
-  if (typeof vfTouchUmschalten === 'function') vfTouchUmschalten = mlNichts;
-  if (typeof vfLeisteUmschalten === 'function') vfLeisteUmschalten = mlNichts;
-  // Pad: auf den Studienseiten bedient es nicht das verdeckte OmegaSim-Menue; in der Fahrt beendet Options sie (wie Escape).
-  const mlAppSichtbar = () => { const a = $('ml-app'); return !!(a && !a.hidden); };
-  const mlNurFahrt = (f) => function () { if (mlAppSichtbar()) return false; return f.apply(this, arguments); };
-  if (typeof konsolePadTitel === 'function') konsolePadTitel = mlNurFahrt(konsolePadTitel);
-  if (typeof menuNavMove === 'function') menuNavMove = mlNurFahrt(menuNavMove);
-  if (typeof menuNavActivate === 'function') menuNavActivate = mlNurFahrt(menuNavActivate);
-  if (typeof menuNavAdjustPad === 'function') menuNavAdjustPad = mlNurFahrt(menuNavAdjustPad);
-  if (typeof menuNavTabWechsel === 'function') menuNavTabWechsel = mlNurFahrt(menuNavTabWechsel);
-  if (typeof menuNavOpenInfo === 'function') menuNavOpenInfo = mlNurFahrt(menuNavOpenInfo);
-  if (typeof menuNavSeitwaerts === 'function') menuNavSeitwaerts = mlNurFahrt(menuNavSeitwaerts);
-  if (typeof konsoleOptionsTaste === 'function') {
-    const orig = konsoleOptionsTaste;
-    konsoleOptionsTaste = function (gedrueckt) {
-      if (VF.aktiv) return orig(gedrueckt);
-      konsoleOptionsTaste.vorher = gedrueckt;
-      return false;
-    };
-  }
-  // Licht bleibt aus (Mittag; Dreieck/Licht-Knopf schalten es sonst um).
-  function mlLichtAus() {
-    if (!VF.aktiv) return;
-    try { if (headlightsOn) headlightsOn = false; } catch (e) { /* ohne */ }
-    requestAnimationFrame(mlLichtAus);
-  }
-
-  // ---- Start: die Studie ueberdeckt OmegaSim ----
+  // ---- Start: das Portal ueberdeckt OmegaSim ----
   function mlStart() {
     mlWerteSetzen();
     mlAufbauen();
     ml = mlNeu();
     if ((window.__mlBlockiert || []).some((x) => x.art === 'speicher')) ml.schritt = 'speicher';
+    // Fahrdaten des Vulture V5.R fuer jedes Modell (60d-virtuell.js liest window.OMEGA_PHYSIK).
+    fetch('img/autos/v5r/auto.json').then((r) => r.json()).then((m) => { if (m && m.physik) window.OMEGA_PHYSIK = m.physik; }).catch(() => { /* dann die des Modells */ });
     mlZeichnen();
   }
   if (window.OMEGA_EDITION === 'manylaps') {

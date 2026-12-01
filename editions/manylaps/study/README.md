@@ -1,0 +1,18 @@
+# ManyLaps studies
+
+One folder per study. Each folder holds the preregistration as an HTML file with a table of contents, the Quarto source,
+the analysis code and mock data.
+
+| Study | Original | Folder | Status |
+|---|---|---|---|
+| 1. Do players think they drive better than average? | Svenson (1981), better-than-average effect | [btae](btae/) | Draft, test mode, no data collection |
+
+Files in each study folder:
+
+- `preregistration.html`: description of the original and the replication, a comparison table, hypotheses, design,
+  sampling plan, exclusion criteria and the full analysis with results on mock data. Open it in a browser.
+- `preregistration.qmd`: the Quarto source of the HTML file.
+- `analysis.R`: the analysis functions and the mock data generator.
+- `mock_data.csv`: simulated data in the format the app stores. Not real data.
+
+To render a preregistration again: `quarto render preregistration.qmd` (needs R with the packages pwr and knitr).

@@ -15299,6 +15299,9 @@
     const G = [0, 1, 2, 3].map((k) => ({ x: k, y: 0 })), GN = G.map(() => ({ x: 0, y: 1 }));
     if (vfKurvenAussen(G, GN, 0, 2) !== 0) f.push('Gerade nicht 0');
     if (vfOhneKerbBauen(P, N) !== null) f.push('Innenseite ohne Randstein ausserhalb der Ausgabe');
+    // v1.7.47: Randstein-Farben und feste Fahrdaten nur, wenn eine Ausgabe sie setzt.
+    if (window.OMEGA_RAND_FARBEN || window.OMEGA_PHYSIK || window.OMEGA_KERBS) f.push('Ausgabe-Schalter in OmegaSim gesetzt');
+    if (vfRandTexturDaten.toString().indexOf('OMEGA_RAND_FARBEN') < 0) f.push('Randstein-Farben ohne Schalter');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Kurvenseite stimmt' };
   });
   stAdd('v1.7.38: Touch (Gas niedriger, Lenkfeld eckig), Kunststoff mit Trapezen, Tutorial-Karte klein, Startseite, Slogan', async () => {
