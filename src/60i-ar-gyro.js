@@ -91,7 +91,10 @@
     video.playsInline = true; video.muted = true; video.autoplay = true;
     video.setAttribute('playsinline', '');
     video.srcObject = stream;
-    const mk = { gyro: true, video, stream, t0: performance.now(), proben: [], platz: null, vorschau: null, platzT: 0, bilder: 0 };
+    const mk = { gyro: true, video, stream, t0: performance.now(), proben: [], platz: null, vorschau: null, platzT: 0, bilder: 0, n: 0 };
+    // v1.7.62: Bodenverfolgung (60j-ar-boden.js) im Worker, Kreisel fuer Vorhersage und Aussetzer.
+    vfMkGyroStart();
+    vfGyFlussWorker(mk);
     mk.oriH = (e) => {
       if (e.alpha === null && e.beta === null && e.gamma === null) return;
       mk.proben.push({ t: performance.now(), a: e.alpha || 0, b: e.beta || 0, g: e.gamma || 0 });
@@ -102,7 +105,7 @@
     try { ok = virtuellStarten({ marker: mk }); } catch (e) { log('Gyro-AR: ' + e.message, 'warn'); }
     vfArKnopf('');
     vfGyLaeuft = false;
-    if (!ok) { window.removeEventListener('deviceorientation', mk.oriH); stream.getTracks().forEach((tr) => tr.stop()); return; }
+    if (!ok) { window.removeEventListener('deviceorientation', mk.oriH); vfMkGyroStopp(); try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ } stream.getTracks().forEach((tr) => tr.stop()); return; }
     if (VF.schicht) VF.schicht.insertBefore(video, VF.schicht.firstChild);
     video.play().catch(() => { /* autoplay: muted, sollte gehen */ });
     vfGyOberflaeche();
@@ -124,8 +127,8 @@
     };
     pl.onclick = (e) => {
       e.stopPropagation();
-      if (mk.platz) mk.platz = null;
-      else if (mk.vorschau) { mk.platz = Object.assign({}, mk.vorschau); mk.platzT = performance.now(); }
+      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.hgSync = false; }
+      else if (mk.vorschau) { mk.platz = Object.assign({}, mk.vorschau); mk.platzT = performance.now(); mk.flussGesetzt = false; }
       texte();
     };
     ho.onclick = (e) => {
@@ -134,6 +137,8 @@
       try { localStorage.setItem(VF_GY_HOEHE_STORE, String(neu)); } catch (err) { /* egal */ }
       // Der Bodenpunkt liegt auf demselben Blickstrahl, nur tiefer bzw. hoeher: alles mit neu/alt strecken.
       if (mk.platz) { const f = neu / alt; mk.platz.x *= f; mk.platz.y *= f; mk.platz.h = neu * 10; }
+      // v1.7.62: mit Bodenverfolgung die Kamera im selben Verhaeltnis hoeher/tiefer setzen und neu anfangen.
+      if (mk.vpose) { const f = neu / alt, q = mk.vpose.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.vpose = q; mk.flussStart = q; }
       texte();
     };
     ms.onclick = (e) => {
@@ -146,6 +151,18 @@
     leiste.appendChild(pl); leiste.appendChild(ho); leiste.appendChild(ms);
     sch.appendChild(leiste);
   }
+  // v1.7.62 (WIP): eine Zeile zur Bodenverfolgung (Punkte passend/verfolgt, Rechenzeit, Quelle der Lage).
+  function vfGyDiagnose(mk, jetzt) {
+    const sch = VF.schicht;
+    if (!sch || (mk.diagAt && jetzt - mk.diagAt < 250)) return;
+    mk.diagAt = jetzt;
+    let d = sch.querySelector('.vf-mk-diag');
+    if (!d) { d = document.createElement('div'); d.className = 'vf-mk-diag'; sch.appendChild(d); }
+    const S = mk.fstat || {};
+    const quelle = !mk.platz ? t('Lagesensor') : (mk.vpose && mk.hgSync && jetzt - mk.vposeAt < 500) ? t('Boden') : (mk.vpose && jetzt - mk.vposeAt < 5000) ? t('Kreisel') : t('Lagesensor');
+    d.textContent = t('Lage') + ': ' + quelle + (mk.worker ? ' · ' + t('Boden') + ' ' + (S.inl || 0) + '/' + (S.anz || 0) + ' ' + t('Punkte') + ' · ' + (S.ms || 0) + ' ms' : '')
+      + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
+  }
   // Ein Bild der Gyro-AR (nach Loeschen und Kamerabild in vfMkMalen).
   function vfGyMalen(gl, mk, W, H, jetzt) {
     const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
@@ -155,7 +172,8 @@
       let text = '';
       if (!live) text = jetzt - mk.t0 > 3000 ? t('Dieses Gerät liefert keine Lagedaten. Gyro-AR braucht einen Lagesensor (Handy oder Tablet).') : t('Lagesensor startet …');
       else if (!mk.platz) text = t('Handy schräg auf den Boden richten und „Hier platzieren“ tippen. Start/Ziel liegt in der Bildmitte.');
-      else if (jetzt - mk.platzT < 6000) text = t('Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.');
+      else if (mk.worker && mk.verlorenSeit && jetzt - mk.verlorenSeit > 800 && jetzt - mk.platzT > 1500) text = t('Boden nicht erkannt: mehr Muster ins Bild (Teppich, Holz, Fugen) oder langsamer bewegen.');
+      else if (jetzt - mk.platzT < 6000) text = mk.worker ? t('Die Strecke haftet am Boden, solange die Kamera Muster auf dem Boden sieht. Du kannst auch umhergehen.') : t('Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.');
       hin.hidden = !text;
       if (text && hin.textContent !== text) hin.textContent = text;
     }
@@ -170,8 +188,19 @@
     }
     if (!p) return;
     mk.bilder++;
+    // v1.7.62: nach dem Platzieren die Bodenverfolgung - Lage aus dem ausgewerteten Bild (genau das wird gezeigt); bei
+    // Aussetzern die letzte Lage mit dem Kreisel weitergedreht, erst nach 5 s wieder nur der Lagesensor.
+    let pose = null;
+    if (mk.platz && mk.worker) {
+      if (!mk.flussGesetzt) { mk.flussStart = vfGyPose(C, p); mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; }
+      vfGyFlussTakt(mk, jetzt);
+      if (mk.vpose && mk.hgSync && jetzt - mk.vposeAt < 500) pose = mk.vpose;
+      else if (mk.vpose && jetzt - mk.vposeAt < 5000 && vfMkGyroLive(jetzt)) pose = vfMkGyroVor(mk.vpose, mk.vposeT, jetzt);
+    }
+    if (!pose) pose = vfGyPose(C, p);
+    vfGyDiagnose(mk, jetzt);
     gl.enable(gl.DEPTH_TEST);
-    const blick = vfMal(vfGyPose(C, p), vfMkWelt());
+    const blick = vfMal(pose, vfMkWelt());
     const pv = vfMal(vfMkProjektion(mk, W, H, 20, 60000), blick);
     VF.augeJetzt = vfMkAuge(blick);
     vfSzeneMalen(gl, pv, blick, VF.augeJetzt);

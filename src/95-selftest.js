@@ -15806,6 +15806,62 @@
     if (vfGyProbe(pr, 45).a !== 2 || vfGyProbe(pr, 100).a !== 3 || vfGyProbe(pr, -5).a !== 1) f.push('Probe zum Zeitpunkt');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Marker ' + (kamera ? 'sichtbar' : 'verborgen') + ', Gyro ' + (vfGyMoeglich() ? 'sichtbar' : 'verborgen') + ', ARCore ' + (vfArMoeglich() ? 'sichtbar' : 'verborgen') + '; 45 Grad: Start 100 cm voraus in der Bildmitte, Strecke fuehrt weg' };
   });
+  stAdd('Virtuell v1.7.62: Gyro-AR Bodenverfolgung - Lage aus kuenstlichen Bodenbildern (Drehung, Verschiebung, Kreisel-Vorhersage)', () => {
+    const f = [], W = 320, H = 240, fp = (W / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    // Bodentextur: Zufall, zweimal weichgezeichnet, kontrastreich; 12 mm je Texel, wiederholt.
+    const T = 256, tex = new Float32Array(T * T);
+    let z = 987654321;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    for (let i = 0; i < tex.length; i++) tex[i] = zuf();
+    for (let durch = 0; durch < 2; durch++) {
+      const a = tex.slice();
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += a[((y + dy + T) % T) * T + (x + dx + T) % T];
+        tex[y * T + x] = s / 9;
+      }
+    }
+    let lo = Infinity, hi = -Infinity; for (const v of tex) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const probe = (X, Y) => {
+      const u = X / 12 + 1e4 * T, v = Y / 12 + 1e4 * T, x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0;
+      const g = (xx, yy) => tex[(yy % T) * T + (xx % T)];
+      const s = (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy;
+      return Math.round(20 + 215 * (s - lo) / (hi - lo));
+    };
+    const malen = (M) => {
+      const g = new Uint8Array(W * H);
+      for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) {
+        const q = vfGyFlussRueck(M, (u - W / 2) / fp, (H / 2 - v) / fp);
+        g[v * W + u] = q ? probe(q[0], q[1]) : 128;
+      }
+      return g;
+    };
+    const fehler = (E, M) => {
+      const dt = Math.hypot(E[12] - M[12], E[13] - M[13], E[14] - M[14]);
+      const tr = E[0] * M[0] + E[1] * M[1] + E[2] * M[2] + E[4] * M[4] + E[5] * M[5] + E[6] * M[6] + E[8] * M[8] + E[9] * M[9] + E[10] * M[10];
+      return { mm: dt, grad: Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI };
+    };
+    const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
+    const lauf = (name, yawGrad, nickGrad, querMm, vorhersage, bilder) => {
+      const S = {};
+      const r0 = vfGyFlussSchritt(S, { art: 'start', n: 0, t: 0, w: W, h: H, f: fp, pose: P0, grau: malen(P0) });
+      if (!r0.ok) { f.push(name + ': Start mit ' + r0.anz + ' Punkten'); return null; }
+      let M = P0, schlimm = { mm: 0, grad: 0 }, inl = 0;
+      for (let k = 1; k <= bilder; k++) {
+        const D = vfMal(vfT(querMm, 0, 0), vfMal(vfRy(yawGrad * Math.PI / 180), vfRx(nickGrad * Math.PI / 180)));
+        M = vfMal(D, M);
+        const dreh = vorhersage ? [D[0], D[1], D[2], D[4], D[5], D[6], D[8], D[9], D[10]] : null;
+        const r = vfGyFlussSchritt(S, { art: 'bild', n: k, t: k, w: W, h: H, f: fp, dreh, grau: malen(M) });
+        if (!r.ok) { f.push(name + ': Bild ' + k + ' verloren (' + r.inl + '/' + r.verfolgt + ')'); return null; }
+        const e = fehler(r.pose, M);
+        schlimm = { mm: Math.max(schlimm.mm, e.mm), grad: Math.max(schlimm.grad, e.grad) }; inl = r.inl;
+      }
+      if (schlimm.mm > 20 || schlimm.grad > 0.6) f.push(name + ': Abweichung ' + schlimm.mm.toFixed(1) + ' mm, ' + schlimm.grad.toFixed(2) + ' Grad');
+      return name + ' ' + schlimm.mm.toFixed(1) + ' mm/' + schlimm.grad.toFixed(2) + ' Grad (' + inl + ' Punkte)';
+    };
+    const a = lauf('Zittern', 0.4, 0.3, 4, false, 10);
+    const b = lauf('Schwenk mit Kreisel', 2.5, 0, 0, true, 8);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b };
+  });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];
     const merk = { g: ampelGeraet, k: ampelKanal, rs: raceState };
