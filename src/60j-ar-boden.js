@@ -196,6 +196,77 @@
     var r3 = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
     return [r1[0], r1[1], r1[2], 0, r2[0], r2[1], r2[2], 0, r3[0], r3[1], r3[2], 0, t[0], t[1], t[2], 1];
   }
+  // v1.7.66 GEMELDET: "AR Gyro Modus: Zuckt, wackelt, kippt (wie im Kippbild) noch stark." Die Lage kam aus der Zerlegung
+  // der Homographie: bei ungünstig verteilten Bodenpunkten gibt es zwei fast gleich gute Neigungen (wie beim Marker), und
+  // die Schaetzung sprang zwischen ihnen. Jetzt wird die Lage von der VORHERSAGE aus (vorige Lage plus Kreisel) per
+  // Gauss-Newton verfeinert (Huber-Gewichte gegen Ausreisser), und die Bodennormale aus dem Lagesensor zieht die Neigung
+  // schwach zu sich - die gespiegelte Loesung ist so nicht mehr erreichbar.
+  function vfGyFlussLoesenN(A, b, n) {
+    var M = new Float64Array(n * (n + 1)), i, j, k, w = n + 1;
+    for (i = 0; i < n; i++) { for (j = 0; j < n; j++) M[i * w + j] = A[i * n + j]; M[i * w + n] = b[i]; }
+    for (k = 0; k < n; k++) {
+      var p = k, mx = Math.abs(M[k * w + k]);
+      for (i = k + 1; i < n; i++) if (Math.abs(M[i * w + k]) > mx) { mx = Math.abs(M[i * w + k]); p = i; }
+      if (mx < 1e-18) return null;
+      if (p !== k) for (j = 0; j <= n; j++) { var tt = M[k * w + j]; M[k * w + j] = M[p * w + j]; M[p * w + j] = tt; }
+      for (i = k + 1; i < n; i++) { var f = M[i * w + k] / M[k * w + k]; for (j = k; j <= n; j++) M[i * w + j] -= f * M[k * w + j]; }
+    }
+    var x = new Float64Array(n);
+    for (i = n - 1; i >= 0; i--) { var s = M[i * w + n]; for (j = i + 1; j < n; j++) s -= M[i * w + j] * x[j]; x[i] = s / M[i * w + i]; }
+    return x;
+  }
+  // M: Startlage (Kamera <- Boden, spaltenweise); src/dst wie bei vfGyFlussH, liste = Indizes; g = Bodennormale im
+  // Kamerasystem (Lagesensor) oder null; wg = Gewicht des Ankers; huber in normierten Bildeinheiten.
+  // Rueckgabe { M, rms } (rms: mittlere Abweichung der Punkte, normiert) oder null.
+  function vfGyFlussVerfeinern(M, src, dst, liste, g, wg, iter, huber) {
+    var R = [M[0], M[4], M[8], M[1], M[5], M[9], M[2], M[6], M[10]], t = [M[12], M[13], M[14]], rms = 0;
+    for (var it = 0; it < iter; it++) {
+      var H = new Float64Array(36), b = new Float64Array(6), q = 0, nq = 0, J0 = new Float64Array(6), J1 = new Float64Array(6), a, k, m;
+      for (var li = 0; li < liste.length; li++) {
+        var j = liste[li], X = src[2 * j], Y = src[2 * j + 1];
+        a = [R[0] * X + R[1] * Y, R[3] * X + R[4] * Y, R[6] * X + R[7] * Y];
+        var P = [a[0] + t[0], a[1] + t[1], a[2] + t[2]], z = -P[2];
+        if (!(z > 1e-3)) continue;
+        var rx = dst[2 * j] - P[0] / z, ry = dst[2 * j + 1] - P[1] / z, e = Math.hypot(rx, ry), w = e <= huber ? 1 : huber / e;
+        q += rx * rx + ry * ry; nq++;
+        var d0 = [1 / z, 0, P[0] / (z * z)], d1 = [0, 1 / z, P[1] / (z * z)];
+        // dP/domega = -[a]x = [[0, a2, -a1], [-a2, 0, a0], [a1, -a0, 0]] (Spalten omega0..2), dP/ddelta = I
+        J0[0] = d0[1] * -a[2] + d0[2] * a[1]; J0[1] = d0[0] * a[2] + d0[2] * -a[0]; J0[2] = d0[0] * -a[1] + d0[1] * a[0];
+        J1[0] = d1[1] * -a[2] + d1[2] * a[1]; J1[1] = d1[0] * a[2] + d1[2] * -a[0]; J1[2] = d1[0] * -a[1] + d1[1] * a[0];
+        J0[3] = d0[0]; J0[4] = d0[1]; J0[5] = d0[2]; J1[3] = d1[0]; J1[4] = d1[1]; J1[5] = d1[2];
+        for (k = 0; k < 6; k++) { b[k] += w * (J0[k] * rx + J1[k] * ry); for (m = 0; m < 6; m++) H[k * 6 + m] += w * (J0[k] * J0[m] + J1[k] * J1[m]); }
+      }
+      if (nq < 6) return null;
+      rms = Math.sqrt(q / nq);
+      if (g) {
+        var n = [R[2], R[5], R[8]], rg = [wg * (g[0] - n[0]), wg * (g[1] - n[1]), wg * (g[2] - n[2])];
+        // dn/domega = -[n]x
+        var Jg = [[0, wg * n[2], -wg * n[1]], [-wg * n[2], 0, wg * n[0]], [wg * n[1], -wg * n[0], 0]];
+        for (var c = 0; c < 3; c++) for (k = 0; k < 3; k++) { b[k] += Jg[c][k] * rg[c]; for (m = 0; m < 3; m++) H[k * 6 + m] += Jg[c][k] * Jg[c][m]; }
+      }
+      for (k = 0; k < 6; k++) H[k * 7] += H[k * 7] * 1e-6 + 1e-12;
+      var D = vfGyFlussLoesenN(H, b, 6);
+      if (!D) return null;
+      var wx = D[0], wy = D[1], wz = D[2], th = Math.hypot(wx, wy, wz);
+      if (th > 1e-12) {
+        var ux = wx / th, uy = wy / th, uz = wz / th, cs = Math.cos(th), sn = Math.sin(th), C1 = 1 - cs;
+        var Q = [cs + ux * ux * C1, ux * uy * C1 - uz * sn, ux * uz * C1 + uy * sn, uy * ux * C1 + uz * sn, cs + uy * uy * C1, uy * uz * C1 - ux * sn, uz * ux * C1 - uy * sn, uz * uy * C1 + ux * sn, cs + uz * uz * C1];
+        var N2 = new Array(9);
+        for (var r = 0; r < 3; r++) for (c = 0; c < 3; c++) N2[r * 3 + c] = Q[r * 3] * R[c] + Q[r * 3 + 1] * R[3 + c] + Q[r * 3 + 2] * R[6 + c];
+        R = N2;
+      }
+      t = [t[0] + D[3], t[1] + D[4], t[2] + D[5]];
+      // Spalten orthonormal halten
+      var c0 = [R[0], R[3], R[6]], c1 = [R[1], R[4], R[7]], l0 = Math.hypot(c0[0], c0[1], c0[2]);
+      c0 = [c0[0] / l0, c0[1] / l0, c0[2] / l0];
+      var dd = c0[0] * c1[0] + c0[1] * c1[1] + c0[2] * c1[2]; c1 = [c1[0] - dd * c0[0], c1[1] - dd * c0[1], c1[2] - dd * c0[2]];
+      var l1 = Math.hypot(c1[0], c1[1], c1[2]); c1 = [c1[0] / l1, c1[1] / l1, c1[2] / l1];
+      var c2 = [c0[1] * c1[2] - c0[2] * c1[1], c0[2] * c1[0] - c0[0] * c1[2], c0[0] * c1[1] - c0[1] * c1[0]];
+      R = [c0[0], c1[0], c2[0], c0[1], c1[1], c2[1], c0[2], c1[2], c2[2]];
+      if (th < 1e-7 && Math.hypot(D[3], D[4], D[5]) < 0.01) break;
+    }
+    return { M: [R[0], R[3], R[6], 0, R[1], R[4], R[7], 0, R[2], R[5], R[8], 0, t[0], t[1], t[2], 1], rms: rms };
+  }
   // Bildpunkt (normiert) -> Bodenpunkt [X, Y, Abstand] mit der Lage M (Kamera <- Boden); null, wenn nicht auf dem Boden.
   function vfGyFlussRueck(M, x, y) {
     var r1 = [M[0], M[1], M[2]], r2 = [M[4], M[5], M[6]], r3 = [M[8], M[9], M[10]], t = [M[12], M[13], M[14]];
@@ -253,8 +324,16 @@
     var E = vfGyFlussH(src, dst, m, 2.0 / K.f, 70, S.seed);
     r.verfolgt = m; r.ms = Date.now() - t0;
     if (!E || E.inl < 12) { S.punkte = bleib; r.anz = m; r.inl = E ? E.inl : 0; return r; }
-    var M = vfGyFlussPose(E.H);
-    if (!M || !(M[14] < -50)) { S.punkte = bleib; r.anz = m; r.inl = E.inl; return r; }
+    // v1.7.66: Vorhersage (vorige Lage, mit dem Kreisel gedreht: Punkte p' = R^T p) und von dort verfeinern.
+    var V = S.pose.slice();
+    if (R) {
+      var RT = [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]], sp = [[V[0], V[1], V[2]], [V[4], V[5], V[6]], [V[8], V[9], V[10]], [V[12], V[13], V[14]]];
+      for (var s = 0; s < 4; s++) { var u = sp[s]; for (var z2 = 0; z2 < 3; z2++) V[s * 4 + z2] = RT[z2 * 3] * u[0] + RT[z2 * 3 + 1] * u[1] + RT[z2 * 3 + 2] * u[2]; }
+    }
+    var G = vfGyFlussVerfeinern(V, src, dst, E.liste, d.grav || null, 0.065 * Math.sqrt(E.liste.length), 8, 2.5 / K.f);
+    r.ms = Date.now() - t0;
+    if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) { S.punkte = bleib; r.anz = m; r.inl = E.inl; return r; }
+    var M = G.M;
     S.pose = M;
     S.punkte = E.liste.map(function (j) { return bleib[j]; });
     if (S.punkte.length < 100) vfGyFlussNachfuellen(S, P, K, 150);
@@ -265,7 +344,7 @@
   function vfGyFlussWorker(mk) {
     try {
       const fns = [vfGyFlussGrau, vfGyFlussPyr, vfGyFlussEcken, vfGyFlussLK, vfGyFlussLoesen8, vfGyFlussDLT, vfGyFlussAbb, vfGyFlussH,
-        vfGyFlussPose, vfGyFlussRueck, vfGyFlussNachfuellen, vfGyFlussSchritt];
+        vfGyFlussPose, vfGyFlussRueck, vfGyFlussNachfuellen, vfGyFlussSchritt, vfGyFlussLoesenN, vfGyFlussVerfeinern];
       const code = fns.map((f) => f.toString()).join('\n') + '\nvar S = {};\nonmessage = function (e) { var r;\n'
         + '  try { r = vfGyFlussSchritt(S, e.data); } catch (err) { r = { n: e.data.n, t: e.data.t, ok: false, fehler: String(err) }; }\n'
         + '  postMessage(r); };\n';
@@ -284,36 +363,54 @@
     const f = (w / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
     if (!mk.fcnv) { mk.fcnv = document.createElement('canvas'); mk.fctx = mk.fcnv.getContext('2d', { willReadFrequently: true }); }
     if (mk.fcnv.width !== w || mk.fcnv.height !== h) { mk.fcnv.width = w; mk.fcnv.height = h; }
-    try { vfMkHgLaden(VF.gl, mk, 1 - (mk.hgZeig || 0)); mk.hgWartend = 1 - (mk.hgZeig || 0); } catch (e) { mk.hgWartend = undefined; }
+    // v1.7.66: das Kamerabild wird nicht mehr bis zur Antwort festgehalten (Bildrate des Workers, und der Wechsel
+    // zwischen festgehaltenem und neuestem Bild liess es zucken) - gezeigt wird immer das neueste, die Lage folgt dem Kreisel.
     mk.fctx.drawImage(v, 0, 0, w, h);
     const bild = mk.fctx.getImageData(0, 0, w, h);
     let art = 'bild', pose = null;
     if (mk.flussStart) { art = 'start'; pose = mk.flussStart; mk.flussStart = null; }
     const dreh = (art === 'bild' && mk.tGesendet && vfMkGyroLive(jetzt)) ? vfMkGyroDreh(mk.tGesendet, jetzt) : null;
+    // Bodennormale im Kamerasystem aus dem Lagesensor, zum Zeitpunkt des Bildes (Anker gegen das Kippen).
+    const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
+    let grav = null;
+    if (o) { const C = vfGyDreh(o.a, o.b, o.g, vfMkBildWinkel()); grav = [C[6], C[7], C[8]]; }
     mk.tGesendet = jetzt; mk.gesendetAt = jetzt; mk.wartet = true;
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 });
     S.bilder++;
-    mk.worker.postMessage({ art, n: ++mk.n, t: jetzt, w, h, f, pose, dreh, buf: bild.data.buffer }, [bild.data.buffer]);
+    mk.worker.postMessage({ art, n: ++mk.n, t: jetzt, w, h, f, pose, dreh, grav, buf: bild.data.buffer }, [bild.data.buffer]);
   }
   function vfGyFlussAntwort(mk, r) {
     mk.wartet = false;
-    vfMkHgUmschalten(mk);   // das ausgewertete Bild wird gezeigt
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 }), jetzt = performance.now();
     S.inl = r.inl || 0; S.anz = r.anz || 0; S.ms = r.ms || 0;
     if (r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Gyro-AR Boden: ' + r.fehler, 'warn'); }
     if (r.ok && r.pose) {
       S.ok++;
-      mk.vpose = vfGyGlaetten(mk.vposeAt && jetzt - mk.vposeAt < 300 ? mk.vpose : null, r.pose);
-      mk.vposeAt = jetzt; mk.vposeT = r.t; mk.hgSync = true; mk.verlorenSeit = 0;
+      // Die Lage gehoert zum Bild von r.t; mit dem Kreisel bis jetzt weiterdrehen und in die angezeigte Lage mischen.
+      const L = VF_GY_VERZUG_MS, live = vfMkGyroLive(jetzt);
+      const ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
+      mk.anz = vfGyMischen(mk.anz, ziel);
+      mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.verlorenSeit = 0;
       return;
     }
-    // Verloren: das neueste Bild zeigen (Lage per Kreisel); nach 0,6 s mit der weitergedrehten Lage neu anfangen.
-    mk.hgSync = false;
+    // Verloren: die angezeigte Lage laeuft mit dem Kreisel weiter; nach 0,6 s mit ihr neu anfangen.
     if (!mk.verlorenSeit) mk.verlorenSeit = jetzt;
-    if (mk.vpose && jetzt - mk.verlorenSeit > 600 && !mk.flussStart) {
-      mk.flussStart = vfMkGyroLive(jetzt) ? vfMkGyroVor(mk.vpose, mk.vposeT, jetzt) : mk.vpose;
+    if (mk.anz && jetzt - mk.verlorenSeit > 600 && !mk.flussStart) {
+      mk.flussStart = mk.anz.slice();
       mk.verlorenSeit = jetzt;
     }
+  }
+  // Neue Bodenlage in die angezeigte mischen: kleine Unterschiede (Rauschen) zu 30 %, mittlere (Gehen, ~1 cm, ~1 Grad)
+  // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach.
+  function vfGyMischen(alt, neu) {
+    if (!alt) return neu.slice();
+    const dt = Math.hypot(neu[12] - alt[12], neu[13] - alt[13], neu[14] - alt[14]);
+    const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
+    const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
+    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.7 : 0.3;
+    const o = alt.map((x, i) => x + (neu[i] - x) * a);
+    vfMkOrtho(o);
+    return o;
   }
   // Leichte Glaettung: in Ruhe (unter ~1,5 mm und 0,15 Grad) ein Drittel je Bild gegen das Rauschen, bei Bewegung sofort.
   function vfGyGlaetten(alt, neu) {

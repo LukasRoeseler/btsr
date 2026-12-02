@@ -7546,6 +7546,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Gyro-AR (WIP) ruhiger: Die Strecke kippt nicht mehr um (wie ein Kippbild), zuckt nicht mehr und wackelt deutlich weniger. Die Lage wird jetzt von der vorigen aus fortgeschrieben und an den Bodenpunkten verfeinert, die Schwerkraft aus dem Lagesensor h&#228;lt die Neigung fest. Das Kamerabild l&#228;uft immer mit voller Bildrate, die Strecke dreht zwischen den Bodenmessungen mit dem Kreisel mit, und neue Messungen werden weich eingemischt. Die Kn&#246;pfe Platzieren (Stecknadel), Handyh&#246;he und Ma&#223;stab sitzen jetzt oben in der Knopfleiste und verschwinden mit &#8222;Kn&#246;pfe ausblenden&#8220;.</li>
         <li>Neu im Streckeneditor: der Deko-Editor (WIP, Knopf &#8222;Deko&#8220; neben &#8222;Sektoren&#8220;). W&#228;hle Startampel, Mauer, Flutlicht oder Trib&#252;ne und tippe auf die Karte, um sie neben die gebaute Strecke zu stellen. Ein Objekt antippen w&#228;hlt es aus; dann setzt ein Tipp auf die Karte es dorthin, die Pfeile drehen es in 15-Grad-Schritten (Q/E), &#8222;L&#246;schen&#8220; entfernt es. Auf Fahrbahn und Randstein l&#228;sst sich nichts stellen; die Startampel rastet quer &#252;ber der Fahrbahn ein, Trib&#252;nen und Flutlichter schauen zur Strecke. Beim virtuellen Fahren stehen die Objekte in 3D an der Strecke, und Autos prallen an Mauer, Ampelpfosten, Mastfu&#223; und Trib&#252;ne ab (frontal fast bis zum Stillstand, streifend kaum gebremst). Die Deko geh&#246;rt zur Strecke und wird beim Speichern der Strecke mitgespeichert.</li>
         <li>Gyro-AR (WIP) wackelt nicht mehr: Die Strecke haftet jetzt am Boden im Kamerabild. Beim Platzieren sucht die App markante Punkte auf dem Boden und verfolgt sie in jedem Bild; daraus berechnet sie, wo die Kamera steht. Gezeigt wird genau das Bild, das ausgewertet wurde, deshalb l&#228;uft die Strecke dem Bild nicht mehr voraus oder hinterher. Du kannst damit auch umhergehen, solange der Boden Muster hat (Teppich, Holz, Fugen). Auf glattem einfarbigem Boden h&#228;lt der Kreisel die Strecke kurz, danach wieder nur der Lagesensor. Unten links zeigt eine Zeile, woher die Lage gerade kommt und wie viele Bodenpunkte passen.</li>
         <li>Virtuelles Fahren (aus PR 24 von gnen54): Die Autos haben jetzt ihre echte 1:50-Gr&#246;&#223;e aus den Ma&#223;en des jeweiligen Modells (vorher war jedes Auto pauschal gut 10 cm lang); Kollision, Randstein und Kameras rechnen mit diesen Ma&#223;en. Die T&#246;rnerschleifen haben ihre echte Bahnbreite (280 bzw. 268 mm). Neu ist die T&#246;rnerschleife V3 als dritte Rollrennstrecke mit Startaufstellung, Boxen, Pfeil und gestrichelter Ein- und Ausfahrt; die T&#246;rnerschleife 2.0 bekommt dieselben Markierungen. Vor der Boxeneinfahrt der Rollrennstrecken steht &#8222;PIT&#8220; auf der Fahrbahn.</li>
@@ -18472,7 +18473,7 @@
     "Handyhöhe": "Phone height",
     "Lagesensor startet …": "Motion sensor starting …",
     "Dieses Gerät liefert keine Lagedaten. Gyro-AR braucht einen Lagesensor (Handy oder Tablet).": "This device gives no orientation data. Gyro AR needs a motion sensor (phone or tablet).",
-    "Handy schräg auf den Boden richten und „Hier platzieren“ tippen. Start/Ziel liegt in der Bildmitte.": "Point the phone down at the floor at an angle and tap “Place here”. Start/finish is in the middle of the picture.",
+    "Handy schräg auf den Boden richten und oben die Stecknadel („Hier platzieren“) tippen. Start/Ziel liegt in der Bildmitte.": "Point the phone down at the floor at an angle and tap the pin at the top (“Place here”). Start/finish is in the middle of the picture.",
     "Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.": "The track stays put while you turn the phone. If you walk around, it moves with you: then tap “Place again”.",
     "Virtuelle Garage: Zwei AR-Knöpfe nebeneinander, „AR mit Marker“ (wie bisher mit dem ausgedruckten Marker) und neu „Gyro-AR“ (WIP): AR ohne Marker und ohne ARCore, in der App und im Browser. Handy schräg auf den Boden richten und „Hier platzieren“ tippen; Start/Ziel liegt dann dort, wo die Bildmitte den Boden trifft, und die Strecke führt von dir weg. Beim Drehen und Neigen des Handys bleibt sie liegen. Verfolgt wird nur die Drehung, nicht die Bewegung: gehst du umher, wandert die Strecke mit, dann „Neu platzieren“. „Handyhöhe“ (40 bis 160 cm) stellt ein, wie hoch du das Handy hältst, „Maßstab“ wie bei der Marker-AR. Wo Chrome AR mit ARCore anbietet, gibt es dafür einen dritten Knopf „AR mit ARCore“.": "Virtual garage: two AR buttons side by side, “AR with Marker” (as before, with the printed marker) and the new “Gyro AR” (WIP): AR without a marker and without ARCore, in the app and in the browser. Point the phone down at the floor at an angle and tap “Place here”; start/finish then lies where the middle of the picture meets the floor, and the track leads away from you. It stays put while you turn and tilt the phone. Only rotation is tracked, not movement: if you walk around, the track moves with you, then tap “Place again”. “Phone height” (40 to 160 cm) sets how high you hold the phone, “Scale” works as in marker AR. Where Chrome offers AR with ARCore, a third button “AR with ARCore” starts it.",
     "Virtuelles Fahren (aus PR 24 von gnen54): Die Autos haben jetzt ihre echte 1:50-Größe aus den Maßen des jeweiligen Modells (vorher war jedes Auto pauschal gut 10 cm lang); Kollision, Randstein und Kameras rechnen mit diesen Maßen. Die Törnerschleifen haben ihre echte Bahnbreite (280 bzw. 268 mm). Neu ist die Törnerschleife V3 als dritte Rollrennstrecke mit Startaufstellung, Boxen, Pfeil und gestrichelter Ein- und Ausfahrt; die Törnerschleife 2.0 bekommt dieselben Markierungen. Vor der Boxeneinfahrt der Rollrennstrecken steht „PIT“ auf der Fahrbahn.": "Virtual driving (from PR 24 by gnen54): cars now have their real 1:50 size from the dimensions of each model (before, every car was a flat 10 cm or so long); collision, kerbs and cameras use these dimensions. The Törner loops have their real track width (280 and 268 mm). New: Törnerschleife V3 as a third roll racing track with starting grid, pit boxes, arrow and dashed pit entry and exit; Törnerschleife 2.0 gets the same markings. “PIT” is painted on the road before the pit entry of the roll racing tracks.",
@@ -18497,6 +18498,7 @@
     "{n} Objekte": "{n} objects",
     "Nicht auf die Fahrbahn": "Not on the road",
     "Neu im Streckeneditor: der Deko-Editor (WIP, Knopf „Deko“ neben „Sektoren“). Wähle Startampel, Mauer, Flutlicht oder Tribüne und tippe auf die Karte, um sie neben die gebaute Strecke zu stellen. Ein Objekt antippen wählt es aus; dann setzt ein Tipp auf die Karte es dorthin, die Pfeile drehen es in 15-Grad-Schritten (Q/E), „Löschen“ entfernt es. Auf Fahrbahn und Randstein lässt sich nichts stellen; die Startampel rastet quer über der Fahrbahn ein, Tribünen und Flutlichter schauen zur Strecke. Beim virtuellen Fahren stehen die Objekte in 3D an der Strecke, und Autos prallen an Mauer, Ampelpfosten, Mastfuß und Tribüne ab (frontal fast bis zum Stillstand, streifend kaum gebremst). Die Deko gehört zur Strecke und wird beim Speichern der Strecke mitgespeichert.": "New in the track editor: the deco editor (WIP, button “Deco” next to “Sectors”). Choose start lights, wall, floodlight or grandstand and tap the map to place it next to the built track. Tapping an object selects it; then a tap on the map moves it there, the arrows rotate it in 15 degree steps (Q/E), “Delete” removes it. Nothing can be placed on the road or kerbs; the start light gantry snaps across the road, grandstands and floodlights face the track. In virtual driving the objects stand along the track in 3D, and cars bounce off walls, gantry posts, mast bases and grandstands (head-on almost to a standstill, glancing blows barely slow you down). The deco belongs to the track and is saved with it.",
+    "Gyro-AR (WIP) ruhiger: Die Strecke kippt nicht mehr um (wie ein Kippbild), zuckt nicht mehr und wackelt deutlich weniger. Die Lage wird jetzt von der vorigen aus fortgeschrieben und an den Bodenpunkten verfeinert, die Schwerkraft aus dem Lagesensor hält die Neigung fest. Das Kamerabild läuft immer mit voller Bildrate, die Strecke dreht zwischen den Bodenmessungen mit dem Kreisel mit, und neue Messungen werden weich eingemischt. Die Knöpfe Platzieren (Stecknadel), Handyhöhe und Maßstab sitzen jetzt oben in der Knopfleiste und verschwinden mit „Knöpfe ausblenden“.": "Gyro AR (WIP) steadier: the track no longer flips over (like a Necker cube), no longer jerks and wobbles much less. The pose is now continued from the previous one and refined on the floor points, and gravity from the motion sensor holds the tilt. The camera picture always runs at full frame rate, the track turns with the gyroscope between floor measurements, and new measurements are blended in smoothly. The buttons Place (pin), Phone height and Scale now sit in the top button bar and disappear with “Hide buttons”.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21403,7 +21405,7 @@
     "Handyhöhe": "Altura del móvil",
     "Lagesensor startet …": "Iniciando sensor de orientación …",
     "Dieses Gerät liefert keine Lagedaten. Gyro-AR braucht einen Lagesensor (Handy oder Tablet).": "Este dispositivo no da datos de orientación. La RA giroscópica necesita un sensor de movimiento (móvil o tableta).",
-    "Handy schräg auf den Boden richten und „Hier platzieren“ tippen. Start/Ziel liegt in der Bildmitte.": "Apunta el móvil inclinado hacia el suelo y toca «Colocar aquí». La salida/meta está en el centro de la imagen.",
+    "Handy schräg auf den Boden richten und oben die Stecknadel („Hier platzieren“) tippen. Start/Ziel liegt in der Bildmitte.": "Apunta el móvil inclinado hacia el suelo y toca la chincheta de arriba («Colocar aquí»). La salida/meta está en el centro de la imagen.",
     "Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.": "La pista se queda quieta al girar el móvil. Si caminas, se mueve contigo: entonces toca «Colocar de nuevo».",
     "Fahrbahn (gebaute Bahn)": "Superficie (pista construida)",
     "Fahrbahn (Törnerringe)": "Superficie (anillos Törner)",
@@ -54698,19 +54700,30 @@
     const sch = VF.schicht, mk = VF.marker;
     if (!sch || !mk || !mk.gyro) return;
     if (!sch.querySelector('.vf-ar-hinweis')) { const h = document.createElement('div'); h.className = 'vf-ar-hinweis'; sch.appendChild(h); }
-    if (sch.querySelector('.vf-mk-leiste')) return;
-    const leiste = document.createElement('div'); leiste.className = 'vf-mk-leiste vf-gy-leiste';
-    const pl = document.createElement('button'); pl.type = 'button'; pl.className = 'vf-gy-platz';
-    const ho = document.createElement('button'); ho.type = 'button'; ho.className = 'vf-gy-hoehe';
-    const ms = document.createElement('button'); ms.type = 'button'; ms.className = 'vf-mk-massstab';
+    if (sch.querySelector('.vf-gy-platz')) return;
+    // v1.7.66 BESTELLT: "die Platzierungs und Scale Knoepfe oben bei den anderen einordnen, sodass ich sie auch
+    // ausblenden kann" - als Bildknoepfe in der Knopfleiste oben (vor Beenden); "Knoepfe ausblenden" blendet sie mit aus.
+    const kn = sch.querySelector('.vf-knoepfe'), vor = kn && kn.querySelector('[data-vf="zu"]');
+    const knopf = (klasse) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vf-ikon vf-gy-knopf ' + klasse; return b; };
+    const pl = knopf('vf-gy-platz'), ho = knopf('vf-gy-hoehe'), ms = knopf('vf-mk-massstab');
+    const svg = (inhalt) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inhalt + '</svg>';
+    const schrift = (s, gr, x) => '<text x="' + (x || 12) + '" y="' + (12 + gr * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + gr + '" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">' + s + '</text>';
     const texte = () => {
-      pl.textContent = mk.platz ? t('Neu platzieren') : t('Hier platzieren');
-      ho.textContent = t('Handyhöhe') + ' ' + vfGyHoehe() + ' cm';
-      ms.textContent = t('Maßstab') + ' 1:' + Math.round(1 / vfMkMassstab());
+      const ti = mk.platz ? t('Neu platzieren') : t('Hier platzieren');
+      // Stecknadel; platziert mit Kreispfeil (neu setzen)
+      pl.innerHTML = svg('<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="2"/>'
+        + (mk.platz ? '<path d="M9.5 9.5a2.5 2.5 0 1 1 1 2" fill="none" stroke="currentColor" stroke-width="1.8"/>' : '<circle cx="12" cy="10" r="2.2" fill="currentColor"/>'));
+      pl.title = ti; pl.setAttribute('aria-label', ti); pl.setAttribute('aria-pressed', mk.platz ? 'true' : 'false');
+      const th = t('Handyhöhe') + ' ' + vfGyHoehe() + ' cm';
+      ho.innerHTML = svg('<path d="M2.5 3v18M0.5 5l2-2 2 2M0.5 19l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.6"/>' + schrift(vfGyHoehe(), 11, 14.5));
+      ho.title = th; ho.setAttribute('aria-label', th);
+      const tm = t('Maßstab') + ' 1:' + Math.round(1 / vfMkMassstab());
+      ms.innerHTML = svg(schrift('1:' + Math.round(1 / vfMkMassstab()), 13));
+      ms.title = tm; ms.setAttribute('aria-label', tm);
     };
     pl.onclick = (e) => {
       e.stopPropagation();
-      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.hgSync = false; }
+      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.anz = null; }
       else if (mk.vorschau) { mk.platz = Object.assign({}, mk.vorschau); mk.platzT = performance.now(); mk.flussGesetzt = false; }
       texte();
     };
@@ -54721,7 +54734,7 @@
       // Der Bodenpunkt liegt auf demselben Blickstrahl, nur tiefer bzw. hoeher: alles mit neu/alt strecken.
       if (mk.platz) { const f = neu / alt; mk.platz.x *= f; mk.platz.y *= f; mk.platz.h = neu * 10; }
       // v1.7.62: mit Bodenverfolgung die Kamera im selben Verhaeltnis hoeher/tiefer setzen und neu anfangen.
-      if (mk.vpose) { const f = neu / alt, q = mk.vpose.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.vpose = q; mk.flussStart = q; }
+      if (mk.anz) { const f = neu / alt, q = mk.anz.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.anz = q; mk.flussStart = q.slice(); }
       texte();
     };
     ms.onclick = (e) => {
@@ -54731,8 +54744,8 @@
       texte();
     };
     texte();
-    leiste.appendChild(pl); leiste.appendChild(ho); leiste.appendChild(ms);
-    sch.appendChild(leiste);
+    if (kn) { for (const b of [pl, ho, ms]) kn.insertBefore(b, vor || null); }
+    else { const leiste = document.createElement('div'); leiste.className = 'vf-mk-leiste vf-gy-leiste'; leiste.append(pl, ho, ms); sch.appendChild(leiste); }
   }
   // v1.7.62 (WIP): eine Zeile zur Bodenverfolgung (Punkte passend/verfolgt, Rechenzeit, Quelle der Lage).
   function vfGyDiagnose(mk, jetzt) {
@@ -54742,7 +54755,7 @@
     let d = sch.querySelector('.vf-mk-diag');
     if (!d) { d = document.createElement('div'); d.className = 'vf-mk-diag'; sch.appendChild(d); }
     const S = mk.fstat || {};
-    const quelle = !mk.platz ? t('Lagesensor') : (mk.vpose && mk.hgSync && jetzt - mk.vposeAt < 500) ? t('Boden') : (mk.vpose && jetzt - mk.vposeAt < 5000) ? t('Kreisel') : t('Lagesensor');
+    const quelle = !mk.platz ? t('Lagesensor') : (mk.vpose && jetzt - mk.vposeAt < 500) ? t('Boden') : mk.anz ? t('Kreisel') : t('Lagesensor');
     d.textContent = t('Lage') + ': ' + quelle + (mk.worker ? ' · ' + t('Boden') + ' ' + (S.inl || 0) + '/' + (S.anz || 0) + ' ' + t('Punkte') + ' · ' + (S.ms || 0) + ' ms' : '')
       + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
   }
@@ -54754,7 +54767,7 @@
     if (hin) {
       let text = '';
       if (!live) text = jetzt - mk.t0 > 3000 ? t('Dieses Gerät liefert keine Lagedaten. Gyro-AR braucht einen Lagesensor (Handy oder Tablet).') : t('Lagesensor startet …');
-      else if (!mk.platz) text = t('Handy schräg auf den Boden richten und „Hier platzieren“ tippen. Start/Ziel liegt in der Bildmitte.');
+      else if (!mk.platz) text = t('Handy schräg auf den Boden richten und oben die Stecknadel („Hier platzieren“) tippen. Start/Ziel liegt in der Bildmitte.');
       else if (mk.worker && mk.verlorenSeit && jetzt - mk.verlorenSeit > 800 && jetzt - mk.platzT > 1500) text = t('Boden nicht erkannt: mehr Muster ins Bild (Teppich, Holz, Fugen) oder langsamer bewegen.');
       else if (jetzt - mk.platzT < 6000) text = mk.worker ? t('Die Strecke haftet am Boden, solange die Kamera Muster auf dem Boden sieht. Du kannst auch umhergehen.') : t('Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.');
       hin.hidden = !text;
@@ -54775,10 +54788,13 @@
     // Aussetzern die letzte Lage mit dem Kreisel weitergedreht, erst nach 5 s wieder nur der Lagesensor.
     let pose = null;
     if (mk.platz && mk.worker) {
-      if (!mk.flussGesetzt) { mk.flussStart = vfGyPose(C, p); mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; }
+      if (!mk.flussGesetzt) { const s0 = vfGyPose(C, p); mk.flussStart = s0; mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; mk.anz = s0.slice(); mk.anzT = jetzt; }
+      // v1.7.66: die angezeigte Lage dreht je Bild mit dem Kreisel weiter (fluessig, auch zwischen den Bodenmessungen);
+      // die Bodenverfolgung korrigiert sie weich (vfGyMischen). Ohne Kreisel bleibt sie bis zur naechsten Messung stehen.
+      if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT && vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
+      mk.anzT = jetzt;
       vfGyFlussTakt(mk, jetzt);
-      if (mk.vpose && mk.hgSync && jetzt - mk.vposeAt < 500) pose = mk.vpose;
-      else if (mk.vpose && jetzt - mk.vposeAt < 5000 && vfMkGyroLive(jetzt)) pose = vfMkGyroVor(mk.vpose, mk.vposeT, jetzt);
+      pose = mk.anz;
     }
     if (!pose) pose = vfGyPose(C, p);
     vfGyDiagnose(mk, jetzt);
@@ -54986,6 +55002,77 @@
     var r3 = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
     return [r1[0], r1[1], r1[2], 0, r2[0], r2[1], r2[2], 0, r3[0], r3[1], r3[2], 0, t[0], t[1], t[2], 1];
   }
+  // v1.7.66 GEMELDET: "AR Gyro Modus: Zuckt, wackelt, kippt (wie im Kippbild) noch stark." Die Lage kam aus der Zerlegung
+  // der Homographie: bei ungünstig verteilten Bodenpunkten gibt es zwei fast gleich gute Neigungen (wie beim Marker), und
+  // die Schaetzung sprang zwischen ihnen. Jetzt wird die Lage von der VORHERSAGE aus (vorige Lage plus Kreisel) per
+  // Gauss-Newton verfeinert (Huber-Gewichte gegen Ausreisser), und die Bodennormale aus dem Lagesensor zieht die Neigung
+  // schwach zu sich - die gespiegelte Loesung ist so nicht mehr erreichbar.
+  function vfGyFlussLoesenN(A, b, n) {
+    var M = new Float64Array(n * (n + 1)), i, j, k, w = n + 1;
+    for (i = 0; i < n; i++) { for (j = 0; j < n; j++) M[i * w + j] = A[i * n + j]; M[i * w + n] = b[i]; }
+    for (k = 0; k < n; k++) {
+      var p = k, mx = Math.abs(M[k * w + k]);
+      for (i = k + 1; i < n; i++) if (Math.abs(M[i * w + k]) > mx) { mx = Math.abs(M[i * w + k]); p = i; }
+      if (mx < 1e-18) return null;
+      if (p !== k) for (j = 0; j <= n; j++) { var tt = M[k * w + j]; M[k * w + j] = M[p * w + j]; M[p * w + j] = tt; }
+      for (i = k + 1; i < n; i++) { var f = M[i * w + k] / M[k * w + k]; for (j = k; j <= n; j++) M[i * w + j] -= f * M[k * w + j]; }
+    }
+    var x = new Float64Array(n);
+    for (i = n - 1; i >= 0; i--) { var s = M[i * w + n]; for (j = i + 1; j < n; j++) s -= M[i * w + j] * x[j]; x[i] = s / M[i * w + i]; }
+    return x;
+  }
+  // M: Startlage (Kamera <- Boden, spaltenweise); src/dst wie bei vfGyFlussH, liste = Indizes; g = Bodennormale im
+  // Kamerasystem (Lagesensor) oder null; wg = Gewicht des Ankers; huber in normierten Bildeinheiten.
+  // Rueckgabe { M, rms } (rms: mittlere Abweichung der Punkte, normiert) oder null.
+  function vfGyFlussVerfeinern(M, src, dst, liste, g, wg, iter, huber) {
+    var R = [M[0], M[4], M[8], M[1], M[5], M[9], M[2], M[6], M[10]], t = [M[12], M[13], M[14]], rms = 0;
+    for (var it = 0; it < iter; it++) {
+      var H = new Float64Array(36), b = new Float64Array(6), q = 0, nq = 0, J0 = new Float64Array(6), J1 = new Float64Array(6), a, k, m;
+      for (var li = 0; li < liste.length; li++) {
+        var j = liste[li], X = src[2 * j], Y = src[2 * j + 1];
+        a = [R[0] * X + R[1] * Y, R[3] * X + R[4] * Y, R[6] * X + R[7] * Y];
+        var P = [a[0] + t[0], a[1] + t[1], a[2] + t[2]], z = -P[2];
+        if (!(z > 1e-3)) continue;
+        var rx = dst[2 * j] - P[0] / z, ry = dst[2 * j + 1] - P[1] / z, e = Math.hypot(rx, ry), w = e <= huber ? 1 : huber / e;
+        q += rx * rx + ry * ry; nq++;
+        var d0 = [1 / z, 0, P[0] / (z * z)], d1 = [0, 1 / z, P[1] / (z * z)];
+        // dP/domega = -[a]x = [[0, a2, -a1], [-a2, 0, a0], [a1, -a0, 0]] (Spalten omega0..2), dP/ddelta = I
+        J0[0] = d0[1] * -a[2] + d0[2] * a[1]; J0[1] = d0[0] * a[2] + d0[2] * -a[0]; J0[2] = d0[0] * -a[1] + d0[1] * a[0];
+        J1[0] = d1[1] * -a[2] + d1[2] * a[1]; J1[1] = d1[0] * a[2] + d1[2] * -a[0]; J1[2] = d1[0] * -a[1] + d1[1] * a[0];
+        J0[3] = d0[0]; J0[4] = d0[1]; J0[5] = d0[2]; J1[3] = d1[0]; J1[4] = d1[1]; J1[5] = d1[2];
+        for (k = 0; k < 6; k++) { b[k] += w * (J0[k] * rx + J1[k] * ry); for (m = 0; m < 6; m++) H[k * 6 + m] += w * (J0[k] * J0[m] + J1[k] * J1[m]); }
+      }
+      if (nq < 6) return null;
+      rms = Math.sqrt(q / nq);
+      if (g) {
+        var n = [R[2], R[5], R[8]], rg = [wg * (g[0] - n[0]), wg * (g[1] - n[1]), wg * (g[2] - n[2])];
+        // dn/domega = -[n]x
+        var Jg = [[0, wg * n[2], -wg * n[1]], [-wg * n[2], 0, wg * n[0]], [wg * n[1], -wg * n[0], 0]];
+        for (var c = 0; c < 3; c++) for (k = 0; k < 3; k++) { b[k] += Jg[c][k] * rg[c]; for (m = 0; m < 3; m++) H[k * 6 + m] += Jg[c][k] * Jg[c][m]; }
+      }
+      for (k = 0; k < 6; k++) H[k * 7] += H[k * 7] * 1e-6 + 1e-12;
+      var D = vfGyFlussLoesenN(H, b, 6);
+      if (!D) return null;
+      var wx = D[0], wy = D[1], wz = D[2], th = Math.hypot(wx, wy, wz);
+      if (th > 1e-12) {
+        var ux = wx / th, uy = wy / th, uz = wz / th, cs = Math.cos(th), sn = Math.sin(th), C1 = 1 - cs;
+        var Q = [cs + ux * ux * C1, ux * uy * C1 - uz * sn, ux * uz * C1 + uy * sn, uy * ux * C1 + uz * sn, cs + uy * uy * C1, uy * uz * C1 - ux * sn, uz * ux * C1 - uy * sn, uz * uy * C1 + ux * sn, cs + uz * uz * C1];
+        var N2 = new Array(9);
+        for (var r = 0; r < 3; r++) for (c = 0; c < 3; c++) N2[r * 3 + c] = Q[r * 3] * R[c] + Q[r * 3 + 1] * R[3 + c] + Q[r * 3 + 2] * R[6 + c];
+        R = N2;
+      }
+      t = [t[0] + D[3], t[1] + D[4], t[2] + D[5]];
+      // Spalten orthonormal halten
+      var c0 = [R[0], R[3], R[6]], c1 = [R[1], R[4], R[7]], l0 = Math.hypot(c0[0], c0[1], c0[2]);
+      c0 = [c0[0] / l0, c0[1] / l0, c0[2] / l0];
+      var dd = c0[0] * c1[0] + c0[1] * c1[1] + c0[2] * c1[2]; c1 = [c1[0] - dd * c0[0], c1[1] - dd * c0[1], c1[2] - dd * c0[2]];
+      var l1 = Math.hypot(c1[0], c1[1], c1[2]); c1 = [c1[0] / l1, c1[1] / l1, c1[2] / l1];
+      var c2 = [c0[1] * c1[2] - c0[2] * c1[1], c0[2] * c1[0] - c0[0] * c1[2], c0[0] * c1[1] - c0[1] * c1[0]];
+      R = [c0[0], c1[0], c2[0], c0[1], c1[1], c2[1], c0[2], c1[2], c2[2]];
+      if (th < 1e-7 && Math.hypot(D[3], D[4], D[5]) < 0.01) break;
+    }
+    return { M: [R[0], R[3], R[6], 0, R[1], R[4], R[7], 0, R[2], R[5], R[8], 0, t[0], t[1], t[2], 1], rms: rms };
+  }
   // Bildpunkt (normiert) -> Bodenpunkt [X, Y, Abstand] mit der Lage M (Kamera <- Boden); null, wenn nicht auf dem Boden.
   function vfGyFlussRueck(M, x, y) {
     var r1 = [M[0], M[1], M[2]], r2 = [M[4], M[5], M[6]], r3 = [M[8], M[9], M[10]], t = [M[12], M[13], M[14]];
@@ -55043,8 +55130,16 @@
     var E = vfGyFlussH(src, dst, m, 2.0 / K.f, 70, S.seed);
     r.verfolgt = m; r.ms = Date.now() - t0;
     if (!E || E.inl < 12) { S.punkte = bleib; r.anz = m; r.inl = E ? E.inl : 0; return r; }
-    var M = vfGyFlussPose(E.H);
-    if (!M || !(M[14] < -50)) { S.punkte = bleib; r.anz = m; r.inl = E.inl; return r; }
+    // v1.7.66: Vorhersage (vorige Lage, mit dem Kreisel gedreht: Punkte p' = R^T p) und von dort verfeinern.
+    var V = S.pose.slice();
+    if (R) {
+      var RT = [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]], sp = [[V[0], V[1], V[2]], [V[4], V[5], V[6]], [V[8], V[9], V[10]], [V[12], V[13], V[14]]];
+      for (var s = 0; s < 4; s++) { var u = sp[s]; for (var z2 = 0; z2 < 3; z2++) V[s * 4 + z2] = RT[z2 * 3] * u[0] + RT[z2 * 3 + 1] * u[1] + RT[z2 * 3 + 2] * u[2]; }
+    }
+    var G = vfGyFlussVerfeinern(V, src, dst, E.liste, d.grav || null, 0.065 * Math.sqrt(E.liste.length), 8, 2.5 / K.f);
+    r.ms = Date.now() - t0;
+    if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) { S.punkte = bleib; r.anz = m; r.inl = E.inl; return r; }
+    var M = G.M;
     S.pose = M;
     S.punkte = E.liste.map(function (j) { return bleib[j]; });
     if (S.punkte.length < 100) vfGyFlussNachfuellen(S, P, K, 150);
@@ -55055,7 +55150,7 @@
   function vfGyFlussWorker(mk) {
     try {
       const fns = [vfGyFlussGrau, vfGyFlussPyr, vfGyFlussEcken, vfGyFlussLK, vfGyFlussLoesen8, vfGyFlussDLT, vfGyFlussAbb, vfGyFlussH,
-        vfGyFlussPose, vfGyFlussRueck, vfGyFlussNachfuellen, vfGyFlussSchritt];
+        vfGyFlussPose, vfGyFlussRueck, vfGyFlussNachfuellen, vfGyFlussSchritt, vfGyFlussLoesenN, vfGyFlussVerfeinern];
       const code = fns.map((f) => f.toString()).join('\n') + '\nvar S = {};\nonmessage = function (e) { var r;\n'
         + '  try { r = vfGyFlussSchritt(S, e.data); } catch (err) { r = { n: e.data.n, t: e.data.t, ok: false, fehler: String(err) }; }\n'
         + '  postMessage(r); };\n';
@@ -55074,36 +55169,54 @@
     const f = (w / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
     if (!mk.fcnv) { mk.fcnv = document.createElement('canvas'); mk.fctx = mk.fcnv.getContext('2d', { willReadFrequently: true }); }
     if (mk.fcnv.width !== w || mk.fcnv.height !== h) { mk.fcnv.width = w; mk.fcnv.height = h; }
-    try { vfMkHgLaden(VF.gl, mk, 1 - (mk.hgZeig || 0)); mk.hgWartend = 1 - (mk.hgZeig || 0); } catch (e) { mk.hgWartend = undefined; }
+    // v1.7.66: das Kamerabild wird nicht mehr bis zur Antwort festgehalten (Bildrate des Workers, und der Wechsel
+    // zwischen festgehaltenem und neuestem Bild liess es zucken) - gezeigt wird immer das neueste, die Lage folgt dem Kreisel.
     mk.fctx.drawImage(v, 0, 0, w, h);
     const bild = mk.fctx.getImageData(0, 0, w, h);
     let art = 'bild', pose = null;
     if (mk.flussStart) { art = 'start'; pose = mk.flussStart; mk.flussStart = null; }
     const dreh = (art === 'bild' && mk.tGesendet && vfMkGyroLive(jetzt)) ? vfMkGyroDreh(mk.tGesendet, jetzt) : null;
+    // Bodennormale im Kamerasystem aus dem Lagesensor, zum Zeitpunkt des Bildes (Anker gegen das Kippen).
+    const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
+    let grav = null;
+    if (o) { const C = vfGyDreh(o.a, o.b, o.g, vfMkBildWinkel()); grav = [C[6], C[7], C[8]]; }
     mk.tGesendet = jetzt; mk.gesendetAt = jetzt; mk.wartet = true;
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 });
     S.bilder++;
-    mk.worker.postMessage({ art, n: ++mk.n, t: jetzt, w, h, f, pose, dreh, buf: bild.data.buffer }, [bild.data.buffer]);
+    mk.worker.postMessage({ art, n: ++mk.n, t: jetzt, w, h, f, pose, dreh, grav, buf: bild.data.buffer }, [bild.data.buffer]);
   }
   function vfGyFlussAntwort(mk, r) {
     mk.wartet = false;
-    vfMkHgUmschalten(mk);   // das ausgewertete Bild wird gezeigt
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 }), jetzt = performance.now();
     S.inl = r.inl || 0; S.anz = r.anz || 0; S.ms = r.ms || 0;
     if (r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Gyro-AR Boden: ' + r.fehler, 'warn'); }
     if (r.ok && r.pose) {
       S.ok++;
-      mk.vpose = vfGyGlaetten(mk.vposeAt && jetzt - mk.vposeAt < 300 ? mk.vpose : null, r.pose);
-      mk.vposeAt = jetzt; mk.vposeT = r.t; mk.hgSync = true; mk.verlorenSeit = 0;
+      // Die Lage gehoert zum Bild von r.t; mit dem Kreisel bis jetzt weiterdrehen und in die angezeigte Lage mischen.
+      const L = VF_GY_VERZUG_MS, live = vfMkGyroLive(jetzt);
+      const ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
+      mk.anz = vfGyMischen(mk.anz, ziel);
+      mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.verlorenSeit = 0;
       return;
     }
-    // Verloren: das neueste Bild zeigen (Lage per Kreisel); nach 0,6 s mit der weitergedrehten Lage neu anfangen.
-    mk.hgSync = false;
+    // Verloren: die angezeigte Lage laeuft mit dem Kreisel weiter; nach 0,6 s mit ihr neu anfangen.
     if (!mk.verlorenSeit) mk.verlorenSeit = jetzt;
-    if (mk.vpose && jetzt - mk.verlorenSeit > 600 && !mk.flussStart) {
-      mk.flussStart = vfMkGyroLive(jetzt) ? vfMkGyroVor(mk.vpose, mk.vposeT, jetzt) : mk.vpose;
+    if (mk.anz && jetzt - mk.verlorenSeit > 600 && !mk.flussStart) {
+      mk.flussStart = mk.anz.slice();
       mk.verlorenSeit = jetzt;
     }
+  }
+  // Neue Bodenlage in die angezeigte mischen: kleine Unterschiede (Rauschen) zu 30 %, mittlere (Gehen, ~1 cm, ~1 Grad)
+  // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach.
+  function vfGyMischen(alt, neu) {
+    if (!alt) return neu.slice();
+    const dt = Math.hypot(neu[12] - alt[12], neu[13] - alt[13], neu[14] - alt[14]);
+    const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
+    const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
+    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.7 : 0.3;
+    const o = alt.map((x, i) => x + (neu[i] - x) * a);
+    vfMkOrtho(o);
+    return o;
   }
   // Leichte Glaettung: in Ruhe (unter ~1,5 mm und 0,15 Grad) ein Drittel je Bild gegen das Rauschen, bei Bewegung sofort.
   function vfGyGlaetten(alt, neu) {
@@ -118445,7 +118558,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     }
     let lo = Infinity, hi = -Infinity; for (const v of tex) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    let fleck = null;   // v1.7.66: nur ein kleines Stueck Boden mit Muster (Kippbild-Falle)
     const probe = (X, Y) => {
+      if (fleck && (Math.abs(X - fleck[0]) > fleck[2] || Math.abs(Y - fleck[1]) > fleck[2])) return 128;
       const u = X / 12 + 1e4 * T, v = Y / 12 + 1e4 * T, x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0;
       const g = (xx, yy) => tex[(yy % T) * T + (xx % T)];
       const s = (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy;
@@ -118465,7 +118580,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return { mm: dt, grad: Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI };
     };
     const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
-    const lauf = (name, yawGrad, nickGrad, querMm, vorhersage, bilder) => {
+    // Bodennormale im Kamerasystem (dritte Spalte), wahlweise um schief Grad um die Kamera-x-Achse verfaelscht.
+    const schwer = (M, schief) => { const n = [M[8], M[9], M[10]]; if (!schief) return n; const a = schief * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [n[0], c * n[1] - s * n[2], s * n[1] + c * n[2]]; };
+    const lauf = (name, yawGrad, nickGrad, querMm, vorhersage, bilder, sensor, schief) => {
       const S = {};
       const r0 = vfGyFlussSchritt(S, { art: 'start', n: 0, t: 0, w: W, h: H, f: fp, pose: P0, grau: malen(P0) });
       if (!r0.ok) { f.push(name + ': Start mit ' + r0.anz + ' Punkten'); return null; }
@@ -118474,17 +118591,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const D = vfMal(vfT(querMm, 0, 0), vfMal(vfRy(yawGrad * Math.PI / 180), vfRx(nickGrad * Math.PI / 180)));
         M = vfMal(D, M);
         const dreh = vorhersage ? [D[0], D[1], D[2], D[4], D[5], D[6], D[8], D[9], D[10]] : null;
-        const r = vfGyFlussSchritt(S, { art: 'bild', n: k, t: k, w: W, h: H, f: fp, dreh, grau: malen(M) });
+        const r = vfGyFlussSchritt(S, { art: 'bild', n: k, t: k, w: W, h: H, f: fp, dreh, grau: malen(M), grav: sensor ? schwer(M, schief || 0) : null });
         if (!r.ok) { f.push(name + ': Bild ' + k + ' verloren (' + r.inl + '/' + r.verfolgt + ')'); return null; }
         const e = fehler(r.pose, M);
         schlimm = { mm: Math.max(schlimm.mm, e.mm), grad: Math.max(schlimm.grad, e.grad) }; inl = r.inl;
       }
-      if (schlimm.mm > 20 || schlimm.grad > 0.6) f.push(name + ': Abweichung ' + schlimm.mm.toFixed(1) + ' mm, ' + schlimm.grad.toFixed(2) + ' Grad');
+      if (schlimm.mm > (fleck ? 60 : 20) || schlimm.grad > (fleck ? 1.5 : 0.6)) f.push(name + ': Abweichung ' + schlimm.mm.toFixed(1) + ' mm, ' + schlimm.grad.toFixed(2) + ' Grad');
       return name + ' ' + schlimm.mm.toFixed(1) + ' mm/' + schlimm.grad.toFixed(2) + ' Grad (' + inl + ' Punkte)';
     };
     const a = lauf('Zittern', 0.4, 0.3, 4, false, 10);
     const b = lauf('Schwenk mit Kreisel', 2.5, 0, 0, true, 8);
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b };
+    const c = lauf('Lagesensor 1,5 Grad daneben', 0.4, 0.3, 4, true, 8, true, 1.5);
+    fleck = [0, 1000, 600];
+    const d = lauf('Kleiner Fleck mit Lagesensor', 0.5, 0.4, 3, true, 8, true, 0.5);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b + ', ' + c + ', ' + d };
   });
   stAdd('Editor v1.7.64: Deko-Editor - setzen (nicht auf die Fahrbahn), Ampel quer, speichern, 3D-Bau, Aufprall an der Mauer', () => {
     const f = [], merkStore = localStorage.getItem(DEKO_STORE);

@@ -15821,7 +15821,9 @@
       }
     }
     let lo = Infinity, hi = -Infinity; for (const v of tex) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    let fleck = null;   // v1.7.66: nur ein kleines Stueck Boden mit Muster (Kippbild-Falle)
     const probe = (X, Y) => {
+      if (fleck && (Math.abs(X - fleck[0]) > fleck[2] || Math.abs(Y - fleck[1]) > fleck[2])) return 128;
       const u = X / 12 + 1e4 * T, v = Y / 12 + 1e4 * T, x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0;
       const g = (xx, yy) => tex[(yy % T) * T + (xx % T)];
       const s = (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy;
@@ -15841,7 +15843,9 @@
       return { mm: dt, grad: Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI };
     };
     const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
-    const lauf = (name, yawGrad, nickGrad, querMm, vorhersage, bilder) => {
+    // Bodennormale im Kamerasystem (dritte Spalte), wahlweise um schief Grad um die Kamera-x-Achse verfaelscht.
+    const schwer = (M, schief) => { const n = [M[8], M[9], M[10]]; if (!schief) return n; const a = schief * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [n[0], c * n[1] - s * n[2], s * n[1] + c * n[2]]; };
+    const lauf = (name, yawGrad, nickGrad, querMm, vorhersage, bilder, sensor, schief) => {
       const S = {};
       const r0 = vfGyFlussSchritt(S, { art: 'start', n: 0, t: 0, w: W, h: H, f: fp, pose: P0, grau: malen(P0) });
       if (!r0.ok) { f.push(name + ': Start mit ' + r0.anz + ' Punkten'); return null; }
@@ -15850,17 +15854,20 @@
         const D = vfMal(vfT(querMm, 0, 0), vfMal(vfRy(yawGrad * Math.PI / 180), vfRx(nickGrad * Math.PI / 180)));
         M = vfMal(D, M);
         const dreh = vorhersage ? [D[0], D[1], D[2], D[4], D[5], D[6], D[8], D[9], D[10]] : null;
-        const r = vfGyFlussSchritt(S, { art: 'bild', n: k, t: k, w: W, h: H, f: fp, dreh, grau: malen(M) });
+        const r = vfGyFlussSchritt(S, { art: 'bild', n: k, t: k, w: W, h: H, f: fp, dreh, grau: malen(M), grav: sensor ? schwer(M, schief || 0) : null });
         if (!r.ok) { f.push(name + ': Bild ' + k + ' verloren (' + r.inl + '/' + r.verfolgt + ')'); return null; }
         const e = fehler(r.pose, M);
         schlimm = { mm: Math.max(schlimm.mm, e.mm), grad: Math.max(schlimm.grad, e.grad) }; inl = r.inl;
       }
-      if (schlimm.mm > 20 || schlimm.grad > 0.6) f.push(name + ': Abweichung ' + schlimm.mm.toFixed(1) + ' mm, ' + schlimm.grad.toFixed(2) + ' Grad');
+      if (schlimm.mm > (fleck ? 60 : 20) || schlimm.grad > (fleck ? 1.5 : 0.6)) f.push(name + ': Abweichung ' + schlimm.mm.toFixed(1) + ' mm, ' + schlimm.grad.toFixed(2) + ' Grad');
       return name + ' ' + schlimm.mm.toFixed(1) + ' mm/' + schlimm.grad.toFixed(2) + ' Grad (' + inl + ' Punkte)';
     };
     const a = lauf('Zittern', 0.4, 0.3, 4, false, 10);
     const b = lauf('Schwenk mit Kreisel', 2.5, 0, 0, true, 8);
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b };
+    const c = lauf('Lagesensor 1,5 Grad daneben', 0.4, 0.3, 4, true, 8, true, 1.5);
+    fleck = [0, 1000, 600];
+    const d = lauf('Kleiner Fleck mit Lagesensor', 0.5, 0.4, 3, true, 8, true, 0.5);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b + ', ' + c + ', ' + d };
   });
   stAdd('Editor v1.7.64: Deko-Editor - setzen (nicht auf die Fahrbahn), Ampel quer, speichern, 3D-Bau, Aufprall an der Mauer', () => {
     const f = [], merkStore = localStorage.getItem(DEKO_STORE);

@@ -115,19 +115,30 @@
     const sch = VF.schicht, mk = VF.marker;
     if (!sch || !mk || !mk.gyro) return;
     if (!sch.querySelector('.vf-ar-hinweis')) { const h = document.createElement('div'); h.className = 'vf-ar-hinweis'; sch.appendChild(h); }
-    if (sch.querySelector('.vf-mk-leiste')) return;
-    const leiste = document.createElement('div'); leiste.className = 'vf-mk-leiste vf-gy-leiste';
-    const pl = document.createElement('button'); pl.type = 'button'; pl.className = 'vf-gy-platz';
-    const ho = document.createElement('button'); ho.type = 'button'; ho.className = 'vf-gy-hoehe';
-    const ms = document.createElement('button'); ms.type = 'button'; ms.className = 'vf-mk-massstab';
+    if (sch.querySelector('.vf-gy-platz')) return;
+    // v1.7.66 BESTELLT: "die Platzierungs und Scale Knoepfe oben bei den anderen einordnen, sodass ich sie auch
+    // ausblenden kann" - als Bildknoepfe in der Knopfleiste oben (vor Beenden); "Knoepfe ausblenden" blendet sie mit aus.
+    const kn = sch.querySelector('.vf-knoepfe'), vor = kn && kn.querySelector('[data-vf="zu"]');
+    const knopf = (klasse) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vf-ikon vf-gy-knopf ' + klasse; return b; };
+    const pl = knopf('vf-gy-platz'), ho = knopf('vf-gy-hoehe'), ms = knopf('vf-mk-massstab');
+    const svg = (inhalt) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inhalt + '</svg>';
+    const schrift = (s, gr, x) => '<text x="' + (x || 12) + '" y="' + (12 + gr * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + gr + '" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">' + s + '</text>';
     const texte = () => {
-      pl.textContent = mk.platz ? t('Neu platzieren') : t('Hier platzieren');
-      ho.textContent = t('Handyhöhe') + ' ' + vfGyHoehe() + ' cm';
-      ms.textContent = t('Maßstab') + ' 1:' + Math.round(1 / vfMkMassstab());
+      const ti = mk.platz ? t('Neu platzieren') : t('Hier platzieren');
+      // Stecknadel; platziert mit Kreispfeil (neu setzen)
+      pl.innerHTML = svg('<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="2"/>'
+        + (mk.platz ? '<path d="M9.5 9.5a2.5 2.5 0 1 1 1 2" fill="none" stroke="currentColor" stroke-width="1.8"/>' : '<circle cx="12" cy="10" r="2.2" fill="currentColor"/>'));
+      pl.title = ti; pl.setAttribute('aria-label', ti); pl.setAttribute('aria-pressed', mk.platz ? 'true' : 'false');
+      const th = t('Handyhöhe') + ' ' + vfGyHoehe() + ' cm';
+      ho.innerHTML = svg('<path d="M2.5 3v18M0.5 5l2-2 2 2M0.5 19l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.6"/>' + schrift(vfGyHoehe(), 11, 14.5));
+      ho.title = th; ho.setAttribute('aria-label', th);
+      const tm = t('Maßstab') + ' 1:' + Math.round(1 / vfMkMassstab());
+      ms.innerHTML = svg(schrift('1:' + Math.round(1 / vfMkMassstab()), 13));
+      ms.title = tm; ms.setAttribute('aria-label', tm);
     };
     pl.onclick = (e) => {
       e.stopPropagation();
-      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.hgSync = false; }
+      if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.anz = null; }
       else if (mk.vorschau) { mk.platz = Object.assign({}, mk.vorschau); mk.platzT = performance.now(); mk.flussGesetzt = false; }
       texte();
     };
@@ -138,7 +149,7 @@
       // Der Bodenpunkt liegt auf demselben Blickstrahl, nur tiefer bzw. hoeher: alles mit neu/alt strecken.
       if (mk.platz) { const f = neu / alt; mk.platz.x *= f; mk.platz.y *= f; mk.platz.h = neu * 10; }
       // v1.7.62: mit Bodenverfolgung die Kamera im selben Verhaeltnis hoeher/tiefer setzen und neu anfangen.
-      if (mk.vpose) { const f = neu / alt, q = mk.vpose.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.vpose = q; mk.flussStart = q; }
+      if (mk.anz) { const f = neu / alt, q = mk.anz.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.anz = q; mk.flussStart = q.slice(); }
       texte();
     };
     ms.onclick = (e) => {
@@ -148,8 +159,8 @@
       texte();
     };
     texte();
-    leiste.appendChild(pl); leiste.appendChild(ho); leiste.appendChild(ms);
-    sch.appendChild(leiste);
+    if (kn) { for (const b of [pl, ho, ms]) kn.insertBefore(b, vor || null); }
+    else { const leiste = document.createElement('div'); leiste.className = 'vf-mk-leiste vf-gy-leiste'; leiste.append(pl, ho, ms); sch.appendChild(leiste); }
   }
   // v1.7.62 (WIP): eine Zeile zur Bodenverfolgung (Punkte passend/verfolgt, Rechenzeit, Quelle der Lage).
   function vfGyDiagnose(mk, jetzt) {
@@ -159,7 +170,7 @@
     let d = sch.querySelector('.vf-mk-diag');
     if (!d) { d = document.createElement('div'); d.className = 'vf-mk-diag'; sch.appendChild(d); }
     const S = mk.fstat || {};
-    const quelle = !mk.platz ? t('Lagesensor') : (mk.vpose && mk.hgSync && jetzt - mk.vposeAt < 500) ? t('Boden') : (mk.vpose && jetzt - mk.vposeAt < 5000) ? t('Kreisel') : t('Lagesensor');
+    const quelle = !mk.platz ? t('Lagesensor') : (mk.vpose && jetzt - mk.vposeAt < 500) ? t('Boden') : mk.anz ? t('Kreisel') : t('Lagesensor');
     d.textContent = t('Lage') + ': ' + quelle + (mk.worker ? ' · ' + t('Boden') + ' ' + (S.inl || 0) + '/' + (S.anz || 0) + ' ' + t('Punkte') + ' · ' + (S.ms || 0) + ' ms' : '')
       + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
   }
@@ -171,7 +182,7 @@
     if (hin) {
       let text = '';
       if (!live) text = jetzt - mk.t0 > 3000 ? t('Dieses Gerät liefert keine Lagedaten. Gyro-AR braucht einen Lagesensor (Handy oder Tablet).') : t('Lagesensor startet …');
-      else if (!mk.platz) text = t('Handy schräg auf den Boden richten und „Hier platzieren“ tippen. Start/Ziel liegt in der Bildmitte.');
+      else if (!mk.platz) text = t('Handy schräg auf den Boden richten und oben die Stecknadel („Hier platzieren“) tippen. Start/Ziel liegt in der Bildmitte.');
       else if (mk.worker && mk.verlorenSeit && jetzt - mk.verlorenSeit > 800 && jetzt - mk.platzT > 1500) text = t('Boden nicht erkannt: mehr Muster ins Bild (Teppich, Holz, Fugen) oder langsamer bewegen.');
       else if (jetzt - mk.platzT < 6000) text = mk.worker ? t('Die Strecke haftet am Boden, solange die Kamera Muster auf dem Boden sieht. Du kannst auch umhergehen.') : t('Die Strecke bleibt beim Drehen des Handys liegen. Gehst du umher, wandert sie mit: dann „Neu platzieren“.');
       hin.hidden = !text;
@@ -192,10 +203,13 @@
     // Aussetzern die letzte Lage mit dem Kreisel weitergedreht, erst nach 5 s wieder nur der Lagesensor.
     let pose = null;
     if (mk.platz && mk.worker) {
-      if (!mk.flussGesetzt) { mk.flussStart = vfGyPose(C, p); mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; }
+      if (!mk.flussGesetzt) { const s0 = vfGyPose(C, p); mk.flussStart = s0; mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; mk.anz = s0.slice(); mk.anzT = jetzt; }
+      // v1.7.66: die angezeigte Lage dreht je Bild mit dem Kreisel weiter (fluessig, auch zwischen den Bodenmessungen);
+      // die Bodenverfolgung korrigiert sie weich (vfGyMischen). Ohne Kreisel bleibt sie bis zur naechsten Messung stehen.
+      if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT && vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
+      mk.anzT = jetzt;
       vfGyFlussTakt(mk, jetzt);
-      if (mk.vpose && mk.hgSync && jetzt - mk.vposeAt < 500) pose = mk.vpose;
-      else if (mk.vpose && jetzt - mk.vposeAt < 5000 && vfMkGyroLive(jetzt)) pose = vfMkGyroVor(mk.vpose, mk.vposeT, jetzt);
+      pose = mk.anz;
     }
     if (!pose) pose = vfGyPose(C, p);
     vfGyDiagnose(mk, jetzt);
