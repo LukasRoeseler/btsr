@@ -142,8 +142,8 @@
       + '  dd = clamp(dichte, 0.0, 1.0); c = mix(c, wf, dd * 0.92); }'
       // v1.7.70: Sterne (nur nachts): ein runder Punkt in wenigen Zellen eines Gitters am Himmel, unter Wolken weg.
       + ' if (nacht > 0.0 && d.y > 0.02) { vec2 sp = d.xz / (d.y + 0.25) * 140.0; float st = hs(floor(sp));'
-      + '  float b = step(0.9965, st) * smoothstep(0.32, 0.0, length(fract(sp) - 0.5)) * (1.0 - dd) * smoothstep(0.02, 0.2, d.y);'
-      + '  c += vec3(0.9, 0.93, 1.0) * b * nacht * (0.6 + 0.4 * fract(st * 977.0)); }'
+      + '  float b = step(0.994, st) * smoothstep(0.46, 0.05, length(fract(sp) - 0.5)) * (1.0 - dd) * smoothstep(0.02, 0.2, d.y);'
+      + '  c += vec3(0.9, 0.93, 1.0) * b * nacht * (1.1 + 0.9 * fract(st * 977.0)); }'
       // Nur fuer die Umgebungskarte (G2): unter dem Horizont der Boden.
       + ' if (umwelt > 0.5 && d.y < 0.0) c = mix(c, unten, smoothstep(0.0, 0.1, -d.y));'
       + ' gl_FragColor = vec4(c, 1.0); }'));
@@ -2487,8 +2487,8 @@
     const mix = (a, b, f) => a.map((x, i) => x + (b[i] - x) * f);
     const ls = hell(z.sonne);
     return Object.assign({}, z, {
-      horizont: mix(z.horizont, grau.map((g) => g * Math.min(1.1, lh)), 0.7),
-      zenit: mix(z.zenit, grau.map((g) => g * 0.82 * Math.min(1.1, lz)), 0.8),
+      horizont: mix(z.horizont, grau.map((g) => g * Math.min(1.1, lh)), 0.85),
+      zenit: mix(z.zenit, grau.map((g) => g * 0.86 * Math.min(1.1, lz)), 0.93),
       sonne: mix(z.sonne, [ls, ls, ls], 0.5).map((x) => x * 0.74),
       wolken: 1, bedeckt: 1 });
   }
@@ -2496,7 +2496,7 @@
   function vfHimmelWetter(gl, H) {
     const z = vfTz();
     gl.uniform1f(H.wolken, z.wolken !== undefined ? z.wolken : VF_WOLKEN);
-    gl.uniform1f(H.regen, Math.max(vfRegenStaerke(), z.bedeckt ? 0.45 : 0));
+    gl.uniform1f(H.regen, Math.max(vfRegenStaerke(), z.bedeckt ? 0.62 : 0));
     if (H.dunkel) gl.uniform1f(H.dunkel, z.dunkel || 0);
     if (H.nacht) gl.uniform1f(H.nacht, z.nacht || 0);
   }
