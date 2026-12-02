@@ -15765,12 +15765,46 @@
     const box = document.createElement('div'); vfGarageOptionen(box);
     const k = box.querySelector('[data-vf="ar"]');
     const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    if (!k || k.hidden !== !(vfArMoeglich() || kamera)) f.push('AR-Knopf ' + (k ? (k.hidden ? 'verborgen' : 'sichtbar') : 'fehlt'));
+    // v1.7.55: der Knopf "ar" ist jetzt "AR mit Marker" (nur Marker-AR), sichtbar mit Kamera.
+    if (!k || k.hidden !== !kamera) f.push('AR-Knopf ' + (k ? (k.hidden ? 'verborgen' : 'sichtbar') : 'fehlt'));
     // Marker-Blatt und Bibliothek liegen bei.
     for (const u of ['ar-marker-a4.svg', 'lib/js-aruco2/aruco.js', 'lib/js-aruco2/posit1.js', 'lib/js-aruco2/LICENSE.txt']) {
       try { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(u + ' ' + r.status); } catch (e) { f.push(u + ' nicht erreichbar'); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Hoehe aus dem Papier, Kameraort, orthonormal, AR-Knopf ' + (k && !k.hidden ? 'sichtbar' : 'verborgen') + ', Marker-Blatt und js-aruco2 da' };
+  });
+  stAdd('Virtuell v1.7.55: Knoepfe AR mit Marker und Gyro-AR, Gyro-Lage aus dem Lagesensor', () => {
+    const f = [];
+    // 1. Knoepfe: Marker (Kamera), Gyro (Kamera + Lagesensor), ARCore nur mit WebXR.
+    const box = document.createElement('div'); vfGarageOptionen(box);
+    const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const k = (v) => box.querySelector('.vf-ar-knopf[data-vf="' + v + '"]');
+    if (!k('ar') || k('ar').textContent.indexOf(t('AR mit Marker')) < 0 || k('ar').hidden !== !kamera) f.push('Knopf AR mit Marker');
+    if (!k('ar-gyro') || k('ar-gyro').textContent.indexOf(t('Gyro-AR')) < 0 || k('ar-gyro').hidden !== !vfGyMoeglich()) f.push('Knopf Gyro-AR');
+    if (!k('ar-xr') || k('ar-xr').hidden !== !vfArMoeglich()) f.push('Knopf ARCore');
+    if (!k('ar-gyro') || !k('ar-gyro').querySelector('.wip-tag')) f.push('Gyro-AR ohne WIP');
+    if (I18N_EN['AR mit Marker'] !== 'AR with Marker' || I18N_EN['Gyro-AR'] !== 'Gyro AR') f.push('Englische Namen');
+    // 2. Handy aufrecht (beta 90): Blick waagerecht -> kein Bodenpunkt.
+    if (vfGyPlatz(vfGyDreh(0, 90, 0, 0), 1000)) f.push('Bodenpunkt beim Blick zum Horizont');
+    // 3. Handy 45 Grad geneigt (beta 45), 100 cm hoch: Bodenpunkt 100 cm voraus, Start in der Bildmitte, Strecke fuehrt
+    //    vom Betrachter weg (im Bild nach oben und in die Tiefe).
+    const C = vfGyDreh(0, 45, 0, 0), p = vfGyPlatz(C, 1000);
+    if (!p || Math.abs(p.x) > 1e-6 || Math.abs(p.y - 1000) > 1e-6) f.push('Bodenpunkt ' + JSON.stringify(p));
+    else {
+      const P = vfGyPose(C, p);
+      if (Math.abs(P[12]) > 1e-6 || Math.abs(P[13]) > 1e-6 || Math.abs(P[14] + 1414.2136) > 1e-3) f.push('Start nicht in der Bildmitte: ' + [P[12], P[13], P[14]].map((v) => v.toFixed(1)));
+      if (!(P[5] > 0.5 && P[6] < -0.5)) f.push('Fahrtrichtung im Bild ' + [P[4], P[5], P[6]].map((v) => v.toFixed(2)));
+      // Drehung orthonormal
+      const d = P[0] * P[4] + P[1] * P[5] + P[2] * P[6], l = Math.hypot(P[0], P[1], P[2]);
+      if (Math.abs(d) > 1e-9 || Math.abs(l - 1) > 1e-9) f.push('Lage nicht starr');
+    }
+    // 4. Quer (Bildschirm 90 Grad gedreht) und flach nach unten (beta 0): Blick senkrecht nach unten, Bodenpunkt unter dem Handy.
+    const q = vfGyPlatz(vfGyDreh(0, 0, 0, 90), 700);
+    if (!q || Math.hypot(q.x, q.y) > 1e-6) f.push('Blick nach unten ' + JSON.stringify(q));
+    // 5. Verzug: die Probe nicht nach t.
+    const pr = [{ t: 0, a: 1 }, { t: 30, a: 2 }, { t: 60, a: 3 }];
+    if (vfGyProbe(pr, 45).a !== 2 || vfGyProbe(pr, 100).a !== 3 || vfGyProbe(pr, -5).a !== 1) f.push('Probe zum Zeitpunkt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Marker ' + (kamera ? 'sichtbar' : 'verborgen') + ', Gyro ' + (vfGyMoeglich() ? 'sichtbar' : 'verborgen') + ', ARCore ' + (vfArMoeglich() ? 'sichtbar' : 'verborgen') + '; 45 Grad: Start 100 cm voraus in der Bildmitte, Strecke fuehrt weg' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];

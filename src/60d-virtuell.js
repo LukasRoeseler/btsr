@@ -8003,18 +8003,29 @@
     los.textContent = t('Losfahren');
     los.onclick = () => vfLosfahrenWahl();
     z.appendChild(los);
-    // v1.6.60 (WIP): Augmented Reality (Chrome auf Android mit ARCore): Strecke und Auto bzw. Hubschrauber im Zimmer.
+    // v1.6.60 (WIP): Augmented Reality: Strecke und Auto bzw. Hubschrauber im Zimmer.
+    // v1.7.55 BESTELLT: "Add another AR button and call them "AR with Marker" and "Gyro AR"." Zwei Knoepfe nebeneinander:
+    // Marker-AR (60f-ar-marker.js, ueberall mit Kamera) und Gyro-AR (60i-ar-gyro.js, Kamera und Lagesensor). Die
+    // WebXR-AR mit ARCore (60e-ar.js) bleibt als dritter Knopf, nur wo Chrome sie anbietet (nicht in der App).
     {
-      const ar = document.createElement('button');
-      ar.type = 'button';
-      ar.className = 'vf-ar-knopf';
-      ar.dataset.vf = 'ar';
-      ar.innerHTML = 'AR <span class="wip-tag">WIP</span>';
-      ar.title = t('Augmented Reality: die Strecke im Zimmer (Chrome auf Android mit ARCore)');
-      ar.onclick = (e) => { e.stopPropagation(); if (typeof vfArStarten === 'function') vfArStarten(); };
-      // v1.6.67: auch ohne WebXR-AR (Marker-AR mit der Kamera, 60f-ar-marker.js) - also ueberall, wo es eine Kamera gibt.
-      ar.hidden = !((typeof vfArMoeglich === 'function' && vfArMoeglich()) || !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
-      z.appendChild(ar);
+      const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      const knopf = (vf, text, titel, los, sichtbar) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-ar-knopf';
+        b.dataset.vf = vf;
+        b.innerHTML = text + ' <span class="wip-tag">WIP</span>';
+        b.title = titel;
+        b.onclick = (e) => { e.stopPropagation(); los(); };
+        b.hidden = !sichtbar;
+        z.appendChild(b);
+      };
+      knopf('ar', t('AR mit Marker'), t('AR mit ausgedrucktem Marker: die Strecke liegt auf dem Marker, du kannst um sie herumgehen.'),
+        () => { if (typeof vfMarkerStarten === 'function') vfMarkerStarten(); }, kamera);
+      knopf('ar-gyro', t('Gyro-AR'), t('AR ohne Marker: die Strecke wird auf den Boden gesetzt und bleibt beim Drehen des Handys liegen (nicht beim Umhergehen).'),
+        () => { if (typeof vfGyroArStarten === 'function') vfGyroArStarten(); }, typeof vfGyMoeglich === 'function' && vfGyMoeglich());
+      knopf('ar-xr', t('AR mit ARCore'), t('Augmented Reality: die Strecke im Zimmer (Chrome auf Android mit ARCore)'),
+        () => { if (typeof vfArStarten === 'function') vfArStarten(); }, typeof vfArMoeglich === 'function' && vfArMoeglich());
     }
     // v1.6.60 (aus Gnen54s Fork): Bestzeiten je Strecke und Auto, zugeklappt unter den Optionen der Garage.
     try { rechts.appendChild(vfBestenliste(vfAutoListe())); } catch (e) { /* ohne */ }
