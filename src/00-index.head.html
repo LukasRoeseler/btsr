@@ -4723,6 +4723,16 @@
   .tp-sek-leiste .tp-sek-text small { color: var(--muted); font-size: 11px; }
   .tp-sek-leiste .tp-sek-zahl { color: #3ddc84; font-size: 15px; white-space: nowrap; }
   body.track-sek #track-fs-host > .tp-actions { display: none; }
+  /* v1.7.64 (WIP): Deko-Editor */
+  #track-deko { position: relative; }
+  #track-deko .wip-tag { position: absolute; top: -6px; right: -8px; font-size: 7px; padding: 0 2px; }
+  #track-deko-leiste[hidden] { display: none !important; }
+  .tp-deko-leiste { gap: 8px 10px; flex-wrap: wrap; }
+  .tp-deko-leiste .tp-sek-text { display: flex; flex-direction: column; max-width: 30em; }
+  .tp-deko-leiste .tp-sek-text small { color: var(--muted); font-size: 11px; }
+  .tp-deko-leiste .tp-opt-knopf:disabled { opacity: .4; }
+  body.track-deko #track-fs-host > .tp-actions { display: none; }
+  body.track-deko #track-palette { visibility: hidden; }
   body.track-sek #track-palette { visibility: hidden; }
   /* Mit dem Sektoren-Knopf sind es 15 Knoepfe: auf 800 px Breite rutschte "Schliessen" in eine
      zweite Zeile. Schmaler Abstand und Knopf, nur auf schmalen Schirmen. */
@@ -7536,6 +7546,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Neu im Streckeneditor: der Deko-Editor (WIP, Knopf &#8222;Deko&#8220; neben &#8222;Sektoren&#8220;). W&#228;hle Startampel, Mauer, Flutlicht oder Trib&#252;ne und tippe auf die Karte, um sie neben die gebaute Strecke zu stellen. Ein Objekt antippen w&#228;hlt es aus; dann setzt ein Tipp auf die Karte es dorthin, die Pfeile drehen es in 15-Grad-Schritten (Q/E), &#8222;L&#246;schen&#8220; entfernt es. Auf Fahrbahn und Randstein l&#228;sst sich nichts stellen; die Startampel rastet quer &#252;ber der Fahrbahn ein, Trib&#252;nen und Flutlichter schauen zur Strecke. Beim virtuellen Fahren stehen die Objekte in 3D an der Strecke, und Autos prallen an Mauer, Ampelpfosten, Mastfu&#223; und Trib&#252;ne ab (frontal fast bis zum Stillstand, streifend kaum gebremst). Die Deko geh&#246;rt zur Strecke und wird beim Speichern der Strecke mitgespeichert.</li>
         <li>Gyro-AR (WIP) wackelt nicht mehr: Die Strecke haftet jetzt am Boden im Kamerabild. Beim Platzieren sucht die App markante Punkte auf dem Boden und verfolgt sie in jedem Bild; daraus berechnet sie, wo die Kamera steht. Gezeigt wird genau das Bild, das ausgewertet wurde, deshalb l&#228;uft die Strecke dem Bild nicht mehr voraus oder hinterher. Du kannst damit auch umhergehen, solange der Boden Muster hat (Teppich, Holz, Fugen). Auf glattem einfarbigem Boden h&#228;lt der Kreisel die Strecke kurz, danach wieder nur der Lagesensor. Unten links zeigt eine Zeile, woher die Lage gerade kommt und wie viele Bodenpunkte passen.</li>
         <li>Virtuelles Fahren (aus PR 24 von gnen54): Die Autos haben jetzt ihre echte 1:50-Gr&#246;&#223;e aus den Ma&#223;en des jeweiligen Modells (vorher war jedes Auto pauschal gut 10 cm lang); Kollision, Randstein und Kameras rechnen mit diesen Ma&#223;en. Die T&#246;rnerschleifen haben ihre echte Bahnbreite (280 bzw. 268 mm). Neu ist die T&#246;rnerschleife V3 als dritte Rollrennstrecke mit Startaufstellung, Boxen, Pfeil und gestrichelter Ein- und Ausfahrt; die T&#246;rnerschleife 2.0 bekommt dieselben Markierungen. Vor der Boxeneinfahrt der Rollrennstrecken steht &#8222;PIT&#8220; auf der Fahrbahn.</li>
         <li>Virtuelle Garage: Zwei AR-Kn&#246;pfe nebeneinander, &#8222;AR mit Marker&#8220; (wie bisher mit dem ausgedruckten Marker) und neu &#8222;Gyro-AR&#8220; (WIP): AR ohne Marker und ohne ARCore, in der App und im Browser. Handy schr&#228;g auf den Boden richten und &#8222;Hier platzieren&#8220; tippen; Start/Ziel liegt dann dort, wo die Bildmitte den Boden trifft, und die Strecke f&#252;hrt von dir weg. Beim Drehen und Neigen des Handys bleibt sie liegen. Verfolgt wird nur die Drehung, nicht die Bewegung: gehst du umher, wandert die Strecke mit, dann &#8222;Neu platzieren&#8220;. &#8222;Handyh&#246;he&#8220; (40 bis 160 cm) stellt ein, wie hoch du das Handy h&#228;ltst, &#8222;Ma&#223;stab&#8220; wie bei der Marker-AR. Wo Chrome AR mit ARCore anbietet, gibt es daf&#252;r einen dritten Knopf &#8222;AR mit ARCore&#8220;.</li>
@@ -14471,6 +14482,19 @@
           <button type="button" class="tp-opt-knopf primary" id="track-sek-fertig">Fertig</button>
           <button type="button" class="tp-opt-knopf" id="track-sek-abbrechen">Abbrechen</button>
         </div>
+        <!-- v1.7.64 (WIP): Deko-Editor ersetzt solange die Aktionsleiste (body.track-deko, 60k-deko.js). -->
+        <div class="tp-bar tp-deko-leiste" id="track-deko-leiste" hidden>
+          <span class="tp-sek-text"><b>Deko <span class="wip-tag">WIP</span></b>
+            <small id="track-deko-info" data-i18n-skip></small></span>
+          <button type="button" class="tp-opt-knopf" data-deko="ampel">Startampel</button>
+          <button type="button" class="tp-opt-knopf" data-deko="mauer">Mauer</button>
+          <button type="button" class="tp-opt-knopf" data-deko="flutlicht">Flutlicht</button>
+          <button type="button" class="tp-opt-knopf" data-deko="tribuene">Tribüne</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>
+          <button type="button" class="tp-opt-knopf primary" id="track-deko-fertig">Fertig</button>
+        </div>
         <div class="tp-bar tp-actions">
           <!-- Speichern (BESTELLT): oben LINKS, damit man nicht aus Versehen auf
                "Schliessen" statt "Speichern" klickt. Fragt nach einem Namen; bleibt das Feld
@@ -14539,6 +14563,12 @@
                  stroke-linecap="round" aria-hidden="true"><path d="M3 17c4-9 14-9 18 0"/>
               <path class="tp-akzent" d="M8.2 9.8l1.6 2.8M15.8 9.8l-1.6 2.8" stroke="#3ddc84"/></svg>
             <span class="tp-cap">Sektoren</span><span class="wip-tag">WIP</span></button>
+          <!-- v1.7.64 BESTELLT: "zusaetzlich zum streckeneditor bitte einen deko-editor einfuegen" -->
+          <button class="tp-btn" id="track-deko" title="Deko: Startampel, Mauer, Flutlicht und Tribüne an die Strecke stellen" aria-label="Deko-Editor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/>
+              <path d="M8 20v-6h8v6"/><path class="tp-akzent" d="M10 10h4" stroke="#f2d64b"/></svg>
+            <span class="tp-cap">Deko</span><span class="wip-tag">WIP</span></button>
           <button class="tp-btn" id="track-random" title="Zuf&auml;llige Strecke aus den vorhandenen Teilen bauen" aria-label="Zufaellige Strecke bauen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

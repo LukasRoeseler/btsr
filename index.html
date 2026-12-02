@@ -4723,6 +4723,16 @@
   .tp-sek-leiste .tp-sek-text small { color: var(--muted); font-size: 11px; }
   .tp-sek-leiste .tp-sek-zahl { color: #3ddc84; font-size: 15px; white-space: nowrap; }
   body.track-sek #track-fs-host > .tp-actions { display: none; }
+  /* v1.7.64 (WIP): Deko-Editor */
+  #track-deko { position: relative; }
+  #track-deko .wip-tag { position: absolute; top: -6px; right: -8px; font-size: 7px; padding: 0 2px; }
+  #track-deko-leiste[hidden] { display: none !important; }
+  .tp-deko-leiste { gap: 8px 10px; flex-wrap: wrap; }
+  .tp-deko-leiste .tp-sek-text { display: flex; flex-direction: column; max-width: 30em; }
+  .tp-deko-leiste .tp-sek-text small { color: var(--muted); font-size: 11px; }
+  .tp-deko-leiste .tp-opt-knopf:disabled { opacity: .4; }
+  body.track-deko #track-fs-host > .tp-actions { display: none; }
+  body.track-deko #track-palette { visibility: hidden; }
   body.track-sek #track-palette { visibility: hidden; }
   /* Mit dem Sektoren-Knopf sind es 15 Knoepfe: auf 800 px Breite rutschte "Schliessen" in eine
      zweite Zeile. Schmaler Abstand und Knopf, nur auf schmalen Schirmen. */
@@ -7536,6 +7546,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Neu im Streckeneditor: der Deko-Editor (WIP, Knopf &#8222;Deko&#8220; neben &#8222;Sektoren&#8220;). W&#228;hle Startampel, Mauer, Flutlicht oder Trib&#252;ne und tippe auf die Karte, um sie neben die gebaute Strecke zu stellen. Ein Objekt antippen w&#228;hlt es aus; dann setzt ein Tipp auf die Karte es dorthin, die Pfeile drehen es in 15-Grad-Schritten (Q/E), &#8222;L&#246;schen&#8220; entfernt es. Auf Fahrbahn und Randstein l&#228;sst sich nichts stellen; die Startampel rastet quer &#252;ber der Fahrbahn ein, Trib&#252;nen und Flutlichter schauen zur Strecke. Beim virtuellen Fahren stehen die Objekte in 3D an der Strecke, und Autos prallen an Mauer, Ampelpfosten, Mastfu&#223; und Trib&#252;ne ab (frontal fast bis zum Stillstand, streifend kaum gebremst). Die Deko geh&#246;rt zur Strecke und wird beim Speichern der Strecke mitgespeichert.</li>
         <li>Gyro-AR (WIP) wackelt nicht mehr: Die Strecke haftet jetzt am Boden im Kamerabild. Beim Platzieren sucht die App markante Punkte auf dem Boden und verfolgt sie in jedem Bild; daraus berechnet sie, wo die Kamera steht. Gezeigt wird genau das Bild, das ausgewertet wurde, deshalb l&#228;uft die Strecke dem Bild nicht mehr voraus oder hinterher. Du kannst damit auch umhergehen, solange der Boden Muster hat (Teppich, Holz, Fugen). Auf glattem einfarbigem Boden h&#228;lt der Kreisel die Strecke kurz, danach wieder nur der Lagesensor. Unten links zeigt eine Zeile, woher die Lage gerade kommt und wie viele Bodenpunkte passen.</li>
         <li>Virtuelles Fahren (aus PR 24 von gnen54): Die Autos haben jetzt ihre echte 1:50-Gr&#246;&#223;e aus den Ma&#223;en des jeweiligen Modells (vorher war jedes Auto pauschal gut 10 cm lang); Kollision, Randstein und Kameras rechnen mit diesen Ma&#223;en. Die T&#246;rnerschleifen haben ihre echte Bahnbreite (280 bzw. 268 mm). Neu ist die T&#246;rnerschleife V3 als dritte Rollrennstrecke mit Startaufstellung, Boxen, Pfeil und gestrichelter Ein- und Ausfahrt; die T&#246;rnerschleife 2.0 bekommt dieselben Markierungen. Vor der Boxeneinfahrt der Rollrennstrecken steht &#8222;PIT&#8220; auf der Fahrbahn.</li>
         <li>Virtuelle Garage: Zwei AR-Kn&#246;pfe nebeneinander, &#8222;AR mit Marker&#8220; (wie bisher mit dem ausgedruckten Marker) und neu &#8222;Gyro-AR&#8220; (WIP): AR ohne Marker und ohne ARCore, in der App und im Browser. Handy schr&#228;g auf den Boden richten und &#8222;Hier platzieren&#8220; tippen; Start/Ziel liegt dann dort, wo die Bildmitte den Boden trifft, und die Strecke f&#252;hrt von dir weg. Beim Drehen und Neigen des Handys bleibt sie liegen. Verfolgt wird nur die Drehung, nicht die Bewegung: gehst du umher, wandert die Strecke mit, dann &#8222;Neu platzieren&#8220;. &#8222;Handyh&#246;he&#8220; (40 bis 160 cm) stellt ein, wie hoch du das Handy h&#228;ltst, &#8222;Ma&#223;stab&#8220; wie bei der Marker-AR. Wo Chrome AR mit ARCore anbietet, gibt es daf&#252;r einen dritten Knopf &#8222;AR mit ARCore&#8220;.</li>
@@ -14471,6 +14482,19 @@
           <button type="button" class="tp-opt-knopf primary" id="track-sek-fertig">Fertig</button>
           <button type="button" class="tp-opt-knopf" id="track-sek-abbrechen">Abbrechen</button>
         </div>
+        <!-- v1.7.64 (WIP): Deko-Editor ersetzt solange die Aktionsleiste (body.track-deko, 60k-deko.js). -->
+        <div class="tp-bar tp-deko-leiste" id="track-deko-leiste" hidden>
+          <span class="tp-sek-text"><b>Deko <span class="wip-tag">WIP</span></b>
+            <small id="track-deko-info" data-i18n-skip></small></span>
+          <button type="button" class="tp-opt-knopf" data-deko="ampel">Startampel</button>
+          <button type="button" class="tp-opt-knopf" data-deko="mauer">Mauer</button>
+          <button type="button" class="tp-opt-knopf" data-deko="flutlicht">Flutlicht</button>
+          <button type="button" class="tp-opt-knopf" data-deko="tribuene">Tribüne</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>
+          <button type="button" class="tp-opt-knopf primary" id="track-deko-fertig">Fertig</button>
+        </div>
         <div class="tp-bar tp-actions">
           <!-- Speichern (BESTELLT): oben LINKS, damit man nicht aus Versehen auf
                "Schliessen" statt "Speichern" klickt. Fragt nach einem Namen; bleibt das Feld
@@ -14539,6 +14563,12 @@
                  stroke-linecap="round" aria-hidden="true"><path d="M3 17c4-9 14-9 18 0"/>
               <path class="tp-akzent" d="M8.2 9.8l1.6 2.8M15.8 9.8l-1.6 2.8" stroke="#3ddc84"/></svg>
             <span class="tp-cap">Sektoren</span><span class="wip-tag">WIP</span></button>
+          <!-- v1.7.64 BESTELLT: "zusaetzlich zum streckeneditor bitte einen deko-editor einfuegen" -->
+          <button class="tp-btn" id="track-deko" title="Deko: Startampel, Mauer, Flutlicht und Tribüne an die Strecke stellen" aria-label="Deko-Editor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/>
+              <path d="M8 20v-6h8v6"/><path class="tp-akzent" d="M10 10h4" stroke="#f2d64b"/></svg>
+            <span class="tp-cap">Deko</span><span class="wip-tag">WIP</span></button>
           <button class="tp-btn" id="track-random" title="Zuf&auml;llige Strecke aus den vorhandenen Teilen bauen" aria-label="Zufaellige Strecke bauen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -18451,6 +18481,22 @@
     "Lagesensor": "motion sensor",
     "Lage": "Pose",
     "Gyro-AR (WIP) wackelt nicht mehr: Die Strecke haftet jetzt am Boden im Kamerabild. Beim Platzieren sucht die App markante Punkte auf dem Boden und verfolgt sie in jedem Bild; daraus berechnet sie, wo die Kamera steht. Gezeigt wird genau das Bild, das ausgewertet wurde, deshalb läuft die Strecke dem Bild nicht mehr voraus oder hinterher. Du kannst damit auch umhergehen, solange der Boden Muster hat (Teppich, Holz, Fugen). Auf glattem einfarbigem Boden hält der Kreisel die Strecke kurz, danach wieder nur der Lagesensor. Unten links zeigt eine Zeile, woher die Lage gerade kommt und wie viele Bodenpunkte passen.": "Gyro AR (WIP) no longer wobbles: the track now sticks to the floor in the camera picture. When you place it, the app looks for distinctive points on the floor and follows them in every frame; from them it works out where the camera is. The picture shown is exactly the one that was analysed, so the track no longer runs ahead of or behind the picture. You can also walk around, as long as the floor has a pattern (carpet, wood, joints). On a smooth plain floor the gyroscope holds the track briefly, then only the motion sensor again. A line at the bottom left shows where the pose comes from and how many floor points fit.",
+    "Mauer": "Wall",
+    "Flutlicht": "Floodlight",
+    "Tribüne": "Grandstand",
+    "Deko": "Deco",
+    "Deko: Startampel, Mauer, Flutlicht und Tribüne an die Strecke stellen": "Deco: place start lights, walls, floodlights and grandstands along the track",
+    "Deko-Editor": "Deco editor",
+    "Nach links drehen (Q)": "Rotate left (Q)",
+    "Nach rechts drehen (E)": "Rotate right (E)",
+    "Nach links drehen": "Rotate left",
+    "Nach rechts drehen": "Rotate right",
+    "Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.": "Selected: tap the map to move it there.",
+    "Tippe auf die Karte, um es zu setzen.": "Tap the map to place it.",
+    "Objekt wählen oder antippen.": "Choose an object or tap one.",
+    "{n} Objekte": "{n} objects",
+    "Nicht auf die Fahrbahn": "Not on the road",
+    "Neu im Streckeneditor: der Deko-Editor (WIP, Knopf „Deko“ neben „Sektoren“). Wähle Startampel, Mauer, Flutlicht oder Tribüne und tippe auf die Karte, um sie neben die gebaute Strecke zu stellen. Ein Objekt antippen wählt es aus; dann setzt ein Tipp auf die Karte es dorthin, die Pfeile drehen es in 15-Grad-Schritten (Q/E), „Löschen“ entfernt es. Auf Fahrbahn und Randstein lässt sich nichts stellen; die Startampel rastet quer über der Fahrbahn ein, Tribünen und Flutlichter schauen zur Strecke. Beim virtuellen Fahren stehen die Objekte in 3D an der Strecke, und Autos prallen an Mauer, Ampelpfosten, Mastfuß und Tribüne ab (frontal fast bis zum Stillstand, streifend kaum gebremst). Die Deko gehört zur Strecke und wird beim Speichern der Strecke mitgespeichert.": "New in the track editor: the deco editor (WIP, button “Deco” next to “Sectors”). Choose start lights, wall, floodlight or grandstand and tap the map to place it next to the built track. Tapping an object selects it; then a tap on the map moves it there, the arrows rotate it in 15 degree steps (Q/E), “Delete” removes it. Nothing can be placed on the road or kerbs; the start light gantry snaps across the road, grandstands and floodlights face the track. In virtual driving the objects stand along the track in 3D, and cars bounce off walls, gantry posts, mast bases and grandstands (head-on almost to a standstill, glancing blows barely slow you down). The deco belongs to the track and is saved with it.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21329,6 +21375,21 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Mauer": "Muro",
+    "Flutlicht": "Foco",
+    "Tribüne": "Tribuna",
+    "Deko": "Decoración",
+    "Deko: Startampel, Mauer, Flutlicht und Tribüne an die Strecke stellen": "Decoración: coloca semáforo de salida, muros, focos y tribunas junto a la pista",
+    "Deko-Editor": "Editor de decoración",
+    "Nach links drehen (Q)": "Girar a la izquierda (Q)",
+    "Nach rechts drehen (E)": "Girar a la derecha (E)",
+    "Nach links drehen": "Girar a la izquierda",
+    "Nach rechts drehen": "Girar a la derecha",
+    "Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.": "Seleccionado: toca el mapa para moverlo allí.",
+    "Tippe auf die Karte, um es zu setzen.": "Toca el mapa para colocarlo.",
+    "Objekt wählen oder antippen.": "Elige un objeto o toca uno.",
+    "{n} Objekte": "{n} objetos",
+    "Nicht auf die Fahrbahn": "No sobre la calzada",
     "Boden nicht erkannt: mehr Muster ins Bild (Teppich, Holz, Fugen) oder langsamer bewegen.": "Suelo no reconocido: mete más textura en la imagen (alfombra, madera, juntas) o muévete más despacio.",
     "Die Strecke haftet am Boden, solange die Kamera Muster auf dem Boden sieht. Du kannst auch umhergehen.": "La pista se queda pegada al suelo mientras la cámara vea textura en el suelo. También puedes caminar.",
     "Lagesensor": "sensor de orientación",
@@ -40719,6 +40780,7 @@
     $('track-preview-svg').innerHTML = result.html;
     trackZoomAnwenden();
     trackEditorGeo = result.geo || null;
+    if (typeof dekoSvgEinfuegen === 'function') { try { dekoSvgEinfuegen(); } catch (e) { /* ohne Deko */ } }   // v1.7.64
     trackInfoZeichnen();
     editorSchalterZeigen();
     renderTrackPalette();
@@ -41615,6 +41677,7 @@
     { id: 'track-rotate-right' },
     { id: 'track-clear' },
     { id: 'track-sektoren' },
+    { id: 'track-deko' },
     { id: 'track-tour' },
     { id: 'track-fs-toggle' },
   ];
@@ -42663,6 +42726,8 @@
     pt.x = e.clientX; pt.y = e.clientY;
     const q = pt.matrixTransform(m.inverse());
     const g = trackEditorGeo;
+    // v1.7.64: im Deko-Editor setzt/waehlt ein Tipp Deko statt eines Teils.
+    if (typeof dekoModus !== 'undefined' && dekoModus && typeof dekoKlick === 'function') { dekoKlick(q.x - g.ox, q.y - g.oy); return; }
     let best = null, bestD = Infinity;
     g.pts.forEach((p) => {
       if (p.tile < 0) return;
@@ -42805,6 +42870,10 @@
     if (!currentTrackTiles.length || currentTrackTiles[0].type !== TILE_TYPE.START) {
       currentTrackTiles.unshift({ type: TILE_TYPE.START }); // older saves may predate the anchor
     }
+    // v1.7.64: mit der Strecke gespeicherte Deko zurueck (60k-deko.js).
+    if (Array.isArray(store[name].deko) && typeof dekoSpeichern === 'function') {
+      try { dekoLetzterSchluessel = null; dekoSpeichern(currentTrackTiles, store[name].deko); } catch (e) { /* ohne Deko */ }
+    }
     $('track-name').value = name;
     refreshTrackPreview();
     // BESTELLT: "bei Strecken laden einen Ton abspielen, wenn die Strecke erfolgreich geladen
@@ -42829,6 +42898,8 @@
     const store = loadTrackStore();
     const now = new Date().toISOString();
     store[name] = { id: name, name, tiles: currentTrackTiles, rotation: trackRotationDeg, createdAt: store[name]?.createdAt || now, updatedAt: now };
+    // v1.7.64: Deko der Strecke mitspeichern (60k-deko.js).
+    try { const d = typeof dekoListe === 'function' ? dekoListe(currentTrackTiles) : []; if (d.length) store[name].deko = d; } catch (e) { /* ohne Deko */ }
     saveTrackStore(store);
     refreshTrackList();
     log(`Strecke "${name}" gespeichert (${currentTrackTiles.length} Teile).`, 'info');
@@ -45663,6 +45734,8 @@
       else { x = minX - ab; z = maxY - (t - 2 * W - H); }
       x += (rnd() - 0.5) * 60; z += (rnd() - 0.5) * 60;
       const hoch = 12 + rnd() * 22, j = 0.85 + rnd() * 0.3;
+      // v1.7.64: kein Baum in einer Tribuene oder Mauer (Deko-Editor).
+      if (VF.dekoOrte && VF.dekoOrte.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + 6)) continue;
       hochAkt = hoch;
       orte.push([x, z, hoch]);
       stamm(x, z, hoch * 0.32, hoch * 0.045, [0.32 * j, 0.22 * j, 0.13 * j]);
@@ -49250,6 +49323,7 @@
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
+    if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
     vfUltraSpurenSchritt();   // v1.7.17
     const physMs = performance.now() - tPhys0;
     const lenk = VF.lenkIst;
@@ -49695,6 +49769,13 @@
     else if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
     else if (VF.baeume) {
       zeichne(VF.baeume, VF_EINS);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
+    // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
+    if (VF.deko) {
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      zeichne(VF.deko, VF_EINS);
+      if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     // v1.7.34: Waende des Zimmers bzw. Leitplanken (Boden ohne Rasen), weit draussen.
@@ -51698,6 +51779,14 @@
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null;
+    // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null;
+    if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
+      try {
+        const D = vfDekoBauen(tiles);
+        if (D) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW); VF.deko = { b, n: D.daten.length / 6 }; VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte; }
+      } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
+    }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art !== 'rasen' && !VF.ar && !VF.marker) {
@@ -52601,7 +52690,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
@@ -55026,6 +55115,340 @@
     const o = alt.map((x, i) => x + (neu[i] - x) * a);
     vfMkOrtho(o);
     return o;
+  }
+  // ==================================================================================================
+  // DEKO-EDITOR (v1.7.64, WIP)
+  // ==================================================================================================
+  // BESTELLT (02.12.2026): "zusaetzlich zum streckeneditor bitte einen deko-editor einfuegen, bei dem 3d assets auf der
+  // gebauten strecke gewaehlt, rotiert, platziert werden, mit denen autos kollidieren koennen: startampel, mauer,
+  // flutlicht, Tribuene erstmal".
+  //
+  // Daten: je Strecke eine Liste { art, k, a, b, w }: art = DEKO_ARTEN-Schluessel, k = Teil (Index in den Kacheln),
+  // a/b = Versatz vom Anfang des Teils laengs (a, in Fahrtrichtung) und quer (b, nach rechts) in Bahneinheiten, w = Drehung
+  // in Grad gegen die Fahrtrichtung des Teils. Am Teil verankert, weil die virtuelle Fahrt die Strecke etwas anders
+  // schliesst als der Editor (trackGeschlossen) - so steht jedes Stueck an beiden Orten am selben Teil.
+  // Gespeichert unter DEKO_STORE je Strecke (Kachelfolge ohne Drehung als Schluessel) und beim Speichern einer Strecke
+  // mit in ihrem Eintrag (deko). Der Streckencode selbst bleibt unveraendert (Community, Bestzeiten haengen daran).
+  //
+  // Editor: Knopf "Deko" in der Aktionsleiste -> eigene Leiste (body.track-deko, wie die Sektorwahl): Objekt waehlen und
+  // auf die Karte tippen = setzen; ein Objekt antippen = auswaehlen; dann setzt ein Tipp auf die Karte es dorthin,
+  // drehen in 15-Grad-Schritten, loeschen. Nicht auf Fahrbahn und Randstein (rot, wird nicht gesetzt); die Startampel
+  // rastet quer ueber der Fahrbahn ein (ihre Pfosten stehen neben dem Randstein).
+  // Virtuell: Kaesten aus Dreiecken (x y z r g b) im Farbprogramm, Kollision Auto gegen gedrehte Kaesten (Pfosten,
+  // Mauer, Mastfuss, Tribuenensockel) mit Abprallen, Bremsen, Ton und Rumpeln. NPCs fahren auf Schienen auf der
+  // Fahrbahn - dort steht keine Deko.
+  const DEKO_STORE = 'omegasim-deko-v1';
+  const DEKO_M = 1.86;   // Bahneinheiten je Meter am Vorbild (1:50, wie VF_EINHEITEN_JE_M)
+  // Kaesten je Objekt im eigenen System: x quer (rechts), z laengs (vorn), y0 Unterkante, sx/sy/sz Groesse, c Farbe,
+  // kol = Auto stoesst daran. Funktion von der halben Fahrbahnbreite (nur die Ampel braucht sie).
+  const DEKO_ARTEN = {
+    ampel: { name: 'Startampel', farbe: '#e0463c', quer: true, kaesten: (halb) => {
+      const W = halb + (typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2) + 2.5, K = [];
+      for (const sx of [-W, W]) K.push({ x: sx, z: 0, y0: 0, sx: 0.9, sy: 11.5, sz: 0.9, c: [0.55, 0.57, 0.6], kol: true });
+      K.push({ x: 0, z: 0, y0: 10.6, sx: 2 * W + 0.9, sy: 1.0, sz: 0.9, c: [0.2, 0.21, 0.23] });
+      K.push({ x: 0, z: 0, y0: 7.8, sx: 9, sy: 2.6, sz: 0.8, c: [0.07, 0.07, 0.08] });
+      for (let i = 0; i < 5; i++) K.push({ x: -3.6 + i * 1.8, z: -0.45, y0: 8.6, sx: 1.0, sy: 1.0, sz: 0.2, c: [0.95, 0.12, 0.1], licht: true });
+      return K;
+    } },
+    mauer: { name: 'Mauer', farbe: '#b9bcc2', kaesten: () => {
+      const K = [{ x: 0, z: 0, y0: 0, sx: 1.2, sy: 2.0, sz: 20, c: [0.72, 0.72, 0.7], kol: true }];
+      for (let i = 0; i < 5; i++) K.push({ x: 0, z: -8 + i * 4, y0: 2.0, sx: 1.25, sy: 0.3, sz: 4, c: i % 2 ? [0.95, 0.95, 0.95] : [0.85, 0.12, 0.12] });
+      return K;
+    } },
+    flutlicht: { name: 'Flutlicht', farbe: '#f2d64b', kaesten: () => {
+      const K = [{ x: 0, z: 0, y0: 0, sx: 1.8, sy: 0.6, sz: 1.8, c: [0.62, 0.62, 0.6], kol: true },
+        { x: 0, z: 0, y0: 0.6, sx: 0.6, sy: 22, sz: 0.6, c: [0.5, 0.52, 0.55] },
+        { x: -0.5, z: 0, y0: 20.5, sx: 0.4, sy: 3.4, sz: 5.4, c: [0.15, 0.15, 0.17] }];
+      for (let r = 0; r < 2; r++) for (let s = 0; s < 3; s++) K.push({ x: -0.8, z: -1.8 + s * 1.8, y0: 21 + r * 1.5, sx: 0.2, sy: 1.1, sz: 1.5, c: [1, 0.97, 0.82], licht: true });
+      return K;
+    } },
+    tribuene: { name: 'Tribüne', farbe: '#3f6fd8', kaesten: () => {
+      const D = 12, L = 34, K = [{ x: 0, z: 0, y0: 0, sx: D, sy: 0.4, sz: L, c: [0.6, 0.6, 0.58], kol: true }];
+      for (let i = 0; i < 4; i++) {
+        const x0 = -D / 2 + i * D / 4;
+        K.push({ x: (x0 + D / 2) / 2, z: 0, y0: 0.4, sx: D / 2 - x0, sy: 1.6 * (i + 1), sz: L, c: [0.66, 0.66, 0.64] });
+        K.push({ x: x0 + D / 8, z: 0, y0: 0.4 + 1.6 * (i + 1), sx: D / 4 * 0.7, sy: 0.35, sz: L - 1, c: [0.13, 0.32, 0.78] });
+      }
+      K.push({ x: D / 2 - 0.3, z: 0, y0: 0.4, sx: 0.6, sy: 11.6, sz: L, c: [0.58, 0.58, 0.56] });
+      for (const z of [-L / 2 + 0.4, L / 2 - 0.4]) K.push({ x: 0, z, y0: 0.4, sx: D, sy: 11.6, sz: 0.4, c: [0.58, 0.58, 0.56] });
+      K.push({ x: -0.5, z: 0, y0: 12, sx: D + 3, sy: 0.5, sz: L + 1, c: [0.86, 0.87, 0.89] });
+      return K;
+    } },
+  };
+  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene'];
+  var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
+
+  function dekoSchluessel(tiles) {
+    try { return String(trackToCode(tiles || [], 0)).split('@')[0]; } catch (e) { return ''; }
+  }
+  function dekoAlle() { try { const v = JSON.parse(localStorage.getItem(DEKO_STORE) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function dekoListe(tiles) {
+    const l = dekoAlle()[dekoSchluessel(tiles)];
+    return Array.isArray(l) ? l.filter((d) => d && DEKO_ARTEN[d.art] && d.k >= 0 && d.k < (tiles || []).length) : [];
+  }
+  function dekoSpeichern(tiles, liste) {
+    const a = dekoAlle(), k = dekoSchluessel(tiles);
+    if (!k) return;
+    if (liste && liste.length) a[k] = liste; else delete a[k];
+    try { localStorage.setItem(DEKO_STORE, JSON.stringify(a)); } catch (e) { /* voll/privat */ }
+  }
+  // Wird die Strecke im Editor geaendert, wandert die Deko mit (Teile, die es noch gibt).
+  let dekoLetzterSchluessel = null;
+  function dekoStreckeGeaendert(tiles) {
+    const k = dekoSchluessel(tiles);
+    if (dekoLetzterSchluessel && k && k !== dekoLetzterSchluessel) {
+      const a = dekoAlle(), alt = a[dekoLetzterSchluessel];
+      if (Array.isArray(alt) && alt.length && !(Array.isArray(a[k]) && a[k].length)) dekoSpeichern(tiles, alt.filter((d) => d.k < tiles.length));
+    }
+    dekoLetzterSchluessel = k;
+  }
+
+  // Bezug eines Teils k in der Punktfolge pts (Editor oder virtuell): Anfangspunkt, Richtung (Grad, vorn = sin/-cos).
+  function dekoBezug(pts, k) {
+    let i0 = -1;
+    for (let i = 0; i < pts.length; i++) if (pts[i].tile === k) { i0 = i; break; }
+    if (i0 < 0) return null;
+    const p = pts[i0], q = pts[Math.min(pts.length - 1, i0 + 1)];
+    const h = (q.x !== p.x || q.y !== p.y) ? Math.atan2(q.x - p.x, -(q.y - p.y)) * 180 / Math.PI : (p.heading || 0);
+    return { x: p.x, y: p.y, h };
+  }
+  // Weltort eines Stuecks: Mitte (x, y der Karte) und Richtung h (Grad).
+  function dekoOrt(d, pts) {
+    const B = dekoBezug(pts, d.k);
+    if (!B) return null;
+    const r = B.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
+    return { x: B.x + F[0] * d.a + R[0] * d.b, y: B.y + F[1] * d.a + R[1] * d.b, h: B.h + (d.w || 0) };
+  }
+  // Grundriss-Kaesten eines Stuecks in der Karte: [{ ecken: [[x, y] x4], kol, c }].
+  function dekoGrundriss(d, pts, halb) {
+    const o = dekoOrt(d, pts);
+    if (!o) return [];
+    const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
+    return DEKO_ARTEN[d.art].kaesten(halb).map((K) => {
+      const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
+      const e = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [cx + R[0] * u * K.sx / 2 + F[0] * v * K.sz / 2, cy + R[1] * u * K.sx / 2 + F[1] * v * K.sz / 2]);
+      return { ecken: e, kol: !!K.kol, c: K.c, x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, hoch: K.y0 + K.sy };
+    });
+  }
+  // Steht ein Stueck auf Fahrbahn oder Randstein? (Ampel: nur ihre Pfosten zaehlen.)
+  function dekoAufBahn(d, pts, halb, kerb) {
+    const grenze = halb + kerb + 0.6, g2 = grenze * grenze;
+    for (const K of dekoGrundriss(d, pts, halb)) {
+      if (d.art === 'ampel' && !K.kol) continue;
+      const e = K.ecken, proben = [[K.x, K.y]];
+      for (let i = 0; i < 4; i++) {
+        const a = e[i], b = e[(i + 1) % 4], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+        for (let s = 0; s < n; s++) proben.push([a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n]);
+      }
+      for (const q of proben) for (const p of pts) { const dx = p.x - q[0], dy = p.y - q[1]; if (dx * dx + dy * dy < g2) return true; }
+    }
+    return false;
+  }
+  // Neues Stueck aus einem Kartenpunkt (x, y): naechstes Teil, Versatz dazu. Die Ampel rastet quer auf der Mitte ein.
+  function dekoAusPunkt(art, x, y, pts) {
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < pts.length; i++) { if (pts[i].tile < 0) continue; const d = (pts[i].x - x) ** 2 + (pts[i].y - y) ** 2; if (d < bd) { bd = d; best = i; } }
+    if (best < 0) return null;
+    const k = pts[best].tile, B = dekoBezug(pts, k);
+    if (!B) return null;
+    const r = B.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
+    if (DEKO_ARTEN[art].quer) {
+      // Auf die Mittellinie am naechsten Punkt, quer zu ihrer Richtung dort.
+      const p = pts[best], q = pts[Math.min(pts.length - 1, best + 1)], hp = Math.atan2(q.x - p.x, -(q.y - p.y)) * 180 / Math.PI;
+      return { art, k, a: (p.x - B.x) * F[0] + (p.y - B.y) * F[1], b: (p.x - B.x) * R[0] + (p.y - B.y) * R[1], w: Math.round(hp - B.h) };
+    }
+    const a = (x - B.x) * F[0] + (y - B.y) * F[1], b = (x - B.x) * R[0] + (y - B.y) * R[1];
+    // Tribuene und Flutlicht schauen zur Fahrbahn (ihre Vorderseite ist links im eigenen System).
+    const w = (art === 'tribuene' || art === 'flutlicht') && b < 0 ? 180 : 0;
+    return { art, k, a, b, w };
+  }
+
+  // ---- Editor ----
+  function dekoPts() { return trackEditorGeo && trackEditorGeo.pts ? trackEditorGeo.pts : null; }
+  function dekoHalb() { return trackEditorGeo && trackEditorGeo.half ? trackEditorGeo.half : TRACK_HALF_W; }
+  function dekoSvgEinfuegen() {
+    const svg = $('track-preview-svg') && $('track-preview-svg').querySelector('svg'), pts = dekoPts();
+    if (!svg || !pts) return;
+    try { dekoStreckeGeaendert(currentTrackTiles); } catch (e) { /* egal */ }
+    const liste = dekoListe(currentTrackTiles);
+    if (!liste.length && !dekoModus) return;
+    const g = trackEditorGeo, halb = dekoHalb(), sel = dekoModus ? dekoModus.sel : -1;
+    let h = '<g class="tp-deko" transform="translate(' + g.ox.toFixed(2) + ' ' + g.oy.toFixed(2) + ')">';
+    liste.forEach((d, i) => {
+      const fb = DEKO_ARTEN[d.art].farbe;
+      for (const K of dekoGrundriss(d, pts, halb)) {
+        const pkt = K.ecken.map((e) => e[0].toFixed(1) + ',' + e[1].toFixed(1)).join(' ');
+        h += '<polygon points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : 0.4) + '"/>';
+      }
+    });
+    h += '</g>';
+    svg.insertAdjacentHTML('beforeend', h);
+  }
+  function dekoLeisteZeigen() {
+    const l = $('track-deko-leiste');
+    if (!l || !dekoModus) return;
+    l.querySelectorAll('[data-deko]').forEach((b) => { const an = dekoModus.typ === b.dataset.deko; b.classList.toggle('primary', an); b.setAttribute('aria-pressed', String(an)); });
+    const aus = dekoModus.sel < 0;
+    ['track-deko-links', 'track-deko-rechts', 'track-deko-weg'].forEach((id) => { const b = $(id); if (b) b.disabled = aus; });
+    const z = $('track-deko-info');
+    if (z) {
+      const n = dekoListe(currentTrackTiles).length;
+      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n);
+    }
+  }
+  function dekoStart() {
+    if (dekoModus || !currentTrackTiles || currentTrackTiles.length < 3) return false;
+    if (typeof sekWahl !== 'undefined' && sekWahl) return false;
+    dekoModus = { typ: 'mauer', sel: -1 };
+    document.body.classList.add('track-deko');
+    const l = $('track-deko-leiste'); if (l) l.hidden = false;
+    refreshTrackPreview();
+    dekoLeisteZeigen();
+    return true;
+  }
+  function dekoEnde() {
+    dekoModus = null;
+    document.body.classList.remove('track-deko');
+    const l = $('track-deko-leiste'); if (l) l.hidden = true;
+    refreshTrackPreview();
+  }
+  // Tipp auf die Karte (Kartenkoordinaten). true = verarbeitet.
+  function dekoKlick(x, y) {
+    const pts = dekoPts();
+    if (!dekoModus || !pts) return false;
+    const liste = dekoListe(currentTrackTiles), halb = dekoHalb();
+    // Ein Stueck getroffen? (Punkt im Grundriss, mit 1,5 Einheiten Spiel)
+    let treffer = -1;
+    liste.forEach((d, i) => {
+      for (const K of dekoGrundriss(d, pts, halb)) {
+        const r = K.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
+        const u = (x - K.x) * R[0] + (y - K.y) * R[1], v = (x - K.x) * F[0] + (y - K.y) * F[1];
+        if (Math.abs(u) <= K.B / 2 + 1.5 && Math.abs(v) <= K.L / 2 + 1.5) { treffer = i; return; }
+      }
+    });
+    if (treffer >= 0 && treffer !== dekoModus.sel) { dekoModus.sel = treffer; dekoModus.typ = null; refreshTrackPreview(); dekoLeisteZeigen(); return true; }
+    const art = dekoModus.sel >= 0 ? liste[dekoModus.sel].art : dekoModus.typ;
+    if (!art) return true;
+    const neu = dekoAusPunkt(art, x, y, pts);
+    if (!neu) return true;
+    if (dekoModus.sel >= 0 && !DEKO_ARTEN[art].quer) neu.w = liste[dekoModus.sel].w;   // beim Versetzen die Drehung behalten
+    if (dekoAufBahn(neu, pts, halb, TRACK_KERB_W)) { showHudToast(t('Nicht auf die Fahrbahn')); return true; }
+    if (dekoModus.sel >= 0) liste[dekoModus.sel] = neu; else { liste.push(neu); dekoModus.sel = liste.length - 1; }
+    dekoSpeichern(currentTrackTiles, liste);
+    refreshTrackPreview(); dekoLeisteZeigen();
+    return true;
+  }
+  function dekoDrehen(grad) {
+    if (!dekoModus || dekoModus.sel < 0) return;
+    const liste = dekoListe(currentTrackTiles), d = liste[dekoModus.sel], pts = dekoPts();
+    if (!d || !pts) return;
+    const neu = Object.assign({}, d, { w: (((d.w || 0) + grad) % 360 + 360) % 360 });
+    if (dekoAufBahn(neu, pts, dekoHalb(), TRACK_KERB_W)) { showHudToast(t('Nicht auf die Fahrbahn')); return; }
+    liste[dekoModus.sel] = neu;
+    dekoSpeichern(currentTrackTiles, liste); refreshTrackPreview(); dekoLeisteZeigen();
+  }
+  function dekoLoeschen() {
+    if (!dekoModus || dekoModus.sel < 0) return;
+    const liste = dekoListe(currentTrackTiles);
+    liste.splice(dekoModus.sel, 1);
+    dekoModus.sel = -1;
+    dekoSpeichern(currentTrackTiles, liste); refreshTrackPreview(); dekoLeisteZeigen();
+  }
+  function dekoTyp(art) {
+    if (!dekoModus || !DEKO_ARTEN[art]) return;
+    dekoModus.typ = art; dekoModus.sel = -1;
+    refreshTrackPreview(); dekoLeisteZeigen();
+  }
+  if ($('track-deko')) $('track-deko').onclick = () => { if (!dekoStart()) showHudToast(t('Erst eine Strecke bauen')); };
+  if ($('track-deko-fertig')) $('track-deko-fertig').onclick = () => dekoEnde();
+  if ($('track-deko-links')) $('track-deko-links').onclick = () => dekoDrehen(-15);
+  if ($('track-deko-rechts')) $('track-deko-rechts').onclick = () => dekoDrehen(15);
+  if ($('track-deko-weg')) $('track-deko-weg').onclick = () => dekoLoeschen();
+  document.querySelectorAll('#track-deko-leiste [data-deko]').forEach((b) => { b.onclick = () => dekoTyp(b.dataset.deko); });
+  window.addEventListener('keydown', (e) => {
+    if (!dekoModus || !document.body.classList.contains('track-fs')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); dekoEnde(); }
+    else if ((e.key === 'q' || e.key === 'Q') && dekoModus.sel >= 0) { e.preventDefault(); e.stopImmediatePropagation(); dekoDrehen(-15); }
+    else if ((e.key === 'e' || e.key === 'E') && dekoModus.sel >= 0) { e.preventDefault(); e.stopImmediatePropagation(); dekoDrehen(15); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && dekoModus.sel >= 0) { e.preventDefault(); e.stopImmediatePropagation(); dekoLoeschen(); }
+  }, true);
+
+  // ---- Virtuelle Fahrt ----
+  // Dreiecke (x y z r g b, wie die Baeume) und Stosskaesten fuer die Strecke tiles; null ohne Deko.
+  function vfDekoBauen(tiles) {
+    const liste = dekoListe(tiles);
+    if (!liste.length) return null;
+    const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
+    const a = [], kasten = [], orte = [];
+    const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
+    for (const d of liste) {
+      const o = dekoOrt(d, pts);
+      if (!o) continue;
+      const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
+      let rad = 0;
+      for (const K of DEKO_ARTEN[d.art].kaesten(halb)) {
+        const ecke = (u, y, v) => { const lx = K.x + u * K.sx / 2, lz = K.z + v * K.sz / 2; return [o.x + R[0] * lx + F[0] * lz, y, o.y + R[1] * lx + F[1] * lz]; };
+        const y0 = K.y0, y1 = K.y0 + K.sy, c = K.c, hell = K.licht ? 1.25 : 1;
+        const s = (f) => [Math.min(1, c[0] * f * hell), Math.min(1, c[1] * f * hell), Math.min(1, c[2] * f * hell)];
+        flaeche([ecke(-1, y1, -1), ecke(1, y1, -1), ecke(1, y1, 1), ecke(-1, y1, 1)], s(1.0));       // oben
+        flaeche([ecke(-1, y0, -1), ecke(1, y0, -1), ecke(1, y1, -1), ecke(-1, y1, -1)], s(0.78));     // hinten (z-)
+        flaeche([ecke(-1, y0, 1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(-1, y1, 1)], s(0.86));         // vorn (z+)
+        flaeche([ecke(-1, y0, -1), ecke(-1, y0, 1), ecke(-1, y1, 1), ecke(-1, y1, -1)], s(0.7));      // links
+        flaeche([ecke(1, y0, -1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(1, y1, -1)], s(0.92));         // rechts
+        if (K.kol) {
+          const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
+          kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2 });
+        }
+        rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
+      }
+      orte.push([o.x, o.y, rad]);
+    }
+    return a.length ? { daten: a, kasten, orte } : null;
+  }
+  // Auto (Mitte, Kurs, Laenge, Breite) gegen Kasten k: Eindringtiefe und Normale vom Kasten zum Auto, sonst null.
+  function vfDekoKontakt(ax, ay, ah, L, B, k) {
+    const ra = ah * Math.PI / 180, rb = k.h * Math.PI / 180;
+    const fa = [Math.sin(ra), -Math.cos(ra)], la = [Math.cos(ra), Math.sin(ra)];
+    const fb = [Math.sin(rb), -Math.cos(rb)], lb = [Math.cos(rb), Math.sin(rb)];
+    const dx = ax - k.x, dy = ay - k.y;
+    let best = Infinity, nx = 0, ny = 0;
+    for (const e of [fa, la, fb, lb]) {
+      const ra2 = L / 2 * Math.abs(fa[0] * e[0] + fa[1] * e[1]) + B / 2 * Math.abs(la[0] * e[0] + la[1] * e[1]);
+      const rb2 = k.L / 2 * Math.abs(fb[0] * e[0] + fb[1] * e[1]) + k.B / 2 * Math.abs(lb[0] * e[0] + lb[1] * e[1]);
+      const ab = dx * e[0] + dy * e[1], ueber = ra2 + rb2 - Math.abs(ab);
+      if (ueber <= 0) return null;
+      if (ueber < best) { best = ueber; const sg = ab >= 0 ? 1 : -1; nx = e[0] * sg; ny = e[1] * sg; }
+    }
+    return { pen: best, nx, ny };
+  }
+  // Je Physikschritt nach vfFahrPhysik: herausschieben, Tempo nach dem Auftreffwinkel (frontal fast Stillstand, streifend
+  // wenig), Seitenstoss wie beim Zusammenstoss mit einem NPC, aber gegen eine feste Masse.
+  function vfDekoStoss(st, nr, dt) {
+    const K = VF.dekoKasten;
+    if (!K || !K.length) return;
+    const L = VF_AUTO.L * 0.92, B = VF_AUTO.B * 0.92, rAuto = Math.hypot(L, B) / 2;
+    for (const k of K) {
+      if (Math.abs(VF.x - k.x) > k.r + rAuto || Math.abs(VF.y - k.y) > k.r + rAuto) continue;
+      const c = vfDekoKontakt(VF.x, VF.y, VF.h, L, B, k);
+      if (!c) continue;
+      VF.x += c.nx * (c.pen + 0.02); VF.y += c.ny * (c.pen + 0.02);   // knapp ueber die Kante (Rundung)
+      const kmh = st.speedKmh || 0, r = VF.h * Math.PI / 180, f = [Math.sin(r), -Math.cos(r)];
+      const fahrt = kmh >= 0 ? 1 : -1;
+      const auf = Math.max(0, -(f[0] * c.nx + f[1] * c.ny) * fahrt);   // 1 = frontal, 0 = streifend/weg
+      if (auf <= 0.02) continue;
+      const kmhNeu = kmh * (1 - 0.92 * auf);
+      st.speedKmh = kmhNeu;
+      vfDriftExtern(kmh ? kmhNeu / kmh : 1, 0, 0);
+      if (nr === 1 && VF.dp) VF.dpKmh = st.speedKmh;
+      const vnMs = Math.abs(kmh) * auf * REAL_SCALE / 3.6;
+      if (VF.dekoStossAt === undefined || rennZeitJetzt() - VF.dekoStossAt > 350) {
+        VF.dekoStossAt = rennZeitJetzt();
+        padRumble(Math.min(1, 0.25 + vnMs * 0.04), Math.min(1, 0.25 + vnMs * 0.04), 60, 'crash', nr);
+        if (vnMs > 0.8 && typeof playCrashFxStaerke === 'function') playCrashFxStaerke(vnMs);
+        if (typeof vfUltraFunken === 'function') vfUltraFunken(VF.x - c.nx * VF_AUTO.B * 0.5, VF.y - c.ny * VF_AUTO.B * 0.5, 6 + vnMs * 2, Math.min(1, vnMs / 10));
+        if (vnMs > 3 && typeof damage === 'number' && vfSchadenAn()) damage = Math.min(100, damage + Math.min(30, 3 + vnMs * 0.9));
+      }
+    }
   }
   // ============================== SIMULATOR-LINIE (v1.0.14, WIP) ==============================
   //
@@ -118062,6 +118485,52 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const a = lauf('Zittern', 0.4, 0.3, 4, false, 10);
     const b = lauf('Schwenk mit Kreisel', 2.5, 0, 0, true, 8);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b };
+  });
+  stAdd('Editor v1.7.64: Deko-Editor - setzen (nicht auf die Fahrbahn), Ampel quer, speichern, 3D-Bau, Aufprall an der Mauer', () => {
+    const f = [], merkStore = localStorage.getItem(DEKO_STORE);
+    const merkVF = { k: VF.dekoKasten, x: VF.x, y: VF.y, h: VF.h, dp: VF.dp, at: VF.dekoStossAt }, merkD = typeof damage === 'number' ? damage : null;
+    try {
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles, pts = trackGeschlossen(trackCenterline(tiles)), nrm = trackNormals(pts);
+      const halb = TRACK_HALF_W, kerb = TRACK_KERB_W, p = pts[30], n = nrm[30];
+      // 1. Mauer 22 Einheiten neben der Mittellinie: erlaubt. Auf der Mittellinie: nicht.
+      const mauer = dekoAusPunkt('mauer', p.x - n.x * 22, p.y - n.y * 22, pts);
+      if (!mauer || dekoAufBahn(mauer, pts, halb, kerb)) f.push('Mauer neben der Bahn abgelehnt');
+      const drauf = dekoAusPunkt('mauer', p.x, p.y, pts);
+      if (!drauf || !dekoAufBahn(drauf, pts, halb, kerb)) f.push('Mauer auf der Fahrbahn erlaubt');
+      // 2. Ampel rastet auf der Mitte ein, Pfosten neben dem Randstein.
+      const ampel = dekoAusPunkt('ampel', p.x + n.x * 5, p.y + n.y * 5, pts);
+      const ao = ampel && dekoOrt(ampel, pts);
+      if (!ampel || Math.hypot(ao.x - p.x, ao.y - p.y) > 3 || dekoAufBahn(ampel, pts, halb, kerb)) f.push('Ampel ' + JSON.stringify(ampel));
+      // 3. Tribuene links der Bahn schaut zur Bahn (180 Grad), rechts ohne Drehung.
+      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 30, p.y - n.y * 30, pts);
+      if (!links || !rechts || links.w !== 180 || rechts.w !== 0) f.push('Tribuene Blickrichtung ' + (links && links.w) + '/' + (rechts && rechts.w));
+      // 4. Speichern je Strecke, 3D-Bau mit Stosskaesten (Mauer 1, Ampel 2 Pfosten, Tribuene 1).
+      dekoSpeichern(tiles, [mauer, ampel, rechts]);
+      if (dekoListe(tiles).length !== 3) f.push('gespeichert: ' + dekoListe(tiles).length);
+      const D = vfDekoBauen(tiles);
+      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts'));
+      // 5. Frontal gegen die Mauer: Auto ragt 1 Einheit hinein, faehrt auf sie zu -> stark gebremst, herausgeschoben.
+      if (D) {
+        const w = D.kasten.find((k) => k.L > 15);
+        const r = w.h * Math.PI / 180, R = [Math.cos(r), Math.sin(r)];
+        VF.dekoKasten = [w]; VF.dp = null; VF.dekoStossAt = undefined;
+        VF.x = w.x + R[0] * (w.B / 2 + VF_AUTO.L * 0.46 - 1); VF.y = w.y + R[1] * (w.B / 2 + VF_AUTO.L * 0.46 - 1); VF.h = w.h - 90;
+        const st = { speedKmh: 5 };
+        vfDekoStoss(st, 1, 1 / 60);
+        if (!(st.speedKmh < 1)) f.push('frontal: Tempo ' + st.speedKmh.toFixed(2));
+        if (vfDekoKontakt(VF.x, VF.y, VF.h, VF_AUTO.L * 0.92, VF_AUTO.B * 0.92, w)) f.push('steckt noch in der Mauer');
+        // Streifend (parallel zur Mauer): kaum gebremst.
+        VF.h = w.h; VF.x = w.x + R[0] * (w.B / 2 + VF_AUTO.B * 0.46 - 0.3); VF.y = w.y + R[1] * (w.B / 2 + VF_AUTO.B * 0.46 - 0.3);
+        const st2 = { speedKmh: 5 };
+        vfDekoStoss(st2, 1, 1 / 60);
+        if (!(st2.speedKmh > 4.5)) f.push('streifend: Tempo ' + st2.speedKmh.toFixed(2));
+      }
+    } finally {
+      try { if (merkStore === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkStore); } catch (e) { /* egal */ }
+      VF.dekoKasten = merkVF.k; VF.x = merkVF.x; VF.y = merkVF.y; VF.h = merkVF.h; VF.dp = merkVF.dp; VF.dekoStossAt = merkVF.at;
+      if (merkD !== null) damage = merkD;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mauer neben der Bahn ja, auf der Bahn nein; Ampel quer auf der Mitte; Tribuene schaut zur Bahn; 3 Objekte gespeichert, 4 Stosskaesten; frontal gebremst und herausgeschoben, streifend kaum' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];

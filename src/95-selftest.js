@@ -15862,6 +15862,52 @@
     const b = lauf('Schwenk mit Kreisel', 2.5, 0, 0, true, 8);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b };
   });
+  stAdd('Editor v1.7.64: Deko-Editor - setzen (nicht auf die Fahrbahn), Ampel quer, speichern, 3D-Bau, Aufprall an der Mauer', () => {
+    const f = [], merkStore = localStorage.getItem(DEKO_STORE);
+    const merkVF = { k: VF.dekoKasten, x: VF.x, y: VF.y, h: VF.h, dp: VF.dp, at: VF.dekoStossAt }, merkD = typeof damage === 'number' ? damage : null;
+    try {
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles, pts = trackGeschlossen(trackCenterline(tiles)), nrm = trackNormals(pts);
+      const halb = TRACK_HALF_W, kerb = TRACK_KERB_W, p = pts[30], n = nrm[30];
+      // 1. Mauer 22 Einheiten neben der Mittellinie: erlaubt. Auf der Mittellinie: nicht.
+      const mauer = dekoAusPunkt('mauer', p.x - n.x * 22, p.y - n.y * 22, pts);
+      if (!mauer || dekoAufBahn(mauer, pts, halb, kerb)) f.push('Mauer neben der Bahn abgelehnt');
+      const drauf = dekoAusPunkt('mauer', p.x, p.y, pts);
+      if (!drauf || !dekoAufBahn(drauf, pts, halb, kerb)) f.push('Mauer auf der Fahrbahn erlaubt');
+      // 2. Ampel rastet auf der Mitte ein, Pfosten neben dem Randstein.
+      const ampel = dekoAusPunkt('ampel', p.x + n.x * 5, p.y + n.y * 5, pts);
+      const ao = ampel && dekoOrt(ampel, pts);
+      if (!ampel || Math.hypot(ao.x - p.x, ao.y - p.y) > 3 || dekoAufBahn(ampel, pts, halb, kerb)) f.push('Ampel ' + JSON.stringify(ampel));
+      // 3. Tribuene links der Bahn schaut zur Bahn (180 Grad), rechts ohne Drehung.
+      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 30, p.y - n.y * 30, pts);
+      if (!links || !rechts || links.w !== 180 || rechts.w !== 0) f.push('Tribuene Blickrichtung ' + (links && links.w) + '/' + (rechts && rechts.w));
+      // 4. Speichern je Strecke, 3D-Bau mit Stosskaesten (Mauer 1, Ampel 2 Pfosten, Tribuene 1).
+      dekoSpeichern(tiles, [mauer, ampel, rechts]);
+      if (dekoListe(tiles).length !== 3) f.push('gespeichert: ' + dekoListe(tiles).length);
+      const D = vfDekoBauen(tiles);
+      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts'));
+      // 5. Frontal gegen die Mauer: Auto ragt 1 Einheit hinein, faehrt auf sie zu -> stark gebremst, herausgeschoben.
+      if (D) {
+        const w = D.kasten.find((k) => k.L > 15);
+        const r = w.h * Math.PI / 180, R = [Math.cos(r), Math.sin(r)];
+        VF.dekoKasten = [w]; VF.dp = null; VF.dekoStossAt = undefined;
+        VF.x = w.x + R[0] * (w.B / 2 + VF_AUTO.L * 0.46 - 1); VF.y = w.y + R[1] * (w.B / 2 + VF_AUTO.L * 0.46 - 1); VF.h = w.h - 90;
+        const st = { speedKmh: 5 };
+        vfDekoStoss(st, 1, 1 / 60);
+        if (!(st.speedKmh < 1)) f.push('frontal: Tempo ' + st.speedKmh.toFixed(2));
+        if (vfDekoKontakt(VF.x, VF.y, VF.h, VF_AUTO.L * 0.92, VF_AUTO.B * 0.92, w)) f.push('steckt noch in der Mauer');
+        // Streifend (parallel zur Mauer): kaum gebremst.
+        VF.h = w.h; VF.x = w.x + R[0] * (w.B / 2 + VF_AUTO.B * 0.46 - 0.3); VF.y = w.y + R[1] * (w.B / 2 + VF_AUTO.B * 0.46 - 0.3);
+        const st2 = { speedKmh: 5 };
+        vfDekoStoss(st2, 1, 1 / 60);
+        if (!(st2.speedKmh > 4.5)) f.push('streifend: Tempo ' + st2.speedKmh.toFixed(2));
+      }
+    } finally {
+      try { if (merkStore === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkStore); } catch (e) { /* egal */ }
+      VF.dekoKasten = merkVF.k; VF.x = merkVF.x; VF.y = merkVF.y; VF.h = merkVF.h; VF.dp = merkVF.dp; VF.dekoStossAt = merkVF.at;
+      if (merkD !== null) damage = merkD;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mauer neben der Bahn ja, auf der Bahn nein; Ampel quer auf der Mitte; Tribuene schaut zur Bahn; 3 Objekte gespeichert, 4 Stosskaesten; frontal gebremst und herausgeschoben, streifend kaum' };
+  });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];
     const merk = { g: ampelGeraet, k: ampelKanal, rs: raceState };
