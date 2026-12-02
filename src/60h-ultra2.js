@@ -387,7 +387,7 @@
     gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 12, 0);
     gl.uniform3f(H.horizont, z.horizont[0], z.horizont[1], z.horizont[2]); gl.uniform3f(H.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
     gl.uniform3f(H.dunst, d[0], d[1], d[2]); gl.uniform3f(H.unten, un[0], un[1], un[2]); gl.uniform1f(H.umwelt, 1);
-    gl.uniform1f(H.wolken, VF_WOLKEN); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000); gl.uniform1f(H.regen, vfRegenStaerke());
+    vfHimmelWetter(gl, H); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000);   // v1.7.70
     gl.uniform2f(H.halb, 1, 1);
     const [f, r, o] = VF_UMW_SEITEN[i];
     gl.uniform3f(H.fwd, f[0], f[1], f[2]); gl.uniform3f(H.right, r[0], r[1], r[2]); gl.uniform3f(H.up, o[0], o[1], o[2]);

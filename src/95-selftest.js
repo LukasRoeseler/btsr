@@ -15949,6 +15949,18 @@
         const rot = (arr) => { let m = 0; for (let i = 3; i < arr.length; i += 6) m = Math.max(m, arr[i]); return m; };
         if (!(rot(D.lampen.an[0]) > 0.9 && rot(D.lampen.aus[0]) < 0.3)) f.push('an/aus nicht unterscheidbar');
       }
+      // v1.7.70: Flutlicht mit Leuchtpunkten (6 Lampen) und Lichtfleck; Pfeile im Editor-Bild.
+      const p30 = pts[30], n30 = trackNormals(pts)[30];
+      dekoSpeichern(tiles, [dekoAusPunkt('flutlicht', p30.x - n30.x * 24, p30.y - n30.y * 24, pts)]);
+      const DF = vfDekoBauen(tiles);
+      if (!DF || !DF.licht || DF.licht.punkte.length !== 6 || DF.licht.flecken.length !== 1) f.push('Flutlicht-Licht ' + (DF && DF.licht ? DF.licht.punkte.length : 'fehlt'));
+      else {
+        const fl = DF.licht.flecken[0], m = DF.orte[0];
+        // Der Fleck liegt naeher an der Mittellinie als der Mast (Licht zur Fahrbahn).
+        const nah = (x, y) => Math.min(...pts.map((q) => Math.hypot(q.x - x, q.y - y)));
+        if (!(nah(fl.x, fl.y) < nah(m[0], m[1]))) f.push('Lichtfleck nicht zur Fahrbahn');
+        if (vfDekoFleckenDaten(DF.licht, 1).length % 18 || vfDekoPunkteDaten(DF.licht.punkte, VF_EINS, 2, 1).length !== 6 * 12 * 18) f.push('Lichtdaten');
+      }
       // 3. Groesse der Anzeigen: 100 % = 0,8 (kompakt), 130 % = 1,04.
       localStorage.setItem(VF_UI_GROESSE_STORE, '130'); vfUiGroesseAnwenden(boxen[0]);
       if (boxen[0].style.getPropertyValue('--vf-skala') !== '1.040') f.push('130 %: ' + boxen[0].style.getPropertyValue('--vf-skala'));
@@ -15964,6 +15976,31 @@
       try { if (merkDeko === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkDeko); } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lampen im Kasten bei 300 und 1200 px, Deko-Ampel 5 Lampen an/aus, 100 % = 0,8, 130 % = 1,04, Schieber in Darstellung' };
+  });
+  stAdd('Virtuell v1.7.70: Nacht als Tageszeit, Himmel klar/bewoelkt getrennt waehlbar, Himmels-Shader mit Sternen', () => {
+    const f = [], merk = localStorage.getItem(VF_HIMMEL_STORE), merkTz = VF.tz;
+    try {
+      const nacht = VF_TAGESZEITEN.find((x) => x.id === 'nacht');
+      if (!nacht || !(nacht.sonne[0] < 0.4) || !nacht.nacht) f.push('keine Nacht');
+      const mittag = VF_TAGESZEITEN[0], b = vfTzMitHimmel(mittag, 'bewoelkt');
+      if (vfTzMitHimmel(mittag, 'klar') !== mittag) f.push('klar veraendert die Tageszeit');
+      if (!(b.wolken === 1 && b.bedeckt && b.id === 'mittag' && b.sonne[0] < mittag.sonne[0] && b.zenit[2] < mittag.zenit[2])) f.push('bewoelkt: ' + JSON.stringify(b.sonne));
+      const bn = vfTzMitHimmel(nacht, 'bewoelkt');
+      if (!(bn.horizont[0] < 0.2)) f.push('bewoelkte Nacht zu hell: ' + bn.horizont[0].toFixed(2));
+      vfHimmelSetzen('bewoelkt'); if (vfHimmelArt() !== 'bewoelkt') f.push('Speichern');
+      if (VF_OPT_DARSTELLUNG.indexOf('Himmel') < 0) f.push('Himmel nicht in Darstellung');
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = [...box.querySelectorAll('.gk-zeile')].find((x) => vfZeileTitel(x) === t('Himmel'));
+      if (!z || z.querySelector('b').textContent !== t('Bewölkt')) f.push('Zeile Himmel');
+      // Shader uebersetzt (mit Sternen und Nacht-Uniformen)
+      const cv = document.createElement('canvas'), gl = cv.getContext('webgl');
+      if (gl) { const H = vfProgrammHimmel(gl); if (!H.dunkel || !H.nacht) f.push('Uniforms dunkel/nacht fehlen'); }
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally {
+      try { if (merk === null) localStorage.removeItem(VF_HIMMEL_STORE); else localStorage.setItem(VF_HIMMEL_STORE, merk); } catch (e) { /* egal */ }
+      VF.tz = merkTz;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht mit Mondlicht und Sternen; bewoelkt: Wolken voll, Sonne gedaempft, Himmel grau; Zeile Himmel in Darstellung; Shader uebersetzt' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];

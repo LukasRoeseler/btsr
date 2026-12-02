@@ -58,6 +58,10 @@
     } },
   };
   const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene'];
+  // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
+  // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
+  // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
+  const DEKO_VORN = { ampel: [0, -1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -163,6 +167,26 @@
         h += '<polygon points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : 0.4) + '"/>';
       }
     });
+    // Richtung: Pfeil von der Mitte zur Vorderseite (weiss auf dunklem Rand), bei der Mauer eine Linie in Laengsrichtung.
+    liste.forEach((d, i) => {
+      const o = dekoOrt(d, pts);
+      if (!o) return;
+      const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)], v = DEKO_VORN[d.art];
+      const p2 = (x, y) => x.toFixed(1) + ',' + y.toFixed(1);
+      const breit = i === sel ? 1.5 : 1.1;
+      if (!v) {
+        const a = [o.x - F[0] * 8, o.y - F[1] * 8], b = [o.x + F[0] * 8, o.y + F[1] * 8];
+        h += '<polyline class="tp-deko-pfeil" points="' + p2(a[0], a[1]) + ' ' + p2(b[0], b[1]) + '" fill="none" stroke="#0b0d12" stroke-width="' + (breit + 1.2) + '" stroke-linecap="round"/>'
+          + '<polyline points="' + p2(a[0], a[1]) + ' ' + p2(b[0], b[1]) + '" fill="none" stroke="#fff" stroke-width="' + breit + '" stroke-linecap="round" stroke-dasharray="2 1.6"/>';
+        return;
+      }
+      const dx = R[0] * v[0] + F[0] * v[1], dy = R[1] * v[0] + F[1] * v[1], qx = -dy, qy = dx, L = 9;
+      const spitze = [o.x + dx * L, o.y + dy * L], fuss = [o.x + dx * (L - 3.2), o.y + dy * (L - 3.2)];
+      const kopf = p2(spitze[0], spitze[1]) + ' ' + p2(fuss[0] + qx * 2.2, fuss[1] + qy * 2.2) + ' ' + p2(fuss[0] - qx * 2.2, fuss[1] - qy * 2.2);
+      h += '<polyline class="tp-deko-pfeil" points="' + p2(o.x, o.y) + ' ' + p2(fuss[0], fuss[1]) + '" fill="none" stroke="#0b0d12" stroke-width="' + (breit + 1.2) + '" stroke-linecap="round"/>'
+        + '<polyline points="' + p2(o.x, o.y) + ' ' + p2(fuss[0], fuss[1]) + '" fill="none" stroke="#fff" stroke-width="' + breit + '" stroke-linecap="round"/>'
+        + '<polygon points="' + kopf + '" fill="#fff" stroke="#0b0d12" stroke-width="0.6"/>';
+    });
     h += '</g>';
     svg.insertAdjacentHTML('beforeend', h);
   }
@@ -261,7 +285,7 @@
     const liste = dekoListe(tiles);
     if (!liste.length) return null;
     const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
-    const a = [], kasten = [], orte = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] };
+    const a = [], kasten = [], orte = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
     let ziel = a;   // v1.7.68: Lampen der Startampel in eigene Felder (an/aus je Lampe)
     const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
     const kasten6 = (ecke, y0, y1, s) => {
@@ -294,8 +318,17 @@
         rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
       }
       orte.push([o.x, o.y, rad]);
+      // v1.7.70 BESTELLT: "Flutlichter sollten richtiges Licht haben (so wie Autos)": Leuchtpunkte an den Lampen und ein
+      // Lichtfleck auf dem Boden vor dem Mast (additiv, wie Scheinwerfer und Lichtkegel der Autos).
+      if (d.art === 'flutlicht') {
+        for (const K of DEKO_ARTEN.flutlicht.kaesten(halb)) if (K.licht) {
+          const lx = K.x - K.sx / 2 - 0.05, lz = K.z;
+          licht.punkte.push([o.x + R[0] * lx + F[0] * lz, K.y0 + K.sy / 2, o.y + R[1] * lx + F[1] * lz]);
+        }
+        licht.flecken.push({ x: o.x + R[0] * -15 + F[0] * 0, y: o.y + R[1] * -15, R, F, quer: 17, laengs: 23 });
+      }
     }
-    return a.length ? { daten: a, kasten, orte, lampen: lampen.an.some((x) => x.length) ? lampen : null } : null;
+    return a.length ? { daten: a, kasten, orte, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
   }
   // Auto (Mitte, Kurs, Laenge, Breite) gegen Kasten k: Eindringtiefe und Normale vom Kasten zum Auto, sonst null.
   function vfDekoKontakt(ax, ay, ah, L, B, k) {
@@ -341,4 +374,59 @@
         if (vnMs > 3 && typeof damage === 'number' && vfSchadenAn()) damage = Math.min(100, damage + Math.min(30, 3 + vnMs * 0.9));
       }
     }
+  }
+
+  // ---- Licht der Flutlichter (v1.7.70) ----
+  // Staerke nach Tageszeit: mittags schwach, morgens mittel, abends voll (Nacht gibt es nicht).
+  function vfDekoLichtStaerke() {
+    const z = typeof vfTz === 'function' ? vfTz() : { id: 'mittag' };
+    return z.id === 'nacht' || z.id === 'abend' ? 1 : Math.min(1, (z.id === 'morgen' ? 0.6 : 0.35) + (z.bedeckt ? 0.2 : 0));
+  }
+  // Lichtflecken auf dem Boden: Faecher (Ellipse), Mitte hell, Rand schwarz - additiv gezeichnet bleibt Schwarz unsichtbar.
+  function vfDekoFleckenDaten(licht, k) {
+    const a = [], N = 28, y = 0.12, c = [0.5 * k, 0.48 * k, 0.4 * k];
+    for (const f of licht.flecken) {
+      const pt = (w) => [f.x + f.R[0] * Math.cos(w) * f.quer + f.F[0] * Math.sin(w) * f.laengs, y, f.y + f.R[1] * Math.cos(w) * f.quer + f.F[1] * Math.sin(w) * f.laengs];
+      for (let i = 0; i < N; i++) {
+        const p = pt(i / N * 2 * Math.PI), q = pt((i + 1) / N * 2 * Math.PI);
+        a.push(f.x, y, f.y, c[0], c[1], c[2], p[0], p[1], p[2], 0, 0, 0, q[0], q[1], q[2], 0, 0, 0);
+      }
+    }
+    return a;
+  }
+  // Leuchtpunkte: zur Kamera gedrehte Faecher je Lampe (Groesse r), je Bild neu.
+  function vfDekoPunkteDaten(punkte, blick, r, k) {
+    const a = [], N = 12, re = [blick[0], blick[4], blick[8]], ob = [blick[1], blick[5], blick[9]], c = [1 * k, 0.96 * k, 0.82 * k];
+    for (const p of punkte) {
+      const e = (w) => [p[0] + (re[0] * Math.cos(w) + ob[0] * Math.sin(w)) * r, p[1] + (re[1] * Math.cos(w) + ob[1] * Math.sin(w)) * r, p[2] + (re[2] * Math.cos(w) + ob[2] * Math.sin(w)) * r];
+      for (let i = 0; i < N; i++) {
+        const q0 = e(i / N * 2 * Math.PI), q1 = e((i + 1) / N * 2 * Math.PI);
+        a.push(p[0], p[1], p[2], c[0], c[1], c[2], q0[0], q0[1], q0[2], 0, 0, 0, q1[0], q1[1], q1[2], 0, 0, 0);
+      }
+    }
+    return a;
+  }
+  // Gezeichnet in vfSzeneMalen nach der Deko (Farbprogramm aktiv): additiv, ohne Tiefe zu schreiben, ohne Dunst.
+  function vfDekoLichtMalen(gl, L, zeichne, blick) {
+    const D = VF.dekoLicht;
+    if (!D) return;
+    const k = vfDekoLichtStaerke();
+    if (!VF.dekoFleck) {
+      const f = vfDekoFleckenDaten(D, k), b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW);
+      VF.dekoFleck = { b, n: f.length / 6 };
+    }
+    if (!VF.dekoGlanz) VF.dekoGlanz = { b: gl.createBuffer(), n: 0 };
+    const g = vfDekoPunkteDaten(D.punkte, blick, 2.4, Math.min(1, 0.55 + k * 0.45));
+    gl.bindBuffer(gl.ARRAY_BUFFER, VF.dekoGlanz.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g), gl.DYNAMIC_DRAW);
+    VF.dekoGlanz.n = g.length / 6;
+    gl.uniform3f(L.nebel, 0, 0, 0); if (L.dunst) gl.uniform3f(L.dunst, 0, 0, 0); gl.uniform3f(L.sonne, 1, 1, 1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    zeichne(VF.dekoFleck, VF_EINS);
+    zeichne(VF.dekoGlanz, VF_EINS);
+    if (cull) gl.enable(gl.CULL_FACE);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    vfTzSetzen(gl, L);
   }

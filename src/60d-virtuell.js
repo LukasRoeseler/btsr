@@ -119,7 +119,7 @@
       // einer gedachten Wolkendecke, die langsam zieht, und ein Schein um die Sonne. highp, wo es das gibt: das Rauschen
       // braucht die Genauigkeit (mediump liefert auf Handys Streifen).
       '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
-      + 'varying vec3 vdir; uniform vec3 horizont; uniform vec3 zenit; uniform float wolken; uniform float zeit; uniform float regen;'
+      + 'varying vec3 vdir; uniform vec3 horizont; uniform vec3 zenit; uniform float wolken; uniform float zeit; uniform float regen; uniform float dunkel; uniform float nacht;'
       + 'uniform vec3 dunst; uniform float umwelt; uniform vec3 unten;'
       + 'float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }'
       + 'float rs(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);'
@@ -131,13 +131,19 @@
       // v1.5.94 (G3): zur Sonne hin heller und waermer in Horizontnaehe (dieselbe Farbe wie der Dunst in der Ferne).
       + ' vec2 hz = d.xz * inversesqrt(dot(d.xz, d.xz) + 0.0001); float sd = max(dot(hz, vec2(0.8137, 0.5812)), 0.0);'
       + ' c = mix(c, dunst, sd * sd * pow(1.0 - h, 3.0));'
-      + ' float s = max(dot(d, normalize(vec3(0.35, 0.9, 0.25))), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10);'
+      // v1.7.70: Sonnenschein nachts aus, unter Wolken/Regen gedaempft.
+      + ' float s = max(dot(d, normalize(vec3(0.35, 0.9, 0.25))), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10) * (1.0 - dunkel) * (1.0 - 0.8 * regen);'
+      + ' float dd = 0.0;'
       + ' if (d.y > 0.015 && wolken > 0.0) {'
       + '  vec2 uv = d.xz / d.y * 0.55 + vec2(zeit * 0.006, zeit * 0.002);'
       + '  float n = fbm(uv * 1.6);'
       + '  float dichte = smoothstep(0.62 - 0.22 * regen - 0.18 * wolken, 0.92, n) * smoothstep(0.015, 0.22, d.y);'
-      + '  vec3 wf = mix(mix(vec3(0.98), horizont, 0.25), vec3(0.52, 0.55, 0.60), regen) * (0.82 + 0.18 * smoothstep(0.4, 0.9, n));'
-      + '  c = mix(c, wf, clamp(dichte, 0.0, 1.0) * 0.92); }'
+      + '  vec3 wf = mix(mix(vec3(0.98), horizont, 0.25), vec3(0.52, 0.55, 0.60), regen) * (0.82 + 0.18 * smoothstep(0.4, 0.9, n)) * (1.0 - dunkel);'
+      + '  dd = clamp(dichte, 0.0, 1.0); c = mix(c, wf, dd * 0.92); }'
+      // v1.7.70: Sterne (nur nachts): ein runder Punkt in wenigen Zellen eines Gitters am Himmel, unter Wolken weg.
+      + ' if (nacht > 0.0 && d.y > 0.02) { vec2 sp = d.xz / (d.y + 0.25) * 140.0; float st = hs(floor(sp));'
+      + '  float b = step(0.9965, st) * smoothstep(0.32, 0.0, length(fract(sp) - 0.5)) * (1.0 - dd) * smoothstep(0.02, 0.2, d.y);'
+      + '  c += vec3(0.9, 0.93, 1.0) * b * nacht * (0.6 + 0.4 * fract(st * 977.0)); }'
       // Nur fuer die Umgebungskarte (G2): unter dem Horizont der Boden.
       + ' if (umwelt > 0.5 && d.y < 0.0) c = mix(c, unten, smoothstep(0.0, 0.1, -d.y));'
       + ' gl_FragColor = vec4(c, 1.0); }'));
@@ -147,6 +153,7 @@
              up: gl.getUniformLocation(p, 'up'), fwd: gl.getUniformLocation(p, 'fwd'), halb: gl.getUniformLocation(p, 'halb'),
              horizont: gl.getUniformLocation(p, 'horizont'), zenit: gl.getUniformLocation(p, 'zenit'),
              wolken: gl.getUniformLocation(p, 'wolken'), zeit: gl.getUniformLocation(p, 'zeit'), regen: gl.getUniformLocation(p, 'regen'),
+             dunkel: gl.getUniformLocation(p, 'dunkel'), nacht: gl.getUniformLocation(p, 'nacht'),
              dunst: gl.getUniformLocation(p, 'dunst'), umwelt: gl.getUniformLocation(p, 'umwelt'), unten: gl.getUniformLocation(p, 'unten') };
   }
   function vfHimmel(gl) {
@@ -1610,7 +1617,7 @@
     gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 12, 0);
     gl.uniform3f(H.horizont, z.horizont[0], z.horizont[1], z.horizont[2]); gl.uniform3f(H.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
     gl.uniform3f(H.dunst, d[0], d[1], d[2]); gl.uniform3f(H.unten, un[0], un[1], un[2]); gl.uniform1f(H.umwelt, 1);
-    gl.uniform1f(H.wolken, VF_WOLKEN); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000); gl.uniform1f(H.regen, vfRegenStaerke());
+    vfHimmelWetter(gl, H); gl.uniform1f(H.zeit, (performance.now() / 1000) % 10000);
     gl.uniform2f(H.halb, 1, 1);
     for (let i = 0; i < 6; i++) {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
@@ -2460,7 +2467,39 @@
     { id: 'mittag', name: 'Mittag', sonne: [1, 1, 1], horizont: [0.66, 0.78, 0.90], zenit: [0.18, 0.36, 0.66] },
     { id: 'morgen', name: 'Morgen', sonne: [1.0, 0.93, 0.86], horizont: [0.88, 0.80, 0.74], zenit: [0.34, 0.50, 0.78] },
     { id: 'abend', name: 'Abend', sonne: [0.98, 0.72, 0.52], horizont: [0.96, 0.62, 0.42], zenit: [0.22, 0.24, 0.48] },
+    // v1.7.70 BESTELLT: "add the option to select 'night' apart from day, morning, and evening". Mondlicht (blaeulich,
+    // dunkel), Sterne im Himmel, Licht der Autos ist an, Flutlichter leuchten voll.
+    { id: 'nacht', name: 'Nacht', sonne: [0.26, 0.29, 0.40], horizont: [0.07, 0.09, 0.15], zenit: [0.012, 0.02, 0.05], dunkel: 0.82, nacht: 1 },
   ];
+  // v1.7.70 BESTELLT: "a cloudy option that is a separate choice from time of day (as opposed to the clear blue sky version;
+  // can be a skybox - use what works best for performance)". Die Wolken rechnet der Himmels-Shader schon (Rauschen, nur im
+  // Himmel); Bewoelkt dreht ihre Dichte hoch, faerbt Himmel grau und daempft die Sonne - keine Textur, kein zusaetzlicher
+  // Durchgang. Klar = das bisherige Bild.
+  const VF_HIMMEL_STORE = 'omegasim-vf-himmel';
+  const VF_HIMMEL = [{ id: 'klar', name: 'Klar' }, { id: 'bewoelkt', name: 'Bewölkt' }];
+  function vfHimmelArt() { try { return localStorage.getItem(VF_HIMMEL_STORE) === 'bewoelkt' ? 'bewoelkt' : 'klar'; } catch (e) { return 'klar'; } }
+  function vfHimmelSetzen(id) { try { localStorage.setItem(VF_HIMMEL_STORE, id); } catch (e) { /* egal */ } }
+  // Tageszeit mit Bewoelkung verrechnet (eigene Kopie, id bleibt die der Tageszeit).
+  function vfTzMitHimmel(z, art) {
+    if (art !== 'bewoelkt') return z;
+    const hell = (v) => (v[0] + v[1] + v[2]) / 3, grau = [0.60, 0.63, 0.67];
+    const lh = hell(z.horizont) / 0.78, lz = hell(z.zenit) / 0.40;
+    const mix = (a, b, f) => a.map((x, i) => x + (b[i] - x) * f);
+    const ls = hell(z.sonne);
+    return Object.assign({}, z, {
+      horizont: mix(z.horizont, grau.map((g) => g * Math.min(1.1, lh)), 0.7),
+      zenit: mix(z.zenit, grau.map((g) => g * 0.82 * Math.min(1.1, lz)), 0.8),
+      sonne: mix(z.sonne, [ls, ls, ls], 0.5).map((x) => x * 0.74),
+      wolken: 1, bedeckt: 1 });
+  }
+  // Wolken, Regen-Grau, Nacht und Sterne fuer den Himmels-Shader (alle drei Stellen: Bild, Umgebungskarte, Ultra).
+  function vfHimmelWetter(gl, H) {
+    const z = vfTz();
+    gl.uniform1f(H.wolken, z.wolken !== undefined ? z.wolken : VF_WOLKEN);
+    gl.uniform1f(H.regen, Math.max(vfRegenStaerke(), z.bedeckt ? 0.45 : 0));
+    if (H.dunkel) gl.uniform1f(H.dunkel, z.dunkel || 0);
+    if (H.nacht) gl.uniform1f(H.nacht, z.nacht || 0);
+  }
   function vfTageszeit() {
     let v = 'mittag';
     try { v = localStorage.getItem(VF_TZ_STORE) || 'mittag'; } catch (e) { v = 'mittag'; }
@@ -5499,6 +5538,7 @@
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
       zeichne(VF.deko, VF_EINS);
       if (VF.dekoLampen) { const an = VF.ampelAn || 0; for (let i = 0; i < 5; i++) { const pu = (i < an ? VF.dekoLampen.an : VF.dekoLampen.aus)[i]; if (pu) zeichne(pu, VF_EINS); } }
+      if (VF.dekoLicht && typeof vfDekoLichtMalen === 'function') { if (cull) gl.enable(gl.CULL_FACE); vfDekoLichtMalen(gl, L, zeichne, blick); if (cull) gl.disable(gl.CULL_FACE); }
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
@@ -5642,9 +5682,8 @@
       gl.uniform3f(VF.himmelProg.fwd, fx, fy, fz);
       gl.uniform2f(VF.himmelProg.halb, th * w / Math.max(1, h), th);
       // v1.5: Wolken (Bewoelkung mittel, im Regen dichter und grauer), Zeit fuer das Ziehen.
-      gl.uniform1f(VF.himmelProg.wolken, VF_WOLKEN);
+      vfHimmelWetter(gl, VF.himmelProg);   // v1.7.70: Bewoelkung, Nacht
       gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
-      gl.uniform1f(VF.himmelProg.regen, vfRegenStaerke());
       { const d = VF.dunstF || vfTz().horizont; gl.uniform3f(VF.himmelProg.dunst, d[0], d[1], d[2]); }
       gl.uniform1f(VF.himmelProg.umwelt, 0);
     }
@@ -7482,7 +7521,7 @@
     VF.grafik = vfGrafikQual();   // v1.3.113: einmal je Fahrt, damit kein localStorage je Bild
     VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined;   // v1.7.17 (neuer Grafikkontext je Fahrt)
     VF.wache = null; VF.letztRoh = 0;   // v1.5: Bildraten-Wache je Fahrt neu
-    VF.tz = vfTageszeit();              // v1.5: Tageszeit je Fahrt einmal
+    VF.tz = vfTzMitHimmel(vfTageszeit(), vfHimmelArt());   // v1.5: Tageszeit je Fahrt einmal; v1.7.70 mit Bewoelkung
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
     VF.sichtAn = vfSichtTempoAn();      // v1.5.94 (G7)
     VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false;
@@ -7528,14 +7567,15 @@
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null;
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
-    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0;
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
     if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
       try {
         const D = vfDekoBauen(tiles);
         if (D) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW); VF.deko = { b, n: D.daten.length / 6 }; VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte;
           // v1.7.68: Lampen der Startampel(n) je Lampe an/aus als eigene Puffer (leuchten mit der Startampel der Fahrt).
           const puffer = (arr) => { if (!arr.length) return null; const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b: bb, n: arr.length / 6 }; };
-          VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null; }
+          VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null;
+          VF.dekoLicht = D.licht || null; }   // v1.7.70: Licht der Flutlichter
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
@@ -7723,6 +7763,8 @@
     // Fahrens kommt beim Beenden zurueck.
     VF.lichtVorher = (typeof headlightsOn === 'undefined') ? null : headlightsOn;
     if (VF.lichtVorher !== null) { headlightsOn = false; const cbL = $('dash-head-toggle'); if (cbL) cbL.checked = false; }
+    // v1.7.70: nachts faehrt man mit Licht.
+    if (VF.lichtVorher !== null && VF.tz && VF.tz.id === 'nacht') { headlightsOn = true; const cbL = $('dash-head-toggle'); if (cbL) cbL.checked = true; }
     if (typeof damage === 'number') damage = 0;
     vfRennEinstellungen();
     // Zustand der virtuellen Wertung (derby/knockout): Spieler und NPCs.
@@ -7792,7 +7834,7 @@
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']],
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit', 'Himmel']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
@@ -8051,6 +8093,14 @@
     tzZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
     tzZeile.dataset.feld = 'tageszeit';
     rechts.appendChild(tzZeile);
+    {
+      const hA = VF_HIMMEL.findIndex((x) => x.id === vfHimmelArt());
+      const hWahl = () => { vfHimmelSetzen(VF_HIMMEL[(hA + 1) % VF_HIMMEL.length].id); vfGarageNeu(); };
+      const hz = garWertZeile(t('Himmel'), t(VF_HIMMEL[hA].name), hWahl, hWahl);
+      hz.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+      hz.dataset.feld = 'himmel';
+      rechts.appendChild(hz);
+    }
     // v1.5.94 (G7) BESTELLT: abschaltbar. Erklaerung im (i).
     const sichtAn = vfSichtTempoAn();
     const sichtWahl = () => { try { localStorage.setItem(VF_SICHT_STORE, sichtAn ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
