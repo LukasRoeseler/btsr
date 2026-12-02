@@ -2492,6 +2492,13 @@
       sonne: mix(z.sonne, [ls, ls, ls], 0.5).map((x) => x * 0.74),
       wolken: 1, bedeckt: 1 });
   }
+  // v1.7.74 BESTELLT: "Das Autolicht soll nachts auch heller werden". Dunkelheit fuer die Scheinwerfer: 0 am Mittag,
+  // Morgen 0,15, Abend 0,35, Nacht 1, bewoelkt +0,2.
+  function vfNachtLicht() {
+    const z = vfTz();
+    const b = z.id === 'nacht' ? 1 : z.id === 'abend' ? 0.35 : z.id === 'morgen' ? 0.15 : 0;
+    return Math.min(1, b + (z.bedeckt ? 0.2 : 0));
+  }
   // Wolken, Regen-Grau, Nacht und Sterne fuer den Himmels-Shader (alle drei Stellen: Bild, Umgebungskarte, Ultra).
   function vfHimmelWetter(gl, H) {
     const z = vfTz();
@@ -6721,12 +6728,14 @@
     };
     if (licht) {
       const vorn = d.laenge / 2 + zSp;
-      const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-3.2, 0.02, vorn + 13, 1, 1], [3.2, 0.02, vorn + 13, 0, 1]]
+      // v1.7.74: nachts heller, laenger und breiter (vfNachtLicht).
+      const nl = vfNachtLicht(), weit = 13 + 11 * nl, breit = 3.2 + 2.2 * nl;
+      const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-breit, 0.02, vorn + weit, 1, 1], [breit, 0.02, vorn + weit, 0, 1]]
         .map((p) => ort(lage, p).concat(p.slice(3)));
-      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (1 + 1.8 * nl) * (arL ? arL.kegel : 1), 1, 0, 0, 0);
       flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
       (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
-        .forEach((l) => punkt(l, l[3] * 1.8, [1, 0.96, 0.85], 0.6));
+        .forEach((l) => punkt(l, l[3] * 1.8 * (1 + 0.35 * vfNachtLicht()), [1, 0.96, 0.85], 0.6 * (1 + 0.7 * vfNachtLicht())));
       (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
         .forEach((l) => punkt(l, l[3] * 1.1, [1, 0.1, 0.06], 0.3));
     }

@@ -92,8 +92,9 @@
   }
   // Wie dunkel ist es fuer Lichter (0 Mittag ohne Regen .. ~1 Abend im Regen)?
   function vfUltraDaemmer() {
-    const z = vfTz(), basis = z.id === 'abend' ? 0.85 : z.id === 'morgen' ? 0.5 : 0.18;
-    return Math.min(1.2, basis + 0.5 * vfRegenStaerke());
+    // v1.7.74: Nacht fehlte (zaehlte wie Mittag - kein Lichtkegel); jetzt am dunkelsten, bewoelkt etwas dunkler.
+    const z = vfTz(), basis = z.id === 'nacht' ? 1.6 : z.id === 'abend' ? 0.85 : z.id === 'morgen' ? 0.5 : 0.18;
+    return Math.min(1.8, basis + 0.5 * vfRegenStaerke() + (z.bedeckt ? 0.25 : 0));
   }
   function vfUltraBodenMalen(gl, pv) {
     if (!vfUltraAn() || VF.ar || VF.marker) return;
@@ -127,8 +128,8 @@
     for (const c of autos) {
       const hz = (VF.hoehe ? vfHz(c.x, c.y, c.h).z : 0) + 0.04, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = Math.cos(w), rz = Math.sin(w);
       if (c.licht && daemmer > 0.25) {
-        const vorn = L * 1.9;
-        fleck(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * 1.45, B * 1.15, [1.0, 0.93, 0.78], 0.16 * daemmer, 0.15, 0.6);
+        const nl = vfNachtLicht(), vorn = L * (1.9 + 0.9 * nl);
+        fleck(c.x + fx * vorn, hz, c.y + fz * vorn, fx, fz, L * (1.45 + 0.8 * nl), B * (1.15 + 0.5 * nl), [1.0, 0.93, 0.78], 0.16 * daemmer, 0.15, 0.6);
       }
       if (nass > 0.2) {
         // Spiegelstreifen der Lichter auf nasser Fahrbahn, laenglich in Blickrichtung (zur Kamera hin).

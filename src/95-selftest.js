@@ -15984,6 +15984,10 @@
       if (!nacht || !(nacht.sonne[0] < 0.4) || !nacht.nacht) f.push('keine Nacht');
       const mittag = VF_TAGESZEITEN[0], b = vfTzMitHimmel(mittag, 'bewoelkt');
       if (vfTzMitHimmel(mittag, 'klar') !== mittag) f.push('klar veraendert die Tageszeit');
+      // v1.7.74: Scheinwerfer nachts heller (vfNachtLicht), Ultra-Daemmerung nachts am staerksten.
+      VF.tz = nacht; const nlN = vfNachtLicht(), dN = vfUltraDaemmer();
+      VF.tz = mittag; const nlM = vfNachtLicht(), dM = vfUltraDaemmer();
+      if (!(nlN === 1 && nlM === 0 && dN > 1 && dN > dM)) f.push('Nachtlicht ' + nlN + '/' + nlM + ', Daemmer ' + dN + '/' + dM);
       if (!(b.wolken === 1 && b.bedeckt && b.id === 'mittag' && b.sonne[0] < mittag.sonne[0] && b.zenit[2] < mittag.zenit[2])) f.push('bewoelkt: ' + JSON.stringify(b.sonne));
       const bn = vfTzMitHimmel(nacht, 'bewoelkt');
       if (!(bn.horizont[0] < 0.2)) f.push('bewoelkte Nacht zu hell: ' + bn.horizont[0].toFixed(2));
