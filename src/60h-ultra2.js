@@ -305,7 +305,7 @@
   }
   // Streifen aussen (Gegenseite der Kurve) vom Rand bis 9 Einheiten weiter, wo die Kurve eng ist; weich ein- und ausgeblendet.
   function vfUltraKiesDaten(pts, nrm) {
-    const n = pts.length, k = vfUltraKruemmung(pts), aussen = TRACK_HALF_W + TRACK_KERB_W + 0.3, breit = 9, grenze = 0.022;
+    const n = pts.length, k = vfUltraKruemmung(pts), aussen = vfHalbW() + TRACK_KERB_W + 0.3, breit = 9, grenze = 0.022;
     const a = [];
     let u = 0;
     for (let i = 0; i + 1 < n; i++) {
