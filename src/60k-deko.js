@@ -261,8 +261,16 @@
     const liste = dekoListe(tiles);
     if (!liste.length) return null;
     const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
-    const a = [], kasten = [], orte = [];
-    const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
+    const a = [], kasten = [], orte = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] };
+    let ziel = a;   // v1.7.68: Lampen der Startampel in eigene Felder (an/aus je Lampe)
+    const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
+    const kasten6 = (ecke, y0, y1, s) => {
+      flaeche([ecke(-1, y1, -1), ecke(1, y1, -1), ecke(1, y1, 1), ecke(-1, y1, 1)], s(1.0));
+      flaeche([ecke(-1, y0, -1), ecke(1, y0, -1), ecke(1, y1, -1), ecke(-1, y1, -1)], s(0.78));
+      flaeche([ecke(-1, y0, 1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(-1, y1, 1)], s(0.86));
+      flaeche([ecke(-1, y0, -1), ecke(-1, y0, 1), ecke(-1, y1, 1), ecke(-1, y1, -1)], s(0.7));
+      flaeche([ecke(1, y0, -1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(1, y1, -1)], s(0.92));
+    };
     for (const d of liste) {
       const o = dekoOrt(d, pts);
       if (!o) continue;
@@ -272,11 +280,13 @@
         const ecke = (u, y, v) => { const lx = K.x + u * K.sx / 2, lz = K.z + v * K.sz / 2; return [o.x + R[0] * lx + F[0] * lz, y, o.y + R[1] * lx + F[1] * lz]; };
         const y0 = K.y0, y1 = K.y0 + K.sy, c = K.c, hell = K.licht ? 1.25 : 1;
         const s = (f) => [Math.min(1, c[0] * f * hell), Math.min(1, c[1] * f * hell), Math.min(1, c[2] * f * hell)];
-        flaeche([ecke(-1, y1, -1), ecke(1, y1, -1), ecke(1, y1, 1), ecke(-1, y1, 1)], s(1.0));       // oben
-        flaeche([ecke(-1, y0, -1), ecke(1, y0, -1), ecke(1, y1, -1), ecke(-1, y1, -1)], s(0.78));     // hinten (z-)
-        flaeche([ecke(-1, y0, 1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(-1, y1, 1)], s(0.86));         // vorn (z+)
-        flaeche([ecke(-1, y0, -1), ecke(-1, y0, 1), ecke(-1, y1, 1), ecke(-1, y1, -1)], s(0.7));      // links
-        flaeche([ecke(1, y0, -1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(1, y1, -1)], s(0.92));         // rechts
+        if (d.art === 'ampel' && K.licht) {
+          // Lampe i (von links): an = hellrot, aus = dunkelrot; gezeichnet nach VF.ampelAn.
+          const li = Math.max(0, Math.min(4, Math.round((K.x + 3.6) / 1.8)));
+          ziel = lampen.an[li]; kasten6(ecke, y0, y1, (f) => [Math.min(1, 1.0 * f), 0.16 * f, 0.1 * f]);
+          ziel = lampen.aus[li]; kasten6(ecke, y0, y1, (f) => [0.26 * f, 0.04 * f, 0.04 * f]);
+          ziel = a;
+        } else kasten6(ecke, y0, y1, s);
         if (K.kol) {
           const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
           kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2 });
@@ -285,7 +295,7 @@
       }
       orte.push([o.x, o.y, rad]);
     }
-    return a.length ? { daten: a, kasten, orte } : null;
+    return a.length ? { daten: a, kasten, orte, lampen: lampen.an.some((x) => x.length) ? lampen : null } : null;
   }
   // Auto (Mitte, Kurs, Laenge, Breite) gegen Kasten k: Eindringtiefe und Normale vom Kasten zum Auto, sonst null.
   function vfDekoKontakt(ax, ay, ah, L, B, k) {

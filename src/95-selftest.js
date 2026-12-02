@@ -15375,7 +15375,8 @@
     const titel = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
     const d = titel('opt-vdarstellung-inhalt');
     for (const x of ['Grafik', 'Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (d.indexOf(t(x)) < 0) f.push('Darstellung ohne ' + x);
-    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 3) f.push('Darstellung ohne Gruppen');
+    // v1.7.68: vierte Gruppe "Anzeigen" (Groesse der Anzeigen).
+    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 4) f.push('Darstellung ohne Gruppen');
     vfOptionenSeite('opt-virtuell');
     const v = titel('opt-virtuell-inhalt');
     if (v.indexOf(t('Grafik')) >= 0 || v.indexOf(t('Boden')) >= 0) f.push('Grafik/Boden noch unter Virtuell');
@@ -15402,7 +15403,9 @@
     const r = (sel) => css.find((x) => x.selectorText === sel);
     const lenk = r('.vf-touch-lenk'), acc = r('.vf-schicht.vf-mit-touch .vf-acc');
     if (!lenk || lenk.style.height.indexOf('175px') < 0) f.push('Lenkfeld-Hoehe ' + (lenk && lenk.style.height));
-    if (!acc || acc.style.transform.indexOf('scale') < 0) f.push('Tacho mit Touch nicht kleiner');
+    // v1.7.68: die kleinere Touch-Fassung gilt jetzt fuer alles (--vf-skala 0,8 an --vf-s), nicht mehr nur fuer den Tacho.
+    const schR = css.find((x) => x.selectorText === '.vf-schicht' && x.style.getPropertyValue('--vf-s'));
+    if (acc || !schR || schR.style.getPropertyValue('--vf-s').indexOf('--vf-skala') < 0) f.push('Tacho mit Touch nicht kleiner');
     if (vfTouchAnzeigen.toString().indexOf('vf-mit-touch') < 0) f.push('Klasse vf-mit-touch wird nicht gesetzt');
     const hoch = css.find((x) => x.media && x.conditionText && x.conditionText.indexOf('portrait') >= 0
       && [...x.cssRules].some((y) => y.selectorText === '.vf-schicht.vf-mit-touch .vf-acc' && y.style.display === 'none'));
@@ -15914,6 +15917,53 @@
       if (merkD !== null) damage = merkD;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mauer neben der Bahn ja, auf der Bahn nein; Ampel quer auf der Mitte; Tribuene schaut zur Bahn; 3 Objekte gespeichert, 4 Stosskaesten; frontal gebremst und herausgeschoben, streifend kaum' };
+  });
+  stAdd('Virtuell v1.7.68: Ampel-Overlay bleibt im Hintergrund, Deko-Ampel leuchtet mit, Groesse der Anzeigen', () => {
+    const f = [], merk = { sch: VF.schicht, ampel: VF.ampel, an: VF.ampelAn, x: VF.x, y: VF.y, h: VF.h }, merkG = localStorage.getItem(VF_UI_GROESSE_STORE);
+    const merkDeko = localStorage.getItem(DEKO_STORE), merkKmh = physEngine.state.speedKmh;
+    const boxen = [];
+    try {
+      // 1. Overlay in einem schmalen (300 px) und einem breiten Rahmen: alle Lampen innerhalb des Kastens.
+      for (const [bw, bh] of [[300, 600], [1200, 700]]) {
+        const sch = document.createElement('div');
+        sch.className = 'vf-schicht';
+        sch.style.cssText = 'position:fixed;left:0;top:0;width:' + bw + 'px;height:' + bh + 'px;visibility:hidden';
+        document.body.appendChild(sch); boxen.push(sch);
+        vfUiGroesseAnwenden(sch);
+        VF.schicht = sch; VF.ampel = { t0: performance.now() - 4500, aus: 99999 };
+        vfAmpelSchritt(performance.now());
+        const el = sch.querySelector('.vf-ampel');
+        if (!el) { f.push('kein Overlay'); continue; }
+        const r = el.getBoundingClientRect(), L = [...el.children].map((s) => s.getBoundingClientRect());
+        const raus = L.filter((q) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5).length;
+        if (raus) f.push(bw + ' px: ' + raus + ' Lampen ausserhalb');
+        if (L.some((q) => Math.abs(q.width - q.height) > 0.5)) f.push(bw + ' px: Lampen nicht rund');
+        if (VF.ampelAn !== 5) f.push('ampelAn ' + VF.ampelAn);
+      }
+      // 2. Deko-Startampel: fuenf Lampen je an/aus als eigene Felder, nicht im festen Teil.
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles, pts = trackGeschlossen(trackCenterline(tiles));
+      dekoSpeichern(tiles, [dekoAusPunkt('ampel', pts[20].x, pts[20].y, pts)]);
+      const D = vfDekoBauen(tiles);
+      if (!D || !D.lampen || D.lampen.an.some((x) => !x.length) || D.lampen.aus.some((x) => !x.length)) f.push('Lampenfelder fehlen');
+      else {
+        const rot = (arr) => { let m = 0; for (let i = 3; i < arr.length; i += 6) m = Math.max(m, arr[i]); return m; };
+        if (!(rot(D.lampen.an[0]) > 0.9 && rot(D.lampen.aus[0]) < 0.3)) f.push('an/aus nicht unterscheidbar');
+      }
+      // 3. Groesse der Anzeigen: 100 % = 0,8 (kompakt), 130 % = 1,04.
+      localStorage.setItem(VF_UI_GROESSE_STORE, '130'); vfUiGroesseAnwenden(boxen[0]);
+      if (boxen[0].style.getPropertyValue('--vf-skala') !== '1.040') f.push('130 %: ' + boxen[0].style.getPropertyValue('--vf-skala'));
+      localStorage.removeItem(VF_UI_GROESSE_STORE); vfUiGroesseAnwenden(boxen[0]);
+      if (boxen[0].style.getPropertyValue('--vf-skala') !== '0.800') f.push('100 %: ' + boxen[0].style.getPropertyValue('--vf-skala'));
+      const zeile = vfUiGroesseZeile();
+      if (!zeile.querySelector('input[type=range]') || vfZeileTitel(zeile) !== t('Größe der Anzeigen')) f.push('Schieber-Zeile');
+      if (VF_OPT_DARSTELLUNG.indexOf('Größe der Anzeigen') < 0) f.push('nicht in Darstellung');
+    } finally {
+      boxen.forEach((b) => b.remove());
+      VF.schicht = merk.sch; VF.ampel = merk.ampel; VF.ampelAn = merk.an; VF.x = merk.x; VF.y = merk.y; VF.h = merk.h; physEngine.state.speedKmh = merkKmh;
+      try { if (merkG === null) localStorage.removeItem(VF_UI_GROESSE_STORE); else localStorage.setItem(VF_UI_GROESSE_STORE, merkG); } catch (e) { /* egal */ }
+      try { if (merkDeko === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkDeko); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lampen im Kasten bei 300 und 1200 px, Deko-Ampel 5 Lampen an/aus, 100 % = 0,8, 130 % = 1,04, Schieber in Darstellung' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];

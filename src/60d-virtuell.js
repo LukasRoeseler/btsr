@@ -5498,6 +5498,7 @@
     if (VF.deko) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
       zeichne(VF.deko, VF_EINS);
+      if (VF.dekoLampen) { const an = VF.ampelAn || 0; for (let i = 0; i < 5; i++) { const pu = (i < an ? VF.dekoLampen.an : VF.dekoLampen.aus)[i]; if (pu) zeichne(pu, VF_EINS); } }
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
@@ -7063,6 +7064,28 @@
   function vfIkon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + VF_IKONEN[id] + '</svg>'; }
   // v1.6.114 BESTELLT: "virtuelles Fahren Schalter, kein Zuruecksetzen auf die Bahn -> einrichten": derselbe Schalter
   // wie in Optionen > Virtuell ("Zuruecksetzen neben der Bahn", VF_ZURUECK_STORE), als Knopf in der Fahrt.
+  const VF_UI_GROESSE_STORE = 'omegasim-vf-ui-groesse';
+  function vfUiGroesse() { try { const v = +localStorage.getItem(VF_UI_GROESSE_STORE); return v >= 60 && v <= 130 ? v : 100; } catch (e) { return 100; } }
+  // --vf-skala multipliziert --vf-s (alle Groessen des HUDs haengen daran): 0,8 = die kleinere Touch-Fassung bei 100 %.
+  function vfUiGroesseAnwenden(sch) { const s = sch || VF.schicht; if (s) s.style.setProperty('--vf-skala', (0.8 * vfUiGroesse() / 100).toFixed(3)); }
+  function vfUiGroesseZeile() {
+    const z = document.createElement('div');
+    z.className = 'opt-row gk-zeile vf-ui-groesse';
+    z.innerHTML = '<span class="gk-l opt-label"></span><span class="gk-w"><input type="range" min="60" max="130" step="5"><b></b></span>';
+    const l = z.querySelector('.gk-l');
+    l.textContent = t('Größe der Anzeigen');
+    l.insertAdjacentHTML('beforeend', '<small>' + t('Tacho, Rundenzeiten und Knöpfe beim virtuellen Fahren. 100 % ist die kompakte Größe.') + '</small>');
+    const r = z.querySelector('input'), b = z.querySelector('b');
+    r.value = String(vfUiGroesse()); r.setAttribute('aria-label', t('Größe der Anzeigen'));
+    b.textContent = vfUiGroesse() + ' %';
+    r.addEventListener('input', () => {
+      const v = Math.max(60, Math.min(130, Math.round(+r.value / 5) * 5));
+      try { localStorage.setItem(VF_UI_GROESSE_STORE, String(v)); } catch (e) { /* egal */ }
+      b.textContent = v + ' %';
+      vfUiGroesseAnwenden();
+    });
+    return z;
+  }
   function vfAutoResetTitel() { return t('Automatisch zurücksetzen') + ': ' + (vfZuruecksetzenAn() ? t('An') : t('Aus')); }
   function vfAutoResetUmschalten(b) {
     const an = !vfZuruecksetzenAn();
@@ -7227,10 +7250,10 @@
   function vfAmpelSchritt(now) {
     const A = VF.ampel, schicht = VF.schicht;
     let el = schicht ? schicht.querySelector('.vf-ampel') : null;
-    if (!A) { if (el) el.remove(); return false; }
+    if (!A) { VF.ampelAn = 0; if (el) el.remove(); return false; }
     const dt = now - A.t0;
     if (dt >= A.aus) {
-      VF.ampel = null; VF.letzt = 0;
+      VF.ampel = null; VF.letzt = 0; VF.ampelAn = 0;
       if (el) el.remove();
       try { showHudToast(t('Los!')); } catch (e) { /* ohne */ }
       return false;
@@ -7243,6 +7266,7 @@
       schicht.appendChild(el);
     }
     const an = Math.min(5, Math.floor(dt / 1000) + 1);
+    VF.ampelAn = an;   // v1.7.68: die Startampel aus dem Deko-Editor leuchtet mit (vfSzeneMalen)
     if (el) [...el.children].forEach((l, i) => l.classList.toggle('an', i < an));
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
@@ -7397,6 +7421,7 @@
     schicht.classList.add('vf-laedt');
     // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
     schicht.classList.toggle('vf-rcdrift', vfHandling() === 'rcdrift' && !vfHubschrauber());
+    vfUiGroesseAnwenden(schicht);   // v1.7.68
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
@@ -7503,11 +7528,14 @@
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null;
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
-    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null;
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0;
     if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
       try {
         const D = vfDekoBauen(tiles);
-        if (D) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW); VF.deko = { b, n: D.daten.length / 6 }; VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte; }
+        if (D) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW); VF.deko = { b, n: D.daten.length / 6 }; VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte;
+          // v1.7.68: Lampen der Startampel(n) je Lampe an/aus als eigene Puffer (leuchten mit der Startampel der Fahrt).
+          const puffer = (arr) => { if (!arr.length) return null; const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b: bb, n: arr.length / 6 }; };
+          VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null; }
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
@@ -7765,7 +7793,7 @@
     ['Ton', ['Strecken-Ambience']]];
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
     ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']],
-    ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']]];
+    ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
@@ -8117,6 +8145,10 @@
       pflZeile.dataset.feld = 'pflicht-box';
       rechts.appendChild(pflZeile);
     }
+    // v1.7.68 BESTELLT: "das UI im virtuellen Fahren verkleinern, sodass es immer so gross ist wie die kleinere Version im
+    // Touch Modus ... Fuege in den passenden virtuellen Funktionen einen Slider fuer die Groesse ein." 100 % = die bisherige
+    // kleinere Fassung (80 % der alten Groesse), 60 bis 130 %.
+    rechts.appendChild(vfUiGroesseZeile());
     {
       const jf = VF_FEDER_WERTE.indexOf(vfFederSicht());
       const federWahl = (dd) => {

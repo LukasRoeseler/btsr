@@ -967,6 +967,7 @@
   // left/right = steering damping (left = direct, right = sluggish).
   const DPAD = { up: 12, down: 13, left: 14, right: 15 };
   const prevDpad = { up: false, down: false, left: false, right: false };
+  let prevR3Zentrieren = false;   // v1.7.68
   let prevLightFlash = false, prevPitstop = false, prevTrackReadMode = false;
   let prevRaceStart = false, prevTrackView = false, prevResetCar = false, prevVfKamera = false;
   let prevStatus = false;
@@ -13491,6 +13492,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Kamera hat eine eigene Taste (bindings.vfkamera, unten), dazu Knopf und Taste C.
       const imVf = typeof vfAktiv === 'function' && vfAktiv();
       if (flashNow && !prevLightFlash) triggerHeadlightFlash();
+      // v1.7.68 BESTELLT: "R3 Stick auf Gamepad sollte Kamera wieder zentrieren (und gleichzeitig weiterhin Lichthupe
+      // machen)". In der virtuellen Fahrt setzt R3 (bzw. die Lichthupen-Belegung) eine gedrehte Kamera zurueck; die
+      // Lichthupe kommt trotzdem. Nicht gedreht: nur die Lichthupe (kein Kamerawechsel).
+      const r3Roh = !!(pad.mapping === 'standard' && pad.buttons && pad.buttons[11] && pad.buttons[11].pressed);
+      if (imVf && ((flashNow && !prevLightFlash) || (r3Roh && !prevR3Zentrieren)) && typeof vfKameraGedreht === 'function' && vfKameraGedreht()) vfKameraStandard();
+      prevR3Zentrieren = r3Roh;
       prevLightFlash = flashNow;
       // Rechter Stick dreht in der virtuellen Fahrt die Kamera (nur unbelegte Achsen, siehe vfStickSetzen).
       if (imVf) vfStickSetzen(pad, bindings);
