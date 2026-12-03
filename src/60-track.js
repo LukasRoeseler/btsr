@@ -5804,7 +5804,7 @@
     const u = ((c.x - a.x) * d1y - (c.y - a.y) * d1x) / den;
     return t > 0 && t < 1 && u > 0 && u < 1;
   }
-  $('track-random').onclick = () => trackZufallMitAnimation();
+  $('track-random').onclick = () => { if (typeof dekoVerwerfen === 'function') dekoVerwerfen(); trackZufallMitAnimation(); };   // v1.7.78: Deko weg
 
   // ---- Editor-Optionen (v1.2.61) ----
   // Der "Optionen"-Knopf in der Aktionsleiste klappt ein Feld auf: Laenge/Teile-Slider,
@@ -6074,7 +6074,7 @@
   // ausgeblendet wird er auch nicht beruecksichtigt bei Zufallsstrecken)" - raumEinpassen().
   $('track-opt-raum').onclick = () => { editorSchalterUm('raum'); };
   $('track-delete-sel').onclick = () => { trackTeilEntfernen(); };
-  $('track-clear').onclick = () => { trackMerken(); currentTrackTiles = freshTrackTiles(); trackSel = null; refreshTrackPreview(); };
+  $('track-clear').onclick = () => { trackMerken(); if (typeof dekoVerwerfen === 'function') dekoVerwerfen(); currentTrackTiles = freshTrackTiles(); trackSel = null; refreshTrackPreview(); };   // v1.7.78: Deko weg
 
   // 45-Grad-Schritte in beide Richtungen. BESTELLT: "Ich will auch 45 Grad drehen koennen."
   // Die Teile selbst haben keine eigene Richtung - sie ergibt sich aus der Reihenfolge -,

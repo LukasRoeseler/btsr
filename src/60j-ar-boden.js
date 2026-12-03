@@ -407,9 +407,35 @@
     const dt = Math.hypot(neu[12] - alt[12], neu[13] - alt[13], neu[14] - alt[14]);
     const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
     const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
-    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.7 : 0.3;
+    // v1.7.78 BESTELLT: "gyro noch mehr stabilisieren". Der Kreisel traegt die kurzen Bewegungen; die Bodenmessung
+    // korrigiert nur noch langsam (12 % bzw. 40 % je Messung statt 30/70 %), grosse Spruenge weiter sofort.
+    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.4 : 0.12;
     const o = alt.map((x, i) => x + (neu[i] - x) * a);
     vfMkOrtho(o);
+    return o;
+  }
+  // v1.7.78: Lot-Anker fuer die angezeigte Lage. Die Senkrechte der Strecke (z-Spalte) wird je Bild um einen Anteil a
+  // zur Senkrechten des Lagesensors gedreht (Drehung um die Kamera, wie ein Fehler der Kamerahaltung). Der Lagesensor
+  // kippt nicht wie ein Kippbild; so kann die Bodenverfolgung die Strecke nicht mehr schief stellen.
+  function vfGyLot(pose, g, a) {
+    if (!pose || !g) return pose;
+    const n = [pose[8], pose[9], pose[10]], gl = Math.hypot(g[0], g[1], g[2]), nl = Math.hypot(n[0], n[1], n[2]);
+    if (gl < 1e-6 || nl < 1e-6) return pose;
+    const u = [n[0] / nl, n[1] / nl, n[2] / nl], v = [g[0] / gl, g[1] / gl, g[2] / gl];
+    const ax = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const s = Math.hypot(ax[0], ax[1], ax[2]), c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    if (s < 1e-7) return pose;
+    let w = Math.atan2(s, c);
+    if (w > 0.35) return pose;   // ueber 20 Grad: eher falscher Sensorwert, nicht anfassen
+    w *= a;
+    const k = [ax[0] / s, ax[1] / s, ax[2] / s], cw = Math.cos(w), sw = Math.sin(w), t1 = 1 - cw;
+    const R = [cw + k[0] * k[0] * t1, k[0] * k[1] * t1 - k[2] * sw, k[0] * k[2] * t1 + k[1] * sw,
+      k[1] * k[0] * t1 + k[2] * sw, cw + k[1] * k[1] * t1, k[1] * k[2] * t1 - k[0] * sw,
+      k[2] * k[0] * t1 - k[1] * sw, k[2] * k[1] * t1 + k[0] * sw, cw + k[2] * k[2] * t1];
+    const o = pose.slice();
+    const dreh = (i) => { const x = pose[i], y = pose[i + 1], z = pose[i + 2];
+      o[i] = R[0] * x + R[1] * y + R[2] * z; o[i + 1] = R[3] * x + R[4] * y + R[5] * z; o[i + 2] = R[6] * x + R[7] * y + R[8] * z; };
+    dreh(0); dreh(4); dreh(8); dreh(12);
     return o;
   }
   // Leichte Glaettung: in Ruhe (unter ~1,5 mm und 0,15 Grad) ein Drittel je Bild gegen das Rauschen, bei Bewegung sofort.

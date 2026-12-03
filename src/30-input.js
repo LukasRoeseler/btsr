@@ -483,7 +483,14 @@
     // v1.1.22: WASD wie die Pfeiltasten (W Gas, S Bremse, A/D lenken).
     const links = keys.has('ArrowLeft') || keys.has('a'), rechts = keys.has('ArrowRight') || keys.has('d');
     const gas = keys.has('ArrowUp') || keys.has('w'), bremse = keys.has('ArrowDown') || keys.has('s');
-    if (!menuNavActive()) {
+    // v1.7.78 GEMELDET: "Zeiten laden friert App ein". Dieser Takt (alle 30 ms) fragte menuNavActive() zweimal je Takt ab,
+    // auch ohne gedrueckte Taste - jedes Mal alle Knoepfe der Seite samt Sichtbarkeit (Layout). Auf der grossen
+    // Challenges-Seite frass das die Bildrate. Jetzt: frisch nur, wenn eine Fahrtaste gehalten wird, sonst hoechstens alle
+    // 500 ms (fuer den Rueckwaerts-Waechter, der auch ohne Taste laeuft).
+    const jetztNav = performance.now(), tasteDa = links || rechts || gas || bremse;
+    if (tasteDa || jetztNav - (window.__navAt || 0) > 500) { window.__navAktiv = menuNavActive(); window.__navAt = jetztNav; }
+    const navAktiv = window.__navAktiv;
+    if (!navAktiv) {
       if (links) sx -= 1;
       if (rechts) sx += 1;
       if (gas) ty += 1;
@@ -491,7 +498,7 @@
     }
     if (keys.has(' ')) { sx = 0; ty = 0; }
     let gbUeber = null;
-    if (typeof gasBremseRueckwaertsPruefen === 'function' && !menuNavActive()) {
+    if (typeof gasBremseRueckwaertsPruefen === 'function' && !navAktiv) {
       gbUeber = gasBremseRueckwaertsPruefen(gas ? 1 : 0, bremse ? 1 : 0, null, 'tast');
     }
     applySteerInput(SRC.KEY, sx);

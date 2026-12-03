@@ -669,6 +669,13 @@
   // unsichtbare Anzeige wird hoechstens alle GB_SICHT_MS erneut geprueft.
   const GB_SICHT_MS = 250;
   let gbAufrufe = 0, gbStatusAt = 0, gbSichtAt = 0;
+  // v1.7.78: Sichtbarkeit ueber Klassen (offene Unterseite im aktiven Tab) statt offsetParent - das erzwang alle 250 ms
+  // ein Layout der ganzen Seite (auf der Challenges-Seite gemessen 64 ms je 8 s). Eigene Funktion, damit der Selbsttest
+  // die Anzeige "sichtbar" stellen kann.
+  function gbSichtbar(el) {
+    const sub = el.closest('.subpage'), tab = el.closest('.tabpage');
+    return !((sub && !sub.classList.contains('on')) || (tab && !tab.classList.contains('active')) || el.closest('[hidden]'));
+  }
   function gbStatus(gasRoh, bremsRoh, kmhAnz, grund) {
     const jetzt = rennZeitJetzt();
     // Springt die Uhr zurueck (jetzt < gbStatusAt), wird trotzdem geschrieben - sonst bliebe die Anzeige
@@ -677,7 +684,7 @@
     if (jetzt >= gbSichtAt && jetzt - gbSichtAt < GB_SICHT_MS) return;
     const el = $('setting-gasbrake-reverse-status');
     if (!el) return;
-    if (!el.offsetParent) { gbSichtAt = jetzt; return; }
+    if (!gbSichtbar(el)) { gbSichtAt = jetzt; return; }
     gbSichtAt = 0;
     gbStatusAt = jetzt;
     const st = physEngine.state;

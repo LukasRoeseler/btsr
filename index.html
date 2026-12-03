@@ -7556,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Drivatare (WIP): Aus den Zeiten je Bahnteil der schnellsten Runde entsteht ein Drivatar, von selbst beim Hochladen eigener Zeiten (Challenges, Community, Streckenzeiten) und beim Laden fremder Spuren (Schalter unter Optionen &gt; Online, ab Werk an). In der Garage hat jedes echte NPC-Auto unter &#8222;KI-Pers&#246;nlichkeit&#8220; die Zeile &#8222;Drivatar&#8220; und den Knopf &#8222;Online-Drivatare laden&#8220;: der NPC misst seine Teilzeiten und f&#228;hrt dort schneller, wo die Person im Verh&#228;ltnis schneller war, und dort langsamer, wo sie vorsichtig war (85 bis 104 %, nie unter Gelb, in der Box oder in der Startrunde). Streckenzeiten schicken die Spur jetzt mit (Apps Script neu bereitstellen). Virtuelle NPCs: NPC-St&#228;rke Leicht (wie bisher), Mittel (rund 12 % schneller) und Dynamisch (Gummiband). Virtuelle Garage: Tageszeit, Himmel und Wetter statt der Bestenliste. Deko-Editor: &#8222;Alle l&#246;schen&#8220; (zweimal tippen), Leeren und Zufallsstrecke entfernen auch die Deko, der Pfeil der Startampel zeigt in Fahrtrichtung. Grafik: weiche, runde Schattenr&#228;nder statt Treppen (Quality und Ultra), im Zimmer kein Dunst mehr &#252;ber dem Boden und ein Fotolook (Kontrast, Farbe, drinnen etwas w&#228;rmer), ohne zus&#228;tzlichen Rechendurchgang. Die TV-Kamera zuckt nicht mehr (Kamerafahrt stufenlos, Blick weich). Gyro-AR: die Bodenverfolgung korrigiert langsamer, und die Senkrechte der Strecke wird zum Lagesensor gezogen (weniger Wackeln und Kippen). Challenges &#246;ffnen schneller (weniger erzwungene Layouts).</li>
         <li>NPC-Boxenstopp mit Tankort &#8222;Streckenrand &#252;ber Querlage&#8220;: volle Querlage, ohne Tr&#228;gheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). T&#246;rnerschleifen virtuell: graue Boxenmauer auf dem wei&#223;en Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verl&#228;sst und zur&#252;ckkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 &#215; 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und K&#228;fer, Spider) im Performance-Modus: die leichte Fassung beh&#228;lt die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle T&#246;rnerschleifen; jede Strecke hat &#8222;Zeit fahren&#8220; (Liste und Streckenseite); &#8222;Alle zeigen&#8220; statt &#8222;Alle anzeigen&#8220;, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnl&#228;nge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.</li>
         <li>Virtuelles Fahren: Die Scheinwerfer leuchten nachts deutlich heller, weiter und breiter (abends und bei Bew&#246;lkung etwas mehr als mittags). Mit Ultra-Grafik fehlte nachts der Lichtkegel auf der Fahrbahn ganz; er ist jetzt da.</li>
         <li>Virtuelles Fahren: Nachts sind die Sterne deutlich zu sehen (gr&#246;&#223;er, heller, etwas mehr), und &#8222;Bew&#246;lkt&#8220; ist klar vom klaren Himmel zu unterscheiden (grau verhangener Himmel, dichtere graue Wolken).</li>
@@ -14257,6 +14258,9 @@
       <div class="opt-row"><div class="opt-label">Zeiten online synchronisieren
           <small>Aus (Standard): deine Zeiten bleiben auf diesem Ger&auml;t. Sie stehen trotzdem in derselben Liste wie die Online-Zeiten, markiert als &bdquo;nur lokal&ldquo;. An: gewertete Runden auf deinen Strecken gehen an die gemeinsame Liste, mit Streckencode, Streckenname, Rundenzeiten, Autoname, deinem Namen und einer zuf&auml;lligen Ger&auml;tekennung. Name und Strecke sind dann &ouml;ffentlich.</small></div>
         <label class="tgl"><input type="checkbox" id="on-sync" data-preset-skip><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Drivatare aus Online-Zeiten <span class="wip-tag">WIP</span>
+          <small>An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter &bdquo;KI-Pers&ouml;nlichkeit&ldquo; einen Drivatar fahren.</small></div>
+        <label class="tgl"><input type="checkbox" id="on-drivatar" data-preset-skip><span></span></label></div>
     </div>
     <div class="card subpage" id="sub-opt-stats">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -14509,6 +14513,7 @@
           <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>
+          <button type="button" class="tp-opt-knopf" id="track-deko-alle">Alle löschen</button>
           <button type="button" class="tp-opt-knopf primary" id="track-deko-fertig">Fertig</button>
         </div>
         <div class="tp-bar tp-actions">
@@ -18530,6 +18535,25 @@
     "Anzahl Zeiten": "Number of times",
     "Bahnlänge": "Track length",
     "NPC-Boxenstopp mit Tankort „Streckenrand über Querlage“: volle Querlage, ohne Trägheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). Törnerschleifen virtuell: graue Boxenmauer auf dem weißen Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verlässt und zurückkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 × 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und Käfer, Spider) im Performance-Modus: die leichte Fassung behält die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle Törnerschleifen; jede Strecke hat „Zeit fahren“ (Liste und Streckenseite); „Alle zeigen“ statt „Alle anzeigen“, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnlänge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.": "NPC pit stop with refuelling spot “track edge via lateral position”: full lateral position, set at once without inertia, and the car moves to the edge one track piece before its spot (it still stops on the spot). Törner loops (virtual): grey pit wall on the white strip between road and pit lane, with collision. Leaving a running virtual race and coming back now returns to virtual driving instead of the real cockpit. The app start lights (5 × 2 lamps) stay inside their box in every orientation; in landscape on a phone the lamps stuck out. Audi RS5 (and Beetle, Spider) in Performance mode: the light model keeps the lettering (DEKRA, 51, Castrol) instead of smearing it. Community: the virtual list always shows all Törner loops; every track has “Drive a time” (list and track page); “Show all”, and the list sorts by players, number of times or track length (tap again to reverse). Challenges are now driven with Pacejka (new leaderboards). Please redeploy the Apps Script, otherwise Pacejka challenge times are rejected.",
+    "Alle Deko entfernt": "All decorations removed",
+    "Keine Deko auf dieser Strecke": "No decorations on this track",
+    "Nochmal tippen: alle {n} Objekte entfernen": "Tap again: remove all {n} objects",
+    "NPC-Stärke": "NPC strength",
+    "Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.": "Easy: as before. Medium: about 12 % faster. Dynamic: adapts to you (rubber banding): if you are far ahead they catch up, if they lead they slow down.",
+    "Drivatar": "Drivatar",
+    "Drivatar aktiv: Faktor {f} %": "Drivatar active: factor {f} %",
+    "Drivatar lernt: {k} von {n} Teilen gemessen": "Drivatar learning: {k} of {n} pieces measured",
+    "Drivatare werden geladen …": "Loading drivatars …",
+    "Erst unter Optionen > Online eine Adresse eintragen": "First enter an address under Options > Online",
+    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und wird dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war. Gilt auch ohne „Menschliche KI“, in denselben Grenzen (85 bis 104 %).": "Drives in the rhythm of a real person: from their fastest lap (times per track piece). The NPC measures its own piece times and gets faster where the person was relatively faster and slower where they were careful. Works without “Human-like AI” too, within the same limits (85 to 104 %).",
+    "Keine neuen Drivatare für diese Strecke": "No new drivatars for this track",
+    "Online-Drivatare laden": "Load online drivatars",
+    "Unbekannt": "Unknown",
+    "keiner für diese Strecke": "none for this track",
+    "{n} neue Drivatare": "{n} new drivatars",
+    "Drivatare aus Online-Zeiten": "Drivatars from online times",
+    "An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter „KI-Persönlichkeit“ einen Drivatar fahren.": "On (default): every own time you upload and every other player’s trace you load becomes a drivatar: the fastest lap with its times per track piece. In the Garage every NPC can drive a drivatar under “AI personality”.",
+    "Drivatare (WIP): Aus den Zeiten je Bahnteil der schnellsten Runde entsteht ein Drivatar, von selbst beim Hochladen eigener Zeiten (Challenges, Community, Streckenzeiten) und beim Laden fremder Spuren (Schalter unter Optionen > Online, ab Werk an). In der Garage hat jedes echte NPC-Auto unter „KI-Persönlichkeit“ die Zeile „Drivatar“ und den Knopf „Online-Drivatare laden“: der NPC misst seine Teilzeiten und fährt dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war (85 bis 104 %, nie unter Gelb, in der Box oder in der Startrunde). Streckenzeiten schicken die Spur jetzt mit (Apps Script neu bereitstellen). Virtuelle NPCs: NPC-Stärke Leicht (wie bisher), Mittel (rund 12 % schneller) und Dynamisch (Gummiband). Virtuelle Garage: Tageszeit, Himmel und Wetter statt der Bestenliste. Deko-Editor: „Alle löschen“ (zweimal tippen), Leeren und Zufallsstrecke entfernen auch die Deko, der Pfeil der Startampel zeigt in Fahrtrichtung. Grafik: weiche, runde Schattenränder statt Treppen (Quality und Ultra), im Zimmer kein Dunst mehr über dem Boden und ein Fotolook (Kontrast, Farbe, drinnen etwas wärmer), ohne zusätzlichen Rechendurchgang. Die TV-Kamera zuckt nicht mehr (Kamerafahrt stufenlos, Blick weich). Gyro-AR: die Bodenverfolgung korrigiert langsamer, und die Senkrechte der Strecke wird zum Lagesensor gezogen (weniger Wackeln und Kippen). Challenges öffnen schneller (weniger erzwungene Layouts).": "Drivatars (WIP): the times per track piece of the fastest lap become a drivatar, automatically when you upload your own times (challenges, community, track times) and when other players' traces are loaded (switch under Options > Online, on by default). In the Garage every real NPC car has a “Drivatar” row and a “Load online drivatars” button under “AI personality”: the NPC measures its own piece times and drives faster where the person was relatively faster and slower where they were careful (85 to 104 %, never under yellow, in the pit or on the formation lap). Track times now send the trace too (redeploy the Apps Script). Virtual NPCs: NPC strength Easy (as before), Medium (about 12 % faster) and Dynamic (rubber banding). Virtual garage: time of day, sky and weather instead of the leaderboard. Deco editor: “Delete all” (tap twice), clearing the track and the random track also remove the decorations, the start light arrow points in the driving direction. Graphics: soft round shadow edges instead of stair steps (Quality and Ultra), no more haze over the floor indoors and a photo look (contrast, colour, slightly warmer indoors), without an extra render pass. The TV camera no longer jerks (smooth dolly, soft aim). Gyro AR: floor tracking corrects more slowly and the track's vertical is pulled towards the orientation sensor (less wobble and tilt). Challenges open faster (fewer forced layouts).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21408,6 +21432,24 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Alle Deko entfernt": "Toda la decoración eliminada",
+    "Keine Deko auf dieser Strecke": "No hay decoración en esta pista",
+    "Nochmal tippen: alle {n} Objekte entfernen": "Toca otra vez: eliminar los {n} objetos",
+    "NPC-Stärke": "Nivel de los NPC",
+    "Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.": "Fácil: como antes. Medio: un 12 % más rápido. Dinámico: se adapta a ti (efecto goma): si vas muy por delante te alcanzan, si ellos van delante frenan.",
+    "Drivatar": "Drivatar",
+    "Drivatar aktiv: Faktor {f} %": "Drivatar activo: factor {f} %",
+    "Drivatar lernt: {k} von {n} Teilen gemessen": "Drivatar aprendiendo: {k} de {n} piezas medidas",
+    "Drivatare werden geladen …": "Cargando drivatars …",
+    "Erst unter Optionen > Online eine Adresse eintragen": "Primero introduce una dirección en Opciones > Online",
+    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und wird dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war. Gilt auch ohne „Menschliche KI“, in denselben Grenzen (85 bis 104 %).": "Conduce al ritmo de una persona real: a partir de su vuelta más rápida (tiempos por pieza). El NPC mide sus propios tiempos por pieza y acelera donde la persona era relativamente más rápida y frena donde fue prudente. Funciona también sin «IA humana», con los mismos límites (85 a 104 %).",
+    "Keine neuen Drivatare für diese Strecke": "No hay drivatars nuevos para esta pista",
+    "Online-Drivatare laden": "Cargar drivatars online",
+    "Unbekannt": "Desconocido",
+    "keiner für diese Strecke": "ninguno para esta pista",
+    "{n} neue Drivatare": "{n} drivatars nuevos",
+    "Drivatare aus Online-Zeiten": "Drivatars de tiempos online",
+    "An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter „KI-Persönlichkeit“ einen Drivatar fahren.": "Activado (por defecto): cada tiempo propio que subes y cada traza ajena que cargas se convierte en un drivatar: la vuelta más rápida con sus tiempos por pieza. En el garaje cada NPC puede conducir un drivatar en «Personalidad IA».",
     "Alle zeigen": "Mostrar todo",
     "Sortieren": "Ordenar",
     "Anzahl Zeiten": "Número de tiempos",
@@ -23631,8 +23673,11 @@
   }
   function kWischen(el, richtung) {
     if (!el || window.kWischAus || el.id === 'tab-race' || document.body.classList.contains('race-fs')) return;
+    // v1.7.78: das erzwungene Layout (void el.offsetWidth, auf grossen Seiten 100+ ms) nur noch, wenn die Animation
+    // wirklich neu beginnen muss (Klasse noch gesetzt); sonst startet das Hinzufuegen sie ohnehin.
+    const lief = el.classList.contains('k-wisch-vor') || el.classList.contains('k-wisch-zurueck');
     el.classList.remove('k-wisch-vor', 'k-wisch-zurueck');
-    void el.offsetWidth;   // Animation neu beginnen
+    if (lief) void el.offsetWidth;   // Animation neu beginnen
     el.classList.add(richtung < 0 ? 'k-wisch-zurueck' : 'k-wisch-vor');
     clearTimeout(el._kWisch);
     el._kWisch = setTimeout(() => el.classList.remove('k-wisch-vor', 'k-wisch-zurueck'), 450);
@@ -25476,7 +25521,14 @@
     // v1.1.22: WASD wie die Pfeiltasten (W Gas, S Bremse, A/D lenken).
     const links = keys.has('ArrowLeft') || keys.has('a'), rechts = keys.has('ArrowRight') || keys.has('d');
     const gas = keys.has('ArrowUp') || keys.has('w'), bremse = keys.has('ArrowDown') || keys.has('s');
-    if (!menuNavActive()) {
+    // v1.7.78 GEMELDET: "Zeiten laden friert App ein". Dieser Takt (alle 30 ms) fragte menuNavActive() zweimal je Takt ab,
+    // auch ohne gedrueckte Taste - jedes Mal alle Knoepfe der Seite samt Sichtbarkeit (Layout). Auf der grossen
+    // Challenges-Seite frass das die Bildrate. Jetzt: frisch nur, wenn eine Fahrtaste gehalten wird, sonst hoechstens alle
+    // 500 ms (fuer den Rueckwaerts-Waechter, der auch ohne Taste laeuft).
+    const jetztNav = performance.now(), tasteDa = links || rechts || gas || bremse;
+    if (tasteDa || jetztNav - (window.__navAt || 0) > 500) { window.__navAktiv = menuNavActive(); window.__navAt = jetztNav; }
+    const navAktiv = window.__navAktiv;
+    if (!navAktiv) {
       if (links) sx -= 1;
       if (rechts) sx += 1;
       if (gas) ty += 1;
@@ -25484,7 +25536,7 @@
     }
     if (keys.has(' ')) { sx = 0; ty = 0; }
     let gbUeber = null;
-    if (typeof gasBremseRueckwaertsPruefen === 'function' && !menuNavActive()) {
+    if (typeof gasBremseRueckwaertsPruefen === 'function' && !navAktiv) {
       gbUeber = gasBremseRueckwaertsPruefen(gas ? 1 : 0, bremse ? 1 : 0, null, 'tast');
     }
     applySteerInput(SRC.KEY, sx);
@@ -29528,6 +29580,13 @@
   // unsichtbare Anzeige wird hoechstens alle GB_SICHT_MS erneut geprueft.
   const GB_SICHT_MS = 250;
   let gbAufrufe = 0, gbStatusAt = 0, gbSichtAt = 0;
+  // v1.7.78: Sichtbarkeit ueber Klassen (offene Unterseite im aktiven Tab) statt offsetParent - das erzwang alle 250 ms
+  // ein Layout der ganzen Seite (auf der Challenges-Seite gemessen 64 ms je 8 s). Eigene Funktion, damit der Selbsttest
+  // die Anzeige "sichtbar" stellen kann.
+  function gbSichtbar(el) {
+    const sub = el.closest('.subpage'), tab = el.closest('.tabpage');
+    return !((sub && !sub.classList.contains('on')) || (tab && !tab.classList.contains('active')) || el.closest('[hidden]'));
+  }
   function gbStatus(gasRoh, bremsRoh, kmhAnz, grund) {
     const jetzt = rennZeitJetzt();
     // Springt die Uhr zurueck (jetzt < gbStatusAt), wird trotzdem geschrieben - sonst bliebe die Anzeige
@@ -29536,7 +29595,7 @@
     if (jetzt >= gbSichtAt && jetzt - gbSichtAt < GB_SICHT_MS) return;
     const el = $('setting-gasbrake-reverse-status');
     if (!el) return;
-    if (!el.offsetParent) { gbSichtAt = jetzt; return; }
+    if (!gbSichtbar(el)) { gbSichtAt = jetzt; return; }
     gbSichtAt = 0;
     gbStatusAt = jetzt;
     const st = physEngine.state;
@@ -42477,7 +42536,7 @@
     const u = ((c.x - a.x) * d1y - (c.y - a.y) * d1x) / den;
     return t > 0 && t < 1 && u > 0 && u < 1;
   }
-  $('track-random').onclick = () => trackZufallMitAnimation();
+  $('track-random').onclick = () => { if (typeof dekoVerwerfen === 'function') dekoVerwerfen(); trackZufallMitAnimation(); };   // v1.7.78: Deko weg
 
   // ---- Editor-Optionen (v1.2.61) ----
   // Der "Optionen"-Knopf in der Aktionsleiste klappt ein Feld auf: Laenge/Teile-Slider,
@@ -42747,7 +42806,7 @@
   // ausgeblendet wird er auch nicht beruecksichtigt bei Zufallsstrecken)" - raumEinpassen().
   $('track-opt-raum').onclick = () => { editorSchalterUm('raum'); };
   $('track-delete-sel').onclick = () => { trackTeilEntfernen(); };
-  $('track-clear').onclick = () => { trackMerken(); currentTrackTiles = freshTrackTiles(); trackSel = null; refreshTrackPreview(); };
+  $('track-clear').onclick = () => { trackMerken(); if (typeof dekoVerwerfen === 'function') dekoVerwerfen(); currentTrackTiles = freshTrackTiles(); trackSel = null; refreshTrackPreview(); };   // v1.7.78: Deko weg
 
   // 45-Grad-Schritte in beide Richtungen. BESTELLT: "Ich will auch 45 Grad drehen koennen."
   // Die Teile selbst haben keine eigene Richtung - sie ergibt sich aus der Reihenfolge -,
@@ -44423,7 +44482,7 @@
       + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vc = c; vd = gl_Position.w;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
       'precision mediump float; varying vec3 vc; varying float vd; varying float vsd; uniform vec3 nebel; uniform vec3 dunst; uniform float alf; uniform vec3 sonne;'
-      + 'void main(){ float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), alf); }'));
+      + 'void main(){ float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), alf); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
@@ -45089,6 +45148,23 @@
   // Shader von 1.3.92 (Glanz je Ecke, keine Weltposition, kein Schatten), Quality rechnet linear mit
   // Tonemapping, Glanz je Pixel, Relief und Schattenkarte. Eine Verzweigung auf ein uniform kostete die
   // schwachen Handys die Varyings und Register des teuren Zweigs mit.
+  // v1.7.78 BESTELLT: "verbessere die grafik in allen modi, ohne dass sich die performance verschlechtert" und dazu:
+  // "nicht, dass alles unbedingt schaerfer sein soll, sondern insgesamt realistischer ... Belichtung, Texturen, Autos -
+  // so, wie wenn ich ein huebsches Foto von den echten Autos auf der echten Bahn auf echtem Laminatboden schiesse".
+  // (1) Drinnen gibt es keinen Dunst: auf Holz, Laminat und Stein beginnt der Nebel spaeter, waechst langsamer und deckt
+  //     hoechstens 55 % (vorher sah das Zimmer aus wie eine neblige Ebene). Draussen (Rasen) bleibt er wie gehabt.
+  // (2) Fotolook in den Quality-/Ultra-Shadern (vfFotoGlsl): etwas Kontrast (S-Kurve) und Farbe wie aus einer Kamera,
+  //     drinnen ein Hauch waermeres Licht. Nur Rechnen je Pixel, keine Textur und kein Durchgang mehr.
+  // Beides wird beim Bau des Programms eingesetzt (eine Fahrt = ein GL-Kontext), es kostet je Bild nichts extra.
+  function vfDrinnen() { try { const b = vfBodenWahl(); return b !== 'rasen' && b !== 'rore'; } catch (e) { return false; } }
+  function vfNebelF() {
+    return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
+  }
+  function vfFotoGlsl() {
+    const wb = vfDrinnen() ? 'vec3(1.025, 1.0, 0.965)' : 'vec3(1.0, 1.0, 0.99)';
+    return 'vec3 foto(vec3 c){ c = clamp(c, 0.0, 1.0); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));'
+      + ' c = mix(vec3(l), c, 1.08); c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.2); return c * ' + wb + '; }';
+  }
   const VF_HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HP highp\n#else\n#define HP mediump\n#endif\n';
   function vfProgrammFlaeche(gl, qual) {
     const p = gl.createProgram();
@@ -45102,7 +45178,7 @@
         'precision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nvarying highp vec2 vuv;\n#else\nvarying vec2 vuv;\n#endif\n'
         + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
         + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + vec3(0.80, 0.86, 0.95) * (vg * t.a)) * sonne;'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     } else {
       // Quality. Blickvektor und Schattenkoordinaten entstehen im Vertexshader (dort immer highp) und
       // kommen relativ bzw. in [0,1] an: Weltkoordinaten bis ~3000 waren im Pixel (mediump, 10 Bit
@@ -45126,6 +45202,8 @@
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
+        + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
+        + vfFotoGlsl()            // v1.7.78: Fotolook
         + 'void main(){'
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
@@ -45140,13 +45218,14 @@
         + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }'
         // max(0): das Relief zieht an dunklen Fugen unter 0, und filmic(x < 0) kippt einzelne Kanaele
         // auf 0 oder 1 (lila Linien am Boden in 1.3.124-1.3.131).
-        + ' c = pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2)) * sonne;'
+        + ' c = foto(pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2))) * sonne;'
         + ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
-        + '   HP float b = vsp.z - bias; float s = 0.0;'
-        + '   for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++)'
-        + '     s += step(schTiefe(texture2D(sch, vsp.xy + vec2(float(ox), float(oy)) * biasPixel)), b);'
-        + '   c *= mix(1.0, 0.42, s / 9.0); }'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+        + '   HP float b = vsp.z - bias;'
+        // v1.7.78 GEMELDET: "einige Schatten sind noch eckig ... sie duerfen verschwommen sein, aber bitte nicht kantig, und
+        // schon gar nicht im Ultra-Modus". Weiche Scheibe statt 3x3-Gitter (vfSchattenWeich): gleich viele Abtastungen.
+        + '   float s = ' + vfSchattenWeich('biasPixel', 2.4) + ';'
+        + '   c *= mix(1.0, 0.42, s); }'
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     }
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -45865,7 +45944,7 @@
       + ' gl_Position = m * vec4(q, 1.0); vc = c; vd = gl_Position.w;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
       'precision mediump float; varying vec3 vc; varying float vd; varying float vsd; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
-      + 'void main(){ float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+      + 'void main(){ float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
@@ -46718,6 +46797,24 @@
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
   const VF_NPC_VORAUS_S = 0.5;
   var vfNpcFest = null;   // v1.7.8: Meisterschaft/Karriere legen die Zahl fest (3), sonst die Wahl in der Garage
+  // v1.7.78 BESTELLT: "NPC-Schwierigkeitsmodi einfuegen (aktuell sind sie sehr langsam), nenn aktuellen Modus leicht, dann noch
+  // mittel (schneller) und dynamisch (mit Rubber Banding)". Faktor auf den Fahrweg je Teilschritt: Leicht 1 (wie bisher),
+  // Mittel 1,12, Dynamisch 1,06 mal Gummiband nach dem Abstand zum Spieler (vorn bis 0,8, hinten bis 1,3, geglaettet).
+  const VF_NPC_STUFE_STORE = 'omegasim-vf-npc-stufe';
+  // Eigene Uebersetzungen: "Mittel" steht im Woerterbuch schon als Statistik-Begriff ("Mean").
+  const VF_NPC_STUFEN = [{ id: 'leicht', name: 'Leicht', en: 'Easy', es: 'Fácil' }, { id: 'mittel', name: 'Mittel', en: 'Medium', es: 'Medio' },
+    { id: 'dynamisch', name: 'Dynamisch', en: 'Dynamic', es: 'Dinámico' }];
+  function vfNpcStufe() { try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : 'leicht'; } catch (e) { return 'leicht'; } }
+  function vfNpcStaerke(npc, runde) {
+    const st = vfNpcStufe();
+    if (st === 'mittel') return 1.12;
+    if (st !== 'dynamisch') return 1;
+    const L = runde > 0 ? runde : 1;
+    const luecke = ((npc.weg || 0) - (VF.weg || 0)) / L;      // > 0: der NPC liegt vorn (in Runden)
+    const ziel = Math.max(0.8, Math.min(1.3, 1.06 * (1 - 0.45 * Math.max(-0.6, Math.min(0.6, luecke)))));
+    npc.gummi = npc.gummi === undefined ? ziel : npc.gummi + (ziel - npc.gummi) * 0.04;
+    return npc.gummi;
+  }
   function vfNpcAnzahl() {
     if (typeof vfNpcFest === 'number') return vfNpcFest;
     try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= 3) ? v : 3; } catch (e) { return 3; }
@@ -47021,6 +47118,7 @@
     const n = pts.length, K = 100 * TRACK_UNITS_PER_CM / 3.6;
     if (npc.s === undefined || npc.s === null || !isFinite(npc.s)) npc.s = B.bogen[npc.idx || 0];
     let weg = 0;                                         // Einheiten in diesem Schritt
+    const staerke = vfNpcStaerke(npc, B.runde);          // v1.7.78: Schwierigkeit
     if (dt > 0) {
       if (!npc.motor) {
         npc.motor = vfNpcMotor();
@@ -47057,8 +47155,9 @@
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
         e.update({ throttle, brake, steering: 0, headlights: false }, h);
-        const d = Math.max(0, e.state.speedKmh || 0) * K * h;
+        const d = Math.max(0, e.state.speedKmh || 0) * K * h * staerke;
         npc.s = (((npc.s + d) % B.runde) + B.runde) % B.runde;
+        npc.weg = (npc.weg || 0) + d;
         weg += d;
       }
       npc.kmh = Math.max(0, e.state.speedKmh || 0);
@@ -48009,6 +48108,28 @@
   // machen." Nur die Dichte (gleiche fbm-Kosten): 0,5 -> 0,72.
   const VF_WOLKEN = 0.72;
   const VF_PCF_R = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 1 : 2;
+  // v1.7.78: weicher Schattenrand. GLSL-Ausdruck (Anteil im Schatten 0..1) fuer die Schattenkarte sch an vsp.xy mit Tiefe b:
+  // N Abtastungen auf einer Spirale im goldenen Winkel (Radius r Texel, Texel = Variable tex), je Bildpunkt gedreht
+  // (Interleaved Gradient Noise aus gl_FragCoord) - aus Treppen wird ein feines, weiches Rauschen. N: Touch 9, Rechner 12,
+  // Ultra 16 (mit 1,35-fachem Radius). Die Drehung laeuft ueber eine feste Matrix weiter (ein sin/cos je Bildpunkt).
+  function vfSchattenWeich(tex, r) {
+    const ultra = typeof VF !== 'undefined' && VF.ultra;
+    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
+    const R = (r * (ultra ? 1.35 : 1)).toFixed(2);
+    return '(function_sw_' + N + '(sch, vsp.xy, b, ' + tex + ' * ' + R + '))';
+  }
+  // Die zugehoerige GLSL-Funktion (vor main einzufuegen; schTiefe muss vorher stehen).
+  function vfSchattenWeichGlsl() {
+    const ultra = typeof VF !== 'undefined' && VF.ultra;
+    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
+    return 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
+      + ' float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));'
+      + ' float a0 = ign * 6.2831853; vec2 v = vec2(cos(a0), sin(a0)); mat2 dr = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);'
+      + ' float s = 0.0;'
+      + ' for (int i = 0; i < ' + N + '; i++) { float rr = sqrt((float(i) + 0.5) / ' + N + '.0) * rad;'
+      + '   s += step(schTiefe(texture2D(sm, p + v * rr)), b); v = dr * v; }'
+      + ' return s / ' + N + '.0; }';
+  }
   function vfProgrammTex(gl, qual) {
     const p = gl.createProgram();
     if (!qual) {
@@ -48024,7 +48145,7 @@
         + ' float l = mix(1.0, 0.42 + 0.66 * d, licht); vec3 c = tb * tint * (l * sonne + emis) + vec3(s * 0.35 * licht) * sonne;'
         // v1.7.30: Scheiben glaenzender (heller Himmelsschimmer und ein scharfer Glanzpunkt).
         + ' c += (vec3(0.55, 0.65, 0.80) * (0.15 + 0.28 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 1.1)) * glas * sonne;'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; uniform vec3 auge;'
@@ -48041,6 +48162,7 @@
         + 'uniform vec3 horizont; uniform vec3 zenit;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
+        + vfFotoGlsl() + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
         + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
         // v1.7.26 (Ultra): Dreck unten am Lack (staubig), Naesse macht ihn dunkler (der Glanz kommt unten dazu).
         + ' float dzz = dreck * (1.0 - smoothstep(0.12, 0.75, vhy)); tb = mix(tb, vec3(0.46, 0.41, 0.34), dzz * 0.8); tb *= 1.0 - 0.18 * nass;'
@@ -48062,7 +48184,7 @@
         // v1.7.30 BESTELLT: "make the car windows more shiny". Scheiben spiegeln jetzt Himmel und Umgebung (Umgebungskarte,
         // vorher nur ueber klar = 0 abgeschaltet) und haben einen scharfen Sonnenpunkt.
         + ' c += env * glas * (0.32 + 0.8 * pow(1.0 - max(dot(N, V), 0.0), 3.0)) + vec3(pow(rv, 140.0) * 1.1 * glas * licht);'   // v1.7.32: etwas weniger
-        + ' c = pow(filmic(c * 1.05), vec3(1.0/2.2));'
+        + ' c = foto(pow(filmic(c * 1.05), vec3(1.0/2.2)));'   // v1.7.78: Fotolook wie der Boden
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
         // undefiniert) und auf hoechstens 2 Texel begrenzt (sonst greift der Kern weit in die Karte: falscher Eigenschatten).
         // Die Direktiven stehen auf eigenen Zeilen - bis 1.5.157 standen #ifdef/#endif mitten in einer Zeile, der Shader
@@ -48072,7 +48194,7 @@
         + ' HP float k = biasPixel;\n#ifdef GL_OES_standard_derivatives\n k = clamp(max(fwidth(vsp.x), fwidth(vsp.y)), biasPixel, 2.0 * biasPixel);\n#endif\n'
         // Schattenkarte: Bias waechst mit flachem Lichteinfall (Streifen auf schraegen Blechen).
         + ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
-        + '   HP float b = vsp.z - bias * (1.0 + 3.0 * (1.0 - d)); float s = 0.0;'
+        + '   HP float b = vsp.z - bias * (1.0 + 3.0 * (1.0 - d));'
         // v1.5.154: bildschirm-adaptiver PCF-Kern. biasPixel ist der feste Kern in Texeln; fwidth(vsp.xy)
         // ist der Fussabdruck der Schattenkarte in Bildpunkten. max(..., biasPixel) nimmt immer mindestens
         // einen Texel, damit die Kante bei vergroesserter Karte (Auto nah, Verfolger) nicht eckig bleibt,
@@ -48080,10 +48202,10 @@
         // 7x7 (49 Abtastungen) statt 3x3/5x5: der Bodenschatten bleibt beim 3x3-Kern. Ohne die Erweiterung
         // (GL_OES_standard_derivatives) faellt der Kern auf den festen biasPixel zurueck.
         // v1.5.158 (Review): Kern 5x5 am Rechner, 3x3 auf Touch-Geraeten (VF_PCF_R); 7x7 kostete 49 Abtastungen je Pixel.
-        + '   for (int ox = -' + VF_PCF_R + '; ox <= ' + VF_PCF_R + '; ox++) for (int oy = -' + VF_PCF_R + '; oy <= ' + VF_PCF_R + '; oy++)'
-        + '     s += step(schTiefe(texture2D(sch, vsp.xy + vec2(float(ox), float(oy)) * k)), b);'
-        + '   c *= mix(1.0, 0.55, s / ' + ((2 * VF_PCF_R + 1) * (2 * VF_PCF_R + 1)) + '.0); }'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
+        // v1.7.78: weiche Scheibe (vfSchattenWeich) statt 3x3/5x5-Gitter - keine Treppen, auf dem Rechner weniger Abtastungen.
+        + '   float s = ' + vfSchattenWeich('k', 1.8) + ';'
+        + '   c *= mix(1.0, 0.55, s); }'
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     }
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -49477,6 +49599,13 @@
     const o = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
     const ortMs = performance.now() - tOrt0;
     VF.idx = o.idx;
+    // v1.7.78: Fahrweg des Spielers ueber Runden (fuer das Gummiband der NPCs, vfNpcStaerke).
+    if (p1) {
+      if (!VF.bogenH || VF.bogenHPts !== VF.pts) { VF.bogenH = vfNpcBogen(VF.pts); VF.bogenHPts = VF.pts; VF.weg = 0; VF.wegS = null; }
+      const sP = VF.bogenH.bogen[o.idx] || 0, R = VF.bogenH.runde || 1;
+      if (VF.wegS !== null && VF.wegS !== undefined) { let ds = sP - VF.wegS; if (ds > R / 2) ds -= R; if (ds < -R / 2) ds += R; VF.weg = (VF.weg || 0) + ds; }
+      VF.wegS = sP;
+    }
     if (VF.splits && VF.splits[VF.idx] === undefined) VF.splits[VF.idx] = rennZeitJetzt() - VF.rundeAb;
     // Bruecke und Rampen (aus PR 4 von gnen54): seitlich begrenzt (Bordwand), herunterfallen gibt es nicht. Die
     // Steigung bremst bergauf und beschleunigt bergab (g mal sin, verkleinert um REAL_SCALE wie die Physik).
@@ -50648,7 +50777,15 @@
     let ex = P.ort.x, ey = P.ort.y;
     const n = T.posten.n || 1;
     if (P.dolly && P.dolly.length > 1 && idx !== undefined && P.halbe) {
-      let rel = ((idx - P.ort.idx) % n + n) % n;   // kuerzester Weg, damit die Runde umlaeuft
+      // v1.7.78 GEMELDET: "eine der virtuellen Kameras (tv?) zuckt". Die Kamerafahrt lief in ganzen Bahnpunkten (idx) -
+      // je Punkt ein kleiner Sprung. Jetzt mit dem Anteil auf dem Abschnitt (Auto auf den Abschnitt projiziert).
+      let fi = idx;
+      const pts = VF.pts;
+      if (pts && pts.length > 2) {
+        const a = pts[idx % pts.length], b = pts[(idx + 1) % pts.length], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+        if (l2 > 1e-9) fi = idx + Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+      }
+      let rel = ((fi - P.ort.idx) % n + n) % n;   // kuerzester Weg, damit die Runde umlaeuft
       if (rel > n / 2) rel -= n;
       const u = Math.max(0, Math.min(1, (rel + P.halbe) / (2 * P.halbe)));
       const f = u * (P.dolly.length - 1), i0 = Math.floor(f), i1 = Math.min(P.dolly.length - 1, i0 + 1), ft = f - i0;
@@ -50659,7 +50796,11 @@
     const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
     let kmh = 0; try { kmh = Math.abs((physEngine && physEngine.state && physEngine.state.speedKmh) || 0); } catch (e) { /* egal */ }
     const vor = VF_TV_VORHALT * Math.max(0, Math.min(1, kmh / 60));
-    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: x + fx * vor, zielY: y + fz * vor };
+    // v1.7.78: Vorhalt weich (0,3 s): beim Anstossen (Deko, NPC) springt der Kurs, und der Blick sprang mit.
+    const zx = x + fx * vor, zy = y + fz * vor, gl = 1 - Math.exp(-Math.max(0, dt || 0) / 0.3);
+    if (T.vorX === undefined || Math.hypot(T.vorX - zx, T.vorY - zy) > 40) { T.vorX = zx; T.vorY = zy; }
+    else { T.vorX += (zx - T.vorX) * gl; T.vorY += (zy - T.vorY) * gl; }
+    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: T.vorX, zielY: T.vorY };
     const k = vfFahrerKamera(F, x, y, dt);
     P.z = F.z; P.k = F.k;
     return k;
@@ -52244,7 +52385,10 @@
     host.innerHTML = '';
     vfGarageOptionen(host);
     // v1.6.41: Einstellungen der Fahrt und des Hubschraubers stehen in den Optionen (Kacheln Virtuell und RC Heli).
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
+    // v1.7.78 BESTELLT: "Bestzeiten aus der virtuellen Garage rausnehmen, dafuer NPC-Zahl und Tageszeit und Wetter einfuegen" -
+    // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
+    const auchGarage = ['Tageszeit', 'Himmel'];
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -52529,6 +52673,26 @@
       vfGarageNeu();
     };
     rechts.appendChild(garWertZeile(t('NPCs'), nNpc === 0 ? t('Aus') : String(nNpc), () => npcWahl(-1), () => npcWahl(1)));
+    {
+      const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));
+      const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('NPC-Stärke'), (lang !== 'de' && VF_NPC_STUFEN[sI][lang]) || VF_NPC_STUFEN[sI].name, () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
+      z.dataset.feld = 'npc-stufe';
+      rechts.appendChild(z);
+    }
+    // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
+    {
+      const sel = $('race-wx-start');
+      if (sel && sel.options.length) {
+        const opts = [...sel.options], ji = Math.max(0, opts.findIndex((o) => o.value === sel.value));
+        const w = (d) => { sel.value = opts[(ji + d + opts.length) % opts.length].value; sel.dispatchEvent(new Event('change', { bubbles: true })); vfGarageNeu(); };
+        const z = garWertZeile(t('Wetter'), opts[ji].textContent.trim(), () => w(-1), () => w(1));
+        z.dataset.feld = 'wetter';
+        rechts.appendChild(z);
+      }
+    }
     // Pflicht-Boxendurchfahrt im Rennen (Runden, Langstrecke): Aus, 1, 2 oder 3 (aus PR 4 von gnen54).
     {
       const pfl = vfPflichtBox();
@@ -52587,7 +52751,7 @@
         () => { if (typeof vfArStarten === 'function') vfArStarten(); }, typeof vfArMoeglich === 'function' && vfArMoeglich());
     }
     // v1.6.60 (aus Gnen54s Fork): Bestzeiten je Strecke und Auto, zugeklappt unter den Optionen der Garage.
-    try { rechts.appendChild(vfBestenliste(vfAutoListe())); } catch (e) { /* ohne */ }
+    // v1.7.78: die Bestzeiten stehen nicht mehr in der Garage (BESTELLT), sie bleiben unter Challenges > Strecken.
     // Anleitung zum virtuellen Fahren (aus PR 4 von gnen54): Knopf "?" neben Losfahren, oeffnet
     // hilfe/virtuelles-fahren.html als Fenster ueber der Garage.
     const hilfe = document.createElement('button');
@@ -54943,6 +55107,8 @@
       if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT && vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
       mk.anzT = jetzt;
       vfGyFlussTakt(mk, jetzt);
+      // v1.7.78: Senkrechte zum Lagesensor ziehen (8 % je Bild, etwa 0,2 s), gegen Kippen und Wackeln.
+      if (mk.anz && typeof vfGyLot === 'function') mk.anz = vfGyLot(mk.anz, [C[6], C[7], C[8]], 0.08);
       pose = mk.anz;
     }
     if (!pose) pose = vfGyPose(C, p);
@@ -55362,9 +55528,35 @@
     const dt = Math.hypot(neu[12] - alt[12], neu[13] - alt[13], neu[14] - alt[14]);
     const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
     const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
-    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.7 : 0.3;
+    // v1.7.78 BESTELLT: "gyro noch mehr stabilisieren". Der Kreisel traegt die kurzen Bewegungen; die Bodenmessung
+    // korrigiert nur noch langsam (12 % bzw. 40 % je Messung statt 30/70 %), grosse Spruenge weiter sofort.
+    const a = (dt > 120 || grad > 8) ? 1 : (dt > 8 || grad > 0.8) ? 0.4 : 0.12;
     const o = alt.map((x, i) => x + (neu[i] - x) * a);
     vfMkOrtho(o);
+    return o;
+  }
+  // v1.7.78: Lot-Anker fuer die angezeigte Lage. Die Senkrechte der Strecke (z-Spalte) wird je Bild um einen Anteil a
+  // zur Senkrechten des Lagesensors gedreht (Drehung um die Kamera, wie ein Fehler der Kamerahaltung). Der Lagesensor
+  // kippt nicht wie ein Kippbild; so kann die Bodenverfolgung die Strecke nicht mehr schief stellen.
+  function vfGyLot(pose, g, a) {
+    if (!pose || !g) return pose;
+    const n = [pose[8], pose[9], pose[10]], gl = Math.hypot(g[0], g[1], g[2]), nl = Math.hypot(n[0], n[1], n[2]);
+    if (gl < 1e-6 || nl < 1e-6) return pose;
+    const u = [n[0] / nl, n[1] / nl, n[2] / nl], v = [g[0] / gl, g[1] / gl, g[2] / gl];
+    const ax = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const s = Math.hypot(ax[0], ax[1], ax[2]), c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    if (s < 1e-7) return pose;
+    let w = Math.atan2(s, c);
+    if (w > 0.35) return pose;   // ueber 20 Grad: eher falscher Sensorwert, nicht anfassen
+    w *= a;
+    const k = [ax[0] / s, ax[1] / s, ax[2] / s], cw = Math.cos(w), sw = Math.sin(w), t1 = 1 - cw;
+    const R = [cw + k[0] * k[0] * t1, k[0] * k[1] * t1 - k[2] * sw, k[0] * k[2] * t1 + k[1] * sw,
+      k[1] * k[0] * t1 + k[2] * sw, cw + k[1] * k[1] * t1, k[1] * k[2] * t1 - k[0] * sw,
+      k[2] * k[0] * t1 - k[1] * sw, k[2] * k[1] * t1 + k[0] * sw, cw + k[2] * k[2] * t1];
+    const o = pose.slice();
+    const dreh = (i) => { const x = pose[i], y = pose[i + 1], z = pose[i + 2];
+      o[i] = R[0] * x + R[1] * y + R[2] * z; o[i + 1] = R[3] * x + R[4] * y + R[5] * z; o[i + 2] = R[6] * x + R[7] * y + R[8] * z; };
+    dreh(0); dreh(4); dreh(8); dreh(12);
     return o;
   }
   // Leichte Glaettung: in Ruhe (unter ~1,5 mm und 0,15 Grad) ein Drittel je Bild gegen das Rauschen, bei Bewegung sofort.
@@ -55441,7 +55633,9 @@
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
-  const DEKO_VORN = { ampel: [0, -1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
+  // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
+  // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -55633,6 +55827,26 @@
     liste[dekoModus.sel] = neu;
     dekoSpeichern(currentTrackTiles, liste); refreshTrackPreview(); dekoLeisteZeigen();
   }
+  // v1.7.78 BESTELLT: "alle zu entfernen" / "reset all Knopf". Zweimal tippen (der erste Tipp fragt nach).
+  let dekoAlleFrage = 0;
+  function dekoAlleLoeschen() {
+    if (!dekoModus) return;
+    const n = dekoListe(currentTrackTiles).length;
+    if (!n) { showHudToast(t('Keine Deko auf dieser Strecke')); return; }
+    if (Date.now() - dekoAlleFrage > 3000) { dekoAlleFrage = Date.now(); showHudToast(t('Nochmal tippen: alle {n} Objekte entfernen').replace('{n}', n)); return; }
+    dekoAlleFrage = 0;
+    dekoModus.sel = -1;
+    dekoSpeichern(currentTrackTiles, []);
+    refreshTrackPreview(); dekoLeisteZeigen();
+    showHudToast(t('Alle Deko entfernt'));
+  }
+  // v1.7.78 BESTELLT: "beim Leeren der Strecke oder Zufallsbutton soll auch Deko verschwinden". Vor dem Wechsel gerufen: die
+  // Deko der bisherigen Strecke faellt weg und wandert nicht auf die neue mit (dekoStreckeGeaendert).
+  function dekoVerwerfen() {
+    try { dekoSpeichern(currentTrackTiles, []); } catch (e) { /* egal */ }
+    dekoLetzterSchluessel = null;
+    if (dekoModus) dekoModus.sel = -1;
+  }
   function dekoLoeschen() {
     if (!dekoModus || dekoModus.sel < 0) return;
     const liste = dekoListe(currentTrackTiles);
@@ -55650,6 +55864,7 @@
   if ($('track-deko-links')) $('track-deko-links').onclick = () => dekoDrehen(-15);
   if ($('track-deko-rechts')) $('track-deko-rechts').onclick = () => dekoDrehen(15);
   if ($('track-deko-weg')) $('track-deko-weg').onclick = () => dekoLoeschen();
+  if ($('track-deko-alle')) $('track-deko-alle').onclick = () => dekoAlleLoeschen();   // v1.7.78
   document.querySelectorAll('#track-deko-leiste [data-deko]').forEach((b) => { b.onclick = () => dekoTyp(b.dataset.deko); });
   window.addEventListener('keydown', (e) => {
     if (!dekoModus || !document.body.classList.contains('track-fs')) return;
@@ -60737,7 +60952,10 @@
 
   function wxRadarDraw() {
     const cv = $('race-wx-radar');
-    if (!cv || document.hidden || !cv.clientWidth || !wxRadarAn()) return;
+    // v1.7.78: erst ohne Layout pruefen (Cockpit-Tab aktiv), dann clientWidth - das erzwang sonst auf jeder anderen Seite
+    // regelmaessig ein Layout (Challenges: gemessen 61 ms je 8 s).
+    const rt = $('tab-race');
+    if (!cv || document.hidden || (rt && !rt.classList.contains('active')) || !wxRadarAn() || !cv.clientWidth) return;
     if (typeof vfAktiv === 'function' && vfAktiv()) return;   // v1.6.48: unter der virtuellen Fahrt unsichtbar
     const mitKarte = false;   // v1.2.39: Strecke im Radar entfernt (Latenz), siehe wxRadarAn()
     // Auf die tatsaechliche Anzeigegroesse ziehen: ein Canvas mit falscher Pufferbreite wird
@@ -66175,6 +66393,7 @@
     // v1.0.21: die Spur der schnellsten Runde geht immer mit (Telemetrie, Challenger).
     const spur = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(erg.runden) : null;
     if (spur) eintrag.spur = spur;
+    if (spur && typeof dvAusSpur === 'function') dvAusSpur(spur, o.fahrer, chGeraet(), 'eigen');   // v1.7.78 Drivatar
     // text/plain und kein JSON-Kopf: so schickt der Browser keinen CORS-Vorabruf, den ein
     // Apps Script nicht beantworten kann.
     //
@@ -66795,6 +67014,7 @@
       // woechentliche Challenge-Bestenliste. Alles andere (Ampel, Teilepruefung, Zeitmessung)
       // ist dieselbe Challenge-Maschinerie.
       if (lauf.community) {
+        try { const sp = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(erg.runden) : null; if (sp && typeof dvAusSpur === 'function') dvAusSpur(sp, erg.fahrer, chGeraet(), 'eigen'); } catch (e) { /* egal */ }
         communityZeit(communityLesen(), erg.id + (erg.virtuell ? '|v' : ''), erg.zeit, erg.fahrer, erg.runden);
         hochgeladen = (erg.virtuell ? chServerVirtuell(communityUrl()) : Promise.resolve(true)).then((darf) => (!darf ? { ok: false } : communityPost({ art: 'community-zeit', id: erg.id, zeit_ms: Math.round(erg.zeit), fahrer: erg.fahrer || '',
           fahrt: erg.virtuell ? 'virtuell' : undefined, fahrgefuehl: erg.virtuell ? erg.fahrgefuehl : undefined,
@@ -67510,6 +67730,8 @@
       .then((j) => {
         if (!j || !j.ok || !j.spur || !Array.isArray(j.spur.teile)) return null;
         spurCache[k] = j;
+        // v1.7.78: jede geladene fremde Spur wird ein Drivatar (Optionen > Online).
+        try { if (typeof dvAusSpur === 'function') dvAusSpur(j.spur, j.fahrer, j.geraet, j.geraet === chGeraet() ? 'eigen' : 'online'); } catch (e) { /* egal */ }
         return j;
       })
       .catch(() => null);
@@ -67861,6 +68083,11 @@
       zeit_ms: Math.round(e.zeit), runden_ms: e.runden.map(Math.round), fahrer: e.fahrer, auto: String(e.auto || '').slice(0, 40),
       geraet: e.geraet, quote: e.quote, fahrgefuehl: skFgGueltig(e.fahrgefuehl), streckenname: skStreckenName(key),
       version: ($('app-version') || {}).textContent || '' };
+    // v1.7.78: die Spur der schnellsten Runde geht mit (Teilzeiten fuer Drivatare); daraus auch der eigene Drivatar.
+    try {
+      const spur = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(e.runden.map((x) => (x > 0 ? x : Infinity))) : null;
+      if (spur) { eintrag.spur = spur; if (typeof dvAusSpur === 'function') dvAusSpur(spur, e.fahrer, e.geraet, 'eigen'); }
+    } catch (e2) { /* ohne Spur */ }
     eintrag.nr = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     eintrag.url = o.url;
     chAusgangSchreiben(chAusgangLesen().concat([eintrag]));
@@ -115653,6 +115880,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (el.closest('small') || el.closest('.opt-info-versteckt') || el.classList.contains('opt-info-versteckt')) f.push('die Live-Anzeige steckt in einem versteckten Info-Text');
     try {
       Object.defineProperty(el, 'offsetParent', { configurable: true, get: () => document.body });   // "sichtbar"
+      merk.sicht = gbSichtbar; gbSichtbar = () => true;   // v1.7.78: die Anzeige prueft die Sichtbarkeit ueber Klassen
       let uhr = merk.now(); Date.now = () => uhr;
       const setze = () => { physEngine.config.autoShift = true; physEngine.state.driveMode = 'forward'; physEngine.state.currentGear = 1; physEngine.state.speedKmh = 0; };
       const pruefe = (gas, bremse, erwartet, name) => {
@@ -115687,6 +115915,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally {
       Date.now = merk.now;
       if (merk.op) Object.defineProperty(el, 'offsetParent', merk.op); else delete el.offsetParent;
+      if (merk.sicht) gbSichtbar = merk.sicht;
       stell(an, merk.an); stell(modus, merk.modus);
       physEngine.config.autoShift = merk.auto; physEngine.state.driveMode = merk.mode; physEngine.state.currentGear = merk.gear; physEngine.state.speedKmh = merk.kmh;
       el.textContent = merk.text;
@@ -117840,7 +118069,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const ar = kn.querySelector('[data-vf="ar"]');
       if (!ar) f.push('kein AR-Knopf');
       // v1.6.67: Sichtbarkeit des AR-Knopfs (auch Marker-AR) prueft der Test 'Virtuell v1.6.67'.
-      if (!kn.querySelector('[data-vf="bestenliste"]')) f.push('Bestenliste fehlt in der Garage');
+      if (kn.querySelector('[data-vf="bestenliste"]')) f.push('Bestenliste steht noch in der Garage (v1.7.78: raus)');
     } finally {
       Object.assign(VF, merkVF);
       try { if (merk === null) localStorage.removeItem(VF_ZEITEN_STORE); else localStorage.setItem(VF_ZEITEN_STORE, merk); } catch (e) { /* egal */ }
@@ -119172,6 +119401,130 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.tz = merkTz;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht mit Mondlicht und Sternen; bewoelkt: Wolken voll, Sonne gedaempft, Himmel grau; Zeile Himmel in Darstellung; Shader uebersetzt' };
+  });
+  stAdd('v1.7.78: Deko - alle loeschen (zweimal tippen), Verwerfen beim Leeren/Zufall, Ampelpfeil in Fahrtrichtung', () => {
+    const f = [];
+    const merkTiles = currentTrackTiles, merkModus = dekoModus;
+    const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+    const merkListe = dekoListe(tiles).slice();
+    try {
+      currentTrackTiles = tiles;
+      const zwei = [{ art: 'mauer', k: 1, s: 1, d: 0 }, { art: 'ampel', k: 0, s: 1, d: 0 }];
+      dekoSpeichern(tiles, zwei);
+      if (dekoListe(tiles).length !== 2) f.push('Testdeko nicht gespeichert (' + dekoListe(tiles).length + ')');
+      dekoModus = { typ: 'mauer', sel: -1 };
+      dekoAlleFrage = 0;
+      dekoAlleLoeschen();
+      if (dekoListe(tiles).length !== 2) f.push('erster Tipp loescht schon');
+      dekoAlleLoeschen();
+      if (dekoListe(tiles).length) f.push('zweiter Tipp loescht nicht');
+      dekoSpeichern(tiles, zwei);
+      dekoVerwerfen();
+      if (dekoListe(tiles).length) f.push('Verwerfen laesst die Deko stehen');
+      if (!$('track-deko-alle')) f.push('kein Knopf Alle loeschen');
+      if (!DEKO_VORN.ampel || DEKO_VORN.ampel[0] !== 0 || DEKO_VORN.ampel[1] !== 1) f.push('Ampelpfeil ' + JSON.stringify(DEKO_VORN.ampel));
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally { dekoModus = merkModus; dekoSpeichern(tiles, merkListe); currentTrackTiles = merkTiles; try { refreshTrackPreview(); } catch (e) { /* egal */ } }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'erster Tipp fragt, zweiter loescht alle; Leeren/Zufall verwirft die Deko; Ampelpfeil zeigt in Fahrtrichtung' };
+  });
+  stAdd('v1.7.78: Virtuelle Garage mit Tageszeit, Himmel, Wetter und NPC-Staerke (Leicht/Mittel/Dynamisch)', () => {
+    const f = [];
+    let merk = null;
+    try { merk = localStorage.getItem(VF_NPC_STUFE_STORE); } catch (e) { merk = null; }
+    const merkWeg = VF.weg;
+    try {
+      vfGarageSeite();
+      const h = $('vg-optionen');
+      if (!h) f.push('keine Garage');
+      else {
+        if (!h.querySelector('[data-feld="npc-stufe"]')) f.push('NPC-Staerke fehlt');
+        const wx = $('race-wx-start');
+        if (wx && wx.options.length && !h.querySelector('[data-feld="wetter"]')) f.push('Wetter fehlt');
+        ['Tageszeit', 'Himmel'].forEach((w) => { if (h.textContent.indexOf(t(w)) < 0) f.push(w + ' fehlt'); });
+        if (h.querySelector('[data-vf="bestenliste"]')) f.push('Bestenliste steht noch in der Garage');
+      }
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht');
+      if (vfNpcStaerke({}, 1000) !== 1) f.push('Leicht ist nicht 1');
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'mittel');
+      if (!(vfNpcStaerke({}, 1000) > 1.05)) f.push('Mittel nicht schneller');
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'dynamisch');
+      VF.weg = 0;
+      const vorn = { weg: 400 }, hinten = { weg: -400 };
+      for (let i = 0; i < 300; i++) { vfNpcStaerke(vorn, 1000); vfNpcStaerke(hinten, 1000); }
+      if (!(vorn.gummi < 1 && hinten.gummi > 1.06)) f.push('Gummiband vorn ' + (vorn.gummi || 0).toFixed(3) + ' / hinten ' + (hinten.gummi || 0).toFixed(3));
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally {
+      VF.weg = merkWeg;
+      try { if (merk === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merk); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Garage: Tageszeit, Himmel, Wetter, NPC-Staerke, keine Bestenliste; Leicht 1, Mittel schneller, Dynamisch: vorn langsamer, hinten schneller' };
+  });
+  stAdd('v1.7.78: Drivatar aus Teilzeiten (Spur), passt zur Strecke, Profilfaktor in den Grenzen, Schalter in Optionen > Online', () => {
+    const f = [];
+    let roh = null;
+    try { roh = localStorage.getItem(DV_STORE); } catch (e) { roh = null; }
+    const merkTiles = currentTrackTiles;
+    try {
+      localStorage.removeItem(DV_STORE); dvDaten = null;
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const n = currentTrackTiles.length, code = trackToCode(currentTrackTiles, 0);
+      const teile = [0];
+      for (let k = 1; k < n; k++) teile.push(teile[k - 1] + (k % 3 ? 400 : 900));
+      const ms = teile[n - 1] + 500;
+      const e = dvAusSpur({ v: 1, code, n, ms, teile }, 'Testfahrer', 'gTest', 'online');
+      if (!e) f.push('kein Drivatar aus der Spur');
+      if (dvFuerStrecke().length !== 1) f.push('passt nicht zur Strecke (' + dvFuerStrecke().length + ')');
+      if (dvFuerStrecke(codeToTrack('SGRGR').tiles).length) f.push('passt auf eine fremde Strecke');
+      dvAusSpur({ v: 1, code, n, ms: ms + 1000, teile }, 'Testfahrer', 'gTest', 'online');
+      if (dvD().liste.length !== 1 || dvD().liste[0].ms !== ms) f.push('langsamere Runde ersetzt die schnellere');
+      if (dvAusSpur({ v: 1, code, n, ms, teile: teile.slice(0, n - 1) }, 'X', 'gX', 'online')) f.push('kaputte Spur angenommen');
+      // Profil: NPC je Teil gleich schnell (600 ms), die Person kurz (400) und lang (900).
+      const st = { n, h: [], eigen: [] };
+      for (let k = 0; k < n; k++) { st.h.push((k + 1 < n ? teile[k + 1] : ms) - teile[k]); st.eigen.push(600); }
+      const ks = st.h.findIndex((x, k) => x === 400 && st.h[(k + 1) % n] === 400), kl = st.h.indexOf(900);
+      const fs = dvFaktorRechnen(st, ks), fl = dvFaktorRechnen(st, kl);
+      if (!(fs > fl)) f.push('Profil: schnelles Teil ' + fs.toFixed(3) + ', langsames ' + fl.toFixed(3));
+      if (fs > 1.04 || fl < 0.85) f.push('ausserhalb der Grenzen');
+      st.eigen[0] = 0;
+      if (dvFaktorRechnen(st, ks) !== 1) f.push('rechnet schon vor der ersten gemessenen Runde');
+      dvD().auto = false;
+      if (dvAusSpur({ v: 1, code, n, ms: ms - 100, teile }, 'X', 'gX', 'online')) f.push('Schalter aus wirkt nicht');
+      if (!$('on-drivatar')) f.push('kein Schalter unter Optionen > Online');
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally {
+      currentTrackTiles = merkTiles;
+      try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
+      dvDaten = null;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Profil schneller/langsamer je Teil in 85-104 %, Schalter wirkt' };
+  });
+  stAdd('v1.7.78: Gyro-AR Lot-Anker (Senkrechte zum Lagesensor), weicher Schatten und Fotolook kompilieren', () => {
+    const f = [];
+    // 1. Lot-Anker: eine um 6 Grad gekippte Lage laeuft zum Lagesensor und bleibt orthonormal; ueber 20 Grad: unberuehrt.
+    const g = [0, Math.sin(0.1), Math.cos(0.1)];
+    let p = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -500, 1];
+    for (let i = 0; i < 80; i++) p = vfGyLot(p, g, 0.08);
+    const d = Math.hypot(p[8] - g[0], p[9] - g[1], p[10] - g[2]);
+    if (d > 0.005) f.push('Senkrechte nicht beim Lagesensor (' + d.toFixed(4) + ')');
+    const l0 = Math.hypot(p[0], p[1], p[2]), dot = p[0] * p[8] + p[1] * p[9] + p[2] * p[10];
+    if (Math.abs(l0 - 1) > 1e-6 || Math.abs(dot) > 1e-6) f.push('nicht orthonormal');
+    const weit = vfGyLot([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -500, 1], [0, Math.sin(0.5), Math.cos(0.5)], 0.08);
+    if (weit[9] !== 0) f.push('greift bei 29 Grad ein');
+    // 2. Shader: weicher Schatten + Fotolook in einem eigenen WebGL-Kontext.
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl');
+    if (gl) {
+      const src = 'precision mediump float;\n' + VF_HP + 'uniform sampler2D sch; varying HP vec3 vsp;'
+        + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
+        + vfSchattenWeichGlsl() + vfFotoGlsl()
+        + 'void main(){ HP float b = vsp.z; float s = ' + vfSchattenWeich('(1.0/1024.0)', 2.4) + '; gl_FragColor = vec4(foto(vec3(1.0 - s)), 1.0); }';
+      const sh = gl.createShader(gl.FRAGMENT_SHADER);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) f.push('Shader: ' + String(gl.getShaderInfoLog(sh)).slice(0, 160));
+      try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
+    }
+    if (vfNebelF().indexOf('vd') < 0) f.push('Nebelausdruck');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lot-Anker zieht 6 Grad zum Lagesensor, orthonormal, ab 20 Grad aus; Schatten-Scheibe und Fotolook kompilieren' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
   });
   stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
     const f = [];
@@ -143672,7 +144025,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   // ---- Der Haken: Faktor auf das Zieltempo eines NPCs (ghostTick, 90-ghosts.js) ----
   function kiTempo(car) {
-    if (!kiAn(car) || !car.ghost || !kiLage(car)) return 1;
+    // v1.7.78: Drivatar (98p-drivatar.js) - gilt auch ohne "Menschliche KI".
+    const dv = typeof dvTempo === 'function' ? dvTempo(car) : 1;
+    if (!kiAn(car) || !car.ghost || !kiLage(car)) return dv;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
@@ -143714,7 +144069,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         else if (r.verloren > r.vorbei + 2) f *= 0.992;
       } else if (nah.vorn.gap < 1.2) f *= 1 + 0.008 * P.mut;
     }
-    f = kiKlemme(f, KI_GRENZE[0], KI_GRENZE[1]);
+    f = kiKlemme(f * dv, KI_GRENZE[0], KI_GRENZE[1]);
     st.faktor = f;
     return f;
   }
@@ -143821,6 +144176,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     d.appendChild(kiWertZeile('ki-an', t('Menschliche KI'),
       t('Ab Werk aus. An: dieser NPC lernt die Strecke Kachel für Kachel, merkt sich Abflüge und Überholstellen und fährt mit den Eigenschaften unten. Das Tempo bleibt in engen Grenzen um die eingestellte Stufe (85 bis 104 %), unter Gelb, in der Box und in der Startrunde gilt es nicht.'),
       esc(P.an ? t('An') : t('Aus')), schalten, schalten));
+    if (typeof dvKiZeilen === 'function') dvKiZeilen(car, d, esc);   // v1.7.78
     // Die fuenf Eigenschaften
     KI_EIGENSCHAFTEN.forEach((e) => {
       const w = P[e.id];
@@ -143875,6 +144231,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (sk && dd.strecken[sk]) { delete dd.strecken[sk].fahrer[kiAutoId(car)]; kiSchmutzig = true; kiSichern(); }
       kiZeichnen();
     }, !m);
+    if (typeof dvLadenKnopf === 'function') dvLadenKnopf(knopf);   // v1.7.78
     knopf('ki-zu', t('Schließen'), kiSchliessen);
     d.appendChild(knoepfe);
     // Erklaerungen nur hinter dem (i), wie ueberall (98c-opt-info.js).
@@ -143889,7 +144246,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     b.type = 'button';
     b.dataset.act = 'ki';
     const P = kiPerson(car);
-    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + (P.an ? t(P.typ.name) : t('Aus'))));
+    const dvx = typeof dvWahl === 'function' ? dvWahl(car) : null;
+    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + (P.an ? t(P.typ.name) : (dvx ? '' : t('Aus')))
+      + (dvx ? (P.an ? ' + ' : '') + t('Drivatar') + ' ' + dvx.fahrer : '')));
     const w = document.createElement('span');
     w.className = 'wip-tag';
     w.textContent = 'WIP';
@@ -146037,6 +146396,238 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       document.querySelectorAll('.opt-reset-knopf').forEach((b) => { b.textContent = t('Seite zurücksetzen'); });
     });
   })();
+  // ============================== DRIVATARE (v1.7.78, WIP) ==============================
+  //
+  // v1.7.78 BESTELLT: "zeiten lassen sich pro bahnteil messen, richtig? Kannst du das fuer einen Drivatar benutzen? Ich
+  // moechte, dass drivatars automatisch erstellt werden, wenn leute online zeiten speichern (ergaenze das in dem menue)
+  // und vor allem fuer echte autos als NPC Persoenlichkeit (zB dort im Menue Drivatar auswaehlen) baue das ein".
+  //
+  // Ein Drivatar ist die schnellste Runde einer Person mit ihren Teilzeiten (Spur, 70b-telemetrie.js: teile[k] = ms seit
+  // Rundenstart beim Erreichen von Teil k). Er entsteht von selbst:
+  //   - beim Hochladen einer eigenen Zeit mit Spur (Challenges, Community-Strecken, Streckenzeiten);
+  //   - beim Laden fremder Spuren (Telemetrie der Bestenlisten, Knopf "Online-Drivatare laden" im KI-Fenster).
+  // Schalter: Optionen > Online > "Drivatare aus Online-Zeiten" (ab Werk an).
+  //
+  // Am NPC (KI-Fenster je echtem NPC-Auto, 98j-ki-persoenlichkeit.js): Zeile "Drivatar". Der NPC misst seine eigenen
+  // Kachelzeiten und vergleicht sie mit denen der Person: wo die Person im Verhaeltnis schneller war, faehrt er schneller,
+  // wo sie vorsichtig war, langsamer; und das Rundentempo zieht leicht zu ihrem hin. Immer in den Grenzen der KI (85 bis
+  // 104 % der eingestellten Stufe), nicht unter Gelb, in der Box und in der Startrunde (kiLage).
+
+  const DV_STORE = 'omegasim-drivatar.v1';
+  const DV_MAX = 60;
+  let dvDaten = null;
+  function dvLesen() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DV_STORE) || 'null'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') d = {};
+    if (!Array.isArray(d.liste)) d.liste = [];
+    if (!d.wahl || typeof d.wahl !== 'object') d.wahl = {};
+    if (d.auto === undefined) d.auto = true;
+    return d;
+  }
+  function dvD() { if (!dvDaten) dvDaten = dvLesen(); return dvDaten; }
+  function dvSichern() { try { localStorage.setItem(DV_STORE, JSON.stringify(dvD())); } catch (e) { /* voll */ } }
+  function dvAutoAn() { return dvD().auto !== false; }
+
+  // Eine Spur pruefen und als Drivatar merken (je Person und Strecke die schnellste). Rueckgabe: der Eintrag oder null.
+  function dvAusSpur(spur, fahrer, geraet, quelle) {
+    if (!dvAutoAn() || !spur || !Array.isArray(spur.teile)) return null;
+    const n = +spur.n, ms = +spur.ms, teile = spur.teile.map(Number);
+    if (!(n >= 3) || teile.length !== n || !(ms > 1000) || teile[0] !== 0) return null;
+    for (let k = 1; k < n; k++) if (!(teile[k] > teile[k - 1]) || teile[k] >= ms) return null;
+    let p = null;
+    try { p = codeToTrack(String(spur.code || '')); } catch (e) { p = null; }
+    if (!p || !p.tiles || p.tiles.length !== n) return null;
+    const strecke = typeof skSchluessel === 'function' ? skSchluessel(p.tiles) : String(spur.code);
+    const name = String(fahrer || '').slice(0, 16) || t('Unbekannt');
+    const id = (quelle === 'eigen' ? 'eigen' : 'on') + '|' + String(geraet || name).slice(0, 40) + '|' + strecke;
+    const d = dvD();
+    const alt = d.liste.find((x) => x.id === id);
+    if (alt && alt.ms <= ms) { alt.fahrer = name; dvSichern(); return alt; }
+    const e = { id, fahrer: name, geraet: String(geraet || ''), quelle: quelle === 'eigen' ? 'eigen' : 'online', strecke,
+      code: String(spur.code), n, ms: Math.round(ms), teile: teile.map(Math.round), datum: Date.now() };
+    d.liste = d.liste.filter((x) => x.id !== id).concat([e]);
+    if (d.liste.length > DV_MAX) {
+      const benutzt = new Set(Object.values(d.wahl));
+      const weg = d.liste.filter((x) => !benutzt.has(x.id)).sort((a, b) => a.datum - b.datum).slice(0, d.liste.length - DV_MAX).map((x) => x.id);
+      d.liste = d.liste.filter((x) => weg.indexOf(x.id) < 0);
+    }
+    dvSichern();
+    return e;
+  }
+  // Drivatare, die auf die Strecke im Editor passen (gleich oder gespiegelt), schnellste zuerst.
+  function dvFuerStrecke(tiles) {
+    tiles = tiles || currentTrackTiles;
+    if (!tiles || tiles.length < 3) return [];
+    return dvD().liste.filter((x) => x.n === tiles.length && dvTeile(x, tiles)).sort((a, b) => a.ms - b.ms);
+  }
+  function dvTeile(x, tiles) {
+    try { return typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null); }
+    catch (e) { return null; }
+  }
+  function dvName(x) { return x ? x.fahrer + ' · ' + dvZeitText(x.ms) : t('Aus'); }
+  function dvZeitText(ms) { return (ms / 1000).toFixed(2).replace('.', lang === 'en' ? '.' : ',') + ' s'; }
+  function dvWahl(car) {
+    const id = typeof kiAutoId === 'function' ? kiAutoId(car) : null;
+    if (!id) return null;
+    const w = dvD().wahl[id];
+    if (!w) return null;
+    return dvFuerStrecke().find((x) => x.id === w) || null;
+  }
+  function dvWahlSetzen(car, dvId) {
+    const id = kiAutoId(car);
+    if (!id) return;
+    const d = dvD();
+    if (dvId) d.wahl[id] = dvId; else delete d.wahl[id];
+    dvSichern();
+    car.dvZ = null;
+  }
+  // Fremde Spuren dieser Strecke holen (Streckenzeiten, passende Community-Strecken und Challenges) und merken.
+  function dvOnlineLaden() {
+    const tiles = currentTrackTiles;
+    if (!tiles || tiles.length < 3 || typeof spurListeHolen !== 'function') return Promise.resolve(0);
+    const listen = [];
+    try { listen.push('strecke|' + skSchluessel(tiles)); } catch (e) { /* egal */ }
+    try {
+      const code = trackToCode(tiles, 0), sp = trackToCode(chSpiegelTiles(tiles), 0);
+      if (typeof communityStrecken === 'function') communityStrecken().forEach((s) => { const c = String(s.code || '').split('@')[0]; if (c === code || c === sp) listen.push('community|' + s.id); });
+    } catch (e) { /* egal */ }
+    const vorher = dvD().liste.length;
+    return Promise.all(listen.map((l) => spurListeHolen(l).then((m) => {
+      if (!m) return null;
+      const g = Object.keys(m).sort((a, b) => m[a].zeit_ms - m[b].zeit_ms).slice(0, 6);
+      return Promise.all(g.map((ge) => spurHolen(l, ge).then((r) => { if (r && r.spur) dvAusSpur(r.spur, r.fahrer, r.geraet, ge === chGeraet() ? 'eigen' : 'online'); })));
+    }).catch(() => null))).then(() => dvD().liste.length - vorher);
+  }
+
+  // ---- Der Haken: Faktor auf das Zieltempo (aus kiTempo, 98j) ----
+  function dvZustand(car, x) {
+    if (!car.dvZ || car.dvZ.id !== x.id || car.dvZ.n !== currentTrackTiles.length) {
+      const ziel = dvTeile(x, currentTrackTiles);
+      const n = currentTrackTiles.length, h = [];
+      if (ziel) for (let k = 0; k < n; k++) h.push((k + 1 < n ? ziel[k + 1] : x.ms) - ziel[k]);
+      car.dvZ = { id: x.id, n, h, eigen: new Array(n).fill(0), kachel: null, seit: 0, fSum: 0, fN: 0, faktor: 1 };
+    }
+    return car.dvZ;
+  }
+  // Der Faktor aus Profil (wo schneller, wo langsamer) und Tempo (Rundenzeit), aus den eigenen gemessenen Kachelzeiten.
+  function dvFaktorRechnen(st, k) {
+    const n = st.n, h = st.h, e = st.eigen;
+    if (h.length !== n || e.some((x) => !(x > 0))) return 1;
+    const H = h.reduce((a, b) => a + b, 0), E = e.reduce((a, b) => a + b, 0);
+    if (!(H > 0 && E > 0)) return 1;
+    const R = E / H;                                    // >1: der NPC ist langsamer als die Person
+    const rel = (i) => (e[i] / h[i]) / R;               // >1: hier ist die Person im Verhaeltnis schneller
+    const profil = Math.pow(0.6 * rel(k) + 0.4 * rel((k + 1) % n), 0.6);
+    const tempo = Math.pow(R, 0.5);
+    return Math.max(0.85, Math.min(1.04, profil * tempo));
+  }
+  function dvTempo(car) {
+    if (!car || car.role !== 'ghost' || !car.ghost || typeof kiLage !== 'function' || !kiLage(car)) return 1;
+    const x = dvWahl(car);
+    if (!x) return 1;
+    const n = currentTrackTiles ? currentTrackTiles.length : 0;
+    const ti = car.ghost.tileIndex;
+    if (!n || ti === null || ti === undefined) return 1;
+    const st = dvZustand(car, x);
+    if (st.h.length !== n) return 1;
+    const now = performance.now(), k = ((ti % n) + n) % n;
+    if (st.kachel !== k) {
+      // Kachel fertig: ihre Dauer, bereinigt um den Faktor, der auf ihr galt (sonst jagt das Profil sich selbst).
+      if (st.kachel !== null && (st.kachel + 1) % n === k && st.seit) {
+        const dauer = now - st.seit, f = st.fN ? st.fSum / st.fN : 1, basis = dauer * f, alt = st.eigen[st.kachel];
+        if (dauer > 60 && dauer < 20000 && (!alt || (basis < alt * 3 && basis > alt / 3))) st.eigen[st.kachel] = alt ? alt * 0.6 + basis * 0.4 : basis;
+      }
+      st.kachel = k; st.seit = now; st.fSum = 0; st.fN = 0;
+      st.faktor = dvFaktorRechnen(st, k);
+    }
+    st.fSum += st.faktor; st.fN++;
+    return st.faktor;
+  }
+
+  // ---- Fenster: Zeile im KI-Fenster und Knopf zum Laden ----
+  function dvKiZeilen(car, d, esc) {
+    const liste = dvFuerStrecke(), x = dvWahl(car);
+    const weiter = (r) => {
+      const i = x ? liste.findIndex((y) => y.id === x.id) : -1;
+      const j = i + r < -1 ? liste.length - 1 : i + r >= liste.length ? -1 : i + r;
+      dvWahlSetzen(car, j < 0 ? null : liste[j].id);
+      kiZeichnen();
+    };
+    const z = kiWertZeile('ki-dv', t('Drivatar'),
+      t('Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und wird dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war. Gilt auch ohne „Menschliche KI“, in denselben Grenzen (85 bis 104 %).'),
+      esc(x ? dvName(x) : (liste.length ? t('Aus') : t('keiner für diese Strecke'))), () => weiter(-1), () => weiter(1));
+    z.dataset.feld = 'drivatar';
+    const w = document.createElement('span');
+    w.className = 'wip-tag';
+    w.textContent = 'WIP';
+    z.querySelector('.gk-l').insertBefore(w, z.querySelector('.gk-l small'));
+    d.appendChild(z);
+    if (x && car.dvZ && car.dvZ.id === x.id) {
+      const gemessen = car.dvZ.eigen.filter((v) => v > 0).length;
+      const p = document.createElement('div');
+      p.className = 'ki-wissen ki-dv-stand';
+      p.textContent = gemessen < car.dvZ.n ? t('Drivatar lernt: {k} von {n} Teilen gemessen').replace('{k}', gemessen).replace('{n}', car.dvZ.n)
+        : t('Drivatar aktiv: Faktor {f} %').replace('{f}', Math.round(car.dvZ.faktor * 100));
+      d.appendChild(p);
+    }
+  }
+  function dvLadenKnopf(knopf) {
+    knopf('dv-laden', t('Online-Drivatare laden'), () => {
+      if (!spurUrl()) { showHudToast(t('Erst unter Optionen > Online eine Adresse eintragen')); return; }
+      showHudToast(t('Drivatare werden geladen …'));
+      dvOnlineLaden().then((neu) => { showHudToast(neu > 0 ? t('{n} neue Drivatare').replace('{n}', neu) : t('Keine neuen Drivatare für diese Strecke')); if (kiFensterOffen()) kiZeichnen(); });
+    }, !(currentTrackTiles && currentTrackTiles.length >= 3));
+  }
+
+  // ---- Optionen > Online: Schalter ----
+  (function dvOption() {
+    const el = document.getElementById('on-drivatar');
+    if (!el) return;
+    el.checked = dvAutoAn();
+    el.addEventListener('change', () => { dvD().auto = !!el.checked; dvSichern(); });
+  })();
+
+  // ---- Selbsttest: Zeile im KI-Fenster, Wahl, Faktor im Rennen ----
+  stAdd('Drivatar v1.7.78: Zeile im KI-Fenster (WIP), Wahl je NPC, wirkt ohne Menschliche KI und nur bei Gruen', () => {
+    let roh = null;
+    try { roh = localStorage.getItem(DV_STORE); } catch (e) { roh = null; }
+    const f = kiTestRahmen((f, car) => {
+      localStorage.removeItem(DV_STORE); dvDaten = null;
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const n = currentTrackTiles.length, code = trackToCode(currentTrackTiles, 0), teile = [0];
+      for (let k = 1; k < n; k++) teile.push(teile[k - 1] + (k % 3 ? 400 : 900));
+      const x = dvAusSpur({ v: 1, code, n, ms: teile[n - 1] + 500, teile }, 'Probe', 'gProbe', 'online');
+      kiOeffnen(car);
+      const z = $('ki-dialog').querySelector('[data-feld="drivatar"]');
+      if (!z) { f.push('keine Drivatar-Zeile'); return; }
+      if (!z.querySelector('.wip-tag')) f.push('Zeile ohne WIP');
+      if (!$('ki-dialog').querySelector('[data-act="dv-laden"]')) f.push('kein Knopf Online-Drivatare laden');
+      z.querySelector('[data-d="1"]') ? z.querySelector('[data-d="1"]').click() : dvWahlSetzen(car, x.id);
+      if (!dvWahl(car) || dvWahl(car).id !== x.id) f.push('Wahl greift nicht');
+      if (kiAn(car)) f.push('Menschliche KI wurde angeschaltet');
+      // Unter Gelb / ausserhalb des Rennens: 1.
+      raceState = 'idle';
+      if (kiTempo(car) !== 1) f.push('wirkt ausserhalb des Rennens');
+      raceState = 'racing'; flagState = 'green';
+      try { raceFormationLap = false; } catch (e) { /* egal */ }
+      // Eine Runde mit gleichen Kachelzeiten (Uhr gestellt): danach ist der Faktor je Teil verschieden.
+      const merkNow = performance.now; let uhr = merkNow.call(performance);
+      performance.now = () => uhr;
+      try {
+        for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { car.ghost.tileIndex = k; kiTempo(car); uhr += 600; }
+        const werte = new Set();
+        for (let k = 0; k < n; k++) { car.ghost.tileIndex = k; uhr += 600; werte.add(Math.round(kiTempo(car) * 1000)); }
+        if (werte.size < 2) f.push('Faktor je Teil gleich (' + [...werte].join(',') + ')');
+        if ([...werte].some((w) => w < 850 || w > 1040)) f.push('ausserhalb 85-104 %: ' + [...werte].join(','));
+      } finally { performance.now = merkNow; }
+      flagState = 'yellow';
+      if (kiTempo(car) !== 1) f.push('wirkt unter Gelb');
+    });
+    try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
+    dvDaten = null;
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zeile mit WIP und Ladeknopf, Wahl je NPC, nach einer Runde Faktor je Teil verschieden (85-104 %), nicht ausserhalb des Rennens und nicht unter Gelb' };
+  });
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------
   //

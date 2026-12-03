@@ -94,7 +94,7 @@
       + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vc = c; vd = gl_Position.w;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
       'precision mediump float; varying vec3 vc; varying float vd; varying float vsd; uniform vec3 nebel; uniform vec3 dunst; uniform float alf; uniform vec3 sonne;'
-      + 'void main(){ float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), alf); }'));
+      + 'void main(){ float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), alf); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
@@ -760,6 +760,23 @@
   // Shader von 1.3.92 (Glanz je Ecke, keine Weltposition, kein Schatten), Quality rechnet linear mit
   // Tonemapping, Glanz je Pixel, Relief und Schattenkarte. Eine Verzweigung auf ein uniform kostete die
   // schwachen Handys die Varyings und Register des teuren Zweigs mit.
+  // v1.7.78 BESTELLT: "verbessere die grafik in allen modi, ohne dass sich die performance verschlechtert" und dazu:
+  // "nicht, dass alles unbedingt schaerfer sein soll, sondern insgesamt realistischer ... Belichtung, Texturen, Autos -
+  // so, wie wenn ich ein huebsches Foto von den echten Autos auf der echten Bahn auf echtem Laminatboden schiesse".
+  // (1) Drinnen gibt es keinen Dunst: auf Holz, Laminat und Stein beginnt der Nebel spaeter, waechst langsamer und deckt
+  //     hoechstens 55 % (vorher sah das Zimmer aus wie eine neblige Ebene). Draussen (Rasen) bleibt er wie gehabt.
+  // (2) Fotolook in den Quality-/Ultra-Shadern (vfFotoGlsl): etwas Kontrast (S-Kurve) und Farbe wie aus einer Kamera,
+  //     drinnen ein Hauch waermeres Licht. Nur Rechnen je Pixel, keine Textur und kein Durchgang mehr.
+  // Beides wird beim Bau des Programms eingesetzt (eine Fahrt = ein GL-Kontext), es kostet je Bild nichts extra.
+  function vfDrinnen() { try { const b = vfBodenWahl(); return b !== 'rasen' && b !== 'rore'; } catch (e) { return false; } }
+  function vfNebelF() {
+    return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
+  }
+  function vfFotoGlsl() {
+    const wb = vfDrinnen() ? 'vec3(1.025, 1.0, 0.965)' : 'vec3(1.0, 1.0, 0.99)';
+    return 'vec3 foto(vec3 c){ c = clamp(c, 0.0, 1.0); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));'
+      + ' c = mix(vec3(l), c, 1.08); c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.2); return c * ' + wb + '; }';
+  }
   const VF_HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HP highp\n#else\n#define HP mediump\n#endif\n';
   function vfProgrammFlaeche(gl, qual) {
     const p = gl.createProgram();
@@ -773,7 +790,7 @@
         'precision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nvarying highp vec2 vuv;\n#else\nvarying vec2 vuv;\n#endif\n'
         + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
         + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + vec3(0.80, 0.86, 0.95) * (vg * t.a)) * sonne;'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     } else {
       // Quality. Blickvektor und Schattenkoordinaten entstehen im Vertexshader (dort immer highp) und
       // kommen relativ bzw. in [0,1] an: Weltkoordinaten bis ~3000 waren im Pixel (mediump, 10 Bit
@@ -797,6 +814,8 @@
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
+        + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
+        + vfFotoGlsl()            // v1.7.78: Fotolook
         + 'void main(){'
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
@@ -811,13 +830,14 @@
         + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }'
         // max(0): das Relief zieht an dunklen Fugen unter 0, und filmic(x < 0) kippt einzelne Kanaele
         // auf 0 oder 1 (lila Linien am Boden in 1.3.124-1.3.131).
-        + ' c = pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2)) * sonne;'
+        + ' c = foto(pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2))) * sonne;'
         + ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
-        + '   HP float b = vsp.z - bias; float s = 0.0;'
-        + '   for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++)'
-        + '     s += step(schTiefe(texture2D(sch, vsp.xy + vec2(float(ox), float(oy)) * biasPixel)), b);'
-        + '   c *= mix(1.0, 0.42, s / 9.0); }'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+        + '   HP float b = vsp.z - bias;'
+        // v1.7.78 GEMELDET: "einige Schatten sind noch eckig ... sie duerfen verschwommen sein, aber bitte nicht kantig, und
+        // schon gar nicht im Ultra-Modus". Weiche Scheibe statt 3x3-Gitter (vfSchattenWeich): gleich viele Abtastungen.
+        + '   float s = ' + vfSchattenWeich('biasPixel', 2.4) + ';'
+        + '   c *= mix(1.0, 0.42, s); }'
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     }
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -1536,7 +1556,7 @@
       + ' gl_Position = m * vec4(q, 1.0); vc = c; vd = gl_Position.w;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
       'precision mediump float; varying vec3 vc; varying float vd; varying float vsd; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
-      + 'void main(){ float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+      + 'void main(){ float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(vc * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
@@ -2389,6 +2409,24 @@
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
   const VF_NPC_VORAUS_S = 0.5;
   var vfNpcFest = null;   // v1.7.8: Meisterschaft/Karriere legen die Zahl fest (3), sonst die Wahl in der Garage
+  // v1.7.78 BESTELLT: "NPC-Schwierigkeitsmodi einfuegen (aktuell sind sie sehr langsam), nenn aktuellen Modus leicht, dann noch
+  // mittel (schneller) und dynamisch (mit Rubber Banding)". Faktor auf den Fahrweg je Teilschritt: Leicht 1 (wie bisher),
+  // Mittel 1,12, Dynamisch 1,06 mal Gummiband nach dem Abstand zum Spieler (vorn bis 0,8, hinten bis 1,3, geglaettet).
+  const VF_NPC_STUFE_STORE = 'omegasim-vf-npc-stufe';
+  // Eigene Uebersetzungen: "Mittel" steht im Woerterbuch schon als Statistik-Begriff ("Mean").
+  const VF_NPC_STUFEN = [{ id: 'leicht', name: 'Leicht', en: 'Easy', es: 'Fácil' }, { id: 'mittel', name: 'Mittel', en: 'Medium', es: 'Medio' },
+    { id: 'dynamisch', name: 'Dynamisch', en: 'Dynamic', es: 'Dinámico' }];
+  function vfNpcStufe() { try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : 'leicht'; } catch (e) { return 'leicht'; } }
+  function vfNpcStaerke(npc, runde) {
+    const st = vfNpcStufe();
+    if (st === 'mittel') return 1.12;
+    if (st !== 'dynamisch') return 1;
+    const L = runde > 0 ? runde : 1;
+    const luecke = ((npc.weg || 0) - (VF.weg || 0)) / L;      // > 0: der NPC liegt vorn (in Runden)
+    const ziel = Math.max(0.8, Math.min(1.3, 1.06 * (1 - 0.45 * Math.max(-0.6, Math.min(0.6, luecke)))));
+    npc.gummi = npc.gummi === undefined ? ziel : npc.gummi + (ziel - npc.gummi) * 0.04;
+    return npc.gummi;
+  }
   function vfNpcAnzahl() {
     if (typeof vfNpcFest === 'number') return vfNpcFest;
     try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= 3) ? v : 3; } catch (e) { return 3; }
@@ -2692,6 +2730,7 @@
     const n = pts.length, K = 100 * TRACK_UNITS_PER_CM / 3.6;
     if (npc.s === undefined || npc.s === null || !isFinite(npc.s)) npc.s = B.bogen[npc.idx || 0];
     let weg = 0;                                         // Einheiten in diesem Schritt
+    const staerke = vfNpcStaerke(npc, B.runde);          // v1.7.78: Schwierigkeit
     if (dt > 0) {
       if (!npc.motor) {
         npc.motor = vfNpcMotor();
@@ -2728,8 +2767,9 @@
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
         e.update({ throttle, brake, steering: 0, headlights: false }, h);
-        const d = Math.max(0, e.state.speedKmh || 0) * K * h;
+        const d = Math.max(0, e.state.speedKmh || 0) * K * h * staerke;
         npc.s = (((npc.s + d) % B.runde) + B.runde) % B.runde;
+        npc.weg = (npc.weg || 0) + d;
         weg += d;
       }
       npc.kmh = Math.max(0, e.state.speedKmh || 0);
@@ -3680,6 +3720,28 @@
   // machen." Nur die Dichte (gleiche fbm-Kosten): 0,5 -> 0,72.
   const VF_WOLKEN = 0.72;
   const VF_PCF_R = (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 1 : 2;
+  // v1.7.78: weicher Schattenrand. GLSL-Ausdruck (Anteil im Schatten 0..1) fuer die Schattenkarte sch an vsp.xy mit Tiefe b:
+  // N Abtastungen auf einer Spirale im goldenen Winkel (Radius r Texel, Texel = Variable tex), je Bildpunkt gedreht
+  // (Interleaved Gradient Noise aus gl_FragCoord) - aus Treppen wird ein feines, weiches Rauschen. N: Touch 9, Rechner 12,
+  // Ultra 16 (mit 1,35-fachem Radius). Die Drehung laeuft ueber eine feste Matrix weiter (ein sin/cos je Bildpunkt).
+  function vfSchattenWeich(tex, r) {
+    const ultra = typeof VF !== 'undefined' && VF.ultra;
+    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
+    const R = (r * (ultra ? 1.35 : 1)).toFixed(2);
+    return '(function_sw_' + N + '(sch, vsp.xy, b, ' + tex + ' * ' + R + '))';
+  }
+  // Die zugehoerige GLSL-Funktion (vor main einzufuegen; schTiefe muss vorher stehen).
+  function vfSchattenWeichGlsl() {
+    const ultra = typeof VF !== 'undefined' && VF.ultra;
+    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
+    return 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
+      + ' float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));'
+      + ' float a0 = ign * 6.2831853; vec2 v = vec2(cos(a0), sin(a0)); mat2 dr = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);'
+      + ' float s = 0.0;'
+      + ' for (int i = 0; i < ' + N + '; i++) { float rr = sqrt((float(i) + 0.5) / ' + N + '.0) * rad;'
+      + '   s += step(schTiefe(texture2D(sm, p + v * rr)), b); v = dr * v; }'
+      + ' return s / ' + N + '.0; }';
+  }
   function vfProgrammTex(gl, qual) {
     const p = gl.createProgram();
     if (!qual) {
@@ -3695,7 +3757,7 @@
         + ' float l = mix(1.0, 0.42 + 0.66 * d, licht); vec3 c = tb * tint * (l * sonne + emis) + vec3(s * 0.35 * licht) * sonne;'
         // v1.7.30: Scheiben glaenzender (heller Himmelsschimmer und ein scharfer Glanzpunkt).
         + ' c += (vec3(0.55, 0.65, 0.80) * (0.15 + 0.28 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 1.1)) * glas * sonne;'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; uniform vec3 auge;'
@@ -3712,6 +3774,7 @@
         + 'uniform vec3 horizont; uniform vec3 zenit;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
+        + vfFotoGlsl() + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
         + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
         // v1.7.26 (Ultra): Dreck unten am Lack (staubig), Naesse macht ihn dunkler (der Glanz kommt unten dazu).
         + ' float dzz = dreck * (1.0 - smoothstep(0.12, 0.75, vhy)); tb = mix(tb, vec3(0.46, 0.41, 0.34), dzz * 0.8); tb *= 1.0 - 0.18 * nass;'
@@ -3733,7 +3796,7 @@
         // v1.7.30 BESTELLT: "make the car windows more shiny". Scheiben spiegeln jetzt Himmel und Umgebung (Umgebungskarte,
         // vorher nur ueber klar = 0 abgeschaltet) und haben einen scharfen Sonnenpunkt.
         + ' c += env * glas * (0.32 + 0.8 * pow(1.0 - max(dot(N, V), 0.0), 3.0)) + vec3(pow(rv, 140.0) * 1.1 * glas * licht);'   // v1.7.32: etwas weniger
-        + ' c = pow(filmic(c * 1.05), vec3(1.0/2.2));'
+        + ' c = foto(pow(filmic(c * 1.05), vec3(1.0/2.2)));'   // v1.7.78: Fotolook wie der Boden
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
         // undefiniert) und auf hoechstens 2 Texel begrenzt (sonst greift der Kern weit in die Karte: falscher Eigenschatten).
         // Die Direktiven stehen auf eigenen Zeilen - bis 1.5.157 standen #ifdef/#endif mitten in einer Zeile, der Shader
@@ -3743,7 +3806,7 @@
         + ' HP float k = biasPixel;\n#ifdef GL_OES_standard_derivatives\n k = clamp(max(fwidth(vsp.x), fwidth(vsp.y)), biasPixel, 2.0 * biasPixel);\n#endif\n'
         // Schattenkarte: Bias waechst mit flachem Lichteinfall (Streifen auf schraegen Blechen).
         + ' if (schatt > 0.5 && vsp.x > 0.0 && vsp.x < 1.0 && vsp.y > 0.0 && vsp.y < 1.0 && vsp.z > 0.0 && vsp.z <= 1.0) {'
-        + '   HP float b = vsp.z - bias * (1.0 + 3.0 * (1.0 - d)); float s = 0.0;'
+        + '   HP float b = vsp.z - bias * (1.0 + 3.0 * (1.0 - d));'
         // v1.5.154: bildschirm-adaptiver PCF-Kern. biasPixel ist der feste Kern in Texeln; fwidth(vsp.xy)
         // ist der Fussabdruck der Schattenkarte in Bildpunkten. max(..., biasPixel) nimmt immer mindestens
         // einen Texel, damit die Kante bei vergroesserter Karte (Auto nah, Verfolger) nicht eckig bleibt,
@@ -3751,10 +3814,10 @@
         // 7x7 (49 Abtastungen) statt 3x3/5x5: der Bodenschatten bleibt beim 3x3-Kern. Ohne die Erweiterung
         // (GL_OES_standard_derivatives) faellt der Kern auf den festen biasPixel zurueck.
         // v1.5.158 (Review): Kern 5x5 am Rechner, 3x3 auf Touch-Geraeten (VF_PCF_R); 7x7 kostete 49 Abtastungen je Pixel.
-        + '   for (int ox = -' + VF_PCF_R + '; ox <= ' + VF_PCF_R + '; ox++) for (int oy = -' + VF_PCF_R + '; oy <= ' + VF_PCF_R + '; oy++)'
-        + '     s += step(schTiefe(texture2D(sch, vsp.xy + vec2(float(ox), float(oy)) * k)), b);'
-        + '   c *= mix(1.0, 0.55, s / ' + ((2 * VF_PCF_R + 1) * (2 * VF_PCF_R + 1)) + '.0); }'
-        + ' float f = clamp((vd - 250.0) / 900.0, 0.0, 1.0); gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
+        // v1.7.78: weiche Scheibe (vfSchattenWeich) statt 3x3/5x5-Gitter - keine Treppen, auf dem Rechner weniger Abtastungen.
+        + '   float s = ' + vfSchattenWeich('k', 1.8) + ';'
+        + '   c *= mix(1.0, 0.55, s); }'
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     }
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -5148,6 +5211,13 @@
     const o = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
     const ortMs = performance.now() - tOrt0;
     VF.idx = o.idx;
+    // v1.7.78: Fahrweg des Spielers ueber Runden (fuer das Gummiband der NPCs, vfNpcStaerke).
+    if (p1) {
+      if (!VF.bogenH || VF.bogenHPts !== VF.pts) { VF.bogenH = vfNpcBogen(VF.pts); VF.bogenHPts = VF.pts; VF.weg = 0; VF.wegS = null; }
+      const sP = VF.bogenH.bogen[o.idx] || 0, R = VF.bogenH.runde || 1;
+      if (VF.wegS !== null && VF.wegS !== undefined) { let ds = sP - VF.wegS; if (ds > R / 2) ds -= R; if (ds < -R / 2) ds += R; VF.weg = (VF.weg || 0) + ds; }
+      VF.wegS = sP;
+    }
     if (VF.splits && VF.splits[VF.idx] === undefined) VF.splits[VF.idx] = rennZeitJetzt() - VF.rundeAb;
     // Bruecke und Rampen (aus PR 4 von gnen54): seitlich begrenzt (Bordwand), herunterfallen gibt es nicht. Die
     // Steigung bremst bergauf und beschleunigt bergab (g mal sin, verkleinert um REAL_SCALE wie die Physik).
@@ -6319,7 +6389,15 @@
     let ex = P.ort.x, ey = P.ort.y;
     const n = T.posten.n || 1;
     if (P.dolly && P.dolly.length > 1 && idx !== undefined && P.halbe) {
-      let rel = ((idx - P.ort.idx) % n + n) % n;   // kuerzester Weg, damit die Runde umlaeuft
+      // v1.7.78 GEMELDET: "eine der virtuellen Kameras (tv?) zuckt". Die Kamerafahrt lief in ganzen Bahnpunkten (idx) -
+      // je Punkt ein kleiner Sprung. Jetzt mit dem Anteil auf dem Abschnitt (Auto auf den Abschnitt projiziert).
+      let fi = idx;
+      const pts = VF.pts;
+      if (pts && pts.length > 2) {
+        const a = pts[idx % pts.length], b = pts[(idx + 1) % pts.length], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+        if (l2 > 1e-9) fi = idx + Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+      }
+      let rel = ((fi - P.ort.idx) % n + n) % n;   // kuerzester Weg, damit die Runde umlaeuft
       if (rel > n / 2) rel -= n;
       const u = Math.max(0, Math.min(1, (rel + P.halbe) / (2 * P.halbe)));
       const f = u * (P.dolly.length - 1), i0 = Math.floor(f), i1 = Math.min(P.dolly.length - 1, i0 + 1), ft = f - i0;
@@ -6330,7 +6408,11 @@
     const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
     let kmh = 0; try { kmh = Math.abs((physEngine && physEngine.state && physEngine.state.speedKmh) || 0); } catch (e) { /* egal */ }
     const vor = VF_TV_VORHALT * Math.max(0, Math.min(1, kmh / 60));
-    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: x + fx * vor, zielY: y + fz * vor };
+    // v1.7.78: Vorhalt weich (0,3 s): beim Anstossen (Deko, NPC) springt der Kurs, und der Blick sprang mit.
+    const zx = x + fx * vor, zy = y + fz * vor, gl = 1 - Math.exp(-Math.max(0, dt || 0) / 0.3);
+    if (T.vorX === undefined || Math.hypot(T.vorX - zx, T.vorY - zy) > 40) { T.vorX = zx; T.vorY = zy; }
+    else { T.vorX += (zx - T.vorX) * gl; T.vorY += (zy - T.vorY) * gl; }
+    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: T.vorX, zielY: T.vorY };
     const k = vfFahrerKamera(F, x, y, dt);
     P.z = F.z; P.k = F.k;
     return k;
@@ -7915,7 +7997,10 @@
     host.innerHTML = '';
     vfGarageOptionen(host);
     // v1.6.41: Einstellungen der Fahrt und des Hubschraubers stehen in den Optionen (Kacheln Virtuell und RC Heli).
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
+    // v1.7.78 BESTELLT: "Bestzeiten aus der virtuellen Garage rausnehmen, dafuer NPC-Zahl und Tageszeit und Wetter einfuegen" -
+    // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
+    const auchGarage = ['Tageszeit', 'Himmel'];
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -8200,6 +8285,26 @@
       vfGarageNeu();
     };
     rechts.appendChild(garWertZeile(t('NPCs'), nNpc === 0 ? t('Aus') : String(nNpc), () => npcWahl(-1), () => npcWahl(1)));
+    {
+      const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));
+      const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('NPC-Stärke'), (lang !== 'de' && VF_NPC_STUFEN[sI][lang]) || VF_NPC_STUFEN[sI].name, () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
+      z.dataset.feld = 'npc-stufe';
+      rechts.appendChild(z);
+    }
+    // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
+    {
+      const sel = $('race-wx-start');
+      if (sel && sel.options.length) {
+        const opts = [...sel.options], ji = Math.max(0, opts.findIndex((o) => o.value === sel.value));
+        const w = (d) => { sel.value = opts[(ji + d + opts.length) % opts.length].value; sel.dispatchEvent(new Event('change', { bubbles: true })); vfGarageNeu(); };
+        const z = garWertZeile(t('Wetter'), opts[ji].textContent.trim(), () => w(-1), () => w(1));
+        z.dataset.feld = 'wetter';
+        rechts.appendChild(z);
+      }
+    }
     // Pflicht-Boxendurchfahrt im Rennen (Runden, Langstrecke): Aus, 1, 2 oder 3 (aus PR 4 von gnen54).
     {
       const pfl = vfPflichtBox();
@@ -8258,7 +8363,7 @@
         () => { if (typeof vfArStarten === 'function') vfArStarten(); }, typeof vfArMoeglich === 'function' && vfArMoeglich());
     }
     // v1.6.60 (aus Gnen54s Fork): Bestzeiten je Strecke und Auto, zugeklappt unter den Optionen der Garage.
-    try { rechts.appendChild(vfBestenliste(vfAutoListe())); } catch (e) { /* ohne */ }
+    // v1.7.78: die Bestzeiten stehen nicht mehr in der Garage (BESTELLT), sie bleiben unter Challenges > Strecken.
     // Anleitung zum virtuellen Fahren (aus PR 4 von gnen54): Knopf "?" neben Losfahren, oeffnet
     // hilfe/virtuelles-fahren.html als Fenster ueber der Garage.
     const hilfe = document.createElement('button');

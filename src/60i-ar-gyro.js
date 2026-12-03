@@ -209,6 +209,8 @@
       if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT && vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
       mk.anzT = jetzt;
       vfGyFlussTakt(mk, jetzt);
+      // v1.7.78: Senkrechte zum Lagesensor ziehen (8 % je Bild, etwa 0,2 s), gegen Kippen und Wackeln.
+      if (mk.anz && typeof vfGyLot === 'function') mk.anz = vfGyLot(mk.anz, [C[6], C[7], C[8]], 0.08);
       pose = mk.anz;
     }
     if (!pose) pose = vfGyPose(C, p);

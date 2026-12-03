@@ -12534,6 +12534,7 @@
     if (el.closest('small') || el.closest('.opt-info-versteckt') || el.classList.contains('opt-info-versteckt')) f.push('die Live-Anzeige steckt in einem versteckten Info-Text');
     try {
       Object.defineProperty(el, 'offsetParent', { configurable: true, get: () => document.body });   // "sichtbar"
+      merk.sicht = gbSichtbar; gbSichtbar = () => true;   // v1.7.78: die Anzeige prueft die Sichtbarkeit ueber Klassen
       let uhr = merk.now(); Date.now = () => uhr;
       const setze = () => { physEngine.config.autoShift = true; physEngine.state.driveMode = 'forward'; physEngine.state.currentGear = 1; physEngine.state.speedKmh = 0; };
       const pruefe = (gas, bremse, erwartet, name) => {
@@ -12568,6 +12569,7 @@
     } finally {
       Date.now = merk.now;
       if (merk.op) Object.defineProperty(el, 'offsetParent', merk.op); else delete el.offsetParent;
+      if (merk.sicht) gbSichtbar = merk.sicht;
       stell(an, merk.an); stell(modus, merk.modus);
       physEngine.config.autoShift = merk.auto; physEngine.state.driveMode = merk.mode; physEngine.state.currentGear = merk.gear; physEngine.state.speedKmh = merk.kmh;
       el.textContent = merk.text;
@@ -14721,7 +14723,7 @@
       const ar = kn.querySelector('[data-vf="ar"]');
       if (!ar) f.push('kein AR-Knopf');
       // v1.6.67: Sichtbarkeit des AR-Knopfs (auch Marker-AR) prueft der Test 'Virtuell v1.6.67'.
-      if (!kn.querySelector('[data-vf="bestenliste"]')) f.push('Bestenliste fehlt in der Garage');
+      if (kn.querySelector('[data-vf="bestenliste"]')) f.push('Bestenliste steht noch in der Garage (v1.7.78: raus)');
     } finally {
       Object.assign(VF, merkVF);
       try { if (merk === null) localStorage.removeItem(VF_ZEITEN_STORE); else localStorage.setItem(VF_ZEITEN_STORE, merk); } catch (e) { /* egal */ }
@@ -16053,6 +16055,130 @@
       VF.tz = merkTz;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht mit Mondlicht und Sternen; bewoelkt: Wolken voll, Sonne gedaempft, Himmel grau; Zeile Himmel in Darstellung; Shader uebersetzt' };
+  });
+  stAdd('v1.7.78: Deko - alle loeschen (zweimal tippen), Verwerfen beim Leeren/Zufall, Ampelpfeil in Fahrtrichtung', () => {
+    const f = [];
+    const merkTiles = currentTrackTiles, merkModus = dekoModus;
+    const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+    const merkListe = dekoListe(tiles).slice();
+    try {
+      currentTrackTiles = tiles;
+      const zwei = [{ art: 'mauer', k: 1, s: 1, d: 0 }, { art: 'ampel', k: 0, s: 1, d: 0 }];
+      dekoSpeichern(tiles, zwei);
+      if (dekoListe(tiles).length !== 2) f.push('Testdeko nicht gespeichert (' + dekoListe(tiles).length + ')');
+      dekoModus = { typ: 'mauer', sel: -1 };
+      dekoAlleFrage = 0;
+      dekoAlleLoeschen();
+      if (dekoListe(tiles).length !== 2) f.push('erster Tipp loescht schon');
+      dekoAlleLoeschen();
+      if (dekoListe(tiles).length) f.push('zweiter Tipp loescht nicht');
+      dekoSpeichern(tiles, zwei);
+      dekoVerwerfen();
+      if (dekoListe(tiles).length) f.push('Verwerfen laesst die Deko stehen');
+      if (!$('track-deko-alle')) f.push('kein Knopf Alle loeschen');
+      if (!DEKO_VORN.ampel || DEKO_VORN.ampel[0] !== 0 || DEKO_VORN.ampel[1] !== 1) f.push('Ampelpfeil ' + JSON.stringify(DEKO_VORN.ampel));
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally { dekoModus = merkModus; dekoSpeichern(tiles, merkListe); currentTrackTiles = merkTiles; try { refreshTrackPreview(); } catch (e) { /* egal */ } }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'erster Tipp fragt, zweiter loescht alle; Leeren/Zufall verwirft die Deko; Ampelpfeil zeigt in Fahrtrichtung' };
+  });
+  stAdd('v1.7.78: Virtuelle Garage mit Tageszeit, Himmel, Wetter und NPC-Staerke (Leicht/Mittel/Dynamisch)', () => {
+    const f = [];
+    let merk = null;
+    try { merk = localStorage.getItem(VF_NPC_STUFE_STORE); } catch (e) { merk = null; }
+    const merkWeg = VF.weg;
+    try {
+      vfGarageSeite();
+      const h = $('vg-optionen');
+      if (!h) f.push('keine Garage');
+      else {
+        if (!h.querySelector('[data-feld="npc-stufe"]')) f.push('NPC-Staerke fehlt');
+        const wx = $('race-wx-start');
+        if (wx && wx.options.length && !h.querySelector('[data-feld="wetter"]')) f.push('Wetter fehlt');
+        ['Tageszeit', 'Himmel'].forEach((w) => { if (h.textContent.indexOf(t(w)) < 0) f.push(w + ' fehlt'); });
+        if (h.querySelector('[data-vf="bestenliste"]')) f.push('Bestenliste steht noch in der Garage');
+      }
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht');
+      if (vfNpcStaerke({}, 1000) !== 1) f.push('Leicht ist nicht 1');
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'mittel');
+      if (!(vfNpcStaerke({}, 1000) > 1.05)) f.push('Mittel nicht schneller');
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'dynamisch');
+      VF.weg = 0;
+      const vorn = { weg: 400 }, hinten = { weg: -400 };
+      for (let i = 0; i < 300; i++) { vfNpcStaerke(vorn, 1000); vfNpcStaerke(hinten, 1000); }
+      if (!(vorn.gummi < 1 && hinten.gummi > 1.06)) f.push('Gummiband vorn ' + (vorn.gummi || 0).toFixed(3) + ' / hinten ' + (hinten.gummi || 0).toFixed(3));
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally {
+      VF.weg = merkWeg;
+      try { if (merk === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merk); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Garage: Tageszeit, Himmel, Wetter, NPC-Staerke, keine Bestenliste; Leicht 1, Mittel schneller, Dynamisch: vorn langsamer, hinten schneller' };
+  });
+  stAdd('v1.7.78: Drivatar aus Teilzeiten (Spur), passt zur Strecke, Profilfaktor in den Grenzen, Schalter in Optionen > Online', () => {
+    const f = [];
+    let roh = null;
+    try { roh = localStorage.getItem(DV_STORE); } catch (e) { roh = null; }
+    const merkTiles = currentTrackTiles;
+    try {
+      localStorage.removeItem(DV_STORE); dvDaten = null;
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const n = currentTrackTiles.length, code = trackToCode(currentTrackTiles, 0);
+      const teile = [0];
+      for (let k = 1; k < n; k++) teile.push(teile[k - 1] + (k % 3 ? 400 : 900));
+      const ms = teile[n - 1] + 500;
+      const e = dvAusSpur({ v: 1, code, n, ms, teile }, 'Testfahrer', 'gTest', 'online');
+      if (!e) f.push('kein Drivatar aus der Spur');
+      if (dvFuerStrecke().length !== 1) f.push('passt nicht zur Strecke (' + dvFuerStrecke().length + ')');
+      if (dvFuerStrecke(codeToTrack('SGRGR').tiles).length) f.push('passt auf eine fremde Strecke');
+      dvAusSpur({ v: 1, code, n, ms: ms + 1000, teile }, 'Testfahrer', 'gTest', 'online');
+      if (dvD().liste.length !== 1 || dvD().liste[0].ms !== ms) f.push('langsamere Runde ersetzt die schnellere');
+      if (dvAusSpur({ v: 1, code, n, ms, teile: teile.slice(0, n - 1) }, 'X', 'gX', 'online')) f.push('kaputte Spur angenommen');
+      // Profil: NPC je Teil gleich schnell (600 ms), die Person kurz (400) und lang (900).
+      const st = { n, h: [], eigen: [] };
+      for (let k = 0; k < n; k++) { st.h.push((k + 1 < n ? teile[k + 1] : ms) - teile[k]); st.eigen.push(600); }
+      const ks = st.h.findIndex((x, k) => x === 400 && st.h[(k + 1) % n] === 400), kl = st.h.indexOf(900);
+      const fs = dvFaktorRechnen(st, ks), fl = dvFaktorRechnen(st, kl);
+      if (!(fs > fl)) f.push('Profil: schnelles Teil ' + fs.toFixed(3) + ', langsames ' + fl.toFixed(3));
+      if (fs > 1.04 || fl < 0.85) f.push('ausserhalb der Grenzen');
+      st.eigen[0] = 0;
+      if (dvFaktorRechnen(st, ks) !== 1) f.push('rechnet schon vor der ersten gemessenen Runde');
+      dvD().auto = false;
+      if (dvAusSpur({ v: 1, code, n, ms: ms - 100, teile }, 'X', 'gX', 'online')) f.push('Schalter aus wirkt nicht');
+      if (!$('on-drivatar')) f.push('kein Schalter unter Optionen > Online');
+    } catch (e) { f.push(String(e).slice(0, 120)); }
+    finally {
+      currentTrackTiles = merkTiles;
+      try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
+      dvDaten = null;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Profil schneller/langsamer je Teil in 85-104 %, Schalter wirkt' };
+  });
+  stAdd('v1.7.78: Gyro-AR Lot-Anker (Senkrechte zum Lagesensor), weicher Schatten und Fotolook kompilieren', () => {
+    const f = [];
+    // 1. Lot-Anker: eine um 6 Grad gekippte Lage laeuft zum Lagesensor und bleibt orthonormal; ueber 20 Grad: unberuehrt.
+    const g = [0, Math.sin(0.1), Math.cos(0.1)];
+    let p = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -500, 1];
+    for (let i = 0; i < 80; i++) p = vfGyLot(p, g, 0.08);
+    const d = Math.hypot(p[8] - g[0], p[9] - g[1], p[10] - g[2]);
+    if (d > 0.005) f.push('Senkrechte nicht beim Lagesensor (' + d.toFixed(4) + ')');
+    const l0 = Math.hypot(p[0], p[1], p[2]), dot = p[0] * p[8] + p[1] * p[9] + p[2] * p[10];
+    if (Math.abs(l0 - 1) > 1e-6 || Math.abs(dot) > 1e-6) f.push('nicht orthonormal');
+    const weit = vfGyLot([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -500, 1], [0, Math.sin(0.5), Math.cos(0.5)], 0.08);
+    if (weit[9] !== 0) f.push('greift bei 29 Grad ein');
+    // 2. Shader: weicher Schatten + Fotolook in einem eigenen WebGL-Kontext.
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl');
+    if (gl) {
+      const src = 'precision mediump float;\n' + VF_HP + 'uniform sampler2D sch; varying HP vec3 vsp;'
+        + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
+        + vfSchattenWeichGlsl() + vfFotoGlsl()
+        + 'void main(){ HP float b = vsp.z; float s = ' + vfSchattenWeich('(1.0/1024.0)', 2.4) + '; gl_FragColor = vec4(foto(vec3(1.0 - s)), 1.0); }';
+      const sh = gl.createShader(gl.FRAGMENT_SHADER);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) f.push('Shader: ' + String(gl.getShaderInfoLog(sh)).slice(0, 160));
+      try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
+    }
+    if (vfNebelF().indexOf('vd') < 0) f.push('Nebelausdruck');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lot-Anker zieht 6 Grad zum Lagesensor, orthonormal, ab 20 Grad aus; Schatten-Scheibe und Fotolook kompilieren' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
   });
   stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
     const f = [];

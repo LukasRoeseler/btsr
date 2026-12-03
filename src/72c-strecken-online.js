@@ -295,6 +295,11 @@
       zeit_ms: Math.round(e.zeit), runden_ms: e.runden.map(Math.round), fahrer: e.fahrer, auto: String(e.auto || '').slice(0, 40),
       geraet: e.geraet, quote: e.quote, fahrgefuehl: skFgGueltig(e.fahrgefuehl), streckenname: skStreckenName(key),
       version: ($('app-version') || {}).textContent || '' };
+    // v1.7.78: die Spur der schnellsten Runde geht mit (Teilzeiten fuer Drivatare); daraus auch der eigene Drivatar.
+    try {
+      const spur = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(e.runden.map((x) => (x > 0 ? x : Infinity))) : null;
+      if (spur) { eintrag.spur = spur; if (typeof dvAusSpur === 'function') dvAusSpur(spur, e.fahrer, e.geraet, 'eigen'); }
+    } catch (e2) { /* ohne Spur */ }
     eintrag.nr = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     eintrag.url = o.url;
     chAusgangSchreiben(chAusgangLesen().concat([eintrag]));

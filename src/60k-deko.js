@@ -61,7 +61,9 @@
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
-  const DEKO_VORN = { ampel: [0, -1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
+  // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
+  // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -253,6 +255,26 @@
     liste[dekoModus.sel] = neu;
     dekoSpeichern(currentTrackTiles, liste); refreshTrackPreview(); dekoLeisteZeigen();
   }
+  // v1.7.78 BESTELLT: "alle zu entfernen" / "reset all Knopf". Zweimal tippen (der erste Tipp fragt nach).
+  let dekoAlleFrage = 0;
+  function dekoAlleLoeschen() {
+    if (!dekoModus) return;
+    const n = dekoListe(currentTrackTiles).length;
+    if (!n) { showHudToast(t('Keine Deko auf dieser Strecke')); return; }
+    if (Date.now() - dekoAlleFrage > 3000) { dekoAlleFrage = Date.now(); showHudToast(t('Nochmal tippen: alle {n} Objekte entfernen').replace('{n}', n)); return; }
+    dekoAlleFrage = 0;
+    dekoModus.sel = -1;
+    dekoSpeichern(currentTrackTiles, []);
+    refreshTrackPreview(); dekoLeisteZeigen();
+    showHudToast(t('Alle Deko entfernt'));
+  }
+  // v1.7.78 BESTELLT: "beim Leeren der Strecke oder Zufallsbutton soll auch Deko verschwinden". Vor dem Wechsel gerufen: die
+  // Deko der bisherigen Strecke faellt weg und wandert nicht auf die neue mit (dekoStreckeGeaendert).
+  function dekoVerwerfen() {
+    try { dekoSpeichern(currentTrackTiles, []); } catch (e) { /* egal */ }
+    dekoLetzterSchluessel = null;
+    if (dekoModus) dekoModus.sel = -1;
+  }
   function dekoLoeschen() {
     if (!dekoModus || dekoModus.sel < 0) return;
     const liste = dekoListe(currentTrackTiles);
@@ -270,6 +292,7 @@
   if ($('track-deko-links')) $('track-deko-links').onclick = () => dekoDrehen(-15);
   if ($('track-deko-rechts')) $('track-deko-rechts').onclick = () => dekoDrehen(15);
   if ($('track-deko-weg')) $('track-deko-weg').onclick = () => dekoLoeschen();
+  if ($('track-deko-alle')) $('track-deko-alle').onclick = () => dekoAlleLoeschen();   // v1.7.78
   document.querySelectorAll('#track-deko-leiste [data-deko]').forEach((b) => { b.onclick = () => dekoTyp(b.dataset.deko); });
   window.addEventListener('keydown', (e) => {
     if (!dekoModus || !document.body.classList.contains('track-fs')) return;

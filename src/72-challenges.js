@@ -1013,6 +1013,7 @@
     // v1.0.21: die Spur der schnellsten Runde geht immer mit (Telemetrie, Challenger).
     const spur = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(erg.runden) : null;
     if (spur) eintrag.spur = spur;
+    if (spur && typeof dvAusSpur === 'function') dvAusSpur(spur, o.fahrer, chGeraet(), 'eigen');   // v1.7.78 Drivatar
     // text/plain und kein JSON-Kopf: so schickt der Browser keinen CORS-Vorabruf, den ein
     // Apps Script nicht beantworten kann.
     //
@@ -1633,6 +1634,7 @@
       // woechentliche Challenge-Bestenliste. Alles andere (Ampel, Teilepruefung, Zeitmessung)
       // ist dieselbe Challenge-Maschinerie.
       if (lauf.community) {
+        try { const sp = typeof teleSpurFuerUpload === 'function' ? teleSpurFuerUpload(erg.runden) : null; if (sp && typeof dvAusSpur === 'function') dvAusSpur(sp, erg.fahrer, chGeraet(), 'eigen'); } catch (e) { /* egal */ }
         communityZeit(communityLesen(), erg.id + (erg.virtuell ? '|v' : ''), erg.zeit, erg.fahrer, erg.runden);
         hochgeladen = (erg.virtuell ? chServerVirtuell(communityUrl()) : Promise.resolve(true)).then((darf) => (!darf ? { ok: false } : communityPost({ art: 'community-zeit', id: erg.id, zeit_ms: Math.round(erg.zeit), fahrer: erg.fahrer || '',
           fahrt: erg.virtuell ? 'virtuell' : undefined, fahrgefuehl: erg.virtuell ? erg.fahrgefuehl : undefined,
