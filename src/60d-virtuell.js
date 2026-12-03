@@ -234,6 +234,9 @@
   const VF_RAND_B = 256 * VF_TEX_K, VF_RAND_H = 1024 * VF_TEX_K;   // Randstreifen: blau | rot, 4 Pfeiltakte uebereinander
   const VF_FUGE = 0.07;                          // halbe Steckfuge in Einheiten (zusammen ~1,5 mm)
   const VF_FUGE_FARBE = [0.22, 0.22, 0.23];
+  // v1.7.81: Querschnitt des Randsteins von innen (Fahrbahn) nach aussen: [Anteil der Breite, Anteil der Hoehe ky, Licht].
+  const VF_RAND_PROFIL = [[0, 0.45, 0.78], [0.07, 0.85, 0.93], [0.16, 1, 1.0], [0.84, 1, 1.0], [0.93, 0.8, 0.9], [1, 0.35, 0.74]];
+  const VF_RAND_GLANZ = 0.24;
   // Gemerkte Pixel (einmal je Sitzung) und wie oft sie erzeugt wurden (Selbsttest).
   const vfTexDaten = { bahn: null, rand: null, boden: null, bodenId: null };
   const vfTexZaehler = { bahn: 0, rand: 0, boden: 0 };
@@ -268,7 +271,8 @@
   // Glanz der Fahrbahn je Art (Flaechenshader: Fresnel-Schimmer und Sonnenglanzpunkt).
   // v1.7.38 BESTELLT: "Carrera-Kunststoff sollte noch glänzender sein und dunkler" (0,42 -> 0,5; dazu mehr Glanz in der
   // Textur und ein dunklerer Grund - zusammen etwas mehr Schimmer, ohne dass die Bahn vom Himmel hell wird).
-  function vfBahnGlanz() { const a = vfBahnArt(); return a === 'kunststoff' ? 0.5 : a === 'matte' ? 0.3 : 0.05; }
+  // v1.7.81: Kunststoff 0,5 -> 0,62, matt 0,3 -> 0,34 ("the track a bit more reflective").
+  function vfBahnGlanz() { const a = vfBahnArt(); return a === 'kunststoff' ? 0.62 : a === 'matte' ? 0.34 : 0.05; }
   // v1.7.38 BESTELLT: "die trapeze sollten schwach durchscheinen". Das Sensormuster der echten Carrera-Hybrid-Teile
   // (tools/make_pattern_sheets.py): Keile nebeneinander laengs der Fahrbahn, quer ueber die ganze Breite, am einen Rand
   // ~5 mm und am anderen ~20 mm breit, die Luecken dieselbe Form kopfueber (Takt 25 mm). Schwarz auf Schwarz - auf der
@@ -777,6 +781,10 @@
     return 'vec3 foto(vec3 c){ c = clamp(c, 0.0, 1.0); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));'
       + ' c = mix(vec3(l), c, 1.08); c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.2); return c * ' + wb + '; }';
   }
+  // v1.7.81 BESTELLT: "The kerbs could look a bit better and the track a bit more reflective" (Foto der echten Bahn: satiniertes
+  // Schwarz, in dem sich das helle Umfeld breit spiegelt). Drinnen spiegeln sich die hellen Waende (warmes Grau), draussen
+  // der Himmel; dazu ein breiter, weicher Glanzhof um den Sonnenpunkt (Satin). In Performance je Ecke, in Quality je Pixel.
+  function vfGlanzFarbe() { return vfDrinnen() ? 'vec3(0.88, 0.87, 0.85)' : 'vec3(0.80, 0.86, 0.95)'; }
   const VF_HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define HP highp\n#else\n#define HP mediump\n#endif\n';
   function vfProgrammFlaeche(gl, qual) {
     const p = gl.createProgram();
@@ -785,11 +793,12 @@
         'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform vec3 auge; uniform float glanz;'
         + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying float vg; varying float vsd;'
         + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w;'
-        + ' float e = 1.0 - max(normalize(auge - p).y, 0.0); vg = glanz * e * e * e;' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
+        + ' vec3 vn_ = normalize(auge - p); float e = 1.0 - max(vn_.y, 0.0); float hy_ = max(normalize(vec3(0.351, 0.902, 0.251) + vn_).y, 0.0);'
+        + ' hy_ *= hy_; hy_ *= hy_; hy_ *= hy_; vg = glanz * (e * e * e + 0.3 * hy_ * hy_);' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nvarying highp vec2 vuv;\n#else\nvarying vec2 vuv;\n#endif\n'
         + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
-        + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + vec3(0.80, 0.86, 0.95) * (vg * t.a)) * sonne;'
+        + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + ' + vfGlanzFarbe() + ' * (vg * t.a)) * sonne;'
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     } else {
       // Quality. Blickvektor und Schattenkoordinaten entstehen im Vertexshader (dort immer highp) und
@@ -819,10 +828,13 @@
         + 'void main(){'
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
-        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += vec3(0.80, 0.86, 0.95) * (glanz * e * e * e * t.a);'
+        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * e * e * e * t.a);'
         // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
         + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * t.a * 3.0;'
-        + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c += vec3(dU) * bump * 0.8; }'
+        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * t.a * 0.3;'   // v1.7.81: Satin-Glanzhof
+        // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
+        // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
+        + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }'
         // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1.
         + ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
         + '   float wo = smoothstep(0.52, 0.78, rausch(vwp * 0.0045 + vec2(wzeit * 0.010, wzeit * 0.006)) * 0.7 + rausch(vwp * 0.013 - vec2(wzeit * 0.004, 0.0)) * 0.3);'
@@ -1149,9 +1161,20 @@
             if (s1 <= s0) continue;
             const i0 = lerp(iA, iB, s0), i1 = lerp(iA, iB, s1), o0 = lerp(oA, oB, s0), o1 = lerp(oA, oB, s1);
             const w0 = va + (vb - va) * s0, w1 = va + (vb - va) * s1;
-            vfViereck(rand, [o0[0], ky, o0[1], u1, w0], [o1[0], ky, o1[1], u1, w1], [i1[0], ky, i1[1], u0, w1], [i0[0], ky, i0[1], u0, w0], fuge ? VF_FUGE_FARBE : ct);
-            vfViereck(rand, [i0[0], ky, i0[1], uw, w0], [i1[0], ky, i1[1], uw, w1], [i1[0], 0, i1[1], uw, w1], [i0[0], 0, i0[1], uw, w0], fuge ? VF_FUGE_FARBE : wand);
-            vfViereck(rand, [o0[0], ky, o0[1], uw, w0], [o1[0], ky, o1[1], uw, w1], [o1[0], -0.05, o1[1], uw, w1], [o0[0], -0.05, o0[1], uw, w0], fuge ? VF_FUGE_FARBE : aussen);
+            // v1.7.81 BESTELLT: "The kerbs could look a bit better". Profil statt flacher Platte (VF_RAND_PROFIL): innen und
+            // aussen eine abgerundete Kante, die tiefer liegt und dunkler ist, oben flach - wie der geformte Kunststoff.
+            const PR = VF_RAND_PROFIL;
+            for (let r = 0; r + 1 < PR.length; r++) {
+              const A = PR[r], B = PR[r + 1], fa = fuge ? VF_FUGE_FARBE : ct, ka = fuge ? 1 : A[2], kb = fuge ? 1 : B[2];
+              const pa0 = lerp(i0, o0, A[0]), pa1 = lerp(i1, o1, A[0]), pb0 = lerp(i0, o0, B[0]), pb1 = lerp(i1, o1, B[0]);
+              const ua = u0 + (u1 - u0) * A[0], ub = u0 + (u1 - u0) * B[0], ya = ky * A[1], yb = ky * B[1];
+              for (const [p, y, u, w, k] of [[pb0, yb, ub, w0, kb], [pb1, yb, ub, w1, kb], [pa1, ya, ua, w1, ka], [pb0, yb, ub, w0, kb], [pa1, ya, ua, w1, ka], [pa0, ya, ua, w0, ka]]) {
+                rand.push(p[0], y, p[1], u, w, fa[0] * k, fa[1] * k, fa[2] * k);
+              }
+            }
+            const yi = ky * PR[0][1], ya_ = ky * PR[PR.length - 1][1];
+            vfViereck(rand, [i0[0], yi, i0[1], uw, w0], [i1[0], yi, i1[1], uw, w1], [i1[0], 0, i1[1], uw, w1], [i0[0], 0, i0[1], uw, w0], fuge ? VF_FUGE_FARBE : wand);
+            vfViereck(rand, [o0[0], ya_, o0[1], uw, w0], [o1[0], ya_, o1[1], uw, w1], [o1[0], -0.05, o1[1], uw, w1], [o0[0], -0.05, o0[1], uw, w0], fuge ? VF_FUGE_FARBE : aussen);
           }
         }
       }
@@ -1379,43 +1402,80 @@
   // v1.7.34: Waende eines Zimmers um die Strecke (Holzboeden: hell, Sockelleiste, Fenster, Tuer) oder Betonleitplanken mit
   // rot-weissem Band (Steinboden). Kante = Ende des Bodens minus 15 Einheiten; Hoehe 2,5 m echt (Zimmer) bzw. 0,9 m (Planken).
   // 6 Zahlen je Ecke wie die Baeume (Ort, Farbe mit eingerechnetem Sonnenlicht).
-  function vfWaendeBauen(pts, art) {
+  // v1.7.81 BESTELLT: "mache die Grafik realistischer, ohne dass der Performance-Modus auf Handys (z. B. Samsung A16) leidet".
+  // Das Zimmer bekommt Licht statt flacher Farben, alles fest in die Eckfarben gerechnet (gleich viele Zeichenaufrufe):
+  // Waende unten an der Sockelleiste und in den Ecken dunkler (Umgebungsverdeckung), unter der Decke etwas dunkler, das
+  // Fensterglas hell wie der Himmel draussen (oben blauer, unten heller). Die Lichtflecken am Boden: vfAuflageDaten.
+  function vfRaumKasten(pts, art) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
     const R = (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND) - 15;
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
     const zimmer = art.art !== 'flaeche';
-    const H = (zimmer ? 250 : 90) * cm;
+    const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
+    return { x0, x1, z0, z1, cm, zimmer, H: (zimmer ? 250 : 90) * cm, seiten };
+  }
+  // Fenster je Wand (Anteil der Wandlaenge) und Masse in echten cm; die Sprosse teilt zwei Scheiben.
+  const VF_FENSTER_T = [0.3, 0.7], VF_FENSTER = { b: 120, unten: 95, oben: 215, rahmen: 5, sprosse: 2 };
+  // Wandlicht je Hoehe (echte cm) und je Abstand zur Ecke: Stuetzstellen fuer die Eckfarben.
+  const VF_WAND_HOEHE = [[0, 0.74], [12, 0.86], [40, 0.96], [150, 1.0], [250, 0.92]];
+  function vfWandHell(yCm) {
+    const H = VF_WAND_HOEHE;
+    if (yCm <= H[0][0]) return H[0][1];
+    for (let i = 1; i < H.length; i++) if (yCm <= H[i][0]) { const f = (yCm - H[i - 1][0]) / (H[i][0] - H[i - 1][0]); return H[i - 1][1] + (H[i][1] - H[i - 1][1]) * f; }
+    return H[H.length - 1][1];
+  }
+  function vfWandEcke(dCm) { return 1 - 0.2 * Math.exp(-Math.max(0, dCm) / 45); }
+  function vfWaendeBauen(pts, art) {
+    const K = vfRaumKasten(pts, art), cm = K.cm, zimmer = K.zimmer, H = K.H;
     const a = [];
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[2]);
-    const quad = (p0, p1, y0, y1, farbe, n, ein) => {
+    const quad = (p0, p1, y0, y1, farbe, n, ein, ton) => {
       // p0, p1: [x, z] am Boden; n: Normale nach innen [nx, nz]; ein: Abstand nach innen (Fenster, Leisten).
-      const k = 0.72 + 0.28 * Math.max(0, (n[0] * S[0] + n[1] * S[2]) / sl), f = [farbe[0] * k, farbe[1] * k, farbe[2] * k];
+      // ton(x, y, z): Faktor je Ecke (Wandlicht) oder eine Farbe [r, g, b] je Ecke (Glas); ohne: eine Farbe.
+      const k = 0.72 + 0.28 * Math.max(0, (n[0] * S[0] + n[1] * S[2]) / sl);
       const e = ein || 0, ax = p0[0] + n[0] * e, az = p0[1] + n[1] * e, bx = p1[0] + n[0] * e, bz = p1[1] + n[1] * e;
-      [[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y0, az], [bx, y1, bz], [ax, y1, az]].forEach((q) => a.push(q[0], q[1], q[2], f[0], f[1], f[2]));
+      [[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y0, az], [bx, y1, bz], [ax, y1, az]].forEach((q) => {
+        const t = ton ? ton(q[0], q[1], q[2]) : 1;
+        if (Array.isArray(t)) a.push(q[0], q[1], q[2], t[0], t[1], t[2]);
+        else a.push(q[0], q[1], q[2], farbe[0] * k * t, farbe[1] * k * t, farbe[2] * k * t);
+      });
     };
-    const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
-    seiten.forEach(([p0, p1, n], si) => {
+    K.seiten.forEach(([p0, p1, n], si) => {
       const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
       const an = (t) => [p0[0] + ux * t, p0[1] + uz * t];
+      // Abstand eines Wandpunkts zur naechsten Ecke dieser Wand (echte cm).
+      const eckAbst = (x, z) => Math.min((x - p0[0]) * ux + (z - p0[1]) * uz, len - ((x - p0[0]) * ux + (z - p0[1]) * uz)) / cm;
+      const licht = (x, y, z) => vfWandHell(y / cm) * vfWandEcke(eckAbst(x, z));
       if (zimmer) {
-        quad(p0, p1, 0, H, [0.86, 0.84, 0.80], n);                                  // Wand
-        quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2);                        // Sockelleiste
-        quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8);                   // Deckenleiste
-        // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand.
-        for (const t of [0.3, 0.7]) {
-          const m = len * t, b = 120 * cm;
-          quad(an(m - b / 2), an(m + b / 2), 90 * cm, 220 * cm, [0.93, 0.93, 0.92], n, 0.6);            // Rahmen
-          quad(an(m - b / 2 + 5 * cm), an(m + b / 2 - 5 * cm), 95 * cm, 215 * cm, [0.62, 0.74, 0.88], n, 0.9);  // Glas (Himmel)
-          quad(an(m - 2 * cm), an(m + 2 * cm), 95 * cm, 215 * cm, [0.93, 0.93, 0.92], n, 1.0);         // Sprosse
+        // Wand in Streifen: senkrecht an den Stuetzstellen der Hoehe, waagerecht fein an den Ecken, sonst grob.
+        const ts = [0, 15 * cm, 45 * cm, 110 * cm];
+        for (let t = 220 * cm; t < len - 220 * cm; t += 220 * cm) ts.push(t);
+        ts.push(len - 110 * cm, len - 45 * cm, len - 15 * cm, len);
+        const tt = ts.filter((t, i) => t >= 0 && t <= len && (i === 0 || t > ts[i - 1] + 0.01)).sort((x, y) => x - y);
+        for (let i = 0; i + 1 < tt.length; i++) {
+          for (let j = 0; j + 1 < VF_WAND_HOEHE.length; j++) {
+            quad(an(tt[i]), an(tt[i + 1]), VF_WAND_HOEHE[j][0] * cm, VF_WAND_HOEHE[j + 1][0] * cm, [0.86, 0.84, 0.80], n, 0, licht);   // Wand
+          }
+        }
+        const leiste = (x, y, z) => vfWandEcke(eckAbst(x, z));
+        quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2, (x, y, z) => leiste(x, y, z) * (y < cm ? 0.82 : 1));   // Sockelleiste
+        quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8, leiste);                                       // Deckenleiste
+        // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand. Glas: Himmel draussen, oben blauer, unten heller.
+        const F = VF_FENSTER, glas = (x, y) => { const f = Math.max(0, Math.min(1, (y / cm - F.unten) / (F.oben - F.unten))); return [0.90 - 0.16 * f, 0.94 - 0.10 * f, 0.97 - 0.02 * f]; };
+        for (const t of VF_FENSTER_T) {
+          const m = len * t, b = F.b * cm;
+          quad(an(m - b / 2), an(m + b / 2), (F.unten - 5) * cm, (F.oben + 5) * cm, [0.93, 0.93, 0.92], n, 0.6);            // Rahmen
+          quad(an(m - b / 2 + F.rahmen * cm), an(m + b / 2 - F.rahmen * cm), F.unten * cm, F.oben * cm, null, n, 0.9, glas);  // Glas (Himmel)
+          quad(an(m - F.sprosse * cm), an(m + F.sprosse * cm), F.unten * cm, F.oben * cm, [0.93, 0.93, 0.92], n, 1.0);       // Sprosse
         }
         if (si === 0) {
           const m = len * 0.5, b = 90 * cm;
-          quad(an(m - b / 2), an(m + b / 2), 0, 205 * cm, [0.70, 0.55, 0.40], n, 0.7);               // Tuer (Holz)
+          quad(an(m - b / 2), an(m + b / 2), 0, 205 * cm, [0.70, 0.55, 0.40], n, 0.7, (x, y) => (y < cm ? 0.8 : 1));         // Tuer (Holz)
         }
       } else {
-        // Betonleitplanken mit Fugen alle 3 m und einem rot-weissen Band oben.
-        quad(p0, p1, 0, H, [0.62, 0.62, 0.60], n);
+        // Betonleitplanken mit Fugen alle 3 m und einem rot-weissen Band oben; unten am Boden etwas dunkler.
+        quad(p0, p1, 0, H, [0.62, 0.62, 0.60], n, 0, (x, y) => (y < cm ? 0.8 : 1));
         const seg = 300 * cm;
         for (let t = 0; t < len; t += seg) {
           quad(an(t), an(Math.min(len, t + 2 * cm)), 0, H, [0.40, 0.40, 0.39], n, 0.5);
@@ -1425,6 +1485,106 @@
       }
     });
     return a;
+  }
+  // ---- v1.7.81: AUFLAGE AM BODEN (Licht der Fenster) ----
+  // Ein Puffer, EIN Zeichenaufruf direkt nach dem Boden, in allen Grafikmodi (auch Performance auf dem Handy):
+  //   - KEIN Schatten neben der Bahn. GEMELDET: "With the shadow next to the track you make it look like the track is
+  //     floating. It is just 2mm thick and sticks to the floor well" (der Saum war nur kurz in Arbeit);
+  //   - im Zimmer ein dunkler Saum am Fuss der Waende, ein schwacher Himmelsschein vor jedem Fenster und auf der
+  //     Sonnenseite die Sonnenflecken der Scheiben (Fensterkreuz eingerechnet), schraeg nach dem Sonnenstand im Shader.
+  // Ecke: x y z, r g b a (vormultipliert: Schatten = Schwarz mit Alpha, Licht = Farbe mit Alpha 0), w (Art: 0 Schatten,
+  // 1 Sonne, 2 Himmel; der Vertexshader skaliert Sonne und Himmel je Tageszeit). Gemischt mit ONE, ONE_MINUS_SRC_ALPHA.
+  const VF_AUFLAGE_Y = -0.04;
+  function vfAuflageDaten(pts, art) {
+    const a = [];
+    if (!art || art.art === 'rasen') return a;
+    const K = vfRaumKasten(pts, art), cm = K.cm, y = VF_AUFLAGE_Y;
+    const S = [0.35, 0.9, 0.25];
+    const e = (x, z, r, g, b, al, w) => a.push(x, y, z, r, g, b, al, w);
+    // Viereck aus vier Ecken [x, z, Staerke] mit einer Grundfarbe/Alpha (Staerke 0..1 je Ecke).
+    const viereck = (q, rgb, al, w) => { for (const k of [0, 1, 2, 0, 2, 3]) { const p = q[k]; e(p[0], p[1], rgb[0] * p[2], rgb[1] * p[2], rgb[2] * p[2], al * p[2], w); } };
+    K.seiten.forEach(([p0, p1, n]) => {
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
+      const P = (t, d) => [p0[0] + ux * t + n[0] * d, p0[1] + uz * t + n[1] * d];
+      // Dunkler Saum am Fuss der Wand (30 cm).
+      const s0 = P(0, 0), s1 = P(len, 0), s2 = P(len, 30 * cm), s3 = P(0, 30 * cm);
+      viereck([[s0[0], s0[1], 1], [s1[0], s1[1], 1], [s2[0], s2[1], 0], [s3[0], s3[1], 0]], [0, 0, 0], 0.26, 0);
+      if (!K.zimmer) return;
+      const F = VF_FENSTER, sonnenSeite = n[0] * S[0] + n[1] * S[2] < 0;
+      for (const tf of VF_FENSTER_T) {
+        const m = len * tf, b = F.b * cm;
+        // Himmelsschein: Trapez vor dem Fenster, an der Wand hell, 140 cm weiter innen aus.
+        const h0 = P(m - b, 0), h1 = P(m - b / 2, 0), h2 = P(m + b / 2, 0), h3 = P(m + b, 0), i0 = P(m - b * 1.3, 140 * cm), i1 = P(m + b * 1.3, 140 * cm);
+        const himmel = [0.085, 0.09, 0.095];
+        viereck([[h0[0], h0[1], 0], [h1[0], h1[1], 1], [i0[0], i0[1], 0], [i0[0], i0[1], 0]], himmel, 0, 2);
+        viereck([[h1[0], h1[1], 1], [h2[0], h2[1], 1], [i1[0], i1[1], 0], [i0[0], i0[1], 0]], himmel, 0, 2);
+        viereck([[h2[0], h2[1], 1], [h3[0], h3[1], 0], [i1[0], i1[1], 0], [i1[0], i1[1], 0]], himmel, 0, 2);
+        if (!sonnenSeite) continue;
+        // Sonnenflecken: jede Scheibe auf den Boden geworfen (Lichtstrahl -S), Rand weich (3x3 Felder, aussen 0).
+        for (const [ta, tb] of [[m - b / 2 + F.rahmen * cm, m - F.sprosse * cm], [m + F.sprosse * cm, m + b / 2 - F.rahmen * cm]]) {
+          const boden = (t, yCm) => { const w = P(t, 0), hh = yCm * cm / S[1]; return [w[0] - S[0] * hh, w[1] - S[2] * hh]; };
+          const st = [0, 0.12, 0.88, 1], gx = st.map((f) => ta + (tb - ta) * f), gy = st.map((f) => F.unten + (F.oben - F.unten) * f);
+          const kern = (i, j) => (i === 0 || i === 3 || j === 0 || j === 3 ? 0 : 1);
+          for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+            const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([u, v]) => boden(gx[u], gy[v]).concat(kern(u, v)));
+            viereck(q, [0.30, 0.27, 0.20], 0, 1);
+          }
+        }
+      }
+    });
+    return a;
+  }
+  // Staerke von Sonnenflecken und Himmelsschein je Tageszeit und Himmel (einmal je Bild, zwei Zahlen).
+  function vfAuflageStaerke(z) {
+    z = z || vfTz();
+    const tab = { mittag: [1, 1], morgen: [0.75, 0.85], abend: [0.6, 0.7], nacht: [0, 0.12] };
+    const s = tab[z.id] || tab.mittag, bedeckt = !!z.bedeckt || (typeof vfHimmelArt === 'function' && vfHimmelArt() === 'bewoelkt');
+    const regen = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
+    return [s[0] * (bedeckt ? 0.08 : 1) * (1 - 0.8 * regen), s[1] * (bedeckt ? 1.1 : 1)];
+  }
+  function vfProgrammAuflage(gl) {
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec3 p; attribute vec4 c; attribute float w; uniform mat4 m; uniform vec2 st; uniform vec3 sonne; varying vec4 vc; varying float vd;'
+      + 'void main(){ gl_Position = m * vec4(p, 1.0); vd = gl_Position.w; float k = w < 0.5 ? 1.0 : (w < 1.5 ? st.x : st.y);'
+      + ' vc = vec4(c.rgb * k * sonne, c.a); }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; varying vec4 vc; varying float vd;'
+      + 'void main(){ float f = ' + vfNebelF() + '; gl_FragColor = vc * (1.0 - f); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = { m: gl.getUniformLocation(p, 'm'), st: gl.getUniformLocation(p, 'st'), sonne: gl.getUniformLocation(p, 'sonne') };
+    return { p, u, ap: gl.getAttribLocation(p, 'p'), ac: gl.getAttribLocation(p, 'c'), aw: gl.getAttribLocation(p, 'w') };
+  }
+  function vfAuflageBauen(gl, pts, art) {
+    try {
+      const d = vfAuflageDaten(pts, art);
+      if (!d.length) return null;
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW);
+      return { b, n: d.length / 8, prog: vfProgrammAuflage(gl) };
+    } catch (e) { log('Virtuell: Auflage: ' + e.message, 'warn'); return null; }
+  }
+  function vfAuflageMalen(gl, pv, F) {
+    const A = F.auflage, P = A.prog;
+    gl.useProgram(P.p);
+    gl.uniformMatrix4fv(P.u.m, false, F.pv);
+    const z = vfTz(), st = vfAuflageStaerke(z);
+    gl.uniform2f(P.u.st, st[0], st[1]);
+    gl.uniform3f(P.u.sonne, z.sonne[0], z.sonne[1], z.sonne[2]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, A.b);
+    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.aw);
+    gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribPointer(P.ac, 4, gl.FLOAT, false, 32, 12);
+    gl.vertexAttribPointer(P.aw, 1, gl.FLOAT, false, 32, 28);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.drawArrays(gl.TRIANGLES, 0, A.n);
+    if (cull) gl.enable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.aw);
+    gl.useProgram(F.prog.p);
   }
   function vfBaeumeBauen(pts) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -1702,6 +1862,7 @@
       txBahn: vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
+      auflage: prog.einfach ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -1759,7 +1920,7 @@
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
     zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN);   // v1.7.34: Glanz je Fahrbahnart
-    zeichne(F.rand, F.txRand, 0.10, 0);
+    zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
       gl.depthMask(false);
@@ -1771,6 +1932,12 @@
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
+    // v1.7.81: Auflage (ein Zeichenaufruf, alle Modi), wie der Boden hinter der Bahn und ohne Tiefe; in AR nicht.
+    if (F.auflage && !VF.ar && !VF.marker) {
+      gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 8);
+      vfAuflageMalen(gl, pv, F);
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true);
+    }
   }
   // Das Auto: Unterbau, Kabine, vier Raeder, um den Ursprung, vorn = +z.
   function vfAutoBauen(gl, farbe) {
@@ -5603,6 +5770,7 @@
     vfUltraSpurenMalen(gl, L);   // v1.7.17: Reifenspuren (Ultra)
     vfUltraKiesMalen(gl, pv);   // v1.7.26: Kiesbetten
     vfUltraBodenMalen(gl, pv);   // v1.7.26: Kontaktschatten, Lichtkegel, Spiegelstreifen
+    vfKontaktMalen(gl, pv);   // v1.7.81: Kontaktschatten unter den Autos auch in Quality
     // v1.5: Baeume (nur auf Rasen), vor den Autos. v1.6.60: in AR keine (die echte Umgebung ist zu sehen).
     if (VF.ar || VF.marker) { /* ohne Baeume */ }
     else if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);

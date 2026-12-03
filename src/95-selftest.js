@@ -16152,6 +16152,86 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Profil schneller/langsamer je Teil in 85-104 %, Schalter wirkt' };
   });
+  stAdd('v1.7.81: Realistischere Grafik: Zimmerlicht, Fensterlicht, Randstein mit Profil, glaenzendere Bahn, Fugen ohne Rotstich', () => {
+    const f = [];
+    const pts = codeToTrack('SG2RLGR3LGHLGLJR4G3R2@270');
+    const tiles = pts && pts.tiles;
+    // 1. Waende: unten an der Sockelleiste und in den Ecken dunkler als mitten auf der Wand, Glas hell (Himmel).
+    const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], cm = TRACK_UNITS_PER_CM;
+    if (!(vfWandHell(0) < vfWandHell(150) - 0.15 && vfWandHell(250) < vfWandHell(150))) f.push('Wandlicht je Hoehe');
+    if (!(vfWandEcke(0) < 0.85 && vfWandEcke(300) > 0.99)) f.push('Ecken nicht dunkler');
+    const W = vfWaendeBauen(P4, vfBodenArt('eiche'));
+    let blau = 0, unten = Infinity, mitte = 0;
+    for (let k = 0; k < W.length; k += 6) {
+      const y = W[k + 1], r = W[k + 3], b = W[k + 5];
+      if (b > 0.9 && b > r + 0.03) blau++;
+      if (y === 0 && r < 0.9) unten = Math.min(unten, r);
+      if (Math.abs(y - 150 * cm) < 0.01) mitte = Math.max(mitte, r);
+    }
+    if (!blau) f.push('kein helles Fensterglas');
+    if (!(unten < mitte * 0.85)) f.push('Wandfuss nicht dunkler (' + unten.toFixed(2) + ' / ' + mitte.toFixed(2) + ')');
+    // 2. Kein Schatten neben der Bahn (sie liegt 2 mm flach auf); Randstein mit Profil: Kanten tiefer und dunkler als oben.
+    if (tiles) {
+      const tr = trackCenterline(tiles);
+      const C = tr && (tr.pts || tr);
+      const nrm = C && C.length ? vfNormalen(C) : null;
+      if (C && nrm) {
+        const B = vfBahnGeometrie(C, nrm, tiles, 1);
+        if (B.saum) f.push('Saum neben der Bahn');
+        const R = B.rand, ky = 0.09;
+        let oben = 0, kante = 0, kanteDunkel = 0;
+        for (let k = 0; k < R.length; k += 8) {
+          const y = R[k + 1], hell = R[k + 5];
+          if (Math.abs(y - ky) < 1e-6) oben++;
+          else if (y > 0.02 && y < ky - 0.005) { kante++; if (hell < 0.95 * 1.07) kanteDunkel++; }
+        }
+        if (!(oben > 100 && kante > 100)) f.push('Randstein ohne Profil (' + oben + '/' + kante + ')');
+        if (kanteDunkel < kante * 0.9) f.push('Randsteinkanten nicht dunkler');
+        if (!(VF_RAND_GLANZ > 0.15)) f.push('Randstein matt');
+        // 3. Auflage im Zimmer: Sonnenflecken (w = 1) innerhalb des Zimmers, Himmelsschein (w = 2), Licht ohne Alpha.
+        const A = vfAuflageDaten(C, vfBodenArt('eiche')), K = vfRaumKasten(C, vfBodenArt('eiche'));
+        let sonne = 0, himmel = 0, draussen = 0, lichtAlpha = 0;
+        for (let k = 0; k < A.length; k += 8) {
+          const w = A[k + 7];
+          if (w === 1) sonne++; else if (w === 2) himmel++;
+          if (w > 0 && A[k + 6] !== 0) lichtAlpha++;
+          if (A[k] < K.x0 - 0.01 || A[k] > K.x1 + 0.01 || A[k + 2] < K.z0 - 0.01 || A[k + 2] > K.z1 + 0.01) draussen++;
+        }
+        if (!sonne || !himmel) f.push('Fensterlicht fehlt (' + sonne + '/' + himmel + ')');
+        if (draussen) f.push(draussen + ' Lichtecken ausserhalb des Zimmers');
+        if (lichtAlpha) f.push('Licht mit Alpha');
+        if (vfAuflageDaten(C, vfBodenArt('rasen')).length) f.push('Fensterlicht auf Rasen');
+        const merkF = localStorage.getItem(VF_BAHN_STORE);
+        try { vfBahnSetzen('kunststoff'); if (!(vfBahnGlanz() > 0.55)) f.push('Bahn nicht glaenzender'); }
+        finally { if (merkF === null) localStorage.removeItem(VF_BAHN_STORE); else localStorage.setItem(VF_BAHN_STORE, merkF); }
+      } else f.push('keine Mittellinie');
+    } else f.push('Strecke');
+    // 4. Tageszeit: nachts keine Sonnenflecken, bewoelkt kaum, mittags voll.
+    const sN = vfAuflageStaerke({ id: 'nacht' }), sM = vfAuflageStaerke({ id: 'mittag' }), sB = vfAuflageStaerke({ id: 'mittag', bedeckt: true });
+    if (!(sN[0] === 0 && sM[0] > 0.5 && sB[0] < 0.2 * sM[0])) f.push('Staerke je Tageszeit ' + JSON.stringify([sN, sM, sB]));
+    // 5. Zeichnen: Auflage in jedem Modus direkt nach dem Boden (ein Aufruf), Kontaktschatten in Quality, Relief als Faktor.
+    const fm = vfFlaechenMalen.toString();
+    if (fm.indexOf('vfAuflageMalen') < 0 || fm.indexOf('vfAuflageMalen') < fm.indexOf('F.boden')) f.push('Auflage nicht nach dem Boden');
+    if ((vfAuflageMalen.toString().match(/drawArrays/g) || []).length !== 1) f.push('Auflage mehr als ein Zeichenaufruf');
+    if (vfSzeneMalen.toString().indexOf('vfKontaktMalen') < 0) f.push('Kontaktschatten Quality fehlt');
+    const merkU = VF.ultra, merkG = VF.grafik, merkS = VF.schatte, merkP = VF.schatteProg;
+    try {
+      VF.ultra = false; VF.grafik = false; VF.schatte = {}; VF.schatteProg = {};
+      if (vfKontaktAn()) f.push('Kontaktschatten in Performance (dort Blob)');
+      VF.grafik = true;
+      if (!vfKontaktAn()) f.push('Kontaktschatten in Quality aus');
+    } finally { VF.ultra = merkU; VF.grafik = merkG; VF.schatte = merkS; VF.schatteProg = merkP; }
+    const cv = document.createElement('canvas'), gl = cv.getContext('webgl');
+    if (gl) {
+      try {
+        const pf = vfProgrammFlaeche(gl, true), pa = vfProgrammAuflage(gl);
+        if (!pf || !pa || pa.aw < 0) f.push('Programme');
+      } catch (e) { f.push('Shader: ' + String(e.message || e).slice(0, 160)); }
+      try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
+    }
+    if (vfProgrammFlaeche.toString().indexOf('c += vec3(dU)') >= 0) f.push('Relief als Summand (rote Fugen)');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Wandfuss und Ecken dunkler, Glas hell; kein Schatten neben der Bahn; Randstein mit Profil, glaenzend; Sonnenflecken und Himmelsschein im Zimmer, nachts aus; ein Zeichenaufruf; Kontaktschatten nur Quality; Relief als Faktor' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
+  });
   stAdd('v1.7.78: Gyro-AR Lot-Anker (Senkrechte zum Lagesensor), weicher Schatten und Fotolook kompilieren', () => {
     const f = [];
     // 1. Lot-Anker: eine um 6 Grad gekippte Lage laeuft zum Lagesensor und bleibt orthonormal; ueber 20 Grad: unberuehrt.
