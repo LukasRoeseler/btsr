@@ -5432,8 +5432,12 @@
     display: none; position: fixed; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(.94);
     z-index: 60; pointer-events: none;
-    width: min(50vw, 50vh);
-    padding: clamp(8px, 1.6vw, 22px) clamp(8px, 1.6vw, 24px) clamp(10px, 2vw, 28px);
+    /* v1.7.76 GEMELDET: "die virtuelle startampel hat so ein hintergrundfeld, auf dem die punkte sind. Das feld ist kleiner
+       als die flaeche, die die punkte einnehmen." Der Kasten war fest min(50vw, 50vh) breit, die Lampen wuchsen mit der
+       Breite (6.5vw) - quer auf dem Handy (915x412) 206 px Kasten fuer ~360 px Lampen. Jetzt so breit wie sein Inhalt, und
+       Lampen, Abstaende und Rand skalieren mit der kuerzeren Seite (vmin): passt hoch, quer und gedreht (race-turn). */
+    width: max-content; max-width: 94vmin; box-sizing: border-box;
+    padding: clamp(8px, 1.6vmin, 22px) clamp(8px, 1.6vmin, 24px) clamp(10px, 2vmin, 28px);
     border-radius: 0 0 clamp(10px, 2vw, 26px) clamp(10px, 2vw, 26px);
     background: linear-gradient(180deg, #0c0e13, #05070a);
     border: 1px solid #22262f; border-top: 0;
@@ -5448,10 +5452,10 @@
   body.race-fs #race-gantry { z-index: 250; }
   body.race-fs.race-turn #ampel-overlay { transform: translate(-50%, -50%) rotate(90deg) scale(.94); }
   body.race-fs.race-turn #ampel-overlay.on { transform: translate(-50%, -50%) rotate(90deg) scale(1); }
-  .ampel-beam { display: flex; gap: clamp(6px, 1.4vw, 22px); justify-content: center; align-items: flex-end; }
-  .ampel-col { display: flex; flex-direction: column; gap: clamp(5px, 1vw, 14px); }
+  .ampel-beam { display: flex; gap: clamp(6px, 1.4vmin, 22px); justify-content: center; align-items: flex-end; }
+  .ampel-col { display: flex; flex-direction: column; gap: clamp(5px, 1vmin, 14px); }
   .ampel-lamp {
-    width: clamp(16px, 6.5vw, 84px); height: clamp(16px, 6.5vw, 84px);
+    flex: 0 0 auto; width: clamp(14px, min(6.5vw, 12vh), 84px); height: clamp(14px, min(6.5vw, 12vh), 84px);
     border-radius: 50%; background: #16181e;
     box-shadow: inset 0 0 0 1px #2b303a;
     transition: background .06s linear, box-shadow .06s linear;
@@ -7122,7 +7126,7 @@
       <div class="misc-grid ch-kacheln ch-v-gitter" id="ch-v-gitter">
         <button class="misc-tile subpage-open ch-kachel ch-v-fest ch-alle" id="ch-v-alle" data-sub="ch-community" type="button"
                 title="Alle Challenges und Strecken mit Zeiten." hidden><b hidden>Community</b>
-          <b class="ch-k-name">Alle anzeigen</b>
+          <b class="ch-k-name">Alle zeigen</b>
           <span class="ch-mini" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13"/><rect x="27" y="8" width="13" height="13"/><rect x="8" y="27" width="13" height="13"/><path d="M27 33.5h13M33.5 27v13" stroke="var(--accent)"/></svg></span>
           <em class="ch-k-anzahl" data-i18n-skip></em></button>
         <button class="misc-tile ch-kachel ch-v-fest" id="ch-v-einreichen" type="button"
@@ -7245,7 +7249,7 @@
       <h2><span id="sk-titel" data-i18n-skip></span> <span class="wip-tag">WIP</span></h2>
       <div class="sk-karte" id="sk-karte" aria-hidden="true"></div>
       <p class="muted" id="sk-fakten" data-i18n-skip></p>
-      <div class="row"><button type="button" class="primary" id="sk-laden">In den Editor laden</button></div>
+      <div class="row"><button type="button" class="primary" id="sk-zeitfahren">Zeit fahren</button><button type="button" id="sk-laden">In den Editor laden</button></div>
       <div id="sk-detail-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-ch-online">
@@ -7552,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>NPC-Boxenstopp mit Tankort &#8222;Streckenrand &#252;ber Querlage&#8220;: volle Querlage, ohne Tr&#228;gheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). T&#246;rnerschleifen virtuell: graue Boxenmauer auf dem wei&#223;en Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verl&#228;sst und zur&#252;ckkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 &#215; 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und K&#228;fer, Spider) im Performance-Modus: die leichte Fassung beh&#228;lt die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle T&#246;rnerschleifen; jede Strecke hat &#8222;Zeit fahren&#8220; (Liste und Streckenseite); &#8222;Alle zeigen&#8220; statt &#8222;Alle anzeigen&#8220;, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnl&#228;nge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.</li>
         <li>Virtuelles Fahren: Die Scheinwerfer leuchten nachts deutlich heller, weiter und breiter (abends und bei Bew&#246;lkung etwas mehr als mittags). Mit Ultra-Grafik fehlte nachts der Lichtkegel auf der Fahrbahn ganz; er ist jetzt da.</li>
         <li>Virtuelles Fahren: Nachts sind die Sterne deutlich zu sehen (gr&#246;&#223;er, heller, etwas mehr), und &#8222;Bew&#246;lkt&#8220; ist klar vom klaren Himmel zu unterscheiden (grau verhangener Himmel, dichtere graue Wolken).</li>
         <li>Virtuelles Fahren: Neue Tageszeit &#8222;Nacht&#8220; (Mondlicht, Sterne, das Licht der Autos ist an) und eine eigene Wahl &#8222;Himmel&#8220;: klar oder bew&#246;lkt (graue Wolkendecke, ged&#228;mpfte Sonne), unabh&#228;ngig von der Tageszeit, beide in Optionen &gt; Virtuell &gt; Darstellung. Flutlichter aus dem Deko-Editor leuchten jetzt wie die Scheinwerfer der Autos: helle Lampen und ein Lichtfleck auf der Strecke, abends und nachts voll. Im Deko-Editor zeigt ein Pfeil, wohin jedes Objekt schaut (Trib&#252;ne und Flutlicht zur Strecke, die Lampen der Startampel zu den anfahrenden Autos); die Mauer zeigt eine Linie in L&#228;ngsrichtung.</li>
@@ -18520,6 +18525,11 @@
     "Virtuelles Fahren: Neue Tageszeit „Nacht“ (Mondlicht, Sterne, das Licht der Autos ist an) und eine eigene Wahl „Himmel“: klar oder bewölkt (graue Wolkendecke, gedämpfte Sonne), unabhängig von der Tageszeit, beide in Optionen > Virtuell > Darstellung. Flutlichter aus dem Deko-Editor leuchten jetzt wie die Scheinwerfer der Autos: helle Lampen und ein Lichtfleck auf der Strecke, abends und nachts voll. Im Deko-Editor zeigt ein Pfeil, wohin jedes Objekt schaut (Tribüne und Flutlicht zur Strecke, die Lampen der Startampel zu den anfahrenden Autos); die Mauer zeigt eine Linie in Längsrichtung.": "Virtual driving: new time of day “Night” (moonlight, stars, car lights on) and a separate choice “Sky”: clear or cloudy (grey cloud cover, dimmed sun), independent of the time of day, both in Options > Virtual > Appearance. Floodlights from the deco editor now shine like car headlights: bright lamps and a pool of light on the track, at full strength in the evening and at night. In the deco editor an arrow shows which way each object faces (grandstand and floodlight towards the track, the start light lamps towards approaching cars); the wall shows a line along its length.",
     "Virtuelles Fahren: Nachts sind die Sterne deutlich zu sehen (größer, heller, etwas mehr), und „Bewölkt“ ist klar vom klaren Himmel zu unterscheiden (grau verhangener Himmel, dichtere graue Wolken).": "Virtual driving: at night the stars are clearly visible (larger, brighter, a few more), and “Cloudy” is clearly different from the clear sky (grey overcast sky, denser grey clouds).",
     "Virtuelles Fahren: Die Scheinwerfer leuchten nachts deutlich heller, weiter und breiter (abends und bei Bewölkung etwas mehr als mittags). Mit Ultra-Grafik fehlte nachts der Lichtkegel auf der Fahrbahn ganz; er ist jetzt da.": "Virtual driving: headlights are clearly brighter, longer and wider at night (in the evening and when cloudy a bit more than at midday). With Ultra graphics the light cone on the road was missing at night entirely; it is there now.",
+    "Alle zeigen": "Show all",
+    "Sortieren": "Sort",
+    "Anzahl Zeiten": "Number of times",
+    "Bahnlänge": "Track length",
+    "NPC-Boxenstopp mit Tankort „Streckenrand über Querlage“: volle Querlage, ohne Trägheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). Törnerschleifen virtuell: graue Boxenmauer auf dem weißen Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verlässt und zurückkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 × 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und Käfer, Spider) im Performance-Modus: die leichte Fassung behält die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle Törnerschleifen; jede Strecke hat „Zeit fahren“ (Liste und Streckenseite); „Alle zeigen“ statt „Alle anzeigen“, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnlänge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.": "NPC pit stop with refuelling spot “track edge via lateral position”: full lateral position, set at once without inertia, and the car moves to the edge one track piece before its spot (it still stops on the spot). Törner loops (virtual): grey pit wall on the white strip between road and pit lane, with collision. Leaving a running virtual race and coming back now returns to virtual driving instead of the real cockpit. The app start lights (5 × 2 lamps) stay inside their box in every orientation; in landscape on a phone the lamps stuck out. Audi RS5 (and Beetle, Spider) in Performance mode: the light model keeps the lettering (DEKRA, 51, Castrol) instead of smearing it. Community: the virtual list always shows all Törner loops; every track has “Drive a time” (list and track page); “Show all”, and the list sorts by players, number of times or track length (tap again to reverse). Challenges are now driven with Pacejka (new leaderboards). Please redeploy the Apps Script, otherwise Pacejka challenge times are rejected.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21398,6 +21408,10 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Alle zeigen": "Mostrar todo",
+    "Sortieren": "Ordenar",
+    "Anzahl Zeiten": "Número de tiempos",
+    "Bahnlänge": "Longitud de pista",
     "Himmel": "Cielo",
     "Klar": "Despejado",
     "Bewölkt": "Nublado",
@@ -34729,6 +34743,14 @@
       if (kAktiverTab() !== 'fahren') konsoleZeige('fahren');
       else if (typeof showHudToast === 'function') showHudToast(t('Im Modus Virtuell startet „Losfahren“ die Fahrt.'));
       return;
+    }
+    // v1.7.76 GEMELDET: "wenn ich aus dem virtuellen rennen rausgehe und wieder rein, lande ich im echten cockpit statt im
+    // virtuellen fahren". Das Rennen laeuft weiter, wenn die virtuelle Fahrt geschlossen wird; zurueck geht es jetzt wieder
+    // in die virtuelle Fahrt (wie beim Start: extern, das Rennen fuehrt die App), nicht ins leere echte Cockpit.
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
+        && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())
+        && currentTrackTiles && currentTrackTiles.length >= 4) {
+      if (virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return;
     }
     if (merken) {
       const offen = document.querySelector('.tabpage.active .subpage.on');
@@ -51884,6 +51906,13 @@
     VF.baeume = null; VF.weh = null; VF.waende = null;
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
     VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
+    // v1.7.76: Rollrennstrecken (frei) bekommen eine graue Boxenmauer auf dem Steg, mit Stosskaesten wie die Deko.
+    if (tiles[0] && tiles[0].frei && typeof vfBoxMauerBauen === 'function') {
+      try {
+        const M = vfBoxMauerBauen(tiles);
+        if (M) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.daten), gl.STATIC_DRAW); VF.deko = { b, n: M.daten.length / 6 }; VF.dekoKasten = M.kasten; }
+      } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Boxenmauer: ' + e.message, 'warn'); }
+    }
     if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
       try {
         const D = vfDekoBauen(tiles);
@@ -55780,6 +55809,35 @@
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     vfTzSetzen(gl, L);
+  }
+
+  // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----
+  // BESTELLT: "toernerring pit wall: fuege auf dem weissen Streifen zwischen Fahrbahn und Boxengasse eine graue Mauer ein".
+  // Auf dem Steg (steg.pts, Breite steg.b) eine graue Mauer, gut 1 m hoch (1:50), schmaler als der Steg, an beiden Enden
+  // etwas kuerzer (Ein-/Ausfahrt bleibt frei). Stosskaesten je Abschnitt wie die Deko-Mauer (vfDekoStoss).
+  const VF_BOXMAUER = { hoch: 2.0, anteil: 0.55, maxDick: 1.3, kurz: 0.6, farbe: [0.56, 0.57, 0.59] };
+  function vfBoxMauerBauen(tiles) {
+    const steg = (tiles.find((x) => x && x.steg) || {}).steg;
+    if (!steg || !steg.pts || steg.pts.length < 2) return null;
+    const P = steg.pts.map((q) => [q[0], q[1]]), dick = Math.min(VF_BOXMAUER.maxDick, (steg.b || 2) * VF_BOXMAUER.anteil), h = dick / 2;
+    // Enden kuerzen
+    const kuerzen = (a, b, k) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) / l * k, a[1] + (b[1] - a[1]) / l * k]; };
+    P[0] = kuerzen(P[0], P[1], VF_BOXMAUER.kurz); P[P.length - 1] = kuerzen(P[P.length - 1], P[P.length - 2], VF_BOXMAUER.kurz);
+    const a = [], kasten = [], H = VF_BOXMAUER.hoch, c = VF_BOXMAUER.farbe;
+    const vier = (q, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], c[0] * f, c[1] * f, c[2] * f); };
+    for (let i = 0; i + 1 < P.length; i++) {
+      const p0 = P[i], p1 = P[i + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy);
+      if (l < 1e-6) continue;
+      const nx = -dy / l * h, ny = dx / l * h;
+      const L0 = [p0[0] + nx, p0[1] + ny], L1 = [p1[0] + nx, p1[1] + ny], R0 = [p0[0] - nx, p0[1] - ny], R1 = [p1[0] - nx, p1[1] - ny];
+      vier([[L0[0], 0, L0[1]], [L1[0], 0, L1[1]], [L1[0], H, L1[1]], [L0[0], H, L0[1]]], 0.82);
+      vier([[R0[0], 0, R0[1]], [R1[0], 0, R1[1]], [R1[0], H, R1[1]], [R0[0], H, R0[1]]], 0.72);
+      vier([[L0[0], H, L0[1]], [L1[0], H, L1[1]], [R1[0], H, R1[1]], [R0[0], H, R0[1]]], 1.0);
+      if (i === 0) vier([[L0[0], 0, L0[1]], [R0[0], 0, R0[1]], [R0[0], H, R0[1]], [L0[0], H, L0[1]]], 0.9);
+      if (i + 2 === P.length) vier([[L1[0], 0, L1[1]], [R1[0], 0, R1[1]], [R1[0], H, R1[1]], [L1[0], H, L1[1]]], 0.9);
+      kasten.push({ x: (p0[0] + p1[0]) / 2, y: (p0[1] + p1[1]) / 2, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.05, B: dick, r: l / 2 + dick });
+    }
+    return a.length ? { daten: a, kasten } : null;
   }
   // ============================== SIMULATOR-LINIE (v1.0.14, WIP) ==============================
   //
@@ -65400,7 +65458,10 @@
   }
   // v0.8.80: Arcade entfernt. Challenges laufen nur mit dem Pro-Preset; der Schluessel der
   // Bestenliste behaelt das |pro|, damit die vorhandenen Zeiten weiter gelten.
-  const chPreset = 'pro';
+  // v1.7.76 BESTELLT: "das Fahrgefuehl statt Pro bitte Pacejka nehmen fuer die Challenges ab jetzt". Neue Bestenlisten
+  // unter |propacejka| (die Pro-Zeiten bleiben im Blatt, gelten aber fuer die neuen Listen nicht). Apps Script: PRESETS
+  // um 'propacejka' ergaenzt (neu bereitstellen, sonst lehnt es die Zeiten ab).
+  const chPreset = 'propacejka';
   let chLauf = null;               // laufende Challenge, siehe challengeStarten()
   let chWaechter = null;
   let chLetzt = null;              // letztes Ergebnis, fuer die Anzeige auf der Seite
@@ -65577,7 +65638,7 @@
   function chKachelRang(def) {
     let best = null;
     for (const modus of ['hotlap', 'rennen']) {
-      const schl = chSchluessel(def.id, modus, 'pro');
+      const schl = chSchluessel(def.id, modus, chPreset);
       const lok = chLokal(schl);
       const eig = lok.filter((z) => z.zeit > 0);
       if (!eig.length) continue;
@@ -65979,6 +66040,28 @@
     return row;
   }
   let commFilter = 'alle';          // Filter der Community-Seite: alle | challenges | strecken
+  // v1.7.76 BESTELLT: "lass mich dort zB nach Anzahl Zeiten und Spieler und Bahnlaenge sortieren". Ein zweiter Tipp auf
+  // dieselbe Sortierung kehrt die Richtung um.
+  let commSort = 'spieler', commSortAuf = false;
+  function commLaenge(e) {
+    try {
+      const code = e.art === 'challenge' ? e.tr.code : skCodeTeil(e.s.strecke);
+      if (String(code).indexOf('frei:') === 0) {
+        const id = String(code).slice(5).split('|')[0];
+        const fr = typeof vfFreiCache !== 'undefined' && vfFreiCache[id];
+        if (!fr || !fr.pts) return 0;
+        let l = 0; for (let i = 1; i < fr.pts.length; i++) l += Math.hypot(fr.pts[i].x - fr.pts[i - 1].x, fr.pts[i].y - fr.pts[i - 1].y);
+        return l / TRACK_UNITS_PER_CM / 100;
+      }
+      const p = codeToTrack(code);
+      return p ? trackLaengeM(p.tiles) : 0;
+    } catch (e2) { return 0; }
+  }
+  function commSortieren(liste) {
+    const wert = (e) => commSort === 'zeiten' ? e.laeufe : commSort === 'laenge' ? commLaenge(e) : e.spieler;
+    const r = liste.map((e, i) => [e, i, wert(e)]).sort((a, b) => (commSortAuf ? a[2] - b[2] : b[2] - a[2]) || (a[1] - b[1]));
+    return r.map((x) => x[0]);
+  }
   function communityZeichnen() {
     const bereich = $('community-bereich');
     if (!bereich) return;
@@ -66026,8 +66109,24 @@
       chips.appendChild(c);
     });
     bereich.appendChild(chips);
-    const eintraege = commEintraege(data).filter((e) => commFilter === 'alle'
-      || (commFilter === 'challenges' ? e.art === 'challenge' : e.art === 'strecke'));
+    // v1.7.76: Sortieren nach Spielern, Anzahl Zeiten oder Bahnlaenge.
+    const sort = document.createElement('div');
+    sort.className = 'sk-chips comm-sort';
+    sort.setAttribute('role', 'group');
+    sort.setAttribute('aria-label', t('Sortieren'));
+    [['spieler', t('Spieler')], ['zeiten', t('Anzahl Zeiten')], ['laenge', t('Bahnlänge')]].forEach(([k, txt]) => {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'sk-chip' + (commSort === k ? ' an' : '');
+      c.dataset.sort = k;
+      c.setAttribute('aria-pressed', commSort === k ? 'true' : 'false');
+      c.textContent = txt + (commSort === k ? (commSortAuf ? ' ▲' : ' ▼') : '');
+      c.onclick = () => { if (commSort === k) commSortAuf = !commSortAuf; else { commSort = k; commSortAuf = k === 'laenge' ? false : false; } communityZeichnen(); };
+      sort.appendChild(c);
+    });
+    bereich.appendChild(sort);
+    const eintraege = commSortieren(commEintraege(data).filter((e) => commFilter === 'alle'
+      || (commFilter === 'challenges' ? e.art === 'challenge' : e.art === 'strecke')));
     if (!eintraege.length) {
       const p = document.createElement('p');
       p.className = 'muted';
@@ -67330,7 +67429,7 @@
     const st = $('ch-test-status');
     if (!chOnline().url) { st.textContent = t('Erst die Adresse eintragen.'); return; }
     st.textContent = t('Prüfe …');
-    const schl = chSchluessel('oval', 'hotlap', 'pro');
+    const schl = chSchluessel('oval', 'hotlap', chPreset);
     chListeLaden(schl, true).then(() => {
       const l = chListen[schl];
       st.textContent = l && l.online ? t('Verbunden.') + ' ' + (l.anzahl || 0) + ' ' + t('Zeiten auf der Liste.')
@@ -68137,7 +68236,46 @@
     tx.appendChild(b); tx.appendChild(em);
     auf.appendChild(tx);
     row.appendChild(auf);
+    // v1.7.76 BESTELLT: "Ausserdem moechte ich den 'Zeit fahren' button ueberall haben."
+    const z = document.createElement('button');
+    z.type = 'button';
+    z.className = 'sk-zeitfahren';
+    z.textContent = t('Zeit fahren');
+    z.onclick = () => skZeitFahren(s);
+    row.appendChild(z);
     return row;
+  }
+  // Eine Strecke der Liste auf Zeit fahren: echte Bahn = Strecke in den Editor und Bestzeit-Rennen; virtuell = gebaute
+  // Strecke oder Toernerschleife (frei:<id>, ggf. Gegenrichtung) direkt starten, ebenfalls als Bestzeit.
+  function skZeitFahren(s) {
+    if (!s) return false;
+    if (kRennenLaeuft()) { showHudToast(t('Erst das laufende Rennen beenden')); return false; }
+    if (typeof challengeLaeuft === 'function' && challengeLaeuft()) { showHudToast(t('Erst die laufende Challenge beenden')); return false; }
+    const key = String(s.strecke || ''), code = skCodeTeil(key), virt = skIstV(key);
+    const rm = $('race-mode');
+    if (rm && [...rm.options].some((o) => o.value === 'bestzeit')) { rm.value = 'bestzeit'; rm.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (code.indexOf('frei:') === 0) {
+      const teile = code.slice(5).split('|'), id = teile[0];
+      if (typeof VF_FREIE === 'undefined' || !VF_FREIE[id]) return false;
+      if (typeof fahrModusSetzen === 'function' && !fahrModusVirtuell()) fahrModusSetzen('virtuell');
+      vfStreckeSetzen(id);
+      try { localStorage.setItem(VF_RICHTUNG_STORE, teile.indexOf('gegen') >= 0 ? 'gegen' : 'normal'); } catch (e) { /* egal */ }
+      return vfFreiLaden(id).then(() => virtuellStarten({}), () => false);
+    }
+    const p = codeToTrack(code);
+    if (!p) return false;
+    currentTrackTiles = p.tiles;
+    trackRotationDeg = 0;
+    if ($('track-name')) $('track-name').value = s.name || '';
+    refreshTrackPreview();
+    if (virt) {
+      if (typeof fahrModusSetzen === 'function' && !fahrModusVirtuell()) fahrModusSetzen('virtuell');
+      if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen('');
+      return virtuellStarten({ tiles: p.tiles });
+    }
+    if (typeof konsoleZeige === 'function') konsoleZeige('fahren');
+    if (typeof konsoleLosfahren === 'function') konsoleLosfahren();
+    return true;
   }
   // Eine Strecke aus der Liste: Karte, Zeiten, In den Editor laden.
   let skDetail = null;
@@ -68190,6 +68328,7 @@
   if ($('on-sync')) $('on-sync').addEventListener('change', () => skOptSetzen({ sync: !!$('on-sync').checked, gefragt: true }));
   if ($('sk-zurueck')) $('sk-zurueck').addEventListener('click', () => showSubpage('ch-community'));
   if ($('sk-laden')) $('sk-laden').addEventListener('click', skInEditorLaden);
+  if ($('sk-zeitfahren')) $('sk-zeitfahren').addEventListener('click', () => skZeitFahren(skDetail));   // v1.7.76
   if ($('sk-editor-auffrischen')) {
     $('sk-editor-auffrischen').addEventListener('click', () => {
       const tiles = currentTrackTiles || [];
@@ -68252,6 +68391,12 @@
       l.forEach((z) => { const f = je[z.fahrgefuehl] || (je[z.fahrgefuehl] = { fahrer: 1, beste_ms: 0, beste_fahrer: z.fahrer || '' }); if (!f.beste_ms || z.zeit < f.beste_ms) f.beste_ms = z.zeit; });
       on.push({ strecke: k + '|v', name: (l.find((z) => z.name) || {}).name || k, fahrer: 1, beste_ms: Math.min(...l.map((z) => z.zeit)),
         beste_fahrer: l[0].fahrer || '', laeufe: l.length, eigene: true, je });
+    });
+    // v1.7.76 GEMELDET: "bei virtuell fehlt toernerring". Die Rollrennstrecken (VF_FREIE) stehen immer in der Liste,
+    // auch ohne Zeiten - zum Zeitfahren und um die Bestenliste zu sehen.
+    if (typeof VF_FREIE !== 'undefined') Object.keys(VF_FREIE).forEach((id) => {
+      if (on.some((s) => String(s.strecke).indexOf('frei:' + id + '|') === 0)) return;
+      on.push({ strecke: 'frei:' + id + '|v', name: t(VF_FREIE[id].name), fahrer: 0, beste_ms: 0, beste_fahrer: '', laeufe: 0, eigene: false, je: {}, frei: true });
     });
     return on;
   }
@@ -83235,8 +83380,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // (npcTankort 'rand') zog mit voller Querlage bis an die Kante. Jetzt 75 % davon, also rund ein Viertel
   // weniger Querweg - dieselbe Groessenordnung wie die kalibrierte Einparkfolge (SC_EIN_RECHTS, -24 %).
   // Gerade steht das Auto dort von selbst: die Querlage fuehrt die Firmware an der Spur, ohne Radeinschlag.
-  const PIT_RAND_ORT = 0.75;
+  // v1.7.76 BESTELLT: "npc pit stops: ueber Querlage soll hier die maximale Querlage sein ohne Traegheit und mit 1 Bahnteil
+  // Vorlauf". Beim Tankort 'rand' wieder die volle Querlage (1,0), sofort gesetzt (pitRandSofort: keine Quertraegheit), und
+  // das Ziehen an den Rand beginnt ein Teil vor dem Boxenplatz (Phase 'rand' mit p.vorlauf, gehalten wird erst am Platz).
+  const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && p.ort === 'rand' ? PIT_RAND_ORT : PIT_RAND; }
+  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
+  function pitRandSofort(car) {
+    const p = car && car.ghost && car.ghost.pit;
+    return !!(p && p.ort === 'rand' && (p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand'));
+  }
   // ---- DIE BREMSPHASE IST EINE ZEIT UND KEINE SCHWELLE -------------------------------
   //
   // ZWEI ANLAEUFE HABEN DAS FALSCH GEMACHT, und die Messung sagt warum. Erst stand hier
@@ -84099,9 +84252,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.2.67 BESTELLT: "Fuer NPCs als Tankort 'Streckenrand ueber Querlage' einstellen (Standard sollte das
       // aktuelle sein)." Der Querlagen-Weg sind die Phasen rand > halt > stand > raus von vor v1.2.4 (pitQuer und
       // pitZiel bedienen sie weiter); Standard bleibt die Einparkfolge.
-      if (g.tileIndex === pk && npcTankort() === 'rand') {
-        p.ort = 'rand'; p.phase = 'rand'; p.at = now;
-        log(garageLabel(car) + ': zieht per Querlage an den Rand der Box.', 'info');
+      const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
+      const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
+      if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
+        p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
+        log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
         return true;
       }
       if (g.tileIndex === pk) {
@@ -84116,6 +84271,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     if (p.phase === 'einparken') return true;     // die Folge laeuft (randHaltTick)
     if (p.phase === 'rand') {
+      // v1.7.76: mit Vorlauf erst am eigenen Platz weiter (dort beginnt die Zeit), bis dahin nur am Rand fahren.
+      if (p.vorlauf) { if (g.tileIndex !== pk) return true; p.vorlauf = false; p.at = now; }
       // BIS AN DEN RAND, und erst dann abbremsen - nicht blind nach PIT_RAND_MS. Ein
       // langsames Auto (kleines tempoAnteil) erreicht die Breite erst spaeter; ein
       // schnelles faehrt nach dem Erreichen die restliche Mindestzeit am Rand weiter.
@@ -89823,7 +89980,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const querMax = Math.max(0, ghostCfg.querTempo) * dt * tempoAnteil;
         const querAlt = g.querIst === undefined ? querRohSumme : g.querIst;
         const querDiff = querRohSumme - querAlt;
-        g.querIst = Math.abs(querDiff) <= querMax
+        g.querIst = (Math.abs(querDiff) <= querMax || pitRandSofort(car))   // v1.7.76: Querlagen-Box ohne Traegheit
           ? querRohSumme
           : querAlt + Math.sign(querDiff) * querMax;
         steer = g.querIst;
@@ -89880,7 +90037,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // das Auto selbst: bei v = 0 friert er komplett ein.
         const querSollFaktor = (1 - Math.pow(0.75, dt / (CONTROL_SEND_INTERVAL_MS / 1000)))
                               * tempoAnteil;
-        g.querSoll = (g.querSoll || 0) + (querRoh - (g.querSoll || 0)) * querSollFaktor;
+        g.querSoll = pitRandSofort(car) ? querRoh : (g.querSoll || 0) + (querRoh - (g.querSoll || 0)) * querSollFaktor;
         // BESTELLT (diese Runde): "querlage bei boxenstopps klappt nicht, die autos
         // bleiben mitten auf der strecke stehen." Gefunden bei der Umstellung des
         // Ideallinien-Vorgabewerts auf innen3: die Klemme oben (steer = min(steer, 0))
@@ -109379,6 +109536,54 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Standard Einparkfolge; Querlage: anfahrt > rand > halt > stand > raus ohne Lenkfolge' };
   });
 
+  stAdd('Virtuell v1.7.76: Boxenmauer auf dem Steg der Toernerschleife (grau, mit Stosskaesten)', async () => {
+    const f = [];
+    const fr = await vfFreiLaden('indeq');
+    const M = fr && vfBoxMauerBauen(fr.tiles);
+    const steg = fr && (fr.tiles.find((x) => x && x.steg) || {}).steg;
+    if (!M || !steg) return { ok: false, mass: 'keine Mauer/kein Steg' };
+    if (M.kasten.length < 10 || M.daten.length % 6) f.push('Kaesten ' + M.kasten.length);
+    // Jeder Kasten liegt auf dem Steg (naechster Stegpunkt unter einer halben Stegbreite plus Abschnitt).
+    const weg = M.kasten.map((k) => Math.min(...steg.pts.map((q) => Math.hypot(q[0] - k.x, q[1] - k.y)))).reduce((a, b) => Math.max(a, b), 0);
+    if (weg > 2.5) f.push('Kasten neben dem Steg (' + weg.toFixed(2) + ')');
+    const dick = M.kasten[0].B;
+    if (!(dick < (steg.b || 2))) f.push('Mauer breiter als der Steg');
+    let hoch = 0; for (let i = 1; i < M.daten.length; i += 6) hoch = Math.max(hoch, M.daten[i]);
+    if (!(hoch > 1.5)) f.push('zu niedrig ' + hoch);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : M.kasten.length + ' Kaesten auf dem Steg, ' + dick.toFixed(2) + ' breit (Steg ' + steg.b + '), ' + hoch.toFixed(1) + ' hoch' };
+  });
+  stAdd('NPC v1.7.76: Querlagen-Box mit voller Querlage, ohne Traegheit, ein Teil Vorlauf', () => {
+    const f = [];
+    const sel = $('ghost-pit-ort');
+    const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.slice() };
+    try {
+      currentTrackTiles = codeToTrack('SG3R2G3R2').tiles;
+      if (sel) sel.value = 'rand';
+      const pk = pitKachelFuer(0), n = currentTrackTiles.length, vor = (pk - 1 + n) % n;
+      const car = { role: 'ghost', device: { id: 'probe-vorlauf' }, ghost: { tileIndex: vor, querSoll: 0,
+        pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
+      garage.push(car);
+      const p = car.ghost.pit;
+      pitTick(car);
+      if (p.phase !== 'rand' || !p.vorlauf) f.push('kein Vorlauf ein Teil vorher (' + p.phase + ')');
+      if (pitQuer(car) !== 1) f.push('Querlage ' + pitQuer(car) + ' statt 1');
+      if (!pitRandSofort(car)) f.push('mit Traegheit');
+      // Noch vor dem Platz: auch lange am Rand haelt es nicht an.
+      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
+      if (p.phase !== 'rand') f.push('haelt schon vor dem Platz (' + p.phase + ')');
+      // Am Platz: die Zeit beginnt dort, dann wie bisher halt.
+      car.ghost.tileIndex = pk; pitTick(car);
+      if (p.vorlauf || p.phase !== 'rand') f.push('Platz erreicht: ' + p.phase);
+      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
+      if (p.phase !== 'halt') f.push('haelt am Platz nicht (' + p.phase + ')');
+      npcBoxKlang(car, false);
+    } finally {
+      currentTrackTiles = merk.tiles; if (sel) sel.value = merk.wert;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Teil vorher an den Rand, Querlage 1,0 ohne Traegheit, Halt erst am Platz' };
+  });
+
   // v1.3.15 GEFRAGT: Bluetooth-Verbindungen vor dem Start "sortieren" - als Prioritaet je Rolle zu Beginn
   // der Startampel (funkPrioritaetVorStart, 90-ghosts.js). Mit Attrappen-Bruecke und Attrappen-Autos.
   stAdd('Funk v1.3.15: Prioritaet je Rolle beim Start - Spieler hoch, NPC ausgewogen, gestaffelt', () => {
@@ -109844,7 +110049,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (scEinPassend(0, scParkTempo()).skript !== SC_EIN_FOLGE) f.push('Safety Car ohne kalibrierte Folge');
     } finally { currentTrackTiles = merk; }
     if (String(pitTick).indexOf('const sk = SC_EIN_FOLGE') < 0) f.push('NPC-Box ohne kalibrierte Folge');
-    if (!(PIT_RAND_ORT >= 0.7 && PIT_RAND_ORT <= 0.8) || pitRandQuer({ ort: 'rand' }) !== PIT_RAND_ORT || pitRandQuer({ ort: 'folge' }) !== PIT_RAND) f.push('Tankort Rand: Querlage ' + PIT_RAND_ORT);
+    if (!(PIT_RAND_ORT === 1) || pitRandQuer({ ort: 'rand' }) !== PIT_RAND_ORT || pitRandQuer({ ort: 'folge' }) !== PIT_RAND) f.push('Tankort Rand: Querlage ' + PIT_RAND_ORT);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : zeilen.join('; ') + '; Tankort Rand Querlage ' + PIT_RAND_ORT };
   });
 
@@ -117297,7 +117502,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let alt = null;
     try { alt = localStorage.getItem(CH_STORE); } catch (e) { return { skip: true, mass: 'kein Speicher' }; }
     try {
-      chLokalSpeichern({ id: imo.id, modus: 'hotlap', preset: 'pro', zeit: 4639, gueltig: true, auto: 'Test', geraet: 'x', fahrer: 'Test', runden: [4639] });
+      chLokalSpeichern({ id: imo.id, modus: 'hotlap', preset: chPreset, zeit: 4639, gueltig: true, auto: 'Test', geraet: 'x', fahrer: 'Test', runden: [4639] });
       const r = chKachelRang(imo);
       if (!r || r.st !== 3) f.push('Kachel-Rang ist kein Gold bei 4639 ms');
       const txt = chRangKachelText(r);
@@ -117483,7 +117688,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try { alt = localStorage.getItem(CH_STORE); } catch (e) { return { skip: true, mass: 'kein Speicher' }; }
     try {
       const idB = CHALLENGES[1].id;
-      localStorage.setItem(CH_STORE, JSON.stringify({ [idB + '|hotlap|pro']: [{ zeit: 4200, auto: 'Test', geraet: 'x' }, { zeit: 4800, auto: 'Test', geraet: 'y' }] }));
+      localStorage.setItem(CH_STORE, JSON.stringify({ [idB + '|hotlap|' + chPreset]: [{ zeit: 4200, auto: 'Test', geraet: 'x' }, { zeit: 4800, auto: 'Test', geraet: 'y' }] }));
       showTab('challenges');
       showSubpage('ch-b');
       if (!$('sub-ch-b').contains($('ch-detail')) || $('ch-detail').hidden) f.push('Inhalt nicht in der Seite');
@@ -117500,7 +117705,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ($('ch-histo').children.length < 3) f.push('kein Histogramm');
       // Warten auf Stillstand, dann Rennen-Taste: abbrechen, keine Ampel.
       const merkLauf = chMerken();
-      chLauf = { id: idB, modus: 'hotlap', preset: 'pro', phase: 'stehen', stillSeit: 0, hinweisAt: 0, merk: merkLauf };
+      chLauf = { id: idB, modus: 'hotlap', preset: chPreset, phase: 'stehen', stillSeit: 0, hinweisAt: 0, merk: merkLauf };
       toggleRace();
       if (chLauf) f.push('Challenge laeuft nach der Rennen-Taste weiter');
       if (raceState !== 'idle' && raceState !== 'finished') f.push('Ampel trotzdem gestartet (' + raceState + ')');
@@ -118967,6 +119172,66 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.tz = merkTz;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht mit Mondlicht und Sternen; bewoelkt: Wolken voll, Sonne gedaempft, Himmel grau; Zeile Himmel in Darstellung; Shader uebersetzt' };
+  });
+  stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
+    const f = [];
+    // 1. Virtuell, Rennen laeuft, Fahrt geschlossen: Losfahren/zurueck oeffnet die virtuelle Fahrt (nicht das Cockpit).
+    const merk = { rs: raceState, vs: virtuellStarten, modus: fahrModusVirtuell(), tiles: currentTrackTiles, tab: kAktiverTab() };
+    let aufruf = null;
+    try {
+      if (!merk.modus) fahrModusSetzen('virtuell');
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      raceState = 'racing';
+      virtuellStarten = (o) => { aufruf = o; return true; };
+      konsoleInsCockpit();
+      if (!aufruf || aufruf.extern !== 'rennen') f.push('oeffnet die virtuelle Fahrt nicht (' + JSON.stringify(aufruf) + ')');
+    } catch (e) { f.push(String(e).slice(0, 100)); }
+    finally {
+      virtuellStarten = merk.vs; raceState = merk.rs; currentTrackTiles = merk.tiles;
+      if (!merk.modus) fahrModusSetzen('echt');
+      try { if (kAktiverTab() !== merk.tab) konsoleZeige(merk.tab); } catch (e) { /* egal */ }
+    }
+    // 2. App-Startampel (#ampel-overlay): alle 10 Lampen im Kasten, im aktuellen Fenster.
+    const o = $('ampel-overlay'), eltern = o && o.parentNode, naechster = o && o.nextSibling;
+    if (o) {
+      const warOn = o.classList.contains('on');
+      try {
+        document.body.appendChild(o); o.classList.add('on'); o.style.transition = 'none';
+        const r = o.getBoundingClientRect(), L = [...o.querySelectorAll('.ampel-lamp')].map((x) => x.getBoundingClientRect());
+        const raus = L.filter((q) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5).length;
+        if (raus || L.length !== 10) f.push(raus + ' Lampen ausserhalb (' + L.length + ')');
+      } finally {
+        o.classList.toggle('on', warOn); o.style.transition = '';
+        if (eltern) eltern.insertBefore(o, naechster);
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rennen laeuft: zurueck in die virtuelle Fahrt (extern); Startampel: 10 Lampen im Kasten' };
+  });
+  stAdd('Challenges v1.7.76: Pacejka, Toernerschleifen in der virtuellen Liste, Sortierung, Zeit fahren ueberall', () => {
+    const f = [];
+    if (chPreset !== 'propacejka') f.push('Challenges fahren ' + chPreset);
+    const v = skVirtuelleStrecken().map((s) => s.strecke);
+    for (const id of Object.keys(VF_FREIE)) if (!v.some((k) => k.indexOf('frei:' + id + '|') === 0)) f.push('fehlt virtuell: ' + id);
+    // Sortierung nach Laenge (abwaerts, dann aufwaerts) und nach Zeiten.
+    const e = [{ art: 'strecke', s: { strecke: 'SG2' }, spieler: 3, laeufe: 1 }, { art: 'strecke', s: { strecke: 'SG2RLGR3LGHLGLJR4G3R2' }, spieler: 1, laeufe: 9 },
+      { art: 'strecke', s: { strecke: 'SGRGR' }, spieler: 2, laeufe: 4 }];
+    const merk = { s: commSort, a: commSortAuf };
+    try {
+      commSort = 'laenge'; commSortAuf = false;
+      if (commSortieren(e)[0] !== e[1]) f.push('Laenge abwaerts');
+      commSortAuf = true;
+      if (commSortieren(e)[0] !== e[0]) f.push('Laenge aufwaerts');
+      commSort = 'zeiten'; commSortAuf = false;
+      if (commSortieren(e).map((x) => x.laeufe).join() !== '9,4,1') f.push('Zeiten');
+      commSort = 'spieler';
+      if (commSortieren(e).map((x) => x.spieler).join() !== '3,2,1') f.push('Spieler');
+    } finally { commSort = merk.s; commSortAuf = merk.a; }
+    const zeile = skZeile({ strecke: 'SGRGR', name: 'Test', fahrer: 1, beste_ms: 0 }, 'propacejka');
+    if (!zeile.querySelector('.sk-zeitfahren') || zeile.querySelector('.sk-zeitfahren').textContent !== t('Zeit fahren')) f.push('Zeile ohne Zeit fahren');
+    if (!$('sk-zeitfahren')) f.push('Streckenseite ohne Zeit fahren');
+    const alle = $('ch-v-alle');
+    if (!alle || alle.querySelector('.ch-k-name').textContent !== t('Alle zeigen')) f.push('Kachel heisst nicht Alle zeigen');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka; ' + Object.keys(VF_FREIE).length + ' Rollrennstrecken virtuell gelistet; Sortierung Spieler/Zeiten/Laenge; Zeit fahren in Liste und Streckenseite; Alle zeigen' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];

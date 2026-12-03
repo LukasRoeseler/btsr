@@ -430,3 +430,32 @@
     gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     vfTzSetzen(gl, L);
   }
+
+  // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----
+  // BESTELLT: "toernerring pit wall: fuege auf dem weissen Streifen zwischen Fahrbahn und Boxengasse eine graue Mauer ein".
+  // Auf dem Steg (steg.pts, Breite steg.b) eine graue Mauer, gut 1 m hoch (1:50), schmaler als der Steg, an beiden Enden
+  // etwas kuerzer (Ein-/Ausfahrt bleibt frei). Stosskaesten je Abschnitt wie die Deko-Mauer (vfDekoStoss).
+  const VF_BOXMAUER = { hoch: 2.0, anteil: 0.55, maxDick: 1.3, kurz: 0.6, farbe: [0.56, 0.57, 0.59] };
+  function vfBoxMauerBauen(tiles) {
+    const steg = (tiles.find((x) => x && x.steg) || {}).steg;
+    if (!steg || !steg.pts || steg.pts.length < 2) return null;
+    const P = steg.pts.map((q) => [q[0], q[1]]), dick = Math.min(VF_BOXMAUER.maxDick, (steg.b || 2) * VF_BOXMAUER.anteil), h = dick / 2;
+    // Enden kuerzen
+    const kuerzen = (a, b, k) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) / l * k, a[1] + (b[1] - a[1]) / l * k]; };
+    P[0] = kuerzen(P[0], P[1], VF_BOXMAUER.kurz); P[P.length - 1] = kuerzen(P[P.length - 1], P[P.length - 2], VF_BOXMAUER.kurz);
+    const a = [], kasten = [], H = VF_BOXMAUER.hoch, c = VF_BOXMAUER.farbe;
+    const vier = (q, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], c[0] * f, c[1] * f, c[2] * f); };
+    for (let i = 0; i + 1 < P.length; i++) {
+      const p0 = P[i], p1 = P[i + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy);
+      if (l < 1e-6) continue;
+      const nx = -dy / l * h, ny = dx / l * h;
+      const L0 = [p0[0] + nx, p0[1] + ny], L1 = [p1[0] + nx, p1[1] + ny], R0 = [p0[0] - nx, p0[1] - ny], R1 = [p1[0] - nx, p1[1] - ny];
+      vier([[L0[0], 0, L0[1]], [L1[0], 0, L1[1]], [L1[0], H, L1[1]], [L0[0], H, L0[1]]], 0.82);
+      vier([[R0[0], 0, R0[1]], [R1[0], 0, R1[1]], [R1[0], H, R1[1]], [R0[0], H, R0[1]]], 0.72);
+      vier([[L0[0], H, L0[1]], [L1[0], H, L1[1]], [R1[0], H, R1[1]], [R0[0], H, R0[1]]], 1.0);
+      if (i === 0) vier([[L0[0], 0, L0[1]], [R0[0], 0, R0[1]], [R0[0], H, R0[1]], [L0[0], H, L0[1]]], 0.9);
+      if (i + 2 === P.length) vier([[L1[0], 0, L1[1]], [R1[0], 0, R1[1]], [R1[0], H, R1[1]], [L1[0], H, L1[1]]], 0.9);
+      kasten.push({ x: (p0[0] + p1[0]) / 2, y: (p0[1] + p1[1]) / 2, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.05, B: dick, r: l / 2 + dick });
+    }
+    return a.length ? { daten: a, kasten } : null;
+  }

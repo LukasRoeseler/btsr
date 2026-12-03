@@ -7577,6 +7577,13 @@
     VF.baeume = null; VF.weh = null; VF.waende = null;
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
     VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
+    // v1.7.76: Rollrennstrecken (frei) bekommen eine graue Boxenmauer auf dem Steg, mit Stosskaesten wie die Deko.
+    if (tiles[0] && tiles[0].frei && typeof vfBoxMauerBauen === 'function') {
+      try {
+        const M = vfBoxMauerBauen(tiles);
+        if (M) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(M.daten), gl.STATIC_DRAW); VF.deko = { b, n: M.daten.length / 6 }; VF.dekoKasten = M.kasten; }
+      } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Boxenmauer: ' + e.message, 'warn'); }
+    }
     if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
       try {
         const D = vfDekoBauen(tiles);

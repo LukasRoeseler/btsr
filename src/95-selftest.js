@@ -6417,6 +6417,54 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Standard Einparkfolge; Querlage: anfahrt > rand > halt > stand > raus ohne Lenkfolge' };
   });
 
+  stAdd('Virtuell v1.7.76: Boxenmauer auf dem Steg der Toernerschleife (grau, mit Stosskaesten)', async () => {
+    const f = [];
+    const fr = await vfFreiLaden('indeq');
+    const M = fr && vfBoxMauerBauen(fr.tiles);
+    const steg = fr && (fr.tiles.find((x) => x && x.steg) || {}).steg;
+    if (!M || !steg) return { ok: false, mass: 'keine Mauer/kein Steg' };
+    if (M.kasten.length < 10 || M.daten.length % 6) f.push('Kaesten ' + M.kasten.length);
+    // Jeder Kasten liegt auf dem Steg (naechster Stegpunkt unter einer halben Stegbreite plus Abschnitt).
+    const weg = M.kasten.map((k) => Math.min(...steg.pts.map((q) => Math.hypot(q[0] - k.x, q[1] - k.y)))).reduce((a, b) => Math.max(a, b), 0);
+    if (weg > 2.5) f.push('Kasten neben dem Steg (' + weg.toFixed(2) + ')');
+    const dick = M.kasten[0].B;
+    if (!(dick < (steg.b || 2))) f.push('Mauer breiter als der Steg');
+    let hoch = 0; for (let i = 1; i < M.daten.length; i += 6) hoch = Math.max(hoch, M.daten[i]);
+    if (!(hoch > 1.5)) f.push('zu niedrig ' + hoch);
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : M.kasten.length + ' Kaesten auf dem Steg, ' + dick.toFixed(2) + ' breit (Steg ' + steg.b + '), ' + hoch.toFixed(1) + ' hoch' };
+  });
+  stAdd('NPC v1.7.76: Querlagen-Box mit voller Querlage, ohne Traegheit, ein Teil Vorlauf', () => {
+    const f = [];
+    const sel = $('ghost-pit-ort');
+    const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.slice() };
+    try {
+      currentTrackTiles = codeToTrack('SG3R2G3R2').tiles;
+      if (sel) sel.value = 'rand';
+      const pk = pitKachelFuer(0), n = currentTrackTiles.length, vor = (pk - 1 + n) % n;
+      const car = { role: 'ghost', device: { id: 'probe-vorlauf' }, ghost: { tileIndex: vor, querSoll: 0,
+        pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
+      garage.push(car);
+      const p = car.ghost.pit;
+      pitTick(car);
+      if (p.phase !== 'rand' || !p.vorlauf) f.push('kein Vorlauf ein Teil vorher (' + p.phase + ')');
+      if (pitQuer(car) !== 1) f.push('Querlage ' + pitQuer(car) + ' statt 1');
+      if (!pitRandSofort(car)) f.push('mit Traegheit');
+      // Noch vor dem Platz: auch lange am Rand haelt es nicht an.
+      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
+      if (p.phase !== 'rand') f.push('haelt schon vor dem Platz (' + p.phase + ')');
+      // Am Platz: die Zeit beginnt dort, dann wie bisher halt.
+      car.ghost.tileIndex = pk; pitTick(car);
+      if (p.vorlauf || p.phase !== 'rand') f.push('Platz erreicht: ' + p.phase);
+      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
+      if (p.phase !== 'halt') f.push('haelt am Platz nicht (' + p.phase + ')');
+      npcBoxKlang(car, false);
+    } finally {
+      currentTrackTiles = merk.tiles; if (sel) sel.value = merk.wert;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Teil vorher an den Rand, Querlage 1,0 ohne Traegheit, Halt erst am Platz' };
+  });
+
   // v1.3.15 GEFRAGT: Bluetooth-Verbindungen vor dem Start "sortieren" - als Prioritaet je Rolle zu Beginn
   // der Startampel (funkPrioritaetVorStart, 90-ghosts.js). Mit Attrappen-Bruecke und Attrappen-Autos.
   stAdd('Funk v1.3.15: Prioritaet je Rolle beim Start - Spieler hoch, NPC ausgewogen, gestaffelt', () => {
@@ -6882,7 +6930,7 @@
       if (scEinPassend(0, scParkTempo()).skript !== SC_EIN_FOLGE) f.push('Safety Car ohne kalibrierte Folge');
     } finally { currentTrackTiles = merk; }
     if (String(pitTick).indexOf('const sk = SC_EIN_FOLGE') < 0) f.push('NPC-Box ohne kalibrierte Folge');
-    if (!(PIT_RAND_ORT >= 0.7 && PIT_RAND_ORT <= 0.8) || pitRandQuer({ ort: 'rand' }) !== PIT_RAND_ORT || pitRandQuer({ ort: 'folge' }) !== PIT_RAND) f.push('Tankort Rand: Querlage ' + PIT_RAND_ORT);
+    if (!(PIT_RAND_ORT === 1) || pitRandQuer({ ort: 'rand' }) !== PIT_RAND_ORT || pitRandQuer({ ort: 'folge' }) !== PIT_RAND) f.push('Tankort Rand: Querlage ' + PIT_RAND_ORT);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : zeilen.join('; ') + '; Tankort Rand Querlage ' + PIT_RAND_ORT };
   });
 
@@ -14335,7 +14383,7 @@
     let alt = null;
     try { alt = localStorage.getItem(CH_STORE); } catch (e) { return { skip: true, mass: 'kein Speicher' }; }
     try {
-      chLokalSpeichern({ id: imo.id, modus: 'hotlap', preset: 'pro', zeit: 4639, gueltig: true, auto: 'Test', geraet: 'x', fahrer: 'Test', runden: [4639] });
+      chLokalSpeichern({ id: imo.id, modus: 'hotlap', preset: chPreset, zeit: 4639, gueltig: true, auto: 'Test', geraet: 'x', fahrer: 'Test', runden: [4639] });
       const r = chKachelRang(imo);
       if (!r || r.st !== 3) f.push('Kachel-Rang ist kein Gold bei 4639 ms');
       const txt = chRangKachelText(r);
@@ -14521,7 +14569,7 @@
     try { alt = localStorage.getItem(CH_STORE); } catch (e) { return { skip: true, mass: 'kein Speicher' }; }
     try {
       const idB = CHALLENGES[1].id;
-      localStorage.setItem(CH_STORE, JSON.stringify({ [idB + '|hotlap|pro']: [{ zeit: 4200, auto: 'Test', geraet: 'x' }, { zeit: 4800, auto: 'Test', geraet: 'y' }] }));
+      localStorage.setItem(CH_STORE, JSON.stringify({ [idB + '|hotlap|' + chPreset]: [{ zeit: 4200, auto: 'Test', geraet: 'x' }, { zeit: 4800, auto: 'Test', geraet: 'y' }] }));
       showTab('challenges');
       showSubpage('ch-b');
       if (!$('sub-ch-b').contains($('ch-detail')) || $('ch-detail').hidden) f.push('Inhalt nicht in der Seite');
@@ -14538,7 +14586,7 @@
       if ($('ch-histo').children.length < 3) f.push('kein Histogramm');
       // Warten auf Stillstand, dann Rennen-Taste: abbrechen, keine Ampel.
       const merkLauf = chMerken();
-      chLauf = { id: idB, modus: 'hotlap', preset: 'pro', phase: 'stehen', stillSeit: 0, hinweisAt: 0, merk: merkLauf };
+      chLauf = { id: idB, modus: 'hotlap', preset: chPreset, phase: 'stehen', stillSeit: 0, hinweisAt: 0, merk: merkLauf };
       toggleRace();
       if (chLauf) f.push('Challenge laeuft nach der Rennen-Taste weiter');
       if (raceState !== 'idle' && raceState !== 'finished') f.push('Ampel trotzdem gestartet (' + raceState + ')');
@@ -16005,6 +16053,66 @@
       VF.tz = merkTz;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Nacht mit Mondlicht und Sternen; bewoelkt: Wolken voll, Sonne gedaempft, Himmel grau; Zeile Himmel in Darstellung; Shader uebersetzt' };
+  });
+  stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
+    const f = [];
+    // 1. Virtuell, Rennen laeuft, Fahrt geschlossen: Losfahren/zurueck oeffnet die virtuelle Fahrt (nicht das Cockpit).
+    const merk = { rs: raceState, vs: virtuellStarten, modus: fahrModusVirtuell(), tiles: currentTrackTiles, tab: kAktiverTab() };
+    let aufruf = null;
+    try {
+      if (!merk.modus) fahrModusSetzen('virtuell');
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      raceState = 'racing';
+      virtuellStarten = (o) => { aufruf = o; return true; };
+      konsoleInsCockpit();
+      if (!aufruf || aufruf.extern !== 'rennen') f.push('oeffnet die virtuelle Fahrt nicht (' + JSON.stringify(aufruf) + ')');
+    } catch (e) { f.push(String(e).slice(0, 100)); }
+    finally {
+      virtuellStarten = merk.vs; raceState = merk.rs; currentTrackTiles = merk.tiles;
+      if (!merk.modus) fahrModusSetzen('echt');
+      try { if (kAktiverTab() !== merk.tab) konsoleZeige(merk.tab); } catch (e) { /* egal */ }
+    }
+    // 2. App-Startampel (#ampel-overlay): alle 10 Lampen im Kasten, im aktuellen Fenster.
+    const o = $('ampel-overlay'), eltern = o && o.parentNode, naechster = o && o.nextSibling;
+    if (o) {
+      const warOn = o.classList.contains('on');
+      try {
+        document.body.appendChild(o); o.classList.add('on'); o.style.transition = 'none';
+        const r = o.getBoundingClientRect(), L = [...o.querySelectorAll('.ampel-lamp')].map((x) => x.getBoundingClientRect());
+        const raus = L.filter((q) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5).length;
+        if (raus || L.length !== 10) f.push(raus + ' Lampen ausserhalb (' + L.length + ')');
+      } finally {
+        o.classList.toggle('on', warOn); o.style.transition = '';
+        if (eltern) eltern.insertBefore(o, naechster);
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rennen laeuft: zurueck in die virtuelle Fahrt (extern); Startampel: 10 Lampen im Kasten' };
+  });
+  stAdd('Challenges v1.7.76: Pacejka, Toernerschleifen in der virtuellen Liste, Sortierung, Zeit fahren ueberall', () => {
+    const f = [];
+    if (chPreset !== 'propacejka') f.push('Challenges fahren ' + chPreset);
+    const v = skVirtuelleStrecken().map((s) => s.strecke);
+    for (const id of Object.keys(VF_FREIE)) if (!v.some((k) => k.indexOf('frei:' + id + '|') === 0)) f.push('fehlt virtuell: ' + id);
+    // Sortierung nach Laenge (abwaerts, dann aufwaerts) und nach Zeiten.
+    const e = [{ art: 'strecke', s: { strecke: 'SG2' }, spieler: 3, laeufe: 1 }, { art: 'strecke', s: { strecke: 'SG2RLGR3LGHLGLJR4G3R2' }, spieler: 1, laeufe: 9 },
+      { art: 'strecke', s: { strecke: 'SGRGR' }, spieler: 2, laeufe: 4 }];
+    const merk = { s: commSort, a: commSortAuf };
+    try {
+      commSort = 'laenge'; commSortAuf = false;
+      if (commSortieren(e)[0] !== e[1]) f.push('Laenge abwaerts');
+      commSortAuf = true;
+      if (commSortieren(e)[0] !== e[0]) f.push('Laenge aufwaerts');
+      commSort = 'zeiten'; commSortAuf = false;
+      if (commSortieren(e).map((x) => x.laeufe).join() !== '9,4,1') f.push('Zeiten');
+      commSort = 'spieler';
+      if (commSortieren(e).map((x) => x.spieler).join() !== '3,2,1') f.push('Spieler');
+    } finally { commSort = merk.s; commSortAuf = merk.a; }
+    const zeile = skZeile({ strecke: 'SGRGR', name: 'Test', fahrer: 1, beste_ms: 0 }, 'propacejka');
+    if (!zeile.querySelector('.sk-zeitfahren') || zeile.querySelector('.sk-zeitfahren').textContent !== t('Zeit fahren')) f.push('Zeile ohne Zeit fahren');
+    if (!$('sk-zeitfahren')) f.push('Streckenseite ohne Zeit fahren');
+    const alle = $('ch-v-alle');
+    if (!alle || alle.querySelector('.ch-k-name').textContent !== t('Alle zeigen')) f.push('Kachel heisst nicht Alle zeigen');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka; ' + Object.keys(VF_FREIE).length + ' Rollrennstrecken virtuell gelistet; Sortierung Spieler/Zeiten/Laenge; Zeit fahren in Liste und Streckenseite; Alle zeigen' };
   });
   stAdd('Startampel v1.6.60: Befehle fuer Start, Toene, Gruen, Gelb, Fruehstart und Ende (Attrappe)', async () => {
     const f = [], gesendet = [];

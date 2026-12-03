@@ -5432,8 +5432,12 @@
     display: none; position: fixed; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(.94);
     z-index: 60; pointer-events: none;
-    width: min(50vw, 50vh);
-    padding: clamp(8px, 1.6vw, 22px) clamp(8px, 1.6vw, 24px) clamp(10px, 2vw, 28px);
+    /* v1.7.76 GEMELDET: "die virtuelle startampel hat so ein hintergrundfeld, auf dem die punkte sind. Das feld ist kleiner
+       als die flaeche, die die punkte einnehmen." Der Kasten war fest min(50vw, 50vh) breit, die Lampen wuchsen mit der
+       Breite (6.5vw) - quer auf dem Handy (915x412) 206 px Kasten fuer ~360 px Lampen. Jetzt so breit wie sein Inhalt, und
+       Lampen, Abstaende und Rand skalieren mit der kuerzeren Seite (vmin): passt hoch, quer und gedreht (race-turn). */
+    width: max-content; max-width: 94vmin; box-sizing: border-box;
+    padding: clamp(8px, 1.6vmin, 22px) clamp(8px, 1.6vmin, 24px) clamp(10px, 2vmin, 28px);
     border-radius: 0 0 clamp(10px, 2vw, 26px) clamp(10px, 2vw, 26px);
     background: linear-gradient(180deg, #0c0e13, #05070a);
     border: 1px solid #22262f; border-top: 0;
@@ -5448,10 +5452,10 @@
   body.race-fs #race-gantry { z-index: 250; }
   body.race-fs.race-turn #ampel-overlay { transform: translate(-50%, -50%) rotate(90deg) scale(.94); }
   body.race-fs.race-turn #ampel-overlay.on { transform: translate(-50%, -50%) rotate(90deg) scale(1); }
-  .ampel-beam { display: flex; gap: clamp(6px, 1.4vw, 22px); justify-content: center; align-items: flex-end; }
-  .ampel-col { display: flex; flex-direction: column; gap: clamp(5px, 1vw, 14px); }
+  .ampel-beam { display: flex; gap: clamp(6px, 1.4vmin, 22px); justify-content: center; align-items: flex-end; }
+  .ampel-col { display: flex; flex-direction: column; gap: clamp(5px, 1vmin, 14px); }
   .ampel-lamp {
-    width: clamp(16px, 6.5vw, 84px); height: clamp(16px, 6.5vw, 84px);
+    flex: 0 0 auto; width: clamp(14px, min(6.5vw, 12vh), 84px); height: clamp(14px, min(6.5vw, 12vh), 84px);
     border-radius: 50%; background: #16181e;
     box-shadow: inset 0 0 0 1px #2b303a;
     transition: background .06s linear, box-shadow .06s linear;
@@ -7122,7 +7126,7 @@
       <div class="misc-grid ch-kacheln ch-v-gitter" id="ch-v-gitter">
         <button class="misc-tile subpage-open ch-kachel ch-v-fest ch-alle" id="ch-v-alle" data-sub="ch-community" type="button"
                 title="Alle Challenges und Strecken mit Zeiten." hidden><b hidden>Community</b>
-          <b class="ch-k-name">Alle anzeigen</b>
+          <b class="ch-k-name">Alle zeigen</b>
           <span class="ch-mini" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13"/><rect x="27" y="8" width="13" height="13"/><rect x="8" y="27" width="13" height="13"/><path d="M27 33.5h13M33.5 27v13" stroke="var(--accent)"/></svg></span>
           <em class="ch-k-anzahl" data-i18n-skip></em></button>
         <button class="misc-tile ch-kachel ch-v-fest" id="ch-v-einreichen" type="button"
@@ -7245,7 +7249,7 @@
       <h2><span id="sk-titel" data-i18n-skip></span> <span class="wip-tag">WIP</span></h2>
       <div class="sk-karte" id="sk-karte" aria-hidden="true"></div>
       <p class="muted" id="sk-fakten" data-i18n-skip></p>
-      <div class="row"><button type="button" class="primary" id="sk-laden">In den Editor laden</button></div>
+      <div class="row"><button type="button" class="primary" id="sk-zeitfahren">Zeit fahren</button><button type="button" id="sk-laden">In den Editor laden</button></div>
       <div id="sk-detail-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-ch-online">
@@ -7552,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>NPC-Boxenstopp mit Tankort &#8222;Streckenrand &#252;ber Querlage&#8220;: volle Querlage, ohne Tr&#228;gheit sofort gesetzt, und das Auto zieht schon ein Bahnteil vor seinem Platz an den Rand (gehalten wird weiter auf dem Platz). T&#246;rnerschleifen virtuell: graue Boxenmauer auf dem wei&#223;en Streifen zwischen Fahrbahn und Boxengasse, mit Aufprall. Wer ein laufendes virtuelles Rennen verl&#228;sst und zur&#252;ckkehrt, landet wieder im virtuellen Fahren statt im echten Cockpit. Die Startampel der App (5 &#215; 2 Lampen) bleibt in jeder Lage in ihrem Kasten, im Querformat auf dem Handy ragten die Lampen heraus. Audi RS5 (und K&#228;fer, Spider) im Performance-Modus: die leichte Fassung beh&#228;lt die Beschriftung (DEKRA, 51, Castrol), statt sie zu verschmieren. Community: In der virtuellen Liste stehen immer alle T&#246;rnerschleifen; jede Strecke hat &#8222;Zeit fahren&#8220; (Liste und Streckenseite); &#8222;Alle zeigen&#8220; statt &#8222;Alle anzeigen&#8220;, und die Liste sortiert nach Spielern, Anzahl Zeiten oder Bahnl&#228;nge (nochmal tippen kehrt um). Challenges werden ab jetzt mit Pacejka gefahren (neue Bestenlisten). Apps Script bitte neu bereitstellen, sonst werden Pacejka-Zeiten der Challenges abgelehnt.</li>
         <li>Virtuelles Fahren: Die Scheinwerfer leuchten nachts deutlich heller, weiter und breiter (abends und bei Bew&#246;lkung etwas mehr als mittags). Mit Ultra-Grafik fehlte nachts der Lichtkegel auf der Fahrbahn ganz; er ist jetzt da.</li>
         <li>Virtuelles Fahren: Nachts sind die Sterne deutlich zu sehen (gr&#246;&#223;er, heller, etwas mehr), und &#8222;Bew&#246;lkt&#8220; ist klar vom klaren Himmel zu unterscheiden (grau verhangener Himmel, dichtere graue Wolken).</li>
         <li>Virtuelles Fahren: Neue Tageszeit &#8222;Nacht&#8220; (Mondlicht, Sterne, das Licht der Autos ist an) und eine eigene Wahl &#8222;Himmel&#8220;: klar oder bew&#246;lkt (graue Wolkendecke, ged&#228;mpfte Sonne), unabh&#228;ngig von der Tageszeit, beide in Optionen &gt; Virtuell &gt; Darstellung. Flutlichter aus dem Deko-Editor leuchten jetzt wie die Scheinwerfer der Autos: helle Lampen und ein Lichtfleck auf der Strecke, abends und nachts voll. Im Deko-Editor zeigt ein Pfeil, wohin jedes Objekt schaut (Trib&#252;ne und Flutlicht zur Strecke, die Lampen der Startampel zu den anfahrenden Autos); die Mauer zeigt eine Linie in L&#228;ngsrichtung.</li>
