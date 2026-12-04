@@ -226,13 +226,15 @@
     'still stehen',
     'aufheben/absetzen',
   ];
-  const rec = { on: false, rows: [], t0: 0, next: 0 };
+  // v1.7.116: markN/markSet zaehlen die Markierungen laufend mit (statt 400k Zeilen jede Sekunde zu filtern).
+  const rec = { on: false, rows: [], t0: 0, next: 0, markN: 0, markSet: new Set() };
 
   function recRow(dir, name, bytes, note) {
     if (!rec.on) return;
     if (rec.rows.length >= REC_MAX_ROWS) { recStop(); log('Aufnahme: Zeilengrenze erreicht, gestoppt.', 'err'); return; }
     rec.rows.push({ t: Math.round(performance.now() - rec.t0), dir, name,
                     b: bytes ? Array.from(bytes) : null, note: note || '' });
+    if (dir === 'mark') { rec.markN++; rec.markSet.add(note || ''); }
   }
   function recNotify(bytes, name) { recRow('rx', name || 'Spielerauto', bytes); }
   function recWrite(bytes, name) { recRow('tx', name || 'Spielerauto', bytes); }
@@ -255,7 +257,7 @@
       b.type = 'button';
       b.textContent = `${i + 1}. ${label}`;
       // Green once used, so a long session does not lose track of what is still missing.
-      if (rec.rows.some(r => r.dir === 'mark' && r.note === label)) b.className = 'done';
+      if (rec.markSet.has(label)) b.className = 'done';
       b.onclick = () => { rec.next = i + 1; recMark(label); };
       wrap.appendChild(b);
     });
@@ -266,7 +268,7 @@
     if (!el) return;
     if (!rec.on && !rec.rows.length) { el.textContent = 'keine Aufnahme'; return; }
     const secs = rec.rows.length ? (rec.rows[rec.rows.length - 1].t / 1000).toFixed(0) : 0;
-    const marks = rec.rows.filter(r => r.dir === 'mark').length;
+    const marks = rec.markN;
     const vorlage = rec.on
       ? 'läuft, {n} Zeilen, {s} s, {m} Markierungen'
       : 'gestoppt, {n} Zeilen, {s} s, {m} Markierungen';
@@ -281,6 +283,7 @@
 
   function recStart() {
     rec.on = true; rec.rows = []; rec.t0 = performance.now(); rec.next = 0;
+    rec.markN = 0; rec.markSet = new Set();
     $('rec-start').disabled = true; $('rec-stop').disabled = false; $('rec-csv').disabled = true;
     $('rec-badge').classList.add('on');
     renderRecMarks(); recStatus();
@@ -323,7 +326,8 @@
     const a = document.createElement('a');
     a.href = url; a.download = `ch-telemetrie-${stamp}.csv`;
     document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
+    // v1.7.116: Freigabe verzoegern, sonst bricht der Download in manchen Browsern ab.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   $('rec-start').onclick = recStart;
@@ -513,7 +517,13 @@
     physEngine.reset(); // also clears reverse — an E-stop in R must not leave R selected
     physOutSteer = 0;
     physOutThrottle = 0;
-    sendControlValue(0, 0);
+    // v1.7.116: auch der RC-Zustand (Auslaufen, Rueckwaerts) wird genullt, wie in 15-pause.js.
+    rcZuruecksetzen();
+    for (const z of zusatzPlaetze()) {
+      z.throttle = 0; z.steer = 0; z.outThrottle = 0; z.outSteer = 0;
+      if (z.rcLage) Object.assign(z.rcLage, rcLageNeu());
+    }
+    sendControlValue(0, 0).catch(e => log('Nothalt senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
   }
 
   $('btn-estop').onclick = () => {

@@ -3848,7 +3848,8 @@
   // Was er HAT: eine eigene Physikinstanz, also eigene Gaenge, eigene Drehzahl, eigenes
   // Tempo, eigene Reifen- und Bremsentemperatur - alles, was den Wagen fahren laesst.
   function physicsStepVon(z) {
-    if (rennPauseAktiv()) return;
+    // v1.7.116: in der Pause den Zeitstempel verwerfen, sonst grosses dt beim Weiterfahren.
+    if (rennPauseAktiv()) { z.lastTime = null; return; }
     z.apTakt = false;
     // v1.2.4: eigener Modus je Spieler (spielerPhysikAn, 49-spieler.js).
     if (!spielerPhysikAn(z)) {
@@ -4187,7 +4188,7 @@
   }
 
   $('calib-start').onclick = runCalibration;
-  $('calib-stop').onclick = () => { calibRunning = false; sendControlValue(0, 0); };
+  $('calib-stop').onclick = () => { calibRunning = false; sendControlValue(0, 0).catch(e => log('Senden fehlgeschlagen: ' + (e && e.message || e), 'err')); /* v1.7.116 */ };
 
   // ---- Autonomous tab: record & playback ----
   const MACRO_STORE_KEY = 'carrera-hybrid-macros';

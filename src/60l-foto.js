@@ -14,24 +14,19 @@
   //   3. Spiegelungen im Bild (Screen-Space): Fahrbahn (glatter Kunststoff) und Boden (Laminat, Holz, Stein) spiegeln
   //      Autos, Waende und Fenster mit Fresnel, weich je nach Glanz. Welche Pixel spiegeln, steht nach der Szene im
   //      Alphakanal (vfFotoMaske: Bahn, Randstein und Boden noch einmal, nur Alpha, mit dem Tiefentest der Szene).
-  //   4. Tiefenunschaerfe wie eine echte Linse (duenne Linse: Unschaerfekreis = Blende x Brennweite x |1/zf - 1/z|),
-  //      scharf auf dem eigenen Auto. Option "Fotolinse": Aus, Handy (Blende ~3 mm wie eine Handykamera), Kamera
-  //      (~10 mm, Systemkamera mit Makro). v1.7.43 war die alte Unschaerfe (feste Bildbaender) weg ("das Verschwimmen
-  //      wegmachen"); diese haengt an der echten Tiefe, das Auto bleibt immer scharf, und sie laesst sich abschalten.
+  //   4. (v1.7.115 Tiefenunschaerfe mit Option "Fotolinse"; v1.7.116 BESTELLT: "remove the depth-of-field in ultra it blurs
+  //      everything except the car" - entfernt, samt Option.)
+  //   4a. v1.7.116 BESTELLT (Rang 1 der Vorschlagsliste): helle Lichter ueber Weiss. Wo es geht (Halbfloat-Puffer, nicht auf
+  //      Touch-Geraeten) behalten Bahn, Boden und Autos den Teil ihres Lichts ueber 1 (Sonnenglanz, Fenster im Lack). Daraus
+  //      entsteht ein weicher Lichthof (Streulicht der Linse), und Spitzlichter laufen wie bei einer Kamera ins Weisse aus.
   //   5. Linse und Sensor: leichte Vignette, Farbsaum am Rand, feines Korn.
   //   6. Das Zimmer hat in Ultra eine Decke (vfDeckeDaten), statt dass ueber den Waenden der Himmel zu sehen ist.
   // Ideen nach bekannten freien Verfahren (Alchemy/HBAO-artige Verdeckung, Screen-Space-Reflexionen nach McGuire,
   // Tiefenunschaerfe in einem Durchgang nach Dennis Gustafsson); der Code ist hier neu geschrieben.
-  const VF_FOTO_STORE = 'omegasim-vf-fotolinse';
-  const VF_FOTO_LINSEN = [{ id: 'aus', name: 'Aus', blende: 0 }, { id: 'handy', name: 'Handy', blende: 0.3 }, { id: 'kamera', name: 'Kamera', blende: 1.0 }];
   // Spiegelstaerke je Flaeche (mal Glanz der Textur im Alphakanal): Bahn = glatter Kunststoff, Randstein etwas matter.
   const VF_FOTO_GLANZ = { bahn: 0.62, rand: 0.45, boden: 1.5 };
-  const VF_FOTO_SCHAERFE = 9;   // cm vor und hinter dem Schaerfepunkt bleiben scharf (das ganze Auto)
-  function vfFotoLinse() {
-    let v = 'handy';
-    try { v = localStorage.getItem(VF_FOTO_STORE) || 'handy'; } catch (e) { /* Vorgabe */ }
-    return VF_FOTO_LINSEN.find((x) => x.id === v) || VF_FOTO_LINSEN[1];
-  }
+  // Lichthof aus dem Licht ueber Weiss: Staerke in der Ausgabe.
+  const VF_FOTO_HOF = 0.55;
   function vfFotoAn() { return !!(vfUltraAn() && !VF.p2 && !VF.fotoKaputt && VF.gl); }
 
   // TX: Lesen ohne Ableitungen (texture2DLodEXT). Texturzugriffe in Schleifen mit Abbruch zwingen den D3D-Uebersetzer
@@ -57,14 +52,12 @@
     + 'float tz(vec2 uv){ return lin(TX(tiefe, uv).r); }'
     + 'vec3 ort(vec2 uv){ float z = tz(uv); return vec3((uv * 2.0 - 1.0) * tanH * z, -z); }'
     + 'float h12(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }'
-    + 'float ign(vec2 q){ return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))); }'
-    // Schaerfebereich: das ganze eigene Auto (zf +- fr) ist scharf, davor und dahinter waechst der Unschaerfekreis.
-    + 'uniform float fr; uniform float nahScharf; float cocz(float K, float zf, float z){ float a = max(zf - fr, 1.0), b = zf + fr; return z < a ? K * (1.0 / z - 1.0 / a) * (1.0 - nahScharf) : z > b ? K * (1.0 / b - 1.0 / z) : 0.0; }';
+    + 'float ign(vec2 q){ return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))); }';
 
   function vfFotoBauen(gl) {
     const ext = gl.getExtension('WEBGL_depth_texture') || gl.getExtension('WEBKIT_WEBGL_depth_texture');
     if (!ext) throw new Error('keine Tiefentextur');
-    const F = { ext, quad: gl.createBuffer(), W: 0, H: 0, w: 0, h: 0 };
+    const F = { ext, quad: gl.createBuffer(), W: 0, H: 0, w: 0, h: 0, hdr: vfFotoHdrTyp(gl) };
     gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
     // Umgebungsverdeckung (halbe Aufloesung): 12 Proben auf einer Scheibe um den Punkt, Hoehe ueber der Tangentialebene.
@@ -107,23 +100,25 @@
     F.misch = vfFotoProg(gl, 'uniform sampler2D szene; uniform sampler2D ao; uniform sampler2D refl; uniform float aoK;'
       + 'void main(){ vec3 c = texture2D(szene, vuv).rgb; float o = texture2D(ao, vuv).r; c *= mix(1.0, o, aoK);'
       + ' vec4 r = texture2D(refl, vuv); c = mix(c, r.rgb * mix(1.0, o, aoK * 0.5), clamp(r.a, 0.0, 0.85)); gl_FragColor = vec4(c, 1.0); }');
-    // Tiefenunschaerfe (halbe Aufloesung): Sammeln auf einer Spirale, Proben dahinter nur bis zur doppelten eigenen Unschaerfe.
-    F.dof = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform vec2 px; uniform float K; uniform float zf; uniform float maxR;'
-      + 'float coc(float z){ return clamp(cocz(K, zf, z), 0.0, maxR); }'
-      // Feste 32 Proben gleichmaessig auf der Scheibe (Radius ~ Wurzel), ohne Abbruch: v1 mit bis zu 72 Proben und break
-      // liess auf Intel-Grafik gelegentlich den Kontext verlieren.
-      + 'void main(){ float z0 = tz(vuv); float s0 = coc(z0); vec3 c = texture2D(bild, vuv).rgb; float tot = 1.0; float an = ign(gl_FragCoord.xy) * 6.2832;'
-      + ' for (int i = 0; i < 32; i++) { float r = sqrt((float(i) + 0.5) / 32.0) * maxR; vec2 tc = vuv + vec2(cos(an), sin(an)) * px * r; float z = tz(tc); float s = coc(z);'
-      + '  if (z > z0) s = clamp(s, 0.0, s0 * 2.0); float m = smoothstep(r - 0.5, r + 0.5, s);'
-      + '  c += mix(c / tot, TX(bild, tc).rgb, m); tot += 1.0; an += 2.39996; }'
-      + ' gl_FragColor = vec4(c / tot, 1.0); }');
-    // Ausgabe auf den Schirm: scharf/unscharf nach Unschaerfekreis, Farbsaum, Vignette, Korn.
-    F.aus = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform sampler2D weich; uniform float K; uniform float zf; uniform float maxR;'
+    // v1.7.116: Lichthof. hell: Licht ueber Weiss auf Viertelaufloesung (4 Proben), streu: breite Gauss-Unschaerfe.
+    F.hell = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
+      + 'vec3 ueber(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return max(c - vec3(1.0), vec3(0.0)) + max(c - vec3(0.92), vec3(0.0)) * 0.6; }'
+      + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
+      + ' gl_FragColor = vec4(min(c * 0.25, vec3(16.0)), 1.0); }');
+    F.streu = vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 dir;'
+      + 'void main(){ vec3 s = texture2D(tx, vuv).rgb * 0.1964;'
+      + ' s += (texture2D(tx, vuv + dir * 1.4118).rgb + texture2D(tx, vuv - dir * 1.4118).rgb) * 0.2969;'
+      + ' s += (texture2D(tx, vuv + dir * 3.2941).rgb + texture2D(tx, vuv - dir * 3.2941).rgb) * 0.0944;'
+      + ' s += (texture2D(tx, vuv + dir * 5.1765).rgb + texture2D(tx, vuv - dir * 5.1765).rgb) * 0.0105;'
+      + ' gl_FragColor = vec4(s, 1.0); }');
+    // Ausgabe auf den Schirm: Lichthof, Spitzlichter ins Weisse, Farbsaum, Vignette, Korn.
+    F.aus = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK;'
       + 'uniform float asp; uniform float zeit; uniform float korn; uniform float saum;'
       + 'void main(){ vec2 d = vuv - 0.5; vec2 ca = d * saum;'
       + ' vec3 c = vec3(texture2D(bild, vuv + ca).r, texture2D(bild, vuv).g, texture2D(bild, vuv - ca).b);'
-      + ' float cc = clamp(cocz(K, zf, tz(vuv)), 0.0, maxR * 2.0);'
-      + ' c = mix(c, texture2D(weich, vuv).rgb, smoothstep(0.8, 2.6, cc));'
+      + ' c += texture2D(hof, vuv).rgb * hofK;'
+      // Spitzlicht wie ein Sensor: ueber 1 laeuft die Farbe ins Weisse, statt je Kanal hart abgeschnitten zu werden.
+      + ' float m = max(max(c.r, c.g), c.b); if (m > 1.0) c = mix(c / m, vec3(1.0), clamp((m - 1.0) * 0.6, 0.0, 1.0));'
       + ' float v = length(d * vec2(asp, 1.0)) / length(vec2(asp, 1.0) * 0.5); c *= 1.0 - 0.24 * pow(v, 2.4);'
       + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float g = h12(gl_FragCoord.xy + vec2(zeit * 37.0, zeit * 91.0)) - 0.5;'
       + ' c += g * korn * (1.0 - 0.6 * l); gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }');
@@ -143,11 +138,20 @@
     }
     return F;
   }
-  function vfFotoTex(gl, w, h, tiefe) {
+  // v1.7.116: Halbfloat-Farbpuffer, wenn der Treiber darin zeichnen und linear filtern kann (sonst 0: wie bisher 8 Bit).
+  // Nicht auf Touch-Geraeten (Speicher und Bandbreite).
+  function vfFotoHdrTyp(gl) {
+    if (navigator.maxTouchPoints > 0 || VF.fotoOhneHdr) return 0;
+    const hf = gl.getExtension('OES_texture_half_float');
+    if (!hf || !gl.getExtension('OES_texture_half_float_linear')) return 0;
+    gl.getExtension('EXT_color_buffer_half_float');
+    return hf.HALF_FLOAT_OES;
+  }
+  function vfFotoTex(gl, w, h, tiefe, typ) {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     if (tiefe) gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, typ || gl.UNSIGNED_BYTE, null);
     const f = tiefe ? gl.NEAREST : gl.LINEAR;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
@@ -178,17 +182,30 @@
     if (F.w !== w || F.h !== h) {
       const k = vfFotoFaktor(w, h, navigator.maxTouchPoints > 0), max = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
       const W = Math.min(max, Math.round(w * k)), H = Math.min(max, Math.round(h * k)), hw = Math.max(1, W >> 1), hh = Math.max(1, H >> 1);
-      [F.tz, F.S && F.S.tex, F.C && F.C.tex, F.A1 && F.A1.tex, F.A2 && F.A2.tex, F.R1 && F.R1.tex, F.R2 && F.R2.tex, F.D && F.D.tex].forEach((x) => { if (x) gl.deleteTexture(x); });
-      [F.S, F.C, F.A1, F.A2, F.R1, F.R2, F.D].forEach((x) => { if (x) gl.deleteFramebuffer(x.fb); });
-      try {
+      const qw = Math.max(1, W >> 2), qh = Math.max(1, H >> 2);
+      const weg = () => {
+        [F.tz, F.S && F.S.tex, F.C && F.C.tex, F.A1 && F.A1.tex, F.A2 && F.A2.tex, F.R1 && F.R1.tex, F.R2 && F.R2.tex, F.H1 && F.H1.tex, F.H2 && F.H2.tex].forEach((x) => { if (x) gl.deleteTexture(x); });
+        [F.S, F.C, F.A1, F.A2, F.R1, F.R2, F.H1, F.H2].forEach((x) => { if (x) gl.deleteFramebuffer(x.fb); });
+        F.tz = F.S = F.C = F.A1 = F.A2 = F.R1 = F.R2 = F.H1 = F.H2 = null;
+      };
+      const baue = (typ) => {
         F.tz = vfFotoTex(gl, W, H, true);
-        F.S = vfFotoFb(gl, vfFotoTex(gl, W, H), F.tz);
-        F.C = vfFotoFb(gl, vfFotoTex(gl, W, H));
+        F.S = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ), F.tz);
+        F.C = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));
         F.A1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh)); F.A2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh));
-        F.R1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh)); F.R2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh));
-        F.D = vfFotoFb(gl, vfFotoTex(gl, hw, hh));
+        F.R1 = vfFotoFb(gl, vfFotoTex(gl, hw, hh, false, typ)); F.R2 = vfFotoFb(gl, vfFotoTex(gl, hw, hh, false, typ));
+        F.H1 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ)); F.H2 = vfFotoFb(gl, vfFotoTex(gl, qw, qh, false, typ));
+      };
+      weg();
+      try {
+        try { baue(F.hdr); }
+        catch (e) {
+          if (!F.hdr) throw e;
+          // Halbfloat nicht zeichenbar: 8 Bit wie bisher (ohne Licht ueber Weiss).
+          weg(); F.hdr = 0; VF.fotoOhneHdr = true; baue(0);
+        }
       } catch (e) { VF.foto = null; VF.fotoKaputt = true; log('Virtuell: Fotolook aus (' + e.message + ').', 'info'); return null; }
-      F.w = w; F.h = h; F.W = W; F.H = H; F.hw = hw; F.hh = hh;
+      F.w = w; F.h = h; F.W = W; F.H = H; F.hw = hw; F.hh = hh; F.qw = qw; F.qh = qh;
     }
     return F;
   }
@@ -212,9 +229,13 @@
       gl.vertexAttribPointer(M.auv, 2, gl.FLOAT, false, 32, 12);
       gl.drawArrays(gl.TRIANGLES, 0, pu.n);
     };
-    const war = { tiefe: gl.isEnabled(gl.DEPTH_TEST), blend: gl.isEnabled(gl.BLEND), func: gl.getParameter(gl.DEPTH_FUNC) };
+    // v1.7.116: kein getParameter(DEPTH_FUNC) je Bild (synchrone GPU-Abfrage, kostete rund die Haelfte der Hauptthread-Zeit); die Szene zeichnet mit LESS.
+    const war = { tiefe: gl.isEnabled(gl.DEPTH_TEST), blend: gl.isEnabled(gl.BLEND), func: gl.LESS };
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.disable(gl.BLEND);
     gl.colorMask(false, false, false, true);
+    // v1.7.116: Alpha erst auf 1 setzen; normales Alpha-Mischen (Scheiben, Zaun, Rauch) senkt sonst das Alpha und diese
+    // Flaechen bekaemen Spiegelungen. vfMalen setzt die Loeschfarbe jedes Bild neu.
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     const art = FL.art || {};
     // Boden: in der Szene mit polygonOffset(2, 16) gezeichnet; hier etwas weiter vorn, damit er den eigenen Tiefenwert trifft.
@@ -243,14 +264,6 @@
     gl.disableVertexAttribArray(P.a);
     for (let i = tex.length - 1; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
   }
-  // Schaerfe: Abstand zum eigenen Auto entlang der Blickrichtung (Motorhaube: 60 cm voraus).
-  function vfFotoFokus(K) {
-    const a = K.auge, b = K.blick;
-    const fx = -b[2], fy = -b[6], fz = -b[10];   // Blickrichtung = -dritte Zeile des Drehteils
-    if (K.haube) return 60 * TRACK_UNITS_PER_CM;
-    const d = (VF.x - a[0]) * fx + (2 - a[1]) * fy + (VF.y - a[2]) * fz;
-    return Math.max(4, d);
-  }
   // Nach der Szene (in F.S): alle Durchgaenge, Ausgabe auf die Leinwand w x h.
   function vfFotoNach(gl, F, w, h) {
     const K = VF.fotoKam;
@@ -261,32 +274,34 @@
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST);
     const n = K.nah, f = K.fern, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * F.W / F.H;
     const fpx = F.H / 2 / ty;
-    const allg = (u) => { gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); if (u.fr) gl.uniform1f(u.fr, VF_FOTO_SCHAERFE * TRACK_UNITS_PER_CM); if (u.nahScharf) gl.uniform1f(u.nahScharf, K.haube ? 1 : 0); };
+    const allg = (u) => { gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); };
     const T = ['tiefe', F.tz];
     // 1. Verdeckung, 2. Spiegelung (halbe Aufloesung), je zweimal weich.
     vfFotoZug(gl, F, F.ao, F.A1, F.hw, F.hh, [T], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.W, 1 / F.H); gl.uniform1f(u.rad, 1.6 * TRACK_UNITS_PER_CM); gl.uniform1f(u.fpx, fpx); });
     const b = K.blick;
     vfFotoZug(gl, F, F.ssr, F.R1, F.hw, F.hh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); });
-    for (const [A, B] of [[F.A1, F.A2], [F.R1, F.R2]]) {
-      vfFotoZug(gl, F, F.weich, B, F.hw, F.hh, [T, ['tx', A.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 1.5 / F.hw, 0); });
-      vfFotoZug(gl, F, F.weich, A, F.hw, F.hh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, 1.5 / F.hh); });
+    // v1.7.116: die Spiegelung zweimal (ohne die Tiefenunschaerfe fiel ihr Treffer/Fehltreffer-Rauschen auf).
+    for (const [A, B, d] of [[F.A1, F.A2, 1.5], [F.R1, F.R2, 1.5], [F.R1, F.R2, 3.0]]) {
+      vfFotoZug(gl, F, F.weich, B, F.hw, F.hh, [T, ['tx', A.tex]], (u) => { allg(u); gl.uniform2f(u.dir, d / F.hw, 0); });
+      vfFotoZug(gl, F, F.weich, A, F.hw, F.hh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, d / F.hh); });
     }
     // 3. Zusammensetzen in C.
     vfFotoZug(gl, F, F.misch, F.C, F.W, F.H, [['szene', F.S.tex], ['ao', F.A1.tex], ['refl', F.R1.tex]], (u) => { gl.uniform1f(u.aoK, 0.85); });
-    // 4. Tiefenunschaerfe (halbe Aufloesung; Unschaerfekreis dort in halben Pixeln).
-    const L = vfFotoLinse(), zf = vfFotoFokus(K);
-    const Kf = L.blende * TRACK_UNITS_PER_CM * fpx;   // Pixel des Puffers mal Einheiten
-    const maxR = Math.min(28, F.H * 0.018);
-    if (Kf > 0) vfFotoZug(gl, F, F.dof, F.D, F.hw, F.hh, [T, ['bild', F.C.tex]], (u) => { allg(u); gl.uniform2f(u.px, 1 / F.hw, 1 / F.hh); gl.uniform1f(u.K, Kf / 2); gl.uniform1f(u.zf, zf); gl.uniform1f(u.maxR, maxR / 2); });
+    // 4. Lichthof (Viertelaufloesung): Licht ueber Weiss, zweimal breit verwischt (H1 <-> H2).
+    vfFotoZug(gl, F, F.hell, F.H1, F.qw, F.qh, [['bild', F.C.tex]], (u) => { gl.uniform2f(u.px, 1 / F.qw, 1 / F.qh); });
+    for (const s2 of [1, 2.5]) {
+      vfFotoZug(gl, F, F.streu, F.H2, F.qw, F.qh, [['tx', F.H1.tex]], (u) => { gl.uniform2f(u.dir, s2 / F.qw, 0); });
+      vfFotoZug(gl, F, F.streu, F.H1, F.qw, F.qh, [['tx', F.H2.tex]], (u) => { gl.uniform2f(u.dir, 0, s2 / F.qh); });
+    }
     if (VF.fotoDebug) {
-      const dbg = VF.fotoDebug, t = { s: F.S.tex, a: F.S.tex, t: F.S.tex, o: F.A1.tex, r: F.R1.tex, c: F.C.tex, d: F.D.tex }[dbg] || F.C.tex;
+      const dbg = VF.fotoDebug, t = { s: F.S.tex, a: F.S.tex, t: F.S.tex, o: F.A1.tex, r: F.R1.tex, c: F.C.tex, h: F.H1.tex }[dbg] || F.C.tex;
       vfFotoZug(gl, F, F.zeig, null, w, h, [T, ['tx', t]], (u) => { allg(u); gl.uniform1f(u.art, dbg === 'a' ? 1 : dbg === 't' ? 2 : 0); });
       zurueck();
       return;
     }
     // 5. Ausgabe.
-    vfFotoZug(gl, F, F.aus, null, w, h, [T, ['bild', F.C.tex], ['weich', Kf > 0 ? F.D.tex : F.C.tex]], (u) => {
-      allg(u); gl.uniform1f(u.K, Kf); gl.uniform1f(u.zf, zf); gl.uniform1f(u.maxR, Kf > 0 ? maxR : 0);
+    vfFotoZug(gl, F, F.aus, null, w, h, [T, ['bild', F.C.tex], ['hof', F.H1.tex]], (u) => {
+      allg(u); gl.uniform1f(u.hofK, VF_FOTO_HOF);
       gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
       gl.uniform1f(u.korn, 0.018); gl.uniform1f(u.saum, 0.002);
     });

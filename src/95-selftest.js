@@ -16563,11 +16563,9 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
-  stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Linse, Decke)', () => {
+  stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Lichthof, Decke)', () => {
     const f = [], mass = [];
     const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
-    let linse = null;
-    try { linse = localStorage.getItem(VF_FOTO_STORE); } catch (e) { /* egal */ }
     try {
       // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~5 Mio. Pixel, nie unter 1.
       if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 1) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
@@ -16588,7 +16586,8 @@
       // 3. Verdrahtung: Ultra zeichnet in den Fotopuffer, Boden schreibt dort Tiefe, Decke nur in Ultra, Option in der Grafik.
       if (vfMalen.toString().indexOf('vfFotoNach(') < 0 || vfAnsichtMalen.toString().indexOf('VF.fotoKam = {') < 0) f.push('vfMalen ohne Fotolook');
       if (vfFlaechenMalen.toString().indexOf('gl.depthMask(!!VF.zielFb)') < 0) f.push('Boden ohne Tiefe im Fotopuffer');
-      if (VF_OPT_DARSTELLUNG.indexOf('Fotolinse (Ultra)') < 0) f.push('Option Fotolinse fehlt in Grafik');
+      // v1.7.116: Tiefenunschaerfe samt Option entfernt (BESTELLT: "remove the depth-of-field in ultra").
+      if (VF_OPT_DARSTELLUNG.indexOf('Fotolinse (Ultra)') >= 0 || typeof vfFotoLinse === 'function') f.push('Fotolinse noch da');
       // 4. Durchgaenge echt ausfuehren (eigener Kontext): Szene = graue Flaeche in 30 Einheiten Tiefe, Auto-Fokus dort.
       const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90;
       const gl = cv.getContext('webgl', { alpha: false });
@@ -16613,7 +16612,6 @@
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           VF.x = 0; VF.y = -30;
           VF.fotoKam = { blick: vfBlick([0, 2, 0], [0, 2, -10], [0, 1, 0]), fov: 60, nah: n, fern: fe, auge: [0, 2, 0], haube: false };
-          if (Math.abs(vfFotoFokus(VF.fotoKam) - 30) > 0.5) f.push('Fokus ' + vfFotoFokus(VF.fotoKam).toFixed(1) + ' statt 30');
           gl.enable(gl.CULL_FACE);
           vfFotoNach(gl, F, 160, 90);
           if (!gl.isEnabled(gl.CULL_FACE) || !gl.isEnabled(gl.DEPTH_TEST)) f.push('Zustand nach dem Fotolook nicht zurueck');
@@ -16626,21 +16624,115 @@
           if (Math.abs(px[mi] - 128) > 10) f.push('Mitte ' + px[mi] + ' statt ~128');
           if (!(px[ec] < px[mi] - 8)) f.push('keine Vignette (' + px[ec] + ' / ' + px[mi] + ')');
           if (gl.getError()) f.push('GL-Fehler');
-          mass.push('Mitte ' + px[mi] + ', Ecke ' + px[ec] + ', Puffer ' + F.W + 'x' + F.H);
+          mass.push('Mitte ' + px[mi] + ', Ecke ' + px[ec] + ', Puffer ' + F.W + 'x' + F.H + (F.hdr ? ', Halbfloat' : ', 8 Bit'));
+          // v1.7.116: Licht ueber Weiss (nur Halbfloat): Szene 3.0 -> Mitte weiss, Lichthof hellt die dunkle Nachbarschaft auf.
+          if (F.hdr) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
+            gl.clearColor(0.2, 0.2, 0.2, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(F.W * 0.45), Math.round(F.H * 0.4), Math.round(F.W * 0.1), Math.round(F.H * 0.2));
+            gl.clearColor(3, 3, 3, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            vfFotoNach(gl, F, 160, 90);
+            gl.readPixels(0, 0, 160, 90, gl.RGBA, gl.UNSIGNED_BYTE, px);
+            const nb = (60 + 45 * 160) * 4, fern = (10 + 45 * 160) * 4;
+            if (px[mi] < 250) f.push('Spitzlicht nicht weiss (' + px[mi] + ')');
+            if (!(px[nb] > px[fern] + 4)) f.push('kein Lichthof (' + px[nb] + ' / ' + px[fern] + ')');
+            mass.push('Lichthof ' + px[nb] + ' / ' + px[fern]);
+          }
         }
         const ex = gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
       }
-      // 5. Linse: Vorgabe Handy, Aus schaltet nur die Unschaerfe ab.
-      try { localStorage.removeItem(VF_FOTO_STORE); } catch (e) { /* egal */ }
-      if (vfFotoLinse().id !== 'handy') f.push('Vorgabe nicht Handy');
-      try { localStorage.setItem(VF_FOTO_STORE, 'aus'); } catch (e) { /* egal */ }
-      if (vfFotoLinse().blende !== 0) f.push('Aus mit Blende');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally {
       VF.foto = alt.foto; VF.fotoKaputt = alt.kaputt; VF.fotoKam = alt.kam; VF.x = alt.x; VF.y = alt.y; VF.flaeche = alt.fl;
-      try { if (linse === null) localStorage.removeItem(VF_FOTO_STORE); else localStorage.setItem(VF_FOTO_STORE, linse); } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  // v1.7.116 BESTELLT: "Implement ranks 1-5" (Licht ueber Weiss, Zimmer in den Spiegelungen, Fenster als Licht, Abnutzung,
+  // Normalen-/Rauheitskarten). Prueft die Daten (Karten, Zimmer, Fenster) und dass beide Ultra-Programme kompilieren.
+  stAdd('Virtuell v1.7.116: Ultra-Material (Normalen-/Rauheitskarten, Zimmerkasten, Fensterlicht, Abnutzung, Shader)', () => {
+    const f = [], mass = [];
+    const alt = { ultra: VF.ultra, fk: VF.ultraShaderKaputt, ak: VF.ultraAutoKaputt };
+    try {
+      // 1. Karte aus einer Textur: flach = (128,128,255); senkrechte Kante hell->dunkel kippt die Normale in x; Rauheit aus Alpha.
+      const w = 16, h = 8, d = new Uint8Array(w * h * 4);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = (y * w + x) * 4, v = x < 8 ? 200 : 40; d[q] = d[q + 1] = d[q + 2] = v; d[q + 3] = x < 4 ? 255 : 0; }
+      const M = { relief: 1, rau0: 0.2, rauVar: 0.6, korn: 0 };
+      const K = vfNormalKarteDaten({ w, h, d }, M);
+      const px = (x, y) => K.d.subarray((y * w + x) * 4, (y * w + x) * 4 + 4);
+      if (K.w !== w || K.h !== h) f.push('Groesse ' + K.w + 'x' + K.h);
+      if (Math.abs(px(1, 4)[0] - 128) > 2 || Math.abs(px(1, 4)[1] - 128) > 2 || px(1, 4)[2] < 250) f.push('flach nicht (128,128,255): ' + Array.from(px(1, 4)));
+      if (!(px(8, 4)[0] > 150)) f.push('Kante hell->dunkel kippt nicht nach +x: ' + Array.from(px(8, 4)));
+      if (Math.abs(px(1, 4)[3] - Math.round(0.2 * 255)) > 10 || Math.abs(px(13, 4)[3] - Math.round(0.8 * 255)) > 10) f.push('Rauheit ' + px(1, 4)[3] + ' / ' + px(13, 4)[3]);
+      // grosse Texturen auf halber Kantenlaenge
+      const t0 = performance.now(), G = vfNormalKarteDaten({ w: 2048, h: 1024, d: new Uint8Array(2048 * 1024 * 4) }, M), ms = performance.now() - t0;
+      if (G.w !== 1024 || G.h !== 512) f.push('grosse Karte ' + G.w + 'x' + G.h);
+      mass.push('2048x1024 in ' + Math.round(ms) + ' ms');
+      // 2. Zimmer: Eiche = 8 Fenster an den Waenden, Normale nach innen, Mitte im Kasten; Stein (Leitplanken) ohne; Rasenmatte mit Falten.
+      const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
+      const R = vfUltraRaum(P4, vfBodenArt('eiche'));
+      if (R.anz !== 8) f.push('Fenster ' + R.anz + ' statt 8');
+      for (let i = 0; i < R.anz; i++) {
+        const m = [R.m[i * 3], R.m[i * 3 + 1], R.m[i * 3 + 2]], n = [R.n[i * 3], R.n[i * 3 + 2]];
+        const cx = (R.min[0] + R.max[0]) / 2, cz = (R.min[2] + R.max[2]) / 2;
+        if (!(m[0] >= R.min[0] - 1 && m[0] <= R.max[0] + 1 && m[2] >= R.min[2] - 1 && m[2] <= R.max[2] + 1 && m[1] > 0 && m[1] < R.max[1])) { f.push('Fenster ' + i + ' ausserhalb'); break; }
+        if (!((cx - m[0]) * n[0] + (cz - m[2]) * n[1] > 0)) { f.push('Fenster ' + i + ' Normale nach aussen'); break; }
+      }
+      if (vfUltraRaum(P4, vfBodenArt('stein')).anz !== 0) f.push('Leitplanken mit Fenstern');
+      const rr = VF_BOEDEN.find((a) => a.flock);
+      if (rr && !(vfUltraRaum(P4, rr).falten > 0)) f.push('Rasenmatte ohne Falten');
+      // 3. Licht ueber Weiss nur im Halbfloat-Fotopuffer.
+      const zf = VF.zielFb; VF.zielFb = null;
+      if (vfUeberK() !== 0) f.push('Licht ueber Weiss ausserhalb des Fotopuffers');
+      VF.zielFb = zf;
+      // 4. Beide Ultra-Programme kompilieren (eigener Kontext) und sind als Ultra markiert; Quality bleibt ohne.
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
+      const gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) mass.push('Shader nicht pruefbar');
+      else {
+        VF.ultra = true; VF.ultraShaderKaputt = false; VF.ultraAutoKaputt = false;
+        try {
+          const pf = vfProgrammFlaeche(gl, true, true), pt = vfProgrammTex(gl, true, true);
+          if (!pf.ultra || !pt.ultra) f.push('Ultra-Programme nicht markiert');
+          if (!pf.u.nmTx || !pf.u.umwU || !pf.u.ueberK) f.push('Flaechen-Uniforms fehlen');
+          if (!pt.u.fzM || !pt.u.fzAnz || !pt.u.ueberK) f.push('Auto-Uniforms fehlen');
+          if (vfProgrammFlaeche(gl, true, false).ultra || vfProgrammTex(gl, true, false).ultra) f.push('Quality mit Ultra-Teil');
+        } catch (e) { f.push('Ultra-Shader: ' + String(e && e.message || e).slice(0, 200)); }
+        const ex = gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+      }
+      // 5. Verdrahtung: Flaechen setzen Karte und Abnutzung je Teil, die Umgebungskarte liest sich nicht selbst.
+      if (vfFlaechenMalen.toString().indexOf('vfUltraFlaecheTeil(') < 0 || vfUltraUmwelt.toString().indexOf('VF.umwPass = true') < 0) f.push('Verdrahtung fehlt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.ultra = alt.ultra; VF.ultraShaderKaputt = alt.fk; VF.ultraAutoKaputt = alt.ak; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  // v1.7.116 (Leistung, Fehler aus der Durchsicht): keine synchronen GL-Abfragen je Bild, Reifenspuren nur neu hochladen,
+  // NPC-Boxenschalter nach dem Rennmodus, Fotolook je Fahrt neu, Automasse je Fahrt zurueck.
+  stAdd('Virtuell v1.7.116: Leistung und Fehler (keine GL-Abfrage je Bild, Spuren-Upload, NPC-Box im Derby, Masse je Fahrt)', () => {
+    const f = [];
+    try {
+      if (/gl\.(getParameter|checkFramebufferStatus)\(/.test(vfFotoMaske.toString())) f.push('Maske fragt GL je Bild ab');
+      if (vfUltraUmwelt.toString().indexOf('!U.fbGeprueft') < 0) f.push('Umgebungskarte prueft den Puffer je Bild');
+      // Reifenspuren: nur die neuen Stuecke, ueber das Ende hinweg in zwei Teilen.
+      const auf = [], gl = { ARRAY_BUFFER: 1, DYNAMIC_DRAW: 2, bindBuffer() {}, bufferSubData(t, o, a) { auf.push([o, a.length]); },
+        useProgram() {}, uniformMatrix4fv() {}, uniform1f() {}, uniform3f() {}, enableVertexAttribArray() {}, disableVertexAttribArray() {}, vertexAttribPointer() {}, drawArrays() {},
+        enable() {}, disable() {}, depthMask() {}, blendFunc() {}, polygonOffset() {}, isEnabled() { return false; } };
+      const merk = { sp: VF.spuren, ultra: VF.ultra, wache: VF.wache, ar: VF.ar, marker: VF.marker };
+      try {
+        VF.ultra = true; VF.wache = null; VF.ar = false; VF.marker = false;
+        const L = { w16: new Float32Array(16) };
+        VF.spuren = { daten: new Float32Array(VF_SPUR_MAX * 36), n: 10, i: 2, b: {}, schmutzig: true, ganz: false, von: VF_SPUR_MAX - 3, neu: 5 };
+        try { vfUltraSpurenMalen(gl, L); } catch (e) { /* Zeichnen mit Attrappe darf scheitern, der Upload kommt davor */ }
+        const ok = auf.length === 2 && auf[0][0] === (VF_SPUR_MAX - 3) * 144 && auf[0][1] === 3 * 36 && auf[1][0] === 0 && auf[1][1] === 2 * 36;
+        if (!ok) f.push('Spuren-Upload ' + JSON.stringify(auf));
+      } finally { VF.spuren = merk.sp; VF.ultra = merk.ultra; VF.wache = merk.wache; VF.ar = merk.ar; VF.marker = merk.marker; }
+      const vs = virtuellStarten.toString();
+      const iModus = vs.indexOf("VF.modus = VF.extern ? 'practice' : raceMode"), iBox = vs.indexOf("VF.npcBoxAn = vfNpcBoxAn() && VF.modus !== 'derby'");
+      if (!(iModus > 0 && iBox > iModus)) f.push('NPC-Boxenschalter vor dem Rennmodus');
+      if (vs.indexOf('Object.assign(VF_AUTO, VF_AUTO_START)') < 0) f.push('Automasse nicht je Fahrt zurueck');
+      if (vs.indexOf('VF.fotoKaputt = false') < 0) f.push('Fotolook bleibt nach einem Fehler aus');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Maske ohne GL-Abfrage, Spuren in zwei Teilen, Box nach Modus, Masse und Fotolook je Fahrt' };
   });
 
   stAdd('Virtuell v1.7.104: Porsche-Teile, die am echten Auto schwarz sind (Schweller, Lueftung hinter dem Vorderrad), sind schwarz', async () => {
@@ -21367,9 +21459,9 @@
 
   stAdd('Rennende: Gelb endet; 20 s nach dem Sieger stehen alle NPCs (ausser wer zum Startplatz vorankommt)', () => {
     const f = [];
-    const merk = { fl: flagState, ly: limitYellow, garage: garage.slice(), nzb: nachZielBis };
+    const merk = { fl: flagState, ly: limitYellow, garage: garage.slice(), nzb: nachZielBis, rs: raceState };
     try {
-      flagState = 'yellow'; limitYellow = 0.3;
+      flagState = 'yellow'; limitYellow = 0.3; raceState = 'finished';   // v1.7.116: nachZielTick laeuft nur nach dem Ziel
       gelbBeenden();
       if (flagState !== 'green' || limitYellow !== 1) f.push('Gelb nicht beendet: ' + flagState + ' / ' + limitYellow);
       if (document.body.classList.contains('flag-yellow')) f.push('Gelb-Anzeige bleibt');
@@ -21388,7 +21480,7 @@
       if (!nachZielBis) f.push('Takt endet, obwohl noch einer unterwegs ist');
       if (GHOST_AUSLAUF_MAX_MS !== 20000) f.push('Grenze ' + GHOST_AUSLAUF_MAX_MS);
     } finally {
-      flagState = merk.fl; limitYellow = merk.ly; nachZielBis = merk.nzb; applySpeedLimit(); updateFlagUi();
+      flagState = merk.fl; limitYellow = merk.ly; nachZielBis = merk.nzb; raceState = merk.rs; applySpeedLimit(); updateFlagUi();
       garage.length = 0; merk.garage.forEach((c) => garage.push(c));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Gelb aus, Auslauf und Stehende gestoppt, Rueckweg mit Fortschritt faehrt' };
@@ -28928,8 +29020,8 @@
       if (meisterAufstAufgeloest(0) !== 'erst') f.push('erstes Rennen nicht global: ' + meisterAufstAufgeloest(0));
       garage.length = 0;
       garage.push({ device: { id: 'a' }, role: 'ghost', tag: 'A' }, { device: { id: 'b' }, role: 'ghost', tag: 'B' });
-      raceAllCars = () => [{ name: 'A', role: 'ghost', id: 'a', farbe: '#f00', laps: [{ ms: 1000 }, { ms: 1000 }] },
-                           { name: 'B', role: 'ghost', id: 'b', farbe: '#0f0', laps: [{ ms: 900 }, { ms: 1100 }, { ms: 1100 }] }];
+      raceAllCars = () => [{ name: 'A', role: 'ghost', id: 'a', farbe: '#f00', laps: [{ ms: 5000 }, { ms: 5000 }] },
+                           { name: 'B', role: 'ghost', id: 'b', farbe: '#0f0', laps: [{ ms: 4500 }, { ms: 5500 }, { ms: 5500 }] }];
       meister.lauf = Object.assign(meisterLaufNeu(), { laeuft: { idx: 1, modus: raceMode, seit: Date.now() }, idx: 1 });
       meisterWerten();
       const a = meister.lauf.fahrer['c:a'], b = meister.lauf.fahrer['c:b'];
@@ -29173,8 +29265,8 @@
       Object.keys(meisterAnsageAn).forEach((k) => { meisterAnsageAn[k] = true; });
       garage.length = 0;
       garage.push({ device: { id: 'a' }, role: 'ghost', tag: 'A' }, { device: { id: 'b' }, role: 'player', tag: 'B' });
-      raceAllCars = () => [{ name: 'A', role: 'ghost', id: 'a', farbe: '#f00', farbeId: 'rot', modellId: 'ferrari', alias: '', laps: [{ ms: 900 }, { ms: 900 }, { ms: 900 }] },
-                           { name: 'B', role: 'player', id: 'b', farbe: '#00f', farbeId: 'blau', modellId: 'audi', alias: '', laps: [{ ms: 1000 }, { ms: 1000 }] }];
+      raceAllCars = () => [{ name: 'A', role: 'ghost', id: 'a', farbe: '#f00', farbeId: 'rot', modellId: 'ferrari', alias: '', laps: [{ ms: 4500 }, { ms: 4500 }, { ms: 4500 }] },
+                           { name: 'B', role: 'player', id: 'b', farbe: '#00f', farbeId: 'blau', modellId: 'audi', alias: '', laps: [{ ms: 5000 }, { ms: 5000 }] }];
       meister = { plan: meisterPlanVorgabe(), lauf: null };
       meister.plan.events = [meisterEventNeu(), meisterEventNeu()];
       meister.lauf = Object.assign(meisterLaufNeu(), { laeuft: { idx: 0, modus: raceMode, seit: Date.now() }, idx: 0 });
@@ -29185,8 +29277,8 @@
       if (log1.some((x) => x.art === 'abschluss')) f.push('Abschluss schon nach Event 1');
       if (!alt.length) f.push('Event-Ende-Ansage fehlt');
       // Letztes Event: B gewinnt, A hat die schnellste Runde und bleibt Gesamtsieger (26 + 19 = 45 gegen 18 + 25 = 43).
-      raceAllCars = () => [{ name: 'A', role: 'ghost', id: 'a', farbe: '#f00', farbeId: 'rot', modellId: 'ferrari', alias: '', laps: [{ ms: 1000 }, { ms: 980 }] },
-                           { name: 'B', role: 'player', id: 'b', farbe: '#00f', farbeId: 'blau', modellId: 'audi', alias: '', laps: [{ ms: 990 }, { ms: 985 }] }];
+      raceAllCars = () => [{ name: 'A', role: 'ghost', id: 'a', farbe: '#f00', farbeId: 'rot', modellId: 'ferrari', alias: '', laps: [{ ms: 5000 }, { ms: 4900 }] },
+                           { name: 'B', role: 'player', id: 'b', farbe: '#00f', farbeId: 'blau', modellId: 'audi', alias: '', laps: [{ ms: 4950 }, { ms: 4925 }] }];
       meister.lauf.laeuft = { idx: 1, modus: raceMode, seit: Date.now() };
       alt.length = 0;
       meisterWerten();

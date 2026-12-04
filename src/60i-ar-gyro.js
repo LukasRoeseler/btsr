@@ -104,9 +104,12 @@
     };
     window.addEventListener('deviceorientation', mk.oriH);
     let ok = false;
-    try { ok = virtuellStarten({ marker: mk }); } catch (e) { log('Gyro-AR: ' + e.message, 'warn'); }
+    try { ok = (await vfArFreiVorladen()) && virtuellStarten({ marker: mk }); } catch (e) { log('Gyro-AR: ' + e.message, 'warn'); }
+    // v1.7.116: ein verzoegerter Start (true, aber noch ohne Schicht) zaehlt als nicht gestartet.
+    if (ok && !vfArStartEcht(() => VF.marker === mk)) ok = false;
     vfArKnopf('');
     vfGyLaeuft = false;
+    if (!ok && VF.marker === mk && !VF.aktiv) VF.marker = null; // v1.7.116
     if (!ok) { window.removeEventListener('deviceorientation', mk.oriH); vfMkGyroStopp(); try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ } stream.getTracks().forEach((tr) => tr.stop()); return; }
     if (VF.schicht) VF.schicht.insertBefore(video, VF.schicht.firstChild);
     video.play().catch(() => { /* autoplay: muted, sollte gehen */ });

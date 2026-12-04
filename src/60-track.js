@@ -4036,7 +4036,7 @@
     if (!tab || !tab.classList.contains('active') || !tab.offsetParent) return;
     if (!currentTrackTiles.length) return;
     if (!trackCarMarks().length) return;
-    refreshTrackPreview();
+    refreshTrackPreview({ nurAutos: true }); // v1.7.116: ohne Speichern, Palette und Code
   }, 250);
 
   let trackEditorGeo = null;
@@ -4128,11 +4128,14 @@
     if (Number.isFinite(d.zoom)) editorZoom = Math.max(0.5, Math.min(3, d.zoom));
     return true;
   }
-  function refreshTrackPreview() {
+  // v1.7.116: opts.nurAutos = true (4-Hz-Takt der Live-Karte): nur Karte und Autos auffrischen, ohne die Strecke zu
+  // speichern (localStorage), die Palette neu zu bauen oder den Streckencode zu berechnen.
+  function refreshTrackPreview(opts) {
+    const nurAutos = !!(opts && opts.nurAutos === true);
     // Waehrend die Strecke im Raum gezogen wird, nicht neu zeichnen - das setzte den Zug
     // zurueck (GEMELDET: "bewegt sich immer nur ein kleines bisschen"). Nach dem Loslassen.
     if (raumZug) { raumZug.nachher = true; return; }
-    editorStreckeMerken();
+    if (!nurAutos) editorStreckeMerken();
     // v1.0.17: SIMULATOR-Linie fuer die neue Strecke im Hintergrund anstossen (61-simlinie.js).
     // Beim Laden laeuft das VOR 61-simlinie.js: simVorrechnen ist hochgezogen, und alles, was
     // es sofort anfasst, ist var - der Rest laeuft erst im Zeitgeber nach dem Aufbau.
@@ -4162,9 +4165,9 @@
     if (typeof dekoSvgEinfuegen === 'function') { try { dekoSvgEinfuegen(); } catch (e) { /* ohne Deko */ } }   // v1.7.64
     trackInfoZeichnen();
     editorSchalterZeigen();
-    renderTrackPalette();
+    if (!nurAutos) renderTrackPalette();
     updateTrackSpace();
-    $('track-code').value = trackToCode(currentTrackTiles, trackRotationDeg);
+    if (!nurAutos) $('track-code').value = trackToCode(currentTrackTiles, trackRotationDeg);
     const info = $('track-line-info');
     if (info) {
       // Residual in millimetres: a bare number in drawing units means nothing to a reader.

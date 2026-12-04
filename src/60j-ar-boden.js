@@ -540,7 +540,9 @@
       const code = fns.map((f) => f.toString()).join('\n') + '\nvar S = {};\nonmessage = function (e) { var r;\n'
         + '  try { r = vfGyFlussSchritt(S, e.data); } catch (err) { r = { n: e.data.n, t: e.data.t, ok: false, fehler: String(err) }; }\n'
         + '  postMessage(r); };\n';
-      const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      const wUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      const w = new Worker(wUrl);
+      URL.revokeObjectURL(wUrl); // v1.7.116: die Blob-Adresse wird nach dem Start nicht mehr gebraucht
       w.onmessage = (e) => vfGyFlussAntwort(mk, e.data);
       w.onerror = (e) => { log('Gyro-AR: Bodenverfolgung aus (' + (e.message || 'Fehler') + ')', 'warn'); try { w.terminate(); } catch (err) { /* egal */ } mk.worker = null; mk.wartet = false; };
       mk.worker = w;

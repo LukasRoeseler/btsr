@@ -415,7 +415,8 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, U.fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, U.tiefe);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); return false; }
+    if (!U.fbGeprueft && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); return false; }
+    U.fbGeprueft = true;   // v1.7.116: Status nur einmal pruefen (synchrone Abfrage)
     gl.viewport(0, 0, U.N, U.N);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // Himmel fuer diese Seite (wie vfUmweltMalen).
@@ -436,8 +437,13 @@
     // Szene vom Dach des Autos aus: Boden, Strecke, Kies, Baeume (ohne Autos).
     const auge = [VF.x, (VF.hoehe ? vfHzSpieler().z : 0) + 2.2, VF.y];
     const blick = vfBlick(auge, [auge[0] + f[0], auge[1] + f[1], auge[2] + f[2]], o);
-    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, 0.3, 900), blick);
-    vfFlaechenMalen(gl, pv, auge);
+    // v1.7.116: Sichtweite bis zur fernsten Zimmerecke (vorher fest 900: in grossen Zimmern fehlten die fernen Waende,
+    // dort stand in der Spiegelung der blaue Himmel).
+    const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : 900;
+    const pv = vfMal(vfPerspektive(Math.PI / 2, 1, weit > 900 ? 1.0 : 0.3, weit), blick);
+    U.ort = auge;   // v1.7.116: Aufnahmeort fuer die kastenkorrigierte Spiegelung (60m-material.js)
+    VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird
+    try { vfFlaechenMalen(gl, pv, auge); } finally { VF.umwPass = false; }
     vfUltraKiesMalen(gl, pv);
     if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
     else if (VF.baeume && VF.loc) {
