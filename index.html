@@ -4293,9 +4293,6 @@
     background: var(--vf-bg); color: var(--vf-dim); border-left: 2px solid var(--vf-linie); font-size: calc(var(--vf-s) * .62);
     text-transform: uppercase; letter-spacing: .12em; padding: .35em .7em; white-space: nowrap; }
   .vf-kamfrei[hidden] { display: none; }
-  .vf-wip { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom));
-    background: var(--vf-bg); color: var(--vf-dim); font-size: calc(var(--vf-s) * .62); font-weight: 700; text-transform: uppercase;
-    letter-spacing: .12em; padding: .3em .6em; }
   /* v1.3.122: Beruehrungs-Steuerung (Touch) fuer die virtuelle Fahrt. Links lenken, rechts Gas/Bremse -
      oben Gas, unten Bremse. Beide analog wie Stick und Pedal im Cockpit. Erscheint nur auf Touch-
      Geraeten ohne Gamepad (siehe vfTouch in 60d-virtuell.js); ueber den Knopf "Steuerung" oben rechts
@@ -4360,7 +4357,6 @@
     .vf-reifen { grid-template-columns: repeat(2, 2em); gap: 2px .3em; }
     .vf-acc-reifen, .vf-acc-tank { padding: .35em .4em; }
     .vf-acc-tank { min-width: 3.8em; }
-    .vf-wip { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + var(--vf-s) * 9.5); }
   }
   /* v1.1.3: Autobild und Versatz - rechts stehende Autos (P1, P3 ...) nach rechts, links stehende
      nach links geschoben, wie auf einem Startplan. */
@@ -7560,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell aufger&#228;umt (WIP): Neues Men&#252; Optionen &gt; Strecke und Umgebung mit Fahrbahn, Boden, B&#228;umen, Waldpostern, Tageszeit und Himmel; Grafik (Ultra/Quality/Performance, Rauch), Kamera und Anzeigen stehen jetzt unter Optionen &gt; Grafik. Neu dort: &#8222;Mauern an der Strecke&#8220; (ab Werk aus) stellt Betonmauern knapp hinter dem Randstein auf beide Seiten der gebauten Bahn, mit Ansto&#223;en; wo sie auf die Bahn k&#228;me oder Deko steht, bleibt eine L&#252;cke. Deko l&#228;sst sich nicht mehr auf die Fahrbahn stellen: die Pr&#252;fung deckt jetzt den ganzen Grundriss ab, St&#252;cke auf der Bahn (etwa nach einer Strecken&#228;nderung) sind im Editor rot und werden virtuell nicht gebaut. Der Mustang hat statt der Folie eine einfarbige Lackierung (Lackfarbe w&#228;hlbar), die Waldposter reichen bis zum Boden (kein grauer Streifen mehr), und das Schild &#8222;Virtuell WIP&#8220; unten links ist weg.</li>
         <li>Neue Assets (WIP): Der Mustang GT3 (Modell &#8222;Mustang GT3-77&#8220; von toddeppe, Sketchfab, CC BY 4.0) steht als Auto in der virtuellen Garage, mit V8-Klang; Fahrdaten gesch&#228;tzt. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220; gibt es jetzt auch &#8222;Laubb&#228;ume&#8220; (&#8222;Tree Animate&#8220; von RandyGF, CC BY 4.0): drei B&#228;ume, deren Kronen im Wind wiegen, in Performance leichter. Im Deko-Editor neu: &#8222;Stadion&#8220; (Trib&#252;ne von William Prosser, CC BY 4.0) und &#8222;Reifenstapel&#8220; (selbst gebaut nach dem Vorbild von Jack Kelly), beide mit Ansto&#223;en. Quellen stehen in den Credits.</li>
         <li>Neue B&#228;ume (WIP): &#8222;Tree low poly lowpoly&#8220; von 00amza (Sketchfab, CC BY 4.0), zwei Laubb&#228;ume mit Blattkarten. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung hat &#8222;B&#228;ume&#8220; jetzt drei Stufen: Modellb&#228;ume (wie bisher), Low-Poly (diese B&#228;ume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den &#8222;Baum&#8220; zum Setzen auf jedem Boden, mit Stamm zum Ansto&#223;en.</li>
         <li>Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und f&#228;hrt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde f&#252;r Runde nach. F&#252;r diese NPCs ersetzt das die NPC-St&#228;rke; unter Gelb und in der Einf&#252;hrungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs (&#8222;Drivatare&#8220;, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen &gt; Darstellung &gt; Bahn und Umgebung l&#228;sst sich statt der gemalten Bilder ein echtes Waldfoto w&#228;hlen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch w&#228;hrend der Fahrt.</li>
@@ -11592,10 +11589,16 @@
           <b>Virtuell</b>
           <span>Steuerung, Strecke und Regeln, Geist, Ambiente.</span>
         </button>
+        <!-- v1.7.93 BESTELLT: eigenes Untermenue fuer die Strecke (Boden, Baeume, Hintergrund, Tageszeit ...), Grafik in einem anderen. -->
+        <button class="misc-tile subpage-open" data-sub="opt-vstrecke">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40l9-30M42 40l-9-30"/><path d="M24 12v4M24 22v5M24 33v6" stroke="var(--bad)"/><circle cx="38" cy="9" r="3"/></svg>
+          <b>Strecke und Umgebung</b>
+          <span>Fahrbahn, Boden, Bäume, Poster, Mauern, Tageszeit, Himmel.</span>
+        </button>
         <button class="misc-tile subpage-open" data-sub="opt-vdarstellung">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6" stroke="var(--bad)"/></svg>
-          <b>Darstellung</b>
-          <span>Grafik, Fahrbahn, Boden, Tageszeit, Kamera.</span>
+          <b>Grafik</b>
+          <span>Ultra, Quality oder Performance, Rauch, Kamera, Anzeigen.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-heli">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h36M24 12v5"/><path d="M14 24a10 7 0 0 1 10-7h4a8 8 0 0 1 8 8v2a3 3 0 0 1-3 3H19a5 5 0 0 1-5-6z"/><path d="M36 25h8M44 21v8" stroke="var(--bad)"/><path d="M18 30l-2 6M30 30l2 6M12 36h24"/></svg>
@@ -12036,10 +12039,16 @@
       <h2>Virtuell <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-virtuell-inhalt"></div>
     </div>
-    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung) fuer Grafik, Fahrbahn, Boden, Tageszeit und Kamera. -->
+    <!-- v1.7.93 BESTELLT: Strecke und Umgebung (Fahrbahn, Boden, Baeume, Poster, Mauern, Tageszeit, Himmel). -->
+    <div class="card subpage" id="sub-opt-vstrecke">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Strecke und Umgebung <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vstrecke-inhalt"></div>
+    </div>
+    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung). v1.7.93: nur noch Grafik (Stufe, Rauch), Kamera, Anzeigen. -->
     <div class="card subpage" id="sub-opt-vdarstellung">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
-      <h2>Darstellung <span class="wip-tag">WIP</span></h2>
+      <h2>Grafik <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
@@ -18492,7 +18501,6 @@
     "Bahn und Umgebung": "Track and surroundings",
     "Kamera und Auto": "Camera and car",
     "Steuerung, Strecke und Regeln, Geist, Ambiente.": "Controls, track and rules, spirit, ambience.",
-    "Grafik, Fahrbahn, Boden, Tageszeit, Kamera.": "Graphics, road surface, floor, time of day, camera.",
     "Virtuell: Neues Untermenü Optionen > Darstellung (WIP) mit Grafik, Fahrbahn, Boden, Tageszeit und Kamera; Optionen > Virtuell ist in Steuerung, Strecke und Regeln und Ton gegliedert; die Garage behält Auto, Lackfarbe, Strecke, Handling, Reifen und NPCs. Die Fahrbahn wird je Streckenart gewählt: gebaute Bahn ab Werk Carrera-Kunststoff, Törnerringe ab Werk Asphalt. Der Carrera-Kunststoff ist dunkler und glänzender, und die Trapeze des Sensormusters der echten Bahnteile scheinen schwach durch. Touch: Gas/Bremse niedriger, das Lenkfeld ein abgerundetes Rechteck statt eines Kreises, die Sticks des RC Heli etwas größer. Die Karte des virtuellen Tutorials ist klein am oberen Rand und lässt sich mit ▾/▴ auf- und zuklappen. Startseite: kein Tutorial-Knopf mehr (das Tutorial steckt in der FAHREN-Kachel), neuer Slogan „Die offene Simulation für echte und virtuelle Rennen“. Echtes Tutorial: „Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller“ (Text und Stimme).": "Virtual: new sub-menu Options > Appearance (WIP) with graphics, road surface, floor, time of day and camera; Options > Virtual is grouped into controls, track and rules, and sound; the garage keeps car, colour, track, handling, tyres and NPCs. The road surface is chosen per track type: built track defaults to Carrera plastic, Törner rings default to asphalt. The Carrera plastic is darker and glossier, and the trapezoids of the sensor pattern on real track pieces show through faintly. Touch: the throttle/brake bar is shorter, the steering field is a rounded rectangle instead of a circle, the RC heli sticks are a bit larger. The virtual tutorial card sits small at the top edge and expands/collapses with ▾/▴. Start screen: no tutorial button any more (the tutorial is in the DRIVE tile), new slogan \"The open simulation for real and virtual racing\". Real tutorial: \"For the tutorial you need a connected Carrera Hybrid car and a controller\" (text and voice).",
     "Virtuell: Das Lenkfeld auf dem Touchscreen ist niedriger und der Tacho-Block mit Touch-Steuerung kleiner, damit sich beide nicht mehr überschneiden; hochkant ist das untere HUD (Tempo, Gang, Drehzahl) mit Touch-Steuerung ausgeblendet. Ultra: kein Verschwimmen mehr in der TV- und den Randkameras (die Tiefenunschärfe ist aus). Android-App: Die APK ist deutlich kleiner (vorher 112 MB). Die großen vollen Modelle von VW Caravelle, Spider NG1, Porsche 992 GT3 R und VW Käfer sind nicht mehr eingebaut; diese Autos fahren nach einer Neuinstallation mit ihrer leichten Fassung, bis die nächste Aktualisierung in der App die vollen Modelle nachlädt. Im Browser ändert sich nichts.": "Virtual: the touch steering field is lower and the speed block is smaller with touch controls, so the two no longer overlap; in portrait the lower HUD (speed, gear, rpm) is hidden with touch controls. Ultra: no more blur in the TV and trackside cameras (depth of field is off). Android app: the APK is much smaller (was 112 MB). The large full models of the VW Caravelle, Spider NG1, Porsche 992 GT3 R and VW Beetle are no longer built in; after a fresh install these cars drive with their light version until the next in-app update downloads the full models. Nothing changes in the browser.",
     "FAHREN: Neues Bild auf der Startkachel im Modus Virtuell (Startgerade von oben).": "DRIVE: new picture on the start tile in virtual mode (start straight from above).",
@@ -18586,8 +18594,19 @@
     "Reifenstapel": "Tyre wall",
     "Nur auf Rasen (Modellanlage). Modellbäume: Schaumstoff-Bäume in Gruppen neben der Strecke. Low-Poly: Modell „Tree low poly lowpoly“ von 00amza (Sketchfab), CC BY 4.0. Laubbäume: Modell „Tree Animate“ von RandyGF (Sketchfab), CC BY 4.0, drei Bäume, die Kronen wiegen im Wind; kostet am meisten Bildrate. Beide für OmegaSim umgewandelt. Aus: freie Sicht und mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Only on grass (model layout). Model trees: foam trees in groups next to the track. Low poly: model “Tree low poly lowpoly” by 00amza (Sketchfab), CC BY 4.0. Deciduous trees: model “Tree Animate” by RandyGF (Sketchfab), CC BY 4.0, three trees whose crowns sway in the wind; costs the most frame rate. Both converted for OmegaSim. Off: clear view and more frame rate on phones. Applies immediately, even while driving.",
     "Baum": "Tree",
+    "{n} auf der Fahrbahn (rot, wird nicht gebaut)": "{n} on the road (red, not built)",
+    "Strecke und Umgebung": "Track and environment",
+    "Fahrbahn, Boden, Bäume, Poster, Mauern, Tageszeit, Himmel.": "Road surface, floor, trees, posters, walls, time of day, sky.",
+    "Ultra, Quality oder Performance, Rauch, Kamera, Anzeigen.": "Ultra, Quality or Performance, smoke, camera, displays.",
+    "Bildqualität": "Picture quality",
+    "Belag der Bahn": "Road surface",
+    "Rund um die Bahn": "Around the track",
+    "Tageszeit und Wetter": "Time of day and weather",
+    "Mauern an der Strecke": "Walls along the track",
+    "Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.": "Concrete walls just behind the kerb on both sides of the built track, solid to bump into. Where a wall would end up on the track (tight corners, sections close together) or where deco stands, a gap is left. Applies immediately, also while driving.",
     "Neue Bäume (WIP): „Tree low poly lowpoly“ von 00amza (Sketchfab, CC BY 4.0), zwei Laubbäume mit Blattkarten. Unter Optionen > Darstellung > Bahn und Umgebung hat „Bäume“ jetzt drei Stufen: Modellbäume (wie bisher), Low-Poly (diese Bäume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den „Baum“ zum Setzen auf jedem Boden, mit Stamm zum Anstoßen.": "New trees (WIP): “Tree low poly lowpoly” by 00amza (Sketchfab, CC BY 4.0), two deciduous trees with leaf cards. Under Options > Display > Track and surroundings, “Trees” now has three settings: model trees (as before), low poly (these trees in the same places, half as many in Performance) and off; applies immediately. The deco editor has a “Tree” you can place on any floor, with a trunk you can bump into.",
     "Neue Assets (WIP): Der Mustang GT3 (Modell „Mustang GT3-77“ von toddeppe, Sketchfab, CC BY 4.0) steht als Auto in der virtuellen Garage, mit V8-Klang; Fahrdaten geschätzt. Unter Optionen > Darstellung > Bahn und Umgebung > „Bäume“ gibt es jetzt auch „Laubbäume“ („Tree Animate“ von RandyGF, CC BY 4.0): drei Bäume, deren Kronen im Wind wiegen, in Performance leichter. Im Deko-Editor neu: „Stadion“ (Tribüne von William Prosser, CC BY 4.0) und „Reifenstapel“ (selbst gebaut nach dem Vorbild von Jack Kelly), beide mit Anstoßen. Quellen stehen in den Credits.": "New assets (WIP): the Mustang GT3 (model “Mustang GT3-77” by toddeppe, Sketchfab, CC BY 4.0) is in the virtual garage as a car, with a V8 sound; driving data estimated. Under Options > Display > Track and surroundings > “Trees” there are now also “Deciduous trees” (“Tree Animate” by RandyGF, CC BY 4.0): three trees whose crowns sway in the wind, lighter in Performance. New in the deco editor: “Stadium” (grandstand by William Prosser, CC BY 4.0) and “Tyre wall” (home-made after the example by Jack Kelly), both solid to bump into. Sources are listed in the credits.",
+    "Virtuell aufgeräumt (WIP): Neues Menü Optionen > Strecke und Umgebung mit Fahrbahn, Boden, Bäumen, Waldpostern, Tageszeit und Himmel; Grafik (Ultra/Quality/Performance, Rauch), Kamera und Anzeigen stehen jetzt unter Optionen > Grafik. Neu dort: „Mauern an der Strecke“ (ab Werk aus) stellt Betonmauern knapp hinter dem Randstein auf beide Seiten der gebauten Bahn, mit Anstoßen; wo sie auf die Bahn käme oder Deko steht, bleibt eine Lücke. Deko lässt sich nicht mehr auf die Fahrbahn stellen: die Prüfung deckt jetzt den ganzen Grundriss ab, Stücke auf der Bahn (etwa nach einer Streckenänderung) sind im Editor rot und werden virtuell nicht gebaut. Der Mustang hat statt der Folie eine einfarbige Lackierung (Lackfarbe wählbar), die Waldposter reichen bis zum Boden (kein grauer Streifen mehr), und das Schild „Virtuell WIP“ unten links ist weg.": "Virtual tidied up (WIP): new menu Options > Track and environment with road surface, floor, trees, forest posters, time of day and sky; graphics (Ultra/Quality/Performance, smoke), camera and displays are now under Options > Graphics. New there: “Walls along the track” (off by default) puts concrete walls just behind the kerb on both sides of the built track, solid to bump into; where a wall would land on the track or deco stands, a gap is left. Deco can no longer be placed on the road: the check now covers the whole footprint, pieces on the road (for example after a track change) are red in the editor and are not built in virtual. The Mustang has a solid paint job instead of the wrap (paint colour selectable), the forest posters reach down to the floor (no more grey strip), and the “Virtual WIP” label at the bottom left is gone.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21473,6 +21492,16 @@
     "Reifenstapel": "Muro de neumáticos",
     "Nur auf Rasen (Modellanlage). Modellbäume: Schaumstoff-Bäume in Gruppen neben der Strecke. Low-Poly: Modell „Tree low poly lowpoly“ von 00amza (Sketchfab), CC BY 4.0. Laubbäume: Modell „Tree Animate“ von RandyGF (Sketchfab), CC BY 4.0, drei Bäume, die Kronen wiegen im Wind; kostet am meisten Bildrate. Beide für OmegaSim umgewandelt. Aus: freie Sicht und mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Solo sobre césped (maqueta). Árboles de maqueta: árboles de espuma en grupos junto a la pista. Low poly: modelo «Tree low poly lowpoly» de 00amza (Sketchfab), CC BY 4.0. Árboles de hoja caduca: modelo «Tree Animate» de RandyGF (Sketchfab), CC BY 4.0, tres árboles cuyas copas se mecen con el viento; es lo que más cuadros por segundo cuesta. Ambos convertidos para OmegaSim. Apagado: vista libre y más cuadros por segundo en el móvil. Se aplica al instante, también durante la conducción.",
     "Baum": "Árbol",
+    "{n} auf der Fahrbahn (rot, wird nicht gebaut)": "{n} en la calzada (en rojo, no se construye)",
+    "Strecke und Umgebung": "Pista y entorno",
+    "Fahrbahn, Boden, Bäume, Poster, Mauern, Tageszeit, Himmel.": "Calzada, suelo, árboles, pósteres, muros, hora del día, cielo.",
+    "Ultra, Quality oder Performance, Rauch, Kamera, Anzeigen.": "Ultra, Quality o Performance, humo, cámara, indicadores.",
+    "Bildqualität": "Calidad de imagen",
+    "Belag der Bahn": "Superficie de la pista",
+    "Rund um die Bahn": "Alrededor de la pista",
+    "Tageszeit und Wetter": "Hora del día y tiempo",
+    "Mauern an der Strecke": "Muros junto a la pista",
+    "Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.": "Muros de hormigón justo detrás del bordillo a ambos lados de la pista construida, con choque. Donde el muro caería sobre la pista (curvas cerradas, tramos cercanos) o donde hay decoración, queda un hueco. Se aplica al instante, también durante la conducción.",
     "Waldposter": "Pósteres de bosque",
     "Gemalt": "Pintados",
     "Foto: Birken (Maine)": "Foto: abedules (Maine)",
@@ -21547,7 +21576,6 @@
     "Bahn und Umgebung": "Pista y entorno",
     "Kamera und Auto": "Cámara y coche",
     "Steuerung, Strecke und Regeln, Geist, Ambiente.": "Controles, pista y reglas, espíritu, ambiente.",
-    "Grafik, Fahrbahn, Boden, Tageszeit, Kamera.": "Gráficos, superficie, suelo, hora del día, cámara.",
     "Einklappen": "Contraer",
     "Ausklappen": "Desplegar",
     "Rasen (klassisch)": "Césped (clásico)",
@@ -23742,7 +23770,7 @@
       const p = $('sub-' + key);
       if (p) { p.classList.add('on'); if (p.closest('.tabpage.active')) kWischen(p, 1); }
       // v1.6.41: Optionen > Virtuell / RC Heli werden beim Oeffnen aus den Zeilen der virtuellen Fahrt gebaut.
-      if ((key === 'opt-virtuell' || key === 'opt-vdarstellung' || key === 'opt-heli') && typeof vfOptionenSeite === 'function') vfOptionenSeite(key);
+      if ((key === 'opt-virtuell' || key === 'opt-vdarstellung' || key === 'opt-vstrecke' || key === 'opt-heli') && typeof vfOptionenSeite === 'function') vfOptionenSeite(key);
     }
     // Die Linienvorschau auf der Ghost-Seite wird erst hier gezeichnet. Sie kostet rund
     // 94 ms; sie beim Laden oder bei jedem Streckenklick mitzurechnen waere Aufwand fuer
@@ -44701,6 +44729,21 @@
   // Stile, deren Baeume aus Modelldateien kommen (gezeichnet von vfKbaumMalen).
   function vfBaumDatei(stil) { return stil === 'lowpoly' || stil === 'laub'; }
   // Waehrend der Fahrt sofort (und beim Start): Baeume der Szene nach dem Stil neu; die Grasbueschel bleiben.
+  // v1.7.93: Mauern an der Strecke (vfAutoMauernBauen, 60k-deko.js) bauen oder entfernen - beim Start und sofort beim Umschalten
+  // in den Optionen. Ihre Stosskaesten haengen hinter denen der Deko (VF.autoMauerKasten merkt sie zum Entfernen).
+  function vfAutoMauernSetzen(gl, tiles, seite) {
+    if (VF.autoMauerKasten) { const weg = new Set(VF.autoMauerKasten); VF.dekoKasten = (VF.dekoKasten || []).filter((k) => !weg.has(k)); }
+    if (VF.autoMauer && gl) { try { gl.deleteBuffer(VF.autoMauer.b); } catch (e) { /* egal */ } }
+    VF.autoMauer = null; VF.autoMauerKasten = null;
+    if (!gl || !tiles || (tiles[0] && tiles[0].frei) || VF.ar || VF.marker || typeof vfAutoMauernAn !== 'function' || !vfAutoMauernAn()) return;
+    try {
+      const AM = vfAutoMauernBauen(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null, vfHalbW(), VF.dekoKasten || [], seite);
+      if (!AM) return;
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(AM.daten), gl.STATIC_DRAW);
+      VF.autoMauer = { b, n: AM.daten.length / 6 }; VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten);
+    } catch (e) { VF.autoMauer = null; VF.autoMauerKasten = null; log('Mauern: ' + e.message, 'warn'); }
+  }
+  function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); }
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
@@ -45939,7 +45982,9 @@
           }
         }
         const leiste = (x, y, z) => vfWandEcke(eckAbst(x, z));
-        quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2, (x, y, z) => leiste(x, y, z) * (y < cm ? 0.82 : 1));   // Sockelleiste
+        // v1.7.93 GEMELDET: "There is this grey bar below the photo wall" - die helle Sockelleiste vor den Waldpostern. Auf Rasen
+        // (Modellanlage) keine Sockelleiste; die Poster reichen bis zum Boden (VF_POSTER.unten = 0).
+        if (!K.poster) quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2, (x, y, z) => leiste(x, y, z) * (y < cm ? 0.82 : 1));   // Sockelleiste
         quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8, leiste);                                       // Deckenleiste
         // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand. Glas: Himmel draussen, oben blauer, unten heller.
         const F = VF_FENSTER, glas = (x, y) => { const f = Math.max(0, Math.min(1, (y / cm - F.unten) / (F.oben - F.unten))); return [0.90 - 0.16 * f, 0.94 - 0.10 * f, 0.97 - 0.02 * f]; };
@@ -45978,7 +46023,7 @@
   // Wie der Hintergrund einer Modellbahn: an jeder Wand Poster mit Waldfotos (240 x 140 cm, 1,5 cm Fuge dazwischen), unten
   // eine Wiese, die an den Rasen anschliesst. Die "Fotos" malt vfPosterTexturDaten einmal je Sitzung (vier Motive in einem
   // Atlas, Performance in halber Aufloesung). Gezeichnet mit dem Flaechenprogramm (Textur mal Eckfarbe), ein Aufruf.
-  const VF_POSTER = { breiteCm: 240, unten: 4, oben: 144, luecke: 1.5, ein: 0.5 };
+  const VF_POSTER = { breiteCm: 240, unten: 0, oben: 148, luecke: 1.5, ein: 0.5 };   // v1.7.93: unten 4 -> 0 (bis zum Boden)
   function vfPosterGeometrie(pts, art, foto) {
     const K = vfRaumKasten(pts, art), a = [];
     if (!K.poster) return a;
@@ -50737,6 +50782,13 @@
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)
+    // v1.7.93: Mauern an der Strecke (eigener Puffer, beidseitig gezeichnet).
+    if (VF.autoMauer) {
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      zeichne(VF.autoMauer, VF_EINS);
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
     // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
     if (VF.deko) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
@@ -52668,7 +52720,7 @@
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
       + vfKnopfLeisteHtml()
       + '<span class="vf-kamfrei" hidden data-i18n-skip>' + t('Kamera frei') + ' · R3 / V: ' + t('Standard') + ' <span class="wip-tag">WIP</span></span>'
-      + '<span class="vf-wip">' + t('Virtuell') + ' <span class="wip-tag">WIP</span></span>'
+      // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
       + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Lenken') + '</span></div>'
       + '<div class="vf-touch-gas"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-gas-oben">' + t('Gas') + '</span><span class="vf-touch-hinweis vf-touch-gas-unten">' + t('Bremse') + '</span></div>'
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
@@ -52804,6 +52856,10 @@
           VF.kbaumDeko = D.baeume || []; }   // v1.7.88: Baeume aus dem Deko-Editor (v1.7.90: auch Stadion und Reifenstapel)
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
+    // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track" (gebaute Strecken; die
+    // Rollrennstrecken haben ihre eigene Boxenmauer). Eigener Puffer, Stosskaesten zu denen der Deko.
+    VF.autoMauer = null; VF.autoMauerKasten = null;
+    vfAutoMauernSetzen(gl, tiles, VF_BOX_SEITE);
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
@@ -53066,11 +53122,18 @@
   const VF_OPT_FAHRT_GRUPPEN = [['Steuerung', ['Schaltung', 'Lenkkurve', 'Totzone Neigen', 'Drift-Gyro']],
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
-  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Waldposter', 'Tageszeit', 'Himmel']],
+  // v1.7.93 BESTELLT: "Create a sub-menu for virtual driving where all the track settings (floor, tree type, background, time of
+  // day, etc.) are stored. Graphics should be in another menu (ultra/performance, smoke)." Optionen > Strecke und Umgebung
+  // (opt-vstrecke): Fahrbahn, Boden, Baeume, Waldposter, Mauern, Tageszeit, Himmel. Optionen > Grafik (weiter opt-vdarstellung):
+  // Grafik (Ultra/Quality/Performance), Rauch, Kamera und Auto, Anzeigen.
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
+  const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
+    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke']],
+    ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
+  const VF_OPT_STRECKE = VF_OPT_STRECKE_GRUPPEN.flatMap((g) => g[1]);
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
@@ -53097,16 +53160,19 @@
     const tmp = document.createElement('div');
     vfGarageOptionen(tmp, { heliImmer: true });
     host.innerHTML = '';
-    // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung.
+    // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung. v1.7.93: zu Strecke und Umgebung und zu Grafik.
     if (key === 'opt-virtuell') {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'vf-opt-weiter';
-      b.textContent = t('Darstellung') + ' ▸';
-      b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vdarstellung'); else if (typeof showSubpage === 'function') showSubpage('opt-vdarstellung'); });
-      host.appendChild(b);
+      for (const [ziel, name] of [['opt-vstrecke', 'Strecke und Umgebung'], ['opt-vdarstellung', 'Grafik']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-opt-weiter';
+        b.dataset.ziel = ziel;
+        b.textContent = t(name) + ' ▸';
+        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', ziel); else if (typeof showSubpage === 'function') showSubpage(ziel); });
+        host.appendChild(b);
+      }
     }
-    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
+    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : key === 'opt-vstrecke' ? VF_OPT_STRECKE_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
     for (const [kopf, liste] of gruppen) {
       const zeilen = vfZeilenWahl(tmp, liste).sort((a, b) => liste.map((x) => t(x)).indexOf(vfZeileTitel(a)) - liste.map((x) => t(x)).indexOf(vfZeileTitel(b)));
       if (!zeilen.length) continue;
@@ -53118,6 +53184,7 @@
   function vfGarageNeu() {
     if (vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
     else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
+    else if (vfOptionenSeiteOffen('opt-vstrecke')) vfOptionenSeite('opt-vstrecke');
     else if (vfOptionenSeiteOffen('opt-heli')) vfOptionenSeite('opt-heli');
     else if (vfGarageSeiteOffen()) vfGarageSeite();
     else renderGarage();
@@ -53135,7 +53202,7 @@
     // v1.7.78 BESTELLT: "Bestzeiten aus der virtuellen Garage rausnehmen, dafuer NPC-Zahl und Tageszeit und Wetter einfuegen" -
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
     const auchGarage = ['Tageszeit', 'Himmel'];
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -53256,6 +53323,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfPoster = '1';
+      rechts.appendChild(z);
+    }
+    // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track".
+    {
+      const an = vfAutoMauernAn();
+      const wahl = () => { try { localStorage.setItem(VF_MAUERN_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Mauern an der Strecke'), t(an ? 'An' : 'Aus'), wahl, wahl);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.') + '</small>');
+      z.dataset.vfMauern = '1';
       rechts.appendChild(z);
     }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
@@ -53785,7 +53862,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.deko = null; VF.autoMauer = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
@@ -56524,17 +56601,35 @@
       return { ecken: e, kol: !!K.kol, c: K.c, x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, hoch: K.y0 + K.sy };
     });
   }
+  // Kleinster Abstand des Punkts (qx, qy) zur Mittellinie pts (Strecken zwischen den Punkten, nicht nur die Punkte).
+  function dekoAbstBahn(qx, qy, pts) {
+    let best = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1 < pts.length ? i + 1 : i];
+      const ux = b.x - a.x, uy = b.y - a.y, l2 = ux * ux + uy * uy;
+      const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((qx - a.x) * ux + (qy - a.y) * uy) / l2)) : 0;
+      const dx = a.x + ux * t - qx, dy = a.y + uy * t - qy, d2 = dx * dx + dy * dy;
+      if (d2 < best) best = d2;
+    }
+    return Math.sqrt(best);
+  }
   // Steht ein Stueck auf Fahrbahn oder Randstein? (Ampel: nur ihre Pfosten zaehlen.)
+  // v1.7.93 BESTELLT: "Make sure deko/props cannot be placed on the track". Vorher wurden nur Mitte und Rand jedes Kastens mit den
+  // Punkten der Mittellinie verglichen - bei langen geraden Teilen liegen die Punkte weit auseinander, und ein Kasten konnte
+  // dazwischen auf die Fahrbahn ragen. Jetzt: ein Raster ueber den ganzen Grundriss (alle 2 Einheiten, Rand eingeschlossen)
+  // gegen die Strecken zwischen den Punkten.
   function dekoAufBahn(d, pts, halb, kerb) {
-    const grenze = halb + kerb + 0.6, g2 = grenze * grenze;
+    const grenze = halb + kerb + 0.6;
     for (const K of dekoGrundriss(d, pts, halb)) {
       if (d.art === 'ampel' && !K.kol) continue;
-      const e = K.ecken, proben = [[K.x, K.y]];
-      for (let i = 0; i < 4; i++) {
-        const a = e[i], b = e[(i + 1) % 4], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
-        for (let s = 0; s < n; s++) proben.push([a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n]);
+      const e = K.ecken, nu = Math.max(1, Math.ceil(K.B / 2)), nv = Math.max(1, Math.ceil(K.L / 2));
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+        // bilinear zwischen den vier Ecken (Reihenfolge wie dekoGrundriss: [-1,-1], [1,-1], [1,1], [-1,1])
+        const u = i / nu, v = j / nv;
+        const qx = (e[0][0] * (1 - u) + e[1][0] * u) * (1 - v) + (e[3][0] * (1 - u) + e[2][0] * u) * v;
+        const qy = (e[0][1] * (1 - u) + e[1][1] * u) * (1 - v) + (e[3][1] * (1 - u) + e[2][1] * u) * v;
+        if (dekoAbstBahn(qx, qy, pts) < grenze) return true;
       }
-      for (const q of proben) for (const p of pts) { const dx = p.x - q[0], dy = p.y - q[1]; if (dx * dx + dy * dy < g2) return true; }
     }
     return false;
   }
@@ -56569,10 +56664,13 @@
     const g = trackEditorGeo, halb = dekoHalb(), sel = dekoModus ? dekoModus.sel : -1;
     let h = '<g class="tp-deko" transform="translate(' + g.ox.toFixed(2) + ' ' + g.oy.toFixed(2) + ')">';
     liste.forEach((d, i) => {
-      const fb = DEKO_ARTEN[d.art].farbe;
+      // v1.7.93: Stuecke, die (nach einer Aenderung der Strecke) auf der Fahrbahn liegen, rot gestrichelt - sie werden in der
+      // virtuellen Fahrt nicht gebaut (vfDekoBauen).
+      const auf = dekoAufBahn(d, pts, halb, TRACK_KERB_W);
+      const fb = auf ? '#e0463c' : DEKO_ARTEN[d.art].farbe;
       for (const K of dekoGrundriss(d, pts, halb)) {
         const pkt = K.ecken.map((e) => e[0].toFixed(1) + ',' + e[1].toFixed(1)).join(' ');
-        h += '<polygon points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : 0.4) + '"/>';
+        h += '<polygon' + (auf ? ' class="tp-deko-aufbahn"' : '') + ' points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (auf ? 0.35 : K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : auf ? '#e0463c' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : auf ? 0.8 : 0.4) + '"' + (auf ? ' stroke-dasharray="1.5 1"' : '') + '/>';
       }
     });
     // Richtung: Pfeil von der Mitte zur Vorderseite (weiss auf dunklem Rand), bei der Mauer eine Linie in Laengsrichtung.
@@ -56607,7 +56705,10 @@
     const z = $('track-deko-info');
     if (z) {
       const n = dekoListe(currentTrackTiles).length;
-      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n);
+      const pts = dekoPts(), halb = dekoHalb();
+      const auf = pts ? dekoListe(currentTrackTiles).filter((d) => dekoAufBahn(d, pts, halb, TRACK_KERB_W)).length : 0;
+      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n)
+        + (auf ? ' ' + t('{n} auf der Fahrbahn (rot, wird nicht gebaut)').replace('{n}', auf) : '');
     }
   }
   function dekoStart() {
@@ -56724,9 +56825,13 @@
       flaeche([ecke(-1, y0, -1), ecke(-1, y0, 1), ecke(-1, y1, 1), ecke(-1, y1, -1)], s(0.7));
       flaeche([ecke(1, y0, -1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(1, y1, -1)], s(0.92));
     };
+    const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
     for (const d of liste) {
       const o = dekoOrt(d, pts);
       if (!o) continue;
+      // v1.7.93 BESTELLT: "Make sure deko/props cannot be placed on the track" - auch alte oder nach einer Streckenaenderung
+      // verrutschte Stuecke: was in der virtuellen Strecke auf Fahrbahn oder Randstein laege, wird nicht gebaut.
+      if (dekoAufBahn(d, pts, halb, kerb)) continue;
       const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
       let rad = 0;
       for (const K of DEKO_ARTEN[d.art].kaesten(halb)) {
@@ -56862,6 +56967,81 @@
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     vfTzSetzen(gl, L);
+  }
+
+  // ---- Mauern an der Strecke (v1.7.93) ----
+  // BESTELLT: "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen > Strecke und
+  // Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Betonmauer knapp hinter dem Randstein mit, im Aussehen
+  // wie die Mauer des Deko-Editors (grau, oben rot-weiss alle 4 Einheiten), mit Stosskaesten wie die Deko (vfDekoStoss).
+  // Ausgelassen wird, wo die Mauer auf eine andere Stelle der Bahn kaeme (enge Innenkurven, nahe Geraden, Kreuzungen) und
+  // wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen (Boxenseite).
+  const VF_MAUERN_STORE = 'omegasim-vf-mauern';
+  const VF_AUTOMAUER = { abstand: 0.8, dick: 1.0, hoch: 2.0, band: 0.3, takt: 4, grau: [0.72, 0.72, 0.7], rot: [0.85, 0.12, 0.12], weiss: [0.95, 0.95, 0.95] };
+  function vfAutoMauernAn() { try { return localStorage.getItem(VF_MAUERN_STORE) === 'an'; } catch (e) { return false; } }
+  // pts/nrm: Mittellinie und Normalen der Fahrt, bucht: Buchttiefe je Punkt (oder null), halb: halbe Fahrbahnbreite,
+  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1). Liefert { daten (x y z r g b), kasten } oder null.
+  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite) {
+    const n = pts.length;
+    if (n < 4) return null;
+    const M = VF_AUTOMAUER, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    const innen0 = halb + kerb + M.abstand, grenze = halb + kerb + 0.5;
+    const a = [], kasten = [];
+    const vier = (q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    const deckel = (q0, q1) => vier([[q0[0], 0, q0[1]], [q1[0], 0, q1[1]], [q1[0], M.hoch, q1[1]], [q0[0], M.hoch, q0[1]]], M.grau, 0.9);
+    // Liegt (x, y) in einem Deko-Kasten (mit Rand)?
+    const inDeko = (x, y) => (frei || []).some((k) => {
+      if (Math.abs(x - k.x) > k.r + 1.5 || Math.abs(y - k.y) > k.r + 1.5) return false;
+      const r = k.h * Math.PI / 180, dx = x - k.x, dy = y - k.y;
+      const l = dx * Math.sin(r) - dy * Math.cos(r), q = dx * Math.cos(r) + dy * Math.sin(r);
+      return Math.abs(l) < k.L / 2 + 1.0 && Math.abs(q) < k.B / 2 + 1.0;
+    });
+    for (const sg of [1, -1]) {
+      // Innen- und Aussenkante je Punkt; gueltig, wenn keine andere Stelle der Bahn naeher ist als Fahrbahn + Randstein.
+      const I = [], O = [], ok = [];
+      for (let i = 0; i < n; i++) {
+        const tief = (bucht && sg === boxSeite) ? (bucht[i] || 0) : 0, d = innen0 + tief;
+        const ex = nrm[i].x * sg, ey = nrm[i].y * sg;
+        I.push([pts[i].x + ex * d, pts[i].y + ey * d]);
+        O.push([pts[i].x + ex * (d + M.dick), pts[i].y + ey * (d + M.dick)]);
+        const mx = pts[i].x + ex * (d + M.dick / 2), my = pts[i].y + ey * (d + M.dick / 2);
+        ok.push(dekoAbstBahn(I[i][0], I[i][1], pts) >= grenze && dekoAbstBahn(mx, my, pts) >= grenze && !inDeko(mx, my));
+      }
+      let lauf = 0, offen = false;
+      for (let i = 0; i + 1 < n; i++) {
+        const i1 = i + 1;
+        let gut = ok[i] && ok[i1];
+        if (gut) {
+          // Abschnitt selbst pruefen (Mitte), und nicht rueckwaerts laufen (ueberschlagene Innenkante).
+          const mx = (I[i][0] + I[i1][0]) / 2, my = (I[i][1] + I[i1][1]) / 2;
+          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y;
+          const ux = I[i1][0] - I[i][0], uy = I[i1][1] - I[i][1];
+          gut = dekoAbstBahn(mx, my, pts) >= grenze && ux * tx + uy * ty > 0 && Math.hypot(ux, uy) < 4 * (Math.hypot(tx, ty) + 1);
+        }
+        if (!gut) { if (offen) deckel(I[i], O[i]); offen = false; continue; }
+        if (!offen) { deckel(I[i], O[i]); offen = true; }
+        // In Stuecke zu je M.takt (Laenge an der Innenkante) teilen, Farbe des Bands wechselt je Stueck.
+        const lI = Math.hypot(I[i1][0] - I[i][0], I[i1][1] - I[i][1]);
+        const L = (P, t) => [P[i][0] + (P[i1][0] - P[i][0]) * t, P[i][1] + (P[i1][1] - P[i][1]) * t];
+        let t0 = 0;
+        while (t0 < 1 - 1e-6) {
+          const rest = M.takt - (lauf % M.takt), t1 = lI > 1e-6 ? Math.min(1, t0 + rest / lI) : 1;
+          const a0 = L(I, t0), a1 = L(I, t1), b0 = L(O, t0), b1 = L(O, t1);
+          const band = Math.floor(lauf / M.takt + 1e-6) % 2 ? M.weiss : M.rot, y = M.hoch - M.band, H = M.hoch;
+          vier([[a0[0], 0, a0[1]], [a1[0], 0, a1[1]], [a1[0], y, a1[1]], [a0[0], y, a0[1]]], M.grau, 0.86);
+          vier([[a0[0], y, a0[1]], [a1[0], y, a1[1]], [a1[0], H, a1[1]], [a0[0], H, a0[1]]], band, 0.92);
+          vier([[b0[0], 0, b0[1]], [b1[0], 0, b1[1]], [b1[0], y, b1[1]], [b0[0], y, b0[1]]], M.grau, 0.74);
+          vier([[b0[0], y, b0[1]], [b1[0], y, b1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 0.8);
+          vier([[a0[0], H, a0[1]], [a1[0], H, a1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 1.0);
+          // Stosskasten: Mitte des Stuecks, laengs entlang der Mauer.
+          const cx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4, cy = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
+          const dx = (a1[0] + b1[0] - a0[0] - b0[0]) / 2, dy = (a1[1] + b1[1] - a0[1] - b0[1]) / 2, l = Math.hypot(dx, dy);
+          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: M.dick, r: l / 2 + M.dick });
+          lauf += (t1 - t0) * lI; t0 = t1;
+        }
+      }
+      if (offen) deckel(I[n - 1], O[n - 1]);
+    }
+    return a.length ? { daten: a, kasten } : null;
   }
 
   // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----
@@ -119608,16 +119788,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     vfOptionenSeite('opt-vdarstellung');
     const titel = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
     const d = titel('opt-vdarstellung-inhalt');
-    for (const x of ['Grafik', 'Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (d.indexOf(t(x)) < 0) f.push('Darstellung ohne ' + x);
-    // v1.7.68: vierte Gruppe "Anzeigen" (Groesse der Anzeigen).
-    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 4) f.push('Darstellung ohne Gruppen');
+    // v1.7.93: Darstellung heisst Grafik (Stufe, Rauch, Kamera, Anzeigen); Fahrbahn, Boden, Tageszeit in Strecke und Umgebung.
+    for (const x of ['Grafik', 'Rauch-Auflösung']) if (d.indexOf(t(x)) < 0) f.push('Grafik ohne ' + x);
+    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 3) f.push('Grafik ohne Gruppen');
+    vfOptionenSeite('opt-vstrecke');
+    const sU = titel('opt-vstrecke-inhalt');
+    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (sU.indexOf(t(x)) < 0) f.push('Strecke und Umgebung ohne ' + x);
     vfOptionenSeite('opt-virtuell');
     const v = titel('opt-virtuell-inhalt');
     if (v.indexOf(t('Grafik')) >= 0 || v.indexOf(t('Boden')) >= 0) f.push('Grafik/Boden noch unter Virtuell');
     if (v.indexOf(t('Schaltung')) < 0 || !$('opt-virtuell-inhalt').querySelector('.vf-opt-weiter')) f.push('Virtuell unvollstaendig');
     const g = document.createElement('div');
     vfGarageOptionen(g);
-    vfZeilenWahl(g, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
+    vfZeilenWahl(g, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI)).forEach((z) => z.remove());
     const gt = [...g.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
     for (const x of ['Auto', 'Handling', 'NPCs', 'Strecke']) if (gt.indexOf(t(x)) < 0) f.push('Garage ohne ' + x);
     for (const x of ['Boden', 'Grafik']) if (gt.indexOf(t(x)) >= 0) f.push('Garage noch mit ' + x);
@@ -119626,7 +119809,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
     const h = css.find((r) => r.selectorText === '.vf-touch-heli');
     if (!h || h.style.width.indexOf('240px') < 0) f.push('Heli-Stick ' + (h && h.style.width));
-    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Darstellung', 'Strecke und Regeln', 'Bahn und Umgebung', 'Kamera und Auto']) {
+    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Strecke und Umgebung', 'Strecke und Regeln', 'Rund um die Bahn', 'Kamera und Auto']) {
       if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Darstellung, Virtuell und Garage getrennt; Kunststoff/Asphalt je Streckenart' };
@@ -120122,13 +120305,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const ao = ampel && dekoOrt(ampel, pts);
       if (!ampel || Math.hypot(ao.x - p.x, ao.y - p.y) > 3 || dekoAufBahn(ampel, pts, halb, kerb)) f.push('Ampel ' + JSON.stringify(ampel));
       // 3. Tribuene links der Bahn schaut zur Bahn (180 Grad), rechts ohne Drehung.
-      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 30, p.y - n.y * 30, pts);
+      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 45, p.y - n.y * 45, pts);   // v1.7.93: 30 ragte in der Kurve auf den Randstein
       if (!links || !rechts || links.w !== 180 || rechts.w !== 0) f.push('Tribuene Blickrichtung ' + (links && links.w) + '/' + (rechts && rechts.w));
       // 4. Speichern je Strecke, 3D-Bau mit Stosskaesten (Mauer 1, Ampel 2 Pfosten, Tribuene 1).
       dekoSpeichern(tiles, [mauer, ampel, rechts]);
       if (dekoListe(tiles).length !== 3) f.push('gespeichert: ' + dekoListe(tiles).length);
       const D = vfDekoBauen(tiles);
-      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts'));
+      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts') + ' auf Bahn ' + [mauer, ampel, rechts].map((d) => dekoAufBahn(d, pts, halb, kerb)).join('/') + ' ' + JSON.stringify(rechts));
       // 5. Frontal gegen die Mauer: Auto ragt 1 Einheit hinein, faehrt auf sie zu -> stark gebremst, herausgeschoben.
       if (D) {
         const w = D.kasten.find((k) => k.L > 15);
@@ -120226,7 +120409,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const bn = vfTzMitHimmel(nacht, 'bewoelkt');
       if (!(bn.horizont[0] < 0.2)) f.push('bewoelkte Nacht zu hell: ' + bn.horizont[0].toFixed(2));
       vfHimmelSetzen('bewoelkt'); if (vfHimmelArt() !== 'bewoelkt') f.push('Speichern');
-      if (VF_OPT_DARSTELLUNG.indexOf('Himmel') < 0) f.push('Himmel nicht in Darstellung');
+      if (VF_OPT_STRECKE.indexOf('Himmel') < 0) f.push('Himmel nicht in Strecke und Umgebung');   // v1.7.93: Menue Strecke und Umgebung
       const box = document.createElement('div'); vfGarageOptionen(box);
       const z = [...box.querySelectorAll('.gk-zeile')].find((x) => vfZeileTitel(x) === t('Himmel'));
       if (!z || z.querySelector('b').textContent !== t('Bewölkt')) f.push('Zeile Himmel');
@@ -120351,8 +120534,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         zNeu().querySelector('[data-d="1"]').click(); if (vfBaumStil() !== 'laub') f.push('Knopf: nicht Laubbaeume');
         zNeu().querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus');
       }
-      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((x) => x[0] === 'Bahn und Umgebung');
-      if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Bahn und Umgebung');
+      const g = VF_OPT_STRECKE_GRUPPEN.find((x) => x[0] === 'Rund um die Bahn');   // v1.7.93: Strecke und Umgebung
+      if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Rund um die Bahn');
       if (String(vfBild).indexOf('vfBaeumeAn()') < 0 && String(virtuellStarten).indexOf('vfBaeumeAn()') < 0) {
         // Aufbau steckt in einer inneren Funktion: dann im ganzen Modul suchen.
         if (typeof vfBaeumeUmschalten !== 'function') f.push('kein Umschalten');
@@ -120416,8 +120599,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (h && h.querySelector('[data-vf-poster]')) f.push('Waldposter steht in der Garage');
       const box = document.createElement('div'); vfGarageOptionen(box);
       if (!box.querySelector('[data-vf-poster]')) f.push('keine Waldposter-Zeile');
-      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((q) => q[0] === 'Bahn und Umgebung');
-      if (!g || g[1].indexOf('Waldposter') < 0) f.push('Waldposter nicht in Bahn und Umgebung');
+      const g = VF_OPT_STRECKE_GRUPPEN.find((q) => q[0] === 'Rund um die Bahn');   // v1.7.93: Strecke und Umgebung
+      if (!g || g[1].indexOf('Waldposter') < 0) f.push('Waldposter nicht in Rund um die Bahn');
       // 4. Foto-Poster: ganze Bildflaeche je Poster, Foto laedt (1024 x 512, unten gruen, Alpha 0).
       const C = trackCenterline(codeToTrack('SG4R4G4').tiles), ra = vfBodenArt('rasen');
       const Pg = vfPosterGeometrie(C, ra, false), Pf = vfPosterGeometrie(C, ra, true);
@@ -120444,6 +120627,90 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
+  stAdd('Virtuell v1.7.93: Mustang einfarbig, Poster bis zum Boden, ohne WIP-Schild, Deko nicht auf der Bahn, Mauern an der Strecke, Menue Strecke und Umgebung', async () => {
+    const f = [];
+    const merk = { d: localStorage.getItem(DEKO_STORE), m: localStorage.getItem(VF_MAUERN_STORE) };
+    try {
+      // 1. Mustang: Karosserie einfarbig (Lack, neutral fuer die Lackfarbe), keine Lackierungsliste, alte Folie weg.
+      const A = await (await fetch('img/autos/mustanggt3/auto.json', { cache: 'no-store' })).json();
+      const body = A.teile.filter((T) => T.rolle === 'karosserie');
+      if (!body.some((T) => T.tex === 'mustanggt3_lack.jpg')) f.push('Karosserie nicht einfarbig');
+      if (A.teile.some((T) => /mustanggt3_body/.test(T.tex))) f.push('alte Folie noch benutzt');
+      if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).length) f.push('livree ' + JSON.stringify(A.livree));
+      for (const d of ['mustanggt3_lack.jpg', 'mustanggt3_lack_neutral.jpg', 'mustanggt3_carbon.jpg']) { const r = await fetch('img/autos/mustanggt3/' + d, { cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); }
+      // 2. Poster reichen bis zum Boden; auf Rasen keine Sockelleiste davor.
+      if (VF_POSTER.unten !== 0) f.push('Poster unten ' + VF_POSTER.unten);
+      if (String(vfWaendeBauen).indexOf('K.poster') < 0) f.push('Sockelleiste nicht abhaengig vom Poster');
+      // 3. Kein WIP-Schild links unten.
+      if (document.querySelector('.vf-wip')) f.push('Schild .vf-wip im Dokument');
+      // 4. Deko auf der Bahn: Mauer quer ueber die Fahrbahn wird nicht gebaut und im Editor rot markiert; daneben schon.
+      const tiles = codeToTrack('SG4R4G4').tiles, pts = trackGeschlossen(trackCenterline(tiles)), halb = vfHalbW();
+      const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+      const auf = { art: 'mauer', k: 1, a: 0, b: 0, w: 90 }, weg = { art: 'mauer', k: 1, a: 0, b: halb + kerb + 8, w: 0 };
+      if (!dekoAufBahn(auf, pts, halb, kerb)) f.push('Mauer quer ueber die Bahn nicht erkannt');
+      if (dekoAufBahn(weg, pts, halb, kerb)) f.push('Mauer neben der Bahn als auf der Bahn erkannt');
+      // Lange Gerade: Punkte liegen weit auseinander - ein schmaler Kasten zwischen zwei Punkten muss trotzdem auffallen.
+      if (dekoAbstBahn(pts[0].x, pts[0].y, pts) > 1e-6) f.push('Abstand auf der Mittellinie nicht 0');
+      const alle = dekoAlle();
+      alle[dekoSchluessel(tiles)] = [auf, weg];
+      localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
+      const DB = vfDekoBauen(tiles);
+      if (!DB || DB.orte.length !== 1) f.push('Deko gebaut: ' + (DB ? DB.orte.length : 0) + ' statt 1');
+      // 5. Mauern an der Strecke: ab Werk aus; gebaut beidseitig ausserhalb des Randsteins, mit Stosskaesten.
+      localStorage.removeItem(VF_MAUERN_STORE);
+      if (vfAutoMauernAn()) f.push('Mauern ab Werk an');
+      const P = trackGeschlossen(trackCenterline(tiles)), N = trackNormals(P);
+      const M = vfAutoMauernBauen(P, N, null, halb, [], -1);
+      if (!M || !M.kasten.length) f.push('keine Mauern gebaut');
+      else {
+        let zuNah = 0, links = 0, rechts = 0;
+        for (const k of M.kasten) {
+          const ab = dekoAbstBahn(k.x, k.y, P);
+          if (ab < halb + kerb + 0.5) zuNah++;
+          // Seite: Vorzeichen gegen die Normale des naechsten Punkts
+          let bi = 0, bd = Infinity; P.forEach((q, i) => { const d2 = (q.x - k.x) ** 2 + (q.y - k.y) ** 2; if (d2 < bd) { bd = d2; bi = i; } });
+          if ((k.x - P[bi].x) * N[bi].x + (k.y - P[bi].y) * N[bi].y > 0) links++; else rechts++;
+        }
+        if (zuNah) f.push(zuNah + ' Mauerstuecke zu nah an der Bahn');
+        if (!links || !rechts) f.push('Mauern nur auf einer Seite (' + links + '/' + rechts + ')');
+        if (M.daten.length % 36) f.push('Dreiecke unvollstaendig');
+      }
+      // Deko-Kasten bleibt frei
+      const frei = [{ x: P[3].x + N[3].x * (halb + kerb + 1.3), y: P[3].y + N[3].y * (halb + kerb + 1.3), h: 0, L: 10, B: 10, r: 8 }];
+      const M2 = vfAutoMauernBauen(P, N, null, halb, frei, -1);
+      if (M2 && M2.kasten.some((k) => Math.abs(k.x - frei[0].x) < 4 && Math.abs(k.y - frei[0].y) < 4)) f.push('Mauer durch Deko');
+      // Zeile in Strecke und Umgebung, schaltet um.
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = box.querySelector('[data-vf-mauern]');
+      if (!z) f.push('keine Zeile Mauern');
+      else { z.querySelector('[data-d="1"]').click(); if (!vfAutoMauernAn()) f.push('Zeile schaltet nicht ein'); }
+      // 6. Menues: Strecke und Umgebung (Boden, Baeume, Poster, Mauern, Tageszeit, Himmel) und Grafik (Stufe, Rauch).
+      if (!document.querySelector('.misc-tile[data-sub="opt-vstrecke"]') || !$('sub-opt-vstrecke')) f.push('Kachel/Seite Strecke und Umgebung fehlt');
+      vfOptionenSeite('opt-vstrecke');
+      const tit = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((x) => vfZeileTitel(x));
+      const sU = tit('opt-vstrecke-inhalt');
+      for (const x of ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke', 'Tageszeit', 'Himmel', 'Fahrbahn (gebaute Bahn)']) if (sU.indexOf(t(x)) < 0) f.push('Strecke und Umgebung ohne ' + x);
+      for (const x of ['Grafik', 'Rauch-Auflösung']) if (sU.indexOf(t(x)) >= 0) f.push('Strecke und Umgebung mit ' + x);
+      vfOptionenSeite('opt-vdarstellung');
+      const gr = tit('opt-vdarstellung-inhalt');
+      for (const x of ['Grafik', 'Rauch-Auflösung']) if (gr.indexOf(t(x)) < 0) f.push('Grafik ohne ' + x);
+      for (const x of ['Boden', 'Bäume', 'Tageszeit']) if (gr.indexOf(t(x)) >= 0) f.push('Grafik mit ' + x);
+      const h2 = $('sub-opt-vdarstellung').querySelector('h2');
+      if (!h2 || h2.textContent.indexOf(t('Grafik')) < 0) f.push('Seite heisst nicht Grafik');
+      vfOptionenSeite('opt-virtuell');
+      const ziele = [...$('opt-virtuell-inhalt').querySelectorAll('.vf-opt-weiter')].map((b) => b.dataset.ziel);
+      if (ziele.join() !== 'opt-vstrecke,opt-vdarstellung') f.push('Weiter-Knoepfe ' + ziele.join());
+      for (const x of ['Strecke und Umgebung', 'Mauern an der Strecke', 'Rund um die Bahn', 'Bildqualität', 'Tageszeit und Wetter', 'Belag der Bahn']) if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
+        if (merk.m === null) localStorage.removeItem(VF_MAUERN_STORE); else localStorage.setItem(VF_MAUERN_STORE, merk.m);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang einfarbig, Poster ab Boden, kein WIP-Schild, Deko auf der Bahn erkannt und ausgelassen, Mauern beidseitig mit Abstand und Luecke fuer Deko, Menues Strecke und Umgebung / Grafik' };
   });
 
   stAdd('Virtuell v1.7.90: Mustang GT3 (toddeppe), Laubbaeume (RandyGF), Stadion (William Prosser), Reifenstapel (selbst gebaut)', async () => {
@@ -120505,7 +120772,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       await hol('img/baeume/animate/LIZENZ.txt');
       const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, alle = dekoAlle();
-      alle[dekoSchluessel(tiles)] = [{ art: 'stadion', k: 2, a: 2, b: -30, w: 0 }, { art: 'reifen', k: 4, a: 3, b: 12, w: 30 }];
+      alle[dekoSchluessel(tiles)] = [{ art: 'stadion', k: 2, a: 2, b: -30, w: 0 }, { art: 'reifen', k: 4, a: 3, b: 22, w: 30 }];
       localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
       const DB = vfDekoBauen(tiles);
       if (!DB || !DB.baeume || DB.baeume.length !== 2) f.push('Deko liefert ' + (DB && DB.baeume ? DB.baeume.length : 0) + ' Modelle');
@@ -134469,7 +134736,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) return { skip: true, mass: 'virtuelle Fahrt startet hier nicht (kein WebGL?)' };
       const sch = VF.schicht, vis = (sel) => { const e = sch.querySelector(sel); return e ? getComputedStyle(e).visibility : 'fehlt'; };
       if (!VF.laedt) f.push('kein Ladebild nach dem Start');
-      for (const sel of ['.vf-hud', '.vf-acc', '.vf-knoepfe', '.vf-wip']) if (vis(sel) !== 'hidden') f.push(sel + ' beim Laden ' + vis(sel));
+      // v1.7.93: das Schild "Virtuell WIP" unten links gibt es nicht mehr.
+      if (sch.querySelector('.vf-wip')) f.push('Schild Virtuell WIP noch da');
+      for (const sel of ['.vf-hud', '.vf-acc', '.vf-knoepfe']) if (vis(sel) !== 'hidden') f.push(sel + ' beim Laden ' + vis(sel));
       if (vis('.vf-laden') !== 'visible') f.push('Ladebild ' + vis('.vf-laden'));
       const bal = sch.querySelector('.vf-laden [role="progressbar"]');
       if (!bal || bal.getAttribute('aria-valuemax') !== '100') f.push('kein Fortschrittsbalken');
@@ -147474,7 +147743,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // ---- Suche ----
   function optFalten(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss'); }
   function optSucheIndex() {
-    if (typeof vfOptionenSeite === 'function') { try { vfOptionenSeite('opt-virtuell'); vfOptionenSeite('opt-vdarstellung'); vfOptionenSeite('opt-heli'); } catch (e) { /* egal */ } }
+    if (typeof vfOptionenSeite === 'function') { try { vfOptionenSeite('opt-virtuell'); vfOptionenSeite('opt-vstrecke'); vfOptionenSeite('opt-vdarstellung'); vfOptionenSeite('opt-heli'); } catch (e) { /* egal */ } }
     optStufeMarkieren();
     const liste = [];
     document.querySelectorAll('#tab-options .subpage .opt-row, #tab-control .opt-row').forEach((r) => {

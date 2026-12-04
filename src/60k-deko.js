@@ -132,17 +132,35 @@
       return { ecken: e, kol: !!K.kol, c: K.c, x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, hoch: K.y0 + K.sy };
     });
   }
+  // Kleinster Abstand des Punkts (qx, qy) zur Mittellinie pts (Strecken zwischen den Punkten, nicht nur die Punkte).
+  function dekoAbstBahn(qx, qy, pts) {
+    let best = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1 < pts.length ? i + 1 : i];
+      const ux = b.x - a.x, uy = b.y - a.y, l2 = ux * ux + uy * uy;
+      const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((qx - a.x) * ux + (qy - a.y) * uy) / l2)) : 0;
+      const dx = a.x + ux * t - qx, dy = a.y + uy * t - qy, d2 = dx * dx + dy * dy;
+      if (d2 < best) best = d2;
+    }
+    return Math.sqrt(best);
+  }
   // Steht ein Stueck auf Fahrbahn oder Randstein? (Ampel: nur ihre Pfosten zaehlen.)
+  // v1.7.93 BESTELLT: "Make sure deko/props cannot be placed on the track". Vorher wurden nur Mitte und Rand jedes Kastens mit den
+  // Punkten der Mittellinie verglichen - bei langen geraden Teilen liegen die Punkte weit auseinander, und ein Kasten konnte
+  // dazwischen auf die Fahrbahn ragen. Jetzt: ein Raster ueber den ganzen Grundriss (alle 2 Einheiten, Rand eingeschlossen)
+  // gegen die Strecken zwischen den Punkten.
   function dekoAufBahn(d, pts, halb, kerb) {
-    const grenze = halb + kerb + 0.6, g2 = grenze * grenze;
+    const grenze = halb + kerb + 0.6;
     for (const K of dekoGrundriss(d, pts, halb)) {
       if (d.art === 'ampel' && !K.kol) continue;
-      const e = K.ecken, proben = [[K.x, K.y]];
-      for (let i = 0; i < 4; i++) {
-        const a = e[i], b = e[(i + 1) % 4], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
-        for (let s = 0; s < n; s++) proben.push([a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n]);
+      const e = K.ecken, nu = Math.max(1, Math.ceil(K.B / 2)), nv = Math.max(1, Math.ceil(K.L / 2));
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+        // bilinear zwischen den vier Ecken (Reihenfolge wie dekoGrundriss: [-1,-1], [1,-1], [1,1], [-1,1])
+        const u = i / nu, v = j / nv;
+        const qx = (e[0][0] * (1 - u) + e[1][0] * u) * (1 - v) + (e[3][0] * (1 - u) + e[2][0] * u) * v;
+        const qy = (e[0][1] * (1 - u) + e[1][1] * u) * (1 - v) + (e[3][1] * (1 - u) + e[2][1] * u) * v;
+        if (dekoAbstBahn(qx, qy, pts) < grenze) return true;
       }
-      for (const q of proben) for (const p of pts) { const dx = p.x - q[0], dy = p.y - q[1]; if (dx * dx + dy * dy < g2) return true; }
     }
     return false;
   }
@@ -177,10 +195,13 @@
     const g = trackEditorGeo, halb = dekoHalb(), sel = dekoModus ? dekoModus.sel : -1;
     let h = '<g class="tp-deko" transform="translate(' + g.ox.toFixed(2) + ' ' + g.oy.toFixed(2) + ')">';
     liste.forEach((d, i) => {
-      const fb = DEKO_ARTEN[d.art].farbe;
+      // v1.7.93: Stuecke, die (nach einer Aenderung der Strecke) auf der Fahrbahn liegen, rot gestrichelt - sie werden in der
+      // virtuellen Fahrt nicht gebaut (vfDekoBauen).
+      const auf = dekoAufBahn(d, pts, halb, TRACK_KERB_W);
+      const fb = auf ? '#e0463c' : DEKO_ARTEN[d.art].farbe;
       for (const K of dekoGrundriss(d, pts, halb)) {
         const pkt = K.ecken.map((e) => e[0].toFixed(1) + ',' + e[1].toFixed(1)).join(' ');
-        h += '<polygon points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : 0.4) + '"/>';
+        h += '<polygon' + (auf ? ' class="tp-deko-aufbahn"' : '') + ' points="' + pkt + '" fill="' + fb + '" fill-opacity="' + (auf ? 0.35 : K.kol ? 0.95 : 0.55) + '" stroke="' + (i === sel ? '#ffe14d' : auf ? '#e0463c' : '#0b0d12') + '" stroke-width="' + (i === sel ? 1.2 : auf ? 0.8 : 0.4) + '"' + (auf ? ' stroke-dasharray="1.5 1"' : '') + '/>';
       }
     });
     // Richtung: Pfeil von der Mitte zur Vorderseite (weiss auf dunklem Rand), bei der Mauer eine Linie in Laengsrichtung.
@@ -215,7 +236,10 @@
     const z = $('track-deko-info');
     if (z) {
       const n = dekoListe(currentTrackTiles).length;
-      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n);
+      const pts = dekoPts(), halb = dekoHalb();
+      const auf = pts ? dekoListe(currentTrackTiles).filter((d) => dekoAufBahn(d, pts, halb, TRACK_KERB_W)).length : 0;
+      z.textContent = (dekoModus.sel >= 0 ? t('Ausgewählt: tippe auf die Karte, um es dorthin zu setzen.') : dekoModus.typ ? t('Tippe auf die Karte, um es zu setzen.') : t('Objekt wählen oder antippen.')) + ' ' + t('{n} Objekte').replace('{n}', n)
+        + (auf ? ' ' + t('{n} auf der Fahrbahn (rot, wird nicht gebaut)').replace('{n}', auf) : '');
     }
   }
   function dekoStart() {
@@ -332,9 +356,13 @@
       flaeche([ecke(-1, y0, -1), ecke(-1, y0, 1), ecke(-1, y1, 1), ecke(-1, y1, -1)], s(0.7));
       flaeche([ecke(1, y0, -1), ecke(1, y0, 1), ecke(1, y1, 1), ecke(1, y1, -1)], s(0.92));
     };
+    const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
     for (const d of liste) {
       const o = dekoOrt(d, pts);
       if (!o) continue;
+      // v1.7.93 BESTELLT: "Make sure deko/props cannot be placed on the track" - auch alte oder nach einer Streckenaenderung
+      // verrutschte Stuecke: was in der virtuellen Strecke auf Fahrbahn oder Randstein laege, wird nicht gebaut.
+      if (dekoAufBahn(d, pts, halb, kerb)) continue;
       const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
       let rad = 0;
       for (const K of DEKO_ARTEN[d.art].kaesten(halb)) {
@@ -470,6 +498,81 @@
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     vfTzSetzen(gl, L);
+  }
+
+  // ---- Mauern an der Strecke (v1.7.93) ----
+  // BESTELLT: "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen > Strecke und
+  // Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Betonmauer knapp hinter dem Randstein mit, im Aussehen
+  // wie die Mauer des Deko-Editors (grau, oben rot-weiss alle 4 Einheiten), mit Stosskaesten wie die Deko (vfDekoStoss).
+  // Ausgelassen wird, wo die Mauer auf eine andere Stelle der Bahn kaeme (enge Innenkurven, nahe Geraden, Kreuzungen) und
+  // wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen (Boxenseite).
+  const VF_MAUERN_STORE = 'omegasim-vf-mauern';
+  const VF_AUTOMAUER = { abstand: 0.8, dick: 1.0, hoch: 2.0, band: 0.3, takt: 4, grau: [0.72, 0.72, 0.7], rot: [0.85, 0.12, 0.12], weiss: [0.95, 0.95, 0.95] };
+  function vfAutoMauernAn() { try { return localStorage.getItem(VF_MAUERN_STORE) === 'an'; } catch (e) { return false; } }
+  // pts/nrm: Mittellinie und Normalen der Fahrt, bucht: Buchttiefe je Punkt (oder null), halb: halbe Fahrbahnbreite,
+  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1). Liefert { daten (x y z r g b), kasten } oder null.
+  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite) {
+    const n = pts.length;
+    if (n < 4) return null;
+    const M = VF_AUTOMAUER, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    const innen0 = halb + kerb + M.abstand, grenze = halb + kerb + 0.5;
+    const a = [], kasten = [];
+    const vier = (q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    const deckel = (q0, q1) => vier([[q0[0], 0, q0[1]], [q1[0], 0, q1[1]], [q1[0], M.hoch, q1[1]], [q0[0], M.hoch, q0[1]]], M.grau, 0.9);
+    // Liegt (x, y) in einem Deko-Kasten (mit Rand)?
+    const inDeko = (x, y) => (frei || []).some((k) => {
+      if (Math.abs(x - k.x) > k.r + 1.5 || Math.abs(y - k.y) > k.r + 1.5) return false;
+      const r = k.h * Math.PI / 180, dx = x - k.x, dy = y - k.y;
+      const l = dx * Math.sin(r) - dy * Math.cos(r), q = dx * Math.cos(r) + dy * Math.sin(r);
+      return Math.abs(l) < k.L / 2 + 1.0 && Math.abs(q) < k.B / 2 + 1.0;
+    });
+    for (const sg of [1, -1]) {
+      // Innen- und Aussenkante je Punkt; gueltig, wenn keine andere Stelle der Bahn naeher ist als Fahrbahn + Randstein.
+      const I = [], O = [], ok = [];
+      for (let i = 0; i < n; i++) {
+        const tief = (bucht && sg === boxSeite) ? (bucht[i] || 0) : 0, d = innen0 + tief;
+        const ex = nrm[i].x * sg, ey = nrm[i].y * sg;
+        I.push([pts[i].x + ex * d, pts[i].y + ey * d]);
+        O.push([pts[i].x + ex * (d + M.dick), pts[i].y + ey * (d + M.dick)]);
+        const mx = pts[i].x + ex * (d + M.dick / 2), my = pts[i].y + ey * (d + M.dick / 2);
+        ok.push(dekoAbstBahn(I[i][0], I[i][1], pts) >= grenze && dekoAbstBahn(mx, my, pts) >= grenze && !inDeko(mx, my));
+      }
+      let lauf = 0, offen = false;
+      for (let i = 0; i + 1 < n; i++) {
+        const i1 = i + 1;
+        let gut = ok[i] && ok[i1];
+        if (gut) {
+          // Abschnitt selbst pruefen (Mitte), und nicht rueckwaerts laufen (ueberschlagene Innenkante).
+          const mx = (I[i][0] + I[i1][0]) / 2, my = (I[i][1] + I[i1][1]) / 2;
+          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y;
+          const ux = I[i1][0] - I[i][0], uy = I[i1][1] - I[i][1];
+          gut = dekoAbstBahn(mx, my, pts) >= grenze && ux * tx + uy * ty > 0 && Math.hypot(ux, uy) < 4 * (Math.hypot(tx, ty) + 1);
+        }
+        if (!gut) { if (offen) deckel(I[i], O[i]); offen = false; continue; }
+        if (!offen) { deckel(I[i], O[i]); offen = true; }
+        // In Stuecke zu je M.takt (Laenge an der Innenkante) teilen, Farbe des Bands wechselt je Stueck.
+        const lI = Math.hypot(I[i1][0] - I[i][0], I[i1][1] - I[i][1]);
+        const L = (P, t) => [P[i][0] + (P[i1][0] - P[i][0]) * t, P[i][1] + (P[i1][1] - P[i][1]) * t];
+        let t0 = 0;
+        while (t0 < 1 - 1e-6) {
+          const rest = M.takt - (lauf % M.takt), t1 = lI > 1e-6 ? Math.min(1, t0 + rest / lI) : 1;
+          const a0 = L(I, t0), a1 = L(I, t1), b0 = L(O, t0), b1 = L(O, t1);
+          const band = Math.floor(lauf / M.takt + 1e-6) % 2 ? M.weiss : M.rot, y = M.hoch - M.band, H = M.hoch;
+          vier([[a0[0], 0, a0[1]], [a1[0], 0, a1[1]], [a1[0], y, a1[1]], [a0[0], y, a0[1]]], M.grau, 0.86);
+          vier([[a0[0], y, a0[1]], [a1[0], y, a1[1]], [a1[0], H, a1[1]], [a0[0], H, a0[1]]], band, 0.92);
+          vier([[b0[0], 0, b0[1]], [b1[0], 0, b1[1]], [b1[0], y, b1[1]], [b0[0], y, b0[1]]], M.grau, 0.74);
+          vier([[b0[0], y, b0[1]], [b1[0], y, b1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 0.8);
+          vier([[a0[0], H, a0[1]], [a1[0], H, a1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 1.0);
+          // Stosskasten: Mitte des Stuecks, laengs entlang der Mauer.
+          const cx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4, cy = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
+          const dx = (a1[0] + b1[0] - a0[0] - b0[0]) / 2, dy = (a1[1] + b1[1] - a0[1] - b0[1]) / 2, l = Math.hypot(dx, dy);
+          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: M.dick, r: l / 2 + M.dick });
+          lauf += (t1 - t0) * lI; t0 = t1;
+        }
+      }
+      if (offen) deckel(I[n - 1], O[n - 1]);
+    }
+    return a.length ? { daten: a, kasten } : null;
   }
 
   // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----

@@ -262,6 +262,21 @@
   // Stile, deren Baeume aus Modelldateien kommen (gezeichnet von vfKbaumMalen).
   function vfBaumDatei(stil) { return stil === 'lowpoly' || stil === 'laub'; }
   // Waehrend der Fahrt sofort (und beim Start): Baeume der Szene nach dem Stil neu; die Grasbueschel bleiben.
+  // v1.7.93: Mauern an der Strecke (vfAutoMauernBauen, 60k-deko.js) bauen oder entfernen - beim Start und sofort beim Umschalten
+  // in den Optionen. Ihre Stosskaesten haengen hinter denen der Deko (VF.autoMauerKasten merkt sie zum Entfernen).
+  function vfAutoMauernSetzen(gl, tiles, seite) {
+    if (VF.autoMauerKasten) { const weg = new Set(VF.autoMauerKasten); VF.dekoKasten = (VF.dekoKasten || []).filter((k) => !weg.has(k)); }
+    if (VF.autoMauer && gl) { try { gl.deleteBuffer(VF.autoMauer.b); } catch (e) { /* egal */ } }
+    VF.autoMauer = null; VF.autoMauerKasten = null;
+    if (!gl || !tiles || (tiles[0] && tiles[0].frei) || VF.ar || VF.marker || typeof vfAutoMauernAn !== 'function' || !vfAutoMauernAn()) return;
+    try {
+      const AM = vfAutoMauernBauen(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null, vfHalbW(), VF.dekoKasten || [], seite);
+      if (!AM) return;
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(AM.daten), gl.STATIC_DRAW);
+      VF.autoMauer = { b, n: AM.daten.length / 6 }; VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten);
+    } catch (e) { VF.autoMauer = null; VF.autoMauerKasten = null; log('Mauern: ' + e.message, 'warn'); }
+  }
+  function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); }
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
@@ -1500,7 +1515,9 @@
           }
         }
         const leiste = (x, y, z) => vfWandEcke(eckAbst(x, z));
-        quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2, (x, y, z) => leiste(x, y, z) * (y < cm ? 0.82 : 1));   // Sockelleiste
+        // v1.7.93 GEMELDET: "There is this grey bar below the photo wall" - die helle Sockelleiste vor den Waldpostern. Auf Rasen
+        // (Modellanlage) keine Sockelleiste; die Poster reichen bis zum Boden (VF_POSTER.unten = 0).
+        if (!K.poster) quad(p0, p1, 0, 9 * cm, [0.96, 0.95, 0.93], n, 1.2, (x, y, z) => leiste(x, y, z) * (y < cm ? 0.82 : 1));   // Sockelleiste
         quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8, leiste);                                       // Deckenleiste
         // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand. Glas: Himmel draussen, oben blauer, unten heller.
         const F = VF_FENSTER, glas = (x, y) => { const f = Math.max(0, Math.min(1, (y / cm - F.unten) / (F.oben - F.unten))); return [0.90 - 0.16 * f, 0.94 - 0.10 * f, 0.97 - 0.02 * f]; };
@@ -1539,7 +1556,7 @@
   // Wie der Hintergrund einer Modellbahn: an jeder Wand Poster mit Waldfotos (240 x 140 cm, 1,5 cm Fuge dazwischen), unten
   // eine Wiese, die an den Rasen anschliesst. Die "Fotos" malt vfPosterTexturDaten einmal je Sitzung (vier Motive in einem
   // Atlas, Performance in halber Aufloesung). Gezeichnet mit dem Flaechenprogramm (Textur mal Eckfarbe), ein Aufruf.
-  const VF_POSTER = { breiteCm: 240, unten: 4, oben: 144, luecke: 1.5, ein: 0.5 };
+  const VF_POSTER = { breiteCm: 240, unten: 0, oben: 148, luecke: 1.5, ein: 0.5 };   // v1.7.93: unten 4 -> 0 (bis zum Boden)
   function vfPosterGeometrie(pts, art, foto) {
     const K = vfRaumKasten(pts, art), a = [];
     if (!K.poster) return a;
@@ -6298,6 +6315,13 @@
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)
+    // v1.7.93: Mauern an der Strecke (eigener Puffer, beidseitig gezeichnet).
+    if (VF.autoMauer) {
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      zeichne(VF.autoMauer, VF_EINS);
+      if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
     // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
     if (VF.deko) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
@@ -8229,7 +8253,7 @@
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
       + vfKnopfLeisteHtml()
       + '<span class="vf-kamfrei" hidden data-i18n-skip>' + t('Kamera frei') + ' · R3 / V: ' + t('Standard') + ' <span class="wip-tag">WIP</span></span>'
-      + '<span class="vf-wip">' + t('Virtuell') + ' <span class="wip-tag">WIP</span></span>'
+      // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
       + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Lenken') + '</span></div>'
       + '<div class="vf-touch-gas"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-gas-oben">' + t('Gas') + '</span><span class="vf-touch-hinweis vf-touch-gas-unten">' + t('Bremse') + '</span></div>'
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
@@ -8365,6 +8389,10 @@
           VF.kbaumDeko = D.baeume || []; }   // v1.7.88: Baeume aus dem Deko-Editor (v1.7.90: auch Stadion und Reifenstapel)
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
+    // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track" (gebaute Strecken; die
+    // Rollrennstrecken haben ihre eigene Boxenmauer). Eigener Puffer, Stosskaesten zu denen der Deko.
+    VF.autoMauer = null; VF.autoMauerKasten = null;
+    vfAutoMauernSetzen(gl, tiles, VF_BOX_SEITE);
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
@@ -8627,11 +8655,18 @@
   const VF_OPT_FAHRT_GRUPPEN = [['Steuerung', ['Schaltung', 'Lenkkurve', 'Totzone Neigen', 'Drift-Gyro']],
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
-  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Waldposter', 'Tageszeit', 'Himmel']],
+  // v1.7.93 BESTELLT: "Create a sub-menu for virtual driving where all the track settings (floor, tree type, background, time of
+  // day, etc.) are stored. Graphics should be in another menu (ultra/performance, smoke)." Optionen > Strecke und Umgebung
+  // (opt-vstrecke): Fahrbahn, Boden, Baeume, Waldposter, Mauern, Tageszeit, Himmel. Optionen > Grafik (weiter opt-vdarstellung):
+  // Grafik (Ultra/Quality/Performance), Rauch, Kamera und Auto, Anzeigen.
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
+  const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
+    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke']],
+    ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
+  const VF_OPT_STRECKE = VF_OPT_STRECKE_GRUPPEN.flatMap((g) => g[1]);
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
@@ -8658,16 +8693,19 @@
     const tmp = document.createElement('div');
     vfGarageOptionen(tmp, { heliImmer: true });
     host.innerHTML = '';
-    // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung.
+    // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung. v1.7.93: zu Strecke und Umgebung und zu Grafik.
     if (key === 'opt-virtuell') {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'vf-opt-weiter';
-      b.textContent = t('Darstellung') + ' ▸';
-      b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vdarstellung'); else if (typeof showSubpage === 'function') showSubpage('opt-vdarstellung'); });
-      host.appendChild(b);
+      for (const [ziel, name] of [['opt-vstrecke', 'Strecke und Umgebung'], ['opt-vdarstellung', 'Grafik']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-opt-weiter';
+        b.dataset.ziel = ziel;
+        b.textContent = t(name) + ' ▸';
+        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', ziel); else if (typeof showSubpage === 'function') showSubpage(ziel); });
+        host.appendChild(b);
+      }
     }
-    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
+    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : key === 'opt-vstrecke' ? VF_OPT_STRECKE_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
     for (const [kopf, liste] of gruppen) {
       const zeilen = vfZeilenWahl(tmp, liste).sort((a, b) => liste.map((x) => t(x)).indexOf(vfZeileTitel(a)) - liste.map((x) => t(x)).indexOf(vfZeileTitel(b)));
       if (!zeilen.length) continue;
@@ -8679,6 +8717,7 @@
   function vfGarageNeu() {
     if (vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
     else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
+    else if (vfOptionenSeiteOffen('opt-vstrecke')) vfOptionenSeite('opt-vstrecke');
     else if (vfOptionenSeiteOffen('opt-heli')) vfOptionenSeite('opt-heli');
     else if (vfGarageSeiteOffen()) vfGarageSeite();
     else renderGarage();
@@ -8696,7 +8735,7 @@
     // v1.7.78 BESTELLT: "Bestzeiten aus der virtuellen Garage rausnehmen, dafuer NPC-Zahl und Tageszeit und Wetter einfuegen" -
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
     const auchGarage = ['Tageszeit', 'Himmel'];
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -8817,6 +8856,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfPoster = '1';
+      rechts.appendChild(z);
+    }
+    // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track".
+    {
+      const an = vfAutoMauernAn();
+      const wahl = () => { try { localStorage.setItem(VF_MAUERN_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Mauern an der Strecke'), t(an ? 'An' : 'Aus'), wahl, wahl);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.') + '</small>');
+      z.dataset.vfMauern = '1';
       rechts.appendChild(z);
     }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
@@ -9346,7 +9395,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.deko = null; VF.autoMauer = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).

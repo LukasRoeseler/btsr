@@ -4293,9 +4293,6 @@
     background: var(--vf-bg); color: var(--vf-dim); border-left: 2px solid var(--vf-linie); font-size: calc(var(--vf-s) * .62);
     text-transform: uppercase; letter-spacing: .12em; padding: .35em .7em; white-space: nowrap; }
   .vf-kamfrei[hidden] { display: none; }
-  .vf-wip { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom));
-    background: var(--vf-bg); color: var(--vf-dim); font-size: calc(var(--vf-s) * .62); font-weight: 700; text-transform: uppercase;
-    letter-spacing: .12em; padding: .3em .6em; }
   /* v1.3.122: Beruehrungs-Steuerung (Touch) fuer die virtuelle Fahrt. Links lenken, rechts Gas/Bremse -
      oben Gas, unten Bremse. Beide analog wie Stick und Pedal im Cockpit. Erscheint nur auf Touch-
      Geraeten ohne Gamepad (siehe vfTouch in 60d-virtuell.js); ueber den Knopf "Steuerung" oben rechts
@@ -4360,7 +4357,6 @@
     .vf-reifen { grid-template-columns: repeat(2, 2em); gap: 2px .3em; }
     .vf-acc-reifen, .vf-acc-tank { padding: .35em .4em; }
     .vf-acc-tank { min-width: 3.8em; }
-    .vf-wip { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + var(--vf-s) * 9.5); }
   }
   /* v1.1.3: Autobild und Versatz - rechts stehende Autos (P1, P3 ...) nach rechts, links stehende
      nach links geschoben, wie auf einem Startplan. */
@@ -7560,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell aufger&#228;umt (WIP): Neues Men&#252; Optionen &gt; Strecke und Umgebung mit Fahrbahn, Boden, B&#228;umen, Waldpostern, Tageszeit und Himmel; Grafik (Ultra/Quality/Performance, Rauch), Kamera und Anzeigen stehen jetzt unter Optionen &gt; Grafik. Neu dort: &#8222;Mauern an der Strecke&#8220; (ab Werk aus) stellt Betonmauern knapp hinter dem Randstein auf beide Seiten der gebauten Bahn, mit Ansto&#223;en; wo sie auf die Bahn k&#228;me oder Deko steht, bleibt eine L&#252;cke. Deko l&#228;sst sich nicht mehr auf die Fahrbahn stellen: die Pr&#252;fung deckt jetzt den ganzen Grundriss ab, St&#252;cke auf der Bahn (etwa nach einer Strecken&#228;nderung) sind im Editor rot und werden virtuell nicht gebaut. Der Mustang hat statt der Folie eine einfarbige Lackierung (Lackfarbe w&#228;hlbar), die Waldposter reichen bis zum Boden (kein grauer Streifen mehr), und das Schild &#8222;Virtuell WIP&#8220; unten links ist weg.</li>
         <li>Neue Assets (WIP): Der Mustang GT3 (Modell &#8222;Mustang GT3-77&#8220; von toddeppe, Sketchfab, CC BY 4.0) steht als Auto in der virtuellen Garage, mit V8-Klang; Fahrdaten gesch&#228;tzt. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220; gibt es jetzt auch &#8222;Laubb&#228;ume&#8220; (&#8222;Tree Animate&#8220; von RandyGF, CC BY 4.0): drei B&#228;ume, deren Kronen im Wind wiegen, in Performance leichter. Im Deko-Editor neu: &#8222;Stadion&#8220; (Trib&#252;ne von William Prosser, CC BY 4.0) und &#8222;Reifenstapel&#8220; (selbst gebaut nach dem Vorbild von Jack Kelly), beide mit Ansto&#223;en. Quellen stehen in den Credits.</li>
         <li>Neue B&#228;ume (WIP): &#8222;Tree low poly lowpoly&#8220; von 00amza (Sketchfab, CC BY 4.0), zwei Laubb&#228;ume mit Blattkarten. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung hat &#8222;B&#228;ume&#8220; jetzt drei Stufen: Modellb&#228;ume (wie bisher), Low-Poly (diese B&#228;ume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den &#8222;Baum&#8220; zum Setzen auf jedem Boden, mit Stamm zum Ansto&#223;en.</li>
         <li>Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und f&#228;hrt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde f&#252;r Runde nach. F&#252;r diese NPCs ersetzt das die NPC-St&#228;rke; unter Gelb und in der Einf&#252;hrungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs (&#8222;Drivatare&#8220;, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen &gt; Darstellung &gt; Bahn und Umgebung l&#228;sst sich statt der gemalten Bilder ein echtes Waldfoto w&#228;hlen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch w&#228;hrend der Fahrt.</li>
@@ -11592,10 +11589,16 @@
           <b>Virtuell</b>
           <span>Steuerung, Strecke und Regeln, Geist, Ambiente.</span>
         </button>
+        <!-- v1.7.93 BESTELLT: eigenes Untermenue fuer die Strecke (Boden, Baeume, Hintergrund, Tageszeit ...), Grafik in einem anderen. -->
+        <button class="misc-tile subpage-open" data-sub="opt-vstrecke">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40l9-30M42 40l-9-30"/><path d="M24 12v4M24 22v5M24 33v6" stroke="var(--bad)"/><circle cx="38" cy="9" r="3"/></svg>
+          <b>Strecke und Umgebung</b>
+          <span>Fahrbahn, Boden, Bäume, Poster, Mauern, Tageszeit, Himmel.</span>
+        </button>
         <button class="misc-tile subpage-open" data-sub="opt-vdarstellung">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6" stroke="var(--bad)"/></svg>
-          <b>Darstellung</b>
-          <span>Grafik, Fahrbahn, Boden, Tageszeit, Kamera.</span>
+          <b>Grafik</b>
+          <span>Ultra, Quality oder Performance, Rauch, Kamera, Anzeigen.</span>
         </button>
         <button class="misc-tile subpage-open" data-sub="opt-heli">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h36M24 12v5"/><path d="M14 24a10 7 0 0 1 10-7h4a8 8 0 0 1 8 8v2a3 3 0 0 1-3 3H19a5 5 0 0 1-5-6z"/><path d="M36 25h8M44 21v8" stroke="var(--bad)"/><path d="M18 30l-2 6M30 30l2 6M12 36h24"/></svg>
@@ -12036,10 +12039,16 @@
       <h2>Virtuell <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-virtuell-inhalt"></div>
     </div>
-    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung) fuer Grafik, Fahrbahn, Boden, Tageszeit und Kamera. -->
+    <!-- v1.7.93 BESTELLT: Strecke und Umgebung (Fahrbahn, Boden, Baeume, Poster, Mauern, Tageszeit, Himmel). -->
+    <div class="card subpage" id="sub-opt-vstrecke">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Strecke und Umgebung <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vstrecke-inhalt"></div>
+    </div>
+    <!-- v1.7.38 BESTELLT: eigenes Untermenue "Appearance" (Darstellung). v1.7.93: nur noch Grafik (Stufe, Rauch), Kamera, Anzeigen. -->
     <div class="card subpage" id="sub-opt-vdarstellung">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
-      <h2>Darstellung <span class="wip-tag">WIP</span></h2>
+      <h2>Grafik <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">

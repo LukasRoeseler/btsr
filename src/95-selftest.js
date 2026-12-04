@@ -15424,16 +15424,19 @@
     vfOptionenSeite('opt-vdarstellung');
     const titel = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
     const d = titel('opt-vdarstellung-inhalt');
-    for (const x of ['Grafik', 'Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (d.indexOf(t(x)) < 0) f.push('Darstellung ohne ' + x);
-    // v1.7.68: vierte Gruppe "Anzeigen" (Groesse der Anzeigen).
-    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 4) f.push('Darstellung ohne Gruppen');
+    // v1.7.93: Darstellung heisst Grafik (Stufe, Rauch, Kamera, Anzeigen); Fahrbahn, Boden, Tageszeit in Strecke und Umgebung.
+    for (const x of ['Grafik', 'Rauch-Auflösung']) if (d.indexOf(t(x)) < 0) f.push('Grafik ohne ' + x);
+    if ($('opt-vdarstellung-inhalt').querySelectorAll('.opt-head').length !== 3) f.push('Grafik ohne Gruppen');
+    vfOptionenSeite('opt-vstrecke');
+    const sU = titel('opt-vstrecke-inhalt');
+    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit']) if (sU.indexOf(t(x)) < 0) f.push('Strecke und Umgebung ohne ' + x);
     vfOptionenSeite('opt-virtuell');
     const v = titel('opt-virtuell-inhalt');
     if (v.indexOf(t('Grafik')) >= 0 || v.indexOf(t('Boden')) >= 0) f.push('Grafik/Boden noch unter Virtuell');
     if (v.indexOf(t('Schaltung')) < 0 || !$('opt-virtuell-inhalt').querySelector('.vf-opt-weiter')) f.push('Virtuell unvollstaendig');
     const g = document.createElement('div');
     vfGarageOptionen(g);
-    vfZeilenWahl(g, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_HELI)).forEach((z) => z.remove());
+    vfZeilenWahl(g, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI)).forEach((z) => z.remove());
     const gt = [...g.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
     for (const x of ['Auto', 'Handling', 'NPCs', 'Strecke']) if (gt.indexOf(t(x)) < 0) f.push('Garage ohne ' + x);
     for (const x of ['Boden', 'Grafik']) if (gt.indexOf(t(x)) >= 0) f.push('Garage noch mit ' + x);
@@ -15442,7 +15445,7 @@
     const css = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } });
     const h = css.find((r) => r.selectorText === '.vf-touch-heli');
     if (!h || h.style.width.indexOf('240px') < 0) f.push('Heli-Stick ' + (h && h.style.width));
-    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Darstellung', 'Strecke und Regeln', 'Bahn und Umgebung', 'Kamera und Auto']) {
+    for (const x of ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Strecke und Umgebung', 'Strecke und Regeln', 'Rund um die Bahn', 'Kamera und Auto']) {
       if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Darstellung, Virtuell und Garage getrennt; Kunststoff/Asphalt je Streckenart' };
@@ -15938,13 +15941,13 @@
       const ao = ampel && dekoOrt(ampel, pts);
       if (!ampel || Math.hypot(ao.x - p.x, ao.y - p.y) > 3 || dekoAufBahn(ampel, pts, halb, kerb)) f.push('Ampel ' + JSON.stringify(ampel));
       // 3. Tribuene links der Bahn schaut zur Bahn (180 Grad), rechts ohne Drehung.
-      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 30, p.y - n.y * 30, pts);
+      const links = dekoAusPunkt('tribuene', p.x + n.x * 30, p.y + n.y * 30, pts), rechts = dekoAusPunkt('tribuene', p.x - n.x * 45, p.y - n.y * 45, pts);   // v1.7.93: 30 ragte in der Kurve auf den Randstein
       if (!links || !rechts || links.w !== 180 || rechts.w !== 0) f.push('Tribuene Blickrichtung ' + (links && links.w) + '/' + (rechts && rechts.w));
       // 4. Speichern je Strecke, 3D-Bau mit Stosskaesten (Mauer 1, Ampel 2 Pfosten, Tribuene 1).
       dekoSpeichern(tiles, [mauer, ampel, rechts]);
       if (dekoListe(tiles).length !== 3) f.push('gespeichert: ' + dekoListe(tiles).length);
       const D = vfDekoBauen(tiles);
-      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts'));
+      if (!D || !(D.daten.length > 0) || D.daten.length % 6 || D.kasten.length !== 4) f.push('3D-Bau: ' + (D ? D.daten.length + ' Zahlen, ' + D.kasten.length + ' Kaesten' : 'nichts') + ' auf Bahn ' + [mauer, ampel, rechts].map((d) => dekoAufBahn(d, pts, halb, kerb)).join('/') + ' ' + JSON.stringify(rechts));
       // 5. Frontal gegen die Mauer: Auto ragt 1 Einheit hinein, faehrt auf sie zu -> stark gebremst, herausgeschoben.
       if (D) {
         const w = D.kasten.find((k) => k.L > 15);
@@ -16042,7 +16045,7 @@
       const bn = vfTzMitHimmel(nacht, 'bewoelkt');
       if (!(bn.horizont[0] < 0.2)) f.push('bewoelkte Nacht zu hell: ' + bn.horizont[0].toFixed(2));
       vfHimmelSetzen('bewoelkt'); if (vfHimmelArt() !== 'bewoelkt') f.push('Speichern');
-      if (VF_OPT_DARSTELLUNG.indexOf('Himmel') < 0) f.push('Himmel nicht in Darstellung');
+      if (VF_OPT_STRECKE.indexOf('Himmel') < 0) f.push('Himmel nicht in Strecke und Umgebung');   // v1.7.93: Menue Strecke und Umgebung
       const box = document.createElement('div'); vfGarageOptionen(box);
       const z = [...box.querySelectorAll('.gk-zeile')].find((x) => vfZeileTitel(x) === t('Himmel'));
       if (!z || z.querySelector('b').textContent !== t('Bewölkt')) f.push('Zeile Himmel');
@@ -16167,8 +16170,8 @@
         zNeu().querySelector('[data-d="1"]').click(); if (vfBaumStil() !== 'laub') f.push('Knopf: nicht Laubbaeume');
         zNeu().querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus');
       }
-      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((x) => x[0] === 'Bahn und Umgebung');
-      if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Bahn und Umgebung');
+      const g = VF_OPT_STRECKE_GRUPPEN.find((x) => x[0] === 'Rund um die Bahn');   // v1.7.93: Strecke und Umgebung
+      if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Rund um die Bahn');
       if (String(vfBild).indexOf('vfBaeumeAn()') < 0 && String(virtuellStarten).indexOf('vfBaeumeAn()') < 0) {
         // Aufbau steckt in einer inneren Funktion: dann im ganzen Modul suchen.
         if (typeof vfBaeumeUmschalten !== 'function') f.push('kein Umschalten');
@@ -16232,8 +16235,8 @@
       if (h && h.querySelector('[data-vf-poster]')) f.push('Waldposter steht in der Garage');
       const box = document.createElement('div'); vfGarageOptionen(box);
       if (!box.querySelector('[data-vf-poster]')) f.push('keine Waldposter-Zeile');
-      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((q) => q[0] === 'Bahn und Umgebung');
-      if (!g || g[1].indexOf('Waldposter') < 0) f.push('Waldposter nicht in Bahn und Umgebung');
+      const g = VF_OPT_STRECKE_GRUPPEN.find((q) => q[0] === 'Rund um die Bahn');   // v1.7.93: Strecke und Umgebung
+      if (!g || g[1].indexOf('Waldposter') < 0) f.push('Waldposter nicht in Rund um die Bahn');
       // 4. Foto-Poster: ganze Bildflaeche je Poster, Foto laedt (1024 x 512, unten gruen, Alpha 0).
       const C = trackCenterline(codeToTrack('SG4R4G4').tiles), ra = vfBodenArt('rasen');
       const Pg = vfPosterGeometrie(C, ra, false), Pf = vfPosterGeometrie(C, ra, true);
@@ -16260,6 +16263,90 @@
       try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
+  stAdd('Virtuell v1.7.93: Mustang einfarbig, Poster bis zum Boden, ohne WIP-Schild, Deko nicht auf der Bahn, Mauern an der Strecke, Menue Strecke und Umgebung', async () => {
+    const f = [];
+    const merk = { d: localStorage.getItem(DEKO_STORE), m: localStorage.getItem(VF_MAUERN_STORE) };
+    try {
+      // 1. Mustang: Karosserie einfarbig (Lack, neutral fuer die Lackfarbe), keine Lackierungsliste, alte Folie weg.
+      const A = await (await fetch('img/autos/mustanggt3/auto.json', { cache: 'no-store' })).json();
+      const body = A.teile.filter((T) => T.rolle === 'karosserie');
+      if (!body.some((T) => T.tex === 'mustanggt3_lack.jpg')) f.push('Karosserie nicht einfarbig');
+      if (A.teile.some((T) => /mustanggt3_body/.test(T.tex))) f.push('alte Folie noch benutzt');
+      if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).length) f.push('livree ' + JSON.stringify(A.livree));
+      for (const d of ['mustanggt3_lack.jpg', 'mustanggt3_lack_neutral.jpg', 'mustanggt3_carbon.jpg']) { const r = await fetch('img/autos/mustanggt3/' + d, { cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); }
+      // 2. Poster reichen bis zum Boden; auf Rasen keine Sockelleiste davor.
+      if (VF_POSTER.unten !== 0) f.push('Poster unten ' + VF_POSTER.unten);
+      if (String(vfWaendeBauen).indexOf('K.poster') < 0) f.push('Sockelleiste nicht abhaengig vom Poster');
+      // 3. Kein WIP-Schild links unten.
+      if (document.querySelector('.vf-wip')) f.push('Schild .vf-wip im Dokument');
+      // 4. Deko auf der Bahn: Mauer quer ueber die Fahrbahn wird nicht gebaut und im Editor rot markiert; daneben schon.
+      const tiles = codeToTrack('SG4R4G4').tiles, pts = trackGeschlossen(trackCenterline(tiles)), halb = vfHalbW();
+      const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+      const auf = { art: 'mauer', k: 1, a: 0, b: 0, w: 90 }, weg = { art: 'mauer', k: 1, a: 0, b: halb + kerb + 8, w: 0 };
+      if (!dekoAufBahn(auf, pts, halb, kerb)) f.push('Mauer quer ueber die Bahn nicht erkannt');
+      if (dekoAufBahn(weg, pts, halb, kerb)) f.push('Mauer neben der Bahn als auf der Bahn erkannt');
+      // Lange Gerade: Punkte liegen weit auseinander - ein schmaler Kasten zwischen zwei Punkten muss trotzdem auffallen.
+      if (dekoAbstBahn(pts[0].x, pts[0].y, pts) > 1e-6) f.push('Abstand auf der Mittellinie nicht 0');
+      const alle = dekoAlle();
+      alle[dekoSchluessel(tiles)] = [auf, weg];
+      localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
+      const DB = vfDekoBauen(tiles);
+      if (!DB || DB.orte.length !== 1) f.push('Deko gebaut: ' + (DB ? DB.orte.length : 0) + ' statt 1');
+      // 5. Mauern an der Strecke: ab Werk aus; gebaut beidseitig ausserhalb des Randsteins, mit Stosskaesten.
+      localStorage.removeItem(VF_MAUERN_STORE);
+      if (vfAutoMauernAn()) f.push('Mauern ab Werk an');
+      const P = trackGeschlossen(trackCenterline(tiles)), N = trackNormals(P);
+      const M = vfAutoMauernBauen(P, N, null, halb, [], -1);
+      if (!M || !M.kasten.length) f.push('keine Mauern gebaut');
+      else {
+        let zuNah = 0, links = 0, rechts = 0;
+        for (const k of M.kasten) {
+          const ab = dekoAbstBahn(k.x, k.y, P);
+          if (ab < halb + kerb + 0.5) zuNah++;
+          // Seite: Vorzeichen gegen die Normale des naechsten Punkts
+          let bi = 0, bd = Infinity; P.forEach((q, i) => { const d2 = (q.x - k.x) ** 2 + (q.y - k.y) ** 2; if (d2 < bd) { bd = d2; bi = i; } });
+          if ((k.x - P[bi].x) * N[bi].x + (k.y - P[bi].y) * N[bi].y > 0) links++; else rechts++;
+        }
+        if (zuNah) f.push(zuNah + ' Mauerstuecke zu nah an der Bahn');
+        if (!links || !rechts) f.push('Mauern nur auf einer Seite (' + links + '/' + rechts + ')');
+        if (M.daten.length % 36) f.push('Dreiecke unvollstaendig');
+      }
+      // Deko-Kasten bleibt frei
+      const frei = [{ x: P[3].x + N[3].x * (halb + kerb + 1.3), y: P[3].y + N[3].y * (halb + kerb + 1.3), h: 0, L: 10, B: 10, r: 8 }];
+      const M2 = vfAutoMauernBauen(P, N, null, halb, frei, -1);
+      if (M2 && M2.kasten.some((k) => Math.abs(k.x - frei[0].x) < 4 && Math.abs(k.y - frei[0].y) < 4)) f.push('Mauer durch Deko');
+      // Zeile in Strecke und Umgebung, schaltet um.
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = box.querySelector('[data-vf-mauern]');
+      if (!z) f.push('keine Zeile Mauern');
+      else { z.querySelector('[data-d="1"]').click(); if (!vfAutoMauernAn()) f.push('Zeile schaltet nicht ein'); }
+      // 6. Menues: Strecke und Umgebung (Boden, Baeume, Poster, Mauern, Tageszeit, Himmel) und Grafik (Stufe, Rauch).
+      if (!document.querySelector('.misc-tile[data-sub="opt-vstrecke"]') || !$('sub-opt-vstrecke')) f.push('Kachel/Seite Strecke und Umgebung fehlt');
+      vfOptionenSeite('opt-vstrecke');
+      const tit = (id) => [...$(id).querySelectorAll('.gk-zeile')].map((x) => vfZeileTitel(x));
+      const sU = tit('opt-vstrecke-inhalt');
+      for (const x of ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke', 'Tageszeit', 'Himmel', 'Fahrbahn (gebaute Bahn)']) if (sU.indexOf(t(x)) < 0) f.push('Strecke und Umgebung ohne ' + x);
+      for (const x of ['Grafik', 'Rauch-Auflösung']) if (sU.indexOf(t(x)) >= 0) f.push('Strecke und Umgebung mit ' + x);
+      vfOptionenSeite('opt-vdarstellung');
+      const gr = tit('opt-vdarstellung-inhalt');
+      for (const x of ['Grafik', 'Rauch-Auflösung']) if (gr.indexOf(t(x)) < 0) f.push('Grafik ohne ' + x);
+      for (const x of ['Boden', 'Bäume', 'Tageszeit']) if (gr.indexOf(t(x)) >= 0) f.push('Grafik mit ' + x);
+      const h2 = $('sub-opt-vdarstellung').querySelector('h2');
+      if (!h2 || h2.textContent.indexOf(t('Grafik')) < 0) f.push('Seite heisst nicht Grafik');
+      vfOptionenSeite('opt-virtuell');
+      const ziele = [...$('opt-virtuell-inhalt').querySelectorAll('.vf-opt-weiter')].map((b) => b.dataset.ziel);
+      if (ziele.join() !== 'opt-vstrecke,opt-vdarstellung') f.push('Weiter-Knoepfe ' + ziele.join());
+      for (const x of ['Strecke und Umgebung', 'Mauern an der Strecke', 'Rund um die Bahn', 'Bildqualität', 'Tageszeit und Wetter', 'Belag der Bahn']) if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
+        if (merk.m === null) localStorage.removeItem(VF_MAUERN_STORE); else localStorage.setItem(VF_MAUERN_STORE, merk.m);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang einfarbig, Poster ab Boden, kein WIP-Schild, Deko auf der Bahn erkannt und ausgelassen, Mauern beidseitig mit Abstand und Luecke fuer Deko, Menues Strecke und Umgebung / Grafik' };
   });
 
   stAdd('Virtuell v1.7.90: Mustang GT3 (toddeppe), Laubbaeume (RandyGF), Stadion (William Prosser), Reifenstapel (selbst gebaut)', async () => {
@@ -16321,7 +16408,7 @@
       }
       await hol('img/baeume/animate/LIZENZ.txt');
       const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, alle = dekoAlle();
-      alle[dekoSchluessel(tiles)] = [{ art: 'stadion', k: 2, a: 2, b: -30, w: 0 }, { art: 'reifen', k: 4, a: 3, b: 12, w: 30 }];
+      alle[dekoSchluessel(tiles)] = [{ art: 'stadion', k: 2, a: 2, b: -30, w: 0 }, { art: 'reifen', k: 4, a: 3, b: 22, w: 30 }];
       localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
       const DB = vfDekoBauen(tiles);
       if (!DB || !DB.baeume || DB.baeume.length !== 2) f.push('Deko liefert ' + (DB && DB.baeume ? DB.baeume.length : 0) + ' Modelle');
@@ -30285,7 +30372,9 @@
       if (!virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) return { skip: true, mass: 'virtuelle Fahrt startet hier nicht (kein WebGL?)' };
       const sch = VF.schicht, vis = (sel) => { const e = sch.querySelector(sel); return e ? getComputedStyle(e).visibility : 'fehlt'; };
       if (!VF.laedt) f.push('kein Ladebild nach dem Start');
-      for (const sel of ['.vf-hud', '.vf-acc', '.vf-knoepfe', '.vf-wip']) if (vis(sel) !== 'hidden') f.push(sel + ' beim Laden ' + vis(sel));
+      // v1.7.93: das Schild "Virtuell WIP" unten links gibt es nicht mehr.
+      if (sch.querySelector('.vf-wip')) f.push('Schild Virtuell WIP noch da');
+      for (const sel of ['.vf-hud', '.vf-acc', '.vf-knoepfe']) if (vis(sel) !== 'hidden') f.push(sel + ' beim Laden ' + vis(sel));
       if (vis('.vf-laden') !== 'visible') f.push('Ladebild ' + vis('.vf-laden'));
       const bal = sch.querySelector('.vf-laden [role="progressbar"]');
       if (!bal || bal.getAttribute('aria-valuemax') !== '100') f.push('kein Fortschrittsbalken');

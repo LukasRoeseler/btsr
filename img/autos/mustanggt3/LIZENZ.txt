@@ -8,4 +8,6 @@ Format der App umgewandelt (auto.json, auto.bin; leichte Fassung auto_perf.* mit
 Texturen verkleinert (hoechstens 1024 px), Innenraum bis auf Sitz und Lenkrad, Bremsscheiben und Ventile weggelassen,
 je Achse ein Rad als Einheitsrad, Lichter vorn/hinten getrennt, Schattenfleck (shadow.png) und Vorschaubild
 (vorschau.png) neu gezeichnet. Die Fahrdaten in auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells.
-Marken und Logos auf der Lackierung gehoeren ihren Inhabern.
+Seit 1.7.93 (GEMELDET: "The mustang's livery looks bad"): die Lackierung #77 ist durch einen einfarbigen Lack ersetzt
+(mustanggt3_lack.jpg, blau; mustanggt3_lack_neutral.jpg fuer die Lackfarben der App), Fluegel, Spiegel, Schweller und
+Splitter einfarbig carbonschwarz (mustanggt3_carbon.jpg).
