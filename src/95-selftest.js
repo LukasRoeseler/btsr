@@ -16790,6 +16790,52 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang einfarbig, Poster ab Boden, kein WIP-Schild, Deko auf der Bahn erkannt und ausgelassen, Mauern beidseitig mit Abstand und Luecke fuer Deko, Menues Strecke und Umgebung / Grafik' };
   });
 
+  stAdd('Virtuell v1.7.105: Formel 2026 (Abu Saif, CC BY 4.0) waehlbar, Nase vorn, Lack mit eigenen UVs und Lackierungen, leichte Fassung', async () => {
+    const f = [], O = 'img/autos/formel26/';
+    const hol = async (u) => { const r = await fetch(u + '?st=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+    let mass = '';
+    try {
+      if (VF_MODELL_PFADE.formel26 !== O) f.push('nicht in VF_MODELL_PFADE');
+      if (!vfAutoListe().some((a) => a.v === 'formel26' && /Abu Saif/.test(a.name) && /WIP/.test(a.name))) f.push('nicht in der Garage');
+      if (VF_MOTOR_FEST.formel26 !== 'f1_2026') f.push('Motor ' + VF_MOTOR_FEST.formel26);
+      const A = await (await hol(O + 'auto.json')).json();
+      const rollen = new Set(A.teile.map((T) => T.rolle));
+      for (const r of ['karosserie', 'anbau', 'ruecklicht', 'rad']) if (!rollen.has(r)) f.push('Rolle fehlt: ' + r);
+      for (const ax of ['vorn', 'hinten']) if (!A.teile.some((T) => T.gruppe === 'rad' && T.achse === ax)) f.push('kein Rad ' + ax);
+      if (A.teile.some((T) => T.ecken > 65535 || T.ecke0 + T.ecken > A.ecken || T.index0 + T.indizes > A.indizes)) f.push('Teilbereiche ausserhalb');
+      const dr = A.indizes / 3;
+      if (!(dr > 80000 && dr <= 200000)) f.push('Dreiecke ' + dr);
+      const P = A.physik || {};
+      // Nase vorn: Vorderachse bei +z, die schmaleren Reifen vorn (im glTF lag das falsch herum nahe)
+      if (!(P.vorderachse > 1 && P.hinterachse < -1)) f.push('Achsen ' + P.vorderachse + '/' + P.hinterachse);
+      if (!(P.reifen.vorn.breite < P.reifen.hinten.breite)) f.push('Reifen vorn breiter als hinten');
+      if (!(P.radstand > 3.2 && P.radstand < 3.5 && P.breite > 1.8 && P.breite < 2.0 && P.laenge > 5.2 && P.laenge < 5.8)) f.push('Masse ' + [P.radstand, P.breite, P.laenge]);
+      const prof = vfPhysikAus(P);
+      if (!(prof.m < 900 && prof.kV + prof.kH > 1.5 && prof.Iz > 0)) f.push('Fahrprofil m ' + prof.m + ' kV+kH ' + (prof.kV + prof.kH));
+      // Lack: eigene Textur, Lackierungen wie VF_LIVREES, Texturen und Lizenz da
+      const lack = A.teile.filter((T) => T.rolle === 'karosserie');
+      if (!lack.length || lack.some((T) => T.tex !== 'formel26_lack.jpg')) f.push('Lack-Textur');
+      const ids = (A.livree && A.livree.list || []).map((l) => l.id).join();
+      if (ids !== (VF_LIVREES.formel26 || []).map(([i]) => i).join() || !ids) f.push('Lackierungen ' + ids);
+      if (!A.livree || A.livree.neutral !== 'formel26_lack_neutral.jpg') f.push('neutral fehlt');
+      for (const d of new Set(A.teile.map((T) => T.tex).concat((A.livree.list || []).map((l) => l.tex), [A.livree.neutral]))) await hol(O + d);
+      if (!/Abu Saif/.test(A.quelle) || !/CC BY 4\.0/.test(A.lizenz)) f.push('Quelle/Lizenz in auto.json');
+      const liz = await (await hol(O + 'LIZENZ.txt')).text();
+      if (liz.indexOf('This work is based on "NEW F1 CAR 2026 NEW CAR"') < 0 || liz.indexOf('by Abu Saif') < 0) f.push('LIZENZ.txt ohne Namensnennung');
+      await hol(O + 'vorschau.png');
+      if (document.body.textContent.indexOf('Abu Saif') < 0) f.push('Credits ohne Abu Saif');
+      // Leichte Fassung fuer Performance und APK
+      if (A.perf !== 'auto_perf') f.push('keine leichte Fassung');
+      else {
+        const L = await (await hol(O + 'auto_perf.json')).json();
+        if (!(L.indizes / 3 <= 100000 && L.indizes / 3 < dr * 0.6)) f.push('auto_perf ' + L.indizes / 3 + ' Dreiecke');
+        if (!L.teile.some((T) => T.rolle === 'karosserie') || !L.teile.some((T) => T.gruppe === 'rad' && T.achse === 'hinten')) f.push('auto_perf Teile');
+        mass = dr + ' / ' + L.indizes / 3 + ' Dreiecke, Radstand ' + P.radstand + ' m, ' + prof.m + ' kg';
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+
   stAdd('Virtuell v1.7.90: Mustang GT3 (toddeppe), Laubbaeume (RandyGF), Stadion (William Prosser), Reifenstapel (selbst gebaut)', async () => {
     const f = [];
     const merk = { b: localStorage.getItem(VF_BAEUME_STORE), d: localStorage.getItem(DEKO_STORE) };
