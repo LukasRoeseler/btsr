@@ -61,14 +61,23 @@
     baum: { name: 'Baum', farbe: '#3f8f3a', baum: { hoch: 18 }, kaesten: () => [
       { x: 0, z: 0, y0: 0, sx: 0.9, sy: 5, sz: 0.9, c: [0.4, 0.3, 0.2], kol: true, unsichtbar: true },
       { x: 0, z: 0, y0: 6, sx: 9, sy: 0.1, sz: 9, c: [0.25, 0.5, 0.2], unsichtbar: true }] },
+    // v1.7.90 BESTELLT: "Stadium and tire wall as deko". Stadion = "Race Track/ Stadium Viewing Stand and Seating" von William
+    // Prosser (Sketchfab, CC BY 4.0, img/deko/stadion/LIZENZ.txt), Reifenstapel = selbst gebaut nach dem Vorbild von "Race
+    // track tire wall" von Jack Kelly (tools/reifenstapel.py). Beide gezeichnet von vfKbaumMalen (60d) aus ihren Modelldateien
+    // (Hoehe 1, skaliert auf modell.hoch); gedreht: Vorderseite des Modells bei -x wie die Tribuene. Die Kaesten sind
+    // unsichtbar: Grundriss in der Karte und Stosskasten.
+    stadion: { name: 'Stadion', farbe: '#7d8fb0', modell: { id: 'stadion', hoch: 16, gedreht: true }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 16.2, sy: 16, sz: 39.3, c: [0.6, 0.6, 0.62], kol: true, unsichtbar: true }] },
+    reifen: { name: 'Reifenstapel', farbe: '#c8403a', modell: { id: 'reifen', hoch: 1.8, gedreht: true }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 1.25, sy: 1.8, sz: 20, c: [0.7, 0.2, 0.2], kol: true, unsichtbar: true }] },
   };
-  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum'];
+  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum', 'stadion', 'reifen'];
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
   // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
   // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
-  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null };
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null, stadion: [-1, 0], reifen: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -152,7 +161,7 @@
     }
     const a = (x - B.x) * F[0] + (y - B.y) * F[1], b = (x - B.x) * R[0] + (y - B.y) * R[1];
     // Tribuene und Flutlicht schauen zur Fahrbahn (ihre Vorderseite ist links im eigenen System).
-    const w = (art === 'tribuene' || art === 'flutlicht') && b < 0 ? 180 : 0;
+    const w = (art === 'tribuene' || art === 'flutlicht' || art === 'stadion') && b < 0 ? 180 : 0;
     return { art, k, a, b, w };
   }
 
@@ -346,7 +355,10 @@
         rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
       }
       orte.push([o.x, o.y, rad]);
-      if (DEKO_ARTEN[d.art].baum) baeume.push([o.x, o.y, o.h, DEKO_ARTEN[d.art].baum.hoch, (d.k + Math.round(Math.abs(d.a))) % 2]);   // v1.7.88
+      if (DEKO_ARTEN[d.art].baum) baeume.push([o.x, o.y, o.h, DEKO_ARTEN[d.art].baum.hoch, (d.k + Math.round(Math.abs(d.a))) % 2, null]);   // v1.7.88
+      // v1.7.90: Modelle aus Dateien; Winkel im Sinn des Shaders (Modell +x = rechts im eigenen System).
+      const M = DEKO_ARTEN[d.art].modell;
+      if (M) baeume.push([o.x, o.y, M.gedreht ? -o.h : o.h, M.hoch, 0, M.id]);
       // v1.7.70 BESTELLT: "Flutlichter sollten richtiges Licht haben (so wie Autos)": Leuchtpunkte an den Lampen und ein
       // Lichtfleck auf dem Boden vor dem Mast (additiv, wie Scheinwerfer und Lichtkegel der Autos).
       if (d.art === 'flutlicht') {

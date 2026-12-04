@@ -1,0 +1,11 @@
+Mustang GT3 (img/autos/mustanggt3/) - Modell fuer die virtuelle Fahrt in OmegaSim
+
+This work is based on "Mustang GT3-77" (https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe)
+by toddeppe (https://sketchfab.com/toddeppe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Aenderungen (OmegaSim, 04.12.2026): aus der .usdz mit tools/usdz_glb.py in eine GLB und dann mit tools/glb_auto.py in das
+Format der App umgewandelt (auto.json, auto.bin; leichte Fassung auto_perf.* mit tools/modell_perf.py), cm -> m,
+Texturen verkleinert (hoechstens 1024 px), Innenraum bis auf Sitz und Lenkrad, Bremsscheiben und Ventile weggelassen,
+je Achse ein Rad als Einheitsrad, Lichter vorn/hinten getrennt, Schattenfleck (shadow.png) und Vorschaubild
+(vorschau.png) neu gezeichnet. Die Fahrdaten in auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells.
+Marken und Logos auf der Lackierung gehoeren ihren Inhabern.

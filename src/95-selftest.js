@@ -16161,10 +16161,11 @@
       const z = box.querySelector('[data-vf-baeume]');
       if (!z) f.push('keine Zeile');
       else {
-        // v1.7.88: drei Stufen Modell -> Low-Poly -> Aus.
+        // v1.7.88: Stufen Modell -> Low-Poly -> (v1.7.90) Laubbaeume -> Aus.
         z.querySelector('[data-d="1"]').click(); if (vfBaumStil() !== 'lowpoly') f.push('Knopf: nicht Low-Poly');
-        const z2 = (() => { const b2 = document.createElement('div'); vfGarageOptionen(b2); return b2.querySelector('[data-vf-baeume]'); })();
-        z2.querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus');
+        const zNeu = () => { const b2 = document.createElement('div'); vfGarageOptionen(b2); return b2.querySelector('[data-vf-baeume]'); };
+        zNeu().querySelector('[data-d="1"]').click(); if (vfBaumStil() !== 'laub') f.push('Knopf: nicht Laubbaeume');
+        zNeu().querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus');
       }
       const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((x) => x[0] === 'Bahn und Umgebung');
       if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Bahn und Umgebung');
@@ -16259,6 +16260,104 @@
       try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
+  stAdd('Virtuell v1.7.90: Mustang GT3 (toddeppe), Laubbaeume (RandyGF), Stadion (William Prosser), Reifenstapel (selbst gebaut)', async () => {
+    const f = [];
+    const merk = { b: localStorage.getItem(VF_BAEUME_STORE), d: localStorage.getItem(DEKO_STORE) };
+    const hol = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+    try {
+      // 1. Mustang als Auto: Garage, Motorklang, Modell (Raeder je Achse, Karosserie, Lichter), leichte Fassung, Lizenz.
+      if (VF_MODELL_PFADE.mustanggt3 !== 'img/autos/mustanggt3/') f.push('nicht in VF_MODELL_PFADE');
+      if (!vfAutoListe().some((a) => a.v === 'mustanggt3')) f.push('nicht in der Garage');
+      if (VF_MOTOR_FEST.mustanggt3 !== 'sd_v8muscle') f.push('Motor ' + VF_MOTOR_FEST.mustanggt3);
+      const A = await (await hol('img/autos/mustanggt3/auto.json')).json();
+      const rollen = new Set(A.teile.map((T) => T.rolle));
+      for (const r of ['karosserie', 'glas', 'scheinwerfer', 'ruecklicht', 'rad']) if (!rollen.has(r)) f.push('Rolle fehlt: ' + r);
+      for (const ax of ['vorn', 'hinten']) if (!A.teile.some((T) => T.gruppe === 'rad' && T.achse === ax)) f.push('kein Rad ' + ax);
+      const P = A.physik || {};
+      if (!(P.radstand > 2.5 && P.radstand < 3.0) || !(P.laenge > 4.5 && P.laenge < 5.5)) f.push('Masse ' + P.radstand + '/' + P.laenge);
+      if (A.perf !== 'auto_perf') f.push('keine leichte Fassung');
+      else await hol('img/autos/mustanggt3/auto_perf.json');
+      if (!/toddeppe/.test(A.quelle) || !/CC BY 4\.0/.test(A.lizenz)) f.push('Quelle/Lizenz in auto.json');
+      for (const d of new Set(A.teile.map((T) => T.tex))) await hol('img/autos/mustanggt3/' + d);
+      await hol('img/autos/mustanggt3/LIZENZ.txt'); await hol('img/autos/mustanggt3/vorschau.png');
+      // 2. Laubbaeume: Stil 'laub' (Orte ohne Geometrie), drei Varianten mit Quality- und Performance-Stufe, Hoehe 1, Texturen.
+      localStorage.setItem(VF_BAEUME_STORE, 'laub');
+      if (vfBaumStil() !== 'laub' || !vfBaumDatei('laub') || !vfBaeumeAn()) f.push('Stil laub');
+      const L = await vfKbaumDaten('laub');
+      if (L.nVar !== 3) f.push(L.nVar + ' Varianten');
+      const pruefe = (D, name) => {
+        D.teile.forEach((T) => {
+          let max = 0;
+          for (let i = T.index0; i < T.index0 + T.indizes; i++) max = Math.max(max, D.idx[i]);
+          if (max >= T.ecken) f.push(name + ' ' + T.name + ': Index ' + max + ' >= ' + T.ecken);
+          if (!D.texs[T.tex]) f.push(name + ' ' + T.name + ': Textur ' + T.tex);
+        });
+        D.texs.forEach((t, i) => { if ((t.w & (t.w - 1)) || (t.h & (t.h - 1))) f.push(name + ': Textur ' + i + ' ' + t.w + 'x' + t.h + ' keine Zweierpotenz'); });
+      };
+      pruefe(L, 'laub');
+      for (let v = 0; v < 3; v++) for (const st of ['q', 'p']) {
+        const T = L.teile.filter((x) => x.variante === v && x.stufe === st);
+        const n = T.reduce((a, x) => a + x.indizes / 3, 0);
+        if (!T.some((x) => x.name === 'Leaf')) f.push('Baum ' + v + st + ' ohne Blaetter');
+        if (st === 'p' && n > 1600) f.push('Baum ' + v + ' Performance ' + n + ' Dreiecke');
+        let yMax = 0;
+        T.forEach((x) => { for (let i = x.ecke0; i < x.ecke0 + x.ecken; i++) yMax = Math.max(yMax, L.ecken[i * 8 + 1]); });
+        // Hoehe 1 aus den unvergroesserten Teilen; die vergroesserten Blattkarten oben ragen ein paar Prozent darueber.
+        if (st === 'q' && !(yMax > 0.98 && yMax < 1.08)) f.push('Baum ' + v + ' Hoehe ' + yMax.toFixed(3));
+      }
+      if (!L.wdh.some((x) => x)) f.push('Rinde ohne Wiederholen');
+      if (L.meta.autor !== 'RandyGF' || !/CC BY/.test(L.meta.lizenz)) f.push('Laubbaeume: Lizenzangabe');
+      if (!(VF_KMODELLE.laub.wind > 0)) f.push('kein Wind');
+      // 3. Stadion und Reifenstapel: Modelle, Lizenz/Vorbild, Deko-Editor (Knopf, Stosskasten, gedreht, nichts als Kasten gezeichnet).
+      const S = await vfKbaumDaten('stadion'), R = await vfKbaumDaten('reifen');
+      pruefe(S, 'stadion'); pruefe(R, 'reifen');
+      if (S.meta.autor !== 'William Prosser' || !/CC BY/.test(S.meta.lizenz)) f.push('Stadion: Lizenzangabe');
+      if (!/Jack Kelly/.test(R.meta.quelle)) f.push('Reifenstapel: Vorbild nicht genannt');
+      for (const a of ['stadion', 'reifen']) {
+        if (DEKO_REIHE.indexOf(a) < 0 || !document.querySelector('[data-deko="' + a + '"]')) f.push('kein Knopf ' + a);
+        await hol(VF_KMODELLE[a].pfad + 'LIZENZ.txt');
+      }
+      await hol('img/baeume/animate/LIZENZ.txt');
+      const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, alle = dekoAlle();
+      alle[dekoSchluessel(tiles)] = [{ art: 'stadion', k: 2, a: 2, b: -30, w: 0 }, { art: 'reifen', k: 4, a: 3, b: 12, w: 30 }];
+      localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
+      const DB = vfDekoBauen(tiles);
+      if (!DB || !DB.baeume || DB.baeume.length !== 2) f.push('Deko liefert ' + (DB && DB.baeume ? DB.baeume.length : 0) + ' Modelle');
+      else {
+        if (DB.daten.length) f.push('Modelle zeichnen Kaesten');
+        if (DB.kasten.length !== 2) f.push(DB.kasten.length + ' Stosskaesten');
+        const st = DB.baeume.find((x) => x[5] === 'stadion'), re = DB.baeume.find((x) => x[5] === 'reifen');
+        if (!st || !re) f.push('Modell-Kennungen fehlen');
+        else {
+          const k = DB.kasten.find((x) => Math.abs(x.x - st[0]) < 0.01 && Math.abs(x.y - st[1]) < 0.01);
+          if (!k || Math.abs(st[2] + k.h) > 0.01) f.push('Stadion nicht gedreht wie sein Kasten');
+          if (!(st[3] > 10) || !(re[3] > 1)) f.push('Hoehen ' + st[3] + '/' + re[3]);
+        }
+      }
+      // 4. Programm mit Wind kompiliert (mit WebGL).
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        try { const Pg = vfKbaumProgramm(gl); if (!Pg.u.wind || !Pg.u.zeit) f.push('Wind-Uniforms fehlen'); }
+        catch (e) { f.push('Programm: ' + e.message); }
+        const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+      }
+      // 5. Namensnennung: Zeile Baeume und Credits.
+      localStorage.setItem(VF_BAEUME_STORE, 'laub');
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = box.querySelector('[data-vf-baeume]');
+      if (!z || z.textContent.indexOf('RandyGF') < 0 || z.textContent.indexOf('Laubbäume') < 0) f.push('Zeile Baeume ohne Laubbaeume/RandyGF');
+      const txt = document.body.textContent;
+      for (const n of ['toddeppe', 'RandyGF', 'William Prosser', 'Jack Kelly', '00amza']) if (txt.indexOf(n) < 0) f.push('Credits ohne ' + n);
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.b === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, merk.b);
+        if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang in Garage (V8-Klang, Raeder, Lichter, perf, Lizenz), Laubbaeume 3 Varianten q/p, Stadion und Reifenstapel im Deko-Editor (gedreht, Stosskasten), Wind-Programm, Credits' };
   });
 
   stAdd('Virtuell v1.7.88: Low-Poly-Baeume (00amza, CC BY 4.0): Stil Modell/Low-Poly/Aus, Asset laedt, Baum im Deko-Editor', async () => {
