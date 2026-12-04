@@ -16174,7 +16174,7 @@
     if (tiles) {
       const tr = trackCenterline(tiles);
       const C = tr && (tr.pts || tr);
-      const nrm = C && C.length ? vfNormalen(C) : null;
+      const nrm = C && C.length ? trackNormals(C) : null;
       if (C && nrm) {
         const B = vfBahnGeometrie(C, nrm, tiles, 1);
         if (B.saum) f.push('Saum neben der Bahn');
@@ -16200,12 +16200,49 @@
         if (!sonne || !himmel) f.push('Fensterlicht fehlt (' + sonne + '/' + himmel + ')');
         if (draussen) f.push(draussen + ' Lichtecken ausserhalb des Zimmers');
         if (lichtAlpha) f.push('Licht mit Alpha');
-        if (vfAuflageDaten(C, vfBodenArt('rasen')).length) f.push('Fensterlicht auf Rasen');
+        // v1.7.81: Rasen = Modellanlage im Zimmer: Schatten am Wandfuss ja, Fensterlicht nein (Poster statt Fenster).
+        const AR = vfAuflageDaten(C, vfBodenArt('rasen'));
+        let lichtR = 0;
+        for (let k = 0; k < AR.length; k += 8) if (AR[k + 7] > 0) lichtR++;
+        if (lichtR) f.push('Fensterlicht auf Rasen');
         const merkF = localStorage.getItem(VF_BAHN_STORE);
         try { vfBahnSetzen('kunststoff'); if (!(vfBahnGlanz() > 0.55)) f.push('Bahn nicht glaenzender'); }
         finally { if (merkF === null) localStorage.removeItem(VF_BAHN_STORE); else localStorage.setItem(VF_BAHN_STORE, merkF); }
       } else f.push('keine Mittellinie');
     } else f.push('Strecke');
+    // 3b. Modellanlage (Rasen): Waende mit Postern statt Fenstern, Modellbaeume stehen still und liegen im Zimmer, Flock.
+    {
+      const C = trackCenterline(codeToTrack('SG4R4G4').tiles), ra = vfBodenArt('rasen'), K = vfRaumKasten(C, ra);
+      if (!K.poster || K.fenster) f.push('Rasen: Poster/Fenster');
+      const Po = vfPosterGeometrie(C, ra);
+      if (!(Po.length >= 8 * 6 * 4) || Po.length % 8) f.push('Poster ' + Po.length);
+      let uvRaus = 0;
+      for (let k = 0; k < Po.length; k += 8) if (Po[k + 3] < 0 || Po[k + 3] > 1 || Po[k + 4] < 0 || Po[k + 4] > 1) uvRaus++;
+      if (uvRaus) f.push(uvRaus + ' Poster-uv ausserhalb');
+      if (vfPosterGeometrie(C, vfBodenArt('eiche')).length) f.push('Poster auf Holz');
+      const Wr = vfWaendeBauen(C, ra), We = vfWaendeBauen(C, vfBodenArt('eiche'));
+      let glasR = 0;
+      for (let k = 0; k < Wr.length; k += 6) if (Wr[k + 5] > 0.9 && Wr[k + 5] > Wr[k + 3] + 0.03) glasR++;
+      if (glasR) f.push('Fenster hinter den Postern');
+      if (!(Wr.length < We.length)) f.push('Rasenwand nicht ohne Fenster');
+      const B = vfBaeumeBauen(C);
+      if (B.gewicht.some((x) => x !== 0)) f.push('Modellbaeume wehen');
+      if (!(B.anzahl >= 150)) f.push('nur ' + B.anzahl + ' Modellbaeume');
+      const nahe = B.orte.filter((o) => { let m = Infinity; for (const p of C) m = Math.min(m, Math.hypot(p.x - o[0], p.y - o[1])); return m < vfHalbW() + TRACK_KERB_W + 40; }).length;
+      if (nahe < B.anzahl * 0.3) f.push('Baeume nicht an der Strecke (' + nahe + ')');
+      if (B.orte.some((o) => o[0] < K.x0 || o[0] > K.x1 || o[1] < K.z0 || o[1] > K.z1)) f.push('Baum hinter der Wand');
+      if (!vfDrinnen()) f.push('Rasen nicht drinnen');
+      if (!VF_BOEDEN.filter((b) => b.art === 'rasen').every((b) => b.flock)) f.push('Rasen ohne Flock');
+      const PT = vfPosterTexturDaten(false);
+      if (!(PT.w === 1024 && PT.h === 512 && PT.d.length === 1024 * 512 * 4)) f.push('Postertextur');
+      else {
+        // oben Himmel (blau ueberwiegt), unten Wiese (gruen ueberwiegt)
+        const px = (x, y) => { const i = (y * PT.w + x) * 4; return [PT.d[i], PT.d[i + 1], PT.d[i + 2]]; };
+        const o = px(100, 10), u = px(100, 250);
+        if (!(o[2] > o[0] && o[2] > o[1] - 10)) f.push('Poster oben nicht Himmel ' + o);
+        if (!(u[1] > u[0] && u[1] > u[2])) f.push('Poster unten nicht Wiese ' + u);
+      }
+    }
     // 4. Tageszeit: nachts keine Sonnenflecken, bewoelkt kaum, mittags voll.
     const sN = vfAuflageStaerke({ id: 'nacht' }), sM = vfAuflageStaerke({ id: 'mittag' }), sB = vfAuflageStaerke({ id: 'mittag', bedeckt: true });
     if (!(sN[0] === 0 && sM[0] > 0.5 && sB[0] < 0.2 * sM[0])) f.push('Staerke je Tageszeit ' + JSON.stringify([sN, sM, sB]));
@@ -16230,7 +16267,7 @@
       try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
     }
     if (vfProgrammFlaeche.toString().indexOf('c += vec3(dU)') >= 0) f.push('Relief als Summand (rote Fugen)');
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Wandfuss und Ecken dunkler, Glas hell; kein Schatten neben der Bahn; Randstein mit Profil, glaenzend; Sonnenflecken und Himmelsschein im Zimmer, nachts aus; ein Zeichenaufruf; Kontaktschatten nur Quality; Relief als Faktor' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Wandfuss und Ecken dunkler, Glas hell; Rasen als Modellanlage (Poster, stille Modellbaeume, Flock); kein Schatten neben der Bahn; Randstein mit Profil, glaenzend; Sonnenflecken und Himmelsschein im Zimmer, nachts aus; ein Zeichenaufruf; Kontaktschatten nur Quality; Relief als Faktor' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
   });
   stAdd('v1.7.78: Gyro-AR Lot-Anker (Senkrechte zum Lagesensor), weicher Schatten und Fotolook kompilieren', () => {
     const f = [];
@@ -29194,12 +29231,12 @@
     if (rand > innen * 1.6 + 1) f.push('Kante: ' + Math.round(rand) + ' gegen innen ' + Math.round(innen));
     const gruen = T.mittel[1] > T.mittel[0] && T.mittel[1] > T.mittel[2];
     if (!gruen) f.push('Rasen nicht gruen: ' + T.mittel.map((x) => x.toFixed(2)).join(','));
-    // Baeume: im Band ausserhalb der Strecke, genug davon.
+    // Baeume (seit 1.7.81 Modellbaeume in Gruppen an der Strecke): genug davon, keiner auf Bahn oder Randstein.
     const tiles = codeToTrack('SG4R4G4').tiles, pts = trackCenterline(tiles);
     const B = vfBaeumeBauen(pts);
     if (B.anzahl < 200 || B.daten.length % 6) f.push('Baeume ' + B.anzahl + ', Daten ' + B.daten.length);
     let zuNah = 0;
-    for (const [x, z] of B.orte) { let m = Infinity; for (const p of pts) m = Math.min(m, Math.hypot(p.x - x, p.y - z)); if (m < TRACK_HALF_W + TRACK_KERB_W + 60) zuNah++; }
+    for (const [x, z] of B.orte) { let m = Infinity; for (const p of pts) m = Math.min(m, Math.hypot(p.x - x, p.y - z)); if (m < TRACK_HALF_W + TRACK_KERB_W + 1.5) zuNah++; }
     if (zuNah) f.push(zuNah + ' Baeume zu nah an der Bahn');
     // Himmel-Shader kompiliert (mit WebGL).
     const gl = document.createElement('canvas').getContext('webgl');
@@ -29208,7 +29245,7 @@
       catch (e) { f.push('Himmel: ' + e.message); }
       const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rasen Standard und nahtlos, ' + B.anzahl + ' Baeume im Band, Himmel mit Wolken' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rasen Standard und nahtlos, ' + B.anzahl + ' Modellbaeume neben der Bahn, Himmel mit Wolken' };
   });
 
   stAdd('DualSense v1.5: Trigger beim Fahren ueber USB (Dauerverbindung), Vibration-Testknopf sendet', async () => {

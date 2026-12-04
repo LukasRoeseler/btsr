@@ -213,12 +213,12 @@
     // wie marmoriert, nicht schwarz". Nahtlos kachelbare Flaeche 120 x 60 cm, ohne Fugen.
     { id: 'stein', name: 'Stein grau marmoriert', art: 'flaeche', breiteCm: 60, laengeCm: 120, spalten: 1, zeilen: 1,
       ton: [[104, 104, 107]], hell: [130, 130, 133], ader: [70, 70, 75], glanz: 0.34 },
-    { id: 'rasen', name: 'Rasen (klassisch)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+    { id: 'rasen', name: 'Rasen (klassisch)', art: 'rasen', flock: true, breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[46, 78, 32], [72, 106, 44], [104, 116, 58]], maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
     // v1.7.32 BESTELLT: "mache einen weiteren Untergrund RoRe. Hier soll der Rasen wie auf dem 2. Screenshot aussehen und der
     // Asphalt auch wie die Strasse dort (Rollrennstrecke)". Gedeckteres, olives Gras mit dunklen Bueschelflecken, gelbbraunen
     // trockenen Stellen und Erdflecken (erde); die Fahrbahn wird dazu grauer Asphalt (vfBahnArt).
-    { id: 'rore', name: 'Rasen (RoRe)', art: 'rasen', breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+    { id: 'rore', name: 'Rasen (RoRe)', art: 'rasen', flock: true, breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[50, 66, 34], [88, 102, 56], [128, 118, 74]], erde: [112, 98, 74], trockenAb: 0.58, halmKontrast: 1.7,
       maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
   ];
@@ -355,6 +355,14 @@
         const t = Math.max(0, Math.min(1, (n - 0.25) * 1.9)), tr = Math.max(0, rausch(trocken, u, v) - (P.trockenAb || 0.62)) * 1.6;
         const i = ((y0 + y) * AW + x0 + x) * 4;
         for (let k = 0; k < 3; k++) d[i + k] = (dunkel[k] + (hell[k] - dunkel[k]) * t) * (1 - tr) + gelb[k] * tr;
+        // v1.7.81 (Modellanlage): Streugras-Flock. Jedes Pixel eine Faser: meist Grundton, einige hell, einige dunkel,
+        // wenige strohgelb; die grossen Flecken werden flacher (Flock liegt gleichmaessiger als echter Rasen).
+        if (P.flock) {
+          const f = rnd(), k0 = f < 0.16 ? 1.2 : f < 0.32 ? 0.78 : 0.94 + (f - 0.32) * 0.18;
+          const m = 0.82 + 0.18 * t;
+          for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * k0 * m);
+          if (f > 0.965) { d[i] = d[i] * 0.4 + 150 * 0.6; d[i + 1] = d[i + 1] * 0.4 + 138 * 0.6; d[i + 2] = d[i + 2] * 0.4 + 70 * 0.6; }
+        }
         // v1.7.32 (RoRe): Erdflecken und dunkle Bueschel.
         if (P.erde) {
           const e = Math.max(0, Math.min(0.75, (rausch(erdeL, u, v) - 0.58) * 2.2)), fl = rausch(fleckL, u, v);
@@ -772,7 +780,8 @@
   // (2) Fotolook in den Quality-/Ultra-Shadern (vfFotoGlsl): etwas Kontrast (S-Kurve) und Farbe wie aus einer Kamera,
   //     drinnen ein Hauch waermeres Licht. Nur Rechnen je Pixel, keine Textur und kein Durchgang mehr.
   // Beides wird beim Bau des Programms eingesetzt (eine Fahrt = ein GL-Kontext), es kostet je Bild nichts extra.
-  function vfDrinnen() { try { const b = vfBodenWahl(); return b !== 'rasen' && b !== 'rore'; } catch (e) { return false; } }
+  // v1.7.81: auch der Rasen ist jetzt eine Modellanlage im Zimmer (Waende mit Waldpostern) - alle Boeden sind drinnen.
+  function vfDrinnen() { return true; }
   function vfNebelF() {
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
   }
@@ -1409,13 +1418,15 @@
   function vfRaumKasten(pts, art) {
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
-    const R = (art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND) - 15;
+    const R = (art.art === 'rasen' ? VF_MODELL_RAND : art.art === 'fischgraet' ? VF_BODEN_RAND_FG : VF_BODEN_RAND) - 15;
     const x0 = minX - R, x1 = maxX + R, z0 = minY - R, z1 = maxY + R, cm = TRACK_UNITS_PER_CM;
     const zimmer = art.art !== 'flaeche';
     const seiten = [[[x0, z0], [x1, z0], [0, 1]], [[x1, z0], [x1, z1], [-1, 0]], [[x1, z1], [x0, z1], [0, -1]], [[x0, z1], [x0, z0], [1, 0]]];
-    return { x0, x1, z0, z1, cm, zimmer, H: (zimmer ? 250 : 90) * cm, seiten };
+    return { x0, x1, z0, z1, cm, zimmer, fenster: zimmer && art.art !== 'rasen', poster: art.art === 'rasen', H: (zimmer ? 250 : 90) * cm, seiten };
   }
   // Fenster je Wand (Anteil der Wandlaenge) und Masse in echten cm; die Sprosse teilt zwei Scheiben.
+  // v1.7.81: die Modellanlage (Rasen) steht in einem kleineren Zimmer; die Waende tragen Waldposter (vfPosterGeometrie).
+  const VF_MODELL_RAND = 300;
   const VF_FENSTER_T = [0.3, 0.7], VF_FENSTER = { b: 120, unten: 95, oben: 215, rahmen: 5, sprosse: 2 };
   // Wandlicht je Hoehe (echte cm) und je Abstand zur Ecke: Stuetzstellen fuer die Eckfarben.
   const VF_WAND_HOEHE = [[0, 0.74], [12, 0.86], [40, 0.96], [150, 1.0], [250, 0.92]];
@@ -1463,13 +1474,13 @@
         quad(p0, p1, H - 4 * cm, H, [0.93, 0.92, 0.89], n, 0.8, leiste);                                       // Deckenleiste
         // Fenster (zwei je Wand) und eine Tuer auf der ersten Wand. Glas: Himmel draussen, oben blauer, unten heller.
         const F = VF_FENSTER, glas = (x, y) => { const f = Math.max(0, Math.min(1, (y / cm - F.unten) / (F.oben - F.unten))); return [0.90 - 0.16 * f, 0.94 - 0.10 * f, 0.97 - 0.02 * f]; };
-        for (const t of VF_FENSTER_T) {
+        for (const t of (K.fenster ? VF_FENSTER_T : [])) {
           const m = len * t, b = F.b * cm;
           quad(an(m - b / 2), an(m + b / 2), (F.unten - 5) * cm, (F.oben + 5) * cm, [0.93, 0.93, 0.92], n, 0.6);            // Rahmen
           quad(an(m - b / 2 + F.rahmen * cm), an(m + b / 2 - F.rahmen * cm), F.unten * cm, F.oben * cm, null, n, 0.9, glas);  // Glas (Himmel)
           quad(an(m - F.sprosse * cm), an(m + F.sprosse * cm), F.unten * cm, F.oben * cm, [0.93, 0.93, 0.92], n, 1.0);       // Sprosse
         }
-        if (si === 0) {
+        if (si === 0 && K.fenster) {
           const m = len * 0.5, b = 90 * cm;
           quad(an(m - b / 2), an(m + b / 2), 0, 205 * cm, [0.70, 0.55, 0.40], n, 0.7, (x, y) => (y < cm ? 0.8 : 1));         // Tuer (Holz)
         }
@@ -1494,10 +1505,113 @@
   //     Sonnenseite die Sonnenflecken der Scheiben (Fensterkreuz eingerechnet), schraeg nach dem Sonnenstand im Shader.
   // Ecke: x y z, r g b a (vormultipliert: Schatten = Schwarz mit Alpha, Licht = Farbe mit Alpha 0), w (Art: 0 Schatten,
   // 1 Sonne, 2 Himmel; der Vertexshader skaliert Sonne und Himmel je Tageszeit). Gemischt mit ONE, ONE_MINUS_SRC_ALPHA.
+  // ---- v1.7.81: WALDPOSTER (Rasen = Modellanlage) ----
+  // Wie der Hintergrund einer Modellbahn: an jeder Wand Poster mit Waldfotos (240 x 140 cm, 1,5 cm Fuge dazwischen), unten
+  // eine Wiese, die an den Rasen anschliesst. Die "Fotos" malt vfPosterTexturDaten einmal je Sitzung (vier Motive in einem
+  // Atlas, Performance in halber Aufloesung). Gezeichnet mit dem Flaechenprogramm (Textur mal Eckfarbe), ein Aufruf.
+  const VF_POSTER = { breiteCm: 240, unten: 4, oben: 144, luecke: 1.5, ein: 0.5 };
+  function vfPosterGeometrie(pts, art) {
+    const K = vfRaumKasten(pts, art), a = [];
+    if (!K.poster) return a;
+    const cm = K.cm, P = VF_POSTER, rnd = vfZufall(3131 + pts.length), rand = 2 / 1024;
+    const S = [0.35, 0.25], sl = Math.hypot(S[0], S[1]);
+    K.seiten.forEach(([p0, p1, n]) => {
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
+      const anz = Math.max(1, Math.round(len / (P.breiteCm * cm))), b = len / anz;
+      const k = 0.80 + 0.2 * Math.max(0, (n[0] * S[0] + n[1] * S[1]) / sl);
+      for (let i = 0; i < anz; i++) {
+        const t0 = i * b + P.luecke * cm / 2, t1 = (i + 1) * b - P.luecke * cm / 2;
+        const motiv = Math.floor(rnd() * 4), spiegel = rnd() < 0.5;
+        let ua = (motiv % 2) * 0.5 + rand, ub = (motiv % 2) * 0.5 + 0.5 - rand;
+        if (spiegel) { const x = ua; ua = ub; ub = x; }
+        const vo = Math.floor(motiv / 2) * 0.5 + rand, vu = vo + 0.5 - 2 * rand;
+        const A = [p0[0] + ux * t0 + n[0] * P.ein, p0[1] + uz * t0 + n[1] * P.ein], B = [p0[0] + ux * t1 + n[0] * P.ein, p0[1] + uz * t1 + n[1] * P.ein];
+        const ya = P.unten * cm, yb = P.oben * cm, ea = vfWandEcke(t0 / cm) * k, eb = vfWandEcke((len - t1) / cm) * k, e = Math.min(ea, eb);
+        vfViereck(a, [A[0], ya, A[1], ua, vu], [B[0], ya, B[1], ub, vu], [B[0], yb, B[1], ub, vo], [A[0], yb, A[1], ua, vo], [e, e, e]);
+      }
+    });
+    return a;
+  }
+  // Vier Waldfotos (2 x 2 im Atlas): Himmel mit Wolken, dunstiger Waldrand, drei Lagen Baumkronen aus vielen Laubballen
+  // (oben links Licht, unten rechts Schatten), Staemme, Wiese unten; weichgezeichnet und mit Korn wie ein Fotodruck.
+  function vfPosterTexturDaten(gross) {
+    const W = gross ? 2048 : 1024, H = W / 2, key = 'poster' + W;
+    if (vfTexDaten[key]) return vfTexDaten[key];
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    const rgb = (c, k) => 'rgb(' + c.map((x) => Math.max(0, Math.min(255, Math.round(x * (k || 1))))).join(',') + ')';
+    const mische = (c, d, t) => c.map((x, i) => x + (d[i] - x) * t);
+    for (let m = 0; m < 4; m++) {
+      const w = W / 2, h = H / 2, ox = (m % 2) * w, oy = Math.floor(m / 2) * h, rnd = vfZufall(8101 + m * 97);
+      g.save(); g.beginPath(); g.rect(ox, oy, w, h); g.clip(); g.translate(ox, oy);
+      const hg = g.createLinearGradient(0, 0, 0, h * 0.6);
+      hg.addColorStop(0, 'rgb(118,166,220)'); hg.addColorStop(1, 'rgb(208,222,234)');
+      g.fillStyle = hg; g.fillRect(0, 0, w, h);
+      for (let k = 0; k < 10; k++) {
+        const cx = rnd() * w, cy = rnd() * h * 0.3, rx = w * (0.08 + rnd() * 0.15), ry = rx * (0.25 + rnd() * 0.2);
+        const r = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        r.addColorStop(0, 'rgba(255,255,255,0.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+        g.save(); g.translate(cx, cy); g.scale(rx, ry); g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.restore();
+      }
+      const hor = h * (0.36 + rnd() * 0.12), dunst = [150, 170, 172];
+      // Ferner Waldrand im Dunst.
+      g.fillStyle = rgb(mische([70, 96, 72], dunst, 0.55));
+      for (let x = -10; x < w + 10; x += 5) { g.beginPath(); g.arc(x, hor - rnd() * h * 0.05, h * (0.025 + rnd() * 0.035), 0, Math.PI * 2); g.fill(); }
+      g.fillRect(0, hor, w, h - hor);
+      // Drei Lagen Kronen, vorn groesser, dunkler und satter.
+      const lagen = [{ y: hor + h * 0.07, r: 0.06, d: 0.35 }, { y: hor + h * 0.16, r: 0.085, d: 0.15 }, { y: hor + h * 0.27, r: 0.11, d: 0 }];
+      for (const L of lagen) {
+        const rr0 = h * L.r;
+        for (let x = -rr0; x < w + rr0; x += rr0 * (0.55 + rnd() * 0.35)) {
+          const basis = mische([[44, 74, 40], [58, 92, 46], [72, 104, 50], [38, 62, 38], [86, 112, 52]][Math.floor(rnd() * 5)], dunst, L.d);
+          const rr = rr0 * (0.75 + rnd() * 0.5), cy = L.y - rnd() * rr * 0.9;
+          // Stamm unter der Krone.
+          g.fillStyle = rgb(mische([58, 50, 42], dunst, L.d)); g.fillRect(x - rr * 0.05, cy, rr * 0.1, h);
+          g.fillStyle = rgb(basis, 0.82); g.beginPath(); g.arc(x, cy, rr, 0, Math.PI * 2); g.fill();
+          for (let k = 0; k < 22; k++) {
+            const w2 = rnd() * Math.PI * 2, e = Math.sqrt(rnd()) * rr * 0.85, bx = x + Math.cos(w2) * e, by = cy + Math.sin(w2) * e * 0.9;
+            const licht = 0.75 + 0.55 * Math.max(0, (-(bx - x) * 0.6 - (by - cy)) / rr) + (rnd() - 0.5) * 0.15;
+            g.fillStyle = rgb(basis, licht); g.beginPath(); g.arc(bx, by, rr * (0.12 + rnd() * 0.16), 0, Math.PI * 2); g.fill();
+          }
+        }
+        g.fillStyle = rgb(mische([34, 50, 30], dunst, L.d)); g.fillRect(0, L.y + rr0 * 0.6, w, h);
+      }
+      // Wiese unten (schliesst an den Rasen an), mit Halmstrichen.
+      const wy = h * (0.80 + rnd() * 0.05), wg = g.createLinearGradient(0, wy, 0, h);
+      wg.addColorStop(0, 'rgb(92,124,56)'); wg.addColorStop(1, 'rgb(76,108,44)');
+      g.fillStyle = wg; g.fillRect(0, wy, w, h - wy);
+      for (let k = 0; k < w * 2; k++) {
+        const x = rnd() * w, y = wy + rnd() * (h - wy), l = 2 + rnd() * 5;
+        g.strokeStyle = rnd() < 0.5 ? 'rgba(130,160,70,0.5)' : 'rgba(50,80,34,0.5)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 2, y - l); g.stroke();
+      }
+      g.restore();
+    }
+    // Weichzeichnen (Fotodruck) ueber eine zweite Leinwand, wo der Browser Filter kann.
+    try {
+      const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+      const g2 = c2.getContext('2d');
+      if ('filter' in g2) { g2.filter = 'blur(' + (gross ? 1.2 : 0.7) + 'px)'; g2.drawImage(cv, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(c2, 0, 0); }
+    } catch (e) { /* ohne Weichzeichnen */ }
+    const src = g.getImageData(0, 0, W, H).data, d = new Uint8Array(W * H * 4), rk = vfZufall(4711);
+    for (let i = 0; i < d.length; i += 4) {
+      const k = (rk() - 0.5) * 8;
+      d[i] = Math.max(0, Math.min(255, src[i] + k)); d[i + 1] = Math.max(0, Math.min(255, src[i + 1] + k)); d[i + 2] = Math.max(0, Math.min(255, src[i + 2] + k)); d[i + 3] = 0;
+    }
+    return (vfTexDaten[key] = { d, w: W, h: H });
+  }
+  function vfPosterBauen(gl, pts, art, gross) {
+    if (!art || art.art !== 'rasen') return null;
+    try {
+      const daten = vfPosterGeometrie(pts, art);
+      if (!daten.length) return null;
+      return { puffer: vfPufferF(gl, daten), tx: vfTexturHoch(gl, vfPosterTexturDaten(gross), false, gross ? 4 : 2, true) };
+    } catch (e) { log('Virtuell: Poster: ' + e.message, 'warn'); return null; }
+  }
   const VF_AUFLAGE_Y = -0.04;
   function vfAuflageDaten(pts, art) {
     const a = [];
-    if (!art || art.art === 'rasen') return a;
+    if (!art) return a;
     const K = vfRaumKasten(pts, art), cm = K.cm, y = VF_AUFLAGE_Y;
     const S = [0.35, 0.9, 0.25];
     const e = (x, z, r, g, b, al, w) => a.push(x, y, z, r, g, b, al, w);
@@ -1509,7 +1623,7 @@
       // Dunkler Saum am Fuss der Wand (30 cm).
       const s0 = P(0, 0), s1 = P(len, 0), s2 = P(len, 30 * cm), s3 = P(0, 30 * cm);
       viereck([[s0[0], s0[1], 1], [s1[0], s1[1], 1], [s2[0], s2[1], 0], [s3[0], s3[1], 0]], [0, 0, 0], 0.26, 0);
-      if (!K.zimmer) return;
+      if (!K.fenster) return;
       const F = VF_FENSTER, sonnenSeite = n[0] * S[0] + n[1] * S[2] < 0;
       for (const tf of VF_FENSTER_T) {
         const m = len * tf, b = F.b * cm;
@@ -1586,87 +1700,165 @@
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.aw);
     gl.useProgram(F.prog.p);
   }
+  // v1.7.81 BESTELLT: "For the grass version, please abandon the low-poly optics and go for model build visuals. The trees should
+  // look like miniatures, the grass as well or printed on. There can be posters at the walls which are photographs of forests."
+  // Modellbaeume wie auf einer Anlage (Fotos des Nutzers): in Gruppen dicht an der Strecke statt weit draussen; Laubbaeume
+  // aus mehreren klumpigen Schaumstoff-Ballen (jede Ecke eigene Helligkeit = Flock-Koernung, unten dunkler), Nadelbaeume aus
+  // gezackten Kegeln, duenne graubraune Staemme. Sie wehen nicht (Gewicht 0): ein Modellbaum steht still. Ein Zeichenaufruf
+  // wie bisher; je Laubbaum ~180 Dreiecke, VF_MODELLBAUM.n Baeume (vorher 420 einfache).
+  const VF_MODELLBAUM = { n: 230, weit: 120, gruppe: [2, 6] };
+  const VF_LAUB = [[0.16, 0.29, 0.12], [0.22, 0.36, 0.13], [0.36, 0.48, 0.15], [0.28, 0.34, 0.13], [0.20, 0.33, 0.16]];
   function vfBaeumeBauen(pts) {
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    pts.forEach((p) => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
-    const R0 = vfHalbW() + TRACK_KERB_W;
-    minX -= R0; maxX += R0; minY -= R0; maxY += R0;
-    const rnd = vfZufall(4242 + pts.length), a = [], orte = [], gewicht = [];
-    let hochAkt = 1;   // v1.5.94 (G4): Hoehe des gerade gebauten Baums, fuer das Gewicht je Ecke
+    const n = pts.length, rnd = vfZufall(4242 + n), a = [], orte = [], gewicht = [];
+    const K = vfRaumKasten(pts, { art: 'rasen' });
+    // Performance (Handys wie Galaxy A16): weniger Klumpen je Krone und weniger Ecken, etwa 30k statt 60k Dreiecke.
+    const leicht = (() => { try { return !vfGrafikQual(); } catch (e) { return false; } })();
+    const rand = vfHalbW() + TRACK_KERB_W;
+    const bucht = (typeof VF !== 'undefined' && VF.boxBucht && VF.boxBucht.b && VF.boxBucht.b.length === n) ? VF.boxBucht.b : null;
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
     const sonne = [S[0] / sl, S[1] / sl, S[2] / sl];
+    // Abstand zur Bahn (Mittellinie minus Rand, auf der Boxenseite samt Bucht).
+    const frei = (x, z, r) => {
+      for (let i = 0; i < n; i++) {
+        const dx = x - pts[i].x, dz = z - pts[i].y, m = rand + r + 1.5 + (bucht ? bucht[i] : 0);
+        if (dx * dx + dz * dz < m * m) return false;
+      }
+      return true;
+    };
+    let y0Akt = 0, hAkt = 1;
+    // Normale je Ecke fuer weiche Schattierung (Schaumstoff statt Facetten): G = { b: Ballenmitte, k: Kronenmitte } oder
+    // { achse: [x, z], neig } fuer Kegel. Ohne G die Flaechennormale (Stamm, Kegelboden).
+    let G = null;
+    const eckNormale = (q) => {
+      let v;
+      if (G.achse) v = [q[0] - G.achse[0], 0, q[2] - G.achse[1]], v[1] = Math.hypot(v[0], v[2]) * G.neig + 0.001;
+      else {
+        const a = [q[0] - G.b[0], q[1] - G.b[1], q[2] - G.b[2]], b = [q[0] - G.k[0], q[1] - G.k[1], q[2] - G.k[2]];
+        const la = Math.hypot(a[0], a[1], a[2]) || 1, lb = Math.hypot(b[0], b[1], b[2]) || 1;
+        v = [a[0] / la + b[0] / lb, a[1] / la + b[1] / lb, a[2] / la + b[2] / lb];
+      }
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    };
     const dreieck = (p0, p1, p2, farbe, mitte) => {
       const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
-      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      const l = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map((x) => x / l);
+      let nn = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const l = Math.hypot(nn[0], nn[1], nn[2]) || 1; nn = nn.map((x) => x / l);
       const c = [(p0[0] + p1[0] + p2[0]) / 3 - mitte[0], (p0[1] + p1[1] + p2[1]) / 3 - mitte[1], (p0[2] + p1[2] + p2[2]) / 3 - mitte[2]];
-      if (n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0) n = n.map((x) => -x);
-      const licht = 0.5 + 0.55 * Math.max(0, n[0] * sonne[0] + n[1] * sonne[1] + n[2] * sonne[2]);
+      if (nn[0] * c[0] + nn[1] * c[1] + nn[2] * c[2] < 0) nn = nn.map((x) => -x);
+      const lichtF = 0.48 + 0.6 * Math.max(0, nn[0] * sonne[0] + nn[1] * sonne[1] + nn[2] * sonne[2]);
       for (const q of [p0, p1, p2]) {
-        a.push(q[0], q[1], q[2], farbe[0] * licht, farbe[1] * licht, farbe[2] * licht);
-        // Wehen: der Stamm unten steht, die Krone oben schwingt (quadratisch, Ausschlag mit der Hoehe des Baums).
-        const r = Math.max(0, q[1]) / hochAkt;
-        gewicht.push(r * r * hochAkt * 0.035);
+        // Weiches Licht (umlaufend, damit die Schattenseite nicht schwarz wird), Flock-Koernung je Ecke, Verdeckung unten.
+        let licht = lichtF;
+        if (G) { const e = eckNormale(q), s = e[0] * sonne[0] + e[1] * sonne[1] + e[2] * sonne[2]; licht = 0.42 + 0.68 * Math.max(0, (s + 0.35) / 1.35); }
+        const korn = (G ? 0.80 : 0.9) + rnd() * (G ? 0.38 : 0.2), unten = 0.72 + 0.28 * Math.max(0, Math.min(1, (q[1] - y0Akt) / (hAkt - y0Akt || 1)));
+        const k = licht * korn * unten;
+        a.push(q[0], q[1], q[2], farbe[0] * k, farbe[1] * k, farbe[2] * k);
+        gewicht.push(0);
       }
     };
-    const kegel = (x, z, y0, y1, r, seg, farbe) => {
-      for (let i = 0; i < seg; i++) {
-        const w0 = i / seg * Math.PI * 2, w1 = (i + 1) / seg * Math.PI * 2;
-        const b0 = [x + Math.cos(w0) * r, y0, z + Math.sin(w0) * r], b1 = [x + Math.cos(w1) * r, y0, z + Math.sin(w1) * r];
-        dreieck(b0, b1, [x, y1, z], farbe, [x, (y0 + y1) / 2, z]);
+    // Klumpiger Ballen: Kugel aus 6 x 3 Ecken, jede Ecke mit eigenem Radius (gemeinsame Ecken, keine Risse).
+    let krR = 1;   // Kronenradius des aktuellen Baums (kleine Klumpen bekommen weniger Ecken)
+    const ballen = (x, yc, z, r, ry, farbe, krone) => {
+      const ring = r < krR * 0.4 || leicht ? 5 : 7, lagen = 3, E = [];
+      G = { b: [x, yc, z], k: krone || [x, yc, z] };
+      for (let j = 0; j <= lagen; j++) {
+        E.push([]);
+        for (let i = 0; i < ring; i++) {
+          const th = j / lagen * Math.PI, ph = (i + (j % 2) * 0.5) / ring * Math.PI * 2, k = j === 0 || j === lagen ? 1 : 0.78 + rnd() * 0.42;
+          E[j].push([x + Math.sin(th) * Math.cos(ph) * r * k, yc + Math.cos(th) * ry * (j === 0 ? 0.9 + rnd() * 0.25 : 1), z + Math.sin(th) * Math.sin(ph) * r * k]);
+        }
       }
+      const P = (j, i) => E[j][((i % ring) + ring) % ring];
+      for (let j = 0; j < lagen; j++) for (let i = 0; i < ring; i++) {
+        if (j > 0) dreieck(P(j, i), P(j, i + 1), P(j + 1, i + 1), farbe, [x, yc, z]);
+        if (j < lagen - 1) dreieck(P(j, i), P(j + 1, i + 1), P(j + 1, i), farbe, [x, yc, z]);
+      }
+      G = null;
     };
-    const stamm = (x, z, h, r, farbe) => {
-      for (let i = 0; i < 6; i++) {
-        const w0 = i / 6 * Math.PI * 2, w1 = (i + 1) / 6 * Math.PI * 2;
-        const p0 = [x + Math.cos(w0) * r, 0, z + Math.sin(w0) * r], p1 = [x + Math.cos(w1) * r, 0, z + Math.sin(w1) * r];
-        const p2 = [p1[0], h, p1[2]], p3 = [p0[0], h, p0[2]];
+    const stamm = (x, z, h, r0, r1, farbe) => {
+      for (let i = 0; i < 5; i++) {
+        const w0 = i / 5 * Math.PI * 2, w1 = (i + 1) / 5 * Math.PI * 2;
+        const p0 = [x + Math.cos(w0) * r0, 0, z + Math.sin(w0) * r0], p1 = [x + Math.cos(w1) * r0, 0, z + Math.sin(w1) * r0];
+        const p2 = [x + Math.cos(w1) * r1, h, z + Math.sin(w1) * r1], p3 = [x + Math.cos(w0) * r1, h, z + Math.sin(w0) * r1];
         dreieck(p0, p1, p2, farbe, [x, h / 2, z]); dreieck(p0, p2, p3, farbe, [x, h / 2, z]);
       }
     };
-    const kugel = (x, yc, z, r, ry, farbe) => {
-      const ring = 7, lagen = 4;
-      const P = (j, i) => { const th = j / lagen * Math.PI, ph = i / ring * Math.PI * 2; return [x + Math.sin(th) * Math.cos(ph) * r, yc + Math.cos(th) * ry, z + Math.sin(th) * Math.sin(ph) * r]; };
-      for (let j = 0; j < lagen; j++) for (let i = 0; i < ring; i++) {
-        const p00 = P(j, i), p01 = P(j, i + 1), p10 = P(j + 1, i), p11 = P(j + 1, i + 1);
-        if (j > 0) dreieck(p00, p01, p11, farbe, [x, yc, z]);
-        if (j < lagen - 1) dreieck(p00, p11, p10, farbe, [x, yc, z]);
+    const kegel = (x, z, y0, y1, r, farbe) => {
+      const seg = leicht ? 8 : 10, R = [];
+      for (let i = 0; i < seg; i++) R.push(r * (i % 2 ? 0.62 + rnd() * 0.15 : 0.9 + rnd() * 0.25));
+      for (let i = 0; i < seg; i++) {
+        const w0 = i / seg * Math.PI * 2, w1 = (i + 1) / seg * Math.PI * 2, ra = R[i], rb = R[(i + 1) % seg];
+        const b0 = [x + Math.cos(w0) * ra, y0 - (i % 2 ? 0 : r * (0.12 + rnd() * 0.2)), z + Math.sin(w0) * ra];
+        const i1 = (i + 1) % seg, b1 = [x + Math.cos(w1) * rb, y0 - (i1 % 2 ? 0 : r * (0.12 + rnd() * 0.2)), z + Math.sin(w1) * rb];
+        G = { achse: [x, z], neig: r / Math.max(0.01, y1 - y0) };
+        dreieck(b0, b1, [x, y1, z], farbe, [x, (y0 + y1) / 2, z]);
+        G = null;
+        dreieck(b0, [x, y0 + (y1 - y0) * 0.15, z], b1, [farbe[0] * 0.7, farbe[1] * 0.7, farbe[2] * 0.7], [x, y1, z]);   // Unterseite
       }
     };
-    const W = maxX - minX, H = maxY - minY;
-    for (let k = 0; k < VF_BAUM_N; k++) {
-      // Ort: ein Punkt auf dem Umfang des Rechtecks um die Strecke, dann nach aussen ins Band (nah seltener).
-      const t = rnd() * 2 * (W + H), ab = VF_BAUM_BAND[0] + Math.pow(rnd(), 0.75) * (VF_BAUM_BAND[1] - VF_BAUM_BAND[0]);
-      let x, z;
-      if (t < W) { x = minX + t; z = minY - ab; }
-      else if (t < W + H) { x = maxX + ab; z = minY + (t - W); }
-      else if (t < 2 * W + H) { x = maxX - (t - W - H); z = maxY + ab; }
-      else { x = minX - ab; z = maxY - (t - 2 * W - H); }
-      x += (rnd() - 0.5) * 60; z += (rnd() - 0.5) * 60;
-      const hoch = 12 + rnd() * 22, j = 0.85 + rnd() * 0.3;
-      // v1.7.64: kein Baum in einer Tribuene oder Mauer (Deko-Editor).
-      if (VF.dekoOrte && VF.dekoOrte.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + 6)) continue;
-      hochAkt = hoch;
+    const baum = (x, z, hoch) => {
+      const r = hoch * 0.3;
       orte.push([x, z, hoch]);
-      stamm(x, z, hoch * 0.32, hoch * 0.045, [0.32 * j, 0.22 * j, 0.13 * j]);
-      if (rnd() < 0.45) {
-        const g = [0.10 * j, 0.30 * j, 0.15 * j];
-        kegel(x, z, hoch * 0.22, hoch * 0.78, hoch * 0.27, 8, g);
-        kegel(x, z, hoch * 0.50, hoch, hoch * 0.19, 8, g);
-      } else {
-        const g = [0.22 * j, 0.42 * j, 0.15 * j];
-        kugel(x, hoch * 0.62, z, hoch * 0.32, hoch * 0.30, g);
-        if (rnd() < 0.5) kugel(x + hoch * 0.15, hoch * 0.52, z - hoch * 0.1, hoch * 0.22, hoch * 0.2, [g[0] * 0.92, g[1] * 0.95, g[2] * 0.9]);
+      if (rnd() < 0.28) {
+        // Nadelbaum: kurzer Stamm, fuenf gezackte Kegel uebereinander.
+        const g = rnd() < 0.5 ? [0.10, 0.21, 0.11] : [0.13, 0.26, 0.13], j = 0.88 + rnd() * 0.24, f = [g[0] * j, g[1] * j, g[2] * j];
+        y0Akt = 0; hAkt = hoch;
+        stamm(x, z, hoch * 0.25, hoch * 0.035, hoch * 0.025, [0.30, 0.24, 0.19]);
+        y0Akt = hoch * 0.12;
+        for (let k = 0; k < 5; k++) {
+          const t = k / 5, yb = hoch * (0.14 + 0.16 * k), yt = yb + hoch * (0.36 - 0.03 * k);
+          kegel(x, z, yb, Math.min(hoch, yt), r * (0.95 - 0.75 * t), f);
+        }
+        return;
+      }
+      // Laubbaum: Stamm mit Verjuengung, ein dunkler Kern und 12 bis 17 kleine Klumpen auf der Kronenoberflaeche, oben mehr
+      // (wie gezupfter Schaumstoff-Flock: unruhiger Umriss statt glatter Kugeln).
+      const g = VF_LAUB[Math.floor(rnd() * VF_LAUB.length)], j = 0.9 + rnd() * 0.2;
+      const kb = hoch * (0.32 + rnd() * 0.12);   // Kronenansatz
+      y0Akt = 0; hAkt = hoch;
+      stamm(x, z, kb + hoch * 0.15, hoch * 0.04, hoch * 0.018, [0.33, 0.29, 0.24]);
+      y0Akt = kb; hAkt = hoch;
+      const yc = (kb + hoch) / 2, ry = (hoch - kb) / 2, anz = (leicht ? 7 : 12) + Math.floor(rnd() * (leicht ? 4 : 6)), kr = [x, yc, z];
+      const ex = r * (0.85 + rnd() * 0.3), ez = r * (0.85 + rnd() * 0.3);
+      krR = r;
+      ballen(x, yc, z, r * 0.72, ry * 0.78, [g[0] * j * 0.8, g[1] * j * 0.8, g[2] * j * 0.8], kr);
+      for (let k = 0; k < anz; k++) {
+        // Richtung auf der Kronenhuelle, nach oben gewichtet (unten sitzt kaum Laub).
+        const w = rnd() * Math.PI * 2, cy = Math.min(1, -0.45 + 1.45 * Math.sqrt(rnd())), sy = Math.sqrt(1 - cy * cy);
+        const e = 0.72 + rnd() * 0.2, v = 0.9 + rnd() * 0.2, f = [g[0] * j * v, g[1] * j * v, g[2] * j * v], br = r * ((leicht ? 0.32 : 0.26) + rnd() * 0.12);
+        ballen(x + Math.cos(w) * sy * ex * e, yc + cy * ry * 0.82 * e, z + Math.sin(w) * sy * ez * e, br, br * (0.75 + rnd() * 0.2), f, kr);
+      }
+    };
+    // Gruppen: Ort an der Bahn (Punkt, Seite, Abstand), darum 2 bis 6 Baeume.
+    const M = VF_MODELLBAUM;
+    let versuche = 0;
+    while (orte.length < M.n && versuche++ < M.n * 12) {
+      const i = Math.floor(rnd() * n), q = pts[(i + 1) % n], p = pts[i];
+      let nx = q.y - p.y, nz = -(q.x - p.x); const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+      const sg = rnd() < 0.5 ? -1 : 1, d = rand + 6 + Math.pow(rnd(), 1.5) * M.weit;
+      const gx = p.x + nx * d * sg, gz = p.y + nz * d * sg;
+      const anz = M.gruppe[0] + Math.floor(rnd() * (M.gruppe[1] - M.gruppe[0] + 1));
+      for (let k = 0; k < anz && orte.length < M.n; k++) {
+        const hoch = 10 + rnd() * 20, r = hoch * 0.3, w = rnd() * Math.PI * 2, e = 3 + rnd() * 12;
+        const x = gx + Math.cos(w) * e, z = gz + Math.sin(w) * e;
+        if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
+        if (!frei(x, z, r * 0.8)) continue;
+        if (orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < (o[2] * 0.3 + r) * 0.55)) continue;
+        // v1.7.64: kein Baum in einer Tribuene oder Mauer (Deko-Editor).
+        if (typeof VF !== 'undefined' && VF.dekoOrte && VF.dekoOrte.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + 6)) continue;
+        baum(x, z, hoch);
       }
     }
-    return { daten: a, anzahl: VF_BAUM_N, orte, gewicht };
+    return { daten: a, anzahl: orte.length, orte, gewicht };
   }
   // ---- v1.5.94 (G4): WEHENDES GRAS UND BAEUME ----
   // Grasbueschel am Streckenrand (hinter den Randsteinen, nur auf Rasen) und die Baumkronen wiegen sich im Wind. Ein eigenes
   // Farbprogramm mit einem Gewicht je Ecke (0 = steht fest, mehr = schwingt weiter); nur Quality.
   // Je Mittellinienpunkt und Seite VF_GRAS.je Bueschel mit je 4 Halmen, Abstand zum Rand 0,4 bis 7 Einheiten, nie naeher
   // als der Rand an irgendeinem Teil der Strecke (Haarnadeln, enge Kurven).
-  const VF_GRAS = { je: 3, halme: 4, hoch: [0.5, 1.15], ab: [0.4, 7] };
+  // v1.7.81 (Modellanlage): Bueschel aus feinen Fasern wie aufgeklebte Static-Grass-Tufts (7 statt 4 Halme, halb so breit).
+  const VF_GRAS = { je: 3, halme: 7, hoch: [0.4, 0.95], ab: [0.4, 7], breit: [0.03, 0.025] };
   function vfGrasBueschel(pts, nrm, bucht) {
     const a = [], n = pts.length, rnd = vfZufall(5557 + n);
     const rand = vfHalbW() + TRACK_KERB_W, frei = rand + 0.25, frei2 = frei * frei;
@@ -1694,7 +1886,7 @@
       bueschel++;
       const g = 0.85 + rnd() * 0.3;
       for (let b = 0; b < VF_GRAS.halme; b++) {
-        const w = rnd() * Math.PI, h = VF_GRAS.hoch[0] + rnd() * (VF_GRAS.hoch[1] - VF_GRAS.hoch[0]), br = 0.07 + rnd() * 0.05;
+        const w = rnd() * Math.PI, h = VF_GRAS.hoch[0] + rnd() * (VF_GRAS.hoch[1] - VF_GRAS.hoch[0]), br = VF_GRAS.breit[0] + rnd() * VF_GRAS.breit[1];
         const cx = Math.cos(w) * br, cz = Math.sin(w) * br, ox = (rnd() - 0.5) * 0.35, oz = (rnd() - 0.5) * 0.35;
         const neig = [(rnd() - 0.5) * 0.5 * h, (rnd() - 0.5) * 0.5 * h];
         const licht = 0.75 + 0.3 * Math.abs(Math.sin(w) * S[0] / sl - Math.cos(w) * S[2] / sl);
@@ -1738,7 +1930,7 @@
     vfTzSetzen(gl, u);
     gl.uniform1f(u.zeit, (performance.now() / 1000) % 1000);
     // Im Regen weht es staerker.
-    gl.uniform1f(u.wind, 1 + 0.8 * vfRegenStaerke());
+    gl.uniform1f(u.wind, 0);   // v1.7.81: Modellanlage im Zimmer - Grasbueschel und Baeume stehen still
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.ak);
     for (const pu of [W.baeume, W.gras]) {
       if (!pu || !pu.n) continue;
@@ -1863,6 +2055,7 @@
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
       auflage: prog.einfach ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
+      poster: prog.einfach ? null : vfPosterBauen(gl, pts, art, q),   // v1.7.81: Waldposter an den Waenden (Rasen)
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -1929,6 +2122,8 @@
       zeichne(F.boden, F.txBoden, F.art.glanz, F.art.art === 'rasen' ? 0 : VF_BUMP_BODEN);   // v1.5: Rasen ohne Relief (Halme waeren helle Striche)
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
+      // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
+      if (F.poster) { if (P.qual) gl.uniform1f(u.lmAn, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0); }
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
@@ -7846,7 +8041,8 @@
     }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
-    if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art !== 'rasen' && !VF.ar && !VF.marker) {
+    // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
+    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker) {
       try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
