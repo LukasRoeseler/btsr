@@ -500,79 +500,180 @@
     vfTzSetzen(gl, L);
   }
 
-  // ---- Mauern an der Strecke (v1.7.93) ----
-  // BESTELLT: "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen > Strecke und
-  // Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Betonmauer knapp hinter dem Randstein mit, im Aussehen
-  // wie die Mauer des Deko-Editors (grau, oben rot-weiss alle 4 Einheiten), mit Stosskaesten wie die Deko (vfDekoStoss).
-  // Ausgelassen wird, wo die Mauer auf eine andere Stelle der Bahn kaeme (enge Innenkurven, nahe Geraden, Kreuzungen) und
-  // wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen (Boxenseite).
+  // ---- Mauern an der Strecke (v1.7.93, v1.7.95 echter) ----
+  // BESTELLT (v1.7.93): "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen >
+  // Strecke und Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Begrenzung hinter dem Randstein mit, mit
+  // Stosskaesten wie die Deko (vfDekoStoss). Ausgelassen wird, wo sie auf eine andere Stelle der Bahn kaeme (enge
+  // Innenkurven, nahe Geraden, Kreuzungen) und wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen.
+  // v1.7.95 BESTELLT: "the walls should be a bit further away and look much more realistic. Eg you can remove the white/red
+  // arrows on the top. Should be a wall as you would expect it on a race track (can also be a security fence like on
+  // Nordschleife)". Zwei Arten, beide 3 Einheiten (gut 1,6 m) hinter dem Randstein:
+  //   'beton'      Betonmauer (gut 1,1 m, Vorderseite leicht geneigt, Fugen alle 4 m mit etwas anderem Grau, Reifenspuren
+  //                unten) mit Fangzaun darauf (Pfosten alle 3 m, oben zur Bahn geneigt, drei Seile, Gitter durchscheinend).
+  //   'leitplanke' doppelte Stahlleitplanke wie an der Nordschleife (zwei W-Profile auf Pfosten alle 2 m) und dahinter ein
+  //                Fangzaun.
+  // Ecke: x y z r g b. 'daten' undurchsichtig, 'gitter' halbdurchsichtig (Zaungitter, gezeichnet mit VF_AUTOMAUER.gitterAlf).
   const VF_MAUERN_STORE = 'omegasim-vf-mauern';
-  const VF_AUTOMAUER = { abstand: 0.8, dick: 1.0, hoch: 2.0, band: 0.3, takt: 4, grau: [0.72, 0.72, 0.7], rot: [0.85, 0.12, 0.12], weiss: [0.95, 0.95, 0.95] };
-  function vfAutoMauernAn() { try { return localStorage.getItem(VF_MAUERN_STORE) === 'an'; } catch (e) { return false; } }
+  const VF_MAUERN_ARTEN = [{ id: 'aus', name: 'Aus' }, { id: 'an', name: 'Betonmauer mit Fangzaun' }, { id: 'leitplanke', name: 'Leitplanke mit Fangzaun' }];
+  const VF_AUTOMAUER = { abstand: 3.0, gitterAlf: 0.42,
+    beton: { hoch: 2.1, fuss: 0.95, neig: 0.12, fuge: 7.4, grau: [0.71, 0.71, 0.69], schmutz: [0.47, 0.46, 0.44], tief: 0.95 },
+    planke: { takt: 3.7, y: [0.72, 1.42], hoch: 0.58, stahl: [0.76, 0.78, 0.8], pfosten: [0.42, 0.44, 0.47], tief: 0.6 },
+    zaun: { takt: 5.6, hoch: 5.2, neig: 0.7, dick: 0.14, stahl: [0.5, 0.52, 0.55], seil: [0.3, 0.31, 0.33], gitter: [0.2, 0.21, 0.22] } };
+  function vfMauernArt() { try { const v = localStorage.getItem(VF_MAUERN_STORE); return v === 'an' || v === 'leitplanke' ? v : 'aus'; } catch (e) { return 'aus'; } }
+  function vfAutoMauernAn() { return vfMauernArt() !== 'aus'; }
+  // Wie weit Baeume von der Mittellinie bleiben muessen, wenn Mauern stehen (vfBaeumeBauen): bis hinter den Zaun.
+  function vfAutoMauernRand() { return vfAutoMauernAn() ? VF_AUTOMAUER.abstand + (vfMauernArt() === 'leitplanke' ? 2.2 : 1.6) : 0; }
   // pts/nrm: Mittellinie und Normalen der Fahrt, bucht: Buchttiefe je Punkt (oder null), halb: halbe Fahrbahnbreite,
-  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1). Liefert { daten (x y z r g b), kasten } oder null.
-  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite) {
+  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1), art: 'an' (Beton) oder 'leitplanke'.
+  // Liefert { daten, gitter, kasten } oder null.
+  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite, art) {
     const n = pts.length;
     if (n < 4) return null;
-    const M = VF_AUTOMAUER, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
-    const innen0 = halb + kerb + M.abstand, grenze = halb + kerb + 0.5;
-    const a = [], kasten = [];
-    const vier = (q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
-    const deckel = (q0, q1) => vier([[q0[0], 0, q0[1]], [q1[0], 0, q1[1]], [q1[0], M.hoch, q1[1]], [q0[0], M.hoch, q0[1]]], M.grau, 0.9);
+    art = art === 'leitplanke' ? 'leitplanke' : 'an';
+    const M = VF_AUTOMAUER, B = M.beton, P = M.planke, Z = M.zaun, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    // grenze: so nah darf keine Stelle der Bahn kommen (enge Innenkurven, andere Abschnitte) - sonst eine Luecke.
+    const vorn0 = halb + kerb + M.abstand, grenze = halb + kerb + Math.min(2.4, M.abstand);
+    const tief = art === 'leitplanke' ? P.tief : B.tief;
+    const leicht = (() => { try { return typeof vfGrafikQual === 'function' && !vfGrafikQual(); } catch (e) { return false; } })();
+    const a = [], gitter = [], kasten = [];
+    const vier = (ziel, q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    // Pseudo-Zufall je Zahl (gleiche Mauer bei jedem Start).
+    const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     // Liegt (x, y) in einem Deko-Kasten (mit Rand)?
     const inDeko = (x, y) => (frei || []).some((k) => {
-      if (Math.abs(x - k.x) > k.r + 1.5 || Math.abs(y - k.y) > k.r + 1.5) return false;
+      if (Math.abs(x - k.x) > k.r + 3 || Math.abs(y - k.y) > k.r + 3) return false;
       const r = k.h * Math.PI / 180, dx = x - k.x, dy = y - k.y;
       const l = dx * Math.sin(r) - dy * Math.cos(r), q = dx * Math.cos(r) + dy * Math.sin(r);
       return Math.abs(l) < k.L / 2 + 1.0 && Math.abs(q) < k.B / 2 + 1.0;
     });
     for (const sg of [1, -1]) {
-      // Innen- und Aussenkante je Punkt; gueltig, wenn keine andere Stelle der Bahn naeher ist als Fahrbahn + Randstein.
-      const I = [], O = [], ok = [];
+      // Vorderkante (zur Bahn) je Punkt und Richtung nach aussen; gueltig, wenn keine andere Stelle der Bahn zu nah ist.
+      const V = [], E = [], ok = [];
       for (let i = 0; i < n; i++) {
-        const tief = (bucht && sg === boxSeite) ? (bucht[i] || 0) : 0, d = innen0 + tief;
+        const d = vorn0 + ((bucht && sg === boxSeite) ? (bucht[i] || 0) : 0);
         const ex = nrm[i].x * sg, ey = nrm[i].y * sg;
-        I.push([pts[i].x + ex * d, pts[i].y + ey * d]);
-        O.push([pts[i].x + ex * (d + M.dick), pts[i].y + ey * (d + M.dick)]);
-        const mx = pts[i].x + ex * (d + M.dick / 2), my = pts[i].y + ey * (d + M.dick / 2);
-        ok.push(dekoAbstBahn(I[i][0], I[i][1], pts) >= grenze && dekoAbstBahn(mx, my, pts) >= grenze && !inDeko(mx, my));
+        V.push([pts[i].x + ex * d, pts[i].y + ey * d]); E.push([ex, ey]);
+        const hx = V[i][0] + ex * (tief + 1.4), hy = V[i][1] + ey * (tief + 1.4);   // hinten samt Zaun
+        ok.push(dekoAbstBahn(V[i][0], V[i][1], pts) >= grenze && dekoAbstBahn(hx, hy, pts) >= grenze && !inDeko(V[i][0] + ex * tief / 2, V[i][1] + ey * tief / 2));
       }
-      let lauf = 0, offen = false;
+      // Punkt im Abschnitt i..i+1 bei Anteil t, "off" Einheiten hinter der Vorderkante.
+      let i0 = 0, i1 = 1;
+      const ort = (t, off) => [V[i0][0] + E[i0][0] * off + (V[i1][0] + E[i1][0] * off - V[i0][0] - E[i0][0] * off) * t,
+                               V[i0][1] + E[i0][1] * off + (V[i1][1] + E[i1][1] * off - V[i0][1] - E[i0][1] * off) * t];
+      // Streifen laengs von t0 bis t1, im Querschnitt von (off0, y0) bis (off1, y1).
+      const band = (ziel, t0, t1, off0, y0, off1, y1, c, f) => {
+        const p0 = ort(t0, off0), p1 = ort(t1, off0), q1 = ort(t1, off1), q0 = ort(t0, off1);
+        vier(ziel, [[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [q1[0], y1, q1[1]], [q0[0], y1, q0[1]]], c, f);
+      };
+      // Pfosten bei t: Querschnitt-Mitte unten (offU, yU), oben (offO, yO), Kantenlaenge w (laengs) mal w2 (quer).
+      const pfosten = (t, offU, yU, offO, yO, w, w2, c) => {
+        const u = [V[i1][0] - V[i0][0], V[i1][1] - V[i0][1]], ul = Math.hypot(u[0], u[1]) || 1; u[0] /= ul; u[1] /= ul;
+        const e = E[i0], ecke = (off, y, su, se) => { const m = ort(t, off); return [m[0] + u[0] * su * w / 2 + e[0] * se * w2 / 2, y, m[1] + u[1] * su * w / 2 + e[1] * se * w2 / 2]; };
+        const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]], f = [0.72, 0.9, 1.0, 0.82];
+        for (let k = 0; k < 4; k++) {
+          const s0 = S[k], s1 = S[(k + 1) % 4];
+          vier(a, [ecke(offU, yU, s0[0], s0[1]), ecke(offU, yU, s1[0], s1[1]), ecke(offO, yO, s1[0], s1[1]), ecke(offO, yO, s0[0], s0[1])], c, f[k]);
+        }
+        vier(a, [ecke(offO, yO, -1, -1), ecke(offO, yO, 1, -1), ecke(offO, yO, 1, 1), ecke(offO, yO, -1, 1)], c, 1.05);
+      };
+      // Fangzaun auf (offU, yU) bis yU + Z.hoch, oben Z.neig zur Bahn: Gitter und drei Seile fuer t0..t1.
+      const zaunStueck = (t0, t1, offU, yU) => {
+        const yO = yU + Z.hoch, offO = offU - Z.neig, h = Z.hoch;
+        band(gitter, t0, t1, offU, yU + 0.05, offO, yO, Z.gitter, 1);
+        for (const r of [0.06, 0.5, 0.98]) {
+          const y = yU + h * r, off = offU - Z.neig * r;
+          band(a, t0, t1, off - 0.03, y - 0.05, off - 0.03, y + 0.05, Z.seil, 0.9);
+        }
+      };
+      let lauf = 0, offen = false, pfostenB = 0, pfostenZ = 0;
+      const zaunPfosten = (t0, t1, lV, offU, yU) => {
+        while (pfostenZ <= lauf + (t1 - t0) * lV + 1e-6) {
+          const tp = t0 + (lV > 1e-6 ? (pfostenZ - lauf) / lV : 0);
+          if (tp >= t0 - 1e-6 && tp <= t1 + 1e-6) pfosten(Math.min(1, Math.max(0, tp)), offU, yU, offU - Z.neig, yU + Z.hoch, Z.dick, Z.dick, Z.stahl);
+          pfostenZ += Z.takt;
+        }
+      };
+      const deckel = (k) => {
+        if (art === 'leitplanke') return;
+        i0 = k; i1 = Math.min(n - 1, k + 1);
+        const p = ort(0, 0), q = ort(0, B.fuss), r = ort(0, B.neig);
+        vier(a, [[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], B.hoch, q[1]], [r[0], B.hoch, r[1]]], B.grau, 0.8);
+      };
       for (let i = 0; i + 1 < n; i++) {
-        const i1 = i + 1;
+        i0 = i; i1 = i + 1;
         let gut = ok[i] && ok[i1];
         if (gut) {
           // Abschnitt selbst pruefen (Mitte), und nicht rueckwaerts laufen (ueberschlagene Innenkante).
-          const mx = (I[i][0] + I[i1][0]) / 2, my = (I[i][1] + I[i1][1]) / 2;
-          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y;
-          const ux = I[i1][0] - I[i][0], uy = I[i1][1] - I[i][1];
+          const mx = (V[i][0] + V[i1][0]) / 2, my = (V[i][1] + V[i1][1]) / 2;
+          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y, ux = V[i1][0] - V[i][0], uy = V[i1][1] - V[i][1];
           gut = dekoAbstBahn(mx, my, pts) >= grenze && ux * tx + uy * ty > 0 && Math.hypot(ux, uy) < 4 * (Math.hypot(tx, ty) + 1);
         }
-        if (!gut) { if (offen) deckel(I[i], O[i]); offen = false; continue; }
-        if (!offen) { deckel(I[i], O[i]); offen = true; }
-        // In Stuecke zu je M.takt (Laenge an der Innenkante) teilen, Farbe des Bands wechselt je Stueck.
-        const lI = Math.hypot(I[i1][0] - I[i][0], I[i1][1] - I[i][1]);
-        const L = (P, t) => [P[i][0] + (P[i1][0] - P[i][0]) * t, P[i][1] + (P[i1][1] - P[i][1]) * t];
+        if (!gut) { if (offen) deckel(i); offen = false; continue; }
+        if (!offen) { deckel(i); offen = true; pfostenB = lauf; pfostenZ = lauf; }
+        i0 = i; i1 = i + 1;
+        const lV = Math.hypot(V[i1][0] - V[i][0], V[i1][1] - V[i][1]);
+        const takt = art === 'leitplanke' ? P.takt : B.fuge;
         let t0 = 0;
         while (t0 < 1 - 1e-6) {
-          const rest = M.takt - (lauf % M.takt), t1 = lI > 1e-6 ? Math.min(1, t0 + rest / lI) : 1;
-          const a0 = L(I, t0), a1 = L(I, t1), b0 = L(O, t0), b1 = L(O, t1);
-          const band = Math.floor(lauf / M.takt + 1e-6) % 2 ? M.weiss : M.rot, y = M.hoch - M.band, H = M.hoch;
-          vier([[a0[0], 0, a0[1]], [a1[0], 0, a1[1]], [a1[0], y, a1[1]], [a0[0], y, a0[1]]], M.grau, 0.86);
-          vier([[a0[0], y, a0[1]], [a1[0], y, a1[1]], [a1[0], H, a1[1]], [a0[0], H, a0[1]]], band, 0.92);
-          vier([[b0[0], 0, b0[1]], [b1[0], 0, b1[1]], [b1[0], y, b1[1]], [b0[0], y, b0[1]]], M.grau, 0.74);
-          vier([[b0[0], y, b0[1]], [b1[0], y, b1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 0.8);
-          vier([[a0[0], H, a0[1]], [a1[0], H, a1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 1.0);
-          // Stosskasten: Mitte des Stuecks, laengs entlang der Mauer.
-          const cx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4, cy = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
-          const dx = (a1[0] + b1[0] - a0[0] - b0[0]) / 2, dy = (a1[1] + b1[1] - a0[1] - b0[1]) / 2, l = Math.hypot(dx, dy);
-          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: M.dick, r: l / 2 + M.dick });
-          lauf += (t1 - t0) * lI; t0 = t1;
+          // Rest bis zur naechsten Fuge; Rundungsreste (fast 0 oder fast takt) nicht als eigenes Stueck.
+          let rest = takt - (lauf % takt); if (rest < 1e-3) rest = takt;
+          const t1 = lV > 1e-6 ? Math.min(1, Math.max(t0 + 1e-4, t0 + rest / lV)) : 1;
+          const stk = Math.floor(lauf / takt + 1e-3);   // Nummer des Stuecks (Fuge bzw. Pfostenfeld)
+          if (art === 'leitplanke') {
+            // Zwei W-Profile: Querschnitt (off, y) von unten nach oben; Licht nach der Neigung der Flaeche.
+            // Performance (Handy): vereinfachtes Profil mit 3 statt 6 Flaechen.
+            const W = leicht ? [[0.16, 0], [0.02, 0.18], [0.02, 0.4], [0.16, 0.58]] : [[0.16, 0], [0.02, 0.12], [0.02, 0.2], [0.13, 0.29], [0.02, 0.38], [0.02, 0.46], [0.16, 0.58]];
+            for (const y0 of P.y) {
+              for (let k = 0; k + 1 < W.length; k++) {
+                const A = W[k], C = W[k + 1], dy = C[1] - A[1], doff = C[0] - A[0], l = Math.hypot(dy, doff) || 1;
+                const f = 0.78 + 0.3 * (-doff / l) + 0.12 * (dy / l);   // nach oben gewandt heller
+                band(a, t0, t1, A[0], y0 + A[1] * P.hoch / 0.58, C[0], y0 + C[1] * P.hoch / 0.58, P.stahl, f);
+              }
+              band(a, t0, t1, 0.2, y0, 0.2, y0 + P.hoch, P.stahl, 0.6);   // Rueckseite
+              band(a, t0, t1, 0.02, y0 + P.hoch, 0.2, y0 + P.hoch, P.stahl, 1.05);   // Oberkante
+            }
+            // Pfosten (Sigma-Profil, hier ein Kasten) hinter den Planken.
+            while (pfostenB <= lauf + (t1 - t0) * lV + 1e-6) {
+              const tp = t0 + (lV > 1e-6 ? (pfostenB - lauf) / lV : 0);
+              if (tp >= t0 - 1e-6 && tp <= t1 + 1e-6) pfosten(Math.min(1, Math.max(0, tp)), 0.36, 0, 0.36, P.y[1] + P.hoch + 0.05, 0.2, 0.3, P.pfosten);
+              pfostenB += P.takt;
+            }
+            zaunPfosten(t0, t1, lV, P.tief + 1.0, 0);   // Zaun hinter der Leitplanke
+            zaunStueck(t0, t1, P.tief + 1.0, 0);
+          } else {
+            // Beton: Vorderseite (unten Reifenabrieb und Schmutz), Oberseite, Rueckseite; jedes Stueck etwas anderes Grau.
+            const g = 0.95 + 0.1 * rnd(stk * 7 + sg), c = [B.grau[0] * g, B.grau[1] * g, B.grau[2] * g];
+            const yS = 0.38, nS = B.neig * yS / B.hoch;
+            band(a, t0, t1, 0, 0, nS, yS, B.schmutz, 0.92);
+            band(a, t0, t1, nS, yS, B.neig, B.hoch, c, 0.9);
+            band(a, t0, t1, B.neig, B.hoch, B.fuss - 0.08, B.hoch, c, 1.08);
+            band(a, t0, t1, B.fuss - 0.08, B.hoch, B.fuss, B.hoch - 0.15, c, 0.95);
+            band(a, t0, t1, B.fuss, 0, B.fuss, B.hoch - 0.15, c, 0.74);
+            // Fuge am Anfang eines Stuecks: schmaler dunkler Streifen.
+            if (((lauf % takt) < 1e-3 || takt - (lauf % takt) < 1e-3) && lV > 0.2) {
+              const tf = Math.min(t1, t0 + 0.06 / lV);
+              band(a, t0, tf, -0.012, 0, B.neig - 0.012, B.hoch, c, 0.55);
+            }
+            // Reifenspur (jedes dritte Stueck ungefaehr): dunkler Wisch unten vorn.
+            if (rnd(stk * 13 + sg * 5) < 0.33 && t1 - t0 > 0.05) {
+              const ta = t0 + (t1 - t0) * 0.15, tb = t0 + (t1 - t0) * (0.5 + 0.4 * rnd(stk));
+              const y1 = 0.18 + 0.35 * rnd(stk * 3), y2 = y1 + 0.18;
+              band(a, ta, tb, B.neig * y1 / B.hoch - 0.015, y1, B.neig * y2 / B.hoch - 0.015, y2, [0.16, 0.16, 0.17], 1);
+            }
+            zaunPfosten(t0, t1, lV, B.fuss * 0.55, B.hoch);   // Zaun auf der Mauer
+            zaunStueck(t0, t1, B.fuss * 0.55, B.hoch);
+          }
+          // Stosskasten: Mitte des Stuecks, laengs entlang der Begrenzung.
+          const v0 = ort(t0, 0), v1 = ort(t1, 0), h0 = ort(t0, tief), h1 = ort(t1, tief);
+          const cx = (v0[0] + v1[0] + h0[0] + h1[0]) / 4, cy = (v0[1] + v1[1] + h0[1] + h1[1]) / 4;
+          const dx = (v1[0] + h1[0] - v0[0] - h0[0]) / 2, dy = (v1[1] + h1[1] - v0[1] - h0[1]) / 2, l = Math.hypot(dx, dy);
+          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: tief, r: l / 2 + tief });
+          lauf += (t1 - t0) * lV; t0 = t1;
         }
       }
-      if (offen) deckel(I[n - 1], O[n - 1]);
+      if (offen) deckel(n - 1);
     }
-    return a.length ? { daten: a, kasten } : null;
+    return a.length ? { daten: a, gitter, kasten } : null;
   }
 
   // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----

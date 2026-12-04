@@ -16265,6 +16265,133 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Virtuell v1.7.95: Staub auf Rasen, Mauern wie an der Rennstrecke (Beton/Leitplanke mit Fangzaun), Helm bei Drivataren, Heli zerbricht beim Crash, Mustang-Lackierung blau/weiss/rot mit schwarzer Front und Indigo', async () => {
+    const f = [];
+    const schluessel = ['auto', 'hubRotor', 'hubHeck', 'x', 'y', 'z', 'h', 'roll', 'pitch', 'flug', 'rotor', 'hubWrack', 'rauch', 'gl', 'aktiv', 'abseits', 'flaeche',
+      'hubschrauber', 'staubSoll', 'npcs', 'weg', 'npcRunde', 'modus', 'hubFarbe', 'dyn', 'pts', 'nrm'];
+    const merk = {}; schluessel.forEach((k) => { merk[k] = VF[k]; });
+    const merkM = localStorage.getItem(VF_MAUERN_STORE), merkDv = dvWahl;
+    let gl = null;
+    try {
+      // 1. Staub: nur neben der Bahn auf Rasen und mit Tempo; erdbraun (p.farbe), als Staub markiert.
+      Object.assign(VF, { rauch: [], staubSoll: 0, abseits: true, hubschrauber: false, flaeche: { art: { art: 'rasen' } }, x: 0, y: 0, h: 0, dyn: { aH: 0 }, pts: null, nrm: null });
+      vfStaubSchritt(0.5, 15);
+      const st = VF.rauch.filter((r) => r.staub);
+      if (st.length < 5) f.push('Staub: nur ' + st.length + ' Wolken');
+      else if (!st.every((r) => r.farbe && r.farbe[0] > r.farbe[2] && r.farbe[0] < 0.9)) f.push('Staub nicht erdfarben');
+      VF.rauch = []; VF.staubSoll = 0; vfStaubSchritt(0.5, 0.5); if (VF.rauch.length) f.push('Staub im Stand');
+      VF.flaeche = { art: { art: 'holz' } }; vfStaubSchritt(0.5, 15); if (VF.rauch.length) f.push('Staub auf Holzboden');
+      VF.flaeche = { art: { art: 'rasen' } }; VF.abseits = false; vfStaubSchritt(0.5, 15); if (VF.rauch.length) f.push('Staub auf der Fahrbahn');
+      // 2. Mauern: weiter weg (3 Einheiten hinter dem Randstein), Beton und Leitplanke, beide mit Gitter; ohne rot-weisses Band.
+      const tiles = codeToTrack('SG4R4G4').tiles, P = trackGeschlossen(trackCenterline(tiles)), N = trackNormals(P), halb = vfHalbW();
+      const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+      for (const art of ['an', 'leitplanke']) {
+        const M = vfAutoMauernBauen(P, N, null, halb, [], -1, art);
+        if (!M || !M.kasten.length || !M.gitter || !M.gitter.length) { f.push(art + ': nichts gebaut'); continue; }
+        // Vorderkante 3 hinter dem Randstein; in Innenkurven darf sie bis 2,4 heranruecken (dann Luecke), der Kasten liegt tiefer.
+        const ab = M.kasten.map((k) => dekoAbstBahn(k.x, k.y, P) - halb - kerb).sort((a, b) => a - b);
+        if (ab[0] < 2.4) f.push(art + ': Stueck nur ' + ab[0].toFixed(2) + ' hinter dem Randstein');
+        if (ab[ab.length >> 1] < VF_AUTOMAUER.abstand) f.push(art + ': Median ' + ab[ab.length >> 1].toFixed(2));
+        let rot = 0;
+        for (let i = 0; i < M.daten.length; i += 6) if (M.daten[i + 3] > 0.6 && M.daten[i + 4] < 0.3) rot++;
+        if (rot) f.push(art + ': rote Flaechen (' + rot + ' Ecken)');
+        if (M.daten.length % 36 || M.gitter.length % 36) f.push(art + ': Dreiecke unvollstaendig');
+        if (!M.daten.every((x) => Number.isFinite(x))) f.push(art + ': NaN');
+      }
+      localStorage.removeItem(VF_MAUERN_STORE);
+      const zeile = () => { const b = document.createElement('div'); vfGarageOptionen(b); return b.querySelector('[data-vf-mauern]'); };
+      if (vfAutoMauernRand() !== 0) f.push('Baeume weichen ohne Mauern aus');
+      zeile().querySelector('[data-d="1"]').click(); if (vfMauernArt() !== 'an') f.push('Stufe 1 nicht Beton');
+      if (!(vfAutoMauernRand() > VF_AUTOMAUER.abstand)) f.push('Baeume weichen der Mauer nicht aus');
+      zeile().querySelector('[data-d="1"]').click(); if (vfMauernArt() !== 'leitplanke') f.push('Stufe 2 nicht Leitplanke');
+      zeile().querySelector('[data-d="1"]').click(); if (vfAutoMauernAn()) f.push('Stufe 3 nicht aus');
+      // 3. Helm: Bildchen mit Name; echtes NPC-Auto mit Drivatar; virtuelles Ergebnis mit Feld.
+      const hh = dvHelmHtml('Anna <x>');
+      if (hh.indexOf('<svg') < 0 || hh.indexOf('Anna &lt;x&gt;') < 0 || dvHelmHtml('Anna', true).indexOf('dv-helm-name') >= 0) f.push('Helm-HTML ' + hh.slice(0, 60));
+      dvWahl = (car) => (car && car.id === 'npc1' ? { fahrer: 'Bea', ms: 5000 } : null);
+      if (dvHelmFuerAuto({ id: 'npc1', role: 'ghost' }).indexOf('Bea') < 0) f.push('kein Helm am NPC-Auto mit Drivatar');
+      if (dvHelmFuerAuto({ id: 'npc1', role: 'player' }) || dvHelmFuerAuto({ id: 'x', role: 'ghost' })) f.push('Helm ohne Drivatar oder am Spieler');
+      const quelle = [...document.scripts].map((x) => x.textContent).join('\n');
+      for (const k of ["dvHelmFuerAuto(x.c) : ''", "dvHelmFuerAuto(x.c, true)", "z.name + (z.dv || '')"]) if (quelle.indexOf(k) < 0) f.push('Helm fehlt in der Rennauswertung: ' + k);
+      Object.assign(VF, { npcs: [{ auto: 'mustanggt3', weg: 50, dv: { x: { fahrer: 'Anna' } } }, { auto: 'mustanggt3', weg: 10 }], weg: 30, npcRunde: 100, modus: 'laps' });
+      const feld = vfErgebnisFeld();
+      if (!feld || feld.map((x) => x.name).join() !== ['Anna', t('Du'), vfAutoName('mustanggt3')].join()) f.push('Feld ' + JSON.stringify(feld && feld.map((x) => x.name)));
+      const eh = vfErgebnisHtml({ runden: [61000], beste: 61000, modus: 'laps', zeitS: 0, auto: 'A', strecke: 'S', feld });
+      if (eh.indexOf('vf-erg-feld') < 0 || (eh.match(/dv-helm"/g) || []).length !== 1) f.push('Ergebnis ohne Feld/Helm');
+      // 4. Heli-Wrack: Teile (Rumpf, Heck, Blaetter, Splitter), fliegen, liegen dann am Boden, nichts unter dem Boden.
+      gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        Object.assign(VF, { gl, aktiv: false, auto: vfHubschrauberBauen(gl, [0.8, 0.2, 0.15]), hubRotor: vfHubRotorBauen(gl), hubHeck: null, hubFarbe: [0.8, 0.2, 0.15],
+          x: 0, y: 0, z: 4, h: 30, roll: 0.3, pitch: 0.4, rotor: 0.2, rauch: [], flaeche: null, pts: null, nrm: null,
+          flug: { vx: 12, vy: -4, vz: -40, rpm: 1.0, collective: 0.6 } });
+        const W = vfHubWrackBauen(gl);
+        const arten = W.teile.map((T) => T.art);
+        for (const a of ['rumpf', 'heck', 'kufen', 'splitter']) if (arten.indexOf(a) < 0) f.push('Wrack ohne ' + a);
+        if (arten.filter((a) => a === 'blatt').length < 2) f.push('Rotor nicht in Blaetter zerlegt');
+        const start = W.teile.map((T) => T.p.slice());
+        VF.hubWrack = W;
+        let unten = 0, nan = false, hochMax = 0;
+        for (let i = 0; i < 60 * 3.5; i++) {
+          vfHubWrackSchritt(1 / 60);
+          for (const T of W.teile) {
+            if (!T.p.every(Number.isFinite)) nan = true;
+            hochMax = Math.max(hochMax, T.p[1]);
+            const tief = Math.min(...T.ecken.map((q) => T.p[1] + vfV.mv(T.R, q)[1]));
+            if (tief < -0.05) unten++;
+          }
+        }
+        if (nan) f.push('Wrack: NaN');
+        if (unten) f.push('Wrack: ' + unten + 'x unter dem Boden');
+        const ruhen = W.teile.filter((T) => T.ruht).length;
+        if (ruhen < W.teile.length * 0.6) f.push('nach 3,5 s liegen erst ' + ruhen + '/' + W.teile.length + ' ' + W.teile.filter((T) => !T.ruht).map((T) => T.art + ' v' + Math.hypot(...T.v).toFixed(2) + ' w' + Math.hypot(...T.w).toFixed(2) + ' y' + T.p[1].toFixed(2)).join(';'));
+        const weit = (i) => Math.hypot(W.teile[i].p[0] - start[i][0], W.teile[i].p[2] - start[i][2]);
+        const bl = W.teile.findIndex((T) => T.art === 'blatt');
+        if (!(weit(bl) > weit(0))) f.push('Blatt fliegt nicht weiter als der Rumpf (' + weit(bl).toFixed(1) + '/' + weit(0).toFixed(1) + ')');
+        if (!(hochMax > 1)) f.push('nichts springt hoch');
+        if (!VF.rauch.some((r) => !r.staub && r.farbe)) f.push('Rumpf qualmt nicht');
+        vfHubWrackEnde();
+        if (VF.hubWrack) f.push('Wrack bleibt');
+      }
+      // 5. Mustang: UVs fuer die App gespiegelt (uvV), Lackierung blau/weiss/rot/hellblau mit schwarzen Teilen, ohne
+      //    Markenschrift auf den Reifen; die neutrale Textur behaelt die schwarzen Teile (Lackfarbe faerbt sie nicht um).
+      const ordner = 'img/autos/mustanggt3/';
+      const A = await (await fetch(ordner + 'auto.json', { cache: 'no-store' })).json();
+      if (A.uvV !== 'app') f.push('Mustang-UVs nicht gespiegelt');
+      const pixel = (datei) => new Promise((ok, nein) => {
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); ok({ w: im.naturalWidth, d: g.getImageData(0, 0, 256, 256).data }); };
+        im.onerror = () => nein(new Error(datei + ' laedt nicht'));
+        im.src = ordner + datei + '?st=' + Date.now();
+      });
+      const anteil = (P, fn) => { let n = 0; for (let i = 0; i < P.d.length; i += 4) if (fn(P.d[i], P.d[i + 1], P.d[i + 2])) n++; return n / (P.d.length / 4); };
+      const L = await pixel('mustanggt3_lack.jpg'), Ne = await pixel('mustanggt3_lack_neutral.jpg'), R = await pixel('mustanggt3_tire.jpg');
+      if (L.w < 512) f.push('Lackierung nur ' + L.w + ' px');
+      const farben = {
+        navy: (r, g, b) => b > 70 && r < 50 && g < 60, weiss: (r, g, b) => r > 200 && g > 200 && b > 200, rot: (r, g, b) => r > 140 && g < 90 && b < 100,
+        hellblau: (r, g, b) => b > 170 && g > 110 && r < 90, schwarz: (r, g, b) => r < 32 && g < 32 && b < 32 };
+      for (const k of Object.keys(farben)) if (anteil(L, farben[k]) < 0.002) f.push('Lackierung ohne ' + k);
+      if (anteil(Ne, farben.schwarz) < 0.004) f.push('neutrale Textur ohne schwarze Teile');
+      if (anteil(Ne, (r, g, b) => r > 200 && g > 200 && b > 200) < 0.2) f.push('neutrale Textur nicht hell');
+      if (anteil(R, (r, g, b) => r > 90 && r - b > 40) > 0) f.push('Reifen mit gelber Schrift');
+      // Zweite Lackierung Indigo (Foto #64): in der Liste, in den Optionen, Textur indigo mit Weiss, Hellblau und Rot.
+      const li = (A.livree.list || []).find((l) => l.id === 'indigo');
+      if (!li || !(VF_LIVREES.mustanggt3 || []).some(([id]) => id === 'indigo')) f.push('Lackierung Indigo fehlt');
+      else {
+        if (!vfLackOptionen('mustanggt3').some((o) => o.livree === 'indigo')) f.push('Indigo nicht waehlbar');
+        const I = await pixel(li.tex);
+        if (anteil(I, (r, g, b) => b > 60 && r < 60 && g < 60) < 0.1) f.push('Indigo nicht indigo');
+        for (const k of ['weiss', 'rot', 'hellblau', 'schwarz']) if (anteil(I, farben[k]) < 0.002) f.push('Indigo ohne ' + k);
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      try { dvWahl = merkDv; } catch (e) { /* egal */ }
+      schluessel.forEach((k) => { VF[k] = merk[k]; });
+      try { if (merkM === null) localStorage.removeItem(VF_MAUERN_STORE); else localStorage.setItem(VF_MAUERN_STORE, merkM); } catch (e) { /* egal */ }
+      if (gl) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Staub nur auf Rasen mit Tempo; Beton und Leitplanke mit Gitter, 3 hinter dem Randstein, ohne Rot, Zeile Aus/Beton/Leitplanke; Helm mit Name in Ergebnis und Zeittafel; Wrack zerbricht, fliegt, liegt, qualmt; Mustang blau/weiss/rot mit schwarzer Front, Lackierung Indigo, UVs passen, Reifen ohne Schrift' };
+  });
+
   stAdd('Virtuell v1.7.93: Mustang einfarbig, Poster bis zum Boden, ohne WIP-Schild, Deko nicht auf der Bahn, Mauern an der Strecke, Menue Strecke und Umgebung', async () => {
     const f = [];
     const merk = { d: localStorage.getItem(DEKO_STORE), m: localStorage.getItem(VF_MAUERN_STORE) };
@@ -16274,7 +16401,8 @@
       const body = A.teile.filter((T) => T.rolle === 'karosserie');
       if (!body.some((T) => T.tex === 'mustanggt3_lack.jpg')) f.push('Karosserie nicht einfarbig');
       if (A.teile.some((T) => /mustanggt3_body/.test(T.tex))) f.push('alte Folie noch benutzt');
-      if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).length) f.push('livree ' + JSON.stringify(A.livree));
+      // v1.7.95: dazu die Lackierung Indigo (eigene Textur, keine alte Folie).
+      if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).some((l) => !/^mustanggt3_livree_/.test(l.tex))) f.push('livree ' + JSON.stringify(A.livree));
       for (const d of ['mustanggt3_lack.jpg', 'mustanggt3_lack_neutral.jpg', 'mustanggt3_carbon.jpg']) { const r = await fetch('img/autos/mustanggt3/' + d, { cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); }
       // 2. Poster reichen bis zum Boden; auf Rasen keine Sockelleiste davor.
       if (VF_POSTER.unten !== 0) f.push('Poster unten ' + VF_POSTER.unten);

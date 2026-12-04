@@ -266,17 +266,20 @@
   // in den Optionen. Ihre Stosskaesten haengen hinter denen der Deko (VF.autoMauerKasten merkt sie zum Entfernen).
   function vfAutoMauernSetzen(gl, tiles, seite) {
     if (VF.autoMauerKasten) { const weg = new Set(VF.autoMauerKasten); VF.dekoKasten = (VF.dekoKasten || []).filter((k) => !weg.has(k)); }
-    if (VF.autoMauer && gl) { try { gl.deleteBuffer(VF.autoMauer.b); } catch (e) { /* egal */ } }
-    VF.autoMauer = null; VF.autoMauerKasten = null;
+    for (const pu of [VF.autoMauer, VF.autoMauerGitter]) if (pu && gl) { try { gl.deleteBuffer(pu.b); } catch (e) { /* egal */ } }
+    VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null;
     if (!gl || !tiles || (tiles[0] && tiles[0].frei) || VF.ar || VF.marker || typeof vfAutoMauernAn !== 'function' || !vfAutoMauernAn()) return;
     try {
-      const AM = vfAutoMauernBauen(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null, vfHalbW(), VF.dekoKasten || [], seite);
+      // v1.7.95: Art (Betonmauer oder Leitplanke, beide mit Fangzaun); das Zaungitter ist ein eigener, halbdurchsichtiger Puffer.
+      const AM = vfAutoMauernBauen(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null, vfHalbW(), VF.dekoKasten || [], seite, vfMauernArt());
       if (!AM) return;
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(AM.daten), gl.STATIC_DRAW);
-      VF.autoMauer = { b, n: AM.daten.length / 6 }; VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten);
-    } catch (e) { VF.autoMauer = null; VF.autoMauerKasten = null; log('Mauern: ' + e.message, 'warn'); }
+      VF.autoMauer = vfPuffer(gl, AM.daten);
+      if (AM.gitter && AM.gitter.length) VF.autoMauerGitter = vfPuffer(gl, AM.gitter);
+      VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten);
+    } catch (e) { VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null; log('Mauern: ' + e.message, 'warn'); }
   }
-  function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); }
+  // Beim Umschalten in den Optionen auch die Baeume neu (sie halten Abstand zu Mauer und Zaun, vfAutoMauernRand).
+  function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) { vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); vfBaeumeUmschalten(); } }
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
@@ -1813,7 +1816,8 @@
     const K = vfRaumKasten(pts, { art: 'rasen' });
     // Performance (Handys wie Galaxy A16): weniger Klumpen je Krone und weniger Ecken, etwa 30k statt 60k Dreiecke.
     const leicht = (() => { try { return !vfGrafikQual(); } catch (e) { return false; } })();
-    const rand = vfHalbW() + TRACK_KERB_W;
+    // v1.7.95: stehen Mauern an der Strecke, bleiben die Baeume hinter Mauer und Zaun (nur gebaute Strecken haben sie).
+    const rand = vfHalbW() + TRACK_KERB_W + ((typeof vfAutoMauernRand === 'function' && !(typeof VF !== 'undefined' && VF.tiles && VF.tiles[0] && VF.tiles[0].frei)) ? vfAutoMauernRand() : 0);
     const bucht = (typeof VF !== 'undefined' && VF.boxBucht && VF.boxBucht.b && VF.boxBucht.b.length === n) ? VF.boxBucht.b : null;
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
     const sonne = [S[0] / sl, S[1] / sl, S[2] / sl];
@@ -2457,7 +2461,7 @@
     box(-0.72, -0.66, 0.18, 0.72, 0.62, 0.70, kufe);
     box(0.66, 0.72, 0.18, 0.72, -0.78, -0.70, kufe);
     box(0.66, 0.72, 0.18, 0.72, 0.62, 0.70, kufe);
-    return vfPuffer(gl, a);
+    const pu = vfPuffer(gl, a); pu.daten = a; return pu;   // v1.7.95: Daten fuer das Wrack
   }
   // Die drehenden Hauptrotorblätter (flaches Kreuz) als eigener Puffer, damit sie sich drehen können.
   function vfHubRotorBauen(gl) {
@@ -2471,7 +2475,7 @@
     const rotor = [0.05, 0.05, 0.06];
     box(-2.30, 2.30, 2.00, 2.09, -0.09, 0.09, rotor);   // Blatt laengs (x)
     box(-0.09, 0.09, 2.00, 2.09, -2.30, 2.30, rotor);   // Blatt quer (z)
-    return vfPuffer(gl, a);
+    const pu = vfPuffer(gl, a); pu.daten = a; return pu;   // v1.7.95: Daten fuer das Wrack
   }
   // v1.6.27 (Issue #15): Das TREX-700-Modell (img/vf/hub.bin, aus tools/blend_to_vf.py) nachladen.
   // Der Kasten (vfHubschrauberBauen) ist der sofortige Fallback; sobald die Daten da sind, werden Rumpf
@@ -2502,6 +2506,8 @@
         VF.auto = vfPuffer(gl, heck.length ? rumpf : bodyF);
         VF.hubHeck = heck.length ? vfPuffer(gl, heck) : null;
         VF.hubRotor = vfPuffer(gl, rotorF);
+        // v1.7.95: die Ecken bleiben fuer das Wrack (vfHubWrackBauen) im Speicher.
+        VF.auto.daten = heck.length ? rumpf : bodyF; if (VF.hubHeck) VF.hubHeck.daten = heck; VF.hubRotor.daten = rotorF;
         VF.hubTrex = true;
       }).catch(() => { /* Kasten bleibt */ });
   }
@@ -2852,6 +2858,9 @@
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
     // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
     p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot']],
+    // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
+    // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
+    mustanggt3: [['indigo', 'Indigo']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4237,6 +4246,7 @@
       if (p.t >= p.leben) { R.splice(i, 1); continue; }
       p.y += p.steig * dt; p.x += p.vx * dt; p.z += p.vz * dt;
     }
+    vfStaubSchritt(dt, vMs);   // v1.7.95: Staub auf Rasen
     const aH = VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0;
     VF.driftHitze = drift ? vfRauchHitze(VF.driftHitze || 0, aH, vMs, dt) : Math.max(0, (VF.driftHitze || 0) - dt / 6);
     if (!drift || Math.abs(aH) < 0.12 || vMs < 3) return;
@@ -4253,6 +4263,38 @@
         vx: -fx * 1.5 + (Math.random() - 0.5) * 1.2, vz: -fz * 1.5 + (Math.random() - 0.5) * 1.2,
         s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 3 });   // v1.7.17: Drehung der Ultra-Sprites
+    }
+  }
+  // ---- STAUB AUF RASEN (v1.7.95) ----
+  // BESTELLT: "For grass floor, add dust/dirt smoke when the car drives over it". Neben der Bahn auf dem Rasenboden wirbeln
+  // die Raeder erdbraunen Staub auf: dieselben Wolken wie der Drift-Rauch (VF.rauch, Ikosaeder bzw. Ultra-Sprites), aber
+  // mit Farbe (p.farbe), tief am Boden, kurzlebig, nach hinten und zur Seite geworfen. Menge mit dem Tempo (ab 1,5 m/s),
+  // dichter beim Rutschen (Schraeglauf). Im Regen wenig (nasser Boden), dunkler (Schlamm). Mit der Rauch-Aufloesung skaliert.
+  const VF_STAUB_FARBE = [0.62, 0.52, 0.38], VF_STAUB_NASS = [0.36, 0.30, 0.22];
+  function vfStaubAufRasen() {
+    return !!(VF.abseits && !VF.hubschrauber && VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.hoehe && vfHzSpieler && vfHzSpieler().z > 0.3));
+  }
+  function vfStaubSchritt(dt, vMs) {
+    const R = VF.rauch || (VF.rauch = []);
+    if (!vfStaubAufRasen() || !(vMs > 1.5)) { VF.staubSoll = 0; return; }
+    const L = vfRauchStufe(), nass = vfRegenStaerke();
+    const rutsch = Math.min(1, Math.abs(VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0) / 0.3);
+    VF.staubSoll = (VF.staubSoll || 0) + (3 + vMs * 1.1) * (1 + rutsch) * (1 - 0.7 * nass) * dt * L;
+    const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
+    const farbe = [0, 1, 2].map((i) => VF_STAUB_FARBE[i] + (VF_STAUB_NASS[i] - VF_STAUB_FARBE[i]) * nass);
+    const wucht = Math.min(1, vMs / 18);
+    while (VF.staubSoll >= 1) {
+      VF.staubSoll -= 1;
+      if (R.length >= VF_RAUCH_MAX * L * 1.5) R.shift();
+      const seite = Math.random() < 0.5 ? -1 : 1, hinten = VF_AUTO.L * (Math.random() < 0.7 ? 0.32 : -0.3), quer = VF_AUTO.B * 0.48 * seite;
+      const hell = 0.9 + Math.random() * 0.2;
+      R.push({ x: VF.x - fx * hinten + rx * quer, y: 0.25, z: VF.y - fz * hinten + rz * quer, t: 0,
+        leben: 0.7 + 0.6 * wucht + Math.random() * 0.4, steig: 0.5 + Math.random() * 0.7 + 0.6 * wucht,
+        vx: -fx * (1 + 2.5 * wucht) + rx * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
+        vz: -fz * (1 + 2.5 * wucht) + rz * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
+        s0: (0.4 + Math.random() * 0.3) / Math.sqrt(L), s1: (1.6 + 2.2 * wucht + Math.random()) / Math.pow(L, 0.25),
+        a0: Math.min(0.55, (0.22 + 0.25 * wucht + 0.1 * rutsch) * Math.pow(L, 0.15) * (1 - 0.5 * nass)), dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 2, farbe: farbe.map((c) => c * hell), staub: true });
     }
   }
   // Ein Ikosaeder mit Radius 1, Flaechen grau abgestuft (oben heller), 6 Zahlen je Ecke wie die Farbmodelle.
@@ -5589,11 +5631,206 @@
     }
   };
   // Crash: Ton, und der Copter wird auf die Bahn zurueckgesetzt (wie das Auto).
+  // v1.7.95 BESTELLT: "add a crash animation for the heli, maybe something cool like physics-based breaking as you would expect
+  // from a real RC heli". Bei einem harten Aufprall zerlegt sich das Modell (vfHubWrackBauen) in starre Teile: die Rotorblaetter
+  // reissen ab und fliegen mit der Geschwindigkeit ihrer Drehung davon, der Heckausleger (mit Heckrotor) bricht ab, die Haube
+  // springt weg, das Landegestell knickt weg, dazu kleine Splitter. Jedes Teil ist ein Koerper mit Masse und Traegheit aus
+  // seinem Quader (vfHubWrackSchritt): Schwerkraft, Luftwiderstand, und am Boden Stoesse an den Ecken (Stossimpuls mit
+  // Rueckprall 0,35 und Reibung 0,55), so dass Teile kippen, rollen und liegen bleiben. Der Rumpf qualmt, auf Rasen staubt es.
+  // Die Kamera folgt dem Rumpf; nach VF_HUB_WRACK_S Sekunden steht der Heli wieder auf der Bahn.
+  const VF_HUB_WRACK_S = 4.2;
   function vfHubCrash() {
     if (soundEnabled) vfHubTon.crash(1);
     VF.hubLuft = false;
+    let W = null;
+    try { W = VF.aktiv && VF.gl && VF.auto && VF.auto.daten ? vfHubWrackBauen(VF.gl) : null; } catch (e) { W = null; log('Heli-Wrack: ' + e.message, 'warn'); }
+    if (W) { VF.hubWrack = W; showHudToast('Crash!'); return; }
     vfZuruecksetzen();
     showHudToast('Crash!');   // ueberschreibt den Standard-Text von vfZuruecksetzen
+  }
+  // Kleine Vektorhelfer (3er-Felder) und 3x3-Matrizen zeilenweise [[..],[..],[..]].
+  const vfV = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    kreuz: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    mv: (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2]],
+    mtv: (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]] };
+  // Das zerlegte Modell: Teile mit eigenem Puffer (Ecken relativ zum Schwerpunkt), Ort p, Lage R, Tempo v, Drehung w (Welt).
+  function vfHubWrackBauen(gl) {
+    const W0 = vfHubLage(VF.x, VF.y, VF.h, Math.max(0, VF.z || 0), VF.roll || 0, VF.pitch || 0);
+    const R0 = [[W0[0], W0[4], W0[8]], [W0[1], W0[5], W0[9]], [W0[2], W0[6], W0[10]]];
+    const welt = (m) => [W0[0] * m[0] + W0[4] * m[1] + W0[8] * m[2] + W0[12], W0[1] * m[0] + W0[5] * m[1] + W0[9] * m[2] + W0[13], W0[2] * m[0] + W0[6] * m[1] + W0[10] * m[2] + W0[14]];
+    const F = VF.flug || {};
+    const vHeli = [(F.vx || 0) * 0.55, Math.max(0, -(F.vz || 0)) * 0.12 + 3, (F.vy || 0) * 0.55];   // der Aufprall frisst das meiste
+    const oben = vfV.mv(R0, [0, 1, 0]), spin = Math.min(60, (F.rpm || 0) * VF_HUB_ROTOR_DREH);
+    const zufall = (a, b) => a + Math.random() * (b - a);
+    const gruppen = { rumpf: [], heck: [], haube: [], kufen: [] }, blaetter = {};
+    const dreiecke = (daten, ziel) => { for (let i = 0; i + 18 <= daten.length; i += 18) ziel(Array.prototype.slice.call(daten, i, i + 18)); };
+    dreiecke(VF.auto.daten, (d) => {
+      const cy = (d[1] + d[7] + d[13]) / 3, cz = (d[2] + d[8] + d[14]) / 3;
+      (cz < -1.05 ? gruppen.heck : cy < 0.22 ? gruppen.kufen : (cz > 0.35 && cy > 0.62) ? gruppen.haube : gruppen.rumpf).push(d);
+    });
+    if (VF.hubHeck && VF.hubHeck.daten) dreiecke(VF.hubHeck.daten, (d) => gruppen.heck.push(d));
+    // Hauptrotor: in der Stellung zum Zeitpunkt des Aufpralls (vfRy(VF.rotor)); Nabe (r < 0,3) bleibt am Rumpf.
+    const cr = Math.cos(VF.rotor || 0), sr = Math.sin(VF.rotor || 0);
+    if (VF.hubRotor && VF.hubRotor.daten) dreiecke(VF.hubRotor.daten, (d) => {
+      for (let k = 0; k < 3; k++) { const x = d[k * 6], z = d[k * 6 + 2]; d[k * 6] = cr * x + sr * z; d[k * 6 + 2] = -sr * x + cr * z; }
+      const cx = (d[0] + d[6] + d[12]) / 3, cz = (d[2] + d[8] + d[14]) / 3;
+      if (Math.hypot(cx, cz) < 0.3) { gruppen.rumpf.push(d); return; }
+      const g = ((Math.round(Math.atan2(cx, cz) / (Math.PI / 2)) % 4) + 4) % 4;
+      (blaetter[g] || (blaetter[g] = [])).push(d);
+    });
+    const teile = [];
+    const teil = (tris, art) => {
+      if (!tris.length) return;
+      let c = [0, 0, 0], n = 0;
+      tris.forEach((d) => { for (let k = 0; k < 3; k++) { c[0] += d[k * 6]; c[1] += d[k * 6 + 1]; c[2] += d[k * 6 + 2]; n++; } });
+      c = vfV.mul(c, 1 / n);
+      const lokal = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      tris.forEach((d) => { for (let k = 0; k < 3; k++) {
+        const q = [d[k * 6] - c[0], d[k * 6 + 1] - c[1], d[k * 6 + 2] - c[2]];
+        for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], q[j]); hi[j] = Math.max(hi[j], q[j]); }
+        lokal.push(q[0], q[1], q[2], d[k * 6 + 3], d[k * 6 + 4], d[k * 6 + 5]);
+      } });
+      const halb = [0, 1, 2].map((j) => Math.max(0.04, (hi[j] - lo[j]) / 2));
+      const p = welt(c), r = vfV.sub(p, welt([0, 0, 0]));
+      let v = vHeli.slice(), w = [zufall(-6, 6), zufall(-6, 6), zufall(-6, 6)];
+      if (art === 'blatt') {   // fliegt mit der Bahngeschwindigkeit des Blatts davon und dreht weiter
+        const om = vfV.mul(oben, spin);
+        v = vfV.add(vfV.add(v, vfV.kreuz(om, r)), vfV.mul(oben, zufall(4, 10)));
+        const vl = Math.hypot(v[0], v[1], v[2]); if (vl > 48) v = vfV.mul(v, 48 / vl);
+        w = vfV.add(om, [zufall(-3, 3), zufall(-3, 3), zufall(-3, 3)]);
+      } else if (art !== 'rumpf') {
+        const raus = Math.hypot(r[0], r[2]) > 1e-3 ? vfV.mul([r[0], 0, r[2]], 1 / Math.hypot(r[0], r[2])) : [zufall(-1, 1), 0, zufall(-1, 1)];
+        v = vfV.add(v, vfV.add(vfV.mul(raus, zufall(4, 12)), [0, zufall(5, 13), 0]));
+      } else v = vfV.add(v, [0, zufall(3, 7), 0]);
+      // Masse aus dem Quader (Dichte 1), Traegheit des Quaders um seine Achsen (lokal, Diagonale).
+      const m = Math.max(0.01, 8 * halb[0] * halb[1] * halb[2]);
+      // Fuer die Traegheit mindestens 0,15 je Halbachse: sehr kleine Splitter wuerden sonst von jedem Bodenstoss wild gedreht.
+      const hi2 = halb.map((x) => Math.max(0.15, x) ** 2);
+      const I = [m / 3 * (hi2[1] + hi2[2]), m / 3 * (hi2[0] + hi2[2]), m / 3 * (hi2[0] + hi2[1])];
+      const ecken = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) ecken.push([sx * halb[0] + (lo[0] + hi[0]) / 2, sy * halb[1] + (lo[1] + hi[1]) / 2, sz * halb[2] + (lo[2] + hi[2]) / 2]);
+      teile.push({ art, pu: vfPuffer(gl, lokal), p, R: R0.map((z) => z.slice()), v, w, m, invI: I.map((x) => 1 / Math.max(1e-5, x)), ecken, tonAt: 0 });
+    };
+    teil(gruppen.rumpf, 'rumpf'); teil(gruppen.heck, 'heck'); teil(gruppen.haube, 'haube'); teil(gruppen.kufen, 'kufen');
+    Object.keys(blaetter).forEach((g) => teil(blaetter[g], 'blatt'));
+    // Splitter: kleine Kaesten in Lackfarbe und Kohlefaser.
+    const lack = VF.hubFarbe || [0.8, 0.2, 0.15];
+    for (let i = 0; i < 12; i++) {
+      const s = [zufall(0.05, 0.16), zufall(0.03, 0.08), zufall(0.05, 0.2)], f = i % 3 ? lack : [0.12, 0.12, 0.13], a = [];
+      const v8 = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map((q) => [q[0] * s[0], q[1] * s[1], q[2] * s[2]]);
+      [[4, 5, 6, 7, 1.0], [1, 0, 3, 2, 0.55], [0, 4, 7, 3, 0.75], [5, 1, 2, 6, 0.75], [3, 7, 6, 2, 1.15], [0, 1, 5, 4, 0.4]].forEach(([p, q, r, u, k]) =>
+        [p, q, r, p, r, u].forEach((j) => a.push(v8[j][0], v8[j][1], v8[j][2], f[0] * k, f[1] * k, f[2] * k)));
+      const tri = []; for (let j = 0; j < a.length; j += 18) tri.push(a.slice(j, j + 18).map((x, k) => (k % 6 < 3 ? x + [0, 0.8, 0][k % 6] : x)));
+      teil(tri, 'splitter');
+      const T = teile[teile.length - 1];
+      T.v = vfV.add(vHeli, [zufall(-14, 14), zufall(8, 20), zufall(-14, 14)]); T.w = [zufall(-20, 20), zufall(-20, 20), zufall(-20, 20)];
+    }
+    // Staub bzw. Qualm am Aufschlag.
+    vfHubWrackWolke(VF.x, VF.y, 16, true);
+    VF.flug = Object.assign(VF.flug || {}, { collective: 0, vx: 0, vy: 0, vz: 0 });
+    return { teile, t: 0, rumpf: teile[0] };
+  }
+  // Wolken fuer das Wrack (VF.rauch, wie Drift-Rauch/Staub): am Boden Staub (Rasen) bzw. grauer Qualm.
+  function vfHubWrackWolke(x, z, n, boden, y) {
+    const R = VF.rauch || (VF.rauch = []);
+    // Staub nur auf dem Rasen neben der Bahn; auf Fahrbahn und Randstein grauer Abrieb.
+    let rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
+    if (rasen && VF.pts && VF.nrm) { try { const o = vfOrt(VF.pts, VF.nrm, x, z, VF.idx); if (Math.abs(o.quer) < vfHalbW() + TRACK_KERB_W) rasen = false; } catch (e) { /* egal */ } }
+    const farbe = boden && rasen ? VF_STAUB_FARBE : boden ? [0.55, 0.54, 0.52] : [0.26, 0.26, 0.28];
+    for (let i = 0; i < n; i++) {
+      if (R.length >= VF_RAUCH_MAX * 2) R.shift();
+      const a = Math.random() * Math.PI * 2, sp = boden ? 3 + Math.random() * 6 : 0.6;
+      R.push({ x: x + Math.cos(a) * 0.6, y: y !== undefined ? y : 0.3, z: z + Math.sin(a) * 0.6, t: 0, leben: boden ? 1.2 + Math.random() * 0.8 : 1.6 + Math.random() * 0.8,
+        steig: boden ? 1 + Math.random() * 1.5 : 2.2 + Math.random(), vx: Math.cos(a) * sp, vz: Math.sin(a) * sp,
+        s0: boden ? 0.4 : 0.3, s1: boden ? 1.6 + Math.random() * 0.9 : 1.4 + Math.random() * 0.8, a0: boden ? 0.4 : 0.36, dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 2, farbe: farbe.map((c) => c * (0.9 + Math.random() * 0.2)), staub: boden });
+    }
+  }
+  // Ein Bildschritt des Wracks (statt vfHubPhysik): Teilschritte von hoechstens 1/120 s.
+  function vfHubWrackSchritt(dt) {
+    const W = VF.hubWrack, g = VF_HUB_GRAV, e = 0.35, mu = 0.55;
+    W.t += dt;
+    const F = VF.flug || (VF.flug = {});
+    F.rpm = (F.rpm || 0) * Math.exp(-2.2 * dt); F.collective = 0; VF.hubLast = 0; VF.hubSpeed = 0;
+    VF.rotor = ((VF.rotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * dt) % (Math.PI * 2);
+    const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+    for (let s = 0; s < n; s++) for (const T of W.teile) {
+      if (T.ruht) continue;
+      T.v[1] -= g * h;
+      const luft = Math.exp(-(T.art === 'blatt' ? 0.5 : 0.15) * h);
+      T.v = vfV.mul(T.v, luft);
+      T.p = vfV.add(T.p, vfV.mul(T.v, h));
+      // Lage drehen: R += h * [w]x R, danach wieder orthonormal (Gram-Schmidt auf den Spalten).
+      const wx = T.w;
+      const K = [[0, -wx[2], wx[1]], [wx[2], 0, -wx[0]], [-wx[1], wx[0], 0]];
+      const R = T.R, N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) N[i][j] = R[i][j] + h * (K[i][0] * R[0][j] + K[i][1] * R[1][j] + K[i][2] * R[2][j]);
+      const sp = (j) => [N[0][j], N[1][j], N[2][j]], norm = (a) => vfV.mul(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
+      const c0 = norm(sp(0)), c1 = norm(vfV.sub(sp(1), vfV.mul(c0, vfV.dot(c0, sp(1))))), c2 = vfV.kreuz(c0, c1);
+      T.R = [[c0[0], c1[0], c2[0]], [c0[1], c1[1], c2[1]], [c0[2], c1[2], c2[2]]];
+      // Boden: tiefste Ecke heraus, dann Stoesse an allen Ecken, die in den Boden laufen.
+      let tief = 0;
+      const welt = T.ecken.map((q) => { const r = vfV.mv(T.R, q); const y = T.p[1] + r[1]; if (y < tief) tief = y; return r; });
+      if (tief >= 0) continue;
+      T.p[1] -= tief;
+      const invIW = (a) => { const l = vfV.mtv(T.R, a); return vfV.mv(T.R, [l[0] * T.invI[0], l[1] * T.invI[1], l[2] * T.invI[2]]); };   // R I^-1 R^T a
+      let kontakt = 0;
+      for (const r of welt) {
+        if (T.p[1] + r[1] > 0.02) continue;
+        kontakt++;
+        const vc = vfV.add(T.v, vfV.kreuz(T.w, r)), vn = vc[1];
+        if (vn >= 0) continue;
+        const nrm = [0, 1, 0], rn = vfV.kreuz(r, nrm);
+        const k = 1 / T.m + vfV.dot(nrm, vfV.kreuz(invIW(rn), r));
+        // Langsamer Kontakt ohne Rueckprall (sonst zittern leichte Teile am Boden); die Drehstoesse bleiben, damit ein Teil,
+        // das auf einer Kante steht, umkippt.
+        const j = -(1 + (vn < -2.5 ? e : 0)) * vn / k;
+        T.v = vfV.add(T.v, vfV.mul(nrm, j / T.m)); T.w = vfV.add(T.w, invIW(vfV.mul(rn, j)));
+        // Reibung in der Bodenebene (Coulomb, hoechstens mu * j).
+        const vc2 = vfV.add(T.v, vfV.kreuz(T.w, r)), vt = [vc2[0], 0, vc2[2]], vtl = Math.hypot(vt[0], vt[2]);
+        if (vtl > 1e-4) {
+          const tt = vfV.mul(vt, -1 / vtl), rt = vfV.kreuz(r, tt), kt = 1 / T.m + vfV.dot(tt, vfV.kreuz(invIW(rt), r));
+          const jt = Math.min(vtl / kt, mu * j);
+          T.v = vfV.add(T.v, vfV.mul(tt, jt / T.m)); T.w = vfV.add(T.w, invIW(vfV.mul(rt, jt)));
+        }
+        // Klappern beim Aufschlag (nicht zu oft je Teil).
+        if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
+          T.tonAt = W.t;
+          playTone(140 + Math.random() * 260, 0.05, 'square', Math.min(0.12, 0.02 + -vn * 0.002));
+          if (T.art === 'rumpf' || T.art === 'heck') vfHubWrackWolke(T.p[0], T.p[2], 5, true);
+        }
+      }
+      // Rollwiderstand am Boden; fast still = liegt.
+      if (kontakt) {
+        // Langsam am Boden: kaum noch Drehung (sonst naehren kleine Stoesse das Kreiseln leichter Splitter).
+        const langsam = Math.hypot(T.v[0], T.v[1], T.v[2]) < 1.2;
+        T.w = vfV.mul(T.w, Math.exp(-(langsam ? 9 : 2.5) * h)); T.v[0] *= Math.exp(-1.2 * h); T.v[2] *= Math.exp(-1.2 * h);
+        // Liegt es 0,3 s lang fast still (auf einer Flaeche: mindestens 3 Ecken am Boden), schlaeft es ein.
+        const auflage = welt.filter((r) => T.p[1] + r[1] < 0.1).length;   // Ecken nahe am Boden (leicht schief zaehlt mit)
+        const still = Math.hypot(T.v[0], T.v[1] + g * h, T.v[2]) < 0.8 && Math.hypot(T.w[0], T.w[1], T.w[2]) < 1.5 && auflage >= 3;
+        T.still = still ? (T.still || 0) + h : 0;
+        if (T.still > 0.3) { T.ruht = true; T.v = [0, 0, 0]; T.w = [0, 0, 0]; }
+      }
+    }
+    // Der Rumpf qualmt; die Kamera folgt ihm.
+    const Rp = W.rumpf.p;
+    W.qualm = (W.qualm || 0) + dt * 9;
+    while (W.qualm >= 1) { W.qualm -= 1; if (W.t < VF_HUB_WRACK_S - 0.8) vfHubWrackWolke(Rp[0], Rp[2], 1, false, Rp[1] + 0.5); }
+    VF.x = Rp[0]; VF.y = Rp[2]; VF.z = Math.max(0, Rp[1] - 0.6); VF.roll = 0; VF.pitch = 0;
+    if (typeof vfRauchSchritt === 'function') vfRauchSchritt(dt, 0, false);
+    if (W.t >= VF_HUB_WRACK_S) vfHubWrackEnde();
+  }
+  function vfHubWrackEnde() {
+    const W = VF.hubWrack;
+    VF.hubWrack = null;
+    if (W && VF.gl) W.teile.forEach((T) => { try { VF.gl.deleteBuffer(T.pu.b); } catch (e) { /* egal */ } });
+    if (VF.aktiv && VF.pts) vfZuruecksetzen();
+  }
+  // Weltmatrix (spaltenweise) eines Wrackteils.
+  function vfHubWrackMatrix(T) {
+    const R = T.R, p = T.p;
+    return [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, p[0], p[1], p[2], 1];
   }
   // Je Bild: den Rotor-Ton mit der aktuellen Drehzahl, Last und Entfernung fahren (nach vfMalen,
   // dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung).
@@ -5714,8 +5951,8 @@
     if (st) st.speedKmh = 0;
     VF.dtBild = dt;
     const vorX = VF.x, vorY = VF.y;
-    vfHubPhysik(dt);
-    vfHubToreSchritt(vorX, vorY);
+    if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
+    else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
     const o = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
     VF.idx = o.idx;
@@ -6242,8 +6479,24 @@
     const daten = { titel: ergebnis || (t('Rennen beendet') + ': ' + was), strafe,
       runden: (VF.zeitLauf && Array.isArray(VF.zeitLauf.runden) ? VF.zeitLauf.runden.slice() : []),
       beste: VF.beste, modus: VF.modus, zeitS: VF.modusZeit || 0, auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '',
-      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '' };
+      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '', feld: vfErgebnisFeld() };
     rennZeitTimeout(() => { if (VF.aktiv) { virtuellBeenden(); vfErgebnisZeigen(daten); } }, 1600);
+  }
+  // v1.7.95: Reihenfolge am Ende (gefahrener Weg: VF.weg bzw. npc.weg), damit die NPCs mit Namen im Ergebnis stehen -
+  // ein NPC mit Drivatar unter dem Namen der Person, mit Helm (dvHelmHtml), dahinter sein Auto.
+  function vfErgebnisFeld() {
+    try {
+      const npcs = (VF.npcs || []).filter((n) => n && !n.koAus && !n.derbyAus);
+      if (!npcs.length || VF.modus === 'derby' || VF.modus === 'knockout') return null;
+      const L = VF.npcRunde > 0 ? VF.npcRunde : 1;
+      const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0 }];
+      for (const n of npcs) {
+        const auto = typeof vfAutoName === 'function' ? vfAutoName(n.auto) : String(n.auto || '');
+        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0 });
+      }
+      feld.sort((a, b) => b.weg - a.weg);
+      return feld.map((x, i) => ({ pos: i + 1, name: x.name, auto: x.auto, dv: x.dv, ich: x.ich, rueck: i ? (feld[0].weg - x.weg) / L : 0 }));
+    } catch (e) { return null; }
   }
   function vfErgebnisHtml(d) {
     const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -6258,6 +6511,17 @@
       d.runden.slice(-12).forEach((ms, i) => {
         const nr = d.runden.length - Math.min(12, d.runden.length) + i + 1;
         h += '<tr' + (ms === beste ? ' class="vf-erg-beste"' : '') + '><td>' + nr + '</td><td>' + e(vfZeitAcc(ms, 3)) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    // v1.7.95: das Feld (mit Helm bei Drivataren).
+    if (d.feld && d.feld.length > 1) {
+      const dez = typeof lang !== 'undefined' && lang === 'en' ? '.' : ',';
+      h += '<table class="vf-erg-tab vf-erg-feld"><tr><th>' + e(t('Pos.')) + '</th><th>' + e(t('Name')) + '</th><th>' + e(t('Rückstand')) + '</th></tr>';
+      d.feld.forEach((x) => {
+        const name = x.dv && typeof dvHelmHtml === 'function' ? e(x.name) + dvHelmHtml(x.name, true) : e(x.name);
+        h += '<tr' + (x.ich ? ' class="vf-erg-ich"' : '') + '><td>' + x.pos + '</td><td data-i18n-skip>' + name + (x.auto ? ' <span class="muted">' + e(x.auto) + '</span>' : '') + '</td><td>'
+          + (x.pos === 1 ? '–' : '+' + x.rueck.toFixed(2).replace('.', dez) + ' ' + e(t('Rd.'))) + '</td></tr>';
       });
       h += '</table>';
     }
@@ -6319,6 +6583,13 @@
     if (VF.autoMauer) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
       zeichne(VF.autoMauer, VF_EINS);
+      // v1.7.95: Gitter des Fangzauns, halbdurchsichtig, schreibt keine Tiefe.
+      if (VF.autoMauerGitter) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        gl.uniform1f(L.alf, VF_AUTOMAUER.gitterAlf);
+        zeichne(VF.autoMauerGitter, VF_EINS);
+        gl.uniform1f(L.alf, 1.0); gl.depthMask(true); gl.disable(gl.BLEND);
+      }
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
@@ -6355,11 +6626,18 @@
     if (VF.hubschrauber) {
       // RC Stunt Copter: Rumpf mit der Fluglage (Hoehe, Schraeglage, Nicken), darueber der drehende Hauptrotor.
       gl.uniform1f(L.alf, 1.0);
+      if (VF.hubWrack) {
+        // v1.7.95: Wrack - jedes Teil mit seiner eigenen Lage (beidseitig, Bruchkanten sind offen).
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        for (const T of VF.hubWrack.teile) zeichne(T.pu, vfHubWrackMatrix(T));
+        if (cull) gl.enable(gl.CULL_FACE);
+      } else {
       const welt = vfHubLage(VF.x, VF.y, VF.h, VF.z || 0, VF.roll || 0, VF.pitch || 0);
       zeichne(VF.auto, welt);
       if (VF.hubRotor) zeichne(VF.hubRotor, vfMal(welt, vfRy(VF.rotor || 0)));
       if (VF.hubHeck) zeichne(VF.hubHeck, vfKette(welt, vfT(0, VF_HUB_HECK_NABE[0], VF_HUB_HECK_NABE[1]), vfRx(VF.heckRotor || 0),
         vfT(0, -VF_HUB_HECK_NABE[0], -VF_HUB_HECK_NABE[1])));
+      }
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     } else if (VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
@@ -6372,10 +6650,13 @@
       gl.useProgram(VF.prog);
       if (!VF.rauchPuffer) VF.rauchPuffer = vfRauchPufferBauen(gl);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      const tz = vfTz();   // v1.7.95: Staub (p.farbe) ueber die Sonnenfarbe eingefaerbt
       for (const p of VF.rauch) {
         const u = p.t / p.leben, s = p.s0 + (p.s1 - p.s0) * Math.sqrt(u);
         gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8));
-        zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * 0.8, s)));
+        if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0] * p.farbe[0] * 1.3, tz.sonne[1] * p.farbe[1] * 1.3, tz.sonne[2] * p.farbe[2] * 1.3);
+        zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * (p.staub ? 0.6 : 0.8), s)));
+        if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
       }
       gl.uniform1f(L.alf, 1.0);
       gl.depthMask(true); gl.disable(gl.BLEND);
@@ -8464,6 +8745,7 @@
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
     const hubFarbe = VF.hubschrauber ? (vfLack() ? vfHex(vfLack()) : vfHex(carColor(car).hex)) : vfHex(carColor(car).hex);
     VF.auto = VF.hubschrauber ? vfHubschrauberBauen(gl, hubFarbe) : vfAutoBauen(gl, hubFarbe);
+    VF.hubFarbe = hubFarbe; VF.hubWrack = null;   // v1.7.95: Lack der Splitter, kein altes Wrack
     VF.hubRotor = VF.hubschrauber ? vfHubRotorBauen(gl) : null;
     if (VF.hubschrauber) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
     VF.geistAuto = vfAutoBauen(gl, [0.45, 0.75, 1.0]);
@@ -8859,12 +9141,13 @@
       rechts.appendChild(z);
     }
     // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track".
+    // v1.7.95: Aus, Betonmauer mit Fangzaun oder Leitplanke mit Fangzaun (wie an der Nordschleife).
     {
-      const an = vfAutoMauernAn();
-      const wahl = () => { try { localStorage.setItem(VF_MAUERN_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
-      const z = garWertZeile(t('Mauern an der Strecke'), t(an ? 'An' : 'Aus'), wahl, wahl);
+      const A = VF_MAUERN_ARTEN, j = Math.max(0, A.findIndex((x) => x.id === vfMauernArt()));
+      const wahl = (d) => { try { localStorage.setItem(VF_MAUERN_STORE, A[(j + d + A.length) % A.length].id); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Mauern an der Strecke'), t(A[j].name), () => wahl(-1), () => wahl(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfMauern = '1';
       rechts.appendChild(z);
     }
@@ -9395,7 +9678,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.deko = null; VF.autoMauer = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.hubWrack = null; VF.deko = null; VF.autoMauer = null; VF.autoMauerGitter = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).

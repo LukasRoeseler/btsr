@@ -67,6 +67,20 @@
     try { return typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null); }
     catch (e) { return null; }
   }
+  // v1.7.95 BESTELLT: "For NPCs with a drivatar, add a pictogram label (maybe a helmet?) next to their names in fitting places
+  // (eg the results screen?)". Ein kleiner Helm (SVG, Farbe des Texts) mit dem Namen der Person, deren Runde der NPC faehrt;
+  // mit kurz = true nur der Helm (Zeittafel), der Name steht dann im Tooltip.
+  const DV_HELM_SVG = '<svg class="dv-helm-bild" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 15.2C3.2 8.9 7.6 4.5 13.4 4.5c4.6 0 7.6 3 7.6 7.1v3.1c0 .9-.7 1.6-1.6 1.6h-6.6l-1.3 2.6H5.3c-1.2 0-2.1-1-2.1-2.1z" fill="currentColor"/><path d="M12.6 9.2h7.9c.3.8.5 1.6.5 2.4v1.3h-6.9c-.9 0-1.5-.7-1.5-1.5z" fill="#0b0d12" opacity=".75"/><path d="M5.2 13.6c1.9-.2 3.6.4 4.9 1.6" stroke="#0b0d12" stroke-width="1.1" fill="none" opacity=".55"/></svg>';
+  function dvHelmHtml(fahrer, kurz) {
+    const e = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const titel = t('Drivatar') + ': ' + (fahrer || '?');
+    return '<span class="dv-helm" title="' + e(titel) + '" aria-label="' + e(titel) + '" data-i18n-skip>' + DV_HELM_SVG
+      + (kurz ? '' : '<span class="dv-helm-name">' + e(fahrer) + '</span>') + '</span>';
+  }
+  // Helm fuer ein echtes NPC-Auto (Rolle ghost) mit gewaehltem Drivatar, sonst ''.
+  function dvHelmFuerAuto(car, kurz) {
+    try { const x = car && car.role === 'ghost' ? dvWahl(car) : null; return x ? dvHelmHtml(x.fahrer, kurz) : ''; } catch (e) { return ''; }
+  }
   function dvName(x) { return x ? x.fahrer + ' · ' + dvZeitText(x.ms) : t('Aus'); }
   function dvZeitText(ms) { return (ms / 1000).toFixed(2).replace('.', lang === 'en' ? '.' : ',') + ' s'; }
   function dvWahl(car) {

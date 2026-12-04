@@ -101,7 +101,8 @@
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
       gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6));
       const g = 0.86 - 0.12 * u;
-      gl.uniform3f(P.farbe, g, g, g * 1.02);
+      if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
+      else gl.uniform3f(P.farbe, g, g, g * 1.02);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);

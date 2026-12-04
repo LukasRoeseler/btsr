@@ -1364,7 +1364,7 @@
       const st = x.st, isBest = st.best === fastest;
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
@@ -7696,6 +7696,7 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
+               dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
                // Zeittafel. Verglichen wird SPAETER, wenn alle Zeilen vorliegen.
@@ -7815,7 +7816,7 @@
       return car ? gridAutoBild(car).replace('class="grid-auto"', 'class="grid-auto ov-auto"') : '';
     };
     const nameHtml = (z) => bildHtml(z) + '<span class="name"><i class="ov-farbe" style="background:'
-      + (z.farbe || 'transparent') + '"></i>' + z.name + '</span>';
+      + (z.farbe || 'transparent') + '"></i>' + z.name + (z.dv || '') + '</span>';
     let html;
     if (zeilen.length === 1) {
       const z = zeilen[0];
@@ -7942,7 +7943,7 @@
       return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + '</span>'
+        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix

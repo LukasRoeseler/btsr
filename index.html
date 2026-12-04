@@ -4047,6 +4047,12 @@
   .vf-erg-werte span { display: flex; flex-direction: column; font-size: 12px; opacity: .85; }
   .vf-erg-werte b { font-size: 18px; opacity: 1; }
   .vf-erg-tab { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .vf-erg-feld { margin-top: 10px; }
+  .vf-erg-feld .vf-erg-ich td { color: var(--accent, #4aa3ff); font-weight: 700; }
+  /* v1.7.95: Helm neben NPCs mit Drivatar (dvHelmHtml) */
+  .dv-helm { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; vertical-align: -0.12em; color: #f2c94c; font-size: 0.86em; white-space: nowrap; }
+  .dv-helm-bild { width: 1.15em; height: 1.15em; flex: none; }
+  .dv-helm-name { color: inherit; opacity: 0.95; }
   .vf-erg-tab th, .vf-erg-tab td { padding: 2px 12px 2px 0; text-align: left; }
   .vf-erg-beste td { color: #b388ff; font-weight: 700; }
   /* v1.7.15: Plan der Markerorte (Marker-AR mit mehreren Markern) */
@@ -7556,6 +7562,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell (WIP): Auf dem Rasenboden wirbelt das Auto neben der Bahn erdbraunen Staub auf (mehr mit Tempo und beim Rutschen, im Regen wenig). Die &#8222;Mauern an der Strecke&#8220; stehen jetzt gut 1,6 m hinter dem Randstein und sehen aus wie an einer echten Rennstrecke: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife), ohne rot-wei&#223;e Streifen; B&#228;ume r&#252;cken dahinter. NPCs mit Drivatar tragen einen Helm mit dem Namen der Person im Ergebnis, auf der Zeittafel und auf dem Siegerbild; das virtuelle Ergebnis zeigt jetzt auch das Feld. Der RC-Heli zerbricht beim Crash: Rotorbl&#228;tter fliegen davon, Heckausleger, Haube und Kufen brechen ab, Splitter springen, alles kippt und rollt nach echter Physik und bleibt liegen, der Rumpf qualmt; nach gut 4 Sekunden steht er wieder auf der Bahn. Der Mustang GT3 hat als &#8222;Original&#8220; wieder eine Lackierung im Stil des Vorstellungsautos, ohne Markennamen: vorn wei&#223;, hinten dunkelblau, Schr&#228;gstreifen in Rot, Wei&#223; und Blau, hellblaue Pfeile auf Haube, Dach und Heck; schwarz sind die Front zwischen den Scheinwerfern, Grillrahmen, Frontlippe, Schweller, Heckblende und Diffusor (auch mit einer Lackfarbe). Neu als zweite Lackierung &#8222;Indigo&#8220; (nach dem Foto des Mustang GT3 #64, ohne Nummern und Schriftz&#252;ge): indigo mit hellblauer Schraffur auf Haube und Kotfl&#252;geln, wei&#223;es Heck mit einem Verlauf aus wei&#223;en Linien, rote Heckecken und ein wei&#223;er Streifen unten an der Seite. Dabei behoben: alle Mustang-Texturen sa&#223;en gespiegelt, deshalb waren R&#252;cklichter grau und die Scheiben fleckig; die Reifen tragen keine Markenschrift mehr.</li>
         <li>Virtuell aufger&#228;umt (WIP): Neues Men&#252; Optionen &gt; Strecke und Umgebung mit Fahrbahn, Boden, B&#228;umen, Waldpostern, Tageszeit und Himmel; Grafik (Ultra/Quality/Performance, Rauch), Kamera und Anzeigen stehen jetzt unter Optionen &gt; Grafik. Neu dort: &#8222;Mauern an der Strecke&#8220; (ab Werk aus) stellt Betonmauern knapp hinter dem Randstein auf beide Seiten der gebauten Bahn, mit Ansto&#223;en; wo sie auf die Bahn k&#228;me oder Deko steht, bleibt eine L&#252;cke. Deko l&#228;sst sich nicht mehr auf die Fahrbahn stellen: die Pr&#252;fung deckt jetzt den ganzen Grundriss ab, St&#252;cke auf der Bahn (etwa nach einer Strecken&#228;nderung) sind im Editor rot und werden virtuell nicht gebaut. Der Mustang hat statt der Folie eine einfarbige Lackierung (Lackfarbe w&#228;hlbar), die Waldposter reichen bis zum Boden (kein grauer Streifen mehr), und das Schild &#8222;Virtuell WIP&#8220; unten links ist weg.</li>
         <li>Neue Assets (WIP): Der Mustang GT3 (Modell &#8222;Mustang GT3-77&#8220; von toddeppe, Sketchfab, CC BY 4.0) steht als Auto in der virtuellen Garage, mit V8-Klang; Fahrdaten gesch&#228;tzt. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220; gibt es jetzt auch &#8222;Laubb&#228;ume&#8220; (&#8222;Tree Animate&#8220; von RandyGF, CC BY 4.0): drei B&#228;ume, deren Kronen im Wind wiegen, in Performance leichter. Im Deko-Editor neu: &#8222;Stadion&#8220; (Trib&#252;ne von William Prosser, CC BY 4.0) und &#8222;Reifenstapel&#8220; (selbst gebaut nach dem Vorbild von Jack Kelly), beide mit Ansto&#223;en. Quellen stehen in den Credits.</li>
         <li>Neue B&#228;ume (WIP): &#8222;Tree low poly lowpoly&#8220; von 00amza (Sketchfab, CC BY 4.0), zwei Laubb&#228;ume mit Blattkarten. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung hat &#8222;B&#228;ume&#8220; jetzt drei Stufen: Modellb&#228;ume (wie bisher), Low-Poly (diese B&#228;ume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den &#8222;Baum&#8220; zum Setzen auf jedem Boden, mit Stamm zum Ansto&#223;en.</li>
@@ -18603,10 +18610,16 @@
     "Rund um die Bahn": "Around the track",
     "Tageszeit und Wetter": "Time of day and weather",
     "Mauern an der Strecke": "Walls along the track",
-    "Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.": "Concrete walls just behind the kerb on both sides of the built track, solid to bump into. Where a wall would end up on the track (tight corners, sections close together) or where deco stands, a gap is left. Applies immediately, also while driving.",
+    "Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.": "Barrier about 1.6 m behind the kerb on both sides of the built track, solid to bump into: concrete wall with catch fence, or double guardrail with a catch fence behind it (like on the Nordschleife). Where it would end up on the track (tight corners, sections close together) or where deco stands, a gap is left; trees move behind it. Applies immediately, also while driving.",
+    "Betonmauer mit Fangzaun": "Concrete wall with catch fence",
+    "Leitplanke mit Fangzaun": "Guardrail with catch fence",
+    "Pos.": "Pos.",
+    "Rückstand": "Gap",
+    "Rd.": "laps",
     "Neue Bäume (WIP): „Tree low poly lowpoly“ von 00amza (Sketchfab, CC BY 4.0), zwei Laubbäume mit Blattkarten. Unter Optionen > Darstellung > Bahn und Umgebung hat „Bäume“ jetzt drei Stufen: Modellbäume (wie bisher), Low-Poly (diese Bäume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den „Baum“ zum Setzen auf jedem Boden, mit Stamm zum Anstoßen.": "New trees (WIP): “Tree low poly lowpoly” by 00amza (Sketchfab, CC BY 4.0), two deciduous trees with leaf cards. Under Options > Display > Track and surroundings, “Trees” now has three settings: model trees (as before), low poly (these trees in the same places, half as many in Performance) and off; applies immediately. The deco editor has a “Tree” you can place on any floor, with a trunk you can bump into.",
     "Neue Assets (WIP): Der Mustang GT3 (Modell „Mustang GT3-77“ von toddeppe, Sketchfab, CC BY 4.0) steht als Auto in der virtuellen Garage, mit V8-Klang; Fahrdaten geschätzt. Unter Optionen > Darstellung > Bahn und Umgebung > „Bäume“ gibt es jetzt auch „Laubbäume“ („Tree Animate“ von RandyGF, CC BY 4.0): drei Bäume, deren Kronen im Wind wiegen, in Performance leichter. Im Deko-Editor neu: „Stadion“ (Tribüne von William Prosser, CC BY 4.0) und „Reifenstapel“ (selbst gebaut nach dem Vorbild von Jack Kelly), beide mit Anstoßen. Quellen stehen in den Credits.": "New assets (WIP): the Mustang GT3 (model “Mustang GT3-77” by toddeppe, Sketchfab, CC BY 4.0) is in the virtual garage as a car, with a V8 sound; driving data estimated. Under Options > Display > Track and surroundings > “Trees” there are now also “Deciduous trees” (“Tree Animate” by RandyGF, CC BY 4.0): three trees whose crowns sway in the wind, lighter in Performance. New in the deco editor: “Stadium” (grandstand by William Prosser, CC BY 4.0) and “Tyre wall” (home-made after the example by Jack Kelly), both solid to bump into. Sources are listed in the credits.",
     "Virtuell aufgeräumt (WIP): Neues Menü Optionen > Strecke und Umgebung mit Fahrbahn, Boden, Bäumen, Waldpostern, Tageszeit und Himmel; Grafik (Ultra/Quality/Performance, Rauch), Kamera und Anzeigen stehen jetzt unter Optionen > Grafik. Neu dort: „Mauern an der Strecke“ (ab Werk aus) stellt Betonmauern knapp hinter dem Randstein auf beide Seiten der gebauten Bahn, mit Anstoßen; wo sie auf die Bahn käme oder Deko steht, bleibt eine Lücke. Deko lässt sich nicht mehr auf die Fahrbahn stellen: die Prüfung deckt jetzt den ganzen Grundriss ab, Stücke auf der Bahn (etwa nach einer Streckenänderung) sind im Editor rot und werden virtuell nicht gebaut. Der Mustang hat statt der Folie eine einfarbige Lackierung (Lackfarbe wählbar), die Waldposter reichen bis zum Boden (kein grauer Streifen mehr), und das Schild „Virtuell WIP“ unten links ist weg.": "Virtual tidied up (WIP): new menu Options > Track and environment with road surface, floor, trees, forest posters, time of day and sky; graphics (Ultra/Quality/Performance, smoke), camera and displays are now under Options > Graphics. New there: “Walls along the track” (off by default) puts concrete walls just behind the kerb on both sides of the built track, solid to bump into; where a wall would land on the track or deco stands, a gap is left. Deco can no longer be placed on the road: the check now covers the whole footprint, pieces on the road (for example after a track change) are red in the editor and are not built in virtual. The Mustang has a solid paint job instead of the wrap (paint colour selectable), the forest posters reach down to the floor (no more grey strip), and the “Virtual WIP” label at the bottom left is gone.",
+    "Virtuell (WIP): Auf dem Rasenboden wirbelt das Auto neben der Bahn erdbraunen Staub auf (mehr mit Tempo und beim Rutschen, im Regen wenig). Die „Mauern an der Strecke“ stehen jetzt gut 1,6 m hinter dem Randstein und sehen aus wie an einer echten Rennstrecke: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife), ohne rot-weiße Streifen; Bäume rücken dahinter. NPCs mit Drivatar tragen einen Helm mit dem Namen der Person im Ergebnis, auf der Zeittafel und auf dem Siegerbild; das virtuelle Ergebnis zeigt jetzt auch das Feld. Der RC-Heli zerbricht beim Crash: Rotorblätter fliegen davon, Heckausleger, Haube und Kufen brechen ab, Splitter springen, alles kippt und rollt nach echter Physik und bleibt liegen, der Rumpf qualmt; nach gut 4 Sekunden steht er wieder auf der Bahn. Der Mustang GT3 hat als „Original“ wieder eine Lackierung im Stil des Vorstellungsautos, ohne Markennamen: vorn weiß, hinten dunkelblau, Schrägstreifen in Rot, Weiß und Blau, hellblaue Pfeile auf Haube, Dach und Heck; schwarz sind die Front zwischen den Scheinwerfern, Grillrahmen, Frontlippe, Schweller, Heckblende und Diffusor (auch mit einer Lackfarbe). Neu als zweite Lackierung „Indigo“ (nach dem Foto des Mustang GT3 #64, ohne Nummern und Schriftzüge): indigo mit hellblauer Schraffur auf Haube und Kotflügeln, weißes Heck mit einem Verlauf aus weißen Linien, rote Heckecken und ein weißer Streifen unten an der Seite. Dabei behoben: alle Mustang-Texturen saßen gespiegelt, deshalb waren Rücklichter grau und die Scheiben fleckig; die Reifen tragen keine Markenschrift mehr.": "Virtual (WIP): on the grass floor the car kicks up earthy dust next to the track (more with speed and when sliding, little in the rain). The “Walls along the track” now stand about 1.6 m behind the kerb and look like a real race track: concrete wall with catch fence, or double guardrail with a catch fence behind it (like on the Nordschleife), without red and white stripes; trees move behind them. NPCs with a drivatar wear a helmet with the person's name in the results, on the timing board and on the winner screen; the virtual results now also show the field. The RC heli breaks apart in a crash: rotor blades fly off, tail boom, canopy and skids break away, shards bounce, everything tumbles and rolls with real physics and comes to rest while the body smokes; after about 4 seconds it is back on the track. The Mustang GT3 has a proper “Original” livery again, styled after the presentation car but without brand names: white front, dark blue rear, diagonal stripes in red, white and blue, light blue chevrons on hood, roof and rear deck; the front between the headlights, grille surround, front lip, side skirts, rear panel and diffuser are black (also with a paint color). New second livery “Indigo” (after the photo of the Mustang GT3 #64, without numbers or lettering): indigo with light blue hatching on hood and fenders, white rear with a fade of white lines, red rear corners and a white stripe along the lower sides. Also fixed: all Mustang textures were mapped upside down, which made the tail lights grey and the windows blotchy; the tires no longer carry brand lettering.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21501,7 +21514,12 @@
     "Rund um die Bahn": "Alrededor de la pista",
     "Tageszeit und Wetter": "Hora del día y tiempo",
     "Mauern an der Strecke": "Muros junto a la pista",
-    "Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.": "Muros de hormigón justo detrás del bordillo a ambos lados de la pista construida, con choque. Donde el muro caería sobre la pista (curvas cerradas, tramos cercanos) o donde hay decoración, queda un hueco. Se aplica al instante, también durante la conducción.",
+    "Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.": "Barrera a unos 1,6 m detrás del bordillo a ambos lados de la pista construida, con choque: muro de hormigón con valla de protección, o doble guardarraíl con valla detrás (como en el Nordschleife). Donde caería sobre la pista (curvas cerradas, tramos cercanos) o donde hay decoración, queda un hueco; los árboles se apartan detrás. Se aplica al instante, también durante la conducción.",
+    "Betonmauer mit Fangzaun": "Muro de hormigón con valla",
+    "Leitplanke mit Fangzaun": "Guardarraíl con valla",
+    "Pos.": "Pos.",
+    "Rückstand": "Diferencia",
+    "Rd.": "vueltas",
     "Waldposter": "Pósteres de bosque",
     "Gemalt": "Pintados",
     "Foto: Birken (Maine)": "Foto: abedules (Maine)",
@@ -44733,17 +44751,20 @@
   // in den Optionen. Ihre Stosskaesten haengen hinter denen der Deko (VF.autoMauerKasten merkt sie zum Entfernen).
   function vfAutoMauernSetzen(gl, tiles, seite) {
     if (VF.autoMauerKasten) { const weg = new Set(VF.autoMauerKasten); VF.dekoKasten = (VF.dekoKasten || []).filter((k) => !weg.has(k)); }
-    if (VF.autoMauer && gl) { try { gl.deleteBuffer(VF.autoMauer.b); } catch (e) { /* egal */ } }
-    VF.autoMauer = null; VF.autoMauerKasten = null;
+    for (const pu of [VF.autoMauer, VF.autoMauerGitter]) if (pu && gl) { try { gl.deleteBuffer(pu.b); } catch (e) { /* egal */ } }
+    VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null;
     if (!gl || !tiles || (tiles[0] && tiles[0].frei) || VF.ar || VF.marker || typeof vfAutoMauernAn !== 'function' || !vfAutoMauernAn()) return;
     try {
-      const AM = vfAutoMauernBauen(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null, vfHalbW(), VF.dekoKasten || [], seite);
+      // v1.7.95: Art (Betonmauer oder Leitplanke, beide mit Fangzaun); das Zaungitter ist ein eigener, halbdurchsichtiger Puffer.
+      const AM = vfAutoMauernBauen(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null, vfHalbW(), VF.dekoKasten || [], seite, vfMauernArt());
       if (!AM) return;
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(AM.daten), gl.STATIC_DRAW);
-      VF.autoMauer = { b, n: AM.daten.length / 6 }; VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten);
-    } catch (e) { VF.autoMauer = null; VF.autoMauerKasten = null; log('Mauern: ' + e.message, 'warn'); }
+      VF.autoMauer = vfPuffer(gl, AM.daten);
+      if (AM.gitter && AM.gitter.length) VF.autoMauerGitter = vfPuffer(gl, AM.gitter);
+      VF.autoMauerKasten = AM.kasten; VF.dekoKasten = (VF.dekoKasten || []).concat(AM.kasten);
+    } catch (e) { VF.autoMauer = null; VF.autoMauerGitter = null; VF.autoMauerKasten = null; log('Mauern: ' + e.message, 'warn'); }
   }
-  function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); }
+  // Beim Umschalten in den Optionen auch die Baeume neu (sie halten Abstand zu Mauer und Zaun, vfAutoMauernRand).
+  function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) { vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); vfBaeumeUmschalten(); } }
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
@@ -46280,7 +46301,8 @@
     const K = vfRaumKasten(pts, { art: 'rasen' });
     // Performance (Handys wie Galaxy A16): weniger Klumpen je Krone und weniger Ecken, etwa 30k statt 60k Dreiecke.
     const leicht = (() => { try { return !vfGrafikQual(); } catch (e) { return false; } })();
-    const rand = vfHalbW() + TRACK_KERB_W;
+    // v1.7.95: stehen Mauern an der Strecke, bleiben die Baeume hinter Mauer und Zaun (nur gebaute Strecken haben sie).
+    const rand = vfHalbW() + TRACK_KERB_W + ((typeof vfAutoMauernRand === 'function' && !(typeof VF !== 'undefined' && VF.tiles && VF.tiles[0] && VF.tiles[0].frei)) ? vfAutoMauernRand() : 0);
     const bucht = (typeof VF !== 'undefined' && VF.boxBucht && VF.boxBucht.b && VF.boxBucht.b.length === n) ? VF.boxBucht.b : null;
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
     const sonne = [S[0] / sl, S[1] / sl, S[2] / sl];
@@ -46924,7 +46946,7 @@
     box(-0.72, -0.66, 0.18, 0.72, 0.62, 0.70, kufe);
     box(0.66, 0.72, 0.18, 0.72, -0.78, -0.70, kufe);
     box(0.66, 0.72, 0.18, 0.72, 0.62, 0.70, kufe);
-    return vfPuffer(gl, a);
+    const pu = vfPuffer(gl, a); pu.daten = a; return pu;   // v1.7.95: Daten fuer das Wrack
   }
   // Die drehenden Hauptrotorblätter (flaches Kreuz) als eigener Puffer, damit sie sich drehen können.
   function vfHubRotorBauen(gl) {
@@ -46938,7 +46960,7 @@
     const rotor = [0.05, 0.05, 0.06];
     box(-2.30, 2.30, 2.00, 2.09, -0.09, 0.09, rotor);   // Blatt laengs (x)
     box(-0.09, 0.09, 2.00, 2.09, -2.30, 2.30, rotor);   // Blatt quer (z)
-    return vfPuffer(gl, a);
+    const pu = vfPuffer(gl, a); pu.daten = a; return pu;   // v1.7.95: Daten fuer das Wrack
   }
   // v1.6.27 (Issue #15): Das TREX-700-Modell (img/vf/hub.bin, aus tools/blend_to_vf.py) nachladen.
   // Der Kasten (vfHubschrauberBauen) ist der sofortige Fallback; sobald die Daten da sind, werden Rumpf
@@ -46969,6 +46991,8 @@
         VF.auto = vfPuffer(gl, heck.length ? rumpf : bodyF);
         VF.hubHeck = heck.length ? vfPuffer(gl, heck) : null;
         VF.hubRotor = vfPuffer(gl, rotorF);
+        // v1.7.95: die Ecken bleiben fuer das Wrack (vfHubWrackBauen) im Speicher.
+        VF.auto.daten = heck.length ? rumpf : bodyF; if (VF.hubHeck) VF.hubHeck.daten = heck; VF.hubRotor.daten = rotorF;
         VF.hubTrex = true;
       }).catch(() => { /* Kasten bleibt */ });
   }
@@ -47319,6 +47343,9 @@
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
     // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
     p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot']],
+    // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
+    // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
+    mustanggt3: [['indigo', 'Indigo']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -48704,6 +48731,7 @@
       if (p.t >= p.leben) { R.splice(i, 1); continue; }
       p.y += p.steig * dt; p.x += p.vx * dt; p.z += p.vz * dt;
     }
+    vfStaubSchritt(dt, vMs);   // v1.7.95: Staub auf Rasen
     const aH = VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0;
     VF.driftHitze = drift ? vfRauchHitze(VF.driftHitze || 0, aH, vMs, dt) : Math.max(0, (VF.driftHitze || 0) - dt / 6);
     if (!drift || Math.abs(aH) < 0.12 || vMs < 3) return;
@@ -48720,6 +48748,38 @@
         vx: -fx * 1.5 + (Math.random() - 0.5) * 1.2, vz: -fz * 1.5 + (Math.random() - 0.5) * 1.2,
         s0: (0.7 + Math.random() * 0.3) / Math.sqrt(L), s1: (2.6 + 3.2 * H) / Math.pow(L, 0.25), a0: Math.min(0.6, (0.10 + 0.45 * H) * Math.pow(L, 0.15)), dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 3 });   // v1.7.17: Drehung der Ultra-Sprites
+    }
+  }
+  // ---- STAUB AUF RASEN (v1.7.95) ----
+  // BESTELLT: "For grass floor, add dust/dirt smoke when the car drives over it". Neben der Bahn auf dem Rasenboden wirbeln
+  // die Raeder erdbraunen Staub auf: dieselben Wolken wie der Drift-Rauch (VF.rauch, Ikosaeder bzw. Ultra-Sprites), aber
+  // mit Farbe (p.farbe), tief am Boden, kurzlebig, nach hinten und zur Seite geworfen. Menge mit dem Tempo (ab 1,5 m/s),
+  // dichter beim Rutschen (Schraeglauf). Im Regen wenig (nasser Boden), dunkler (Schlamm). Mit der Rauch-Aufloesung skaliert.
+  const VF_STAUB_FARBE = [0.62, 0.52, 0.38], VF_STAUB_NASS = [0.36, 0.30, 0.22];
+  function vfStaubAufRasen() {
+    return !!(VF.abseits && !VF.hubschrauber && VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.hoehe && vfHzSpieler && vfHzSpieler().z > 0.3));
+  }
+  function vfStaubSchritt(dt, vMs) {
+    const R = VF.rauch || (VF.rauch = []);
+    if (!vfStaubAufRasen() || !(vMs > 1.5)) { VF.staubSoll = 0; return; }
+    const L = vfRauchStufe(), nass = vfRegenStaerke();
+    const rutsch = Math.min(1, Math.abs(VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0) / 0.3);
+    VF.staubSoll = (VF.staubSoll || 0) + (3 + vMs * 1.1) * (1 + rutsch) * (1 - 0.7 * nass) * dt * L;
+    const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
+    const farbe = [0, 1, 2].map((i) => VF_STAUB_FARBE[i] + (VF_STAUB_NASS[i] - VF_STAUB_FARBE[i]) * nass);
+    const wucht = Math.min(1, vMs / 18);
+    while (VF.staubSoll >= 1) {
+      VF.staubSoll -= 1;
+      if (R.length >= VF_RAUCH_MAX * L * 1.5) R.shift();
+      const seite = Math.random() < 0.5 ? -1 : 1, hinten = VF_AUTO.L * (Math.random() < 0.7 ? 0.32 : -0.3), quer = VF_AUTO.B * 0.48 * seite;
+      const hell = 0.9 + Math.random() * 0.2;
+      R.push({ x: VF.x - fx * hinten + rx * quer, y: 0.25, z: VF.y - fz * hinten + rz * quer, t: 0,
+        leben: 0.7 + 0.6 * wucht + Math.random() * 0.4, steig: 0.5 + Math.random() * 0.7 + 0.6 * wucht,
+        vx: -fx * (1 + 2.5 * wucht) + rx * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
+        vz: -fz * (1 + 2.5 * wucht) + rz * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
+        s0: (0.4 + Math.random() * 0.3) / Math.sqrt(L), s1: (1.6 + 2.2 * wucht + Math.random()) / Math.pow(L, 0.25),
+        a0: Math.min(0.55, (0.22 + 0.25 * wucht + 0.1 * rutsch) * Math.pow(L, 0.15) * (1 - 0.5 * nass)), dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 2, farbe: farbe.map((c) => c * hell), staub: true });
     }
   }
   // Ein Ikosaeder mit Radius 1, Flaechen grau abgestuft (oben heller), 6 Zahlen je Ecke wie die Farbmodelle.
@@ -50056,11 +50116,206 @@
     }
   };
   // Crash: Ton, und der Copter wird auf die Bahn zurueckgesetzt (wie das Auto).
+  // v1.7.95 BESTELLT: "add a crash animation for the heli, maybe something cool like physics-based breaking as you would expect
+  // from a real RC heli". Bei einem harten Aufprall zerlegt sich das Modell (vfHubWrackBauen) in starre Teile: die Rotorblaetter
+  // reissen ab und fliegen mit der Geschwindigkeit ihrer Drehung davon, der Heckausleger (mit Heckrotor) bricht ab, die Haube
+  // springt weg, das Landegestell knickt weg, dazu kleine Splitter. Jedes Teil ist ein Koerper mit Masse und Traegheit aus
+  // seinem Quader (vfHubWrackSchritt): Schwerkraft, Luftwiderstand, und am Boden Stoesse an den Ecken (Stossimpuls mit
+  // Rueckprall 0,35 und Reibung 0,55), so dass Teile kippen, rollen und liegen bleiben. Der Rumpf qualmt, auf Rasen staubt es.
+  // Die Kamera folgt dem Rumpf; nach VF_HUB_WRACK_S Sekunden steht der Heli wieder auf der Bahn.
+  const VF_HUB_WRACK_S = 4.2;
   function vfHubCrash() {
     if (soundEnabled) vfHubTon.crash(1);
     VF.hubLuft = false;
+    let W = null;
+    try { W = VF.aktiv && VF.gl && VF.auto && VF.auto.daten ? vfHubWrackBauen(VF.gl) : null; } catch (e) { W = null; log('Heli-Wrack: ' + e.message, 'warn'); }
+    if (W) { VF.hubWrack = W; showHudToast('Crash!'); return; }
     vfZuruecksetzen();
     showHudToast('Crash!');   // ueberschreibt den Standard-Text von vfZuruecksetzen
+  }
+  // Kleine Vektorhelfer (3er-Felder) und 3x3-Matrizen zeilenweise [[..],[..],[..]].
+  const vfV = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    kreuz: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    mv: (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2]],
+    mtv: (M, v) => [M[0][0] * v[0] + M[1][0] * v[1] + M[2][0] * v[2], M[0][1] * v[0] + M[1][1] * v[1] + M[2][1] * v[2], M[0][2] * v[0] + M[1][2] * v[1] + M[2][2] * v[2]] };
+  // Das zerlegte Modell: Teile mit eigenem Puffer (Ecken relativ zum Schwerpunkt), Ort p, Lage R, Tempo v, Drehung w (Welt).
+  function vfHubWrackBauen(gl) {
+    const W0 = vfHubLage(VF.x, VF.y, VF.h, Math.max(0, VF.z || 0), VF.roll || 0, VF.pitch || 0);
+    const R0 = [[W0[0], W0[4], W0[8]], [W0[1], W0[5], W0[9]], [W0[2], W0[6], W0[10]]];
+    const welt = (m) => [W0[0] * m[0] + W0[4] * m[1] + W0[8] * m[2] + W0[12], W0[1] * m[0] + W0[5] * m[1] + W0[9] * m[2] + W0[13], W0[2] * m[0] + W0[6] * m[1] + W0[10] * m[2] + W0[14]];
+    const F = VF.flug || {};
+    const vHeli = [(F.vx || 0) * 0.55, Math.max(0, -(F.vz || 0)) * 0.12 + 3, (F.vy || 0) * 0.55];   // der Aufprall frisst das meiste
+    const oben = vfV.mv(R0, [0, 1, 0]), spin = Math.min(60, (F.rpm || 0) * VF_HUB_ROTOR_DREH);
+    const zufall = (a, b) => a + Math.random() * (b - a);
+    const gruppen = { rumpf: [], heck: [], haube: [], kufen: [] }, blaetter = {};
+    const dreiecke = (daten, ziel) => { for (let i = 0; i + 18 <= daten.length; i += 18) ziel(Array.prototype.slice.call(daten, i, i + 18)); };
+    dreiecke(VF.auto.daten, (d) => {
+      const cy = (d[1] + d[7] + d[13]) / 3, cz = (d[2] + d[8] + d[14]) / 3;
+      (cz < -1.05 ? gruppen.heck : cy < 0.22 ? gruppen.kufen : (cz > 0.35 && cy > 0.62) ? gruppen.haube : gruppen.rumpf).push(d);
+    });
+    if (VF.hubHeck && VF.hubHeck.daten) dreiecke(VF.hubHeck.daten, (d) => gruppen.heck.push(d));
+    // Hauptrotor: in der Stellung zum Zeitpunkt des Aufpralls (vfRy(VF.rotor)); Nabe (r < 0,3) bleibt am Rumpf.
+    const cr = Math.cos(VF.rotor || 0), sr = Math.sin(VF.rotor || 0);
+    if (VF.hubRotor && VF.hubRotor.daten) dreiecke(VF.hubRotor.daten, (d) => {
+      for (let k = 0; k < 3; k++) { const x = d[k * 6], z = d[k * 6 + 2]; d[k * 6] = cr * x + sr * z; d[k * 6 + 2] = -sr * x + cr * z; }
+      const cx = (d[0] + d[6] + d[12]) / 3, cz = (d[2] + d[8] + d[14]) / 3;
+      if (Math.hypot(cx, cz) < 0.3) { gruppen.rumpf.push(d); return; }
+      const g = ((Math.round(Math.atan2(cx, cz) / (Math.PI / 2)) % 4) + 4) % 4;
+      (blaetter[g] || (blaetter[g] = [])).push(d);
+    });
+    const teile = [];
+    const teil = (tris, art) => {
+      if (!tris.length) return;
+      let c = [0, 0, 0], n = 0;
+      tris.forEach((d) => { for (let k = 0; k < 3; k++) { c[0] += d[k * 6]; c[1] += d[k * 6 + 1]; c[2] += d[k * 6 + 2]; n++; } });
+      c = vfV.mul(c, 1 / n);
+      const lokal = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      tris.forEach((d) => { for (let k = 0; k < 3; k++) {
+        const q = [d[k * 6] - c[0], d[k * 6 + 1] - c[1], d[k * 6 + 2] - c[2]];
+        for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], q[j]); hi[j] = Math.max(hi[j], q[j]); }
+        lokal.push(q[0], q[1], q[2], d[k * 6 + 3], d[k * 6 + 4], d[k * 6 + 5]);
+      } });
+      const halb = [0, 1, 2].map((j) => Math.max(0.04, (hi[j] - lo[j]) / 2));
+      const p = welt(c), r = vfV.sub(p, welt([0, 0, 0]));
+      let v = vHeli.slice(), w = [zufall(-6, 6), zufall(-6, 6), zufall(-6, 6)];
+      if (art === 'blatt') {   // fliegt mit der Bahngeschwindigkeit des Blatts davon und dreht weiter
+        const om = vfV.mul(oben, spin);
+        v = vfV.add(vfV.add(v, vfV.kreuz(om, r)), vfV.mul(oben, zufall(4, 10)));
+        const vl = Math.hypot(v[0], v[1], v[2]); if (vl > 48) v = vfV.mul(v, 48 / vl);
+        w = vfV.add(om, [zufall(-3, 3), zufall(-3, 3), zufall(-3, 3)]);
+      } else if (art !== 'rumpf') {
+        const raus = Math.hypot(r[0], r[2]) > 1e-3 ? vfV.mul([r[0], 0, r[2]], 1 / Math.hypot(r[0], r[2])) : [zufall(-1, 1), 0, zufall(-1, 1)];
+        v = vfV.add(v, vfV.add(vfV.mul(raus, zufall(4, 12)), [0, zufall(5, 13), 0]));
+      } else v = vfV.add(v, [0, zufall(3, 7), 0]);
+      // Masse aus dem Quader (Dichte 1), Traegheit des Quaders um seine Achsen (lokal, Diagonale).
+      const m = Math.max(0.01, 8 * halb[0] * halb[1] * halb[2]);
+      // Fuer die Traegheit mindestens 0,15 je Halbachse: sehr kleine Splitter wuerden sonst von jedem Bodenstoss wild gedreht.
+      const hi2 = halb.map((x) => Math.max(0.15, x) ** 2);
+      const I = [m / 3 * (hi2[1] + hi2[2]), m / 3 * (hi2[0] + hi2[2]), m / 3 * (hi2[0] + hi2[1])];
+      const ecken = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) ecken.push([sx * halb[0] + (lo[0] + hi[0]) / 2, sy * halb[1] + (lo[1] + hi[1]) / 2, sz * halb[2] + (lo[2] + hi[2]) / 2]);
+      teile.push({ art, pu: vfPuffer(gl, lokal), p, R: R0.map((z) => z.slice()), v, w, m, invI: I.map((x) => 1 / Math.max(1e-5, x)), ecken, tonAt: 0 });
+    };
+    teil(gruppen.rumpf, 'rumpf'); teil(gruppen.heck, 'heck'); teil(gruppen.haube, 'haube'); teil(gruppen.kufen, 'kufen');
+    Object.keys(blaetter).forEach((g) => teil(blaetter[g], 'blatt'));
+    // Splitter: kleine Kaesten in Lackfarbe und Kohlefaser.
+    const lack = VF.hubFarbe || [0.8, 0.2, 0.15];
+    for (let i = 0; i < 12; i++) {
+      const s = [zufall(0.05, 0.16), zufall(0.03, 0.08), zufall(0.05, 0.2)], f = i % 3 ? lack : [0.12, 0.12, 0.13], a = [];
+      const v8 = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map((q) => [q[0] * s[0], q[1] * s[1], q[2] * s[2]]);
+      [[4, 5, 6, 7, 1.0], [1, 0, 3, 2, 0.55], [0, 4, 7, 3, 0.75], [5, 1, 2, 6, 0.75], [3, 7, 6, 2, 1.15], [0, 1, 5, 4, 0.4]].forEach(([p, q, r, u, k]) =>
+        [p, q, r, p, r, u].forEach((j) => a.push(v8[j][0], v8[j][1], v8[j][2], f[0] * k, f[1] * k, f[2] * k)));
+      const tri = []; for (let j = 0; j < a.length; j += 18) tri.push(a.slice(j, j + 18).map((x, k) => (k % 6 < 3 ? x + [0, 0.8, 0][k % 6] : x)));
+      teil(tri, 'splitter');
+      const T = teile[teile.length - 1];
+      T.v = vfV.add(vHeli, [zufall(-14, 14), zufall(8, 20), zufall(-14, 14)]); T.w = [zufall(-20, 20), zufall(-20, 20), zufall(-20, 20)];
+    }
+    // Staub bzw. Qualm am Aufschlag.
+    vfHubWrackWolke(VF.x, VF.y, 16, true);
+    VF.flug = Object.assign(VF.flug || {}, { collective: 0, vx: 0, vy: 0, vz: 0 });
+    return { teile, t: 0, rumpf: teile[0] };
+  }
+  // Wolken fuer das Wrack (VF.rauch, wie Drift-Rauch/Staub): am Boden Staub (Rasen) bzw. grauer Qualm.
+  function vfHubWrackWolke(x, z, n, boden, y) {
+    const R = VF.rauch || (VF.rauch = []);
+    // Staub nur auf dem Rasen neben der Bahn; auf Fahrbahn und Randstein grauer Abrieb.
+    let rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
+    if (rasen && VF.pts && VF.nrm) { try { const o = vfOrt(VF.pts, VF.nrm, x, z, VF.idx); if (Math.abs(o.quer) < vfHalbW() + TRACK_KERB_W) rasen = false; } catch (e) { /* egal */ } }
+    const farbe = boden && rasen ? VF_STAUB_FARBE : boden ? [0.55, 0.54, 0.52] : [0.26, 0.26, 0.28];
+    for (let i = 0; i < n; i++) {
+      if (R.length >= VF_RAUCH_MAX * 2) R.shift();
+      const a = Math.random() * Math.PI * 2, sp = boden ? 3 + Math.random() * 6 : 0.6;
+      R.push({ x: x + Math.cos(a) * 0.6, y: y !== undefined ? y : 0.3, z: z + Math.sin(a) * 0.6, t: 0, leben: boden ? 1.2 + Math.random() * 0.8 : 1.6 + Math.random() * 0.8,
+        steig: boden ? 1 + Math.random() * 1.5 : 2.2 + Math.random(), vx: Math.cos(a) * sp, vz: Math.sin(a) * sp,
+        s0: boden ? 0.4 : 0.3, s1: boden ? 1.6 + Math.random() * 0.9 : 1.4 + Math.random() * 0.8, a0: boden ? 0.4 : 0.36, dreh: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 2, farbe: farbe.map((c) => c * (0.9 + Math.random() * 0.2)), staub: boden });
+    }
+  }
+  // Ein Bildschritt des Wracks (statt vfHubPhysik): Teilschritte von hoechstens 1/120 s.
+  function vfHubWrackSchritt(dt) {
+    const W = VF.hubWrack, g = VF_HUB_GRAV, e = 0.35, mu = 0.55;
+    W.t += dt;
+    const F = VF.flug || (VF.flug = {});
+    F.rpm = (F.rpm || 0) * Math.exp(-2.2 * dt); F.collective = 0; VF.hubLast = 0; VF.hubSpeed = 0;
+    VF.rotor = ((VF.rotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * dt) % (Math.PI * 2);
+    const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+    for (let s = 0; s < n; s++) for (const T of W.teile) {
+      if (T.ruht) continue;
+      T.v[1] -= g * h;
+      const luft = Math.exp(-(T.art === 'blatt' ? 0.5 : 0.15) * h);
+      T.v = vfV.mul(T.v, luft);
+      T.p = vfV.add(T.p, vfV.mul(T.v, h));
+      // Lage drehen: R += h * [w]x R, danach wieder orthonormal (Gram-Schmidt auf den Spalten).
+      const wx = T.w;
+      const K = [[0, -wx[2], wx[1]], [wx[2], 0, -wx[0]], [-wx[1], wx[0], 0]];
+      const R = T.R, N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) N[i][j] = R[i][j] + h * (K[i][0] * R[0][j] + K[i][1] * R[1][j] + K[i][2] * R[2][j]);
+      const sp = (j) => [N[0][j], N[1][j], N[2][j]], norm = (a) => vfV.mul(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
+      const c0 = norm(sp(0)), c1 = norm(vfV.sub(sp(1), vfV.mul(c0, vfV.dot(c0, sp(1))))), c2 = vfV.kreuz(c0, c1);
+      T.R = [[c0[0], c1[0], c2[0]], [c0[1], c1[1], c2[1]], [c0[2], c1[2], c2[2]]];
+      // Boden: tiefste Ecke heraus, dann Stoesse an allen Ecken, die in den Boden laufen.
+      let tief = 0;
+      const welt = T.ecken.map((q) => { const r = vfV.mv(T.R, q); const y = T.p[1] + r[1]; if (y < tief) tief = y; return r; });
+      if (tief >= 0) continue;
+      T.p[1] -= tief;
+      const invIW = (a) => { const l = vfV.mtv(T.R, a); return vfV.mv(T.R, [l[0] * T.invI[0], l[1] * T.invI[1], l[2] * T.invI[2]]); };   // R I^-1 R^T a
+      let kontakt = 0;
+      for (const r of welt) {
+        if (T.p[1] + r[1] > 0.02) continue;
+        kontakt++;
+        const vc = vfV.add(T.v, vfV.kreuz(T.w, r)), vn = vc[1];
+        if (vn >= 0) continue;
+        const nrm = [0, 1, 0], rn = vfV.kreuz(r, nrm);
+        const k = 1 / T.m + vfV.dot(nrm, vfV.kreuz(invIW(rn), r));
+        // Langsamer Kontakt ohne Rueckprall (sonst zittern leichte Teile am Boden); die Drehstoesse bleiben, damit ein Teil,
+        // das auf einer Kante steht, umkippt.
+        const j = -(1 + (vn < -2.5 ? e : 0)) * vn / k;
+        T.v = vfV.add(T.v, vfV.mul(nrm, j / T.m)); T.w = vfV.add(T.w, invIW(vfV.mul(rn, j)));
+        // Reibung in der Bodenebene (Coulomb, hoechstens mu * j).
+        const vc2 = vfV.add(T.v, vfV.kreuz(T.w, r)), vt = [vc2[0], 0, vc2[2]], vtl = Math.hypot(vt[0], vt[2]);
+        if (vtl > 1e-4) {
+          const tt = vfV.mul(vt, -1 / vtl), rt = vfV.kreuz(r, tt), kt = 1 / T.m + vfV.dot(tt, vfV.kreuz(invIW(rt), r));
+          const jt = Math.min(vtl / kt, mu * j);
+          T.v = vfV.add(T.v, vfV.mul(tt, jt / T.m)); T.w = vfV.add(T.w, invIW(vfV.mul(rt, jt)));
+        }
+        // Klappern beim Aufschlag (nicht zu oft je Teil).
+        if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
+          T.tonAt = W.t;
+          playTone(140 + Math.random() * 260, 0.05, 'square', Math.min(0.12, 0.02 + -vn * 0.002));
+          if (T.art === 'rumpf' || T.art === 'heck') vfHubWrackWolke(T.p[0], T.p[2], 5, true);
+        }
+      }
+      // Rollwiderstand am Boden; fast still = liegt.
+      if (kontakt) {
+        // Langsam am Boden: kaum noch Drehung (sonst naehren kleine Stoesse das Kreiseln leichter Splitter).
+        const langsam = Math.hypot(T.v[0], T.v[1], T.v[2]) < 1.2;
+        T.w = vfV.mul(T.w, Math.exp(-(langsam ? 9 : 2.5) * h)); T.v[0] *= Math.exp(-1.2 * h); T.v[2] *= Math.exp(-1.2 * h);
+        // Liegt es 0,3 s lang fast still (auf einer Flaeche: mindestens 3 Ecken am Boden), schlaeft es ein.
+        const auflage = welt.filter((r) => T.p[1] + r[1] < 0.1).length;   // Ecken nahe am Boden (leicht schief zaehlt mit)
+        const still = Math.hypot(T.v[0], T.v[1] + g * h, T.v[2]) < 0.8 && Math.hypot(T.w[0], T.w[1], T.w[2]) < 1.5 && auflage >= 3;
+        T.still = still ? (T.still || 0) + h : 0;
+        if (T.still > 0.3) { T.ruht = true; T.v = [0, 0, 0]; T.w = [0, 0, 0]; }
+      }
+    }
+    // Der Rumpf qualmt; die Kamera folgt ihm.
+    const Rp = W.rumpf.p;
+    W.qualm = (W.qualm || 0) + dt * 9;
+    while (W.qualm >= 1) { W.qualm -= 1; if (W.t < VF_HUB_WRACK_S - 0.8) vfHubWrackWolke(Rp[0], Rp[2], 1, false, Rp[1] + 0.5); }
+    VF.x = Rp[0]; VF.y = Rp[2]; VF.z = Math.max(0, Rp[1] - 0.6); VF.roll = 0; VF.pitch = 0;
+    if (typeof vfRauchSchritt === 'function') vfRauchSchritt(dt, 0, false);
+    if (W.t >= VF_HUB_WRACK_S) vfHubWrackEnde();
+  }
+  function vfHubWrackEnde() {
+    const W = VF.hubWrack;
+    VF.hubWrack = null;
+    if (W && VF.gl) W.teile.forEach((T) => { try { VF.gl.deleteBuffer(T.pu.b); } catch (e) { /* egal */ } });
+    if (VF.aktiv && VF.pts) vfZuruecksetzen();
+  }
+  // Weltmatrix (spaltenweise) eines Wrackteils.
+  function vfHubWrackMatrix(T) {
+    const R = T.R, p = T.p;
+    return [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, p[0], p[1], p[2], 1];
   }
   // Je Bild: den Rotor-Ton mit der aktuellen Drehzahl, Last und Entfernung fahren (nach vfMalen,
   // dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung).
@@ -50181,8 +50436,8 @@
     if (st) st.speedKmh = 0;
     VF.dtBild = dt;
     const vorX = VF.x, vorY = VF.y;
-    vfHubPhysik(dt);
-    vfHubToreSchritt(vorX, vorY);
+    if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
+    else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
     const o = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
     VF.idx = o.idx;
@@ -50709,8 +50964,24 @@
     const daten = { titel: ergebnis || (t('Rennen beendet') + ': ' + was), strafe,
       runden: (VF.zeitLauf && Array.isArray(VF.zeitLauf.runden) ? VF.zeitLauf.runden.slice() : []),
       beste: VF.beste, modus: VF.modus, zeitS: VF.modusZeit || 0, auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '',
-      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '' };
+      strecke: typeof vfStreckeName === 'function' ? vfStreckeName() : '', feld: vfErgebnisFeld() };
     rennZeitTimeout(() => { if (VF.aktiv) { virtuellBeenden(); vfErgebnisZeigen(daten); } }, 1600);
+  }
+  // v1.7.95: Reihenfolge am Ende (gefahrener Weg: VF.weg bzw. npc.weg), damit die NPCs mit Namen im Ergebnis stehen -
+  // ein NPC mit Drivatar unter dem Namen der Person, mit Helm (dvHelmHtml), dahinter sein Auto.
+  function vfErgebnisFeld() {
+    try {
+      const npcs = (VF.npcs || []).filter((n) => n && !n.koAus && !n.derbyAus);
+      if (!npcs.length || VF.modus === 'derby' || VF.modus === 'knockout') return null;
+      const L = VF.npcRunde > 0 ? VF.npcRunde : 1;
+      const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0 }];
+      for (const n of npcs) {
+        const auto = typeof vfAutoName === 'function' ? vfAutoName(n.auto) : String(n.auto || '');
+        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0 });
+      }
+      feld.sort((a, b) => b.weg - a.weg);
+      return feld.map((x, i) => ({ pos: i + 1, name: x.name, auto: x.auto, dv: x.dv, ich: x.ich, rueck: i ? (feld[0].weg - x.weg) / L : 0 }));
+    } catch (e) { return null; }
   }
   function vfErgebnisHtml(d) {
     const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -50725,6 +50996,17 @@
       d.runden.slice(-12).forEach((ms, i) => {
         const nr = d.runden.length - Math.min(12, d.runden.length) + i + 1;
         h += '<tr' + (ms === beste ? ' class="vf-erg-beste"' : '') + '><td>' + nr + '</td><td>' + e(vfZeitAcc(ms, 3)) + '</td></tr>';
+      });
+      h += '</table>';
+    }
+    // v1.7.95: das Feld (mit Helm bei Drivataren).
+    if (d.feld && d.feld.length > 1) {
+      const dez = typeof lang !== 'undefined' && lang === 'en' ? '.' : ',';
+      h += '<table class="vf-erg-tab vf-erg-feld"><tr><th>' + e(t('Pos.')) + '</th><th>' + e(t('Name')) + '</th><th>' + e(t('Rückstand')) + '</th></tr>';
+      d.feld.forEach((x) => {
+        const name = x.dv && typeof dvHelmHtml === 'function' ? e(x.name) + dvHelmHtml(x.name, true) : e(x.name);
+        h += '<tr' + (x.ich ? ' class="vf-erg-ich"' : '') + '><td>' + x.pos + '</td><td data-i18n-skip>' + name + (x.auto ? ' <span class="muted">' + e(x.auto) + '</span>' : '') + '</td><td>'
+          + (x.pos === 1 ? '–' : '+' + x.rueck.toFixed(2).replace('.', dez) + ' ' + e(t('Rd.'))) + '</td></tr>';
       });
       h += '</table>';
     }
@@ -50786,6 +51068,13 @@
     if (VF.autoMauer) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
       zeichne(VF.autoMauer, VF_EINS);
+      // v1.7.95: Gitter des Fangzauns, halbdurchsichtig, schreibt keine Tiefe.
+      if (VF.autoMauerGitter) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        gl.uniform1f(L.alf, VF_AUTOMAUER.gitterAlf);
+        zeichne(VF.autoMauerGitter, VF_EINS);
+        gl.uniform1f(L.alf, 1.0); gl.depthMask(true); gl.disable(gl.BLEND);
+      }
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
@@ -50822,11 +51111,18 @@
     if (VF.hubschrauber) {
       // RC Stunt Copter: Rumpf mit der Fluglage (Hoehe, Schraeglage, Nicken), darueber der drehende Hauptrotor.
       gl.uniform1f(L.alf, 1.0);
+      if (VF.hubWrack) {
+        // v1.7.95: Wrack - jedes Teil mit seiner eigenen Lage (beidseitig, Bruchkanten sind offen).
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        for (const T of VF.hubWrack.teile) zeichne(T.pu, vfHubWrackMatrix(T));
+        if (cull) gl.enable(gl.CULL_FACE);
+      } else {
       const welt = vfHubLage(VF.x, VF.y, VF.h, VF.z || 0, VF.roll || 0, VF.pitch || 0);
       zeichne(VF.auto, welt);
       if (VF.hubRotor) zeichne(VF.hubRotor, vfMal(welt, vfRy(VF.rotor || 0)));
       if (VF.hubHeck) zeichne(VF.hubHeck, vfKette(welt, vfT(0, VF_HUB_HECK_NABE[0], VF_HUB_HECK_NABE[1]), vfRx(VF.heckRotor || 0),
         vfT(0, -VF_HUB_HECK_NABE[0], -VF_HUB_HECK_NABE[1])));
+      }
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     } else if (VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
@@ -50839,10 +51135,13 @@
       gl.useProgram(VF.prog);
       if (!VF.rauchPuffer) VF.rauchPuffer = vfRauchPufferBauen(gl);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      const tz = vfTz();   // v1.7.95: Staub (p.farbe) ueber die Sonnenfarbe eingefaerbt
       for (const p of VF.rauch) {
         const u = p.t / p.leben, s = p.s0 + (p.s1 - p.s0) * Math.sqrt(u);
         gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8));
-        zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * 0.8, s)));
+        if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0] * p.farbe[0] * 1.3, tz.sonne[1] * p.farbe[1] * 1.3, tz.sonne[2] * p.farbe[2] * 1.3);
+        zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * (p.staub ? 0.6 : 0.8), s)));
+        if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
       }
       gl.uniform1f(L.alf, 1.0);
       gl.depthMask(true); gl.disable(gl.BLEND);
@@ -52931,6 +53230,7 @@
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
     const hubFarbe = VF.hubschrauber ? (vfLack() ? vfHex(vfLack()) : vfHex(carColor(car).hex)) : vfHex(carColor(car).hex);
     VF.auto = VF.hubschrauber ? vfHubschrauberBauen(gl, hubFarbe) : vfAutoBauen(gl, hubFarbe);
+    VF.hubFarbe = hubFarbe; VF.hubWrack = null;   // v1.7.95: Lack der Splitter, kein altes Wrack
     VF.hubRotor = VF.hubschrauber ? vfHubRotorBauen(gl) : null;
     if (VF.hubschrauber) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
     VF.geistAuto = vfAutoBauen(gl, [0.45, 0.75, 1.0]);
@@ -53326,12 +53626,13 @@
       rechts.appendChild(z);
     }
     // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track".
+    // v1.7.95: Aus, Betonmauer mit Fangzaun oder Leitplanke mit Fangzaun (wie an der Nordschleife).
     {
-      const an = vfAutoMauernAn();
-      const wahl = () => { try { localStorage.setItem(VF_MAUERN_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
-      const z = garWertZeile(t('Mauern an der Strecke'), t(an ? 'An' : 'Aus'), wahl, wahl);
+      const A = VF_MAUERN_ARTEN, j = Math.max(0, A.findIndex((x) => x.id === vfMauernArt()));
+      const wahl = (d) => { try { localStorage.setItem(VF_MAUERN_STORE, A[(j + d + A.length) % A.length].id); } catch (e) { /* egal */ } vfAutoMauernUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Mauern an der Strecke'), t(A[j].name), () => wahl(-1), () => wahl(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Betonmauern knapp hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen. Wo die Mauer auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke. Gilt sofort, auch während der Fahrt.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfMauern = '1';
       rechts.appendChild(z);
     }
@@ -53862,7 +54163,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.deko = null; VF.autoMauer = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.hubWrack = null; VF.deko = null; VF.autoMauer = null; VF.autoMauerGitter = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
@@ -55037,7 +55338,8 @@
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
       gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6));
       const g = 0.86 - 0.12 * u;
-      gl.uniform3f(P.farbe, g, g, g * 1.02);
+      if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
+      else gl.uniform3f(P.farbe, g, g, g * 1.02);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
@@ -56969,79 +57271,180 @@
     vfTzSetzen(gl, L);
   }
 
-  // ---- Mauern an der Strecke (v1.7.93) ----
-  // BESTELLT: "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen > Strecke und
-  // Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Betonmauer knapp hinter dem Randstein mit, im Aussehen
-  // wie die Mauer des Deko-Editors (grau, oben rot-weiss alle 4 Einheiten), mit Stosskaesten wie die Deko (vfDekoStoss).
-  // Ausgelassen wird, wo die Mauer auf eine andere Stelle der Bahn kaeme (enge Innenkurven, nahe Geraden, Kreuzungen) und
-  // wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen (Boxenseite).
+  // ---- Mauern an der Strecke (v1.7.93, v1.7.95 echter) ----
+  // BESTELLT (v1.7.93): "Include an option where walls are automatically placed close to the track". Auf Wunsch (Optionen >
+  // Strecke und Umgebung > Mauern an der Strecke) laeuft auf beiden Seiten eine Begrenzung hinter dem Randstein mit, mit
+  // Stosskaesten wie die Deko (vfDekoStoss). Ausgelassen wird, wo sie auf eine andere Stelle der Bahn kaeme (enge
+  // Innenkurven, nahe Geraden, Kreuzungen) und wo Deko steht. In der Boxenbucht rueckt sie um die Buchttiefe nach aussen.
+  // v1.7.95 BESTELLT: "the walls should be a bit further away and look much more realistic. Eg you can remove the white/red
+  // arrows on the top. Should be a wall as you would expect it on a race track (can also be a security fence like on
+  // Nordschleife)". Zwei Arten, beide 3 Einheiten (gut 1,6 m) hinter dem Randstein:
+  //   'beton'      Betonmauer (gut 1,1 m, Vorderseite leicht geneigt, Fugen alle 4 m mit etwas anderem Grau, Reifenspuren
+  //                unten) mit Fangzaun darauf (Pfosten alle 3 m, oben zur Bahn geneigt, drei Seile, Gitter durchscheinend).
+  //   'leitplanke' doppelte Stahlleitplanke wie an der Nordschleife (zwei W-Profile auf Pfosten alle 2 m) und dahinter ein
+  //                Fangzaun.
+  // Ecke: x y z r g b. 'daten' undurchsichtig, 'gitter' halbdurchsichtig (Zaungitter, gezeichnet mit VF_AUTOMAUER.gitterAlf).
   const VF_MAUERN_STORE = 'omegasim-vf-mauern';
-  const VF_AUTOMAUER = { abstand: 0.8, dick: 1.0, hoch: 2.0, band: 0.3, takt: 4, grau: [0.72, 0.72, 0.7], rot: [0.85, 0.12, 0.12], weiss: [0.95, 0.95, 0.95] };
-  function vfAutoMauernAn() { try { return localStorage.getItem(VF_MAUERN_STORE) === 'an'; } catch (e) { return false; } }
+  const VF_MAUERN_ARTEN = [{ id: 'aus', name: 'Aus' }, { id: 'an', name: 'Betonmauer mit Fangzaun' }, { id: 'leitplanke', name: 'Leitplanke mit Fangzaun' }];
+  const VF_AUTOMAUER = { abstand: 3.0, gitterAlf: 0.42,
+    beton: { hoch: 2.1, fuss: 0.95, neig: 0.12, fuge: 7.4, grau: [0.71, 0.71, 0.69], schmutz: [0.47, 0.46, 0.44], tief: 0.95 },
+    planke: { takt: 3.7, y: [0.72, 1.42], hoch: 0.58, stahl: [0.76, 0.78, 0.8], pfosten: [0.42, 0.44, 0.47], tief: 0.6 },
+    zaun: { takt: 5.6, hoch: 5.2, neig: 0.7, dick: 0.14, stahl: [0.5, 0.52, 0.55], seil: [0.3, 0.31, 0.33], gitter: [0.2, 0.21, 0.22] } };
+  function vfMauernArt() { try { const v = localStorage.getItem(VF_MAUERN_STORE); return v === 'an' || v === 'leitplanke' ? v : 'aus'; } catch (e) { return 'aus'; } }
+  function vfAutoMauernAn() { return vfMauernArt() !== 'aus'; }
+  // Wie weit Baeume von der Mittellinie bleiben muessen, wenn Mauern stehen (vfBaeumeBauen): bis hinter den Zaun.
+  function vfAutoMauernRand() { return vfAutoMauernAn() ? VF_AUTOMAUER.abstand + (vfMauernArt() === 'leitplanke' ? 2.2 : 1.6) : 0; }
   // pts/nrm: Mittellinie und Normalen der Fahrt, bucht: Buchttiefe je Punkt (oder null), halb: halbe Fahrbahnbreite,
-  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1). Liefert { daten (x y z r g b), kasten } oder null.
-  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite) {
+  // frei: Kaesten der Deko, die frei bleiben sollen, boxSeite: Seite der Bucht (+-1), art: 'an' (Beton) oder 'leitplanke'.
+  // Liefert { daten, gitter, kasten } oder null.
+  function vfAutoMauernBauen(pts, nrm, bucht, halb, frei, boxSeite, art) {
     const n = pts.length;
     if (n < 4) return null;
-    const M = VF_AUTOMAUER, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
-    const innen0 = halb + kerb + M.abstand, grenze = halb + kerb + 0.5;
-    const a = [], kasten = [];
-    const vier = (q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) a.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
-    const deckel = (q0, q1) => vier([[q0[0], 0, q0[1]], [q1[0], 0, q1[1]], [q1[0], M.hoch, q1[1]], [q0[0], M.hoch, q0[1]]], M.grau, 0.9);
+    art = art === 'leitplanke' ? 'leitplanke' : 'an';
+    const M = VF_AUTOMAUER, B = M.beton, P = M.planke, Z = M.zaun, kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    // grenze: so nah darf keine Stelle der Bahn kommen (enge Innenkurven, andere Abschnitte) - sonst eine Luecke.
+    const vorn0 = halb + kerb + M.abstand, grenze = halb + kerb + Math.min(2.4, M.abstand);
+    const tief = art === 'leitplanke' ? P.tief : B.tief;
+    const leicht = (() => { try { return typeof vfGrafikQual === 'function' && !vfGrafikQual(); } catch (e) { return false; } })();
+    const a = [], gitter = [], kasten = [];
+    const vier = (ziel, q, c, f) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f), Math.min(1, c[1] * f), Math.min(1, c[2] * f)); };
+    // Pseudo-Zufall je Zahl (gleiche Mauer bei jedem Start).
+    const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
     // Liegt (x, y) in einem Deko-Kasten (mit Rand)?
     const inDeko = (x, y) => (frei || []).some((k) => {
-      if (Math.abs(x - k.x) > k.r + 1.5 || Math.abs(y - k.y) > k.r + 1.5) return false;
+      if (Math.abs(x - k.x) > k.r + 3 || Math.abs(y - k.y) > k.r + 3) return false;
       const r = k.h * Math.PI / 180, dx = x - k.x, dy = y - k.y;
       const l = dx * Math.sin(r) - dy * Math.cos(r), q = dx * Math.cos(r) + dy * Math.sin(r);
       return Math.abs(l) < k.L / 2 + 1.0 && Math.abs(q) < k.B / 2 + 1.0;
     });
     for (const sg of [1, -1]) {
-      // Innen- und Aussenkante je Punkt; gueltig, wenn keine andere Stelle der Bahn naeher ist als Fahrbahn + Randstein.
-      const I = [], O = [], ok = [];
+      // Vorderkante (zur Bahn) je Punkt und Richtung nach aussen; gueltig, wenn keine andere Stelle der Bahn zu nah ist.
+      const V = [], E = [], ok = [];
       for (let i = 0; i < n; i++) {
-        const tief = (bucht && sg === boxSeite) ? (bucht[i] || 0) : 0, d = innen0 + tief;
+        const d = vorn0 + ((bucht && sg === boxSeite) ? (bucht[i] || 0) : 0);
         const ex = nrm[i].x * sg, ey = nrm[i].y * sg;
-        I.push([pts[i].x + ex * d, pts[i].y + ey * d]);
-        O.push([pts[i].x + ex * (d + M.dick), pts[i].y + ey * (d + M.dick)]);
-        const mx = pts[i].x + ex * (d + M.dick / 2), my = pts[i].y + ey * (d + M.dick / 2);
-        ok.push(dekoAbstBahn(I[i][0], I[i][1], pts) >= grenze && dekoAbstBahn(mx, my, pts) >= grenze && !inDeko(mx, my));
+        V.push([pts[i].x + ex * d, pts[i].y + ey * d]); E.push([ex, ey]);
+        const hx = V[i][0] + ex * (tief + 1.4), hy = V[i][1] + ey * (tief + 1.4);   // hinten samt Zaun
+        ok.push(dekoAbstBahn(V[i][0], V[i][1], pts) >= grenze && dekoAbstBahn(hx, hy, pts) >= grenze && !inDeko(V[i][0] + ex * tief / 2, V[i][1] + ey * tief / 2));
       }
-      let lauf = 0, offen = false;
+      // Punkt im Abschnitt i..i+1 bei Anteil t, "off" Einheiten hinter der Vorderkante.
+      let i0 = 0, i1 = 1;
+      const ort = (t, off) => [V[i0][0] + E[i0][0] * off + (V[i1][0] + E[i1][0] * off - V[i0][0] - E[i0][0] * off) * t,
+                               V[i0][1] + E[i0][1] * off + (V[i1][1] + E[i1][1] * off - V[i0][1] - E[i0][1] * off) * t];
+      // Streifen laengs von t0 bis t1, im Querschnitt von (off0, y0) bis (off1, y1).
+      const band = (ziel, t0, t1, off0, y0, off1, y1, c, f) => {
+        const p0 = ort(t0, off0), p1 = ort(t1, off0), q1 = ort(t1, off1), q0 = ort(t0, off1);
+        vier(ziel, [[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [q1[0], y1, q1[1]], [q0[0], y1, q0[1]]], c, f);
+      };
+      // Pfosten bei t: Querschnitt-Mitte unten (offU, yU), oben (offO, yO), Kantenlaenge w (laengs) mal w2 (quer).
+      const pfosten = (t, offU, yU, offO, yO, w, w2, c) => {
+        const u = [V[i1][0] - V[i0][0], V[i1][1] - V[i0][1]], ul = Math.hypot(u[0], u[1]) || 1; u[0] /= ul; u[1] /= ul;
+        const e = E[i0], ecke = (off, y, su, se) => { const m = ort(t, off); return [m[0] + u[0] * su * w / 2 + e[0] * se * w2 / 2, y, m[1] + u[1] * su * w / 2 + e[1] * se * w2 / 2]; };
+        const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]], f = [0.72, 0.9, 1.0, 0.82];
+        for (let k = 0; k < 4; k++) {
+          const s0 = S[k], s1 = S[(k + 1) % 4];
+          vier(a, [ecke(offU, yU, s0[0], s0[1]), ecke(offU, yU, s1[0], s1[1]), ecke(offO, yO, s1[0], s1[1]), ecke(offO, yO, s0[0], s0[1])], c, f[k]);
+        }
+        vier(a, [ecke(offO, yO, -1, -1), ecke(offO, yO, 1, -1), ecke(offO, yO, 1, 1), ecke(offO, yO, -1, 1)], c, 1.05);
+      };
+      // Fangzaun auf (offU, yU) bis yU + Z.hoch, oben Z.neig zur Bahn: Gitter und drei Seile fuer t0..t1.
+      const zaunStueck = (t0, t1, offU, yU) => {
+        const yO = yU + Z.hoch, offO = offU - Z.neig, h = Z.hoch;
+        band(gitter, t0, t1, offU, yU + 0.05, offO, yO, Z.gitter, 1);
+        for (const r of [0.06, 0.5, 0.98]) {
+          const y = yU + h * r, off = offU - Z.neig * r;
+          band(a, t0, t1, off - 0.03, y - 0.05, off - 0.03, y + 0.05, Z.seil, 0.9);
+        }
+      };
+      let lauf = 0, offen = false, pfostenB = 0, pfostenZ = 0;
+      const zaunPfosten = (t0, t1, lV, offU, yU) => {
+        while (pfostenZ <= lauf + (t1 - t0) * lV + 1e-6) {
+          const tp = t0 + (lV > 1e-6 ? (pfostenZ - lauf) / lV : 0);
+          if (tp >= t0 - 1e-6 && tp <= t1 + 1e-6) pfosten(Math.min(1, Math.max(0, tp)), offU, yU, offU - Z.neig, yU + Z.hoch, Z.dick, Z.dick, Z.stahl);
+          pfostenZ += Z.takt;
+        }
+      };
+      const deckel = (k) => {
+        if (art === 'leitplanke') return;
+        i0 = k; i1 = Math.min(n - 1, k + 1);
+        const p = ort(0, 0), q = ort(0, B.fuss), r = ort(0, B.neig);
+        vier(a, [[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], B.hoch, q[1]], [r[0], B.hoch, r[1]]], B.grau, 0.8);
+      };
       for (let i = 0; i + 1 < n; i++) {
-        const i1 = i + 1;
+        i0 = i; i1 = i + 1;
         let gut = ok[i] && ok[i1];
         if (gut) {
           // Abschnitt selbst pruefen (Mitte), und nicht rueckwaerts laufen (ueberschlagene Innenkante).
-          const mx = (I[i][0] + I[i1][0]) / 2, my = (I[i][1] + I[i1][1]) / 2;
-          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y;
-          const ux = I[i1][0] - I[i][0], uy = I[i1][1] - I[i][1];
+          const mx = (V[i][0] + V[i1][0]) / 2, my = (V[i][1] + V[i1][1]) / 2;
+          const tx = pts[i1].x - pts[i].x, ty = pts[i1].y - pts[i].y, ux = V[i1][0] - V[i][0], uy = V[i1][1] - V[i][1];
           gut = dekoAbstBahn(mx, my, pts) >= grenze && ux * tx + uy * ty > 0 && Math.hypot(ux, uy) < 4 * (Math.hypot(tx, ty) + 1);
         }
-        if (!gut) { if (offen) deckel(I[i], O[i]); offen = false; continue; }
-        if (!offen) { deckel(I[i], O[i]); offen = true; }
-        // In Stuecke zu je M.takt (Laenge an der Innenkante) teilen, Farbe des Bands wechselt je Stueck.
-        const lI = Math.hypot(I[i1][0] - I[i][0], I[i1][1] - I[i][1]);
-        const L = (P, t) => [P[i][0] + (P[i1][0] - P[i][0]) * t, P[i][1] + (P[i1][1] - P[i][1]) * t];
+        if (!gut) { if (offen) deckel(i); offen = false; continue; }
+        if (!offen) { deckel(i); offen = true; pfostenB = lauf; pfostenZ = lauf; }
+        i0 = i; i1 = i + 1;
+        const lV = Math.hypot(V[i1][0] - V[i][0], V[i1][1] - V[i][1]);
+        const takt = art === 'leitplanke' ? P.takt : B.fuge;
         let t0 = 0;
         while (t0 < 1 - 1e-6) {
-          const rest = M.takt - (lauf % M.takt), t1 = lI > 1e-6 ? Math.min(1, t0 + rest / lI) : 1;
-          const a0 = L(I, t0), a1 = L(I, t1), b0 = L(O, t0), b1 = L(O, t1);
-          const band = Math.floor(lauf / M.takt + 1e-6) % 2 ? M.weiss : M.rot, y = M.hoch - M.band, H = M.hoch;
-          vier([[a0[0], 0, a0[1]], [a1[0], 0, a1[1]], [a1[0], y, a1[1]], [a0[0], y, a0[1]]], M.grau, 0.86);
-          vier([[a0[0], y, a0[1]], [a1[0], y, a1[1]], [a1[0], H, a1[1]], [a0[0], H, a0[1]]], band, 0.92);
-          vier([[b0[0], 0, b0[1]], [b1[0], 0, b1[1]], [b1[0], y, b1[1]], [b0[0], y, b0[1]]], M.grau, 0.74);
-          vier([[b0[0], y, b0[1]], [b1[0], y, b1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 0.8);
-          vier([[a0[0], H, a0[1]], [a1[0], H, a1[1]], [b1[0], H, b1[1]], [b0[0], H, b0[1]]], band, 1.0);
-          // Stosskasten: Mitte des Stuecks, laengs entlang der Mauer.
-          const cx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4, cy = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
-          const dx = (a1[0] + b1[0] - a0[0] - b0[0]) / 2, dy = (a1[1] + b1[1] - a0[1] - b0[1]) / 2, l = Math.hypot(dx, dy);
-          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: M.dick, r: l / 2 + M.dick });
-          lauf += (t1 - t0) * lI; t0 = t1;
+          // Rest bis zur naechsten Fuge; Rundungsreste (fast 0 oder fast takt) nicht als eigenes Stueck.
+          let rest = takt - (lauf % takt); if (rest < 1e-3) rest = takt;
+          const t1 = lV > 1e-6 ? Math.min(1, Math.max(t0 + 1e-4, t0 + rest / lV)) : 1;
+          const stk = Math.floor(lauf / takt + 1e-3);   // Nummer des Stuecks (Fuge bzw. Pfostenfeld)
+          if (art === 'leitplanke') {
+            // Zwei W-Profile: Querschnitt (off, y) von unten nach oben; Licht nach der Neigung der Flaeche.
+            // Performance (Handy): vereinfachtes Profil mit 3 statt 6 Flaechen.
+            const W = leicht ? [[0.16, 0], [0.02, 0.18], [0.02, 0.4], [0.16, 0.58]] : [[0.16, 0], [0.02, 0.12], [0.02, 0.2], [0.13, 0.29], [0.02, 0.38], [0.02, 0.46], [0.16, 0.58]];
+            for (const y0 of P.y) {
+              for (let k = 0; k + 1 < W.length; k++) {
+                const A = W[k], C = W[k + 1], dy = C[1] - A[1], doff = C[0] - A[0], l = Math.hypot(dy, doff) || 1;
+                const f = 0.78 + 0.3 * (-doff / l) + 0.12 * (dy / l);   // nach oben gewandt heller
+                band(a, t0, t1, A[0], y0 + A[1] * P.hoch / 0.58, C[0], y0 + C[1] * P.hoch / 0.58, P.stahl, f);
+              }
+              band(a, t0, t1, 0.2, y0, 0.2, y0 + P.hoch, P.stahl, 0.6);   // Rueckseite
+              band(a, t0, t1, 0.02, y0 + P.hoch, 0.2, y0 + P.hoch, P.stahl, 1.05);   // Oberkante
+            }
+            // Pfosten (Sigma-Profil, hier ein Kasten) hinter den Planken.
+            while (pfostenB <= lauf + (t1 - t0) * lV + 1e-6) {
+              const tp = t0 + (lV > 1e-6 ? (pfostenB - lauf) / lV : 0);
+              if (tp >= t0 - 1e-6 && tp <= t1 + 1e-6) pfosten(Math.min(1, Math.max(0, tp)), 0.36, 0, 0.36, P.y[1] + P.hoch + 0.05, 0.2, 0.3, P.pfosten);
+              pfostenB += P.takt;
+            }
+            zaunPfosten(t0, t1, lV, P.tief + 1.0, 0);   // Zaun hinter der Leitplanke
+            zaunStueck(t0, t1, P.tief + 1.0, 0);
+          } else {
+            // Beton: Vorderseite (unten Reifenabrieb und Schmutz), Oberseite, Rueckseite; jedes Stueck etwas anderes Grau.
+            const g = 0.95 + 0.1 * rnd(stk * 7 + sg), c = [B.grau[0] * g, B.grau[1] * g, B.grau[2] * g];
+            const yS = 0.38, nS = B.neig * yS / B.hoch;
+            band(a, t0, t1, 0, 0, nS, yS, B.schmutz, 0.92);
+            band(a, t0, t1, nS, yS, B.neig, B.hoch, c, 0.9);
+            band(a, t0, t1, B.neig, B.hoch, B.fuss - 0.08, B.hoch, c, 1.08);
+            band(a, t0, t1, B.fuss - 0.08, B.hoch, B.fuss, B.hoch - 0.15, c, 0.95);
+            band(a, t0, t1, B.fuss, 0, B.fuss, B.hoch - 0.15, c, 0.74);
+            // Fuge am Anfang eines Stuecks: schmaler dunkler Streifen.
+            if (((lauf % takt) < 1e-3 || takt - (lauf % takt) < 1e-3) && lV > 0.2) {
+              const tf = Math.min(t1, t0 + 0.06 / lV);
+              band(a, t0, tf, -0.012, 0, B.neig - 0.012, B.hoch, c, 0.55);
+            }
+            // Reifenspur (jedes dritte Stueck ungefaehr): dunkler Wisch unten vorn.
+            if (rnd(stk * 13 + sg * 5) < 0.33 && t1 - t0 > 0.05) {
+              const ta = t0 + (t1 - t0) * 0.15, tb = t0 + (t1 - t0) * (0.5 + 0.4 * rnd(stk));
+              const y1 = 0.18 + 0.35 * rnd(stk * 3), y2 = y1 + 0.18;
+              band(a, ta, tb, B.neig * y1 / B.hoch - 0.015, y1, B.neig * y2 / B.hoch - 0.015, y2, [0.16, 0.16, 0.17], 1);
+            }
+            zaunPfosten(t0, t1, lV, B.fuss * 0.55, B.hoch);   // Zaun auf der Mauer
+            zaunStueck(t0, t1, B.fuss * 0.55, B.hoch);
+          }
+          // Stosskasten: Mitte des Stuecks, laengs entlang der Begrenzung.
+          const v0 = ort(t0, 0), v1 = ort(t1, 0), h0 = ort(t0, tief), h1 = ort(t1, tief);
+          const cx = (v0[0] + v1[0] + h0[0] + h1[0]) / 4, cy = (v0[1] + v1[1] + h0[1] + h1[1]) / 4;
+          const dx = (v1[0] + h1[0] - v0[0] - h0[0]) / 2, dy = (v1[1] + h1[1] - v0[1] - h0[1]) / 2, l = Math.hypot(dx, dy);
+          if (l > 1e-4) kasten.push({ x: cx, y: cy, h: Math.atan2(dx, -dy) * 180 / Math.PI, L: l + 0.1, B: tief, r: l / 2 + tief });
+          lauf += (t1 - t0) * lV; t0 = t1;
         }
       }
-      if (offen) deckel(I[n - 1], O[n - 1]);
+      if (offen) deckel(n - 1);
     }
-    return a.length ? { daten: a, kasten } : null;
+    return a.length ? { daten: a, gitter, kasten } : null;
   }
 
   // ---- Boxenmauer der Rollrennstrecken (v1.7.76) ----
@@ -58904,7 +59307,7 @@
       const st = x.st, isBest = st.best === fastest;
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
@@ -65236,6 +65639,7 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
+               dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
                // Zeittafel. Verglichen wird SPAETER, wenn alle Zeilen vorliegen.
@@ -65355,7 +65759,7 @@
       return car ? gridAutoBild(car).replace('class="grid-auto"', 'class="grid-auto ov-auto"') : '';
     };
     const nameHtml = (z) => bildHtml(z) + '<span class="name"><i class="ov-farbe" style="background:'
-      + (z.farbe || 'transparent') + '"></i>' + z.name + '</span>';
+      + (z.farbe || 'transparent') + '"></i>' + z.name + (z.dv || '') + '</span>';
     let html;
     if (zeilen.length === 1) {
       const z = zeilen[0];
@@ -65482,7 +65886,7 @@
       return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + '</span>'
+        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix
@@ -120629,6 +121033,133 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Virtuell v1.7.95: Staub auf Rasen, Mauern wie an der Rennstrecke (Beton/Leitplanke mit Fangzaun), Helm bei Drivataren, Heli zerbricht beim Crash, Mustang-Lackierung blau/weiss/rot mit schwarzer Front und Indigo', async () => {
+    const f = [];
+    const schluessel = ['auto', 'hubRotor', 'hubHeck', 'x', 'y', 'z', 'h', 'roll', 'pitch', 'flug', 'rotor', 'hubWrack', 'rauch', 'gl', 'aktiv', 'abseits', 'flaeche',
+      'hubschrauber', 'staubSoll', 'npcs', 'weg', 'npcRunde', 'modus', 'hubFarbe', 'dyn', 'pts', 'nrm'];
+    const merk = {}; schluessel.forEach((k) => { merk[k] = VF[k]; });
+    const merkM = localStorage.getItem(VF_MAUERN_STORE), merkDv = dvWahl;
+    let gl = null;
+    try {
+      // 1. Staub: nur neben der Bahn auf Rasen und mit Tempo; erdbraun (p.farbe), als Staub markiert.
+      Object.assign(VF, { rauch: [], staubSoll: 0, abseits: true, hubschrauber: false, flaeche: { art: { art: 'rasen' } }, x: 0, y: 0, h: 0, dyn: { aH: 0 }, pts: null, nrm: null });
+      vfStaubSchritt(0.5, 15);
+      const st = VF.rauch.filter((r) => r.staub);
+      if (st.length < 5) f.push('Staub: nur ' + st.length + ' Wolken');
+      else if (!st.every((r) => r.farbe && r.farbe[0] > r.farbe[2] && r.farbe[0] < 0.9)) f.push('Staub nicht erdfarben');
+      VF.rauch = []; VF.staubSoll = 0; vfStaubSchritt(0.5, 0.5); if (VF.rauch.length) f.push('Staub im Stand');
+      VF.flaeche = { art: { art: 'holz' } }; vfStaubSchritt(0.5, 15); if (VF.rauch.length) f.push('Staub auf Holzboden');
+      VF.flaeche = { art: { art: 'rasen' } }; VF.abseits = false; vfStaubSchritt(0.5, 15); if (VF.rauch.length) f.push('Staub auf der Fahrbahn');
+      // 2. Mauern: weiter weg (3 Einheiten hinter dem Randstein), Beton und Leitplanke, beide mit Gitter; ohne rot-weisses Band.
+      const tiles = codeToTrack('SG4R4G4').tiles, P = trackGeschlossen(trackCenterline(tiles)), N = trackNormals(P), halb = vfHalbW();
+      const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+      for (const art of ['an', 'leitplanke']) {
+        const M = vfAutoMauernBauen(P, N, null, halb, [], -1, art);
+        if (!M || !M.kasten.length || !M.gitter || !M.gitter.length) { f.push(art + ': nichts gebaut'); continue; }
+        // Vorderkante 3 hinter dem Randstein; in Innenkurven darf sie bis 2,4 heranruecken (dann Luecke), der Kasten liegt tiefer.
+        const ab = M.kasten.map((k) => dekoAbstBahn(k.x, k.y, P) - halb - kerb).sort((a, b) => a - b);
+        if (ab[0] < 2.4) f.push(art + ': Stueck nur ' + ab[0].toFixed(2) + ' hinter dem Randstein');
+        if (ab[ab.length >> 1] < VF_AUTOMAUER.abstand) f.push(art + ': Median ' + ab[ab.length >> 1].toFixed(2));
+        let rot = 0;
+        for (let i = 0; i < M.daten.length; i += 6) if (M.daten[i + 3] > 0.6 && M.daten[i + 4] < 0.3) rot++;
+        if (rot) f.push(art + ': rote Flaechen (' + rot + ' Ecken)');
+        if (M.daten.length % 36 || M.gitter.length % 36) f.push(art + ': Dreiecke unvollstaendig');
+        if (!M.daten.every((x) => Number.isFinite(x))) f.push(art + ': NaN');
+      }
+      localStorage.removeItem(VF_MAUERN_STORE);
+      const zeile = () => { const b = document.createElement('div'); vfGarageOptionen(b); return b.querySelector('[data-vf-mauern]'); };
+      if (vfAutoMauernRand() !== 0) f.push('Baeume weichen ohne Mauern aus');
+      zeile().querySelector('[data-d="1"]').click(); if (vfMauernArt() !== 'an') f.push('Stufe 1 nicht Beton');
+      if (!(vfAutoMauernRand() > VF_AUTOMAUER.abstand)) f.push('Baeume weichen der Mauer nicht aus');
+      zeile().querySelector('[data-d="1"]').click(); if (vfMauernArt() !== 'leitplanke') f.push('Stufe 2 nicht Leitplanke');
+      zeile().querySelector('[data-d="1"]').click(); if (vfAutoMauernAn()) f.push('Stufe 3 nicht aus');
+      // 3. Helm: Bildchen mit Name; echtes NPC-Auto mit Drivatar; virtuelles Ergebnis mit Feld.
+      const hh = dvHelmHtml('Anna <x>');
+      if (hh.indexOf('<svg') < 0 || hh.indexOf('Anna &lt;x&gt;') < 0 || dvHelmHtml('Anna', true).indexOf('dv-helm-name') >= 0) f.push('Helm-HTML ' + hh.slice(0, 60));
+      dvWahl = (car) => (car && car.id === 'npc1' ? { fahrer: 'Bea', ms: 5000 } : null);
+      if (dvHelmFuerAuto({ id: 'npc1', role: 'ghost' }).indexOf('Bea') < 0) f.push('kein Helm am NPC-Auto mit Drivatar');
+      if (dvHelmFuerAuto({ id: 'npc1', role: 'player' }) || dvHelmFuerAuto({ id: 'x', role: 'ghost' })) f.push('Helm ohne Drivatar oder am Spieler');
+      const quelle = [...document.scripts].map((x) => x.textContent).join('\n');
+      for (const k of ["dvHelmFuerAuto(x.c) : ''", "dvHelmFuerAuto(x.c, true)", "z.name + (z.dv || '')"]) if (quelle.indexOf(k) < 0) f.push('Helm fehlt in der Rennauswertung: ' + k);
+      Object.assign(VF, { npcs: [{ auto: 'mustanggt3', weg: 50, dv: { x: { fahrer: 'Anna' } } }, { auto: 'mustanggt3', weg: 10 }], weg: 30, npcRunde: 100, modus: 'laps' });
+      const feld = vfErgebnisFeld();
+      if (!feld || feld.map((x) => x.name).join() !== ['Anna', t('Du'), vfAutoName('mustanggt3')].join()) f.push('Feld ' + JSON.stringify(feld && feld.map((x) => x.name)));
+      const eh = vfErgebnisHtml({ runden: [61000], beste: 61000, modus: 'laps', zeitS: 0, auto: 'A', strecke: 'S', feld });
+      if (eh.indexOf('vf-erg-feld') < 0 || (eh.match(/dv-helm"/g) || []).length !== 1) f.push('Ergebnis ohne Feld/Helm');
+      // 4. Heli-Wrack: Teile (Rumpf, Heck, Blaetter, Splitter), fliegen, liegen dann am Boden, nichts unter dem Boden.
+      gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        Object.assign(VF, { gl, aktiv: false, auto: vfHubschrauberBauen(gl, [0.8, 0.2, 0.15]), hubRotor: vfHubRotorBauen(gl), hubHeck: null, hubFarbe: [0.8, 0.2, 0.15],
+          x: 0, y: 0, z: 4, h: 30, roll: 0.3, pitch: 0.4, rotor: 0.2, rauch: [], flaeche: null, pts: null, nrm: null,
+          flug: { vx: 12, vy: -4, vz: -40, rpm: 1.0, collective: 0.6 } });
+        const W = vfHubWrackBauen(gl);
+        const arten = W.teile.map((T) => T.art);
+        for (const a of ['rumpf', 'heck', 'kufen', 'splitter']) if (arten.indexOf(a) < 0) f.push('Wrack ohne ' + a);
+        if (arten.filter((a) => a === 'blatt').length < 2) f.push('Rotor nicht in Blaetter zerlegt');
+        const start = W.teile.map((T) => T.p.slice());
+        VF.hubWrack = W;
+        let unten = 0, nan = false, hochMax = 0;
+        for (let i = 0; i < 60 * 3.5; i++) {
+          vfHubWrackSchritt(1 / 60);
+          for (const T of W.teile) {
+            if (!T.p.every(Number.isFinite)) nan = true;
+            hochMax = Math.max(hochMax, T.p[1]);
+            const tief = Math.min(...T.ecken.map((q) => T.p[1] + vfV.mv(T.R, q)[1]));
+            if (tief < -0.05) unten++;
+          }
+        }
+        if (nan) f.push('Wrack: NaN');
+        if (unten) f.push('Wrack: ' + unten + 'x unter dem Boden');
+        const ruhen = W.teile.filter((T) => T.ruht).length;
+        if (ruhen < W.teile.length * 0.6) f.push('nach 3,5 s liegen erst ' + ruhen + '/' + W.teile.length + ' ' + W.teile.filter((T) => !T.ruht).map((T) => T.art + ' v' + Math.hypot(...T.v).toFixed(2) + ' w' + Math.hypot(...T.w).toFixed(2) + ' y' + T.p[1].toFixed(2)).join(';'));
+        const weit = (i) => Math.hypot(W.teile[i].p[0] - start[i][0], W.teile[i].p[2] - start[i][2]);
+        const bl = W.teile.findIndex((T) => T.art === 'blatt');
+        if (!(weit(bl) > weit(0))) f.push('Blatt fliegt nicht weiter als der Rumpf (' + weit(bl).toFixed(1) + '/' + weit(0).toFixed(1) + ')');
+        if (!(hochMax > 1)) f.push('nichts springt hoch');
+        if (!VF.rauch.some((r) => !r.staub && r.farbe)) f.push('Rumpf qualmt nicht');
+        vfHubWrackEnde();
+        if (VF.hubWrack) f.push('Wrack bleibt');
+      }
+      // 5. Mustang: UVs fuer die App gespiegelt (uvV), Lackierung blau/weiss/rot/hellblau mit schwarzen Teilen, ohne
+      //    Markenschrift auf den Reifen; die neutrale Textur behaelt die schwarzen Teile (Lackfarbe faerbt sie nicht um).
+      const ordner = 'img/autos/mustanggt3/';
+      const A = await (await fetch(ordner + 'auto.json', { cache: 'no-store' })).json();
+      if (A.uvV !== 'app') f.push('Mustang-UVs nicht gespiegelt');
+      const pixel = (datei) => new Promise((ok, nein) => {
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); ok({ w: im.naturalWidth, d: g.getImageData(0, 0, 256, 256).data }); };
+        im.onerror = () => nein(new Error(datei + ' laedt nicht'));
+        im.src = ordner + datei + '?st=' + Date.now();
+      });
+      const anteil = (P, fn) => { let n = 0; for (let i = 0; i < P.d.length; i += 4) if (fn(P.d[i], P.d[i + 1], P.d[i + 2])) n++; return n / (P.d.length / 4); };
+      const L = await pixel('mustanggt3_lack.jpg'), Ne = await pixel('mustanggt3_lack_neutral.jpg'), R = await pixel('mustanggt3_tire.jpg');
+      if (L.w < 512) f.push('Lackierung nur ' + L.w + ' px');
+      const farben = {
+        navy: (r, g, b) => b > 70 && r < 50 && g < 60, weiss: (r, g, b) => r > 200 && g > 200 && b > 200, rot: (r, g, b) => r > 140 && g < 90 && b < 100,
+        hellblau: (r, g, b) => b > 170 && g > 110 && r < 90, schwarz: (r, g, b) => r < 32 && g < 32 && b < 32 };
+      for (const k of Object.keys(farben)) if (anteil(L, farben[k]) < 0.002) f.push('Lackierung ohne ' + k);
+      if (anteil(Ne, farben.schwarz) < 0.004) f.push('neutrale Textur ohne schwarze Teile');
+      if (anteil(Ne, (r, g, b) => r > 200 && g > 200 && b > 200) < 0.2) f.push('neutrale Textur nicht hell');
+      if (anteil(R, (r, g, b) => r > 90 && r - b > 40) > 0) f.push('Reifen mit gelber Schrift');
+      // Zweite Lackierung Indigo (Foto #64): in der Liste, in den Optionen, Textur indigo mit Weiss, Hellblau und Rot.
+      const li = (A.livree.list || []).find((l) => l.id === 'indigo');
+      if (!li || !(VF_LIVREES.mustanggt3 || []).some(([id]) => id === 'indigo')) f.push('Lackierung Indigo fehlt');
+      else {
+        if (!vfLackOptionen('mustanggt3').some((o) => o.livree === 'indigo')) f.push('Indigo nicht waehlbar');
+        const I = await pixel(li.tex);
+        if (anteil(I, (r, g, b) => b > 60 && r < 60 && g < 60) < 0.1) f.push('Indigo nicht indigo');
+        for (const k of ['weiss', 'rot', 'hellblau', 'schwarz']) if (anteil(I, farben[k]) < 0.002) f.push('Indigo ohne ' + k);
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally {
+      try { dvWahl = merkDv; } catch (e) { /* egal */ }
+      schluessel.forEach((k) => { VF[k] = merk[k]; });
+      try { if (merkM === null) localStorage.removeItem(VF_MAUERN_STORE); else localStorage.setItem(VF_MAUERN_STORE, merkM); } catch (e) { /* egal */ }
+      if (gl) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Staub nur auf Rasen mit Tempo; Beton und Leitplanke mit Gitter, 3 hinter dem Randstein, ohne Rot, Zeile Aus/Beton/Leitplanke; Helm mit Name in Ergebnis und Zeittafel; Wrack zerbricht, fliegt, liegt, qualmt; Mustang blau/weiss/rot mit schwarzer Front, Lackierung Indigo, UVs passen, Reifen ohne Schrift' };
+  });
+
   stAdd('Virtuell v1.7.93: Mustang einfarbig, Poster bis zum Boden, ohne WIP-Schild, Deko nicht auf der Bahn, Mauern an der Strecke, Menue Strecke und Umgebung', async () => {
     const f = [];
     const merk = { d: localStorage.getItem(DEKO_STORE), m: localStorage.getItem(VF_MAUERN_STORE) };
@@ -120638,7 +121169,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const body = A.teile.filter((T) => T.rolle === 'karosserie');
       if (!body.some((T) => T.tex === 'mustanggt3_lack.jpg')) f.push('Karosserie nicht einfarbig');
       if (A.teile.some((T) => /mustanggt3_body/.test(T.tex))) f.push('alte Folie noch benutzt');
-      if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).length) f.push('livree ' + JSON.stringify(A.livree));
+      // v1.7.95: dazu die Lackierung Indigo (eigene Textur, keine alte Folie).
+      if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).some((l) => !/^mustanggt3_livree_/.test(l.tex))) f.push('livree ' + JSON.stringify(A.livree));
       for (const d of ['mustanggt3_lack.jpg', 'mustanggt3_lack_neutral.jpg', 'mustanggt3_carbon.jpg']) { const r = await fetch('img/autos/mustanggt3/' + d, { cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); }
       // 2. Poster reichen bis zum Boden; auf Rasen keine Sockelleiste davor.
       if (VF_POSTER.unten !== 0) f.push('Poster unten ' + VF_POSTER.unten);
@@ -147959,6 +148491,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function dvTeile(x, tiles) {
     try { return typeof teleAusrichten === 'function' ? teleAusrichten(x, tiles) : (x.code === trackToCode(tiles, 0) ? x.teile.slice() : null); }
     catch (e) { return null; }
+  }
+  // v1.7.95 BESTELLT: "For NPCs with a drivatar, add a pictogram label (maybe a helmet?) next to their names in fitting places
+  // (eg the results screen?)". Ein kleiner Helm (SVG, Farbe des Texts) mit dem Namen der Person, deren Runde der NPC faehrt;
+  // mit kurz = true nur der Helm (Zeittafel), der Name steht dann im Tooltip.
+  const DV_HELM_SVG = '<svg class="dv-helm-bild" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 15.2C3.2 8.9 7.6 4.5 13.4 4.5c4.6 0 7.6 3 7.6 7.1v3.1c0 .9-.7 1.6-1.6 1.6h-6.6l-1.3 2.6H5.3c-1.2 0-2.1-1-2.1-2.1z" fill="currentColor"/><path d="M12.6 9.2h7.9c.3.8.5 1.6.5 2.4v1.3h-6.9c-.9 0-1.5-.7-1.5-1.5z" fill="#0b0d12" opacity=".75"/><path d="M5.2 13.6c1.9-.2 3.6.4 4.9 1.6" stroke="#0b0d12" stroke-width="1.1" fill="none" opacity=".55"/></svg>';
+  function dvHelmHtml(fahrer, kurz) {
+    const e = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const titel = t('Drivatar') + ': ' + (fahrer || '?');
+    return '<span class="dv-helm" title="' + e(titel) + '" aria-label="' + e(titel) + '" data-i18n-skip>' + DV_HELM_SVG
+      + (kurz ? '' : '<span class="dv-helm-name">' + e(fahrer) + '</span>') + '</span>';
+  }
+  // Helm fuer ein echtes NPC-Auto (Rolle ghost) mit gewaehltem Drivatar, sonst ''.
+  function dvHelmFuerAuto(car, kurz) {
+    try { const x = car && car.role === 'ghost' ? dvWahl(car) : null; return x ? dvHelmHtml(x.fahrer, kurz) : ''; } catch (e) { return ''; }
   }
   function dvName(x) { return x ? x.fahrer + ' · ' + dvZeitText(x.ms) : t('Aus'); }
   function dvZeitText(ms) { return (ms / 1000).toFixed(2).replace('.', lang === 'en' ? '.' : ',') + ' s'; }

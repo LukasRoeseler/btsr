@@ -657,6 +657,13 @@
  "livree": {
   "paint": "mustanggt3_lack.jpg",
   "neutral": "mustanggt3_lack_neutral.jpg",
-  "list": []
- }
+  "list": [
+   {
+    "id": "indigo",
+    "name": "Indigo",
+    "tex": "mustanggt3_livree_indigo.jpg"
+   }
+  ]
+ },
+ "uvV": "app"
 }

@@ -11,3 +11,11 @@ je Achse ein Rad als Einheitsrad, Lichter vorn/hinten getrennt, Schattenfleck (s
 Seit 1.7.93 (GEMELDET: "The mustang's livery looks bad"): die Lackierung #77 ist durch einen einfarbigen Lack ersetzt
 (mustanggt3_lack.jpg, blau; mustanggt3_lack_neutral.jpg fuer die Lackfarben der App), Fluegel, Spiegel, Schweller und
 Splitter einfarbig carbonschwarz (mustanggt3_carbon.jpg).
+Seit 1.7.95 (BESTELLT: "certain parts should be black, like the area between the lights. As "Original" livery, try to
+recreate the classic blue/white/red livery from the presentation car but without brand names"): tools/mustang_livree.py
+malt die Lackierung neu nach der alten Folie (vorn weiss, hinten navy, Schraegstreifen in Rot/Weiss/Navy, hellblaue
+Pfeile auf Haube, Dach und Heck), ohne Schriftzuege, Nummern und Logos; schwarz sind die Front zwischen den
+Scheinwerfern, Kuehlergrill-Rahmen, Frontlippe, Schweller, Heckblende und Diffusor. Die Markenschrift auf den
+Reifenflanken ist entfernt. Die UVs (v) sind fuer die App gespiegelt, vorher sassen alle Texturen verkehrt.
+Zweite Lackierung "Indigo" (mustanggt3_livree_indigo.jpg, BESTELLT mit Foto des Mustang GT3 #64), ebenfalls mit
+tools/mustang_livree.py gemalt, ohne Nummern und Schriftzuege.
