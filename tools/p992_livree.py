@@ -25,7 +25,7 @@ import json
 import os
 import struct
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDNER = os.path.join(REPO, 'img', 'autos', 'p992gt3r')
@@ -43,8 +43,8 @@ FARBEN = {
     'loewe': {'wagen': (226, 226, 229)},
 }
 SILBER = (176, 179, 184)
-GRAU = np.array([226, 226, 229]); ORANGE = np.array([232, 62, 40]); SCHWARZ = np.array([20, 20, 22])
-STAUB = np.array([150, 150, 156])
+GRAU = np.array([226, 226, 229]); ORANGE = np.array([232, 62, 40]); SCHWARZ = np.array([22, 20, 26])
+STAUB = np.array([150, 150, 158])
 
 
 
@@ -85,41 +85,127 @@ def dreiecke(meta, daten):
     return np.concatenate(out)
 
 
+def kub(p0, p1, p2, p3, n=28):
+    t = np.linspace(0, 1, n)[:, None]
+    P = [np.array(p, float) for p in (p0, p1, p2, p3)]
+    return (1 - t) ** 3 * P[0] + 3 * (1 - t) ** 2 * t * P[1] + 3 * (1 - t) * t ** 2 * P[2] + t ** 3 * P[3]
+
+
+def linie(d, pts, breite, fill=0):
+    d.line([tuple(p) for p in pts], fill=fill, width=breite, joint='curve')
+    for p in (pts[0], pts[-1]):
+        d.ellipse([p[0] - breite / 2, p[1] - breite / 2, p[0] + breite / 2, p[1] + breite / 2], fill=fill)
+
+
+def strang(d, pts, w0, fill=0):
+    """Pinselstrich entlang einer Punktfolge: an der Wurzel w0 breit, zur Spitze spitz."""
+    tg = np.gradient(pts, axis=0)
+    nv = np.stack([-tg[:, 1], tg[:, 0]], 1); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-9
+    t = np.linspace(0, 1, len(pts))
+    w = (w0 / 2) * np.minimum(1.0, 0.45 + t * 4) * (1 - t) ** 0.7
+    a = pts + nv * w[:, None]; b = pts - nv * w[:, None]
+    d.polygon([tuple(q) for q in np.vstack([a, b[::-1]])], fill=fill)
+
+
+def welle(p0, richt, L, s, amp=0.2):
+    richt = np.array(richt, float); richt /= np.linalg.norm(richt)
+    nv = np.array([-richt[1], richt[0]])
+    p0 = np.array(p0, float)
+    return kub(p0, p0 + richt * L * 0.33 + nv * s * amp * L, p0 + richt * L * 0.66 - nv * s * amp * L, p0 + richt * L + nv * s * 0.08 * L)
+
+
+def loewe_seite():
+    """Loewenkopf im Profil, Blick nach rechts (+z = vorn), 1 px = 1 mm, 1400 x 760. 0 = schwarz, 255 = frei."""
+    W, H = 1400, 760
+    im = Image.new('L', (W, H), 255); d = ImageDraw.Draw(im)
+    cx, cy = 960, 330
+    rng = np.random.default_rng(7)
+    # Maehne: wellige Straehnen von einem Bogen hinter dem Kopf nach hinten (links); zwei Lagen.
+    for lage, (r0, L0, w0, schritt) in enumerate(((150, 640, 92, 17), (240, 440, 62, 23))):
+        for k, ang in enumerate(range(65, 300, schritt)):
+            r = np.radians(ang)
+            rad = np.array([np.cos(r), -np.sin(r)])
+            p0 = np.array([cx, cy]) + rad * r0
+            richt = rad * 0.5 + np.array([-1.0, 0.0]) * 0.9
+            strang(d, welle(p0, richt, L0 * (0.8 + 0.35 * rng.random()), 1 if (k + lage) % 2 else -1), w0 * (0.85 + 0.3 * rng.random()))
+    # Gesicht: schwarze Silhouette mit weissem Rand zur Maehne.
+    kopf = np.vstack([kub((905, 150), (980, 118), (1050, 140), (1085, 185)),          # Stirn
+                      kub((1085, 185), (1140, 230), (1195, 270), (1238, 300)),        # Nasenruecken
+                      kub((1238, 300), (1258, 318), (1252, 352), (1232, 362)),        # Nasenspitze
+                      kub((1232, 362), (1240, 385), (1236, 410), (1205, 418)),        # Oberlippe
+                      kub((1205, 418), (1170, 425), (1180, 445), (1150, 470)),        # Maul, Kinn
+                      kub((1150, 470), (1110, 505), (1030, 515), (975, 505)),         # Unterkiefer
+                      kub((975, 505), (900, 470), (860, 380), (865, 300)),            # Wange
+                      kub((865, 300), (865, 230), (870, 180), (905, 150))])
+    d.line([tuple(p) for p in np.vstack([kopf, kopf[:1]])], fill=255, width=60, joint='curve')
+    d.polygon([tuple(p) for p in kopf], fill=0)
+    d.polygon([tuple(p) for p in kub((900, 168), (870, 90), (965, 70), (985, 140))], fill=0)                     # Ohr
+    # Weisse Zeichnung: Auge, Braue, Nasenruecken, Nasenloch, Maul, Schnurrhaarpunkte, Wangenbogen.
+    d.polygon([tuple(p) for p in np.vstack([kub((1030, 242), (1070, 200), (1115, 202), (1142, 228)),
+                                            kub((1142, 228), (1110, 262), (1065, 266), (1030, 242))])], fill=255)
+    d.ellipse([1080, 220, 1104, 244], fill=0)
+    linie(d, kub((1000, 200), (1050, 168), (1105, 172), (1145, 198)), 22, fill=255)
+    linie(d, kub((1120, 258), (1160, 272), (1195, 294), (1216, 320)), 16, fill=255)
+    d.polygon([(1214, 336), (1242, 330), (1236, 350)], fill=255)
+    linie(d, kub((1228, 395), (1195, 410), (1165, 414), (1132, 436)), 18, fill=255)
+    for px, py in ((1150, 372), (1172, 362), (1162, 390), (1188, 380), (1198, 360)):
+        d.ellipse([px - 9, py - 9, px + 9, py + 9], fill=255)
+    linie(d, kub((960, 300), (1000, 380), (1060, 410), (1120, 400)), 18, fill=255)
+    linie(d, kub((925, 250), (945, 330), (980, 420), (1040, 470)), 15, fill=255)
+    return np.asarray(im)
+
+
+def schwalben_kachel():
+    """400 x 400 mm Kachel mit drei kleinen Schwalben (0 = Schwalbe)."""
+    im = Image.new('L', (400, 400), 255); d = ImageDraw.Draw(im)
+    for (x, y, s, a) in ((80, 90, 1.0, 20), (260, 210, 0.8, -15), (140, 320, 0.9, 40)):
+        r = np.radians(a); R = np.array([[np.cos(r), -np.sin(r)], [np.sin(r), np.cos(r)]])
+        form = np.array([(0, -14), (6, -2), (26, -12), (10, 6), (4, 22), (0, 12), (-4, 22), (-10, 6), (-26, -12), (-6, -2)], float) * s
+        d.polygon([tuple(R @ p + (x, y)) for p in form], fill=0)
+    return np.asarray(im)
+
+
+def abtasten(bildm, u, v):
+    H, W = bildm.shape
+    iu = np.clip(u.astype(int), 0, W - 1); iv = np.clip(v.astype(int), 0, H - 1)
+    innen = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+    return innen & (bildm[iv, iu] < 128)
+
+
+SEITE, SCHW = loewe_seite(), schwalben_kachel()
+
+
 def farbe_loewe(pos, nrm):
-    """v1.7.97 BESTELLT mit Foto (Porsche 911 GT3 R #24): "create this livery for the porsche without brand names".
-    Grau mit orangeroter Front (Stossfaenger, Kotfluegel unter den Scheinwerfern, Haubenspitze) und orangerotem Heck,
-    schwarze Maehne als Spiralbogen um die Hinterraeder, schwarze Kratzer auf dem Dach, kleine graue Pfeilspitzen;
-    ohne Schriftzuege, Nummern und Team-Logos."""
+    """v1.7.97 BESTELLT mit Foto (Porsche 911 GT3 R #24 von Lionspeed GP, 24h Nuerburgring 2024): "create this livery for
+    the porsche without brand names"; v1.7.99 GEMELDET: "revise the porsche livery since there should be a diagonal line ...
+    include something like the lion". Grau; vorn orangerot bis zu einer geraden Schraeglinie (unter dem rechten
+    Scheinwerfer ueber die Haube zur linken A-Saeule, wie auf dem Foto), hinten orangerot ab einer Schraeglinie von der
+    Heckscheibe zur Schuerze; ein schwarzer Loewenkopf im Profil (Stammesstil, wellige Maehne) hinter jeder Tuer und auf
+    dem hinteren Dach, Blick nach vorn; kleine graue Schwalben verstreut. Ohne Schriftzuege, Nummern und Team-Logos."""
     x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
     ax = np.abs(x)
-    nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+    nx, ny = nrm[:, 0], nrm[:, 1]
     c = np.empty((len(x), 3), np.float32); c[:] = GRAU
-    # Vorn orange: Stossfaenger und Kotfluegel unter dem Scheinwerfer, hinten schraeg bis an die Tuer; Haubenspitze.
-    vorn = ((z > 0.8 + (y - 0.3) * 0.7) & (y < 0.56 + np.clip(1.95 - z, 0, None) * 0.32)) | ((z > 2.0) & (y < 0.78) & (ax < 0.55))
-    # Hinten orange: Heckschuerze, hinterer Kotfluegel oben am Fluegel, Heckdeckel; Grenze schraeg.
-    hinten = z < -1.62 + (y - 0.35) * 0.9
+    # Vorn: gerade Schraeglinie von unter dem rechten Scheinwerfer ueber die Haube zur linken A-Saeule (+x = links).
+    # An der Seite faellt die Linie fast senkrecht an der Tuervorderkante; der Frontstossfaenger ist ganz orange.
+    vorn = (z > 1.36 - 0.97 * x + (y - 0.75) * 0.35) | ((z > 1.95) & (y < 0.47))
+    # Hinten: Schraeglinie von der Heckscheibe nach unten hinten zur Schuerze.
+    hinten = z < -1.0 - (1.15 - y) * 1.33
     c[vorn | hinten] = ORANGE
-    # Schwarze Maehne: Spiralbogen um das Hinterrad (Pinselstriche), vorn oben dichter.
-    seite = (ax > 0.65) & (np.abs(nx) > 0.35)
-    dz, dy = z + 1.15, y - 0.36
-    r = np.hypot(dz, dy); w = np.arctan2(dy, dz)          # w: 0 = nach vorn, pi/2 = nach oben
-    bogen = (r > 0.42) & (r < 0.95) & (w > 0.15) & (w < 2.4)
-    spur = np.mod(r / 0.105 + 0.55 * w, 1.0)
-    dick = 0.40 + 0.25 * np.clip(1.0 - np.abs(w - 1.1) / 1.2, 0, 1)
-    c[seite & bogen & (spur < dick) & ~hinten] = SCHWARZ
-    # Dach: drei schwarze Kratzer schraeg ueber die hintere Haelfte, dazu ein schwarzer Bogen vorn am Heck.
-    dach = (y > 1.0) & (ny > 0.6)
-    k = np.mod((z + 0.6 * x) / 0.22, 1.0)
-    c[dach & (z < -0.05) & (z > -0.75) & (ax < 0.45) & (k < 0.3)] = SCHWARZ
-    # Kleine graue Pfeilspitzen verstreut auf dem Grau (wie Funken).
-    zell = np.floor(z / 0.18) * 31 + np.floor(y / 0.18) * 17 + np.floor(x / 0.18) * 7
-    zuf = np.mod(np.sin(zell) * 43758.5453, 1.0)
-    lz = np.mod(z / 0.18, 1.0) - 0.5; ly = np.mod(y / 0.18, 1.0) - 0.5; lx = np.mod(x / 0.18, 1.0) - 0.5
-    pfeil = (zuf < 0.18) & (np.abs(lz + 0.6 * np.abs(ly + lx)) < 0.05) & (np.abs(ly + lx) < 0.22)
-    grau = np.all(c == GRAU, axis=1)
-    c[grau & pfeil] = STAUB
+    grau = ~(vorn | hinten)
+    oben = np.abs(ny) >= 0.6
+    u = np.mod(z * 1000, 400)
+    v = np.where(oben, np.mod(x * 1000, 400), np.mod(y * 1000, 400))
+    c[grau & abtasten(SCHW, u, v)] = STAUB
+    seite = (ax > 0.6) & (np.abs(nx) > 0.3)
+    # Loewe im Profil hinter der Tuer, Maehne ueber dem Hinterrad (beide Seiten, Blick nach vorn); Kopfmitte z/y, Massstab.
+    zc, yc, sk = -0.52, 0.66, 1.18
+    c[seite & abtasten(SEITE, (z - zc) * 1000 / sk + 960, (yc - y) * 1000 / sk + 330)] = SCHWARZ
+    # Derselbe Loewe von oben auf dem hinteren Dach, Kopf nach vorn.
+    dach = (y > 0.95) & (ny > 0.55)
+    zc, sk = -0.22, 0.62
+    c[dach & abtasten(SEITE, (z - zc) * 1000 / sk + 960, -x * 1000 / sk + 330)] = SCHWARZ
     return c.astype(np.uint8)
-
 
 
 def farbe_fuer(pos, nrm, art):

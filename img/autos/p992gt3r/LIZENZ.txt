@@ -12,3 +12,6 @@ auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells. Marken und 
 ihren Inhabern.
 Seit 1.7.97: Lackierung "Orange / Grau" (p992gt3r_livree_loewe.jpg, BESTELLT mit Foto des Porsche 911 GT3 R #24,
 "without brand names"), mit tools/p992_livree.py gemalt, ohne Schriftzuege, Nummern und Team-Logos.
+Seit 1.7.99 (GEMELDET: "there should be a diagonal line ... include something like the lion"): vorn eine gerade
+Schraeglinie wie auf dem Foto (links orange bis zur Tuer, rechts grau um den Scheinwerfer), ein schwarzer Loewenkopf im
+Profil (selbst gezeichnet, Stammesstil) hinter beiden Tueren und auf dem Dach, kleine graue Schwalben.

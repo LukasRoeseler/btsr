@@ -16266,6 +16266,41 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Virtuell v1.7.99: Porsche Orange / Grau mit Schraeglinie vorn und Loewe an beiden Seiten', async () => {
+    const f = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
+      if (!li) throw new Error('Lackierung loewe fehlt');
+      const P = await new Promise((ok, nein) => {
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); ok(g.getImageData(0, 0, 256, 256).data); };
+        im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+        im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+      });
+      // Farbe der Lackierung an jeder Karosserie-Ecke (UV direkt, Zeile 0 = v 0), dann Anteile in Bereichen am Auto.
+      const E = d.ecken, pkt = [];
+      for (const t of d.meta.teile) {
+        if (t.rolle !== 'karosserie') continue;
+        for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) {
+          const o = i * 8, px = Math.min(255, Math.max(0, Math.floor(E[o + 6] * 256))), py = Math.min(255, Math.max(0, Math.floor(E[o + 7] * 256)));
+          const k = (py * 256 + px) * 4;
+          pkt.push({ x: E[o], y: E[o + 1], z: E[o + 2], r: P[k], g: P[k + 1], b: P[k + 2] });
+        }
+      }
+      const anteil = (wo, fn) => { const a = pkt.filter(wo); return a.length ? a.filter(fn).length / a.length : -1; };
+      const orange = (q) => q.r > 190 && q.g > 35 && q.g < 110 && q.b < 80, schwarz = (q) => Math.max(q.r, q.g, q.b) < 60;
+      const vorn = (s) => (q) => s * q.x > 0.75 && q.z > 0.9 && q.z < 1.6 && q.y > 0.5 && q.y < 0.85;
+      const links = anteil(vorn(1), orange), rechts = anteil(vorn(-1), orange);
+      if (!(links > 0.45 && rechts >= 0 && rechts < 0.15)) f.push('keine Schraeglinie vorn: links ' + links.toFixed(2) + ', rechts ' + rechts.toFixed(2) + ' orange');
+      for (const s of [1, -1]) {
+        const lw = anteil((q) => s * q.x > 0.75 && q.z > -1.1 && q.z < -0.2 && q.y > 0.45 && q.y < 0.9, schwarz);
+        if (!(lw > 0.15)) f.push('kein Loewe ' + (s > 0 ? 'links' : 'rechts') + ' (' + lw.toFixed(2) + ' schwarz)');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vorn links orange, rechts grau (Schraeglinie), Loewe schwarz hinter beiden Tueren' };
+  });
+
   stAdd('Virtuell v1.7.97: Porsche-Lackierung Orange / Grau (nach Foto, ohne Marken)', async () => {
     const f = [];
     if (!(VF_LIVREES.p992gt3r || []).some(([id, n]) => id === 'loewe' && n === 'Orange / Grau')) f.push('nicht registriert');
