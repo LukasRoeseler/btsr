@@ -1,5 +1,5 @@
   // ==================================================================================================
-  // FOTOLOOK ULTRA (v1.8.x, WIP) - Nachbearbeitung wie ein Foto der echten Bahn
+  // FOTOLOOK ULTRA (v1.7.115, WIP) - Nachbearbeitung wie ein Foto der echten Bahn
   // ==================================================================================================
   // BESTELLT (04.12.2026): "Improve the graphics of virtual driving in the ultra mode further. They should be photorealistic,
   // that is, a screenshot of the game should look indistinguishable from a real photograph of a Carrera Hybrid track that

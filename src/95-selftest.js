@@ -15599,7 +15599,7 @@
     try { vfNpcStimmeStopp(n); } catch (e) { f.push('Stopp wirft: ' + e.message); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Motorstimme je NPC getaktet und beim Ende gestoppt, Crash-Ton bei Kontakt' };
   });
-  // ---- v1.7.NPCBOX: Boxenstopps der virtuellen NPCs, Optionen > Virtuelle NPCs ----
+  // ---- v1.7.115: Boxenstopps der virtuellen NPCs, Optionen > Virtuelle NPCs ----
   // BESTELLT (04.12.2026): "Can you implement NPC pit stops in virtual driving? there should be virtual npc options like there
   // are normal npc options. you can also put the difficulty option there".
   function stNpcBoxMerk() {
@@ -15617,7 +15617,7 @@
     fuelDrainPerSec = m.drain; physEngine.config.tyreEffect = m.eff; flagState = m.flag; raceFormationLap = m.form;
     try { if (m.pfl === null) localStorage.removeItem(VF_PFLICHTBOX_STORE); else localStorage.setItem(VF_PFLICHTBOX_STORE, m.pfl); } catch (e) { /* egal */ }
   }
-  stAdd('Virtuell v1.7.NPCBOX: Boxenentscheidung der NPCs (Tank, Reifen, letzte Runde, Schalter aus, Pflicht, Standzeit)', () => {
+  stAdd('Virtuell v1.7.115: Boxenentscheidung der NPCs (Tank, Reifen, letzte Runde, Schalter aus, Pflicht, Standzeit)', () => {
     const f = [], m = stNpcBoxMerk();
     try {
       fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1; flagState = 'green'; raceFormationLap = false;
@@ -15679,7 +15679,7 @@
     finally { stNpcBoxZurueck(m); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tank und Reifen nach Schwelle, letzte Runde ohne Stopp, Schalter/Sprit/Reifen aus, Derby, Gelb, Pflicht verteilt; Standzeit wie Spieler' };
   });
-  stAdd('Virtuell v1.7.NPCBOX: NPC faehrt in die Bucht, haelt mit Tempolimit, tankt, wechselt Reifen und faedelt sicher wieder ein', () => {
+  stAdd('Virtuell v1.7.115: NPC faehrt in die Bucht, haelt mit Tempolimit, tankt, wechselt Reifen und faedelt sicher wieder ein', () => {
     const f = [], m = stNpcBoxMerk();
     try {
       const tiles = codeToTrack(VF_ERSATZ_CODE).tiles;
@@ -15751,7 +15751,7 @@
     finally { stNpcBoxZurueck(m); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Anfahrt, Bucht mit Tempolimit, Stand wie geplant mit Wagenheber und Radwechsel, Tank voll und neue Reifen, Einfaedeln erst bei freier Spur' };
   });
-  stAdd('Virtuell v1.7.NPCBOX: Optionen > Virtuelle NPCs (Anzahl, Staerke, Drivatare, Boxenstopps), Garage behaelt die Anzahl', () => {
+  stAdd('Virtuell v1.7.115: Optionen > Virtuelle NPCs (Anzahl, Staerke, Drivatare, Boxenstopps), Garage behaelt die Anzahl', () => {
     const f = [];
     const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const merk = { stufe: lies(VF_NPC_STUFE_STORE), box: lies(VF_NPC_BOX_STORE) };
@@ -16035,7 +16035,7 @@
     const box = document.createElement('div'); vfGarageOptionen(box);
     const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     const k = (v) => box.querySelector('.vf-ar-knopf[data-vf="' + v + '"]');
-    // v1.7.105: umbenannt in AR-Ausdruck und AR-Gyro (BESTELLT).
+    // v1.7.115: umbenannt in AR-Ausdruck und AR-Gyro (BESTELLT).
     if (!k('ar') || k('ar').textContent.indexOf(t('AR-Ausdruck')) < 0 || k('ar').hidden !== !kamera) f.push('Knopf AR-Ausdruck');
     if (!k('ar-gyro') || k('ar-gyro').textContent.indexOf(t('AR-Gyro')) < 0 || k('ar-gyro').hidden !== !vfGyMoeglich()) f.push('Knopf AR-Gyro');
     if (!k('ar-xr') || k('ar-xr').hidden !== !vfArMoeglich()) f.push('Knopf ARCore');
@@ -16126,7 +16126,7 @@
     const d = lauf('Kleiner Fleck mit Lagesensor', 0.5, 0.4, 3, true, 8, true, 0.5);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b + ', ' + c + ', ' + d };
   });
-  stAdd('Virtuell v1.7.105: AR-Gyro in 6 Freiheitsgraden - Ort folgt der Bodenmessung, Drehung ohne Verlust, Wiederfinden nach Aussetzer', () => {
+  stAdd('Virtuell v1.7.115: AR-Gyro in 6 Freiheitsgraden - Ort folgt der Bodenmessung, Drehung ohne Verlust, Wiederfinden nach Aussetzer', () => {
     const f = [], mass = [];
     // 1. Mischen: 2 cm seitlich verschobene Kamera (gleiche Drehung) wird fast ganz uebernommen (vorher 40 %), eine kleine
     //    Drehung (0,5 Grad) weiter nur weich.
@@ -16388,7 +16388,7 @@
       const h = $('vg-optionen');
       if (!h) f.push('keine Garage');
       else {
-        // v1.7.NPCBOX: die NPC-Staerke steht unter Optionen > Virtuelle NPCs (die Garage behaelt die Anzahl).
+        // v1.7.115: die NPC-Staerke steht unter Optionen > Virtuelle NPCs (die Garage behaelt die Anzahl).
         vfOptionenSeite('opt-vnpc');
         if (!$('opt-vnpc-inhalt').querySelector('[data-feld="npc-stufe"]')) f.push('NPC-Staerke fehlt unter Virtuelle NPCs');
         const wx = $('race-wx-start');
@@ -16527,7 +16527,7 @@
       // 3. Garage: Zeile bei den NPCs; Waldposter nur unter Optionen > Darstellung.
       vfGarageSeite();
       const h = $('vg-optionen');
-      // v1.7.NPCBOX: die Drivatar-Zeile steht unter Optionen > Virtuelle NPCs.
+      // v1.7.115: die Drivatar-Zeile steht unter Optionen > Virtuelle NPCs.
       vfOptionenSeite('opt-vnpc');
       if (!$('opt-vnpc-inhalt').querySelector('[data-feld="npc-drivatar"]')) f.push('Drivatar-Zeile fehlt unter Virtuelle NPCs');
       if (h && h.querySelector('[data-vf-poster]')) f.push('Waldposter steht in der Garage');
@@ -16563,7 +16563,7 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
-  stAdd('Virtuell v1.7.FOTO: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Linse, Decke)', () => {
+  stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Linse, Decke)', () => {
     const f = [], mass = [];
     const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
     let linse = null;
@@ -16981,7 +16981,7 @@
       if (!h2 || h2.textContent.indexOf(t('Grafik')) < 0) f.push('Seite heisst nicht Grafik');
       vfOptionenSeite('opt-virtuell');
       const ziele = [...$('opt-virtuell-inhalt').querySelectorAll('.vf-opt-weiter')].map((b) => b.dataset.ziel);
-      if (ziele.join() !== 'opt-vstrecke,opt-vdarstellung,opt-vnpc') f.push('Weiter-Knoepfe ' + ziele.join());   // v1.7.NPCBOX: dazu Virtuelle NPCs
+      if (ziele.join() !== 'opt-vstrecke,opt-vdarstellung,opt-vnpc') f.push('Weiter-Knoepfe ' + ziele.join());   // v1.7.115: dazu Virtuelle NPCs
       for (const x of ['Strecke und Umgebung', 'Mauern an der Strecke', 'Rund um die Bahn', 'Bildqualität', 'Tageszeit und Wetter', 'Belag der Bahn']) if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
     finally {
@@ -16993,7 +16993,7 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang einfarbig, Poster ab Boden, kein WIP-Schild, Deko auf der Bahn erkannt und ausgelassen, Mauern beidseitig mit Abstand und Luecke fuer Deko, Menues Strecke und Umgebung / Grafik' };
   });
 
-  stAdd('Virtuell v1.7.105: Formel 2026 (Abu Saif, CC BY 4.0) waehlbar, Nase vorn, Lack mit eigenen UVs und Lackierungen, leichte Fassung', async () => {
+  stAdd('Virtuell v1.7.115: Formel 2026 (Abu Saif, CC BY 4.0) waehlbar, Nase vorn, Lack mit eigenen UVs und Lackierungen, leichte Fassung', async () => {
     const f = [], O = 'img/autos/formel26/';
     const hol = async (u) => { const r = await fetch(u + '?st=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
     let mass = '';

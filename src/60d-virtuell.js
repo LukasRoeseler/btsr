@@ -2862,7 +2862,7 @@
     // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
     // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
     mustanggt3: [['indigo', 'Indigo']],
-    // v1.7.105 BESTELLT: "Add the F1 car" - eigene Lackierungen ohne Marken und Logos (tools/f1_auto.py), Original nachtblau.
+    // v1.7.115 BESTELLT: "Add the F1 car" - eigene Lackierungen ohne Marken und Logos (tools/f1_auto.py), Original nachtblau.
     formel26: [['papaya', 'Papaya / Blau'], ['rosso', 'Rot / Weiß'], ['silber', 'Silber / Türkis']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
@@ -2963,7 +2963,7 @@
             // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
             // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
-            // v1.7.105 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
+            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
             // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') }]);
@@ -3008,7 +3008,7 @@
     fmccentre04: 'capri_zakspeed', saxxon: 'capri_zakspeed',
     // v1.7.90: Mustang GT3 (5,4 l V8) mit dem V8-Muscle-Klang wie der Morley R900.
     mustanggt3: 'sd_v8muscle',
-    // v1.7.105: der Formelwagen mit dem gerechneten Formel-1-Motor nach dem Reglement 2026 (V6-Turbo-Hybrid).
+    // v1.7.115: der Formelwagen mit dem gerechneten Formel-1-Motor nach dem Reglement 2026 (V6-Turbo-Hybrid).
     formel26: 'f1_2026' };
   function vfMotorFest() { return VF_MOTOR_FEST[vfAutoWahl()] || ''; }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
@@ -3438,7 +3438,7 @@
     const f = (typeof formationPace === 'function') ? formationPace() : 0.35;
     return Math.max(0.1, top * f);
   }
-  // ---- v1.7.NPCBOX: BOXENSTOPPS DER VIRTUELLEN NPCs (WIP) ----------------------------------------------------------------
+  // ---- v1.7.115: BOXENSTOPPS DER VIRTUELLEN NPCs (WIP) ----------------------------------------------------------------
   // BESTELLT (04.12.2026): "Can you implement NPC pit stops in virtual driving? there should be virtual npc options like there
   // are normal npc options. you can also put the difficulty option there". Hintergrund ist Issue #25 (gnen54): "Abhaengig vom
   // Reifenverschleiss und Benzinverbrauch sollten die NPCs an die Box fahren, um eine Chancengleichheit zum aktiven Fahrer
@@ -3731,7 +3731,7 @@
     let weg = 0;                                         // Einheiten in diesem Schritt
     // v1.7.78: Schwierigkeit; v1.7.86: ein NPC mit Drivatar faehrt stattdessen im Rhythmus der Person.
     const staerke = npc.dv ? vfDvFaktor(npc, dt, B, pts) : vfNpcStaerke(npc, B.runde);
-    // v1.7.NPCBOX: Boxenstopps (vfNpcBoxWeg). In der Boxengasse ohne Staerke-Faktor (das Tempolimit gilt fuer alle), und
+    // v1.7.115: Boxenstopps (vfNpcBoxWeg). In der Boxengasse ohne Staerke-Faktor (das Tempolimit gilt fuer alle), und
     // ein Drivatar misst dort nicht nach (die Box ist nicht sein Rhythmus).
     const X = VF.npcBoxAn && npc.box ? npc.box : null;
     const G = X ? vfNpcBoxGeo(npc, B, pts) : null;
@@ -3789,7 +3789,7 @@
     const hier = vfNpcPunkt(B, npc.s, npc.idx);
     npc.idx = hier.j;
     npc.x = hier.x; npc.y = hier.y;
-    // v1.7.NPCBOX: auf dem Weg in die Box und zurueck legt vfNpcBoxQuer den Versatz fest.
+    // v1.7.115: auf dem Weg in die Box und zurueck legt vfNpcBoxQuer den Versatz fest.
     if (X && X.phase) vfNpcBoxQuer(npc, X, hier.j, dt);
     // v1.7.4: Spurwechsel zum Ueberholen/Ausweichen (npc.versatz quer zur eigenen Spur, vfNpcVerkehrPlanen).
     if (npc.versatz && nrm && nrm[hier.j]) { npc.x += nrm[hier.j].x * npc.versatz; npc.y += nrm[hier.j].y * npc.versatz; }
@@ -3847,7 +3847,7 @@
       }
       if (best) n.vorder = { luecke: best.d - L, kmh: best.kmh, spieler: best.spieler };
       const spurFrei = (q, vor, hinter) => !autos.some((a) => a !== ich && Math.abs(a.q - q) < Bq && (vorn(ich, a) < L * vor || vorn(a, ich) < L * hinter));
-      // v1.7.NPCBOX: in der Box kein Ueberholen; zurueck auf die eigene Spur erst, wenn sie vorn und hinten frei ist.
+      // v1.7.115: in der Box kein Ueberholen; zurueck auf die eigene Spur erst, wenn sie vorn und hinten frei ist.
       if (n.box && n.box.phase) {
         if (n.box.phase === 'raus' || n.box.phase === 'zurueck') n.box.frei = spurFrei(n.offset || 0, 1.5, 4);
         n.versatzZiel = 0;
@@ -4222,7 +4222,7 @@
       wr: seite * (240 + vU * 6) };
     npc.kmh = 0; npc.vorder = null; npc.versatz = 0; npc.versatzZiel = 0;
     if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
-    if (npc.box) { npc.box.phase = ''; npc.box.grund = ''; npc.box.hub = 0; }   // v1.7.NPCBOX: Stopp abgebrochen
+    if (npc.box) { npc.box.phase = ''; npc.box.grund = ''; npc.box.hub = 0; }   // v1.7.115: Stopp abgebrochen
   }
   function vfNpcRausSchritt(npc, dt) {
     const r = npc.raus;
@@ -4252,7 +4252,7 @@
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor((rng ? rng() : Math.random()) * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     const bogen = vfNpcBogen(VF.pts);
     VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
-    vfNpcBoxRennen();   // v1.7.NPCBOX
+    vfNpcBoxRennen();   // v1.7.115
     const dvL = vfDvListe(VF.tiles, VF.gegen, VF.frei);   // v1.7.86: Drivatare, schnellster zuerst
     const n = VF.pts.length;
     for (let k = 0; k < nAnzahl; k++) {
@@ -4271,7 +4271,7 @@
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
       if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
-      vfNpcBoxStart(npc, k);   // v1.7.NPCBOX: Tank, Reifen, Boxenplatz
+      vfNpcBoxStart(npc, k);   // v1.7.115: Tank, Reifen, Boxenplatz
       vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
       VF.npcs.push(npc);
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
@@ -6798,7 +6798,7 @@
       const npcs = (VF.npcs || []).filter((n) => n && !n.koAus && !n.derbyAus);
       if (!npcs.length || VF.modus === 'derby' || VF.modus === 'knockout') return null;
       const L = VF.npcRunde > 0 ? VF.npcRunde : 1;
-      // v1.7.NPCBOX: Boxenbesuche (Durchfahrten und Stopps) je Fahrer.
+      // v1.7.115: Boxenbesuche (Durchfahrten und Stopps) je Fahrer.
       const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0, box: VF.boxDurch || 0 }];
       for (const n of npcs) {
         const auto = typeof vfAutoName === 'function' ? vfAutoName(n.auto) : String(n.auto || '');
@@ -6827,7 +6827,7 @@
     // v1.7.95: das Feld (mit Helm bei Drivataren).
     if (d.feld && d.feld.length > 1) {
       const dez = typeof lang !== 'undefined' && lang === 'en' ? '.' : ',';
-      const mitBox = d.feld.some((x) => x.box > 0);   // v1.7.NPCBOX: Spalte Box nur, wenn jemand in der Box war
+      const mitBox = d.feld.some((x) => x.box > 0);   // v1.7.115: Spalte Box nur, wenn jemand in der Box war
       h += '<table class="vf-erg-tab vf-erg-feld"><tr><th>' + e(t('Pos.')) + '</th><th>' + e(t('Name')) + '</th><th>' + e(t('Rückstand')) + '</th>'
         + (mitBox ? '<th>' + e(t('Box')) + '</th>' : '') + '</tr>';
       d.feld.forEach((x) => {
@@ -8224,7 +8224,7 @@
         if (vfPflichtGilt()) modusTxt += ' · ' + t('Box') + ' ' + Math.min(VF.boxDurch || 0, vfPflichtBox()) + '/' + vfPflichtBox();
       }
     }
-    // v1.7.NPCBOX: "BOX"-Marke fuer NPCs in der Boxengasse (mit Restzeit im Stand).
+    // v1.7.115: "BOX"-Marke fuer NPCs in der Boxengasse (mit Restzeit im Stand).
     const npcBox = vfNpcBoxText();
     if (npcBox) modusTxt += (modusTxt ? ' · ' : '') + npcBox;
     txt(u.modus, 'm', modusTxt);
@@ -9280,7 +9280,7 @@
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
     ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke']],
     ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
-  // v1.7.NPCBOX BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
+  // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
   // Anzahl bleibt zusaetzlich in der Garage (v1.7.78 BESTELLT: NPC-Zahl in die Garage).
   const VF_OPT_NPC_GRUPPEN = [['Gegner', ['NPCs', 'NPC-Stärke', 'Drivatare']], ['Boxenstopps', ['NPC-Boxenstopps']]];
@@ -9357,7 +9357,7 @@
     // v1.6.41: Einstellungen der Fahrt und des Hubschraubers stehen in den Optionen (Kacheln Virtuell und RC Heli).
     // v1.7.78 BESTELLT: "Bestzeiten aus der virtuellen Garage rausnehmen, dafuer NPC-Zahl und Tageszeit und Wetter einfuegen" -
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
-    // v1.7.NPCBOX: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
+    // v1.7.115: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
     // darunter ein Knopf zur NPC-Seite.
     const auchGarage = ['Tageszeit', 'Himmel', 'NPCs'];
     vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
@@ -9720,7 +9720,7 @@
       z.dataset.feld = 'npc-drivatar';
       rechts.appendChild(z);
     }
-    // v1.7.NPCBOX: Boxenstopps der virtuellen NPCs (ab Werk an).
+    // v1.7.115: Boxenstopps der virtuellen NPCs (ab Werk an).
     {
       const an = vfNpcBoxAn();
       const w = () => { try { localStorage.setItem(VF_NPC_BOX_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
@@ -9778,7 +9778,7 @@
     // v1.7.55 BESTELLT: "Add another AR button and call them "AR with Marker" and "Gyro AR"." Zwei Knoepfe nebeneinander:
     // Marker-AR (60f-ar-marker.js, ueberall mit Kamera) und Gyro-AR (60i-ar-gyro.js, Kamera und Lagesensor). Die
     // WebXR-AR mit ARCore (60e-ar.js) bleibt als dritter Knopf, nur wo Chrome sie anbietet (nicht in der App).
-    // v1.7.105 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout"." Die Knoepfe heissen
+    // v1.7.115 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout"." Die Knoepfe heissen
     // jetzt AR-Ausdruck (Marker zum Ausdrucken) und AR-Gyro.
     {
       const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);

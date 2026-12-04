@@ -288,7 +288,7 @@
       S.punkte.push({ u: c.u, v: c.v, X: b[0], Y: b[1] });
     }
   }
-  // v1.7.105 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout". The track moves when I
+  // v1.7.115 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout". The track moves when I
   // move my phone (should be 6dof if possible)." Ursachen im Bestand: (1) die angezeigte Lage wurde zwischen den
   // Bodenmessungen nur mit dem Kreisel GEDREHT, eine Verschiebung des Handys kam erst ueber die Messungen an und wurde dort
   // nur zu 12 bis 40 % je Messung eingemischt (vfGyMischen) - die Strecke lief so mit dem Handy mit und kroch erst danach
@@ -429,7 +429,7 @@
     if (d.art === 'start') {
       if (!d.behalten || !S.kf) S.kf = [];
       S.pose = d.pose; S.punkte = []; S.pyr = P; S.seed = S.seed || 1; S.vC = null; S.Cp = null; S.tp = d.t; S.zaehl = 0;
-      // v1.7.105: nach einem Aussetzer zuerst an den Schluesselbildern wiederfinden (gleicher Bezug wie vorher).
+      // v1.7.115: nach einem Aussetzer zuerst an den Schluesselbildern wiederfinden (gleicher Bezug wie vorher).
       var W0 = S.kf.length ? vfGyFlussReloc(S, P, K, S.pose, d.grav, true) : null;
       if (W0) { S.pose = W0.M; S.punkte = W0.punkte; r.wieder = true; }
       vfGyFlussNachfuellen(S, P, K, 150);
@@ -472,7 +472,7 @@
     r.verfolgt = m; r.ms = Date.now() - t0;
     var G = (E && E.inl >= 12) ? vfGyFlussVerfeinern(V, src, dst, E.liste, d.grav || null, 0.065 * Math.sqrt(E.liste.length), 8, 2.5 / K.f) : null;
     if (!G || !(G.M[14] < -50) || G.rms > 3 / K.f) {
-      // v1.7.105: verloren - an einem Schluesselbild wiederfinden; sonst die Vorhersage (nur gedreht) weiterfuehren.
+      // v1.7.115: verloren - an einem Schluesselbild wiederfinden; sonst die Vorhersage (nur gedreht) weiterfuehren.
       S.verlZ = (S.verlZ || 0) + 1;
       var W1 = vfGyFlussReloc(S, P, K, V, d.grav, S.verlZ % 2 === 0);
       if (W1) {
@@ -495,7 +495,7 @@
     S.Cp = Cn; S.tp = d.t;
     S.pose = M;
     S.punkte = E.liste.map(function (j) { return bleib[j]; });
-    // v1.7.105: alle 6 Messungen am naechsten Schluesselbild abgleichen; passt es (20+ Punkte), gelten dessen
+    // v1.7.115: alle 6 Messungen am naechsten Schluesselbild abgleichen; passt es (20+ Punkte), gelten dessen
     // Bodenkoordinaten, und die verfolgten Punkte werden mit dieser Lage neu auf den Boden gerechnet (keine Drift).
     S.zaehl = (S.zaehl || 0) + 1;
     if (S.kf && S.kf.length && S.zaehl % 6 === 0) {
@@ -583,7 +583,7 @@
       // Die Lage gehoert zum Bild von r.t; mit dem Kreisel bis jetzt weiterdrehen und in die angezeigte Lage mischen.
       const L = VF_GY_VERZUG_MS, live = vfMkGyroLive(jetzt);
       let ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
-      // v1.7.105: Geschwindigkeit des Kameraorts (mm/ms) aus aufeinanderfolgenden Messungen; damit den Ort vom Zeitpunkt
+      // v1.7.115: Geschwindigkeit des Kameraorts (mm/ms) aus aufeinanderfolgenden Messungen; damit den Ort vom Zeitpunkt
       // des Bildes bis jetzt fortschreiben (Rechenzeit des Workers), hoechstens 6 cm. Nach Spruengen (Wiederfinden,
       // Abgleich) neu anfangen.
       const Cm = vfGyZentrum(r.pose);
@@ -593,7 +593,7 @@
         mk.vC = mk.vC ? mk.vC.map((x, i) => x + (vi[i] - x) * 0.7) : vi;
       } else mk.vC = null;
       if (mk.vC) ziel = vfGyMitZentrum(ziel, vfGyVorZentrum(Cm, mk.vC, jetzt - r.t));
-      // v1.7.105: die angezeigte Lage stammt vom letzten Bild; erst bis jetzt fortschreiben, dann mischen. Vorher wurde
+      // v1.7.115: die angezeigte Lage stammt vom letzten Bild; erst bis jetzt fortschreiben, dann mischen. Vorher wurde
       // eine Lage von bis zu einem Bild frueher mit dem Ziel von jetzt gemischt: beim Drehen ging so je Messung ein Teil der
       // Drehung des letzten Bildes verloren, und die Strecke schwamm dem Bild hinterher.
       vfGyAnzeigeSchritt(mk, jetzt);
@@ -601,7 +601,7 @@
       mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.vposeC = Cm; mk.verlorenSeit = 0;
       return;
     }
-    // Verloren: die angezeigte Lage laeuft mit dem Kreisel weiter; nach 0,6 s mit ihr neu anfangen. v1.7.105: die
+    // Verloren: die angezeigte Lage laeuft mit dem Kreisel weiter; nach 0,6 s mit ihr neu anfangen. v1.7.115: die
     // Schluesselbilder bleiben dabei (flussBehalten), der Worker sucht die Strecke dort zuerst wieder.
     mk.vC = null; mk.vposeC = null;
     if (!mk.verlorenSeit) mk.verlorenSeit = jetzt;
@@ -610,13 +610,13 @@
       mk.verlorenSeit = jetzt;
     }
   }
-  // v1.7.105: Kameraort C mit der Geschwindigkeit v (mm/ms) um dt ms fortschreiben, hoechstens 6 cm.
+  // v1.7.115: Kameraort C mit der Geschwindigkeit v (mm/ms) um dt ms fortschreiben, hoechstens 6 cm.
   function vfGyVorZentrum(C, v, dt) {
     if (!v || !(dt > 0)) return C.slice();
     const w = [v[0] * dt, v[1] * dt, v[2] * dt], l = Math.hypot(w[0], w[1], w[2]), k = l > 60 ? 60 / l : 1;
     return [C[0] + w[0] * k, C[1] + w[1] * k, C[2] + w[2] * k];
   }
-  // v1.7.105: ein Bild der angezeigten Lage (aus vfGyMalen): mit dem Kreisel drehen, den Kameraort mit der gemessenen
+  // v1.7.115: ein Bild der angezeigten Lage (aus vfGyMalen): mit dem Kreisel drehen, den Kameraort mit der gemessenen
   // Geschwindigkeit verschieben (nur bis 0,3 s nach der letzten Bodenmessung), die Senkrechte zum Lagesensor ziehen.
   function vfGyAnzeigeSchritt(mk, jetzt) {
     if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT) {
@@ -638,7 +638,7 @@
     const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
     // v1.7.78 BESTELLT: "gyro noch mehr stabilisieren". Der Kreisel traegt die kurzen Drehungen; die Bodenmessung
     // korrigiert die Drehung nur langsam (12 % bzw. 40 % je Messung), grosse Spruenge sofort.
-    // v1.7.105: getrennt nach Drehung und KAMERAORT (6 Freiheitsgrade). Der Kreisel misst keine Verschiebung, der Ort
+    // v1.7.115: getrennt nach Drehung und KAMERAORT (6 Freiheitsgrade). Der Kreisel misst keine Verschiebung, der Ort
     // kommt nur aus der Bodenmessung: er wird zu mindestens 55 % je Messung uebernommen (ab 2 cm Unterschied ganz),
     // sonst laeuft die Strecke mit dem Handy mit. Das Rauschen des Orts liegt bei 1 bis 2 mm, das bleibt unsichtbar.
     const ar = grad > 8 ? 1 : grad > 0.8 ? 0.4 : 0.12;

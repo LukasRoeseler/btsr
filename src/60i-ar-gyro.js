@@ -1,7 +1,7 @@
   // ==================================================================================================
   // GYRO-AR (v1.7.55, WIP) - AR ohne Marker und ohne ARCore
   // ==================================================================================================
-  // v1.7.105: heisst jetzt "AR-Gyro" (die Marker-AR "AR-Ausdruck") und verfolgt die Kamera in 6 Freiheitsgraden: Drehung
+  // v1.7.115: heisst jetzt "AR-Gyro" (die Marker-AR "AR-Ausdruck") und verfolgt die Kamera in 6 Freiheitsgraden: Drehung
   // aus dem Kreisel, Ort aus der Bodenverfolgung (60j-ar-boden.js). Der Abschnitt hier unten beschreibt den Stand 1.7.55.
   // BESTELLT (02.12.2026): "build option 1 as wip mode. Add another AR button and call them "AR with Marker" and "Gyro
   // AR"." Option 1 aus der Abschaetzung: verfolgt wird nur die DREHUNG des Handys (Lagesensor, deviceorientation: Neigung
@@ -207,7 +207,7 @@
     if (mk.platz && mk.worker) {
       if (!mk.flussGesetzt) { const s0 = vfGyPose(C, p); mk.flussStart = s0; mk.flussGesetzt = true; mk.vpose = null; mk.verlorenSeit = 0; mk.anz = s0.slice(); mk.anzT = jetzt; }
       // v1.7.66: die angezeigte Lage dreht je Bild mit dem Kreisel weiter (fluessig, auch zwischen den Bodenmessungen);
-      // die Bodenverfolgung korrigiert sie (vfGyMischen). v1.7.105: auch der Kameraort wandert mit der gemessenen
+      // die Bodenverfolgung korrigiert sie (vfGyMischen). v1.7.115: auch der Kameraort wandert mit der gemessenen
       // Geschwindigkeit weiter (vfGyAnzeigeSchritt, 60j-ar-boden.js).
       vfGyAnzeigeSchritt(mk, jetzt);
       vfGyFlussTakt(mk, jetzt);
