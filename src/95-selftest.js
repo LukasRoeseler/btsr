@@ -16171,6 +16171,91 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ab Werk an, Zeile nach Boden schaltet aus, waehrend der Fahrt sofort' };
   });
 
+  stAdd('Virtuell v1.7.86: Drivatare fahren die virtuellen NPCs (Zeit je Teil wie die Person), Waldposter als Foto unter Optionen > Darstellung', async () => {
+    const f = [];
+    const merk = { dv: localStorage.getItem(VF_DV_STORE), po: localStorage.getItem(VF_POSTER_STORE) };
+    const merkFlag = typeof flagState !== 'undefined' ? flagState : null;
+    let merkForm = null;
+    try { merkForm = raceFormationLap; } catch (e) { merkForm = null; }
+    try {
+      localStorage.removeItem(VF_DV_STORE);
+      flagState = 'green'; try { raceFormationLap = false; } catch (e) { /* egal */ }
+      // 1. Ein Drivatar mit langsamen und schnellen Teilen; der NPC soll nach zwei Runden je Runde die Zeit der Person fahren.
+      const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, n = tiles.length, pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const teile = [0];
+      for (let k = 1; k < n; k++) teile.push(teile[k - 1] + (k % 3 ? 900 : 2200));
+      const x = { id: 'probe', fahrer: 'Probe', code: trackToCode(tiles, 0), n, ms: teile[n - 1] + 1300, teile };
+      const Z = vfDvZustand(x, tiles);
+      if (!Z) f.push('kein Zustand');
+      else {
+        const npc = { offset: 0, idx: 0, faktor: 1, dv: Z }, B = vfNpcBahn(npc, pts, nrm), K = 100 * TRACK_UNITS_PER_CM / 3.6;
+        let s = B.bogen[0], uhr = 0, kVor = pts[0].tile;
+        const zeitJe = new Array(n).fill(0), runde = [];
+        vfDvFaktor(npc, 0, B, pts);
+        for (let i = 0; i < 400000 && runde.length < 4; i++) {
+          const dt = 0.02, fk = vfDvFaktor(npc, dt, B, pts);
+          s += B.v[npc.idx] * K * dt * fk; uhr += dt;
+          npc.idx = vfNpcPunkt(B, ((s % B.runde) + B.runde) % B.runde, npc.idx).j;
+          const k = pts[npc.idx].tile;
+          if (k >= 0 && k !== kVor) { if (k === 0) { runde.push(uhr); uhr = 0; } kVor = k; }
+          if (runde.length === 3 && k >= 0) zeitJe[k] += dt;
+        }
+        if (runde.length < 4) f.push('keine vier Runden');
+        else {
+          const r = runde[3] * 1000, abw = Math.abs(r - x.ms) / x.ms;
+          if (!(abw < 0.06)) f.push('Runde ' + Math.round(r) + ' ms statt ' + x.ms + ' (' + Math.round(abw * 100) + ' %)');
+          const lang = Z.h.map((h, k) => [h, zeitJe[k]]).filter((p) => p[0] > 2000), kurz = Z.h.map((h, k) => [h, zeitJe[k]]).filter((p) => p[0] < 1000);
+          const m = (a) => a.reduce((q, p) => q + p[1], 0) / (a.length || 1);
+          if (!(m(lang) > m(kurz) * 1.6)) f.push('Profil nicht getroffen (lang ' + m(lang).toFixed(2) + ' s, kurz ' + m(kurz).toFixed(2) + ' s)');
+        }
+        flagState = 'yellow';
+        for (let i = 0; i < 200; i++) vfDvFaktor(npc, 0.02, B, pts);
+        if (Math.abs(Z.f - 1) > 0.02) f.push('unter Gelb Faktor ' + Z.f.toFixed(3));
+        flagState = 'green';
+      }
+      // 2. Nur gebaute Strecke, normale Richtung, Schalter an.
+      if (vfDvListe(tiles, true, null).length || vfDvListe(tiles, false, { halb: 1 }).length) f.push('Gegenrichtung/freie Strecke nicht ausgeschlossen');
+      localStorage.setItem(VF_DV_STORE, 'aus');
+      if (vfDvAn() || vfDvListe(tiles, false, null).length) f.push('Schalter aus wirkt nicht');
+      localStorage.removeItem(VF_DV_STORE);
+      if (String(vfNpcSteuern).indexOf('vfDvFaktor(') < 0 || String(vfNpcStarten).indexOf('vfDvListe(') < 0) f.push('NPC-Schritt/Start ohne Drivatar');
+      // 3. Garage: Zeile bei den NPCs; Waldposter nur unter Optionen > Darstellung.
+      vfGarageSeite();
+      const h = $('vg-optionen');
+      if (!h || !h.querySelector('[data-feld="npc-drivatar"]')) f.push('Drivatar-Zeile fehlt in der Garage');
+      if (h && h.querySelector('[data-vf-poster]')) f.push('Waldposter steht in der Garage');
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      if (!box.querySelector('[data-vf-poster]')) f.push('keine Waldposter-Zeile');
+      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((q) => q[0] === 'Bahn und Umgebung');
+      if (!g || g[1].indexOf('Waldposter') < 0) f.push('Waldposter nicht in Bahn und Umgebung');
+      // 4. Foto-Poster: ganze Bildflaeche je Poster, Foto laedt (1024 x 512, unten gruen, Alpha 0).
+      const C = trackCenterline(codeToTrack('SG4R4G4').tiles), ra = vfBodenArt('rasen');
+      const Pg = vfPosterGeometrie(C, ra, false), Pf = vfPosterGeometrie(C, ra, true);
+      if (Pg.length !== Pf.length) f.push('Fotoposter andere Geometrie');
+      let vMin = 1, vMax = 0, uMin = 1, uMax = 0;
+      for (let k = 0; k < Pf.length; k += 8) { uMin = Math.min(uMin, Pf[k + 3]); uMax = Math.max(uMax, Pf[k + 3]); vMin = Math.min(vMin, Pf[k + 4]); vMax = Math.max(vMax, Pf[k + 4]); }
+      if (!(uMin < 0.01 && uMax > 0.99 && vMin < 0.01 && vMax > 0.99)) f.push('Foto nicht ganz auf dem Poster');
+      localStorage.setItem(VF_POSTER_STORE, 'birken');
+      if (vfPosterWahl().id !== 'birken') f.push('Wahl Foto greift nicht');
+      try {
+        const d = await vfPosterFotoDaten(VF_POSTER_ARTEN.find((a) => a.id === 'birken'), false);
+        if (d.w !== 1024 || d.h !== 512) f.push('Foto ' + d.w + 'x' + d.h);
+        const i = (500 * d.w + 300) * 4;
+        if (!(d.d[i + 1] > d.d[i] && d.d[i + 1] > d.d[i + 2])) f.push('Foto unten nicht gruen');
+        if (d.d[3] !== 0) f.push('Foto mit Glanz');
+      } catch (e) { f.push('Foto laedt nicht: ' + e.message); }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.dv === null) localStorage.removeItem(VF_DV_STORE); else localStorage.setItem(VF_DV_STORE, merk.dv);
+        if (merk.po === null) localStorage.removeItem(VF_POSTER_STORE); else localStorage.setItem(VF_POSTER_STORE, merk.po);
+      } catch (e) { /* egal */ }
+      if (merkFlag !== null) flagState = merkFlag;
+      try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
   stAdd('v1.7.81: Realistischere Grafik: Zimmerlicht, Fensterlicht, Randstein mit Profil, glaenzendere Bahn, Fugen ohne Rotstich', () => {
     const f = [];
     const pts = codeToTrack('SG2RLGR3LGHLGLJR4G3R2@270');

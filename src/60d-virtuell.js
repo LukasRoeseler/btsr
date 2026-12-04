@@ -1526,21 +1526,25 @@
   // eine Wiese, die an den Rasen anschliesst. Die "Fotos" malt vfPosterTexturDaten einmal je Sitzung (vier Motive in einem
   // Atlas, Performance in halber Aufloesung). Gezeichnet mit dem Flaechenprogramm (Textur mal Eckfarbe), ein Aufruf.
   const VF_POSTER = { breiteCm: 240, unten: 4, oben: 144, luecke: 1.5, ein: 0.5 };
-  function vfPosterGeometrie(pts, art) {
+  function vfPosterGeometrie(pts, art, foto) {
     const K = vfRaumKasten(pts, art), a = [];
     if (!K.poster) return a;
     const cm = K.cm, P = VF_POSTER, rnd = vfZufall(3131 + pts.length), rand = 2 / 1024;
     const S = [0.35, 0.25], sl = Math.hypot(S[0], S[1]);
+    let nr = 0;
     K.seiten.forEach(([p0, p1, n]) => {
       const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
       const anz = Math.max(1, Math.round(len / (P.breiteCm * cm))), b = len / anz;
+      nr += anz;
       const k = 0.80 + 0.2 * Math.max(0, (n[0] * S[0] + n[1] * S[1]) / sl);
       for (let i = 0; i < anz; i++) {
         const t0 = i * b + P.luecke * cm / 2, t1 = (i + 1) * b - P.luecke * cm / 2;
         const motiv = Math.floor(rnd() * 4), spiegel = rnd() < 0.5;
         let ua = (motiv % 2) * 0.5 + rand, ub = (motiv % 2) * 0.5 + 0.5 - rand;
         if (spiegel) { const x = ua; ua = ub; ub = x; }
-        const vo = Math.floor(motiv / 2) * 0.5 + rand, vu = vo + 0.5 - 2 * rand;
+        let vo = Math.floor(motiv / 2) * 0.5 + rand, vu = vo + 0.5 - 2 * rand;
+        // v1.7.86: Foto = ganzes Bild je Poster, Spiegelung im Wechsel.
+        if (foto) { const s = (i + nr) % 2; ua = s ? 1 - rand : rand; ub = s ? rand : 1 - rand; vo = rand; vu = 1 - rand; }
         const A = [p0[0] + ux * t0 + n[0] * P.ein, p0[1] + uz * t0 + n[1] * P.ein], B = [p0[0] + ux * t1 + n[0] * P.ein, p0[1] + uz * t1 + n[1] * P.ein];
         const ya = P.unten * cm, yb = P.oben * cm, ea = vfWandEcke(t0 / cm) * k, eb = vfWandEcke((len - t1) / cm) * k, e = Math.min(ea, eb);
         vfViereck(a, [A[0], ya, A[1], ua, vu], [B[0], ya, B[1], ub, vu], [B[0], yb, B[1], ub, vo], [A[0], yb, A[1], ua, vo], [e, e, e]);
@@ -1619,10 +1623,58 @@
   function vfPosterBauen(gl, pts, art, gross) {
     if (!art || art.art !== 'rasen') return null;
     try {
-      const daten = vfPosterGeometrie(pts, art);
+      const wahl = vfPosterWahl(), foto = !!wahl.bild;
+      const daten = vfPosterGeometrie(pts, art, foto);
       if (!daten.length) return null;
-      return { puffer: vfPufferF(gl, daten), tx: vfTexturHoch(gl, vfPosterTexturDaten(gross), false, gross ? 4 : 2, true) };
+      if (!foto) return { puffer: vfPufferF(gl, daten), tx: vfTexturHoch(gl, vfPosterTexturDaten(gross), false, gross ? 4 : 2, true) };
+      // v1.7.86: Foto im Hintergrund laden; gezeichnet wird erst mit Textur.
+      const P = { puffer: vfPufferF(gl, daten), tx: null, foto: wahl.id };
+      vfPosterFotoDaten(wahl, gross).then((d) => { if (VF.gl === gl) P.tx = vfTexturHoch(gl, d, false, gross ? 4 : 2, true); })
+        .catch((e) => log('Virtuell: Posterfoto: ' + e.message, 'warn'));
+      return P;
     } catch (e) { log('Virtuell: Poster: ' + e.message, 'warn'); return null; }
+  }
+  // ---- v1.7.86: FOTO-POSTER ----
+  // BESTELLT: "Try this background: (Wikimedia: Birches at the edge of the Great Meadow ..., Acadia) but make it optional (not in
+  // the garage settings but somewhere else)". Optionen > Darstellung > Bahn und Umgebung > "Waldposter": Gemalt (ab Werk) oder
+  // das Foto (img/poster, CC0, Quelle in img/poster/CREDITS.md). Das Foto liegt als 2048 x 1024 vor (Zweierpotenz fuer
+  // Mipmaps, die Poster ziehen es auf 240 : 140 zurueck); Performance nimmt es halb so gross. Es laedt im Hintergrund, bis dahin
+  // bleiben die Waende leer. Die Poster wechseln die Spiegelung, damit die Nachbarn nicht gleich aussehen.
+  const VF_POSTER_STORE = 'omegasim-vf-poster';
+  const VF_POSTER_ARTEN = [{ id: 'gemalt', name: 'Gemalt' }, { id: 'birken', name: 'Foto: Birken (Maine)', bild: 'img/poster/birken-acadia.jpg' }];
+  function vfPosterWahl() {
+    try { const v = localStorage.getItem(VF_POSTER_STORE); return VF_POSTER_ARTEN.find((x) => x.id === v) || VF_POSTER_ARTEN[0]; }
+    catch (e) { return VF_POSTER_ARTEN[0]; }
+  }
+  const vfPosterFotoCache = {};
+  function vfPosterFotoDaten(art, gross) {
+    const key = art.id + (gross ? 2048 : 1024);
+    if (!vfPosterFotoCache[key]) {
+      vfPosterFotoCache[key] = new Promise((ok, fehl) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const W = gross ? 2048 : 1024, H = W / 2, cv = document.createElement('canvas');
+            cv.width = W; cv.height = H;
+            const g = cv.getContext('2d', { willReadFrequently: true });
+            g.drawImage(img, 0, 0, W, H);
+            const src = g.getImageData(0, 0, W, H).data, d = new Uint8Array(W * H * 4);
+            for (let i = 0; i < d.length; i += 4) { d[i] = src[i]; d[i + 1] = src[i + 1]; d[i + 2] = src[i + 2]; d[i + 3] = 0; }   // Alpha = Glanz 0
+            ok({ d, w: W, h: H });
+          } catch (e) { fehl(e); }
+        };
+        img.onerror = () => fehl(new Error('Posterfoto fehlt'));
+        img.src = art.bild;
+      });
+      vfPosterFotoCache[key].catch(() => { delete vfPosterFotoCache[key]; });
+    }
+    return vfPosterFotoCache[key];
+  }
+  // Waehrend der Fahrt umschalten: die Poster neu bauen (nur Rasen, nicht im einfachen Programm).
+  function vfPosterNeu() {
+    const F = VF.aktiv && VF.gl && VF.flaeche;
+    if (!F || F.prog.einfach || !F.posterPts) return;
+    F.poster = vfPosterBauen(VF.gl, F.posterPts, F.art, F.qual);
   }
   const VF_AUFLAGE_Y = -0.04;
   function vfAuflageDaten(pts, art) {
@@ -2072,6 +2124,7 @@
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
       auflage: prog.einfach ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
       poster: prog.einfach ? null : vfPosterBauen(gl, pts, art, q),   // v1.7.81: Waldposter an den Waenden (Rasen)
+      posterPts: pts,   // v1.7.86: zum Umschalten der Poster waehrend der Fahrt
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -2139,7 +2192,7 @@
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
       // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
-      if (F.poster) { if (P.qual) gl.uniform1f(u.lmAn, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0); }
+      if (F.poster && F.poster.tx) { if (P.qual) gl.uniform1f(u.lmAn, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0); }
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
@@ -2805,6 +2858,66 @@
     npc.gummi = npc.gummi === undefined ? ziel : npc.gummi + (ziel - npc.gummi) * 0.04;
     return npc.gummi;
   }
+  // ---- v1.7.86: DRIVATARE IM VIRTUELLEN FAHREN ----
+  // BESTELLT: "Tell me how the drivatar works and implement it also in the virtual driving". Je virtuellem NPC ein Drivatar
+  // der Strecke (dvFuerStrecke, schnellster zuerst; NPC 1 bekommt den schnellsten). Statt der NPC-Staerke gilt dann je Teil k
+  // ein Wegfaktor f = e[k] / h[k]: h = Zeit der Person auf Teil k, e = Zeit, die der NPC dort ohne Faktor braucht. Weil der
+  // Faktor den Fahrweg je Zeit streckt, braucht der NPC auf Teil k dann genau h[k]. e kommt anfangs aus der Tempokurve der
+  // NPC-Spur (Bogen durch Zieltempo, ohne Beschleunigung) und wird je Runde nachgemessen: die Zeit auf dem Teil mal dem
+  // Faktor, der dort galt (Summe f * dt), halb alt, halb neu. Der Faktor gleitet (0,3 s), damit das Auto nicht springt.
+  // Nicht unter Gelb und in der Einfuehrungsrunde (1); nur gebaute Strecken in normaler Richtung (sonst passen die Teile
+  // nicht). Schalter in der Garage bei den NPCs, ab Werk an (ohne passenden Drivatar aendert sich nichts).
+  const VF_DV_STORE = 'omegasim-vf-drivatar';
+  const VF_DV_GRENZE = [0.5, 2.0];
+  function vfDvAn() { try { return localStorage.getItem(VF_DV_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfDvListe(tiles, gegen, frei) {
+    if (!vfDvAn() || frei || gegen || typeof dvFuerStrecke !== 'function' || !tiles || tiles.length < 3) return [];
+    try { return dvFuerStrecke(tiles); } catch (e) { return []; }
+  }
+  function vfDvZustand(x, tiles) {
+    const z = typeof dvTeile === 'function' ? dvTeile(x, tiles) : null, n = tiles.length;
+    if (!z || z.length !== n) return null;
+    const h = [];
+    for (let k = 0; k < n; k++) h.push((k + 1 < n ? z[k + 1] : x.ms) - z[k]);
+    if (h.some((v) => !(v > 0))) return null;
+    return { x, h, e: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
+  }
+  // Grundzeit je Teil (ms) aus der Tempokurve der NPC-Spur: Abschnitt i gehoert zu Teil pts[i+1].tile.
+  function vfDvGrundzeit(npc, B, pts, n) {
+    const e = new Array(n).fill(0), K = 100 * TRACK_UNITS_PER_CM / 3.6, m = pts.length;
+    for (let i = 0; i < m; i++) {
+      const T = pts[(i + 1) % m].tile;
+      if (!(T >= 0 && T < n)) continue;
+      const ds = (B.bogen[i + 1] !== undefined ? B.bogen[i + 1] : B.runde) - B.bogen[i];
+      const v = Math.max(0.05, B.v[i] * (npc.faktor || 1)) * K;
+      if (ds > 0) e[T] += ds / v * 1000;
+    }
+    const mittel = e.reduce((a, b) => a + b, 0) / n || 1000;
+    return e.map((x) => (x > 0 ? x : mittel));
+  }
+  function vfDvFaktor(npc, dt, B, pts) {
+    const Z = npc.dv, n = Z.h.length;
+    if (!Z.e) Z.e = vfDvGrundzeit(npc, B, pts, n);
+    const roh = pts[npc.idx] ? pts[npc.idx].tile : -1;
+    const k = roh >= 0 && roh < n ? roh : Z.kachel;
+    if (!(dt > 0)) { Z.kachel = k; Z.basis = 0; Z.ok = false; return Z.f; }   // Start, Wiedereinsetzen: Teil nicht werten
+    if (k !== Z.kachel) {
+      const weiter = Z.kachel >= 0 && (Z.kachel + 1) % n === k;
+      if (Z.ok && weiter && Z.basis > 0) {
+        const alt = Z.e[Z.kachel], b = Z.basis * 1000;
+        if (b > alt / 3 && b < alt * 3) Z.e[Z.kachel] = alt * 0.5 + b * 0.5;
+        if (k === 0) Z.runden++;
+      }
+      Z.ok = weiter;
+      Z.kachel = k; Z.basis = 0;
+    }
+    const gelb = (typeof flagState !== 'undefined') && flagState !== 'green';
+    const formation = (typeof raceFormationLap !== 'undefined') && raceFormationLap;
+    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k]));
+    Z.f += (ziel - Z.f) * (1 - Math.exp(-dt / 0.3));
+    Z.basis += Z.f * dt;
+    return Z.f;
+  }
   function vfNpcAnzahl() {
     if (typeof vfNpcFest === 'number') return vfNpcFest;
     try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= 3) ? v : 3; } catch (e) { return 3; }
@@ -3108,7 +3221,8 @@
     const n = pts.length, K = 100 * TRACK_UNITS_PER_CM / 3.6;
     if (npc.s === undefined || npc.s === null || !isFinite(npc.s)) npc.s = B.bogen[npc.idx || 0];
     let weg = 0;                                         // Einheiten in diesem Schritt
-    const staerke = vfNpcStaerke(npc, B.runde);          // v1.7.78: Schwierigkeit
+    // v1.7.78: Schwierigkeit; v1.7.86: ein NPC mit Drivatar faehrt stattdessen im Rhythmus der Person.
+    const staerke = npc.dv ? vfDvFaktor(npc, dt, B, pts) : vfNpcStaerke(npc, B.runde);
     if (dt > 0) {
       if (!npc.motor) {
         npc.motor = vfNpcMotor();
@@ -3613,6 +3727,7 @@
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor((rng ? rng() : Math.random()) * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     const bogen = vfNpcBogen(VF.pts);
     VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
+    const dvL = vfDvListe(VF.tiles, VF.gegen, VF.frei);   // v1.7.86: Drivatare, schnellster zuerst
     const n = VF.pts.length;
     for (let k = 0; k < nAnzahl; k++) {
       const auto = pool[k];
@@ -3629,6 +3744,7 @@
         feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 },
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
+      if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
       vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
       VF.npcs.push(npc);
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
@@ -8313,7 +8429,7 @@
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Tageszeit', 'Himmel']],
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Waldposter', 'Tageszeit', 'Himmel']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
@@ -8490,6 +8606,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfBaeume = '1';
+      rechts.appendChild(z);
+    }
+    // v1.7.86: Waldposter (gemalt oder Foto), steht unter Optionen > Darstellung, nicht in der Garage.
+    {
+      const A = VF_POSTER_ARTEN, j = Math.max(0, A.indexOf(vfPosterWahl()));
+      const wahl = (d) => { try { localStorage.setItem(VF_POSTER_STORE, A[(j + d + A.length) % A.length].id); } catch (e) { /* egal */ } vfPosterNeu(); vfGarageNeu(); };
+      const z = garWertZeile(t('Waldposter'), t(A[j].name), () => wahl(-1), () => wahl(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.') + '</small>');
+      z.dataset.vfPoster = '1';
       rechts.appendChild(z);
     }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
@@ -8683,6 +8809,18 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
       z.dataset.feld = 'npc-stufe';
+      rechts.appendChild(z);
+    }
+    // v1.7.86: Drivatare fuer die virtuellen NPCs (Namen der Personen, die mitfahren).
+    {
+      const an = vfDvAn();
+      const L = an ? vfDvListe(currentTrackTiles, vfGegenAn(), vfFreiWahl() !== '').slice(0, nNpc) : [];
+      const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map((x) => x.fahrer).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
+      const w = () => { try { localStorage.setItem(VF_DV_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Drivatare'), wert, w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
+      z.dataset.feld = 'npc-drivatar';
       rechts.appendChild(z);
     }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).

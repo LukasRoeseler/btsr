@@ -1,5 +1,5 @@
 {"version":"1.7.85","apk":2,"dateien":[
-{"p":"index.html","h":"3a6d5baf55ae97e1171debea925e80cec639e19e7dd45f52bcdb4799b56775e5","g":9911624},
+{"p":"index.html","h":"0a94fdeabe2cf195c25572b23df1504a57af122f6149ac63eeef60d51fb0e4b1","g":9931928},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -1410,6 +1410,8 @@
 {"p":"img/meisterschaft.jpg","h":"59a3babcf9df727424b58db8f90f15fec0cd45b850f11b155894b31a7f097659","g":36231},
 {"p":"img/optionen-bg.jpg","h":"6224ea06db4838b4557e8b4b520a5b35aa6a85b2fb89dd9b3f3f4d9a3bdc9945","g":82697},
 {"p":"img/optionen.jpg","h":"e544aca4ec559fd5dcdb00e5fa2cfae4424a3133326db55b7a1d092646c49e33","g":48938},
+{"p":"img/poster/CREDITS.md","h":"f1f10fba52013d48521157db02bbcf6f5dbb39d9eb21c9e3243b806b66e7d7ed","g":611},
+{"p":"img/poster/birken-acadia.jpg","h":"688e3593a580f7c6adbd991d85c579342c4105f76d062c1566c064532c895b29","g":852790},
 {"p":"img/rennen-bg.jpg","h":"5db36093f7204d76fca897b46d10dac6fe451ddf4f0e319ba24778ddc3e4c917","g":168200},
 {"p":"img/rennen.jpg","h":"39677dd98c9da8644c17f21477a3fb342362480641cf070b3bbfbe4eb2aba4c0","g":89505},
 {"p":"img/rennoptionen-bestzeit-bg.jpg","h":"fe007a853f961f4c97663a86c1b39e30123ecdb7ac7cd752589d8d843975bb3b","g":96238},

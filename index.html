@@ -7556,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und f&#228;hrt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde f&#252;r Runde nach. F&#252;r diese NPCs ersetzt das die NPC-St&#228;rke; unter Gelb und in der Einf&#252;hrungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs (&#8222;Drivatare&#8220;, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen &gt; Darstellung &gt; Bahn und Umgebung l&#228;sst sich statt der gemalten Bilder ein echtes Waldfoto w&#228;hlen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch w&#228;hrend der Fahrt.</li>
         <li>Virtuelles Fahren: Die B&#228;ume lassen sich ausblenden (Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220;, ab Werk an). Nur auf Rasen; aus gibt freie Sicht und etwas mehr Bildrate auf dem Handy, die Grasb&#252;schel bleiben. Wirkt sofort, auch w&#228;hrend der Fahrt.</li>
         <li>Virtuelle Grafik realistischer, ohne den Performance-Modus auf dem Handy zu bremsen: Im Zimmer sind die W&#228;nde am Boden und in den Ecken dunkler, die Fenster hell wie der Himmel drau&#223;en, am Boden liegen Sonnenflecken der Scheiben und ein Himmelsschein (je Tageszeit, auch in Performance, ein Zeichenaufruf). Kein Schatten mehr neben der Bahn (sie liegt flach auf). Randsteine mit Profil (abgerundete, dunklere Kanten) und etwas gl&#228;nzender, die Bahn spiegelt das Umfeld satiniert. Dielenfugen ohne Rotstich. In Quality ein weicher Kontaktschatten unter jedem Auto. Rasen wird zur Modellanlage im Zimmer: W&#228;nde mit Waldpostern, Modellb&#228;ume aus Schaumstoff-Klumpen und Modelltannen in Gruppen an der Strecke, Streugras-Flock und feine Grasb&#252;schel, die (wie im Modell) stillstehen.</li>
         <li>Drivatare (WIP): Aus den Zeiten je Bahnteil der schnellsten Runde entsteht ein Drivatar, von selbst beim Hochladen eigener Zeiten (Challenges, Community, Streckenzeiten) und beim Laden fremder Spuren (Schalter unter Optionen &gt; Online, ab Werk an). In der Garage hat jedes echte NPC-Auto unter &#8222;KI-Pers&#246;nlichkeit&#8220; die Zeile &#8222;Drivatar&#8220; und den Knopf &#8222;Online-Drivatare laden&#8220;: der NPC misst seine Teilzeiten und f&#228;hrt dort schneller, wo die Person im Verh&#228;ltnis schneller war, und dort langsamer, wo sie vorsichtig war (85 bis 104 %, nie unter Gelb, in der Box oder in der Startrunde). Streckenzeiten schicken die Spur jetzt mit (Apps Script neu bereitstellen). Virtuelle NPCs: NPC-St&#228;rke Leicht (wie bisher), Mittel (rund 12 % schneller) und Dynamisch (Gummiband). Virtuelle Garage: Tageszeit, Himmel und Wetter statt der Bestenliste. Deko-Editor: &#8222;Alle l&#246;schen&#8220; (zweimal tippen), Leeren und Zufallsstrecke entfernen auch die Deko, der Pfeil der Startampel zeigt in Fahrtrichtung. Grafik: weiche, runde Schattenr&#228;nder statt Treppen (Quality und Ultra), im Zimmer kein Dunst mehr &#252;ber dem Boden und ein Fotolook (Kontrast, Farbe, drinnen etwas w&#228;rmer), ohne zus&#228;tzlichen Rechendurchgang. Die TV-Kamera zuckt nicht mehr (Kamerafahrt stufenlos, Blick weich). Gyro-AR: die Bodenverfolgung korrigiert langsamer, und die Senkrechte der Strecke wird zum Lagesensor gezogen (weniger Wackeln und Kippen). Challenges &#246;ffnen schneller (weniger erzwungene Layouts).</li>
@@ -18560,6 +18561,13 @@
     "Bäume": "Trees",
     "Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Grass only (model layout): model trees in groups next to the track. Off: clear view and a bit more frame rate on phones. Applies immediately, also while driving.",
     "Virtuelles Fahren: Die Bäume lassen sich ausblenden (Optionen > Darstellung > Bahn und Umgebung > „Bäume“, ab Werk an). Nur auf Rasen; aus gibt freie Sicht und etwas mehr Bildrate auf dem Handy, die Grasbüschel bleiben. Wirkt sofort, auch während der Fahrt.": "Virtual driving: trees can be hidden (Options > Display > Track and surroundings > “Trees”, on by default). Grass only; off gives a clear view and a bit more frame rate on phones, the grass tufts stay. Applies immediately, also while driving.",
+    "Waldposter": "Forest posters",
+    "Gemalt": "Painted",
+    "Foto: Birken (Maine)": "Photo: birches (Maine)",
+    "Drivatare": "Drivatars",
+    "Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.": "Grass only: what the posters on the walls show. Painted: forest pictures generated in the game. Photo: a real forest photo (Wikimedia Commons, CC0). Applies immediately, also while driving.",
+    "Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "The NPCs drive in the rhythm of real people: one drivatar of this track per NPC (fastest first), from the fastest lap with its time per track piece. On every piece the NPC drives just fast enough to match the person's time there, from the first lap on, and keeps measuring. Replaces the NPC strength for these NPCs. Built tracks in normal direction only. Drivatars are created when times are uploaded (Options > Online).",
+    "Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und fährt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde für Runde nach. Für diese NPCs ersetzt das die NPC-Stärke; unter Gelb und in der Einführungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs („Drivatare“, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen > Darstellung > Bahn und Umgebung lässt sich statt der gemalten Bilder ein echtes Waldfoto wählen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch während der Fahrt.": "Drivatars now also in virtual driving (WIP): every virtual NPC gets a drivatar of this track (fastest first) and drives each track piece just fast enough to match that person's time there, from the first lap on, re-measuring every lap. For these NPCs this replaces the NPC strength; it does not apply under yellow or on the formation lap. Switch and names in the garage next to the NPCs (“Drivatars”, on by default), built tracks in normal direction only. Forest posters: under Options > Display > Track and surroundings a real forest photo can be chosen instead of the painted pictures (birches in Maine, Wikimedia Commons, CC0); applies immediately, also while driving.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21438,6 +21446,12 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Waldposter": "Pósteres de bosque",
+    "Gemalt": "Pintados",
+    "Foto: Birken (Maine)": "Foto: abedules (Maine)",
+    "Drivatare": "Drivatares",
+    "Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.": "Solo en césped: lo que muestran los pósteres de las paredes. Pintados: imágenes de bosque generadas en el juego. Foto: una foto real de bosque (Wikimedia Commons, CC0). Se aplica al instante, también durante la conducción.",
+    "Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "Los NPC conducen al ritmo de personas reales: un drivatar de esta pista por NPC (el más rápido primero), de la vuelta más rápida con su tiempo por pieza. En cada pieza el NPC va justo lo bastante rápido para igualar el tiempo de la persona, desde la primera vuelta, y sigue midiendo. Sustituye la fuerza de los NPC para estos NPC. Solo pistas construidas en sentido normal. Los drivatares se crean al subir tiempos (Opciones > Online).",
     "Bäume": "Árboles",
     "Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Solo en césped (maqueta): árboles en miniatura en grupos junto a la pista. Desactivado: vista libre y algo más de fotogramas en el móvil. Se aplica al instante, también durante la conducción.",
     "Alle Deko entfernt": "Toda la decoración eliminada",
@@ -45922,21 +45936,25 @@
   // eine Wiese, die an den Rasen anschliesst. Die "Fotos" malt vfPosterTexturDaten einmal je Sitzung (vier Motive in einem
   // Atlas, Performance in halber Aufloesung). Gezeichnet mit dem Flaechenprogramm (Textur mal Eckfarbe), ein Aufruf.
   const VF_POSTER = { breiteCm: 240, unten: 4, oben: 144, luecke: 1.5, ein: 0.5 };
-  function vfPosterGeometrie(pts, art) {
+  function vfPosterGeometrie(pts, art, foto) {
     const K = vfRaumKasten(pts, art), a = [];
     if (!K.poster) return a;
     const cm = K.cm, P = VF_POSTER, rnd = vfZufall(3131 + pts.length), rand = 2 / 1024;
     const S = [0.35, 0.25], sl = Math.hypot(S[0], S[1]);
+    let nr = 0;
     K.seiten.forEach(([p0, p1, n]) => {
       const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / len, uz = (p1[1] - p0[1]) / len;
       const anz = Math.max(1, Math.round(len / (P.breiteCm * cm))), b = len / anz;
+      nr += anz;
       const k = 0.80 + 0.2 * Math.max(0, (n[0] * S[0] + n[1] * S[1]) / sl);
       for (let i = 0; i < anz; i++) {
         const t0 = i * b + P.luecke * cm / 2, t1 = (i + 1) * b - P.luecke * cm / 2;
         const motiv = Math.floor(rnd() * 4), spiegel = rnd() < 0.5;
         let ua = (motiv % 2) * 0.5 + rand, ub = (motiv % 2) * 0.5 + 0.5 - rand;
         if (spiegel) { const x = ua; ua = ub; ub = x; }
-        const vo = Math.floor(motiv / 2) * 0.5 + rand, vu = vo + 0.5 - 2 * rand;
+        let vo = Math.floor(motiv / 2) * 0.5 + rand, vu = vo + 0.5 - 2 * rand;
+        // v1.7.86: Foto = ganzes Bild je Poster, Spiegelung im Wechsel.
+        if (foto) { const s = (i + nr) % 2; ua = s ? 1 - rand : rand; ub = s ? rand : 1 - rand; vo = rand; vu = 1 - rand; }
         const A = [p0[0] + ux * t0 + n[0] * P.ein, p0[1] + uz * t0 + n[1] * P.ein], B = [p0[0] + ux * t1 + n[0] * P.ein, p0[1] + uz * t1 + n[1] * P.ein];
         const ya = P.unten * cm, yb = P.oben * cm, ea = vfWandEcke(t0 / cm) * k, eb = vfWandEcke((len - t1) / cm) * k, e = Math.min(ea, eb);
         vfViereck(a, [A[0], ya, A[1], ua, vu], [B[0], ya, B[1], ub, vu], [B[0], yb, B[1], ub, vo], [A[0], yb, A[1], ua, vo], [e, e, e]);
@@ -46015,10 +46033,58 @@
   function vfPosterBauen(gl, pts, art, gross) {
     if (!art || art.art !== 'rasen') return null;
     try {
-      const daten = vfPosterGeometrie(pts, art);
+      const wahl = vfPosterWahl(), foto = !!wahl.bild;
+      const daten = vfPosterGeometrie(pts, art, foto);
       if (!daten.length) return null;
-      return { puffer: vfPufferF(gl, daten), tx: vfTexturHoch(gl, vfPosterTexturDaten(gross), false, gross ? 4 : 2, true) };
+      if (!foto) return { puffer: vfPufferF(gl, daten), tx: vfTexturHoch(gl, vfPosterTexturDaten(gross), false, gross ? 4 : 2, true) };
+      // v1.7.86: Foto im Hintergrund laden; gezeichnet wird erst mit Textur.
+      const P = { puffer: vfPufferF(gl, daten), tx: null, foto: wahl.id };
+      vfPosterFotoDaten(wahl, gross).then((d) => { if (VF.gl === gl) P.tx = vfTexturHoch(gl, d, false, gross ? 4 : 2, true); })
+        .catch((e) => log('Virtuell: Posterfoto: ' + e.message, 'warn'));
+      return P;
     } catch (e) { log('Virtuell: Poster: ' + e.message, 'warn'); return null; }
+  }
+  // ---- v1.7.86: FOTO-POSTER ----
+  // BESTELLT: "Try this background: (Wikimedia: Birches at the edge of the Great Meadow ..., Acadia) but make it optional (not in
+  // the garage settings but somewhere else)". Optionen > Darstellung > Bahn und Umgebung > "Waldposter": Gemalt (ab Werk) oder
+  // das Foto (img/poster, CC0, Quelle in img/poster/CREDITS.md). Das Foto liegt als 2048 x 1024 vor (Zweierpotenz fuer
+  // Mipmaps, die Poster ziehen es auf 240 : 140 zurueck); Performance nimmt es halb so gross. Es laedt im Hintergrund, bis dahin
+  // bleiben die Waende leer. Die Poster wechseln die Spiegelung, damit die Nachbarn nicht gleich aussehen.
+  const VF_POSTER_STORE = 'omegasim-vf-poster';
+  const VF_POSTER_ARTEN = [{ id: 'gemalt', name: 'Gemalt' }, { id: 'birken', name: 'Foto: Birken (Maine)', bild: 'img/poster/birken-acadia.jpg' }];
+  function vfPosterWahl() {
+    try { const v = localStorage.getItem(VF_POSTER_STORE); return VF_POSTER_ARTEN.find((x) => x.id === v) || VF_POSTER_ARTEN[0]; }
+    catch (e) { return VF_POSTER_ARTEN[0]; }
+  }
+  const vfPosterFotoCache = {};
+  function vfPosterFotoDaten(art, gross) {
+    const key = art.id + (gross ? 2048 : 1024);
+    if (!vfPosterFotoCache[key]) {
+      vfPosterFotoCache[key] = new Promise((ok, fehl) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const W = gross ? 2048 : 1024, H = W / 2, cv = document.createElement('canvas');
+            cv.width = W; cv.height = H;
+            const g = cv.getContext('2d', { willReadFrequently: true });
+            g.drawImage(img, 0, 0, W, H);
+            const src = g.getImageData(0, 0, W, H).data, d = new Uint8Array(W * H * 4);
+            for (let i = 0; i < d.length; i += 4) { d[i] = src[i]; d[i + 1] = src[i + 1]; d[i + 2] = src[i + 2]; d[i + 3] = 0; }   // Alpha = Glanz 0
+            ok({ d, w: W, h: H });
+          } catch (e) { fehl(e); }
+        };
+        img.onerror = () => fehl(new Error('Posterfoto fehlt'));
+        img.src = art.bild;
+      });
+      vfPosterFotoCache[key].catch(() => { delete vfPosterFotoCache[key]; });
+    }
+    return vfPosterFotoCache[key];
+  }
+  // Waehrend der Fahrt umschalten: die Poster neu bauen (nur Rasen, nicht im einfachen Programm).
+  function vfPosterNeu() {
+    const F = VF.aktiv && VF.gl && VF.flaeche;
+    if (!F || F.prog.einfach || !F.posterPts) return;
+    F.poster = vfPosterBauen(VF.gl, F.posterPts, F.art, F.qual);
   }
   const VF_AUFLAGE_Y = -0.04;
   function vfAuflageDaten(pts, art) {
@@ -46468,6 +46534,7 @@
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
       auflage: prog.einfach ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
       poster: prog.einfach ? null : vfPosterBauen(gl, pts, art, q),   // v1.7.81: Waldposter an den Waenden (Rasen)
+      posterPts: pts,   // v1.7.86: zum Umschalten der Poster waehrend der Fahrt
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -46535,7 +46602,7 @@
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
       // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
-      if (F.poster) { if (P.qual) gl.uniform1f(u.lmAn, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0); }
+      if (F.poster && F.poster.tx) { if (P.qual) gl.uniform1f(u.lmAn, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0); }
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
@@ -47201,6 +47268,66 @@
     npc.gummi = npc.gummi === undefined ? ziel : npc.gummi + (ziel - npc.gummi) * 0.04;
     return npc.gummi;
   }
+  // ---- v1.7.86: DRIVATARE IM VIRTUELLEN FAHREN ----
+  // BESTELLT: "Tell me how the drivatar works and implement it also in the virtual driving". Je virtuellem NPC ein Drivatar
+  // der Strecke (dvFuerStrecke, schnellster zuerst; NPC 1 bekommt den schnellsten). Statt der NPC-Staerke gilt dann je Teil k
+  // ein Wegfaktor f = e[k] / h[k]: h = Zeit der Person auf Teil k, e = Zeit, die der NPC dort ohne Faktor braucht. Weil der
+  // Faktor den Fahrweg je Zeit streckt, braucht der NPC auf Teil k dann genau h[k]. e kommt anfangs aus der Tempokurve der
+  // NPC-Spur (Bogen durch Zieltempo, ohne Beschleunigung) und wird je Runde nachgemessen: die Zeit auf dem Teil mal dem
+  // Faktor, der dort galt (Summe f * dt), halb alt, halb neu. Der Faktor gleitet (0,3 s), damit das Auto nicht springt.
+  // Nicht unter Gelb und in der Einfuehrungsrunde (1); nur gebaute Strecken in normaler Richtung (sonst passen die Teile
+  // nicht). Schalter in der Garage bei den NPCs, ab Werk an (ohne passenden Drivatar aendert sich nichts).
+  const VF_DV_STORE = 'omegasim-vf-drivatar';
+  const VF_DV_GRENZE = [0.5, 2.0];
+  function vfDvAn() { try { return localStorage.getItem(VF_DV_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfDvListe(tiles, gegen, frei) {
+    if (!vfDvAn() || frei || gegen || typeof dvFuerStrecke !== 'function' || !tiles || tiles.length < 3) return [];
+    try { return dvFuerStrecke(tiles); } catch (e) { return []; }
+  }
+  function vfDvZustand(x, tiles) {
+    const z = typeof dvTeile === 'function' ? dvTeile(x, tiles) : null, n = tiles.length;
+    if (!z || z.length !== n) return null;
+    const h = [];
+    for (let k = 0; k < n; k++) h.push((k + 1 < n ? z[k + 1] : x.ms) - z[k]);
+    if (h.some((v) => !(v > 0))) return null;
+    return { x, h, e: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
+  }
+  // Grundzeit je Teil (ms) aus der Tempokurve der NPC-Spur: Abschnitt i gehoert zu Teil pts[i+1].tile.
+  function vfDvGrundzeit(npc, B, pts, n) {
+    const e = new Array(n).fill(0), K = 100 * TRACK_UNITS_PER_CM / 3.6, m = pts.length;
+    for (let i = 0; i < m; i++) {
+      const T = pts[(i + 1) % m].tile;
+      if (!(T >= 0 && T < n)) continue;
+      const ds = (B.bogen[i + 1] !== undefined ? B.bogen[i + 1] : B.runde) - B.bogen[i];
+      const v = Math.max(0.05, B.v[i] * (npc.faktor || 1)) * K;
+      if (ds > 0) e[T] += ds / v * 1000;
+    }
+    const mittel = e.reduce((a, b) => a + b, 0) / n || 1000;
+    return e.map((x) => (x > 0 ? x : mittel));
+  }
+  function vfDvFaktor(npc, dt, B, pts) {
+    const Z = npc.dv, n = Z.h.length;
+    if (!Z.e) Z.e = vfDvGrundzeit(npc, B, pts, n);
+    const roh = pts[npc.idx] ? pts[npc.idx].tile : -1;
+    const k = roh >= 0 && roh < n ? roh : Z.kachel;
+    if (!(dt > 0)) { Z.kachel = k; Z.basis = 0; Z.ok = false; return Z.f; }   // Start, Wiedereinsetzen: Teil nicht werten
+    if (k !== Z.kachel) {
+      const weiter = Z.kachel >= 0 && (Z.kachel + 1) % n === k;
+      if (Z.ok && weiter && Z.basis > 0) {
+        const alt = Z.e[Z.kachel], b = Z.basis * 1000;
+        if (b > alt / 3 && b < alt * 3) Z.e[Z.kachel] = alt * 0.5 + b * 0.5;
+        if (k === 0) Z.runden++;
+      }
+      Z.ok = weiter;
+      Z.kachel = k; Z.basis = 0;
+    }
+    const gelb = (typeof flagState !== 'undefined') && flagState !== 'green';
+    const formation = (typeof raceFormationLap !== 'undefined') && raceFormationLap;
+    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k]));
+    Z.f += (ziel - Z.f) * (1 - Math.exp(-dt / 0.3));
+    Z.basis += Z.f * dt;
+    return Z.f;
+  }
   function vfNpcAnzahl() {
     if (typeof vfNpcFest === 'number') return vfNpcFest;
     try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= 3) ? v : 3; } catch (e) { return 3; }
@@ -47504,7 +47631,8 @@
     const n = pts.length, K = 100 * TRACK_UNITS_PER_CM / 3.6;
     if (npc.s === undefined || npc.s === null || !isFinite(npc.s)) npc.s = B.bogen[npc.idx || 0];
     let weg = 0;                                         // Einheiten in diesem Schritt
-    const staerke = vfNpcStaerke(npc, B.runde);          // v1.7.78: Schwierigkeit
+    // v1.7.78: Schwierigkeit; v1.7.86: ein NPC mit Drivatar faehrt stattdessen im Rhythmus der Person.
+    const staerke = npc.dv ? vfDvFaktor(npc, dt, B, pts) : vfNpcStaerke(npc, B.runde);
     if (dt > 0) {
       if (!npc.motor) {
         npc.motor = vfNpcMotor();
@@ -48009,6 +48137,7 @@
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor((rng ? rng() : Math.random()) * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     const bogen = vfNpcBogen(VF.pts);
     VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
+    const dvL = vfDvListe(VF.tiles, VF.gegen, VF.frei);   // v1.7.86: Drivatare, schnellster zuerst
     const n = VF.pts.length;
     for (let k = 0; k < nAnzahl; k++) {
       const auto = pool[k];
@@ -48025,6 +48154,7 @@
         feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 },
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
+      if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
       vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
       VF.npcs.push(npc);
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
@@ -52709,7 +52839,7 @@
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Tageszeit', 'Himmel']],
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Waldposter', 'Tageszeit', 'Himmel']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
@@ -52886,6 +53016,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfBaeume = '1';
+      rechts.appendChild(z);
+    }
+    // v1.7.86: Waldposter (gemalt oder Foto), steht unter Optionen > Darstellung, nicht in der Garage.
+    {
+      const A = VF_POSTER_ARTEN, j = Math.max(0, A.indexOf(vfPosterWahl()));
+      const wahl = (d) => { try { localStorage.setItem(VF_POSTER_STORE, A[(j + d + A.length) % A.length].id); } catch (e) { /* egal */ } vfPosterNeu(); vfGarageNeu(); };
+      const z = garWertZeile(t('Waldposter'), t(A[j].name), () => wahl(-1), () => wahl(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.') + '</small>');
+      z.dataset.vfPoster = '1';
       rechts.appendChild(z);
     }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
@@ -53079,6 +53219,18 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
       z.dataset.feld = 'npc-stufe';
+      rechts.appendChild(z);
+    }
+    // v1.7.86: Drivatare fuer die virtuellen NPCs (Namen der Personen, die mitfahren).
+    {
+      const an = vfDvAn();
+      const L = an ? vfDvListe(currentTrackTiles, vfGegenAn(), vfFreiWahl() !== '').slice(0, nNpc) : [];
+      const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map((x) => x.fahrer).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
+      const w = () => { try { localStorage.setItem(VF_DV_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Drivatare'), wert, w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
+      z.dataset.feld = 'npc-drivatar';
       rechts.appendChild(z);
     }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
@@ -119952,6 +120104,91 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     } finally { try { if (merk === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, merk); } catch (e) { /* egal */ } }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ab Werk an, Zeile nach Boden schaltet aus, waehrend der Fahrt sofort' };
+  });
+
+  stAdd('Virtuell v1.7.86: Drivatare fahren die virtuellen NPCs (Zeit je Teil wie die Person), Waldposter als Foto unter Optionen > Darstellung', async () => {
+    const f = [];
+    const merk = { dv: localStorage.getItem(VF_DV_STORE), po: localStorage.getItem(VF_POSTER_STORE) };
+    const merkFlag = typeof flagState !== 'undefined' ? flagState : null;
+    let merkForm = null;
+    try { merkForm = raceFormationLap; } catch (e) { merkForm = null; }
+    try {
+      localStorage.removeItem(VF_DV_STORE);
+      flagState = 'green'; try { raceFormationLap = false; } catch (e) { /* egal */ }
+      // 1. Ein Drivatar mit langsamen und schnellen Teilen; der NPC soll nach zwei Runden je Runde die Zeit der Person fahren.
+      const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, n = tiles.length, pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const teile = [0];
+      for (let k = 1; k < n; k++) teile.push(teile[k - 1] + (k % 3 ? 900 : 2200));
+      const x = { id: 'probe', fahrer: 'Probe', code: trackToCode(tiles, 0), n, ms: teile[n - 1] + 1300, teile };
+      const Z = vfDvZustand(x, tiles);
+      if (!Z) f.push('kein Zustand');
+      else {
+        const npc = { offset: 0, idx: 0, faktor: 1, dv: Z }, B = vfNpcBahn(npc, pts, nrm), K = 100 * TRACK_UNITS_PER_CM / 3.6;
+        let s = B.bogen[0], uhr = 0, kVor = pts[0].tile;
+        const zeitJe = new Array(n).fill(0), runde = [];
+        vfDvFaktor(npc, 0, B, pts);
+        for (let i = 0; i < 400000 && runde.length < 4; i++) {
+          const dt = 0.02, fk = vfDvFaktor(npc, dt, B, pts);
+          s += B.v[npc.idx] * K * dt * fk; uhr += dt;
+          npc.idx = vfNpcPunkt(B, ((s % B.runde) + B.runde) % B.runde, npc.idx).j;
+          const k = pts[npc.idx].tile;
+          if (k >= 0 && k !== kVor) { if (k === 0) { runde.push(uhr); uhr = 0; } kVor = k; }
+          if (runde.length === 3 && k >= 0) zeitJe[k] += dt;
+        }
+        if (runde.length < 4) f.push('keine vier Runden');
+        else {
+          const r = runde[3] * 1000, abw = Math.abs(r - x.ms) / x.ms;
+          if (!(abw < 0.06)) f.push('Runde ' + Math.round(r) + ' ms statt ' + x.ms + ' (' + Math.round(abw * 100) + ' %)');
+          const lang = Z.h.map((h, k) => [h, zeitJe[k]]).filter((p) => p[0] > 2000), kurz = Z.h.map((h, k) => [h, zeitJe[k]]).filter((p) => p[0] < 1000);
+          const m = (a) => a.reduce((q, p) => q + p[1], 0) / (a.length || 1);
+          if (!(m(lang) > m(kurz) * 1.6)) f.push('Profil nicht getroffen (lang ' + m(lang).toFixed(2) + ' s, kurz ' + m(kurz).toFixed(2) + ' s)');
+        }
+        flagState = 'yellow';
+        for (let i = 0; i < 200; i++) vfDvFaktor(npc, 0.02, B, pts);
+        if (Math.abs(Z.f - 1) > 0.02) f.push('unter Gelb Faktor ' + Z.f.toFixed(3));
+        flagState = 'green';
+      }
+      // 2. Nur gebaute Strecke, normale Richtung, Schalter an.
+      if (vfDvListe(tiles, true, null).length || vfDvListe(tiles, false, { halb: 1 }).length) f.push('Gegenrichtung/freie Strecke nicht ausgeschlossen');
+      localStorage.setItem(VF_DV_STORE, 'aus');
+      if (vfDvAn() || vfDvListe(tiles, false, null).length) f.push('Schalter aus wirkt nicht');
+      localStorage.removeItem(VF_DV_STORE);
+      if (String(vfNpcSteuern).indexOf('vfDvFaktor(') < 0 || String(vfNpcStarten).indexOf('vfDvListe(') < 0) f.push('NPC-Schritt/Start ohne Drivatar');
+      // 3. Garage: Zeile bei den NPCs; Waldposter nur unter Optionen > Darstellung.
+      vfGarageSeite();
+      const h = $('vg-optionen');
+      if (!h || !h.querySelector('[data-feld="npc-drivatar"]')) f.push('Drivatar-Zeile fehlt in der Garage');
+      if (h && h.querySelector('[data-vf-poster]')) f.push('Waldposter steht in der Garage');
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      if (!box.querySelector('[data-vf-poster]')) f.push('keine Waldposter-Zeile');
+      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((q) => q[0] === 'Bahn und Umgebung');
+      if (!g || g[1].indexOf('Waldposter') < 0) f.push('Waldposter nicht in Bahn und Umgebung');
+      // 4. Foto-Poster: ganze Bildflaeche je Poster, Foto laedt (1024 x 512, unten gruen, Alpha 0).
+      const C = trackCenterline(codeToTrack('SG4R4G4').tiles), ra = vfBodenArt('rasen');
+      const Pg = vfPosterGeometrie(C, ra, false), Pf = vfPosterGeometrie(C, ra, true);
+      if (Pg.length !== Pf.length) f.push('Fotoposter andere Geometrie');
+      let vMin = 1, vMax = 0, uMin = 1, uMax = 0;
+      for (let k = 0; k < Pf.length; k += 8) { uMin = Math.min(uMin, Pf[k + 3]); uMax = Math.max(uMax, Pf[k + 3]); vMin = Math.min(vMin, Pf[k + 4]); vMax = Math.max(vMax, Pf[k + 4]); }
+      if (!(uMin < 0.01 && uMax > 0.99 && vMin < 0.01 && vMax > 0.99)) f.push('Foto nicht ganz auf dem Poster');
+      localStorage.setItem(VF_POSTER_STORE, 'birken');
+      if (vfPosterWahl().id !== 'birken') f.push('Wahl Foto greift nicht');
+      try {
+        const d = await vfPosterFotoDaten(VF_POSTER_ARTEN.find((a) => a.id === 'birken'), false);
+        if (d.w !== 1024 || d.h !== 512) f.push('Foto ' + d.w + 'x' + d.h);
+        const i = (500 * d.w + 300) * 4;
+        if (!(d.d[i + 1] > d.d[i] && d.d[i + 1] > d.d[i + 2])) f.push('Foto unten nicht gruen');
+        if (d.d[3] !== 0) f.push('Foto mit Glanz');
+      } catch (e) { f.push('Foto laedt nicht: ' + e.message); }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.dv === null) localStorage.removeItem(VF_DV_STORE); else localStorage.setItem(VF_DV_STORE, merk.dv);
+        if (merk.po === null) localStorage.removeItem(VF_POSTER_STORE); else localStorage.setItem(VF_POSTER_STORE, merk.po);
+      } catch (e) { /* egal */ }
+      if (merkFlag !== null) flagState = merkFlag;
+      try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
   stAdd('v1.7.81: Realistischere Grafik: Zimmerlicht, Fensterlicht, Randstein mit Profil, glaenzendere Bahn, Fugen ohne Rotstich', () => {
