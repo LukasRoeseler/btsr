@@ -110,10 +110,12 @@
     // Tiefenunschaerfe (halbe Aufloesung): Sammeln auf einer Spirale, Proben dahinter nur bis zur doppelten eigenen Unschaerfe.
     F.dof = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform vec2 px; uniform float K; uniform float zf; uniform float maxR;'
       + 'float coc(float z){ return clamp(cocz(K, zf, z), 0.0, maxR); }'
-      + 'void main(){ float z0 = tz(vuv); float s0 = coc(z0); vec3 c = texture2D(bild, vuv).rgb; float tot = 1.0; float r = 1.0; float an = ign(gl_FragCoord.xy) * 6.2832;'
-      + ' for (int i = 0; i < 72; i++) { if (r >= maxR) break; vec2 tc = vuv + vec2(cos(an), sin(an)) * px * r; float z = tz(tc); float s = coc(z);'
+      // Feste 32 Proben gleichmaessig auf der Scheibe (Radius ~ Wurzel), ohne Abbruch: v1 mit bis zu 72 Proben und break
+      // liess auf Intel-Grafik gelegentlich den Kontext verlieren.
+      + 'void main(){ float z0 = tz(vuv); float s0 = coc(z0); vec3 c = texture2D(bild, vuv).rgb; float tot = 1.0; float an = ign(gl_FragCoord.xy) * 6.2832;'
+      + ' for (int i = 0; i < 32; i++) { float r = sqrt((float(i) + 0.5) / 32.0) * maxR; vec2 tc = vuv + vec2(cos(an), sin(an)) * px * r; float z = tz(tc); float s = coc(z);'
       + '  if (z > z0) s = clamp(s, 0.0, s0 * 2.0); float m = smoothstep(r - 0.5, r + 0.5, s);'
-      + '  c += mix(c / tot, TX(bild, tc).rgb, m); tot += 1.0; r += 1.6 / r; an += 2.39996; }'
+      + '  c += mix(c / tot, TX(bild, tc).rgb, m); tot += 1.0; an += 2.39996; }'
       + ' gl_FragColor = vec4(c / tot, 1.0); }');
     // Ausgabe auf den Schirm: scharf/unscharf nach Unschaerfekreis, Farbsaum, Vignette, Korn.
     F.aus = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform sampler2D weich; uniform float K; uniform float zf; uniform float maxR;'
