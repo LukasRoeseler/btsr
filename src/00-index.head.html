@@ -11601,6 +11601,13 @@
           <b>Virtuell</b>
           <span>Steuerung, Strecke und Regeln, Geist, Ambiente.</span>
         </button>
+        <!-- v1.7.NPCBOX BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
+             the difficulty option there". Inhalt baut vfOptionenSeite (60d-virtuell.js) beim Oeffnen. -->
+        <button class="misc-tile subpage-open" data-sub="opt-vnpc">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30l4-9a4 4 0 0 1 4-3h16a4 4 0 0 1 4 3l4 9v6H8z"/><circle cx="15" cy="36" r="3"/><circle cx="33" cy="36" r="3"/><path d="M20 10h8M24 10v8" stroke="var(--bad)"/></svg>
+          <b>Virtuelle NPCs</b>
+          <span>Anzahl, Stärke, Drivatare, Boxenstopps.</span>
+        </button>
         <!-- v1.7.93 BESTELLT: eigenes Untermenue fuer die Strecke (Boden, Baeume, Hintergrund, Tageszeit ...), Grafik in einem anderen. -->
         <button class="misc-tile subpage-open" data-sub="opt-vstrecke">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40l9-30M42 40l-9-30"/><path d="M24 12v4M24 22v5M24 33v6" stroke="var(--bad)"/><circle cx="38" cy="9" r="3"/></svg>
@@ -12050,6 +12057,12 @@
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Virtuell <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-virtuell-inhalt"></div>
+    </div>
+    <!-- v1.7.NPCBOX: Virtuelle NPCs (Anzahl, Staerke, Drivatare, Boxenstopps). -->
+    <div class="card subpage" id="sub-opt-vnpc">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Virtuelle NPCs <span class="wip-tag">WIP</span></h2>
+      <div class="vf-opt-seite" id="opt-vnpc-inhalt"></div>
     </div>
     <!-- v1.7.93 BESTELLT: Strecke und Umgebung (Fahrbahn, Boden, Baeume, Poster, Mauern, Tageszeit, Himmel). -->
     <div class="card subpage" id="sub-opt-vstrecke">

@@ -15599,6 +15599,205 @@
     try { vfNpcStimmeStopp(n); } catch (e) { f.push('Stopp wirft: ' + e.message); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Motorstimme je NPC getaktet und beim Ende gestoppt, Crash-Ton bei Kontakt' };
   });
+  // ---- v1.7.NPCBOX: Boxenstopps der virtuellen NPCs, Optionen > Virtuelle NPCs ----
+  // BESTELLT (04.12.2026): "Can you implement NPC pit stops in virtual driving? there should be virtual npc options like there
+  // are normal npc options. you can also put the difficulty option there".
+  function stNpcBoxMerk() {
+    let pfl = null;
+    try { pfl = localStorage.getItem(VF_PFLICHTBOX_STORE); } catch (e) { pfl = null; }
+    return { an: VF.npcBoxAn, modus: VF.modus, limit: VF.limit, runde: VF.npcRunde, versch: VF.npcVerschleiss, strafe: VF.npcReifenStrafe,
+      start: VF.npcStartTank, ende: VF.rennenEnde, boxN: VF.boxN, boxMax: VF.boxMax, bucht: VF.boxBucht, seite: VF.boxSeite, ort: VF.npcBoxOrt,
+      pts: VF.pts, nrm: VF.nrm, bogen: VF.npcBogen, npcs: VF.npcs, aktiv: VF.aktiv, zeit: VF.modusZeit, weg: VF.weg, ziel: VF.zielIdx,
+      drain: fuelDrainPerSec, eff: physEngine.config.tyreEffect, flag: flagState, form: raceFormationLap, pfl };
+  }
+  function stNpcBoxZurueck(m) {
+    Object.assign(VF, { npcBoxAn: m.an, modus: m.modus, limit: m.limit, npcRunde: m.runde, npcVerschleiss: m.versch, npcReifenStrafe: m.strafe,
+      npcStartTank: m.start, rennenEnde: m.ende, boxN: m.boxN, boxMax: m.boxMax, boxBucht: m.bucht, boxSeite: m.seite, npcBoxOrt: m.ort,
+      pts: m.pts, nrm: m.nrm, npcBogen: m.bogen, npcs: m.npcs, aktiv: m.aktiv, modusZeit: m.zeit, weg: m.weg, zielIdx: m.ziel });
+    fuelDrainPerSec = m.drain; physEngine.config.tyreEffect = m.eff; flagState = m.flag; raceFormationLap = m.form;
+    try { if (m.pfl === null) localStorage.removeItem(VF_PFLICHTBOX_STORE); else localStorage.setItem(VF_PFLICHTBOX_STORE, m.pfl); } catch (e) { /* egal */ }
+  }
+  stAdd('Virtuell v1.7.NPCBOX: Boxenentscheidung der NPCs (Tank, Reifen, letzte Runde, Schalter aus, Pflicht, Standzeit)', () => {
+    const f = [], m = stNpcBoxMerk();
+    try {
+      fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1; flagState = 'green'; raceFormationLap = false;
+      localStorage.removeItem(VF_PFLICHTBOX_STORE);
+      Object.assign(VF, { npcBoxAn: true, modus: 'laps', limit: 20, npcRunde: 100, npcVerschleiss: 0, npcReifenStrafe: 0, npcStartTank: 100, rennenEnde: false, boxN: 0 });
+      const npc = { weg: 1000 };
+      vfNpcBoxStart(npc, 0);
+      const fall = (was, felder, soll) => {
+        Object.assign(npc, felder);
+        const ist = vfNpcBoxNoetig(npc, vfNpcRestRunden(npc));
+        if (ist !== soll) f.push(was + ': ' + (ist || '-') + ' statt ' + (soll || '-'));
+      };
+      // Tank (10 % je Runde, noch 10 Runden)
+      fall('Tank 1,2 Runden', { tank: 12, proRundeTank: 10 }, 'tank');
+      fall('Tank 2 Runden', { tank: 20 }, '');
+      fall('Tank letzte Runde', { tank: 12, weg: 1900 }, '');
+      fuelDrainPerSec = 0;
+      fall('Sprit aus', { tank: 1, weg: 1000 }, '');
+      fuelDrainPerSec = 1;
+      // Reifen
+      VF.npcVerschleiss = 0.01;
+      fall('Reifen 75 %', { tank: 100, reifen: 0.75, proRundeReifen: 0.05 }, 'reifen');
+      fall('Reifen 50 %', { reifen: 0.5 }, '');
+      fall('Reifen naechste Runde ueber 90 %', { reifen: 0.5, proRundeReifen: 0.45 }, 'reifen');
+      fall('Reifen halten bis ins Ziel', { reifen: 0.8, proRundeReifen: 0.1, weg: 1900 }, '');
+      physEngine.config.tyreEffect = 0;
+      fall('Reifen aus', { reifen: 0.95, weg: 1000 }, '');
+      physEngine.config.tyreEffect = 1;
+      // Schalter, Derby, Gelb
+      VF.npcBoxAn = false;
+      fall('Schalter aus', { reifen: 0.95, tank: 1 }, '');
+      VF.npcBoxAn = true; VF.modus = 'derby';
+      fall('Derby', {}, '');
+      VF.modus = 'laps'; flagState = 'yellow';
+      fall('Gelb', {}, '');
+      flagState = 'green';
+      // Pflicht-Boxendurchfahrt: 1 Pflicht, gleichmaessig verteilt (ab der Haelfte), danach erfuellt.
+      VF.boxN = 10; localStorage.setItem(VF_PFLICHTBOX_STORE, '1');
+      fall('Pflicht bei 40 %', { tank: 100, reifen: 0, weg: 800 }, '');
+      fall('Pflicht bei 60 %', { weg: 1200 }, 'pflicht');
+      fall('Pflicht erfuellt', { boxDurch: 1 }, '');
+      localStorage.setItem(VF_PFLICHTBOX_STORE, '2');
+      fall('Pflicht 2: letzte Gelegenheit', { boxDurch: 0, weg: 1700 }, 'pflicht');
+      // Standzeit: 88 % tanken (4 s bei 22 %/s) und Reifen (4 s) parallel, wie der Spieler mit gutem Boxenspiel plus Erholung.
+      Object.assign(npc, { tank: 12, proRundeTank: 10, reifen: 0.6, weg: 1000 });
+      const dauer = vfNpcBoxDienst(npc, 10);
+      const spieler = Math.max(88 / PIT_FUEL_PER_SEC, PIT_TYRE_CHANGE_S) + PIT_ERHOL_BASE;
+      if (!(dauer > spieler * 0.7 && dauer <= spieler + 0.01)) f.push('Standzeit ' + dauer.toFixed(2) + ' s (Spieler ' + spieler.toFixed(2) + ' s)');
+      if (npc.box.tankZiel !== 100 || !npc.box.wechsel) f.push('Dienst ' + npc.box.tankZiel + '/' + npc.box.wechsel);
+      Object.assign(npc, { tank: 50, reifen: 0 });
+      vfNpcBoxDienst(npc, 2);
+      if (!(npc.box.tankZiel >= 26 && npc.box.tankZiel <= 50) || npc.box.dauer !== 0) f.push('kurz vor Schluss: Ziel ' + npc.box.tankZiel + ', Stand ' + npc.box.dauer);
+      // Je Schritt nichts Neues: kein Objekt, kein Array in den Schrittfunktionen.
+      for (const fn of [vfNpcBoxZiel, vfNpcBoxWeg, vfNpcBoxQuer, vfNpcBoxHub, vfNpcBoxAnim]) {
+        const q = String(fn).replace(/\/\/[^\n]*/g, '');
+        if (/[=(,]\s*[\[{]|new\s/.test(q)) f.push(fn.name + ' legt je Schritt Speicher an');
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally { stNpcBoxZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tank und Reifen nach Schwelle, letzte Runde ohne Stopp, Schalter/Sprit/Reifen aus, Derby, Gelb, Pflicht verteilt; Standzeit wie Spieler' };
+  });
+  stAdd('Virtuell v1.7.NPCBOX: NPC faehrt in die Bucht, haelt mit Tempolimit, tankt, wechselt Reifen und faedelt sicher wieder ein', () => {
+    const f = [], m = stNpcBoxMerk();
+    try {
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles;
+      const pts = vfSchliessstelle(trackGeschlossen(trackCenterline(tiles))), nrm = trackNormals(pts), bg = vfNpcBogen(pts);
+      const bucht = vfBoxBucht(pts, tiles);
+      let bm = 0; for (let i = 0; i < bucht.b.length; i++) bm = Math.max(bm, bucht.b[i] || 0);
+      Object.assign(VF, { pts, nrm, npcBogen: bg.bogen, npcRunde: bg.runde, aktiv: false, boxBucht: bucht, boxMax: bm,
+        boxN: Array.prototype.filter.call(bucht.b, (x) => (x || 0) > bm * 0.5).length, boxSeite: VF_BOX_SEITE, npcBoxOrt: null, zielIdx: 0,
+        npcBoxAn: true, npcVerschleiss: 0.01, npcReifenStrafe: 0, npcStartTank: 100, modus: 'practice', limit: 0, rennenEnde: false });
+      fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1; flagState = 'green'; raceFormationLap = false;
+      localStorage.removeItem(VF_PFLICHTBOX_STORE);
+      if (!VF.boxN) throw new Error('Ersatzstrecke ohne Boxenbucht');
+      const neu = (idx, offset) => ({ auto: 'v5r', idx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null, offset, faktor: 1, x: 0, y: 0, h: 0,
+        feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } });
+      const npc = neu(0, 3);
+      vfNpcBoxStart(npc, 1);
+      VF.npcs = [npc];
+      vfNpcSteuern(npc, 0, pts, nrm);
+      Object.assign(npc, { tank: 30, proRundeTank: 50, reifen: 0.6 });   // muss an die Box
+      const X = npc.box, top = physEngine.config.topSpeedKmh || 4, vL = top * PIT_SPEED_FACTOR, halb = vfHalbW();
+      const dt = 1 / 30, folge = [];
+      let vMaxBox = 0, standS = 0, standX = null, ruckt = 0, imRand = true, hubGesehen = false, radGesehen = false, boxText = '', tankVor = 0;
+      for (let k = 0; k < 30 * 240 && !(folge.length > 3 && !X.phase); k++) {
+        vfNpcVerkehrPlanen(dt);
+        vfNpcSteuern(npc, dt, pts, nrm);
+        if (X.phase && folge[folge.length - 1] !== X.phase) folge.push(X.phase);
+        if (X.phase === 'rein' || X.phase === 'raus') vMaxBox = Math.max(vMaxBox, npc.kmh);
+        if (X.phase === 'stand') {
+          standS += dt;
+          if (standX === null) { standX = { x: npc.x, y: npc.y }; tankVor = npc.tank; }
+          else ruckt = Math.max(ruckt, Math.hypot(npc.x - standX.x, npc.y - standX.y));
+          const o = vfOrt(pts, nrm, npc.x, npc.y, npc.idx || 0);
+          if (!(o.quer * VF.boxSeite > halb)) imRand = false;
+          const A = vfNpcBoxAnim(npc);
+          if (A && A.hub > 0) hubGesehen = true;
+          if (A && A.raus.some((x) => x > 0)) radGesehen = true;
+          if (!boxText) boxText = vfNpcBoxText();
+        }
+      }
+      if (folge.join() !== 'anfahrt,rein,stand,raus,zurueck') f.push('Phasen ' + folge.join());
+      if (vMaxBox > vL * 1.15) f.push('Tempo in der Boxengasse ' + vMaxBox.toFixed(2) + ' > Limit ' + vL.toFixed(2));
+      if (Math.abs(standS - X.dauer) > 0.1 || !(X.dauer > 3)) f.push('Standzeit ' + standS.toFixed(2) + ' s statt ' + X.dauer.toFixed(2));
+      if (ruckt > 1e-6) f.push('bewegt sich im Stand ' + ruckt.toFixed(4));
+      if (!imRand) f.push('haelt nicht in der Bucht');
+      if (!hubGesehen || !radGesehen) f.push('kein Wagenheber/Radwechsel (' + hubGesehen + '/' + radGesehen + ')');
+      if (boxText.indexOf('BOX') < 0) f.push('keine BOX-Marke');
+      if (!(tankVor < 30) || npc.tank < 95 || npc.reifen > 0.05 || npc.stopps !== 1 || npc.boxDurch !== 1) f.push('Dienst: Tank ' + npc.tank.toFixed(1) + ', Reifen ' + npc.reifen.toFixed(2) + ', Stopps ' + npc.stopps + ', Durchfahrten ' + npc.boxDurch);
+      if (X.phase || Math.abs(npc.versatz || 0) > 1e-3) f.push('nicht zurueck auf der Spur (' + X.phase + ', ' + (npc.versatz || 0).toFixed(2) + ')');
+      // Sicher einfaedeln: steht ein Auto knapp hinter ihm auf seiner Spur, bleibt er am Rand.
+      const p2 = neu(0, 3), anderer = neu(0, 3);
+      vfNpcBoxStart(p2, 0); vfNpcBoxStart(anderer, 1);
+      VF.npcs = [p2, anderer];
+      const G = vfNpcBoxGeo(p2, vfNpcBahn(p2, pts, nrm), pts), B2 = vfNpcBahn(p2, pts, nrm);
+      const seiteRand = VF.boxSeite * Math.max(0, Math.min(halb * VF_NPC_BOX.rand, halb - VF_AUTO.B * 0.55)) - 3;
+      p2.s = (G.aus + VF_AUTO.L * 0.5) % G.R; p2.kmh = vL; p2.box.phase = 'zurueck'; p2.versatz = seiteRand;
+      vfNpcSteuern(p2, 0, pts, nrm);
+      anderer.s = (p2.s - VF_AUTO.L * 1.5 + G.R) % G.R; anderer.idx = vfNpcPunkt(B2, anderer.s, 0).j;
+      vfNpcSteuern(anderer, 0, pts, nrm);
+      for (let k = 0; k < 6; k++) { vfNpcVerkehrPlanen(dt); vfNpcSteuern(p2, dt, pts, nrm); }
+      if (Math.abs(p2.versatz - seiteRand) > 1e-6 || p2.box.frei) f.push('faedelt trotz Auto dahinter ein');
+      VF.npcs = [p2];
+      for (let k = 0; k < 30 * 5 && p2.box.phase; k++) { vfNpcVerkehrPlanen(dt); vfNpcSteuern(p2, dt, pts, nrm); }
+      if (p2.box.phase) f.push('faedelt bei freier Spur nicht ein');
+      // Ergebnis: Spalte Box
+      const html = vfErgebnisHtml({ runden: [], beste: null, modus: 'laps', strecke: '', auto: '', zeitS: 0,
+        feld: [{ pos: 1, name: 'A', auto: '', ich: true, rueck: 0, box: 0 }, { pos: 2, name: 'B', auto: '', rueck: 1, box: 2 }] });
+      if (html.indexOf('<th>' + t('Box') + '</th>') < 0 || html.indexOf('<td>2</td>') < 0) f.push('Ergebnis ohne Spalte Box');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
+    finally { stNpcBoxZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Anfahrt, Bucht mit Tempolimit, Stand wie geplant mit Wagenheber und Radwechsel, Tank voll und neue Reifen, Einfaedeln erst bei freier Spur' };
+  });
+  stAdd('Virtuell v1.7.NPCBOX: Optionen > Virtuelle NPCs (Anzahl, Staerke, Drivatare, Boxenstopps), Garage behaelt die Anzahl', () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merk = { stufe: lies(VF_NPC_STUFE_STORE), box: lies(VF_NPC_BOX_STORE) };
+    try {
+      if (!document.querySelector('.misc-tile[data-sub="opt-vnpc"]') || !$('sub-opt-vnpc')) f.push('Kachel/Seite Virtuelle NPCs fehlt');
+      vfOptionenSeite('opt-vnpc');
+      const host = $('opt-vnpc-inhalt');
+      const tit = [...host.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+      for (const x of VF_OPT_NPC) if (tit.indexOf(t(x)) < 0) f.push('Virtuelle NPCs ohne ' + x);
+      if (host.querySelectorAll('.opt-head').length !== 2) f.push('Gruppen ' + host.querySelectorAll('.opt-head').length);
+      // Die verschobene Staerke-Zeile wirkt (gleicher Speicher).
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht');
+      vfOptionenSeite('opt-vnpc');
+      const zs = host.querySelector('[data-feld="npc-stufe"]');
+      if (!zs) f.push('keine Staerke-Zeile');
+      else { zs.querySelector('[data-d="1"]').click(); if (vfNpcStufe() !== 'mittel') f.push('Staerke-Zeile wirkt nicht: ' + vfNpcStufe()); }
+      // Boxenstopps: ab Werk an, Zeile schaltet.
+      localStorage.removeItem(VF_NPC_BOX_STORE);
+      if (!vfNpcBoxAn()) f.push('Boxenstopps ab Werk aus');
+      vfOptionenSeite('opt-vnpc');
+      const zb = host.querySelector('[data-feld="npc-box"]');
+      if (!zb || !zb.querySelector('.wip-tag') || !zb.querySelector('.opt-label small')) f.push('Boxenstopp-Zeile ohne WIP/Erklaerung');
+      else { zb.querySelector('[data-d="1"]').click(); if (vfNpcBoxAn()) f.push('Boxenstopp-Schalter wirkt nicht'); }
+      // Garage: Anzahl und Knopf zu den NPC-Optionen, die anderen Zeilen nicht mehr.
+      vfGarageSeite();
+      const g = $('vg-optionen');
+      if (g) {
+        const gt = [...g.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+        if (gt.indexOf(t('NPCs')) < 0) f.push('Garage ohne NPCs');
+        for (const x of ['NPC-Stärke', 'Drivatare', 'NPC-Boxenstopps']) if (gt.indexOf(t(x)) >= 0) f.push('Garage noch mit ' + x);
+        if (!g.querySelector('.vf-opt-weiter[data-ziel="opt-vnpc"]')) f.push('Garage ohne Knopf zu Virtuelle NPCs');
+      } else f.push('keine Garage');
+      vfOptionenSeite('opt-virtuell');
+      if (!$('opt-virtuell-inhalt').querySelector('.vf-opt-weiter[data-ziel="opt-vnpc"]')) f.push('Virtuell ohne Knopf zu Virtuelle NPCs');
+      for (const x of ['Virtuelle NPCs', 'NPC-Boxenstopps', 'Anzahl, Stärke, Drivatare, Boxenstopps.']) if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
+      for (const W of [I18N_EN, I18N_ES]) if (!Object.keys(W).some((k) => k.indexOf('Die NPCs verbrauchen Sprit') === 0)) f.push('Erklaerung ohne Uebersetzung');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.stufe === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merk.stufe);
+        if (merk.box === null) localStorage.removeItem(VF_NPC_BOX_STORE); else localStorage.setItem(VF_NPC_BOX_STORE, merk.box);
+      } catch (e) { /* egal */ }
+      try { vfGarageSeite(); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Seite mit 4 Zeilen in 2 Gruppen, Staerke wirkt, Boxenstopps ab Werk an und schaltbar, Garage mit Anzahl und Knopf' };
+  });
   stAdd('Virtuell v1.7.4: NPCs halten Abstand, ueberholen auf der freien Spur, fliegen nach einem Stoss von hinten raus', () => {
     const f = [];
     const merk = { pts: VF.pts, nrm: VF.nrm, bogen: VF.npcBogen, runde: VF.npcRunde, npcs: VF.npcs, aktiv: VF.aktiv };
@@ -16189,7 +16388,9 @@
       const h = $('vg-optionen');
       if (!h) f.push('keine Garage');
       else {
-        if (!h.querySelector('[data-feld="npc-stufe"]')) f.push('NPC-Staerke fehlt');
+        // v1.7.NPCBOX: die NPC-Staerke steht unter Optionen > Virtuelle NPCs (die Garage behaelt die Anzahl).
+        vfOptionenSeite('opt-vnpc');
+        if (!$('opt-vnpc-inhalt').querySelector('[data-feld="npc-stufe"]')) f.push('NPC-Staerke fehlt unter Virtuelle NPCs');
         const wx = $('race-wx-start');
         if (wx && wx.options.length && !h.querySelector('[data-feld="wetter"]')) f.push('Wetter fehlt');
         ['Tageszeit', 'Himmel'].forEach((w) => { if (h.textContent.indexOf(t(w)) < 0) f.push(w + ' fehlt'); });
@@ -16326,7 +16527,9 @@
       // 3. Garage: Zeile bei den NPCs; Waldposter nur unter Optionen > Darstellung.
       vfGarageSeite();
       const h = $('vg-optionen');
-      if (!h || !h.querySelector('[data-feld="npc-drivatar"]')) f.push('Drivatar-Zeile fehlt in der Garage');
+      // v1.7.NPCBOX: die Drivatar-Zeile steht unter Optionen > Virtuelle NPCs.
+      vfOptionenSeite('opt-vnpc');
+      if (!$('opt-vnpc-inhalt').querySelector('[data-feld="npc-drivatar"]')) f.push('Drivatar-Zeile fehlt unter Virtuelle NPCs');
       if (h && h.querySelector('[data-vf-poster]')) f.push('Waldposter steht in der Garage');
       const box = document.createElement('div'); vfGarageOptionen(box);
       if (!box.querySelector('[data-vf-poster]')) f.push('keine Waldposter-Zeile');
@@ -16778,7 +16981,7 @@
       if (!h2 || h2.textContent.indexOf(t('Grafik')) < 0) f.push('Seite heisst nicht Grafik');
       vfOptionenSeite('opt-virtuell');
       const ziele = [...$('opt-virtuell-inhalt').querySelectorAll('.vf-opt-weiter')].map((b) => b.dataset.ziel);
-      if (ziele.join() !== 'opt-vstrecke,opt-vdarstellung') f.push('Weiter-Knoepfe ' + ziele.join());
+      if (ziele.join() !== 'opt-vstrecke,opt-vdarstellung,opt-vnpc') f.push('Weiter-Knoepfe ' + ziele.join());   // v1.7.NPCBOX: dazu Virtuelle NPCs
       for (const x of ['Strecke und Umgebung', 'Mauern an der Strecke', 'Rund um die Bahn', 'Bildqualität', 'Tageszeit und Wetter', 'Belag der Bahn']) if (!I18N_EN[x] || !I18N_ES[x]) f.push('Uebersetzung fehlt: ' + x);
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
     finally {

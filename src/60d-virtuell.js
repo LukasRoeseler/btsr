@@ -3438,6 +3438,287 @@
     const f = (typeof formationPace === 'function') ? formationPace() : 0.35;
     return Math.max(0.1, top * f);
   }
+  // ---- v1.7.NPCBOX: BOXENSTOPPS DER VIRTUELLEN NPCs (WIP) ----------------------------------------------------------------
+  // BESTELLT (04.12.2026): "Can you implement NPC pit stops in virtual driving? there should be virtual npc options like there
+  // are normal npc options. you can also put the difficulty option there". Hintergrund ist Issue #25 (gnen54): "Abhaengig vom
+  // Reifenverschleiss und Benzinverbrauch sollten die NPCs an die Box fahren, um eine Chancengleichheit zum aktiven Fahrer
+  // zu gewaehrleisten."
+  //   - Tank und Reifen je NPC mit den Raten des eigenen Autos: Sprit |Gas| * dt * fuelDrainPerSec (Prozent, wie
+  //     fuelTankTick), Reifen tyreWearRate * Mischung * tyreEffect * Arbeit * dt (wie 40-physics.js; Arbeit aus Quer- und
+  //     Laengsausnutzung mal Tempo durch Hoechsttempo). Die NPCs fahren die Mischung des Spielers. Abgefahrene Reifen kosten
+  //     in Kurven Tempo (Griff 1 - tyreWearPenalty * Verschleiss, das Kurventempo mit der Wurzel daraus).
+  //   - Entscheidung einmal je Runde am Entscheidungspunkt vor der Boxengasse (vfNpcBoxNoetig): Tank reicht nicht bis ins
+  //     Ziel und nicht mehr fuer eine weitere Runde mit Reserve; Reifen ueber 70 % oder in der naechsten Runde ueber 90 %,
+  //     ausser sie halten bis ins Ziel; Pflicht-Boxendurchfahrt gleichmaessig ueber das Rennen verteilt. Nie in Derby und
+  //     Knockout, unter Gelb oder in der Einfuehrungsrunde. Sprit aus (Verbrauch 0) und Reifen aus (tyreEffect 0) zaehlen nicht.
+  //   - Fahrt: an den Rand auf der Boxenseite, ab der Bucht mit dem Tempolimit der Box (PIT_SPEED_FACTOR), Halt auf dem
+  //     eigenen Platz in der Bucht (je NPC einer), Standzeit wie beim Spieler (Tanken PIT_FUEL_PER_SEC und Reifen
+  //     PIT_TYRE_CHANGE_S parallel, ein gutes Boxenspiel, dazu die Erholung PIT_ERHOL_BASE), aufgebockt mit Radwechsel, dann
+  //     mit Tempolimit raus und erst zurueck auf die eigene Spur, wenn sie frei ist (vfNpcVerkehrPlanen).
+  //   - Kein Speicher je Schritt: der Zustand steht in npc.box (einmal je Fahrt angelegt), die Orte je Spur in npc.box.geo.
+  const VF_NPC_BOX_STORE = 'omegasim-vf-npc-box';
+  const VF_NPC_BOX = { reifenMax: 0.7, reifenNaechste: 0.9, reserve: 0.35, ziel: 0.15, spiel: 0.85, rand: 0.6, langsam: 0.12 };
+  function vfNpcBoxAn() { try { return localStorage.getItem(VF_NPC_BOX_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfNpcSpritAn() { return fuelDrainPerSec > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
+  function vfNpcReifenAn() { return VF.npcVerschleiss > 0 && tyreSimOn(); }
+  // Einmal je Fahrt (vfNpcStarten): Schalter, Verschleissrate der Mischung des Spielers, Starttank wie der Spieler.
+  function vfNpcBoxRennen() {
+    VF.npcBoxAn = vfNpcBoxAn() && VF.modus !== 'derby' && VF.modus !== 'knockout';
+    VF.npcBoxOrt = null;
+    let eff = 0, mix = 1, rate = 0, strafe = 0, tank = 100;
+    try {
+      eff = Math.max(0, physEngine.config.tyreEffect || 0);
+      mix = mischungWert(tyres, 'verschleiss');
+      rate = physEngine.config.tyreWearRate || 0;
+      strafe = (physEngine.config.tyreWearPenalty || 0) * Math.min(1, eff);
+    } catch (e) { eff = 0; }
+    try { tank = (typeof setupStartTankL === 'function' ? setupStartTankL() : raceFuelStartL) / FUEL_TANK_LITERS * 100; } catch (e) { tank = 100; }
+    VF.npcVerschleiss = rate * mix * eff;
+    VF.npcReifenStrafe = strafe;
+    VF.npcStartTank = Math.max(5, Math.min(100, tank || 100));
+  }
+  function vfNpcBoxStart(npc, platz) {
+    npc.tank = VF.npcStartTank > 0 ? VF.npcStartTank : 100;
+    npc.reifen = 0; npc.boxDurch = 0; npc.stopps = 0; npc.zeit = 0;
+    npc.messTank = -1; npc.messReifen = 0; npc.messZeit = 0; npc.proRundeTank = 0; npc.proRundeReifen = 0; npc.rundenZeit = 0;
+    npc.boxPlatz = platz || 0;
+    npc.box = { phase: '', grund: '', name: '', rest: 0, dauer: 0, reifenS: 0, tankZiel: 0, wechsel: false, von: 0, frei: false, hub: 0, geo: null,
+      anim: { hub: 0, raus: [0, 0, 0, 0], weg: [false, false, false, false] } };
+  }
+  function vfNpcBoxVor(s, ziel, R) { let d = (ziel - s) % R; if (d < 0) d += R; return d; }
+  // Die Boxengasse auf der Mittellinie (einmal je Strecke): der laengste Lauf tiefer als die halbe Bucht (m0, len) und die
+  // Rampen davor und danach (ein, aus). Ohne Boxengasse halten die NPCs am Rand kurz hinter der Ziellinie.
+  function vfNpcBoxOrt(pts) {
+    if (VF.npcBoxOrt && VF.npcBoxOrt.pts === pts) return VF.npcBoxOrt;
+    const n = pts.length, bb = VF.boxBucht && VF.boxN && VF.boxBucht.b && VF.boxBucht.b.length === n ? VF.boxBucht.b : null;
+    const halb = (VF.boxMax || 0) * 0.5;
+    let m0 = 0, len = 0, ein = 0, aus = 0;
+    if (bb) {
+      for (let i = 0; i < n; i++) {
+        if (!(bb[i] > halb) || bb[(i - 1 + n) % n] > halb) continue;
+        let l = 0;
+        while (l < n && bb[(i + l) % n] > halb) l++;
+        if (l > len) { len = l; m0 = i; }
+      }
+    }
+    if (len) {
+      ein = m0;
+      for (let g = 0; g < n && bb[(ein - 1 + n) % n] > 1e-4; g++) ein = (ein - 1 + n) % n;
+      aus = (m0 + len - 1) % n;
+      for (let g = 0; g < n && bb[(aus + 1) % n] > 1e-4; g++) aus = (aus + 1) % n;
+    } else {
+      m0 = ((VF.zielIdx || 0) + 4) % n; len = 6;
+      ein = (m0 - 6 + n) % n; aus = (m0 + len + 6) % n;
+    }
+    VF.npcBoxOrt = { pts, m0, len, ein, aus, bucht: !!(bb && len) };
+    return VF.npcBoxOrt;
+  }
+  // Je NPC-Spur (Bogenlaenge der eigenen Spur): Entscheidungspunkt, Einfahrt, Halteplatz, Ausfahrt.
+  function vfNpcBoxGeo(npc, B, pts) {
+    const X = npc.box;
+    if (X.geo && X.geo.B === B && X.geo.O === VF.npcBoxOrt && VF.npcBoxOrt && VF.npcBoxOrt.pts === pts) return X.geo;
+    const O = vfNpcBoxOrt(pts), R = B.runde, n = B.lauf.length, L = VF_AUTO.L, K = 100 * TRACK_UNITS_PER_CM / 3.6;
+    const a = (i) => B.bogen[((i % n) + n) % n];
+    const m0 = a(O.m0), m1 = a(O.m0 + O.len - 1), bucht = vfNpcBoxVor(m0, m1, R);
+    const abst = Math.min(L * 1.5, bucht / 3), platz = Math.max(0, Math.min(2, npc.boxPlatz || 0));
+    const stop = ((m0 + bucht / 2 + (platz - 1) * abst) % R + R) % R;
+    const top = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
+    const vG = (B.vGerade || top) * (npc.faktor || 1) * K, vL = top * PIT_SPEED_FACTOR * K, aB = VF_NPC_BREMS * K;
+    const vor = Math.min(R * 0.4, Math.max(0, (vG * vG - vL * vL) / (2 * aB)) * 1.4 + L * 4);
+    const ein = a(O.ein);
+    X.geo = { B, O, R, ein, aus: a(O.aus), stop, vor, entscheid: ((ein - vor) % R + R) % R };
+    return X.geo;
+  }
+  // Wie viele Runden der NPC noch faehrt (Unendlich ohne Ende) und wie weit das Rennen ist (0..1).
+  function vfNpcRestRunden(npc) {
+    if (VF.modus === 'laps' && VF.limit > 0) return Math.max(0, VF.limit - (npc.weg || 0) / (VF.npcRunde || 1));
+    if ((VF.modus === 'endurance' || VF.modus === 'qualifying') && VF.limit > 0) {
+      return npc.rundenZeit > 0 ? Math.max(0, (VF.limit * 60 - (VF.modusZeit || 0)) / npc.rundenZeit) : Infinity;
+    }
+    return Infinity;
+  }
+  function vfNpcFortschritt(npc) {
+    if (VF.modus === 'laps' && VF.limit > 0) return (npc.weg || 0) / (VF.npcRunde || 1) / VF.limit;
+    if (VF.modus === 'endurance' && VF.limit > 0) return (VF.modusZeit || 0) / (VF.limit * 60);
+    return 0;
+  }
+  // Die Entscheidung (rein, fuer den Selbsttest): '' = weiterfahren, sonst der Grund ('tank', 'reifen', 'pflicht').
+  function vfNpcBoxNoetig(npc, rest) {
+    if (!VF.npcBoxAn || !npc || !npc.box || VF.rennenEnde || npc.raus) return '';
+    if (VF.modus === 'derby' || VF.modus === 'knockout') return '';
+    if (typeof flagState !== 'undefined' && flagState !== 'green') return '';
+    if (typeof raceFormationLap !== 'undefined' && raceFormationLap) return '';
+    const P = VF_NPC_BOX;
+    if (vfNpcSpritAn()) {
+      const f = npc.proRundeTank;
+      if (f > 0) {
+        const reicht = npc.tank / f;                      // Runden, die der Tank noch hergibt
+        if (reicht < rest + P.ziel && reicht < 1 + P.reserve) return 'tank';
+      } else if (npc.tank < 3 && rest > 0.5) return 'tank';
+    }
+    if (vfNpcReifenAn()) {
+      const w = Math.max(0, npc.proRundeReifen || 0);
+      const haelt = npc.reifen + w * rest < 0.95;         // reicht bis ins Ziel (letzte Runde): kein Stopp
+      if (!haelt && rest > 0.5 && (npc.reifen >= P.reifenMax || npc.reifen + w > P.reifenNaechste)) return 'reifen';
+    }
+    if (vfPflichtGilt()) {
+      const pfl = vfPflichtBox(), fertig = npc.boxDurch || 0;
+      if (fertig < pfl && (vfNpcFortschritt(npc) >= (fertig + 1) / (pfl + 1) || rest <= pfl - fertig + 0.5)) return 'pflicht';
+    }
+    return '';
+  }
+  // Was die Crew macht: Tank auf das, was bis ins Ziel reicht (mit Reserve, hoechstens voll), Reifen, wenn sie abgefahren
+  // sind. Beides parallel wie beim Spieler; ohne Arbeit (nur Pflicht) eine Durchfahrt ohne Halt.
+  function vfNpcBoxDienst(npc, rest) {
+    const X = npc.box;
+    let ziel = npc.tank;
+    if (vfNpcSpritAn()) {
+      const f = npc.proRundeTank;
+      ziel = f > 0 && isFinite(rest) ? Math.min(100, Math.max(npc.tank, f * (rest + 0.6))) : 100;
+    }
+    const wechsel = vfNpcReifenAn() && npc.reifen > 0.05;
+    const tankS = Math.max(0, ziel - npc.tank) / PIT_FUEL_PER_SEC, reifenS = wechsel ? PIT_TYRE_CHANGE_S : 0;
+    const arbeit = Math.max(tankS, reifenS) * VF_NPC_BOX.spiel;
+    X.tankZiel = ziel; X.wechsel = wechsel; X.reifenS = reifenS * VF_NPC_BOX.spiel;
+    X.dauer = arbeit > 0.05 ? arbeit + PIT_ERHOL_BASE : 0;
+    X.rest = X.dauer;
+    return X.dauer;
+  }
+  // Am Entscheidungspunkt: die letzte Runde messen (Sprit, Reifen, Zeit), dann entscheiden.
+  function vfNpcBoxEntscheiden(npc, X) {
+    if (npc.messTank >= 0) {
+      npc.proRundeTank = Math.max(0, npc.messTank - npc.tank);
+      npc.proRundeReifen = Math.max(0, npc.reifen - npc.messReifen);
+      npc.rundenZeit = Math.max(0, npc.zeit - npc.messZeit);
+    }
+    npc.messTank = npc.tank; npc.messReifen = npc.reifen; npc.messZeit = npc.zeit;
+    const rest = vfNpcRestRunden(npc);
+    const grund = vfNpcBoxNoetig(npc, rest);
+    if (!grund) return '';
+    X.grund = grund; X.phase = 'anfahrt'; X.von = npc.versatz || 0; X.frei = false;
+    X.name = npc.dv && npc.dv.x ? npc.dv.x.fahrer : (typeof vfAutoName === 'function' ? vfAutoName(npc.auto) : String(npc.auto || ''));
+    vfNpcBoxDienst(npc, rest);
+    return grund;
+  }
+  // Zieltempo in der Box (je Teilschritt): Tempolimit ab der Bucht, Bremsweg davor, Halt auf dem Platz.
+  function vfNpcBoxZiel(npc, X, G, ziel, v, top, K) {
+    if (npc.tank <= 0 && vfNpcSpritAn()) ziel = Math.min(ziel, top * 0.2);            // Tank leer: Notlauf bis zur Box
+    if (VF.npcReifenStrafe > 0 && npc.reifen > 0 && npc.bahn && npc.bahn.v[npc.idx] < npc.bahn.vGerade * 0.98) {
+      ziel *= Math.sqrt(Math.max(0.2, 1 - VF.npcReifenStrafe * npc.reifen));
+    }
+    const ph = X.phase;
+    if (!ph || ph === 'zurueck') return ziel;
+    const vL = top * PIT_SPEED_FACTOR, aB = VF_NPC_BREMS * K;
+    if (ph === 'anfahrt') { const d = vfNpcBoxVor(npc.s, G.ein, G.R), u = vL * K; return Math.min(ziel, Math.sqrt(u * u + 2 * aB * d) / K); }
+    if (ph === 'stand') return 0;
+    if (ph === 'rein' && X.dauer > 0) {
+      const d = vfNpcBoxVor(npc.s, G.stop, G.R);
+      return Math.min(ziel, vL, Math.max(vL * VF_NPC_BOX.langsam, Math.sqrt(2 * aB * d) / K));
+    }
+    return Math.min(ziel, vL);
+  }
+  // Verbrauch und Phasen je Teilschritt; gibt den Weg zurueck (am Halteplatz gekappt, im Stand 0).
+  function vfNpcBoxWeg(npc, X, G, e, d, h, gas) {
+    const ph = X.phase;
+    if (ph !== 'stand') {
+      if (vfNpcSpritAn()) npc.tank = Math.max(0, npc.tank - Math.abs(gas) * h * fuelDrainPerSec);
+      if (vfNpcReifenAn()) {
+        const v = Math.max(0, e.state.speedKmh || 0), top = e.config.topSpeedKmh || 4;
+        const arbeit = Math.min(1, (Math.min(1, Math.abs(npc.ay || 0) / VF_NPC_QUER_MAX) + Math.abs(e.state.longUse || 0)) * v / top);
+        npc.reifen = Math.min(1, npc.reifen + VF.npcVerschleiss * arbeit * h);
+      }
+    }
+    npc.zeit += h;
+    if (ph === 'stand') {
+      e.state.speedKmh = 0;
+      X.rest -= h;
+      vfNpcBoxHub(X, h);
+      if (X.rest <= 0) {
+        npc.tank = Math.max(npc.tank, X.tankZiel);
+        if (X.wechsel) npc.reifen = 0;
+        npc.stopps++;
+        npc.messTank = npc.tank; npc.messReifen = npc.reifen; npc.messZeit = npc.zeit;
+        X.phase = 'raus'; X.rest = 0;
+      }
+      return 0;
+    }
+    if (!ph) {
+      if (d > 0 && d >= vfNpcBoxVor(npc.s, G.entscheid, G.R)) vfNpcBoxEntscheiden(npc, X);
+      return d;
+    }
+    if (ph === 'anfahrt') { if (d >= vfNpcBoxVor(npc.s, G.ein, G.R)) X.phase = 'rein'; return d; }
+    if (ph === 'rein') {
+      const zu = vfNpcBoxVor(npc.s, G.stop, G.R);
+      if (d < zu) return d;
+      npc.boxDurch++;
+      if (X.dauer > 0) { X.phase = 'stand'; X.rest = X.dauer; e.state.speedKmh = 0; return zu; }
+      X.phase = 'raus';
+      return d;
+    }
+    if (ph === 'raus') { vfNpcBoxHub(X, h); if (d >= vfNpcBoxVor(npc.s, G.aus, G.R)) X.phase = 'zurueck'; }
+    return d;
+  }
+  // Quer: an den Rand der Boxenseite, in der Bucht ihrer Form nach, nach der Ausfahrt zurueck auf die Spur (wenn frei).
+  function vfNpcBoxQuer(npc, X, j, dt) {
+    const G = X.geo;
+    if (!G) return;
+    const seite = VF.boxSeite || VF_BOX_SEITE, halb = vfHalbW(), off = npc.offset || 0;
+    const rand = Math.max(0, Math.min(halb * VF_NPC_BOX.rand, halb - VF_AUTO.B * 0.55));
+    const bb = G.O.bucht && VF.boxBucht ? (VF.boxBucht.b[j] || 0) : 0;
+    const ziel = seite * (rand + bb) - off;
+    if (X.phase === 'anfahrt') {
+      const u = Math.max(0, Math.min(1, 1 - vfNpcBoxVor(npc.s, G.ein, G.R) / Math.max(1e-6, G.vor)));
+      npc.versatz = X.von + (ziel - X.von) * u * u * (3 - 2 * u);
+    } else if (X.phase === 'zurueck') {
+      if (X.frei) {
+        const sp = 2 * Math.max(1, Math.abs(off || 3)) / VF_NPC_ABSTAND.spurS, dv = -(npc.versatz || 0);
+        npc.versatz = (npc.versatz || 0) + Math.sign(dv) * Math.min(Math.abs(dv), sp * Math.max(0, dt || 0));
+      }
+      if (Math.abs(npc.versatz || 0) < 1e-3) { npc.versatz = 0; npc.versatzZiel = 0; X.phase = ''; X.grund = ''; X.hub = 0; }
+    } else npc.versatz = ziel;
+    npc.versatzZiel = 0;
+  }
+  // Wagenheber: hoch, solange die Reifen gewechselt werden (weich in 0,4 s wie beim Spieler), danach wieder runter.
+  function vfNpcBoxHub(X, h) {
+    const zeit = X.dauer - X.rest;
+    const ziel = X.phase === 'stand' && X.wechsel && zeit < X.reifenS ? 1 : 0;
+    X.hub += Math.sign(ziel - X.hub) * Math.min(Math.abs(ziel - X.hub), h / 0.4);
+  }
+  // Fuer vfModellZeichnen: Hub und Raeder wie vfBoxAnim beim eigenen Auto (Paare PIT_RAD_PAARE nacheinander), ohne neuen
+  // Speicher (npc.box.anim). null, wenn nichts zu zeigen ist.
+  function vfNpcBoxAnim(npc) {
+    const X = npc && npc.box;
+    if (!X || !X.phase || !(X.hub > 0 || X.phase === 'stand')) return null;
+    const A = X.anim;
+    A.hub = X.hub * VF_BOX_HUB;
+    for (let i = 0; i < 4; i++) { A.raus[i] = 0; A.weg[i] = false; }
+    const zeit = X.dauer - X.rest;
+    let sicht = A.hub > 0;
+    if (X.phase === 'stand' && X.wechsel && X.reifenS > 0 && zeit < X.reifenS) {
+      const anteil = Math.max(0, Math.min(0.999, zeit / X.reifenS)) * PIT_RAD_PAARE.length;
+      const nr = Math.floor(anteil), u = (anteil - nr) / PIT_RAD_AB_ANTEIL, paar = PIT_RAD_PAARE[nr];
+      if (u <= 1) {
+        for (let k = 0; k < paar.length; k++) {
+          const i = paar[k];
+          A.raus[i] = u < 0.35 ? u / 0.35 : u > 0.65 ? Math.max(0, (1 - u) / 0.35) : 1;
+          A.weg[i] = u >= 0.45 && u <= 0.55;
+          if (A.raus[i] > 0) sicht = true;
+        }
+      }
+    }
+    return sicht ? A : null;
+  }
+  // HUD: welche NPCs gerade in der Box sind ("BOX"-Marke).
+  function vfNpcBoxText() {
+    if (!VF.npcBoxAn || !VF.npcs) return '';
+    let s = '';
+    for (const n of VF.npcs) {
+      const X = n.box;
+      if (!X || !X.phase || X.phase === 'zurueck' || n.koAus || n.derbyAus) continue;
+      s += (s ? ' · ' : '') + X.name + ' BOX' + (X.phase === 'stand' && X.rest > 0 ? ' ' + Math.ceil(X.rest) + ' s' : '');
+    }
+    return s;
+  }
   // Ein NPC-Schritt (rein, fuer den Selbsttest): Zieltempo aus der Spur ein Stueck voraus, Gas und
   // Bremse wie in 61-simlinie.js auf das eigene Fahrzeugmodell, dann auf der Spur weiter. Liefert die
   // neue Lage und die Groessen zum Zeichnen (Querbeschleunigung ay und Laengsbeschleunigung ax in m/s^2
@@ -3450,6 +3731,11 @@
     let weg = 0;                                         // Einheiten in diesem Schritt
     // v1.7.78: Schwierigkeit; v1.7.86: ein NPC mit Drivatar faehrt stattdessen im Rhythmus der Person.
     const staerke = npc.dv ? vfDvFaktor(npc, dt, B, pts) : vfNpcStaerke(npc, B.runde);
+    // v1.7.NPCBOX: Boxenstopps (vfNpcBoxWeg). In der Boxengasse ohne Staerke-Faktor (das Tempolimit gilt fuer alle), und
+    // ein Drivatar misst dort nicht nach (die Box ist nicht sein Rhythmus).
+    const X = VF.npcBoxAn && npc.box ? npc.box : null;
+    const G = X ? vfNpcBoxGeo(npc, B, pts) : null;
+    if (X && X.phase && npc.dv) npc.dv.ok = false;
     if (dt > 0) {
       if (!npc.motor) {
         npc.motor = vfNpcMotor();
@@ -3482,11 +3768,14 @@
           const lu = npc.vorder.luecke;
           if (lu < soll) ziel = Math.min(ziel, npc.vorder.kmh * Math.max(0, Math.min(1, lu / soll)));
         }
+        if (X) ziel = vfNpcBoxZiel(npc, X, G, ziel, v, top, K);
         const fehl = ziel - v;
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
         e.update({ throttle, brake, steering: 0, headlights: false }, h);
-        const d = Math.max(0, e.state.speedKmh || 0) * K * h * staerke;
+        const inBox = X && (X.phase === 'rein' || X.phase === 'stand' || X.phase === 'raus');
+        let d = Math.max(0, e.state.speedKmh || 0) * K * h * (inBox ? 1 : staerke);
+        if (X) d = vfNpcBoxWeg(npc, X, G, e, d, h, throttle);
         npc.s = (((npc.s + d) % B.runde) + B.runde) % B.runde;
         npc.weg = (npc.weg || 0) + d;
         weg += d;
@@ -3500,6 +3789,8 @@
     const hier = vfNpcPunkt(B, npc.s, npc.idx);
     npc.idx = hier.j;
     npc.x = hier.x; npc.y = hier.y;
+    // v1.7.NPCBOX: auf dem Weg in die Box und zurueck legt vfNpcBoxQuer den Versatz fest.
+    if (X && X.phase) vfNpcBoxQuer(npc, X, hier.j, dt);
     // v1.7.4: Spurwechsel zum Ueberholen/Ausweichen (npc.versatz quer zur eigenen Spur, vfNpcVerkehrPlanen).
     if (npc.versatz && nrm && nrm[hier.j]) { npc.x += nrm[hier.j].x * npc.versatz; npc.y += nrm[hier.j].y * npc.versatz; }
     // Fahrtrichtung aus der Spur 1,5 Einheiten davor und dahinter: stetig, statt von Punkt zu Punkt
@@ -3556,6 +3847,12 @@
       }
       if (best) n.vorder = { luecke: best.d - L, kmh: best.kmh, spieler: best.spieler };
       const spurFrei = (q, vor, hinter) => !autos.some((a) => a !== ich && Math.abs(a.q - q) < Bq && (vorn(ich, a) < L * vor || vorn(a, ich) < L * hinter));
+      // v1.7.NPCBOX: in der Box kein Ueberholen; zurueck auf die eigene Spur erst, wenn sie vorn und hinten frei ist.
+      if (n.box && n.box.phase) {
+        if (n.box.phase === 'raus' || n.box.phase === 'zurueck') n.box.frei = spurFrei(n.offset || 0, 1.5, 4);
+        n.versatzZiel = 0;
+        continue;
+      }
       // Ausweichen, wenn das Auto davor langsamer ist als das, was der NPC hier fahren will (auch aus dem Stand: ein
       // stehender Spieler mitten auf der Bahn). Ziele quer: die andere Spur und weiter aussen, aber auf dem Asphalt.
       const will = (n.bahn && n.bahn.v ? n.bahn.v[n.idx] : (n.kmh || 0)) * (n.faktor || 1);
@@ -3925,6 +4222,7 @@
       wr: seite * (240 + vU * 6) };
     npc.kmh = 0; npc.vorder = null; npc.versatz = 0; npc.versatzZiel = 0;
     if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+    if (npc.box) { npc.box.phase = ''; npc.box.grund = ''; npc.box.hub = 0; }   // v1.7.NPCBOX: Stopp abgebrochen
   }
   function vfNpcRausSchritt(npc, dt) {
     const r = npc.raus;
@@ -3954,6 +4252,7 @@
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor((rng ? rng() : Math.random()) * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
     const bogen = vfNpcBogen(VF.pts);
     VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
+    vfNpcBoxRennen();   // v1.7.NPCBOX
     const dvL = vfDvListe(VF.tiles, VF.gegen, VF.frei);   // v1.7.86: Drivatare, schnellster zuerst
     const n = VF.pts.length;
     for (let k = 0; k < nAnzahl; k++) {
@@ -3972,6 +4271,7 @@
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
       if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
+      vfNpcBoxStart(npc, k);   // v1.7.NPCBOX: Tank, Reifen, Boxenplatz
       vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
       VF.npcs.push(npc);
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
@@ -6498,13 +6798,14 @@
       const npcs = (VF.npcs || []).filter((n) => n && !n.koAus && !n.derbyAus);
       if (!npcs.length || VF.modus === 'derby' || VF.modus === 'knockout') return null;
       const L = VF.npcRunde > 0 ? VF.npcRunde : 1;
-      const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0 }];
+      // v1.7.NPCBOX: Boxenbesuche (Durchfahrten und Stopps) je Fahrer.
+      const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0, box: VF.boxDurch || 0 }];
       for (const n of npcs) {
         const auto = typeof vfAutoName === 'function' ? vfAutoName(n.auto) : String(n.auto || '');
-        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0 });
+        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0, box: n.boxDurch || 0 });
       }
       feld.sort((a, b) => b.weg - a.weg);
-      return feld.map((x, i) => ({ pos: i + 1, name: x.name, auto: x.auto, dv: x.dv, ich: x.ich, rueck: i ? (feld[0].weg - x.weg) / L : 0 }));
+      return feld.map((x, i) => ({ pos: i + 1, name: x.name, auto: x.auto, dv: x.dv, ich: x.ich, rueck: i ? (feld[0].weg - x.weg) / L : 0, box: x.box }));
     } catch (e) { return null; }
   }
   function vfErgebnisHtml(d) {
@@ -6526,11 +6827,13 @@
     // v1.7.95: das Feld (mit Helm bei Drivataren).
     if (d.feld && d.feld.length > 1) {
       const dez = typeof lang !== 'undefined' && lang === 'en' ? '.' : ',';
-      h += '<table class="vf-erg-tab vf-erg-feld"><tr><th>' + e(t('Pos.')) + '</th><th>' + e(t('Name')) + '</th><th>' + e(t('Rückstand')) + '</th></tr>';
+      const mitBox = d.feld.some((x) => x.box > 0);   // v1.7.NPCBOX: Spalte Box nur, wenn jemand in der Box war
+      h += '<table class="vf-erg-tab vf-erg-feld"><tr><th>' + e(t('Pos.')) + '</th><th>' + e(t('Name')) + '</th><th>' + e(t('Rückstand')) + '</th>'
+        + (mitBox ? '<th>' + e(t('Box')) + '</th>' : '') + '</tr>';
       d.feld.forEach((x) => {
         const name = x.dv && typeof dvHelmHtml === 'function' ? e(x.name) + dvHelmHtml(x.name, true) : e(x.name);
         h += '<tr' + (x.ich ? ' class="vf-erg-ich"' : '') + '><td>' + x.pos + '</td><td data-i18n-skip>' + name + (x.auto ? ' <span class="muted">' + e(x.auto) + '</span>' : '') + '</td><td>'
-          + (x.pos === 1 ? '–' : '+' + x.rueck.toFixed(2).replace('.', dez) + ' ' + e(t('Rd.'))) + '</td></tr>';
+          + (x.pos === 1 ? '–' : '+' + x.rueck.toFixed(2).replace('.', dez) + ' ' + e(t('Rd.'))) + '</td>' + (mitBox ? '<td>' + (x.box || 0) + '</td>' : '') + '</tr>';
       });
       h += '</table>';
     }
@@ -6678,7 +6981,7 @@
         // Neigung 1x: "Neigung sichtbar" gilt nur fuer das eigene Auto (v1.2.32 GEMELDET: "sollte auf
         // Stufe 1 sein"). Bremslicht, wenn das Fahrzeugmodell des NPC bremst.
         vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge);
+          !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
       }
     }
     vfUltraFxMalen(gl, pv, blick, auge);   // v1.7.26: Funken, Gischt, Glut
@@ -6913,7 +7216,7 @@
         for (const npc of (VF.npcs || [])) {
           if (!npc.modell || npc.koAus || npc.derbyAus) continue;
           vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
-            !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge);
+            !!(npc.motor && npc.motor.outputs && npc.motor.outputs.lights && npc.motor.outputs.lights.brake), VF_NPC_NEIGUNG, 0, auge, undefined, vfNpcBoxAnim(npc));
         }
       }
     } finally {
@@ -7921,6 +8224,9 @@
         if (vfPflichtGilt()) modusTxt += ' · ' + t('Box') + ' ' + Math.min(VF.boxDurch || 0, vfPflichtBox()) + '/' + vfPflichtBox();
       }
     }
+    // v1.7.NPCBOX: "BOX"-Marke fuer NPCs in der Boxengasse (mit Restzeit im Stand).
+    const npcBox = vfNpcBoxText();
+    if (npcBox) modusTxt += (modusTxt ? ' · ' : '') + npcBox;
     txt(u.modus, 'm', modusTxt);
     if (u.abseits.hidden === VF.abseits) u.abseits.hidden = !VF.abseits;
     const frei = vfKameraGedreht();
@@ -8974,6 +9280,11 @@
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
     ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke']],
     ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
+  // v1.7.NPCBOX BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
+  // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
+  // Anzahl bleibt zusaetzlich in der Garage (v1.7.78 BESTELLT: NPC-Zahl in die Garage).
+  const VF_OPT_NPC_GRUPPEN = [['Gegner', ['NPCs', 'NPC-Stärke', 'Drivatare']], ['Boxenstopps', ['NPC-Boxenstopps']]];
+  const VF_OPT_NPC = VF_OPT_NPC_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_STRECKE = VF_OPT_STRECKE_GRUPPEN.flatMap((g) => g[1]);
@@ -9005,7 +9316,7 @@
     host.innerHTML = '';
     // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung. v1.7.93: zu Strecke und Umgebung und zu Grafik.
     if (key === 'opt-virtuell') {
-      for (const [ziel, name] of [['opt-vstrecke', 'Strecke und Umgebung'], ['opt-vdarstellung', 'Grafik']]) {
+      for (const [ziel, name] of [['opt-vstrecke', 'Strecke und Umgebung'], ['opt-vdarstellung', 'Grafik'], ['opt-vnpc', 'Virtuelle NPCs']]) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'vf-opt-weiter';
@@ -9015,7 +9326,8 @@
         host.appendChild(b);
       }
     }
-    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : key === 'opt-vstrecke' ? VF_OPT_STRECKE_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
+    const gruppen = key === 'opt-heli' ? [['', VF_OPT_HELI]] : key === 'opt-vdarstellung' ? VF_OPT_DARSTELLUNG_GRUPPEN : key === 'opt-vstrecke' ? VF_OPT_STRECKE_GRUPPEN
+      : key === 'opt-vnpc' ? VF_OPT_NPC_GRUPPEN : VF_OPT_FAHRT_GRUPPEN;
     for (const [kopf, liste] of gruppen) {
       const zeilen = vfZeilenWahl(tmp, liste).sort((a, b) => liste.map((x) => t(x)).indexOf(vfZeileTitel(a)) - liste.map((x) => t(x)).indexOf(vfZeileTitel(b)));
       if (!zeilen.length) continue;
@@ -9029,6 +9341,7 @@
     else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
     else if (vfOptionenSeiteOffen('opt-vstrecke')) vfOptionenSeite('opt-vstrecke');
     else if (vfOptionenSeiteOffen('opt-heli')) vfOptionenSeite('opt-heli');
+    else if (vfOptionenSeiteOffen('opt-vnpc')) vfOptionenSeite('opt-vnpc');
     else if (vfGarageSeiteOffen()) vfGarageSeite();
     else renderGarage();
   }
@@ -9044,8 +9357,22 @@
     // v1.6.41: Einstellungen der Fahrt und des Hubschraubers stehen in den Optionen (Kacheln Virtuell und RC Heli).
     // v1.7.78 BESTELLT: "Bestzeiten aus der virtuellen Garage rausnehmen, dafuer NPC-Zahl und Tageszeit und Wetter einfuegen" -
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
-    const auchGarage = ['Tageszeit', 'Himmel'];
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
+    // v1.7.NPCBOX: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
+    // darunter ein Knopf zur NPC-Seite.
+    const auchGarage = ['Tageszeit', 'Himmel', 'NPCs'];
+    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
+    {
+      const npcZ = vfZeilenWahl(host, ['NPCs'])[0];
+      if (npcZ) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-opt-weiter';
+        b.dataset.ziel = 'opt-vnpc';
+        b.textContent = t('Virtuelle NPCs') + ' ▸';
+        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vnpc'); else if (typeof showSubpage === 'function') showSubpage('opt-vnpc'); });
+        npcZ.after(b);
+      }
+    }
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -9391,6 +9718,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
       z.dataset.feld = 'npc-drivatar';
+      rechts.appendChild(z);
+    }
+    // v1.7.NPCBOX: Boxenstopps der virtuellen NPCs (ab Werk an).
+    {
+      const an = vfNpcBoxAn();
+      const w = () => { try { localStorage.setItem(VF_NPC_BOX_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('NPC-Boxenstopps'), an ? t('An') : t('Aus'), w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs verbrauchen Sprit und Reifen wie dein Auto und fahren an die Box, wenn der Tank nicht bis ins Ziel reicht oder die Reifen abgefahren sind (in der letzten Runde nicht mehr). Sie halten in der Boxenbucht, tanken und wechseln die Reifen etwa so schnell wie du und erfüllen auch die Pflicht-Boxendurchfahrt. Ist Spritverbrauch oder Reifenverschleiß aus, zählt das auch für sie.') + '</small>');
+      z.dataset.feld = 'npc-box';
       rechts.appendChild(z);
     }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
