@@ -927,7 +927,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
     ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit',
-      'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+      'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
   // Letzter Rueckfall, wenn kein Flaechenshader kompiliert: das einfache Eckfarben-Programm (VF.prog)
@@ -2397,10 +2397,10 @@
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.enableVertexAttribArray(P.auv);
     const nmK = F.nm || {};
-    const zeichne = (pu, tx, glanz, bump, nm, ab) => {
+    const zeichne = (pu, tx, glanz, bump, nm, ab, st) => {
       if (!P.einfach) gl.uniform1f(u.glanz, glanz);
       if (P.qual) gl.uniform1f(u.bump, bump);
-      if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0);
+      if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0);
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
@@ -2412,8 +2412,8 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
-    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz);   // v1.7.34: Glanz je Fahrbahnart
-    zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub);   // v1.7.34: Glanz je Fahrbahnart
+    zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
       gl.depthMask(!!VF.zielFb);   // Fotolook (60l): Tiefe auch fuer den Boden
@@ -4877,13 +4877,13 @@
         // v1.5.157: Lack glaenzender. Der Hauptglanz wird enger (45 statt 24) und heller; der Klarlack
         // bekommt einen engen, kräftigeren Glanzpunkt statt der breiten Streuung (Exponent 6), und klar
         // steigt (0.3 -> 0.5), damit die Karosserie mehr Umgebung spiegelt ("nasser" Lack, v.a. Quality).
-        + ' c += vec3(pow(rv, 45.0) * 0.72 * licht + sheen * licht);'
-        + ' c += vec3(0.06, 0.07, 0.08) * klar * pow(rv, 45.0) * 1.6;'
-        + ' vec3 Rv = reflect(-V, N); vec3 env = pow(mix(horizont, zenit, clamp(Rv.y * 1.5 + 0.1, 0.0, 1.0)), vec3(2.2));'
-        // v1.5.94 (G2): der echte Himmel (Wolken, Sonne, Boden) aus der Umgebungskarte, leicht unscharf.
-        + (ULT ? ' if (umwAn > 0.5) env = umwLin(textureCube(umw, Rv, umwSchaerfe).rgb) * 1.15;'
-               : ' if (umwAn > 0.5) env = pow(textureCube(umw, Rv, 1.5).rgb, vec3(2.2)) * 1.15;')
-        + ' c += env * klar * (1.0 - 0.5 * lack) * (0.05 + 0.6 * pow(1.0 - max(dot(N, V), 0.0), 5.0)) * 0.9 * (1.0 + 1.3 * nass);'
+        + (ULT ? VF_ULTRA_AUTO_PLASTIK   // v1.7.119: Kunststoff wie die echten Autos (60m-material.js)
+               : ' c += vec3(pow(rv, 45.0) * 0.72 * licht + sheen * licht);'
+               + ' c += vec3(0.06, 0.07, 0.08) * klar * pow(rv, 45.0) * 1.6;'
+               + ' vec3 Rv = reflect(-V, N); vec3 env = pow(mix(horizont, zenit, clamp(Rv.y * 1.5 + 0.1, 0.0, 1.0)), vec3(2.2));'
+               // v1.5.94 (G2): der echte Himmel (Wolken, Sonne, Boden) aus der Umgebungskarte, leicht unscharf.
+               + ' if (umwAn > 0.5) env = pow(textureCube(umw, Rv, 1.5).rgb, vec3(2.2)) * 1.15;'
+               + ' c += env * klar * (1.0 - 0.5 * lack) * (0.05 + 0.6 * pow(1.0 - max(dot(N, V), 0.0), 5.0)) * 0.9 * (1.0 + 1.3 * nass);')
         + ' c += vec3(pow(1.0 - max(dot(N, V), 0.0), 5.0) * glas * 0.9);'
         // v1.7.30 BESTELLT: "make the car windows more shiny". Scheiben spiegeln jetzt Himmel und Umgebung (Umgebungskarte,
         // vorher nur ueber klar = 0 abgeschaltet) und haben einen scharfen Sonnenpunkt.
@@ -4916,7 +4916,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
     ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass',
-      'fzM', 'fzT', 'fzN', 'fzHH', 'fzAnz', 'fzFarbe', 'ueberK', 'umwSchaerfe'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+      'fzM', 'fzT', 'fzN', 'fzHH', 'fzAnz', 'fzFarbe', 'ueberK', 'umwSchaerfe', 'boxMin', 'boxMax', 'umwOrt', 'boxAn'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     // Feste Zwischenspeicher fuer die Matrizen je Teil (keine Float32Array je Teil und Bild).
     return { p, u, qual: !!qual, ultra: ULT, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16),
              ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv') };
@@ -6446,6 +6446,7 @@
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
     if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
     vfUltraSpurenSchritt();   // v1.7.17
+    vfBahnStaubSchritt(dt);   // v1.7.119: Staub auf der Bahn (nur Optik)
     const physMs = performance.now() - tPhys0;
     const lenk = VF.lenkIst;
     // Geist: jede Runde wird von Linie zu Linie aufgezeichnet; die beste faehrt als Kopie mit (vfGeistRunde).
@@ -8994,7 +8995,7 @@
     VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false;
     VF.physRest = 0;                     // v1.5.96 (V1)
     VF.lhV = 0;                          // v1.5.101 (H1)
-    VF.bloom = null; VF.bloomKaputt = false; VF.foto = undefined; VF.fotoKaputt = false;   // v1.7.116: Fotolook je Fahrt neu versuchen
+    VF.bloom = null; VF.bloomKaputt = false; VF.foto = undefined; VF.fotoKaputt = false; VF.bahnStaub = null;   // v1.7.116: Fotolook je Fahrt neu versuchen
     // v1.3.113 Quality: echte Schattenkarte (Depth-Textur) aus Richtung der Sonne. Ohne die
     // Erweiterung bleibt der weiche Blob-Schatten (M.schatten).
     VF.schatte = null; VF.schatteProg = null;

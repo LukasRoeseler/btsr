@@ -825,6 +825,21 @@
         .concat([[t('Abbrechen'), null]]), true, vorschau);
   }
   // Eine Zeile der Liste fuer eine Community Challenge.
+  // v1.7.119: Streckenbildchen der Liste je Code merken. Jedes Neuzeichnen (Filter, Sortierung, Abrufe) baute sonst alle
+  // Bilder neu - der groesste Teil der Zeichenzeit.
+  const commMiniCache = new Map();
+  function commMiniHtml(code) {
+    code = String(code || '');
+    if (commMiniCache.has(code)) return commMiniCache.get(code);
+    let html = '';
+    try {
+      const p = codeToTrack(code);
+      if (p) { const merk = trackRotationDeg; trackRotationDeg = 0; try { html = renderTrackPreview(p.tiles, null, {}).html; } finally { trackRotationDeg = merk; } }
+    } catch (e) { /* ohne Bild */ }
+    if (commMiniCache.size > 300) commMiniCache.clear();
+    commMiniCache.set(code, html);
+    return html;
+  }
   function communityZeile(tr, data) {
     const row = document.createElement('div');
     row.className = 'community-zeile';
@@ -840,10 +855,7 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    try {
-      const p = codeToTrack(tr.code);
-      if (p) { const merk = trackRotationDeg; trackRotationDeg = 0; try { mini.innerHTML = renderTrackPreview(p.tiles, null, {}).html; } finally { trackRotationDeg = merk; } }
-    } catch (e) { /* ohne Bild */ }
+    mini.innerHTML = commMiniHtml(tr.code);
     auf.appendChild(mini);
     const links = document.createElement('div');
     links.className = 'community-text';
@@ -900,15 +912,30 @@
     const r = liste.map((e, i) => [e, i, wert(e)]).sort((a, b) => (commSortAuf ? a[2] - b[2] : b[2] - a[2]) || (a[1] - b[1]));
     return r.map((x) => x[0]);
   }
+  // v1.7.119 BESTELLT: "the challenges menu makes my screen get stuck. Just let me click on the 'Alle anzeigen' and then
+  // show a loading animation until the times are there but do not make the entire app crash."
+  // URSACHE (gemessen): im Modus Virtuell fragte die Liste nach dem Alter der ECHTEN Streckenliste (skOnline.listeAt),
+  // skListeHolen fand die virtuelle Liste frisch und antwortete sofort, und das .then zeichnete die offene Liste neu -
+  // die wieder fragte. Eine Mikrotask-Schleife ohne Ende: nichts wurde mehr gemalt, der Speicher wuchs bis zum Absturz.
+  // Dasselbe ohne Netz (waehrend eines Rennens). Jetzt: neu gezeichnet wird nur nach einem Abruf, der wirklich lief, das
+  // Alter zaehlt je Modus, und solange ein Abruf laeuft, steht in der Liste die Ladeanimation.
+  function commListeVeraltet() {
+    const virt = typeof skVirtuellAn === 'function' && skVirtuellAn();
+    return Date.now() - ((virt ? skOnline.listeVAt : skOnline.listeAt) || 0) > SK_LISTE_MS;
+  }
+  function commNachAbruf() { const sp = $('sub-ch-community'); if (sp && sp.classList.contains('on')) communityZeichnen(); }
   function communityZeichnen() {
     const bereich = $('community-bereich');
     if (!bereich) return;
-    // Online-Listen im Hintergrund holen; sobald sie da sind, noch einmal zeichnen.
+    // Online-Listen im Hintergrund holen; sobald sie da sind, noch einmal zeichnen (communityHolen zeichnet die offene
+    // Liste am Ende selbst neu).
     if (communityUrl() && (!communityOnline || Date.now() - communityOnlineAt > 120000) && !communityHolt) {
-      communityHolen(false).then((j) => { if (j) communityAbgleichen(); communityZeichnen(); });
+      const pr = communityHolen(false);
+      if (communityHolt) ladeAnzeigeMit('ch-community', pr.then((j) => { if (j) communityAbgleichen(); }));
     }
-    if (typeof skListeHolen === 'function' && skUrl() && !skOnline.listeLaedt && Date.now() - skOnline.listeAt > SK_LISTE_MS) {
-      skListeHolen(false).then(() => { const sp = $('sub-ch-community'); if (sp && sp.classList.contains('on')) communityZeichnen(); });
+    if (typeof skListeHolen === 'function' && skUrl() && !skOnline.listeLaedt && commListeVeraltet()) {
+      const pr = skListeHolen(false);
+      if (skOnline.listeLaedt) ladeAnzeigeMit('ch-strecken', pr).then(commNachAbruf, commNachAbruf);
     }
     const data = communitySicht();
     bereich.innerHTML = '';
@@ -930,6 +957,15 @@
       st2.setAttribute('data-i18n-skip', '');
       st2.textContent = skListeStatus();
       bereich.appendChild(st2);
+    }
+    // v1.7.119: solange Listen oder Zeiten unterwegs sind, die drehende Ladeanimation (CSS, kostet den Hauptfaden nichts).
+    if (communityHolt || (typeof skOnline !== 'undefined' && skOnline.listeLaedt)) {
+      const la = document.createElement('div');
+      la.className = 'comm-lade';
+      la.setAttribute('role', 'status');
+      la.setAttribute('data-i18n-skip', '');
+      la.innerHTML = ladeAnimationHtml(t('Lade die gemeinsame Liste …'));
+      bereich.appendChild(la);
     }
     // Filter-Chips (dieselbe Gestalt wie die Fahrgefuehl-Auswahl der Streckenansicht).
     const chips = document.createElement('div');

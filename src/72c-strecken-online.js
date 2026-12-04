@@ -650,10 +650,8 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    try {
-      const p = codeToTrack(s.strecke);
-      if (p) { const merk = trackRotationDeg; trackRotationDeg = 0; try { mini.innerHTML = renderTrackPreview(p.tiles, null, {}).html; } finally { trackRotationDeg = merk; } }
-    } catch (e) { /* ohne Bild */ }
+    // v1.7.119: virtuelle Strecken (Schluessel <code>|v) bekommen ihr Bild auch (der Zusatz stoerte codeToTrack).
+    mini.innerHTML = commMiniHtml(skCodeTeil(s.strecke));
     auf.appendChild(mini);
     const tx = document.createElement('div');
     tx.className = 'community-text';

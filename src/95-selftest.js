@@ -16706,6 +16706,74 @@
     finally { VF.ultra = alt.ultra; VF.ultraShaderKaputt = alt.fk; VF.ultraAutoKaputt = alt.ak; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+  // v1.7.119 BESTELLT: "reduce the dirt on the track or make it become more over time (should mainly be dust and there
+  // could be a racing line where there is no dust; no effect on driving, just cosmetic)". Prueft: Staub waechst mit der
+  // Fahrzeit, Autos wischen eine Spur in Wagenbreite (daneben bleibt Staub), gewischte Stellen stauben wieder ein,
+  // weniger Koerner auf der Bahn, die Physik liest den Staub nicht.
+  stAdd('Virtuell v1.7.119: Staub auf der Bahn (waechst mit der Zeit, Ideallinie frei gewischt, nur Optik)', () => {
+    const f = [];
+    const alt = { pts: VF.pts, staub: VF.bahnStaub, ultra: VF.ultra, wache: VF.wache, ar: VF.ar, marker: VF.marker, hub: VF.hubschrauber, npcs: VF.npcs, x: VF.x, y: VF.y };
+    try {
+      const cm = TRACK_UNITS_PER_CM;
+      VF.pts = [{ x: 0, y: 0 }, { x: 300 * cm, y: 0 }, { x: 300 * cm, y: 150 * cm }, { x: 0, y: 150 * cm }];
+      VF.ultra = true; VF.wache = null; VF.ar = false; VF.marker = false; VF.hubschrauber = false; VF.npcs = [];
+      VF.bahnStaub = null; VF.x = 20 * cm; VF.y = 75 * cm;
+      vfBahnStaubSchritt(0.016);
+      const S = VF.bahnStaub;
+      if (!S) { f.push('kein Staubgitter'); return { ok: false, mass: f.join(' | ') }; }
+      const m0 = vfBahnStaubMenge();
+      if (Math.abs(m0 - VF_BSTAUB_START) > 0.01) f.push('Anfang ' + m0.toFixed(2));
+      // Geradeaus fahren: 2 m in kleinen Schritten.
+      for (let k = 0; k < 200; k++) { VF.x += 1 * cm; vfBahnStaubSchritt(0.016); }
+      const N = VF_BSTAUB_N, zelle = (x, y) => S.d[Math.floor((y - S.z0) * S.sz * N) * N + Math.floor((x - S.x0) * S.sx * N)];
+      const mitte = zelle(120 * cm, 75 * cm), neben = zelle(120 * cm, 75 * cm + VF_AUTO.B * 2), davor = zelle(250 * cm, 75 * cm);
+      if (!(mitte >= 40)) f.push('Spur nicht gewischt (' + mitte + ')');
+      if (neben !== 0) f.push('neben der Spur gewischt (' + neben + ')');
+      if (davor !== 0) f.push('vor dem Auto gewischt (' + davor + ')');
+      // Sprung (Neustart, Box) wischt nicht.
+      const vorher = S.d.reduce((a, b) => a + b, 0);
+      VF.x = 20 * cm; VF.y = 20 * cm; vfBahnStaubSchritt(0.016);
+      if (S.d.reduce((a, b) => a + b, 0) !== vorher) f.push('Sprung hat gewischt');
+      // Mit der Zeit mehr Staub, gewischte Stellen stauben wieder ein.
+      S.zeit = VF_BSTAUB_VOLL_S;
+      if (Math.abs(vfBahnStaubMenge() - 1) > 0.001) f.push('volle Menge ' + vfBahnStaubMenge());
+      S.zurueck = VF_BSTAUB_ZURUECK_S; vfBahnStaubSchritt(0.016);
+      if (zelle(120 * cm, 75 * cm) !== mitte - 1) f.push('stauben nicht wieder ein (' + mitte + ' -> ' + zelle(120 * cm, 75 * cm) + ')');
+      // Weniger Koerner, Staubanteil je Flaeche, nur Optik.
+      if (!(VF_MATERIAL.bahn.abnutz <= 0.3 && VF_MATERIAL.bahn.staub === 1 && VF_MATERIAL.boden.staub === undefined)) f.push('Material');
+      if (/staub/i.test(vfFahrPhysik.toString())) f.push('Physik liest den Staub');
+      if (vfUltraFlaecheGlsl('vec3(0.0)').indexOf('staubTx') < 0) f.push('Shader ohne Staub');
+      // Ohne Ultra kein Gitter.
+      VF.bahnStaub = null; VF.ultra = false; vfBahnStaubSchritt(0.016);
+      if (VF.bahnStaub) f.push('Gitter ohne Ultra');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, { pts: alt.pts, bahnStaub: alt.staub, ultra: alt.ultra, wache: alt.wache, ar: alt.ar, marker: alt.marker, hubschrauber: alt.hub, npcs: alt.npcs, x: alt.x, y: alt.y }); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'waechst ' + VF_BSTAUB_START + ' -> 1, Spur gewischt, daneben Staub, Sprung ohne Wischen, staubt wieder ein, Physik ohne Staub' };
+  });
+  // v1.7.119 BESTELLT: "Reflective mat looks good. Now also get that plastic look on the cars." Ultra-Autoprogramm mit
+  // Kunststoffschicht (Fresnel, Zimmerkasten wie die Matte, helle Fenster), nur auf Karosserieteilen (klar 0,5).
+  stAdd('Virtuell v1.7.119: Kunststoff-Look der Autos in Ultra (Fresnel, Zimmer in der Spiegelung, nur Karosserie)', () => {
+    const f = [];
+    const alt = { ultra: VF.ultra, ak: VF.ultraAutoKaputt };
+    try {
+      const g = VF_ULTRA_AUTO_PLASTIK;
+      if (g.indexOf('pow(1.0 - NV, 5.0)') < 0) f.push('kein Fresnel');
+      if (g.indexOf('boxMax - vwq') < 0) f.push('keine Kasten-Projektion');
+      if (g.indexOf('smoothstep(0.3, 0.5, klar)') < 0) f.push('Schicht nicht auf Karosserie begrenzt');
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
+      const gl = cv.getContext('webgl');
+      if (gl && gl.getExtension('OES_standard_derivatives')) {
+        VF.ultra = true; VF.ultraAutoKaputt = false;
+        const pt = vfProgrammTex(gl, true, true), pq = vfProgrammTex(gl, true, false);
+        if (!pt.ultra || !pt.u.boxMin || !pt.u.boxAn || !pt.u.umwOrt) f.push('Uniforms fehlen');
+        if (pq.u.boxAn) f.push('Quality mit Kunststoffschicht');
+        const ex = gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+      }
+      if (vfUltraAutoSetzen.toString().indexOf('u.boxAn') < 0) f.push('Kasten wird nicht gesetzt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.ultra = alt.ultra; VF.ultraAutoKaputt = alt.ak; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Fresnel, Zimmerkasten, nur Karosserie, kompiliert' };
+  });
   // v1.7.116 (Leistung, Fehler aus der Durchsicht): keine synchronen GL-Abfragen je Bild, Reifenspuren nur neu hochladen,
   // NPC-Boxenschalter nach dem Rennmodus, Fotolook je Fahrt neu, Automasse je Fahrt zurueck.
   stAdd('Virtuell v1.7.116: Leistung und Fehler (keine GL-Abfrage je Bild, Spuren-Upload, NPC-Box im Derby, Masse je Fahrt)', () => {
@@ -33333,6 +33401,76 @@
       stChuZurueck(m);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'beide Listen beim Tab-Klick, Ladeanzeige unten links mit Text, gecacht, nicht im Rennen' };
+  });
+  // v1.7.119 BESTELLT: "the challenges menu makes my screen get stuck. Just let me click on the 'Alle anzeigen' and then
+  // show a loading animation until the times are there but do not make the entire app crash." Im Modus Virtuell lief die
+  // offene Liste in eine Neuzeichnen-Schleife (Alter der echten Liste gefragt). Prueft: Klick ohne Schleife (gezaehlte
+  // Abrufe und Zeichnungen), Ladeanimation solange ein Abruf laeuft, danach Zeilen; dasselbe ohne Netz (Rennen).
+  stAdd('Challenges v1.7.119: Alle anzeigen im Modus Virtuell ohne Endlosschleife, Ladeanimation bis die Zeiten da sind', async () => {
+    const f = [];
+    const m = stChuMerken();
+    const raus = [];
+    const alt = { modus: localStorage.getItem(FAHR_MODUS_STORE), lv: skOnline.listeV, lvAt: skOnline.listeVAt, lvF: skOnline.listeVFehler };
+    try {
+      const d = stChuDaten();
+      const urls = [];
+      window.fetch = (u) => {
+        urls.push(String(u));
+        const s = String(u);
+        const j = s.indexOf('community=1') >= 0 ? d.community : s.indexOf('vstrecken=1') >= 0 ? d.strecken : s.indexOf('strecken=1') >= 0 ? d.strecken : { ok: false };
+        return new Promise((ok) => raus.push(() => ok({ json: () => Promise.resolve(j) })));
+      };
+      const o = chOnline(); o.url = 'https://example.invalid/exec'; chSchreiben(CH_ONLINE_STORE, o);
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      raceState = 'idle';
+      // Der Fall aus dem Fehler: virtuelle Liste frisch, echte Liste alt.
+      communityOnline = d.community; communityOnlineAt = Date.now(); communityHolt = false;
+      skOnline.liste = null; skOnline.listeAt = 0; skOnline.listeLaedt = false;
+      skOnline.listeV = []; skOnline.listeVAt = Date.now();
+      if (commListeVeraltet()) f.push('virtuelle Liste gilt als alt');
+      showTab('challenges');
+      showSubpage('ch-community');
+      const bereich = $('community-bereich');
+      let malen = 0;
+      const mo = new MutationObserver(() => { malen++; });
+      mo.observe(bereich, { childList: true });
+      for (let i = 0; i < 20; i++) await new Promise((ok) => setTimeout(ok, 0));
+      mo.disconnect();
+      if (malen > 6) f.push('Liste zeichnet sich ohne Ende neu (' + malen + ' Mal in 20 Takten)');
+      if (urls.length) f.push('Abruf trotz frischer Liste: ' + urls.join(', '));
+      // Alte virtuelle Liste: ein Abruf, Ladeanimation bis zur Antwort, danach Zeilen und keine Animation.
+      skOnline.listeVAt = 0;
+      showSubpage('ch-community');
+      if (urls.filter((u) => u.indexOf('vstrecken=1') >= 0).length !== 1) f.push('Abrufe: ' + JSON.stringify(urls));
+      if (!bereich.querySelector('.comm-lade .lade-dreh svg')) f.push('keine Ladeanimation waehrend des Abrufs');
+      raus.splice(0).forEach((x) => x());
+      for (let i = 0; i < 10; i++) await new Promise((ok) => setTimeout(ok, 0));
+      if (bereich.querySelector('.comm-lade')) f.push('Ladeanimation bleibt stehen');
+      if (!bereich.querySelector('.community-liste .community-zeile')) f.push('keine Zeilen nach dem Laden');
+      const n = urls.length;
+      for (let i = 0; i < 10; i++) await new Promise((ok) => setTimeout(ok, 0));
+      if (urls.length !== n) f.push('weitere Abrufe nach dem Laden');
+      // Ohne Netz (Rennen): keine Schleife, kein Abruf.
+      skOnline.listeVAt = 0; raceState = 'racing';
+      malen = 0; mo.observe(bereich, { childList: true });
+      communityZeichnen();
+      for (let i = 0; i < 20; i++) await new Promise((ok) => setTimeout(ok, 0));
+      mo.disconnect();
+      if (malen > 6) f.push('Schleife ohne Netz (' + malen + ')');
+      if (urls.length !== n) f.push('Abruf im Rennen');
+      raceState = 'idle';
+      // Bildchen der Liste: virtuelle Strecken (<code>|v) haben eines.
+      const code = d.strecken.strecken && d.strecken.strecken[0] && d.strecken.strecken[0].strecke;
+      if (code && !commMiniHtml(skCodeTeil(code + '|v'))) f.push('kein Bild fuer virtuelle Strecke');
+    } finally {
+      raus.splice(0).forEach((x) => x());
+      if (alt.modus === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, alt.modus);
+      skOnline.listeV = alt.lv; skOnline.listeVAt = alt.lvAt; skOnline.listeVFehler = alt.lvF;
+      raceState = 'idle';
+      showSubpage('');
+      stChuZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'keine Schleife, ein Abruf, Ladeanimation bis zur Antwort, Zeilen danach, ohne Netz ruhig' };
   });
 
   // ---- SEKTOREN DER STRECKE (v1.3.81, WIP) ------------------------------------------------
