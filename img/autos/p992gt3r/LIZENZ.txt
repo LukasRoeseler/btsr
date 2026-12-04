@@ -10,3 +10,5 @@ Anzeigen, unscharfe Felge, Bremsen und Bremsscheiben weggelassen, je Achse ein R
 vorn/hinten getrennt, Schattenfleck (shadow.png) und Vorschaubild (vorschau.png) neu gezeichnet. Die Fahrdaten in
 auto.json (physik) sind geschaetzt (WIP) und nicht Teil des Modells. Marken und Logos auf der Lackierung gehoeren
 ihren Inhabern.
+Seit 1.7.97: Lackierung "Orange / Grau" (p992gt3r_livree_loewe.jpg, BESTELLT mit Foto des Porsche 911 GT3 R #24,
+"without brand names"), mit tools/p992_livree.py gemalt, ohne Schriftzuege, Nummern und Team-Logos.

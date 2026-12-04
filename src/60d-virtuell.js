@@ -2857,7 +2857,8 @@
     cavallo360: [['bee', 'Bee'], ['tsubashi', 'Tsubashi']],
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
     // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
-    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot']],
+    // v1.7.97 BESTELLT (Foto Porsche #24): "create this livery for the porsche without brand names" - Orange / Grau.
+    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot'], ['loewe', 'Orange / Grau']],
     // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
     // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
     mustanggt3: [['indigo', 'Indigo']],

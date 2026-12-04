@@ -39,8 +39,14 @@ FARBEN = {
     'blau': {'wagen': (28, 112, 214), 'streifen': (22, 22, 24), 'doppelt': True},
     # v1.7.10 GEMELDET: "the white car should have a red not silver top and black stripe. One stripe only, not two."
     'weiss': {'wagen': (236, 236, 233), 'oben': (214, 44, 28), 'streifen': (22, 22, 24), 'doppelt': False},
+    # v1.7.97: grau/orange mit schwarzer Maehne (farbe_loewe)
+    'loewe': {'wagen': (226, 226, 229)},
 }
 SILBER = (176, 179, 184)
+GRAU = np.array([226, 226, 229]); ORANGE = np.array([232, 62, 40]); SCHWARZ = np.array([20, 20, 22])
+STAUB = np.array([150, 150, 156])
+
+
 
 
 def lade(name):
@@ -79,6 +85,43 @@ def dreiecke(meta, daten):
     return np.concatenate(out)
 
 
+def farbe_loewe(pos, nrm):
+    """v1.7.97 BESTELLT mit Foto (Porsche 911 GT3 R #24): "create this livery for the porsche without brand names".
+    Grau mit orangeroter Front (Stossfaenger, Kotfluegel unter den Scheinwerfern, Haubenspitze) und orangerotem Heck,
+    schwarze Maehne als Spiralbogen um die Hinterraeder, schwarze Kratzer auf dem Dach, kleine graue Pfeilspitzen;
+    ohne Schriftzuege, Nummern und Team-Logos."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    ax = np.abs(x)
+    nx, ny, nz = nrm[:, 0], nrm[:, 1], nrm[:, 2]
+    c = np.empty((len(x), 3), np.float32); c[:] = GRAU
+    # Vorn orange: Stossfaenger und Kotfluegel unter dem Scheinwerfer, hinten schraeg bis an die Tuer; Haubenspitze.
+    vorn = ((z > 0.8 + (y - 0.3) * 0.7) & (y < 0.56 + np.clip(1.95 - z, 0, None) * 0.32)) | ((z > 2.0) & (y < 0.78) & (ax < 0.55))
+    # Hinten orange: Heckschuerze, hinterer Kotfluegel oben am Fluegel, Heckdeckel; Grenze schraeg.
+    hinten = z < -1.62 + (y - 0.35) * 0.9
+    c[vorn | hinten] = ORANGE
+    # Schwarze Maehne: Spiralbogen um das Hinterrad (Pinselstriche), vorn oben dichter.
+    seite = (ax > 0.65) & (np.abs(nx) > 0.35)
+    dz, dy = z + 1.15, y - 0.36
+    r = np.hypot(dz, dy); w = np.arctan2(dy, dz)          # w: 0 = nach vorn, pi/2 = nach oben
+    bogen = (r > 0.42) & (r < 0.95) & (w > 0.15) & (w < 2.4)
+    spur = np.mod(r / 0.105 + 0.55 * w, 1.0)
+    dick = 0.40 + 0.25 * np.clip(1.0 - np.abs(w - 1.1) / 1.2, 0, 1)
+    c[seite & bogen & (spur < dick) & ~hinten] = SCHWARZ
+    # Dach: drei schwarze Kratzer schraeg ueber die hintere Haelfte, dazu ein schwarzer Bogen vorn am Heck.
+    dach = (y > 1.0) & (ny > 0.6)
+    k = np.mod((z + 0.6 * x) / 0.22, 1.0)
+    c[dach & (z < -0.05) & (z > -0.75) & (ax < 0.45) & (k < 0.3)] = SCHWARZ
+    # Kleine graue Pfeilspitzen verstreut auf dem Grau (wie Funken).
+    zell = np.floor(z / 0.18) * 31 + np.floor(y / 0.18) * 17 + np.floor(x / 0.18) * 7
+    zuf = np.mod(np.sin(zell) * 43758.5453, 1.0)
+    lz = np.mod(z / 0.18, 1.0) - 0.5; ly = np.mod(y / 0.18, 1.0) - 0.5; lx = np.mod(x / 0.18, 1.0) - 0.5
+    pfeil = (zuf < 0.18) & (np.abs(lz + 0.6 * np.abs(ly + lx)) < 0.05) & (np.abs(ly + lx) < 0.22)
+    grau = np.all(c == GRAU, axis=1)
+    c[grau & pfeil] = STAUB
+    return c.astype(np.uint8)
+
+
+
 def farbe_fuer(pos, nrm, art):
     """pos, nrm: (k,3). Liefert (k,3) uint8.
 
@@ -91,6 +134,8 @@ def farbe_fuer(pos, nrm, art):
       - Heckdeckel unter dem Fluegel (z -2,0 .. -1,15, y > 0,78), alle Varianten. GEMELDET: "Hinten unter dem Spoiler
         sollte ein Teil farbig sein (also rot beim weissen zB)". Nicht der Stossfaenger.
     """
+    if art == 'loewe':
+        return farbe_loewe(pos, nrm)
     F = FARBEN[art]
     x, y, z, ny = pos[:, 0], pos[:, 1], pos[:, 2], nrm[:, 1]
     ax = np.abs(x)
@@ -151,7 +196,8 @@ def main():
             print('auto_perf.bin: v der Karosserie nach 0..1 verschoben')
     D = dreiecke(meta, daten)
     print(len(D), 'Dreiecke')
-    for art, datei in (('schwarz', 'p992gt3r_ext_carpaint_inst.jpg'), ('rot', 'p992gt3r_livree_rot.jpg'), ('blau', 'p992gt3r_livree_blau.jpg'), ('weiss', 'p992gt3r_livree_weiss.jpg')):
+    for art, datei in (('schwarz', 'p992gt3r_ext_carpaint_inst.jpg'), ('rot', 'p992gt3r_livree_rot.jpg'), ('blau', 'p992gt3r_livree_blau.jpg'), ('weiss', 'p992gt3r_livree_weiss.jpg'),
+                      ('loewe', 'p992gt3r_livree_loewe.jpg')):
         malen(D, art).save(os.path.join(ORDNER, datei), quality=90)
         print(art, '->', datei)
     # v1.7.13 GEMELDET: "There is always the black grounding underneath them" - eine Lackfarbe faerbte die schwarze
@@ -161,8 +207,9 @@ def main():
     meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg',
                       'list': [{'id': 'rot', 'name': 'Rot / Silber', 'tex': 'p992gt3r_livree_rot.jpg'},
                                {'id': 'blau', 'name': 'Blau / Silber', 'tex': 'p992gt3r_livree_blau.jpg'},
-                               {'id': 'weiss', 'name': 'Weiß / Rot', 'tex': 'p992gt3r_livree_weiss.jpg'}]}
-    json.dump(meta, open(os.path.join(ORDNER, 'auto.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                               {'id': 'weiss', 'name': 'Weiß / Rot', 'tex': 'p992gt3r_livree_weiss.jpg'},
+                               {'id': 'loewe', 'name': 'Orange / Grau', 'tex': 'p992gt3r_livree_loewe.jpg'}]}
+    json.dump(meta, open(os.path.join(ORDNER, 'auto.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
     print('auto.json: livree eingetragen')
 
 

@@ -14895,7 +14895,8 @@
   stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund, rot, blau, weiss mit rotem Dach)', async () => {
     const f = [];
     const reg = (VF_LIVREES.p992gt3r || []).map(([id]) => id).join(',');
-    if (reg !== 'rot,blau,weiss') f.push('Register: ' + reg);
+    // v1.7.97: dazu Orange / Grau (loewe).
+    if (reg.indexOf('rot,blau,weiss') !== 0) f.push('Register: ' + reg);
     let j = null;
     try { j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
     if (j) {
@@ -16263,6 +16264,32 @@
       try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
+  stAdd('Virtuell v1.7.97: Porsche-Lackierung Orange / Grau (nach Foto, ohne Marken)', async () => {
+    const f = [];
+    if (!(VF_LIVREES.p992gt3r || []).some(([id, n]) => id === 'loewe' && n === 'Orange / Grau')) f.push('nicht registriert');
+    if (!vfLackOptionen('p992gt3r').some((o) => o.livree === 'loewe')) f.push('nicht waehlbar');
+    if (!I18N_EN['Orange / Grau'] || !I18N_ES['Orange / Grau']) f.push('Uebersetzung fehlt');
+    try {
+      const j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json();
+      const li = ((j.livree || {}).list || []).find((x) => x.id === 'loewe');
+      if (!li) f.push('nicht in auto.json');
+      else {
+        const P = await new Promise((ok, nein) => {
+          const im = new Image();
+          im.onload = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); ok(g.getImageData(0, 0, 256, 256).data); };
+          im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
+          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        });
+        const anteil = (fn) => { let n = 0; for (let i = 0; i < P.length; i += 4) if (fn(P[i], P[i + 1], P[i + 2])) n++; return n / (P.length / 4); };
+        const orange = anteil((r, g, b) => r > 190 && g > 35 && g < 110 && b < 80), grau = anteil((r, g, b) => r > 200 && g > 200 && b > 200), schwarz = anteil((r, g, b) => r < 40 && g < 40 && b < 40);
+        if (orange < 0.05) f.push('wenig Orange ' + orange.toFixed(3));
+        if (grau < 0.1) f.push('wenig Grau ' + grau.toFixed(3));
+        if (schwarz < 0.003) f.push('keine schwarze Maehne ' + schwarz.toFixed(4));
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 120)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Orange / Grau registriert, waehlbar, uebersetzt; Textur orange, grau, schwarz' };
   });
 
   stAdd('Virtuell v1.7.95: Staub auf Rasen, Mauern wie an der Rennstrecke (Beton/Leitplanke mit Fangzaun), Helm bei Drivataren, Heli zerbricht beim Crash, Mustang-Lackierung blau/weiss/rot mit schwarzer Front und Indigo', async () => {
