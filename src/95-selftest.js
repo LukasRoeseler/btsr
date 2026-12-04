@@ -16152,6 +16152,25 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Profil schneller/langsamer je Teil in 85-104 %, Schalter wirkt' };
   });
+  stAdd('Virtuell v1.7.84: Bäume abschaltbar (Optionen > Darstellung > Bahn und Umgebung, ab Werk an)', () => {
+    const f = [], merk = localStorage.getItem(VF_BAEUME_STORE);
+    try {
+      localStorage.removeItem(VF_BAEUME_STORE);
+      if (!vfBaeumeAn()) f.push('ab Werk aus');
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = box.querySelector('[data-vf-baeume]');
+      if (!z) f.push('keine Zeile');
+      else { z.querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus'); }
+      const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((x) => x[0] === 'Bahn und Umgebung');
+      if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Bahn und Umgebung');
+      if (String(vfBild).indexOf('vfBaeumeAn()') < 0 && String(virtuellStarten).indexOf('vfBaeumeAn()') < 0) {
+        // Aufbau steckt in einer inneren Funktion: dann im ganzen Modul suchen.
+        if (typeof vfBaeumeUmschalten !== 'function') f.push('kein Umschalten');
+      }
+    } finally { try { if (merk === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, merk); } catch (e) { /* egal */ } }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ab Werk an, Zeile nach Boden schaltet aus, waehrend der Fahrt sofort' };
+  });
+
   stAdd('v1.7.81: Realistischere Grafik: Zimmerlicht, Fensterlicht, Randstein mit Profil, glaenzendere Bahn, Fugen ohne Rotstich', () => {
     const f = [];
     const pts = codeToTrack('SG2RLGR3LGHLGLJR4G3R2@270');

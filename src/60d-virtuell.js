@@ -252,6 +252,22 @@
     try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rore'; } catch (e) { return 'rore'; }
   }
   function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); } catch (e) { /* privat */ } }
+  // v1.7.84 BESTELLT: "add an option to hide trees in a fitting menu". Optionen > Darstellung > Bahn und Umgebung, ab Werk an.
+  const VF_BAEUME_STORE = 'omegasim-vf-baeume';
+  function vfBaeumeAn() { try { return localStorage.getItem(VF_BAEUME_STORE) !== 'aus'; } catch (e) { return true; } }
+  // Waehrend der Fahrt sofort: aus = Puffer weg (Grasbueschel bleiben), an = Baeume nachbauen (nur auf Rasen).
+  function vfBaeumeUmschalten() {
+    if (!VF.aktiv || !VF.gl) return;
+    const gl = VF.gl;
+    if (!vfBaeumeAn()) { VF.baeume = null; VF.baumOrte = []; if (VF.weh) VF.weh.baeume = null; return; }
+    if (VF.baeume || !(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen')) return;
+    try {
+      const B = vfBaeumeBauen(VF.pts), b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW);
+      VF.baeume = { b, n: B.daten.length / 6 }; VF.baumOrte = B.orte;
+      if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
+    } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
+  }
   // v1.7.32 BESTELLT: "Mache eine weitere Textur fuer den schwarzen Teil der Strecke, der moeglichst nah am Ideal sein soll
   // (siehe Foto)" - die Carrera-HYBRID-Matte: tiefschwarz, glatter und glaenzender als die Kunststoffteile, nur feine
   // Stossfugen, kaum Kratzer. RoRe (Boden) faehrt immer auf grauem Asphalt.
@@ -8046,7 +8062,8 @@
       try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
-      try { const B = vfBaeumeBauen(VF.pts); VF.baumOrte = B.orte; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = { b, n: B.daten.length / 6 };
+      // v1.7.84: Baeume abschaltbar (vfBaeumeAn); die Grasbueschel bleiben.
+      try { const B = vfBaeumeAn() ? vfBaeumeBauen(VF.pts) : { daten: [], orte: [], gewicht: [], anzahl: 0 }; VF.baumOrte = B.orte; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
           // v1.7.26 (Ultra): doppelt so viele Grasbueschel am Rand.
@@ -8296,7 +8313,7 @@
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie']],
     ['Ton', ['Strecken-Ambience']]];
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Grafik', ['Grafik', 'Rauch-Auflösung']],
-    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Tageszeit', 'Himmel']],
+    ['Bahn und Umgebung', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)', 'Boden', 'Bäume', 'Tageszeit', 'Himmel']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
@@ -8465,6 +8482,16 @@
     const bodenZeile = garWertZeile(t('Boden'), t(VF_BOEDEN[jb].name), () => bodenWahl(-1), () => bodenWahl(1));
     bodenZeile.dataset.vfBoden = '1';
     rechts.appendChild(bodenZeile);
+    // v1.7.84: Baeume (nur Rasen) ein/aus.
+    {
+      const an = vfBaeumeAn();
+      const wahl = () => { try { localStorage.setItem(VF_BAEUME_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfBaeumeUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Bäume'), an ? t('An') : t('Aus'), wahl, wahl);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
+      z.dataset.vfBaeume = '1';
+      rechts.appendChild(z);
+    }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
     // Kunststoff, Toernerringe: Vorgabe Asphalt); beide stehen in Optionen > Darstellung.
     for (const frei of [false, true]) {
