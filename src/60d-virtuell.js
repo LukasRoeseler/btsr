@@ -2249,7 +2249,7 @@
     // v1.7.26 (Ultra): Spiegelungen mit Boden, Strecke und Baeumen - eine Seite je Bild (vfUltraUmwelt).
     if (vfUltraAn() && !U.ultraKaputt && VF.flaeche) {
       if (!VF.himmelProg) { VF.himmelProg = vfProgrammHimmel(gl); VF.himmel = vfHimmel(gl); }
-      try { if (vfUltraUmwelt(gl, U)) return; } catch (e) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+      try { if (vfUltraUmwelt(gl, U)) return; } catch (e) { U.ultraKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); }
     }
     U.uhr += dt;
     if (U.uhr < VF_UMW.alle) return;
@@ -2393,7 +2393,7 @@
     zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
-      gl.depthMask(false);
+      gl.depthMask(!!VF.zielFb);   // Fotolook (60l): Tiefe auch fuer den Boden
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(2, 16);
       zeichne(F.boden, F.txBoden, F.art.glanz, F.art.art === 'rasen' ? 0 : VF_BUMP_BODEN);   // v1.5: Rasen ohne Relief (Halme waeren helle Striche)
@@ -4744,7 +4744,7 @@
       }
     }
     gl.disableVertexAttribArray(SP.ap);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);   // Fotolook (60l): zurueck in den Szenenpuffer
   }
   // v1.7.32 (Leistung): in Quality zusaetzlich die leichte Fassung (auto.json "perf", wie in Performance) laden - fuer die
   // Schattenkarte und fuer Autos weiter als gut drei Wagenlaengen. Caravelle 1,67 Mio. -> 182 000 Dreiecke, 992 233 000 ->
@@ -6710,11 +6710,28 @@
       } finally { gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); }
       return;
     }
+    // Fotolook (Ultra, 60l-foto.js): Szene in einen eigenen Puffer mit Tiefe, danach Verdeckung, Spiegelung, Linse.
+    if (vfFotoAn()) {
+      const F = vfFotoZiel(gl, w, h);
+      if (F) {
+        VF.zielFb = F.S.fb; VF.fotoKam = null;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb);
+        gl.viewport(0, 0, F.W, F.H);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        try { vfAnsichtMalen(gl, 0, F.W, F.H, true, true, false, true); if (VF.fotoKam) vfFotoMaske(gl, F, VF.fotoKam.pv); }
+        finally { VF.zielFb = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); }
+        vfPassZeit('foto', () => { try { vfFotoNach(gl, F, w, h); } catch (e) { VF.fotoKaputt = true; VF.foto = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Fotolook aus (' + e.message + ').', 'info'); } });
+        if (vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); } });
+        if (VF.fotoKam) vfUltraBlendung(VF.fotoKam.k);
+        try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); }
+        return;
+      }
+    }
     vfAnsichtMalen(gl, 0, w, h, true, true, false);
   }
   // v1.7.24: eine Ansicht (ganzes Bild oder eine Haelfte ab x0): Kamera, Himmel, Schatten, Szene, Regen. voll = ganzes
   // Bild (dann auch Leuchten und Spiegel), erste = erste Ansicht des Bildes (Umgebungskarte), schere = Scissor ist an.
-  function vfAnsichtMalen(gl, x0, w, h, voll, erste, schere) {
+  function vfAnsichtMalen(gl, x0, w, h, voll, erste, schere, foto) {
     let k = vfKamera(VF.dtBild || 0.016);
     // v1.6.44 (gnen54, bb07959): waagerechter Bildwinkel (auto.json "haube": fovH) in den senkrechten fuer das aktuelle
     // Seitenverhaeltnis - so bleibt die Breite des Blicks auf jedem Schirm gleich.
@@ -6728,7 +6745,7 @@
       if (schere) gl.disable(gl.SCISSOR_TEST);
       vfPassZeit('umw', () => {
         try { vfUmweltMalen(gl, VF.dtBild || 0.016); } catch (e) { VF.umw = null; VF.umwKaputt = true; }
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         gl.viewport(x0, 0, w, h);
       });
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
@@ -6763,6 +6780,7 @@
     gl.enable(gl.DEPTH_TEST);
     const blick = vfBlick(k.auge, k.ziel, k.oben || VF_OBEN);
     const pv = vfMal(vfPerspektive(k.fov * Math.PI / 180, w / Math.max(1, h), k.nah, k.fern || 1300), blick);
+    if (foto) VF.fotoKam = { k, blick, pv, fov: k.fov, nah: k.nah, fern: k.fern || 1300, auge: k.auge, haube: vfKameraId() === 'haube' };
     // v1.3.113 Quality: echte Schatten aus der Schattenkarte (Spielerauto + NPCs), vor dem Boden.
     // v1.5.140: Die Schattenkarte wird wieder jedes Bild gerendert. (1.5.139 rendert sie nur jedes 2. Bild,
     // das liess den Schatten 1 Bild "nachziehen" -> Flackern bei schnellen Bewegungen.) Die GPU-Last wird
@@ -6772,12 +6790,13 @@
       vfPassZeit('sch', () => {
         VF.schM = vfSchattenMatrix([VF.x, 0, VF.y]);
         vfSchattenPass(gl);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         gl.viewport(x0, 0, w, h);
       });
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     }
     vfSzeneMalen(gl, pv, blick, k.auge);
+    if (foto) { vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } }); return; }   // Fotolook: Rest in vfMalen
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.
     if (voll && vfBloomAn()) vfPassZeit('bloom', () => { try { vfBloomMalen(gl, w, h); } catch (e) { VF.bloomKaputt = true; VF.bloom = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Bloom aus (' + e.message + ').', 'info'); } });
     // v1.7.26 (Ultra): Tiefenunschaerfe in den Kameras am Rand, Blendung Richtung Sonne.
@@ -8679,7 +8698,7 @@
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
     if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker) {
-      try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
+      try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); if (VF.ultra) Array.prototype.push.apply(W, vfDeckeDaten(VF.pts, VF.flaeche.art)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
       // v1.7.84: Baeume abschaltbar (vfBaeumeAn); die Grasbueschel bleiben.
@@ -8942,7 +8961,7 @@
   // day, etc.) are stored. Graphics should be in another menu (ultra/performance, smoke)." Optionen > Strecke und Umgebung
   // (opt-vstrecke): Fahrbahn, Boden, Baeume, Waldposter, Mauern, Tageszeit, Himmel. Optionen > Grafik (weiter opt-vdarstellung):
   // Grafik (Ultra/Quality/Performance), Rauch, Kamera und Auto, Anzeigen.
-  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Fotolinse (Ultra)', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
     ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke']],
@@ -9210,6 +9229,15 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Mischung wie beim echten Fahren: Slicks (weich, mittel, hart) greifen im Trockenen, im Regen rutschen sie; Regenreifen greifen im Nassen und sind im Trockenen etwas langsamer. Regen schaltest du mit dem Wetter-Knopf in der Fahrt.') + '</small>');
       z.dataset.vfReifen = '1';
+      rechts.appendChild(z);
+    }
+    // Fotolook (60l-foto.js): Linse fuer die Tiefenunschaerfe in Ultra.
+    {
+      const L = VF_FOTO_LINSEN, j = Math.max(0, L.indexOf(vfFotoLinse()));
+      const lw = (dd) => { try { localStorage.setItem(VF_FOTO_STORE, L[(j + dd + L.length) % L.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Fotolinse (Ultra)'), t(L[j].name), () => lw(-1), () => lw(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur im Grafikmodus Ultra: Tiefenunschärfe wie ein Foto, das eigene Auto bleibt scharf, davor und dahinter wird es weich. Handy = wie eine Handykamera, Kamera = stärker wie eine Systemkamera mit Makro, Aus = alles scharf. Ultra zeigt dazu immer Spiegelungen in Bahn und Boden, Schatten in Ecken und unter den Autos, Korn und eine Zimmerdecke.') + '</small>');
       rechts.appendChild(z);
     }
     // v1.6.52 BESTELLT: "Slider fuer die Rauch-Aufloesung (Performance: so wie jetzt, Quality: etwas hoeher; noch viel hoeher moeglich)".

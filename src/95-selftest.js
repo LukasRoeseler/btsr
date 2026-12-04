@@ -16266,6 +16266,86 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Virtuell v1.7.FOTO: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Linse, Decke)', () => {
+    const f = [], mass = [];
+    const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
+    let linse = null;
+    try { linse = localStorage.getItem(VF_FOTO_STORE); } catch (e) { /* egal */ }
+    try {
+      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~5 Mio. Pixel, nie unter 1.
+      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 1) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
+      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 5.01e6)) f.push('Pixelgrenze');
+      if (vfFotoFaktor(1280, 720, true) !== 1) f.push('Handy ueberabgetastet');
+      // 2. Decke: im Zimmer auf Wandhoehe ueber dem ganzen Raum, an den Waenden dunkler; auf Stein (Leitplanken) keine.
+      const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
+      const D = vfDeckeDaten(P4, vfBodenArt('eiche')), K = vfRaumKasten(P4, vfBodenArt('eiche'));
+      let hoch = true, rand = 1, mitte = 0;
+      for (let k = 0; k < D.length; k += 6) {
+        if (Math.abs(D[k + 1] - K.H) > 1e-6) hoch = false;
+        const am = Math.min(D[k] - K.x0, K.x1 - D[k], D[k + 2] - K.z0, K.z1 - D[k + 2]);
+        if (am < 1e-6) rand = Math.min(rand, D[k + 3]); else mitte = Math.max(mitte, D[k + 3]);
+      }
+      if (D.length < 6 * 6 * 100 || !hoch) f.push('Decke fehlt oder nicht auf Wandhoehe');
+      if (!(rand < mitte * 0.85)) f.push('Decke am Rand nicht dunkler (' + rand.toFixed(2) + ' / ' + mitte.toFixed(2) + ')');
+      if (vfDeckeDaten(P4, vfBodenArt('stein')).length) f.push('Decke ueber den Leitplanken');
+      // 3. Verdrahtung: Ultra zeichnet in den Fotopuffer, Boden schreibt dort Tiefe, Decke nur in Ultra, Option in der Grafik.
+      if (vfMalen.toString().indexOf('vfFotoNach(') < 0 || vfAnsichtMalen.toString().indexOf('VF.fotoKam = {') < 0) f.push('vfMalen ohne Fotolook');
+      if (vfFlaechenMalen.toString().indexOf('gl.depthMask(!!VF.zielFb)') < 0) f.push('Boden ohne Tiefe im Fotopuffer');
+      if (VF_OPT_DARSTELLUNG.indexOf('Fotolinse (Ultra)') < 0) f.push('Option Fotolinse fehlt in Grafik');
+      // 4. Durchgaenge echt ausfuehren (eigener Kontext): Szene = graue Flaeche in 30 Einheiten Tiefe, Auto-Fokus dort.
+      const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90;
+      const gl = cv.getContext('webgl', { alpha: false });
+      if (!gl || !gl.getExtension('WEBGL_depth_texture')) { mass.push('Durchgaenge nicht pruefbar (keine Tiefentextur)'); }
+      else {
+        VF.foto = undefined; VF.fotoKaputt = false;
+        const F = vfFotoZiel(gl, 160, 90);
+        if (!F) f.push('Fotopuffer nicht gebaut');
+        else {
+          const k0 = navigator.maxTouchPoints > 0 ? 1 : 1.5;
+          if (!(F.W === Math.round(160 * k0) && F.H === Math.round(90 * k0))) f.push('Puffergroesse ' + F.W + 'x' + F.H);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
+          gl.clearColor(0.5, 0.5, 0.5, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          // Tiefe 30 Einheiten (nah 0.5, fern 1300) als Vollbild-Viereck in den Tiefenpuffer schreiben.
+          const n = 0.5, fe = 1300, z = 30, zn = ((fe + n) / (fe - n) - 2 * fe * n / ((fe - n) * z));
+          const p = gl.createProgram();
+          gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; uniform float zz; void main(){ gl_Position = vec4(a, zz, 1.0); }'));
+          gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; void main(){ gl_FragColor = vec4(0.5, 0.5, 0.5, 1.0); }'));
+          gl.linkProgram(p); gl.useProgram(p); gl.uniform1f(gl.getUniformLocation(p, 'zz'), zn);
+          gl.bindBuffer(gl.ARRAY_BUFFER, F.quad); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 8, 0);
+          gl.enable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(a);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          VF.x = 0; VF.y = -30;
+          VF.fotoKam = { blick: vfBlick([0, 2, 0], [0, 2, -10], [0, 1, 0]), fov: 60, nah: n, fern: fe, auge: [0, 2, 0], haube: false };
+          if (Math.abs(vfFotoFokus(VF.fotoKam) - 30) > 0.5) f.push('Fokus ' + vfFotoFokus(VF.fotoKam).toFixed(1) + ' statt 30');
+          gl.enable(gl.CULL_FACE);
+          vfFotoNach(gl, F, 160, 90);
+          if (!gl.isEnabled(gl.CULL_FACE) || !gl.isEnabled(gl.DEPTH_TEST)) f.push('Zustand nach dem Fotolook nicht zurueck');
+          gl.disable(gl.CULL_FACE);
+          vfFotoNach(gl, F, 160, 90);
+          if (gl.isEnabled(gl.CULL_FACE)) f.push('Rueckseiten-Weglassen eingeschaltet (Bahn und Boden fehlten)');
+          const px = new Uint8Array(4 * 160 * 90); gl.readPixels(0, 0, 160, 90, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          const mi = (80 + 45 * 160) * 4, ec = (2 + 2 * 160) * 4;
+          // Mitte wie die Szene (grau, Korn +-1 %), Ecke durch die Vignette dunkler, keine Fehler im Kontext.
+          if (Math.abs(px[mi] - 128) > 10) f.push('Mitte ' + px[mi] + ' statt ~128');
+          if (!(px[ec] < px[mi] - 8)) f.push('keine Vignette (' + px[ec] + ' / ' + px[mi] + ')');
+          if (gl.getError()) f.push('GL-Fehler');
+          mass.push('Mitte ' + px[mi] + ', Ecke ' + px[ec] + ', Puffer ' + F.W + 'x' + F.H);
+        }
+        const ex = gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+      }
+      // 5. Linse: Vorgabe Handy, Aus schaltet nur die Unschaerfe ab.
+      try { localStorage.removeItem(VF_FOTO_STORE); } catch (e) { /* egal */ }
+      if (vfFotoLinse().id !== 'handy') f.push('Vorgabe nicht Handy');
+      try { localStorage.setItem(VF_FOTO_STORE, 'aus'); } catch (e) { /* egal */ }
+      if (vfFotoLinse().blende !== 0) f.push('Aus mit Blende');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      VF.foto = alt.foto; VF.fotoKaputt = alt.kaputt; VF.fotoKam = alt.kam; VF.x = alt.x; VF.y = alt.y; VF.flaeche = alt.fl;
+      try { if (linse === null) localStorage.removeItem(VF_FOTO_STORE); else localStorage.setItem(VF_FOTO_STORE, linse); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   stAdd('Virtuell v1.7.104: Porsche-Teile, die am echten Auto schwarz sind (Schweller, Lueftung hinter dem Vorderrad), sind schwarz', async () => {
     const f = [], mass = [];
     try {
