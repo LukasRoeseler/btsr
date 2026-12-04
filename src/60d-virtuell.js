@@ -9433,6 +9433,8 @@
     // v1.7.55 BESTELLT: "Add another AR button and call them "AR with Marker" and "Gyro AR"." Zwei Knoepfe nebeneinander:
     // Marker-AR (60f-ar-marker.js, ueberall mit Kamera) und Gyro-AR (60i-ar-gyro.js, Kamera und Lagesensor). Die
     // WebXR-AR mit ARCore (60e-ar.js) bleibt als dritter Knopf, nur wo Chrome sie anbietet (nicht in der App).
+    // v1.7.105 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout"." Die Knoepfe heissen
+    // jetzt AR-Ausdruck (Marker zum Ausdrucken) und AR-Gyro.
     {
       const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
       const knopf = (vf, text, titel, los, sichtbar) => {
@@ -9446,9 +9448,9 @@
         b.hidden = !sichtbar;
         z.appendChild(b);
       };
-      knopf('ar', t('AR mit Marker'), t('AR mit ausgedrucktem Marker: die Strecke liegt auf dem Marker, du kannst um sie herumgehen.'),
+      knopf('ar', t('AR-Ausdruck'), t('AR mit ausgedrucktem Marker: die Strecke liegt auf dem Marker, du kannst um sie herumgehen.'),
         () => { if (typeof vfMarkerStarten === 'function') vfMarkerStarten(); }, kamera);
-      knopf('ar-gyro', t('Gyro-AR'), t('AR ohne Marker: die Strecke wird auf den Boden gesetzt und bleibt beim Drehen des Handys liegen (nicht beim Umhergehen).'),
+      knopf('ar-gyro', t('AR-Gyro'), t('AR ohne Ausdruck: die Strecke wird auf den Boden gesetzt und bleibt dort liegen, wenn du das Handy drehst, hebst oder damit umhergehst (der Boden braucht etwas Muster).'),
         () => { if (typeof vfGyroArStarten === 'function') vfGyroArStarten(); }, typeof vfGyMoeglich === 'function' && vfGyMoeglich());
       knopf('ar-xr', t('AR mit ARCore'), t('Augmented Reality: die Strecke im Zimmer (Chrome auf Android mit ARCore)'),
         () => { if (typeof vfArStarten === 'function') vfArStarten(); }, typeof vfArMoeglich === 'function' && vfArMoeglich());

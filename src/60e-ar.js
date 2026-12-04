@@ -62,7 +62,7 @@
   function vfArMeldung(titel, text, ar) {
     const prot = ar && ar.protokoll && ar.protokoll.length ? '\n\n' + t('Protokoll:') + '\n' + ar.protokoll.slice(-12).join('\n') : '';
     if (typeof konsoleFrage === 'function') konsoleFrage(titel, text + prot, [[t('Nochmal'), () => vfArStarten()],
-      [t('Marker-AR (ohne ARCore)'), () => vfMarkerStarten()], [t('Schließen'), null]], true);
+      [t('AR-Ausdruck (ohne ARCore)'), () => vfMarkerStarten()], [t('Schließen'), null]], true);
     else showHudToast(titel + ': ' + text);
   }
   function vfArKnopf(text) {
