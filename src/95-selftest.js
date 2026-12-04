@@ -15836,11 +15836,12 @@
     const box = document.createElement('div'); vfGarageOptionen(box);
     const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
     const k = (v) => box.querySelector('.vf-ar-knopf[data-vf="' + v + '"]');
-    if (!k('ar') || k('ar').textContent.indexOf(t('AR mit Marker')) < 0 || k('ar').hidden !== !kamera) f.push('Knopf AR mit Marker');
-    if (!k('ar-gyro') || k('ar-gyro').textContent.indexOf(t('Gyro-AR')) < 0 || k('ar-gyro').hidden !== !vfGyMoeglich()) f.push('Knopf Gyro-AR');
+    // v1.7.105: umbenannt in AR-Ausdruck und AR-Gyro (BESTELLT).
+    if (!k('ar') || k('ar').textContent.indexOf(t('AR-Ausdruck')) < 0 || k('ar').hidden !== !kamera) f.push('Knopf AR-Ausdruck');
+    if (!k('ar-gyro') || k('ar-gyro').textContent.indexOf(t('AR-Gyro')) < 0 || k('ar-gyro').hidden !== !vfGyMoeglich()) f.push('Knopf AR-Gyro');
     if (!k('ar-xr') || k('ar-xr').hidden !== !vfArMoeglich()) f.push('Knopf ARCore');
     if (!k('ar-gyro') || !k('ar-gyro').querySelector('.wip-tag')) f.push('Gyro-AR ohne WIP');
-    if (I18N_EN['AR mit Marker'] !== 'AR with Marker' || I18N_EN['Gyro-AR'] !== 'Gyro AR') f.push('Englische Namen');
+    if (I18N_EN['AR-Ausdruck'] !== 'AR-Printout' || I18N_EN['AR-Gyro'] !== 'AR-Gyro') f.push('Englische Namen');
     // 2. Handy aufrecht (beta 90): Blick waagerecht -> kein Bodenpunkt.
     if (vfGyPlatz(vfGyDreh(0, 90, 0, 0), 1000)) f.push('Bodenpunkt beim Blick zum Horizont');
     // 3. Handy 45 Grad geneigt (beta 45), 100 cm hoch: Bodenpunkt 100 cm voraus, Start in der Bildmitte, Strecke fuehrt
@@ -15925,6 +15926,99 @@
     fleck = [0, 1000, 600];
     const d = lauf('Kleiner Fleck mit Lagesensor', 0.5, 0.4, 3, true, 8, true, 0.5);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'max. Abweichung: ' + a + ', ' + b + ', ' + c + ', ' + d };
+  });
+  stAdd('Virtuell v1.7.105: AR-Gyro in 6 Freiheitsgraden - Ort folgt der Bodenmessung, Drehung ohne Verlust, Wiederfinden nach Aussetzer', () => {
+    const f = [], mass = [];
+    // 1. Mischen: 2 cm seitlich verschobene Kamera (gleiche Drehung) wird fast ganz uebernommen (vorher 40 %), eine kleine
+    //    Drehung (0,5 Grad) weiter nur weich.
+    const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
+    const C0 = vfGyZentrum(P0), verschoben = vfGyMitZentrum(P0, [C0[0] + 20, C0[1], C0[2]]);
+    const m1 = vfGyMischen(P0, verschoben), C1 = vfGyZentrum(m1), anteil = (C1[0] - C0[0]) / 20;
+    if (!(anteil > 0.9)) f.push('Ort nur zu ' + (anteil * 100).toFixed(0) + ' % uebernommen');
+    const gedreht = vfMal(vfRy(0.5 * Math.PI / 180), P0), m2 = vfGyMischen(P0, gedreht);
+    const winkel = (A, B) => Math.acos(Math.max(-1, Math.min(1, (A[0] * B[0] + A[1] * B[1] + A[2] * B[2] + A[4] * B[4] + A[5] * B[5] + A[6] * B[6] + A[8] * B[8] + A[9] * B[9] + A[10] * B[10] - 1) / 2))) * 180 / Math.PI;
+    if (!(winkel(m2, P0) < 0.2)) f.push('kleine Drehung zu hart gemischt (' + winkel(m2, P0).toFixed(2) + ' Grad)');
+    mass.push('Ort ' + (anteil * 100).toFixed(0) + ' %');
+    // 2. Antwort des Workers waehrend einer Drehung (Kreisel 60 Grad/s): die angezeigte Lage (vom letzten Bild) wird erst
+    //    fortgeschrieben, dann gemischt - danach stimmt sie mit der Lage von jetzt ueberein (vorher fehlte ein Teil der
+    //    Drehung des letzten Bildes).
+    const merkProben = vfMkGyro.proben, merkKr = localStorage.getItem(VF_MK_KREISEL_STORE);
+    try {
+      localStorage.removeItem(VF_MK_KREISEL_STORE);
+      const jetzt = performance.now(), L = VF_GY_VERZUG_MS, w = 60 * Math.PI / 180;
+      vfMkGyro.proben = [];
+      for (let t = jetzt - 1000; t < jetzt - 60; t += 5) vfMkGyro.proben.push({ t, w: [0, w, 0] });
+      vfMkGyro.proben.push({ t: jetzt - 60, w: [0, 0, 0] }, { t: jetzt - 1, w: [0, 0, 0] });
+      const wahr = (t) => vfMkGyroVor(P0, jetzt - 1000, t);
+      const mk = { anz: wahr(jetzt - 33 - L), anzT: jetzt - 33, fstat: {} };
+      vfGyFlussAntwort(mk, { ok: true, pose: wahr(jetzt - 120 - L), t: jetzt - 120, inl: 50, anz: 50 });
+      const fehl = winkel(mk.anz, wahr(jetzt));
+      if (!(fehl < 0.1)) f.push('Drehung bei der Messung verloren: ' + fehl.toFixed(2) + ' Grad');
+      mass.push('Drehung ' + fehl.toFixed(3) + ' Grad');
+    } finally {
+      vfMkGyro.proben = merkProben;
+      if (merkKr === null) localStorage.removeItem(VF_MK_KREISEL_STORE); else localStorage.setItem(VF_MK_KREISEL_STORE, merkKr);
+    }
+    // 3. Worker mit kuenstlichen Bodenbildern: 20 Bilder seitlich und vor (je 8 und 5 mm, mit Kreisel-Drehung), dann
+    //    Kamera zugehalten (3 graue Bilder), dabei 15 cm weiter; danach muss er die Strecke am Schluesselbild wiederfinden.
+    const W = 320, H = 180, fp = (W / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360), T = 256, tex = new Float32Array(T * T);
+    let z = 24681357;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    for (let i = 0; i < tex.length; i++) tex[i] = zuf();
+    for (let durch = 0; durch < 2; durch++) {
+      const a = tex.slice();
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += a[((y + dy + T) % T) * T + (x + dx + T) % T];
+        tex[y * T + x] = s / 9;
+      }
+    }
+    let lo = Infinity, hi = -Infinity; for (const v of tex) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const probe = (X, Y) => {
+      const u = X / 12 + 1e4 * T, v = Y / 12 + 1e4 * T, x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0;
+      const g = (xx, yy) => tex[(yy % T) * T + (xx % T)];
+      const s = (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy;
+      return Math.round(20 + 215 * (s - lo) / (hi - lo));
+    };
+    const malen = (M) => {
+      const g = new Uint8Array(W * H);
+      for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) {
+        const q = vfGyFlussRueck(M, (u - W / 2) / fp, (H / 2 - v) / fp);
+        g[v * W + u] = q ? probe(q[0], q[1]) : 128;
+      }
+      return g;
+    };
+    const grau = new Uint8Array(W * H).fill(120);
+    const ortFehler = (A, B) => { const a = vfGyZentrum(A), b = vfGyZentrum(B); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+    const S = {};
+    const r0 = vfGyFlussSchritt(S, { art: 'start', n: 0, t: 0, w: W, h: H, f: fp, pose: P0, grau: malen(P0) });
+    if (!r0.ok) f.push('Start mit ' + r0.anz + ' Punkten');
+    else {
+      let M = P0, schlimm = 0, n = 0, t = 0;
+      const zug = (D, bild) => {
+        M = vfMal(D, M); t += 33;
+        const dreh = [D[0], D[1], D[2], D[4], D[5], D[6], D[8], D[9], D[10]];
+        return vfGyFlussSchritt(S, { art: 'bild', n: ++n, t, w: W, h: H, f: fp, dreh, grau: bild ? malen(M) : grau, grav: [M[8], M[9], M[10]] });
+      };
+      // Kamera bewegt sich auf dem Boden um (dx, dy) mm: im Kamerasystem verschiebt sich die Welt um -R d.
+      const schieben = (dx, dy, yaw) => { const R = vfRy(yaw * Math.PI / 180), d = [M[0] * dx + M[4] * dy, M[1] * dx + M[5] * dy, M[2] * dx + M[6] * dy]; return vfMal(R, vfT(-d[0], -d[1], -d[2])); };
+      for (let k = 0; k < 20; k++) {
+        const r = zug(schieben(8, 5, k < 10 ? 0.4 : -0.4), true);
+        if (!r.ok) { f.push('Bild ' + k + ' verloren'); break; }
+        schlimm = Math.max(schlimm, ortFehler(r.pose, M));
+      }
+      if (!(schlimm < 8)) f.push('Ort beim Gehen ' + schlimm.toFixed(1) + ' mm daneben');
+      mass.push('Gehen 16 cm/10 cm: Ort max. ' + schlimm.toFixed(1) + ' mm, ' + (S.kf ? S.kf.length : 0) + ' Schluesselbilder');
+      for (let k = 0; k < 3; k++) zug(schieben(50, 0, 0), false);
+      let wieder = null;
+      for (let k = 0; k < 3 && !wieder; k++) { const r = zug(schieben(0, 0, 0), true); if (r.ok) wieder = r; }
+      if (!wieder) f.push('nach dem Zuhalten nicht wiedergefunden');
+      else {
+        const e = ortFehler(wieder.pose, M);
+        if (!(e < 15)) f.push('wiedergefunden, aber ' + e.toFixed(1) + ' mm daneben');
+        mass.push('nach 15 cm im Dunkeln wiedergefunden, ' + e.toFixed(1) + ' mm daneben');
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   stAdd('Editor v1.7.64: Deko-Editor - setzen (nicht auf die Fahrbahn), Ampel quer, speichern, 3D-Bau, Aufprall an der Mauer', () => {
     const f = [], merkStore = localStorage.getItem(DEKO_STORE);
