@@ -16266,6 +16266,57 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Virtuell v1.7.101: Porsche ohne Markennamen (bORSCH3, FRANELLI) und Fantasie-Sponsoren auf Orange / Grau', async () => {
+    const f = [];
+    try {
+      const d = await vfModellDaten('img/autos/p992gt3r/');
+      if (d.meta.markenErsetzt !== true) f.push('auto.json ohne markenErsetzt');
+      const bild = (tex) => new Promise((ok, nein) => {
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }); };
+        im.onerror = () => nein(new Error(tex + ' laedt nicht'));
+        im.src = 'img/autos/p992gt3r/' + tex + '?st=' + Date.now();
+      });
+      // Wort genau in den Kasten gestreckt und senkrecht gespiegelt (so liegen die Schriften in diesen Texturen),
+      // Deckung (IoU) mit den Schriftpixeln im Kasten.
+      const deckung = (B, [x0, y0, x1, y1], istSchrift, wort) => {
+        const w = x1 - x0, h = y1 - y0, c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.font = 'bold 200px Arial, sans-serif';
+        const m = g.measureText(wort), bw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, bh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+        const t = document.createElement('canvas'); t.width = Math.ceil(bw) + 4; t.height = Math.ceil(bh) + 4;
+        const tg = t.getContext('2d'); tg.font = g.font; tg.fillStyle = '#fff'; tg.fillText(wort, 2 + m.actualBoundingBoxLeft, 2 + m.actualBoundingBoxAscent);
+        g.translate(0, h); g.scale(1, -1); g.drawImage(t, 0, 0, w, h);
+        const R = g.getImageData(0, 0, w, h).data;
+        let und = 0, oder = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const k = ((y0 + y) * B.w + x0 + x) * 4, a = istSchrift(B.d[k], B.d[k + 1], B.d[k + 2]), b = R[(y * w + x) * 4 + 3] > 100;
+          if (a && b) und++; if (a || b) oder++;
+        }
+        return oder ? und / oder : 0;
+      };
+      const vergleich = (name, B, kasten, istSchrift, neu, alt) => {
+        const dn = deckung(B, kasten, istSchrift, neu), da = deckung(B, kasten, istSchrift, alt);
+        if (!(dn > 0.3 && dn > da)) f.push(name + ': ' + neu + ' ' + dn.toFixed(2) + ', ' + alt + ' ' + da.toFixed(2));
+        return name + ' ' + neu + ' ' + dn.toFixed(2) + ' > ' + alt + ' ' + da.toFixed(2);
+      };
+      const gelb = (r, g, b) => r > 120 && g > 100 && b < 80, hell = (r, g, b) => Math.min(r, g, b) > 150;
+      const m1 = vergleich('Reifen', await bild('p992gt3r_mi_tyre_flex_dry_r.jpg'), [528, 14, 657, 36], gelb, 'FRANELLI', 'PIRELLI');
+      const m2 = vergleich('Heckscheibe', await bild('p992gt3r_ext_banner.jpg'), [134, 891, 901, 952], hell, 'bORSCH3', 'PORSCHE');
+      // Fantasie-Sponsoren auf Orange / Grau: FALKO ist marineblau (sonst kommt kein Blau in der Lackierung vor).
+      const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
+      if (!li) throw new Error('Lackierung loewe fehlt');
+      const L = await bild(li.tex);
+      let blau = 0;
+      for (let k = 0; k < L.d.length; k += 4) {
+        const r = L.d[k], g = L.d[k + 1], b = L.d[k + 2];
+        if (b > 85 && r < 70 && g < 80 && b - r > 50) blau++;
+      }
+      if (blau < 60) f.push('kein FALKO-Blau (' + blau + ' Texel)');
+      if (!f.length) f.mass = m1 + '; ' + m2 + '; Sponsoren: ' + blau + ' FALKO-blaue Texel';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : f.mass };
+  });
+
   stAdd('Virtuell v1.7.99: Porsche Orange / Grau mit Schraeglinie vorn und Loewe an beiden Seiten', async () => {
     const f = [];
     try {

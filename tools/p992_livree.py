@@ -175,6 +175,47 @@ def abtasten(bildm, u, v):
 SEITE, SCHW = loewe_seite(), schwalben_kachel()
 
 
+def schriftzug(text, hoehe, fonts):
+    """Schriftzug als Maske (0 = Schrift), 1 Pixel = 1 mm, Schrifthoehe (Versalien) hoehe mm."""
+    from PIL import ImageFont
+    f = None
+    for name in list(fonts) + ['C:/Windows/Fonts/arialbd.ttf', 'DejaVuSans-Bold.ttf']:
+        try:
+            f = ImageFont.truetype(name, 200)
+            break
+        except OSError:
+            continue
+    f = f or ImageFont.load_default()
+    l, t, r, b = f.getbbox(text)
+    im = Image.new('L', (r - l + 20, b - t + 20), 255)
+    ImageDraw.Draw(im).text((10 - l, 10 - t), text, font=f, fill=0)
+    s = hoehe / (b - t)
+    return np.asarray(im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS))
+
+
+# v1.7.101 BESTELLT: "Put something that is not a brand name but similar, also on the new porsche orange/weiss livery".
+# Erfundene Aufkleber in der Art des Fotos (Teamname am vorderen Kotfluegel, Reifenmarke unten an der Tuer, ein
+# Sponsor mitten auf der Tuer); keine echten Marken. Ueber dem Vorderrad ist keine Seitenflaeche, daher Teamname unten
+# an der Tuer und die Reifenmarke zwischen Tuer und Vorderrad. (Text, Schrifthoehe mm, Fonts, Mitte z, Mitte y, Farbe auf Grau)
+AUFKLEBER = [(schriftzug('Carlotta', 95, ['C:/Windows/Fonts/segoeprb.ttf', 'C:/Windows/Fonts/georgiaz.ttf']), 0.26, 0.66, (22, 20, 26)),
+             (schriftzug('MANAGEMENT', 32, ['C:/Windows/Fonts/arialbd.ttf']), 0.26, 0.575, (22, 20, 26)),
+             (schriftzug('LYONSPEED GP', 60, ['C:/Windows/Fonts/arialbi.ttf', 'DejaVuSans-BoldOblique.ttf']), 0.10, 0.33, (22, 20, 26)),
+             (schriftzug('FALKO', 80, ['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf']), 0.63, 0.47, (28, 44, 112))]
+
+
+def aufkleber(c, x, y, z, seite):
+    """Schriftzuege an beide Seiten: links (+x) laeuft die Schrift nach hinten (-z), rechts nach vorn; v nach unten.
+    Auf Orange weiss, auf Grau in der eigenen Farbe."""
+    orange = np.all(c == ORANGE, axis=1)
+    for maske, zc, yc, farbe in AUFKLEBER:
+        H, W = maske.shape
+        u = np.where(x > 0, (zc - z), (z - zc)) * 1000 + W / 2
+        v = (yc - y) * 1000 + H / 2
+        m = seite & abtasten(maske, u, v)
+        c[m & orange] = (245, 245, 245)
+        c[m & ~orange] = farbe
+
+
 def farbe_loewe(pos, nrm):
     """v1.7.97 BESTELLT mit Foto (Porsche 911 GT3 R #24 von Lionspeed GP, 24h Nuerburgring 2024): "create this livery for
     the porsche without brand names"; v1.7.99 GEMELDET: "revise the porsche livery since there should be a diagonal line ...
@@ -205,6 +246,7 @@ def farbe_loewe(pos, nrm):
     dach = (y > 0.95) & (ny > 0.55)
     zc, sk = -0.22, 0.62
     c[dach & abtasten(SEITE, (z - zc) * 1000 / sk + 960, -x * 1000 / sk + 330)] = SCHWARZ
+    aufkleber(c, x, y, z, seite)
     return c.astype(np.uint8)
 
 

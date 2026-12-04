@@ -15,3 +15,7 @@ Seit 1.7.97: Lackierung "Orange / Grau" (p992gt3r_livree_loewe.jpg, BESTELLT mit
 Seit 1.7.99 (GEMELDET: "there should be a diagonal line ... include something like the lion"): vorn eine gerade
 Schraeglinie wie auf dem Foto (links orange bis zur Tuer, rechts grau um den Scheinwerfer), ein schwarzer Loewenkopf im
 Profil (selbst gezeichnet, Stammesstil) hinter beiden Tueren und auf dem Dach, kleine graue Schwalben.
+Seit 1.7.101 (BESTELLT: "change PORSCHE with bORSCH3 and PIRELLI with FRANELLI"): tools/p992_marken.py hat in den
+Texturen des Modells die Markennamen ersetzt (Heckscheibe bORSCH3, Reifen FRANELLI / F NULLA, eigenes Wappen auf der
+Haube, Schilder bORSCH3). Auf "Orange / Grau" erfundene Aufkleber LYONSPEED GP, Carlotta MANAGEMENT und FALKO (keine
+echten Marken).
