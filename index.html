@@ -7556,6 +7556,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Neue B&#228;ume (WIP): &#8222;Tree low poly lowpoly&#8220; von 00amza (Sketchfab, CC BY 4.0), zwei Laubb&#228;ume mit Blattkarten. Unter Optionen &gt; Darstellung &gt; Bahn und Umgebung hat &#8222;B&#228;ume&#8220; jetzt drei Stufen: Modellb&#228;ume (wie bisher), Low-Poly (diese B&#228;ume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den &#8222;Baum&#8220; zum Setzen auf jedem Boden, mit Stamm zum Ansto&#223;en.</li>
         <li>Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und f&#228;hrt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde f&#252;r Runde nach. F&#252;r diese NPCs ersetzt das die NPC-St&#228;rke; unter Gelb und in der Einf&#252;hrungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs (&#8222;Drivatare&#8220;, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen &gt; Darstellung &gt; Bahn und Umgebung l&#228;sst sich statt der gemalten Bilder ein echtes Waldfoto w&#228;hlen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch w&#228;hrend der Fahrt.</li>
         <li>Virtuelles Fahren: Die B&#228;ume lassen sich ausblenden (Optionen &gt; Darstellung &gt; Bahn und Umgebung &gt; &#8222;B&#228;ume&#8220;, ab Werk an). Nur auf Rasen; aus gibt freie Sicht und etwas mehr Bildrate auf dem Handy, die Grasb&#252;schel bleiben. Wirkt sofort, auch w&#228;hrend der Fahrt.</li>
         <li>Virtuelle Grafik realistischer, ohne den Performance-Modus auf dem Handy zu bremsen: Im Zimmer sind die W&#228;nde am Boden und in den Ecken dunkler, die Fenster hell wie der Himmel drau&#223;en, am Boden liegen Sonnenflecken der Scheiben und ein Himmelsschein (je Tageszeit, auch in Performance, ein Zeichenaufruf). Kein Schatten mehr neben der Bahn (sie liegt flach auf). Randsteine mit Profil (abgerundete, dunklere Kanten) und etwas gl&#228;nzender, die Bahn spiegelt das Umfeld satiniert. Dielenfugen ohne Rotstich. In Quality ein weicher Kontaktschatten unter jedem Auto. Rasen wird zur Modellanlage im Zimmer: W&#228;nde mit Waldpostern, Modellb&#228;ume aus Schaumstoff-Klumpen und Modelltannen in Gruppen an der Strecke, Streugras-Flock und feine Grasb&#252;schel, die (wie im Modell) stillstehen.</li>
@@ -14513,6 +14514,7 @@
           <button type="button" class="tp-opt-knopf" data-deko="mauer">Mauer</button>
           <button type="button" class="tp-opt-knopf" data-deko="flutlicht">Flutlicht</button>
           <button type="button" class="tp-opt-knopf" data-deko="tribuene">Tribüne</button>
+          <button type="button" class="tp-opt-knopf" data-deko="baum">Baum</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-links" title="Nach links drehen (Q)" aria-label="Nach links drehen">&#10226; 15°</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-rechts" title="Nach rechts drehen (E)" aria-label="Nach rechts drehen">15° &#10227;</button>
           <button type="button" class="tp-opt-knopf" id="track-deko-weg">Löschen</button>
@@ -18559,7 +18561,6 @@
     "Drivatare (WIP): Aus den Zeiten je Bahnteil der schnellsten Runde entsteht ein Drivatar, von selbst beim Hochladen eigener Zeiten (Challenges, Community, Streckenzeiten) und beim Laden fremder Spuren (Schalter unter Optionen > Online, ab Werk an). In der Garage hat jedes echte NPC-Auto unter „KI-Persönlichkeit“ die Zeile „Drivatar“ und den Knopf „Online-Drivatare laden“: der NPC misst seine Teilzeiten und fährt dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war (85 bis 104 %, nie unter Gelb, in der Box oder in der Startrunde). Streckenzeiten schicken die Spur jetzt mit (Apps Script neu bereitstellen). Virtuelle NPCs: NPC-Stärke Leicht (wie bisher), Mittel (rund 12 % schneller) und Dynamisch (Gummiband). Virtuelle Garage: Tageszeit, Himmel und Wetter statt der Bestenliste. Deko-Editor: „Alle löschen“ (zweimal tippen), Leeren und Zufallsstrecke entfernen auch die Deko, der Pfeil der Startampel zeigt in Fahrtrichtung. Grafik: weiche, runde Schattenränder statt Treppen (Quality und Ultra), im Zimmer kein Dunst mehr über dem Boden und ein Fotolook (Kontrast, Farbe, drinnen etwas wärmer), ohne zusätzlichen Rechendurchgang. Die TV-Kamera zuckt nicht mehr (Kamerafahrt stufenlos, Blick weich). Gyro-AR: die Bodenverfolgung korrigiert langsamer, und die Senkrechte der Strecke wird zum Lagesensor gezogen (weniger Wackeln und Kippen). Challenges öffnen schneller (weniger erzwungene Layouts).": "Drivatars (WIP): the times per track piece of the fastest lap become a drivatar, automatically when you upload your own times (challenges, community, track times) and when other players' traces are loaded (switch under Options > Online, on by default). In the Garage every real NPC car has a “Drivatar” row and a “Load online drivatars” button under “AI personality”: the NPC measures its own piece times and drives faster where the person was relatively faster and slower where they were careful (85 to 104 %, never under yellow, in the pit or on the formation lap). Track times now send the trace too (redeploy the Apps Script). Virtual NPCs: NPC strength Easy (as before), Medium (about 12 % faster) and Dynamic (rubber banding). Virtual garage: time of day, sky and weather instead of the leaderboard. Deco editor: “Delete all” (tap twice), clearing the track and the random track also remove the decorations, the start light arrow points in the driving direction. Graphics: soft round shadow edges instead of stair steps (Quality and Ultra), no more haze over the floor indoors and a photo look (contrast, colour, slightly warmer indoors), without an extra render pass. The TV camera no longer jerks (smooth dolly, soft aim). Gyro AR: floor tracking corrects more slowly and the track's vertical is pulled towards the orientation sensor (less wobble and tilt). Challenges open faster (fewer forced layouts).",
     "Virtuelle Grafik realistischer, ohne den Performance-Modus auf dem Handy zu bremsen: Im Zimmer sind die Wände am Boden und in den Ecken dunkler, die Fenster hell wie der Himmel draußen, am Boden liegen Sonnenflecken der Scheiben und ein Himmelsschein (je Tageszeit, auch in Performance, ein Zeichenaufruf). Kein Schatten mehr neben der Bahn (sie liegt flach auf). Randsteine mit Profil (abgerundete, dunklere Kanten) und etwas glänzender, die Bahn spiegelt das Umfeld satiniert. Dielenfugen ohne Rotstich. In Quality ein weicher Kontaktschatten unter jedem Auto. Rasen wird zur Modellanlage im Zimmer: Wände mit Waldpostern, Modellbäume aus Schaumstoff-Klumpen und Modelltannen in Gruppen an der Strecke, Streugras-Flock und feine Grasbüschel, die (wie im Modell) stillstehen.": "Virtual graphics more realistic without slowing Performance mode on phones: in the room the walls are darker at the floor and in the corners, windows are bright like the sky outside, and the floor shows the panes' sunlight patches and a skylight glow (per time of day, also in Performance, one draw call). No more shadow next to the track (it lies flat). Kerbs with a profile (rounded, darker edges) and a bit glossier, the track reflects its surroundings with a satin sheen. Plank joints without a red tint. In Quality a soft contact shadow under every car. Grass becomes a model layout in a room: walls with forest posters, model trees made of foam clumps and model firs in groups along the track, static grass flock and fine grass tufts that stand still (as on a model).",
     "Bäume": "Trees",
-    "Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Grass only (model layout): model trees in groups next to the track. Off: clear view and a bit more frame rate on phones. Applies immediately, also while driving.",
     "Virtuelles Fahren: Die Bäume lassen sich ausblenden (Optionen > Darstellung > Bahn und Umgebung > „Bäume“, ab Werk an). Nur auf Rasen; aus gibt freie Sicht und etwas mehr Bildrate auf dem Handy, die Grasbüschel bleiben. Wirkt sofort, auch während der Fahrt.": "Virtual driving: trees can be hidden (Options > Display > Track and surroundings > “Trees”, on by default). Grass only; off gives a clear view and a bit more frame rate on phones, the grass tufts stay. Applies immediately, also while driving.",
     "Waldposter": "Forest posters",
     "Gemalt": "Painted",
@@ -18568,6 +18569,11 @@
     "Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.": "Grass only: what the posters on the walls show. Painted: forest pictures generated in the game. Photo: a real forest photo (Wikimedia Commons, CC0). Applies immediately, also while driving.",
     "Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "The NPCs drive in the rhythm of real people: one drivatar of this track per NPC (fastest first), from the fastest lap with its time per track piece. On every piece the NPC drives just fast enough to match the person's time there, from the first lap on, and keeps measuring. Replaces the NPC strength for these NPCs. Built tracks in normal direction only. Drivatars are created when times are uploaded (Options > Online).",
     "Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und fährt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde für Runde nach. Für diese NPCs ersetzt das die NPC-Stärke; unter Gelb und in der Einführungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs („Drivatare“, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen > Darstellung > Bahn und Umgebung lässt sich statt der gemalten Bilder ein echtes Waldfoto wählen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch während der Fahrt.": "Drivatars now also in virtual driving (WIP): every virtual NPC gets a drivatar of this track (fastest first) and drives each track piece just fast enough to match that person's time there, from the first lap on, re-measuring every lap. For these NPCs this replaces the NPC strength; it does not apply under yellow or on the formation lap. Switch and names in the garage next to the NPCs (“Drivatars”, on by default), built tracks in normal direction only. Forest posters: under Options > Display > Track and surroundings a real forest photo can be chosen instead of the painted pictures (birches in Maine, Wikimedia Commons, CC0); applies immediately, also while driving.",
+    "Modellbäume": "Model trees",
+    "Low-Poly": "Low poly",
+    "Baum": "Tree",
+    "Nur auf Rasen (Modellanlage). Modellbäume: Schaumstoff-Bäume in Gruppen neben der Strecke. Low-Poly: Modell „Tree low poly lowpoly“ von 00amza (Sketchfab), CC BY 4.0, für OmegaSim umgewandelt; kostet etwas mehr Bildrate. Aus: freie Sicht und mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Grass only (model layout). Model trees: foam trees in groups next to the track. Low poly: model “Tree low poly lowpoly” by 00amza (Sketchfab), CC BY 4.0, converted for OmegaSim; costs a bit more frame rate. Off: clear view and more frame rate on phones. Applies immediately, also while driving.",
+    "Neue Bäume (WIP): „Tree low poly lowpoly“ von 00amza (Sketchfab, CC BY 4.0), zwei Laubbäume mit Blattkarten. Unter Optionen > Darstellung > Bahn und Umgebung hat „Bäume“ jetzt drei Stufen: Modellbäume (wie bisher), Low-Poly (diese Bäume an denselben Orten, in Performance halb so viele) und Aus; wirkt sofort. Im Deko-Editor gibt es den „Baum“ zum Setzen auf jedem Boden, mit Stamm zum Anstoßen.": "New trees (WIP): “Tree low poly lowpoly” by 00amza (Sketchfab, CC BY 4.0), two deciduous trees with leaf cards. Under Options > Display > Track and surroundings, “Trees” now has three settings: model trees (as before), low poly (these trees in the same places, half as many in Performance) and off; applies immediately. The deco editor has a “Tree” you can place on any floor, with a trunk you can bump into.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21446,6 +21452,10 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Modellbäume": "Árboles de maqueta",
+    "Low-Poly": "Low poly",
+    "Baum": "Árbol",
+    "Nur auf Rasen (Modellanlage). Modellbäume: Schaumstoff-Bäume in Gruppen neben der Strecke. Low-Poly: Modell „Tree low poly lowpoly“ von 00amza (Sketchfab), CC BY 4.0, für OmegaSim umgewandelt; kostet etwas mehr Bildrate. Aus: freie Sicht und mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Solo en césped (maqueta). Árboles de maqueta: árboles de espuma en grupos junto a la pista. Low poly: modelo “Tree low poly lowpoly” de 00amza (Sketchfab), CC BY 4.0, convertido para OmegaSim; cuesta algo más de fotogramas. Desactivado: vista libre y más fotogramas en el móvil. Se aplica al instante, también durante la conducción.",
     "Waldposter": "Pósteres de bosque",
     "Gemalt": "Pintados",
     "Foto: Birken (Maine)": "Foto: abedules (Maine)",
@@ -21453,7 +21463,6 @@
     "Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.": "Solo en césped: lo que muestran los pósteres de las paredes. Pintados: imágenes de bosque generadas en el juego. Foto: una foto real de bosque (Wikimedia Commons, CC0). Se aplica al instante, también durante la conducción.",
     "Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "Los NPC conducen al ritmo de personas reales: un drivatar de esta pista por NPC (el más rápido primero), de la vuelta más rápida con su tiempo por pieza. En cada pieza el NPC va justo lo bastante rápido para igualar el tiempo de la persona, desde la primera vuelta, y sigue midiendo. Sustituye la fuerza de los NPC para estos NPC. Solo pistas construidas en sentido normal. Los drivatares se crean al subir tiempos (Opciones > Online).",
     "Bäume": "Árboles",
-    "Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.": "Solo en césped (maqueta): árboles en miniatura en grupos junto a la pista. Desactivado: vista libre y algo más de fotogramas en el móvil. Se aplica al instante, también durante la conducción.",
     "Alle Deko entfernt": "Toda la decoración eliminada",
     "Keine Deko auf dieser Strecke": "No hay decoración en esta pista",
     "Nochmal tippen: alle {n} Objekte entfernen": "Toca otra vez: eliminar los {n} objetos",
@@ -44666,17 +44675,28 @@
   const VF_BAEUME_STORE = 'omegasim-vf-baeume';
   function vfBaeumeAn() { try { return localStorage.getItem(VF_BAEUME_STORE) !== 'aus'; } catch (e) { return true; } }
   // Waehrend der Fahrt sofort: aus = Puffer weg (Grasbueschel bleiben), an = Baeume nachbauen (nur auf Rasen).
+  // v1.7.88: drei Stufen: 'an' (Modellbaeume, wie bisher), 'lowpoly' (Baeume von 00amza), 'aus'.
+  function vfBaumStil() { try { const v = localStorage.getItem(VF_BAEUME_STORE); return v === 'aus' ? 'aus' : v === 'lowpoly' ? 'lowpoly' : 'modell'; } catch (e) { return 'modell'; } }
+  // Waehrend der Fahrt sofort (und beim Start): Baeume der Szene nach dem Stil neu; die Grasbueschel bleiben.
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
-    const gl = VF.gl;
-    if (!vfBaeumeAn()) { VF.baeume = null; VF.baumOrte = []; if (VF.weh) VF.weh.baeume = null; return; }
-    if (VF.baeume || !(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen')) return;
-    try {
-      const B = vfBaeumeBauen(VF.pts), b = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW);
-      VF.baeume = { b, n: B.daten.length / 6 }; VF.baumOrte = B.orte;
-      if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
-    } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
+    const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
+    VF.baeume = null; VF.baumOrte = []; VF.kbaumSzene = [];
+    if (VF.weh) VF.weh.baeume = null;
+    if (rasen && stil !== 'aus') {
+      try {
+        const B = vfBaeumeBauen(VF.pts, { nurOrte: stil === 'lowpoly' });
+        VF.baumOrte = B.orte;
+        if (stil === 'lowpoly') VF.kbaumSzene = vfKbaumOrte(B.orte);
+        else {
+          const b = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW);
+          VF.baeume = { b, n: B.daten.length / 6 };
+          if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
+        }
+      } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
+    }
+    vfKbaumAktualisieren();
   }
   // v1.7.32 BESTELLT: "Mache eine weitere Textur fuer den schwarzen Teil der Strecke, der moeglichst nah am Ideal sein soll
   // (siehe Foto)" - die Carrera-HYBRID-Matte: tiefschwarz, glatter und glaenzender als die Kunststoffteile, nur feine
@@ -46186,7 +46206,8 @@
   // wie bisher; je Laubbaum ~180 Dreiecke, VF_MODELLBAUM.n Baeume (vorher 420 einfache).
   const VF_MODELLBAUM = { n: 230, weit: 120, gruppe: [2, 6] };
   const VF_LAUB = [[0.16, 0.29, 0.12], [0.22, 0.36, 0.13], [0.36, 0.48, 0.15], [0.28, 0.34, 0.13], [0.20, 0.33, 0.16]];
-  function vfBaeumeBauen(pts) {
+  function vfBaeumeBauen(pts, opt) {
+    const nurOrte = !!(opt && opt.nurOrte);   // v1.7.88: nur die Orte (Low-Poly-Baeume)
     const n = pts.length, rnd = vfZufall(4242 + n), a = [], orte = [], gewicht = [];
     const K = vfRaumKasten(pts, { art: 'rasen' });
     // Performance (Handys wie Galaxy A16): weniger Klumpen je Krone und weniger Ecken, etwa 30k statt 60k Dreiecke.
@@ -46278,6 +46299,7 @@
     const baum = (x, z, hoch) => {
       const r = hoch * 0.3;
       orte.push([x, z, hoch]);
+      if (nurOrte) return;
       if (rnd() < 0.28) {
         // Nadelbaum: kurzer Stamm, fuenf gezackte Kegel uebereinander.
         const g = rnd() < 0.5 ? [0.10, 0.21, 0.11] : [0.13, 0.26, 0.13], j = 0.88 + rnd() * 0.24, f = [g[0] * j, g[1] * j, g[2] * j];
@@ -46419,6 +46441,122 @@
       gl.drawArrays(gl.TRIANGLES, 0, pu.n);
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.ak);
+    gl.useProgram(VF.prog);
+  }
+  // ---- v1.7.88: LOW-POLY-BAEUME (00amza, CC BY 4.0) ----
+  // BESTELLT: "add these trees" (Sketchfab "Tree low poly lowpoly" von 00amza, CC BY 4.0, img/baeume/lowpoly/LIZENZ.txt).
+  // Umgewandelt mit tools/fbx_baum.py: zwei Baeume, je ~815 Dreiecke, Hoehe 1, Blaetter als Karten mit Alpha. Gezeichnet mit
+  // eigenem Programm (Textur, Alphatest, Licht beidseitig fuer die Karten, Nebel wie die Szene) und Instanzen: je Baumart ein
+  // Zeichenaufruf (ANGLE_instanced_arrays, auf Android-WebGL praktisch immer da; ohne: ein Aufruf je Baum). Quellen der
+  // Instanzen: die Orte der Szene (Baeume = Low-Poly, auf Rasen; Performance jeder zweite) und Baeume aus dem Deko-Editor.
+  const VF_KBAUM_PFAD = 'img/baeume/lowpoly/';
+  let vfKbaumDatenP = null;
+  function vfKbaumDaten() {
+    if (!vfKbaumDatenP) {
+      vfKbaumDatenP = Promise.all([
+        fetch(VF_KBAUM_PFAD + 'baum.json').then((r) => { if (!r.ok) throw new Error('baum.json ' + r.status); return r.json(); }),
+        fetch(VF_KBAUM_PFAD + 'baum.bin').then((r) => { if (!r.ok) throw new Error('baum.bin ' + r.status); return r.arrayBuffer(); }),
+        new Promise((ok, fehl) => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => fehl(new Error('baum.png')); img.src = VF_KBAUM_PFAD + 'baum.png'; }),
+      ]).then(([meta, bin, img]) => {
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, img.width, img.height).data;
+        return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), idx: new Uint16Array(bin, meta.ecken * 32, meta.indizes),
+          tex: { d: new Uint8Array(px), w: img.width, h: img.height } };
+      });
+      vfKbaumDatenP.catch(() => { vfKbaumDatenP = null; });
+    }
+    return vfKbaumDatenP;
+  }
+  function vfKbaumProgramm(gl) {
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; uniform mat4 m; uniform vec3 aug; uniform vec4 einzeln; uniform float instAn;'
+      + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
+      + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float c = cos(I.z), s = sin(I.z);'
+      + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, 0.0, I.y);'
+      + ' vec3 nn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);'
+      + ' vl = (0.5 + 0.55 * abs(dot(nn, vec3(0.35, 0.86, 0.36)))) * (0.7 + 0.35 * p.y);'
+      + ' gl_Position = m * vec4(q, 1.0); vuv = uv; vd = gl_Position.w;'
+      + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001); }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
+      + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
+      + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.5) discard; float f = ' + vfNebelF() + ';'
+      + ' gl_FragColor = vec4(mix(t.rgb * vl * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {};
+    ['m', 'aug', 'einzeln', 'instAn', 'tx', 'nebel', 'dunst', 'sonne'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    return { p, u, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), ai: gl.getAttribLocation(p, 'inst'), pv: new Float32Array(16) };
+  }
+  // Orte der Szene [x, z, hoch] -> Instanzen; Performance (Handy) nimmt jeden zweiten.
+  function vfKbaumOrte(orte) {
+    const leicht = (() => { try { return !vfGrafikQual(); } catch (e) { return false; } })();
+    return orte.filter((o, i) => !leicht || i % 2 === 0).map((o) => [o[0], o[1], o[2] * 0.95]);
+  }
+  // Instanzpuffer neu aus VF.kbaumSzene ([x, z, hoch]) und VF.kbaumDeko ([x, z, winkelGrad, hoch, variante]).
+  function vfKbaumAktualisieren() {
+    const gl = VF.gl;
+    if (!gl) return Promise.resolve(null);   // beim Aufbau ist VF.aktiv noch nicht gesetzt
+    const szene = VF.kbaumSzene || [], deko = VF.kbaumDeko || [];
+    const weg = () => { if (VF.kbaum) VF.kbaum.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); }); VF.kbaum = null; };
+    if (!szene.length && !deko.length) { weg(); return Promise.resolve(null); }
+    return vfKbaumDaten().then((D) => {
+      if (VF.gl !== gl) return null;
+      if (!VF.kbaumGpu || VF.kbaumGpu.gl !== gl) {
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, D.ecken, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, D.idx, gl.STATIC_DRAW);
+        VF.kbaumGpu = { gl, prog: vfKbaumProgramm(gl), vbo, ibo, tx: vfTexturHoch(gl, D.tex, false, 2, true), meta: D.meta, ext: gl.getExtension('ANGLE_instanced_arrays') };
+      }
+      const nT = D.meta.teile.length, listen = D.meta.teile.map(() => []);
+      szene.forEach((o, i) => { listen[i % nT].push(o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2]); });
+      deko.forEach((o) => { listen[(o[4] || 0) % nT].push(o[0], o[1], o[2] * Math.PI / 180, o[3]); });
+      weg();
+      const inst = listen.map((a) => {
+        const f = new Float32Array(a);
+        if (!f.length) return { b: null, a: f, n: 0 };
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
+        return { b, a: f, n: f.length / 4 };
+      });
+      VF.kbaum = Object.assign({}, VF.kbaumGpu, { inst });
+      return VF.kbaum;
+    }).catch((e) => { log('Virtuell: Low-Poly-Baeume: ' + e.message, 'warn'); return null; });
+  }
+  function vfKbaumMalen(gl, pv) {
+    const K = VF.kbaum;
+    if (!K || !K.inst.some((I) => I.n)) return;
+    const P = K.prog, u = P.u, ext = K.ext;
+    gl.useProgram(P.p);
+    for (let i = 0; i < 16; i++) P.pv[i] = pv[i];
+    gl.uniformMatrix4fv(u.m, false, P.pv);
+    vfTzSetzen(gl, u);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, K.tx); gl.uniform1i(u.tx, 0);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, K.ibo);
+    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv);
+    K.meta.teile.forEach((T, ti) => {
+      const I = K.inst[ti];
+      if (!I || !I.n) return;
+      const o = T.ecke0 * 32;
+      gl.bindBuffer(gl.ARRAY_BUFFER, K.vbo);
+      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
+      if (ext && P.ai >= 0) {
+        gl.uniform1f(u.instAn, 1);
+        gl.bindBuffer(gl.ARRAY_BUFFER, I.b);
+        gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 16, 0);
+        ext.vertexAttribDivisorANGLE(P.ai, 1);
+        ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I.n);
+        ext.vertexAttribDivisorANGLE(P.ai, 0); gl.disableVertexAttribArray(P.ai);
+      } else {
+        gl.uniform1f(u.instAn, 0);
+        if (P.ai >= 0) gl.vertexAttrib4f(P.ai, 0, 0, 0, 1);
+        const a = I.a;
+        for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, a[k * 4], a[k * 4 + 1], a[k * 4 + 2], a[k * 4 + 3]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
+      }
+    });
+    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv);
+    if (cull) gl.enable(gl.CULL_FACE);
     gl.useProgram(VF.prog);
   }
   // ---- v1.5.94 (G2): UMGEBUNGSKARTE ----
@@ -50515,6 +50653,7 @@
       zeichne(VF.baeume, VF_EINS);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)
     // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
     if (VF.deko) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
@@ -52561,7 +52700,7 @@
       const S = frei ? [] : vfBoxStriche(VF.pts, VF.nrm, tiles, VF.boxBucht);
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
-    VF.baeume = null; VF.weh = null; VF.waende = null;
+    VF.baeume = null; VF.weh = null; VF.waende = null; VF.kbaum = null; VF.kbaumSzene = []; VF.kbaumDeko = [];   // v1.7.88
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
     VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
     // v1.7.76: Rollrennstrecken (frei) bekommen eine graue Boxenmauer auf dem Steg, mit Stosskaesten wie die Deko.
@@ -52578,7 +52717,8 @@
           // v1.7.68: Lampen der Startampel(n) je Lampe an/aus als eigene Puffer (leuchten mit der Startampel der Fahrt).
           const puffer = (arr) => { if (!arr.length) return null; const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b: bb, n: arr.length / 6 }; };
           VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null;
-          VF.dekoLicht = D.licht || null; }   // v1.7.70: Licht der Flutlichter
+          VF.dekoLicht = D.licht || null;   // v1.7.70: Licht der Flutlichter
+          VF.kbaumDeko = D.baeume || []; }   // v1.7.88: Baeume aus dem Deko-Editor
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
@@ -52589,7 +52729,10 @@
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
       // v1.7.84: Baeume abschaltbar (vfBaeumeAn); die Grasbueschel bleiben.
-      try { const B = vfBaeumeAn() ? vfBaeumeBauen(VF.pts) : { daten: [], orte: [], gewicht: [], anzahl: 0 }; VF.baumOrte = B.orte; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
+      // v1.7.88: Stil (Modell, Low-Poly, aus); Low-Poly nur die Orte, gezeichnet von vfKbaumMalen.
+      const stil = vfBaumStil();
+      try { const B = stil === 'aus' ? { daten: [], orte: [], gewicht: [], anzahl: 0 } : vfBaeumeBauen(VF.pts, { nurOrte: stil === 'lowpoly' }); VF.baumOrte = B.orte;
+        if (stil === 'lowpoly') VF.kbaumSzene = vfKbaumOrte(B.orte); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
           // v1.7.26 (Ultra): doppelt so viele Grasbueschel am Rand.
@@ -52602,6 +52745,7 @@
         }
       } catch (e) { VF.baeume = VF.baeume || null; VF.weh = null; }
     }
+    vfKbaumAktualisieren();   // v1.7.88: Low-Poly-Baeume (Szene und Deko), laden im Hintergrund
     // v1.7.20 (Ultra): Licht einbrennen (Baeume nur auf Rasen), nach den Baeumen.
     VF.lm = null;
     if (VF.ultra && VF.flaeche && VF.flaeche.qual) { try { VF.lm = vfUltraLichtBacken(gl, VF.pts, VF.nrm, VF.baeume ? VF.baumOrte : []); } catch (e) { VF.lm = null; log('Virtuell: Licht einbrennen: ' + e.message, 'warn'); } }
@@ -53010,11 +53154,13 @@
     rechts.appendChild(bodenZeile);
     // v1.7.84: Baeume (nur Rasen) ein/aus.
     {
-      const an = vfBaeumeAn();
-      const wahl = () => { try { localStorage.setItem(VF_BAEUME_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfBaeumeUmschalten(); vfGarageNeu(); };
-      const z = garWertZeile(t('Bäume'), an ? t('An') : t('Aus'), wahl, wahl);
+      // v1.7.88: Modellbaeume, Low-Poly (00amza, CC BY 4.0) oder aus.
+      const ST = [{ id: 'an', name: 'Modellbäume' }, { id: 'lowpoly', name: 'Low-Poly' }, { id: 'aus', name: 'Aus' }];
+      const st = vfBaumStil(), j = Math.max(0, ST.findIndex((x) => x.id === (st === 'modell' ? 'an' : st)));
+      const wahl = (d) => { try { localStorage.setItem(VF_BAEUME_STORE, ST[(j + d + ST.length) % ST.length].id); } catch (e) { /* egal */ } vfBaeumeUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Bäume'), t(ST[j].name), () => wahl(-1), () => wahl(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage). Modellbäume: Schaumstoff-Bäume in Gruppen neben der Strecke. Low-Poly: Modell „Tree low poly lowpoly“ von 00amza (Sketchfab), CC BY 4.0, für OmegaSim umgewandelt; kostet etwas mehr Bildrate. Aus: freie Sicht und mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfBaeume = '1';
       rechts.appendChild(z);
     }
@@ -53555,7 +53701,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
@@ -55395,6 +55541,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
     if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
       const L = VF.loc;
       gl.useProgram(VF.prog);
@@ -56217,14 +56364,19 @@
       K.push({ x: -0.5, z: 0, y0: 12, sx: D + 3, sy: 0.5, sz: L + 1, c: [0.86, 0.87, 0.89] });
       return K;
     } },
+    // v1.7.88 BESTELLT: "add these trees" - Low-Poly-Baum von 00amza (CC BY 4.0), gezeichnet von vfKbaumMalen (60d). Die Kaesten
+    // sind unsichtbar: der Stamm stoesst, die Krone zeigt den Platz in der Karte.
+    baum: { name: 'Baum', farbe: '#3f8f3a', baum: { hoch: 18 }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 0.9, sy: 5, sz: 0.9, c: [0.4, 0.3, 0.2], kol: true, unsichtbar: true },
+      { x: 0, z: 0, y0: 6, sx: 9, sy: 0.1, sz: 9, c: [0.25, 0.5, 0.2], unsichtbar: true }] },
   };
-  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene'];
+  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum'];
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
   // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
   // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
-  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -56469,7 +56621,7 @@
     const liste = dekoListe(tiles);
     if (!liste.length) return null;
     const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
-    const a = [], kasten = [], orte = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
+    const a = [], kasten = [], orte = [], baeume = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
     let ziel = a;   // v1.7.68: Lampen der Startampel in eigene Felder (an/aus je Lampe)
     const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
     const kasten6 = (ecke, y0, y1, s) => {
@@ -56494,7 +56646,7 @@
           ziel = lampen.an[li]; kasten6(ecke, y0, y1, (f) => [Math.min(1, 1.0 * f), 0.16 * f, 0.1 * f]);
           ziel = lampen.aus[li]; kasten6(ecke, y0, y1, (f) => [0.26 * f, 0.04 * f, 0.04 * f]);
           ziel = a;
-        } else kasten6(ecke, y0, y1, s);
+        } else if (!K.unsichtbar) kasten6(ecke, y0, y1, s);
         if (K.kol) {
           const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
           kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2 });
@@ -56502,6 +56654,7 @@
         rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
       }
       orte.push([o.x, o.y, rad]);
+      if (DEKO_ARTEN[d.art].baum) baeume.push([o.x, o.y, o.h, DEKO_ARTEN[d.art].baum.hoch, (d.k + Math.round(Math.abs(d.a))) % 2]);   // v1.7.88
       // v1.7.70 BESTELLT: "Flutlichter sollten richtiges Licht haben (so wie Autos)": Leuchtpunkte an den Lampen und ein
       // Lichtfleck auf dem Boden vor dem Mast (additiv, wie Scheinwerfer und Lichtkegel der Autos).
       if (d.art === 'flutlicht') {
@@ -56512,7 +56665,7 @@
         licht.flecken.push({ x: o.x + R[0] * -15 + F[0] * 0, y: o.y + R[1] * -15, R, F, quer: 17, laengs: 23 });
       }
     }
-    return a.length ? { daten: a, kasten, orte, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
+    return (a.length || baeume.length) ? { daten: a, kasten, orte, baeume, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
   }
   // Auto (Mitte, Kurs, Laenge, Breite) gegen Kasten k: Eindringtiefe und Normale vom Kasten zum Auto, sonst null.
   function vfDekoKontakt(ax, ay, ah, L, B, k) {
@@ -120095,7 +120248,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const box = document.createElement('div'); vfGarageOptionen(box);
       const z = box.querySelector('[data-vf-baeume]');
       if (!z) f.push('keine Zeile');
-      else { z.querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus'); }
+      else {
+        // v1.7.88: drei Stufen Modell -> Low-Poly -> Aus.
+        z.querySelector('[data-d="1"]').click(); if (vfBaumStil() !== 'lowpoly') f.push('Knopf: nicht Low-Poly');
+        const z2 = (() => { const b2 = document.createElement('div'); vfGarageOptionen(b2); return b2.querySelector('[data-vf-baeume]'); })();
+        z2.querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus');
+      }
       const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((x) => x[0] === 'Bahn und Umgebung');
       if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Bahn und Umgebung');
       if (String(vfBild).indexOf('vfBaeumeAn()') < 0 && String(virtuellStarten).indexOf('vfBaeumeAn()') < 0) {
@@ -120189,6 +120347,69 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
+  stAdd('Virtuell v1.7.88: Low-Poly-Baeume (00amza, CC BY 4.0): Stil Modell/Low-Poly/Aus, Asset laedt, Baum im Deko-Editor', async () => {
+    const f = [];
+    const merk = { b: localStorage.getItem(VF_BAEUME_STORE), d: localStorage.getItem(DEKO_STORE) };
+    try {
+      // 1. Stil: ab Werk Modell, 'lowpoly' und 'aus'; nurOrte liefert Orte ohne Geometrie.
+      localStorage.removeItem(VF_BAEUME_STORE);
+      if (vfBaumStil() !== 'modell') f.push('ab Werk nicht Modell');
+      localStorage.setItem(VF_BAEUME_STORE, 'lowpoly');
+      if (vfBaumStil() !== 'lowpoly' || !vfBaeumeAn()) f.push('Low-Poly nicht gesetzt');
+      const C = trackCenterline(codeToTrack('SG4R4G4').tiles);
+      const B = vfBaeumeBauen(C, { nurOrte: true });
+      if (B.daten.length || !(B.orte.length >= 150)) f.push('nurOrte: ' + B.daten.length + ' Daten, ' + B.orte.length + ' Orte');
+      const O = vfKbaumOrte(B.orte);
+      if (!O.length || O.some((o) => !(o[2] > 5))) f.push('Instanzen ohne Hoehe');
+      // 2. Asset: zwei Baeume, Indizes im Bereich, Textur mit Alpha (Blattkarten).
+      const D = await vfKbaumDaten();
+      if (D.meta.teile.length !== 2) f.push(D.meta.teile.length + ' Baeume im Asset');
+      D.meta.teile.forEach((T) => {
+        let max = 0;
+        for (let i = T.index0; i < T.index0 + T.indizes; i++) max = Math.max(max, D.idx[i]);
+        if (max >= T.ecken) f.push(T.name + ': Index ' + max + ' >= ' + T.ecken);
+        let yMax = 0;
+        for (let i = T.ecke0; i < T.ecke0 + T.ecken; i++) yMax = Math.max(yMax, D.ecken[i * 8 + 1]);
+        if (Math.abs(yMax - 1) > 0.01) f.push(T.name + ': Hoehe ' + yMax.toFixed(3));
+      });
+      let durch = 0, voll = 0;
+      for (let i = 3; i < D.tex.d.length; i += 4) { if (D.tex.d[i] < 128) durch++; else voll++; }
+      if (!(durch > 1000 && voll > 1000)) f.push('Textur ohne Alpha');
+      if (!/CC BY/.test(D.meta.lizenz) || D.meta.autor !== '00amza') f.push('Lizenzangabe fehlt');
+      // 3. Programm kompiliert (mit WebGL).
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        try { const P = vfKbaumProgramm(gl); if (P.ap < 0 || P.auv < 0) f.push('Attribute fehlen'); }
+        catch (e) { f.push('Programm: ' + e.message); }
+        const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+      }
+      // 4. Deko-Editor: Baum mit unsichtbarem Stosskasten (Stamm) und einem Baum fuer vfKbaumMalen.
+      if (DEKO_REIHE.indexOf('baum') < 0 || !document.querySelector('[data-deko="baum"]')) f.push('kein Baum-Knopf');
+      const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, alle = dekoAlle();
+      alle[dekoSchluessel(tiles)] = [{ art: 'baum', k: 3, a: 2, b: 20, w: 0 }];
+      localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
+      const DB = vfDekoBauen(tiles);
+      if (!DB || !DB.baeume || DB.baeume.length !== 1) f.push('Deko liefert keinen Baum');
+      else {
+        if (DB.daten.length) f.push('Baum zeichnet Kaesten');
+        if (DB.kasten.length !== 1) f.push(DB.kasten.length + ' Stosskaesten');
+        if (!(DB.baeume[0][3] > 5)) f.push('Deko-Baum ohne Hoehe');
+      }
+      // 5. Zeile Baeume: Modell -> Low-Poly -> Aus, Text mit Lizenz.
+      localStorage.removeItem(VF_BAEUME_STORE);
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = box.querySelector('[data-vf-baeume]');
+      if (!z || z.textContent.indexOf('00amza') < 0) f.push('Zeile ohne Namensnennung');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.b === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, merk.b);
+        if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Stil Modell/Low-Poly/Aus, Orte ohne Geometrie, Asset (2 Baeume, Hoehe 1, Alpha, CC BY 00amza), Programm kompiliert, Deko-Baum mit Stamm-Stosskasten, Zeile nennt 00amza' };
   });
 
   stAdd('v1.7.81: Realistischere Grafik: Zimmerlicht, Fensterlicht, Randstein mit Profil, glaenzendere Bahn, Fugen ohne Rotstich', () => {

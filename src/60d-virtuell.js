@@ -256,17 +256,28 @@
   const VF_BAEUME_STORE = 'omegasim-vf-baeume';
   function vfBaeumeAn() { try { return localStorage.getItem(VF_BAEUME_STORE) !== 'aus'; } catch (e) { return true; } }
   // Waehrend der Fahrt sofort: aus = Puffer weg (Grasbueschel bleiben), an = Baeume nachbauen (nur auf Rasen).
+  // v1.7.88: drei Stufen: 'an' (Modellbaeume, wie bisher), 'lowpoly' (Baeume von 00amza), 'aus'.
+  function vfBaumStil() { try { const v = localStorage.getItem(VF_BAEUME_STORE); return v === 'aus' ? 'aus' : v === 'lowpoly' ? 'lowpoly' : 'modell'; } catch (e) { return 'modell'; } }
+  // Waehrend der Fahrt sofort (und beim Start): Baeume der Szene nach dem Stil neu; die Grasbueschel bleiben.
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
-    const gl = VF.gl;
-    if (!vfBaeumeAn()) { VF.baeume = null; VF.baumOrte = []; if (VF.weh) VF.weh.baeume = null; return; }
-    if (VF.baeume || !(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen')) return;
-    try {
-      const B = vfBaeumeBauen(VF.pts), b = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW);
-      VF.baeume = { b, n: B.daten.length / 6 }; VF.baumOrte = B.orte;
-      if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
-    } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
+    const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
+    VF.baeume = null; VF.baumOrte = []; VF.kbaumSzene = [];
+    if (VF.weh) VF.weh.baeume = null;
+    if (rasen && stil !== 'aus') {
+      try {
+        const B = vfBaeumeBauen(VF.pts, { nurOrte: stil === 'lowpoly' });
+        VF.baumOrte = B.orte;
+        if (stil === 'lowpoly') VF.kbaumSzene = vfKbaumOrte(B.orte);
+        else {
+          const b = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW);
+          VF.baeume = { b, n: B.daten.length / 6 };
+          if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
+        }
+      } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
+    }
+    vfKbaumAktualisieren();
   }
   // v1.7.32 BESTELLT: "Mache eine weitere Textur fuer den schwarzen Teil der Strecke, der moeglichst nah am Ideal sein soll
   // (siehe Foto)" - die Carrera-HYBRID-Matte: tiefschwarz, glatter und glaenzender als die Kunststoffteile, nur feine
@@ -1776,7 +1787,8 @@
   // wie bisher; je Laubbaum ~180 Dreiecke, VF_MODELLBAUM.n Baeume (vorher 420 einfache).
   const VF_MODELLBAUM = { n: 230, weit: 120, gruppe: [2, 6] };
   const VF_LAUB = [[0.16, 0.29, 0.12], [0.22, 0.36, 0.13], [0.36, 0.48, 0.15], [0.28, 0.34, 0.13], [0.20, 0.33, 0.16]];
-  function vfBaeumeBauen(pts) {
+  function vfBaeumeBauen(pts, opt) {
+    const nurOrte = !!(opt && opt.nurOrte);   // v1.7.88: nur die Orte (Low-Poly-Baeume)
     const n = pts.length, rnd = vfZufall(4242 + n), a = [], orte = [], gewicht = [];
     const K = vfRaumKasten(pts, { art: 'rasen' });
     // Performance (Handys wie Galaxy A16): weniger Klumpen je Krone und weniger Ecken, etwa 30k statt 60k Dreiecke.
@@ -1868,6 +1880,7 @@
     const baum = (x, z, hoch) => {
       const r = hoch * 0.3;
       orte.push([x, z, hoch]);
+      if (nurOrte) return;
       if (rnd() < 0.28) {
         // Nadelbaum: kurzer Stamm, fuenf gezackte Kegel uebereinander.
         const g = rnd() < 0.5 ? [0.10, 0.21, 0.11] : [0.13, 0.26, 0.13], j = 0.88 + rnd() * 0.24, f = [g[0] * j, g[1] * j, g[2] * j];
@@ -2009,6 +2022,122 @@
       gl.drawArrays(gl.TRIANGLES, 0, pu.n);
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.ak);
+    gl.useProgram(VF.prog);
+  }
+  // ---- v1.7.88: LOW-POLY-BAEUME (00amza, CC BY 4.0) ----
+  // BESTELLT: "add these trees" (Sketchfab "Tree low poly lowpoly" von 00amza, CC BY 4.0, img/baeume/lowpoly/LIZENZ.txt).
+  // Umgewandelt mit tools/fbx_baum.py: zwei Baeume, je ~815 Dreiecke, Hoehe 1, Blaetter als Karten mit Alpha. Gezeichnet mit
+  // eigenem Programm (Textur, Alphatest, Licht beidseitig fuer die Karten, Nebel wie die Szene) und Instanzen: je Baumart ein
+  // Zeichenaufruf (ANGLE_instanced_arrays, auf Android-WebGL praktisch immer da; ohne: ein Aufruf je Baum). Quellen der
+  // Instanzen: die Orte der Szene (Baeume = Low-Poly, auf Rasen; Performance jeder zweite) und Baeume aus dem Deko-Editor.
+  const VF_KBAUM_PFAD = 'img/baeume/lowpoly/';
+  let vfKbaumDatenP = null;
+  function vfKbaumDaten() {
+    if (!vfKbaumDatenP) {
+      vfKbaumDatenP = Promise.all([
+        fetch(VF_KBAUM_PFAD + 'baum.json').then((r) => { if (!r.ok) throw new Error('baum.json ' + r.status); return r.json(); }),
+        fetch(VF_KBAUM_PFAD + 'baum.bin').then((r) => { if (!r.ok) throw new Error('baum.bin ' + r.status); return r.arrayBuffer(); }),
+        new Promise((ok, fehl) => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => fehl(new Error('baum.png')); img.src = VF_KBAUM_PFAD + 'baum.png'; }),
+      ]).then(([meta, bin, img]) => {
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+        const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+        const px = g.getImageData(0, 0, img.width, img.height).data;
+        return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), idx: new Uint16Array(bin, meta.ecken * 32, meta.indizes),
+          tex: { d: new Uint8Array(px), w: img.width, h: img.height } };
+      });
+      vfKbaumDatenP.catch(() => { vfKbaumDatenP = null; });
+    }
+    return vfKbaumDatenP;
+  }
+  function vfKbaumProgramm(gl) {
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; uniform mat4 m; uniform vec3 aug; uniform vec4 einzeln; uniform float instAn;'
+      + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
+      + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float c = cos(I.z), s = sin(I.z);'
+      + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, 0.0, I.y);'
+      + ' vec3 nn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);'
+      + ' vl = (0.5 + 0.55 * abs(dot(nn, vec3(0.35, 0.86, 0.36)))) * (0.7 + 0.35 * p.y);'
+      + ' gl_Position = m * vec4(q, 1.0); vuv = uv; vd = gl_Position.w;'
+      + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001); }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
+      + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
+      + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.5) discard; float f = ' + vfNebelF() + ';'
+      + ' gl_FragColor = vec4(mix(t.rgb * vl * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {};
+    ['m', 'aug', 'einzeln', 'instAn', 'tx', 'nebel', 'dunst', 'sonne'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    return { p, u, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), ai: gl.getAttribLocation(p, 'inst'), pv: new Float32Array(16) };
+  }
+  // Orte der Szene [x, z, hoch] -> Instanzen; Performance (Handy) nimmt jeden zweiten.
+  function vfKbaumOrte(orte) {
+    const leicht = (() => { try { return !vfGrafikQual(); } catch (e) { return false; } })();
+    return orte.filter((o, i) => !leicht || i % 2 === 0).map((o) => [o[0], o[1], o[2] * 0.95]);
+  }
+  // Instanzpuffer neu aus VF.kbaumSzene ([x, z, hoch]) und VF.kbaumDeko ([x, z, winkelGrad, hoch, variante]).
+  function vfKbaumAktualisieren() {
+    const gl = VF.gl;
+    if (!gl) return Promise.resolve(null);   // beim Aufbau ist VF.aktiv noch nicht gesetzt
+    const szene = VF.kbaumSzene || [], deko = VF.kbaumDeko || [];
+    const weg = () => { if (VF.kbaum) VF.kbaum.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); }); VF.kbaum = null; };
+    if (!szene.length && !deko.length) { weg(); return Promise.resolve(null); }
+    return vfKbaumDaten().then((D) => {
+      if (VF.gl !== gl) return null;
+      if (!VF.kbaumGpu || VF.kbaumGpu.gl !== gl) {
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, D.ecken, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, D.idx, gl.STATIC_DRAW);
+        VF.kbaumGpu = { gl, prog: vfKbaumProgramm(gl), vbo, ibo, tx: vfTexturHoch(gl, D.tex, false, 2, true), meta: D.meta, ext: gl.getExtension('ANGLE_instanced_arrays') };
+      }
+      const nT = D.meta.teile.length, listen = D.meta.teile.map(() => []);
+      szene.forEach((o, i) => { listen[i % nT].push(o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2]); });
+      deko.forEach((o) => { listen[(o[4] || 0) % nT].push(o[0], o[1], o[2] * Math.PI / 180, o[3]); });
+      weg();
+      const inst = listen.map((a) => {
+        const f = new Float32Array(a);
+        if (!f.length) return { b: null, a: f, n: 0 };
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
+        return { b, a: f, n: f.length / 4 };
+      });
+      VF.kbaum = Object.assign({}, VF.kbaumGpu, { inst });
+      return VF.kbaum;
+    }).catch((e) => { log('Virtuell: Low-Poly-Baeume: ' + e.message, 'warn'); return null; });
+  }
+  function vfKbaumMalen(gl, pv) {
+    const K = VF.kbaum;
+    if (!K || !K.inst.some((I) => I.n)) return;
+    const P = K.prog, u = P.u, ext = K.ext;
+    gl.useProgram(P.p);
+    for (let i = 0; i < 16; i++) P.pv[i] = pv[i];
+    gl.uniformMatrix4fv(u.m, false, P.pv);
+    vfTzSetzen(gl, u);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, K.tx); gl.uniform1i(u.tx, 0);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, K.ibo);
+    gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv);
+    K.meta.teile.forEach((T, ti) => {
+      const I = K.inst[ti];
+      if (!I || !I.n) return;
+      const o = T.ecke0 * 32;
+      gl.bindBuffer(gl.ARRAY_BUFFER, K.vbo);
+      gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
+      if (ext && P.ai >= 0) {
+        gl.uniform1f(u.instAn, 1);
+        gl.bindBuffer(gl.ARRAY_BUFFER, I.b);
+        gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 16, 0);
+        ext.vertexAttribDivisorANGLE(P.ai, 1);
+        ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I.n);
+        ext.vertexAttribDivisorANGLE(P.ai, 0); gl.disableVertexAttribArray(P.ai);
+      } else {
+        gl.uniform1f(u.instAn, 0);
+        if (P.ai >= 0) gl.vertexAttrib4f(P.ai, 0, 0, 0, 1);
+        const a = I.a;
+        for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, a[k * 4], a[k * 4 + 1], a[k * 4 + 2], a[k * 4 + 3]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
+      }
+    });
+    gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv);
+    if (cull) gl.enable(gl.CULL_FACE);
     gl.useProgram(VF.prog);
   }
   // ---- v1.5.94 (G2): UMGEBUNGSKARTE ----
@@ -6105,6 +6234,7 @@
       zeichne(VF.baeume, VF_EINS);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)
     // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
     if (VF.deko) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
@@ -8151,7 +8281,7 @@
       const S = frei ? [] : vfBoxStriche(VF.pts, VF.nrm, tiles, VF.boxBucht);
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
-    VF.baeume = null; VF.weh = null; VF.waende = null;
+    VF.baeume = null; VF.weh = null; VF.waende = null; VF.kbaum = null; VF.kbaumSzene = []; VF.kbaumDeko = [];   // v1.7.88
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
     VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
     // v1.7.76: Rollrennstrecken (frei) bekommen eine graue Boxenmauer auf dem Steg, mit Stosskaesten wie die Deko.
@@ -8168,7 +8298,8 @@
           // v1.7.68: Lampen der Startampel(n) je Lampe an/aus als eigene Puffer (leuchten mit der Startampel der Fahrt).
           const puffer = (arr) => { if (!arr.length) return null; const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b: bb, n: arr.length / 6 }; };
           VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null;
-          VF.dekoLicht = D.licht || null; }   // v1.7.70: Licht der Flutlichter
+          VF.dekoLicht = D.licht || null;   // v1.7.70: Licht der Flutlichter
+          VF.kbaumDeko = D.baeume || []; }   // v1.7.88: Baeume aus dem Deko-Editor
       } catch (e) { VF.deko = null; VF.dekoKasten = []; log('Deko: ' + e.message, 'warn'); }
     }
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
@@ -8179,7 +8310,10 @@
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
       // v1.7.84: Baeume abschaltbar (vfBaeumeAn); die Grasbueschel bleiben.
-      try { const B = vfBaeumeAn() ? vfBaeumeBauen(VF.pts) : { daten: [], orte: [], gewicht: [], anzahl: 0 }; VF.baumOrte = B.orte; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
+      // v1.7.88: Stil (Modell, Low-Poly, aus); Low-Poly nur die Orte, gezeichnet von vfKbaumMalen.
+      const stil = vfBaumStil();
+      try { const B = stil === 'aus' ? { daten: [], orte: [], gewicht: [], anzahl: 0 } : vfBaeumeBauen(VF.pts, { nurOrte: stil === 'lowpoly' }); VF.baumOrte = B.orte;
+        if (stil === 'lowpoly') VF.kbaumSzene = vfKbaumOrte(B.orte); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
           // v1.7.26 (Ultra): doppelt so viele Grasbueschel am Rand.
@@ -8192,6 +8326,7 @@
         }
       } catch (e) { VF.baeume = VF.baeume || null; VF.weh = null; }
     }
+    vfKbaumAktualisieren();   // v1.7.88: Low-Poly-Baeume (Szene und Deko), laden im Hintergrund
     // v1.7.20 (Ultra): Licht einbrennen (Baeume nur auf Rasen), nach den Baeumen.
     VF.lm = null;
     if (VF.ultra && VF.flaeche && VF.flaeche.qual) { try { VF.lm = vfUltraLichtBacken(gl, VF.pts, VF.nrm, VF.baeume ? VF.baumOrte : []); } catch (e) { VF.lm = null; log('Virtuell: Licht einbrennen: ' + e.message, 'warn'); } }
@@ -8600,11 +8735,13 @@
     rechts.appendChild(bodenZeile);
     // v1.7.84: Baeume (nur Rasen) ein/aus.
     {
-      const an = vfBaeumeAn();
-      const wahl = () => { try { localStorage.setItem(VF_BAEUME_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfBaeumeUmschalten(); vfGarageNeu(); };
-      const z = garWertZeile(t('Bäume'), an ? t('An') : t('Aus'), wahl, wahl);
+      // v1.7.88: Modellbaeume, Low-Poly (00amza, CC BY 4.0) oder aus.
+      const ST = [{ id: 'an', name: 'Modellbäume' }, { id: 'lowpoly', name: 'Low-Poly' }, { id: 'aus', name: 'Aus' }];
+      const st = vfBaumStil(), j = Math.max(0, ST.findIndex((x) => x.id === (st === 'modell' ? 'an' : st)));
+      const wahl = (d) => { try { localStorage.setItem(VF_BAEUME_STORE, ST[(j + d + ST.length) % ST.length].id); } catch (e) { /* egal */ } vfBaeumeUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Bäume'), t(ST[j].name), () => wahl(-1), () => wahl(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage): Modellbäume in Gruppen neben der Strecke. Aus: freie Sicht und etwas mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen (Modellanlage). Modellbäume: Schaumstoff-Bäume in Gruppen neben der Strecke. Low-Poly: Modell „Tree low poly lowpoly“ von 00amza (Sketchfab), CC BY 4.0, für OmegaSim umgewandelt; kostet etwas mehr Bildrate. Aus: freie Sicht und mehr Bildrate auf dem Handy. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfBaeume = '1';
       rechts.appendChild(z);
     }
@@ -9145,7 +9282,7 @@
     clearTimeout(vfFreigabeTimer);
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
-    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).

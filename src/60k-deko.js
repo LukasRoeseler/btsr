@@ -56,14 +56,19 @@
       K.push({ x: -0.5, z: 0, y0: 12, sx: D + 3, sy: 0.5, sz: L + 1, c: [0.86, 0.87, 0.89] });
       return K;
     } },
+    // v1.7.88 BESTELLT: "add these trees" - Low-Poly-Baum von 00amza (CC BY 4.0), gezeichnet von vfKbaumMalen (60d). Die Kaesten
+    // sind unsichtbar: der Stamm stoesst, die Krone zeigt den Platz in der Karte.
+    baum: { name: 'Baum', farbe: '#3f8f3a', baum: { hoch: 18 }, kaesten: () => [
+      { x: 0, z: 0, y0: 0, sx: 0.9, sy: 5, sz: 0.9, c: [0.4, 0.3, 0.2], kol: true, unsichtbar: true },
+      { x: 0, z: 0, y0: 6, sx: 9, sy: 0.1, sz: 9, c: [0.25, 0.5, 0.2], unsichtbar: true }] },
   };
-  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene'];
+  const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum'];
   // v1.7.70 BESTELLT: "Die Richtung, in die Deko-Assets aufgestellt werden, sollte im Editor klar werden." Vorderseite im
   // eigenen System (x quer, z laengs): Tribuene und Flutlicht schauen nach -x (zur Fahrbahn), die Lampen der Startampel
   // nach -z (zu den anfahrenden Autos). Die Mauer hat keine Vorderseite (Linie in Laengsrichtung).
   // v1.7.78 GEMELDET: "Ampel mit Pfeil entgegen Startrichtung ist sehr verwirrend" - der Pfeil der Startampel zeigt jetzt in
   // Fahrtrichtung (wie die Strecke laeuft), nicht mehr dorthin, wohin die Lampen leuchten.
-  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null };
+  const DEKO_VORN = { ampel: [0, 1], tribuene: [-1, 0], flutlicht: [-1, 0], mauer: null, baum: null };
   var dekoModus = null;   // { typ, sel } im Editor; var: der Klick-Handler in 60-track.js liest es
 
   function dekoSchluessel(tiles) {
@@ -308,7 +313,7 @@
     const liste = dekoListe(tiles);
     if (!liste.length) return null;
     const pts = trackGeschlossen(trackCenterline(tiles)), halb = typeof vfHalbW === 'function' ? vfHalbW() : TRACK_HALF_W;
-    const a = [], kasten = [], orte = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
+    const a = [], kasten = [], orte = [], baeume = [], lampen = { an: [[], [], [], [], []], aus: [[], [], [], [], []] }, licht = { punkte: [], flecken: [] };
     let ziel = a;   // v1.7.68: Lampen der Startampel in eigene Felder (an/aus je Lampe)
     const flaeche = (P, c) => { for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(P[i][0], P[i][1], P[i][2], c[0], c[1], c[2]); };
     const kasten6 = (ecke, y0, y1, s) => {
@@ -333,7 +338,7 @@
           ziel = lampen.an[li]; kasten6(ecke, y0, y1, (f) => [Math.min(1, 1.0 * f), 0.16 * f, 0.1 * f]);
           ziel = lampen.aus[li]; kasten6(ecke, y0, y1, (f) => [0.26 * f, 0.04 * f, 0.04 * f]);
           ziel = a;
-        } else kasten6(ecke, y0, y1, s);
+        } else if (!K.unsichtbar) kasten6(ecke, y0, y1, s);
         if (K.kol) {
           const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
           kasten.push({ x: cx, y: cy, h: o.h, L: K.sz, B: K.sx, r: Math.hypot(K.sx, K.sz) / 2 });
@@ -341,6 +346,7 @@
         rad = Math.max(rad, Math.hypot(K.x, K.z) + Math.hypot(K.sx, K.sz) / 2);
       }
       orte.push([o.x, o.y, rad]);
+      if (DEKO_ARTEN[d.art].baum) baeume.push([o.x, o.y, o.h, DEKO_ARTEN[d.art].baum.hoch, (d.k + Math.round(Math.abs(d.a))) % 2]);   // v1.7.88
       // v1.7.70 BESTELLT: "Flutlichter sollten richtiges Licht haben (so wie Autos)": Leuchtpunkte an den Lampen und ein
       // Lichtfleck auf dem Boden vor dem Mast (additiv, wie Scheinwerfer und Lichtkegel der Autos).
       if (d.art === 'flutlicht') {
@@ -351,7 +357,7 @@
         licht.flecken.push({ x: o.x + R[0] * -15 + F[0] * 0, y: o.y + R[1] * -15, R, F, quer: 17, laengs: 23 });
       }
     }
-    return a.length ? { daten: a, kasten, orte, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
+    return (a.length || baeume.length) ? { daten: a, kasten, orte, baeume, lampen: lampen.an.some((x) => x.length) ? lampen : null, licht: licht.punkte.length ? licht : null } : null;
   }
   // Auto (Mitte, Kurs, Laenge, Breite) gegen Kasten k: Eindringtiefe und Normale vom Kasten zum Auto, sonst null.
   function vfDekoKontakt(ax, ay, ah, L, B, k) {

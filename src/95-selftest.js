@@ -16160,7 +16160,12 @@
       const box = document.createElement('div'); vfGarageOptionen(box);
       const z = box.querySelector('[data-vf-baeume]');
       if (!z) f.push('keine Zeile');
-      else { z.querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus'); }
+      else {
+        // v1.7.88: drei Stufen Modell -> Low-Poly -> Aus.
+        z.querySelector('[data-d="1"]').click(); if (vfBaumStil() !== 'lowpoly') f.push('Knopf: nicht Low-Poly');
+        const z2 = (() => { const b2 = document.createElement('div'); vfGarageOptionen(b2); return b2.querySelector('[data-vf-baeume]'); })();
+        z2.querySelector('[data-d="1"]').click(); if (vfBaeumeAn()) f.push('Knopf schaltet nicht aus');
+      }
       const g = VF_OPT_DARSTELLUNG_GRUPPEN.find((x) => x[0] === 'Bahn und Umgebung');
       if (!g || g[1].indexOf('Bäume') !== g[1].indexOf('Boden') + 1) f.push('nicht nach Boden in Bahn und Umgebung');
       if (String(vfBild).indexOf('vfBaeumeAn()') < 0 && String(virtuellStarten).indexOf('vfBaeumeAn()') < 0) {
@@ -16254,6 +16259,69 @@
       try { if (merkForm !== null) raceFormationLap = merkForm; } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
+  });
+
+  stAdd('Virtuell v1.7.88: Low-Poly-Baeume (00amza, CC BY 4.0): Stil Modell/Low-Poly/Aus, Asset laedt, Baum im Deko-Editor', async () => {
+    const f = [];
+    const merk = { b: localStorage.getItem(VF_BAEUME_STORE), d: localStorage.getItem(DEKO_STORE) };
+    try {
+      // 1. Stil: ab Werk Modell, 'lowpoly' und 'aus'; nurOrte liefert Orte ohne Geometrie.
+      localStorage.removeItem(VF_BAEUME_STORE);
+      if (vfBaumStil() !== 'modell') f.push('ab Werk nicht Modell');
+      localStorage.setItem(VF_BAEUME_STORE, 'lowpoly');
+      if (vfBaumStil() !== 'lowpoly' || !vfBaeumeAn()) f.push('Low-Poly nicht gesetzt');
+      const C = trackCenterline(codeToTrack('SG4R4G4').tiles);
+      const B = vfBaeumeBauen(C, { nurOrte: true });
+      if (B.daten.length || !(B.orte.length >= 150)) f.push('nurOrte: ' + B.daten.length + ' Daten, ' + B.orte.length + ' Orte');
+      const O = vfKbaumOrte(B.orte);
+      if (!O.length || O.some((o) => !(o[2] > 5))) f.push('Instanzen ohne Hoehe');
+      // 2. Asset: zwei Baeume, Indizes im Bereich, Textur mit Alpha (Blattkarten).
+      const D = await vfKbaumDaten();
+      if (D.meta.teile.length !== 2) f.push(D.meta.teile.length + ' Baeume im Asset');
+      D.meta.teile.forEach((T) => {
+        let max = 0;
+        for (let i = T.index0; i < T.index0 + T.indizes; i++) max = Math.max(max, D.idx[i]);
+        if (max >= T.ecken) f.push(T.name + ': Index ' + max + ' >= ' + T.ecken);
+        let yMax = 0;
+        for (let i = T.ecke0; i < T.ecke0 + T.ecken; i++) yMax = Math.max(yMax, D.ecken[i * 8 + 1]);
+        if (Math.abs(yMax - 1) > 0.01) f.push(T.name + ': Hoehe ' + yMax.toFixed(3));
+      });
+      let durch = 0, voll = 0;
+      for (let i = 3; i < D.tex.d.length; i += 4) { if (D.tex.d[i] < 128) durch++; else voll++; }
+      if (!(durch > 1000 && voll > 1000)) f.push('Textur ohne Alpha');
+      if (!/CC BY/.test(D.meta.lizenz) || D.meta.autor !== '00amza') f.push('Lizenzangabe fehlt');
+      // 3. Programm kompiliert (mit WebGL).
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        try { const P = vfKbaumProgramm(gl); if (P.ap < 0 || P.auv < 0) f.push('Attribute fehlen'); }
+        catch (e) { f.push('Programm: ' + e.message); }
+        const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+      }
+      // 4. Deko-Editor: Baum mit unsichtbarem Stosskasten (Stamm) und einem Baum fuer vfKbaumMalen.
+      if (DEKO_REIHE.indexOf('baum') < 0 || !document.querySelector('[data-deko="baum"]')) f.push('kein Baum-Knopf');
+      const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, alle = dekoAlle();
+      alle[dekoSchluessel(tiles)] = [{ art: 'baum', k: 3, a: 2, b: 20, w: 0 }];
+      localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
+      const DB = vfDekoBauen(tiles);
+      if (!DB || !DB.baeume || DB.baeume.length !== 1) f.push('Deko liefert keinen Baum');
+      else {
+        if (DB.daten.length) f.push('Baum zeichnet Kaesten');
+        if (DB.kasten.length !== 1) f.push(DB.kasten.length + ' Stosskaesten');
+        if (!(DB.baeume[0][3] > 5)) f.push('Deko-Baum ohne Hoehe');
+      }
+      // 5. Zeile Baeume: Modell -> Low-Poly -> Aus, Text mit Lizenz.
+      localStorage.removeItem(VF_BAEUME_STORE);
+      const box = document.createElement('div'); vfGarageOptionen(box);
+      const z = box.querySelector('[data-vf-baeume]');
+      if (!z || z.textContent.indexOf('00amza') < 0) f.push('Zeile ohne Namensnennung');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 200)); }
+    finally {
+      try {
+        if (merk.b === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, merk.b);
+        if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Stil Modell/Low-Poly/Aus, Orte ohne Geometrie, Asset (2 Baeume, Hoehe 1, Alpha, CC BY 00amza), Programm kompiliert, Deko-Baum mit Stamm-Stosskasten, Zeile nennt 00amza' };
   });
 
   stAdd('v1.7.81: Realistischere Grafik: Zimmerlicht, Fensterlicht, Randstein mit Profil, glaenzendere Bahn, Fugen ohne Rotstich', () => {

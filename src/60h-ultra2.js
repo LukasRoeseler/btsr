@@ -452,6 +452,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
+    if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
     if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
       const L = VF.loc;
       gl.useProgram(VF.prog);
