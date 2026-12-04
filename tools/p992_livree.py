@@ -193,7 +193,7 @@ def schriftzug(text, hoehe, fonts):
     return np.asarray(im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS))
 
 
-# v1.7.101 BESTELLT: "Put something that is not a brand name but similar, also on the new porsche orange/weiss livery".
+# v1.7.102 BESTELLT: "Put something that is not a brand name but similar, also on the new porsche orange/weiss livery".
 # Erfundene Aufkleber in der Art des Fotos (Teamname am vorderen Kotfluegel, Reifenmarke unten an der Tuer, ein
 # Sponsor mitten auf der Tuer); keine echten Marken. Ueber dem Vorderrad ist keine Seitenflaeche, daher Teamname unten
 # an der Tuer und die Reifenmarke zwischen Tuer und Vorderrad. (Text, Schrifthoehe mm, Fonts, Mitte z, Mitte y, Farbe auf Grau)

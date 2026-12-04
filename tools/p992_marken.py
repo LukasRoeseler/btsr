@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Markennamen am Porsche 992 GT3 R (img/autos/p992gt3r/) durch aehnliche Fantasienamen ersetzen.
 
-v1.7.101 BESTELLT: "change PORSCHE with bORSCH3 and PIRELLI with FRANELLI. Put something that is not a brand name but
+v1.7.102 BESTELLT: "change PORSCHE with bORSCH3 and PIRELLI with FRANELLI. Put something that is not a brand name but
 similar". Ersetzt in den Texturen des Modells (gelten fuer alle Lackierungen):
   - p992gt3r_ext_banner.jpg: Schriftzug auf der Heckscheibe PORSCHE -> bORSCH3 (gleiche Breite, weiss auf schwarz);
   - p992gt3r_mi_tyre_flex_dry_r*.jpg: Reifenflanken PIRELLI -> FRANELLI, P ZERO -> F NULLA (gelb auf schwarzem Feld);

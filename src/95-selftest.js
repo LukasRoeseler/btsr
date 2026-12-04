@@ -16266,7 +16266,33 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
-  stAdd('Virtuell v1.7.101: Porsche ohne Markennamen (bORSCH3, FRANELLI) und Fantasie-Sponsoren auf Orange / Grau', async () => {
+  stAdd('Virtuell v1.7.104: Porsche-Teile, die am echten Auto schwarz sind (Schweller, Lueftung hinter dem Vorderrad), sind schwarz', async () => {
+    const f = [], mass = [];
+    try {
+      for (const name of ['auto', 'auto_perf']) {
+        const meta = await (await fetch('img/autos/p992gt3r/' + name + '.json?st=' + Date.now())).json();
+        const bin = await (await fetch('img/autos/p992gt3r/' + name + '.bin?st=' + Date.now())).arrayBuffer();
+        const E = new Float32Array(bin, 0, meta.ecken * 8), I = new Uint16Array(bin, meta.indexAb, meta.indizes);
+        const ka = meta.teile.filter((t) => t.name === 'EXT_Carpaint_Inst').sort((a, b) => b.indizes - a.indizes)[0];
+        const sw = meta.teile.find((t) => t.name === 'EXT_Carpaint_Schwarz');
+        if (!sw || sw.rolle !== 'anbau' || sw.ecke0 !== ka.ecke0 || !/schwarz/.test(sw.tex)) { f.push(name + ': kein schwarzer Teil neben der Karosserie'); continue; }
+        // Dreiecksmitten beider Teile; Anteil schwarz in Bereichen am Auto (+x links, +z vorn)
+        const mitten = (t) => { const out = []; for (let i = t.index0; i < t.index0 + t.indizes; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const o = (I[i + k] + t.ecke0) * 8; x += E[o]; y += E[o + 1]; z += E[o + 2]; } out.push([x / 3, y / 3, z / 3]); } return out; };
+        const L = mitten(ka), S = mitten(sw);
+        const anteil = (wo) => { const s = S.filter(wo).length, l = L.filter(wo).length; return s + l ? s / (s + l) : -1; };
+        const schweller = anteil(([x, y, z]) => Math.abs(x) > 0.75 && z > -0.6 && z < 0.4 && y < 0.17);
+        const lueftung = anteil(([x, y, z]) => Math.abs(x) > 0.7 && z > 0.78 && z < 0.92 && y > 0.3 && y < 0.6);
+        const dach = anteil(([x, y, z]) => y > 1.12 && Math.abs(x) < 0.5 && z > -0.8 && z < 0.4);
+        if (!(schweller > 0.8)) f.push(name + ': Schweller ' + schweller.toFixed(2) + ' schwarz');
+        if (!(lueftung > 0.3)) f.push(name + ': Lueftung hinter dem Vorderrad ' + lueftung.toFixed(2) + ' schwarz');
+        if (!(dach >= 0 && dach < 0.05)) f.push(name + ': Dach ' + dach.toFixed(2) + ' schwarz (soll lackiert sein)');
+        mass.push(name + ' Schweller ' + schweller.toFixed(2) + ', Lueftung ' + lueftung.toFixed(2) + ', Dach ' + dach.toFixed(2));
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Virtuell v1.7.102: Porsche ohne Markennamen (bORSCH3, FRANELLI) und Fantasie-Sponsoren auf Orange / Grau', async () => {
     const f = [];
     try {
       const d = await vfModellDaten('img/autos/p992gt3r/');
