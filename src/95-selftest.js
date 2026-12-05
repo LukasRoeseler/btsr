@@ -16889,6 +16889,146 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell (Bahn, Gegenrichtung) und echt (gespiegelt): Zeichen und Knopf nur mit Zeiten, Knopf oeffnet Challenges > Strecke' };
   });
 
+  stAdd('Virtuell v1.7.132: RC Flugzeug - im Training waehlbar, Fahrwerk (Spornrad lenkt, Heck hebt sich, springt), Gashebel bleibt stehen, Reiseflug, Rollen und Gyro, Crash bei harter Landung, Spitze, Propeller, Wand', async () => {
+    const f = [], mass = [];
+    // Wahl: nur im Training, wie der Heli; faehrt im Helikopter-Zweig mit eigenem Modell.
+    const rm = $('race-mode'), merkRm = rm ? rm.value : null;
+    const merkA = (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })();
+    try {
+      if (rm && [...rm.options].some((o) => o.value === 'practice')) {
+        localStorage.setItem(VF_AUTO_STORE, VF_FLUGZEUG);
+        rm.value = 'practice';
+        if (!vfAutoListe().some((a) => a.v === VF_FLUGZEUG)) f.push('im Training nicht in der Liste');
+        if (vfAutoWahl() !== VF_FLUGZEUG || !vfHubschrauber() || !vfFlugzeug()) f.push('Wahl/Zweig falsch');
+        if (vfModellPfad() !== 'img/autos/rcflug/') f.push('Pfad ' + vfModellPfad());
+        if (vfFahrgefuehlId() !== 'vf-flug') f.push('Zeiten-Kennung ' + vfFahrgefuehlId());
+        const anders = [...rm.options].find((o) => o.value !== 'practice');
+        if (anders) {
+          rm.value = anders.value;
+          if (vfAutoListe().some((a) => a.v === VF_FLUGZEUG)) f.push('ausserhalb des Trainings waehlbar');
+          if (vfAutoWahl() !== 'v5r') f.push('ausserhalb des Trainings nicht Vulture');
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, VF_FLUGZEUG)) f.push('als NPC-Auto eingetragen');
+    } finally {
+      try { if (merkA === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkA); } catch (e) { /* egal */ }
+      if (rm && merkRm !== null) rm.value = merkRm;
+    }
+    // Modell: Propeller als eigene Teile, Laenge der Datei, Texturen da.
+    try {
+      const meta = await (await fetch('img/autos/rcflug/auto.json', { cache: 'no-store' })).json();
+      const bin = await (await fetch('img/autos/rcflug/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      if (!meta.flugzeug || !Array.isArray(meta.prop) || typeof meta.unten !== 'number') f.push('auto.json ohne flugzeug/prop/unten');
+      if (bin.byteLength !== meta.indexAb + meta.indizes * 2) f.push('auto.bin Laenge ' + bin.byteLength);
+      if (!meta.teile.some((t) => t.prop) || meta.teile.every((t) => t.prop)) f.push('Propeller nicht getrennt');
+      if (meta.teile.some((t) => t.gruppe === 'rad')) f.push('Raeder als Auto-Raeder');
+      if (meta.teile.filter((t) => t.nabe && t.radR > 0).length !== 6 || !meta.fahrwerk || !meta.fahrwerk.haupt || !meta.fahrwerk.heck) f.push('Fahrwerk fehlt');
+      for (const tx of new Set(meta.teile.map((t) => t.tex))) { const r = await fetch('img/autos/rcflug/' + tx, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push('Textur fehlt ' + tx); }
+      const ecken = new Float32Array(bin, 0, meta.ecken * 8);
+      let zMin = Infinity, zMax = -Infinity, xMax = 0;
+      for (let i = 0; i < meta.ecken; i++) { zMin = Math.min(zMin, ecken[i * 8 + 2]); zMax = Math.max(zMax, ecken[i * 8 + 2]); xMax = Math.max(xMax, Math.abs(ecken[i * 8])); }
+      if (!(meta.prop[2] > zMax * 0.8)) f.push('Propeller nicht vorn (+z): ' + meta.prop[2]);
+      mass.push('Spannweite ' + (2 * xMax * VF_EINHEITEN_JE_M).toFixed(0) + ' E');
+    } catch (e) { f.push('Modell: ' + e.message); }
+    if (String(vfModellZeichnen).indexOf('M.flugW') < 0 || String(vfModellSchatten).indexOf('M.flugW') < 0) f.push('Zeichnen/Schatten ohne Fluglage');
+    // Flugmodell (ohne Zimmer, ohne Modell = Fahrwerk VF_FLUG_FW): Dreipunkt, Gashebel bleibt, Start mit Heck hoch, Reiseflug,
+    // Rollen, Gyro, Spornrad lenkt, Springen, Landung, Crash bei harter Landung, Flaechenspitze, Propeller, Wand, Decke.
+    const merk = { hubschrauber: VF.hubschrauber, flieger: VF.flieger, x: VF.x, y: VF.y, z: VF.z, h: VF.h, flug: VF.flug, pitch: VF.pitch, roll: VF.roll,
+      hubTasten: VF.hubTasten, hubLuft: VF.hubLuft, touchHeli: VF.touchHeli, stick: VF.stick, stickL: VF.stickL, modell: VF.modell, flugRaum: VF.flugRaum,
+      pts: VF.pts, hubSpeed: VF.hubSpeed, flugTempo: VF.flugTempo, prop: VF.prop, radHaupt: VF.radHaupt, radHeck: VF.radHeck, flugSteuer: VF.flugSteuer };
+    const merkG = vfHubGyro, merkTon = soundEnabled;
+    try {
+      vfHubGyro = () => true; soundEnabled = false;
+      const raumLos = [{ x: 0, y: 0, heading: 0 }];
+      Object.assign(VF, { hubschrauber: true, flieger: true, x: 0, y: 0, z: 0, h: 0, flug: null, pitch: 0, roll: 0, stick: null, stickL: null, touchHeli: null,
+        hubTasten: {}, modell: null, pts: raumLos, flugRaum: { pts: raumLos, K: null } });
+      const C = VF_FLUG, clMax = vfFlugCl(C.abriss), vAbriss = Math.sqrt(C.g / (C.kL * clMax)), thS = vfFlugSpornWinkel();
+      if (!(vAbriss > 30 && vAbriss < 45)) f.push('Abriss bei ' + vAbriss.toFixed(0));
+      const lauf = (sek, tasten) => { VF.hubTasten = tasten || {}; for (let i = 0; i < sek * 60; i++) { vfFlugPhysik(1 / 60); if (VF.flug.crash > 0) return false; } return true; };
+      // Stand: auf drei Raedern, Nase ~14 Grad hoch
+      vfFlugPhysik(1 / 60);
+      if (!(thS > 0.2 && thS < 0.3) || Math.abs(-VF.pitch - thS) > 0.01 || Math.abs(VF.z - vfFlugBodenZ(thS)) > 0.01) f.push('Dreipunkt falsch: ' + (-VF.pitch).toFixed(2) + ' rad, z ' + VF.z.toFixed(2));
+      // Gashebel bleibt stehen
+      lauf(1.3, { collHoch: true });
+      lauf(0.3, {});
+      if (!(VF.flug.gasHalt > 0.99 && VF.flug.gas > 0.95)) f.push('Gas bleibt nicht stehen: ' + VF.flug.gasHalt.toFixed(2));
+      // Start ohne Eingriff: das Heck hebt sich, dann hebt es ab
+      let ab = -1, heckHoch = false;
+      for (let i = 0; i < 600 && ab < 0; i++) { vfFlugPhysik(1 / 60); if (VF.flug.crash) break; if (VF.flug.boden && -VF.pitch < thS - 0.12) heckHoch = true; if (!VF.flug.boden) ab = VF.flugTempo; }
+      if (ab < 0) f.push('hebt nicht ab' + (VF.flug.crash ? ' (Crash)' : ''));
+      else if (!(ab > 45 && ab < 90)) f.push('hebt ab bei ' + ab.toFixed(0));
+      if (!heckHoch) f.push('Heck hebt sich nicht');
+      if (!(Math.abs(VF.radHaupt) > 0)) f.push('Raeder drehen nicht');
+      if (!lauf(4, {})) f.push('Crash beim Steigen');
+      if (!(VF.z > vfFlugBodenZ(0) + 20)) f.push('steigt nicht: ' + VF.z.toFixed(1));
+      // Reiseflug: Gas auf etwa 55 %, 10 s
+      lauf(0.5, { collTief: true });
+      const zs = [];
+      VF.hubTasten = {};
+      for (let i = 0; i < 600; i++) { vfFlugPhysik(1 / 60); if (VF.flug.crash > 0) break; if (i >= 300) zs.push(VF.z); }
+      if (VF.flug.crash > 0) f.push('Crash im Reiseflug');
+      const reise = VF.flugTempo, steig = (zs[zs.length - 1] - zs[0]) / 5;
+      if (!(reise > 55 && reise < 95)) f.push('Reisetempo ' + reise.toFixed(0));
+      if (!(Math.abs(steig) < 12)) f.push('Reiseflug steigt/sinkt ' + steig.toFixed(1) + ' E/s');
+      if (!(Math.abs(VF.roll) < 0.1)) f.push('Reiseflug haengt ' + VF.roll.toFixed(2));
+      if (!(VF.y < -100 && Math.abs(VF.x) < 40)) f.push('fliegt nicht geradeaus (Kurs 0 = -y): ' + VF.x.toFixed(0) + '/' + VF.y.toFixed(0));
+      mass.push('Abriss ' + vAbriss.toFixed(0) + ', ab ' + ab.toFixed(0) + ', Reise ' + reise.toFixed(0) + ' E/s bei Gas ' + Math.round(VF.flug.gasHalt * 100) + ' %');
+      // Querruder rechts: rechts tiefer (roll > 0), Kurve nach rechts (Kurs waechst); losgelassen richtet der Gyro auf.
+      const h0 = VF.h;
+      lauf(0.35, { rollRechts: true });
+      const rollMax = VF.roll;
+      if (!(rollMax > 0.5)) f.push('rollt nicht nach rechts: ' + rollMax.toFixed(2));
+      lauf(0.5, { pitchHinten: true });
+      const dh = ((VF.h - h0 + 540) % 360) - 180;
+      if (!(dh > 10)) f.push('Kurve nicht nach rechts: ' + dh.toFixed(0) + ' Grad');
+      lauf(3.0, {});
+      if (!(Math.abs(VF.roll) < 0.15)) f.push('Gyro richtet nicht auf: ' + VF.roll.toFixed(2));
+      mass.push('Rolle ' + rollMax.toFixed(2) + ' rad, Kurve ' + dh.toFixed(0) + ' Grad');
+      // Spornrad: rollend mit Seitenruder rechts dreht die Nase nach rechts
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.flug = vfFlugStart(); VF.flug.v = [0, 0, -15]; VF.flug.gasHalt = 0.3;
+      lauf(1.0, { yawRechts: true });
+      const dhB = ((VF.h + 540) % 360) - 180;
+      if (!(dhB > 15) || !VF.flug.boden) f.push('Spornrad lenkt nicht: ' + dhB.toFixed(0) + ' Grad');
+      mass.push('Spornrad ' + dhB.toFixed(0) + ' Grad/s');
+      const luft = (z, v) => { VF.x = 0; VF.y = 0; VF.h = 0; VF.flug = vfFlugStart(); vfFlugBodenLage(VF.flug, 0.05); VF.flug.boden = false; VF.z = z; VF.flug.v = v; VF.flug.gasHalt = 0; VF.hubTasten = {}; };
+      // Harte Landung
+      luft(vfFlugBodenZ(0.05) + 0.3, [0, -45, -50]);
+      vfFlugPhysik(1 / 60);
+      if (!(VF.flug.crash > 0)) f.push('harte Landung ohne Crash');
+      // Etwas zu hart: springt
+      luft(vfFlugBodenZ(0.05) + 0.2, [0, -16, -55]);
+      let hoch = false;
+      for (let i = 0; i < 20 && !VF.flug.crash; i++) { vfFlugPhysik(1 / 60); if (VF.flug.v[1] > 2) hoch = true; }
+      if (VF.flug.crash || !hoch) f.push('springt nicht' + (VF.flug.crash ? ' (Crash)' : ''));
+      // Sanfte Landung
+      luft(vfFlugBodenZ(0.05) + 0.2, [0, -4, -50]);
+      for (let i = 0; i < 30 && !VF.flug.boden && !VF.flug.crash; i++) vfFlugPhysik(1 / 60);
+      if (VF.flug.crash > 0 || !VF.flug.boden) f.push('sanfte Landung: ' + (VF.flug.crash > 0 ? 'Crash' : 'nicht am Boden'));
+      // Flaechenspitze: 0,8 rad Querlage knapp ueber dem Boden
+      luft(vfFlugBodenZ(0) + 1, [0, 0, -50]);
+      VF.flug.U = [Math.sin(0.8), Math.cos(0.8), 0]; VF.flug.F = [0, 0, -1]; vfFlugOrtho(VF.flug);
+      vfFlugPhysik(1 / 60);
+      if (!(VF.flug.crash > 0)) f.push('Flaechenspitze ohne Crash');
+      // Kopfstand: am Boden die Nase 0,4 rad nach unten
+      VF.flug = vfFlugStart(); VF.flug.v = [0, 0, -30]; vfFlugBodenLage(VF.flug, -0.4);
+      vfFlugPhysik(1 / 60);
+      if (!(VF.flug.crash > 0)) f.push('Kopfstand ohne Crash');
+      // Wand und Decke im Zimmer
+      VF.flugRaum = { pts: raumLos, K: { x0: -200, x1: 200, z0: -200, z1: 200, H: 232, zimmer: true } };
+      luft(80, [0, 0, -70]); VF.y = -190;
+      lauf(0.5, {});
+      if (!(VF.flug.crash > 0)) f.push('Wand ohne Crash');
+      luft(229, [0, 20, -70]);
+      lauf(0.3, {});
+      if (!(VF.flug.crash > 0)) f.push('Decke ohne Crash');
+      // Matrizen fuer das Zeichnen: Rumpf, Propeller, Raeder
+      const rad = { nabe: [1, -1.2, 1], radR: 0.38 }, sporn = { nabe: [0, -0.1, -4], radR: 0.15 };
+      const M = { meta: { prop: [0, 0.3, 3] }, aufbauTeile: [{ name: 'Rumpf' }, rad, sporn] };
+      VF.flug = vfFlugStart();
+      if (!vfFlugModellMatrizen(M) || !M.flugW || !M.propW || M.flugW.length !== 16 || !M.radW || !M.radW.get(rad) || !M.radW.get(sporn)) f.push('keine Modell-Matrizen');
+    } catch (e) { f.push('Flug: ' + e.message); } finally { vfHubGyro = merkG; soundEnabled = merkTon; Object.assign(VF, merk); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell v1.7.130: TV-Kamera haengt nicht (Dolly faehrt bis zum Schnitt, Auto im Bild, auch in Pacejka-Tempo)', () => {
     const f = [], mass = [];
     const merk = { pts: VF.pts, idx: VF.idx, h: VF.h };
@@ -17008,7 +17148,7 @@
     const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor;
     try {
       // v1.7.130: mit den neuen Zeiten (eigene Strecken echt / virtuell) Tempo 4,5 und Griff 2,3.
-      if (!(VF_PACEJKA_TEMPO >= 4 && VF_PACEJKA_TEMPO <= 5)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
+      if (!(VF_PACEJKA_TEMPO >= 3 && VF_PACEJKA_TEMPO <= 4)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
       if (!(VF_PACEJKA_GRIFF >= 2 && VF_PACEJKA_GRIFF <= 2.6)) f.push('Griff ' + VF_PACEJKA_GRIFF);
       vfHandlingSetzen('schnell');
       if (vfTempoFaktor() !== VF_PACEJKA_TEMPO) f.push('vfTempoFaktor ' + vfTempoFaktor());

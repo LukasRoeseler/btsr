@@ -2737,10 +2737,15 @@
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
   // weicht der Code auf den Helikopter-Zweig aus (vfHubschrauber()).
   const VF_HELIKOPTER = 'hubschrauber';
-  function vfHubschrauber() { return vfAutoWahl() === VF_HELIKOPTER; }
+  // v1.7.132: das RC Flugzeug fliegt im selben Zweig (vfHubschrauber() ist auch fuer das Flugzeug wahr, VF.flieger
+  // unterscheidet), hat aber ein Modell (img/autos/rcflug/, nicht in VF_MODELL_PFADE: kein NPC-Auto).
+  const VF_FLUGZEUG = 'rcflug';
+  function vfHubschrauber() { const w = vfAutoWahl(); return w === VF_HELIKOPTER || w === VF_FLUGZEUG; }
+  function vfFlugzeug() { return vfAutoWahl() === VF_FLUGZEUG; }
   function vfModellPfad(auto) {
     auto = auto || vfAutoWahl();
     if (auto === VF_HELIKOPTER) return '';
+    if (auto === VF_FLUGZEUG) return 'img/autos/rcflug/';
     return VF_MODELL_PFADE[auto] || 'img/autos/v5r/';
   }
   // v1.5.150: FREIE STRECKEN nur fuer die virtuelle Fahrt (BESTELLT Gnen54: "eine nicht fuer Carrera gedachte
@@ -2945,7 +2950,9 @@
   function vfHeliErlaubt() { const rm = typeof $ === 'function' ? $('race-mode') : null; return !!(rm && rm.value === 'practice'); }
   function vfAutoListe() {
     // v1.6.27 (Issue #15): der RC Stunt Copter zuoberst - er wird nicht gefahren, sondern geflogen.
-    return (vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' }] : []).concat([
+    // v1.7.132: das RC Flugzeug gleich danach, ebenfalls nur im Training.
+    return (vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
+      { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []).concat([
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -2997,7 +3004,7 @@
   function vfAutoWahl() {
     try {
       const v = localStorage.getItem(VF_AUTO_STORE);
-      if (v === VF_HELIKOPTER) return vfHeliErlaubt() ? v : 'v5r';
+      if (v === VF_HELIKOPTER || v === VF_FLUGZEUG) return vfHeliErlaubt() ? v : 'v5r';
       return (v && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, v)) ? v : 'v5r';
     } catch (e) { return 'v5r'; }
   }
@@ -3221,7 +3228,10 @@
   // echt (propacejka) und virtuell (vf-schnell, Mustang, mit 6 / 3,25): SatAz2 SGL4RG2JG2 echt 7,72 s, virtuell 6,61 s;
   // SGL4RGJG echt 8,04 s, virtuell 6,62 s. Virtuell war also rund 19 % zu schnell. Mit der Punktmassen-Runde (Mustang und
   // C5R gemessen) machen Tempo 4,5 und Griff 2,3 beide Strecken um den Faktor 1,20 langsamer (vorhergesagt 7,9 und 8,0 s).
-  const VF_PACEJKA_TEMPO = 4.5, VF_PACEJKA_GRIFF = 2.3;
+  // v1.7.132 GEMELDET: "racing with pacejka in virtual still feels too fast" (gewaehlt: nur auf den Geraden langsamer). Tempo
+  // 3,4 und Griff 2,5 geben dieselben Rundenzeiten (Punktmassen-Runde, je Strecke hoechstens 1,2 % Abweichung), aber rund
+  // 10 % weniger Spitzentempo und Beschleunigung; die Kurven sind etwas schneller.
+  const VF_PACEJKA_TEMPO = 3.4, VF_PACEJKA_GRIFF = 2.5;
   function vfTempoFaktor() { return vfHandling() === 'schnell' ? VF_PACEJKA_TEMPO : 1.0; }
   // Modell-km/h (physEngine) -> Bahneinheiten je s auf der Fahrspur, mit dem Tempofaktor der Fahrt. NPCs und Stoesse
   // rechnen damit wie das eigene Auto (Weg = km/h mal Tempofaktor), sonst kroechen sie in Pacejka hinterher.
@@ -5016,10 +5026,10 @@
   function vfModellSchatten(gl, SP, M, x, y, h, fe, lenkWinkel, raddreh, radModell, fs, nick, schM) {
     const d = M.d;
     const s = VF_EINHEITEN_JE_M;
-    const lage = vfMal(vfLage(x, y, h), vfS(s, s, s));
+    const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));   // v1.7.132: RC Flugzeug
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
-    const aufbau = vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
     gl.useProgram(SP.p);
@@ -6250,7 +6260,7 @@
     if (!idx.length) idx = [Math.round(n / 3), Math.round(2 * n / 3)].map((d) => (z + d) % n);
     idx.sort((a, b) => ((a - z + n) % n) - ((b - z + n) % n));
     idx.push(z);
-    const r = vfHalbW() + TRACK_KERB_W + 1.5;
+    const r = vfTorR();   // v1.7.132: fuer das Flugzeug breiter
     return { naechstes: 0, sfAt: 0, liste: idx.map((i, j) => ({ i, sf: j === idx.length - 1,
       l: [pts[i].x + nrm[i].x * r, pts[i].y + nrm[i].y * r], r: [pts[i].x - nrm[i].x * r, pts[i].y - nrm[i].y * r] })) };
   }
@@ -6264,7 +6274,7 @@
   function vfHubToreSchritt(vorX, vorY) {
     const T = VF.hubTore;
     if (!T) return;
-    const a = [vorX, vorY], b = [VF.x, VF.y], hoch = (VF.z || 0) <= VF_HUB_TOR_H;
+    const a = [vorX, vorY], b = [VF.x, VF.y], hoch = (VF.z || 0) <= vfTorH();
     const sf = T.liste[T.liste.length - 1];
     const g = T.liste[T.naechstes];
     if (g && !g.sf && hoch && vfStreckenSchnitt(a, b, g.l, g.r)) {
@@ -6302,7 +6312,7 @@
   function vfHubTorPufferBauen(gl) {
     const T = VF.hubTore, a = [];
     const kasten = (x, y, f) => {
-      const b = VF_HUB_TOR_B / 2, x0 = x - b, x1 = x + b, z0 = y - b, z1 = y + b, y0 = 0, y1 = VF_HUB_TOR_H;
+      const b = VF_HUB_TOR_B / 2, x0 = x - b, x1 = x + b, z0 = y - b, z1 = y + b, y0 = 0, y1 = vfTorH();
       const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
       [[4, 5, 6, 7], [1, 0, 3, 2], [0, 4, 7, 3], [5, 1, 2, 6], [3, 7, 6, 2]].forEach(([p, q, r, u]) =>
         [p, q, r, p, r, u].forEach((i) => a.push(v[i][0], v[i][1], v[i][2], f[0], f[1], f[2])));
@@ -6319,7 +6329,8 @@
     if (st) st.speedKmh = 0;
     VF.dtBild = dt;
     const vorX = VF.x, vorY = VF.y;
-    if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
+    if (VF.flieger) { vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
+    else if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
     else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
     const o = vfOrt(VF.pts, VF.nrm, VF.x, VF.y, VF.idx);
@@ -6330,8 +6341,270 @@
     vfMalen();
     vfHud();
     // Rotor-Ton nach dem Malen (dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung).
-    vfHubTonSchritt(dt);
+    if (VF.flieger) vfFlugTonSchritt(); else vfHubTonSchritt(dt);
   }
+  // ---- RC FLUGZEUG (v1.7.132, WIP) -------------------------------------------------------------------------------------
+  // BESTELLT: "rc flugzeug einbauen, ich poste gleich sketchfab modell (virtuelles fliegen, so wie helikopter auswaehlbar)".
+  // Das Flugzeug laeuft im Helikopter-Zweig (VF.hubschrauber ist auch fuer das Flugzeug wahr: keine Fahrphysik, keine NPCs,
+  // Tore statt Linie), mit eigenem Flugmodell (vfFlugPhysik), eigener Weltmatrix fuer das Modell (img/autos/rcflug/,
+  // tools/rcflug.py, gezeichnet mit dem Auto-Shader ueber M.flugW) und dem Brushless-Ton (vfRcTon).
+  // Flugmodell (Arcade): Lage als Drehmatrix (Achsen L = links, U = oben, F = vorn in Welt x, Hoehe, y). Kraefte:
+  // Auftrieb laengs U mit kL * v_vorn^2 * CL(alpha) (CL = 0,2 + 2 pi alpha bis zum Abriss bei 0,26 rad, danach faellt er),
+  // Widerstand gegen die Bewegung kL * v^2 * (0,03 + 0,06 CL^2), Schub laengs F (faellt mit dem Tempo), Schwerkraft wie
+  // beim Heli, Querkraft gegen das Schieben. Drehraten folgen den Sticks (Querruder 3,2, Hoehenruder 2,6, Seitenruder
+  // 1,4 rad/s), mit dem Tempo wirksamer; Windfahnen-Terme drehen die Nase in die Flugrichtung. Gyro (Garage) richtet die
+  // Querlage ohne Querruder wieder auf, ein Begrenzer haelt alpha unter dem Abriss, die Phygoide wird gedaempft.
+  // Wie am RC-Sender bleibt der Gashebel stehen (Stick/W-S schieben ihn), der Motor dreht die Nase bei wenig Fahrt leicht
+  // nach links. Am Boden steht es auf dem Fahrwerk (Spornradler, siehe vfFlugFw), das Spornrad lenkt mit dem Seitenruder,
+  // das Heck hebt sich mit der Fahrt. Crash: zu hart aufgesetzt, Flaechenspitze, Propeller, Kopfstand, Wand oder Decke ->
+  // kurz liegen, dann wieder auf der Bahn. Leicht zu hart aufgesetzt springt es.
+  const VF_FLUG = { g: VF_HUB_GRAV, kL: 0.023, cl0: 0.2, clA: 2 * Math.PI, abriss: 0.26, cd0: 0.03, cdi: 0.06,
+    schub: 40, vProp: 160, quer: 3.2, hoehe: 2.6, seite: 1.4, tau: 0.12, alphaFahne: 8, betaFahne: 2.0, trimm: 0.05, daempf: 1.2,
+    gasRate: 0.9, drehmoment: 0.25, sporn: 1.5, rollen: 0.05, spornLenk: 0.5, huepf: 10,
+    landVz: 28, landLage: 0.55, crashS: 1.2, propDreh: 90, torR: 1.6, torH: 160, aussen: 600 };
+  function vfFlugCl(a) {
+    const F = VF_FLUG, amax = F.abriss;
+    if (Math.abs(a) <= amax) return F.cl0 + F.clA * a;
+    // nach dem Abriss: der Auftrieb faellt auf gut die Haelfte und geht bis 90 Grad gegen null
+    const s = Math.sign(a), top = F.cl0 + F.clA * amax * s, ueber = Math.min(1, (Math.abs(a) - amax) / 0.15);
+    return top * (1 - 0.45 * ueber) * Math.min(1, Math.cos(Math.min(Math.PI / 2, Math.abs(a))) * 1.2);
+  }
+  // Achsen normieren und senkrecht halten (Gram-Schmidt: F zuerst, dann U, L = U x F).
+  function vfFlugOrtho(S) {
+    const n = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+    S.F = n(S.F);
+    const d = vfV.dot(S.U, S.F);
+    S.U = n(vfV.sub(S.U, vfV.mul(S.F, d)));
+    S.L = vfV.kreuz(S.U, S.F);
+  }
+  // v1.7.132 BESTELLT: "the plane should have wheels underneath that work (Landing gear) and feel like an RC plane".
+  // Fahrwerk (meta.fahrwerk aus tools/rcflug.py, Modellmeter): Spornradler, Hauptraeder vor dem Schwerpunkt, Spornrad am
+  // Heck. Ohne geladenes Modell gelten dieselben Werte (VF_FLUG_FW).
+  const VF_FLUG_FW = { haupt: [1.05, -1.58, 1.0], heck: [0, -0.27, -4.15], rHaupt: 0.38, rHeck: 0.15, spitze: [4.84, 0.3, 0.1], propR: 1.25,
+    oben: [[0, 1.0, 1.2], [0, 2.16, -4.5]] };
+  function vfFlugFw() { const M = VF.modell; return (M && M.meta && M.meta.fahrwerk) || VF_FLUG_FW; }
+  // Dreipunkt-Winkel (Nase hoch): Haupt- und Spornrad beruehren den Boden zugleich.
+  function vfFlugSpornWinkel(fw) { fw = fw || vfFlugFw(); return Math.atan2(fw.heck[1] - fw.haupt[1], fw.haupt[2] - fw.heck[2]); }
+  // Hoehe des Modell-Ursprungs bei Nickwinkel th (Nase hoch positiv), wenn das tiefste Rad den Boden beruehrt.
+  function vfFlugBodenZ(th, fw) {
+    fw = fw || vfFlugFw();
+    const c = Math.cos(th), s = Math.sin(th), y = (p) => p[1] * c + p[2] * s;
+    return -Math.min(y(fw.haupt), y(fw.heck)) * VF_EINHEITEN_JE_M;
+  }
+  // Welt-Hoehe eines Modellpunkts p (Modellmeter) bei der Lage S und der Ursprungshoehe z.
+  function vfFlugPunktH(S, z, p) { return z + (p[0] * S.L[1] + p[1] * S.U[1] + p[2] * S.F[1]) * VF_EINHEITEN_JE_M; }
+  // Tiefster Punkt der Propellerscheibe (Radius propR um die Nabe meta.prop, senkrecht zur Laengsachse).
+  function vfFlugPropH(S, z, fw) {
+    const M = VF.modell, n = (M && M.meta && M.meta.prop) || [0, 0.28, 3.17];
+    return vfFlugPunktH(S, z, n) - fw.propR * Math.sqrt(Math.max(0, 1 - S.F[1] * S.F[1])) * VF_EINHEITEN_JE_M;
+  }
+  function vfFlugStart() {
+    const r = VF.h * Math.PI / 180, th = vfFlugSpornWinkel(), fx = Math.sin(r), fz = -Math.cos(r);
+    const S = { F: [fx * Math.cos(th), Math.sin(th), fz * Math.cos(th)], U: [-fx * Math.sin(th), Math.cos(th), -fz * Math.sin(th)], L: null,
+      v: [0, 0, 0], p: 0, q: 0, r: 0, gas: 0, gasHalt: 0, rpm: 0, boden: true, crash: 0, radW: 0, radWHeck: 0 };
+    vfFlugOrtho(S);
+    VF.z = vfFlugBodenZ(th);
+    VF.radHaupt = 0; VF.radHeck = 0; VF.flugSteuer = 0;
+    return S;
+  }
+  // Am Boden: Lage aus Kurs und Nickwinkel (keine Querlage).
+  function vfFlugBodenLage(S, th) {
+    const fh = Math.hypot(S.F[0], S.F[2]) || 1, kx = S.F[0] / fh, kz = S.F[2] / fh;
+    S.F = [kx * Math.cos(th), Math.sin(th), kz * Math.cos(th)];
+    S.U = [-kx * Math.sin(th), Math.cos(th), -kz * Math.sin(th)];
+    vfFlugOrtho(S);
+    return [kx, kz];
+  }
+  // Weltmatrix (spaltenweise) aus Ort und Achsen, dazu Massstab (Modellmeter -> Einheiten).
+  function vfFlugW(S, x, y, z) {
+    const s = VF_EINHEITEN_JE_M;
+    return [S.L[0] * s, S.L[1] * s, S.L[2] * s, 0, S.U[0] * s, S.U[1] * s, S.U[2] * s, 0, S.F[0] * s, S.F[1] * s, S.F[2] * s, 0, x, z, y, 1];
+  }
+  // Raum fuer den Flug: Waende und Decke des Zimmers (vfRaumKasten); ohne Zimmer nur die Planken und weit aussen.
+  function vfFlugRaum() {
+    if (VF.flugRaum && VF.flugRaum.pts === VF.pts) return VF.flugRaum.K;
+    let K = null;
+    try { K = VF.flaeche && VF.flaeche.art ? vfRaumKasten(VF.pts, VF.flaeche.art) : null; } catch (e) { K = null; }
+    VF.flugRaum = { pts: VF.pts, K };
+    return K;
+  }
+  function vfFlugCrash(grund) {
+    const S = VF.flug;
+    if (!S || S.crash > 0) return;
+    S.crash = VF_FLUG.crashS; S.v = [0, 0, 0]; S.gas = 0; S.rpm = 0;
+    VF.hubLuft = false;
+    try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(0.8); } } catch (e) { /* ohne Ton */ }
+    vfRcTon.aus();
+    showHudToast(grund || 'Crash!');
+  }
+  function vfFlugPhysik(dt) {
+    const C = VF_FLUG;
+    if (!VF.flug || !VF.flug.F) VF.flug = vfFlugStart();
+    const S = VF.flug;
+    if (S.crash > 0) {
+      S.crash -= dt;
+      if (S.crash <= 0) { vfZuruecksetzen(); VF.flug = vfFlugStart(); }
+      return;
+    }
+    const fw = vfFlugFw(), sE = VF_EINHEITEN_JE_M;
+    const e = vfHubEingabe();
+    const gasEin = e[0], gier = e[1];
+    let nick = e[2], roll = e[3];
+    if (vfHubInvertRoll()) roll = -roll;
+    if (vfHubInvertPitch()) nick = -nick;
+    // Gas wie am RC-Sender: der Gashebel bleibt stehen, wo man ihn laesst. Stick oder W/S schieben ihn (voll in ~1,1 s).
+    if (Math.abs(gasEin) > 0.05) S.gasHalt = Math.max(0, Math.min(1, (S.gasHalt || 0) + gasEin * C.gasRate * dt));
+    S.gas += ((S.gasHalt || 0) - S.gas) * Math.min(1, dt * 8);
+    S.rpm += (S.gas - S.rpm) * Math.min(1, dt * 4);
+    VF.flugSteuer = gier;
+    // Anstroemung im Flugzeug: vorn, oben, links
+    const v = S.v, V = Math.hypot(v[0], v[1], v[2]);
+    const vf = vfV.dot(v, S.F), vu = vfV.dot(v, S.U), vl = vfV.dot(v, S.L);
+    const alpha = V > 2 ? Math.atan2(-vu, Math.max(0.1, vf)) : 0;
+    const beta = V > 2 && !S.boden ? Math.atan2(vl, Math.max(0.1, Math.abs(vf))) : 0;
+    // Drehraten: Querruder mit V/45; Hoehenruder mit (V/70)^2 wie echte Ruder (die Windfahne nur mit V/70), dazu der
+    // Propellerstrahl - langsam reicht es nicht bis weit ueber den Abriss.
+    const wirk = Math.min(1.2, V / 45), wirkH = Math.min(1.2, (V / 70) * (V / 70) + 0.1 * S.rpm), strahl = 0.35 * S.rpm;
+    let zP = roll * C.quer * wirk, zQ = nick * C.hoehe * wirkH, zR = -gier * C.seite * Math.min(1.2, wirk + strahl);
+    // Windfahne: die Nase dreht in die Anstroemung (alpha ueber der Trimmung: Nase runter; beta > 0: schiebt nach links -> links).
+    // Mit losgelassenem Hoehenruder fliegt es so mit Reisetempo; mehr Gas laesst es steigen, weniger sinken (wie ein echtes).
+    const fahne = Math.min(1.5, V / 70);
+    zQ += C.alphaFahne * (alpha - C.trimm) * fahne;   // getrimmt auf den Reiseflug (CL ~0,51 bei 70 E/s)
+    zR += C.betaFahne * beta * fahne;
+    // Drehmoment des Motors (nur ohne Gyro, der haelt den Kurs): mit Gas und wenig Fahrt dreht die Nase leicht nach links,
+    // beim Start mit dem Seitenruder gegenhalten; am Boden haelt das Spornrad dagegen.
+    if (!vfHubGyro()) zR += C.drehmoment * S.rpm * Math.max(0.15, 1 - V / 60) * (S.boden ? 0.4 : 1);
+    // Phygoide daempfen (Tempo gegen Hoehe pendeln): steigend die Nase etwas senken, sinkend heben; mit Gyro staerker.
+    if (V > 20 && !S.boden) zQ += (vfHubGyro() ? C.daempf : C.daempf / 3) * (v[1] / V) * Math.max(0, S.U[1]);
+    // Mit Gyro (Hilfe an) haelt ein Begrenzer alpha unter dem Abriss: voll gezogen fliegt es enge Kreise statt abzukippen.
+    if (vfHubGyro() && !S.boden && alpha > C.abriss * 0.85) zQ += 12 * (alpha - C.abriss * 0.85) * Math.min(1, V / 30);
+    if (vfHubGyro() && !S.boden) {
+      // Querlage (rechts tiefer positiv) ohne Querruder zurueck auf null, nur in Normallage.
+      const quer = Math.asin(Math.max(-1, Math.min(1, S.L[1])));
+      if (S.U[1] > 0.2) zP += -2.2 * quer * Math.max(0, 1 - Math.abs(roll) * 1.5);
+    }
+    // Kraefte (je Masse): Auftrieb, Widerstand, Querkraft, Schub, Schwerkraft
+    const cl = vfFlugCl(alpha);
+    const lift = vf > 0 ? C.kL * vf * vf * cl : 0;
+    const drag = C.kL * V * V * (C.cd0 + C.cdi * cl * cl);
+    const schub = C.schub * S.gas * Math.max(0, 1 - Math.max(0, vf) / C.vProp);
+    let acc = vfV.mul(S.U, lift);
+    if (V > 0.01) acc = vfV.add(acc, vfV.mul(v, -drag / V));
+    acc = vfV.add(acc, vfV.mul(S.L, -0.9 * vl * Math.min(1, V / 20)));
+    acc = vfV.add(acc, vfV.mul(S.F, schub));
+    acc[1] -= C.g;
+    const thSporn = vfFlugSpornWinkel(fw);
+    let kurs = null, vk = 0;
+    if (S.boden) {
+      // Auf den Raedern: das Gewicht (Schwerpunkt hinter den Hauptraedern) drueckt das Heck aufs Spornrad, bis der Auftrieb
+      // traegt; mit Fahrt und Hoehenruder (oder der Windfahne) hebt sich das Heck.
+      const traegt = Math.min(1, Math.max(0, lift * S.U[1] / C.g));
+      zQ -= C.sporn * (1 - traegt);
+      const last = Math.max(0, -acc[1]);
+      if (acc[1] < 0) acc[1] = 0;
+      kurs = [S.F[0], S.F[2]]; const kh = Math.hypot(kurs[0], kurs[1]) || 1; kurs = [kurs[0] / kh, kurs[1] / kh];
+      vk = v[0] * kurs[0] + v[2] * kurs[1];
+      // Rollreibung der Raeder (klein: es rollt lange aus)
+      if (Math.abs(vk) > 0.01) { const rb = Math.min(Math.abs(vk) / dt, last * C.rollen); acc[0] -= Math.sign(vk) * kurs[0] * rb; acc[2] -= Math.sign(vk) * kurs[1] * rb; }
+      // Spornrad lenkt mit dem Seitenruder, solange es den Boden beruehrt
+      const th = Math.asin(Math.max(-1, Math.min(1, S.F[1])));
+      if (th > thSporn - 0.06) zR += -vk * Math.tan(C.spornLenk * gier) / ((fw.haupt[2] - fw.heck[2]) * sE);
+      zP = 0;
+    }
+    const a = Math.min(1, dt / C.tau);
+    S.p += (zP - S.p) * a; S.q += (zQ - S.q) * a; S.r += (zR - S.r) * a;
+    if (S.boden) { S.r = zR; S.p = 0; }   // Raeder fuehren: Gieren sofort, kein Rollen
+    // Lage drehen: w = p F + q L + r U (Welt), jede Achse a' = a + (w x a) dt
+    const w = vfV.add(vfV.add(vfV.mul(S.F, S.p), vfV.mul(S.L, S.q)), vfV.mul(S.U, S.r));
+    S.F = vfV.add(S.F, vfV.mul(vfV.kreuz(w, S.F), dt));
+    S.U = vfV.add(S.U, vfV.mul(vfV.kreuz(w, S.U), dt));
+    vfFlugOrtho(S);
+    S.v = vfV.add(v, vfV.mul(acc, dt));
+    if (S.boden && S.v[1] < 0) S.v[1] = 0;
+    VF.x += S.v[0] * dt; VF.z = (VF.z || 0) + S.v[1] * dt; VF.y += S.v[2] * dt;
+    if (S.boden) {
+      // Nickwinkel zwischen Kopfstand (Propeller schlaegt auf) und Dreipunkt (Spornrad am Boden), keine Querlage
+      let th = Math.asin(Math.max(-1, Math.min(1, S.F[1])));
+      if (th >= thSporn) { th = thSporn; if (S.q < 0) S.q = 0; }
+      const k = vfFlugBodenLage(S, th);
+      if (vfFlugPropH(S, vfFlugBodenZ(th, fw), fw) <= 0) { vfFlugCrash(t('Propeller am Boden')); return; }
+      // Reifen haften: das Tempo zeigt in Kursrichtung
+      const vk2 = S.v[0] * k[0] + S.v[2] * k[1];
+      S.v[0] = k[0] * vk2; S.v[2] = k[1] * vk2;
+      const zb = vfFlugBodenZ(th, fw);
+      if (S.v[1] > 0 && VF.z > zb) { if (VF.z > zb + 0.05) S.boden = false; }   // der Auftrieb hebt es ab
+      else { VF.z = zb; S.v[1] = 0; }
+      S.radW = vk2 / (fw.rHaupt * sE); S.radWHeck = th > thSporn - 0.06 ? vk2 / (fw.rHeck * sE) : S.radWHeck * Math.exp(-dt);
+    } else {
+      // In der Luft: beruehrt ein Rad den Boden, wird gelandet (oder es springt, oder kracht); beruehrt etwas anderes
+      // (Flaechenspitze, Propeller, Kabine, Leitwerk) den Boden, ist es ein Crash.
+      const hart = [[fw.spitze[0], fw.spitze[1], fw.spitze[2]], [-fw.spitze[0], fw.spitze[1], fw.spitze[2]]].concat(fw.oben || []);
+      if (hart.some((p) => vfFlugPunktH(S, VF.z, p) <= 0) || vfFlugPropH(S, VF.z, fw) <= 0) { vfFlugCrash(); return; }
+      const raeder = [fw.haupt, [-fw.haupt[0], fw.haupt[1], fw.haupt[2]], fw.heck];
+      const tief = Math.min(...raeder.map((p) => vfFlugPunktH(S, VF.z, p)));
+      if (tief <= 0) {
+        const sinkt = -S.v[1];
+        const quer = Math.abs(Math.asin(Math.max(-1, Math.min(1, S.L[1]))));
+        if (sinkt > C.landVz || quer > C.landLage || S.U[1] < 0.3) { vfFlugCrash(t('Fahrwerk abgerissen')); return; }
+        VF.z -= tief;
+        if (sinkt > C.huepf) { S.v[1] = sinkt * 0.35; S.p *= 0.5; }   // springt (federndes Fahrwerk)
+        else {
+          S.boden = true; S.v[1] = 0;
+          const th = Math.min(thSporn, Math.asin(Math.max(-1, Math.min(1, S.F[1]))));
+          vfFlugBodenLage(S, th);
+          VF.z = vfFlugBodenZ(th, fw);
+        }
+      }
+      S.radW *= Math.exp(-dt * 0.4); S.radWHeck *= Math.exp(-dt * 0.4);
+    }
+    VF.radHaupt = ((VF.radHaupt || 0) + S.radW * dt) % (Math.PI * 2);
+    VF.radHeck = ((VF.radHeck || 0) + S.radWHeck * dt) % (Math.PI * 2);
+    // Zimmer: Waende und Decke; ohne Zimmer die Planken (unter ihrer Hoehe) und weit draussen
+    const K = vfFlugRaum();
+    if (K) {
+      const rand = 4;
+      const drin = VF.x > K.x0 + rand && VF.x < K.x1 - rand && VF.y > K.z0 + rand && VF.y < K.z1 - rand;
+      if (K.zimmer && VF.z + 2 >= K.H) { vfFlugCrash(); return; }
+      if (!drin && (K.zimmer || VF.z < K.H)) { vfFlugCrash(); return; }
+      if (VF.x < K.x0 - C.aussen || VF.x > K.x1 + C.aussen || VF.y < K.z0 - C.aussen || VF.y > K.z1 + C.aussen) { vfFlugCrash(t('Außer Reichweite')); return; }
+    }
+    // Fuer Kamera, Tore, Anzeige: Kurs aus der Nase (bleibt bei senkrechter Nase stehen), Werte fuer den Ton
+    const fh = Math.hypot(S.F[0], S.F[2]);
+    if (fh > 0.15) VF.h = Math.atan2(S.F[0], -S.F[2]) * 180 / Math.PI;
+    VF.pitch = -Math.asin(Math.max(-1, Math.min(1, S.F[1])));
+    VF.roll = Math.asin(Math.max(-1, Math.min(1, S.L[1])));
+    VF.hubLuft = !S.boden;
+    VF.hubSpeed = Math.hypot(S.v[0], S.v[2]);
+    VF.flugTempo = Math.hypot(S.v[0], S.v[1], S.v[2]);
+    VF.prop = ((VF.prop || 0) + S.rpm * C.propDreh * dt) % (Math.PI * 2);
+  }
+  function vfFlugTonSchritt() {
+    const S = VF.flug;
+    if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfRcTon.aus(); return; }
+    vfRcTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (VF.flugTempo || 0) / 800) : 0, S.gas);
+  }
+  // Weltmatrizen des Modells fuer vfModellZeichnen / vfModellSchatten: Rumpf (flugW) und Propeller (propW, dreht um die
+  // Laengsachse durch die Nabe meta.prop).
+  function vfFlugModellMatrizen(M) {
+    const S = VF.flug;
+    if (!M) return false;
+    if (!S || !S.F) { M.flugW = null; M.propW = null; return false; }
+    M.flugW = vfFlugW(S, VF.x, VF.y, VF.z || 0);
+    const n = M.meta.prop || [0, 0, 0];
+    M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(VF.prop || 0), vfT(-n[0], -n[1], -n[2]));
+    // Raeder drehen um die Querachse durch ihre Nabe; das Spornrad schwenkt dazu mit dem Seitenruder.
+    if (!M.radW) M.radW = new Map();
+    for (const t of M.aufbauTeile) {
+      if (!t.nabe) continue;
+      const q = t.nabe, heck = t.radR < 0.25;
+      M.radW.set(t, vfKette(M.flugW, vfT(q[0], q[1], q[2]), heck ? vfRy(0.5 * (VF.flugSteuer || 0)) : VF_EINS, vfRx(heck ? VF.radHeck || 0 : VF.radHaupt || 0),
+        vfT(-q[0], -q[1], -q[2])));
+    }
+    return true;
+  }
+  // Tore: fuer das Flugzeug breiter und hoeher als fuer den Heli.
+  function vfTorR() { return (vfHalbW() + TRACK_KERB_W + 1.5) * (VF.flieger ? VF_FLUG.torR : 1); }
+  function vfTorH() { return VF.flieger ? VF_FLUG.torH : VF_HUB_TOR_H; }
   function vfBild(now) {
     if (!VF.aktiv) return;
     // v1.6.60: in AR treibt die AR-Sitzung die Bilder (vfArBild setzt VF.ar.frame); der Takt des Fensters steht dann.
@@ -6355,6 +6628,7 @@
       VF.letzt = now; VF.dtBild = 0; vfMalen(); vfHud();
       if (physEngine && physEngine.state) physEngine.state.vfNutzung = 0;
       if (VF.hubschrauber) vfHubTon.ausblenden();
+      if (VF.flieger) vfRcTon.aus();
       return;
     }
     const dt = VF.letzt ? Math.min(0.05, (now - VF.letzt) / 1000) : 0.016;
@@ -6995,7 +7269,19 @@
       gl.disable(gl.BLEND);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    if (VF.hubschrauber) {
+    if (VF.flieger) {
+      // v1.7.132: RC Flugzeug - Tore mit dem Farbprogramm, dann das Modell mit dem Auto-Shader (Lage aus vfFlugModellMatrizen).
+      gl.uniform1f(L.alf, 1.0);
+      if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
+      const M = VF.modell;
+      if (M && VF.tprog && M.flugW) {
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+        vfModellZeichnen(gl, pv, blick, M, VF.tprog, VF.x, VF.y, VF.h, null, 0, 0, null, false, false, 1, 0, auge);
+      } else {
+        zeichne(VF.auto, vfHubLage(VF.x, VF.y, VF.h, VF.z || 0, VF.roll || 0, VF.pitch || 0));
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
+    } else if (VF.hubschrauber) {
       // RC Stunt Copter: Rumpf mit der Fluglage (Hoehe, Schraeglage, Nicken), darueber der drehende Hauptrotor.
       gl.uniform1f(L.alf, 1.0);
       if (VF.hubWrack) {
@@ -7921,9 +8207,11 @@
       return { auge, ziel: [VF.x, hubH, VF.y], oben, fov: 62, nah: 0.5 };
     }
     const nah = id === 'nah', naeher = id === 'naeher';
-    const hinten = naeher ? 6.5 : (nah ? 9 : 15), hoehe = naeher ? 2.8 : (nah ? 3.8 : 8), tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
+    // v1.7.132: das RC Flugzeug ist gut doppelt so lang wie ein Auto - die Verfolger-Kameras stehen weiter weg.
+    const fk = VF.flieger ? 2.2 : 1;
+    const hinten = (naeher ? 6.5 : (nah ? 9 : 15)) * fk, hoehe = (naeher ? 2.8 : (nah ? 3.8 : 8)) * fk, tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
     // Gedreht kreist der SOLL-Ort um das Auto; die Nachfuehrung (tau) bleibt dieselbe.
-    const zh = naeher ? 1.6 : (nah ? 2.0 : 1.4), vor = naeher ? 7 : (nah ? 8 : 12);
+    const zh = (naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk, vor = (naeher ? 7 : (nah ? 8 : 12)) * fk;
     // Der Hubschrauber fliegt in der Hoehe (VF.z): Kamera und Ziel folgen mit, der Kreis dreht um den Flugort.
     const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
     const k = vfDrehAnwenden({ auge: [VF.x - fx * hinten, hoehe + hubH, VF.y - fz * hinten], ziel: [VF.x + fx * vor, zh + hubH, VF.y + fz * vor] },
@@ -8056,12 +8344,13 @@
     const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
     const Q = (fern && M.lod) ? M.lod : M;
     const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
-    const lage = vfMal(vfLage(x, y, h), vfS(s, s, s));
+    // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
+    const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
     const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
-    const aufbau = vfKette(lage, vfT(0, boden - fez.z * g + hub, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + hub, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     gl.useProgram(T.p);
     for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
@@ -8179,7 +8468,7 @@
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
       dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      setze(aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
+      setze(t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
     dreckJetzt = 0;
@@ -8364,6 +8653,13 @@
       if (A.hub !== an) { A.hub = an; u.hub.box.hidden = !an; u.acc.hidden = an; }
       if (an) {
         const F = VF.flug || { vx: 0, vy: 0 };
+        if (VF.flieger) {
+          // v1.7.132: RC Flugzeug - Hoehe der Raeder ueber dem Boden, Gashebel (bleibt stehen) und Fluggeschwindigkeit
+          const S = F.F ? F : null, fz = S ? Math.max(0, (VF.z || 0) - vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, S.F[1]))))) : 0;
+          txt(u.hub.z, 'hz', Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %');
+          txt(u.hub.v, 'hv', String(Math.round((VF.flugTempo || 0) * 3.6 / (100 * TRACK_UNITS_PER_CM))));
+          return;
+        }
         const hz = Math.max(0, Math.round((VF.z || 0) / TRACK_UNITS_PER_CM));   // Modell-cm ueber der Bahn
         txt(u.hub.z, 'hz', hz + ' cm');
         // Tempo in echten km/h (kein TACHO_SCALE: der Hubschrauber fliegt in echten Streckeneinheiten).
@@ -9204,12 +9500,14 @@
     // v1.6.27 (Issue #15): RC Stunt Copter - fliegt statt zu fahren. Kein auto.json/auto.bin, keine
     // Fahrphysik, kein Motorsound, kein Geist und keine NPC-Autos; der Hubschrauber wird aus Kasten gebaut.
     VF.hubschrauber = vfHubschrauber();
+    VF.flieger = VF.hubschrauber && vfFlugzeug();   // v1.7.132: RC Flugzeug (Modell, eigenes Flugmodell)
+    VF.flugRaum = null; VF.prop = 0;
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
     const hubFarbe = VF.hubschrauber ? (vfLack() ? vfHex(vfLack()) : vfHex(carColor(car).hex)) : vfHex(carColor(car).hex);
-    VF.auto = VF.hubschrauber ? vfHubschrauberBauen(gl, hubFarbe) : vfAutoBauen(gl, hubFarbe);
+    VF.auto = VF.hubschrauber && !VF.flieger ? vfHubschrauberBauen(gl, hubFarbe) : vfAutoBauen(gl, hubFarbe);
     VF.hubFarbe = hubFarbe; VF.hubWrack = null;   // v1.7.95: Lack der Splitter, kein altes Wrack
-    VF.hubRotor = VF.hubschrauber ? vfHubRotorBauen(gl) : null;
-    if (VF.hubschrauber) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
+    VF.hubRotor = VF.hubschrauber && !VF.flieger ? vfHubRotorBauen(gl) : null;
+    if (VF.hubschrauber && !VF.flieger) vfHubModellLaden(gl);   // TREX 700 nachladen (Kasten bleibt bis dahin)
     VF.geistAuto = vfAutoBauen(gl, [0.45, 0.75, 1.0]);
     VF.geist = { an: vfGeistAn() && !VF.hubschrauber, aufzeichnung: [], beste: null, aktiv: false, zeit: 0, t: 0, i: 0, x: 0, y: 0, h: 0 };
     VF.modell = null; VF.modellFehl = false; VF.radModell = null; VF.radFehl = false; VF.P = vfHandlingProfil(VF_GT3); VF.feder = null; VF.raddreh = 0;
@@ -9223,7 +9521,18 @@
     // Quality-Autoshader, sonst (oder wenn er nicht kompiliert) der von Performance; ohne beide bleibt der Kasten.
     // Der Hubschrauber hat kein Auto-Modell, braucht also keinen Textur-Shader.
     VF.tprog = null;
-    if (!VF.hubschrauber) {
+    if (VF.flieger) {
+      // v1.7.132: das Flugzeug hat ein Modell (Auto-Shader), aber keine Raeder und keine Fahrdaten.
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfModellDaten(vfModellPfad(VF_FLUGZEUG)).then((daten) => {
+          if (!VF.aktiv || VF.gl !== gl) return;
+          VF.modell = vfModellBauen(gl, daten, vfModellPfad(VF_FLUGZEUG));
+          if (VF.flug && VF.flug.boden && VF.flug.F) VF.z = vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, VF.flug.F[1]))));
+        }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
+      }
+    } else if (!VF.hubschrauber) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; VF.qualFehler = String(e && e.message || e).slice(0, 300); log('Virtuell: Quality-Autoshader kompiliert nicht, Performance statt dessen: ' + VF.qualFehler, 'warn'); } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
@@ -10051,7 +10360,10 @@
     } catch (e) { /* ohne Ton weiterfahren */ }
   }
   // v1.6.60: Schluessel und Name der Strecke fuer die virtuellen Zeiten, und das Fahrgefuehl als 'vf-<handling>'.
-  function vfFahrgefuehlId() { return VF.hubschrauber || vfHubschrauber() ? 'vf-heli' : 'vf-' + vfHandling(); }
+  function vfFahrgefuehlId() {
+    if (VF.aktiv ? VF.flieger : vfFlugzeug()) return 'vf-flug';   // v1.7.132: eigene Zeiten fuer das RC Flugzeug
+    return VF.hubschrauber || vfHubschrauber() ? 'vf-heli' : 'vf-' + vfHandling();
+  }
   function vfFahrgefuehlName(fg) {
     const id = String(fg || '').replace(/^vf-/, '');
     if (id === 'heli') return t('RC Heli');
@@ -10078,7 +10390,7 @@
     try { if (!VF.freiId) minMs = chMinRundeMs({ code: key.split('|')[0], runden: 1 }); } catch (e) { /* 1 s */ }
     try {
       skVirtuellFahrtEnde({ key, name: vfZeitName(), runden: lauf.runden, fahrgefuehl: vfFahrgefuehlId(),
-        auto: VF.hubschrauber ? t('RC Stunt Copter') : vfAutoName(vfAutoWahl()), minMs });
+        auto: VF.flieger ? t('RC Flugzeug') : VF.hubschrauber ? t('RC Stunt Copter') : vfAutoName(vfAutoWahl()), minMs });
     } catch (e) { if (typeof log === 'function') log('Virtuelle Streckenzeiten: ' + e.message, 'warn'); }
   }
   function virtuellBeenden() {
