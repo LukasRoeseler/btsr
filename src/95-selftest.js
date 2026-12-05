@@ -6452,17 +6452,83 @@
       // Noch vor dem Platz: auch lange am Rand haelt es nicht an.
       p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
       if (p.phase !== 'rand') f.push('haelt schon vor dem Platz (' + p.phase + ')');
-      // Am Platz: die Zeit beginnt dort, dann wie bisher halt.
+      // Am Platz: seit 1.7.124 sofort halt (am Anfang des Boxenteils bremsen).
       car.ghost.tileIndex = pk; pitTick(car);
-      if (p.vorlauf || p.phase !== 'rand') f.push('Platz erreicht: ' + p.phase);
-      p.at = rennZeitJetzt() - PIT_RAND_MAX_MS - 1; pitTick(car);
-      if (p.phase !== 'halt') f.push('haelt am Platz nicht (' + p.phase + ')');
+      if (p.vorlauf || p.phase !== 'halt') f.push('haelt am Platz nicht (' + p.phase + ')');
       npcBoxKlang(car, false);
     } finally {
       currentTrackTiles = merk.tiles; if (sel) sel.value = merk.wert;
       garage.length = 0; merk.garage.forEach((c) => garage.push(c));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Teil vorher an den Rand, Querlage 1,0 ohne Traegheit, Halt erst am Platz' };
+  });
+
+  // v1.7.124 BESTELLT: "am rand pitstop bei npcs im echten fahren: abrupter bremsen, vorher langsamer, am anfang des
+  // geradenteils maximale rechts querlage und moeglichst auf demselben teil halten. Die rechtslage soll dabei nicht von
+  // max querlage begrenzt werden". Prueft: Vorlauf langsamer (nicht unter der Leseschwelle), Halt am Anfang des
+  // Boxenteils, Bremse in 100 ms voll, ohne Vorlauf kurze Randphase, und im echten Takt (ghostTick) geht volle Querlage
+  // rechts aufs Byte, auch mit NPC-Grenze 50 % und schwacher Lenk-Kalibrierung.
+  stAdd('NPC v1.7.124: Querlagen-Box - vorher langsamer, Halt am Anfang des Boxenteils, abrupt, voll rechts aufs Byte', () => {
+    const f = [];
+    const sel = $('ghost-pit-ort');
+    const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.splice(0, garage.length), nq: ghostCfg.npcQuer, now: Date.now, fl: flagState };
+    let car = null;
+    try {
+      currentTrackTiles = codeToTrack('SG3R2G3R2').tiles; lineCache = null;
+      if (sel) sel.value = 'rand';
+      flagState = 'green';
+      const pk = pitKachelFuer(0), n = currentTrackTiles.length, vor = (pk - 1 + n) % n;
+      // 1. Ablauf in pitTick.
+      const a = { role: 'ghost', device: { id: 'probe-rand124' }, ghost: { tileIndex: vor, querSoll: 0,
+        pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
+      garage.push(a);
+      const p = a.ghost.pit;
+      pitTick(a);
+      if (p.phase !== 'rand' || !p.vorlauf) f.push('kein Vorlauf (' + p.phase + ')');
+      const vz = pitZiel(a);
+      if (!(vz < formationPace() && vz >= GHOST_READ_MIN)) f.push('Vorlauf-Tempo ' + vz + ' (Formation ' + formationPace() + ', Lesen ' + GHOST_READ_MIN + ')');
+      if (pitRandByte(a) !== 1) f.push('Vorlauf nicht voll rechts (' + pitRandByte(a) + ')');
+      a.ghost.tileIndex = pk; pitTick(a);
+      if (p.phase !== 'halt') f.push('am Anfang des Boxenteils kein Halt (' + p.phase + ')');
+      p.at = rennZeitJetzt() - 50;
+      const b50 = pitBremse(a);
+      p.at = rennZeitJetzt() - 100;
+      if (!(b50 >= 0.4 && b50 <= 0.6) || pitBremse(a) !== 1) f.push('Bremse nicht abrupt (50 ms ' + b50 + ', 100 ms ' + pitBremse(a) + ')');
+      if (pitRandByte(a) !== 1) f.push('Halt nicht voll rechts');
+      npcBoxKlang(a, false);
+      // 2. Ohne Vorlauf (erst auf dem Boxenteil geortet): kurz an den Rand, dann Halt.
+      a.ghost.tileIndex = pk; a.ghost.pit = { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() };
+      const q = a.ghost.pit; pitTick(a);
+      if (q.phase !== 'rand' || q.vorlauf) f.push('ohne Vorlauf: ' + q.phase);
+      a.ghost.querSoll = 1; q.at = rennZeitJetzt() - PIT_RAND_KURZ_MS - 1; pitTick(a);
+      if (q.phase !== 'halt') f.push('ohne Vorlauf kein Halt nach ' + PIT_RAND_KURZ_MS + ' ms (' + q.phase + ')');
+      npcBoxKlang(a, false);
+      garage.length = 0;
+      // 3. Im echten Takt: das Paket traegt volle Querlage rechts, trotz NPC-Grenze und schwacher Kalibrierung.
+      ghostCfg.npcQuer = 0.5;
+      car = OMEGA_TEST.attrappeGhost('RB'); garage.push(car);
+      const g = car.ghost; g.freeRun = true; g.gnadeBis = 0; g.tileIndex = vor; car.lastCode = undefined; car.tileCode = 0x02; car.tileCount = 5;
+      if (g.engine && g.engine.config) { g.engine.config.topSpeedKmh = 300; g.engine.config.steerCalib = 0.5; }
+      g.pit = { phase: 'anfahrt', platz: 0, laenge: 3000, at: rennZeitJetzt() };
+      let uhr = merk.now(); Date.now = () => uhr;
+      let steer = null, phase = '';
+      for (let t = 0; t < 600; t += 60) {
+        uhr += 60;
+        if (g.engine && g.engine.state) g.engine.state.speedKmh = 0.4 * 300;
+        car.testSenke.length = 0; ghostTick(car);
+        const pk2 = car.testSenke[car.testSenke.length - 1];
+        if (pk2 && g.pit && g.pit.phase === 'rand') { steer = pk2.steer; phase = g.pit.phase; }
+      }
+      if (phase !== 'rand') f.push('Takt: keine Randphase (' + (g.pit && g.pit.phase) + ')');
+      else if (steer !== 1) f.push('Takt: Querlage aufs Byte ' + steer + ' statt 1');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Date.now = merk.now;
+      if (car) { try { stopGhost(car); } catch (e) { /* egal */ } }
+      currentTrackTiles = merk.tiles; lineCache = null; if (sel) sel.value = merk.wert; ghostCfg.npcQuer = merk.nq; flagState = merk.fl;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorlauf ' + pitRandTempo().toFixed(3) + ' statt ' + formationPace().toFixed(2) + ', Halt am Anfang des Boxenteils, Bremse voll in ' + PIT_RAND_BREMS_RAMPE_MS + ' ms, voll rechts aufs Byte (auch mit NPC-Grenze 50 %)' };
   });
 
   // v1.3.15 GEFRAGT: Bluetooth-Verbindungen vor dem Start "sortieren" - als Prioritaet je Rolle zu Beginn
