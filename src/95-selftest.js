@@ -16750,6 +16750,42 @@
     finally { Object.assign(VF, { pts: alt.pts, bahnStaub: alt.staub, ultra: alt.ultra, wache: alt.wache, ar: alt.ar, marker: alt.marker, hubschrauber: alt.hub, npcs: alt.npcs, x: alt.x, y: alt.y }); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'waechst ' + VF_BSTAUB_START + ' -> 1, Spur gewischt, daneben Staub, Sprung ohne Wischen, staubt wieder ein, Physik ohne Staub' };
   });
+  // v1.7.121 BESTELLT: "calibrate the virtual 'wie echte autos' driving mode with the times you have" (Wahl: wie echte
+  // Autos, Balkonia gut 16 s). Prueft: Tempofaktor und Griff von Pacejka, Weg der NPCs und Stoesse mit dem Tempofaktor,
+  // NPC-Quergriff mit dem Griff-Faktor, GT3 unveraendert, Medaillen virtuell wie echt.
+  stAdd('Virtuell v1.7.121: Pacejka auf echte Rundenzeiten abgeglichen (Tempo, Griff, NPCs, Medaillen)', () => {
+    const f = [];
+    const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor;
+    try {
+      if (!(VF_PACEJKA_TEMPO >= 5 && VF_PACEJKA_TEMPO <= 7)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
+      if (!(VF_PACEJKA_GRIFF >= 3 && VF_PACEJKA_GRIFF <= 3.5)) f.push('Griff ' + VF_PACEJKA_GRIFF);
+      vfHandlingSetzen('schnell');
+      if (vfTempoFaktor() !== VF_PACEJKA_TEMPO) f.push('vfTempoFaktor ' + vfTempoFaktor());
+      const P = vfHandlingProfil(VF_GT3);
+      if (Math.abs(P.muV / VF_GT3.muV - VF_PACEJKA_GRIFF) > 1e-9 || Math.abs(P.muH / VF_GT3.muH - VF_PACEJKA_GRIFF) > 1e-9) f.push('Griff im Profil');
+      if (Math.abs(vfNpcQuerMax() / VF_NPC_QUER_MAX - VF_PACEJKA_GRIFF) > 1e-9) f.push('NPC-Quergriff ' + vfNpcQuerMax());
+      // Weg mit dem Tempofaktor: NPC und Stoss rechnen wie das eigene Auto.
+      VF.tempoFaktor = 1; const k1 = vfPfadK(); const s1 = vfStossRechnen(60, 0, 0, 0, 0, 1, true);
+      VF.tempoFaktor = VF_PACEJKA_TEMPO; const k6 = vfPfadK(); const s6 = vfStossRechnen(60, 0, 0, 0, 0, 1, true);
+      if (Math.abs(k6 / k1 - VF_PACEJKA_TEMPO) > 1e-9) f.push('vfPfadK ' + (k6 / k1).toFixed(2));
+      if (Math.abs(s6.vnMs / s1.vnMs - VF_PACEJKA_TEMPO) > 0.01) f.push('Stoss nicht mit Tempofaktor (' + (s6.vnMs / s1.vnMs).toFixed(2) + ')');
+      if (Math.abs(s6.kmhNeu - s1.kmhNeu) > 1e-6) f.push('Stoss: neues Tempo nicht in Modell-km/h');
+      // NPC-Spur: Kurventempo in Modell-km/h = sqrt(Griff) / Tempofaktor des GT3-Werts, Geraden gleich.
+      const cm = TRACK_UNITS_PER_CM, pts = [];
+      for (let i = 0; i < 72; i++) { const w = i / 72 * Math.PI * 2; pts.push({ x: Math.sin(w) * 37 * cm, y: -Math.cos(w) * 37 * cm }); }
+      const nrm = pts.map((p) => { const l = Math.hypot(p.x, p.y) || 1; return { x: p.x / l, y: p.y / l }; });
+      const bP = vfNpcBahn({ offset: 0 }, pts, nrm);
+      vfHandlingSetzen('gt3'); VF.tempoFaktor = vfTempoFaktor();
+      const bG = vfNpcBahn({ offset: 0 }, pts, nrm);
+      const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO;
+      const ist = bP.v[10] / bG.v[10];
+      if (bG.v[10] < bG.vGerade && Math.abs(ist / soll - 1) > 0.02) f.push('NPC-Kurventempo ' + ist.toFixed(3) + ' statt ' + soll.toFixed(3));
+      if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
+      if (CH_VIRTUELL_FAKTOR !== 1) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOR);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tempo x' + VF_PACEJKA_TEMPO + ', Griff x' + VF_PACEJKA_GRIFF + ', NPCs und Stoesse mit Tempofaktor, GT3 gleich, Medaillen virtuell x1' };
+  });
   // v1.7.119 BESTELLT: "Reflective mat looks good. Now also get that plastic look on the cars." Ultra-Autoprogramm mit
   // Kunststoffschicht (Fresnel, Zimmerkasten wie die Matte, helle Fenster), nur auf Karosserieteilen (klar 0,5).
   stAdd('Virtuell v1.7.119: Kunststoff-Look der Autos in Ultra (Fresnel, Zimmer in der Spiegelung, nur Karosserie)', () => {

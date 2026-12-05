@@ -381,7 +381,8 @@
   // v1.6.56: virtuell sind die Runden langsamer als mit dem Modellauto (Referenz des Nutzers: Pacejka auf Balkonia 28 s,
   // Gold echt 16 s). Die Medaillenzeiten virtuell sind deshalb die echten mal CH_VIRTUELL_FAKTOR (vorlaeufig, bis die
   // Pacejka-Kalibrierung steht, omegasim-werkzeug/pacejka-kalibrierung).
-  const CH_VIRTUELL_FAKTOR = 1.75;
+  // v1.7.121: Pacejka ist jetzt auf die echten Zeiten abgeglichen (VF_PACEJKA_TEMPO/GRIFF, 60d-virtuell.js), also 1.
+  const CH_VIRTUELL_FAKTOR = 1.0;
   function chSterneSchwellen(def, virtuell) {
     const f = (virtuell === undefined ? chVirtuell() : virtuell) ? CH_VIRTUELL_FAKTOR : 1;
     // Eine Strecke kann ihre Gold-Zeit weiter selbst vorgeben (sternGold, Sekunden je Runde).

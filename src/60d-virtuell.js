@@ -3134,7 +3134,7 @@
   }
   // Grundzeit je Teil (ms) aus der Tempokurve der NPC-Spur: Abschnitt i gehoert zu Teil pts[i+1].tile.
   function vfDvGrundzeit(npc, B, pts, n) {
-    const e = new Array(n).fill(0), K = 100 * TRACK_UNITS_PER_CM / 3.6, m = pts.length;
+    const e = new Array(n).fill(0), K = vfPfadK(), m = pts.length;
     for (let i = 0; i < m; i++) {
       const T = pts[(i + 1) % m].tile;
       if (!(T >= 0 && T < n)) continue;
@@ -3211,8 +3211,19 @@
   // v1.6.25 (Issue #9): Pacejka soll Rundenzeiten wie mit dem echten Auto ergeben. Der Tempofaktor ist die eine
   // Abgleichzahl dafuer (bis 1.6.24 fest 1,15 fuer "Schnell"); abgeglichen wird sie mit Rundenzeiten je Strecke, echt
   // und virtuell, sobald der Nutzer sie liefert (offen in Issue #9).
-  const VF_PACEJKA_TEMPO = 1.15;
+  // v1.7.121 BESTELLT: "calibrate the virtual 'wie echte autos' driving mode with the times you have" (Ziel: echte
+  // Autos, Balkonia gut 16 s). Die Laengsbewegung von physEngine (rund 0,34 km/h je s Beschleunigung, 0,75 km/h je s
+  // Bremsen) ist auf diesen kurzen Strecken fast nur Beschleunigung; der Tempofaktor skaliert Weg, Beschleunigung und
+  // Bremsen, der Griff die Kurven. Abgeglichen mit einer Punktmassen-Runde ueber die Spur (gemessene Laengs- und
+  // Querwerte, Ideallinie aus den 28 s des Nutzers von 1.6.56) auf die echten Zeiten: Balkonia 15,9 s (Gold 16),
+  // Imolina 4,65 s (echt 4,64), Macaolo 11,4 s (echt 11,3). Werkzeug: omegasim-werkzeug/pacejka-kalibrierung.
+  const VF_PACEJKA_TEMPO = 6.0, VF_PACEJKA_GRIFF = 3.25;
   function vfTempoFaktor() { return vfHandling() === 'schnell' ? VF_PACEJKA_TEMPO : 1.0; }
+  // Modell-km/h (physEngine) -> Bahneinheiten je s auf der Fahrspur, mit dem Tempofaktor der Fahrt. NPCs und Stoesse
+  // rechnen damit wie das eigene Auto (Weg = km/h mal Tempofaktor), sonst kroechen sie in Pacejka hinterher.
+  function vfPfadK() { return 100 * TRACK_UNITS_PER_CM / 3.6 * (VF.tempoFaktor || 1); }
+  // Quergriff der NPCs: in Pacejka mit demselben Griff-Faktor wie das eigene Auto.
+  function vfNpcQuerMax() { return VF_NPC_QUER_MAX * (vfHandling() === 'schnell' ? VF_PACEJKA_GRIFF : 1); }
   // Grafik der virtuellen Fahrt: Performance (wie bisher, fuer schwache Handys) oder Quality (besseres
   // Licht, Tonemapping, Schatten, Vignette). v1.5.90 BESTELLT: "Virtuelles Fahren Standardeinstellungen ändern: Licht
   // aus, qualität (nicht performance)". Ohne eigene Wahl gilt Quality; die Bildraten-Wache (vfWacheMessen) schaltet auf
@@ -3422,11 +3433,11 @@
     }
     const bogen = vfNpcBogen(lauf);
     const kr = vfNpcKruemmung(lauf);
-    const K = 100 * TRACK_UNITS_PER_CM / 3.6;                // Modell-km/h -> Einheiten je s
+    const K = vfPfadK();                                     // Modell-km/h -> Einheiten je s (mit Tempofaktor)
     const vGerade = vfNpcStufenTempo();
     const v = kr.map((k) => {
       const a = Math.abs(k);
-      return a > 1e-6 ? Math.min(vGerade, Math.sqrt(VF_NPC_QUER_MAX * 100 * TRACK_UNITS_PER_CM / (REAL_SCALE * a)) / K) : vGerade;
+      return a > 1e-6 ? Math.min(vGerade, Math.sqrt(vfNpcQuerMax() * 100 * TRACK_UNITS_PER_CM / (REAL_SCALE * a)) / K) : vGerade;
     });
     const aB = VF_NPC_BREMS * K;
     for (let r = 2 * n - 1; r >= 0; r--) {
@@ -3540,7 +3551,7 @@
   function vfNpcBoxGeo(npc, B, pts) {
     const X = npc.box;
     if (X.geo && X.geo.B === B && X.geo.O === VF.npcBoxOrt && VF.npcBoxOrt && VF.npcBoxOrt.pts === pts) return X.geo;
-    const O = vfNpcBoxOrt(pts), R = B.runde, n = B.lauf.length, L = VF_AUTO.L, K = 100 * TRACK_UNITS_PER_CM / 3.6;
+    const O = vfNpcBoxOrt(pts), R = B.runde, n = B.lauf.length, L = VF_AUTO.L, K = vfPfadK();
     const a = (i) => B.bogen[((i % n) + n) % n];
     const m0 = a(O.m0), m1 = a(O.m0 + O.len - 1), bucht = vfNpcBoxVor(m0, m1, R);
     const abst = Math.min(L * 1.5, bucht / 3), platz = Math.max(0, Math.min(2, npc.boxPlatz || 0));
@@ -3649,7 +3660,7 @@
       if (vfNpcSpritAn()) npc.tank = Math.max(0, npc.tank - Math.abs(gas) * h * fuelDrainPerSec);
       if (vfNpcReifenAn()) {
         const v = Math.max(0, e.state.speedKmh || 0), top = e.config.topSpeedKmh || 4;
-        const arbeit = Math.min(1, (Math.min(1, Math.abs(npc.ay || 0) / VF_NPC_QUER_MAX) + Math.abs(e.state.longUse || 0)) * v / top);
+        const arbeit = Math.min(1, (Math.min(1, Math.abs(npc.ay || 0) / vfNpcQuerMax()) + Math.abs(e.state.longUse || 0)) * v / top);
         npc.reifen = Math.min(1, npc.reifen + VF.npcVerschleiss * arbeit * h);
       }
     }
@@ -3751,7 +3762,7 @@
   // werden nicht mehr gebraucht: jeder NPC rechnet auf seiner eigenen Spur.
   function vfNpcSteuern(npc, dt, pts, nrm) {
     const B = vfNpcBahn(npc, pts, nrm);
-    const n = pts.length, K = 100 * TRACK_UNITS_PER_CM / 3.6;
+    const n = pts.length, K = vfPfadK();
     if (npc.s === undefined || npc.s === null || !isFinite(npc.s)) npc.s = B.bogen[npc.idx || 0];
     let weg = 0;                                         // Einheiten in diesem Schritt
     // v1.7.78: Schwierigkeit; v1.7.86: ein NPC mit Drivatar faehrt stattdessen im Rhythmus der Person.
@@ -3825,7 +3836,7 @@
     npc.raddreh = ((npc.raddreh || 0) + weg / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
     // Querbeschleunigung aus der Kruemmung, zwischen zwei Punkten eingeblendet: Gierrate = k * v_E.
     const k = B.kr[hier.j] + (B.kr[(hier.j + 1) % n] - B.kr[hier.j]) * hier.f;
-    npc.ay = npc.kmh * REAL_SCALE / 3.6 * k * vE;
+    npc.ay = npc.kmh * (VF.tempoFaktor || 1) * REAL_SCALE / 3.6 * k * vE;
     // Vorderraeder: Einschlag des Einspurmodells, delta = atan(Radstand * k), Radstand des Modells
     // in Streckeneinheiten (Laenge wie gezeichnet, VF_AUTO.L).
     const d = npc.modell && npc.modell.d;
@@ -4241,7 +4252,7 @@
   function vfTutFahrtZu() { if (vfTut && !vfTut.wechsel) setTimeout(() => vfTutEnde(false), 0); }
   function vfNpcStimmenAus() { if (VF.npcs && typeof vfNpcStimmeStopp === 'function') VF.npcs.forEach(vfNpcStimmeStopp); }
   function vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmh) {
-    const K = 100 * TRACK_UNITS_PER_CM / 3.6, vU = Math.max(0, kmh || 0) * K;
+    const K = vfPfadK(), vU = Math.max(0, kmh || 0) * K;
     const seite = lat > 0.05 ? 1 : lat < -0.05 ? -1 : (npc.offset || 0) >= 0 ? 1 : -1;
     npc.raus = { bis: rennZeitJetzt() + VF_NPC_RAUS.ms, vx: (fwdX * 0.75 + latX * seite * 0.45) * vU, vy: (fwdY * 0.75 + latY * seite * 0.45) * vU,
       wr: seite * (240 + vU * 6) };
@@ -4673,8 +4684,8 @@
       const pc = typeof physEngine !== 'undefined' && physEngine && physEngine.config ? +physEngine.config.pacejkaC : NaN;
       return Object.assign({}, P, {
         C: pc > 1 && pc < 2 ? pc : (P.C || 1.35),
-        muV: P.muV * 1.35,
-        muH: P.muH * 1.35,
+        muV: P.muV * VF_PACEJKA_GRIFF,
+        muH: P.muH * VF_PACEJKA_GRIFF,
         lenkGrad: Math.min(45, P.lenkGrad * 1.5),
         yawDamp: (P.yawDamp || 1.5) * 0.6,
       });
@@ -6594,7 +6605,7 @@
   // eigenen Auto, vorn = Treffer in der vorderen Haelfte. Rueckgabe: neues Tempo, Seitenstoss und Giermoment des
   // eigenen Autos (Einheiten der Fahrdynamik: m/s und rad/s eines GT3) und die Annaeherung vn in m/s.
   function vfStossRechnen(kmhP, hP, kmhN, hN, nx, ny, vorn) {
-    const k = 100 * TRACK_UNITS_PER_CM / 3.6, c = REAL_SCALE / (100 * TRACK_UNITS_PER_CM);
+    const k = vfPfadK(), c = REAL_SCALE / (100 * TRACK_UNITS_PER_CM);
     const rp = hP * Math.PI / 180, rn = hN * Math.PI / 180;
     const fp = [Math.sin(rp), -Math.cos(rp)], lp = [Math.cos(rp), Math.sin(rp)];
     const vp = [fp[0] * kmhP * k, fp[1] * kmhP * k], vn2 = [Math.sin(rn) * kmhN * k, -Math.cos(rn) * kmhN * k];
