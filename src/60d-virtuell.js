@@ -927,7 +927,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
     ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit',
-      'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+      'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
   // Letzter Rueckfall, wenn kein Flaechenshader kompiliert: das einfache Eckfarben-Programm (VF.prog)
@@ -2397,10 +2397,10 @@
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.enableVertexAttribArray(P.auv);
     const nmK = F.nm || {};
-    const zeichne = (pu, tx, glanz, bump, nm, ab, st) => {
+    const zeichne = (pu, tx, glanz, bump, nm, ab, st, dk) => {
       if (!P.einfach) gl.uniform1f(u.glanz, glanz);
       if (P.qual) gl.uniform1f(u.bump, bump);
-      if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0);
+      if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0, dk || 0);
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
@@ -2412,8 +2412,8 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
-    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub);   // v1.7.34: Glanz je Fahrbahnart
-    zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel);   // v1.7.34: Glanz je Fahrbahnart
+    zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub, VF_MATERIAL.rand.dunkel);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
       gl.depthMask(!!VF.zielFb);   // Fotolook (60l): Tiefe auch fuer den Boden

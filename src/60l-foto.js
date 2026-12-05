@@ -27,6 +27,10 @@
   const VF_FOTO_GLANZ = { bahn: 0.62, rand: 0.45, boden: 1.5 };
   // Lichthof aus dem Licht ueber Weiss: Staerke in der Ausgabe.
   const VF_FOTO_HOF = 0.55;
+  // v1.7.124: Bildschirm-Spiegelung matter - Staerke und Weichzeichner-Schritte (halbe Aufloesung, je waagerecht + senkrecht).
+  const VF_FOTO_SSR_STAERKE = 0.8, VF_FOTO_SSR_WEICH = [2.0, 4.0, 7.0];
+  // Glanzkegel der Spiegelung in Bildkoordinaten: Grundbreite, Zuwachs je Abstand zum Treffer, hoechstens.
+  const VF_FOTO_SSR_KEGEL = [0.004, 0.07, 0.035];
   function vfFotoAn() { return !!(vfUltraAn() && !VF.p2 && !VF.fotoKaputt && VF.gl); }
 
   // TX: Lesen ohne Ableitungen (texture2DLodEXT). Texturzugriffe in Schleifen mit Abbruch zwingen den D3D-Uebersetzer
@@ -87,7 +91,12 @@
       + ' tr = proj(P + R * b);'
       + ' vec2 e = smoothstep(vec2(0.0), vec2(0.08), tr) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - tr);'
       + ' float st2 = clamp(m, 0.0, 1.0) * fr * e.x * e.y * (1.0 - smoothstep(0.75, 1.0, length(tr - vuv) * 1.3));'
-      + ' gl_FragColor = vec4(TX(szene, tr).rgb, st2); }');
+      // v1.7.124: glaenzend statt spiegelnd - 8 Proben in einem Kegel, der mit dem Abstand zum Treffer breiter wird.
+      + ' float br = min(' + VF_FOTO_SSR_KEGEL[0].toFixed(4) + ' + length(tr - vuv) * ' + VF_FOTO_SSR_KEGEL[1].toFixed(3) + ', ' + VF_FOTO_SSR_KEGEL[2].toFixed(3) + ');'
+      + ' float wk = ign(gl_FragCoord.xy) * 6.2832; vec3 sc = vec3(0.0);'
+      + ' for (int k = 0; k < 8; k++) { float fk = float(k); float an = wk + fk * 2.39996; float rr = sqrt((fk + 0.5) / 8.0);'
+      + '  sc += TX(szene, clamp(tr + vec2(cos(an), sin(an) * 1.6) * rr * br, vec2(0.001), vec2(0.999))).rgb; }'
+      + ' gl_FragColor = vec4(sc / 8.0, st2 * ' + VF_FOTO_SSR_STAERKE.toFixed(2) + '); }');
     // Weichzeichnen (halbe Aufloesung, getrennt waagerecht/senkrecht), mit Tiefe als Kante.
     F.weich = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D tx; uniform vec2 dir;'
       + 'void main(){ float z0 = tz(vuv); vec4 s = texture2D(tx, vuv) * 0.2; float g = 0.2;'
@@ -99,7 +108,7 @@
     // Zusammensetzen (volle Pufferaufloesung): Verdeckung, Spiegelung.
     F.misch = vfFotoProg(gl, 'uniform sampler2D szene; uniform sampler2D ao; uniform sampler2D refl; uniform float aoK;'
       + 'void main(){ vec3 c = texture2D(szene, vuv).rgb; float o = texture2D(ao, vuv).r; c *= mix(1.0, o, aoK);'
-      + ' vec4 r = texture2D(refl, vuv); c = mix(c, r.rgb * mix(1.0, o, aoK * 0.5), clamp(r.a, 0.0, 0.85)); gl_FragColor = vec4(c, 1.0); }');
+      + ' vec4 r = texture2D(refl, vuv); c = mix(c, r.rgb * mix(1.0, o, aoK * 0.5), clamp(r.a, 0.0, 0.7)); gl_FragColor = vec4(c, 1.0); }');
     // v1.7.116: Lichthof. hell: Licht ueber Weiss auf Viertelaufloesung (4 Proben), streu: breite Gauss-Unschaerfe.
     F.hell = vfFotoProg(gl, 'uniform sampler2D bild; uniform vec2 px;'
       + 'vec3 ueber(vec2 uv){ vec3 c = texture2D(bild, uv).rgb; return max(c - vec3(1.0), vec3(0.0)) + max(c - vec3(0.92), vec3(0.0)) * 0.6; }'
@@ -281,7 +290,8 @@
     const b = K.blick;
     vfFotoZug(gl, F, F.ssr, F.R1, F.hw, F.hh, [T, ['szene', F.S.tex]], (u) => { allg(u); gl.uniform3f(u.oben, b[4], b[5], b[6]); });
     // v1.7.116: die Spiegelung zweimal (ohne die Tiefenunschaerfe fiel ihr Treffer/Fehltreffer-Rauschen auf).
-    for (const [A, B, d] of [[F.A1, F.A2, 1.5], [F.R1, F.R2, 1.5], [F.R1, F.R2, 3.0]]) {
+    // v1.7.124: die Spiegelung dreimal und breiter (matter, "reflections should be a bit blurred").
+    for (const [A, B, d] of [[F.A1, F.A2, 1.5]].concat(VF_FOTO_SSR_WEICH.map((w) => [F.R1, F.R2, w]))) {
       vfFotoZug(gl, F, F.weich, B, F.hw, F.hh, [T, ['tx', A.tex]], (u) => { allg(u); gl.uniform2f(u.dir, d / F.hw, 0); });
       vfFotoZug(gl, F, F.weich, A, F.hw, F.hh, [T, ['tx', B.tex]], (u) => { allg(u); gl.uniform2f(u.dir, 0, d / F.hh); });
     }

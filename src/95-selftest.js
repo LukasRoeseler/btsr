@@ -16816,6 +16816,23 @@
     finally { Object.assign(VF, { pts: alt.pts, bahnStaub: alt.staub, ultra: alt.ultra, wache: alt.wache, ar: alt.ar, marker: alt.marker, hubschrauber: alt.hub, npcs: alt.npcs, x: alt.x, y: alt.y }); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'waechst ' + VF_BSTAUB_START + ' -> 1, Spur gewischt, daneben Staub, Sprung ohne Wischen, staubt wieder ein, Physik ohne Staub' };
   });
+  // v1.7.124 BESTELLT: "The plastic track should also be a bit darker and the reflection a bit more matte not that clear
+  // (i mean reflections should be a bit blurred)". Prueft: Bahn und Rand dunkler und rauer, Zimmer-Spiegelung mit hoeherer
+  // Grund-Unschaerfe und weicher Fenster-Rampe (keine Schwelle), Bildschirm-Spiegelung mit Glanzkegel, breiter und schwaecher.
+  stAdd('Virtuell v1.7.124: Kunststoff-Bahn dunkler, Spiegelungen matter und unscharf (Ultra)', () => {
+    const f = [];
+    const B = VF_MATERIAL.bahn, R = VF_MATERIAL.rand;
+    if (!(B.dunkel >= 0.15 && B.dunkel <= 0.35) || !(R.dunkel > 0 && R.dunkel <= B.dunkel)) f.push('dunkel ' + B.dunkel + ' / ' + R.dunkel);
+    if (!(B.rau0 >= 0.28 && R.rau0 >= 0.33)) f.push('rau0 ' + B.rau0 + ' / ' + R.rau0);
+    if (!(VF_ULTRA_UMW_LOD >= 2.5)) f.push('Zimmer-Spiegelung LOD ' + VF_ULTRA_UMW_LOD);
+    const g = vfUltraFlaecheGlsl('vec3(0.0)');
+    if (g.indexOf('(1.0 - dunkel)') < 0) f.push('Shader ohne dunkel');
+    if (g.indexOf('umwLin(textureCube(umwU') >= 0 || g.indexOf('smoothstep(0.55, 1.0, eS.b)') < 0) f.push('Fenster in der Bahn-Spiegelung mit Schwelle');
+    if (g.indexOf('rauG') < 0 || g.indexOf('gl2S') < 0) f.push('Spiegelung je Pixel fleckig');
+    if (!(VF_FOTO_SSR_STAERKE < 1 && VF_FOTO_SSR_WEICH.length >= 3 && Math.max(...VF_FOTO_SSR_WEICH) >= 5)) f.push('Bildschirm-Spiegelung zu klar');
+    if (!(VF_FOTO_SSR_KEGEL[1] > 0 && VF_FOTO_SSR_KEGEL[2] >= 0.02)) f.push('kein Glanzkegel');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Bahn ' + Math.round(B.dunkel * 100) + ' % dunkler, rau ' + B.rau0 + ', Zimmer-LOD ' + VF_ULTRA_UMW_LOD + ', weiche Fenster, Glanzkegel, Spiegelung x' + VF_FOTO_SSR_STAERKE };
+  });
   // v1.7.121 BESTELLT: "calibrate the virtual 'wie echte autos' driving mode with the times you have" (Wahl: wie echte
   // Autos, Balkonia gut 16 s). Prueft: Tempofaktor und Griff von Pacejka, Weg der NPCs und Stoesse mit dem Tempofaktor,
   // NPC-Quergriff mit dem Griff-Faktor, GT3 unveraendert, Medaillen virtuell wie echt.
