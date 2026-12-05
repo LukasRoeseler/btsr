@@ -3217,7 +3217,11 @@
   // Bremsen, der Griff die Kurven. Abgeglichen mit einer Punktmassen-Runde ueber die Spur (gemessene Laengs- und
   // Querwerte, Ideallinie aus den 28 s des Nutzers von 1.6.56) auf die echten Zeiten: Balkonia 15,9 s (Gold 16),
   // Imolina 4,65 s (echt 4,64), Macaolo 11,4 s (echt 11,3). Werkzeug: omegasim-werkzeug/pacejka-kalibrierung.
-  const VF_PACEJKA_TEMPO = 6.0, VF_PACEJKA_GRIFF = 3.25;
+  // v1.7.130 BESTELLT: "virtuell pacejka speed kalibrieren mit neuen zeiten". Neue Zeiten auf denselben eigenen Strecken,
+  // echt (propacejka) und virtuell (vf-schnell, Mustang, mit 6 / 3,25): SatAz2 SGL4RG2JG2 echt 7,72 s, virtuell 6,61 s;
+  // SGL4RGJG echt 8,04 s, virtuell 6,62 s. Virtuell war also rund 19 % zu schnell. Mit der Punktmassen-Runde (Mustang und
+  // C5R gemessen) machen Tempo 4,5 und Griff 2,3 beide Strecken um den Faktor 1,20 langsamer (vorhergesagt 7,9 und 8,0 s).
+  const VF_PACEJKA_TEMPO = 4.5, VF_PACEJKA_GRIFF = 2.3;
   function vfTempoFaktor() { return vfHandling() === 'schnell' ? VF_PACEJKA_TEMPO : 1.0; }
   // Modell-km/h (physEngine) -> Bahneinheiten je s auf der Fahrspur, mit dem Tempofaktor der Fahrt. NPCs und Stoesse
   // rechnen damit wie das eigene Auto (Weg = km/h mal Tempofaktor), sonst kroechen sie in Pacejka hinterher.
@@ -7688,7 +7692,7 @@
     const fovZiel = VF_STUDIE_ZOOM_AUS ? fovNah : fovNah - (fovNah - fovFern) * Math.max(0, Math.min(1, (dist - 150) / 300));
     if (z.gier === undefined) { z.gier = gier; z.nick = nick; z.fov = fovZiel; }
     else {
-      const a = 1 - Math.exp(-Math.max(0, dt) / VF_FAHRER_TAU), b = 1 - Math.exp(-Math.max(0, dt) / VF_FAHRER_ZOOM_TAU);
+      const a = 1 - Math.exp(-Math.max(0, dt) / (F.tau || VF_FAHRER_TAU)), b = 1 - Math.exp(-Math.max(0, dt) / VF_FAHRER_ZOOM_TAU);
       z.gier += Math.atan2(Math.sin(gier - z.gier), Math.cos(gier - z.gier)) * a;
       z.nick += (nick - z.nick) * a;
       z.fov += (fovZiel - z.fov) * b;
@@ -7712,6 +7716,13 @@
   const VF_TV_DOLLY = 6;                        // Punkte je Dolly
   const VF_TV_FOV = 22, VF_TV_FOV_FERN = 15;    // Tele: enger als die Fahrer-Kamera (34..21)
   const VF_TV_VORHALT = 12;                     // Blick-Vorhalt (Streckeneinheiten), mal Tempoanteil
+  // v1.7.130 BESTELLT: "tv kamera fixen, die haengt irgendwie". Gemessen (Selbsttest v1.7.130, Auto mit 0,6 s je Teil):
+  // die Kamera stand in 46 % der Bilder still und das Auto war in 24 % nicht im Bild. Drei Ursachen: (1) der Dolly reicht
+  // nur ueber den Sektor des Postens, geschnitten wurde aber erst, wenn der naechste Posten um VF_TV_HYST naeher war und
+  // VF_TV_MIN_S vorbei - dazwischen stand die Kamera am Dolly-Ende; (2) der ganze Zielpunkt war um 0,3 s geglaettet, er
+  // lief dem Auto also um 0,3 s Fahrweg hinterher; (3) der Schwenk folgte mit 0,25 s. Jetzt: Schnitt, sobald das Auto
+  // den Sektor verlaesst (vfTvWahl mit idx), nur der Vorhalt geglaettet, Schwenk mit VF_TV_TAU.
+  const VF_TV_TAU = 0.03;
   function vfTvPosten(pts, nrm, tiles) {
     const n = pts.length, rand = vfHalbW() + TRACK_KERB_W, abst = VF_FAHRER_ABSTAND_CM * TRACK_UNITS_PER_CM * 1.5;
     const innen = (x, y) => {
@@ -7743,11 +7754,53 @@
         out.push({ ort: { x: best.x, y: best.y, h: VF_FAHRER_AUGE_CM * TRACK_UNITS_PER_CM * VF_TV_HOEHE, idx: i }, z: {}, k: null, seite: best.seite, halbe, dolly });
       }
     }
+    // v1.7.130: Wo kein Posten Platz fand (Luecke), stand die Kamera am Dolly-Ende des letzten Postens still. Jetzt reicht
+    // jeder Sektor bis zur Mitte zum naechsten Posten (von / bis in Bahnpunkten), der Dolly ebenso; ein Dolly-Punkt, der
+    // nicht frei neben der Bahn liegt, rueckt weiter nach aussen (bis 4-facher Abstand), sonst bleibt er auf dem letzten.
+    out.forEach((P, k) => {
+      const i = P.ort.idx;
+      const vorI = out.length > 1 ? out[(k - 1 + out.length) % out.length].ort.idx : i - n / 2;
+      const nachI = out.length > 1 ? out[(k + 1) % out.length].ort.idx : i + n / 2;
+      P.von = (((i - vorI) % n + n) % n || n) / 2;
+      P.bis = (((nachI - i) % n + n) % n || n) / 2;
+      if (P.von <= halbe && P.bis <= halbe) return;
+      const m = Math.max(VF_TV_DOLLY, Math.round((P.von + P.bis) / (2 * halbe) * (VF_TV_DOLLY - 1)) + 1);
+      const ort = (j) => {
+        const q = ((Math.round(j) % n) + n) % n;
+        for (const w of [1, 1.5, 2, 3, 4]) {
+          const c = { x: pts[q].x + nrm[q].x * P.seite * (rand + abst * w), y: pts[q].y + nrm[q].y * P.seite * (rand + abst * w) };
+          if (frei(c.x, c.y) >= abst * 0.9) return c;
+        }
+        return null;
+      };
+      const d = new Array(m), mitte = Math.round(P.von / (P.von + P.bis) * (m - 1));
+      d[mitte] = { x: P.ort.x, y: P.ort.y };
+      for (const sg of [1, -1]) {
+        for (let q = mitte + sg; q >= 0 && q < m; q += sg) {
+          d[q] = ort(i - P.von + q * (P.von + P.bis) / (m - 1)) || d[q - sg];
+        }
+      }
+      P.dolly = d;
+    });
     out.n = n;   // Gesamtzahl der Streckenpunkte, fuer den Sektorfortschritt des Dollys.
     return out;
   }
   // Welcher Posten (rein, fuer den Selbsttest): T = { posten, aktiv, seit }, Auto bei (x, y), jetzt in s.
-  function vfTvWahl(T, x, y, jetzt) {
+  function vfTvWahl(T, x, y, jetzt, idx) {
+    // v1.7.130: mit idx (Bahnpunkt des Autos) zeigt der Posten, in dessen Sektor das Auto ist; Schnitt beim Verlassen des
+    // Sektors (dort endet der Dolly). Ohne Posten fuer den Sektor (Luecke) wie bisher der naechste Posten.
+    const nn = T.posten.n;
+    if (idx !== undefined && nn) {
+      const imSektor = (P) => { let r = ((idx - P.ort.idx) % nn + nn) % nn; if (r > nn / 2) r -= nn; return r >= -(P.von || P.halbe) && r < (P.bis || P.halbe); };
+      if (T.aktiv >= 0 && T.posten[T.aktiv] && imSektor(T.posten[T.aktiv])) return false;
+      const im = T.posten.findIndex(imSektor);
+      if (im >= 0) {
+        const neu = T.aktiv >= 0;
+        T.aktiv = im; T.seit = jetzt;
+        if (neu) T.posten[im].z = {};
+        return true;
+      }
+    }
     let best = -1, bd = Infinity;
     T.posten.forEach((P, i) => { const d = Math.hypot(P.ort.x - x, P.ort.y - y); if (d < bd) { bd = d; best = i; } });
     if (T.aktiv < 0) { T.aktiv = best; T.seit = jetzt; return true; }
@@ -7764,7 +7817,7 @@
   // Autos auf der Mittellinie (VF.idx), damit der Dolly weiss, wo im Sektor das Auto gerade ist.
   function vfTvKamera(T, x, y, dt, idx) {
     T.uhr = (T.uhr || 0) + Math.max(0, dt || 0);
-    vfTvWahl(T, x, y, T.uhr);
+    vfTvWahl(T, x, y, T.uhr, idx);
     const P = T.posten[T.aktiv];
     let ex = P.ort.x, ey = P.ort.y;
     const n = T.posten.n || 1;
@@ -7779,20 +7832,29 @@
       }
       let rel = ((fi - P.ort.idx) % n + n) % n;   // kuerzester Weg, damit die Runde umlaeuft
       if (rel > n / 2) rel -= n;
-      const u = Math.max(0, Math.min(1, (rel + P.halbe) / (2 * P.halbe)));
+      const von = P.von || P.halbe, bis = P.bis || P.halbe;   // v1.7.130: Sektor bis zur Mitte zum Nachbarposten
+      const u = Math.max(0, Math.min(1, (rel + von) / (von + bis)));
       const f = u * (P.dolly.length - 1), i0 = Math.floor(f), i1 = Math.min(P.dolly.length - 1, i0 + 1), ft = f - i0;
       ex = P.dolly[i0].x + (P.dolly[i1].x - P.dolly[i0].x) * ft;
       ey = P.dolly[i0].y + (P.dolly[i1].y - P.dolly[i0].y) * ft;
     }
+    // v1.7.130: die Dolly-Lage weich (0,3 s, beim Schnitt sofort): in Luecken rueckt der Dolly nach aussen, ohne
+    // Glaettung schwenkte die Kamera dort ruckartig seitlich weg.
+    const gd = 1 - Math.exp(-Math.max(0, dt || 0) / 0.3);
+    if (T.dollyFuer !== T.aktiv || T.dx === undefined) { T.dx = ex; T.dy = ey; T.dollyFuer = T.aktiv; }
+    else { T.dx += (ex - T.dx) * gd; T.dy += (ey - T.dy) * gd; }
+    ex = T.dx; ey = T.dy;
     // Vorhalt: Blick ein Stueck vor das Auto, skaliert mit dem Tempo (steht das Auto, schaut es aufs Auto).
     const r = (VF.h || 0) * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
     let kmh = 0; try { kmh = Math.abs((physEngine && physEngine.state && physEngine.state.speedKmh) || 0); } catch (e) { /* egal */ }
     const vor = VF_TV_VORHALT * Math.max(0, Math.min(1, kmh / 60));
     // v1.7.78: Vorhalt weich (0,3 s): beim Anstossen (Deko, NPC) springt der Kurs, und der Blick sprang mit.
-    const zx = x + fx * vor, zy = y + fz * vor, gl = 1 - Math.exp(-Math.max(0, dt || 0) / 0.3);
-    if (T.vorX === undefined || Math.hypot(T.vorX - zx, T.vorY - zy) > 40) { T.vorX = zx; T.vorY = zy; }
-    else { T.vorX += (zx - T.vorX) * gl; T.vorY += (zy - T.vorY) * gl; }
-    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: T.vorX, zielY: T.vorY };
+    // v1.7.130: nur der Vorhalt (Versatz vor dem Auto) ist geglaettet, nicht die Lage des Autos (sonst hing der Blick um
+    // 0,3 s Fahrweg hinterher).
+    const ox = fx * vor, oy = fz * vor, gl = 1 - Math.exp(-Math.max(0, dt || 0) / 0.3);
+    if (T.vorX === undefined) { T.vorX = ox; T.vorY = oy; }
+    else { T.vorX += (ox - T.vorX) * gl; T.vorY += (oy - T.vorY) * gl; }
+    const F = { ort: { x: ex, y: ey, h: P.ort.h }, z: P.z, k: P.k, fov: VF_TV_FOV, fovFern: VF_TV_FOV_FERN, zielX: x + T.vorX, zielY: y + T.vorY, tau: VF_TV_TAU };
     const k = vfFahrerKamera(F, x, y, dt);
     P.z = F.z; P.k = F.k;
     return k;

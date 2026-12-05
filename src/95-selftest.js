@@ -16823,6 +16823,114 @@
   // und auch die markierten flaechen einfaerben" (Kuehlerauslass in der Fronthaube, Schwanenhals-Fluegelhalter). Prueft am
   // vollen Modell: ein mittiger Streifen auf dem Dach, Halter und Auslass (schwarzer Teil und Kuehler darunter) in der
   // Wagenfarbe, Fluegel schwarz; die Anbau-Texturen gibt es nur in der vollen Fassung.
+  // v1.7.130 BESTELLT: "tv kamera fixen, die haengt irgendwie". Gemessen: der Dolly eines Postens reicht nur ueber
+  // seinen Sektor, geschnitten wurde aber erst, wenn der naechste Posten um VF_TV_HYST naeher war und der aktuelle
+  // VF_TV_MIN_S lief - dazwischen (und in Luecken ohne Posten) stand die Kamera still, und der Blick hing dem schnellen
+  // Pacejka-Auto hinterher (vorher 0,6 s/Teil: 633 von 1368 Bildern still, Auto 330-mal nicht im Bild). Prueft mit einem Auto, das die Strecke in Pacejka-Tempo (rund 0,6 s je Teil)
+  // und langsam abfaehrt: die Kamera steht nie still, waehrend das Auto faehrt, und das Auto bleibt im Bild.
+  // v1.7.130 BESTELLT: "im fahren menue in streckenkachel kleines symbol anzeigen, wenn es zeiten gibt. Button einfuegen
+  // 'Zeiten anzeigen', der zur seite der strecke im challenges menue fuehrt". Prueft virtuell (gebaute Bahn, Rollrenn-
+  // strecke in Gegenrichtung) und echt (gespiegelter Server-Code): Zeichen und Knopf nur mit Zeiten, der Knopf oeffnet
+  // Challenges mit der Seite genau dieser Strecke.
+  stAdd('Fahren v1.7.130: Strecken-Kachel zeigt ein Zeichen bei Zeiten, Knopf Zeiten anzeigen oeffnet die Streckenseite', () => {
+    const f = [], lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merk = { m: lies(FAHR_MODUS_STORE), s: lies(VF_STRECKE_STORE), r: lies(VF_RICHTUNG_STORE), tiles: currentTrackTiles,
+      on: $('setting-ontrack').checked, l: skOnline.liste, lAt: skOnline.listeAt, lv: skOnline.listeV, lvAt: skOnline.listeVAt,
+      fetch: window.fetch, det: skDetail };
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    const zu = () => $('fa-strecke-zeiten').hidden || $('fa-zeiten').hidden;
+    try {
+      window.fetch = () => Promise.reject(new Error('Selbsttest'));
+      skOnline.listeAt = skOnline.listeVAt = Date.now();
+      showTab('fahren');
+      const tl = codeToTrack('SGL4RGJG').tiles;
+      currentTrackTiles = tl;
+      // 1. Virtuell, gebaute Bahn.
+      fahrModusSetzen('virtuell');
+      try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
+      skOnline.listeV = [];
+      konsoleFahrenZeichnen();
+      if (!zu()) f.push('virtuell ohne Zeiten: Zeichen oder Knopf sichtbar');
+      skOnline.listeV = [{ strecke: skSchluessel(tl) + '|v', name: 'Probe', fahrer: 1, beste_ms: 6383, je: { 'vf-schnell': { fahrer: 1, beste_ms: 6383 } } }];
+      konsoleFahrenZeichnen();
+      if (zu()) f.push('virtuell mit Zeiten: Zeichen ' + !$('fa-strecke-zeiten').hidden + ', Knopf ' + !$('fa-zeiten').hidden);
+      $('fa-zeiten').click();
+      const seite = $('sub-ch-sk');
+      if (kAktiverTab() !== 'challenges' || !(seite && seite.classList.contains('on')) || !skDetail || skDetail.strecke !== skSchluessel(tl) + '|v') f.push('Knopf: Tab ' + kAktiverTab() + ', Seite ' + !!(seite && seite.classList.contains('on')) + ', Strecke ' + (skDetail && skDetail.strecke));
+      showTab('fahren');
+      // 2. Virtuell, Rollrennstrecke in Gegenrichtung: nur der Eintrag mit |gegen zaehlt.
+      const id = Object.keys(VF_FREIE)[0];
+      try { localStorage.setItem(VF_STRECKE_STORE, id); localStorage.setItem(VF_RICHTUNG_STORE, 'gegen'); } catch (e) { /* egal */ }
+      skOnline.listeV = [{ strecke: 'frei:' + id + '|v', fahrer: 1, beste_ms: 30000, je: {} }];
+      if (skFahrenEintrag()) f.push('Gegenrichtung nimmt die Zeiten der Normalrichtung');
+      skOnline.listeV.push({ strecke: 'frei:' + id + '|gegen|v', fahrer: 1, beste_ms: 31000, je: {} });
+      konsoleFahrenZeichnen();
+      if (zu() || !skFahrenEintrag() || skFahrenEintrag().beste_ms !== 31000) f.push('Gegenrichtung: Eintrag ' + JSON.stringify(skFahrenEintrag()));
+      // 3. Echt auf der Bahn: der Server-Eintrag steht gespiegelt; im Modus Frei (Ausdruck) kein Zeichen.
+      fahrModusSetzen('echt');
+      $('setting-ontrack').checked = true;
+      skOnline.liste = [{ strecke: trackToCode(skSpiegelLR(tl), 0), name: 'Echt', fahrer: 2, beste_ms: 8040, je: { propacejka: { fahrer: 1, beste_ms: 8040 } } }];
+      konsoleFahrenZeichnen();
+      if (zu()) f.push('echt, gespiegelter Code: kein Zeichen');
+      $('setting-ontrack').checked = false;
+      konsoleFahrenZeichnen();
+      if (!zu()) f.push('echt frei: Zeichen sichtbar');
+      if (!I18N_EN['Zeiten anzeigen'] || !I18N_ES['Zeiten anzeigen']) f.push('Uebersetzung fehlt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+      setz(FAHR_MODUS_STORE, merk.m); setz(VF_STRECKE_STORE, merk.s); setz(VF_RICHTUNG_STORE, merk.r);
+      currentTrackTiles = merk.tiles; $('setting-ontrack').checked = merk.on;
+      skOnline.liste = merk.l; skOnline.listeAt = merk.lAt; skOnline.listeV = merk.lv; skOnline.listeVAt = merk.lvAt; skDetail = merk.det;
+      window.fetch = merk.fetch;
+      konsoleFahrenZeichnen();
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell (Bahn, Gegenrichtung) und echt (gespiegelt): Zeichen und Knopf nur mit Zeiten, Knopf oeffnet Challenges > Strecke' };
+  });
+
+  stAdd('Virtuell v1.7.130: TV-Kamera haengt nicht (Dolly faehrt bis zum Schnitt, Auto im Bild, auch in Pacejka-Tempo)', () => {
+    const f = [], mass = [];
+    const merk = { pts: VF.pts, idx: VF.idx, h: VF.h };
+    try {
+      const tiles = codeToTrack('SG4R4G4SLLSRR').tiles;
+      const pts = trackCenterline(tiles), nrm = trackNormals(pts), n = pts.length;
+      VF.pts = pts;
+      const seg = [0]; for (let i = 0; i < n; i++) seg.push(seg[i] + Math.hypot(pts[(i + 1) % n].x - pts[i].x, pts[(i + 1) % n].y - pts[i].y));
+      const L = seg[n];
+      for (const sJeTeil of [0.6, 2.5]) {
+        const T = { posten: vfTvPosten(pts, nrm, tiles), aktiv: -1, seit: 0, uhr: 0 };
+        const v = L / (tiles.length * sJeTeil), dt = 1 / 60;
+        let steht = 0, raus = 0, schnitte = 0, alt = null, altAktiv = -1, frames = 0;
+        for (let s = 0; s < L * 2; s += v * dt) {
+          const w = s % L;
+          let i = 0; while (seg[i + 1] < w) i++;
+          const t = (w - seg[i]) / Math.max(1e-9, seg[i + 1] - seg[i]), a = pts[i], b = pts[(i + 1) % n];
+          const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+          VF.idx = i; VF.h = Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI;
+          const k = vfTvKamera(T, x, y, dt, i);
+          frames++;
+          const geschnitten = T.aktiv !== altAktiv; altAktiv = T.aktiv;
+          if (s > L * 0.25) {   // erste Viertelrunde: Einschwingen
+            if (geschnitten) schnitte++;
+            else if (alt && Math.hypot(k.auge[0] - alt[0], k.auge[2] - alt[1]) < 1e-6) steht++;
+            const vx = k.ziel[0] - k.auge[0], vz = k.ziel[2] - k.auge[2], cx = x - k.auge[0], cz = y - k.auge[2];
+            const win = Math.abs(Math.atan2(vx * cz - vz * cx, vx * cx + vz * cz)) * 180 / Math.PI;
+            const halbH = Math.atan(Math.tan(k.fov / 2 * Math.PI / 180) * 16 / 9) * 180 / Math.PI;
+            if (win > halbH * 0.9) raus++;
+          }
+          alt = [k.auge[0], k.auge[2]];
+        }
+        mass.push(sJeTeil + ' s/Teil: steht ' + steht + ', Auto raus ' + raus + ' von ' + frames + ' Bildern, ' + schnitte + ' Schnitte');
+        if (steht > frames * 0.01) f.push(sJeTeil + ' s/Teil: Kamera steht in ' + steht + ' Bildern still');
+        if (raus > frames * 0.01) f.push(sJeTeil + ' s/Teil: Auto in ' + raus + ' Bildern nicht im Bild');
+        if (schnitte < 4) f.push(sJeTeil + ' s/Teil: nur ' + schnitte + ' Schnitte');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.pts = merk.pts; VF.idx = merk.idx; VF.h = merk.h; }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
   stAdd('Virtuell v1.7.128: Porsche Blau / Silber mit einem Streifen, Auslass und Fluegelhalter blau', async () => {
     const f = [], O = 'img/autos/p992gt3r/';
     try {
@@ -16899,8 +17007,9 @@
     const f = [];
     const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor;
     try {
-      if (!(VF_PACEJKA_TEMPO >= 5 && VF_PACEJKA_TEMPO <= 7)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
-      if (!(VF_PACEJKA_GRIFF >= 3 && VF_PACEJKA_GRIFF <= 3.5)) f.push('Griff ' + VF_PACEJKA_GRIFF);
+      // v1.7.130: mit den neuen Zeiten (eigene Strecken echt / virtuell) Tempo 4,5 und Griff 2,3.
+      if (!(VF_PACEJKA_TEMPO >= 4 && VF_PACEJKA_TEMPO <= 5)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
+      if (!(VF_PACEJKA_GRIFF >= 2 && VF_PACEJKA_GRIFF <= 2.6)) f.push('Griff ' + VF_PACEJKA_GRIFF);
       vfHandlingSetzen('schnell');
       if (vfTempoFaktor() !== VF_PACEJKA_TEMPO) f.push('vfTempoFaktor ' + vfTempoFaktor());
       const P = vfHandlingProfil(VF_GT3);

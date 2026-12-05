@@ -2687,6 +2687,7 @@
   .k-kopf .k-kt { flex: 0 1 auto; background: none; min-width: 0; overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; padding: 0 6px; }
   .k-kopf .k-quad-punkte { flex: 0 0 auto; margin-left: 6px; }
+  .k-kopf .k-zeiten-marke { flex: 0 0 auto; margin-left: 6px; color: var(--k-blau); font-size: .95em; line-height: 1; }
   .k-quad-punkte { display: inline-flex; gap: 4px; margin-left: 10px; align-items: center; vertical-align: middle; }
   .k-quad-punkte i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--k-blau); box-sizing: border-box; }
   .k-quad-punkte i.an { background: var(--k-blau); }
@@ -6284,7 +6285,8 @@
       </div>
       <div class="k-kachel " id="fa-strecke" role="button" tabindex="0" data-quad="bahn">
         <span class="k-kk">Strecke</span>
-        <span class="k-kopf"><span class="k-kt" id="fa-strecke-titel"></span><span class="k-quad-punkte" id="fa-strecke-punkte" aria-hidden="true"></span></span>
+        <!-- v1.7.130: Zeichen "Zeiten vorhanden" (konsoleFahrenZeichnen, skFahrenEintrag). -->
+        <span class="k-kopf"><span class="k-kt" id="fa-strecke-titel"></span><span class="k-zeiten-marke" id="fa-strecke-zeiten" hidden title="Zeiten vorhanden">&#9201;</span><span class="k-quad-punkte" id="fa-strecke-punkte" aria-hidden="true"></span></span>
         <span class="k-kb" id="fa-strecke-bild" style="background-image:url(img/strecke-bahn.jpg)"></span>
         <span class="k-ki" id="fa-strecke-info"></span>
         <span class="k-knopfreihe">
@@ -6298,6 +6300,8 @@
           <button type="button" class="k-knopf" id="fa-foto-weg" hidden>Foto löschen</button>
           <!-- v1.6.23: Fahrtrichtung der virtuellen Fahrt (nur im Modus Virtuell, Text setzt konsoleFahrenZeichnen). -->
           <button type="button" class="k-knopf" id="fa-richtung" hidden data-i18n-skip>Normal</button>
+          <!-- v1.7.130 BESTELLT: "Zeiten anzeigen" fuehrt zur Seite der Strecke unter Challenges (nur wenn es Zeiten gibt). -->
+          <button type="button" class="k-knopf" id="fa-zeiten" hidden>Zeiten anzeigen</button>
         </span>
       </div>
       <div class="k-kachel " id="fa-renn" role="button" tabindex="0" data-quad="renntyp">
@@ -7566,6 +7570,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Pacejka (wie echte CH Autos) neu abgeglichen mit den neuen Zeiten auf euren eigenen Strecken (echt und virtuell auf derselben Strecke): virtuell war es rund 19 % zu schnell, jetzt etwa so schnell wie das echte Auto (Tempo und Griff etwas niedriger). Die TV-Kamera h&#228;ngt nicht mehr: sie f&#228;hrt bis zum Schnitt mit dem Auto mit, auch dort, wo kein Kameraposten Platz hat, und h&#228;lt das Auto auch bei hohem Tempo im Bild. Die Motorhaubenkamera des Mustang sitzt weiter vorn. FAHREN: Die Strecken-Kachel zeigt ein kleines Uhr-Zeichen, wenn es f&#252;r die Strecke Zeiten gibt, und der neue Knopf &#8222;Zeiten anzeigen&#8220; &#246;ffnet die Seite der Strecke unter Challenges.</li>
         <li>Virtuell: Der Porsche in Blau / Silber hat nur noch einen schwarzen Streifen statt zwei (wie Schwarz / Silber). Der K&#252;hlerauslass in der Fronthaube, die L&#252;ftung hinter dem Vorderrad und die Halter des Heckfl&#252;gels sind jetzt blau statt schwarz. In der Grafikstufe Performance bleiben diese Teile schwarz.</li>
         <li>Virtuell (Ultra): Die Kunststoff-Bahn ist etwas dunkler (der Rand etwas weniger), und ihre Spiegelungen sind matter: Fenster und Zimmer spiegeln sich unscharf und weich statt klar wie in einem Spiegel, ohne harte Kanten und Flecken, und auch die Spiegelbilder der Autos auf Bahn und Boden sind weicher und etwas schw&#228;cher.</li>
         <li>NPCs beim echten Fahren, Boxenstopp mit Tankort Streckenrand &#252;ber Querlage: Auf dem Teil vor dem Boxenteil f&#228;hrt der NPC jetzt langsamer und schon mit voller Querlage nach rechts, sodass er am Anfang des Boxenteils ganz rechts steht. Dort bremst er sofort und abrupt (Bremse in 0,1 s voll statt 0,35 s) und h&#228;lt m&#246;glichst noch auf demselben Teil, statt zwei bis drei Teile weiterzurollen. Die Querlage rechts geht dabei voll an das Auto, ohne die Begrenzung durch die Lenk-Einstellungen und die Option NPC: maximale Querlage.</li>
