@@ -24,6 +24,7 @@ Aufruf (aus dem Repo): python tools/p992_livree.py
 import json
 import os
 import struct
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -36,7 +37,8 @@ FARBEN = {
     'schwarz': {'wagen': (24, 24, 26), 'streifen': (200, 32, 26), 'doppelt': False},
     'rot': {'wagen': (214, 44, 28), 'streifen': (22, 22, 24), 'doppelt': True},
     # v1.7.10: Vorlage des Nutzers (blau von oben und von der Seite, Streifen ueber Haube, Dach und Heck)
-    'blau': {'wagen': (28, 112, 214), 'streifen': (22, 22, 24), 'doppelt': True},
+    # v1.7.128 BESTELLT: "Nur ein Streifen statt 2 (wie beim schwarzen porsche mit silbernem dach)" - ein schwarzer Mittelstreifen.
+    'blau': {'wagen': (28, 112, 214), 'streifen': (22, 22, 24), 'doppelt': False},
     # v1.7.10 GEMELDET: "the white car should have a red not silver top and black stripe. One stripe only, not two."
     'weiss': {'wagen': (236, 236, 233), 'oben': (214, 44, 28), 'streifen': (22, 22, 24), 'doppelt': False},
     # v1.7.97: grau/orange mit schwarzer Maehne (farbe_loewe)
@@ -324,17 +326,22 @@ def main():
             print('auto_perf.bin: v der Karosserie nach 0..1 verschoben')
     D = dreiecke(meta, daten)
     print(len(D), 'Dreiecke')
+    # v1.7.128: mit Namen als Argumente nur diese Lackierungen neu malen (python tools/p992_livree.py blau).
+    nur = set(sys.argv[1:])
     for art, datei in (('schwarz', 'p992gt3r_ext_carpaint_inst.jpg'), ('rot', 'p992gt3r_livree_rot.jpg'), ('blau', 'p992gt3r_livree_blau.jpg'), ('weiss', 'p992gt3r_livree_weiss.jpg'),
                       ('loewe', 'p992gt3r_livree_loewe.jpg')):
+        if nur and art not in nur:
+            continue
         malen(D, art).save(os.path.join(ORDNER, datei), quality=90)
         print(art, '->', datei)
     # v1.7.13 GEMELDET: "There is always the black grounding underneath them" - eine Lackfarbe faerbte die schwarze
     # Grundlackierung um (Shader: Helligkeit des Texels mal Farbe), das Auto wurde dunkel. Mit Lackfarbe nimmt die App
     # deshalb diese neutrale helle Textur (einfarbig, Helligkeit ueber der Kappe des Shaders).
     Image.new('RGB', (8, 8), (205, 205, 205)).save(os.path.join(ORDNER, 'p992gt3r_livree_neutral.jpg'), quality=95)
+    # v1.7.128: anbauTex (Texturen der Anbauteile je Lackierung: { Basis-Textur: Lackierungs-Textur }) schreibt tools/p992_anbau.py.
     meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg',
                       'list': [{'id': 'rot', 'name': 'Rot / Silber', 'tex': 'p992gt3r_livree_rot.jpg'},
-                               {'id': 'blau', 'name': 'Blau / Silber', 'tex': 'p992gt3r_livree_blau.jpg'},
+                               {'id': 'blau', 'name': 'Blau / Silber', 'tex': 'p992gt3r_livree_blau.jpg', 'anbauTex': {'p992gt3r_ext_schwarz.jpg': 'p992gt3r_schwarz_blau.jpg', 'p992gt3r_ext_radiator.jpg': 'p992gt3r_kuehler_blau.jpg'}},
                                {'id': 'weiss', 'name': 'Weiß / Rot', 'tex': 'p992gt3r_livree_weiss.jpg'},
                                {'id': 'loewe', 'name': 'Orange / Grau', 'tex': 'p992gt3r_livree_loewe.jpg'}]}
     json.dump(meta, open(os.path.join(ORDNER, 'auto.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)

@@ -724,7 +724,11 @@
    {
     "id": "blau",
     "name": "Blau / Silber",
-    "tex": "p992gt3r_livree_blau.jpg"
+    "tex": "p992gt3r_livree_blau.jpg",
+    "anbauTex": {
+     "p992gt3r_ext_schwarz.jpg": "p992gt3r_schwarz_blau.jpg",
+     "p992gt3r_ext_radiator.jpg": "p992gt3r_kuehler_blau.jpg"
+    }
    },
    {
     "id": "weiss",

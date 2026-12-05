@@ -16819,6 +16819,65 @@
   // v1.7.124 BESTELLT: "The plastic track should also be a bit darker and the reflection a bit more matte not that clear
   // (i mean reflections should be a bit blurred)". Prueft: Bahn und Rand dunkler und rauer, Zimmer-Spiegelung mit hoeherer
   // Grund-Unschaerfe und weicher Fenster-Rampe (keine Schwelle), Bildschirm-Spiegelung mit Glanzkegel, breiter und schwaecher.
+  // v1.7.128 BESTELLT (Blau / Silber, mit Bild): "Nur ein Streifen statt 2 (wie beim schwarzen porsche mit silbernem dach)
+  // und auch die markierten flaechen einfaerben" (Kuehlerauslass in der Fronthaube, Schwanenhals-Fluegelhalter). Prueft am
+  // vollen Modell: ein mittiger Streifen auf dem Dach, Halter und Auslass (schwarzer Teil und Kuehler darunter) in der
+  // Wagenfarbe, Fluegel schwarz; die Anbau-Texturen gibt es nur in der vollen Fassung.
+  stAdd('Virtuell v1.7.128: Porsche Blau / Silber mit einem Streifen, Auslass und Fluegelhalter blau', async () => {
+    const f = [], O = 'img/autos/p992gt3r/';
+    try {
+      const meta = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
+      const bin = await (await fetch(O + 'auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const E = new Float32Array(bin, 0, meta.ecken * 8), I = new Uint16Array(bin, meta.indexAb, meta.indizes);
+      const li = ((meta.livree || {}).list || []).find((x) => x.id === 'blau');
+      if (!li) throw new Error('Lackierung blau fehlt');
+      const at = li.anbauTex || {};
+      const bild = (datei) => new Promise((ok, nein) => {
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: im.width, h: im.height, d: g.getImageData(0, 0, im.width, im.height).data }); };
+        im.onerror = () => nein(new Error(datei + ' laedt nicht'));
+        im.src = O + datei + '?st=' + Date.now();
+      });
+      // Farbe je Dreieck an seinem UV-Mittelpunkt (v wiederholt sich; Zeile 0 = v 0).
+      const proben = (teil, B, wo) => {
+        const a = [];
+        for (const T of meta.teile.filter((t) => t.name === teil)) for (let k = T.index0; k < T.index0 + T.indizes; k += 3) {
+          let x = 0, y = 0, z = 0, u = 0, v = 0;
+          for (let j = 0; j < 3; j++) { const o = (I[k + j] + T.ecke0) * 8; x += E[o] / 3; y += E[o + 1] / 3; z += E[o + 2] / 3; u += E[o + 6] / 3; v += E[o + 7] / 3; }
+          if (!wo(Math.abs(x), y, z)) continue;
+          const px = Math.min(B.w - 1, Math.max(0, Math.floor((u - Math.floor(u)) * B.w))), py = Math.min(B.h - 1, Math.max(0, Math.floor((v - Math.floor(v)) * B.h)));
+          const q = (py * B.w + px) * 4; a.push([B.d[q], B.d[q + 1], B.d[q + 2]]);
+        }
+        return a;
+      };
+      const anteil = (a, fn) => (a.length ? a.filter((c) => fn(c[0], c[1], c[2])).length / a.length : -1);
+      const blau = (r, g, b) => b > 150 && b - r > 100, dunkel = (r, g, b) => Math.max(r, g, b) < 70;
+      // 1. Ein Streifen: mittig dunkel, daneben (wo frueher die zwei Streifen lagen) silber.
+      const L = await bild(li.tex);
+      const dach = (lo, hi) => proben('EXT_Carpaint_Inst', L, (ax, y, z) => y > 1.12 && z > -0.4 && z < 0.4 && ax >= lo && ax < hi);
+      const mitte = anteil(dach(0, 0.035), dunkel), neben = anteil(dach(0.06, 0.09), dunkel);
+      if (!(mitte > 0.6 && neben >= 0 && neben < 0.1)) f.push('Streifen: Mitte ' + mitte.toFixed(2) + ', daneben ' + neben.toFixed(2) + ' dunkel');
+      // 2. Anbauteile in der Wagenfarbe.
+      if (!at['p992gt3r_ext_schwarz.jpg'] || !at['p992gt3r_ext_radiator.jpg']) throw new Error('anbauTex ' + JSON.stringify(at));
+      const S = await bild(at['p992gt3r_ext_schwarz.jpg']), K = await bild(at['p992gt3r_ext_radiator.jpg']);
+      const halter = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax > 0.42 && ax < 0.48 && z < -1.7 && y > 0.9), blau);
+      const fluegel = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax < 0.3 && z < -1.9 && y > 1.1), blau);
+      const auslass = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax < 0.3 && z > 1.58 && z < 1.76 && y > 0.3 && y < 0.6), blau);
+      const kuehler = anteil(proben('EXT_RADIATOR', K, (ax, y, z) => ax < 0.36 && z > 1.45), blau);
+      const kuehlerRest = anteil(proben('EXT_RADIATOR', K, (ax, y, z) => z < 1.0), blau);
+      if (!(halter > 0.8)) f.push('Fluegelhalter ' + halter.toFixed(2) + ' blau');
+      if (!(fluegel >= 0 && fluegel < 0.05)) f.push('Fluegel ' + fluegel.toFixed(2) + ' blau');
+      if (!(auslass > 0.7)) f.push('Auslass ' + auslass.toFixed(2) + ' blau');
+      if (!(kuehler > 0.9) || !(kuehlerRest >= 0 && kuehlerRest < 0.05)) f.push('Kuehler: Auslass ' + kuehler.toFixed(2) + ', sonst ' + kuehlerRest.toFixed(2) + ' blau');
+      // 3. Nur volle Fassung (die leichte hat ueberlappende UV-Flaechen) und Tausch je Basis-Textur.
+      const lad = String(vfModellBauen);
+      if (lad.indexOf('!daten.meta.perfFassung') < 0 || String(vfModellDaten).indexOf('perfFassung: true') < 0) f.push('Anbau-Texturen nicht auf die volle Fassung beschraenkt');
+      if (String(vfModellZeichnen).indexOf("M.livreeTex[livreeId + ':' + t.tex]") < 0) f.push('kein Tausch je Basis-Textur');
+      if (!f.length) f.mass = 'Dach Mitte ' + mitte.toFixed(2) + ' / daneben ' + neben.toFixed(2) + ' dunkel; blau: Halter ' + halter.toFixed(2) + ', Auslass ' + auslass.toFixed(2) + ', Kuehler ' + kuehler.toFixed(2) + ', Fluegel ' + fluegel.toFixed(2);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : f.mass };
+  });
+
   stAdd('Virtuell v1.7.124: Kunststoff-Bahn dunkler, Spiegelungen matter und unscharf (Ultra)', () => {
     const f = [];
     const B = VF_MATERIAL.bahn, R = VF_MATERIAL.rand;
