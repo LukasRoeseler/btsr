@@ -17026,6 +17026,12 @@
       const M = { meta: { prop: [0, 0.3, 3] }, aufbauTeile: [{ name: 'Rumpf' }, rad, sporn] };
       VF.flug = vfFlugStart();
       if (!vfFlugModellMatrizen(M) || !M.flugW || !M.propW || M.flugW.length !== 16 || !M.radW || !M.radW.get(rad) || !M.radW.get(sporn)) f.push('keine Modell-Matrizen');
+      // v1.7.135: das Ladebild wartet nicht auf das Rad-Modell der Autos (das Flugzeug laedt keins) - sonst 60 s Laden
+      { const lm = { tprog: VF.tprog, modell: VF.modell, radModell: VF.radModell, radFehl: VF.radFehl, npcs: VF.npcs, texOffen: VF.texOffen, ladeAb: VF.ladeAb };
+        Object.assign(VF, { tprog: {}, modell: {}, radModell: null, radFehl: false, npcs: [], texOffen: 0, ladeAb: performance.now() });
+        const fertig = vfLadeStand(performance.now()).fertig;
+        Object.assign(VF, lm);
+        if (!fertig) f.push('Ladebild wartet auf Rad-Modell'); }
     } catch (e) { f.push('Flug: ' + e.message); } finally { vfHubGyro = merkG; soundEnabled = merkTon; Object.assign(VF, merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

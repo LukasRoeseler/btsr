@@ -9044,7 +9044,9 @@
   // Stand des Ladens: anteil 0..1, fertig, und was noch fehlt (Text).
   function vfLadeStand(jetzt) {
     const tp = !!VF.tprog, npcs = VF.npcs || [];
-    const autoDa = !tp || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.radModell || !!VF.radFehl;
+    // v1.7.135 GEMELDET: "Flugzeug: ewiger Ladebildschirm" - das Flugzeug laedt kein Rad-Modell (eigenes Fahrwerk im
+    // Modell), das Ladebild wartete darauf bis VF_LADE_MAX_MS.
+    const autoDa = !tp || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.radModell || !!VF.radFehl;
     const npcDa = npcs.filter((n) => n.modell || n.modellFehl).length;
     const autos = 1 + npcs.length, autosDa = (autoDa ? 1 : 0) + npcDa;
     const modelle = autoDa && radDa && npcDa === npcs.length;
