@@ -4487,6 +4487,16 @@
      v1.6.81: das Bild bringt seinen grauen Verlauf selbst mit (tools/vorschau_bilder.py), abgerundet. */
   .vg-vorschau .vf-vorschau-bild { position: relative; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center; border-radius: 8px; }
   .vg-name { font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
+  /* Steckbrief (WIP, 06.12.2026): Fahrverhalten unter dem Vorschaubild. */
+  .vg-steckbrief { display: flex; flex-direction: column; gap: 3px; font-size: 0.86em; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,0.10); }
+  .vg-sb-kopf { font-weight: 700; margin-bottom: 2px; }
+  .vg-sb-zeile { display: grid; grid-template-columns: minmax(70px, 28%) minmax(44px, 16%) auto minmax(44px, 16%); align-items: center; gap: 6px; }
+  .vg-sb-l { text-align: right; opacity: 0.75; }
+  .vg-sb-r { opacity: 0.75; }
+  .vg-sb-punkte { display: inline-flex; gap: 3px; }
+  .vg-sb-punkte i { width: 14px; height: 8px; border-radius: 2px; background: rgba(127,127,127,0.30); }
+  .vg-sb-punkte i.an { background: var(--accent, #e0a800); }
+  .vg-sb-text { line-height: 1.35; }
   .vg-vorschau .vf-los-zeile { display: flex; gap: 8px; justify-content: center; border: 0; padding: 0; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 auto; min-height: 44px; font-size: 1.05em; }
   .vg-optionen { min-width: 0; }
@@ -7541,6 +7551,8 @@
       <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
+      <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.</p>
+      <p class="muted">Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/amggt/LIZENZ.txt.</p>
       <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
@@ -7586,6 +7598,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: zwei neue Autos von Gnen54, Porsche 911 GT3 und Mercedes-AMG GT (Karosserien von Vehicle World), jeweils mit eigenem, tiefer gestimmtem Motorklang. Unter dem Vorschaubild in der Garage steht jetzt ein Steckbrief (WIP) mit Lenkung, Gewicht und Kurvenlage, dazu Charakter und Motor. Jedes Auto kann eine eigene R&#252;ckschaltdrehzahl haben, der Spider lenkt mit 40 Grad ein.</li>
         <li>Virtuell: Ein Tipp auf Strecke in der virtuellen Garage &#246;ffnet ein Men&#252; mit allen Strecken (gebaute Bahn aus dem Editor, T&#246;rnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile bl&#228;ttern weiter wie bisher. Zolder hat jetzt Geb&#228;ude (Boxengeb&#228;ude, VIP-Turm, Trib&#252;ne), B&#228;ume aus den Waldfl&#228;chen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Geb&#228;ude als einfache Bl&#246;cke).</li>
         <li>Virtuell: Hockenheimring mit Trib&#252;nen, Boxengeb&#228;uden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerw&#228;nde, dazu gr&#246;&#223;ere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutm&#252;tiger: das Heck bricht weicher aus, Gegenlenken f&#228;ngt es leichter, Randsteine sto&#223;en weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgef&#252;hl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr k&#246;rnig, und die Beschleunigung aus 1.8.44 (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung) ist jetzt wirklich drin.</li>
         <li>Startseite: Der Zeiten-Knopf sitzt jetzt als Stoppuhr-Symbol unten rechts &#252;ber dem Patchnotes-Knopf, gr&#252;n wenn Rundenzeiten online gespeichert werden, sonst grau. Echtes Fahren: Der Links-Rechts-Impuls bei der Box &#252;ber die Querlage kommt jetzt erst nach dem Boxenstopp, wenn danach eine Linkskurve folgt. Motorklang und Getriebe folgen dem in der Garage gew&#228;hlten Fahrzeug, unter Optionen &gt; Ton kannst du auf Eigene umstellen. Der linke Stick sagt den Status an (Position, letzte Runde, Abst&#228;nde), die Auswahl steht in den erweiterten Optionen. Neu (WIP): echtes Auto durch Neigen des Handys lenken. Virtuell: Das Flugzeug hat bewegte H&#246;hen-, Seiten- und Querruder, zerbricht beim Absturz in Teile wie der Heli und klingt tiefer und knatternder. Select wechselt die Kamera, die Knopfleiste oben verschwindet nach 5 Sekunden. Neben Regen gibt es Schnee (bleibt nicht liegen) und eine Option f&#252;r flache Randstreifen wie auf der echten Bahn. Die Bahn sieht den Fotos &#228;hnlicher (dunkle Oberfl&#228;che, Randfarben, schwarze Punkte an den St&#246;&#223;en, neue Eichenb&#246;den). Neue freie Strecke Hockenheimring (WIP, nur Streckenverlauf, Modell von SidewalkNZ, CC BY 4.0). Shell-Tanks&#228;ule im Deko-Editor. LibreCorsa: Vierrad-Modell mit &#220;bersteuern, Traktionskontrolle und ABS in Stufen und Reifenquietschen je Reifen, dessen Tonh&#246;he mit der Rutschgeschwindigkeit steigt. Pacejka zeigt Gang und Drehzahl passend zum Tempo. Ultra l&#228;uft schneller (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung, Raumspiegelung im Stand seltener). Scheibent&#246;nung der Autos w&#228;hlbar. Virtuelle Boxenstopps h&#228;ngen nicht mehr am echten Ausl&#246;ser. Sonstiges: Sicherung speichern fragt in Chrome und Edge nach dem Speicherort und merkt ihn sich. Das echte Auto bekommt beim Start und Ende einer virtuellen Fahrt einen Halt-Befehl. Kamerastream sparsamer, DualSense-Rumpeln auch mit &#228;lterer Firmware und als zweites Pad.</li>
@@ -10049,6 +10062,16 @@
         <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_mid.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Mittelband (6000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_high.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), oberes Band (8600/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), Drehzahl aus der Video-Anzeige</span></div></div>
         <div class="snd-row"><audio controls preload="none" src="audio/huracan_gt3_evo_over.ogg"></audio><div><b>Hurac&aacute;n GT3 Evo (V10, Split-Pin), Schub (6000/min)</b><br><span class="muted" style="font-size:11px">Aufnahme des Nutzers (photos/newaudio/huracan_gt3_evo.mp4), aus dem Mittelband abgedunkelt</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_idle.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Leerlauf</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_low.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Zwischenband</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_mid.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Mittelband</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_high.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), oberes Band</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/sd_boxer_dunkel_over.ogg"></audio><div><b>Porsche 911 GT3 von Gnen54 (Boxer-6, dunkel), Schub</b><br><span class="muted" style="font-size:11px">aus Speed Dreams Boxer 96 tiefer gestimmt (Gnen54), Free Art License 1.3</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_idle.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Leerlauf</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_low.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Zwischenband</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_mid.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Mittelband</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_high.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), oberes Band</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
+        <div class="snd-row"><audio controls preload="none" src="audio/amg_gt3_dunkel_over.ogg"></audio><div><b>Mercedes-AMG GT von Gnen54 (V8, dunkel), Schub</b><br><span class="muted" style="font-size:11px">aus der AMG-GT3-Aufnahme des Nutzers tiefer gestimmt (Gnen54)</span></div></div>
       </div>
       <p class="muted" style="font-size:11.5px">
         Vollst&auml;ndige Herkunftsangaben in <code>audio/CREDITS.md</code>.
@@ -12846,6 +12869,7 @@
           <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
           <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
           <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_boxer_dunkel">Porsche 911 GT3: Boxer-6, dunkel (Speed Dreams)</option>
           <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
           <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
           <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
@@ -12858,6 +12882,7 @@
                Video-Anzeige. tools/sd_engines.py-Verfahren, audio/loops.json. -->
           <optgroup label="Aufnahmen des Nutzers (WIP)">
           <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
+          <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
           <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
           </optgroup>
         </select></div>
@@ -16521,6 +16546,21 @@
   // stehen - das ist die Absicht, nicht ein Mangel: ein fehlender Eintrag faellt auf,
   // ein leerer Text nicht.
   const I18N_EN = {
+    "Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.": "Porsche 911 GT3: built by Gnen54 (OmegaSim CAD) on the body Porsche 911 GT3R 2019 (1/24) by Vehicle World (designer Revantika). Permission from Vehicle World on 7 Dec 2026 (Cults message). Own parts, colours and vehicle data: Gnen54, CC BY 4.0. See img/autos/gt3/LIZENZ.txt.",
+    "Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/amggt/LIZENZ.txt.": "Mercedes-AMG GT: built by Gnen54 (OmegaSim CAD) on a body by Vehicle World (designer Revantika). Permission from Vehicle World on 7 Dec 2026 (Cults message). Own parts, colours and vehicle data: Gnen54, CC BY 4.0. See img/autos/amggt/LIZENZ.txt.",
+    "Steckbrief": "Profile",
+    "Gewicht": "Weight",
+    "Kurvenlage": "Cornering",
+    "träge": "sluggish",
+    "direkt": "direct",
+    "leicht": "light",
+    "schwer": "heavy",
+    "satt": "planted",
+    "wankend": "rolling",
+    "Charakter": "Character",
+    "Motor": "Engine",
+    "Porsche 911 GT3 (Gnen54, WIP)": "Porsche 911 GT3 (Gnen54, WIP)",
+    "Mercedes-AMG GT (Gnen54, WIP)": "Mercedes-AMG GT (Gnen54, WIP)",
     "Automatische Gelbe Flagge": "Automatic yellow flag",
     "Meldet ein NPC (oder bei „Bei allen Autos“ auch ein Spielerauto) im Rennen, dass es neben der Bahn ist, ruft die App selbst Gelb aus und sagt an, welches Auto wo verunfallt ist. Alle anderen fahren gedrosselt weiter, Spielerautos im Autopiloten – du kannst also aufstehen und das Auto wieder auf die Bahn stellen (NPCs kurz schütteln). Fährt es danach 3 s lang wieder, startet die Anfahrt-Ampel; sind die Lampen aus, ist Grün, und du fährst wieder selbst. Mehrere Abflüge: erst wenn alle wieder fahren. Nicht in Countdown, Einführungsrunde, Pause, Tutorial und Challenge, und nicht, wenn schon Gelb ist. Spieler gelten erst nach 1 s neben der Bahn als abgeflogen. Im WLAN-Mehrspieler folgen die anderen Telefone.": "If an NPC (or, with “For all cars”, also a player car) reports during the race that it is off the track, the app calls a yellow flag by itself and announces which car crashed where. Everyone else keeps driving at reduced speed, player cars on autopilot – so you can get up and put the car back on the track (shake NPCs briefly). Once it has been driving again for 3 s, the restart lights begin; when the lights go out it is green and you drive yourself again. Several cars off: only when all of them are driving again. Not during the countdown, formation lap, pause, tutorial or challenge, and not when yellow is already out. Players only count as off after 1 s beside the track. In WLAN multiplayer the other phones follow.",
     "Nur bei NPCs": "Only for NPCs",
@@ -18781,6 +18821,7 @@
     "Virtuell: Hockenheimring mit Tribünen, Boxengebäuden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerwände, dazu größere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutmütiger: das Heck bricht weicher aus, Gegenlenken fängt es leichter, Randsteine stoßen weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgefühl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr körnig, und die Beschleunigung aus 1.8.44 (Auflösungsbudget, Spiegelungen in Viertelauflösung) ist jetzt wirklich drin.": "Virtual: Hockenheimring with grandstands, pit buildings and barriers from the model, kerbs in their real places, pit lane with a wall, start and finish as on the real track and a painted sky with a ring of trees on the horizon instead of the room walls, plus a longer view distance. New free track Circuit Zolder (WIP, layout only, from OpenStreetMap). LibreCorsa is more forgiving: the rear breaks away more gently, countersteering catches it more easily, kerbs kick less, traction control and ABS default to 5. Both settings only appear with the LibreCorsa driving feel. Snow is now listed directly under weather in the garage. Ultra: reflections on the track are no longer grainy, and the speed-up from 1.8.44 (resolution budget, reflections at quarter resolution) is now really included.",
     "Strecke wählen": "Choose track",
     "Virtuell: Ein Tipp auf Strecke in der virtuellen Garage öffnet ein Menü mit allen Strecken (gebaute Bahn aus dem Editor, Törnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile blättern weiter wie bisher. Zolder hat jetzt Gebäude (Boxengebäude, VIP-Turm, Tribüne), Bäume aus den Waldflächen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Gebäude als einfache Blöcke).": "Virtual: Tapping track in the virtual garage opens a menu with all tracks (built track from the editor, Törnerschleifen, Hockenheim, Zolder), also usable with a gamepad. The arrows still step through them as before. Zolder now has buildings (pit building, VIP tower, grandstand), trees from the forest areas, kerbs in the corners, a pit wall and guard rails at the places from OpenStreetMap (WIP, buildings as simple blocks).",
+    "Virtuell: zwei neue Autos von Gnen54, Porsche 911 GT3 und Mercedes-AMG GT (Karosserien von Vehicle World), jeweils mit eigenem, tiefer gestimmtem Motorklang. Unter dem Vorschaubild in der Garage steht jetzt ein Steckbrief (WIP) mit Lenkung, Gewicht und Kurvenlage, dazu Charakter und Motor. Jedes Auto kann eine eigene Rückschaltdrehzahl haben, der Spider lenkt mit 40 Grad ein.": "Virtual: two new cars by Gnen54, Porsche 911 GT3 and Mercedes-AMG GT (bodies by Vehicle World), each with its own deeper engine sound. Below the preview image in the garage there is now a profile (WIP) with steering, weight and cornering, plus character and engine. Each car can have its own downshift rpm, and the Spider steers up to 40 degrees.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21308,6 +21349,22 @@
   // nachzieht. Bewusst KEINE Ansagen (Rundenzeit, Tank, Schaden): dafuer gibt es noch keine
   // spanischen Aufnahmen, und die Sprachausgabe nutzt die englische als Platzhalter.
   const I18N_ES = {
+    "Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.": "Porsche 911 GT3: construido por Gnen54 (OmegaSim CAD) sobre la carrocería Porsche 911 GT3R 2019 (1/24) de Vehicle World (diseñadora Revantika). Permiso de Vehicle World el 07.12.2026 (mensaje en Cults). Piezas propias, colores y datos del vehículo: Gnen54, CC BY 4.0. Ver img/autos/gt3/LIZENZ.txt.",
+    "Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/amggt/LIZENZ.txt.": "Mercedes-AMG GT: construido por Gnen54 (OmegaSim CAD) sobre una carrocería de Vehicle World (diseñadora Revantika). Permiso de Vehicle World el 07.12.2026 (mensaje en Cults). Piezas propias, colores y datos del vehículo: Gnen54, CC BY 4.0. Ver img/autos/amggt/LIZENZ.txt.",
+    "Steckbrief": "Ficha",
+    "Lenkung": "Dirección",
+    "Gewicht": "Peso",
+    "Kurvenlage": "Paso por curva",
+    "träge": "lenta",
+    "direkt": "directa",
+    "leicht": "ligero",
+    "schwer": "pesado",
+    "satt": "asentado",
+    "wankend": "balanceo",
+    "Charakter": "Carácter",
+    "Motor": "Motor",
+    "Porsche 911 GT3 (Gnen54, WIP)": "Porsche 911 GT3 (Gnen54, WIP)",
+    "Mercedes-AMG GT (Gnen54, WIP)": "Mercedes-AMG GT (Gnen54, WIP)",
     "Automatische Gelbe Flagge": "Bandera amarilla automática",
     "Meldet ein NPC (oder bei „Bei allen Autos“ auch ein Spielerauto) im Rennen, dass es neben der Bahn ist, ruft die App selbst Gelb aus und sagt an, welches Auto wo verunfallt ist. Alle anderen fahren gedrosselt weiter, Spielerautos im Autopiloten – du kannst also aufstehen und das Auto wieder auf die Bahn stellen (NPCs kurz schütteln). Fährt es danach 3 s lang wieder, startet die Anfahrt-Ampel; sind die Lampen aus, ist Grün, und du fährst wieder selbst. Mehrere Abflüge: erst wenn alle wieder fahren. Nicht in Countdown, Einführungsrunde, Pause, Tutorial und Challenge, und nicht, wenn schon Gelb ist. Spieler gelten erst nach 1 s neben der Bahn als abgeflogen. Im WLAN-Mehrspieler folgen die anderen Telefone.": "Si un NPC (o, con «En todos los coches», también un coche de jugador) indica durante la carrera que está fuera de la pista, la app saca la bandera amarilla por sí sola y anuncia qué coche ha tenido un accidente y dónde. Los demás siguen a velocidad reducida, los coches de jugador con piloto automático: así puedes levantarte y volver a poner el coche en la pista (a los NPC, sacudirlos un poco). Cuando vuelve a circular durante 3 s, arranca el semáforo de reanudación; al apagarse las luces es verde y vuelves a conducir tú. Varios fuera: solo cuando todos vuelven a circular. No durante la cuenta atrás, la vuelta de formación, la pausa, el tutorial ni los desafíos, y no si ya hay amarilla. Los jugadores solo cuentan como fuera tras 1 s junto a la pista. En el multijugador WLAN los demás teléfonos siguen.",
     "Nur bei NPCs": "Solo con NPC",
@@ -47962,7 +48019,10 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/' };
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
+    // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
+    // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
+    gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -48238,6 +48298,10 @@
             // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
             // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
+            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
+            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
+            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
             // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
             // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
@@ -48287,7 +48351,9 @@
     // v1.7.90: Mustang GT3 (5,4 l V8) mit dem V8-Muscle-Klang wie der Morley R900.
     mustanggt3: 'sd_v8muscle',
     // v1.7.115: der Formelwagen mit dem gerechneten Formel-1-Motor nach dem Reglement 2026 (V6-Turbo-Hybrid).
-    formel26: 'f1_2026' };
+    formel26: 'f1_2026',
+    // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
+    gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel' };
   function vfMotorFest() { return VF_MOTOR_FEST[vfAutoWahl()] || ''; }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
   // Der Faktor vergroessert nur den AUSSCHLAG; Federraten, Daempfer und Zeitverhalten bleiben die echten.
@@ -55132,6 +55198,14 @@
           // PR 24 (gnen54): Kasten (Kollision, Rand) aus den Massen des Modells; mit festen Fahrdaten aus diesen.
           vfAutoMasseSetzen((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik);
           VF.P = vfHandlingProfil(vfPhysikAus((typeof window !== 'undefined' && window.OMEGA_PHYSIK) || daten.meta.physik));
+          // PR von gnen54 (06.12.2026): eigene Rueckschaltdrehzahl je Auto (physik.rueckschaltRpm), z. B. AMG GT
+          // schaltet frueher herunter. Hoechstens 5300 U/min (mindestens 1000 U/min unter der kleinsten Drehzahl nach dem
+          // Hochschalten, GT3-Getriebe 5585), sonst schaltet die Automatik hoch und sofort wieder herunter. Beim Beenden zurueck.
+          const phR = daten.meta.physik || {};
+          if (phR.rueckschaltRpm && physEngine && physEngine.config) {
+            if (VF.downshiftVorher === undefined) VF.downshiftVorher = physEngine.config.downshiftRpm;
+            physEngine.config.downshiftRpm = Math.min(phR.rueckschaltRpm, 5300);
+          }
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; showHudToast(t('Auto-Modell nicht ladbar – es fährt der Kasten')); });
       }
     }
@@ -55486,10 +55560,62 @@
     name.setAttribute('data-i18n-skip', '');
     name.textContent = vfAutoName(vfAutoWahl()) + ' · ' + vfStreckeName();
     vor.appendChild(name);
+    vfSteckbriefZeigen(vor, vfAutoWahl());
     const los = host.querySelector('.vf-los-zeile');
     if (los) vor.appendChild(los);
     host.scrollTop = y;
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
+  }
+  // STECKBRIEF (WIP, BESTELLT Gnen54 06.12.2026: "Steckbrief der Fahrzeuge, damit der Fahrer weiss, mit welchem
+  // Fahrverhalten er zu rechnen hat"). Unter dem Vorschaubild der Garage: Lenkung, Gewicht und Kurvenlage als
+  // Fuenferskala, gerechnet aus den Fahrdaten des Autos (physik.lenkGrad, masse, schwerpunktHoehe), dazu Charakter und
+  // Motor aus auto.json "steckbrief" ({de, en, es}), wenn das Auto einen hat. Die Spannen decken die Autos der App ab.
+  const VF_STECKBRIEF_SKALEN = [
+    { k: 'lenkGrad', name: 'Lenkung', lo: 20, hi: 45, links: 'träge', rechts: 'direkt' },
+    { k: 'masse', name: 'Gewicht', lo: 900, hi: 1750, links: 'leicht', rechts: 'schwer' },
+    { k: 'schwerpunktHoehe', name: 'Kurvenlage', lo: 0.2, hi: 0.6, links: 'satt', rechts: 'wankend' },
+  ];
+  const vfSteckbriefDaten = {};
+  function vfSteckbriefStufe(wert, lo, hi) {
+    const f = Math.max(0, Math.min(1, (wert - lo) / (hi - lo)));
+    return 1 + Math.round(f * 4);   // 1..5
+  }
+  function vfSteckbriefText(x) {
+    if (!x) return '';
+    if (typeof x === 'string') return x;
+    const sp = typeof lang !== 'undefined' ? lang : 'de';
+    return x[sp] || x.en || x.de || '';
+  }
+  function vfSteckbriefZeigen(vor, auto) {
+    if (!vor || !auto || auto === VF_HELIKOPTER) return;
+    const kasten = document.createElement('div');
+    kasten.className = 'vg-steckbrief';
+    kasten.setAttribute('data-i18n-skip', '');
+    vor.appendChild(kasten);
+    const fuellen = (meta) => {
+      const ph = (meta && meta.physik) || {};
+      const sb = (meta && meta.steckbrief) || {};
+      let html = '<div class="vg-sb-kopf">' + t('Steckbrief') + ' <span class="wip-tag">WIP</span></div>';
+      for (const sk of VF_STECKBRIEF_SKALEN) {
+        if (typeof ph[sk.k] !== 'number') continue;
+        const st = vfSteckbriefStufe(ph[sk.k], sk.lo, sk.hi);
+        let punkte = '';
+        for (let i = 1; i <= 5; i++) punkte += '<i class="' + (i <= st ? 'an' : '') + '"></i>';
+        html += '<div class="vg-sb-zeile"><span class="vg-sb-name">' + t(sk.name) + '</span><span class="vg-sb-l">'
+          + t(sk.links) + '</span><span class="vg-sb-punkte">' + punkte + '</span><span class="vg-sb-r">' + t(sk.rechts) + '</span></div>';
+      }
+      const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const ch = vfSteckbriefText(sb.charakter), mo = vfSteckbriefText(sb.motor);
+      if (ch) html += '<div class="vg-sb-text"><b>' + t('Charakter') + ':</b> ' + esc(ch) + '</div>';
+      if (mo) html += '<div class="vg-sb-text"><b>' + t('Motor') + ':</b> ' + esc(mo) + '</div>';
+      kasten.innerHTML = html;
+    };
+    if (vfSteckbriefDaten[auto]) { fuellen(vfSteckbriefDaten[auto]); return; }
+    fetch(vfModellPfad(auto) + 'auto.json').then((r) => (r.ok ? r.json() : null)).then((meta) => {
+      if (!meta) { kasten.remove(); return; }
+      vfSteckbriefDaten[auto] = { physik: meta.physik, steckbrief: meta.steckbrief };
+      fuellen(vfSteckbriefDaten[auto]);
+    }).catch(() => kasten.remove());
   }
   function vfGarageZeigen() {
     if (typeof fahrModusSetzen === 'function' && !fahrModusVirtuell()) fahrModusSetzen('virtuell');
@@ -56201,6 +56327,8 @@
     VF.vorherSpieler = null;
     if (VF.autoShiftVorher !== undefined) physEngine.config.autoShift = VF.autoShiftVorher;
     VF.autoShiftVorher = undefined;
+    if (VF.downshiftVorher !== undefined && physEngine && physEngine.config) physEngine.config.downshiftRpm = VF.downshiftVorher;
+    VF.downshiftVorher = undefined;
     // v1.3.66 BESTELLT: "Wenn ich aus dem virtuellen Fahren zurueckkomme, das Auto-Tempo auf 0 km/h
     // zuruecksetzen." Die Fahrphysik ist dieselbe wie im Cockpit; ohne Reset stand dort noch das
     // Tempo (und der Gang) der virtuellen Fahrt, bis das echte Auto sich bewegte.
@@ -77830,6 +77958,8 @@
     // v1.1.45 BESTELLT: Ford GT40 Mk1 (FMC GT4, V8) und Porsche 911 GT3 (Boxer 96, Boxer-6).
     'sd_fmc',
     'sd_boxer',
+    // PR von gnen54: Boxer 96 tiefer gestimmt fuer den Porsche 911 GT3 (Gnen54).
+    'sd_boxer_dunkel',
     // v1.6.92 BESTELLT: die drei neuen Speed-Dreams-Autos (virtuelle Fahrt) mit ihrem eigenen
     // Klang statt der Ersatzmotoren: Cavallo 360 (V8), Murasama NSX (V6), Spirit 300 (V6).
     'sd_cavallo', 'sd_nsx', 'sd_spirit',
@@ -77842,6 +77972,8 @@
     // BESTELLT: eigene Aufnahmen; Drehzahlen aus der Video-Anzeige (siehe loops.json).
     // DIESELBE REIHENFOLGE wie im Menue (am Ende der Liste).
     'amg_gt3', 'huracan_gt3_evo',
+    // PR von gnen54: AMG GT3 tiefer, mehr Grummeln, fuer den Mercedes-AMG GT (Gnen54).
+    'amg_gt3_dunkel',
   ];
   // KEINE FESTE LISTE MEHR. Bis v0.4.55 stand hier ['idle','mid','high'], und genau diese
   // Liste war die Annahme, die den Ton kaputt gemacht hat: sie kannte drei Namen, also konnte
@@ -130908,6 +131040,29 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'geradeaus ' + soll.toFixed(1) + ' E/s, Haftgrenze 1 g, Ort und Codes stimmen' };
   });
 
+  stAdd('Virtuell Steckbrief (PR gnen54, 07.12.2026): Skala 1..5 aus den Fahrdaten, Spider direkter als Caravelle', async () => {
+    const f = [];
+    if (vfSteckbriefStufe(10, 20, 45) !== 1 || vfSteckbriefStufe(99, 20, 45) !== 5 || vfSteckbriefStufe(32.5, 20, 45) !== 3) f.push('Stufen falsch');
+    const lade = async (a) => (await (await fetch(vfModellPfad(a) + 'auto.json', { cache: 'no-store' })).json());
+    const sp = await lade('spider'), ca = await lade('caravelle');
+    if (!(sp.steckbrief && sp.steckbrief.charakter && sp.steckbrief.charakter.de)) f.push('Spider ohne Steckbrief');
+    if (!(sp.physik.lenkGrad > ca.physik.lenkGrad)) f.push('Spider lenkt nicht direkter als Caravelle');
+    if (!(ca.physik.masse > sp.physik.masse)) f.push('Caravelle nicht schwerer als Spider');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Skala und Daten stimmen' };
+  });
+  stAdd('Virtuell GT3 und AMG GT (PR gnen54, 07.12.2026): in der Liste, Modell, Lizenz, Vorschau und fester Klang da', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [];
+    for (const [a, klang] of [['gt3', 'sd_boxer_dunkel'], ['amggt', 'amg_gt3_dunkel']]) {
+      if (!vfAutoListe().some((x) => x.v === a)) f.push(a + ' nicht in der Liste');
+      if (VF_MOTOR_FEST[a] !== klang) f.push(a + ' Klang ' + VF_MOTOR_FEST[a]);
+      for (const d of ['auto.json', 'auto.bin', 'auto_perf.json', 'auto_perf.bin', 'LIZENZ.txt', 'vorschau.png']) {
+        const r = await fetch(vfModellPfad(a) + d, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push(a + '/' + d + ' fehlt');
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'beide Autos vollstaendig' };
+  });
   stAdd('Virtuell: Auto-Modell (V5R) laedt, Teile passen zu auto.bin, Texturen und Lichter da', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
     const f = [];
