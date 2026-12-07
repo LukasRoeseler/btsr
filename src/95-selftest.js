@@ -15521,8 +15521,10 @@
     }
     const gT = gl.t / gl.tn, gL = gl.l / gl.ln, rel = 1 - gT / gL;
     if (hell / n > 22) f.push('Kunststoff nicht dunkel genug (' + Math.round(hell / n) + ')');
-    if (gL < 190) f.push('Glanz zu schwach (' + Math.round(gL) + ')');
-    if (rel < 0.06) f.push('Trapeze im Glanz nicht zu sehen (' + (rel * 100).toFixed(1) + ' %)');
+    // v1.8.13 (Bahn wie auf den Fotos): Glanz bewusst ruhiger und Trapeze schwaecher (sie gaben Streifen in der
+    // Verfolgersicht); sie muessen aber im Glanz noch messbar bleiben.
+    if (gL < 150) f.push('Glanz zu schwach (' + Math.round(gL) + ')');
+    if (rel < 0.015) f.push('Trapeze im Glanz nicht zu sehen (' + (rel * 100).toFixed(1) + ' %)');
     if (rel > 0.2) f.push('Trapeze zu deutlich (' + (rel * 100).toFixed(1) + ' %)');
     // Tutorial-Karte: zugeklappt mit Knopf.
     if (vfTutKarte.toString().indexOf('vf-tut-klapp') < 0 || vfTutKarte.toString().indexOf("'vf-tut-zu'") < 0) f.push('Karte ohne Klappknopf');

@@ -1128,7 +1128,9 @@
   }
   // v1.8.13: Gummi-Ovale auf dem Randstein (Anfang und Ende des Teils). Nur Aussehen, haengt von der Randhoehe ky ab.
   function vfRandPunkte(rand, tl, sg, off, hw, pts, kw, ky) {
-    const N = 14, hy = ky + 0.025, ra = kw * 0.24, rb = kw * 0.16, f = [0.05, 0.045, 0.045];
+    // v1.8.13: auf flachen Randstreifen liegen die Punkte knapp ueber der Flaeche (aufgedruckt), sonst schwebten sie.
+    const flach = vfRandFlach(), hy = ky + (flach ? 0.005 : 0.025), hm = flach ? 0.002 : 0.012;
+    const N = 14, ra = kw * 0.24, rb = kw * 0.16, f = [0.05, 0.045, 0.045];
     for (const ende of [0, 1]) {
       const ii = ende ? tl.i1 : tl.i0, sl = Math.hypot(pts[ii + 1].x - pts[ii].x, pts[ii + 1].y - pts[ii].y) || 1;
       const sv = Math.min(0.45, kw * 0.65 / sl), s = ende ? 1 - sv : sv;
@@ -1138,7 +1140,7 @@
       const E = (a) => [c[0] + tx * Math.cos(a) * ra - ty * Math.sin(a) * rb, c[1] + ty * Math.cos(a) * ra + tx * Math.sin(a) * rb];
       for (let k = 0; k < N; k++) {
         const P0 = E(k / N * 6.2832), P1 = E((k + 1) / N * 6.2832);
-        for (const [x, z] of [[c[0], c[1]], P0, P1]) rand.push(x, x === c[0] && z === c[1] ? hy + 0.012 : hy, z, 0.0, -1, f[0], f[1], f[2]);
+        for (const [x, z] of [[c[0], c[1]], P0, P1]) rand.push(x, x === c[0] && z === c[1] ? hy + hm : hy, z, 0.0, -1, f[0], f[1], f[2]);
       }
     }
   }
