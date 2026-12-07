@@ -1021,13 +1021,69 @@
     }
     return null;
   }
+  // v1.8.13 BESTELLT: "Real driving: the left stick should announce status (exact choice in the advanced options
+  // menu)." Neue Bausteine: Position, letzte Runde, Abstand vorn/hinten. Die Rangfolge kommt aus rennstandWerten()
+  // (80c-rennstand.js), derselben Rechnung wie die Rennstandansage; der Abstand ist die gemessene Zeit zwischen
+  // den Orten (ghostAbstandSek) und faellt auf die Rundenzeit-Differenz zurueck, wenn beide dieselbe Rundenzahl haben.
+  function statusFeld() {
+    if (typeof rennstandRohdaten !== 'function' || typeof rennstandWerten !== 'function') return null;
+    if (typeof raceState === 'undefined' || (raceState !== 'racing' && raceState !== 'finishing')) return null;
+    let cars;
+    try { cars = rennstandRohdaten(); } catch (e) { return null; }
+    const rows = rennstandWerten(cars);
+    const ich = rows.findIndex((r) => r.role === 'player');
+    if (ich < 0 || rows.length < 2) return null;
+    return { rows, ich };
+  }
+  function statusAutoVon(row) {
+    if (!row || typeof garage === 'undefined') return null;
+    if (row.role === 'player') return (typeof playerCar !== 'undefined' && playerCar) || null;
+    return garage.find((c) => String(c.device && c.device.id) === String(row.id)) || null;
+  }
+  // Sekunden, wie der Satz sie spricht: eine Nachkommastelle.
+  function statusSekText(s, de) {
+    const t = (Math.round(Math.abs(s) * 10) / 10).toFixed(1);
+    return (de ? t.replace('.', ',') + ' Sekunden' : t + ' seconds');
+  }
+  // Zeitabstand von Zeile a (vorne) zu Zeile b (hinten) in Sekunden, oder null.
+  function statusAbstand(a, b) {
+    const ca = statusAutoVon(a), cb = statusAutoVon(b);
+    if (ca && cb && typeof ghostAbstandSek === 'function' && typeof ghostOrtRate === 'function') {
+      try {
+        const oa = a.ort, ob = b.ort, ra = ghostOrtRate(ca), rb = ghostOrtRate(cb);
+        if (Number.isFinite(oa) && Number.isFinite(ob) && ra > 0 && rb > 0) return Math.max(0, (oa - ob) / ((ra + rb) / 2));
+      } catch (e) { /* Rueckfall unten */ }
+    }
+    if (a.rundenZurueck === b.rundenZurueck && Number.isFinite(a.msZurueck) && Number.isFinite(b.msZurueck)) {
+      return Math.max(0, (b.msZurueck - a.msZurueck) / 1000);
+    }
+    return null;
+  }
   function statusAnsageText() {
     const de = lang === 'de';
     const teile = [];
+    const feld = (statusAn('setting-status-position') || statusAn('setting-status-vorn') || statusAn('setting-status-hinten'))
+      ? statusFeld() : null;
+    if (feld && statusAn('setting-status-position')) {
+      teile.push(de ? 'Platz ' + (feld.ich + 1) + ' von ' + feld.rows.length
+                    : 'Position ' + (feld.ich + 1) + ' of ' + feld.rows.length);
+    }
+    if (statusAn('setting-status-letzte')) {
+      const l = (typeof raceLapTimes !== 'undefined' && raceLapTimes.length) ? raceLapTimes[raceLapTimes.length - 1] : null;
+      if (l && Number.isFinite(l.ms)) teile.push(de ? 'Letzte Runde ' + formatLapTime(l.ms) : 'Last lap ' + formatLapTime(l.ms));
+    }
     if (statusAn('setting-status-best')) {
       const best = statusBestZeit();
       if (best !== null) teile.push(de ? 'Bestzeit ' + formatLapTime(best)
                                        : 'Best lap ' + formatLapTime(best));
+    }
+    if (feld && statusAn('setting-status-vorn') && feld.ich > 0) {
+      const s = statusAbstand(feld.rows[feld.ich - 1], feld.rows[feld.ich]);
+      if (s !== null) teile.push(de ? 'Vorne ' + statusSekText(s, de) : 'Ahead ' + statusSekText(s, de));
+    }
+    if (feld && statusAn('setting-status-hinten') && feld.ich < feld.rows.length - 1) {
+      const s = statusAbstand(feld.rows[feld.ich], feld.rows[feld.ich + 1]);
+      if (s !== null) teile.push(de ? 'Hinten ' + statusSekText(s, de) : 'Behind ' + statusSekText(s, de));
     }
     if (statusAn('setting-status-rest')) {
       const rest = statusRest();

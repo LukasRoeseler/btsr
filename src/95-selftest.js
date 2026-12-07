@@ -35366,3 +35366,105 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
   });
+
+  // ---- v1.8.13: Echtes Fahren, Motorsound und Getriebe folgen dem Fahrzeug / "Eigene" ----------------------------
+  // BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom'."
+  stAdd('Echt-Ton v1.8.13: Zuordnung Modell zu Motor und Getriebe', () => {
+    if (typeof echtTonFuerModell !== 'function') return { skip: true, mass: 'echtTonFuerModell fehlt' };
+    const f = [];
+    const sel = $('sound-profile');
+    for (const m of CAR_MODELLE) {
+      const w = echtTonFuerModell(m.id);
+      if (!sel || ![...sel.options].some((o) => o.value === w.motor)) f.push(m.id + ': Motor ' + w.motor + ' nicht in der Liste');
+      if (!GEARBOXES[w.getriebe]) f.push(m.id + ': Getriebe ' + w.getriebe + ' unbekannt');
+    }
+    if (echtTonFuerModell('').motor !== 'p992gt3r' || echtTonFuerModell('').getriebe !== 'gt3') f.push('Standard');
+    if (echtTonFuerModell('redbull').getriebe !== 'f1') f.push('Red Bull ohne F1-Getriebe');
+    if (echtTonFuerModell('audi').motor !== VF_MOTOR_FEST.audirs5) f.push('Audi nicht wie virtuell');
+    return { ok: !f.length, mass: f.length ? f.join('; ') : CAR_MODELLE.length + ' Modelle zugeordnet, Virtuell-Klaenge wiederverwendet' };
+  });
+  stAdd('Echt-Ton v1.8.13: Nach Fahrzeug folgt, Handwahl wird Eigene', () => {
+    const modus = $('sound-modus'), sp = $('sound-profile'), gb = $('setting-gearbox');
+    if (!modus || !sp || !gb || typeof echtTonAnwenden !== 'function') return { skip: true, mass: 'Elemente fehlen' };
+    const f = [];
+    const rd = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const m = { modus: modus.value, sp: sp.value, gb: gb.value, pc: playerCar, key: rd('omegasim-echt-ton-modus'), gbStore: rd('chc.gearbox.v1') };
+    try {
+      playerCar = { modellId: 'redbull', device: { id: 'st-echt-ton' } };
+      modus.value = 'modell';
+      echtTonAnwenden();
+      if (sp.value !== 'f1_2026') f.push('Klang folgt nicht: ' + sp.value);
+      if (gb.value !== 'f1') f.push('Getriebe folgt nicht: ' + gb.value);
+      playerCar = { modellId: 'porsche911', device: { id: 'st-echt-ton' } };
+      echtTonAnwenden();
+      if (sp.value !== 'p992gt3r' || gb.value !== 'gt3') f.push('Wechsel auf Porsche: ' + sp.value + '/' + gb.value);
+      // Handwahl eines Klangs: Modus wird Eigene, Wert bleibt.
+      sp.value = 'c5r'; sp.dispatchEvent(new Event('change', { bubbles: true }));
+      if (modus.value !== 'eigene') f.push('Handwahl nicht Eigene');
+      playerCar = { modellId: 'redbull', device: { id: 'st-echt-ton' } };
+      echtTonAnwenden();
+      if (sp.value !== 'c5r' || gb.value !== 'gt3') f.push('Eigene wurde ueberschrieben: ' + sp.value + '/' + gb.value);
+    } finally {
+      playerCar = m.pc;
+      modus.value = 'eigene';
+      sp.value = m.sp; sp.dispatchEvent(new Event('change', { bubbles: true }));
+      gb.value = m.gb; gb.dispatchEvent(new Event('change', { bubbles: true }));
+      modus.value = m.modus;
+      try {
+        if (m.key === null) localStorage.removeItem('omegasim-echt-ton-modus'); else localStorage.setItem('omegasim-echt-ton-modus', m.key);
+        if (m.gbStore === null) localStorage.removeItem('chc.gearbox.v1'); else localStorage.setItem('chc.gearbox.v1', m.gbStore);
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'Klang und Getriebe folgen dem Modell, Handwahl bleibt' };
+  });
+  stAdd('Echt-Ton v1.8.13: Bestandsnutzer mit eigener Wahl starten auf Eigene', () => {
+    if (typeof echtTonStartModus !== 'function') return { skip: true, mass: 'echtTonStartModus fehlt' };
+    const K = 'omegasim-echt-ton-modus', A = 'chc.auto.v1', G = 'chc.gearbox.v1';
+    const rd = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const m = { k: rd(K), a: rd(A), g: rd(G) };
+    const f = [];
+    try {
+      localStorage.removeItem(K); localStorage.setItem(A, JSON.stringify({ 'sound-profile': 'c5r' })); localStorage.removeItem(G);
+      if (echtTonStartModus() !== 'eigene') f.push('Klang c5r nicht Eigene');
+      localStorage.removeItem(K); localStorage.setItem(A, JSON.stringify({ 'sound-profile': 'p992gt3r' })); localStorage.setItem(G, 'f1');
+      if (echtTonStartModus() !== 'eigene') f.push('Getriebe f1 nicht Eigene');
+      localStorage.removeItem(K); localStorage.setItem(A, JSON.stringify({ 'sound-profile': 'p992gt3r' })); localStorage.setItem(G, 'gt3');
+      if (echtTonStartModus() !== 'modell') f.push('Standard nicht Nach Fahrzeug');
+    } finally {
+      try {
+        for (const [k, v] of [[K, m.k], [A, m.a], [G, m.g]]) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+      } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'Migration stimmt' };
+  });
+  // ---- v1.8.13: L3-Statusansage mit Position, letzter Runde und Abstaenden ----------------------------------------
+  stAdd('L3-Statusansage v1.8.13: Position, letzte Runde, Abstand vorn und hinten', () => {
+    if (typeof statusAnsageText !== 'function' || typeof statusAbstand !== 'function') return { skip: true, mass: 'Funktionen fehlen' };
+    const f = [];
+    const ids = ['setting-status-position', 'setting-status-letzte', 'setting-status-best', 'setting-status-vorn',
+                 'setting-status-hinten', 'setting-status-rest', 'setting-status-tank', 'setting-status-schaden', 'setting-status-reifen'];
+    const merk = {}; ids.forEach((id) => { const e = $(id); if (e) { merk[id] = e.checked; e.checked = false; } });
+    const m = { st: raceState, laps: raceLapTimes, roh: rennstandRohdaten };
+    try {
+      // Reiner Rueckfall-Abstand aus Rueckstandszeiten.
+      const s = statusAbstand({ rundenZurueck: 0, msZurueck: 1000 }, { rundenZurueck: 0, msZurueck: 2500 });
+      if (s !== 1.5) f.push('Abstand ' + s + ' statt 1.5');
+      if (statusAbstand({ rundenZurueck: 0, msZurueck: 1000 }, { rundenZurueck: 1, msZurueck: null }) !== null) f.push('Abstand ohne Messung nicht null');
+      raceState = 'racing'; raceLapTimes = [{ lap: 1, ms: 12340 }, { lap: 2, ms: 11000 }];
+      const mk = (role, id, ms) => ({ role, id, name: id, laps: [{ ms }, { ms }], farbe: null, ort: -1 });
+      // Zwei Autos mit gleichen Runden: Spieler (Summe 22000) hinter dem Gegner (Summe 20000).
+      rennstandRohdaten = () => [mk('player', 'p', 11000), mk('ghost', 'g', 10000)];
+      $('setting-status-position').checked = true; $('setting-status-letzte').checked = true;
+      $('setting-status-vorn').checked = true; $('setting-status-hinten').checked = true;
+      const t = statusAnsageText();
+      const de = lang === 'de';
+      if (t.indexOf(de ? 'Platz 2 von 2' : 'Position 2 of 2') < 0) f.push('Position fehlt: ' + t);
+      if (t.indexOf(de ? 'Letzte Runde' : 'Last lap') < 0) f.push('Letzte Runde fehlt: ' + t);
+      if (t.indexOf(de ? 'Vorne 2,0 Sekunden' : 'Ahead 2.0 seconds') < 0) f.push('Abstand vorn fehlt: ' + t);
+      if (t.indexOf(de ? 'Hinten' : 'Behind') >= 0) f.push('Abstand hinten trotz letztem Platz');
+      return { ok: !f.length, mass: f.length ? f.join('; ') : t };
+    } finally {
+      rennstandRohdaten = m.roh; raceState = m.st; raceLapTimes = m.laps;
+      ids.forEach((id) => { const e = $(id); if (e && id in merk) e.checked = merk[id]; });
+    }
+  });

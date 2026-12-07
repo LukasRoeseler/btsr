@@ -12631,6 +12631,10 @@
       <h2>Ton</h2>
 <div class="opt-head">Ton</div>
       <div class="opt-row"><div class="opt-label">Motorsound</div><label class="tgl"><input type="checkbox" id="sound-enable" checked><span></span></label></div>
+      <!-- v1.8.13 BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom' where I can choose the sound myself." -->
+      <div class="opt-row"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
+          <small>&bdquo;Nach Fahrzeug&ldquo;: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast, wie beim virtuellen Fahren. &bdquo;Eigene&ldquo;: du w&auml;hlst Klang und Getriebe frei. Wer einen Klang von Hand w&auml;hlt, steht automatisch auf Eigene.</small></div>
+        <select id="sound-modus"><option value="modell" selected>Nach Fahrzeug</option><option value="eigene">Eigene</option></select></div>
       <div class="opt-row"><div class="opt-label">NPC-Motorsound
           <small>Jeder NPC bekommt eine eigene Motorstimme: 40&nbsp;% leiser als dein Auto und
           je Garagenplatz auf die Stereob&uuml;hne verteilt, damit ein Feld aus mehreren Motoren
@@ -13262,8 +13266,17 @@
       <div class="opt-row"><div class="opt-label">L3-Statusansage <span class="wip-tag">WIP</span>
         <small>Ein Druck auf L3 (linken Stick) sagt den aktuellen Stand an. Inhalt darunter w&auml;hlbar; die Bestzeit ist die Vorgabe.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-status-announce" checked><span></span></label></div>
+      <!-- v1.8.13 BESTELLT: "Real driving: the left stick should announce status (exact choice in the advanced options menu)." -->
+      <div class="opt-row"><div class="opt-label">Position ansagen <span class="wip-tag">WIP</span><small>Dein Platz im Feld, z.&nbsp;B. &bdquo;Platz 2 von 4&ldquo;. Nur mit mindestens zwei Autos im Rennen.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-position" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Letzte Runde ansagen <span class="wip-tag">WIP</span><small>Die zuletzt gefahrene Rundenzeit.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-letzte"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Bestzeit ansagen<small>Die beste Rundenzeit des laufenden Rennens bzw. der letzten Messungen.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-status-best" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Abstand nach vorn ansagen <span class="wip-tag">WIP</span><small>Zeitabstand zum Auto direkt vor dir. Wird nur gesagt, wenn er sich messen l&auml;sst.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-vorn"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Abstand nach hinten ansagen <span class="wip-tag">WIP</span><small>Zeitabstand zum Auto direkt hinter dir. Wird nur gesagt, wenn er sich messen l&auml;sst.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-status-hinten"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Restzeit / Restrunden ansagen<small>Noch verbleibende Runden bzw. Zeit bis zum Rennende, je nach Modus.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-status-rest"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Tank ansagen<small>F&uuml;llstand in Litern.</small></div>
