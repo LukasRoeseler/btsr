@@ -35806,6 +35806,8 @@
     const f = [], merk = { an: neigenEchtAn, mitte: neigenEchtMitte, letzt: neigenEchtLetzt, tot: localStorage.getItem(VF_NEIGEN_TOT_STORE), vf: VF.aktiv, sx: steerX };
     try {
       for (const id of ['setting-neigen', 'setting-neigen-tot', 'setting-neigen-mitte']) if (!$(id)) f.push('Element fehlt: ' + id);
+      // Keine Cockpit-Kachelklasse in einer Optionszeile: .k-knopf schaltet die Pad-Navigation der Seite auf Kacheln um.
+      if ($('setting-neigen-mitte') && $('setting-neigen-mitte').closest('.k-knopf, .misc-tile, .k-kachel')) f.push('Eichen-Knopf hat eine Kachelklasse');
       VF.aktiv = false; localStorage.setItem(VF_NEIGEN_TOT_STORE, '5');
       neigenEchtSetzen(true, false);
       const ev = (x, y) => neigenEchtEreignis({ accelerationIncludingGravity: { x, y, z: 0 } });
