@@ -130,7 +130,8 @@ for (stufe, mat), t in sorted(teile.items(), key=lambda kv: (kv[0][0], kv[0][1])
         neu = neu.reshape(-1, 3)
         if len(benutzt) > 65535: raise SystemExit('Teil zu gross')
         e0 = len(ecken) // 8
-        ecken.extend(np.column_stack((V[benutzt], N[benutzt], UV[benutzt][:, 0], 1 - UV[benutzt][:, 1])).astype('<f4').reshape(-1).tolist())
+        # v1.8.45: glTF-v zaehlt von oben wie die hochgeladenen Bildzeilen (kein 1 - v): sonst stehen Tafeln und Banden auf dem Kopf
+        ecken.extend(np.column_stack((V[benutzt], N[benutzt], UV[benutzt][:, 0], UV[benutzt][:, 1])).astype('<f4').reshape(-1).tolist())
         i0 = len(idx); idx.extend(neu.reshape(-1).tolist())
         tt = {'name': 'm%d' % mat, 'variante': 0, 'tex': textur(mat), 'ecke0': e0, 'ecken': len(benutzt), 'index0': i0, 'indizes': len(neu) * 3}
         if stufe == 'q' and ('q', mat) in teile and False: pass
