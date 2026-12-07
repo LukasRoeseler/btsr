@@ -35366,3 +35366,52 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
   });
+
+  // v1.8.13 BESTELLT: "Build in the Shell petrol pump (attached file)": Deko-GLB-Lader (60k2-deko-glb.js) und Tanksaeule im Deko-Editor.
+  stAdd('Deko v1.8.13: Tanksaeule (Shell) als Deko-GLB: Lader, lineare Farben, Stosskasten, Massstab, Deko-Eintrag, Lizenz', async () => {
+    const f = [];
+    const merk = { d: localStorage.getItem(DEKO_STORE) };
+    try {
+      const buf = await (await fetch('img/deko/tanksaeule/tanksaeule.glb', { cache: 'no-store' })).arrayBuffer();
+      const G = dekoGlbLesen(buf);
+      if (G.dreiecke !== 6920) f.push('Dreiecke ' + G.dreiecke);
+      if (G.einheit !== 'm') f.push('Einheit ' + G.einheit);
+      if (G.kollision.length !== 1) f.push('Stosskasten: ' + G.kollision.length);
+      else { const k = G.kollision[0]; if (Math.abs(k.sx - 2.624) > 0.01 || Math.abs(k.sy - 9.219) > 0.01 || k.y0 !== 0) f.push('Stosskasten ' + JSON.stringify(k)); }
+      if (Math.abs(G.abm[1] - 9.219) > 0.01 || Math.abs(G.lo[1]) > 0.1) f.push('Masse/Boden ' + G.abm.join(','));
+      if (Math.abs(G.lo[0] + G.hi[0]) > 0.05 || Math.abs(G.lo[2] + G.hi[2]) > 0.05) f.push('Nullpunkt nicht in der Mitte');
+      if (G.mats.length !== 4) f.push('Materialien ' + G.mats.length);
+      // linear 0.63076/0.02956 -> sRGB 208/48 (Name mat1_d03030)
+      else if (Math.abs(G.mats[0].srgb[0] - 0xd0) > 2 || Math.abs(G.mats[0].srgb[1] - 0x30) > 2) f.push('Farbe ' + G.mats[0].srgb);
+      const M = dekoGlbZuModell(G, 'tanksaeule');
+      if (M.ecken.length / 8 > 65535 || M.teile.length !== 4) f.push('Modell ' + M.ecken.length / 8 + ' Ecken, ' + M.teile.length + ' Teile');
+      M.teile.forEach((T) => { for (let i = T.index0; i < T.index0 + T.indizes; i++) if (M.idx[i] >= T.ecken) { f.push('Index ausserhalb ' + T.name); break; } });
+      let yMax = 0; for (let i = 1; i < M.ecken.length; i += 8) yMax = Math.max(yMax, M.ecken[i]);
+      if (Math.abs(yMax - 1) > 0.01) f.push('Hoehe nicht 1: ' + yMax);
+      // Deko-Eintrag, Knopf, Massstab (DEKO_M je Meter), Stosskasten in Bahneinheiten
+      const A = DEKO_ARTEN.tanksaeule;
+      if (!A || DEKO_REIHE.indexOf('tanksaeule') < 0 || !document.querySelector('[data-deko="tanksaeule"]')) f.push('kein Deko-Eintrag/Knopf');
+      else {
+        await dekoGlbLaden('tanksaeule');
+        if (Math.abs(A.modell.hoch - 9.219 * DEKO_M) > 0.05 || !(A.modell.hoch > 10 && A.modell.hoch < 30)) f.push('hoch ' + A.modell.hoch);
+        const K = A.kaesten();
+        if (K.length !== 1 || !K[0].kol || Math.abs(K[0].sx - 2.624 * DEKO_M) > 0.02) f.push('Kasten ' + JSON.stringify(K));
+        const tiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles, alle = dekoAlle();
+        alle[dekoSchluessel(tiles)] = [{ art: 'tanksaeule', k: 2, a: 2, b: -30, w: 0 }];
+        localStorage.setItem(DEKO_STORE, JSON.stringify(alle));
+        const DB = vfDekoBauen(tiles);
+        if (!DB || !DB.baeume || DB.baeume.length !== 1 || DB.baeume[0][5] !== 'tanksaeule') f.push('Deko-Bau liefert kein Modell');
+        else if (DB.kasten.length !== 1) f.push('Stosskaesten ' + DB.kasten.length);
+        else if (DB.daten.length) f.push('Kasten gezeichnet');
+      }
+      if (!VF_KMODELLE.tanksaeule || !VF_KMODELLE.tanksaeule.schatten) f.push('kein Schatten');
+      const D2 = await vfKbaumDaten('tanksaeule');
+      if (!D2 || D2.nVar !== 1) f.push('vfKbaumDaten');
+      const r = await fetch('img/deko/tanksaeule/LIZENZ.txt', { cache: 'no-store' });
+      if (!r.ok || !/Mitentwickler|collaborator/i.test(await r.text())) f.push('LIZENZ.txt');
+    } catch (e) { f.push('Fehler: ' + e.message); }
+    finally {
+      if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'GLB gelesen (6920 Dreiecke, Stosskasten, lineare Farben), Hoehe 17 Einheiten, Deko-Eintrag mit Kasten und Modell, Lizenz' };
+  });
