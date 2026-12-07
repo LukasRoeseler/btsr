@@ -12460,6 +12460,26 @@
           <button type="button" data-step="1" aria-label="mehr">+</button>
           <span class="opt-val" id="setting-steer-voll-val">90%</span>
         </div></div>
+      <!-- v1.8.13 BESTELLT (Luuke42/omegasim #23): "Real driving should offer the same phone controls as virtual driving:
+           tilt steering with calibrated centre and dead zone". Touch-Lenkstick und Gas-Schieber hat die echte Fahrt schon
+           (stick-outer / throttle-outer, Zeigerereignisse), neu ist das Lenken durch Neigen. Totzone: derselbe Speicher wie
+           in der virtuellen Fahrt (vfNeigenTot). Die Lenkkennlinie davor gilt dafuer wie fuer jede Eingabe. -->
+      <div class="opt-row"><div class="opt-label">Lenken durch Neigen (Handy) <span class="wip-tag">WIP</span>
+          <small>Echtes Auto per Handy-Neigung lenken, wie ein Lenkrad (Handy quer halten). Die Mitte wird beim Einschalten mit der ersten Messung geeicht. Gas und Bremse bleiben auf dem Schieber und dem Gamepad. Auf dem iPhone fragt das Gerät beim Einschalten nach der Bewegungs-Erlaubnis. Ein Gamepad oder die Tastatur haben beim Lenken Vorrang, solange sie bewegt werden.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-neigen" data-preset-skip><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Totzone Neigen <span class="wip-tag">WIP</span>
+          <small>Steuerung „Neigen“: so viele Grad um die Mitte lenkt das Auto noch nicht. Größer = ruhiger geradeaus, kleiner = feiner. Voller Einschlag bleibt bei 35°. Derselbe Wert gilt in der virtuellen Fahrt.</small></div>
+        <select id="setting-neigen-tot" data-preset-skip>
+          <option value="0">0&deg;</option>
+          <option value="2.5">2,5&deg;</option>
+          <option value="5">5&deg;</option>
+          <option value="7.5">7,5&deg;</option>
+          <option value="10">10&deg;</option>
+          <option value="15">15&deg;</option>
+        </select></div>
+      <div class="opt-row"><div class="opt-label">Mitte neu eichen <span class="wip-tag">WIP</span>
+          <small>Neigen: die aktuelle Handyhaltung wird die neue Mitte (geradeaus). Tippe darauf, wenn du das Handy so hältst, wie du geradeaus fahren willst.</small></div>
+        <button type="button" class="k-knopf" id="setting-neigen-mitte">Eichen</button></div>
       <!-- BESTELLT: "bei gas lenkstärke noch besser machen und mir einen slider geben
            (minimal weniger abschwächen die Lenkung)." Betrifft NUR die Gas-Seite des
            Reibkreises (capRaw in 40-physics.js, wirkt nur bei uF < 1, also beim
