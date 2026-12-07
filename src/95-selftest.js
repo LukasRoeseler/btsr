@@ -14860,8 +14860,25 @@
     if (renderTrackPreview.toString().indexOf('trackGeschlossen(trackCenterline') >= 0) f.push('Editor verteilt die Luecke (Haarnadel kaputt)');
     { const d = document.createElement('div'); d.className = 'vf-knoepfe vf-knoepfe-ruht'; document.body.appendChild(d);
       const pe = getComputedStyle(d).pointerEvents, op = +getComputedStyle(d).opacity; d.remove();
-      if (pe === 'none' || !(op > 0.1)) f.push('Knopfleiste in Ruhe nicht klickbar/sichtbar'); }
+      if (pe !== 'none' || op > 0.01) f.push('Knopfleiste in Ruhe nicht ausgeblendet (v1.8.13: unsichtbar, ohne Treffer)'); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Luecke ' + s0.lueckeCm.toFixed(2) + ' cm verteilt (max. ' + maxVers.toFixed(2) + ' Einheiten)' };
+  });
+  stAdd('Virtuell v1.8.13: Knopfleiste nach 5 s unsichtbar, Pad-Taste/Fokus zeigt sie, Select schaltet die Kamera, LB/RB Reifen/Tanken', () => {
+    const f = [];
+    if (VF_LEISTE_RUHE_MS !== 5000) f.push('Ruhezeit nicht 5 s');
+    // Select/LB/RB: Quelltest der Pad-Abfrage (die echte Abfrage braucht ein Pad).
+    const src = pollGamepad.toString();
+    if (!/trmNow && !prevTrackReadMode && imVf/.test(src) || src.indexOf('vfKameraTaste()') < 0) f.push('Select ruft die Kamera nicht');
+    if (src.indexOf('pitMischungWeiter()') < 0 || src.indexOf("pitVorwahlSchalten('refuel')") < 0) f.push('LB/RB ohne Reifen/Tanken');
+    if (typeof vfLeisteWecken !== 'function') f.push('vfLeisteWecken fehlt');
+    const d = document.createElement('div'); d.className = 'vf-knoepfe vf-knoepfe-ruht';
+    const merk = VF.schicht; VF.schicht = document.createElement('div'); VF.schicht.appendChild(d);
+    try {
+      d._zeigen = () => d.classList.remove('vf-knoepfe-ruht');
+      vfLeisteWecken();
+      if (d.classList.contains('vf-knoepfe-ruht')) f.push('Wecken zeigt die Leiste nicht');
+    } finally { VF.schicht = merk; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '5 s, Wecken, Select = Kamera, LB/RB = Reifen/Tanken' };
   });
   stAdd('Fahren v1.7.8: Meisterschaft und Karriere als graue Knoepfe in der Rennoptionen-Kachel, unten links Tutorial (echt/virtuell), virtuell 3 NPCs', () => {
     const f = [];

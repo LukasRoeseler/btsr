@@ -968,7 +968,7 @@
   const DPAD = { up: 12, down: 13, left: 14, right: 15 };
   const prevDpad = { up: false, down: false, left: false, right: false };
   let prevR3Zentrieren = false;   // v1.7.68
-  let prevLightFlash = false, prevPitstop = false, prevTrackReadMode = false;
+  let prevLightFlash = false, prevPitstop = false, prevTrackReadMode = false, vfPadMaskeVor = 0;
   let prevRaceStart = false, prevTrackView = false, prevResetCar = false, prevVfKamera = false;
   let prevStatus = false;
   let gridPadVorher = false;
@@ -13603,11 +13603,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // #setting-ontrack umschalten und ein change-Ereignis feuern, keine zweite Fassung
       // der Umschalt-Logik.
       const trmNow = readBindingValue(pad, bindings.trackReadMode) > BUTTON_CAPTURE_THRESHOLD;
-      if (trmNow && !prevTrackReadMode) {
+      // v1.8.13 BESTELLT: "Virtuelles Fahren: Select / Stick soll die Kamera wechseln." In der virtuellen Fahrt schaltet die
+      // Select-Taste (Belegung "Bahn-Lesemodus", ab Werk Knopf 8) die Kamera weiter; der Lesemodus ist dort ohne Bedeutung.
+      // Eine eigene Belegung "Kamera wechseln (virtuell)" (bindings.vfkamera) hat Vorrang und wird nicht doppelt gezaehlt.
+      if (trmNow && !prevTrackReadMode && imVf) {
+        const eigene = bindings.vfkamera && bindings.vfkamera.type !== 'none';
+        if (!eigene && typeof vfKameraTaste === 'function') vfKameraTaste();
+      } else if (trmNow && !prevTrackReadMode) {
         const sw = $('setting-ontrack');
         if (sw) { sw.checked = !sw.checked; sw.dispatchEvent(new Event('change', { bubbles: true })); }
       }
       prevTrackReadMode = trmNow;
+      // v1.8.13: jede Pad-Taste (ausser Gas/Bremse, die dauernd gehalten werden) zeigt die ausgeblendete Knopfleiste wieder.
+      if (imVf && typeof vfLeisteWecken === 'function') {
+        let maske = 0;
+        for (let i = 0; i < Math.min(17, (pad.buttons || []).length); i++) if (i !== 6 && i !== 7 && padButtonPressed(pad, i)) maske |= (1 << i);
+        if (maske & ~vfPadMaskeVor) vfLeisteWecken();
+        vfPadMaskeVor = maske;
+      }
 
       // Pit stop only from a standstill — a real crew does not service a moving car.
       // LB und RB machen nur noch Autodinge. Sie blaetterten ausserhalb des Cockpits durch

@@ -9183,6 +9183,12 @@
     showHudToast(vfAutoResetTitel());
     if (typeof vfOptionenSeiteOffen === 'function' && vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
   }
+  const VF_LEISTE_RUHE_MS = 5000, VF_LEISTE_OBEN_PX = 140;
+  // v1.8.13: Pad-Taste gedrueckt -> Leiste zeigen und die 5 s neu starten (aus pollGamepad, 90-ghosts.js).
+  function vfLeisteWecken() {
+    const kn = VF.schicht ? VF.schicht.querySelector('.vf-knoepfe') : null;
+    if (kn && typeof kn._zeigen === 'function') kn._zeigen();
+  }
   function vfLeisteZu() { try { return localStorage.getItem(VF_LEISTE_STORE) === 'zu'; } catch (e) { return false; } }
   // v1.6.20 (aus gnen54s testversion, 22.11.): F8 oder Knopf: Pad-Diagnose ueber der Fahrt (padDiagText, 90-ghosts.js).
   var vfPadDiagIv = 0;
@@ -9523,14 +9529,29 @@
     // Tippen oder Klick zurueck (Lenken auf den Touch-Flaechen zaehlt nicht). Der Knopf zum dauerhaften Ausblenden bleibt.
     { const kn = schicht.querySelector('.vf-knoepfe');
       if (kn) {
+        // v1.8.13 BESTELLT: "Wenn die Knoepfe am oberen Rand 5 s nicht benutzt werden, ausblenden." Jetzt 5 s und ganz
+        // unsichtbar (vorher 4 s und .3 Deckkraft). Zurueck bei Mausbewegung/Tippen im oberen Bereich, bei jedem Tippen
+        // ausserhalb der Touch-Flaechen, bei einer Pad-Taste (vfLeisteWecken, aus pollGamepad) und mit Tastaturfokus.
+        // Nie ausgeblendet in der Pause oder mit Fokus/Maus auf der Leiste. Ausgeblendet bleibt sie fokussierbar.
         let uhr = 0;
         const zeigen = () => {
           kn.classList.remove('vf-knoepfe-ruht');
           clearTimeout(uhr);
-          uhr = setTimeout(() => { if (!kn.matches(':hover') && !kn.contains(document.activeElement)) kn.classList.add('vf-knoepfe-ruht'); else zeigen(); }, 4000);
+          uhr = setTimeout(() => {
+            if (!VF.schicht || !kn.isConnected) return;
+            let pause = false; try { pause = rennPauseAktiv(); } catch (e) { pause = false; }
+            if (pause || kn.matches(':hover') || kn.contains(document.activeElement)) zeigen();
+            else kn.classList.add('vf-knoepfe-ruht');
+          }, VF_LEISTE_RUHE_MS);
         };
-        const wecken = (e) => { if (!(e.target && e.target.closest && e.target.closest('.vf-touch'))) zeigen(); };
+        kn._zeigen = zeigen;
+        const wecken = (e) => {
+          if (e.target && e.target.closest && e.target.closest('.vf-touch')) return;
+          if (e.type === 'mousemove' || e.type === 'pointermove') { if (e.clientY > VF_LEISTE_OBEN_PX) return; }
+          zeigen();
+        };
         ['mousemove', 'pointerdown', 'touchstart'].forEach((ev) => schicht.addEventListener(ev, wecken, { passive: true }));
+        kn.addEventListener('focusin', zeigen);
         zeigen();
       } }
     let cv = schicht.querySelector('canvas');

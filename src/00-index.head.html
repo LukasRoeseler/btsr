@@ -4196,7 +4196,9 @@
   .vf-knoepfe { transition: opacity .35s; }
   /* v1.7.10 GEMELDET: "Pitbutton oben funktioniert nicht" - ausgeblendet war die Leiste unsichtbar UND nicht klickbar: ein Tipp
      auf "Box" weckte nur die Leiste und landete auf dem Bild. Jetzt in Ruhe schwach sichtbar und klickbar. */
-  .vf-knoepfe.vf-knoepfe-ruht { opacity: .3; }
+  .vf-knoepfe.vf-knoepfe-ruht { opacity: 0; pointer-events: none; }
+  /* v1.8.13 BESTELLT: nach 5 s Ruhe ganz ausgeblendet (Fokus zeigt sie wieder, siehe focusin in 60d-virtuell.js). */
+  .vf-knoepfe.vf-knoepfe-ruht:focus-within { opacity: 1; }
   .vf-schicht.vf-rcdrift .vf-acc-kern { display: none; }
   /* v1.7.26 (Ultra): Blendung beim Blick Richtung Sonne */
   .vf-blendung { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .35s;
