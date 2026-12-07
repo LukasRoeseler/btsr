@@ -36437,3 +36437,60 @@
     } finally { VF.frei = altFrei; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
+  // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
+  stAdd('Virtuell v1.8.63: Zolder Szenerie aus OSM: Gebaeude an den OSM-Orten, Baeume nicht auf der Bahn, Randsteine am Rand, Mauern, Dreiecksbudget', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], frei0 = VF.frei;
+    try {
+      const d = await vfFreiLaden('zolder');
+      const P = d.pts.slice(0, -1), halb = d.halb;
+      // alle Punktabstaende zur Mittellinie (mit Boxenbucht auf der Boxenseite)
+      const raw = await (await fetch(VF_FREIE.zolder.pfad)).json();
+      const mind = (x, z) => { let m = 1e9; for (const p of P) { const q = Math.hypot(p.x - x, p.y - z); if (q < m) m = q; } return m; };
+      if (!d.baeumeOrte || d.baeumeOrte.length < 100) f.push('Baumorte ' + (d.baeumeOrte ? d.baeumeOrte.length : 0));
+      else {
+        let nah = 0; for (const o of d.baeumeOrte) if (mind(o[0], o[1]) < halb + 1 + 12 * 1.845) nah++;   // mindestens ~13 m von der Mittellinie
+        if (nah) f.push(nah + ' Baeume zu nah an der Bahn');
+      }
+      // Baeume der Fahrt: nur OSM-Orte, nicht zufaellig am Rand
+      VF.frei = d;
+      const B = vfBaeumeBauen(d.pts, { nurOrte: true });
+      if (!(B.orte.length >= 50)) f.push('vfBaeumeBauen liefert ' + B.orte.length + ' Baeume');
+      const fremd = B.orte.filter((o) => !d.baeumeOrte.some((q) => Math.hypot(q[0] - o[0], q[1] - o[1]) < 0.2)).length;
+      if (fremd) f.push(fremd + ' Baeume nicht aus OSM');
+      // Randsteine am Rand: Streifen-Linien mit Abstand halb + 0,95 von der Mittellinie
+      const ks = (d.markierungen || []).filter((m) => m.streifen);
+      if (ks.length < 8) f.push('Randstein-Linien ' + ks.length);
+      let ksFalsch = 0; for (const m of ks) for (const q of m.pts) { const a = mind(q[0], q[1]); if (Math.abs(a - (halb + 0.95)) > 0.35) ksFalsch++; }
+      if (ksFalsch > 3) f.push(ksFalsch + ' Randstein-Punkte nicht am Rand');
+      // Boxenmauer (steg) liegt zwischen Bahn und Gasse
+      if (!raw.steg || !raw.steg.pts || raw.steg.pts.length < 20) f.push('keine Boxenmauer');
+      if (!d.tiles.some((x) => x.steg)) f.push('steg haengt nicht an der PIT-Kachel');
+      // Szene: Dreiecksbudget und Dateigroesse
+      const sj = await (await fetch(VF_KMODELLE.zoldszene.pfad + 'szene.json')).json();
+      const sb = await (await fetch(VF_KMODELLE.zoldszene.pfad + 'szene.bin')).arrayBuffer();
+      if (sj.dreiecke.q > 150000) f.push('Quality ' + sj.dreiecke.q + ' Dreiecke');
+      if (sj.dreiecke.p > 40000) f.push('Performance ' + sj.dreiecke.p + ' Dreiecke');
+      if (sb.byteLength > 6 * 1048576) f.push('szene.bin ' + sb.byteLength);
+      if (sj.dreiecke.q < 1000 || sj.dreiecke.p < 500) f.push('Szene fast leer');
+      // Gebaeude an den OSM-Orten: Dach (y > 3 Einheiten) in der Naehe von Tribuene, Boxengebaeude (Mezzanines) und VIP Tower
+      const fl = new Float32Array(sb, 0, sj.ecken * 8);
+      const KX = 111320 * Math.cos(50.9895 * Math.PI / 180), KY = 110574, SC = 1.845;
+      const ort = (lat, lon) => [(lon - 5.2570) * KX * SC - raw.versatz[0], -(lat - 50.9895) * KY * SC - raw.versatz[1]];
+      const hoch = (xy, r, hs) => { let m = 0; for (let i = 0; i < sj.ecken; i++) { const x = fl[i * 8] * 100, y = fl[i * 8 + 1] * 100, z = fl[i * 8 + 2] * 100; if (Math.hypot(x - xy[0], z - xy[1]) < r && Math.abs(y - hs) < 0.6) m = y; } return m; };   // Dachkante auf der erwarteten Hoehe
+      for (const [nm, lat, lon, hm, r] of [['Tribuene', 50.98875138, 5.25572606, 11, 60], ['Boxengebaeude', 50.98880638, 5.25445716, 12, 130], ['VIP Tower', 50.9892301, 5.25566646, 28, 30]]) {
+        const h = hoch(ort(lat, lon), r, hm * SC);
+        if (!h) f.push(nm + ' fehlt am OSM-Ort (Dachhoehe ' + hm + ' m)');
+      }
+      // Gebaeude nicht auf der Fahrbahn: kein Dach-Eckpunkt naeher als die halbe Breite
+      let auf = 0; for (let i = 0; i < sj.ecken; i += 3) { const y = fl[i * 8 + 1] * 100; if (y > 3 && mind(fl[i * 8] * 100, fl[i * 8 + 2] * 100) < halb) auf++; }
+      if (auf) f.push(auf + ' Szenenpunkte auf der Fahrbahn');
+      // Leitplanken: Teile vorhanden fuer beide Stufen
+      if (!sj.teile.some((t) => t.stufe === 'q') || !sj.teile.some((t) => t.stufe === 'p')) f.push('Stufen q/p fehlen');
+      if (!VF_FREIE.zolder.szene || !VF_KMODELLE[VF_FREIE.zolder.szene]) f.push('szene nicht in VF_FREIE');
+      if (VF_FREIE.hockenheim.baeume) f.push('Hockenheim darf kein baeume osm haben');
+
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
+    } finally { VF.frei = frei0; }
+  });

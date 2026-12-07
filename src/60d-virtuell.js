@@ -2135,6 +2135,20 @@
     };
     // Gruppen: Ort an der Bahn (Punkt, Seite, Abstand), darum 2 bis 6 Baeume.
     const M = VF_MODELLBAUM;
+    // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen ... Baeume ... ein." Freie Strecken mit baeume 'osm': Baeume nur an den
+    // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
+    const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
+    if (osmOrte) {
+      for (let i = 0; i < osmOrte.length && orte.length < M.n * 2; i++) {
+        if (leicht && i % 2) continue;
+        const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
+        if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
+        if (!frei(x, z, r * 0.8)) continue;
+        if (orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < (o[2] * 0.3 + r) * 0.55)) continue;
+        baum(x, z, hoch);
+      }
+      return { daten: a, anzahl: orte.length, orte, gewicht };
+    }
     let versuche = 0;
     while (orte.length < M.n && versuche++ < M.n * 12) {
       const i = Math.floor(rnd() * n), q = pts[(i + 1) % n], p = pts[i];
@@ -2263,6 +2277,8 @@
     stadion: { pfad: 'img/deko/stadion/', basis: 'modell' },
     // v1.8.45: Szenerie des Hockenheimrings (SidewalkNZ, CC BY 4.0), tools/strecken/hockenheim_szene.py; Karteneinheiten / 100, Instanz mit Skalierung 100.
     hockszene: { pfad: 'img/strecken/hockenheim/', basis: 'szene' },
+    // v1.8.63: Szenerie von Circuit Zolder aus OpenStreetMap (ODbL), tools/strecken/zolder_szene.py; Gebaeude, Leitplanken, Zaeune; Palettentextur.
+    zoldszene: { pfad: 'img/strecken/zolder/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
@@ -3144,7 +3160,10 @@
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
+    // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
+    // szene = Gebaeude, Leitplanken und Zaeune aus OSM (zoldszene); baeume 'osm' = Baeume nur an den OSM-Waldorten (zolder.json baeume) statt
+    // zufaellig am Streckenrand; Randsteine (markierungen) nach Kruemmung und Boxenmauer (steg) stehen in zolder.json.
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -3190,6 +3209,7 @@
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
+        baeume: VF_FREIE[k].baeume || '', baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null,   // v1.8.63: Baumorte aus OSM
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null };
       return vfFreiCache[k];
     });

@@ -21,3 +21,9 @@ Changes (derived database): from the OSM ways highway=raceway of Circuit Zolder 
 chained into one closed loop, smoothed, resampled, scaled to slot-car size (1 m = 1.845 units) and stored as points in
 zolder.json; the track width, the start/finish line and the pit bay are estimates (OSM has no widths).
 Script: tools/strecken/zolder_build_json.py. Buildings and scenery are not part of OmegaSim.
+
+Circuit Zolder, Szenerie (img/strecken/zolder/, v1.8.63): Gebaeude, Leitplanken und Zaeune sowie die Baumorte in zolder.json stammen
+ebenfalls aus OpenStreetMap-Daten (building=*, natural=wood, landuse=forest, natural=tree_row, barrier=fence), (c) OpenStreetMap
+contributors, ODbL. Aenderungen: Umrisse zu einfachen Quadern mit Flachdach extrudiert (Hoehe nach Art geschaetzt), Waldflaechen zu
+einzelnen Baumorten ausgeduennt, Leitplanken ausserhalb der Kurven, Randsteine und Boxenmauer nach der Kruemmung der Mittellinie
+geschaetzt (OSM hat dort keine). Skripte: tools/strecken/zolder_szene.py, zolder_osm_lib.py, zolder_build_json.py.
