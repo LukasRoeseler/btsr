@@ -5513,11 +5513,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // beim Safety Car." Liegt beim Beginn der Randfahrt auf dem aktuellen oder dem naechsten Teil eine Linkskurve (rechts ist dort
   // aussen), geht das Querlagen-Byte zuerst SC_AUSPARK_LINKS_MS voll links, dann SC_AUSPARK_RECHTS_MS voll rechts (dieselben
   // Zeiten wie beim Losfahren des Safety Cars) und dann wie bisher voll rechts.
-  function pitLinksKurveVoraus(g) {
+  // v1.8.13 BESTELLT: "Links-Rechts-Impuls-Korrektur: soll NACH dem Pitstop kommen, wenn NACH dem Pit-Teil eine Linkskurve
+  // kommt, NICHT davor." Kein Impuls mehr vor dem Halt; stattdessen beim Losfahren (Phase 'raus' des Querlagen-Tankorts),
+  // wenn das Teil NACH dem Boxenteil eine Linkskurve ist: dann SC_AUSPARK_LINKS_MS links, SC_AUSPARK_RECHTS_MS rechts
+  // wie beim Losfahren des Safety Cars.
+  function pitLinksKurveVoraus(g, p) {
     const t = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles : null;
-    if (!t || t.length < 2 || !g) return false;
-    const i = g.tileIndex;
-    return ghostTurnOf(t[i].type) === -1 || ghostTurnOf(t[(i + 1) % t.length].type) === -1;
+    if (!t || t.length < 2 || !g || !p) return false;
+    const nach = (pitKachelFuer(p.platz) + 1) % t.length;
+    return ghostTurnOf(t[nach].type) === -1;
   }
   function pitRandImpuls(p, now) {
     if (!p || !p.lrAt) return 0;
@@ -5526,10 +5530,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return seit < SC_AUSPARK_LINKS_MS ? -1 : 1;
   }
   function pitRandByte(car) {
+    const p = car && car.ghost && car.ghost.pit;
+    const lr = pitRandImpuls(p, rennZeitJetzt());
+    // v1.8.13: der Impuls kommt beim Losfahren (Phase 'raus'), danach blendet die Querlage wie bisher aus.
+    if (lr && p.ort === 'rand' && p.phase === 'raus') return lr;
     if (!pitRandSofort(car)) return null;
-    const q = pitQuer(car);
-    const lr = pitRandImpuls(car.ghost.pit, rennZeitJetzt());
-    return lr < 0 && q === pitRandQuer(car.ghost.pit) ? -1 : q;
+    return pitQuer(car);
   }
   // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
   function pitRandSofort(car) {
@@ -6403,7 +6409,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
       if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
-        p.lrAt = pitLinksKurveVoraus(g) ? now : 0;   // v1.7.140: Linkskurve voraus: erst Links-Rechts-Impuls
+        p.lrAt = 0;   // v1.8.13: kein Impuls vor dem Halt, er kommt beim Losfahren
         log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
         return true;
       }
@@ -6457,6 +6463,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (p.phase === 'stand') {
       if (now - p.at >= p.laenge) {
         p.phase = 'raus'; p.at = now;
+        if (p.ort === 'rand' && pitLinksKurveVoraus(g, p)) p.lrAt = now;   // v1.8.13: Linkskurve nach dem Boxenteil: Links-Rechts-Impuls
         npcBoxKlang(car, false);
         // v1.2.4: Ausparken wie das Safety Car (scAus, mit dem Gasfaktor), ohne Halt in das normale Fahren.
         // v1.2.67: beim Querlagen-Tankort heraus ueber die Querlage (pitQuer blendet in PIT_RAUS_MS aus).

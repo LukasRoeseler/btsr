@@ -33205,8 +33205,9 @@
       // Unter WebDriver fragt der Start nie von selbst.
       if (skErsteStartFrage() !== false || fragen.length) f.push('Start fragt unter WebDriver');
       skOptZeichnen();
-      if (!$('home-online') || !$('home-online').querySelector('.wip-tag')) f.push('Startseiten-Knopf oder WIP fehlt');
-      if ($('home-online-text').textContent !== t('Rundenzeiten werden nicht online gespeichert')) f.push('Text aus: ' + $('home-online-text').textContent);
+      if (!$('home-online') || $('home-online').querySelector('.wip-tag') || !$('home-online').querySelector('svg')) f.push('Startseiten-Knopf fehlt, hat WIP oder kein Symbol');
+      if ($('home-online').classList.contains('an')) f.push('aus: Knopf gruen');
+      if ($('home-online').title !== t('Rundenzeiten werden nicht online gespeichert') || $('home-online').getAttribute('aria-label') !== $('home-online').title) f.push('Titel aus: ' + $('home-online').title);
       skErsteStreckeFrage();
       if (fragen.length !== 1) f.push('Frage ' + fragen.length + 'x');
       else {
@@ -33214,7 +33215,7 @@
         kFrageWert = 'STProbe2';
         if (ja) ja[1]();
         if (!skSyncAn() || !chOnline().hochladen) f.push('Ja schaltet nicht beides ein');
-        if ($('home-online-text').textContent !== t('Rundenzeiten werden online gespeichert')) f.push('Text an: ' + $('home-online-text').textContent);
+        if ($('home-online').title !== t('Rundenzeiten werden online gespeichert') || !$('home-online').classList.contains('an')) f.push('an: Titel/gruen falsch: ' + $('home-online').title);
       }
       if (skErsteStreckeFrage()) f.push('fragt ein zweites Mal');
       // Nein schaltet beides aus.
@@ -35332,8 +35333,8 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spieler 2: Tempo wird beim Ende des Autopiloten geteilt, einmal' };
   });
 
-  // v1.7.140: Querlagen-Box: vor einer Linkskurve erst Links-Rechts-Impuls wie beim Losfahren des Safety Cars.
-  stAdd('NPC v1.7.140: Querlagen-Box vor Linkskurve - erst Links-Rechts-Impuls', () => {
+  // v1.8.13: Querlagen-Box: Links-Rechts-Impuls erst beim Losfahren, wenn nach dem Boxenteil eine Linkskurve kommt.
+  stAdd('NPC v1.7.140: Querlagen-Box vor Linkskurve - Impuls erst beim Losfahren', () => {
     const f = [];
     const sel = $('ghost-pit-ort');
     const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.splice(0, garage.length), fl: flagState };
@@ -35347,22 +35348,35 @@
           pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
         garage.length = 0; garage.push(a);
         pitTick(a);
+        if (a.ghost.pit.lrAt) f.push('Impuls schon vor dem Halt');
+        if (pitRandByte(a) !== 1) f.push('vor dem Halt nicht voll rechts');
+        // Standzeit abgelaufen: Losfahren
+        a.ghost.tileIndex = pk;
+        a.ghost.pit.phase = 'stand'; a.ghost.pit.at = rennZeitJetzt() - 5000;
+        pitTick(a);
         return a;
       };
-      // Links- und Rechtskurven suchen: Strecke mit Linkskurven (L) bzw. nur Rechtskurven (R).
-      const links = probe('SG3L2G3L2'), rechts = probe('SG3R2G3R2');
-      if (!links.ghost.pit.lrAt) f.push('Linkskurve voraus: kein Impuls');
+      // Strecken durchprobieren: eine, bei der nach dem Boxenteil eine Linkskurve kommt, und eine ohne.
+      const codes = ['SG3L2G3L2', 'SG3R2G3R2', 'SL2G3L2G3', 'SR2G3R2G3', 'SG2L2G4L2G2', 'SG2R2G4R2G2', 'SGL2G3L2G3', 'SGR2G3R2G3'];
+      let links = null, rechts = null;
+      codes.forEach((c) => {
+        let k;
+        try { currentTrackTiles = codeToTrack(c).tiles; lineCache = null; k = pitLinksKurveVoraus({}, { platz: 0 }); } catch (e) { return; }
+        if (k && !links) links = probe(c); else if (!k && !rechts) rechts = probe(c);
+      });
+      if (!links || !rechts) { f.push('keine passenden Teststrecken'); links = links || rechts; rechts = rechts || links; }
+      const p = links.ghost.pit;
+      if (p.phase !== 'raus') f.push('Phase nicht raus');
+      if (!p.lrAt) f.push('Linkskurve nach dem Boxenteil: kein Impuls');
       if (rechts.ghost.pit.lrAt) f.push('nur Rechtskurven: trotzdem Impuls');
-      const p = links.ghost.pit, t0 = p.lrAt;
       const w = (ms) => { p.lrAt = rennZeitJetzt() - ms; return pitRandByte(links); };
       if (w(10) !== -1) f.push('erste Phase nicht voll links (' + w(10) + ')');
       if (w(SC_AUSPARK_LINKS_MS + 10) !== 1) f.push('zweite Phase nicht voll rechts (' + w(SC_AUSPARK_LINKS_MS + 10) + ')');
-      if (w(SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS + 10) !== 1) f.push('danach nicht voll rechts');
-      if (pitRandByte(rechts) !== 1) f.push('ohne Linkskurve nicht voll rechts');
+      if (w(SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS + 10) !== null) f.push('danach noch Impuls');
     } finally {
       currentTrackTiles = merk.tiles; lineCache = null; flagState = merk.fl;
       if (sel) sel.value = merk.wert;
       garage.length = 0; merk.garage.forEach((c) => garage.push(c));
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'kein Impuls vor dem Halt; Linkskurve nach dem Boxenteil: beim Losfahren links, rechts' };
   });

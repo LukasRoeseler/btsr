@@ -3140,9 +3140,11 @@
     letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; background: rgba(0,163,224,.12); }
   .k-apk:hover, .k-apk:focus-visible { background: var(--k-blau); color: var(--k-blau-text); }
   .k-apk[hidden] { display: none; }
-  .home-online-status { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; padding: 3px 12px;
-    background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; font-size: .8em; opacity: .75; cursor: pointer; }
-  .home-online-status:hover, .home-online-status:focus-visible, .home-online-status.an { opacity: 1; }
+  /* v1.8.13: Zeiten-Knopf direkt ueber dem Patchnotes-Knopf; gruen = Rundenzeiten werden online gespeichert, sonst grau. */
+  .home-online-knopf { bottom: 62px; color: #8a8f99; border-color: #8a8f99; }
+  .home-online-knopf:hover, .home-online-knopf:focus-visible { background: #8a8f99; color: #14161c; }
+  .home-online-knopf.an { color: #3ddc84; border-color: #3ddc84; }
+  .home-online-knopf.an:hover, .home-online-knopf.an:focus-visible { background: #3ddc84; color: #14161c; }
   .k-apk svg { width: 15px; height: 15px; }
   .k-tutorial-knopf { font-family: var(--k-font); letter-spacing: .12em; text-transform: uppercase; font-size: 13px;
     background: rgba(10,12,18,.7); color: #fff; border: 2px solid var(--k-blau); border-radius: 0; padding: 6px 16px; }
@@ -6229,8 +6231,6 @@
       <div class="home-lade" id="home-lade" role="status" aria-label="Lädt …" hidden>
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
-      <button type="button" class="home-online-status" id="home-online" title="Optionen &gt; Online">
-        <span id="home-online-text" data-i18n-skip></span> <span class="wip-tag">WIP</span></button>
       <div class="k-titel-fuss">
         <span class="foot-ver">v<span id="app-version">1.8.11</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
@@ -6245,6 +6245,10 @@
     <!-- Patchnotes-Knopf unten rechts: oeffnet die letzten drei Versions-Abschnitte. -->
     <button type="button" id="home-patchnotes" class="home-patchnotes-knopf" aria-label="Patchnotes anzeigen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <!-- v1.8.13 BESTELLT: "Zeiten-Knopf im Menue unten rechts ueber dem Patchnotes-Knopf als Symbol, gruen wenn gespeichert (online), sonst grau, gleiche Funktion (und WIP-Label weg)." -->
+    <button type="button" class="home-patchnotes-knopf home-online-knopf" id="home-online" title="Optionen &gt; Online" aria-label="Optionen &gt; Online" data-i18n-skip>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 2.5h5M12 2.5v3.5"/></svg>
     </button>
     <div id="home-patchnotes-ueber" class="home-patchnotes-ueber" hidden>
       <div class="home-patchnotes-fenster" role="dialog" aria-label="Patchnotes">
