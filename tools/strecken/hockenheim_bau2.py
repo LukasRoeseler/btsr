@@ -34,11 +34,12 @@ tg = np.roll(P1, -1, axis=0) - np.roll(P1, 1, axis=0); tg /= np.linalg.norm(tg, 
 nr = np.c_[-tg[:, 1], tg[:, 0]]     # rechts der Fahrtrichtung (Bildschirm, y nach unten)
 HALB = 6.75
 # ---- Start/Ziel: vor der Haupttribuene / Boxenturm, z = 200 m auf der Boxengeraden
-cand = np.arange(2900, 3400)
-START = int(cand[np.argmin(np.abs(P1[cand, 1] - 200.0))])
+# v1.8.45 BESTELLT: "Hockenheim start/ziel siehe referenzfoto": Start/Ziel auf der Hauptgeraden ca. 41 % von der Suedkurve (OSM-Index 2884)
+# bis Kurve 1 (OSM-Index 3340), laut offiziellem Streckenplan etwas ueber dem Beginn der Boxengasse
+START = 2884 + int(round(0.41 * (3340 - 2884)))
 print('Start/Ziel Index', START, P1[START].round(1))
 # ---- Boxengasse: Laeufe der Fahrbahnmaske rechts der Linie
-KA, KB = 2985, 3375
+KA, KB = 2985, 3375   # Boxengasse wie im Modell (rund 390 m, deckt sich mit dem Streckenplan)
 ds = np.arange(0, 40, 0.25)
 s1 = np.full(N0, np.nan); e1 = np.full(N0, np.nan)
 for k in range(KA, KB + 1):
@@ -53,7 +54,7 @@ for k in range(KA, KB + 1):
         r = [q for q in runs[1:] if q[0] > runs[0][1] + 0.6]
         if r: s1[k] = r[0][0]; e1[k] = r[0][1]
 idx = np.arange(KA, KB + 1)
-ok = ~np.isnan(s1[idx])
+ok = ~np.isnan(s1[idx]) & (idx >= 2985)   # v1.8.45: vor 2985 liefert die Maske die Suedkurve, dort nur auslaufen lassen
 s1i = np.interp(idx, idx[ok], s1[idx][ok]); e1i = np.interp(idx, idx[ok], e1[idx][ok])
 s1i = ndi.median_filter(s1i, 15, mode='nearest'); s1i = ndi.gaussian_filter1d(s1i, 6, mode='nearest')
 e1i = np.minimum(e1i, s1i + 8.5); e1i = ndi.median_filter(e1i, 15, mode='nearest'); e1i = ndi.gaussian_filter1d(e1i, 6, mode='nearest')

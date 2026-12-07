@@ -36286,8 +36286,19 @@
       }
       if (!(rechts > 8 * links)) f.push('Gasse nicht rechts: ' + rechts + ' / ' + links);
       // Die Gasse reicht ueber die Ziellinie (Boxenturm): Bucht kurz vor und kurz nach dem ersten Punkt
-      if (!(p[3].bucht > 5 && p[n - 40].bucht > 5)) f.push('Bucht an der Linie: ' + p[3].bucht + ' / ' + p[n - 40].bucht);
+      if (!(p[3].bucht > 5 && p[n - 12].bucht > 1)) f.push('Bucht an der Linie: ' + p[3].bucht + ' / ' + p[n - 12].bucht);
+      // BESTELLT: "Hockenheim start/ziel siehe referenzfoto": Start/Ziel rund 41 % der Hauptgeraden nach der Suedkurve, 40 bis 130 m nach dem Beginn der Boxengasse
+      let e = n - 1; while (e > n - 200 && p[e].bucht > 0.3) e--;
+      const nachEin = (n - 1 - e) * 2.857 / 1.845;
+      if (!(nachEin > 40 && nachEin < 130)) f.push('Start/Ziel ' + Math.round(nachEin) + ' m nach dem Beginn der Boxengasse');
       if (d.tiles[p[0].tile].type !== TILE_TYPE.START) f.push('kein START');
+      // Spiegelcheck gegen den offiziellen Streckenplan (Nord oben, Karte x = Ost, y = Sued) und OSM (Passung 6 m ohne, 66 m mit Spiegelung):
+      // im Uhrzeigersinn, Start im Westen, danach nordwaerts bis Bernie-Ecclestone (noerdlichster Punkt), Spitzkehre am oestlichsten Punkt, Suedkurve am suedlichsten
+      let flaeche = 0, xmax = 0, ymin = 0, ymax = 0;
+      for (let i = 0; i < n; i++) { const q = p[(i + 1) % n]; flaeche += p[i].x * q.y - q.x * p[i].y; if (p[i].x > p[xmax].x) xmax = i; if (p[i].y < p[ymin].y) ymin = i; if (p[i].y > p[ymax].y) ymax = i; }
+      if (!(flaeche > 0)) f.push('nicht im Uhrzeigersinn');
+      if (!(p[0].x < -800 && p[0].y > 300)) f.push('Start nicht im Westen/Sueden: ' + p[0].x + ', ' + p[0].y);
+      if (!(ymin / n > 0.1 && ymin / n < 0.3 && xmax / n > 0.38 && xmax / n < 0.56 && ymax / n > 0.88)) f.push('Reihenfolge Nord/Ost/Sued ' + [ymin, xmax, ymax].map((v) => (v / n).toFixed(2)).join('/'));
       // Randsteine: Streifenlinien, jede liegt am Fahrbahnrand (Abstand zur Mittellinie zwischen Rand und Rand + Breite)
       const mk = (d.markierungen || []).filter((m) => m.streifen);
       let laenge = 0, aussen = 0, punkte = 0;
