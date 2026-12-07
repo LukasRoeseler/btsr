@@ -2928,6 +2928,7 @@
 
   $('race-wx-start').addEventListener('change', (e) => {
     raceWxStart = e.target.value;
+    if (typeof vfSchneeSetzen === 'function') vfSchneeSetzen(false);   // v1.8.45: Schnee ist nur virtuell; die virtuelle Garage setzt ihn danach selbst
     // Sofort planen, nicht erst bei der naechsten Rennvorbereitung - sonst passiert im
     // freien Fahren nie etwas.
     if (raceWxStart === 'wechsel' && wxWechselAt === null) wxWechselPlanen(weather === 'rain');

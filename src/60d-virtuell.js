@@ -7407,6 +7407,7 @@
     const fehlt = [];
     const wx = $('race-wx-start') ? $('race-wx-start').value : 'dry';
     VF.wetterVorher = typeof weather !== 'undefined' ? weather : null;
+    if (wx !== 'rain') vfSchneeSetzen(false);   // v1.8.45: Schnee nur zusammen mit Regen als Startwetter
     if (wx === 'rain' && typeof setWeather === 'function') setWeather('rain');
     else if (wx === 'wechsel' && typeof wxWechselPlanen === 'function') {
       // v1.5: wechselhaft auch virtuell. Der Wetter-Takt (wxWechselTick, 70-race.js) laeuft unabhaengig vom
@@ -10300,7 +10301,7 @@
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar', 'Scheibentönung']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
     ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke', 'Randstreifen eben']],
-    ['Tageszeit und Wetter', ['Tageszeit', 'Himmel', 'Niederschlag']]];
+    ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
   // Anzahl bleibt zusaetzlich in der Garage (v1.7.78 BESTELLT: NPC-Zahl in die Garage).
@@ -10534,15 +10535,6 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die Randstreifen (links blau/weiß, rechts rot/weiß) liegen bündig in der Fahrbahn wie auf der echten Carrera-Bahn: aufgedruckt, ohne Höhenstufe und ohne Rattern beim Überfahren. Aus: erhabener Randstein wie bisher. Gilt ab der nächsten Fahrt.') + '</small>');
       z.dataset.vfRandflach = '1';
-      rechts.appendChild(z);
-    }
-    {
-      const an = vfSchneeAn();
-      const w = () => { vfSchneeSetzen(!an); vfGarageNeu(); };
-      const z = garWertZeile(t('Niederschlag'), an ? t('Schnee') : t('Regen'), w, w);
-      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Was fällt, wenn es regnet: Regen oder Schnee. Schnee fällt langsamer in treibenden Flocken, die Bahn bleibt wie bei leichtem Regen feucht (etwas weniger Grip), nichts bleibt liegen. Der Wetter-Knopf schaltet trocken, Regen, Schnee.') + '</small>');
-      z.dataset.vfNiederschlag = '1';
       rechts.appendChild(z);
     }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
@@ -10789,9 +10781,20 @@
     {
       const sel = $('race-wx-start');
       if (sel && sel.options.length) {
-        const opts = [...sel.options], ji = Math.max(0, opts.findIndex((o) => o.value === sel.value));
-        const w = (d) => { sel.value = opts[(ji + d + opts.length) % opts.length].value; sel.dispatchEvent(new Event('change', { bubbles: true })); vfGarageNeu(); };
-        const z = garWertZeile(t('Wetter'), opts[ji].textContent.trim(), () => w(-1), () => w(1));
+        // v1.8.45 BESTELLT: "In the garage, why is there no snow under weather?" Schnee steht in der Wetter-Reihe hinter
+        // Regen: Regen + Schnee-Merker (vfSchneeSetzen). Jede andere Wahl loescht den Merker (auch das change-Ereignis
+        // von race-wx-start in 70-race.js), im echten Fahren gibt es keinen Schnee.
+        const opts = [...sel.options].map((o) => ({ wert: o.value, schnee: false, name: o.textContent.trim() }));
+        const ri = opts.findIndex((o) => o.wert === 'rain');
+        if (ri >= 0) opts.splice(ri + 1, 0, { wert: 'rain', schnee: true, name: t('Schnee') });
+        const ji = Math.max(0, opts.findIndex((o) => o.wert === sel.value && o.schnee === (sel.value === 'rain' && vfSchneeAn())));
+        const w = (d) => {
+          const n = opts[(ji + d + opts.length) % opts.length];
+          sel.value = n.wert; sel.dispatchEvent(new Event('change', { bubbles: true }));   // loescht den Schnee-Merker
+          vfSchneeSetzen(n.schnee);
+          vfGarageNeu();
+        };
+        const z = garWertZeile(t('Wetter'), opts[ji].name, () => w(-1), () => w(1));
         z.dataset.feld = 'wetter';
         rechts.appendChild(z);
       }

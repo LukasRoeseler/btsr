@@ -35843,6 +35843,24 @@
       if (vfSchneeAktiv()) f.push('Schnee trotz aus');
       weather = 'dry'; localStorage.setItem(VF_SCHNEE_STORE, 'an');
       if (vfSchneeAktiv()) f.push('Schnee bei trocken');
+      // v1.8.45: Schnee in der Wetter-Reihe der Garage; race-wx-start loescht den Merker (kein Schnee im echten Rennen)
+      {
+        const sel = $('race-wx-start'), mSel = sel.value;
+        try {
+          const tmp = document.createElement('div'); vfGarageOptionen(tmp, {});
+          const z = tmp.querySelector('[data-feld="wetter"]');
+          if (!z) f.push('Wetter-Zeile fehlt');
+          else {
+            sel.value = 'rain'; vfSchneeSetzen(true);
+            const tmp2 = document.createElement('div'); vfGarageOptionen(tmp2, {});
+            const z2 = tmp2.querySelector('[data-feld="wetter"]');
+            if (!z2 || z2.textContent.indexOf(t('Schnee')) < 0) f.push('Wetter-Zeile zeigt nicht Schnee');
+          }
+          if (tmp.querySelector('[data-vf-niederschlag]')) f.push('Niederschlag-Zeile noch da');
+          vfSchneeSetzen(true); sel.value = 'rain'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+          if (vfSchneeAn()) f.push('race-wx-start loescht Schnee nicht');
+        } finally { sel.value = mSel; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
       // Shader kompiliert
       const gl = document.createElement('canvas').getContext('webgl');
       if (gl) { try { const S = vfSchneeBauen(gl, 50); if (!(S && S.n === 50)) f.push('Schneeprogramm'); } catch (e) { f.push('Schneeshader: ' + e.message); } const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
