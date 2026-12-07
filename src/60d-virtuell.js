@@ -2762,7 +2762,11 @@
     indeqBruecke: { name: 'Törnerschleife 2.0 mit Brücke', pfad: 'img/strecken/indeq-bruecke.json' },
     // Dritte Variante der Toernerschleife (aus dem Fork gnen54, Toernerschleife_V3.dxf): Startplaetze, Boxen,
     // Pfeil und gestrichelte Ein-/Ausfahrt als Markierungen aus der DXF.
-    toerner3: { name: 'Törnerschleife V3', pfad: 'img/strecken/toerner3.json' } };
+    toerner3: { name: 'Törnerschleife V3', pfad: 'img/strecken/toerner3.json' },
+    // v1.8.13 BESTELLT: "Add Hockenheim as a virtual track (like the Toernerring)". Mittellinie aus dem 3D-Modell
+    // "Hockenheimring" von SidewalkNZ (CC BY 4.0, siehe img/strecken/LIZENZ.txt; tools/strecken/hockenheim_*.py),
+    // Fahrbahnbreite aus dem Modell, WIP.
+    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json' } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.

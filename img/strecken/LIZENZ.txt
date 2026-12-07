@@ -4,3 +4,11 @@ Streckenlayout: "Toernerschleife 2.0" von Driftstrecken.de (https://driftstrecke
 Freigabe: schriftlich (E-Mail) von Driftstrecken.de am 18.11.2026, das Streckenlayout unter Nennung
 der Urheberrechte im Open-Source-Projekt OmegaSim (Steuerung - Garage - Virtuell fahren) zu verwenden.
 Umsetzung (DXF, Mittellinie, Start/Ziel, Boxengasse): Gnen54.
+
+Hockenheimring (img/strecken/hockenheim.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+This work is based on "Hockenheimring" (https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866)
+by SidewalkNZ (https://sketchfab.com/SidewalkNZ) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Changes: from the 3D model only the centre line, the road width and the pit lane position of the racing surface were
+extracted (tools/strecken/hockenheim_*.py), smoothed, resampled, scaled to slot-car size and stored as points in
+hockenheim.json. The model itself and its textures are not part of OmegaSim.

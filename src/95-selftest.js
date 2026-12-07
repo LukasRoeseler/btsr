@@ -14696,11 +14696,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3') f.push('Liste ' + l.join(','));   // + Toernerschleife V3
-      if (kQuadPunkte('bahn').anzahl !== 4) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 3 Rollrennstrecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring
+      if (kQuadPunkte('bahn').anzahl !== 5) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 4 Rollrennstrecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -35365,4 +35365,44 @@
       garage.length = 0; merk.garage.forEach((c) => garage.push(c));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
+  });
+
+  // v1.8.13 BESTELLT: "Add Hockenheim as a virtual track (like the Toernerring)". Freie Strecke aus dem 3D-Modell von SidewalkNZ.
+  stAdd('Virtuell v1.8.13: Hockenheimring als freie Strecke (WIP): laedt, geschlossen, START, Laenge, Fahrt startet', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null, mass = '';
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    try {
+      if (!VF_FREIE.hockenheim) return { ok: false, mass: 'nicht in VF_FREIE' };
+      if (vfStreckenListe().indexOf('hockenheim') < 0) f.push('nicht in der Streckenliste');
+      if (t(VF_FREIE.hockenheim.name).indexOf('WIP') < 0) f.push('ohne WIP im Namen');
+      const d = await vfFreiLaden('hockenheim');
+      const p = d.pts, n = p.length;
+      // geschlossen: der letzte Punkt ist der erste, der vorletzte liegt einen Punktabstand davor
+      if (Math.hypot(p[n - 1].x - p[0].x, p[n - 1].y - p[0].y) > 0.01) f.push('nicht geschlossen');
+      const ab = Math.hypot(p[n - 2].x - p[0].x, p[n - 2].y - p[0].y);
+      if (ab < 2 || ab > 4) f.push('Schliessabstand ' + ab.toFixed(2));
+      let len = 0, maxSpr = 0;
+      for (let i = 0; i + 1 < n; i++) { const s = Math.hypot(p[i + 1].x - p[i].x, p[i + 1].y - p[i].y); len += s; maxSpr = Math.max(maxSpr, s); }
+      if (len < 6000 || len > 12000) f.push('Laenge ' + Math.round(len));
+      if (maxSpr > 4) f.push('Punktabstand bis ' + maxSpr.toFixed(2));
+      if (!d.tiles.length || d.tiles[p[0].tile].type !== TILE_TYPE.START) f.push('keine START-Kachel am ersten Punkt');
+      if (!d.tiles.some((x) => x.type === TILE_TYPE.PIT)) f.push('keine PIT-Kachel');
+      if (!(d.halb > 8 && d.halb < 16)) f.push('halbe Breite ' + d.halb);
+      // Fahrt startet auf der Strecke
+      localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+      if (!virtuellStarten()) f.push('virtuelle Fahrt startet nicht');
+      else {
+        if (!VF.frei || VF.freiId !== 'hockenheim') f.push('Fahrt nicht auf Hockenheim: ' + VF.freiId);
+        if (!VF.boxN) f.push('Fahrt ohne Boxengasse');
+        if (VF.pts.length < 2000) f.push('Fahrt mit ' + VF.pts.length + ' Punkten');
+      }
+      mass = Math.round(len) + ' Einheiten, ' + n + ' Punkte, halb ' + d.halb + ', Boxpunkte ' + (VF.boxN || 0);
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
