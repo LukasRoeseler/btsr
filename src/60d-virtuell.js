@@ -238,6 +238,20 @@
   // v1.7.81: Querschnitt des Randsteins von innen (Fahrbahn) nach aussen: [Anteil der Breite, Anteil der Hoehe ky, Licht].
   const VF_RAND_PROFIL = [[0, 0.45, 0.78], [0.07, 0.85, 0.93], [0.16, 1, 1.0], [0.84, 1, 1.0], [0.93, 0.8, 0.9], [1, 0.35, 0.74]];
   const VF_RAND_GLANZ = 0.24;
+  // v1.8.13 BESTELLT: "Add an option where the CH kerbs (Randstreifen) are not raised but like on the real track."
+  // Optionen > Virtuell > Strecke und Umgebung: eben = bündig mit der Fahrbahn (nur aufgedruckt, gleiche Farben und
+  // Pfeile), ohne Höhenstufe und ohne Rattern. Ab Werk aus (erhabener Randstein wie bisher); gilt ab der nächsten Fahrt.
+  const VF_RANDFLACH_STORE = 'omegasim-vf-randflach';
+  function vfRandFlach() { try { return localStorage.getItem(VF_RANDFLACH_STORE) === 'an'; } catch (e) { return false; } }
+  // v1.8.13 BESTELLT: "Besides rain, add snow in virtual driving (effects like rain, it does not stay lying on the ground)."
+  // Schnee ist Regen mit anderer Darstellung: gleiche Front, gleicher (nasser) Griff, aber fallen Flocken, kein Donner,
+  // kein Regenrauschen, nasser Glanz nur wie bei leichtem Regen, nichts bleibt liegen. Ab Werk aus.
+  const VF_SCHNEE_STORE = 'omegasim-vf-schnee';
+  const VF_SCHNEE_GLANZ_MAX = 0.3;
+  function vfSchneeAn() { try { return localStorage.getItem(VF_SCHNEE_STORE) === 'an'; } catch (e) { return false; } }
+  function vfSchneeSetzen(an) { try { localStorage.setItem(VF_SCHNEE_STORE, an ? 'an' : 'aus'); } catch (e) { /* privat */ } }
+  // Schnee faellt nur in der virtuellen Fahrt und nur, solange es "regnet" (weather === 'rain').
+  function vfSchneeAktiv() { return !!(typeof VF !== 'undefined' && VF.aktiv && vfSchneeAn() && typeof weather !== 'undefined' && weather === 'rain'); }
   // Gemerkte Pixel (einmal je Sitzung) und wie oft sie erzeugt wurden (Selbsttest).
   const vfTexDaten = { bahn: null, rand: null, boden: null, bodenId: null };
   const vfTexZaehler = { bahn: 0, rand: 0, boden: 0 };
@@ -1101,7 +1115,8 @@
   function vfBahnGeometrie(pts, nrm, tiles, ao) {
     const strasse = [], rand = [];
     const nurAussen = vfNurAussenKerbs();
-    const half = vfHalbW(), kw = TRACK_KERB_W, ky = 0.09, n = pts.length;
+    const flach = vfRandFlach();   // v1.8.13: Randstreifen bündig aufgedruckt
+    const half = vfHalbW(), kw = TRACK_KERB_W, ky = flach ? 0.012 : 0.09, n = pts.length;
     const rnd = vfZufall(4242 + tiles.length * 31 + Math.round(Math.abs(pts[n - 1].x) * 7));
     const off = (i, d) => [pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d];
     const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
@@ -1240,7 +1255,7 @@
             const w0 = va + (vb - va) * s0, w1 = va + (vb - va) * s1;
             // v1.7.81 BESTELLT: "The kerbs could look a bit better". Profil statt flacher Platte (VF_RAND_PROFIL): innen und
             // aussen eine abgerundete Kante, die tiefer liegt und dunkler ist, oben flach - wie der geformte Kunststoff.
-            const PR = VF_RAND_PROFIL;
+            const PR = flach ? [[0, 1, 1], [1, 1, 1]] : VF_RAND_PROFIL;
             for (let r = 0; r + 1 < PR.length; r++) {
               const A = PR[r], B = PR[r + 1], fa = fuge ? VF_FUGE_FARBE : ct, ka = fuge ? 1 : A[2], kb = fuge ? 1 : B[2];
               const pa0 = lerp(i0, o0, A[0]), pa1 = lerp(i1, o1, A[0]), pb0 = lerp(i0, o0, B[0]), pb1 = lerp(i1, o1, B[0]);
@@ -1250,6 +1265,7 @@
               }
             }
             const yi = ky * PR[0][1], ya_ = ky * PR[PR.length - 1][1];
+            if (flach) continue;   // v1.8.13: keine Seitenwände, der Streifen liegt bündig
             vfViereck(rand, [i0[0], yi, i0[1], uw, w0], [i1[0], yi, i1[1], uw, w1], [i1[0], 0, i1[1], uw, w1], [i0[0], 0, i0[1], uw, w0], fuge ? VF_FUGE_FARBE : wand);
             vfViereck(rand, [o0[0], ya_, o0[1], uw, w0], [o1[0], ya_, o1[1], uw, w1], [o1[0], -0.05, o1[1], uw, w1], [o0[0], -0.05, o0[1], uw, w0], fuge ? VF_FUGE_FARBE : aussen);
           }
@@ -7042,7 +7058,7 @@
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
     const kerbRand = vfHalbW() * 2 * 0.095;
-    const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
+    const kerb = !vfRandFlach() && !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;   // v1.8.13: flacher Randstreifen = kein Stoss, kein Rattern
     VF.kerbJetzt = kerb;
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
@@ -7161,11 +7177,15 @@
   // (vfRennEinstellungenZurueck). Der Knopf ist hell, solange es regnet.
   function vfWetterKnopf() {
     if (typeof setWeather !== 'function' || typeof weather === 'undefined') return;
-    const neu = weather === 'rain' ? 'dry' : 'rain';
+    // v1.8.13: trocken -> Regen -> Schnee -> trocken (Schnee = Regen mit Flocken, siehe vfSchneeAn)
+    const trocken = weather !== 'rain', schneit = !trocken && vfSchneeAn();
     if (VF.wxWechsel) { if (typeof wxWechselAt !== 'undefined') wxWechselAt = null; VF.wxWechsel = false; }
     VF.wxEinmalAt = null;
-    setWeather(neu);
-    showHudToast(t('Wetter') + ': ' + t(neu === 'rain' ? 'Regen' : 'Trocken'));
+    let name;
+    if (trocken) { vfSchneeSetzen(false); setWeather('rain'); name = 'Regen'; }
+    else if (!schneit) { vfSchneeSetzen(true); name = 'Schnee'; }
+    else { vfSchneeSetzen(false); setWeather('dry'); name = 'Trocken'; }
+    showHudToast(t('Wetter') + ': ' + t(name));
   }
   // v1.7.4 BESTELLT: "virtuell moeglichst komplett verdrahten, sodass auch Meisterschaft und Challenges korrekt
   // klappen". Ein Rennen (nicht Training) auf der gebauten Bahn startet ueber das Rennen der App (konsoleLosfahren):
@@ -7918,12 +7938,73 @@
     ['m', 'auge', 'kasten', 'fall', 'strich', 't', 'staerke'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, b, n, u, a: gl.getAttribLocation(p, 'a'), m16: new Float32Array(16), t: 0 };
   }
-  function vfRegenStaerke() {
+  function vfRegenRoh() {
     try { return typeof wxRainLevel === 'function' ? Math.max(0, Math.min(1, wxRainLevel())) : 0; } catch (e) { return 0; }
+  }
+  // Bei Schnee gilt fuer Glanz, Himmel und Spiegelung hoechstens leichter Regen (VF_SCHNEE_GLANZ_MAX).
+  function vfRegenStaerke() {
+    const r = vfRegenRoh();
+    return vfSchneeAktiv() ? Math.min(r, VF_SCHNEE_GLANZ_MAX) : r;
+  }
+  // v1.8.13: Schneeflocken. Gleicher Kasten um die Kamera wie beim Regen, aber Punkte statt Striche: langsam (etwa
+  // 1,5 m/s), je Flocke eigene Groesse, Fallgeschwindigkeit und Seitenschwung (sin im Vertex-Shader), weiss und rund.
+  const VF_SCHNEE_N = { perf: 1500, qual: 4000 };
+  const VF_SCHNEE_FALL = 3.2;
+  function vfSchneeBauen(gl, n) {
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec4 a; uniform mat4 m; uniform vec3 auge; uniform vec3 kasten; uniform float fall; uniform float t; uniform float px;'
+      + 'varying float va;'
+      + 'void main(){ vec3 lo = auge - kasten * 0.5; float ph = a.w * 6.2831;'
+      + ' vec3 q = a.xyz * kasten + vec3(0.0, -fall * (0.65 + 0.7 * a.w) * t, 0.0);'
+      + ' q.x += sin(t * (0.5 + a.w * 0.9) + ph * 3.0) * 1.6; q.z += cos(t * (0.4 + a.w * 0.8) + ph * 5.0) * 1.6;'
+      + ' q = mod(q - lo, kasten) + lo;'
+      + ' gl_Position = m * vec4(q, 1.0); float w = max(gl_Position.w, 0.5);'
+      + ' gl_PointSize = clamp(px * (0.35 + 0.9 * a.w) / w, 1.5, 14.0); va = 0.55 + 0.45 * a.w; }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; varying float va; uniform float staerke;'
+      + 'void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float k = 1.0 - smoothstep(0.35, 1.0, d);'
+      + ' gl_FragColor = vec4(0.96, 0.98, 1.0, 0.9 * k * va * staerke); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const d = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) d.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4);
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+    const u = {};
+    ['m', 'auge', 'kasten', 'fall', 't', 'px', 'staerke'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
+    return { p, b, n, u, a: gl.getAttribLocation(p, 'a'), m16: new Float32Array(16), t: 0 };
+  }
+  function vfSchneeMalen(gl, pv, auge, dt, roh) {
+    if (!VF.schnee) VF.schnee = vfSchneeBauen(gl, VF.grafik && vfWacheStufe() < 2 ? VF_SCHNEE_N.qual : VF_SCHNEE_N.perf);
+    const R = VF.schnee;
+    R.t = (R.t + Math.min(0.1, dt || 0.016)) % 1000;
+    gl.useProgram(R.p);
+    for (let i = 0; i < 16; i++) R.m16[i] = pv[i];
+    gl.uniformMatrix4fv(R.u.m, false, R.m16);
+    gl.uniform3f(R.u.auge, auge[0], auge[1], auge[2]);
+    gl.uniform3f(R.u.kasten, VF_REGEN_KASTEN[0], VF_REGEN_KASTEN[1], VF_REGEN_KASTEN[2]);
+    gl.uniform1f(R.u.fall, VF_SCHNEE_FALL);
+    gl.uniform1f(R.u.t, R.t);
+    gl.uniform1f(R.u.px, (gl.drawingBufferHeight || 720) * 0.3);
+    gl.uniform1f(R.u.staerke, 0.5 + 0.5 * roh);
+    gl.bindBuffer(gl.ARRAY_BUFFER, R.b);
+    gl.enableVertexAttribArray(R.a);
+    gl.vertexAttribPointer(R.a, 4, gl.FLOAT, false, 16, 0);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);
+    gl.drawArrays(gl.POINTS, 0, Math.max(1, Math.round(R.n * roh)));
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disableVertexAttribArray(R.a);
   }
   function vfRegenMalen(gl, pv, auge, dt) {
     const st = vfRegenStaerke();
     if (st < 0.02) return;
+    if (vfSchneeAktiv()) {   // v1.8.13: Flocken statt Tropfen, Schleier nur leicht
+      vfRegenSchleier(gl, st * 0.8);
+      vfSchneeMalen(gl, pv, auge, dt, vfRegenRoh());
+      return;
+    }
     vfRegenSchleier(gl, st);        // erst der Schleier, dann die Tropfen darueber (sonst verschwinden sie im Grau)
     if (!VF.regen) VF.regen = vfRegenBauen(gl, VF.grafik && vfWacheStufe() < 2 ? VF_REGEN_N.qual : VF_REGEN_N.perf);
     const R = VF.regen;
@@ -9951,8 +10032,8 @@
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
-    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke']],
-    ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
+    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke', 'Randstreifen eben']],
+    ['Tageszeit und Wetter', ['Tageszeit', 'Himmel', 'Niederschlag']]];
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
   // Anzahl bleibt zusaetzlich in der Garage (v1.7.78 BESTELLT: NPC-Zahl in die Garage).
@@ -10177,6 +10258,24 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Begrenzung gut 1,6 m hinter dem Randstein auf beiden Seiten der gebauten Bahn, mit Anstoßen: Betonmauer mit Fangzaun oder doppelte Leitplanke mit Fangzaun dahinter (wie an der Nordschleife). Wo sie auf die Bahn käme (enge Kurven, nahe Abschnitte) oder Deko steht, bleibt eine Lücke; Bäume rücken dahinter. Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfMauern = '1';
+      rechts.appendChild(z);
+    }
+    {
+      const an = vfRandFlach();
+      const w = () => { try { localStorage.setItem(VF_RANDFLACH_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Randstreifen eben'), an ? t('An') : t('Aus'), w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die Randstreifen (links blau/weiß, rechts rot/weiß) liegen bündig in der Fahrbahn wie auf der echten Carrera-Bahn: aufgedruckt, ohne Höhenstufe und ohne Rattern beim Überfahren. Aus: erhabener Randstein wie bisher. Gilt ab der nächsten Fahrt.') + '</small>');
+      z.dataset.vfRandflach = '1';
+      rechts.appendChild(z);
+    }
+    {
+      const an = vfSchneeAn();
+      const w = () => { vfSchneeSetzen(!an); vfGarageNeu(); };
+      const z = garWertZeile(t('Niederschlag'), an ? t('Schnee') : t('Regen'), w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Was fällt, wenn es regnet: Regen oder Schnee. Schnee fällt langsamer in treibenden Flocken, die Bahn bleibt wie bei leichtem Regen feucht (etwas weniger Grip), nichts bleibt liegen. Der Wetter-Knopf schaltet trocken, Regen, Schnee.') + '</small>');
+      z.dataset.vfNiederschlag = '1';
       rechts.appendChild(z);
     }
     // v1.7.32: Fahrbahn (Kunststoff, Carrera-Matte, Asphalt). v1.7.38: je Streckenart eine Zeile (gebaute Bahn: Vorgabe
@@ -10654,7 +10753,7 @@
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
-    VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schleier = null;
+    VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schnee = null; VF.schleier = null;
     // Was die virtuelle Fahrt am echten Fahren veraendert hat, zuruecknehmen: Schaden wie beim Start,
     // eine hier gesetzte gelbe Flagge (Knopf "Gelbe Flagge") aufheben, gehaltene Touch-Eingaben loslassen
     // (die Schicht verschwindet, ein pointerup kaeme nie mehr) und keine dreckige Luft mitnehmen.

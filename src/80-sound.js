@@ -1621,7 +1621,8 @@
   // mehreren Stellen gerufen wird (Sichtbarkeitswechsel, Lautstaerkeregler). Es ist jetzt
   // "es regnet ueberhaupt", die Staerke steht in rainLevel.
   function setAmbienceRainLevel(lvl) {
-    const v = Math.max(0, Math.min(1, lvl || 0));
+    // v1.8.13: bei Schnee (virtuell) kein Regenrauschen, nur ein Hauch
+    const v = Math.max(0, Math.min(1, lvl || 0)) * (typeof vfSchneeAktiv === 'function' && vfSchneeAktiv() ? 0.12 : 1);
     ambience.rainLevel = v;
     ambience.rainOn = v > 0.001;
     refreshAmbienceGains();
@@ -1658,7 +1659,7 @@
     // Thunder every 20-30s while it rains (user's spec); otherwise a pass-by every 8-25s.
     // Timing follows the WEATHER, not the audio: the storm exists whether or not the
     // ambience is audible, so the interval must not depend on loaded buffers either.
-    const storm = weather === 'rain';
+    const storm = weather === 'rain' && !(typeof vfSchneeAktiv === 'function' && vfSchneeAktiv());   // v1.8.13: Schnee ohne Donner
     const wait = storm ? 20000 + Math.random() * 10000 : 8000 + Math.random() * 17000;
     setTimeout(() => {
       if (storm) {
