@@ -2070,9 +2070,14 @@
     } catch (e) { /* egal */ }
   }
   setTimeout(speicherPruefen, 4000);
+  // v1.8.12: Drehzahlanteil, wie ihn der Fahrer sieht und hoert. Im virtuellen Pacejka-Modus rechnet vfAnzeigeAntrieb
+  // (60d-virtuell.js) ihn aus dem Tempo mit Tempofaktor (st.anzRpmFrac); sonst ist es der Wert der Physik.
+  function anzRpmFrac(st) { return st.anzRpmFrac !== undefined ? st.anzRpmFrac : st.rpmFrac; }
   function gearLabel(st) {
     if (st.driveMode === 'reverse') return 'R';
     if (st.driveMode === 'neutral') return 'N';
+    // v1.8.12: Anzeigegang (Pacejka virtuell, siehe vfAnzeigeAntrieb in 60d-virtuell.js), sonst der Gang der Physik.
+    if (st.anzGang !== undefined) return String(st.anzGang + 1);
     return String(st.currentGear + 1);
   }
 
@@ -2103,7 +2108,7 @@
     const st = motor.state;
     // Die Schaltlichter aus SEINER Drehzahl. Dieselbe Funktion wie die grosse Leiste im
     // Cockpit - siehe schaltLampen(), dort steht auch die Farbregel.
-    schaltLampen($(pre + '-shift'), st.rpmFrac, st.onLimiter);
+    schaltLampen($(pre + '-shift'), anzRpmFrac(st), st.onLimiter);
     // Latenz (WIP): laufend wechselnde Werte (Tempo, Tank, Temperaturen, Akku) ohne Versatz-Animation -
     // nur Text bei Aenderung. Der Versatz bleibt bei Werten, die SPRINGEN (Gang, Name, Zustand, Runden).
     schreibeWert($(pre + '-speed'), Math.round(Math.abs(st.speedKmh) * TACHO_SCALE), true);
@@ -2460,7 +2465,7 @@
     // Shift LEDs. Green, then red, then BLUE for the last two. The blue pair above red,
     // not below it, is what real GT3 wheels use for "shift now", and it makes the strip
     // readable without counting lamps.
-    const frac = Math.max(0, Math.min(1, st.rpmFrac));
+    const frac = Math.max(0, Math.min(1, anzRpmFrac(st)));
     schaltLampen($('race-shift'), frac, st.onLimiter);
 
     // ABS is a real flag in the model, so it earns a cell. Traction control does not exist

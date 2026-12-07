@@ -2309,13 +2309,16 @@
   // VF_SICHT.kmh angezeigten km/h, gedaempft), und auf dem Randstein ruckelt das Bild leicht senkrecht. Die Kamera selbst
   // bleibt unberuehrt: geaendert wird eine Kopie (feste Arrays, keine Allokation je Bild).
   const VF_SICHT_STORE = 'omegasim-vf-sicht-tempo';
-  const VF_SICHT = { plus: 9, kmh: 260, wackeln: 0.06 };
+  const VF_SICHT = { plus: 9, kmh: 260, kmhPacejka: 340, wackeln: 0.06 };   // v1.8.12: in Pacejka mehr Luft nach oben
   function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
     if (!VF.sichtAn || !(id === 'verfolger' || id === 'nah' || id === 'haube')) { VF.fovPlus = 0; return k; }
     const kmh = Math.abs(physEngine.state.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
-    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.3);
+    // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
+    // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
+    const sichtRef = (VF.tempoFaktor || 1) > 1 ? VF_SICHT.kmhPacejka : VF_SICHT.kmh;
+    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / sichtRef), 1.3);
     VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 3);
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
@@ -4133,7 +4136,7 @@
     const zeit = (ms) => (ms === null || ms === undefined ? '–' : (typeof vfZeitAcc === 'function' ? vfZeitAcc(ms, 3) : (ms / 1000).toFixed(3)));
     const set = (sel, v) => { const e = d.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
     set('.vf-p2-tempo', String(Math.round(Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1))));
-    set('.vf-p2-gang', st.gearLabel !== undefined ? String(st.gearLabel) : (st.driveMode === 'reverse' ? 'R' : String((st.currentGear || 0) + 1)));
+    set('.vf-p2-gang', st.gearLabel !== undefined ? String(st.gearLabel) : (st.driveMode === 'reverse' ? 'R' : String((st.anzGang !== undefined ? st.anzGang : (st.currentGear || 0)) + 1)));
     set('.vf-p2-runde', String(P.runden));
     set('.vf-p2-letzte', zeit(P.letzte));
     set('.vf-p2-beste', zeit(P.beste));
@@ -6767,6 +6770,35 @@
       }
     }
   }
+  // v1.8.12 GEMELDET: "Auf dem Handy fahren die Autos viel schneller, aber nur im ersten Gang." In Pacejka laufen Weg,
+  // Tacho und Anzeige mit dem Tempofaktor (3,4), das Getriebe von physEngine aber mit dem Modelltempo ohne Faktor: der
+  // erste Gang endet bei 25 % von 4,0 = 1,0 Modell-km/h, und auf normalen Strecken fuhr das Auto kaum darueber, waehrend
+  // der Tacho schon 230 zeigte. Die PHYSIK bleibt unberuehrt (Schub, Gang, Lenkgrenze, also auch die Rundenzeiten);
+  // nur Anzeigegang und Anzeigedrehzahl (Gangziffer, Drehzahlmesser, Schaltlicht, Motorton) werden aus dem Tempo
+  // MIT Faktor mit derselben Gangtabelle und Schaltschwellen (mit Hysterese) gerechnet. Ergebnis in st.anzGang und
+  // st.anzRpmFrac (gelesen von gearLabel, anzRpmFrac, motorDrehzahl). Ausser Pacejka (Faktor 1), im Rueckwaerts- und
+  // Leerlauf, bei Handschaltung, im Drift (eigenes Getriebe) und im Hubschrauber bleiben beide undefiniert.
+  function vfAnzeigeAntrieb(st) {
+    const cfg = physEngine.config, tf = VF.tempoFaktor || 1;
+    if (!(tf > 1.0001) || !cfg.autoShift || VF.hubschrauber || VF.dp || st.driveMode !== 'forward' || !cfg.gears || !cfg.gears.length) {
+      st.anzGang = undefined; st.anzRpmFrac = undefined; return;
+    }
+    const n = cfg.gears.length, v = Math.abs(st.speedKmh || 0) * tf;
+    const gas = (typeof throttleY === 'number' ? throttleY : 0) > 0.05;
+    let g = Math.max(0, Math.min(n - 1, st.anzGang | 0));
+    const rpmIn = (gi) => cfg.rpmScale * cfg.gears[gi].ratio * (v / cfg.topSpeedKmh);
+    for (let i = 0; i < n; i++) {
+      const r = rpmIn(g);
+      if (g < n - 1 && r >= cfg.upshiftRpm && gas) g++;
+      else if (g > 0 && r <= cfg.downshiftRpm) g--;
+      else break;
+    }
+    st.anzGang = g;
+    const rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpmIn(g)));
+    let frac = (rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM);
+    if (g === 0) frac = Math.max(frac, st.rpmFrac || 0);   // Anfahren: Kupplungsdrehzahl der Physik
+    st.anzRpmFrac = Math.max(0, Math.min(1, frac));
+  }
   // v1.7.24: der Schritt EINES Spielers je Bild (bis 1.7.23 mitten in vfBild): Rueckwaertsgang, Fahrphysik, Spuren,
   // Geist (nur Spieler 1), Einschlag der Raeder, Ort auf der Strecke, Bruecke, Box (nur Spieler 1), Abseits, Randstein.
   // Fuer Spieler 2 laeuft er mit dessen Zustand in VF (vfSplitTausch). nr = Spieler (Rumpeln an dessen Pad).
@@ -6791,6 +6823,7 @@
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
+    vfAnzeigeAntrieb(st);   // v1.8.12: Anzeigegang und -drehzahl
     if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
     vfUltraSpurenSchritt();   // v1.7.17
     vfBahnStaubSchritt(dt);   // v1.7.119: Staub auf der Bahn (nur Optik)
@@ -8738,7 +8771,7 @@
     const tf = Math.round(Math.max(0, Math.min(100, tank)));
     if (A.tf !== tf) { A.tf = tf; u.tankBar.style.transform = 'scaleX(' + (tf / 100) + ')'; }
     // Drehzahl in 20 Segmenten; in den letzten zwei blinkt der Gang blau (Schaltlicht).
-    const seg = Math.round(Math.max(0, Math.min(1, st.rpmFrac || 0)) * 20);
+    const seg = Math.round(Math.max(0, Math.min(1, anzRpmFrac(st) || 0)) * 20);
     if (A.seg !== seg) {
       A.seg = seg;
       u.dreh.style.setProperty('--f', String(seg / 20));
@@ -10476,6 +10509,7 @@
       VF.abbruch = false;
     }
     VF.aktiv = false;
+    for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
     VF.schatte = null; VF.schatteProg = null; VF.grafik = false; VF.regen = null; VF.schleier = null;

@@ -258,7 +258,7 @@
   function motorDrehzahl(st, modell) {
     const b = sampleEngine.band[modell || sampleEngine.car || $('sound-profile').value];
     if (!b || !(b.limiter > b.idle)) return st.rpm;
-    const f = Math.max(0, Math.min(1, st.rpmFrac || 0));
+    const f = Math.max(0, Math.min(1, anzRpmFrac(st) || 0));   // v1.8.12: Anzeigewert im Pacejka-Modus
     return b.idle + f * (b.limiter - b.idle);
   }
 
@@ -3148,7 +3148,7 @@
     const st = physEngine.state, p = soundProfile;
     let pitchNorm, load;
     if (physicsEnabled) {
-      pitchNorm = st.rpmFrac;
+      pitchNorm = anzRpmFrac(st);   // v1.8.12: Pacejka virtuell: Tonhoehe zur angezeigten Drehzahl
       load = st.engineLoad;
     } else {
       pitchNorm = load = Math.abs(throttleMagnitude); // raw mode: unchanged behaviour

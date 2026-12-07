@@ -35366,3 +35366,50 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
   });
+
+  // v1.8.12 GEMELDET: "Auf dem Handy fahren die Autos viel schneller, aber nur im ersten Gang." In Pacejka (Tempofaktor 3,4)
+  // lief das Getriebe mit dem Modelltempo ohne Faktor. Jetzt rechnen Anzeigegang und -drehzahl mit dem Tempo mit Faktor.
+  stAdd('Virtuell v1.8.12: Pacejka zeigt mehrere Gaenge, GT3 und Drift unveraendert, Physik-Gang bleibt', () => {
+    const f = [];
+    const merkTf = VF.tempoFaktor, merkGas = throttleY, merkDp = VF.dp, merkHub = VF.hubschrauber;
+    const st = { speedKmh: 0, driveMode: 'forward', currentGear: 0, rpmFrac: 0.1 };
+    try {
+      VF.dp = null; VF.hubschrauber = false; throttleY = 1;
+      // Pacejka: Fahrt von 0 bis 1,05 Modell-km/h (typisches Spitzentempo) -> der Anzeigegang steigt ueber mehrere Gaenge.
+      VF.tempoFaktor = VF_PACEJKA_TEMPO;
+      const gaenge = new Set(); let letzter = -1, rueck = 0, topRpm = 0;
+      for (let v = 0; v <= 1.05; v += 0.005) {
+        st.speedKmh = v; vfAnzeigeAntrieb(st);
+        gaenge.add(st.anzGang); if (st.anzGang < letzter) rueck++; letzter = st.anzGang; topRpm = Math.max(topRpm, st.anzRpmFrac);
+        if (st.anzRpmFrac < 0 || st.anzRpmFrac > 1) f.push('Drehzahlanteil ' + st.anzRpmFrac);
+      }
+      if (gaenge.size < 4) f.push('Pacejka nur ' + gaenge.size + ' Gaenge');
+      if (rueck) f.push('Gang faellt beim Beschleunigen (' + rueck + ')');
+      if (letzter < 3) f.push('bei 1,05 nur Gang ' + (letzter + 1));
+      if (gearLabel(st) !== String(st.anzGang + 1)) f.push('gearLabel ' + gearLabel(st));
+      if (anzRpmFrac(st) !== st.anzRpmFrac) f.push('anzRpmFrac');
+      // Hysterese: bei Tempo knapp unter dem Hochschalten nicht zurueck, bei Gaswegnahme erst weit unten runter.
+      st.speedKmh = 0.5; vfAnzeigeAntrieb(st); const g1 = st.anzGang; throttleY = 0; st.speedKmh = 0.49; vfAnzeigeAntrieb(st);
+      if (st.anzGang !== g1) f.push('Gang flattert ohne Gas');
+      // Physik unberuehrt: der Gang der Physik steht weiter in currentGear
+      if (st.currentGear !== 0 || st.rpmFrac !== 0.1) f.push('Physikzustand veraendert');
+      // Rueckwaerts und Leerlauf: keine Ueberschreibung
+      st.driveMode = 'reverse'; vfAnzeigeAntrieb(st);
+      if (st.anzGang !== undefined || st.anzRpmFrac !== undefined) f.push('Rueckwaerts ueberschrieben');
+      st.driveMode = 'forward';
+      // GT3 (Faktor 1): keine Anzeigewerte
+      VF.tempoFaktor = 1; st.speedKmh = 1.0; vfAnzeigeAntrieb(st);
+      if (st.anzGang !== undefined || st.anzRpmFrac !== undefined) f.push('GT3 ueberschrieben');
+      if (gearLabel(st) !== String(st.currentGear + 1)) f.push('GT3 gearLabel');
+      // Drift: eigenes Getriebe
+      VF.tempoFaktor = VF_PACEJKA_TEMPO; VF.dp = { gear: 0 }; vfAnzeigeAntrieb(st);
+      if (st.anzGang !== undefined) f.push('Drift ueberschrieben');
+      VF.dp = null;
+      // Sichtfeld: bei normalem Pacejka-Tempo (230 angezeigt) noch Luft nach oben
+      const tacho = 1.0 * TACHO_SCALE * VF_PACEJKA_TEMPO;
+      const fov = VF_SICHT.plus * Math.pow(Math.min(1, tacho / VF_SICHT.kmhPacejka), 1.3);
+      if (!(fov < VF_SICHT.plus * 0.8)) f.push('Sichtfeld gesaettigt (' + fov.toFixed(1) + ')');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka: Gang 1 bis 6 mit Hysterese, Rueckwaerts/GT3/Drift unveraendert, Physikgang bleibt, Sichtfeld nicht gesaettigt' };
+  });
