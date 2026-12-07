@@ -3140,6 +3140,9 @@
     letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; background: rgba(0,163,224,.12); }
   .k-apk:hover, .k-apk:focus-visible { background: var(--k-blau); color: var(--k-blau-text); }
   .k-apk[hidden] { display: none; }
+  .home-online-status { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; padding: 3px 12px;
+    background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; font-size: .8em; opacity: .75; cursor: pointer; }
+  .home-online-status:hover, .home-online-status:focus-visible, .home-online-status.an { opacity: 1; }
   .k-apk svg { width: 15px; height: 15px; }
   .k-tutorial-knopf { font-family: var(--k-font); letter-spacing: .12em; text-transform: uppercase; font-size: 13px;
     background: rgba(10,12,18,.7); color: #fff; border: 2px solid var(--k-blau); border-radius: 0; padding: 6px 16px; }
@@ -6226,6 +6229,8 @@
       <div class="home-lade" id="home-lade" role="status" aria-label="Lädt …" hidden>
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
+      <button type="button" class="home-online-status" id="home-online" title="Optionen &gt; Online">
+        <span id="home-online-text" data-i18n-skip></span> <span class="wip-tag">WIP</span></button>
       <div class="k-titel-fuss">
         <span class="foot-ver">v<span id="app-version">1.7.139</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
@@ -7568,6 +7573,10 @@
     <div class="card subpage" id="sub-patchnotes">
       <button class="misc-back goto-tab" data-tab="options">&larr; Optionen</button>
       <h2>Patchnotes</h2>
+      <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
+      <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Streckenzeiten: Ob deine Rundenzeiten online gespeichert werden, fragt die App einmal beim ersten Start, danach nur noch unter Optionen &gt; Online (nicht mehr bei jeder Challenge). Die Startseite zeigt, ob gerade online gespeichert wird, ein Tipp darauf &#246;ffnet die Einstellung. Bestzeiten im Zeitfahren erscheinen auch f&#252;r nicht gespeicherte Strecken (unter dem Streckencode). Zeiten derselben Strecke werden zusammengef&#252;hrt, auch beim Wiederherstellen einer Sicherung. Challenges lassen sich nach Neueste Zeiten sortieren. Echtes Fahren: F&#228;hrt ein NPC &#252;ber die Querlage an den Streckenrand in die Box und kommt davor eine Linkskurve, gibt er wie das Safety-Car erst einen kurzen Links-Rechts-Impuls. Spieler 2 (und 3) bekommt nach dem Ende der Gelbphase keinen Temposchub mehr. Virtuell: Mit zwei USB-Gamepads startet der geteilte Bildschirm jetzt auch mit gemischten Pads und auch, wenn das zweite Pad erst w&#228;hrend der Fahrt gedr&#252;ckt wird. AR: Die Strecke ist nicht mehr blass (es lag wieder Nebel &#252;ber dem Bild).</li>
+      </ul>
       <p class="muted"><b><span data-i18n-skip>1.7</span></b></p>
       <ul class="muted" id="patchnotes-17" style="padding-left:20px; line-height:1.7">
         <li>Virtuell: Das RC Flugzeug startet wieder. Der Ladebildschirm wartete auf die R&#228;der der Autos, die das Flugzeug gar nicht braucht, und hing deshalb bis zu einer Minute. Jetzt ist es nach wenigen Sekunden startklar.</li>
@@ -17820,7 +17829,7 @@
     "Das Fahrgefühl Gran Accelerato wird zu zwei Modi (WIP): „Gran Hybrismo“ wie Gran Turismo Sport (viel Grip, weicher Reifenscheitel, kaum Lastwechsel, eine Stabilitätshilfe lenkt ein ausbrechendes Heck sanft gegen, beim Bremsen bleibt die Lenkung wie mit ABS, die Reifentemperatur wirkt wenig) und „Assetto Carrera“ wie Assetto Corsa Competizione (leicht bremsen dreht ein, Lupfen lässt das Heck kommen, Gas schiebt, scharfe Haftgrenze mit Untersteuern beim Überfahren, Reifenfenster: kalt und überhitzt deutlich weniger Grip, warm am meisten; keine Hilfen). Gespeicherte Stände mit Gran Accelerato laden als Gran Hybrismo. Behoben: Tempo-Lenkung und Selbstzentrierung kamen nie am Auto an, die Lastempfindlichkeit verstärkte die Lastwechsel statt sie zu dämpfen, der Schalter „Übersteuern“ wurde ignoriert, und beim virtuellen Fahren waren die Reifen nach wenigen Sekunden dauerhaft überhitzt (jetzt mit Abkühlung, und das Standardauto hat Abtrieb). NPCs: MAX beschleunigt und bremst wie Arcade, alle anderen Stufen wie Sim+, unabhängig von der Abstimmung von Spieler 1; der Regler „MAX: Beschleunigung“ entfällt.": "The Gran Accelerato driving feel becomes two modes (WIP): “Gran Hybrismo” like Gran Turismo Sport (lots of grip, a soft tyre peak, hardly any load transfer, a stability aid gently counter-steers a rear that steps out, the steering stays under braking as with ABS, tyre temperature has little effect) and “Assetto Carrera” like Assetto Corsa Competizione (light braking rotates the car, lifting off brings the rear round, throttle pushes, a sharp limit with understeer when you overdrive it, a tyre window: cold and overheated clearly less grip, warm the most; no aids). Saved states with Gran Accelerato load as Gran Hybrismo. Fixed: speed-sensitive steering and self-centring never reached the car, load sensitivity amplified load transfer instead of damping it, the “Oversteer” switch was ignored, and in virtual driving the tyres were permanently overheated after a few seconds (now they cool down, and the default car has downforce). NPCs: MAX accelerates and brakes like Arcade, all other levels like Sim+, independent of player 1's setup; the “MAX: acceleration” slider is gone.",
     "Streckeneditor: Die Teileleiste unten und „Meine Teile“ zeigen die echten Teile, wie der Editor sie zeichnet. Die Boxengasse sieht aus wie das Originalteil (Bucht mit Boxenmarkierungen). Neue Editor-Optionen (WIP): „Boxengasse erzwingen“ (nur mit Boxengasse in „Meine Teile“) und „Brücken“ als Anzahl (Standard 0) mit Meldung, wenn es mit den Teilen nicht geht. WLAN-Mehrspieler ist kein eigener Reiter mehr, sondern ein Knopf in der Autos-Kachel mit dem Stand (Host/verbunden). Startschirm: Knöpfe mit Steuerkreuz, Pfeiltasten oder Maus wählen, Starten ist vorgewählt und blau, ✕/A/Enter startet; unten links dreht ein kleines Streckenteil, solange Updates geprüft oder Klänge geladen werden.": "Track editor: the piece bar at the bottom and “My pieces” show the real pieces as the editor draws them. The pit lane looks like the original piece (bay with pit markings). New editor options (WIP): “Force pit lane” (only with a pit lane in “My pieces”) and “Bridges” as a number (default 0) with a message if it is not possible with the pieces. Wi-Fi multiplayer is no longer a tab of its own but a button in the cars tile showing the status (host/connected). Start screen: choose buttons with the d-pad, arrow keys or mouse, Start is preselected and blue, ✕/A/Enter starts; at the bottom left a small track piece turns while updates are checked or sounds load.",
     "Zeiten online speichern?": "Save times online?",
-    "Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.": "Save times on this track online? Your name and the track will then be stored publicly.",
+    "Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.": "Save lap times online? Your name and the track will then be stored publicly.",
     "Ändern kannst du das jederzeit unter Optionen > Online.": "You can change this at any time under Options > Online.",
     "Ja, online speichern": "Yes, save online",
     "Zeiten werden online gespeichert": "Times are saved online",
@@ -18680,6 +18689,10 @@
     "Virtuell: Pacejka (wie echte CH Autos) neu abgeglichen mit den neuen Zeiten auf euren eigenen Strecken (echt und virtuell auf derselben Strecke): virtuell war es rund 19 % zu schnell, jetzt etwa so schnell wie das echte Auto (Tempo und Griff etwas niedriger). Die TV-Kamera hängt nicht mehr: sie fährt bis zum Schnitt mit dem Auto mit, auch dort, wo kein Kameraposten Platz hat, und hält das Auto auch bei hohem Tempo im Bild. Die Motorhaubenkamera des Mustang sitzt weiter vorn. FAHREN: Die Strecken-Kachel zeigt ein kleines Uhr-Zeichen, wenn es für die Strecke Zeiten gibt, und der neue Knopf „Zeiten anzeigen“ öffnet die Seite der Strecke unter Challenges.": "Virtual: Pacejka (like real CH cars) recalibrated with the new times on your own tracks (real and virtual on the same track): virtual was about 19 % too fast, now it is about as fast as the real car (tempo and grip a bit lower). The TV camera no longer hangs: it moves with the car until the cut, also where no camera post fits, and keeps the car in the picture even at high speed. The Mustang hood camera sits further forward. DRIVE: the track tile shows a small clock symbol when the track has times, and the new button “Show times” opens the track's page under Challenges.",
     "Virtuell: Neu im Training ist ein RC Flugzeug (noch in Arbeit). Es steht auf einem Fahrwerk mit Spornrad: die Räder drehen sich, das Spornrad lenkt mit dem Seitenruder, beim Anrollen hebt sich das Heck, dann hebt es ab. Der Gashebel bleibt wie am RC-Sender stehen. Zu hart aufgesetzt springt es oder geht zu Bruch, ebenso mit der Flächenspitze, dem Propeller oder einem Kopfstand. Das Modell ist selbst gebaut. Pacejka (wie echte CH Autos) fühlt sich auf den Geraden weniger schnell an: weniger Endtempo und Beschleunigung, dafür etwas mehr Griff in den Kurven, die Rundenzeiten bleiben gleich.": "Virtual: New in training is an RC plane (work in progress). It sits on tail-dragger landing gear: the wheels turn, the tail wheel steers with the rudder, the tail rises during the takeoff roll, then it lifts off. Like on an RC transmitter, the throttle stays where you leave it. Land too hard and it bounces or crashes, as it does with a wingtip, the propeller or a nose-over. The model is our own. Pacejka (like real CH cars) feels less fast on the straights: lower top speed and acceleration, a bit more grip in the corners, same lap times.",
     "Virtuell: Das RC Flugzeug startet wieder. Der Ladebildschirm wartete auf die Räder der Autos, die das Flugzeug gar nicht braucht, und hing deshalb bis zu einer Minute. Jetzt ist es nach wenigen Sekunden startklar.": "Virtual: The RC plane starts again. The loading screen waited for the car wheels, which the plane does not use, and hung for up to a minute. Now it is ready after a few seconds.",
+    "Rundenzeiten werden online gespeichert": "Lap times are stored online",
+    "Rundenzeiten werden nicht online gespeichert": "Lap times are not stored online",
+    "Neueste Zeiten": "Newest times",
+    "Streckenzeiten: Ob deine Rundenzeiten online gespeichert werden, fragt die App einmal beim ersten Start, danach nur noch unter Optionen > Online (nicht mehr bei jeder Challenge). Die Startseite zeigt, ob gerade online gespeichert wird, ein Tipp darauf öffnet die Einstellung. Bestzeiten im Zeitfahren erscheinen auch für nicht gespeicherte Strecken (unter dem Streckencode). Zeiten derselben Strecke werden zusammengeführt, auch beim Wiederherstellen einer Sicherung. Challenges lassen sich nach Neueste Zeiten sortieren. Echtes Fahren: Fährt ein NPC über die Querlage an den Streckenrand in die Box und kommt davor eine Linkskurve, gibt er wie das Safety-Car erst einen kurzen Links-Rechts-Impuls. Spieler 2 (und 3) bekommt nach dem Ende der Gelbphase keinen Temposchub mehr. Virtuell: Mit zwei USB-Gamepads startet der geteilte Bildschirm jetzt auch mit gemischten Pads und auch, wenn das zweite Pad erst während der Fahrt gedrückt wird. AR: Die Strecke ist nicht mehr blass (es lag wieder Nebel über dem Bild).": "Track times: The app asks once at first start whether your lap times are stored online, after that only under Options > Online (no longer for every challenge). The start page shows whether times are stored online, tapping it opens the setting. Time attack bests also appear for unsaved tracks (under the track code). Times of the same track are merged, also when restoring a backup. Challenges can be sorted by newest times. Real driving: When an NPC moves to the track edge for a pit stop via lateral position and a left curve comes first, it now does a short left-right impulse like the safety car. Player 2 (and 3) no longer gets a speed boost when the yellow phase ends. Virtual: With two USB gamepads, split screen now also starts with mixed pads and when the second pad is pressed only during the drive. AR: The track no longer looks pale (fog was covering the picture again).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21564,6 +21577,9 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Rundenzeiten werden online gespeichert": "Los tiempos por vuelta se guardan online",
+    "Rundenzeiten werden nicht online gespeichert": "Los tiempos por vuelta no se guardan online",
+    "Neueste Zeiten": "Tiempos más recientes",
     "Handy": "Móvil",
     "Formel 2026 (Abu Saif, WIP)": "Fórmula 2026 (Abu Saif, WIP)",
     "Papaya / Blau": "Papaya / Azul",
@@ -23172,7 +23188,7 @@
     "Info-Screen:": "Pantalla de info:",
     "Lädt …": "Cargando …",
     "Zeiten online speichern?": "¿Guardar tiempos online?",
-    "Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.": "¿Guardar online los tiempos de este circuito? Tu nombre y el circuito se guardarán públicamente.",
+    "Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.": "¿Guardar los tiempos por vuelta online? Tu nombre y el circuito se guardarán entonces públicamente.",
     "Ändern kannst du das jederzeit unter Optionen > Online.": "Puedes cambiarlo en cualquier momento en Opciones > Online.",
     "Ja, online speichern": "Sí, guardar online",
     "Zeiten werden online gespeichert": "Los tiempos se guardan online",
@@ -32291,6 +32307,22 @@
     }
     log('Autopilot aus: Tempo uebernommen (Faktor ' + f.toFixed(2) + '), Auto rollt von dort aus.', 'info');
   }
+  // v1.7.140 GEMELDET: "Spieler 2 bekommt nach dem Ende der Gelbphase einen starken Schub, bei Spieler 1 war das mal so."
+  // Ursache: die Uebergabe aus v1.0.39 (apUebergabe) gab es nur fuer Spieler 1. Unter Autopilot geht das Gas ungestreckt
+  // hinaus, danach kommen topSpeedScale und Akku-Ausgleich wieder drauf, und dasselbe Modelltempo ergab bis zu 1,8-mal so
+  // viel Gas. Jetzt dieselbe Teilung fuer jeden Zusatzspieler (z.apVorher), im RC-Modus ueber seinen Auslaufwert.
+  function apUebergabeVon(z) {
+    const f = Math.max(0.05, (topSpeedScale || 1)
+      * (typeof batteryCompensationScale === 'function' ? batteryCompensationScale() : 1));
+    if (spielerPhysikAn(z)) {
+      const st = z.motor.state;
+      st.speedKmh /= f;
+      if (typeof st.virtualSpeed === 'number') st.virtualSpeed /= f;
+    } else if (z.rcLage) {
+      z.rcLage.wert = Math.max(0, Math.min(1, (z.outThrottle || 0) / f));
+    }
+    log('Autopilot aus (Spieler ' + z.nr + '): Tempo uebernommen (Faktor ' + f.toFixed(2) + '), Auto rollt von dort aus.', 'info');
+  }
   function autopilotGreiftFuer(wer) {
     const zPl = wer >= 2 ? zusatzPlatz(wer) : null;
     const car = zPl ? zPl.car : playerCar;
@@ -32966,7 +32998,7 @@
     z.apTakt = false;
     // v1.2.4: eigener Modus je Spieler (spielerPhysikAn, 49-spieler.js).
     if (!spielerPhysikAn(z)) {
-      if (!autopilotGreiftFuer(z.nr)) { z.lastTime = null; return; }
+      if (!autopilotGreiftFuer(z.nr)) { if (z.apVorher) apUebergabeVon(z); z.apVorher = false; z.lastTime = null; return; }
       z.apTakt = true;
       if (z.lastTime === null) apEinstieg(z.motor, Math.max(0, z.throttle || 0));
     }
@@ -33023,6 +33055,8 @@
     let lenkung = fahrhilfeVollGilt(z.car) ? 0 : z.steer;
     let bremse = gasKennlinie(Math.max(0, -z.throttle), z.motor.config.brakeGamma);
     const ap2 = autopilot(bremse, z.nr);
+    if (!ap2 && z.apVorher) apUebergabeVon(z);   // v1.7.140: Uebergabe ohne Temposprung auch fuer Spieler 2/3
+    z.apVorher = !!ap2;
     if (ap2) {
       gas = ap2.throttle;
       bremse = ap2.brake;
@@ -43228,9 +43262,8 @@
     saveTrackStore(store);
     refreshTrackList();
     log(`Strecke "${name}" gespeichert (${currentTrackTiles.length} Teile).`, 'info');
-    // v1.3.15 BESTELLT: beim ersten Speichern einer Strecke einmal fragen, ob ihre Zeiten online
-    // gespeichert werden sollen (72c-strecken-online.js, gemerkt, nur einmal).
-    if (typeof skErsteStreckeFrage === 'function') skErsteStreckeFrage();
+    // v1.7.140: die Frage nach dem Online-Speichern kommt nicht mehr hier, sondern einmal beim ersten Start
+    // (skErsteStartFrage in 72c-strecken-online.js); sonst nur unter Optionen > Online.
   }
   $('track-save').onclick = () => {
     const name = $('track-name').value.trim();
@@ -45437,6 +45470,10 @@
   function vfDrinnen() { return true; }
   function vfNebelF() {
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
+  }
+  // v1.7.140: Shaderquelle ohne Nebel (AR): der aktuelle Nebelterm und der alte Draussen-Term werden zu 0.0.
+  function vfOhneNebel(src, nebel) {
+    return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
   }
   function vfFotoGlsl() {
     const wb = vfDrinnen() ? 'vec3(1.025, 1.0, 0.965)' : 'vec3(1.0, 1.0, 0.99)';
@@ -48550,17 +48587,66 @@
   const VF_SPLIT_FELDER = ['x', 'y', 'h', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lhV', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
     'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus'];
+  // v1.7.140 GEMELDET: "Mit 2 USB-Gamepads geht es nicht, einmal war nur 1 Auto da". Zwei billige USB-Pads melden oft EIN
+  // Pad mit mapping 'standard' und eines ohne (oder umgekehrt): die alte Zaehlung nahm dann nur die gemappten (= 1) und
+  // startete keinen geteilten Bildschirm. Jetzt zaehlt ein ungemapptes Pad mit, wenn kein gemapptes dieselbe Hersteller-/
+  // Produktnummer hat (Windows listet NUR dasselbe Pad doppelt: gemappt und roh, mit gleicher Nummer).
+  function vfPadKennung(p) {
+    const id = String((p && p.id) || '');
+    let m = /vendor:\s*([0-9a-f]{4}).*product:\s*([0-9a-f]{4})/i.exec(id) || /^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(id);
+    return m ? (m[1] + ':' + m[2]).toLowerCase() : '';
+  }
+  function vfPadZahlListe(l) {
+    l = (l || []).filter(Boolean);
+    const g = l.filter((p) => p.mapping === 'standard'), roh = l.filter((p) => p.mapping !== 'standard');
+    if (!g.length) return roh.length;
+    const bekannt = g.map(vfPadKennung);
+    // Ein rohes Pad ohne lesbare Nummer gilt (wie bisher) als Doppelgaenger eines gemappten.
+    const eigene = roh.filter((p) => { const k = vfPadKennung(p); return k && bekannt.indexOf(k) < 0; });
+    return g.length + eigene.length;
+  }
   function vfPadZahl() {
     let l = [];
     try { l = typeof padsSortiert === 'function' ? padsSortiert() : Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { l = []; }
-    const g = l.filter((p) => p && p.mapping === 'standard');
-    return g.length || l.length;
+    return vfPadZahlListe(l);
   }
   function vfSplitMoeglich(opts) {
     opts = opts || {};
     if (opts.ar || opts.marker || opts.studie || opts.extern || VF.hubschrauber) return false;
     if (typeof vfTutLaeuft === 'function' && vfTutLaeuft()) return false;
     return vfPadZahl() >= 2;
+  }
+  // v1.7.140 GEMELDET: "einmal war nur 1 Auto da". Der Browser listet ein Pad erst, wenn darauf eine Taste gedrueckt wurde:
+  // beim Start der Fahrt war das zweite Pad oft noch unsichtbar, der geteilte Bildschirm wurde nie gestartet. Jetzt (alle
+  // 0,7 s, aus vfBild) steigt Spieler 2 auch waehrend der Fahrt ein, sobald ein zweites Pad auftaucht; die NPCs weichen
+  // dann (wie beim Start mit zwei Pads), Spieler 2 beginnt eine Reihe hinter Spieler 1.
+  function vfSplitSpaet(jetzt) {
+    if (VF.p2 || VF.splitSpaetNein || !VF.aktiv || VF.laedt || VF.ampel || !VF.modell || !VF.tprog) return false;
+    if (VF.splitSpaetAt && jetzt - VF.splitSpaetAt < 700) return false;
+    VF.splitSpaetAt = jetzt;
+    if (!vfSplitMoeglich({ ar: VF.ar, marker: VF.marker, studie: VF.studie, extern: VF.extern })) return false;
+    try {
+      for (const n of (VF.npcs || [])) { if (n.stimme) vfNpcStimmeStopp(n); }
+      VF.npcs = [];
+      vfNpcFest = 0;
+      VF.splitWunsch = true;
+      vfSplitStarten(VF.idx);
+      return !!VF.p2;
+    } catch (e) {
+      VF.splitSpaetNein = true; vfSplitAufraeumen();
+      log('Virtuell: geteilter Bildschirm (spaet): ' + e.message, 'warn');
+      return false;
+    }
+  }
+  // Nach einem Fehler beim Einrichten: Zwei-Spieler-Zustand zuruecknehmen (sonst bliebe zweiSpieler an und Pad 2 steuerte ins Leere).
+  function vfSplitAufraeumen() {
+    const P = VF.p2;
+    if (P && P.getauscht) vfSplitTausch();
+    if (P) zweiSpieler = P.zweiVorher;
+    p2Steer = 0; p2Throttle = 0;
+    if (P && P.hud && P.hud.remove) P.hud.remove();
+    if (VF.schicht) { VF.schicht.classList.remove('vf-split'); const l = VF.schicht.querySelector('.vf-p1-marke'); if (l) l.remove(); const h = VF.schicht.querySelector('.vf-p2hud'); if (h) h.remove(); }
+    VF.p2 = null; VF.splitWunsch = false;
   }
   function vfSplitKlon(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
   function vfSplitStarten(start) {
@@ -51256,6 +51342,7 @@
     const sp = vfSpielerSchritt(dt, st, 1);
     const physMs = sp.physMs, ortMs = sp.ortMs;
     vfSplitSchritt(dt);   // v1.7.24: Spieler 2 (geteilter Bildschirm)
+    vfSplitSpaet(now);    // v1.7.140: zweites Pad erst waehrend der Fahrt aufgetaucht
     vfUltraFxSchritt(dt);   // v1.7.26: Teilchen, Dreck, Bremsglut
     // NPCs: folgen ihrer Spur mit Stufe-1-Tempo und bremsen vor Kurven (vfNpcSteuern).
     // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
@@ -53943,7 +54030,10 @@
     // hat einen eigenen Grafikkontext; nur dessen Shader werden ohne den Nebelterm uebersetzt.
     if (opts.ar || opts.marker) {
       const quelle = gl.shaderSource.bind(gl);
-      gl.shaderSource = (sh, src) => quelle(sh, String(src).replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0'));
+      // v1.7.140 GEMELDET: "AR: die Strecke sieht sehr blass aus" - seit v1.7.80 (alles drinnen) lautet der Nebelterm anders
+      // (vfNebelF), der feste Ausdruck passte nicht mehr und AR hatte wieder Nebel ab 60 cm. Jetzt wird genau vfNebelF() ersetzt.
+      const nebel = vfNebelF();
+      gl.shaderSource = (sh, src) => quelle(sh, vfOhneNebel(src, nebel));
     }   // v1.6.60: in AR zeichnet die Sitzung, die Leinwand bleibt unsichtbar
     // v1.5.154: OES_standard_derivatives (fwidth) fuer den bildschirm-adaptiven Schatten-PCF des Autos.
     // Ohne die Erweiterung bleibt der feste Kern; der Shader prueft das selbst ueber GL_OES_standard_derivatives.
@@ -54260,7 +54350,7 @@
     if (VF.modus === 'knockout') showHudToast(t('NPC-Knockout') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · 3 ' + t('Leben'));
     else if (VF.modus === 'derby') showHudToast(t('Derby') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · ' + t('Health') + ' 100');
     if (!VF.hubschrauber) vfMotorsound();
-    if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { VF.p2 = null; log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
+    if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { vfSplitAufraeumen(); log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
     vfAmbienceAnwenden();   // v1.6.46: Ambience-Schalter der virtuellen Fahrt
     if (typeof showTab === 'function') showTab('race');
     VF.takt = setInterval(vfPaket, VF_TAKT_MS);
@@ -69646,8 +69736,23 @@
       return p ? trackLaengeM(p.tiles) : 0;
     } catch (e2) { return 0; }
   }
+  // v1.7.140 BESTELLT: "Challenges nach 'neueste Zeiten' sortieren": der Zeitpunkt der juengsten Zeit einer Strecke
+  // (lokal, geladene Online-Zeiten, Time Attack). Challenges tragen ihn schon in e.neuste.
+  function commNeuste(e, lokR, lokV) {
+    if (e.art === 'challenge') return e.neuste || 0;
+    const s = e.s, key = String(s.strecke || '');
+    let m = 0;
+    const maxl = (l) => (Array.isArray(l) ? l : []).forEach((z) => { m = Math.max(m, +z.datum || 0); });
+    if (skIstV(key)) maxl(lokV[key.slice(0, -2)]); else maxl(lokR[key]);
+    const on = skOnline.zeiten[key];
+    if (on && Array.isArray(on.zeiten)) on.zeiten.forEach((z) => { m = Math.max(m, Date.parse(z.zeitpunkt) || 0); });
+    const zu = +s.zuletzt || Date.parse(s.zuletzt) || 0;
+    return Math.max(m, zu);
+  }
   function commSortieren(liste) {
-    const wert = (e) => commSort === 'zeiten' ? e.laeufe : commSort === 'laenge' ? commLaenge(e) : e.spieler;
+    const lokR = commSort === 'neu' ? skLokalAlle() : null, lokV = commSort === 'neu' ? skVLokalAlle() : null;
+    const wert = (e) => commSort === 'zeiten' ? e.laeufe : commSort === 'laenge' ? commLaenge(e)
+      : commSort === 'neu' ? commNeuste(e, lokR, lokV) : e.spieler;
     const r = liste.map((e, i) => [e, i, wert(e)]).sort((a, b) => (commSortAuf ? a[2] - b[2] : b[2] - a[2]) || (a[1] - b[1]));
     return r.map((x) => x[0]);
   }
@@ -69727,7 +69832,7 @@
     sort.className = 'sk-chips comm-sort';
     sort.setAttribute('role', 'group');
     sort.setAttribute('aria-label', t('Sortieren'));
-    [['spieler', t('Spieler')], ['zeiten', t('Anzahl Zeiten')], ['laenge', t('Bahnlänge')]].forEach(([k, txt]) => {
+    [['spieler', t('Spieler')], ['zeiten', t('Anzahl Zeiten')], ['laenge', t('Bahnlänge')], ['neu', t('Neueste Zeiten')]].forEach(([k, txt]) => {
       const c = document.createElement('button');
       c.type = 'button';
       c.className = 'sk-chip' + (commSort === k ? ' an' : '');
@@ -70236,6 +70341,9 @@
   }
   function challengeStartenDialog() {
     const o = chOnline();
+    // v1.7.140 BESTELLT: nicht bei jeder Challenge erneut fragen. Ist der Name schon bekannt oder wird nichts online
+    // gespeichert, geht es direkt los; Name und Online-Speichern stehen unter Optionen > Online.
+    if (o.fahrer || !(o.url && o.hochladen)) { challengeStarten(); return; }
     const auto = playerCar ? garageLabel(playerCar) : '';
     konsoleFrage(t('Challenge starten'),
       (auto ? t('Auto: {auto}').replace('{auto}', auto) + '\n' : '')
@@ -71296,6 +71404,7 @@
     const n = $('on-fahrer'), s = $('on-sync');
     if (n && document.activeElement !== n) n.value = chOnline().fahrer || '';
     if (s) s.checked = skSyncAn();
+    skHomeZeichnen();
   }
   // BESTELLT: beim ersten Speichern einer Strecke im Editor einmal fragen. Ja schaltet das
   // Synchronisieren ein, Nein laesst es aus; gefragt wird nur einmal (gemerkt). Rueckgabe true,
@@ -71306,18 +71415,49 @@
     chSchreiben(SK_OPT_STORE, Object.assign(o, { gefragt: true }));
     if (o.sync) return false;
     konsoleFrage(t('Zeiten online speichern?'),
-      t('Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')
+      t('Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')
         + '\n' + t('Ändern kannst du das jederzeit unter Optionen > Online.'),
       [[t('Ja, online speichern'), () => {
          const feld = $('k-frage-eingabe-feld');
          const name = ((feld ? feld.value : '') || kFrageWert || '').trim();
          if (name) skNameSetzen(name);
-         skOptSetzen({ sync: true });
+         skOnlineSetzen(true);
          showHudToast(t('Zeiten werden online gespeichert'));
        }],
-       [t('Nein, nur lokal'), () => skOptZeichnen()]], true, null,
+       [t('Nein, nur lokal'), () => skOnlineSetzen(false)]], true, null,
       { label: t('Name in der Bestenliste'), wert: chOnline().fahrer || '' });
     return true;
+  }
+  // v1.7.140 BESTELLT: "Beim allerersten Start nach dem Online-Speichern fragen, sonst nur im vorhandenen Menue (Optionen >
+  // Online), nicht extra bei jeder Challenge." Die Frage kommt einmal beim ersten Start (nicht mehr beim ersten Speichern einer
+  // Strecke); ein Fenster, das gerade offen ist, wird abgewartet. Mit WebDriver (Tests) nie von selbst.
+  function skErsteStartFrage(n) {
+    try { if (navigator.webdriver) return false; } catch (e) { /* egal */ }
+    if (skOpt().gefragt) return false;
+    if (typeof kFrageOffen !== 'undefined' && kFrageOffen) {
+      if ((n || 0) < 30) setTimeout(() => skErsteStartFrage((n || 0) + 1), 3000);
+      return false;
+    }
+    return skErsteStreckeFrage();
+  }
+  // Ein Schalter fuer beides: Streckenzeiten (sync) und Challenge-Upload (hochladen im Online-Speicher der Challenges).
+  function skOnlineSetzen(an) {
+    skOptSetzen({ sync: !!an, gefragt: true });
+    try {
+      const o = chOnline();
+      o.hochladen = !!an;
+      chSchreiben(CH_ONLINE_STORE, o);
+      const h = $('ch-hochladen');
+      if (h) h.checked = !!an;
+    } catch (e) { /* egal */ }
+  }
+  // v1.7.140 BESTELLT: Startseite zeigt, ob Rundenzeiten online gespeichert werden; ein Tipp fuehrt zu Optionen > Online.
+  function skHomeZeichnen() {
+    const tx = $('home-online-text');
+    if (!tx) return;
+    tx.textContent = skSyncAn() ? t('Rundenzeiten werden online gespeichert') : t('Rundenzeiten werden nicht online gespeichert');
+    const b = $('home-online');
+    if (b) b.classList.toggle('an', skSyncAn());
   }
 
   // ---- Aufzeichnen im Rennen (nur Felder fuellen) ----
@@ -71397,18 +71537,52 @@
   function skMigrieren(d) {
     let v = null;
     try { v = localStorage.getItem(SK_STORE_V); } catch (e) { v = '2'; }
-    if (v === '2') return d;
+    if (v === '3') return d;
     const neu = {};
     Object.keys(d).forEach((k) => {
       (Array.isArray(d[k]) ? d[k] : []).forEach((e) => {
         const nk = skSchluesselAusCode(e.code || k) || k;
-        (neu[nk] = neu[nk] || []).push(e);
+        neu[nk] = skMischenListen(neu[nk], [e]);   // v1.7.140: gleiche Schluessel zusammengefuehrt, Doppelte raus
       });
     });
-    Object.keys(neu).forEach((k) => { neu[k].sort((a, b) => a.zeit - b.zeit); neu[k] = neu[k].slice(0, 30); });
     chSchreiben(SK_STORE, neu);
-    try { localStorage.setItem(SK_STORE_V, '2'); } catch (e) { /* privat */ }
+    try { localStorage.setItem(SK_STORE_V, '3'); } catch (e) { /* privat */ }
     return neu;
+  }
+  // v1.7.140 BESTELLT: "Wenn zwei Strecken mit demselben Code dazukommen, sollen ihre Zeiten zusammengefuehrt werden."
+  // Mehrere Zeitlisten zu einer: gleiche Eintraege (Zeit, Datum, Fahrer, Geraet, Runden) nur einmal, schnellste zuerst,
+  // hoechstens 30 (die Bestzeiten bleiben).
+  function skMischenListen() {
+    const gesehen = new Set(), raus = [];
+    [].slice.call(arguments).forEach((l) => (Array.isArray(l) ? l : []).forEach((e) => {
+      if (!e || !(+e.zeit > 0)) return;
+      const k = [Math.round(e.zeit), e.datum || 0, e.fahrer || '', e.geraet || '', Array.isArray(e.runden) ? e.runden.join(',') : ''].join('|');
+      if (gesehen.has(k)) return;
+      gesehen.add(k);
+      raus.push(e);
+    }));
+    return raus.sort((a, b) => a.zeit - b.zeit).slice(0, 30);
+  }
+  // Zwei Ablagen { Schluessel: [Eintraege] } zusammenfuehren; Schluessel verschiedener Schreibweise (gedreht, gespiegelt)
+  // mit demselben skSchluesselNorm landen in einer Liste.
+  function skStoreVereinen(a, b) {
+    const neu = {};
+    [a, b].forEach((d) => {
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+      Object.keys(d).forEach((k) => {
+        const nk = skSchluesselNorm(k) || k;
+        neu[nk] = skMischenListen(neu[nk], d[k]);
+      });
+    });
+    return neu;
+  }
+  // Fuer das Einlesen einer Sicherung (98b-sicherung.js): die gesicherte Ablage mit der vorhandenen vereinen.
+  function skStoreMischen(storeKey, json) {
+    try {
+      const fremd = JSON.parse(json);
+      const hier = chLesen(storeKey, {});
+      return JSON.stringify(skStoreVereinen(hier, fremd));
+    } catch (e) { return json; }
   }
   function skLokalAlle() {
     const d = chLesen(SK_STORE, {});
@@ -71416,7 +71590,7 @@
   }
   function skLokalSpeichern(key, e) {
     const alle = skLokalAlle();
-    alle[key] = (Array.isArray(alle[key]) ? alle[key] : []).concat([e]).sort((a, b) => a.zeit - b.zeit).slice(0, 30);
+    alle[key] = skMischenListen(alle[key], [e]);
     const keys = Object.keys(alle);
     if (keys.length > 200) {
       const neu = (k) => Math.max(0, ...alle[k].map((x) => x.datum || 0));
@@ -71431,7 +71605,7 @@
   function skVLokalAlle() { const d = chLesen(SK_V_STORE, {}); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }
   function skVLokalSpeichern(key, e) {
     const alle = skVLokalAlle();
-    alle[key] = (Array.isArray(alle[key]) ? alle[key] : []).concat([e]).sort((a, b) => a.zeit - b.zeit).slice(0, 30);
+    alle[key] = skMischenListen(alle[key], [e]);
     const keys = Object.keys(alle);
     if (keys.length > 100) keys.sort((a, b) => Math.max(0, ...alle[b].map((x) => x.datum || 0)) - Math.max(0, ...alle[a].map((x) => x.datum || 0)))
       .slice(100).forEach((k) => { delete alle[k]; });
@@ -71631,6 +71805,20 @@
   // Eigene Strecken (lokal gespeicherte Zeiten) als Eintraege wie aus ?strecken=1.
   function skEigeneStrecken() {
     const alle = skLokalAlle();
+    // v1.7.140 BESTELLT: Zeiten auch ohne gespeicherte Strecke unter ihrem Code zeigen. Time-Attack-Bestzeiten
+    // (omegasim-bestzeiten) einer Strecke ohne Rennzeiten standen bisher nicht in der Liste.
+    try {
+      const bz = typeof bestzeitLesen === 'function' ? bestzeitLesen() : {};
+      Object.keys(bz).forEach((k0) => {
+        const e0 = bz[k0];
+        if (!e0 || !e0.fahrer) return;
+        const k = skSchluesselAusCode(e0.code || k0);
+        if (!k || (Array.isArray(alle[k]) && alle[k].length)) return;
+        const l = Object.values(e0.fahrer).filter((f) => f && f.beste > 0)
+          .map((f) => ({ zeit: +f.beste, fahrer: chOnline().fahrer || '', auto: f.name || '', datum: f.datum || 0, fahrgefuehl: 'unbekannt', runden: [] }));
+        if (l.length) alle[k] = l;
+      });
+    } catch (e) { /* ohne */ }
     return Object.keys(alle).filter((k) => Array.isArray(alle[k]) && alle[k].length && codeToTrack(k)).map((k) => {
       const je = {};
       alle[k].forEach((e) => {
@@ -72000,7 +72188,12 @@
 
   // ---- Verdrahtung ----
   if ($('on-fahrer')) $('on-fahrer').addEventListener('change', () => skNameSetzen($('on-fahrer').value));
-  if ($('on-sync')) $('on-sync').addEventListener('change', () => skOptSetzen({ sync: !!$('on-sync').checked, gefragt: true }));
+  if ($('on-sync')) $('on-sync').addEventListener('change', () => skOnlineSetzen(!!$('on-sync').checked));
+  if ($('home-online')) $('home-online').addEventListener('click', () => {
+    if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-online'); else if (typeof showTab === 'function') { showTab('options'); showSubpage('opt-online'); }
+  });
+  if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { try { skHomeZeichnen(); } catch (e) { /* egal */ } });
+  setTimeout(skErsteStartFrage, 4000);
   if ($('sk-zurueck')) $('sk-zurueck').addEventListener('click', () => showSubpage('ch-community'));
   if ($('sk-laden')) $('sk-laden').addEventListener('click', skInEditorLaden);
   if ($('sk-zeitfahren')) $('sk-zeitfahren').addEventListener('click', () => skZeitFahren(skDetail));   // v1.7.76
@@ -72086,7 +72279,8 @@
       const key = skSchluesselAusCode(tr.code) || tr.code;
       if (schluessel.has(key)) continue;
       schluessel.add(key);
-      raus.push({ art: 'challenge', tr, key, spieler: communitySpieler(d, tr.id), laeufe: (d.times[tr.id] || []).length });
+      raus.push({ art: 'challenge', tr, key, spieler: communitySpieler(d, tr.id), laeufe: (d.times[tr.id] || []).length,
+        neuste: Math.max(0, ...(d.times[tr.id] || []).map((z) => +z.datum || 0)) });
     }
     for (const s of liste || []) {
       const key = skSchluesselAusCode(s.strecke) || s.strecke;
@@ -87135,7 +87329,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const PIT_RAND_BREMS_RAMPE_MS = 100;
   const PIT_RAND_KURZ_MS = 500;
   function pitRandTempo() { return Math.max(GHOST_READ_MIN * 1.05, formationPace() * PIT_RAND_LANGSAM); }
-  function pitRandByte(car) { return pitRandSofort(car) ? pitQuer(car) : null; }
+  // v1.7.140 BESTELLT: "Beim Pitten ueber Querlage: kommt als naechstes eine Linkskurve, erst einen Links-Rechts-Impuls wie
+  // beim Safety Car." Liegt beim Beginn der Randfahrt auf dem aktuellen oder dem naechsten Teil eine Linkskurve (rechts ist dort
+  // aussen), geht das Querlagen-Byte zuerst SC_AUSPARK_LINKS_MS voll links, dann SC_AUSPARK_RECHTS_MS voll rechts (dieselben
+  // Zeiten wie beim Losfahren des Safety Cars) und dann wie bisher voll rechts.
+  function pitLinksKurveVoraus(g) {
+    const t = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles : null;
+    if (!t || t.length < 2 || !g) return false;
+    const i = g.tileIndex;
+    return ghostTurnOf(t[i].type) === -1 || ghostTurnOf(t[(i + 1) % t.length].type) === -1;
+  }
+  function pitRandImpuls(p, now) {
+    if (!p || !p.lrAt) return 0;
+    const seit = now - p.lrAt;
+    if (seit < 0 || seit >= SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS) return 0;
+    return seit < SC_AUSPARK_LINKS_MS ? -1 : 1;
+  }
+  function pitRandByte(car) {
+    if (!pitRandSofort(car)) return null;
+    const q = pitQuer(car);
+    const lr = pitRandImpuls(car.ghost.pit, rennZeitJetzt());
+    return lr < 0 && q === pitRandQuer(car.ghost.pit) ? -1 : q;
+  }
   // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
   function pitRandSofort(car) {
     const p = car && car.ghost && car.ghost.pit;
@@ -88008,6 +88223,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
       if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
+        p.lrAt = pitLinksKurveVoraus(g) ? now : 0;   // v1.7.140: Linkskurve voraus: erst Links-Rechts-Impuls
         log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
         return true;
       }
@@ -121967,6 +122183,52 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     for (const k of ['Spieler', 'Zwei Controller: geteilter Bildschirm (WIP)']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur mit zwei Pads, Tausch symmetrisch, Runde vorwaerts, Beruehrung, Ende stellt zurueck' };
   });
+  stAdd('Virtuell v1.7.140: zwei USB-Pads - gemischte Zuordnung zaehlt 2, zweites Pad spaeter steigt ein, Fehler raeumt auf', () => {
+    const f = [];
+    const pad = (id, mapping) => ({ id, mapping, connected: true });
+    // Zaehlung: zwei rohe = 2; gemappt + rohes mit anderer Nummer = 2; Windows-Doppelgaenger (gleiche Nummer) = 1; zwei gemappte = 2.
+    const A = pad('Xbox 360 Controller (XInput STANDARD GAMEPAD)', 'standard');
+    const Adopp = pad('Controller (Vendor: 045e Product: 028e)', '');
+    const Astd = pad('Wired (STANDARD GAMEPAD Vendor: 045e Product: 028e)', 'standard');
+    const B = pad('USB Gamepad (Vendor: 0079 Product: 0011)', '');
+    if (vfPadZahlListe([B, pad('USB Gamepad (Vendor: 0079 Product: 0011)', '')]) !== 2) f.push('zwei rohe');
+    if (vfPadZahlListe([Astd, B]) !== 2) f.push('gemappt + rohes anderes Pad zaehlt nur ' + vfPadZahlListe([Astd, B]));
+    if (vfPadZahlListe([Astd, Adopp]) !== 1) f.push('Windows-Doppelgaenger zaehlt doppelt');
+    if (vfPadZahlListe([A, pad('x', 'standard')]) !== 2) f.push('zwei gemappte');
+    if (vfPadZahlListe([A, pad('unlesbar', '')]) !== 1) f.push('rohes ohne Nummer neben gemapptem soll wie bisher als Doppelgaenger gelten');
+    if (vfPadZahlListe([]) !== 0 || vfPadZahlListe([A]) !== 1) f.push('0/1 Pad');
+    // Spaeter Einstieg: Zustand sichern und mit Attrappen pruefen.
+    const merkVF = {}; for (const k of ['p2', 'aktiv', 'laedt', 'ampel', 'modell', 'tprog', 'npcs', 'splitWunsch', 'splitSpaetNein', 'splitSpaetAt', 'hubschrauber', 'ar', 'marker', 'studie', 'extern', 'idx']) merkVF[k] = VF[k];
+    const merkF = { zahl: vfPadZahl, starten: vfSplitStarten, nf: vfNpcFest, zwei: zweiSpieler, st: [p2Steer, p2Throttle] };
+    let ruf = 0, ruft = null;
+    try {
+      Object.assign(VF, { p2: null, aktiv: true, laedt: false, ampel: null, modell: {}, tprog: {}, npcs: [{}], splitWunsch: false, splitSpaetNein: false, splitSpaetAt: 0,
+        hubschrauber: false, ar: null, marker: null, studie: false, extern: null, idx: 7 });
+      vfSplitStarten = (st) => { ruf++; ruft = st; VF.p2 = { s: { x: 0, y: 0, h: 0 }, getauscht: false, zweiVorher: false }; };
+      vfPadZahl = () => 1;
+      if (vfSplitSpaet(1000) || ruf) f.push('mit einem Pad eingestiegen');
+      vfPadZahl = () => 2;
+      if (vfSplitSpaet(1100) || ruf) f.push('Drosselung 0,7 s fehlt');
+      if (!vfSplitSpaet(2000) || ruf !== 1 || ruft !== 7 || !VF.p2) f.push('zweites Pad steigt nicht ein');
+      if (VF.npcs.length !== 0 || vfNpcFest !== 0) f.push('NPCs bleiben');
+      // Helikopter/Flugzeug mit zwei Pads: kein geteilter Bildschirm.
+      VF.p2 = null; VF.splitSpaetAt = 0; VF.hubschrauber = true; ruf = 0;
+      if (vfSplitSpaet(5000) || ruf) f.push('Helikopter/Flugzeug geteilt');
+      VF.hubschrauber = false; VF.extern = 'rennen'; VF.splitSpaetAt = 0;
+      if (vfSplitSpaet(9000) || ruf) f.push('Rennen geteilt');
+      VF.extern = null;
+      // Fehler beim Einrichten: Aufraeumen stellt zweiSpieler wieder her.
+      VF.splitSpaetAt = 0; zweiSpieler = false;
+      vfSplitStarten = () => { VF.p2 = { s: {}, getauscht: false, zweiVorher: false }; zweiSpieler = true; p2Steer = 0.5; throw new Error('Test'); };
+      if (vfSplitSpaet(20000) || VF.p2 !== null || zweiSpieler !== false || p2Steer !== 0 || !VF.splitSpaetNein) f.push('Fehler raeumt nicht auf');
+      if (vfBild.toString().indexOf('vfSplitSpaet(now)') < 0) f.push('nicht in vfBild');
+      if (virtuellStarten.toString().indexOf('vfSplitAufraeumen()') < 0) f.push('Startfehler raeumt nicht auf');
+    } finally {
+      vfSplitStarten = merkF.starten; vfPadZahl = merkF.zahl; vfNpcFest = merkF.nf; zweiSpieler = merkF.zwei; [p2Steer, p2Throttle] = merkF.st;
+      Object.assign(VF, merkVF);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'gemischte Pads zaehlen 2, spaetes Pad steigt ein, Helikopter/Rennen nicht, Fehler raeumt auf' };
+  });
   stAdd('Fahren v1.7.22: STRECKE-Kachel waehlt virtuell die Strecke, ohne gebaute Bahn zeigt sie Balkonia; Rennoptionen ohne Start/Abbruch/Status', () => {
     const f = [];
     const merkT = currentTrackTiles, merkS = localStorage.getItem(VF_STRECKE_STORE), merkOn = $('setting-ontrack').checked, merkFm = localStorage.getItem('omegasim-fahrmodus');
@@ -124815,6 +125077,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
     }
     if (vfNebelF().indexOf('vd') < 0) f.push('Nebelausdruck');
+    // v1.7.140: AR ohne Nebel - der Nebelterm in jeder Shaderquelle wird zu 0.0 (sonst blasse Strecke)
+    { const q = 'float f = ' + vfNebelF() + '; x = clamp((vd - 250.0) / 900.0, 0.0, 1.0);'; if (/vd/.test(vfOhneNebel(q))) f.push('AR-Nebel bleibt: ' + vfOhneNebel(q)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lot-Anker zieht 6 Grad zum Lagesensor, orthonormal, ab 20 Grad aus; Schatten-Scheibe und Fotolook kompilieren' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
   });
   stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
@@ -139936,7 +140200,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       home: [...document.querySelectorAll('.subpage-home')].map((h) => h.style.display),
       name: $('track-name') ? $('track-name').value : '' };
     skOnline.zeiten = {};
-    localStorage.setItem(SK_STORE_V, '2');
+    localStorage.setItem(SK_STORE_V, '3');
     return m;
   }
   function stSkZurueck(m) {
@@ -139979,10 +140243,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       saveTrackStore(store);
       trackSpeichern('ST Probe 1');
       trackSpeichern('ST Probe 2');
+      // v1.7.140: das Speichern einer Strecke fragt nicht mehr; die Frage kommt einmal beim ersten Start.
+      if (fragen.length !== 0) f.push('Speichern fragt noch: ' + fragen.length + 'x');
+      skErsteStreckeFrage();
       if (fragen.length !== 1) f.push('Frage ' + fragen.length + 'x statt genau einmal');
       else {
         const fr = fragen[0];
-        if (fr.text.indexOf(t('Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')) < 0) {
+        if (fr.text.indexOf(t('Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')) < 0) {
           f.push('Hinweis auf öffentlich fehlt: ' + fr.text);
         }
         if (skSyncAn()) f.push('schon vor der Antwort an');
@@ -140012,13 +140279,152 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!document.querySelector('#sub-opt-online .opt-label small')) f.push('Erklaerung nicht als small');
       for (const k of ['Zeiten online synchronisieren', 'Strecken', 'nur lokal', 'Beste 3 Runden', 'eigene Zeiten',
                        'unbekannt', 'Dein Fahrgefühl',
-                       'Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.']) {
+                       'Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
       }
     } finally {
       stSkZurueck(m);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus ab Werk, eine Frage bei zwei Speicherungen, Nein aus, Ja an mit Name' };
+  });
+
+  stAdd('Online v1.7.140: Frage einmal beim ersten Start, Startseite zeigt Stand, Challenge fragt nicht erneut', () => {
+    const f = [];
+    const m = stSkMerken();
+    const merkStart = challengeStarten;
+    try {
+      localStorage.removeItem(SK_OPT_STORE);
+      localStorage.removeItem(CH_ONLINE_STORE);
+      const fragen = [];
+      konsoleFrage = (titel, text, knoepfe) => { fragen.push({ titel, text, knoepfe }); };
+      // Unter WebDriver fragt der Start nie von selbst.
+      if (skErsteStartFrage() !== false || fragen.length) f.push('Start fragt unter WebDriver');
+      skOptZeichnen();
+      if (!$('home-online') || !$('home-online').querySelector('.wip-tag')) f.push('Startseiten-Knopf oder WIP fehlt');
+      if ($('home-online-text').textContent !== t('Rundenzeiten werden nicht online gespeichert')) f.push('Text aus: ' + $('home-online-text').textContent);
+      skErsteStreckeFrage();
+      if (fragen.length !== 1) f.push('Frage ' + fragen.length + 'x');
+      else {
+        const ja = fragen[0].knoepfe.find((k) => k[0] === t('Ja, online speichern'));
+        kFrageWert = 'STProbe2';
+        if (ja) ja[1]();
+        if (!skSyncAn() || !chOnline().hochladen) f.push('Ja schaltet nicht beides ein');
+        if ($('home-online-text').textContent !== t('Rundenzeiten werden online gespeichert')) f.push('Text an: ' + $('home-online-text').textContent);
+      }
+      if (skErsteStreckeFrage()) f.push('fragt ein zweites Mal');
+      // Nein schaltet beides aus.
+      localStorage.removeItem(SK_OPT_STORE);
+      fragen.length = 0;
+      skErsteStreckeFrage();
+      const nein = fragen[0] && fragen[0].knoepfe.find((k) => k[0] === t('Nein, nur lokal'));
+      if (!nein) f.push('kein Nein'); else nein[1]();
+      if (skSyncAn() || chOnline().hochladen) f.push('Nein laesst etwas an');
+      // Tipp auf den Knopf fuehrt zu Optionen > Online.
+      let ziel = '';
+      const merkZeige = konsoleZeige;
+      konsoleZeige = (tab, sub) => { ziel = tab + '/' + sub; };
+      try { $('home-online').click(); } finally { konsoleZeige = merkZeige; }
+      if (ziel !== 'options/opt-online') f.push('Knopf fuehrt nach ' + ziel);
+      // Challenge: mit Name oder ohne Online-Speichern direkt los, ohne Frage.
+      let gestartet = 0;
+      challengeStarten = () => { gestartet++; };
+      fragen.length = 0;
+      const o = chOnline(); o.fahrer = 'ST'; o.hochladen = true; chSchreiben(CH_ONLINE_STORE, o);
+      challengeStartenDialog();
+      if (fragen.length || gestartet !== 1) f.push('mit Name fragt: ' + fragen.length + '/' + gestartet);
+      o.fahrer = ''; o.hochladen = false; chSchreiben(CH_ONLINE_STORE, o);
+      challengeStartenDialog();
+      if (fragen.length || gestartet !== 2) f.push('ohne Online fragt: ' + fragen.length + '/' + gestartet);
+      o.hochladen = true; chSchreiben(CH_ONLINE_STORE, o);
+      challengeStartenDialog();
+      if (fragen.length !== 1 || gestartet !== 2) f.push('ohne Name mit Online fragt nicht nach dem Namen');
+      for (const k of ['Rundenzeiten werden online gespeichert', 'Rundenzeiten werden nicht online gespeichert', 'Neueste Zeiten',
+        'Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      }
+    } finally {
+      challengeStarten = merkStart;
+      stSkZurueck(m);
+      skOptZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'eine Frage beim Start, Ja/Nein setzen Sync und Upload, Startseite zeigt und fuehrt, Challenge fragt nicht erneut' };
+  });
+
+  stAdd('Streckenzeiten v1.7.140: Zeiten ohne gespeicherte Strecke unter dem Code, gleicher Code wird zusammengefuehrt', () => {
+    const f = [];
+    const m = stSkMerken();
+    try {
+      const s = stSkStrecke();
+      localStorage.removeItem(SK_STORE);
+      localStorage.removeItem(BESTZEIT_STORE);
+      const store = loadTrackStore();
+      const hatNamen = Object.keys(store).some((n) => migrateTiles((store[n].tiles || []).slice()).length >= 3 && skSchluessel(migrateTiles((store[n].tiles || []).slice())) === s.key);
+      if (hatNamen) f.push('Probestrecke ist schon gespeichert');
+      // 1. Rennzeit ohne gespeicherte Strecke: lokal unter dem Code, in der Liste, ohne Namen.
+      raceState = 'racing';
+      currentTrackTiles = s.tiles;
+      skLauf = null; skGelesen = [];
+      s.gelesen.forEach((c) => skTeilGelesen(c)); skRunde(0, Math.round(s.minMs * 1.5), false);
+      const lauf = skLauf; skLauf = null; raceState = 'idle';
+      const r = skAuswerten(lauf);
+      if (!r || (skLokalAlle()[s.key] || []).length !== 1) f.push('Zeit nicht unter dem Code gespeichert');
+      let l = skEigeneStrecken().find((x) => x.strecke === s.key);
+      if (!l) f.push('Strecke ohne Namen fehlt in der Liste'); else if (l.name) f.push('Name ohne Speichern: ' + l.name);
+      // 2. Time-Attack-Zeit einer anderen ungespeicherten Strecke steht ebenfalls in der Liste.
+      localStorage.removeItem(SK_STORE);
+      const alle = {}; alle[bestzeitSchluessel(s.tiles)] = { code: s.code, fahrer: { spieler1: { name: 'X', beste: 5000, medaille: 0, runden: 1, datum: 1234 } } };
+      localStorage.setItem(BESTZEIT_STORE, JSON.stringify(alle));
+      l = skEigeneStrecken().find((x) => x.strecke === s.key);
+      if (!l || l.beste_ms !== 5000) f.push('Time-Attack-Zeit ohne Strecke nicht in der Liste');
+      // 3. Zusammenfuehren: gleiche Zeit doppelt = einmal, Spiegelbild und Original = ein Schluessel, Bestzeiten bleiben.
+      const e1 = { zeit: 4000, datum: 10, fahrer: 'A', geraet: 'g', runden: [4000] };
+      const e2 = { zeit: 3500, datum: 20, fahrer: 'A', geraet: 'g', runden: [3500] };
+      const mx = skMischenListen([e1, e2], [Object.assign({}, e1), { zeit: 9000, datum: 30 }]);
+      if (mx.length !== 3 || mx[0].zeit !== 3500) f.push('Mischen: ' + JSON.stringify(mx.map((x) => x.zeit)));
+      const a = trackToCode(s.tiles, 0), b = trackToCode(skSpiegelLR(s.tiles), 0);
+      const v = skStoreVereinen({ [a]: [e1] }, { [b]: [e2, Object.assign({}, e1)] });
+      if (Object.keys(v).length !== 1 || v[s.key].length !== 2) f.push('Vereinen: ' + JSON.stringify(Object.keys(v)) + ' ' + JSON.stringify(Object.values(v).map((x) => x.length)));
+      // 4. Sicherung einlesen fuehrt zusammen statt zu ersetzen.
+      localStorage.setItem(SK_STORE, JSON.stringify({ [s.key]: [e1] }));
+      const j = JSON.parse(skStoreMischen(SK_STORE, JSON.stringify({ [s.key]: [e2, e1] })));
+      if (!j[s.key] || j[s.key].length !== 2) f.push('Sicherung nicht zusammengefuehrt');
+      // 5. Zweimal dieselbe Zeit speichern ergibt einen Eintrag.
+      localStorage.removeItem(SK_STORE);
+      skLokalSpeichern(s.key, e1); skLokalSpeichern(s.key, Object.assign({}, e1));
+      if (skLokalAlle()[s.key].length !== 1) f.push('Doppelter Eintrag bleibt');
+    } finally {
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zeit unter Code ohne Namen, Time Attack in der Liste, Doppelte raus, Spiegel = ein Schluessel, Sicherung vereint' };
+  });
+
+  stAdd('Challenges v1.7.140: Sortierung Neueste Zeiten, Schalter Echt/Virtuell oben', () => {
+    const f = [];
+    const m = stSkMerken();
+    const merk = { s: commSort, a: commSortAuf };
+    try {
+      if (!document.querySelector('#sub-home-challenges h2 #ch-fahrt')) f.push('Echt/Virtuell-Schalter oben fehlt');
+      const s = stSkStrecke();
+      localStorage.setItem(SK_STORE, JSON.stringify({ [s.key]: [{ zeit: 5000, datum: 700, runden: [5000] }] }));
+      const liste = [
+        { art: 'challenge', neuste: 500, laeufe: 9, spieler: 9 },
+        { art: 'strecke', s: { strecke: s.key }, laeufe: 1, spieler: 1 },
+        { art: 'challenge', neuste: 900, laeufe: 0, spieler: 0 },
+        { art: 'challenge', neuste: 100, laeufe: 5, spieler: 5 }];
+      commSort = 'neu'; commSortAuf = false;
+      const r = commSortieren(liste).map((e) => commNeuste(e, skLokalAlle(), skVLokalAlle()));
+      if (JSON.stringify(r) !== '[900,700,500,100]') f.push('Reihenfolge ' + JSON.stringify(r));
+      commSortAuf = true;
+      const r2 = commSortieren(liste).map((e) => commNeuste(e, skLokalAlle(), skVLokalAlle()));
+      if (JSON.stringify(r2) !== '[100,500,700,900]') f.push('aufsteigend ' + JSON.stringify(r2));
+      commSortAuf = false;
+      communityZeichnen();
+      if (!document.querySelector('#community-bereich .comm-sort [data-sort="neu"]')) f.push('Chip Neueste Zeiten fehlt');
+    } finally {
+      commSort = merk.s; commSortAuf = merk.a;
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'neueste zuerst, umkehrbar, Challenges und Strecken gemischt, Chip da, Schalter oben' };
   });
 
   stAdd('Online v1.3.15: Senden nur wenn an, Runden geprueft wie Challenges, nichts im Takt', () => {
@@ -140361,7 +140767,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       localStorage.removeItem(KV);
       const neu = skLokalAlle();
       if (!neu[skSchluessel(rueck)] || neu[skSchluessel(asym)]) f.push('Wanderung: ' + Object.keys(neu).join(','));
-      if (localStorage.getItem(KV) !== '2') f.push('Wanderung nicht vermerkt');
+      if (localStorage.getItem(KV) !== '3') f.push('Wanderung nicht vermerkt');
     } finally {
       if (merk.a === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, merk.a);
       if (merk.v === null) localStorage.removeItem(KV); else localStorage.setItem(KV, merk.v);
@@ -141987,6 +142393,74 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally { s.zurueck(); cb.checked = merkCb; applyScanMode(); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Stand auf der Bahn ohne Schuetteln: kein Gas; Schuetteln: Einfuehrungsrunde faehrt an' };
   }));
+
+  // v1.7.140: Spieler 2 bekam nach dem Ende der Gelbphase einen Schub (fehlende Uebergabe wie bei Spieler 1, v1.0.39).
+  stAdd('Gelb v1.7.140: Spieler 2 - Uebergabe ohne Temposprung nach dem Autopiloten', () => {
+    const f = [];
+    const z = zusatzPlatz(2);
+    const merk = { fl: flagState, tm: trackMode, top: topSpeedScale, pc: playerCar, form: raceFormationLap, car: z.car,
+                   v: z.motor.state.speedKmh, vv: z.motor.state.virtualSpeed, vor: z.apVorher, lt: z.lastTime,
+                   garage: garage.splice(0, garage.length) };
+    try {
+      // 1. Teilung durch denselben Faktor wie bei Spieler 1.
+      topSpeedScale = 1.5; z.motor.state.speedKmh = 30;
+      z.apVorher = false;
+      apUebergabeVon(z);
+      const erwartet = 30 / (1.5 * batteryCompensationScale());
+      if (Math.abs(z.motor.state.speedKmh - erwartet) > 1e-6) f.push('Modelltempo ' + z.motor.state.speedKmh + ' statt ' + erwartet.toFixed(2));
+      // 2. Im Takt: Gelb -> Gruen ruft die Uebergabe genau einmal.
+      const nr = OMEGA_TEST.attrappeGhost('P2Gelb'); garage.push(nr);
+      z.car = nr; trackMode = 'on'; raceFormationLap = false; playerCar = null; topSpeedScale = 1.5;
+      flagState = 'yellow'; z.lastTime = null; z.apVorher = false;
+      physicsStepVon(z);
+      if (!z.apVorher) f.push('unter Gelb nicht als Autopilot gemerkt');
+      z.motor.state.speedKmh = 30;
+      flagState = 'green';
+      physicsStepVon(z);
+      if (z.apVorher) f.push('nach Gruen noch als Autopilot gemerkt');
+      if (z.motor.state.speedKmh > 30 / 1.2) f.push('Tempo nach Gelb nicht geteilt (' + z.motor.state.speedKmh + ')');
+    } finally {
+      flagState = merk.fl; trackMode = merk.tm; topSpeedScale = merk.top; playerCar = merk.pc; raceFormationLap = merk.form;
+      z.car = merk.car; z.motor.state.speedKmh = merk.v; z.motor.state.virtualSpeed = merk.vv; z.apVorher = merk.vor; z.lastTime = merk.lt;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spieler 2: Tempo wird beim Ende des Autopiloten geteilt, einmal' };
+  });
+
+  // v1.7.140: Querlagen-Box: vor einer Linkskurve erst Links-Rechts-Impuls wie beim Losfahren des Safety Cars.
+  stAdd('NPC v1.7.140: Querlagen-Box vor Linkskurve - erst Links-Rechts-Impuls', () => {
+    const f = [];
+    const sel = $('ghost-pit-ort');
+    const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.splice(0, garage.length), fl: flagState };
+    try {
+      if (sel) sel.value = 'rand';
+      flagState = 'green';
+      const probe = (code) => {
+        currentTrackTiles = codeToTrack(code).tiles; lineCache = null;
+        const pk = pitKachelFuer(0), n = currentTrackTiles.length, vor = (pk - 1 + n) % n;
+        const a = { role: 'ghost', device: { id: 'probe-lr140' }, ghost: { tileIndex: vor, querSoll: 0,
+          pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
+        garage.length = 0; garage.push(a);
+        pitTick(a);
+        return a;
+      };
+      // Links- und Rechtskurven suchen: Strecke mit Linkskurven (L) bzw. nur Rechtskurven (R).
+      const links = probe('SG3L2G3L2'), rechts = probe('SG3R2G3R2');
+      if (!links.ghost.pit.lrAt) f.push('Linkskurve voraus: kein Impuls');
+      if (rechts.ghost.pit.lrAt) f.push('nur Rechtskurven: trotzdem Impuls');
+      const p = links.ghost.pit, t0 = p.lrAt;
+      const w = (ms) => { p.lrAt = rennZeitJetzt() - ms; return pitRandByte(links); };
+      if (w(10) !== -1) f.push('erste Phase nicht voll links (' + w(10) + ')');
+      if (w(SC_AUSPARK_LINKS_MS + 10) !== 1) f.push('zweite Phase nicht voll rechts (' + w(SC_AUSPARK_LINKS_MS + 10) + ')');
+      if (w(SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS + 10) !== 1) f.push('danach nicht voll rechts');
+      if (pitRandByte(rechts) !== 1) f.push('ohne Linkskurve nicht voll rechts');
+    } finally {
+      currentTrackTiles = merk.tiles; lineCache = null; flagState = merk.fl;
+      if (sel) sel.value = merk.wert;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -144921,7 +145395,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     for (const [k, v] of Object.entries(b.ablagen || {})) {
       if (!SICHERUNG_PRAEFIXE.some((pf) => k.indexOf(pf) === 0)) continue;
       if (typeof v !== 'string') continue;
-      try { localStorage.setItem(k, v); nAblagen++; } catch (e) { /* voll oder privat */ }
+      // v1.7.140: Streckenzeiten werden mit den vorhandenen zusammengefuehrt (gleicher Code = eine Liste), nicht ersetzt.
+      const w = (k === SK_STORE || k === SK_V_STORE) && typeof skStoreMischen === 'function' ? skStoreMischen(k, v) : v;
+      try { localStorage.setItem(k, w); nAblagen++; } catch (e) { /* voll oder privat */ }
     }
     let nRegler = 0;
     for (const [id, val] of Object.entries(b.regler || {})) {
