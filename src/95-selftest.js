@@ -14696,11 +14696,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring
-      if (kQuadPunkte('bahn').anzahl !== 5) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 4 Rollrennstrecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45)
+      if (kQuadPunkte('bahn').anzahl !== 6) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 5 freie Strecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -36331,6 +36331,48 @@
       else {
         if (!VF.frei || VF.freiId !== 'hockenheim') f.push('Fahrt nicht auf Hockenheim: ' + VF.freiId);
         if (!VF.boxN) f.push('Fahrt ohne Boxengasse');
+        if (VF.pts.length < 2000) f.push('Fahrt mit ' + VF.pts.length + ' Punkten');
+      }
+      mass = Math.round(len) + ' Einheiten, ' + n + ' Punkte, halb ' + d.halb + ', Boxpunkte ' + (VF.boxN || 0);
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Freie Strecke aus OSM-Daten (ODbL).
+  stAdd('Virtuell v1.8.45: Zolder (OSM) als freie Strecke (WIP): laedt, geschlossen, im Uhrzeigersinn, START, PIT, Laenge, Fahrt startet', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null, mass = '';
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    try {
+      if (!VF_FREIE.zolder) return { ok: false, mass: 'nicht in VF_FREIE' };
+      if (vfStreckenListe().indexOf('zolder') < 0) f.push('nicht in der Streckenliste');
+      if (t(VF_FREIE.zolder.name).indexOf('WIP') < 0) f.push('ohne WIP im Namen');
+      const d = await vfFreiLaden('zolder');
+      const p = d.pts, n = p.length;
+      if (Math.hypot(p[n - 1].x - p[0].x, p[n - 1].y - p[0].y) > 0.01) f.push('nicht geschlossen');
+      const ab = Math.hypot(p[n - 2].x - p[0].x, p[n - 2].y - p[0].y);
+      if (ab < 2 || ab > 4) f.push('Schliessabstand ' + ab.toFixed(2));
+      let len = 0, maxSpr = 0, fl = 0;
+      for (let i = 0; i + 1 < n; i++) {
+        const s = Math.hypot(p[i + 1].x - p[i].x, p[i + 1].y - p[i].y); len += s; maxSpr = Math.max(maxSpr, s);
+        fl += p[i].x * p[i + 1].y - p[i + 1].x * p[i].y;
+      }
+      // echte Runde 4011 m bei 1,845 Einheiten je Meter = 7400 Einheiten
+      if (len < 7000 || len > 7800) f.push('Laenge ' + Math.round(len));
+      if (maxSpr > 4) f.push('Punktabstand bis ' + maxSpr.toFixed(2));
+      if (!(fl > 0)) f.push('nicht im Uhrzeigersinn (Flaeche ' + Math.round(fl / 2) + ')');
+      if (!d.tiles.length || d.tiles[p[0].tile].type !== TILE_TYPE.START) f.push('keine START-Kachel am ersten Punkt');
+      if (!d.tiles.some((x) => x.type === TILE_TYPE.PIT)) f.push('keine PIT-Kachel');
+      if (!(d.halb > 9 && d.halb < 14)) f.push('halbe Breite ' + d.halb);
+      localStorage.setItem(VF_STRECKE_STORE, 'zolder');
+      if (!virtuellStarten()) f.push('virtuelle Fahrt startet nicht');
+      else {
+        if (!VF.frei || VF.freiId !== 'zolder') f.push('Fahrt nicht auf Zolder: ' + VF.freiId);
+        if (!(VF.boxN > 20)) f.push('Boxengasse mit ' + VF.boxN + ' Punkten');
         if (VF.pts.length < 2000) f.push('Fahrt mit ' + VF.pts.length + ' Punkten');
       }
       mass = Math.round(len) + ' Einheiten, ' + n + ' Punkte, halb ' + d.halb + ', Boxpunkte ' + (VF.boxN || 0);
