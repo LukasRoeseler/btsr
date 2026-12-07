@@ -5344,7 +5344,7 @@
     // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
     // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
     for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
-      if (M.wrackW) matrix(M.wrackW.get(t) || aufbau);   // v1.8.13: Wrackteile mit eigener Lage
+      if (M.wrackW || M.stellW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || aufbau);   // v1.8.13: Wrackteile und Ruder mit eigener Lage
       gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, (t.ecke0 || 0) * 32);
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     }
@@ -6730,7 +6730,7 @@
   const VF_FLUG = { g: VF_HUB_GRAV, kL: 0.023, cl0: 0.2, clA: 2 * Math.PI, abriss: 0.26, cd0: 0.03, cdi: 0.06,
     schub: 40, vProp: 160, quer: 3.2, hoehe: 2.6, seite: 1.4, tau: 0.12, alphaFahne: 8, betaFahne: 2.0, trimm: 0.05, daempf: 1.2,
     gasRate: 0.9, drehmoment: 0.25, sporn: 1.5, rollen: 0.05, spornLenk: 0.5, huepf: 10,
-    landVz: 28, landLage: 0.55, crashS: 1.2, propDreh: 90, torR: 1.6, torH: 160, aussen: 600 };
+    maxHoehe: 0.44, maxSeite: 0.44, maxQuer: 0.35, landVz: 28, landLage: 0.55, crashS: 1.2, propDreh: 90, torR: 1.6, torH: 160, aussen: 600 };
   function vfFlugCl(a) {
     const F = VF_FLUG, amax = F.abriss;
     if (Math.abs(a) <= amax) return F.cl0 + F.clA * a;
@@ -6873,6 +6873,11 @@
     let nick = e[2], roll = e[3];
     if (vfHubInvertRoll()) roll = -roll;
     if (vfHubInvertPitch()) nick = -nick;
+    // v1.8.13 BESTELLT: "Beim Modellflugzeug noch animierte hoehen und seitenruder einfuegen": Ruderausschlag (-1..1) folgt den
+    // Eingaben geglaettet (VF.ruder, gezeichnet in vfFlugModellMatrizen). nick > 0 = Nase runter (Hoehenruder Hinterkante hoch
+    // ist negativ), gier > 0 = Seitenruder nach rechts, roll > 0 = rechts tiefer.
+    { const R = VF.ruder || (VF.ruder = { h: 0, s: 0, q: 0 }), ak = Math.min(1, dt * 14);
+      R.h += (nick - R.h) * ak; R.s += (e[1] - R.s) * ak; R.q += (roll - R.q) * ak; }
     // Gas wie am RC-Sender: der Gashebel bleibt stehen, wo man ihn laesst. Stick oder W/S schieben ihn (voll in ~1,1 s).
     if (Math.abs(gasEin) > 0.05) S.gasHalt = Math.max(0, Math.min(1, (S.gasHalt || 0) + gasEin * C.gasRate * dt));
     S.gas += ((S.gasHalt || 0) - S.gas) * Math.min(1, dt * 8);
@@ -7004,12 +7009,23 @@
     if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfFlugTon.aus(); return; }
     vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (VF.flugTempo || 0) / 800) : 0, S.gas);
   }
+  // Drehung um die Achse durch a mit der Richtung b - a um den Winkel w (Rodrigues), spaltenweise 4x4 (Modellmeter).
+  function vfAchsDrehung(a, b, w) {
+    let k = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const l = Math.hypot(k[0], k[1], k[2]) || 1; k = [k[0] / l, k[1] / l, k[2] / l];
+    const c = Math.cos(w), sn = Math.sin(w), v = 1 - c;
+    const R = [[c + k[0] * k[0] * v, k[0] * k[1] * v - k[2] * sn, k[0] * k[2] * v + k[1] * sn],
+      [k[1] * k[0] * v + k[2] * sn, c + k[1] * k[1] * v, k[1] * k[2] * v - k[0] * sn],
+      [k[2] * k[0] * v - k[1] * sn, k[2] * k[1] * v + k[0] * sn, c + k[2] * k[2] * v]];
+    const o = [0, 1, 2].map((i) => a[i] - (R[i][0] * a[0] + R[i][1] * a[1] + R[i][2] * a[2]));
+    return [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, o[0], o[1], o[2], 1];
+  }
   // Weltmatrizen des Modells fuer vfModellZeichnen / vfModellSchatten: Rumpf (flugW) und Propeller (propW, dreht um die
   // Laengsachse durch die Nabe meta.prop).
   function vfFlugModellMatrizen(M) {
     const S = VF.flug;
     if (!M) return false;
-    if (!S || !S.F) { M.flugW = null; M.propW = null; M.wrackW = null; return false; }
+    if (!S || !S.F) { M.flugW = null; M.propW = null; M.wrackW = null; M.stellW = null; return false; }
     const Wk = VF.hubWrack && VF.hubWrack.flug ? VF.hubWrack : null;
     if (Wk) {   // v1.8.13: Wrack - jedes Modellteil mit der Lage seines Wrackteils
       if (!M.wrackW) M.wrackW = new Map();
@@ -7019,6 +7035,16 @@
     }
     M.wrackW = null;
     M.flugW = vfFlugW(S, VF.x, VF.y, VF.z || 0);
+    // v1.8.13: Hoehenruder, Seitenruder, Querruder drehen um ihr Scharnier (meta 'scharnier' a nach b). Hoehenruder:
+    // Hinterkante hoch = Nase hoch (nick < 0); Seitenruder nach rechts (-x) bei gier > 0; Querruder: bei roll > 0 rechts oben,
+    // links unten (beide Achsen zeigen nach aussen, also derselbe Winkel).
+    const Ru = VF.ruder || { h: 0, s: 0, q: 0 };
+    for (const t of M.aufbauTeile) {
+      if (!t.ruder || !t.scharnier) continue;
+      if (!M.stellW) M.stellW = new Map();
+      const w = t.ruder === 'hoehe' ? -Ru.h * VF_FLUG.maxHoehe : t.ruder === 'seite' ? Ru.s * VF_FLUG.maxSeite : -Ru.q * VF_FLUG.maxQuer;
+      M.stellW.set(t, vfMal(M.flugW, vfAchsDrehung(t.scharnier[0], t.scharnier[1], w)));
+    }
     const n = M.meta.prop || [0, 0, 0];
     M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(VF.prop || 0), vfT(-n[0], -n[1], -n[2]));
     // Raeder drehen um die Querachse durch ihre Nabe; das Spornrad schwenkt dazu mit dem Seitenruder.
@@ -8995,7 +9021,7 @@
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
       dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
+      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
     dreckJetzt = 0;

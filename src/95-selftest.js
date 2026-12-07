@@ -17132,7 +17132,7 @@
       const meta = await (await fetch('img/autos/rcflug/auto.json', { cache: 'no-store' })).json();
       const bin = await (await fetch('img/autos/rcflug/auto.bin', { cache: 'no-store' })).arrayBuffer();
       for (const n of ['Rumpf', 'Flaeche links', 'Flaeche rechts', 'Hoehenleitwerk', 'Seitenleitwerk', 'Kabine', 'Spinner', 'Propeller']) if (!meta.teile.some((t) => t.name === n)) f.push('Teil fehlt: ' + n);
-      if (meta.teile.length !== 15) f.push('Teile ' + meta.teile.length);
+      if (meta.teile.length !== 19) f.push('Teile ' + meta.teile.length);
       if (!meta.prop || !meta.fahrwerk || meta.teile.filter((t) => t.nabe).length !== 6) f.push('Propellernabe/Fahrwerk fehlt');
       // 3. Wrack
       const gl = document.createElement('canvas').getContext('webgl');
@@ -17185,6 +17185,83 @@
       }
     } catch (e) { f.push('Fehler: ' + e.message); } finally {
       soundEnabled = merkTon; VF.hubWrack = null; Object.assign(VF, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  stAdd('Virtuell v1.8.13: Flugzeug mit animiertem Hoehenruder, Seitenruder und Querrudern (eigene Teile mit Scharnier, folgen den Eingaben, zerfallen im Wrack)', async () => {
+    const f = [], mass = [];
+    const schluessel = ['hubschrauber', 'flieger', 'x', 'y', 'z', 'h', 'flug', 'pitch', 'roll', 'hubTasten', 'hubLuft', 'modell', 'flugRaum', 'pts', 'hubSpeed',
+      'flugTempo', 'prop', 'radHaupt', 'radHeck', 'flugSteuer', 'ruder', 'aktiv', 'hubWrack', 'flaeche'];
+    const merk = {}; schluessel.forEach((k) => { merk[k] = VF[k]; });
+    const merkG = vfHubGyro;
+    try {
+      const meta = await (await fetch('img/autos/rcflug/auto.json', { cache: 'no-store' })).json();
+      const bin = await (await fetch('img/autos/rcflug/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const teil = (n) => meta.teile.find((t) => t.name === n);
+      for (const [n, art] of [['Hoehenruder', 'hoehe'], ['Seitenruder', 'seite'], ['Querruder links', 'quer'], ['Querruder rechts', 'quer']]) {
+        const t = teil(n);
+        if (!t || t.ruder !== art || !t.scharnier || t.scharnier.length !== 2 || t.scharnier[0].length !== 3) f.push('Teil/Scharnier fehlt: ' + n);
+      }
+      if (!teil('Hoehenleitwerk') || !teil('Seitenleitwerk')) f.push('feste Flosse fehlt');
+      // Scharnier liegt an der Vorderkante der Klappe: alle Ecken der Klappe hinter der Achse (Hoehenruder z <= -4,35, Seitenruder z <= -4,5)
+      const E = new Float32Array(bin, 0, meta.ecken * 8);
+      const zmax = (t) => { let m = -Infinity; for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) m = Math.max(m, E[i * 8 + 2]); return m; };
+      if (zmax(teil('Hoehenruder')) > -4.35 + 1e-3 || zmax(teil('Seitenruder')) > -4.5 + 1e-3) f.push('Klappen vor dem Scharnier');
+      // Matrizen: Teile mit Scharnier aus der echten Datei, Flugzeug in der Luft
+      const aufbau = meta.teile.map((t) => Object.assign({}, t));
+      const M = { meta, aufbauTeile: aufbau };
+      Object.assign(VF, { hubschrauber: true, flieger: true, aktiv: false, hubWrack: null, x: 0, y: 0, h: 0, pts: null, flugRaum: null, flaeche: null, ruder: null });
+      vfHubGyro = () => false;
+      const frei = () => { VF.x = 0; VF.y = 0; VF.h = 0; VF.flug = vfFlugStart(); vfFlugBodenLage(VF.flug, 0.05); VF.flug.boden = false; VF.z = 300; VF.flug.v = [0, 0, -60]; VF.flug.gasHalt = 0.5; VF.ruder = null; };
+      const pt = (W, p) => [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]];
+      // Verschiebung der Hinterkante (im Flugzeug: oben U, links L) gegenueber dem ruhenden Teil
+      const aus = (n, p) => {
+        const t = aufbau.find((x) => x.name === n), a = pt(M.stellW.get(t), p), b = pt(M.flugW, p), S = VF.flug;
+        const d = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        return { u: vfV.dot(d, S.U), l: vfV.dot(d, S.L) };
+      };
+      const probe = (tasten, sek) => { frei(); VF.hubTasten = tasten; for (let i = 0; i < sek * 60; i++) vfFlugPhysik(1 / 60); vfFlugModellMatrizen(M); };
+      probe({}, 0.5);
+      const ruhe = aus('Hoehenruder', [0, 0.34, -4.85]);
+      if (!(Math.abs(ruhe.u) < 0.5 && Math.abs(ruhe.l) < 0.5)) f.push('Ruder nicht neutral: ' + JSON.stringify(ruhe));
+      probe({ pitchHinten: true }, 0.4);
+      const eH = aus('Hoehenruder', [0, 0.34, -4.85]);
+      if (!(eH.u > 0.2)) f.push('Hoehenruder hebt die Hinterkante nicht bei Ziehen: ' + eH.u.toFixed(2));
+      probe({ pitchVorn: true }, 0.4);
+      const eV = aus('Hoehenruder', [0, 0.34, -4.85]);
+      if (!(eV.u < -0.2)) f.push('Hoehenruder senkt die Hinterkante nicht beim Druecken: ' + eV.u.toFixed(2));
+      probe({ yawRechts: true }, 0.4);
+      const sR = aus('Seitenruder', [0, 0.5, -4.85]), sL = (probe({ yawLinks: true }, 0.4), aus('Seitenruder', [0, 0.5, -4.85]));
+      if (!(sR.l < -0.15 && sL.l > 0.15)) f.push('Seitenruder: rechts ' + sR.l.toFixed(2) + ' / links ' + sL.l.toFixed(2));
+      probe({ rollRechts: true }, 0.4);
+      const qL = aus('Querruder links', [3.87, 0.19, -0.33]), qR = aus('Querruder rechts', [-3.87, 0.19, -0.33]);
+      if (!(qR.u > 0.08 && qL.u < -0.08)) f.push('Querruder bei Rollen rechts: rechts ' + qR.u.toFixed(2) + ' (soll oben), links ' + qL.u.toFixed(2) + ' (soll unten)');
+      // Ausschlag begrenzt (etwa 25 Grad) und weich (nicht in einem Schritt voll)
+      frei(); VF.hubTasten = { pitchHinten: true }; vfFlugPhysik(1 / 60); vfFlugModellMatrizen(M);
+      const erst = aus('Hoehenruder', [0, 0.34, -4.85]).u;
+      probe({ pitchHinten: true }, 2);
+      const voll = aus('Hoehenruder', [0, 0.34, -4.85]).u;
+      const winkel = Math.asin(Math.min(1, voll / 0.5)) * 180 / Math.PI;
+      if (!(erst < voll * 0.6)) f.push('Ausschlag nicht geglaettet: ' + erst.toFixed(2) + ' / ' + voll.toFixed(2));
+      if (!(Math.abs(VF.ruder.h) <= 1.001 && VF_FLUG.maxHoehe * 180 / Math.PI <= 30 && VF_FLUG.maxHoehe * 180 / Math.PI >= 20)) f.push('Ausschlaggrenze');
+      mass.push('Hoehenruder Hinterkante ' + voll.toFixed(1) + ' E, max ' + (VF_FLUG.maxHoehe * 180 / Math.PI).toFixed(0) + ' Grad');
+      // Wrack: auch die Ruder zerfallen in eigene Teile
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) {
+        const Mg = vfModellBauen(gl, { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) });
+        frei(); VF.hubTasten = {}; VF.gl = gl; VF.aktiv = true; VF.modell = Mg; VF.z = 20; VF.flug.v = [0, -10, -40];
+        const merkTon = soundEnabled; soundEnabled = false;
+        try {
+          vfFlugCrash('Test');
+          const W = VF.hubWrack;
+          const namen = W ? W.teile.map((T) => T.name) : [];
+          for (const n of ['Hoehenruder', 'Seitenruder', 'Querruder links', 'Querruder rechts']) if (namen.indexOf(n) < 0) f.push('Wrack ohne ' + n);
+          if (W && W.teile.length < 15) f.push('Wrack nur ' + W.teile.length + ' Teile');
+          if (W) { vfFlugModellMatrizen(Mg); if (!Mg.wrackW || !Mg.wrackW.get(Mg.aufbauTeile.find((t) => t.name === 'Seitenruder'))) f.push('Ruder ohne Wrack-Matrix'); mass.push(W.teile.length + ' Wrackteile'); }
+        } finally { soundEnabled = merkTon; VF.hubWrack = null; }
+      }
+    } catch (e) { f.push('Fehler: ' + e.message); } finally {
+      vfHubGyro = merkG; Object.assign(VF, merk);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
