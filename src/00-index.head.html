@@ -3140,6 +3140,9 @@
     letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; background: rgba(0,163,224,.12); }
   .k-apk:hover, .k-apk:focus-visible { background: var(--k-blau); color: var(--k-blau-text); }
   .k-apk[hidden] { display: none; }
+  .home-online-status { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; padding: 3px 12px;
+    background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; font-size: .8em; opacity: .75; cursor: pointer; }
+  .home-online-status:hover, .home-online-status:focus-visible, .home-online-status.an { opacity: 1; }
   .k-apk svg { width: 15px; height: 15px; }
   .k-tutorial-knopf { font-family: var(--k-font); letter-spacing: .12em; text-transform: uppercase; font-size: 13px;
     background: rgba(10,12,18,.7); color: #fff; border: 2px solid var(--k-blau); border-radius: 0; padding: 6px 16px; }
@@ -6226,6 +6229,8 @@
       <div class="home-lade" id="home-lade" role="status" aria-label="Lädt …" hidden>
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
+      <button type="button" class="home-online-status" id="home-online" title="Optionen &gt; Online">
+        <span id="home-online-text" data-i18n-skip></span> <span class="wip-tag">WIP</span></button>
       <div class="k-titel-fuss">
         <span class="foot-ver">v<span id="app-version">1.7.139</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
