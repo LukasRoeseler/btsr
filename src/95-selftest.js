@@ -16694,13 +16694,44 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Ultra Spiegelung v1.8.45: glatt statt koernig (Feinnormale kaum in der Richtung, Staub vor der Spiegelung)', () => {
+    const f = [];
+    if (!(VF_ULTRA_UMW_NORMAL <= 0.05)) f.push('Normalenanteil ' + VF_ULTRA_UMW_NORMAL);
+    const g = vfUltraFlaecheGlsl('vec3(0.0)');
+    if (g.indexOf('e3S') < 0) f.push('Fresnel ungeglaettet');
+    if (g.indexOf('stb * 0.8') > g.indexOf('c += env * gl2S')) f.push('Staub nach der Spiegelung');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Normalenanteil ' + VF_ULTRA_UMW_NORMAL + ', Fresnel geglaettet, Staub vor der Spiegelung' };
+  });
+
+  stAdd('Ultra Tempo v1.8.12: Pixelbudget, Spiegelung in Viertelaufloesung, Umgebungskarte ruht', () => {
+    const f = [];
+    const alt = { foto: VF.foto, x: VF.x, y: VF.y, umw: VF.umw };
+    try {
+      for (const [w, h] of [[1280, 720], [1920, 1080], [2560, 1440], [3840, 2160]]) {
+        const k = vfFotoFaktor(w, h);
+        if (k < 0.75 || k > 1.5) f.push('Faktor ' + w + ' ' + k);
+        if (k > 0.75 && w * k * h * k > VF_FOTO_PIXEL * 1.01) f.push('Budget ' + w);
+      }
+      if (vfFotoFaktor(1920, 1080, true) !== 1) f.push('Touch');
+      // Umgebungskarte: fertig, Auto steht, kurz nach dem letzten Durchgang: kein neuer Durchgang (Seite zaehlt nicht weiter).
+      const U = { fertig: true, seite: 6, takt: 1, vx: VF.x, vz: VF.y, vt: performance.now() };
+      VF.umw = U;
+      const gl = VF.gl;
+      if (gl && VF.himmelProg) {
+        const r = vfUltraUmwelt(gl, U);
+        if (r !== true || U.seite !== 6) f.push('Karte ruht nicht (' + U.seite + ')');
+      }
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Budget ' + (VF_FOTO_PIXEL / 1e6) + ' Mio. Pixel, 4K 0,75-fach, Karte ruht bei stehendem Auto' };
+    } finally { VF.umw = alt.umw; }
+  });
+
   stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Lichthof, Decke)', () => {
     const f = [], mass = [];
     const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
     try {
-      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~5 Mio. Pixel, nie unter 1.
-      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 1) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
-      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 5.01e6)) f.push('Pixelgrenze');
+      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~3,6 Mio. Pixel (v1.8.12), nie unter 1.
+      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
+      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 3.61e6)) f.push('Pixelgrenze');
       if (vfFotoFaktor(1280, 720, true) !== 1) f.push('Handy ueberabgetastet');
       // 2. Decke: im Zimmer auf Wandhoehe ueber dem ganzen Raum, an den Waenden dunkler; auf Stein (Leitplanken) keine.
       const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
