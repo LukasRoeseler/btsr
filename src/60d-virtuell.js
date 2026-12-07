@@ -3952,17 +3952,66 @@
   const VF_SPLIT_FELDER = ['x', 'y', 'h', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lhV', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
     'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus'];
+  // v1.7.140 GEMELDET: "Mit 2 USB-Gamepads geht es nicht, einmal war nur 1 Auto da". Zwei billige USB-Pads melden oft EIN
+  // Pad mit mapping 'standard' und eines ohne (oder umgekehrt): die alte Zaehlung nahm dann nur die gemappten (= 1) und
+  // startete keinen geteilten Bildschirm. Jetzt zaehlt ein ungemapptes Pad mit, wenn kein gemapptes dieselbe Hersteller-/
+  // Produktnummer hat (Windows listet NUR dasselbe Pad doppelt: gemappt und roh, mit gleicher Nummer).
+  function vfPadKennung(p) {
+    const id = String((p && p.id) || '');
+    let m = /vendor:\s*([0-9a-f]{4}).*product:\s*([0-9a-f]{4})/i.exec(id) || /^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(id);
+    return m ? (m[1] + ':' + m[2]).toLowerCase() : '';
+  }
+  function vfPadZahlListe(l) {
+    l = (l || []).filter(Boolean);
+    const g = l.filter((p) => p.mapping === 'standard'), roh = l.filter((p) => p.mapping !== 'standard');
+    if (!g.length) return roh.length;
+    const bekannt = g.map(vfPadKennung);
+    // Ein rohes Pad ohne lesbare Nummer gilt (wie bisher) als Doppelgaenger eines gemappten.
+    const eigene = roh.filter((p) => { const k = vfPadKennung(p); return k && bekannt.indexOf(k) < 0; });
+    return g.length + eigene.length;
+  }
   function vfPadZahl() {
     let l = [];
     try { l = typeof padsSortiert === 'function' ? padsSortiert() : Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { l = []; }
-    const g = l.filter((p) => p && p.mapping === 'standard');
-    return g.length || l.length;
+    return vfPadZahlListe(l);
   }
   function vfSplitMoeglich(opts) {
     opts = opts || {};
     if (opts.ar || opts.marker || opts.studie || opts.extern || VF.hubschrauber) return false;
     if (typeof vfTutLaeuft === 'function' && vfTutLaeuft()) return false;
     return vfPadZahl() >= 2;
+  }
+  // v1.7.140 GEMELDET: "einmal war nur 1 Auto da". Der Browser listet ein Pad erst, wenn darauf eine Taste gedrueckt wurde:
+  // beim Start der Fahrt war das zweite Pad oft noch unsichtbar, der geteilte Bildschirm wurde nie gestartet. Jetzt (alle
+  // 0,7 s, aus vfBild) steigt Spieler 2 auch waehrend der Fahrt ein, sobald ein zweites Pad auftaucht; die NPCs weichen
+  // dann (wie beim Start mit zwei Pads), Spieler 2 beginnt eine Reihe hinter Spieler 1.
+  function vfSplitSpaet(jetzt) {
+    if (VF.p2 || VF.splitSpaetNein || !VF.aktiv || VF.laedt || VF.ampel || !VF.modell || !VF.tprog) return false;
+    if (VF.splitSpaetAt && jetzt - VF.splitSpaetAt < 700) return false;
+    VF.splitSpaetAt = jetzt;
+    if (!vfSplitMoeglich({ ar: VF.ar, marker: VF.marker, studie: VF.studie, extern: VF.extern })) return false;
+    try {
+      for (const n of (VF.npcs || [])) { if (n.stimme) vfNpcStimmeStopp(n); }
+      VF.npcs = [];
+      vfNpcFest = 0;
+      VF.splitWunsch = true;
+      vfSplitStarten(VF.idx);
+      return !!VF.p2;
+    } catch (e) {
+      VF.splitSpaetNein = true; vfSplitAufraeumen();
+      log('Virtuell: geteilter Bildschirm (spaet): ' + e.message, 'warn');
+      return false;
+    }
+  }
+  // Nach einem Fehler beim Einrichten: Zwei-Spieler-Zustand zuruecknehmen (sonst bliebe zweiSpieler an und Pad 2 steuerte ins Leere).
+  function vfSplitAufraeumen() {
+    const P = VF.p2;
+    if (P && P.getauscht) vfSplitTausch();
+    if (P) zweiSpieler = P.zweiVorher;
+    p2Steer = 0; p2Throttle = 0;
+    if (P && P.hud && P.hud.remove) P.hud.remove();
+    if (VF.schicht) { VF.schicht.classList.remove('vf-split'); const l = VF.schicht.querySelector('.vf-p1-marke'); if (l) l.remove(); const h = VF.schicht.querySelector('.vf-p2hud'); if (h) h.remove(); }
+    VF.p2 = null; VF.splitWunsch = false;
   }
   function vfSplitKlon(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
   function vfSplitStarten(start) {
@@ -6658,6 +6707,7 @@
     const sp = vfSpielerSchritt(dt, st, 1);
     const physMs = sp.physMs, ortMs = sp.ortMs;
     vfSplitSchritt(dt);   // v1.7.24: Spieler 2 (geteilter Bildschirm)
+    vfSplitSpaet(now);    // v1.7.140: zweites Pad erst waehrend der Fahrt aufgetaucht
     vfUltraFxSchritt(dt);   // v1.7.26: Teilchen, Dreck, Bremsglut
     // NPCs: folgen ihrer Spur mit Stufe-1-Tempo und bremsen vor Kurven (vfNpcSteuern).
     // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
@@ -9665,7 +9715,7 @@
     if (VF.modus === 'knockout') showHudToast(t('NPC-Knockout') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · 3 ' + t('Leben'));
     else if (VF.modus === 'derby') showHudToast(t('Derby') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · ' + t('Health') + ' 100');
     if (!VF.hubschrauber) vfMotorsound();
-    if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { VF.p2 = null; log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
+    if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { vfSplitAufraeumen(); log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
     vfAmbienceAnwenden();   // v1.6.46: Ambience-Schalter der virtuellen Fahrt
     if (typeof showTab === 'function') showTab('race');
     VF.takt = setInterval(vfPaket, VF_TAKT_MS);
