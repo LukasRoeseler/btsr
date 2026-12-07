@@ -7554,7 +7554,7 @@
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
       <p class="muted">Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/hockenheimring</a> &middot; img/strecken/LIZENZ.txt</p>
-      <p class="muted">Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; Bauten und Landschaft sind nicht enthalten.</p>
+      <p class="muted">Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; aus den Gebäudeumrissen, Wäldern und Zäunen kamen Gebäude und Baumorte dazu; Randsteine, Leitplanken und Boxenmauer sind geschätzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/LIZENZ.txt</p>
       <p class="muted">Der RC Stunt Copter in der virtuellen Fahrt: Modell &bdquo;RcHeli&ldquo; (TREX&nbsp;700) von Belzar Sirus (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Umgewandelt mit tools/blend_to_vf.py (Koordinaten gedreht, Materialfarben als Eckenfarben, Massstab 1:50).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/6BDFN" target="_blank" rel="noopener noreferrer">skfb.ly/6BDFN</a> &middot; img/vf/LIZENZ.txt</p>
@@ -7586,6 +7586,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Ein Tipp auf Strecke in der virtuellen Garage &#246;ffnet ein Men&#252; mit allen Strecken (gebaute Bahn aus dem Editor, T&#246;rnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile bl&#228;ttern weiter wie bisher. Zolder hat jetzt Geb&#228;ude (Boxengeb&#228;ude, VIP-Turm, Trib&#252;ne), B&#228;ume aus den Waldfl&#228;chen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Geb&#228;ude als einfache Bl&#246;cke).</li>
         <li>Virtuell: Hockenheimring mit Trib&#252;nen, Boxengeb&#228;uden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerw&#228;nde, dazu gr&#246;&#223;ere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutm&#252;tiger: das Heck bricht weicher aus, Gegenlenken f&#228;ngt es leichter, Randsteine sto&#223;en weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgef&#252;hl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr k&#246;rnig, und die Beschleunigung aus 1.8.44 (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung) ist jetzt wirklich drin.</li>
         <li>Startseite: Der Zeiten-Knopf sitzt jetzt als Stoppuhr-Symbol unten rechts &#252;ber dem Patchnotes-Knopf, gr&#252;n wenn Rundenzeiten online gespeichert werden, sonst grau. Echtes Fahren: Der Links-Rechts-Impuls bei der Box &#252;ber die Querlage kommt jetzt erst nach dem Boxenstopp, wenn danach eine Linkskurve folgt. Motorklang und Getriebe folgen dem in der Garage gew&#228;hlten Fahrzeug, unter Optionen &gt; Ton kannst du auf Eigene umstellen. Der linke Stick sagt den Status an (Position, letzte Runde, Abst&#228;nde), die Auswahl steht in den erweiterten Optionen. Neu (WIP): echtes Auto durch Neigen des Handys lenken. Virtuell: Das Flugzeug hat bewegte H&#246;hen-, Seiten- und Querruder, zerbricht beim Absturz in Teile wie der Heli und klingt tiefer und knatternder. Select wechselt die Kamera, die Knopfleiste oben verschwindet nach 5 Sekunden. Neben Regen gibt es Schnee (bleibt nicht liegen) und eine Option f&#252;r flache Randstreifen wie auf der echten Bahn. Die Bahn sieht den Fotos &#228;hnlicher (dunkle Oberfl&#228;che, Randfarben, schwarze Punkte an den St&#246;&#223;en, neue Eichenb&#246;den). Neue freie Strecke Hockenheimring (WIP, nur Streckenverlauf, Modell von SidewalkNZ, CC BY 4.0). Shell-Tanks&#228;ule im Deko-Editor. LibreCorsa: Vierrad-Modell mit &#220;bersteuern, Traktionskontrolle und ABS in Stufen und Reifenquietschen je Reifen, dessen Tonh&#246;he mit der Rutschgeschwindigkeit steigt. Pacejka zeigt Gang und Drehzahl passend zum Tempo. Ultra l&#228;uft schneller (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung, Raumspiegelung im Stand seltener). Scheibent&#246;nung der Autos w&#228;hlbar. Virtuelle Boxenstopps h&#228;ngen nicht mehr am echten Ausl&#246;ser. Sonstiges: Sicherung speichern fragt in Chrome und Edge nach dem Speicherort und merkt ihn sich. Das echte Auto bekommt beim Start und Ende einer virtuellen Fahrt einen Halt-Befehl. Kamerastream sparsamer, DualSense-Rumpeln auch mit &#228;lterer Firmware und als zweites Pad.</li>
         <li>Streckenzeiten: Ob deine Rundenzeiten online gespeichert werden, fragt die App einmal beim ersten Start, danach nur noch unter Optionen &gt; Online (nicht mehr bei jeder Challenge). Die Startseite zeigt, ob gerade online gespeichert wird, ein Tipp darauf &#246;ffnet die Einstellung. Bestzeiten im Zeitfahren erscheinen auch f&#252;r nicht gespeicherte Strecken (unter dem Streckencode). Zeiten derselben Strecke werden zusammengef&#252;hrt, auch beim Wiederherstellen einer Sicherung. Challenges lassen sich nach Neueste Zeiten sortieren. Echtes Fahren: F&#228;hrt ein NPC &#252;ber die Querlage an den Streckenrand in die Box und kommt davor eine Linkskurve, gibt er wie das Safety-Car erst einen kurzen Links-Rechts-Impuls. Spieler 2 (und 3) bekommt nach dem Ende der Gelbphase keinen Temposchub mehr. Virtuell: Mit zwei USB-Gamepads startet der geteilte Bildschirm jetzt auch mit gemischten Pads und auch, wenn das zweite Pad erst w&#228;hrend der Fahrt gedr&#252;ckt wird. AR: Die Strecke ist nicht mehr blass (es lag wieder Nebel &#252;ber dem Bild).</li>
@@ -18317,7 +18318,7 @@
     "Törnerschleife 2.0 mit Brücke": "Törnerschleife 2.0 with bridge",
     "Hockenheimring (WIP)": "Hockenheimring (WIP)",
     "Circuit Zolder (WIP)": "Circuit Zolder (WIP)",
-    "Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; Bauten und Landschaft sind nicht enthalten.": "Circuit Zolder track (WIP): layout from OpenStreetMap data (© OpenStreetMap contributors, Open Database License, ODbL). The centre line was derived from the raceway ways, smoothed, scaled down and modified; buildings and scenery are not included.",
+    "Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; aus den Gebäudeumrissen, Wäldern und Zäunen kamen Gebäude und Baumorte dazu; Randsteine, Leitplanken und Boxenmauer sind geschätzt.": "Circuit Zolder track (WIP): layout from OpenStreetMap data (© OpenStreetMap contributors, Open Database License, ODbL). The centre line was derived from the raceway ways, smoothed, scaled down and modified; buildings and tree positions were added from the building outlines, woods and fences; kerbs, guard rails and the pit wall are estimates.",
     "nur virtuell": "virtual only",
     "Gebaute Bahn": "Built track",
     "In die Boxengasse fahren": "Drive into the pit lane",
@@ -18778,6 +18779,8 @@
     "Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 5.": "LibreCorsa feel only (four-wheel model): level 0 = off, the wheels can lock under braking; higher levels intervene earlier. Like the ABS levels in Assetto Corsa Competizione. Default 5.",
     "Startseite: Der Zeiten-Knopf sitzt jetzt als Stoppuhr-Symbol unten rechts über dem Patchnotes-Knopf, grün wenn Rundenzeiten online gespeichert werden, sonst grau. Echtes Fahren: Der Links-Rechts-Impuls bei der Box über die Querlage kommt jetzt erst nach dem Boxenstopp, wenn danach eine Linkskurve folgt. Motorklang und Getriebe folgen dem in der Garage gewählten Fahrzeug, unter Optionen > Ton kannst du auf Eigene umstellen. Der linke Stick sagt den Status an (Position, letzte Runde, Abstände), die Auswahl steht in den erweiterten Optionen. Neu (WIP): echtes Auto durch Neigen des Handys lenken. Virtuell: Das Flugzeug hat bewegte Höhen-, Seiten- und Querruder, zerbricht beim Absturz in Teile wie der Heli und klingt tiefer und knatternder. Select wechselt die Kamera, die Knopfleiste oben verschwindet nach 5 Sekunden. Neben Regen gibt es Schnee (bleibt nicht liegen) und eine Option für flache Randstreifen wie auf der echten Bahn. Die Bahn sieht den Fotos ähnlicher (dunkle Oberfläche, Randfarben, schwarze Punkte an den Stößen, neue Eichenböden). Neue freie Strecke Hockenheimring (WIP, nur Streckenverlauf, Modell von SidewalkNZ, CC BY 4.0). Shell-Tanksäule im Deko-Editor. LibreCorsa: Vierrad-Modell mit Übersteuern, Traktionskontrolle und ABS in Stufen und Reifenquietschen je Reifen, dessen Tonhöhe mit der Rutschgeschwindigkeit steigt. Pacejka zeigt Gang und Drehzahl passend zum Tempo. Ultra läuft schneller (Auflösungsbudget, Spiegelungen in Viertelauflösung, Raumspiegelung im Stand seltener). Scheibentönung der Autos wählbar. Virtuelle Boxenstopps hängen nicht mehr am echten Auslöser. Sonstiges: Sicherung speichern fragt in Chrome und Edge nach dem Speicherort und merkt ihn sich. Das echte Auto bekommt beim Start und Ende einer virtuellen Fahrt einen Halt-Befehl. Kamerastream sparsamer, DualSense-Rumpeln auch mit älterer Firmware und als zweites Pad.": "Start page: The times button is now a stopwatch icon at the bottom right above the patch notes button, green when lap times are stored online, otherwise grey. Real driving: The left-right impulse for a pit stop via lateral position now comes after the stop, when a left curve follows. Engine sound and gearbox follow the car chosen in the garage, under Options > Sound you can switch to Custom. The left stick announces the status (position, last lap, gaps), the choice is in the advanced options. New (WIP): steer the real car by tilting the phone. Virtual: The plane has moving elevator, rudder and ailerons, breaks into parts in a crash like the heli and sounds deeper and more rattling. Select changes the camera, the button row at the top hides after 5 seconds. Besides rain there is snow (does not settle) and an option for flat kerbs like on the real track. The track looks more like the photos (dark surface, kerb colours, black dots at the joints, new oak floors). New free track Hockenheimring (WIP, layout only, model by SidewalkNZ, CC BY 4.0). Shell petrol pump in the deco editor. LibreCorsa: four-wheel model with oversteer, traction control and ABS levels and tyre squeal per tyre, with pitch rising with slip speed. Pacejka shows gear and rpm matching the speed. Ultra runs faster (resolution budget, reflections at quarter resolution, room reflection updated less often when standing). Window tint of the cars selectable. Virtual pit stops no longer depend on the real trigger. Other: Saving a backup asks for the location in Chrome and Edge and remembers it. The real car gets a stop command when a virtual drive starts and ends. Camera stream more efficient, DualSense rumble also with older firmware and as second pad.",
     "Virtuell: Hockenheimring mit Tribünen, Boxengebäuden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerwände, dazu größere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutmütiger: das Heck bricht weicher aus, Gegenlenken fängt es leichter, Randsteine stoßen weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgefühl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr körnig, und die Beschleunigung aus 1.8.44 (Auflösungsbudget, Spiegelungen in Viertelauflösung) ist jetzt wirklich drin.": "Virtual: Hockenheimring with grandstands, pit buildings and barriers from the model, kerbs in their real places, pit lane with a wall, start and finish as on the real track and a painted sky with a ring of trees on the horizon instead of the room walls, plus a longer view distance. New free track Circuit Zolder (WIP, layout only, from OpenStreetMap). LibreCorsa is more forgiving: the rear breaks away more gently, countersteering catches it more easily, kerbs kick less, traction control and ABS default to 5. Both settings only appear with the LibreCorsa driving feel. Snow is now listed directly under weather in the garage. Ultra: reflections on the track are no longer grainy, and the speed-up from 1.8.44 (resolution budget, reflections at quarter resolution) is now really included.",
+    "Strecke wählen": "Choose track",
+    "Virtuell: Ein Tipp auf Strecke in der virtuellen Garage öffnet ein Menü mit allen Strecken (gebaute Bahn aus dem Editor, Törnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile blättern weiter wie bisher. Zolder hat jetzt Gebäude (Boxengebäude, VIP-Turm, Tribüne), Bäume aus den Waldflächen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Gebäude als einfache Blöcke).": "Virtual: Tapping track in the virtual garage opens a menu with all tracks (built track from the editor, Törnerschleifen, Hockenheim, Zolder), also usable with a gamepad. The arrows still step through them as before. Zolder now has buildings (pit building, VIP tower, grandstand), trees from the forest areas, kerbs in the corners, a pit wall and guard rails at the places from OpenStreetMap (WIP, buildings as simple blocks).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21663,6 +21666,7 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Strecke wählen": "Elegir circuito",
     "Motorsound und Getriebe": "Sonido del motor y caja de cambios",
     "„Nach Fahrzeug“: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) für das Auto gewählt hast, wie beim virtuellen Fahren. „Eigene“: du wählst Klang und Getriebe frei. Wer einen Klang von Hand wählt, steht automatisch auf Eigene.": "\"Según el coche\": en la conducción real el sonido del motor y la caja siguen al modelo elegido para el coche en el garaje (marca / modelo), como en la conducción virtual. \"Propio\": eliges sonido y caja libremente. Elegir un sonido a mano cambia automáticamente a Propio.",
     "Nach Fahrzeug": "Según el coche",
@@ -22037,7 +22041,7 @@
     "Törnerschleife 2.0 mit Brücke": "Törnerschleife 2.0 con puente",
     "Hockenheimring (WIP)": "Hockenheimring (WIP)",
     "Circuit Zolder (WIP)": "Circuit Zolder (WIP)",
-    "Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; Bauten und Landschaft sind nicht enthalten.": "Circuito de Zolder (WIP): trazado a partir de datos de OpenStreetMap (© OpenStreetMap contributors, Open Database License, ODbL). La línea central se derivó de las vías de pista, suavizada, reducida y modificada; no incluye edificios ni paisaje.",
+    "Strecke Circuit Zolder (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; aus den Gebäudeumrissen, Wäldern und Zäunen kamen Gebäude und Baumorte dazu; Randsteine, Leitplanken und Boxenmauer sind geschätzt.": "Circuito de Zolder (WIP): trazado a partir de datos de OpenStreetMap (© OpenStreetMap contributors, Open Database License, ODbL). La línea central se derivó de las vías de pista, suavizada, reducida y modificada; de los contornos de edificios, bosques y vallas se añadieron edificios y posiciones de árboles; bordillos, quitamiedos y muro de boxes son estimaciones.",
     "nur virtuell": "solo virtual",
     "Gebaute Bahn": "Pista construida",
     "In die Boxengasse fahren": "Entra en la calle de boxes",
@@ -33959,6 +33963,8 @@
     if (typeof showFensterOffen === 'function' && showFensterOffen()) return $('show-fenster');
     if (typeof karFensterOffen === 'function' && karFensterOffen()) return $('kar-fenster');
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) return $('zl-fenster');
+    // v1.8.63: das Streckenmenue der virtuellen Garage (60d-virtuell.js).
+    if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) return $('vf-strecke-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
     const mi = $('mp-info');
@@ -34114,7 +34120,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();
@@ -34344,6 +34350,10 @@
     // passenden Zeile, statt das Feld zu "bewaffnen". v1.1.11: vorher waehlt die Zeile sich selbst
     // (_vorSprung, z. B. das markierte Auto), dann ist rechts schon das Richtige zu sehen.
     if (menuNavSprung(row, false)) return;
+    // v1.8.63: Zeile mit eigener Bestaetigung (Streckenzeile der virtuellen Garage oeffnet ein Menue).
+    if (row.el && typeof row.el._bestaetigen === 'function') {
+      row.el._bestaetigen(); menuNavTonAktivieren(); return;
+    }
     if (row.kind === 'range' || row.kind === 'select') {
       menuNavArmed = !menuNavArmed;
       menuNavRender();
@@ -34680,6 +34690,7 @@
     if (typeof showFensterOffen === 'function' && showFensterOffen()) { showSchliessen(); return true; }
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) { zlFensterSchliessen(); return true; }
+    if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();
@@ -46965,6 +46976,20 @@
     };
     // Gruppen: Ort an der Bahn (Punkt, Seite, Abstand), darum 2 bis 6 Baeume.
     const M = VF_MODELLBAUM;
+    // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen ... Baeume ... ein." Freie Strecken mit baeume 'osm': Baeume nur an den
+    // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
+    const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
+    if (osmOrte) {
+      for (let i = 0; i < osmOrte.length && orte.length < M.n * 2; i++) {
+        if (leicht && i % 2) continue;
+        const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
+        if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
+        if (!frei(x, z, r * 0.8)) continue;
+        if (orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < (o[2] * 0.3 + r) * 0.55)) continue;
+        baum(x, z, hoch);
+      }
+      return { daten: a, anzahl: orte.length, orte, gewicht };
+    }
     let versuche = 0;
     while (orte.length < M.n && versuche++ < M.n * 12) {
       const i = Math.floor(rnd() * n), q = pts[(i + 1) % n], p = pts[i];
@@ -47093,6 +47118,8 @@
     stadion: { pfad: 'img/deko/stadion/', basis: 'modell' },
     // v1.8.45: Szenerie des Hockenheimrings (SidewalkNZ, CC BY 4.0), tools/strecken/hockenheim_szene.py; Karteneinheiten / 100, Instanz mit Skalierung 100.
     hockszene: { pfad: 'img/strecken/hockenheim/', basis: 'szene' },
+    // v1.8.63: Szenerie von Circuit Zolder aus OpenStreetMap (ODbL), tools/strecken/zolder_szene.py; Gebaeude, Leitplanken, Zaeune; Palettentextur.
+    zoldszene: { pfad: 'img/strecken/zolder/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
@@ -47974,7 +48001,10 @@
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
+    // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
+    // szene = Gebaeude, Leitplanken und Zaeune aus OSM (zoldszene); baeume 'osm' = Baeume nur an den OSM-Waldorten (zolder.json baeume) statt
+    // zufaellig am Streckenrand; Randsteine (markierungen) nach Kruemmung und Boxenmauer (steg) stehen in zolder.json.
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -48020,6 +48050,7 @@
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
+        baeume: VF_FREIE[k].baeume || '', baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null,   // v1.8.63: Baumorte aus OSM
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null };
       return vfFreiCache[k];
     });
@@ -55330,6 +55361,84 @@
     }
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
   }
+  // v1.8.63 BESTELLT: "Wenn ich bei Virtuell auf die Strecke drücke, mach ein pop-up menü: Dort soll die Editor-Strecke sein,
+  // die Törnerringe, Hockenheim, Zolder." Die Liste kommt aus vfStreckenListe()/VF_FREIE (neue Strecken erscheinen von selbst):
+  // erst die gebaute Bahn des Editors, dann die Törner-Varianten, dann der Rest. Auswahl wie freiWahl der Garagenzeile.
+  function vfStreckePopupListe() {
+    const l = vfStreckenListe().filter((k) => k);
+    const toerner = (k) => /^t(ö|oe)rner/i.test(VF_FREIE[k].name);
+    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k))];
+  }
+  function vfStreckePopupOffen() { const f = document.getElementById('vf-strecke-popup'); return !!(f && !f.hidden); }
+  function vfStreckePopupZu() {
+    const f = document.getElementById('vf-strecke-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  function vfStreckePopupWaehlen(k) {
+    try { localStorage.setItem(VF_STRECKE_STORE, k); } catch (e) { /* egal */ }
+    if (k) vfFreiLaden(k).catch(() => {});
+    vfStreckePopupZu();
+    vfGarageNeu();
+  }
+  function vfStreckePopupOeffnen() {
+    let f = document.getElementById('vf-strecke-popup');
+    if (!f) {
+      const st = document.createElement('style');
+      st.textContent = `
+        .vf-sp .k-pause-dialog { width: min(420px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 12px; }
+        .vf-sp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+        .vf-sp h2 .wip-tag { font-size: 9px; }
+        .vf-sp .k-pause-dialog .opt-row.vf-sp-zeile { padding: 0; border: 0; min-height: 0; background: none; box-shadow: none; display: block; }
+        .vf-sp .opt-row.menu-nav-sel { outline: 2px solid #fff; outline-offset: 2px; background: none; }
+        .vf-sp .vf-sp-zeile button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; box-sizing: border-box; }
+        .vf-sp .vf-sp-zeile button.aktuell { border-color: var(--k-blau); }
+        .vf-sp .vf-sp-zeile button .haken { font-weight: 700; }
+        @media (max-height: 420px) { .vf-sp .vf-sp-zeile button { padding-top: 6px; padding-bottom: 6px; } }
+      `;
+      document.head.appendChild(st);
+      f = document.createElement('div');
+      f.className = 'k-pause vf-sp'; f.id = 'vf-strecke-popup'; f.hidden = true;
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+      f.addEventListener('click', (e) => { if (e.target === f) vfStreckePopupZu(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && vfStreckePopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); vfStreckePopupZu(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfStreckePopupOffen()) vfStreckePopupOeffnen(); });
+    }
+    const jetzt = vfFreiWahl();
+    f.innerHTML = '<div class="k-pause-dialog"><h2>Strecke wählen <span class="wip-tag">WIP</span></h2></div>';
+    const d = f.firstChild;
+    vfStreckePopupListe().forEach((k) => {
+      const z = document.createElement('div');
+      z.className = 'opt-row vf-sp-zeile';
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.strecke = k;
+      if (k === jetzt) { b.classList.add('aktuell'); b.setAttribute('aria-current', 'true'); }
+      const n = document.createElement('span');
+      n.textContent = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      b.appendChild(n);
+      if (k === jetzt) { const h = document.createElement('span'); h.className = 'haken'; h.textContent = '✓'; b.appendChild(h); }
+      b.onclick = () => vfStreckePopupWaehlen(k);
+      z.appendChild(b); d.appendChild(z);
+    });
+    const zz = document.createElement('div');
+    zz.className = 'opt-row vf-sp-zeile';
+    zz.innerHTML = '<button type="button" id="vf-sp-zu">Schließen</button>';
+    zz.firstChild.onclick = () => vfStreckePopupZu();
+    d.appendChild(zz);
+    if (typeof i18nApply === 'function') i18nApply(f);
+    f.hidden = false;
+    if (typeof menuNavEnsureContext === 'function') {
+      menuNavEnsureContext();
+      const idx = Math.max(0, vfStreckePopupListe().indexOf(jetzt));
+      menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+    }
+    return true;
+  }
   function vfGarageNeu() {
     if (vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
     else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
@@ -55531,6 +55640,11 @@
     // Aus PR 4 von gnen54: beide Toernerschleifen (mit und ohne Bruecke) sind waehlbar.
     const freiZeile = garWertZeile(t('Strecke'), freiListe[jf] ? t(VF_FREIE[freiListe[jf]].name) + ' (' + t('nur virtuell') + ')' : t('Gebaute Bahn'), () => freiWahl(-1), () => freiWahl(1));
     freiZeile.dataset.vfStrecke = '1';
+    // v1.8.63 BESTELLT: Tipp auf den Wert oder Bestaetigen (Steuerkreuz) oeffnet das Streckenmenue statt zu blaettern.
+    freiZeile.querySelector('b').onclick = (e) => { e.stopPropagation(); vfStreckePopupOeffnen(); };
+    freiZeile.querySelector('b').style.cursor = 'pointer';
+    freiZeile.querySelector('b').style.minWidth = '44px';
+    freiZeile._bestaetigen = () => vfStreckePopupOeffnen();
     rechts.appendChild(freiZeile);
     // v1.6.56 BESTELLT: "Direction entfernen aus virtual garage, das ist ja in der Streckenkachel schon" (Knopf fa-richtung).
     // Schaltung: Automatik oder Manuell (schalten dann mit I/K).
@@ -144824,6 +144938,125 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       mass = 'fern ' + d.fern + ', Nebel ab ' + (600 * d.nebel) + ', Bild ' + B.w + 'x' + B.h + ' (' + unten + ' Baumpunkte unten, ' + oben + ' oben)';
     } finally { VF.frei = altFrei; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  // v1.8.63 BESTELLT: "Wenn ich bei Virtuell auf die Strecke drücke, mach ein pop-up menü: Dort soll die Editor-Strecke sein, die Törnerringe, Hockenheim, Zolder."
+  stAdd('Virtuell v1.8.63: Streckenmenue (Pop-up) in der virtuellen Garage', () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null;
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE), merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf }, merkTab = kAktiverTab();
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfGarageZeigen();
+      const zeile = () => $('vg-optionen').querySelector('[data-vf-strecke]');
+      if (!zeile()) { f.push('Zeile Strecke fehlt'); return { ok: false, mass: f.join(' | ') }; }
+      zeile().querySelector('b').click();
+      if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
+      const pop = $('vf-strecke-popup');
+      const keys = [...pop.querySelectorAll('button[data-strecke]')].map((b) => b.dataset.strecke);
+      const soll = ['', ...Object.keys(VF_FREIE)];
+      if (keys.length !== soll.length || soll.some((k) => keys.indexOf(k) < 0)) f.push('Liste: ' + keys.join(','));
+      if (keys[0] !== '') f.push('Editor nicht zuerst');
+      if (!pop.querySelector('button.aktuell[data-strecke=""]')) f.push('aktuelle Strecke nicht markiert');
+      if (menuNavContainer() !== pop) f.push('Menuefuehrung nicht im Popup');
+      if (!menuNavRows().length) f.push('Menuefuehrung ohne Zeilen');
+      // Escape / Zurueck schliessen
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (vfStreckePopupOffen()) f.push('Escape schliesst nicht');
+      zeile().querySelector('b').click();
+      if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
+      zeile().querySelector('b').click();
+      pop.click();
+      if (vfStreckePopupOffen()) f.push('Tipp daneben schliesst nicht');
+      // Bestaetigen per Steuerkreuz auf der Zeile oeffnet das Popup
+      if (menuNavContainer() === pop) f.push('Container bleibt Popup');
+      menuNavEnsureContext();
+      const ri = menuNavRows().findIndex((r) => r.el === zeile());
+      if (ri < 0) f.push('Zeile nicht in der Menuefuehrung: ' + (menuNavContainer() && menuNavContainer().id) + ' ' + menuNavRows().length + ' ' + menuNavSichtbar(zeile()));
+      else { menuNavIndex = ri; menuNavActivate(); if (!vfStreckePopupOffen()) f.push('Bestaetigen oeffnet nicht'); vfStreckePopupZu(); }
+      // Auswahl uebernehmen, bleibt gespeichert, Garage neu gebaut
+      for (const k of Object.keys(VF_FREIE)) {
+        zeile().querySelector('b').click();
+        const b = pop.querySelector('button[data-strecke="' + k + '"]');
+        if (!b) { f.push('Eintrag fehlt: ' + k); continue; }
+        b.click();
+        if (vfStreckePopupOffen()) f.push(k + ': Popup bleibt offen');
+        if (localStorage.getItem(VF_STRECKE_STORE) !== k) f.push(k + ': nicht gespeichert');
+        if (zeile().querySelector('b').textContent.indexOf(t(VF_FREIE[k].name)) < 0) f.push(k + ': Zeile zeigt ' + zeile().querySelector('b').textContent);
+      }
+      zeile().querySelector('b').click();
+      pop.querySelector('button[data-strecke=""]').click();
+      if (vfFreiWahl() !== '') f.push('Editor-Strecke nicht gewaehlt');
+      // Pfeile blaettern weiter
+      zeile().querySelector('[data-d="1"]').click();
+      if (vfFreiWahl() === '') f.push('Pfeil blaettert nicht');
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+      garAufAuto = merk.auf; garVirtuellAuf = merk.virt; garKameraAuf = merk.kam;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Popup mit ' + (Object.keys(VF_FREIE).length + 1) + ' Strecken, Auswahl, Schliessen' };
+  });
+  // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
+  stAdd('Virtuell v1.8.63: Zolder Szenerie aus OSM: Gebaeude an den OSM-Orten, Baeume nicht auf der Bahn, Randsteine am Rand, Mauern, Dreiecksbudget', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], frei0 = VF.frei;
+    try {
+      const d = await vfFreiLaden('zolder');
+      const P = d.pts.slice(0, -1), halb = d.halb;
+      // alle Punktabstaende zur Mittellinie (mit Boxenbucht auf der Boxenseite)
+      const raw = await (await fetch(VF_FREIE.zolder.pfad)).json();
+      const mind = (x, z) => { let m = 1e9; for (const p of P) { const q = Math.hypot(p.x - x, p.y - z); if (q < m) m = q; } return m; };
+      if (!d.baeumeOrte || d.baeumeOrte.length < 100) f.push('Baumorte ' + (d.baeumeOrte ? d.baeumeOrte.length : 0));
+      else {
+        let nah = 0; for (const o of d.baeumeOrte) if (mind(o[0], o[1]) < halb + 1 + 12 * 1.845) nah++;   // mindestens ~13 m von der Mittellinie
+        if (nah) f.push(nah + ' Baeume zu nah an der Bahn');
+      }
+      // Baeume der Fahrt: nur OSM-Orte, nicht zufaellig am Rand
+      VF.frei = d;
+      const B = vfBaeumeBauen(d.pts, { nurOrte: true });
+      if (!(B.orte.length >= 50)) f.push('vfBaeumeBauen liefert ' + B.orte.length + ' Baeume');
+      const fremd = B.orte.filter((o) => !d.baeumeOrte.some((q) => Math.hypot(q[0] - o[0], q[1] - o[1]) < 0.2)).length;
+      if (fremd) f.push(fremd + ' Baeume nicht aus OSM');
+      // Randsteine am Rand: Streifen-Linien mit Abstand halb + 0,95 von der Mittellinie
+      const ks = (d.markierungen || []).filter((m) => m.streifen);
+      if (ks.length < 8) f.push('Randstein-Linien ' + ks.length);
+      let ksFalsch = 0; for (const m of ks) for (const q of m.pts) { const a = mind(q[0], q[1]); if (Math.abs(a - (halb + 0.95)) > 0.35) ksFalsch++; }
+      if (ksFalsch > 3) f.push(ksFalsch + ' Randstein-Punkte nicht am Rand');
+      // Boxenmauer (steg) liegt zwischen Bahn und Gasse
+      if (!raw.steg || !raw.steg.pts || raw.steg.pts.length < 20) f.push('keine Boxenmauer');
+      if (!d.tiles.some((x) => x.steg)) f.push('steg haengt nicht an der PIT-Kachel');
+      // Szene: Dreiecksbudget und Dateigroesse
+      const sj = await (await fetch(VF_KMODELLE.zoldszene.pfad + 'szene.json')).json();
+      const sb = await (await fetch(VF_KMODELLE.zoldszene.pfad + 'szene.bin')).arrayBuffer();
+      if (sj.dreiecke.q > 150000) f.push('Quality ' + sj.dreiecke.q + ' Dreiecke');
+      if (sj.dreiecke.p > 40000) f.push('Performance ' + sj.dreiecke.p + ' Dreiecke');
+      if (sb.byteLength > 6 * 1048576) f.push('szene.bin ' + sb.byteLength);
+      if (sj.dreiecke.q < 1000 || sj.dreiecke.p < 500) f.push('Szene fast leer');
+      // Gebaeude an den OSM-Orten: Dach (y > 3 Einheiten) in der Naehe von Tribuene, Boxengebaeude (Mezzanines) und VIP Tower
+      const fl = new Float32Array(sb, 0, sj.ecken * 8);
+      const KX = 111320 * Math.cos(50.9895 * Math.PI / 180), KY = 110574, SC = 1.845;
+      const ort = (lat, lon) => [(lon - 5.2570) * KX * SC - raw.versatz[0], -(lat - 50.9895) * KY * SC - raw.versatz[1]];
+      const hoch = (xy, r, hs) => { let m = 0; for (let i = 0; i < sj.ecken; i++) { const x = fl[i * 8] * 100, y = fl[i * 8 + 1] * 100, z = fl[i * 8 + 2] * 100; if (Math.hypot(x - xy[0], z - xy[1]) < r && Math.abs(y - hs) < 0.6) m = y; } return m; };   // Dachkante auf der erwarteten Hoehe
+      for (const [nm, lat, lon, hm, r] of [['Tribuene', 50.98875138, 5.25572606, 11, 60], ['Boxengebaeude', 50.98880638, 5.25445716, 12, 130], ['VIP Tower', 50.9892301, 5.25566646, 28, 30]]) {
+        const h = hoch(ort(lat, lon), r, hm * SC);
+        if (!h) f.push(nm + ' fehlt am OSM-Ort (Dachhoehe ' + hm + ' m)');
+      }
+      // Gebaeude nicht auf der Fahrbahn: kein Dach-Eckpunkt naeher als die halbe Breite
+      let auf = 0; for (let i = 0; i < sj.ecken; i += 3) { const y = fl[i * 8 + 1] * 100; if (y > 3 && mind(fl[i * 8] * 100, fl[i * 8 + 2] * 100) < halb) auf++; }
+      if (auf) f.push(auf + ' Szenenpunkte auf der Fahrbahn');
+      // Leitplanken: Teile vorhanden fuer beide Stufen
+      if (!sj.teile.some((t) => t.stufe === 'q') || !sj.teile.some((t) => t.stufe === 'p')) f.push('Stufen q/p fehlen');
+      if (!VF_FREIE.zolder.szene || !VF_KMODELLE[VF_FREIE.zolder.szene]) f.push('szene nicht in VF_FREIE');
+      if (VF_FREIE.hockenheim.baeume) f.push('Hockenheim darf kein baeume osm haben');
+
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
+    } finally { VF.frei = frei0; }
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
