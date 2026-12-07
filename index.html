@@ -4511,6 +4511,44 @@
     .vg-vorschau { position: static; }
     .vg-vorschau .vf-vorschau { max-height: 28vh; }
   }
+  /* v1.8.70 BESTELLT: Strecken- und Fahrzeugwahl der virtuellen Garage als Kachelraster (src/60d2-wahl-popup.js, WIP). */
+  .vg-optionen .vf-wahl-zeile, .vf-vorschau[data-vf-auto-wahl] { cursor: pointer; }
+  .vg-optionen .vf-wahl-zeile .gk-w > b::after { content: ' \25BE'; opacity: .6; }
+  .vf-vorschau[data-vf-auto-wahl] { position: relative; }
+  .vf-vorschau-hinweis { position: absolute; z-index: 2; right: 6px; bottom: 6px; padding: 3px 9px; border-radius: 12px; font-size: 12px; line-height: 1.3;
+    background: rgba(0,0,0,.62); color: #fff; pointer-events: none; }
+  .vf-vorschau[data-vf-auto-wahl]:hover .vf-vorschau-hinweis, .vf-vorschau[data-vf-auto-wahl].menu-nav-sel .vf-vorschau-hinweis { background: var(--k-blau); color: var(--k-blau-text); }
+  .vf-gp .k-pause-dialog { width: min(800px, 96vw); max-height: 94vh; max-height: 94dvh; box-sizing: border-box; overflow: hidden; padding: 10px 12px 10px; gap: 8px; }
+  .vf-gp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; margin: 0; flex: 0 0 auto; }
+  .vf-gp h2 .wip-tag { font-size: 9px; }
+  .vf-gp-unter { flex: 0 0 auto; margin-top: -4px; font-size: 13px; opacity: .8; }
+  .vf-gp-unter[hidden] { display: none; }
+  .vf-gp-raster { --gk-min: 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gk-min), 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content;
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 3px; outline: 0; }
+  .vf-gp .k-pause-dialog .vf-gk { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; overflow: visible;
+    text-align: center; text-transform: none; letter-spacing: .01em; font-size: 12.5px; line-height: 1.25; background: #1b1e26; border: 2px solid transparent; color: #fff; }
+  .vf-gp .k-pause-dialog .vf-gk.aktuell { border-color: var(--k-blau); }
+  .vf-gp .k-pause-dialog .vf-gk:hover { background: #252a36; border-color: #fff; color: #fff; }
+  .vf-gp .k-pause-dialog .vf-gk.menu-nav-sel { background: #252a36; border-color: #fff; color: #fff; outline: 0; transform: none; }
+  .vf-gk-bild { position: relative; flex: none; display: block; aspect-ratio: 16 / 9; width: 100%; background: #0b0d11; overflow: hidden; }
+  .vf-gk-bild img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vf-gk-bild .tp-karte { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; max-height: none; background: none; border: 0; padding: 5px; box-sizing: border-box; }
+  .vf-gk.laedt .vf-gk-bild::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: vfGkDreh .9s linear infinite; }
+  @keyframes vfGkDreh { to { transform: rotate(360deg); } }
+  .vf-gk-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding: 5px 6px; min-height: 2.6em; font-weight: 600; overflow-wrap: anywhere; }
+  .vf-gk-haken { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-weight: 700;
+    background: var(--k-blau); color: var(--k-blau-text); font-size: 14px; }
+  .vf-gp .k-pause-dialog .vf-gp-zu { flex: 0 0 auto; text-align: center; min-height: 40px; }
+  @media (max-height: 480px) {
+    .vf-gp .k-pause-dialog { padding: 6px 10px 6px; gap: 5px; }
+    .vf-gp h2 { font-size: 13px; }
+    .vf-gp-unter { font-size: 11px; margin-top: -3px; }
+    .vf-gp-raster { --gk-min: 118px; gap: 6px; }
+    .vf-gk-name { font-size: 11px; padding: 3px 4px; min-height: 0; -webkit-line-clamp: 2; }
+    .vf-gk-haken { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
+    .vf-gp .k-pause-dialog .vf-gp-zu { min-height: 30px; padding: 3px 12px; }
+  }
   /* v1.6.50: Wisch-Animationen beim Wechsel der Seiten und Unterseiten (kWischen, 10-ble-explorer.js). */
   @keyframes kWischVor { from { transform: translateX(7%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes kWischZurueck { from { transform: translateX(-7%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -7598,6 +7636,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Die Streckenwahl zeigt jetzt Kacheln mit dem Streckenverlauf von oben. Ein Tipp auf das Fahrzeugbild in der Garage &#246;ffnet eine Bildauswahl aller Fahrzeuge zum Durchbl&#228;ttern, danach ein Raster mit den Farben und Lackierungen des Autos; die Pfeile beim Auto entfallen. Beides geht auch mit dem Gamepad. Pacejka: Die Autos fahren nicht mehr &#252;ber 400 km/h, die H&#246;chstgeschwindigkeit ist wie bei GT3 begrenzt und die G&#228;nge wechseln bei denselben km/h. Auf den kleinen Strecken bleiben die Rundenzeiten gleich, auf langen Geraden, in Hockenheim und Zolder wird es langsamer.</li>
         <li>Virtuell: zwei neue Autos von Gnen54, Porsche 911 GT3 und Mercedes-AMG GT (Karosserien von Vehicle World), jeweils mit eigenem, tiefer gestimmtem Motorklang. Unter dem Vorschaubild in der Garage steht jetzt ein Steckbrief (WIP) mit Lenkung, Gewicht und Kurvenlage, dazu Charakter und Motor. Jedes Auto kann eine eigene R&#252;ckschaltdrehzahl haben, der Spider lenkt mit 40 Grad ein.</li>
         <li>Virtuell: Ein Tipp auf Strecke in der virtuellen Garage &#246;ffnet ein Men&#252; mit allen Strecken (gebaute Bahn aus dem Editor, T&#246;rnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile bl&#228;ttern weiter wie bisher. Zolder hat jetzt Geb&#228;ude (Boxengeb&#228;ude, VIP-Turm, Trib&#252;ne), B&#228;ume aus den Waldfl&#228;chen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Geb&#228;ude als einfache Bl&#246;cke).</li>
         <li>Virtuell: Hockenheimring mit Trib&#252;nen, Boxengeb&#228;uden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerw&#228;nde, dazu gr&#246;&#223;ere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutm&#252;tiger: das Heck bricht weicher aus, Gegenlenken f&#228;ngt es leichter, Randsteine sto&#223;en weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgef&#252;hl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr k&#246;rnig, und die Beschleunigung aus 1.8.44 (Aufl&#246;sungsbudget, Spiegelungen in Viertelaufl&#246;sung) ist jetzt wirklich drin.</li>
@@ -18822,6 +18861,8 @@
     "Strecke wählen": "Choose track",
     "Virtuell: Ein Tipp auf Strecke in der virtuellen Garage öffnet ein Menü mit allen Strecken (gebaute Bahn aus dem Editor, Törnerschleifen, Hockenheim, Zolder), auch mit dem Gamepad bedienbar. Die Pfeile blättern weiter wie bisher. Zolder hat jetzt Gebäude (Boxengebäude, VIP-Turm, Tribüne), Bäume aus den Waldflächen, Randsteine in den Kurven, eine Boxenmauer und Leitplanken an den Stellen aus OpenStreetMap (WIP, Gebäude als einfache Blöcke).": "Virtual: Tapping track in the virtual garage opens a menu with all tracks (built track from the editor, Törnerschleifen, Hockenheim, Zolder), also usable with a gamepad. The arrows still step through them as before. Zolder now has buildings (pit building, VIP tower, grandstand), trees from the forest areas, kerbs in the corners, a pit wall and guard rails at the places from OpenStreetMap (WIP, buildings as simple blocks).",
     "Virtuell: zwei neue Autos von Gnen54, Porsche 911 GT3 und Mercedes-AMG GT (Karosserien von Vehicle World), jeweils mit eigenem, tiefer gestimmtem Motorklang. Unter dem Vorschaubild in der Garage steht jetzt ein Steckbrief (WIP) mit Lenkung, Gewicht und Kurvenlage, dazu Charakter und Motor. Jedes Auto kann eine eigene Rückschaltdrehzahl haben, der Spider lenkt mit 40 Grad ein.": "Virtual: two new cars by Gnen54, Porsche 911 GT3 and Mercedes-AMG GT (bodies by Vehicle World), each with its own deeper engine sound. Below the preview image in the garage there is now a profile (WIP) with steering, weight and cornering, plus character and engine. Each car can have its own downshift rpm, and the Spider steers up to 40 degrees.",
+    "Fahrzeug wählen": "Choose vehicle",
+    "Virtuell: Die Streckenwahl zeigt jetzt Kacheln mit dem Streckenverlauf von oben. Ein Tipp auf das Fahrzeugbild in der Garage öffnet eine Bildauswahl aller Fahrzeuge zum Durchblättern, danach ein Raster mit den Farben und Lackierungen des Autos; die Pfeile beim Auto entfallen. Beides geht auch mit dem Gamepad. Pacejka: Die Autos fahren nicht mehr über 400 km/h, die Höchstgeschwindigkeit ist wie bei GT3 begrenzt und die Gänge wechseln bei denselben km/h. Auf den kleinen Strecken bleiben die Rundenzeiten gleich, auf langen Geraden, in Hockenheim und Zolder wird es langsamer.": "Virtual: The track choice now shows tiles with the track layout from above. Tapping the car picture in the garage opens a picture grid of all vehicles to scroll through, then a grid with the car's colours and liveries; the arrows for the car are gone. Both also work with a gamepad. Pacejka: cars no longer go faster than 400 km/h, top speed is capped as in GT3 and gears change at the same km/h. Lap times on the small tracks stay the same, on long straights, in Hockenheim and Zolder it gets slower.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21723,6 +21764,7 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Fahrzeug wählen": "Elegir vehículo",
     "Strecke wählen": "Elegir circuito",
     "Motorsound und Getriebe": "Sonido del motor y caja de cambios",
     "„Nach Fahrzeug“: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) für das Auto gewählt hast, wie beim virtuellen Fahren. „Eigene“: du wählst Klang und Getriebe frei. Wer einen Klang von Hand wählt, steht automatisch auf Eigene.": "\"Según el coche\": en la conducción real el sonido del motor y la caja siguen al modelo elegido para el coche en el garaje (marca / modelo), como en la conducción virtual. \"Propio\": eliges sonido y caja libremente. Elegir un sonido a mano cambia automáticamente a Propio.",
@@ -34022,6 +34064,8 @@
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) return $('zl-fenster');
     // v1.8.63: das Streckenmenue der virtuellen Garage (60d-virtuell.js).
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) return $('vf-strecke-popup');
+    // v1.8.70: die Fahrzeug- und Farbwahl der virtuellen Garage (60d2-wahl-popup.js).
+    if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) return $('vf-auto-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
     const mi = $('mp-info');
@@ -34177,7 +34221,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();
@@ -34748,6 +34792,8 @@
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) { zlFensterSchliessen(); return true; }
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
+    // v1.8.70: Farbwahl -> Fahrzeugwahl -> zu.
+    if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) { vfAutoPopupZurueck(); return true; }
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();
@@ -48552,6 +48598,56 @@
   function vfPfadK() { return 100 * TRACK_UNITS_PER_CM / 3.6 * (VF.tempoFaktor || 1); }
   // Quergriff der NPCs: in Pacejka mit demselben Griff-Faktor wie das eigene Auto.
   function vfNpcQuerMax() { return VF_NPC_QUER_MAX * (vfHandling() === 'schnell' ? VF_PACEJKA_GRIFF : 1); }
+  // v1.8.70 BESTELLT: "beim virtuellen fahren pacejka fahren die autos >400kmh. Das sollte wie bei den kleinen autos
+  // gedeckelt sein und die normale Übersetzung haben - nur halt anders skaliert sein".
+  // Ursache: in Pacejka laufen Weg, Tacho, Telemetrie und Anzeigegang mit Modelltempo mal Tempofaktor (3,4), physEngine
+  // selbst aber deckelt nur das Modelltempo auf topSpeedKmh (4,0). Angezeigt wurden also bis zu 4,0 * 68,1 * 3,4 = 926 km/h.
+  // Auf den kleinen Strecken begrenzt die Beschleunigung (Balkonia hoechstens rund 224 km/h), auf langen Geraden (freie
+  // Strecken Hockenheim und Zolder, grosse eigene Bahnen) lief das Auto weit ueber 400, und der Anzeigegang stand ab
+  // 272 km/h im letzten Gang am Begrenzer. Der Massstab der freien Strecken (1,845 Einheiten je Meter) geht nicht ein.
+  // Jetzt: das Tempo MIT Faktor (das, was Weg, Tacho und Anzeigegang sehen) laeuft wie in den anderen Modi gegen die
+  // Hoechstgeschwindigkeit des Autos, die physEngine im letzten Gang erreicht (Schub = Widerstand, vfDeckelKmh). Darunter
+  // bleibt alles wie bisher: der Zuwachs wird erst ab VF_DECKEL_AB (75 %) dieser Grenze weich auf null gefuehrt
+  // (Smoothstep). Die Punktmassen-Runde zeigt auf den Abgleich-Strecken hoechstens 0,02 % langsamere Runden. Die Gaenge
+  // (vfAnzeigeAntrieb) schalten damit bei denselben angezeigten km/h wie in GT3 und erreichen den letzten Gang unter dem
+  // Begrenzer. Gilt fuer das eigene Auto (vfSpielerSchritt) und die NPCs (vfNpcSteuern); die echte Fahrt bleibt unberuehrt.
+  const VF_DECKEL_AB = 0.75;
+  // Hoechstgeschwindigkeit des Motors e im letzten Gang bei Vollgas, in Modell-km/h (ohne Tempofaktor): Nullstelle von
+  // Schub minus Widerstand (dieselben Formeln wie physEngine.update). Je Motor zwischengespeichert.
+  function vfDeckelKmh(e, drag) {
+    const cfg = e.config, top = cfg.topSpeedKmh || 4, gears = cfg.gears;
+    if (!gears || !gears.length || typeof e.thrustAt !== 'function' || typeof e.resistAt !== 'function') return top;
+    const A = e.accelScale(), g = gears.length - 1, dk = drag > 0 ? drag : 1;
+    const C = e.vfDeckel;
+    if (C && C.top === top && C.gears === gears && C.A === A && C.dk === dk && C.rs === cfg.rpmScale && C.rr === cfg.ratioRef) return C.v;
+    const f = (v) => e.thrustAt(v, g, 1, A) - e.resistAt(v, A, true, g, dk);
+    let lo = 0.3 * top, hi = 1.3 * top, v = top;
+    if (!(f(lo) > 0)) v = lo;
+    else {
+      let gef = false;
+      for (let x = lo + 0.01 * top; x <= hi + 1e-9; x += 0.01 * top) { if (!(f(x) > 0)) { hi = x; lo = x - 0.01 * top; gef = true; break; } }
+      if (gef) { for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } v = lo; } else v = hi;
+    }
+    e.vfDeckel = { top, gears, A, dk, rs: cfg.rpmScale, rr: cfg.ratioRef, v };
+    return v;
+  }
+  // Ein Schritt des Deckels: vorher = Modelltempo vor dem Physikschritt. Nur in Pacejka (Tempofaktor > 1) und vorwaerts.
+  function vfTempoDeckeln(e, vorher) {
+    const tf = VF.tempoFaktor || 1, st = e && e.state;
+    if (!st || !(tf > 1.0001) || !(st.speedKmh > 0)) return;
+    const vMax = Math.min(vfDeckelKmh(e, st.setupDrag), (e.config.topSpeedKmh || 4) * (st.setupVmax || 1)) / tf;
+    const v0 = Math.max(0, vorher || 0);
+    let v = st.speedKmh;
+    if (v > v0) {
+      const u = v0 / vMax;
+      if (u > VF_DECKEL_AB) {
+        const s = Math.min(1, (u - VF_DECKEL_AB) / (1 - VF_DECKEL_AB));
+        v = v0 + (v - v0) * (1 - s * s * (3 - 2 * s));
+      }
+    }
+    if (v > vMax) v = Math.max(vMax, Math.min(v, v0));   // nie ueber die Grenze steigen (Gefaelle, Stoss)
+    st.speedKmh = v;
+  }
   // Grafik der virtuellen Fahrt: Performance (wie bisher, fuer schwache Handys) oder Quality (besseres
   // Licht, Tonemapping, Schatten, Vignette). v1.5.90 BESTELLT: "Virtuelles Fahren Standardeinstellungen ändern: Licht
   // aus, qualität (nicht performance)". Ohne eigene Wahl gilt Quality; die Bildraten-Wache (vfWacheMessen) schaltet auf
@@ -49136,7 +49232,9 @@
         const fehl = ziel - v;
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
+        const vVor = e.state.speedKmh;
         e.update({ throttle, brake, steering: 0, headlights: false }, h);
+        vfTempoDeckeln(e, vVor);   // v1.8.70: in Pacejka dieselbe Hoechstgeschwindigkeit wie das eigene Auto
         const inBox = X && (X.phase === 'rein' || X.phase === 'stand' || X.phase === 'raus');
         let d = Math.max(0, e.state.speedKmh || 0) * K * h * (inBox ? 1 : staerke);
         if (X) d = vfNpcBoxWeg(npc, X, G, e, d, h, throttle);
@@ -52282,6 +52380,9 @@
       if (gas && v > 0.04) VF.rueckHalt = false;
       VF.rueckGas = gas;
     } else { VF.rueckLief = false; VF.rueckHalt = false; VF.rueckGas = false; }
+    // v1.8.70: Pacejka-Deckel (vfTempoDeckeln). Der Zuwachs seit dem letzten Bild (Physiktakt, Steigung) wird gedeckelt.
+    if (physEngine && physEngine.state === st) vfTempoDeckeln(physEngine, st.vfDeckelVor);
+    st.vfDeckelVor = st.speedKmh;
     const kmh = (st.speedKmh || 0) * (VF.tempoFaktor || 1);
     const hand = vfHandling();
     const reifenModus = hand === 'gran' || hand === 'acc' || hand === 'librecorsa';
@@ -55457,24 +55558,14 @@
     vfStreckePopupZu();
     vfGarageNeu();
   }
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen." Kachelraster
+  // (src/60d2-wahl-popup.js): je Strecke das Layout von oben (aus ihren eigenen Daten gezeichnet, gemerkt) und der Name; die
+  // aktuelle Strecke ist markiert. Die freien Strecken werden dafuer vorgeladen und ihre Kachel danach gefuellt.
   function vfStreckePopupOeffnen() {
     let f = document.getElementById('vf-strecke-popup');
     if (!f) {
-      const st = document.createElement('style');
-      st.textContent = `
-        .vf-sp .k-pause-dialog { width: min(420px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 12px; }
-        .vf-sp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; }
-        .vf-sp h2 .wip-tag { font-size: 9px; }
-        .vf-sp .k-pause-dialog .opt-row.vf-sp-zeile { padding: 0; border: 0; min-height: 0; background: none; box-shadow: none; display: block; }
-        .vf-sp .opt-row.menu-nav-sel { outline: 2px solid #fff; outline-offset: 2px; background: none; }
-        .vf-sp .vf-sp-zeile button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; box-sizing: border-box; }
-        .vf-sp .vf-sp-zeile button.aktuell { border-color: var(--k-blau); }
-        .vf-sp .vf-sp-zeile button .haken { font-weight: 700; }
-        @media (max-height: 420px) { .vf-sp .vf-sp-zeile button { padding-top: 6px; padding-bottom: 6px; } }
-      `;
-      document.head.appendChild(st);
       f = document.createElement('div');
-      f.className = 'k-pause vf-sp'; f.id = 'vf-strecke-popup'; f.hidden = true;
+      f.className = 'k-pause vf-gp'; f.id = 'vf-strecke-popup'; f.hidden = true;
       f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
       f.addEventListener('click', (e) => { if (e.target === f) vfStreckePopupZu(); });
       document.body.appendChild(f);
@@ -55484,33 +55575,25 @@
       if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfStreckePopupOffen()) vfStreckePopupOeffnen(); });
     }
     const jetzt = vfFreiWahl();
-    f.innerHTML = '<div class="k-pause-dialog"><h2>Strecke wählen <span class="wip-tag">WIP</span></h2></div>';
-    const d = f.firstChild;
+    const G = vfWahlGeruest(f, 'Strecke wählen', '', t('Schließen'), () => vfStreckePopupZu());
+    const E = vfEditorBahnTeile();
     vfStreckePopupListe().forEach((k) => {
-      const z = document.createElement('div');
-      z.className = 'opt-row vf-sp-zeile';
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.strecke = k;
-      if (k === jetzt) { b.classList.add('aktuell'); b.setAttribute('aria-current', 'true'); }
-      const n = document.createElement('span');
-      n.textContent = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
-      b.appendChild(n);
-      if (k === jetzt) { const h = document.createElement('span'); h.className = 'haken'; h.textContent = '✓'; b.appendChild(h); }
-      b.onclick = () => vfStreckePopupWaehlen(k);
-      z.appendChild(b); d.appendChild(z);
+      const kachel = vfWahlKachel({
+        daten: { strecke: k }, name: k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + t('Ersatzstrecke Balkonia') + ')' : ''),
+        aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+      });
+      G.raster.appendChild(kachel);
+      if (k && !vfStreckenBildSvg(k)) {
+        kachel.classList.add('laedt');
+        vfFreiLaden(k).then(() => {
+          const svg = vfStreckenBildSvg(k);
+          if (svg) { kachel.querySelector('.vf-gk-bild').innerHTML = svg; kachel.classList.remove('laedt'); }
+        }).catch(() => { kachel.classList.remove('laedt'); });
+      }
     });
-    const zz = document.createElement('div');
-    zz.className = 'opt-row vf-sp-zeile';
-    zz.innerHTML = '<button type="button" id="vf-sp-zu">Schließen</button>';
-    zz.firstChild.onclick = () => vfStreckePopupZu();
-    d.appendChild(zz);
     if (typeof i18nApply === 'function') i18nApply(f);
     f.hidden = false;
-    if (typeof menuNavEnsureContext === 'function') {
-      menuNavEnsureContext();
-      const idx = Math.max(0, vfStreckePopupListe().indexOf(jetzt));
-      menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
-    }
+    vfWahlFokus(Math.max(0, vfStreckePopupListe().indexOf(jetzt)));
     return true;
   }
   function vfGarageNeu() {
@@ -55634,11 +55717,19 @@
     // v1.1.9: welches Auto, und wie deutlich die Federung sichtbar neigt.
     const autos = vfAutoListe();
     const ja = Math.max(0, autos.findIndex((a) => a.v === vfAutoWahl()));
-    const autoWahl = (dd) => {
-      try { localStorage.setItem(VF_AUTO_STORE, autos[(ja + dd + autos.length) % autos.length].v); } catch (e) { /* egal */ }
-      vfGarageNeu();
-    };
-    rechts.appendChild(garWertZeile(t('Auto'), autos[ja].name, () => autoWahl(-1), () => autoWahl(1)));
+    // v1.8.70 BESTELLT: "in virtueller garage so ein popup fuer die fahrzeugwahl machen statt pfeile links/rechts. also, ich druecke
+    // auf das fahrzeug thumbnail, dann waehle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann waehle ich
+    // die farbe aus aus einem weiteren grid." Keine Pfeile mehr: die Zeile (Tipp oder Bestaetigen) und das Vorschaubild
+    // oeffnen das Fahrzeugpopup (src/60d2-wahl-popup.js).
+    {
+      const z = garWertZeile(t('Auto'), autos[ja].name, () => {}, () => {});
+      z.querySelectorAll('[data-d], .gk-pad').forEach((x) => x.remove());
+      z.dataset.vfAuto = '1';
+      z.classList.add('vf-wahl-zeile');
+      z.onclick = () => vfAutoPopupOeffnen();
+      z._bestaetigen = () => vfAutoPopupOeffnen();
+      rechts.appendChild(z);
+    }
     // v1.6.32: die Steuer-Optionen des RC Stunt Copters stehen in der virtuellen Garage (vorher Optionen > Virtuell).
     if (vfHubschrauber() || (opts && opts.heliImmer)) {
       const umsch = (lbl, an, key, info) => {
@@ -55693,6 +55784,16 @@
       img.src = vfVorschauUrl(autos[ja].v);   // grauer Verlauf seit v1.6.81 (alles: python tools/vorschau_bilder.py)
       img.onerror = () => { vor.remove(); };
       vor.appendChild(img);
+      // v1.8.70: Tipp auf das Vorschaubild (oder Bestaetigen per Gamepad) oeffnet die Fahrzeugwahl.
+      const hint = document.createElement('span');
+      hint.className = 'vf-vorschau-hinweis';
+      hint.textContent = t('Fahrzeug wählen') + ' ▾';
+      vor.appendChild(hint);
+      vor.dataset.vfAutoWahl = '1';
+      vor.setAttribute('role', 'button'); vor.tabIndex = 0;
+      vor.setAttribute('aria-label', t('Fahrzeug wählen'));
+      vor.onclick = () => vfAutoPopupOeffnen();
+      vor.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vfAutoPopupOeffnen(); } };
       rechts.appendChild(vor);
       rechts.appendChild(zeile);
     }
@@ -56367,6 +56468,221 @@
     if (typeof ende === 'function') { try { ende(); } catch (e) { /* Ausgabe */ } }
   }
   window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);
+  // ============ WAHL-POPUPS DER VIRTUELLEN GARAGE (Kachelraster, v1.8.70, WIP) ==========================
+  //
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen. Außerdem in
+  // virtueller garage so ein popup für die fahrzeugwahl machen statt pfeile links/rechts. also, ich drücke auf das fahrzeug
+  // thumbnail, dann wähle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann wähle ich die farbe aus aus
+  // einem weiteren grid."
+  //
+  // Zwei Popups mit demselben Kachelraster:
+  //   1. Strecke (vfStreckePopupOeffnen in 60d-virtuell.js): je Kachel das Layout von oben und der Name. Das Bild wird aus den
+  //      Daten der Strecke selbst gezeichnet (Mittellinie bzw. Teile, derselbe Zeichner wie das Ladebild: vfLadeKarteSvg), die
+  //      Editor-Strecke also immer in ihrem aktuellen Stand, und je Strecke gemerkt (vfStreckenBildCache).
+  //   2. Fahrzeug (#vf-auto-popup): erst alle Autos (vorschau.png und Name, hoch und runter scrollbar), dann ein zweites Raster
+  //      mit den Farben und Lackierungen des gewaehlten Autos. Erst die Farbe uebernimmt Auto und Farbe zusammen; hat ein Auto
+  //      nur eine Farbe, entfaellt das zweite Raster. Zurueck aus dem Farbraster fuehrt ins Autoraster.
+  //
+  // Bedienung: Tippen/Maus (Kachel anklicken, daneben tippen schliesst), Tastatur (Esc) und Gamepad: jede Kachel ist ein
+  // .k-knopf, die Menuefuehrung (50b-menu-nav.js) schaltet im Container deshalb in den Kachelmodus (raeumliches Steuerkreuz,
+  // Bestaetigen waehlt, Kreis = konsoleZurueck schliesst bzw. geht eine Stufe zurueck).
+
+  // Eine Kachel: Bild (HTML oder URL), Name, Marke fuer die aktuelle Wahl.
+  function vfWahlKachel(opt) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'k-knopf vf-gk' + (opt.aktuell ? ' aktuell' : '');
+    Object.keys(opt.daten || {}).forEach((k) => { b.dataset[k] = opt.daten[k]; });
+    if (opt.aktuell) b.setAttribute('aria-current', 'true');
+    if (opt.titel) b.title = opt.titel;
+    const bild = document.createElement('span');
+    bild.className = 'vf-gk-bild';
+    if (opt.bildUrl) {
+      const img = document.createElement('img');
+      img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+      img.src = opt.bildUrl;
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+      bild.appendChild(img);
+    } else if (opt.bildHtml) bild.innerHTML = opt.bildHtml;
+    if (opt.bildStil) bild.style.cssText += opt.bildStil;
+    b.appendChild(bild);
+    const n = document.createElement('span');
+    n.className = 'vf-gk-name';
+    n.setAttribute('data-i18n-skip', '');
+    n.textContent = opt.name;
+    b.appendChild(n);
+    if (opt.aktuell) { const h = document.createElement('span'); h.className = 'vf-gk-haken'; h.textContent = '✓'; b.appendChild(h); }
+    b.onclick = opt.onclick;
+    return b;
+  }
+  // Das Popup selbst (einmal im Dokument): Kopf, scrollbares Raster, Knopf unten. Gibt { raster, zu } zurueck.
+  function vfWahlGeruest(f, titel, untertitel, zuText, zuFn) {
+    f.innerHTML = '<div class="k-pause-dialog vf-gp-dialog"><h2></h2><div class="vf-gp-unter" hidden></div><div class="vf-gp-raster" tabindex="-1"></div></div>';
+    const d = f.firstChild;
+    d.querySelector('h2').innerHTML = t(titel) + ' <span class="wip-tag">WIP</span>';
+    if (untertitel) { const u = d.querySelector('.vf-gp-unter'); u.hidden = false; u.setAttribute('data-i18n-skip', ''); u.textContent = untertitel; }
+    const zu = document.createElement('button');
+    zu.type = 'button'; zu.className = 'k-knopf vf-gp-zu'; zu.textContent = zuText;
+    zu.onclick = zuFn;
+    d.appendChild(zu);
+    return { raster: d.querySelector('.vf-gp-raster'), zu };
+  }
+  // Auswahl in der Menuefuehrung auf die i-te Kachel setzen (die Kacheln sind die Zeilen, in DOM-Reihenfolge).
+  function vfWahlFokus(idx, f) {
+    if (typeof menuNavEnsureContext !== 'function' || (f && f.hidden)) return;   // erst wenn das Popup sichtbar ist (sonst gilt noch die Garage)
+    menuNavEnsureContext();
+    menuNavIndex = Math.max(0, idx); menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+  }
+
+  // ---- Streckenbilder ------------------------------------------------------------------------------------------------
+  // Je Strecke das SVG des Layouts von oben. Die gebaute Bahn wird nach ihrem Code gemerkt (ein Eintrag, aendert sich der
+  // Code, wird neu gezeichnet), die freien Strecken je Schluessel (die Mittellinie wird dafuer auf hoechstens 480 Punkte
+  // ausgeduennt: ein Kachelbild braucht keine 3000 Segmente).
+  const vfStreckenBildCache = {};
+  function vfStreckenBildDuenn(pts) {
+    const n = pts.length, schritt = Math.max(1, Math.ceil(n / 480));
+    if (schritt === 1) return pts;
+    const r = [];
+    for (let i = 0; i < n; i += schritt) r.push(pts[i]);
+    return r;
+  }
+  // Editor-Strecke: ihre Teile, sonst (noch nichts gebaut) die Ersatzstrecke Balkonia wie die Strecken-Kachel auf FAHREN.
+  function vfEditorBahnTeile() {
+    let tiles = null, ersatz = false;
+    try { if (typeof currentTrackTiles !== 'undefined' && currentTrackTiles.length >= 3) tiles = currentTrackTiles; } catch (e) { tiles = null; }
+    if (!tiles) {
+      try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { tiles = p.tiles; ersatz = true; } } catch (e) { /* ohne */ }
+    }
+    return { tiles, ersatz };
+  }
+  function vfStreckenBildSvg(k) {
+    if (k) {
+      if (vfStreckenBildCache[k]) return vfStreckenBildCache[k];
+      const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[k] : null;
+      if (!D || !D.pts) return '';
+      let svg = '';
+      try { svg = vfLadeKarteSvg(null, vfStreckenBildDuenn(vfSchliessstelle(D.pts))); } catch (e) { svg = ''; }
+      if (svg) vfStreckenBildCache[k] = svg;
+      return svg;
+    }
+    const E = vfEditorBahnTeile();
+    if (!E.tiles) return '';
+    let code = '';
+    try { code = (E.ersatz ? 'ersatz:' : '') + trackToCode(E.tiles, E.ersatz ? 0 : trackRotationDeg); } catch (e) { code = E.tiles.length + ''; }
+    const c = vfStreckenBildCache[''];
+    if (c && c.code === code) return c.svg;
+    let svg = '';
+    try { svg = vfLadeKarteSvg(E.tiles, null); } catch (e) { svg = ''; }
+    if (svg) vfStreckenBildCache[''] = { code, svg };
+    return svg;
+  }
+
+  // ---- Fahrzeugwahl ---------------------------------------------------------------------------------------------------
+  let vfAutoPopupStufe = 'auto';   // 'auto' = Raster der Fahrzeuge, 'farbe' = Raster der Farben des gewaehlten Fahrzeugs
+  let vfAutoPopupAuto = '';        // das Fahrzeug, dessen Farben gerade gezeigt werden
+  function vfAutoPopupOffen() { const f = document.getElementById('vf-auto-popup'); return !!(f && !f.hidden); }
+  function vfAutoPopupZu() {
+    const f = document.getElementById('vf-auto-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    vfAutoPopupStufe = 'auto'; vfAutoPopupAuto = '';
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  // Kreis / Esc: aus dem Farbraster ins Autoraster, aus dem Autoraster raus. true = es war offen.
+  function vfAutoPopupZurueck() {
+    if (!vfAutoPopupOffen()) return false;
+    if (vfAutoPopupStufe === 'farbe') { vfAutoPopupZeichnen('auto', vfAutoPopupAuto); return true; }
+    return vfAutoPopupZu();
+  }
+  // Fahrzeug UND Farbe uebernehmen (erst jetzt, nicht schon bei der Wahl des Fahrzeugs), Popup zu, Garage neu.
+  function vfAutoPopupUebernehmen(autoId, o) {
+    try { localStorage.setItem(VF_AUTO_STORE, autoId); } catch (e) { /* egal */ }
+    // vfLivreeSetzen merkt sich die Lackierung zum gewaehlten Auto: erst das Auto setzen, dann Farbe/Lackierung.
+    vfLackSetzen(o ? o.v : ''); vfLivreeSetzen(o ? o.livree : '');
+    vfAutoPopupZu();
+    vfGarageNeu();
+  }
+  function vfAutoPopupFarbBild(autoId, o) {
+    if (o.livree) {
+      const L = VF_LIVREEN_TEX[autoId] && VF_LIVREEN_TEX[autoId][o.livree];
+      if (L) return { bildStil: 'background:#222 url("' + vfModellPfad(autoId) + L + '") center/cover no-repeat;' };
+      return { bildStil: 'background:repeating-linear-gradient(135deg,#d8d8d8 0 10px,#2a2a2a 10px 20px);' };
+    }
+    if (o.v) return { bildStil: 'background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(0,0,0,.28)),' + o.v + ';' };
+    return { bildStil: 'background:linear-gradient(135deg,#c8102e 0%,#0057b8 50%,#e8e8e8 100%);' };
+  }
+  // Die Textur je Lackierung (auto.json livree.list[].tex) fuer das Farbfeld; wird beim ersten Oeffnen gelesen.
+  const VF_LIVREEN_TEX = {};
+  function vfAutoPopupLivreenLesen(autoId, danach) {
+    if (!VF_LIVREES[autoId] || VF_LIVREEN_TEX[autoId]) { danach(); return; }
+    fetch(vfModellPfad(autoId) + 'auto.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
+      const z = {};
+      ((m && m.livree && m.livree.list) || []).forEach((l) => { if (l.id && l.tex) z[l.id] = l.tex; });
+      VF_LIVREEN_TEX[autoId] = z;
+    }).catch(() => { VF_LIVREEN_TEX[autoId] = {}; }).then(danach);
+  }
+  function vfAutoPopupZeichnen(stufe, autoId) {
+    const f = document.getElementById('vf-auto-popup');
+    if (!f) return;
+    vfAutoPopupStufe = stufe; vfAutoPopupAuto = autoId || '';
+    if (stufe === 'farbe') {
+      const opts = vfLackOptionen(autoId);
+      const jetzt = autoId === vfAutoWahl() ? vfLackIndex(autoId) : -1;
+      const G = vfWahlGeruest(f, 'Farbe wählen', vfAutoName(autoId), t('Zurück'), () => vfAutoPopupZurueck());
+      opts.forEach((o, i) => {
+        G.raster.appendChild(vfWahlKachel(Object.assign({
+          daten: { farbe: String(i) }, name: t(o.n), aktuell: i === jetzt,
+          onclick: () => vfAutoPopupUebernehmen(autoId, o),
+        }, vfAutoPopupFarbBild(autoId, o))));
+      });
+      if (typeof i18nApply === 'function') i18nApply(f);
+      vfWahlFokus(Math.max(0, jetzt), f);
+      // Die Lackierungs-Texturen werden nachgeladen (sie sind nur fuer die Farbfelder): danach neu zeichnen, aber nur,
+      // wenn man noch im selben Raster steht.
+      if (VF_LIVREES[autoId] && !VF_LIVREEN_TEX[autoId]) {
+        vfAutoPopupLivreenLesen(autoId, () => { if (vfAutoPopupOffen() && vfAutoPopupStufe === 'farbe' && vfAutoPopupAuto === autoId) vfAutoPopupZeichnen('farbe', autoId); });
+      }
+      return;
+    }
+    const liste = vfAutoListe(), jetzt = vfAutoWahl();
+    const G = vfWahlGeruest(f, 'Fahrzeug wählen', '', t('Schließen'), () => vfAutoPopupZu());
+    liste.forEach((a) => {
+      G.raster.appendChild(vfWahlKachel({
+        daten: { auto: a.v }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
+        onclick: () => {
+          // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
+          const o = vfLackOptionen(a.v);
+          if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
+          else vfAutoPopupZeichnen('farbe', a.v);
+        },
+      }));
+    });
+    if (typeof i18nApply === 'function') i18nApply(f);
+    vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)), f);
+  }
+  function vfAutoPopupOeffnen() {
+    let f = document.getElementById('vf-auto-popup');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'k-pause vf-gp'; f.id = 'vf-auto-popup'; f.hidden = true;
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+      f.addEventListener('click', (e) => { if (e.target === f) vfAutoPopupZu(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && vfAutoPopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); vfAutoPopupZurueck(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfAutoPopupOffen()) vfAutoPopupZeichnen(vfAutoPopupStufe, vfAutoPopupAuto); });
+    }
+    vfAutoPopupZeichnen('auto', '');
+    f.hidden = false;
+    if (typeof menuNavEnsureContext === 'function') {
+      // hidden=false erst nach dem Zeichnen: jetzt gilt der Container, Auswahl auf das aktuelle Fahrzeug neu setzen.
+      const liste = vfAutoListe(), jetzt = vfAutoWahl();
+      vfWahlFokus(Math.max(0, liste.findIndex((a) => a.v === jetzt)));
+    }
+    return true;
+  }
   // ==================================================================================================
   // AUGMENTED REALITY (v1.6.60, WIP, Prototyp)
   // ==================================================================================================
@@ -144367,6 +144683,97 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka: Gang 1 bis 6 mit Hysterese, Rueckwaerts/GT3/Drift unveraendert, Physikgang bleibt, Sichtfeld nicht gesaettigt' };
   });
+  // v1.8.70 BESTELLT: "beim virtuellen fahren pacejka fahren die autos >400kmh. Das sollte wie bei den kleinen autos
+  // gedeckelt sein und die normale Übersetzung haben - nur halt anders skaliert sein". Vollgas-Fahrt 150 s mit einer
+  // eigenen, stummen Motorinstanz (Abstimmung wie physEngine): GT3 (Faktor 1) gegen Pacejka (Faktor 3,4 mit vfTempoDeckeln).
+  stAdd('Virtuell v1.8.70: Pacejka-Tempo gedeckelt wie GT3, Gaenge bei denselben km/h, Rundenzeit gleich', () => {
+    const f = [], mass = [];
+    const merkTf = VF.tempoFaktor, merkGas = throttleY, merkDp = VF.dp, merkHub = VF.hubschrauber, merkAuto = physEngine.config.autoShift;
+    const motor = (box) => {
+      const e = new CarreraPhysicsEngine();
+      Object.assign(e.config, physEngine.config);
+      e.config.gears = physEngine.config.gears;
+      Object.assign(e.config, { autoShift: true, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+      e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
+      if (box) { e.config.gears = e.config.gears.map((g) => ({ ratio: g.ratio, topFrac: g.topFrac })); e.applyGearbox(box); }
+      else if (typeof e.calibrateAccel === 'function') e.calibrateAccel();
+      e.state.driveMode = 'forward'; e.state.currentGear = 0;
+      return e;
+    };
+    const GAS = { throttle: 1, brake: 0, steering: 0, headlights: false }, DT = 0.045;
+    // Fahrt: tf 1 ohne Deckel oder tf mit Deckel. Ergebnis: Hoechsttempo angezeigt, Schaltpunkte (angezeigte km/h),
+    // Zeit im letzten Gang am Begrenzer, Weg-Zeit-Funktion.
+    const fahrt = (box, tf, anzeige, sek) => {
+      const e = motor(box), st = e.state;
+      VF.tempoFaktor = tf;
+      let max = 0, gAlt = 0, amBegrenzer = 0;
+      const hoch = [];
+      for (let t = 0; t < sek; t += DT) {
+        const v0 = st.speedKmh;
+        e.update(GAS, DT);
+        vfTempoDeckeln(e, v0);
+        const zeig = st.speedKmh * TACHO_SCALE * tf;
+        max = Math.max(max, zeig);
+        let g = st.currentGear;
+        if (anzeige) { vfAnzeigeAntrieb(st); g = st.anzGang; if (g === e.config.gears.length - 1 && st.anzRpmFrac > 0.985) amBegrenzer += DT; }
+        if (g > gAlt) hoch.push(zeig);
+        gAlt = g;
+      }
+      return { max, hoch, amBegrenzer, gang: gAlt, n: e.config.gears.length };
+    };
+    // Vollgas ab v0 (Modell-km/h) in Pacejka, mit oder ohne Deckel, bis die Strecke (Einheiten) oder das Zieltempo
+    // (Modell-km/h) erreicht ist. Ergebnis: Zeit und Weg.
+    const strecke = (einheiten, v0, deckel, vZiel) => {
+      const e = motor(null), st = e.state, tf = VF_PACEJKA_TEMPO;
+      VF.tempoFaktor = tf;
+      for (let i = 0; i < 400 && st.speedKmh < v0; i++) e.update(GAS, 0.05);
+      st.speedKmh = v0;
+      const K = 100 * TRACK_UNITS_PER_CM / 3.6 * tf;
+      let s = 0, t = 0;
+      // Den letzten Schritt anteilig zaehlen, sonst entscheidet ein ganzer 45-ms-Schritt.
+      while (t < 60) {
+        const a = st.speedKmh; e.update(GAS, DT); if (deckel) vfTempoDeckeln(e, a);
+        const b = st.speedKmh, ds = (a + b) / 2 * K * DT;
+        if (b >= vZiel) { const q = (vZiel - a) / Math.max(1e-9, b - a); t += DT * q; s += ds * q; break; }
+        if (s + ds >= einheiten) { t += DT * (einheiten - s) / Math.max(1e-9, ds); s = einheiten; break; }
+        s += ds; t += DT;
+      }
+      return { t, s };
+    };
+    try {
+      VF.dp = null; VF.hubschrauber = false; throttleY = 1; physEngine.config.autoShift = true;
+      // 1. Je Getriebe: Pacejka angezeigt nie ueber dem GT3-Hoechsttempo (+2 %), aber nahe daran; vorher bis 926 km/h.
+      for (const box of ['gt3', 'f1', 'p412']) {
+        const g = fahrt(box, 1, false, 150), p = fahrt(box, VF_PACEJKA_TEMPO, false, 150);
+        if (!(p.max <= g.max * 1.02 + 1)) f.push(box + ': Pacejka ' + Math.round(p.max) + ' km/h ueber GT3 ' + Math.round(g.max));
+        if (!(p.max >= g.max * 0.93)) f.push(box + ': Pacejka nur ' + Math.round(p.max) + ' gegen GT3 ' + Math.round(g.max));
+        if (!(p.max < 330)) f.push(box + ': ' + Math.round(p.max) + ' km/h');
+        mass.push(box + ' GT3 ' + Math.round(g.max) + '/Pacejka ' + Math.round(p.max));
+      }
+      // 2. Aktuelles Getriebe: Anzeigegang in Pacejka schaltet bei denselben km/h hoch wie die Physik in GT3, erreicht den
+      //    letzten Gang und steht dort nicht am Begrenzer.
+      const g = fahrt(null, 1, false, 150), p = fahrt(null, VF_PACEJKA_TEMPO, true, 150);
+      if (p.hoch.length !== g.hoch.length) f.push('Schaltungen GT3 ' + g.hoch.length + ', Pacejka ' + p.hoch.length);
+      for (let i = 0; i < Math.min(p.hoch.length, g.hoch.length); i++) {
+        if (Math.abs(p.hoch[i] - g.hoch[i]) > Math.max(6, g.hoch[i] * 0.03)) f.push('Gang ' + (i + 2) + ' bei ' + Math.round(p.hoch[i]) + ' statt ' + Math.round(g.hoch[i]));
+      }
+      if (p.gang !== p.n - 1) f.push('letzter Anzeigegang ' + (p.gang + 1));
+      if (p.amBegrenzer > 0.5) f.push(p.amBegrenzer.toFixed(1) + ' s am Begrenzer im letzten Gang');
+      mass.push('Schaltpunkte ' + p.hoch.map(Math.round).join('/') + ' (GT3 ' + g.hoch.map(Math.round).join('/') + ')');
+      // 3. Rundenzeit: die laengste Gerade der Abgleich-Strecken (Balkonia: ab Kurventempo bis rund 224 km/h angezeigt,
+      //    Punktmassen-Runde) ist hoechstens 2 % langsamer; auf langer Gerade (5000 Einheiten, Hockenheim) greift der Deckel.
+      const vB = 224 / (TACHO_SCALE * VF_PACEJKA_TEMPO);
+      const b0 = strecke(1e9, 0.5, false, vB), b1 = strecke(b0.s, 0.5, true);
+      if (!(Math.abs(b1.t / b0.t - 1) < 0.02)) f.push('Balkonia-Gerade ' + b0.t.toFixed(3) + ' -> ' + b1.t.toFixed(3) + ' s');
+      const l0 = strecke(5000, 0.5, false), l1 = strecke(5000, 0.5, true);
+      if (!(l1.t > l0.t * 1.1)) f.push('lange Gerade nicht gedeckelt (' + l0.t.toFixed(1) + ' -> ' + l1.t.toFixed(1) + ' s)');
+      mass.push('Gerade bis 224 km/h (' + Math.round(b0.s) + ' E.) ' + b0.t.toFixed(3) + '/' + b1.t.toFixed(3) + ' s, 5000 E. ' + l0.t.toFixed(1) + '/' + l1.t.toFixed(1) + ' s');
+      // 4. GT3 (Faktor 1) bleibt unberuehrt: vfTempoDeckeln aendert nichts.
+      { const e = motor(null); VF.tempoFaktor = 1; e.state.speedKmh = 3.9; vfTempoDeckeln(e, 3.0); if (e.state.speedKmh !== 3.9) f.push('GT3 gedeckelt'); }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; physEngine.config.autoShift = merkAuto; }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
 
   // ---- v1.8.13: Echtes Fahren, Motorsound und Getriebe folgen dem Fahrzeug / "Eigene" ----------------------------
   // BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom'."
@@ -145155,6 +145562,205 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (merkTab) showTab(merkTab);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Popup mit ' + (Object.keys(VF_FREIE).length + 1) + ' Strecken, Auswahl, Schliessen' };
+  });
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen."
+  stAdd('Virtuell v1.8.70: Streckenmenue als Kachelraster mit Layoutbildern (gebaute Bahn, Toerner, Hockenheim, Zolder), Kachelmodus der Menuefuehrung', async () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null;
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE), merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf }, merkTab = kAktiverTab();
+    const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfGarageZeigen();
+      vfStreckePopupOeffnen();
+      const pop = $('vf-strecke-popup');
+      if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
+      const soll = vfStreckePopupListe();
+      const kach = () => [...pop.querySelectorAll('button.vf-gk[data-strecke]')];
+      if (kach().length !== soll.length || kach().length !== Object.keys(VF_FREIE).length + 1) f.push('Kacheln ' + kach().length + ' statt ' + soll.length);
+      if (kach().some((b, i) => b.dataset.strecke !== soll[i])) f.push('Reihenfolge der Kacheln');
+      if (!pop.querySelector('.vf-gp-raster')) f.push('kein Raster');
+      // Bilder: alle Layouts von oben (freie Strecken laden nach), die Editor-Strecke sofort.
+      if (!kach()[0].querySelector('.vf-gk-bild svg')) f.push('gebaute Bahn ohne Layoutbild');
+      for (let i = 0; i < 80 && kach().some((b) => !b.querySelector('.vf-gk-bild svg')); i++) await warte(100);
+      const ohne = kach().filter((b) => !b.querySelector('.vf-gk-bild svg')).map((b) => b.dataset.strecke);
+      if (ohne.length) f.push('ohne Layoutbild: ' + ohne.join(','));
+      const pfade = kach().map((b) => { const s = b.querySelector('.vf-gk-bild svg'); return s ? s.querySelectorAll('path').length : 0; });
+      if (pfade.some((n) => n < 1)) f.push('Layoutbild ohne Linien: ' + pfade.join(','));
+      // je Strecke ein eigenes Bild (nicht dasselbe fuer alle)
+      const eigen = new Set(kach().map((b) => b.querySelector('.vf-gk-bild').innerHTML.length));
+      if (eigen.size < 3) f.push('Layoutbilder sehen gleich aus');
+      // Namen
+      for (const b of kach()) { const n = b.querySelector('.vf-gk-name'); if (!n || !n.textContent.trim()) f.push('Kachel ohne Namen: ' + b.dataset.strecke); }
+      if (!pop.querySelector('button.vf-gk.aktuell[data-strecke=""]')) f.push('aktuelle Strecke nicht markiert');
+      if (pop.querySelectorAll('button.vf-gk.aktuell').length !== 1) f.push('mehr als eine Markierung');
+      // Menuefuehrung: Kachelmodus (nur Kacheln und Schliessen), raeumliches Steuerkreuz, Bestaetigen waehlt
+      menuNavEnsureContext();
+      if (menuNavContainer() !== pop) f.push('Menuefuehrung nicht im Popup');
+      if (!menuNavIstRaum()) f.push('kein Kachelmodus der Menuefuehrung');
+      if (menuNavRows().length !== soll.length + 1) f.push('Zeilen der Menuefuehrung ' + menuNavRows().length);
+      const sel0 = pop.querySelector('.menu-nav-sel');
+      if (!sel0 || sel0.dataset.strecke !== '') f.push('Auswahl nicht auf der aktuellen Strecke');
+      menuNavMove('right');
+      const sel1 = pop.querySelector('.menu-nav-sel');
+      if (!sel1 || sel1 === sel0) f.push('Steuerkreuz rechts bewegt nicht');
+      if (sel1 && sel1.dataset.strecke === undefined) f.push('Steuerkreuz landet nicht auf einer Kachel');
+      const zielKey = sel1 ? sel1.dataset.strecke : '';
+      menuNavActivate();
+      if (vfStreckePopupOffen()) f.push('Bestaetigen schliesst nicht');
+      if (zielKey && vfFreiWahl() !== zielKey) f.push('Bestaetigen waehlt nicht: ' + vfFreiWahl() + ' statt ' + zielKey);
+      // Zurueck (Kreis) schliesst, Tipp daneben schliesst, Auswahl per Tipp
+      vfStreckePopupOeffnen();
+      if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
+      vfStreckePopupOeffnen(); pop.click();
+      if (vfStreckePopupOffen()) f.push('Tipp daneben schliesst nicht');
+      vfStreckePopupOeffnen();
+      const hock = pop.querySelector('button.vf-gk[data-strecke="hockenheim"]');
+      if (!hock) f.push('Hockenheim fehlt');
+      else { hock.click(); if (vfFreiWahl() !== 'hockenheim' || vfStreckePopupOffen()) f.push('Tipp waehlt nicht'); }
+      // zweites Oeffnen: Bilder kommen aus dem Speicher (sofort da), aktuelle Strecke jetzt Hockenheim
+      vfStreckePopupOeffnen();
+      if (kach().some((b) => !b.querySelector('.vf-gk-bild svg'))) f.push('zweites Oeffnen: Bilder nicht gemerkt');
+      if (!pop.querySelector('button.vf-gk.aktuell[data-strecke="hockenheim"]')) f.push('Markierung folgt der Wahl nicht');
+      vfStreckePopupZu();
+      // Editor-Bahn: ihr aktueller Stand (anderer Code -> anderes Bild)
+      const bild0 = vfStreckenBildSvg('');
+      const tiles0 = (typeof currentTrackTiles !== 'undefined') ? currentTrackTiles.slice() : [];
+      if (!bild0) f.push('kein Editor-Bild');
+      // Selbsttest-Streckenwechsel im Editor ist heikel (Zustand): nur pruefen, dass der Cache am Code haengt
+      const c0 = vfStreckenBildCache[''];
+      if (!c0 || !c0.code) f.push('Editor-Bild ohne Code im Speicher');
+      void tiles0;
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+      garAufAuto = merk.auf; garVirtuellAuf = merk.virt; garKameraAuf = merk.kam;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Raster mit ' + (Object.keys(VF_FREIE).length + 1) + ' Kacheln und Layoutbildern, Menuefuehrung im Kachelmodus, Zurueck, Auswahl, Bilder gemerkt' };
+  });
+  // v1.8.70 BESTELLT: "in virtueller garage so ein popup fuer die fahrzeugwahl machen statt pfeile links/rechts. also, ich druecke auf
+  // das fahrzeug thumbnail, dann waehle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann waehle ich die farbe
+  // aus aus einem weiteren grid."
+  stAdd('Virtuell v1.8.70: Fahrzeugwahl per Vorschaubild - Raster aller Autos, zweites Raster der Farben, Zurueck, Uebernehmen, keine Pfeile mehr', async () => {
+    if (typeof vfAutoPopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merkSt = { auto: lies(VF_AUTO_STORE), lack: lies(VF_LACK_STORE), livree: lies(VF_LIVREE_STORE) };
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE), merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf }, merkTab = kAktiverTab();
+    const lackAlt = vfLackOptionen;
+    try {
+      localStorage.setItem(VF_AUTO_STORE, 'v5r'); localStorage.setItem(VF_LACK_STORE, ''); localStorage.setItem(VF_LIVREE_STORE, '');
+      vfGarageZeigen();
+      const opt = () => $('vg-optionen'), vor = () => $('vg-vorschau');
+      // keine Pfeile fuer das Auto mehr, andere Zeilen behalten ihre Pfeile
+      const az = opt().querySelector('[data-vf-auto]');
+      if (!az) f.push('Zeile Auto fehlt');
+      else {
+        if (az.querySelector('[data-d]')) f.push('Auto-Zeile hat noch Pfeile');
+        if (az.querySelector('input[type="range"]')) f.push('Auto-Zeile hat noch den versteckten Schieber');
+      }
+      if (!opt().querySelector('[data-vf-strecke] [data-d="1"]')) f.push('Strecken-Zeile hat ihre Pfeile verloren');
+      const thumb = vor().querySelector('.vf-vorschau[data-vf-auto-wahl]');
+      if (!thumb) f.push('Vorschaubild oeffnet nichts (kein data-vf-auto-wahl)');
+      if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief fehlt');
+      // Oeffnen per Tipp auf das Vorschaubild
+      if (thumb) thumb.click();
+      const pop = $('vf-auto-popup');
+      if (!vfAutoPopupOffen()) { f.push('Popup oeffnet nicht'); return { ok: false, mass: f.join(' | ') }; }
+      const liste = vfAutoListe();
+      const kach = () => [...pop.querySelectorAll('button.vf-gk[data-auto]')];
+      if (kach().length !== liste.length) f.push('Autokacheln ' + kach().length + ' statt ' + liste.length);
+      if (kach().some((b, i) => b.dataset.auto !== liste[i].v)) f.push('Reihenfolge der Autos');
+      for (const id of ['gt3', 'amggt', 'v5r']) if (!pop.querySelector('button.vf-gk[data-auto="' + id + '"]')) f.push('Auto fehlt: ' + id);
+      if (vfHeliErlaubt() && (!pop.querySelector('[data-auto="hubschrauber"]') || !pop.querySelector('[data-auto="rcflug"]'))) f.push('Heli/Flugzeug fehlen im Training');
+      for (const b of kach()) {
+        const img = b.querySelector('.vf-gk-bild img');
+        if (!img || !/vorschau\.png$/.test(img.getAttribute('src') || '')) f.push('Kachel ohne vorschau.png: ' + b.dataset.auto);
+        if (!b.querySelector('.vf-gk-name').textContent.trim()) f.push('Kachel ohne Namen: ' + b.dataset.auto);
+      }
+      if (!pop.querySelector('button.vf-gk.aktuell[data-auto="v5r"]') || pop.querySelectorAll('button.vf-gk.aktuell').length !== 1) f.push('aktuelles Auto nicht (allein) markiert');
+      if (pop.querySelector('.vf-gp-raster').scrollHeight <= 0) f.push('Raster hat keine Hoehe');
+      // Menuefuehrung: Kachelmodus
+      menuNavEnsureContext();
+      if (menuNavContainer() !== pop || !menuNavIstRaum()) f.push('Menuefuehrung nicht im Kachelmodus');
+      if (menuNavRows().length !== liste.length + 1) f.push('Zeilen der Menuefuehrung ' + menuNavRows().length);
+      // Auto waehlen -> Farbraster; Abbruch geht ins Autoraster zurueck, danach schliesst Zurueck
+      const wahlAuto = liste.find((a) => a.v === 'archerr9') || liste.find((a) => vfLackOptionen(a.v).length > 1);
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== wahlAuto.v) f.push('Farbraster oeffnet nicht');
+      const fk = () => [...pop.querySelectorAll('button.vf-gk[data-farbe]')];
+      const optL = vfLackOptionen(wahlAuto.v);
+      if (fk().length !== optL.length) f.push('Farbkacheln ' + fk().length + ' statt ' + optL.length);
+      if (pop.querySelector('button.vf-gk[data-auto]')) f.push('Autokacheln stehen noch im Farbraster');
+      if (!fk().every((b) => b.querySelector('.vf-gk-bild').getAttribute('style'))) f.push('Farbkachel ohne Farbfeld');
+      if (localStorage.getItem(VF_AUTO_STORE) !== 'v5r') f.push('Auto schon vor der Farbwahl uebernommen');
+      if (!menuNavIstRaum() || menuNavRows().length !== optL.length + 1) f.push('Menuefuehrung im Farbraster: ' + menuNavRows().length);
+      if (typeof konsoleZurueck !== 'function' || !konsoleZurueck()) f.push('Zurueck im Farbraster tut nichts');
+      if (!vfAutoPopupOffen() || vfAutoPopupStufe !== 'auto') f.push('Zurueck fuehrt nicht ins Autoraster');
+      if (localStorage.getItem(VF_AUTO_STORE) !== 'v5r') f.push('Zurueck hat das Auto veraendert');
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      // Esc: Farbraster -> Autoraster -> zu
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (!vfAutoPopupOffen() || vfAutoPopupStufe !== 'auto') f.push('Esc im Farbraster fuehrt nicht ins Autoraster');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (vfAutoPopupOffen()) f.push('Esc im Autoraster schliesst nicht');
+      // Tipp daneben schliesst
+      vfAutoPopupOeffnen(); pop.click();
+      if (vfAutoPopupOffen()) f.push('Tipp daneben schliesst nicht');
+      // Uebernehmen: Lackierung (zweites Raster, letzte Kachel) -> Auto + Lackierung gespeichert, Popup zu, Garage zeigt es
+      vor().querySelector('.vf-vorschau[data-vf-auto-wahl]').click();
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      const letzte = fk()[fk().length - 1], oLetzt = optL[optL.length - 1];
+      letzte.click();
+      if (vfAutoPopupOffen()) f.push('Popup bleibt nach der Farbwahl offen');
+      if (vfAutoWahl() !== wahlAuto.v) f.push('Auto nicht uebernommen: ' + vfAutoWahl());
+      if ((oLetzt.livree && vfLivree(wahlAuto.v) !== oLetzt.livree) || (!oLetzt.livree && vfLack() !== oLetzt.v)) f.push('Farbe/Lackierung nicht uebernommen');
+      if (opt().querySelector('[data-vf-auto] b').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Garage zeigt das neue Auto nicht');
+      if (!vor().querySelector('.vg-name') || vor().querySelector('.vg-name').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Vorschau-Name zeigt das neue Auto nicht');
+      if (vfLackIndex(wahlAuto.v) !== optL.length - 1) f.push('Index der Farbe ' + vfLackIndex(wahlAuto.v));
+      if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief nach der Wahl weg');
+      // Wieder geoeffnet: aktuelle Farbe markiert; Original waehlt Farbe und Lackierung ab
+      vfAutoPopupOeffnen();
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      if (!pop.querySelector('button.vf-gk.aktuell[data-farbe="' + (optL.length - 1) + '"]')) f.push('aktuelle Farbe nicht markiert');
+      fk()[0].click();
+      if (vfLack() !== '' || vfLivree(wahlAuto.v) !== '') f.push('Original loescht Farbe/Lackierung nicht');
+      // Gamepad: Bestaetigen auf dem Vorschaubild oeffnet das Popup, Bestaetigen auf einer Kachel geht weiter
+      menuNavEnsureContext();
+      const ri = menuNavRows().findIndex((r) => r.el === vor().querySelector('.vf-vorschau[data-vf-auto-wahl]'));
+      if (ri < 0) f.push('Vorschaubild nicht in der Menuefuehrung');
+      else { menuNavIndex = ri; menuNavGezeigt = true; menuNavActivate(); if (!vfAutoPopupOffen()) f.push('Bestaetigen auf dem Vorschaubild oeffnet nicht'); }
+      if (vfAutoPopupOffen()) {
+        const rz = menuNavRows(), ig = rz.findIndex((r) => r.el.dataset && r.el.dataset.auto === 'gt3');
+        if (ig < 0) f.push('gt3 nicht in der Menuefuehrung');
+        else { menuNavIndex = ig; menuNavActivate(); if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== 'gt3') f.push('Bestaetigen auf gt3 oeffnet das Farbraster nicht'); }
+        vfAutoPopupZu();
+      }
+      // Nur eine Farbe: das zweite Raster entfaellt, das Auto gilt gleich
+      vfLackOptionen = (a) => (a === 'amggt' ? [{ v: '', livree: '', n: 'Original' }] : lackAlt(a));
+      vfAutoPopupOeffnen();
+      pop.querySelector('button.vf-gk[data-auto="amggt"]').click();
+      if (vfAutoPopupOffen()) f.push('Einzelfarbe: Popup bleibt offen');
+      if (vfAutoWahl() !== 'amggt') f.push('Einzelfarbe: Auto nicht uebernommen: ' + vfAutoWahl());
+      vfLackOptionen = lackAlt;
+      // Sprache: Beschriftung auch englisch/spanisch uebersetzt vorhanden
+      for (const sp of [I18N_EN, I18N_ES]) if (!sp['Fahrzeug wählen']) f.push('Uebersetzung fehlt');
+    } finally {
+      vfLackOptionen = lackAlt;
+      try { vfAutoPopupZu(); } catch (e) { /* weiter */ }
+      const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+      setz(VF_AUTO_STORE, merkSt.auto); setz(VF_LACK_STORE, merkSt.lack); setz(VF_LIVREE_STORE, merkSt.livree);
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      garAufAuto = merk.auf; garVirtuellAuf = merk.virt; garKameraAuf = merk.kam;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Raster mit allen ' + vfAutoListe().length + ' Autos (auch gt3, amggt), Farbraster, Zurueck/Esc/Tipp daneben, Uebernehmen, Einzelfarbe ueberspringt, Pad, ohne Pfeile' };
   });
   // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
   stAdd('Virtuell v1.8.63: Zolder Szenerie aus OSM: Gebaeude an den OSM-Orten, Baeume nicht auf der Bahn, Randsteine am Rand, Mauern, Dreiecksbudget', async () => {
