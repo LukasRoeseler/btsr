@@ -35366,3 +35366,73 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
   });
+
+  // v1.8.13 GEMELDET (Luuke42/omegasim #26): in der virtuellen Fahrt blockierten die echten Ausloeser "Neben der Strecke" und
+  // "Doppelter Ausdruck" den Boxenstopp. Virtuell gilt immer "ueberall halten".
+  stAdd('Virtuell v1.8.13: Boxenstopp-Ausloeser der echten Fahrt (Neben der Strecke, Doppelter Ausdruck) blockiert die virtuelle Fahrt nicht', () => {
+    const f = [], merk = { trig: pitTrigger, aktiv: VF.aktiv, ps: pitState, an: pitLaneEnabled };
+    try {
+      pitLaneEnabled = true;
+      for (const trig of ['offtrack', 'double']) {
+        pitTrigger = trig;
+        VF.aktiv = false;
+        if (pitTriggerWirksam() !== trig) f.push('echte Fahrt ' + trig + ': Ausloeser veraendert');
+        VF.aktiv = true;
+        if (pitTriggerWirksam() !== 'anywhere') f.push('virtuell ' + trig + ': nicht ueberall halten');
+        setPitState('off');
+        requestPitStop();
+        if (pitState !== 'limited') f.push('virtuell ' + trig + ': Knopf startet die Boxengasse nicht (' + pitState + ')');
+        setPitState('off');
+      }
+      pitTrigger = 'double'; VF.aktiv = false; setPitState('off');
+      requestPitStop();
+      if (pitState !== 'off') f.push('echte Fahrt double: Knopf muss weiter abgelehnt werden');
+    } finally {
+      pitTrigger = merk.trig; VF.aktiv = merk.aktiv; pitLaneEnabled = merk.an; setPitState('off');
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell immer ueberall halten, echte Fahrt unveraendert' };
+  });
+
+  // v1.8.13 BESTELLT (Luuke42/omegasim #23): Neigen in der echten Fahrt (Schalter, Mitte eichen, Totzone aus der virtuellen Fahrt).
+  stAdd('Echt v1.8.13: Lenken durch Neigen (Mitte geeicht, Totzone, SRC.TILT, loslassen), Optionen da', () => {
+    const f = [], merk = { an: neigenEchtAn, mitte: neigenEchtMitte, letzt: neigenEchtLetzt, tot: localStorage.getItem(VF_NEIGEN_TOT_STORE), vf: VF.aktiv, sx: steerX };
+    try {
+      for (const id of ['setting-neigen', 'setting-neigen-tot', 'setting-neigen-mitte']) if (!$(id)) f.push('Element fehlt: ' + id);
+      VF.aktiv = false; localStorage.setItem(VF_NEIGEN_TOT_STORE, '5');
+      neigenEchtSetzen(true, false);
+      const ev = (x, y) => neigenEchtEreignis({ accelerationIncludingGravity: { x, y, z: 0 } });
+      // Handy quer: Schwerkraft nach Bildschirm-Unten; Winkel = atan2(-x, y). Erste Messung = Mitte.
+      const g = (grad) => [-9.8 * Math.sin(grad * Math.PI / 180), 9.8 * Math.cos(grad * Math.PI / 180)];
+      ev(...g(20)); if (steerX !== 0) f.push('erste Messung lenkt: ' + steerX);
+      ev(...g(22)); if (steerX !== 0) f.push('2 Grad in der Totzone lenken: ' + steerX);
+      ev(...g(20 + 20)); if (!(steerX > 0.3 && steerX < 1)) f.push('20 Grad rechts: ' + steerX);
+      if (!steerClaim[SRC.TILT]) f.push('Quelle TILT nicht in der Schiedsstelle');
+      ev(...g(20 - 40)); if (!(steerX < -0.9)) f.push('voll links: ' + steerX);
+      neigenEchtMitte = neigenEchtLetzt; ev(...g(20 - 40)); if (steerX !== 0) f.push('nach Eichen nicht mittig: ' + steerX);
+      ev(...g(20)); if (!(steerX > 0.3)) f.push('Eichen: Gegenrichtung lenkt nicht: ' + steerX);
+      VF.aktiv = true; neigenEchtMitte = null; ev(...g(80)); if (neigenEchtMitte !== null) f.push('virtuelle Fahrt: echtes Neigen reagiert');
+      VF.aktiv = false; neigenEchtSetzen(false, false);
+      if (steerClaim[SRC.TILT] || steerX !== 0) f.push('Ausschalten laesst nicht los: ' + steerX);
+      ev(...g(60)); if (steerX !== 0) f.push('aus: lenkt trotzdem');
+    } finally {
+      neigenEchtAn = merk.an; neigenEchtMitte = merk.mitte; neigenEchtLetzt = merk.letzt; VF.aktiv = merk.vf;
+      try { if (merk.tot === null) localStorage.removeItem(VF_NEIGEN_TOT_STORE); else localStorage.setItem(VF_NEIGEN_TOT_STORE, merk.tot); } catch (e) { /* egal */ }
+      try { localStorage.setItem(NEIGEN_ECHT_STORE, merk.an ? 'an' : 'aus'); } catch (e) { /* egal */ }
+      try { releaseSteerInput(SRC.TILT); } catch (e) { /* egal */ }
+      setStick(merk.sx, 0);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mitte geeicht, Totzone 5 Grad, links und rechts, Eichen, virtuell ignoriert, Aus laesst los' };
+  });
+
+  // v1.8.13 BESTELLT (Luuke42/omegasim #22): Scheibentoenung waehlbar, Vorgabe 18 %.
+  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe 18 %, vier Stufen, in der Gruppe Kamera und Auto)', () => {
+    const f = [], merk = localStorage.getItem(VF_SCHEIBE_STORE);
+    try {
+      localStorage.removeItem(VF_SCHEIBE_STORE);
+      if (vfScheibenToenung() !== 0.18) f.push('Vorgabe nicht 18 %: ' + vfScheibenToenung());
+      localStorage.setItem(VF_SCHEIBE_STORE, '0.6'); if (vfScheibenToenung() !== 0.6) f.push('Wahl 60 % nicht gelesen');
+      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 0.18) f.push('ungueltiger Wert faellt nicht auf 18 % zurueck');
+      if (!VF_OPT_DARSTELLUNG.includes('Scheibentönung')) f.push('nicht in Optionen > Darstellung');
+    } finally { try { if (merk === null) localStorage.removeItem(VF_SCHEIBE_STORE); else localStorage.setItem(VF_SCHEIBE_STORE, merk); } catch (e) { /* egal */ } }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe 18 %, Wahl gelesen, ungueltig -> 18 %, in Darstellung' };
+  });
