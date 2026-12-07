@@ -169,6 +169,8 @@
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
     if (typeof zlFensterOffen === 'function' && zlFensterOffen()) { zlFensterSchliessen(); return true; }
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
+    // v1.8.70: Farbwahl -> Fahrzeugwahl -> zu.
+    if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) { vfAutoPopupZurueck(); return true; }
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();
