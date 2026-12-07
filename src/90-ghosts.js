@@ -1125,6 +1125,8 @@
     const i = CAR_MODELLE.findIndex((m) => m.id === carModellWert(car.modellId));
     car.modellId = CAR_MODELLE[(i + dir + CAR_MODELLE.length) % CAR_MODELLE.length].id;
     carRemember(car);
+    // v1.8.13: Motorsound und Getriebe folgen dem Modell (98q-echt-ton.js), sofort statt erst beim naechsten Abgleich.
+    if (typeof echtTonAnwenden === 'function') echtTonAnwenden();
     renderGarage();
     renderRaceGrid();
   }
