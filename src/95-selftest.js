@@ -31648,6 +31648,78 @@
     return { ok: !f.length, mass: f.length ? f.join('; ') : 'Lautstaerke aus Schlupf (Deckel ' + LC_QUIETSCH.deckel + '), Ton ' + f0.toFixed(0) + ' -> ' + f1.toFixed(0) + ' Hz, Gras leiser, Stopp sauber' };
   });
 
+  // v1.8.45 BESTELLT: "The librecorsa handling is very difficult, make it a bit more controllable." Zahlen gegen den Stand 1.8.13.
+  stAdd('Virtuell v1.8.45: LibreCorsa besser kontrollierbar (Spin spaeter, Gegenlenken verzeiht mehr, Randstein milder), Griff gleich', () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merkTc = lies(VF_LC_TC_STORE), merkAbs = lies(VF_LC_ABS_STORE), merkH = vfHandling();
+    const info = [];
+    try {
+      vfHandlingSetzen('librecorsa');
+      const neu = vfHandlingProfil(VF_GT3);
+      const alt = Object.assign({}, neu, { BH: 23, CH: 1.35, yawDamp: 0.6, motorBremse: 0.35, kerbAmp: 0.35, kerbStossV: 0.25, kerbStossH: 0.55, muV: 1.95, muH: 2.42 });
+      const deg = 180 / Math.PI;
+      // Kurvenausgang 22 m/s, Lenk 0,35, ab 1 s Vollgas; Gegenlenken mit Reaktionsverzoegerung d (Schraeglauf 0,05 je Grad).
+      const lauf = (P, tc, d, kc) => {
+        vfLcStufeSetzen('tc', tc);
+        const z = { vy: 0, r: 0 }; let vx = 22, maxB = 0, spin = null; const hist = [];
+        for (let i = 0; i < 2000; i++) {
+          const t = i * 0.004, gas = t < 1 ? 0.15 : 1, be = Math.atan2(z.vy, vx) * deg; hist.push(be);
+          const bD = hist[Math.max(0, i - Math.round(d / 0.004))];
+          const lenk = kc && t > 1 ? Math.max(-1, Math.min(1, 0.35 + 0.05 * bD)) : 0.35;
+          if (t > 1) vx += gas * 3 * 0.004;
+          vfDynamik(z, vx, gas > 0.5 ? 3 : 0, gas, lenk, 0.004, 1, P);
+          maxB = Math.max(maxB, Math.abs(Math.atan2(z.vy, vx) * deg));
+          if (spin === null && Math.abs(be) > 30) spin = t - 1;
+        }
+        return { maxB, spin, end: Math.abs(Math.atan2(z.vy, vx) * deg) };
+      };
+      const maxD = (P, tc) => { let b = -1; for (const d of [0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]) { const r = lauf(P, tc, d, true); if (r.maxB < 25 && r.end < 10) b = d; else break; } return b; };
+      const dA = maxD(alt, 2), dN = maxD(neu, 2);
+      info.push('Reaktionszeit TC2 ' + dA + ' -> ' + dN + ' s');
+      if (!(dN >= dA + 0.1)) f.push('Gegenlenken nicht verzeihender (' + dA + ' -> ' + dN + ')');
+      const sA = lauf(alt, 2, -1, false), sN = lauf(neu, 2, -1, false);
+      info.push('Spin TC2 nach ' + (sA.spin === null ? '-' : sA.spin.toFixed(1)) + ' -> ' + (sN.spin === null ? '-' : sN.spin.toFixed(1)) + ' s');
+      if (!(sN.spin === null || (sA.spin !== null && sN.spin > sA.spin + 0.3))) f.push('Spin nicht spaeter');
+      // TC 0 bleibt lebendig: ohne Eingriff kommt das Heck deutlich (Schwimmwinkel ueber 15 Grad).
+      const t0 = lauf(neu, 0, -1, false);
+      info.push('TC0 frei max ' + t0.maxB.toFixed(0) + ' Grad');
+      if (!(t0.maxB > 15)) f.push('TC 0 uebersteuert nicht mehr (' + t0.maxB.toFixed(1) + ')');
+      // Randstein-Stoss auf der Heckseite: weniger Querbewegung.
+      const kerb = (P) => {
+        const z = { vy: 0, r: 0 }, zn = { vy: 0, r: 0 }; let m = 0;
+        for (let i = 0; i < 500; i++) { vfDynamik(z, 50, 0, 0.3, 0.08, 0.004, 1, P); vfDynamik(zn, 50, 0, 0.3, 0.08, 0.004, 1, P); }
+        z.kerbSeite = -1;
+        for (let i = 0; i < 250; i++) { vfDynamik(z, 50, 0, 0.3, 0.08, 0.004, 1, P); vfDynamik(zn, 50, 0, 0.3, 0.08, 0.004, 1, P); m = Math.max(m, Math.abs(z.vy - zn.vy)); }
+        return m;
+      };
+      const kA = kerb(alt), kN = kerb(neu);
+      info.push('Randstein dvy ' + kA.toFixed(3) + ' -> ' + kN.toFixed(3) + ' m/s');
+      if (!(kN > 0 && kN < 0.7 * kA)) f.push('Randstein nicht milder');
+      // Stationaerer Griff gleich (innerhalb 2,5 %).
+      for (const kmh of [81, 117, 171]) {
+        const best = (P) => { let b = 0; for (let i = 1; i <= 40; i++) { const z = { vy: 0, r: 0 }; for (let j = 0; j < 1500; j++) vfDynamik(z, kmh / 3.6, 0, 0, i / 40, 0.004, 1, P); b = Math.max(b, kmh / 3.6 * z.r / 9.81); } return b; };
+        const a = best(alt), n = best(neu);
+        if (Math.abs(n / a - 1) > 0.025) f.push(kmh + ' km/h Griff ' + a.toFixed(3) + ' -> ' + n.toFixed(3));
+      }
+      if (VF_LH.fang < 0.3 - 1e-9 || VF_LC_STUFE_VORGABE !== 5) f.push('Fanghilfe / TC-Vorgabe nicht angehoben');
+      // Zeilen TC/ABS nur im Fahrgefuehl LibreCorsa (Optionen > Virtuell), ohne Zeile auch nicht per Pad erreichbar.
+      const titel = () => [...$('vg-optionen').querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+      for (const [h, soll] of [['gt3', false], ['librecorsa', true], ['drift', false]]) {
+        vfHandlingSetzen(h); vfGarageSeite();
+        const gt = titel(), hat = gt.indexOf(t('Traktionskontrolle (LibreCorsa)')) >= 0, hatA = gt.indexOf(t('ABS (LibreCorsa)')) >= 0;
+        if (hat !== soll || hatA !== soll) f.push('Zeilen bei ' + h + ': TC ' + hat + ' ABS ' + hatA);
+      }
+    } finally {
+      try { if (merkTc === null) localStorage.removeItem(VF_LC_TC_STORE); else localStorage.setItem(VF_LC_TC_STORE, merkTc); } catch (e) { /* egal */ }
+      try { if (merkAbs === null) localStorage.removeItem(VF_LC_ABS_STORE); else localStorage.setItem(VF_LC_ABS_STORE, merkAbs); } catch (e) { /* egal */ }
+      vfLcStufenCache = null;
+      vfHandlingSetzen(merkH);
+      try { vfGarageSeite(); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: info.join(', ') + (f.length ? ' || ' + f.join('; ') : '') };
+  });
+
   // v1.5.19: Regen im virtuellen Fahren, Raeder ohne Kartenschatten.
   stAdd('Virtuell v1.5.19: 3D-Regen folgt dem Wetter, Raeder ohne drehenden Kartenschatten', () => {
     const f = [];
