@@ -192,7 +192,9 @@
     for (const [k, v] of Object.entries(b.ablagen || {})) {
       if (!SICHERUNG_PRAEFIXE.some((pf) => k.indexOf(pf) === 0)) continue;
       if (typeof v !== 'string') continue;
-      try { localStorage.setItem(k, v); nAblagen++; } catch (e) { /* voll oder privat */ }
+      // v1.7.140: Streckenzeiten werden mit den vorhandenen zusammengefuehrt (gleicher Code = eine Liste), nicht ersetzt.
+      const w = (k === SK_STORE || k === SK_V_STORE) && typeof skStoreMischen === 'function' ? skStoreMischen(k, v) : v;
+      try { localStorage.setItem(k, w); nAblagen++; } catch (e) { /* voll oder privat */ }
     }
     let nRegler = 0;
     for (const [id, val] of Object.entries(b.regler || {})) {

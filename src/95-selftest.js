@@ -33057,7 +33057,7 @@
       home: [...document.querySelectorAll('.subpage-home')].map((h) => h.style.display),
       name: $('track-name') ? $('track-name').value : '' };
     skOnline.zeiten = {};
-    localStorage.setItem(SK_STORE_V, '2');
+    localStorage.setItem(SK_STORE_V, '3');
     return m;
   }
   function stSkZurueck(m) {
@@ -33100,10 +33100,13 @@
       saveTrackStore(store);
       trackSpeichern('ST Probe 1');
       trackSpeichern('ST Probe 2');
+      // v1.7.140: das Speichern einer Strecke fragt nicht mehr; die Frage kommt einmal beim ersten Start.
+      if (fragen.length !== 0) f.push('Speichern fragt noch: ' + fragen.length + 'x');
+      skErsteStreckeFrage();
       if (fragen.length !== 1) f.push('Frage ' + fragen.length + 'x statt genau einmal');
       else {
         const fr = fragen[0];
-        if (fr.text.indexOf(t('Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')) < 0) {
+        if (fr.text.indexOf(t('Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.')) < 0) {
           f.push('Hinweis auf öffentlich fehlt: ' + fr.text);
         }
         if (skSyncAn()) f.push('schon vor der Antwort an');
@@ -33133,13 +33136,152 @@
       if (!document.querySelector('#sub-opt-online .opt-label small')) f.push('Erklaerung nicht als small');
       for (const k of ['Zeiten online synchronisieren', 'Strecken', 'nur lokal', 'Beste 3 Runden', 'eigene Zeiten',
                        'unbekannt', 'Dein Fahrgefühl',
-                       'Zeiten zu dieser Strecke online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.']) {
+                       'Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
       }
     } finally {
       stSkZurueck(m);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus ab Werk, eine Frage bei zwei Speicherungen, Nein aus, Ja an mit Name' };
+  });
+
+  stAdd('Online v1.7.140: Frage einmal beim ersten Start, Startseite zeigt Stand, Challenge fragt nicht erneut', () => {
+    const f = [];
+    const m = stSkMerken();
+    const merkStart = challengeStarten;
+    try {
+      localStorage.removeItem(SK_OPT_STORE);
+      localStorage.removeItem(CH_ONLINE_STORE);
+      const fragen = [];
+      konsoleFrage = (titel, text, knoepfe) => { fragen.push({ titel, text, knoepfe }); };
+      // Unter WebDriver fragt der Start nie von selbst.
+      if (skErsteStartFrage() !== false || fragen.length) f.push('Start fragt unter WebDriver');
+      skOptZeichnen();
+      if (!$('home-online') || !$('home-online').querySelector('.wip-tag')) f.push('Startseiten-Knopf oder WIP fehlt');
+      if ($('home-online-text').textContent !== t('Rundenzeiten werden nicht online gespeichert')) f.push('Text aus: ' + $('home-online-text').textContent);
+      skErsteStreckeFrage();
+      if (fragen.length !== 1) f.push('Frage ' + fragen.length + 'x');
+      else {
+        const ja = fragen[0].knoepfe.find((k) => k[0] === t('Ja, online speichern'));
+        kFrageWert = 'STProbe2';
+        if (ja) ja[1]();
+        if (!skSyncAn() || !chOnline().hochladen) f.push('Ja schaltet nicht beides ein');
+        if ($('home-online-text').textContent !== t('Rundenzeiten werden online gespeichert')) f.push('Text an: ' + $('home-online-text').textContent);
+      }
+      if (skErsteStreckeFrage()) f.push('fragt ein zweites Mal');
+      // Nein schaltet beides aus.
+      localStorage.removeItem(SK_OPT_STORE);
+      fragen.length = 0;
+      skErsteStreckeFrage();
+      const nein = fragen[0] && fragen[0].knoepfe.find((k) => k[0] === t('Nein, nur lokal'));
+      if (!nein) f.push('kein Nein'); else nein[1]();
+      if (skSyncAn() || chOnline().hochladen) f.push('Nein laesst etwas an');
+      // Tipp auf den Knopf fuehrt zu Optionen > Online.
+      let ziel = '';
+      const merkZeige = konsoleZeige;
+      konsoleZeige = (tab, sub) => { ziel = tab + '/' + sub; };
+      try { $('home-online').click(); } finally { konsoleZeige = merkZeige; }
+      if (ziel !== 'options/opt-online') f.push('Knopf fuehrt nach ' + ziel);
+      // Challenge: mit Name oder ohne Online-Speichern direkt los, ohne Frage.
+      let gestartet = 0;
+      challengeStarten = () => { gestartet++; };
+      fragen.length = 0;
+      const o = chOnline(); o.fahrer = 'ST'; o.hochladen = true; chSchreiben(CH_ONLINE_STORE, o);
+      challengeStartenDialog();
+      if (fragen.length || gestartet !== 1) f.push('mit Name fragt: ' + fragen.length + '/' + gestartet);
+      o.fahrer = ''; o.hochladen = false; chSchreiben(CH_ONLINE_STORE, o);
+      challengeStartenDialog();
+      if (fragen.length || gestartet !== 2) f.push('ohne Online fragt: ' + fragen.length + '/' + gestartet);
+      o.hochladen = true; chSchreiben(CH_ONLINE_STORE, o);
+      challengeStartenDialog();
+      if (fragen.length !== 1 || gestartet !== 2) f.push('ohne Name mit Online fragt nicht nach dem Namen');
+      for (const k of ['Rundenzeiten werden online gespeichert', 'Rundenzeiten werden nicht online gespeichert', 'Neueste Zeiten',
+        'Rundenzeiten online speichern? Dann werden dein Name und die Strecke öffentlich gespeichert.']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      }
+    } finally {
+      challengeStarten = merkStart;
+      stSkZurueck(m);
+      skOptZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'eine Frage beim Start, Ja/Nein setzen Sync und Upload, Startseite zeigt und fuehrt, Challenge fragt nicht erneut' };
+  });
+
+  stAdd('Streckenzeiten v1.7.140: Zeiten ohne gespeicherte Strecke unter dem Code, gleicher Code wird zusammengefuehrt', () => {
+    const f = [];
+    const m = stSkMerken();
+    try {
+      const s = stSkStrecke();
+      localStorage.removeItem(SK_STORE);
+      localStorage.removeItem(BESTZEIT_STORE);
+      const store = loadTrackStore();
+      const hatNamen = Object.keys(store).some((n) => migrateTiles((store[n].tiles || []).slice()).length >= 3 && skSchluessel(migrateTiles((store[n].tiles || []).slice())) === s.key);
+      if (hatNamen) f.push('Probestrecke ist schon gespeichert');
+      // 1. Rennzeit ohne gespeicherte Strecke: lokal unter dem Code, in der Liste, ohne Namen.
+      raceState = 'racing';
+      currentTrackTiles = s.tiles;
+      skLauf = null; skGelesen = [];
+      s.gelesen.forEach((c) => skTeilGelesen(c)); skRunde(0, Math.round(s.minMs * 1.5), false);
+      const lauf = skLauf; skLauf = null; raceState = 'idle';
+      const r = skAuswerten(lauf);
+      if (!r || (skLokalAlle()[s.key] || []).length !== 1) f.push('Zeit nicht unter dem Code gespeichert');
+      let l = skEigeneStrecken().find((x) => x.strecke === s.key);
+      if (!l) f.push('Strecke ohne Namen fehlt in der Liste'); else if (l.name) f.push('Name ohne Speichern: ' + l.name);
+      // 2. Time-Attack-Zeit einer anderen ungespeicherten Strecke steht ebenfalls in der Liste.
+      localStorage.removeItem(SK_STORE);
+      const alle = {}; alle[bestzeitSchluessel(s.tiles)] = { code: s.code, fahrer: { spieler1: { name: 'X', beste: 5000, medaille: 0, runden: 1, datum: 1234 } } };
+      localStorage.setItem(BESTZEIT_STORE, JSON.stringify(alle));
+      l = skEigeneStrecken().find((x) => x.strecke === s.key);
+      if (!l || l.beste_ms !== 5000) f.push('Time-Attack-Zeit ohne Strecke nicht in der Liste');
+      // 3. Zusammenfuehren: gleiche Zeit doppelt = einmal, Spiegelbild und Original = ein Schluessel, Bestzeiten bleiben.
+      const e1 = { zeit: 4000, datum: 10, fahrer: 'A', geraet: 'g', runden: [4000] };
+      const e2 = { zeit: 3500, datum: 20, fahrer: 'A', geraet: 'g', runden: [3500] };
+      const mx = skMischenListen([e1, e2], [Object.assign({}, e1), { zeit: 9000, datum: 30 }]);
+      if (mx.length !== 3 || mx[0].zeit !== 3500) f.push('Mischen: ' + JSON.stringify(mx.map((x) => x.zeit)));
+      const a = trackToCode(s.tiles, 0), b = trackToCode(skSpiegelLR(s.tiles), 0);
+      const v = skStoreVereinen({ [a]: [e1] }, { [b]: [e2, Object.assign({}, e1)] });
+      if (Object.keys(v).length !== 1 || v[s.key].length !== 2) f.push('Vereinen: ' + JSON.stringify(Object.keys(v)) + ' ' + JSON.stringify(Object.values(v).map((x) => x.length)));
+      // 4. Sicherung einlesen fuehrt zusammen statt zu ersetzen.
+      localStorage.setItem(SK_STORE, JSON.stringify({ [s.key]: [e1] }));
+      const j = JSON.parse(skStoreMischen(SK_STORE, JSON.stringify({ [s.key]: [e2, e1] })));
+      if (!j[s.key] || j[s.key].length !== 2) f.push('Sicherung nicht zusammengefuehrt');
+      // 5. Zweimal dieselbe Zeit speichern ergibt einen Eintrag.
+      localStorage.removeItem(SK_STORE);
+      skLokalSpeichern(s.key, e1); skLokalSpeichern(s.key, Object.assign({}, e1));
+      if (skLokalAlle()[s.key].length !== 1) f.push('Doppelter Eintrag bleibt');
+    } finally {
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zeit unter Code ohne Namen, Time Attack in der Liste, Doppelte raus, Spiegel = ein Schluessel, Sicherung vereint' };
+  });
+
+  stAdd('Challenges v1.7.140: Sortierung Neueste Zeiten, Schalter Echt/Virtuell oben', () => {
+    const f = [];
+    const m = stSkMerken();
+    const merk = { s: commSort, a: commSortAuf };
+    try {
+      if (!document.querySelector('#sub-home-challenges h2 #ch-fahrt')) f.push('Echt/Virtuell-Schalter oben fehlt');
+      const s = stSkStrecke();
+      localStorage.setItem(SK_STORE, JSON.stringify({ [s.key]: [{ zeit: 5000, datum: 700, runden: [5000] }] }));
+      const liste = [
+        { art: 'challenge', neuste: 500, laeufe: 9, spieler: 9 },
+        { art: 'strecke', s: { strecke: s.key }, laeufe: 1, spieler: 1 },
+        { art: 'challenge', neuste: 900, laeufe: 0, spieler: 0 },
+        { art: 'challenge', neuste: 100, laeufe: 5, spieler: 5 }];
+      commSort = 'neu'; commSortAuf = false;
+      const r = commSortieren(liste).map((e) => commNeuste(e, skLokalAlle(), skVLokalAlle()));
+      if (JSON.stringify(r) !== '[900,700,500,100]') f.push('Reihenfolge ' + JSON.stringify(r));
+      commSortAuf = true;
+      const r2 = commSortieren(liste).map((e) => commNeuste(e, skLokalAlle(), skVLokalAlle()));
+      if (JSON.stringify(r2) !== '[100,500,700,900]') f.push('aufsteigend ' + JSON.stringify(r2));
+      commSortAuf = false;
+      communityZeichnen();
+      if (!document.querySelector('#community-bereich .comm-sort [data-sort="neu"]')) f.push('Chip Neueste Zeiten fehlt');
+    } finally {
+      commSort = merk.s; commSortAuf = merk.a;
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'neueste zuerst, umkehrbar, Challenges und Strecken gemischt, Chip da, Schalter oben' };
   });
 
   stAdd('Online v1.3.15: Senden nur wenn an, Runden geprueft wie Challenges, nichts im Takt', () => {
@@ -33482,7 +33624,7 @@
       localStorage.removeItem(KV);
       const neu = skLokalAlle();
       if (!neu[skSchluessel(rueck)] || neu[skSchluessel(asym)]) f.push('Wanderung: ' + Object.keys(neu).join(','));
-      if (localStorage.getItem(KV) !== '2') f.push('Wanderung nicht vermerkt');
+      if (localStorage.getItem(KV) !== '3') f.push('Wanderung nicht vermerkt');
     } finally {
       if (merk.a === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, merk.a);
       if (merk.v === null) localStorage.removeItem(KV); else localStorage.setItem(KV, merk.v);
