@@ -38,7 +38,7 @@ class G:
                           [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
         return T @ Rm @ S
 
-    def prims(s):
+    def prims(s, normals=False):
         """yield (nodename, toplevel-path, material, V world (n,3), F (m,3), uv)"""
         d = s.d
         out = []
@@ -54,7 +54,16 @@ class G:
                     V = (np.c_[V, np.ones(len(V))] @ M.T)[:, :3]
                     F = s.acc(p['indices']).reshape(-1, 3).astype(np.int64) if 'indices' in p else np.arange(len(V)).reshape(-1, 3)
                     uv = s.acc(p['attributes']['TEXCOORD_0']).astype(np.float32) if 'TEXCOORD_0' in p['attributes'] else None
-                    out.append((nm, path + [nm], p.get('material'), V, F, uv))
+                    if normals:
+                        if 'NORMAL' in p['attributes']:
+                            N = s.acc(p['attributes']['NORMAL']).astype(float)
+                            N = N @ np.linalg.inv(M[:3, :3]).T
+                            N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12
+                        else:
+                            N = None
+                        out.append((nm, path + [nm], p.get('material'), V, F, uv, N))
+                    else:
+                        out.append((nm, path + [nm], p.get('material'), V, F, uv))
             for c in nd.get('children', []):
                 stack.append((c, M, path + [nm]))
         return out

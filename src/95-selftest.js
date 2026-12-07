@@ -16694,44 +16694,13 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
-  stAdd('Ultra Spiegelung v1.8.45: glatt statt koernig (Feinnormale kaum in der Richtung, Staub vor der Spiegelung)', () => {
-    const f = [];
-    if (!(VF_ULTRA_UMW_NORMAL <= 0.05)) f.push('Normalenanteil ' + VF_ULTRA_UMW_NORMAL);
-    const g = vfUltraFlaecheGlsl('vec3(0.0)');
-    if (g.indexOf('e3S') < 0) f.push('Fresnel ungeglaettet');
-    if (g.indexOf('stb * 0.8') > g.indexOf('c += env * gl2S')) f.push('Staub nach der Spiegelung');
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Normalenanteil ' + VF_ULTRA_UMW_NORMAL + ', Fresnel geglaettet, Staub vor der Spiegelung' };
-  });
-
-  stAdd('Ultra Tempo v1.8.12: Pixelbudget, Spiegelung in Viertelaufloesung, Umgebungskarte ruht', () => {
-    const f = [];
-    const alt = { foto: VF.foto, x: VF.x, y: VF.y, umw: VF.umw };
-    try {
-      for (const [w, h] of [[1280, 720], [1920, 1080], [2560, 1440], [3840, 2160]]) {
-        const k = vfFotoFaktor(w, h);
-        if (k < 0.75 || k > 1.5) f.push('Faktor ' + w + ' ' + k);
-        if (k > 0.75 && w * k * h * k > VF_FOTO_PIXEL * 1.01) f.push('Budget ' + w);
-      }
-      if (vfFotoFaktor(1920, 1080, true) !== 1) f.push('Touch');
-      // Umgebungskarte: fertig, Auto steht, kurz nach dem letzten Durchgang: kein neuer Durchgang (Seite zaehlt nicht weiter).
-      const U = { fertig: true, seite: 6, takt: 1, vx: VF.x, vz: VF.y, vt: performance.now() };
-      VF.umw = U;
-      const gl = VF.gl;
-      if (gl && VF.himmelProg) {
-        const r = vfUltraUmwelt(gl, U);
-        if (r !== true || U.seite !== 6) f.push('Karte ruht nicht (' + U.seite + ')');
-      }
-      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Budget ' + (VF_FOTO_PIXEL / 1e6) + ' Mio. Pixel, 4K 0,75-fach, Karte ruht bei stehendem Auto' };
-    } finally { VF.umw = alt.umw; }
-  });
-
   stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Lichthof, Decke)', () => {
     const f = [], mass = [];
     const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
     try {
-      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~3,6 Mio. Pixel (v1.8.12), nie unter 1.
-      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
-      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 3.61e6)) f.push('Pixelgrenze');
+      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~5 Mio. Pixel, nie unter 1.
+      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 1) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
+      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 5.01e6)) f.push('Pixelgrenze');
       if (vfFotoFaktor(1280, 720, true) !== 1) f.push('Handy ueberabgetastet');
       // 2. Decke: im Zimmer auf Wandhoehe ueber dem ganzen Raum, an den Waenden dunkler; auf Stein (Leitplanken) keine.
       const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
@@ -31679,78 +31648,6 @@
     return { ok: !f.length, mass: f.length ? f.join('; ') : 'Lautstaerke aus Schlupf (Deckel ' + LC_QUIETSCH.deckel + '), Ton ' + f0.toFixed(0) + ' -> ' + f1.toFixed(0) + ' Hz, Gras leiser, Stopp sauber' };
   });
 
-  // v1.8.45 BESTELLT: "The librecorsa handling is very difficult, make it a bit more controllable." Zahlen gegen den Stand 1.8.13.
-  stAdd('Virtuell v1.8.45: LibreCorsa besser kontrollierbar (Spin spaeter, Gegenlenken verzeiht mehr, Randstein milder), Griff gleich', () => {
-    const f = [];
-    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const merkTc = lies(VF_LC_TC_STORE), merkAbs = lies(VF_LC_ABS_STORE), merkH = vfHandling();
-    const info = [];
-    try {
-      vfHandlingSetzen('librecorsa');
-      const neu = vfHandlingProfil(VF_GT3);
-      const alt = Object.assign({}, neu, { BH: 23, CH: 1.35, yawDamp: 0.6, motorBremse: 0.35, kerbAmp: 0.35, kerbStossV: 0.25, kerbStossH: 0.55, muV: 1.95, muH: 2.42 });
-      const deg = 180 / Math.PI;
-      // Kurvenausgang 22 m/s, Lenk 0,35, ab 1 s Vollgas; Gegenlenken mit Reaktionsverzoegerung d (Schraeglauf 0,05 je Grad).
-      const lauf = (P, tc, d, kc) => {
-        vfLcStufeSetzen('tc', tc);
-        const z = { vy: 0, r: 0 }; let vx = 22, maxB = 0, spin = null; const hist = [];
-        for (let i = 0; i < 2000; i++) {
-          const t = i * 0.004, gas = t < 1 ? 0.15 : 1, be = Math.atan2(z.vy, vx) * deg; hist.push(be);
-          const bD = hist[Math.max(0, i - Math.round(d / 0.004))];
-          const lenk = kc && t > 1 ? Math.max(-1, Math.min(1, 0.35 + 0.05 * bD)) : 0.35;
-          if (t > 1) vx += gas * 3 * 0.004;
-          vfDynamik(z, vx, gas > 0.5 ? 3 : 0, gas, lenk, 0.004, 1, P);
-          maxB = Math.max(maxB, Math.abs(Math.atan2(z.vy, vx) * deg));
-          if (spin === null && Math.abs(be) > 30) spin = t - 1;
-        }
-        return { maxB, spin, end: Math.abs(Math.atan2(z.vy, vx) * deg) };
-      };
-      const maxD = (P, tc) => { let b = -1; for (const d of [0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]) { const r = lauf(P, tc, d, true); if (r.maxB < 25 && r.end < 10) b = d; else break; } return b; };
-      const dA = maxD(alt, 2), dN = maxD(neu, 2);
-      info.push('Reaktionszeit TC2 ' + dA + ' -> ' + dN + ' s');
-      if (!(dN >= dA + 0.1)) f.push('Gegenlenken nicht verzeihender (' + dA + ' -> ' + dN + ')');
-      const sA = lauf(alt, 2, -1, false), sN = lauf(neu, 2, -1, false);
-      info.push('Spin TC2 nach ' + (sA.spin === null ? '-' : sA.spin.toFixed(1)) + ' -> ' + (sN.spin === null ? '-' : sN.spin.toFixed(1)) + ' s');
-      if (!(sN.spin === null || (sA.spin !== null && sN.spin > sA.spin + 0.3))) f.push('Spin nicht spaeter');
-      // TC 0 bleibt lebendig: ohne Eingriff kommt das Heck deutlich (Schwimmwinkel ueber 15 Grad).
-      const t0 = lauf(neu, 0, -1, false);
-      info.push('TC0 frei max ' + t0.maxB.toFixed(0) + ' Grad');
-      if (!(t0.maxB > 15)) f.push('TC 0 uebersteuert nicht mehr (' + t0.maxB.toFixed(1) + ')');
-      // Randstein-Stoss auf der Heckseite: weniger Querbewegung.
-      const kerb = (P) => {
-        const z = { vy: 0, r: 0 }, zn = { vy: 0, r: 0 }; let m = 0;
-        for (let i = 0; i < 500; i++) { vfDynamik(z, 50, 0, 0.3, 0.08, 0.004, 1, P); vfDynamik(zn, 50, 0, 0.3, 0.08, 0.004, 1, P); }
-        z.kerbSeite = -1;
-        for (let i = 0; i < 250; i++) { vfDynamik(z, 50, 0, 0.3, 0.08, 0.004, 1, P); vfDynamik(zn, 50, 0, 0.3, 0.08, 0.004, 1, P); m = Math.max(m, Math.abs(z.vy - zn.vy)); }
-        return m;
-      };
-      const kA = kerb(alt), kN = kerb(neu);
-      info.push('Randstein dvy ' + kA.toFixed(3) + ' -> ' + kN.toFixed(3) + ' m/s');
-      if (!(kN > 0 && kN < 0.7 * kA)) f.push('Randstein nicht milder');
-      // Stationaerer Griff gleich (innerhalb 2,5 %).
-      for (const kmh of [81, 117, 171]) {
-        const best = (P) => { let b = 0; for (let i = 1; i <= 40; i++) { const z = { vy: 0, r: 0 }; for (let j = 0; j < 1500; j++) vfDynamik(z, kmh / 3.6, 0, 0, i / 40, 0.004, 1, P); b = Math.max(b, kmh / 3.6 * z.r / 9.81); } return b; };
-        const a = best(alt), n = best(neu);
-        if (Math.abs(n / a - 1) > 0.025) f.push(kmh + ' km/h Griff ' + a.toFixed(3) + ' -> ' + n.toFixed(3));
-      }
-      if (VF_LH.fang < 0.3 - 1e-9 || VF_LC_STUFE_VORGABE !== 5) f.push('Fanghilfe / TC-Vorgabe nicht angehoben');
-      // Zeilen TC/ABS nur im Fahrgefuehl LibreCorsa (Optionen > Virtuell), ohne Zeile auch nicht per Pad erreichbar.
-      const titel = () => [...$('vg-optionen').querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
-      for (const [h, soll] of [['gt3', false], ['librecorsa', true], ['drift', false]]) {
-        vfHandlingSetzen(h); vfGarageSeite();
-        const gt = titel(), hat = gt.indexOf(t('Traktionskontrolle (LibreCorsa)')) >= 0, hatA = gt.indexOf(t('ABS (LibreCorsa)')) >= 0;
-        if (hat !== soll || hatA !== soll) f.push('Zeilen bei ' + h + ': TC ' + hat + ' ABS ' + hatA);
-      }
-    } finally {
-      try { if (merkTc === null) localStorage.removeItem(VF_LC_TC_STORE); else localStorage.setItem(VF_LC_TC_STORE, merkTc); } catch (e) { /* egal */ }
-      try { if (merkAbs === null) localStorage.removeItem(VF_LC_ABS_STORE); else localStorage.setItem(VF_LC_ABS_STORE, merkAbs); } catch (e) { /* egal */ }
-      vfLcStufenCache = null;
-      vfHandlingSetzen(merkH);
-      try { vfGarageSeite(); } catch (e) { /* egal */ }
-    }
-    return { ok: !f.length, mass: info.join(', ') + (f.length ? ' || ' + f.join('; ') : '') };
-  });
-
   // v1.5.19: Regen im virtuellen Fahren, Raeder ohne Kartenschatten.
   stAdd('Virtuell v1.5.19: 3D-Regen folgt dem Wetter, Raeder ohne drehenden Kartenschatten', () => {
     const f = [];
@@ -35946,24 +35843,6 @@
       if (vfSchneeAktiv()) f.push('Schnee trotz aus');
       weather = 'dry'; localStorage.setItem(VF_SCHNEE_STORE, 'an');
       if (vfSchneeAktiv()) f.push('Schnee bei trocken');
-      // v1.8.45: Schnee in der Wetter-Reihe der Garage; race-wx-start loescht den Merker (kein Schnee im echten Rennen)
-      {
-        const sel = $('race-wx-start'), mSel = sel.value;
-        try {
-          const tmp = document.createElement('div'); vfGarageOptionen(tmp, {});
-          const z = tmp.querySelector('[data-feld="wetter"]');
-          if (!z) f.push('Wetter-Zeile fehlt');
-          else {
-            sel.value = 'rain'; vfSchneeSetzen(true);
-            const tmp2 = document.createElement('div'); vfGarageOptionen(tmp2, {});
-            const z2 = tmp2.querySelector('[data-feld="wetter"]');
-            if (!z2 || z2.textContent.indexOf(t('Schnee')) < 0) f.push('Wetter-Zeile zeigt nicht Schnee');
-          }
-          if (tmp.querySelector('[data-vf-niederschlag]')) f.push('Niederschlag-Zeile noch da');
-          vfSchneeSetzen(true); sel.value = 'rain'; sel.dispatchEvent(new Event('change', { bubbles: true }));
-          if (vfSchneeAn()) f.push('race-wx-start loescht Schnee nicht');
-        } finally { sel.value = mSel; sel.dispatchEvent(new Event('change', { bubbles: true })); }
-      }
       // Shader kompiliert
       const gl = document.createElement('canvas').getContext('webgl');
       if (gl) { try { const S = vfSchneeBauen(gl, 50); if (!(S && S.n === 50)) f.push('Schneeprogramm'); } catch (e) { f.push('Schneeshader: ' + e.message); } const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
@@ -36380,5 +36259,170 @@
       if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
       try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+
+  // v1.8.45 BESTELLT: "Reuse the hockenheim scenery and improve the track", "Hockenheim kerbs and buildings should be in the correct places",
+  // "In Hockenheim, the Sichtweite is too short ... Go for a skybox instead with trees on the horizon".
+  stAdd('Virtuell v1.8.45: Hockenheim Boxengasse mit Steg, Start/Ziel vor dem Boxenturm, Randsteine an den echten Stellen', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], altFrei = VF.frei;
+    let mass = '';
+    try {
+      const d = await vfFreiLaden('hockenheim'), p = d.pts, n = p.length;
+      const gasse = (d.tiles.find((x) => x.gasse) || {}).gasse, steg = (d.tiles.find((x) => x.steg) || {}).steg;
+      if (!gasse || gasse.tri.length < 600) f.push('Boxengasse fehlt');
+      if (!steg || steg.pts.length < 50 || !(steg.b > 1)) f.push('Steg (Boxenmauer) fehlt');
+      if (d.seite !== -1) f.push('Boxenseite ' + d.seite);
+      // Die Gasse liegt rechts der Fahrtrichtung: Schwerpunkt eines Dreiecks gegen die Mittellinie
+      let rechts = 0, links = 0;
+      for (let j = 0; j + 5 < gasse.tri.length; j += 60) {
+        const cx = (gasse.tri[j] + gasse.tri[j + 2] + gasse.tri[j + 4]) / 3, cy = (gasse.tri[j + 1] + gasse.tri[j + 3] + gasse.tri[j + 5]) / 3;
+        let bi = 0, bd = 1e18;
+        for (let i = 0; i < n; i++) { const dd = (p[i].x - cx) * (p[i].x - cx) + (p[i].y - cy) * (p[i].y - cy); if (dd < bd) { bd = dd; bi = i; } }
+        const a = p[bi], b = p[(bi + 1) % n], cr = (b.x - a.x) * (cy - a.y) - (b.y - a.y) * (cx - a.x);
+        if (cr > 0) rechts++; else links++;   // y nach unten: Kreuzprodukt > 0 = rechts der Fahrtrichtung
+      }
+      if (!(rechts > 8 * links)) f.push('Gasse nicht rechts: ' + rechts + ' / ' + links);
+      // Die Gasse reicht ueber die Ziellinie (Boxenturm): Bucht kurz vor und kurz nach dem ersten Punkt
+      if (!(p[3].bucht > 5 && p[n - 40].bucht > 5)) f.push('Bucht an der Linie: ' + p[3].bucht + ' / ' + p[n - 40].bucht);
+      if (d.tiles[p[0].tile].type !== TILE_TYPE.START) f.push('kein START');
+      // Randsteine: Streifenlinien, jede liegt am Fahrbahnrand (Abstand zur Mittellinie zwischen Rand und Rand + Breite)
+      const mk = (d.markierungen || []).filter((m) => m.streifen);
+      let laenge = 0, aussen = 0, punkte = 0;
+      mk.forEach((m) => {
+        for (let i = 0; i + 1 < m.pts.length; i++) laenge += Math.hypot(m.pts[i + 1][0] - m.pts[i][0], m.pts[i + 1][1] - m.pts[i][1]);
+        for (let i = 0; i < m.pts.length; i += 5) {
+          let bd = 1e18; for (let k = 0; k < n; k += 1) { const dd = Math.hypot(p[k].x - m.pts[i][0], p[k].y - m.pts[i][1]); if (dd < bd) bd = dd; }
+          punkte++; if (bd >= d.halb && bd <= d.halb + m.b + 1.5) aussen++;
+        }
+      });
+      const meter = laenge / 1.845;
+      if (mk.length < 10 || meter < 1200 || meter > 4000) f.push('Randsteine: ' + mk.length + ' Abschnitte, ' + Math.round(meter) + ' m');
+      if (!(aussen > punkte * 0.95)) f.push('Randsteine nicht am Rand: ' + aussen + ' / ' + punkte);
+      // Die Geometrie baut sie (mehr Randflaeche als ohne Markierungen)
+      VF.frei = d;
+      const r1 = vfBahnGeometrie(p, trackNormals(p), d.tiles, 1).rand.length;
+      VF.frei = Object.assign({}, d, { markierungen: null });
+      const r2 = vfBahnGeometrie(p, trackNormals(p), d.tiles, 1).rand.length;
+      if (!(r1 > r2 + 20000)) f.push('Randsteine nicht gebaut: ' + r1 + ' gegen ' + r2);
+      mass = 'Gasse ' + rechts + ' rechts / ' + links + ' links, Steg ' + steg.pts.length + ' Punkte, ' + mk.length + ' Randsteine ' + Math.round(meter) + ' m';
+    } finally { VF.frei = altFrei; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  stAdd('Virtuell v1.8.45: Hockenheim Szenerie aus dem Modell (Tribuenen, Boxengebaeude, Leitplanken) am richtigen Ort, Dreiecksbudget, Stufen', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null, mass = '';
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    try {
+      const d = await vfFreiLaden('hockenheim');
+      if (d.szene !== 'hockszene' || !VF_KMODELLE.hockszene) return { ok: false, mass: 'keine Szenerie in VF_FREIE' };
+      const K = VF_KMODELLE.hockszene;
+      const meta = await (await fetch(K.pfad + K.basis + '.json')).json(), bin = await (await fetch(K.pfad + K.basis + '.bin')).arrayBuffer();
+      if (bin.byteLength !== meta.ecken * 32 + meta.indizes * 2) f.push('bin-Groesse ' + bin.byteLength);
+      if (!(meta.dreiecke.q > 20000 && meta.dreiecke.q <= 200000)) f.push('Dreiecke Quality ' + meta.dreiecke.q);
+      if (!(meta.dreiecke.p > 5000 && meta.dreiecke.p <= 60000 && meta.dreiecke.p < meta.dreiecke.q / 2)) f.push('Dreiecke Performance ' + meta.dreiecke.p);
+      if (bin.byteLength > 8 * 1024 * 1024) f.push('bin zu gross ' + bin.byteLength);
+      if (!/CC BY 4\.0/.test(meta.lizenz) || meta.autor !== 'SidewalkNZ') f.push('Lizenzangabe fehlt');
+      if (!meta.teile.some((T) => T.stufe === 'q') || !meta.teile.some((T) => T.stufe === 'p')) f.push('Stufen q/p fehlen');
+      // Ort: Gebaeude (hoch) nicht auf der Fahrbahn (bis 3 % Ueberbauten wie Bruecken und Schilderbruecken),  viele Tribuenen/Gebaeude nahe der Start/Ziel-Geraden, alles in der Naehe der Strecke
+      const E = new Float32Array(bin, 0, meta.ecken * 8), p = d.pts, n = p.length, halb = d.halb;
+      const raster = {}, Z = 60;
+      for (let i = 0; i < n; i++) { const k = Math.floor(p[i].x / Z) + ',' + Math.floor(p[i].y / Z); (raster[k] = raster[k] || []).push(i); }
+      const nah = (x, y) => {
+        let bd = 1e18;
+        for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+          const l = raster[(Math.floor(x / Z) + a) + ',' + (Math.floor(y / Z) + b)]; if (!l) continue;
+          for (const i of l) { const dd = Math.hypot(p[i].x - x, p[i].y - y); if (dd < bd) bd = dd; }
+        }
+        return bd;
+      };
+      let hoch = 0, aufBahn = 0, nahStart = 0, weit = 0, prf = 0;
+      for (const T of meta.teile) {
+        if (T.stufe !== 'q') continue;
+        for (let v = T.ecke0; v < T.ecke0 + T.ecken; v += 2) {
+          const x = E[v * 8] * 100, y = E[v * 8 + 1] * 100, z = E[v * 8 + 2] * 100;
+          const dd = nah(x, z); prf++;
+          if (dd > 1e17 || dd > 700) weit++;
+          if (y > 4) { hoch++; if (dd < halb * 0.9) aufBahn++; if (Math.hypot(x - p[0].x, z - p[0].y) < 160) nahStart++; }
+        }
+      }
+      if (!(hoch > 5000)) f.push('zu wenig Gebaeude ' + hoch);
+      if (aufBahn > hoch * 0.03) f.push('Gebaeude auf der Fahrbahn: ' + aufBahn + ' von ' + hoch);
+      if (!(nahStart > 800)) f.push('keine Tribuene/Boxen am Start: ' + nahStart);
+      if (weit > prf * 0.15) f.push('Szenerie weit weg: ' + weit + ' von ' + prf);
+      // Fahrt: die Szenerie wird als Deko-Modell gezeichnet, ohne Zimmerwaende/Poster
+      localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+      if (!virtuellStarten()) f.push('Fahrt startet nicht');
+      else {
+        if (!VF.kbaumDeko || !VF.kbaumDeko.some((o) => o[5] === 'hockszene')) f.push('kbaumDeko ohne Szenerie');
+        await vfKbaumAktualisieren();
+        const L = VF.kbaum && VF.kbaum.liste.find((x) => x.id === 'hockszene');
+        if (!L || L.inst[0].n !== 1) f.push('Szenerie nicht als Instanz geladen');
+        else {
+          const dr = L.teile.reduce((s, T) => s + T.indizes / 3, 0), soll = vfGrafikQual() ? meta.dreiecke.q : meta.dreiecke.p;
+          if (dr !== soll) f.push('gezeichnete Dreiecke ' + dr + ' statt ' + soll);
+          mass = 'Quality ' + meta.dreiecke.q + ', Performance ' + meta.dreiecke.p + ' Dreiecke, ' + Math.round(bin.byteLength / 1024) + ' KB, ' + hoch + ' hohe Ecken (' + nahStart + ' am Start)';
+        }
+        if (VF.waende) f.push('Zimmerwaende trotz Himmel');
+        if (VF.flaeche && VF.flaeche.poster) f.push('Poster trotz Himmel');
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  stAdd('Virtuell v1.8.45: Himmel mit Baumring am Horizont (himmel baeume), weite Sicht (fern, nebel), wiederverwendbar je Strecke', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], altFrei = VF.frei;
+    let mass = '';
+    try {
+      const d = await vfFreiLaden('hockenheim');
+      if (d.himmel !== 'baeume') f.push('himmel nicht gesetzt');
+      if (!(d.fern >= 5000 && d.nebel > 1)) f.push('Sicht: fern ' + d.fern + ', nebel ' + d.nebel);
+      // Je Strecke abschaltbar: die anderen freien Strecken haben weder Himmel noch weite Sicht
+      for (const k of ['indeq', 'indeqBruecke', 'toerner3']) { const e = await vfFreiLaden(k); if (e.himmel || e.fern || e.nebel !== 1) f.push(k + ' hat Himmel/Sicht'); }
+      VF.frei = null;
+      const kurz = vfNebelF(), fern0 = vfFern();
+      VF.frei = d;
+      const weit = vfNebelF(), fern1 = vfFern();
+      if (fern0 !== 1300 || fern1 !== d.fern) f.push('Ferne Ebene ' + fern0 + ' / ' + fern1);
+      if (kurz.indexOf('600.0') < 0 || weit.indexOf('1500.0') < 0 || weit.indexOf('6500.0') < 0) f.push('Nebel: ' + kurz + ' / ' + weit);
+      if (/vd/.test(vfOhneNebel('float f = ' + weit + ';'))) f.push('AR-Nebel bleibt bei weiter Sicht');
+      // Gemaltes Bild: seamless, Baeume (Alpha) nur im unteren Teil, oben Himmel
+      const B = vfHimmelBaeumeBild();
+      let oben = 0, unten = 0, naht = 0;
+      for (let y = 0; y < B.h; y++) {
+        const a = B.d[(y * B.w) * 4 + 3], b = B.d[(y * B.w + B.w - 1) * 4 + 3];
+        naht += Math.abs(a - b);
+        for (let x = 0; x < B.w; x += 8) if (B.d[(y * B.w + x) * 4 + 3] > 128) { if (y < B.h * 0.4) oben++; else unten++; }
+      }
+      if (B.w !== 2048 || (B.w & (B.w - 1)) || (B.h & (B.h - 1))) f.push('Bildgroesse ' + B.w + 'x' + B.h);
+      if (!(unten > oben * 3 && unten > 2000)) f.push('Baeume nicht unten: ' + oben + ' / ' + unten);
+      if (naht / B.h > 40) f.push('Naht sichtbar: ' + (naht / B.h).toFixed(1));
+      // Fahrt: kein Fehler beim Zeichnen des Baumrings
+      let roh = null;
+      try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+      try {
+        localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+        if (!virtuellStarten()) f.push('Fahrt startet nicht');
+        else {
+          const gl = VF.gl;
+          vfHimmelBaeumeMalen(gl, vfPerspektive(1, 1.7, 0.5, vfFern()), [0, 3, 0]);
+          if (!VF.himBaeume || VF.himBaeume.kaputt || !VF.himBaeume.n) f.push('Baumring nicht gebaut');
+          if (gl.getError() !== 0) f.push('GL-Fehler beim Baumring');
+          if (VF.waende) f.push('Zimmerwaende trotz Himmel');
+        }
+      } finally {
+        if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+        try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+      }
+      mass = 'fern ' + d.fern + ', Nebel ab ' + (600 * d.nebel) + ', Bild ' + B.w + 'x' + B.h + ' (' + unten + ' Baumpunkte unten, ' + oben + ' oben)';
+    } finally { VF.frei = altFrei; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });

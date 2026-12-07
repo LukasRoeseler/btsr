@@ -164,6 +164,110 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
     return { b, n: 6 };
   }
+  // ---- v1.8.45: HIMMEL MIT BAUMRING AM HORIZONT (nur freie Strecken mit himmel: 'baeume', WIP) ----
+  // BESTELLT: "In Hockenheim, the Sichtweite is too short and I don't see the backwall painting. Go for a skybox instead with
+  // trees on the horizon (can have a painted look)." Der Himmel (Verlauf, Wolken, Sonne) ist schon da; dazu kommt ein Band um
+  // die Kamera (Zylinder, Radius VF_HIMMEL_BAUM_R, folgt der Kamera, schreibt keine Tiefe) mit einem gemalten Wald:
+  // vier Lagen Baumkronen und Tannen als Pinselkleckse, hinten blass und blau, vorn dunkel, unten im Dunst des Horizonts.
+  // Das Bild entsteht einmal je Sitzung auf einer Leinwand (kein Download), der Zylinder ist ein Zeichenaufruf.
+  // Wiederverwendbar: jede freie Strecke setzt in VF_FREIE einfach himmel: 'baeume' (und fern, nebel fuer die Sicht).
+  const VF_HIMMEL_BAUM_R = 5200, VF_HIMMEL_BAUM_H = 520, VF_HIMMEL_BAUM_UNTEN = -90, VF_HIMMEL_BAUM_WDH = 4;
+  let vfHimmelBaumBild = null;
+  function vfHimmelBaeumeBild() {
+    if (vfHimmelBaumBild) return vfHimmelBaumBild;
+    const W = 2048, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    const rnd = vfZufall(8472);
+    g.clearRect(0, 0, W, H);
+    // Lagen von hinten (blass, klein, hoher Horizont) nach vorn (dunkel, gross, tiefer): [Grundlinie, Hoehe, Farbe, Anzahl, Tannenanteil]
+    const lagen = [[0.80, 70, [128, 150, 150], 150, 0.15], [0.84, 84, [100, 128, 118], 130, 0.3], [0.89, 100, [70, 104, 78], 110, 0.45], [0.95, 118, [46, 80, 52], 90, 0.55]];
+    const wickel = (fn) => { fn(0); fn(-W); fn(W); };   // nahtlos: jede Form auch um eine Bildbreite versetzt
+    lagen.forEach(([basis, hoeh, c, n, tanne], li) => {
+      const y0 = H * basis;
+      // Unterholz-Band der Lage (ein Streifen Gruen, damit zwischen den Staemmen kein Himmel durchscheint)
+      g.fillStyle = 'rgb(' + c.map((x) => Math.round(x * 0.85)).join(',') + ')';
+      g.fillRect(0, y0 - hoeh * 0.18, W, H - (y0 - hoeh * 0.18));
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * W, h = hoeh * (0.55 + rnd() * 0.55), br = h * (0.26 + rnd() * 0.14), ton = 0.82 + rnd() * 0.36;
+        const col = (f, a) => 'rgba(' + c.map((v) => Math.max(0, Math.min(255, Math.round(v * ton * f)))).join(',') + ',' + a + ')';
+        if (rnd() < tanne) {
+          // Tanne: uebereinander gesetzte Dreiecke mit weichem Pinselrand
+          wickel((dx) => {
+            g.fillStyle = col(0.8, 1);
+            for (let s = 0; s < 5; s++) {
+              const t = s / 5, yy = y0 - h * (1 - t * 0.78), bb = br * (0.35 + t * 0.9);
+              g.beginPath(); g.moveTo(x + dx, yy - h * 0.2); g.lineTo(x + dx - bb, yy + h * 0.17); g.lineTo(x + dx + bb, yy + h * 0.17); g.closePath(); g.fill();
+            }
+            g.fillStyle = col(1.18, 0.55);
+            g.beginPath(); g.moveTo(x + dx - br * 0.1, y0 - h); g.lineTo(x + dx - br * 0.55, y0 - h * 0.45); g.lineTo(x + dx - br * 0.05, y0 - h * 0.5); g.closePath(); g.fill();
+          });
+        } else {
+          // Laubbaum: Krone aus Klecksen (hell oben links, dunkel unten rechts), kurzer Stamm
+          wickel((dx) => {
+            g.fillStyle = col(0.55, 1); g.fillRect(x + dx - 1.4, y0 - h * 0.34, 2.8, h * 0.4);
+            const kx = x + dx, ky = y0 - h * 0.62, kr = h * 0.42;
+            for (let k = 0; k < 9; k++) {
+              const a = rnd() * 6.283, rr = rnd() * kr * 0.62, px = kx + Math.cos(a) * rr * 1.1, py = ky + Math.sin(a) * rr * 0.9;
+              const sh = 0.78 + 0.34 * (0.5 - (px - kx) / (kr * 2) - (py - ky) / (kr * 2));
+              g.fillStyle = col(sh, 0.95); g.beginPath(); g.ellipse(px, py, kr * (0.34 + rnd() * 0.16), kr * (0.3 + rnd() * 0.14), rnd(), 0, 6.283); g.fill();
+            }
+            g.fillStyle = col(1.22, 0.5); g.beginPath(); g.ellipse(kx - kr * 0.25, ky - kr * 0.3, kr * 0.3, kr * 0.22, 0, 0, 6.283); g.fill();
+          });
+        }
+      }
+    });
+    const d = g.getImageData(0, 0, W, H);
+    vfHimmelBaumBild = { d: new Uint8Array(d.data), w: W, h: H };
+    return vfHimmelBaumBild;
+  }
+  function vfHimmelBaeumeBauen(gl) {
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec3 p; attribute vec2 uv; uniform mat4 m; uniform vec3 aug; uniform vec3 mass; varying vec2 vuv; varying float vh;'
+      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; varying vec2 vuv; varying float vh;'
+      // Farbe mal Tageslicht; zum Horizont (unten im Band) in den Dunst des Himmels gemischt
+      + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.04) discard;'
+      + ' float dunst = clamp(0.30 + 0.70 * smoothstep(0.55, 1.0, vh), 0.0, 1.0);'
+      + ' vec3 c = mix(t.rgb * (0.35 + 0.65 * sonne), nebel, dunst * 0.8);'
+      + ' gl_FragColor = vec4(c, t.a); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    // Zylinder: 96 Segmente, y von unten bis oben, u zaehlt VF_HIMMEL_BAUM_WDH Wiederholungen, v 0 oben / 1 unten
+    const seg = 96, a = [];
+    for (let i = 0; i < seg; i++) {
+      const a0 = i / seg * 6.2832, a1 = (i + 1) / seg * 6.2832, u0 = i / seg * VF_HIMMEL_BAUM_WDH, u1 = (i + 1) / seg * VF_HIMMEL_BAUM_WDH;
+      const o = VF_HIMMEL_BAUM_UNTEN, h = VF_HIMMEL_BAUM_H + VF_HIMMEL_BAUM_UNTEN;
+      const q = (ang, y, u, v) => [Math.cos(ang), y, Math.sin(ang), u, v];
+      [q(a0, h, u0, 0), q(a1, h, u1, 0), q(a1, o, u1, 1), q(a0, h, u0, 0), q(a1, o, u1, 1), q(a0, o, u0, 1)].forEach((v) => a.push(...v));
+    }
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
+    const tx = vfTexturHoch(gl, vfHimmelBaeumeBild(), false, 2, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    const u = {}; ['m', 'aug', 'mass', 'tx', 'nebel', 'sonne'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    return { gl, p, u, vbo, n: a.length / 5, tx, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), pv: new Float32Array(16) };
+  }
+  function vfHimmelBaeumeMalen(gl, pv, auge) {
+    if (!VF.himBaeume || VF.himBaeume.gl !== gl) VF.himBaeume = vfHimmelBaeumeBauen(gl);
+    const H = VF.himBaeume;
+    if (H.kaputt) return;
+    gl.useProgram(H.p);
+    for (let i = 0; i < 16; i++) H.pv[i] = pv[i];
+    gl.uniformMatrix4fv(H.u.m, false, H.pv);
+    vfTzSetzen(gl, H.u);
+    gl.uniform3f(H.u.aug, auge[0], auge[1], auge[2]);   // nach vfTzSetzen (das schreibt aug aus dem Auge des Spielers)
+    gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 0, 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tx); gl.uniform1i(H.u.tx, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
+    gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(H.auv); gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
+    const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLES, 0, H.n);
+    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); if (cull) gl.enable(gl.CULL_FACE);
+    gl.disableVertexAttribArray(H.ap); gl.disableVertexAttribArray(H.auv);
+  }
   function vfHex(hex) {
     const h = String(hex || '#888888').replace('#', '');
     const v = parseInt(h.length === 3 ? h.split('').map((x) => x + x).join('') : h, 16);
@@ -861,8 +965,14 @@
   // v1.7.81: auch der Rasen ist jetzt eine Modellanlage im Zimmer (Waende mit Waldpostern) - alle Boeden sind drinnen.
   function vfDrinnen() { return true; }
   function vfNebelF() {
+    // v1.8.45 BESTELLT: "In Hockenheim, the Sichtweite is too short". Grosse freie Strecken (VF_FREIE.nebel > 1) schieben
+    // Beginn und Laenge des Nebels um diesen Faktor hinaus (Hockenheim 2,5: ab 1500, volle Wirkung bei 8000 Einheiten).
+    const w = (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.nebel > 1) ? VF.frei.nebel : 1;
+    if (w > 1 && vfDrinnen()) return '(clamp((vd - ' + (600 * w).toFixed(1) + ') / ' + (2600 * w).toFixed(1) + ', 0.0, 1.0) * 0.55)';
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
   }
+  // Ferne Ebene der Kamera: 1300 Einheiten, grosse freie Strecken bringen ihre eigene mit (VF_FREIE.fern).
+  function vfFern() { return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : 1300; }
   // v1.7.140: Shaderquelle ohne Nebel (AR): der aktuelle Nebelterm und der alte Draussen-Term werden zu 0.0.
   function vfOhneNebel(src, nebel) {
     return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
@@ -1349,6 +1459,21 @@
       for (const mk of VF.frei.markierungen) {
         const P = mk.pts || [], hb = (mk.b || 0.37) / 2, fb = mk.farbe || [1, 1, 1];
         if (P.length < 2) continue;
+        if (mk.streifen) {
+          // v1.8.45 BESTELLT: "Hockenheim kerbs ... in the correct places": Randstein als abwechselnd gefaerbte Streifen (farbe, farbe2) der Laenge streifen.
+          const sl = mk.streifen, fb2 = mk.farbe2 || [1, 1, 1];
+          let zug = [P[0].slice(0, 2)], rest = sl, k2 = 0;
+          const ab = () => { if (zug.length > 1) vfBand(rand, zug, hb, 0.013, um, k2 ? fb2 : fb); };
+          for (let i = 1; i < P.length; i++) {
+            const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let pos = 0;
+            while (l - pos > rest) {
+              pos += rest; const q = [a[0] + (b[0] - a[0]) * pos / l, a[1] + (b[1] - a[1]) * pos / l];
+              zug.push(q); ab(); k2 ^= 1; rest = sl; zug = [q];
+            }
+            rest -= l - pos; zug.push([b[0], b[1]]);
+          }
+          ab(); continue;
+        }
         if (!mk.strich) { vfBand(rand, P, hb, 0.013, um, fb); continue; }
         const an = mk.strich[0] || 2, aus = mk.strich[1] || 2;
         let zug = [P[0].slice(0, 2)], rest = an, zeichnen = true;
@@ -1778,7 +1903,7 @@
   // Waehrend der Fahrt umschalten: die Poster neu bauen (nur Rasen, nicht im einfachen Programm).
   function vfPosterNeu() {
     const F = VF.aktiv && VF.gl && VF.flaeche;
-    if (!F || F.prog.einfach || !F.posterPts) return;
+    if (!F || F.prog.einfach || !F.posterPts || (VF.frei && VF.frei.himmel)) return;
     const alt = F.poster;   // v1.7.116: alten Puffer und Textur freigeben
     try { if (alt && alt.puffer && alt.puffer.b) VF.gl.deleteBuffer(alt.puffer.b); if (alt && alt.tx) VF.gl.deleteTexture(alt.tx); } catch (e) {}
     F.poster = vfPosterBauen(VF.gl, F.posterPts, F.art, F.qual);
@@ -2136,6 +2261,8 @@
     lowpoly: { pfad: 'img/baeume/lowpoly/', basis: 'baum' },
     laub: { pfad: 'img/baeume/animate/', basis: 'modell', wind: 0.012 },
     stadion: { pfad: 'img/deko/stadion/', basis: 'modell' },
+    // v1.8.45: Szenerie des Hockenheimrings (SidewalkNZ, CC BY 4.0), tools/strecken/hockenheim_szene.py; Karteneinheiten / 100, Instanz mit Skalierung 100.
+    hockszene: { pfad: 'img/strecken/hockenheim/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
@@ -2432,10 +2559,10 @@
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: vfBahnGlanz(),
       auflage: prog.einfach ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
-      poster: prog.einfach ? null : vfPosterBauen(gl, pts, art, q),   // v1.7.81: Waldposter an den Waenden (Rasen)
+      poster: (prog.einfach || (VF.frei && VF.frei.himmel)) ? null : vfPosterBauen(gl, pts, art, q),   // v1.8.45: mit Himmel keine Poster   // v1.7.81: Waldposter an den Waenden (Rasen)
       posterPts: pts,   // v1.7.86: zum Umschalten der Poster waehrend der Fahrt
       // v1.7.116 (Ultra, 60m-material.js): Normalen-/Rauheitskarten, Zimmerkasten und Fenster.
-      nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: prog.ultra ? vfUltraRaum(pts, art) : null,
+      nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !(VF.frei && VF.frei.himmel)) ? vfUltraRaum(pts, art) : null,
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -3009,10 +3136,15 @@
     // v1.8.13 BESTELLT: "Add Hockenheim as a virtual track (like the Toernerring)". Mittellinie aus dem 3D-Modell
     // "Hockenheimring" von SidewalkNZ (CC BY 4.0, siehe img/strecken/LIZENZ.txt; tools/strecken/hockenheim_*.py),
     // Fahrbahnbreite aus dem Modell, WIP.
-    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json' },
+    // v1.8.45 BESTELLT: "Reuse the hockenheim scenery and improve the track", "Hockenheim kerbs and buildings should be in the
+    // correct places", "Sichtweite ... Go for a skybox instead with trees on the horizon". szene = Modell aus VF_KMODELLE (Gebaeude,
+    // Tribuenen, Leitplanken des Sketchfab-Modells, in Karteneinheiten eingebacken), himmel 'baeume' = Himmel mit gemaltem
+    // Baumring am Horizont statt der Zimmerwaende, fern = ferne Ebene, nebel = Faktor fuer Nebelbeginn und -laenge.
+    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', himmel: 'baeume', fern: 7500, nebel: 2.5 },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json' } };
+    // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -3057,6 +3189,7 @@
       // Startaufstellung und Markierungen aus der DXF (aus dem Fork gnen54)
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
+        szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null };
       return vfFreiCache[k];
     });
@@ -7935,8 +8068,9 @@
     gl.disableVertexAttribArray(VF.himmelProg.ap);
     gl.enable(gl.DEPTH_TEST);
     const blick = vfBlick(k.auge, k.ziel, k.oben || VF_OBEN);
-    const pv = vfMal(vfPerspektive(k.fov * Math.PI / 180, w / Math.max(1, h), k.nah, k.fern || 1300), blick);
-    if (foto) VF.fotoKam = { k, blick, pv, fov: k.fov, nah: k.nah, fern: k.fern || 1300, auge: k.auge, haube: vfKameraId() === 'haube' };
+    const pv = vfMal(vfPerspektive(k.fov * Math.PI / 180, w / Math.max(1, h), k.nah, k.fern || vfFern()), blick);
+    if (foto) VF.fotoKam = { k, blick, pv, fov: k.fov, nah: k.nah, fern: k.fern || vfFern(), auge: k.auge, haube: vfKameraId() === 'haube' };
+    if (VF.frei && VF.frei.himmel === 'baeume') { try { vfHimmelBaeumeMalen(gl, pv, k.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; } }   // v1.8.45
     // v1.3.113 Quality: echte Schatten aus der Schattenkarte (Spielerauto + NPCs), vor dem Boden.
     // v1.5.140: Die Schattenkarte wird wieder jedes Bild gerendert. (1.5.139 rendert sie nur jedes 2. Bild,
     // das liess den Schatten 1 Bild "nachziehen" -> Flackern bei schnellen Bewegungen.) Die GPU-Last wird
@@ -9994,6 +10128,8 @@
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null; VF.kbaum = null; VF.kbaumSzene = []; VF.kbaumDeko = []; VF.kbaumStil = null;   // v1.7.88
+    if (frei && frei.szene && VF_KMODELLE[frei.szene]) VF.kbaumDeko = [[0, 0, 0, 100, 0, frei.szene]];   // v1.8.45: Szenerie der freien Strecke
+    VF.himBaeume = null;
     // v1.7.64 (WIP): Deko aus dem Deko-Editor (60k-deko.js) - nur auf der gebauten Strecke, vor den Baeumen (die meiden sie).
     VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
     // v1.7.76: Rollrennstrecken (frei) bekommen eine graue Boxenmauer auf dem Steg, mit Stosskaesten wie die Deko.
@@ -10021,7 +10157,7 @@
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
-    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker) {
+    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker && !(frei && frei.himmel)) {   // v1.8.45: mit Himmel keine Zimmerwaende
       try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); if (VF.ultra) Array.prototype.push.apply(W, vfDeckeDaten(VF.pts, VF.flaeche.art)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
