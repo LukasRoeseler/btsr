@@ -77,6 +77,8 @@
     if (echtTonModus() !== 'modell') return false;
     // Virtuell hat seinen eigenen festen Klang (VF_MOTOR_FEST); die echte Motorwahl bleibt unberuehrt.
     if (typeof vfAktiv === 'function' && vfAktiv()) return false;
+    // Das Tutorial fuehrt den Klangwechsel vor; der Abgleich darf ihn nicht zuruecknehmen.
+    if (typeof tut !== 'undefined' && tut && tut.an) return false;
     let geaendert = false;
     for (let nr = 1; nr <= 3; nr++) {
       const car = echtTonAuto(nr);
