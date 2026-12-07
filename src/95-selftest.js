@@ -16698,8 +16698,8 @@
     const f = [], mass = [];
     const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
     try {
-      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~5 Mio. Pixel, nie unter 1.
-      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 1) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
+      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~3,6 Mio. Pixel (v1.8.45 Ultra schneller), nie unter 0,75.
+      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
       if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 5.01e6)) f.push('Pixelgrenze');
       if (vfFotoFaktor(1280, 720, true) !== 1) f.push('Handy ueberabgetastet');
       // 2. Decke: im Zimmer auf Wandhoehe ueber dem ganzen Raum, an den Waenden dunkler; auf Stein (Leitplanken) keine.
