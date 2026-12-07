@@ -3654,6 +3654,56 @@
   function vfPfadK() { return 100 * TRACK_UNITS_PER_CM / 3.6 * (VF.tempoFaktor || 1); }
   // Quergriff der NPCs: in Pacejka mit demselben Griff-Faktor wie das eigene Auto.
   function vfNpcQuerMax() { return VF_NPC_QUER_MAX * (vfHandling() === 'schnell' ? VF_PACEJKA_GRIFF : 1); }
+  // v1.8.70 BESTELLT: "beim virtuellen fahren pacejka fahren die autos >400kmh. Das sollte wie bei den kleinen autos
+  // gedeckelt sein und die normale Übersetzung haben - nur halt anders skaliert sein".
+  // Ursache: in Pacejka laufen Weg, Tacho, Telemetrie und Anzeigegang mit Modelltempo mal Tempofaktor (3,4), physEngine
+  // selbst aber deckelt nur das Modelltempo auf topSpeedKmh (4,0). Angezeigt wurden also bis zu 4,0 * 68,1 * 3,4 = 926 km/h.
+  // Auf den kleinen Strecken begrenzt die Beschleunigung (Balkonia hoechstens rund 224 km/h), auf langen Geraden (freie
+  // Strecken Hockenheim und Zolder, grosse eigene Bahnen) lief das Auto weit ueber 400, und der Anzeigegang stand ab
+  // 272 km/h im letzten Gang am Begrenzer. Der Massstab der freien Strecken (1,845 Einheiten je Meter) geht nicht ein.
+  // Jetzt: das Tempo MIT Faktor (das, was Weg, Tacho und Anzeigegang sehen) laeuft wie in den anderen Modi gegen die
+  // Hoechstgeschwindigkeit des Autos, die physEngine im letzten Gang erreicht (Schub = Widerstand, vfDeckelKmh). Darunter
+  // bleibt alles wie bisher: der Zuwachs wird erst ab VF_DECKEL_AB (75 %) dieser Grenze weich auf null gefuehrt
+  // (Smoothstep). Die Punktmassen-Runde zeigt auf den Abgleich-Strecken hoechstens 0,02 % langsamere Runden. Die Gaenge
+  // (vfAnzeigeAntrieb) schalten damit bei denselben angezeigten km/h wie in GT3 und erreichen den letzten Gang unter dem
+  // Begrenzer. Gilt fuer das eigene Auto (vfSpielerSchritt) und die NPCs (vfNpcSteuern); die echte Fahrt bleibt unberuehrt.
+  const VF_DECKEL_AB = 0.75;
+  // Hoechstgeschwindigkeit des Motors e im letzten Gang bei Vollgas, in Modell-km/h (ohne Tempofaktor): Nullstelle von
+  // Schub minus Widerstand (dieselben Formeln wie physEngine.update). Je Motor zwischengespeichert.
+  function vfDeckelKmh(e, drag) {
+    const cfg = e.config, top = cfg.topSpeedKmh || 4, gears = cfg.gears;
+    if (!gears || !gears.length || typeof e.thrustAt !== 'function' || typeof e.resistAt !== 'function') return top;
+    const A = e.accelScale(), g = gears.length - 1, dk = drag > 0 ? drag : 1;
+    const C = e.vfDeckel;
+    if (C && C.top === top && C.gears === gears && C.A === A && C.dk === dk && C.rs === cfg.rpmScale && C.rr === cfg.ratioRef) return C.v;
+    const f = (v) => e.thrustAt(v, g, 1, A) - e.resistAt(v, A, true, g, dk);
+    let lo = 0.3 * top, hi = 1.3 * top, v = top;
+    if (!(f(lo) > 0)) v = lo;
+    else {
+      let gef = false;
+      for (let x = lo + 0.01 * top; x <= hi + 1e-9; x += 0.01 * top) { if (!(f(x) > 0)) { hi = x; lo = x - 0.01 * top; gef = true; break; } }
+      if (gef) { for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } v = lo; } else v = hi;
+    }
+    e.vfDeckel = { top, gears, A, dk, rs: cfg.rpmScale, rr: cfg.ratioRef, v };
+    return v;
+  }
+  // Ein Schritt des Deckels: vorher = Modelltempo vor dem Physikschritt. Nur in Pacejka (Tempofaktor > 1) und vorwaerts.
+  function vfTempoDeckeln(e, vorher) {
+    const tf = VF.tempoFaktor || 1, st = e && e.state;
+    if (!st || !(tf > 1.0001) || !(st.speedKmh > 0)) return;
+    const vMax = Math.min(vfDeckelKmh(e, st.setupDrag), (e.config.topSpeedKmh || 4) * (st.setupVmax || 1)) / tf;
+    const v0 = Math.max(0, vorher || 0);
+    let v = st.speedKmh;
+    if (v > v0) {
+      const u = v0 / vMax;
+      if (u > VF_DECKEL_AB) {
+        const s = Math.min(1, (u - VF_DECKEL_AB) / (1 - VF_DECKEL_AB));
+        v = v0 + (v - v0) * (1 - s * s * (3 - 2 * s));
+      }
+    }
+    if (v > vMax) v = Math.max(vMax, Math.min(v, v0));   // nie ueber die Grenze steigen (Gefaelle, Stoss)
+    st.speedKmh = v;
+  }
   // Grafik der virtuellen Fahrt: Performance (wie bisher, fuer schwache Handys) oder Quality (besseres
   // Licht, Tonemapping, Schatten, Vignette). v1.5.90 BESTELLT: "Virtuelles Fahren Standardeinstellungen ändern: Licht
   // aus, qualität (nicht performance)". Ohne eigene Wahl gilt Quality; die Bildraten-Wache (vfWacheMessen) schaltet auf
@@ -4238,7 +4288,9 @@
         const fehl = ziel - v;
         const throttle = fehl > 0 ? Math.min(1, fehl / (top * 0.06)) : 0;
         const brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
+        const vVor = e.state.speedKmh;
         e.update({ throttle, brake, steering: 0, headlights: false }, h);
+        vfTempoDeckeln(e, vVor);   // v1.8.70: in Pacejka dieselbe Hoechstgeschwindigkeit wie das eigene Auto
         const inBox = X && (X.phase === 'rein' || X.phase === 'stand' || X.phase === 'raus');
         let d = Math.max(0, e.state.speedKmh || 0) * K * h * (inBox ? 1 : staerke);
         if (X) d = vfNpcBoxWeg(npc, X, G, e, d, h, throttle);
@@ -7384,6 +7436,9 @@
       if (gas && v > 0.04) VF.rueckHalt = false;
       VF.rueckGas = gas;
     } else { VF.rueckLief = false; VF.rueckHalt = false; VF.rueckGas = false; }
+    // v1.8.70: Pacejka-Deckel (vfTempoDeckeln). Der Zuwachs seit dem letzten Bild (Physiktakt, Steigung) wird gedeckelt.
+    if (physEngine && physEngine.state === st) vfTempoDeckeln(physEngine, st.vfDeckelVor);
+    st.vfDeckelVor = st.speedKmh;
     const kmh = (st.speedKmh || 0) * (VF.tempoFaktor || 1);
     const hand = vfHandling();
     const reifenModus = hand === 'gran' || hand === 'acc' || hand === 'librecorsa';

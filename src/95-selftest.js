@@ -35733,6 +35733,97 @@
     finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka: Gang 1 bis 6 mit Hysterese, Rueckwaerts/GT3/Drift unveraendert, Physikgang bleibt, Sichtfeld nicht gesaettigt' };
   });
+  // v1.8.70 BESTELLT: "beim virtuellen fahren pacejka fahren die autos >400kmh. Das sollte wie bei den kleinen autos
+  // gedeckelt sein und die normale Übersetzung haben - nur halt anders skaliert sein". Vollgas-Fahrt 150 s mit einer
+  // eigenen, stummen Motorinstanz (Abstimmung wie physEngine): GT3 (Faktor 1) gegen Pacejka (Faktor 3,4 mit vfTempoDeckeln).
+  stAdd('Virtuell v1.8.70: Pacejka-Tempo gedeckelt wie GT3, Gaenge bei denselben km/h, Rundenzeit gleich', () => {
+    const f = [], mass = [];
+    const merkTf = VF.tempoFaktor, merkGas = throttleY, merkDp = VF.dp, merkHub = VF.hubschrauber, merkAuto = physEngine.config.autoShift;
+    const motor = (box) => {
+      const e = new CarreraPhysicsEngine();
+      Object.assign(e.config, physEngine.config);
+      e.config.gears = physEngine.config.gears;
+      Object.assign(e.config, { autoShift: true, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+      e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
+      if (box) { e.config.gears = e.config.gears.map((g) => ({ ratio: g.ratio, topFrac: g.topFrac })); e.applyGearbox(box); }
+      else if (typeof e.calibrateAccel === 'function') e.calibrateAccel();
+      e.state.driveMode = 'forward'; e.state.currentGear = 0;
+      return e;
+    };
+    const GAS = { throttle: 1, brake: 0, steering: 0, headlights: false }, DT = 0.045;
+    // Fahrt: tf 1 ohne Deckel oder tf mit Deckel. Ergebnis: Hoechsttempo angezeigt, Schaltpunkte (angezeigte km/h),
+    // Zeit im letzten Gang am Begrenzer, Weg-Zeit-Funktion.
+    const fahrt = (box, tf, anzeige, sek) => {
+      const e = motor(box), st = e.state;
+      VF.tempoFaktor = tf;
+      let max = 0, gAlt = 0, amBegrenzer = 0;
+      const hoch = [];
+      for (let t = 0; t < sek; t += DT) {
+        const v0 = st.speedKmh;
+        e.update(GAS, DT);
+        vfTempoDeckeln(e, v0);
+        const zeig = st.speedKmh * TACHO_SCALE * tf;
+        max = Math.max(max, zeig);
+        let g = st.currentGear;
+        if (anzeige) { vfAnzeigeAntrieb(st); g = st.anzGang; if (g === e.config.gears.length - 1 && st.anzRpmFrac > 0.985) amBegrenzer += DT; }
+        if (g > gAlt) hoch.push(zeig);
+        gAlt = g;
+      }
+      return { max, hoch, amBegrenzer, gang: gAlt, n: e.config.gears.length };
+    };
+    // Vollgas ab v0 (Modell-km/h) in Pacejka, mit oder ohne Deckel, bis die Strecke (Einheiten) oder das Zieltempo
+    // (Modell-km/h) erreicht ist. Ergebnis: Zeit und Weg.
+    const strecke = (einheiten, v0, deckel, vZiel) => {
+      const e = motor(null), st = e.state, tf = VF_PACEJKA_TEMPO;
+      VF.tempoFaktor = tf;
+      for (let i = 0; i < 400 && st.speedKmh < v0; i++) e.update(GAS, 0.05);
+      st.speedKmh = v0;
+      const K = 100 * TRACK_UNITS_PER_CM / 3.6 * tf;
+      let s = 0, t = 0;
+      // Den letzten Schritt anteilig zaehlen, sonst entscheidet ein ganzer 45-ms-Schritt.
+      while (t < 60) {
+        const a = st.speedKmh; e.update(GAS, DT); if (deckel) vfTempoDeckeln(e, a);
+        const b = st.speedKmh, ds = (a + b) / 2 * K * DT;
+        if (b >= vZiel) { const q = (vZiel - a) / Math.max(1e-9, b - a); t += DT * q; s += ds * q; break; }
+        if (s + ds >= einheiten) { t += DT * (einheiten - s) / Math.max(1e-9, ds); s = einheiten; break; }
+        s += ds; t += DT;
+      }
+      return { t, s };
+    };
+    try {
+      VF.dp = null; VF.hubschrauber = false; throttleY = 1; physEngine.config.autoShift = true;
+      // 1. Je Getriebe: Pacejka angezeigt nie ueber dem GT3-Hoechsttempo (+2 %), aber nahe daran; vorher bis 926 km/h.
+      for (const box of ['gt3', 'f1', 'p412']) {
+        const g = fahrt(box, 1, false, 150), p = fahrt(box, VF_PACEJKA_TEMPO, false, 150);
+        if (!(p.max <= g.max * 1.02 + 1)) f.push(box + ': Pacejka ' + Math.round(p.max) + ' km/h ueber GT3 ' + Math.round(g.max));
+        if (!(p.max >= g.max * 0.93)) f.push(box + ': Pacejka nur ' + Math.round(p.max) + ' gegen GT3 ' + Math.round(g.max));
+        if (!(p.max < 330)) f.push(box + ': ' + Math.round(p.max) + ' km/h');
+        mass.push(box + ' GT3 ' + Math.round(g.max) + '/Pacejka ' + Math.round(p.max));
+      }
+      // 2. Aktuelles Getriebe: Anzeigegang in Pacejka schaltet bei denselben km/h hoch wie die Physik in GT3, erreicht den
+      //    letzten Gang und steht dort nicht am Begrenzer.
+      const g = fahrt(null, 1, false, 150), p = fahrt(null, VF_PACEJKA_TEMPO, true, 150);
+      if (p.hoch.length !== g.hoch.length) f.push('Schaltungen GT3 ' + g.hoch.length + ', Pacejka ' + p.hoch.length);
+      for (let i = 0; i < Math.min(p.hoch.length, g.hoch.length); i++) {
+        if (Math.abs(p.hoch[i] - g.hoch[i]) > Math.max(6, g.hoch[i] * 0.03)) f.push('Gang ' + (i + 2) + ' bei ' + Math.round(p.hoch[i]) + ' statt ' + Math.round(g.hoch[i]));
+      }
+      if (p.gang !== p.n - 1) f.push('letzter Anzeigegang ' + (p.gang + 1));
+      if (p.amBegrenzer > 0.5) f.push(p.amBegrenzer.toFixed(1) + ' s am Begrenzer im letzten Gang');
+      mass.push('Schaltpunkte ' + p.hoch.map(Math.round).join('/') + ' (GT3 ' + g.hoch.map(Math.round).join('/') + ')');
+      // 3. Rundenzeit: die laengste Gerade der Abgleich-Strecken (Balkonia: ab Kurventempo bis rund 224 km/h angezeigt,
+      //    Punktmassen-Runde) ist hoechstens 2 % langsamer; auf langer Gerade (5000 Einheiten, Hockenheim) greift der Deckel.
+      const vB = 224 / (TACHO_SCALE * VF_PACEJKA_TEMPO);
+      const b0 = strecke(1e9, 0.5, false, vB), b1 = strecke(b0.s, 0.5, true);
+      if (!(Math.abs(b1.t / b0.t - 1) < 0.02)) f.push('Balkonia-Gerade ' + b0.t.toFixed(3) + ' -> ' + b1.t.toFixed(3) + ' s');
+      const l0 = strecke(5000, 0.5, false), l1 = strecke(5000, 0.5, true);
+      if (!(l1.t > l0.t * 1.1)) f.push('lange Gerade nicht gedeckelt (' + l0.t.toFixed(1) + ' -> ' + l1.t.toFixed(1) + ' s)');
+      mass.push('Gerade bis 224 km/h (' + Math.round(b0.s) + ' E.) ' + b0.t.toFixed(3) + '/' + b1.t.toFixed(3) + ' s, 5000 E. ' + l0.t.toFixed(1) + '/' + l1.t.toFixed(1) + ' s');
+      // 4. GT3 (Faktor 1) bleibt unberuehrt: vfTempoDeckeln aendert nichts.
+      { const e = motor(null); VF.tempoFaktor = 1; e.state.speedKmh = 3.9; vfTempoDeckeln(e, 3.0); if (e.state.speedKmh !== 3.9) f.push('GT3 gedeckelt'); }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; physEngine.config.autoShift = merkAuto; }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
 
   // ---- v1.8.13: Echtes Fahren, Motorsound und Getriebe folgen dem Fahrzeug / "Eigene" ----------------------------
   // BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom'."
