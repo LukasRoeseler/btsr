@@ -35366,3 +35366,44 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
   });
+
+  stAdd('Virtuell v1.8.13: Schnee (Flocken statt Regen, Glanz hoechstens leichter Regen) und flache Randstreifen', () => {
+    const f = [];
+    const mS = localStorage.getItem(VF_SCHNEE_STORE), mR = localStorage.getItem(VF_RANDFLACH_STORE), mW = weather, mA = VF.aktiv;
+    try {
+      localStorage.removeItem(VF_SCHNEE_STORE); localStorage.removeItem(VF_RANDFLACH_STORE);
+      if (vfSchneeAn() || vfRandFlach()) f.push('Vorgabe nicht aus');
+      // Randstreifen: erhaben (Standard) gegen flach
+      const pts = codeToTrack('SG2RLGR3LGHLGLJR4G3R2@270'), tiles = pts && pts.tiles;
+      const tr = trackCenterline(tiles), C = tr && (tr.pts || tr), nrm = C && trackNormals(C);
+      if (!(C && nrm)) f.push('keine Bahn');
+      else {
+        const hoch = vfBahnGeometrie(C, nrm, tiles, 1).rand;
+        localStorage.setItem(VF_RANDFLACH_STORE, 'an');
+        const flach = vfBahnGeometrie(C, nrm, tiles, 1).rand;
+        let yH = 0, yF = 0;
+        for (let k = 1; k < hoch.length; k += 8) yH = Math.max(yH, hoch[k]);
+        for (let k = 1; k < flach.length; k += 8) yF = Math.max(yF, flach[k]);
+        if (!(yH >= 0.089)) f.push('Standard nicht erhaben ' + yH);
+        if (!(yF > 0 && yF < 0.02)) f.push('flach nicht buendig ' + yF);
+        if (!(flach.length > 800)) f.push('flach leer');
+      }
+      // Schnee: nur bei aktiver virtueller Fahrt und Regen; Glanz gedeckelt
+      VF.aktiv = true; weather = 'rain';
+      localStorage.setItem(VF_SCHNEE_STORE, 'an');
+      if (!vfSchneeAktiv()) f.push('Schnee nicht aktiv');
+      if (vfRegenStaerke() > VF_SCHNEE_GLANZ_MAX + 1e-9) f.push('Glanz zu stark');
+      localStorage.setItem(VF_SCHNEE_STORE, 'aus');
+      if (vfSchneeAktiv()) f.push('Schnee trotz aus');
+      weather = 'dry'; localStorage.setItem(VF_SCHNEE_STORE, 'an');
+      if (vfSchneeAktiv()) f.push('Schnee bei trocken');
+      // Shader kompiliert
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) { try { const S = vfSchneeBauen(gl, 50); if (!(S && S.n === 50)) f.push('Schneeprogramm'); } catch (e) { f.push('Schneeshader: ' + e.message); } const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    } catch (e) { f.push('Fehler ' + e.message); }
+    finally {
+      for (const [k, v] of [[VF_SCHNEE_STORE, mS], [VF_RANDFLACH_STORE, mR]]) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+      weather = mW; VF.aktiv = mA;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Randstreifen flach buendig, Schnee nur bei Regen und mit gedeckeltem Glanz' };
+  });
