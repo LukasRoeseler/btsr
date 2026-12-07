@@ -10500,6 +10500,84 @@
     }
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
   }
+  // v1.8.63 BESTELLT: "Wenn ich bei Virtuell auf die Strecke drücke, mach ein pop-up menü: Dort soll die Editor-Strecke sein,
+  // die Törnerringe, Hockenheim, Zolder." Die Liste kommt aus vfStreckenListe()/VF_FREIE (neue Strecken erscheinen von selbst):
+  // erst die gebaute Bahn des Editors, dann die Törner-Varianten, dann der Rest. Auswahl wie freiWahl der Garagenzeile.
+  function vfStreckePopupListe() {
+    const l = vfStreckenListe().filter((k) => k);
+    const toerner = (k) => /^t(ö|oe)rner/i.test(VF_FREIE[k].name);
+    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k))];
+  }
+  function vfStreckePopupOffen() { const f = document.getElementById('vf-strecke-popup'); return !!(f && !f.hidden); }
+  function vfStreckePopupZu() {
+    const f = document.getElementById('vf-strecke-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  function vfStreckePopupWaehlen(k) {
+    try { localStorage.setItem(VF_STRECKE_STORE, k); } catch (e) { /* egal */ }
+    if (k) vfFreiLaden(k).catch(() => {});
+    vfStreckePopupZu();
+    vfGarageNeu();
+  }
+  function vfStreckePopupOeffnen() {
+    let f = document.getElementById('vf-strecke-popup');
+    if (!f) {
+      const st = document.createElement('style');
+      st.textContent = `
+        .vf-sp .k-pause-dialog { width: min(420px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 12px; }
+        .vf-sp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+        .vf-sp h2 .wip-tag { font-size: 9px; }
+        .vf-sp .k-pause-dialog .opt-row.vf-sp-zeile { padding: 0; border: 0; min-height: 0; background: none; box-shadow: none; display: block; }
+        .vf-sp .opt-row.menu-nav-sel { outline: 2px solid #fff; outline-offset: 2px; background: none; }
+        .vf-sp .vf-sp-zeile button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; box-sizing: border-box; }
+        .vf-sp .vf-sp-zeile button.aktuell { border-color: var(--k-blau); }
+        .vf-sp .vf-sp-zeile button .haken { font-weight: 700; }
+        @media (max-height: 420px) { .vf-sp .vf-sp-zeile button { padding-top: 6px; padding-bottom: 6px; } }
+      `;
+      document.head.appendChild(st);
+      f = document.createElement('div');
+      f.className = 'k-pause vf-sp'; f.id = 'vf-strecke-popup'; f.hidden = true;
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+      f.addEventListener('click', (e) => { if (e.target === f) vfStreckePopupZu(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && vfStreckePopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); vfStreckePopupZu(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfStreckePopupOffen()) vfStreckePopupOeffnen(); });
+    }
+    const jetzt = vfFreiWahl();
+    f.innerHTML = '<div class="k-pause-dialog"><h2>Strecke wählen <span class="wip-tag">WIP</span></h2></div>';
+    const d = f.firstChild;
+    vfStreckePopupListe().forEach((k) => {
+      const z = document.createElement('div');
+      z.className = 'opt-row vf-sp-zeile';
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.strecke = k;
+      if (k === jetzt) { b.classList.add('aktuell'); b.setAttribute('aria-current', 'true'); }
+      const n = document.createElement('span');
+      n.textContent = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+      b.appendChild(n);
+      if (k === jetzt) { const h = document.createElement('span'); h.className = 'haken'; h.textContent = '✓'; b.appendChild(h); }
+      b.onclick = () => vfStreckePopupWaehlen(k);
+      z.appendChild(b); d.appendChild(z);
+    });
+    const zz = document.createElement('div');
+    zz.className = 'opt-row vf-sp-zeile';
+    zz.innerHTML = '<button type="button" id="vf-sp-zu">Schließen</button>';
+    zz.firstChild.onclick = () => vfStreckePopupZu();
+    d.appendChild(zz);
+    if (typeof i18nApply === 'function') i18nApply(f);
+    f.hidden = false;
+    if (typeof menuNavEnsureContext === 'function') {
+      menuNavEnsureContext();
+      const idx = Math.max(0, vfStreckePopupListe().indexOf(jetzt));
+      menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+    }
+    return true;
+  }
   function vfGarageNeu() {
     if (vfOptionenSeiteOffen('opt-virtuell')) vfOptionenSeite('opt-virtuell');
     else if (vfOptionenSeiteOffen('opt-vdarstellung')) vfOptionenSeite('opt-vdarstellung');
@@ -10701,6 +10779,11 @@
     // Aus PR 4 von gnen54: beide Toernerschleifen (mit und ohne Bruecke) sind waehlbar.
     const freiZeile = garWertZeile(t('Strecke'), freiListe[jf] ? t(VF_FREIE[freiListe[jf]].name) + ' (' + t('nur virtuell') + ')' : t('Gebaute Bahn'), () => freiWahl(-1), () => freiWahl(1));
     freiZeile.dataset.vfStrecke = '1';
+    // v1.8.63 BESTELLT: Tipp auf den Wert oder Bestaetigen (Steuerkreuz) oeffnet das Streckenmenue statt zu blaettern.
+    freiZeile.querySelector('b').onclick = (e) => { e.stopPropagation(); vfStreckePopupOeffnen(); };
+    freiZeile.querySelector('b').style.cursor = 'pointer';
+    freiZeile.querySelector('b').style.minWidth = '44px';
+    freiZeile._bestaetigen = () => vfStreckePopupOeffnen();
     rechts.appendChild(freiZeile);
     // v1.6.56 BESTELLT: "Direction entfernen aus virtual garage, das ist ja in der Streckenkachel schon" (Knopf fa-richtung).
     // Schaltung: Automatik oder Manuell (schalten dann mit I/K).

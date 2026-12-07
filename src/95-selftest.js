@@ -36437,3 +36437,65 @@
     } finally { VF.frei = altFrei; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
+  // v1.8.63 BESTELLT: "Wenn ich bei Virtuell auf die Strecke drücke, mach ein pop-up menü: Dort soll die Editor-Strecke sein, die Törnerringe, Hockenheim, Zolder."
+  stAdd('Virtuell v1.8.63: Streckenmenue (Pop-up) in der virtuellen Garage', () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null;
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE), merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf }, merkTab = kAktiverTab();
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfGarageZeigen();
+      const zeile = () => $('vg-optionen').querySelector('[data-vf-strecke]');
+      if (!zeile()) { f.push('Zeile Strecke fehlt'); return { ok: false, mass: f.join(' | ') }; }
+      zeile().querySelector('b').click();
+      if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
+      const pop = $('vf-strecke-popup');
+      const keys = [...pop.querySelectorAll('button[data-strecke]')].map((b) => b.dataset.strecke);
+      const soll = ['', ...Object.keys(VF_FREIE)];
+      if (keys.length !== soll.length || soll.some((k) => keys.indexOf(k) < 0)) f.push('Liste: ' + keys.join(','));
+      if (keys[0] !== '') f.push('Editor nicht zuerst');
+      if (!pop.querySelector('button.aktuell[data-strecke=""]')) f.push('aktuelle Strecke nicht markiert');
+      if (menuNavContainer() !== pop) f.push('Menuefuehrung nicht im Popup');
+      if (!menuNavRows().length) f.push('Menuefuehrung ohne Zeilen');
+      // Escape / Zurueck schliessen
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (vfStreckePopupOffen()) f.push('Escape schliesst nicht');
+      zeile().querySelector('b').click();
+      if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
+      zeile().querySelector('b').click();
+      pop.click();
+      if (vfStreckePopupOffen()) f.push('Tipp daneben schliesst nicht');
+      // Bestaetigen per Steuerkreuz auf der Zeile oeffnet das Popup
+      if (menuNavContainer() === pop) f.push('Container bleibt Popup');
+      menuNavEnsureContext();
+      const ri = menuNavRows().findIndex((r) => r.el === zeile());
+      if (ri < 0) f.push('Zeile nicht in der Menuefuehrung: ' + (menuNavContainer() && menuNavContainer().id) + ' ' + menuNavRows().length + ' ' + menuNavSichtbar(zeile()));
+      else { menuNavIndex = ri; menuNavActivate(); if (!vfStreckePopupOffen()) f.push('Bestaetigen oeffnet nicht'); vfStreckePopupZu(); }
+      // Auswahl uebernehmen, bleibt gespeichert, Garage neu gebaut
+      for (const k of Object.keys(VF_FREIE)) {
+        zeile().querySelector('b').click();
+        const b = pop.querySelector('button[data-strecke="' + k + '"]');
+        if (!b) { f.push('Eintrag fehlt: ' + k); continue; }
+        b.click();
+        if (vfStreckePopupOffen()) f.push(k + ': Popup bleibt offen');
+        if (localStorage.getItem(VF_STRECKE_STORE) !== k) f.push(k + ': nicht gespeichert');
+        if (zeile().querySelector('b').textContent.indexOf(t(VF_FREIE[k].name)) < 0) f.push(k + ': Zeile zeigt ' + zeile().querySelector('b').textContent);
+      }
+      zeile().querySelector('b').click();
+      pop.querySelector('button[data-strecke=""]').click();
+      if (vfFreiWahl() !== '') f.push('Editor-Strecke nicht gewaehlt');
+      // Pfeile blaettern weiter
+      zeile().querySelector('[data-d="1"]').click();
+      if (vfFreiWahl() === '') f.push('Pfeil blaettert nicht');
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+      garAufAuto = merk.auf; garVirtuellAuf = merk.virt; garKameraAuf = merk.kam;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Popup mit ' + (Object.keys(VF_FREIE).length + 1) + ' Strecken, Auswahl, Schliessen' };
+  });
