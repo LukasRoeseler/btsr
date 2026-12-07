@@ -162,11 +162,12 @@
   }
   // v1.7.140 BESTELLT: Startseite zeigt, ob Rundenzeiten online gespeichert werden; ein Tipp fuehrt zu Optionen > Online.
   function skHomeZeichnen() {
-    const tx = $('home-online-text');
-    if (!tx) return;
-    tx.textContent = skSyncAn() ? t('Rundenzeiten werden online gespeichert') : t('Rundenzeiten werden nicht online gespeichert');
+    // v1.8.13 BESTELLT: "Zeiten-Knopf ... als Symbol, gruen wenn online gespeichert, sonst grau": nur Symbol, der Satz steht im Titel.
     const b = $('home-online');
-    if (b) b.classList.toggle('an', skSyncAn());
+    if (!b) return;
+    const satz = skSyncAn() ? t('Rundenzeiten werden online gespeichert') : t('Rundenzeiten werden nicht online gespeichert');
+    b.title = satz; b.setAttribute('aria-label', satz);
+    b.classList.toggle('an', skSyncAn());
   }
 
   // ---- Aufzeichnen im Rennen (nur Felder fuellen) ----
