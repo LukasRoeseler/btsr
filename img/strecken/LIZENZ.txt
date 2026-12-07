@@ -12,3 +12,12 @@ by SidewalkNZ (https://sketchfab.com/SidewalkNZ) licensed under CC-BY-4.0 (http:
 Changes: from the 3D model only the centre line, the road width and the pit lane position of the racing surface were
 extracted (tools/strecken/hockenheim_*.py), smoothed, resampled, scaled to slot-car size and stored as points in
 hockenheim.json. The model itself and its textures are not part of OmegaSim.
+
+Circuit Zolder (img/strecken/zolder.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, made available under the Open Database
+License (ODbL, https://opendatacommons.org/licenses/odbl/1-0/); see https://www.openstreetmap.org/copyright.
+Changes (derived database): from the OSM ways highway=raceway of Circuit Zolder (Belgium) only the course was taken,
+chained into one closed loop, smoothed, resampled, scaled to slot-car size (1 m = 1.845 units) and stored as points in
+zolder.json; the track width, the start/finish line and the pit bay are estimates (OSM has no widths).
+Script: tools/strecken/zolder_build_json.py. Buildings and scenery are not part of OmegaSim.
