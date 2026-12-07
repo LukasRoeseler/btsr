@@ -6701,6 +6701,7 @@
       // v1.4.54: setupVerbrauch = Motorkennfeld aus dem Setup (98i-setup.js), sonst 1.
       // v1.5: Karriere-Upgrade Spritverbrauch (98l-karriere.js), ausserhalb der Karriere 1.
       fuel = Math.max(0, fuel - Math.abs(throttle) * dt * fuelDrainPerSec * zevVerbrauch[1] * (physEngine.state.setupVerbrauch || 1)
+        * (typeof vfSpritFaktor === 'function' ? vfSpritFaktor() : 1)   // v1.8.78: Tankverbrauch der virtuellen Garage (ausserhalb 1)
         * (typeof karriereUpgrade === 'function' ? karriereUpgrade('sprit') : 1)
         // v1.6.58 BESTELLT: im virtuellen Drift (X ist die Handbremse, kein Boxenstopp) kein Spritverbrauch.
         * (typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit() ? 0 : 1));
@@ -6739,7 +6740,8 @@
       // dieselbe Sache - und ungleiche Regeln waeren schlimmer als keine, das ist die
       // Zusage, unter der dieser Modus gebaut ist.
       z.tank.stand = Math.max(0, z.tank.stand
-                                   - Math.abs(throttle) * dt * fuelDrainPerSec * zevVerbrauch[z.nr] * (z.motor.state.setupVerbrauch || 1));
+                                   - Math.abs(throttle) * dt * fuelDrainPerSec * zevVerbrauch[z.nr] * (z.motor.state.setupVerbrauch || 1)
+                                   * (typeof vfSpritFaktor === 'function' ? vfSpritFaktor() : 1));   // v1.8.78
       // Flankengetriggert, wie bei Auto 1: ohne das brummte es in jedem 45-ms-Takt neu.
       if (vorher > 0 && z.tank.stand <= 0) {
         padRumble(0.2, 0.12, 160, 'meldung', z.nr);
@@ -6933,7 +6935,7 @@
     return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
 
-  function fuelSimOn() { return fuelDrainPerSec > 0; }
+  function fuelSimOn() { return fuelDrainPerSec > 0 && (typeof vfSpritFaktor !== 'function' || vfSpritFaktor() > 0); }   // v1.8.78: virtuell mit Tankverbrauch Aus: wie Regler 0
   function tyreSimOn() { return physEngine.config.tyreEffect > 0; }
 
   // ====================================================================================

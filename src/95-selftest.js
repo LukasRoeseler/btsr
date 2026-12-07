@@ -36869,3 +36869,240 @@
       return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
     } finally { VF.frei = frei0; }
   });
+
+  // ===== v1.8.78: Flugzeug-Crashtoene wie beim Heli, Tankverbrauch in der virtuellen Garage, Reihenfolge der Autoliste =====
+  stAdd('Virtuell v1.8.78: Flugzeug-Crash, Wrackteile und Bodenstoesse nutzen den Heli-Crashklang (keine Piepser), Staerke nach Tempo', async () => {
+    const f = [], mass = [];
+    const schluessel = ['hubWrack', 'modell', 'flug', 'gl', 'aktiv', 'x', 'y', 'z', 'h', 'rauch', 'pts', 'nrm', 'hubschrauber', 'flieger', 'flaeche', 'hubTasten', 'flugRaum', 'pitch', 'roll', 'ruder', 'flugCrashTon'];
+    const merk = {}; schluessel.forEach((k) => { merk[k] = VF[k]; });
+    const merkTon = soundEnabled, merkAc = audioCtx, merkGyro = vfHubGyro, merkPt = playTone;
+    const orig = { init: vfHubTon.init, crash: vfHubTon.crash, aufprall: vfHubTon.aufprall };
+    const rec = []; let blips = 0;
+    try {
+      // 1. Die echte Klangerzeugung mit einem Attrappen-Audiokontext: Rausch-Stoss + tiefer Stoss, Laenge waechst mit der Staerke, nie unter 0,12 s.
+      const Attr = () => {
+        const log = [];
+        const par = (n) => ({ setValueAtTime(v, t) { log.push([n, 'set', v, t]); }, exponentialRampToValueAtTime(v, t) { log.push([n, 'ramp', v, t]); }, value: 0 });
+        const knoten = (art) => ({ art, connect(x) { return x; }, start() { log.push([art, 'start']); }, stop(t) { log.push([art, 'stop', t]); }, gain: par(art + '.gain'), frequency: par(art + '.freq'), type: '', buffer: null });
+        return { state: 'running', currentTime: 5, sampleRate: 8000, destination: {}, log,
+          createBuffer(c, n) { return { getChannelData() { return new Float32Array(n); } }; },
+          createBufferSource() { return knoten('rausch'); }, createBiquadFilter() { return knoten('filter'); }, createGain() { return knoten('gain'); }, createOscillator() { return knoten('osz'); } };
+      };
+      const dauer = (st) => {
+        const T = Object.assign({}, vfHubTon, { ctx: Attr(), crashBuf: null, aufprallAt: -9 });
+        const ok = T.aufprall(st, 'dumpf');
+        const rampen = T.ctx.log.filter((l) => l[1] === 'ramp' && l[0] === 'gain.gain').map((l) => l[3]);
+        const ende = rampen.length ? Math.max(...rampen) - 5 : 0;
+        const rausch = T.ctx.log.filter((l) => l[0] === 'rausch' && l[1] === 'start').length, osz = T.ctx.log.filter((l) => l[0] === 'osz' && l[1] === 'start').length;
+        const zweit = T.aufprall(st, 'dumpf');   // gleich danach: Mindestpause
+        return { ok, ende, rausch, osz, zweit };
+      };
+      const lei = dauer(0.15), stark = dauer(1.2);
+      if (!lei.ok || !stark.ok) f.push('aufprall spielt nicht');
+      if (lei.rausch < 1 || lei.osz < 1) f.push('Stoss ohne Rauschen/Sinus: ' + lei.rausch + '/' + lei.osz);
+      if (!(lei.ende >= 0.12)) f.push('leichter Stoss kuerzer als 0,12 s: ' + lei.ende.toFixed(3));
+      if (!(stark.ende > lei.ende + 0.15)) f.push('starker Stoss nicht laenger: ' + stark.ende.toFixed(2) + ' gegen ' + lei.ende.toFixed(2));
+      if (lei.zweit || stark.zweit) f.push('keine Mindestpause');
+      mass.push('Stoss ' + lei.ende.toFixed(2) + ' s leicht, ' + stark.ende.toFixed(2) + ' s stark');
+      if (String(vfHubTon.crash).indexOf('rausch') < 0) f.push('Heli-Crash veraendert');
+      // 2. Die Aufrufe: Hooks mit Attrappen ersetzen und mitschreiben.
+      soundEnabled = true; audioCtx = audioCtx || {};
+      vfHubTon.init = () => {}; vfHubTon.crash = (s) => { rec.push(['crash', s]); };
+      vfHubTon.aufprall = (s, a) => { rec.push(['auf', s, a]); return true; };
+      playTone = () => { blips++; };
+      vfHubGyro = () => true;
+      const raumLos = [{ x: 0, y: 0, heading: 0 }];
+      Object.assign(VF, { hubschrauber: true, flieger: true, x: 0, y: 0, z: 0, h: 0, flug: null, pitch: 0, roll: 0, hubTasten: {}, modell: null, pts: raumLos, flugRaum: { pts: raumLos, K: null }, hubWrack: null });
+      const luft = (z, v) => { VF.x = 0; VF.y = 0; VF.h = 0; VF.hubWrack = null; VF.flug = vfFlugStart(); vfFlugBodenLage(VF.flug, 0.05); VF.flug.boden = false; VF.z = z; VF.flug.v = v; VF.flug.gasHalt = 0; VF.hubTasten = {}; };
+      const crashSt = (z, v, vorbereiten) => { rec.length = 0; luft(z, v); if (vorbereiten) vorbereiten(); vfFlugPhysik(1 / 60); return { c: rec.find((r) => r[0] === 'crash'), crash: VF.flug.crash > 0 }; };
+      // 2a. harte Landung (Fahrwerk abgerissen): Crash-Klang, stark bei hohem Tempo, schwaecher bei kleinem Tempo
+      const schnell = crashSt(vfFlugBodenZ(0.05) + 0.3, [0, -45, -50]);
+      if (!schnell.crash || !schnell.c) f.push('harte Landung: kein Crash-Klang');
+      // langsam: Kopfstand am Boden mit 5 E/s (Propeller schlaegt auf)
+      rec.length = 0; luft(0, [0, 0, -5]); VF.flug.boden = true; vfFlugBodenLage(VF.flug, -0.4); VF.flug.v = [0, 0, -5]; vfFlugPhysik(1 / 60);
+      const lang = { crash: VF.flug.crash > 0, c: rec.find((r) => r[0] === 'crash') };
+      if (!lang.crash || !lang.c) f.push('langsamer Aufschlag: kein Crash-Klang');
+      else if (!(schnell.c && schnell.c[1] > lang.c[1])) f.push('Staerke folgt dem Tempo nicht: ' + (schnell.c && schnell.c[1]) + ' / ' + lang.c[1]);
+      if (schnell.c && !(schnell.c[1] >= 1.2 && schnell.c[1] <= 1.4)) f.push('schneller Crash Staerke ' + schnell.c[1]);
+      if (lang.c && !(lang.c[1] >= 0.6 && lang.c[1] < 1)) f.push('langsamer Crash Staerke ' + lang.c[1]);
+      mass.push('Crash-Staerke ' + (lang.c && lang.c[1].toFixed(2)) + ' bis ' + (schnell.c && schnell.c[1].toFixed(2)));
+      // 2b. Flaechenspitze, Kopfstand (Propeller schlaegt auf)
+      const spitze = crashSt(vfFlugBodenZ(0) + 1, [0, 0, -50], () => { VF.flug.U = [Math.sin(0.8), Math.cos(0.8), 0]; VF.flug.F = [0, 0, -1]; vfFlugOrtho(VF.flug); });
+      if (!spitze.crash || !spitze.c) f.push('Flaechenspitze ohne Crash-Klang');
+      rec.length = 0; VF.hubWrack = null; VF.flug = vfFlugStart(); VF.flug.v = [0, 0, -30]; vfFlugBodenLage(VF.flug, -0.4); vfFlugPhysik(1 / 60);
+      if (!(VF.flug.crash > 0) || !rec.some((r) => r[0] === 'crash')) f.push('Kopfstand/Propeller ohne Crash-Klang');
+      // 2c. Huepfer: Bodenstoss hoerbar, staerker als eine weiche Landung
+      rec.length = 0; luft(vfFlugBodenZ(0.05) + 0.2, [0, -16, -55]); vfFlugPhysik(1 / 60);
+      const hu = rec.find((r) => r[0] === 'auf');
+      rec.length = 0; luft(vfFlugBodenZ(0.05) + 0.2, [0, -4, -50]); for (let i = 0; i < 12; i++) vfFlugPhysik(1 / 60);
+      const weich = rec.find((r) => r[0] === 'auf');
+      if (!hu) f.push('Huepfer ohne Bodenstoss-Ton');
+      else if (weich && !(hu[1] > weich[1])) f.push('Huepfer nicht lauter als die weiche Landung');
+      mass.push('Huepfer ' + (hu && hu[1].toFixed(2)) + ', weich ' + (weich ? weich[1].toFixed(2) : 'leise'));
+      // 2d. Wrack: Teile poltern mit dem Stoss-Klang, keine 50-ms-Rechtecke
+      const meta = await (await fetch('img/autos/rcflug/auto.json', { cache: 'no-store' })).json();
+      const bin = await (await fetch('img/autos/rcflug/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (!gl) mass.push('kein WebGL: Wrack-Stoesse nicht pruefbar');
+      else {
+        const M = vfModellBauen(gl, { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) });
+        Object.assign(VF, { gl, aktiv: true, modell: M, hubschrauber: true, flieger: true, x: 0, y: 0, h: 0, rauch: [], pts: null, nrm: null, flaeche: null, hubTasten: {} });
+        VF.flug = vfFlugStart(); vfFlugBodenLage(VF.flug, 0.05); VF.flug.boden = false; VF.z = 25; VF.flug.v = [10, -15, -50]; VF.flug.rpm = 0.6;
+        rec.length = 0; blips = 0;
+        vfFlugCrash('Test');
+        for (let i = 0; i < 60 * 3.8 && VF.hubWrack; i++) vfHubWrackSchritt(1 / 60);
+        const stoesse = rec.filter((r) => r[0] === 'auf');
+        if (!rec.some((r) => r[0] === 'crash')) f.push('Wrack-Crash ohne Crash-Klang');
+        if (stoesse.length < 4) f.push('nur ' + stoesse.length + ' Wrack-Stoesse mit Klang');
+        if (blips) f.push(blips + ' Piepser (playTone) im Flugzeug-Wrack');
+        if (stoesse.some((r) => !(r[1] > 0 && r[1] <= 1.2))) f.push('Staerke ausserhalb 0..1,2');
+        if (!stoesse.some((r) => r[2] === 'metall') || !stoesse.some((r) => r[2] === 'dumpf')) f.push('nur eine Klangart (Metall/dumpf) im Wrack');
+        mass.push(stoesse.length + ' Wrack-Stoesse, 0 Piepser');
+      }
+      // 3. Der Heli-Pfad bleibt, wie er war.
+      if (String(vfHubWrackSchritt).indexOf("playTone(140 + Math.random() * 260, 0.05, 'square'") < 0) f.push('Heli-Wrack-Klappern veraendert');
+      if (String(vfHubCrash).indexOf('vfHubTon.crash(1)') < 0) f.push('Heli-Crash veraendert');
+    } catch (e) { f.push('Fehler: ' + String(e && e.stack || e).slice(0, 250)); } finally {
+      vfHubTon.init = orig.init; vfHubTon.crash = orig.crash; vfHubTon.aufprall = orig.aufprall;
+      soundEnabled = merkTon; audioCtx = merkAc; vfHubGyro = merkGyro; playTone = merkPt;
+      try { if (VF.hubWrack) VF.hubWrack = null; } catch (e) { /* egal */ }
+      Object.assign(VF, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  stAdd('Virtuell v1.8.78: Tankverbrauch in der Garage (Aus/0,5x/1x/2x), Vorgabe 1x, gespeichert, wirkt nur virtuell, Zolder haelt mehrere Runden', async () => {
+    const f = [], mass = [];
+    const lies = () => { try { return localStorage.getItem(VF_SPRIT_STORE); } catch (e) { return null; } };
+    const merkS = lies(), merkVF = { aktiv: VF.aktiv, pts: VF.pts, sprLen: VF.sprLen };
+    const zj = await (await fetch('img/strecken/zolder.json', { cache: 'no-store' })).json();
+    const hj = await (await fetch('img/strecken/hockenheim.json', { cache: 'no-store' })).json();
+    return zevTestUmgebung((u) => {
+      try {
+        // Stufen und Vorgabe
+        if (VF_SPRIT_STUFEN.map((x) => x.f).join() !== '0,0.5,1,2') f.push('Stufen ' + VF_SPRIT_STUFEN.map((x) => x.f).join());
+        localStorage.removeItem(VF_SPRIT_STORE);
+        if (vfSpritStufe().f !== 1) f.push('Vorgabe nicht 1x');
+        localStorage.setItem(VF_SPRIT_STORE, 'unsinn');
+        if (vfSpritStufe().f !== 1) f.push('Unsinn faellt nicht auf 1x');
+        // Garage: Zeile mit WIP und Erklaerung, Pfeile schalten durch und speichern
+        localStorage.setItem(VF_SPRIT_STORE, 'eins');
+        vfGarageSeite();
+        const zeile = () => { const g = $('vg-optionen'); return g && g.querySelector('[data-feld="sprit"]'); };
+        const z = zeile();
+        if (!z) f.push('keine Tankverbrauch-Zeile in der Garage');
+        else {
+          if (!z.querySelector('.opt-label .wip-tag') || !z.querySelector('.opt-label small')) f.push('Zeile ohne WIP/Erklaerung in .opt-label');
+          if (vfZeileTitel(z) !== t('Tankverbrauch')) f.push('Titel ' + vfZeileTitel(z));
+          zeile().querySelector('[data-d="1"]').click();
+          if (lies() !== 'zwei') f.push('rechts speichert nicht 2x: ' + lies());
+          zeile().querySelector('[data-d="1"]').click();
+          if (lies() !== 'aus') f.push('weiter rechts: ' + lies());
+          zeile().querySelector('[data-d="-1"]').click();
+          zeile().querySelector('[data-d="-1"]').click();
+          if (lies() !== 'eins') f.push('zweimal links: ' + lies());
+        }
+        for (const W of [I18N_EN, I18N_ES]) {
+          if (!W['Tankverbrauch']) f.push('Uebersetzung Tankverbrauch fehlt');
+          if (!Object.keys(W).some((k) => k.indexOf('Wie schnell der Tank in der virtuellen Fahrt') === 0)) f.push('Erklaerung ohne Uebersetzung');
+        }
+        // Zolder: Laenge und Runden je Tank (Runde 101 s bei Mittelgas 0,8: 4 km mit rund 140 km/h)
+        const zpts = zj.pts.map((p) => ({ x: p[0], y: p[1] }));
+        fuelDrainPerSec = 1;
+        const runden = (stufe) => {
+          localStorage.setItem(VF_SPRIT_STORE, stufe);
+          Object.assign(VF, { aktiv: true, pts: zpts, sprLen: null });
+          fuel = 100; fuelLastTickTime = u.T; let sek = 0;
+          while (fuel > 0.001 && sek < 20000) { u.T += 400; fuelTankTick(0.8, 1); sek += 0.4; }
+          return sek / 101;
+        };
+        VF.pts = zpts; VF.sprLen = null;
+        const L = vfBahnLaengeE();
+        if (!(L > 7000 && L < 7700)) f.push('Zolder Laenge ' + L.toFixed(0) + ' E');
+        const r1 = runden('eins'), r05 = runden('halb'), r2 = runden('zwei');
+        if (!(r1 >= 5)) f.push('1x auf Zolder nur ' + r1.toFixed(1) + ' Runden');
+        if (!(r1 < 30)) f.push('1x auf Zolder unbegrenzt: ' + r1.toFixed(1));
+        if (!(r05 > r1 * 1.8 && r05 < r1 * 2.2)) f.push('0,5x verdoppelt nicht: ' + r05.toFixed(1));
+        if (!(r2 > r1 * 0.45 && r2 < r1 * 0.55)) f.push('2x halbiert nicht: ' + r2.toFixed(1));
+        // Hockenheim ebenfalls (Rundenzeit aus Laenge bei 140 km/h Mittel, Mittelgas 0,8)
+        Object.assign(VF, { pts: hj.pts.map((p) => ({ x: p[0], y: p[1] })), sprLen: null });
+        localStorage.setItem(VF_SPRIT_STORE, 'eins');
+        const fh = vfSpritFaktor(), Lh = vfBahnLaengeE();
+        if (!(Lh > 7000)) f.push('Hockenheim Laenge ' + Lh.toFixed(0));
+        const rundenH = 100 / ((Lh / VF_EINHEITEN_JE_M / 38.9) * 0.8 * fh);
+        if (!(rundenH >= 5)) f.push('Hockenheim 1x nur ' + rundenH.toFixed(1) + ' Runden');
+        mass.push('Zolder ' + L.toFixed(0) + ' E: 0,5x ' + r05.toFixed(1) + ' / 1x ' + r1.toFixed(1) + ' / 2x ' + r2.toFixed(1) + ' Runden je Tank, Hockenheim 1x ' + rundenH.toFixed(1));
+        // Aus: der Tank bleibt voll, Tanken im Pit nicht angeboten
+        localStorage.setItem(VF_SPRIT_STORE, 'aus'); Object.assign(VF, { aktiv: true, sprLen: null, pts: zpts });
+        fuel = 100; fuelLastTickTime = u.T; for (let i = 0; i < 200; i++) { u.T += 400; fuelTankTick(1, 1); }
+        if (fuel !== 100) f.push('Aus: Tank sinkt auf ' + fuel.toFixed(1));
+        if (fuelSimOn()) f.push('Aus: fuelSimOn() wahr');
+        // Echtes Fahren unveraendert: ohne virtuelle Fahrt gilt nur der Regler (1 % je s bei Vollgas), egal welche Stufe
+        localStorage.setItem(VF_SPRIT_STORE, 'zwei'); VF.aktiv = false;
+        if (vfSpritFaktor() !== 1) f.push('echtes Fahren: Faktor ' + vfSpritFaktor());
+        fuel = 100; fuelLastTickTime = u.T; u.T += 500; fuelTankTick(1, 1);   // ein Takt ist auf 0,5 s begrenzt
+        if (Math.abs((100 - fuel) - 0.5) > 1e-6) f.push('echtes Fahren: ' + (100 - fuel).toFixed(4) + ' % in 0,5 s');
+        if (!fuelSimOn()) f.push('echtes Fahren: fuelSimOn() falsch');
+        // Kurze Bahn: kein Streckenfaktor (alter Wert)
+        VF.aktiv = true; localStorage.setItem(VF_SPRIT_STORE, 'eins');
+        VF.pts = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 200 }, { x: 0, y: 200 }]; VF.sprLen = null;
+        if (vfSpritFaktor() !== 1) f.push('kurze Bahn Faktor ' + vfSpritFaktor());
+        // Auch Spieler 2 (tankTickVon) und die NPCs lesen den Faktor
+        if (String(tankTickVon).indexOf('vfSpritFaktor') < 0 || String(fuelTankTick).indexOf('vfSpritFaktor') < 0) f.push('Tankticks lesen den Faktor nicht');
+        if (String(vfNpcBoxWeg).indexOf('vfSpritFaktor') < 0 || String(vfNpcSpritAn).indexOf('vfSpritFaktor') < 0) f.push('NPC-Verbrauch ohne Faktor');
+      } catch (e) { f.push('Fehler: ' + String(e && e.stack || e).slice(0, 250)); } finally {
+        try { if (merkS === null) localStorage.removeItem(VF_SPRIT_STORE); else localStorage.setItem(VF_SPRIT_STORE, merkS); } catch (e) { /* egal */ }
+        Object.assign(VF, merkVF);
+        try { vfGarageSeite(); } catch (e) { /* egal */ }
+      }
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+    });
+  });
+  stAdd('Virtuell v1.8.78: Autoliste - GT3, dann Formel, dann Gnen54, dann Speed Dreams, Flugzeug und Heli am Ende, gespeicherte Wahl bleibt gueltig', () => {
+    const f = [];
+    const rm = $('race-mode'), merkRm = rm ? rm.value : null;
+    const merkA = localStorage.getItem(VF_AUTO_STORE);
+    try {
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle'];
+      rm.value = 'race';
+      const L = vfAutoListe().map((a) => a.v);
+      if (L.slice(0, 9).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 9).join());
+      const sd = L.slice(9);
+      if (!sd.length || sd.some((id) => !/Speed Dreams/.test(vfAutoName(id)))) f.push('hinter Gnen54 nicht nur Speed Dreams: ' + sd.join());
+      if (sd[0] !== 'v5r') f.push('Speed Dreams beginnt mit ' + sd[0]);
+      if (new Set(L).size !== L.length) f.push('doppelte Autos');
+      if (L.indexOf('hubschrauber') >= 0 || L.indexOf(VF_FLUGZEUG) >= 0) f.push('Heli/Flugzeug ausserhalb des Trainings');
+      // Training: Heli und Flugzeug ganz am Ende, in dieser Reihenfolge, alle anderen unveraendert davor
+      rm.value = 'practice';
+      const T = vfAutoListe().map((a) => a.v);
+      if (T.slice(-2).join() !== 'hubschrauber,' + VF_FLUGZEUG) f.push('Ende im Training: ' + T.slice(-2).join());
+      if (T.slice(0, -2).join() !== L.join()) f.push('Training: restliche Autos verschoben');
+      // Gespeicherte Wahl gilt weiter (per Id), auch ohne Wahl und bei unbekanntem Wert
+      for (const id of ['v5r', 'gt3', 'p992gt3r', 'formel26', 'saxxon', 'hubschrauber', VF_FLUGZEUG]) {
+        localStorage.setItem(VF_AUTO_STORE, id);
+        if (vfAutoWahl() !== id) f.push('gespeicherte Wahl ' + id + ' -> ' + vfAutoWahl());
+      }
+      rm.value = 'race';
+      localStorage.setItem(VF_AUTO_STORE, VF_FLUGZEUG);
+      if (vfAutoWahl() !== 'v5r') f.push('Flugzeug ausserhalb des Trainings faellt nicht auf v5r');
+      localStorage.removeItem(VF_AUTO_STORE);
+      if (!L.includes(vfAutoWahl())) f.push('Vorgabe nicht in der Liste');
+      localStorage.setItem(VF_AUTO_STORE, 'gibtsnicht');
+      if (!L.includes(vfAutoWahl())) f.push('Unsinn nicht aufgeloest');
+      // Garage und Popup zeigen dieselbe Reihenfolge
+      rm.value = 'practice';
+      vfGarageSeite();
+      const thumb = $('vg-vorschau') && $('vg-vorschau').querySelector('[data-vf-auto-wahl]');
+      if (thumb) {
+        thumb.click();
+        const pop = $('vf-auto-popup');
+        const ids = pop ? [...pop.querySelectorAll('button.vf-gk[data-auto]')].map((b) => b.dataset.auto) : [];
+        if (ids.join() !== T.join()) f.push('Popup-Reihenfolge ' + ids.slice(0, 5).join() + ' ...');
+        try { vfAutoPopupZu(); } catch (e) { /* egal */ }
+      } else f.push('kein Vorschau-Knopf fuer das Popup');
+    } catch (e) { f.push('Fehler: ' + String(e && e.stack || e).slice(0, 250)); } finally {
+      try { if (merkA === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkA); } catch (e) { /* egal */ }
+      if (rm && merkRm !== null) rm.value = merkRm;
+      try { vfGarageSeite(); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '3 GT3/DTM, Formel, 5 Gnen54, Speed Dreams ab v5r, Heli und Flugzeug am Ende (Training); Wahl per Id gueltig; Popup gleich' };
+  });

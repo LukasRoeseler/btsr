@@ -3359,10 +3359,35 @@
   // nicht in der Liste, und eine gespeicherte Wahl faehrt dort als Vulture (vfAutoWahl) - gespeichert bleibt sie.
   function vfHeliErlaubt() { const rm = typeof $ === 'function' ? $('race-mode') : null; return !!(rm && rm.value === 'practice'); }
   function vfAutoListe() {
-    // v1.6.27 (Issue #15): der RC Stunt Copter zuoberst - er wird nicht gefahren, sondern geflogen.
-    // v1.7.132: das RC Flugzeug gleich danach, ebenfalls nur im Training.
-    return (vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
-      { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []).concat([
+    // v1.8.78 BESTELLT: "autos neu sortieren: flugzeug heli am ende; gt3 am anfang, dann f1, dann gen54 danach, dann die speeddreams".
+    // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
+    // der RC Stunt Copter und das RC Flugzeug. Die Vorgabe vfAutoWahl() ist weiter 'v5r' (per Id, nicht per Index).
+    return [
+            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
+            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
+            // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
+            // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
+            // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
+            // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
+            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
+            // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
+            // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
+            { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
+            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
+            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
+            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
+            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
+            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
+            // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
+            // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
+            { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
+            // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
+            // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
+            { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -3385,32 +3410,10 @@
             { v: 'kongei', name: 'Kongei KK8S (Koenigsegg CC8S, Speed Dreams)' },
             { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
             { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
-            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' },
-            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
-            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
-            // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
-            // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
-            { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
-            // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
-            // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
-            // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
-            // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
-            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
-            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
-            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
-            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
-            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
-            // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
-            // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
-            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
-            // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
-            // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
-            { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') }]);
+            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }]
+      // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
+      .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []);
   }
   function vfAutoName(id) { const a = vfAutoListe().find((x) => x.v === id); return a ? a.name : id; }
   // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke oder die gebaute Bahn).
@@ -3971,9 +3974,43 @@
   //     mit Tempolimit raus und erst zurueck auf die eigene Spur, wenn sie frei ist (vfNpcVerkehrPlanen).
   //   - Kein Speicher je Schritt: der Zustand steht in npc.box (einmal je Fahrt angelegt), die Orte je Spur in npc.box.geo.
   const VF_NPC_BOX_STORE = 'omegasim-vf-npc-box';
+  // v1.8.78 BESTELLT: "in der virtuellen garage bitte tankverbrauch einstellen lassen, sonst hält er in zolder nichtmal eine runde".
+  // Tankverbrauch der virtuellen Fahrt: Aus / 0,5x / 1x / 2x. Der echte Regler (setting-fuel-drain, % je Sekunde bei Vollgas)
+  // gilt fuer das echte Fahren unveraendert; in der virtuellen Fahrt (VF.aktiv) multipliziert vfSpritFaktor() ihn mit der
+  // Stufe und mit einem Streckenfaktor: der Regler ist auf kurze Carrera-Bahnen mit Runden von wenigen Sekunden gedacht,
+  // Zolder oder Hockenheim brauchen rund 100 s je Runde und leerten den Tank in einer Runde. Darum gilt der Verbrauch bis
+  // VF_SPRIT_REF_E Zeicheneinheiten Rundenlaenge (rund 645 m) unveraendert und sinkt darueber im Verhaeltnis der Laenge
+  // (Tank je Runde bleibt wie auf der Referenzbahn). Zolder (7340 E): Faktor 0,16, rund 8 Runden je Tank bei 1x.
+  const VF_SPRIT_STORE = 'omegasim-vf-sprit';
+  const VF_SPRIT_REF_E = 1200, VF_SPRIT_MIN = 0.04;
+  const VF_SPRIT_STUFEN = [{ id: 'aus', f: 0, name: 'Aus' }, { id: 'halb', f: 0.5, name: '0,5x' }, { id: 'eins', f: 1, name: '1x' }, { id: 'zwei', f: 2, name: '2x' }];
+  function vfSpritStufe() {
+    try { const v = localStorage.getItem(VF_SPRIT_STORE); const s = VF_SPRIT_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
+    return VF_SPRIT_STUFEN[2];   // Vorgabe 1x
+  }
+  // Laenge der gefahrenen Mittellinie in Zeicheneinheiten (je VF.pts einmal gerechnet).
+  function vfBahnLaengeE() {
+    const P = VF.pts;
+    if (!P || P.length < 3) return 0;
+    if (VF.sprLen && VF.sprLen.pts === P) return VF.sprLen.L;
+    let L = 0;
+    for (let i = 1; i < P.length; i++) L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
+    L += Math.hypot(P[0].x - P[P.length - 1].x, P[0].y - P[P.length - 1].y);
+    VF.sprLen = { pts: P, L };
+    return L;
+  }
+  function vfSpritStreckenFaktor() {
+    const L = vfBahnLaengeE();
+    return L > VF_SPRIT_REF_E ? Math.max(VF_SPRIT_MIN, VF_SPRIT_REF_E / L) : 1;
+  }
+  // Faktor auf den echten Verbrauchsregler: 1 ausserhalb der virtuellen Fahrt (echtes Fahren, BLE, unveraendert).
+  function vfSpritFaktor() {
+    if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
+    return vfSpritStufe().f * vfSpritStreckenFaktor();
+  }
   const VF_NPC_BOX = { reifenMax: 0.7, reifenNaechste: 0.9, reserve: 0.35, ziel: 0.15, spiel: 0.85, rand: 0.6, langsam: 0.12 };
   function vfNpcBoxAn() { try { return localStorage.getItem(VF_NPC_BOX_STORE) !== 'aus'; } catch (e) { return true; } }
-  function vfNpcSpritAn() { return fuelDrainPerSec > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
+  function vfNpcSpritAn() { return fuelDrainPerSec > 0 && vfSpritFaktor() > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
   function vfNpcReifenAn() { return VF.npcVerschleiss > 0 && tyreSimOn(); }
   // Einmal je Fahrt (vfNpcStarten): Schalter, Verschleissrate der Mischung des Spielers, Starttank wie der Spieler.
   function vfNpcBoxRennen() {
@@ -4137,7 +4174,7 @@
   function vfNpcBoxWeg(npc, X, G, e, d, h, gas) {
     const ph = X.phase;
     if (ph !== 'stand') {
-      if (vfNpcSpritAn()) npc.tank = Math.max(0, npc.tank - Math.abs(gas) * h * fuelDrainPerSec);
+      if (vfNpcSpritAn()) npc.tank = Math.max(0, npc.tank - Math.abs(gas) * h * fuelDrainPerSec * vfSpritFaktor());   // v1.8.78: wie der Spieler
       if (vfNpcReifenAn()) {
         const v = Math.max(0, e.state.speedKmh || 0), top = e.config.topSpeedKmh || 4;
         const arbeit = Math.min(1, (Math.min(1, Math.abs(npc.ay || 0) / vfNpcQuerMax()) + Math.abs(e.state.longUse || 0)) * v / top);
@@ -6585,6 +6622,33 @@
         setTimeout(() => this.ton(310, 140, 0.10, 'triangle', 0.15 * amp), 140);
       } catch (e) { /* egal */ }
     },
+    // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": ein einzelner Aufprall (Wrackteil, Landestoss) mit
+    // denselben Bausteinen wie crash() - Rausch-Stoss (Tiefpass faellt), tiefer Sinus-Stoss, bei Metall ein Klang -, aber
+    // skaliert: staerke 0..1,4 bestimmt Laenge (0,12 bis 0,5 s), Lautstaerke und Tiefe. Nie ein kurzer Piepser: auch der
+    // leichteste Stoss hat Rauschen und mindestens 0,12 s Abklang. Die Teile des Wracks rufen es oft, darum zaehlt eine
+    // Mindestpause (VF_AUFPRALL_PAUSE) und eine Obergrenze gleichzeitiger Stoesse.
+    aufprall(staerke, art) {
+      if (!this.ctx || this.ctx.state !== 'running') return false;
+      const now = this.ctx.currentTime;
+      if (now - (this.aufprallAt || -9) < VF_AUFPRALL_PAUSE) return false;
+      this.aufprallAt = now;
+      try {
+        const st = Math.min(1.4, Math.max(0.15, staerke || 0.5)), dur = 0.12 + 0.38 * Math.min(1, st);
+        if (!this.crashBuf) this.crashBuf = this.rausch(0.6, true);
+        const src = this.ctx.createBufferSource(); src.buffer = this.crashBuf;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(art === 'metall' ? 2400 : 1300, now);
+        lp.frequency.exponentialRampToValueAtTime(220, now + dur);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.6 * st, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(lp).connect(g).connect(this.ctx.destination); src.start(now, Math.random() * 0.1);
+        src.stop(now + dur + 0.02);
+        this.ton(95 + 40 / (0.5 + st), 30, 0.14 + 0.2 * Math.min(1, st), 'sine', 0.46 * st);
+        if (art === 'metall') this.ton(380 + Math.random() * 120, 170, 0.09 + 0.05 * st, 'triangle', 0.13 * st);
+        return true;
+      } catch (e) { return false; }
+    },
     ausblenden() {
       if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
@@ -6594,6 +6658,12 @@
       this.airGain.gain.setTargetAtTime(0.0001, now, 0.07);
     }
   };
+  const VF_AUFPRALL_PAUSE = 0.08;   // v1.8.78: Mindestpause zwischen zwei Wrack-Stoessen (s)
+  // v1.8.78: Der Ton eines Flugzeug-Stosses ueber den Heli-Klang (vfHubTon): staerke 0..1,4, art 'metall' oder 'dumpf'.
+  // Ohne Ton oder ohne Audio nichts. Liefert true, wenn ein Stoss gespielt wurde.
+  function vfFlugAufprallTon(staerke, art) {
+    try { if (!soundEnabled || !audioCtx) return false; vfHubTon.init(); return !!vfHubTon.aufprall(staerke, art); } catch (e) { return false; }
+  }
   // Crash: Ton, und der Copter wird auf die Bahn zurueckgesetzt (wie das Auto).
   // v1.7.95 BESTELLT: "add a crash animation for the heli, maybe something cool like physics-based breaking as you would expect
   // from a real RC heli". Bei einem harten Aufprall zerlegt sich das Modell (vfHubWrackBauen) in starre Teile: die Rotorblaetter
@@ -6762,7 +6832,16 @@
           T.v = vfV.add(T.v, vfV.mul(tt, jt / T.m)); T.w = vfV.add(T.w, invIW(vfV.mul(rt, jt)));
         }
         // Klappern beim Aufschlag (nicht zu oft je Teil).
-        if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
+        if (W.flug) {
+          // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": Wrackteile des Flugzeugs poltern mit
+          // dem Stoss-Klang des Heli-Crashs (vfHubTon.aufprall), nach Aufprallgeschwindigkeit und Teilart skaliert, statt 50-ms-Piepsern.
+          if (vn < -4 && W.t - T.tonAt > 0.12 && T.art !== 'splitter') {
+            T.tonAt = W.t;
+            const st = Math.min(1.2, -vn / 22) * (T.art === 'rumpf' ? 1 : 0.75);
+            vfFlugAufprallTon(st, T.art === 'rumpf' ? 'dumpf' : 'metall');
+            if (T.art === 'rumpf' && vn < -10) vfHubWrackWolke(T.p[0], T.p[2], 5, true);
+          }
+        } else if (vn < -10 && W.t - T.tonAt > 0.18 && soundEnabled && typeof playTone === 'function' && T.art !== 'splitter') {
           T.tonAt = W.t;
           playTone(140 + Math.random() * 260, 0.05, 'square', Math.min(0.12, 0.02 + -vn * 0.002));
           if (T.art === 'rumpf' || T.art === 'heck') vfHubWrackWolke(T.p[0], T.p[2], 5, true);
@@ -7025,9 +7104,15 @@
     let W = null;
     try { W = VF.aktiv && VF.gl && VF.modell && VF.modell.ecken ? vfFlugWrackBauen() : null; } catch (e) { W = null; log('Flugzeug-Wrack: ' + e.message, 'warn'); }
     if (W) VF.hubWrack = W;
+    // v1.8.78 BESTELLT: "Flugzeugcrashtöne sind blips. Mach solche wie beim Heli": derselbe Crash-Klang wie beim Heli
+    // (vfHubTon.crash: Rausch-Knall, tiefer Stoss, Klaenge), die Staerke folgt dem Tempo beim Aufschlag (0,6 bis 1,4); ein
+    // Propeller- oder Flaechenschlag (Metall) bekommt dazu den Metall-Stoss, damit auch der Kopfstand und die Flaechenspitze
+    // nicht nur ein Piepser sind. Vorher war es ein fester Wert von 0,8 und das Wrack klapperte nur mit 50-ms-Rechtecken.
+    const aufT = Math.hypot(S.v[0], S.v[1], S.v[2]), aufSt = Math.min(1.4, 0.6 + aufT / 60);
+    VF.flugCrashTon = { staerke: aufSt, tempo: aufT, grund: grund || '' };
     S.crash = VF_FLUG.crashS; S.v = [0, 0, 0]; S.gas = 0; S.rpm = 0;
     VF.hubLuft = false;
-    try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(0.8); } } catch (e) { /* ohne Ton */ }
+    try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(aufSt); setTimeout(() => vfFlugAufprallTon(aufSt * 0.7, 'metall'), 90); } } catch (e) { /* ohne Ton */ }
     vfRcTon.aus(); vfFlugTon.aus();
     showHudToast(grund || 'Crash!');
   }
@@ -7193,6 +7278,8 @@
         const quer = Math.abs(Math.asin(Math.max(-1, Math.min(1, S.L[1]))));
         if (sinkt > C.landVz || quer > C.landLage || S.U[1] < 0.3) { vfFlugCrash(t('Fahrwerk abgerissen')); return; }
         VF.z -= tief;
+        // v1.8.78: Bodenstoss hoerbar wie der Heli-Aufprall, nach Sinkgeschwindigkeit skaliert (Huepfer deutlich, weiche Landung leise).
+        if (sinkt > 2) vfFlugAufprallTon(Math.min(1, 0.2 + sinkt / C.landVz * 0.9), 'dumpf');
         if (sinkt > C.huepf) { S.v[1] = sinkt * 0.35; S.p *= 0.5; }   // springt (federndes Fahrwerk)
         else {
           S.boden = true; S.v[1] = 0;
@@ -11146,6 +11233,16 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs verbrauchen Sprit und Reifen wie dein Auto und fahren an die Box, wenn der Tank nicht bis ins Ziel reicht oder die Reifen abgefahren sind (in der letzten Runde nicht mehr). Sie halten in der Boxenbucht, tanken und wechseln die Reifen etwa so schnell wie du und erfüllen auch die Pflicht-Boxendurchfahrt. Ist Spritverbrauch oder Reifenverschleiß aus, zählt das auch für sie.') + '</small>');
       z.dataset.feld = 'npc-box';
+      rechts.appendChild(z);
+    }
+    // v1.8.78 BESTELLT: "in der virtuellen garage bitte tankverbrauch einstellen lassen, sonst hält er in zolder nichtmal eine runde".
+    {
+      // Die Stufe wird beim Tippen frisch gelesen (nicht beim Zeichnen), damit zwei schnelle Tipps nacheinander weiterschalten.
+      const w = (d) => { const sI = Math.max(0, VF_SPRIT_STUFEN.findIndex((x) => x.id === vfSpritStufe().id)); try { localStorage.setItem(VF_SPRIT_STORE, VF_SPRIT_STUFEN[(sI + d + VF_SPRIT_STUFEN.length) % VF_SPRIT_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Tankverbrauch'), vfSpritStufe().f === 0 ? t('Aus') : vfSpritStufe().name, () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell der Tank in der virtuellen Fahrt leerläuft (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Zolder oder Hockenheim wird der Verbrauch automatisch an die Rundenlänge angepasst, so dass ein Tank bei 1x für mehrere Runden reicht. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
+      z.dataset.feld = 'sprit';
       rechts.appendChild(z);
     }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
