@@ -2842,7 +2842,7 @@
   // schnellen Kurven, Gegenlenken faengt es. Ausgabe je Rad in z.rad[0..3] (VL, VR, HL, HR): Schraeglauf, Schlupf,
   // Gleitgeschwindigkeit der Aufstandsflaeche (fuer das Quietschen), Ausnutzung. LC-ZWEISPUR-ANFANG
   const VF_LC_TC_STORE = 'omegasim-vf-lc-tc', VF_LC_ABS_STORE = 'omegasim-vf-lc-abs';
-  const VF_LC_STUFE_VORGABE = 4;
+  const VF_LC_STUFE_VORGABE = 5;   // v1.8.45: 5 statt 4 (BESTELLT: besser kontrollierbar)
   let vfLcStufenCache = null;
   function vfLcStufen() {
     if (vfLcStufenCache === null) {
@@ -2866,7 +2866,7 @@
     if (!z.rad) z.rad = [vfLcRad(), vfLcRad(), vfLcRad(), vfLcRad()];
     const R = z.rad;
     R[0].x = P.a; R[0].y = -hs; R[1].x = P.a; R[1].y = hs; R[2].x = -P.b; R[2].y = -hs; R[3].x = -P.b; R[3].y = hs;
-    const spV = Math.tan(Math.PI / (2 * P.C)) / P.BV, spH = Math.tan(Math.PI / (2 * P.C)) / P.BH;
+    const CH = P.CH || P.C, spV = Math.tan(Math.PI / (2 * P.C)) / P.BV, spH = Math.tan(Math.PI / (2 * CH)) / P.BH;
     if (vx < 3) {
       z.vy = 0; z.r = vx * Math.tan(delta) / L; z.aV = 0; z.aH = 0; z.nutzung = 0; z.ayS = 0;
       for (let i = 0; i < 4; i++) { const w = R[i]; w.al = 0; w.alL = 0; w.kap = 0; w.gleit = 0; w.nutz = 0; w.sq = 0; w.fx = 0; w.fy = 0; }
@@ -2894,7 +2894,7 @@
     if (ks) z.kerbPh = ((z.kerbPh || 0) + h * 26) % 1;
     const kerbF = (seite, hinten) => {
       if (!ks || seite !== ks) return 1;
-      return Math.max(0.25, 1 + 0.35 * Math.sin(z.kerbPh * 6.2832) - (hinten ? 0.55 : 0.25) * (z.kerbStoss || 0));
+      return Math.max(0.4, 1 + P.kerbAmp * Math.sin(z.kerbPh * 6.2832) - (hinten ? P.kerbStossH : P.kerbStossV) * (z.kerbStoss || 0));
     };
     // Querverlagerung aus der verzoegerten Querbeschleunigung.
     z.ayS = (z.ayS || 0) + (vx * z.r - (z.ayS || 0)) * lagK;
@@ -2943,7 +2943,7 @@
       const kx = Math.abs(fxE) / Math.max(1, D);
       const lat = gleiten ? 0.18 : Math.max(0.18, Math.sqrt(Math.max(0, 1 - kx * kx)));
       const B = vorn ? P.BV : P.BH;
-      const fy = -D * Math.sin(P.C * Math.atan(B * w.alL)) * lat;
+      const fy = -D * Math.sin((vorn ? P.C : CH) * Math.atan(B * w.alL)) * lat;
       const fxK = gleiten ? Math.sign(fxE) * D * 0.92 : fxE;
       w.fx = fxK; w.fy = fy;
       // Schlupf und Gleitgeschwindigkeit der Aufstandsflaeche (fuer das Quietschen)
@@ -4655,9 +4655,12 @@
   // jeweils innerhalb von 3 % (LibreCorsa selbst liegt bis 10 % neben dem echten Auto). Laengs (Antritt, Bremsen) kommt
   // wie bei allen Modi aus dem Fahrgefuehl des echten Autos; der Modus fuer echte Autos folgt (Paket 5).
   // Unabhaengig vom gewaehlten Modell: Geometrie und Masse des GT3 (VF_GT3), nur die abgestimmten Werte darueber.
-  const VF_LC_GT3 = { muV: 1.95, muH: 2.42, BV: 10.0, BH: 23.0, kV: 0.5, kH: 0.625,
+  const VF_LC_GT3 = { muV: 1.96, muH: 2.45, BV: 10.0, BH: 25.9, kV: 0.5, kH: 0.625,
     // v1.8.13 Zweispurmodell (vfLcDynamik): Spur, Wanklastanteil vorn, Relaxationslaenge, Gierdaempfung, Sperre, Antrieb.
-    zweispur: true, spur: 1.64, rollV: 0.5, relax: 0.3, yawDamp: 0.6, sperre: 0.5, motorBremse: 0.35, fAntrieb: 10500, leistung: 330000 };
+    // v1.8.45 BESTELLT: "The librecorsa handling is very difficult, make it a bit more controllable." Heck: Reifenkurve mit
+    // breiterem Scheitel und flacherem Abfall (CH 1,2 statt 1,35, BH so, dass die Steifigkeit B*C gleich bleibt), Randstein-Stoss
+    // milder (kerbAmp/kerbStoss), Motorbremse beim Gaswegnehmen 0,25 statt 0,35, Gierdaempfung 0,9.
+    zweispur: true, spur: 1.64, rollV: 0.5, relax: 0.3, yawDamp: 0.9, sperre: 0.5, motorBremse: 0.25, CH: 1.2, kerbAmp: 0.2, kerbStossV: 0.12, kerbStossH: 0.3, fAntrieb: 10500, leistung: 330000 };
   // ---- DRIFT (v1.6.25, Issue #10, WIP) --------------------------------------------------------------------------------
   // BESTELLT: "Fuehlt sich an wie ein 1/18-RC-Driftauto mit Gyro und rutschigen Reifen: niedriges mu hinten, flache
   // Reifenkurve, Gyro-Gierregelung, die gegenlenkt." Rutschige Hartplastik-Reifen (Griff vorn x0,55, hinten x0,6 - hinten
@@ -5865,7 +5868,7 @@
   // v1.8.13 BESTELLT (ACC-Gefuehl): Das Heck soll kommen duerfen und sich mit Gegenlenken fangen lassen: die Fanghilfe ist
   // von 0,5 auf 0,2 gesenkt (sie lenkte das Auto vorher fast allein gerade), und die Feder wird mit dem Tempo traeger
   // (Eingabefilter: bei 60 m/s 40 % weicher), damit Tastatur und Pad nicht ueberlenken.
-  const VF_LH = { omega: 26, fang: 0.2, totzone: 0.08, omegaTempo: 0.4 };
+  const VF_LH = { omega: 26, fang: 0.3, totzone: 0.08, omegaTempo: 0.4 };
   function vfLenkHilfe(ziel, dt, vx) {
     const P = VF.P || VF_GT3, z = VF.dyn || { vy: 0, r: 0 }, g = P.lenkGrad * Math.PI / 180;
     let soll = ziel;
@@ -10617,14 +10620,16 @@
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur im Fahrgefühl Drift: Gegenlenk-Hilfe wie der Gyro eines RC-Driftautos. Mit Hilfe lenkt der Stick relativ zur Fahrtrichtung (Mitte = Räder in Fahrtrichtung) und der Gyro fängt das Eindrehen ab. Aus = reine Physik, für Lenkräder. X ist im Drift die Handbremse.') + '</small>');
       rechts.appendChild(z);
       // v1.8.13 BESTELLT (ACC-Gefuehl): ABS- und TC-Stufe des LibreCorsa-Zweispurmodells (0 = aus, 10 = maximal, Vorgabe 4).
-      for (const art of ['tc', 'abs']) {
+      // v1.8.45 BESTELLT: "Only show the traction and abs settings for librecorsa handling" (die Zeilen entstehen nur dort;
+      // Handling-Wechsel baut die Seite neu, versteckte Zeilen gibt es nicht und sind darum auch per Pad nicht erreichbar).
+      for (const art of (vfHandling() === 'librecorsa' ? ['tc', 'abs'] : [])) {
         const n = vfLcStufen()[art];
         const zl = garWertZeile(art === 'tc' ? t('Traktionskontrolle (LibreCorsa)') : t('ABS (LibreCorsa)'), n === 0 ? t('Aus') : String(n) + (n === VF_LC_STUFE_VORGABE ? ' (' + t('Vorgabe') + ')' : ''),
           () => { vfLcStufeSetzen(art, n - 1 < 0 ? 10 : n - 1); vfGarageNeu(); }, () => { vfLcStufeSetzen(art, n + 1 > 10 ? 0 : n + 1); vfGarageNeu(); });
         const ll = zl.querySelector('.gk-l'); ll.classList.add('opt-label');
         ll.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + (art === 'tc'
-          ? t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang (Leistungsübersteuern); höhere Stufen nehmen Antriebskraft weg. Wie die TC-Stufen im Assetto Corsa Competizione. Vorgabe 4.')
-          : t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 4.')) + '</small>');
+          ? t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang (Leistungsübersteuern); höhere Stufen nehmen Antriebskraft weg. Wie die TC-Stufen im Assetto Corsa Competizione. Vorgabe 5.')
+          : t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 5.')) + '</small>');
         rechts.appendChild(zl);
       }
       const amb = vfAmbienceAn();
