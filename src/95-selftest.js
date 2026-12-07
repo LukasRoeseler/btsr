@@ -35733,15 +35733,15 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mitte geeicht, Totzone 5 Grad, links und rechts, Eichen, virtuell ignoriert, Aus laesst los' };
   });
 
-  // v1.8.13 BESTELLT (Luuke42/omegasim #22): Scheibentoenung waehlbar, Vorgabe 18 %.
-  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe 18 %, vier Stufen, in der Gruppe Kamera und Auto)', () => {
+  // v1.8.13 BESTELLT (Luuke42/omegasim #22): Scheibentoenung waehlbar, Vorgabe 86 %.
+  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe 86 %, vier Stufen, in der Gruppe Kamera und Auto)', () => {
     const f = [], merk = localStorage.getItem(VF_SCHEIBE_STORE);
     try {
       localStorage.removeItem(VF_SCHEIBE_STORE);
-      if (vfScheibenToenung() !== 0.18) f.push('Vorgabe nicht 18 %: ' + vfScheibenToenung());
+      if (vfScheibenToenung() !== 0.86) f.push('Vorgabe nicht 86 %: ' + vfScheibenToenung());
       localStorage.setItem(VF_SCHEIBE_STORE, '0.6'); if (vfScheibenToenung() !== 0.6) f.push('Wahl 60 % nicht gelesen');
-      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 0.18) f.push('ungueltiger Wert faellt nicht auf 18 % zurueck');
+      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 0.86) f.push('ungueltiger Wert faellt nicht auf 86 % zurueck');
       if (!VF_OPT_DARSTELLUNG.includes('Scheibentönung')) f.push('nicht in Optionen > Darstellung');
     } finally { try { if (merk === null) localStorage.removeItem(VF_SCHEIBE_STORE); else localStorage.setItem(VF_SCHEIBE_STORE, merk); } catch (e) { /* egal */ } }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe 18 %, Wahl gelesen, ungueltig -> 18 %, in Darstellung' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe 86 %, Wahl gelesen, ungueltig -> 86 %, in Darstellung' };
   });
