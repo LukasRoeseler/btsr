@@ -35366,3 +35366,26 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
   });
+  // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos."
+  stAdd('Virtuell v1.8.13: Bahn-Look nach Foto (Boeden, Randpunkte, Bahnfarbe)', () => {
+    const f = [];
+    try {
+      const e = vfBodenArt('eiche'), g = vfBodenArt('grau');
+      if (!(e.ton[0][0] > e.ton[0][2] + 40)) f.push('Eiche nicht warm rotbraun');
+      if (!(g.ton[0][0] > e.ton[0][0] && g.ton[0][0] - g.ton[0][2] < 60)) f.push('Eiche grau-beige nicht heller/neutraler');
+      // Randpunkte: zwei Ovale je Teil (Anfang, Ende), 14 Dreiecke je Oval, 8 Zahlen je Ecke, v = -1, dunkle Farbe
+      const pts = [{ x: 0, y: 0 }, { x: 40, y: 0 }], rand = [];
+      vfRandPunkte(rand, { i0: 0, i1: 0 }, 1, (i, d) => [pts[i].x, pts[i].y + d], () => 12, pts, 2.2, 0.09);
+      if (rand.length !== 2 * 14 * 3 * 8) f.push('Punktanzahl ' + rand.length);
+      for (let i = 4; i < rand.length; i += 8) if (rand[i] !== -1) { f.push('Punkt nicht v = -1'); break; }
+      if (!(rand[5] < 0.2)) f.push('Punkt nicht dunkel');
+      // Oval am Anfang liegt 0,65 Randbreiten hinter der Fuge, am Ende davor
+      const xs = []; for (let i = 0; i < rand.length; i += 8) xs.push(rand[i]);
+      if (!(Math.min(...xs) > 0 && Math.max(...xs) < 40)) f.push('Punkte ausserhalb des Teils');
+      const bd = vfBahnTexturDaten();
+      let sum = 0, n = 0; for (let y = 400; y < 700; y += 3) for (let x = 100; x < 400; x += 3) { const i = (y * bd.w + x) * 4; sum += bd.d[i]; n++; }
+      const r = sum / n; let sb = 0; for (let y = 400; y < 700; y += 3) for (let x = 100; x < 400; x += 3) sb += bd.d[((y * bd.w + x) * 4) + 2];
+      if (vfBahnArt() === 'kunststoff' && !(r > sb / n + 3 && r < 70)) f.push('Bahn nicht dunkel braunschwarz: R ' + r.toFixed(1) + ' B ' + (sb / n).toFixed(1));
+    } catch (e) { f.push('Ausnahme: ' + e.message); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Boeden warm/grau-beige, Punkte, braunschwarze Bahn' };
+  });

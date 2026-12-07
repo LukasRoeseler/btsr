@@ -22,7 +22,7 @@
     // (i mean reflections should be a bit blurred)". dunkel = Anteil, um den die Flaeche dunkler wird; rau0 hoeher
     // (breiterer Glanz), dazu die Zimmer-Spiegelung unschaerfer (VF_ULTRA_UMW_LOD) und die Bildschirm-Spiegelung (60l)
     // breiter verwischt und schwaecher.
-    bahn: { relief: 0.15, rau0: 0.30, rauVar: 0.5, korn: 0.0, abnutz: 0.25, staub: 1.0, dunkel: 0.25 },
+    bahn: { relief: 0.15, rau0: 0.30, rauVar: 0.5, korn: 0.22, abnutz: 0.25, staub: 1.0, dunkel: 0.25 },
     rand: { relief: 0.5, rau0: 0.36, rauVar: 0.4, korn: 0.0, abnutz: 0.25, staub: 0.7, dunkel: 0.1 },
     boden: { relief: 1.6, rau0: 0.28, rauVar: 0.55, korn: 0.02, abnutz: 0.9 },
     rasen: { relief: 1.0, rau0: 0.85, rauVar: 0.1, korn: 0.0, abnutz: 0.35 },

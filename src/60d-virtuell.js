@@ -198,12 +198,15 @@
   // ton: Grundtoene der Dielen (je Diele einer, leicht gestreut), maser: Farbe der Jahresringe,
   // ringCm: Ringabstand, poren: Anteil der Porenstriche (Eiche), ast: Wahrscheinlichkeit eines Asts.
   const VF_BOEDEN = [
-    { id: 'eiche', name: 'Eiche hell', art: 'diele', breiteCm: 19, laengeCm: 130, spalten: 8, zeilen: 1,
-      ton: [[216, 180, 134], [205, 166, 119], [224, 192, 148], [197, 158, 111], [211, 172, 124]], maser: [158, 114, 70],
-      kontrast: 0.50, ringCm: 1.0, poren: 1.0, ast: 0.35, glanz: 0.30 },
-    { id: 'grau', name: 'Laminat grau', art: 'diele', breiteCm: 19.3, laengeCm: 128.5, spalten: 8, zeilen: 1,
-      ton: [[160, 156, 150], [146, 143, 138], [172, 168, 161], [135, 132, 128], [154, 149, 141]], maser: [108, 104, 99],
-      kontrast: 0.36, ringCm: 1.3, poren: 0.25, ast: 0.15, glanz: 0.38 },
+    // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos." Die Fotos zeigen zwei Eichenlaminate:
+    // 'eiche' = warmes rotbraunes Eichenlaminat mit kraeftiger Maserung (feine dunkle Porenstriche) und dunklen schmalen Fugen,
+    // 'grau' = helleres graubeiges Eichenlaminat. Kennungen bleiben (gespeicherte Wahl), nur Namen und Farben aendern sich.
+    { id: 'eiche', name: 'Eiche rotbraun', art: 'diele', breiteCm: 19, laengeCm: 130, spalten: 8, zeilen: 1,
+      ton: [[152, 110, 86], [140, 99, 77], [162, 118, 93], [132, 93, 72], [147, 105, 82]], maser: [96, 62, 44],
+      kontrast: 0.62, ringCm: 0.9, poren: 6.0, ast: 0.25, glanz: 0.34 },
+    { id: 'grau', name: 'Eiche grau-beige', art: 'diele', breiteCm: 19.3, laengeCm: 128.5, spalten: 8, zeilen: 1,
+      ton: [[184, 164, 140], [172, 152, 129], [194, 174, 150], [163, 144, 122], [178, 158, 135]], maser: [124, 100, 78],
+      kontrast: 0.50, ringCm: 1.1, poren: 3.5, ast: 0.3, glanz: 0.36 },
     { id: 'fischgraet', name: 'Fischgrät', art: 'fischgraet', breiteCm: 7, laengeCm: 35, spalten: 16, zeilen: 2,
       ton: [[190, 143, 94], [176, 128, 82], [201, 157, 106], [163, 118, 74], [184, 136, 86]], maser: [122, 82, 48],
       kontrast: 0.42, ringCm: 0.8, poren: 1.0, ast: 0.08, glanz: 0.28 },
@@ -478,7 +481,7 @@
         let k = P.kontrast * dunkel * (0.7 + 0.3 * fa) + 0.07 * fa + 0.05 * fl + astK;
         if (k > 1) k = 1; else if (k < -0.2) k = -0.2;
         let hell = 1 + 0.04 * fl;
-        if (poren[x]) hell *= 0.8;
+        if (poren[x]) hell *= P.poren > 2 ? 0.7 : 0.8;   // v1.8.13: Porenstriche der Laminate kraeftiger
         let g = P.glanz * (0.85 + 0.35 * fl) * (1 - 0.3 * dunkel);
         if (ende || x < 2 || x >= w - 2) { hell *= (aussen || x === 0 || x === w - 1) ? 0.3 : 0.5; g = 0; }
         else if (fase || x === 2 || x === w - 3) hell *= 1.05;
@@ -619,6 +622,15 @@
           v = 18 + fleck[fi] * 1.3 + (v - 30 - fleck[fi] * 2.6) * 0.42;
           let gl = 0.8 + 0.14 * glanzF[fi] + 0.06 * (sp > 1 ? 1 : sp);
           let fr = 0.95, fg = 0.98, fb = 1.07;
+          // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos." Foto der echten Bahn: sehr dunkles
+          // Braunschwarz (nicht blaustichig), feines Sandkorn (Spritzstruktur), das im Glanz als Koernung aufblitzt:
+          // Korn nur im Glanzkanal (je Pixel 0,45..1,25) und eine Spur im Farbwert; wenige helle Koerner.
+          if (art === 'kunststoff') {
+            const kn = vfHash(s * SW + x + 4001, y + 8101), kn2 = vfHash(s * SW + x + 6203, y + 2909);
+            v = 21 + fleck[fi] * 1.1 + (v - 18 - fleck[fi] * 1.3) * 0.9 + (kn - 0.5) * 7 + (kn2 > 0.985 ? 14 : 0);
+            gl = (0.62 + 0.14 * glanzF[fi] + 0.05 * (sp > 1 ? 1 : sp)) * (0.7 + 0.6 * kn2);
+            fr = 1.9; fg = 0.95; fb = 0.78;
+          }
           if (art === 'matte') {
             // v1.7.32: Matte - tiefschwarz, fein, gleichmaessig glaenzend; nur eine feine Stossfuge.
             v = 15 + fleck[fi] * 1.0 + (vfHash(s * 256 + (x / VF_TEX_K | 0), y / VF_TEX_K | 0) - 0.5) * 2.2 + (vfHash(s * SW + x + 7001, y + 3001) - 0.5) * 1.6 - sp * 0.5;
@@ -635,7 +647,7 @@
           } else if (fuge) { v = 9; gl = 0; } else if (halb) { v = 16; gl = 0.25; } else if (fase) { v = 36; gl = 0.55; }
           if (art === 'kunststoff' && !fuge && !halb && !fase) {
             const tz = vfTrapez(x / SW * 25, y / H * 43, H / 43);
-            if (tz > 0) { v -= 1.0 * tz; gl *= 1 - 0.09 * tz; }
+            if (tz > 0) { v -= 0.6 * tz; gl *= 1 - 0.04 * tz; }   // v1.8.13: Sensormuster noch schwaecher (Streifen im Verfolgerbild)
           }
           const i = (y * W + s * SW + x) * 4;
           d[i] = v * fr; d[i + 1] = v * fg; d[i + 2] = v * fb; d[i + 3] = 255;
@@ -727,7 +739,8 @@
     }
     g.putImageData(bild, 0, 0);
     const ph = SB * ECHT_PFEIL_H, pl = TK * (ECHT_PFEIL_L / ECHT_TAKT), kerbe = pl * 0.5 / ECHT_PFEIL_L;
-    [[RF ? RF.pfeile[0] : 'rgb(33,158,218)', 0], [RF ? RF.pfeile[1] : 'rgb(222,38,32)', SB]].forEach(([farbe, x0]) => {
+    // v1.8.13: Foto: Tuerkisblau und Orangerot, etwas gedeckter
+    [[RF ? RF.pfeile[0] : 'rgb(22,142,190)', 0], [RF ? RF.pfeile[1] : 'rgb(214,52,32)', SB]].forEach(([farbe, x0]) => {
       for (let p = 0; p < 4; p++) {
         const cx = x0 + SB / 2, cy = p * TK + TK / 2, l = pl / 2, hh = ph / 2;
         g.fillStyle = farbe;
@@ -868,7 +881,8 @@
         + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying float vg; varying float vsd;'
         + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w;'
         + ' vec3 vn_ = normalize(auge - p); float e = 1.0 - max(vn_.y, 0.0); float hy_ = max(normalize(vec3(0.351, 0.902, 0.251) + vn_).y, 0.0);'
-        + ' hy_ *= hy_; hy_ *= hy_; hy_ *= hy_; vg = glanz * (e * e * e + 0.3 * hy_ * hy_);' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
+        // v1.8.13: weniger Streiflicht-Grau (Foto: Bahn bleibt dunkel, nur breite Lichtflecke), e^4 statt e^3
+        + ' hy_ *= hy_; hy_ *= hy_; hy_ *= hy_; vg = glanz * (0.6 * e * e * e * e + 0.3 * hy_ * hy_);' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nvarying highp vec2 vuv;\n#else\nvarying vec2 vuv;\n#endif\n'
         + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
@@ -904,7 +918,7 @@
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + (ULT ? vfUltraFlaecheGlsl(vfGlanzFarbe()) : ''
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
-        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * e * e * e * t.a);'
+        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * t.a);'   // v1.8.13: e^4 statt e^3, 0,6
         // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
         + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * t.a * 3.0;'
         + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * t.a * 0.3;'   // v1.7.81: Satin-Glanzhof
@@ -1098,6 +1112,22 @@
       }
     }
   }
+  // v1.8.13: Gummi-Ovale auf dem Randstein (Anfang und Ende des Teils). Nur Aussehen, haengt von der Randhoehe ky ab.
+  function vfRandPunkte(rand, tl, sg, off, hw, pts, kw, ky) {
+    const N = 14, hy = ky + 0.025, ra = kw * 0.24, rb = kw * 0.16, f = [0.05, 0.045, 0.045];
+    for (const ende of [0, 1]) {
+      const ii = ende ? tl.i1 : tl.i0, sl = Math.hypot(pts[ii + 1].x - pts[ii].x, pts[ii + 1].y - pts[ii].y) || 1;
+      const sv = Math.min(0.45, kw * 0.65 / sl), s = ende ? 1 - sv : sv;
+      const p = off(ii, (hw(ii, sg) + kw / 2) * sg), q = off(ii + 1, (hw(ii + 1, sg) + kw / 2) * sg);
+      const c = [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s], tn = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      const tx = (q[0] - p[0]) / tn, ty = (q[1] - p[1]) / tn;
+      const E = (a) => [c[0] + tx * Math.cos(a) * ra - ty * Math.sin(a) * rb, c[1] + ty * Math.cos(a) * ra + tx * Math.sin(a) * rb];
+      for (let k = 0; k < N; k++) {
+        const P0 = E(k / N * 6.2832), P1 = E((k + 1) / N * 6.2832);
+        for (const [x, z] of [[c[0], c[1]], P0, P1]) rand.push(x, x === c[0] && z === c[1] ? hy + 0.012 : hy, z, 0.0, -1, f[0], f[1], f[2]);
+      }
+    }
+  }
   function vfBahnGeometrie(pts, nrm, tiles, ao) {
     const strasse = [], rand = [];
     const nurAussen = vfNurAussenKerbs();
@@ -1254,6 +1284,9 @@
             vfViereck(rand, [o0[0], ya_, o0[1], uw, w0], [o1[0], ya_, o1[1], uw, w1], [o1[0], -0.05, o1[1], uw, w1], [o0[0], -0.05, o0[1], uw, w0], fuge ? VF_FUGE_FARBE : aussen);
           }
         }
+        // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos." Schwarze Gummi-Ovale (Steckstifte) am Rand:
+        // zwei je Steckstelle, je eines am Anfang und Ende des Teils, 0,65 Randbreiten von der Fuge. Reines Weiss-Muster (v = -1) mal dunkle Farbe.
+        vfRandPunkte(rand, tl, sg, off, hw, pts, kw, ky);
       }
     });
     if (gasse) {
