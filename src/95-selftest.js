@@ -36219,3 +36219,168 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
+
+  // v1.8.45 BESTELLT: "Reuse the hockenheim scenery and improve the track", "Hockenheim kerbs and buildings should be in the correct places",
+  // "In Hockenheim, the Sichtweite is too short ... Go for a skybox instead with trees on the horizon".
+  stAdd('Virtuell v1.8.45: Hockenheim Boxengasse mit Steg, Start/Ziel vor dem Boxenturm, Randsteine an den echten Stellen', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], altFrei = VF.frei;
+    let mass = '';
+    try {
+      const d = await vfFreiLaden('hockenheim'), p = d.pts, n = p.length;
+      const gasse = (d.tiles.find((x) => x.gasse) || {}).gasse, steg = (d.tiles.find((x) => x.steg) || {}).steg;
+      if (!gasse || gasse.tri.length < 600) f.push('Boxengasse fehlt');
+      if (!steg || steg.pts.length < 50 || !(steg.b > 1)) f.push('Steg (Boxenmauer) fehlt');
+      if (d.seite !== -1) f.push('Boxenseite ' + d.seite);
+      // Die Gasse liegt rechts der Fahrtrichtung: Schwerpunkt eines Dreiecks gegen die Mittellinie
+      let rechts = 0, links = 0;
+      for (let j = 0; j + 5 < gasse.tri.length; j += 60) {
+        const cx = (gasse.tri[j] + gasse.tri[j + 2] + gasse.tri[j + 4]) / 3, cy = (gasse.tri[j + 1] + gasse.tri[j + 3] + gasse.tri[j + 5]) / 3;
+        let bi = 0, bd = 1e18;
+        for (let i = 0; i < n; i++) { const dd = (p[i].x - cx) * (p[i].x - cx) + (p[i].y - cy) * (p[i].y - cy); if (dd < bd) { bd = dd; bi = i; } }
+        const a = p[bi], b = p[(bi + 1) % n], cr = (b.x - a.x) * (cy - a.y) - (b.y - a.y) * (cx - a.x);
+        if (cr > 0) rechts++; else links++;   // y nach unten: Kreuzprodukt > 0 = rechts der Fahrtrichtung
+      }
+      if (!(rechts > 8 * links)) f.push('Gasse nicht rechts: ' + rechts + ' / ' + links);
+      // Die Gasse reicht ueber die Ziellinie (Boxenturm): Bucht kurz vor und kurz nach dem ersten Punkt
+      if (!(p[3].bucht > 5 && p[n - 40].bucht > 5)) f.push('Bucht an der Linie: ' + p[3].bucht + ' / ' + p[n - 40].bucht);
+      if (d.tiles[p[0].tile].type !== TILE_TYPE.START) f.push('kein START');
+      // Randsteine: Streifenlinien, jede liegt am Fahrbahnrand (Abstand zur Mittellinie zwischen Rand und Rand + Breite)
+      const mk = (d.markierungen || []).filter((m) => m.streifen);
+      let laenge = 0, aussen = 0, punkte = 0;
+      mk.forEach((m) => {
+        for (let i = 0; i + 1 < m.pts.length; i++) laenge += Math.hypot(m.pts[i + 1][0] - m.pts[i][0], m.pts[i + 1][1] - m.pts[i][1]);
+        for (let i = 0; i < m.pts.length; i += 5) {
+          let bd = 1e18; for (let k = 0; k < n; k += 1) { const dd = Math.hypot(p[k].x - m.pts[i][0], p[k].y - m.pts[i][1]); if (dd < bd) bd = dd; }
+          punkte++; if (bd >= d.halb && bd <= d.halb + m.b + 1.5) aussen++;
+        }
+      });
+      const meter = laenge / 1.845;
+      if (mk.length < 10 || meter < 1200 || meter > 4000) f.push('Randsteine: ' + mk.length + ' Abschnitte, ' + Math.round(meter) + ' m');
+      if (!(aussen > punkte * 0.95)) f.push('Randsteine nicht am Rand: ' + aussen + ' / ' + punkte);
+      // Die Geometrie baut sie (mehr Randflaeche als ohne Markierungen)
+      VF.frei = d;
+      const r1 = vfBahnGeometrie(p, trackNormals(p), d.tiles, 1).rand.length;
+      VF.frei = Object.assign({}, d, { markierungen: null });
+      const r2 = vfBahnGeometrie(p, trackNormals(p), d.tiles, 1).rand.length;
+      if (!(r1 > r2 + 20000)) f.push('Randsteine nicht gebaut: ' + r1 + ' gegen ' + r2);
+      mass = 'Gasse ' + rechts + ' rechts / ' + links + ' links, Steg ' + steg.pts.length + ' Punkte, ' + mk.length + ' Randsteine ' + Math.round(meter) + ' m';
+    } finally { VF.frei = altFrei; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  stAdd('Virtuell v1.8.45: Hockenheim Szenerie aus dem Modell (Tribuenen, Boxengebaeude, Leitplanken) am richtigen Ort, Dreiecksbudget, Stufen', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null, mass = '';
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    try {
+      const d = await vfFreiLaden('hockenheim');
+      if (d.szene !== 'hockszene' || !VF_KMODELLE.hockszene) return { ok: false, mass: 'keine Szenerie in VF_FREIE' };
+      const K = VF_KMODELLE.hockszene;
+      const meta = await (await fetch(K.pfad + K.basis + '.json')).json(), bin = await (await fetch(K.pfad + K.basis + '.bin')).arrayBuffer();
+      if (bin.byteLength !== meta.ecken * 32 + meta.indizes * 2) f.push('bin-Groesse ' + bin.byteLength);
+      if (!(meta.dreiecke.q > 20000 && meta.dreiecke.q <= 200000)) f.push('Dreiecke Quality ' + meta.dreiecke.q);
+      if (!(meta.dreiecke.p > 5000 && meta.dreiecke.p <= 60000 && meta.dreiecke.p < meta.dreiecke.q / 2)) f.push('Dreiecke Performance ' + meta.dreiecke.p);
+      if (bin.byteLength > 8 * 1024 * 1024) f.push('bin zu gross ' + bin.byteLength);
+      if (!/CC BY 4\.0/.test(meta.lizenz) || meta.autor !== 'SidewalkNZ') f.push('Lizenzangabe fehlt');
+      if (!meta.teile.some((T) => T.stufe === 'q') || !meta.teile.some((T) => T.stufe === 'p')) f.push('Stufen q/p fehlen');
+      // Ort: Gebaeude (hoch) nicht auf der Fahrbahn (bis 3 % Ueberbauten wie Bruecken und Schilderbruecken),  viele Tribuenen/Gebaeude nahe der Start/Ziel-Geraden, alles in der Naehe der Strecke
+      const E = new Float32Array(bin, 0, meta.ecken * 8), p = d.pts, n = p.length, halb = d.halb;
+      const raster = {}, Z = 60;
+      for (let i = 0; i < n; i++) { const k = Math.floor(p[i].x / Z) + ',' + Math.floor(p[i].y / Z); (raster[k] = raster[k] || []).push(i); }
+      const nah = (x, y) => {
+        let bd = 1e18;
+        for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+          const l = raster[(Math.floor(x / Z) + a) + ',' + (Math.floor(y / Z) + b)]; if (!l) continue;
+          for (const i of l) { const dd = Math.hypot(p[i].x - x, p[i].y - y); if (dd < bd) bd = dd; }
+        }
+        return bd;
+      };
+      let hoch = 0, aufBahn = 0, nahStart = 0, weit = 0, prf = 0;
+      for (const T of meta.teile) {
+        if (T.stufe !== 'q') continue;
+        for (let v = T.ecke0; v < T.ecke0 + T.ecken; v += 2) {
+          const x = E[v * 8] * 100, y = E[v * 8 + 1] * 100, z = E[v * 8 + 2] * 100;
+          const dd = nah(x, z); prf++;
+          if (dd > 1e17 || dd > 700) weit++;
+          if (y > 4) { hoch++; if (dd < halb * 0.9) aufBahn++; if (Math.hypot(x - p[0].x, z - p[0].y) < 160) nahStart++; }
+        }
+      }
+      if (!(hoch > 5000)) f.push('zu wenig Gebaeude ' + hoch);
+      if (aufBahn > hoch * 0.03) f.push('Gebaeude auf der Fahrbahn: ' + aufBahn + ' von ' + hoch);
+      if (!(nahStart > 800)) f.push('keine Tribuene/Boxen am Start: ' + nahStart);
+      if (weit > prf * 0.15) f.push('Szenerie weit weg: ' + weit + ' von ' + prf);
+      // Fahrt: die Szenerie wird als Deko-Modell gezeichnet, ohne Zimmerwaende/Poster
+      localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+      if (!virtuellStarten()) f.push('Fahrt startet nicht');
+      else {
+        if (!VF.kbaumDeko || !VF.kbaumDeko.some((o) => o[5] === 'hockszene')) f.push('kbaumDeko ohne Szenerie');
+        await vfKbaumAktualisieren();
+        const L = VF.kbaum && VF.kbaum.liste.find((x) => x.id === 'hockszene');
+        if (!L || L.inst[0].n !== 1) f.push('Szenerie nicht als Instanz geladen');
+        else {
+          const dr = L.teile.reduce((s, T) => s + T.indizes / 3, 0), soll = vfGrafikQual() ? meta.dreiecke.q : meta.dreiecke.p;
+          if (dr !== soll) f.push('gezeichnete Dreiecke ' + dr + ' statt ' + soll);
+          mass = 'Quality ' + meta.dreiecke.q + ', Performance ' + meta.dreiecke.p + ' Dreiecke, ' + Math.round(bin.byteLength / 1024) + ' KB, ' + hoch + ' hohe Ecken (' + nahStart + ' am Start)';
+        }
+        if (VF.waende) f.push('Zimmerwaende trotz Himmel');
+        if (VF.flaeche && VF.flaeche.poster) f.push('Poster trotz Himmel');
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  stAdd('Virtuell v1.8.45: Himmel mit Baumring am Horizont (himmel baeume), weite Sicht (fern, nebel), wiederverwendbar je Strecke', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], altFrei = VF.frei;
+    let mass = '';
+    try {
+      const d = await vfFreiLaden('hockenheim');
+      if (d.himmel !== 'baeume') f.push('himmel nicht gesetzt');
+      if (!(d.fern >= 5000 && d.nebel > 1)) f.push('Sicht: fern ' + d.fern + ', nebel ' + d.nebel);
+      // Je Strecke abschaltbar: die anderen freien Strecken haben weder Himmel noch weite Sicht
+      for (const k of ['indeq', 'indeqBruecke', 'toerner3']) { const e = await vfFreiLaden(k); if (e.himmel || e.fern || e.nebel !== 1) f.push(k + ' hat Himmel/Sicht'); }
+      VF.frei = null;
+      const kurz = vfNebelF(), fern0 = vfFern();
+      VF.frei = d;
+      const weit = vfNebelF(), fern1 = vfFern();
+      if (fern0 !== 1300 || fern1 !== d.fern) f.push('Ferne Ebene ' + fern0 + ' / ' + fern1);
+      if (kurz.indexOf('600.0') < 0 || weit.indexOf('1500.0') < 0 || weit.indexOf('6500.0') < 0) f.push('Nebel: ' + kurz + ' / ' + weit);
+      if (/vd/.test(vfOhneNebel('float f = ' + weit + ';'))) f.push('AR-Nebel bleibt bei weiter Sicht');
+      // Gemaltes Bild: seamless, Baeume (Alpha) nur im unteren Teil, oben Himmel
+      const B = vfHimmelBaeumeBild();
+      let oben = 0, unten = 0, naht = 0;
+      for (let y = 0; y < B.h; y++) {
+        const a = B.d[(y * B.w) * 4 + 3], b = B.d[(y * B.w + B.w - 1) * 4 + 3];
+        naht += Math.abs(a - b);
+        for (let x = 0; x < B.w; x += 8) if (B.d[(y * B.w + x) * 4 + 3] > 128) { if (y < B.h * 0.4) oben++; else unten++; }
+      }
+      if (B.w !== 2048 || (B.w & (B.w - 1)) || (B.h & (B.h - 1))) f.push('Bildgroesse ' + B.w + 'x' + B.h);
+      if (!(unten > oben * 3 && unten > 2000)) f.push('Baeume nicht unten: ' + oben + ' / ' + unten);
+      if (naht / B.h > 40) f.push('Naht sichtbar: ' + (naht / B.h).toFixed(1));
+      // Fahrt: kein Fehler beim Zeichnen des Baumrings
+      let roh = null;
+      try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+      try {
+        localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+        if (!virtuellStarten()) f.push('Fahrt startet nicht');
+        else {
+          const gl = VF.gl;
+          vfHimmelBaeumeMalen(gl, vfPerspektive(1, 1.7, 0.5, vfFern()), [0, 3, 0]);
+          if (!VF.himBaeume || VF.himBaeume.kaputt || !VF.himBaeume.n) f.push('Baumring nicht gebaut');
+          if (gl.getError() !== 0) f.push('GL-Fehler beim Baumring');
+          if (VF.waende) f.push('Zimmerwaende trotz Himmel');
+        }
+      } finally {
+        if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+        try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+      }
+      mass = 'fern ' + d.fern + ', Nebel ab ' + (600 * d.nebel) + ', Bild ' + B.w + 'x' + B.h + ' (' + unten + ' Baumpunkte unten, ' + oben + ' oben)';
+    } finally { VF.frei = altFrei; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
