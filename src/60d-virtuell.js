@@ -2665,6 +2665,8 @@
   // muVorn (v1.5.101, H5): zusaetzlicher Faktor nur fuer den Griff der Vorderachse (dreckige Luft hinter einem Auto).
   function vfDynamik(z, vx, ax, antrieb, lenk, dt, mu, P, muVorn) {
     P = P || VF_GT3;
+    // v1.8.13 BESTELLT: LibreCorsa als Zweispurmodell (vier Reifen, Gierdynamik), siehe vfLcDynamik.
+    if (P.zweispur) { const n = Math.max(1, Math.ceil(dt / 0.004)); for (let i = 0; i < n; i++) vfLcDynamik(z, vx, ax, antrieb, lenk, dt / n, mu, P, muVorn); return z; }
     const g = 9.81, L = P.a + P.b;
     const delta = Math.max(-1, Math.min(1, lenk)) * P.lenkGrad * Math.PI / 180;
     // v1.5.155: Scheitelwinkel je Achse (Schraeglauf bei maximaler Seitenkraft) - daraus die
@@ -2727,6 +2729,158 @@
     z.nutzung = Math.max(Math.abs(z.aV) / spV, Math.abs(z.aH) / spH);
     return z;
   }
+  // ---- LIBRECORSA ZWEISPURMODELL (v1.8.13, WIP) ----------------------------------------------------------
+  // BESTELLT: "Uebersteuern im virtuellen Fahren und Reifenquietschen sollen moeglich sein, und zwar im LibreCorsa-Modus.
+  // Es soll sich moeglichst wie Assetto Corsa Competizione anfuehlen." Bis 1.8.12 war LibreCorsa das Einspurmodell von
+  // vfDynamik (zwei Achsen, ein Reifen je Achse). Jetzt vier Reifen (Zweispur), der Rest der Fahrt (Laengsbewegung, Tempo)
+  // bleibt wie bei den anderen Gefuehlen aus der App-Physik:
+  //   - Radlast je Rad: statisch plus Abtrieb je Achse, Laengsverlagerung (Bremsen belastet vorn, Gas und Gaswegnehmen
+  //     verschieben Last) und Querverlagerung ueber die Spur (Wanklast, Anteil vorn P.rollV, mit 0,06 s Aufbauverzoegerung,
+  //     damit ein Lastwechsel nicht schlagartig kommt). Die Radlast steuert den Griff mit Lastempfindlichkeit (P.lastEmpf):
+  //     das entlastete Innenrad hat relativ mehr, die Achse insgesamt aber weniger Griff als die Summe der statischen Raeder.
+  //   - Schraeglauf je Rad aus Schwimmwinkel und Gierrate (Radgeschwindigkeit am Radort), Ackermann-Einschlag vorn,
+  //     Reifenkurve nach Pacejka (Spitze und Abfall: ueber dem Scheitel nimmt die Seitenkraft ab) mit Einlaufverzoegerung
+  //     (Relaxationslaenge P.relax: die Reifenkraft folgt dem Schraeglauf erst nach einer Laenge Weg).
+  //   - Kombinierter Schlupf je Rad (Reibellipse): Seitenkraft mal Wurzel aus 1 minus (Laengskraft / Spitzenkraft) im Quadrat,
+  //     mit Rest 18 % beim durchdrehenden oder blockierenden Rad (Gleitreibung).
+  //   - Heckantrieb: Antriebskraft min(Fmax, Leistung / Tempo), je Hinterrad die Haelfte, Sperre (P.sperre: ein Teil des
+  //     Ueberschusses eines durchdrehenden Rades geht ans andere). Gaswegnehmen: Motorbremse nur hinten.
+  //   - ABS und Traktionskontrolle in Stufen 0..10 wie die Fahrhilfen im ACC (Optionen > Virtuell): ABS-Stufe begrenzt die
+  //     Bremskraft je Rad auf 1,25 - 0,07 s mal die Spitzenkraft (Stufe 0 = blockiert), TC-Stufe die Antriebskraft je
+  //     Hinterrad auf 1,30 - 0,12 s mal die Spitzenkraft (Stufe 0 = Durchdrehen frei; ab etwa Stufe 4 bleibt Seitengrip).
+  //   - Randstein: ein Rad-Seiten-Stoss entlastet die Raeder der Randsteinseite kurz (Heck schnappt) und rattert.
+  // Ergebnis: Leistungsuebersteuern am Kurvenausgang bei niedriger TC, Lastwechsel-Uebersteuern beim Gaswegnehmen in
+  // schnellen Kurven, Gegenlenken faengt es. Ausgabe je Rad in z.rad[0..3] (VL, VR, HL, HR): Schraeglauf, Schlupf,
+  // Gleitgeschwindigkeit der Aufstandsflaeche (fuer das Quietschen), Ausnutzung. LC-ZWEISPUR-ANFANG
+  const VF_LC_TC_STORE = 'omegasim-vf-lc-tc', VF_LC_ABS_STORE = 'omegasim-vf-lc-abs';
+  const VF_LC_STUFE_VORGABE = 4;
+  let vfLcStufenCache = null;
+  function vfLcStufen() {
+    if (vfLcStufenCache === null) {
+      const lies = (k) => { try { const v = localStorage.getItem(k); const n = v === null ? NaN : +v; return n >= 0 && n <= 10 ? Math.round(n) : VF_LC_STUFE_VORGABE; } catch (e) { return VF_LC_STUFE_VORGABE; } };
+      vfLcStufenCache = { tc: lies(VF_LC_TC_STORE), abs: lies(VF_LC_ABS_STORE) };
+    }
+    return vfLcStufenCache;
+  }
+  function vfLcStufeSetzen(art, n) {
+    n = Math.max(0, Math.min(10, Math.round(n)));
+    try { localStorage.setItem(art === 'tc' ? VF_LC_TC_STORE : VF_LC_ABS_STORE, String(n)); } catch (e) { /* privat */ }
+    vfLcStufenCache = null;
+    return n;
+  }
+  function vfLcTcCap(s) { return 1.30 - 0.12 * s; }
+  function vfLcAbsCap(s) { return 1.25 - 0.07 * s; }
+  function vfLcRad() { return { x: 0, y: 0, al: 0, alL: 0, fz: 0, d: 0, fx: 0, fy: 0, kap: 0, gleit: 0, nutz: 0, sq: 0, spur: 0 }; }
+  function vfLcDynamik(z, vx, ax, antrieb, lenk, dt, mu, P, muVorn) {
+    const g = 9.81, L = P.a + P.b, tw = P.spur || 1.64, hs = tw / 2;
+    const dMax = P.lenkGrad * Math.PI / 180, delta = Math.max(-1, Math.min(1, lenk)) * dMax;
+    if (!z.rad) z.rad = [vfLcRad(), vfLcRad(), vfLcRad(), vfLcRad()];
+    const R = z.rad;
+    R[0].x = P.a; R[0].y = -hs; R[1].x = P.a; R[1].y = hs; R[2].x = -P.b; R[2].y = -hs; R[3].x = -P.b; R[3].y = hs;
+    const spV = Math.tan(Math.PI / (2 * P.C)) / P.BV, spH = Math.tan(Math.PI / (2 * P.C)) / P.BH;
+    if (vx < 3) {
+      z.vy = 0; z.r = vx * Math.tan(delta) / L; z.aV = 0; z.aH = 0; z.nutzung = 0; z.ayS = 0;
+      for (let i = 0; i < 4; i++) { const w = R[i]; w.al = 0; w.alL = 0; w.kap = 0; w.gleit = 0; w.nutz = 0; w.sq = 0; w.fx = 0; w.fy = 0; }
+      return z;
+    }
+    const f = mu === undefined ? 1 : mu, fV = f * (muVorn === undefined ? 1 : muVorn);
+    const stf = vfLcStufen(), tcCap = vfLcTcCap(stf.tc), absCap = vfLcAbsCap(stf.abs);
+    // Laengs: Last aus der App-Beschleunigung; ohne Gas wirkt die Motorbremse (Verzoegerung wie ein GT3 im Schub).
+    const schub = antrieb < 0.05 && ax > -3;
+    const axE = schub ? Math.min(ax, -(P.motorBremse + 0.0007 * vx * vx)) : ax;
+    const dFz = P.m * Math.max(-12, Math.min(8, axE)) * P.h / L;
+    const va = Math.min(vx, 90) * Math.min(vx, 90);
+    const fz0V = P.m * g * P.b / L, fz0H = P.m * g * P.a / L;
+    const fzV = Math.max(800, fz0V - dFz + (P.kV || 0) * va), fzH = Math.max(800, fz0H + dFz + (P.kH || 0) * va);
+    const brems = ax < 0 ? P.m * -ax : 0;
+    const antr = Math.max(0, antrieb) * Math.min(P.fAntrieb, P.leistung / Math.max(vx, 5));
+    const ebr = schub ? P.m * P.motorBremse : 0;
+    const gripH = P.muH * f, gripV = P.muV * fV;
+    const h = dt, lagK = 1 - Math.exp(-h / 0.06);
+    // Randstein: Seitenwahl vom Rahmen (z.kerbSeite +1 rechts, -1 links, 0 keine); Anstieg loest den Stoss aus.
+    const ks = z.kerbSeite || 0;
+    if (ks && !z.kerbVor) z.kerbStoss = 1;
+    z.kerbVor = ks;
+    z.kerbStoss = (z.kerbStoss || 0) * Math.exp(-h / 0.12);
+    if (ks) z.kerbPh = ((z.kerbPh || 0) + h * 26) % 1;
+    const kerbF = (seite, hinten) => {
+      if (!ks || seite !== ks) return 1;
+      return Math.max(0.25, 1 + 0.35 * Math.sin(z.kerbPh * 6.2832) - (hinten ? 0.55 : 0.25) * (z.kerbStoss || 0));
+    };
+    // Querverlagerung aus der verzoegerten Querbeschleunigung.
+    z.ayS = (z.ayS || 0) + (vx * z.r - (z.ayS || 0)) * lagK;
+    const dQ = P.m * z.ayS * P.h / tw, sV = P.rollV;
+    const fzW = [fzV / 2 + sV * dQ, fzV / 2 - sV * dQ, fzH / 2 + (1 - sV) * dQ, fzH / 2 - (1 - sV) * dQ];
+    const fz0W = [fz0V / 2, fz0V / 2, fz0H / 2, fz0H / 2];
+    const seitenW = [-1, 1, -1, 1];
+    const dl = [0, 0, 0, 0];
+    {   // Ackermann (rechts = +): das kurveninnere Rad schlaegt mehr ein
+      const tn = Math.tan(delta);
+      dl[0] = Math.atan(L * tn / (L + hs * tn)); dl[1] = Math.atan(L * tn / (L - hs * tn));
+    }
+    let Fy = 0, Mz = 0, Fxy = 0, Fyy = 0;
+    for (let i = 0; i < 4; i++) {
+      const w = R[i], vorn = i < 2;
+      let fz = fzW[i] * kerbF(seitenW[i], !vorn);
+      fz = Math.max(0.08 * fz0W[i], fz);
+      const sens = Math.max(0.45, 1 - P.lastEmpf * (fz / fz0W[i] - 1));
+      const D = (vorn ? gripV : gripH) * fz * sens;
+      w.fz = fz; w.d = D;
+      const vxw = vx - z.r * w.y, vyw = z.vy + z.r * w.x;
+      const vb = Math.hypot(vxw, vyw);
+      w.al = Math.atan2(vyw, vxw) - dl[i];
+      w.alL += (w.al - w.alL) * (1 - Math.exp(-Math.max(2, vxw) * h / P.relax));
+      w.vb = vb;
+    }
+    // Laengskraefte je Rad: Bremse vorn und hinten (ABS-Deckel), hinten Antrieb mit TC-Deckel und Sperre.
+    const bV = P.bremsVorn * brems / 2, bH = (1 - P.bremsVorn) * brems / 2;
+    for (let i = 0; i < 2; i++) { const w = R[i]; w.fxw = -Math.min(bV, absCap * w.d); w.fxSoll = -bV; }
+    const dA = antr / 2;
+    let fl = Math.min(dA, tcCap * R[2].d), fr = Math.min(dA, tcCap * R[3].d);
+    const ueber = (dA - fl) + (dA - fr);
+    if (ueber > 0) { fl += Math.min(Math.max(0, tcCap * R[2].d - fl), P.sperre * ueber); fr += Math.min(Math.max(0, tcCap * R[3].d - fr), P.sperre * ueber); }
+    const hinten = [fl, fr];
+    for (let i = 2; i < 4; i++) {
+      const w = R[i];
+      w.fxSoll = hinten[i - 2] - ebr / 2;
+      const brk = Math.min(bH, absCap * w.d);
+      w.fxw = (antr > 0 ? hinten[i - 2] : -ebr / 2) - brk;
+      w.fxSoll -= bH;
+    }
+    for (let i = 0; i < 4; i++) {
+      const w = R[i], vorn = i < 2, D = w.d;
+      const gleiten = Math.abs(w.fxw) > D;                       // durchdrehendes oder blockierendes Rad
+      const fxE = Math.max(-D, Math.min(D, w.fxw));
+      const kx = Math.abs(fxE) / Math.max(1, D);
+      const lat = gleiten ? 0.18 : Math.max(0.18, Math.sqrt(Math.max(0, 1 - kx * kx)));
+      const B = vorn ? P.BV : P.BH;
+      const fy = -D * Math.sin(P.C * Math.atan(B * w.alL)) * lat;
+      const fxK = gleiten ? Math.sign(fxE) * D * 0.92 : fxE;
+      w.fx = fxK; w.fy = fy;
+      // Schlupf und Gleitgeschwindigkeit der Aufstandsflaeche (fuer das Quietschen)
+      const r0 = Math.min(0.999, kx);
+      w.kap = gleiten ? 0.127 + Math.min(0.5, (Math.abs(w.fxw) / Math.max(1, D) - 1) * 0.9) : Math.tan(Math.asin(r0) / 1.65) / 11;
+      w.gleit = Math.hypot(w.kap * w.vb, w.vb * Math.sin(w.al));
+      w.nutz = Math.hypot(Math.abs(w.alL) / (vorn ? spV : spH), kx);
+      w.sq = Math.hypot(Math.abs(w.alL) / 0.096, w.kap / 0.12);   // Quietschmass: Schraeglauf 5,5 Grad oder Laengsschlupf 0,12 = 1
+      const c = Math.cos(dl[i]), s = Math.sin(dl[i]);
+      const fxb = fxK * c - fy * s, fyb = fxK * s + fy * c;
+      Fy += fyb; Mz += w.x * fyb - w.y * fxb;
+      Fxy += -fy * s; Fyy += fy * c;
+    }
+    z.vy += h * (Fy / P.m - vx * z.r);
+    z.r += h * (Mz / P.Iz - (P.yawDamp || 0) * z.r);
+    // Reibung der Reifen entlang der Bewegungsrichtung (Rutschen kostet Tempo), nur der Teil aus Seitenkraeften
+    const vbg = Math.hypot(vx, z.vy);
+    z.scrub = Math.max(0, -(Fxy * vx + Fyy * z.vy) / (P.m * Math.max(1, vbg)));
+    z.vy = Math.max(-vx, Math.min(vx, z.vy));
+    z.r = Math.max(-5, Math.min(5, z.r));
+    z.lenkGyro = delta;
+    z.aV = (R[0].al + R[1].al) / 2; z.aH = (R[2].al + R[3].al) / 2;
+    z.nutzung = Math.max(Math.abs(z.aV) / spV, Math.abs(z.aH) / spH);
+    return z;
+  }
+  // LC-ZWEISPUR-ENDE
   // ---- DAS AUTO AUS SPEED DREAMS (v1.1.9) ------------------------------------------------------
   // BESTELLT: "Baue das v5r Auto aus Speeddreams ein. Das Auto soll auch Lichter und Bremslichter haben
   // und sich beim Lenken, Gas geben und Bremsen entsprechend verhalten durch Neigung ueber simulierte
@@ -4408,7 +4562,9 @@
   // jeweils innerhalb von 3 % (LibreCorsa selbst liegt bis 10 % neben dem echten Auto). Laengs (Antritt, Bremsen) kommt
   // wie bei allen Modi aus dem Fahrgefuehl des echten Autos; der Modus fuer echte Autos folgt (Paket 5).
   // Unabhaengig vom gewaehlten Modell: Geometrie und Masse des GT3 (VF_GT3), nur die abgestimmten Werte darueber.
-  const VF_LC_GT3 = { muV: 1.81, muH: 2.32, BV: 8.55, BH: 11.0, kV: 0.5, kH: 0.625 };
+  const VF_LC_GT3 = { muV: 1.95, muH: 2.42, BV: 10.0, BH: 23.0, kV: 0.5, kH: 0.625,
+    // v1.8.13 Zweispurmodell (vfLcDynamik): Spur, Wanklastanteil vorn, Relaxationslaenge, Gierdaempfung, Sperre, Antrieb.
+    zweispur: true, spur: 1.64, rollV: 0.5, relax: 0.3, yawDamp: 0.6, sperre: 0.5, motorBremse: 0.35, fAntrieb: 10500, leistung: 330000 };
   // ---- DRIFT (v1.6.25, Issue #10, WIP) --------------------------------------------------------------------------------
   // BESTELLT: "Fuehlt sich an wie ein 1/18-RC-Driftauto mit Gyro und rutschigen Reifen: niedriges mu hinten, flache
   // Reifenkurve, Gyro-Gierregelung, die gegenlenkt." Rutschige Hartplastik-Reifen (Griff vorn x0,55, hinten x0,6 - hinten
@@ -5611,7 +5767,10 @@
   //  3. Selbstausrichten: laesst man den Stick los, stellen sich die Vorderraeder in Fahrtrichtung (Schraeglauf vorn 0).
   //     In einem Rutsch ist das von selbst Gegenlenken.
   //  4. Rutsch einfangen: rutscht das Heck ueber seinen Scheitel, lenkt die Hilfe anteilig gegen (VF_LH.fang).
-  const VF_LH = { omega: 26, fang: 0.5, totzone: 0.08 };
+  // v1.8.13 BESTELLT (ACC-Gefuehl): Das Heck soll kommen duerfen und sich mit Gegenlenken fangen lassen: die Fanghilfe ist
+  // von 0,5 auf 0,2 gesenkt (sie lenkte das Auto vorher fast allein gerade), und die Feder wird mit dem Tempo traeger
+  // (Eingabefilter: bei 60 m/s 40 % weicher), damit Tastatur und Pad nicht ueberlenken.
+  const VF_LH = { omega: 26, fang: 0.2, totzone: 0.08, omegaTempo: 0.4 };
   function vfLenkHilfe(ziel, dt, vx) {
     const P = VF.P || VF_GT3, z = VF.dyn || { vy: 0, r: 0 }, g = P.lenkGrad * Math.PI / 180;
     let soll = ziel;
@@ -5628,7 +5787,7 @@
     soll = Math.max(-1, Math.min(1, soll));
     // 1. S-Kurve.
     if (VF.lhV === undefined) VF.lhV = 0;
-    const w = VF_LH.omega;
+    const w = VF_LH.omega * (1 - VF_LH.omegaTempo * Math.min(1, Math.max(0, vx) / 60));
     VF.lhV += (w * w * (soll - (VF.lenkIst || 0)) - 2 * w * VF.lhV) * dt;
     return Math.max(-1, Math.min(1, (VF.lenkIst || 0) + VF.lhV * dt));
   }
@@ -5677,7 +5836,10 @@
       // echten Fahren (dirtyAirMax mal dirtyAirEffect aus den Optionen). Der Windschatten bleibt, wie er ist.
       const luftV = 1 - (physEngine.config.dirtyAirMax || 0) * Math.max(0, Math.min(2, physEngine.config.dirtyAirEffect || 0))
         * Math.max(0, Math.min(1, st.dirtyAir || 0));
+      if (hand === 'librecorsa') VF.dyn.kerbSeite = VF.lcKerbSeite || 0;
       vfDynamik(VF.dyn, vVoll, ax, Math.max(0, st.longUse || 0), lenk, sdt, mu, VF.P, luftV);
+      // v1.8.13 LibreCorsa: Rutschen kostet Tempo (Reifenreibung entlang der Fahrtrichtung ueber 1,5 m/s^2).
+      if (hand === 'librecorsa' && VF.dyn.scrub > 1.5) st.speedKmh = Math.max(0, st.speedKmh - (VF.dyn.scrub - 1.5) * 0.6 * sdt * 3.6 / REAL_SCALE);
       VF.ax = ax; VF.ay = vVoll * VF.dyn.r;
       // Nickbewegung: beim Bremsen senkt sich die Nase, beim Beschleunigen hebt sie sich (dezent).
       VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
@@ -6890,6 +7052,8 @@
     const kerbRand = vfHalbW() * 2 * 0.095;
     const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
     VF.kerbJetzt = kerb;
+    // v1.8.13: Randsteinseite relativ zum Auto (+1 rechts) fuer den Rad-Stoss des LibreCorsa-Zweispurmodells.
+    if (kerb && VF.nrm[o.idx]) { const rh = VF.h * Math.PI / 180; VF.lcKerbSeite = Math.sign(o.quer) * Math.sign(VF.nrm[o.idx].x * Math.cos(rh) + VF.nrm[o.idx].y * Math.sin(rh)); } else VF.lcKerbSeite = 0;
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
         VF.kerbSeit = rennZeitJetzt();
@@ -10083,6 +10247,17 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur im Fahrgefühl Drift: Gegenlenk-Hilfe wie der Gyro eines RC-Driftautos. Mit Hilfe lenkt der Stick relativ zur Fahrtrichtung (Mitte = Räder in Fahrtrichtung) und der Gyro fängt das Eindrehen ab. Aus = reine Physik, für Lenkräder. X ist im Drift die Handbremse.') + '</small>');
       rechts.appendChild(z);
+      // v1.8.13 BESTELLT (ACC-Gefuehl): ABS- und TC-Stufe des LibreCorsa-Zweispurmodells (0 = aus, 10 = maximal, Vorgabe 4).
+      for (const art of ['tc', 'abs']) {
+        const n = vfLcStufen()[art];
+        const zl = garWertZeile(art === 'tc' ? t('Traktionskontrolle (LibreCorsa)') : t('ABS (LibreCorsa)'), n === 0 ? t('Aus') : String(n) + (n === VF_LC_STUFE_VORGABE ? ' (' + t('Vorgabe') + ')' : ''),
+          () => { vfLcStufeSetzen(art, n - 1 < 0 ? 10 : n - 1); vfGarageNeu(); }, () => { vfLcStufeSetzen(art, n + 1 > 10 ? 0 : n + 1); vfGarageNeu(); });
+        const ll = zl.querySelector('.gk-l'); ll.classList.add('opt-label');
+        ll.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + (art === 'tc'
+          ? t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang (Leistungsübersteuern); höhere Stufen nehmen Antriebskraft weg. Wie die TC-Stufen im Assetto Corsa Competizione. Vorgabe 4.')
+          : t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 4.')) + '</small>');
+        rechts.appendChild(zl);
+      }
       const amb = vfAmbienceAn();
       const aw = () => { try { localStorage.setItem(VF_AMBIENCE_STORE, amb ? 'aus' : 'an'); } catch (e) { /* egal */ } if (VF.aktiv) vfAmbienceAnwenden(); vfGarageNeu(); };
       const za = garWertZeile(t('Strecken-Ambience'), amb ? t('An') : t('Aus'), aw, aw);

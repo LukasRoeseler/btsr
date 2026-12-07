@@ -1259,6 +1259,80 @@
     }
   }
 
+  // ---- REIFENQUIETSCHEN JE REIFEN, LIBRECORSA (v1.8.13, WIP) ---------------------------------------------------
+  // BESTELLT: "Reifenquietschen soll im LibreCorsa-Modus moeglich sein, die Tonhoehe an die Rutschgeschwindigkeit koppeln,
+  // und zwar je Reifen." Vier Stimmen (VL, VR, HL, HR), jede aus gefiltertem Rauschen (zwei Bandpaesse, Grundton und
+  // Oberton), ohne Sampledatei. Je Reifen aus dem Zweispurmodell (VF.dyn.rad[i], vfLcDynamik):
+  //   - Lautstaerke aus dem Quietschmass sq (Schraeglauf in Einheiten von 5,5 Grad, mit Laengsschlupf in Einheiten von 0,12): unter LC_QUIETSCH.start still,
+  //     bis LC_QUIETSCH.voll ansteigend und dann saettigend (quadratisch eingeblendet, damit der Einsatz weich ist);
+  //   - Tonhoehe aus der Gleitgeschwindigkeit der Aufstandsflaeche gleit (m/s): schneller rutschen = hoeher, saettigend;
+  //   - Pan links/rechts nach Radlage (vorn naeher an der Mitte), neben der Bahn auf Gras leiser (x0,25), auf dem
+  //     Randstein etwas leiser (x0,8).
+  // Der Regler "Reifen" (tyreVolume) und "Ton aus" gelten, Pause und Ende der Fahrt stoppen alle Stimmen (lcQuietschStopp).
+  const LC_QUIETSCH = { start: 1.0, voll: 1.6, deckel: 0.2, fMin: 650, fMax: 2300, gleitMax: 12, grund: { bahn: 1, kerb: 0.8, gras: 0.25 } };
+  const LC_QUIETSCH_PAN = [-0.45, 0.45, -0.65, 0.65];
+  let lcStimmen = null, lcRauschen = null;
+  function lcQuietschParam(w, grund) {
+    const m = Math.max(0, Math.min(1, (((w.sq !== undefined ? w.sq : w.nutz) || 0) - LC_QUIETSCH.start) / (LC_QUIETSCH.voll - LC_QUIETSCH.start)));
+    const gl = Math.max(0, Math.min(1, (w.gleit || 0) / LC_QUIETSCH.gleitMax));
+    return {
+      gain: m * m * (3 - 2 * m) * LC_QUIETSCH.deckel * (LC_QUIETSCH.grund[grund] === undefined ? 1 : LC_QUIETSCH.grund[grund]),
+      freq: LC_QUIETSCH.fMin + (LC_QUIETSCH.fMax - LC_QUIETSCH.fMin) * Math.sqrt(gl),
+    };
+  }
+  function lcRauschenBauen() {
+    if (lcRauschen || !audioCtx) return lcRauschen;
+    const n = Math.floor(audioCtx.sampleRate * 2), b = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = b.getChannelData(0);
+    let l = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = 0.6 * l + w; d[i] = l * 0.5; }   // leicht tiefpassgefaerbt
+    lcRauschen = b; return b;
+  }
+  function lcStimmeBauen(i) {
+    const src = audioCtx.createBufferSource(); src.buffer = lcRauschenBauen(); src.loop = true; src.playbackRate.value = 0.9 + 0.07 * i;
+    const bp1 = audioCtx.createBiquadFilter(); bp1.type = 'bandpass'; bp1.Q.value = 10; bp1.frequency.value = LC_QUIETSCH.fMin;
+    const bp2 = audioCtx.createBiquadFilter(); bp2.type = 'bandpass'; bp2.Q.value = 7; bp2.frequency.value = LC_QUIETSCH.fMin * 1.5;
+    const g2 = audioCtx.createGain(); g2.gain.value = 0.5;
+    const gain = audioCtx.createGain(); gain.gain.value = 0;
+    src.connect(bp1); src.connect(bp2); bp2.connect(g2); bp1.connect(gain); g2.connect(gain);
+    let ausgang = gain;
+    if (audioCtx.createStereoPanner) { const pan = audioCtx.createStereoPanner(); pan.pan.value = LC_QUIETSCH_PAN[i]; gain.connect(pan); ausgang = pan; }
+    ausgang.connect(audioCtx.destination);
+    src.start(0, Math.random() * 1.5);
+    return { src, bp1, bp2, gain, ausgang };
+  }
+  // rad: VF.dyn.rad; grund: 'bahn' | 'kerb' | 'gras'. Gibt die berechneten Stimmenwerte zurueck (auch ohne Ton, fuer Tests).
+  function lcQuietschTick(rad, grund) {
+    const werte = [];
+    for (let i = 0; i < 4; i++) werte.push(rad && rad[i] ? lcQuietschParam(rad[i], grund) : { gain: 0, freq: LC_QUIETSCH.fMin });
+    const lautst = typeof tyreVolume === 'number' ? tyreVolume / 0.35 : 1;
+    const an = audioCtx && soundEnabled && lautst > 0 && werte.some((w) => w.gain > 0.002);
+    if (!an && !lcStimmen) return werte;
+    if (!audioCtx || !soundEnabled || lautst <= 0) { lcQuietschStopp(); return werte; }
+    if (!lcStimmen) lcStimmen = [0, 1, 2, 3].map(lcStimmeBauen);
+    const t = audioCtx.currentTime;
+    let still = true;
+    for (let i = 0; i < 4; i++) {
+      const v = lcStimmen[i], w = werte[i];
+      v.gain.gain.setTargetAtTime(w.gain * lautst, t, 0.04);
+      v.bp1.frequency.setTargetAtTime(w.freq, t, 0.03);
+      v.bp2.frequency.setTargetAtTime(w.freq * 1.5, t, 0.03);
+      if (w.gain > 0.002) still = false;
+    }
+    // Alle still: die Stimmen nach einer Weile abbauen, statt vier Rauschquellen dauernd laufen zu lassen.
+    if (still) { if (!lcStimmen.stillSeit) lcStimmen.stillSeit = performance.now(); else if (performance.now() - lcStimmen.stillSeit > 1500) lcQuietschStopp(); }
+    else lcStimmen.stillSeit = 0;
+    return werte;
+  }
+  function lcQuietschStopp() {
+    const v = lcStimmen; lcStimmen = null;
+    if (!v) return;
+    for (const s of v) {
+      try { s.gain.gain.cancelScheduledValues(0); s.gain.gain.value = 0; } catch (e) { /* egal */ }
+      try { s.src.stop(); } catch (e) { /* schon gestoppt */ }
+      try { s.ausgang.disconnect(); s.gain.disconnect(); s.src.disconnect(); } catch (e) { /* schon getrennt */ }
+    }
+  }
+
   // ---- NEBEN DER BAHN (v1.0.13) ---------------------------------------------------------
   // BESTELLT: Klaenge aus Speed Dreams. Solange das eigene Auto neben der Bahn faehrt (die
   // Schiene meldet 0xff), rollt es hoerbar ueber Gras und Schotter; lauter mit dem Tempo.
@@ -1288,6 +1362,7 @@
 
   // v1.7.116: die drei Dauerschleifen (Bremse, Reifen, Offroad) sofort beenden, z. B. bei "Ton aus".
   function schleifenStoppen() {
+    lcQuietschStopp();   // v1.8.13
     const knoten = [brakeNode, tyreNode, offroadNode];
     brakeNode = null; brakeGain = null;
     tyreNode = null; tyreGain = null;
@@ -3191,6 +3266,13 @@
     // auch kein Quietsch-Rumpeln. (vfDriftJetzt bleibt fuer die Lesbarkeit der Geschichte stehen.)
     if (vfAktivJetzt || vfDriftJetzt) { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(0); }
     else { tyreVfGlatt = 0; tyreVfAt = 0; setTyreSqueal(Math.max(pst.latUse || 0, pacQuietsch)); }
+    // v1.8.13: Quietschen je Reifen nur im virtuellen LibreCorsa (dort liefert das Zweispurmodell den Schlupf je Rad).
+    {
+      const lcAn = vfAktivJetzt && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad
+        && !(typeof rennPauseAktiv === 'function' && rennPauseAktiv());
+      if (lcAn) lcQuietschTick(VF.dyn.rad, VF.abseits ? 'gras' : (VF.kerbJetzt ? 'kerb' : 'bahn'));
+      else lcQuietschStopp();
+    }
     // Neben der Bahn: nur auf der Bahn messbar (Schiene meldet 0xff), lauter mit dem Tempo.
     const neben = typeof trackMode !== 'undefined' && trackMode === 'on'
       && typeof abseitsJetzt === 'function' && abseitsJetzt();
