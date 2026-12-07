@@ -5095,6 +5095,7 @@
     // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
     // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
     for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
+      if (M.wrackW) matrix(M.wrackW.get(t) || aufbau);   // v1.8.13: Wrackteile mit eigener Lage
       gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, (t.ecke0 || 0) * 32);
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     }
@@ -5335,6 +5336,7 @@
     if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
              livree, livreeTex,
+             ecken: daten.meta.flugzeug ? daten.ecken : null,   // v1.8.13: fuer das Flugzeug-Wrack (vfFlugWrackBauen)
              aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
              // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
              schattenTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && !vfIstInnen(t)),
@@ -5910,6 +5912,62 @@
       this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
     },
   };
+  // v1.8.13 BESTELLT: "Make the plane sound more rattling / deeper". Das Flugzeug klingt jetzt wie ein kleiner RC-Gluehzuender-
+  // /Benzinmotor statt eines Brushless-Motors: tiefere Grundtonhoehe (48 bis 220 Hz statt 80 bis 560), ein pulsierendes
+  // "Knattern" (Amplitudenmodulation mit der Zuendfrequenz 10 bis 45 Hz, waechst mit Drehzahl und Gas), dazu Rauhigkeit
+  // (leichtes Zittern der Tonhoehe und gefiltertes Rauschen im Takt). Folgt weiter Gas und Tempo (vfFlugTonSchritt).
+  // Der Brushless-Ton (vfRcTon) bleibt fuer RC DRIFT, der Heli-Ton (vfHubTon) fuer den Heli.
+  function vfFlugTonParam(anteil, gas) {
+    const a = Math.max(0, Math.min(1.2, anteil || 0)), g = Math.max(0, Math.min(1, gas || 0));
+    return { hz: 48 + 140 * a, feuer: 10 + 30 * a + 5 * g, tiefe: 0.45 + 0.25 * g, zittern: 1.5 + 9 * a, rauschen: 0.05 + 0.18 * g + 0.05 * a,
+      vol: a > 0.01 || g > 0.02 ? 0.03 + 0.07 * g + 0.03 * a : 0.0001 };
+  }
+  const vfFlugTon = {
+    ctx: null, o1: null, o2: null, lfo: null, jit: null, lfoTiefe: null, jitTiefe: null, rGain: null, g: null,
+    init() {
+      if (this.ctx || typeof audioCtx === 'undefined' || !audioCtx) return;
+      try {
+        const c = this.ctx = audioCtx;
+        this.o1 = c.createOscillator(); this.o1.type = 'sawtooth';
+        this.o2 = c.createOscillator(); this.o2.type = 'square';
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.Q.value = 1.2;
+        const m2 = c.createGain(); m2.gain.value = 0.18;
+        const puls = c.createGain(); puls.gain.value = 0.6;   // 0,6 +- tiefe: der Ton wird im Zuendtakt getastet
+        this.lfo = c.createOscillator(); this.lfo.type = 'square'; this.lfo.frequency.value = 12;
+        this.lfoTiefe = c.createGain(); this.lfoTiefe.gain.value = 0.4;
+        this.lfo.connect(this.lfoTiefe).connect(puls.gain);
+        this.jit = c.createOscillator(); this.jit.type = 'triangle'; this.jit.frequency.value = 7.3;
+        this.jitTiefe = c.createGain(); this.jitTiefe.gain.value = 2;
+        this.jit.connect(this.jitTiefe); this.jitTiefe.connect(this.o1.frequency);
+        // Rauschen im Takt (Auspuff-Zischen)
+        const n = Math.floor(c.sampleRate * 1.0), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const ns = c.createBufferSource(); ns.buffer = buf; ns.loop = true;
+        const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.9;
+        this.rGain = c.createGain(); this.rGain.gain.value = 0.05;
+        ns.connect(bp).connect(this.rGain).connect(puls);
+        this.o1.connect(lp); this.o2.connect(m2).connect(lp); lp.connect(puls);
+        this.g = c.createGain(); this.g.gain.value = 0.0001;
+        puls.connect(this.g).connect(c.destination);
+        this.o1.start(); this.o2.start(); this.lfo.start(); this.jit.start(); ns.start();
+      } catch (e) { this.ctx = null; }
+    },
+    update(anteil, gas) {
+      if (typeof soundEnabled !== 'undefined' && !soundEnabled) { this.aus(); return; }
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime, P = vfFlugTonParam(anteil, gas);
+      const vol = (typeof engineVolume === 'number' ? Math.max(0.05, engineVolume) : 0.5);
+      this.o1.frequency.setTargetAtTime(P.hz, t, 0.05); this.o2.frequency.setTargetAtTime(P.hz * 2, t, 0.05);
+      this.lfo.frequency.setTargetAtTime(P.feuer, t, 0.05); this.lfoTiefe.gain.setTargetAtTime(P.tiefe, t, 0.08);
+      this.jitTiefe.gain.setTargetAtTime(P.zittern, t, 0.08); this.rGain.gain.setTargetAtTime(P.rauschen, t, 0.08);
+      this.g.gain.setTargetAtTime(P.vol * vol, t, 0.06);
+    },
+    aus() {
+      if (!this.ctx) return;
+      this.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06);
+    },
+  };
   const vfHubTon = {
     ctx: null, master: null, bvi: null, bviFilter: null, bviGain: null,
     tail: null, tailFilter: null, tailGain: null,
@@ -6183,8 +6241,11 @@
     const W = VF.hubWrack, g = VF_HUB_GRAV, e = 0.35, mu = 0.55;
     W.t += dt;
     const F = VF.flug || (VF.flug = {});
-    F.rpm = (F.rpm || 0) * Math.exp(-2.2 * dt); F.collective = 0; VF.hubLast = 0; VF.hubSpeed = 0;
-    VF.rotor = ((VF.rotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * dt) % (Math.PI * 2);
+    VF.hubLast = 0; VF.hubSpeed = 0;
+    if (!W.flug) {   // v1.8.13: beim Flugzeug-Wrack gibt es keinen Rotor
+      F.rpm = (F.rpm || 0) * Math.exp(-2.2 * dt); F.collective = 0;
+      VF.rotor = ((VF.rotor || 0) + (F.rpm || 0) * VF_HUB_ROTOR_DREH * dt) % (Math.PI * 2);
+    }
     const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
     for (let s = 0; s < n; s++) for (const T of W.teile) {
       if (T.ruht) continue;
@@ -6248,15 +6309,15 @@
     const Rp = W.rumpf.p;
     W.qualm = (W.qualm || 0) + dt * 9;
     while (W.qualm >= 1) { W.qualm -= 1; if (W.t < VF_HUB_WRACK_S - 0.8) vfHubWrackWolke(Rp[0], Rp[2], 1, false, Rp[1] + 0.5); }
-    VF.x = Rp[0]; VF.y = Rp[2]; VF.z = Math.max(0, Rp[1] - 0.6); VF.roll = 0; VF.pitch = 0;
+    VF.x = Rp[0]; VF.y = Rp[2]; VF.z = W.flug ? Math.max(0, Rp[1]) : Math.max(0, Rp[1] - 0.6); VF.roll = 0; VF.pitch = 0;
     if (typeof vfRauchSchritt === 'function') vfRauchSchritt(dt, 0, false);
     if (W.t >= VF_HUB_WRACK_S) vfHubWrackEnde();
   }
   function vfHubWrackEnde() {
     const W = VF.hubWrack;
     VF.hubWrack = null;
-    if (W && VF.gl) W.teile.forEach((T) => { try { VF.gl.deleteBuffer(T.pu.b); } catch (e) { /* egal */ } });
-    if (VF.aktiv && VF.pts) vfZuruecksetzen();
+    if (W && VF.gl) W.teile.forEach((T) => { try { if (T.pu) VF.gl.deleteBuffer(T.pu.b); } catch (e) { /* egal */ } });
+    if (VF.aktiv && VF.pts) { vfZuruecksetzen(); if (W && W.flug) VF.flug = vfFlugStart(); }   // v1.8.13: Flugzeug wieder am Start
   }
   // Weltmatrix (spaltenweise) eines Wrackteils.
   function vfHubWrackMatrix(T) {
@@ -6382,7 +6443,7 @@
     if (st) st.speedKmh = 0;
     VF.dtBild = dt;
     const vorX = VF.x, vorY = VF.y;
-    if (VF.flieger) { vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
+    if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
     else if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
     else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
@@ -6400,7 +6461,7 @@
   // BESTELLT: "rc flugzeug einbauen, ich poste gleich sketchfab modell (virtuelles fliegen, so wie helikopter auswaehlbar)".
   // Das Flugzeug laeuft im Helikopter-Zweig (VF.hubschrauber ist auch fuer das Flugzeug wahr: keine Fahrphysik, keine NPCs,
   // Tore statt Linie), mit eigenem Flugmodell (vfFlugPhysik), eigener Weltmatrix fuer das Modell (img/autos/rcflug/,
-  // tools/rcflug.py, gezeichnet mit dem Auto-Shader ueber M.flugW) und dem Brushless-Ton (vfRcTon).
+  // tools/rcflug.py, gezeichnet mit dem Auto-Shader ueber M.flugW) und dem Gluehzuender-Ton (vfFlugTon, v1.8.13; vorher Brushless).
   // Flugmodell (Arcade): Lage als Drehmatrix (Achsen L = links, U = oben, F = vorn in Welt x, Hoehe, y). Kraefte:
   // Auftrieb laengs U mit kL * v_vorn^2 * CL(alpha) (CL = 0,2 + 2 pi alpha bis zum Abriss bei 0,26 rad, danach faellt er),
   // Widerstand gegen die Bewegung kL * v^2 * (0,03 + 0,06 CL^2), Schub laengs F (faellt mit dem Tempo), Schwerkraft wie
@@ -6484,11 +6545,63 @@
   function vfFlugCrash(grund) {
     const S = VF.flug;
     if (!S || S.crash > 0) return;
+    // v1.8.13 BESTELLT: "Make the plane crash like the heli (parts fall apart)": das Modell zerfaellt in seine Teile
+    // (vfFlugWrackBauen), die mit dem Tempo des Flugzeugs davonfliegen; danach wie bisher zurueck auf die Bahn.
+    let W = null;
+    try { W = VF.aktiv && VF.gl && VF.modell && VF.modell.ecken ? vfFlugWrackBauen() : null; } catch (e) { W = null; log('Flugzeug-Wrack: ' + e.message, 'warn'); }
+    if (W) VF.hubWrack = W;
     S.crash = VF_FLUG.crashS; S.v = [0, 0, 0]; S.gas = 0; S.rpm = 0;
     VF.hubLuft = false;
     try { if (soundEnabled) { vfHubTon.init(); vfHubTon.crash(0.8); } } catch (e) { /* ohne Ton */ }
-    vfRcTon.aus();
+    vfRcTon.aus(); vfFlugTon.aus();
     showHudToast(grund || 'Crash!');
+  }
+  // v1.8.13: Wrack des Flugzeugs. Teile = Gruppen der aufbauTeile (Rumpf, jede Tragflaechenhaelfte, Hoehen- und Seitenleitwerk,
+  // Kabine, Spinner, Propeller, Fahrwerk-Streben, je Rad Reifen + Felge zusammen). Jedes Teil ist ein starrer Koerper wie beim
+  // Heli (vfHubWrackSchritt: Schwerkraft, Bodenstoesse, Reibung, liegen bleiben); Masse und Traegheit aus dem Quader der Ecken.
+  // Ort p (Welt: x, Hoehe, y) ist die Quadermitte c (Modellmeter), Lage R aus dem Flugzeug, Anfangstempo = Flugtempo + Streuung.
+  function vfFlugWrackBauen() {
+    const M = VF.modell, S = VF.flug, s = VF_EINHEITEN_JE_M;
+    if (!M || !M.ecken || !S || !S.F) return null;
+    const R0 = [[S.L[0], S.U[0], S.F[0]], [S.L[1], S.U[1], S.F[1]], [S.L[2], S.U[2], S.F[2]]];
+    const p0 = [VF.x, VF.z || 0, VF.y];
+    const welt = (m) => { const r = vfV.mv(R0, m); return [p0[0] + r[0] * s, p0[1] + r[1] * s, p0[2] + r[2] * s]; };
+    const zufall = (a, b) => a + Math.random() * (b - a);
+    const v0 = vfV.mul(S.v, 0.7);   // der Aufprall frisst einen Teil des Tempos
+    const om = vfV.add(vfV.add(vfV.mul(S.F, S.p || 0), vfV.mul(S.L, S.q || 0)), vfV.mul(S.U, S.r || 0));
+    const gruppen = new Map();
+    for (const t of M.aufbauTeile) {
+      const k = t.nabe ? 'rad' + t.nabe.join(',') : t.name;
+      if (!gruppen.has(k)) gruppen.set(k, { name: t.name, teile: [] });
+      gruppen.get(k).teile.push(t);
+    }
+    const teile = [];
+    for (const [k, G] of gruppen) {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const t of G.teile) for (let i = t.ecke0; i < t.ecke0 + t.ecken; i++) for (let j = 0; j < 3; j++) { const x = M.ecken[i * 8 + j]; if (x < lo[j]) lo[j] = x; if (x > hi[j]) hi[j] = x; }
+      const c = [0, 1, 2].map((j) => (lo[j] + hi[j]) / 2), halb = [0, 1, 2].map((j) => Math.max(0.04, (hi[j] - lo[j]) / 2 * s));
+      const p = welt(c), r = vfV.sub(p, p0);
+      const raus = Math.hypot(r[0], r[2]) > 1e-3 ? vfV.mul([r[0], 0, r[2]], 1 / Math.hypot(r[0], r[2])) : [zufall(-1, 1), 0, zufall(-1, 1)];
+      const rumpf = k === 'Rumpf';
+      let v = vfV.add(vfV.add(v0, vfV.mul(vfV.kreuz(om, r), 0.5)), rumpf ? [0, zufall(1, 4), 0] : vfV.add(vfV.mul(raus, zufall(3, 11)), [0, zufall(4, 12), 0]));
+      const vl = Math.hypot(v[0], v[1], v[2]); if (vl > 90) v = vfV.mul(v, 90 / vl);
+      let w = [zufall(-5, 5), zufall(-5, 5), zufall(-5, 5)];
+      if (k === 'Propeller' || k === 'Spinner') w = vfV.add(w, vfV.mul(S.F, Math.min(40, (S.rpm || 0) * VF_FLUG.propDreh * 0.5)));
+      const m = Math.max(0.01, 8 * halb[0] * halb[1] * halb[2]) * (rumpf ? 1.5 : 1);
+      const hi2 = halb.map((x) => Math.max(0.15, x) ** 2);
+      const I = [m / 3 * (hi2[1] + hi2[2]), m / 3 * (hi2[0] + hi2[2]), m / 3 * (hi2[0] + hi2[1])];
+      const ecken = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) ecken.push([sx * halb[0], sy * halb[1], sz * halb[2]]);
+      teile.push({ art: rumpf ? 'rumpf' : 'teil', name: G.name, modellTeile: G.teile, c, p, R: R0.map((z) => z.slice()), v, w, m, invI: I.map((x) => 1 / Math.max(1e-5, x)), ecken, tonAt: 0 });
+    }
+    vfHubWrackWolke(VF.x, VF.y, 16, true);
+    return { flug: true, teile, t: 0, rumpf: teile.find((T) => T.art === 'rumpf') || teile[0] };
+  }
+  // Weltmatrix (spaltenweise) eines Flugzeug-Wrackteils: p + R * s * (m - c).
+  function vfFlugWrackMatrix(T) {
+    const s = VF_EINHEITEN_JE_M, R = T.R, c = T.c, p = T.p;
+    const o = [0, 1, 2].map((i) => p[i] - s * (R[i][0] * c[0] + R[i][1] * c[1] + R[i][2] * c[2]));
+    return [R[0][0] * s, R[1][0] * s, R[2][0] * s, 0, R[0][1] * s, R[1][1] * s, R[2][1] * s, 0, R[0][2] * s, R[1][2] * s, R[2][2] * s, 0, o[0], o[1], o[2], 1];
   }
   function vfFlugPhysik(dt) {
     const C = VF_FLUG;
@@ -6633,15 +6746,23 @@
   }
   function vfFlugTonSchritt() {
     const S = VF.flug;
-    if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfRcTon.aus(); return; }
-    vfRcTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (VF.flugTempo || 0) / 800) : 0, S.gas);
+    if (!S || !S.F || S.crash > 0 || !soundEnabled) { vfFlugTon.aus(); return; }
+    vfFlugTon.update(S.rpm > 0.02 ? 0.15 + S.rpm * 0.95 + Math.min(0.15, (VF.flugTempo || 0) / 800) : 0, S.gas);
   }
   // Weltmatrizen des Modells fuer vfModellZeichnen / vfModellSchatten: Rumpf (flugW) und Propeller (propW, dreht um die
   // Laengsachse durch die Nabe meta.prop).
   function vfFlugModellMatrizen(M) {
     const S = VF.flug;
     if (!M) return false;
-    if (!S || !S.F) { M.flugW = null; M.propW = null; return false; }
+    if (!S || !S.F) { M.flugW = null; M.propW = null; M.wrackW = null; return false; }
+    const Wk = VF.hubWrack && VF.hubWrack.flug ? VF.hubWrack : null;
+    if (Wk) {   // v1.8.13: Wrack - jedes Modellteil mit der Lage seines Wrackteils
+      if (!M.wrackW) M.wrackW = new Map();
+      for (const T of Wk.teile) { const w = vfFlugWrackMatrix(T); for (const t of T.modellTeile) M.wrackW.set(t, w); }
+      M.flugW = vfFlugWrackMatrix(Wk.rumpf); M.propW = M.flugW;
+      return true;
+    }
+    M.wrackW = null;
     M.flugW = vfFlugW(S, VF.x, VF.y, VF.z || 0);
     const n = M.meta.prop || [0, 0, 0];
     M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(VF.prop || 0), vfT(-n[0], -n[1], -n[2]));
@@ -6681,7 +6802,7 @@
       VF.letzt = now; VF.dtBild = 0; vfMalen(); vfHud();
       if (physEngine && physEngine.state) physEngine.state.vfNutzung = 0;
       if (VF.hubschrauber) vfHubTon.ausblenden();
-      if (VF.flieger) vfRcTon.aus();
+      if (VF.flieger) vfFlugTon.aus();
       return;
     }
     const dt = VF.letzt ? Math.min(0.05, (now - VF.letzt) / 1000) : 0.016;
@@ -8522,7 +8643,7 @@
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
       dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      setze(t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
+      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
     dreckJetzt = 0;
@@ -10462,7 +10583,7 @@
     VF.hoehe = null;
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
-    vfRcTon.aus();   // v1.7.6
+    vfRcTon.aus(); vfFlugTon.aus();   // v1.7.6
     vfNpcStimmenAus();   // v1.7.10
     vfSplitEnde();   // v1.7.24
     vfNpcFest = null;   // v1.7.8
