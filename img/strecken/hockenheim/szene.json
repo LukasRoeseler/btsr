@@ -521,5 +521,42 @@
  "dreiecke": {
   "q": 150298,
   "p": 30841
+ },
+ "marken": {
+  "geprueft": [
+   "m0.jpg",
+   "m25.png",
+   "m26.jpg",
+   "m27.jpg",
+   "m28.jpg",
+   "m29.jpg",
+   "m31.jpg",
+   "m32.jpg",
+   "m33.jpg",
+   "m34.jpg",
+   "m43.jpg",
+   "m44.png",
+   "m45.jpg",
+   "m46.jpg",
+   "m47.jpg",
+   "m48.png",
+   "m49.jpg",
+   "m50.jpg",
+   "m52.jpg",
+   "m54.jpg",
+   "m58.jpg",
+   "m59.jpg",
+   "m62.jpg",
+   "m63.jpg",
+   "m64.jpg",
+   "m65.jpg",
+   "m66.jpg",
+   "m83.jpg"
+  ],
+  "ersetzt": {
+   "m34.jpg": "Santander-Bande -> OMEGASIM (erfunden)",
+   "m62.jpg": "F1-2010-Logo -> GRAND PRIX (neutral)",
+   "m47.jpg": "rotes Schild mit Logo -> leer"
+  }
  }
 }
