@@ -32082,9 +32082,11 @@
             if (VF.wxEinmalAt !== null) f.push('geplanter Wechsel bleibt');
             vfHud();
             if (!b.classList.contains('vf-an')) f.push('Knopf nicht hell bei Regen');
+            // v1.8.13: zweiter Druck = Schnee (Regen mit Flocken), dritter = trocken
             b.click(); vfHud();
-            if (weather !== 'dry' || b.classList.contains('vf-an')) f.push('zweiter Druck: ' + weather);
-            b.click();
+            if (weather !== 'rain' || !vfSchneeAn()) f.push('zweiter Druck: ' + weather + ' (Schnee ' + vfSchneeAn() + ')');
+            b.click(); vfHud();
+            if (weather !== 'dry' || vfSchneeAn() || b.classList.contains('vf-an')) f.push('dritter Druck: ' + weather);
           }
           virtuellBeenden();
           if (weather !== 'dry') f.push('Wetter nach dem Beenden ' + weather);
