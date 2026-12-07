@@ -35745,3 +35745,185 @@
     } finally { try { if (merk === null) localStorage.removeItem(VF_SCHEIBE_STORE); else localStorage.setItem(VF_SCHEIBE_STORE, merk); } catch (e) { /* egal */ } }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe 86 %, Wahl gelesen, ungueltig -> 86 %, in Darstellung' };
   });
+
+  // v1.8.13 (Issue #1): beim Verlassen der virtuellen Fahrt steht das echte Auto nicht mit dem letzten Befehl da.
+  stAdd('Virtuell v1.8.13: echtes Auto bekommt beim Start und beim Beenden ein Paket "steh" (Lenkung 0, Gas 0), Rolle kommt zurueck (Issue #1)', () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : null;
+    const echt = { role: 'player', device: { id: 'probe-issue1' }, alias: '', colorId: 'rot', sim: false, testSenke: [] };
+    const merkGarage = garage.slice(), merkSpieler = playerCar, merkLicht = headlightsOn;
+    try {
+      garage.push(echt);
+      setCarRole(echt, 'player');
+      headlightsOn = true;
+      echt.testSenke.length = 0;
+      if (!virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) return { skip: true, mass: 'virtuelle Fahrt startet hier nicht (kein WebGL?)' };
+      if (playerCar === echt) f.push('echtes Auto bleibt Spieler');
+      const s1 = echt.testSenke.filter((p) => p.steer === 0 && p.throttle === 0);
+      if (!s1.length) f.push('beim Start kein Neutral-Paket');
+      if (s1.length && (s1[0].lightBits & LIGHT_HEAD)) f.push('Start: Licht bleibt an');
+      echt.testSenke.length = 0;
+      virtuellBeenden();
+      if (playerCar !== echt || echt.role !== 'player') f.push('Rolle nicht zurueck (' + echt.role + ')');
+      const s2 = echt.testSenke.filter((p) => p.steer === 0 && p.throttle === 0);
+      if (!s2.length) f.push('beim Beenden kein Neutral-Paket');
+      if (s2.length && !(s2[0].lightBits & LIGHT_HEAD)) f.push('Ende: Licht wie vor der Fahrt fehlt');
+      if (headlightsOn !== true) f.push('Lichtschalter nicht zurueck');
+      if (garage.some((c) => c.virtuell)) f.push('virtuelles Auto bleibt in der Garage');
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      playerCar = merkSpieler; headlightsOn = merkLicht;
+      if (merkTab && typeof showTab === 'function') showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Start und Ende senden Lenkung 0 / Gas 0, Spieler und Licht kommen zurueck' };
+  });
+
+  // v1.8.13 (Issue #19): MJPEG-Parser mit wachsendem Puffer, gleiche Frames wie bei beliebigen Stueckgroessen.
+  stAdd('Onboard v1.8.13: MJPEG-Parser mit wachsendem Puffer liefert bei jedem Stueckschnitt dieselben Frames (Issue #19)', () => {
+    if (typeof onbM5Parser !== 'function') return { skip: true, mass: 'kein Onboard-Parser' };
+    const f = [];
+    const enc = (s) => new TextEncoder().encode(s);
+    const frames = [];
+    let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const groessen = [0, 1, 5, 40, 3000, 70000, 140000];   // inkl. leerem und Frames groesser als der Startpuffer
+    for (let i = 0; i < groessen.length; i++) {
+      const b = new Uint8Array(groessen[i]);
+      for (let j = 0; j < b.length; j++) b[j] = rnd() < 0.02 ? 13 : Math.floor(rnd() * 256);   // auch CR/LF und "Content-Length" ist im Zufall egal
+      frames.push(b);
+    }
+    // Ein Frame enthaelt absichtlich den Text "Content-Length: 5\r\n\r\n" in den Nutzdaten.
+    const falle = enc('xxContent-Length: 5\r\n\r\nabcde'); frames.push(falle);
+    const teile = [];
+    frames.forEach((fr, i) => {
+      teile.push(enc((i ? '\r\n--frame\r\n' : '') + 'Content-Type: image/jpeg\r\nContent-Length: ' + fr.length + '\r\n\r\n'));
+      teile.push(fr);
+    });
+    let gesamt = 0; teile.forEach((x) => { gesamt += x.length; });
+    const strom = new Uint8Array(gesamt); let o = 0; teile.forEach((x) => { strom.set(x, o); o += x.length; });
+    const gleich = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+    const lauf = (schnitt) => {
+      const p = onbM5Parser(); const aus = []; let pos = 0, n = 0;
+      while (pos < strom.length) {
+        const len = Math.min(schnitt(n++), strom.length - pos);
+        p.anhaengen(strom.subarray(pos, pos + len)); pos += len;
+        for (let fr = p.extrahiere(); fr; fr = p.extrahiere()) aus.push(fr);
+      }
+      return aus;
+    };
+    const schnitte = {
+      'je Byte (nur kleine Teile)': null,
+      'krumm 1..97': (n) => 1 + ((n * 37) % 97),
+      'je 1000': () => 1000,
+      'je 65535': () => 65535,
+      'ein Stueck': () => strom.length,
+      'zufaellig': () => 1 + Math.floor(rnd() * 20000),
+    };
+    for (const [name, fn] of Object.entries(schnitte)) {
+      if (!fn) continue;
+      const aus = lauf(fn);
+      if (aus.length !== frames.length) { f.push(name + ': ' + aus.length + ' statt ' + frames.length + ' Frames'); continue; }
+      for (let i = 0; i < frames.length; i++) if (!gleich(aus[i], frames[i])) { f.push(name + ': Frame ' + i + ' verfaelscht'); break; }
+    }
+    // Grenzen mitten in der Kopfzeile: je Byte nur fuer die ersten 400 Bytes, dann in Stuecken.
+    { const aus = lauf((n) => (n < 400 ? 1 : 5000)); if (aus.length !== frames.length) f.push('Kopfzeile je Byte: ' + aus.length + ' Frames'); }
+    // Notbremse: 3 MB Muell ohne Kopf, danach ein gueltiger Frame wird noch gefunden.
+    { const p = onbM5Parser(); const muell = new Uint8Array(1000000); for (let i = 0; i < 4; i++) p.anhaengen(muell);
+      p.anhaengen(enc('Content-Length: 3\r\n\r\nxyz')); const fr = p.extrahiere();
+      if (!fr || fr.length !== 3) f.push('nach Notbremse kein Frame'); }
+    // Kein O(n^2): 200 Frames zu 60 kB in 1-kB-Stuecken, die Zeit bleibt klein.
+    { const p = onbM5Parser(); const fr = new Uint8Array(60000); const kopf = enc('Content-Length: 60000\r\n\r\n'); let n = 0;
+      const t0 = performance.now();
+      for (let k = 0; k < 200; k++) { const b = new Uint8Array(kopf.length + fr.length); b.set(kopf, 0); b.set(fr, kopf.length);
+        for (let q = 0; q < b.length; q += 1000) { p.anhaengen(b.subarray(q, q + 1000)); while (p.extrahiere()) n++; } }
+      const ms = performance.now() - t0;
+      if (n !== 200) f.push('Dauerlauf ' + n + ' statt 200 Frames');
+      if (ms > 4000) f.push('Dauerlauf zu langsam: ' + Math.round(ms) + ' ms'); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : frames.length + ' Frames bei fuenf Stueckelungen, Notbremse und Dauerlauf stimmen' };
+  });
+
+  // v1.8.13 (Issue #20): alte Firmware (Flag 0x01) und Pad-Rumble von Spieler 1 bei fremdem Pad.
+  stAdd('DualSense v1.8.13: Griff-Rumble setzt auch COMPATIBLE_VIBRATION (alte Firmware), dsGripAktiv nur wenn der DualSense Spieler 1 ist (Issue #20)', () => {
+    if (typeof dsBericht !== 'function' || typeof dsGripAktiv !== 'function') return { skip: true, mass: 'kein DualSense-Code' };
+    const f = [];
+    const merk = { zs: zweiSpieler, ro: rumbleOn, pfs: padsFuerSpieler, geraet: dsGeraet, letzt: dsGripLetzt };
+    try {
+      dsGripLetzt = false;
+      const mit = dsBericht(null, null, false, 0, 0.5, 0).daten;
+      if ((mit[0] & 0x03) !== 0x03) f.push('valid_flag0 ohne 0x01 und 0x02: ' + mit[0]);
+      if (!(mit[38] & 0x04)) f.push('COMPATIBLE_VIBRATION2 fehlt (neue Firmware)');
+      if (mit[3] !== 128) f.push('linker Motor ' + mit[3]);
+      dsGripLetzt = false;
+      const ohne = dsBericht(null, null, false, 0, 0, 0).daten;
+      if (ohne[0] & 0x03) f.push('reiner Triggerbericht setzt Rumble-Flags: ' + ohne[0]);
+      if (ohne[38] & 0x04) f.push('reiner Triggerbericht setzt VIBRATION2');
+      dsGripLetzt = false;
+      dsGeraet = { fake: true }; rumbleOn = true;
+      const xbox = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', mapping: 'standard' };
+      const ds = { id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', mapping: 'standard' };
+      zweiSpieler = false;
+      if (!dsGripAktiv()) f.push('Ein-Spieler-Modus: nicht aktiv');
+      zweiSpieler = true;
+      padsFuerSpieler = () => ({ p1: xbox, p2: ds, p3: null });
+      if (dsGripAktiv()) f.push('anderes Pad ist Spieler 1: Pad-Rumble von Spieler 1 wuerde abgeschaltet');
+      padsFuerSpieler = () => ({ p1: ds, p2: xbox, p3: null });
+      if (!dsGripAktiv()) f.push('DualSense ist Spieler 1: nicht aktiv');
+      padsFuerSpieler = () => ({ p1: null, p2: null, p3: null });
+      if (!dsGripAktiv()) f.push('kein Pad bekannt: wie bisher aktiv');
+    } finally {
+      zweiSpieler = merk.zs; rumbleOn = merk.ro; padsFuerSpieler = merk.pfs; dsGeraet = merk.geraet; dsGripLetzt = merk.letzt;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Flags 0x03 + VIBRATION2, Pad von Spieler 1 bleibt bei fremdem Spieler-1-Pad unberuehrt' };
+  });
+
+  // v1.8.13 (Issue #27): Sicherung ueber Dateidialog (File System Access API), gemerkter Griff, Rueckfall auf Download.
+  stAdd('Sicherung v1.8.13: Speichern ueber showSaveFilePicker mit gemerktem Ort, Abbruch sichert nichts, Rueckfall Download (Issue #27)', async () => {
+    if (typeof sicherungExport !== 'function') return { skip: true, mass: 'keine Sicherung' };
+    const f = [];
+    const w = window, merk = { sp: w.showSaveFilePicker, op: w.showOpenFilePicker, griff: sichGriffSitzung, dl: sicherungDownload };
+    let dialoge = 0, geschrieben = [], downloads = 0;
+    const griff = { name: 'stick.json', createWritable: async () => ({ write: async (t) => { geschrieben.push(t); }, close: async () => {} }) };
+    try {
+      sicherungDownload = () => { downloads++; };
+      sichGriffSitzung = null;
+      // Ohne eigene Kennung in IndexedDB nicht auf alte Laeufe verlassen: Merk-Eintrag loeschen.
+      try { await sichGriffMerken(null); } catch (e) { /* egal */ }
+      w.showSaveFilePicker = async () => { dialoge++; return griff; };
+      await sicherungExport(false);
+      if (dialoge !== 1 || geschrieben.length !== 1) f.push('erste Sicherung: ' + dialoge + ' Dialoge, ' + geschrieben.length + ' Schreibvorgaenge');
+      if (downloads) f.push('Download trotz Dateidialog');
+      try { JSON.parse(geschrieben[0]); if (JSON.parse(geschrieben[0]).typ !== SICHERUNG_TYP) f.push('Inhalt ist keine Sicherung'); } catch (e) { f.push('Inhalt kein JSON'); }
+      await sicherungExport(false);
+      if (dialoge !== 1 || geschrieben.length !== 2) f.push('zweite Sicherung soll ohne Dialog in dieselbe Datei gehen: ' + dialoge + '/' + geschrieben.length);
+      await sicherungExport(true);
+      if (dialoge !== 2 || geschrieben.length !== 3) f.push('Speicherort waehlen fragt nicht neu: ' + dialoge);
+      // Abbruch: nichts schreiben, kein Download.
+      sichGriffSitzung = null; try { await sichGriffMerken(null); } catch (e) { /* egal */ }
+      w.showSaveFilePicker = async () => { const e = new Error('abgebrochen'); e.name = 'AbortError'; throw e; };
+      const vorher = geschrieben.length;
+      await sicherungExport(false);
+      if (geschrieben.length !== vorher || downloads) f.push('Abbruch schreibt oder laedt');
+      // Dialog nicht nutzbar (SecurityError): Download wie bisher.
+      w.showSaveFilePicker = async () => { const e = new Error('nicht erlaubt'); e.name = 'SecurityError'; throw e; };
+      await sicherungExport(false);
+      if (downloads !== 1) f.push('kein Rueckfall auf Download (' + downloads + ')');
+      // Ohne API: Download.
+      delete w.showSaveFilePicker; w.showSaveFilePicker = undefined;
+      await sicherungExport(false);
+      if (downloads !== 2) f.push('ohne API kein Download (' + downloads + ')');
+      // Laden: Dialog liefert eine Datei, Abbruch liefert null, ohne API undefined.
+      w.showOpenFilePicker = async () => [{ getFile: async () => ({ name: 'x.json' }) }];
+      const d = await sichFsaOeffnen(); if (!d || d.name !== 'x.json') f.push('Laden liefert die Datei nicht');
+      w.showOpenFilePicker = async () => { const e = new Error('a'); e.name = 'AbortError'; throw e; };
+      if (await sichFsaOeffnen() !== null) f.push('Laden-Abbruch nicht null');
+      w.showOpenFilePicker = undefined;
+      if (await sichFsaOeffnen() !== undefined) f.push('Laden ohne API nicht undefined');
+    } finally {
+      w.showSaveFilePicker = merk.sp; w.showOpenFilePicker = merk.op; sichGriffSitzung = merk.griff; sicherungDownload = merk.dl;
+      try { await sichGriffMerken(null); } catch (e) { /* egal */ }
+      sichGriffSitzung = merk.griff;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Dialog einmal, danach gemerkter Ort, Abbruch still, Rueckfall Download' };
+  });

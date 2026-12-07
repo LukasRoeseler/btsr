@@ -9822,6 +9822,9 @@
     if (playerCar) setCarRole(playerCar, 'none');
     setCarRole(car, 'player');
     VF.car = car;
+    // v1.8.13 (Issue #1): das echte Auto bekommt ab hier keine Pakete mehr und haelt sonst den letzten Befehl (Licht an,
+    // Lenkung eingeschlagen). Ein letztes Paket "steh": Lenkung 0, Gas 0, Licht aus.
+    vfEchtesAutoNeutral(VF.vorherSpieler);
     // v1.6.27 (Issue #15): RC Stunt Copter - fliegt statt zu fahren. Kein auto.json/auto.bin, keine
     // Fahrphysik, kein Motorsound, kein Geist und keine NPC-Autos; der Hubschrauber wird aus Kasten gebaut.
     VF.hubschrauber = vfHubschrauber();
@@ -10750,6 +10753,12 @@
         auto: VF.flieger ? t('RC Flugzeug') : VF.hubschrauber ? t('RC Stunt Copter') : vfAutoName(vfAutoWahl()), minMs });
     } catch (e) { if (typeof log === 'function') log('Virtuelle Streckenzeiten: ' + e.message, 'warn'); }
   }
+  // v1.8.13 (Issue #1): ein Paket "steh" an das echte Auto (Lenkung 0, Gas 0). Gibt true zurueck, wenn eins ging.
+  function vfEchtesAutoNeutral(c, licht) {
+    if (!c || c.virtuell || garage.indexOf(c) < 0 || (!c.rx && !c.testSenke)) return false;
+    try { writeToCar(c, 0, 0, trackModeBit() | (licht ? LIGHT_HEAD : 0)).catch(() => {}); } catch (e) { return false; }
+    return true;
+  }
   function virtuellBeenden() {
     if (VF.aktiv) vfZeitenAbschluss();
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
@@ -10830,6 +10839,10 @@
     VF.motorVonUns = false; VF.motorVorher = null;
     if (VF.vorherSpieler && garage.indexOf(VF.vorherSpieler) >= 0 && VF.vorherRolle) setCarRole(VF.vorherSpieler, VF.vorherRolle);
     trackMode = VF.trackModeVorher || trackMode;
+    // v1.8.13 (Issue #1): das echte Auto wieder in Neutral (Lenkung 0, Gas 0) mit dem Licht wie vor der Fahrt; danach
+    // uebernimmt der Sendetakt. Ohne das stand es mit dem letzten Befehl (Licht, Lenkung) da, bis eine Eingabe kam.
+    vfEchtesAutoNeutral(VF.vorherSpieler, typeof headlightsOn !== 'undefined' && headlightsOn);
+    VF.vorherSpieler = null;
     if (VF.autoShiftVorher !== undefined) physEngine.config.autoShift = VF.autoShiftVorher;
     VF.autoShiftVorher = undefined;
     // v1.3.66 BESTELLT: "Wenn ich aus dem virtuellen Fahren zurueckkomme, das Auto-Tempo auf 0 km/h
