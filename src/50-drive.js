@@ -3178,6 +3178,22 @@
     }
     log('Autopilot aus: Tempo uebernommen (Faktor ' + f.toFixed(2) + '), Auto rollt von dort aus.', 'info');
   }
+  // v1.7.140 GEMELDET: "Spieler 2 bekommt nach dem Ende der Gelbphase einen starken Schub, bei Spieler 1 war das mal so."
+  // Ursache: die Uebergabe aus v1.0.39 (apUebergabe) gab es nur fuer Spieler 1. Unter Autopilot geht das Gas ungestreckt
+  // hinaus, danach kommen topSpeedScale und Akku-Ausgleich wieder drauf, und dasselbe Modelltempo ergab bis zu 1,8-mal so
+  // viel Gas. Jetzt dieselbe Teilung fuer jeden Zusatzspieler (z.apVorher), im RC-Modus ueber seinen Auslaufwert.
+  function apUebergabeVon(z) {
+    const f = Math.max(0.05, (topSpeedScale || 1)
+      * (typeof batteryCompensationScale === 'function' ? batteryCompensationScale() : 1));
+    if (spielerPhysikAn(z)) {
+      const st = z.motor.state;
+      st.speedKmh /= f;
+      if (typeof st.virtualSpeed === 'number') st.virtualSpeed /= f;
+    } else if (z.rcLage) {
+      z.rcLage.wert = Math.max(0, Math.min(1, (z.outThrottle || 0) / f));
+    }
+    log('Autopilot aus (Spieler ' + z.nr + '): Tempo uebernommen (Faktor ' + f.toFixed(2) + '), Auto rollt von dort aus.', 'info');
+  }
   function autopilotGreiftFuer(wer) {
     const zPl = wer >= 2 ? zusatzPlatz(wer) : null;
     const car = zPl ? zPl.car : playerCar;
@@ -3853,7 +3869,7 @@
     z.apTakt = false;
     // v1.2.4: eigener Modus je Spieler (spielerPhysikAn, 49-spieler.js).
     if (!spielerPhysikAn(z)) {
-      if (!autopilotGreiftFuer(z.nr)) { z.lastTime = null; return; }
+      if (!autopilotGreiftFuer(z.nr)) { if (z.apVorher) apUebergabeVon(z); z.apVorher = false; z.lastTime = null; return; }
       z.apTakt = true;
       if (z.lastTime === null) apEinstieg(z.motor, Math.max(0, z.throttle || 0));
     }
@@ -3910,6 +3926,8 @@
     let lenkung = fahrhilfeVollGilt(z.car) ? 0 : z.steer;
     let bremse = gasKennlinie(Math.max(0, -z.throttle), z.motor.config.brakeGamma);
     const ap2 = autopilot(bremse, z.nr);
+    if (!ap2 && z.apVorher) apUebergabeVon(z);   // v1.7.140: Uebergabe ohne Temposprung auch fuer Spieler 2/3
+    z.apVorher = !!ap2;
     if (ap2) {
       gas = ap2.throttle;
       bremse = ap2.brake;
