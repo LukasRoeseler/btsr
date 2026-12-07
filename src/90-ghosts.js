@@ -5509,7 +5509,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const PIT_RAND_BREMS_RAMPE_MS = 100;
   const PIT_RAND_KURZ_MS = 500;
   function pitRandTempo() { return Math.max(GHOST_READ_MIN * 1.05, formationPace() * PIT_RAND_LANGSAM); }
-  function pitRandByte(car) { return pitRandSofort(car) ? pitQuer(car) : null; }
+  // v1.7.140 BESTELLT: "Beim Pitten ueber Querlage: kommt als naechstes eine Linkskurve, erst einen Links-Rechts-Impuls wie
+  // beim Safety Car." Liegt beim Beginn der Randfahrt auf dem aktuellen oder dem naechsten Teil eine Linkskurve (rechts ist dort
+  // aussen), geht das Querlagen-Byte zuerst SC_AUSPARK_LINKS_MS voll links, dann SC_AUSPARK_RECHTS_MS voll rechts (dieselben
+  // Zeiten wie beim Losfahren des Safety Cars) und dann wie bisher voll rechts.
+  function pitLinksKurveVoraus(g) {
+    const t = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles : null;
+    if (!t || t.length < 2 || !g) return false;
+    const i = g.tileIndex;
+    return ghostTurnOf(t[i].type) === -1 || ghostTurnOf(t[(i + 1) % t.length].type) === -1;
+  }
+  function pitRandImpuls(p, now) {
+    if (!p || !p.lrAt) return 0;
+    const seit = now - p.lrAt;
+    if (seit < 0 || seit >= SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS) return 0;
+    return seit < SC_AUSPARK_LINKS_MS ? -1 : 1;
+  }
+  function pitRandByte(car) {
+    if (!pitRandSofort(car)) return null;
+    const q = pitQuer(car);
+    const lr = pitRandImpuls(car.ghost.pit, rennZeitJetzt());
+    return lr < 0 && q === pitRandQuer(car.ghost.pit) ? -1 : q;
+  }
   // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
   function pitRandSofort(car) {
     const p = car && car.ghost && car.ghost.pit;
@@ -6382,6 +6403,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorPk = nT > 1 ? (pk - 1 + nT) % nT : pk;
       if ((g.tileIndex === pk || g.tileIndex === vorPk) && npcTankort() === 'rand') {
         p.ort = 'rand'; p.phase = 'rand'; p.at = now; p.vorlauf = g.tileIndex !== pk;   // v1.7.76: ein Teil Vorlauf
+        p.lrAt = pitLinksKurveVoraus(g) ? now : 0;   // v1.7.140: Linkskurve voraus: erst Links-Rechts-Impuls
         log(garageLabel(car) + ': zieht per Querlage an den Rand der Box' + (p.vorlauf ? ' (ein Teil vorher).' : '.'), 'info');
         return true;
       }

@@ -35252,3 +35252,71 @@
     } finally { s.zurueck(); cb.checked = merkCb; applyScanMode(); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Stand auf der Bahn ohne Schuetteln: kein Gas; Schuetteln: Einfuehrungsrunde faehrt an' };
   }));
+
+  // v1.7.140: Spieler 2 bekam nach dem Ende der Gelbphase einen Schub (fehlende Uebergabe wie bei Spieler 1, v1.0.39).
+  stAdd('Gelb v1.7.140: Spieler 2 - Uebergabe ohne Temposprung nach dem Autopiloten', () => {
+    const f = [];
+    const z = zusatzPlatz(2);
+    const merk = { fl: flagState, tm: trackMode, top: topSpeedScale, pc: playerCar, form: raceFormationLap, car: z.car,
+                   v: z.motor.state.speedKmh, vv: z.motor.state.virtualSpeed, vor: z.apVorher, lt: z.lastTime,
+                   garage: garage.splice(0, garage.length) };
+    try {
+      // 1. Teilung durch denselben Faktor wie bei Spieler 1.
+      topSpeedScale = 1.5; z.motor.state.speedKmh = 30;
+      z.apVorher = false;
+      apUebergabeVon(z);
+      const erwartet = 30 / (1.5 * batteryCompensationScale());
+      if (Math.abs(z.motor.state.speedKmh - erwartet) > 1e-6) f.push('Modelltempo ' + z.motor.state.speedKmh + ' statt ' + erwartet.toFixed(2));
+      // 2. Im Takt: Gelb -> Gruen ruft die Uebergabe genau einmal.
+      const nr = OMEGA_TEST.attrappeGhost('P2Gelb'); garage.push(nr);
+      z.car = nr; trackMode = 'on'; raceFormationLap = false; playerCar = null; topSpeedScale = 1.5;
+      flagState = 'yellow'; z.lastTime = null; z.apVorher = false;
+      physicsStepVon(z);
+      if (!z.apVorher) f.push('unter Gelb nicht als Autopilot gemerkt');
+      z.motor.state.speedKmh = 30;
+      flagState = 'green';
+      physicsStepVon(z);
+      if (z.apVorher) f.push('nach Gruen noch als Autopilot gemerkt');
+      if (z.motor.state.speedKmh > 30 / 1.2) f.push('Tempo nach Gelb nicht geteilt (' + z.motor.state.speedKmh + ')');
+    } finally {
+      flagState = merk.fl; trackMode = merk.tm; topSpeedScale = merk.top; playerCar = merk.pc; raceFormationLap = merk.form;
+      z.car = merk.car; z.motor.state.speedKmh = merk.v; z.motor.state.virtualSpeed = merk.vv; z.apVorher = merk.vor; z.lastTime = merk.lt;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spieler 2: Tempo wird beim Ende des Autopiloten geteilt, einmal' };
+  });
+
+  // v1.7.140: Querlagen-Box: vor einer Linkskurve erst Links-Rechts-Impuls wie beim Losfahren des Safety Cars.
+  stAdd('NPC v1.7.140: Querlagen-Box vor Linkskurve - erst Links-Rechts-Impuls', () => {
+    const f = [];
+    const sel = $('ghost-pit-ort');
+    const merk = { tiles: currentTrackTiles, wert: sel && sel.value, garage: garage.splice(0, garage.length), fl: flagState };
+    try {
+      if (sel) sel.value = 'rand';
+      flagState = 'green';
+      const probe = (code) => {
+        currentTrackTiles = codeToTrack(code).tiles; lineCache = null;
+        const pk = pitKachelFuer(0), n = currentTrackTiles.length, vor = (pk - 1 + n) % n;
+        const a = { role: 'ghost', device: { id: 'probe-lr140' }, ghost: { tileIndex: vor, querSoll: 0,
+          pit: { phase: 'anfahrt', platz: 0, laenge: 1000, at: rennZeitJetzt() } } };
+        garage.length = 0; garage.push(a);
+        pitTick(a);
+        return a;
+      };
+      // Links- und Rechtskurven suchen: Strecke mit Linkskurven (L) bzw. nur Rechtskurven (R).
+      const links = probe('SG3L2G3L2'), rechts = probe('SG3R2G3R2');
+      if (!links.ghost.pit.lrAt) f.push('Linkskurve voraus: kein Impuls');
+      if (rechts.ghost.pit.lrAt) f.push('nur Rechtskurven: trotzdem Impuls');
+      const p = links.ghost.pit, t0 = p.lrAt;
+      const w = (ms) => { p.lrAt = rennZeitJetzt() - ms; return pitRandByte(links); };
+      if (w(10) !== -1) f.push('erste Phase nicht voll links (' + w(10) + ')');
+      if (w(SC_AUSPARK_LINKS_MS + 10) !== 1) f.push('zweite Phase nicht voll rechts (' + w(SC_AUSPARK_LINKS_MS + 10) + ')');
+      if (w(SC_AUSPARK_LINKS_MS + SC_AUSPARK_RECHTS_MS + 10) !== 1) f.push('danach nicht voll rechts');
+      if (pitRandByte(rechts) !== 1) f.push('ohne Linkskurve nicht voll rechts');
+    } finally {
+      currentTrackTiles = merk.tiles; lineCache = null; flagState = merk.fl;
+      if (sel) sel.value = merk.wert;
+      garage.length = 0; merk.garage.forEach((c) => garage.push(c));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Linkskurve voraus: links, rechts, dann voll rechts; sonst gleich voll rechts' };
+  });
