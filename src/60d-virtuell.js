@@ -836,6 +836,10 @@
   function vfNebelF() {
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
   }
+  // v1.7.140: Shaderquelle ohne Nebel (AR): der aktuelle Nebelterm und der alte Draussen-Term werden zu 0.0.
+  function vfOhneNebel(src, nebel) {
+    return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
+  }
   function vfFotoGlsl() {
     const wb = vfDrinnen() ? 'vec3(1.025, 1.0, 0.965)' : 'vec3(1.0, 1.0, 0.99)';
     return 'vec3 foto(vec3 c){ c = clamp(c, 0.0, 1.0); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));'
@@ -9341,7 +9345,10 @@
     // hat einen eigenen Grafikkontext; nur dessen Shader werden ohne den Nebelterm uebersetzt.
     if (opts.ar || opts.marker) {
       const quelle = gl.shaderSource.bind(gl);
-      gl.shaderSource = (sh, src) => quelle(sh, String(src).replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0'));
+      // v1.7.140 GEMELDET: "AR: die Strecke sieht sehr blass aus" - seit v1.7.80 (alles drinnen) lautet der Nebelterm anders
+      // (vfNebelF), der feste Ausdruck passte nicht mehr und AR hatte wieder Nebel ab 60 cm. Jetzt wird genau vfNebelF() ersetzt.
+      const nebel = vfNebelF();
+      gl.shaderSource = (sh, src) => quelle(sh, vfOhneNebel(src, nebel));
     }   // v1.6.60: in AR zeichnet die Sitzung, die Leinwand bleibt unsichtbar
     // v1.5.154: OES_standard_derivatives (fwidth) fuer den bildschirm-adaptiven Schatten-PCF des Autos.
     // Ohne die Erweiterung bleibt der feste Kern; der Shader prueft das selbst ueber GL_OES_standard_derivatives.

@@ -17936,6 +17936,8 @@
       try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
     }
     if (vfNebelF().indexOf('vd') < 0) f.push('Nebelausdruck');
+    // v1.7.140: AR ohne Nebel - der Nebelterm in jeder Shaderquelle wird zu 0.0 (sonst blasse Strecke)
+    { const q = 'float f = ' + vfNebelF() + '; x = clamp((vd - 250.0) / 900.0, 0.0, 1.0);'; if (/vd/.test(vfOhneNebel(q))) f.push('AR-Nebel bleibt: ' + vfOhneNebel(q)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lot-Anker zieht 6 Grad zum Lagesensor, orthonormal, ab 20 Grad aus; Schatten-Scheibe und Fotolook kompilieren' + (gl ? '' : ' (ohne WebGL nur Rechnung)') };
   });
   stAdd('v1.7.76: Zurueck ins virtuelle Rennen, App-Startampel passt in ihren Kasten', () => {
