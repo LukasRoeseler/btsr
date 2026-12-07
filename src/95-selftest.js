@@ -31472,6 +31472,103 @@
     return { ok: !f.length, mass: Object.keys(mess).map((k) => k + ' km/h ' + mess[k].toFixed(2) + ' g').join(', ') + ', ' + K.toFixed(2) + ' Grad/g' + (f.length ? ' || ' + f.join('; ') : '') };
   });
 
+  // v1.8.13 BESTELLT: "Uebersteuern im virtuellen Fahren und Reifenquietschen im LibreCorsa-Modus, wie ACC."
+  stAdd('Virtuell v1.8.13: LibreCorsa Zweispurmodell uebersteuert unter Gas, Gegenlenken faengt es, Bremsen bleibt stabil', () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merkTc = lies(VF_LC_TC_STORE), merkAbs = lies(VF_LC_ABS_STORE);
+    const merkH = vfHandling();
+    const info = [];
+    try {
+      vfHandlingSetzen('librecorsa');
+      const P = vfHandlingProfil(VF_GT3);
+      if (!P.zweispur) f.push('Profil ohne Zweispur');
+      const deg = 180 / Math.PI;
+      // Kurvenausgang: 22 m/s, 0,35 Lenk, ab 1 s Vollgas. TC aus: das Heck kommt; mit Gegenlenken bleibt es unter 8 Grad.
+      const lauf = (tc, gegen) => {
+        vfLcStufeSetzen('tc', tc);
+        const z = { vy: 0, r: 0 }; let vx = 22, maxB = 0;
+        for (let i = 0; i < 1250; i++) {
+          const t = i * 0.004, gas = t < 1 ? 0.15 : 1, be = Math.atan2(z.vy, vx) * deg;
+          const lenk = gegen && t > 1 ? Math.max(-1, Math.min(1, 0.35 + 0.05 * be)) : 0.35;
+          if (t > 1) vx += gas * 3 * 0.004;
+          vfDynamik(z, vx, gas > 0.5 ? 3 : 0, gas, lenk, 0.004, 1, P);
+          maxB = Math.max(maxB, Math.abs(Math.atan2(z.vy, vx) * deg));
+        }
+        return { maxB, end: Math.abs(Math.atan2(z.vy, vx) * deg), r: z.r, z };
+      };
+      const frei = lauf(0, false), gegen = lauf(0, true), tc8 = lauf(8, false);
+      info.push('frei ' + frei.maxB.toFixed(0) + ' Grad, Gegenlenken ' + gegen.maxB.toFixed(1) + ' Grad, TC 8 ' + tc8.maxB.toFixed(1));
+      if (!(frei.maxB > 15)) f.push('kein Uebersteuern unter Gas (' + frei.maxB.toFixed(1) + ' Grad)');
+      if (!(gegen.maxB < 8 && gegen.end < 6)) f.push('Gegenlenken faengt es nicht (' + gegen.maxB.toFixed(1) + '/' + gegen.end.toFixed(1) + ')');
+      if (!(tc8.maxB < 5)) f.push('TC 8 haelt das Heck nicht (' + tc8.maxB.toFixed(1) + ')');
+      if (!gegen.z.rad || gegen.z.rad.length !== 4 || !(gegen.z.rad[2].gleit >= 0)) f.push('keine Daten je Rad');
+      // Stabil beim Geradeausbremsen (ABS-Stufe 4).
+      vfLcStufeSetzen('abs', 4);
+      const zb = { vy: 0, r: 0 }; let mb = 0;
+      for (let i = 0; i < 1000; i++) { vfDynamik(zb, 60 - i * 0.01, -14, 0, 0, 0.004, 1, P); mb = Math.max(mb, Math.abs(zb.vy), Math.abs(zb.r)); }
+      if (!(mb < 0.01)) f.push('Bremsen geradeaus instabil (' + mb.toFixed(3) + ')');
+      // Gaswegnehmen in der schnellen Kurve (Lastwechsel): die Gierrate waechst, das Auto dreht ein.
+      const zl = { vy: 0, r: 0 };
+      for (let i = 0; i < 750; i++) vfDynamik(zl, 50, 0, 0.3, 0.12, 0.004, 1, P);
+      const r0 = zl.r; let mr = 0;
+      for (let i = 0; i < 750; i++) { vfDynamik(zl, 50, -5, 0, 0.12, 0.004, 1, P); mr = Math.max(mr, zl.r / r0); }
+      info.push('Lastwechsel x' + mr.toFixed(2));
+      if (!(mr > 1.05)) f.push('kein Lastwechsel-Effekt beim Gaswegnehmen (' + mr.toFixed(2) + ')');
+      // Randstein-Stoss auf der Heckseite aendert die Gierrate gegenueber ohne Stoss.
+      const zk = { vy: 0, r: 0 }, zn = { vy: 0, r: 0 };
+      for (let i = 0; i < 500; i++) { vfDynamik(zk, 45, 0, 0.3, 0.1, 0.004, 1, P); vfDynamik(zn, 45, 0, 0.3, 0.1, 0.004, 1, P); }
+      zk.kerbSeite = -1;
+      for (let i = 0; i < 100; i++) { vfDynamik(zk, 45, 0, 0.3, 0.1, 0.004, 1, P); vfDynamik(zn, 45, 0, 0.3, 0.1, 0.004, 1, P); }
+      if (!(Math.abs(zk.r - zn.r) > 1e-4)) f.push('Randsteinstoss ohne Wirkung');
+      // Die Stufen sind einstellbar und fuehren nicht aus dem Bereich.
+      if (vfLcStufeSetzen('tc', 99) !== 10 || vfLcStufeSetzen('abs', -3) !== 0) f.push('Stufen nicht begrenzt');
+    } finally {
+      try { if (merkTc === null) localStorage.removeItem(VF_LC_TC_STORE); else localStorage.setItem(VF_LC_TC_STORE, merkTc); } catch (e) { /* egal */ }
+      try { if (merkAbs === null) localStorage.removeItem(VF_LC_ABS_STORE); else localStorage.setItem(VF_LC_ABS_STORE, merkAbs); } catch (e) { /* egal */ }
+      vfLcStufenCache = null;
+      vfHandlingSetzen(merkH);
+    }
+    return { ok: !f.length, mass: info.join(', ') + (f.length ? ' || ' + f.join('; ') : '') };
+  });
+  stAdd('Sound v1.8.13: Reifenquietschen je Reifen (Lautstaerke aus Schlupf, Tonhoehe aus Gleitgeschwindigkeit, Pan, Gras), Pause stoppt', () => {
+    const f = [];
+    const still = lcQuietschParam({ nutz: 0.5, gleit: 8 }, 'bahn');
+    if (still.gain !== 0) f.push('Lautstaerke ohne Schlupf ' + still.gain);
+    const g1 = lcQuietschParam({ nutz: 1.1, gleit: 3 }, 'bahn'), g2 = lcQuietschParam({ nutz: 1.3, gleit: 3 }, 'bahn'), g3 = lcQuietschParam({ nutz: 3, gleit: 3 }, 'bahn');
+    if (!(g1.gain > 0 && g2.gain > g1.gain)) f.push('Lautstaerke steigt nicht mit dem Schlupf');
+    if (Math.abs(g3.gain - LC_QUIETSCH.deckel) > 1e-9) f.push('Lautstaerke saettigt nicht am Deckel');
+    let letzt = -1, ok = true;
+    for (const gl of [0, 1, 2, 4, 6, 9, 12, 20]) { const fr = lcQuietschParam({ nutz: 1.3, gleit: gl }, 'bahn').freq; if (fr < letzt - 1e-9) ok = false; letzt = fr; }
+    const f0 = lcQuietschParam({ nutz: 1.3, gleit: 0.5 }, 'bahn').freq, f1 = lcQuietschParam({ nutz: 1.3, gleit: 8 }, 'bahn').freq;
+    if (!ok || !(f1 > f0 + 400)) f.push('Tonhoehe steigt nicht mit der Gleitgeschwindigkeit (' + f0.toFixed(0) + ' -> ' + f1.toFixed(0) + ' Hz)');
+    if (!(lcQuietschParam({ nutz: 1.3, gleit: 3 }, 'gras').gain < 0.3 * lcQuietschParam({ nutz: 1.3, gleit: 3 }, 'bahn').gain)) f.push('Gras nicht leiser');
+    if (!(LC_QUIETSCH_PAN[0] < 0 && LC_QUIETSCH_PAN[1] > 0 && LC_QUIETSCH_PAN[2] < 0 && LC_QUIETSCH_PAN[3] > 0)) f.push('Pan links/rechts falsch');
+    // Je Reifen: nur das Rad mit Schlupf wird laut.
+    const rad = [{ nutz: 0.4, gleit: 0 }, { nutz: 1.4, gleit: 6 }, { nutz: 0.2, gleit: 0 }, { nutz: 0.9, gleit: 1 }];
+    const w = lcQuietschTick(rad, 'bahn');
+    if (!(w[1].gain > 0 && w[0].gain === 0 && w[2].gain === 0 && w[3].gain === 0)) f.push('Stimmen nicht einzeln');
+    // Echtes Modell: ohne Schlupf (Geradeaus) still, am Limit laut.
+    const merkH = vfHandling();
+    try {
+      vfHandlingSetzen('librecorsa');
+      const P = vfHandlingProfil(VF_GT3);
+      const z = { vy: 0, r: 0 };
+      for (let i = 0; i < 300; i++) vfDynamik(z, 40, 0, 0.2, 0, 0.004, 1, P);
+      if (lcQuietschTick(z.rad, 'bahn').some((x) => x.gain > 0)) f.push('Quietschen auf der Geraden');
+      const z2 = { vy: 0, r: 0 };
+      for (let i = 0; i < 600; i++) vfDynamik(z2, 40, 0, 0.2, 0.6, 0.004, 1, P);
+      const w2 = lcQuietschTick(z2.rad, 'bahn');
+      if (!w2.some((x) => x.gain > 0)) f.push('kein Quietschen bei Vollausschlag');
+    } finally { vfHandlingSetzen(merkH); lcQuietschStopp(); }
+    // Stopp (Pause, Ende, Ton aus): keine Stimmen mehr; Pause-Haken und Gate im Quelltext.
+    lcQuietschStopp();
+    if (lcStimmen !== null) f.push('Stimmen laufen nach Stopp');
+    if (!String(rennPauseEingabenSperren).includes('lcQuietschStopp')) f.push('Pause stoppt das Quietschen nicht');
+    if (!String(schleifenStoppen).includes('lcQuietschStopp')) f.push('Ton aus stoppt das Quietschen nicht');
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'Lautstaerke aus Schlupf (Deckel ' + LC_QUIETSCH.deckel + '), Ton ' + f0.toFixed(0) + ' -> ' + f1.toFixed(0) + ' Hz, Gras leiser, Stopp sauber' };
+  });
+
   // v1.5.19: Regen im virtuellen Fahren, Raeder ohne Kartenschatten.
   stAdd('Virtuell v1.5.19: 3D-Regen folgt dem Wetter, Raeder ohne drehenden Kartenschatten', () => {
     const f = [];
