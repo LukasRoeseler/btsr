@@ -36522,6 +36522,205 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Popup mit ' + (Object.keys(VF_FREIE).length + 1) + ' Strecken, Auswahl, Schliessen' };
   });
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen."
+  stAdd('Virtuell v1.8.70: Streckenmenue als Kachelraster mit Layoutbildern (gebaute Bahn, Toerner, Hockenheim, Zolder), Kachelmodus der Menuefuehrung', async () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    let roh = null;
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE), merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf }, merkTab = kAktiverTab();
+    const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfGarageZeigen();
+      vfStreckePopupOeffnen();
+      const pop = $('vf-strecke-popup');
+      if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
+      const soll = vfStreckePopupListe();
+      const kach = () => [...pop.querySelectorAll('button.vf-gk[data-strecke]')];
+      if (kach().length !== soll.length || kach().length !== Object.keys(VF_FREIE).length + 1) f.push('Kacheln ' + kach().length + ' statt ' + soll.length);
+      if (kach().some((b, i) => b.dataset.strecke !== soll[i])) f.push('Reihenfolge der Kacheln');
+      if (!pop.querySelector('.vf-gp-raster')) f.push('kein Raster');
+      // Bilder: alle Layouts von oben (freie Strecken laden nach), die Editor-Strecke sofort.
+      if (!kach()[0].querySelector('.vf-gk-bild svg')) f.push('gebaute Bahn ohne Layoutbild');
+      for (let i = 0; i < 80 && kach().some((b) => !b.querySelector('.vf-gk-bild svg')); i++) await warte(100);
+      const ohne = kach().filter((b) => !b.querySelector('.vf-gk-bild svg')).map((b) => b.dataset.strecke);
+      if (ohne.length) f.push('ohne Layoutbild: ' + ohne.join(','));
+      const pfade = kach().map((b) => { const s = b.querySelector('.vf-gk-bild svg'); return s ? s.querySelectorAll('path').length : 0; });
+      if (pfade.some((n) => n < 1)) f.push('Layoutbild ohne Linien: ' + pfade.join(','));
+      // je Strecke ein eigenes Bild (nicht dasselbe fuer alle)
+      const eigen = new Set(kach().map((b) => b.querySelector('.vf-gk-bild').innerHTML.length));
+      if (eigen.size < 3) f.push('Layoutbilder sehen gleich aus');
+      // Namen
+      for (const b of kach()) { const n = b.querySelector('.vf-gk-name'); if (!n || !n.textContent.trim()) f.push('Kachel ohne Namen: ' + b.dataset.strecke); }
+      if (!pop.querySelector('button.vf-gk.aktuell[data-strecke=""]')) f.push('aktuelle Strecke nicht markiert');
+      if (pop.querySelectorAll('button.vf-gk.aktuell').length !== 1) f.push('mehr als eine Markierung');
+      // Menuefuehrung: Kachelmodus (nur Kacheln und Schliessen), raeumliches Steuerkreuz, Bestaetigen waehlt
+      menuNavEnsureContext();
+      if (menuNavContainer() !== pop) f.push('Menuefuehrung nicht im Popup');
+      if (!menuNavIstRaum()) f.push('kein Kachelmodus der Menuefuehrung');
+      if (menuNavRows().length !== soll.length + 1) f.push('Zeilen der Menuefuehrung ' + menuNavRows().length);
+      const sel0 = pop.querySelector('.menu-nav-sel');
+      if (!sel0 || sel0.dataset.strecke !== '') f.push('Auswahl nicht auf der aktuellen Strecke');
+      menuNavMove('right');
+      const sel1 = pop.querySelector('.menu-nav-sel');
+      if (!sel1 || sel1 === sel0) f.push('Steuerkreuz rechts bewegt nicht');
+      if (sel1 && sel1.dataset.strecke === undefined) f.push('Steuerkreuz landet nicht auf einer Kachel');
+      const zielKey = sel1 ? sel1.dataset.strecke : '';
+      menuNavActivate();
+      if (vfStreckePopupOffen()) f.push('Bestaetigen schliesst nicht');
+      if (zielKey && vfFreiWahl() !== zielKey) f.push('Bestaetigen waehlt nicht: ' + vfFreiWahl() + ' statt ' + zielKey);
+      // Zurueck (Kreis) schliesst, Tipp daneben schliesst, Auswahl per Tipp
+      vfStreckePopupOeffnen();
+      if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
+      vfStreckePopupOeffnen(); pop.click();
+      if (vfStreckePopupOffen()) f.push('Tipp daneben schliesst nicht');
+      vfStreckePopupOeffnen();
+      const hock = pop.querySelector('button.vf-gk[data-strecke="hockenheim"]');
+      if (!hock) f.push('Hockenheim fehlt');
+      else { hock.click(); if (vfFreiWahl() !== 'hockenheim' || vfStreckePopupOffen()) f.push('Tipp waehlt nicht'); }
+      // zweites Oeffnen: Bilder kommen aus dem Speicher (sofort da), aktuelle Strecke jetzt Hockenheim
+      vfStreckePopupOeffnen();
+      if (kach().some((b) => !b.querySelector('.vf-gk-bild svg'))) f.push('zweites Oeffnen: Bilder nicht gemerkt');
+      if (!pop.querySelector('button.vf-gk.aktuell[data-strecke="hockenheim"]')) f.push('Markierung folgt der Wahl nicht');
+      vfStreckePopupZu();
+      // Editor-Bahn: ihr aktueller Stand (anderer Code -> anderes Bild)
+      const bild0 = vfStreckenBildSvg('');
+      const tiles0 = (typeof currentTrackTiles !== 'undefined') ? currentTrackTiles.slice() : [];
+      if (!bild0) f.push('kein Editor-Bild');
+      // Selbsttest-Streckenwechsel im Editor ist heikel (Zustand): nur pruefen, dass der Cache am Code haengt
+      const c0 = vfStreckenBildCache[''];
+      if (!c0 || !c0.code) f.push('Editor-Bild ohne Code im Speicher');
+      void tiles0;
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+      garAufAuto = merk.auf; garVirtuellAuf = merk.virt; garKameraAuf = merk.kam;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Raster mit ' + (Object.keys(VF_FREIE).length + 1) + ' Kacheln und Layoutbildern, Menuefuehrung im Kachelmodus, Zurueck, Auswahl, Bilder gemerkt' };
+  });
+  // v1.8.70 BESTELLT: "in virtueller garage so ein popup fuer die fahrzeugwahl machen statt pfeile links/rechts. also, ich druecke auf
+  // das fahrzeug thumbnail, dann waehle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann waehle ich die farbe
+  // aus aus einem weiteren grid."
+  stAdd('Virtuell v1.8.70: Fahrzeugwahl per Vorschaubild - Raster aller Autos, zweites Raster der Farben, Zurueck, Uebernehmen, keine Pfeile mehr', async () => {
+    if (typeof vfAutoPopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merkSt = { auto: lies(VF_AUTO_STORE), lack: lies(VF_LACK_STORE), livree: lies(VF_LIVREE_STORE) };
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE), merk = { auf: garAufAuto, virt: garVirtuellAuf, kam: garKameraAuf }, merkTab = kAktiverTab();
+    const lackAlt = vfLackOptionen;
+    try {
+      localStorage.setItem(VF_AUTO_STORE, 'v5r'); localStorage.setItem(VF_LACK_STORE, ''); localStorage.setItem(VF_LIVREE_STORE, '');
+      vfGarageZeigen();
+      const opt = () => $('vg-optionen'), vor = () => $('vg-vorschau');
+      // keine Pfeile fuer das Auto mehr, andere Zeilen behalten ihre Pfeile
+      const az = opt().querySelector('[data-vf-auto]');
+      if (!az) f.push('Zeile Auto fehlt');
+      else {
+        if (az.querySelector('[data-d]')) f.push('Auto-Zeile hat noch Pfeile');
+        if (az.querySelector('input[type="range"]')) f.push('Auto-Zeile hat noch den versteckten Schieber');
+      }
+      if (!opt().querySelector('[data-vf-strecke] [data-d="1"]')) f.push('Strecken-Zeile hat ihre Pfeile verloren');
+      const thumb = vor().querySelector('.vf-vorschau[data-vf-auto-wahl]');
+      if (!thumb) f.push('Vorschaubild oeffnet nichts (kein data-vf-auto-wahl)');
+      if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief fehlt');
+      // Oeffnen per Tipp auf das Vorschaubild
+      if (thumb) thumb.click();
+      const pop = $('vf-auto-popup');
+      if (!vfAutoPopupOffen()) { f.push('Popup oeffnet nicht'); return { ok: false, mass: f.join(' | ') }; }
+      const liste = vfAutoListe();
+      const kach = () => [...pop.querySelectorAll('button.vf-gk[data-auto]')];
+      if (kach().length !== liste.length) f.push('Autokacheln ' + kach().length + ' statt ' + liste.length);
+      if (kach().some((b, i) => b.dataset.auto !== liste[i].v)) f.push('Reihenfolge der Autos');
+      for (const id of ['gt3', 'amggt', 'v5r']) if (!pop.querySelector('button.vf-gk[data-auto="' + id + '"]')) f.push('Auto fehlt: ' + id);
+      if (vfHeliErlaubt() && (!pop.querySelector('[data-auto="hubschrauber"]') || !pop.querySelector('[data-auto="rcflug"]'))) f.push('Heli/Flugzeug fehlen im Training');
+      for (const b of kach()) {
+        const img = b.querySelector('.vf-gk-bild img');
+        if (!img || !/vorschau\.png$/.test(img.getAttribute('src') || '')) f.push('Kachel ohne vorschau.png: ' + b.dataset.auto);
+        if (!b.querySelector('.vf-gk-name').textContent.trim()) f.push('Kachel ohne Namen: ' + b.dataset.auto);
+      }
+      if (!pop.querySelector('button.vf-gk.aktuell[data-auto="v5r"]') || pop.querySelectorAll('button.vf-gk.aktuell').length !== 1) f.push('aktuelles Auto nicht (allein) markiert');
+      if (pop.querySelector('.vf-gp-raster').scrollHeight <= 0) f.push('Raster hat keine Hoehe');
+      // Menuefuehrung: Kachelmodus
+      menuNavEnsureContext();
+      if (menuNavContainer() !== pop || !menuNavIstRaum()) f.push('Menuefuehrung nicht im Kachelmodus');
+      if (menuNavRows().length !== liste.length + 1) f.push('Zeilen der Menuefuehrung ' + menuNavRows().length);
+      // Auto waehlen -> Farbraster; Abbruch geht ins Autoraster zurueck, danach schliesst Zurueck
+      const wahlAuto = liste.find((a) => a.v === 'archerr9') || liste.find((a) => vfLackOptionen(a.v).length > 1);
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== wahlAuto.v) f.push('Farbraster oeffnet nicht');
+      const fk = () => [...pop.querySelectorAll('button.vf-gk[data-farbe]')];
+      const optL = vfLackOptionen(wahlAuto.v);
+      if (fk().length !== optL.length) f.push('Farbkacheln ' + fk().length + ' statt ' + optL.length);
+      if (pop.querySelector('button.vf-gk[data-auto]')) f.push('Autokacheln stehen noch im Farbraster');
+      if (!fk().every((b) => b.querySelector('.vf-gk-bild').getAttribute('style'))) f.push('Farbkachel ohne Farbfeld');
+      if (localStorage.getItem(VF_AUTO_STORE) !== 'v5r') f.push('Auto schon vor der Farbwahl uebernommen');
+      if (!menuNavIstRaum() || menuNavRows().length !== optL.length + 1) f.push('Menuefuehrung im Farbraster: ' + menuNavRows().length);
+      if (typeof konsoleZurueck !== 'function' || !konsoleZurueck()) f.push('Zurueck im Farbraster tut nichts');
+      if (!vfAutoPopupOffen() || vfAutoPopupStufe !== 'auto') f.push('Zurueck fuehrt nicht ins Autoraster');
+      if (localStorage.getItem(VF_AUTO_STORE) !== 'v5r') f.push('Zurueck hat das Auto veraendert');
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      // Esc: Farbraster -> Autoraster -> zu
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (!vfAutoPopupOffen() || vfAutoPopupStufe !== 'auto') f.push('Esc im Farbraster fuehrt nicht ins Autoraster');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (vfAutoPopupOffen()) f.push('Esc im Autoraster schliesst nicht');
+      // Tipp daneben schliesst
+      vfAutoPopupOeffnen(); pop.click();
+      if (vfAutoPopupOffen()) f.push('Tipp daneben schliesst nicht');
+      // Uebernehmen: Lackierung (zweites Raster, letzte Kachel) -> Auto + Lackierung gespeichert, Popup zu, Garage zeigt es
+      vor().querySelector('.vf-vorschau[data-vf-auto-wahl]').click();
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      const letzte = fk()[fk().length - 1], oLetzt = optL[optL.length - 1];
+      letzte.click();
+      if (vfAutoPopupOffen()) f.push('Popup bleibt nach der Farbwahl offen');
+      if (vfAutoWahl() !== wahlAuto.v) f.push('Auto nicht uebernommen: ' + vfAutoWahl());
+      if ((oLetzt.livree && vfLivree(wahlAuto.v) !== oLetzt.livree) || (!oLetzt.livree && vfLack() !== oLetzt.v)) f.push('Farbe/Lackierung nicht uebernommen');
+      if (opt().querySelector('[data-vf-auto] b').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Garage zeigt das neue Auto nicht');
+      if (!vor().querySelector('.vg-name') || vor().querySelector('.vg-name').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Vorschau-Name zeigt das neue Auto nicht');
+      if (vfLackIndex(wahlAuto.v) !== optL.length - 1) f.push('Index der Farbe ' + vfLackIndex(wahlAuto.v));
+      if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief nach der Wahl weg');
+      // Wieder geoeffnet: aktuelle Farbe markiert; Original waehlt Farbe und Lackierung ab
+      vfAutoPopupOeffnen();
+      pop.querySelector('button.vf-gk[data-auto="' + wahlAuto.v + '"]').click();
+      if (!pop.querySelector('button.vf-gk.aktuell[data-farbe="' + (optL.length - 1) + '"]')) f.push('aktuelle Farbe nicht markiert');
+      fk()[0].click();
+      if (vfLack() !== '' || vfLivree(wahlAuto.v) !== '') f.push('Original loescht Farbe/Lackierung nicht');
+      // Gamepad: Bestaetigen auf dem Vorschaubild oeffnet das Popup, Bestaetigen auf einer Kachel geht weiter
+      menuNavEnsureContext();
+      const ri = menuNavRows().findIndex((r) => r.el === vor().querySelector('.vf-vorschau[data-vf-auto-wahl]'));
+      if (ri < 0) f.push('Vorschaubild nicht in der Menuefuehrung');
+      else { menuNavIndex = ri; menuNavGezeigt = true; menuNavActivate(); if (!vfAutoPopupOffen()) f.push('Bestaetigen auf dem Vorschaubild oeffnet nicht'); }
+      if (vfAutoPopupOffen()) {
+        const rz = menuNavRows(), ig = rz.findIndex((r) => r.el.dataset && r.el.dataset.auto === 'gt3');
+        if (ig < 0) f.push('gt3 nicht in der Menuefuehrung');
+        else { menuNavIndex = ig; menuNavActivate(); if (vfAutoPopupStufe !== 'farbe' || vfAutoPopupAuto !== 'gt3') f.push('Bestaetigen auf gt3 oeffnet das Farbraster nicht'); }
+        vfAutoPopupZu();
+      }
+      // Nur eine Farbe: das zweite Raster entfaellt, das Auto gilt gleich
+      vfLackOptionen = (a) => (a === 'amggt' ? [{ v: '', livree: '', n: 'Original' }] : lackAlt(a));
+      vfAutoPopupOeffnen();
+      pop.querySelector('button.vf-gk[data-auto="amggt"]').click();
+      if (vfAutoPopupOffen()) f.push('Einzelfarbe: Popup bleibt offen');
+      if (vfAutoWahl() !== 'amggt') f.push('Einzelfarbe: Auto nicht uebernommen: ' + vfAutoWahl());
+      vfLackOptionen = lackAlt;
+      // Sprache: Beschriftung auch englisch/spanisch uebersetzt vorhanden
+      for (const sp of [I18N_EN, I18N_ES]) if (!sp['Fahrzeug wählen']) f.push('Uebersetzung fehlt');
+    } finally {
+      vfLackOptionen = lackAlt;
+      try { vfAutoPopupZu(); } catch (e) { /* weiter */ }
+      const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+      setz(VF_AUTO_STORE, merkSt.auto); setz(VF_LACK_STORE, merkSt.lack); setz(VF_LIVREE_STORE, merkSt.livree);
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      garAufAuto = merk.auf; garVirtuellAuf = merk.virt; garKameraAuf = merk.kam;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Raster mit allen ' + vfAutoListe().length + ' Autos (auch gt3, amggt), Farbraster, Zurueck/Esc/Tipp daneben, Uebernehmen, Einzelfarbe ueberspringt, Pad, ohne Pfeile' };
+  });
   // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
   stAdd('Virtuell v1.8.63: Zolder Szenerie aus OSM: Gebaeude an den OSM-Orten, Baeume nicht auf der Bahn, Randsteine am Rand, Mauern, Dreiecksbudget', async () => {
     if (typeof vfFreiLaden !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };

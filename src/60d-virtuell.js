@@ -10559,24 +10559,14 @@
     vfStreckePopupZu();
     vfGarageNeu();
   }
+  // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen." Kachelraster
+  // (src/60d2-wahl-popup.js): je Strecke das Layout von oben (aus ihren eigenen Daten gezeichnet, gemerkt) und der Name; die
+  // aktuelle Strecke ist markiert. Die freien Strecken werden dafuer vorgeladen und ihre Kachel danach gefuellt.
   function vfStreckePopupOeffnen() {
     let f = document.getElementById('vf-strecke-popup');
     if (!f) {
-      const st = document.createElement('style');
-      st.textContent = `
-        .vf-sp .k-pause-dialog { width: min(420px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 12px; }
-        .vf-sp h2 { display: flex; align-items: center; gap: 6px; font-size: 16px; }
-        .vf-sp h2 .wip-tag { font-size: 9px; }
-        .vf-sp .k-pause-dialog .opt-row.vf-sp-zeile { padding: 0; border: 0; min-height: 0; background: none; box-shadow: none; display: block; }
-        .vf-sp .opt-row.menu-nav-sel { outline: 2px solid #fff; outline-offset: 2px; background: none; }
-        .vf-sp .vf-sp-zeile button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; box-sizing: border-box; }
-        .vf-sp .vf-sp-zeile button.aktuell { border-color: var(--k-blau); }
-        .vf-sp .vf-sp-zeile button .haken { font-weight: 700; }
-        @media (max-height: 420px) { .vf-sp .vf-sp-zeile button { padding-top: 6px; padding-bottom: 6px; } }
-      `;
-      document.head.appendChild(st);
       f = document.createElement('div');
-      f.className = 'k-pause vf-sp'; f.id = 'vf-strecke-popup'; f.hidden = true;
+      f.className = 'k-pause vf-gp'; f.id = 'vf-strecke-popup'; f.hidden = true;
       f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
       f.addEventListener('click', (e) => { if (e.target === f) vfStreckePopupZu(); });
       document.body.appendChild(f);
@@ -10586,33 +10576,25 @@
       if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfStreckePopupOffen()) vfStreckePopupOeffnen(); });
     }
     const jetzt = vfFreiWahl();
-    f.innerHTML = '<div class="k-pause-dialog"><h2>Strecke wählen <span class="wip-tag">WIP</span></h2></div>';
-    const d = f.firstChild;
+    const G = vfWahlGeruest(f, 'Strecke wählen', '', t('Schließen'), () => vfStreckePopupZu());
+    const E = vfEditorBahnTeile();
     vfStreckePopupListe().forEach((k) => {
-      const z = document.createElement('div');
-      z.className = 'opt-row vf-sp-zeile';
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.strecke = k;
-      if (k === jetzt) { b.classList.add('aktuell'); b.setAttribute('aria-current', 'true'); }
-      const n = document.createElement('span');
-      n.textContent = k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
-      b.appendChild(n);
-      if (k === jetzt) { const h = document.createElement('span'); h.className = 'haken'; h.textContent = '✓'; b.appendChild(h); }
-      b.onclick = () => vfStreckePopupWaehlen(k);
-      z.appendChild(b); d.appendChild(z);
+      const kachel = vfWahlKachel({
+        daten: { strecke: k }, name: k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + t('Ersatzstrecke Balkonia') + ')' : ''),
+        aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+      });
+      G.raster.appendChild(kachel);
+      if (k && !vfStreckenBildSvg(k)) {
+        kachel.classList.add('laedt');
+        vfFreiLaden(k).then(() => {
+          const svg = vfStreckenBildSvg(k);
+          if (svg) { kachel.querySelector('.vf-gk-bild').innerHTML = svg; kachel.classList.remove('laedt'); }
+        }).catch(() => { kachel.classList.remove('laedt'); });
+      }
     });
-    const zz = document.createElement('div');
-    zz.className = 'opt-row vf-sp-zeile';
-    zz.innerHTML = '<button type="button" id="vf-sp-zu">Schließen</button>';
-    zz.firstChild.onclick = () => vfStreckePopupZu();
-    d.appendChild(zz);
     if (typeof i18nApply === 'function') i18nApply(f);
     f.hidden = false;
-    if (typeof menuNavEnsureContext === 'function') {
-      menuNavEnsureContext();
-      const idx = Math.max(0, vfStreckePopupListe().indexOf(jetzt));
-      menuNavIndex = idx; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
-    }
+    vfWahlFokus(Math.max(0, vfStreckePopupListe().indexOf(jetzt)));
     return true;
   }
   function vfGarageNeu() {
@@ -10736,11 +10718,19 @@
     // v1.1.9: welches Auto, und wie deutlich die Federung sichtbar neigt.
     const autos = vfAutoListe();
     const ja = Math.max(0, autos.findIndex((a) => a.v === vfAutoWahl()));
-    const autoWahl = (dd) => {
-      try { localStorage.setItem(VF_AUTO_STORE, autos[(ja + dd + autos.length) % autos.length].v); } catch (e) { /* egal */ }
-      vfGarageNeu();
-    };
-    rechts.appendChild(garWertZeile(t('Auto'), autos[ja].name, () => autoWahl(-1), () => autoWahl(1)));
+    // v1.8.70 BESTELLT: "in virtueller garage so ein popup fuer die fahrzeugwahl machen statt pfeile links/rechts. also, ich druecke
+    // auf das fahrzeug thumbnail, dann waehle ich aus allen bildern der autos aus (hoch und runterscrollen) und dann waehle ich
+    // die farbe aus aus einem weiteren grid." Keine Pfeile mehr: die Zeile (Tipp oder Bestaetigen) und das Vorschaubild
+    // oeffnen das Fahrzeugpopup (src/60d2-wahl-popup.js).
+    {
+      const z = garWertZeile(t('Auto'), autos[ja].name, () => {}, () => {});
+      z.querySelectorAll('[data-d], .gk-pad').forEach((x) => x.remove());
+      z.dataset.vfAuto = '1';
+      z.classList.add('vf-wahl-zeile');
+      z.onclick = () => vfAutoPopupOeffnen();
+      z._bestaetigen = () => vfAutoPopupOeffnen();
+      rechts.appendChild(z);
+    }
     // v1.6.32: die Steuer-Optionen des RC Stunt Copters stehen in der virtuellen Garage (vorher Optionen > Virtuell).
     if (vfHubschrauber() || (opts && opts.heliImmer)) {
       const umsch = (lbl, an, key, info) => {
@@ -10795,6 +10785,16 @@
       img.src = vfVorschauUrl(autos[ja].v);   // grauer Verlauf seit v1.6.81 (alles: python tools/vorschau_bilder.py)
       img.onerror = () => { vor.remove(); };
       vor.appendChild(img);
+      // v1.8.70: Tipp auf das Vorschaubild (oder Bestaetigen per Gamepad) oeffnet die Fahrzeugwahl.
+      const hint = document.createElement('span');
+      hint.className = 'vf-vorschau-hinweis';
+      hint.textContent = t('Fahrzeug wählen') + ' ▾';
+      vor.appendChild(hint);
+      vor.dataset.vfAutoWahl = '1';
+      vor.setAttribute('role', 'button'); vor.tabIndex = 0;
+      vor.setAttribute('aria-label', t('Fahrzeug wählen'));
+      vor.onclick = () => vfAutoPopupOeffnen();
+      vor.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vfAutoPopupOeffnen(); } };
       rechts.appendChild(vor);
       rechts.appendChild(zeile);
     }
