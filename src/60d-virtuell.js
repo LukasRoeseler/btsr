@@ -2102,6 +2102,8 @@
     laub: { pfad: 'img/baeume/animate/', basis: 'modell', wind: 0.012 },
     stadion: { pfad: 'img/deko/stadion/', basis: 'modell' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
+    // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
+    tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
   };
   const vfKmodellP = {};
   function vfBildPixel(src) {
@@ -2120,6 +2122,10 @@
     id = id || 'lowpoly';
     const K = VF_KMODELLE[id];
     if (!K) return Promise.reject(new Error('Modell ' + id));
+    if (!vfKmodellP[id] && K.glb) {
+      vfKmodellP[id] = dekoGlbLaden(id).then((g) => g.modell);   // v1.8.13: Deko-GLB (60k2-deko-glb.js)
+      vfKmodellP[id].catch(() => { delete vfKmodellP[id]; });
+    }
     if (!vfKmodellP[id]) {
       vfKmodellP[id] = Promise.all([
         fetch(K.pfad + K.basis + '.json').then((r) => { if (!r.ok) throw new Error(K.basis + '.json ' + r.status); return r.json(); }),
@@ -2140,7 +2146,7 @@
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec4 inst; uniform mat4 m; uniform vec3 aug; uniform vec4 einzeln; uniform float instAn;'
-      + ' uniform float wind; uniform float zeit;'
+      + ' uniform float wind; uniform float zeit; uniform float schatten; uniform vec2 schR;'
       + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
       + 'void main(){ vec4 I = instAn > 0.5 ? inst : einzeln; float c = cos(I.z), s = sin(I.z);'
       + ' vec3 q = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * I.w + vec3(I.x, 0.0, I.y);'
@@ -2149,17 +2155,21 @@
       + ' q.xz += wind * I.w * p.y * p.y * vec2(sin(zeit * 1.3 + ph) + 0.35 * sin(zeit * 3.1 + ph * 1.7), 0.6 * cos(zeit * 1.1 + ph * 1.3));'
       + ' vec3 nn = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);'
       + ' vl = (0.5 + 0.55 * abs(dot(nn, vec3(0.35, 0.86, 0.36)))) * (0.7 + 0.35 * p.y);'
+      // v1.8.13: Bodenschatten: Punkt entlang der Sonnenrichtung (schR = Sonne xz / y) auf den Boden geklappt.
+      + ' if (schatten > 0.5) { q.xz -= q.y * schR; q.y = 0.04; }'
       + ' gl_Position = m * vec4(q, 1.0); vuv = uv; vd = gl_Position.w;'
       + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001); }'));
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
-      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
+      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform highp float schatten;'
       + 'varying vec2 vuv; varying float vl; varying float vd; varying float vsd;'
-      + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.5) discard; float f = ' + vfNebelF() + ';'
+      + 'void main(){ float f = ' + vfNebelF() + ';'
+      + ' if (schatten > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * clamp(max(sonne.r, max(sonne.g, sonne.b)), 0.0, 1.0) * (1.0 - f)); return; }'
+      + ' vec4 t = texture2D(tx, vuv); if (t.a < 0.5) discard;'
       + ' gl_FragColor = vec4(mix(t.rgb * vl * sonne, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'aug', 'einzeln', 'instAn', 'tx', 'nebel', 'dunst', 'sonne', 'wind', 'zeit'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    ['m', 'aug', 'einzeln', 'instAn', 'tx', 'nebel', 'dunst', 'sonne', 'wind', 'zeit', 'schatten', 'schR'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
     return { p, u, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), ai: gl.getAttribLocation(p, 'inst'), pv: new Float32Array(16) };
   }
   // Orte der Szene [x, z, hoch] -> Instanzen; Performance (Handy) nimmt jeden zweiten.
@@ -2210,12 +2220,13 @@
           const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
           return { b: bb, a: f, n: f.length / 4 };
         });
-        liste.push(Object.assign({ id, teile: D.teile.filter((T) => !T.stufe || T.stufe === stufe), inst, wind: VF_KMODELLE[id].wind || 0 }, G.m[id]));
+        liste.push(Object.assign({ id, teile: D.teile.filter((T) => !T.stufe || T.stufe === stufe), inst, wind: VF_KMODELLE[id].wind || 0, schatten: !!VF_KMODELLE[id].schatten }, G.m[id]));
       });
       VF.kbaum = liste.length ? { prog: G.prog, ext: G.ext, liste } : null;
       return VF.kbaum;
     });
   }
+  const VF_KBAUM_SCHATTEN_SEITE = 0x0405;   // gl.BACK (1029): Flaechen der Sonnenseite
   function vfKbaumMalen(gl, pv) {
     const K = VF.kbaum;
     if (!K || !K.liste.some((L) => L.inst.some((I) => I.n))) return;
@@ -2228,10 +2239,12 @@
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv);
+    const sonne = vfSonne();
+    gl.uniform2f(u.schR, sonne[0] / sonne[1], sonne[2] / sonne[1]);
     K.liste.forEach((L) => {
       gl.uniform1f(u.wind, L.wind);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo);
-      L.teile.forEach((T) => {
+      const teile = (nurForm) => L.teile.forEach((T) => {
         const I = L.inst[T.variante];
         if (!I || !I.n) return;
         gl.bindTexture(gl.TEXTURE_2D, L.tx[T.tex] || L.tx[0]);
@@ -2252,6 +2265,18 @@
           for (let k = 0; k < I.n; k++) { gl.uniform4f(u.einzeln, A[k * 4], A[k * 4 + 1], A[k * 4 + 2], A[k * 4 + 3]); gl.drawElements(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2); }
         }
       });
+      gl.uniform1f(u.schatten, 0); teile();
+      // v1.8.13: Bodenschatten (Modelle mit schatten: true, alle Grafikstufen): dieselben Dreiecke auf den Boden geklappt, nur
+      // die der Sonne zugewandten (sonst zaehlt jede Flaeche doppelt), halbdurchsichtig, ohne Tiefe zu schreiben.
+      if (L.schatten) {
+        gl.uniform1f(u.schatten, 1);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -6);
+        gl.enable(gl.CULL_FACE); gl.cullFace(VF_KBAUM_SCHATTEN_SEITE);
+        teile();
+        gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE);
+        gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(u.schatten, 0);
+      }
     });
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.an); gl.disableVertexAttribArray(P.auv);
     if (cull) gl.enable(gl.CULL_FACE);
