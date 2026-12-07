@@ -15088,6 +15088,52 @@
     for (const k of ['Spieler', 'Zwei Controller: geteilter Bildschirm (WIP)']) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung: ' + k);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur mit zwei Pads, Tausch symmetrisch, Runde vorwaerts, Beruehrung, Ende stellt zurueck' };
   });
+  stAdd('Virtuell v1.7.140: zwei USB-Pads - gemischte Zuordnung zaehlt 2, zweites Pad spaeter steigt ein, Fehler raeumt auf', () => {
+    const f = [];
+    const pad = (id, mapping) => ({ id, mapping, connected: true });
+    // Zaehlung: zwei rohe = 2; gemappt + rohes mit anderer Nummer = 2; Windows-Doppelgaenger (gleiche Nummer) = 1; zwei gemappte = 2.
+    const A = pad('Xbox 360 Controller (XInput STANDARD GAMEPAD)', 'standard');
+    const Adopp = pad('Controller (Vendor: 045e Product: 028e)', '');
+    const Astd = pad('Wired (STANDARD GAMEPAD Vendor: 045e Product: 028e)', 'standard');
+    const B = pad('USB Gamepad (Vendor: 0079 Product: 0011)', '');
+    if (vfPadZahlListe([B, pad('USB Gamepad (Vendor: 0079 Product: 0011)', '')]) !== 2) f.push('zwei rohe');
+    if (vfPadZahlListe([Astd, B]) !== 2) f.push('gemappt + rohes anderes Pad zaehlt nur ' + vfPadZahlListe([Astd, B]));
+    if (vfPadZahlListe([Astd, Adopp]) !== 1) f.push('Windows-Doppelgaenger zaehlt doppelt');
+    if (vfPadZahlListe([A, pad('x', 'standard')]) !== 2) f.push('zwei gemappte');
+    if (vfPadZahlListe([A, pad('unlesbar', '')]) !== 1) f.push('rohes ohne Nummer neben gemapptem soll wie bisher als Doppelgaenger gelten');
+    if (vfPadZahlListe([]) !== 0 || vfPadZahlListe([A]) !== 1) f.push('0/1 Pad');
+    // Spaeter Einstieg: Zustand sichern und mit Attrappen pruefen.
+    const merkVF = {}; for (const k of ['p2', 'aktiv', 'laedt', 'ampel', 'modell', 'tprog', 'npcs', 'splitWunsch', 'splitSpaetNein', 'splitSpaetAt', 'hubschrauber', 'ar', 'marker', 'studie', 'extern', 'idx']) merkVF[k] = VF[k];
+    const merkF = { zahl: vfPadZahl, starten: vfSplitStarten, nf: vfNpcFest, zwei: zweiSpieler, st: [p2Steer, p2Throttle] };
+    let ruf = 0, ruft = null;
+    try {
+      Object.assign(VF, { p2: null, aktiv: true, laedt: false, ampel: null, modell: {}, tprog: {}, npcs: [{}], splitWunsch: false, splitSpaetNein: false, splitSpaetAt: 0,
+        hubschrauber: false, ar: null, marker: null, studie: false, extern: null, idx: 7 });
+      vfSplitStarten = (st) => { ruf++; ruft = st; VF.p2 = { s: { x: 0, y: 0, h: 0 }, getauscht: false, zweiVorher: false }; };
+      vfPadZahl = () => 1;
+      if (vfSplitSpaet(1000) || ruf) f.push('mit einem Pad eingestiegen');
+      vfPadZahl = () => 2;
+      if (vfSplitSpaet(1100) || ruf) f.push('Drosselung 0,7 s fehlt');
+      if (!vfSplitSpaet(2000) || ruf !== 1 || ruft !== 7 || !VF.p2) f.push('zweites Pad steigt nicht ein');
+      if (VF.npcs.length !== 0 || vfNpcFest !== 0) f.push('NPCs bleiben');
+      // Helikopter/Flugzeug mit zwei Pads: kein geteilter Bildschirm.
+      VF.p2 = null; VF.splitSpaetAt = 0; VF.hubschrauber = true; ruf = 0;
+      if (vfSplitSpaet(5000) || ruf) f.push('Helikopter/Flugzeug geteilt');
+      VF.hubschrauber = false; VF.extern = 'rennen'; VF.splitSpaetAt = 0;
+      if (vfSplitSpaet(9000) || ruf) f.push('Rennen geteilt');
+      VF.extern = null;
+      // Fehler beim Einrichten: Aufraeumen stellt zweiSpieler wieder her.
+      VF.splitSpaetAt = 0; zweiSpieler = false;
+      vfSplitStarten = () => { VF.p2 = { s: {}, getauscht: false, zweiVorher: false }; zweiSpieler = true; p2Steer = 0.5; throw new Error('Test'); };
+      if (vfSplitSpaet(20000) || VF.p2 !== null || zweiSpieler !== false || p2Steer !== 0 || !VF.splitSpaetNein) f.push('Fehler raeumt nicht auf');
+      if (vfBild.toString().indexOf('vfSplitSpaet(now)') < 0) f.push('nicht in vfBild');
+      if (virtuellStarten.toString().indexOf('vfSplitAufraeumen()') < 0) f.push('Startfehler raeumt nicht auf');
+    } finally {
+      vfSplitStarten = merkF.starten; vfPadZahl = merkF.zahl; vfNpcFest = merkF.nf; zweiSpieler = merkF.zwei; [p2Steer, p2Throttle] = merkF.st;
+      Object.assign(VF, merkVF);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'gemischte Pads zaehlen 2, spaetes Pad steigt ein, Helikopter/Rennen nicht, Fehler raeumt auf' };
+  });
   stAdd('Fahren v1.7.22: STRECKE-Kachel waehlt virtuell die Strecke, ohne gebaute Bahn zeigt sie Balkonia; Rennoptionen ohne Start/Abbruch/Status', () => {
     const f = [];
     const merkT = currentTrackTiles, merkS = localStorage.getItem(VF_STRECKE_STORE), merkOn = $('setting-ontrack').checked, merkFm = localStorage.getItem('omegasim-fahrmodus');
