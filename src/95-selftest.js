@@ -16694,6 +16694,15 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC mit Drivatar faehrt die Runde der Person (unter 6 %), lange Teile lang, kurze kurz; Gelb 1; nur gebaute Strecke vorwaerts; Zeile in der Garage; Waldposter-Foto unter Optionen > Darstellung, laedt' };
   });
 
+  stAdd('Ultra Spiegelung v1.8.45: glatt statt koernig (Feinnormale kaum in der Richtung, Staub vor der Spiegelung)', () => {
+    const f = [];
+    if (!(VF_ULTRA_UMW_NORMAL <= 0.05)) f.push('Normalenanteil ' + VF_ULTRA_UMW_NORMAL);
+    const g = vfUltraFlaecheGlsl('vec3(0.0)');
+    if (g.indexOf('e3S') < 0) f.push('Fresnel ungeglaettet');
+    if (g.indexOf('stb * 0.8') > g.indexOf('c += env * gl2S')) f.push('Staub nach der Spiegelung');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Normalenanteil ' + VF_ULTRA_UMW_NORMAL + ', Fresnel geglaettet, Staub vor der Spiegelung' };
+  });
+
   stAdd('Ultra Tempo v1.8.12: Pixelbudget, Spiegelung in Viertelaufloesung, Umgebungskarte ruht', () => {
     const f = [];
     const alt = { foto: VF.foto, x: VF.x, y: VF.y, umw: VF.umw };
