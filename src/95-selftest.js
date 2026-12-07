@@ -17081,6 +17081,94 @@
     } catch (e) { f.push('Flug: ' + e.message); } finally { vfHubGyro = merkG; soundEnabled = merkTon; Object.assign(VF, merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+  stAdd('Virtuell v1.8.13: Flugzeug-Wrack (Teile fliegen auseinander, liegen am Boden, danach wieder am Start) und knatternder Glueh-Motor statt Brushless', async () => {
+    const f = [], mass = [];
+    const schluessel = ['hubWrack', 'modell', 'flug', 'gl', 'aktiv', 'x', 'y', 'z', 'h', 'rauch', 'pts', 'nrm', 'hubschrauber', 'flieger', 'flaeche', 'hubTasten'];
+    const merk = {}; schluessel.forEach((k) => { merk[k] = VF[k]; });
+    const merkTon = soundEnabled;
+    try {
+      // 1. Ton: tiefer als Brushless, Knattern (Zuendfrequenz) waechst mit der Drehzahl, Rauhigkeit, Brushless/Heli unveraendert.
+      if (typeof vfFlugTon !== 'object' || typeof vfFlugTonParam !== 'function') f.push('kein Glueh-Motor-Ton');
+      else {
+        let tiefer = true, wachst = true, vor = null;
+        for (const a of [0.15, 0.4, 0.7, 1.0]) {
+          const P = vfFlugTonParam(a, a), brush = 80 + 480 * a;
+          if (!(P.hz < brush * 0.6)) tiefer = false;
+          if (!(P.feuer >= 10 && P.feuer <= 55) || !(P.tiefe > 0.3) || !(P.rauschen > 0) || !(P.zittern > 0)) f.push('Parameter bei ' + a + ': ' + JSON.stringify(P));
+          if (vor !== null && !(P.feuer > vor)) wachst = false;
+          vor = P.feuer;
+        }
+        if (!tiefer) f.push('nicht tief genug gegenueber Brushless');
+        if (!wachst) f.push('Knattern waechst nicht mit der Drehzahl');
+        if (vfFlugTonParam(0, 0).vol > 0.001) f.push('Leerlauf nicht still');
+        if (vfFlugTonParam(0.8, 1).vol <= vfFlugTonParam(0.3, 0.2).vol) f.push('Lautstaerke folgt dem Gas nicht');
+        if (!/sawtooth/.test(vfFlugTon.init.toString()) || !/lfo/.test(vfFlugTon.init.toString()) || !/createBufferSource/.test(vfFlugTon.init.toString())) f.push('Ton ohne Saege/Puls/Rauschen');
+        if (vfFlugTonSchritt.toString().indexOf('vfFlugTon.update') < 0 || vfFlugTonSchritt.toString().indexOf('vfRcTon') >= 0) f.push('Flugzeug nutzt noch den Brushless-Ton');
+        if (vfRcTon.update.toString().indexOf('80 + 480') < 0) f.push('Brushless-Ton veraendert');
+        if (vfHubTonSchritt.toString().indexOf('vfHubTon.update') < 0) f.push('Heli-Ton veraendert');
+        if (updateEngineSound.toString().indexOf("vfHandling() === 'rcdrift'") < 0) f.push('RC-Drift-Ton veraendert');
+        mass.push('Ton bei 0,7: ' + vfFlugTonParam(0.7, 0.7).hz.toFixed(0) + ' Hz statt ' + (80 + 480 * 0.7).toFixed(0) + ', Knattern ' + vfFlugTonParam(0.7, 0.7).feuer.toFixed(0) + ' Hz');
+      }
+      // 2. Modell: Tragflaechenhaelften und Hoehenleitwerk getrennt.
+      const meta = await (await fetch('img/autos/rcflug/auto.json', { cache: 'no-store' })).json();
+      const bin = await (await fetch('img/autos/rcflug/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      for (const n of ['Rumpf', 'Flaeche links', 'Flaeche rechts', 'Hoehenleitwerk', 'Seitenleitwerk', 'Kabine', 'Spinner', 'Propeller']) if (!meta.teile.some((t) => t.name === n)) f.push('Teil fehlt: ' + n);
+      if (meta.teile.length !== 15) f.push('Teile ' + meta.teile.length);
+      if (!meta.prop || !meta.fahrwerk || meta.teile.filter((t) => t.nabe).length !== 6) f.push('Propellernabe/Fahrwerk fehlt');
+      // 3. Wrack
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (!gl) mass.push('kein WebGL: Wrack nicht pruefbar');
+      else {
+        const M = vfModellBauen(gl, { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) });
+        if (!M.ecken) f.push('Modell behaelt die Ecken nicht');
+        soundEnabled = false;
+        Object.assign(VF, { gl, aktiv: true, modell: M, hubschrauber: true, flieger: true, x: 0, y: 0, h: 0, rauch: [], pts: null, nrm: null, flaeche: null, hubTasten: {} });
+        VF.flug = vfFlugStart(); vfFlugBodenLage(VF.flug, 0.05); VF.flug.boden = false; VF.z = 25; VF.flug.v = [10, -15, -50]; VF.flug.rpm = 0.6;
+        vfFlugCrash('Test');
+        const W = VF.hubWrack;
+        if (!W || !W.flug) f.push('kein Wrack gebaut');
+        else {
+          if (W.teile.length < 11) f.push('nur ' + W.teile.length + ' Teile');
+          const namen = W.teile.map((T) => T.name);
+          for (const n of ['Rumpf', 'Flaeche links', 'Flaeche rechts', 'Hoehenleitwerk', 'Seitenleitwerk', 'Kabine', 'Propeller']) if (namen.indexOf(n) < 0) f.push('Wrack ohne ' + n);
+          if (W.teile.reduce((n, T) => n + T.modellTeile.length, 0) !== M.aufbauTeile.length) f.push('Wrackteile decken das Modell nicht');
+          if (!(VF.flug.crash > 0)) f.push('Crash-Zustand nicht gesetzt');
+          const start = W.teile.map((T) => T.p.slice());
+          vfFlugModellMatrizen(M);
+          if (!M.wrackW || M.wrackW.size !== M.aufbauTeile.length || !M.flugW || M.flugW.length !== 16) f.push('keine Wrack-Matrizen');
+          let nan = false, unten = 0, hochMax = 0;
+          for (let i = 0; i < 60 * 3.8; i++) {
+            vfHubWrackSchritt(1 / 60);
+            if (!VF.hubWrack) break;
+            for (const T of W.teile) {
+              if (!T.p.every(Number.isFinite) || !T.R.every((r) => r.every(Number.isFinite))) nan = true;
+              hochMax = Math.max(hochMax, T.p[1]);
+              if (Math.min(...T.ecken.map((q) => T.p[1] + vfV.mv(T.R, q)[1])) < -0.05) unten++;
+            }
+          }
+          if (nan) f.push('Wrack: NaN');
+          if (unten) f.push('Wrack: ' + unten + 'x unter dem Boden');
+          const bewegt = W.teile.filter((T, i) => Math.hypot(T.p[0] - start[i][0], T.p[1] - start[i][1], T.p[2] - start[i][2]) > 3).length;
+          if (bewegt < W.teile.length * 0.8) f.push('nur ' + bewegt + '/' + W.teile.length + ' Teile bewegen sich');
+          const ruhen = W.teile.filter((T) => T.ruht).length;
+          if (ruhen < W.teile.length * 0.6) f.push('nach 3,8 s liegen erst ' + ruhen + '/' + W.teile.length);
+          const abst = W.teile.map((T) => Math.hypot(T.p[0] - W.rumpf.p[0], T.p[2] - W.rumpf.p[2]));
+          if (!(Math.max(...abst) > 2)) f.push('Teile bleiben beieinander');
+          if (!(hochMax > 5)) f.push('nichts springt hoch');
+          mass.push(W.teile.length + ' Teile, ' + ruhen + ' liegen nach 3,8 s');
+          // Ende: Wrack weg, Start neu (vfHubWrackEnde setzt das Flugzeug zurueck, sobald eine Strecke da ist)
+          for (let i = 0; i < 60 && VF.hubWrack; i++) vfHubWrackSchritt(1 / 60);
+          if (VF.hubWrack) f.push('Wrack bleibt');
+          if (vfHubWrackEnde.toString().indexOf('vfFlugStart') < 0) f.push('kein Neustart nach dem Wrack');
+          vfFlugModellMatrizen(M);
+          if (M.wrackW) f.push('Wrack-Matrizen bleiben');
+        }
+      }
+    } catch (e) { f.push('Fehler: ' + e.message); } finally {
+      soundEnabled = merkTon; VF.hubWrack = null; Object.assign(VF, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell v1.7.130: TV-Kamera haengt nicht (Dolly faehrt bis zum Schnitt, Auto im Bild, auch in Pacejka-Tempo)', () => {
     const f = [], mass = [];
     const merk = { pts: VF.pts, idx: VF.idx, h: VF.h };

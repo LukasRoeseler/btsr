@@ -254,12 +254,17 @@ def eigenes_modell():
     rumpf(V, I, [(-4.85, 0.07, 0.40, 0.08), (-3.2, 0.22, 0.30, 0.26), (-1.2, 0.40, 0.22, 0.44), (0.9, 0.44, 0.20, 0.47),
                  (2.3, 0.38, 0.22, 0.40), (3.0, 0.28, 0.25, 0.30)])
     teile.append(('Rumpf', 'rcflug_gelb.png', GELB, V, I, False))
+    # v1.8.13 BESTELLT: "Make the plane crash like the heli (parts fall apart)": jede Tragflaechenhaelfte und das Hoehenleitwerk
+    # sind eigene Teile, damit sie im Wrack (vfFlugWrackBauen) einzeln wegfliegen. Rechts = -x (Modell: +x links).
+    for name, sx in (('Flaeche links', 1), ('Flaeche rechts', -1)):
+        V, I = [], []
+        profil(V, I, (0.0, -0.02, 0.92, -0.62, 0.18), (sx * 4.84, 0.24, 0.52, -0.26, 0.07))
+        teile.append((name, 'rcflug_blau.png', BLAU, V, I, False))
     V, I = [], []
     for sx in (1, -1):
-        profil(V, I, (0.0, -0.02, 0.92, -0.62, 0.18), (sx * 4.84, 0.24, 0.52, -0.26, 0.07))
         profil(V, I, (0.0, 0.32, -3.75, -4.85, 0.06), (sx * 1.8, 0.36, -4.15, -4.72, 0.04))
     profil(V, I, (0.0, 0.32, -3.6, -4.85, 0.07), (0.0, 0.36, -3.6, -4.85, 0.07))   # Ausgleich in der Mitte
-    teile.append(('Flaechen', 'rcflug_blau.png', BLAU, V, I, False))
+    teile.append(('Hoehenleitwerk', 'rcflug_blau.png', BLAU, V, I, False))
     V, I = [], []
     koerper(V, I, [(0.03, 0.35, -3.65), (0.03, 0.35, -4.85), (-0.03, 0.35, -4.85), (-0.03, 0.35, -3.65),
                    (0.02, 2.1, -4.25), (0.02, 2.1, -4.78), (-0.02, 2.1, -4.78), (-0.02, 2.1, -4.25)])

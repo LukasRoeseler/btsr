@@ -20,14 +20,34 @@
    "indizes": 432
   },
   {
-   "name": "Flaechen",
+   "name": "Flaeche links",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "rcflug_blau.png",
    "ecke0": 312,
-   "ecken": 112,
+   "ecken": 24,
    "index0": 432,
-   "indizes": 168
+   "indizes": 36
+  },
+  {
+   "name": "Flaeche rechts",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_blau.png",
+   "ecke0": 336,
+   "ecken": 24,
+   "index0": 468,
+   "indizes": 36
+  },
+  {
+   "name": "Hoehenleitwerk",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "rcflug_blau.png",
+   "ecke0": 360,
+   "ecken": 64,
+   "index0": 504,
+   "indizes": 96
   },
   {
    "name": "Seitenleitwerk",
