@@ -15161,12 +15161,12 @@
       konsoleFahrenZeichnen();
       if (!$('fa-strecke-bild').querySelector('.tp-karte') && !$('fa-strecke-bild').querySelector('svg')) f.push('keine Ersatzkarte (echt)');
       if ($('fa-strecke-info').textContent.indexOf(t('Ersatzstrecke Balkonia')) < 0) f.push('Info ohne Ersatzstrecke');
-      // Auswahl: gebaute Bahn und die freien Strecken als Knoepfe, Wahl setzt die Strecke.
+      // Auswahl: gebaute Bahn und die freien Strecken, Wahl setzt die Strecke. v1.8.95: als Kachel-Popup statt Knopfliste.
       konsoleStreckeWaehlen();
-      const kn = [...document.querySelectorAll('#k-frage-knoepfe button')].map((b) => b.textContent);
-      if (kn.length !== vfStreckenListe().length + 1) f.push('Auswahl: ' + kn.join('/'));
+      const kn = [...document.querySelectorAll('#vf-strecke-popup .vf-gk .vf-gk-name')].map((b) => b.textContent);
+      if (kn.length !== vfStreckenListe().length) f.push('Auswahl: ' + kn.join('/'));
       if (!kn.some((x) => x.indexOf(t('Gebaute Bahn')) >= 0)) f.push('Gebaute Bahn fehlt in der Auswahl');
-      konsoleFrageZu();
+      vfStreckePopupZu();
       vfStreckeSetzen('indeq');
       if (vfFreiWahl() !== 'indeq') f.push('Wahl wirkt nicht');
       vfStreckeSetzen('');
@@ -33487,7 +33487,8 @@
       }
       // Regeln: WIP, Erklaerung als small in .opt-label, Uebersetzung.
       if (!document.querySelector('#sub-opt-online h2 .wip-tag')) f.push('WIP fehlt (Optionen)');
-      if (!document.querySelector('#sub-ch-community h2 .wip-tag')) f.push('WIP fehlt (Community)');
+      // v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus." Die Community-Seite (Challenges) traegt keins mehr.
+      if (document.querySelector('#sub-ch-community h2 .wip-tag')) f.push('Kennzeichen an Community (seit v1.8.95 ohne)');
       if (!document.querySelector('#sub-opt-online .opt-label small')) f.push('Erklaerung nicht als small');
       for (const k of ['Zeiten online synchronisieren', 'Strecken', 'nur lokal', 'Beste 3 Runden', 'eigene Zeiten',
                        'unbekannt', 'Dein Fahrgefühl',
@@ -37380,4 +37381,224 @@
     if (!(a[2] > a[0] + 30)) f.push('m34 nicht blau ' + a.map(Math.round).join(','));
     if (!(Math.abs(c[0] - c[2]) < 20 && Math.abs(c[0] - c[1]) < 20)) f.push('m62 nicht grau ' + c.map(Math.round).join(','));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : (alle.length + ' Texturen geprueft, ersetzt: ' + Object.keys(meta.marken.ersetzt).join(', ')) };
+  });
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren Menü "TRACK": Wenn ich draufklicke, zeige nicht eine Liste der Strecken an sondern
+  // kacheln mit bilder von den Layouts (so ähnlich wie bei der Fahrzeugauswahl)."
+  stAdd('Fahren v1.8.95: STRECKE-Kachel oeffnet virtuell das Kachel-Popup mit Layoutbildern statt der Knopfliste', async () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    const merkS = localStorage.getItem(VF_STRECKE_STORE), merkFm = localStorage.getItem(FAHR_MODUS_STORE), merkTab = kAktiverTab();
+    const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      fahrModusSetzen('virtuell');
+      konsoleZeige('fahren');
+      $('fa-strecke-bild').click();
+      const pop = $('vf-strecke-popup');
+      if (!vfStreckePopupOffen()) f.push('Bild oeffnet das Popup nicht');
+      if (konsoleFrageOffen()) f.push('Knopfliste (k-frage) offen');
+      const kach = () => [...pop.querySelectorAll('button.vf-gk[data-strecke]')];
+      if (kach().length !== vfStreckePopupListe().length) f.push('Kacheln ' + kach().length + ' statt ' + vfStreckePopupListe().length);
+      if (!kach()[0] || !kach()[0].querySelector('.vf-gk-bild svg')) f.push('gebaute Bahn ohne Layoutbild');
+      if (menuNavContainer() !== pop) f.push('Menuefuehrung nicht im Popup');
+      // Knopf "Strecke" (Bestaetigen auf der Kachel = Klick auf die Kachel selbst) oeffnet ebenso
+      vfStreckePopupZu();
+      $('fa-strecke').click();
+      if (!vfStreckePopupOffen()) f.push('Bestaetigen auf der Kachel oeffnet nicht');
+      // Wahl per Tipp: Strecke gesetzt, Popup zu, FAHREN zeigt sie (nach dem Laden)
+      const k = Object.keys(VF_FREIE)[0];
+      const b = pop.querySelector('button.vf-gk[data-strecke="' + k + '"]');
+      if (!b) f.push('Eintrag fehlt: ' + k);
+      else {
+        b.click();
+        if (vfStreckePopupOffen()) f.push('Popup bleibt offen');
+        if (vfFreiWahl() !== k) f.push('Wahl wirkt nicht: ' + vfFreiWahl());
+        for (let i = 0; i < 40 && $('fa-strecke-titel').textContent !== t(VF_FREIE[k].name); i++) await warte(100);
+        if ($('fa-strecke-titel').textContent !== t(VF_FREIE[k].name)) f.push('FAHREN zeigt ' + $('fa-strecke-titel').textContent);
+      }
+      // Kopfzeile schaltet weiter wie bisher (kein Popup)
+      $('fa-strecke').querySelector('.k-kk').click();
+      if (vfStreckePopupOffen()) f.push('Kopfzeile oeffnet das Popup');
+      // Echt: das Bild fuehrt weiter zur Strecken-Seite
+      fahrModusSetzen('echt');
+      konsoleZeige('fahren');
+      $('fa-strecke-bild').click();
+      if (vfStreckePopupOffen()) f.push('echt: Popup statt Strecken-Seite');
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      try { if (merkS === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkS); } catch (e) { /* privat */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      if (merkTab) showTab(merkTab);
+      konsoleFahrenZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'FAHREN > Strecke: Kachel-Popup mit ' + (Object.keys(VF_FREIE).length + 1) + ' Layoutbildern, Wahl uebernimmt, Kopfzeile blaettert, echt unveraendert' };
+  });
+  // v1.8.95 BESTELLT: "Wenn ich im Fahren Bildschirm (virtuell und echt) auf RACE OPTIONS klicke, dann öffne erst ein Fenster mit den
+  // verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen". Nimm dafür auch Kacheln und Bilder."
+  stAdd('Fahren v1.8.95: RACE OPTIONS oeffnet erst die Rennmodi als Kacheln mit Bildern, darunter Erweiterte Einstellungen (echt und virtuell)', () => {
+    if (typeof renntypPopupOeffnen !== 'function') return { skip: true, mass: 'kein Rennmodus-Popup' };
+    if (kRennenLaeuft()) return { skip: true, mass: 'Rennen laeuft' };
+    const f = [];
+    const s = $('race-mode');
+    const merk = { modus: s.value, limit: raceLimit, limitFeld: $('race-limit').value, fm: localStorage.getItem(FAHR_MODUS_STORE), tab: kAktiverTab(), ch: chLauf };
+    const setzen = (m) => { if (s.value !== m) { s.value = m; s.dispatchEvent(new Event('change', { bubbles: true })); } };
+    try {
+      for (const fm of ['echt', 'virtuell']) {
+        if (fm === 'virtuell' && typeof vfAktiv !== 'function') continue;
+        fahrModusSetzen(fm);
+        setzen('practice');
+        konsoleZeige('fahren');
+        // Knopf Rennoptionen und Bild der Kachel oeffnen beide das Popup
+        for (const id of ['fa-rennopt', 'fa-renn-bild']) {
+          $(id).click();
+          if (!renntypPopupOffen()) f.push(fm + ': ' + id + ' oeffnet das Popup nicht');
+          if (kAktiverTab() !== 'fahren') f.push(fm + ': ' + id + ' verlaesst FAHREN');
+          renntypPopupZu();
+        }
+        $('fa-rennopt').click();
+        const pop = $('renntyp-popup');
+        const kach = [...pop.querySelectorAll('button.vf-gk[data-renntyp]')];
+        const soll = [...s.options].map((o) => o.value).filter((m) => renntypErlaubt(m));
+        if (kach.map((b) => b.dataset.renntyp).join(',') !== soll.join(',')) f.push(fm + ': Kacheln ' + kach.map((b) => b.dataset.renntyp).join(',') + ' statt ' + soll.join(','));
+        if (fm === 'virtuell' && kach.some((b) => b.dataset.renntyp === 'knockout' || b.dataset.renntyp === 'derby')) f.push('virtuell mit Knockout/Derby');
+        if (kach.some((b) => !b.querySelector('.vf-gk-bild svg.renntyp-bild path, .vf-gk-bild svg.renntyp-bild circle'))) f.push(fm + ': Kachel ohne Bild');
+        if (kach.some((b) => !b.querySelector('.vf-gk-name').textContent.trim())) f.push(fm + ': Kachel ohne Namen');
+        if (new Set(kach.map((b) => b.querySelector('.vf-gk-bild').innerHTML)).size !== kach.length) f.push(fm + ': Bilder nicht verschieden');
+        if (!pop.querySelector('button.vf-gk.aktuell[data-renntyp="practice"]') || pop.querySelectorAll('.vf-gk.aktuell').length !== 1) f.push(fm + ': aktueller Modus nicht markiert');
+        if (pop.querySelector('.wip-tag')) f.push(fm + ': WIP-Marke im Popup');
+        const erw = pop.querySelector('.renntyp-erweitert');
+        if (!erw || erw.textContent.indexOf(t('Erweiterte Einstellungen')) < 0) f.push(fm + ': Knopf Erweiterte Einstellungen fehlt');
+        else if (!(erw.getBoundingClientRect().top >= pop.querySelector('.vf-gp-raster').getBoundingClientRect().bottom - 1)) f.push(fm + ': Erweiterte Einstellungen nicht unter den Kacheln');
+        // Menuefuehrung: Container, Kachelmodus, Auswahl auf dem aktuellen Modus, Steuerkreuz und Bestaetigen
+        menuNavEnsureContext();
+        if (menuNavContainer() !== pop) f.push(fm + ': Menuefuehrung nicht im Popup');
+        if (!menuNavIstRaum()) f.push(fm + ': kein Kachelmodus');
+        const sel0 = pop.querySelector('.menu-nav-sel');
+        if (!sel0 || sel0.dataset.renntyp !== 'practice') f.push(fm + ': Auswahl nicht auf dem aktuellen Modus');
+        menuNavMove('right');
+        const sel1 = pop.querySelector('.menu-nav-sel');
+        if (!sel1 || sel1 === sel0 || !sel1.dataset.renntyp) f.push(fm + ': Steuerkreuz rechts landet nicht auf einer Kachel');
+        const ziel = sel1 && sel1.dataset.renntyp;
+        menuNavActivate();
+        if (renntypPopupOffen()) f.push(fm + ': Bestaetigen schliesst nicht');
+        if (ziel && (s.value !== ziel || raceMode !== ziel)) f.push(fm + ': Bestaetigen setzt den Modus nicht (' + s.value + '/' + raceMode + ' statt ' + ziel + ')');
+        // Tipp auf Qualifying: dieselben Folgen wie das Auswahlfeld (raceMode, Limit), FAHREN zeigt den Modus
+        $('fa-rennopt').click();
+        const q = pop.querySelector('button.vf-gk[data-renntyp="qualifying"]');
+        if (!q) f.push(fm + ': Qualifying fehlt');
+        else {
+          q.click();
+          if (renntypPopupOffen()) f.push(fm + ': Tipp schliesst nicht');
+          if (raceMode !== 'qualifying' || raceLimit !== 2 || $('race-limit').value !== '2') f.push(fm + ': Folgen fehlen (' + raceMode + ', ' + raceLimit + ')');
+          konsoleFahrenZeichnen();
+          if ($('fa-renn-titel').textContent !== s.selectedOptions[0].textContent) f.push(fm + ': FAHREN zeigt ' + $('fa-renn-titel').textContent);
+        }
+        // Escape, Kreis (konsoleZurueck), Tipp daneben und Schliessen schliessen; Erweiterte Einstellungen fuehrt zur Seite
+        $('fa-rennopt').click();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        if (renntypPopupOffen()) f.push(fm + ': Escape schliesst nicht');
+        $('fa-rennopt').click();
+        if (!konsoleZurueck() || renntypPopupOffen()) f.push(fm + ': Zurueck schliesst nicht');
+        if (kAktiverTab() !== 'fahren') f.push(fm + ': Zurueck verlaesst FAHREN');
+        $('fa-rennopt').click(); pop.click();
+        if (renntypPopupOffen()) f.push(fm + ': Tipp daneben schliesst nicht');
+        $('fa-rennopt').click(); pop.querySelector('.renntyp-schliessen').click();
+        if (renntypPopupOffen()) f.push(fm + ': Schliessen schliesst nicht');
+        $('fa-rennopt').click(); pop.querySelector('.renntyp-erweitert').click();
+        if (renntypPopupOffen()) f.push(fm + ': Erweiterte Einstellungen laesst das Popup offen');
+        if (kAktiverTab() !== 'control') f.push(fm + ': Erweiterte Einstellungen fuehrt nach ' + kAktiverTab());
+        konsoleZeige('fahren');
+      }
+      // Laufende Challenge: der Modus ist fest, nur er steht da und laesst sich nicht wechseln
+      setzen('laps');
+      chLauf = { id: 'selbsttest', modus: 'rennen' };
+      $('fa-rennopt').click();
+      const fest = [...$('renntyp-popup').querySelectorAll('button.vf-gk[data-renntyp]')].map((b) => b.dataset.renntyp);
+      if (fest.join(',') !== 'laps') f.push('Challenge: ' + fest.join(','));
+      renntypPopupWaehlen('practice');
+      if (s.value !== 'laps') f.push('Challenge: Modus wechselbar');
+    } finally {
+      chLauf = merk.ch;
+      try { renntypPopupZu(); } catch (e) { /* weiter */ }
+      setzen(merk.modus);
+      raceLimit = merk.limit; $('race-limit').value = merk.limitFeld;
+      try { if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merk.fm); } catch (e) { /* weiter */ }
+      if (merk.tab) showTab(merk.tab);
+      konsoleFahrenZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'echt und virtuell: Popup mit den erlaubten Modi als Bildkacheln, Steuerkreuz/Esc/Kreis/daneben, Wahl wie das Auswahlfeld, Erweiterte Einstellungen, Challenge fest' };
+  });
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren funktionieren die Tasten für Reifen und Tankmenge für Pitstop glaube ich, aber nirgendwo
+  // wird etwas dazu angezeigt. Wenn ich sie drücke, blende kurz ein Tanksymbol mit der zu tankenden Menge (also 0l, 55l, 110l) und
+  // ein Reifensymbol mit der Reifenmischung ein."
+  stAdd('Virtuell v1.8.95: Reifen- und Tanktaste blenden kurz Tanksymbol (0/55/110 l) und Reifensymbol mit Mischung ein', async () => {
+    if (typeof pitWahlAnzeigen !== 'function' || typeof vfAktiv !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (pitState !== 'off') return { skip: true, mass: 'Boxenstopp laeuft' };
+    const f = [];
+    const merk = { aktiv: vfAktiv, wunsch: mischungWunsch, vorwahl: pitVorwahl.refuel, toast: $('hud-toast').textContent };
+    const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    const el = () => $('pit-wahl-anzeige');
+    const sichtbar = () => !!(el() && !el().hidden && el().getBoundingClientRect().width > 0);
+    try {
+      // Echt (keine virtuelle Fahrt): wie bisher der HUD-Text, keine Symbole.
+      pitWahlAusblenden();
+      $('hud-toast').textContent = '';
+      pitMischungWeiter();
+      if (sichtbar()) f.push('echt: Symbole statt Kachel/HUD-Text');
+      if ($('hud-toast').textContent.indexOf(t('Reifenwahl')) < 0) f.push('echt: HUD-Text fehlt');
+      // Virtuell
+      vfAktiv = () => true;
+      $('hud-toast').textContent = '';
+      const liter = [];
+      for (let i = 0; i < 3; i++) {
+        pitVorwahlSchalten('refuel');
+        if (!sichtbar()) { f.push('Tanktaste zeigt nichts'); break; }
+        const zt = el().querySelector('[data-art="tank"]');
+        if (!zt.querySelector('.pit-wahl-ikon svg')) f.push('kein Tanksymbol');
+        if (!zt.classList.contains('neu') || el().querySelector('[data-art="reifen"]').classList.contains('neu')) f.push('Tank nicht hervorgehoben');
+        const soll = fuelLiters(tankZielNorm(pitVorwahlIst('refuel'))) + ' l';
+        if (zt.querySelector('b').textContent !== soll) f.push('Menge ' + zt.querySelector('b').textContent + ' statt ' + soll);
+        liter.push(zt.querySelector('b').textContent);
+      }
+      const stufen = TANK_STUFEN.map((x) => fuelLiters(x) + ' l');
+      if (liter.slice().sort().join() !== stufen.slice().sort().join()) f.push('Stufen ' + liter.join('/') + ' statt ' + stufen.join('/'));
+      pitMischungWeiter();
+      const zr = el() && el().querySelector('[data-art="reifen"]');
+      if (!sichtbar() || !zr) f.push('Reifentaste zeigt nichts');
+      else {
+        if (!zr.querySelector('.pit-wahl-ikon svg circle')) f.push('kein Reifensymbol');
+        if (zr.querySelector('b').textContent !== mischungName(pitMischungWahl())) f.push('Mischung ' + zr.querySelector('b').textContent);
+        if (!zr.classList.contains('neu')) f.push('Reifen nicht hervorgehoben');
+        if (zr.querySelector('svg').innerHTML.indexOf(mischungFarbe(pitMischungWahl())) < 0) f.push('Reifenfarbe fehlt');
+      }
+      if ($('hud-toast').textContent) f.push('virtuell zusaetzlich HUD-Text: ' + $('hud-toast').textContent);
+      // Lage: rechts, nicht ueber der Bildmitte
+      const r = el().getBoundingClientRect();
+      if (r.left < window.innerWidth / 2) f.push('liegt nicht rechts (' + Math.round(r.left) + ')');
+      if (r.top < 40) f.push('liegt unter der Knopfleiste nicht frei (' + Math.round(r.top) + ')');
+      // kurz: nach gut 2 s wieder weg (die virtuelle Fahrt nicht laenger als noetig vortaeuschen)
+      vfAktiv = merk.aktiv;
+      await warte(PIT_WAHL_MS + 500);
+      if (sichtbar()) f.push('bleibt stehen');
+    } finally {
+      vfAktiv = merk.aktiv;
+      mischungWunsch = merk.wunsch; pitVorwahl.refuel = merk.vorwahl;
+      pitWahlAusblenden();
+      $('hud-toast').textContent = merk.toast;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tank ' + TANK_STUFEN.map((x) => fuelLiters(x) + ' l').join('/') + ', Reifen mit Mischung und Farbe, rechts, nach 2 s weg; echt weiter HUD-Text' };
+  });
+  // v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus."
+  stAdd('Challenges v1.8.95: kein Experimentell-/WIP-Kennzeichen an Challenges, Community und Streckenseiten', () => {
+    const f = [];
+    for (const id of ['sub-home-challenges', 'sub-ch-community', 'sub-ch-strecke', 'sub-ch-sk']) {
+      const h = document.querySelector('#' + id + ' h2');
+      if (!h) { f.push(id + ' ohne Ueberschrift'); continue; }
+      if (h.querySelector('.wip-tag')) f.push(id + ': ' + h.querySelector('.wip-tag').textContent);
+    }
+    const alle = [...document.querySelectorAll('#tab-challenges .wip-tag')].filter((w) => /experiment/i.test(w.textContent));
+    if (alle.length) f.push('noch ' + alle.length + 'x experimentell im Challenges-Tab');
+    if (!$('ch-fahrt') || !document.querySelector('#sub-home-challenges h2').contains($('ch-fahrt'))) f.push('Umschalter Echt/Virtuell fehlt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Challenges, Community, Community-Strecke und Streckenzeiten ohne Kennzeichen' };
   });

@@ -4549,6 +4549,38 @@
     .vf-gk-haken { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
     .vf-gp .k-pause-dialog .vf-gp-zu { min-height: 30px; padding: 3px 12px; }
   }
+  /* v1.8.95: Rennmodus-Popup auf FAHREN (70c-renntyp-wahl.js): Kachelraster wie Strecke/Fahrzeug, darunter Erweiterte
+     Einstellungen und Schliessen nebeneinander. */
+  .renntyp-popup .vf-gp-raster { --gk-min: 140px; }
+  .renntyp-popup .vf-gk-bild svg.renntyp-bild { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .renntyp-knoepfe { display: flex; gap: 8px; flex: 0 0 auto; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .vf-gp-zu { flex: 1 1 0; min-width: 0; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-erweitert { flex-grow: 2; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-schliessen { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; padding-left: 16px; padding-right: 16px; }
+  @media (max-height: 480px) { .renntyp-popup .vf-gp-raster { --gk-min: 112px; } }
+  /* v1.8.95: Anzeige der Boxenwahl in der virtuellen Fahrt (pitWahlAnzeigen): rechts oben unter der Knopfleiste, weg von der
+     Fahrbahnmitte; zwei Zeilen Tank und Reifen, die gerade verstellte hervorgehoben. */
+  .pit-wahl { position: fixed; z-index: 400; right: max(10px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + clamp(52px, 12vh, 110px));
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none; font-family: inherit; animation: pitWahlEin .18s ease-out; transition: opacity .25s, transform .25s; }
+  .pit-wahl[hidden] { display: none; }
+  .pit-wahl.zu { opacity: 0; transform: translateX(14px); }
+  @keyframes pitWahlEin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .pit-wahl-zeile { display: flex; align-items: center; gap: 10px; min-width: 150px; padding: 6px 12px 6px 8px; background: rgba(8,10,14,.82); color: #f3f4f6;
+    border-left: 3px solid rgba(255,255,255,.18); opacity: .78; }
+  .pit-wahl-zeile.neu { border-left-color: var(--k-blau, #00a3e0); opacity: 1; background: rgba(8,10,14,.9); }
+  .pit-wahl-zeile.aus b { opacity: .7; }
+  .pit-wahl-ikon { flex: none; width: 34px; height: 34px; color: #f3f4f6; }
+  .pit-wahl-zeile.neu .pit-wahl-ikon { color: var(--k-blau, #00a3e0); }
+  .pit-wahl-ikon svg { display: block; width: 100%; height: 100%; }
+  .pit-wahl-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .pit-wahl-text small { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .pit-wahl-text b { font-size: 20px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-transform: capitalize; }
+  @media (max-height: 480px) {
+    .pit-wahl { gap: 4px; }
+    .pit-wahl-zeile { min-width: 124px; padding: 4px 10px 4px 6px; gap: 8px; }
+    .pit-wahl-ikon { width: 26px; height: 26px; }
+    .pit-wahl-text b { font-size: 16px; }
+  }
   /* v1.6.50: Wisch-Animationen beim Wechsel der Seiten und Unterseiten (kWischen, 10-ble-explorer.js). */
   @keyframes kWischVor { from { transform: translateX(7%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes kWischZurueck { from { transform: translateX(-7%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -7177,7 +7209,8 @@
     <div class="home-lade" id="ch-lade" role="status" aria-label="Lädt …" hidden>
       <span class="home-lade-dreh" id="ch-lade-dreh"></span><span class="home-lade-text" id="ch-lade-text" data-i18n-skip></span></div>
     <div class="card subpage-home" id="sub-home-challenges">
-      <h2>Challenges <span class="wip-tag">experimentell</span>
+      <!-- v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus." -->
+      <h2>Challenges
         <button type="button" class="ch-fahrt" id="ch-fahrt" aria-label="Echt oder virtuell" title="Echte oder virtuelle Zeiten und Fahrten (wie der Fahrmodus auf FAHREN)."><b data-fahrt="echt">Echt</b><b data-fahrt="virtuell">Virtuell</b></button></h2>
       <!-- v1.3.58 BESTELLT: "Strukturiere die Challenges um ... Der Community-Tab ganz oben (vor
            woechentlichen Challenges) und Network ganz unten. Fuege eine Vorschau der jeweils
@@ -7301,20 +7334,20 @@
     </div>
     <div class="card subpage" id="sub-ch-community">
       <button class="misc-back subpage-back" data-sub="">&larr; Challenges</button>
-      <h2>Community <span class="wip-tag">experimentell</span></h2>
+      <h2>Community</h2>
       <div id="community-bereich"></div>
     </div>
     <!-- v0.9.49: EINE Community-Strecke (chCommunitySeite). Keine Kachel und kein Reiter -
          die Strecken wechseln; geoeffnet wird aus der Liste, Zurueck fuehrt dorthin. -->
     <div class="card subpage" id="sub-ch-strecke">
       <button class="misc-back" id="ch-strecke-zurueck" type="button">&larr; Community</button>
-      <h2><span class="ch-titel" data-i18n-skip></span> <span class="wip-tag">experimentell</span></h2>
+      <h2><span class="ch-titel" data-i18n-skip></span></h2>
       <div class="ch-platz"></div>
     </div>
     <!-- v1.3.15: eine Strecke mit Zeiten (72c-strecken-online.js). Ihre Liste ist seit v1.3.62 die Community-Seite. -->
     <div class="card subpage" id="sub-ch-sk">
       <button class="misc-back" id="sk-zurueck" type="button">&larr; Community</button>
-      <h2><span id="sk-titel" data-i18n-skip></span> <span class="wip-tag">WIP</span></h2>
+      <h2><span id="sk-titel" data-i18n-skip></span></h2>
       <div class="sk-karte" id="sk-karte" aria-hidden="true"></div>
       <p class="muted" id="sk-fakten" data-i18n-skip></p>
       <div class="row"><button type="button" class="primary" id="sk-zeitfahren">Zeit fahren</button><button type="button" id="sk-laden">In den Editor laden</button></div>

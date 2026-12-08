@@ -46,10 +46,11 @@
     return b;
   }
   // Das Popup selbst (einmal im Dokument): Kopf, scrollbares Raster, Knopf unten. Gibt { raster, zu } zurueck.
-  function vfWahlGeruest(f, titel, untertitel, zuText, zuFn) {
+  // v1.8.95: ohneWip = true laesst die WIP-Marke weg (Rennmodus-Popup, 70c-renntyp-wahl.js).
+  function vfWahlGeruest(f, titel, untertitel, zuText, zuFn, ohneWip) {
     f.innerHTML = '<div class="k-pause-dialog vf-gp-dialog"><h2></h2><div class="vf-gp-unter" hidden></div><div class="vf-gp-raster" tabindex="-1"></div></div>';
     const d = f.firstChild;
-    d.querySelector('h2').innerHTML = t(titel) + ' <span class="wip-tag">WIP</span>';
+    d.querySelector('h2').innerHTML = t(titel) + (ohneWip ? '' : ' <span class="wip-tag">WIP</span>');
     if (untertitel) { const u = d.querySelector('.vf-gp-unter'); u.hidden = false; u.setAttribute('data-i18n-skip', ''); u.textContent = untertitel; }
     const zu = document.createElement('button');
     zu.type = 'button'; zu.className = 'k-knopf vf-gp-zu'; zu.textContent = zuText;

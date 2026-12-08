@@ -171,6 +171,7 @@
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
     // v1.8.70: Farbwahl -> Fahrzeugwahl -> zu.
     if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) { vfAutoPopupZurueck(); return true; }
+    if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) { renntypPopupZu(); return true; }   // v1.8.95
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();
@@ -618,7 +619,12 @@
     konsoleZeichnen();
   }
   // v1.7.22: Auswahl der Strecke fuer die virtuelle Fahrt (gebaute Bahn oder eine freie Strecke), Haken an der aktuellen.
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren Menü "TRACK": Wenn ich draufklicke, zeige nicht eine Liste der Strecken an sondern
+  // kacheln mit bilder von den Layouts (so ähnlich wie bei der Fahrzeugauswahl)." Die Garage oeffnete das Kachel-Popup schon
+  // (v1.8.70), die Kachel STRECKE auf FAHREN aber noch diese Knopfliste. Jetzt oeffnet auch sie vfStreckePopupOeffnen(); die
+  // Liste bleibt nur als Rueckfall, falls das Popup fehlt.
   function konsoleStreckeWaehlen() {
+    if (typeof vfStreckePopupOeffnen === 'function') { vfStreckePopupOeffnen(); return; }
     if (typeof vfStreckenListe !== 'function') return;
     const jetzt = vfFreiWahl();
     const knoepfe = vfStreckenListe().map((k) => {
@@ -1361,7 +1367,11 @@
       if (e.target.closest('.k-kk, .k-kopf')) { konsoleQuadWechsel(quad, 1); return; }
       oeffnen();
     };
-    kn('fa-renn', kachelKlick('renntyp', () => konsoleZeige('control')));
+    // v1.8.95 BESTELLT: "Wenn ich im Fahren Bildschirm (virtuell und echt) auf RACE OPTIONS klicke, dann öffne erst ein Fenster
+    // mit den verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen"." Bild und Knopf
+    // Rennoptionen oeffnen das Kachel-Popup (70c-renntyp-wahl.js), von dort geht es auf die bisherige Seite.
+    const rennOptionen = () => { if (typeof renntypPopupOeffnen === 'function') renntypPopupOeffnen(); else konsoleZeige('control'); };
+    kn('fa-renn', kachelKlick('renntyp', rennOptionen));
     // v1.6.23: im Modus Virtuell oeffnet das Bild die Optionen der virtuellen Fahrt (dort auch Strecke und Richtung).
     // v1.7.22 BESTELLT: "Wenn ich auf die TRACK Kachel druecke im virtuellen Modus, soll sich eine Auswahl oeffnen zwischen
     // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
@@ -1376,7 +1386,7 @@
     // v1.7.8: unten links das Tutorial (echt: das gefuehrte vom Startbildschirm, virtuell: K_VIRTUELL); die Meisterschaft
     // und die Karriere sind Knoepfe in der Rennoptionen-Kachel.
     kn('fa-profil', () => { if (fahrModusVirtuell()) konsoleTourStart(K_VIRTUELL); else tutorialStarten(); });
-    kn('fa-rennopt', () => konsoleZeige('control'));   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild)
+    kn('fa-rennopt', () => rennOptionen());   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild); v1.8.95 Popup
     kn('fa-meister', () => meisterOeffnen());
     kn('fa-karriere', () => { if (typeof karOeffnen === 'function') karOeffnen(); });
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug starten" im Autos- und Strecken-Menue.

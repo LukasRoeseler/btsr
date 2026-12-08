@@ -4883,7 +4883,8 @@
 
   function pitMischungWeiter() {
     mischungWunsch = mischungNaechste(pitMischungWahl());
-    showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
+    // v1.8.95: in der virtuellen Fahrt Reifen- und Tanksymbol (pitWahlAnzeigen, 70c-renntyp-wahl.js) statt des HUD-Texts.
+    if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('reifen'))) showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
     return mischungWunsch;
   }
 
@@ -7273,6 +7274,7 @@
     // stehen, und beides ist richtig. Genau so entstehen zwei Wahrheiten.
     if (pitState === 'servicing' && pitPlan) {
       pitToggle(which);
+      if (which === 'refuel' && typeof pitWahlAnzeigen === 'function') pitWahlAnzeigen('tank');   // v1.8.95
       return pitPlan[which];
     }
     const jetzt = pitVorwahlIst(which);
@@ -7282,7 +7284,8 @@
       // DREI STUFEN, also durchschalten und nicht umschalten.
       const naechste = tankZielWeiter(jetzt);
       pitVorwahl.refuel = naechste;
-      showHudToast(t('Tanken') + ': ' + tankZielWort(naechste));
+      // v1.8.95: virtuell Tank- und Reifensymbol mit der Menge in Litern (pitWahlAnzeigen) statt des HUD-Texts.
+      if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('tank'))) showHudToast(t('Tanken') + ': ' + tankZielWort(naechste));
     } else {
       pitVorwahl[which] = !jetzt;
       showHudToast(t(which === 'tyres' ? 'Reifen wechseln' : 'Reparieren')
