@@ -2989,6 +2989,8 @@
     // Im Mehrspieler fragen: fuer alle zugleich oder nur fuer mich (97-sessions.js).
     const laeuft = raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing';
     if (!laeuft && typeof mpRennenFrage === 'function' && mpRennenFrage()) { updateRaceActButtons(); return; }
+    // v1.8.105: im Internet-Raum ebenso (97c-internet.js, imRennenFrage).
+    if (!laeuft && typeof imRennenFrage === 'function' && imRennenFrage()) { updateRaceActButtons(); return; }
     const live = raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing';
     if (live) requestRaceStop(); else raceGridAnzeigen(startRaceCountdown);
     updateRaceActButtons();

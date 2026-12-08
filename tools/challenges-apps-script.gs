@@ -28,6 +28,9 @@
  * Ebenso (v1.3.15) das Blatt "Strecken" fuer die Zeiten eigener Strecken.
  * Einträge löschen oder korrigieren geht direkt im Sheet.
  *
+ * INTERNET-MEHRSPIELER (v1.8.105): Aktionen mit art 'raum' (Block RAUM). Raeume und Staende liegen nur im
+ * CacheService (1 h), nie im Sheet; keine IP, keine Geraetekennung.
+ *
  * ÄNDERUNGEN AM SKRIPT: nach dem Speichern "Bereitstellen" > "Bereitstellungen verwalten" >
  * Stift > Version "Neue Version" > "Bereitstellen". Die URL bleibt dieselbe.
  */
@@ -729,9 +732,223 @@ function studieDatenOeffentlich() {
   }
   return { ok: true, n: zeilen.length, spalten: S2_OEFFENTLICH, daten: zeilen };
 }
+// ==== RAUM: INTERNET-MEHRSPIELER (v1.8.105, WIP) ====================================================
+// BESTELLT: "Online racing: I want an online mode where each of the racers drives individually and sees each other's
+// times. [...] Players should not have to share their IP addresses [...]." Kein direkter Kontakt zwischen den Geraeten:
+// alles laeuft ueber diese Web-App (dieselbe wie die Online-Zeiten), also sieht kein Mitspieler eine IP-Adresse.
+// Alles liegt NUR im CacheService (fluechtig, 1 h nach der letzten Aenderung weg), nie im Sheet, ohne IP und ohne
+// Geraetekennung. Ein Raum ist ein Eintrag 'im_r_<CODE>' (Spieler, Host, Plan, Start); jeder Spieler schreibt seinen
+// Stand in einen eigenen Eintrag 'im_p_<CODE>_<pid>' (ohne Sperre, nur er schreibt ihn). Raumaenderungen (beitreten,
+// verlassen, Plan, Start) laufen unter der Skript-Sperre.
+// Der Block steht zwischen den Markern RAUM und RAUM ENDE und braucht nur CacheService, LockService und Date.now():
+// der Selbsttest der App (95-selftest.js, "Online v1.8.105") laedt genau diesen Teil mit einem Ersatz-Cache.
+const RAUM_TTL_S = 3600;              // 1 h nach der letzten Aenderung
+const RAUM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // ohne I, L, O, 0, 1 (verwechselbar)
+const RAUM_CODE_LAENGE = 5;
+const RAUM_MAX_SPIELER = 8;
+const RAUM_MAX_JSON = 4000;           // Zeichen je Anfrage
+const RAUM_TAKT_MS = 1000;            // je Spieler hoechstens 2 Anfragen in dieser Zeit
+const RAUM_TAKT_N = 2;
+const RAUM_NEU_JE_MIN = 30;           // neue Raeume je Minute insgesamt
+const RAUM_VORLAUF_MS = 15000;        // Start: so weit in der Zukunft (Server-Uhr)
+const RAUM_HOST_WEG_MS = 45000;       // so lange still: der naechste Spieler wird Host
+const RAUM_SPIELER_WEG_MS = 180000;   // so lange still: aus dem Raum
+const RAUM_MODI = ['laps', 'time', 'practice', 'qualifying', 'endurance', 'knockout', 'derby'];
+
+function raumCache() { return CacheService.getScriptCache(); }
+function raumJetzt() { return Date.now(); }
+function raumText(x, n) { return String(x === undefined || x === null ? '' : x).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n); }
+function raumZahl(x, min, max) { const v = Number(x); return isFinite(v) ? Math.max(min, Math.min(max, v)) : null; }
+function raumZufall(alphabet, n) {
+  let s = '';
+  for (let i = 0; i < n; i++) s += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+  return s;
+}
+function raumCodeGueltig(c) { return typeof c === 'string' && c.length === RAUM_CODE_LAENGE && c.split('').every((z) => RAUM_ZEICHEN.indexOf(z) >= 0); }
+function raumLesen(code) {
+  const v = raumCache().get('im_r_' + code);
+  if (!v) return null;
+  try { return JSON.parse(v); } catch (e) { return null; }
+}
+function raumSchreiben(r) { r.erneuert = raumJetzt(); raumCache().put('im_r_' + r.code, JSON.stringify(r), RAUM_TTL_S); }
+function raumLoeschen(r) {
+  const c = raumCache();
+  c.remove('im_r_' + r.code);
+  Object.keys(r.spieler || {}).forEach((pid) => c.remove('im_p_' + r.code + '_' + pid));
+}
+// Hoechstens RAUM_TAKT_N Anfragen je RAUM_TAKT_MS und Schluessel (Spieler-Kennung oder Anfrage-Nonce).
+function raumDrossel(schl) {
+  const c = raumCache(), k = 'im_q_' + raumText(schl, 40), jetzt = raumJetzt();
+  const alt = String(c.get(k) || '').split(',').map(Number).filter((x) => isFinite(x) && jetzt - x < RAUM_TAKT_MS);
+  if (alt.length >= RAUM_TAKT_N) return false;
+  alt.push(jetzt);
+  c.put(k, alt.join(','), 10);
+  return true;
+}
+// Angaben zum Spieler: Fahrart (r echt, v virtuell), Auto, Lack, Lackierung, Strecke (Schluessel und Code), Name der Strecke.
+function raumInfo(i) {
+  i = i || {};
+  return { m: i.m === 'v' ? 'v' : 'r', a: raumText(i.a, 24), l: /^#[0-9a-fA-F]{6}$/.test(String(i.l || '')) ? String(i.l) : '',
+           lv: raumText(i.lv, 16), sk: raumText(i.sk, 120), c: raumText(i.c, 160), sn: raumText(i.sn, 32) };
+}
+// Der Rennplan des Hosts: nur bekannte Felder, Zahlen begrenzt.
+function raumPlan(p) {
+  p = p || {};
+  const modus = RAUM_MODI.indexOf(p.modus) >= 0 ? p.modus : 'laps';
+  const o = { modus: modus, limit: raumZahl(p.limit, 1, 999) || 5, wx: raumText(p.wx, 16), wxChange: !!p.wxChange,
+              fliegend: !!p.fliegend, pit: raumZahl(p.pit, 0, 9) || 0, tank: raumZahl(p.tank, 0, 999) || 0,
+              autoGelb: ['aus', 'npc', 'alle'].indexOf(p.autoGelb) >= 0 ? p.autoGelb : 'aus', preset: raumText(p.preset, 24),
+              ampelVerzog: raumZahl(p.ampelVerzog, 0, 4000) || 0,
+              // Wetterplan, Wind, Zufallsevents des Hosts als Text (die App packt ihn aus), hoechstens 1500 Zeichen.
+              x: raumText(p.x, 1500) };
+  return o;
+}
+// Eigener Stand: Runden, Zeiten, fertig, Gelb, und bis zu 4 Positionsproben [Zeit (Server-Uhr), Ort, Quer/Anteil].
+function raumStand(s) {
+  s = s || {};
+  const ms = (x) => { const v = raumZahl(x, 0, 86400000); return v === null ? null : Math.round(v); };
+  const pos = Array.isArray(s.p) ? s.p.slice(-4).map((q) => Array.isArray(q) ? q.slice(0, 4).map((x) => { const v = Number(x); return isFinite(v) ? Math.round(v * 1000) / 1000 : 0; }) : null).filter(Boolean) : [];
+  return { n: Math.round(raumZahl(s.n, 0, 9999) || 0), z: ms(s.z), l: ms(s.l), b: ms(s.b), f: s.f ? 1 : 0,
+           g: raumText(s.g, 60), r: raumText(s.r, 12), p: pos, pt: s.pt === 'r' ? 'r' : 'v' };
+}
+function raumOeffentlich(r, jetzt) {
+  const keys = Object.keys(r.spieler).map((pid) => 'im_p_' + r.code + '_' + pid);
+  const staende = keys.length ? raumCache().getAll(keys) : {};
+  const spieler = Object.keys(r.spieler).map((pid) => {
+    const x = r.spieler[pid];
+    let st = null;
+    try { st = staende['im_p_' + r.code + '_' + pid] ? JSON.parse(staende['im_p_' + r.code + '_' + pid]) : null; } catch (e) { st = null; }
+    return { pid: pid, name: x.name, info: x.info, seit: x.seit, alter: Math.round((jetzt - Math.max(x.gesehen || x.seit, st && st.ts ? st.ts : 0)) / 1000),
+             s: st ? st.s : null, ts: st ? st.ts : null };
+  }).sort((a, b) => a.seit - b.seit);
+  return { code: r.code, host: r.host, phase: r.phase, plan: r.plan, start: r.start || null, nr: r.nr || 0, endeNr: r.endeNr || 0,
+           spieler: spieler };
+}
+// Pflege unter der Sperre: stille Spieler raus, stiller Host -> naechster Spieler, Raum leer -> weg.
+function raumPflegen(r, jetzt) {
+  let geaendert = false;
+  Object.keys(r.spieler).forEach((pid) => {
+    const x = r.spieler[pid];
+    if (jetzt - (x.gesehen || x.seit) > RAUM_SPIELER_WEG_MS) { delete r.spieler[pid]; raumCache().remove('im_p_' + r.code + '_' + pid); geaendert = true; }
+  });
+  const pids = Object.keys(r.spieler).sort((a, b) => r.spieler[a].seit - r.spieler[b].seit);
+  if (!pids.length) return 'leer';
+  const host = r.spieler[r.host];
+  if (!host || jetzt - (host.gesehen || host.seit) > RAUM_HOST_WEG_MS) {
+    const neu = pids.find((p) => p !== r.host && jetzt - (r.spieler[p].gesehen || r.spieler[p].seit) <= RAUM_HOST_WEG_MS);
+    if (neu && neu !== r.host) { r.host = neu; geaendert = true; }
+    else if (!host) { r.host = pids[0]; geaendert = true; }
+  }
+  return geaendert ? 'geaendert' : '';
+}
+function raumMitSperre(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return { ok: false, fehler: 'Server beschaeftigt' };
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function raumNeuerSpieler(r, name, info, jetzt) {
+  let pid;
+  do { pid = raumZufall('abcdefghijkmnpqrstuvwxyz23456789', 6); } while (r.spieler[pid]);
+  const tok = raumZufall('abcdefghijkmnpqrstuvwxyz23456789ABCDEFGHJKMNPQRSTUVWXYZ', 20);
+  r.spieler[pid] = { name: raumText(name, 16) || '?', info: raumInfo(info), seit: jetzt, gesehen: jetzt, tok: tok };
+  return { pid: pid, tok: tok };
+}
+function raumPost(d) {
+  const jetzt = raumJetzt();
+  let laenge = 0;
+  try { laenge = JSON.stringify(d).length; } catch (e) { laenge = RAUM_MAX_JSON + 1; }
+  if (laenge > RAUM_MAX_JSON) return { ok: false, fehler: 'zu gross', zeit: jetzt };
+  const a = String(d.a || '');
+  const drossel = d.pid ? 'p' + raumText(d.pid, 8) + raumText(d.code, 5) : 'n' + raumText(d.k, 24);
+  if (!raumDrossel(drossel)) return { ok: false, fehler: 'zu schnell', zeit: jetzt };
+  if (a === 'neu') {
+    const c = raumCache(), min = 'im_neu_' + Math.floor(jetzt / 60000);
+    const n = Number(c.get(min) || 0);
+    if (n >= RAUM_NEU_JE_MIN) return { ok: false, fehler: 'zu viele neue Raeume', zeit: jetzt };
+    c.put(min, String(n + 1), 120);
+    return raumMitSperre(() => {
+      let code = '';
+      for (let i = 0; i < 20 && !code; i++) { const k = raumZufall(RAUM_ZEICHEN, RAUM_CODE_LAENGE); if (!raumLesen(k)) code = k; }
+      if (!code) return { ok: false, fehler: 'kein Code frei', zeit: jetzt };
+      const r = { code: code, host: '', phase: 'lobby', plan: raumPlan(d.plan), start: null, nr: 0, endeNr: 0, spieler: {} };
+      const ich = raumNeuerSpieler(r, d.name, d.info, jetzt);
+      r.host = ich.pid;
+      raumSchreiben(r);
+      return { ok: true, code: code, pid: ich.pid, tok: ich.tok, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
+    });
+  }
+  const code = String(d.code || '').toUpperCase();
+  if (!raumCodeGueltig(code)) return { ok: false, fehler: 'Code ungueltig', zeit: jetzt };
+  if (a === 'bei') {
+    return raumMitSperre(() => {
+      const r = raumLesen(code);
+      if (!r) return { ok: false, fehler: 'Raum nicht gefunden', zeit: jetzt };
+      raumPflegen(r, jetzt);
+      if (Object.keys(r.spieler).length >= RAUM_MAX_SPIELER) return { ok: false, fehler: 'Raum voll', zeit: jetzt };
+      const ich = raumNeuerSpieler(r, d.name, d.info, jetzt);
+      if (!r.spieler[r.host]) r.host = ich.pid;
+      raumSchreiben(r);
+      return { ok: true, code: code, pid: ich.pid, tok: ich.tok, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
+    });
+  }
+  // Ab hier nur mit eigener Kennung und Schluessel.
+  let r = raumLesen(code);
+  if (!r) return { ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: jetzt };
+  const pid = String(d.pid || ''), ich = r.spieler[pid];
+  if (!ich || ich.tok !== String(d.tok || '')) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
+  if (a === 'zug') {
+    // Eigener Stand ohne Sperre in den eigenen Eintrag. Das "gesehen" im Raum wird hoechstens alle 20 s unter der
+    // Sperre nachgetragen (mit der Pflege), sonst haelt die Uhr im eigenen Eintrag (ts) den Spieler am Leben.
+    if (d.s) raumCache().put('im_p_' + code + '_' + pid, JSON.stringify({ s: raumStand(d.s), ts: jetzt }), RAUM_TTL_S);
+    if (jetzt - (ich.gesehen || 0) > 20000 || jetzt - (r.erneuert || 0) > 600000 || (d.info && JSON.stringify(raumInfo(d.info)) !== JSON.stringify(ich.info))) {
+      const neu = raumMitSperre(() => {
+        const r2 = raumLesen(code);
+        if (!r2 || !r2.spieler[pid]) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
+        r2.spieler[pid].gesehen = jetzt;
+        if (d.info) r2.spieler[pid].info = raumInfo(d.info);
+        if (raumPflegen(r2, jetzt) === 'leer') { raumLoeschen(r2); return { ok: false, fehler: 'Raum geschlossen', weg: true, zeit: jetzt }; }
+        raumSchreiben(r2);
+        return { ok: true, r: r2 };
+      });
+      if (!neu.ok) return neu;
+      r = neu.r;
+    }
+    return { ok: true, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
+  }
+  return raumMitSperre(() => {
+    r = raumLesen(code);
+    if (!r || !r.spieler[pid]) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
+    r.spieler[pid].gesehen = jetzt;
+    if (a === 'weg') {
+      delete r.spieler[pid];
+      raumCache().remove('im_p_' + code + '_' + pid);
+      if (raumPflegen(r, jetzt) === 'leer') { raumLoeschen(r); return { ok: true, zeit: raumJetzt(), geschlossen: true }; }
+      raumSchreiben(r);
+      return { ok: true, zeit: raumJetzt() };
+    }
+    if (a !== 'plan' && a !== 'start' && a !== 'ende') return { ok: false, fehler: 'unbekannte Aktion', zeit: jetzt };
+    if (r.host !== pid) return { ok: false, fehler: 'nur der Host', zeit: jetzt };
+    if (a === 'plan') { r.plan = raumPlan(d.plan); r.phase = 'lobby'; }
+    if (a === 'start') {
+      r.plan = raumPlan(d.plan || r.plan);
+      r.nr = (r.nr || 0) + 1;
+      r.phase = 'rennen';
+      r.start = { nr: r.nr, at: jetzt + RAUM_VORLAUF_MS };
+      // Neues Rennen: alte Staende weg (sonst zaehlten die Runden des letzten Rennens fuer das Ziel).
+      Object.keys(r.spieler).forEach((p) => raumCache().remove('im_p_' + code + '_' + p));
+    }
+    if (a === 'ende') { r.phase = 'lobby'; r.endeNr = (r.endeNr || 0) + 1; }
+    raumSchreiben(r);
+    return { ok: true, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
+  });
+}
+// ==== RAUM ENDE ======================================================================================
+
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return antwort({ ok: false, fehler: 'kein JSON' }); }
+  // v1.8.105: Internet-Mehrspieler (Raum), nur im Cache, siehe Block RAUM oben.
+  if (d && d.art === 'raum') return antwort(raumPost(d));
   // STUDIE (v1.1.3): eigenes Blatt Studie2. doGet gibt es nur zusammengefasst oder anonymisiert
   // heraus (ohne Geraetekennung, Zeitpunkt, Controller) - siehe studieZusammenfassung.
   if (d && d.art === 'studie') {

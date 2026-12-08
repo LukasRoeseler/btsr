@@ -8351,6 +8351,9 @@
     vfUltraFxMalen(gl, pv, blick, auge);   // v1.7.26: Funken, Gischt, Glut
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
+    // v1.8.105 BESTELLT: "For virtual racing, each player should be able to see the other but without collisions."
+    // Internet Multiplayer (97c-internet.js): die anderen als durchscheinende Geister, nicht in VF.npcs (keine Kollision).
+    if (typeof imGeisterMalen === 'function') imGeisterMalen(gl, pv, blick, auge);
   }
   function vfMalen() {
     const gl = VF.gl, cv = VF.cv;
@@ -9433,7 +9436,8 @@
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
-    const livreeId = (M.livree && M.livreeTex) ? vfLivree(M.meta.kennung) : '';
+    // v1.8.105: ein Geist im Internet Multiplayer traegt die Lackierung seines Fahrers (M.livreeFest), nicht die eigene.
+    const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
     // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
     const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
     const Q = (fern && M.lod) ? M.lod : M;

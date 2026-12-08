@@ -2616,6 +2616,8 @@
      bleiben dunkel, nur die Flaeche dazwischen laesst das Bild durch. */
   .card { background: rgba(14,16,22,.58); }
   .misc-grid.mp-wege { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  /* v1.8.105: dritte Kachel Internet Multiplayer: drei Spalten, wo Platz ist. */
+  @media (min-width: 900px) { .misc-grid.mp-wege { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .mp-wege .misc-tile b { font-size: 17px; padding: 11px 10px; }
   .mp-wege .misc-tile svg { width: 84px; height: 84px; margin: 22px auto 22px; }
   .mp-wege .misc-tile span { display: block; font-size: 15px; padding: 0 14px 18px; text-align: center; }
@@ -10998,6 +11000,13 @@
           <b>&Uuml;ber PC mit Python</b>
           <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
         </button>
+        <!-- v1.8.105 BESTELLT: "the multiplayer button should have a third option "Internet Multiplayer", that is
+             independent of the device." (97c-internet.js) -->
+        <button class="misc-tile subpage-open" data-sub="mp-inet">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
+          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
+          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Ein Raumcode, keine IP-Adressen.</span>
+        </button>
       </div>
     </div>
     <div class="card subpage" id="sub-mp-pc">
@@ -11120,6 +11129,36 @@
         <div id="mp-gefunden" class="mp-gefunden"></div>
       </div>
       <div class="mp-platz"></div>
+    </div>
+    <!-- v1.8.105: Internet Multiplayer (97c-internet.js). Raum erstellen oder mit Code beitreten, Lobby, Start fuer alle. -->
+    <div class="card subpage" id="sub-mp-inet">
+      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <h2>Internet Multiplayer <span class="wip-tag">WIP</span>
+        <button type="button" class="opt-info-btn" id="im-erkl-knopf" aria-label="Erklärung anzeigen">i</button></h2>
+      <div class="mp-erkl" id="im-erkl" hidden>
+        <p class="muted">Jeder f&auml;hrt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen, die Ampel kommt &uuml;berall zur selben Zeit.</p>
+        <p class="muted">Alles l&auml;uft &uuml;ber den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vor&uuml;bergehend (h&ouml;chstens 1 Stunde).</p>
+        <p class="muted">Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.</p>
+      </div>
+      <div id="im-aussen">
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end">
+          <button type="button" class="primary" id="im-neu">Raum erstellen</button>
+          <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
+          <button type="button" id="im-bei">Raum beitreten</button>
+        </div>
+      </div>
+      <div id="im-innen" hidden>
+        <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button></div>
+        <div class="muted" id="im-plan" data-i18n-skip></div>
+        <table class="cm-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th></tr></thead>
+          <tbody id="im-lobby" data-i18n-skip></tbody></table>
+        <div class="row" style="gap:10px; flex-wrap:wrap; margin-top:8px">
+          <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
+          <button type="button" id="im-ende">Rennen für alle beenden</button>
+          <button type="button" class="warn" id="im-weg">Raum verlassen</button>
+        </div>
+      </div>
+      <div class="muted" id="im-status" style="margin-top:8px" data-i18n-skip></div>
     </div>
     <!-- Gemeinsam fuer beide Wege: beitreten, Status, Rangliste. -->
     <div id="mp-gemeinsam">
