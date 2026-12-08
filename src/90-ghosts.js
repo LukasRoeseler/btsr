@@ -4111,7 +4111,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // STANDARD AUS, wie bestellt. Ein Boxenstopp ist ein Auto, das mitten im Rennen
     // stehen bleibt - wer die App zum ersten Mal startet, liest das als Fehler und nicht
     // als Feature. Wer ihn will, schaltet ihn ein.
-    pitAn: false,
+    // v1.8.105 BESTELLT: "Default should be that NPC fuel and tyres is depleted at approximately the speed of player
+    // cars' fuel, so that the cars go for a pit stop in time" - dafuer muss der Boxenstopp ab Werk an sein.
+    pitAn: true,
     // Getrennt fuer das freie Fahren, und zwar auf Wunsch: dort stellt man Regler ein und
     // probiert aus, und ein Auto, das dabei ploetzlich zehn Sekunden steht, sieht nach einem
     // Fehler aus. Vorgabe an, damit es nicht versteckt ist.
