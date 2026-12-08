@@ -17431,7 +17431,8 @@
     try {
       // v1.7.130: mit den neuen Zeiten (eigene Strecken echt / virtuell) Tempo 4,5 und Griff 2,3.
       if (!(VF_PACEJKA_TEMPO >= 3 && VF_PACEJKA_TEMPO <= 4)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
-      if (!(VF_PACEJKA_GRIFF >= 2 && VF_PACEJKA_GRIFF <= 2.6)) f.push('Griff ' + VF_PACEJKA_GRIFF);
+      // v1.8.105: Griff 2,8 (neu kalibriert, eigener Test "Virtuell v1.8.105").
+      if (!(VF_PACEJKA_GRIFF >= 2 && VF_PACEJKA_GRIFF <= 3)) f.push('Griff ' + VF_PACEJKA_GRIFF);
       vfHandlingSetzen('schnell');
       // v1.8.80: vfTempoFaktor kennt die Strecke (echte Groesse = eigener Faktor); hier die gebaute Bahn (null).
       if (vfTempoFaktor(null) !== VF_PACEJKA_TEMPO) f.push('vfTempoFaktor ' + vfTempoFaktor(null));
@@ -17459,6 +17460,52 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tempo x' + VF_PACEJKA_TEMPO + ', Griff x' + VF_PACEJKA_GRIFF + ', NPCs und Stoesse mit Tempofaktor, GT3 gleich, Medaillen virtuell x1' };
+  });
+  // v1.8.105 BESTELLT: "Calibrate again the virtual handling 'pacejka like real cars' since you should have enough times
+  // now." Mit den Online-Zeiten (drei Strecken echt und virtuell) war virtuell rund 5 % langsamer; nur der Griff steigt
+  // (2,5 -> 2,8), Tempofaktor, Deckel, Anzeige, Strecken in echter Groesse und Medaillenfaktor bleiben. Prueft: die
+  // Konstanten, den Griff im Profil und bei den NPCs, die echte Querbeschleunigung des Einspurmodells (mehr Griff =
+  // schnellere Kurven, etwa Wurzel des Griffverhaeltnisses bis linear), GT3 unberuehrt, Massstab-Faktor und Anzeige ohne
+  // Griff/Tempo, Medaillen virtuell x1.
+  stAdd('Virtuell v1.8.105: Pacejka neu kalibriert (Griff 2,8, Tempo 3,4 bleibt, NPCs, Massstab, Anzeige, Medaillen)', () => {
+    const f = [];
+    const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor;
+    let mass = '';
+    try {
+      if (VF_PACEJKA_TEMPO !== 3.4) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO + ' (Geraden sollten bleiben)');
+      if (VF_PACEJKA_GRIFF !== 2.8) f.push('Griff ' + VF_PACEJKA_GRIFF);
+      vfHandlingSetzen('schnell');
+      const P = vfHandlingProfil(VF_GT3);
+      if (Math.abs(P.muV / VF_GT3.muV - 2.8) > 1e-9 || Math.abs(P.muH / VF_GT3.muH - 2.8) > 1e-9) f.push('Griff im Profil ' + (P.muV / VF_GT3.muV).toFixed(2));
+      if (Math.abs(vfNpcQuerMax() / VF_NPC_QUER_MAX - 2.8) > 1e-9) f.push('NPC-Quergriff ' + vfNpcQuerMax());
+      if (vfTempoFaktor(null) !== 3.4) f.push('Weg-Faktor gebaute Bahn ' + vfTempoFaktor(null));
+      // Strecken in echter Groesse: Weg-Faktor nur aus dem Massstab (unabhaengig von Tempo und Griff).
+      const fm = vfTempoFaktor({ massstab: 1.845 }), fmSoll = TACHO_SCALE * 1.845 / (100 * TRACK_UNITS_PER_CM);
+      if (Math.abs(fm - fmSoll) > 1e-9) f.push('Massstab-Faktor ' + fm);
+      if (Math.abs(vfAnzeigeKmh(1.0) - TACHO_SCALE) > 1e-9) f.push('Anzeige mit Faktor');
+      // Querbeschleunigung des Einspurmodells bei 1 Modell-m/s auf der Spur: Griff 2,8 gegen 2,5 (wie punkt.py).
+      const quer = (PP) => {
+        const vx = 1.0 * REAL_SCALE; let best = 0;
+        for (let l = 0.05; l <= 1.0001; l += 0.05) {
+          const z = { vy: 0, r: 0 }; let ay = 0;
+          for (let i = 0; i < 300; i++) vfDynamik(z, vx, 0, 0.3, l, 0.005, 1, PP, 1);
+          for (let i = 0; i < 50; i++) { vfDynamik(z, vx, 0, 0.3, l, 0.005, 1, PP, 1); ay += Math.abs(vx * z.r) / 50; }
+          if (Number.isFinite(ay)) best = Math.max(best, ay);
+        }
+        return best;
+      };
+      const P25 = Object.assign({}, P, { muV: VF_GT3.muV * 2.5, muH: VF_GT3.muH * 2.5 });
+      const q28 = quer(P), q25 = quer(P25), r = q28 / (q25 || 1);
+      mass = 'Quer x' + r.toFixed(3);
+      if (!(r > 1.04 && r < 1.13)) f.push('Querbeschleunigung 2,8/2,5 = ' + r.toFixed(3));
+      vfHandlingSetzen('gt3');
+      if (vfTempoFaktor(null) !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
+      const PG = vfHandlingProfil(VF_GT3);
+      if (PG.muV !== VF_GT3.muV) f.push('GT3-Griff ' + PG.muV);
+      if (CH_VIRTUELL_FAKTOR !== 1) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOR);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Griff x2,8, Tempo x3,4, NPC-Quergriff x2,8, ' + mass + ', GT3 gleich, Massstab und Anzeige ohne Faktor, Medaillen x1' };
   });
   // v1.7.119 BESTELLT: "Reflective mat looks good. Now also get that plastic look on the cars." Ultra-Autoprogramm mit
   // Kunststoffschicht (Fresnel, Zimmerkasten wie die Matte, helle Fenster), nur auf Karosserieteilen (klar 0,5).
