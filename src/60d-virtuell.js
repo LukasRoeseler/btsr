@@ -2528,16 +2528,16 @@
   // VF_SICHT.kmh angezeigten km/h, gedaempft), und auf dem Randstein ruckelt das Bild leicht senkrecht. Die Kamera selbst
   // bleibt unberuehrt: geaendert wird eine Kopie (feste Arrays, keine Allokation je Bild).
   const VF_SICHT_STORE = 'omegasim-vf-sicht-tempo';
-  const VF_SICHT = { plus: 9, kmh: 260, kmhPacejka: 340, wackeln: 0.06 };   // v1.8.12: in Pacejka mehr Luft nach oben
+  const VF_SICHT = { plus: 9, kmh: 260, wackeln: 0.06 };   // v1.8.80: kmhPacejka (340) entfallen, Tacho wie GT3
   function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
     if (!VF.sichtAn || !(id === 'verfolger' || id === 'nah' || id === 'haube')) { VF.fovPlus = 0; return k; }
-    const kmh = Math.abs(physEngine.state.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
+    const kmh = vfAnzeigeKmh(physEngine.state.speedKmh);   // v1.8.80: angezeigtes Tempo, ohne Weg-Faktor
     // v1.8.12 GEMELDET: "Autos fuehlen sich auf dem Handy viel schneller an". In Pacejka (Tempofaktor 3,4) lag der Tacho
     // schon bei normaler Fahrt (~230) an der Sichtfeld-Grenze von 260, das Bild war ab dem Start voll geweitet.
-    const sichtRef = (VF.tempoFaktor || 1) > 1 ? VF_SICHT.kmhPacejka : VF_SICHT.kmh;
-    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / sichtRef), 1.3);
+    // v1.8.80: der Tacho zeigt in Pacejka das Modelltempo wie GT3, also gilt dieselbe Grenze (VF_SICHT.kmh).
+    const ziel = VF_SICHT.plus * Math.pow(Math.min(1, kmh / VF_SICHT.kmh), 1.3);
     VF.fovPlus = (VF.fovPlus || 0) + (ziel - (VF.fovPlus || 0)) * Math.min(1, dt * 3);
     const E = VF.kEff || (VF.kEff = { auge: [0, 0, 0], ziel: [0, 0, 0] });
     let ruck = 0;
@@ -3159,14 +3159,15 @@
     // correct places", "Sichtweite ... Go for a skybox instead with trees on the horizon". szene = Modell aus VF_KMODELLE (Gebaeude,
     // Tribuenen, Leitplanken des Sketchfab-Modells, in Karteneinheiten eingebacken), himmel 'baeume' = Himmel mit gemaltem
     // Baumring am Horizont statt der Zimmerwaende, fern = ferne Ebene, nebel = Faktor fuer Nebelbeginn und -laenge.
-    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', himmel: 'baeume', fern: 7500, nebel: 2.5 },
+    // v1.8.80: massstab = Einheiten je echtem Meter (Strecke in echter Groesse, siehe vfMassstabFaktor).
+    hockenheim: { name: 'Hockenheimring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
     // v1.8.63 BESTELLT: "Fuege bei Zolder auch an den richtigen Stellen Gebaeude und Baeume, sowie Randstreifen und Mauern ein."
     // szene = Gebaeude, Leitplanken und Zaeune aus OSM (zoldszene); baeume 'osm' = Baeume nur an den OSM-Waldorten (zolder.json baeume) statt
     // zufaellig am Streckenrand; Randsteine (markierungen) nach Kruemmung und Boxenmauer (steg) stehen in zolder.json.
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5 } };
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -3213,6 +3214,7 @@
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
         baeume: VF_FREIE[k].baeume || '', baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null,   // v1.8.63: Baumorte aus OSM
+        massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null };
       return vfFreiCache[k];
     });
@@ -3651,7 +3653,30 @@
   // 3,4 und Griff 2,5 geben dieselben Rundenzeiten (Punktmassen-Runde, je Strecke hoechstens 1,2 % Abweichung), aber rund
   // 10 % weniger Spitzentempo und Beschleunigung; die Kurven sind etwas schneller.
   const VF_PACEJKA_TEMPO = 3.4, VF_PACEJKA_GRIFF = 2.5;
-  function vfTempoFaktor() { return vfHandling() === 'schnell' ? VF_PACEJKA_TEMPO : 1.0; }
+  // v1.8.80 BESTELLT: "Hast du die reale Geschwindigkeit so angepasst, dass die angezeigten KMH und Beschleunigung natürlich
+  // sind (nicht innerhalb von 1s 5 Gänge hochschalten) und sich das Auto nur eben nicht maßstabsgetreu sondern schneller
+  // bewegt (virtuell: pajecka wie echte CH autos)?"
+  // Ursache: der Tempofaktor (3,4) ging bis 1.8.77 in Weg UND Anzeige ein. Tacho, Anzeigegang, Drehzahl, Motorton,
+  // Sichtfeld, Rumpeln und Tutorial liefen also mit dem 3,4-fachen Modelltempo, die angezeigte Beschleunigung war 3,4-mal
+  // die von GT3: 0-100 in 0,63 s statt 2,6 s, Gang 2 bis 6 in 1,6 s. Jetzt ist VF.tempoFaktor NUR der Weg-Faktor (wie
+  // schnell sich das Auto auf der Bahn bewegt, vfPfadK, NPCs, Stoesse, Querdynamik). Alles Angezeigte rechnet mit dem
+  // Modelltempo mal TACHO_SCALE wie in GT3 (vfAnzeigeKmh): dieselbe Beschleunigung, dieselben Schaltpunkte, dieselbe
+  // Hoechstgeschwindigkeit des Autos. Die Rundenzeiten auf den kleinen Bahnen bleiben (Weg unveraendert).
+  // Freie Strecken in echter Groesse (VF_FREIE massstab, Hockenheim und Zolder): dort waere ein Weg mit 3,4-fachem Tempo
+  // gegenueber dem Tacho absurd. Der Weg-Faktor ist dort der, mit dem das Auto genau so schnell faehrt, wie der Tacho zeigt.
+  function vfMassstabFaktor(frei) {
+    const m = frei && frei.massstab;
+    // angezeigte km/h -> m/s -> Einheiten je s, geteilt durch Modell-km/h -> Einheiten je s (vfPfadK ohne Faktor)
+    return m > 0 ? TACHO_SCALE * m / (100 * TRACK_UNITS_PER_CM) : 0;
+  }
+  // frei: Strecke der Fahrt (VF_FREIE-Eintrag aus vfFreiCache, null = gebaute Bahn); ohne Angabe VF.frei.
+  function vfTempoFaktor(frei) {
+    if (vfHandling() !== 'schnell') return 1.0;
+    const fr = frei !== undefined ? frei : (typeof VF !== 'undefined' && VF ? VF.frei : null);
+    return vfMassstabFaktor(fr) || VF_PACEJKA_TEMPO;
+  }
+  // Angezeigtes Tempo (Tacho, HUD, Sichtfeld, Rumpeln, Tutorial) aus dem Modelltempo: in allen Modi ohne Weg-Faktor.
+  function vfAnzeigeKmh(kmhModell) { return Math.abs(kmhModell || 0) * TACHO_SCALE; }
   // Modell-km/h (physEngine) -> Bahneinheiten je s auf der Fahrspur, mit dem Tempofaktor der Fahrt. NPCs und Stoesse
   // rechnen damit wie das eigene Auto (Weg = km/h mal Tempofaktor), sonst kroechen sie in Pacejka hinterher.
   function vfPfadK() { return 100 * TRACK_UNITS_PER_CM / 3.6 * (VF.tempoFaktor || 1); }
@@ -3667,10 +3692,10 @@
   // Jetzt: das Tempo MIT Faktor (das, was Weg, Tacho und Anzeigegang sehen) laeuft wie in den anderen Modi gegen die
   // Hoechstgeschwindigkeit des Autos, die physEngine im letzten Gang erreicht (Schub = Widerstand, vfDeckelKmh). Darunter
   // bleibt alles wie bisher: der Zuwachs wird erst ab VF_DECKEL_AB (75 %) dieser Grenze weich auf null gefuehrt
+  // (v1.8.80: entfallen, siehe vfTempoDeckeln)
   // (Smoothstep). Die Punktmassen-Runde zeigt auf den Abgleich-Strecken hoechstens 0,02 % langsamere Runden. Die Gaenge
   // (vfAnzeigeAntrieb) schalten damit bei denselben angezeigten km/h wie in GT3 und erreichen den letzten Gang unter dem
   // Begrenzer. Gilt fuer das eigene Auto (vfSpielerSchritt) und die NPCs (vfNpcSteuern); die echte Fahrt bleibt unberuehrt.
-  const VF_DECKEL_AB = 0.75;
   // Hoechstgeschwindigkeit des Motors e im letzten Gang bei Vollgas, in Modell-km/h (ohne Tempofaktor): Nullstelle von
   // Schub minus Widerstand (dieselben Formeln wie physEngine.update). Je Motor zwischengespeichert.
   function vfDeckelKmh(e, drag) {
@@ -3691,21 +3716,16 @@
     return v;
   }
   // Ein Schritt des Deckels: vorher = Modelltempo vor dem Physikschritt. Nur in Pacejka (Tempofaktor > 1) und vorwaerts.
+  // v1.8.80: die Anzeige rechnet nicht mehr mit dem Tempofaktor (vfAnzeigeKmh). Die Grenze ist daher wieder die
+  // Hoechstgeschwindigkeit des Autos im MODELLtempo (angezeigt = die des Autos, 272 km/h), nicht mehr ein Drittel davon,
+  // und der weiche Uebergang ab 75 % entfaellt (die angezeigte Beschleunigung soll wie in GT3 sein). Auf den kleinen Bahnen
+  // begrenzt die Beschleunigung, der Deckel greift dort nie: die Rundenzeiten sind die abgeglichenen von 1.7.132. Was bleibt,
+  // ist die harte Grenze: das Modelltempo steigt nie ueber die Hoechstgeschwindigkeit (Gefaelle, Stoss).
   function vfTempoDeckeln(e, vorher) {
     const tf = VF.tempoFaktor || 1, st = e && e.state;
     if (!st || !(tf > 1.0001) || !(st.speedKmh > 0)) return;
-    const vMax = Math.min(vfDeckelKmh(e, st.setupDrag), (e.config.topSpeedKmh || 4) * (st.setupVmax || 1)) / tf;
-    const v0 = Math.max(0, vorher || 0);
-    let v = st.speedKmh;
-    if (v > v0) {
-      const u = v0 / vMax;
-      if (u > VF_DECKEL_AB) {
-        const s = Math.min(1, (u - VF_DECKEL_AB) / (1 - VF_DECKEL_AB));
-        v = v0 + (v - v0) * (1 - s * s * (3 - 2 * s));
-      }
-    }
-    if (v > vMax) v = Math.max(vMax, Math.min(v, v0));   // nie ueber die Grenze steigen (Gefaelle, Stoss)
-    st.speedKmh = v;
+    const vMax = Math.min(vfDeckelKmh(e, st.setupDrag), (e.config.topSpeedKmh || 4) * (st.setupVmax || 1));
+    if (st.speedKmh > vMax) st.speedKmh = Math.max(vMax, Math.min(st.speedKmh, Math.max(0, vorher || 0)));
   }
   // Grafik der virtuellen Fahrt: Performance (wie bisher, fuer schwache Handys) oder Quality (besseres
   // Licht, Tonemapping, Schatten, Vignette). v1.5.90 BESTELLT: "Virtuelles Fahren Standardeinstellungen ändern: Licht
@@ -4633,7 +4653,7 @@
     const st = physEngine2.state || {};
     const zeit = (ms) => (ms === null || ms === undefined ? '–' : (typeof vfZeitAcc === 'function' ? vfZeitAcc(ms, 3) : (ms / 1000).toFixed(3)));
     const set = (sel, v) => { const e = d.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
-    set('.vf-p2-tempo', String(Math.round(Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1))));
+    set('.vf-p2-tempo', String(Math.round(vfAnzeigeKmh(st.speedKmh))));   // v1.8.80: ohne Weg-Faktor
     set('.vf-p2-gang', st.gearLabel !== undefined ? String(st.gearLabel) : (st.driveMode === 'reverse' ? 'R' : String((st.anzGang !== undefined ? st.anzGang : (st.currentGear || 0)) + 1)));
     set('.vf-p2-runde', String(P.runden));
     set('.vf-p2-letzte', zeit(P.letzte));
@@ -4771,7 +4791,7 @@
       return;
     }
     const z = vfTut.z, st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
-    z.kmh = Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1);
+    z.kmh = vfAnzeigeKmh(st.speedKmh);   // v1.8.80: angezeigtes Tempo
     const l = VF.lenkIst || 0;
     if (l < -0.5) z.links = true;
     if (l > 0.5) z.rechts = true;
@@ -7484,26 +7504,11 @@
   // MIT Faktor mit derselben Gangtabelle und Schaltschwellen (mit Hysterese) gerechnet. Ergebnis in st.anzGang und
   // st.anzRpmFrac (gelesen von gearLabel, anzRpmFrac, motorDrehzahl). Ausser Pacejka (Faktor 1), im Rueckwaerts- und
   // Leerlauf, bei Handschaltung, im Drift (eigenes Getriebe) und im Hubschrauber bleiben beide undefiniert.
+  // v1.8.80: die Anzeige rechnet mit dem Modelltempo (vfAnzeigeKmh), also ist der Gang der Physik der angezeigte Gang
+  // (Gangziffer, Drehzahl, Schaltlicht und Motorton schalten wie in GT3). Der eigene Anzeigegang entfaellt; die Funktion
+  // raeumt nur noch die Felder ab, damit gearLabel / anzRpmFrac / motorDrehzahl die Werte der Physik lesen.
   function vfAnzeigeAntrieb(st) {
-    const cfg = physEngine.config, tf = VF.tempoFaktor || 1;
-    if (!(tf > 1.0001) || !cfg.autoShift || VF.hubschrauber || VF.dp || st.driveMode !== 'forward' || !cfg.gears || !cfg.gears.length) {
-      st.anzGang = undefined; st.anzRpmFrac = undefined; return;
-    }
-    const n = cfg.gears.length, v = Math.abs(st.speedKmh || 0) * tf;
-    const gas = (typeof throttleY === 'number' ? throttleY : 0) > 0.05;
-    let g = Math.max(0, Math.min(n - 1, st.anzGang | 0));
-    const rpmIn = (gi) => cfg.rpmScale * cfg.gears[gi].ratio * (v / cfg.topSpeedKmh);
-    for (let i = 0; i < n; i++) {
-      const r = rpmIn(g);
-      if (g < n - 1 && r >= cfg.upshiftRpm && gas) g++;
-      else if (g > 0 && r <= cfg.downshiftRpm) g--;
-      else break;
-    }
-    st.anzGang = g;
-    const rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpmIn(g)));
-    let frac = (rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM);
-    if (g === 0) frac = Math.max(frac, st.rpmFrac || 0);   // Anfahren: Kupplungsdrehzahl der Physik
-    st.anzRpmFrac = Math.max(0, Math.min(1, frac));
+    if (st) { st.anzGang = undefined; st.anzRpmFrac = undefined; }
   }
   // v1.7.24: der Schritt EINES Spielers je Bild (bis 1.7.23 mitten in vfBild): Rueckwaertsgang, Fahrphysik, Spuren,
   // Geist (nur Spieler 1), Einschlag der Raeder, Ort auf der Strecke, Bruecke, Box (nur Spieler 1), Abseits, Randstein.
@@ -7526,7 +7531,7 @@
     // v1.8.70: Pacejka-Deckel (vfTempoDeckeln). Der Zuwachs seit dem letzten Bild (Physiktakt, Steigung) wird gedeckelt.
     if (physEngine && physEngine.state === st) vfTempoDeckeln(physEngine, st.vfDeckelVor);
     st.vfDeckelVor = st.speedKmh;
-    const kmh = (st.speedKmh || 0) * (VF.tempoFaktor || 1);
+    const kmh = (st.speedKmh || 0) * (VF.tempoFaktor || 1);   // Weg-Tempo (v1.8.80: nur Bewegung, nicht Anzeige)
     const hand = vfHandling();
     const reifenModus = hand === 'gran' || hand === 'acc' || hand === 'librecorsa';
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
@@ -9475,7 +9480,7 @@
     }
     const A = u.alt, st = physEngine.state;
     const txt = (el, key, v) => { if (A[key] !== v) { A[key] = v; el.textContent = v; } };
-    const kmh = Math.round(Math.abs(st.speedKmh || 0) * TACHO_SCALE * (VF.tempoFaktor || 1));   // wie im Cockpit (race-speed)
+    const kmh = Math.round(vfAnzeigeKmh(st.speedKmh));   // wie im Cockpit (race-speed); v1.8.80: ohne Weg-Faktor
     // Zeiten: Rundenzeit in 0,1 s, das Delta mit ihr.
     const lauf = VF.rundeAb ? rennZeitJetzt() - VF.rundeAb : null;
     const lq = lauf === null ? null : Math.floor(lauf / 100) * 100;

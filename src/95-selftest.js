@@ -17387,7 +17387,8 @@
       if (!(VF_PACEJKA_TEMPO >= 3 && VF_PACEJKA_TEMPO <= 4)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
       if (!(VF_PACEJKA_GRIFF >= 2 && VF_PACEJKA_GRIFF <= 2.6)) f.push('Griff ' + VF_PACEJKA_GRIFF);
       vfHandlingSetzen('schnell');
-      if (vfTempoFaktor() !== VF_PACEJKA_TEMPO) f.push('vfTempoFaktor ' + vfTempoFaktor());
+      // v1.8.80: vfTempoFaktor kennt die Strecke (echte Groesse = eigener Faktor); hier die gebaute Bahn (null).
+      if (vfTempoFaktor(null) !== VF_PACEJKA_TEMPO) f.push('vfTempoFaktor ' + vfTempoFaktor(null));
       const P = vfHandlingProfil(VF_GT3);
       if (Math.abs(P.muV / VF_GT3.muV - VF_PACEJKA_GRIFF) > 1e-9 || Math.abs(P.muH / VF_GT3.muH - VF_PACEJKA_GRIFF) > 1e-9) f.push('Griff im Profil');
       if (Math.abs(vfNpcQuerMax() / VF_NPC_QUER_MAX - VF_PACEJKA_GRIFF) > 1e-9) f.push('NPC-Quergriff ' + vfNpcQuerMax());
@@ -17402,7 +17403,7 @@
       for (let i = 0; i < 72; i++) { const w = i / 72 * Math.PI * 2; pts.push({ x: Math.sin(w) * 37 * cm, y: -Math.cos(w) * 37 * cm }); }
       const nrm = pts.map((p) => { const l = Math.hypot(p.x, p.y) || 1; return { x: p.x / l, y: p.y / l }; });
       const bP = vfNpcBahn({ offset: 0 }, pts, nrm);
-      vfHandlingSetzen('gt3'); VF.tempoFaktor = vfTempoFaktor();
+      vfHandlingSetzen('gt3'); VF.tempoFaktor = vfTempoFaktor(null);
       const bG = vfNpcBahn({ offset: 0 }, pts, nrm);
       const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO;
       const ist = bP.v[10] / bG.v[10];
@@ -35689,30 +35690,27 @@
 
   // v1.8.12 GEMELDET: "Auf dem Handy fahren die Autos viel schneller, aber nur im ersten Gang." In Pacejka (Tempofaktor 3,4)
   // lief das Getriebe mit dem Modelltempo ohne Faktor. Jetzt rechnen Anzeigegang und -drehzahl mit dem Tempo mit Faktor.
-  stAdd('Virtuell v1.8.12: Pacejka zeigt mehrere Gaenge, GT3 und Drift unveraendert, Physik-Gang bleibt', () => {
+  // v1.8.80: angepasst. Dieser Test schrieb die alte Kopplung fest (Anzeigegang aus dem Tempo MIT Faktor, dadurch Gang 2 bis
+  // 6 in 1,6 s). Seit 1.8.80 zeigt Pacejka das Modelltempo wie GT3 (vfAnzeigeKmh), der Gang der Physik IST der angezeigte
+  // Gang; vfAnzeigeAntrieb setzt keine Anzeigewerte mehr. Geprueft wird jetzt: in Pacejka keine Ueberschreibung, Gangziffer,
+  // Drehzahl (also Motorton) aus der Physik, Physikzustand unberuehrt, Sichtfeld mit derselben Grenze wie GT3.
+  stAdd('Virtuell v1.8.12: Pacejka zeigt den Physikgang (seit v1.8.80), GT3 und Drift unveraendert, Physik-Gang bleibt', () => {
     const f = [];
     const merkTf = VF.tempoFaktor, merkGas = throttleY, merkDp = VF.dp, merkHub = VF.hubschrauber;
     const st = { speedKmh: 0, driveMode: 'forward', currentGear: 0, rpmFrac: 0.1 };
     try {
       VF.dp = null; VF.hubschrauber = false; throttleY = 1;
-      // Pacejka: Fahrt von 0 bis 1,05 Modell-km/h (typisches Spitzentempo) -> der Anzeigegang steigt ueber mehrere Gaenge.
       VF.tempoFaktor = VF_PACEJKA_TEMPO;
-      const gaenge = new Set(); let letzter = -1, rueck = 0, topRpm = 0;
-      for (let v = 0; v <= 1.05; v += 0.005) {
-        st.speedKmh = v; vfAnzeigeAntrieb(st);
-        gaenge.add(st.anzGang); if (st.anzGang < letzter) rueck++; letzter = st.anzGang; topRpm = Math.max(topRpm, st.anzRpmFrac);
-        if (st.anzRpmFrac < 0 || st.anzRpmFrac > 1) f.push('Drehzahlanteil ' + st.anzRpmFrac);
+      for (let v = 0; v <= 4.05; v += 0.05) {
+        st.speedKmh = v; st.currentGear = Math.min(5, Math.floor(v)); st.rpmFrac = (v % 1);
+        vfAnzeigeAntrieb(st);
+        if (st.anzGang !== undefined || st.anzRpmFrac !== undefined) { f.push('Pacejka ueberschreibt bei ' + v.toFixed(2)); break; }
+        if (gearLabel(st) !== String(st.currentGear + 1)) { f.push('gearLabel ' + gearLabel(st) + ' statt ' + (st.currentGear + 1)); break; }
+        if (anzRpmFrac(st) !== st.rpmFrac) { f.push('anzRpmFrac nicht aus der Physik'); break; }
       }
-      if (gaenge.size < 4) f.push('Pacejka nur ' + gaenge.size + ' Gaenge');
-      if (rueck) f.push('Gang faellt beim Beschleunigen (' + rueck + ')');
-      if (letzter < 3) f.push('bei 1,05 nur Gang ' + (letzter + 1));
-      if (gearLabel(st) !== String(st.anzGang + 1)) f.push('gearLabel ' + gearLabel(st));
-      if (anzRpmFrac(st) !== st.anzRpmFrac) f.push('anzRpmFrac');
-      // Hysterese: bei Tempo knapp unter dem Hochschalten nicht zurueck, bei Gaswegnahme erst weit unten runter.
-      st.speedKmh = 0.5; vfAnzeigeAntrieb(st); const g1 = st.anzGang; throttleY = 0; st.speedKmh = 0.49; vfAnzeigeAntrieb(st);
-      if (st.anzGang !== g1) f.push('Gang flattert ohne Gas');
-      // Physik unberuehrt: der Gang der Physik steht weiter in currentGear
-      if (st.currentGear !== 0 || st.rpmFrac !== 0.1) f.push('Physikzustand veraendert');
+      // Physik unberuehrt
+      st.currentGear = 0; st.rpmFrac = 0.1; st.speedKmh = 0.5; vfAnzeigeAntrieb(st);
+      if (st.currentGear !== 0 || st.rpmFrac !== 0.1 || st.speedKmh !== 0.5) f.push('Physikzustand veraendert');
       // Rueckwaerts und Leerlauf: keine Ueberschreibung
       st.driveMode = 'reverse'; vfAnzeigeAntrieb(st);
       if (st.anzGang !== undefined || st.anzRpmFrac !== undefined) f.push('Rueckwaerts ueberschrieben');
@@ -35725,17 +35723,22 @@
       VF.tempoFaktor = VF_PACEJKA_TEMPO; VF.dp = { gear: 0 }; vfAnzeigeAntrieb(st);
       if (st.anzGang !== undefined) f.push('Drift ueberschrieben');
       VF.dp = null;
-      // Sichtfeld: bei normalem Pacejka-Tempo (230 angezeigt) noch Luft nach oben
-      const tacho = 1.0 * TACHO_SCALE * VF_PACEJKA_TEMPO;
-      const fov = VF_SICHT.plus * Math.pow(Math.min(1, tacho / VF_SICHT.kmhPacejka), 1.3);
-      if (!(fov < VF_SICHT.plus * 0.8)) f.push('Sichtfeld gesaettigt (' + fov.toFixed(1) + ')');
+      // Sichtfeld: Pacejka hat keine eigene Grenze mehr (v1.8.80), das angezeigte Tempo ist das von GT3.
+      if ('kmhPacejka' in VF_SICHT) f.push('VF_SICHT.kmhPacejka noch da');
+      if (Math.abs(vfAnzeigeKmh(1.0) - TACHO_SCALE) > 1e-9) f.push('Anzeige mit Faktor (' + vfAnzeigeKmh(1.0).toFixed(1) + ')');
+      if (/tempoFaktor/.test(String(vfKameraEffekt))) f.push('Sichtfeld rechnet mit dem Tempofaktor');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka: Gang 1 bis 6 mit Hysterese, Rueckwaerts/GT3/Drift unveraendert, Physikgang bleibt, Sichtfeld nicht gesaettigt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pacejka: Gangziffer und Drehzahl aus der Physik (wie GT3), Rueckwaerts/GT3/Drift unveraendert, Physikgang bleibt, Sichtfeld wie GT3' };
   });
   // v1.8.70 BESTELLT: "beim virtuellen fahren pacejka fahren die autos >400kmh. Das sollte wie bei den kleinen autos
   // gedeckelt sein und die normale Übersetzung haben - nur halt anders skaliert sein". Vollgas-Fahrt 150 s mit einer
   // eigenen, stummen Motorinstanz (Abstimmung wie physEngine): GT3 (Faktor 1) gegen Pacejka (Faktor 3,4 mit vfTempoDeckeln).
+  // v1.8.80: angepasst. Der Test schrieb die alte Kopplung fest: angezeigt = Modelltempo MAL Faktor, Gaenge aus dem
+  // Anzeigegang (vfAnzeigeAntrieb) und ein Deckel des Modelltempos auf ein Drittel der Hoechstgeschwindigkeit (Teil 3: lange
+  // Gerade langsamer). Seit 1.8.80 ist die Anzeige das Modelltempo ohne Faktor (vfAnzeigeKmh), die Gaenge sind die der Physik,
+  // und der Deckel liegt bei der Hoechstgeschwindigkeit des Autos im Modelltempo. Teil 3 prueft daher jetzt, dass der Deckel
+  // weder die kleine noch die lange Gerade bremst und das Modelltempo (also der Tacho) nie ueber der Grenze liegt.
   stAdd('Virtuell v1.8.70: Pacejka-Tempo gedeckelt wie GT3, Gaenge bei denselben km/h, Rundenzeit gleich', () => {
     const f = [], mass = [];
     const merkTf = VF.tempoFaktor, merkGas = throttleY, merkDp = VF.dp, merkHub = VF.hubschrauber, merkAuto = physEngine.config.autoShift;
@@ -35762,10 +35765,10 @@
         const v0 = st.speedKmh;
         e.update(GAS, DT);
         vfTempoDeckeln(e, v0);
-        const zeig = st.speedKmh * TACHO_SCALE * tf;
+        const zeig = vfAnzeigeKmh(st.speedKmh);   // v1.8.80: angezeigt ohne Faktor
         max = Math.max(max, zeig);
         let g = st.currentGear;
-        if (anzeige) { vfAnzeigeAntrieb(st); g = st.anzGang; if (g === e.config.gears.length - 1 && st.anzRpmFrac > 0.985) amBegrenzer += DT; }
+        if (anzeige) { vfAnzeigeAntrieb(st); g = +gearLabel(st) - 1; if (g === e.config.gears.length - 1 && anzRpmFrac(st) > 0.985) amBegrenzer += DT; }
         if (g > gAlt) hoch.push(zeig);
         gAlt = g;
       }
@@ -35810,18 +35813,108 @@
       if (p.gang !== p.n - 1) f.push('letzter Anzeigegang ' + (p.gang + 1));
       if (p.amBegrenzer > 0.5) f.push(p.amBegrenzer.toFixed(1) + ' s am Begrenzer im letzten Gang');
       mass.push('Schaltpunkte ' + p.hoch.map(Math.round).join('/') + ' (GT3 ' + g.hoch.map(Math.round).join('/') + ')');
-      // 3. Rundenzeit: die laengste Gerade der Abgleich-Strecken (Balkonia: ab Kurventempo bis rund 224 km/h angezeigt,
-      //    Punktmassen-Runde) ist hoechstens 2 % langsamer; auf langer Gerade (5000 Einheiten, Hockenheim) greift der Deckel.
+      // 3. Rundenzeit: die laengste Gerade der Abgleich-Strecken (Balkonia: ab Kurventempo bis Modelltempo 0,97, Punktmassen-
+      //    Runde) ist hoechstens 2 % langsamer; v1.8.80: auch die lange Gerade (5000 Einheiten) bremst der Deckel nicht mehr
+      //    (er liegt bei der Hoechstgeschwindigkeit des Autos), und das Modelltempo bleibt darunter.
       const vB = 224 / (TACHO_SCALE * VF_PACEJKA_TEMPO);
       const b0 = strecke(1e9, 0.5, false, vB), b1 = strecke(b0.s, 0.5, true);
       if (!(Math.abs(b1.t / b0.t - 1) < 0.02)) f.push('Balkonia-Gerade ' + b0.t.toFixed(3) + ' -> ' + b1.t.toFixed(3) + ' s');
       const l0 = strecke(5000, 0.5, false), l1 = strecke(5000, 0.5, true);
-      if (!(l1.t > l0.t * 1.1)) f.push('lange Gerade nicht gedeckelt (' + l0.t.toFixed(1) + ' -> ' + l1.t.toFixed(1) + ' s)');
-      mass.push('Gerade bis 224 km/h (' + Math.round(b0.s) + ' E.) ' + b0.t.toFixed(3) + '/' + b1.t.toFixed(3) + ' s, 5000 E. ' + l0.t.toFixed(1) + '/' + l1.t.toFixed(1) + ' s');
+      if (!(Math.abs(l1.t / l0.t - 1) < 0.02)) f.push('lange Gerade gebremst (' + l0.t.toFixed(2) + ' -> ' + l1.t.toFixed(2) + ' s)');
+      { const e = motor(null), vM = Math.min(vfDeckelKmh(e, e.state.setupDrag), e.config.topSpeedKmh * (e.state.setupVmax || 1));
+        VF.tempoFaktor = VF_PACEJKA_TEMPO; e.state.speedKmh = vM * 1.05; vfTempoDeckeln(e, vM * 0.99);
+        if (!(Math.abs(e.state.speedKmh - vM) < 1e-9)) f.push('ueber der Grenze nicht zurueck (' + e.state.speedKmh.toFixed(3) + ' statt ' + vM.toFixed(3) + ')');
+        e.state.speedKmh = vM * 0.9; vfTempoDeckeln(e, vM * 0.85);
+        if (e.state.speedKmh !== vM * 0.9) f.push('unter der Grenze veraendert'); }
+      mass.push('Gerade bis 224 km/h alt (' + Math.round(b0.s) + ' E.) ' + b0.t.toFixed(3) + '/' + b1.t.toFixed(3) + ' s, 5000 E. ' + l0.t.toFixed(2) + '/' + l1.t.toFixed(2) + ' s');
       // 4. GT3 (Faktor 1) bleibt unberuehrt: vfTempoDeckeln aendert nichts.
       { const e = motor(null); VF.tempoFaktor = 1; e.state.speedKmh = 3.9; vfTempoDeckeln(e, 3.0); if (e.state.speedKmh !== 3.9) f.push('GT3 gedeckelt'); }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; physEngine.config.autoShift = merkAuto; }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // v1.8.80 BESTELLT: "Hast du die reale Geschwindigkeit so angepasst, dass die angezeigten KMH und Beschleunigung natürlich
+  // sind (nicht innerhalb von 1s 5 Gänge hochschalten) und sich das Auto nur eben nicht maßstabsgetreu sondern schneller
+  // bewegt (virtuell: pajecka wie echte CH autos)?" Vollgas-Fahrt 60 s mit einer stummen Motorinstanz, GT3 (Faktor 1) gegen
+  // Pacejka (Faktor 3,4): angezeigtes 0-100 und 0-200, Abstand der Hochschaltungen, Motorton-Drehzahl zum angezeigten Gang,
+  // Hoechsttempo, Weg mit Faktor; freie Strecken in echter Groesse mit dem Massstab-Faktor; GT3 unveraendert.
+  stAdd('Virtuell v1.8.80: Pacejka zeigt Tempo, Gaenge und Ton wie GT3, bewegt sich aber mit Faktor', () => {
+    const f = [], mass = [];
+    const merkTf = VF.tempoFaktor, merkGas = throttleY, merkDp = VF.dp, merkHub = VF.hubschrauber, merkAuto = physEngine.config.autoShift;
+    const merkH = localStorage.getItem(VF_HANDLING_STORE);
+    const fahrt = (tf) => {
+      const e = new CarreraPhysicsEngine();
+      Object.assign(e.config, physEngine.config);
+      e.config.gears = physEngine.config.gears;
+      Object.assign(e.config, { autoShift: true, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+      e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
+      if (typeof e.calibrateAccel === 'function') e.calibrateAccel();
+      e.state.driveMode = 'forward'; e.state.currentGear = 0;
+      const st = e.state, GAS = { throttle: 1, brake: 0, steering: 0, headlights: false }, DT = 0.045;
+      VF.tempoFaktor = tf;
+      const r = { t100: null, t200: null, max: 0, weg10: 0, hoch: [], tonFehl: 0, tonFall: 0, vM: Math.min(vfDeckelKmh(e, st.setupDrag), e.config.topSpeedKmh) };
+      let gAlt = gearLabel(st), rpmVor = anzRpmFrac(st), weg = 0;
+      const fall = [];
+      for (let t = 0; t < 60; t += DT) {
+        const v0 = st.speedKmh; e.update(GAS, DT); vfTempoDeckeln(e, v0); vfAnzeigeAntrieb(st);
+        const zeig = vfAnzeigeKmh(st.speedKmh), g = gearLabel(st), rpm = anzRpmFrac(st);
+        weg += st.speedKmh * vfPfadK() * DT; if (t < 10) r.weg10 = weg;
+        r.max = Math.max(r.max, zeig);
+        if (r.t100 === null && zeig >= 100) r.t100 = t;
+        if (r.t200 === null && zeig >= 200) r.t200 = t;
+        // Motorton: motorDrehzahl / Tonhoehe lesen anzRpmFrac; das muss die Drehzahl der Physik zum angezeigten Gang sein.
+        if (g !== String(st.currentGear + 1) || rpm !== st.rpmFrac) r.tonFehl++;
+        // Die Drehzahl der Physik folgt dem neuen Gang einen Schritt spaeter: Fall innerhalb von 0,5 s nach dem Schalten.
+        if (g !== gAlt && +g > +gAlt) { r.hoch.push(t); fall.push({ bis: t + 0.5, vor: rpmVor, min: rpm }); }
+        for (const q of fall) if (t <= q.bis) q.min = Math.min(q.min, rpm);
+        gAlt = g; rpmVor = rpm;
+      }
+      r.tonFall = fall.filter((q) => q.min < q.vor - 0.05).length;
+      return r;
+    };
+    try {
+      VF.dp = null; VF.hubschrauber = false; throttleY = 1; physEngine.config.autoShift = true;
+      const g = fahrt(1), p = fahrt(VF_PACEJKA_TEMPO);
+      const abst = (h) => h.slice(1).map((t, i) => t - h[i]);
+      const aP = abst(p.hoch), minP = aP.length ? Math.min(...aP) : 0;
+      if (p.t100 === null || g.t100 === null || Math.abs(p.t100 - g.t100) > Math.max(0.3, 0.1 * g.t100)) f.push('0-100 Pacejka ' + p.t100 + ' / GT3 ' + g.t100);
+      if (p.t200 === null || g.t200 === null || Math.abs(p.t200 - g.t200) > Math.max(0.5, 0.1 * g.t200)) f.push('0-200 Pacejka ' + p.t200 + ' / GT3 ' + g.t200);
+      if (!(p.t100 >= 1.8)) f.push('0-100 zu schnell (' + p.t100 + ' s)');
+      if (p.hoch.length < 3) f.push('nur ' + p.hoch.length + ' Hochschaltungen');
+      if (!(minP >= 1.0)) f.push('Hochschalten nach ' + minP.toFixed(2) + ' s');
+      if (!(p.hoch.length && p.hoch[p.hoch.length - 1] > 4)) f.push('alle Gaenge in ' + (p.hoch[p.hoch.length - 1] || 0).toFixed(2) + ' s');
+      if (p.tonFehl) f.push(p.tonFehl + ' Schritte Ton/Drehzahl nicht zum angezeigten Gang');
+      if (p.tonFall < p.hoch.length) f.push('Drehzahl faellt nur bei ' + p.tonFall + ' von ' + p.hoch.length + ' Hochschaltungen');
+      if (!(p.max <= p.vM * TACHO_SCALE + 1)) f.push('angezeigt ' + Math.round(p.max) + ' ueber Hoechsttempo ' + Math.round(p.vM * TACHO_SCALE));
+      if (!(p.max <= physEngine.config.topSpeedKmh * TACHO_SCALE * 1.01)) f.push('angezeigt ' + Math.round(p.max) + ' ueber topSpeed');
+      if (Math.abs(p.max - g.max) > 2) f.push('Hoechsttempo Pacejka ' + Math.round(p.max) + ' / GT3 ' + Math.round(g.max));
+      // Weg: Pacejka bewegt sich mit dem Faktor schneller (Rundenzeiten der kleinen Bahnen bleiben)
+      if (Math.abs(p.weg10 / g.weg10 - VF_PACEJKA_TEMPO) > 0.02 * VF_PACEJKA_TEMPO) f.push('Weg 10 s Pacejka/GT3 ' + (p.weg10 / g.weg10).toFixed(2));
+      mass.push('0-100 ' + p.t100.toFixed(2) + '/' + g.t100.toFixed(2) + ' s, 0-200 ' + (p.t200 || 0).toFixed(2) + '/' + (g.t200 || 0).toFixed(2) + ' s (Pacejka/GT3)');
+      mass.push('Hochschalten bei ' + p.hoch.map((t) => t.toFixed(1)).join('/') + ' s, kuerzester Abstand ' + minP.toFixed(2) + ' s, max ' + Math.round(p.max) + ' km/h');
+      // Strecken: gebaute Bahn und Toernerschleife mit 3,4; Hockenheim und Zolder mit dem Massstab-Faktor; GT3 immer 1.
+      vfHandlingSetzen('schnell');
+      if (vfTempoFaktor(null) !== VF_PACEJKA_TEMPO) f.push('gebaute Bahn ' + vfTempoFaktor(null));
+      for (const k of ['hockenheim', 'zolder']) if (!(VF_FREIE[k] && VF_FREIE[k].massstab === 1.845)) f.push(k + ' ohne Massstab');
+      if (VF_FREIE.indeq.massstab) f.push('Toernerschleife mit Massstab');
+      if (vfTempoFaktor({ massstab: 0 }) !== VF_PACEJKA_TEMPO) f.push('freie Strecke ohne Massstab ' + vfTempoFaktor({ massstab: 0 }));
+      const fm = vfTempoFaktor({ massstab: 1.845 });
+      if (!(fm > 1 && fm < 2) || Math.abs(fm - vfMassstabFaktor({ massstab: 1.845 })) > 1e-12) f.push('Massstab-Faktor ' + fm);
+      // Auf der echten Strecke faehrt das Auto genau so schnell, wie der Tacho zeigt: km/h / 3,6 * Einheiten je m.
+      VF.tempoFaktor = fm;
+      const vEinh = 3.0 * vfPfadK(), soll = vfAnzeigeKmh(3.0) / 3.6 * 1.845;
+      if (Math.abs(vEinh / soll - 1) > 1e-9) f.push('echte Strecke: Weg ' + vEinh.toFixed(2) + ' statt ' + soll.toFixed(2) + ' E./s');
+      vfHandlingSetzen('gt3');
+      if (vfTempoFaktor({ massstab: 1.845 }) !== 1) f.push('GT3 auf echter Strecke ' + vfTempoFaktor({ massstab: 1.845 }));
+      mass.push('Weg x' + (p.weg10 / g.weg10).toFixed(2) + ', echte Strecken x' + fm.toFixed(3));
+      // Alles Angezeigte ohne Tempofaktor (Quelltext-Wache): Sichtfeld, Rumpeln, HUD, zweiter Spieler, Tutorial.
+      for (const fn of [vfKameraEffekt, rmCues, vfHud, vfSplitHud, vfTutTick]) if (/tempoFaktor/.test(String(fn))) f.push(fn.name + ' mit Tempofaktor');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.tempoFaktor = merkTf; throttleY = merkGas; VF.dp = merkDp; VF.hubschrauber = merkHub; physEngine.config.autoShift = merkAuto;
+      if (merkH === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merkH); vfHandlingCache = null;
+    }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 
