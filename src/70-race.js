@@ -2288,6 +2288,7 @@
     // their times belong in the table.
     garage.forEach(c => { c.race = { laps: [], lapStart: null, pending: null, seen: 0,
                                      lastActed: 0, lastCount: null }; });
+    if (typeof npcVerbrauchRennstart === 'function') npcVerbrauchRennstart();   // v1.8.105: NPC-Tank voll, neue Reifen
     raceLapTimes = [];
     // v1.3.81: die Sektorzeiten gehoeren zum Rennen wie die Rundenzeiten - die Zeitentabelle
     // ordnet sectorHistory[k] der Runde k zu, und Runden aus dem freien Fahren davor
@@ -7972,7 +7973,11 @@
       + '<span class="ov-luecke">' + t('Rückst.') + '</span><span class="ov-strafe">' + t('Strafe') + '</span></div>';
     const html = zeilen.map((z) => {
       const eigen = z.rolle === 'player';
-      const stops = eigen ? racePitDone : 0;
+      // v1.8.105: NPCs haben Tank und Reifen (90a-npc-verbrauch.js) - ihre Stopps zaehlen, und klein unter dem Namen
+      // stehen Tank und Reifenrest in Prozent (nur solange ihr Verbrauch gilt).
+      const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
+      const npcVr = npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '';
+      const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.
       const p = stops > 0 ? 'P' + (stops > 1 ? '<b>' + stops + '</b>' : '') : '';
@@ -7984,7 +7989,8 @@
       return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '') + '</span>'
+        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '')
+        + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix

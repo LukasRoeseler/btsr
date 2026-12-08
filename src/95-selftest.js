@@ -9872,6 +9872,302 @@
   // zurueck ist ein Stopp, und den hat er gerade verboten. Also gilt bei ausgeschaltetem
   // Stopp ueberall der passende Reifen, und das Verhalten faellt BITGLEICH auf das zurueck,
   // was vor diesem Feature da war.
+  // ---- v1.8.105: NPC-BOXENSTOPP ALS EIGENER ABSCHNITT, NPC-VERBRAUCH (90a-npc-verbrauch.js) ----------------------------
+  // BESTELLT: "Real NPCs: Move the pitstop settings into their own NPC pitstop section. Default should be that NPC fuel and
+  // tyres is depleted at approximately the speed of player cars' fuel, so that the cars go for a pit stop in time or slow
+  // down when the box is blocked and they are out of fuel."
+  function stNpcVbMerk() {
+    const sel = $('npc-verbrauch');
+    return { an: ghostCfg.pitAn, frei: ghostCfg.pitFrei, lo: ghostCfg.pitRundenMin, hi: ghostCfg.pitRundenMax, sek: ghostCfg.pitSek,
+             drain: fuelDrainPerSec, eff: physEngine.config.tyreEffect, rate: physEngine.config.tyreWearRate,
+             mix: physEngine.config.tyreWearMix, vb: sel ? sel.value : null, mode: raceMode, state: raceState,
+             flag: flagState, form: raceFormationLap,
+             loEl: $('ghost-pit-min') ? $('ghost-pit-min').value : null, hiEl: $('ghost-pit-max') ? $('ghost-pit-max').value : null };
+  }
+  function stNpcVbZurueck(m) {
+    ghostCfg.pitAn = m.an; ghostCfg.pitFrei = m.frei; ghostCfg.pitRundenMin = m.lo; ghostCfg.pitRundenMax = m.hi; ghostCfg.pitSek = m.sek;
+    fuelDrainPerSec = m.drain; physEngine.config.tyreEffect = m.eff; physEngine.config.tyreWearRate = m.rate; physEngine.config.tyreWearMix = m.mix;
+    if ($('npc-verbrauch') && m.vb !== null) $('npc-verbrauch').value = m.vb;
+    if ($('ghost-pit-min') && m.loEl !== null) $('ghost-pit-min').value = m.loEl;
+    if ($('ghost-pit-max') && m.hiEl !== null) $('ghost-pit-max').value = m.hiEl;
+    raceMode = m.mode; raceState = m.state; flagState = m.flag; raceFormationLap = m.form;
+  }
+  function stNpcVbAuto(alias) {
+    const car = OMEGA_TEST.attrappeGhost(alias || 'V');
+    car.ghost.freeRun = true;
+    return car;
+  }
+
+  stAdd('NPC v1.8.105: Abschnitt NPC-Boxenstopp mit den verschobenen Reglern, Verbrauch Vorgabe wie Spieler', () => {
+    const f = [];
+    const seite = $('sub-opt-npcbox'), npcs = $('sub-opt-ghosts');
+    if (!seite) return { ok: false, mass: 'sub-opt-npcbox fehlt' };
+    if (!seite.closest('#tab-options')) f.push('Seite nicht im Optionen-Reiter');
+    const kachel = document.querySelector('#opt-gruppe-fahren .misc-tile.subpage-open[data-sub="opt-npcbox"]');
+    if (!kachel) f.push('Kachel fehlt unter Fahren');
+    else if (!kachel.querySelector('.wip-tag')) f.push('Kachel ohne WIP');
+    if (!seite.querySelector('h2 .wip-tag')) f.push('Ueberschrift ohne WIP');
+    const ids = ['ghost-pit', 'ghost-pit-free', 'npc-verbrauch', 'ghost-pit-ort', 'ghost-pit-sec', 'ghost-pit-min', 'ghost-pit-max'];
+    for (const id of ids) {
+      const el = $(id);
+      if (!el) { f.push(id + ' fehlt'); continue; }
+      if (!seite.contains(el)) f.push(id + ' nicht im Abschnitt');
+      if (npcs && npcs.contains(el)) f.push(id + ' noch unter NPCs');
+      const row = el.closest('.opt-row');
+      if (!row || !row.querySelector('.opt-label small')) f.push(id + ' ohne Erklaerung (small in .opt-label)');
+    }
+    if (seite.querySelectorAll('.opt-head').length < 2) f.push('keine Zwischenueberschriften');
+    const sel = $('npc-verbrauch');
+    if (sel) {
+      const def = [...sel.options].find((o) => o.defaultSelected);
+      if (!def || def.value !== 'spieler') f.push('Vorgabe ' + (def && def.value) + ' statt spieler');
+      const werte = [...sel.options].map((o) => o.value).join(',');
+      if (werte !== 'spieler,weniger,mehr,aus') f.push('Stufen ' + werte);
+    }
+    // Die Selbstsicherung (chc.auto.v1) sieht alle Regler des Abschnitts, die Optionsliste und die Menue-Presets kennen ihn.
+    const gesichert = sicherungRegler().map((el) => el.id);
+    for (const id of ids) if (gesichert.indexOf(id) < 0) f.push(id + ' nicht in der Selbstsicherung');
+    if (OPT_SEITEN.indexOf('sub-opt-npcbox') < 0) f.push('nicht in OPT_SEITEN');
+    if (!MNP_BEREICHE.some((b) => b.root === 'sub-opt-npcbox')) f.push('nicht in MNP_BEREICHE');
+    // Erreichbar: Seite oeffnen und schliessen wie mit dem Pad (subpage-open -> showSubpage).
+    try {
+      showSubpage('opt-npcbox');
+      if (!seite.classList.contains('on')) f.push('Seite oeffnet nicht');
+    } finally { showSubpage(''); }
+    return { ok: !f.length, mass: ids.length + ' Regler im Abschnitt' + (f.length ? ' || ' + f.join('; ') : '') };
+  });
+
+  stAdd('NPC v1.8.105: Verbrauch wie Spieler - Tank und Reifen je Zeit innerhalb 10 %, Weniger/Mehr/Aus skalieren', () => {
+    const f = [], m = stNpcVbMerk();
+    const merkFuel = fuel, merkTick = fuelLastTickTime, merkLoad = physEngine.state.fuelLoad, echtNow = Date.now;
+    let mass = '';
+    try {
+      ghostCfg.pitAn = true; ghostCfg.pitFrei = true; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      $('npc-verbrauch').value = 'spieler';
+      raceMode = 'practice'; raceState = 'idle';
+      // ---- Sprit: dasselbe Gas ueber dieselbe Zeit, Spieler ueber fuelTankTick, NPC ueber npcVerbrauchTakt ----
+      let uhr = echtNow.call(Date);
+      Date.now = () => uhr;
+      fuel = 100; fuelLastTickTime = null;
+      const car = stNpcVbAuto('V');
+      npcVerbrauchInit(car.ghost, 100);
+      for (let i = 0; i < 600; i++) {
+        const gas = 0.4 + 0.5 * Math.abs(Math.sin(i / 17));
+        fuelTankTick(gas);
+        npcVerbrauchTakt(car, gas, 0.045);
+        uhr += 45;
+      }
+      const sp = 100 - fuel, np = 100 - car.ghost.npcTank;
+      const qT = np / Math.max(1e-6, sp);
+      if (!(sp > 5) || Math.abs(qT - 1) > 0.1) f.push('Sprit NPC/Spieler ' + qT.toFixed(3));
+      // ---- Reifen: dieselbe Fahrt (Gas, Lenkung, Bremse) im Spielermodell und im NPC-Motor ----
+      const eS = new CarreraPhysicsEngine();
+      Object.assign(eS.config, physEngine.config);
+      eS.config.gears = physEngine.config.gears;
+      eS.config.tyreEffect = 1; eS.config.fuelWeightEffect = 0; eS.config.gripScale = 1; eS.config.aquaplaning = 0;
+      eS.config.autoShift = true;
+      if (typeof eS.calibrateAccel === 'function') eS.calibrateAccel();
+      eS.state.driveMode = 'forward';
+      const eN = car.ghost.engine;
+      npcVerbrauchInit(car.ghost, 100);
+      for (let i = 0; i < 1600; i++) {
+        const phase = i % 120;
+        const inp = { steering: phase < 60 ? 0 : 0.7 * Math.sin((phase - 60) / 60 * Math.PI) * (i % 240 < 120 ? 1 : -1),
+                      throttle: phase < 50 ? 1 : (phase < 62 ? 0 : 0.55), brake: (phase >= 50 && phase < 62) ? 0.8 : 0, headlights: true };
+        eS.update(Object.assign({}, inp), 0.045);
+        const out = eN.update(Object.assign({}, inp), 0.045);
+        npcVerbrauchTakt(car, out.motorPWM, 0.045);
+      }
+      const wS = eS.state.tyreWear, wN = car.ghost.npcReifen;
+      const qR = wN / Math.max(1e-9, wS);
+      if (!(wS > 0.01) || Math.abs(qR - 1) > 0.1) f.push('Reifen NPC/Spieler ' + qR.toFixed(3));
+      // ---- Stufen ----
+      const stufe = (v) => {
+        $('npc-verbrauch').value = v;
+        npcVerbrauchInit(car.ghost, 100);
+        for (let i = 0; i < 200; i++) npcVerbrauchTakt(car, 1, 0.045);
+        return 100 - car.ghost.npcTank;
+      };
+      const s1 = stufe('spieler'), s05 = stufe('weniger'), s15 = stufe('mehr'), s0 = stufe('aus');
+      if (Math.abs(s05 / s1 - 0.5) > 1e-6 || Math.abs(s15 / s1 - 1.5) > 1e-6 || s0 !== 0) f.push('Stufen ' + [s1, s05, s15, s0].map((x) => x.toFixed(2)).join('/'));
+      // ---- Tankverbrauch des Spielers aus: auch fuer die NPCs ----
+      $('npc-verbrauch').value = 'spieler';
+      fuelDrainPerSec = 0;
+      npcVerbrauchInit(car.ghost, 100);
+      for (let i = 0; i < 100; i++) npcVerbrauchTakt(car, 1, 0.045);
+      if (car.ghost.npcTank !== 100) f.push('Sprit aus, NPC verbraucht trotzdem');
+      mass = 'Sprit NPC/Spieler ' + qT.toFixed(3) + ' (' + sp.toFixed(2) + ' %), Reifen ' + qR.toFixed(3) + ' (Spieler ' + wS.toFixed(4) + ', NPC ' + wN.toFixed(4) + ')';
+    } finally {
+      Date.now = echtNow;
+      fuel = merkFuel; fuelLastTickTime = merkTick; physEngine.state.fuelLoad = merkLoad;
+      stNpcVbZurueck(m);
+      if (typeof updateDamageFuelUI === 'function') updateDamageFuelUI();
+    }
+    return { ok: !f.length, mass: mass + (f.length ? ' || ' + f.join('; ') : '') };
+  });
+
+  stAdd('NPC v1.8.105: Stopp rechtzeitig vor leer, kurzes Rennen und Zielrunde ohne Stopp, Reifen, Schalter', () => {
+    const f = [], m = stNpcVbMerk();
+    try {
+      ghostCfg.pitAn = true; ghostCfg.pitFrei = true; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      $('npc-verbrauch').value = 'spieler';
+      raceMode = 'practice'; raceState = 'idle';
+      const car = stNpcVbAuto('E'), g = car.ghost;
+      const fall = (was, felder, rest, soll) => {
+        npcVerbrauchInit(g, 100);
+        Object.assign(g, felder);
+        const ist = npcBoxGrund(car, rest);
+        if (ist !== soll) f.push(was + ': ' + (ist || '-') + ' statt ' + (soll || '-'));
+      };
+      fall('Tank 1,2 Runden, 10 Rest', { npcTank: 12, npcRundeTank: 10 }, 10, 'sprit');
+      fall('Tank 2 Runden', { npcTank: 20, npcRundeTank: 10 }, 10, '');
+      fall('Tank reicht ins Ziel', { npcTank: 12, npcRundeTank: 10 }, 1, '');
+      fall('kurzes Rennen, voller Tank', { npcTank: 100, npcRundeTank: 10 }, 8, '');
+      fall('Zielrunde, Tank fast leer', { npcTank: 1, npcRundeTank: 10 }, 0.2, '');
+      fall('ohne Messung, fast leer', { npcTank: 2 }, 10, 'sprit');
+      fall('Reifen 75 %', { npcReifen: 0.75, npcRundeReifen: 0.05 }, 10, 'verschleiss');
+      fall('Reifen 50 %', { npcReifen: 0.5, npcRundeReifen: 0.05 }, 10, '');
+      fall('Reifen naechste Runde ueber 90 %', { npcReifen: 0.5, npcRundeReifen: 0.45 }, 10, 'verschleiss');
+      fall('Reifen halten bis ins Ziel', { npcReifen: 0.8, npcRundeReifen: 0.1 }, 1, '');
+      $('npc-verbrauch').value = 'aus';
+      fall('Verbrauch aus', { npcTank: 1, npcRundeTank: 10 }, 10, '');
+      $('npc-verbrauch').value = 'spieler';
+      ghostCfg.pitAn = false;
+      fall('NPC-Boxenstopp aus', { npcTank: 1, npcRundeTank: 10 }, 10, '');
+      ghostCfg.pitAn = true;
+      fuelDrainPerSec = 0;
+      fall('Sprit des Spielers aus', { npcTank: 1, npcRundeTank: 10 }, 10, '');
+      fuelDrainPerSec = 1;
+      raceMode = 'derby'; raceState = 'racing';
+      fall('Derby', { npcTank: 1, npcRundeTank: 10 }, 10, '');
+      raceMode = 'practice'; raceState = 'idle';
+      // Neustart (startGhost) mitten im Rennen tankt nicht auf, ausserhalb schon.
+      const altG = { npcTank: 20, npcReifen: 0.6, npcStopps: 2 }, neuG = {};
+      raceState = 'racing'; npcVerbrauchInit(neuG, 100); npcVerbrauchUebernehmen(altG, neuG);
+      if (neuG.npcTank !== 20 || neuG.npcReifen !== 0.6 || neuG.npcStopps !== 2) f.push('Neustart im Rennen tankt auf');
+      raceState = 'idle'; npcVerbrauchInit(neuG, 100); npcVerbrauchUebernehmen(altG, neuG);
+      if (neuG.npcTank !== 100) f.push('Neustart ausserhalb des Rennens nicht voll');
+      // Ein Stint: 30 % je Runde ab vollem Tank, 20 Runden Rest. Der Stopp kommt, bevor der Tank leer ist.
+      npcVerbrauchInit(g, 100);
+      g.npcRundeTank = 30;
+      let stoppBei = null, rest = 20;
+      for (let r = 0; r < 6 && stoppBei === null; r++) {
+        if (npcBoxGrund(car, rest) === 'sprit') stoppBei = g.npcTank;
+        else { g.npcTank -= 30; rest--; }
+        if (g.npcTank < 0) { f.push('Tank leer vor dem Stopp'); break; }
+      }
+      if (stoppBei === null || !(stoppBei > 0)) f.push('kein rechtzeitiger Stopp (' + stoppBei + ')');
+      // Die Rennuebersicht zeigt Tank und Reifenrest klein unter dem Namen (npcVerbrauchKurz), nur solange der Verbrauch gilt.
+      const kurz = npcVerbrauchKurz(car);
+      if (kurz.split('·').length !== 2 || kurz.indexOf('%') < 0) f.push('Uebersicht: "' + kurz + '"');
+      $('npc-verbrauch').value = 'aus';
+      if (npcVerbrauchKurz(car) !== '') f.push('Uebersicht zeigt Tank ohne Verbrauch');
+      $('npc-verbrauch').value = 'spieler';
+      return { ok: !f.length, mass: 'Stint 30 %/Runde: Stopp bei ' + stoppBei + ' %' + (f.length ? ' || ' + f.join('; ') : '') };
+    } finally { stNpcVbZurueck(m); }
+  });
+
+  stAdd('NPC v1.8.105: Box besetzt -> wartet, leerer Tank -> langsam, nach dem Stopp voll und neue Reifen', () => {
+    if (!window.OMEGA_TEST || !OMEGA_TEST.ghostPitProbe) return { skip: true, mass: 'ghostPitProbe nicht vorhanden' };
+    const f = [], m = stNpcVbMerk();
+    const z = { wartet: 0, imStopp: false, nachStopp: null, tempoLeer: [], phasen: [] };
+    let blocker = [];
+    try {
+      ghostCfg.pitAn = true; ghostCfg.pitFrei = true; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      $('npc-verbrauch').value = 'spieler';
+      raceMode = 'practice'; raceState = 'idle';
+      // Ohne Rampe: die Leer-Rampe ist eigens unten geprueft. Rein rechnerisch (npcVerbrauchTempo).
+      const car0 = stNpcVbAuto('L');
+      car0.ghost.npcTank = 0;
+      let ziel = 1;
+      for (let i = 0; i < 80; i++) ziel = npcVerbrauchTempo(car0, 1, false, 0.045);
+      if (!(ziel <= GHOST_READ_MIN + 0.02 && ziel >= GHOST_READ_MIN)) f.push('Leer-Deckel ' + ziel.toFixed(3) + ' statt ' + GHOST_READ_MIN);
+      car0.ghost.npcTank = 50;
+      if (npcVerbrauchTempo(car0, 1, false, 0.045) !== 1) f.push('Tanken hebt den Deckel nicht sofort auf');
+      car0.ghost.npcReifen = 1;
+      const kurve = npcVerbrauchTempo(car0, 1, true, 0.045), gerade = npcVerbrauchTempo(car0, 1, false, 0.045);
+      if (!(kurve < 0.95 && gerade === 1)) f.push('Reifen: Kurve ' + kurve.toFixed(3) + ', Gerade ' + gerade);
+      // Der Lauf: ein NPC mit leerem Tank, nur der Verbrauch entscheidet (kein Planstopp). Alle Boxenplaetze sind
+      // zuerst belegt; sobald er einmal gewartet hat, werden sie frei.
+      const r = OMEGA_TEST.ghostPitProbe({
+        laenge: 3, takte: 900, autos: 1, ohnePlan: true,
+        vorbereiten: (autos) => {
+          const g = autos[0].ghost;
+          g.npcTank = 0; g.npcReifen = 0.8; g.npcRundeTank = 0;
+          const zahl = pitPlaetzeZahl();
+          for (let i = 0; i < zahl; i++) {
+            const b = OMEGA_TEST.attrappeGhost('B' + i);
+            b.ghost.pit = { phase: 'stand', at: 0, laenge: 1e12, platz: i };
+            b.ghost.running = false;
+            garage.push(b);
+            pitPlaetze[i] = b;
+            blocker.push(b);
+          }
+        },
+        jeTakt: (autos) => {
+          const g = autos[0].ghost;
+          if (g.npcWartet > z.wartet) {
+            z.wartet = g.npcWartet;
+            for (const b of blocker) b.ghost.pit = null;      // die Box wird frei
+          }
+          if (g.pit) { z.imStopp = true; if (z.phasen[z.phasen.length - 1] !== g.pit.phase) z.phasen.push(g.pit.phase); }
+          else if (z.imStopp && !z.nachStopp) z.nachStopp = { tank: g.npcTank, reifen: g.npcReifen, stopps: g.npcStopps };
+          if (!g.pit && !z.imStopp && g.lastTarget !== undefined && g.npcCut < 0.01) z.tempoLeer.push(g.lastTarget);
+        },
+      });
+      if (z.wartet < 1) f.push('hat an der besetzten Box nicht gewartet');
+      if (!z.imStopp) f.push('nach dem Freiwerden nicht in die Box (Folge ' + r.folge.join('>') + ')');
+      if (!z.nachStopp) f.push('Stopp nicht beendet (Phasen ' + z.phasen.join('>') + ')');
+      else {
+        if (z.nachStopp.tank < 99) f.push('Tank nach dem Stopp ' + z.nachStopp.tank.toFixed(1));
+        if (z.nachStopp.reifen > 0.01) f.push('Reifen nach dem Stopp ' + z.nachStopp.reifen.toFixed(3));
+        if (z.nachStopp.stopps !== 1) f.push('Stopps ' + z.nachStopp.stopps);
+      }
+      const maxLeer = z.tempoLeer.length ? Math.max.apply(null, z.tempoLeer) : null;
+      if (maxLeer === null) f.push('kein Takt mit leerem Tank gemessen');
+      else if (maxLeer > GHOST_READ_MIN + 0.04) f.push('mit leerem Tank Ziel ' + maxLeer.toFixed(3));   // Boeden in ghostTick (0,37)
+      return { ok: !f.length, mass: 'gewartet ' + z.wartet + ', Phasen ' + z.phasen.join('>') + ', leer max Ziel '
+        + (maxLeer === null ? '-' : maxLeer.toFixed(3)) + (z.nachStopp ? ', danach Tank ' + Math.round(z.nachStopp.tank) + ' %, Reifen '
+        + Math.round(z.nachStopp.reifen * 100) + ' %' : '') + (f.length ? ' || ' + f.join('; ') : '') };
+    } finally {
+      for (const b of blocker) { if (b.ghost) b.ghost.pit = null; const i = garage.indexOf(b); if (i >= 0) garage.splice(i, 1); }
+      pitInhaberSetzen(null);
+      stNpcVbZurueck(m);
+    }
+  });
+
+  stAdd('NPC v1.8.105: alte Einstellungen bleiben (ids, Selbstsicherung, selbst verstelltes Rundenband gilt weiter)', () => {
+    const f = [], m = stNpcVbMerk();
+    try {
+      ghostCfg.pitAn = true; ghostCfg.pitFrei = true; fuelDrainPerSec = 1; physEngine.config.tyreEffect = 1;
+      raceMode = 'practice'; raceState = 'idle';
+      // Eine alte Selbstsicherung (ohne npc-verbrauch) kommt ueber presetSet() zurueck - wie autoSicherungLaden().
+      const alt = { 'ghost-pit-min': 3, 'ghost-pit-max': 4 };
+      $('npc-verbrauch').value = [...$('npc-verbrauch').options].find((o) => o.defaultSelected).value;
+      for (const [id, v] of Object.entries(alt)) if (!presetSet(id, v)) f.push(id + ' nicht gesetzt');
+      if (ghostCfg.pitRundenMin !== 3 || ghostCfg.pitRundenMax !== 4) f.push('Band ' + ghostCfg.pitRundenMin + '-' + ghostCfg.pitRundenMax);
+      if ($('npc-verbrauch').value !== 'spieler') f.push('Verbrauch ohne Eintrag nicht Wie Spieler');
+      const car = stNpcVbAuto('A');
+      if (!npcBandGilt(car)) f.push('selbst verstelltes Band gilt nicht');
+      presetSet('ghost-pit-min', 5); presetSet('ghost-pit-max', 9);
+      if (npcBandGilt(car)) f.push('Werksband gilt trotz Verbrauch');
+      $('npc-verbrauch').value = 'aus';
+      if (!npcBandGilt(car)) f.push('Verbrauch aus, Band gilt nicht');
+      $('npc-verbrauch').value = 'spieler';
+      car.ghost.pitPlanFest = true;
+      if (!npcBandGilt(car)) f.push('Pruefstand-Planstopp gilt nicht');
+      // Tankort und Schalter werden weiter gelesen (dieselben ids).
+      const ort = $('ghost-pit-ort'), alter = ort.value;
+      ort.value = 'rand';
+      if (npcTankort() !== 'rand') f.push('Tankort rand nicht gelesen');
+      ort.value = alter;
+      return { ok: !f.length, mass: 'Band 3-4 gilt, 5-9 nur ohne Verbrauch' + (f.length ? ' || ' + f.join('; ') : '') };
+    } finally {
+      presetSet('ghost-pit-min', m.loEl); presetSet('ghost-pit-max', m.hiEl);
+      stNpcVbZurueck(m);
+    }
+  });
+
   stAdd('NPC-Regenreifen: ohne Boxenstopp genau das alte Verhalten', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.reifenTempoProbe) {
       return { skip: true, mass: 'reifenTempoProbe nicht vorhanden' };
