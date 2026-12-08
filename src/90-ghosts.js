@@ -1102,6 +1102,7 @@
     { wort: 'Lambda', zeichen: '\u03bb' }, { wort: 'My', zeichen: '\u03bc' },
   ];
 
+  const GAR_MOTOR_ZEILE = false;   // v1.8.105: Motorsound-Zeile der Garage ausgeblendet (siehe garageAufZeile)
   // Fahrzeugidentitaet, unabhaengig von Alias, Motorsound und Physik.
   const CAR_MODELLE = [
     { id: '', name: 'Nicht zugeordnet' },
@@ -1949,7 +1950,11 @@
       // anzeigen und motorsound." Presets stehen in der Leiste darunter (#gar-preset); hier
       // kommt der Motorsound des gesteuerten Autos dazu (pro Spieler: sound-profile bzw.
       // sound-profile-2 fuer Spieler 2).
-      if (/^player\d?$/.test(car.role)) box.appendChild(garMotorZeile(car));
+      // v1.8.105 BESTELLT: "Blende die Sound-Spalte aus, aber erlaube Sound-Einstellungen im Töne-Menü": die Zeile
+      // Motorsound steht nicht mehr in der Garage (der Motor folgt dem Modell, 98q-echt-ton.js; andere Motoren unter
+      // Optionen > Ton > Motorton). Die Daten (#sound-profile, -2, -3) und garMotorZeile bleiben; GAR_MOTOR_ZEILE = true
+      // zeigt sie wieder.
+      if (GAR_MOTOR_ZEILE && /^player\d?$/.test(car.role)) box.appendChild(garMotorZeile(car));
       // v1.1.3 BESTELLT: "Selbstlenkmodus in der Garage einstellbar." Je Auto; "wie Optionen"
       // folgt Optionen > Fahrgefuehl > "Fahrhilfe: Auto lenkt selbst".
       if (/^player\d?$/.test(car.role)) {
