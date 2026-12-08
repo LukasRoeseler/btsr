@@ -2072,6 +2072,7 @@
   setTimeout(speicherPruefen, 4000);
   // v1.8.12: Drehzahlanteil, wie ihn der Fahrer sieht und hoert. Im virtuellen Pacejka-Modus rechnet vfAnzeigeAntrieb
   // (60d-virtuell.js) ihn aus dem Tempo mit Tempofaktor (st.anzRpmFrac); sonst ist es der Wert der Physik.
+  // v1.8.80: vfAnzeigeAntrieb setzt keine Anzeigewerte mehr (Anzeige ohne Tempofaktor), es gilt immer die Physik.
   function anzRpmFrac(st) { return st.anzRpmFrac !== undefined ? st.anzRpmFrac : st.rpmFrac; }
   function gearLabel(st) {
     if (st.driveMode === 'reverse') return 'R';
