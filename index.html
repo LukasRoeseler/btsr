@@ -2616,6 +2616,8 @@
      bleiben dunkel, nur die Flaeche dazwischen laesst das Bild durch. */
   .card { background: rgba(14,16,22,.58); }
   .misc-grid.mp-wege { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  /* v1.8.105: dritte Kachel Internet Multiplayer: drei Spalten, wo Platz ist. */
+  @media (min-width: 900px) { .misc-grid.mp-wege { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .mp-wege .misc-tile b { font-size: 17px; padding: 11px 10px; }
   .mp-wege .misc-tile svg { width: 84px; height: 84px; margin: 22px auto 22px; }
   .mp-wege .misc-tile span { display: block; font-size: 15px; padding: 0 14px 18px; text-align: center; }
@@ -7671,6 +7673,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer (WIP): Unter Mehrspieler gibt es jetzt eine dritte Kachel. Ein Raumcode reicht, kein gemeinsames WLAN und kein VPN n&#246;tig, und niemand sieht die IP-Adresse der anderen (alles l&#228;uft &#252;ber den Server der Online-Zeiten). Jeder f&#228;hrt auf seiner eigenen Strecke, echt oder virtuell, mit gemeinsamem Start, Live-Rangliste und gemeinsamer gelber Flagge. Virtuell sieht man die anderen auf derselben Strecke als Geister ohne Kollision.</li>
         <li>Virtuell: Der wei&#223;e Streifen am Horizont ist weg (Baumring tiefer, weniger Dunst am Fu&#223;). Die Grafikstufe Hoch zeigt die Bahn glatter und dunkler. Der Porsche Rot / Gold mit Drache ist dunkler rot, hat goldene Felgen und stark gl&#228;nzenden Lack. Mustang und Porsche bieten nur noch ihre Lackierungen an, keine Einfarbigen mehr.</li>
         <li>Virtuell: Der Audi RS5 hat vier neue Lackierungen nach euren Fotos (Wei&#223; / Rot als Vorgabe, Schwarz / Rot, Rot / Wei&#223;, Blau / Neongelb), ohne Markennamen. Andere Farben gibt es f&#252;r ihn nicht mehr.</li>
         <li>Streckenzeiten: Eine Boxengasse z&#228;hlt jetzt wie zwei Geraden, Strecken, die sich nur darin unterscheiden, teilen sich die Zeiten. Liegt Start/Ziel woanders, bleiben die Zeiten getrennt. Ohne eigene Strecke f&#228;hrt Virtuell auf der echten Strecke mit den neuesten Zeiten (mit Boxengasse vor dem Ziel).</li>
@@ -10998,6 +11001,13 @@
           <b>&Uuml;ber PC mit Python</b>
           <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
         </button>
+        <!-- v1.8.105 BESTELLT: "the multiplayer button should have a third option "Internet Multiplayer", that is
+             independent of the device." (97c-internet.js) -->
+        <button class="misc-tile subpage-open" data-sub="mp-inet">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
+          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
+          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Ein Raumcode, keine IP-Adressen.</span>
+        </button>
       </div>
     </div>
     <div class="card subpage" id="sub-mp-pc">
@@ -11120,6 +11130,36 @@
         <div id="mp-gefunden" class="mp-gefunden"></div>
       </div>
       <div class="mp-platz"></div>
+    </div>
+    <!-- v1.8.105: Internet Multiplayer (97c-internet.js). Raum erstellen oder mit Code beitreten, Lobby, Start fuer alle. -->
+    <div class="card subpage" id="sub-mp-inet">
+      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <h2>Internet Multiplayer <span class="wip-tag">WIP</span>
+        <button type="button" class="opt-info-btn" id="im-erkl-knopf" aria-label="Erklärung anzeigen">i</button></h2>
+      <div class="mp-erkl" id="im-erkl" hidden>
+        <p class="muted">Jeder f&auml;hrt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen, die Ampel kommt &uuml;berall zur selben Zeit.</p>
+        <p class="muted">Alles l&auml;uft &uuml;ber den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vor&uuml;bergehend (h&ouml;chstens 1 Stunde).</p>
+        <p class="muted">Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.</p>
+      </div>
+      <div id="im-aussen">
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end">
+          <button type="button" class="primary" id="im-neu">Raum erstellen</button>
+          <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
+          <button type="button" id="im-bei">Raum beitreten</button>
+        </div>
+      </div>
+      <div id="im-innen" hidden>
+        <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button></div>
+        <div class="muted" id="im-plan" data-i18n-skip></div>
+        <table class="cm-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th></tr></thead>
+          <tbody id="im-lobby" data-i18n-skip></tbody></table>
+        <div class="row" style="gap:10px; flex-wrap:wrap; margin-top:8px">
+          <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
+          <button type="button" id="im-ende">Rennen für alle beenden</button>
+          <button type="button" class="warn" id="im-weg">Raum verlassen</button>
+        </div>
+      </div>
+      <div class="muted" id="im-status" style="margin-top:8px" data-i18n-skip></div>
     </div>
     <!-- Gemeinsam fuer beide Wege: beitreten, Status, Rangliste. -->
     <div id="mp-gemeinsam">
@@ -19011,6 +19051,58 @@
     "Streckenzeiten: Eine Boxengasse zählt jetzt wie zwei Geraden, Strecken, die sich nur darin unterscheiden, teilen sich die Zeiten. Liegt Start/Ziel woanders, bleiben die Zeiten getrennt. Ohne eigene Strecke fährt Virtuell auf der echten Strecke mit den neuesten Zeiten (mit Boxengasse vor dem Ziel).": "Track times: a pit lane now counts like two straights, so tracks that differ only in that share their times. If start/finish is somewhere else, the times stay separate. Without an own track, virtual driving uses the real track with the newest times (with the pit lane before the finish).",
     "Virtuell: Der Audi RS5 hat vier neue Lackierungen nach euren Fotos (Weiß / Rot als Vorgabe, Schwarz / Rot, Rot / Weiß, Blau / Neongelb), ohne Markennamen. Andere Farben gibt es für ihn nicht mehr.": "Virtual: the Audi RS5 has four new liveries based on your photos (white / red as default, black / red, red / white, blue / neon yellow), without brand names. Other colours are no longer offered for it.",
     "Virtuell: Der weiße Streifen am Horizont ist weg (Baumring tiefer, weniger Dunst am Fuß). Die Grafikstufe Hoch zeigt die Bahn glatter und dunkler. Der Porsche Rot / Gold mit Drache ist dunkler rot, hat goldene Felgen und stark glänzenden Lack. Mustang und Porsche bieten nur noch ihre Lackierungen an, keine Einfarbigen mehr.": "Virtual: the white strip at the horizon is gone (tree ring lower, less haze at its foot). The High graphics setting shows the track smoother and darker. The red / gold Porsche with dragon is a darker red, has gold rims and very glossy paint. Mustang and Porsche now only offer their liveries, no more solid colours.",
+    // v1.8.105 Internet Multiplayer (97c-internet.js)
+    "Alles läuft über den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vorübergehend (höchstens 1 Stunde).": "Everything goes through the online times server. The other players do not see your IP address. Data is stored only temporarily (at most 1 hour).",
+    "Code ungueltig": "Invalid code",
+    "Das Rennen im Raum läuft schon, du steigst beim nächsten ein.": "The race in this room is already running, you will join the next one.",
+    "Das gemeinsame Rennen startet der Host des Raums.": "The room host starts the shared race.",
+    "Der Raum ist geschlossen oder abgelaufen.": "The room is closed or has expired.",
+    "Der Raumcode hat 5 Zeichen (Buchstaben und Ziffern).": "The room code has 5 characters (letters and digits).",
+    "Der Server kennt Internet Multiplayer noch nicht (Apps Script neu bereitstellen).": "The server does not support Internet Multiplayer yet (redeploy the Apps Script).",
+    "Die Daten liegen nur vorübergehend auf dem Server und sind nach dem Rennen, spätestens nach 1 Stunde, gelöscht.": "The data stays on the server only temporarily and is deleted after the race, at the latest after 1 hour.",
+    "Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.": "The other players do not see your IP address; only Google sees it, as with the online times.",
+    "Du bist jetzt Host des Raums.": "You are now the host of the room.",
+    "Du bist schon in einem Raum.": "You are already in a room.",
+    "Einverstanden": "Agree",
+    "Fahrt": "Driving",
+    "Für alle im Raum starten (gemeinsame Ampel) oder nur für dich?": "Start for everyone in the room (shared start lights) or only for you?",
+    "Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.": "The same track is ranked, a different track is listed below with a note. In virtual driving the others on the same track are shown as see-through cars, without collisions.",
+    "Im Raum. Der Host startet das Rennen.": "In the room. The host starts the race.",
+    "Internet Multiplayer": "Internet Multiplayer",
+    "Internet Multiplayer sendet über den Server der Online-Zeiten (Google Apps Script): deinen Namen, den Raumcode, den Streckencode, dein Auto, deine Rundenzeiten und in der virtuellen Fahrt deine Position auf der Strecke.": "Internet Multiplayer sends via the online times server (Google Apps Script): your name, the room code, the track code, your car, your lap times and, in virtual driving, your position on the track.",
+    "Jeder fährt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen, die Ampel kommt überall zur selben Zeit.": "Everyone drives on their own track or virtually, and all see each other's times. The host starts the race, and the start lights come on everywhere at the same time.",
+    "Keine Verbindung zum Server, versuche weiter …": "No connection to the server, still trying …",
+    "Neu im Raum": "New in the room",
+    "Nur der Host beendet das Rennen.": "Only the host ends the race.",
+    "Nur der Host startet das Rennen.": "Only the host starts the race.",
+    "Ohne Namen geht es nicht.": "A name is required.",
+    "Raum beitreten": "Join room",
+    "Raum erstellen": "Create room",
+    "Raum erstellt. Sag den anderen den Code.": "Room created. Tell the others the code.",
+    "Raum geschlossen": "Room closed",
+    "Raum nicht gefunden": "Room not found",
+    "Raum verlassen": "Leave room",
+    "Raum verlassen.": "Left the room.",
+    "Raum voll": "Room full",
+    "Raum wird erstellt …": "Creating room …",
+    "Raumcode": "Room code",
+    "Server beschaeftigt": "Server busy",
+    "Trete bei …": "Joining …",
+    "Unter welchem Namen sehen dich die anderen?": "Which name should the others see?",
+    "Wieder im Raum.": "Back in the room.",
+    "abgelehnt": "rejected",
+    "andere Strecke": "different track",
+    "du bist Host": "you are host",
+    "echt": "real",
+    "gleiche Strecke": "same track",
+    "kein Code frei": "no free code",
+    "nicht im Raum": "not in the room",
+    "nur der Host": "host only",
+    "unbekannte Aktion": "unknown action",
+    "zu gross": "too large",
+    "zu viele neue Raeume": "too many new rooms",
+    "Über das Internet, auf jedem Gerät, echt und virtuell. Ein Raumcode, keine IP-Adressen.": "Over the internet, on any device, real and virtual. A room code, no IP addresses.",
+    "Internet Multiplayer (WIP): Unter Mehrspieler gibt es jetzt eine dritte Kachel. Ein Raumcode reicht, kein gemeinsames WLAN und kein VPN nötig, und niemand sieht die IP-Adresse der anderen (alles läuft über den Server der Online-Zeiten). Jeder fährt auf seiner eigenen Strecke, echt oder virtuell, mit gemeinsamem Start, Live-Rangliste und gemeinsamer gelber Flagge. Virtuell sieht man die anderen auf derselben Strecke als Geister ohne Kollision.": "Internet Multiplayer (WIP): Multiplayer now has a third tile. A room code is all you need, no shared Wi-Fi or VPN, and nobody sees the others' IP address (everything goes through the online lap-time server). Everyone drives on their own track, real or virtual, with a shared start, live standings and a shared yellow flag. In virtual driving the others on the same track appear as see-through cars without collisions.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21912,6 +22004,61 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    // v1.8.105 Internet Multiplayer (97c-internet.js)
+    "Alles läuft über den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vorübergehend (höchstens 1 Stunde).": "Todo pasa por el servidor de los tiempos en línea. Los demás jugadores no ven tu dirección IP. Los datos se guardan solo temporalmente (como máximo 1 hora).",
+    "Code ungueltig": "Código no válido",
+    "Das Rennen im Raum läuft schon, du steigst beim nächsten ein.": "La carrera de la sala ya está en marcha, entrarás en la siguiente.",
+    "Das gemeinsame Rennen startet der Host des Raums.": "La carrera conjunta la inicia el anfitrión de la sala.",
+    "Der Raum ist geschlossen oder abgelaufen.": "La sala está cerrada o ha caducado.",
+    "Der Raumcode hat 5 Zeichen (Buchstaben und Ziffern).": "El código de sala tiene 5 caracteres (letras y cifras).",
+    "Der Server kennt Internet Multiplayer noch nicht (Apps Script neu bereitstellen).": "El servidor aún no admite Multijugador por Internet (vuelve a implementar el Apps Script).",
+    "Die Daten liegen nur vorübergehend auf dem Server und sind nach dem Rennen, spätestens nach 1 Stunde, gelöscht.": "Los datos quedan en el servidor solo temporalmente y se borran después de la carrera, como máximo tras 1 hora.",
+    "Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.": "Los demás jugadores no ven tu dirección IP; solo Google la ve, como con los tiempos en línea.",
+    "Du bist jetzt Host des Raums.": "Ahora eres el anfitrión de la sala.",
+    "Du bist schon in einem Raum.": "Ya estás en una sala.",
+    "Einverstanden": "De acuerdo",
+    "Fahrt": "Conducción",
+    "Für alle im Raum starten (gemeinsame Ampel) oder nur für dich?": "¿Iniciar para todos en la sala (semáforo común) o solo para ti?",
+    "Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.": "La misma pista se clasifica, una pista distinta aparece debajo con una nota. En la conducción virtual los demás en la misma pista se ven como coches transparentes, sin colisiones.",
+    "Im Raum. Der Host startet das Rennen.": "En la sala. El anfitrión inicia la carrera.",
+    "Internet Multiplayer": "Multijugador por Internet",
+    "Internet Multiplayer sendet über den Server der Online-Zeiten (Google Apps Script): deinen Namen, den Raumcode, den Streckencode, dein Auto, deine Rundenzeiten und in der virtuellen Fahrt deine Position auf der Strecke.": "Multijugador por Internet envía a través del servidor de los tiempos en línea (Google Apps Script): tu nombre, el código de sala, el código de pista, tu coche, tus tiempos de vuelta y, en la conducción virtual, tu posición en la pista.",
+    "Jeder fährt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen, die Ampel kommt überall zur selben Zeit.": "Cada uno conduce en su propia pista o en virtual, y todos ven los tiempos de los demás. El anfitrión inicia la carrera y el semáforo se enciende en todas partes a la vez.",
+    "Keine Verbindung zum Server, versuche weiter …": "Sin conexión con el servidor, sigo intentando …",
+    "Neu im Raum": "Nuevo en la sala",
+    "Nur der Host beendet das Rennen.": "Solo el anfitrión termina la carrera.",
+    "Nur der Host startet das Rennen.": "Solo el anfitrión inicia la carrera.",
+    "Ohne Namen geht es nicht.": "Hace falta un nombre.",
+    "Raum beitreten": "Unirse a la sala",
+    "Raum erstellen": "Crear sala",
+    "Raum erstellt. Sag den anderen den Code.": "Sala creada. Di el código a los demás.",
+    "Raum geschlossen": "Sala cerrada",
+    "Raum nicht gefunden": "Sala no encontrada",
+    "Raum verlassen": "Salir de la sala",
+    "Raum verlassen.": "Has salido de la sala.",
+    "Raum voll": "Sala llena",
+    "Raum wird erstellt …": "Creando sala …",
+    "Raumcode": "Código de sala",
+    "Server beschaeftigt": "Servidor ocupado",
+    "Trete bei …": "Uniéndose …",
+    "Unter welchem Namen sehen dich die anderen?": "¿Con qué nombre te ven los demás?",
+    "Wieder im Raum.": "De nuevo en la sala.",
+    "abgelehnt": "rechazado",
+    "andere Strecke": "otra pista",
+    "du bist Host": "eres anfitrión",
+    "echt": "real",
+    "gleiche Strecke": "misma pista",
+    "kein Code frei": "ningún código libre",
+    "nicht im Raum": "no estás en la sala",
+    "nur der Host": "solo el anfitrión",
+    "unbekannte Aktion": "acción desconocida",
+    "zu gross": "demasiado grande",
+    "zu viele neue Raeume": "demasiadas salas nuevas",
+    "Über das Internet, auf jedem Gerät, echt und virtuell. Ein Raumcode, keine IP-Adressen.": "Por Internet, en cualquier dispositivo, real y virtual. Un código de sala, sin direcciones IP.",
+    "Mein Name": "Mi nombre",
+    "Verbunden": "Conectado",
+    "läuft": "en curso",
+    "zu schnell": "demasiado rápido",
     "VW Käfer": "VW Escarabajo",
     "Keine Strecke im Editor - es geht auf die Strecke mit den neuesten Zeiten": "Ninguna pista en el editor: se conduce en la pista con los tiempos más recientes",
     "Ersatzstrecke (neueste Zeiten)": "Circuito de reserva (tiempos más recientes)",
@@ -53511,6 +53658,9 @@
     vfUltraFxMalen(gl, pv, blick, auge);   // v1.7.26: Funken, Gischt, Glut
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
+    // v1.8.105 BESTELLT: "For virtual racing, each player should be able to see the other but without collisions."
+    // Internet Multiplayer (97c-internet.js): die anderen als durchscheinende Geister, nicht in VF.npcs (keine Kollision).
+    if (typeof imGeisterMalen === 'function') imGeisterMalen(gl, pv, blick, auge);
   }
   function vfMalen() {
     const gl = VF.gl, cv = VF.cv;
@@ -54593,7 +54743,8 @@
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
-    const livreeId = (M.livree && M.livreeTex) ? vfLivree(M.meta.kennung) : '';
+    // v1.8.105: ein Geist im Internet Multiplayer traegt die Lackierung seines Fahrers (M.livreeFest), nicht die eigene.
+    const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
     // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
     const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
     const Q = (fern && M.lod) ? M.lod : M;
@@ -65665,6 +65816,8 @@
     // Im Mehrspieler fragen: fuer alle zugleich oder nur fuer mich (97-sessions.js).
     const laeuft = raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing';
     if (!laeuft && typeof mpRennenFrage === 'function' && mpRennenFrage()) { updateRaceActButtons(); return; }
+    // v1.8.105: im Internet-Raum ebenso (97c-internet.js, imRennenFrage).
+    if (!laeuft && typeof imRennenFrage === 'function' && imRennenFrage()) { updateRaceActButtons(); return; }
     const live = raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing';
     if (live) requestRaceStop(); else raceGridAnzeigen(startRaceCountdown);
     updateRaceActButtons();
@@ -78069,7 +78222,8 @@
       autoGelb.fremd = '';
       return;
     }
-    if (typeof mp === 'undefined' || !mp.an) autoGelb.fremd = '';
+    // v1.8.105: das fremde Gelb kommt auch aus dem Internet-Raum (97c-internet.js, imGelbPruefen).
+    if ((typeof mp === 'undefined' || !mp.an) && !(typeof imGelbAktiv === 'function' && imGelbAktiv())) autoGelb.fremd = '';
     const jetzt = rennZeitJetzt();
     // Von aussen beendet (Knopf "Freigeben", Rennende) oder von Hand wieder Gelb waehrend der Anfahrt:
     // die Rennleitung von Hand geht vor. Die betroffenen Autos loesen fuer DIESEN Abflug nicht erneut aus.
@@ -123101,7 +123255,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!$('sub-mp-app').contains($('mp-host'))) f.push('Beitreten fehlt beim Weg ueber die App');
       showSubpage('mp-pc');
       if (!$('sub-mp-pc').contains($('mp-rows'))) f.push('Rangliste fehlt beim Weg ueber den PC');
-      if ((konsoleReiterInnen() || []).length !== 2) f.push('Mehrspieler: zweite Leiste hat nicht 2 Wege');
+      // v1.8.105: dritter Weg "Internet Multiplayer"
+      if ((konsoleReiterInnen() || []).length !== 3) f.push('Mehrspieler: zweite Leiste hat nicht 3 Wege');
     } finally {
       flagHoldRelease(false);
       showSubpage('');
@@ -149808,6 +149963,374 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     finally { stTonZurueck(m, ['ST Ton Echt']); }
     return { ok: !f.length, mass: (f.length ? f.join('; ') + ' || ' : '') + mass.join('; ') + '; Liste, Passend zum Auto, fehlender Platz' };
   });
+
+  // ============================== Internet Multiplayer (v1.8.105, 97c-internet.js) ==============================
+  // Der Zustand `im` wird je Test gesichert und zurueckgeschrieben (stImMerken / stImZurueck).
+  function stImMerken() {
+    const ls = {};
+    [IM_RAUM_STORE, IM_JA_STORE, CH_ONLINE_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
+    return { im: Object.assign({}, im, { proben: im.proben.slice(), posPuffer: im.posPuffer.slice(), geister: Object.assign({}, im.geister) }), ls };
+  }
+  function stImZurueck(m) {
+    if (im.timer) { clearTimeout(im.timer); }
+    if (im.posTimer) { clearInterval(im.posTimer); }
+    Object.assign(im, m.im, { timer: null, posTimer: null });
+    Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
+    if (im.an) imTaktPlanen(1000);
+    imPosTakt();
+    imZeichnen();
+  }
+  function stImRaum(spieler, extra) {
+    return Object.assign({ code: 'ABCDE', host: 'a', phase: 'lobby', plan: { modus: 'laps', limit: 5 }, start: null, nr: 0, endeNr: 0, spieler }, extra || {});
+  }
+
+  stAdd('Online v1.8.105: Raumcode (5 Zeichen ohne I, L, O, 0, 1; Eingabe aufgeraeumt; gleiches Alphabet im Apps Script)', async () => {
+    const f = [];
+    if (IM_ZEICHEN.length !== 31 || /[ILO01]/.test(IM_ZEICHEN)) f.push('Alphabet ' + IM_ZEICHEN);
+    const faelle = [['ab c2d', 'ABC2D'], [' xy-z9q ', 'XYZ9Q'], ['ABCD', ''], ['ABCDO', ''], ['ABCD1', ''], ['ABCDEF', ''], ['', '']];
+    faelle.forEach(([ein, soll]) => { if (imCodeNorm(ein) !== soll) f.push(JSON.stringify(ein) + ' -> ' + imCodeNorm(ein)); });
+    let txt = '';
+    try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+    if (txt && txt.indexOf("const RAUM_ZEICHEN = '" + IM_ZEICHEN + "'") < 0) f.push('Alphabet im Skript anders');
+    if (txt && txt.indexOf('const RAUM_CODE_LAENGE = ' + IM_CODE_LAENGE + ';') < 0) f.push('Laenge im Skript anders');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : faelle.length + ' Eingaben richtig' + (txt ? ', Skript gleich' : ', Skript nicht abrufbar') };
+  });
+
+  stAdd('Online v1.8.105: Lobby (Spieler, Host-Stern, Start nur beim Host, Hostwechsel gemeldet, Verlassen)', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum: null, host: '', endeNr: -1, rennen: null, rennenNr: 0, zuletztOk: Date.now(), fehler: 0, uebernehmen: () => true });
+      if (im.timer) { clearTimeout(im.timer); im.timer = null; }
+      const A = { pid: 'a', name: 'Anna', info: { m: 'v', a: 'v5r', sk: 'K-ich' }, alter: 0 };
+      const B = { pid: 'b', name: 'Bob', info: { m: 'r', a: 'audi', sk: 'K-anders' }, alter: 0 };
+      imRaumAufnehmen(stImRaum([A, B]));
+      if ($('im-innen').hidden || !$('im-aussen').hidden) f.push('Lobby nicht offen');
+      const zeilen = [...$('im-lobby').querySelectorAll('tr')];
+      if (zeilen.length !== 2) f.push('Zeilen ' + zeilen.length);
+      if (!zeilen[0] || zeilen[0].cells[0].textContent !== '★') f.push('Host ohne Stern');
+      if (zeilen[1] && zeilen[1].cells[4].textContent !== t('andere Strecke')) f.push('Strecke Bob: ' + zeilen[1].cells[4].textContent);
+      if (zeilen[0] && zeilen[0].cells[2].textContent !== '🖥' || zeilen[1] && zeilen[1].cells[2].textContent !== '🏎') f.push('Symbole echt/virtuell');
+      if ($('im-start').hidden) f.push('Host sieht keinen Start');
+      if ($('im-code').textContent !== 'ABCDE') f.push('Code ' + $('im-code').textContent);
+      imRaumAufnehmen(stImRaum([A, B], { host: 'b' }));
+      if (!$('im-start').hidden) f.push('Start sichtbar ohne Host');
+      imRaumAufnehmen(stImRaum([A, Object.assign({}, B, { alter: 60 })], { host: 'a' }));
+      const toast = ($('hud-toast') || {}).textContent || '';
+      if (toast.indexOf(t('Du bist jetzt Host des Raums.')) < 0) f.push('Hostwechsel nicht gemeldet: ' + toast);
+      if (!$('im-lobby').querySelectorAll('tr')[1].classList.contains('im-blass')) f.push('stiller Spieler nicht blass');
+      // Ein neuer Spieler wird gemeldet.
+      imRaumAufnehmen(stImRaum([A, B, { pid: 'c', name: 'Cleo', info: { m: 'v' }, alter: 0 }]));
+      if ((($('hud-toast') || {}).textContent || '').indexOf('Cleo') < 0) f.push('neuer Spieler nicht gemeldet');
+      imZuruecksetzen('x');
+      if (im.an || !$('im-innen').hidden || $('im-aussen').hidden) f.push('Verlassen');
+      if (localStorage.getItem(IM_RAUM_STORE) !== null) f.push('Raum noch gemerkt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lobby, Host, Hostwechsel, neuer Spieler, Verlassen' };
+  });
+
+  stAdd('Online v1.8.105: Uhrversatz (kuerzester Weg) und gemeinsame Startzeit (umgerechnet, zu spaet = naechstes Rennen)', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      im.proben = []; im.offset = 0;
+      imUhrProbe(1000, 1800, 5000);          // Weg 800, Versatz 3600
+      imUhrProbe(2000, 2400, 5700);          // Weg 400, Versatz 3500 -> gilt
+      imUhrProbe(3000, 6000, 99999);         // langer Weg, zaehlt nicht
+      imUhrProbe(0, 20000, 1);               // ueber 10 s: verworfen
+      imUhrProbe(5, 1, 1);                   // negativ: verworfen
+      if (im.offset !== 3500) f.push('Versatz ' + im.offset);
+      if (im.proben.length !== 3) f.push('Proben ' + im.proben.length);
+      let got = null, n = 0;
+      Object.assign(im, { an: true, pid: 'a', rennenNr: 0, rennen: null, uebernehmen: (plan, lokal) => { got = { plan, lokal }; n++; return true; } });
+      const jetzt = Date.now();
+      const raum = stImRaum([], { phase: 'rennen', start: { nr: 1, at: jetzt + im.offset + 10000 },
+        plan: { modus: 'laps', limit: 3, x: JSON.stringify({ wind: { x: 1, y: 0 } }) } });
+      if (!imStartPruefen(raum)) f.push('Start nicht uebernommen');
+      if (!got || Math.abs(got.lokal - (jetzt + 10000)) > 5) f.push('lokale Startzeit ' + (got ? got.lokal - jetzt : '-'));
+      if (!got || !got.plan.wind || got.plan.wind.x !== 1 || 'x' in got.plan || got.plan.limit !== 3) f.push('Plan ' + JSON.stringify(got && got.plan));
+      if (!im.rennen || im.rennen.nr !== 1 || !im.rennen.gestartet) f.push('Rennen nicht gemerkt');
+      if (imStartPruefen(raum) || n !== 1) f.push('derselbe Start zweimal');
+      const spaet = stImRaum([], { phase: 'rennen', start: { nr: 2, at: Date.now() + im.offset + 500 }, plan: { modus: 'laps', limit: 3 } });
+      if (imStartPruefen(spaet) || n !== 1) f.push('zu spaeter Start uebernommen');
+      if (im.rennenNr !== 2) f.push('zu spaeter Start nicht verbraucht');
+      if (imStartPruefen(stImRaum([], { phase: 'lobby', start: { nr: 3, at: Date.now() + im.offset + 9000 } })) || n !== 1) f.push('Start ohne Phase rennen');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Versatz 3500 ms aus dem kuerzesten Weg, Start 10 s voraus richtig umgerechnet, einmal, zu spaet uebersprungen' };
+  });
+
+  stAdd('Online v1.8.105: Rangliste (gleiche Strecke gewertet, andere Strecke markiert, Abstand, altes Rennen zaehlt nicht, Training nach Bestzeit)', () => {
+    const f = [];
+    const S = (pid, sk, s, alter) => ({ pid, name: pid.toUpperCase(), info: { m: pid === 'c' ? 'v' : 'r', sk }, alter: alter || 0, s });
+    const sp = [
+      S('a', 'K', { r: '7', n: 3, z: 30000, l: 10100, b: 9900 }),
+      S('b', 'K', { r: '7', n: 3, z: 29000, l: 9700, b: 9500 }),
+      S('c', 'K', { r: '7', n: 2, z: 21000, l: 10500, b: 10400 }),
+      S('d', 'X', { r: '7', n: 5, z: 40000, l: 8000, b: 7900 }),
+      S('e', 'K', { r: '6', n: 9, z: 90000 }),
+    ];
+    const z = imStandZeilen(sp, 'K', 'laps', 7, 'a');
+    const ord = z.map((r) => r.pid + (r.rang || '-')).join(' ');
+    if (ord !== 'b1 a2 c3 e4 d-') f.push('Reihenfolge ' + ord);
+    const A = z.find((r) => r.pid === 'a'), C = z.find((r) => r.pid === 'c'), D = z.find((r) => r.pid === 'd'), E = z.find((r) => r.pid === 'e');
+    if (A.abstand !== '+1.000') f.push('Abstand a ' + A.abstand);
+    if (C.abstand !== '+1 ' + t('Rd.')) f.push('Abstand c ' + C.abstand);
+    if (!D.anders || D.rang !== null) f.push('andere Strecke gewertet');
+    if (E.n !== 0) f.push('altes Rennen zaehlt: ' + E.n);
+    if (!A.ich || C.m !== 'v') f.push('ich/virtuell');
+    const tr = imStandZeilen(sp, 'K', 'practice', 7, 'a');
+    if (tr.map((r) => r.pid).slice(0, 3).join('') !== 'bac' || tr[1].abstand !== '+0.400') f.push('Training ' + tr.map((r) => r.pid + r.abstand).join(' '));
+    // Ohne eigene Strecke ist alles "andere Strecke" (nichts vergleichbar).
+    if (imStandZeilen(sp, '', 'laps', 7, 'a').some((r) => !r.anders)) f.push('ohne eigene Strecke gewertet');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : ord + ', Abstaende +1.000 / +1 Rd., Training nach Bestzeit' };
+  });
+
+  stAdd('Online v1.8.105: Gelbe Flagge (eigenes Gelb von Hand und automatisch im Stand, kein Echo, fremdes Gelb ueber autoGelb.fremd)', () => {
+    const f = [];
+    const m = stImMerken();
+    const merk = { flag: flagState, phase: autoGelb.phase, liste: autoGelb.liste.slice(), fremd: autoGelb.fremd, fremdName: autoGelb.fremdName, rs: raceState };
+    try {
+      im.name = 'Ich';
+      flagState = 'yellow'; autoGelb.phase = 'aus'; autoGelb.liste.length = 0; raceState = 'racing';
+      if (imGelbFeld() !== '0|||Ich') f.push('von Hand: ' + imGelbFeld());
+      autoGelb.phase = 'gelb';
+      if (imGelbFeld() !== '') f.push('Echo eines uebernommenen Gelb: ' + imGelbFeld());
+      flagState = 'green'; autoGelb.phase = 'aus';
+      if (imGelbFeld() !== '') f.push('Gruen meldet Gelb');
+      const sp = [
+        { pid: 'a', name: 'Ich', alter: 0, s: { r: '7', g: '0|||Ich' } },
+        { pid: 'b', name: 'Bob', alter: 60, s: { r: '7', g: '1|rot||Alt' } },
+        { pid: 'c', name: 'Cleo', alter: 1, s: { r: '6', g: '1|rot||Vorrennen' } },
+        { pid: 'd', name: 'Dora', alter: 1, s: { r: '7', g: '3|blau|v5r|Blauer V5R' } },
+      ];
+      const g = imGelbAusRaum({ spieler: sp }, 'a', 7);
+      if (!g || g.feld !== '3|blau|v5r|Blauer V5R' || g.name !== 'Dora') f.push('fremdes Gelb ' + JSON.stringify(g));
+      if (imGelbAusRaum({ spieler: sp.slice(0, 3) }, 'a', 7)) f.push('eigenes/stilles/altes Gelb gezaehlt');
+      if (!(typeof vfAktiv === 'function' && vfAktiv())) {
+        Object.assign(im, { an: true, pid: 'a', rennen: { nr: 7 } });
+        if (!imGelbAktiv()) f.push('imGelbAktiv');
+        imGelbPruefen({ spieler: sp });
+        if (autoGelb.fremd !== '3|blau|v5r|Blauer V5R' || autoGelb.fremdName.indexOf('Blauer V5R') < 0) f.push('fremd ' + autoGelb.fremd + ' / ' + autoGelb.fremdName);
+        imGelbPruefen({ spieler: sp.slice(0, 3) });
+        if (autoGelb.fremd !== '') f.push('Gelb nicht wieder frei');
+      }
+      // Der Takt der Auto-Gelb loescht das fremde Gelb nicht, solange ein Internet-Rennen laeuft.
+      if (autoGelbTick.toString().indexOf('imGelbAktiv') < 0) f.push('autoGelbTick ohne Internet-Weg');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      flagState = merk.flag; autoGelb.phase = merk.phase; autoGelb.liste.length = 0; merk.liste.forEach((x) => autoGelb.liste.push(x));
+      autoGelb.fremd = merk.fremd; autoGelb.fremdName = merk.fremdName; raceState = merk.rs;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'von Hand 0|||Ich, kein Echo, fremdes Gelb von Dora, frei nach dem Ende' };
+  });
+
+  stAdd('Online v1.8.105: Geister (keine Kollision, kein NPC, glatt zwischen Proben, ueber die Ziellinie, nur gleiche Strecke)', () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    const tilesMerk = currentTrackTiles;
+    const vfMerk = { pts: VF.pts, nrm: VF.nrm };
+    try {
+      // 1. Rundenwechsel: 0.9 -> 0.0 -> 0.1 wird 0.9 -> 1.0 -> 1.1.
+      const g = imGeistNeu('x');
+      [0.8, 0.9, 0.0, 0.1].forEach((v, i) => imGeistProbe(g, 1000 * (i + 1), v, 0, 1));
+      const vs = g.proben.map((p) => Math.round(p.v * 10) / 10).join(',');
+      if (vs !== '0.8,0.9,1,1.1') f.push('Ziellinie ' + vs);
+      if (imGeistProbe(g, 3000, 0.5, 0, 1)) f.push('veraltete Probe angenommen');
+      if (g.kollision !== false || g.npc !== false) f.push('Kollisionsflag');
+      // 2. Glatt: gleichmaessig 0,1 Runde/s, Proben jede Sekunde mit 0,5-2,5 s Verspaetung, 60 Bilder/s.
+      const h = imGeistNeu('y');
+      const jit = [700, 2100, 900, 1500, 2500, 600, 1800, 1200, 2300, 800, 1600, 1000, 2000, 1400, 700, 1900];
+      const ankunft = jit.map((j, k) => ({ tz: k * 1000, an: k * 1000 + j }));
+      let prev = null, maxSchritt = 0, rueck = 0, maxFehl = 0;
+      for (let fr = 0; fr <= 16 * 60; fr++) {
+        const jetzt = fr * 1000 / 60;
+        for (const a of ankunft) if (!a.da && a.an <= jetzt) { a.da = true; imGeistProbe(h, a.tz, (0.1 * a.tz / 1000) % 1, 0, 1); imGeistLag(h, jetzt - a.tz); }
+        const anz = imGeistSchritt(h, jetzt, 1 / 60);
+        if (!anz) continue;
+        if (prev !== null && jetzt > 4000) {
+          const d = anz.v - prev;
+          if (d < -1e-6) rueck++;
+          maxSchritt = Math.max(maxSchritt, Math.abs(d));
+          maxFehl = Math.max(maxFehl, Math.abs(anz.v - 0.1 * (jetzt - h.verzug) / 1000));
+        }
+        prev = anz.v;
+      }
+      const soll = 0.1 / 60;
+      if (rueck) f.push(rueck + ' Bilder rueckwaerts');
+      if (maxSchritt > soll * 3) f.push('Sprung ' + (maxSchritt / soll).toFixed(1) + 'x Bildweg');
+      if (maxFehl > 0.02) f.push('Abweichung ' + maxFehl.toFixed(3) + ' Runde');
+      mass.push('groesster Bildschritt ' + (maxSchritt / soll).toFixed(2) + 'x, Abweichung ' + maxFehl.toFixed(4) + ' Runde, Verzug ' + Math.round(h.verzug) + ' ms');
+      // 3. Lage auf einer Kreisbahn (100 Punkte, 10 Teile): Richtung tangential, Querlage entlang der Normalen.
+      const N = 100, R = 50;
+      VF.pts = Array.from({ length: N }, (_, i) => ({ x: R * Math.cos(2 * Math.PI * i / N), y: R * Math.sin(2 * Math.PI * i / N), tile: Math.floor(i / 10) }));
+      VF.nrm = VF.pts.map((p) => ({ x: p.x / R, y: p.y / R }));
+      const L1 = imGeistLage({ echt: false, periode: 1 }, { v: 0.25, q: 2 });
+      if (!L1 || Math.hypot(L1.x - 0, L1.y - 52) > 0.3) f.push('Lage virtuell ' + JSON.stringify(L1));
+      const L2 = imGeistLage({ echt: true, periode: 10 }, { v: 2.5, q: 9 });
+      const w = 2 * Math.PI * 25 / N;
+      if (!L2 || Math.hypot(L2.x - R * Math.cos(w), L2.y - R * Math.sin(w)) > 0.3) f.push('Lage echt ' + JSON.stringify(L2));
+      const La = imGeistLage({ echt: false, periode: 1 }, { v: 0.999, q: 0 }), Lb = imGeistLage({ echt: false, periode: 1 }, { v: 1.001, q: 0 });
+      if (!La || !Lb || Math.hypot(La.x - Lb.x, La.y - Lb.y) > 1) f.push('Sprung an der Ziellinie');
+      // 4. Nur gleiche Strecke, nur laufendes Rennen; nie in VF.npcs.
+      currentTrackTiles = codeToTrack('SG4R3G4R3').tiles;
+      const c = imStrecke().c;
+      Object.assign(im, { an: true, pid: 'a', rennen: { nr: 7 }, geister: {} });
+      const jetzt = imServerJetzt();
+      imGeisterAktualisieren({ spieler: [
+        { pid: 'b', name: 'B', info: { m: 'v', a: 'p992gt3r', c, lv: 'drache', l: '' }, s: { r: '7', pt: 'v', p: [[jetzt - 900, 0.2, 1]] } },
+        { pid: 'c', name: 'C', info: { m: 'v', a: 'v5r', c: 'SG2' }, s: { r: '7', pt: 'v', p: [[jetzt - 900, 0.2, 1]] } },
+        { pid: 'd', name: 'D', info: { m: 'r', a: 'audi', c }, s: { r: '7', pt: 'r', p: [[jetzt - 900, 3.5, 0]] } },
+        { pid: 'e', name: 'E', info: { m: 'v', a: 'v5r', c }, s: { r: '6', pt: 'v', p: [[jetzt - 900, 0.2, 1]] } },
+      ] });
+      const ids = Object.keys(im.geister).sort().join('');
+      if (ids !== 'bd') f.push('Geister ' + ids);
+      const gb = im.geister.b, gd = im.geister.d;
+      if (gb && (gb.auto !== 'p992gt3r' || gb.livree !== 'drache')) f.push('Auto/Lackierung ' + (gb && gb.auto + '/' + gb.livree));
+      if (gd && (!gd.echt || gd.periode !== currentTrackTiles.length || gd.auto !== 'v5r')) f.push('echter Geist ' + JSON.stringify({ e: gd.echt, p: gd.periode, a: gd.auto }));
+      if ((VF.npcs || []).some((n) => Object.values(im.geister).indexOf(n) >= 0)) f.push('Geist in VF.npcs');
+      if (Object.values(im.geister).some((x) => x.kollision || x.npc)) f.push('Kollision an');
+      if (typeof vfVerkehr === 'function' && vfVerkehr.toString().indexOf('geister') >= 0) f.push('Verkehr kennt Geister');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      VF.pts = vfMerk.pts; VF.nrm = vfMerk.nrm; currentTrackTiles = tilesMerk; imStreckeMerk = null; imBogenMerk = null;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.105: Zustimmung nur einmal (mit Name, danach ohne Frage; fehlt nur der Name, nur die Namensfrage)', () => {
+    const f = [];
+    const m = stImMerken();
+    const kfMerk = konsoleFrage, kwMerk = kFrageWert;
+    const felder = ['ch-fahrer', 'ch-name', 'on-fahrer', 'k-frage-eingabe-feld'].map((id) => [id, $(id) ? $(id).value : null]);
+    let fragen = [], weiter = 0;
+    try {
+      konsoleFrage = (titel, text, knoepfe, wip, bild, eingabe) => { fragen.push({ text, knoepfe, eingabe }); };
+      localStorage.removeItem(IM_JA_STORE);
+      const o = chOnline(); o.fahrer = ''; chSchreiben(CH_ONLINE_STORE, o);
+      if ($('k-frage-eingabe-feld')) $('k-frage-eingabe-feld').value = '';
+      imVorbereiten(() => weiter++);
+      if (fragen.length !== 1 || weiter) f.push('erste Frage ' + fragen.length + '/' + weiter);
+      else {
+        if (fragen[0].text.indexOf(t('Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.')) < 0) f.push('Text ohne IP-Satz');
+        if (!fragen[0].eingabe) f.push('ohne Namensfeld');
+        kFrageWert = '';
+        fragen[0].knoepfe[0][1]();                       // ohne Namen: nichts
+        if (weiter || localStorage.getItem(IM_JA_STORE) === '1') f.push('ohne Namen zugestimmt');
+        kFrageWert = 'Testfahrer';
+        fragen[0].knoepfe[0][1]();
+        if (weiter !== 1 || localStorage.getItem(IM_JA_STORE) !== '1' || imNameLesen() !== 'Testfahrer') f.push('Zustimmung ' + weiter + '/' + imNameLesen());
+      }
+      fragen = [];
+      imVorbereiten(() => weiter++);
+      if (fragen.length || weiter !== 2) f.push('zweites Mal gefragt');
+      const o2 = chOnline(); o2.fahrer = ''; chSchreiben(CH_ONLINE_STORE, o2);
+      imVorbereiten(() => weiter++);
+      if (fragen.length !== 1 || fragen[0].text !== t('Unter welchem Namen sehen dich die anderen?')) f.push('Namensfrage ' + (fragen[0] && fragen[0].text));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      konsoleFrage = kfMerk; kFrageWert = kwMerk;
+      felder.forEach(([id, v]) => { if ($(id) && v !== null) $(id).value = v; });
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'einmal gefragt (mit Name und IP-Satz), danach nicht mehr, Namensfrage allein' };
+  });
+
+  stAdd('Online v1.8.105: Apps Script Raum (neu, beitreten, voll, Schluessel, Stand, Abruf, Drossel, Host weg, Start, verlassen, TTL, nur Cache)', async () => {
+    let txt = '';
+    try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+    const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+    if (!txt || a < 0 || b < a) return { skip: true, mass: 'Skript nicht abrufbar (nur im Repo-Server)' };
+    const f = [];
+    const block = txt.slice(a, b);
+    if (/SpreadsheetApp|getActiveSpreadsheet|appendRow/.test(block)) f.push('Block schreibt ins Sheet');
+    if (txt.indexOf("if (d && d.art === 'raum') return antwort(raumPost(d));") < 0) f.push('doPost ohne Raum');
+    let T = 1.7e12;
+    const store = {};
+    const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                    put: (k, v, ttl) => { if (ttl > 21600) throw new Error('TTL'); store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                    remove: (k) => { delete store[k]; },
+                    getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+    let raumPost;
+    try {
+      raumPost = new Function('CacheService', 'LockService', 'Date', block + '\nreturn raumPost;')(
+        { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+    } catch (e) { return { ok: false, mass: 'Block nicht ausfuehrbar: ' + e.message }; }
+    const P = (d) => { T += 600; return raumPost(Object.assign({ art: 'raum' }, d)); };
+    const host = P({ a: 'neu', k: 'n1', name: 'Anna mit einem sehr langen Namen', info: { m: 'v', a: 'v5r', sk: 'K', c: 'SG4' }, plan: { modus: 'laps', limit: 3, x: '{"wind":{"x":1}}' } });
+    if (!host.ok || !imCodeGueltig(host.code) || !host.pid || !host.tok) f.push('neu ' + JSON.stringify(host).slice(0, 120));
+    if (host.raum && host.raum.spieler[0].name.length > 16) f.push('Name nicht gekuerzt');
+    if (JSON.stringify(host.raum).indexOf(host.tok) >= 0) f.push('Schluessel oeffentlich');
+    if (!host.raum || host.raum.plan.x !== '{"wind":{"x":1}}') f.push('Plan x');
+    const code = host.code, leute = [host];
+    for (let i = 2; i <= 8; i++) { const j = P({ a: 'bei', k: 'n' + i, code: code.toLowerCase(), name: 'P' + i, info: { m: 'r' } }); if (!j.ok) f.push('bei ' + i + ' ' + j.fehler); leute.push(j); }
+    const voll = P({ a: 'bei', k: 'n9', code, name: 'P9' });
+    if (voll.ok || voll.fehler !== 'Raum voll') f.push('9. Spieler ' + JSON.stringify(voll).slice(0, 80));
+    if (P({ a: 'bei', k: 'nx', code: 'ZZZZZ', name: 'X' }).fehler !== 'Raum nicht gefunden') f.push('falscher Code');
+    if (P({ a: 'bei', k: 'ny', code: 'AB', name: 'X' }).fehler !== 'Code ungueltig') f.push('kurzer Code');
+    const p2 = leute[1];
+    if (P({ a: 'zug', code, pid: p2.pid, tok: 'falsch' }).fehler !== 'nicht im Raum') f.push('falscher Schluessel');
+    // Stand rein, beim anderen sichtbar.
+    const z = P({ a: 'zug', code, pid: p2.pid, tok: p2.tok, s: { r: '0', n: 2, z: 12345, p: [[1, 0.5, 1], [2, 0.6, 1]], g: '' } });
+    if (!z.ok) f.push('zug ' + z.fehler);
+    const sicht = P({ a: 'zug', code, pid: host.pid, tok: host.tok });
+    const s2 = sicht.raum && sicht.raum.spieler.find((x) => x.pid === p2.pid);
+    if (!s2 || !s2.s || s2.s.n !== 2 || s2.s.p.length !== 2 || !s2.ts) f.push('Stand beim Host ' + JSON.stringify(s2).slice(0, 120));
+    if (JSON.stringify(sicht).indexOf('ip') >= 0 && /"ip"/.test(JSON.stringify(sicht))) f.push('IP im Abruf');
+    // Zu gross.
+    if (P({ a: 'zug', code, pid: p2.pid, tok: p2.tok, s: { g: 'x'.repeat(5000) } }).fehler !== 'zu gross') f.push('Groesse');
+    // Drossel: hoechstens 2 je Sekunde.
+    T += 2000;
+    const d1 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok }), d2 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok });
+    const d3 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok });
+    T += 1001;
+    const d4 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok });
+    if (!d1.ok || !d2.ok || d3.fehler !== 'zu schnell' || !d4.ok) f.push('Drossel ' + [d1.ok, d2.ok, d3.fehler, d4.ok].join('/'));
+    // Start nur beim Host, 15 s voraus, alte Staende weg.
+    if (P({ a: 'start', code, pid: p2.pid, tok: p2.tok }).fehler !== 'nur der Host') f.push('Start ohne Host');
+    const st = P({ a: 'start', code, pid: host.pid, tok: host.tok, plan: { modus: 'time', limit: 4 } });
+    if (!st.ok || st.raum.phase !== 'rennen' || st.raum.start.nr !== 1 || st.raum.start.at !== T + 15000 || st.raum.plan.modus !== 'time') f.push('Start ' + JSON.stringify(st.raum && st.raum.start));
+    if (st.raum && st.raum.spieler.some((x) => x.s)) f.push('alte Staende nach Start');
+    const en = P({ a: 'ende', code, pid: host.pid, tok: host.tok });
+    if (!en.ok || en.raum.phase !== 'lobby' || en.raum.endeNr !== 1) f.push('Ende');
+    // Host verlaesst: der naechste wird Host.
+    P({ a: 'weg', code, pid: host.pid, tok: host.tok });
+    const nach = P({ a: 'zug', code, pid: p2.pid, tok: p2.tok });
+    if (!nach.ok || nach.raum.host !== p2.pid || nach.raum.spieler.length !== 7) f.push('Host nach Verlassen ' + (nach.raum && nach.raum.host));
+    // Host still: nach 45 s uebernimmt ein aktiver Spieler (die anderen melden sich).
+    const p3 = leute[2];
+    for (let k = 0; k < 3; k++) { T += 21000; leute.slice(2).forEach((x) => raumPost({ art: 'raum', a: 'zug', code, pid: x.pid, tok: x.tok })); }
+    const still = P({ a: 'zug', code, pid: p3.pid, tok: p3.tok });
+    if (!still.ok || still.raum.host === p2.pid) f.push('stiller Host bleibt ' + (still.raum && still.raum.host));
+    // Alle gehen: Raum weg.
+    leute.slice(1).forEach((x) => P({ a: 'weg', code, pid: x.pid, tok: x.tok }));
+    if (P({ a: 'zug', code, pid: p3.pid, tok: p3.tok }).fehler !== 'Raum nicht gefunden') f.push('leerer Raum bleibt');
+    if (Object.keys(store).some((k) => /^im_(r|p)_/.test(k) && cache.get(k) !== null)) f.push('Reste ' + Object.keys(store).filter((k) => /^im_(r|p)_/.test(k) && cache.get(k) !== null).join(','));
+    // TTL: ein vergessener Raum ist nach 1 h weg.
+    const r2 = P({ a: 'neu', k: 'nz', name: 'Z' });
+    T += 3601 * 1000;
+    if (P({ a: 'zug', code: r2.code, pid: r2.pid, tok: r2.tok }).fehler !== 'Raum nicht gefunden') f.push('TTL');
+    // Neue Raeume je Minute begrenzt.
+    T += 60000 - (T % 60000) + 10;
+    let abgelehnt = 0;
+    for (let i = 0; i < 31; i++) { const j = raumPost({ art: 'raum', a: 'neu', k: 'm' + i, name: 'M' }); if (!j.ok && j.fehler === 'zu viele neue Raeume') abgelehnt++; }
+    if (abgelehnt !== 1) f.push('Raeume je Minute ' + abgelehnt);
+    if (Object.keys(store).some((k) => k.indexOf('im_') !== 0)) f.push('Schluessel ausserhalb im_');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'neu/bei/voll/Schluessel/Stand/Drossel 2 je s/Start +15 s/Ende/Hostwechsel/leer weg/TTL 1 h/30 Raeume je min, nur Cache' };
+  });
+
+  stAdd('Online v1.8.105: Mehrspieler-Menue hat die dritte Kachel Internet Multiplayer (WIP) mit Unterseite', () => {
+    const f = [];
+    const k = document.querySelector('#sub-home-mp .mp-wege .misc-tile.subpage-open[data-sub="mp-inet"]');
+    if (!k) f.push('Kachel fehlt');
+    else if (!k.querySelector('.wip-tag')) f.push('ohne WIP');
+    if (document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile').length !== 3) f.push('nicht drei Kacheln');
+    ['sub-mp-inet', 'im-neu', 'im-bei', 'im-code-feld', 'im-lobby', 'im-start', 'im-weg', 'im-stand'].forEach((id) => { if (!$(id)) f.push(id + ' fehlt'); });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -151664,6 +152187,761 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     ['bremsungen', 'Bremsungen je Minute', 'z'], ['bremsKurve', 'Bremsen in der Kurve', 'p'],
     ['lenkUnruhe', 'Lenkunruhe', 'z'], ['abfluege', 'Abflüge je Minute', 'z'], ['rundenStreu', 'Streuung der Rundenzeiten', 'p'],
   ];
+  // ============================== INTERNET MULTIPLAYER (v1.8.105, WIP) ==============================
+  //
+  // BESTELLT: "Online racing: I want an online mode where each of the racers drives individually and sees each other's
+  // times. That mode should work with all existing real and virtual things. Players should not have to share their IP
+  // addresses [...]. For virtual racing, each player should be able to see the other but without collisions. For this,
+  // the multiplayer button should have a third option "Internet Multiplayer", that is independent of the device."
+  //
+  // ---- WEG DER DATEN -----------------------------------------------------------------------------------------------
+  // Kein direkter Kontakt zwischen den Geraeten (kein WebRTC): jedes Geraet spricht nur mit der Web-App der Online-Zeiten
+  // (Apps Script, chOnline().url, Block RAUM in tools/challenges-apps-script.gs). So sieht kein Mitspieler eine
+  // IP-Adresse, und es lernt auch keine neue Stelle etwas: Google sieht die Anfragen ohnehin schon (Online-Zeiten).
+  // Ein "geheimer Hash im Repo" haette nichts verborgen, das Repo ist oeffentlich; der Umweg ueber den Server schon.
+  // Der Server haelt alles nur im CacheService (1 h nach der letzten Aenderung weg), nie im Sheet.
+  //
+  // ---- ABLAUF ------------------------------------------------------------------------------------------------------
+  // Raum erstellen -> 5 Zeichen Raumcode (ohne I, L, O, 0, 1). Beitreten mit dem Code. Wer erstellt, ist Host; ist er
+  // 45 s still, wird der naechste Spieler Host (der Server entscheidet). Der Host setzt den Rennplan aus den eigenen
+  // Renneinstellungen (mpPlanBauen wie im WLAN) und startet: der Server nennt eine Startzeit 15 s voraus in SEINER Uhr,
+  // jedes Geraet rechnet sie mit dem Uhrversatz (kuerzester Hin- und Rueckweg, wie mpUhrProbe, aber ohne die 300-ms-Grenze:
+  // ueber das Internet dauert ein Aufruf 0,5 bis 2 s) in die eigene Uhr um und laesst seine eigene Ampel laufen.
+  // Im Rennen jede Sekunde ein Aufruf (eigener Stand rein, Raum raus), in der Lobby alle 3 s.
+  // Gelb: das Feld `gelb` wie im WLAN (autoGelbMpFeld), dazu Gelb von Hand; auf echten Bahnen folgt die eigene Bahn ueber
+  // denselben Weg wie im WLAN (autoGelb.fremd, 74b-autogelb.js). Virtuell: Geisterautos ohne Kollision (imGeisterMalen,
+  // aus vfModellMalen in 60d gerufen), nicht in VF.npcs, also kein NPC, keine Physik, keine Wertung.
+  const IM_RAUM_STORE = 'omegasim-im-raum';
+  const IM_JA_STORE = 'omegasim-im-zustimmung';
+  const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const IM_CODE_LAENGE = 5;
+  const IM_POLL_LOBBY_MS = 3000, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
+  const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
+  const IM_PROBE_MS = 333;           // Positionsprobe im Rennen (bis zu 3 gehen je Aufruf mit)
+  const IM_GEIST_ALPHA = 0.5;
+  const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Anzeige (Bildtakt)
+  const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
+               proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
+               geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
+               uebernehmen: null };
+
+  // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
+  function imCodeGueltig(c) {
+    return typeof c === 'string' && c.length === IM_CODE_LAENGE && c.split('').every((z) => IM_ZEICHEN.indexOf(z) >= 0);
+  }
+  // Eingabe aufraeumen: Grossbuchstaben, Leerzeichen und Striche weg. Verwechselbare Zeichen sind im Code nie dabei, also
+  // wird nichts geraten (ein O bleibt ungueltig).
+  function imCodeNorm(s) {
+    const c = String(s || '').toUpperCase().replace(/[\s\-_.]/g, '');
+    return imCodeGueltig(c) ? c : '';
+  }
+  function imEsc(x) { return String(x === undefined || x === null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+  // Uhrversatz zur Server-Uhr: Probe mit dem kuerzesten Weg der letzten 10. Ueber das Internet sind Wege von 0,5-2 s
+  // normal; der Fehler ist die halbe Asymmetrie des Weges (Google leitet die Antwort um, also eher spaet).
+  function imUhrProbe(t0, t1, zeit) {
+    if (!Number.isFinite(zeit)) return;
+    const weg = t1 - t0;
+    if (!(weg >= 0) || weg > 10000) return;
+    im.proben.push({ weg, off: zeit - (t0 + t1) / 2 });
+    if (im.proben.length > 10) im.proben.shift();
+    im.offset = im.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).off;
+  }
+  function imServerJetzt() { return Date.now() + im.offset; }
+  function imAktiv(p) { return !(p && Number.isFinite(p.alter) && p.alter > IM_AKTIV_S); }
+  // Der Stand eines Spielers zaehlt nur fuer das laufende Rennen (Feld r = Rennnummer).
+  function imStandVon(p, nr) { return p && p.s && String(p.s.r) === String(nr) ? p.s : null; }
+  function imIstTraining(modus) { return modus === 'practice' || modus === 'qualifying'; }
+  // Rangliste aus Sicht dieses Geraets: Spieler auf derselben Strecke (Schluessel sk) werden gewertet, die anderen stehen
+  // darunter mit "andere Strecke" (Zeiten nicht vergleichbar). Rennen: Runden, dann Gesamtzeit; Training/Qualifying:
+  // beste Runde. Abstand zum Ersten in s, bei weniger Runden in Runden.
+  function imStandZeilen(spieler, meinSk, modus, nr, meinPid) {
+    const zeilen = (spieler || []).map((p, i) => {
+      const s = imStandVon(p, nr) || {};
+      const info = p.info || {};
+      return { pid: p.pid, name: p.name || '?', m: info.m === 'v' ? 'v' : 'r', ich: p.pid === meinPid,
+               anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
+               l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
+               aktiv: imAktiv(p), ord: i, rang: null, abstand: '' };
+    });
+    const nachZeit = (a, b) => (a === null ? Infinity : a) - (b === null ? Infinity : b);
+    const ordnen = imIstTraining(modus)
+      ? (a, b) => nachZeit(a.b, b.b) || a.ord - b.ord
+      : (a, b) => (b.n - a.n) || nachZeit(a.z, b.z) || a.ord - b.ord;
+    const gleich = zeilen.filter((z) => !z.anders).sort(ordnen);
+    const andere = zeilen.filter((z) => z.anders).sort(ordnen);
+    const erster = gleich[0];
+    gleich.forEach((z, i) => {
+      z.rang = i + 1;
+      if (!i) return;
+      if (imIstTraining(modus)) { if (z.b !== null && erster.b !== null) z.abstand = '+' + ((z.b - erster.b) / 1000).toFixed(3); }
+      else if (z.n < erster.n) z.abstand = '+' + (erster.n - z.n) + ' ' + t('Rd.');
+      else if (z.z !== null && erster.z !== null) z.abstand = '+' + ((z.z - erster.z) / 1000).toFixed(3);
+    });
+    return gleich.concat(andere);
+  }
+  // Das erste fremde Gelb im Raum (aktiver Spieler, laufendes Rennen): { feld, name } oder null.
+  function imGelbAusRaum(raum, meinPid, nr) {
+    for (const p of ((raum && raum.spieler) || [])) {
+      if (!p || p.pid === meinPid || !imAktiv(p)) continue;
+      const s = imStandVon(p, nr);
+      if (s && s.g) return { feld: String(s.g), name: String(p.name || '') };
+    }
+    return null;
+  }
+  // Das eigene Gelb fuer den Stand: automatisch (autoGelbMpFeld, wie im WLAN) oder von Hand (Rennleitung).
+  // Ein uebernommenes fremdes Gelb wird nie weitergemeldet (autoGelb.phase 'gelb' mit leerer Liste -> '').
+  function imGelbFeld() {
+    const auto = typeof autoGelbMpFeld === 'function' ? autoGelbMpFeld() : '';
+    if (auto) return auto;
+    const vonHand = typeof flagState !== 'undefined' && flagState === 'yellow'
+      && typeof autoGelb !== 'undefined' && autoGelb.phase === 'aus'
+      && typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'finishing');
+    return vonHand ? '0|||' + String(im.name || '').replace(/\|/g, ' ').slice(0, 30) : '';
+  }
+  function imGelbAktiv() { return im.an && !!im.rennen; }
+
+  // ---- Geist: Proben, Zwischenwerte, Anzeige -----------------------------------------------------------------------
+  // Eine Probe ist [t (Server-Uhr), v, q]: v ist der Ort auf der Runde (virtuell: Anteil 0..1, echt: Teil + Anteil im Teil,
+  // Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt (stetig ueber den
+  // Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 1500, verzugZiel: 1500, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false }; }
+  function imGeistProbe(g, tz, v, q, periode) {
+    if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
+    if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; }
+    const P = g.periode, l = g.proben[g.proben.length - 1];
+    if (l && tz <= l.t) return false;   // doppelt oder veraltet
+    let wert = ((v % P) + P) % P;
+    if (l) {
+      let d = wert - (((l.v % P) + P) % P);
+      d -= Math.round(d / P) * P;          // kuerzester Weg ueber die Ziellinie
+      wert = l.v + d;
+    }
+    g.proben.push({ t: tz, v: wert, q: Number.isFinite(q) ? q : 0 });
+    if (g.proben.length > 16) g.proben.shift();
+    return true;
+  }
+  // Wert zur Zeit t: zwischen zwei Proben linear, danach hoechstens 1,5 s mit dem letzten Tempo weiter, davor die erste.
+  function imGeistWert(g, t) {
+    const P = g.proben;
+    if (!P.length) return null;
+    if (t <= P[0].t) return { v: P[0].v, q: P[0].q };
+    for (let i = 1; i < P.length; i++) {
+      if (t <= P[i].t) {
+        const a = P[i - 1], b = P[i], f = (t - a.t) / Math.max(1, b.t - a.t);
+        return { v: a.v + (b.v - a.v) * f, q: a.q + (b.q - a.q) * f };
+      }
+    }
+    const b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
+    const tempo = a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) : 0;
+    return { v: b.v + tempo * Math.min(1500, t - b.t), q: b.q };
+  }
+  // Verzug aus den gemessenen Verspaetungen: so viel, dass meist schon die naechste Probe da ist (600 ms bis 4,5 s).
+  function imGeistLag(g, lag) {
+    if (!Number.isFinite(lag)) return;
+    g.lags.push(Math.max(0, lag));
+    if (g.lags.length > 8) g.lags.shift();
+    g.verzugZiel = Math.max(600, Math.min(4500, Math.max.apply(null, g.lags) + 250));
+  }
+  // Ein Bildschritt der Anzeige: Verzug langsam nachziehen (hoechstens 0,25 s je s), Anzeige weich hinterher.
+  function imGeistSchritt(g, tServer, dt) {
+    const d = Math.max(0, Math.min(0.25, dt || 0));
+    g.verzug += Math.max(-250 * d, Math.min(250 * d, g.verzugZiel - g.verzug));
+    const ziel = imGeistWert(g, tServer - g.verzug);
+    if (!ziel) return null;
+    if (!g.anz || Math.abs(ziel.v - g.anz.v) > g.periode * 0.25) g.anz = { v: ziel.v, q: ziel.q };
+    else {
+      const a = 1 - Math.exp(-d / IM_GEIST_GLAETTEN_S);
+      g.anz.v += (ziel.v - g.anz.v) * a;
+      g.anz.q += (ziel.q - g.anz.q) * a;
+    }
+    return g.anz;
+  }
+
+  // ---- Strecke, Ort auf der Strecke ------------------------------------------------------------------------------
+  let imStreckeMerk = null;
+  function imStrecke() {
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    if (!tiles || tiles.length < 3) return { c: '', sk: '', n: 0 };
+    if (imStreckeMerk && imStreckeMerk.tiles === tiles && imStreckeMerk.n === tiles.length) return imStreckeMerk.w;
+    let c = '', sk = '';
+    try { c = trackToCode(tiles); } catch (e) { c = ''; }
+    try { sk = typeof skSchluessel === 'function' ? skSchluessel(tiles) : c; } catch (e) { sk = c; }
+    const w = { c: String(c).slice(0, 160), sk: String(sk).slice(0, 120), n: tiles.length };
+    imStreckeMerk = { tiles, n: tiles.length, w };
+    return w;
+  }
+  // Bogenlaenge der Mittellinie und je Teil der erste Punkt (VF.pts[i].tile), gemerkt je Punktliste.
+  let imBogenMerk = null;
+  function imBogen(pts) {
+    if (imBogenMerk && imBogenMerk.pts === pts) return imBogenMerk;
+    const n = pts.length, bogen = [0];
+    for (let i = 1; i <= n; i++) { const a = pts[i - 1], b = pts[i % n]; bogen[i] = bogen[i - 1] + Math.hypot(b.x - a.x, b.y - a.y); }
+    const teilS = [];
+    for (let i = 0; i < n; i++) { const k = pts[i].tile; if (k >= 0 && teilS[k] === undefined) teilS[k] = bogen[i]; }
+    imBogenMerk = { pts, bogen, runde: bogen[n], teilS };
+    return imBogenMerk;
+  }
+  // Eigener Ort in der virtuellen Fahrt: Anteil der Runde und Querlage.
+  function imVfOrt() {
+    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.nrm || VF.hubschrauber) return null;
+    const P = VF.pts, N = VF.nrm, n = P.length, i = VF.idx || 0;
+    if (!P[i] || !N[i]) return null;
+    const B = imBogen(P), a = P[i], b = P[(i + 1) % n];
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    const laengs = Math.max(-L, Math.min(L, ((VF.x - a.x) * dx + (VF.y - a.y) * dy) / L));
+    const s = B.bogen[i] + laengs;
+    return { v: (((s / B.runde) % 1) + 1) % 1, q: (VF.x - a.x) * N[i].x + (VF.y - a.y) * N[i].y };
+  }
+  // Ort des eigenen echten Autos: Teil + Anteil (trackCarMarks, wie die Karte und der Info-Screen).
+  function imEchtOrt() {
+    const m = typeof trackCarMarks === 'function' ? trackCarMarks().find((x) => x && x.rolle === 'player' && x.index !== null && x.index !== undefined) : null;
+    return m ? { v: m.index + Math.max(0, Math.min(0.999, m.phase || 0)), q: 0 } : null;
+  }
+  // Ort eines Geists in der eigenen virtuellen Welt: Bogenlaenge -> Punkt, Querlage entlang der Normalen, Richtung aus
+  // der Linie 1,5 Einheiten davor und dahinter (wie die NPCs).
+  function imPfadPunkt(B, pts, nrm, s) {
+    const n = pts.length;
+    s = ((s % B.runde) + B.runde) % B.runde;
+    let lo = 0, hi = n - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (B.bogen[m] <= s) lo = m; else hi = m - 1; }
+    const j = lo, f = Math.max(0, Math.min(1, (s - B.bogen[j]) / Math.max(1e-9, B.bogen[j + 1] - B.bogen[j])));
+    const a = pts[j], b = pts[(j + 1) % n], na = nrm[j], nb = nrm[(j + 1) % n];
+    return { j, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, nx: na.x + (nb.x - na.x) * f, ny: na.y + (nb.y - na.y) * f };
+  }
+  function imGeistLage(g, anz) {
+    if (typeof VF === 'undefined' || !VF.pts || !VF.nrm || !anz) return null;
+    const B = imBogen(VF.pts);
+    let s;
+    if (g.echt) {
+      const N = g.periode, w = ((anz.v % N) + N) % N, k = Math.floor(w), f = w - k;
+      const s0 = B.teilS[k], s1 = B.teilS[(k + 1) % N];
+      if (s0 === undefined || s1 === undefined) return null;
+      s = s0 + (((s1 - s0) % B.runde) + B.runde) % B.runde * f;
+    } else s = (((anz.v % 1) + 1) % 1) * B.runde;
+    const p = imPfadPunkt(B, VF.pts, VF.nrm, s);
+    const a = imPfadPunkt(B, VF.pts, VF.nrm, s - 1.5), b = imPfadPunkt(B, VF.pts, VF.nrm, s + 1.5);
+    const q = g.echt ? 0 : anz.q;
+    return { x: p.x + p.nx * q, y: p.y + p.ny * q, h: Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI, s };
+  }
+
+  // ---- Zustimmung und Name -----------------------------------------------------------------------------------------
+  function imZugestimmt() { try { return localStorage.getItem(IM_JA_STORE) === '1'; } catch (e) { return false; } }
+  function imNameLesen() { try { return String((chOnline().fahrer || '')).trim().slice(0, 16); } catch (e) { return ''; } }
+  function imNameSetzen(n) {
+    n = String(n || '').trim().slice(0, 16);
+    if (!n) return;
+    if (typeof skNameSetzen === 'function') skNameSetzen(n);
+    else { const o = chOnline(); o.fahrer = n; chSchreiben(CH_ONLINE_STORE, o); }
+  }
+  // Einmal vor der ersten Nutzung (wie die Frage nach den Online-Zeiten): was gesendet wird und wie lange es bleibt.
+  // Fehlt der Name, steht das Namensfeld gleich mit im Dialog.
+  function imZustimmungText() {
+    return t('Internet Multiplayer sendet über den Server der Online-Zeiten (Google Apps Script): deinen Namen, den Raumcode, den Streckencode, dein Auto, deine Rundenzeiten und in der virtuellen Fahrt deine Position auf der Strecke.')
+      + '\n' + t('Die Daten liegen nur vorübergehend auf dem Server und sind nach dem Rennen, spätestens nach 1 Stunde, gelöscht.')
+      + '\n' + t('Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.');
+  }
+  function imVorbereiten(weiter) {
+    const name = imNameLesen();
+    const eingabe = name ? null : { label: t('Mein Name'), wert: '' };
+    const nameAusDialog = () => { const feld = $('k-frage-eingabe-feld'); return ((feld ? feld.value : '') || (typeof kFrageWert !== 'undefined' ? kFrageWert : '') || '').trim(); };
+    if (imZugestimmt() && name) { weiter(); return; }
+    if (imZugestimmt()) {
+      konsoleFrage(t('Internet Multiplayer'), t('Unter welchem Namen sehen dich die anderen?'),
+        [[t('Weiter'), () => { const n = nameAusDialog(); if (!n) { imStatus(t('Ohne Namen geht es nicht.'), true); return; } imNameSetzen(n); weiter(); }],
+         [t('Abbrechen'), null]], true, null, eingabe);
+      return;
+    }
+    konsoleFrage(t('Internet Multiplayer'), imZustimmungText(),
+      [[t('Einverstanden'), () => {
+         if (!name) { const n = nameAusDialog(); if (!n) { imStatus(t('Ohne Namen geht es nicht.'), true); return; } imNameSetzen(n); }
+         try { localStorage.setItem(IM_JA_STORE, '1'); } catch (e) { /* dann wird beim naechsten Mal wieder gefragt */ }
+         weiter();
+       }],
+       [t('Abbrechen'), null]], true, null, eingabe);
+  }
+
+  // ---- Server ----------------------------------------------------------------------------------------------------
+  function imUrl() { try { return chOnline().url || CH_STANDARD_URL; } catch (e) { return CH_STANDARD_URL; } }
+  async function imPost(d) {
+    const t0 = Date.now();
+    // text/plain ohne JSON-Kopf: kein CORS-Vorabruf (wie chEintragSenden).
+    const r = await fetch(imUrl(), { method: 'POST', body: JSON.stringify(Object.assign({ art: 'raum' }, d)), cache: 'no-store' });
+    const t1 = Date.now();
+    const j = await r.json();
+    if (j && Number.isFinite(j.zeit)) imUhrProbe(t0, t1, j.zeit);
+    // Ein altes Skript ohne Block RAUM antwortet mit der Pruefung der Challenge-Zeiten.
+    if (j && !j.ok && j.fehler === 'unbekannte Challenge') throw Object.assign(new Error(t('Der Server kennt Internet Multiplayer noch nicht (Apps Script neu bereitstellen).')), { endgueltig: true });
+    return j;
+  }
+  function imInfo() {
+    const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    const st = imStrecke();
+    const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '' };
+    try {
+      if (virt && typeof vfAutoWahl === 'function') { o.a = vfAutoWahl(); o.l = vfLack() || ''; o.lv = vfLivree(o.a) || ''; }
+      else if (typeof playerCar !== 'undefined' && playerCar) o.a = String(carModellWert(playerCar.modellId) || '').slice(0, 24);
+    } catch (e) { /* ohne Auto */ }
+    return o;
+  }
+  function imSpeichern() {
+    try {
+      if (!im.an) localStorage.removeItem(IM_RAUM_STORE);
+      else localStorage.setItem(IM_RAUM_STORE, JSON.stringify({ code: im.code, pid: im.pid, tok: im.tok, at: Date.now() }));
+    } catch (e) { /* privat */ }
+  }
+  function imGemerkt() { try { return JSON.parse(localStorage.getItem(IM_RAUM_STORE) || 'null'); } catch (e) { return null; } }
+  function imStatus(text, schlecht) {
+    im.status = text;
+    const el = $('im-status');
+    if (el) { el.textContent = text; el.style.color = schlecht ? 'var(--bad)' : ''; }
+  }
+  function imBeitretenFertig(j) {
+    im.an = true; im.code = j.code; im.pid = j.pid; im.tok = j.tok; im.name = imNameLesen();
+    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {};
+    imSpeichern();
+    if (j.raum) imRaumAufnehmen(j.raum);
+    imTaktPlanen(200);
+  }
+  async function imErstellen() {
+    if (im.an) { imStatus(t('Du bist schon in einem Raum.')); return; }
+    imVorbereiten(async () => {
+      imStatus(t('Raum wird erstellt …'));
+      try {
+        const j = await imPost({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12), name: imNameLesen(), info: imInfo(), plan: imPlanBauen() });
+        if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+        imBeitretenFertig(j);
+        imStatus(t('Raum erstellt. Sag den anderen den Code.'));
+      } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
+    });
+  }
+  async function imBeitreten(roh) {
+    const code = imCodeNorm(roh !== undefined ? roh : ($('im-code-feld') || { value: '' }).value);
+    if (!code) { imStatus(t('Der Raumcode hat 5 Zeichen (Buchstaben und Ziffern).'), true); return; }
+    if (im.an) { imStatus(t('Du bist schon in einem Raum.')); return; }
+    imVorbereiten(async () => {
+      imStatus(t('Trete bei …'));
+      try {
+        // Derselbe Raum wie zuletzt (Funkloch, neu geladen): mit der alten Kennung weiter, nicht als neuer Spieler.
+        const alt = imGemerkt();
+        if (alt && alt.code === code && alt.pid && alt.tok) {
+          const w = await imPost({ a: 'zug', code, pid: alt.pid, tok: alt.tok, info: imInfo() });
+          if (w && w.ok) { imBeitretenFertig({ code, pid: alt.pid, tok: alt.tok, raum: w.raum }); imStatus(t('Wieder im Raum.')); return; }
+        }
+        const j = await imPost({ a: 'bei', k: 'n' + Math.random().toString(36).slice(2, 12), code, name: imNameLesen(), info: imInfo() });
+        if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+        imBeitretenFertig(j);
+        imStatus(t('Im Raum. Der Host startet das Rennen.'));
+      } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
+    });
+  }
+  function imZuruecksetzen(text) {
+    im.an = false; im.raum = null; im.rennen = null; im.geister = {}; im.posPuffer = [];
+    if (im.timer) { clearTimeout(im.timer); im.timer = null; }
+    imPosTakt();
+    if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
+    imSpeichern();
+    imZeichnen();
+    if (text) imStatus(text);
+  }
+  async function imVerlassen() {
+    if (!im.an) return;
+    const d = { a: 'weg', code: im.code, pid: im.pid, tok: im.tok };
+    imZuruecksetzen(t('Raum verlassen.'));
+    try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
+  }
+  // Rennplan: derselbe wie "Rennen fuer alle" im WLAN (mpPlanBauen: Modus, Laenge, Wetter, Wind, Zufallsevents,
+  // automatische Gelbe Flagge, Preset). Wetterplan, Wind und Zufallsevents gehen als ein Textfeld x mit (hoechstens
+  // 1500 Zeichen; zu gross: erst ohne Zufallsevents, dann ohne Wetterplan).
+  function imPlanBauen() {
+    let p;
+    try { p = mpPlanBauen(); } catch (e) { p = { modus: typeof raceMode !== 'undefined' ? raceMode : 'laps', limit: typeof raceLimit !== 'undefined' ? raceLimit : 5 }; }
+    const x = { wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
+    let xs = JSON.stringify(x);
+    if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
+    if (xs.length > 1500) { delete x.wetterPlan; xs = JSON.stringify(x); }
+    return { modus: p.modus, limit: p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
+             tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
+  }
+  function imPlanAuspacken(plan) {
+    const p = Object.assign({}, plan || {});
+    try { if (p.x) Object.assign(p, JSON.parse(p.x)); } catch (e) { /* ohne Wetterplan */ }
+    delete p.x;
+    return p;
+  }
+  function imIstHost() { return im.an && im.raum && im.raum.host === im.pid; }
+  async function imStartFuerAlle() {
+    if (!imIstHost()) { imStatus(t('Nur der Host startet das Rennen.'), true); return; }
+    try {
+      const j = await imPost({ a: 'start', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() });
+      if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+      imRaumAufnehmen(j.raum);
+      imTaktPlanen(500);
+    } catch (e) { imStatus(t('Start für alle fehlgeschlagen') + ': ' + (e.message || e), true); }
+  }
+  async function imEndeFuerAlle() {
+    if (!imIstHost()) { imStatus(t('Nur der Host beendet das Rennen.'), true); return; }
+    try {
+      const j = await imPost({ a: 'ende', code: im.code, pid: im.pid, tok: im.tok });
+      if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+      if (j.raum) { im.endeNr = j.raum.endeNr; imRaumAufnehmen(j.raum); }
+      if (typeof kRennenLaeuft === 'function' && kRennenLaeuft()) requestRaceStop();
+      showHudToast(t('Rennen für alle beendet'));
+    } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
+  }
+  // Der Host aendert Modus oder Laenge: der Plan in der Lobby zieht nach (gebuendelt, 800 ms).
+  function imPlanGeaendert() {
+    if (!imIstHost() || (im.raum && im.raum.phase === 'rennen' && im.rennen)) return;
+    clearTimeout(im.planTimer);
+    im.planTimer = setTimeout(() => {
+      imPost({ a: 'plan', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() })
+        .then((j) => { if (j && j.ok && j.raum) imRaumAufnehmen(j.raum); }).catch(() => { /* naechster Abruf */ });
+    }, 800);
+  }
+
+  // ---- Takt --------------------------------------------------------------------------------------------------------
+  function imImRennen() { return typeof raceState !== 'undefined' && ['countdown', 'racing', 'finishing'].indexOf(raceState) >= 0; }
+  function imTaktPlanen(ms) {
+    if (im.timer) clearTimeout(im.timer);
+    im.timer = im.an ? setTimeout(imTakt, Math.max(0, ms)) : null;
+  }
+  function imTaktMs() {
+    if (im.fehler) return Math.min(IM_POLL_FEHLER_MAX_MS, IM_POLL_RENNEN_MS * Math.pow(2, Math.min(4, im.fehler)));
+    if (imImRennen() || (im.rennen && Date.now() < im.rennen.lokal + 2000)) return IM_POLL_RENNEN_MS;
+    if (document.hidden) return IM_POLL_VERSTECKT_MS;
+    return IM_POLL_LOBBY_MS;
+  }
+  // Der eigene Stand fuer das laufende Rennen (dieselben Zahlen wie im WLAN, mpEigenerStand).
+  function imStandJetzt() {
+    if (!im.rennen) return null;
+    let e = null;
+    try { e = mpEigenerStand(); } catch (x) { e = null; }
+    const p = im.posPuffer.splice(0, im.posPuffer.length);
+    return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
+             l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: e && e.beste ? Math.round(e.beste * 1000) : null,
+             f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
+             pt: im.rennen.pt || 'v', p };
+  }
+  async function imTakt() {
+    im.timer = null;
+    if (!im.an || im.laeuft) { imTaktPlanen(imTaktMs()); return; }
+    im.laeuft = true;
+    try {
+      const s = imStandJetzt();
+      const j = await imPost({ a: 'zug', code: im.code, pid: im.pid, tok: im.tok, s: s || undefined });
+      if (j && j.ok) { im.fehler = 0; im.zuletztOk = Date.now(); imRaumAufnehmen(j.raum); }
+      else if (j && j.weg) { imZuruecksetzen(t('Der Raum ist geschlossen oder abgelaufen.')); return; }
+      else if (j && j.fehler === 'zu schnell') { /* einfach naechster Takt */ }
+      else throw new Error(t((j && j.fehler) || 'abgelehnt'));
+    } catch (e) {
+      im.fehler++;
+      imStatus(t('Keine Verbindung zum Server, versuche weiter …') + (e && e.endgueltig ? ' (' + e.message + ')' : ''), true);
+    } finally {
+      im.laeuft = false;
+      if (im.an) imTaktPlanen(imTaktMs());
+    }
+  }
+  // Positionsproben im Rennen: alle 333 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
+  function imPosProbe() {
+    if (!im.an || !im.rennen || !imImRennen()) return;
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    const o = virt ? imVfOrt() : imEchtOrt();
+    if (!o) return;
+    im.rennen.pt = virt ? 'v' : 'r';
+    im.posPuffer.push([Math.round(imServerJetzt()), Math.round(o.v * 10000) / 10000, Math.round(o.q * 100) / 100]);
+    if (im.posPuffer.length > 4) im.posPuffer.shift();
+  }
+  function imPosTakt() {
+    const soll = im.an && !!im.rennen;
+    if (soll && !im.posTimer) im.posTimer = setInterval(imPosProbe, IM_PROBE_MS);
+    if (!soll && im.posTimer) { clearInterval(im.posTimer); im.posTimer = null; }
+  }
+
+  // ---- Raumstand verarbeiten ---------------------------------------------------------------------------------------
+  function imRaumAufnehmen(raum) {
+    if (!raum) return;
+    const vorher = im.raum;
+    im.raum = raum;
+    if (im.endeNr < 0) im.endeNr = raum.endeNr || 0;
+    // Hostwechsel melden.
+    if (im.host && raum.host !== im.host && raum.host === im.pid) showHudToast(t('Du bist jetzt Host des Raums.'));
+    im.host = raum.host;
+    if (vorher && vorher.spieler) {
+      const neu = (raum.spieler || []).filter((p) => !vorher.spieler.some((q) => q.pid === p.pid));
+      neu.forEach((p) => { if (p.pid !== im.pid) showHudToast(t('Neu im Raum') + ': ' + p.name); });
+    }
+    imStartPruefen(raum);
+    imEndePruefen(raum);
+    imZielPruefen(raum);
+    imGelbPruefen(raum);
+    imGeisterAktualisieren(raum);
+    imZeichnen();
+  }
+  function imStartPruefen(raum) {
+    const st = raum.start;
+    if (!st || raum.phase !== 'rennen' || !(st.nr > im.rennenNr)) return false;
+    const lokal = st.at - im.offset;
+    im.rennenNr = st.nr;
+    if (lokal < Date.now() + 1500) {
+      showHudToast(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
+      return false;
+    }
+    im.rennen = { nr: st.nr, at: st.at, lokal, pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r', gestartet: false };
+    im.posPuffer = [];
+    const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal);
+    if (ok === false) { im.rennen = null; return false; }
+    im.rennen.gestartet = true;
+    imPosTakt();
+    return true;
+  }
+  // Wie mpRennenUebernehmen (97-sessions.js), aber auch fuer die virtuelle Fahrt: die startet hier, wenn sie noch nicht
+  // laeuft (wie konsoleLosfahren, extern 'rennen'), und die Rennseite wird dann nicht gezeigt.
+  function imRennenUebernehmen(plan, lokal) {
+    if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
+    if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
+    chSetzen('race-mode', plan.modus);
+    chSetzen('race-limit', plan.limit);
+    if (plan.wx) chSetzen('race-wx-start', plan.wx);
+    chSetzen('race-wx-change', !!plan.wxChange);
+    chSetzen('race-flying', !!plan.fliegend);
+    chSetzen('race-pit-required', String(plan.pit || 0));
+    if (plan.tank) chSetzen('race-fuel-start', plan.tank);
+    if (plan.autoGelb) chSetzen('race-auto-gelb', plan.autoGelb);
+    if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
+    const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    if (virt && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())) {
+      if (!currentTrackTiles || currentTrackTiles.length < 4) { showHudToast(t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.')); return false; }
+      if (!virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return false;
+    }
+    if (!virt) showTab('race');
+    startRaceCountdown(lokal, plan);
+    showHudToast(t('Rennen für alle: Ampel kommt gleich'));
+    log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
+    return true;
+  }
+  // Feinabgleich im Vorlauf: jede Antwort schaerft den Uhrversatz; die Ampel rueckt nach, solange keine Lampe brennt.
+  function imFeinabgleich() {
+    const r = im.rennen;
+    if (!r || typeof raceState === 'undefined' || raceState !== 'countdown') return;
+    const neu = r.at - im.offset, delta = neu - r.lokal;
+    if (Math.abs(delta) >= 25 && typeof ampelVerschieben === 'function' && ampelVerschieben(delta)) {
+      log('Internet Multiplayer: Ampel um ' + Math.round(delta) + ' ms nachgestellt (Uhrabgleich).', 'info');
+      r.lokal = neu;
+    }
+  }
+  function imEndePruefen(raum) {
+    imFeinabgleich();
+    const n = raum.endeNr || 0;
+    if (n <= im.endeNr) return;
+    im.endeNr = n;
+    if (raum.host === im.pid) return;
+    if (typeof kRennenLaeuft === 'function' && kRennenLaeuft()) { requestRaceStop(); showHudToast(t('Rennen für alle beendet')); }
+  }
+  // Rennende fuer alle (wie mpZielPruefen): im Rundenrennen hat ein anderer das Ziel -> hier letzte Runde.
+  function imZielPruefen(raum) {
+    if (!im.rennen || typeof raceState === 'undefined' || raceState !== 'racing' || raceMode !== 'laps') return;
+    const fertig = (raum.spieler || []).find((p) => p.pid !== im.pid && imAktiv(p) && (imStandVon(p, im.rennen.nr) || {}).n >= raceLimit);
+    if (!fertig) return;
+    raceState = 'finishing';
+    if ($('race-status')) $('race-status').textContent = t('Ein Mitspieler ist im Ziel, laufende Runde zählt noch');
+    showHudToast(t('Letzte Runde') + ' · ' + (fertig.name || ''));
+  }
+  // Fremdes Gelb: auf der echten Bahn ueber denselben Weg wie im WLAN (autoGelb.fremd -> autoGelbTick setzt Gelb und
+  // spaeter die Anfahrt-Ampel). In der virtuellen Fahrt nur anzeigen.
+  function imGelbPruefen(raum) {
+    if (!im.rennen) return;
+    const g = imGelbAusRaum(raum, im.pid, im.rennen.nr);
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    if (!virt && typeof autoGelb !== 'undefined' && autoGelb) {
+      autoGelb.fremd = g ? g.feld : '';
+      autoGelb.fremdName = g ? (g.feld.split('|')[3] || g.name) + (g.name && g.feld.split('|')[3] !== g.name ? ' (' + g.name + ')' : '') : '';
+    }
+    const schl = g ? g.feld + '|' + g.name : '';
+    if (schl && schl !== im.gelbToast && virt) showHudToast(t('GELBE FLAGGE') + ': ' + (g.feld.split('|')[3] || g.name));
+    im.gelbToast = schl;
+  }
+  // Geister: andere Spieler auf GENAU derselben Strecke (Code), mit Proben aus dem laufenden Rennen.
+  function imGeisterAktualisieren(raum) {
+    const meins = imStrecke();
+    const da = {};
+    const jetzt = imServerJetzt();
+    for (const p of (raum.spieler || [])) {
+      if (!im.rennen || p.pid === im.pid) continue;
+      const s = imStandVon(p, im.rennen.nr), info = p.info || {};
+      if (!s || !s.p || !s.p.length || !meins.c || info.c !== meins.c) continue;
+      const g = im.geister[p.pid] || (im.geister[p.pid] = imGeistNeu(p.pid));
+      da[p.pid] = true;
+      g.echt = s.pt === 'r';
+      g.name = p.name;
+      g.auto = info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r';
+      g.lack = info.m === 'v' ? (info.l || '') : '';
+      g.livree = info.m === 'v' && typeof VF_LIVREES !== 'undefined' && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
+      const periode = g.echt ? Math.max(1, meins.n) : 1;
+      let neu = false;
+      for (const q of s.p) if (imGeistProbe(g, q[0], q[1], q[2], periode)) neu = true;
+      if (neu) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+    }
+    Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
+  }
+
+  // ---- Geister zeichnen (aus vfModellMalen, 60d-virtuell.js) --------------------------------------------------------
+  const imModelle = {};
+  function imModell(gl, auto) {
+    const pfad = VF_MODELL_PFADE[auto] || VF_MODELL_PFADE.v5r;
+    let e = imModelle[auto];
+    if (e && e.gl !== gl) { delete imModelle[auto]; e = null; }
+    if (!e) {
+      e = imModelle[auto] = { gl, M: null };
+      vfModellDaten(pfad).then((d) => { if (VF.gl === gl && imModelle[auto] === e) e.M = vfModellBauen(gl, d, pfad); })
+        .catch(() => { e.fehl = true; });
+    }
+    return e.M;
+  }
+  let imMalenZuletzt = 0;
+  function imGeisterMalen(gl, pv, blick, auge) {
+    if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
+    const pids = Object.keys(im.geister);
+    if (!pids.length) return;
+    const jetzt = performance.now(), dt = imMalenZuletzt ? (jetzt - imMalenZuletzt) / 1000 : 0;
+    imMalenZuletzt = jetzt;
+    const tS = imServerJetzt();
+    for (const pid of pids) {
+      const g = im.geister[pid];
+      const anz = imGeistSchritt(g, tS, dt);
+      const o = imGeistLage(g, anz);
+      if (!o) continue;
+      const M = imModell(gl, g.auto);
+      if (!M) continue;
+      g.raddreh = ((g.raddreh || 0) + Math.abs(o.s - (g.sAlt === undefined ? o.s : g.sAlt)) / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
+      g.sAlt = o.s;
+      M.livreeFest = g.livree;
+      const malen = () => vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
+        false, false, 1, 0, auge, g.lack || undefined);
+      vfGeistA = IM_GEIST_ALPHA;
+      try {
+        // Wie der eigene Geist (vfGeistMalen): erst nur Tiefe, dann Farbe mit Tiefe <= gleich. In Performance ein Durchgang.
+        if (VF.grafik) { gl.colorMask(false, false, false, false); malen(); gl.colorMask(true, true, true, true); }
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false); gl.depthFunc(gl.LEQUAL);
+        malen();
+      } finally {
+        vfGeistA = 0; delete M.livreeFest;
+        gl.colorMask(true, true, true, true); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
+      }
+    }
+  }
+
+  // ---- Rennen-Taste im Raum ---------------------------------------------------------------------------------------
+  // Aus toggleRace (70-race.js): im Raum mit anderen fragen. Der Host startet fuer alle oder nur fuer sich, die anderen
+  // nur fuer sich (das gemeinsame Rennen startet der Host).
+  function imRennenFrage() {
+    if (!im.an || im.frageUmgehen || !im.raum) return false;
+    const andere = (im.raum.spieler || []).filter((p) => p.pid !== im.pid && imAktiv(p));
+    if (!andere.length) return false;
+    const nurIch = [t('Nur ich'), () => { im.frageUmgehen = true; try { toggleRace(); } finally { im.frageUmgehen = false; } }];
+    if (imIstHost()) {
+      konsoleFrage(t('Internet Multiplayer'), t('Für alle im Raum starten (gemeinsame Ampel) oder nur für dich?'),
+        [[t('Für alle'), () => imStartFuerAlle()], nurIch, [t('Abbrechen'), null]], true);
+    } else {
+      konsoleFrage(t('Internet Multiplayer'), t('Das gemeinsame Rennen startet der Host des Raums.'), [nurIch, [t('Abbrechen'), null]], true);
+    }
+    return true;
+  }
+
+  // ---- Anzeige: Lobby (Unterseite) und Rangliste im Rennen ---------------------------------------------------------
+  const IM_SYMBOL = { v: '🖥', r: '🏎' };
+  function imPlanText(plan) {
+    if (!plan) return '';
+    const sel = $('race-mode');
+    const opt = sel ? [...sel.options].find((o) => o.value === plan.modus) : null;
+    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit;
+  }
+  function imZeichnen() {
+    const aussen = $('im-aussen'), innen = $('im-innen');
+    if (aussen) aussen.hidden = im.an;
+    if (innen) innen.hidden = !im.an;
+    const raum = im.raum;
+    if (im.an && raum) {
+      if ($('im-code')) $('im-code').textContent = im.code;
+      if ($('im-plan')) $('im-plan').textContent = t('Rennen') + ': ' + imPlanText(raum.plan) + (raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      const meins = imStrecke();
+      const rows = (raum.spieler || []).map((p) => {
+        const info = p.info || {};
+        const strecke = !info.sk ? '–' : (meins.sk && info.sk === meins.sk ? t('gleiche Strecke') : t('andere Strecke'));
+        const auto = info.m === 'v' && typeof vfAutoName === 'function' && info.a ? vfAutoName(info.a) : (info.a || '–');
+        return '<tr class="' + (imAktiv(p) ? '' : 'im-blass') + (p.pid === im.pid ? ' im-ich' : '') + '"><td>' + (p.pid === raum.host ? '★' : '') + '</td>'
+          + '<td>' + imEsc(p.name) + '</td><td title="' + imEsc(info.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[info.m === 'v' ? 'v' : 'r'] + '</td>'
+          + '<td>' + imEsc(auto) + '</td><td>' + imEsc(strecke) + '</td></tr>';
+      });
+      if ($('im-lobby')) $('im-lobby').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted">–</td></tr>';
+      const host = imIstHost();
+      if ($('im-start')) $('im-start').hidden = !host;
+      if ($('im-ende')) $('im-ende').hidden = !host;
+      if (im.zuletztOk && !im.fehler) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
+    }
+    imStandZeichnen();
+  }
+  function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
+  function imStandZeichnen() {
+    const el = $('im-stand');
+    if (!el) return;
+    const zeigen = im.an && !!im.rennen && !!im.raum && (imImRennen() || raceState === 'finished');
+    el.hidden = !zeigen;
+    if (!zeigen) return;
+    const plan = im.raum.plan || {};
+    const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+    el.innerHTML = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
+      + z.map((r) => '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
+        + '<td class="im-n">' + imEsc(r.name) + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : '') + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
+        + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>').join('')
+      + '</table>';
+  }
+
+  // ---- Seite und Knoepfe ----------------------------------------------------------------------------------------
+  (function imEinrichten() {
+    const stil = document.createElement('style');
+    stil.textContent = `
+    #im-stand { position: fixed; z-index: 450; top: max(52px, env(safe-area-inset-top)); right: 8px; max-width: min(430px, 70vw);
+      background: rgba(11, 12, 16, .72); color: #fff; font: 11px/1.35 system-ui, sans-serif; padding: 4px 6px; border-radius: 6px;
+      pointer-events: none; }
+    #im-stand table { border-collapse: collapse; width: 100%; }
+    #im-stand td { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #im-stand td.im-n { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: 9px; }
+    #im-stand .im-stand-kopf { font-size: 10px; opacity: .75; letter-spacing: .08em; }
+    #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
+    #im-stand .im-gelb { color: #ffd400; }
+    .im-blass { opacity: .5; }
+    #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; }
+    #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 8px; }
+    #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
+    #sub-mp-inet .im-ich td { font-weight: 700; }`;
+    document.head.appendChild(stil);
+    const stand = document.createElement('div');
+    stand.id = 'im-stand'; stand.hidden = true;
+    stand.setAttribute('data-i18n-skip', '');
+    document.body.appendChild(stand);
+    const kn = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
+    kn('im-neu', () => imErstellen());
+    kn('im-bei', () => imBeitreten());
+    kn('im-weg', () => imVerlassen());
+    kn('im-start', () => imStartFuerAlle());
+    kn('im-ende', () => imEndeFuerAlle());
+    kn('im-code-kopieren', () => { try { navigator.clipboard.writeText(im.code); showHudToast(t('Kopiert')); } catch (e) { /* egal */ } });
+    kn('im-erkl-knopf', (e) => { e.stopPropagation(); if (typeof optInfoOeffnen === 'function') optInfoOeffnen(t('Internet Multiplayer'), $('im-erkl').innerHTML); });
+    const feld = $('im-code-feld');
+    if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
+    ['race-mode', 'race-limit'].forEach((id) => { const el = $(id); if (el) el.addEventListener('change', imPlanGeaendert); });
+    // Neu geladen oder kurz weg: mit der gemerkten Kennung weiter (hoechstens 15 min alt, nur mit Zustimmung).
+    setTimeout(() => {
+      try { if (navigator.webdriver) return; } catch (e) { /* egal */ }
+      const alt = imGemerkt();
+      if (!alt || !alt.code || !imZugestimmt() || Date.now() - (alt.at || 0) > 15 * 60000) return;
+      im.an = true; im.code = alt.code; im.pid = alt.pid; im.tok = alt.tok; im.name = imNameLesen(); im.endeNr = -1;
+      imStatus(t('Wieder im Raum.'));
+      imTaktPlanen(500);
+    }, 4000);
+    imZeichnen();
+  })();
   // ============================== VOREINSTELLUNGEN ==============================
   // presetControls() sucht NUR in #tab-options. Die Karte verspricht "nicht die
   // Rennlaenge, nicht das Wetter, nicht die Strecke", und dieses Versprechen hing einmal
