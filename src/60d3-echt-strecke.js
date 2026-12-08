@@ -8,6 +8,10 @@
   //   quer[i]    tan(Querneigung), + = rechts der Fahrtrichtung hoeher (geschaetzt aus der Kruemmung, OSM kennt keine)
   //   gelaende   grobes Hoehenraster der Umgebung (DEM, Einheiten)
   //   belag      Auslaufzonen als Dreiecke (OSM surface=*): kies, asphalt, beton
+  //              v1.8.95 Hockenheim: dazu Asphalt-Auslaeufe nach dem Luftbild ({art: 'asphalt', quelle: 'satellit'},
+  //              tools/strecken/auslauf_satellit.py). BESTELLT: "In Hockenheim sind neben der Strecke oft Asphaltflächen
+  //              zum Ausrollen (z.B. in der Haarnadelkurve) - bitte entsprechend der Satellitenbilder anpassen."
+  //              Griff und Zeichnung wie jeder Asphalt-Auslauf (Belag 2: voller Griff, keine Abseitsbremse).
   //   mauern     Linienzuege: beton, leitplanke, reifen, zaun, zaunNiedrig (OSM barrier=*, in Zolder geschaetzt)
   // Die Bahn wird wie immer flach gebaut (vfBahnGeometrie, z = 0). Danach hebt ein feines Hoehenraster (VF.gel, Weite
   // 4 Einheiten) jede Ecke an: auf der Bahn die Hoehe der Mittellinie plus Querneigung, daneben eine ebene Schulter, dann

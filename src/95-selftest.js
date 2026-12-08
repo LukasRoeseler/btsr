@@ -37373,6 +37373,42 @@
     } finally { VF.gel = gel0; VF.frei = frei0; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
   });
+  // ---- v1.8.95 BESTELLT: "In Hockenheim sind neben der Strecke oft Asphaltflächen zum Ausrollen (z.B. in der Haarnadelkurve) -
+  // bitte entsprechend der Satellitenbilder anpassen." (tools/strecken/auslauf_satellit.py) ----
+  stAdd('Virtuell v1.8.95: Hockenheim Asphalt-Auslauf nach Luftbild: Haarnadel Asphalt mit vollem Griff, Kiesbett bleibt Kies, kein Asphalt im Kies', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof vfGelaendeBauen !== 'function' || typeof vfAbseitsGriff !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], gel0 = VF.gel, x0 = VF.x, y0 = VF.y;
+    // Probepunkte (Karteneinheiten): hinter dem Scheitel der Haarnadel (Bahnpunkt 1391, 40 bis 45 Einheiten neben der
+    // Mitte) und zwei OSM-Kiesbetten (Parabolika-Ende, Motodrom)
+    const asphalt = [[1394.9, -552.6], [1389.9, -562.6]], kies = [[808.9, -294.6], [-601.1, 560.4]];
+    let n = 0, flaeche = 0;
+    try {
+      const d = await vfFreiLaden('hockenheim'), E = d.echt;
+      if (!E) return { ok: false, mass: 'keine echt-Daten' };
+      const S = E.belag.filter((B) => B.quelle === 'satellit');
+      if (S.length !== 1 || S[0].art !== 'asphalt') f.push('Satelliten-Asphalt fehlt (' + S.length + ')');
+      else {
+        const t = S[0].tri; n = t.length / 6;
+        for (let j = 0; j + 5 < t.length; j += 6) flaeche += Math.abs((t[j + 2] - t[j]) * (t[j + 5] - t[j + 1]) - (t[j + 3] - t[j + 1]) * (t[j + 4] - t[j])) / 2;
+        flaeche /= 1.845 * 1.845;
+        if (!(flaeche > 20000 && flaeche < 80000)) f.push('Flaeche ' + Math.round(flaeche) + ' m2');
+        if (!(n < 6000)) f.push(n + ' Dreiecke (Groesse)');
+      }
+      if (!(E.info && E.info.auslauf)) f.push('Herkunft echt.auslauf fehlt');
+      VF.gel = vfGelaendeBauen(E);
+      const griff = (p) => { VF.x = p[0]; VF.y = p[1]; return vfAbseitsGriff(); };
+      asphalt.forEach((p) => { const b = vfGelBelag(p[0], p[1]); if (b !== 2) f.push('Haarnadel ' + p + ': ' + vfBelagName(b)); else if (griff(p) !== 1) f.push('Haarnadel Griff ' + griff(p)); });
+      kies.forEach((p) => { const b = vfGelBelag(p[0], p[1]); if (b !== 1) f.push('Kiesbett ' + p + ': ' + vfBelagName(b)); else if (griff(p) !== 0.45) f.push('Kies Griff ' + griff(p)); });
+      // kein Satelliten-Asphalt im Kies: jede Zelle, die nur mit Kies Kies ist, bleibt mit allen Belaegen Kies
+      if (S.length) {
+        const nurKies = vfGelaendeBauen(Object.assign({}, E, { belag: E.belag.filter((B) => B.art === 'kies') })), G = VF.gel;
+        let weg = 0, kz = 0;
+        for (let c = 0; c < G.b.length; c++) if (nurKies.b[c] === 1) { kz++; if (G.b[c] !== 1) weg++; }
+        if (weg > kz * 0.002) f.push(weg + ' von ' + kz + ' Kieszellen ueberdeckt');
+      }
+    } catch (e) { f.push('Fehler: ' + String(e && e.stack || e).slice(0, 250)); } finally { VF.gel = gel0; VF.x = x0; VF.y = y0; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Satelliten-Asphalt ' + Math.round(flaeche) + ' m2 in ' + n + ' Dreiecken; Haarnadel Asphalt (Griff 1), Kies bleibt Kies (Griff 0,45)' };
+  });
   stAdd('Virtuell v1.8.70: Hockenheim ohne echte Marken: Santander-Bande und F1-Logo ersetzt, alle Texturen geprueft', async () => {
     if (typeof VF_KMODELLE === 'undefined' || !VF_KMODELLE.hockszene || typeof vfBildPixel !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
     const K = VF_KMODELLE.hockszene, meta = await (await fetch(K.pfad + K.basis + '.json')).json(), f = [];
