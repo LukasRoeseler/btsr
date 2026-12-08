@@ -517,10 +517,18 @@ def main():
             bilder.append(("vorschau_original.webp", None))
         else:
             bilder = [("vorschau.webp", None)]
+        # v1.8.105: NUR_LIVREE=<id> zeichnet nur das Bild dieser Lackierung neu (z. B. nach tools/p992_livree.py drache).
+        nur = os.environ.get("NUR_LIVREE")
+        if nur:
+            bilder = [(l["vorschau"], l["tex"]) for l in liv.get("list", []) if l.get("vorschau") and l["id"] == nur]
+        # v1.8.105: Radteile je Lackierung (list[].radTex, z. B. goldene Felgen) auch im Vorschaubild.
+        rad_je = {l["tex"]: l.get("radTex") or {} for l in liv.get("list", [])}
         for datei, tex in bilder:
             tx = dict(textur)
             if tex:
                 tx[liv["paint"]] = np.asarray(Image.open(os.path.join(p, tex)).convert("RGBA"))
+                for basis, datei_r in rad_je.get(tex, {}).items():
+                    tx[basis] = np.asarray(Image.open(os.path.join(p, datei_r)).convert("RGBA"))
             img = auf_hintergrund(zeichne(meta, verts, daten, tx))
             # v1.8.78: WebP statt PNG (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"),
             # vfVorschauUrl in src/60d-virtuell.js laedt vorschau.webp. Der Hubschrauber (heli) bleibt PNG.

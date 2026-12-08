@@ -726,7 +726,14 @@
     "id": "drache",
     "name": "Rot / Gold",
     "tex": "p992gt3r_livree_drache.jpg",
-    "vorschau": "vorschau_drache.webp"
+    "vorschau": "vorschau_drache.webp",
+    "glanz": 1.8,
+    "radTex": {
+     "p992gt3r_ext_rim.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_0.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_1.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_2.jpg": "p992gt3r_felge_gold.jpg"
+    }
    },
    {
     "id": "gelb",
