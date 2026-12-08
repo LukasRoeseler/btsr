@@ -5654,8 +5654,9 @@
       return fetch(p + M.meta.perf + '.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((bin) => {
         if (!bin || VF.gl !== gl || bin.byteLength < g.indexAb + g.indizes * 2) return;
         if (g.teile.some((t) => !M.tex[t.tex])) return;   // nur mit denselben Texturen
-        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bin, 0, g.ecken * 8), gl.STATIC_DRAW);
-        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bin, g.indexAb, g.indizes), gl.STATIC_DRAW);
+        const ent = vfBinEntpacken(g, bin);   // v1.8.78: auch das kompakte Format k16
+        const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, ent.ecken, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ent.indizes, gl.STATIC_DRAW);
         const teile = g.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
         const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
         M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: auf.filter((t) => !vfIstInnen(t)), radTeile: teile.filter((t) => t.gruppe === 'rad'),
@@ -5673,6 +5674,23 @@
   }
   // Daten einmal je Sitzung und Auto holen (fetch: ueber file:// nicht ladbar, dann bleibt der Kasten).
   let vfModellLaden = {};
+  // v1.8.78 BESTELLT: "the new app is over 100mb big ... Can you not simplify it? Should be less than 50 mb ideally".
+  // Leichte Fassungen koennen im kompakten Format "k16" liegen (tools/bin_kompakt.py: Lage int16, Normale int8, Textur
+  // int16 mit Massstab aus g.quant, 14 statt 32 Byte je Ecke). Hier zurueck in das Float-Format (x y z nx ny nz u v), das
+  // vfModellBauen und die Grafikkarte erwarten. Ohne Merker: float32 wie bisher.
+  function vfBinEntpacken(g, bin) {
+    const indizes = new Uint16Array(bin, g.indexAb, g.indizes);
+    if (g.format !== 'k16') return { ecken: new Float32Array(bin, 0, g.ecken * 8), indizes };
+    const n = g.ecken, q = g.quant, P = new Int16Array(bin, 0, n * 3), N = new Int8Array(bin, n * 6, n * 4), U = new Int16Array(bin, n * 10, n * 2);
+    const E = new Float32Array(n * 8), ps = q.pos, us = q.uv;
+    for (let i = 0; i < n; i++) {
+      const o = i * 8, a = i * 3, b = i * 4, c = i * 2;
+      E[o] = ps[0] + P[a] * ps[3]; E[o + 1] = ps[1] + P[a + 1] * ps[4]; E[o + 2] = ps[2] + P[a + 2] * ps[5];
+      E[o + 3] = N[b] / 127; E[o + 4] = N[b + 1] / 127; E[o + 5] = N[b + 2] / 127;
+      E[o + 6] = us[0] + U[c] * us[2]; E[o + 7] = us[1] + U[c + 1] * us[3];
+    }
+    return { ecken: E, indizes };
+  }
   // v1.6.44 aus gnen54s testversion (296240d, GEMELDET am Android-Tablet: Spider und Bulli "furchtbar zu fahren"): im
   // Grafikmodus Performance die leichte Fassung, die auto.json unter "perf" nennt (auto_perf.json/.bin, Quadrik-Vereinfachung,
   // 0,1-0,2 Mio. statt bis 1,7 Mio. Dreiecke). Sie bringt NUR die Geometrie; alles andere bleibt aus auto.json. Fehlt sie,
@@ -5682,11 +5700,11 @@
     const perf = vfGrafik() === 'perf', schl = pfad + (perf ? '|perf' : '');
     if (!vfModellLaden[schl]) {
       const perfMeta = (meta) => fetch(pfad + meta.perf + '.json').then((r) => (r.ok ? r.json() : null))
-        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod, perfFassung: true }) : null));
+        .then((g) => (g && g.teile ? Object.assign({}, meta, { teile: g.teile, ecken: g.ecken, indizes: g.indizes, indexAb: g.indexAb, lod: g.lod, perfFassung: true, format: g.format, quant: g.quant }) : null));
       const binLaden = (meta, datei) => fetch(pfad + datei + '.bin').then((r) => { if (!r.ok) throw new Error(datei + '.bin ' + r.status); return r.arrayBuffer(); })
         .then((bin) => {
           if (bin.byteLength < meta.indexAb + meta.indizes * 2) throw new Error(datei + '.bin zu kurz');
-          return { meta, ecken: new Float32Array(bin, 0, meta.ecken * 8), indizes: new Uint16Array(bin, meta.indexAb, meta.indizes) };
+          return Object.assign({ meta }, vfBinEntpacken(meta, bin));
         });
       vfModellLaden[schl] = fetch(pfad + 'auto.json').then((r) => { if (!r.ok) throw new Error('auto.json ' + r.status); return r.json(); })
         .then((meta) => {
@@ -10663,7 +10681,9 @@
   }
   // v1.6.56 BESTELLT: "In der Vorschau in der Garage bei virtuell fehlt das Helikopter Modell": eigenes Bild
   // (tools/heli_vorschau.py), die Autos wie bisher aus tools/vorschau_bilder.py.
-  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfModellPfad(id) + 'vorschau.png'; }
+  // v1.8.78 (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"): die Autos als WebP
+  // (tools/bilder_klein.py, tools/vorschau_bilder.py), ein Zehntel der PNG-Groesse; der Hubschrauber bleibt PNG.
+  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfModellPfad(id) + 'vorschau.webp'; }
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
     if (!host || !vor) return;

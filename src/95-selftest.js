@@ -17472,7 +17472,7 @@
       for (const name of ['auto', 'auto_perf']) {
         const meta = await (await fetch('img/autos/p992gt3r/' + name + '.json?st=' + Date.now())).json();
         const bin = await (await fetch('img/autos/p992gt3r/' + name + '.bin?st=' + Date.now())).arrayBuffer();
-        const E = new Float32Array(bin, 0, meta.ecken * 8), I = new Uint16Array(bin, meta.indexAb, meta.indizes);
+        const { ecken: E, indizes: I } = vfBinEntpacken(meta, bin);   // v1.8.78: auto_perf liegt kompakt (k16)
         const ka = meta.teile.filter((t) => t.name === 'EXT_Carpaint_Inst').sort((a, b) => b.indizes - a.indizes)[0];
         const sw = meta.teile.find((t) => t.name === 'EXT_Carpaint_Schwarz');
         if (!sw || sw.rolle !== 'anbau' || sw.ecke0 !== ka.ecke0 || !/schwarz/.test(sw.tex)) { f.push(name + ': kein schwarzer Teil neben der Karosserie'); continue; }
@@ -17848,7 +17848,7 @@
       if (!/Abu Saif/.test(A.quelle) || !/CC BY 4\.0/.test(A.lizenz)) f.push('Quelle/Lizenz in auto.json');
       const liz = await (await hol(O + 'LIZENZ.txt')).text();
       if (liz.indexOf('This work is based on "NEW F1 CAR 2026 NEW CAR"') < 0 || liz.indexOf('by Abu Saif') < 0) f.push('LIZENZ.txt ohne Namensnennung');
-      await hol(O + 'vorschau.png');
+      await hol(O + 'vorschau.webp');   // v1.8.78: WebP
       if (document.body.textContent.indexOf('Abu Saif') < 0) f.push('Credits ohne Abu Saif');
       // Leichte Fassung fuer Performance und APK
       if (A.perf !== 'auto_perf') f.push('keine leichte Fassung');
@@ -17881,7 +17881,7 @@
       else await hol('img/autos/mustanggt3/auto_perf.json');
       if (!/toddeppe/.test(A.quelle) || !/CC BY 4\.0/.test(A.lizenz)) f.push('Quelle/Lizenz in auto.json');
       for (const d of new Set(A.teile.map((T) => T.tex))) await hol('img/autos/mustanggt3/' + d);
-      await hol('img/autos/mustanggt3/LIZENZ.txt'); await hol('img/autos/mustanggt3/vorschau.png');
+      await hol('img/autos/mustanggt3/LIZENZ.txt'); await hol('img/autos/mustanggt3/vorschau.webp');
       // 2. Laubbaeume: Stil 'laub' (Orte ohne Geometrie), drei Varianten mit Quality- und Performance-Stufe, Hoehe 1, Texturen.
       localStorage.setItem(VF_BAEUME_STORE, 'laub');
       if (vfBaumStil() !== 'laub' || !vfBaumDatei('laub') || !vfBaeumeAn()) f.push('Stil laub');
@@ -19043,7 +19043,7 @@
       if (!document.body.classList.contains('fm-virtuell')) f.push('Klasse fm-virtuell fehlt');
       if (!$('fa-verbinden').hidden || !$('fa-mp').hidden) f.push('virtuell: Verbinden/Mehrspieler sichtbar');
       if ($('fa-auto-titel').textContent !== t('Virtuelles Auto')) f.push('Titel ' + $('fa-auto-titel').textContent);
-      if ($('fa-auto-bild').style.backgroundImage.indexOf('vorschau.png') < 0) f.push('kein Vorschaubild');
+      if ($('fa-auto-bild').style.backgroundImage.search(/vorschau\.(png|webp)/) < 0) f.push('kein Vorschaubild');
       if ($('fa-auto-info').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Autoname fehlt: ' + $('fa-auto-info').textContent);
       if ($('fa-start-titel').textContent !== t('Virtuell fahren')) f.push('Start: ' + $('fa-start-titel').textContent);
       // Garage oeffnet die eigenstaendige virtuelle Garage (v1.6.32).
@@ -22422,7 +22422,7 @@
     for (const [a, klang] of [['gt3', 'sd_boxer_dunkel'], ['amggt', 'amg_gt3_dunkel']]) {
       if (!vfAutoListe().some((x) => x.v === a)) f.push(a + ' nicht in der Liste');
       if (VF_MOTOR_FEST[a] !== klang) f.push(a + ' Klang ' + VF_MOTOR_FEST[a]);
-      for (const d of ['auto.json', 'auto.bin', 'auto_perf.json', 'auto_perf.bin', 'LIZENZ.txt', 'vorschau.png']) {
+      for (const d of ['auto.json', 'auto.bin', 'auto_perf.json', 'auto_perf.bin', 'LIZENZ.txt', 'vorschau.webp']) {
         const r = await fetch(vfModellPfad(a) + d, { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) f.push(a + '/' + d + ' fehlt');
       }
@@ -32479,11 +32479,11 @@
     // Der Shader kennt das Umfaerben (beide Varianten) - ohne den Wert fiele die Farbe stillschweigend weg.
     const quelle = Array.from(document.scripts).map((x) => x.text).join(' ');
     if ((quelle.match(/uniform float lack;/g) || []).length < 2) f.push('Shader ohne uniform lack in beiden Varianten');
-    // Vorschaubilder: ein Seitenbild je Auto (img/autos/<modell>/vorschau.png, transparent seit v1.6.37).
+    // Vorschaubilder: ein Seitenbild je Auto (img/autos/<modell>/vorschau.webp seit v1.8.78, vorher .png; grauer Verlauf seit v1.6.81).
     const fehlt = [];
     for (const m of Object.keys(VF_MODELL_PFADE)) {
       try {
-        const r = await fetch(VF_MODELL_PFADE[m] + 'vorschau.png', { method: 'HEAD', cache: 'no-store' });
+        const r = await fetch(VF_MODELL_PFADE[m] + 'vorschau.webp', { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) fehlt.push(m);
       } catch (e) { fehlt.push(m); }
     }
@@ -36731,7 +36731,7 @@
       if (vfHeliErlaubt() && (!pop.querySelector('[data-auto="hubschrauber"]') || !pop.querySelector('[data-auto="rcflug"]'))) f.push('Heli/Flugzeug fehlen im Training');
       for (const b of kach()) {
         const img = b.querySelector('.vf-gk-bild img');
-        if (!img || !/vorschau\.png$/.test(img.getAttribute('src') || '')) f.push('Kachel ohne vorschau.png: ' + b.dataset.auto);
+        if (!img || !/vorschau\.(png|webp)$/.test(img.getAttribute('src') || '')) f.push('Kachel ohne Vorschaubild: ' + b.dataset.auto);
         if (!b.querySelector('.vf-gk-name').textContent.trim()) f.push('Kachel ohne Namen: ' + b.dataset.auto);
       }
       if (!pop.querySelector('button.vf-gk.aktuell[data-auto="v5r"]') || pop.querySelectorAll('button.vf-gk.aktuell').length !== 1) f.push('aktuelles Auto nicht (allein) markiert');

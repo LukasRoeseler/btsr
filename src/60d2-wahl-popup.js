@@ -9,7 +9,7 @@
   //   1. Strecke (vfStreckePopupOeffnen in 60d-virtuell.js): je Kachel das Layout von oben und der Name. Das Bild wird aus den
   //      Daten der Strecke selbst gezeichnet (Mittellinie bzw. Teile, derselbe Zeichner wie das Ladebild: vfLadeKarteSvg), die
   //      Editor-Strecke also immer in ihrem aktuellen Stand, und je Strecke gemerkt (vfStreckenBildCache).
-  //   2. Fahrzeug (#vf-auto-popup): erst alle Autos (vorschau.png und Name, hoch und runter scrollbar), dann ein zweites Raster
+  //   2. Fahrzeug (#vf-auto-popup): erst alle Autos (vorschau.webp und Name, hoch und runter scrollbar), dann ein zweites Raster
   //      mit den Farben und Lackierungen des gewaehlten Autos. Erst die Farbe uebernimmt Auto und Farbe zusammen; hat ein Auto
   //      nur eine Farbe, entfaellt das zweite Raster. Zurueck aus dem Farbraster fuehrt ins Autoraster.
   //
