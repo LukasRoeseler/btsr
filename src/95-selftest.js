@@ -37999,3 +37999,98 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang 5, Porsche 4 Felder nur Lackierungen; Original, Lackfarben und alte Ids -> Indigo / Orange-Grau; andere Autos unveraendert' };
   });
+  // v1.8.105 BESTELLT (vier Fotos): "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen
+  // ausblenden)" - tools/audirs5_livree.py, nur Lackierungen, Vorgabe Weiss / Rot.
+  stAdd('Virtuell v1.8.105: Audi RS5 Lackierungen nach Fotos (Weiß / Rot, Schwarz / Rot, Rot / Weiß, Blau / Neongelb), nur Lackierungen, Vorgabe und Rueckfall, Texturen und Vorschaubilder klein', async () => {
+    if (typeof vfNurLivrees !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], m = [];
+    const AUTO = 'audirs5', O = VF_MODELL_PFADE.audirs5;
+    const IDS = ['weiss', 'schwarz', 'rot', 'blau'], NAMEN = ['Weiß / Rot', 'Schwarz / Rot', 'Rot / Weiß', 'Blau / Neongelb'];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+    const merk = { auto: lies(VF_AUTO_STORE), lack: lies(VF_LACK_STORE), livree: lies(VF_LIVREE_STORE) };
+    const bild = (u) => new Promise((ok, err) => {
+      const im = new Image();
+      im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: im.width, h: im.height, d: g.getImageData(0, 0, im.width, im.height).data }); };
+      im.onerror = () => err(new Error(u + ' laedt nicht'));
+      im.src = O + u;
+    });
+    try {
+      // 1. Register, Namen, Uebersetzungen, Vorgabe, nur Lackierungen
+      const reg = VF_LIVREES[AUTO] || [];
+      if (reg.map(([id]) => id).join() !== IDS.join()) f.push('Register ' + reg.map(([id]) => id).join());
+      if (reg.map(([, n]) => n).join('|') !== NAMEN.join('|')) f.push('Namen ' + reg.map(([, n]) => n).join('|'));
+      for (const n of NAMEN) if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
+      if (VF_LIVREE_VORGABE[AUTO] !== 'weiss') f.push('Vorgabe ' + VF_LIVREE_VORGABE[AUTO]);
+      if (!vfNurLivrees(AUTO)) f.push('nicht nur Lackierungen');
+      if (vfLackFarbenFuer(AUTO).length) f.push('hat Lackfarben');
+      const opt = vfLackOptionen(AUTO);
+      if (opt.map((o) => o.livree).join() !== IDS.join() || opt.some((o) => o.v)) f.push('Optionen ' + opt.map((o) => o.n).join('|'));
+      // 2. auto.json: Grundtextur, Liste, Texturen (WebP 1024 px, nicht groesser als die alte Karosserietextur 96388 Byte),
+      //    Vorschaubilder; Schriftzuege der Scheiben/Reifen/Grill ersetzt
+      const J = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
+      const liv = J.livree || {}, L = liv.list || [];
+      const lack = (J.teile.find((t) => t.name === 'EXT_CarPaint') || {}).tex;
+      if (!lack || liv.paint !== lack) f.push('paint ' + liv.paint + ' statt ' + lack);
+      if (L.map((x) => x.id).join() !== IDS.join()) f.push('auto.json ' + L.map((x) => x.id).join());
+      if (!J.markenErsetzt) f.push('markenErsetzt fehlt');
+      if (liv.neutral) f.push('neutral unnoetig');
+      // Hauptfarbe je Lackierung: Anteil der Texel nahe der erwarteten Farbe
+      const SOLL = { weiss: (r, g, b) => r > 200 && g > 200 && b > 200, schwarz: (r, g, b) => r < 50 && g < 50 && b < 55,
+        rot: (r, g, b) => r > 150 && g < 60 && b < 70, blau: (r, g, b) => b > 160 && r < 70 && g > 80 && g < 160 };
+      const MATT = { schwarz: 0.5 };
+      for (const x of L) {
+        const groesse = (await (await fetch(O + x.tex, { cache: 'no-store' })).arrayBuffer()).byteLength;
+        if (!/\.webp$/.test(x.tex) || groesse > 96388) f.push(x.tex + ' ' + groesse + ' Byte');
+        if (x.vorschau !== vfLivreeVorschauUrl(AUTO, x.id).slice(O.length)) f.push(x.id + ' vorschau ' + x.vorschau);
+        const r = await fetch(O + x.vorschau, { cache: 'no-store' });
+        if (!r.ok) f.push(x.vorschau + ' ' + r.status);
+        else { const n = (await r.arrayBuffer()).byteLength; if (n > 40 * 1024) f.push(x.vorschau + ' ' + Math.round(n / 1024) + ' KB'); }
+        if ((x.glanz || 0) !== (MATT[x.id] || 0) || x.radTex || x.anbauTex) f.push(x.id + ' glanz/radTex ' + x.glanz);
+        const t = await bild(x.tex);
+        if (t.w !== 1024 || t.h !== 1024) f.push(x.tex + ' ' + t.w + 'x' + t.h);
+        let n = 0, z = 0;
+        for (let i = 0; i < t.d.length; i += 4 * 17) { z++; if (SOLL[x.id](t.d[i], t.d[i + 1], t.d[i + 2])) n++; }
+        if (n / z < 0.15) f.push(x.id + ' Hauptfarbe nur ' + Math.round(100 * n / z) + ' %');
+        m.push(x.id + ' ' + Math.round(groesse / 1024) + ' KB/' + Math.round(100 * n / z) + ' %');
+      }
+      if (vfLivreeVorschauUrl(AUTO, 'weiss') !== O + 'vorschau.webp') f.push('Vorgabe nicht vorschau.webp');
+      // 3. Rueckfall auf Weiss / Rot: Original, alte Lackfarbe, Original mit Farbe, unbekannte Lackierung, anderes Auto, nichts
+      setz(VF_AUTO_STORE, AUTO);
+      for (const [lv, lk, was] of [[AUTO + ':', '', 'Original'], ['', '#c8102e', 'Lackfarbe Rot'], [AUTO + ':', '#0057b8', 'Original mit Blau'],
+        [AUTO + ':gruen', '', 'unbekannte Lackierung'], ['cavallo360:bee', '#e8e8e8', 'anderes Auto'], [null, '', 'nichts gespeichert']]) {
+        setz(VF_LIVREE_STORE, lv); vfLackSetzen(lk);
+        if (vfLivree(AUTO) !== 'weiss') f.push(was + ' -> ' + vfLivree(AUTO));
+        if (vfLackIndex(AUTO) !== 0) f.push(was + ' Index ' + vfLackIndex(AUTO));
+        if (vfVorschauUrl(AUTO) !== O + 'vorschau.webp') f.push(was + ' Bild ' + vfVorschauUrl(AUTO));
+      }
+      vfLackSetzen(''); vfLivreeSetzen('rot');
+      if (vfLivree(AUTO) !== 'rot' || vfLackIndex(AUTO) !== 2 || vfVorschauUrl(AUTO) !== O + 'vorschau_rot.webp') f.push('Wahl rot -> ' + vfLivree(AUTO) + ' / ' + vfLackIndex(AUTO));
+      // NPCs: ist ein anderes Auto gewaehlt (mit dessen Lackierung gespeichert), faehrt der Audi in der Vorgabe
+      setz(VF_AUTO_STORE, 'mustanggt3'); setz(VF_LIVREE_STORE, 'mustanggt3:gold');
+      if (vfLivree(AUTO) !== 'weiss') f.push('NPC-Audi ' + vfLivree(AUTO));
+      // 4. Modell: vier Lackierungstexturen, mattes Schwarz
+      const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+      const gl = typeof vfModellBauen === 'function' ? cv.getContext('webgl') : null;
+      if (gl) {
+        try {
+          const M = vfModellBauen(gl, { ecken: new Float32Array(24), indizes: new Uint16Array([0, 1, 2]), meta: { teile: [], livree: liv, physik: {} } }, O);
+          for (const id of IDS) if (!M.livreeTex[id]) f.push('Modell ohne ' + id);
+          if (M.livreeGlanz.schwarz !== 0.5 || Object.keys(M.livreeGlanz).length !== 1) f.push('livreeGlanz ' + JSON.stringify(M.livreeGlanz));
+        } finally { const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
+      }
+      // 5. Auto-Popup: vier Felder
+      if (typeof vfAutoPopupOeffnen === 'function') {
+        setz(VF_AUTO_STORE, AUTO);
+        vfAutoPopupOeffnen(); vfAutoPopupZeichnen('farbe', AUTO);
+        const n = document.querySelectorAll('#vf-auto-popup [data-farbe]').length;
+        if (n !== IDS.length) f.push('Farbraster ' + n + ' Felder');
+        vfAutoPopupZu();
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      try { if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) vfAutoPopupZu(); } catch (e) { /* weiter */ }
+      setz(VF_AUTO_STORE, merk.auto); setz(VF_LACK_STORE, merk.lack); setz(VF_LIVREE_STORE, merk.livree);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vier Lackierungen, nur diese waehlbar, Rueckfall auf Weiss / Rot; ' + m.join(', ') };
+  });
