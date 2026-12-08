@@ -508,8 +508,13 @@ def main():
         name = os.path.basename(p)
         meta, verts, daten, textur = lade(p)
         img = auf_hintergrund(zeichne(meta, verts, daten, textur))
-        ziel = os.path.join(p, "vorschau.png")
-        img.save(ziel, "PNG", optimize=True)
+        # v1.8.78: WebP statt PNG (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"),
+        # vfVorschauUrl in src/60d-virtuell.js laedt vorschau.webp. Der Hubschrauber (heli) bleibt PNG.
+        ziel = os.path.join(p, "vorschau.webp")
+        img.convert("RGB").save(ziel, "WEBP", quality=85, method=6)
+        alt = os.path.join(p, "vorschau.png")
+        if os.path.exists(alt):
+            os.remove(alt)
         print("%s: %d Dreiecke -> %s" % (name, sum(t["indizes"] for t in meta["teile"]) // 3, ziel))
     if nur_heli or len(sys.argv) == 1:
         heli()
