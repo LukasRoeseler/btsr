@@ -36364,6 +36364,8 @@
       if (!meta.teile.some((T) => T.stufe === 'q') || !meta.teile.some((T) => T.stufe === 'p')) f.push('Stufen q/p fehlen');
       // Ort: Gebaeude (hoch) nicht auf der Fahrbahn (bis 3 % Ueberbauten wie Bruecken und Schilderbruecken),  viele Tribuenen/Gebaeude nahe der Start/Ziel-Geraden, alles in der Naehe der Strecke
       const E = new Float32Array(bin, 0, meta.ecken * 8), p = d.pts, n = p.length, halb = d.halb;
+      // v1.8.70: die Szenerie steht auf dem Gelaende - Hoehe ueber dem Boden messen (Raster wie in der Fahrt)
+      const Gs = d.echt ? vfGelaendeBauen(d.echt) : null, boden = (x, z) => (Gs ? vfGelWert(Gs.g, Gs, x, z) : 0);
       const raster = {}, Z = 60;
       for (let i = 0; i < n; i++) { const k = Math.floor(p[i].x / Z) + ',' + Math.floor(p[i].y / Z); (raster[k] = raster[k] || []).push(i); }
       const nah = (x, y) => {
@@ -36381,7 +36383,7 @@
           const x = E[v * 8] * 100, y = E[v * 8 + 1] * 100, z = E[v * 8 + 2] * 100;
           const dd = nah(x, z); prf++;
           if (dd > 1e17 || dd > 700) weit++;
-          if (y > 4) { hoch++; if (dd < halb * 0.9) aufBahn++; if (Math.hypot(x - p[0].x, z - p[0].y) < 160) nahStart++; }
+          if (y - boden(x, z) > 4) { hoch++; if (dd < halb * 0.9) aufBahn++; if (Math.hypot(x - p[0].x, z - p[0].y) < 160) nahStart++; }
         }
       }
       if (!(hoch > 5000)) f.push('zu wenig Gebaeude ' + hoch);
@@ -36563,13 +36565,21 @@
       const fl = new Float32Array(sb, 0, sj.ecken * 8);
       const KX = 111320 * Math.cos(50.9895 * Math.PI / 180), KY = 110574, SC = 1.845;
       const ort = (lat, lon) => [(lon - 5.2570) * KX * SC - raw.versatz[0], -(lat - 50.9895) * KY * SC - raw.versatz[1]];
-      const hoch = (xy, r, hs) => { let m = 0; for (let i = 0; i < sj.ecken; i++) { const x = fl[i * 8] * 100, y = fl[i * 8 + 1] * 100, z = fl[i * 8 + 2] * 100; if (Math.hypot(x - xy[0], z - xy[1]) < r && Math.abs(y - hs) < 0.6) m = y; } return m; };   // Dachkante auf der erwarteten Hoehe
+      // v1.8.70: Gebaeude stehen auf dem Gelaende (tiefste Bodenhoehe des Grundrisses): Dachhoehe ueber dem Fuss des Gebaeudes messen
+      const Gz = d.echt ? vfGelaendeBauen(d.echt) : null, boden = (x, z) => (Gz ? vfGelWert(Gz.g, Gz, x, z) : 0);
+      const hoch = (xy, r, hs) => {
+        let m = 0, fuss = Infinity;
+        for (let i = 0; i < sj.ecken; i++) { const x = fl[i * 8] * 100, z = fl[i * 8 + 2] * 100; if (Math.hypot(x - xy[0], z - xy[1]) < r) fuss = Math.min(fuss, fl[i * 8 + 1] * 100); }
+        const f0 = Gz ? fuss + 0.6 * SC : 0;   // Fundament 0,6 m
+        for (let i = 0; i < sj.ecken; i++) { const x = fl[i * 8] * 100, y = fl[i * 8 + 1] * 100, z = fl[i * 8 + 2] * 100; if (Math.hypot(x - xy[0], z - xy[1]) < r && Math.abs(y - f0 - hs) < 0.6) m = y; }
+        return m;
+      };   // Dachkante auf der erwarteten Hoehe
       for (const [nm, lat, lon, hm, r] of [['Tribuene', 50.98875138, 5.25572606, 11, 60], ['Boxengebaeude', 50.98880638, 5.25445716, 12, 130], ['VIP Tower', 50.9892301, 5.25566646, 28, 30]]) {
         const h = hoch(ort(lat, lon), r, hm * SC);
         if (!h) f.push(nm + ' fehlt am OSM-Ort (Dachhoehe ' + hm + ' m)');
       }
       // Gebaeude nicht auf der Fahrbahn: kein Dach-Eckpunkt naeher als die halbe Breite
-      let auf = 0; for (let i = 0; i < sj.ecken; i += 3) { const y = fl[i * 8 + 1] * 100; if (y > 3 && mind(fl[i * 8] * 100, fl[i * 8 + 2] * 100) < halb) auf++; }
+      let auf = 0; for (let i = 0; i < sj.ecken; i += 3) { const y = fl[i * 8 + 1] * 100 - boden(fl[i * 8] * 100, fl[i * 8 + 2] * 100); if (y > 3 && mind(fl[i * 8] * 100, fl[i * 8 + 2] * 100) < halb) auf++; }
       if (auf) f.push(auf + ' Szenenpunkte auf der Fahrbahn');
       // Leitplanken: Teile vorhanden fuer beide Stufen
       if (!sj.teile.some((t) => t.stufe === 'q') || !sj.teile.some((t) => t.stufe === 'p')) f.push('Stufen q/p fehlen');
@@ -36578,4 +36588,177 @@
 
       return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
     } finally { VF.frei = frei0; }
+  });
+
+  // ---- v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
+  // Schräglage, Randstreifen, Mauern). Keine Sponsorennamen wie Santander." ----
+  stAdd('Virtuell v1.8.70: Hockenheim und Zolder echt: Hoehe plausibel, Querneigung begrenzt, Belag, Mauern, Randsteine, Massstab unveraendert', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof vfEchtDaten !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], m = [];
+    // Erwartung: Spanne der Hoehe (m), Laenge der Runde (m, wie vor v1.8.70), Belaege
+    const soll = { hockenheim: { span: [1, 8], len: [4400, 4800], belag: ['kies', 'asphalt'] }, zolder: { span: [10, 25], len: [3900, 4200], belag: ['kies'] } };
+    for (const k of Object.keys(soll)) {
+      const d = await vfFreiLaden(k), E = d.echt, S = soll[k];
+      if (!E) { f.push(k + ': keine echt-Daten'); continue; }
+      const n = E.C.length / 2, SC = 1.845;
+      let zmin = Infinity, zmax = -Infinity, steil = 0, qmax = 0, len = 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, ds = Math.hypot(E.C[2 * j] - E.C[2 * i], E.C[2 * j + 1] - E.C[2 * i + 1]);
+        zmin = Math.min(zmin, E.z[i]); zmax = Math.max(zmax, E.z[i]); len += ds;
+        if (ds > 0.5) steil = Math.max(steil, Math.abs(E.z[j] - E.z[i]) / ds);
+        qmax = Math.max(qmax, Math.abs(E.quer[i]));
+      }
+      const span = (zmax - zmin) / SC, lenM = len / SC;
+      if (!(span >= S.span[0] && span <= S.span[1])) f.push(k + ': Hoehenspanne ' + span.toFixed(1) + ' m');
+      if (!(steil < 0.08)) f.push(k + ': Steigung ' + (100 * steil).toFixed(1) + ' %');
+      if (!(qmax > 0.005 && qmax <= Math.tan(4 * Math.PI / 180))) f.push(k + ': Querneigung ' + (Math.atan(qmax) * 180 / Math.PI).toFixed(1) + ' Grad');
+      if (!(lenM >= S.len[0] && lenM <= S.len[1])) f.push(k + ': Rundenlaenge ' + Math.round(lenM) + ' m');
+      for (const b of S.belag) if (!E.belag.some((x) => x.art === b && x.tri.length >= 60)) f.push(k + ': Belag ' + b + ' fehlt');
+      const arten = {}; for (const M of E.mauern) arten[M.art] = (arten[M.art] || 0) + 1;
+      if (!(E.mauern.length >= 10)) f.push(k + ': Mauern ' + E.mauern.length);
+      if (Object.keys(arten).some((a) => !VF_ECHT_MAUER[a])) f.push(k + ': unbekannte Mauerart ' + Object.keys(arten).join(','));
+      if (!((d.markierungen || []).filter((x) => x.streifen).length >= 8)) f.push(k + ': Randsteine fehlen');
+      if (!(E.info && E.info.hoehe && E.info.quer)) f.push(k + ': Herkunft (echt) fehlt');
+      // die Bahn selbst bleibt flach gebaut (z = 0): keine Bruecke, die Hoehe kommt aus dem Raster
+      if (d.pts.some((p) => p.z)) f.push(k + ': pts.z gesetzt');
+      m.push(k + ' ' + span.toFixed(1) + ' m Spanne, max ' + (100 * steil).toFixed(1) + ' %, Querneigung bis ' + (Math.atan(qmax) * 180 / Math.PI).toFixed(1) + ' Grad, ' + Math.round(lenM) + ' m, Mauern ' + JSON.stringify(arten));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
+  });
+  stAdd('Virtuell v1.8.70: Gelaenderaster der App gleich dem der Werkzeuge (echt_lib.gelaende_raster, Zolder)', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof vfGelaendeBauen !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const d = await vfFreiLaden('zolder');
+    if (!d.echt) return { ok: false, mass: 'keine echt-Daten' };
+    const G = vfGelaendeBauen(d.echt), P = [[-13.01, -231.51], [144.68, -497.74], [1031.46, -729.15], [-38.38, 124.31], [-549.57, 490.35], [-427.5, 1110.9], [612.08, -455.89], [1.07, 113.71], [-945.45, 904.94], [-944.04, 436.73], [354.62, -272.15], [-148.7, 65.38]], gw = [22.905, 25.511, 23.092, 28.55, 22.067, 8.276, 24.737, 27.774, 3.947, 11.969, 24.793, 20.968], hw = [23.205, 25.811, 23.392, 28.85, 22.367, 8.576, 25.022, 28.074, 4.206, 11.969, 25.093, 21.268];
+    let fg = 0, fh = 0;
+    P.forEach((p, i) => { fg = Math.max(fg, Math.abs(vfGelWert(G.g, G, p[0], p[1]) - gw[i])); fh = Math.max(fh, Math.abs(vfGelWert(G.h, G, p[0], p[1]) - hw[i])); });
+    // Bahn ueber dem Rasen, Rasen unter der Bahn nie hoeher
+    let ueber = 0;
+    const E = d.echt, n = E.C.length / 2;
+    for (let i = 0; i < n; i += 7) { const x = E.C[2 * i], y = E.C[2 * i + 1]; if (vfGelWert(G.g, G, x, y) > vfGelWert(G.h, G, x, y) - 0.2) ueber++; }
+    const ok = fg < 0.02 && fh < 0.02 && !ueber;
+    return { ok, mass: 'Abweichung g ' + fg.toFixed(4) + ', h ' + fh.toFixed(4) + ' Einheiten (12 Punkte), Rasen ueber der Bahn ' + ueber + ', Raster ' + G.nx + ' x ' + G.ny };
+  });
+  stAdd('Virtuell v1.8.70: echte Strecke in der Fahrt: Bahn, Boden, Mauern auf dem Gelaende, Auto rollt mit, Griff je Belag, Mauern stossen', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], m = [];
+    let roh = null;
+    try { roh = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { roh = null; }
+    try {
+      for (const k of ['zolder', 'hockenheim']) {
+        const d = await vfFreiLaden(k);
+        localStorage.setItem(VF_STRECKE_STORE, k);
+        if (!virtuellStarten()) { f.push(k + ': Fahrt startet nicht'); continue; }
+        try {
+          if (!VF.gel || !VF.hoehe) { f.push(k + ': kein Raster'); continue; }
+          // Fahrbahn (neu gebaut wie in vfFlaechenBauen): jede Ecke auf der Hoehe des Rasters
+          const pv = d.pts, nv = trackNormals(pv), B = vfBahnGeometrie(pv, nv, d.tiles, 1);
+          const roh0 = B.strasse.slice(0, 8 * 600);
+          vfEchtBahnNach(B, pv, nv, d.tiles);
+          let fb = 0; for (let i = 0; i < 600; i++) fb = Math.max(fb, Math.abs(B.strasse[i * 8 + 1] - roh0[i * 8 + 1] - vfGelH(B.strasse[i * 8], B.strasse[i * 8 + 2])));
+          if (fb > 1e-3) f.push(k + ': Fahrbahn nicht auf dem Raster (' + fb.toFixed(3) + ')');
+          // Boden: Ecken auf g (feine Kacheln am Rand zu groben auf deren Kante, daher kleine Toleranz), unter der Bahn tiefer als die Bahn
+          const Bo = vfGelBodenGeometrie(pv, vfBodenTexturDaten(VF.flaeche.art.id), VF.flaeche.art);
+          let fbo = 0; for (let i = 0; i < Bo.daten.length; i += 8 * 37) fbo = Math.max(fbo, Math.abs(Bo.daten[i + 1] - vfGelG(Bo.daten[i], Bo.daten[i + 2])));
+          if (fbo > 0.6) f.push(k + ': Boden weicht ab ' + fbo.toFixed(2));
+          // Mauern: Fuss im Boden (nicht schwebend), Stosskaesten in der Deko-Kollision
+          const AM = vfEchtMauernBauen(d.echt, false);
+          let schwebt = 0, unten = 0;
+          // schwebend: hoeher ueber dem Boden als die hoechste Begrenzung (Fangzaun 5,4) plus Rand
+          for (let i = 0; i < AM.daten.length; i += 6) { const g = vfGelG(AM.daten[i], AM.daten[i + 2]), y = AM.daten[i + 1]; if (y < g + 0.02) unten++; if (y > g + 6.5) schwebt++; }
+          if (!unten) f.push(k + ': Mauern ohne Fuss am Boden');
+          if (schwebt) f.push(k + ': ' + schwebt + ' Mauerecken schweben');
+          const ka = (VF.dekoKasten || []).filter((x) => x.echt);
+          if (ka.length < 50) f.push(k + ': Stosskaesten ' + ka.length);
+          else {
+            const K = ka[Math.floor(ka.length / 2)];
+            if (!vfDekoKontakt(K.x, K.y, K.h, VF_AUTO.L * 0.92, VF_AUTO.B * 0.92, K)) f.push(k + ': Auto in der Mauer ohne Kontakt');
+          }
+          // Auto: Hoehe aus dem Raster, Rollen nach der Querneigung (+ = rechts hoeher, gleiches Vorzeichen wie quer)
+          const E = d.echt, n = E.C.length / 2;
+          let iq = 0; for (let i = 0; i < n; i++) if (Math.abs(E.quer[i]) > Math.abs(E.quer[iq])) iq = i;
+          const j = (iq + 1) % n, hd = Math.atan2(E.C[2 * j] - E.C[2 * iq], -(E.C[2 * j + 1] - E.C[2 * iq + 1])) * 180 / Math.PI;
+          const H = vfGelHz(E.C[2 * iq], E.C[2 * iq + 1], hd), soll = Math.atan(E.quer[iq]);
+          if (!(Math.sign(H.r) === Math.sign(soll) && Math.abs(H.r - soll) < 0.6 * Math.abs(soll) + 0.004)) f.push(k + ': Rollen ' + (H.r * 57.3).toFixed(2) + ' statt ' + (soll * 57.3).toFixed(2) + ' Grad');
+          const Lg = vfLage(E.C[2 * iq], E.C[2 * iq + 1], hd);
+          if (Math.abs(Lg[13] - H.z) > 1e-6) f.push(k + ': vfLage ohne Hoehe');
+          // Griff je Belag: Kies 0,45, Rasen 0,55, Asphalt voll
+          const G = VF.gel, x0 = VF.x, y0 = VF.y, griff = {};
+          for (let c = 0; c < G.b.length && Object.keys(griff).length < 4; c += 7) {
+            const b = G.b[c]; if (b === VF_BELAG_BAHN || griff[b] !== undefined) continue;
+            VF.x = G.x0 + (c % G.nx) * G.d; VF.y = G.y0 + Math.floor(c / G.nx) * G.d; griff[b] = vfAbseitsGriff();
+          }
+          VF.x = x0; VF.y = y0;
+          // v1.8.70: Grasbueschel nur auf Rasen (ein Dreieck im Kies faellt weg, eins auf Rasen bleibt)
+          const zelle = (bw) => { for (let c = 0; c < G.b.length; c += 3) if (G.b[c] === bw) return [G.x0 + (c % G.nx) * G.d, G.y0 + Math.floor(c / G.nx) * G.d]; return null; };
+          const zk = zelle(1), zr = zelle(0);
+          if (zk && zr) {
+            const dr = (p) => [0, 1, 2].reduce((a) => a.concat([p[0], 0, p[1], 0, 0, 0, 0]), []);
+            const raus = vfGelNurRasen(dr(zk).concat(dr(zr)), 7);
+            if (raus.length !== 21 || raus[0] !== zr[0]) f.push(k + ': Gras im Kies nicht entfernt (' + raus.length / 7 + ' Ecken)');
+          } else f.push(k + ': keine Kies- oder Rasenzelle');
+          // v1.8.70: Performance baut die Mauern leichter, die Stosskaesten bleiben gleich
+          const mv = vfEchtMauernBauen(VF.frei.echt, false), ml = vfEchtMauernBauen(VF.frei.echt, true);
+          const dv = (mv.daten.length + mv.gitter.length) / 18, dl = (ml.daten.length + ml.gitter.length) / 18;
+          if (!(dl < dv * 0.7) || ml.kasten.length !== mv.kasten.length) f.push(k + ': Mauern Performance ' + dl + ' / ' + dv + ' Dreiecke, Kaesten ' + ml.kasten.length + ' / ' + mv.kasten.length);
+          m.push(k + ': Mauern ' + dv + ' Dreiecke, Performance ' + dl);
+          if (griff[1] !== 0.45) f.push(k + ': Griff Kies ' + griff[1]);
+          if (griff[0] !== 0.55) f.push(k + ': Griff Rasen ' + griff[0]);
+          if (k === 'hockenheim' && griff[2] !== 1) f.push(k + ': Griff Asphalt-Auslauf ' + griff[2]);
+          m.push(k + ': Mauern ' + JSON.stringify(VF.echtMauern) + ', ' + ka.length + ' Stosskaesten, Boden ' + Bo.dreiecke + ' Dreiecke, Rollen ' + (H.r * 57.3).toFixed(1) + ' Grad, Griff ' + JSON.stringify(griff));
+        } finally { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+        if (VF.gel) f.push(k + ': VF.gel nach dem Ende noch gesetzt');
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      try { if (roh === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, roh); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
+  });
+  stAdd('Virtuell v1.8.70: Bot faehrt je eine Runde Hockenheim und Zolder auf dem Gelaende: bleibt auf der Bahn, Hoehe stetig, Lage begrenzt', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof vfGelaendeBauen !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], m = [], gel0 = VF.gel, frei0 = VF.frei;
+    try {
+      for (const k of ['hockenheim', 'zolder']) {
+        const d = await vfFreiLaden(k);
+        VF.frei = d; VF.gel = vfGelaendeBauen(d.echt);
+        const P = vfSchliessstelle(d.pts), N = trackNormals(P), n = P.length;
+        // Bot: folgt der Mittellinie 6 Punkte voraus (vfSchritt, Einspurmodell ohne Rutschen), 100 km/h Modell-Anzeige-Tempo
+        let lage = { x: P[0].x, y: P[0].y, h: P[0].heading }, idx = 0, weg = 0, ab = 0, sprung = 0, rmax = 0, pmax = 0, zAlt = null, schritte = 0;
+        const halb = vfHalbW();
+        while (weg < n + 2 && schritte < 60000) {
+          const z = P[(idx + 6) % n], soll = Math.atan2(z.x - lage.x, -(z.y - lage.y)) * 180 / Math.PI, dh = ((soll - lage.h + 540) % 360) - 180;
+          lage = vfSchritt(lage, 2.2, dh / 25, 1 / 60, 1);
+          const o = vfOrt(P, N, lage.x, lage.y, idx);
+          let di = o.idx - idx; if (di < -n / 2) di += n; if (di > n / 2) di -= n;
+          weg += di; idx = o.idx; schritte++;
+          if (Math.abs(o.quer) > halb) ab++;
+          const H = vfGelHz(lage.x, lage.y, lage.h);
+          if (zAlt !== null && Math.abs(H.z - zAlt) > 0.25) sprung++;
+          zAlt = H.z; rmax = Math.max(rmax, Math.abs(H.r)); pmax = Math.max(pmax, Math.abs(H.p));
+        }
+        if (weg < n) f.push(k + ': Runde nicht geschafft (' + weg + ' von ' + n + ')');
+        if (ab) f.push(k + ': ' + ab + ' Schritte neben der Bahn');
+        if (sprung) f.push(k + ': ' + sprung + ' Hoehenspruenge');
+        if (rmax > 5 * Math.PI / 180 || pmax > 5 * Math.PI / 180) f.push(k + ': Lage zu schief (Rollen ' + (rmax * 57.3).toFixed(1) + ', Nicken ' + (pmax * 57.3).toFixed(1) + ' Grad)');
+        m.push(k + ' ' + schritte + ' Schritte, Rollen bis ' + (rmax * 57.3).toFixed(1) + ', Nicken bis ' + (pmax * 57.3).toFixed(1) + ' Grad');
+      }
+    } finally { VF.gel = gel0; VF.frei = frei0; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
+  });
+  stAdd('Virtuell v1.8.70: Hockenheim ohne echte Marken: Santander-Bande und F1-Logo ersetzt, alle Texturen geprueft', async () => {
+    if (typeof VF_KMODELLE === 'undefined' || !VF_KMODELLE.hockszene || typeof vfBildPixel !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const K = VF_KMODELLE.hockszene, meta = await (await fetch(K.pfad + K.basis + '.json')).json(), f = [];
+    if (!meta.marken || !meta.marken.ersetzt) return { ok: false, mass: 'keine Markenliste in szene.json' };
+    const alle = meta.texturen.map((t) => t.datei), gep = meta.marken.geprueft || [];
+    const offen = alle.filter((x) => gep.indexOf(x) < 0);
+    if (offen.length) f.push('nicht geprueft: ' + offen.join(','));
+    for (const x of ['m34.jpg', 'm62.jpg', 'm47.jpg']) if (!meta.marken.ersetzt[x]) f.push(x + ' nicht in der Liste');
+    // m34 (vorher rote Santander-Bande) ist jetzt dunkelblau, m62 (F1-Logo) grau
+    const mittel = (B) => { let r = 0, g = 0, b = 0; for (let i = 0; i < B.d.length; i += 4) { r += B.d[i]; g += B.d[i + 1]; b += B.d[i + 2]; } const n = B.d.length / 4; return [r / n, g / n, b / n]; };
+    const a = mittel(await vfBildPixel(K.pfad + 'm34.jpg')), c = mittel(await vfBildPixel(K.pfad + 'm62.jpg'));
+    if (!(a[2] > a[0] + 30)) f.push('m34 nicht blau ' + a.map(Math.round).join(','));
+    if (!(Math.abs(c[0] - c[2]) < 20 && Math.abs(c[0] - c[1]) < 20)) f.push('m62 nicht grau ' + c.map(Math.round).join(','));
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : (alle.length + ' Texturen geprueft, ersetzt: ' + Object.keys(meta.marken.ersetzt).join(', ')) };
   });

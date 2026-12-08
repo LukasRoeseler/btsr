@@ -227,3 +227,28 @@ def raster_wert(R, x, y, feld='g'):
     ix = np.floor(fx).astype(int); iy = np.floor(fy).astype(int); ux = fx - ix; uy = fy - iy
     H = R[feld]
     return (H[iy, ix] * (1 - ux) * (1 - uy) + H[iy, ix + 1] * ux * (1 - uy) + H[iy + 1, ix] * (1 - ux) * uy + H[iy + 1, ix + 1] * ux * uy)
+
+
+def gel_aus_strecke(pfad):
+    """Feines Hoehenraster einer echten Strecke (hockenheim.json / zolder.json mit echt-Daten), wie vfGelaendeBauen in der App.
+    Rueckgabe wie gelaende_raster plus 'dem' (grob). Werte mit gel_wert(R, x, y, 'g')."""
+    j = json.load(open(pfad, encoding='utf-8'))
+    P = np.array([p[:2] for p in j['pts']], float); z = np.array([p[3] for p in j['pts']], float)
+    q = np.array(j['quer'], float); b = np.array(j.get('buchtPkt') or [0] * len(P), float)
+    n = len(P)
+    if np.hypot(*(P[-1] - P[0])) < 0.5: n -= 1
+    g = j['gelaende']; dem = {'x0': g['x0'], 'y0': g['y0'], 'd': g['d'], 'nx': g['nx'], 'ny': g['ny'], 'h': np.array(g['h'], float)}
+    seite = 1 if (j.get('boxSeite') or -1) < 0 else -1
+    R = gelaende_raster(P[:n], z[:n], q[:n], j['halb'], b[:n], seite, dem)
+    R['dem'] = dem
+    return R
+
+
+def gel_wert(R, x, y, feld='g'):
+    """Wie vfGelWert: bilinear im feinen Raster, ausserhalb das grobe Gelaende."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    fx = (x - R['x0']) / R['d']; fy = (y - R['y0']) / R['d']
+    innen = (fx >= 0) & (fy >= 0) & (fx < R['nx'] - 1) & (fy < R['ny'] - 1)
+    w = np.where(innen, raster_wert(R, x, y, feld), dem_bilinear(R['dem'], x, y))
+    return w
+
