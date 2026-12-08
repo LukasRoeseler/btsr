@@ -12772,9 +12772,11 @@
            die anderen T&ouml;ne ausw&auml;hlen k&ouml;nnen und im Engine-Sim dann auch Konfigurationen speichern, die dann in der
            Auswahl vorkommen unter dem von mir ausgesuchten Namen)". Die Wahl Nach Fahrzeug / Eigene (#sound-modus) bleibt
            als Datenhaltung, sichtbar ist jetzt #echt-motorton (98q-echt-ton.js fuellt die Liste). -->
+      <!-- v1.8.105 BESTELLT: "Motorton be a separate choice per car": eine Zeile je Fahrzeugmodell (98q-echt-ton.js baut
+           die Zeilen in #echt-motorton-liste); gespeichert als { Modell: Wahl } in omegasim-echt-motorton. -->
       <div class="opt-row" id="echt-motorton-zeile"><div class="opt-label">Motorton <span class="wip-tag">WIP</span>
-          <small>Beim echten Fahren: &bdquo;Passend zum Auto&ldquo; nimmt den Motor und das Getriebe, die zum Modell geh&ouml;ren, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast. Oder du w&auml;hlst einen anderen Motor oder einen in der Motorwerkstatt gespeicherten; der gilt dann f&uuml;r alle Spieler, und das Getriebe bleibt, wie es ist.</small></div>
-        <select id="echt-motorton" data-preset-skip><option value="auto" selected>Passend zum Auto</option></select></div>
+          <small>Beim echten Fahren, f&uuml;r jedes Auto einzeln: &bdquo;Passend zum Auto&ldquo; nimmt den Motor und das Getriebe, die zum Modell geh&ouml;ren, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast. Oder du w&auml;hlst f&uuml;r dieses Modell einen anderen Motor oder einen in der Motorwerkstatt gespeicherten; er klingt bei jedem Spieler, der ein Auto dieses Modells f&auml;hrt, und das Getriebe bleibt dann, wie es ist.</small></div></div>
+      <div id="echt-motorton-liste"></div>
       <div class="opt-row" hidden style="display:none"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
           <small>&bdquo;Nach Fahrzeug&ldquo;: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast, wie beim virtuellen Fahren. &bdquo;Eigene&ldquo;: du w&auml;hlst Klang und Getriebe frei. Wer einen Klang von Hand w&auml;hlt, steht automatisch auf Eigene.</small></div>
         <select id="sound-modus" data-preset-skip><option value="modell" selected>Nach Fahrzeug</option><option value="eigene">Eigene</option></select></div>

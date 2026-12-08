@@ -35980,7 +35980,7 @@
     if (echtTonFuerModell('audi').motor !== VF_MOTOR_FEST.audirs5) f.push('Audi nicht wie virtuell');
     return { ok: !f.length, mass: f.length ? f.join('; ') : CAR_MODELLE.length + ' Modelle zugeordnet' };   // v1.8.105: direkte Tabelle, nicht mehr ueber VF_MOTOR_FEST
   });
-  stAdd('Echt-Ton v1.8.13: Nach Fahrzeug folgt, Handwahl wird Eigene', () => {
+  stAdd('Echt-Ton v1.8.13: Nach Fahrzeug folgt, Handwahl gilt je Modell', () => {
     const modus = $('sound-modus'), sp = $('sound-profile'), gb = $('setting-gearbox');
     if (!modus || !sp || !gb || typeof echtTonAnwenden !== 'function') return { skip: true, mass: 'Elemente fehlen' };
     const f = [];
@@ -35988,6 +35988,7 @@
     const m = { modus: modus.value, sp: sp.value, gb: gb.value, pc: playerCar, key: rd('omegasim-echt-ton-modus'), gbStore: rd('chc.gearbox.v1'),
                 mt: rd('omegasim-echt-motorton') };   // v1.8.105: die Handwahl schreibt auch den Motorton mit
     try {
+      localStorage.removeItem('omegasim-echt-motorton');
       playerCar = { modellId: 'redbull', device: { id: 'st-echt-ton' } };
       modus.value = 'modell';
       echtTonAnwenden();
@@ -35998,10 +35999,14 @@
       if (sp.value !== 'p992gt3r' || gb.value !== 'gt3') f.push('Wechsel auf Porsche: ' + sp.value + '/' + gb.value);
       // Handwahl eines Klangs: Modus wird Eigene, Wert bleibt.
       sp.value = 'c5r'; sp.dispatchEvent(new Event('change', { bubbles: true }));
-      if (modus.value !== 'eigene') f.push('Handwahl nicht Eigene');
+      // v1.8.105: die Handwahl ist die Wahl fuer das Modell dieses Autos (Porsche), nicht mehr fuer alle.
+      if (echtMotortonWahl('porsche911') !== 'c5r') f.push('Handwahl nicht je Modell gemerkt: ' + echtMotortonWahl('porsche911'));
       playerCar = { modellId: 'redbull', device: { id: 'st-echt-ton' } };
       echtTonAnwenden();
-      if (sp.value !== 'c5r' || gb.value !== 'gt3') f.push('Eigene wurde ueberschrieben: ' + sp.value + '/' + gb.value);
+      if (sp.value !== 'f1_2026' || gb.value !== 'f1') f.push('anderes Modell folgt nicht der Tabelle: ' + sp.value + '/' + gb.value);
+      playerCar = { modellId: 'porsche911', device: { id: 'st-echt-ton' } };
+      echtTonAnwenden();
+      if (sp.value !== 'c5r') f.push('Handwahl wurde ueberschrieben: ' + sp.value);
     } finally {
       playerCar = m.pc;
       modus.value = 'eigene';
@@ -37817,7 +37822,6 @@
              pc: playerCar, mwName: $('mw-name') ? $('mw-name').value : '', mwSlot: $('mw-slots') ? $('mw-slots').value : '' };
   }
   function stTonZurueck(m, testNamen) {
-    echtMotortonLauf++;   // eine noch rechnende Wahl verwerfen
     const vorher = echtTonAnwendend;
     echtTonAnwendend = true;
     try {
@@ -37858,11 +37862,13 @@
       if (!SAMPLE_CARS.includes(w.motor)) f.push(m.id + ': ' + w.motor + ' kein Schleifenmotor');
       if (!imMenue(w.motor)) f.push(m.id + ': ' + w.motor + ' nicht in der Motorliste');
       if (!GEARBOXES[w.getriebe]) f.push(m.id + ': Getriebe ' + w.getriebe);
-      zeilen.push((m.id || 'ohne') + '=' + w.motor + '/' + w.getriebe + (ECHT_TON_MODELLE[m.id] && ECHT_TON_MODELLE[m.id].unsicher ? '?' : ''));
+      if (ECHT_TON_MODELLE[m.id] && ECHT_TON_MODELLE[m.id].unsicher) f.push(m.id + ' noch als unsicher markiert');
+      zeilen.push((m.id || 'ohne') + '=' + w.motor + '/' + w.getriebe);
     }
-    // Stichproben nach dem Vorbild.
-    const soll = { porsche911: 'p992gt3r', fordmustang: 'mustang2v', mercedes: 'amg_gt3', redbull: 'f1_2026', vwkaefer: 'boxster986', bmw: 'm4gt3' };
-    for (const k of Object.keys(soll)) if (echtTonFuerModell(k).motor !== soll[k]) f.push(k + ' ' + echtTonFuerModell(k).motor);
+    // Die vom Nutzer bestaetigte Tabelle.
+    const soll = { porsche911: 'p992gt3r', fordmustang: 'mustang2v', ferrari: 'f296gt3', audi: 'rs5dtm', bmw: 'm4gt3',
+                   mercedes: 'amg_gt3', mclaren: 'sd_cavallo', redbull: 'f1_2026', vwkaefer: 'boxster986' };
+    for (const k of Object.keys(soll)) if (echtTonFuerModell(k).motor !== soll[k]) f.push(k + ' ' + echtTonFuerModell(k).motor + ' statt ' + soll[k]);
     if (echtTonFuerModell('redbull').getriebe !== 'f1') f.push('Red Bull ohne F1-Getriebe');
     // Direkt: kein Umweg mehr ueber die virtuelle Zuordnung.
     if (/VF_MOTOR_FEST/.test(String(echtTonFuerModell))) f.push('echtTonFuerModell liest noch VF_MOTOR_FEST');
@@ -37883,64 +37889,187 @@
     } catch (e) { f.push('garageAufZeile: ' + String(e && e.message || e).slice(0, 120)); }
     for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3']) if (!$(id) || !$(id).options.length) f.push(id + ' fehlt');
     if (typeof garMotorZeile !== 'function') f.push('garMotorZeile entfernt');
-    // Im Ton-Menue steht jetzt der Motorton, die alte Zeile Nach Fahrzeug / Eigene ist ausgeblendet.
-    const zeile = $('echt-motorton') && $('echt-motorton').closest('.opt-row');
+    // Im Ton-Menue steht jetzt der Motorton (je Auto), die alte Zeile Nach Fahrzeug / Eigene ist ausgeblendet.
+    const zeile = $('echt-motorton-zeile');
     if (!zeile || zeile.hidden || !zeile.closest('#sub-opt-sound')) f.push('Motorton nicht im Ton-Menue');
     if (zeile && !zeile.querySelector('.wip-tag')) f.push('Motorton ohne WIP');
+    const liste = $('echt-motorton-liste');
+    if (!liste || !liste.closest('#sub-opt-sound')) f.push('Motorton-Liste nicht im Ton-Menue');
     const alt = $('sound-modus') && $('sound-modus').closest('.opt-row');
     if (!alt || !alt.hidden) f.push('alte Zeile Motorsound und Getriebe noch sichtbar');
     return { ok: !f.length, mass: f.length ? f.join('; ') : 'Garage: ' + titel };
   });
 
-  stAdd('Ton v1.8.105: Motorton-Auswahl zeigt Passend zum Auto, alle Motoren und gespeicherte Werkstattmotoren', () => {
+  stAdd('Ton v1.8.105: Motorton je Auto, eine Auswahl je Modell mit Passend zum Auto, allen Motoren und Werkstattmotoren', () => {
     if (typeof echtMotortonListe !== 'function') return { skip: true, mass: 'echtMotortonListe fehlt' };
     const m = stTonMerken();
     const f = [];
     let n = 0;
     try {
       stTonSlotSetzen('ST Ton Liste');
+      localStorage.removeItem('omegasim-echt-motorton');
       echtMotortonListe();
-      const sel = $('echt-motorton');
-      const werte = [...sel.options].map((o) => o.value);
-      n = werte.length;
-      if (werte[0] !== 'auto') f.push('erster Eintrag ' + werte[0]);
+      const sels = [...$('echt-motorton-liste').querySelectorAll('select[data-modell]')];
+      if (sels.length !== CAR_MODELLE.length) f.push(sels.length + ' Auswahlen statt ' + CAR_MODELLE.length);
+      const modelle = sels.map((s) => s.getAttribute('data-modell'));
+      for (const c of CAR_MODELLE) if (modelle.indexOf(c.id) < 0) f.push('Modell ' + (c.id || 'ohne') + ' fehlt');
       const motoren = [...$('sound-profile').options].filter((o) => !o.disabled && o.value.indexOf('mwslot:') !== 0).map((o) => o.value);
-      const fehlt = motoren.filter((v) => werte.indexOf(v) < 0);
-      if (fehlt.length) f.push('fehlende Motoren ' + fehlt.join(','));
-      const mw = [...sel.options].find((o) => o.value === 'mw:ST Ton Liste');
-      if (!mw) f.push('gespeicherter Motor fehlt');
-      else if (mw.textContent !== 'ST Ton Liste' || !mw.parentElement || mw.parentElement.tagName !== 'OPTGROUP') f.push('Werkstattmotor falsch: ' + mw.textContent);
-      if (werte.some((v) => v.indexOf('mwslot:') === 0)) f.push('angemeldeter Werkstattmotor doppelt');
+      for (const sel of sels) {
+        const werte = [...sel.options].map((o) => o.value);
+        n = werte.length;
+        const wer = sel.getAttribute('data-modell') || 'ohne';
+        if (werte[0] !== 'auto') f.push(wer + ': erster Eintrag ' + werte[0]);
+        if (sel.value !== 'auto') f.push(wer + ': zeigt ' + sel.value);
+        const fehlt = motoren.filter((v) => werte.indexOf(v) < 0);
+        if (fehlt.length) f.push(wer + ': fehlende Motoren ' + fehlt.join(','));
+        const mw = [...sel.options].find((o) => o.value === 'mw:ST Ton Liste');
+        if (!mw) f.push(wer + ': gespeicherter Motor fehlt');
+        else if (mw.textContent !== 'ST Ton Liste' || !mw.parentElement || mw.parentElement.tagName !== 'OPTGROUP') f.push(wer + ': Werkstattmotor falsch: ' + mw.textContent);
+        if (werte.some((v) => v.indexOf('mwslot:') === 0)) f.push(wer + ': angemeldeter Werkstattmotor doppelt');
+        if (sel.closest('.opt-row') === null) f.push(wer + ': nicht in einer opt-row');
+      }
       if (!t('Passend zum Auto') || (lang === 'en' && t('Passend zum Auto') === 'Passend zum Auto')) f.push('ohne Uebersetzung');
       if (I18N_ES['Passend zum Auto'] === undefined || I18N_EN['Motorton'] === undefined) f.push('EN/ES fehlt');
+      // Gewaehlt wird je Zeile einzeln.
+      echtMotortonWahlMerken('bmw', 'c5r');
+      echtMotortonZeigen();
+      for (const sel of sels) {
+        const soll = sel.getAttribute('data-modell') === 'bmw' ? 'c5r' : 'auto';
+        if (sel.value !== soll) f.push((sel.getAttribute('data-modell') || 'ohne') + ' zeigt ' + sel.value + ' statt ' + soll);
+      }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stTonZurueck(m, ['ST Ton Liste']); }
-    return { ok: !f.length, mass: f.length ? f.join('; ') : n + ' Eintraege: Passend zum Auto, alle Motoren, Werkstatt' };
+    return { ok: !f.length, mass: f.length ? f.join('; ') : CAR_MODELLE.length + ' Zeilen mit je ' + n + ' Eintraegen' };
   });
 
-  stAdd('Ton v1.8.105: Motorwerkstatt Speichern unter, Umbenennen, Loeschen (Rundlauf bis in den Motorton)', async () => {
+  stAdd('Ton v1.8.105: Motorton je Auto, die Wahl gilt fuer den Spieler, der ein Auto dieses Modells faehrt', async () => {
+    if (typeof echtMotortonSetzen !== 'function' || typeof zusatzPlatz !== 'function') return { skip: true, mass: 'echtMotortonSetzen fehlt' };
+    const m = stTonMerken();
+    const z3 = zusatzPlatz(3), merkZ3 = z3.car;
+    const f = [], mass = [];
+    const wert = (id) => $(id).value;
+    try {
+      localStorage.removeItem('omegasim-echt-motorton');
+      $('sound-modus').value = 'modell';
+      playerCar = { modellId: 'porsche911', device: { id: 'st-ton-je-auto-1' } };
+      z3.car = { modellId: 'fordmustang', device: { id: 'st-ton-je-auto-3' } };
+      echtTonAnwenden();
+      if (wert('sound-profile') !== 'p992gt3r' || wert('sound-profile-3') !== 'mustang2v') f.push('Vorgabe ' + wert('sound-profile') + '/' + wert('sound-profile-3'));
+      // Nur das Mustang-Auto bekommt c5r.
+      await echtMotortonSetzen('fordmustang', 'c5r');
+      if (wert('sound-profile-3') !== 'c5r') f.push('Spieler 3 (Mustang): ' + wert('sound-profile-3'));
+      if (wert('sound-profile') !== 'p992gt3r') f.push('Spieler 1 (Porsche) mitgezogen: ' + wert('sound-profile'));
+      // Nur das Porsche-Auto bekommt sd_cavallo; das Getriebe bleibt dann, wie es ist.
+      const gbVor = wert('setting-gearbox');
+      await echtMotortonSetzen('porsche911', 'sd_cavallo');
+      if (wert('sound-profile') !== 'sd_cavallo' || wert('sound-profile-3') !== 'c5r') f.push('Porsche/Mustang: ' + wert('sound-profile') + '/' + wert('sound-profile-3'));
+      if (wert('setting-gearbox') !== gbVor) f.push('Getriebe bei eigenem Motor angefasst');
+      const karte = echtMotortonKarte();
+      if (!(karte.fordmustang === 'c5r' && karte.porsche911 === 'sd_cavallo' && Object.keys(karte).length === 2)) f.push('Ablage ' + JSON.stringify(karte));
+      // Die Ton-Seite zeigt je Zeile die eigene Wahl.
+      const zeigt = (id) => { const s = $('echt-motorton-liste').querySelector('select[data-modell="' + id + '"]'); return s ? s.value : '?'; };
+      if (zeigt('fordmustang') !== 'c5r' || zeigt('porsche911') !== 'sd_cavallo' || zeigt('redbull') !== 'auto') f.push('Anzeige ' + zeigt('fordmustang') + '/' + zeigt('porsche911') + '/' + zeigt('redbull'));
+      // Ein anderes Auto fuer Spieler 1: Red Bull steht auf Passend zum Auto (Motor und Getriebe aus der Tabelle).
+      playerCar = { modellId: 'redbull', device: { id: 'st-ton-je-auto-1' } };
+      echtTonAnwenden();
+      if (wert('sound-profile') !== 'f1_2026' || wert('setting-gearbox') !== 'f1') f.push('Red Bull: ' + wert('sound-profile') + '/' + wert('setting-gearbox'));
+      if (wert('sound-profile-3') !== 'c5r') f.push('Spieler 3 beim Wechsel von Spieler 1: ' + wert('sound-profile-3'));
+      // Handwahl am Cockpit-Knopf (sound-profile): wird die Wahl fuer das Modell dieses Spielers (Red Bull).
+      const sp = $('sound-profile');
+      sp.value = 'z06gt3r';
+      sp.dispatchEvent(new Event('change', { bubbles: true }));
+      if (echtMotortonWahl('redbull') !== 'z06gt3r') f.push('Handwahl nicht je Modell gemerkt: ' + echtMotortonWahl('redbull'));
+      if (echtMotortonWahl('porsche911') !== 'sd_cavallo') f.push('Handwahl veraenderte Porsche');
+      echtTonAnwenden();
+      if (wert('sound-profile') !== 'z06gt3r') f.push('Handwahl wurde zurueckgesetzt: ' + wert('sound-profile'));
+      // Passend zum Auto fuer ein Modell: zurueck auf die Tabelle, Eintrag verschwindet aus der Ablage.
+      await echtMotortonSetzen('fordmustang', 'auto');
+      if (wert('sound-profile-3') !== 'mustang2v') f.push('Mustang auto: ' + wert('sound-profile-3'));
+      if (echtMotortonKarte().fordmustang !== undefined) f.push('auto bleibt in der Ablage');
+      // Getriebe von Hand: haelt fest, bis Passend zum Auto gewaehlt wird.
+      await echtMotortonSetzen('redbull', 'auto');
+      echtTonAnwenden();
+      const gb = $('setting-gearbox');
+      gb.value = 'gt3'; gb.dispatchEvent(new Event('change', { bubbles: true }));
+      if (echtTonModus() !== 'eigene') f.push('Getriebe-Handwahl nicht Eigene');
+      playerCar = { modellId: 'redbull', device: { id: 'st-ton-je-auto-1' } };
+      echtTonAnwenden();
+      if (wert('setting-gearbox') !== 'gt3') f.push('Getriebe-Handwahl ueberschrieben: ' + wert('setting-gearbox'));
+      await echtMotortonSetzen('redbull', 'auto');
+      if (echtTonModus() !== 'modell' || wert('setting-gearbox') !== 'f1') f.push('Passend zum Auto gibt das Getriebe nicht frei: ' + echtTonModus() + '/' + wert('setting-gearbox'));
+      mass.push('Spieler 1 und 3 mit eigener Wahl je Modell, Handwahl je Modell, Getriebe');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { z3.car = merkZ3; stTonZurueck(m, []); }
+    return { ok: !f.length, mass: (f.length ? f.join('; ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Ton v1.8.105: Motorton je Auto, alter Einzelwert wird fuer jedes Modell uebernommen', () => {
+    if (typeof echtMotortonKarte !== 'function') return { skip: true, mass: 'echtMotortonKarte fehlt' };
+    const m = stTonMerken();
+    const K = 'omegasim-echt-motorton';
+    const f = [];
+    const modelle = CAR_MODELLE.map((c) => c.id);
+    try {
+      // Alter Wert (Motor): jedes Modell, auch Nicht zugeordnet, bekommt ihn; die Ablage wird zur Karte.
+      localStorage.setItem(K, 'c5r');
+      let k = echtMotortonKarte();
+      for (const id of modelle) if (echtMotortonWahl(id) !== 'c5r') f.push('Modell ' + (id || 'ohne') + ': ' + echtMotortonWahl(id));
+      if (Object.keys(k).length !== modelle.length) f.push(Object.keys(k).length + ' Eintraege statt ' + modelle.length);
+      const roh = localStorage.getItem(K);
+      if (!roh || roh.charAt(0) !== '{') f.push('Ablage nicht umgeschrieben: ' + roh);
+      // Alter Werkstattmotor.
+      localStorage.setItem(K, 'mw:ST Ton Alt');
+      if (echtMotortonWahl('bmw') !== 'mw:ST Ton Alt' || echtMotortonWahl('') !== 'mw:ST Ton Alt') f.push('alter Werkstattmotor nicht uebernommen');
+      // Vorgabe oder kein Wert: alle Passend zum Auto.
+      localStorage.setItem(K, 'auto');
+      if (Object.keys(echtMotortonKarte()).length || echtMotortonWahl('bmw') !== 'auto') f.push('auto nicht leer');
+      localStorage.removeItem(K);
+      if (Object.keys(echtMotortonKarte()).length || echtMotortonWahl('audi') !== 'auto') f.push('kein Wert nicht leer');
+      // Neues Format bleibt, Unbekanntes und Kaputtes schadet nicht.
+      localStorage.setItem(K, JSON.stringify({ bmw: 'c5r', audi: 'auto', mclaren: 5 }));
+      k = echtMotortonKarte();
+      if (echtMotortonWahl('bmw') !== 'c5r' || echtMotortonWahl('ferrari') !== 'auto' || echtMotortonWahl('audi') !== 'auto' || echtMotortonWahl('mclaren') !== 'auto') f.push('Karte falsch gelesen: ' + JSON.stringify(k));
+      localStorage.setItem(K, '{kaputt');
+      if (Object.keys(echtMotortonKarte()).length) f.push('kaputte Ablage nicht leer');
+      // Und die Wahl greift danach im echten Fahren: alter Wert c5r, Auto BMW.
+      localStorage.setItem(K, 'c5r');
+      playerCar = { modellId: 'bmw', device: { id: 'st-ton-migr' } };
+      echtTonAnwenden();
+      if ($('sound-profile').value !== 'c5r') f.push('alter Wert greift nicht: ' + $('sound-profile').value);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stTonZurueck(m, []); }
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'Motor, Werkstattmotor, auto, kein Wert, neues Format, kaputt' };
+  });
+
+  stAdd('Ton v1.8.105: Motorwerkstatt Speichern unter, Umbenennen, Loeschen (Rundlauf bis in den Motorton je Auto)', async () => {
     if (!$('mw-rename') || typeof echtMotortonSetzen !== 'function') return { skip: true, mass: 'Umbenennen fehlt' };
     const m = stTonMerken();
     const f = [];
-    const inListe = (n) => [...$('echt-motorton').options].some((o) => o.value === 'mw:' + n);
+    const inListe = (n) => [...$('echt-motorton-liste').querySelectorAll('select[data-modell]')].every((s) => [...s.options].some((o) => o.value === 'mw:' + n));
+    const zeigt = (id) => { const s = $('echt-motorton-liste').querySelector('select[data-modell="' + id + '"]'); return s ? s.value : '?'; };
     try {
+      localStorage.removeItem('omegasim-echt-motorton');
+      $('sound-modus').value = 'modell';
+      playerCar = { modellId: 'porsche911', device: { id: 'st-ton-mw' } };
       // Speichern unter dem Namen im Feld.
       $('mw-name').value = 'ST Ton A';
       $('mw-save').click();
       if (!mwSlots()['ST Ton A']) f.push('nicht gespeichert');
       if (!inListe('ST Ton A')) f.push('nicht im Motorton nach Speichern');
-      // Im Motorton waehlen, dann umbenennen: die Wahl wandert mit.
-      await echtMotortonSetzen('mw:ST Ton A');
+      // Zwei Modelle waehlen den Motor: Porsche (faehrt Spieler 1) und Ferrari. Dann umbenennen: beide Wahlen wandern mit.
+      await echtMotortonSetzen('porsche911', 'mw:ST Ton A');
+      await echtMotortonSetzen('ferrari', 'mw:ST Ton A');
       if ($('sound-profile').value !== 'mwslot:ST Ton A') f.push('Wahl greift nicht: ' + $('sound-profile').value);
       $('mw-slots').value = 'ST Ton A';
       $('mw-name').value = 'ST Ton B';
       $('mw-rename').click();
-      await new Promise((r) => setTimeout(r, 0));
-      for (let i = 0; i < 50 && $('sound-profile').value !== 'mwslot:ST Ton B'; i++) await new Promise((r) => setTimeout(r, 20));
+      for (let i = 0; i < 100 && $('sound-profile').value !== 'mwslot:ST Ton B'; i++) await new Promise((r) => setTimeout(r, 20));
       const all = mwSlots();
       if (all['ST Ton A'] || !all['ST Ton B']) f.push('Umbenennen: ' + Object.keys(all).join(','));
       if (inListe('ST Ton A') || !inListe('ST Ton B')) f.push('Motorton-Liste nach Umbenennen');
-      if (echtMotortonGespeichert() !== 'mw:ST Ton B') f.push('Wahl nach Umbenennen ' + echtMotortonGespeichert());
+      if (echtMotortonWahl('porsche911') !== 'mw:ST Ton B' || echtMotortonWahl('ferrari') !== 'mw:ST Ton B') f.push('Wahlen nach Umbenennen ' + echtMotortonWahl('porsche911') + '/' + echtMotortonWahl('ferrari'));
+      if (echtMotortonWahl('bmw') !== 'auto') f.push('unbeteiligtes Modell veraendert: ' + echtMotortonWahl('bmw'));
+      if (zeigt('porsche911') !== 'mw:ST Ton B' || zeigt('ferrari') !== 'mw:ST Ton B') f.push('Anzeige nach Umbenennen ' + zeigt('porsche911') + '/' + zeigt('ferrari'));
       if ($('sound-profile').value !== 'mwslot:ST Ton B') f.push('Motor nach Umbenennen ' + $('sound-profile').value);
       if ([...$('sound-profile').options].some((o) => o.value === 'mwslot:ST Ton A')) f.push('alter Name noch in der Motorliste');
       // Umbenennen auf einen vorhandenen Namen wird abgelehnt.
@@ -37948,71 +38077,86 @@
       mwRefreshSlots();
       $('mw-slots').value = 'ST Ton B'; $('mw-name').value = 'ST Ton C'; $('mw-rename').click();
       if (!mwSlots()['ST Ton B']) f.push('Umbenennen ueberschrieb einen vorhandenen Namen');
-      // Loeschen (zweimal druecken): weg aus Ablage und Motorton, die Wahl faellt auf Passend zum Auto.
+      // Loeschen (zweimal druecken): weg aus Ablage und Motorton, beide Autos zurueck auf Passend zum Auto.
       $('mw-slots').value = 'ST Ton B';
       $('mw-del-slot').click(); $('mw-del-slot').click();
-      for (let i = 0; i < 50 && echtTonModus() !== 'modell'; i++) await new Promise((r) => setTimeout(r, 20));
+      for (let i = 0; i < 100 && $('sound-profile').value === 'mwslot:ST Ton B'; i++) await new Promise((r) => setTimeout(r, 20));
       if (mwSlots()['ST Ton B']) f.push('nicht geloescht');
-      if (inListe('ST Ton B')) f.push('nach Loeschen noch im Motorton');
-      if (echtMotortonGespeichert() !== 'auto' || echtTonModus() !== 'modell') f.push('nach Loeschen nicht Passend zum Auto');
-      if ($('echt-motorton').value !== 'auto') f.push('Anzeige ' + $('echt-motorton').value);
+      if ([...$('echt-motorton-liste').querySelectorAll('option')].some((o) => o.value === 'mw:ST Ton B')) f.push('nach Loeschen noch im Motorton');
+      if (echtMotortonWahl('porsche911') !== 'auto' || echtMotortonWahl('ferrari') !== 'auto') f.push('nach Loeschen nicht Passend zum Auto: ' + echtMotortonWahl('porsche911') + '/' + echtMotortonWahl('ferrari'));
+      if (zeigt('porsche911') !== 'auto' || zeigt('ferrari') !== 'auto') f.push('Anzeige nach Loeschen ' + zeigt('porsche911'));
+      if ($('sound-profile').value !== 'p992gt3r') f.push('Spieler 1 nach Loeschen ' + $('sound-profile').value);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stTonZurueck(m, ['ST Ton A', 'ST Ton B', 'ST Ton C']); }
-    return { ok: !f.length, mass: f.length ? f.join('; ') : 'gespeichert, gewaehlt, umbenannt (Wahl wandert mit), Doppelname abgelehnt, geloescht' };
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'gespeichert, je Auto gewaehlt, umbenannt (Wahlen wandern mit), Doppelname abgelehnt, geloescht (Autos zurueck auf Passend zum Auto)' };
   });
 
-  stAdd('Ton v1.8.105: Sicherung enthaelt die Werkstattmotoren und die Motorton-Wahl', () => {
+  stAdd('Ton v1.8.105: Sicherung enthaelt die Werkstattmotoren und die Motorton-Wahl je Auto', () => {
     if (typeof sicherungLesen !== 'function') return { skip: true, mass: 'sicherungLesen fehlt' };
     const m = stTonMerken();
     const f = [];
     try {
       stTonSlotSetzen('ST Ton Sicherung');
-      localStorage.setItem('omegasim-echt-motorton', 'mw:ST Ton Sicherung');
+      localStorage.setItem('omegasim-echt-motorton', JSON.stringify({ porsche911: 'mw:ST Ton Sicherung', bmw: 'c5r' }));
       const s = sicherungLesen();
       const ab = s.ablagen || {};
       if (!ab['chc.motorwerkstatt.v1'] || ab['chc.motorwerkstatt.v1'].indexOf('ST Ton Sicherung') < 0) f.push('Werkstattmotoren fehlen');
-      if (ab['omegasim-echt-motorton'] !== 'mw:ST Ton Sicherung') f.push('Motorton-Wahl fehlt');
+      let karte = null;
+      try { karte = JSON.parse(ab['omegasim-echt-motorton']); } catch (e) { /* unten gemeldet */ }
+      if (!karte || karte.porsche911 !== 'mw:ST Ton Sicherung' || karte.bmw !== 'c5r') f.push('Motorton-Wahl fehlt: ' + ab['omegasim-echt-motorton']);
       if (ab['omegasim-echt-ton-modus'] === undefined && m.ls.modus !== null) f.push('Modus fehlt');
+      // Eine Sicherung aus der Zeit mit dem Einzelwert wird beim Zurueckspielen gelesen (siehe Migrationstest).
+      localStorage.setItem('omegasim-echt-motorton', 'c5r');
+      if (echtMotortonWahl('audi') !== 'c5r') f.push('Sicherung mit altem Einzelwert nicht lesbar');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stTonZurueck(m, []); }
-    return { ok: !f.length, mass: f.length ? f.join('; ') : 'chc.motorwerkstatt.v1 und omegasim-echt-motorton in der Sicherung' };
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'chc.motorwerkstatt.v1 und omegasim-echt-motorton (je Auto) in der Sicherung' };
   });
 
-  stAdd('Ton v1.8.105: gewaehlter Werkstattmotor und gewaehlter Motor gelten im echten Fahren', async () => {
+  stAdd('Ton v1.8.105: gewaehlter Werkstattmotor und gewaehlter Motor gelten je Auto im echten Fahren', async () => {
     if (typeof echtMotortonSetzen !== 'function') return { skip: true, mass: 'echtMotortonSetzen fehlt' };
     const m = stTonMerken();
     const f = [], mass = [];
     try {
+      localStorage.removeItem('omegasim-echt-motorton');
+      $('sound-modus').value = 'modell';
       playerCar = { modellId: 'redbull', device: { id: 'st-ton-echt' } };
       stTonSlotSetzen('ST Ton Echt', { cyl: 6, layout: 'boxer', crank: 'even', rpm: 5200, pipe: 24, pulse: 2, decay: 20, drive: 2.4,
                                         clatter: 0.1, scatter: 0.008, intake: 0.24, load: 1 });
       echtMotortonListe();
-      const sel = $('echt-motorton');
+      // Ueber die Auswahl der Ton-Seite (Zeile Red Bull), nicht nur ueber die Funktion.
+      const sel = $('echt-motorton-liste').querySelector('select[data-modell="redbull"]');
       sel.value = 'mw:ST Ton Echt';
       sel.dispatchEvent(new Event('change', { bubbles: true }));
       const motor = 'mwslot:ST Ton Echt';
       for (let i = 0; i < 100 && $('sound-profile').value !== motor; i++) await new Promise((r) => setTimeout(r, 30));
-      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3']) if ($(id).value !== motor) f.push(id + '=' + $(id).value);
+      if ($('sound-profile').value !== motor) f.push('sound-profile=' + $('sound-profile').value);
       const b = sampleEngine.buffers[motor];
       const baender = b ? Object.keys(b) : [];
       if (baender.join(',') !== 'idle,mid,high') f.push('Baender ' + baender.join(','));
       else if (!(b.mid.buffer && b.mid.buffer.length > 1000) || b.mid.baseRpm !== 5200) f.push('Band mid leer oder falsche Drehzahl');
       if (!SAMPLE_CARS.includes(motor)) f.push('nicht als Schleifenmotor angemeldet');
-      if (echtTonModus() !== 'eigene') f.push('Modus ' + echtTonModus());
+      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3']) if (![...$(id).options].some((o) => o.value === motor)) f.push(id + ' ohne den Motor');
+      if (echtMotortonWahl('redbull') !== 'mw:ST Ton Echt') f.push('Wahl ' + echtMotortonWahl('redbull'));
+      if (echtMotortonWahl('porsche911') !== 'auto') f.push('anderes Modell betroffen');
       // Die Zuordnung darf den gewaehlten Motor nicht ueberschreiben.
       echtTonAnwenden();
       if ($('sound-profile').value !== motor) f.push('Zuordnung ueberschrieb die Wahl');
       mass.push('Werkstattmotor ' + (sampleEngine.car === motor ? 'spielt' : 'gesetzt (Ton im Test aus)'));
-      // Ein Motor aus der Liste: alle drei Spieler.
-      await echtMotortonSetzen('c5r');
-      for (const id of ['sound-profile', 'sound-profile-2', 'sound-profile-3']) if ($(id).value !== 'c5r') f.push('c5r: ' + id + '=' + $(id).value);
+      // Ein Motor aus der Liste fuer Red Bull.
+      await echtMotortonSetzen('redbull', 'c5r');
+      if ($('sound-profile').value !== 'c5r') f.push('c5r: ' + $('sound-profile').value);
       if (sel.value !== 'c5r') f.push('Anzeige ' + sel.value);
       // Zurueck auf Passend zum Auto: Red Bull -> F1.
-      await echtMotortonSetzen('auto');
+      await echtMotortonSetzen('redbull', 'auto');
       if ($('sound-profile').value !== 'f1_2026' || $('setting-gearbox').value !== 'f1') f.push('Passend zum Auto: ' + $('sound-profile').value + '/' + $('setting-gearbox').value);
       // Ein verschwundener Platz faellt auf Passend zum Auto zurueck.
-      await echtMotortonSetzen('mw:ST Ton gibt es nicht');
-      if (echtTonModus() !== 'modell' || echtMotortonGespeichert() !== 'auto') f.push('fehlender Platz nicht Passend zum Auto');
+      const ok = await echtMotortonSetzen('redbull', 'mw:ST Ton gibt es nicht');
+      if (ok !== false || echtMotortonWahl('redbull') !== 'auto') f.push('fehlender Platz nicht Passend zum Auto');
+      // Auch eine Ablage, die auf einen fehlenden Platz zeigt (z. B. aus einer Sicherung), heilt sich beim Anwenden.
+      localStorage.setItem('omegasim-echt-motorton', JSON.stringify({ redbull: 'mw:ST Ton fehlt auch' }));
+      echtTonAnwenden();
+      if (echtMotortonWahl('redbull') !== 'auto' || $('sound-profile').value !== 'f1_2026') f.push('Ablage mit fehlendem Platz nicht geheilt');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stTonZurueck(m, ['ST Ton Echt']); }
     return { ok: !f.length, mass: (f.length ? f.join('; ') + ' || ' : '') + mass.join('; ') + '; Liste, Passend zum Auto, fehlender Platz' };
