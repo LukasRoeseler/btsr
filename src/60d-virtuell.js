@@ -3760,7 +3760,16 @@
   // v1.7.132 GEMELDET: "racing with pacejka in virtual still feels too fast" (gewaehlt: nur auf den Geraden langsamer). Tempo
   // 3,4 und Griff 2,5 geben dieselben Rundenzeiten (Punktmassen-Runde, je Strecke hoechstens 1,2 % Abweichung), aber rund
   // 10 % weniger Spitzentempo und Beschleunigung; die Kurven sind etwas schneller.
-  const VF_PACEJKA_TEMPO = 3.4, VF_PACEJKA_GRIFF = 2.5;
+  // v1.8.105 BESTELLT: "Calibrate again the virtual handling 'pacejka like real cars' since you should have enough times
+  // now." Online-Listen vom 08.12.2026: drei Strecken mit echten (propacejka) und virtuellen (vf-schnell) Zeiten, die
+  // lange SGQ2RHLGRGJGR2W2R2L3R3GRG mit 3,4 / 2,5 gefahren, die zwei kurzen eigenen mit 6 / 3,25 (per Punktmassen-Runde
+  // auf 3,4 / 2,5 umgerechnet). Virtuell war im Mittel (beste Runde und Median der fuenf besten) rund 5,5 % langsamer als
+  // echt (1,03 / 0,98 / 1,10 bei der besten Runde). Die Punktmassen-Runde zeigt: der Tempofaktor wirkt auf diesen Bahnen
+  // kaum auf die Rundenzeit (3,4 -> 3,8 nur 1 %), die Kurven bestimmen sie. Daher nur der Griff: 2,5 -> 2,8 macht alle
+  // vier Messstrecken 5 % schneller, Geraden, Spitzentempo, Deckel und Anzeige bleiben wie in 1.7.132 gewaehlt. NPCs folgen
+  // ueber vfNpcQuerMax, Strecken in echter Groesse behalten ihren Weg-Faktor (vfMassstabFaktor), nur die Kurven werden
+  // dort ebenso griffiger. Werkzeug und Tabelle: omegasim-werkzeug/pacejka-kalibrierung (README, Abschnitt 1.8.105).
+  const VF_PACEJKA_TEMPO = 3.4, VF_PACEJKA_GRIFF = 2.8;
   // v1.8.80 BESTELLT: "Hast du die reale Geschwindigkeit so angepasst, dass die angezeigten KMH und Beschleunigung natürlich
   // sind (nicht innerhalb von 1s 5 Gänge hochschalten) und sich das Auto nur eben nicht maßstabsgetreu sondern schneller
   // bewegt (virtuell: pajecka wie echte CH autos)?"
