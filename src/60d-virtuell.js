@@ -228,12 +228,12 @@
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec3 p; attribute vec2 uv; uniform mat4 m; uniform vec3 aug; uniform vec3 mass; varying vec2 vuv; varying float vh;'
-      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y * mass.y, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));   // v1.8.95: mass.y = Hoehenfaktor
+      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y * mass.y + mass.z, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));   // v1.8.95: mass.y = Hoehenfaktor; v1.8.105: mass.z = Absenkung
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
-      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; varying vec2 vuv; varying float vh;'
+      'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; uniform float fuss; varying vec2 vuv; varying float vh;'
       // Farbe mal Tageslicht; zum Horizont (unten im Band) in den Dunst des Himmels gemischt
       + 'void main(){ vec4 t = texture2D(tx, vuv); if (t.a < 0.04) discard;'
-      + ' float dunst = clamp(0.30 + 0.70 * smoothstep(0.55, 1.0, vh), 0.0, 1.0);'
+      + ' float dunst = clamp(0.30 + fuss * smoothstep(0.55, 1.0, vh), 0.0, 1.0);'   // v1.8.105: fuss (0,7 echte Strecken)
       + ' vec3 c = mix(t.rgb * (0.35 + 0.65 * sonne), nebel, dunst * 0.8);'
       + ' gl_FragColor = vec4(c, t.a); }'));
     gl.linkProgram(p);
@@ -249,7 +249,7 @@
     const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
     const tx = vfTexturHoch(gl, vfHimmelBaeumeBild(), false, 2, true);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    const u = {}; ['m', 'aug', 'mass', 'tx', 'nebel', 'sonne'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
+    const u = {}; ['m', 'aug', 'mass', 'tx', 'nebel', 'sonne', 'fuss'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
     return { gl, p, u, vbo, n: a.length / 5, tx, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), pv: new Float32Array(16) };
   }
   function vfHimmelBaeumeMalen(gl, pv, auge) {
@@ -262,8 +262,16 @@
     vfTzSetzen(gl, H.u);
     gl.uniform3f(H.u.aug, auge[0], auge[1], auge[2]);   // nach vfTzSetzen (das schreibt aug aus dem Auge des Spielers)
     // v1.8.95: ohne Zimmer (Carrera-Bahnen) naeher (3400, in die ferne Ebene von 4000) und im selben Winkel (Hoehe mal 3400/5200).
-    if (VF.himmelRaum && !(VF.frei && VF.frei.himmel)) gl.uniform3f(H.u.mass, VF_HIMMEL_RING_R, VF_HIMMEL_RING_R / VF_HIMMEL_BAUM_R, 0);
+    // v1.8.105 BESTELLT: "virtuelles Fahren: am Horizont ist ein weißer Streifen - schiebe ggf den bäume-horizont etwas runter,
+    // damit der da nicht ist". Der untere Teil des Rings ist stark in den Horizontdunst gemischt (dunst bis 0,8); weil der Boden
+    // die Ringkante erst knapp unter der Hoehe 0 verdeckt, stand dieser fast weisse Dunststreifen sichtbar zwischen Boden und
+    // Baeumen. Der Ring sitzt jetzt VF_HIMMEL_RING_SENK Einheiten tiefer (der dunstigste Fuss liegt hinter dem Boden), und der
+    // Dunst steigt zum Fuss nur noch um VF_HIMMEL_RING_FUSS statt 0,7: die Baeume stehen gruen auf dem Boden. Nur Carrera-Bahnen
+    // (echte Strecken behalten ihren Ring). Kein Zusatzaufwand: ein Uniform, gleicher Zeichenaufruf.
+    const ring = VF.himmelRaum && !(VF.frei && VF.frei.himmel);
+    if (ring) gl.uniform3f(H.u.mass, VF_HIMMEL_RING_R, VF_HIMMEL_RING_R / VF_HIMMEL_BAUM_R, -VF_HIMMEL_RING_SENK);
     else gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 1, 0);
+    gl.uniform1f(H.u.fuss, ring ? VF_HIMMEL_RING_FUSS : 0.7);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tx); gl.uniform1i(H.u.tx, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
     gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
@@ -989,6 +997,8 @@
   // Die echten Strecken (VF_FREIE mit himmel) hatten das schon. AR und Marker-AR zeichnen weder Waende noch Himmel: unveraendert.
   const VF_ZIMMER_STORE = 'omegasim-vf-zimmer';
   const VF_HIMMEL_FERN = 4000, VF_HIMMEL_RING_R = 3400;
+  // v1.8.105: Ring tiefer (Welt-Einheiten) und schwaecherer Dunst am Fuss (Anstieg 0,7 -> VF_HIMMEL_RING_FUSS), siehe vfHimmelBaeumeMalen
+  const VF_HIMMEL_RING_SENK = 50, VF_HIMMEL_RING_FUSS = 0.25;
   function vfZimmerAn() { try { return localStorage.getItem(VF_ZIMMER_STORE) === 'an'; } catch (e) { return false; } }
   // true: Himmel statt Zimmerwaenden (echte Strecken mit himmel, sonst die je Fahrt gesetzte Wahl VF.himmelRaum).
   function vfHimmelStatt() {
@@ -1065,6 +1075,7 @@
         + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }'
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
+        + (ULT ? '' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality (x dunkel, y glatt, z mittlerer Glanz, w Spiegelung)
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
         + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
@@ -1073,11 +1084,13 @@
         + 'void main(){'
         + ' vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv);'
         + (ULT ? vfUltraFlaecheGlsl(vfGlanzFarbe()) : ''
-        + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
-        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * t.a);'   // v1.8.13: e^4 statt e^3, 0,6
+        + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - qb.x) * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
+        // v1.8.105: Glanzkorn (Sandkorn im Glanzkanal) zum mittleren Glanz hin geglaettet, Spiegelung der Fahrbahn schwaecher.
+        + ' float ga = mix(t.a, qb.z, qb.y);'
+        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * ga * qb.w);'   // v1.8.13: e^4 statt e^3, 0,6
         // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
-        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * t.a * 3.0;'
-        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * t.a * 0.3;'   // v1.7.81: Satin-Glanzhof
+        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * ga * 3.0;'
+        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * ga * 0.3;'   // v1.7.81: Satin-Glanzhof
         // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
         // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }')
@@ -1100,7 +1113,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit',
+    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb',
       'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
@@ -2631,6 +2644,7 @@
       txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.05 : vfBahnGlanz(),
+      bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null,   // v1.8.105: Fahrbahn in Quality dunkler und glatter
       belag: echt ? vfEchtBelagPuffer(gl, q) : null, bodenDreiecke: boden.dreiecke || boden.daten.length / 24,   // v1.8.70
       auflage: (prog.einfach || echt || vfHimmelStatt()) ? null : vfAuflageBauen(gl, pts, art),   // v1.8.95: ohne Zimmer kein Fensterlicht und kein Wandfuss-Schatten   // v1.7.81: Fensterlicht, Schatten am Wandfuss
       poster: (prog.einfach || vfHimmelStatt()) ? null : vfPosterBauen(gl, pts, art, q),   // v1.8.45: mit Himmel keine Poster   // v1.7.81: Waldposter an den Waenden (Rasen)
@@ -2681,9 +2695,10 @@
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.enableVertexAttribArray(P.auv);
     const nmK = F.nm || {};
-    const zeichne = (pu, tx, glanz, bump, nm, ab, st, dk) => {
+    const zeichne = (pu, tx, glanz, bump, nm, ab, st, dk, qb) => {
       if (!P.einfach) gl.uniform1f(u.glanz, glanz);
       if (P.qual) gl.uniform1f(u.bump, bump);
+      if (P.qual && !P.ultra) { if (qb) gl.uniform4f(u.qb, qb[0], qb[1], qb[2], qb[3]); else gl.uniform4f(u.qb, 0, 0, 0, 1); }   // v1.8.105
       if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0, dk || 0);
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
@@ -2696,7 +2711,7 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
-    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel);   // v1.7.34: Glanz je Fahrbahnart
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel, F.bahnQ);   // v1.7.34: Glanz je Fahrbahnart
     zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub, VF_MATERIAL.rand.dunkel);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
@@ -3402,8 +3417,17 @@
     mustanggt3: { indigo: 'violett', hellblau: 'blau', gold: 'schwarz', bunt: 'weiss', gelb: 'gelb' },
     p992gt3r: { loewe: 'orange', drache: 'rot', gelb: 'gelb', wrs: 'weiss' },
   };
+  // v1.8.105 BESTELLT: "Zeige für den Mustang und Porsche nur die custom liveries und nicht die soliden Farben (die kannst du
+  // einfach droppen)." Autos in VF_NUR_LIVREES bieten nur ihre Lackierungen an: keine Lackfarben, kein "Original" (die
+  // Grundlackierung) - im Farbraster des Auto-Popups, in der Garage (Pfeile und Palette) und beim Zeichnen (eine gespeicherte
+  // Lackfarbe faerbt sie nicht um). Eine alte Wahl (Lackfarbe, Original oder eine fehlende Lackierung) faellt auf die
+  // Vorgabe (VF_LIVREE_VORGABE) zurueck. Allgemein: fuer ein weiteres Auto (als naechstes der Audi RS5) seine id hier
+  // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r'];
+  function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
   function vfLackFarbenFuer(auto) {
+    if (vfNurLivrees(auto)) return [];   // v1.8.105
     const weg = Object.values(VF_LIVREE_STATT_FARBE[auto] || {});
     return VF_LACK_FARBEN.filter((f) => f.v && weg.indexOf(f.id) < 0);
   }
@@ -3425,6 +3449,9 @@
     };
     try {
       const v = localStorage.getItem(VF_LIVREE_STORE) || '';
+      // v1.8.105: nur Lackierungen - gespeichert eine gueltige Lackierung dieses Autos, sonst die Vorgabe (auch fuer eine
+      // alte Lackfarbe oder Original).
+      if (vfNurLivrees(auto)) { const id = v.startsWith(auto + ':') ? v.slice(auto.length + 1) : ''; return l.some(([x]) => x === id) ? id : vorgabe; }
       if (!v.startsWith(auto + ':')) return (vorgabe && auto === vfAutoWahl() && vfLack()) ? stattLack() : vorgabe;
       const id = v.slice(auto.length + 1);
       if (!id) return stattLack();
@@ -3438,6 +3465,7 @@
   function vfLackOptionen(auto) {
     const farbListe = vfLackFarbenFuer(auto);   // v1.8.95: ohne die durch Lackierungen ersetzten Farben
     const livreeListe = VF_LIVREES[auto] || [];
+    if (vfNurLivrees(auto)) return livreeListe.map(([id, name]) => ({ v: '', livree: id, n: name }));   // v1.8.105: ohne Original
     return [
       { v: '', livree: '', n: 'Original' },
       ...farbListe.map((f) => ({ v: f.v, livree: '', n: f.n })),
@@ -3445,15 +3473,11 @@
     ];
   }
   // Der Index der aktuellen Wahl (Farbe oder Lackierung) in vfLackOptionen(auto).
+  // v1.8.105: direkt in der Liste gesucht (gleiches Ergebnis wie bisher, gilt auch ohne Original bei VF_NUR_LIVREES).
   function vfLackIndex(auto) {
-    const livAkt = vfLivree(auto);
-    const nFarben = vfLackFarbenFuer(auto).length;
-    if (livAkt) {
-      const li = (VF_LIVREES[auto] || []).findIndex(([id]) => id === livAkt);
-      return 1 + nFarben + (li >= 0 ? li : 0);
-    }
-    const ci = vfLackFarbenFuer(auto).findIndex((f) => f.v === vfLack());
-    return ci >= 0 ? 1 + ci : 0;
+    const livAkt = vfLivree(auto), opts = vfLackOptionen(auto);
+    const i = livAkt ? opts.findIndex((o) => o.livree === livAkt) : opts.findIndex((o) => !o.livree && o.v === vfLack());
+    return i >= 0 ? i : 0;
   }
   // Die Farbe der Karosserie: Der Shader faerbt sie um (Helligkeit des Texels mal Lackfarbe, uniform lack = 1), statt zu
   // multiplizieren - sonst wuerde Rot auf einem gelben Auto Orange. Ohne Farbe bleibt das Modell, wie es ist.
@@ -3946,6 +3970,24 @@
   const VF_BELICHTUNG = vfReglerLesen('omegasim-vf-belichtung', 1.0);
   const VF_BUMP_BODEN = vfReglerLesen('omegasim-vf-bump-boden', 1.0);
   const VF_BUMP_BAHN = vfReglerLesen('omegasim-vf-bump-bahn', 0.6);
+  // v1.8.105 BESTELLT: "Grafik bei High macht, dass die Strecke etwas zu rau aussieht und zu hell". Ursache: in Quality (High)
+  // spiegelt die Fahrbahn den Himmel mit dem Glanzkanal der Textur je Pixel (Sandkorn 0,7..1,3), das Korn blitzte in der
+  // ganzen Spiegelung als helles Rauschen; dazu fehlte die Abdunklung, die Ultra hat (VF_MATERIAL.bahn.dunkel). Nur die
+  // Carrera-Fahrbahn in Quality: Grundfarbe um dunkel dunkler wie in Ultra, Glanzkorn zu glatt Teilen zum mittleren Glanz
+  // der Textur (wie gl2S in Ultra), Himmelsspiegelung mal spiegel, Relief mal bump. Performance und Ultra bleiben, kein
+  // zusaetzlicher Texturzugriff (ein vec4-Uniform je Zeichenaufruf).
+  const VF_QUAL_BAHN = { dunkel: 0.25, glatt: 0.75, spiegel: 0.7, bump: 0.5 };
+  // Mittlerer Glanz (Alphakanal) der Fahrbahntextur, je Bahnart einmal (jedes 7. Pixel reicht).
+  const vfQualBahnMittel = {};
+  function vfQualBahn() {
+    const art = vfBahnArt();
+    if (vfQualBahnMittel[art] === undefined) {
+      let m = 0.64;
+      try { const d = vfBahnTexturDaten().d; let s = 0, n = 0; for (let i = 3; i < d.length; i += 28) { s += d[i]; n++; } if (n) m = s / n / 255; } catch (e) { /* Vorgabe */ }
+      vfQualBahnMittel[art] = m;
+    }
+    return [VF_QUAL_BAHN.dunkel, VF_QUAL_BAHN.glatt, vfQualBahnMittel[art], VF_QUAL_BAHN.spiegel];
+  }
   const VF_AO_INNEN = vfReglerLesen('omegasim-vf-ao-innen', 0.6);
   const VF_SCHATTEN_BIAS = vfReglerLesen('omegasim-vf-schatten-bias', 0.0015);
   // v1.5.151: PCF-Kernradius in Texeln (statt der festen 0.0004 in UV). Der Kern wird im Draw-Pfad mit der
@@ -5984,10 +6026,17 @@
     // Textur }, z. B. schwarze Anbauteile und Kuehler des Porsche), nur fuer die volle Fassung (die Performance-Fassung hat
     // ueberlappende UV-Flaechen, tools/p992_anbau.py).
     if (livree && !daten.meta.perfFassung) livree.list.forEach((l) => { Object.keys(l.anbauTex || {}).forEach((b) => { livreeTex[l.id + ':' + b] = vfTextur(gl, pfad + l.anbauTex[b]); }); });
+    // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend
+    // sein (glänzender Lack)". list[].radTex = { Basis-Textur eines Radteils: Textur je Lackierung } (goldene Felgen), in beiden
+    // Fassungen (einfarbige Felgentexturen, die UV-Lage spielt keine Rolle; tools/p992_livree.py). list[].glanz = Faktor fuer
+    // den Klarlack der Karosserie (vfModellZeichnen), je Lackierung in livreeGlanz.
+    if (livree) livree.list.forEach((l) => { Object.keys(l.radTex || {}).forEach((b) => { livreeTex[l.id + ':' + b] = vfTextur(gl, pfad + l.radTex[b]); }); });
+    const livreeGlanz = {};
+    if (livree) livree.list.forEach((l) => { if (l.glanz > 0) livreeGlanz[l.id] = l.glanz; });
     // v1.7.13: neutrale helle Grundtextur fuer eine Lackfarbe (sonst faerbt die Farbe eine dunkle Grundlackierung um).
     if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
-             livree, livreeTex,
+             livree, livreeTex, livreeGlanz,
              ecken: daten.meta.flugzeug ? daten.ecken : null,   // v1.8.13: fuer das Flugzeug-Wrack (vfFlugWrackBauen)
              aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
              // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
@@ -9361,6 +9410,7 @@
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
   function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
+    if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
@@ -9478,6 +9528,9 @@
     // wirkt auch das Leuchten (Bloom); Selbstleuchten, Lichtpunkte und Kegel sind deshalb deutlich zurueckgenommen.
     const ruecklichtEmis = (bremst ? 0.9 : (licht ? 0.4 : 0)) * (arL ? arL.emis : 1);
     const lackTint = vfLackTint(lackHex);
+    // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
+    // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
+    const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
     // v1.7.32 (Leistung): ab gut drei Wagenlaengen sieht man den Innenraum durch die Scheiben nicht mehr - weglassen.
     for (const t of Q.aufbauTeile) {
       if (fern && vfIstInnen(t)) continue;
@@ -9493,7 +9546,7 @@
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
       dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, 0.5, 0, lackTeil && lackHex ? 1 : 0);
+      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
     dreckJetzt = 0;
@@ -11102,7 +11155,7 @@
         b.onclick = (e) => { e.stopPropagation(); vfLackSetzen(f.v); vfLivreeSetzen(''); vfGarageNeu(); };
         palette.appendChild(b);
       });
-      zeile.querySelector('.gk-w').appendChild(palette);
+      if (!vfNurLivrees(autos[ja].v)) zeile.querySelector('.gk-w').appendChild(palette);   // v1.8.105: nur Lackierungen - keine Farbpunkte
       const vor = document.createElement('div');
       vor.className = 'opt-row opt-breit vf-vorschau';
       const img = document.createElement('img');

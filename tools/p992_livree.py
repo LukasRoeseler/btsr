@@ -264,7 +264,9 @@ def farbe_loewe(pos, nrm):
 # Namen und Sponsoren; der Drache ist eine eigene, abstrakte Zeichnung (drache_seite).
 from mustang_livree import rauschen, schraffur, _glatt   # noqa: E402
 
-ROT25 = np.array([188, 24, 28]); GOLD25 = np.array([222, 176, 82]); GOLD25_D = np.array([150, 108, 40])
+# v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
+# (glänzender Lack)". Tiefrot statt Orangerot (vorher 188, 24, 28); goldene Felgen und Glanz siehe LIVREE_EXTRA.
+ROT25 = np.array([142, 10, 20]); GOLD25 = np.array([222, 176, 82]); GOLD25_D = np.array([150, 108, 40])
 GELB_P = np.array([250, 184, 18]); WEISS14 = np.array([238, 238, 236]); ROT14 = np.array([208, 24, 32])
 SCHWARZ14 = np.array([22, 22, 26])
 
@@ -407,6 +409,16 @@ LIVREEN = [('loewe', 'Orange / Grau', 'p992gt3r_livree_loewe.jpg'),
            ('wrs', 'Weiß / Rot / Schwarz', 'p992gt3r_livree_wrs.jpg')]
 
 
+# v1.8.105: Zusaetze je Lackierung in auto.json (list[]): glanz = Faktor fuer den Klarlack der Karosserie (1 = wie alle Autos;
+# Quality: klar 0,5 * glanz, Ultra: staerkere Kunststoffspiegelung, vfModellZeichnen), radTex = { Basis-Textur eines Radteils:
+# Textur je Lackierung } wie anbauTex, aber auch fuer die Performance-Fassung (die Felgentexturen sind einfarbig 4 x 4, die
+# ueberlappenden UV-Flaechen von auto_perf spielen keine Rolle). Gold wie GOLD25, etwas satter fuer Metall.
+FELGE_GOLD = (214, 166, 58)
+FELGE_GOLD_DATEI = 'p992gt3r_felge_gold.jpg'
+FELGEN = ['p992gt3r_ext_rim.jpg', 'p992gt3r_ext_rim_0.jpg', 'p992gt3r_ext_rim_1.jpg', 'p992gt3r_ext_rim_2.jpg']
+LIVREE_EXTRA = {'drache': {'glanz': 1.8, 'radTex': {f: FELGE_GOLD_DATEI for f in FELGEN}}}
+
+
 def farbe_fuer(pos, nrm, art):
     """pos, nrm: (k,3). Liefert (k,3) uint8.
 
@@ -495,12 +507,23 @@ def main():
     # Grundlackierung um (Shader: Helligkeit des Texels mal Farbe), das Auto wurde dunkel. Mit Lackfarbe nimmt die App
     # deshalb diese neutrale helle Textur (einfarbig, Helligkeit ueber der Kappe des Shaders).
     Image.new('RGB', (8, 8), (205, 205, 205)).save(os.path.join(ORDNER, 'p992gt3r_livree_neutral.jpg'), quality=95)
+    # v1.8.105: goldene Felge (einfarbig 4 x 4 wie die Original-Felgentexturen)
+    if not nur or 'drache' in nur:
+        Image.new('RGB', (4, 4), FELGE_GOLD).save(os.path.join(ORDNER, FELGE_GOLD_DATEI), quality=95)
+        print('drache ->', FELGE_GOLD_DATEI)
     # v1.7.128: anbauTex (Texturen der Anbauteile je Lackierung: { Basis-Textur: Lackierungs-Textur }) schreibt tools/p992_anbau.py.
     # v1.8.95: anbauTex gab es nur fuer Blau / Silber (tools/p992_anbau.py); vorschau = Garagenbild je Lackierung
     # (tools/vorschau_bilder.py).
-    meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg',
-                      'list': [{'id': a, 'name': n, 'tex': f, 'vorschau': 'vorschau.webp' if i == 0 else 'vorschau_' + a + '.webp'}
-                               for i, (a, n, f) in enumerate(LIVREEN)]}
+    # v1.8.105: anbauTex (tools/p992_anbau.py) aus dem alten Eintrag behalten, LIVREE_EXTRA dazu.
+    alt = {e['id']: e for e in (meta.get('livree') or {}).get('list', [])}
+    liste = []
+    for i, (a, n, f) in enumerate(LIVREEN):
+        e = {'id': a, 'name': n, 'tex': f, 'vorschau': 'vorschau.webp' if i == 0 else 'vorschau_' + a + '.webp'}
+        if alt.get(a, {}).get('anbauTex'):
+            e['anbauTex'] = alt[a]['anbauTex']
+        e.update(LIVREE_EXTRA.get(a, {}))
+        liste.append(e)
+    meta['livree'] = {'paint': 'p992gt3r_ext_carpaint_inst.jpg', 'neutral': 'p992gt3r_livree_neutral.jpg', 'list': liste}
     json.dump(meta, open(os.path.join(ORDNER, 'auto.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
     print('auto.json: livree eingetragen')
 
