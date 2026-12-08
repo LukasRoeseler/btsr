@@ -10,7 +10,7 @@
   //
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.4.0';
+  const ML_VERSION = '0.5.0';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
@@ -1190,9 +1190,25 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
       VF.bildHook = mlB5Bild;
       VF.studieMalen = mlB5Malen;
       VF.endeHook = mlB5Ende;
+      mlB5Tempo(true);
     }, fehler);
   }
+  // Tempo auch in jedem Physiktakt begrenzen: die Physik laeuft im eigenen Takt (controlHeartbeat), nicht je Bild. Bei
+  // langsamem Malen (schwaches Handy, viel Last) lief das Auto sonst zwischen zwei Bildern ueber die Grenze.
+  let mlB5Phys = null;
+  function mlB5Tempo(an) {
+    if (mlB5Phys) { if (mlB5Phys.orig) mlB5Phys.eng.update = mlB5Phys.orig; else delete mlB5Phys.eng.update; mlB5Phys = null; }
+    if (!an || typeof physEngine === 'undefined' || !physEngine || typeof physEngine.update !== 'function') return;
+    const eng = physEngine, orig = eng.update, eigen = Object.prototype.hasOwnProperty.call(eng, 'update');
+    mlB5Phys = { eng, orig: eigen ? orig : undefined };
+    eng.update = function (inp, dt) {
+      const o = orig.call(this, inp, dt), vmax = ML_B5_KMH / TACHO_SCALE;
+      if (ml && ml.b5 && this.state && this.state.speedKmh > vmax) this.state.speedKmh = vmax;
+      return o;
+    };
+  }
   function mlB5Ende() {
+    mlB5Tempo(false);
     mlB5Oberflaeche(false);
     VF.mlB5Mauer = null;
     mlZeigen(true);
