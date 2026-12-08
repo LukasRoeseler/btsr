@@ -462,6 +462,7 @@
   }
   // Griff neben der Bahn (VF.abseits) nach dem Belag unter dem Auto: Kies 0,45, Rasen 0,55, Asphalt und Beton voll.
   function vfAbseitsGriff() {
+    if (!vfAbseitsBremseAn()) return 1.0;   // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden."
     if (!VF.gel) return 0.55;
     const b = vfGelBelag(VF.x, VF.y);
     return b === VF_BELAG_BAHN ? 1.0 : (VF_BELAG_GRIFF[b] !== undefined ? VF_BELAG_GRIFF[b] : 0.55);
