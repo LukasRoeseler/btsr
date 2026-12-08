@@ -1051,7 +1051,15 @@
     // v1.7.22 BESTELLT: "Bei BUILT TRACK soll immer direkt die gebaute Strecke angezeigt werden. Wenn keine da ist, zeig
     // die Fallbackstrecke an (auch im REAL modus)." Ohne gebaute Bahn zeigt die Kachel Balkonia (VF_ERSATZ_CODE).
     let vorschauTiles = teileAn >= 3 ? currentTrackTiles : null, ersatzVorschau = false;
-    if (!vorschauTiles) { try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; } } catch (e) { /* ohne */ } }
+    // v1.8.105: Ersatzstrecke = Strecke der neuesten echten Zeiten mit Boxengasse (vfErsatzCode), sonst Balkonia.
+    let ersatzCode = '', ersatzName = t('Ersatzstrecke Balkonia');
+    if (!vorschauTiles) {
+      try {
+        ersatzCode = vfErsatzCode();
+        const p = codeToTrack(ersatzCode);
+        if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; ersatzName = vfErsatzName(); }
+      } catch (e) { /* ohne */ }
+    }
     const vorschauAn = (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
     if (faStrecke) faStrecke.classList.toggle('k-vorschau', vorschauAn || !!vfFreiKarte);
@@ -1059,7 +1067,7 @@
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
     if (vorschauAn) {
-      try { bildNeu = ersatzVorschau ? 'karte:ersatz' : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
+      try { bildNeu = ersatzVorschau ? 'karte:ersatz:' + ersatzCode : 'karte:' + trackToCode(currentTrackTiles, trackRotationDeg); }
       catch (e) { bildNeu = 'karte'; }
     } else {
       bildNeu = !bahn && foto ? 'foto:' + foto.length : (bahn ? 'strecke-bahn' : 'strecke-frei');
@@ -1087,9 +1095,9 @@
     }
     kZeilen($('fa-strecke-info'), vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
-         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), t('Ersatzstrecke Balkonia')] : [t('Teile'), String(kTeile())]]
+         vfK ? [t('Strecke'), t('nur virtuell')] : ersatzVorschau ? [t('Strecke'), ersatzName] : [t('Teile'), String(kTeile())]]
       : bahn
-      ? (ersatzVorschau ? [[t('Strecke'), t('Ersatzstrecke Balkonia')], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
+      ? (ersatzVorschau ? [[t('Strecke'), ersatzName], ['Code', '–']] : [[t('Teile'), String(kTeile())], ['Code', kCode() || '–']])
       : [[t('Modus'), t('Ausdruck, ohne Bahn')], [t('Streckenfoto'), foto ? t('hochgeladen') : t('keins')]]);
     // v0.9.45 BESTELLT: "zeige im FAHREN-Menue in der Streckenkachel (wenn sie auf Bahn
     // eingestellt ist) 'Raum' an".

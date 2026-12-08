@@ -65,14 +65,18 @@
   // v1.5.84 BESTELLT: "Fallback-Strecke soll eine Boxengasse haben (ersten beiden Geraden nach Start/Ziel kannst du durch
   // Boxengasse ersetzen)". Balkonia wie in der Challenge (SG2RLGR3...), nur G2 -> B: das Boxenteil ist so lang wie zwei
   // Geraden, die Form der Strecke bleibt. Die Challenge selbst bleibt unveraendert.
+  // v1.8.105: VF_ERSATZ_CODE ist nur noch der letzte Rueckfall (und die Strecke der Probefahrt). Ohne gebaute Bahn faehrt
+  // Virtuell auf der Strecke der neuesten echten Zeiten mit Boxengasse vor Start/Ziel (vfErsatzCode, 72c-strecken-online.js).
   const VF_ERSATZ_CODE = 'SBRLGR3LGHLGLJR4G3R2@270';
   function vfTilesWaehlen() {
     if (currentTrackTiles && currentTrackTiles.length >= 3) return currentTrackTiles;
-    const p = codeToTrack(VF_ERSATZ_CODE);
+    let p = null, fest = true;
+    try { const e = vfErsatzInfo(); p = codeToTrack(e.code); fest = e.quelle === 'fest'; } catch (e) { p = null; }
+    if (!p || !p.tiles || p.tiles.length < 3) { p = codeToTrack(VF_ERSATZ_CODE); fest = true; }
     if (p && p.tiles && p.tiles.length >= 3) {
       currentTrackTiles = p.tiles;
       if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
-      showHudToast(t('Keine Strecke im Editor - es geht auf Balkonia'));
+      showHudToast(fest ? t('Keine Strecke im Editor - es geht auf Balkonia') : t('Keine Strecke im Editor - es geht auf die Strecke mit den neuesten Zeiten'));
       return p.tiles;
     }
     return null;
@@ -10954,7 +10958,7 @@
     const E = vfEditorBahnTeile();
     vfStreckePopupListe().forEach((k) => {
       const kachel = vfWahlKachel({
-        daten: { strecke: k }, name: k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + t('Ersatzstrecke Balkonia') + ')' : ''),
+        daten: { strecke: k }, name: k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + vfErsatzName() + ')' : ''),
         aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
       });
       G.raster.appendChild(kachel);
