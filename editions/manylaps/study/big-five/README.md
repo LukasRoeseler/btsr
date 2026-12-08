@@ -1,0 +1,147 @@
+# Study 6: The Big Five by car (draft)
+
+**Status: draft, test mode, no data collection.** This folder holds a short description only. A full Quarto
+preregistration (like the other study folders: `preregistration.qmd`, `analysis.R`, `mock_data.csv`) is not written yet.
+
+## Purpose
+
+Players answer a short Big Five personality questionnaire by driving: each statement is answered by driving through one
+of five gates (1 = disagree strongly, 5 = agree strongly). The study asks whether a questionnaire answered this way
+gives usable scores. A practice run before the statements checks whether players hit the gate they mean to hit.
+At the end, players see their five scores with percentiles and confidence intervals.
+
+## Procedure
+
+1. Start page: consent, 18+, age and gender (once for all studies, as in the other studies).
+2. Choose a car model (all drive the same).
+3. Instructions: five gates side by side, gate 1 on the left, gate 5 on the right; brake and stop at any time; no time limit.
+4. Practice run: drive through gates 1, 5, 1, 2, 3, 4 in this order. The target is shown at the top ("Drive through gate 5")
+   and the target gate is yellow. Each pass through a gate is recorded (target and gate actually passed). Passing between
+   two gates or outside the row does not count as a trial: the same target comes again (counted as `probefahrt_daneben`).
+   Afterwards the result is shown briefly ("Practice run: 5 of 6 correct"). Nobody is excluded in the app.
+5. 20 statements, one per gate row. The statement is shown large at the top as soon as the previous row is passed and stays
+   until the car passes the next row (about 80 m later; at the speed limit about 6 to 7 s, and the player can brake and
+   stop as long as they like). After a gate is passed, the chosen number and its label are shown for 1.3 s, then the next
+   statement. Passing between two gates or outside the row: "Missed", the same statement again at the next row.
+6. Results: per trait the score, percentile and 95 % range (see Scoring), and the practice run accuracy.
+
+Escape or the close button ends the drive; "Drive again" continues where the player stopped (answers so far are kept;
+counted as an aborted drive). Only the first completed run of the study counts (`gewertet`), as in all ManyLaps studies.
+
+## Scene
+
+A long, straight corridor: asphalt, concrete walls left and right, no kerbs or scenery inside. Technically a free track of
+the virtual engine (`mlkorridor`, built in the edition code as a loop of two 4000-unit straights and two half circles), so
+the corridor never ends. Only one row of five gates exists at a time; after each pass the next row is placed 150 units
+(about 80 m) ahead on the straight. Gate opening 6.6 units (about 1.8 car widths), posts 0.6 units, 1.6 units between two
+gates, 5.6 units high, blue top bar with a sign above it showing the number and (if there is room on the screen) the label.
+Posts and walls are solid (the car bounces off and can continue). Speed is limited to 60 km/h on the speedometer.
+Controls: keyboard, gamepad and touch as in the other studies.
+
+## Items, source and licence
+
+Mini-IPIP: Donnellan, M. B., Oswald, F. L., Baird, B. M., & Lucas, R. E. (2006). The Mini-IPIP scales: Tiny-yet-effective
+measures of the Big Five factors of personality. *Psychological Assessment, 18*(2), 192-203.
+https://doi.org/10.1037/1040-3590.18.2.192
+
+The items come from the International Personality Item Pool (IPIP, https://ipip.ori.org), whose items are in the public
+domain (Goldberg, 1999, "A broad-bandwidth, public domain, personality inventory"; Goldberg et al., 2006). The IPIP key
+page read for this study does not itself contain a licence statement: **to be verified** on the IPIP home page before use.
+
+Wording and keying below were checked against the IPIP scoring key of the Mini-IPIP (IPIP mirror,
+`ipip.ori.org/MiniIPIPKey.htm`, read 2026-12-08). The order 1 to 20 (E, A, C, N, I in turn) follows the questionnaire in
+the appendix of Donnellan et al. (2006): **to be verified** (the article itself could not be read).
+English shows the source wording after "I ...". German and Spanish are our own translations, **not validated**.
+
+| No. | Trait | Key | Item (source wording) |
+|---|---|---|---|
+| 1 | E | + | Am the life of the party. |
+| 2 | A | + | Sympathize with others' feelings. |
+| 3 | C | + | Get chores done right away. |
+| 4 | N | + | Have frequent mood swings. |
+| 5 | I | + | Have a vivid imagination. |
+| 6 | E | - | Don't talk a lot. |
+| 7 | A | - | Am not interested in other people's problems. |
+| 8 | C | - | Often forget to put things back in their proper place. |
+| 9 | N | - | Am relaxed most of the time. |
+| 10 | I | - | Am not interested in abstract ideas. |
+| 11 | E | + | Talk to a lot of different people at parties. |
+| 12 | A | + | Feel others' emotions. |
+| 13 | C | + | Like order. |
+| 14 | N | + | Get upset easily. |
+| 15 | I | - | Have difficulty understanding abstract ideas. |
+| 16 | E | - | Keep in the background. |
+| 17 | A | - | Am not really interested in others. |
+| 18 | C | - | Make a mess of things. |
+| 19 | N | - | Seldom feel blue. |
+| 20 | I | - | Do not have a good imagination. |
+
+E = Extraversion, A = Agreeableness, C = Conscientiousness, N = Neuroticism (the source scores the lexical Emotional
+Stability scale in reverse and calls it Neuroticism), I = Intellect/Imagination.
+
+Response scale: 1 disagree strongly, 2 disagree, 3 neutral, 4 agree, 5 agree strongly (as requested). Note: the usual
+IPIP instruction uses accuracy anchors ("very inaccurate" to "very accurate"); this deviation should be stated in the
+preregistration.
+
+## Scoring
+
+- Reverse-keyed items: 6 minus the answer. Trait score = mean of its four items (1 to 5).
+- Percentile against the norm sample with a normal approximation: z = (score - M) / SD, percentile = 100 * Phi(z).
+- Standard error of measurement SEM = SD * sqrt(1 - alpha). 95 % range = score +- 1.96 * SEM, cut to 1 to 5, also shown
+  as a percentile range (Phi of both ends).
+- Worked example (checked in `tools/manylaps_test.py`): Extraversion answers 4, 2, 4, 1 for items 1, 6, 11, 16 give
+  (4 + 4 + 4 + 5) / 4 = 4.25; z = (4.25 - 3.27) / 0.89 = 1.101, percentile 86.5; SEM = 0.89 * sqrt(0.23) = 0.427;
+  range 3.413 to 5 (5.087 cut), percentile 56.4 to 97.4.
+
+## Norms and reliabilities
+
+| Trait | M | SD | alpha |
+|---|---|---|---|
+| Extraversion | 3.27 (to be verified) | 0.89 (to be verified) | .77 |
+| Agreeableness | 3.95 (to be verified) | 0.70 (to be verified) | .70 |
+| Conscientiousness | 3.42 (to be verified) | 0.82 (to be verified) | .69 |
+| Neuroticism | 2.63 (to be verified) | 0.80 (to be verified) | .68 |
+| Intellect/Imagination | 3.69 (to be verified) | 0.71 (to be verified) | .65 |
+
+- **alpha**: verified. Values as given for the Mini-IPIP on the IPIP pages (`MiniIPIPKey.htm`, `MiniIPIPTable.htm`,
+  read 2026-12-08; there attributed to Donnellan et al., 2006).
+- **M and SD: to be verified.** They are provisional placeholders written from memory for the student sample of Donnellan
+  et al. (2006, Study 1). No source that could be read confirmed them (the article and the PMC/PeerJ pages of later
+  validation studies were not accessible). Before use, take M, SD and N from Table 1 of Donnellan et al. (2006) or from a
+  larger sample (for example Baldasaro, Shanahan, & Bauer, 2013, *Journal of Personality Assessment, 95*(1), 74-84,
+  Add Health, N = 15,701, mean age 29.1) and enter them in `ML_B5_NORM` in `editions/manylaps/98z-manylaps.js`; then set
+  `geprueft: true`. The result screen says that the norms are provisional while `geprueft` is false.
+- Sample of the norms: to be verified together with M and SD.
+
+## Data format (local only)
+
+One record per run in `manylaps:manylaps.v1` (same fields as the other studies: `studie: "bigfive"`, code, time,
+version, language, age, gender, car, input device, screen size class, `abbrueche`, `strecke: "mlkorridor"`,
+`gewertet`, `gesendet: false`), plus `b5`:
+
+| Field | Meaning |
+|---|---|
+| `fragebogen` | "Mini-IPIP (Donnellan et al., 2006), 20 Aussagen, Antwort 1 bis 5" |
+| `antworten` | 20 answers 1 to 5 in item order (raw, not reversed) |
+| `zeiten_ms` | per item: ms from showing the statement (after the confirmation) to passing the gate, including repeats |
+| `wiederholungen` | per item: how often the row was missed (between gates or outside) |
+| `probefahrt` | 6 objects `{ziel, tor}`: target gate and gate actually passed |
+| `probefahrt_fehler` | number of practice trials with `tor != ziel` |
+| `probefahrt_daneben` | practice passes between gates or outside (repeated, not a trial) |
+| `werte` | per trait E, A, C, N, I: `roh` (mean 1 to 5), `z`, `prozentrang`, `sem`, `ki` [low, high], `ki_prozentrang` |
+| `norm` | source, `geprueft` (false while M/SD are placeholders) and the M, SD, alpha used |
+| `reihen` | number of gate rows placed in the drive |
+| `tempo_max_kmh` | speed limit (60) |
+
+## Test mode
+
+As in all ManyLaps studies: nothing is sent (Content-Security-Policy, fetch/XHR guard, `MANYLAPS_SENDEN = false`), all
+storage is namespaced `manylaps:`, and records can be deleted on the start page. The corridor is passed to the engine as a
+`data:` URL, so no extra file is loaded.
+
+## Open points
+
+- Verify M, SD, N and sample of the norms (see above); verify the item order and the IPIP licence statement.
+- Validated German and Spanish versions of the Mini-IPIP could replace our own translations.
+- Preregistration (hypotheses, for example agreement between practice accuracy and data quality, sample size, exclusion
+  of players with many practice errors) and analysis code still to be written.

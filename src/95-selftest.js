@@ -39401,3 +39401,17 @@
     ['sub-mp-inet', 'im-neu', 'im-bei', 'im-code-feld', 'im-lobby', 'im-start', 'im-weg', 'im-stand'].forEach((id) => { if (!$(id)) f.push(id + ' fehlt'); });
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
   });
+  // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
+  // through gates 1-5". Die Studie haengt sich mit drei Haken an die virtuelle Fahrt (opts.frei, VF.studieMalen, VF.bildHook);
+  // in OmegaSim ist keiner gesetzt, und eine unbekannte freie Strecke faellt auf den alten Weg zurueck.
+  stAdd('ManyLaps v1.8.126: Big-Five-Haken in OmegaSim aus (opts.frei, studieMalen, bildHook)', () => {
+    const f = [];
+    if (VF.studieMalen || VF.bildHook) f.push('Haken gesetzt');
+    if (VF_FREIE.mlkorridor || vfFreiCache.mlkorridor) f.push('Korridor der Ausgabe in OmegaSim');
+    const vs = virtuellStarten.toString(), vb = virtuellBeenden.toString();
+    if (vs.indexOf('opts.frei && vfFreiCache[opts.frei]') < 0) f.push('opts.frei nicht an den Cache gebunden');
+    if (vfSzeneMalen.toString().indexOf("typeof VF.studieMalen === 'function'") < 0) f.push('studieMalen fehlt');
+    if (vfBild.toString().indexOf("typeof VF.bildHook === 'function'") < 0) f.push('bildHook fehlt');
+    if (vb.indexOf('VF.bildHook = null') < 0 || vb.indexOf('VF.studieMalen = null') < 0) f.push('Haken beim Beenden nicht abgeraeumt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Haken vorhanden und beim Beenden abgeraeumt' };
+  });

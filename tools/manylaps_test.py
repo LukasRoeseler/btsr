@@ -8,6 +8,8 @@ Laeuft die ganze Studie durch (Runden ueber VF.rundeHook, ein Abbruch mit Escape
 etwas an eine andere Adresse geht oder irgendetwas gesendet (POST) wird, ein Speicherschluessel nicht mit "manylaps:"
 beginnt, die Seite einen Fehler wirft, eine Datei fehlt (404), das Auto kein Vulture ist, NPCs oder Geist fahren,
 oder der Datensatz unvollstaendig ist. Mit --bilder je Schritt ein Bildschirmfoto.
+Studie 6 (Big Five, v1.8.126): Fragen und Polung gegen die Quelle, Auswertung gegen Handrechnung, Zaehlung der Probefahrt,
+Torerkennung (Tor k, zwischen zwei Toren, daneben), Abbruch und Fortsetzen, Stoss an einen Pfosten, Datensatz.
 """
 import argparse
 import json
@@ -38,6 +40,40 @@ EINST_JS = '''() => ({
   tank: !!document.querySelector('.vf-acc-tank') && getComputedStyle(document.querySelector('.vf-acc-tank')).display !== 'none',
   werte: ['setting-fuel-drain', 'setting-tyres', 'setting-announce', 'amb-enable', 'setting-crash-schaden'].map((id) => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : 'fehlt'; }) })'''
 ALT = 'function stAdd(name, fn) { ST_TESTS.push({ name, fn }); }'
+# Studie 6: Zugriff auf Zustand und reine Funktionen; durch(q) faehrt von 2 Einheiten vor bis 2 hinter die aktuelle Reihe,
+# q Einheiten rechts der Mitte (so wie VF.bildHook es mit dem echten Ort tut).
+B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR.o,'
+         ' b5durch: (q) => { const R = ml.b5.reihe; const a = [R.x - R.f[0] * 2 + R.r[0] * q, R.y - R.f[1] * 2 + R.r[1] * q],'
+         ' b = [R.x + R.f[0] * 2 + R.r[0] * q, R.y + R.f[1] * 2 + R.r[1] * q]; return mlB5Schritt(a, b); },'
+         ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
+         ' b5werten: (a) => mlB5Werten(a), b5phi: (z) => mlB5Phi(z), b5kal: (k) => mlB5KalFehler(k), b5tor: (q) => mlB5Tor(q),'
+         ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; }')
+# Mini-IPIP: Wortlaut und Polung wie im Schluessel der IPIP-Seite (ipip.ori.org MiniIPIPKey.htm), Reihenfolge des Fragebogens.
+B5_SOLL = [(1, 'E', True, 'Am the life of the party.'), (2, 'A', True, "Sympathize with others' feelings."),
+           (3, 'C', True, 'Get chores done right away.'), (4, 'N', True, 'Have frequent mood swings.'),
+           (5, 'I', True, 'Have a vivid imagination.'), (6, 'E', False, "Don't talk a lot."),
+           (7, 'A', False, "Am not interested in other people's problems."),
+           (8, 'C', False, 'Often forget to put things back in their proper place.'), (9, 'N', False, 'Am relaxed most of the time.'),
+           (10, 'I', False, 'Am not interested in abstract ideas.'), (11, 'E', True, 'Talk to a lot of different people at parties.'),
+           (12, 'A', True, "Feel others' emotions."), (13, 'C', True, 'Like order.'), (14, 'N', True, 'Get upset easily.'),
+           (15, 'I', False, 'Have difficulty understanding abstract ideas.'), (16, 'E', False, 'Keep in the background.'),
+           (17, 'A', False, 'Am not really interested in others.'), (18, 'C', False, 'Make a mess of things.'),
+           (19, 'N', False, 'Seldom feel blue.'), (20, 'I', False, 'Do not have a good imagination.')]
+
+
+def b5_erwartet(ant, norm):
+    # Unabhaengige Rechnung (Python, math.erf) fuer den Vergleich mit mlB5Werten.
+    import math
+    aus = {}
+    for f in 'EACNI':
+        w = [(a if plus else 6 - a) for (nr, ff, plus, _t), a in zip(B5_SOLL, ant) if ff == f]
+        N = norm[f]
+        roh = sum(w) / 4.0
+        sem = N['SD'] * math.sqrt(1 - N['a'])
+        phi = lambda x: 50 * (1 + math.erf((x - N['M']) / N['SD'] / math.sqrt(2)))
+        lo, hi = max(1, roh - 1.96 * sem), min(5, roh + 1.96 * sem)
+        aus[f] = {'roh': roh, 'z': (roh - N['M']) / N['SD'], 'prozentrang': phi(roh), 'sem': sem, 'ki': [lo, hi], 'ki_prozentrang': [phi(lo), phi(hi)]}
+    return aus
 
 
 def main():
@@ -56,7 +92,8 @@ def main():
     html = html.replace(ALT, ALT + ' window.__x = { vf: () => VF, ziel: () => { const j = rennZeitJetzt(); VF.zielAt = j; VF.fort = 0; vfRundeAnLinie(j); },'
                         + ' ton: () => (typeof audioCtx !== "undefined" && audioCtx ? audioCtx.state : "kein"),'
                         + ' ohneBox: () => !!VF.tiles && VF.tiles.length > 0 && VF.tiles.every((x) => x.type !== TILE_TYPE.PIT),'
-                        + ' rand: () => { const R = vfRandTexturDaten(), i = (40 * R.w + 4) * 4; return [R.d[i], R.d[i + 1], R.d[i + 2]]; } };')
+                        + ' rand: () => { const R = vfRandTexturDaten(), i = (40 * R.w + 4) * 4; return [R.d[i], R.d[i + 1], R.d[i + 2]]; },'
+                        + B5_JS + ' };')
     if a.bilder:
         os.makedirs(a.bilder, exist_ok=True)
     from playwright.sync_api import sync_playwright
@@ -229,6 +266,60 @@ def main():
                 p.evaluate('(x) => window.__x.vf().rundeHook(x[0], x[1])', [ms, n]); time.sleep(0.2)
             p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.4); bild('wahl_ergebnis')
             wahl_ergebnis = p.inner_text('#ml-app')
+            # ---- Studie 6: Big Five (v1.8.126) ----
+            b5 = {}
+            p.click('[data-ml="portal"]'); p.wait_for_selector('[data-ml="start"][data-studie="bigfive"]', timeout=10000)
+            b5['items'] = p.evaluate('() => window.__x.b5items()')
+            b5['norm'] = p.evaluate('() => window.__x.b5norm()')
+            takt = p.evaluate('() => window.__x.b5takt()'); oeff = p.evaluate('() => window.__x.b5o()')
+            # Handrechnung Extraversion (Fragen 1, 6, 11, 16 mit 4, 2, 4, 1; 6 und 16 umgekehrt): (4 + 4 + 4 + 5) / 4 = 4,25;
+            # mit M 3,27, SD 0,89, Alpha 0,77: z = 0,98 / 0,89 = 1,101, Phi = 86,5 %; SEM = 0,89 * Wurzel(0,23) = 0,427;
+            # Bereich 4,25 +- 0,837 = 3,413 bis 5 (5,087 begrenzt), als Prozentrang 56,4 bis 97,4.
+            b5_hand = p.evaluate('() => window.__x.b5werten([4, 3, 3, 3, 3, 2, 3, 3, 3, 3, 4, 3, 3, 3, 3, 1, 3, 3, 3, 3]).E')
+            b5['phi'] = p.evaluate('() => [window.__x.b5phi(0), window.__x.b5phi(1.959964), window.__x.b5phi(-1)]')
+            b5['kal_fehler'] = p.evaluate('() => [window.__x.b5kal([{ ziel: 1, tor: 1 }, { ziel: 5, tor: 4 }, { ziel: 1, tor: 1 }, { ziel: 2, tor: 3 }, { ziel: 3, tor: 3 }, { ziel: 4, tor: 4 }]), window.__x.b5kal([])]')
+            b5['tore'] = p.evaluate('(x) => { const T = x[0], o = x[1], r = []; for (let k = 1; k <= 5; k++) r.push([window.__x.b5tor((k - 3) * T), window.__x.b5tor((k - 3) * T + o / 2 - 0.05), window.__x.b5tor((k - 3) * T - o / 2 + 0.05)]);'
+                                    ' return { tore: r, zwischen: [1.5, 2.5, 3.5, 4.5].map((k) => window.__x.b5tor((k - 3) * T)), aussen: [window.__x.b5tor(-3.2 * T), window.__x.b5tor(3.2 * T)] }; }', [takt, oeff])
+            p.click('[data-ml="start"][data-studie="bigfive"]')
+            p.wait_for_selector('[data-ml-auto="nsx"]', timeout=10000); p.click('[data-ml-auto="saxxon"]'); p.click('[data-ml="weiter"]')
+            p.wait_for_selector('[data-ml="b5"]', timeout=10000); bild('b5_info')
+            b5['info'] = p.inner_text('#ml-app')
+            p.click('[data-ml="b5"]'); fahrt_bereit(); time.sleep(1.5); bild('b5_probefahrt')
+            b5['start'] = p.evaluate('''() => { const V = window.__x.vf(), B = window.__x.b5(); return { frei: V.freiId, links: document.getElementById('ml-b5-tore').dataset.links,
+                tafel: document.getElementById('ml-b5').innerText, pfosten: V.dekoKasten.filter((k) => k.mlB5 === 'tor').length, mauern: V.dekoKasten.filter((k) => k.mlB5 === 'mauer').length,
+                ziel: B.reihe.ziel, hud: getComputedStyle(document.querySelector('.vf-hud')).display, auto: localStorage.getItem('omegasim-vf-auto') }; }''')
+            # Echt fahren: Vollgas, das Tempo bleibt begrenzt, das Auto kommt voran.
+            x0 = p.evaluate('() => window.__x.vf().x')
+            p.keyboard.down('ArrowUp'); time.sleep(4)
+            b5['kmh'] = p.evaluate('() => window.__x.kmh()'); b5['weg'] = p.evaluate('() => window.__x.vf().x') - x0
+            p.keyboard.up('ArrowUp')
+            # Stoss an einen Pfosten (Tor 3, linker Pfosten): das Auto wird herausgeschoben, nichts stuerzt ab.
+            b5['stoss'] = p.evaluate('''() => new Promise((ok) => { const V = window.__x.vf(), R = window.__x.b5().reihe, k = V.dekoKasten.filter((x) => x.mlB5 === 'tor')[4];
+                V.x = k.x - R.f[0] * 3; V.y = k.y - R.f[1] * 3; V.h = Math.atan2(R.f[0], -R.f[1]) * 180 / Math.PI; window.__x.tempo(0);
+                setTimeout(() => ok({ abstand: Math.hypot(V.x - k.x, V.y - k.y), aktiv: !!V.aktiv, phase: window.__x.b5().phase }), 1500); })''')
+            p.evaluate('() => { const V = window.__x.vf(), R = window.__x.b5().reihe; V.x = R.x - R.f[0] * 40; V.y = R.y - R.f[1] * 40; window.__x.tempo(0); }')
+            time.sleep(0.5)
+            # Probefahrt 1, 5, 1, 2, 3, 4: Tor 1, dann Tor 2 statt 5 (ein Fehler), dann Abbruch mit Escape und Fortsetzen.
+            r1 = p.evaluate('() => window.__x.b5durch(-2 * window.__x.b5takt())')
+            r2 = p.evaluate('() => window.__x.b5durch(-1 * window.__x.b5takt())')
+            p.keyboard.press('Escape'); p.wait_for_selector('[data-ml="nochmal"]', timeout=20000); bild('b5_abbruch')
+            b5['abbruch'] = p.inner_text('#ml-app')
+            p.click('[data-ml="nochmal"]'); fahrt_bereit(); time.sleep(0.8)
+            b5['fortsetzen'] = p.evaluate('() => ({ kal: window.__x.b5().kal.length, tafel: document.getElementById("ml-b5").innerText })')
+            r3 = p.evaluate('() => window.__x.b5durch(-1.5 * window.__x.b5takt())')   # zwischen Tor 1 und 2: dieselbe Aufgabe nochmal
+            b5['nach_zwischen'] = p.evaluate('() => ({ kal: window.__x.b5().kal.length, ziel: window.__x.b5().reihe.ziel, tafel: document.getElementById("ml-b5").innerText })')
+            for k in (1, 2, 3, 4):
+                p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', k)
+            b5['durch'] = [r1, r2, r3]
+            time.sleep(1.6); bild('b5_aussage')
+            b5['aussage'] = p.evaluate('() => document.getElementById("ml-b5").innerText')
+            b5_ant = [4, 2, 5, 1, 3, 2, 4, 1, 5, 3, 4, 2, 5, 2, 1, 2, 1, 2, 4, 1]
+            for i, a_ in enumerate(b5_ant):
+                if i == 2:
+                    p.evaluate('() => window.__x.b5durch(3.3 * window.__x.b5takt())')   # daneben (aussen): Aussage 3 nochmal
+                p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', a_)
+            p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.6); bild('b5_ergebnis')
+            b5['ergebnis'] = p.inner_text('#ml-app')
             p.click('[data-ml="portal"]'); time.sleep(1.5); bild('portal_alle')
             karten_bilder = p.evaluate("() => [...document.querySelectorAll('.ml-studie-bild')].map((i) => i.complete && i.naturalWidth > 0)")
             portal_alle = p.evaluate("() => document.querySelectorAll('[data-ml=\"meine\"]').length")
@@ -249,10 +340,10 @@ def main():
         probleme.append('Fehler: %s' % fehler[:5])
     if fremde_schluessel:
         probleme.append('Speicherschluessel ausserhalb von manylaps: %s' % fremde_schluessel[:5])
-    if karten_bilder != [True] * 5:
+    if karten_bilder != [True] * 6:
         probleme.append('Bilder der Studienkarten: %r' % karten_bilder)
-    if len(rec) != 6:
-        probleme.append('%d Datensaetze statt 6' % len(rec))
+    if len(rec) != 7:
+        probleme.append('%d Datensaetze statt 7' % len(rec))
     else:
         d = rec[0]
         a_, g_ = rec[2], rec[3]
@@ -301,8 +392,61 @@ def main():
             hinweis = 'Ein zweites Auto fährt mit.' if g_['bedingung'] == 'gegner' else 'Du fährst die drei Runden allein.'
             if hinweis not in gegner_info:
                 probleme.append('Hinweis zur Bedingung fehlt')
-        if portal_alle != 5:
-            probleme.append('Portal zeigt %r Studien mit Ergebnis statt 5' % portal_alle)
+        if portal_alle != 6:
+            probleme.append('Portal zeigt %r Studien mit Ergebnis statt 6' % portal_alle)
+        # Studie 6: Big Five
+        soll_items = [list(x) for x in B5_SOLL]
+        if b5['items'] != soll_items:
+            probleme.append('Big Five Fragen/Polung: %r' % [x for x, y in zip(b5['items'], soll_items) if x != y][:3])
+        hand = {'roh': 4.25, 'z': 1.101, 'prozentrang': 86.5, 'sem': 0.427, 'ki': [3.413, 5], 'ki_prozentrang': [56.4, 97.4]}
+        if b5_hand != hand:
+            probleme.append('Big Five Handrechnung E: %r statt %r' % (b5_hand, hand))
+        if abs(b5['phi'][0] - 0.5) > 1e-7 or abs(b5['phi'][1] - 0.975) > 1e-6 or abs(b5['phi'][2] - 0.158655) > 1e-6:
+            probleme.append('Phi: %r' % b5['phi'])
+        if b5['kal_fehler'] != [2, 0]:
+            probleme.append('Probefahrt-Fehler gezaehlt: %r' % b5['kal_fehler'])
+        T = b5['tore']
+        if T['tore'] != [[k, k, k] for k in range(1, 6)] or T['zwischen'] != [0, 0, 0, 0] or T['aussen'] != [0, 0]:
+            probleme.append('Torerkennung: %r' % T)
+        st_ = b5['start']
+        if st_['frei'] != 'mlkorridor' or st_['links'] != 'ja' or 'Fahr durch Tor 1' not in st_['tafel'] or st_['pfosten'] != 10 or st_['mauern'] < 100 or st_['ziel'] != 1 or st_['hud'] != 'none' or st_['auto'] != 'saxxon':
+            probleme.append('Big Five Start: %r' % st_)
+        if not (b5['kmh'] <= 62) or not (b5['weg'] > 1):
+            probleme.append('Big Five Fahrt: %r km/h, Weg %r' % (b5['kmh'], b5['weg']))
+        if not b5['stoss']['aktiv'] or b5['stoss']['abstand'] < 3.5 or b5['stoss']['phase'] != 'kal':
+            probleme.append('Stoss an den Pfosten: %r' % b5['stoss'])
+        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Probefahrt 3 von 6' not in b5['fortsetzen']['tafel'] or 'Fahr durch Tor 1' not in b5['fortsetzen']['tafel']:
+            probleme.append('Probefahrt/Fortsetzen: %r %r' % (b5['durch'], b5['fortsetzen']))
+        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 1 or 'Daneben' not in b5['nach_zwischen']['tafel']:
+            probleme.append('Zwischen zwei Toren nicht wiederholt: %r' % b5['nach_zwischen'])
+        if 'die big five im auto' not in b5['abbruch'].lower() or 'Aussage 1 von 20' not in b5['aussage'] or 'Probefahrt: 5 von 6 richtig' not in b5['aussage'] or 'Ich bin der Mittelpunkt jeder Party.' not in b5['aussage']:
+            probleme.append('Big Five Texte: %r / %r' % (b5['abbruch'][:80], b5['aussage']))
+        b_ = rec[6]
+        d5 = b_.get('b5') or {}
+        if b_.get('studie') != 'bigfive' or b_.get('gewertet') is not True or b_.get('abbrueche') != 1 or b_.get('strecke') != 'mlkorridor' or b_.get('auto') != 'saxxon':
+            probleme.append('Big-Five-Datensatz: %r' % {k: b_.get(k) for k in ('studie', 'gewertet', 'abbrueche', 'strecke', 'auto')})
+        if d5.get('antworten') != b5_ant or d5.get('probefahrt_fehler') != 1 or d5.get('probefahrt_daneben') != 1 \
+                or [x['tor'] for x in d5.get('probefahrt', [])] != [1, 2, 1, 2, 3, 4] or [x['ziel'] for x in d5.get('probefahrt', [])] != [1, 5, 1, 2, 3, 4] \
+                or d5.get('wiederholungen') != [0, 0, 1] + [0] * 17 or len(d5.get('zeiten_ms') or []) != 20:
+            probleme.append('Big-Five-Antworten: %r' % {k: d5.get(k) for k in ('antworten', 'probefahrt', 'probefahrt_fehler', 'probefahrt_daneben', 'wiederholungen')})
+        erw = b5_erwartet(b5_ant, b5['norm'])
+        for fk, e in erw.items():
+            w = (d5.get('werte') or {}).get(fk) or {}
+            for k in ('roh', 'z', 'sem'):
+                if abs((w.get(k) or 0) - e[k]) > 0.0011:
+                    probleme.append('Big Five %s %s: %r statt %.4f' % (fk, k, w.get(k), e[k]))
+            if abs((w.get('prozentrang') or 0) - e['prozentrang']) > 0.051:
+                probleme.append('Big Five %s Prozentrang: %r statt %.2f' % (fk, w.get('prozentrang'), e['prozentrang']))
+            for j in (0, 1):
+                if abs(((w.get('ki') or [0, 0])[j]) - e['ki'][j]) > 0.0011 or abs(((w.get('ki_prozentrang') or [0, 0])[j]) - e['ki_prozentrang'][j]) > 0.051:
+                    probleme.append('Big Five %s Bereich: %r / %r' % (fk, w.get('ki'), w.get('ki_prozentrang')))
+        if d5.get('norm', {}).get('geprueft') is not False:
+            probleme.append('Normwerte als geprueft markiert, obwohl M und SD nicht belegt sind')
+        for wort in ('5 von 6 Toren richtig', 'Extraversion', 'Verträglichkeit', 'Gewissenhaftigkeit', 'Neurotizismus', 'Intellekt und Vorstellungskraft', 'Prozentrang', '95 % Bereich', 'vorläufig'):
+            if wort not in b5['ergebnis']:
+                probleme.append('Big-Five-Ergebnis ohne %r' % wort)
+        if '\u00b7' in b5['ergebnis'] or '\u2014' in b5['ergebnis'] or '\u2013' in b5['ergebnis'] or '\u2013' in b5['info']:
+            probleme.append('Mittelpunkt oder Gedankenstrich im Big-Five-Text')
         # (vor 0.4 standen die folgenden Pruefungen versehentlich unter der Ladebild-Bedingung und liefen nie)
         if rec[1].get('gewertet') is not False:
             probleme.append('zweiter Durchgang gewertet')
@@ -324,12 +468,13 @@ def main():
     auto = re.compile(r'/audio/(c5r_|sd_v5r_|shift_|brake_squeal|tyre_squeal|sd_offroad|crash_|sd_crash_|sd_backfire)')
     # Gerechnete Puffer (ohne Datei) zaehlen, wenn sie aus den Klaengen des Autos kommen: Motor-Extras, Schaltschlag,
     # Reifen, Bremse, Gelaende, Randstein, Aufprall.
-    gerechnet = re.compile(r'^puffer-ohne-datei .*(updateEngineSound|extrasTick|playShiftSound|xSchaltSchlag|xKnall|xAbblasen|'
+    gerechnet = re.compile(r'^puffer-ohne-datei .*(startSampleEngineIn|updateEngineSound|extrasTick|playShiftSound|xSchaltSchlag|xKnall|xAbblasen|'
                            r'setTyreSqueal|setBrakeSqueal|setOffroad|randsteinKlang|vfRattern|vfRandsteinTon|playCrash)')
     fremde_klaenge = sorted({k for k in klaenge if not auto.search(k) and not gerechnet.search(k)})
     if fremde_klaenge:
         probleme.append('Klaenge, die nicht vom Auto sind: %s' % fremde_klaenge[:8])
-    if not any('c5r_' in k or 'sd_v5r_' in k for k in klaenge):
+    # Motor: eine Datei des Vulture-Motors oder (seit 1.8.94, gekuerzte Schleifen als Kopie) die Proben aus startSampleEngineIn.
+    if not any('c5r_' in k or 'sd_v5r_' in k or 'startSampleEngineIn' in k for k in klaenge):
         probleme.append('kein Motorklang gespielt')
     if sorted(ein['knoepfe']) != ['reset', 'zu']:
         probleme.append('Knopfleiste: %s' % ein['knoepfe'])

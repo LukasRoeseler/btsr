@@ -7655,6 +7655,8 @@
     const tMal0 = performance.now();
     vfMalen();
     const malMs = performance.now() - tMal0;
+    // v1.8.126 (ManyLaps Big Five): je Bild nach Physik und Malen. In OmegaSim nie gesetzt.
+    if (typeof VF.bildHook === 'function') { try { VF.bildHook(dt, st); } catch (e) { /* Ausgabe */ } }
     // DIAGNOSE (temporaer, Latenz): Zeit fuer das Cockpit (vfHud).
     const tHud0 = performance.now();
     vfHud();
@@ -8264,6 +8266,13 @@
       if (VF.dekoLampen) { const an = VF.ampelAn || 0; for (let i = 0; i < 5; i++) { const pu = (i < an ? VF.dekoLampen.an : VF.dekoLampen.aus)[i]; if (pu) zeichne(pu, VF_EINS); } }
       if (VF.dekoLicht && typeof vfDekoLichtMalen === 'function') { if (cull) gl.enable(gl.CULL_FACE); vfDekoLichtMalen(gl, L, zeichne, blick); if (cull) gl.disable(gl.CULL_FACE); }
       if (cull) gl.enable(gl.CULL_FACE);
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    }
+    // v1.8.126 (ManyLaps Big Five): eine Ausgabe zeichnet eigene Farbkaesten (Tore, Mauern) und bekommt die Matrix des
+    // Bildes (Beschriftung der Tore). In OmegaSim nie gesetzt.
+    if (typeof VF.studieMalen === 'function') {
+      try { VF.studieMalen(gl, zeichne, pv); } catch (e) { /* Ausgabe */ }
+      gl.uniform1f(L.alf, 1.0);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     // v1.7.34: Waende des Zimmers bzw. Leitplanken (Boden ohne Rasen), weit draussen.
@@ -10359,7 +10368,10 @@
     VF.tilesVorher = currentTrackTiles;
     try { VF.editorVorher = localStorage.getItem(EDITOR_STRECKE_STORE); } catch (e) { VF.editorVorher = undefined; }
     // v1.5.150: freie Strecke (nur virtuell) statt der gebauten Bahn - erst laden, dann neu starten.
-    const freiK = !(opts.tiles && opts.tiles.length >= 3) && !opts.studie && !opts.extern ? vfFreiWahl() : '';
+    // v1.8.126 BESTELLT (ManyLaps): "Big Five by driving ... The floor can just be asphalt with walls left and right".
+    // opts.frei: Schluessel einer schon geladenen freien Strecke (vfFreiCache) fuer eine Studie; OmegaSim setzt es nie.
+    const freiK = opts.frei && vfFreiCache[opts.frei] ? opts.frei
+      : !(opts.tiles && opts.tiles.length >= 3) && !opts.studie && !opts.extern ? vfFreiWahl() : '';
     if (freiK && !vfFreiCache[freiK]) {
       vfFreiLaden(freiK).then(() => virtuellStarten(opts), () => vfStartHinweis(t('Strecke konnte nicht geladen werden')));
       return true;
@@ -11890,7 +11902,7 @@
     vfTutFahrtZu();   // v1.7.10
     // ManyLaps-Ausgabe: erfaehrt, dass die Fahrt zu Ende ist (auch mit Escape/Beenden). In OmegaSim nie gesetzt.
     const ende = VF.endeHook;
-    VF.endeHook = null; VF.rundeHook = null;
+    VF.endeHook = null; VF.rundeHook = null; VF.bildHook = null; VF.studieMalen = null;   // v1.8.126
     if (typeof ende === 'function') { try { ende(); } catch (e) { /* Ausgabe */ } }
   }
   window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);
