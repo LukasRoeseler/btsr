@@ -82,7 +82,8 @@
     let tiles = null, ersatz = false;
     try { if (typeof currentTrackTiles !== 'undefined' && currentTrackTiles.length >= 3) tiles = currentTrackTiles; } catch (e) { tiles = null; }
     if (!tiles) {
-      try { const p = codeToTrack(VF_ERSATZ_CODE); if (p && p.tiles && p.tiles.length >= 3) { tiles = p.tiles; ersatz = true; } } catch (e) { /* ohne */ }
+      // v1.8.105: die Ersatzstrecke der neuesten echten Zeiten (vfErsatzCode), sonst Balkonia.
+      try { const p = codeToTrack(vfErsatzCode()); if (p && p.tiles && p.tiles.length >= 3) { tiles = p.tiles; ersatz = true; } } catch (e) { /* ohne */ }
     }
     return { tiles, ersatz };
   }

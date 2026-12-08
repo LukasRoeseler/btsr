@@ -15240,7 +15240,7 @@
       if (!merkOn) { $('setting-ontrack').checked = true; }
       konsoleFahrenZeichnen();
       if (!$('fa-strecke-bild').querySelector('.tp-karte') && !$('fa-strecke-bild').querySelector('svg')) f.push('keine Ersatzkarte (echt)');
-      if ($('fa-strecke-info').textContent.indexOf(t('Ersatzstrecke Balkonia')) < 0) f.push('Info ohne Ersatzstrecke');
+      if ($('fa-strecke-info').textContent.indexOf(vfErsatzName()) < 0) f.push('Info ohne Ersatzstrecke');   // v1.8.105
       // Auswahl: gebaute Bahn und die freien Strecken, Wahl setzt die Strecke. v1.8.95: als Kachel-Popup statt Knopfliste.
       konsoleStreckeWaehlen();
       const kn = [...document.querySelectorAll('#vf-strecke-popup .vf-gk .vf-gk-name')].map((b) => b.textContent);
@@ -33457,7 +33457,7 @@
       home: [...document.querySelectorAll('.subpage-home')].map((h) => h.style.display),
       name: $('track-name') ? $('track-name').value : '' };
     skOnline.zeiten = {};
-    localStorage.setItem(SK_STORE_V, '3');
+    localStorage.setItem(SK_STORE_V, SK_STORE_VERSION);   // v1.8.105: '4'
     return m;
   }
   function stSkZurueck(m) {
@@ -33466,6 +33466,7 @@
     skDetail = m.detail; skFgWahl = m.fgWahl;
     Object.assign(skOnline, m.on);
     Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
+    skErsatz = null;   // v1.8.105: eine aus Testdaten gewaehlte Ersatzstrecke nicht stehen lassen
     if ($('track-name')) $('track-name').value = m.name;
     document.querySelectorAll('.tabpage').forEach((el) => el.classList.toggle('active', el === m.tab));
     document.querySelectorAll('.subpage.on').forEach((p) => p.classList.remove('on'));
@@ -34026,12 +34027,245 @@
       localStorage.removeItem(KV);
       const neu = skLokalAlle();
       if (!neu[skSchluessel(rueck)] || neu[skSchluessel(asym)]) f.push('Wanderung: ' + Object.keys(neu).join(','));
-      if (localStorage.getItem(KV) !== '3') f.push('Wanderung nicht vermerkt');
+      if (localStorage.getItem(KV) !== SK_STORE_VERSION) f.push('Wanderung nicht vermerkt');   // v1.8.105: '4'
     } finally {
       if (merk.a === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, merk.a);
       if (merk.v === null) localStorage.removeItem(KV); else localStorage.setItem(KV, merk.v);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '5 Codes wie im Skript, Spiegel und Drehung gleich, rueckwaerts anders, Presets bekannt, Wanderung' };
+  });
+
+  // ---- v1.8.105: Boxengasse = zwei Geraden im Schluessel, Ersatzstrecke aus den neuesten echten Zeiten ----
+  stAdd('Strecken v1.8.105: Schluessel - Boxengasse wie zwei Geraden, anderes Start/Ziel getrennt, Spiegel gleich, rueckwaerts anders', () => {
+    const f = [];
+    const K = (c) => skSchluessel(codeToTrack(c).tiles);
+    // Boxengasse statt zwei Geraden (am Anfang, in der Mitte, am Ende) = dieselbe Strecke.
+    [['SBRLGR3LGHLGLJR4G3R2', 'SG2RLGR3LGHLGLJR4G3R2'], ['SG2R3BR3', 'SG2R3G2R3'], ['SGR3G4R3G', 'SGR3GBGR3G'], ['SG2R3G2R3B', 'SG2R3G2R3G2']]
+      .forEach(([a, b]) => { if (K(a) !== K(b)) f.push(a + ' / ' + b + ': ' + K(a) + ' != ' + K(b)); if (/B/.test(K(a))) f.push(a + ': B im Schluessel'); });
+    // Start/Ziel an anderer Stelle = andere Strecke (auch wenn die Boxengasse dafuer sorgt).
+    [['SG2RLGR3LGHLGLJR4G3R2', 'SGRLGR3LGHLGLJR4G3R2G'], ['SG2R3G4R3G', 'SGR3G4R3B'], ['SBRLGR3LGHLGLJR4G3R2', 'SRLGR3LGHLGLJR4G3R2B']]
+      .forEach(([a, b]) => { if (K(a) === K(b)) f.push(a + ' / ' + b + ': Start/Ziel verschoben, aber gleicher Schluessel'); });
+    // Spiegelbild gleich, Drehung egal, rueckwaerts anders - auch mit Boxengasse.
+    const asym = codeToTrack('SBR3G2R2L').tiles, k = skSchluessel(asym);
+    if (skSchluessel(skSpiegelLR(asym)) !== k) f.push('Spiegelbild mit Boxengasse anders');
+    if (K(k + '@90') !== k || K('SBR3G2R2L@270') !== k) f.push('Drehung aendert den Schluessel');
+    if (skSchluessel(chSpiegelTiles(asym)) === k) f.push('rueckwaerts gleicher Schluessel');
+    // Normalform fuer Listen-Schluessel: echte, virtuelle, Gegenrichtung, freie Strecken.
+    const kb = K('SBRLGR3LGHLGLJR4G3R2');
+    if (skSchluesselNorm('SBRLGR3LGHLGLJR4G3R2@270') !== kb) f.push('Norm echt');
+    if (skSchluesselNorm('SBRLGR3LGHLGLJR4G3R2|gegen|v') !== kb + '|gegen|v') f.push('Norm virtuell/gegen');
+    if (skSchluesselNorm('frei:toerner|gegen|v') !== 'frei:toerner|gegen|v') f.push('Norm frei');
+    // Der alte Schluessel (fuer das alte Skript) behaelt die Boxengasse.
+    if (skSchluesselAlt(asym).indexOf('B') < 0) f.push('alter Schluessel ohne B');
+    // Engstelle bleibt eigenes Teil.
+    if (K('SER3G2R2L') === K('SGR3G2R2L')) f.push('Engstelle wie Gerade');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'B = G2 an jeder Stelle, verschobenes Start/Ziel getrennt, Spiegel/Drehung gleich, rueckwaerts anders, Norm fuer |v |gegen frei:' };
+  });
+
+  stAdd('Strecken v1.8.105: App-Schluessel gleich wie stSchluessel im Apps Script (tools/challenges-apps-script.gs)', async () => {
+    let txt = '';
+    try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+    const a = txt.indexOf('const ST_SPIEGEL'), b = txt.indexOf('function stMinRundeMs');
+    if (!txt || a < 0 || b < a) return { skip: true, mass: 'Skript nicht abrufbar (nur im Repo-Server)' };
+    const f = [];
+    let stS = null;
+    try { stS = new Function(txt.slice(a, b) + '\nreturn stSchluessel;')(); } catch (e) { return { ok: false, mass: 'Skriptteil nicht ausfuehrbar: ' + e.message }; }
+    const codes = ['SBRLGR3LGHLGLJR4G3R2@270', 'SG2RLGR3LGHLGLJR4G3R2', 'SGR2GRGRLR3G@270', 'SG4R3G4R3', 'SG3HG3H', 'SGJG3J', 'SG2R3G2R2L',
+                   'SBR3G2R2L', 'SLR3G2R2B@90', 'SGR3GBGR3G', 'SG2R3BR3', 'SER3G2R2L', 'SKMWQ2B2G', 'SB2', VF_ERSATZ_CODE];
+    codes.forEach((c) => {
+      const app = skSchluessel(codeToTrack(c).tiles), srv = stS(c);
+      if (app !== srv) f.push(c + ': App ' + app + ', Skript ' + srv);
+    });
+    if (txt.indexOf('zuletzt: s.zuletzt') < 0) f.push('Skript liefert kein zuletzt in ?strecken=1');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : codes.length + ' Codes gleich in App und Skript, zuletzt in der Liste' };
+  });
+
+  stAdd('Strecken v1.8.105: Wanderung v4 - alte Boxengassen-Schluessel lokal und virtuell vereint, keine Zeit verloren', () => {
+    const f = [];
+    const m = stSkMerken();
+    const vMerk = localStorage.getItem(SK_V_STORE);
+    try {
+      const tB = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles, tG = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const alt = skSchluesselAlt(tB), altG = skSchluesselAlt(tG), neu = skSchluessel(tB);
+      if (alt === neu || altG !== neu) f.push('Voraussetzung: ' + alt + ' / ' + altG + ' / ' + neu);
+      const e = (z, d, code) => ({ zeit: z, runden: [z], datum: d, fahrer: 'T', geraet: 'g' + d, fahrgefuehl: 'arcade', code });
+      const altB2 = skSchluesselAlt(codeToTrack('SG2R3BR3').tiles);
+      localStorage.setItem(SK_STORE, JSON.stringify({
+        [alt]: [e(9000, 1, trackToCode(tB, 0)), e(9100, 2, trackToCode(tB, 0))],
+        [altG]: [e(8800, 3, trackToCode(tG, 0)), e(9000, 1, trackToCode(tB, 0))],   // Doppel von oben
+        [altB2]: [e(7000, 4)] }));                                                   // ohne Code: nach dem Schluessel
+      localStorage.setItem(SK_V_STORE, JSON.stringify({
+        [alt]: [e(5000, 5)], [alt + '|gegen']: [e(5100, 6)], 'frei:toerner': [e(4000, 7)], [neu]: [e(4900, 8)] }));
+      localStorage.setItem(SK_STORE_V, '3');
+      // Zuerst die virtuelle Ablage lesen: auch das wandert.
+      const v = skVLokalAlle();
+      if (localStorage.getItem(SK_STORE_V) !== SK_STORE_VERSION) f.push('Version nicht ' + SK_STORE_VERSION);
+      if (!v[neu] || v[neu].length !== 2) f.push('virtuell vereint: ' + JSON.stringify(Object.keys(v)));
+      if (!v[neu + '|gegen'] || v[neu + '|gegen'].length !== 1 || v[alt + '|gegen']) f.push('virtuell Gegenrichtung');
+      if (!v['frei:toerner'] || v['frei:toerner'].length !== 1) f.push('freie Strecke verloren');
+      const r = skLokalAlle();
+      if (!r[neu] || r[neu].length !== 3 || r[alt]) f.push('echt vereint: ' + JSON.stringify(Object.keys(r).map((k) => k + ':' + r[k].length)));
+      if (r[neu] && r[neu][0].zeit !== 8800) f.push('nicht schnellste zuerst');
+      const kB2 = skSchluessel(codeToTrack('SG2R3BR3').tiles);
+      if (!r[kB2] || r[kB2].length !== 1) f.push('Eintrag ohne Code verloren');
+      // Ein zweites Lesen aendert nichts.
+      const vorher = localStorage.getItem(SK_STORE);
+      skLokalAlle();
+      if (localStorage.getItem(SK_STORE) !== vorher) f.push('zweite Wanderung');
+      // Sicherung mit alten Schluesseln einspielen: landet beim neuen.
+      const j = JSON.parse(skStoreMischen(SK_STORE, JSON.stringify({ [alt]: [e(8000, 9, trackToCode(tB, 0))] })));
+      if (!j[neu] || j[neu].length !== 4 || j[alt]) f.push('Sicherung: ' + JSON.stringify(Object.keys(j)));
+      // Zeiten der Strecke im Editor (gleich ob mit Boxengasse oder zwei Geraden gebaut).
+      if (skLokal(skSchluessel(tG)).length < 3 || skLokal(skSchluessel(tB)).length < 3) f.push('skLokal findet nicht alle');
+    } finally {
+      stSkZurueck(m);
+      if (vMerk === null) localStorage.removeItem(SK_V_STORE); else localStorage.setItem(SK_V_STORE, vMerk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'echt 3 (+1 ohne Code), virtuell 2/1/1, Doppel raus, Version 4, einmalig, Sicherung vereint' };
+  });
+
+  stAdd('Strecken v1.8.105: Online vor dem neuen Skript - Listen vereint, Zeiten aller Schreibweisen, Senden mit altem Schluessel, FAHREN-Kachel', async () => {
+    const f = [];
+    const m = stSkMerken();
+    const merkV = { listeV: skOnline.listeV, listeVAt: skOnline.listeVAt }, merkFm = fahrModusVirtuell, merkOn = $('setting-ontrack').checked;
+    try {
+      const tB = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles, alt = skSchluesselAlt(tB), neu = skSchluessel(tB);
+      skOnline.liste = [
+        { strecke: alt, name: 'Mit Box', fahrer: 2, beste_ms: 9000, beste_fahrer: 'A', laeufe: 3, zuletzt: 100,
+          je: { arcade: { fahrer: 2, beste_ms: 9000, beste_fahrer: 'A' } } },
+        { strecke: neu, name: '', fahrer: 1, beste_ms: 8000, beste_fahrer: 'B', laeufe: 1, zuletzt: 300, eigene: true,
+          je: { arcade: { fahrer: 1, beste_ms: 8500, beste_fahrer: 'B' }, gran: { fahrer: 1, beste_ms: 8000, beste_fahrer: 'B' } } }];
+      const g = skCommunityGefiltert(skOnline.liste, []);
+      const s = g[0] || {};
+      if (g.length !== 1 || s.strecke !== neu) f.push('Liste: ' + g.map((x) => x.strecke).join(','));
+      if (s.beste_ms !== 8000 || s.laeufe !== 4 || s.fahrer !== 2 || !s.eigene || s.name !== 'Mit Box' || s.zuletzt !== 300) f.push('vereint: ' + JSON.stringify(s));
+      if (!s.je || s.je.arcade.beste_ms !== 8500 || s.je.arcade.fahrer !== 2 || !s.je.gran) f.push('je: ' + JSON.stringify(s.je));
+      if ((s.varianten || []).length !== 2) f.push('Varianten ' + JSON.stringify(s.varianten));
+      // Zeiten von beiden Schreibweisen, ohne Doppelte.
+      const urls = [];
+      const zeile = (ms, g0) => ({ zeitpunkt: '2026-12-0' + (ms % 9) + 'T10:00:00Z', zeit_ms: ms, runden_ms: [ms], fahrer: 'F', geraet: g0, auto: '', fahrgefuehl: 'arcade' });
+      window.fetch = (u) => {
+        u = String(u); urls.push(u);
+        const st = decodeURIComponent((u.match(/[?&]strecke=([^&]+)/) || [])[1] || '');
+        const zeiten = st === alt ? [zeile(9000, 'a'), zeile(8800, 'c')] : st === neu ? [zeile(8500, 'b'), zeile(8800, 'c')] : [];
+        return Promise.resolve({ json: () => Promise.resolve({ ok: true, strecke: st, anzahl: zeiten.length, zeiten }) });
+      };
+      const o = chOnline(); o.url = 'https://example.invalid/exec'; chSchreiben(CH_ONLINE_STORE, o);
+      raceState = 'idle';
+      skOnline.zeiten = {};
+      const z = await skZeitenHolen(neu, true);
+      if (urls.length !== 2) f.push(urls.length + ' Abrufe statt 2');
+      if (!z || !Array.isArray(z.zeiten) || z.zeiten.map((x) => x.zeit_ms).join(',') !== '8500,8800,9000') f.push('Zeiten ' + JSON.stringify(z && z.zeiten && z.zeiten.map((x) => x.zeit_ms)));
+      // Nach dem neuen Skript: nur noch ein Schluessel in der Liste -> eine Abfrage.
+      skOnline.liste = [{ strecke: neu, fahrer: 3, beste_ms: 8000, zuletzt: 400 }];
+      urls.length = 0;
+      await skZeitenHolen(neu, true);
+      if (urls.length !== 1) f.push('neues Skript: ' + urls.length + ' Abrufe');
+      skOnline.liste = [skOnline.liste[0], { strecke: alt, fahrer: 1, beste_ms: 9000 }];
+      // Senden: 'strecke' im alten Schluessel (sonst lehnt das alte Skript "Strecke passt nicht zum Code" ab).
+      chAusgangSenden = () => {};
+      chAusgangSchreiben([]);
+      const code = trackToCode(tB, 0);
+      skHochladen(neu, { zeit: 9000, runden: [9000], fahrer: 'T', auto: '', geraet: chGeraet(), quote: 1, fahrgefuehl: 'arcade', code }, o);
+      const ein = chAusgangLesen().slice(-1)[0] || {};
+      if (ein.strecke !== alt || ein.code !== code) f.push('Senden: ' + ein.strecke + ' / ' + ein.code);
+      if (skSchluesselAlt(codeToTrack(ein.strecke).tiles) !== skSchluesselAlt(codeToTrack(ein.code).tiles)) f.push('altes Skript wuerde ablehnen');
+      chAusgangSchreiben([]);
+      // FAHREN-Kachel: Strecke mit Boxengasse auf der Bahn findet den vereinten Eintrag.
+      fahrModusVirtuell = () => false;
+      $('setting-ontrack').checked = true;
+      currentTrackTiles = tB;
+      const fe = skFahrenEintrag();
+      if (!fe || fe.strecke !== neu) f.push('FAHREN: ' + JSON.stringify(fe && fe.strecke));
+      currentTrackTiles = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const fe2 = skFahrenEintrag();
+      if (!fe2 || fe2.strecke !== neu) f.push('FAHREN mit Geraden: ' + JSON.stringify(fe2 && fe2.strecke));
+      // Challenges > Community: eine Zeile.
+      const ce = typeof chVirtuell === 'function' && chVirtuell() ? [1] : commEintraege({ tracks: [], times: {} }).filter((x) => x.art === 'strecke' && x.key === neu);
+      if (ce.length !== 1) f.push('Community: ' + ce.length + ' Zeilen');
+      // Virtuelle Liste ebenso.
+      skOnline.listeV = [{ strecke: alt + '|v', fahrer: 1, beste_ms: 5000 }, { strecke: neu + '|v', fahrer: 1, beste_ms: 4800 }];
+      const vl = skVirtuelleStrecken().filter((x) => x.strecke === neu + '|v');
+      if (vl.length !== 1 || vl[0].beste_ms !== 4800) f.push('virtuelle Liste: ' + JSON.stringify(vl));
+      if (skVarianten(neu + '|v').length !== 2) f.push('virtuelle Varianten ' + JSON.stringify(skVarianten(neu + '|v')));
+    } finally {
+      fahrModusVirtuell = merkFm; $('setting-ontrack').checked = merkOn;
+      Object.assign(skOnline, merkV);
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'eine Zeile je Strecke, Zeiten beider Schluessel ohne Doppelte, neues Skript 1 Abruf, Senden alter Schluessel, FAHREN und Community vereint' };
+  });
+
+  stAdd('Strecken v1.8.105: Ersatzstrecke = Strecke der neuesten echten Zeiten mit Boxengasse vor Start/Ziel, gemerkt, offline Balkonia', () => {
+    const f = [];
+    const m = stSkMerken();
+    const merkE = skErsatz, merkCache = skCacheGeladen, merkAktiv = VF.aktiv, merkFm = fahrModusVirtuell, merkFw = vfFreiWahl, merkGegen = vfGegenAn;
+    try {
+      skErsatz = null; VF.aktiv = false; skCacheGeladen = true;
+      localStorage.setItem(SK_STORE, '{}'); localStorage.removeItem(BESTZEIT_STORE);
+      // Umbau: G S G -> B S (Start/Ziel eine Gerade weiter), G G S -> B S, S G G -> B S; Form und Laenge gleich, geschlossen.
+      [['SG2R3G4R3G', 'SGR3G4R3B'], ['SR3G4R3G3', 'SR3G4R3GB'], ['SG3R3G4R3', 'SGR3G4R3B']].forEach(([vor, soll]) => {
+        const tv = codeToTrack(vor).tiles, tn = skMitBoxengasse(tv);
+        const c = tn ? trackToCode(tn, 0) : '';
+        if (c !== soll) f.push(vor + ' -> ' + c + ' statt ' + soll);
+        if (tn && Math.abs(trackLaengeM(tn) - trackLaengeM(tv)) > 1e-6) f.push(vor + ': Laenge anders');
+        if (tn && !trackSchluss(trackCenterline(tn)).closed) f.push(vor + ': nicht geschlossen');
+      });
+      if (skMitBoxengasse(codeToTrack('SR3G4R3').tiles) !== null) f.push('ohne Geraden an Start/Ziel umgebaut');
+      // Online: die echte Strecke mit der juengsten Zeit (zuletzt), nicht die meistgefahrene; '|v' zaehlt nicht.
+      const kAlt = skSchluessel(codeToTrack('SG3R3G4R3').tiles), kNeu = skSchluessel(codeToTrack('SG2R3G4R3G').tiles);
+      skOnline.liste = [{ strecke: kAlt, fahrer: 9, beste_ms: 9000, zuletzt: 1000 }, { strecke: kNeu, fahrer: 1, beste_ms: 9000, zuletzt: 5000, name: 'Neu' }];
+      skOnline.zeiten = {};
+      let e = vfErsatzInfo();
+      const tE = codeToTrack(e.code).tiles;
+      if (e.quelle !== 'online' || e.key !== kNeu) f.push('online gewaehlt: ' + JSON.stringify(e));
+      if (!tE || tE[0].type !== TILE_TYPE.START || tE[tE.length - 1].type !== TILE_TYPE.PIT) f.push('keine Boxengasse vor Start/Ziel: ' + e.code);
+      if (tE && Math.abs(trackLaengeM(tE) - trackLaengeM(codeToTrack(kNeu).tiles)) > 1e-6) f.push('Laenge anders als die Strecke');
+      if (tE && !trackSchluss(trackCenterline(tE)).closed) f.push('Ersatz nicht geschlossen');
+      if (trackToCode(codeToTrack(e.code).tiles, 0) !== e.code) f.push('Code nicht stabil');
+      if (vfErsatzName().indexOf('Neu') < 0) f.push('Name ' + vfErsatzName());
+      // Gemerkt: neue Daten aendern nichts, bis die Liste neu geladen ist; waehrend einer Fahrt auch dann nicht.
+      skOnline.liste = [{ strecke: kAlt, fahrer: 9, beste_ms: 9000, zuletzt: 9000 }];
+      if (vfErsatzCode() !== e.code) f.push('wechselt ohne Neuladen');
+      VF.aktiv = true;
+      if (skErsatzNeu() || vfErsatzCode() !== e.code) f.push('wechselt waehrend der Fahrt');
+      VF.aktiv = false;
+      skErsatzNeu();
+      if (vfErsatzInfo().key !== kAlt) f.push('nach Neuladen nicht neu gewaehlt');
+      // Zeiten auf der Ersatzstrecke gehen an deren Schluessel: Start/Ziel verschoben -> nicht die Originalstrecke.
+      skOnline.liste = [{ strecke: kNeu, fahrer: 1, beste_ms: 9000, zuletzt: 5000 }]; skErsatzNeu();
+      e = vfErsatzInfo();
+      currentTrackTiles = [];
+      const tl = vfTilesWaehlen();
+      if (!tl || trackToCode(tl, 0) !== e.code) f.push('virtuelle Fahrt nicht auf der Ersatzstrecke');
+      fahrModusVirtuell = () => true; vfFreiWahl = () => ''; vfGegenAn = () => false;
+      currentTrackTiles = [];
+      const fk = skFahrenSchluessel();
+      if (fk !== skSchluessel(codeToTrack(e.code).tiles) + '|v' || fk === kNeu + '|v') f.push('FAHREN-Schluessel ' + fk);
+      fahrModusVirtuell = merkFm; vfFreiWahl = merkFw; vfGegenAn = merkGegen;
+      // Online-Daten ohne Zeitpunkt (Skript vor 1.8.105), aber geladene Zeiten einer Strecke: deren zeitpunkt zaehlt.
+      skOnline.liste = [{ strecke: kAlt, fahrer: 9, beste_ms: 9000 }, { strecke: kNeu, fahrer: 1, beste_ms: 9000 }];
+      skOnline.zeiten = { [kNeu]: { zeiten: [{ zeitpunkt: '2026-12-01T10:00:00Z', zeit_ms: 9000 }], at: 0 } };
+      skErsatzNeu();
+      if (vfErsatzInfo().key !== kNeu || vfErsatzInfo().quelle !== 'online') f.push('altes Skript, geladene Zeiten: ' + JSON.stringify(vfErsatzInfo()));
+      // Offline / unbrauchbar: eigene lokale echte Zeiten, dann Balkonia. Eine nicht schliessende Strecke wird uebersprungen.
+      skOnline.liste = [{ strecke: 'SG5R3', fahrer: 1, beste_ms: 1, zuletzt: 9e12 }]; skOnline.zeiten = {};
+      const kLok = skSchluessel(codeToTrack('SG3R3G4R3').tiles);
+      localStorage.setItem(SK_STORE, JSON.stringify({ [kLok]: [{ zeit: 9000, runden: [9000], datum: 50, fahrgefuehl: 'arcade' }] }));
+      skErsatzNeu();
+      if (vfErsatzInfo().quelle !== 'lokal' || vfErsatzInfo().key !== kLok) f.push('lokal: ' + JSON.stringify(vfErsatzInfo()));
+      localStorage.setItem(SK_STORE, '{}');
+      skOnline.liste = null;
+      skErsatzNeu();
+      if (vfErsatzInfo().quelle !== 'fest' || vfErsatzCode() !== VF_ERSATZ_CODE) f.push('ohne Daten nicht Balkonia: ' + JSON.stringify(vfErsatzInfo()));
+      if (vfErsatzName() !== t('Ersatzstrecke Balkonia')) f.push('Name ohne Daten ' + vfErsatzName());
+    } finally {
+      fahrModusVirtuell = merkFm; vfFreiWahl = merkFw; vfGegenAn = merkGegen;
+      VF.aktiv = merkAktiv;
+      stSkZurueck(m);
+      skErsatz = merkE; skCacheGeladen = merkCache;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'G S G / G G S / S G G -> B S, gleiche Laenge, geschlossen; neueste echte Zeit, gemerkt, nicht waehrend der Fahrt; altes Skript ueber geladene Zeiten; lokal; Balkonia' };
   });
 
   // v1.3.39 BESTELLT: "Verbessere den Randstein-Sound. Aktuell ist es ein hohes Klicken ... Es soll dumpf sein,
