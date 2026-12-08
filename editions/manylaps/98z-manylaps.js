@@ -229,7 +229,7 @@
     'Prozentrang {p}': ['Percentile {p}', 'Percentil {p}'],
     'Wert {w} von 5, 95 % Bereich {a} bis {b} (Prozentrang {c} bis {d})': ['Score {w} of 5, 95 % range {a} to {b} (percentile {c} to {d})', 'Puntuación {w} de 5, rango del 95 % de {a} a {b} (percentil {c} a {d})'],
     'Der Wert ist das Mittel deiner vier Antworten zu einer Eigenschaft (1 bis 5; bei umgekehrt formulierten Aussagen zählt 6 minus deine Antwort). Der Prozentrang sagt, wie viel Prozent der Vergleichsgruppe einen niedrigeren Wert haben. Der Bereich zeigt, wo dein Wert mit 95 % Sicherheit liegt: Vier Aussagen messen nur ungenau. Das ist keine Diagnose.': ['Your score is the mean of your four answers on a trait (1 to 5; for reversed statements, 6 minus your answer counts). The percentile says what percentage of the comparison group has a lower score. The range shows where your score lies with 95 % certainty: four statements measure only roughly. This is not a diagnosis.', 'Tu puntuación es la media de tus cuatro respuestas sobre un rasgo (de 1 a 5; en las afirmaciones invertidas cuenta 6 menos tu respuesta). El percentil indica qué porcentaje del grupo de comparación tiene una puntuación más baja. El rango muestra dónde está tu puntuación con un 95 % de seguridad: cuatro afirmaciones solo miden de forma aproximada. Esto no es un diagnóstico.'],
-    'Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: {q}. Die Normwerte sind vorläufig und werden noch geprüft.': ['Questionnaire: Mini-IPIP (IPIP, public domain). Comparison group: {q}. The norm values are provisional and still being checked.', 'Cuestionario: Mini-IPIP (IPIP, dominio público). Grupo de comparación: {q}. Los valores normativos son provisionales y aún se están comprobando.'],
+    'Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: 2.663 Studierende im ersten Studienjahr in den USA ({q}, Studie 1). Dort wurde gefragt, wie gut jede Aussage zutrifft; hier wird nach Zustimmung gefragt.': ['Questionnaire: Mini-IPIP (IPIP, public domain). Comparison group: 2,663 first-year college students in the USA ({q}, Study 1). They rated how well each statement describes them; here the scale asks for agreement.', 'Cuestionario: Mini-IPIP (IPIP, dominio público). Grupo de comparación: 2.663 estudiantes de primer año universitario en EE. UU. ({q}, estudio 1). Allí se valoraba en qué medida cada afirmación los describe; aquí la escala pregunta por el acuerdo.'],
     'Fünf Tore, eine Antwort': ['Five gates, one answer', 'Cinco puertas, una respuesta'],
     'Du fährst durch einen langen, geraden Korridor. Vor dir stehen immer fünf Tore nebeneinander: links Tor 1, rechts Tor 5.': ['You drive along a long, straight corridor. Ahead of you there are always five gates side by side: gate 1 on the left, gate 5 on the right.', 'Conduces por un pasillo largo y recto. Delante de ti siempre hay cinco puertas una al lado de otra: la puerta 1 a la izquierda, la 5 a la derecha.'],
     'Zuerst eine kurze Probefahrt: Fahr durch die Tore, die oben angezeigt werden.': ['First a short practice run: drive through the gates shown at the top.', 'Primero una breve prueba: pasa por las puertas que se indican arriba.'],
@@ -872,7 +872,8 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   // Fragebogen: Mini-IPIP (Donnellan, Oswald, Baird und Lucas, 2006, Psychological Assessment 18, 192-203), 20 Aussagen aus
   // dem International Personality Item Pool (IPIP, gemeinfrei). Wortlaut und Polung (+/-) wie im Schluessel der IPIP-Seite
   // (ipip.ori.org, MiniIPIPKey.htm). Die Reihenfolge 1 bis 20 (E, A, C, N, I im Wechsel) ist die des Fragebogens im Anhang
-  // von Donnellan et al. (2006): ZU PRUEFEN (aus dem Gedaechtnis, die Quelle war nicht lesbar). Deutsch und Spanisch sind
+  // von Donnellan et al. (2006), am 08.12.2026 mit dem Anhang der Quelle abgeglichen (Wortlaut, Polung, Reihenfolge stimmen).
+  // Deutsch und Spanisch sind
   // eigene, nicht validierte Uebersetzungen. Englisch zeigt den Wortlaut der Quelle mit dem Satzanfang "I ...".
   const ML_B5_ITEMS = [
     { nr: 1, f: 'E', plus: true, en: 'Am the life of the party.', de: 'Ich bin der Mittelpunkt jeder Party.', es: 'Soy el alma de la fiesta.' },
@@ -898,13 +899,13 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   ];
   // Eigenschaften in der Reihenfolge der Quelle. Neuroticism: so benennt die Quelle die umgekehrte Emotionale Stabilitaet.
   const ML_B5_FAKTOREN = [['E', 'Extraversion'], ['A', 'Verträglichkeit'], ['C', 'Gewissenhaftigkeit'], ['N', 'Neurotizismus'], ['I', 'Intellekt und Vorstellungskraft']];
-  // Normen: a = Cronbachs Alpha wie auf der IPIP-Seite fuer das Mini-IPIP angegeben (MiniIPIPKey.htm, MiniIPIPTable.htm:
-  // .77, .70, .69, .68, .65; gelesen am 08.12.2026). M und SD (Mittel der vier Antworten, 1 bis 5): ZU PRUEFEN. Es sind
-  // vorlaeufige Werte aus dem Gedaechtnis fuer die Studentenstichprobe von Donnellan et al. (2006, Studie 1); keine lesbare
-  // Quelle bestaetigt sie. Vor dem Einsatz aus Tabelle 1 der Quelle (oder Baldasaro, Shanahan und Bauer, 2013) eintragen.
-  const ML_B5_NORM = { quelle: 'Donnellan, Oswald, Baird & Lucas (2006)', geprueft: false,
-    E: { M: 3.27, SD: 0.89, a: 0.77 }, A: { M: 3.95, SD: 0.70, a: 0.70 }, C: { M: 3.42, SD: 0.82, a: 0.69 },
-    N: { M: 2.63, SD: 0.80, a: 0.68 }, I: { M: 3.69, SD: 0.71, a: 0.65 } };
+  // Normen: Donnellan et al. (2006), Tabelle 1, Studie 1 (N = 2663 Studierende im ersten Studienjahr an 10 US-Hochschulen,
+  // 97 % 18 bis 19 Jahre, 64 % Frauen). M und SD des Mittels der vier Antworten (1 bis 5), a = Cronbachs Alpha. Am 08.12.2026
+  // aus dem Artikel abgelesen (die Alphas stimmen auch mit MiniIPIPKey.htm ueberein). Achtung: dort lautete die Skala
+  // "wie gut beschreibt die Aussage dich" (1 bis 5), hier "Zustimmung"; der Vergleich ist daher eine Naeherung.
+  const ML_B5_NORM = { quelle: 'Donnellan, Oswald, Baird & Lucas, 2006', geprueft: true,
+    E: { M: 3.28, SD: 0.90, a: 0.77 }, A: { M: 4.01, SD: 0.69, a: 0.70 }, C: { M: 3.42, SD: 0.78, a: 0.69 },
+    N: { M: 2.54, SD: 0.80, a: 0.68 }, I: { M: 3.70, SD: 0.73, a: 0.65 } };
   const ML_B5_SKALA = ['stimme gar nicht zu', 'stimme eher nicht zu', 'weder noch', 'stimme eher zu', 'stimme voll zu'];
   // Probefahrt: diese Tore der Reihe nach (BESTELLT: "gates 1, 5, 1, 2, 3, 4").
   const ML_B5_KAL = [1, 5, 1, 2, 3, 4];
@@ -1226,7 +1227,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
         + '<div class="ml-leise">' + mlEsc(mlT('Wert {w} von 5, 95 % Bereich {a} bis {b} (Prozentrang {c} bis {d})', { w: zahl(w.roh, 2), a: zahl(w.ki[0], 2), b: zahl(w.ki[1], 2), c: Math.round(w.ki_prozentrang[0]), d: Math.round(w.ki_prozentrang[1]) })) + '</div></div>';
     }
     h += '</div><p class="ml-leise">' + mlEsc(t('Der Wert ist das Mittel deiner vier Antworten zu einer Eigenschaft (1 bis 5; bei umgekehrt formulierten Aussagen zählt 6 minus deine Antwort). Der Prozentrang sagt, wie viel Prozent der Vergleichsgruppe einen niedrigeren Wert haben. Der Bereich zeigt, wo dein Wert mit 95 % Sicherheit liegt: Vier Aussagen messen nur ungenau. Das ist keine Diagnose.')) + '</p>'
-      + '<p class="ml-leise">' + mlEsc(mlT('Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: {q}. Die Normwerte sind vorläufig und werden noch geprüft.', { q: ML_B5_NORM.quelle })) + '</p>';
+      + '<p class="ml-leise">' + mlEsc(mlT('Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: 2.663 Studierende im ersten Studienjahr in den USA ({q}, Studie 1). Dort wurde gefragt, wie gut jede Aussage zutrifft; hier wird nach Zustimmung gefragt.', { q: ML_B5_NORM.quelle })) + '</p>';
     return h;
   }
 

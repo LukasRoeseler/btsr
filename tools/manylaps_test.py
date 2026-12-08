@@ -273,8 +273,8 @@ def main():
             b5['norm'] = p.evaluate('() => window.__x.b5norm()')
             takt = p.evaluate('() => window.__x.b5takt()'); oeff = p.evaluate('() => window.__x.b5o()')
             # Handrechnung Extraversion (Fragen 1, 6, 11, 16 mit 4, 2, 4, 1; 6 und 16 umgekehrt): (4 + 4 + 4 + 5) / 4 = 4,25;
-            # mit M 3,27, SD 0,89, Alpha 0,77: z = 0,98 / 0,89 = 1,101, Phi = 86,5 %; SEM = 0,89 * Wurzel(0,23) = 0,427;
-            # Bereich 4,25 +- 0,837 = 3,413 bis 5 (5,087 begrenzt), als Prozentrang 56,4 bis 97,4.
+            # mit M 3,28, SD 0,90, Alpha 0,77: z = 0,97 / 0,90 = 1,078, Phi = 85,9 %; SEM = 0,90 * Wurzel(0,23) = 0,432;
+            # Bereich 4,25 +- 0,846 = 3,404 bis 5 (5,096 begrenzt), als Prozentrang 55,5 bis 97,2.
             b5_hand = p.evaluate('() => window.__x.b5werten([4, 3, 3, 3, 3, 2, 3, 3, 3, 3, 4, 3, 3, 3, 3, 1, 3, 3, 3, 3]).E')
             b5['phi'] = p.evaluate('() => [window.__x.b5phi(0), window.__x.b5phi(1.959964), window.__x.b5phi(-1)]')
             b5['kal_fehler'] = p.evaluate('() => [window.__x.b5kal([{ ziel: 1, tor: 1 }, { ziel: 5, tor: 4 }, { ziel: 1, tor: 1 }, { ziel: 2, tor: 3 }, { ziel: 3, tor: 3 }, { ziel: 4, tor: 4 }]), window.__x.b5kal([])]')
@@ -398,7 +398,7 @@ def main():
         soll_items = [list(x) for x in B5_SOLL]
         if b5['items'] != soll_items:
             probleme.append('Big Five Fragen/Polung: %r' % [x for x, y in zip(b5['items'], soll_items) if x != y][:3])
-        hand = {'roh': 4.25, 'z': 1.101, 'prozentrang': 86.5, 'sem': 0.427, 'ki': [3.413, 5], 'ki_prozentrang': [56.4, 97.4]}
+        hand = {'roh': 4.25, 'z': 1.078, 'prozentrang': 85.9, 'sem': 0.432, 'ki': [3.404, 5], 'ki_prozentrang': [55.5, 97.2]}
         if b5_hand != hand:
             probleme.append('Big Five Handrechnung E: %r statt %r' % (b5_hand, hand))
         if abs(b5['phi'][0] - 0.5) > 1e-7 or abs(b5['phi'][1] - 0.975) > 1e-6 or abs(b5['phi'][2] - 0.158655) > 1e-6:
@@ -440,9 +440,9 @@ def main():
             for j in (0, 1):
                 if abs(((w.get('ki') or [0, 0])[j]) - e['ki'][j]) > 0.0011 or abs(((w.get('ki_prozentrang') or [0, 0])[j]) - e['ki_prozentrang'][j]) > 0.051:
                     probleme.append('Big Five %s Bereich: %r / %r' % (fk, w.get('ki'), w.get('ki_prozentrang')))
-        if d5.get('norm', {}).get('geprueft') is not False:
-            probleme.append('Normwerte als geprueft markiert, obwohl M und SD nicht belegt sind')
-        for wort in ('5 von 6 Toren richtig', 'Extraversion', 'Verträglichkeit', 'Gewissenhaftigkeit', 'Neurotizismus', 'Intellekt und Vorstellungskraft', 'Prozentrang', '95 % Bereich', 'vorläufig'):
+        if d5.get('norm', {}).get('geprueft') is not True or (d5.get('norm', {}).get('werte') or {}).get('E') != {'M': 3.28, 'SD': 0.9, 'a': 0.77}:
+            probleme.append('Normwerte nicht die aus Donnellan et al. (2006), Tabelle 1, Studie 1: %r' % d5.get('norm'))
+        for wort in ('5 von 6 Toren richtig', 'Extraversion', 'Verträglichkeit', 'Gewissenhaftigkeit', 'Neurotizismus', 'Intellekt und Vorstellungskraft', 'Prozentrang', '95 % Bereich', 'Studienjahr'):
             if wort not in b5['ergebnis']:
                 probleme.append('Big-Five-Ergebnis ohne %r' % wort)
         if '\u00b7' in b5['ergebnis'] or '\u2014' in b5['ergebnis'] or '\u2013' in b5['ergebnis'] or '\u2013' in b5['info']:

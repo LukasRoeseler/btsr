@@ -50,7 +50,7 @@ page read for this study does not itself contain a licence statement: **to be ve
 
 Wording and keying below were checked against the IPIP scoring key of the Mini-IPIP (IPIP mirror,
 `ipip.ori.org/MiniIPIPKey.htm`, read 2026-12-08). The order 1 to 20 (E, A, C, N, I in turn) follows the questionnaire in
-the appendix of Donnellan et al. (2006): **to be verified** (the article itself could not be read).
+the appendix of Donnellan et al. (2006); wording, keying and order were checked against that appendix on 2026-12-08.
 English shows the source wording after "I ...". German and Spanish are our own translations, **not validated**.
 
 | No. | Trait | Key | Item (source wording) |
@@ -90,28 +90,28 @@ preregistration.
 - Standard error of measurement SEM = SD * sqrt(1 - alpha). 95 % range = score +- 1.96 * SEM, cut to 1 to 5, also shown
   as a percentile range (Phi of both ends).
 - Worked example (checked in `tools/manylaps_test.py`): Extraversion answers 4, 2, 4, 1 for items 1, 6, 11, 16 give
-  (4 + 4 + 4 + 5) / 4 = 4.25; z = (4.25 - 3.27) / 0.89 = 1.101, percentile 86.5; SEM = 0.89 * sqrt(0.23) = 0.427;
-  range 3.413 to 5 (5.087 cut), percentile 56.4 to 97.4.
+  (4 + 4 + 4 + 5) / 4 = 4.25; z = (4.25 - 3.28) / 0.90 = 1.078, percentile 85.9; SEM = 0.90 * sqrt(0.23) = 0.432;
+  range 3.404 to 5 (5.096 cut), percentile 55.5 to 97.2.
 
 ## Norms and reliabilities
 
 | Trait | M | SD | alpha |
 |---|---|---|---|
-| Extraversion | 3.27 (to be verified) | 0.89 (to be verified) | .77 |
-| Agreeableness | 3.95 (to be verified) | 0.70 (to be verified) | .70 |
-| Conscientiousness | 3.42 (to be verified) | 0.82 (to be verified) | .69 |
-| Neuroticism | 2.63 (to be verified) | 0.80 (to be verified) | .68 |
-| Intellect/Imagination | 3.69 (to be verified) | 0.71 (to be verified) | .65 |
+| Extraversion | 3.28 | 0.90 | .77 |
+| Agreeableness | 4.01 | 0.69 | .70 |
+| Conscientiousness | 3.42 | 0.78 | .69 |
+| Neuroticism | 2.54 | 0.80 | .68 |
+| Intellect/Imagination | 3.70 | 0.73 | .65 |
 
-- **alpha**: verified. Values as given for the Mini-IPIP on the IPIP pages (`MiniIPIPKey.htm`, `MiniIPIPTable.htm`,
-  read 2026-12-08; there attributed to Donnellan et al., 2006).
-- **M and SD: to be verified.** They are provisional placeholders written from memory for the student sample of Donnellan
-  et al. (2006, Study 1). No source that could be read confirmed them (the article and the PMC/PeerJ pages of later
-  validation studies were not accessible). Before use, take M, SD and N from Table 1 of Donnellan et al. (2006) or from a
-  larger sample (for example Baldasaro, Shanahan, & Bauer, 2013, *Journal of Personality Assessment, 95*(1), 74-84,
-  Add Health, N = 15,701, mean age 29.1) and enter them in `ML_B5_NORM` in `editions/manylaps/98z-manylaps.js`; then set
-  `geprueft: true`. The result screen says that the norms are provisional while `geprueft` is false.
-- Sample of the norms: to be verified together with M and SD.
+- Source: Donnellan et al. (2006), Table 1, Study 1, read from the article on 2026-12-08. Sample: N = 2,663 first-year
+  college students from 10 US colleges and universities (97 % aged 18 or 19, 64 % women). M and SD are for the mean of the
+  four answers (1 to 5); alpha is Cronbach's alpha. The alphas also match the IPIP page `MiniIPIPKey.htm`.
+- Study 2 of the same article (N = 329) gives somewhat higher means (E 3.45, A 4.15, C 3.40, N 2.62, I 3.74); a larger
+  adult sample is Baldasaro, Shanahan, & Bauer (2013), *Journal of Personality Assessment, 95*(1), 74-84 (Add Health,
+  N = 15,701). ManyLaps uses Study 1, the largest sample in the original article.
+- Caveat: the source asked how well each statement describes the person (1 = very inaccurate to 5 = very accurate);
+  ManyLaps asks for agreement (1 = disagree strongly to 5 = agree strongly). Percentiles are therefore an approximation,
+  and the comparison group is young US students, not the ManyLaps population.
 
 ## Data format (local only)
 
@@ -129,7 +129,7 @@ version, language, age, gender, car, input device, screen size class, `abbrueche
 | `probefahrt_fehler` | number of practice trials with `tor != ziel` |
 | `probefahrt_daneben` | practice passes between gates or outside (repeated, not a trial) |
 | `werte` | per trait E, A, C, N, I: `roh` (mean 1 to 5), `z`, `prozentrang`, `sem`, `ki` [low, high], `ki_prozentrang` |
-| `norm` | source, `geprueft` (false while M/SD are placeholders) and the M, SD, alpha used |
+| `norm` | source, `geprueft` (true: M, SD and alpha checked against Table 1 of the source) and the M, SD, alpha used |
 | `reihen` | number of gate rows placed in the drive |
 | `tempo_max_kmh` | speed limit (60) |
 

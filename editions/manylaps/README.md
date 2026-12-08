@@ -51,8 +51,8 @@ output.
   with one row of five gates at a time. A practice run through gates 1, 5, 1, 2, 3, 4 checks whether players hit the gate
   they mean to (errors are counted, nobody is excluded). Then 20 statements of the Mini-IPIP (IPIP, public domain), each
   answered by driving through gate 1 (disagree strongly) to 5 (agree strongly); no time limit, braking and stopping
-  allowed, speed limited. The results show the five scores with percentiles and 95 % ranges. Norm means and SDs are
-  still to be verified, see [study/big-five/README.md](study/big-five/README.md).
+  allowed, speed limited. The results show the five scores with percentiles and 95 % ranges against the norms of
+  Donnellan et al. (2006, Study 1, N = 2,663 US students), see [study/big-five/README.md](study/big-five/README.md).
 
 Each study card on the start page shows a picture from the game (`img/`, taken on the ManyLaps track).
 
