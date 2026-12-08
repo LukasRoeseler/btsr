@@ -16716,7 +16716,7 @@
       if (vfDeckeDaten(P4, vfBodenArt('stein')).length) f.push('Decke ueber den Leitplanken');
       // 3. Verdrahtung: Ultra zeichnet in den Fotopuffer, Boden schreibt dort Tiefe, Decke nur in Ultra, Option in der Grafik.
       if (vfMalen.toString().indexOf('vfFotoNach(') < 0 || vfAnsichtMalen.toString().indexOf('VF.fotoKam = {') < 0) f.push('vfMalen ohne Fotolook');
-      if (vfFlaechenMalen.toString().indexOf('gl.depthMask(!!VF.zielFb)') < 0) f.push('Boden ohne Tiefe im Fotopuffer');
+      if (vfFlaechenMalen.toString().indexOf('gl.depthMask(!!VF.zielFb') < 0) f.push('Boden ohne Tiefe im Fotopuffer');   // v1.8.70: dazu || !!VF.gel (echte Strecke)
       // v1.7.116: Tiefenunschaerfe samt Option entfernt (BESTELLT: "remove the depth-of-field in ultra").
       if (VF_OPT_DARSTELLUNG.indexOf('Fotolinse (Ultra)') >= 0 || typeof vfFotoLinse === 'function') f.push('Fotolinse noch da');
       // 4. Durchgaenge echt ausfuehren (eigener Kontext): Szene = graue Flaeche in 30 Einheiten Tiefe, Auto-Fokus dort.
