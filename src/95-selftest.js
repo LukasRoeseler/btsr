@@ -12325,7 +12325,8 @@
       if (!$('sub-mp-app').contains($('mp-host'))) f.push('Beitreten fehlt beim Weg ueber die App');
       showSubpage('mp-pc');
       if (!$('sub-mp-pc').contains($('mp-rows'))) f.push('Rangliste fehlt beim Weg ueber den PC');
-      if ((konsoleReiterInnen() || []).length !== 2) f.push('Mehrspieler: zweite Leiste hat nicht 2 Wege');
+      // v1.8.105: dritter Weg "Internet Multiplayer"
+      if ((konsoleReiterInnen() || []).length !== 3) f.push('Mehrspieler: zweite Leiste hat nicht 3 Wege');
     } finally {
       flagHoldRelease(false);
       showSubpage('');
