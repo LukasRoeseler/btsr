@@ -37303,11 +37303,17 @@
           const Lg = vfLage(E.C[2 * iq], E.C[2 * iq + 1], hd);
           if (Math.abs(Lg[13] - H.z) > 1e-6) f.push(k + ': vfLage ohne Hoehe');
           // Griff je Belag: Kies 0,45, Rasen 0,55, Asphalt voll
-          const G = VF.gel, x0 = VF.x, y0 = VF.y, griff = {};
-          for (let c = 0; c < G.b.length && Object.keys(griff).length < 4; c += 7) {
-            const b = G.b[c]; if (b === VF_BELAG_BAHN || griff[b] !== undefined) continue;
-            VF.x = G.x0 + (c % G.nx) * G.d; VF.y = G.y0 + Math.floor(c / G.nx) * G.d; griff[b] = vfAbseitsGriff();
-          }
+          // v1.8.95: der Griffverlust neben der Bahn gilt nur noch mit dem Schalter (ab Werk aus), hier also einschalten
+          const G = VF.gel, x0 = VF.x, y0 = VF.y, griff = {}, abRoh = localStorage.getItem(VF_ABSEITS_BREMSE_STORE);
+          try {
+            localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+            for (let c = 0; c < G.b.length && Object.keys(griff).length < 4; c += 7) {
+              const b = G.b[c]; if (b === VF_BELAG_BAHN || griff[b] !== undefined) continue;
+              VF.x = G.x0 + (c % G.nx) * G.d; VF.y = G.y0 + Math.floor(c / G.nx) * G.d; griff[b] = vfAbseitsGriff();
+            }
+            localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+            if (vfAbseitsGriff() !== 1) f.push(k + ': Griff neben der Bahn ohne Schalter ' + vfAbseitsGriff());
+          } finally { if (abRoh === null) localStorage.removeItem(VF_ABSEITS_BREMSE_STORE); else localStorage.setItem(VF_ABSEITS_BREMSE_STORE, abRoh); }
           VF.x = x0; VF.y = y0;
           // v1.8.70: Grasbueschel nur auf Rasen (ein Dreieck im Kies faellt weg, eins auf Rasen bleibt)
           const zelle = (bw) => { for (let c = 0; c < G.b.length; c += 3) if (G.b[c] === bw) return [G.x0 + (c % G.nx) * G.d, G.y0 + Math.floor(c / G.nx) * G.d]; return null; };
@@ -37380,4 +37386,111 @@
     if (!(a[2] > a[0] + 30)) f.push('m34 nicht blau ' + a.map(Math.round).join(','));
     if (!(Math.abs(c[0] - c[2]) < 20 && Math.abs(c[0] - c[1]) < 20)) f.push('m62 nicht grau ' + c.map(Math.round).join(','));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : (alle.length + ' Texturen geprueft, ersetzt: ' + Object.keys(meta.marken.ersetzt).join(', ')) };
+  });
+
+  // v1.8.95 BESTELLT: "Entferne die Wände des Raumes und nimm stattdessen nur die prozedural generierte Skybox (im gemalten Stil)."
+  stAdd('Virtuell v1.8.95: Zimmerwaende weg, gemalter Himmel ab Werk (Carrera), altes Zimmer als Schalter, echte Strecken unveraendert', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], m = [], tiles = codeToTrack('SG3R2G3R2').tiles;
+    const merk = {};
+    for (const k of [VF_ZIMMER_STORE, VF_STRECKE_STORE, VF_BODEN_STORE]) { try { merk[k] = localStorage.getItem(k); } catch (e) { merk[k] = null; } }
+    const altFrei = VF.frei, altRaum = VF.himmelRaum;
+    try {
+      localStorage.removeItem(VF_ZIMMER_STORE); localStorage.setItem(VF_STRECKE_STORE, '');
+      if (vfZimmerAn()) f.push('Zimmer ab Werk an');
+      // Ab Werk: Eiche (Holzboden) und Rasen jeweils ohne Waende, Poster, Fensterlicht
+      for (const boden of ['eiche', 'rasen']) {
+        localStorage.setItem(VF_BODEN_STORE, boden);
+        if (!virtuellStarten({ tiles })) { f.push(boden + ': Fahrt startet nicht'); continue; }
+        try {
+          if (!VF.himmelRaum || !vfHimmelStatt()) f.push(boden + ': Himmel nicht aktiv');
+          if (VF.waende) f.push(boden + ': Zimmerwaende trotz Himmel');
+          if (VF.flaeche && VF.flaeche.poster) f.push(boden + ': Poster trotz Himmel');
+          if (VF.flaeche && VF.flaeche.auflage) f.push(boden + ': Fensterlicht trotz Himmel');
+          if (VF.flaeche && VF.flaeche.raum) f.push(boden + ': Ultra-Raum trotz Himmel');
+          const nb = vfNebelF();
+          if (nb.indexOf('1800.0') < 0 || nb.indexOf('0.55') >= 0) f.push(boden + ': Nebel deckt nicht voll: ' + nb);
+          if (vfFern() !== VF_HIMMEL_FERN) f.push(boden + ': ferne Ebene ' + vfFern());
+          // Der Boden endet in der Ferne weit hinter dem voll deckenden Nebel (2000), und der Baumring liegt innerhalb der Ebene
+          if (!(VF_HIMMEL_RING_R < VF_HIMMEL_FERN && VF_HIMMEL_RING_R > 2000)) f.push('Ring ' + VF_HIMMEL_RING_R + ' / Ebene ' + VF_HIMMEL_FERN);
+          const gl = VF.gl;
+          if (gl) {
+            vfHimmelBaeumeMalen(gl, vfPerspektive(1, 1.7, 0.5, vfFern()), [0, 3, 0]);
+            if (!VF.himBaeume || VF.himBaeume.kaputt || !VF.himBaeume.n) f.push(boden + ': Baumring nicht gebaut');
+            if (gl.getError() !== 0) f.push(boden + ': GL-Fehler beim Baumring');
+          }
+          // Flug: keine Waende und keine Decke, nur noch "Ausser Reichweite"
+          VF.flugRaum = null;
+          const K = vfFlugRaum();
+          if (!K || K.zimmer || K.H !== 0) f.push(boden + ': Flugraum noch Zimmer');
+          VF.flugRaum = null;
+        } finally { virtuellBeenden(); }
+        if (VF.himmelRaum) f.push(boden + ': himmelRaum nach dem Ende gesetzt');
+      }
+      // Altes Zimmer: nur mit dem Schalter
+      localStorage.setItem(VF_ZIMMER_STORE, 'an'); localStorage.setItem(VF_BODEN_STORE, 'eiche');
+      if (!vfZimmerAn()) f.push('Schalter an nicht gelesen');
+      if (!virtuellStarten({ tiles })) f.push('Zimmer: Fahrt startet nicht');
+      else {
+        try {
+          if (VF.himmelRaum || vfHimmelStatt()) f.push('Zimmer: Himmel trotz Schalter');
+          if (!VF.waende || !(VF.waende.n > 100)) f.push('Zimmer: keine Waende');
+          if (vfFern() !== 1300 || vfNebelF().indexOf('0.55') < 0) f.push('Zimmer: Sicht/Nebel nicht wie bisher');
+          VF.flugRaum = null;
+          if (!vfFlugRaum().zimmer) f.push('Zimmer: Flugraum ohne Zimmer');
+          VF.flugRaum = null;
+        } finally { virtuellBeenden(); }
+      }
+      // Echte Strecken: Himmel wie bisher, ohne VF.himmelRaum (eigene fern/nebel)
+      VF.himmelRaum = false;
+      VF.frei = await vfFreiLaden('hockenheim');
+      if (!vfHimmelStatt() || vfFern() !== VF.frei.fern || vfNebelF().indexOf('1500.0') < 0) f.push('Hockenheim: Himmel/Sicht veraendert');
+      VF.frei = await vfFreiLaden('zolder');
+      if (!vfHimmelStatt() || vfFern() !== VF.frei.fern) f.push('Zolder: Himmel/Sicht veraendert');
+      // AR und Marker-AR bleiben unveraendert (kein Himmel, Zimmer wie bisher)
+      if (String(virtuellStarten).indexOf('VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn()') < 0) f.push('AR nicht ausgenommen');
+      if (String(vfAnsichtMalen).indexOf('VF.himmelRaum') < 0) f.push('Baumring nicht gezeichnet');
+      m.push('ab Werk Himmel (Eiche, Rasen) ohne Waende/Poster/Fensterlicht, Nebel voll bis 2000, Ebene ' + VF_HIMMEL_FERN + ', Zimmer per Schalter, Hockenheim/Zolder wie bisher');
+    } finally {
+      VF.frei = altFrei; VF.himmelRaum = altRaum; VF.flugRaum = null;
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      for (const k of Object.keys(merk)) { try { if (merk[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, merk[k]); } catch (e) { /* privat */ } }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
+  });
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden."
+  stAdd('Virtuell v1.8.95: neben der Bahn ab Werk nicht ausgebremst (Tempo, Gasdeckel, Griff, Kies), bestehende Wahl bleibt', () => {
+    if (typeof vfAbseitsBremseAn !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], merk = localStorage.getItem(VF_ABSEITS_BREMSE_STORE), aktiv0 = VF.aktiv, gel0 = VF.gel;
+    try {
+      // Kein Eintrag (nie geschaltet) = neue Vorgabe; 'aus' bleibt aus; wer 'an' gewaehlt hat, behaelt die Bremse
+      localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+      if (vfAbseitsBremseAn()) f.push('ohne Eintrag bremst es');
+      localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'aus');
+      if (vfAbseitsBremseAn()) f.push('aus bremst');
+      localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+      if (!vfAbseitsBremseAn()) f.push('ausdrueckliches an bremst nicht (Wahl ginge verloren)');
+      // Griff: ohne Schalter voll (auch mit echter Strecke), mit Schalter 0,55 auf der gebauten Bahn
+      VF.gel = null;
+      if (vfAbseitsGriff() !== 0.55) f.push('Griff mit Schalter ' + vfAbseitsGriff());
+      localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+      if (vfAbseitsGriff() !== 1) f.push('Griff ohne Schalter ' + vfAbseitsGriff());
+      // Gasdeckel der echten Fahrphysik greift in der virtuellen Fahrt nur mit dem Schalter, im echten Auto unveraendert
+      VF.aktiv = true;
+      if (!offtrackVirtuellFrei()) f.push('Gasdeckel gilt virtuell ohne Schalter');
+      localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+      if (offtrackVirtuellFrei()) f.push('Gasdeckel gilt virtuell nicht trotz Schalter');
+      localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+      VF.aktiv = false;
+      if (offtrackVirtuellFrei()) f.push('echtes Auto vom Schalter beeinflusst');
+      // Tempoverlust und Kiesbremse in der Abseits-Schleife und der Gasdeckel der Drift-Physik haengen am Schalter
+      const src = String(vfSpielerSchritt);
+      if (src.indexOf('abBremse') < 0 || !/if \(bel === 1\) \{ if \(abBremse\)/.test(src)) f.push('Kiesbremse nicht am Schalter');
+      if (String(vfDriftTeil).indexOf('VF.abseits && vfAbseitsBremseAn()') < 0) f.push('Gasdeckel der Drift-Physik nicht am Schalter');
+    } finally {
+      VF.aktiv = aktiv0; VF.gel = gel0;
+      if (merk === null) localStorage.removeItem(VF_ABSEITS_BREMSE_STORE); else localStorage.setItem(VF_ABSEITS_BREMSE_STORE, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne Eintrag und bei aus: kein Tempoverlust, Griff 1, kein Gasdeckel; bei an wie bisher (0,55)' };
   });

@@ -3639,8 +3639,14 @@
     return abseitsJetzt();
   }
 
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." In der virtuellen Fahrt
+  // gilt der Gasdeckel neben der Bahn nur mit dem Schalter (Optionen > Virtuell > Kein Tempoverlust neben der Bahn); das echte Auto
+  // bleibt wie es war.
+  function offtrackVirtuellFrei() {
+    try { return typeof vfAktiv === 'function' && vfAktiv() && typeof vfAbseitsBremseAn === 'function' && !vfAbseitsBremseAn(); } catch (e) { return false; }
+  }
   function offtrackGiltFuer(wer) {
-    return offtrackEffekt && abseitsJetztFuer(wer);
+    return offtrackEffekt && abseitsJetztFuer(wer) && !offtrackVirtuellFrei();
   }
 
   function abseitsZaehlerFuer(wer) {
@@ -3664,7 +3670,7 @@
   }
 
   function offtrackGilt() {
-    return offtrackEffekt && abseitsJetzt();
+    return offtrackEffekt && abseitsJetzt() && !offtrackVirtuellFrei();
   }
 
   function offtrackAnzeige() {
