@@ -4549,6 +4549,38 @@
     .vf-gk-haken { width: 18px; height: 18px; line-height: 18px; font-size: 12px; }
     .vf-gp .k-pause-dialog .vf-gp-zu { min-height: 30px; padding: 3px 12px; }
   }
+  /* v1.8.95: Rennmodus-Popup auf FAHREN (70c-renntyp-wahl.js): Kachelraster wie Strecke/Fahrzeug, darunter Erweiterte
+     Einstellungen und Schliessen nebeneinander. */
+  .renntyp-popup .vf-gp-raster { --gk-min: 140px; }
+  .renntyp-popup .vf-gk-bild svg.renntyp-bild { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .renntyp-knoepfe { display: flex; gap: 8px; flex: 0 0 auto; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .vf-gp-zu { flex: 1 1 0; min-width: 0; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-erweitert { flex-grow: 2; }
+  .renntyp-popup .k-pause-dialog .renntyp-knoepfe .renntyp-schliessen { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; padding-left: 16px; padding-right: 16px; }
+  @media (max-height: 480px) { .renntyp-popup .vf-gp-raster { --gk-min: 112px; } }
+  /* v1.8.95: Anzeige der Boxenwahl in der virtuellen Fahrt (pitWahlAnzeigen): rechts oben unter der Knopfleiste, weg von der
+     Fahrbahnmitte; zwei Zeilen Tank und Reifen, die gerade verstellte hervorgehoben. */
+  .pit-wahl { position: fixed; z-index: 400; right: max(10px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + clamp(52px, 12vh, 110px));
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none; font-family: inherit; animation: pitWahlEin .18s ease-out; transition: opacity .25s, transform .25s; }
+  .pit-wahl[hidden] { display: none; }
+  .pit-wahl.zu { opacity: 0; transform: translateX(14px); }
+  @keyframes pitWahlEin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .pit-wahl-zeile { display: flex; align-items: center; gap: 10px; min-width: 150px; padding: 6px 12px 6px 8px; background: rgba(8,10,14,.82); color: #f3f4f6;
+    border-left: 3px solid rgba(255,255,255,.18); opacity: .78; }
+  .pit-wahl-zeile.neu { border-left-color: var(--k-blau, #00a3e0); opacity: 1; background: rgba(8,10,14,.9); }
+  .pit-wahl-zeile.aus b { opacity: .7; }
+  .pit-wahl-ikon { flex: none; width: 34px; height: 34px; color: #f3f4f6; }
+  .pit-wahl-zeile.neu .pit-wahl-ikon { color: var(--k-blau, #00a3e0); }
+  .pit-wahl-ikon svg { display: block; width: 100%; height: 100%; }
+  .pit-wahl-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .pit-wahl-text small { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .pit-wahl-text b { font-size: 20px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-transform: capitalize; }
+  @media (max-height: 480px) {
+    .pit-wahl { gap: 4px; }
+    .pit-wahl-zeile { min-width: 124px; padding: 4px 10px 4px 6px; gap: 8px; }
+    .pit-wahl-ikon { width: 26px; height: 26px; }
+    .pit-wahl-text b { font-size: 16px; }
+  }
   /* v1.6.50: Wisch-Animationen beim Wechsel der Seiten und Unterseiten (kWischen, 10-ble-explorer.js). */
   @keyframes kWischVor { from { transform: translateX(7%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes kWischZurueck { from { transform: translateX(-7%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -7177,7 +7209,8 @@
     <div class="home-lade" id="ch-lade" role="status" aria-label="Lädt …" hidden>
       <span class="home-lade-dreh" id="ch-lade-dreh"></span><span class="home-lade-text" id="ch-lade-text" data-i18n-skip></span></div>
     <div class="card subpage-home" id="sub-home-challenges">
-      <h2>Challenges <span class="wip-tag">experimentell</span>
+      <!-- v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus." -->
+      <h2>Challenges
         <button type="button" class="ch-fahrt" id="ch-fahrt" aria-label="Echt oder virtuell" title="Echte oder virtuelle Zeiten und Fahrten (wie der Fahrmodus auf FAHREN)."><b data-fahrt="echt">Echt</b><b data-fahrt="virtuell">Virtuell</b></button></h2>
       <!-- v1.3.58 BESTELLT: "Strukturiere die Challenges um ... Der Community-Tab ganz oben (vor
            woechentlichen Challenges) und Network ganz unten. Fuege eine Vorschau der jeweils
@@ -7301,20 +7334,20 @@
     </div>
     <div class="card subpage" id="sub-ch-community">
       <button class="misc-back subpage-back" data-sub="">&larr; Challenges</button>
-      <h2>Community <span class="wip-tag">experimentell</span></h2>
+      <h2>Community</h2>
       <div id="community-bereich"></div>
     </div>
     <!-- v0.9.49: EINE Community-Strecke (chCommunitySeite). Keine Kachel und kein Reiter -
          die Strecken wechseln; geoeffnet wird aus der Liste, Zurueck fuehrt dorthin. -->
     <div class="card subpage" id="sub-ch-strecke">
       <button class="misc-back" id="ch-strecke-zurueck" type="button">&larr; Community</button>
-      <h2><span class="ch-titel" data-i18n-skip></span> <span class="wip-tag">experimentell</span></h2>
+      <h2><span class="ch-titel" data-i18n-skip></span></h2>
       <div class="ch-platz"></div>
     </div>
     <!-- v1.3.15: eine Strecke mit Zeiten (72c-strecken-online.js). Ihre Liste ist seit v1.3.62 die Community-Seite. -->
     <div class="card subpage" id="sub-ch-sk">
       <button class="misc-back" id="sk-zurueck" type="button">&larr; Community</button>
-      <h2><span id="sk-titel" data-i18n-skip></span> <span class="wip-tag">WIP</span></h2>
+      <h2><span id="sk-titel" data-i18n-skip></span></h2>
       <div class="sk-karte" id="sk-karte" aria-hidden="true"></div>
       <p class="muted" id="sk-fakten" data-i18n-skip></p>
       <div class="row"><button type="button" class="primary" id="sk-zeitfahren">Zeit fahren</button><button type="button" id="sk-laden">In den Editor laden</button></div>
@@ -7636,6 +7669,10 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuell: Neue Lackierungen nach euren Fotos. Mustang: Hellblau / Wei&#223;, Schwarz / Gold, Wei&#223; / Rot / Blau und Gelb / Schwarz, Indigo mit &#252;berarbeitetem Heck ist jetzt die Vorgabe. Porsche: Rot / Gold mit Drache, Gelb / Schwarz mit Doppelstreifen und Wei&#223; / Rot / Schwarz ersetzen Rot / Silber, Blau / Silber und Wei&#223; / Rot, Orange / Grau ist die Vorgabe. Jede Lackierung hat ein eigenes Vorschaubild.</li>
+        <li>Virtuell: Die W&#228;nde des Zimmers sind weg, die Bahn steht jetzt unter dem gemalten Himmel mit Baumring am Horizont. Das alte Zimmer gibt es unter Optionen &gt; Strecke und Umgebung &gt; Zimmerw&#228;nde. Neben der Bahn wird das Auto ab Werk nicht mehr gebremst (Rasen und Kies), das l&#228;sst sich in den Optionen wieder einschalten.</li>
+        <li>Hockenheim (virtuell): Die asphaltierten Auslaufzonen, zum Beispiel an der Haarnadel, in der Nordkurve und an der Mercedes-Arena, sind jetzt da, wo sie auch an der echten Strecke sind. Sie sehen aus wie Asphalt und haben vollen Griff, die Kiesbetten bleiben Kies.</li>
+        <li>Men&#252;s: TRACK im virtuellen Fahren &#246;ffnet jetzt die Kacheln mit den Streckenbildern. Rennoptionen &#246;ffnet Kacheln f&#252;r den Rennmodus, darunter Erweiterte Einstellungen. Beim Boxenstopp zeigt virtuell ein kurzes Symbol, wie viel getankt wird (0 l, 55 l, 110 l) und welche Reifenmischung gew&#228;hlt ist. Challenges sind nicht mehr als experimentell markiert.</li>
         <li>App deutlich kleiner: die Android-App ist nur noch rund halb so gro&#223;. Die leichten Automodelle sind schlanker und in einem kompakten Format gespeichert, die vollen Modelle der gro&#223;en Autos von Gnen54 sind stark vereinfacht und kommen erst mit der Aktualisierung. Bilder sind als WebP gespeichert, Hintergr&#252;nde und T&#246;ne kleiner kodiert. Motorschleifen laufen jetzt ohne Knacken an der Nahtstelle. GT3 und Caravelle laufen jetzt auch in Quality.</li>
         <li>Pacejka (virtuell): Tacho, Beschleunigung, Gangwechsel, Drehzahl und Motorton sind jetzt wie bei einem echten Auto (wie im Modus GT3: 0 auf 100 in rund 2,6 s, G&#228;nge Sekunden auseinander). Das Auto bewegt sich auf den Carrera-Strecken weiter schneller als ma&#223;stabsgetreu, die Rundenzeiten bleiben gleich; auf kurzen Strecken zeigt der Tacho deshalb weniger an. In Hockenheim und Zolder (echte Gr&#246;&#223;e) f&#228;hrt das Auto so schnell, wie der Tacho zeigt.</li>
         <li>Virtuell: Hockenheim und Zolder sehen aus wie die echten Strecken: H&#246;henverlauf aus Gel&#228;ndedaten (Zolder mit seinen Steigungen und Gef&#228;llen), Querneigung in den Kurven, Asphalt, Kiesbetten, Gras und asphaltierte Auslaufzonen an den Stellen aus OpenStreetMap mit eigenem Griff (Kies bremst stark), Randsteine und Mauern, Leitplanken und Z&#228;une an den echten Orten; Mauern bremsen beim Anprall. Keine echten Sponsoren- oder Markennamen mehr auf den Banden. Flugzeug: Crash, Wrackteile und harte Landungen klingen jetzt wie beim Heli statt nach Piepsern. Neue Einstellung Tankverbrauch in der virtuellen Garage (Aus, 0,5x, 1x, 2x); auf langen Strecken reicht ein Tank jetzt f&#252;r mehrere Runden. Die Autoliste ist neu sortiert: GT3 und DTM, Formel, die Autos von Gnen54, Speed Dreams, am Ende Heli und Flugzeug.</li>
@@ -18589,10 +18626,13 @@
     "In der Fahrt": "During the drive",
     "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result.",
     "FAHREN: \"Meisterschaft erstellen\" und \"Karriere\" (GT World Challenge) sind graue Knöpfe in der Kachel Rennoptionen; im Modus Virtuell fahren beide mit drei NPCs. Unten links heißt die Kachel jetzt Tutorial (mit Bild): beim echten Fahren startet sie das geführte Tutorial vom Startbildschirm, im Modus Virtuell eine eigene Führung durch das virtuelle Fahren.": "FAHREN: \"Meisterschaft erstellen\" (create championship) and \"Karriere\" (career, GT World Challenge) are grey buttons in the race options tile; in virtual mode both run with three NPCs. The tile at the bottom left is now called Tutorial (with picture): in real driving it starts the guided tutorial from the start screen, in virtual mode its own tour of virtual driving.",
-    "Rot / Silber": "Red / Silver",
-    "Blau / Silber": "Blue / Silver",
-    "Weiß / Rot": "White / Red",
+    "Rot / Gold": "Red / Gold",
+    "Gelb / Schwarz": "Yellow / Black",
+    "Weiß / Rot / Schwarz": "White / Red / Black",
     "Orange / Grau": "Orange / Grey",
+    "Hellblau / Weiß": "Light blue / White",
+    "Schwarz / Gold": "Black / Gold",
+    "Weiß / Rot / Blau": "White / Red / Blue",
     "Probefahrt": "Test drive",
     "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.": "\"Let's go\" starts a short test drive with the Vulture on Balkonia: drive off, steer, one lap, drift and finally the helicopter. Your settings come back afterwards.",
     "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.": "Accelerate until the speedometer shows 60 km/h: gamepad R2, keyboard arrow up, on the phone push the right pad upwards.",
@@ -18871,6 +18911,16 @@
     "Virtuell: Hockenheim und Zolder sehen aus wie die echten Strecken: Höhenverlauf aus Geländedaten (Zolder mit seinen Steigungen und Gefällen), Querneigung in den Kurven, Asphalt, Kiesbetten, Gras und asphaltierte Auslaufzonen an den Stellen aus OpenStreetMap mit eigenem Griff (Kies bremst stark), Randsteine und Mauern, Leitplanken und Zäune an den echten Orten; Mauern bremsen beim Anprall. Keine echten Sponsoren- oder Markennamen mehr auf den Banden. Flugzeug: Crash, Wrackteile und harte Landungen klingen jetzt wie beim Heli statt nach Piepsern. Neue Einstellung Tankverbrauch in der virtuellen Garage (Aus, 0,5x, 1x, 2x); auf langen Strecken reicht ein Tank jetzt für mehrere Runden. Die Autoliste ist neu sortiert: GT3 und DTM, Formel, die Autos von Gnen54, Speed Dreams, am Ende Heli und Flugzeug.": "Virtual: Hockenheim and Zolder look like the real tracks: elevation from terrain data (Zolder with its climbs and drops), banking in the corners, asphalt, gravel traps, grass and paved run-off areas where OpenStreetMap has them, each with its own grip (gravel slows you down hard), kerbs and walls, guard rails and fences in their real places; walls slow you down on impact. No real sponsor or brand names on the boards any more. Plane: crash, wreck pieces and hard landings now sound like the heli instead of beeps. New setting fuel consumption in the virtual garage (off, 0.5x, 1x, 2x); on long tracks one tank now lasts several laps. The car list has a new order: GT3 and DTM, Formula, the cars by Gnen54, Speed Dreams, and heli and plane at the end.",
     "Pacejka (virtuell): Tacho, Beschleunigung, Gangwechsel, Drehzahl und Motorton sind jetzt wie bei einem echten Auto (wie im Modus GT3: 0 auf 100 in rund 2,6 s, Gänge Sekunden auseinander). Das Auto bewegt sich auf den Carrera-Strecken weiter schneller als maßstabsgetreu, die Rundenzeiten bleiben gleich; auf kurzen Strecken zeigt der Tacho deshalb weniger an. In Hockenheim und Zolder (echte Größe) fährt das Auto so schnell, wie der Tacho zeigt.": "Pacejka (virtual): speedometer, acceleration, gear changes, rpm and engine sound are now like a real car (as in GT3 mode: 0 to 100 in about 2.6 s, gears seconds apart). On the Carrera tracks the car still moves faster than scale and lap times stay the same, so on short tracks the speedometer shows less. At Hockenheim and Zolder (real size) the car moves as fast as the speedometer says.",
     "App deutlich kleiner: die Android-App ist nur noch rund halb so groß. Die leichten Automodelle sind schlanker und in einem kompakten Format gespeichert, die vollen Modelle der großen Autos von Gnen54 sind stark vereinfacht und kommen erst mit der Aktualisierung. Bilder sind als WebP gespeichert, Hintergründe und Töne kleiner kodiert. Motorschleifen laufen jetzt ohne Knacken an der Nahtstelle. GT3 und Caravelle laufen jetzt auch in Quality.": "Much smaller app: the Android app is now only about half the size. The light car models are slimmer and stored in a compact format, the full models of Gnen54's big cars are heavily simplified and arrive with the update. Images are stored as WebP, backgrounds and sounds are encoded smaller. Engine loops now run without a click at the seam. GT3 and Caravelle now also run in Quality.",
+    "Rennmodus wählen": "Choose race mode",
+    "Erweiterte Einstellungen": "Advanced settings",
+    "Während einer Challenge ist der Rennmodus fest.": "During a challenge the race mode is fixed.",
+    "Zimmerwände": "Room walls",
+    "Aus (Vorgabe): keine Wände, Fenster und Waldposter, die Bahn steht unter dem gemalten Himmel mit Baumring am Horizont, der Boden verläuft im Dunst. An: das alte Zimmer mit Wänden, Fenstern, Postern und Fensterlicht. Gilt ab der nächsten Fahrt. Echte Strecken (Hockenheim, Zolder) haben immer den Himmel.": "Off (default): no walls, windows or forest posters; the track stands under the painted sky with a ring of trees on the horizon and the floor fades into the haze. On: the old room with walls, windows, posters and window light. Applies from the next drive. Real tracks (Hockenheim, Zolder) always have the sky.",
+    "An (Vorgabe): neben der Bahn bremst nichts das Auto, weder Rasen noch Kies. Aus: neben der Bahn verliert das Auto Tempo, Gas und Griff (auf den echten Strecken auch im Kiesbett). Gilt sofort.": "On (default): nothing slows the car down next to the track, neither grass nor gravel. Off: next to the track the car loses speed, throttle and grip (on the real tracks also in the gravel bed). Applies immediately.",
+    "Menüs: TRACK im virtuellen Fahren öffnet jetzt die Kacheln mit den Streckenbildern. Rennoptionen öffnet Kacheln für den Rennmodus, darunter Erweiterte Einstellungen. Beim Boxenstopp zeigt virtuell ein kurzes Symbol, wie viel getankt wird (0 l, 55 l, 110 l) und welche Reifenmischung gewählt ist. Challenges sind nicht mehr als experimentell markiert.": "Menus: TRACK in virtual driving now opens the tiles with the track pictures. Race options opens tiles for the race mode, with Advanced settings below. At a pit stop, virtual driving briefly shows an icon with the fuel amount (0 l, 55 l, 110 l) and the chosen tyre compound. Challenges are no longer marked as experimental.",
+    "Hockenheim (virtuell): Die asphaltierten Auslaufzonen, zum Beispiel an der Haarnadel, in der Nordkurve und an der Mercedes-Arena, sind jetzt da, wo sie auch an der echten Strecke sind. Sie sehen aus wie Asphalt und haben vollen Griff, die Kiesbetten bleiben Kies.": "Hockenheim (virtual): the asphalt run-off areas, for example at the hairpin, the north curve and the Mercedes Arena, are now where they are on the real track. They look like asphalt and have full grip; the gravel traps stay gravel.",
+    "Virtuell: Die Wände des Zimmers sind weg, die Bahn steht jetzt unter dem gemalten Himmel mit Baumring am Horizont. Das alte Zimmer gibt es unter Optionen > Strecke und Umgebung > Zimmerwände. Neben der Bahn wird das Auto ab Werk nicht mehr gebremst (Rasen und Kies), das lässt sich in den Optionen wieder einschalten.": "Virtual: the room walls are gone, the track now sits under the painted sky with a ring of trees on the horizon. The old room is available under Options > Track and surroundings > Room walls. Off the track the car is no longer slowed down by default (grass and gravel); this can be switched back on in the options.",
+    "Virtuell: Neue Lackierungen nach euren Fotos. Mustang: Hellblau / Weiß, Schwarz / Gold, Weiß / Rot / Blau und Gelb / Schwarz, Indigo mit überarbeitetem Heck ist jetzt die Vorgabe. Porsche: Rot / Gold mit Drache, Gelb / Schwarz mit Doppelstreifen und Weiß / Rot / Schwarz ersetzen Rot / Silber, Blau / Silber und Weiß / Rot, Orange / Grau ist die Vorgabe. Jede Lackierung hat ein eigenes Vorschaubild.": "Virtual: new liveries based on your photos. Mustang: light blue / white, black / gold, white / red / blue and yellow / black; Indigo with a reworked rear is now the default. Porsche: red / gold with dragon, yellow / black with double stripes and white / red / black replace red / silver, blue / silver and white / red; orange / grey is the default. Every livery has its own preview picture.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21772,6 +21822,13 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Rennmodus wählen": "Elegir modo de carrera",
+    "Erweiterte Einstellungen": "Ajustes avanzados",
+    "Während einer Challenge ist der Rennmodus fest.": "Durante un reto el modo de carrera es fijo.",
+    "Tanken": "Repostar",
+    "Zimmerwände": "Paredes de la habitación",
+    "Aus (Vorgabe): keine Wände, Fenster und Waldposter, die Bahn steht unter dem gemalten Himmel mit Baumring am Horizont, der Boden verläuft im Dunst. An: das alte Zimmer mit Wänden, Fenstern, Postern und Fensterlicht. Gilt ab der nächsten Fahrt. Echte Strecken (Hockenheim, Zolder) haben immer den Himmel.": "No (predeterminado): sin paredes, ventanas ni pósteres de bosque; la pista queda bajo el cielo pintado con una hilera de árboles en el horizonte y el suelo se pierde en la bruma. Sí: la habitación de antes con paredes, ventanas, pósteres y luz de ventana. Vale desde la próxima vuelta. Las pistas reales (Hockenheim, Zolder) siempre tienen el cielo.",
+    "An (Vorgabe): neben der Bahn bremst nichts das Auto, weder Rasen noch Kies. Aus: neben der Bahn verliert das Auto Tempo, Gas und Griff (auf den echten Strecken auch im Kiesbett). Gilt sofort.": "Sí (predeterminado): nada frena el coche junto a la pista, ni hierba ni grava. No: junto a la pista el coche pierde velocidad, gas y agarre (en las pistas reales también en la grava). Vale al instante.",
     "Tankverbrauch": "Consumo de combustible",
     "Wie schnell der Tank in der virtuellen Fahrt leerläuft (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Zolder oder Hockenheim wird der Verbrauch automatisch an die Rundenlänge angepasst, so dass ein Tank bei 1x für mehrere Runden reicht. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.": "Con qué rapidez se vacía el depósito en la conducción virtual (Off, 0,5x, 1x, 2x). En circuitos largos como Zolder u Hockenheim el consumo se adapta solo a la longitud de la vuelta, de modo que un depósito dura varias vueltas a 1x. También vale para los NPC. La conducción real no cambia.",
     "Fahrzeug wählen": "Elegir vehículo",
@@ -21997,10 +22054,13 @@
     "Geschafft! Deine Einstellungen sind wieder da.": "¡Hecho! Tus ajustes han vuelto.",
     "Nächster Schritt": "Siguiente paso",
     "Tutorial beenden": "Terminar tutorial",
-    "Rot / Silber": "Rojo / Plata",
-    "Blau / Silber": "Azul / Plata",
-    "Weiß / Rot": "Blanco / Rojo",
+    "Rot / Gold": "Rojo / Oro",
+    "Gelb / Schwarz": "Amarillo / Negro",
+    "Weiß / Rot / Schwarz": "Blanco / Rojo / Negro",
     "Orange / Grau": "Naranja / Gris",
+    "Hellblau / Weiß": "Azul claro / Blanco",
+    "Schwarz / Gold": "Negro / Oro",
+    "Weiß / Rot / Blau": "Blanco / Rojo / Azul",
     "Tutorial starten": "Iniciar tutorial",
     "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.": "Aquí cambias entre conducción real y virtual. En virtual conduces sin coche Carrera en tu pista construida o en una pista libre.",
     "Dein virtuelles Auto": "Tu coche virtual",
@@ -33004,8 +33064,14 @@
     return abseitsJetzt();
   }
 
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." In der virtuellen Fahrt
+  // gilt der Gasdeckel neben der Bahn nur mit dem Schalter (Optionen > Virtuell > Kein Tempoverlust neben der Bahn); das echte Auto
+  // bleibt wie es war.
+  function offtrackVirtuellFrei() {
+    try { return typeof vfAktiv === 'function' && vfAktiv() && typeof vfAbseitsBremseAn === 'function' && !vfAbseitsBremseAn(); } catch (e) { return false; }
+  }
   function offtrackGiltFuer(wer) {
-    return offtrackEffekt && abseitsJetztFuer(wer);
+    return offtrackEffekt && abseitsJetztFuer(wer) && !offtrackVirtuellFrei();
   }
 
   function abseitsZaehlerFuer(wer) {
@@ -33029,7 +33095,7 @@
   }
 
   function offtrackGilt() {
-    return offtrackEffekt && abseitsJetzt();
+    return offtrackEffekt && abseitsJetzt() && !offtrackVirtuellFrei();
   }
 
   function offtrackAnzeige() {
@@ -34077,6 +34143,8 @@
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) return $('vf-strecke-popup');
     // v1.8.70: die Fahrzeug- und Farbwahl der virtuellen Garage (60d2-wahl-popup.js).
     if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) return $('vf-auto-popup');
+    // v1.8.95: die Rennmodus-Wahl auf FAHREN (70c-renntyp-wahl.js).
+    if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) return $('renntyp-popup');
     // Die Mehrspieler-Anzeige "Info-Screen" liegt ueber allem (v0.8.41): sonst lief die Auswahl
     // unsichtbar darunter weiter.
     const mi = $('mp-info');
@@ -34232,7 +34300,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup', 'renntyp-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();
@@ -34805,6 +34873,7 @@
     if (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen()) { vfStreckePopupZu(); return true; }
     // v1.8.70: Farbwahl -> Fahrzeugwahl -> zu.
     if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) { vfAutoPopupZurueck(); return true; }
+    if (typeof renntypPopupOffen === 'function' && renntypPopupOffen()) { renntypPopupZu(); return true; }   // v1.8.95
     // Challenge-Karte im Vollbild: Kreis verkleinert sie, statt die Unterseite zu schliessen.
     if (typeof chKarteVollOffen === 'function' && chKarteVollOffen()) {
       if (typeof chKarteVoll === 'function') chKarteVoll();
@@ -35252,7 +35321,12 @@
     konsoleZeichnen();
   }
   // v1.7.22: Auswahl der Strecke fuer die virtuelle Fahrt (gebaute Bahn oder eine freie Strecke), Haken an der aktuellen.
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren Menü "TRACK": Wenn ich draufklicke, zeige nicht eine Liste der Strecken an sondern
+  // kacheln mit bilder von den Layouts (so ähnlich wie bei der Fahrzeugauswahl)." Die Garage oeffnete das Kachel-Popup schon
+  // (v1.8.70), die Kachel STRECKE auf FAHREN aber noch diese Knopfliste. Jetzt oeffnet auch sie vfStreckePopupOeffnen(); die
+  // Liste bleibt nur als Rueckfall, falls das Popup fehlt.
   function konsoleStreckeWaehlen() {
+    if (typeof vfStreckePopupOeffnen === 'function') { vfStreckePopupOeffnen(); return; }
     if (typeof vfStreckenListe !== 'function') return;
     const jetzt = vfFreiWahl();
     const knoepfe = vfStreckenListe().map((k) => {
@@ -35995,7 +36069,11 @@
       if (e.target.closest('.k-kk, .k-kopf')) { konsoleQuadWechsel(quad, 1); return; }
       oeffnen();
     };
-    kn('fa-renn', kachelKlick('renntyp', () => konsoleZeige('control')));
+    // v1.8.95 BESTELLT: "Wenn ich im Fahren Bildschirm (virtuell und echt) auf RACE OPTIONS klicke, dann öffne erst ein Fenster
+    // mit den verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen"." Bild und Knopf
+    // Rennoptionen oeffnen das Kachel-Popup (70c-renntyp-wahl.js), von dort geht es auf die bisherige Seite.
+    const rennOptionen = () => { if (typeof renntypPopupOeffnen === 'function') renntypPopupOeffnen(); else konsoleZeige('control'); };
+    kn('fa-renn', kachelKlick('renntyp', rennOptionen));
     // v1.6.23: im Modus Virtuell oeffnet das Bild die Optionen der virtuellen Fahrt (dort auch Strecke und Richtung).
     // v1.7.22 BESTELLT: "Wenn ich auf die TRACK Kachel druecke im virtuellen Modus, soll sich eine Auswahl oeffnen zwischen
     // BUILT TRACK und den Toernerrings." (vorher: virtuelle Garage).
@@ -36010,7 +36088,7 @@
     // v1.7.8: unten links das Tutorial (echt: das gefuehrte vom Startbildschirm, virtuell: K_VIRTUELL); die Meisterschaft
     // und die Karriere sind Knoepfe in der Rennoptionen-Kachel.
     kn('fa-profil', () => { if (fahrModusVirtuell()) konsoleTourStart(K_VIRTUELL); else tutorialStarten(); });
-    kn('fa-rennopt', () => konsoleZeige('control'));   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild)
+    kn('fa-rennopt', () => rennOptionen());   // v1.7.10 BESTELLT: eigener Knopf Rennoptionen (wie ein Tipp aufs Bild); v1.8.95 Popup
     kn('fa-meister', () => meisterOeffnen());
     kn('fa-karriere', () => { if (typeof karOeffnen === 'function') karOeffnen(); });
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug starten" im Autos- und Strecken-Menue.
@@ -44984,9 +45062,13 @@
   function vfZuruecksetzenAn() { try { return localStorage.getItem(VF_ZURUECK_STORE) !== 'aus'; } catch (e) { return true; } }
   // v1.3.125: Option "Kein Tempoverlust neben der Bahn" (Vorgabe Aus = das Auto bremst wie bisher).
   // 'aus' schaltet den Tempoverlust ab, das Auto faehrt neben der Bahn ungebremst weiter.
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." Die Bremse ist jetzt nur noch
+  // an, wenn der Wert ausdruecklich 'an' ist (nur der Schalter schreibt 'an'). Wer nie geschaltet hat (kein Eintrag) bekommt die neue
+  // Vorgabe ohne Umstellung; wer 'aus' oder 'an' gewaehlt hat, behaelt seine Wahl. 'an' = Tempoverlust, Gasdeckel und Griffverlust
+  // neben der Bahn (auf echten Strecken auch die Kiesbremse); aus = das Auto faehrt ungebremst weiter.
   const VF_ABSEITS_BREMSE_STORE = 'omegasim-vf-abseits-bremse';
   function vfAbseitsBremseAn() {
-    try { return localStorage.getItem(VF_ABSEITS_BREMSE_STORE) !== 'aus'; } catch (e) { return true; }
+    try { return localStorage.getItem(VF_ABSEITS_BREMSE_STORE) === 'an'; } catch (e) { return false; }
   }
   const VF_TAKT_MS = 45;            // Paketfolge wie ein echtes Auto
   // Autos in echter 1:50-Groesse (aus dem Fork gnen54, Vergleich mit Fusion: Autos waren zu gross). Bisher war jedes
@@ -45179,7 +45261,7 @@
     const p = gl.createProgram();
     gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
       'attribute vec3 p; attribute vec2 uv; uniform mat4 m; uniform vec3 aug; uniform vec3 mass; varying vec2 vuv; varying float vh;'
-      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));
+      + 'void main(){ vec3 q = vec3(aug.x + p.x * mass.x, p.y * mass.y, aug.z + p.z * mass.x); gl_Position = m * vec4(q, 1.0); vuv = uv; vh = uv.y; }'));   // v1.8.95: mass.y = Hoehenfaktor
     gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
       'precision mediump float; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 sonne; varying vec2 vuv; varying float vh;'
       // Farbe mal Tageslicht; zum Horizont (unten im Band) in den Dunst des Himmels gemischt
@@ -45212,7 +45294,9 @@
     gl.uniformMatrix4fv(H.u.m, false, H.pv);
     vfTzSetzen(gl, H.u);
     gl.uniform3f(H.u.aug, auge[0], auge[1], auge[2]);   // nach vfTzSetzen (das schreibt aug aus dem Auge des Spielers)
-    gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 0, 0);
+    // v1.8.95: ohne Zimmer (Carrera-Bahnen) naeher (3400, in die ferne Ebene von 4000) und im selben Winkel (Hoehe mal 3400/5200).
+    if (VF.himmelRaum && !(VF.frei && VF.frei.himmel)) gl.uniform3f(H.u.mass, VF_HIMMEL_RING_R, VF_HIMMEL_RING_R / VF_HIMMEL_BAUM_R, 0);
+    else gl.uniform3f(H.u.mass, VF_HIMMEL_BAUM_R, 1, 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, H.tx); gl.uniform1i(H.u.tx, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
     gl.enableVertexAttribArray(H.ap); gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
@@ -45931,15 +46015,29 @@
   // Beides wird beim Bau des Programms eingesetzt (eine Fahrt = ein GL-Kontext), es kostet je Bild nichts extra.
   // v1.7.81: auch der Rasen ist jetzt eine Modellanlage im Zimmer (Waende mit Waldpostern) - alle Boeden sind drinnen.
   function vfDrinnen() { return true; }
+  // v1.8.95 BESTELLT: "Entferne die Wände des Raumes und nimm stattdessen nur die prozedural generierte Skybox (im gemalten Stil)."
+  // Ab Werk steht die Bahn ohne Zimmerwaende unter dem gemalten Himmel (Verlauf, Wolken, Sonne, Baumring am Horizont wie bei den
+  // echten Strecken, vfHimmelBaeumeMalen). Der Boden fadet im Nebel in den Horizont und wird in 4000 Einheiten abgeschnitten. Wer
+  // das alte Zimmer will, schaltet Optionen > Strecke und Umgebung > Zimmerwaende ein (Store, gilt ab der naechsten Fahrt).
+  // Die echten Strecken (VF_FREIE mit himmel) hatten das schon. AR und Marker-AR zeichnen weder Waende noch Himmel: unveraendert.
+  const VF_ZIMMER_STORE = 'omegasim-vf-zimmer';
+  const VF_HIMMEL_FERN = 4000, VF_HIMMEL_RING_R = 3400;
+  function vfZimmerAn() { try { return localStorage.getItem(VF_ZIMMER_STORE) === 'an'; } catch (e) { return false; } }
+  // true: Himmel statt Zimmerwaenden (echte Strecken mit himmel, sonst die je Fahrt gesetzte Wahl VF.himmelRaum).
+  function vfHimmelStatt() {
+    try { return !!(VF && ((VF.frei && VF.frei.himmel) || VF.himmelRaum)); } catch (e) { return false; }
+  }
   function vfNebelF() {
     // v1.8.45 BESTELLT: "In Hockenheim, the Sichtweite is too short". Grosse freie Strecken (VF_FREIE.nebel > 1) schieben
     // Beginn und Laenge des Nebels um diesen Faktor hinaus (Hockenheim 2,5: ab 1500, volle Wirkung bei 8000 Einheiten).
     const w = (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.nebel > 1) ? VF.frei.nebel : 1;
     if (w > 1 && vfDrinnen()) return '(clamp((vd - ' + (600 * w).toFixed(1) + ') / ' + (2600 * w).toFixed(1) + ', 0.0, 1.0) * 0.55)';
+    // v1.8.95: ohne Zimmer deckt der Nebel den Boden bis 2000 Einheiten voll zu (Horizontfarbe), sonst saehe man seine Kante.
+    if (typeof VF !== 'undefined' && VF && VF.himmelRaum) return '(clamp((vd - 200.0) / 1800.0, 0.0, 1.0))';
     return vfDrinnen() ? '(clamp((vd - 600.0) / 2600.0, 0.0, 1.0) * 0.55)' : 'clamp((vd - 250.0) / 900.0, 0.0, 1.0)';
   }
   // Ferne Ebene der Kamera: 1300 Einheiten, grosse freie Strecken bringen ihre eigene mit (VF_FREIE.fern).
-  function vfFern() { return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : 1300; }
+  function vfFern() { return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.fern > 1300) ? VF.frei.fern : ((typeof VF !== 'undefined' && VF && VF.himmelRaum) ? VF_HIMMEL_FERN : 1300); }
   // v1.7.140: Shaderquelle ohne Nebel (AR): der aktuelle Nebelterm und der alte Draussen-Term werden zu 0.0.
   function vfOhneNebel(src, nebel) {
     return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
@@ -46886,7 +46984,7 @@
   // Waehrend der Fahrt umschalten: die Poster neu bauen (nur Rasen, nicht im einfachen Programm).
   function vfPosterNeu() {
     const F = VF.aktiv && VF.gl && VF.flaeche;
-    if (!F || F.prog.einfach || !F.posterPts || (VF.frei && VF.frei.himmel)) return;
+    if (!F || F.prog.einfach || !F.posterPts || vfHimmelStatt()) return;
     const alt = F.poster;   // v1.7.116: alten Puffer und Textur freigeben
     try { if (alt && alt.puffer && alt.puffer.b) VF.gl.deleteBuffer(alt.puffer.b); if (alt && alt.tx) VF.gl.deleteTexture(alt.tx); } catch (e) {}
     F.poster = vfPosterBauen(VF.gl, F.posterPts, F.art, F.qual);
@@ -47567,11 +47665,11 @@
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.05 : vfBahnGlanz(),
       belag: echt ? vfEchtBelagPuffer(gl, q) : null, bodenDreiecke: boden.dreiecke || boden.daten.length / 24,   // v1.8.70
-      auflage: (prog.einfach || echt) ? null : vfAuflageBauen(gl, pts, art),   // v1.7.81: Fensterlicht, Schatten am Wandfuss
-      poster: (prog.einfach || (VF.frei && VF.frei.himmel)) ? null : vfPosterBauen(gl, pts, art, q),   // v1.8.45: mit Himmel keine Poster   // v1.7.81: Waldposter an den Waenden (Rasen)
+      auflage: (prog.einfach || echt || vfHimmelStatt()) ? null : vfAuflageBauen(gl, pts, art),   // v1.8.95: ohne Zimmer kein Fensterlicht und kein Wandfuss-Schatten   // v1.7.81: Fensterlicht, Schatten am Wandfuss
+      poster: (prog.einfach || vfHimmelStatt()) ? null : vfPosterBauen(gl, pts, art, q),   // v1.8.45: mit Himmel keine Poster   // v1.7.81: Waldposter an den Waenden (Rasen)
       posterPts: pts,   // v1.7.86: zum Umschalten der Poster waehrend der Fahrt
       // v1.7.116 (Ultra, 60m-material.js): Normalen-/Rauheitskarten, Zimmerkasten und Fenster.
-      nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !(VF.frei && VF.frei.himmel)) ? vfUltraRaum(pts, art) : null,
+      nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !vfHimmelStatt()) ? vfUltraRaum(pts, art) : null,
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
@@ -48309,12 +48407,14 @@
   const VF_LIVREES = {
     cavallo360: [['bee', 'Bee'], ['tsubashi', 'Tsubashi']],
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
-    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
+    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung (Original).
     // v1.7.97 BESTELLT (Foto Porsche #24): "create this livery for the porsche without brand names" - Orange / Grau.
-    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot'], ['loewe', 'Orange / Grau']],
-    // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
-    // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
-    mustanggt3: [['indigo', 'Indigo']],
+    // v1.8.95 BESTELLT (Fotos): "Replace the liveries of the ford and porsche cars with these." Rot / Silber, Blau / Silber
+    // und Weiss / Rot sind ersetzt durch Rot / Gold (Drache), Gelb / Schwarz und Weiss / Rot / Schwarz.
+    p992gt3r: [['loewe', 'Orange / Grau'], ['drache', 'Rot / Gold'], ['gelb', 'Gelb / Schwarz'], ['wrs', 'Weiß / Rot / Schwarz']],
+    // v1.7.95 BESTELLT: "Also build this livery" - Indigo (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
+    // v1.8.95 BESTELLT (Fotos #55, #88, #64, #44): dazu Hellblau / Weiss, Schwarz / Gold, Weiss / Rot / Blau, Gelb / Schwarz.
+    mustanggt3: [['indigo', 'Indigo'], ['hellblau', 'Hellblau / Weiß'], ['gold', 'Schwarz / Gold'], ['bunt', 'Weiß / Rot / Blau'], ['gelb', 'Gelb / Schwarz']],
     // v1.7.115 BESTELLT: "Add the F1 car" - eigene Lackierungen ohne Marken und Logos (tools/f1_auto.py), Original nachtblau.
     formel26: [['papaya', 'Papaya / Blau'], ['rosso', 'Rot / Weiß'], ['silber', 'Silber / Türkis']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
@@ -48324,24 +48424,52 @@
                ['march', 'March'], ['march2', 'March 2'], ['taiyaki', 'Taiyaki'], ['tsubashi', 'Tsubashi'],
                ['tsubashi2', 'Tsubashi 2'], ['uguu', 'Uguu'], ['yuyuko', 'Yuyuko']],
   };
+  // v1.8.95 BESTELLT: "Indigo sollte der Default beim mustang sein. Orange/grau sollte der Default beim Porsche sein. Dafuer
+  // sollten auch die Vorschaubilder angezeigt werden." Die Vorgabe gilt, solange fuer das Auto nichts gewaehlt ist (auch
+  // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
+  // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe' };
+  // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
+  // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
+  const VF_LIVREE_STATT_FARBE = {
+    mustanggt3: { indigo: 'violett', hellblau: 'blau', gold: 'schwarz', bunt: 'weiss', gelb: 'gelb' },
+    p992gt3r: { loewe: 'orange', drache: 'rot', gelb: 'gelb', wrs: 'weiss' },
+  };
+  // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
+  function vfLackFarbenFuer(auto) {
+    const weg = Object.values(VF_LIVREE_STATT_FARBE[auto] || {});
+    return VF_LACK_FARBEN.filter((f) => f.v && weg.indexOf(f.id) < 0);
+  }
   // Selected livery id for a car ('' if none). Stored as "<car>:<id>" so switching cars resets it.
+  // v1.8.95: "<car>:" = fuer dieses Auto ausdruecklich keine Lackierung (Original oder eine Lackfarbe). Steht im Speicher
+  // ein anderes Auto (oder nichts), gilt die Vorgabe; eine nicht mehr vorhandene Lackierung (Porsche rot/blau/weiss) faellt
+  // ebenfalls auf die Vorgabe. Fuer das eigene Auto mit einer alten Lackfarbe (vor v1.8.95 gespeichert) bleibt die Farbe;
+  // ist diese Farbe bei dem Auto durch eine Lackierung ersetzt (VF_LIVREE_STATT_FARBE), gilt diese Lackierung, damit Bild
+  // und Auswahl in der Garage zusammenpassen.
   function vfLivree(auto) {
     auto = auto || vfAutoWahl();
     const l = VF_LIVREES[auto];
     if (!l) return '';
+    const vorgabe = VF_LIVREE_VORGABE[auto] || '';
+    const stattLack = () => {
+      if (!vorgabe || auto !== vfAutoWahl() || !vfLack()) return '';
+      const st = VF_LIVREE_STATT_FARBE[auto] || {}, c = vfLackId(vfLack());
+      return Object.keys(st).find((k) => st[k] === c) || '';
+    };
     try {
       const v = localStorage.getItem(VF_LIVREE_STORE) || '';
-      if (!v.startsWith(auto + ':')) return '';
+      if (!v.startsWith(auto + ':')) return (vorgabe && auto === vfAutoWahl() && vfLack()) ? stattLack() : vorgabe;
       const id = v.slice(auto.length + 1);
-      return l.some(([x]) => x === id) ? id : '';
-    } catch (e) { return ''; }
+      if (!id) return stattLack();
+      return l.some(([x]) => x === id) ? id : vorgabe;
+    } catch (e) { return vorgabe; }
   }
-  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, id ? vfAutoWahl() + ':' + id : ''); } catch (e) { /* egal */ } }
+  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, vfAutoWahl() + ':' + (id || '')); } catch (e) { /* egal */ } }
   // v1.6.85 (Issue #17): die Auswahl in der Zeile "Lackfarbe" ist Original, dann die Lackfarben und
   // (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich gegenseitig aus
   // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
   function vfLackOptionen(auto) {
-    const farbListe = VF_LACK_FARBEN.filter((f) => f.v);
+    const farbListe = vfLackFarbenFuer(auto);   // v1.8.95: ohne die durch Lackierungen ersetzten Farben
     const livreeListe = VF_LIVREES[auto] || [];
     return [
       { v: '', livree: '', n: 'Original' },
@@ -48352,12 +48480,12 @@
   // Der Index der aktuellen Wahl (Farbe oder Lackierung) in vfLackOptionen(auto).
   function vfLackIndex(auto) {
     const livAkt = vfLivree(auto);
-    const nFarben = VF_LACK_FARBEN.filter((f) => f.v).length;
+    const nFarben = vfLackFarbenFuer(auto).length;
     if (livAkt) {
       const li = (VF_LIVREES[auto] || []).findIndex(([id]) => id === livAkt);
       return 1 + nFarben + (li >= 0 ? li : 0);
     }
-    const ci = VF_LACK_FARBEN.filter((f) => f.v).findIndex((f) => f.v === vfLack());
+    const ci = vfLackFarbenFuer(auto).findIndex((f) => f.v === vfLack());
     return ci >= 0 ? 1 + ci : 0;
   }
   // Die Farbe der Karosserie: Der Shader faerbt sie um (Helligkeit des Texels mal Lackfarbe, uniform lack = 1), statt zu
@@ -50131,7 +50259,7 @@
     let gas = Math.max(0, ty), bremse = Math.max(0, -ty);
     try { gas = gasKennlinie(gas, physEngine.config.throttleGamma); bremse = gasKennlinie(bremse, physEngine.config.brakeGamma); } catch (e) { /* roh */ }
     try { if (typeof fuelDamageDerate === 'function' && typeof fuelCut !== 'undefined') gas = fuelDamageDerate(gas, fuelCut); } catch (e) { /* egal */ }
-    if (VF.abseits && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);
+    if (VF.abseits && vfAbseitsBremseAn() && typeof OFFTRACK_GAS === 'number') gas = Math.min(gas, OFFTRACK_GAS);   // v1.8.95: nur mit Tempoverlust
     const hh = vfDriftHilfe();
     const mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1);
     const DA = vfDriftAuto();
@@ -52144,6 +52272,8 @@
     if (VF.flugRaum && VF.flugRaum.pts === VF.pts) return VF.flugRaum.K;
     let K = null;
     try { K = VF.flaeche && VF.flaeche.art ? vfRaumKasten(VF.pts, VF.flaeche.art) : null; } catch (e) { K = null; }
+    // v1.8.95: ohne Zimmerwaende gibt es keine Waende und keine Decke zum Anstossen: offener Raum, nur "Ausser Reichweite" bleibt.
+    if (K && vfHimmelStatt()) K = Object.assign({}, K, { zimmer: false, H: 0 });
     VF.flugRaum = { pts: VF.pts, K };
     return K;
   }
@@ -52688,8 +52818,11 @@
       // v1.8.70 (echte Strecke): Kies bremst immer stark, Asphalt- und Betonauslauf gar nicht (dort auch kein Zuruecksetzen),
       // Rasen wie bisher nach der Option.
       const bel = VF.gel ? vfGelBelag(VF.x, VF.y) : 0, hart = bel === 2 || bel === 3 || bel === VF_BELAG_BAHN;
-      if (bel === 1) st.speedKmh *= Math.exp(-VF_KIES_BREMSE * dt);
-      else if (!hart && vfAbseitsBremseAn()) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
+      // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." Auch die Kiesbremse
+      // der echten Strecken gehoert dazu: ohne den Schalter kein Tempoverlust, weder auf Rasen noch im Kies.
+      const abBremse = vfAbseitsBremseAn();
+      if (bel === 1) { if (abBremse) st.speedKmh *= Math.exp(-VF_KIES_BREMSE * dt); }
+      else if (!hart && abBremse) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
       if (hart) VF.abseitsSeit = rennZeitJetzt();
       else if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
     }
@@ -53288,7 +53421,7 @@
     const blick = vfBlick(k.auge, k.ziel, k.oben || VF_OBEN);
     const pv = vfMal(vfPerspektive(k.fov * Math.PI / 180, w / Math.max(1, h), k.nah, k.fern || vfFern()), blick);
     if (foto) VF.fotoKam = { k, blick, pv, fov: k.fov, nah: k.nah, fern: k.fern || vfFern(), auge: k.auge, haube: vfKameraId() === 'haube' };
-    if (VF.frei && VF.frei.himmel === 'baeume') { try { vfHimmelBaeumeMalen(gl, pv, k.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; } }   // v1.8.45
+    if ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) { try { vfHimmelBaeumeMalen(gl, pv, k.auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; } }   // v1.8.45
     // v1.3.113 Quality: echte Schatten aus der Schattenkarte (Spielerauto + NPCs), vor dem Boden.
     // v1.5.140: Die Schattenkarte wird wieder jedes Bild gerendert. (1.5.139 rendert sie nur jedes 2. Bild,
     // das liess den Schatten 1 Bild "nachziehen" -> Flackern bei schnellen Bewegungen.) Die GPU-Last wird
@@ -55238,6 +55371,7 @@
     vfUiGroesseAnwenden(schicht);   // v1.7.68
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
+    VF.himmelRaum = false;   // v1.8.95: wird unten gesetzt (nach VF.marker), vor dem Bau der Programme
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
     if (VF.ar) { schicht.classList.add('vf-ar'); (VF.ar.wurzel || document.body).appendChild(schicht); }
     else document.body.appendChild(schicht);
@@ -55302,6 +55436,8 @@
       showHudToast(t('Grafik verloren: virtuelle Fahrt beendet'));
       virtuellBeenden();
     });
+    // v1.8.95: ohne Zimmerwaende (Vorgabe) unter dem gemalten Himmel; nicht in AR und nicht bei den echten Strecken (die haben es).
+    VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn();
     try {
       VF.prog = vfProgramm(gl);
     } catch (e) { schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
@@ -55391,7 +55527,7 @@
     // v1.7.34 BESTELLT: "When the floor is not the grass, add barriers or walls on the horizon (but make sure that they are not
     // limiting the track room size)". Am Rand des Bodens (VF_BODEN_RAND hinter der Strecke), nur zum Ansehen - keine Kollision.
     // v1.7.81: auch auf Rasen (Modellanlage im Zimmer, Waende mit Waldpostern).
-    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker && !(frei && frei.himmel)) {   // v1.8.45: mit Himmel keine Zimmerwaende
+    if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker && !vfHimmelStatt()) {   // v1.8.45: mit Himmel keine Zimmerwaende (v1.8.95: auch Carrera ab Werk)
       try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); if (VF.ultra) Array.prototype.push.apply(W, vfDeckeDaten(VF.pts, VF.flaeche.art)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
     if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
@@ -55687,7 +55823,7 @@
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar', 'Scheibentönung']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
-    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Mauern an der Strecke', 'Randstreifen eben']],
+    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Zimmerwände', 'Mauern an der Strecke', 'Randstreifen eben']],
     ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
@@ -55763,9 +55899,13 @@
   }
   function vfStreckePopupWaehlen(k) {
     try { localStorage.setItem(VF_STRECKE_STORE, k); } catch (e) { /* egal */ }
-    if (k) vfFreiLaden(k).catch(() => {});
+    // v1.8.95: das Popup oeffnet jetzt auch die Kachel STRECKE auf FAHREN; deren Bild und Name nach dem Laden neu zeichnen.
+    const fahren = () => { if (typeof konsoleFahrenZeichnen === 'function' && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren') konsoleFahrenZeichnen(); };
+    if (k) vfFreiLaden(k).then(fahren, () => {});
     vfStreckePopupZu();
     vfGarageNeu();
+    fahren();
+    if (typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren' && typeof konsoleFokusAuf === 'function') konsoleFokusAuf('fa-strecke');
   }
   // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen." Kachelraster
   // (src/60d2-wahl-popup.js): je Strecke das Layout von oben (aus ihren eigenen Daten gezeichnet, gemerkt) und der Name; die
@@ -55818,7 +55958,14 @@
   // (tools/heli_vorschau.py), die Autos wie bisher aus tools/vorschau_bilder.py.
   // v1.8.78 (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"): die Autos als WebP
   // (tools/bilder_klein.py, tools/vorschau_bilder.py), ein Zehntel der PNG-Groesse; der Hubschrauber bleibt PNG.
-  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfModellPfad(id) + 'vorschau.webp'; }
+  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfLivreeVorschauUrl(id, vfLivree(id)); }
+  // v1.8.95: das Vorschaubild eines Autos in einer Lackierung ('' = Grundlackierung). Nur Autos mit Vorgabe-Lackierung
+  // haben Bilder je Lackierung; sonst immer vorschau.webp.
+  function vfLivreeVorschauUrl(id, livree) {
+    const p = vfModellPfad(id), vg = VF_LIVREE_VORGABE[id];
+    if (!vg || livree === vg) return p + 'vorschau.webp';
+    return p + 'vorschau_' + (livree || 'original') + '.webp';
+  }
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
     if (!host || !vor) return;
@@ -55974,10 +56121,12 @@
       const zeile = garWertZeile(t('Lackfarbe'), t(optListe[ji].n), () => lackWahl(-1), () => lackWahl(1));
       zeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
       // Palette: nur die Lackfarben; ist eine Lackierung gewaehlt, ist kein Punkt aktiv.
-      const jl = vfLivree() ? -1 : Math.max(0, VF_LACK_FARBEN.findIndex((f) => f.v === vfLack()));
+      // v1.8.95: ohne die Farben, die bei diesem Auto eine Lackierung ersetzt (vfLackFarbenFuer).
+      const paletteFarben = [VF_LACK_FARBEN[0]].concat(vfLackFarbenFuer(autos[ja].v));
+      const jl = vfLivree() ? -1 : Math.max(0, paletteFarben.findIndex((f) => f.v === vfLack()));
       const palette = document.createElement('span');
       palette.className = 'vf-lack-palette';
-      VF_LACK_FARBEN.forEach((f, i) => {
+      paletteFarben.forEach((f, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'vf-lack' + (i === jl ? ' aktiv' : '');
@@ -56034,6 +56183,17 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.') + '</small>');
       z.dataset.vfPoster = '1';
+      rechts.appendChild(z);
+    }
+    // v1.8.95 BESTELLT: "Entferne die Wände des Raumes und nimm stattdessen nur die prozedural generierte Skybox (im gemalten Stil)."
+    // Das alte Zimmer (Waende, Fenster, Poster, Decke in Ultra) bleibt als Schalter, ab Werk aus.
+    {
+      const an = vfZimmerAn();
+      const w = () => { try { localStorage.setItem(VF_ZIMMER_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Zimmerwände'), an ? t('An') : t('Aus'), w, w);
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Aus (Vorgabe): keine Wände, Fenster und Waldposter, die Bahn steht unter dem gemalten Himmel mit Baumring am Horizont, der Boden verläuft im Dunst. An: das alte Zimmer mit Wänden, Fenstern, Postern und Fensterlicht. Gilt ab der nächsten Fahrt. Echte Strecken (Hockenheim, Zolder) haben immer den Himmel.') + '</small>');
+      z.dataset.vfZimmer = '1';
       rechts.appendChild(z);
     }
     // v1.7.93 BESTELLT: "Include an option where walls are automatically placed close to the track".
@@ -56210,7 +56370,7 @@
       vfGarageNeu();
     };
     const abseitsZeile = garWertZeile(t('Kein Tempoverlust neben der Bahn'), abseitsBremse ? t('Aus') : t('An'), abseitsWahl, abseitsWahl);
-    abseitsZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+    abseitsZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('An (Vorgabe): neben der Bahn bremst nichts das Auto, weder Rasen noch Kies. Aus: neben der Bahn verliert das Auto Tempo, Gas und Griff (auf den echten Strecken auch im Kiesbett). Gilt sofort.') + '</small>');
     rechts.appendChild(abseitsZeile);
     // v1.6.69: automatisches Zuruecksetzen neben der Bahn abschaltbar.
     {
@@ -56568,6 +56728,7 @@
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
+    VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
@@ -56738,10 +56899,11 @@
     return b;
   }
   // Das Popup selbst (einmal im Dokument): Kopf, scrollbares Raster, Knopf unten. Gibt { raster, zu } zurueck.
-  function vfWahlGeruest(f, titel, untertitel, zuText, zuFn) {
+  // v1.8.95: ohneWip = true laesst die WIP-Marke weg (Rennmodus-Popup, 70c-renntyp-wahl.js).
+  function vfWahlGeruest(f, titel, untertitel, zuText, zuFn, ohneWip) {
     f.innerHTML = '<div class="k-pause-dialog vf-gp-dialog"><h2></h2><div class="vf-gp-unter" hidden></div><div class="vf-gp-raster" tabindex="-1"></div></div>';
     const d = f.firstChild;
-    d.querySelector('h2').innerHTML = t(titel) + ' <span class="wip-tag">WIP</span>';
+    d.querySelector('h2').innerHTML = t(titel) + (ohneWip ? '' : ' <span class="wip-tag">WIP</span>');
     if (untertitel) { const u = d.querySelector('.vf-gp-unter'); u.hidden = false; u.setAttribute('data-i18n-skip', ''); u.textContent = untertitel; }
     const zu = document.createElement('button');
     zu.type = 'button'; zu.className = 'k-knopf vf-gp-zu'; zu.textContent = zuText;
@@ -56826,6 +56988,9 @@
     vfGarageNeu();
   }
   function vfAutoPopupFarbBild(autoId, o) {
+    // v1.8.95 BESTELLT: "Dafuer sollten auch die Vorschaubilder angezeigt werden." Autos mit Vorgabe-Lackierung (Mustang,
+    // Porsche) zeigen je Lackierung und fuer Original das Vorschaubild des Autos statt der Textur.
+    if (VF_LIVREE_VORGABE[autoId] && !o.v) return { bildUrl: vfLivreeVorschauUrl(autoId, o.livree) };
     if (o.livree) {
       const L = VF_LIVREEN_TEX[autoId] && VF_LIVREEN_TEX[autoId][o.livree];
       if (L) return { bildStil: 'background:#222 url("' + vfModellPfad(autoId) + L + '") center/cover no-repeat;' };
@@ -56915,6 +57080,10 @@
   //   quer[i]    tan(Querneigung), + = rechts der Fahrtrichtung hoeher (geschaetzt aus der Kruemmung, OSM kennt keine)
   //   gelaende   grobes Hoehenraster der Umgebung (DEM, Einheiten)
   //   belag      Auslaufzonen als Dreiecke (OSM surface=*): kies, asphalt, beton
+  //              v1.8.95 Hockenheim: dazu Asphalt-Auslaeufe nach dem Luftbild ({art: 'asphalt', quelle: 'satellit'},
+  //              tools/strecken/auslauf_satellit.py). BESTELLT: "In Hockenheim sind neben der Strecke oft Asphaltflächen
+  //              zum Ausrollen (z.B. in der Haarnadelkurve) - bitte entsprechend der Satellitenbilder anpassen."
+  //              Griff und Zeichnung wie jeder Asphalt-Auslauf (Belag 2: voller Griff, keine Abseitsbremse).
   //   mauern     Linienzuege: beton, leitplanke, reifen, zaun, zaunNiedrig (OSM barrier=*, in Zolder geschaetzt)
   // Die Bahn wird wie immer flach gebaut (vfBahnGeometrie, z = 0). Danach hebt ein feines Hoehenraster (VF.gel, Weite
   // 4 Einheiten) jede Ecke an: auf der Bahn die Hoehe der Mittellinie plus Querneigung, daneben eine ebene Schulter, dann
@@ -57369,6 +57538,7 @@
   }
   // Griff neben der Bahn (VF.abseits) nach dem Belag unter dem Auto: Kies 0,45, Rasen 0,55, Asphalt und Beton voll.
   function vfAbseitsGriff() {
+    if (!vfAbseitsBremseAn()) return 1.0;   // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden."
     if (!VF.gel) return 0.55;
     const b = vfGelBelag(VF.x, VF.y);
     return b === VF_BELAG_BAHN ? 1.0 : (VF_BELAG_GRIFF[b] !== undefined ? VF_BELAG_GRIFF[b] : 0.55);
@@ -67186,7 +67356,8 @@
 
   function pitMischungWeiter() {
     mischungWunsch = mischungNaechste(pitMischungWahl());
-    showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
+    // v1.8.95: in der virtuellen Fahrt Reifen- und Tanksymbol (pitWahlAnzeigen, 70c-renntyp-wahl.js) statt des HUD-Texts.
+    if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('reifen'))) showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
     return mischungWunsch;
   }
 
@@ -69576,6 +69747,7 @@
     // stehen, und beides ist richtig. Genau so entstehen zwei Wahrheiten.
     if (pitState === 'servicing' && pitPlan) {
       pitToggle(which);
+      if (which === 'refuel' && typeof pitWahlAnzeigen === 'function') pitWahlAnzeigen('tank');   // v1.8.95
       return pitPlan[which];
     }
     const jetzt = pitVorwahlIst(which);
@@ -69585,7 +69757,8 @@
       // DREI STUFEN, also durchschalten und nicht umschalten.
       const naechste = tankZielWeiter(jetzt);
       pitVorwahl.refuel = naechste;
-      showHudToast(t('Tanken') + ': ' + tankZielWort(naechste));
+      // v1.8.95: virtuell Tank- und Reifensymbol mit der Menge in Litern (pitWahlAnzeigen) statt des HUD-Texts.
+      if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('tank'))) showHudToast(t('Tanken') + ': ' + tankZielWort(naechste));
     } else {
       pitVorwahl[which] = !jetzt;
       showHudToast(t(which === 'tyres' ? 'Reifen wechseln' : 'Reparieren')
@@ -71013,6 +71186,212 @@
     if (d === null) return;
     el.textContent = teleDeltaText(d);
     el.className = 'gt3-delta ' + (d <= 0 ? 'schneller' : 'langsamer');
+  }
+  // ============ RENNMODUS-POPUP AUF FAHREN UND ANZEIGE DER BOXENWAHL (v1.8.95) ==========================
+  //
+  // v1.8.95 BESTELLT: "Wenn ich im Fahren Bildschirm (virtuell und echt) auf RACE OPTIONS klicke, dann öffne erst ein Fenster
+  // mit den verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen". Nimm dafür auch Kacheln
+  // und Bilder."
+  // Die Kachel RENNOPTIONEN auf FAHREN (Bild und Knopf "Rennoptionen") oeffnet jetzt zuerst dieses Popup. Es hat dasselbe
+  // Kachelraster wie die Strecken- und Fahrzeugwahl (vfWahlKachel / vfWahlGeruest aus 60d2-wahl-popup.js): je Rennmodus ein
+  // gezeichnetes Bild (eigene SVG-Piktogramme, keine fremden Bilder) und der Name. Ein Tipp setzt das versteckte Auswahlfeld
+  // #race-mode und loest dessen change-Ereignis aus, also dieselben Folgen wie bisher (Limit, Knockout/Time Attack bereit,
+  // FAHREN neu). Gezeigt werden nur die erlaubten Modi (renntypErlaubt: virtuell ohne Knockout/Derby, Bahn ohne Derby, Ausdruck
+  // ohne Time Attack); waehrend einer laufenden Challenge ist der Modus fest, dann steht nur er da. Darunter fuehrt
+  // "Erweiterte Einstellungen" auf die bisherige Seite der Rennoptionen (konsoleZeige('control')).
+  // Bedienung wie die anderen Popups: Tippen, daneben tippen schliesst, Esc / Kreis (konsoleZurueck) schliesst, Gamepad und
+  // Pfeiltasten im Kachelmodus der Menuefuehrung (50b-menu-nav.js, Container #renntyp-popup).
+
+  // Piktogramme (viewBox 160 x 90, passend zum 16:9-Bildfeld der Kacheln).
+  function renntypAuto(x, y, farbe, dreh) {
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (dreh || 0) + ')">'
+      + '<rect x="-14" y="-9" width="6" height="4" rx="1" fill="#111"/><rect x="8" y="-9" width="6" height="4" rx="1" fill="#111"/>'
+      + '<rect x="-14" y="5" width="6" height="4" rx="1" fill="#111"/><rect x="8" y="5" width="6" height="4" rx="1" fill="#111"/>'
+      + '<rect x="-17" y="-7" width="34" height="14" rx="5" fill="' + farbe + '"/>'
+      + '<rect x="0" y="-5" width="7" height="10" rx="2" fill="#0b0d11" opacity=".75"/></g>';
+  }
+  function renntypUhr(cx, cy, r, zeiger) {
+    return '<g fill="none" stroke="#f3f4f6" stroke-width="4" stroke-linecap="round">'
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'
+      + '<path d="M' + (cx - 6) + ' ' + (cy - r - 7) + 'h12M' + cx + ' ' + (cy - r - 7) + 'v6M' + (cx + r * 0.78) + ' ' + (cy - r * 0.78) + 'l5 -5"/>'
+      + '<path d="M' + cx + ' ' + cy + (zeiger || ('l' + (r * 0.45) + ' ' + (-r * 0.55))) + '" stroke="var(--k-blau, #00a3e0)"/></g>'
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#f3f4f6"/>';
+  }
+  function renntypZielflagge(x, y, sp, ze, g) {
+    let s = '';
+    for (let i = 0; i < ze; i++) for (let j = 0; j < sp; j++) s += '<rect x="' + (x + j * g) + '" y="' + (y + i * g) + '" width="' + g + '" height="' + g + '" fill="' + ((i + j) % 2 ? '#111' : '#f3f4f6') + '"/>';
+    return s;
+  }
+  const RENNTYP_BILD = {
+    // Training: freie Runden auf einem Oval, ohne Ende.
+    practice: () => '<rect x="22" y="14" width="116" height="62" rx="31" fill="none" stroke="#3b4352" stroke-width="13"/>'
+      + '<rect x="22" y="14" width="116" height="62" rx="31" fill="none" stroke="#f3f4f6" stroke-width="1.6" stroke-dasharray="6 6"/>'
+      + renntypAuto(80, 76, 'var(--k-blau, #00a3e0)') + '<path d="M66 45c-7-8-17-8-17 0s10 8 17 0 10-8 17-0-10 8-17 0" fill="none" stroke="#f3f4f6" stroke-width="3.2" stroke-linecap="round" transform="translate(14 0)"/>',
+    // Time Attack: Stoppuhr und Medaille.
+    bestzeit: () => renntypUhr(62, 50, 25)
+      + '<path d="M104 18l8 18M128 18l-8 18" stroke="#e53935" stroke-width="7"/><circle cx="116" cy="54" r="17" fill="#d4a017" stroke="#f6dd7a" stroke-width="3"/>'
+      + '<path d="M116 44l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7-5.5-4.5 7-.5z" fill="#fff6c8"/>',
+    // Qualifying: Stoppuhr und Startaufstellung, der vorderste Platz (Pole) hervorgehoben.
+    qualifying: () => renntypUhr(46, 52, 22)
+      + '<g fill="none" stroke="#8a93a3" stroke-width="2.5"><rect x="92" y="54" width="22" height="14" rx="2"/><rect x="122" y="66" width="22" height="14" rx="2"/><rect x="122" y="40" width="22" height="14" rx="2"/></g>'
+      + '<rect x="92" y="22" width="22" height="14" rx="2" fill="var(--k-blau, #00a3e0)"/><path d="M84 17h68" stroke="#f3f4f6" stroke-width="2" stroke-dasharray="4 3"/>',
+    // Runden (Rennen): Startampel und Zielflagge.
+    laps: () => '<rect x="26" y="10" width="108" height="30" rx="6" fill="#1c2029" stroke="#4a5262" stroke-width="2"/><path d="M80 2v8" stroke="#4a5262" stroke-width="4"/>'
+      + [44, 62, 80, 98, 116].map((x) => '<circle cx="' + x + '" cy="25" r="8" fill="#e53935"/><circle cx="' + (x - 2.5) + '" cy="22.5" r="2.5" fill="#ff9b94"/>').join('')
+      + '<path d="M44 50v36" stroke="#c9ced8" stroke-width="3"/>' + renntypZielflagge(46, 50, 9, 3, 7),
+    // Endurance: Uhr mit Sonne und Mond (Tag und Nacht).
+    endurance: () => renntypUhr(80, 50, 26, 'l0 -16M80 50l12 7')
+      + '<circle cx="28" cy="48" r="9" fill="#f7d117"/><path d="M28 31v5M28 60v5M11 48h5M40 48h5M16 36l3.5 3.5M36.5 56.5l3.5 3.5M16 60l3.5-3.5M36.5 39.5l3.5-3.5" stroke="#f7d117" stroke-width="2.6" stroke-linecap="round"/>'
+      + '<path d="M137 35a14 14 0 1 0 6 24a11 11 0 1 1 -6 -24z" fill="#c7d2fe"/>',
+    // NPC Knockout: drei Autos, das letzte scheidet aus.
+    knockout: () => '<path d="M8 66h144" stroke="#3b4352" stroke-width="2"/>' + renntypAuto(126, 52, 'var(--k-blau, #00a3e0)') + renntypAuto(84, 52, '#f7d117') + renntypAuto(40, 52, '#5b6170')
+      + '<path d="M26 34l28 36M54 34l-28 36" stroke="#e53935" stroke-width="6" stroke-linecap="round"/>',
+    // Demolition Derby: zwei Autos prallen zusammen.
+    derby: () => renntypAuto(48, 52, 'var(--k-blau, #00a3e0)', 22) + renntypAuto(112, 52, '#e53935', -22)
+      + '<path d="M80 22l5 15 14-7-6 14 15 4-15 5 6 14-14-7-5 15-5-15-14 7 6-14-15-5 15-4-6-14 14 7z" fill="#f7a400" stroke="#fff3c2" stroke-width="2" stroke-linejoin="round" transform="translate(80 49) scale(.62) translate(-80 -49)"/>',
+  };
+  function renntypBildSvg(m) {
+    const f = RENNTYP_BILD[m];
+    if (!f) return '';
+    return '<svg class="renntyp-bild" viewBox="0 0 160 90" aria-hidden="true" focusable="false"><rect width="160" height="90" fill="#141922"/>' + f() + '</svg>';
+  }
+
+  function renntypPopupOffen() { const f = document.getElementById('renntyp-popup'); return !!(f && !f.hidden); }
+  function renntypPopupZu(ohneFokus) {
+    const f = document.getElementById('renntyp-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    if (!ohneFokus && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren' && typeof konsoleFokusAuf === 'function') konsoleFokusAuf('fa-renn');
+    return true;
+  }
+  // Laufende Challenge: ihr Modus gilt (chSetzen), waehlbar ist dann nichts anderes.
+  function renntypFest() { try { return !!chLauf; } catch (e) { return false; } }
+  function renntypPopupModi() {
+    const s = $('race-mode');
+    if (!s) return [];
+    if (renntypFest()) return [s.value];
+    return [...s.options].map((o) => o.value).filter((m) => (typeof renntypErlaubt === 'function' ? renntypErlaubt(m) : true));
+  }
+  function renntypPopupWaehlen(m) {
+    const s = $('race-mode');
+    if (s && !renntypFest() && s.value !== m) {
+      s.value = m;
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    renntypPopupZu();
+    if (typeof konsoleFahrenZeichnen === 'function' && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren') konsoleFahrenZeichnen();
+  }
+  function renntypPopupErweitert() {
+    renntypPopupZu(true);
+    if (typeof konsoleZeige === 'function') konsoleZeige('control');
+    else if (typeof showTab === 'function') showTab('control');
+  }
+  function renntypPopupZeichnen(f) {
+    const s = $('race-mode'), jetzt = s ? s.value : '';
+    const modi = renntypPopupModi();
+    const G = vfWahlGeruest(f, 'Rennmodus wählen', renntypFest() ? t('Während einer Challenge ist der Rennmodus fest.') : '', t('Erweiterte Einstellungen') + ' ▸', () => renntypPopupErweitert(), true);
+    f.querySelector('.k-pause-dialog').classList.add('renntyp-dialog');
+    modi.forEach((m) => {
+      const M = (typeof RACE_MODES !== 'undefined' && RACE_MODES[m]) || { label: m };
+      G.raster.appendChild(vfWahlKachel({
+        daten: { renntyp: m }, name: t(M.label), titel: M.hint ? t(M.hint) : t(M.label), aktuell: m === jetzt,
+        bildHtml: renntypBildSvg(m), onclick: () => renntypPopupWaehlen(m),
+      }));
+    });
+    // Unter dem Raster: Erweiterte Einstellungen (Hauptknopf) und Schliessen nebeneinander.
+    const reihe = document.createElement('div');
+    reihe.className = 'renntyp-knoepfe';
+    G.zu.classList.add('renntyp-erweitert');
+    G.zu.replaceWith(reihe);
+    reihe.appendChild(G.zu);
+    const zu = document.createElement('button');
+    zu.type = 'button'; zu.className = 'k-knopf vf-gp-zu renntyp-schliessen'; zu.textContent = t('Schließen');
+    zu.onclick = () => renntypPopupZu();
+    reihe.appendChild(zu);
+    if (typeof i18nApply === 'function') i18nApply(f);
+    return Math.max(0, modi.indexOf(jetzt));
+  }
+  function renntypPopupOeffnen() {
+    let f = document.getElementById('renntyp-popup');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'k-pause vf-gp renntyp-popup'; f.id = 'renntyp-popup'; f.hidden = true;
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
+      f.addEventListener('click', (e) => { if (e.target === f) renntypPopupZu(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && renntypPopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); renntypPopupZu(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (renntypPopupOffen()) renntypPopupZeichnen(f); });
+    }
+    const idx = renntypPopupZeichnen(f);
+    f.hidden = false;
+    vfWahlFokus(idx, f);
+    return true;
+  }
+
+  // ---- Anzeige der Boxenwahl (Reifen und Tankmenge) -------------------------------------------------------------------
+  //
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren funktionieren die Tasten für Reifen und Tankmenge für Pitstop glaube ich, aber
+  // nirgendwo wird etwas dazu angezeigt. Wenn ich sie drücke, blende kurz ein Tanksymbol mit der zu tankenden Menge (also 0l,
+  // 55l, 110l) und ein Reifensymbol mit der Reifenmischung ein."
+  // L1/R1 (bindings.tyreSelect / fuelSelect, 90-ghosts.js) rufen pitMischungWeiter() und pitVorwahlSchalten('refuel')
+  // (70-race.js). Echt zeigt die Abstimmungskachel im Cockpit beides (race-pit-tyre / race-pit-fuel), dazu der HUD-Text.
+  // In der virtuellen Fahrt gibt es diese Kachel nicht, und der kurze Text oben ging unter. Dort erscheinen jetzt fuer zwei
+  // Sekunden rechts oben (unter der Knopfleiste, weg von der Fahrbahnmitte) ein Zapfsaeulen-Symbol mit der Menge in Litern und
+  // ein Reifen in der Farbe der Mischung mit ihrem Namen; was gerade verstellt wurde, ist hervorgehoben.
+  const PIT_WAHL_MS = 2000;
+  let pitWahlTimer = null;
+  const PIT_WAHL_TANK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+    + '<path d="M2.5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="5.5" width="6" height="5" rx="1" fill="currentColor"/>'
+    + '<path d="M15 9h2.2a1.6 1.6 0 0 1 1.6 1.6v6.2a1.6 1.6 0 0 0 3.2 0V8.5L19 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function pitWahlReifenSvg(farbe, regen) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#15171c" stroke="#2c3038" stroke-width="1.5"/>'
+      + '<circle cx="12" cy="12" r="7.2" fill="none" stroke="' + farbe + '" stroke-width="2.4"/><circle cx="12" cy="12" r="4.2" fill="#9aa3b2"/><circle cx="12" cy="12" r="1.4" fill="#15171c"/>'
+      + (regen ? '<path d="M5 5.5l1.6 1.6M18.9 5.5l-1.6 1.6M5 18.5l1.6-1.6M18.9 18.5l-1.6-1.6" stroke="#cfd6e2" stroke-width="1.4" stroke-linecap="round"/>' : '') + '</svg>';
+  }
+  // Der Stand fuer Auto 1: Mischung fuer den naechsten Stopp und die zu tankende Menge (im Stopp der laufende Plan).
+  function pitWahlStand() {
+    let tank = 0;
+    try { tank = (pitState === 'servicing' && pitPlan) ? pitPlan.refuel : pitVorwahlIst('refuel'); } catch (e) { tank = 0; }
+    const mix = typeof pitMischungWahl === 'function' ? pitMischungWahl() : 'mittel';
+    return { liter: fuelLiters(tankZielNorm(tank)), mix, mixName: mischungName(mix), mixFarbe: mischungFarbe(mix), regen: mix === 'regen' };
+  }
+  // was: 'reifen' oder 'tank'. true = gezeigt (nur in der virtuellen Fahrt), sonst bleibt es beim HUD-Text.
+  function pitWahlAnzeigen(was) {
+    if (!(typeof vfAktiv === 'function' && vfAktiv())) return false;
+    let el = document.getElementById('pit-wahl-anzeige');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pit-wahl-anzeige'; el.className = 'pit-wahl'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+      el.setAttribute('data-i18n-skip', '');
+      document.body.appendChild(el);
+    }
+    const S = pitWahlStand();
+    el.innerHTML = '<div class="pit-wahl-zeile" data-art="tank"><span class="pit-wahl-ikon"></span><span class="pit-wahl-text"><small></small><b></b></span></div>'
+      + '<div class="pit-wahl-zeile" data-art="reifen"><span class="pit-wahl-ikon"></span><span class="pit-wahl-text"><small></small><b></b></span></div>';
+    const [zt, zr] = el.querySelectorAll('.pit-wahl-zeile');
+    zt.querySelector('.pit-wahl-ikon').innerHTML = PIT_WAHL_TANK_SVG;
+    zt.querySelector('small').textContent = t('Tanken');
+    zt.querySelector('b').textContent = S.liter + ' l';
+    zt.classList.toggle('aus', S.liter <= 0);
+    zr.querySelector('.pit-wahl-ikon').innerHTML = pitWahlReifenSvg(S.mixFarbe, S.regen);
+    zr.querySelector('small').textContent = t('Reifen');
+    zr.querySelector('b').textContent = S.mixName;
+    zt.classList.toggle('neu', was === 'tank');
+    zr.classList.toggle('neu', was === 'reifen');
+    el.dataset.was = was;
+    el.classList.remove('zu');
+    el.hidden = false;
+    clearTimeout(pitWahlTimer);
+    pitWahlTimer = setTimeout(() => { el.classList.add('zu'); pitWahlTimer = setTimeout(() => { el.hidden = true; }, 260); }, PIT_WAHL_MS);
+    return true;
+  }
+  function pitWahlAusblenden() {
+    clearTimeout(pitWahlTimer);
+    const el = document.getElementById('pit-wahl-anzeige');
+    if (el) { el.hidden = true; el.classList.remove('zu'); }
   }
 
   // ============================== CRASH-ARTEN UND RAMMEN (v0.9.21) ==============================
@@ -124653,11 +125032,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally { VF.P = merkP; if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 2,5 Grad, Sanft: 30 % Ausschlag -> wenig Einschlag, voller Ausschlag = voller Einschlag, fuer alle Eingaben' };
   });
-  stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund, rot, blau, weiss mit rotem Dach)', async () => {
+  stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund; seit v1.8.95 Orange / Grau, Rot / Gold, Gelb / Schwarz, Weiss / Rot / Schwarz)', async () => {
     const f = [];
     const reg = (VF_LIVREES.p992gt3r || []).map(([id]) => id).join(',');
-    // v1.7.97: dazu Orange / Grau (loewe).
-    if (reg.indexOf('rot,blau,weiss') !== 0) f.push('Register: ' + reg);
+    // v1.7.97: dazu Orange / Grau (loewe). v1.8.95: rot, blau, weiss ersetzt durch drache, gelb, wrs.
+    if (reg !== 'loewe,drache,gelb,wrs') f.push('Register: ' + reg);
     let j = null;
     try { j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
     if (j) {
@@ -124673,10 +125052,90 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         try { const r = await fetch('img/autos/p992gt3r/' + x.tex, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(x.tex + ' ' + r.status); } catch (e) { f.push(x.tex + ' fehlt'); }
       }
     }
-    for (const n of ['Rot / Silber', 'Blau / Silber', 'Weiß / Rot']) {
+    for (const n of ['Orange / Grau', 'Rot / Gold', 'Gelb / Schwarz', 'Weiß / Rot / Schwarz']) {
       if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vier Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  // v1.8.95 BESTELLT: "Replace the liveries of the ford and porsche cars with these. ... for each livery, you can replace a
+  // solid color." / "Indigo sollte der Default beim mustang sein. Orange/grau sollte der Default beim Porsche sein. Dafuer
+  // sollten auch die Vorschaubilder angezeigt werden."
+  stAdd('Virtuell v1.8.95: Mustang- und Porsche-Lackierungen nach Fotos, Vorgabe Indigo / Orange-Grau, alte ids fallen auf die Vorgabe, Vorschaubilder', async () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+    const merk = { auto: lies(VF_AUTO_STORE), lack: lies(VF_LACK_STORE), livree: lies(VF_LIVREE_STORE) };
+    const SOLL = {
+      mustanggt3: { ids: 'indigo,hellblau,gold,bunt,gelb', vorgabe: 'indigo', namen: ['Indigo', 'Hellblau / Weiß', 'Schwarz / Gold', 'Weiß / Rot / Blau', 'Gelb / Schwarz'] },
+      p992gt3r: { ids: 'loewe,drache,gelb,wrs', vorgabe: 'loewe', namen: ['Orange / Grau', 'Rot / Gold', 'Gelb / Schwarz', 'Weiß / Rot / Schwarz'] },
+    };
+    try {
+      for (const auto of Object.keys(SOLL)) {
+        const S = SOLL[auto], reg = VF_LIVREES[auto] || [];
+        // 1. Liste und Namen (uebersetzt, ausser Indigo).
+        if (reg.map(([id]) => id).join(',') !== S.ids) f.push(auto + ' Register ' + reg.map(([id]) => id).join(','));
+        if (reg.map(([, n]) => n).join('|') !== S.namen.join('|')) f.push(auto + ' Namen ' + reg.map(([, n]) => n).join('|'));
+        for (const n of S.namen) if (n !== 'Indigo' && (!I18N_EN[n] || !I18N_ES[n])) f.push('Uebersetzung fehlt: ' + n);
+        if (VF_LIVREE_VORGABE[auto] !== S.vorgabe) f.push(auto + ' Vorgabe ' + VF_LIVREE_VORGABE[auto]);
+        // 2. auto.json: gleiche Liste, Texturen und Vorschaubilder da, nicht groesser als die alten Texturen.
+        const O = VF_MODELL_PFADE[auto];
+        const j = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
+        const liste = (j.livree || {}).list || [];
+        if (liste.map((x) => x.id).join(',') !== S.ids) f.push(auto + ' auto.json ' + liste.map((x) => x.id).join(','));
+        const dateien = [];
+        for (const x of liste) {
+          dateien.push([x.tex, 136 * 1024]);
+          dateien.push([vfLivreeVorschauUrl(auto, x.id).slice(O.length), 40 * 1024]);
+          if (x.vorschau !== vfLivreeVorschauUrl(auto, x.id).slice(O.length)) f.push(auto + ' ' + x.id + ' vorschau ' + x.vorschau);
+        }
+        dateien.push(['vorschau_original.webp', 40 * 1024]);
+        if (vfLivreeVorschauUrl(auto, S.vorgabe) !== O + 'vorschau.webp') f.push(auto + ' Vorgabe nicht vorschau.webp');
+        for (const [d, max] of dateien) {
+          const r = await fetch(O + d, { cache: 'no-store' });
+          if (!r.ok) { f.push(d + ' ' + r.status); continue; }
+          const n = (await r.arrayBuffer()).byteLength;
+          if (n > max) f.push(d + ' ' + Math.round(n / 1024) + ' KB');
+        }
+        // 3. Jede Lackierung ersetzt eine Lackfarbe; Original bleibt waehlbar.
+        const statt = VF_LIVREE_STATT_FARBE[auto] || {};
+        if (Object.keys(statt).sort().join() !== S.ids.split(',').sort().join()) f.push(auto + ' statt ' + JSON.stringify(statt));
+        const opt = vfLackOptionen(auto);
+        if (opt[0].livree !== '' || opt[0].v !== '') f.push(auto + ' ohne Original');
+        if (opt.some((o) => o.v && Object.values(statt).indexOf(vfLackId(o.v)) >= 0)) f.push(auto + ': ersetzte Farbe noch waehlbar');
+        if (opt.filter((o) => o.livree).length !== reg.length) f.push(auto + ' Lackierungen in der Auswahl');
+        // 4. Vorgabe und Rueckfall.
+        setz(VF_AUTO_STORE, 'v5r'); vfLackSetzen(''); setz(VF_LIVREE_STORE, '');
+        if (vfLivree(auto) !== S.vorgabe) f.push(auto + ' ohne Wahl: ' + vfLivree(auto));
+        if (vfVorschauUrl(auto) !== O + 'vorschau.webp') f.push(auto + ' Kachel ' + vfVorschauUrl(auto));
+        setz(VF_AUTO_STORE, auto);
+        setz(VF_LIVREE_STORE, 'cavallo360:bee');
+        if (vfLivree(auto) !== S.vorgabe) f.push(auto + ' anderes Auto gespeichert: ' + vfLivree(auto));
+        for (const alt of ['rot', 'blau', 'weiss']) {
+          setz(VF_LIVREE_STORE, auto + ':' + alt);
+          if (vfLivree(auto) !== S.vorgabe) f.push(auto + ':' + alt + ' -> ' + vfLivree(auto));
+        }
+        setz(VF_LIVREE_STORE, auto + ':');
+        if (vfLivree(auto) !== '' || vfLackIndex(auto) !== 0) f.push(auto + ' Original nicht waehlbar');
+        if (vfVorschauUrl(auto) !== O + 'vorschau_original.webp') f.push(auto + ' Original-Bild ' + vfVorschauUrl(auto));
+        const zweite = reg[1][0];
+        vfLivreeSetzen(zweite);
+        if (vfLivree(auto) !== zweite || vfVorschauUrl(auto) !== O + 'vorschau_' + zweite + '.webp') f.push(auto + ' Wahl ' + zweite + ' -> ' + vfLivree(auto));
+        // Alte Lackfarbe, die jetzt eine Lackierung ist: diese Lackierung; eine andere Farbe bleibt Farbe.
+        const [lid, fid] = Object.entries(statt)[1];
+        setz(VF_LIVREE_STORE, ''); vfLackSetzen(VF_LACK_FARBEN.find((x) => x.id === fid).v);
+        if (vfLivree(auto) !== lid) f.push(auto + ' alte Farbe ' + fid + ' -> ' + vfLivree(auto));
+        vfLackSetzen(VF_LACK_FARBEN.find((x) => x.id === 'gruen').v);
+        if (vfLivree(auto) !== '' || vfLackIndex(auto) <= 0) f.push(auto + ' Gruen -> ' + vfLivree(auto) + ' / ' + vfLackIndex(auto));
+        // 5. Farbraster der Auswahl: Bild des Autos je Lackierung und fuer Original.
+        const bild = vfAutoPopupFarbBild(auto, { v: '', livree: S.vorgabe });
+        if (!bild || bild.bildUrl !== O + 'vorschau.webp') f.push(auto + ' Raster ' + JSON.stringify(bild));
+      }
+      // Andere Autos: unveraendert (keine Vorgabe, ein Vorschaubild).
+      setz(VF_AUTO_STORE, 'v5r'); vfLackSetzen(''); setz(VF_LIVREE_STORE, '');
+      if (vfLivree('cavallo360') !== '' || vfVorschauUrl('cavallo360') !== VF_MODELL_PFADE.cavallo360 + 'vorschau.webp') f.push('cavallo360 veraendert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { setz(VF_AUTO_STORE, merk.auto); setz(VF_LACK_STORE, merk.lack); setz(VF_LIVREE_STORE, merk.livree); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang 5, Porsche 4 Lackierungen, Vorgabe Indigo / Orange-Grau, rot/blau/weiss -> Vorgabe, Original waehlbar, Bilder da' };
   });
   stAdd('Grafik v1.7.26: Ultra-Zusaetze - Shader, Kies aussen, Ideallinie innen, Funken, Dreck, Radunschaerfe, Spiegelung, Tiefenunschaerfe', () => {
     const f = [];
@@ -124839,12 +125298,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       konsoleFahrenZeichnen();
       if (!$('fa-strecke-bild').querySelector('.tp-karte') && !$('fa-strecke-bild').querySelector('svg')) f.push('keine Ersatzkarte (echt)');
       if ($('fa-strecke-info').textContent.indexOf(t('Ersatzstrecke Balkonia')) < 0) f.push('Info ohne Ersatzstrecke');
-      // Auswahl: gebaute Bahn und die freien Strecken als Knoepfe, Wahl setzt die Strecke.
+      // Auswahl: gebaute Bahn und die freien Strecken, Wahl setzt die Strecke. v1.8.95: als Kachel-Popup statt Knopfliste.
       konsoleStreckeWaehlen();
-      const kn = [...document.querySelectorAll('#k-frage-knoepfe button')].map((b) => b.textContent);
-      if (kn.length !== vfStreckenListe().length + 1) f.push('Auswahl: ' + kn.join('/'));
+      const kn = [...document.querySelectorAll('#vf-strecke-popup .vf-gk .vf-gk-name')].map((b) => b.textContent);
+      if (kn.length !== vfStreckenListe().length) f.push('Auswahl: ' + kn.join('/'));
       if (!kn.some((x) => x.indexOf(t('Gebaute Bahn')) >= 0)) f.push('Gebaute Bahn fehlt in der Auswahl');
-      konsoleFrageZu();
+      vfStreckePopupZu();
       vfStreckeSetzen('indeq');
       if (vfFreiWahl() !== 'indeq') f.push('Wahl wirkt nicht');
       vfStreckeSetzen('');
@@ -126985,59 +127444,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 
-  stAdd('Virtuell v1.7.128: Porsche Blau / Silber mit einem Streifen, Auslass und Fluegelhalter blau', async () => {
+  // v1.8.95: Blau / Silber (mit blauen Anbauteilen) ist durch die neuen Lackierungen ersetzt (BESTELLT: "Replace the
+  // liveries of the ford and porsche cars with these."). Geprueft wird nur noch der Tausch der Anbauteile je Lackierung.
+  stAdd('Virtuell v1.7.128: Porsche-Anbauteile je Lackierung (Tausch je Basis-Textur; Blau / Silber seit v1.8.95 ersetzt)', async () => {
     const f = [], O = 'img/autos/p992gt3r/';
     try {
       const meta = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
-      const bin = await (await fetch(O + 'auto.bin', { cache: 'no-store' })).arrayBuffer();
-      const E = new Float32Array(bin, 0, meta.ecken * 8), I = new Uint16Array(bin, meta.indexAb, meta.indizes);
-      const li = ((meta.livree || {}).list || []).find((x) => x.id === 'blau');
-      if (!li) throw new Error('Lackierung blau fehlt');
-      const at = li.anbauTex || {};
-      const bild = (datei) => new Promise((ok, nein) => {
-        const im = new Image();
-        im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: im.width, h: im.height, d: g.getImageData(0, 0, im.width, im.height).data }); };
-        im.onerror = () => nein(new Error(datei + ' laedt nicht'));
-        im.src = O + datei + '?st=' + Date.now();
-      });
-      // Farbe je Dreieck an seinem UV-Mittelpunkt (v wiederholt sich; Zeile 0 = v 0).
-      const proben = (teil, B, wo) => {
-        const a = [];
-        for (const T of meta.teile.filter((t) => t.name === teil)) for (let k = T.index0; k < T.index0 + T.indizes; k += 3) {
-          let x = 0, y = 0, z = 0, u = 0, v = 0;
-          for (let j = 0; j < 3; j++) { const o = (I[k + j] + T.ecke0) * 8; x += E[o] / 3; y += E[o + 1] / 3; z += E[o + 2] / 3; u += E[o + 6] / 3; v += E[o + 7] / 3; }
-          if (!wo(Math.abs(x), y, z)) continue;
-          const px = Math.min(B.w - 1, Math.max(0, Math.floor((u - Math.floor(u)) * B.w))), py = Math.min(B.h - 1, Math.max(0, Math.floor((v - Math.floor(v)) * B.h)));
-          const q = (py * B.w + px) * 4; a.push([B.d[q], B.d[q + 1], B.d[q + 2]]);
-        }
-        return a;
-      };
-      const anteil = (a, fn) => (a.length ? a.filter((c) => fn(c[0], c[1], c[2])).length / a.length : -1);
-      const blau = (r, g, b) => b > 150 && b - r > 100, dunkel = (r, g, b) => Math.max(r, g, b) < 70;
-      // 1. Ein Streifen: mittig dunkel, daneben (wo frueher die zwei Streifen lagen) silber.
-      const L = await bild(li.tex);
-      const dach = (lo, hi) => proben('EXT_Carpaint_Inst', L, (ax, y, z) => y > 1.12 && z > -0.4 && z < 0.4 && ax >= lo && ax < hi);
-      const mitte = anteil(dach(0, 0.035), dunkel), neben = anteil(dach(0.06, 0.09), dunkel);
-      if (!(mitte > 0.6 && neben >= 0 && neben < 0.1)) f.push('Streifen: Mitte ' + mitte.toFixed(2) + ', daneben ' + neben.toFixed(2) + ' dunkel');
-      // 2. Anbauteile in der Wagenfarbe.
-      if (!at['p992gt3r_ext_schwarz.jpg'] || !at['p992gt3r_ext_radiator.jpg']) throw new Error('anbauTex ' + JSON.stringify(at));
-      const S = await bild(at['p992gt3r_ext_schwarz.jpg']), K = await bild(at['p992gt3r_ext_radiator.jpg']);
-      const halter = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax > 0.42 && ax < 0.48 && z < -1.7 && y > 0.9), blau);
-      const fluegel = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax < 0.3 && z < -1.9 && y > 1.1), blau);
-      const auslass = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax < 0.3 && z > 1.58 && z < 1.76 && y > 0.3 && y < 0.6), blau);
-      const kuehler = anteil(proben('EXT_RADIATOR', K, (ax, y, z) => ax < 0.36 && z > 1.45), blau);
-      const kuehlerRest = anteil(proben('EXT_RADIATOR', K, (ax, y, z) => z < 1.0), blau);
-      if (!(halter > 0.8)) f.push('Fluegelhalter ' + halter.toFixed(2) + ' blau');
-      if (!(fluegel >= 0 && fluegel < 0.05)) f.push('Fluegel ' + fluegel.toFixed(2) + ' blau');
-      if (!(auslass > 0.7)) f.push('Auslass ' + auslass.toFixed(2) + ' blau');
-      if (!(kuehler > 0.9) || !(kuehlerRest >= 0 && kuehlerRest < 0.05)) f.push('Kuehler: Auslass ' + kuehler.toFixed(2) + ', sonst ' + kuehlerRest.toFixed(2) + ' blau');
-      // 3. Nur volle Fassung (die leichte hat ueberlappende UV-Flaechen) und Tausch je Basis-Textur.
+      const liste = (meta.livree || {}).list || [];
+      if (liste.some((x) => x.id === 'blau')) f.push('Blau / Silber noch da');
+      // Jede eingetragene Anbau-Textur muss es geben.
+      for (const x of liste) for (const d of Object.values(x.anbauTex || {})) {
+        const r = await fetch(O + d, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push(x.id + ': ' + d + ' ' + r.status);
+      }
       const lad = String(vfModellBauen);
       if (lad.indexOf('!daten.meta.perfFassung') < 0 || String(vfModellDaten).indexOf('perfFassung: true') < 0) f.push('Anbau-Texturen nicht auf die volle Fassung beschraenkt');
       if (String(vfModellZeichnen).indexOf("M.livreeTex[livreeId + ':' + t.tex]") < 0) f.push('kein Tausch je Basis-Textur');
-      if (!f.length) f.mass = 'Dach Mitte ' + mitte.toFixed(2) + ' / daneben ' + neben.toFixed(2) + ' dunkel; blau: Halter ' + halter.toFixed(2) + ', Auslass ' + auslass.toFixed(2) + ', Kuehler ' + kuehler.toFixed(2) + ', Fluegel ' + fluegel.toFixed(2);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : f.mass };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tausch je Basis-Textur da, keine fehlenden Anbau-Texturen' };
   });
 
   stAdd('Virtuell v1.7.124: Kunststoff-Bahn dunkler, Spiegelungen matter und unscharf (Ultra)', () => {
@@ -143165,7 +143589,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       // Regeln: WIP, Erklaerung als small in .opt-label, Uebersetzung.
       if (!document.querySelector('#sub-opt-online h2 .wip-tag')) f.push('WIP fehlt (Optionen)');
-      if (!document.querySelector('#sub-ch-community h2 .wip-tag')) f.push('WIP fehlt (Community)');
+      // v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus." Die Community-Seite (Challenges) traegt keins mehr.
+      if (document.querySelector('#sub-ch-community h2 .wip-tag')) f.push('Kennzeichen an Community (seit v1.8.95 ohne)');
       if (!document.querySelector('#sub-opt-online .opt-label small')) f.push('Erklaerung nicht als small');
       for (const k of ['Zeiten online synchronisieren', 'Strecken', 'nur lokal', 'Beste 3 Runden', 'eigene Zeiten',
                        'unbekannt', 'Dein Fahrgefühl',
@@ -146981,11 +147406,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           const Lg = vfLage(E.C[2 * iq], E.C[2 * iq + 1], hd);
           if (Math.abs(Lg[13] - H.z) > 1e-6) f.push(k + ': vfLage ohne Hoehe');
           // Griff je Belag: Kies 0,45, Rasen 0,55, Asphalt voll
-          const G = VF.gel, x0 = VF.x, y0 = VF.y, griff = {};
-          for (let c = 0; c < G.b.length && Object.keys(griff).length < 4; c += 7) {
-            const b = G.b[c]; if (b === VF_BELAG_BAHN || griff[b] !== undefined) continue;
-            VF.x = G.x0 + (c % G.nx) * G.d; VF.y = G.y0 + Math.floor(c / G.nx) * G.d; griff[b] = vfAbseitsGriff();
-          }
+          // v1.8.95: der Griffverlust neben der Bahn gilt nur noch mit dem Schalter (ab Werk aus), hier also einschalten
+          const G = VF.gel, x0 = VF.x, y0 = VF.y, griff = {}, abRoh = localStorage.getItem(VF_ABSEITS_BREMSE_STORE);
+          try {
+            localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+            for (let c = 0; c < G.b.length && Object.keys(griff).length < 4; c += 7) {
+              const b = G.b[c]; if (b === VF_BELAG_BAHN || griff[b] !== undefined) continue;
+              VF.x = G.x0 + (c % G.nx) * G.d; VF.y = G.y0 + Math.floor(c / G.nx) * G.d; griff[b] = vfAbseitsGriff();
+            }
+            localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+            if (vfAbseitsGriff() !== 1) f.push(k + ': Griff neben der Bahn ohne Schalter ' + vfAbseitsGriff());
+          } finally { if (abRoh === null) localStorage.removeItem(VF_ABSEITS_BREMSE_STORE); else localStorage.setItem(VF_ABSEITS_BREMSE_STORE, abRoh); }
           VF.x = x0; VF.y = y0;
           // v1.8.70: Grasbueschel nur auf Rasen (ein Dreieck im Kies faellt weg, eins auf Rasen bleibt)
           const zelle = (bw) => { for (let c = 0; c < G.b.length; c += 3) if (G.b[c] === bw) return [G.x0 + (c % G.nx) * G.d, G.y0 + Math.floor(c / G.nx) * G.d]; return null; };
@@ -147044,6 +147475,45 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally { VF.gel = gel0; VF.frei = frei0; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
   });
+  // ---- v1.8.95 BESTELLT: "In Hockenheim sind neben der Strecke oft Asphaltflächen zum Ausrollen (z.B. in der Haarnadelkurve) -
+  // bitte entsprechend der Satellitenbilder anpassen." (tools/strecken/auslauf_satellit.py) ----
+  stAdd('Virtuell v1.8.95: Hockenheim Asphalt-Auslauf nach Luftbild: Haarnadel Asphalt mit vollem Griff, Kiesbett bleibt Kies, kein Asphalt im Kies', async () => {
+    if (typeof vfFreiLaden !== 'function' || typeof vfGelaendeBauen !== 'function' || typeof vfAbseitsGriff !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], gel0 = VF.gel, x0 = VF.x, y0 = VF.y;
+    // v1.8.95: Abseitsbremse ist ab Werk aus (Griff dann ueberall 1); fuer den Kies-Griff hier eingeschaltet
+    const bremse0 = localStorage.getItem(VF_ABSEITS_BREMSE_STORE);
+    localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+    // Probepunkte (Karteneinheiten): hinter dem Scheitel der Haarnadel (Bahnpunkt 1391, 40 bis 45 Einheiten neben der
+    // Mitte) und zwei OSM-Kiesbetten (Parabolika-Ende, Motodrom)
+    const asphalt = [[1394.9, -552.6], [1389.9, -562.6]], kies = [[808.9, -294.6], [-601.1, 560.4]];
+    let n = 0, flaeche = 0;
+    try {
+      const d = await vfFreiLaden('hockenheim'), E = d.echt;
+      if (!E) return { ok: false, mass: 'keine echt-Daten' };
+      const S = E.belag.filter((B) => B.quelle === 'satellit');
+      if (S.length !== 1 || S[0].art !== 'asphalt') f.push('Satelliten-Asphalt fehlt (' + S.length + ')');
+      else {
+        const t = S[0].tri; n = t.length / 6;
+        for (let j = 0; j + 5 < t.length; j += 6) flaeche += Math.abs((t[j + 2] - t[j]) * (t[j + 5] - t[j + 1]) - (t[j + 3] - t[j + 1]) * (t[j + 4] - t[j])) / 2;
+        flaeche /= 1.845 * 1.845;
+        if (!(flaeche > 20000 && flaeche < 80000)) f.push('Flaeche ' + Math.round(flaeche) + ' m2');
+        if (!(n < 6000)) f.push(n + ' Dreiecke (Groesse)');
+      }
+      if (!(E.info && E.info.auslauf)) f.push('Herkunft echt.auslauf fehlt');
+      VF.gel = vfGelaendeBauen(E);
+      const griff = (p) => { VF.x = p[0]; VF.y = p[1]; return vfAbseitsGriff(); };
+      asphalt.forEach((p) => { const b = vfGelBelag(p[0], p[1]); if (b !== 2) f.push('Haarnadel ' + p + ': ' + vfBelagName(b)); else if (griff(p) !== 1) f.push('Haarnadel Griff ' + griff(p)); });
+      kies.forEach((p) => { const b = vfGelBelag(p[0], p[1]); if (b !== 1) f.push('Kiesbett ' + p + ': ' + vfBelagName(b)); else if (griff(p) !== 0.45) f.push('Kies Griff ' + griff(p)); });
+      // kein Satelliten-Asphalt im Kies: jede Zelle, die nur mit Kies Kies ist, bleibt mit allen Belaegen Kies
+      if (S.length) {
+        const nurKies = vfGelaendeBauen(Object.assign({}, E, { belag: E.belag.filter((B) => B.art === 'kies') })), G = VF.gel;
+        let weg = 0, kz = 0;
+        for (let c = 0; c < G.b.length; c++) if (nurKies.b[c] === 1) { kz++; if (G.b[c] !== 1) weg++; }
+        if (weg > kz * 0.002) f.push(weg + ' von ' + kz + ' Kieszellen ueberdeckt');
+      }
+    } catch (e) { f.push('Fehler: ' + String(e && e.stack || e).slice(0, 250)); } finally { VF.gel = gel0; VF.x = x0; VF.y = y0; if (bremse0 === null) localStorage.removeItem(VF_ABSEITS_BREMSE_STORE); else localStorage.setItem(VF_ABSEITS_BREMSE_STORE, bremse0); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Satelliten-Asphalt ' + Math.round(flaeche) + ' m2 in ' + n + ' Dreiecken; Haarnadel Asphalt (Griff 1), Kies bleibt Kies (Griff 0,45)' };
+  });
   stAdd('Virtuell v1.8.70: Hockenheim ohne echte Marken: Santander-Bande und F1-Logo ersetzt, alle Texturen geprueft', async () => {
     if (typeof VF_KMODELLE === 'undefined' || !VF_KMODELLE.hockszene || typeof vfBildPixel !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
     const K = VF_KMODELLE.hockszene, meta = await (await fetch(K.pfad + K.basis + '.json')).json(), f = [];
@@ -147058,6 +147528,333 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!(a[2] > a[0] + 30)) f.push('m34 nicht blau ' + a.map(Math.round).join(','));
     if (!(Math.abs(c[0] - c[2]) < 20 && Math.abs(c[0] - c[1]) < 20)) f.push('m62 nicht grau ' + c.map(Math.round).join(','));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : (alle.length + ' Texturen geprueft, ersetzt: ' + Object.keys(meta.marken.ersetzt).join(', ')) };
+  });
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren Menü "TRACK": Wenn ich draufklicke, zeige nicht eine Liste der Strecken an sondern
+  // kacheln mit bilder von den Layouts (so ähnlich wie bei der Fahrzeugauswahl)."
+  stAdd('Fahren v1.8.95: STRECKE-Kachel oeffnet virtuell das Kachel-Popup mit Layoutbildern statt der Knopfliste', async () => {
+    if (typeof vfStreckePopupOeffnen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [];
+    const merkS = localStorage.getItem(VF_STRECKE_STORE), merkFm = localStorage.getItem(FAHR_MODUS_STORE), merkTab = kAktiverTab();
+    const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      fahrModusSetzen('virtuell');
+      konsoleZeige('fahren');
+      $('fa-strecke-bild').click();
+      const pop = $('vf-strecke-popup');
+      if (!vfStreckePopupOffen()) f.push('Bild oeffnet das Popup nicht');
+      if (konsoleFrageOffen()) f.push('Knopfliste (k-frage) offen');
+      const kach = () => [...pop.querySelectorAll('button.vf-gk[data-strecke]')];
+      if (kach().length !== vfStreckePopupListe().length) f.push('Kacheln ' + kach().length + ' statt ' + vfStreckePopupListe().length);
+      if (!kach()[0] || !kach()[0].querySelector('.vf-gk-bild svg')) f.push('gebaute Bahn ohne Layoutbild');
+      if (menuNavContainer() !== pop) f.push('Menuefuehrung nicht im Popup');
+      // Knopf "Strecke" (Bestaetigen auf der Kachel = Klick auf die Kachel selbst) oeffnet ebenso
+      vfStreckePopupZu();
+      $('fa-strecke').click();
+      if (!vfStreckePopupOffen()) f.push('Bestaetigen auf der Kachel oeffnet nicht');
+      // Wahl per Tipp: Strecke gesetzt, Popup zu, FAHREN zeigt sie (nach dem Laden)
+      const k = Object.keys(VF_FREIE)[0];
+      const b = pop.querySelector('button.vf-gk[data-strecke="' + k + '"]');
+      if (!b) f.push('Eintrag fehlt: ' + k);
+      else {
+        b.click();
+        if (vfStreckePopupOffen()) f.push('Popup bleibt offen');
+        if (vfFreiWahl() !== k) f.push('Wahl wirkt nicht: ' + vfFreiWahl());
+        for (let i = 0; i < 40 && $('fa-strecke-titel').textContent !== t(VF_FREIE[k].name); i++) await warte(100);
+        if ($('fa-strecke-titel').textContent !== t(VF_FREIE[k].name)) f.push('FAHREN zeigt ' + $('fa-strecke-titel').textContent);
+      }
+      // Kopfzeile schaltet weiter wie bisher (kein Popup)
+      $('fa-strecke').querySelector('.k-kk').click();
+      if (vfStreckePopupOffen()) f.push('Kopfzeile oeffnet das Popup');
+      // Echt: das Bild fuehrt weiter zur Strecken-Seite
+      fahrModusSetzen('echt');
+      konsoleZeige('fahren');
+      $('fa-strecke-bild').click();
+      if (vfStreckePopupOffen()) f.push('echt: Popup statt Strecken-Seite');
+    } finally {
+      try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
+      try { if (merkS === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkS); } catch (e) { /* privat */ }
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
+      if (merkTab) showTab(merkTab);
+      konsoleFahrenZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'FAHREN > Strecke: Kachel-Popup mit ' + (Object.keys(VF_FREIE).length + 1) + ' Layoutbildern, Wahl uebernimmt, Kopfzeile blaettert, echt unveraendert' };
+  });
+  // v1.8.95 BESTELLT: "Wenn ich im Fahren Bildschirm (virtuell und echt) auf RACE OPTIONS klicke, dann öffne erst ein Fenster mit den
+  // verfügbaren Rennmodi. Zeige darunter dann einen Button an mit "Erweiterte Einstellungen". Nimm dafür auch Kacheln und Bilder."
+  stAdd('Fahren v1.8.95: RACE OPTIONS oeffnet erst die Rennmodi als Kacheln mit Bildern, darunter Erweiterte Einstellungen (echt und virtuell)', () => {
+    if (typeof renntypPopupOeffnen !== 'function') return { skip: true, mass: 'kein Rennmodus-Popup' };
+    if (kRennenLaeuft()) return { skip: true, mass: 'Rennen laeuft' };
+    const f = [];
+    const s = $('race-mode');
+    const merk = { modus: s.value, limit: raceLimit, limitFeld: $('race-limit').value, fm: localStorage.getItem(FAHR_MODUS_STORE), tab: kAktiverTab(), ch: chLauf };
+    const setzen = (m) => { if (s.value !== m) { s.value = m; s.dispatchEvent(new Event('change', { bubbles: true })); } };
+    try {
+      for (const fm of ['echt', 'virtuell']) {
+        if (fm === 'virtuell' && typeof vfAktiv !== 'function') continue;
+        fahrModusSetzen(fm);
+        setzen('practice');
+        konsoleZeige('fahren');
+        // Knopf Rennoptionen und Bild der Kachel oeffnen beide das Popup
+        for (const id of ['fa-rennopt', 'fa-renn-bild']) {
+          $(id).click();
+          if (!renntypPopupOffen()) f.push(fm + ': ' + id + ' oeffnet das Popup nicht');
+          if (kAktiverTab() !== 'fahren') f.push(fm + ': ' + id + ' verlaesst FAHREN');
+          renntypPopupZu();
+        }
+        $('fa-rennopt').click();
+        const pop = $('renntyp-popup');
+        const kach = [...pop.querySelectorAll('button.vf-gk[data-renntyp]')];
+        const soll = [...s.options].map((o) => o.value).filter((m) => renntypErlaubt(m));
+        if (kach.map((b) => b.dataset.renntyp).join(',') !== soll.join(',')) f.push(fm + ': Kacheln ' + kach.map((b) => b.dataset.renntyp).join(',') + ' statt ' + soll.join(','));
+        if (fm === 'virtuell' && kach.some((b) => b.dataset.renntyp === 'knockout' || b.dataset.renntyp === 'derby')) f.push('virtuell mit Knockout/Derby');
+        if (kach.some((b) => !b.querySelector('.vf-gk-bild svg.renntyp-bild path, .vf-gk-bild svg.renntyp-bild circle'))) f.push(fm + ': Kachel ohne Bild');
+        if (kach.some((b) => !b.querySelector('.vf-gk-name').textContent.trim())) f.push(fm + ': Kachel ohne Namen');
+        if (new Set(kach.map((b) => b.querySelector('.vf-gk-bild').innerHTML)).size !== kach.length) f.push(fm + ': Bilder nicht verschieden');
+        if (!pop.querySelector('button.vf-gk.aktuell[data-renntyp="practice"]') || pop.querySelectorAll('.vf-gk.aktuell').length !== 1) f.push(fm + ': aktueller Modus nicht markiert');
+        if (pop.querySelector('.wip-tag')) f.push(fm + ': WIP-Marke im Popup');
+        const erw = pop.querySelector('.renntyp-erweitert');
+        if (!erw || erw.textContent.indexOf(t('Erweiterte Einstellungen')) < 0) f.push(fm + ': Knopf Erweiterte Einstellungen fehlt');
+        else if (!(erw.getBoundingClientRect().top >= pop.querySelector('.vf-gp-raster').getBoundingClientRect().bottom - 1)) f.push(fm + ': Erweiterte Einstellungen nicht unter den Kacheln');
+        // Menuefuehrung: Container, Kachelmodus, Auswahl auf dem aktuellen Modus, Steuerkreuz und Bestaetigen
+        menuNavEnsureContext();
+        if (menuNavContainer() !== pop) f.push(fm + ': Menuefuehrung nicht im Popup');
+        if (!menuNavIstRaum()) f.push(fm + ': kein Kachelmodus');
+        const sel0 = pop.querySelector('.menu-nav-sel');
+        if (!sel0 || sel0.dataset.renntyp !== 'practice') f.push(fm + ': Auswahl nicht auf dem aktuellen Modus');
+        menuNavMove('right');
+        const sel1 = pop.querySelector('.menu-nav-sel');
+        if (!sel1 || sel1 === sel0 || !sel1.dataset.renntyp) f.push(fm + ': Steuerkreuz rechts landet nicht auf einer Kachel');
+        const ziel = sel1 && sel1.dataset.renntyp;
+        menuNavActivate();
+        if (renntypPopupOffen()) f.push(fm + ': Bestaetigen schliesst nicht');
+        if (ziel && (s.value !== ziel || raceMode !== ziel)) f.push(fm + ': Bestaetigen setzt den Modus nicht (' + s.value + '/' + raceMode + ' statt ' + ziel + ')');
+        // Tipp auf Qualifying: dieselben Folgen wie das Auswahlfeld (raceMode, Limit), FAHREN zeigt den Modus
+        $('fa-rennopt').click();
+        const q = pop.querySelector('button.vf-gk[data-renntyp="qualifying"]');
+        if (!q) f.push(fm + ': Qualifying fehlt');
+        else {
+          q.click();
+          if (renntypPopupOffen()) f.push(fm + ': Tipp schliesst nicht');
+          if (raceMode !== 'qualifying' || raceLimit !== 2 || $('race-limit').value !== '2') f.push(fm + ': Folgen fehlen (' + raceMode + ', ' + raceLimit + ')');
+          konsoleFahrenZeichnen();
+          if ($('fa-renn-titel').textContent !== s.selectedOptions[0].textContent) f.push(fm + ': FAHREN zeigt ' + $('fa-renn-titel').textContent);
+        }
+        // Escape, Kreis (konsoleZurueck), Tipp daneben und Schliessen schliessen; Erweiterte Einstellungen fuehrt zur Seite
+        $('fa-rennopt').click();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        if (renntypPopupOffen()) f.push(fm + ': Escape schliesst nicht');
+        $('fa-rennopt').click();
+        if (!konsoleZurueck() || renntypPopupOffen()) f.push(fm + ': Zurueck schliesst nicht');
+        if (kAktiverTab() !== 'fahren') f.push(fm + ': Zurueck verlaesst FAHREN');
+        $('fa-rennopt').click(); pop.click();
+        if (renntypPopupOffen()) f.push(fm + ': Tipp daneben schliesst nicht');
+        $('fa-rennopt').click(); pop.querySelector('.renntyp-schliessen').click();
+        if (renntypPopupOffen()) f.push(fm + ': Schliessen schliesst nicht');
+        $('fa-rennopt').click(); pop.querySelector('.renntyp-erweitert').click();
+        if (renntypPopupOffen()) f.push(fm + ': Erweiterte Einstellungen laesst das Popup offen');
+        if (kAktiverTab() !== 'control') f.push(fm + ': Erweiterte Einstellungen fuehrt nach ' + kAktiverTab());
+        konsoleZeige('fahren');
+      }
+      // Laufende Challenge: der Modus ist fest, nur er steht da und laesst sich nicht wechseln
+      setzen('laps');
+      chLauf = { id: 'selbsttest', modus: 'rennen' };
+      $('fa-rennopt').click();
+      const fest = [...$('renntyp-popup').querySelectorAll('button.vf-gk[data-renntyp]')].map((b) => b.dataset.renntyp);
+      if (fest.join(',') !== 'laps') f.push('Challenge: ' + fest.join(','));
+      renntypPopupWaehlen('practice');
+      if (s.value !== 'laps') f.push('Challenge: Modus wechselbar');
+    } finally {
+      chLauf = merk.ch;
+      try { renntypPopupZu(); } catch (e) { /* weiter */ }
+      setzen(merk.modus);
+      raceLimit = merk.limit; $('race-limit').value = merk.limitFeld;
+      try { if (merk.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merk.fm); } catch (e) { /* weiter */ }
+      if (merk.tab) showTab(merk.tab);
+      konsoleFahrenZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'echt und virtuell: Popup mit den erlaubten Modi als Bildkacheln, Steuerkreuz/Esc/Kreis/daneben, Wahl wie das Auswahlfeld, Erweiterte Einstellungen, Challenge fest' };
+  });
+  // v1.8.95 BESTELLT: "Im virtuellen Fahren funktionieren die Tasten für Reifen und Tankmenge für Pitstop glaube ich, aber nirgendwo
+  // wird etwas dazu angezeigt. Wenn ich sie drücke, blende kurz ein Tanksymbol mit der zu tankenden Menge (also 0l, 55l, 110l) und
+  // ein Reifensymbol mit der Reifenmischung ein."
+  stAdd('Virtuell v1.8.95: Reifen- und Tanktaste blenden kurz Tanksymbol (0/55/110 l) und Reifensymbol mit Mischung ein', async () => {
+    if (typeof pitWahlAnzeigen !== 'function' || typeof vfAktiv !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (pitState !== 'off') return { skip: true, mass: 'Boxenstopp laeuft' };
+    const f = [];
+    const merk = { aktiv: vfAktiv, wunsch: mischungWunsch, vorwahl: pitVorwahl.refuel, toast: $('hud-toast').textContent };
+    const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    const el = () => $('pit-wahl-anzeige');
+    const sichtbar = () => !!(el() && !el().hidden && el().getBoundingClientRect().width > 0);
+    try {
+      // Echt (keine virtuelle Fahrt): wie bisher der HUD-Text, keine Symbole.
+      pitWahlAusblenden();
+      $('hud-toast').textContent = '';
+      pitMischungWeiter();
+      if (sichtbar()) f.push('echt: Symbole statt Kachel/HUD-Text');
+      if ($('hud-toast').textContent.indexOf(t('Reifenwahl')) < 0) f.push('echt: HUD-Text fehlt');
+      // Virtuell
+      vfAktiv = () => true;
+      $('hud-toast').textContent = '';
+      const liter = [];
+      for (let i = 0; i < 3; i++) {
+        pitVorwahlSchalten('refuel');
+        if (!sichtbar()) { f.push('Tanktaste zeigt nichts'); break; }
+        const zt = el().querySelector('[data-art="tank"]');
+        if (!zt.querySelector('.pit-wahl-ikon svg')) f.push('kein Tanksymbol');
+        if (!zt.classList.contains('neu') || el().querySelector('[data-art="reifen"]').classList.contains('neu')) f.push('Tank nicht hervorgehoben');
+        const soll = fuelLiters(tankZielNorm(pitVorwahlIst('refuel'))) + ' l';
+        if (zt.querySelector('b').textContent !== soll) f.push('Menge ' + zt.querySelector('b').textContent + ' statt ' + soll);
+        liter.push(zt.querySelector('b').textContent);
+      }
+      const stufen = TANK_STUFEN.map((x) => fuelLiters(x) + ' l');
+      if (liter.slice().sort().join() !== stufen.slice().sort().join()) f.push('Stufen ' + liter.join('/') + ' statt ' + stufen.join('/'));
+      pitMischungWeiter();
+      const zr = el() && el().querySelector('[data-art="reifen"]');
+      if (!sichtbar() || !zr) f.push('Reifentaste zeigt nichts');
+      else {
+        if (!zr.querySelector('.pit-wahl-ikon svg circle')) f.push('kein Reifensymbol');
+        if (zr.querySelector('b').textContent !== mischungName(pitMischungWahl())) f.push('Mischung ' + zr.querySelector('b').textContent);
+        if (!zr.classList.contains('neu')) f.push('Reifen nicht hervorgehoben');
+        if (zr.querySelector('svg').innerHTML.indexOf(mischungFarbe(pitMischungWahl())) < 0) f.push('Reifenfarbe fehlt');
+      }
+      if ($('hud-toast').textContent) f.push('virtuell zusaetzlich HUD-Text: ' + $('hud-toast').textContent);
+      // Lage: rechts, nicht ueber der Bildmitte
+      const r = el().getBoundingClientRect();
+      if (r.left < window.innerWidth / 2) f.push('liegt nicht rechts (' + Math.round(r.left) + ')');
+      if (r.top < 40) f.push('liegt unter der Knopfleiste nicht frei (' + Math.round(r.top) + ')');
+      // kurz: nach gut 2 s wieder weg (die virtuelle Fahrt nicht laenger als noetig vortaeuschen)
+      vfAktiv = merk.aktiv;
+      await warte(PIT_WAHL_MS + 500);
+      if (sichtbar()) f.push('bleibt stehen');
+    } finally {
+      vfAktiv = merk.aktiv;
+      mischungWunsch = merk.wunsch; pitVorwahl.refuel = merk.vorwahl;
+      pitWahlAusblenden();
+      $('hud-toast').textContent = merk.toast;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tank ' + TANK_STUFEN.map((x) => fuelLiters(x) + ' l').join('/') + ', Reifen mit Mischung und Farbe, rechts, nach 2 s weg; echt weiter HUD-Text' };
+  });
+  // v1.8.95 BESTELLT: "Nimm das Experimental label bei challenges raus."
+  stAdd('Challenges v1.8.95: kein Experimentell-/WIP-Kennzeichen an Challenges, Community und Streckenseiten', () => {
+    const f = [];
+    for (const id of ['sub-home-challenges', 'sub-ch-community', 'sub-ch-strecke', 'sub-ch-sk']) {
+      const h = document.querySelector('#' + id + ' h2');
+      if (!h) { f.push(id + ' ohne Ueberschrift'); continue; }
+      if (h.querySelector('.wip-tag')) f.push(id + ': ' + h.querySelector('.wip-tag').textContent);
+    }
+    const alle = [...document.querySelectorAll('#tab-challenges .wip-tag')].filter((w) => /experiment/i.test(w.textContent));
+    if (alle.length) f.push('noch ' + alle.length + 'x experimentell im Challenges-Tab');
+    if (!$('ch-fahrt') || !document.querySelector('#sub-home-challenges h2').contains($('ch-fahrt'))) f.push('Umschalter Echt/Virtuell fehlt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Challenges, Community, Community-Strecke und Streckenzeiten ohne Kennzeichen' };
+  });
+
+  // v1.8.95 BESTELLT: "Entferne die Wände des Raumes und nimm stattdessen nur die prozedural generierte Skybox (im gemalten Stil)."
+  stAdd('Virtuell v1.8.95: Zimmerwaende weg, gemalter Himmel ab Werk (Carrera), altes Zimmer als Schalter, echte Strecken unveraendert', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], m = [], tiles = codeToTrack('SG3R2G3R2').tiles;
+    const merk = {};
+    for (const k of [VF_ZIMMER_STORE, VF_STRECKE_STORE, VF_BODEN_STORE]) { try { merk[k] = localStorage.getItem(k); } catch (e) { merk[k] = null; } }
+    const altFrei = VF.frei, altRaum = VF.himmelRaum;
+    try {
+      localStorage.removeItem(VF_ZIMMER_STORE); localStorage.setItem(VF_STRECKE_STORE, '');
+      if (vfZimmerAn()) f.push('Zimmer ab Werk an');
+      // Ab Werk: Eiche (Holzboden) und Rasen jeweils ohne Waende, Poster, Fensterlicht
+      for (const boden of ['eiche', 'rasen']) {
+        localStorage.setItem(VF_BODEN_STORE, boden);
+        if (!virtuellStarten({ tiles })) { f.push(boden + ': Fahrt startet nicht'); continue; }
+        try {
+          if (!VF.himmelRaum || !vfHimmelStatt()) f.push(boden + ': Himmel nicht aktiv');
+          if (VF.waende) f.push(boden + ': Zimmerwaende trotz Himmel');
+          if (VF.flaeche && VF.flaeche.poster) f.push(boden + ': Poster trotz Himmel');
+          if (VF.flaeche && VF.flaeche.auflage) f.push(boden + ': Fensterlicht trotz Himmel');
+          if (VF.flaeche && VF.flaeche.raum) f.push(boden + ': Ultra-Raum trotz Himmel');
+          const nb = vfNebelF();
+          if (nb.indexOf('1800.0') < 0 || nb.indexOf('0.55') >= 0) f.push(boden + ': Nebel deckt nicht voll: ' + nb);
+          if (vfFern() !== VF_HIMMEL_FERN) f.push(boden + ': ferne Ebene ' + vfFern());
+          // Der Boden endet in der Ferne weit hinter dem voll deckenden Nebel (2000), und der Baumring liegt innerhalb der Ebene
+          if (!(VF_HIMMEL_RING_R < VF_HIMMEL_FERN && VF_HIMMEL_RING_R > 2000)) f.push('Ring ' + VF_HIMMEL_RING_R + ' / Ebene ' + VF_HIMMEL_FERN);
+          const gl = VF.gl;
+          if (gl) {
+            vfHimmelBaeumeMalen(gl, vfPerspektive(1, 1.7, 0.5, vfFern()), [0, 3, 0]);
+            if (!VF.himBaeume || VF.himBaeume.kaputt || !VF.himBaeume.n) f.push(boden + ': Baumring nicht gebaut');
+            if (gl.getError() !== 0) f.push(boden + ': GL-Fehler beim Baumring');
+          }
+          // Flug: keine Waende und keine Decke, nur noch "Ausser Reichweite"
+          VF.flugRaum = null;
+          const K = vfFlugRaum();
+          if (!K || K.zimmer || K.H !== 0) f.push(boden + ': Flugraum noch Zimmer');
+          VF.flugRaum = null;
+        } finally { virtuellBeenden(); }
+        if (VF.himmelRaum) f.push(boden + ': himmelRaum nach dem Ende gesetzt');
+      }
+      // Altes Zimmer: nur mit dem Schalter
+      localStorage.setItem(VF_ZIMMER_STORE, 'an'); localStorage.setItem(VF_BODEN_STORE, 'eiche');
+      if (!vfZimmerAn()) f.push('Schalter an nicht gelesen');
+      if (!virtuellStarten({ tiles })) f.push('Zimmer: Fahrt startet nicht');
+      else {
+        try {
+          if (VF.himmelRaum || vfHimmelStatt()) f.push('Zimmer: Himmel trotz Schalter');
+          if (!VF.waende || !(VF.waende.n > 100)) f.push('Zimmer: keine Waende');
+          if (vfFern() !== 1300 || vfNebelF().indexOf('0.55') < 0) f.push('Zimmer: Sicht/Nebel nicht wie bisher');
+          VF.flugRaum = null;
+          if (!vfFlugRaum().zimmer) f.push('Zimmer: Flugraum ohne Zimmer');
+          VF.flugRaum = null;
+        } finally { virtuellBeenden(); }
+      }
+      // Echte Strecken: Himmel wie bisher, ohne VF.himmelRaum (eigene fern/nebel)
+      VF.himmelRaum = false;
+      VF.frei = await vfFreiLaden('hockenheim');
+      if (!vfHimmelStatt() || vfFern() !== VF.frei.fern || vfNebelF().indexOf('1500.0') < 0) f.push('Hockenheim: Himmel/Sicht veraendert');
+      VF.frei = await vfFreiLaden('zolder');
+      if (!vfHimmelStatt() || vfFern() !== VF.frei.fern) f.push('Zolder: Himmel/Sicht veraendert');
+      // AR und Marker-AR bleiben unveraendert (kein Himmel, Zimmer wie bisher)
+      if (String(virtuellStarten).indexOf('VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn()') < 0) f.push('AR nicht ausgenommen');
+      if (String(vfAnsichtMalen).indexOf('VF.himmelRaum') < 0) f.push('Baumring nicht gezeichnet');
+      m.push('ab Werk Himmel (Eiche, Rasen) ohne Waende/Poster/Fensterlicht, Nebel voll bis 2000, Ebene ' + VF_HIMMEL_FERN + ', Zimmer per Schalter, Hockenheim/Zolder wie bisher');
+    } finally {
+      VF.frei = altFrei; VF.himmelRaum = altRaum; VF.flugRaum = null;
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      for (const k of Object.keys(merk)) { try { if (merk[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, merk[k]); } catch (e) { /* privat */ } }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') };
+  });
+  // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden."
+  stAdd('Virtuell v1.8.95: neben der Bahn ab Werk nicht ausgebremst (Tempo, Gasdeckel, Griff, Kies), bestehende Wahl bleibt', () => {
+    if (typeof vfAbseitsBremseAn !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], merk = localStorage.getItem(VF_ABSEITS_BREMSE_STORE), aktiv0 = VF.aktiv, gel0 = VF.gel;
+    try {
+      // Kein Eintrag (nie geschaltet) = neue Vorgabe; 'aus' bleibt aus; wer 'an' gewaehlt hat, behaelt die Bremse
+      localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+      if (vfAbseitsBremseAn()) f.push('ohne Eintrag bremst es');
+      localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'aus');
+      if (vfAbseitsBremseAn()) f.push('aus bremst');
+      localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+      if (!vfAbseitsBremseAn()) f.push('ausdrueckliches an bremst nicht (Wahl ginge verloren)');
+      // Griff: ohne Schalter voll (auch mit echter Strecke), mit Schalter 0,55 auf der gebauten Bahn
+      VF.gel = null;
+      if (vfAbseitsGriff() !== 0.55) f.push('Griff mit Schalter ' + vfAbseitsGriff());
+      localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+      if (vfAbseitsGriff() !== 1) f.push('Griff ohne Schalter ' + vfAbseitsGriff());
+      // Gasdeckel der echten Fahrphysik greift in der virtuellen Fahrt nur mit dem Schalter, im echten Auto unveraendert
+      VF.aktiv = true;
+      if (!offtrackVirtuellFrei()) f.push('Gasdeckel gilt virtuell ohne Schalter');
+      localStorage.setItem(VF_ABSEITS_BREMSE_STORE, 'an');
+      if (offtrackVirtuellFrei()) f.push('Gasdeckel gilt virtuell nicht trotz Schalter');
+      localStorage.removeItem(VF_ABSEITS_BREMSE_STORE);
+      VF.aktiv = false;
+      if (offtrackVirtuellFrei()) f.push('echtes Auto vom Schalter beeinflusst');
+      // Tempoverlust und Kiesbremse in der Abseits-Schleife und der Gasdeckel der Drift-Physik haengen am Schalter
+      const src = String(vfSpielerSchritt);
+      if (src.indexOf('abBremse') < 0 || !/if \(bel === 1\) \{ if \(abBremse\)/.test(src)) f.push('Kiesbremse nicht am Schalter');
+      if (String(vfDriftTeil).indexOf('VF.abseits && vfAbseitsBremseAn()') < 0) f.push('Gasdeckel der Drift-Physik nicht am Schalter');
+    } finally {
+      VF.aktiv = aktiv0; VF.gel = gel0;
+      if (merk === null) localStorage.removeItem(VF_ABSEITS_BREMSE_STORE); else localStorage.setItem(VF_ABSEITS_BREMSE_STORE, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne Eintrag und bei aus: kein Tempoverlust, Griff 1, kein Gasdeckel; bei an wie bisher (0,55)' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
