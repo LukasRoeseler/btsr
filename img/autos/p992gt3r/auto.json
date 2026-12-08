@@ -717,28 +717,28 @@
   "neutral": "p992gt3r_livree_neutral.jpg",
   "list": [
    {
-    "id": "rot",
-    "name": "Rot / Silber",
-    "tex": "p992gt3r_livree_rot.jpg"
-   },
-   {
-    "id": "blau",
-    "name": "Blau / Silber",
-    "tex": "p992gt3r_livree_blau.jpg",
-    "anbauTex": {
-     "p992gt3r_ext_schwarz.jpg": "p992gt3r_schwarz_blau.jpg",
-     "p992gt3r_ext_radiator.jpg": "p992gt3r_kuehler_blau.jpg"
-    }
-   },
-   {
-    "id": "weiss",
-    "name": "Weiß / Rot",
-    "tex": "p992gt3r_livree_weiss.jpg"
-   },
-   {
     "id": "loewe",
     "name": "Orange / Grau",
-    "tex": "p992gt3r_livree_loewe.jpg"
+    "tex": "p992gt3r_livree_loewe.jpg",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "drache",
+    "name": "Rot / Gold",
+    "tex": "p992gt3r_livree_drache.jpg",
+    "vorschau": "vorschau_drache.webp"
+   },
+   {
+    "id": "gelb",
+    "name": "Gelb / Schwarz",
+    "tex": "p992gt3r_livree_gelb.jpg",
+    "vorschau": "vorschau_gelb.webp"
+   },
+   {
+    "id": "wrs",
+    "name": "Weiß / Rot / Schwarz",
+    "tex": "p992gt3r_livree_wrs.jpg",
+    "vorschau": "vorschau_wrs.webp"
    }
   ]
  },

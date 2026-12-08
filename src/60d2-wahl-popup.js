@@ -134,6 +134,9 @@
     vfGarageNeu();
   }
   function vfAutoPopupFarbBild(autoId, o) {
+    // v1.8.95 BESTELLT: "Dafuer sollten auch die Vorschaubilder angezeigt werden." Autos mit Vorgabe-Lackierung (Mustang,
+    // Porsche) zeigen je Lackierung und fuer Original das Vorschaubild des Autos statt der Textur.
+    if (VF_LIVREE_VORGABE[autoId] && !o.v) return { bildUrl: vfLivreeVorschauUrl(autoId, o.livree) };
     if (o.livree) {
       const L = VF_LIVREEN_TEX[autoId] && VF_LIVREEN_TEX[autoId][o.livree];
       if (L) return { bildStil: 'background:#222 url("' + vfModellPfad(autoId) + L + '") center/cover no-repeat;' };

@@ -661,7 +661,32 @@
    {
     "id": "indigo",
     "name": "Indigo",
-    "tex": "mustanggt3_livree_indigo.jpg"
+    "tex": "mustanggt3_livree_indigo.jpg",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "hellblau",
+    "name": "Hellblau / Weiß",
+    "tex": "mustanggt3_livree_hellblau.jpg",
+    "vorschau": "vorschau_hellblau.webp"
+   },
+   {
+    "id": "gold",
+    "name": "Schwarz / Gold",
+    "tex": "mustanggt3_livree_gold.jpg",
+    "vorschau": "vorschau_gold.webp"
+   },
+   {
+    "id": "bunt",
+    "name": "Weiß / Rot / Blau",
+    "tex": "mustanggt3_livree_bunt.jpg",
+    "vorschau": "vorschau_bunt.webp"
+   },
+   {
+    "id": "gelb",
+    "name": "Gelb / Schwarz",
+    "tex": "mustanggt3_livree_gelb.jpg",
+    "vorschau": "vorschau_gelb.webp"
    }
   ]
  },

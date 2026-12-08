@@ -3354,12 +3354,14 @@
   const VF_LIVREES = {
     cavallo360: [['bee', 'Bee'], ['tsubashi', 'Tsubashi']],
     nsx: [['amami', 'Amami'], ['tribal', 'Tribal']],
-    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung, dazu diese drei.
+    // v1.7.10: Carrera-HYBRID-Look (tools/p992_livree.py): schwarz mit rotem Streifen ist die Grundlackierung (Original).
     // v1.7.97 BESTELLT (Foto Porsche #24): "create this livery for the porsche without brand names" - Orange / Grau.
-    p992gt3r: [['rot', 'Rot / Silber'], ['blau', 'Blau / Silber'], ['weiss', 'Weiß / Rot'], ['loewe', 'Orange / Grau']],
-    // v1.7.95 BESTELLT (Foto Mustang GT3 #64): "Also build this livery" - indigo mit hellblauer Schraffur und weissem Heck
-    // (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
-    mustanggt3: [['indigo', 'Indigo']],
+    // v1.8.95 BESTELLT (Fotos): "Replace the liveries of the ford and porsche cars with these." Rot / Silber, Blau / Silber
+    // und Weiss / Rot sind ersetzt durch Rot / Gold (Drache), Gelb / Schwarz und Weiss / Rot / Schwarz.
+    p992gt3r: [['loewe', 'Orange / Grau'], ['drache', 'Rot / Gold'], ['gelb', 'Gelb / Schwarz'], ['wrs', 'Weiß / Rot / Schwarz']],
+    // v1.7.95 BESTELLT: "Also build this livery" - Indigo (tools/mustang_livree.py, ohne Nummern und Schriftzuege).
+    // v1.8.95 BESTELLT (Fotos #55, #88, #64, #44): dazu Hellblau / Weiss, Schwarz / Gold, Weiss / Rot / Blau, Gelb / Schwarz.
+    mustanggt3: [['indigo', 'Indigo'], ['hellblau', 'Hellblau / Weiß'], ['gold', 'Schwarz / Gold'], ['bunt', 'Weiß / Rot / Blau'], ['gelb', 'Gelb / Schwarz']],
     // v1.7.115 BESTELLT: "Add the F1 car" - eigene Lackierungen ohne Marken und Logos (tools/f1_auto.py), Original nachtblau.
     formel26: [['papaya', 'Papaya / Blau'], ['rosso', 'Rot / Weiß'], ['silber', 'Silber / Türkis']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
@@ -3369,24 +3371,52 @@
                ['march', 'March'], ['march2', 'March 2'], ['taiyaki', 'Taiyaki'], ['tsubashi', 'Tsubashi'],
                ['tsubashi2', 'Tsubashi 2'], ['uguu', 'Uguu'], ['yuyuko', 'Yuyuko']],
   };
+  // v1.8.95 BESTELLT: "Indigo sollte der Default beim mustang sein. Orange/grau sollte der Default beim Porsche sein. Dafuer
+  // sollten auch die Vorschaubilder angezeigt werden." Die Vorgabe gilt, solange fuer das Auto nichts gewaehlt ist (auch
+  // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
+  // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe' };
+  // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
+  // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
+  const VF_LIVREE_STATT_FARBE = {
+    mustanggt3: { indigo: 'violett', hellblau: 'blau', gold: 'schwarz', bunt: 'weiss', gelb: 'gelb' },
+    p992gt3r: { loewe: 'orange', drache: 'rot', gelb: 'gelb', wrs: 'weiss' },
+  };
+  // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
+  function vfLackFarbenFuer(auto) {
+    const weg = Object.values(VF_LIVREE_STATT_FARBE[auto] || {});
+    return VF_LACK_FARBEN.filter((f) => f.v && weg.indexOf(f.id) < 0);
+  }
   // Selected livery id for a car ('' if none). Stored as "<car>:<id>" so switching cars resets it.
+  // v1.8.95: "<car>:" = fuer dieses Auto ausdruecklich keine Lackierung (Original oder eine Lackfarbe). Steht im Speicher
+  // ein anderes Auto (oder nichts), gilt die Vorgabe; eine nicht mehr vorhandene Lackierung (Porsche rot/blau/weiss) faellt
+  // ebenfalls auf die Vorgabe. Fuer das eigene Auto mit einer alten Lackfarbe (vor v1.8.95 gespeichert) bleibt die Farbe;
+  // ist diese Farbe bei dem Auto durch eine Lackierung ersetzt (VF_LIVREE_STATT_FARBE), gilt diese Lackierung, damit Bild
+  // und Auswahl in der Garage zusammenpassen.
   function vfLivree(auto) {
     auto = auto || vfAutoWahl();
     const l = VF_LIVREES[auto];
     if (!l) return '';
+    const vorgabe = VF_LIVREE_VORGABE[auto] || '';
+    const stattLack = () => {
+      if (!vorgabe || auto !== vfAutoWahl() || !vfLack()) return '';
+      const st = VF_LIVREE_STATT_FARBE[auto] || {}, c = vfLackId(vfLack());
+      return Object.keys(st).find((k) => st[k] === c) || '';
+    };
     try {
       const v = localStorage.getItem(VF_LIVREE_STORE) || '';
-      if (!v.startsWith(auto + ':')) return '';
+      if (!v.startsWith(auto + ':')) return (vorgabe && auto === vfAutoWahl() && vfLack()) ? stattLack() : vorgabe;
       const id = v.slice(auto.length + 1);
-      return l.some(([x]) => x === id) ? id : '';
-    } catch (e) { return ''; }
+      if (!id) return stattLack();
+      return l.some(([x]) => x === id) ? id : vorgabe;
+    } catch (e) { return vorgabe; }
   }
-  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, id ? vfAutoWahl() + ':' + id : ''); } catch (e) { /* egal */ } }
+  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, vfAutoWahl() + ':' + (id || '')); } catch (e) { /* egal */ } }
   // v1.6.85 (Issue #17): die Auswahl in der Zeile "Lackfarbe" ist Original, dann die Lackfarben und
   // (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich gegenseitig aus
   // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
   function vfLackOptionen(auto) {
-    const farbListe = VF_LACK_FARBEN.filter((f) => f.v);
+    const farbListe = vfLackFarbenFuer(auto);   // v1.8.95: ohne die durch Lackierungen ersetzten Farben
     const livreeListe = VF_LIVREES[auto] || [];
     return [
       { v: '', livree: '', n: 'Original' },
@@ -3397,12 +3427,12 @@
   // Der Index der aktuellen Wahl (Farbe oder Lackierung) in vfLackOptionen(auto).
   function vfLackIndex(auto) {
     const livAkt = vfLivree(auto);
-    const nFarben = VF_LACK_FARBEN.filter((f) => f.v).length;
+    const nFarben = vfLackFarbenFuer(auto).length;
     if (livAkt) {
       const li = (VF_LIVREES[auto] || []).findIndex(([id]) => id === livAkt);
       return 1 + nFarben + (li >= 0 ? li : 0);
     }
-    const ci = VF_LACK_FARBEN.filter((f) => f.v).findIndex((f) => f.v === vfLack());
+    const ci = vfLackFarbenFuer(auto).findIndex((f) => f.v === vfLack());
     return ci >= 0 ? 1 + ci : 0;
   }
   // Die Farbe der Karosserie: Der Shader faerbt sie um (Helligkeit des Texels mal Lackfarbe, uniform lack = 1), statt zu
@@ -10863,7 +10893,14 @@
   // (tools/heli_vorschau.py), die Autos wie bisher aus tools/vorschau_bilder.py.
   // v1.8.78 (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"): die Autos als WebP
   // (tools/bilder_klein.py, tools/vorschau_bilder.py), ein Zehntel der PNG-Groesse; der Hubschrauber bleibt PNG.
-  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfModellPfad(id) + 'vorschau.webp'; }
+  function vfVorschauUrl(id) { return id === VF_HELIKOPTER ? 'img/vf/vorschau.png' : vfLivreeVorschauUrl(id, vfLivree(id)); }
+  // v1.8.95: das Vorschaubild eines Autos in einer Lackierung ('' = Grundlackierung). Nur Autos mit Vorgabe-Lackierung
+  // haben Bilder je Lackierung; sonst immer vorschau.webp.
+  function vfLivreeVorschauUrl(id, livree) {
+    const p = vfModellPfad(id), vg = VF_LIVREE_VORGABE[id];
+    if (!vg || livree === vg) return p + 'vorschau.webp';
+    return p + 'vorschau_' + (livree || 'original') + '.webp';
+  }
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
     if (!host || !vor) return;
@@ -11019,10 +11056,12 @@
       const zeile = garWertZeile(t('Lackfarbe'), t(optListe[ji].n), () => lackWahl(-1), () => lackWahl(1));
       zeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
       // Palette: nur die Lackfarben; ist eine Lackierung gewaehlt, ist kein Punkt aktiv.
-      const jl = vfLivree() ? -1 : Math.max(0, VF_LACK_FARBEN.findIndex((f) => f.v === vfLack()));
+      // v1.8.95: ohne die Farben, die bei diesem Auto eine Lackierung ersetzt (vfLackFarbenFuer).
+      const paletteFarben = [VF_LACK_FARBEN[0]].concat(vfLackFarbenFuer(autos[ja].v));
+      const jl = vfLivree() ? -1 : Math.max(0, paletteFarben.findIndex((f) => f.v === vfLack()));
       const palette = document.createElement('span');
       palette.className = 'vf-lack-palette';
-      VF_LACK_FARBEN.forEach((f, i) => {
+      paletteFarben.forEach((f, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'vf-lack' + (i === jl ? ' aktiv' : '');

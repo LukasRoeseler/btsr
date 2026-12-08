@@ -14975,11 +14975,11 @@
     } finally { VF.P = merkP; if (merk === null) localStorage.removeItem(VF_LENKKURVE_STORE); else localStorage.setItem(VF_LENKKURVE_STORE, merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Totzone 2,5 Grad, Sanft: 30 % Ausschlag -> wenig Einschlag, voller Ausschlag = voller Einschlag, fuer alle Eingaben' };
   });
-  stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund, rot, blau, weiss mit rotem Dach)', async () => {
+  stAdd('Virtuell v1.7.10: Porsche 992 Lackierungen (schwarz Grund; seit v1.8.95 Orange / Grau, Rot / Gold, Gelb / Schwarz, Weiss / Rot / Schwarz)', async () => {
     const f = [];
     const reg = (VF_LIVREES.p992gt3r || []).map(([id]) => id).join(',');
-    // v1.7.97: dazu Orange / Grau (loewe).
-    if (reg.indexOf('rot,blau,weiss') !== 0) f.push('Register: ' + reg);
+    // v1.7.97: dazu Orange / Grau (loewe). v1.8.95: rot, blau, weiss ersetzt durch drache, gelb, wrs.
+    if (reg !== 'loewe,drache,gelb,wrs') f.push('Register: ' + reg);
     let j = null;
     try { j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
     if (j) {
@@ -14995,10 +14995,90 @@
         try { const r = await fetch('img/autos/p992gt3r/' + x.tex, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(x.tex + ' ' + r.status); } catch (e) { f.push(x.tex + ' fehlt'); }
       }
     }
-    for (const n of ['Rot / Silber', 'Blau / Silber', 'Weiß / Rot']) {
+    for (const n of ['Orange / Grau', 'Rot / Gold', 'Gelb / Schwarz', 'Weiß / Rot / Schwarz']) {
       if (!I18N_EN[n] || !I18N_ES[n]) f.push('Uebersetzung fehlt: ' + n);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'drei Lackierungen registriert, Texturen da, uebersetzt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vier Lackierungen registriert, Texturen da, uebersetzt' };
+  });
+  // v1.8.95 BESTELLT: "Replace the liveries of the ford and porsche cars with these. ... for each livery, you can replace a
+  // solid color." / "Indigo sollte der Default beim mustang sein. Orange/grau sollte der Default beim Porsche sein. Dafuer
+  // sollten auch die Vorschaubilder angezeigt werden."
+  stAdd('Virtuell v1.8.95: Mustang- und Porsche-Lackierungen nach Fotos, Vorgabe Indigo / Orange-Grau, alte ids fallen auf die Vorgabe, Vorschaubilder', async () => {
+    const f = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
+    const merk = { auto: lies(VF_AUTO_STORE), lack: lies(VF_LACK_STORE), livree: lies(VF_LIVREE_STORE) };
+    const SOLL = {
+      mustanggt3: { ids: 'indigo,hellblau,gold,bunt,gelb', vorgabe: 'indigo', namen: ['Indigo', 'Hellblau / Weiß', 'Schwarz / Gold', 'Weiß / Rot / Blau', 'Gelb / Schwarz'] },
+      p992gt3r: { ids: 'loewe,drache,gelb,wrs', vorgabe: 'loewe', namen: ['Orange / Grau', 'Rot / Gold', 'Gelb / Schwarz', 'Weiß / Rot / Schwarz'] },
+    };
+    try {
+      for (const auto of Object.keys(SOLL)) {
+        const S = SOLL[auto], reg = VF_LIVREES[auto] || [];
+        // 1. Liste und Namen (uebersetzt, ausser Indigo).
+        if (reg.map(([id]) => id).join(',') !== S.ids) f.push(auto + ' Register ' + reg.map(([id]) => id).join(','));
+        if (reg.map(([, n]) => n).join('|') !== S.namen.join('|')) f.push(auto + ' Namen ' + reg.map(([, n]) => n).join('|'));
+        for (const n of S.namen) if (n !== 'Indigo' && (!I18N_EN[n] || !I18N_ES[n])) f.push('Uebersetzung fehlt: ' + n);
+        if (VF_LIVREE_VORGABE[auto] !== S.vorgabe) f.push(auto + ' Vorgabe ' + VF_LIVREE_VORGABE[auto]);
+        // 2. auto.json: gleiche Liste, Texturen und Vorschaubilder da, nicht groesser als die alten Texturen.
+        const O = VF_MODELL_PFADE[auto];
+        const j = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
+        const liste = (j.livree || {}).list || [];
+        if (liste.map((x) => x.id).join(',') !== S.ids) f.push(auto + ' auto.json ' + liste.map((x) => x.id).join(','));
+        const dateien = [];
+        for (const x of liste) {
+          dateien.push([x.tex, 136 * 1024]);
+          dateien.push([vfLivreeVorschauUrl(auto, x.id).slice(O.length), 40 * 1024]);
+          if (x.vorschau !== vfLivreeVorschauUrl(auto, x.id).slice(O.length)) f.push(auto + ' ' + x.id + ' vorschau ' + x.vorschau);
+        }
+        dateien.push(['vorschau_original.webp', 40 * 1024]);
+        if (vfLivreeVorschauUrl(auto, S.vorgabe) !== O + 'vorschau.webp') f.push(auto + ' Vorgabe nicht vorschau.webp');
+        for (const [d, max] of dateien) {
+          const r = await fetch(O + d, { cache: 'no-store' });
+          if (!r.ok) { f.push(d + ' ' + r.status); continue; }
+          const n = (await r.arrayBuffer()).byteLength;
+          if (n > max) f.push(d + ' ' + Math.round(n / 1024) + ' KB');
+        }
+        // 3. Jede Lackierung ersetzt eine Lackfarbe; Original bleibt waehlbar.
+        const statt = VF_LIVREE_STATT_FARBE[auto] || {};
+        if (Object.keys(statt).sort().join() !== S.ids.split(',').sort().join()) f.push(auto + ' statt ' + JSON.stringify(statt));
+        const opt = vfLackOptionen(auto);
+        if (opt[0].livree !== '' || opt[0].v !== '') f.push(auto + ' ohne Original');
+        if (opt.some((o) => o.v && Object.values(statt).indexOf(vfLackId(o.v)) >= 0)) f.push(auto + ': ersetzte Farbe noch waehlbar');
+        if (opt.filter((o) => o.livree).length !== reg.length) f.push(auto + ' Lackierungen in der Auswahl');
+        // 4. Vorgabe und Rueckfall.
+        setz(VF_AUTO_STORE, 'v5r'); vfLackSetzen(''); setz(VF_LIVREE_STORE, '');
+        if (vfLivree(auto) !== S.vorgabe) f.push(auto + ' ohne Wahl: ' + vfLivree(auto));
+        if (vfVorschauUrl(auto) !== O + 'vorschau.webp') f.push(auto + ' Kachel ' + vfVorschauUrl(auto));
+        setz(VF_AUTO_STORE, auto);
+        setz(VF_LIVREE_STORE, 'cavallo360:bee');
+        if (vfLivree(auto) !== S.vorgabe) f.push(auto + ' anderes Auto gespeichert: ' + vfLivree(auto));
+        for (const alt of ['rot', 'blau', 'weiss']) {
+          setz(VF_LIVREE_STORE, auto + ':' + alt);
+          if (vfLivree(auto) !== S.vorgabe) f.push(auto + ':' + alt + ' -> ' + vfLivree(auto));
+        }
+        setz(VF_LIVREE_STORE, auto + ':');
+        if (vfLivree(auto) !== '' || vfLackIndex(auto) !== 0) f.push(auto + ' Original nicht waehlbar');
+        if (vfVorschauUrl(auto) !== O + 'vorschau_original.webp') f.push(auto + ' Original-Bild ' + vfVorschauUrl(auto));
+        const zweite = reg[1][0];
+        vfLivreeSetzen(zweite);
+        if (vfLivree(auto) !== zweite || vfVorschauUrl(auto) !== O + 'vorschau_' + zweite + '.webp') f.push(auto + ' Wahl ' + zweite + ' -> ' + vfLivree(auto));
+        // Alte Lackfarbe, die jetzt eine Lackierung ist: diese Lackierung; eine andere Farbe bleibt Farbe.
+        const [lid, fid] = Object.entries(statt)[1];
+        setz(VF_LIVREE_STORE, ''); vfLackSetzen(VF_LACK_FARBEN.find((x) => x.id === fid).v);
+        if (vfLivree(auto) !== lid) f.push(auto + ' alte Farbe ' + fid + ' -> ' + vfLivree(auto));
+        vfLackSetzen(VF_LACK_FARBEN.find((x) => x.id === 'gruen').v);
+        if (vfLivree(auto) !== '' || vfLackIndex(auto) <= 0) f.push(auto + ' Gruen -> ' + vfLivree(auto) + ' / ' + vfLackIndex(auto));
+        // 5. Farbraster der Auswahl: Bild des Autos je Lackierung und fuer Original.
+        const bild = vfAutoPopupFarbBild(auto, { v: '', livree: S.vorgabe });
+        if (!bild || bild.bildUrl !== O + 'vorschau.webp') f.push(auto + ' Raster ' + JSON.stringify(bild));
+      }
+      // Andere Autos: unveraendert (keine Vorgabe, ein Vorschaubild).
+      setz(VF_AUTO_STORE, 'v5r'); vfLackSetzen(''); setz(VF_LIVREE_STORE, '');
+      if (vfLivree('cavallo360') !== '' || vfVorschauUrl('cavallo360') !== VF_MODELL_PFADE.cavallo360 + 'vorschau.webp') f.push('cavallo360 veraendert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { setz(VF_AUTO_STORE, merk.auto); setz(VF_LACK_STORE, merk.lack); setz(VF_LIVREE_STORE, merk.livree); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mustang 5, Porsche 4 Lackierungen, Vorgabe Indigo / Orange-Grau, rot/blau/weiss -> Vorgabe, Original waehlbar, Bilder da' };
   });
   stAdd('Grafik v1.7.26: Ultra-Zusaetze - Shader, Kies aussen, Ideallinie innen, Funken, Dreck, Radunschaerfe, Spiegelung, Tiefenunschaerfe', () => {
     const f = [];
@@ -17307,59 +17387,24 @@
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 
-  stAdd('Virtuell v1.7.128: Porsche Blau / Silber mit einem Streifen, Auslass und Fluegelhalter blau', async () => {
+  // v1.8.95: Blau / Silber (mit blauen Anbauteilen) ist durch die neuen Lackierungen ersetzt (BESTELLT: "Replace the
+  // liveries of the ford and porsche cars with these."). Geprueft wird nur noch der Tausch der Anbauteile je Lackierung.
+  stAdd('Virtuell v1.7.128: Porsche-Anbauteile je Lackierung (Tausch je Basis-Textur; Blau / Silber seit v1.8.95 ersetzt)', async () => {
     const f = [], O = 'img/autos/p992gt3r/';
     try {
       const meta = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
-      const bin = await (await fetch(O + 'auto.bin', { cache: 'no-store' })).arrayBuffer();
-      const E = new Float32Array(bin, 0, meta.ecken * 8), I = new Uint16Array(bin, meta.indexAb, meta.indizes);
-      const li = ((meta.livree || {}).list || []).find((x) => x.id === 'blau');
-      if (!li) throw new Error('Lackierung blau fehlt');
-      const at = li.anbauTex || {};
-      const bild = (datei) => new Promise((ok, nein) => {
-        const im = new Image();
-        im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: im.width, h: im.height, d: g.getImageData(0, 0, im.width, im.height).data }); };
-        im.onerror = () => nein(new Error(datei + ' laedt nicht'));
-        im.src = O + datei + '?st=' + Date.now();
-      });
-      // Farbe je Dreieck an seinem UV-Mittelpunkt (v wiederholt sich; Zeile 0 = v 0).
-      const proben = (teil, B, wo) => {
-        const a = [];
-        for (const T of meta.teile.filter((t) => t.name === teil)) for (let k = T.index0; k < T.index0 + T.indizes; k += 3) {
-          let x = 0, y = 0, z = 0, u = 0, v = 0;
-          for (let j = 0; j < 3; j++) { const o = (I[k + j] + T.ecke0) * 8; x += E[o] / 3; y += E[o + 1] / 3; z += E[o + 2] / 3; u += E[o + 6] / 3; v += E[o + 7] / 3; }
-          if (!wo(Math.abs(x), y, z)) continue;
-          const px = Math.min(B.w - 1, Math.max(0, Math.floor((u - Math.floor(u)) * B.w))), py = Math.min(B.h - 1, Math.max(0, Math.floor((v - Math.floor(v)) * B.h)));
-          const q = (py * B.w + px) * 4; a.push([B.d[q], B.d[q + 1], B.d[q + 2]]);
-        }
-        return a;
-      };
-      const anteil = (a, fn) => (a.length ? a.filter((c) => fn(c[0], c[1], c[2])).length / a.length : -1);
-      const blau = (r, g, b) => b > 150 && b - r > 100, dunkel = (r, g, b) => Math.max(r, g, b) < 70;
-      // 1. Ein Streifen: mittig dunkel, daneben (wo frueher die zwei Streifen lagen) silber.
-      const L = await bild(li.tex);
-      const dach = (lo, hi) => proben('EXT_Carpaint_Inst', L, (ax, y, z) => y > 1.12 && z > -0.4 && z < 0.4 && ax >= lo && ax < hi);
-      const mitte = anteil(dach(0, 0.035), dunkel), neben = anteil(dach(0.06, 0.09), dunkel);
-      if (!(mitte > 0.6 && neben >= 0 && neben < 0.1)) f.push('Streifen: Mitte ' + mitte.toFixed(2) + ', daneben ' + neben.toFixed(2) + ' dunkel');
-      // 2. Anbauteile in der Wagenfarbe.
-      if (!at['p992gt3r_ext_schwarz.jpg'] || !at['p992gt3r_ext_radiator.jpg']) throw new Error('anbauTex ' + JSON.stringify(at));
-      const S = await bild(at['p992gt3r_ext_schwarz.jpg']), K = await bild(at['p992gt3r_ext_radiator.jpg']);
-      const halter = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax > 0.42 && ax < 0.48 && z < -1.7 && y > 0.9), blau);
-      const fluegel = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax < 0.3 && z < -1.9 && y > 1.1), blau);
-      const auslass = anteil(proben('EXT_Carpaint_Schwarz', S, (ax, y, z) => ax < 0.3 && z > 1.58 && z < 1.76 && y > 0.3 && y < 0.6), blau);
-      const kuehler = anteil(proben('EXT_RADIATOR', K, (ax, y, z) => ax < 0.36 && z > 1.45), blau);
-      const kuehlerRest = anteil(proben('EXT_RADIATOR', K, (ax, y, z) => z < 1.0), blau);
-      if (!(halter > 0.8)) f.push('Fluegelhalter ' + halter.toFixed(2) + ' blau');
-      if (!(fluegel >= 0 && fluegel < 0.05)) f.push('Fluegel ' + fluegel.toFixed(2) + ' blau');
-      if (!(auslass > 0.7)) f.push('Auslass ' + auslass.toFixed(2) + ' blau');
-      if (!(kuehler > 0.9) || !(kuehlerRest >= 0 && kuehlerRest < 0.05)) f.push('Kuehler: Auslass ' + kuehler.toFixed(2) + ', sonst ' + kuehlerRest.toFixed(2) + ' blau');
-      // 3. Nur volle Fassung (die leichte hat ueberlappende UV-Flaechen) und Tausch je Basis-Textur.
+      const liste = (meta.livree || {}).list || [];
+      if (liste.some((x) => x.id === 'blau')) f.push('Blau / Silber noch da');
+      // Jede eingetragene Anbau-Textur muss es geben.
+      for (const x of liste) for (const d of Object.values(x.anbauTex || {})) {
+        const r = await fetch(O + d, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push(x.id + ': ' + d + ' ' + r.status);
+      }
       const lad = String(vfModellBauen);
       if (lad.indexOf('!daten.meta.perfFassung') < 0 || String(vfModellDaten).indexOf('perfFassung: true') < 0) f.push('Anbau-Texturen nicht auf die volle Fassung beschraenkt');
       if (String(vfModellZeichnen).indexOf("M.livreeTex[livreeId + ':' + t.tex]") < 0) f.push('kein Tausch je Basis-Textur');
-      if (!f.length) f.mass = 'Dach Mitte ' + mitte.toFixed(2) + ' / daneben ' + neben.toFixed(2) + ' dunkel; blau: Halter ' + halter.toFixed(2) + ', Auslass ' + auslass.toFixed(2) + ', Kuehler ' + kuehler.toFixed(2) + ', Fluegel ' + fluegel.toFixed(2);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : f.mass };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tausch je Basis-Textur da, keine fehlenden Anbau-Texturen' };
   });
 
   stAdd('Virtuell v1.7.124: Kunststoff-Bahn dunkler, Spiegelungen matter und unscharf (Ultra)', () => {

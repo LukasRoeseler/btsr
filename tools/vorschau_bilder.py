@@ -507,11 +507,26 @@ def main():
     for p in pfade:
         name = os.path.basename(p)
         meta, verts, daten, textur = lade(p)
-        img = auf_hintergrund(zeichne(meta, verts, daten, textur))
-        # v1.8.78: WebP statt PNG (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"),
-        # vfVorschauUrl in src/60d-virtuell.js laedt vorschau.webp. Der Hubschrauber (heli) bleibt PNG.
-        ziel = os.path.join(p, "vorschau.webp")
-        img.convert("RGB").save(ziel, "WEBP", quality=85, method=6)
+        # v1.8.95 BESTELLT: "Indigo sollte der Default beim mustang sein. Orange/grau sollte der Default beim Porsche sein.
+        # Dafuer sollten auch die Vorschaubilder angezeigt werden." Hat eine Lackierung in auto.json ein Feld "vorschau",
+        # wird das Auto je Lackierung gezeichnet (vorschau.webp = die Vorgabe, vorschau_<id>.webp die anderen) und dazu
+        # die Grundlackierung als vorschau_original.webp (vfLivreeVorschauUrl in src/60d-virtuell.js).
+        liv = meta.get("livree") or {}
+        bilder = [(l["vorschau"], l["tex"]) for l in liv.get("list", []) if l.get("vorschau")]
+        if bilder:
+            bilder.append(("vorschau_original.webp", None))
+        else:
+            bilder = [("vorschau.webp", None)]
+        for datei, tex in bilder:
+            tx = dict(textur)
+            if tex:
+                tx[liv["paint"]] = np.asarray(Image.open(os.path.join(p, tex)).convert("RGBA"))
+            img = auf_hintergrund(zeichne(meta, verts, daten, tx))
+            # v1.8.78: WebP statt PNG (BESTELLT: "the new app is over 100mb big ... Should be less than 50 mb ideally"),
+            # vfVorschauUrl in src/60d-virtuell.js laedt vorschau.webp. Der Hubschrauber (heli) bleibt PNG.
+            ziel = os.path.join(p, datei)
+            img.convert("RGB").save(ziel, "WEBP", quality=85, method=6)
+            print("  ->", ziel)
         alt = os.path.join(p, "vorschau.png")
         if os.path.exists(alt):
             os.remove(alt)
