@@ -12768,7 +12768,16 @@
 <div class="opt-head">Ton</div>
       <div class="opt-row"><div class="opt-label">Motorsound</div><label class="tgl"><input type="checkbox" id="sound-enable" checked><span></span></label></div>
       <!-- v1.8.13 BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom' where I can choose the sound myself." -->
-      <div class="opt-row"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
+      <!-- v1.8.105 BESTELLT: "Blende die Sound-Spalte aus, aber erlaube Sound-Einstellungen im T&ouml;ne-Men&uuml; (dort will ich
+           die anderen T&ouml;ne ausw&auml;hlen k&ouml;nnen und im Engine-Sim dann auch Konfigurationen speichern, die dann in der
+           Auswahl vorkommen unter dem von mir ausgesuchten Namen)". Die Wahl Nach Fahrzeug / Eigene (#sound-modus) bleibt
+           als Datenhaltung, sichtbar ist jetzt #echt-motorton (98q-echt-ton.js fuellt die Liste). -->
+      <!-- v1.8.105 BESTELLT: "Motorton be a separate choice per car": eine Zeile je Fahrzeugmodell (98q-echt-ton.js baut
+           die Zeilen in #echt-motorton-liste); gespeichert als { Modell: Wahl } in omegasim-echt-motorton. -->
+      <div class="opt-row" id="echt-motorton-zeile"><div class="opt-label">Motorton <span class="wip-tag">WIP</span>
+          <small>Beim echten Fahren, f&uuml;r jedes Auto einzeln: &bdquo;Passend zum Auto&ldquo; nimmt den Motor und das Getriebe, die zum Modell geh&ouml;ren, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast. Oder du w&auml;hlst f&uuml;r dieses Modell einen anderen Motor oder einen in der Motorwerkstatt gespeicherten; er klingt bei jedem Spieler, der ein Auto dieses Modells f&auml;hrt, und das Getriebe bleibt dann, wie es ist.</small></div></div>
+      <div id="echt-motorton-liste"></div>
+      <div class="opt-row" hidden style="display:none"><div class="opt-label">Motorsound und Getriebe <span class="wip-tag">WIP</span>
           <small>&bdquo;Nach Fahrzeug&ldquo;: Beim echten Fahren folgen Motorklang und Getriebe dem Modell, das du in der Garage (Marke / Modell) f&uuml;r das Auto gew&auml;hlt hast, wie beim virtuellen Fahren. &bdquo;Eigene&ldquo;: du w&auml;hlst Klang und Getriebe frei. Wer einen Klang von Hand w&auml;hlt, steht automatisch auf Eigene.</small></div>
         <select id="sound-modus" data-preset-skip><option value="modell" selected>Nach Fahrzeug</option><option value="eigene">Eigene</option></select></div>
       <div class="opt-row"><div class="opt-label">NPC-Motorsound
@@ -13128,13 +13137,19 @@
       <h3 style="margin:16px 0 6px 0; font-size:13px">Speichern und austauschen</h3>
       <div class="row" style="gap:8px; flex-wrap:wrap">
         <input type="text" id="mw-name" placeholder="Name" maxlength="28" style="width:150px">
-        <button id="mw-save">Ablegen</button>
+        <!-- v1.8.105 BESTELLT: "im Engine-Sim dann auch Konfigurationen speichern, die dann in der Auswahl
+             vorkommen unter dem von mir ausgesuchten Namen": Speichern unter dem Namen im Feld, Umbenennen;
+             gespeicherte Motoren stehen in Optionen > Ton > Motorton. -->
+        <button id="mw-save">Speichern unter &hellip;</button>
         <select id="mw-slots"><option value="">-- abgelegte Motoren --</option></select>
         <button id="mw-load-slot">Laden</button>
+        <button id="mw-rename">Umbenennen <span class="wip-tag">WIP</span></button>
         <button id="mw-del-slot">L&ouml;schen</button>
       </div>
       <p class="muted" style="font-size:11.5px; margin:8px 0 4px 0">
-        Ablegen speichert im Browser, bleibt also auf diesem Ger&auml;t. Zum Weitergeben der
+        Speichern legt den Motor unter dem Namen im Feld im Browser ab, er bleibt also auf diesem Ger&auml;t
+        und ist in der Sicherung enthalten. Gespeicherte Motoren lassen sich unter Optionen &gt; Ton &gt; Motorton
+        f&uuml;rs echte Fahren w&auml;hlen. Zum Weitergeben der
         Text unten, kopieren, verschicken, einf&uuml;gen, <b>&Uuml;bernehmen</b>.
       </p>
       <textarea id="mw-json" spellcheck="false"></textarea>
