@@ -7675,6 +7675,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, h&#246;chstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, f&#228;hrt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).</li>
         <li>ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.</li>
         <li>Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. &#220;ber jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (h&#246;chstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Gr&#246;&#223;e passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.</li>
         <li>Automatikgetriebe (echt und virtuell, auch Drift): Beim Bremsen schaltet die Automatik jetzt rechtzeitig herunter (die Drehzahl bleibt beim Anbremsen etwa zwischen 4700 und 7500 U/min statt bis 4200 abzufallen), und wer danach Gas gibt, ist im passenden Gang. Unter viel Gas schaltet sie bei niedriger Drehzahl herunter (Kickdown). Ausrollen und Teilgas bleiben wie bisher. ManyLaps Big Five: Das Auto schaltet trotz Tempogrenze in h&#246;here G&#228;nge.</li>
@@ -18906,11 +18907,12 @@
     "NPC-Stärke": "NPC strength",
     "Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.": "Easy: as before. Medium: about 12 % faster. Dynamic: adapts to you (rubber banding): if you are far ahead they catch up, if they lead they slow down.",
     "Drivatar": "Drivatar",
-    "Drivatar aktiv: Faktor {f} %": "Drivatar active: factor {f} %",
+    "Drivatar aktiv: Ziel {z}, gefahren {a}": "Drivatar active: target {z}, driven {a}",
+    "Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}": "Drivatar at the limit: target {z}, this car manages about {a} here",
     "Drivatar lernt: {k} von {n} Teilen gemessen": "Drivatar learning: {k} of {n} pieces measured",
     "Drivatare werden geladen …": "Loading drivatars …",
     "Erst unter Optionen > Online eine Adresse eintragen": "First enter an address under Options > Online",
-    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und wird dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war. Gilt auch ohne „Menschliche KI“, in denselben Grenzen (85 bis 104 %).": "Drives in the rhythm of a real person: from their fastest lap (times per track piece). The NPC measures its own piece times and gets faster where the person was relatively faster and slower where they were careful. Works without “Human-like AI” too, within the same limits (85 to 104 %).",
+    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.": "Drives in the rhythm of a real person: from their fastest lap (times per track piece). The NPC measures its own piece times and adjusts its speed on each piece until it drives their times, at most as fast as the car can safely go (like MAX). Works without “Human-like AI” too.",
     "Keine neuen Drivatare für diese Strecke": "No new drivatars for this track",
     "Online-Drivatare laden": "Load online drivatars",
     "Unbekannt": "Unknown",
@@ -19124,6 +19126,7 @@
     "Automatikgetriebe (echt und virtuell, auch Drift): Beim Bremsen schaltet die Automatik jetzt rechtzeitig herunter (die Drehzahl bleibt beim Anbremsen etwa zwischen 4700 und 7500 U/min statt bis 4200 abzufallen), und wer danach Gas gibt, ist im passenden Gang. Unter viel Gas schaltet sie bei niedriger Drehzahl herunter (Kickdown). Ausrollen und Teilgas bleiben wie bisher. ManyLaps Big Five: Das Auto schaltet trotz Tempogrenze in höhere Gänge.": "Automatic gearbox (real and virtual, drift too): when braking, the automatic now downshifts in time (revs stay between about 4700 and 7500 rpm under braking instead of dropping to 4200), so you are in the right gear when you get back on the throttle. With a lot of throttle at low revs it shifts down (kickdown). Coasting and part throttle are unchanged. ManyLaps Big Five: the car shifts into higher gears despite the speed limit.",
     "Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. Über jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (höchstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Größe passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.": "Virtual multiplayer (WIP): in virtual driving the other players (Wi-Fi and Internet Multiplayer) are no longer see-through cars; they now drive as solid cars with lights and shadows like the NPCs, in their own car and livery. Above each car floats a semi-transparent name tag with the player's name (up to 16 characters), always facing the camera, in every camera and in split screen; its size follows the distance, and it is hidden when very far away or behind the camera. As before there are no collisions, they are not NPCs and they do not affect your results.",
     "ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.": "ManyLaps 0.6.0: English only (no language switch, also not in the OmegaSim menus). Big Five is now the first study in the portal. Big Five study: the practice run uses only gates 1, 5, 3, the gate rows are closer together (110 instead of 150 units, still about 3.5 seconds to read and steer at 60 km/h), each statement is shown as one complete sentence and is never cut off (also on small phones), soft gates without hard edges, a big green finish gate at the end, and the car display (speed, gear, revs) is hidden. The loading animation is now a spinning wheel rim instead of the track piece.",
+    "Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, höchstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, fährt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).": "Drivatars: NPCs now drive their drivatar's lap time. Real NPCs adjust their speed per track piece to the person's times (within about 3 % after one learning lap), also faster than their level, at most up to MAX speed. If the car cannot make the time, it drives at its limit and the AI window says so. Virtual NPCs with a drivatar hit the time from the second lap on (before: from the fourth).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22198,11 +22201,12 @@
     "NPC-Stärke": "Nivel de los NPC",
     "Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.": "Fácil: como antes. Medio: un 12 % más rápido. Dinámico: se adapta a ti (efecto goma): si vas muy por delante te alcanzan, si ellos van delante frenan.",
     "Drivatar": "Drivatar",
-    "Drivatar aktiv: Faktor {f} %": "Drivatar activo: factor {f} %",
+    "Drivatar aktiv: Ziel {z}, gefahren {a}": "Drivatar activo: objetivo {z}, conducido {a}",
+    "Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}": "Drivatar al límite: objetivo {z}, este coche logra aquí unos {a}",
     "Drivatar lernt: {k} von {n} Teilen gemessen": "Drivatar aprendiendo: {k} de {n} piezas medidas",
     "Drivatare werden geladen …": "Cargando drivatars …",
     "Erst unter Optionen > Online eine Adresse eintragen": "Primero introduce una dirección en Opciones > Online",
-    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und wird dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war. Gilt auch ohne „Menschliche KI“, in denselben Grenzen (85 bis 104 %).": "Conduce al ritmo de una persona real: a partir de su vuelta más rápida (tiempos por pieza). El NPC mide sus propios tiempos por pieza y acelera donde la persona era relativamente más rápida y frena donde fue prudente. Funciona también sin «IA humana», con los mismos límites (85 a 104 %).",
+    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.": "Conduce al ritmo de una persona real: a partir de su vuelta más rápida (tiempos por pieza). El NPC mide sus propios tiempos por pieza y ajusta su velocidad en cada pieza hasta lograr sus tiempos, como máximo tan rápido como el coche puede ir con seguridad (como MAX). Funciona también sin «IA humana».",
     "Keine neuen Drivatare für diese Strecke": "No hay drivatars nuevos para esta pista",
     "Online-Drivatare laden": "Cargar drivatars online",
     "Unbekannt": "Desconocido",
@@ -49079,7 +49083,7 @@
     const h = [];
     for (let k = 0; k < n; k++) h.push((k + 1 < n ? z[k + 1] : x.ms) - z[k]);
     if (h.some((v) => !(v > 0))) return null;
-    return { x, h, e: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
+    return { x, h, e: null, g: null, gem: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
   }
   // Grundzeit je Teil (ms) aus der Tempokurve der NPC-Spur: Abschnitt i gehoert zu Teil pts[i+1].tile.
   function vfDvGrundzeit(npc, B, pts, n) {
@@ -49094,17 +49098,34 @@
     const mittel = e.reduce((a, b) => a + b, 0) / n || 1000;
     return e.map((x) => (x > 0 ? x : mittel));
   }
+  // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Gemessen (vfNpcSteuern, 60 Bilder/s,
+  // SR3G2R3G, Ziel 12,03 s): Runden 14,23 / 13,00 / 12,50 / 12,27 / 12,15 s, erst ab der vierten Runde innerhalb 3 %. Die
+  // Grundzeit aus der Tempokurve kennt kein Beschleunigen und Bremsen (zu kurz), und jede Messung nahm nur die Haelfte.
+  // Jetzt ersetzt die erste Messung eines Teils die Schaetzung ganz, und die noch ungemessenen Teile bekommen die
+  // Schaetzung mal dem Verhaeltnis gemessen/geschaetzt der schon gemessenen (vfDvGemessen). Danach halb alt, halb neu.
+  function vfDvGemessen(Z, k, b) {
+    const n = Z.h.length;
+    if (!Z.gem[k]) {
+      Z.e[k] = b; Z.gem[k] = true;
+      let gS = 0, eS = 0;
+      for (let i = 0; i < n; i++) if (Z.gem[i]) { gS += Z.g[i]; eS += Z.e[i]; }
+      const korr = gS > 0 ? eS / gS : 1;
+      for (let i = 0; i < n; i++) if (!Z.gem[i]) Z.e[i] = Z.g[i] * korr;
+    } else {
+      const alt = Z.e[k];
+      if (b > alt / 3 && b < alt * 3) Z.e[k] = alt * 0.5 + b * 0.5;
+    }
+  }
   function vfDvFaktor(npc, dt, B, pts) {
     const Z = npc.dv, n = Z.h.length;
-    if (!Z.e) Z.e = vfDvGrundzeit(npc, B, pts, n);
+    if (!Z.e) { Z.g = vfDvGrundzeit(npc, B, pts, n); Z.e = Z.g.slice(); Z.gem = new Array(n).fill(false); }
     const roh = pts[npc.idx] ? pts[npc.idx].tile : -1;
     const k = roh >= 0 && roh < n ? roh : Z.kachel;
     if (!(dt > 0)) { Z.kachel = k; Z.basis = 0; Z.ok = false; return Z.f; }   // Start, Wiedereinsetzen: Teil nicht werten
     if (k !== Z.kachel) {
       const weiter = Z.kachel >= 0 && (Z.kachel + 1) % n === k;
       if (Z.ok && weiter && Z.basis > 0) {
-        const alt = Z.e[Z.kachel], b = Z.basis * 1000;
-        if (b > alt / 3 && b < alt * 3) Z.e[Z.kachel] = alt * 0.5 + b * 0.5;
+        vfDvGemessen(Z, Z.kachel, Z.basis * 1000);
         if (k === 0) Z.runden++;
       }
       Z.ok = weiter;
@@ -97000,6 +97021,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v0.9.56: die Ghost-Presets (Einfach/Mittel/Schnell) ersetzen die feine Prozentzahl.
       // Die Stufe aendert nur das Geradentempo, in der Kurve gilt immer das Mittel-Tempo.
       let target = ghostStufeFaktor(car);
+      // v1.8.151: Drivatar (98p-drivatar.js) einmal je Takt (misst dabei die Teilzeiten); wirkt erst unten nach allen
+      // Deckeln (dvZielTempo), auch bei MAX. Unter Gelb, in der Box und in der Startrunde 1.
+      const dvF = typeof dvTempo === 'function' ? dvTempo(car) : 1;
       // Der gelernte Tempofaktor. Er steht VOR der gelben Flagge, damit das Limit unter
       // Gelb wirklich das Limit ist: ein lernender Ghost darf sich nicht ueber eine
       // Neutralisierung hinwegsetzen.
@@ -97314,6 +97338,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (car.role === 'safetycar' && !scAufstellung && ((g.scHeim && !g.randHalt) || scVorlaufRand)) target = Math.max(SC_EINFAHRT_MIN, Math.min(target, scHeimTempo()));
       target = ghostHaarnadelDeckel(car, target, Math.max(tight, here));
       if (ortOk !== false && !underYellow && !raceFormationLap) target = ghostWeitDeckel(car, target);   // v1.7.4
+      // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Der Drivatar-Faktor nach allen
+      // Deckeln, begrenzt auf das MAX-Profil an dieser Stelle (schneller kann das Auto nicht sicher) und den Fahrboden.
+      if (dvF !== 1 && typeof dvZielTempo === 'function') target = dvZielTempo(car, target, dvF);
       const pz = pitZiel(car);
       if (pz !== null) {
         // Anfahrt neben der Strecke: das Einfahrtstempo ist eine OBERGRENZE, und in Kurven gilt dieselbe
@@ -127971,14 +127998,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (dvD().liste.length !== 1 || dvD().liste[0].ms !== ms) f.push('langsamere Runde ersetzt die schnellere');
       if (dvAusSpur({ v: 1, code, n, ms, teile: teile.slice(0, n - 1) }, 'X', 'gX', 'online')) f.push('kaputte Spur angenommen');
       // Profil: NPC je Teil gleich schnell (600 ms), die Person kurz (400) und lang (900).
-      const st = { n, h: [], eigen: [] };
-      for (let k = 0; k < n; k++) { st.h.push((k + 1 < n ? teile[k + 1] : ms) - teile[k]); st.eigen.push(600); }
-      const ks = st.h.findIndex((x, k) => x === 400 && st.h[(k + 1) % n] === 400), kl = st.h.indexOf(900);
-      const fs = dvFaktorRechnen(st, ks), fl = dvFaktorRechnen(st, kl);
-      if (!(fs > fl)) f.push('Profil: schnelles Teil ' + fs.toFixed(3) + ', langsames ' + fl.toFixed(3));
-      if (fs > 1.04 || fl < 0.85) f.push('ausserhalb der Grenzen');
-      st.eigen[0] = 0;
-      if (dvFaktorRechnen(st, ks) !== 1) f.push('rechnet schon vor der ersten gemessenen Runde');
+      // v1.8.151: statt dvFaktorRechnen (85 bis 104 %) die Regelung je Teil (dvKachelLernen): m je Teil 50 bis 200 %, je
+      // Messung hoechstens -20 / +25 %; an der Grenze waechst m nicht weiter, und die freien Teile holen die Zeit (s < 1).
+      const st = { n, h: [], a: new Array(n).fill(0), m: new Array(n).fill(0), grenze: new Array(n).fill(false), s: 1, mMittel: 1 };
+      for (let k = 0; k < n; k++) st.h.push((k + 1 < n ? teile[k + 1] : ms) - teile[k]);
+      st.H = st.h.reduce((a, b) => a + b, 0);
+      const ks = st.h.indexOf(400), kl = st.h.indexOf(900);
+      dvKachelLernen(st, ks, 600, 1, false); dvKachelLernen(st, kl, 600, 1, false);
+      const fs = st.m[ks], fl = st.m[kl];
+      if (!(fs > 1 && fl < 1)) f.push('Profil: schnelles Teil ' + fs.toFixed(3) + ', langsames ' + fl.toFixed(3));
+      if (fs > 1.25 + 1e-9 || fl < 0.8 - 1e-9) f.push('Schritt je Messung zu gross');
+      dvKachelLernen(st, ks, 600, fs, true);
+      if (st.m[ks] !== fs || !st.grenze[ks] || !(st.s < 1)) f.push('an der Grenze: m ' + st.m[ks] + ', s ' + st.s);
       dvD().auto = false;
       if (dvAusSpur({ v: 1, code, n, ms: ms - 100, teile }, 'X', 'gX', 'online')) f.push('Schalter aus wirkt nicht');
       if (!$('on-drivatar')) f.push('kein Schalter unter Optionen > Online');
@@ -127988,7 +128019,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
       dvDaten = null;
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Profil schneller/langsamer je Teil in 85-104 %, Schalter wirkt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Regelung je Teil schneller/langsamer (Schritt -20/+25 %, an der Grenze fest, Rest gleicht aus), Schalter wirkt' };
   });
   stAdd('Virtuell v1.7.84: Bäume abschaltbar (Optionen > Darstellung > Bahn und Umgebung, ab Werk an)', () => {
     const f = [], merk = localStorage.getItem(VF_BAEUME_STORE);
@@ -159831,9 +159862,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   // ---- Der Haken: Faktor auf das Zieltempo eines NPCs (ghostTick, 90-ghosts.js) ----
   function kiTempo(car) {
-    // v1.7.78: Drivatar (98p-drivatar.js) - gilt auch ohne "Menschliche KI".
-    const dv = typeof dvTempo === 'function' ? dvTempo(car) : 1;
-    if (!kiAn(car) || !car.ghost || !kiLage(car)) return dv;
+    // v1.7.78: Drivatar (98p-drivatar.js). v1.8.151: nicht mehr hier, sondern am Ende der Tempokette in ghostTick
+    // (dvZielTempo), damit Kurven- und Haarnadel-Deckel ihn nicht wieder auf das Mittel-Tempo druecken.
+    if (!kiAn(car) || !car.ghost || !kiLage(car)) return 1;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
@@ -159875,7 +159906,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         else if (r.verloren > r.vorbei + 2) f *= 0.992;
       } else if (nah.vorn.gap < 1.2) f *= 1 + 0.008 * P.mut;
     }
-    f = kiKlemme(f * dv, KI_GRENZE[0], KI_GRENZE[1]);
+    f = kiKlemme(f, KI_GRENZE[0], KI_GRENZE[1]);
     st.faktor = f;
     return f;
   }
@@ -162216,8 +162247,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //
   // Am NPC (KI-Fenster je echtem NPC-Auto, 98j-ki-persoenlichkeit.js): Zeile "Drivatar". Der NPC misst seine eigenen
   // Kachelzeiten und vergleicht sie mit denen der Person: wo die Person im Verhaeltnis schneller war, faehrt er schneller,
-  // wo sie vorsichtig war, langsamer; und das Rundentempo zieht leicht zu ihrem hin. Immer in den Grenzen der KI (85 bis
-  // 104 % der eingestellten Stufe), nicht unter Gelb, in der Box und in der Startrunde (kiLage).
+  // wo sie vorsichtig war, langsamer. v1.8.151: er regelt sich je Teil auf ihre Zeit (dvKachelLernen), bis zur Grenze des
+  // Autos (MAX-Profil); nicht unter Gelb, in der Box und in der Startrunde (kiLage).
 
   const DV_STORE = 'omegasim-drivatar.v1';
   const DV_MAX = 60;
@@ -162322,49 +162353,120 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }).catch(() => null))).then(() => dvD().liste.length - vorher);
   }
 
-  // ---- Der Haken: Faktor auf das Zieltempo (aus kiTempo, 98j) ----
+  // ---- Der Haken: Faktor auf das Zieltempo (ghostTick, 90-ghosts.js) ----
+  // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Gemessen in der Rennsimulation
+  // (ein NPC Mittel, SR3G2R3G, Runden 8,2 bis 8,5 s): Drivatar 7,0 s -> unveraendert 8,2 bis 8,5 s (Faktor 1,04 ohne
+  // Wirkung), Drivatar 9,5 s -> 8,7 bis 9,0 s. Drei Ursachen: (1) der Faktor war auf 85 bis 104 % geklemmt, und das
+  // Rundentempo zog nur mit der Wurzel (R^0,5) zur Person hin, die Runde kam ihrer Zeit also nie nahe; (2) nach dem Faktor
+  // deckelten Kurvenboden, R2-Deckel und Haarnadel-Deckel auf das Mittel-Tempo, schneller ging es nur auf Geraden;
+  // (3) die Teilzeiten liefen auf der Wanduhr (performance.now) statt auf der Renn-Uhr (eine Pause zaehlte mit).
+  // Jetzt eine Regelung je Teil: der NPC misst seine echte Zeit auf Teil k und stellt dort seinen Faktor m[k] so nach,
+  // dass er die Zeit der Person faehrt (m neu = m alt * gemessen / Ziel, je Messung hoechstens -20 / +25 %). So bleibt ihr
+  // Rhythmus je Teil, und die Runde stimmt. Der Faktor wirkt am Ende der Tempokette (dvZielTempo), bis zur Grenze des
+  // Autos: schneller als das MAX-Profil (ghostMaxTempo: Gerade, Kurve, R2, Haarnadel, Bremsrampe) geht es nicht, langsamer
+  // als der Fahrboden (Leseschwelle) auch nicht. Haengt ein Teil an der Grenze, waechst sein Faktor nicht weiter, und die
+  // fehlende Zeit holen die freien Teile (ihr Ziel mal s). Schafft das Auto die Runde gar nicht, faehrt es am Limit, und
+  // das KI-Fenster sagt es. Nichts davon kostet im Takt mehr als ein paar Vergleiche: gerechnet wird je Teilwechsel.
+  const DV_M_GRENZE = [0.5, 2.0];        // Faktor je Teil
+  const DV_SCHRITT = [0.8, 1.25];        // Aenderung je Messung
+  const DV_S_GRENZE = [0.6, 1.4];        // Ausgleich der freien Teile fuer Teile an der Grenze
   function dvZustand(car, x) {
-    if (!car.dvZ || car.dvZ.id !== x.id || car.dvZ.n !== currentTrackTiles.length) {
-      const ziel = dvTeile(x, currentTrackTiles);
-      const n = currentTrackTiles.length, h = [];
+    const n = currentTrackTiles.length;
+    if (!car.dvZ || car.dvZ.id !== x.id || car.dvZ.n !== n || car.dvZ.tiles !== currentTrackTiles) {
+      const ziel = dvTeile(x, currentTrackTiles), h = [];
       if (ziel) for (let k = 0; k < n; k++) h.push((k + 1 < n ? ziel[k + 1] : x.ms) - ziel[k]);
-      car.dvZ = { id: x.id, n, h, eigen: new Array(n).fill(0), kachel: null, seit: 0, fSum: 0, fN: 0, faktor: 1 };
+      car.dvZ = { id: x.id, tiles: currentTrackTiles, n, h, H: h.reduce((a, b) => a + b, 0), a: new Array(n).fill(0), m: new Array(n).fill(0),
+        grenze: new Array(n).fill(false), kachel: null, seit: 0, fSum: 0, fN: 0, capN: 0, skip: 2, s: 1, faktor: 1, mMittel: 1 };
     }
     return car.dvZ;
   }
-  // Der Faktor aus Profil (wo schneller, wo langsamer) und Tempo (Rundenzeit), aus den eigenen gemessenen Kachelzeiten.
-  function dvFaktorRechnen(st, k) {
-    const n = st.n, h = st.h, e = st.eigen;
-    if (h.length !== n || e.some((x) => !(x > 0))) return 1;
-    const H = h.reduce((a, b) => a + b, 0), E = e.reduce((a, b) => a + b, 0);
-    if (!(H > 0 && E > 0)) return 1;
-    const R = E / H;                                    // >1: der NPC ist langsamer als die Person
-    const rel = (i) => (e[i] / h[i]) / R;               // >1: hier ist die Person im Verhaeltnis schneller
-    const profil = Math.pow(0.6 * rel(k) + 0.4 * rel((k + 1) % n), 0.6);
-    const tempo = Math.pow(R, 0.5);
-    return Math.max(0.85, Math.min(1.04, profil * tempo));
+  // Teil k fertig: dauer = gemessene Zeit (ms), fAvg = mittlerer Faktor darauf, gedeckelt = er hing meist an der Grenze.
+  function dvKachelLernen(st, k, dauer, fAvg, gedeckelt) {
+    const n = st.n, ziel = st.h[k] * (st.grenze[k] ? 1 : st.s);
+    if (!(dauer > 60 && dauer < 20000) || !(ziel > 0)) return;
+    const alt = st.a[k];
+    // Ausreisser (Stau hinter einem anderen Auto, Abflug): mehr als doppelt oder weniger als halb so lang wie zuletzt.
+    if (alt && (dauer > alt * 2 || dauer < alt / 2)) return;
+    st.a[k] = dauer;
+    // Bezug ist der Faktor, der auf dem Teil galt (bei einem noch ungeregelten Teil das Mittel der anderen).
+    const mAlt = st.m[k] || (fAvg > 0 ? fAvg : 0) || st.mMittel || 1;
+    let mNeu = (fAvg > 0 ? fAvg : mAlt) * dauer / ziel;
+    mNeu = Math.max(mAlt * DV_SCHRITT[0], Math.min(mAlt * DV_SCHRITT[1], mNeu));
+    // An der Grenze nicht weiter in die Richtung drehen, die nichts mehr bringt (kein Aufwickeln).
+    st.grenze[k] = !!gedeckelt && ((mNeu > mAlt && dauer > ziel) || (mNeu < mAlt && dauer < ziel));
+    if (st.grenze[k]) mNeu = mAlt;
+    st.m[k] = Math.max(DV_M_GRENZE[0], Math.min(DV_M_GRENZE[1], mNeu));
+    // Mittel der geregelten Teile (gilt fuer die noch ungemessenen) und Ausgleich s fuer die Teile an der Grenze.
+    let mS = 0, mN = 0, festA = 0, freiH = 0;
+    for (let i = 0; i < n; i++) {
+      if (st.m[i]) { mS += st.m[i]; mN++; }
+      if (st.grenze[i]) festA += st.a[i] || st.h[i]; else freiH += st.h[i];
+    }
+    st.mMittel = mN ? mS / mN : 1;
+    st.s = freiH > 0 ? Math.max(DV_S_GRENZE[0], Math.min(DV_S_GRENZE[1], (st.H - festA) / freiH)) : 1;
+  }
+  // Gemessene Runde (Summe der letzten Teilzeiten) oder 0, solange nicht jedes Teil gemessen ist.
+  function dvRundeGemessen(st) {
+    let A = 0;
+    for (let i = 0; i < st.n; i++) { if (!(st.a[i] > 0)) return 0; A += st.a[i]; }
+    return A;
+  }
+  // Am Limit: Teile haengen an der Grenze, und die Runde bleibt mehr als 3 % neben dem Ziel (zu langsam: schneller als das
+  // MAX-Profil geht nicht; zu schnell: langsamer als der Fahrboden auch nicht, sonst liest das Auto die Bahn nicht mehr).
+  function dvAmLimit(st) {
+    const A = dvRundeGemessen(st);
+    return A > 0 && Math.abs(A / st.H - 1) > 0.03 && st.grenze.some(Boolean);
+  }
+  // v1.8.151: die Wahl im Takt nur nachschlagen, nicht jedes Mal alle Drivatare filtern und ausrichten (dvFuerStrecke
+  // legt Felder an); neu gesucht wird erst, wenn sich Wahl, Strecke oder Liste aendern.
+  function dvWahlImTakt(car) {
+    const id = kiAutoId(car), d = dvD();
+    const w = id ? d.wahl[id] : null;
+    if (!w) return null;
+    const c = car.dvWahlMerk;
+    if (c && c.w === w && c.tiles === currentTrackTiles && c.liste === d.liste) return c.x;
+    const x = dvWahl(car);
+    car.dvWahlMerk = { w, tiles: currentTrackTiles, liste: d.liste, x };
+    return x;
   }
   function dvTempo(car) {
-    if (!car || car.role !== 'ghost' || !car.ghost || typeof kiLage !== 'function' || !kiLage(car)) return 1;
-    const x = dvWahl(car);
+    if (!car || car.role !== 'ghost' || !car.ghost) return 1;
+    // Nicht unter Gelb, in der Box, in der Startrunde: das angefangene Teil zaehlt nicht, und nach dem Wiederanfahren
+    // wird ein Teil uebersprungen (es enthaelt das Beschleunigen).
+    if (typeof kiLage !== 'function' || !kiLage(car)) { if (car.dvZ && car.dvZ.kachel !== null) { car.dvZ.kachel = null; car.dvZ.skip = Math.max(car.dvZ.skip, 1); } return 1; }
+    const x = dvWahlImTakt(car);
     if (!x) return 1;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
     const st = dvZustand(car, x);
     if (st.h.length !== n) return 1;
-    const now = performance.now(), k = ((ti % n) + n) % n;
+    const now = rennZeitJetzt(), k = ((ti % n) + n) % n;
     if (st.kachel !== k) {
-      // Kachel fertig: ihre Dauer, bereinigt um den Faktor, der auf ihr galt (sonst jagt das Profil sich selbst).
       if (st.kachel !== null && (st.kachel + 1) % n === k && st.seit) {
-        const dauer = now - st.seit, f = st.fN ? st.fSum / st.fN : 1, basis = dauer * f, alt = st.eigen[st.kachel];
-        if (dauer > 60 && dauer < 20000 && (!alt || (basis < alt * 3 && basis > alt / 3))) st.eigen[st.kachel] = alt ? alt * 0.6 + basis * 0.4 : basis;
+        if (st.skip > 0) st.skip--;
+        else dvKachelLernen(st, st.kachel, now - st.seit, st.fN ? st.fSum / st.fN : st.faktor, st.fN > 0 && st.capN * 2 > st.fN);
       }
-      st.kachel = k; st.seit = now; st.fSum = 0; st.fN = 0;
-      st.faktor = dvFaktorRechnen(st, k);
+      st.kachel = k; st.seit = now; st.fSum = 0; st.fN = 0; st.capN = 0;
+      st.faktor = st.m[k] || st.mMittel || 1;
     }
     st.fSum += st.faktor; st.fN++;
     return st.faktor;
+  }
+  // Am Ende der Tempokette in ghostTick: das fertige Ziel mal Faktor, hoechstens bis zum MAX-Profil an dieser Stelle,
+  // hoechstens bis zum Fahrboden hinunter. Zaehlt mit, wie oft die Grenze griff (dvTempo wertet es je Teil aus).
+  function dvZielTempo(car, target, f) {
+    if (!(target > 0.05) || f === 1) return target;
+    let t = target * f;
+    if (f > 1) {
+      const g = typeof ghostMaxTempo === 'function' ? ghostMaxTempo(car) : 1;
+      if (t > g) t = Math.max(target, g);
+    } else {
+      const boden = Math.min(target, GHOST_FAHR_MIN);
+      if (t < boden) t = boden;
+    }
+    if (car.dvZ && t !== target * f) car.dvZ.capN++;
+    return t;
   }
 
   // ---- Fenster: Zeile im KI-Fenster und Knopf zum Laden ----
@@ -162377,7 +162479,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       kiZeichnen();
     };
     const z = kiWertZeile('ki-dv', t('Drivatar'),
-      t('Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und wird dort schneller, wo die Person im Verhältnis schneller war, und dort langsamer, wo sie vorsichtig war. Gilt auch ohne „Menschliche KI“, in denselben Grenzen (85 bis 104 %).'),
+      t('Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.'),
       esc(x ? dvName(x) : (liste.length ? t('Aus') : t('keiner für diese Strecke'))), () => weiter(-1), () => weiter(1));
     z.dataset.feld = 'drivatar';
     const w = document.createElement('span');
@@ -162386,11 +162488,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     z.querySelector('.gk-l').insertBefore(w, z.querySelector('.gk-l small'));
     d.appendChild(z);
     if (x && car.dvZ && car.dvZ.id === x.id) {
-      const gemessen = car.dvZ.eigen.filter((v) => v > 0).length;
+      const st = car.dvZ, gemessen = st.a.filter((v) => v > 0).length, A = dvRundeGemessen(st);
       const p = document.createElement('div');
       p.className = 'ki-wissen ki-dv-stand';
-      p.textContent = gemessen < car.dvZ.n ? t('Drivatar lernt: {k} von {n} Teilen gemessen').replace('{k}', gemessen).replace('{n}', car.dvZ.n)
-        : t('Drivatar aktiv: Faktor {f} %').replace('{f}', Math.round(car.dvZ.faktor * 100));
+      // v1.8.151: Ziel und gefahrene Runde; am Limit sagt es, dass dieses Auto die Zeit nicht schafft.
+      p.textContent = gemessen < st.n ? t('Drivatar lernt: {k} von {n} Teilen gemessen').replace('{k}', gemessen).replace('{n}', st.n)
+        : dvAmLimit(st) ? t('Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}').replace('{z}', dvZeitText(x.ms)).replace('{a}', dvZeitText(A))
+          : t('Drivatar aktiv: Ziel {z}, gefahren {a}').replace('{z}', dvZeitText(x.ms)).replace('{a}', dvZeitText(A));
       d.appendChild(p);
     }
   }
@@ -162428,27 +162532,170 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       z.querySelector('[data-d="1"]') ? z.querySelector('[data-d="1"]').click() : dvWahlSetzen(car, x.id);
       if (!dvWahl(car) || dvWahl(car).id !== x.id) f.push('Wahl greift nicht');
       if (kiAn(car)) f.push('Menschliche KI wurde angeschaltet');
-      // Unter Gelb / ausserhalb des Rennens: 1.
+      // Unter Gelb / ausserhalb des Rennens: 1. v1.8.151: der Drivatar steckt nicht mehr in kiTempo, sondern in dvTempo
+      // (ghostTick wendet ihn am Ende der Tempokette an); kiTempo bleibt ohne Menschliche KI 1.
       raceState = 'idle';
-      if (kiTempo(car) !== 1) f.push('wirkt ausserhalb des Rennens');
+      if (dvTempo(car) !== 1 || kiTempo(car) !== 1) f.push('wirkt ausserhalb des Rennens');
       raceState = 'racing'; flagState = 'green';
       try { raceFormationLap = false; } catch (e) { /* egal */ }
-      // Eine Runde mit gleichen Kachelzeiten (Uhr gestellt): danach ist der Faktor je Teil verschieden.
-      const merkNow = performance.now; let uhr = merkNow.call(performance);
-      performance.now = () => uhr;
+      // Zwei Runden mit gleichen Kachelzeiten (Renn-Uhr gestellt): danach ist der Faktor je Teil verschieden.
+      // v1.8.151: Grenzen jetzt 50 bis 200 % je Teil (vorher 85 bis 104 % fuer alles).
+      const merkNow = Date.now; let uhr = merkNow.call(Date);
+      Date.now = () => uhr;
       try {
-        for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { car.ghost.tileIndex = k; kiTempo(car); uhr += 600; }
+        for (let r = 0; r < 2; r++) for (let k = 0; k < n; k++) { car.ghost.tileIndex = k; dvTempo(car); uhr += 600; }
+        if (kiTempo(car) !== 1) f.push('kiTempo enthaelt den Drivatar noch');
         const werte = new Set();
-        for (let k = 0; k < n; k++) { car.ghost.tileIndex = k; uhr += 600; werte.add(Math.round(kiTempo(car) * 1000)); }
+        for (let k = 0; k < n; k++) { car.ghost.tileIndex = k; uhr += 600; werte.add(Math.round(dvTempo(car) * 1000)); }
         if (werte.size < 2) f.push('Faktor je Teil gleich (' + [...werte].join(',') + ')');
-        if ([...werte].some((w) => w < 850 || w > 1040)) f.push('ausserhalb 85-104 %: ' + [...werte].join(','));
-      } finally { performance.now = merkNow; }
+        if ([...werte].some((w) => w < 500 || w > 2000)) f.push('ausserhalb 50-200 %: ' + [...werte].join(','));
+      } finally { Date.now = merkNow; }
       flagState = 'yellow';
-      if (kiTempo(car) !== 1) f.push('wirkt unter Gelb');
+      if (dvTempo(car) !== 1) f.push('wirkt unter Gelb');
     });
     try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
     dvDaten = null;
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zeile mit WIP und Ladeknopf, Wahl je NPC, nach einer Runde Faktor je Teil verschieden (85-104 %), nicht ausserhalb des Rennens und nicht unter Gelb' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zeile mit WIP und Ladeknopf, Wahl je NPC, nach zwei Runden Faktor je Teil verschieden (50-200 %), nicht ausserhalb des Rennens und nicht unter Gelb' };
+  });
+
+  // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Echter NPC in der Rennsimulation
+  // (feste Schritte, gesaeter Zufall): zwei Runden ohne Drivatar messen seine Teilzeiten, dann faehrt er einen Drivatar mit
+  // 88 % davon (schneller als seine Stufe, im MAX-Profil machbar). Nach einer Lernrunde muss jede Runde auf 3 % genau
+  // sein, die Teile im Rhythmus der Person. Ein zweiter Lauf mit 60 % (unmoeglich): am Limit, und das KI-Fenster sagt es.
+  stAdd('Drivatar v1.8.151: echter NPC faehrt die Zielzeit (Rennsimulation, nach einer Lernrunde auf 3 %), unmoeglich: am Limit mit Hinweis im KI-Fenster', () => {
+    const f = [], m = [];
+    const saat = (s) => () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+    let roh = null;
+    try { roh = localStorage.getItem(DV_STORE); } catch (e) { roh = null; }
+    const merk = { t: currentTrackTiles, rs: raceState, fs: flagState, r: Math.random, n: ($('sim-ghosts') || {}).value, l: ($('sim-laps') || {}).value };
+    let merkFl = false;
+    try { merkFl = raceFormationLap; } catch (e) { merkFl = false; }
+    const lauf = (anteil) => {
+      Math.random = saat(7);
+      currentTrackTiles = codeToTrack('SR3G2R3G').tiles; lineCache = null;
+      const n = currentTrackTiles.length;
+      $('sim-ghosts').value = '2'; $('sim-laps').value = '10';
+      localStorage.removeItem(DV_STORE); dvDaten = null;
+      raceState = 'idle';
+      simStart();
+      const st = simState;
+      if (!st) return null;
+      while (st.autos.length > 1) { const b = st.autos.pop(); stopGhost(b.car); }
+      const a = st.autos[0];
+      raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      let kv = null, t0 = 0, runde = [], x = null, ab = 0, letzte = null;
+      for (let i = 0; i < 2400 && simAn(); i++) {
+        simSchritt(45);
+        if (a.kachel === kv) continue;
+        if (kv !== null) {
+          runde[kv] = st.uhr - t0;
+          if (a.kachel === 0) {
+            if (!x && a.zeiten.length >= 2) {
+              const h = runde.map((v) => Math.round(v * anteil)), teile = [0];
+              for (let k = 1; k < n; k++) teile.push(teile[k - 1] + h[k - 1]);
+              x = dvAusSpur({ v: 1, code: trackToCode(currentTrackTiles, 0), n, ms: teile[n - 1] + h[n - 1], teile }, 'Probe', 'gProbe', 'online');
+              dvD().wahl[kiAutoId(a.car)] = x.id;
+              ab = a.zeiten.length;
+            } else if (x) letzte = runde.slice();
+            runde = [];
+          }
+        }
+        kv = a.kachel; t0 = st.uhr;
+        if (x && a.zeiten.length >= ab + 4) break;
+      }
+      return { a, x, z: x ? a.zeiten.slice(ab) : [], letzte };
+    };
+    try {
+      // 1. Machbar: 88 % seiner eigenen Zeiten.
+      const r1 = lauf(0.88);
+      if (!r1 || !r1.x) f.push('Lauf 1 ohne Drivatar');
+      else {
+        const ziel = r1.x.ms, z = r1.z.slice(1);
+        m.push('Ziel ' + ziel + ' ms, Runden ' + r1.z.map(Math.round).join('/'));
+        if (z.length < 3) f.push('zu wenige Runden: ' + r1.z.length);
+        if (z.some((v) => Math.abs(v / ziel - 1) > 0.03)) f.push('Runden nicht auf 3 %');
+        if (r1.letzte && r1.a.car.dvZ) {
+          const h = r1.a.car.dvZ.h, abw = r1.letzte.reduce((s, v, k) => s + Math.abs(v / h[k] - 1), 0) / h.length;
+          m.push('Teile im Mittel ' + (abw * 100).toFixed(1) + ' % daneben');
+          if (!(abw < 0.1)) f.push('Rhythmus je Teil daneben');
+        }
+        if (r1.a.car.dvZ && dvAmLimit(r1.a.car.dvZ)) f.push('machbares Ziel als Limit gemeldet');
+      }
+      if (simAn()) simStop('Selbsttest');
+      // 2. Unmoeglich: 60 %. Am Limit (MAX-Profil), und das KI-Fenster sagt es.
+      const r2 = lauf(0.6);
+      if (!r2 || !r2.x) f.push('Lauf 2 ohne Drivatar');
+      else {
+        m.push('unmoeglich ' + r2.x.ms + ' ms: ' + r2.z.slice(1).map(Math.round).join('/'));
+        if (!r2.a.car.dvZ || !dvAmLimit(r2.a.car.dvZ)) f.push('unmoegliches Ziel nicht als Limit erkannt');
+        kiOeffnen(r2.a.car);
+        const p = $('ki-dialog').querySelector('.ki-dv-stand');
+        const soll = t('Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}').split('{z}')[0];
+        if (!p || p.textContent.indexOf(soll) !== 0) f.push('KI-Fenster: ' + (p ? p.textContent : 'keine Zeile'));
+        kiFenster.hidden = true; kiFensterAuto = null;
+      }
+    } catch (e) { f.push('Fehler: ' + e.message); }
+    finally {
+      if (simAn()) simStop('Selbsttest');
+      Math.random = merk.r; raceState = merk.rs; flagState = merk.fs;
+      try { raceFormationLap = merkFl; } catch (e) { /* egal */ }
+      currentTrackTiles = merk.t; lineCache = null;
+      if ($('sim-ghosts') && merk.n !== undefined) $('sim-ghosts').value = merk.n;
+      if ($('sim-laps') && merk.l !== undefined) $('sim-laps').value = merk.l;
+      try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
+      dvDaten = null;
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + m.join(', ') };
+  });
+
+  // v1.8.151: virtueller NPC mit dem echten Schritt (vfNpcSteuern, Motor, 60 Bilder/s): drei Runden ohne Drivatar messen
+  // seine Teilzeiten, dann ein Drivatar mit 85 % davon. Die erste Runde ist die Startrunde, ab der zweiten auf 3 % genau.
+  stAdd('Drivatar v1.8.151: virtueller NPC faehrt die Zielzeit (vfNpcSteuern mit Motor, ab der zweiten Runde auf 3 %)', () => {
+    const f = [], m = [];
+    const merkFlag = flagState;
+    let merkFl = false;
+    try { merkFl = raceFormationLap; } catch (e) { merkFl = false; }
+    const fahre = (tiles, x, runden) => {
+      const pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const npc = { auto: 0, modell: null, P: null, idx: 0, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null, offset: 0, faktor: 1,
+        x: 0, y: 0, h: 0, raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0, feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } };
+      if (x) npc.dv = vfDvZustand(x, tiles);
+      vfNpcSteuern(npc, 0, pts, nrm);
+      const erg = { zeiten: [], teile: [] };
+      let uhr = 0, kv = pts[npc.idx].tile, t0 = 0, rs = -1, runde = [];
+      for (let i = 0; i < 60000 && erg.zeiten.length < runden; i++) {
+        vfNpcSteuern(npc, 1 / 60, pts, nrm); uhr += 1 / 60;
+        const k = pts[npc.idx].tile;
+        if (!(k >= 0) || k === kv) continue;
+        if (kv >= 0) runde[kv] = (uhr - t0) * 1000;
+        t0 = uhr;
+        if (k === 0) { if (rs >= 0) { erg.zeiten.push((uhr - rs) * 1000); erg.teile.push(runde); } rs = uhr; runde = []; }
+        kv = k;
+      }
+      return erg;
+    };
+    try {
+      flagState = 'green'; try { raceFormationLap = false; } catch (e) { /* egal */ }
+      const tiles = codeToTrack('SR3G2R3G').tiles, n = tiles.length;
+      const b = fahre(tiles, null, 3);
+      const basis = b.teile[b.teile.length - 1] || [];
+      if (basis.length !== n || basis.some((v) => !(v > 0))) f.push('Grundfahrt ohne Teilzeiten');
+      else {
+        const h = basis.map((v) => Math.round(v * 0.85)), teile = [0];
+        for (let k = 1; k < n; k++) teile.push(teile[k - 1] + h[k - 1]);
+        const x = { id: 'probe', fahrer: 'Probe', code: trackToCode(tiles, 0), n, ms: teile[n - 1] + h[n - 1], teile };
+        const r = fahre(tiles, x, 4);
+        m.push('Ziel ' + x.ms + ' ms, Runden ' + r.zeiten.map(Math.round).join('/'));
+        const z = r.zeiten.slice(1);
+        if (z.length < 3) f.push('zu wenige Runden');
+        if (z.some((v) => Math.abs(v / x.ms - 1) > 0.03)) f.push('Runden nicht auf 3 %');
+      }
+    } catch (e) { f.push('Fehler: ' + e.message); }
+    finally {
+      flagState = merkFlag;
+      try { raceFormationLap = merkFl; } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + m.join(', ') };
   });
   // ============================ ECHTES FAHREN: MOTORSOUND UND GETRIEBE FOLGEN DEM FAHRZEUG (v1.8.13, WIP) ============================
   //
