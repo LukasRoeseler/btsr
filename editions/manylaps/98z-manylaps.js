@@ -1203,12 +1203,18 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   // bleiben, also kein Pendeln. Mit k = 2,5 endet der 1. Gang bei 27 km/h, der 2. bei 42, der 3. bei 58, und an der
   // Grenze faehrt das Auto im 4. Gang mit rund 7000 U/min. Die Tempogrenze bleibt, wie sie ist; beim Ende kommt das
   // Getriebe zurueck.
+  // Das AUSROLLEN bleibt wie bisher im 1. Gang: die Motorbremse haengt am Gang ((ratio / letzter Gang)^2, 1. Gang 18,2,
+  // 4. Gang 2,3), und ohne Ausgleich rollte das Auto an der Grenze mit 5 statt 20 km/h je s aus (gemessen im
+  // manylaps_test: es rollte nach dem Gaswegnehmen durch die naechste Torreihe). Ohne Gas und Bremse nimmt mlB5Tempo
+  // daher den fehlenden Anteil der Motorbremse des alten 1. Gangs zusaetzlich weg (eine Multiplikation je Takt).
   const ML_B5_GANG_K = 2.5;
   function mlB5GangStrecken(eng, an) {
     const cfg = eng && eng.config;
     if (!cfg || !Array.isArray(cfg.gears)) return null;
     if (!an) return null;
     const merk = { gears: cfg.gears, rr: cfg.ratioRef };
+    const n = cfg.gears.length, q = cfg.gears[0].ratio / cfg.gears[n - 1].ratio;
+    merk.amp1 = q * q;   // Motorbremse des alten 1. Gangs (resistAt, Ausrollen)
     cfg.gears = cfg.gears.map((g) => ({ ratio: g.ratio * ML_B5_GANG_K, topFrac: g.topFrac / ML_B5_GANG_K }));
     cfg.ratioRef = merk.rr * ML_B5_GANG_K;
     if (typeof eng.rebuildGearModel === 'function') eng.rebuildGearModel();
@@ -1232,6 +1238,13 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     mlB5Phys = { eng, orig: eigen ? orig : undefined, gang: mlB5GangStrecken(eng, true) };
     eng.update = function (inp, dt) {
       const o = orig.call(this, inp, dt), vmax = ML_B5_KMH / TACHO_SCALE;
+      // v1.8.136: Ausrollen wie im alten 1. Gang (siehe ML_B5_GANG_K)
+      const g = mlB5Phys && mlB5Phys.gang, st = this.state, c = this.config;
+      if (g && st && inp && !(inp.throttle > 0.02) && !(inp.brake > 0.02) && st.driveMode === 'forward' && st.speedKmh > 0) {
+        const n = c.gears.length, q = c.gears[Math.min(st.currentGear || 0, n - 1)].ratio / c.gears[n - 1].ratio;
+        const mehr = c.coastDragPerS * c.coastEngineDecel * (st.speedKmh / c.topSpeedKmh) * Math.max(0, g.amp1 - q * q) * Math.max(0, dt);
+        st.speedKmh = Math.max(0, st.speedKmh - mehr);
+      }
       if (ml && ml.b5 && this.state && this.state.speedKmh > vmax) this.state.speedKmh = vmax;
       return o;
     };
