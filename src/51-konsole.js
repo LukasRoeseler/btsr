@@ -730,6 +730,9 @@
     // v1.7.76 GEMELDET: "wenn ich aus dem virtuellen rennen rausgehe und wieder rein, lande ich im echten cockpit statt im
     // virtuellen fahren". Das Rennen laeuft weiter, wenn die virtuelle Fahrt geschlossen wird; zurueck geht es jetzt wieder
     // in die virtuelle Fahrt (wie beim Start: extern, das Rennen fuehrt die App), nicht ins leere echte Cockpit.
+    // v1.8.155: im gemeinsamen Internet-Rennen auf der Strecke des Plans (imVirtuellWieder), nicht auf der eigenen Bahn.
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
+        && !(typeof vfAktiv === 'function' && vfAktiv()) && typeof imVirtuellWieder === 'function' && imVirtuellWieder()) return;
     if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
         && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())
         && currentTrackTiles && currentTrackTiles.length >= 4) {
@@ -755,8 +758,29 @@
     }
     kErgebnisWartet = true;
     const b = $('k-ergebnis');
-    if (b) b.hidden = false;
+    if (b) { b.hidden = false; kErgebnisPlatz(); }
   }
+  // v1.8.155 BESTELLT: "Der Button 'Rennen beendet, Ergebnisse anzeigen' ist außerdem hinter dem Header (FAHREN / CHALLENGES /
+  // OPTIONEN) versteckt." Die Einblendung stand fest 24 px unter dem oberen Rand, die Kopfzeile (#k-kopf, je nach Format
+  // 40 bis 64 px hoch, dazu die zweite Reiterleiste) lag darueber. Jetzt 8 px unter der Unterkante von Kopfzeile und
+  // sichtbarer zweiter Leiste, gemessen beim Zeigen und bei jeder Groessenaenderung (Drehen, Fenster). Rein: gibt top zurueck.
+  function kErgebnisOben() {
+    let unten = 0;
+    const els = [$('k-kopf')].concat([...document.querySelectorAll('.k-leiste2')]);
+    for (const el of els) {
+      if (!el || el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (!(r.height > 0) || r.bottom > window.innerHeight * 0.6) continue;   // unsichtbar oder keine Kopfleiste
+      unten = Math.max(unten, r.bottom);
+    }
+    return Math.round(Math.max(unten, 0) + 8);
+  }
+  function kErgebnisPlatz() {
+    const b = $('k-ergebnis');
+    if (!b || b.hidden) return;
+    b.style.top = 'max(' + kErgebnisOben() + 'px, calc(env(safe-area-inset-top) + 8px))';
+  }
+  window.addEventListener('resize', () => kErgebnisPlatz());
 
   // ---- Reiterleisten fuellen, zweite Leiste als Fenster (v1.5.x) ----------------------
   // BESTELLT: "Darstellung der Submenü-Leiste: hier sind vor allem bei den Optionen zu viele
@@ -843,6 +867,7 @@
   // ---- Zeichnen: Kopf, Reiter, Beschreibung, Fuss, Hintergrund -----------------------
   function konsoleZeichnen() {
     const tab = kAktiverTab();
+    if (typeof kErgebnisPlatz === 'function') kErgebnisPlatz();   // v1.8.155: nur wenn sichtbar (Kopfzeile kann wechseln)
     document.body.classList.toggle('k-titel-an', tab === 'home');
     // Der Fahren-Schirm fuellt genau den Bildschirm (CSS: body.k-kacheln).
     document.body.classList.toggle('k-kacheln', tab === 'fahren');
@@ -1141,6 +1166,7 @@
     $('fa-start-titel').textContent = kRennenLaeuft() ? t('Zurück ins Rennen')
       : vfM ? t('Virtuell fahren') : (training ? t('Training starten') : t('Rennen starten'));
     $('fa-start-unter').textContent = modus + ' · ' + (vfM ? t('virtuell') : bahn ? t('auf der Bahn') : t('frei'));
+    if (typeof imFahrenKachel === 'function') imFahrenKachel();   // v1.8.155: im Internet-Raum als Host "Rennen fuer alle starten"
     // Punkte rechts neben dem Wert (in derselben .k-kopf-Zeile): so viele, wie es
     // Schaltstellungen gibt, die gewaehlte gefuellt. Bei zu vielen (z. B. Motorsound mit
     // 27 Motoren) wuerden die Punkte nicht mehr passen - dort stehen Pfeile im Markup.
@@ -1361,7 +1387,10 @@
     kn('vg-einstellungen', () => konsoleZeige('options', 'opt-virtuell'));
     // v1.6.23: im Modus Virtuell startet die Startkachel die virtuelle Fahrt (die Kachel "Virtuell fahren" ist dem
     // Umschalter Echt | Virtuell gewichen). Ein Tipp auf eine Seite des Umschalters waehlt sie, sonst wechselt er.
-    kn('fa-start', () => { if (fahrModusVirtuell() && !kRennenLaeuft()) konsoleVirtuellStarten(); else konsoleLosfahren(); });
+    kn('fa-start', () => {
+      if (typeof imFahrenStart === 'function' && imFahrenStart()) return;   // v1.8.155: Internet-Raum, Host
+      if (fahrModusVirtuell() && !kRennenLaeuft()) konsoleVirtuellStarten(); else konsoleLosfahren();
+    });
     // v1.6.37 BESTELLT: "the real/virtual button should be as big as the box ... I click the box and it switches".
     kn('fa-modus', () => fahrModusSetzen(fahrModusVirtuell() ? 'echt' : 'virtuell'));
     // v1.1.3 BESTELLT: "Tippe ich bei der Kachel STRECKE auf STRECKE oder AUF DER BAHN, soll
