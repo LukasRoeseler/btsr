@@ -19432,7 +19432,11 @@
       document.querySelector('#fa-modus [data-fm="virtuell"]').click();
       if (!fahrModusVirtuell() || !an('virtuell')) f.push('Tipp auf Virtuell schaltet nicht');
       if (!document.body.classList.contains('fm-virtuell')) f.push('Klasse fm-virtuell fehlt');
-      if (!$('fa-verbinden').hidden || !$('fa-mp').hidden) f.push('virtuell: Verbinden/Mehrspieler sichtbar');
+      // v1.8.130: Erwartung auf Wunsch des Nutzers geaendert (BESTELLT: "Wifi Multiplayer: There is no multiplayer button
+      // in the garage box in the DRIVE menu for virtual driving."): virtuell bleibt nur Verbinden versteckt, Mehrspieler
+      // ist sichtbar (WLAN mit durchsichtigen Autos und Internet Multiplayer gehen virtuell).
+      if (!$('fa-verbinden').hidden) f.push('virtuell: Verbinden sichtbar');
+      if ($('fa-mp').hidden) f.push('virtuell: Mehrspieler versteckt');
       if ($('fa-auto-titel').textContent !== t('Virtuelles Auto')) f.push('Titel ' + $('fa-auto-titel').textContent);
       if ($('fa-auto-bild').style.backgroundImage.search(/vorschau\.(png|webp)/) < 0) f.push('kein Vorschaubild');
       if ($('fa-auto-info').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Autoname fehlt: ' + $('fa-auto-info').textContent);
@@ -39400,6 +39404,343 @@
     if (document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile').length !== 3) f.push('nicht drei Kacheln');
     ['sub-mp-inet', 'im-neu', 'im-bei', 'im-code-feld', 'im-lobby', 'im-start', 'im-weg', 'im-stand'].forEach((id) => { if (!$(id)) f.push(id + ' fehlt'); });
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
+  });
+  // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should also
+  // work - just in case this isn't on your list." WLAN-Mehrspieler: durchsichtige Autos (97d-wlan-geister.js).
+  function stMgMerken() {
+    return { mp: { an: mp.an, id: mp.id, offset: mp.offset, zuschauer: mp.zuschauer, posTimer: mp.posTimer, posTaktMs: mp.posTaktMs,
+                   timer: mp.timer, pollMs: mp.pollMs, abrufAt: mp.abrufAt, posAt: mp.posAt, holt: mp.holt, name: mp.name,
+                   host: mp.host, letzterBericht: mp.letzterBericht },
+             mg: { geister: mg.geister, proben: mg.proben, modus: mg.modus, code: mg.code, andereVirtuell: mg.andereVirtuell },
+             vf: { aktiv: VF.aktiv, pts: VF.pts, nrm: VF.nrm, idx: VF.idx, x: VF.x, y: VF.y, hub: VF.hubschrauber, tprog: VF.tprog },
+             im: { an: im.an, rennen: im.rennen, geister: im.geister },
+             tiles: currentTrackTiles, rs: raceState, stand: mpLetzterStand, status: $('mp-status') ? $('mp-status').textContent : null };
+  }
+  function stMgZurueck(m) {
+    if (mp.posTimer !== null && mp.posTimer !== m.mp.posTimer) clearInterval(mp.posTimer);
+    if (mp.timer !== null && mp.timer !== m.mp.timer) clearInterval(mp.timer);
+    Object.assign(mp, m.mp);
+    Object.assign(mg, m.mg);
+    VF.aktiv = m.vf.aktiv; VF.pts = m.vf.pts; VF.nrm = m.vf.nrm; VF.idx = m.vf.idx; VF.x = m.vf.x; VF.y = m.vf.y;
+    VF.hubschrauber = m.vf.hub; VF.tprog = m.vf.tprog;
+    Object.assign(im, m.im);
+    currentTrackTiles = m.tiles; raceState = m.rs; mpLetzterStand = m.stand;
+    imStreckeMerk = null; imBogenMerk = null;
+    if (m.status !== null && $('mp-status')) $('mp-status').textContent = m.status;
+  }
+  // Kreisbahn mit 100 Punkten auf den Teilen der Strecke SG4R3G4R3; das eigene Auto bei Punkt i, q Einheiten nach aussen.
+  function stMgKreis(i, q) {
+    currentTrackTiles = codeToTrack('SG4R3G4R3').tiles;
+    const n = currentTrackTiles.length, N = 100, R = 50;
+    VF.pts = Array.from({ length: N }, (_, k) => ({ x: R * Math.cos(2 * Math.PI * k / N), y: R * Math.sin(2 * Math.PI * k / N), tile: Math.floor(k * n / N) }));
+    VF.nrm = VF.pts.map((p) => ({ x: p.x / R, y: p.y / R }));
+    imStreckeMerk = null; imBogenMerk = null;
+    VF.aktiv = true; VF.hubschrauber = false; VF.idx = i;
+    VF.x = VF.pts[i].x + VF.nrm[i].x * (q || 0); VF.y = VF.pts[i].y + VF.nrm[i].y * (q || 0);
+    return n;
+  }
+
+  stAdd('WLAN-Mehrspieler v1.8.130: eigene Probe am eigenen Kartenpunkt (vorne, Ort aus der Fahrt, Auto und Lackierung, klein; sonst keine)', () => {
+    const f = [];
+    let mass = '';
+    const m = stMgMerken();
+    try {
+      const n = stMgKreis(25, 1.5);
+      Object.assign(mp, { an: true, offset: 0, name: 'Tester' });
+      mgZuruecksetzen(); mg.modus = ''; mg.code = '';
+      const pos = mpPositionen();
+      const mitW = pos.filter((p) => p.w);
+      if (mitW.length !== 1 || !pos[0] || !pos[0].w) f.push('w nicht genau einmal vorne (' + mitW.length + ')');
+      else {
+        const w = pos[0].w, c = imStrecke().c;
+        if (w.m !== 'v' || !c || w.c !== c) f.push('Modus/Strecke ' + w.m + '/' + w.c);
+        if (w.a !== String(vfAutoWahl())) f.push('Auto ' + w.a + ' statt ' + vfAutoWahl());
+        if ((w.lv || '') !== (vfLivree(w.a) || '') || (w.l || '') !== (vfLack() || '')) f.push('Lack/Lackierung ' + w.l + '/' + w.lv);
+        const p = w.p[w.p.length - 1];
+        if (!p || Math.abs(p[1] - 0.25) > 0.002 || Math.abs(p[2] - 1.5) > 0.05 || Math.abs(p[0] - Date.now()) > 1000) f.push('Probe ' + JSON.stringify(p));
+        // Punkt 25 liegt in Teil VF.pts[25].tile; Anteil = Punkte seit Teilbeginn / Punkte des Teils (gleiche Abstaende).
+        const k = VF.pts[25].tile, a = VF.pts.findIndex((x) => x.tile === k), b = VF.pts.findIndex((x) => x.tile === k + 1);
+        const soll = k + (25 - a) / (b - a);
+        if (pos[0].i !== k || Math.abs(pos[0].i + pos[0].f - soll) > 0.02) f.push('Kartenpunkt ' + pos[0].i + '+' + pos[0].f + ' statt ' + soll.toFixed(3) + ' (n ' + n + ')');
+        if (pos[0].k !== 'Tes' || pos[0].g !== 0) f.push('Kuerzel/g ' + pos[0].k + '/' + pos[0].g);
+        const groesse = JSON.stringify({ id: mp.id, pos, strecke: mpStreckenCode() }).length;
+        if (groesse > 2000) f.push('Bericht ' + groesse + ' Byte');
+        mass = 'Teil ' + pos[0].i + ' + ' + pos[0].f + ', Auto ' + w.a + ', ' + groesse + ' Byte';
+        // Mit Info-Screen: erfunden wird der Punkt nur, wenn der Host dieselbe (oder noch keine) Strecke zeigt,
+        // sonst stuende er auf dem Fernseher an falscher Stelle (alte Info-Screens zeichnen jeden Punkt).
+        mp.zuschauer = 1; mpLetzterStand = { strecke: 'SG2R2G2R2', fahrer: [] };
+        if (mpPositionen().some((p) => p.w)) f.push('Zuschauer + andere Strecke: Punkt erfunden');
+        mpLetzterStand = { strecke: mpStreckenCode(), fahrer: [] };
+        if (!(mpPositionen()[0] || {}).w) f.push('Zuschauer + gleiche Strecke: ohne Probe');
+        mpLetzterStand = { strecke: '', fahrer: [] };
+        if (!(mpPositionen()[0] || {}).w) f.push('Zuschauer + Host ohne Strecke: ohne Probe');
+        mp.zuschauer = 0;
+      }
+      // Hoechstens MG_PROBEN Proben, die Zeit steigt.
+      for (let k = 0; k < 5; k++) {
+        mg.proben.forEach((x) => { x[0] -= 50; });         // als laegen 50 ms zwischen den Berichten
+        VF.idx = 26 + k; VF.x = VF.pts[VF.idx].x; VF.y = VF.pts[VF.idx].y;
+        mpPositionen();
+      }
+      const w2 = (mpPositionen()[0] || {}).w;
+      if (!w2 || w2.p.length !== MG_PROBEN || w2.p.some((x, k) => k && x[0] <= w2.p[k - 1][0])) f.push('Proben ' + JSON.stringify(w2 && w2.p));
+      // Ohne Anlass keine Probe: echt ohne virtuelle Mitspieler, Hubschrauber, Mehrspieler aus.
+      VF.aktiv = false; mg.andereVirtuell = false;
+      if (mpPositionen().some((p) => p.w) || mgSendenSoll()) f.push('echt ohne virtuelle Mitspieler mit Probe');
+      VF.aktiv = true; VF.hubschrauber = true;
+      if (mpPositionen().some((p) => p.w)) f.push('Hubschrauber mit Probe');
+      VF.hubschrauber = false; mp.an = false;
+      if (mgSendenSoll()) f.push('ohne Mehrspieler senden');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stMgZurueck(m); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass };
+  });
+
+  stAdd('WLAN-Mehrspieler v1.8.130: Empfang (nur gleiche Strecke, frisch, nicht man selbst; Auto und Lackierung uebernommen; echt ueber Teile; nie in VF.npcs, keine Kollision)', () => {
+    const f = [];
+    const m = stMgMerken();
+    try {
+      const n = stMgKreis(0, 0);
+      const c = imStrecke().c;
+      Object.assign(mp, { an: true, id: 'ich', offset: 0 });
+      mgZuruecksetzen();
+      const t0 = Date.now();
+      const punkt = (w) => [{ i: 1, f: 0.5, c: '#ff0000', k: 'X', g: 0, w }, { i: 3, f: 0.1, c: '#0000ff', k: 'G1', g: 1 }];
+      const d = { zeitMs: t0, fahrer: [
+        { id: 'ich', name: 'Ich', posAlter: 0.1, pos: punkt({ m: 'v', c, a: 'v5r', p: [[t0 - 500, 0.1, 0]] }) },
+        { id: 'b', name: 'B', posAlter: 0.2, pos: punkt({ m: 'v', c, a: 'p992gt3r', lv: 'drache', p: [[t0 - 700, 0.2, 1], [t0 - 450, 0.21, 1], [t0 - 200, 0.22, 1]] }) },
+        { id: 'c', name: 'C', posAlter: 0.2, pos: punkt({ m: 'v', c: 'SG2', a: 'v5r', p: [[t0 - 200, 0.2, 0]] }) },
+        { id: 'd', name: 'D', posAlter: 0.3, pos: punkt({ m: 'r', c, a: 'audi', p: [[t0 - 300, 3.5, 0]] }) },
+        { id: 'e', name: 'E', posAlter: 9, pos: punkt({ m: 'v', c, a: 'v5r', p: [[t0 - 9000, 0.2, 0]] }) },
+        { id: 'f', name: 'F alte Fassung', posAlter: 0.1, pos: [{ i: 2, f: 0.3, c: '#00ff00', k: 'F', g: 0 }] },
+        { id: 'g', name: 'G', posAlter: 0.1, pos: punkt({ m: 'v', c, p: 'kaputt' }) },
+        { id: 'h', name: 'H', laps: 2 },
+        { id: 'k', name: 'K', posAlter: 0.1, pos: punkt({ m: 'v', c, a: 'gibtsnicht', lv: 'drache', p: [[t0 - 200, 0.5, 0]] }) },
+        { id: 'l', name: 'L', posAlter: 0.1, pos: punkt({ m: 'v', c, a: 'p992gt3r', lv: 'gibtsnicht', l: '#ff0000', p: [[t0 - 200, 0.6, 0]] }) },
+      ] };
+      mgAufnehmen(d);
+      const ids = Object.keys(mg.geister).sort().join('');
+      if (ids !== 'bdkl') f.push('Geister ' + ids + ' statt bdkl');
+      const gl = mg.geister.l;
+      if (!gl || gl.auto !== 'p992gt3r' || gl.livree !== '' || gl.lack !== '#ff0000') f.push('unbekannte Lackierung L ' + JSON.stringify(gl && { a: gl.auto, lv: gl.livree, l: gl.lack }));
+      const gb = mg.geister.b, gd = mg.geister.d, gk = mg.geister.k;
+      if (!gb || gb.auto !== 'p992gt3r' || gb.livree !== 'drache' || gb.echt || gb.proben.length !== 3) f.push('B ' + JSON.stringify(gb && { a: gb.auto, lv: gb.livree, e: gb.echt, p: gb.proben.length }));
+      if (!gd || !gd.echt || gd.periode !== n || gd.auto !== 'v5r' || gd.livree) f.push('echter Fahrer D ' + JSON.stringify(gd && { e: gd.echt, p: gd.periode, a: gd.auto }));
+      if (!gk || gk.auto !== 'v5r' || gk.livree) f.push('unbekanntes Auto K ' + JSON.stringify(gk && { a: gk.auto, lv: gk.livree }));
+      if (gb && !(gb.verzugZiel >= 600 && gb.verzugZiel <= 1500)) f.push('Verzug ' + gb.verzugZiel);
+      if (gb) {
+        const L = imGeistLage(gb, imGeistSchritt(gb, mgHostJetzt(), 1 / 60));
+        if (!L || !Number.isFinite(L.x) || !Number.isFinite(L.h)) f.push('Lage B ' + JSON.stringify(L));
+      }
+      if ((VF.npcs || []).some((x) => Object.values(mg.geister).indexOf(x) >= 0)) f.push('Geist in VF.npcs');
+      if (Object.values(mg.geister).some((x) => x.kollision || x.npc)) f.push('Kollision an');
+      if (typeof vfVerkehr === 'function' && /geister|mgGeist/.test(vfVerkehr.toString())) f.push('Verkehr kennt Geister');
+      if (mgPollMs() !== MG_POLL_MS) f.push('kein schneller Abruf');
+      if (!mg.andereVirtuell) f.push('virtuelle Mitspieler nicht gemerkt');
+      // Naechster Abruf ohne B: B ist weg.
+      mgAufnehmen({ fahrer: [d.fahrer[3]] });
+      if (Object.keys(mg.geister).join('') !== 'd') f.push('nach Abschied ' + Object.keys(mg.geister).join(''));
+      if (mg.andereVirtuell) f.push('nur echter Mitspieler, trotzdem virtuell gemerkt');
+      // Wer selbst echt faehrt, legt keine Geister an, merkt sich aber virtuelle Mitspieler (dann schickt er seine Probe).
+      VF.aktiv = false;
+      mgAufnehmen(d);
+      if (Object.keys(mg.geister).length) f.push('echt mit Geistern');
+      if (!mg.andereVirtuell || mgPollMs()) f.push('echt: andereVirtuell ' + mg.andereVirtuell + ', Abruf ' + mgPollMs());
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stMgZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'B (Porsche Rot / Gold), D echt ueber Teile, K v5r, L ohne unbekannte Lackierung; C andere Strecke, E alt, F alte Fassung, G kaputt, ich: nicht' };
+  });
+
+  stAdd('WLAN-Mehrspieler v1.8.130: Info-Screen zeigt die Probe nicht als eigenen Punkt, Punkt von anderer Strecke weg', () => {
+    const f = [];
+    const code = 'SG2R2G2R2';
+    const w = { m: 'v', c: code, a: 'p992gt3r', lv: 'drache', p: [[1000, 0.2, 1], [1250, 0.21, 1]] };
+    const d = { strecke: code, zuschauer: 1, zeit: 1, rennen: { start: 1, laps: 10, laufzeit: 65 },
+      fahrer: [
+        { id: 'a', name: 'Luuke', laps: 3, letzte: 8.4, beste: 8.1, alter: 0.2, posAlter: 0.1,
+          pos: [{ i: 2, f: 0.5, c: '#ff4040', k: 'Luu', g: 0, w }, { i: 5, f: 0.2, c: '#40c0ff', k: 'G1', g: 1 }] },
+        { id: 'b', name: 'SeVen', laps: 2, letzte: 9.0, beste: 8.8, alter: 0.4, posAlter: 0.2,
+          pos: [{ i: 7, f: 0.9, c: '#3ddc84', k: 'SeV', g: 0 }] },
+        // Virtuell auf einer ANDEREN Strecke: der neue Info-Screen laesst den Punkt weg.
+        { id: 'c', name: 'Cora', laps: 1, letzte: 9.5, beste: 9.5, alter: 0.3, posAlter: 0.1,
+          pos: [{ i: 1, f: 0.4, c: '#ffff00', k: 'Cor', g: 0, w: { m: 'v', c: 'SG4R3G4R3', p: [[1000, 0.1, 0]] } }] },
+      ] };
+    const merk = { schl: mpi.schluessel, n: mpi.n, geo: mpi.geo, spur: new Map(mpi.spur) };
+    const karte = $('mpi-karte'), alt = karte ? karte.innerHTML : '';
+    try {
+      mpi.schluessel = null;
+      mpi.spur.clear();
+      mpiAufnehmen(d);
+      const autos = karte ? [...karte.querySelectorAll('g.karte-autos > g')].filter((g) => g.getAttribute('visibility') !== 'hidden').length : 0;
+      const texte = karte ? [...karte.querySelectorAll('g.karte-autos text')].map((x) => x.textContent) : [];
+      if (autos !== 3) f.push(autos + ' Autos statt 3');
+      if (texte.join(',') !== 'Luu,G1,SeV') f.push('Kuerzel ' + texte.join(','));
+      if (mpi.spur.size !== 3) f.push(mpi.spur.size + ' Spuren');
+      if (mpi.spur.has('c:0')) f.push('Punkt von anderer Strecke gezeichnet');
+      const a0 = mpi.spur.get('a:0');
+      if (!a0 || Math.abs(a0.ort - 2.5) > 1e-6) f.push('Ort des Punkts mit Probe ' + (a0 && a0.ort));
+      // Der Punkt mit der Probe ist ein normaler Kartenpunkt: i und f gesetzt, g 0.
+      if (!(Number.isFinite(d.fahrer[0].pos[0].i) && Number.isFinite(d.fahrer[0].pos[0].f))) f.push('ohne i/f');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      mpi.schluessel = merk.schl; mpi.n = merk.n; mpi.geo = merk.geo; mpi.spur = merk.spur;
+      if (karte) karte.innerHTML = alt;
+      if ($('mpi-rows')) $('mpi-rows').innerHTML = '';
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '3 Punkte wie ohne Probe, Luu an 2,5, andere Strecke weggelassen' };
+  });
+
+  stAdd('WLAN-Mehrspieler v1.8.130: Takt (virtuell alle 250 ms auch ohne Info-Screen, Abruf 400 ms nur mit Mitspielern, sonst alte Takte)', async () => {
+    const f = [];
+    const m = stMgMerken();
+    const echtFetch = window.fetch;
+    const gesendet = [];
+    try {
+      window.fetch = (url, init) => { gesendet.push({ url: String(url), rumpf: init && init.body ? JSON.parse(init.body) : null }); return Promise.reject(new Error('probe')); };
+      stMgKreis(10, 0);
+      if (mp.posTimer !== null) { clearInterval(mp.posTimer); }
+      if (mp.timer !== null) { clearInterval(mp.timer); }
+      Object.assign(mp, { an: true, host: 'http://pruefhost:8080', zuschauer: 0, posTimer: null, posTaktMs: undefined, timer: null, offset: 0, letzterBericht: Date.now() });
+      mgZuruecksetzen();
+      mpPosTakt();
+      if (mp.posTimer === null || mp.posTaktMs !== MG_SENDE_MS) f.push('virtuell ohne Zuschauer: Takt ' + mp.posTaktMs);
+      mp.posAt = 0;
+      mpPosBerichten();
+      mpPosBerichten();                                   // gleich danach: gedrosselt
+      const berichte = gesendet.filter((g) => g.url.indexOf('/mp/report') >= 0);
+      if (berichte.length !== 1) f.push(berichte.length + ' Berichte statt 1');
+      else if (!berichte[0].rumpf || !berichte[0].rumpf.pos || !berichte[0].rumpf.pos[0] || !berichte[0].rumpf.pos[0].w) f.push('Bericht ohne Probe');
+      VF.aktiv = false;
+      mpPosTakt();
+      if (mp.posTimer !== null) f.push('echt ohne Zuschauer: Takt laeuft');
+      mp.zuschauer = 1;
+      mpPosTakt();
+      if (mp.posTimer === null || mp.posTaktMs !== MP_POS_MS) f.push('echt mit Zuschauer: Takt ' + mp.posTaktMs);
+      // Abruf: schnell nur virtuell mit einem Geist; mpPollTakt legt nie selbst einen Takt an.
+      VF.aktiv = true;
+      mg.geister = { b: imGeistNeu('b') };
+      mpPollTakt();
+      if (mp.timer !== null) f.push('Abruftakt ohne mpJoin angelegt');
+      mp.timer = setInterval(() => {}, 100000); mp.pollMs = MP_POLL_MS;
+      mpPollTakt();
+      if (mp.pollMs !== MG_POLL_MS) f.push('Abruf ' + mp.pollMs + ' statt ' + MG_POLL_MS);
+      // Im Rennen trotzdem schnell; laeuft die vorige Abfrage noch, keine zweite.
+      raceState = 'racing'; mp.abrufAt = Date.now() - 500; mp.holt = false; gesendet.length = 0;
+      await mpHolen();
+      if (!gesendet.some((g) => g.url.indexOf('/mp/state') >= 0)) f.push('im Rennen nach 0,5 s nicht abgefragt');
+      mp.abrufAt = Date.now() - 500; mp.holt = true; gesendet.length = 0;
+      await mpHolen();
+      if (gesendet.length) f.push('zweite Abfrage waehrend der ersten');
+      mg.geister = {};
+      mpPollTakt();
+      if (mp.pollMs !== MP_POLL_MS) f.push('ohne Mitspieler Abruf ' + mp.pollMs);
+      mp.abrufAt = Date.now() - 1600; mp.holt = false; gesendet.length = 0;
+      await mpHolen();
+      if (gesendet.length) f.push('ohne Mitspieler im Rennen nach 1,6 s abgefragt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { window.fetch = echtFetch; stMgZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'senden 250 ms, Abruf 400 ms mit Mitspieler, sonst 330 ms / 1,5 s / 3 s' };
+  });
+
+  stAdd('WLAN-Mehrspieler v1.8.130: beide Quellen zeichnen ueber denselben Weg (Internet Multiplayer unveraendert)', () => {
+    const f = [];
+    const m = stMgMerken();
+    const echtZeichnen = imGeisterZeichnen;
+    const aufrufe = [];
+    try {
+      imGeisterZeichnen = (gl, pv, b, a, geister, tS, uhr) => { aufrufe.push({ geister, tS, uhr }); };
+      stMgKreis(0, 0);
+      VF.tprog = VF.tprog || {};
+      Object.assign(im, { an: true, rennen: { nr: 1 }, geister: { x: imGeistNeu('x') } });
+      Object.assign(mp, { an: true, offset: 1234 });
+      mg.geister = { y: imGeistNeu('y') };
+      imGeisterMalen(null, null, null, 0);
+      mgGeisterMalen(null, null, null, 0);
+      if (aufrufe.length !== 2) f.push(aufrufe.length + ' Aufrufe statt 2');
+      else {
+        if (aufrufe[0].geister !== im.geister || aufrufe[1].geister !== mg.geister) f.push('falsche Geister');
+        if (aufrufe[0].uhr === aufrufe[1].uhr) f.push('eine Uhr fuer beide Quellen');
+        if (Math.abs(aufrufe[1].tS - (Date.now() + 1234)) > 200) f.push('WLAN nicht in Host-Uhr');
+        if (Math.abs(aufrufe[0].tS - imServerJetzt()) > 200) f.push('Internet nicht in Server-Uhr');
+      }
+      aufrufe.length = 0;
+      mp.an = false; im.rennen = null;
+      imGeisterMalen(null, null, null, 0);
+      mgGeisterMalen(null, null, null, 0);
+      if (aufrufe.length) f.push('gezeichnet ohne Raum/Mehrspieler');
+      const vm = vfSzeneMalen.toString();
+      if (vm.indexOf('imGeisterMalen(gl, pv, blick, auge)') < 0 || vm.indexOf('mgGeisterMalen(gl, pv, blick, auge)') < 0) f.push('Haken in vfSzeneMalen');
+      if (echtZeichnen.toString().indexOf('vfModellZeichnen') < 0 || echtZeichnen.toString().indexOf('livreeFest') < 0) f.push('Zeichnen ohne Modell/Lackierung');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { imGeisterZeichnen = echtZeichnen; stMgZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Internet und WLAN ueber imGeisterZeichnen, je eigene Uhr' };
+  });
+
+  // v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for virtual
+  // driving." Der Knopf #fa-mp bleibt im Modus Virtuell sichtbar (51-konsole.js konsoleFahrenZeichnen), ist mit dem Pad
+  // erreichbar, und auf der Mehrspieler-Seite sind alle drei Wege offen; der Hinweis zum Virtuellen steht nur virtuell.
+  stAdd('Mehrspieler v1.8.130: Knopf in der Autos-Kachel auch virtuell, alle drei Wege offen, echt unveraendert', () => {
+    const f = [];
+    const merkFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
+    const merkTab = kAktiverTab(), merkStapel = kStapel.slice();
+    const sichtbar = (el) => !!el && !el.hidden && getComputedStyle(el).display !== 'none';
+    const seite = (key) => {
+      const sub = $('sub-' + key);
+      return sub && getComputedStyle(sub).display !== 'none';
+    };
+    let wege = 0;
+    try {
+      kStapel = [];
+      showTab('fahren');
+      fahrModusSetzen('virtuell');
+      const kn = $('fa-mp');
+      if (!sichtbar(kn)) f.push('virtuell: Mehrspieler versteckt');
+      if (sichtbar($('fa-verbinden'))) f.push('virtuell: Verbinden sichtbar');
+      menuNavEnsureContext();
+      if (!menuNavRows().some((r) => r.el === kn)) f.push('virtuell: Steuerkreuz erreicht den Knopf nicht');
+      if (innerWidth && innerHeight && kn) {
+        // Raeumlich: von Garage aus ist der Knopf mit hoechstens zwei Schritten (rechts/unten) zu erreichen.
+        konsoleFokusAuf('fa-garage');
+        let erreicht = false;
+        for (const d of ['right', 'down']) {
+          konsoleFokusAuf('fa-garage');
+          menuNavRaum(d);
+          const r = menuNavRows()[menuNavIndex];
+          if (r && r.el === kn) erreicht = true;
+        }
+        if (!erreicht) f.push('virtuell: von Garage nicht mit rechts/unten zum Mehrspieler');
+      }
+      if (kn) kn.click();
+      if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
+      if (!sichtbar($('mp-virtuell-hinweis'))) f.push('Hinweis Virtuell fehlt');
+      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      if (kacheln.length !== 3) f.push(kacheln.length + ' Wege statt 3');
+      kacheln.forEach((k) => {
+        const key = k.dataset.sub;
+        if (k.disabled || !sichtbar(k)) { f.push(key + ' gesperrt/versteckt'); return; }
+        k.click();
+        if (!seite(key)) { f.push(key + ' oeffnet nicht'); return; }
+        const knoepfe = key === 'mp-inet' ? ['im-neu', 'im-bei'] : ['mp-join'];
+        const zu = knoepfe.filter((id) => !$(id) || $(id).disabled || !$('sub-' + key).contains($(id)) || !sichtbar($(id)));
+        if (zu.length) f.push(key + ': ' + zu.join(',') + ' nicht bedienbar');
+        else wege++;
+        showSubpage('');
+      });
+      konsoleZurueck();
+      if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
+      // Echt wie bisher: Verbinden und Mehrspieler sichtbar, kein Hinweis.
+      fahrModusSetzen('echt');
+      if (!sichtbar($('fa-verbinden')) || !sichtbar(kn)) f.push('echt: Verbinden/Mehrspieler versteckt');
+      if (sichtbar($('mp-virtuell-hinweis'))) f.push('echt: Hinweis Virtuell sichtbar');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkFm); } catch (e) { /* egal */ }
+      konsoleFahrenZeichnen();
+      showSubpage('');
+      kStapel = merkStapel;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell sichtbar und per Pad erreichbar, ' + wege + ' Wege bedienbar, echt unveraendert' };
   });
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
   // through gates 1-5". Die Studie haengt sich mit drei Haken an die virtuelle Fahrt (opts.frei, VF.studieMalen, VF.bildHook);

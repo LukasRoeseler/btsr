@@ -8363,6 +8363,9 @@
     // v1.8.105 BESTELLT: "For virtual racing, each player should be able to see the other but without collisions."
     // Internet Multiplayer (97c-internet.js): die anderen als durchscheinende Geister, nicht in VF.npcs (keine Kollision).
     if (typeof imGeisterMalen === 'function') imGeisterMalen(gl, pv, blick, auge);
+    // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should
+    // also work". Dasselbe fuer den WLAN-Mehrspieler (97d-wlan-geister.js), ebenfalls nicht in VF.npcs.
+    if (typeof mgGeisterMalen === 'function') mgGeisterMalen(gl, pv, blick, auge);
   }
   function vfMalen() {
     const gl = VF.gl, cv = VF.cv;

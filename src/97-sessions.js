@@ -657,13 +657,22 @@
   // zwei Geräten steht noch aus - die Zustandsübertragung ist damit belegt, das Zusammenspiel
   // von Host und mehreren Fahrern plus Ghosts auf der Strecke bleibt Hardware-verifikation.
   function mpPositionen() {
-    const marken = (typeof trackCarMarks === 'function') ? trackCarMarks() : [];
-    return marken.filter((m) => m && m.index !== null && m.index !== undefined).slice(0, 8)
-      .map((m) => ({ i: m.index, f: Math.round((m.phase || 0) * 1000) / 1000,
-                     c: m.farbe || '#ffffff',
-                     k: String(m.rolle === 'player' ? (mp.name || m.kuerzel || '') : (m.kuerzel || ''))
-                          .slice(0, 3),
-                     g: m.rolle === 'ghost' ? 1 : 0 }));
+    let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
+      .filter((m) => m && m.index !== null && m.index !== undefined);
+    // v1.8.130: die eigene Probe fuer die durchsichtigen Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
+    // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
+    // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.
+    if (typeof mgPunktMitProbe === 'function') marken = mgPunktMitProbe(marken);
+    return marken.slice(0, 8)
+      .map((m) => {
+        const o = { i: m.index, f: Math.round((m.phase || 0) * 1000) / 1000,
+                    c: m.farbe || '#ffffff',
+                    k: String(m.rolle === 'player' ? (mp.name || m.kuerzel || '') : (m.kuerzel || ''))
+                         .slice(0, 3),
+                    g: m.rolle === 'ghost' ? 1 : 0 };
+        if (m.w) o.w = m.w;
+        return o;
+      });
   }
 
   function mpStreckenCode() {
@@ -674,8 +683,12 @@
   }
 
   function mpPosBerichten() {
-    if (!mp.an || mp.zuschauer <= 0) return;
-    if (mpImRennen() && Date.now() - mp.posAt < MP_POS_RENNEN_MS - 40) return;
+    // v1.8.130: in der virtuellen Fahrt (oder echt, wenn auf derselben Strecke jemand virtuell faehrt) auch ohne
+    // Zuschauer, im Takt von mgSendeMs (97d-wlan-geister.js).
+    const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
+    if (!mp.an || (mp.zuschauer <= 0 && !geist)) return;
+    if (geist ? Date.now() - mp.posAt < mgSendeMs() - 40
+      : (mpImRennen() && Date.now() - mp.posAt < MP_POS_RENNEN_MS - 40)) return;
     mp.posAt = Date.now();
     fetch(mpUrl('/mp/report'), {
       method: 'POST', cache: 'no-store',
@@ -685,9 +698,13 @@
   }
 
   function mpPosTakt() {
-    const soll = mp.an && mp.zuschauer > 0;
-    if (soll && mp.posTimer === null) mp.posTimer = setInterval(mpPosBerichten, MP_POS_MS);
-    if (!soll && mp.posTimer !== null) { clearInterval(mp.posTimer); mp.posTimer = null; }
+    // v1.8.130: mit eigener Probe fuer die durchsichtigen Autos eigener Takt (virtuell 250 ms, echt 500 ms); ohne sie
+    // wie bisher nur mit Zuschauer und MP_POS_MS.
+    const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
+    const soll = mp.an && (mp.zuschauer > 0 || geist);
+    const ms = geist ? mgSendeMs() : MP_POS_MS;
+    if (mp.posTimer !== null && (!soll || (mp.posTaktMs || MP_POS_MS) !== ms)) { clearInterval(mp.posTimer); mp.posTimer = null; }
+    if (soll && mp.posTimer === null) { mp.posTaktMs = ms; mp.posTimer = setInterval(mpPosBerichten, ms); }
   }
 
   // Aus playerLapCrossed gerufen. Eine Runde ist der Moment, in dem sich die Rangliste
@@ -1013,8 +1030,13 @@
 
   async function mpHolen(sofort) {
     if (!mp.an) return;
-    if (sofort !== true && mpImRennen() && Date.now() - mp.abrufAt < MP_POLL_RENNEN_MS - 100) return;
+    // v1.8.130: faehrt man virtuell und ein anderer auf derselben Strecke schickt Proben, alle MG_POLL_MS (auch im
+    // Rennen); dann auch keine zweite Abfrage, solange die vorige noch unterwegs ist.
+    const schnell = typeof mgPollMs === 'function' && mgPollMs() > 0;
+    if (sofort !== true && schnell && mp.holt && Date.now() - mp.abrufAt < 4000) return;
+    if (sofort !== true && !schnell && mpImRennen() && Date.now() - mp.abrufAt < MP_POLL_RENNEN_MS - 100) return;
     mp.abrufAt = Date.now();
+    mp.holt = true;
     // Lebenszeichen, wenn lange kein Rundenschluss war: ohne das wird die eigene Zeile im
     // Ueberblicksschirm nach zehn Sekunden blass, obwohl man faehrt.
     if (Date.now() - mp.letzterBericht > MP_HEARTBEAT_MS) mpBerichten();
@@ -1031,7 +1053,9 @@
       mpRennenPruefen(d.rennen, d.boot);
       mp.zuschauer = d.zuschauer || 0;
       mpLetzterStand = d;
+      if (typeof mgAufnehmen === 'function') mgAufnehmen(d);
       mpPosTakt();
+      mpPollTakt();
       mpZeichnen(d);
       mpEndePruefen(d);
       if (typeof autoGelbMpPruefen === 'function') autoGelbMpPruefen(d);
@@ -1041,7 +1065,17 @@
             + t('Fahrer'));
     } catch (e) {
       mpSay(t('kein Kontakt zum Host') + ': ' + e.message, true);
-    }
+    } finally { mp.holt = false; }
+  }
+  // v1.8.130: den Abruftakt anpassen (schnell nur mit durchsichtigen Autos, sonst MP_POLL_MS). Legt nie selbst einen
+  // Takt an, nur mpJoin; so bleibt nach einem Selbsttest mit mp.an kein Zeitgeber zurueck.
+  function mpPollTakt() {
+    if (!mp.an || mp.timer === null) return;
+    const ms = (typeof mgPollMs === 'function' && mgPollMs()) || MP_POLL_MS;
+    if ((mp.pollMs || MP_POLL_MS) === ms) return;
+    clearInterval(mp.timer);
+    mp.pollMs = ms;
+    mp.timer = setInterval(mpHolen, ms);
   }
 
   function mpZeichnen(d) {
@@ -1091,7 +1125,7 @@
     mpSpeichern();
     mp.an = true;
     mp.bekannt = null;
-    if (mp.timer === null) mp.timer = setInterval(mpHolen, MP_POLL_MS);
+    if (mp.timer === null) { mp.pollMs = MP_POLL_MS; mp.timer = setInterval(mpHolen, MP_POLL_MS); }
     mpBerichten();
     mpHolen();
     log('Mehrspieler: bei ' + mp.host + ' angemeldet als "' + (mp.name || 'ohne Namen')
@@ -1110,6 +1144,7 @@
     mp.planBereit = null;
     mp.an = false;
     mp.bekannt = null;
+    if (typeof mgZuruecksetzen === 'function') mgZuruecksetzen();
     mpPosTakt();
     if (mp.timer !== null) { clearInterval(mp.timer); mp.timer = null; }
     mpSay(t('nicht verbunden'));
@@ -1178,10 +1213,14 @@
     }
     // Stuetzpunkte je Auto: Ort (Kachel + Anteil) zu dem Zeitpunkt, an dem er gemeldet wurde.
     const gesehen = new Set();
+    // v1.8.130: ein Punkt mit Probe (w, durchsichtige Autos, 97d-wlan-geister.js) von einer ANDEREN Strecke als der
+    // gezeigten bleibt weg (virtuelle Fahrt auf einer anderen Strecke: Teil und Anteil passen nicht auf diese Karte).
+    const gezeigt = String(code).slice(0, 160);
     (d.fahrer || []).forEach((f) => {
       if (!f.pos || f.posAlter === undefined || f.posAlter > 3) return;
       const t0 = jetzt - f.posAlter * 1000;
       f.pos.forEach((p, k) => {
+        if (p && p.w && typeof p.w.c === 'string' && p.w.c !== gezeigt) return;
         const schl = f.id + ':' + k;
         gesehen.add(schl);
         const ort = (p.i || 0) + Math.max(0, Math.min(0.999, p.f || 0));

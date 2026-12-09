@@ -583,15 +583,22 @@
       da[p.pid] = true;
       g.echt = s.pt === 'r';
       g.name = p.name;
-      g.auto = info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r';
-      g.lack = info.m === 'v' ? (info.l || '') : '';
-      g.livree = info.m === 'v' && typeof VF_LIVREES !== 'undefined' && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
+      imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       let neu = false;
       for (const q of s.p) if (imGeistProbe(g, q[0], q[1], q[2], periode)) neu = true;
       if (neu) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
+  }
+
+  // Modell, Lack und Lackierung eines Geists aus der Info des Spielers (m 'v'/'r', a Auto, l Lack, lv Lackierung).
+  // Echte Fahrer und unbekannte Modelle: v5r ohne Lack. v1.8.130: auch fuer die WLAN-Geister (97d-wlan-geister.js).
+  function imGeistInfoSetzen(g, info) {
+    info = info || {};
+    g.auto = info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r';
+    g.lack = info.m === 'v' ? (info.l || '') : '';
+    g.livree = info.m === 'v' && typeof VF_LIVREES !== 'undefined' && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
   }
 
   // ---- Geister zeichnen (aus vfModellMalen, 60d-virtuell.js) --------------------------------------------------------
@@ -607,16 +614,20 @@
     }
     return e.M;
   }
-  let imMalenZuletzt = 0;
+  const imMalUhr = { zuletzt: 0 };
   function imGeisterMalen(gl, pv, blick, auge) {
     if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
-    const pids = Object.keys(im.geister);
+    imGeisterZeichnen(gl, pv, blick, auge, im.geister, imServerJetzt(), imMalUhr);
+  }
+  // v1.8.130: der gemeinsame Teil fuer beide Quellen (Internet: im.geister mit Server-Uhr; WLAN: mg.geister mit Host-Uhr,
+  // 97d-wlan-geister.js). uhr merkt je Quelle das letzte Bild (Bildschritt fuer Verzug und Glaetten).
+  function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr) {
+    const pids = Object.keys(geister || {});
     if (!pids.length) return;
-    const jetzt = performance.now(), dt = imMalenZuletzt ? (jetzt - imMalenZuletzt) / 1000 : 0;
-    imMalenZuletzt = jetzt;
-    const tS = imServerJetzt();
+    const jetzt = performance.now(), dt = uhr.zuletzt ? (jetzt - uhr.zuletzt) / 1000 : 0;
+    uhr.zuletzt = jetzt;
     for (const pid of pids) {
-      const g = im.geister[pid];
+      const g = geister[pid];
       const anz = imGeistSchritt(g, tS, dt);
       const o = imGeistLage(g, anz);
       if (!o) continue;
