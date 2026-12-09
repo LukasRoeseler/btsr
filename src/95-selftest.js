@@ -39205,7 +39205,7 @@
   // Der Zustand `im` wird je Test gesichert und zurueckgeschrieben (stImMerken / stImZurueck).
   function stImMerken() {
     const ls = {};
-    [IM_RAUM_STORE, IM_JA_STORE, CH_ONLINE_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
+    [IM_RAUM_STORE, IM_JA_STORE, IM_TURN_STORE, CH_ONLINE_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
     return { im: Object.assign({}, im, { proben: im.proben.slice(), posPuffer: im.posPuffer.slice(), geister: Object.assign({}, im.geister), ortVorMap: Object.assign({}, im.ortVorMap || {}) }), ls };
   }
   function stImZurueck(m) {
@@ -39213,6 +39213,7 @@
     if (im.posTimer) { clearInterval(im.posTimer); }
     if (im.planTimer) { clearTimeout(im.planTimer); }
     imP2pAufraeumen();
+    imP2p.serverIce = [];
     imP2p.hostPid = ''; imP2p.aktiv = true; imP2p.rtcCtor = null; imP2p.posMs = IM_P2P_POS_MS;
     if (imBrowser.timer) { clearInterval(imBrowser.timer); imBrowser.timer = null; }
     imBrowser.raeume = []; imBrowser.fehler = '';
@@ -41527,4 +41528,293 @@
     const dt = performance.now() - t0;
     if (!(dt < 25) || !Number.isFinite(s)) f.push('Regler zu langsam: ' + dt.toFixed(2) + ' ms');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'controlHeartbeat unveraendert, 100x Regler in ' + dt.toFixed(2) + ' ms' };
+  });
+
+  // ---- v1.8.179: WebRTC-Signalisierung, Zweiphasen-Zeitlimit, TURN & Echt-Fahren-Pfad ----
+  stAdd('Online v1.8.179: Signaling-Huckepack auf sig_send & schneller Host-Lobby-Takt (1500 ms)', async () => {
+    const f = [];
+    const m = stImMerken();
+    const echtFetch = window.fetch;
+    try {
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+      if (txt && a >= 0 && b > a) {
+        let T = 1.73e12;
+        const store = {};
+        const cache = {
+          get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+          put: (k, v, ttl) => { store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+          remove: (k) => { delete store[k]; },
+          getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; }
+        };
+        const raumPost = new Function('CacheService', 'LockService', 'Date', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+        const P = (d) => { T += 600; return raumPost(Object.assign({ art: 'raum' }, d)); };
+        const host = P({ a: 'neu', k: 'hk1', name: 'Host' });
+        const gast = P({ a: 'bei', k: 'hk2', code: host.code, name: 'Gast' });
+        const s1 = P({ a: 'sig_send', code: host.code, pid: host.pid, tok: host.tok, to: gast.pid, msg: { t: 'answer', gen: 1, sdp: 'v=0\r\n' } });
+        if (!s1.ok || (s1.sig && s1.sig.length)) f.push('Host sig_send unerwartete sig: ' + JSON.stringify(s1));
+        const s2 = P({ a: 'sig_send', code: host.code, pid: gast.pid, tok: gast.tok, to: host.pid, msg: { t: 'ice', gen: 1, cs: [{ candidate: 'candidate:1 1 udp 1 1.2.3.4 9 typ host', sdpMid: '0', sdpMLineIndex: 0 }] } });
+        if (!s2.ok || !Array.isArray(s2.sig) || s2.sig.length !== 1 || s2.sig[0].msg.t !== 'answer') {
+          f.push('sig_send lieferte kein Huckepack-Signal: ' + JSON.stringify(s2));
+        }
+        const sp = P({ a: 'sig_poll', code: host.code, pid: gast.pid, tok: gast.tok });
+        if (!sp.ok || (sp.sig && sp.sig.length)) f.push('Postfach nach Huckepack nicht leer: ' + JSON.stringify(sp));
+      } else {
+        f.push('Apps Script RAUM Block nicht lesbar');
+      }
+      // Client-Seite: imP2pSigSenden verarbeitet j.sig aus sig_send-Antwort.
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.tok = 'tok1';
+      im.raum = stImRaum([{ pid: 'h1', name: 'Host' }, { pid: 'g1', name: 'Gast' }], { host: 'h1', phase: 'lobby' });
+      imP2p.hostPid = 'h1'; imP2p.gen = 2;
+      let remoteOk = false;
+      const peer = { pid: 'h1', gen: 2, state: 'connecting', sigTx: 0, sigRx: 0, remoteIce: 0, iceIn: [],
+        pc: { signalingState: 'have-local-offer', remoteDescription: null,
+              setRemoteDescription: async (d) => { peer.pc.remoteDescription = d; remoteOk = true; },
+              addIceCandidate: async () => {} } };
+      imP2p.peers = { h1: peer };
+      window.fetch = async () => ({ json: async () => ({ ok: true, zeit: Date.now(), sig: [{ from: 'h1', msg: { t: 'answer', gen: 2, sdp: 'v=0\r\n' } }] }) });
+      imP2pSigSenden('h1', { t: 'ice', gen: 2, cs: [{ candidate: 'candidate:1 1 udp 1 1.2.3.4 9 typ host' }] });
+      await new Promise((r) => setTimeout(r, 60));
+      if (!remoteOk || peer.phase !== 'ice') f.push('Client verarbeitete Huckepack-sig nicht: remoteOk=' + remoteOk + ' phase=' + peer.phase);
+      // Host-Lobby-Takt 1500 ms vs Gast-Lobby-Takt 3000 ms (im.rennen null, raceState nicht im Rennen).
+      im.rennen = null; im.fehler = 0;
+      const gastMs = imTaktMs();
+      im.pid = 'h1';
+      const hostMs = imTaktMs();
+      if (hostMs !== 1500) f.push('Host-Lobby-Takt ' + hostMs + ' statt 1500');
+      if (gastMs !== 3000) f.push('Gast-Lobby-Takt ' + gastMs + ' statt 3000');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { window.fetch = echtFetch; stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'sig_send Huckepack Server+Client ok, Host-Lobby 1500 ms / Gast 3000 ms' };
+  });
+
+  stAdd('Online v1.8.179: Zweiphasen-Zeitlimit (20 s Sig + 15 s ICE), SDP-Fehler statt Timeout, ICE-Diagnose & Relay-Badge', async () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.tok = 'tok1';
+      const raum = stImRaum([{ pid: 'h1', name: 'Host' }, { pid: 'g1', name: 'Gast' }], { host: 'h1' });
+      im.raum = raum; imP2p.hostPid = 'h1'; imP2p.gen = 1;
+      imP2p.rtcCtor = function FakePC() {
+        this.signalingState = 'have-local-offer';
+        this.iceConnectionState = 'new';
+        this.connectionState = 'new';
+        this.remoteDescription = null;
+        this.setRemoteDescription = async (d) => { this.remoteDescription = d; };
+        this.addIceCandidate = async () => {};
+        this.close = () => {};
+      };
+      const pr = imP2pPeerAnlegen('h1', 1);
+      if (!pr || pr.phase !== 'sig' || pr.timeoutMs !== 20000) f.push('Phase 1 falsch: ' + (pr && pr.phase) + '/' + (pr && pr.timeoutMs));
+      // Nach 18 s Signalisierung noch KEIN Timeout.
+      if (imP2pFallbackFaellig(pr, pr.phaseSeit + 18000)) f.push('zu frueh Timeout bei 18 s Signalisierung');
+      // Answer trifft ein -> frisches 15-s-ICE-Budget und remoteIce gezaehlt.
+      const sdpMitKand = 'v=0\r\na=candidate:1 1 udp 1 1.2.3.4 5000 typ host\r\na=candidate:2 1 udp 1 5.6.7.8 6000 typ srflx\r\n';
+      await imP2pSignaleVerarbeiten([{ from: 'h1', msg: { t: 'answer', gen: 1, sdp: sdpMitKand } }]);
+      if (pr.phase !== 'ice' || pr.timeoutMs !== 15000 || pr.remoteIce !== 2) {
+        f.push('Phase 2 falsch: phase=' + pr.phase + ' ms=' + pr.timeoutMs + ' rem=' + pr.remoteIce);
+      }
+      if (imP2pFallbackFaellig(pr, pr.phaseSeit + 10000)) f.push('ICE-Phase zu frueh abgelaufen bei 10 s');
+      if (!imP2pFallbackFaellig(pr, pr.phaseSeit + 15500)) f.push('ICE-Phase nicht abgelaufen nach 15,5 s');
+      // Diagnose bei Timeout: h/s/r und iceState.
+      pr.iceHost = 2; pr.iceSrflx = 1; pr.iceRelay = 0; pr.iceState = 'checking';
+      imP2pFallbackSetzen(pr);
+      const stTo = imP2pPeerStatus('h1', raum);
+      if (pr.grund !== 'timeout' || stTo.text.indexOf('h:2 s:1 r:0 · checking') < 0) f.push('Timeout-Diagnose falsch: ' + JSON.stringify(stTo));
+      // setRemoteDescription wirft -> sdp-err (NICHT timeout!).
+      imP2p.rtcCtor = function ErrPC() {
+        this.signalingState = 'have-local-offer';
+        this.iceConnectionState = 'new';
+        this.connectionState = 'new';
+        this.setRemoteDescription = async () => { throw new Error('Invalid SDP line'); };
+        this.close = () => {};
+      };
+      const prErr = imP2pPeerAnlegen('h1', 2);
+      imP2p.gen = 2;
+      await imP2pSignaleVerarbeiten([{ from: 'h1', msg: { t: 'answer', gen: 2, sdp: 'kaputt' } }]);
+      if (prErr.state !== 'fallback' || prErr.grund !== 'sdp-err' || !prErr.sdpErr) {
+        f.push('SDP-Fehler nicht erkannt: state=' + prErr.state + ' grund=' + prErr.grund + ' err=' + prErr.sdpErr);
+      }
+      const stSdp = imP2pPeerStatus('h1', raum);
+      if (stSdp.text.indexOf(t('SDP-Fehler')) < 0) f.push('SDP-Fehler fehlt im Lobby-Text: ' + stSdp.text);
+      // Relay vs direkt Badge (Lobby & HUD).
+      imP2p.peers = { h1: { pid: 'h1', state: 'open', rtt: 48, candType: 'relay' } };
+      imP2p.clockRtt = 48;
+      const stRel = imP2pPeerStatus('h1', raum);
+      const hudRel = imHudBadgeDaten();
+      if (stRel.code !== 'turn' || stRel.text.indexOf(t('Relay')) < 0 || !hudRel || hudRel.kl !== 'turn' || hudRel.text.indexOf('48 ms') < 0) {
+        f.push('Relay-Anzeige falsch: lobby=' + JSON.stringify(stRel) + ' hud=' + JSON.stringify(hudRel));
+      }
+      imP2p.peers.h1.candType = 'direct'; imP2p.peers.h1.rtt = 22; imP2p.clockRtt = 22;
+      const hudDir = imHudBadgeDaten();
+      if (!hudDir || hudDir.kl !== 'direct' || hudDir.text.indexOf('22 ms') < 0) f.push('Direkt-Anzeige falsch: ' + JSON.stringify(hudDir));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '20 s Sig + 15 s ICE, sdp-err, Diagnose (h/s/r), direkt vs Relay ok' };
+  });
+
+  stAdd('Online v1.8.179: Smartes ICE-Sammeln (frueh nach srflx/relay) & keine verlorenen Kandidaten in imP2pSdpSenden', async () => {
+    const f = [];
+    const m = stImMerken();
+    const echtFetch = window.fetch;
+    try {
+      // 1. Smartes Sammeln loest ~150 ms nach srflx auf statt volle 1200 ms zu warten.
+      const fakePc = { iceGatheringState: 'gathering' };
+      const fakePeer = { iceHost: 0, iceSrflx: 0, iceRelay: 0, onGatherExt: null, onGatherDone: null };
+      const t0 = performance.now();
+      const prom = imP2pSammeln(fakePc, 1200, fakePeer);
+      setTimeout(() => { fakePeer.iceSrflx++; if (fakePeer.onGatherExt) fakePeer.onGatherExt(); }, 30);
+      await prom;
+      const dt = performance.now() - t0;
+      if (!(dt >= 100 && dt < 700)) f.push('Smart-Gather dauerte ' + Math.round(dt) + ' ms statt ~180 ms');
+      // 2. imP2pSdpSenden: fehlende Kandidaten aus iceGesammelt werden auch bei getrennt===false nachgetroepfelt.
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.tok = 'tok1'; imP2p.gen = 1;
+      const sent = [];
+      window.fetch = async (u, init) => { const d = JSON.parse(init.body); sent.push(d); return { json: async () => ({ ok: true, zeit: Date.now() }) }; };
+      const c1 = 'candidate:1 1 udp 2122260223 192.168.1.2 50001 typ host';
+      const c2 = 'candidate:2 1 udp 1686052607 203.0.113.5 50002 typ srflx raddr 192.168.1.2 rport 50001';
+      const rawSdp = 'v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=' + c1 + '\r\n';
+      const peerS = { pid: 'h1', gen: 1, sdpGesendet: false, iceGesammelt: [{ candidate: c1, sdpMid: '0', sdpMLineIndex: 0 }, { candidate: c2, sdpMid: '0', sdpMLineIndex: 0 }], iceOut: [], iceTimer: null };
+      imP2p.peers = { h1: peerS };
+      imP2pSdpSenden(peerS, 'offer', 1, rawSdp);
+      if (peerS.iceTimer) { clearTimeout(peerS.iceTimer); peerS.iceTimer = null; }
+      if (peerS.iceOut.length !== 1 || peerS.iceOut[0].candidate !== c2) {
+        f.push('Fehlender Kandidat nicht nachgetroepfelt: ' + JSON.stringify(peerS.iceOut));
+      }
+      if (peerS.iceGesammelt.length !== 0) f.push('iceGesammelt nicht geleert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { window.fetch = echtFetch; stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Smart-Gather loest frueh nach srflx auf, fehlende Kandidaten nachgetroepfelt' };
+  });
+
+  stAdd('Online v1.8.179: TURN-Support (raumIceServers offline-sicher, Cloudflare-Cache + statisch, Client-Merge & UI)', async () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+      if (txt && a >= 0 && b > a) {
+        let T = 1.73e12;
+        const makeCache = () => {
+          const store = {};
+          const cache = {
+            get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+            put: (k, v, ttl) => { store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+            remove: (k) => { delete store[k]; },
+            getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; }
+          };
+          return cache;
+        };
+        // 1. Offline-sicher ohne PropertiesService / UrlFetchApp.
+        const c1 = makeCache();
+        const rpOffline = new Function('CacheService', 'LockService', 'Date', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => c1 }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+        const rOff = rpOffline({ art: 'raum', a: 'neu', k: 'to1', name: 'Host' });
+        if (!rOff.ok || rOff.iceServers) f.push('Offline-raumPost unerwartet: ' + JSON.stringify(rOff));
+        // 2. Mit Cloudflare-TURN + statischem TURN und Cache-Treffer bei bei.
+        const c2 = makeCache();
+        let fetchN = 0;
+        const mockProps = { CF_TURN_KEY_ID: 'key123', CF_TURN_API_TOKEN: 'tok456', TURN_URL: 'turn:m.example:3478,turns:m.example:5349', TURN_USER: 'mu', TURN_PASS: 'mp' };
+        const rpTurn = new Function('CacheService', 'LockService', 'Date', 'PropertiesService', 'UrlFetchApp', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => c2 },
+          { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+          { now: () => T },
+          { getScriptProperties: () => ({ getProperty: (k) => mockProps[k] || null }) },
+          { fetch: () => { fetchN++; return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ iceServers: [{ urls: ['turn:cf.example:3478'], username: 'cf', credential: 'sec' }] }) }; } }
+        );
+        const rNeu = rpTurn({ art: 'raum', a: 'neu', k: 't1', name: 'Host' });
+        T += 600;
+        const rBei = rpTurn({ art: 'raum', a: 'bei', k: 't2', code: rNeu.code, name: 'Gast' });
+        if (!rNeu.ok || !Array.isArray(rNeu.iceServers) || rNeu.iceServers.length !== 2) f.push('neu iceServers falsch: ' + JSON.stringify(rNeu.iceServers));
+        if (!rBei.ok || !Array.isArray(rBei.iceServers) || rBei.iceServers.length !== 2) f.push('bei iceServers falsch: ' + JSON.stringify(rBei.iceServers));
+        if (fetchN !== 1) f.push('Cloudflare-Cache nicht genutzt: fetchN=' + fetchN);
+      } else {
+        f.push('Apps Script RAUM Block fehlt');
+      }
+      // 3. Client-Merge: STUN + serverIce + lokales TURN.
+      imP2p.serverIce = [{ urls: 'turn:srv.example:3478', username: 'su', credential: 'sp' }];
+      imTurnSpeichern({ url: 'turn:loc.example:3478, turns:loc.example:5349', user: 'lu', pass: 'lp' });
+      const merged = imIceServerListe();
+      if (merged.length !== 3 || merged[1].urls !== 'turn:srv.example:3478' || !Array.isArray(merged[2].urls) || merged[2].username !== 'lu') {
+        f.push('Client-Merge falsch: ' + JSON.stringify(merged));
+      }
+      // 4. Optionen-UI (#on-turn-box mit WIP, small in .opt-label, EN/ES).
+      const box = $('on-turn-box');
+      if (!box || !box.querySelector('.wip-tag') || !box.querySelector('.opt-label small') || !$('on-turn-url') || !$('on-turn-user') || !$('on-turn-pass')) {
+        f.push('TURN-Optionen-UI unvollstaendig');
+      }
+      for (const k of ['SDP-Fehler', 'Relay', 'WebRTC-Verbindung über TURN-Relay', 'Eigener TURN-Server (WebRTC-Relay)', 'TURN-Server URL', 'TURN-Benutzer', 'TURN-Passwort']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Offline-sicher, Cloudflare-Cache (1 Fetch), statischer TURN, Client-Merge & UI/i18n ok' };
+  });
+
+  stAdd('Online-Echt v1.8.179: Echt-Fahren-WebRTC-Pfad (45-ms-Drossel/Kachelwechsel, Modus r ohne Zug-Poll -> eoQuellenSync, Cockpit-Badge)', () => {
+    const f = [];
+    const mEo = stEoMerken();
+    const mIm = stImMerken();
+    const rsVor = raceState;
+    const minIdxVor = typeof dashMinimapIndex !== 'undefined' ? dashMinimapIndex : null;
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      raceState = 'racing';
+      const sent = [];
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'h1', tok: 't1', offset: 0, rennen: { nr: 1, pt: 'r' }, geister: {} });
+      im.raum = stImRaum([
+        { pid: 'h1', name: 'Host', info: { m: 'r', c: code }, alter: 0, s: null },
+        { pid: 'g1', name: 'GastEcht', info: { m: 'r', c: code }, alter: 0, s: null }
+      ], { host: 'h1', phase: 'rennen' });
+      imP2p.hostPid = 'h1'; imP2p.clockReady = true; imP2p.clockRtt = 24;
+      imP2p.peers = { g1: { pid: 'g1', state: 'open', rtt: 24, candType: 'direct', pos: { readyState: 'open', bufferedAmount: 0, send: (s) => sent.push(s) } } };
+      // 1. imP2pPosSenden im echten Fahren: sendet, drosselt Duplikate < 45 ms, sendet sofort bei Kachelwechsel.
+      playerCar = { role: 'player', ghost: { nurOrt: true, tile: 2, phase: 0.25 } };
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = 2;
+      imP2p.lastEchtSendAt = 0; imP2p.lastEchtV = null;
+      imP2pPosSenden();
+      imP2pPosSenden(); // gleiches Ort innerhalb < 45 ms -> unterdrueckt
+      const n1 = sent.length;
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = 3;
+      if (playerCar.ghost) playerCar.ghost.tile = 3;
+      imP2pPosSenden(); // Kachelwechsel -> sofort gesendet
+      if (n1 !== 1 || sent.length !== 2) f.push('Echt-Sendetakt falsch: n1=' + n1 + ' n2=' + sent.length);
+      // 2. imP2pGeistFuettern Modus 'r' ohne Server-Zug-Poll (p.s === null) -> eoQuellenSync mit kleinem Verzug.
+      const tNow = imP2pJetzt();
+      const ok1 = imP2pGeistFuettern('g1', imSampleEncode({ t: tNow - 60, v: 2.1, q: 0, rate: 0.2 }));
+      const ok2 = imP2pGeistFuettern('g1', imSampleEncode({ t: tNow - 15, v: 2.3, q: 0, rate: 0.2 }));
+      const g = im.geister.g1;
+      if (!ok1 || !ok2 || !g || !g.echt || !g.p2pClock || g.periode !== n) {
+        f.push('imP2pGeistFuettern echt falsch: ok=' + ok1 + '/' + ok2 + ' echt=' + (g && g.echt) + ' per=' + (g && g.periode));
+      }
+      const liste = eoQuellenSync(true);
+      if (liste.length !== 1 || !liste[0].p2p || !(liste[0].verzug >= 60 && liste[0].verzug <= 150)) {
+        f.push('eoQuellenSync P2P-Echt falsch: n=' + liste.length + ' verzug=' + (liste[0] && liste[0].verzug));
+      }
+      // 3. Echt-Fahren-Cockpit-Badge (#race-mp-badge) zeigt direkt / Relay und bleibt fuer controlHeartbeat unsichtbar.
+      imHudBadgeUpdate(true);
+      const rEl = $('race-mp-badge');
+      if (!rEl || rEl.hidden || rEl.textContent.indexOf(t('direkt')) < 0) {
+        f.push('Cockpit-Badge direkt fehlt: hidden=' + (rEl && rEl.hidden) + ' txt=' + (rEl && rEl.textContent));
+      }
+      imP2p.peers.g1.candType = 'relay'; imP2p.peers.g1.rtt = 48;
+      imHudBadgeUpdate(true);
+      if (!rEl || rEl.textContent.indexOf(t('Relay')) < 0) f.push('Cockpit-Badge Relay fehlt: ' + (rEl && rEl.textContent));
+      const hbSrc = typeof controlHeartbeat === 'function' ? controlHeartbeat.toString() : '';
+      if (/imHudBadge|imP2p|eoQuellen/.test(hbSrc)) f.push('controlHeartbeat beruehrt!');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      raceState = rsVor;
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = minIdxVor;
+      stImZurueck(mIm);
+      stEoZurueck(mEo);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Echt-WebRTC-Send (45 ms + Kachelwechsel), Modus r ohne Zug-Poll -> eoQuellenSync (<150 ms), Cockpit-Badge ok, controlHeartbeat unberuehrt' };
   });

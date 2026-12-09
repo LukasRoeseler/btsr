@@ -742,7 +742,24 @@ function studieDatenOeffentlich() {
 // verlassen, Plan, Start) laufen unter der Skript-Sperre.
 // Der Block steht zwischen den Markern RAUM und RAUM ENDE und braucht nur CacheService, LockService und Date.now():
 // der Selbsttest der App (95-selftest.js, "Online v1.8.105") laedt genau diesen Teil mit einem Ersatz-Cache.
+//
+// ---- OPTIONALES TURN-RELAY (v1.8.179, KEINE Schluessel im Repo!) -----------------------------------
+// Fuer strenge NATs / Mobilfunk-CGNAT / mDNS-blockierte WLANs (z. B. PC Browser Host <-> Handy APK Gast)
+// kann das Skript kurzlebige TURN-Zugangsdaten aus den Skript-Eigenschaften liefern.
+// Einrichtung in 4 Schritten (empfohlen: Cloudflare Realtime TURN, 1 TB/Monat kostenlos):
+//   1. Cloudflare Dashboard -> Realtime -> TURN -> neuen TURN-Schluessel erstellen (Key ID + API Token).
+//   2. Im Apps-Script-Editor links auf "Projekteinstellungen" (Zahnrad) -> "Skripteigenschaften" -> hinzufuegen:
+//        CF_TURN_KEY_ID    = <deine Key ID>
+//        CF_TURN_API_TOKEN = <dein API Token>
+//      (Alternativ statischer TURN, z. B. Metered.ca / coturn:
+//        TURN_URL  = turn:host:3478,turns:host:5349?transport=tcp
+//        TURN_USER = <Benutzer>
+//        TURN_PASS = <Passwort>)
+//   3. Apps Script neu bereitstellen: "Bereitstellen" -> "Bereitstellungen verwalten" -> Stift -> "Neue Version" -> "Bereitstellen".
+//   4. Einmalige Freigabe fuer UrlFetchApp bestaetigen (falls Cloudflare genutzt wird). Fertig: neu/bei liefern iceServers.
 const RAUM_TTL_S = 3600;              // 1 h nach der letzten Aenderung
+const RAUM_TURN_CF_TTL_S = 3600;      // v1.8.179: Cloudflare TURN-Credentials 1 h im Cache
+const RAUM_TURN_CF_CRED_TTL_S = 7200; // v1.8.179: Lebensdauer der generierten Cloudflare TURN-Credentials (2 h)
 const RAUM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // ohne I, L, O, 0, 1 (verwechselbar)
 const RAUM_CODE_LAENGE = 5;
 const RAUM_MAX_SPIELER = 8;
@@ -943,19 +960,79 @@ function raumSigSauber(m) {
   }
   return o;
 }
+function raumSigAbholenInnen(code, pid, jetzt) {
+  const k = 'im_sig_' + code + '_' + pid;
+  const roh = raumCache().get(k);
+  if (!roh) return [];
+  raumCache().remove(k);
+  let arr = [];
+  try { arr = JSON.parse(roh); } catch (e) { arr = []; }
+  if (!Array.isArray(arr)) arr = [];
+  return arr.filter((x) => x && (jetzt - (x.at || 0)) <= RAUM_SIG_TTL_S * 1000);
+}
 function raumSigAbholen(code, pid, jetzt) {
   const k = 'im_sig_' + code + '_' + pid;
   if (!raumCache().get(k)) return [];
-  const res = raumMitSperre(() => {
-    const roh = raumCache().get(k);
-    if (!roh) return { ok: true, msgs: [] };
-    raumCache().remove(k);
-    let arr = [];
-    try { arr = JSON.parse(roh); } catch (e) { arr = []; }
-    if (!Array.isArray(arr)) arr = [];
-    return { ok: true, msgs: arr.filter((x) => x && (jetzt - (x.at || 0)) <= RAUM_SIG_TTL_S * 1000) };
-  });
+  const res = raumMitSperre(() => ({ ok: true, msgs: raumSigAbholenInnen(code, pid, jetzt) }));
   return res && res.ok && Array.isArray(res.msgs) ? res.msgs : [];
+}
+// v1.8.179: Optionale TURN-Relay-Server aus den Skript-Eigenschaften (PropertiesService), niemals im Repo.
+// Bleibt ohne PropertiesService / UrlFetchApp 100 % lauffaehig (Offline-Selbsttest).
+function raumIceServers() {
+  if (typeof PropertiesService === 'undefined' || !PropertiesService || typeof PropertiesService.getScriptProperties !== 'function') return [];
+  let props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (e) { return []; }
+  if (!props || typeof props.getProperty !== 'function') return [];
+  const out = [];
+  const cfId = String(props.getProperty('CF_TURN_KEY_ID') || '').trim();
+  const cfTok = String(props.getProperty('CF_TURN_API_TOKEN') || '').trim();
+  if (cfId && cfTok) {
+    let cfList = null;
+    try {
+      const cached = raumCache().get('im_turn_cf');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length) cfList = parsed;
+      }
+    } catch (e) { cfList = null; }
+    if (!cfList && typeof UrlFetchApp !== 'undefined' && UrlFetchApp && typeof UrlFetchApp.fetch === 'function') {
+      try {
+        const url = 'https://rtc.live.cloudflare.com/v1/turn/keys/' + encodeURIComponent(cfId) + '/credentials/generate-ice-servers';
+        const resp = UrlFetchApp.fetch(url, {
+          method: 'post',
+          contentType: 'application/json',
+          headers: { Authorization: 'Bearer ' + cfTok },
+          payload: JSON.stringify({ ttl: RAUM_TURN_CF_CRED_TTL_S }),
+          muteHttpExceptions: true
+        });
+        const status = resp && typeof resp.getResponseCode === 'function' ? resp.getResponseCode() : 200;
+        if (status >= 200 && status < 300) {
+          const body = JSON.parse(resp.getContentText());
+          const raw = body && body.iceServers;
+          const arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+          const sauber = arr.filter((x) => x && x.urls);
+          if (sauber.length) {
+            cfList = sauber;
+            try { raumCache().put('im_turn_cf', JSON.stringify(sauber), RAUM_TURN_CF_TTL_S); } catch (e) { /* egal */ }
+          }
+        }
+      } catch (e) { /* TURN optional; ohne weiterlaufen */ }
+    }
+    if (cfList) cfList.forEach((x) => out.push(x));
+  }
+  const turnUrl = String(props.getProperty('TURN_URL') || '').trim();
+  if (turnUrl) {
+    const urls = turnUrl.split(',').map((s) => s.trim()).filter(Boolean);
+    if (urls.length) {
+      const entry = { urls: urls.length === 1 ? urls[0] : urls };
+      const user = String(props.getProperty('TURN_USER') || '').trim();
+      const pass = String(props.getProperty('TURN_PASS') || '').trim();
+      if (user) entry.username = user;
+      if (pass) entry.credential = pass;
+      out.push(entry);
+    }
+  }
+  return out;
 }
 // Angaben zum Spieler: Fahrart (r echt, v virtuell), Auto, Lack, Lackierung, Strecke (Schluessel und Code), Name der Strecke.
 function raumInfo(i) {
@@ -1052,7 +1129,7 @@ function raumPost(d) {
     const n = Number(c.get(min) || 0);
     if (n >= RAUM_NEU_JE_MIN) return { ok: false, fehler: 'zu viele neue Raeume', zeit: jetzt };
     c.put(min, String(n + 1), 120);
-    return raumMitSperre(() => {
+    const resNeu = raumMitSperre(() => {
       let code = '';
       for (let i = 0; i < 20 && !code; i++) { const k = raumZufall(RAUM_ZEICHEN, RAUM_CODE_LAENGE); if (!raumLesen(k)) code = k; }
       if (!code) return { ok: false, fehler: 'kein Code frei', zeit: jetzt };
@@ -1064,11 +1141,16 @@ function raumPost(d) {
       if (r.pub !== false) raumIndexAktualisieren(r, jetzt);
       return { ok: true, code: code, pid: ich.pid, tok: ich.tok, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
     });
+    if (resNeu && resNeu.ok) {
+      const ice = raumIceServers();
+      if (ice.length) resNeu.iceServers = ice;
+    }
+    return resNeu;
   }
   const code = String(d.code || '').toUpperCase();
   if (!raumCodeGueltig(code)) return { ok: false, fehler: 'Code ungueltig', zeit: jetzt };
   if (a === 'bei') {
-    return raumMitSperre(() => {
+    const resBei = raumMitSperre(() => {
       const r = raumLesen(code);
       if (!r) return { ok: false, fehler: 'Raum nicht gefunden', zeit: jetzt };
       raumPflegen(r, jetzt);
@@ -1079,6 +1161,11 @@ function raumPost(d) {
       if (r.pub !== false) raumIndexAktualisieren(r, jetzt);
       return { ok: true, code: code, pid: ich.pid, tok: ich.tok, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
     });
+    if (resBei && resBei.ok) {
+      const ice = raumIceServers();
+      if (ice.length) resBei.iceServers = ice;
+    }
+    return resBei;
   }
   // Ab hier nur mit eigener Kennung und Schluessel.
   let r = raumLesen(code);
@@ -1112,7 +1199,11 @@ function raumPost(d) {
         if (arr.length > RAUM_SIG_MAX) arr = arr.slice(-RAUM_SIG_MAX);
         c.put(k, JSON.stringify(arr), RAUM_SIG_TTL_S);
       });
-      return { ok: true, zeit: raumJetzt() };
+      // v1.8.179: Eingehende Signale im selben Aufruf Huckepack zurueckliefern (spart 1-2 Apps-Script-Runden).
+      const sig = raumSigAbholenInnen(code, pid, jetzt);
+      const ant = { ok: true, zeit: raumJetzt() };
+      if (sig.length) ant.sig = sig;
+      return ant;
     });
   }
   if (a === 'sig_poll') {
