@@ -749,6 +749,11 @@ const RAUM_MAX_SPIELER = 8;
 const RAUM_MAX_JSON = 4000;           // Zeichen je Anfrage
 const RAUM_TAKT_MS = 1000;            // je Spieler hoechstens 2 Anfragen in dieser Zeit
 const RAUM_TAKT_N = 2;
+const RAUM_SIG_TAKT_N = 6;            // v1.8.162: WebRTC-Signalisierung hat eigenes Drossel-Konto
+const RAUM_SIG_TTL_S = 60;            // v1.8.162: Offer/Answer/ICE nur kurz im Cache (60 s)
+const RAUM_SIG_MAX = 24;
+const RAUM_IDX_MAX = 40;              // v1.8.162: hoechstens so viele oeffentliche Raeume im Verzeichnis
+const RAUM_IDX_TAKT_S = 5;            // v1.8.162: Fortschritt im Verzeichnis hoechstens alle 5 s je Raum
 const RAUM_NEU_JE_MIN = 30;           // neue Raeume je Minute insgesamt
 const RAUM_VORLAUF_MS = 15000;        // Start: so weit in der Zukunft (Server-Uhr)
 const RAUM_HOST_WEG_MS = 45000;       // so lange still: der naechste Spieler wird Host
@@ -774,16 +779,183 @@ function raumSchreiben(r) { r.erneuert = raumJetzt(); raumCache().put('im_r_' + 
 function raumLoeschen(r) {
   const c = raumCache();
   c.remove('im_r_' + r.code);
-  Object.keys(r.spieler || {}).forEach((pid) => c.remove('im_p_' + r.code + '_' + pid));
+  c.remove('im_ixt_' + r.code);
+  Object.keys(r.spieler || {}).forEach((pid) => {
+    c.remove('im_p_' + r.code + '_' + pid);
+    c.remove('im_sig_' + r.code + '_' + pid);
+  });
+  raumIndexEntfernen(r.code);
 }
-// Hoechstens RAUM_TAKT_N Anfragen je RAUM_TAKT_MS und Schluessel (Spieler-Kennung oder Anfrage-Nonce).
-function raumDrossel(schl) {
+// Hoechstens maxN (Vorgabe RAUM_TAKT_N) Anfragen je RAUM_TAKT_MS und Schluessel.
+function raumDrossel(schl, maxN) {
   const c = raumCache(), k = 'im_q_' + raumText(schl, 40), jetzt = raumJetzt();
+  const grenze = maxN || RAUM_TAKT_N;
   const alt = String(c.get(k) || '').split(',').map(Number).filter((x) => isFinite(x) && jetzt - x < RAUM_TAKT_MS);
-  if (alt.length >= RAUM_TAKT_N) return false;
+  if (alt.length >= grenze) return false;
   alt.push(jetzt);
   c.put(k, alt.join(','), 10);
   return true;
+}
+// v1.8.162: Oeffentliche Raumliste (Server-Browser) im CacheService (im_idx, TTL 1 h). Nur oeffentliche Raeume,
+// keine persoenlichen Daten ausser dem gewaehlten Anzeigenamen, keine Schluessel, keine Adressen.
+function raumIndexLesen() {
+  const v = raumCache().get('im_idx');
+  if (!v) return {};
+  try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+}
+function raumIndexSchreiben(idx) {
+  raumCache().put('im_idx', JSON.stringify(idx), RAUM_TTL_S);
+}
+function raumIndexStrecke(r) {
+  let name = '';
+  try {
+    const x = r.plan && r.plan.x ? JSON.parse(r.plan.x) : null;
+    if (x && x.st) name = raumText(x.st.n || x.st.f || '', 32);
+  } catch (e) { name = ''; }
+  if (!name) {
+    const h = r.spieler && r.spieler[r.host];
+    if (h && h.info && h.info.sn) name = raumText(h.info.sn, 32);
+  }
+  return name;
+}
+function raumIndexEintrag(r, jetzt, staende) {
+  const pids = Object.keys(r.spieler || {});
+  const host = r.spieler[r.host] || r.spieler[pids[0]] || {};
+  let maxRunde = 0, alleFertig = false, hatStand = false;
+  if (r.phase === 'rennen' && r.start) {
+    const nr = String(r.start.nr || r.nr || 0);
+    let aktive = 0, fertigN = 0;
+    pids.forEach((pid) => {
+      const k = 'im_p_' + r.code + '_' + pid;
+      let st = staende && staende[k] ? staende[k] : null;
+      if (typeof st === 'string') { try { st = JSON.parse(st); } catch (e) { st = null; } }
+      const s = st && st.s && String(st.s.r) === nr ? st.s : null;
+      const x = r.spieler[pid];
+      const aktiv = (jetzt - Math.max(x.gesehen || x.seit, st && st.ts ? st.ts : 0)) <= 20000;
+      if (aktiv) aktive++;
+      if (s) {
+        hatStand = true;
+        if (s.n > maxRunde) maxRunde = s.n;
+        if (aktiv && s.f) fertigN++;
+      }
+    });
+    if (hatStand && aktive > 0 && fertigN >= aktive) alleFertig = true;
+  }
+  const plan = r.plan || {};
+  return {
+    code: r.code,
+    rname: raumText(r.rname || '', 24),
+    host: raumText(host.name || '', 16),
+    track: raumIndexStrecke(r),
+    n: pids.length,
+    max: RAUM_MAX_SPIELER,
+    m: host.info && host.info.m === 'v' ? 'v' : 'r',
+    phase: alleFertig ? 'fertig' : (r.phase || 'lobby'),
+    modus: plan.modus || 'laps',
+    limit: plan.limit || 5,
+    lap: maxRunde,
+    startAt: r.phase === 'rennen' && r.start ? (r.start.at || 0) : 0,
+    erstellt: r.erstellt || jetzt,
+    erneuert: jetzt
+  };
+}
+function raumIndexAktualisieren(r, jetzt, staende) {
+  if (!r || !r.code) return;
+  const idx = raumIndexLesen();
+  if (r.pub === false || !Object.keys(r.spieler || {}).length) {
+    if (idx[r.code]) { delete idx[r.code]; raumIndexSchreiben(idx); }
+    return;
+  }
+  if (!staende && r.phase === 'rennen') {
+    const keys = Object.keys(r.spieler).map((pid) => 'im_p_' + r.code + '_' + pid);
+    staende = keys.length ? raumCache().getAll(keys) : {};
+  }
+  idx[r.code] = raumIndexEintrag(r, jetzt, staende);
+  // Veraltete Eintraege entfernen und auf RAUM_IDX_MAX begrenzen.
+  const codes = Object.keys(idx).filter((c) => idx[c] && (jetzt - (idx[c].erneuert || 0)) < RAUM_TTL_S * 1000);
+  codes.sort((a, b) => (idx[b].erneuert || 0) - (idx[a].erneuert || 0));
+  const neu = {};
+  codes.slice(0, RAUM_IDX_MAX).forEach((c) => { neu[c] = idx[c]; });
+  raumIndexSchreiben(neu);
+}
+function raumIndexEntfernen(code) {
+  const idx = raumIndexLesen();
+  if (!idx[code]) return;
+  delete idx[code];
+  raumIndexSchreiben(idx);
+}
+function raumListe(jetzt) {
+  const idx = raumIndexLesen();
+  const codes = Object.keys(idx);
+  if (!codes.length) return [];
+  // Pruefen, welche Raeume noch im Cache leben (ein Sammelaufruf).
+  const vorhanden = raumCache().getAll(codes.map((c) => 'im_r_' + c));
+  const out = [];
+  codes.forEach((c) => {
+    const e = idx[c];
+    if (!e || !vorhanden['im_r_' + c]) return;
+    out.push({
+      code: e.code, rname: e.rname || '', host: e.host || '', track: e.track || '',
+      n: e.n || 0, max: e.max || RAUM_MAX_SPIELER, m: e.m === 'v' ? 'v' : 'r',
+      phase: e.phase || 'lobby', modus: e.modus || 'laps', limit: e.limit || 5,
+      lap: e.lap || 0, startAt: e.startAt || 0,
+      alterS: Math.max(0, Math.round((jetzt - (e.erstellt || jetzt)) / 1000))
+    });
+  });
+  out.sort((a, b) => (b.n - a.n) || (a.alterS - b.alterS));
+  return out;
+}
+// v1.8.162: WebRTC-Signalisierung (Offer, Answer, ICE-Kandidaten). Liegt nur fuer RAUM_SIG_TTL_S im Cache.
+function raumSigText(x, n) {
+  return String(x === undefined || x === null ? '' : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, n);
+}
+function raumSigKandidat(c) {
+  if (!c || typeof c !== 'object') return null;
+  const cand = raumSigText(c.candidate, 360);
+  if (!cand) return null;
+  const o = { candidate: cand };
+  if (c.sdpMid !== undefined && c.sdpMid !== null) o.sdpMid = raumText(c.sdpMid, 32);
+  if (c.sdpMLineIndex !== undefined && c.sdpMLineIndex !== null) {
+    const idx = raumZahl(c.sdpMLineIndex, 0, 16);
+    if (idx !== null) o.sdpMLineIndex = Math.round(idx);
+  }
+  return o;
+}
+function raumSigSauber(m) {
+  if (!m || typeof m !== 'object') return null;
+  const t = String(m.t || '');
+  if (['offer', 'answer', 'ice', 'bye'].indexOf(t) < 0) return null;
+  const o = { t: t, gen: Math.round(raumZahl(m.gen, 0, 1e6) || 0) };
+  if (t === 'offer' || t === 'answer') {
+    const sdp = raumSigText(m.sdp, 2600);
+    if (!sdp) return null;
+    o.sdp = sdp;
+  } else if (t === 'ice') {
+    if (Array.isArray(m.cs)) {
+      const cs = m.cs.slice(0, 16).map(raumSigKandidat).filter(Boolean);
+      if (!cs.length) return null;
+      o.cs = cs;
+    } else {
+      const k = raumSigKandidat(m.c);
+      if (!k) return null;
+      o.c = k;
+    }
+  }
+  return o;
+}
+function raumSigAbholen(code, pid, jetzt) {
+  const k = 'im_sig_' + code + '_' + pid;
+  if (!raumCache().get(k)) return [];
+  const res = raumMitSperre(() => {
+    const roh = raumCache().get(k);
+    if (!roh) return { ok: true, msgs: [] };
+    raumCache().remove(k);
+    let arr = [];
+    try { arr = JSON.parse(roh); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    return { ok: true, msgs: arr.filter((x) => x && (jetzt - (x.at || 0)) <= RAUM_SIG_TTL_S * 1000) };
+  });
+  return res && res.ok && Array.isArray(res.msgs) ? res.msgs : [];
 }
 // Angaben zum Spieler: Fahrart (r echt, v virtuell), Auto, Lack, Lackierung, Strecke (Schluessel und Code), Name der Strecke.
 function raumInfo(i) {
@@ -822,14 +994,19 @@ function raumOeffentlich(r, jetzt) {
              s: st ? st.s : null, ts: st ? st.ts : null };
   }).sort((a, b) => a.seit - b.seit);
   return { code: r.code, host: r.host, phase: r.phase, plan: r.plan, start: r.start || null, nr: r.nr || 0, endeNr: r.endeNr || 0,
-           spieler: spieler };
+           pub: r.pub !== false, rname: r.rname || '', erstellt: r.erstellt || 0, spieler: spieler };
 }
 // Pflege unter der Sperre: stille Spieler raus, stiller Host -> naechster Spieler, Raum leer -> weg.
 function raumPflegen(r, jetzt) {
   let geaendert = false;
   Object.keys(r.spieler).forEach((pid) => {
     const x = r.spieler[pid];
-    if (jetzt - (x.gesehen || x.seit) > RAUM_SPIELER_WEG_MS) { delete r.spieler[pid]; raumCache().remove('im_p_' + r.code + '_' + pid); geaendert = true; }
+    if (jetzt - (x.gesehen || x.seit) > RAUM_SPIELER_WEG_MS) {
+      delete r.spieler[pid];
+      raumCache().remove('im_p_' + r.code + '_' + pid);
+      raumCache().remove('im_sig_' + r.code + '_' + pid);
+      geaendert = true;
+    }
   });
   const pids = Object.keys(r.spieler).sort((a, b) => r.spieler[a].seit - r.spieler[b].seit);
   if (!pids.length) return 'leer';
@@ -859,8 +1036,15 @@ function raumPost(d) {
   try { laenge = JSON.stringify(d).length; } catch (e) { laenge = RAUM_MAX_JSON + 1; }
   if (laenge > RAUM_MAX_JSON) return { ok: false, fehler: 'zu gross', zeit: jetzt };
   const a = String(d.a || '');
-  const drossel = d.pid ? 'p' + raumText(d.pid, 8) + raumText(d.code, 5) : 'n' + raumText(d.k, 24);
-  if (!raumDrossel(drossel)) return { ok: false, fehler: 'zu schnell', zeit: jetzt };
+  const istSig = a === 'sig_send' || a === 'sig_poll';
+  const drossel = istSig
+    ? 's' + raumText(d.pid, 8) + raumText(d.code, 5)
+    : (a === 'liste' ? 'l' + raumText(d.k, 24) : (d.pid ? 'p' + raumText(d.pid, 8) + raumText(d.code, 5) : 'n' + raumText(d.k, 24)));
+  if (!raumDrossel(drossel, istSig ? RAUM_SIG_TAKT_N : RAUM_TAKT_N)) return { ok: false, fehler: 'zu schnell', zeit: jetzt };
+  // v1.8.162: Server-Browser (offene oeffentliche Raeume).
+  if (a === 'liste') {
+    return { ok: true, zeit: raumJetzt(), raeume: raumListe(jetzt) };
+  }
   if (a === 'neu') {
     const c = raumCache(), min = 'im_neu_' + Math.floor(jetzt / 60000);
     const n = Number(c.get(min) || 0);
@@ -870,10 +1054,12 @@ function raumPost(d) {
       let code = '';
       for (let i = 0; i < 20 && !code; i++) { const k = raumZufall(RAUM_ZEICHEN, RAUM_CODE_LAENGE); if (!raumLesen(k)) code = k; }
       if (!code) return { ok: false, fehler: 'kein Code frei', zeit: jetzt };
-      const r = { code: code, host: '', phase: 'lobby', plan: raumPlan(d.plan), start: null, nr: 0, endeNr: 0, spieler: {} };
+      const r = { code: code, host: '', phase: 'lobby', plan: raumPlan(d.plan), start: null, nr: 0, endeNr: 0,
+                  pub: d.pub === false ? false : true, rname: raumText(d.rname || '', 24), erstellt: jetzt, spieler: {} };
       const ich = raumNeuerSpieler(r, d.name, d.info, jetzt);
       r.host = ich.pid;
       raumSchreiben(r);
+      if (r.pub !== false) raumIndexAktualisieren(r, jetzt);
       return { ok: true, code: code, pid: ich.pid, tok: ich.tok, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
     });
   }
@@ -888,6 +1074,7 @@ function raumPost(d) {
       const ich = raumNeuerSpieler(r, d.name, d.info, jetzt);
       if (!r.spieler[r.host]) r.host = ich.pid;
       raumSchreiben(r);
+      if (r.pub !== false) raumIndexAktualisieren(r, jetzt);
       return { ok: true, code: code, pid: ich.pid, tok: ich.tok, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
     });
   }
@@ -896,6 +1083,39 @@ function raumPost(d) {
   if (!r) return { ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: jetzt };
   const pid = String(d.pid || ''), ich = r.spieler[pid];
   if (!ich || ich.tok !== String(d.tok || '')) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
+  // v1.8.162: WebRTC-Signalisierung (Offer/Answer/ICE ueber den Raumcode, kurzes Postfach je Empfaenger).
+  if (a === 'sig_send') {
+    const rohListe = Array.isArray(d.msgs) ? d.msgs.slice(0, 8) : [{ to: d.to, msg: d.msg }];
+    const pakete = [];
+    rohListe.forEach((e) => {
+      if (!e || typeof e !== 'object') return;
+      const to = String(e.to || '');
+      if (!to || to === pid || !r.spieler[to]) return;
+      const msg = raumSigSauber(e.msg);
+      if (msg) pakete.push({ to: to, msg: msg });
+    });
+    if (!pakete.length) return { ok: false, fehler: 'ungueltiges Signal', zeit: jetzt };
+    return raumMitSperre(() => {
+      const r2 = raumLesen(code);
+      if (!r2 || !r2.spieler[pid]) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
+      const c = raumCache();
+      pakete.forEach((pk) => {
+        if (!r2.spieler[pk.to]) return;
+        const k = 'im_sig_' + code + '_' + pk.to;
+        let arr = [];
+        try { const alt = c.get(k); if (alt) arr = JSON.parse(alt); } catch (e) { arr = []; }
+        if (!Array.isArray(arr)) arr = [];
+        arr = arr.filter((x) => x && (jetzt - (x.at || 0)) <= RAUM_SIG_TTL_S * 1000);
+        arr.push({ from: pid, at: jetzt, msg: pk.msg });
+        if (arr.length > RAUM_SIG_MAX) arr = arr.slice(-RAUM_SIG_MAX);
+        c.put(k, JSON.stringify(arr), RAUM_SIG_TTL_S);
+      });
+      return { ok: true, zeit: raumJetzt() };
+    });
+  }
+  if (a === 'sig_poll') {
+    return { ok: true, zeit: raumJetzt(), sig: raumSigAbholen(code, pid, jetzt) };
+  }
   if (a === 'zug') {
     // Eigener Stand ohne Sperre in den eigenen Eintrag. Das "gesehen" im Raum wird hoechstens alle 20 s unter der
     // Sperre nachgetragen (mit der Pflege), sonst haelt die Uhr im eigenen Eintrag (ts) den Spieler am Leben.
@@ -906,14 +1126,30 @@ function raumPost(d) {
         if (!r2 || !r2.spieler[pid]) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
         r2.spieler[pid].gesehen = jetzt;
         if (d.info) r2.spieler[pid].info = raumInfo(d.info);
-        if (raumPflegen(r2, jetzt) === 'leer') { raumLoeschen(r2); return { ok: false, fehler: 'Raum geschlossen', weg: true, zeit: jetzt }; }
+        const pf = raumPflegen(r2, jetzt);
+        if (pf === 'leer') { raumLoeschen(r2); return { ok: false, fehler: 'Raum geschlossen', weg: true, zeit: jetzt }; }
         raumSchreiben(r2);
+        if (r2.pub !== false && (pf === 'geaendert' || d.info)) raumIndexAktualisieren(r2, jetzt);
         return { ok: true, r: r2 };
       });
       if (!neu.ok) return neu;
       r = neu.r;
     }
-    return { ok: true, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
+    // v1.8.162: Rennfortschritt fuer den Server-Browser hoechstens alle RAUM_IDX_TAKT_S (5 s) je Raum nachfuehren.
+    if (d.s && r.pub !== false && r.phase === 'rennen' && !raumCache().get('im_ixt_' + code)) {
+      raumCache().put('im_ixt_' + code, '1', RAUM_IDX_TAKT_S);
+      raumMitSperre(() => {
+        const r2 = raumLesen(code);
+        if (r2 && r2.pub !== false) raumIndexAktualisieren(r2, jetzt);
+        return { ok: true };
+      });
+    }
+    const antwortObj = { ok: true, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
+    if (d.sig) {
+      const sig = raumSigAbholen(code, pid, jetzt);
+      if (sig.length) antwortObj.sig = sig;
+    }
+    return antwortObj;
   }
   return raumMitSperre(() => {
     r = raumLesen(code);
@@ -922,13 +1158,20 @@ function raumPost(d) {
     if (a === 'weg') {
       delete r.spieler[pid];
       raumCache().remove('im_p_' + code + '_' + pid);
+      raumCache().remove('im_sig_' + code + '_' + pid);
       if (raumPflegen(r, jetzt) === 'leer') { raumLoeschen(r); return { ok: true, zeit: raumJetzt(), geschlossen: true }; }
       raumSchreiben(r);
+      if (r.pub !== false) raumIndexAktualisieren(r, jetzt);
       return { ok: true, zeit: raumJetzt() };
     }
     if (a !== 'plan' && a !== 'start' && a !== 'ende') return { ok: false, fehler: 'unbekannte Aktion', zeit: jetzt };
     if (r.host !== pid) return { ok: false, fehler: 'nur der Host', zeit: jetzt };
-    if (a === 'plan') { r.plan = raumPlan(d.plan); r.phase = 'lobby'; }
+    if (a === 'plan') {
+      r.plan = raumPlan(d.plan);
+      if (d.pub !== undefined) r.pub = d.pub === false ? false : true;
+      if (d.rname !== undefined) r.rname = raumText(d.rname || '', 24);
+      r.phase = 'lobby';
+    }
     if (a === 'start') {
       r.plan = raumPlan(d.plan || r.plan);
       r.nr = (r.nr || 0) + 1;
@@ -939,6 +1182,7 @@ function raumPost(d) {
     }
     if (a === 'ende') { r.phase = 'lobby'; r.endeNr = (r.endeNr || 0) + 1; }
     raumSchreiben(r);
+    raumIndexAktualisieren(r, jetzt);
     return { ok: true, zeit: raumJetzt(), raum: raumOeffentlich(r, jetzt) };
   });
 }
