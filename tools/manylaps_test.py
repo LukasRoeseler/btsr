@@ -372,7 +372,11 @@ def main():
                     p.evaluate('() => window.__x.b5durch(3.3 * window.__x.b5takt())')   # daneben (aussen): Aussage 3 nochmal
                 p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', a_)
             # v1.8.136 BESTELLT (f): nach der 20. Antwort steht ein grosses gruenes Zieltor; erst die Durchfahrt beendet die Studie.
-            time.sleep(1.6)
+            # Erst die Bestaetigung (1,3 s) ablaufen lassen; unter Last kommen Bilder spaet, daher warten statt fester Pause.
+            try:
+                p.wait_for_function('() => document.getElementById("ml-b5").innerText.includes("finish gate")', timeout=10000)
+            except Exception:
+                pass   # die Pruefung unten meldet es
             b5['vor_ziel'] = p.evaluate('() => ({ phase: window.__x.b5().phase, finish: window.__x.b5().reihe.finish, tafel: document.getElementById("ml-b5").innerText, aktiv: !!window.__x.vf().aktiv })')
             bild('b5_zieltor')
             p.evaluate('() => window.__x.b5durch(0)')
