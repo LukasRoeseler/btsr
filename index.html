@@ -7681,6 +7681,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Training und Grafik: Training l&#228;uft wieder unbedingt ohne Zeitlimit (auch im Internet- und WLAN-Mehrspieler sowie im Server-Browser). Quality-Modus sp&#252;rbar schneller bei unver&#228;nderter Optik: 1024er Schattenkarte am Rechner (Ultra bleibt 2048), Schatten-PCF ohne Wurzel je Pixel (8/6 Abtastungen, Ultra 16), 2-Pass-Bloom, Culling nicht sichtbarer Autos, WebGL-Zustandscache sowie DPR- und Pixelbudget-Grenze (1,6 MP). Internet-Mehrspieler: Wenn der Host einen Raum verl&#228;sst oder die Seite schlie&#223;t, wird der Raum sofort geschlossen und verschwindet aus Raumliste und Code. WebRTC-Direktverbindung zuverl&#228;ssiger (Angebote vor dem Lobby-Abruf angenommen, fr&#252;he ICE-Kandidaten gepuffert, ICE-Pakete auf 6 begrenzt, Wiederholungen bei Drosselung, Cloudflare-STUN, Uhr-Ping &#252;ber den Positionskanal, Neu-verbinden-Knopf und konkreter Grund bei Server-R&#252;ckfall sowie kleine Verbindungsanzeige im virtuellen HUD). Genaues Vorw&#228;rtstempo direkt aus dem Physikschritt f&#252;r alle Modi (GT3, LibreCorsa, Pacejka, freie Ma&#223;stab-Strecken) und schneller 50/60-ms-LAN-Takt im virtuellen WLAN-Mehrspieler.</li>
         <li>Internet Multiplayer (WIP): Deutlich geringere Verz&#246;gerung bei direkter WebRTC-Verbindung (Ziel 30 bis 80 ms &#252;ber das Internet, unter 50 ms lokal): eigener P2P-Uhrabgleich direkt gegen die Host-Uhr (v&#246;llig unabh&#228;ngig von langsamen Apps-Script-Antworten), 50 Hz Sendetakt mit R&#252;ckstau-Schutz, momentanes Tempo direkt aus der virtuellen Fahrphysik ohne Differenzen-Nachlauf und schnellere Gl&#228;ttung bei frischen Direktproben (Relais und WLAN bleiben sanft). Au&#223;erdem wird die Strecke des Hosts jetzt auf Gastger&#228;ten erzwungen (freie Strecken samt Gegenrichtung sowie gebaute Bahnen per Code, bei virtuellem Host inklusive automatischem Wechsel in den virtuellen Modus) und das Problem behoben, dass ein Gast-Handy beim Rennstart des Hosts nicht losfuhr (zur&#252;ckgesetzte Rennnummer bei Raumwechsel, P2P-Startzeit in der Host-Uhr, robusteres SDP-Trickling und Schlie&#223;en offener Dialoge). Kein neues Apps Script n&#246;tig.</li>
         <li>Online-Gegner im echten Fahren (WIP): Fahren im Internet- oder WLAN-Mehrspieler zwei echte Autos auf genau derselben Strecke (gleicher Streckencode), kann eines deiner eigenen Carrera-Autos in der Garage die neue Rolle "Online-Gegner (WIP)" bekommen und dem fernen Mitspieler direkt auf deiner Matte hinterherfahren. Ein geschlossener Temporegler &#252;ber dem normalen NPC-Fahren (mit Kurven- und Haarnadeldeckel, sicherem Profil und Abgangsschutz, nie r&#252;ckw&#228;rts) schlie&#223;t den Abstand zur gegl&#228;tteten Position aus den Proben des Gegners (direkt &#252;ber WebRTC mit rund 20 Hz, &#252;ber das Relais oder per WLAN-Mehrspieler) und h&#228;lt sauber an, wenn die Proben ausbleiben. Ferne Mitspieler auf derselben Strecke erscheinen au&#223;erdem mit Namen, eigenem Online-/WLAN-Zeichen und ihren gemeldeten Rundenzeiten auf Karte, Cockpit-&#220;bersicht, Rangliste, Ergebnis und Info-Screen, ohne Kollision, Strafen oder lokales Gelb f&#252;r dein eigenes Auto. Abschaltbar unter Optionen &gt; Online &gt; "Online-Gegner als Auto zeigen" (Standard an; kein neues Apps Script und kein Host-Update n&#246;tig).</li>
         <li>Internet Multiplayer (WIP) ausgebaut: direkte WebRTC-Sternverbindung zum Host (Datenkanal mit ~20 Hz f&#252;r Position, Lenkung, Bremse und Licht, zuverl&#228;ssiger Kanal f&#252;r Start, Plan, St&#228;nde und Meisterschaft) mit automatischem R&#252;ckfall auf den Server nach 8 s (Anzeige "direkt" oder "&#252;ber Server" je Spieler) und Hostwechsel; Signalisierung &#252;ber den Raumcode (Apps Script neu bereitstellen). Neuer Server-Browser (WIP) f&#252;r offene &#246;ffentliche R&#228;ume (&#246;ffentlich als Vorgabe oder privat nur per Code) mit Strecke, Spielerzahl, Fahrart, Status/Rennfortschritt (Lobby, Runde oder Restzeit, beendet) und Alter, nur aktiv solange ge&#246;ffnet. Im Raum stehen jetzt ein live aktualisierter Raum&#252;berblick (Strecke, Fahrzeugeinstellungen, Renn&#252;berblick) und der Meisterschafts-Start f&#252;r den Host (echt und virtuell, mit &#220;bernahme von Strecke, Preset, Ballast und Tabellenstand f&#252;r alle G&#228;ste). Die Kachel "Internet Multiplayer" steht im Mehrspieler-Men&#252; jetzt an erster Stelle; der Zustimmungstext erkl&#228;rt ehrlich, dass bei direkter Verbindung die anderen Ger&#228;te im Raum technisch die IP-Adresse erfahren (in der App nie angezeigt).</li>
@@ -11202,6 +11203,7 @@
           <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
           <label class="small im-force" id="im-force-zeile" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrzeugeinstellungen auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrzeugeinstellungen erzwingen</label>
+          <button type="button" id="im-p2p-neu" hidden>Neu verbinden</button>
           <button type="button" class="warn" id="im-weg">Raum verlassen</button>
         </div>
       </div>
@@ -11380,8 +11382,8 @@
       <!-- Ab hier senkrecht, in derselben Form wie die Optionen: eine Zeile je Einstellung,
            Beschriftung links, Bedienelement rechts. Vorher standen acht Einstellungen in
            zwei waagerechten Reihen, und auf dem Telefon brachen sie unvorhersehbar um. -->
-      <div class="opt-row"><div class="opt-label"><span id="race-limit-label">Minuten</span>
-          <small>Beim Training und bei Bestzeit: 0 hei&szlig;t ohne Ende.</small></div>
+      <div class="opt-row"><div class="opt-label"><span id="race-limit-label">ohne Limit</span>
+          <small>Training l&auml;uft ohne Limit; bei Time Attack hei&szlig;t 0 ohne Ende.</small></div>
         <span class="num-steuer"><button class="num-minus" type="button" aria-label="Minus eins">&#8722;</button><input type="number" id="race-limit" value="0" min="0" max="120" step="1" style="width:84px"><button class="num-plus" type="button" aria-label="Plus eins">+</button></span></div>
       <div class="opt-row"><div class="opt-label">Sektoren
           <span class="wip-tag">experimentell</span>
@@ -19234,6 +19236,26 @@
     "Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrzeugeinstellungen auf alle setzen": "The host's track always applies to everyone; additionally apply vehicle settings to all players",
     "Strecke des Hosts übernommen (für echte Autos muss die aufgebaute Bahn passen).": "Host's track loaded (for real cars, the physical track must match).",
     "Internet Multiplayer (WIP): Deutlich geringere Verzögerung bei direkter WebRTC-Verbindung (Ziel 30 bis 80 ms über das Internet, unter 50 ms lokal): eigener P2P-Uhrabgleich direkt gegen die Host-Uhr (völlig unabhängig von langsamen Apps-Script-Antworten), 50 Hz Sendetakt mit Rückstau-Schutz, momentanes Tempo direkt aus der virtuellen Fahrphysik ohne Differenzen-Nachlauf und schnellere Glättung bei frischen Direktproben (Relais und WLAN bleiben sanft). Außerdem wird die Strecke des Hosts jetzt auf Gastgeräten erzwungen (freie Strecken samt Gegenrichtung sowie gebaute Bahnen per Code, bei virtuellem Host inklusive automatischem Wechsel in den virtuellen Modus) und das Problem behoben, dass ein Gast-Handy beim Rennstart des Hosts nicht losfuhr (zurückgesetzte Rennnummer bei Raumwechsel, P2P-Startzeit in der Host-Uhr, robusteres SDP-Trickling und Schließen offener Dialoge). Kein neues Apps Script nötig.": "Internet Multiplayer (WIP): Much lower direct WebRTC lag (targeting 30 to 80 ms over the internet, under 50 ms locally): dedicated P2P clock sync directly against the host clock (completely isolated from noisy Apps Script HTTP polls), 50 Hz send rate with backpressure protection, instantaneous velocity directly from virtual driving physics without finite-difference lag, and snappy smoothing on fresh direct samples (server relay and Wi-Fi keep gentle smoothing). The host's track is now enforced on guest devices (built-in free tracks with reverse direction as well as built track codes, automatically switching guests to virtual mode when the host drives virtually), and fixed the issue where a guest phone did not launch when the host started a race (reset race counter across rooms, host-clock P2P start timing, safer SDP candidate trickling, and closing open dialogs). No Apps Script redeploy required.",
+    // v1.8.175: Training ohne Limit, WebRTC Diagnose/Neustart, Host schliesst Raum, HUD-Badge
+    "Läuft ohne Zeitlimit, bis du beendest.": "Runs without a time limit until you stop.",
+    "Training läuft ohne Limit; bei Time Attack heißt 0 ohne Ende.": "Practice runs without a limit; in Time Attack 0 means no end.",
+    "Neu verbinden": "Reconnect",
+    "Raum geschlossen.": "Room closed.",
+    "Der Host hat den Raum geschlossen.": "The host closed the room.",
+    "Apps Script veraltet": "Apps Script outdated",
+    "Signal zu groß": "Signal too large",
+    "NAT/Firewall (ICE failed)": "NAT/Firewall (ICE failed)",
+    "kein Signal vom Gast": "no signal from guest",
+    "kein Signal vom Host": "no signal from host",
+    "kein WebRTC": "no WebRTC",
+    "Verbindung getrennt": "connection lost",
+    "Zeitüberschreitung": "timeout",
+    "Direkte WebRTC-Verbindung": "Direct WebRTC connection",
+    "Direkte Verbindung wird aufgebaut": "Setting up direct connection",
+    "Warte auf Mitspieler": "Waiting for players",
+    "Server": "Server",
+    "WLAN": "Wi-Fi",
+    "Training und Grafik: Training läuft wieder unbedingt ohne Zeitlimit (auch im Internet- und WLAN-Mehrspieler sowie im Server-Browser). Quality-Modus spürbar schneller bei unveränderter Optik: 1024er Schattenkarte am Rechner (Ultra bleibt 2048), Schatten-PCF ohne Wurzel je Pixel (8/6 Abtastungen, Ultra 16), 2-Pass-Bloom, Culling nicht sichtbarer Autos, WebGL-Zustandscache sowie DPR- und Pixelbudget-Grenze (1,6 MP). Internet-Mehrspieler: Wenn der Host einen Raum verlässt oder die Seite schließt, wird der Raum sofort geschlossen und verschwindet aus Raumliste und Code. WebRTC-Direktverbindung zuverlässiger (Angebote vor dem Lobby-Abruf angenommen, frühe ICE-Kandidaten gepuffert, ICE-Pakete auf 6 begrenzt, Wiederholungen bei Drosselung, Cloudflare-STUN, Uhr-Ping über den Positionskanal, Neu-verbinden-Knopf und konkreter Grund bei Server-Rückfall sowie kleine Verbindungsanzeige im virtuellen HUD). Genaues Vorwärtstempo direkt aus dem Physikschritt für alle Modi (GT3, LibreCorsa, Pacejka, freie Maßstab-Strecken) und schneller 50/60-ms-LAN-Takt im virtuellen WLAN-Mehrspieler.": "Practice and graphics: Practice always runs without a time limit again (including in Internet and Wi-Fi multiplayer and the server browser). Quality mode is noticeably faster with the same look: 1024 shadow map on desktop (Ultra stays 2048), precomputed-radius shadow PCF (8/6 taps, Ultra 16), 2-pass bilinear bloom, culling of off-screen cars, WebGL state caching, and a DPR and 1.6 MP pixel budget cap. Internet multiplayer: when the host leaves a room or closes the tab, the room is closed immediately and removed from the server browser and code lookup. Direct WebRTC is more reliable (offers accepted before the lobby poll, early ICE candidates buffered, ICE batches capped at 6, retries on throttling, Cloudflare STUN, clock ping over the position channel, reconnect button, clear fallback reason in the lobby, and a compact live connection badge in the virtual HUD). Exact physics-step velocity across all modes (GT3, LibreCorsa, Pacejka, real-scale free tracks) and a faster 50/60 ms LAN cadence for virtual Wi-Fi multiplayer.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22135,6 +22157,24 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Läuft ohne Zeitlimit, bis du beendest.": "Corre sin límite de tiempo hasta que pares.",
+    "Training läuft ohne Limit; bei Time Attack heißt 0 ohne Ende.": "La práctica no tiene límite; en Time Attack, 0 significa sin fin.",
+    "Neu verbinden": "Reconectar",
+    "Raum geschlossen.": "Sala cerrada.",
+    "Der Host hat den Raum geschlossen.": "El anfitrión cerró la sala.",
+    "Apps Script veraltet": "Apps Script desactualizado",
+    "Signal zu groß": "Señal demasiado grande",
+    "NAT/Firewall (ICE failed)": "NAT/Firewall (ICE failed)",
+    "kein Signal vom Gast": "sin señal del invitado",
+    "kein Signal vom Host": "sin señal del anfitrión",
+    "kein WebRTC": "sin WebRTC",
+    "Verbindung getrennt": "conexión perdida",
+    "Zeitüberschreitung": "tiempo agotado",
+    "Direkte WebRTC-Verbindung": "Conexión directa WebRTC",
+    "Direkte Verbindung wird aufgebaut": "Estableciendo conexión directa",
+    "Warte auf Mitspieler": "Esperando jugadores",
+    "Server": "Servidor",
+    "WLAN": "Wi-Fi",
     // v1.8.171 Internet Multiplayer: niedriger WebRTC-Lag, Strecke erzwungen, Gast-Start
     "Fahrzeugeinstellungen erzwingen": "Forzar ajustes del vehículo",
     "Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrzeugeinstellungen auf alle setzen": "La pista del anfitrión se aplica siempre a todos; además aplica los ajustes del vehículo a todos los jugadores",
@@ -36281,7 +36321,7 @@
         const b = typeof bestzeitAktuell === 'function' ? bestzeitAktuell(playerCar) : null;
         return b ? formatLapTime(b.beste) + ' ' + (typeof chSterneZeichen === 'function' ? chSterneZeichen(b.medaille) : '') : '–';
       })()]
-      : rm.value === 'practice' ? [t('Dauer'), (+(($('race-limit') || {}).value) > 0 ? $('race-limit').value + ' min' : '∞')]
+      : rm.value === 'practice' ? [t('Dauer'), '∞']
         : [($('race-limit-label') || {}).textContent || t('Dauer'), ($('race-limit') || {}).value || '–'],
       [t('Wetter'), wx && wx.selectedOptions[0] ? wx.selectedOptions[0].textContent : '–'],
       [t('Pflichtboxenstopps'), ($('race-pit-required') || {}).value || '0'],
@@ -45719,13 +45759,16 @@
       + ' return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }'
       + 'float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * rs(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }'
       // v1.5.94 (G2): natuerlicherer Verlauf - am Horizont schnell, nach oben langsam tiefer, ein heller Saum am Horizont.
-      + 'void main(){ vec3 d = normalize(vdir); float h = pow(clamp(d.y + 0.03, 0.0, 1.0), 0.55);'
+      // v1.8.175 (Leistung): unter dem Horizont deckt der Boden alles ab; dort spart ein Fruehausstieg ~60 % der Himmel-ALU.
+      + 'void main(){ vec3 d = normalize(vdir);'
+      + ' if (umwelt < 0.5 && d.y < -0.06) { gl_FragColor = vec4(horizont, 1.0); return; }'
+      + ' float h = pow(clamp(d.y + 0.03, 0.0, 1.0), 0.55);'
       + ' vec3 c = mix(horizont, zenit, h) + vec3(0.07, 0.065, 0.05) * exp(-abs(d.y) * 16.0);'
       // v1.5.94 (G3): zur Sonne hin heller und waermer in Horizontnaehe (dieselbe Farbe wie der Dunst in der Ferne).
       + ' vec2 hz = d.xz * inversesqrt(dot(d.xz, d.xz) + 0.0001); float sd = max(dot(hz, vec2(0.8137, 0.5812)), 0.0);'
       + ' c = mix(c, dunst, sd * sd * pow(1.0 - h, 3.0));'
       // v1.7.70: Sonnenschein nachts aus, unter Wolken/Regen gedaempft.
-      + ' float s = max(dot(d, normalize(vec3(0.35, 0.9, 0.25))), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10) * (1.0 - dunkel) * (1.0 - 0.8 * regen);'
+      + ' float s = max(dot(d, vec3(0.3510, 0.9026, 0.2507)), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10) * (1.0 - dunkel) * (1.0 - 0.8 * regen);'
       + ' float dd = 0.0;'
       + ' if (d.y > 0.015 && wolken > 0.0) {'
       + '  vec2 uv = d.xz / d.y * 0.55 + vec2(zeit * 0.006, zeit * 0.002);'
@@ -46655,12 +46698,12 @@
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         (ULT ? '#extension GL_OES_standard_derivatives : enable' + NL : '') + 'precision mediump float;\n' + VF_HP
         + 'varying HP vec2 vuv; varying HP vec3 vsp; varying vec3 vc; varying float vd; varying vec3 vv; varying float vsd; uniform vec3 dunst;'
-        + 'varying HP vec2 vlm; uniform sampler2D lm; uniform float lmAn;'
+        + (ULT ? 'varying HP vec2 vlm; uniform sampler2D lm; uniform float lmAn;'
         // v1.7.26 (Ultra): Wolkenschatten (Wertrauschen, zieht mit der Zeit) und nasse Fahrbahn.
         + 'varying HP vec2 vwp; uniform float nass; uniform float wzeit;'
         + 'HP float h21(HP vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
         + 'float rausch(HP vec2 q){ HP vec2 i = floor(q); vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
-        + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }'
+        + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }' : '')
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
         + (ULT ? '' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality (x dunkel, y glatt, z mittlerer Glanz, w Spiegelung)
@@ -46674,19 +46717,20 @@
         + (ULT ? vfUltraFlaecheGlsl(vfGlanzFarbe()) : ''
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - qb.x) * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
         // v1.8.105: Glanzkorn (Sandkorn im Glanzkanal) zum mittleren Glanz hin geglaettet, Spiegelung der Fahrbahn schwaecher.
-        + ' float ga = mix(t.a, qb.z, qb.y);'
-        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * ga * qb.w);'   // v1.8.13: e^4 statt e^3, 0,6
-        // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
-        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * ga * 3.0;'
-        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * ga * 0.3;'   // v1.7.81: Satin-Glanzhof
+        // v1.8.175 (Leistung): V einmal normieren und Glanz-Pows bei matten Flaechen (Rasen, Auslauf) ueberspringen.
+        + ' if (glanz > 0.005) {'
+        + '   float ga = mix(t.a, qb.z, qb.y); vec3 V = normalize(vv);'
+        + '   float e = 1.0 - max(V.y, 0.0); float e2 = e * e; c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e2 * e2 * ga * qb.w);'
+        + '   vec3 hs = normalize(vec3(0.3510, 0.9026, 0.2507) + V); float hy = max(hs.y, 0.0);'
+        + '   c += vec3(1.0, 0.97, 0.92) * pow(hy, 90.0) * glanz * ga * 3.0 + vec3(1.0, 0.98, 0.95) * pow(hy, 16.0) * glanz * ga * 0.3; }'
         // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
         // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }')
-        // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1.
-        + ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
+        // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1. In Quality nie aktiv -> weggelassen (Registerdruck).
+        + (ULT ? ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
         + '   float wo = smoothstep(0.52, 0.78, rausch(vwp * 0.0045 + vec2(wzeit * 0.010, wzeit * 0.006)) * 0.7 + rausch(vwp * 0.013 - vec2(wzeit * 0.004, 0.0)) * 0.3);'
         + '   c *= mix(1.0, 0.72, wo);'
-        + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }'
+        + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }' : '')
         // max(0): das Relief zieht an dunklen Fugen unter 0, und filmic(x < 0) kippt einzelne Kanaele
         // auf 0 oder 1 (lila Linien am Boden in 1.3.124-1.3.131).
         + (ULT ? VF_ULTRA_FLAECHE_TON : ' c = foto(pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2))) * sonne;')
@@ -48269,14 +48313,16 @@
       gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
-      // v1.7.20 (Ultra): eingebranntes Licht auf Einheit 3.
-      const lmAn = !!(VF.lm && vfUltraAn());
-      gl.uniform1f(u.lmAn, lmAn ? 1 : 0);
-      gl.uniform1i(u.lm, 3);
-      if (VF.lm) gl.uniform4f(u.lmB, VF.lm.b[0], VF.lm.b[1], VF.lm.b[2], VF.lm.b[3]);
-      gl.uniform1f(u.nass, lmAn ? vfRegenStaerke() : 0); gl.uniform1f(u.wzeit, (performance.now() / 1000) % 3600);   // v1.7.26
-      gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D, lmAn ? VF.lm.tex : null);
+      // v1.7.20 (Ultra): eingebranntes Licht auf Einheit 3 (nur Ultra-Shader hat lm/lmAn/nass/wzeit).
+      if (P.ultra) {
+        const lmAn = !!(VF.lm && vfUltraAn());
+        gl.uniform1f(u.lmAn, lmAn ? 1 : 0);
+        gl.uniform1i(u.lm, 3);
+        if (VF.lm) gl.uniform4f(u.lmB, VF.lm.b[0], VF.lm.b[1], VF.lm.b[2], VF.lm.b[3]);
+        gl.uniform1f(u.nass, lmAn ? vfRegenStaerke() : 0); gl.uniform1f(u.wzeit, (performance.now() / 1000) % 3600);   // v1.7.26
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, lmAn ? VF.lm.tex : null);
+      }
       gl.activeTexture(gl.TEXTURE0);
       if (P.ultra) vfUltraFlaecheSetzen(gl, F, u);   // v1.7.116
     }
@@ -48311,14 +48357,14 @@
       gl.depthMask(true);
       // v1.8.70: Auslaufzonen (Kies, Asphalt, Beton) knapp ueber dem Rasen, nach vorn geschoben.
       if (F.belag && F.belag.length) {
-        if (P.qual) gl.uniform1f(u.lmAn, 0);
+        if (P.ultra) gl.uniform1f(u.lmAn, 0);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4);
         for (const B of F.belag) zeichne(B.pu, B.tx, B.glanz, 0, null, 0);
         gl.disable(gl.POLYGON_OFFSET_FILL);
-        if (P.qual) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);
+        if (P.ultra) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);
       }
       // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
-      if (F.poster && F.poster.tx) { if (P.qual) gl.uniform1f(u.lmAn, 0); if (P.ultra) gl.uniform1f(u.falten, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0, null, 0); }
+      if (F.poster && F.poster.tx) { if (P.ultra) { gl.uniform1f(u.lmAn, 0); gl.uniform1f(u.falten, 0); } zeichne(F.poster.puffer, F.poster.tx, 0, 0, null, 0); }
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
@@ -51206,23 +51252,30 @@
   // N Abtastungen auf einer Spirale im goldenen Winkel (Radius r Texel, Texel = Variable tex), je Bildpunkt gedreht
   // (Interleaved Gradient Noise aus gl_FragCoord) - aus Treppen wird ein feines, weiches Rauschen. N: Touch 9, Rechner 12,
   // Ultra 16 (mit 1,35-fachem Radius). Die Drehung laeuft ueber eine feste Matrix weiter (ein sin/cos je Bildpunkt).
+  // v1.7.78 / v1.8.175: weicher Schattenrand mit vorberechneten Spiral-Radien (kein sqrt je Pixel/Abtastung).
+  // Quality: Touch 6, Rechner 8 (weich durch IGN-Drehung, 33 % weniger Texturzugriffe); Ultra bleibt bei 16.
+  function vfSchattenWeichN() {
+    const ultra = typeof VF !== 'undefined' && VF.ultra;
+    return ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 6 : 8;
+  }
   function vfSchattenWeich(tex, r) {
     const ultra = typeof VF !== 'undefined' && VF.ultra;
-    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
+    const N = vfSchattenWeichN();
     const R = (r * (ultra ? 1.35 : 1)).toFixed(2);
     return '(function_sw_' + N + '(sch, vsp.xy, b, ' + tex + ' * ' + R + '))';
   }
   // Die zugehoerige GLSL-Funktion (vor main einzufuegen; schTiefe muss vorher stehen).
   function vfSchattenWeichGlsl() {
-    const ultra = typeof VF !== 'undefined' && VF.ultra;
-    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
-    return 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
+    const N = vfSchattenWeichN();
+    let body = 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
       + ' float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));'
       + ' float a0 = ign * 6.2831853; vec2 v = vec2(cos(a0), sin(a0)); mat2 dr = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);'
-      + ' float s = 0.0;'
-      + ' for (int i = 0; i < ' + N + '; i++) { float rr = sqrt((float(i) + 0.5) / ' + N + '.0) * rad;'
-      + '   s += step(schTiefe(texture2D(sm, p + v * rr)), b); v = dr * v; }'
-      + ' return s / ' + N + '.0; }';
+      + ' float s = 0.0;';
+    for (let i = 0; i < N; i++) {
+      const rr = Math.sqrt((i + 0.5) / N).toFixed(4);
+      body += ' s += step(schTiefe(texture2D(sm, p + v * (' + rr + ' * rad))), b);' + (i < N - 1 ? ' v = dr * v;' : '');
+    }
+    return body + ' return s * ' + (1 / N).toFixed(5) + '; }';
   }
   // v1.7.116: ultra = Quality-Autoprogramm mit Fensterlicht und Licht ueber Weiss (60m-material.js).
   function vfProgrammTex(gl, qual, ultra) {
@@ -51410,18 +51463,19 @@
     const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
-    gl.useProgram(SP.p);
     matrix(aufbau);
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
     gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
     gl.enableVertexAttribArray(SP.ap);
-    gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
     // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
     // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
+    // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
+    let eckeAlt = -1;
     for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
       if (M.wrackW || M.stellW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || aufbau);   // v1.8.13: Wrackteile und Ruder mit eigener Lage
-      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, (t.ecke0 || 0) * 32);
+      const e0 = t.ecke0 || 0;
+      if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     }
     // v1.5.19 GEMELDET: "entferne die komischen sich drehenden flachen/spitzen Schatten der Raeder im Quality-Modus".
@@ -51490,8 +51544,12 @@
       vfModellSchatten(gl, SP, VF.modell, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell, vfFederSicht(), o.pitch || 0, VF.schM);
     }
     if (VF.npcs && VF.tprog) {
+      // v1.8.175 (Leistung): Autos ausserhalb des Schattenkastens (VF_SCHATTEN_HALB + Puffer) sparen komplette Schatten-Draws.
+      const rMax2 = (VF_SCHATTEN_HALB + 8) * (VF_SCHATTEN_HALB + 8);
       for (const npc of VF.npcs) {
         if (!npc.modell) continue;
+        const dx = npc.x - VF.x, dy = npc.y - VF.y;
+        if (dx * dx + dy * dy > rMax2) continue;
         vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
       }
     }
@@ -53369,10 +53427,13 @@
     const hand = vfHandling();
     const reifenModus = hand === 'gran' || hand === 'acc' || hand === 'librecorsa';
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
+    const xAlt = VF.x, yAlt = VF.y;
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
     vfAnzeigeAntrieb(st);   // v1.8.12: Anzeigegang und -drehzahl
     if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
+    // v1.8.175: Exakte Weltgeschwindigkeit aus dem realen Schritt (gilt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
+    if (p1 && dt > 1e-5) { VF.vxW = (VF.x - xAlt) / dt; VF.vyW = (VF.y - yAlt) / dt; VF.vWAt = Date.now(); }
     vfUltraSpurenSchritt();   // v1.7.17
     vfBahnStaubSchritt(dt);   // v1.7.119: Staub auf der Bahn (nur Optik)
     const physMs = performance.now() - tPhys0;
@@ -53584,7 +53645,7 @@
     // in den ersten 5 Minuten), geprueft in vfBild.
     VF.wxEinmalAt = null;
     if (wx !== 'wechsel' && typeof raceWxChange !== 'undefined' && raceWxChange) {
-      const total = (VF.limit && (VF.modus === 'endurance' || VF.modus === 'qualifying' || VF.modus === 'practice')) ? VF.limit * 60000 : 5 * 60000;
+      const total = (VF.limit && (VF.modus === 'endurance' || VF.modus === 'qualifying')) ? VF.limit * 60000 : 5 * 60000;
       VF.wxEinmalAt = rennZeitJetzt() + total * (0.35 + (typeof wxZufall === 'function' ? wxZufall() : Math.random()) * 0.3);
     }
     // v1.7.4: Rennen der App (VF.extern, Start ueber konsoleLosfahren) haben fliegenden Start und Pflichtstopps selbst.
@@ -53984,9 +54045,14 @@
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     // NPCs: ihre eigenen Modelle an ihren Stellen.
+    // v1.8.175 (Leistung): Autos klar hinter der Kamera oder jenseits der Sichtweite ueberspringen.
     if (VF.npcs && VF.tprog) {
+      const fx = -blick[2], fz = -blick[10], fernMax = vfFern() + VF_AUTO.L * 4, fern2 = fernMax * fernMax;
       for (const npc of VF.npcs) {
         if (!npc.modell) continue;
+        const dx = npc.x - auge[0], dz = npc.y - auge[2];
+        if (dx * dx + dz * dz > fern2) continue;
+        if (dx * fx + dz * fz < -VF_AUTO.L * 2.5) continue;
         // Neigung 1x: "Neigung sichtbar" gilt nur fuer das eigene Auto (v1.2.32 GEMELDET: "sollte auf
         // Stufe 1 sein"). Bremslicht, wenn das Fahrzeugmodell des NPC bremst.
         vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
@@ -54012,10 +54078,20 @@
     // v1.6.60: Augmented Reality zeichnet in die Ebene der AR-Sitzung (60e-ar.js), nicht in die Leinwand.
     if (VF.ar) { if (VF.ar.frame && typeof vfArMalen === 'function') vfArMalen(VF.ar.frame); return; }
     // Handy (Touch): hoechstens 1,25-fache Aufloesung - die Pixelzahl ist auf dem Handy der teuerste Teil.
-    // Quality (v1.3.113) darf mehr Pixel: bis 1,5 auf Touch, bis 2 auf Desktop.
+    // v1.8.175 BESTELLT: "Quality mode has worse performance than before. try to get it to a better state."
+    // Quality (ohne Ultra): Desktop bis 1,5x DPR (Ultra bleibt 2x), Touch bis 1,35x, und Pixelbudget 1,6 MP
+    // (verhindert 4K/5-MP-Explosion auf HiDPI-Notebooks und 3x-Handys bei gleichbleibender Schaerfe).
     const qPix = VF.grafik && vfWacheStufe() < 2;   // v1.5: die Bildraten-Wache nimmt ab Stufe 2 die Quality-Aufloesung
-    const dpr = Math.min(navigator.maxTouchPoints > 0 ? (vfUltraAn() ? 2 : qPix ? 1.5 : 1.25) : (qPix ? 2 : 1.5), window.devicePixelRatio || 1);   // v1.7.17: Ultra bis 2x
-    const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    const ultraAn = vfUltraAn();
+    const dprMax = navigator.maxTouchPoints > 0
+      ? (ultraAn ? 2 : qPix ? 1.35 : 1.25)
+      : (ultraAn ? 2 : (!VF.grafik || qPix) ? 1.5 : 1.25);
+    const dpr = Math.min(dprMax, window.devicePixelRatio || 1);
+    let w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (VF.grafik && !ultraAn && w * h > 1600000) {
+      const sk = Math.sqrt(1600000 / (w * h));
+      w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk));
+    }
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
     const tzH = vfTz().horizont;
@@ -54288,12 +54364,11 @@
       hell: vfBloomProgramm(gl, 'uniform vec2 px; uniform float schwelle;'
         + 'void main(){ vec3 c = (texture2D(tx, vuv - px).rgb + texture2D(tx, vuv + px).rgb + texture2D(tx, vuv + vec2(px.x, -px.y)).rgb + texture2D(tx, vuv + vec2(-px.x, px.y)).rgb) * 0.25;'
         + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor = vec4(c * max(l - schwelle, 0.0) / max(l, 0.001) / (1.0 - schwelle), 1.0); }'),
+      // v1.8.175 (Leistung): 5-Tap bilinearer Gauss (Hardware-Linearfilter = gleicher 9-Pixel-Kern in 2 statt 4 Durchgaengen).
       weich: vfBloomProgramm(gl, 'uniform vec2 dir;'
         + 'void main(){ vec3 c = texture2D(tx, vuv).rgb * 0.2270;'
-        + ' c += (texture2D(tx, vuv + dir).rgb + texture2D(tx, vuv - dir).rgb) * 0.1946;'
-        + ' c += (texture2D(tx, vuv + dir * 2.0).rgb + texture2D(tx, vuv - dir * 2.0).rgb) * 0.1216;'
-        + ' c += (texture2D(tx, vuv + dir * 3.0).rgb + texture2D(tx, vuv - dir * 3.0).rgb) * 0.0541;'
-        + ' c += (texture2D(tx, vuv + dir * 4.0).rgb + texture2D(tx, vuv - dir * 4.0).rgb) * 0.0162;'
+        + ' c += (texture2D(tx, vuv + dir * 1.3846).rgb + texture2D(tx, vuv - dir * 1.3846).rgb) * 0.3162;'
+        + ' c += (texture2D(tx, vuv + dir * 3.2308).rgb + texture2D(tx, vuv - dir * 3.2308).rgb) * 0.0703;'
         + ' gl_FragColor = vec4(c, 1.0); }'),
       misch: vfBloomProgramm(gl, 'uniform float staerke; void main(){ gl_FragColor = vec4(texture2D(tx, vuv).rgb * staerke, 1.0); }'),
       quad: gl.createBuffer(), w: 0, h: 0,
@@ -54336,10 +54411,9 @@
     gl.bindTexture(gl.TEXTURE_2D, B.szene);
     gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
     vfBloomZug(gl, B, B.hell, B.szene, B.a, B.sw, B.sh, (u) => { gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.schwelle, VF_BLOOM.schwelle); });
-    for (const breit of [1, 2]) {
-      vfBloomZug(gl, B, B.weich, B.a.tex, B.b, B.sw, B.sh, (u) => gl.uniform2f(u.dir, breit / B.sw, 0));
-      vfBloomZug(gl, B, B.weich, B.b.tex, B.a, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 0, breit / B.sh));
-    }
+    // v1.8.175: 2 bilineare Gauss-Zuege statt 4 (10 statt 36 Texturzugriffe, halbe FBO-Wechsel, gleiches Leuchten).
+    vfBloomZug(gl, B, B.weich, B.a.tex, B.b, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 1.5 / B.sw, 0));
+    vfBloomZug(gl, B, B.weich, B.b.tex, B.a, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 0, 1.5 / B.sh));
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
     vfBloomZug(gl, B, B.misch, B.a.tex, null, w, h, (u) => gl.uniform1f(u.staerke, VF_BLOOM.staerke));
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
@@ -55088,8 +55162,9 @@
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
     // v1.8.105: ein Geist im Internet Multiplayer traegt die Lackierung seines Fahrers (M.livreeFest), nicht die eigene.
     const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
-    // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
-    const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
+    // v1.7.32 / v1.8.175 (Leistung): ab 2,2 Wagenlaengen (Quality) die leichte Fassung (falls geladen) und ohne Innenraum.
+    const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
+    const fern = !!(auge && entf > VF_AUTO.L * 2.2);
     const Q = (fern && M.lod) ? M.lod : M;
     const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
     // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
@@ -55129,9 +55204,13 @@
     gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv);
     let dreckJetzt = 0;   // v1.7.26 (Ultra): Dreck nur auf Karosserieteilen
     const nassJetzt = vfUltraAn() ? vfRegenStaerke() : 0;
+    if (u.nass) gl.uniform1f(u.nass, nassJetzt);
     let wGleich = false;   // erst nach dem ersten Upload in diesem Aufruf gueltig
+    // v1.8.175 (Leistung): WebGL-Zustand (Puffer, Textur, Uniforms) je Auto zwischen den Teilen cachen.
+    let cVbo = null, cIbo = null, cEcke = -1, cTex = null;
+    let cDreck = -1, cT0 = -1, cT1 = -1, cT2 = -1, cEmis = -1, cAlf = -1, cAm = -1, cHell = -1, cLack = -1, cKlar = -1, cGlas = -1;
     const setze = (w, tint, emis, alpha, am, hell, klar, glas, lackF) => {
-      if (u.dreck) { gl.uniform1f(u.dreck, dreckJetzt); gl.uniform1f(u.nass, nassJetzt); }
+      if (u.dreck && dreckJetzt !== cDreck) { gl.uniform1f(u.dreck, dreckJetzt); cDreck = dreckJetzt; }
       // v1.7.116: gleiche Matrix wie das vorige Teil (alle Karosserieteile): Upload und Normalenmatrix sparen
       let gleich = wGleich;
       for (let i = 0; gleich && i < 16; i++) if (T.f16[i] !== w[i]) gleich = false;
@@ -55143,17 +55222,29 @@
         gl.uniformMatrix3fv(u.nm, false, T.f9);
         wGleich = true;
       }
-      gl.uniform3f(u.tint, tint[0], tint[1], tint[2]); gl.uniform1f(u.emis, emis);
-      gl.uniform1f(u.alpha, vfGeistA ? alpha * vfGeistA : alpha); gl.uniform1f(u.am, am); gl.uniform1f(u.licht, hell); gl.uniform1f(u.lack, lackF || 0);
-      if (T.qual) gl.uniform1f(u.klar, klar || 0);
-      if (u.glas) gl.uniform1f(u.glas, glas || 0);   // v1.7.30: auch Performance (glaenzende Scheiben)
+      if (tint[0] !== cT0 || tint[1] !== cT1 || tint[2] !== cT2) { gl.uniform3f(u.tint, tint[0], tint[1], tint[2]); cT0 = tint[0]; cT1 = tint[1]; cT2 = tint[2]; }
+      if (emis !== cEmis) { gl.uniform1f(u.emis, emis); cEmis = emis; }
+      const alf = vfGeistA ? alpha * vfGeistA : alpha;
+      if (alf !== cAlf) { gl.uniform1f(u.alpha, alf); cAlf = alf; }
+      if (am !== cAm) { gl.uniform1f(u.am, am); cAm = am; }
+      if (hell !== cHell) { gl.uniform1f(u.licht, hell); cHell = hell; }
+      const lf = lackF || 0;
+      if (lf !== cLack) { gl.uniform1f(u.lack, lf); cLack = lf; }
+      const kl = klar || 0;
+      if (T.qual && kl !== cKlar) { gl.uniform1f(u.klar, kl); cKlar = kl; }
+      const gls = glas || 0;
+      if (u.glas && gls !== cGlas) { gl.uniform1f(u.glas, gls); cGlas = gls; }
     };
     const teil = (t) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo);
-      gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, t.ecke0 * 32);
-      gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, t.ecke0 * 32 + 12);
-      gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, t.ecke0 * 32 + 24);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo);
+      if (cVbo !== Q.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo); cVbo = Q.vbo; cEcke = -1; }
+      const e0 = t.ecke0 || 0;
+      if (cEcke !== e0) {
+        gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+        gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+        gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+        cEcke = e0;
+      }
+      if (cIbo !== Q.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo); cIbo = Q.ibo; }
       // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
       let tx = M.tex[t.tex];
       if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
@@ -55161,19 +55252,19 @@
       // v1.7.13 GEMELDET (Porsche 992): "There is always the black grounding underneath them" - mit einer Lackfarbe faerbte
       // der Shader die schwarze Grundlackierung um, das Auto wurde dunkel. Mit Lackfarbe die neutrale helle Textur.
       else if (lackHex && M.livree && t.tex === M.livree.paint && M.livreeTex.__neutral) tx = M.livreeTex.__neutral;
-      gl.bindTexture(gl.TEXTURE_2D, tx);
+      if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     };
     const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt)
       // v1.6.48: ein fester Puffer je Modell statt eines neuen Arrays je Bild (weniger Muellsammlung auf dem Handy).
       const a = M.quadF || (M.quadF = new Float32Array(6 * 8));
       ecken.forEach((e, i) => a.set([e[0], e[1], e[2], 0, 1, 0, e[3], e[4]], i * 8));
-      gl.bindBuffer(gl.ARRAY_BUFFER, M.quad);
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.quad); cVbo = M.quad; cEcke = -1;
       gl.bufferData(gl.ARRAY_BUFFER, ecken.length === 6 ? a : a.subarray(0, ecken.length * 8), gl.DYNAMIC_DRAW);
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
       gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
       gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
-      gl.bindTexture(gl.TEXTURE_2D, tx);
+      if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
       gl.drawArrays(gl.TRIANGLES, 0, ecken.length);
     };
     const ort = (w, p) => [w[0] * p[0] + w[4] * p[1] + w[8] * p[2] + w[12], w[1] * p[0] + w[5] * p[1] + w[9] * p[2] + w[13], w[2] * p[0] + w[6] * p[1] + w[10] * p[2] + w[14]];
@@ -55265,12 +55356,17 @@
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           setze(wF, [1, 1, 1], 0, 1, 0, 1, 0.2, 0);
           radM.teile.forEach((t) => {
-            gl.bindBuffer(gl.ARRAY_BUFFER, radM.vbo);
-            gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, t.ecke0 * 32);
-            gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, t.ecke0 * 32 + 12);
-            gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, t.ecke0 * 32 + 24);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, radM.ibo);
-            gl.bindTexture(gl.TEXTURE_2D, radM.tex[t.tex]);
+            if (cVbo !== radM.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, radM.vbo); cVbo = radM.vbo; cEcke = -1; }
+            const e0 = t.ecke0 || 0;
+            if (cEcke !== e0) {
+              gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+              gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+              gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+              cEcke = e0;
+            }
+            if (cIbo !== radM.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, radM.ibo); cIbo = radM.ibo; }
+            const rtx = radM.tex[t.tex];
+            if (cTex !== rtx) { gl.bindTexture(gl.TEXTURE_2D, rtx); cTex = rtx; }
             gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
           });
         }
@@ -55288,7 +55384,8 @@
       else { setze(aufbau, VF_WEISS, licht ? 0.6 * (arL ? arL.emis : 1) : 0, 0.9, 1, 1, 0, 0.5); teil(t); }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
-    // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn
+    // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn (nicht fuer sehr ferne Autos).
+    if (entf < 220) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const rechts = [blick[0], blick[4], blick[8]], oben = [blick[1], blick[5], blick[9]];
     const punkt = (p, gr, farbe, staerke) => {
@@ -55314,6 +55411,7 @@
     }
     if (bremst) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
       .forEach((l) => punkt(l, l[3] * 1.4, [1, 0.08, 0.04], 0.5));
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
     [T.ap, T.an, T.auv].forEach((a) => gl.disableVertexAttribArray(a));
   }
@@ -55395,6 +55493,8 @@
     const npcBox = vfNpcBoxText();
     if (npcBox) modusTxt += (modusTxt ? ' · ' : '') + npcBox;
     txt(u.modus, 'm', modusTxt);
+    // v1.8.175: dezente Verbindungs-Anzeige im virtuellen Mehrspieler (hoechstens 1 Hz, kein Layout).
+    if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
     if (u.abseits.hidden === VF.abseits) u.abseits.hidden = !VF.abseits;
     const frei = vfKameraGedreht();
     if (u.kamFrei.hidden === frei) u.kamFrei.hidden = !frei;
@@ -56169,7 +56269,8 @@
       // ohnehin keine Schatten). v1.5.152: auf Desktop 2048er Karte (feinere Texel, weichere Schattenkante auf
       // dem Auto); kleine Touch-Geraete bleiben bei 512. Faellt auf die jeweils kleinere Karte zurueck, wenn der
       // Framebuffer sonst unvollstaendig bleibt.
-      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = mobil ? 512 : 2048; VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
+      // v1.8.175 (Leistung): Quality auf Desktop 1024 (4x weniger Schatten-Pixel, mit weichem PCF optisch gleich), Ultra bleibt 2048; Mobil 512.
+      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = mobil ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
     }
     vfHudBauen(schicht);
     vfDrehNull(); VF.stick = null; VF.tasten = {};
@@ -56439,6 +56540,7 @@
     VF.modusZeit = 0;
     VF.rennenEnde = false;
     VF.kollisionsBis = 0;
+    VF.vxW = 0; VF.vyW = 0; VF.vWAt = 0;
     // Schaden und Flagge gehoeren dem echten Fahren: beim Start merken, die virtuelle Fahrt beginnt
     // heil, und virtuellBeenden stellt beides wieder her (bis 1.3.131 loeschte der Start den echten
     // Schaden, und virtuelle Zusammenstoesse blieben danach im Cockpit stehen).
@@ -63302,11 +63404,10 @@
     // `timed: false` is what makes practice different: no limit is checked, so it runs
     // until it is stopped. Everything else about it is an ordinary session — the ghosts
     // drive, laps are recorded, the results table fills.
-    // v0.10.5 BESTELLT: "freies Fahren (= umbenennen in Training) braucht ein Zeitlimit; baue
-    // das ein und mach es standardmaessig auf 0 (= unendlich)". timed bleibt false: ohne Limit
-    // laeuft es weiter, mit Limit gilt raceLimitReached() wie bei Endurance.
-    practice:   { label: 'Training', unit: 'Minuten', timed: false,
-                  hint: 'Zeitlimit in Minuten, 0 = bis du beendest.' },
+    // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+    // Training laeuft wieder unbedingt ohne Zeitlimit (0 = unendlich, bis zum manuellen Stopp).
+    practice:   { label: 'Training', unit: 'ohne Limit', timed: false,
+                  hint: 'Läuft ohne Zeitlimit, bis du beendest.' },
     endurance:  { label: 'Endurance', unit: 'Minuten', timed: true, hint: 'Meiste Runden in der Zeit.' },
     // v0.10.6 BESTELLT: "Medaillen fuer eigene Strecken: einen siebten Modus, der nur geht,
     // wenn ich eine Bahn habe (sonst Meldung wie bei NPC Knockout): Bestzeit fuer die
@@ -63400,8 +63501,10 @@
 
   function raceLimitReached() {
     if (raceState !== 'racing') return false;
-    // Training: mit Zeitlimit (> 0) endet es nach der Zeit, mit 0 nur von Hand.
-    if (raceMode === 'practice' || raceMode === 'bestzeit') {
+    // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+    // Training endet nie ueber die Uhr; nur Time Attack (bestzeit) darf noch ein optionales Zeitlimit nutzen.
+    if (raceMode === 'practice') return false;
+    if (raceMode === 'bestzeit') {
       return raceLimit > 0 && raceStartedAt !== null && (rennZeitJetzt() - raceStartedAt) >= raceLimit * 60000;
     }
     if (!RACE_MODES[raceMode].timed) return false;
@@ -65385,6 +65488,8 @@
     if (raceState !== 'idle' && raceState !== 'finished') return; // ignore while armed/racing
     if (!knockoutBereit(true)) return;
     if (!bestzeitBereit(true)) return;
+    // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
+    if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
     // sonst stoppt die alte Frist die NPCs des neuen Rennens.
     sessionNachZielBuchen();
@@ -66020,9 +66125,16 @@
     // a control that vanishes makes people wonder whether they broke something.
     // DERBY (v0.8.126): das Limit ist das KILLS-ZIEL und wird deshalb aktiviert - sonst
     // koennte man es nicht auf 1 setzen. Die Voreinstellung setzt der Moduswechsel unten.
-    const ohneEnde = raceMode === 'practice' || raceMode === 'bestzeit';
-    $('race-limit').disabled = !m.timed && raceMode !== 'derby' && !ohneEnde;
-    $('race-limit').min = ohneEnde ? '0' : '1';
+    // v1.8.175: Training ist wieder unbedingt ohne Ende (Feld gesperrt, Wert 0); nur Time Attack erlaubt noch 0 oder Minuten.
+    const ohneEnde = raceMode === 'bestzeit';
+    if (raceMode === 'practice') { raceLimit = 0; $('race-limit').value = '0'; }
+    const limDis = !m.timed && raceMode !== 'derby' && !ohneEnde;
+    $('race-limit').disabled = limDis;
+    $('race-limit').min = (ohneEnde || raceMode === 'practice') ? '0' : '1';
+    const limSteuer = $('race-limit').closest('.num-steuer');
+    if (limSteuer) {
+      for (const btn of limSteuer.querySelectorAll('.num-minus, .num-plus')) btn.disabled = limDis;
+    }
     // Fruehstart-Zusatzrunde gibt es nur im Rundenrennen (sonst gilt Durchfahrt, fruehstartStrafe).
     const fsExtra = document.querySelector('#race-fruehstart-strafe option[value="extra"]');
     if (fsExtra) fsExtra.disabled = raceMode !== 'laps';
@@ -66113,8 +66225,10 @@
   // v1.2.4: beim Laden einmal nach dem Sensormodus filtern (applyScanMode lief schon, bevor es diese Datei gab).
   renntypenFiltern();
   $('race-limit').addEventListener('input', (e) => {
+    // v1.8.175: Im Training bleibt das Limit immer 0 (unendlich), auch bei programmatischem Setzen.
+    if (raceMode === 'practice') { raceLimit = 0; e.target.value = '0'; return; }
     const v = parseInt(e.target.value, 10);
-    if (Number.isFinite(v) && (v >= 1 || (v === 0 && (raceMode === 'practice' || raceMode === 'bestzeit')))) raceLimit = v;
+    if (Number.isFinite(v) && (v >= 1 || (v === 0 && raceMode === 'bestzeit'))) raceLimit = v;
   });
 
   $('race-wx-start').addEventListener('change', (e) => {
@@ -66152,6 +66266,7 @@
     const steuer = input && input.closest('.num-steuer');
     if (!steuer) return;
     const steuern = (schritt) => {
+      if (input.disabled) return;
       if (schritt < 0) input.stepDown(); else input.stepUp();
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -139014,7 +139129,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'sechs im FAHREN-Menue, Sim+ staerker als Pro, Einschlag erreichbar' };
   });
 
-  stAdd('Training: Zeitlimit 0 laeuft ohne Ende, ein Limit beendet es', () => {
+  // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before" (vorher pruefte dieser Test ein Zeitlimit im Training).
+  stAdd('Training: laeuft unbedingt ohne Ende (auch bei gesetztem Limit), Time Attack kennt optionales Limit', () => {
     const f = [];
     const merk = { m: raceMode, l: raceLimit, s: raceState, st: raceStartedAt };
     try {
@@ -139022,11 +139138,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       raceLimit = 0;
       if (raceLimitReached()) f.push('Limit 0 beendet das Training');
       raceLimit = 3;
-      if (!raceLimitReached()) f.push('3 min Limit nach 5 min nicht erreicht');
+      if (raceLimitReached()) f.push('Limit 3 beendet das Training (muss unendlich sein)');
+      raceMode = 'bestzeit';
+      raceLimit = 0;
+      if (raceLimitReached()) f.push('Time Attack Limit 0 beendet');
+      raceLimit = 3;
+      if (!raceLimitReached()) f.push('Time Attack 3 min Limit nach 5 min nicht erreicht');
       raceLimit = 10;
-      if (raceLimitReached()) f.push('10 min Limit nach 5 min schon erreicht');
+      if (raceLimitReached()) f.push('Time Attack 10 min Limit nach 5 min schon erreicht');
     } finally { raceMode = merk.m; raceLimit = merk.l; raceState = merk.s; raceStartedAt = merk.st; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : '0 = ohne Ende, sonst nach Minuten' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Training immer ohne Ende, Time Attack optional mit Minuten' };
   });
 
   // ---- v0.10.6: Gold-Formel und Bestzeit-Modus ----
@@ -150945,8 +151066,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const s2 = sicht.raum && sicht.raum.spieler.find((x) => x.pid === p2.pid);
     if (!s2 || !s2.s || s2.s.n !== 2 || s2.s.p.length !== 2 || !s2.ts) f.push('Stand beim Host ' + JSON.stringify(s2).slice(0, 120));
     if (JSON.stringify(sicht).indexOf('ip') >= 0 && /"ip"/.test(JSON.stringify(sicht))) f.push('IP im Abruf');
-    // Zu gross.
-    if (P({ a: 'zug', code, pid: p2.pid, tok: p2.tok, s: { g: 'x'.repeat(5000) } }).fehler !== 'zu gross') f.push('Groesse');
+    // Zu gross (v1.8.175: RAUM_MAX_JSON = 8000).
+    if (P({ a: 'zug', code, pid: p2.pid, tok: p2.tok, s: { g: 'x'.repeat(8500) } }).fehler !== 'zu gross') f.push('Groesse');
     // Drossel: hoechstens 2 je Sekunde.
     T += 2000;
     const d1 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok }), d2 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok });
@@ -150961,18 +151082,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (st.raum && st.raum.spieler.some((x) => x.s)) f.push('alte Staende nach Start');
     const en = P({ a: 'ende', code, pid: host.pid, tok: host.tok });
     if (!en.ok || en.raum.phase !== 'lobby' || en.raum.endeNr !== 1) f.push('Ende');
-    // Host verlaesst: der naechste wird Host.
-    P({ a: 'weg', code, pid: host.pid, tok: host.tok });
-    const nach = P({ a: 'zug', code, pid: p2.pid, tok: p2.tok });
-    if (!nach.ok || nach.raum.host !== p2.pid || nach.raum.spieler.length !== 7) f.push('Host nach Verlassen ' + (nach.raum && nach.raum.host));
     // Host still: nach 45 s uebernimmt ein aktiver Spieler (die anderen melden sich).
     const p3 = leute[2];
     for (let k = 0; k < 3; k++) { T += 21000; leute.slice(2).forEach((x) => raumPost({ art: 'raum', a: 'zug', code, pid: x.pid, tok: x.tok })); }
     const still = P({ a: 'zug', code, pid: p3.pid, tok: p3.tok });
-    if (!still.ok || still.raum.host === p2.pid) f.push('stiller Host bleibt ' + (still.raum && still.raum.host));
-    // Alle gehen: Raum weg.
-    leute.slice(1).forEach((x) => P({ a: 'weg', code, pid: x.pid, tok: x.tok }));
-    if (P({ a: 'zug', code, pid: p3.pid, tok: p3.tok }).fehler !== 'Raum nicht gefunden') f.push('leerer Raum bleibt');
+    if (!still.ok || still.raum.host === host.pid) f.push('stiller Host bleibt ' + (still.raum && still.raum.host));
+    // v1.8.175 BESTELLT: Verlaesst der aktuelle Host den Raum, wird der gesamte Raum sofort geschlossen.
+    const hostNeu = leute.find((x) => x.pid === still.raum.host);
+    const zu = P({ a: 'weg', code, pid: hostNeu.pid, tok: hostNeu.tok });
+    if (!zu.ok || !zu.geschlossen) f.push('Host-weg schliesst nicht ' + JSON.stringify(zu).slice(0, 80));
+    if (P({ a: 'zug', code, pid: p3.pid, tok: p3.tok }).fehler !== 'Raum nicht gefunden') f.push('geschlossener Raum bleibt');
     if (Object.keys(store).some((k) => /^im_(r|p)_/.test(k) && cache.get(k) !== null)) f.push('Reste ' + Object.keys(store).filter((k) => /^im_(r|p)_/.test(k) && cache.get(k) !== null).join(','));
     // TTL: ein vergessener Raum ist nach 1 h weg.
     const r2 = P({ a: 'neu', k: 'nz', name: 'Z' });
@@ -151126,7 +151245,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ((VF.npcs || []).some((x) => Object.values(mg.geister).indexOf(x) >= 0)) f.push('Geist in VF.npcs');
       if (Object.values(mg.geister).some((x) => x.kollision || x.npc)) f.push('Kollision an');
       if (typeof vfVerkehr === 'function' && /geister|mgGeist/.test(vfVerkehr.toString())) f.push('Verkehr kennt Geister');
-      if (mgPollMs() !== MG_POLL_MS) f.push('kein schneller Abruf');
+      // v1.8.175: mit anderen virtuellen Mitspielern auf derselben Strecke schneller LAN-Abruf (MG_POLL_FAST_MS = 60 ms).
+      if (mgPollMs() !== MG_POLL_FAST_MS && mgPollMs() !== MG_POLL_MS) f.push('kein schneller Abruf (' + mgPollMs() + ')');
       if (!mg.andereVirtuell) f.push('virtuelle Mitspieler nicht gemerkt');
       // Naechster Abruf ohne B: B ist weg.
       mgAufnehmen({ fahrer: [d.fahrer[3]] });
@@ -152293,14 +152413,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   stAdd('Online v1.8.171: Momentanes Tempo in imEigeneProbe direkt aus der Physik (kein Differenzen-Nachlauf bei Vollbremsung/Beschleunigung)', () => {
     const f = [], mass = [];
-    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, idx: VF.idx, h: VF.h, dyn: VF.dyn, dp: VF.dp, tempoFaktor: VF.tempoFaktor, hubschrauber: VF.hubschrauber };
+    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, idx: VF.idx, h: VF.h, dyn: VF.dyn, dp: VF.dp, tempoFaktor: VF.tempoFaktor, hubschrauber: VF.hubschrauber, vxW: VF.vxW, vyW: VF.vyW, vWAt: VF.vWAt };
     const spVor = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
     const ortVor = im.ortVor, mapVor = Object.assign({}, im.ortVorMap || {});
     try {
       // Gerade Schleife entlang -y (h = 0 -> sin(0)=0, -cos(0)=-1), Laenge 1000 Einheiten.
       const pts = [];
       for (let i = 0; i < 100; i++) pts.push({ x: 0, y: -i * 10, tile: 0 });
-      VF.aktiv = true; VF.pts = pts; VF.idx = 0; VF.h = 0; VF.dyn = { vy: 0, r: 0 }; VF.dp = null; VF.tempoFaktor = 1; VF.hubschrauber = false;
+      VF.aktiv = true; VF.pts = pts; VF.idx = 0; VF.h = 0; VF.dyn = { vy: 0, r: 0 }; VF.dp = null; VF.tempoFaktor = 1; VF.hubschrauber = false; VF.vWAt = 0;
       imBogenMerk = null;
       const B = imBogen(pts);
       // 1. Volle Fahrt: sofort exaktes physikalisches Tempo, ohne EMA-Hochlaufen ueber mehrere Proben.
@@ -152326,6 +152446,265 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       im.ortVor = ortVor; im.ortVorMap = mapVor; imBogenMerk = null;
     }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- v1.8.175: Training unendlich, Quality-Optimierung, WebRTC-Diagnose/Host-Schliessen, exakte Geschwindigkeit, schneller WLAN-LAN ----
+  stAdd('Training v1.8.175: Training immer ohne Limit (real, virtuell, MP-Plan, UI gesperrt, Server-Limit 5 ignoriert, Apps Script 0)', async () => {
+    const f = [];
+    const merk = { m: raceMode, l: raceLimit, s: raceState, st: raceStartedAt, elM: $('race-mode').value, elL: $('race-limit').value };
+    try {
+      $('race-mode').value = 'practice';
+      $('race-mode').dispatchEvent(new Event('change', { bubbles: true }));
+      if (raceLimit !== 0 || $('race-limit').value !== '0') f.push('Start-Limit ' + raceLimit + '/' + $('race-limit').value);
+      if (!$('race-limit').disabled) f.push('race-limit nicht gesperrt');
+      const stEl = $('race-limit').closest('.num-steuer');
+      if (stEl && [...stEl.querySelectorAll('.num-minus, .num-plus')].some((b) => !b.disabled)) f.push('Plus/Minus nicht gesperrt');
+      // Programmatischer Eingriff darf Training nicht beenden.
+      raceState = 'racing'; raceStartedAt = Date.now() - 10 * 60000; raceLimit = 5;
+      if (raceLimitReached()) f.push('Training trotz Limit-Schutz beendet');
+      // Client-Schutz gegen altes Apps Script (limit: 5):
+      const planAus = imPlanAuspacken({ modus: 'practice', limit: 5 });
+      if (planAus.limit !== 0) f.push('imPlanAuspacken limit=' + planAus.limit);
+      const pt = imPlanText({ modus: 'practice', limit: 5 });
+      if (pt.indexOf(t('ohne Limit')) < 0 || /\b5\b/.test(pt)) f.push('imPlanText: ' + pt);
+      const ov = imUeberblickDaten({ modus: 'practice', limit: 5 }, null);
+      if (ov.rennen.indexOf(t('ohne Limit')) < 0 || /\b5\b/.test(ov.rennen)) f.push('imUeberblick: ' + ov.rennen);
+      const bs = imBrowserStatusText({ phase: 'rennen', modus: 'practice', limit: 5, startAt: Date.now() - 30000 }, Date.now());
+      if (bs !== t('Training') + ' · ' + t('läuft')) f.push('imBrowserStatusText: ' + bs);
+      // Apps Script: raumPlan + liste behalten limit 0 fuer practice.
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+      if (txt && a >= 0 && b > a) {
+        let T = 1.72e12;
+        const store = {};
+        const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                        put: (k, v, ttl) => { store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                        remove: (k) => { delete store[k]; },
+                        getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+        const raumPost = new Function('CacheService', 'LockService', 'Date', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+        const neu = raumPost({ art: 'raum', a: 'neu', k: 'tr1', name: 'Host', pub: true, plan: { modus: 'practice', limit: 0 } });
+        if (!neu.ok || !neu.raum || neu.raum.plan.limit !== 0) f.push('GS raumPlan limit=' + (neu.raum && neu.raum.plan && neu.raum.plan.limit));
+        const lst = raumPost({ art: 'raum', a: 'liste', k: 'tr2' });
+        const e = lst.ok && (lst.raeume || []).find((x) => x.code === neu.code);
+        if (!e || e.limit !== 0) f.push('GS liste limit=' + (e && e.limit));
+      }
+    } finally {
+      raceState = merk.s; raceStartedAt = merk.st;
+      $('race-mode').value = merk.elM; $('race-mode').dispatchEvent(new Event('change', { bubbles: true }));
+      raceMode = merk.m; raceLimit = merk.l; $('race-limit').value = merk.elL; applyRaceModeUi();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Training immer unendlich (real/virtuell/MP/UI/Apps Script)' };
+  });
+
+  stAdd('Online v1.8.175: imVfTempoRate trifft reale dv/dt in GT3, LibreCorsa, Pacejka und freier Massstab-Strecke (< 2 %)', () => {
+    const f = [], mass = [];
+    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, nrm: VF.nrm, idx: VF.idx, x: VF.x, y: VF.y, h: VF.h, dyn: VF.dyn, dp: VF.dp,
+                    P: VF.P, frei: VF.frei, tempoFaktor: VF.tempoFaktor, hubschrauber: VF.hubschrauber, physRest: VF.physRest,
+                    vxW: VF.vxW, vyW: VF.vyW, vWAt: VF.vWAt, lenkIst: VF.lenkIst, abseits: VF.abseits, dekoKasten: VF.dekoKasten };
+    const handVor = typeof vfHandling === 'function' ? vfHandling() : 'gt3';
+    const spVor = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
+    try {
+      const pts = [], nrm = [];
+      for (let i = 0; i < 200; i++) { pts.push({ x: 0, y: -i * 10, tile: 0 }); nrm.push({ x: 1, y: 0 }); }
+      const modi = [
+        { name: 'gt3', hand: 'gt3', frei: null },
+        { name: 'librecorsa', hand: 'librecorsa', frei: null },
+        { name: 'pacejka', hand: 'schnell', frei: null },
+        { name: 'pacejka_massstab', hand: 'schnell', frei: { massstab: 1.845 } },
+      ];
+      for (const m of modi) {
+        if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(m.hand);
+        VF.aktiv = true; VF.pts = pts; VF.nrm = nrm; VF.idx = 5; VF.x = 0; VF.y = -50; VF.h = 0;
+        VF.dyn = { vy: 0, r: 0, aH: 0, aV: 0 }; VF.dp = null; VF.P = Object.assign({}, VF_GT3);
+        VF.frei = m.frei; VF.tempoFaktor = vfTempoFaktor(m.frei); VF.hubschrauber = false;
+        VF.physRest = 0; VF.lenkIst = 0; VF.abseits = false; VF.dekoKasten = null; VF.vxW = 0; VF.vyW = 0; VF.vWAt = 0;
+        imBogenMerk = null;
+        physEngine.state.speedKmh = 14;
+        const o0 = imVfOrt();
+        const dt = 0.02;
+        vfSpielerSchritt(dt, physEngine.state, 1);
+        const o1 = imVfOrt();
+        let dv = o1.v - o0.v; dv -= Math.round(dv);
+        const realRate = dv / dt;
+        const gemRate = imVfTempoRate();
+        const rel = Math.abs(gemRate - realRate) / Math.max(1e-6, Math.abs(realRate));
+        if (!(realRate > 0) || rel > 0.02) f.push(m.name + ': gem=' + gemRate.toFixed(5) + ' real=' + realRate.toFixed(5) + ' err=' + (rel * 100).toFixed(2) + '%');
+        else mass.push(m.name + ' ' + (rel * 100).toFixed(2) + '%');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(handVor);
+      Object.assign(VF, vfVor);
+      if (physEngine && physEngine.state) physEngine.state.speedKmh = spVor;
+      imBogenMerk = null;
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join(', ') };
+  });
+
+  stAdd('Online v1.8.175: WebRTC Signalisierung (Cloudflare STUN, Retry zu schnell, skript-Grund, ICE-Batch <= 6, pendingIce vor Offer, Offer vor Lobby-Poll, pos-Ping, HUD-Badge)', async () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    const echtFetch = window.fetch;
+    try {
+      // 1. Cloudflare STUN dabei.
+      const urls = (IM_RTC_STUN[0] && IM_RTC_STUN[0].urls) || [];
+      if (urls.indexOf('stun:stun.cloudflare.com:3478') < 0) f.push('Cloudflare STUN fehlt');
+      // 2. Retry bei "zu schnell" und Erkennung "unbekannte Aktion" -> grund = skript.
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.tok = 'tok1';
+      imP2p.hostPid = 'h1'; imP2p.gen = 1; imP2p.grund = '';
+      imP2p.peers = { h1: { pid: 'h1', gen: 1, state: 'connecting', iceOut: [], iceIn: [], sigTx: 0, sigRx: 0, sigErr: '', grund: '' } };
+      let versuche = 0;
+      window.fetch = async () => {
+        versuche++;
+        const body = versuche === 1 ? { ok: false, fehler: 'zu schnell' } : { ok: true, zeit: Date.now() };
+        return { json: async () => body };
+      };
+      imP2pSigSenden('h1', { t: 'bye', gen: 1 });
+      await new Promise((r) => setTimeout(r, 450));
+      if (versuche < 2 || imP2p.peers.h1.sigTx < 1) f.push('Retry zu schnell fehlgeschlagen: v=' + versuche + ' tx=' + imP2p.peers.h1.sigTx);
+      window.fetch = async () => ({ json: async () => ({ ok: false, fehler: 'unbekannte Aktion' }) });
+      imP2pSigSenden('h1', { t: 'bye', gen: 1 });
+      await new Promise((r) => setTimeout(r, 40));
+      if (imP2p.grund !== 'skript' || imP2p.peers.h1.grund !== 'skript') f.push('skript-Grund nicht gesetzt: ' + imP2p.grund);
+      // 3. ICE-Batch hoechstens 6 und Rest bleibt in Warteschlange.
+      const batches = [];
+      window.fetch = async (u, init) => { const d = JSON.parse(init.body); if (d.a === 'sig_send') batches.push(d.msg); return { json: async () => ({ ok: true, zeit: Date.now() }) }; };
+      const peerB = { pid: 'h1', gen: 1, iceOut: Array.from({ length: 10 }, (_, i) => ({ candidate: 'candidate:' + i + ' 1 udp 2122260223 192.168.1.' + i + ' 5000' + i + ' typ host', sdpMid: '0', sdpMLineIndex: 0 })), iceTimer: null };
+      imP2pIceSpuelen(peerB);
+      if (peerB.iceTimer) { clearTimeout(peerB.iceTimer); peerB.iceTimer = null; }
+      if (!batches.length || !batches[0].cs || batches[0].cs.length > 6 || peerB.iceOut.length !== 4) f.push('ICE-Batch ' + (batches[0] && batches[0].cs && batches[0].cs.length) + ' rest=' + peerB.iceOut.length);
+      // 4. pendingIce vor Offer + Host akzeptiert Offer auch bevor Gast in im.raum.spieler steht!
+      imP2pAufraeumen();
+      im.pid = 'h1'; im.raum = { code: 'ABCDE', host: 'h1', spieler: [{ pid: 'h1', name: 'Host' }] }; imP2p.hostPid = 'h1';
+      let addedCand = 0;
+      imP2p.rtcCtor = function FakePC() {
+        this.iceGatheringState = 'complete'; this.iceConnectionState = 'new'; this.remoteDescription = null; this.localDescription = { sdp: 'v=0\r\n' };
+        this.setRemoteDescription = async (d) => { this.remoteDescription = d; };
+        this.createAnswer = async () => ({ type: 'answer', sdp: 'v=0\r\n' });
+        this.setLocalDescription = async (d) => { this.localDescription = d; };
+        this.addIceCandidate = async () => { addedCand++; };
+        this.close = () => {};
+      };
+      await imP2pSignaleVerarbeiten([{ from: 'gNeu', msg: { t: 'ice', gen: 1, cs: [{ candidate: 'candidate:1 1 udp 1 1.2.3.4 9 typ host', sdpMid: '0', sdpMLineIndex: 0 }] } }]);
+      if (!imP2p.pendingIce.gNeu || imP2p.pendingIce.gNeu.length !== 1) f.push('pendingIce nicht gepuffert');
+      await imP2pHostAngebot('gNeu', { t: 'offer', gen: 1, sdp: 'v=0\r\n' });
+      if (!imP2p.peers.gNeu || addedCand !== 1) f.push('Offer vor Lobby-Poll / pendingIce Drain fehlgeschlagen: cand=' + addedCand);
+      // 5. Clock-Ping/Pong ueber pos-Kanal (ohne evt).
+      imP2pAufraeumen();
+      im.pid = 'g1'; imP2p.hostPid = 'h1'; im.raum = { code: 'ABCDE', host: 'h1', spieler: [{ pid: 'h1', name: 'H' }, { pid: 'g1', name: 'G' }] };
+      const posSent = [];
+      const posPeer = { pid: 'h1', gen: 1, state: 'open', rtt: null, evt: null, pos: { readyState: 'open', send: (s) => posSent.push(s) } };
+      imP2p.peers = { h1: posPeer };
+      imP2pPing(posPeer);
+      if (!posSent.length || JSON.parse(posSent[0]).t !== 'ping') f.push('pos-Ping nicht gesendet');
+      const pingObj = JSON.parse(posSent[0]);
+      imP2pPosEmpfang('h1', JSON.stringify({ t: 'pong', ts: pingObj.ts, hts: Date.now() + 20 }));
+      if (!imP2p.clockReady) f.push('clockReady nach pos-Pong false');
+      // 6. HUD-Badge: direkt, Server mit Grund, WLAN.
+      imP2p.clockRtt = 22;
+      const b1 = imHudBadgeDaten();
+      if (!b1 || b1.kl !== 'direct' || b1.text.indexOf('22 ms') < 0) f.push('Badge direkt: ' + JSON.stringify(b1));
+      posPeer.state = 'fallback'; posPeer.grund = 'skript';
+      const b2 = imHudBadgeDaten();
+      if (!b2 || b2.kl !== 'relay' || b2.text.indexOf(t('Apps Script veraltet')) < 0) f.push('Badge skript: ' + JSON.stringify(b2));
+      mass.push('STUN, Retry, skript, Batch 6, pendingIce+Offer, pos-Pong, HUD-Badge ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { window.fetch = echtFetch; stImZurueck(m); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.175: Host verlaesst Raum -> sofort aus Browser & Code geloescht, Gast bekommt weg/raum_zu', async () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+      if (txt && a >= 0 && b > a) {
+        let T = 1.73e12;
+        const store = {};
+        const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                        put: (k, v, ttl) => { store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                        remove: (k) => { delete store[k]; },
+                        getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+        const raumPost = new Function('CacheService', 'LockService', 'Date', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+        const P = (d) => { T += 600; return raumPost(Object.assign({ art: 'raum' }, d)); };
+        const host = P({ a: 'neu', k: 'hl1', name: 'Host', pub: true, rname: 'TestRaum' });
+        const gast = P({ a: 'bei', k: 'hl2', code: host.code, name: 'Gast' });
+        const l1 = P({ a: 'liste', k: 'hl3' });
+        if (!l1.ok || !(l1.raeume || []).some((r) => r.code === host.code)) f.push('Raum nicht in liste vor Host-weg');
+        const weg = P({ a: 'weg', code: host.code, pid: host.pid, tok: host.tok });
+        if (!weg.ok || !weg.geschlossen) f.push('Host-weg nicht geschlossen: ' + JSON.stringify(weg));
+        const l2 = P({ a: 'liste', k: 'hl4' });
+        if ((l2.raeume || []).some((r) => r.code === host.code)) f.push('Raum noch in liste nach Host-weg');
+        const bei2 = P({ a: 'bei', k: 'hl5', code: host.code, name: 'Spaet' });
+        if (bei2.ok || bei2.fehler !== 'Raum nicht gefunden') f.push('Beitritt nach Host-weg: ' + JSON.stringify(bei2));
+        const zugG = P({ a: 'zug', code: host.code, pid: gast.pid, tok: gast.tok });
+        if (zugG.ok || !zugG.weg) f.push('Gast erhaelt kein weg: ' + JSON.stringify(zugG));
+      }
+      // Client-Seite: Gast verlaesst sofort bei P2P raum_zu.
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.raum = { code: 'ABCDE', host: 'h1', spieler: [{ pid: 'h1', name: 'H' }, { pid: 'g1', name: 'G' }] };
+      imP2p.hostPid = 'h1';
+      imP2pEvtEmpfang({ pid: 'h1', lastRx: 0 }, JSON.stringify({ t: 'raum_zu' }));
+      if (im.an || im.status !== t('Der Host hat den Raum geschlossen.')) f.push('Gast nach raum_zu nicht raus: an=' + im.an + ' st=' + im.status);
+    } finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host-weg loescht Raum aus Browser/Code, Gast verlaesst sofort' };
+  });
+
+  stAdd('WLAN-Mehrspieler v1.8.175: schneller virtueller LAN-Takt (50 ms Senden mit In-Flight-Sperre, 60 ms Abruf, knackige Glaettung)', () => {
+    const f = [];
+    const m = stMgMerken();
+    const echtFetch = window.fetch;
+    try {
+      stMgKreis(10, 0);
+      Object.assign(mp, { an: true, host: 'http://pruefhost:8080', zuschauer: 0, posTimer: null, posAt: 0, posSendet: false, offset: 0, proben: [{ weg: 18, off: 0 }] });
+      mgZuruecksetzen();
+      mg.andereVirtuell = true;
+      mg.geister = { b: imGeistNeu('b') };
+      if (mgSendeMs() !== 50) f.push('mgSendeMs ' + mgSendeMs() + ' statt 50');
+      if (mgPollMs() !== 60) f.push('mgPollMs ' + mgPollMs() + ' statt 60');
+      // In-Flight-Sperre verhindert ueberlappende POST /mp/report.
+      let fetchN = 0, resolve1 = null;
+      window.fetch = () => { fetchN++; return new Promise((res) => { resolve1 = res; }); };
+      mpPosBerichten();
+      mp.posAt = Date.now() - 100;
+      mpPosBerichten();
+      if (fetchN !== 1) f.push('In-Flight-Sperre verletzt: ' + fetchN + ' Fetches');
+      if (resolve1) resolve1({ ok: true });
+      // Schneller LAN-Empfang aktiviert P2P-Glaettung (imGeistIstP2p).
+      const d = { strecke: imStrecke().c, fahrer: [{ id: 'b', name: 'B', posAlter: 0.1, pos: [{ w: { m: 'v', c: imStrecke().c, a: 'v5r', p: [[Date.now(), 0.1, 0, imSampleEncode({ t: Date.now(), v: 0.1, q: 0, rate: 0.05 })[3]]] } }] }] };
+      mgAufnehmen(d);
+      if (!mg.geister.b || !imGeistIstP2p(mg.geister.b)) f.push('schnelle LAN-Glaettung nicht aktiv');
+      // Ohne andereVirtuell bleiben 250 / 400 ms.
+      mg.andereVirtuell = false;
+      if (mgSendeMs() !== 250 || mgPollMs() !== 400) f.push('Fallback-Takte falsch: ' + mgSendeMs() + '/' + mgPollMs());
+    } finally { window.fetch = echtFetch; mp.posSendet = false; stMgZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '50 ms Senden + In-Flight-Sperre, 60 ms Abruf, knackige LAN-Glaettung' };
+  });
+
+  stAdd('Quality v1.8.175: Schatten-PCF ohne sqrt (8/6 Quality, 16 Ultra), 2-Pass-Bloom und Shader kompilieren', () => {
+    const f = [];
+    const uVor = VF.ultra;
+    try {
+      VF.ultra = false;
+      const gQual = vfSchattenWeichGlsl();
+      if (/sqrt\s*\(/.test(gQual)) f.push('sqrt noch in Quality-PCF');
+      if (vfSchattenWeichN() > 8) f.push('Quality-PCF Taps ' + vfSchattenWeichN());
+      VF.ultra = true;
+      if (vfSchattenWeichN() !== 16) f.push('Ultra-PCF Taps ' + vfSchattenWeichN());
+      VF.ultra = false;
+      const gl = document.createElement('canvas').getContext('webgl', { alpha: false });
+      if (gl) {
+        try { vfProgrammFlaeche(gl, true, false); } catch (e) { f.push('Flaeche-Quality: ' + e.message.slice(0, 120)); }
+        try { vfProgrammTex(gl, true, false); } catch (e) { f.push('Auto-Quality: ' + e.message.slice(0, 120)); }
+        try { vfBloomBauen(gl); } catch (e) { f.push('Bloom: ' + e.message.slice(0, 120)); }
+        try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
+      }
+    } finally { VF.ultra = uVor; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'PCF 8/6 Quality ohne sqrt, 16 Ultra, Quality-Shader + 2-Pass-Bloom ok' };
   });
 
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
@@ -153521,18 +153900,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   function mpPosBerichten() {
-    // v1.8.130: in der virtuellen Fahrt (oder echt, wenn auf derselben Strecke jemand virtuell faehrt) auch ohne
-    // Zuschauer, im Takt von mgSendeMs (97d-wlan-geister.js).
+    // v1.8.130/v1.8.175: in der virtuellen Fahrt (oder echt, wenn auf derselben Strecke jemand virtuell faehrt) auch ohne
+    // Zuschauer, im Takt von mgSendeMs (97d-wlan-geister.js). In-Flight-Sperre verhindert Request-Stau bei 50-ms-LAN-Takt.
     const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
     if (!mp.an || (mp.zuschauer <= 0 && !geist)) return;
-    if (geist ? Date.now() - mp.posAt < mgSendeMs() - 40
+    const takt = geist ? mgSendeMs() : MP_POS_RENNEN_MS;
+    if (mp.posSendet && Date.now() - (mp.posAt || 0) < 2000) return;
+    if (geist ? Date.now() - mp.posAt < Math.max(0, takt - 10)
       : (mpImRennen() && Date.now() - mp.posAt < MP_POS_RENNEN_MS - 40)) return;
     mp.posAt = Date.now();
+    mp.posSendet = true;
     fetch(mpUrl('/mp/report'), {
       method: 'POST', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: mp.id, pos: mpPositionen(), strecke: mpStreckenCode() }),
-    }).catch(() => { /* naechster Takt */ });
+    }).catch(() => { /* naechster Takt */ }).finally(() => { mp.posSendet = false; });
   }
 
   function mpPosTakt() {
@@ -153659,7 +154041,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
     chSetzen('race-mode', plan.modus);
-    chSetzen('race-limit', plan.limit);   // nach dem Modus: der setzt die Laenge zurueck
+    // v1.8.175: Training ist immer ohne Limit (0), auch wenn ein alter Host einen Zahlenwert schickt.
+    chSetzen('race-limit', plan.modus === 'practice' ? 0 : plan.limit);   // nach dem Modus: der setzt die Laenge zurueck
     chSetzen('race-wx-start', plan.wx);
     chSetzen('race-wx-change', !!plan.wxChange);
     chSetzen('race-flying', !!plan.fliegend);
@@ -153690,7 +154073,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // stimmten Wetter und Wind nicht mit dem angekuendigten Plan ueberein.
   function mpPlanBauen() {
     const w = Math.random() * 2 * Math.PI;
-    const plan = { modus: raceMode, limit: raceLimit, wx: raceWxStart, wxChange: raceWxChange,
+    const plan = { modus: raceMode, limit: raceMode === 'practice' ? 0 : raceLimit, wx: raceWxStart, wxChange: raceWxChange,
                    fliegend: raceFlying, pit: racePitRequired, tank: raceFuelStartL,
                    wetterPlan: wetterPlanBauen(), wind: { x: Math.cos(w), y: Math.sin(w) },
                    ampelVerzog: 1000 + Math.random() * 2000 };
@@ -154635,10 +155018,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const IM_P2P_CLOCK_WIN = 12;       // gleitendes Fenster fuer den eigenen P2P-Uhrabgleich
   const IM_LENK_MAX = 0.6;           // rad: Lenkwinkel in der Probe (6 Bit, -31..31)
   const IM_START_MAX_MS = 30000;     // so lange hoechstens das Ladesymbol auf "Rennen fuer alle starten"
-  // v1.8.162/v1.8.171: WebRTC-Stern (Host = Hub, Gaeste verbinden sich zum Host) + Server-Browser.
-  const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  // v1.8.162/v1.8.171/v1.8.175: WebRTC-Stern (Host = Hub, Gaeste verbinden sich zum Host) + Server-Browser.
+  const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const IM_RTC_TIMEOUT_MS = 15000;   // nach 15 s ohne offene Verbindung -> automatischer Rueckfall auf Server-Relay
-  const IM_RTC_GATHER_MS = 350;      // kurzes Sammeln von ICE-Kandidaten vor dem Senden (Rest troepfelt gebuendelt nach)
+  const IM_RTC_GATHER_MS = 500;      // v1.8.175: 500 ms sammeln, damit STUN srflx oft schon im ersten SDP mitgeht
+  const IM_RTC_ICE_BATCH = 6;        // v1.8.175: hoechstens 6 Kandidaten je sig_send (immer sicher unter 4000 Byte)
+  const IM_RTC_SIG_RETRY_MS = [350, 700, 1200];   // v1.8.175: Wiederholungen bei "zu schnell" oder Netzfehler
   const IM_P2P_POS_MS = 20;          // ~50 Hz Positionsproben ueber unzuverlaessigen Datenkanal (~2 KB/s)
   const IM_P2P_PING_MS = 2000;       // Ping/Pong fuer Latenzanzeige und eigenen P2P-Uhrabgleich
   const IM_SIG_POLL_MS = 800;        // schneller Signalisierungs-Abruf waehrend des Verbindungsaufbaus
@@ -154649,9 +155034,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
                ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '',
                letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0 };
-  const imP2p = { gen: 0, hostPid: '', peers: {}, posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
-                  pingTimer: null, burstTimers: [], hostP2pSet: {}, aktiv: true, rtcCtor: null,
-                  clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0 };
+  const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
+                  pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
+                  clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
+                  hudBadgeAt: 0, hudBadgeTxt: '', hudBadgeKl: '' };
   const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
@@ -154826,8 +155212,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const per = typeof FLASH_PERIOD_MS !== 'undefined' ? FLASH_PERIOD_MS : 350, an = typeof FLASH_ON_MS !== 'undefined' ? FLASH_ON_MS : 220;
     return (tJetzt % per) < an ? !g.li : !!g.li;
   }
-  // v1.8.171: Momentanes Vorwaertstempo in Runden/s direkt aus der virtuellen Fahrphysik (projiziert auf die
-  // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. null, wenn keine Physik aktiv.
+  // v1.8.171/v1.8.175: Momentanes Vorwaertstempo in Runden/s direkt aus der virtuellen Fahrphysik (projiziert auf die
+  // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. Nutzt vorrangig die exakte gemessene
+  // Weltgeschwindigkeit VF.vxW/VF.vyW aus vfSpielerSchritt (stimmt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
   function imVfTempoRate() {
     if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.pts.length || VF.hubschrauber) return null;
     const P = VF.pts, n = P.length, i = VF.idx || 0;
@@ -154836,23 +155223,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!(B.runde > 0)) return null;
     const a = P[i], b = P[(i + 1) % n];
     const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
-    let vE = 0, rich = (VF.h || 0) * Math.PI / 180;
-    const rs = typeof REAL_SCALE !== 'undefined' && REAL_SCALE > 0 ? REAL_SCALE : 1;
-    const upc = typeof TRACK_UNITS_PER_CM !== 'undefined' && TRACK_UNITS_PER_CM > 0 ? TRACK_UNITS_PER_CM : 1;
-    if (VF.dp && Number.isFinite(VF.dp.vx)) {
-      const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
-      if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
-      vE = sp / rs * 100 * upc;
-    } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
-      const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
-      const vVoll = kmh * rs / 3.6;
-      const beta = (VF.dyn && Number.isFinite(VF.dyn.vy) && kmh > 0) ? Math.atan2(VF.dyn.vy, Math.max(0.1, vVoll)) : 0;
-      rich += beta;
-      vE = kmh / 3.6 * 100 * upc;
+    let vxW = 0, vyW = 0;
+    if (Number.isFinite(VF.vxW) && Number.isFinite(VF.vyW) && VF.vWAt && (Date.now() - VF.vWAt) < 500) {
+      vxW = VF.vxW; vyW = VF.vyW;
     } else {
-      return null;
+      let vE = 0, rich = (VF.h || 0) * Math.PI / 180;
+      const rs = typeof REAL_SCALE !== 'undefined' && REAL_SCALE > 0 ? REAL_SCALE : 1;
+      const upc = typeof TRACK_UNITS_PER_CM !== 'undefined' && TRACK_UNITS_PER_CM > 0 ? TRACK_UNITS_PER_CM : 1;
+      if (VF.dp && Number.isFinite(VF.dp.vx)) {
+        const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
+        if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
+        vE = sp / rs * 100 * upc;
+      } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
+        const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
+        const vVoll = kmh * rs / 3.6;
+        const beta = (VF.dyn && Number.isFinite(VF.dyn.vy) && kmh > 0) ? Math.atan2(VF.dyn.vy, Math.max(0.1, vVoll)) : 0;
+        rich += beta;
+        vE = kmh / 3.6 * 100 * upc;
+      } else {
+        return null;
+      }
+      vxW = Math.sin(rich) * vE; vyW = -Math.cos(rich) * vE;
     }
-    const vxW = Math.sin(rich) * vE, vyW = -Math.cos(rich) * vE;
     const vTang = (vxW * dx + vyW * dy) / L;
     return vTang / B.runde;
   }
@@ -154895,11 +155287,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Teil + Anteil im Teil, Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt
   // (stetig ueber den Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
   // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, p2pRtt: null }; }
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
   function imGeistIstP2p(g, mono) {
-    if (!g || !g.p2pAt) return false;
+    if (!g) return false;
     const now = Number.isFinite(mono) ? mono : performance.now();
-    return (now - g.p2pAt) < IM_P2P_FRISCH_MS;
+    if (g.p2pAt && (now - g.p2pAt) < IM_P2P_FRISCH_MS) return true;
+    // v1.8.175: Schneller WLAN-LAN-Takt (< 150 ms) nutzt dieselben knackigen Glaettungskonstanten wie direktes WebRTC.
+    if (g.lanSchnellAt && (now - g.lanSchnellAt) < IM_P2P_FRISCH_MS) return true;
+    return false;
   }
   function imGeistProbe(g, tz, v, q, periode) {
     if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
@@ -155340,9 +155735,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   async function imVerlassen() {
     if (!im.an) return;
-    imP2pByeSenden();
+    // v1.8.175 BESTELLT: "Also, if the host leaves a room, the room should be closed and not findable anymore."
+    // Host schickt direkt raum_zu ueber P2P an verbundene Gaeste, damit sie sofort mit klarer Meldung verlassen.
+    const warHost = imIstHost();
+    if (warHost) imP2pEvtAlle({ t: 'raum_zu' });
+    else imP2pByeSenden();
     const d = { a: 'weg', code: im.code, pid: im.pid, tok: im.tok };
-    imZuruecksetzen(t('Raum verlassen.'));
+    imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
     try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
   }
   // v1.8.162 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
@@ -155422,13 +155821,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (xs.length > 1500 && x.meister && x.meister.stand) { x.meister.stand = x.meister.stand.slice(0, 4); xs = JSON.stringify(x); }
     if (st) im.stGesendet = JSON.stringify(st);
     im.planGesendet = imPlanFingerabdruck();
-    return { modus: p.modus, limit: p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
+    return { modus: p.modus, limit: p.modus === 'practice' ? 0 : p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
   function imPlanAuspacken(plan) {
     const p = Object.assign({}, plan || {});
     try { if (p.x) Object.assign(p, JSON.parse(p.x)); } catch (e) { /* ohne Wetterplan */ }
     delete p.x;
+    // v1.8.175: Client-Schutz vor altem Apps Script (das 0 auf 5 klemmt): Training immer ohne Limit.
+    if (p.modus === 'practice') p.limit = 0;
     return p;
   }
   function imIstHost() { return im.an && im.raum && im.raum.host === im.pid; }
@@ -155788,7 +156189,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // v1.8.171: Strecke und (bei virtuellem Host) virtuellen Modus VOR dem Modus-Check und den Renneinstellungen erzwingen.
     if (!imIstHost()) imStreckeUebernehmen(plan, true);
     chSetzen('race-mode', plan.modus);
-    chSetzen('race-limit', plan.limit);
+    // v1.8.175: Training laeuft immer ohne Limit (0), auch vor einem Apps-Script-Redeploy.
+    chSetzen('race-limit', plan.modus === 'practice' ? 0 : plan.limit);
     if (plan.wx) chSetzen('race-wx-start', plan.wx);
     chSetzen('race-wx-change', !!plan.wxChange);
     chSetzen('race-flying', !!plan.fliegend);
@@ -156304,10 +156706,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imP2pAufraeumen() {
     Object.keys(imP2p.peers).forEach((pid) => imP2pPeerSchliessen(imP2p.peers[pid]));
     imP2p.peers = {};
+    imP2p.pendingIce = {};
+    imP2p.grund = '';
     imP2p.hostP2pSet = {};
     if (imP2p.posTimer) { clearInterval(imP2p.posTimer); imP2p.posTimer = null; }
     if (imP2p.sigTimer) { clearInterval(imP2p.sigTimer); imP2p.sigTimer = null; }
     if (imP2p.pingTimer) { clearInterval(imP2p.pingTimer); imP2p.pingTimer = null; }
+    if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+    imP2p.retryDone = false;
     (imP2p.burstTimers || []).forEach((id) => clearTimeout(id));
     imP2p.burstTimers = [];
     imP2p.clockProben = [];
@@ -156317,17 +156723,99 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imP2p.lastPosSendAt = 0;
     imP2p.lastVfOrtAt = 0;
   }
-  function imP2pFallbackSetzen(peer) {
+  // v1.8.175: konkreten Rueckfallgrund ermitteln und fuer Lobby + HUD lesbar benennen.
+  function imP2pGrundErmitteln(peer, vorgabe) {
+    if (imP2p.grund === 'skript' || vorgabe === 'skript') return 'skript';
+    if (vorgabe) return vorgabe;
+    if (peer && peer.sigErr === 'zu-gross') return 'zu-gross';
+    if (peer && (peer.iceState === 'failed' || (peer.pc && peer.pc.iceConnectionState === 'failed'))) return 'ice-fail';
+    if (peer && !peer.sigRx) return 'kein-signal';
+    return 'timeout';
+  }
+  function imP2pGrundText(grund, fuerHost) {
+    if (grund === 'skript') return t('Apps Script veraltet');
+    if (grund === 'zu-gross') return t('Signal zu groß');
+    if (grund === 'ice-fail') return t('NAT/Firewall (ICE failed)');
+    if (grund === 'kein-signal') return fuerHost ? t('kein Signal vom Gast') : t('kein Signal vom Host');
+    if (grund === 'kein-rtc') return t('kein WebRTC');
+    if (grund === 'geschlossen') return t('Verbindung getrennt');
+    if (grund === 'timeout') return t('Zeitüberschreitung');
+    return '';
+  }
+  function imP2pFallbackSetzen(peer, grundVorgabe) {
     if (!peer || peer.state === 'open' || peer.state === 'fallback') return;
+    peer.grund = imP2pGrundErmitteln(peer, grundVorgabe);
     peer.state = 'fallback';
     imP2pPeerSchliessen(peer);
     if (imIstHost()) imP2pListeSenden();
+    // v1.8.175: 1 automatischer Neuversuch nach 3 s, wenn der erste Versuch nur an Signalisierungs-Zeitlimit scheiterte.
+    if (!imIstHost() && !imP2p.retryDone && (peer.grund === 'timeout' || peer.grund === 'kein-signal') && im.an && !imP2p.autoRetryTimer) {
+      imP2p.retryDone = true;
+      imP2p.autoRetryTimer = setTimeout(() => {
+        imP2p.autoRetryTimer = null;
+        if (im.an && !imIstHost() && imP2p.peers[imP2p.hostPid] && imP2p.peers[imP2p.hostPid].state === 'fallback') {
+          imP2pNeuVerbinden(true);
+        }
+      }, 3000);
+    }
     imP2pTakte();
     imZeichnen();
   }
-  function imP2pSigSenden(toPid, msg) {
+  function imP2pNeuVerbinden(auto) {
+    if (!im.an || !im.raum || !imP2p.aktiv || !imRtcPeerCtor()) return false;
+    if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+    if (!auto) imP2p.retryDone = false;
+    imP2p.grund = '';
+    if (imIstHost()) {
+      Object.keys(imP2p.peers).forEach((pid) => {
+        if (imP2p.peers[pid] && imP2p.peers[pid].state === 'fallback') {
+          imP2pPeerSchliessen(imP2p.peers[pid]);
+          delete imP2p.peers[pid];
+        }
+      });
+    } else if (imP2p.hostPid) {
+      if (imP2p.peers[imP2p.hostPid]) { imP2pPeerSchliessen(imP2p.peers[imP2p.hostPid]); delete imP2p.peers[imP2p.hostPid]; }
+      imP2p.gen++;
+      imP2pGastVerbinden(imP2p.hostPid, imP2p.gen);
+    }
+    imP2pTakte();
+    imZeichnen();
+    return true;
+  }
+  function imP2pSigSenden(toPid, msg, versuch) {
     if (!im.an || !toPid || !msg) return;
-    imPost({ a: 'sig_send', code: im.code, pid: im.pid, tok: im.tok, to: toPid, msg }).catch(() => { /* naechster Versuch / Fallback */ });
+    const nr = versuch || 0;
+    const genVor = imP2p.gen, codeVor = im.code;
+    const wiederholen = (fehler) => {
+      if (nr < IM_RTC_SIG_RETRY_MS.length && im.an && im.code === codeVor && imP2p.gen === genVor) {
+        setTimeout(() => { if (im.an && im.code === codeVor && imP2p.gen === genVor) imP2pSigSenden(toPid, msg, nr + 1); }, IM_RTC_SIG_RETRY_MS[nr]);
+        return;
+      }
+      const pr = imP2p.peers[toPid];
+      if (pr) { pr.sigErr = fehler || 'netz'; imZeichnen(); }
+    };
+    imPost({ a: 'sig_send', code: im.code, pid: im.pid, tok: im.tok, to: toPid, msg }).then((j) => {
+      if (!im.an || im.code !== codeVor) return;
+      const pr = imP2p.peers[toPid];
+      if (j && j.ok) {
+        if (pr) pr.sigTx = (pr.sigTx || 0) + 1;
+        return;
+      }
+      const f = String((j && j.fehler) || '');
+      if (f === 'unbekannte Aktion') {
+        imP2p.grund = 'skript';
+        if (pr) { pr.sigErr = 'skript'; pr.grund = 'skript'; }
+        imZeichnen();
+        return;
+      }
+      if (f === 'zu gross') {
+        if (pr) { pr.sigErr = 'zu-gross'; pr.grund = 'zu-gross'; }
+        imZeichnen();
+        return;
+      }
+      if (f === 'zu schnell' || f === 'Server beschaeftigt') { wiederholen(f); return; }
+      if (pr && f) { pr.sigErr = f; imZeichnen(); }
+    }).catch(() => { wiederholen('netz'); });
   }
   function imP2pByeSenden() {
     if (!im.an) return;
@@ -156338,11 +156826,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (p && p.evt && p.evt.readyState === 'open') { try { p.evt.send(JSON.stringify({ t: 'bye' })); } catch (e) { /* egal */ } }
     });
   }
+  // v1.8.175: hoechstens IM_RTC_ICE_BATCH (6) Kandidaten je Paket und Groesse sicher unter 2400 Byte (altes Apps Script 4000),
+  // damit kein ICE-Paket still verworfen wird; restliche Kandidaten laufen im naechsten Paket nach.
   function imP2pIceSpuelen(peer) {
     if (!peer || !peer.iceOut.length) return;
-    const cs = peer.iceOut.splice(0, 16);
-    const msg = imSigEncode('ice', peer.gen, cs);
-    if (msg) imP2pSigSenden(peer.pid, msg);
+    let anz = Math.min(IM_RTC_ICE_BATCH, peer.iceOut.length);
+    let msg = null;
+    while (anz > 0) {
+      const probe = peer.iceOut.slice(0, anz);
+      const enc = imSigEncode('ice', peer.gen, probe);
+      if (enc && JSON.stringify(enc).length <= 2400) { msg = enc; break; }
+      anz--;
+    }
+    if (msg && anz > 0) {
+      peer.iceOut.splice(0, anz);
+      imP2pSigSenden(peer.pid, msg);
+    } else {
+      // Einzelner extrem langer Kandidat: ueberspringen, damit die Warteschlange nicht haengt.
+      peer.iceOut.shift();
+    }
+    if (peer.iceOut.length && !peer.iceTimer) {
+      peer.iceTimer = setTimeout(() => { peer.iceTimer = null; imP2pIceSpuelen(peer); }, 220);
+    }
   }
   function imP2pRemoteIceSpuelen(peer) {
     if (!peer || !peer.pc || !peer.pc.remoteDescription || !peer.iceIn.length) return;
@@ -156365,14 +156870,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       peer.pos = ch;
       ch.onopen = () => {
         peer.state = 'open';
+        peer.grund = '';
         if (peer.fallbackTimer) { clearTimeout(peer.fallbackTimer); peer.fallbackTimer = null; }
         if (imIstHost()) imP2pListeSenden();
+        // v1.8.175: Falls pos vor evt oeffnet, sofort Uhrabgleich auch ueber pos anstoessen, damit clockReady nicht blockiert.
+        if (!imIstHost() && !imP2p.clockReady) imP2pPingBurst(peer);
         imP2pTakte();
         imZeichnen();
       };
       ch.onmessage = (ev) => { imP2pPosEmpfang(peer.pid, ev.data); };
       ch.onclose = () => {
-        if (peer.state === 'open') { peer.state = 'fallback'; if (imIstHost()) imP2pListeSenden(); imP2pTakte(); imZeichnen(); }
+        if (peer.state === 'open') { peer.state = 'fallback'; peer.grund = 'geschlossen'; if (imIstHost()) imP2pListeSenden(); imP2pTakte(); imZeichnen(); }
       };
     } else if (ch.label === 'evt') {
       peer.evt = ch;
@@ -156404,22 +156912,32 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let pc;
     try { pc = new Ctor({ iceServers: IM_RTC_STUN }); } catch (e) { return null; }
     const peer = { pid, gen, pc, pos: null, evt: null, state: 'connecting', seit: Date.now(), sdpGesendet: false,
-                   iceGesammelt: [], iceOut: [], iceIn: [], iceTimer: null, fallbackTimer: null, rtt: null, lastRx: 0 };
+                   iceGesammelt: [], iceOut: [], iceIn: [], iceTimer: null, fallbackTimer: null, rtt: null, lastRx: 0,
+                   iceHost: 0, iceSrflx: 0, iceState: 'new', sigRx: 0, sigTx: 0, sigErr: '', grund: '' };
+    // v1.8.175: Frueh eingetroffene ICE-Kandidaten (vor dem Offer) uebernehmen.
+    if (imP2p.pendingIce[pid] && imP2p.pendingIce[pid].length) {
+      peer.iceIn.push.apply(peer.iceIn, imP2p.pendingIce[pid].splice(0, imP2p.pendingIce[pid].length));
+      delete imP2p.pendingIce[pid];
+    }
     imP2p.peers[pid] = peer;
     pc.onicecandidate = (ev) => {
       if (!ev || !ev.candidate || !ev.candidate.candidate) return;
-      const cand = { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
+      const cs = String(ev.candidate.candidate);
+      if (cs.indexOf(' typ host') >= 0) peer.iceHost++;
+      else if (cs.indexOf(' typ srflx') >= 0) peer.iceSrflx++;
+      const cand = { candidate: cs, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
       if (!peer.sdpGesendet) { peer.iceGesammelt.push(cand); return; }
       peer.iceOut.push(cand);
       if (!peer.iceTimer) peer.iceTimer = setTimeout(() => { peer.iceTimer = null; imP2pIceSpuelen(peer); }, 180);
     };
     pc.oniceconnectionstatechange = () => {
       const st = pc.iceConnectionState;
-      if ((st === 'failed' || st === 'closed') && peer.state !== 'open') imP2pFallbackSetzen(peer);
+      peer.iceState = st || peer.iceState;
+      if ((st === 'failed' || st === 'closed') && peer.state !== 'open') imP2pFallbackSetzen(peer, st === 'failed' ? 'ice-fail' : 'geschlossen');
       else if (st === 'failed' || st === 'disconnected') {
         setTimeout(() => {
           if (imP2p.peers[pid] === peer && peer.pc && (peer.pc.iceConnectionState === 'failed' || peer.pc.iceConnectionState === 'disconnected')) {
-            imP2pFallbackSetzen(peer);
+            imP2pFallbackSetzen(peer, peer.pc.iceConnectionState === 'failed' ? 'ice-fail' : 'geschlossen');
           }
         }, 3000);
       }
@@ -156461,9 +156979,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { imP2pFallbackSetzen(peer); }
   }
   async function imP2pHostAngebot(fromPid, msg) {
-    if (!imIstHost() || !im.raum || !(im.raum.spieler || []).some((p) => p.pid === fromPid)) return;
+    // v1.8.175: Offer NIE verwerfen, nur weil fromPid im 3-s-Lobby-Poll des Hosts noch nicht in im.raum.spieler steht!
+    if (!imIstHost() || !fromPid || fromPid === im.pid) return;
     const peer = imP2pPeerAnlegen(fromPid, msg.gen);
     if (!peer) return;
+    peer.sigRx++;
     peer.pc.ondatachannel = (ev) => { if (ev && ev.channel) imP2pKanalAnbinden(peer, ev.channel); };
     try {
       await peer.pc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
@@ -156486,13 +157006,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       } else if (msg.t === 'answer' && !imIstHost() && e.from === imP2p.hostPid) {
         const peer = imP2p.peers[e.from];
         if (!peer || !peer.pc || peer.gen !== msg.gen || peer.pc.signalingState !== 'have-local-offer') continue;
+        peer.sigRx++;
         try {
           await peer.pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp });
           imP2pRemoteIceSpuelen(peer);
         } catch (err) { imP2pFallbackSetzen(peer); }
       } else if (msg.t === 'ice') {
         const peer = imP2p.peers[e.from];
-        if (!peer || !peer.pc || peer.gen !== msg.gen) continue;
+        if (!peer || !peer.pc) {
+          // v1.8.175: Vor dem Offer eintreffende ICE-Kandidaten zwischenspeichern statt still zu verwerfen.
+          const buf = imP2p.pendingIce[e.from] || (imP2p.pendingIce[e.from] = []);
+          (msg.cs || []).forEach((c) => { if (buf.length < 32) buf.push(c); });
+          continue;
+        }
+        if (peer.gen !== msg.gen) continue;
+        peer.sigRx++;
         (msg.cs || []).forEach((c) => {
           if (peer.pc.remoteDescription) { try { peer.pc.addIceCandidate(c).catch(() => {}); } catch (err) { /* egal */ } }
           else peer.iceIn.push(c);
@@ -156516,15 +157044,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const Ctor = imRtcPeerCtor();
     if (!Ctor) {
       if (raum.host && raum.host !== im.pid && !imP2p.peers[raum.host]) {
-        imP2p.peers[raum.host] = { pid: raum.host, gen: imP2p.gen, state: 'fallback', seit: Date.now() };
+        imP2p.peers[raum.host] = { pid: raum.host, gen: imP2p.gen, state: 'fallback', grund: 'kein-rtc', seit: Date.now() };
       }
       imP2pTakte();
       return;
     }
     if (imIstHost()) {
       const aktivIds = new Set((raum.spieler || []).map((p) => p.pid));
+      const jetzt = Date.now();
       Object.keys(imP2p.peers).forEach((pid) => {
-        if (!aktivIds.has(pid)) { imP2pPeerSchliessen(imP2p.peers[pid]); delete imP2p.peers[pid]; }
+        const pr = imP2p.peers[pid];
+        // v1.8.175: frisch ueber Offer angelegten Peer nicht loeschen, bevor der naechste Lobby-Poll ihn zeigt.
+        if (!aktivIds.has(pid) && (!pr || (jetzt - (pr.seit || 0)) > 12000)) { imP2pPeerSchliessen(pr); delete imP2p.peers[pid]; }
       });
     } else if (raum.host && raum.host !== im.pid) {
       const pr = imP2p.peers[raum.host];
@@ -156553,6 +157084,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       const j = await imPost({ a: 'sig_poll', code: im.code, pid: im.pid, tok: im.tok });
       if (j && j.ok && Array.isArray(j.sig) && j.sig.length) imP2pSignaleVerarbeiten(j.sig);
+      else if (j && !j.ok && j.fehler === 'unbekannte Aktion') {
+        imP2p.grund = 'skript';
+        Object.keys(imP2p.peers).forEach((k) => { if (imP2p.peers[k]) imP2p.peers[k].grund = 'skript'; });
+        imZeichnen();
+      }
     } catch (e) { /* naechster Takt */ }
     finally { imP2p.sigLaeuft = false; }
   }
@@ -156571,11 +157107,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imP2pEvtAlle({ t: 'p2p_list', pids });
   }
   function imP2pPing(peer) {
-    if (!peer || !peer.evt || peer.evt.readyState !== 'open') return;
+    if (!peer) return;
+    // v1.8.175: Falls evt noch nicht offen ist, ueber pos senden, damit clockReady imP2pPosSenden nie blockiert.
+    const ch = (peer.evt && peer.evt.readyState === 'open') ? peer.evt : ((peer.pos && peer.pos.readyState === 'open') ? peer.pos : null);
+    if (!ch) return;
     try {
       const msg = { t: 'ping', ts: Date.now() };
       if (Number.isFinite(peer.rtt)) msg.rtt = peer.rtt;
-      peer.evt.send(JSON.stringify(msg));
+      ch.send(JSON.stringify(msg));
     } catch (e) { /* egal */ }
   }
   function imP2pPingBurst(peer) {
@@ -156663,6 +157202,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imP2pPosEmpfang(fromPeerPid, raw) {
     let arr;
     try { arr = JSON.parse(raw); } catch (e) { return; }
+    // v1.8.175: Uhr-Ping/Pong ueber pos-Kanal annehmen, wenn evt spaeter oeffnet.
+    if (arr && !Array.isArray(arr) && typeof arr === 'object' && (arr.t === 'ping' || arr.t === 'pong')) {
+      const peer = imP2p.peers[fromPeerPid];
+      if (!peer) return;
+      if (arr.t === 'ping') {
+        if (Number.isFinite(arr.rtt) && arr.rtt >= 0 && arr.rtt < 5000) peer.rtt = Math.round(arr.rtt);
+        const ch = (peer.pos && peer.pos.readyState === 'open') ? peer.pos : (peer.evt && peer.evt.readyState === 'open' ? peer.evt : null);
+        if (ch) { try { ch.send(JSON.stringify({ t: 'pong', ts: arr.ts, hts: Date.now(), srv: Math.round(imServerJetzt()) })); } catch (e) { /* egal */ } }
+      } else if (arr.t === 'pong') {
+        const jetzt = Date.now(), rtt = jetzt - Number(arr.ts || 0);
+        if (rtt >= 0 && rtt < 5000) {
+          peer.rtt = Math.round(rtt);
+          if (Number.isFinite(arr.hts)) { imP2pClockProbe(Number(arr.ts), jetzt, Number(arr.hts)); imFeinabgleich(); }
+          imZeichnen();
+        }
+      }
+      return;
+    }
     if (!Array.isArray(arr) || arr.length < 2 || !Array.isArray(arr[1])) return;
     const senderPid = String(arr[0] || ''), sampleArr = arr[1];
     if (!senderPid || senderPid === im.pid) return;
@@ -156766,12 +157323,25 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       return;
     }
+    if (m.t === 'raum_zu') {
+      if (!imIstHost()) {
+        const msg = t('Der Host hat den Raum geschlossen.');
+        imZuruecksetzen(msg);
+        showHudToast(msg);
+      }
+      return;
+    }
     if (m.t === 'bye') {
       imP2pPeerSchliessen(peer);
       delete imP2p.peers[peer.pid];
       if (imIstHost()) imP2pListeSenden();
       imZeichnen();
     }
+  }
+  function imP2pFallbackText(pr, fuerHost) {
+    const g = (pr && pr.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
+    const zus = imP2pGrundText(g, fuerHost);
+    return t('über Server') + (zus ? ' · ' + zus : '');
   }
   function imP2pPeerStatus(pid, raum) {
     if (!raum) return { code: 'relay', text: t('über Server'), rtt: null };
@@ -156783,22 +157353,61 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const pr = imP2p.peers[raum.host];
       if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: t('über Server'), rtt: null };
+      return { code: 'relay', text: imP2pFallbackText(pr, false), rtt: null };
     }
     if (im.pid === raum.host) {
       const pr = imP2p.peers[pid];
       if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt'), rtt: pr.rtt };
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: t('über Server'), rtt: null };
+      return { code: 'relay', text: imP2pFallbackText(pr, true), rtt: null };
     }
     if (pid === im.pid) {
       const pr = imP2p.peers[raum.host];
       if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: t('über Server'), rtt: null };
+      return { code: 'relay', text: imP2pFallbackText(pr, false), rtt: null };
     }
     if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
     return { code: 'relay', text: t('über Server'), rtt: null };
+  }
+  // v1.8.175: Kompakte Live-Verbindungsanzeige fuer das virtuelle HUD (max. 1 Hz, kein Layout).
+  function imHudBadgeDaten() {
+    if (im.an && im.raum) {
+      const peers = Object.keys(imP2p.peers).map((k) => imP2p.peers[k]).filter(Boolean);
+      const offen = peers.filter((p) => p.state === 'open');
+      if (offen.length) {
+        const rtt = !imIstHost() && Number.isFinite(imP2p.clockRtt) ? imP2p.clockRtt : (offen[0].rtt !== null ? offen[0].rtt : null);
+        return { kl: 'direct', text: t('direkt') + (rtt !== null ? ' · ' + Math.round(rtt) + ' ms' : ''), titel: t('Direkte WebRTC-Verbindung') };
+      }
+      if (peers.some((p) => p.state === 'connecting')) {
+        return { kl: 'connecting', text: 'P2P · ' + t('verbindet …'), titel: t('Direkte Verbindung wird aufgebaut') };
+      }
+      const fb = imIstHost() ? peers.find((p) => p.state === 'fallback') : imP2p.peers[imP2p.hostPid];
+      const g = (fb && fb.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
+      const zus = imP2pGrundText(g, imIstHost());
+      if (imIstHost() && !peers.length) return { kl: 'host', text: t('Host') + ' · ' + im.code, titel: t('Warte auf Mitspieler') };
+      return { kl: 'relay', text: t('Server') + (zus ? ' · ' + zus : ' · ~1,4 s'), titel: imP2pFallbackText(fb, imIstHost()) };
+    }
+    if (typeof mp !== 'undefined' && mp && mp.an) {
+      const rtt = (mp.proben && mp.proben.length) ? Math.round(mp.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).weg) : null;
+      return { kl: 'wlan', text: t('WLAN') + (rtt !== null ? ' · ' + rtt + ' ms' : ''), titel: t('WLAN-Mehrspieler') };
+    }
+    return null;
+  }
+  function imHudBadgeUpdate(sofort) {
+    const el = $('vf-mp-badge');
+    if (!el) return;
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    if (!virt) { if (!el.hidden) el.hidden = true; return; }
+    const now = performance.now();
+    if (!sofort && imP2p.hudBadgeAt && (now - imP2p.hudBadgeAt) < 1000) return;
+    imP2p.hudBadgeAt = now;
+    const d = imHudBadgeDaten();
+    if (!d) { if (!el.hidden) el.hidden = true; return; }
+    if (el.hidden) el.hidden = false;
+    if (imP2p.hudBadgeTxt !== d.text) { imP2p.hudBadgeTxt = d.text; el.textContent = d.text; }
+    if (imP2p.hudBadgeKl !== d.kl) { imP2p.hudBadgeKl = d.kl; el.className = 'vf-mp-badge vf-mp-' + d.kl; }
+    if (d.titel && el.title !== d.titel) el.title = d.titel;
   }
 
   // ---- Server-Browser (offene oeffentliche Raeume, v1.8.162) -------------------------------------------------------
@@ -156815,7 +157424,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const rd = Math.min(r.limit || 1, (r.lap || 0) + (r.lap >= (r.limit || 1) ? 0 : 1));
         return t('Rennen') + ' · ' + t('Runde') + ' ' + rd + '/' + (r.limit || 1);
       }
-      if (r.modus === 'practice' && !(r.limit > 0)) return t('Training') + ' · ' + t('läuft');
+      if (r.modus === 'practice') return t('Training') + ' · ' + t('läuft');
       if (r.startAt > 0 && r.limit > 0) {
         const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
         if (now < r.startAt) return t('Startet gleich');
@@ -156903,6 +157512,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (typeof o.x === 'string' && o.x) {
       try { Object.assign(o, JSON.parse(o.x)); } catch (e) { /* egal */ }
     }
+    if (o.modus === 'practice') o.limit = 0;
     return o;
   }
   function imMeisterAusRaum(raum) {
@@ -156962,7 +157572,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const mName = imModusName(p.modus);
     const lim = Number(p.limit);
     if (p.modus === 'laps' || p.modus === 'knockout') rennTeile.push(mName + ' · ' + (lim || 5) + ' ' + t('Runden'));
-    else if (p.modus === 'practice' && !(lim > 0)) rennTeile.push(mName + ' · ' + t('ohne Limit'));
+    else if (p.modus === 'practice') rennTeile.push(mName + ' · ' + t('ohne Limit'));
     else rennTeile.push(mName + ' · ' + (lim || 5) + ' ' + t('Min.'));
     if (p.modus === 'laps' || p.modus === 'endurance' || p.modus === 'time') {
       rennTeile.push(p.fliegend ? t('Fliegender Start') : t('Stehender Start'));
@@ -157004,7 +157614,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const sel = $('race-mode');
     const opt = sel ? [...sel.options].find((o) => o.value === plan.modus) : null;
     const st = imPlanSt(plan);   // v1.8.155: dazu die Strecke des Hosts
-    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit + (st ? ' · ' + imStName(st) : '');
+    // v1.8.175: Training zeigt immer "ohne Limit", nie eine geerbte oder vom Server geklemmte Zahl.
+    const limTxt = plan.modus === 'practice' ? t('ohne Limit') : plan.limit;
+    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + limTxt + (st ? ' · ' + imStName(st) : '');
   }
   // v1.8.155: Spalte Strecke der Lobby. Mit Strecke im Plan laden virtuelle Fahrer beim Start genau diese (also kein
   // "andere Strecke" nur weil im eigenen Menue noch eine andere steht); echte Fahrer werden mit ihr verglichen.
@@ -157073,10 +157685,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
+      const hatFallback = Object.keys(imP2p.peers).some((k) => imP2p.peers[k] && imP2p.peers[k].state === 'fallback');
+      if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
     }
     imStandZeichnen();
     imFahrenKachel();
+    imHudBadgeUpdate(true);
   }
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandZeichnen() {
@@ -157135,6 +157750,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #sub-mp-inet .im-conn-host { background: rgba(0, 163, 224, .18); color: #6ad3ff; }
     #sub-mp-inet .im-conn-connecting { background: rgba(255, 176, 46, .18); color: #ffc864; }
     #sub-mp-inet .im-conn-relay { background: rgba(255, 255, 255, .08); color: var(--muted); }
+    .vf-mp-badge { position: fixed; z-index: 445; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      padding: 3px 9px; border-radius: 10px; font: 600 11px/1.3 system-ui, sans-serif; letter-spacing: .02em;
+      background: rgba(11, 12, 16, .74); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); pointer-events: none;
+      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .vf-mp-badge.vf-mp-direct, .vf-mp-badge.vf-mp-wlan { color: #6ef09a; border-color: rgba(46, 224, 106, .35); }
+    .vf-mp-badge.vf-mp-connecting { color: #ffc864; border-color: rgba(255, 176, 46, .35); }
+    .vf-mp-badge.vf-mp-relay { color: #ffb899; border-color: rgba(255, 130, 80, .35); }
+    .vf-mp-badge.vf-mp-host { color: #6ad3ff; border-color: rgba(0, 163, 224, .35); }
     /* v1.8.155: Ladesymbol nach "Rennen fuer alle starten" (Knopf der Lobby und Startkachel auf FAHREN). */
     #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { content: ''; display: inline-block; width: .9em; height: .9em;
       margin-right: .45em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
@@ -157148,10 +157771,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     stand.id = 'im-stand'; stand.hidden = true;
     stand.setAttribute('data-i18n-skip', '');
     document.body.appendChild(stand);
+    const badge = document.createElement('div');
+    badge.id = 'vf-mp-badge'; badge.className = 'vf-mp-badge'; badge.hidden = true;
+    badge.setAttribute('data-i18n-skip', '');
+    document.body.appendChild(badge);
     const kn = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
     kn('im-neu', () => imErstellen());
     kn('im-bei', () => imBeitreten());
     kn('im-weg', () => imVerlassen());
+    kn('im-p2p-neu', () => imP2pNeuVerbinden(false));
     kn('im-start', () => imStartFuerAlle());
     kn('im-ende', () => imEndeFuerAlle());
     kn('im-liste-neu', () => imBrowserLaden());
@@ -157172,6 +157800,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (el) el.addEventListener('change', imPlanGeaendert);
     });
     document.addEventListener('visibilitychange', () => imBrowserTakt());
+    // v1.8.175: Wenn der Host den Tab/die App schliesst, Raum per keepalive-POST schliessen, damit er nicht im Browser haengt.
+    const hostWegBeimSchliessen = () => {
+      if (!im.an || !imIstHost() || !im.code || !im.pid || !im.tok) return;
+      const body = JSON.stringify({ art: 'raum', a: 'weg', code: im.code, pid: im.pid, tok: im.tok });
+      try {
+        fetch(imUrl(), { method: 'POST', body, keepalive: true, cache: 'no-store' }).catch(() => {});
+      } catch (e) {
+        try { if (navigator.sendBeacon) navigator.sendBeacon(imUrl(), body); } catch (x) { /* egal */ }
+      }
+    };
+    window.addEventListener('pagehide', hostWegBeimSchliessen);
+    window.addEventListener('beforeunload', hostWegBeimSchliessen);
     // Neu geladen oder kurz weg: mit der gemerkten Kennung weiter (hoechstens 15 min alt, nur mit Zustimmung).
     setTimeout(() => {
       try { if (navigator.webdriver) return; } catch (e) { /* egal */ }
@@ -157211,15 +157851,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // virtuell faehrt (sonst sieht es keiner), dann alle MG_SENDE_ECHT_MS (500 ms wie die Kartenpunkte im Rennen; der
   // 45-ms-Funktakt laeuft auf demselben Faden). Abrufen: alle MG_POLL_MS (400 ms), solange man selbst virtuell faehrt
   // und ein anderer auf derselben Strecke Proben schickt; sonst die alten Takte (1,5 s, im Rennen 3 s).
-  const MG_SENDE_MS = 250, MG_SENDE_ECHT_MS = 500, MG_POLL_MS = 400, MG_POLL_ECHT_MS = 500;
+  // v1.8.175: Im virtuellen Fahren mit anderen virtuellen Mitspielern auf derselben Strecke schneller LAN-Takt
+  // (50 ms Senden, 60 ms Abruf, mit In-Flight-Sperre gegen Stau); fuer echte Fahrer/Solo/Zuschauer bleiben alte Takte.
+  const MG_SENDE_MS = 250, MG_SENDE_FAST_MS = 50, MG_SENDE_ECHT_MS = 500;
+  const MG_POLL_MS = 400, MG_POLL_FAST_MS = 60, MG_POLL_ECHT_MS = 500;
   const MG_FRISCH_S = 5;     // aelter (posAlter) = weg
   const MG_PROBEN = 3;
-  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false, andereEcht: false };
+  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false, andereEcht: false, lastRxMap: {} };
 
   function mgHostJetzt() { return Date.now() + (mp.offset || 0); }
   function mgVirtuell() { return typeof vfAktiv === 'function' && vfAktiv(); }
   function mgEchtOnlineAn() { return typeof eoOptionAn === 'function' ? eoOptionAn() : true; }
-  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.andereEcht = false; mg.uhr.zuletzt = 0; }
+  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.andereEcht = false; mg.uhr.zuletzt = 0; mg.lastRxMap = {}; }
 
   // Der eigene Ort jetzt: { virt, o: { v, q } } oder null (kein Ort, kein Streckencode).
   function mgOrtJetzt() {
@@ -157234,11 +157877,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // und die Option Online-Gegner aktiv ist (Takt bleibt MG_SENDE_ECHT_MS = 500 ms, BLE unberuehrt).
     return (mg.andereVirtuell || (mg.andereEcht && mgEchtOnlineAn())) && !!mgOrtJetzt();
   }
-  function mgSendeMs() { return mgVirtuell() ? MG_SENDE_MS : MG_SENDE_ECHT_MS; }
+  function mgSendeMs() {
+    if (!mgVirtuell()) return MG_SENDE_ECHT_MS;
+    return mg.andereVirtuell ? MG_SENDE_FAST_MS : MG_SENDE_MS;
+  }
   // Schneller Abruf (ms) oder 0 = die alten Takte.
   function mgPollMs() {
     if (!mp.an || !Object.keys(mg.geister).length) return 0;
-    if (mgVirtuell()) return MG_POLL_MS;
+    if (mgVirtuell()) return mg.andereVirtuell ? MG_POLL_FAST_MS : MG_POLL_MS;
     return mgEchtOnlineAn() ? MG_POLL_ECHT_MS : 0;
   }
 
@@ -157264,10 +157910,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const c = imStrecke().c, modus = ort.virt ? 'v' : 'r';
     if (mg.modus !== modus || mg.code !== c) mg.proben = [];
     mg.modus = modus; mg.code = c;
-    const tz = Math.round(mgHostJetzt()), letzte = mg.proben[mg.proben.length - 1];
-    // v1.8.155: dieselbe Probe wie im Internet Multiplayer, [t, v, q, k] mit Tempo, Lenkung, Bremslicht, Licht, Lichthupe
-    // (imSampleEncode); alte Telefone lesen nur t, v, q.
-    if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n))));
+    const ortAt = ort.virt && typeof VF !== 'undefined' && VF.ortAt ? VF.ortAt : 0;
+    const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
+    const tz = Math.round(mgHostJetzt() - alterMs), letzte = mg.proben[mg.proben.length - 1];
+    // v1.8.155/v1.8.175: dieselbe Probe wie im Internet Multiplayer, mit exakter Physik-Geschwindigkeit und VF.ortAt.
+    if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n), 'wlan')));
     while (mg.proben.length > MG_PROBEN) mg.proben.shift();
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
     if (ort.virt) {
@@ -157348,8 +157995,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       g.name = imSchildName(f.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, { m: g.echt ? 'r' : 'v', a: w.a, l: w.l, lv: w.lv });
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      // v1.8.155: ueber den gemeinsamen Einstieg (97c-internet.js), alte und neue Proben gleich.
-      imGeistFuettern(g, w.p.map((q) => (Array.isArray(q) ? imSampleDecode(q.map(Number)) : null)), periode, jetzt);
+      // v1.8.155/v1.8.175: ueber den gemeinsamen Einstieg (97c-internet.js), bei schnellem LAN-Takt (< 150 ms) knackige Glaettung.
+      const neu = imGeistFuettern(g, w.p.map((q) => (Array.isArray(q) ? imSampleDecode(q.map(Number)) : null)), periode, jetzt);
+      if (neu && !g.echt) {
+        const mono = performance.now(), vor = mg.lastRxMap[f.id] || 0;
+        mg.lastRxMap[f.id] = mono;
+        if ((vor && (mono - vor) < 150) || (mgVirtuell() && andere)) {
+          g.lanSchnellAt = mono;
+          const rtt = (mp.proben && mp.proben.length) ? mp.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).weg : 30;
+          g.horizont = Math.max(100, Math.min(350, Math.round(rtt + 120)));
+        }
+      }
     }
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;
