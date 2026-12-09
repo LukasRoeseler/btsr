@@ -7679,6 +7679,9 @@
       if (VF.modusZeit >= VF.limit * 60) vfRennenEnde();
     }
     const sp = vfSpielerSchritt(dt, st, 1);
+    // v1.8.171: exakter Zeitpunkt der Physik-Lage + sofortiger P2P-Sendetakt ohne setInterval-Verzug.
+    VF.ortAt = Date.now();
+    if (typeof imP2pNachPhysik === 'function') imP2pNachPhysik();
     const physMs = sp.physMs, ortMs = sp.ortMs;
     vfSplitSchritt(dt);   // v1.7.24: Spieler 2 (geteilter Bildschirm)
     vfSplitSpaet(now);    // v1.7.140: zweites Pad erst waehrend der Fahrt aufgetaucht
