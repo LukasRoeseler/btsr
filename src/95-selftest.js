@@ -40090,6 +40090,280 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
+  // ============================== Internet Multiplayer v1.8.155 (Handtest mit zwei Geraeten, 2026-12-09) ==============================
+  // Merkt Menue-Strecke, Fahrmodus, Richtung und die Bahn; stellt alles wieder her.
+  function stIm155Merken() {
+    const ls = {};
+    [VF_STRECKE_STORE, VF_RICHTUNG_STORE, FAHR_MODUS_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
+    return { ls, tiles: currentTrackTiles, vs: virtuellStarten, vb: virtuellBeenden, cd: startRaceCountdown, post: imPost, rs: raceState };
+  }
+  function stIm155Zurueck(m) {
+    Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
+    currentTrackTiles = m.tiles; virtuellStarten = m.vs; virtuellBeenden = m.vb; startRaceCountdown = m.cd; imPost = m.post; raceState = m.rs;
+    imStreckeMerk = null;
+  }
+
+  stAdd('Online v1.8.155: Strecke des Hosts im Plan (freie Strecke aus dem Menue, Gegenrichtung, Bahn als Code), Gast und Starter laden genau diese', async () => {
+    const f = [], mass = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    try {
+      try { await vfFreiLaden('indeq'); } catch (e) { return { skip: true, mass: 'freie Strecke nicht ladbar' }; }
+      let gestartet = [], ampel = [];
+      virtuellStarten = (o) => { gestartet.push(o); return true; };
+      virtuellBeenden = () => {};
+      startRaceCountdown = (l, p) => { ampel.push({ l, p }); };
+      raceState = 'idle';
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      // 1. Host: Toernerschleife 2.0 im Menue, KEINE gebaute Bahn (bis 1.8.154: "braucht eine Strecke", Host startete nicht).
+      localStorage.setItem(VF_STRECKE_STORE, 'indeq'); localStorage.setItem(VF_RICHTUNG_STORE, 'normal');
+      currentTrackTiles = [];
+      imStreckeMerk = null;
+      const A = { pid: 'a', name: 'Host', info: { m: 'v' }, alter: 0, seit: 1 }, B = { pid: 'b', name: 'Gast', info: { m: 'v' }, alter: 0, seit: 2 };
+      const C = { pid: 'c', name: 'Still', info: { m: 'v' }, alter: 99, seit: 3 };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum: stImRaum([A, B, C], { host: 'a' }), rennen: null, rennenNr: 0, uebernehmen: null, geister: {} });
+      if (im.timer) { clearTimeout(im.timer); im.timer = null; }
+      const plan = imPlanBauen(), x = JSON.parse(plan.x);
+      if (!x.st || x.st.f !== 'indeq' || x.st.g !== 0) f.push('Plan ohne Menue-Strecke ' + JSON.stringify(x.st));
+      if (JSON.stringify(x.ord) !== '["a","b"]') f.push('Reihenfolge ' + JSON.stringify(x.ord));
+      if (imStrecke().c !== 'frei:indeq' || imStSk(x.st) !== imStrecke().sk) f.push('Kennung ' + imStrecke().c + ' / ' + imStSk(x.st));
+      const jetzt = Date.now();
+      const raum = stImRaum([A, B, C], { host: 'a', phase: 'rennen', plan, start: { nr: 1, at: jetzt + im.offset + 12000 } });
+      if (!imStartPruefen(raum)) f.push('Starter uebernimmt den Start nicht');
+      const g0 = gestartet[0];
+      if (!g0 || g0.frei !== 'indeq' || g0.extern !== 'rennen' || g0.gegen !== false || !g0.mp || g0.mp.platz !== 0 || g0.mp.menschen !== 2) f.push('Starter faehrt nicht los ' + JSON.stringify(g0));
+      if (!ampel.length || Math.abs(ampel[0].l - (jetzt + 12000)) > 5) f.push('Starter ohne Ampel');
+      // 2. Gast: hat eine gebaute Bahn und im Menue eine ANDERE Strecke -> laedt trotzdem die des Hosts, Platz 2.
+      gestartet = []; ampel = [];
+      localStorage.setItem(VF_STRECKE_STORE, ''); currentTrackTiles = codeToTrack('SG4R3G4R3').tiles; imStreckeMerk = null;
+      Object.assign(im, { pid: 'b', rennen: null, rennenNr: 0 });
+      if (!imStartPruefen(raum)) f.push('Gast uebernimmt den Start nicht');
+      const g1 = gestartet[0];
+      if (!g1 || g1.frei !== 'indeq' || g1.tiles || !g1.mp || g1.mp.platz !== 1) f.push('Gast laedt nicht die Strecke des Hosts ' + JSON.stringify(g1 && { f: g1.frei, p: g1.mp }));
+      if (imLobbyStrecke(B, raum, imStrecke()) !== t('Strecke des Hosts')) f.push('Lobby Gast: ' + imLobbyStrecke(B, raum, imStrecke()));
+      if (imLobbyStrecke(A, raum, imStrecke()).indexOf(t('Törnerschleife 2.0')) < 0) f.push('Lobby Host: ' + imLobbyStrecke(A, raum, imStrecke()));
+      // 3. Host mit gebauter Bahn in Gegenrichtung: der Code geht mit, der Gast baut genau diese Bahn.
+      localStorage.setItem(VF_RICHTUNG_STORE, 'gegen'); imStreckeMerk = null; im.pid = 'a';
+      const st2 = imMenueStrecke();
+      if (st2.f || st2.c !== trackToCode(currentTrackTiles) || st2.g !== 1) f.push('Bahn im Plan ' + JSON.stringify(st2));
+      const z2 = imPlanStreckeAufloesen(st2);
+      if (!z2.tiles || trackToCode(z2.tiles) !== st2.c || z2.gegen !== true) f.push('Gast baut die Bahn nicht ' + JSON.stringify(z2).slice(0, 80));
+      if (imStrecke().c !== trackToCode(currentTrackTiles) + '|g' || imStSk(st2) !== imStrecke().sk) f.push('Kennung Gegenrichtung ' + imStrecke().c);
+      // 4. Unbekannte freie Strecke (neuere Fassung des Hosts): klare Meldung, kein Start.
+      gestartet = [];
+      const z3 = imPlanStreckeAufloesen({ f: 'gibtsnicht', n: 'Neue Strecke' });
+      if (!z3.fehler || z3.fehler.indexOf('Neue Strecke') < 0) f.push('keine Meldung fuer fehlende Strecke');
+      Object.assign(im, { pid: 'b', rennen: null, rennenNr: 0 });
+      const p3 = Object.assign({}, plan, { x: JSON.stringify({ st: { f: 'gibtsnicht' }, ord: ['a', 'b'] }) });
+      imStartPruefen(stImRaum([A, B], { host: 'a', phase: 'rennen', plan: p3, start: { nr: 2, at: Date.now() + im.offset + 12000 } }));
+      if (gestartet.length) f.push('trotz fehlender Strecke gestartet');
+      mass.push('Starter ohne Bahn faehrt los, Gast laedt Toernerschleife 2.0 (Platz 2), Bahn per Code mit Gegenrichtung, fehlende Strecke gemeldet');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stIm155Zurueck(m2); stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Startaufstellung (Pole, abwechselnd rechts und links, Abstand, auf jedem Geraet gleich, NPCs hinter den Menschen)', () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    try {
+      // Gerade in +x, Punktabstand 1, Normale +y; Start bei Punkt 300.
+      const pts = Array.from({ length: 400 }, (_, i) => ({ x: i, y: 0 })), nrm = pts.map(() => ({ x: 0, y: 1 }));
+      const L = VF_AUTO_START.L, Q = VF_MP_GITTER.quer;
+      const P = [0, 1, 2, 3, 4, 5].map((s) => vfMpGitterRechnen(pts, nrm, 300, s, L, Q));
+      if (P[0].idx !== 300 || P[0].offset !== Q) f.push('Pole ' + JSON.stringify(P[0]));
+      for (let s = 1; s < P.length; s++) {
+        if (!(P[s].x < P[s - 1].x)) f.push('Platz ' + s + ' nicht hinter ' + (s - 1));
+        if (Math.sign(P[s].offset) === Math.sign(P[s - 1].offset)) f.push('Platz ' + s + ' nicht abwechselnd');
+        const d = P[s - 1].x - P[s].x;
+        if (d < 1.5 * L || d > 3 * L) f.push('Abstand ' + s + ': ' + d.toFixed(1));
+        const gleicheSeite = s >= 2 ? P[s - 2].x - P[s].x : Infinity;
+        if (gleicheSeite < 3 * L) f.push('gleiche Seite zu eng ' + s);
+      }
+      if (JSON.stringify(vfMpGitterRechnen(pts, nrm, 300, 3, L, Q)) !== JSON.stringify(P[3])) f.push('nicht gleich gerechnet');
+      // Ueber den Anfang der Punktliste hinweg (Start kurz nach Punkt 0).
+      const W = vfMpGitterRechnen(pts, nrm, 2, 2, L, Q);
+      if (!(W.idx > 300)) f.push('ueber die Schliessstelle ' + W.idx);
+      // Reihenfolge: Host vorne, aktive Mitspieler in der Raumreihenfolge, fremde Kennung hinten.
+      Object.assign(im, { pid: 'h', raum: stImRaum([{ pid: 'a', alter: 0 }, { pid: 'h', alter: 0 }, { pid: 'b', alter: 99 }, { pid: 'c', alter: 1 }], { host: 'h' }) });
+      if (JSON.stringify(imReihenfolge()) !== '["h","a","c"]') f.push('Reihenfolge ' + JSON.stringify(imReihenfolge()));
+      im.pid = 'c';
+      if (JSON.stringify(imGitterPlatz(['h', 'a', 'c'])) !== '{"platz":2,"menschen":3}') f.push('Platz c ' + JSON.stringify(imGitterPlatz(['h', 'a', 'c'])));
+      im.pid = 'neu';
+      if (JSON.stringify(imGitterPlatz(['h', 'a', 'c'])) !== '{"platz":3,"menschen":4}') f.push('spaeter dazu ' + JSON.stringify(imGitterPlatz(['h', 'a', 'c'])));
+      // In der Fahrt: Spieler auf seinem Platz, NPCs ab Platz menschen.
+      if (virtuellStarten.toString().indexOf('vfMpGitterPlatz(VF.mpGitter.platz, start)') < 0) f.push('Spielerplatz nicht verdrahtet');
+      if (vfNpcStarten.toString().indexOf('vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart)') < 0) f.push('NPCs nicht hinter den Menschen');
+      if (virtuellBeenden.toString().indexOf('VF.mpGitter = null') < 0) f.push('Aufstellung bleibt nach der Fahrt');
+      mass.push('Abstand ' + (P[0].x - P[1].x).toFixed(1) + ' Einheiten (' + VF_MP_GITTER.abstandL + ' Wagenlaengen), quer +-' + Q + ', 6 Plaetze versetzt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Hochrechnen (Anzeige nahe an jetzt, nie rueckwaerts, begrenzte Korrektur, Stillstand ohne Ueberschiessen, alte Proben)', () => {
+    const f = [], mass = [];
+    try {
+      // Wahre Fahrt: 0,1 Runde/s bis 8 s, dann bis 9 s gleichmaessig auf 0 gebremst, danach Stillstand.
+      const wahr = (ts) => ts <= 8 ? 0.1 * ts : ts <= 9 ? 0.8 + 0.1 * (ts - 8) - 0.05 * (ts - 8) * (ts - 8) : 0.85;
+      const tempo = (ts) => ts <= 8 ? 0.1 : ts <= 9 ? 0.1 - 0.1 * (ts - 8) : 0;
+      // Proben alle 250 ms, je Sekunde ein Paket, Ankunft 0,5 bis 2 s spaeter (wie Apps Script).
+      const lat = [900, 1600, 700, 2000, 1200, 500, 1800, 1000, 1400, 600, 1700, 800, 1300, 1900, 1100, 750, 1000, 1200];
+      const pakete = [];
+      for (let k = 0; k < 18; k++) {
+        const pr = [];
+        for (let j = 0; j < 4; j++) { const ts = k + j * 0.25; pr.push(imSampleEncode({ t: ts * 1000, v: wahr(ts) % 1, q: 1, rate: tempo(ts), lenk: 0, br: ts > 8 && ts < 9, li: true })); }
+        pakete.push({ an: (k + 0.75) * 1000 + lat[k], pr });
+      }
+      const g = imGeistNeu('x');
+      let vor = null, rueckFahrt = 0, maxFehl = 0, summe = 0, n = 0, maxSchritt = 0, ueber = 0;
+      for (let fr = 0; fr <= 19 * 60; fr++) {
+        const jetzt = fr * 1000 / 60, ts = jetzt / 1000;
+        for (const p of pakete) if (!p.da && p.an <= jetzt) { p.da = true; imGeistFuettern(g, p.pr.map(imSampleDecode), 1, jetzt); }
+        const anz = imGeistSchritt(g, jetzt, 1 / 60);
+        if (!anz) continue;
+        if (vor !== null) {
+          const d = anz.v - vor;
+          if (d < -1e-9 && imGeistTempo(g) > 0.002) rueckFahrt++;
+          maxSchritt = Math.max(maxSchritt, Math.abs(d));
+        }
+        vor = anz.v;
+        if (ts > 3 && ts < 7.5) { const e = Math.abs(anz.v - wahr(ts)); maxFehl = Math.max(maxFehl, e); summe += e; n++; }
+        if (ts > 8) ueber = Math.max(ueber, anz.v - 0.85);
+      }
+      if (rueckFahrt) f.push(rueckFahrt + ' Bilder rueckwaerts bei fahrendem Auto');
+      if (maxFehl > 0.01) f.push('Abweichung ' + maxFehl.toFixed(4) + ' Runde (Ziel < 0,01 = 100 ms)');
+      const proBild = 0.1 / 60;
+      if (maxSchritt > proBild * 1.7 + 0.02 / 60) f.push('Bildschritt ' + (maxSchritt / proBild).toFixed(2) + 'x');
+      if (Math.abs(g.anz.v - 0.85) > 0.002) f.push('steht nicht an der gemeldeten Stelle: ' + g.anz.v.toFixed(4));
+      if (ueber > 0.25) f.push('ueberschiesst beim Bremsen um ' + ueber.toFixed(3));
+      mass.push('mittlere Abweichung ' + (summe / Math.max(1, n) * 10000).toFixed(0) + ' ms Fahrweg (vorher Verzug 0,6 bis 4,5 s), groesste ' + (maxFehl * 10000).toFixed(0) + ' ms, Bildschritt ' + (maxSchritt / proBild).toFixed(2) + 'x, Bremsen +' + Math.max(0, ueber).toFixed(3) + ' Runde');
+      // Alte Proben [t, v, q] ohne Tempo: Tempo aus den Proben, Anzeige endlich.
+      const h = imGeistNeu('y');
+      imGeistFuettern(h, [[0, 0.1, 0], [250, 0.125, 0], [500, 0.15, 0]].map(imSampleDecode), 1, 1500);
+      const a = imGeistSchritt(h, 1500, 1 / 60);
+      if (!a || Math.abs(a.v - 0.25) > 0.002 || h.mehr) f.push('alte Proben ' + JSON.stringify(a));
+      // Horizont: hoechstens IM_EXTRA_MAX_MS ueber die neueste Probe hinaus.
+      const z = imGeistZiel(h, 500 + 60000);
+      if (!z || z.v > 0.15 + 0.1 * IM_EXTRA_MAX_MS / 1000 + 1e-6) f.push('Horizont ' + (z && z.v));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Probe mit Lenkung, Bremslicht, Licht und Lichthupe (kodiert, durch das Skript gerundet, dekodiert; alte Fassung)', async () => {
+    const f = [];
+    try {
+      const s = { t: 1765000000123, v: 0.123456, q: -2.345, rate: 0.0834, lenk: 0.3, br: true, li: true, fl: false };
+      let a = imSampleEncode(s);
+      if (a.length !== 4 || Math.floor(a[3]) !== a[3]) f.push('Form ' + JSON.stringify(a));
+      // Durch den echten Block RAUM (raumStand: 4 Zahlen, 3 Nachkommastellen), falls abrufbar; sonst dieselbe Rundung.
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const i0 = txt.indexOf('// ==== RAUM: INTERNET'), i1 = txt.indexOf('// ==== RAUM ENDE');
+      let skript = false;
+      if (txt && i0 >= 0 && i1 > i0) {
+        const raumStand = new Function('CacheService', 'LockService', 'Date', txt.slice(i0, i1) + '\nreturn raumStand;')({}, {}, Date);
+        a = JSON.parse(JSON.stringify(raumStand({ p: [a] }))).p[0];
+        skript = true;
+      } else a = a.map((x) => Math.round(x * 1000) / 1000);
+      const d = imSampleDecode(a);
+      if (!d || !d.mehr) f.push('k verloren ' + JSON.stringify(a));
+      else {
+        if (Math.abs(d.v - s.v) > 2e-5) f.push('Ort ' + d.v);
+        if (Math.abs(d.q - s.q) > 0.006) f.push('Quer ' + d.q);
+        if (Math.abs(d.lenk - s.lenk) > IM_LENK_MAX / 31) f.push('Lenkung ' + d.lenk);
+        if (Math.abs(d.rate - s.rate) > 1e-5) f.push('Tempo ' + d.rate);
+        if (!d.br || !d.li || d.fl) f.push('Schalter ' + JSON.stringify(d));
+        if (d.t !== s.t) f.push('Zeit ' + d.t);
+      }
+      const r2 = imSampleDecode(imSampleEncode({ t: 5, v: 0.5, q: 0, rate: -0.02, lenk: -0.9, br: false, li: false, fl: true }));
+      if (!(r2.rate < 0) || r2.lenk > -IM_LENK_MAX + 0.001 || r2.br || r2.li || !r2.fl) f.push('rueckwaerts/Lichthupe ' + JSON.stringify(r2));
+      // Alte Fassung: [t, v, q] -> Licht an, keine Bremse, geradeaus (wie bisher); kaputtes k wird uebergangen.
+      const alt = imSampleDecode([1000, 0.5, 1]);
+      if (!alt || alt.mehr || !alt.li || alt.br || alt.lenk !== 0 || alt.rate !== null) f.push('alte Fassung ' + JSON.stringify(alt));
+      [7, -1, 1.5, 'x', 5e11].forEach((k) => { const x = imSampleDecode([1, 0.1, 0, k]); if (!x || x.mehr) f.push('kaputtes k ' + k); });
+      // Eine alte App liest nur t, v, q: der Ort stimmt auf 3 Stellen.
+      if (Math.abs(a[1] - s.v) > 0.0006 || a[0] !== s.t) f.push('alte App: ' + a[1]);
+      if (JSON.stringify(a).length > 48) f.push('zu gross ' + JSON.stringify(a).length);
+      // Lichthupe blinkt im Takt, Licht und Bremse und Lenkung kommen beim Zeichnen an.
+      const g = imGeistNeu('z');
+      imGeistFuettern(g, [imSampleDecode(imSampleEncode({ t: 1, v: 0.1, q: 0, rate: 0.1, lenk: 0.2, br: true, li: false, fl: true }))], 1, 100);
+      if (!g.mehr || !g.br || g.li || !g.fl || Math.abs(g.lenkZiel - 0.2) > 0.02) f.push('Geist ' + JSON.stringify({ m: g.mehr, b: g.br, l: g.li, f: g.fl, s: g.lenkZiel }));
+      if (imGeistLicht(g, 0) === imGeistLicht(g, FLASH_ON_MS + 1)) f.push('Lichthupe blinkt nicht');
+      const zs = imGeisterZeichnen.toString();
+      if (zs.indexOf('imGeistLicht(g)') < 0 || zs.indexOf('g.mehr && g.br') < 0 || zs.indexOf('g.lenk') < 0) f.push('Zeichnen ohne Lenkung/Licht/Bremse');
+      if (mgAufnehmen.toString().indexOf('imGeistFuettern') < 0 || mgEigeneProbe.toString().indexOf('imSampleEncode') < 0) f.push('WLAN nicht auf demselben Weg');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : JSON.stringify(a) + (skript ? ' (durch raumStand des Skripts)' : ' (gerundet wie das Skript)') + ', alte Fassung ok' };
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: false, mass: f.join(' | ') };
+  });
+
+  stAdd('Online v1.8.155: Knopf "Rennen beendet" steht unter der Kopfzeile (auch mit hoher Kopfzeile)', () => {
+    const f = [], mass = [];
+    const b = $('k-ergebnis'), kopf = $('k-kopf');
+    if (!b || !kopf) return { skip: true, mass: 'kein Knopf oder keine Kopfzeile' };
+    // Laeuft der Test, wo die Kopfzeile verborgen ist (Titelbild, Cockpit), wird sie fuer die Messung gezeigt.
+    const dispVor = kopf.style.getPropertyValue('display'), prioVor = kopf.style.getPropertyPriority('display');
+    if (!(kopf.getBoundingClientRect().height > 0)) kopf.style.setProperty('display', 'grid', 'important');
+    if (!(kopf.getBoundingClientRect().height > 0)) { kopf.style.setProperty('display', dispVor, prioVor); return { skip: true, mass: 'Kopfzeile hier nicht sichtbar' }; }
+    const vorher = { hidden: b.hidden, top: b.style.top, mh: kopf.style.minHeight };
+    try {
+      b.hidden = false;
+      kErgebnisPlatz();
+      const pruef = (name) => {
+        const rb = b.getBoundingClientRect(), rk = kopf.getBoundingClientRect();
+        if (rk.height > 0 && rb.top < rk.bottom - 0.5) f.push(name + ': Knopf oben ' + rb.top.toFixed(0) + ' < Kopf unten ' + rk.bottom.toFixed(0));
+        if (rb.height > 0 && rb.bottom > window.innerHeight) f.push(name + ': unten aus dem Bild');
+        mass.push(name + ' Kopf bis ' + rk.bottom.toFixed(0) + ' px, Knopf ab ' + rb.top.toFixed(0) + ' px');
+      };
+      pruef('normal');
+      kopf.style.minHeight = '120px';   // wie die hohe Kopfzeile im Querformat am Handy / grosse Reiter
+      kErgebnisPlatz();
+      pruef('hoch');
+      kopf.style.minHeight = vorher.mh;
+      window.dispatchEvent(new Event('resize'));   // Drehen: neu gemessen
+      pruef('nach resize');
+      if (konsoleRennenBeendet.toString().indexOf('kErgebnisPlatz()') < 0) f.push('beim Zeigen nicht platziert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { kopf.style.minHeight = vorher.mh; b.style.top = vorher.top; b.hidden = vorher.hidden; kopf.style.setProperty('display', dispVor, prioVor); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Ladesymbol und Startkachel "Rennen fuer alle starten" auf FAHREN (Host, kein Doppeldruck, aus bei Fehler)', async () => {
+    const f = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    try {
+      let aufrufe = 0, loesen = null;
+      imPost = (d) => { aufrufe++; return new Promise((res) => { loesen = res; }); };
+      const A = { pid: 'a', name: 'Host', info: { m: 'v' }, alter: 0 }, B = { pid: 'b', name: 'Gast', info: { m: 'v' }, alter: 0 };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum: stImRaum([A, B], { host: 'a' }), rennen: null, uebernehmen: () => true, zuletztOk: 0 });
+      if (im.timer) { clearTimeout(im.timer); im.timer = null; }
+      raceState = 'idle';
+      imZeichnen();
+      if ($('fa-start-titel').textContent !== t('Rennen für alle starten') || !$('fa-start').classList.contains('im-start-kachel')) f.push('Kachel fuer den Host fehlt: ' + $('fa-start-titel').textContent);
+      if (($('fa-start-unter').textContent || '').indexOf('ABCDE') < 0) f.push('Raumcode fehlt unter der Kachel');
+      const lauf = imStartFuerAlle();
+      if (!im.startLaeuft || !$('im-start').classList.contains('im-laedt') || !$('im-start').disabled) f.push('kein Ladesymbol am Knopf');
+      if (!$('fa-start').classList.contains('im-laedt')) f.push('kein Ladesymbol an der Kachel');
+      const vor = getComputedStyle($('im-start'), '::before').content;
+      if (!vor || vor === 'none') f.push('Symbol nicht gezeichnet');
+      imStartFuerAlle(); imFahrenStart();
+      if (aufrufe !== 1) f.push('Doppeldruck: ' + aufrufe + ' Aufrufe');
+      loesen({ ok: false, fehler: 'Server beschaeftigt' });
+      await lauf;
+      if (im.startLaeuft || $('im-start').classList.contains('im-laedt') || $('im-start').disabled || $('fa-start').classList.contains('im-laedt')) f.push('Ladesymbol bleibt nach Fehler');
+      if (($('im-status').textContent || '').indexOf('Server beschaeftigt') < 0) f.push('Fehler nicht gemeldet');
+      // Die Ampel beendet das Laden (imRennenUebernehmen), auch nach dem Nachladen einer Strecke.
+      if (imRennenUebernehmen.toString().indexOf('imStartLaedt(false)') < 0) f.push('Ampel beendet das Laden nicht');
+      // Gast: keine Start-fuer-alle-Kachel.
+      im.raum = stImRaum([A, B], { host: 'b' });
+      imZeichnen();
+      if ($('fa-start').classList.contains('im-start-kachel') || imFahrenStart()) f.push('Gast hat die Kachel');
+      if ($('fa-start-titel').textContent === t('Rennen für alle starten')) f.push('Gast-Kachel nicht zurueck');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { imStartLaedt(false); stIm155Zurueck(m2); stImZurueck(m); if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host: Kachel mit Raumcode, Symbol an Knopf und Kachel, ein Aufruf trotz drei Druecken, nach Fehler aus mit Meldung; Gast ohne Kachel' };
+  });
+
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
   // through gates 1-5". Die Studie haengt sich mit drei Haken an die virtuelle Fahrt (opts.frei, VF.studieMalen, VF.bildHook);
   // in OmegaSim ist keiner gesetzt, und eine unbekannte freie Strecke faellt auf den alten Weg zurueck.

@@ -32,7 +32,7 @@
   const IM_PROBE_MS = 250;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
   const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Querlage (Bildtakt)
   // v1.8.155: Hochrechnen (dead reckoning) statt Anzeige weit hinter der neuesten Probe, siehe imGeistZiel/imGeistSchritt.
-  const IM_EXTRA_MIN_MS = 600, IM_EXTRA_MAX_MS = 3500;   // so weit ueber die neueste Probe hinaus wird hochgerechnet
+  const IM_EXTRA_MIN_MS = 600, IM_EXTRA_MAX_MS = 4000;   // so weit ueber die neueste Probe hinaus wird hochgerechnet
   const IM_KORR_TAU_S = 0.35;        // Zeitkonstante der Korrektur zur hochgerechneten Lage
   const IM_LENK_MAX = 0.6;           // rad: Lenkwinkel in der Probe (6 Bit, -31..31)
   const IM_START_MAX_MS = 30000;     // so lange hoechstens das Ladesymbol auf "Rennen fuer alle starten"
@@ -241,15 +241,15 @@
     const tempo = a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) : 0;
     return { v: b.v + tempo * Math.min(1500, t - b.t), q: b.q };
   }
-  // Verspaetungen der Proben merken. v1.8.155: daraus der Horizont des Hochrechnens (so weit, dass meist schon die
-  // naechste Probe da ist, 0,6 bis 3,5 s). verzugZiel bleibt als Messwert (alte Anzeige), wird aber nicht mehr benutzt.
+  // Verspaetungen der Proben merken. v1.8.155: daraus der Horizont des Hochrechnens: groesste Verspaetung plus ein
+  // Abrufabstand (bis das naechste Paket kommt, 1,5 s), 0,6 bis 4 s. verzugZiel bleibt als Messwert, wird nicht mehr benutzt.
   function imGeistLag(g, lag) {
     if (!Number.isFinite(lag)) return;
     g.lags.push(Math.max(0, lag));
     if (g.lags.length > 8) g.lags.shift();
     const m = Math.max.apply(null, g.lags);
     g.verzugZiel = Math.max(600, Math.min(4500, m + 250));
-    g.horizont = Math.max(IM_EXTRA_MIN_MS, Math.min(IM_EXTRA_MAX_MS, m + 250));
+    g.horizont = Math.max(IM_EXTRA_MIN_MS, Math.min(IM_EXTRA_MAX_MS, m + 1500));
   }
   // Tempo an der neuesten Probe in Einheiten von v je s: mitgeschickt (k) oder aus den letzten zwei Proben.
   function imGeistTempo(g) {
@@ -292,10 +292,10 @@
     const fehl = ziel.v - g.anz.v;
     const korrMax = (0.6 * Math.abs(ziel.r) + 0.02 * P) * d;
     let schritt = ziel.r * d + Math.max(-korrMax, Math.min(korrMax, fehl * (1 - Math.exp(-d / IM_KORR_TAU_S))));
-    const steht = 0.002 * P;
-    if (ziel.r > steht) schritt = Math.max(0, schritt);
-    else if (ziel.r < -steht) schritt = Math.min(0, schritt);
-    else schritt = fehl * (1 - Math.exp(-d / 0.5));
+    const steht = 0.002 * P, rNeu = imGeistTempo(g);   // gemeldetes Tempo der neuesten Probe
+    if (rNeu > steht) schritt = Math.max(0, schritt);
+    else if (rNeu < -steht) schritt = Math.min(0, schritt);
+    else schritt = Math.max(-0.05 * P * d, Math.min(0.05 * P * d, fehl * (1 - Math.exp(-d / 0.5))));   // steht: langsam hin
     g.anz.v += schritt;
     const a = 1 - Math.exp(-d / IM_GEIST_GLAETTEN_S);
     g.anz.q += (ziel.q - g.anz.q) * a;
