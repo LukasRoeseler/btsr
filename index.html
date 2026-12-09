@@ -7675,6 +7675,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer (WIP) ausgebaut: direkte WebRTC-Sternverbindung zum Host (Datenkanal mit ~20 Hz f&#252;r Position, Lenkung, Bremse und Licht, zuverl&#228;ssiger Kanal f&#252;r Start, Plan, St&#228;nde und Meisterschaft) mit automatischem R&#252;ckfall auf den Server nach 8 s (Anzeige "direkt" oder "&#252;ber Server" je Spieler) und Hostwechsel; Signalisierung &#252;ber den Raumcode (Apps Script neu bereitstellen). Neuer Server-Browser (WIP) f&#252;r offene &#246;ffentliche R&#228;ume (&#246;ffentlich als Vorgabe oder privat nur per Code) mit Strecke, Spielerzahl, Fahrart, Status/Rennfortschritt (Lobby, Runde oder Restzeit, beendet) und Alter, nur aktiv solange ge&#246;ffnet. Im Raum stehen jetzt ein live aktualisierter Raum&#252;berblick (Strecke, Fahrzeugeinstellungen, Renn&#252;berblick) und der Meisterschafts-Start f&#252;r den Host (echt und virtuell, mit &#220;bernahme von Strecke, Preset, Ballast und Tabellenstand f&#252;r alle G&#228;ste). Die Kachel "Internet Multiplayer" steht im Mehrspieler-Men&#252; jetzt an erster Stelle; der Zustimmungstext erkl&#228;rt ehrlich, dass bei direkter Verbindung die anderen Ger&#228;te im Raum technisch die IP-Adresse erfahren (in der App nie angezeigt).</li>
         <li>Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Men&#252; (auch freie Strecken wie T&#246;rnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen G&#228;ste laden automatisch genau diese Strecke (kein falsches &#8222;andere Strecke&#8220; mehr), und das Ger&#228;t des Hosts startet selbst mit in das Rennen. Die Kachel &#8222;Rennen f&#252;r alle starten&#8220; erscheint f&#252;r den Host auch im FAHREN-Men&#252; und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf &#8222;Rennen beendet &#8211; Ergebnis ansehen&#8220; sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung f&#252;r alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie r&#252;ckw&#228;rts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script n&#246;tig).</li>
         <li>Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, h&#246;chstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, f&#228;hrt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).</li>
         <li>ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.</li>
@@ -11002,8 +11003,14 @@
            geteilte Bildschirm hat keine eigene Seite (startet von selbst mit zwei Pads), deshalb nur der Hinweis. -->
       <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
 
-      <!-- v1.0.22 BESTELLT: "Android App an erster Stelle und beides groesser". -->
+      <!-- v1.8.162 BESTELLT: "Im Multiplayer Menue, zeig die Internet Multiplayer Kachel als erste an." -->
       <div class="misc-grid mp-wege">
+        <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js), jetzt an erster Stelle. -->
+        <button class="misc-tile subpage-open" data-sub="mp-inet">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
+          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
+          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Raumliste oder Raumcode, direkt oder &uuml;ber Server.</span>
+        </button>
         <button class="misc-tile subpage-open" data-sub="mp-app">
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
           <b>&Uuml;ber Android-App</b>
@@ -11013,13 +11020,6 @@
           <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
           <b>&Uuml;ber PC mit Python</b>
           <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
-        </button>
-        <!-- v1.8.105 BESTELLT: "the multiplayer button should have a third option "Internet Multiplayer", that is
-             independent of the device." (97c-internet.js) -->
-        <button class="misc-tile subpage-open" data-sub="mp-inet">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
-          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
-          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Ein Raumcode, keine IP-Adressen.</span>
         </button>
       </div>
     </div>
@@ -11144,31 +11144,56 @@
       </div>
       <div class="mp-platz"></div>
     </div>
-    <!-- v1.8.105: Internet Multiplayer (97c-internet.js). Raum erstellen oder mit Code beitreten, Lobby, Start fuer alle. -->
+    <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js). Direkte WebRTC-Sternverbindung mit Server-Rueckfall, Raumliste, Raumueberblick und Meisterschaften. -->
     <div class="card subpage" id="sub-mp-inet">
       <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
       <h2>Internet Multiplayer <span class="wip-tag">WIP</span>
         <button type="button" class="opt-info-btn" id="im-erkl-knopf" aria-label="Erklärung anzeigen">i</button></h2>
       <div class="mp-erkl" id="im-erkl" hidden>
-        <p class="muted">Jeder f&auml;hrt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen, die Ampel kommt &uuml;berall zur selben Zeit.</p>
-        <p class="muted">Alles l&auml;uft &uuml;ber den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vor&uuml;bergehend (h&ouml;chstens 1 Stunde).</p>
-        <p class="muted">Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.</p>
+        <p class="muted">Jeder f&auml;hrt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen (oder eine Meisterschaft), die Ampel kommt &uuml;berall zur selben Zeit.</p>
+        <p class="muted">Nach M&ouml;glichkeit verbinden sich die Ger&auml;te direkt mit dem Host (WebRTC, geringe Verz&ouml;gerung); klappt das im Netz nicht, l&auml;uft es automatisch weiter &uuml;ber den Server der Online-Zeiten. Bei einer direkten Verbindung erfahren die Ger&auml;te der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Server-Anfragen wie bei den Online-Zeiten. Alle Raumdaten liegen nur vor&uuml;bergehend im Zwischenspeicher (h&ouml;chstens 1 Stunde).</p>
+        <p class="muted">&Ouml;ffentliche R&auml;ume erscheinen in der Raumliste; private R&auml;ume sind nur mit Raumcode erreichbar. Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen dar&uuml;ber, ohne Kollision.</p>
       </div>
       <div id="im-aussen">
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end">
           <button type="button" class="primary" id="im-neu">Raum erstellen</button>
+          <label class="small">Raumname <input type="text" id="im-raumname" maxlength="24" autocomplete="off" placeholder="optional" data-preset-skip></label>
+          <label class="small im-pub-wahl"><input type="checkbox" id="im-pub" checked> &Ouml;ffentlich</label>
+        </div>
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px">
           <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
           <button type="button" id="im-bei">Raum beitreten</button>
         </div>
+        <!-- v1.8.162 BESTELLT: Server-Browser mit Status und Rennfortschritt. -->
+        <div class="im-browser" id="im-browser">
+          <div class="im-browser-kopf">
+            <h3>Offene R&auml;ume <span class="wip-tag">WIP</span></h3>
+            <button type="button" id="im-liste-neu">Aktualisieren</button>
+          </div>
+          <div class="muted" id="im-liste-info" data-i18n-skip></div>
+          <table class="cm-tab im-browser-tab">
+            <thead><tr><th>Raum</th><th>Strecke</th><th>Spieler</th><th>Fahrt</th><th>Status</th><th>Alter</th><th></th></tr></thead>
+            <tbody id="im-liste" data-i18n-skip><tr><td colspan="7" class="muted">Keine offenen R&auml;ume.</td></tr></tbody>
+          </table>
+        </div>
       </div>
       <div id="im-innen" hidden>
-        <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button></div>
+        <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button> <span class="im-badge" id="im-vis" data-i18n-skip></span></div>
         <div class="muted" id="im-plan" data-i18n-skip></div>
-        <table class="cm-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th></tr></thead>
+        <!-- v1.8.162 BESTELLT: Strecke, Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
+        <div class="im-ueberblick" id="im-ueberblick" data-i18n-skip>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-auto">Fahrzeugeinstellungen</div><div class="im-ov-v" id="im-ov-auto">&ndash;</div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-rennen">Renn&uuml;berblick</div><div class="im-ov-v" id="im-ov-rennen">&ndash;</div></div>
+        </div>
+        <div class="im-meister" id="im-meister" hidden data-i18n-skip></div>
+        <table class="cm-tab"><thead><tr><th></th><th>Fahrer</th><th>Fahrt</th><th>Auto</th><th>Strecke</th><th>Verbindung</th></tr></thead>
           <tbody id="im-lobby" data-i18n-skip></tbody></table>
-        <div class="row" style="gap:10px; flex-wrap:wrap; margin-top:8px">
+        <div class="row" style="gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
           <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
+          <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
+          <label class="small im-force" id="im-force-zeile" title="Tempo, Handling, Beschleunigung, Schaden und Reifenverschleiss auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Renneinstellungen erzwingen</label>
           <button type="button" class="warn" id="im-weg">Raum verlassen</button>
         </div>
       </div>
@@ -19136,7 +19161,53 @@
     "Start für alle wird vorbereitet …": "Preparing the start for everyone …",
     "Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.": "The host is driving a different track. You drive on your own track, ranked separately.",
     "Die virtuelle Fahrt startet nicht.": "The virtual drive does not start.",
+    // v1.8.162 Internet Multiplayer: WebRTC-Stern, Server-Browser, Raumueberblick, Meisterschaften
+    "Aktualisieren": "Refresh",
+    "Auto-Gelb": "Auto yellow",
+    "Beendet": "Finished",
+    "Beitreten": "Join",
+    "Fahrzeugeinstellungen": "Vehicle settings",
+    "Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.": "IP address notice: with a direct connection, the devices of the other players in the room technically learn your IP address (it is never displayed in the app). Google sees the server requests as with online times.",
+    "Host": "Host",
+    "Internet Multiplayer verbindet die Geräte im Raum nach Möglichkeit direkt (WebRTC) und nutzt sonst den Server der Online-Zeiten (Google Apps Script). Übertragen werden dein Name, der Raumcode, die Strecke, dein Auto, deine Rundenzeiten und im Rennen deine Position.": "Internet Multiplayer connects devices in the room directly whenever possible (WebRTC) and falls back to the online times server (Google Apps Script). Transmitted data includes your name, room code, track, car, lap times, and your track position during races.",
+    "Jeder fährt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen (oder eine Meisterschaft), die Ampel kommt überall zur selben Zeit.": "Everyone drives on their own track or virtually, and everyone sees each other's times. The host starts the race (or a championship), and the start lights run at the same time everywhere.",
+    "Keine offenen Räume.": "No open rooms.",
+    "Lobby": "Lobby",
+    "Min.": "min",
+    "Nach Möglichkeit verbinden sich die Geräte direkt mit dem Host (WebRTC, geringe Verzögerung); klappt das im Netz nicht, läuft es automatisch weiter über den Server der Online-Zeiten. Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Server-Anfragen wie bei den Online-Zeiten. Alle Raumdaten liegen nur vorübergehend im Zwischenspeicher (höchstens 1 Stunde).": "Whenever possible, devices connect directly to the host (WebRTC, low latency); if the network blocks that, traffic automatically continues via the online times server. With a direct connection, the devices of the other players in the room technically learn your IP address (it is never displayed in the app). Google sees server requests as with online times. All room data stays in temporary cache only (at most 1 hour).",
+    "Offene Räume": "Open rooms",
+    "Privat": "Private",
+    "Privater Raum erstellt. Nur mit dem Raumcode erreichbar.": "Private room created. Joinable by room code only.",
+    "Raumdaten auf dem Server liegen nur vorübergehend im Zwischenspeicher und sind spätestens nach 1 Stunde gelöscht. Öffentliche Räume erscheinen mit Raumnamen, Strecke, Spielerzahl und Rennstatus in der Raumliste.": "Room data on the server stays in temporary cache only and is deleted after 1 hour at the latest. Public rooms appear in the room list with room name, track, player count, and race status.",
+    "Raumliste nicht erreichbar": "Room list unreachable",
+    "Raumliste nicht verfügbar": "Room list unavailable",
+    "Raumname": "Room name",
+    "Reifenverschleiß": "Tyre wear",
+    "Renneinstellungen erzwingen": "Enforce race settings",
+    "Rennüberblick": "Race overview",
+    "Startet gleich": "Starting soon",
+    "Std.": "h",
+    "Stehender Start": "Standing start",
+    "Tempo, Handling, Beschleunigung, Schaden und Reifenverschleiss auf alle setzen": "Apply speed, handling, acceleration, damage, and tyre wear to everyone",
+    "Voll": "Full",
+    "Wetter wechselnd": "Changing weather",
+    "Zwischenstand": "Standings",
+    "erzwungen": "enforced",
+    "gerade eben": "just now",
+    "noch": "left",
+    "offene Räume": "open rooms",
+    "offener Raum": "open room",
+    "ohne Limit": "no limit",
+    "optional": "optional",
+    "verbindet …": "connecting …",
+    "wechselnd": "changing",
+    "Öffentlich": "Public",
+    "Öffentliche Räume erscheinen in der Raumliste; private Räume sind nur mit Raumcode erreichbar. Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.": "Public rooms appear in the room list; private rooms can only be joined with the room code. The same track is ranked together; a different track is marked below. In virtual driving you see the other players' cars on the same track with their names above them, without collisions.",
+    "Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.": "Public room created. Listed in the server browser or joinable by code.",
+    "Über das Internet, auf jedem Gerät, echt und virtuell. Raumliste oder Raumcode, direkt oder über Server.": "Over the internet, on any device, real and virtual. Server browser or room code, direct or via server.",
+    "über Server": "via server",
     "Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Menü (auch freie Strecken wie Törnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen Gäste laden automatisch genau diese Strecke (kein falsches „andere Strecke“ mehr), und das Gerät des Hosts startet selbst mit in das Rennen. Die Kachel „Rennen für alle starten“ erscheint für den Host auch im FAHREN-Menü und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf „Rennen beendet – Ergebnis ansehen“ sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung für alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie rückwärts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script nötig).": "Virtual Internet Multiplayer (WIP) fixes: the host's currently selected track from the DRIVE menu (including built-in free tracks such as Törnerschleife 2.0, reverse direction, or built tracks via track code) is now carried in the race plan; every virtual guest loads that exact track automatically (no false \"different track\" status), and the host's device also starts into the race on the same lights. For the host, the \"Start race for everyone\" tile is also shown in the DRIVE menu and displays a loading spinner until the countdown starts (preventing double presses). The \"Race finished - view results\" button is now always placed cleanly below the header. Sensible deterministic starting grid: player 1 (host) on pole, other human players staggered behind alternating right and left with spacing, and any NPCs behind the human players. Both directions are now visible (host and guest see each other as room track info updates automatically), visible lag is substantially reduced via faster race polling, a fresh sample per request, and smooth dead-reckoning extrapolation (never backwards), and front-wheel steering, brake lights, headlights, and headlight flash are synchronised (also for Wi-Fi multiplayer; no Apps Script redeploy required).",
+    "Internet Multiplayer (WIP) ausgebaut: direkte WebRTC-Sternverbindung zum Host (Datenkanal mit ~20 Hz für Position, Lenkung, Bremse und Licht, zuverlässiger Kanal für Start, Plan, Stände und Meisterschaft) mit automatischem Rückfall auf den Server nach 8 s (Anzeige \"direkt\" oder \"über Server\" je Spieler) und Hostwechsel; Signalisierung über den Raumcode (Apps Script neu bereitstellen). Neuer Server-Browser (WIP) für offene öffentliche Räume (öffentlich als Vorgabe oder privat nur per Code) mit Strecke, Spielerzahl, Fahrart, Status/Rennfortschritt (Lobby, Runde oder Restzeit, beendet) und Alter, nur aktiv solange geöffnet. Im Raum stehen jetzt ein live aktualisierter Raumüberblick (Strecke, Fahrzeugeinstellungen, Rennüberblick) und der Meisterschafts-Start für den Host (echt und virtuell, mit Übernahme von Strecke, Preset, Ballast und Tabellenstand für alle Gäste). Die Kachel \"Internet Multiplayer\" steht im Mehrspieler-Menü jetzt an erster Stelle; der Zustimmungstext erklärt ehrlich, dass bei direkter Verbindung die anderen Geräte im Raum technisch die IP-Adresse erfahren (in der App nie angezeigt).": "Internet Multiplayer (WIP) upgrade: direct WebRTC star connection to the host (unreliable ~20 Hz data channel for position, steering, brakes, and lights plus a reliable channel for race start, plan, standings, and championships) with automatic 8 s fallback to the server relay (per-player \"direct\" / \"via server\" badge) and host migration; signaling runs through the room code (Apps Script redeploy required). New server browser (WIP) for open public rooms (public by default or private code-only) showing track, player count, real/virtual mode, status and race progress (lobby, lap or remaining time, finished), and age, refreshing only while open. Inside the room, a live-updated room overview now shows track, vehicle settings, and race overview, and the host can start championships for everyone in the room (real and virtual, syncing track, enforced preset, ballast, and standings). The \"Internet Multiplayer\" tile is now first in the Multiplayer menu, and the consent notice honestly explains that direct connections technically expose your IP address to the other devices in the room (never displayed in the app).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22038,6 +22109,59 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    // v1.8.162 Internet Multiplayer: WebRTC-Stern, Server-Browser, Raumueberblick, Meisterschaften
+    "Aktualisieren": "Actualizar",
+    "Alter": "Antigüedad",
+    "Auto-Gelb": "Bandera amarilla auto",
+    "Beendet": "Finalizado",
+    "Beitreten": "Unirse",
+    "Endstand": "Clasificación final",
+    "Event": "Evento",
+    "Fahrzeugeinstellungen": "Ajustes del vehículo",
+    "Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.": "Aviso sobre la dirección IP: con una conexión directa, los dispositivos de los demás jugadores de la sala conocen técnicamente tu dirección IP (nunca se muestra en la app). Google ve las solicitudes al servidor igual que en los tiempos en línea.",
+    "Host": "Anfitrión",
+    "Internet Multiplayer verbindet die Geräte im Raum nach Möglichkeit direkt (WebRTC) und nutzt sonst den Server der Online-Zeiten (Google Apps Script). Übertragen werden dein Name, der Raumcode, die Strecke, dein Auto, deine Rundenzeiten und im Rennen deine Position.": "Internet Multiplayer conecta los dispositivos de la sala directamente siempre que sea posible (WebRTC) y, si no, usa el servidor de los tiempos en línea (Google Apps Script). Se transmiten tu nombre, el código de sala, la pista, tu coche, tus tiempos de vuelta y tu posición en carrera.",
+    "Jeder fährt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen (oder eine Meisterschaft), die Ampel kommt überall zur selben Zeit.": "Cada jugador conduce en su propia pista o de forma virtual, y todos ven los tiempos de los demás. El anfitrión inicia la carrera (o un campeonato) y el semáforo corre al mismo tiempo para todos.",
+    "Keine offenen Räume.": "No hay salas abiertas.",
+    "Lobby": "Sala de espera",
+    "Meisterschaft beendet": "Campeonato finalizado",
+    "Min.": "min",
+    "Nach Möglichkeit verbinden sich die Geräte direkt mit dem Host (WebRTC, geringe Verzögerung); klappt das im Netz nicht, läuft es automatisch weiter über den Server der Online-Zeiten. Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Server-Anfragen wie bei den Online-Zeiten. Alle Raumdaten liegen nur vorübergehend im Zwischenspeicher (höchstens 1 Stunde).": "Siempre que es posible, los dispositivos se conectan directamente al anfitrión (WebRTC, baja latencia); si la red no lo permite, continúa automáticamente por el servidor de los tiempos en línea. Con una conexión directa, los dispositivos de los demás jugadores de la sala conocen técnicamente tu dirección IP (nunca se muestra en la app). Google ve las solicitudes al servidor igual que en los tiempos en línea. Todos los datos de la sala se guardan solo temporalmente en caché (como máximo 1 hora).",
+    "Offene Räume": "Salas abiertas",
+    "Privat": "Privada",
+    "Privater Raum erstellt. Nur mit dem Raumcode erreichbar.": "Sala privada creada. Solo accesible con el código de sala.",
+    "Raumdaten auf dem Server liegen nur vorübergehend im Zwischenspeicher und sind spätestens nach 1 Stunde gelöscht. Öffentliche Räume erscheinen mit Raumnamen, Strecke, Spielerzahl und Rennstatus in der Raumliste.": "Los datos de la sala en el servidor se guardan solo temporalmente en caché y se eliminan tras 1 hora como máximo. Las salas públicas aparecen en la lista de salas con nombre, pista, jugadores y estado de la carrera.",
+    "Raumliste nicht erreichbar": "Lista de salas no disponible",
+    "Raumliste nicht verfügbar": "Lista de salas no disponible",
+    "Raumname": "Nombre de sala",
+    "Reifenverschleiß": "Desgaste de neumáticos",
+    "Renneinstellungen erzwingen": "Forzar ajustes de carrera",
+    "Rennüberblick": "Resumen de carrera",
+    "Schaden": "Daños",
+    "Startet gleich": "Comienza pronto",
+    "Std.": "h",
+    "Stehender Start": "Salida parada",
+    "Tempo, Handling, Beschleunigung, Schaden und Reifenverschleiss auf alle setzen": "Aplicar velocidad, manejo, aceleración, daños y desgaste de neumáticos a todos",
+    "Verbindung": "Conexión",
+    "Voll": "Llena",
+    "Wechselhaft": "Variable",
+    "Wetter wechselnd": "Clima cambiante",
+    "Zwischenstand": "Clasificación",
+    "alle": "todos",
+    "erzwungen": "forzado",
+    "gerade eben": "ahora mismo",
+    "noch": "restan",
+    "offene Räume": "salas abiertas",
+    "offener Raum": "sala abierta",
+    "ohne Limit": "sin límite",
+    "optional": "opcional",
+    "verbindet …": "conectando …",
+    "wechselnd": "cambiante",
+    "Öffentlich": "Pública",
+    "Öffentliche Räume erscheinen in der Raumliste; private Räume sind nur mit Raumcode erreichbar. Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.": "Las salas públicas aparecen en la lista de salas; las privadas solo son accesibles con el código de sala. La misma pista puntúa junta; una pista distinta se marca debajo. En la conducción virtual ves los coches de los demás en la misma pista con su nombre encima, sin colisiones.",
+    "Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.": "Sala pública creada. Visible en la lista de salas o accesible por código.",
+    "Über das Internet, auf jedem Gerät, echt und virtuell. Raumliste oder Raumcode, direkt oder über Server.": "Por internet, en cualquier dispositivo, real y virtual. Lista de salas o código, directa o por servidor.",
+    "über Server": "por servidor",
     "Echte Bahn des Hosts": "Pista real del anfitrión",
     "Gebaute Bahn des Hosts": "Pista construida del anfitrión",
     "Strecke des Hosts": "Pista del anfitrión",
@@ -35151,6 +35275,7 @@
     // Nach dem Umschalten zeichnen, nicht davor: der neue Tab ist erst danach .active.
     setTimeout(() => {
       konsoleZeichnen();
+      if (typeof imBrowserTakt === 'function') imBrowserTakt();   // v1.8.162: Server-Browser nur pollen, wenn offen
       // Auf dem Fahren-Schirm ist die Auswahl von Anfang an sichtbar: AUTO ohne Auto und
       // RENNEN STARTEN mit Auto.
       if (neu === 'fahren') {
@@ -35171,6 +35296,7 @@
     if (mpg && platz && mpg.parentNode !== platz) platz.appendChild(mpg);
     setTimeout(() => {
       konsoleZeichnen();
+      if (typeof imBrowserTakt === 'function') imBrowserTakt();   // v1.8.162: Server-Browser nur pollen, wenn offen
       menuNavEnsureContext();
       if (menuNavGezeigt) menuNavRender();
     }, 0);
@@ -76129,15 +76255,35 @@
   }
 
   // ---- WER FAEHRT MIT --------------------------------------------------------------------
-  function meisterMpAndere() {
+  // v1.8.162 BESTELLT: "Ausserdem soll der Host auch Meisterschaften starten koennen."
+  // Unterstuetzt jetzt sowohl WLAN-Mehrspieler (mp) als auch Internet-Mehrspieler (im, als Host).
+  function meisterWlanAndere() {
     try {
       if (typeof mp === 'undefined' || !mp.an || !mpLetzterStand) return [];
       return (mpLetzterStand.fahrer || []).filter((f) => f && f.id && f.id !== mp.id && mpAktiv(f));
     } catch (e) { return []; }
   }
+  function meisterImHost() {
+    try {
+      return typeof im !== 'undefined' && !!im && !!im.an && !!im.raum && typeof imIstHost === 'function' && imIstHost();
+    } catch (e) { return false; }
+  }
+  function meisterImAndere() {
+    try {
+      if (!meisterImHost()) return [];
+      return (im.raum.spieler || []).filter((p) => p && p.pid && p.pid !== im.pid && (typeof imAktiv !== 'function' || imAktiv(p)))
+        .map((p) => ({ id: p.pid, name: p.name || p.pid, _im: true, p }));
+    } catch (e) { return []; }
+  }
+  function meisterMpAndere() {
+    const w = meisterWlanAndere();
+    if (w.length) return w;
+    return meisterImAndere();
+  }
   function meisterLokalKey(c) { return 'c:' + c.id; }
   function meisterEigenKey() {
-    if (meisterMpAndere().length) return 'mp:' + mp.id;
+    if (meisterWlanAndere().length) return 'mp:' + mp.id;
+    if (meisterImHost() && im.pid) return 'im:' + im.pid;
     const p = garage.find((c) => c.role === 'player');
     return p ? 'c:' + String(p.device.id) : 'c:spieler';
   }
@@ -76161,32 +76307,67 @@
       const msGueltig = typeof rundeMinMs === 'function' ? ms.filter((x) => x >= rundeMinMs()) : ms;
       return { key, laps: ms.length, total, beste: msGueltig.length ? Math.min.apply(null, msGueltig) : Infinity, rolle: c.role };
     });
-    const andere = meisterMpAndere();
-    if (!andere.length) return { reihe: meisterKlassieren(lokal, quali), info, lokal };
-    const eigen = (mpLetzterStand.fahrer || []).find((f) => f.id === mp.id);
-    const fern = (mpLetzterStand.fahrer || []).filter((f) => f && f.id && (f.id === mp.id || mpAktiv(f))).map((f) => {
-      const key = 'mp:' + f.id;
-      info[key] = { name: f.name || f.id, farbe: null, rolle: f.id === mp.id ? 'player' : 'mp' };
-      // Neue Hosts melden Gesamtzeit und Strafe (v1.0.12); dann zaehlt beides wie lokal.
-      const total = Number.isFinite(f.summe) ? f.summe + (Number.isFinite(f.strafe) ? f.strafe : 0) : null;
-      return { key, laps: f.laps || 0, beste: Number.isFinite(f.beste) ? f.beste * 1000 : Infinity, total };
-    });
-    // Das eigene Auto: lokal gemessen, aber unter seinem Mehrspieler-Key (der Anker).
-    const p1 = lokal.find((x) => x.rolle === 'player');
-    const anker = 'mp:' + mp.id;
-    const rest = lokal.filter((x) => x !== p1);
-    if (p1) {
-      if (info[p1.key]) info[anker] = Object.assign({}, info[p1.key], { name: (eigen && eigen.name) || info[p1.key].name });
-      rest.push(Object.assign({}, p1, { key: anker }));
+    const wlanAndere = meisterWlanAndere();
+    if (wlanAndere.length) {
+      const eigen = (mpLetzterStand.fahrer || []).find((f) => f.id === mp.id);
+      const fern = (mpLetzterStand.fahrer || []).filter((f) => f && f.id && (f.id === mp.id || mpAktiv(f))).map((f) => {
+        const key = 'mp:' + f.id;
+        info[key] = { name: f.name || f.id, farbe: null, rolle: f.id === mp.id ? 'player' : 'mp' };
+        // Neue Hosts melden Gesamtzeit und Strafe (v1.0.12); dann zaehlt beides wie lokal.
+        const total = Number.isFinite(f.summe) ? f.summe + (Number.isFinite(f.strafe) ? f.strafe : 0) : null;
+        return { key, laps: f.laps || 0, beste: Number.isFinite(f.beste) ? f.beste * 1000 : Infinity, total };
+      });
+      // Das eigene Auto: lokal gemessen, aber unter seinem Mehrspieler-Key (der Anker).
+      const p1 = lokal.find((x) => x.rolle === 'player');
+      const anker = 'mp:' + mp.id;
+      const rest = lokal.filter((x) => x !== p1);
+      if (p1) {
+        if (info[p1.key]) info[anker] = Object.assign({}, info[p1.key], { name: (eigen && eigen.name) || info[p1.key].name });
+        rest.push(Object.assign({}, p1, { key: anker }));
+      }
+      // Kennt der Host von allen die Gesamtzeit, wird alles gemeinsam sortiert (mit Strafen);
+      // sonst nach Host-Reihenfolge mit dem eigenen Auto als Anker.
+      if (fern.every((x) => x.total !== null)) {
+        const alle = fern.filter((x) => x.key !== anker || !p1).concat(rest);
+        return { reihe: meisterKlassieren(alle, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+      }
+      fern.forEach((x) => { if (x.total === null) x.total = 0; });
+      return { reihe: meisterMischen(fern, rest, anker, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
     }
-    // Kennt der Host von allen die Gesamtzeit, wird alles gemeinsam sortiert (mit Strafen);
-    // sonst nach Host-Reihenfolge mit dem eigenen Auto als Anker.
-    if (fern.every((x) => x.total !== null)) {
-      const alle = fern.filter((x) => x.key !== anker || !p1).concat(rest);
-      return { reihe: meisterKlassieren(alle, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+    // v1.8.162: Internet-Mehrspieler (Host wertet alle aktiven Teilnehmer auf derselben Strecke wie im WLAN-MP).
+    const imAndere = meisterImAndere();
+    if (imAndere.length && im.raum) {
+      const nr = im.rennen ? im.rennen.nr : (im.raum.nr || 0);
+      const meinSk = typeof imStrecke === 'function' ? imStrecke().sk : '';
+      const eigen = (im.raum.spieler || []).find((p) => p && p.pid === im.pid);
+      const fern = (im.raum.spieler || []).filter((p) => {
+        if (!p || !p.pid) return false;
+        if (p.pid === im.pid) return true;
+        if (typeof imAktiv === 'function' && !imAktiv(p)) return false;
+        const sk = p.info && p.info.sk;
+        return !(meinSk && sk && sk !== meinSk);
+      }).map((p) => {
+        const s = (typeof imStandVon === 'function' ? imStandVon(p, nr) : p.s) || {};
+        const key = 'im:' + p.pid;
+        info[key] = { name: p.name || p.pid, farbe: null, rolle: p.pid === im.pid ? 'player' : 'mp' };
+        const total = Number.isFinite(s.z) ? s.z : null;
+        return { key, laps: s.n || 0, beste: Number.isFinite(s.b) && s.b > 0 ? s.b : Infinity, total };
+      });
+      const p1 = lokal.find((x) => x.rolle === 'player');
+      const anker = 'im:' + im.pid;
+      const rest = lokal.filter((x) => x !== p1);
+      if (p1) {
+        if (info[p1.key]) info[anker] = Object.assign({}, info[p1.key], { name: (eigen && eigen.name) || info[p1.key].name });
+        rest.push(Object.assign({}, p1, { key: anker }));
+      }
+      if (fern.every((x) => x.total !== null)) {
+        const alle = fern.filter((x) => x.key !== anker || !p1).concat(rest);
+        return { reihe: meisterKlassieren(alle, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+      }
+      fern.forEach((x) => { if (x.total === null) x.total = 0; });
+      return { reihe: meisterMischen(fern, rest, anker, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
     }
-    fern.forEach((x) => { if (x.total === null) x.total = 0; });
-    return { reihe: meisterMischen(fern, rest, anker, quali).filter((k, i, a) => a.indexOf(k) === i), info, lokal };
+    return { reihe: meisterKlassieren(lokal, quali), info, lokal };
   }
 
   // ---- ERFOLGSBALLAST (v1.4.33, WIP) -------------------------------------------------------
@@ -76247,6 +76428,10 @@
       const m = karte['mp:' + mp.id];
       if (m > 0) return m;
     }
+    if (car.role === 'player' && typeof im !== 'undefined' && im && im.an && im.pid) {
+      const m = karte['im:' + im.pid];
+      if (m > 0) return m;
+    }
     return 0;
   }
   // Welche Karte gilt beim Rennstart: das laufende eigene Event, sonst die des Meisterschaftsleiters aus dem
@@ -76286,6 +76471,12 @@
       ballastGesetzt.push({ car: c, motor });
       if (c.role === 'player') eigen = kg;
     });
+    // v1.8.162: virtuell ohne BLE-Auto in der Garage greift der Ballast direkt auf physEngine.
+    if (karte && !eigen && typeof physEngine !== 'undefined' && physEngine) {
+      const kg = (typeof im !== 'undefined' && im && im.an && im.pid && karte['im:' + im.pid])
+        || (typeof mp !== 'undefined' && mp && mp.an && mp.id && karte['mp:' + mp.id]) || 0;
+      if (kg > 0) { physEngine.state.ballastFaktor = ballastFaktoren(kg).masse; eigen = kg; }
+    }
     meisterBallastCockpit(eigen);
   }
   // Aus startRaceCountdown (70-race.js): bei JEDEM Rennstart, ausserhalb der Meisterschaft also immer 0.
@@ -76360,7 +76551,13 @@
     const lauf = meister.lauf;
     const autos = garage.filter((c) => c.device && c.role !== 'safetycar' && c.role !== 'reinig' && c.role !== 'challenger' && c.role !== 'none');
     const id = (c) => String(c.device.id);
-    const keyVon = (c) => (meisterMpAndere().length && c.role === 'player') ? 'mp:' + mp.id : 'c:' + id(c);
+    const keyVon = (c) => {
+      if (c.role === 'player') {
+        if (meisterWlanAndere().length) return 'mp:' + mp.id;
+        if (meisterImHost() && im.pid) return 'im:' + im.pid;
+      }
+      return 'c:' + id(c);
+    };
     const a = meisterAufstAufgeloest(i);
     const nachListe = (liste) => {
       const pos = (c) => { const k = liste.indexOf(keyVon(c)); return k < 0 ? 999 : k; };
@@ -76417,27 +76614,38 @@
     if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
     return true;
   }
-  // Die Strecke des Events: Rueckgabe { code, bahn } fuer den Mehrspieler-Plan.
+  // Die Strecke des Events: Rueckgabe { code, bahn, st } fuer den Mehrspieler-Plan (echt und virtuell).
   function meisterStreckeAnwenden(ev) {
     const lauf = meister.lauf;
-    if (ev.strecke === 'frei') { meisterBahn(false); return { code: '', bahn: false }; }
+    const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    if (ev.strecke === 'frei') {
+      if (!virt) meisterBahn(false);
+      return { code: '', bahn: false, st: virt && typeof imMenueStrecke === 'function' ? imMenueStrecke() : null };
+    }
     if (ev.strecke === 'aktuell') {
-      if (lauf && lauf.aktuellCode) meisterStreckeCodeSetzen(lauf.aktuellCode);
-      meisterBahn(lauf ? lauf.bahnVorher !== false : true);
+      if (!virt) {
+        if (lauf && lauf.aktuellCode) meisterStreckeCodeSetzen(lauf.aktuellCode);
+        meisterBahn(lauf ? lauf.bahnVorher !== false : true);
+      }
+      const code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : '';
+      return { code, bahn: !!($('setting-ontrack') || {}).checked, st: typeof imMenueStrecke === 'function' ? imMenueStrecke() : null };
     } else if (meisterGespeicherte().indexOf(ev.strecke) >= 0) {
       trackLaden(ev.strecke);
-      meisterBahn(true);
+      if (!virt) meisterBahn(true);
+      const code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : '';
+      const st = code ? { m: virt ? 'v' : 'r', f: '', g: 0, c: String(code).slice(0, 600), n: String(ev.strecke).slice(0, 32) } : null;
+      return { code, bahn: true, st };
     } else {
       msMeldung(t('Strecke nicht mehr gespeichert, es gilt die aktuelle'));
     }
     const code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : '';
-    return { code, bahn: !!($('setting-ontrack') || {}).checked };
+    return { code, bahn: !!($('setting-ontrack') || {}).checked, st: typeof imMenueStrecke === 'function' ? imMenueStrecke() : null };
   }
   function meisterLaufNeu() {
     let code = '';
     try { code = currentTrackTiles && currentTrackTiles.length > 1 ? trackToCode(currentTrackTiles, trackRotationDeg) : ''; } catch (e) { code = ''; }
     return { id: Date.now(), idx: 0, fahrer: {}, quali: [], letztes: [], fertig: false, laeuft: null,
-             aktuellCode: code, bahnVorher: !!($('setting-ontrack') || {}).checked, mp: meisterMpAndere().length > 0 };
+             aktuellCode: code, bahnVorher: !!($('setting-ontrack') || {}).checked, mp: meisterMpAndere().length > 0 || meisterImHost() };
   }
   let meisterStreckeMp = null;
   function meisterEventStarten() {
@@ -76474,9 +76682,14 @@
     meisterIntroZeigen(lauf.idx);
     meisterAnsagen('intro', { nr: lauf.idx + 1, von: meister.plan.events.length, ev,
       ballast: !!(lauf.ballast && Object.keys(lauf.ballast.kg || {}).length) });
-    if (meisterMpAndere().length && typeof mpRennenFuerAlle === 'function') {
+    if (meisterWlanAndere().length && typeof mpRennenFuerAlle === 'function') {
       showTab('race');
       mpRennenFuerAlle();
+    } else if (meisterImHost() && typeof imStartFuerAlle === 'function') {
+      // v1.8.162 BESTELLT: "Ausserdem soll der Host auch Meisterschaften starten koennen."
+      // Startet das Event im Internet-Multiplayer-Raum fuer alle (echt und virtuell).
+      if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;
+      imStartFuerAlle();
     } else {
       // v1.7.8 BESTELLT: "Fuer beide (Meisterschaft, Karriere) bitte je 3 NPCs festlegen" - virtuell fahren drei NPCs mit.
       if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) vfNpcFest = 3;
@@ -76505,14 +76718,15 @@
       return true;
     }
     msMeldung(t('Wertung, sobald alle im Ziel sind …'));
-    const bis = Date.now() + 95000, ab = Date.now() + (meisterMpAndere().length ? 3500 : 0);
+    const bis = Date.now() + 95000, ab = Date.now() + ((meisterMpAndere().length || meisterImHost()) ? 3500 : 0);
     if (meisterWarten) clearInterval(meisterWarten);
     meisterWarten = setInterval(() => {
       // v1.7.116: hat inzwischen ein neues Rennen begonnen, sofort werten (sonst zaehlt die Messung vom naechsten Rennen).
       if (raceState !== 'finished') { clearInterval(meisterWarten); meisterWarten = null; meisterWerten(); return; }
       const rollt = garage.some((c) => c.role === 'ghost' && c.ghost && c.ghost.auslauf);
       if ((rollt || Date.now() < ab) && Date.now() < bis) {
-        if (meisterMpAndere().length && typeof mpHolen === 'function') mpHolen(true);
+        if (meisterWlanAndere().length && typeof mpHolen === 'function') mpHolen(true);
+        else if (meisterImHost() && typeof imTakt === 'function') imTakt();
         return;
       }
       clearInterval(meisterWarten); meisterWarten = null;
@@ -76544,8 +76758,14 @@
       let flKey = null, fl = Infinity;
       const besteVon = {};
       m.lokal.forEach((x) => { besteVon[x.key] = x.beste; });
-      if (meisterMpAndere().length) {
+      if (meisterWlanAndere().length) {
         (mpLetzterStand.fahrer || []).forEach((f) => { if (Number.isFinite(f.beste)) besteVon['mp:' + f.id] = f.beste * 1000; });
+      } else if (meisterImAndere().length && im.raum) {
+        const nr = im.rennen ? im.rennen.nr : (im.raum.nr || 0);
+        (im.raum.spieler || []).forEach((p) => {
+          const s = typeof imStandVon === 'function' ? imStandVon(p, nr) : p.s;
+          if (s && Number.isFinite(s.b) && s.b > 0) besteVon['im:' + p.pid] = s.b;
+        });
       }
       m.reihe.forEach((k) => { if (besteVon[k] < fl) { fl = besteVon[k]; flKey = k; } });
       ergebnis = meisterPunkteVergeben(m.reihe, meisterGlobalWert('punkte'), flKey, meisterGlobalWert('fl') === 'ja');
@@ -76565,7 +76785,15 @@
     lauf.idx = idx + 1;
     lauf.fertig = lauf.idx >= meister.plan.events.length;
     meisterSpeichern();
-    if (lauf.fertig && meisterMpAndere().length) meisterMpEndstandSenden();
+    if (lauf.fertig && meisterWlanAndere().length) meisterMpEndstandSenden();
+    if (meisterImHost() && typeof imMeisterStandSenden === 'function') {
+      imMeisterStandSenden({
+        id: lauf.id, fertig: !!lauf.fertig, nr: Math.min(lauf.idx, meister.plan.events.length),
+        von: meister.plan.events.length,
+        titel: lauf.fertig ? t('Endstand') : (t('Zwischenstand') + ' · ' + lauf.idx + '/' + meister.plan.events.length),
+        stand: meisterStandKurz(lauf)
+      });
+    }
     // v1.3.129: Ansage am Event-Ende - welches Event es war und was als Naechstes kommt,
     // bzw. ganz am Ende, dass die Meisterschaft vorbei ist und wer gesamt gewonnen hat.
     // Gesprochen wird Deutsch oder Englisch (Spanisch nutzt die englische Stimme), darum
@@ -150344,7 +150572,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function stImZurueck(m) {
     if (im.timer) { clearTimeout(im.timer); }
     if (im.posTimer) { clearInterval(im.posTimer); }
-    Object.assign(im, m.im, { timer: null, posTimer: null });
+    if (im.planTimer) { clearTimeout(im.planTimer); }
+    imP2pAufraeumen();
+    imP2p.hostPid = ''; imP2p.aktiv = true; imP2p.rtcCtor = null;
+    if (imBrowser.timer) { clearInterval(imBrowser.timer); imBrowser.timer = null; }
+    imBrowser.raeume = []; imBrowser.fehler = '';
+    Object.assign(im, m.im, { timer: null, posTimer: null, planTimer: null });
     Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
     if (im.an) imTaktPlanen(1000);
     imPosTakt();
@@ -150585,7 +150818,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imVorbereiten(() => weiter++);
       if (fragen.length !== 1 || weiter) f.push('erste Frage ' + fragen.length + '/' + weiter);
       else {
-        if (fragen[0].text.indexOf(t('Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.')) < 0) f.push('Text ohne IP-Satz');
+        if (fragen[0].text.indexOf(t('Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.')) < 0) f.push('Text ohne IP-Satz');
         if (!fragen[0].eingabe) f.push('ohne Namensfeld');
         kFrageWert = '';
         fragen[0].knoepfe[0][1]();                       // ohne Namen: nichts
@@ -151524,6 +151757,271 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { imStartLaedt(false); stIm155Zurueck(m2); stImZurueck(m); if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host: Kachel mit Raumcode, Symbol an Knopf und Kachel, ein Aufruf trotz drei Druecken, nach Fehler aus mit Meldung; Gast ohne Kachel' };
+  });
+
+  // ============================== Internet Multiplayer v1.8.162 (WebRTC-Stern, Server-Browser, Raumueberblick, Meisterschaft) ==============================
+  stAdd('Online v1.8.162: WebRTC-Signalisierung (imSigEncode/imSigDecode, Offer/Answer/ICE/Bye, Grenzen)', () => {
+    const f = [];
+    const off = imSigEncode('offer', 3, 'v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n');
+    const decOff = imSigDecode(JSON.stringify(off));
+    if (!off || !decOff || decOff.t !== 'offer' || decOff.gen !== 3 || decOff.sdp.indexOf('webrtc-datachannel') < 0) f.push('Offer kaputt');
+    const ans = imSigEncode('answer', 3, { sdp: 'v=0\r\ns=-\r\n' });
+    const decAns = imSigDecode(ans);
+    if (!ans || !decAns || decAns.t !== 'answer' || decAns.sdp !== 'v=0\r\ns=-\r\n') f.push('Answer kaputt');
+    const ice1 = imSigEncode('ice', 4, { candidate: 'candidate:1 1 udp 2122260223 192.0.2.1 54400 typ host', sdpMid: '0', sdpMLineIndex: 0 });
+    const decIce1 = imSigDecode(ice1);
+    if (!decIce1 || decIce1.t !== 'ice' || decIce1.cs.length !== 1 || decIce1.cs[0].sdpMLineIndex !== 0) f.push('ICE einzeln kaputt');
+    const iceBatch = imSigEncode('ice', 4, [{ candidate: 'candidate:a' }, { candidate: 'candidate:b' }]);
+    const decBatch = imSigDecode(iceBatch);
+    if (!decBatch || decBatch.cs.length !== 2) f.push('ICE-Paket kaputt');
+    const bye = imSigDecode(imSigEncode('bye', 7));
+    if (!bye || bye.t !== 'bye' || bye.gen !== 7) f.push('Bye kaputt');
+    if (imSigEncode('unbekannt', 1, 'x') !== null) f.push('unbekannter Typ durchgelassen');
+    if (imSigEncode('offer', 1, 'x'.repeat(3000)) !== null) f.push('zu langes SDP durchgelassen');
+    if (imSigDecode('{kaputt') !== null || imSigDecode({ t: 'offer', sdp: '' }) !== null) f.push('kaputte Eingabe nicht abgelehnt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Offer/Answer/ICE-Paket/Bye kodiert/dekodiert, Grenzen geprueft' };
+  });
+
+  stAdd('Online v1.8.162: Stern-Weiterleitung (Host leitet Gast A an Gast B weiter, nie zurueck an A, ueberspringt geschlossene)', () => {
+    const f = [];
+    const gesendet = [];
+    const peers = {
+      gastA: { pos: { readyState: 'open', bufferedAmount: 0 } },
+      gastB: { pos: { readyState: 'open', bufferedAmount: 0 } },
+      gastC: { pos: { readyState: 'closed', bufferedAmount: 0 } },
+      gastD: { pos: { readyState: 'open', bufferedAmount: 50000 } },
+    };
+    const sample = imSampleEncode({ t: 10000, v: 0.42, q: 1.5, rate: 0.05, lenk: 0.2, br: true, li: true, fl: false });
+    const n = imP2pRelaySample('gastA', sample, peers, (ch, payload, pid) => gesendet.push({ pid, payload }));
+    if (n !== 1) f.push('Anzahl weitergeleitet ' + n + ' statt 1');
+    if (gesendet.some((x) => x.pid === 'gastA')) f.push('Echo an Sender gastA');
+    if (gesendet.some((x) => x.pid === 'gastC' || x.pid === 'gastD')) f.push('geschlossenen/vollen Kanal beschickt');
+    if (!gesendet.length || gesendet[0].pid !== 'gastB') f.push('gastB nicht erreicht');
+    else {
+      const p = JSON.parse(gesendet[0].payload);
+      const d = imSampleDecode(p[1]);
+      if (p[0] !== 'gastA' || !d || !d.br || Math.abs(d.v - 0.42) > 0.001) f.push('Nutzlast beschaedigt');
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'A -> B weitergeleitet, kein Echo an A, zu/voll uebersprungen' };
+  });
+
+  stAdd('Online v1.8.162: Rueckfall nach Zeitgrenze, Status direkt/ueber Server und Hostwechsel', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      const pConn = { state: 'connecting', seit: 1000, pos: { readyState: 'connecting' } };
+      if (imP2pFallbackFaellig(pConn, 5000, 8000)) f.push('zu frueh Rueckfall bei 4 s');
+      if (!imP2pFallbackFaellig(pConn, 9000, 8000)) f.push('kein Rueckfall nach 8 s');
+      if (imP2pFallbackFaellig({ state: 'open', seit: 1000, pos: { readyState: 'open' } }, 20000, 8000)) f.push('offener Peer faellt zurueck');
+      if (imP2pFallbackFaellig({ state: 'fallback', seit: 1000 }, 20000, 8000)) f.push('doppelter Rueckfall');
+      // Status-Texte pro Spieler + Hostwechsel.
+      imP2p.aktiv = true; imP2p.rtcCtor = null;
+      const A = { pid: 'a', name: 'HostA', info: { m: 'v' }, alter: 0 };
+      const B = { pid: 'b', name: 'GastB', info: { m: 'v' }, alter: 0 };
+      const C = { pid: 'c', name: 'GastC', info: { m: 'v' }, alter: 0 };
+      const raum = stImRaum([A, B, C], { host: 'a' });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum, host: 'a' });
+      imP2p.hostPid = 'a';
+      imP2p.peers = { b: { pid: 'b', state: 'open', rtt: 22 }, c: { pid: 'c', state: 'fallback', rtt: null } };
+      const sb = imP2pPeerStatus('b', raum), sc = imP2pPeerStatus('c', raum), sa = imP2pPeerStatus('a', raum);
+      if (sb.code !== 'direct' || sb.text !== t('direkt')) f.push('Host sieht B nicht direkt: ' + JSON.stringify(sb));
+      if (sc.code !== 'relay' || sc.text !== t('über Server')) f.push('Host sieht C nicht ueber Server: ' + JSON.stringify(sc));
+      if (sa.code !== 'host' || sa.text.indexOf('1 ' + t('direkt')) < 0) f.push('Host-Anzeige: ' + JSON.stringify(sa));
+      // Hostwechsel: neuer Host b erhoeht Generation und raeumt alte Peers ab.
+      const genVor = imP2p.gen;
+      const raum2 = stImRaum([B, C], { host: 'b' });
+      im.pid = 'c'; im.raum = raum2;
+      imP2p.rtcCtor = function FakePC() { this.createDataChannel = () => ({ label: 'pos', close() {} }); this.createOffer = () => new Promise(() => {}); this.close = () => {}; };
+      imP2pSync(raum2);
+      if (imP2p.gen !== genVor + 1 || imP2p.hostPid !== 'b' || !imP2p.peers.b) f.push('Hostwechsel nicht neu verbunden: gen=' + imP2p.gen + ' host=' + imP2p.hostPid);
+      if (imP2p.peers.a) f.push('alter Host-Peer nicht abgeraeumt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '8 s Rueckfall, direkt/ueber Server je Spieler, Hostwechsel erneuert Peers' };
+  });
+
+  stAdd('Online v1.8.162: Server-Browser (Lobby, Rennfortschritt Runden/Zeit, Beendet, Alter, nur offen aktiv)', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      const T = 1700000000000;
+      const rLobby = { code: 'AB234', rname: 'Freitag', host: 'Anna', track: 'Törnerschleife 2.0', n: 2, max: 8, m: 'v', phase: 'lobby', modus: 'laps', limit: 10, lap: 0, startAt: 0, alterS: 25 };
+      const rLaps = { code: 'CD567', rname: '', host: 'Ben', track: 'Hockenheim', n: 4, max: 8, m: 'v', phase: 'rennen', modus: 'laps', limit: 10, lap: 2, startAt: T - 30000, alterS: 240 };
+      const rTime = { code: 'EF892', rname: 'Langstrecke', host: 'Cara', track: 'Zolder', n: 8, max: 8, m: 'r', phase: 'rennen', modus: 'endurance', limit: 5, lap: 1, startAt: T - 135000, alterS: 900 };
+      const rDone = { code: 'GH345', rname: '', host: 'Dan', track: 'Oval', n: 3, max: 8, m: 'r', phase: 'fertig', modus: 'laps', limit: 5, lap: 5, startAt: T - 400000, alterS: 4200 };
+      if (imBrowserStatusText(rLobby, T) !== t('Lobby')) f.push('Lobby: ' + imBrowserStatusText(rLobby, T));
+      const sLaps = imBrowserStatusText(rLaps, T);
+      if (sLaps.indexOf('3/10') < 0) f.push('Rundenfortschritt: ' + sLaps);
+      const sTime = imBrowserStatusText(rTime, T);
+      if (sTime.indexOf('2:45') < 0) f.push('Restzeit: ' + sTime);
+      if (imBrowserStatusText(rDone, T) !== t('Beendet')) f.push('Beendet: ' + imBrowserStatusText(rDone, T));
+      if (imBrowserAlterText(25) !== t('gerade eben') || imBrowserAlterText(240).indexOf('4') < 0 || imBrowserAlterText(4200).indexOf('1') < 0) f.push('Alter-Texte');
+      imBrowserZeichnen([rLobby, rLaps, rTime, rDone], T);
+      const tb = $('im-liste');
+      const zeilen = tb ? tb.querySelectorAll('tr') : [];
+      if (zeilen.length !== 4) f.push('Zeilen ' + zeilen.length);
+      const btns = tb ? [...tb.querySelectorAll('.im-join-btn')] : [];
+      if (btns.length !== 4 || btns[0].disabled || !btns[2].disabled) f.push('Beitreten-Knoepfe/Voll');
+      if (tb && tb.textContent.indexOf('Freitag (Anna)') < 0) f.push('Raumname fehlt');
+      // Im Raum oder auf anderem Reiter: Browser-Poller aus.
+      im.an = true;
+      imBrowserTakt();
+      if (imBrowser.timer) f.push('Poller laeuft im Raum');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lobby, Runde 3/10, Restzeit 2:45, Beendet, Voll gesperrt, Poller im Raum aus' };
+  });
+
+  stAdd('Online v1.8.162: Apps Script Raum (Signalisierung, Raumliste oeffentlich vs privat, Fortschritt, Abwaertskompatibilitaet)', async () => {
+    let txt = '';
+    try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+    const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+    if (!txt || a < 0 || b < a) return { skip: true, mass: 'Skript nicht abrufbar' };
+    const f = [];
+    const block = txt.slice(a, b);
+    if (/SpreadsheetApp|getActiveSpreadsheet|appendRow/.test(block)) f.push('Block schreibt ins Sheet');
+    let T = 1.75e12;
+    const store = {};
+    const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                    put: (k, v, ttl) => { if (ttl > 21600) throw new Error('TTL'); store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                    remove: (k) => { delete store[k]; },
+                    getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+    const raumPost = new Function('CacheService', 'LockService', 'Date', block + '\nreturn raumPost;')(
+      { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+    const P = (d) => { T += 600; return raumPost(Object.assign({ art: 'raum' }, d)); };
+    // Oeffentlicher und privater Raum (und alte App ohne pub-Feld -> Standard oeffentlich).
+    const pub = P({ a: 'neu', k: 'k1', name: 'HostPub', rname: 'Abendrennen', pub: true, info: { m: 'v', sn: 'Hockenheim' }, plan: { modus: 'laps', limit: 8, x: JSON.stringify({ st: { m: 'v', f: 'hockenheim', n: 'Hockenheim' } }) } });
+    const priv = P({ a: 'neu', k: 'k2', name: 'HostPriv', pub: false, info: { m: 'r' }, plan: { modus: 'laps', limit: 5 } });
+    const alt = P({ a: 'neu', k: 'k3', name: 'AltApp', info: { m: 'r' }, plan: { modus: 'laps', limit: 3 } });
+    const liste1 = P({ a: 'liste', k: 'l1' });
+    if (!liste1.ok || !Array.isArray(liste1.raeume)) f.push('liste fehlgeschlagen');
+    else {
+      const codes = liste1.raeume.map((r) => r.code);
+      if (codes.indexOf(pub.code) < 0 || codes.indexOf(alt.code) < 0) f.push('oeffentlicher/alter Raum fehlt in liste');
+      if (codes.indexOf(priv.code) >= 0) f.push('privater Raum in liste sichtbar');
+      const ep = liste1.raeume.find((r) => r.code === pub.code);
+      if (!ep || ep.rname !== 'Abendrennen' || ep.track !== 'Hockenheim' || ep.phase !== 'lobby') f.push('Metadaten ' + JSON.stringify(ep));
+    }
+    // Gast tritt bei, Signalisierung Offer -> Host (per sig_poll), Answer -> Gast (per zug mit sig:1).
+    const gast = P({ a: 'bei', k: 'k4', code: pub.code, name: 'Gast1', info: { m: 'v' } });
+    const s1 = P({ a: 'sig_send', code: pub.code, pid: gast.pid, tok: gast.tok, to: pub.pid, msg: { t: 'offer', gen: 1, sdp: 'v=0\r\noffer' } });
+    if (!s1.ok) f.push('sig_send offer ' + s1.fehler);
+    const p1 = P({ a: 'sig_poll', code: pub.code, pid: pub.pid, tok: pub.tok });
+    if (!p1.ok || !p1.sig || p1.sig.length !== 1 || p1.sig[0].from !== gast.pid || p1.sig[0].msg.t !== 'offer') f.push('sig_poll ' + JSON.stringify(p1));
+    const p1Leer = P({ a: 'sig_poll', code: pub.code, pid: pub.pid, tok: pub.tok });
+    if (p1Leer.sig && p1Leer.sig.length) f.push('sig_poll nicht geleert');
+    const s2 = P({ a: 'sig_send', code: pub.code, pid: pub.pid, tok: pub.tok, to: gast.pid, msg: { t: 'answer', gen: 1, sdp: 'v=0\r\nanswer' } });
+    if (!s2.ok) f.push('sig_send answer ' + s2.fehler);
+    const zSig = P({ a: 'zug', code: pub.code, pid: gast.pid, tok: gast.tok, sig: 1 });
+    if (!zSig.ok || !zSig.sig || zSig.sig.length !== 1 || zSig.sig[0].msg.t !== 'answer') f.push('zug.sig ' + JSON.stringify(zSig.sig));
+    // Rennen starten -> Fortschritt im Server-Browser (Runde 3, danach fertig).
+    const st = P({ a: 'start', code: pub.code, pid: pub.pid, tok: pub.tok });
+    if (!st.ok) f.push('start');
+    T += 6000;
+    P({ a: 'zug', code: pub.code, pid: pub.pid, tok: pub.tok, s: { r: String(st.raum.nr), n: 3, z: 30000, f: 0, p: [[T, 0.2, 0]] } });
+    const liste2 = P({ a: 'liste', k: 'l2' });
+    const ep2 = (liste2.raeume || []).find((r) => r.code === pub.code);
+    if (!ep2 || ep2.phase !== 'rennen' || ep2.lap !== 3) f.push('Fortschritt in liste ' + JSON.stringify(ep2));
+    // Beide fertig + 6 s weiter -> phase 'fertig'.
+    P({ a: 'zug', code: pub.code, pid: gast.pid, tok: gast.tok, s: { r: String(st.raum.nr), n: 8, z: 80000, f: 1 } });
+    T += 6000;
+    P({ a: 'zug', code: pub.code, pid: pub.pid, tok: pub.tok, s: { r: String(st.raum.nr), n: 8, z: 79000, f: 1 } });
+    const liste3 = P({ a: 'liste', k: 'l3' });
+    const ep3 = (liste3.raeume || []).find((r) => r.code === pub.code);
+    if (!ep3 || ep3.phase !== 'fertig') f.push('fertig in liste ' + JSON.stringify(ep3));
+    if (Object.keys(store).some((k) => k.indexOf('im_') !== 0)) f.push('Schluessel ausserhalb im_');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'liste oeffentlich/privat, sig_send/sig_poll/zug.sig, Fortschritt + fertig, abwaertskompatibel' };
+  });
+
+  stAdd('Online v1.8.162: Zustimmungstext ehrlich zur IP-Adresse (technisch bei direkter Verbindung, nie angezeigt, Google wie Online-Zeiten)', () => {
+    const f = [];
+    const txt = imZustimmungText();
+    if (txt.indexOf('WebRTC') < 0) f.push('WebRTC nicht genannt');
+    if (txt.indexOf('IP-Adresse') < 0 || txt.indexOf('nie angezeigt') < 0) f.push('IP-Hinweis unvollstaendig');
+    if (txt.indexOf('Google') < 0) f.push('Google-Hinweis fehlt');
+    const erkl = $('im-erkl') ? $('im-erkl').textContent : '';
+    if (erkl.indexOf('IP-Adresse') < 0 || erkl.indexOf('nie angezeigt') < 0) f.push('Erklaerung ohne ehrlichen IP-Hinweis');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zustimmung und Erklaerung nennen WebRTC, technische IP (nie angezeigt) und Google' };
+  });
+
+  stAdd('Online v1.8.162: Raumueberblick (Strecke, Fahrzeugeinstellungen, Rennueberblick) und Internet-Kachel zuerst im Mehrspieler-Menue', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      // Menue-Reihenfolge: Internet Multiplayer ist die ERSTE Kachel.
+      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      if (kacheln.length !== 3) f.push('nicht 3 Kacheln');
+      else if (kacheln[0].dataset.sub !== 'mp-inet') f.push('erste Kachel ist ' + kacheln[0].dataset.sub + ' statt mp-inet');
+      // Raumueberblick pruefen.
+      const plan = {
+        modus: 'laps', limit: 12, wx: 'rain', wxChange: true, fliegend: true, pit: 2, tank: 50, autoGelb: 'alle', preset: 'propacejka',
+        x: JSON.stringify({ st: { m: 'v', f: 'indeq', g: 1, c: '', n: 'Törnerschleife 2.0' }, fz: { m: 'v', fg: 'schnell', zw: 1, sch: 1, spr: 1, rei: 1 } }),
+      };
+      const A = { pid: 'a', name: 'Host', info: { m: 'v', a: 'v5r' }, alter: 0 };
+      const raum = stImRaum([A], { host: 'a', plan, pub: true });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum, host: 'a' });
+      imZeichnen();
+      const sSt = $('im-ov-strecke') ? $('im-ov-strecke').textContent : '';
+      const sAu = $('im-ov-auto') ? $('im-ov-auto').textContent : '';
+      const sRe = $('im-ov-rennen') ? $('im-ov-rennen').textContent : '';
+      if (sSt.indexOf('Törnerschleife') < 0 || sSt.indexOf(t('Gegenrichtung')) < 0 || sSt.indexOf(t('Virtuell')) < 0) f.push('Strecke: ' + sSt);
+      if (sAu.indexOf('Pacejka') < 0 || sAu.indexOf(t('erzwungen')) < 0 || sAu.indexOf(t('Boxenstopps') + ': 2') < 0 || sAu.indexOf(t('Regen')) < 0 || sAu.indexOf(t('Auto-Gelb')) < 0) f.push('Auto: ' + sAu);
+      if (sRe.indexOf('12') < 0 || sRe.indexOf(t('Runden')) < 0 || sRe.indexOf(t('Fliegender Start')) < 0) f.push('Rennen: ' + sRe);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'mp-inet erste Kachel; Raumueberblick zeigt Strecke, Fahrzeugeinstellungen und Rennueberblick' };
+  });
+
+  stAdd('Online v1.8.162: Meisterschaft im Internet Multiplayer (Host startet, Gast uebernimmt Plan/Preset/Stand, Wertung mit Gaesten)', () => {
+    const f = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    const msVor = JSON.stringify(meister), mpVor = mp.an, postVor = imPost;
+    const presetVor = typeof window.__presetActive === 'function' ? window.__presetActive() : null;
+    try {
+      mp.an = false;
+      const A = { pid: 'a', name: 'HostM', info: { m: 'v', sk: 'frei:indeq', c: 'frei:indeq' }, alter: 0, s: { r: '1', n: 3, z: 45000, b: 14800, f: 1 } };
+      const B = { pid: 'b', name: 'GastM', info: { m: 'v', sk: 'frei:indeq', c: 'frei:indeq' }, alter: 0, s: { r: '1', n: 3, z: 42000, b: 13900, f: 1 } };
+      const raum = stImRaum([A, B], { host: 'a', nr: 1 });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum, host: 'a', rennen: { nr: 1, at: Date.now() + 10000, lokal: Date.now() + 10000, pt: 'v', gestartet: true } });
+      if (!meisterImHost()) f.push('meisterImHost false');
+      const andere = meisterMpAndere();
+      if (andere.length !== 1 || andere[0].id !== 'b' || !andere[0]._im) f.push('meisterMpAndere ' + JSON.stringify(andere));
+      if (meisterEigenKey() !== 'im:a') f.push('meisterEigenKey ' + meisterEigenKey());
+      // Meisterschafts-Event planen und in imPlanBauen pruefen.
+      meister.plan = meisterPlanVorgabe();
+      meister.plan.global.fahrgefuehl = 'pro';
+      meister.lauf = meisterLaufNeu();
+      meister.lauf.laeuft = { idx: 1, modus: 'laps', seit: Date.now() };
+      meister.lauf.ballast = { idx: 1, kg: { 'im:b': 30 } };
+      const plan = imPlanBauen();
+      const ausgepackt = imPlanAuspacken(plan);
+      if (plan.preset !== 'pro') f.push('Meisterschafts-Preset fehlt: ' + plan.preset);
+      if (!ausgepackt.meister || ausgepackt.meister.nr !== 2 || !ausgepackt.meister.ballast || ausgepackt.meister.ballast['im:b'] !== 30) f.push('plan.meister kaputt: ' + JSON.stringify(ausgepackt.meister));
+      // Wertung: GastM (42 s) vor HostM (45 s) + GastM schnellste Runde.
+      const ev = meister.plan.events[1];
+      const feld = meisterFeldMessen(ev);
+      if (feld.reihe.indexOf('im:b') < 0 || (feld.reihe.indexOf('im:a') >= 0 && feld.reihe.indexOf('im:b') > feld.reihe.indexOf('im:a'))) f.push('Feld-Reihenfolge ' + JSON.stringify(feld.reihe));
+      // Gast-Sicht: Gast uebernimmt Meisterschaftsstand und Ballast.
+      im.pid = 'b';
+      const raumGast = stImRaum([A, B], { host: 'a', plan });
+      imMeisterAusRaum(raumGast);
+      imMeisterZeichnen();
+      if (!im.meisterStand || im.meisterStand.nr !== 2) f.push('Gast ohne meisterStand');
+      if ($('im-meister').hidden || $('im-meister').textContent.indexOf(t('Meisterschaft')) < 0) f.push('Meisterschafts-Box versteckt');
+      if (meisterBallastKgVon(ausgepackt.meister.ballast, { device: { id: 'x' }, role: 'player' }) !== 30) f.push('Gast-Ballast fehlt');
+      // Host-Knopf im Raum nur fuer Host sichtbar.
+      im.pid = 'a'; im.raum = raum; imZeichnen();
+      if ($('im-meister-knopf').hidden) f.push('Host ohne Meisterschafts-Knopf');
+      im.pid = 'b'; imZeichnen();
+      if (!$('im-meister-knopf').hidden) f.push('Gast sieht Meisterschafts-Knopf');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      imPost = postVor; mp.an = mpVor;
+      meister = JSON.parse(msVor);
+      if (presetVor && typeof applyPreset === 'function') { try { applyPreset(presetVor); } catch (e) { /* egal */ } }
+      stIm155Zurueck(m2); stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host erkennt Gaeste, Plan traegt Event/Preset/Ballast, Wertung zaehlt Gaeste, Gast zeigt Stand und uebernimmt Ballast' };
   });
 
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
@@ -153507,10 +154005,22 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const IM_KORR_TAU_S = 0.35;        // Zeitkonstante der Korrektur zur hochgerechneten Lage
   const IM_LENK_MAX = 0.6;           // rad: Lenkwinkel in der Probe (6 Bit, -31..31)
   const IM_START_MAX_MS = 30000;     // so lange hoechstens das Ladesymbol auf "Rennen fuer alle starten"
+  // v1.8.162: WebRTC-Stern (Host = Hub, Gaeste verbinden sich zum Host) + Server-Browser.
+  const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  const IM_RTC_TIMEOUT_MS = 8000;    // nach 8 s ohne offene Verbindung -> automatischer Rueckfall auf Server-Relay
+  const IM_RTC_GATHER_MS = 700;      // kurzes Sammeln von ICE-Kandidaten vor dem Senden (Rest tröpfelt gebuendelt nach)
+  const IM_P2P_POS_MS = 50;          // ~20 Hz Positionsproben ueber unzuverlaessigen Datenkanal (leicht fuers Handy)
+  const IM_P2P_PING_MS = 3000;       // Ping/Pong fuer Latenzanzeige und direkten Uhrabgleich
+  const IM_SIG_POLL_MS = 800;        // schneller Signalisierungs-Abruf waehrend des Verbindungsaufbaus
+  const IM_BROWSER_MS = 7000;        // Server-Browser: alle 7 s auffrischen, solange offen; 0 wenn zu
   const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
-               uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', ortVor: null };
+               uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
+               ortVor: null, meisterStand: null, meisterStandId: 0 };
+  const imP2p = { gen: 0, hostPid: '', peers: {}, posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
+                  pingTimer: null, hostP2pSet: {}, aktiv: true, rtcCtor: null };
+  const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
   function imCodeGueltig(c) {
@@ -153980,10 +154490,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   // Einmal vor der ersten Nutzung (wie die Frage nach den Online-Zeiten): was gesendet wird und wie lange es bleibt.
   // Fehlt der Name, steht das Namensfeld gleich mit im Dialog.
+  // v1.8.162: ehrlich zur direkten Verbindung (WebRTC): andere Geraete im Raum erfahren technisch die IP (nie angezeigt).
   function imZustimmungText() {
-    return t('Internet Multiplayer sendet über den Server der Online-Zeiten (Google Apps Script): deinen Namen, den Raumcode, den Streckencode, dein Auto, deine Rundenzeiten und in der virtuellen Fahrt deine Position auf der Strecke.')
-      + '\n' + t('Die Daten liegen nur vorübergehend auf dem Server und sind nach dem Rennen, spätestens nach 1 Stunde, gelöscht.')
-      + '\n' + t('Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.');
+    return t('Internet Multiplayer verbindet die Geräte im Raum nach Möglichkeit direkt (WebRTC) und nutzt sonst den Server der Online-Zeiten (Google Apps Script). Übertragen werden dein Name, der Raumcode, die Strecke, dein Auto, deine Rundenzeiten und im Rennen deine Position.')
+      + '\n' + t('Raumdaten auf dem Server liegen nur vorübergehend im Zwischenspeicher und sind spätestens nach 1 Stunde gelöscht. Öffentliche Räume erscheinen mit Raumnamen, Strecke, Spielerzahl und Rennstatus in der Raumliste.')
+      + '\n' + t('Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.');
   }
   function imVorbereiten(weiter) {
     const name = imNameLesen();
@@ -154044,20 +154555,29 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imBeitretenFertig(j) {
     im.an = true; im.code = j.code; im.pid = j.pid; im.tok = j.tok; im.name = imNameLesen();
-    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {}; im.infoGesendet = ''; im.stGesendet = '';
+    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {}; im.infoGesendet = ''; im.stGesendet = ''; im.planGesendet = '';
+    im.meisterStand = null; im.meisterStandId = 0;
+    imP2pAufraeumen();
+    imP2p.hostPid = '';
+    imP2p.gen++;
     imSpeichern();
+    imBrowserTakt();
     if (j.raum) imRaumAufnehmen(j.raum);
     imTaktPlanen(200);
   }
-  async function imErstellen() {
+  async function imErstellen(opts) {
     if (im.an) { imStatus(t('Du bist schon in einem Raum.')); return; }
     imVorbereiten(async () => {
       imStatus(t('Raum wird erstellt …'));
       try {
-        const j = await imPost({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12), name: imNameLesen(), info: imInfo(), plan: imPlanBauen() });
+        const pubEl = $('im-pub');
+        const pub = opts && opts.pub !== undefined ? !!opts.pub : (pubEl ? !!pubEl.checked : true);
+        const rnEl = $('im-raumname');
+        const rname = String((opts && opts.rname !== undefined ? opts.rname : (rnEl ? rnEl.value : '')) || '').trim().slice(0, 24);
+        const j = await imPost({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12), name: imNameLesen(), info: imInfo(), plan: imPlanBauen(), pub, rname });
         if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
         imBeitretenFertig(j);
-        imStatus(t('Raum erstellt. Sag den anderen den Code.'));
+        imStatus(pub ? t('Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.') : t('Privater Raum erstellt. Nur mit dem Raumcode erreichbar.'));
       } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
     });
   }
@@ -154083,37 +154603,102 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imZuruecksetzen(text) {
     im.an = false; im.raum = null; im.rennen = null; im.geister = {}; im.posPuffer = [];
+    im.meisterStand = null; im.meisterStandId = 0; im.planGesendet = '';
     imStartLaedt(false);
+    imP2pAufraeumen();
+    imP2p.hostPid = '';
     if (im.timer) { clearTimeout(im.timer); im.timer = null; }
     imPosTakt();
     if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
     imSpeichern();
     imZeichnen();
+    imBrowserTakt();
     if (text) imStatus(text);
   }
   async function imVerlassen() {
     if (!im.an) return;
+    imP2pByeSenden();
     const d = { a: 'weg', code: im.code, pid: im.pid, tok: im.tok };
     imZuruecksetzen(t('Raum verlassen.'));
     try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
   }
+  // v1.8.162 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
+  // auch im Raum angezeigt werden." Kompakte Fahrzeugeinstellungen des Hosts fuer plan.x.fz (~60 Zeichen).
+  function imFahrzeugInfos() {
+    const virt = imVirtuell();
+    let fg = '', sch = false, spr = false, rei = false;
+    try {
+      if (virt) {
+        fg = typeof vfHandling === 'function' ? vfHandling() : 'gt3';
+        spr = typeof vfSpritFaktor === 'function' ? vfSpritFaktor() > 0 : false;
+      } else {
+        fg = (typeof window.__presetActive === 'function' && window.__presetActive()) || 'eigen';
+        sch = !!($('setting-crash-damage') && $('setting-crash-damage').checked && $('setting-crash-schaden') && $('setting-crash-schaden').checked);
+        spr = !!($('setting-fuel-drain') && Number($('setting-fuel-drain').value) > 0);
+        rei = !!($('setting-tyres') && Number($('setting-tyres').value) > 0);
+      }
+    } catch (e) { /* Standardwerte */ }
+    const zwEl = $('im-force-preset');
+    const zw = zwEl ? !!zwEl.checked : !!($('mp-force-preset') && $('mp-force-preset').checked);
+    return { m: virt ? 'v' : 'r', fg, zw: zw ? 1 : 0, sch: sch ? 1 : 0, spr: spr ? 1 : 0, rei: rei ? 1 : 0 };
+  }
+  // Kompakter Fingerabdruck der Host-Einstellungen, damit Aenderungen im Menue den Raumueberblick live aktualisieren.
+  function imPlanFingerabdruck() {
+    try {
+      const fz = imFahrzeugInfos();
+      const st = imMenueStrecke();
+      return JSON.stringify([
+        st && st.m, st && st.f, st && st.g, st && st.c ? st.c.slice(0, 80) : '',
+        typeof raceMode !== 'undefined' ? raceMode : '', typeof raceLimit !== 'undefined' ? raceLimit : 0,
+        typeof raceWxStart !== 'undefined' ? raceWxStart : '', typeof raceWxChange !== 'undefined' ? !!raceWxChange : false,
+        typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
+        typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
+        typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
+        fz.fg, fz.zw, fz.sch, fz.spr, fz.rei
+      ]);
+    } catch (e) { return ''; }
+  }
+  // Kompakte Meisterschafts-Angaben fuer plan.x.meister (ohne doppelten Streckencode, passt in 1500 Zeichen).
+  function imMeisterPlanKurz(m) {
+    if (!m || typeof m !== 'object') return undefined;
+    const o = { id: m.id, nr: m.nr, von: m.von, titel: String(m.titel || '').slice(0, 80) };
+    if (m.fertig) o.fertig = 1;
+    if (m.strecke && m.strecke.bahn === false) o.bahn = 0;
+    if (Array.isArray(m.stand) && m.stand.length) {
+      o.stand = m.stand.slice(0, 8).map((s) => (s.k > 0 ? { n: String(s.n || '').slice(0, 16), p: s.p | 0, k: s.k | 0 } : { n: String(s.n || '').slice(0, 16), p: s.p | 0 }));
+    }
+    if (m.ballast && typeof m.ballast === 'object' && Object.keys(m.ballast).length) o.ballast = m.ballast;
+    return o;
+  }
   // Rennplan: derselbe wie "Rennen fuer alle" im WLAN (mpPlanBauen: Modus, Laenge, Wetter, Wind, Zufallsevents,
   // automatische Gelbe Flagge, Preset). Wetterplan, Wind und Zufallsevents gehen als ein Textfeld x mit (hoechstens
   // 1500 Zeichen; zu gross: erst ohne Zufallsevents, dann ohne Wetterplan).
-  // v1.8.155: in x ausserdem die Strecke des Hosts (st, imMenueStrecke) und die Startreihenfolge (ord, Host zuerst). Das
-  // Skript laesst x unveraendert durch (kein neues Skript noetig); alte Fassungen uebergehen die neuen Felder.
-  function imPlanBauen() {
+  // v1.8.155: in x ausserdem die Strecke des Hosts (st, imMenueStrecke) und die Startreihenfolge (ord, Host zuerst).
+  // v1.8.162: dazu Fahrzeugeinstellungen (fz) fuer den Raumueberblick und Meisterschaft (meister).
+  function imPlanBauen(extraMeister) {
     let p;
     try { p = mpPlanBauen(); } catch (e) { p = { modus: typeof raceMode !== 'undefined' ? raceMode : 'laps', limit: typeof raceLimit !== 'undefined' ? raceLimit : 5 }; }
+    const fz = imFahrzeugInfos();
+    // Erzwungenes Preset im Internet Multiplayer: eigener Schalter #im-force-preset (echt: Preset, virtuell: fz.fg).
+    if (!extraMeister && !p.meister) {
+      if (fz.zw && fz.m === 'r' && fz.fg && fz.fg !== 'eigen') p.preset = fz.fg;
+      else if (!fz.zw) p.preset = '';
+    }
     let st = null;
-    try { st = imMenueStrecke(); } catch (e) { st = null; }
+    try {
+      if (p.meister && p.meister.strecke && p.meister.strecke.st) st = p.meister.strecke.st;
+      else st = imMenueStrecke();
+    } catch (e) { st = null; }
     if (st && !st.f && !st.c) st = null;
-    const x = { st: st || undefined, ord: imReihenfolge(), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
+    const mRoh = extraMeister || p.meister || null;
+    const x = { st: st || undefined, ord: imReihenfolge(), fz, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wetterPlan; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wind; xs = JSON.stringify(x); }
+    if (xs.length > 1500 && x.meister && x.meister.stand) { x.meister.stand = x.meister.stand.slice(0, 4); xs = JSON.stringify(x); }
     if (st) im.stGesendet = JSON.stringify(st);
+    im.planGesendet = imPlanFingerabdruck();
     return { modus: p.modus, limit: p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
@@ -154144,6 +154729,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       const j = await imPost({ a: 'start', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() });
       if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+      if (j.raum && j.raum.start) imP2pEvtAlle({ t: 'start', start: j.raum.start, plan: j.raum.plan, phase: j.raum.phase });
       imRaumAufnehmen(j.raum);
       // Nichts uebernommen (Start zu knapp, Uhr daneben): kein Ladesymbol stehen lassen. Sonst endet es mit der Ampel
       // (imRennenUebernehmen), auch wenn die Strecke erst noch geladen wird.
@@ -154161,19 +154747,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       const j = await imPost({ a: 'ende', code: im.code, pid: im.pid, tok: im.tok });
       if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-      if (j.raum) { im.endeNr = j.raum.endeNr; imRaumAufnehmen(j.raum); }
+      if (j.raum) {
+        im.endeNr = j.raum.endeNr;
+        imP2pEvtAlle({ t: 'ende', endeNr: j.raum.endeNr });
+        imRaumAufnehmen(j.raum);
+      }
       if (typeof kRennenLaeuft === 'function' && kRennenLaeuft()) requestRaceStop();
       showHudToast(t('Rennen für alle beendet'));
     } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
   }
-  // Der Host aendert Modus oder Laenge: der Plan in der Lobby zieht nach (gebuendelt, 800 ms).
+  // Der Host aendert Modus, Laenge, Strecke oder Fahrzeugeinstellungen: der Plan in der Lobby zieht nach (gebuendelt, 800 ms).
   function imPlanGeaendert() {
     if (!imIstHost() || (im.raum && im.raum.phase === 'rennen' && im.rennen)) return;
     clearTimeout(im.planTimer);
     im.planTimer = setTimeout(() => {
-      imPost({ a: 'plan', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() })
+      const plan = imPlanBauen();
+      imP2pEvtAlle({ t: 'plan', plan });
+      imPost({ a: 'plan', code: im.code, pid: im.pid, tok: im.tok, plan })
         .then((j) => { if (j && j.ok && j.raum) imRaumAufnehmen(j.raum); }).catch(() => { /* naechster Abruf */ });
     }, 800);
+  }
+  // v1.8.162: Meisterschafts-Stand (Zwischen- oder Endstand) im Internet-Raum an alle Gaeste senden (Server + P2P).
+  async function imMeisterStandSenden(m) {
+    if (!imIstHost() || !m) return;
+    im.meisterStand = imMeisterPlanKurz(m);
+    const plan = imPlanBauen(m);
+    imP2pEvtAlle({ t: 'meister', meister: im.meisterStand });
+    try {
+      const j = await imPost({ a: 'plan', code: im.code, pid: im.pid, tok: im.tok, plan });
+      if (j && j.ok && j.raum) imRaumAufnehmen(j.raum);
+    } catch (e) { /* naechster Abruf */ }
   }
 
   // ---- Takt --------------------------------------------------------------------------------------------------------
@@ -154206,14 +154809,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     im.laeuft = true;
     const t0 = Date.now();
     try {
-      // v1.8.155: der Host zieht den Plan nach, wenn er im Menue eine andere Strecke waehlt (Lobby).
+      // v1.8.155/v1.8.162: der Host zieht den Plan nach, wenn er im Menue Strecke, Renn- oder Fahrzeugeinstellungen aendert (Lobby).
       if (imIstHost() && !(im.raum && im.raum.phase === 'rennen' && im.rennen)) {
         let stJ = '';
         try { stJ = JSON.stringify(imMenueStrecke()); } catch (x) { stJ = ''; }
-        if (stJ && stJ !== im.stGesendet) { im.stGesendet = stJ; imPlanGeaendert(); }
+        const fp = imPlanFingerabdruck();
+        if ((stJ && stJ !== im.stGesendet) || (fp && fp !== im.planGesendet)) {
+          if (stJ) im.stGesendet = stJ;
+          if (fp) im.planGesendet = fp;
+          imPlanGeaendert();
+        }
       }
       const s = imStandJetzt();
+      if (s && imP2pHatOffene()) {
+        // v1.8.162: Runden/Zeiten/Gelb/Ziel sofort ueber den zuverlaessigen P2P-Kanal schicken (Host verteilt weiter).
+        imP2pStandSenden(s);
+      }
       const d = { a: 'zug', code: im.code, pid: im.pid, tok: im.tok, s: s || undefined };
+      if (imP2p.aktiv) d.sig = 1;
       // v1.8.155: Strecke, Auto und Fahrart gingen nur beim Beitreten mit; wer danach die Strecke wechselte, stand bei den
       // anderen weiter mit der alten ("andere Strecke", Auto unsichtbar). Jetzt bei jeder Aenderung (das Skript traegt
       // sie dann unter der Sperre nach, sonst ohne Sperre).
@@ -154221,7 +154834,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       try { info = imInfo(); infoJ = JSON.stringify(info); } catch (x) { info = null; }
       if (info && infoJ !== im.infoGesendet) d.info = info;
       const j = await imPost(d);
-      if (j && j.ok) { im.fehler = 0; im.zuletztOk = Date.now(); if (d.info) im.infoGesendet = infoJ; imRaumAufnehmen(j.raum); }
+      if (j && j.ok) {
+        im.fehler = 0; im.zuletztOk = Date.now();
+        if (d.info) im.infoGesendet = infoJ;
+        imRaumAufnehmen(j.raum);
+        if (Array.isArray(j.sig) && j.sig.length) imP2pSignaleVerarbeiten(j.sig);
+      }
       else if (j && j.weg) { imZuruecksetzen(t('Der Raum ist geschlossen oder abgelaufen.')); return; }
       else if (j && j.fehler === 'zu schnell') { /* einfach naechster Takt */ }
       else throw new Error(t((j && j.fehler) || 'abgelehnt'));
@@ -154253,6 +154871,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const soll = im.an && !!im.rennen;
     if (soll && !im.posTimer) im.posTimer = setInterval(imPosProbe, IM_PROBE_MS);
     if (!soll && im.posTimer) { clearInterval(im.posTimer); im.posTimer = null; }
+    imP2pTakte();
   }
 
   // ---- Raumstand verarbeiten ---------------------------------------------------------------------------------------
@@ -154272,7 +154891,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imEndePruefen(raum);
     imZielPruefen(raum);
     imGelbPruefen(raum);
+    imMeisterAusRaum(raum);
     imGeisterAktualisieren(raum);
+    imP2pSync(raum);
     imZeichnen();
   }
   function imStartPruefen(raum) {
@@ -154312,11 +154933,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     chSetzen('race-pit-required', String(plan.pit || 0));
     if (plan.tank) chSetzen('race-fuel-start', plan.tank);
     if (plan.autoGelb) chSetzen('race-auto-gelb', plan.autoGelb);
+    if (plan.meister) {
+      im.meisterStand = plan.meister;
+      // v1.8.162: Echte Meisterschaftsstrecke fuer Gaeste uebernehmen (wie im WLAN-Mehrspieler).
+      const st = imPlanSt(plan);
+      const mPlan = { meister: Object.assign({}, plan.meister, { strecke: { code: st && !st.f ? st.c : '', bahn: plan.meister.bahn !== 0 } }) };
+      if (!imVirtuell() && typeof meisterMpUebernehmen === 'function') meisterMpUebernehmen(mPlan);
+    }
     if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
+    // v1.8.162: Virtuelles Fahrgefuehl erzwingen, wenn vom Host aktiviert.
+    if (plan.fz && plan.fz.zw && plan.fz.m === 'v' && plan.fz.fg && typeof vfHandlingSetzen === 'function') {
+      try { vfHandlingSetzen(plan.fz.fg); } catch (e) { /* bleibt */ }
+    }
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
     const ampel = () => {
       startRaceCountdown(lokal, plan);
-      showHudToast(t('Rennen für alle: Ampel kommt gleich'));
+      const mInfo = plan.meister && !plan.meister.fertig ? ' · ' + t('Meisterschaft') + ' ' + plan.meister.nr + '/' + plan.meister.von : '';
+      showHudToast(t('Rennen für alle: Ampel kommt gleich') + mInfo);
       log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
       imStartLaedt(false);
       return true;
@@ -154408,23 +155041,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (schl && schl !== im.gelbToast && virt) showHudToast(t('GELBE FLAGGE') + ': ' + (g.feld.split('|')[3] || g.name));
     im.gelbToast = schl;
   }
-  // Geister: andere Spieler auf GENAU derselben Strecke (Code), mit Proben aus dem laufenden Rennen.
+  // Geister: andere Spieler auf GENAU derselben Strecke (Code), mit Proben aus dem laufenden Rennen (Server oder direkt P2P).
   function imGeisterAktualisieren(raum) {
     const meins = imStrecke();
     const da = {};
-    const jetzt = imServerJetzt();
+    const jetzt = imServerJetzt(), mono = performance.now();
     for (const p of (raum.spieler || [])) {
       if (!im.rennen || p.pid === im.pid) continue;
       const s = imStandVon(p, im.rennen.nr), info = p.info || {};
-      if (!s || !s.p || !s.p.length || !meins.c || info.c !== meins.c) continue;
-      const g = im.geister[p.pid] || (im.geister[p.pid] = imGeistNeu(p.pid));
+      const vorhanden = im.geister[p.pid];
+      const p2pFrisch = vorhanden && vorhanden.p2pAt && (mono - vorhanden.p2pAt) < 2500;
+      const hatServerProben = !!(s && s.p && s.p.length);
+      if ((!hatServerProben && !p2pFrisch) || !meins.c || info.c !== meins.c) continue;
+      const g = vorhanden || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
-      g.echt = s.pt === 'r';
+      g.echt = s ? (s.pt === 'r') : (info.m === 'r');
       g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      // v1.8.155: ueber den gemeinsamen Einstieg (alte Proben [t, v, q] und neue [t, v, q, k] gleich).
-      imGeistFuettern(g, s.p.map(imSampleDecode), periode, jetzt);
+      // v1.8.155/v1.8.162: Server-Proben weiter fuettern (aeltere Zeitstempel als P2P werden von imGeistProbe ignoriert).
+      if (hatServerProben) imGeistFuettern(g, s.p.map(imSampleDecode), periode, jetzt);
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
   }
@@ -154684,6 +155320,707 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return true;
   }
 
+  // ---- WebRTC-Stern (Host = Hub), Signalisierung und Server-Rueckfall (v1.8.162) -----------------------------------
+  // BESTELLT: "I want multiplayer over internet. So one player hosts a game and every other player can join it.
+  // [...] A 'server browser' would also be really cool with a status if a race is ongoing and if so, what its progress is."
+  // Topologie: Stern. Der Host haelt zu jedem Gast eine RTCPeerConnection mit zwei RTCDataChannels:
+  //   'pos' (ordered: false, maxRetransmits: 0) fuer Positions-/Licht-/Lenkproben (~20 Hz),
+  //   'evt' (ordered: true) fuer Start, Ende, Plan, Staende, Meisterschaft und Ping/Pong.
+  // Der Host leitet jede eingehende Probe eines Gasts sofort an alle ANDEREN Gaeste weiter (nie zurueck an den Sender).
+  // Signalisierung (Offer/Answer/ICE) ueber den bestehenden Raumcode am Apps Script (Aktionen sig_send/sig_poll, CacheService).
+  // Klappt die direkte Verbindung nicht binnen IM_RTC_TIMEOUT_MS (8 s, z. B. symmetrisches NAT / Mobilfunk), faellt dieser
+  // Spieler automatisch auf das bisherige Server-Relay zurueck; bei Hostwechsel verbinden sich alle neu zum neuen Host.
+  function imSigEncode(art, gen, daten) {
+    if (['offer', 'answer', 'ice', 'bye'].indexOf(art) < 0) return null;
+    const g = Number.isFinite(Number(gen)) ? Math.max(0, Math.round(Number(gen))) : 0;
+    const o = { t: art, gen: g };
+    if (art === 'offer' || art === 'answer') {
+      const sdp = String((daten && (daten.sdp !== undefined ? daten.sdp : daten)) || '');
+      if (!sdp || sdp.length > 2600) return null;
+      o.sdp = sdp;
+    } else if (art === 'ice') {
+      if (Array.isArray(daten)) {
+        const cs = daten.slice(0, 16).map((c) => c && c.candidate ? { candidate: String(c.candidate).slice(0, 360), sdpMid: c.sdpMid != null ? String(c.sdpMid).slice(0, 32) : undefined, sdpMLineIndex: Number.isFinite(Number(c.sdpMLineIndex)) ? Number(c.sdpMLineIndex) : undefined } : null).filter(Boolean);
+        if (!cs.length) return null;
+        o.cs = cs;
+      } else if (daten && daten.candidate) {
+        o.c = { candidate: String(daten.candidate).slice(0, 360), sdpMid: daten.sdpMid != null ? String(daten.sdpMid).slice(0, 32) : undefined, sdpMLineIndex: Number.isFinite(Number(daten.sdpMLineIndex)) ? Number(daten.sdpMLineIndex) : undefined };
+      } else return null;
+    }
+    if (JSON.stringify(o).length > 2800) return null;
+    return o;
+  }
+  function imSigDecode(roh) {
+    if (!roh) return null;
+    let o = roh;
+    if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return null; } }
+    if (!o || typeof o !== 'object') return null;
+    if (['offer', 'answer', 'ice', 'bye'].indexOf(o.t) < 0) return null;
+    const gen = Number.isFinite(Number(o.gen)) ? Math.max(0, Math.round(Number(o.gen))) : 0;
+    if (o.t === 'offer' || o.t === 'answer') return typeof o.sdp === 'string' && o.sdp.length ? { t: o.t, gen, sdp: o.sdp } : null;
+    if (o.t === 'ice') {
+      if (Array.isArray(o.cs) && o.cs.length) return { t: 'ice', gen, cs: o.cs.filter((c) => c && typeof c.candidate === 'string' && c.candidate) };
+      if (o.c && typeof o.c.candidate === 'string' && o.c.candidate) return { t: 'ice', gen, cs: [o.c] };
+      return null;
+    }
+    return { t: 'bye', gen };
+  }
+  // Stern-Weiterleitung (rein, fuer Selbsttests): Host schickt eine Probe von senderPid an alle ANDEREN offenen Peers.
+  function imP2pRelaySample(senderPid, sampleArr, peers, sendFn) {
+    if (!senderPid || !Array.isArray(sampleArr) || !peers) return 0;
+    const payload = JSON.stringify([senderPid, sampleArr]);
+    let n = 0;
+    Object.keys(peers).forEach((pid) => {
+      if (pid === senderPid) return;
+      const peer = peers[pid];
+      if (!peer || !peer.pos || peer.pos.readyState !== 'open') return;
+      if (typeof peer.pos.bufferedAmount === 'number' && peer.pos.bufferedAmount > 16384) return;
+      try {
+        if (sendFn) sendFn(peer.pos, payload, pid);
+        else peer.pos.send(payload);
+        n++;
+      } catch (e) { /* Kanal gerade zu */ }
+    });
+    return n;
+  }
+  // Rueckfall-Entscheidung (rein, fuer Selbsttests): nach timeoutMs ohne offenen Kanal auf Server-Relay wechseln.
+  function imP2pFallbackFaellig(peer, jetzt, timeoutMs) {
+    if (!peer || peer.state === 'open' || peer.state === 'fallback' || peer.state === 'closed') return false;
+    if (peer.pos && peer.pos.readyState === 'open') return false;
+    return (jetzt - (peer.seit || 0)) >= (timeoutMs || IM_RTC_TIMEOUT_MS);
+  }
+  function imRtcPeerCtor() {
+    if (!imP2p.aktiv) return null;
+    return imP2p.rtcCtor || (typeof RTCPeerConnection === 'function' ? RTCPeerConnection : null);
+  }
+  function imP2pHatOffene() {
+    return Object.keys(imP2p.peers).some((pid) => {
+      const p = imP2p.peers[pid];
+      return p && ((p.pos && p.pos.readyState === 'open') || (p.evt && p.evt.readyState === 'open'));
+    });
+  }
+  function imP2pBrauchtSig() {
+    if (!im.an || !imP2p.aktiv || !imRtcPeerCtor()) return false;
+    if (imIstHost()) {
+      // Host wartet auf Angebote von Gaesten, die noch nicht direkt offen sind (solange andere Spieler im Raum sind).
+      const andere = ((im.raum && im.raum.spieler) || []).filter((p) => p && p.pid !== im.pid && imAktiv(p));
+      return andere.some((p) => { const pr = imP2p.peers[p.pid]; return !pr || (pr.state !== 'open' && pr.state !== 'fallback'); });
+    }
+    const h = imP2p.hostPid && imP2p.peers[imP2p.hostPid];
+    return !!(h && (h.state === 'init' || h.state === 'connecting'));
+  }
+  function imP2pPeerSchliessen(peer) {
+    if (!peer) return;
+    if (peer.fallbackTimer) { clearTimeout(peer.fallbackTimer); peer.fallbackTimer = null; }
+    if (peer.iceTimer) { clearTimeout(peer.iceTimer); peer.iceTimer = null; }
+    try { if (peer.pos) { peer.pos.onopen = peer.pos.onclose = peer.pos.onmessage = peer.pos.onerror = null; peer.pos.close(); } } catch (e) { /* egal */ }
+    try { if (peer.evt) { peer.evt.onopen = peer.evt.onclose = peer.evt.onmessage = peer.evt.onerror = null; peer.evt.close(); } } catch (e) { /* egal */ }
+    try { if (peer.pc) { peer.pc.onicecandidate = peer.pc.ondatachannel = peer.pc.oniceconnectionstatechange = peer.pc.onconnectionstatechange = null; peer.pc.close(); } } catch (e) { /* egal */ }
+    peer.pos = null; peer.evt = null; peer.pc = null;
+  }
+  function imP2pAufraeumen() {
+    Object.keys(imP2p.peers).forEach((pid) => imP2pPeerSchliessen(imP2p.peers[pid]));
+    imP2p.peers = {};
+    imP2p.hostP2pSet = {};
+    if (imP2p.posTimer) { clearInterval(imP2p.posTimer); imP2p.posTimer = null; }
+    if (imP2p.sigTimer) { clearInterval(imP2p.sigTimer); imP2p.sigTimer = null; }
+    if (imP2p.pingTimer) { clearInterval(imP2p.pingTimer); imP2p.pingTimer = null; }
+  }
+  function imP2pFallbackSetzen(peer) {
+    if (!peer || peer.state === 'open' || peer.state === 'fallback') return;
+    peer.state = 'fallback';
+    imP2pPeerSchliessen(peer);
+    if (imIstHost()) imP2pListeSenden();
+    imP2pTakte();
+    imZeichnen();
+  }
+  function imP2pSigSenden(toPid, msg) {
+    if (!im.an || !toPid || !msg) return;
+    imPost({ a: 'sig_send', code: im.code, pid: im.pid, tok: im.tok, to: toPid, msg }).catch(() => { /* naechster Versuch / Fallback */ });
+  }
+  function imP2pByeSenden() {
+    if (!im.an) return;
+    const msg = imSigEncode('bye', imP2p.gen);
+    if (!msg) return;
+    Object.keys(imP2p.peers).forEach((pid) => {
+      const p = imP2p.peers[pid];
+      if (p && p.evt && p.evt.readyState === 'open') { try { p.evt.send(JSON.stringify({ t: 'bye' })); } catch (e) { /* egal */ } }
+    });
+  }
+  function imP2pIceSpuelen(peer) {
+    if (!peer || !peer.iceOut.length) return;
+    const cs = peer.iceOut.splice(0, 16);
+    const msg = imSigEncode('ice', peer.gen, cs);
+    if (msg) imP2pSigSenden(peer.pid, msg);
+  }
+  function imP2pRemoteIceSpuelen(peer) {
+    if (!peer || !peer.pc || !peer.pc.remoteDescription || !peer.iceIn.length) return;
+    const liste = peer.iceIn.splice(0, peer.iceIn.length);
+    liste.forEach((c) => { try { peer.pc.addIceCandidate(c).catch(() => {}); } catch (e) { /* egal */ } });
+  }
+  function imP2pSammeln(pc, maxMs) {
+    return new Promise((resolve) => {
+      if (!pc || pc.iceGatheringState === 'complete') { resolve(); return; }
+      let fertig = false;
+      const done = () => { if (fertig) return; fertig = true; clearTimeout(tm); try { pc.removeEventListener('icegatheringstatechange', onSt); } catch (e) { /* egal */ } resolve(); };
+      const onSt = () => { if (pc.iceGatheringState === 'complete') done(); };
+      const tm = setTimeout(done, maxMs || IM_RTC_GATHER_MS);
+      try { pc.addEventListener('icegatheringstatechange', onSt); } catch (e) { /* egal */ }
+    });
+  }
+  function imP2pKanalAnbinden(peer, ch) {
+    if (!peer || !ch) return;
+    if (ch.label === 'pos') {
+      peer.pos = ch;
+      ch.onopen = () => {
+        peer.state = 'open';
+        if (peer.fallbackTimer) { clearTimeout(peer.fallbackTimer); peer.fallbackTimer = null; }
+        if (imIstHost()) imP2pListeSenden();
+        imP2pTakte();
+        imZeichnen();
+      };
+      ch.onmessage = (ev) => { imP2pPosEmpfang(peer.pid, ev.data); };
+      ch.onclose = () => {
+        if (peer.state === 'open') { peer.state = 'fallback'; if (imIstHost()) imP2pListeSenden(); imP2pTakte(); imZeichnen(); }
+      };
+    } else if (ch.label === 'evt') {
+      peer.evt = ch;
+      ch.onopen = () => {
+        if (imIstHost()) {
+          imP2pListeSenden();
+          if (im.raum && im.raum.plan) { try { ch.send(JSON.stringify({ t: 'plan', plan: im.raum.plan })); } catch (e) { /* egal */ } }
+          if (im.meisterStand) { try { ch.send(JSON.stringify({ t: 'meister', meister: im.meisterStand })); } catch (e) { /* egal */ } }
+        } else {
+          imP2pPing(peer);
+        }
+        imP2pTakte();
+      };
+      ch.onmessage = (ev) => { imP2pEvtEmpfang(peer, ev.data); };
+      ch.onclose = () => { imP2pTakte(); };
+    }
+  }
+  function imP2pPeerAnlegen(pid, gen) {
+    const Ctor = imRtcPeerCtor();
+    if (!Ctor) return null;
+    if (imP2p.peers[pid]) imP2pPeerSchliessen(imP2p.peers[pid]);
+    let pc;
+    try { pc = new Ctor({ iceServers: IM_RTC_STUN }); } catch (e) { return null; }
+    const peer = { pid, gen, pc, pos: null, evt: null, state: 'connecting', seit: Date.now(), sdpGesendet: false,
+                   iceOut: [], iceIn: [], iceTimer: null, fallbackTimer: null, rtt: null, lastRx: 0 };
+    imP2p.peers[pid] = peer;
+    pc.onicecandidate = (ev) => {
+      if (!ev || !ev.candidate || !ev.candidate.candidate) return;
+      if (!peer.sdpGesendet) return;   // waehrend des ersten Sammelns landet der Kandidat direkt im SDP
+      peer.iceOut.push({ candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex });
+      if (!peer.iceTimer) peer.iceTimer = setTimeout(() => { peer.iceTimer = null; imP2pIceSpuelen(peer); }, 250);
+    };
+    pc.oniceconnectionstatechange = () => {
+      const st = pc.iceConnectionState;
+      if ((st === 'failed' || st === 'closed') && peer.state !== 'open') imP2pFallbackSetzen(peer);
+      else if (st === 'failed' || st === 'disconnected') {
+        setTimeout(() => {
+          if (imP2p.peers[pid] === peer && peer.pc && (peer.pc.iceConnectionState === 'failed' || peer.pc.iceConnectionState === 'disconnected')) {
+            imP2pFallbackSetzen(peer);
+          }
+        }, 3000);
+      }
+    };
+    peer.fallbackTimer = setTimeout(() => {
+      if (imP2p.peers[pid] === peer && imP2pFallbackFaellig(peer, Date.now(), IM_RTC_TIMEOUT_MS)) imP2pFallbackSetzen(peer);
+    }, IM_RTC_TIMEOUT_MS);
+    return peer;
+  }
+  async function imP2pGastVerbinden(hostPid, gen) {
+    const peer = imP2pPeerAnlegen(hostPid, gen);
+    if (!peer) return;
+    try {
+      imP2pKanalAnbinden(peer, peer.pc.createDataChannel('pos', { ordered: false, maxRetransmits: 0 }));
+      imP2pKanalAnbinden(peer, peer.pc.createDataChannel('evt', { ordered: true }));
+      const offer = await peer.pc.createOffer();
+      if (imP2p.peers[hostPid] !== peer || imP2p.gen !== gen) return;
+      await peer.pc.setLocalDescription(offer);
+      await imP2pSammeln(peer.pc, IM_RTC_GATHER_MS);
+      if (imP2p.peers[hostPid] !== peer || imP2p.gen !== gen || !peer.pc || !peer.pc.localDescription) return;
+      const msg = imSigEncode('offer', gen, peer.pc.localDescription.sdp);
+      peer.sdpGesendet = true;
+      if (msg) imP2pSigSenden(hostPid, msg);
+    } catch (e) { imP2pFallbackSetzen(peer); }
+  }
+  async function imP2pHostAngebot(fromPid, msg) {
+    if (!imIstHost() || !im.raum || !(im.raum.spieler || []).some((p) => p.pid === fromPid)) return;
+    const peer = imP2pPeerAnlegen(fromPid, msg.gen);
+    if (!peer) return;
+    peer.pc.ondatachannel = (ev) => { if (ev && ev.channel) imP2pKanalAnbinden(peer, ev.channel); };
+    try {
+      await peer.pc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
+      imP2pRemoteIceSpuelen(peer);
+      const ans = await peer.pc.createAnswer();
+      if (imP2p.peers[fromPid] !== peer) return;
+      await peer.pc.setLocalDescription(ans);
+      await imP2pSammeln(peer.pc, IM_RTC_GATHER_MS);
+      if (imP2p.peers[fromPid] !== peer || !peer.pc || !peer.pc.localDescription) return;
+      const out = imSigEncode('answer', msg.gen, peer.pc.localDescription.sdp);
+      peer.sdpGesendet = true;
+      if (out) imP2pSigSenden(fromPid, out);
+    } catch (e) { imP2pFallbackSetzen(peer); }
+  }
+  async function imP2pSignaleVerarbeiten(liste) {
+    for (const e of (liste || [])) {
+      if (!e || !e.from || e.from === im.pid) continue;
+      const msg = imSigDecode(e.msg);
+      if (!msg) continue;
+      if (msg.t === 'offer' && imIstHost()) {
+        imP2pHostAngebot(e.from, msg);
+      } else if (msg.t === 'answer' && !imIstHost() && e.from === imP2p.hostPid) {
+        const peer = imP2p.peers[e.from];
+        if (!peer || !peer.pc || peer.gen !== msg.gen || peer.pc.signalingState !== 'have-local-offer') continue;
+        try {
+          await peer.pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp });
+          imP2pRemoteIceSpuelen(peer);
+        } catch (err) { imP2pFallbackSetzen(peer); }
+      } else if (msg.t === 'ice') {
+        const peer = imP2p.peers[e.from];
+        if (!peer || !peer.pc || peer.gen !== msg.gen) continue;
+        (msg.cs || []).forEach((c) => {
+          if (peer.pc.remoteDescription) { try { peer.pc.addIceCandidate(c).catch(() => {}); } catch (err) { /* egal */ } }
+          else peer.iceIn.push(c);
+        });
+      } else if (msg.t === 'bye') {
+        const peer = imP2p.peers[e.from];
+        if (peer) { imP2pPeerSchliessen(peer); delete imP2p.peers[e.from]; if (imIstHost()) imP2pListeSenden(); imZeichnen(); }
+      }
+    }
+  }
+  function imP2pSync(raum) {
+    if (!im.an || !raum || !imP2p.aktiv) return;
+    // Hostwechsel (Host migration): alle alten Verbindungen schliessen, neue Generation, Gaeste verbinden sich zum neuen Host.
+    if (raum.host && raum.host !== imP2p.hostPid) {
+      const warHost = imP2p.hostPid;
+      imP2pAufraeumen();
+      imP2p.hostPid = raum.host;
+      imP2p.gen++;
+      if (warHost) log('Internet Multiplayer: neuer Host, direkte Verbindung wird neu aufgebaut.', 'info');
+    }
+    const Ctor = imRtcPeerCtor();
+    if (!Ctor) {
+      if (raum.host && raum.host !== im.pid && !imP2p.peers[raum.host]) {
+        imP2p.peers[raum.host] = { pid: raum.host, gen: imP2p.gen, state: 'fallback', seit: Date.now() };
+      }
+      imP2pTakte();
+      return;
+    }
+    if (imIstHost()) {
+      const aktivIds = new Set((raum.spieler || []).map((p) => p.pid));
+      Object.keys(imP2p.peers).forEach((pid) => {
+        if (!aktivIds.has(pid)) { imP2pPeerSchliessen(imP2p.peers[pid]); delete imP2p.peers[pid]; }
+      });
+    } else if (raum.host && raum.host !== im.pid) {
+      const pr = imP2p.peers[raum.host];
+      if (!pr) imP2pGastVerbinden(raum.host, imP2p.gen);
+      else if (imP2pFallbackFaellig(pr, Date.now(), IM_RTC_TIMEOUT_MS)) imP2pFallbackSetzen(pr);
+    }
+    imP2pTakte();
+  }
+  function imP2pTakte() {
+    const sollPos = im.an && !!im.rennen && imP2pHatOffene();
+    if (sollPos && !imP2p.posTimer) imP2p.posTimer = setInterval(imP2pPosSenden, Math.max(25, imP2p.posMs || IM_P2P_POS_MS));
+    if (!sollPos && imP2p.posTimer) { clearInterval(imP2p.posTimer); imP2p.posTimer = null; }
+    const sollSig = imP2pBrauchtSig();
+    if (sollSig && !imP2p.sigTimer) imP2p.sigTimer = setInterval(imP2pSigAbrufen, IM_SIG_POLL_MS);
+    if (!sollSig && imP2p.sigTimer) { clearInterval(imP2p.sigTimer); imP2p.sigTimer = null; }
+    const sollPing = im.an && !imIstHost() && imP2pHatOffene();
+    if (sollPing && !imP2p.pingTimer) imP2p.pingTimer = setInterval(() => { const p = imP2p.peers[imP2p.hostPid]; if (p) imP2pPing(p); }, IM_P2P_PING_MS);
+    if (!sollPing && imP2p.pingTimer) { clearInterval(imP2p.pingTimer); imP2p.pingTimer = null; }
+  }
+  async function imP2pSigAbrufen() {
+    if (!im.an || imP2p.sigLaeuft || !imP2pBrauchtSig()) return;
+    imP2p.sigLaeuft = true;
+    try {
+      const j = await imPost({ a: 'sig_poll', code: im.code, pid: im.pid, tok: im.tok });
+      if (j && j.ok && Array.isArray(j.sig) && j.sig.length) imP2pSignaleVerarbeiten(j.sig);
+    } catch (e) { /* naechster Takt */ }
+    finally { imP2p.sigLaeuft = false; }
+  }
+  function imP2pEvtAlle(obj, ohnePid) {
+    if (!imP2p.aktiv) return;
+    const txt = JSON.stringify(obj);
+    Object.keys(imP2p.peers).forEach((pid) => {
+      if (pid === ohnePid) return;
+      const p = imP2p.peers[pid];
+      if (p && p.evt && p.evt.readyState === 'open') { try { p.evt.send(txt); } catch (e) { /* egal */ } }
+    });
+  }
+  function imP2pListeSenden() {
+    if (!imIstHost()) return;
+    const pids = Object.keys(imP2p.peers).filter((pid) => imP2p.peers[pid] && imP2p.peers[pid].state === 'open');
+    imP2pEvtAlle({ t: 'p2p_list', pids });
+  }
+  function imP2pPing(peer) {
+    if (!peer || !peer.evt || peer.evt.readyState !== 'open') return;
+    try { peer.evt.send(JSON.stringify({ t: 'ping', ts: Date.now() })); } catch (e) { /* egal */ }
+  }
+  function imP2pStandSenden(s) {
+    if (!s || !im.pid) return;
+    const kurz = { r: s.r, n: s.n, z: s.z, l: s.l, b: s.b, f: s.f, g: s.g, pt: s.pt };
+    imP2pEvtAlle({ t: 'stand', pid: im.pid, s: kurz });
+  }
+  function imP2pPosSenden() {
+    if (!im.an || !im.rennen || !imImRennen() || !imP2pHatOffene()) return;
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    const o = virt ? imVfOrt() : imEchtOrt();
+    if (!o) return;
+    im.rennen.pt = virt ? 'v' : 'r';
+    const tz = Math.round(imServerJetzt());
+    const sample = imSampleEncode(imEigeneProbe(tz, virt, o, virt ? 1 : Math.max(1, imStrecke().n)));
+    if (imIstHost()) {
+      imP2pRelaySample(im.pid, sample, imP2p.peers);
+    } else {
+      const h = imP2p.peers[imP2p.hostPid];
+      if (h && h.pos && h.pos.readyState === 'open' && !(typeof h.pos.bufferedAmount === 'number' && h.pos.bufferedAmount > 16384)) {
+        try { h.pos.send(JSON.stringify([im.pid, sample])); } catch (e) { /* egal */ }
+      }
+    }
+  }
+  function imP2pGeistFuettern(senderPid, sampleArr) {
+    if (!im.an || !im.rennen || !im.raum || senderPid === im.pid) return false;
+    const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
+    if (!p) return false;
+    const meins = imStrecke(), info = p.info || {};
+    if (!meins.c || info.c !== meins.c) return false;
+    const dec = imSampleDecode(sampleArr);
+    if (!dec) return false;
+    const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));
+    g.echt = info.m === 'r';
+    g.name = imSchildName(p.name);
+    imGeistInfoSetzen(g, info);
+    g.p2pAt = performance.now();
+    const periode = g.echt ? Math.max(1, meins.n) : 1;
+    const ok = imGeistFuettern(g, [dec], periode, imServerJetzt());
+    if (ok) {
+      // Direktkanal liefert alle 50 ms: enger Horizont verhindert Ueberschwingen.
+      const letzterLag = g.lags.length ? g.lags[g.lags.length - 1] : 50;
+      g.horizont = Math.max(150, Math.min(700, letzterLag + 180));
+    }
+    return ok;
+  }
+  function imP2pPosEmpfang(fromPeerPid, raw) {
+    let arr;
+    try { arr = JSON.parse(raw); } catch (e) { return; }
+    if (!Array.isArray(arr) || arr.length < 2 || !Array.isArray(arr[1])) return;
+    const senderPid = String(arr[0] || ''), sampleArr = arr[1];
+    if (!senderPid || senderPid === im.pid) return;
+    if (imIstHost()) {
+      // Ein Gast darf nur seine eigene Kennung senden; Host leitet sofort an alle anderen Gaeste weiter.
+      if (senderPid !== fromPeerPid) return;
+      imP2pRelaySample(senderPid, sampleArr, imP2p.peers);
+    }
+    imP2pGeistFuettern(senderPid, sampleArr);
+  }
+  function imP2pEvtEmpfang(peer, raw) {
+    let m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    peer.lastRx = Date.now();
+    if (m.t === 'ping') {
+      if (peer.evt && peer.evt.readyState === 'open') {
+        try { peer.evt.send(JSON.stringify({ t: 'pong', ts: m.ts, srv: Math.round(imServerJetzt()) })); } catch (e) { /* egal */ }
+      }
+      return;
+    }
+    if (m.t === 'pong') {
+      const jetzt = Date.now(), rtt = jetzt - Number(m.ts || 0);
+      if (rtt >= 0 && rtt < 5000) {
+        peer.rtt = Math.round(rtt);
+        if (Number.isFinite(m.srv) && rtt < 500) imUhrProbe(Number(m.ts), jetzt, Number(m.srv));
+        imZeichnen();
+      }
+      return;
+    }
+    if (m.t === 'p2p_list' && Array.isArray(m.pids)) {
+      const set = {};
+      m.pids.forEach((id) => { set[String(id)] = true; });
+      imP2p.hostP2pSet = set;
+      imZeichnen();
+      return;
+    }
+    if (m.t === 'plan' && m.plan && !imIstHost() && im.raum) {
+      im.raum.plan = m.plan;
+      imMeisterAusRaum(im.raum);
+      imZeichnen();
+      return;
+    }
+    if (m.t === 'start' && m.start && !imIstHost() && im.raum) {
+      if (m.plan) im.raum.plan = m.plan;
+      im.raum.phase = m.phase || 'rennen';
+      im.raum.start = m.start;
+      imStartPruefen(im.raum);
+      imZeichnen();
+      return;
+    }
+    if (m.t === 'ende' && !imIstHost() && im.raum) {
+      im.raum.phase = 'lobby';
+      if (Number.isFinite(m.endeNr)) im.raum.endeNr = m.endeNr;
+      imEndePruefen(im.raum);
+      imZeichnen();
+      return;
+    }
+    if (m.t === 'meister' && m.meister && !imIstHost()) {
+      im.meisterStand = m.meister;
+      if (m.meister.fertig && m.meister.id && m.meister.id !== im.meisterStandId) {
+        im.meisterStandId = m.meister.id;
+        const top = Array.isArray(m.meister.stand) && m.meister.stand[0];
+        showHudToast(t('Meisterschaft beendet') + (top ? ': ' + top.n + ' (' + top.p + ' ' + t('Pkt.') + ')' : ''));
+      }
+      imZeichnen();
+      return;
+    }
+    if (m.t === 'stand' && m.pid && m.s && im.raum) {
+      const sender = String(m.pid);
+      if (imIstHost()) {
+        if (sender !== peer.pid) return;
+        imP2pEvtAlle(m, peer.pid);
+      }
+      const sp = (im.raum.spieler || []).find((x) => x.pid === sender);
+      if (sp) {
+        sp.s = Object.assign(sp.s || {}, m.s);
+        sp.alter = 0;
+        imZielPruefen(im.raum);
+        imGelbPruefen(im.raum);
+        imStandZeichnen();
+      }
+      return;
+    }
+    if (m.t === 'bye') {
+      imP2pPeerSchliessen(peer);
+      delete imP2p.peers[peer.pid];
+      if (imIstHost()) imP2pListeSenden();
+      imZeichnen();
+    }
+  }
+  function imP2pPeerStatus(pid, raum) {
+    if (!raum) return { code: 'relay', text: t('über Server'), rtt: null };
+    if (pid === raum.host) {
+      if (im.pid === raum.host) {
+        const n = Object.keys(imP2p.peers).filter((k) => imP2p.peers[k] && imP2p.peers[k].state === 'open').length;
+        return { code: 'host', text: t('Host') + (n ? ' · ' + n + ' ' + t('direkt') : ''), rtt: null };
+      }
+      const pr = imP2p.peers[raum.host];
+      if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
+      if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
+      return { code: 'relay', text: t('über Server'), rtt: null };
+    }
+    if (im.pid === raum.host) {
+      const pr = imP2p.peers[pid];
+      if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt'), rtt: pr.rtt };
+      if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
+      return { code: 'relay', text: t('über Server'), rtt: null };
+    }
+    if (pid === im.pid) {
+      const pr = imP2p.peers[raum.host];
+      if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
+      if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
+      return { code: 'relay', text: t('über Server'), rtt: null };
+    }
+    if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
+    return { code: 'relay', text: t('über Server'), rtt: null };
+  }
+
+  // ---- Server-Browser (offene oeffentliche Raeume, v1.8.162) -------------------------------------------------------
+  function imMmSs(s) {
+    const g = Math.max(0, Math.round(s || 0));
+    const m = Math.floor(g / 60), r = g % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function imBrowserStatusText(r, jetzt) {
+    if (!r) return '';
+    if (r.phase === 'fertig') return t('Beendet');
+    if (r.phase === 'rennen') {
+      if (r.modus === 'laps' || r.modus === 'knockout') {
+        const rd = Math.min(r.limit || 1, (r.lap || 0) + (r.lap >= (r.limit || 1) ? 0 : 1));
+        return t('Rennen') + ' · ' + t('Runde') + ' ' + rd + '/' + (r.limit || 1);
+      }
+      if (r.modus === 'practice' && !(r.limit > 0)) return t('Training') + ' · ' + t('läuft');
+      if (r.startAt > 0 && r.limit > 0) {
+        const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
+        if (now < r.startAt) return t('Startet gleich');
+        const restS = Math.max(0, Math.round(r.limit * 60 - (now - r.startAt) / 1000));
+        return t('Rennen') + ' · ' + t('noch') + ' ' + imMmSs(restS);
+      }
+      return t('Rennen') + ' · ' + t('läuft');
+    }
+    return t('Lobby');
+  }
+  function imBrowserAlterText(alterS) {
+    const s = Math.max(0, Math.round(alterS || 0));
+    if (s < 60) return t('gerade eben');
+    if (s < 3600) return Math.floor(s / 60) + ' ' + t('Min.');
+    return Math.floor(s / 3600) + ' ' + t('Std.');
+  }
+  function imBrowserZeichnen(raeume, jetzt) {
+    const tb = $('im-liste');
+    if (!tb) return;
+    const liste = Array.isArray(raeume) ? raeume : imBrowser.raeume;
+    const info = $('im-liste-info');
+    if (info) {
+      if (imBrowser.fehler) info.textContent = imBrowser.fehler;
+      else if (liste.length) info.textContent = liste.length + ' ' + (liste.length === 1 ? t('offener Raum') : t('offene Räume'));
+      else info.textContent = '';
+    }
+    if (!liste.length) {
+      tb.innerHTML = '<tr><td colspan="7" class="muted">' + imEsc(t('Keine offenen Räume.')) + '</td></tr>';
+      return;
+    }
+    const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
+    tb.innerHTML = liste.map((r) => {
+      const titel = r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code);
+      const voll = (r.n || 0) >= (r.max || 8);
+      const st = imBrowserStatusText(r, now);
+      const alt = imBrowserAlterText(r.alterS);
+      const trName = r.track ? t(r.track) : '–';
+      return '<tr><td><b>' + imEsc(titel) + '</b></td><td>' + imEsc(trName) + '</td>'
+        + '<td>' + (r.n || 0) + '/' + (r.max || 8) + '</td>'
+        + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
+        + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
+        + '<td>' + imEsc(alt) + '</td>'
+        + '<td><button type="button" class="im-join-btn" data-im-code="' + imEsc(r.code) + '"' + (voll ? ' disabled' : '') + '>' + imEsc(voll ? t('Voll') : t('Beitreten')) + '</button></td></tr>';
+    }).join('');
+  }
+  async function imBrowserLaden() {
+    if (imBrowser.laeuft || im.an) return;
+    imBrowser.laeuft = true;
+    try {
+      const j = await imPost({ a: 'liste', k: 'l' + Math.random().toString(36).slice(2, 12) });
+      if (j && j.ok && Array.isArray(j.raeume)) {
+        imBrowser.raeume = j.raeume;
+        imBrowser.zuletzt = Date.now();
+        imBrowser.fehler = '';
+      } else if (j && !j.ok && j.fehler !== 'zu schnell') {
+        imBrowser.fehler = t(j.fehler || 'Raumliste nicht verfügbar');
+      }
+    } catch (e) {
+      imBrowser.fehler = t('Raumliste nicht erreichbar');
+    } finally {
+      imBrowser.laeuft = false;
+      imBrowserZeichnen(imBrowser.raeume);
+    }
+  }
+  function imBrowserOffen() {
+    if (im.an || document.hidden) return false;
+    const tp = $('tab-mp'), sub = $('sub-mp-inet');
+    return !!(tp && tp.classList.contains('active') && sub && sub.classList.contains('on'));
+  }
+  function imBrowserTakt() {
+    const offen = imBrowserOffen();
+    if (offen && !imBrowser.timer) {
+      imBrowserLaden();
+      imBrowser.timer = setInterval(() => { if (imBrowserOffen()) imBrowserLaden(); else imBrowserTakt(); }, IM_BROWSER_MS);
+    } else if (!offen && imBrowser.timer) {
+      clearInterval(imBrowser.timer);
+      imBrowser.timer = null;
+    }
+  }
+
+  // ---- Raumueberblick und Meisterschaft im Raum (v1.8.162) ---------------------------------------------------------
+  function imPlanDaten(plan) {
+    if (!plan) return {};
+    const o = Object.assign({}, plan);
+    if (typeof o.x === 'string' && o.x) {
+      try { Object.assign(o, JSON.parse(o.x)); } catch (e) { /* egal */ }
+    }
+    return o;
+  }
+  function imMeisterAusRaum(raum) {
+    if (!raum || !raum.plan) return;
+    const p = imPlanDaten(raum.plan);
+    if (p.meister && typeof p.meister === 'object') {
+      im.meisterStand = p.meister;
+      if (p.meister.fertig && !imIstHost() && p.meister.id && p.meister.id !== im.meisterStandId) {
+        im.meisterStandId = p.meister.id;
+        const top = Array.isArray(p.meister.stand) && p.meister.stand[0];
+        showHudToast(t('Meisterschaft beendet') + (top ? ': ' + top.n + ' (' + top.p + ' ' + t('Pkt.') + ')' : ''));
+      }
+    }
+  }
+  function imModusName(modus) {
+    const sel = $('race-mode');
+    const opt = sel ? [...sel.options].find((o) => o.value === modus) : null;
+    return opt ? opt.textContent.trim() : String(modus || 'laps');
+  }
+  function imFahrgefuehlName(fz, preset) {
+    if (fz && fz.m === 'v' && fz.fg) {
+      return typeof vfHandlingName === 'function' ? vfHandlingName(fz.fg) : fz.fg;
+    }
+    const p = preset || (fz && fz.fg) || '';
+    if (!p || p === 'eigen') return t('Eigene Abstimmung');
+    return typeof window.__presetLabel === 'function' ? t(window.__presetLabel(p)) : p;
+  }
+  function imWetterName(wx) {
+    if (wx === 'rain') return t('Regen');
+    if (wx === 'wechsel') return t('Wechselhaft');
+    return t('Trocken');
+  }
+  // Reine Aufbereitung fuer den Raumueberblick (Strecke, Fahrzeugeinstellungen, Rennueberblick).
+  function imUeberblickDaten(plan, raum) {
+    const p = imPlanDaten(plan);
+    const st = imPlanSt(plan);
+    const fz = p.fz && typeof p.fz === 'object' ? p.fz : null;
+    const host = raum && (raum.spieler || []).find((x) => x.pid === raum.host);
+    const modusArt = (st && st.m) || (fz && fz.m) || (host && host.info && host.info.m) || 'v';
+    // 1. Strecke
+    const stName = st ? imStName(st) : ((host && host.info && host.info.sn) ? t(host.info.sn) : '–');
+    const strecke = stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt'));
+    // 2. Fahrzeugeinstellungen
+    const autoTeile = [];
+    const erzwungen = !!(p.preset || (fz && fz.zw));
+    autoTeile.push(imFahrgefuehlName(fz, p.preset) + (erzwungen ? ' (' + t('erzwungen') + ')' : ''));
+    if (p.pit > 0) autoTeile.push(t('Boxenstopps') + ': ' + p.pit);
+    if (p.tank > 0) autoTeile.push(t('Tank') + ': ' + p.tank + ' L');
+    else if (fz && fz.spr) autoTeile.push(t('Spritverbrauch'));
+    if (p.wx && p.wx !== 'dry') autoTeile.push(imWetterName(p.wx) + (p.wxChange ? ' (' + t('wechselnd') + ')' : ''));
+    else if (p.wxChange) autoTeile.push(t('Wetter wechselnd'));
+    if (fz && fz.sch) autoTeile.push(t('Schaden'));
+    if (fz && fz.rei) autoTeile.push(t('Reifenverschleiß'));
+    if (p.autoGelb && p.autoGelb !== 'aus') autoTeile.push(t('Auto-Gelb') + ': ' + (p.autoGelb === 'alle' ? t('alle') : t('NPCs')));
+    // 3. Rennueberblick
+    const rennTeile = [];
+    const mName = imModusName(p.modus);
+    const lim = Number(p.limit);
+    if (p.modus === 'laps' || p.modus === 'knockout') rennTeile.push(mName + ' · ' + (lim || 5) + ' ' + t('Runden'));
+    else if (p.modus === 'practice' && !(lim > 0)) rennTeile.push(mName + ' · ' + t('ohne Limit'));
+    else rennTeile.push(mName + ' · ' + (lim || 5) + ' ' + t('Min.'));
+    if (p.modus === 'laps' || p.modus === 'endurance' || p.modus === 'time') {
+      rennTeile.push(p.fliegend ? t('Fliegender Start') : t('Stehender Start'));
+    }
+    if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
+    return { strecke, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
+  }
+  function imUeberblickZeichnen(raum) {
+    if (!raum) return;
+    const d = imUeberblickDaten(raum.plan, raum);
+    if ($('im-ov-k-strecke')) $('im-ov-k-strecke').textContent = t('Strecke');
+    if ($('im-ov-k-auto')) $('im-ov-k-auto').textContent = t('Fahrzeugeinstellungen');
+    if ($('im-ov-k-rennen')) $('im-ov-k-rennen').textContent = t('Rennüberblick');
+    if ($('im-ov-strecke')) $('im-ov-strecke').textContent = d.strecke;
+    if ($('im-ov-auto')) $('im-ov-auto').textContent = d.auto;
+    if ($('im-ov-rennen')) $('im-ov-rennen').textContent = d.rennen;
+  }
+  function imMeisterZeichnen() {
+    const el = $('im-meister');
+    if (!el) return;
+    const m = im.meisterStand;
+    if (!m) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    let h = '<div class="im-ms-kopf"><b>' + imEsc(t('Meisterschaft')) + '</b> · '
+      + imEsc(m.fertig ? t('Endstand') : (t('Event') + ' ' + m.nr + '/' + m.von))
+      + (m.titel && !m.fertig ? ' · ' + imEsc(m.titel) : '') + '</div>';
+    if (Array.isArray(m.stand) && m.stand.length) {
+      h += '<table class="cm-tab im-ms-tab">' + m.stand.map((s, i) => '<tr><td>' + (i + 1) + '.</td><td>' + imEsc(s.n)
+        + (s.k > 0 ? ' <span class="im-badge">+' + (s.k | 0) + ' kg</span>' : '')
+        + '</td><td><b>' + (s.p | 0) + '</b> ' + imEsc(t('Pkt.')) + '</td></tr>').join('') + '</table>';
+    }
+    el.innerHTML = h;
+  }
+
   // ---- Anzeige: Lobby (Unterseite) und Rangliste im Rennen ---------------------------------------------------------
   const IM_SYMBOL = { v: '🖥', r: '🏎' };
   function imPlanText(plan) {
@@ -154739,20 +156076,27 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const raum = im.raum;
     if (im.an && raum) {
       if ($('im-code')) $('im-code').textContent = im.code;
+      if ($('im-vis')) $('im-vis').textContent = raum.pub === false ? t('Privat') : t('Öffentlich');
       if ($('im-plan')) $('im-plan').textContent = t('Rennen') + ': ' + imPlanText(raum.plan) + (raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      imUeberblickZeichnen(raum);
+      imMeisterZeichnen();
       const meins = imStrecke();
       const rows = (raum.spieler || []).map((p) => {
         const info = p.info || {};
         const strecke = imLobbyStrecke(p, raum, meins);
         const auto = info.m === 'v' && typeof vfAutoName === 'function' && info.a ? vfAutoName(info.a) : (info.a || '–');
+        const verb = imP2pPeerStatus(p.pid, raum);
         return '<tr class="' + (imAktiv(p) ? '' : 'im-blass') + (p.pid === im.pid ? ' im-ich' : '') + '"><td>' + (p.pid === raum.host ? '★' : '') + '</td>'
           + '<td>' + imEsc(p.name) + '</td><td title="' + imEsc(info.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[info.m === 'v' ? 'v' : 'r'] + '</td>'
-          + '<td>' + imEsc(auto) + '</td><td>' + imEsc(strecke) + '</td></tr>';
+          + '<td>' + imEsc(auto) + '</td><td>' + imEsc(strecke) + '</td>'
+          + '<td><span class="im-conn im-conn-' + imEsc(verb.code) + '">' + imEsc(verb.text) + '</span></td></tr>';
       });
-      if ($('im-lobby')) $('im-lobby').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted">–</td></tr>';
+      if ($('im-lobby')) $('im-lobby').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted">–</td></tr>';
       const host = imIstHost();
       if ($('im-start')) $('im-start').hidden = !host;
+      if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
+      if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
     }
     imStandZeichnen();
@@ -154789,10 +156133,32 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
     #im-stand .im-gelb { color: #ffd400; }
     .im-blass { opacity: .5; }
-    #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; }
-    #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 8px; }
+    #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 6px; }
     #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
+    #sub-mp-inet #im-raumname { width: 13em; }
+    #sub-mp-inet .im-pub-wahl, #sub-mp-inet .im-force { display: inline-flex; align-items: center; gap: 6px; }
     #sub-mp-inet .im-ich td { font-weight: 700; }
+    #sub-mp-inet .im-badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(255,255,255,.1); color: var(--muted); }
+    #sub-mp-inet .im-browser { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
+    #sub-mp-inet .im-browser-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    #sub-mp-inet .im-browser-kopf h3 { margin: 0; font-size: 15px; }
+    #sub-mp-inet .im-browser-tab td, #sub-mp-inet .im-browser-tab th { font-size: 12.5px; }
+    #sub-mp-inet .im-phase { font-size: 11.5px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.08); white-space: nowrap; }
+    #sub-mp-inet .im-phase-rennen { background: rgba(46, 224, 106, .18); color: #6ef09a; }
+    #sub-mp-inet .im-phase-fertig { background: rgba(255, 176, 46, .18); color: #ffc864; }
+    #sub-mp-inet .im-ueberblick { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 10px 0; }
+    #sub-mp-inet .im-ov-karte { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); }
+    #sub-mp-inet .im-ov-k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-bottom: 3px; }
+    #sub-mp-inet .im-ov-v { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    #sub-mp-inet .im-meister { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: rgba(255, 176, 46, .1); border: 1px solid rgba(255, 176, 46, .28); }
+    #sub-mp-inet .im-ms-kopf { font-size: 13px; margin-bottom: 4px; }
+    #sub-mp-inet .im-ms-tab { margin: 0; }
+    #sub-mp-inet .im-conn { font-size: 11.5px; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+    #sub-mp-inet .im-conn-direct { background: rgba(46, 224, 106, .18); color: #6ef09a; }
+    #sub-mp-inet .im-conn-host { background: rgba(0, 163, 224, .18); color: #6ad3ff; }
+    #sub-mp-inet .im-conn-connecting { background: rgba(255, 176, 46, .18); color: #ffc864; }
+    #sub-mp-inet .im-conn-relay { background: rgba(255, 255, 255, .08); color: var(--muted); }
     /* v1.8.155: Ladesymbol nach "Rennen fuer alle starten" (Knopf der Lobby und Startkachel auf FAHREN). */
     #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { content: ''; display: inline-block; width: .9em; height: .9em;
       margin-right: .45em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
@@ -154812,11 +156178,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     kn('im-weg', () => imVerlassen());
     kn('im-start', () => imStartFuerAlle());
     kn('im-ende', () => imEndeFuerAlle());
+    kn('im-liste-neu', () => imBrowserLaden());
+    kn('im-meister-knopf', () => { if (typeof meisterOeffnen === 'function') meisterOeffnen(); });
     kn('im-code-kopieren', () => { try { navigator.clipboard.writeText(im.code); showHudToast(t('Kopiert')); } catch (e) { /* egal */ } });
     kn('im-erkl-knopf', (e) => { e.stopPropagation(); if (typeof optInfoOeffnen === 'function') optInfoOeffnen(t('Internet Multiplayer'), $('im-erkl').innerHTML); });
+    const listeEl = $('im-liste');
+    if (listeEl) listeEl.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.im-join-btn') : null;
+      if (btn && btn.dataset.imCode) imBeitreten(btn.dataset.imCode);
+    });
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
-    ['race-mode', 'race-limit'].forEach((id) => { const el = $(id); if (el) el.addEventListener('change', imPlanGeaendert); });
+    ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required',
+     'race-fuel-start', 'race-auto-gelb', 'im-force-preset', 'setting-crash-damage', 'setting-crash-schaden',
+     'setting-fuel-drain', 'setting-tyres'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('change', imPlanGeaendert);
+    });
+    document.addEventListener('visibilitychange', () => imBrowserTakt());
     // Neu geladen oder kurz weg: mit der gemerkten Kennung weiter (hoechstens 15 min alt, nur mit Zustimmung).
     setTimeout(() => {
       try { if (navigator.webdriver) return; } catch (e) { /* egal */ }
