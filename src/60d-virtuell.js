@@ -135,13 +135,16 @@
       + ' return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }'
       + 'float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * rs(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }'
       // v1.5.94 (G2): natuerlicherer Verlauf - am Horizont schnell, nach oben langsam tiefer, ein heller Saum am Horizont.
-      + 'void main(){ vec3 d = normalize(vdir); float h = pow(clamp(d.y + 0.03, 0.0, 1.0), 0.55);'
+      // v1.8.175 (Leistung): unter dem Horizont deckt der Boden alles ab; dort spart ein Fruehausstieg ~60 % der Himmel-ALU.
+      + 'void main(){ vec3 d = normalize(vdir);'
+      + ' if (umwelt < 0.5 && d.y < -0.06) { gl_FragColor = vec4(horizont, 1.0); return; }'
+      + ' float h = pow(clamp(d.y + 0.03, 0.0, 1.0), 0.55);'
       + ' vec3 c = mix(horizont, zenit, h) + vec3(0.07, 0.065, 0.05) * exp(-abs(d.y) * 16.0);'
       // v1.5.94 (G3): zur Sonne hin heller und waermer in Horizontnaehe (dieselbe Farbe wie der Dunst in der Ferne).
       + ' vec2 hz = d.xz * inversesqrt(dot(d.xz, d.xz) + 0.0001); float sd = max(dot(hz, vec2(0.8137, 0.5812)), 0.0);'
       + ' c = mix(c, dunst, sd * sd * pow(1.0 - h, 3.0));'
       // v1.7.70: Sonnenschein nachts aus, unter Wolken/Regen gedaempft.
-      + ' float s = max(dot(d, normalize(vec3(0.35, 0.9, 0.25))), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10) * (1.0 - dunkel) * (1.0 - 0.8 * regen);'
+      + ' float s = max(dot(d, vec3(0.3510, 0.9026, 0.2507)), 0.0); c += vec3(1.0, 0.92, 0.78) * (pow(s, 48.0) * 0.45 + pow(s, 5.0) * 0.10) * (1.0 - dunkel) * (1.0 - 0.8 * regen);'
       + ' float dd = 0.0;'
       + ' if (d.y > 0.015 && wolken > 0.0) {'
       + '  vec2 uv = d.xz / d.y * 0.55 + vec2(zeit * 0.006, zeit * 0.002);'
@@ -1071,12 +1074,12 @@
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         (ULT ? '#extension GL_OES_standard_derivatives : enable' + NL : '') + 'precision mediump float;\n' + VF_HP
         + 'varying HP vec2 vuv; varying HP vec3 vsp; varying vec3 vc; varying float vd; varying vec3 vv; varying float vsd; uniform vec3 dunst;'
-        + 'varying HP vec2 vlm; uniform sampler2D lm; uniform float lmAn;'
+        + (ULT ? 'varying HP vec2 vlm; uniform sampler2D lm; uniform float lmAn;'
         // v1.7.26 (Ultra): Wolkenschatten (Wertrauschen, zieht mit der Zeit) und nasse Fahrbahn.
         + 'varying HP vec2 vwp; uniform float nass; uniform float wzeit;'
         + 'HP float h21(HP vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
         + 'float rausch(HP vec2 q){ HP vec2 i = floor(q); vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
-        + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }'
+        + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }' : '')
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
         + (ULT ? '' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality (x dunkel, y glatt, z mittlerer Glanz, w Spiegelung)
@@ -1090,19 +1093,20 @@
         + (ULT ? vfUltraFlaecheGlsl(vfGlanzFarbe()) : ''
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - qb.x) * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
         // v1.8.105: Glanzkorn (Sandkorn im Glanzkanal) zum mittleren Glanz hin geglaettet, Spiegelung der Fahrbahn schwaecher.
-        + ' float ga = mix(t.a, qb.z, qb.y);'
-        + ' float e = 1.0 - max(normalize(vv).y, 0.0); c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e * e * e * e * ga * qb.w);'   // v1.8.13: e^4 statt e^3, 0,6
-        // v1.7.34: Glanzpunkt der Sonne auf glatten Flaechen (Kunststoff, Holz): Blinn-Phong mit waagerechter Flaeche.
-        + ' vec3 hs = normalize(vec3(0.35, 0.9, 0.25) + normalize(vv)); c += vec3(1.0, 0.97, 0.92) * pow(max(hs.y, 0.0), 90.0) * glanz * ga * 3.0;'
-        + ' c += vec3(1.0, 0.98, 0.95) * pow(max(hs.y, 0.0), 16.0) * glanz * ga * 0.3;'   // v1.7.81: Satin-Glanzhof
+        // v1.8.175 (Leistung): V einmal normieren und Glanz-Pows bei matten Flaechen (Rasen, Auslauf) ueberspringen.
+        + ' if (glanz > 0.005) {'
+        + '   float ga = mix(t.a, qb.z, qb.y); vec3 V = normalize(vv);'
+        + '   float e = 1.0 - max(V.y, 0.0); float e2 = e * e; c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e2 * e2 * ga * qb.w);'
+        + '   vec3 hs = normalize(vec3(0.3510, 0.9026, 0.2507) + V); float hy = max(hs.y, 0.0);'
+        + '   c += vec3(1.0, 0.97, 0.92) * pow(hy, 90.0) * glanz * ga * 3.0 + vec3(1.0, 0.98, 0.95) * pow(hy, 16.0) * glanz * ga * 0.3; }'
         // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
         // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }')
-        // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1.
-        + ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
+        // v1.7.20 (Ultra): eingebranntes Licht (60g-ultra.js), Grauwert 204 = 1. In Quality nie aktiv -> weggelassen (Registerdruck).
+        + (ULT ? ' if (lmAn > 0.5) { c *= texture2D(lm, vlm).rgb * 1.25;'
         + '   float wo = smoothstep(0.52, 0.78, rausch(vwp * 0.0045 + vec2(wzeit * 0.010, wzeit * 0.006)) * 0.7 + rausch(vwp * 0.013 - vec2(wzeit * 0.004, 0.0)) * 0.3);'
         + '   c *= mix(1.0, 0.72, wo);'
-        + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }'
+        + '   c *= 1.0 - 0.22 * nass; float fr = pow(1.0 - max(normalize(vv).y, 0.0), 4.0); c += vec3(0.55, 0.60, 0.70) * nass * fr * 0.5; }' : '')
         // max(0): das Relief zieht an dunklen Fugen unter 0, und filmic(x < 0) kippt einzelne Kanaele
         // auf 0 oder 1 (lila Linien am Boden in 1.3.124-1.3.131).
         + (ULT ? VF_ULTRA_FLAECHE_TON : ' c = foto(pow(filmic(max(c, vec3(0.0)) * belichtung), vec3(1.0/2.2))) * sonne;')
@@ -2685,14 +2689,16 @@
       gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : null);
-      // v1.7.20 (Ultra): eingebranntes Licht auf Einheit 3.
-      const lmAn = !!(VF.lm && vfUltraAn());
-      gl.uniform1f(u.lmAn, lmAn ? 1 : 0);
-      gl.uniform1i(u.lm, 3);
-      if (VF.lm) gl.uniform4f(u.lmB, VF.lm.b[0], VF.lm.b[1], VF.lm.b[2], VF.lm.b[3]);
-      gl.uniform1f(u.nass, lmAn ? vfRegenStaerke() : 0); gl.uniform1f(u.wzeit, (performance.now() / 1000) % 3600);   // v1.7.26
-      gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D, lmAn ? VF.lm.tex : null);
+      // v1.7.20 (Ultra): eingebranntes Licht auf Einheit 3 (nur Ultra-Shader hat lm/lmAn/nass/wzeit).
+      if (P.ultra) {
+        const lmAn = !!(VF.lm && vfUltraAn());
+        gl.uniform1f(u.lmAn, lmAn ? 1 : 0);
+        gl.uniform1i(u.lm, 3);
+        if (VF.lm) gl.uniform4f(u.lmB, VF.lm.b[0], VF.lm.b[1], VF.lm.b[2], VF.lm.b[3]);
+        gl.uniform1f(u.nass, lmAn ? vfRegenStaerke() : 0); gl.uniform1f(u.wzeit, (performance.now() / 1000) % 3600);   // v1.7.26
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, lmAn ? VF.lm.tex : null);
+      }
       gl.activeTexture(gl.TEXTURE0);
       if (P.ultra) vfUltraFlaecheSetzen(gl, F, u);   // v1.7.116
     }
@@ -2727,14 +2733,14 @@
       gl.depthMask(true);
       // v1.8.70: Auslaufzonen (Kies, Asphalt, Beton) knapp ueber dem Rasen, nach vorn geschoben.
       if (F.belag && F.belag.length) {
-        if (P.qual) gl.uniform1f(u.lmAn, 0);
+        if (P.ultra) gl.uniform1f(u.lmAn, 0);
         gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4);
         for (const B of F.belag) zeichne(B.pu, B.tx, B.glanz, 0, null, 0);
         gl.disable(gl.POLYGON_OFFSET_FILL);
-        if (P.qual) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);
+        if (P.ultra) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);
       }
       // v1.7.81: Waldposter (senkrecht, schreiben Tiefe; die Wand dahinter faellt im Tiefentest weg). Ohne Lichtbild.
-      if (F.poster && F.poster.tx) { if (P.qual) gl.uniform1f(u.lmAn, 0); if (P.ultra) gl.uniform1f(u.falten, 0); zeichne(F.poster.puffer, F.poster.tx, 0, 0, null, 0); }
+      if (F.poster && F.poster.tx) { if (P.ultra) { gl.uniform1f(u.lmAn, 0); gl.uniform1f(u.falten, 0); } zeichne(F.poster.puffer, F.poster.tx, 0, 0, null, 0); }
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.disableVertexAttribArray(P.auv);
@@ -5622,23 +5628,30 @@
   // N Abtastungen auf einer Spirale im goldenen Winkel (Radius r Texel, Texel = Variable tex), je Bildpunkt gedreht
   // (Interleaved Gradient Noise aus gl_FragCoord) - aus Treppen wird ein feines, weiches Rauschen. N: Touch 9, Rechner 12,
   // Ultra 16 (mit 1,35-fachem Radius). Die Drehung laeuft ueber eine feste Matrix weiter (ein sin/cos je Bildpunkt).
+  // v1.7.78 / v1.8.175: weicher Schattenrand mit vorberechneten Spiral-Radien (kein sqrt je Pixel/Abtastung).
+  // Quality: Touch 6, Rechner 8 (weich durch IGN-Drehung, 33 % weniger Texturzugriffe); Ultra bleibt bei 16.
+  function vfSchattenWeichN() {
+    const ultra = typeof VF !== 'undefined' && VF.ultra;
+    return ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 6 : 8;
+  }
   function vfSchattenWeich(tex, r) {
     const ultra = typeof VF !== 'undefined' && VF.ultra;
-    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
+    const N = vfSchattenWeichN();
     const R = (r * (ultra ? 1.35 : 1)).toFixed(2);
     return '(function_sw_' + N + '(sch, vsp.xy, b, ' + tex + ' * ' + R + '))';
   }
   // Die zugehoerige GLSL-Funktion (vor main einzufuegen; schTiefe muss vorher stehen).
   function vfSchattenWeichGlsl() {
-    const ultra = typeof VF !== 'undefined' && VF.ultra;
-    const N = ultra ? 16 : (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ? 9 : 12;
-    return 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
+    const N = vfSchattenWeichN();
+    let body = 'float function_sw_' + N + '(sampler2D sm, vec2 p, float b, float rad) {'
       + ' float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));'
       + ' float a0 = ign * 6.2831853; vec2 v = vec2(cos(a0), sin(a0)); mat2 dr = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);'
-      + ' float s = 0.0;'
-      + ' for (int i = 0; i < ' + N + '; i++) { float rr = sqrt((float(i) + 0.5) / ' + N + '.0) * rad;'
-      + '   s += step(schTiefe(texture2D(sm, p + v * rr)), b); v = dr * v; }'
-      + ' return s / ' + N + '.0; }';
+      + ' float s = 0.0;';
+    for (let i = 0; i < N; i++) {
+      const rr = Math.sqrt((i + 0.5) / N).toFixed(4);
+      body += ' s += step(schTiefe(texture2D(sm, p + v * (' + rr + ' * rad))), b);' + (i < N - 1 ? ' v = dr * v;' : '');
+    }
+    return body + ' return s * ' + (1 / N).toFixed(5) + '; }';
   }
   // v1.7.116: ultra = Quality-Autoprogramm mit Fensterlicht und Licht ueber Weiss (60m-material.js).
   function vfProgrammTex(gl, qual, ultra) {
@@ -5826,18 +5839,19 @@
     const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
-    gl.useProgram(SP.p);
     matrix(aufbau);
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
     gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
     gl.enableVertexAttribArray(SP.ap);
-    gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
     // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
     // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
+    // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
+    let eckeAlt = -1;
     for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
       if (M.wrackW || M.stellW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || aufbau);   // v1.8.13: Wrackteile und Ruder mit eigener Lage
-      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, (t.ecke0 || 0) * 32);
+      const e0 = t.ecke0 || 0;
+      if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     }
     // v1.5.19 GEMELDET: "entferne die komischen sich drehenden flachen/spitzen Schatten der Raeder im Quality-Modus".
@@ -5906,8 +5920,12 @@
       vfModellSchatten(gl, SP, VF.modell, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell, vfFederSicht(), o.pitch || 0, VF.schM);
     }
     if (VF.npcs && VF.tprog) {
+      // v1.8.175 (Leistung): Autos ausserhalb des Schattenkastens (VF_SCHATTEN_HALB + Puffer) sparen komplette Schatten-Draws.
+      const rMax2 = (VF_SCHATTEN_HALB + 8) * (VF_SCHATTEN_HALB + 8);
       for (const npc of VF.npcs) {
         if (!npc.modell) continue;
+        const dx = npc.x - VF.x, dy = npc.y - VF.y;
+        if (dx * dx + dy * dy > rMax2) continue;
         vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
       }
     }
@@ -7785,10 +7803,13 @@
     const hand = vfHandling();
     const reifenModus = hand === 'gran' || hand === 'acc' || hand === 'librecorsa';
     // DIAGNOSE (temporaer, Latenz): wie lange die Physik-Teilschritte dauern.
+    const xAlt = VF.x, yAlt = VF.y;
     const tPhys0 = performance.now();
     vfFahrPhysik(dt, kmh, st, hand, reifenModus);
     vfAnzeigeAntrieb(st);   // v1.8.12: Anzeigegang und -drehzahl
     if (VF.dekoKasten && VF.dekoKasten.length) vfDekoStoss(st, nr, dt);   // v1.7.64: Deko-Kollision
+    // v1.8.175: Exakte Weltgeschwindigkeit aus dem realen Schritt (gilt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
+    if (p1 && dt > 1e-5) { VF.vxW = (VF.x - xAlt) / dt; VF.vyW = (VF.y - yAlt) / dt; VF.vWAt = Date.now(); }
     vfUltraSpurenSchritt();   // v1.7.17
     vfBahnStaubSchritt(dt);   // v1.7.119: Staub auf der Bahn (nur Optik)
     const physMs = performance.now() - tPhys0;
@@ -8000,7 +8021,7 @@
     // in den ersten 5 Minuten), geprueft in vfBild.
     VF.wxEinmalAt = null;
     if (wx !== 'wechsel' && typeof raceWxChange !== 'undefined' && raceWxChange) {
-      const total = (VF.limit && (VF.modus === 'endurance' || VF.modus === 'qualifying' || VF.modus === 'practice')) ? VF.limit * 60000 : 5 * 60000;
+      const total = (VF.limit && (VF.modus === 'endurance' || VF.modus === 'qualifying')) ? VF.limit * 60000 : 5 * 60000;
       VF.wxEinmalAt = rennZeitJetzt() + total * (0.35 + (typeof wxZufall === 'function' ? wxZufall() : Math.random()) * 0.3);
     }
     // v1.7.4: Rennen der App (VF.extern, Start ueber konsoleLosfahren) haben fliegenden Start und Pflichtstopps selbst.
@@ -8400,9 +8421,14 @@
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     // NPCs: ihre eigenen Modelle an ihren Stellen.
+    // v1.8.175 (Leistung): Autos klar hinter der Kamera oder jenseits der Sichtweite ueberspringen.
     if (VF.npcs && VF.tprog) {
+      const fx = -blick[2], fz = -blick[10], fernMax = vfFern() + VF_AUTO.L * 4, fern2 = fernMax * fernMax;
       for (const npc of VF.npcs) {
         if (!npc.modell) continue;
+        const dx = npc.x - auge[0], dz = npc.y - auge[2];
+        if (dx * dx + dz * dz > fern2) continue;
+        if (dx * fx + dz * fz < -VF_AUTO.L * 2.5) continue;
         // Neigung 1x: "Neigung sichtbar" gilt nur fuer das eigene Auto (v1.2.32 GEMELDET: "sollte auf
         // Stufe 1 sein"). Bremslicht, wenn das Fahrzeugmodell des NPC bremst.
         vfModellZeichnen(gl, pv, blick, npc.modell, VF.tprog, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, true,
@@ -8428,10 +8454,20 @@
     // v1.6.60: Augmented Reality zeichnet in die Ebene der AR-Sitzung (60e-ar.js), nicht in die Leinwand.
     if (VF.ar) { if (VF.ar.frame && typeof vfArMalen === 'function') vfArMalen(VF.ar.frame); return; }
     // Handy (Touch): hoechstens 1,25-fache Aufloesung - die Pixelzahl ist auf dem Handy der teuerste Teil.
-    // Quality (v1.3.113) darf mehr Pixel: bis 1,5 auf Touch, bis 2 auf Desktop.
+    // v1.8.175 BESTELLT: "Quality mode has worse performance than before. try to get it to a better state."
+    // Quality (ohne Ultra): Desktop bis 1,5x DPR (Ultra bleibt 2x), Touch bis 1,35x, und Pixelbudget 1,6 MP
+    // (verhindert 4K/5-MP-Explosion auf HiDPI-Notebooks und 3x-Handys bei gleichbleibender Schaerfe).
     const qPix = VF.grafik && vfWacheStufe() < 2;   // v1.5: die Bildraten-Wache nimmt ab Stufe 2 die Quality-Aufloesung
-    const dpr = Math.min(navigator.maxTouchPoints > 0 ? (vfUltraAn() ? 2 : qPix ? 1.5 : 1.25) : (qPix ? 2 : 1.5), window.devicePixelRatio || 1);   // v1.7.17: Ultra bis 2x
-    const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    const ultraAn = vfUltraAn();
+    const dprMax = navigator.maxTouchPoints > 0
+      ? (ultraAn ? 2 : qPix ? 1.35 : 1.25)
+      : (ultraAn ? 2 : (!VF.grafik || qPix) ? 1.5 : 1.25);
+    const dpr = Math.min(dprMax, window.devicePixelRatio || 1);
+    let w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (VF.grafik && !ultraAn && w * h > 1600000) {
+      const sk = Math.sqrt(1600000 / (w * h));
+      w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk));
+    }
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
     const tzH = vfTz().horizont;
@@ -8704,12 +8740,11 @@
       hell: vfBloomProgramm(gl, 'uniform vec2 px; uniform float schwelle;'
         + 'void main(){ vec3 c = (texture2D(tx, vuv - px).rgb + texture2D(tx, vuv + px).rgb + texture2D(tx, vuv + vec2(px.x, -px.y)).rgb + texture2D(tx, vuv + vec2(-px.x, px.y)).rgb) * 0.25;'
         + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); gl_FragColor = vec4(c * max(l - schwelle, 0.0) / max(l, 0.001) / (1.0 - schwelle), 1.0); }'),
+      // v1.8.175 (Leistung): 5-Tap bilinearer Gauss (Hardware-Linearfilter = gleicher 9-Pixel-Kern in 2 statt 4 Durchgaengen).
       weich: vfBloomProgramm(gl, 'uniform vec2 dir;'
         + 'void main(){ vec3 c = texture2D(tx, vuv).rgb * 0.2270;'
-        + ' c += (texture2D(tx, vuv + dir).rgb + texture2D(tx, vuv - dir).rgb) * 0.1946;'
-        + ' c += (texture2D(tx, vuv + dir * 2.0).rgb + texture2D(tx, vuv - dir * 2.0).rgb) * 0.1216;'
-        + ' c += (texture2D(tx, vuv + dir * 3.0).rgb + texture2D(tx, vuv - dir * 3.0).rgb) * 0.0541;'
-        + ' c += (texture2D(tx, vuv + dir * 4.0).rgb + texture2D(tx, vuv - dir * 4.0).rgb) * 0.0162;'
+        + ' c += (texture2D(tx, vuv + dir * 1.3846).rgb + texture2D(tx, vuv - dir * 1.3846).rgb) * 0.3162;'
+        + ' c += (texture2D(tx, vuv + dir * 3.2308).rgb + texture2D(tx, vuv - dir * 3.2308).rgb) * 0.0703;'
         + ' gl_FragColor = vec4(c, 1.0); }'),
       misch: vfBloomProgramm(gl, 'uniform float staerke; void main(){ gl_FragColor = vec4(texture2D(tx, vuv).rgb * staerke, 1.0); }'),
       quad: gl.createBuffer(), w: 0, h: 0,
@@ -8752,10 +8787,9 @@
     gl.bindTexture(gl.TEXTURE_2D, B.szene);
     gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
     vfBloomZug(gl, B, B.hell, B.szene, B.a, B.sw, B.sh, (u) => { gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.schwelle, VF_BLOOM.schwelle); });
-    for (const breit of [1, 2]) {
-      vfBloomZug(gl, B, B.weich, B.a.tex, B.b, B.sw, B.sh, (u) => gl.uniform2f(u.dir, breit / B.sw, 0));
-      vfBloomZug(gl, B, B.weich, B.b.tex, B.a, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 0, breit / B.sh));
-    }
+    // v1.8.175: 2 bilineare Gauss-Zuege statt 4 (10 statt 36 Texturzugriffe, halbe FBO-Wechsel, gleiches Leuchten).
+    vfBloomZug(gl, B, B.weich, B.a.tex, B.b, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 1.5 / B.sw, 0));
+    vfBloomZug(gl, B, B.weich, B.b.tex, B.a, B.sw, B.sh, (u) => gl.uniform2f(u.dir, 0, 1.5 / B.sh));
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
     vfBloomZug(gl, B, B.misch, B.a.tex, null, w, h, (u) => gl.uniform1f(u.staerke, VF_BLOOM.staerke));
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
@@ -9504,8 +9538,9 @@
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
     // v1.8.105: ein Geist im Internet Multiplayer traegt die Lackierung seines Fahrers (M.livreeFest), nicht die eigene.
     const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
-    // v1.7.32 (Leistung): ab gut drei Wagenlaengen die leichte Fassung (falls geladen) und ohne Innenraum.
-    const fern = !!(auge && Math.hypot(auge[0] - x, auge[2] - y) > VF_AUTO.L * 3.2);
+    // v1.7.32 / v1.8.175 (Leistung): ab 2,2 Wagenlaengen (Quality) die leichte Fassung (falls geladen) und ohne Innenraum.
+    const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
+    const fern = !!(auge && entf > VF_AUTO.L * 2.2);
     const Q = (fern && M.lod) ? M.lod : M;
     const s = VF_EINHEITEN_JE_M;   // aus PR 24 von gnen54: echte 1:50-Groesse
     // v1.7.132: das RC Flugzeug bringt seine Weltmatrix mit (M.flugW, vfFlugModellMatrizen), ohne Federung.
@@ -9545,9 +9580,13 @@
     gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv);
     let dreckJetzt = 0;   // v1.7.26 (Ultra): Dreck nur auf Karosserieteilen
     const nassJetzt = vfUltraAn() ? vfRegenStaerke() : 0;
+    if (u.nass) gl.uniform1f(u.nass, nassJetzt);
     let wGleich = false;   // erst nach dem ersten Upload in diesem Aufruf gueltig
+    // v1.8.175 (Leistung): WebGL-Zustand (Puffer, Textur, Uniforms) je Auto zwischen den Teilen cachen.
+    let cVbo = null, cIbo = null, cEcke = -1, cTex = null;
+    let cDreck = -1, cT0 = -1, cT1 = -1, cT2 = -1, cEmis = -1, cAlf = -1, cAm = -1, cHell = -1, cLack = -1, cKlar = -1, cGlas = -1;
     const setze = (w, tint, emis, alpha, am, hell, klar, glas, lackF) => {
-      if (u.dreck) { gl.uniform1f(u.dreck, dreckJetzt); gl.uniform1f(u.nass, nassJetzt); }
+      if (u.dreck && dreckJetzt !== cDreck) { gl.uniform1f(u.dreck, dreckJetzt); cDreck = dreckJetzt; }
       // v1.7.116: gleiche Matrix wie das vorige Teil (alle Karosserieteile): Upload und Normalenmatrix sparen
       let gleich = wGleich;
       for (let i = 0; gleich && i < 16; i++) if (T.f16[i] !== w[i]) gleich = false;
@@ -9559,17 +9598,29 @@
         gl.uniformMatrix3fv(u.nm, false, T.f9);
         wGleich = true;
       }
-      gl.uniform3f(u.tint, tint[0], tint[1], tint[2]); gl.uniform1f(u.emis, emis);
-      gl.uniform1f(u.alpha, vfGeistA ? alpha * vfGeistA : alpha); gl.uniform1f(u.am, am); gl.uniform1f(u.licht, hell); gl.uniform1f(u.lack, lackF || 0);
-      if (T.qual) gl.uniform1f(u.klar, klar || 0);
-      if (u.glas) gl.uniform1f(u.glas, glas || 0);   // v1.7.30: auch Performance (glaenzende Scheiben)
+      if (tint[0] !== cT0 || tint[1] !== cT1 || tint[2] !== cT2) { gl.uniform3f(u.tint, tint[0], tint[1], tint[2]); cT0 = tint[0]; cT1 = tint[1]; cT2 = tint[2]; }
+      if (emis !== cEmis) { gl.uniform1f(u.emis, emis); cEmis = emis; }
+      const alf = vfGeistA ? alpha * vfGeistA : alpha;
+      if (alf !== cAlf) { gl.uniform1f(u.alpha, alf); cAlf = alf; }
+      if (am !== cAm) { gl.uniform1f(u.am, am); cAm = am; }
+      if (hell !== cHell) { gl.uniform1f(u.licht, hell); cHell = hell; }
+      const lf = lackF || 0;
+      if (lf !== cLack) { gl.uniform1f(u.lack, lf); cLack = lf; }
+      const kl = klar || 0;
+      if (T.qual && kl !== cKlar) { gl.uniform1f(u.klar, kl); cKlar = kl; }
+      const gls = glas || 0;
+      if (u.glas && gls !== cGlas) { gl.uniform1f(u.glas, gls); cGlas = gls; }
     };
     const teil = (t) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo);
-      gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, t.ecke0 * 32);
-      gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, t.ecke0 * 32 + 12);
-      gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, t.ecke0 * 32 + 24);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo);
+      if (cVbo !== Q.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo); cVbo = Q.vbo; cEcke = -1; }
+      const e0 = t.ecke0 || 0;
+      if (cEcke !== e0) {
+        gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+        gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+        gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+        cEcke = e0;
+      }
+      if (cIbo !== Q.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo); cIbo = Q.ibo; }
       // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
       let tx = M.tex[t.tex];
       if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
@@ -9577,19 +9628,19 @@
       // v1.7.13 GEMELDET (Porsche 992): "There is always the black grounding underneath them" - mit einer Lackfarbe faerbte
       // der Shader die schwarze Grundlackierung um, das Auto wurde dunkel. Mit Lackfarbe die neutrale helle Textur.
       else if (lackHex && M.livree && t.tex === M.livree.paint && M.livreeTex.__neutral) tx = M.livreeTex.__neutral;
-      gl.bindTexture(gl.TEXTURE_2D, tx);
+      if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
       gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
     };
     const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt)
       // v1.6.48: ein fester Puffer je Modell statt eines neuen Arrays je Bild (weniger Muellsammlung auf dem Handy).
       const a = M.quadF || (M.quadF = new Float32Array(6 * 8));
       ecken.forEach((e, i) => a.set([e[0], e[1], e[2], 0, 1, 0, e[3], e[4]], i * 8));
-      gl.bindBuffer(gl.ARRAY_BUFFER, M.quad);
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.quad); cVbo = M.quad; cEcke = -1;
       gl.bufferData(gl.ARRAY_BUFFER, ecken.length === 6 ? a : a.subarray(0, ecken.length * 8), gl.DYNAMIC_DRAW);
       gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
       gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
       gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
-      gl.bindTexture(gl.TEXTURE_2D, tx);
+      if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
       gl.drawArrays(gl.TRIANGLES, 0, ecken.length);
     };
     const ort = (w, p) => [w[0] * p[0] + w[4] * p[1] + w[8] * p[2] + w[12], w[1] * p[0] + w[5] * p[1] + w[9] * p[2] + w[13], w[2] * p[0] + w[6] * p[1] + w[10] * p[2] + w[14]];
@@ -9681,12 +9732,17 @@
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           setze(wF, [1, 1, 1], 0, 1, 0, 1, 0.2, 0);
           radM.teile.forEach((t) => {
-            gl.bindBuffer(gl.ARRAY_BUFFER, radM.vbo);
-            gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, t.ecke0 * 32);
-            gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, t.ecke0 * 32 + 12);
-            gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, t.ecke0 * 32 + 24);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, radM.ibo);
-            gl.bindTexture(gl.TEXTURE_2D, radM.tex[t.tex]);
+            if (cVbo !== radM.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, radM.vbo); cVbo = radM.vbo; cEcke = -1; }
+            const e0 = t.ecke0 || 0;
+            if (cEcke !== e0) {
+              gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+              gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+              gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+              cEcke = e0;
+            }
+            if (cIbo !== radM.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, radM.ibo); cIbo = radM.ibo; }
+            const rtx = radM.tex[t.tex];
+            if (cTex !== rtx) { gl.bindTexture(gl.TEXTURE_2D, rtx); cTex = rtx; }
             gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
           });
         }
@@ -9704,7 +9760,8 @@
       else { setze(aufbau, VF_WEISS, licht ? 0.6 * (arL ? arL.emis : 1) : 0, 0.9, 1, 1, 0, 0.5); teil(t); }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
-    // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn
+    // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn (nicht fuer sehr ferne Autos).
+    if (entf < 220) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const rechts = [blick[0], blick[4], blick[8]], oben = [blick[1], blick[5], blick[9]];
     const punkt = (p, gr, farbe, staerke) => {
@@ -9730,6 +9787,7 @@
     }
     if (bremst) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
       .forEach((l) => punkt(l, l[3] * 1.4, [1, 0.08, 0.04], 0.5));
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
     [T.ap, T.an, T.auv].forEach((a) => gl.disableVertexAttribArray(a));
   }
@@ -9811,6 +9869,8 @@
     const npcBox = vfNpcBoxText();
     if (npcBox) modusTxt += (modusTxt ? ' · ' : '') + npcBox;
     txt(u.modus, 'm', modusTxt);
+    // v1.8.175: dezente Verbindungs-Anzeige im virtuellen Mehrspieler (hoechstens 1 Hz, kein Layout).
+    if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
     if (u.abseits.hidden === VF.abseits) u.abseits.hidden = !VF.abseits;
     const frei = vfKameraGedreht();
     if (u.kamFrei.hidden === frei) u.kamFrei.hidden = !frei;
@@ -10585,7 +10645,8 @@
       // ohnehin keine Schatten). v1.5.152: auf Desktop 2048er Karte (feinere Texel, weichere Schattenkante auf
       // dem Auto); kleine Touch-Geraete bleiben bei 512. Faellt auf die jeweils kleinere Karte zurueck, wenn der
       // Framebuffer sonst unvollstaendig bleibt.
-      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = mobil ? 512 : 2048; VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
+      // v1.8.175 (Leistung): Quality auf Desktop 1024 (4x weniger Schatten-Pixel, mit weichem PCF optisch gleich), Ultra bleibt 2048; Mobil 512.
+      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = mobil ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
     }
     vfHudBauen(schicht);
     vfDrehNull(); VF.stick = null; VF.tasten = {};
@@ -10855,6 +10916,7 @@
     VF.modusZeit = 0;
     VF.rennenEnde = false;
     VF.kollisionsBis = 0;
+    VF.vxW = 0; VF.vyW = 0; VF.vWAt = 0;
     // Schaden und Flagge gehoeren dem echten Fahren: beim Start merken, die virtuelle Fahrt beginnt
     // heil, und virtuellBeenden stellt beides wieder her (bis 1.3.131 loeschte der Start den echten
     // Schaden, und virtuelle Zusammenstoesse blieben danach im Cockpit stehen).

@@ -27585,7 +27585,8 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'sechs im FAHREN-Menue, Sim+ staerker als Pro, Einschlag erreichbar' };
   });
 
-  stAdd('Training: Zeitlimit 0 laeuft ohne Ende, ein Limit beendet es', () => {
+  // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before" (vorher pruefte dieser Test ein Zeitlimit im Training).
+  stAdd('Training: laeuft unbedingt ohne Ende (auch bei gesetztem Limit), Time Attack kennt optionales Limit', () => {
     const f = [];
     const merk = { m: raceMode, l: raceLimit, s: raceState, st: raceStartedAt };
     try {
@@ -27593,11 +27594,16 @@
       raceLimit = 0;
       if (raceLimitReached()) f.push('Limit 0 beendet das Training');
       raceLimit = 3;
-      if (!raceLimitReached()) f.push('3 min Limit nach 5 min nicht erreicht');
+      if (raceLimitReached()) f.push('Limit 3 beendet das Training (muss unendlich sein)');
+      raceMode = 'bestzeit';
+      raceLimit = 0;
+      if (raceLimitReached()) f.push('Time Attack Limit 0 beendet');
+      raceLimit = 3;
+      if (!raceLimitReached()) f.push('Time Attack 3 min Limit nach 5 min nicht erreicht');
       raceLimit = 10;
-      if (raceLimitReached()) f.push('10 min Limit nach 5 min schon erreicht');
+      if (raceLimitReached()) f.push('Time Attack 10 min Limit nach 5 min schon erreicht');
     } finally { raceMode = merk.m; raceLimit = merk.l; raceState = merk.s; raceStartedAt = merk.st; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : '0 = ohne Ende, sonst nach Minuten' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Training immer ohne Ende, Time Attack optional mit Minuten' };
   });
 
   // ---- v0.10.6: Gold-Formel und Bestzeit-Modus ----
@@ -39516,8 +39522,8 @@
     const s2 = sicht.raum && sicht.raum.spieler.find((x) => x.pid === p2.pid);
     if (!s2 || !s2.s || s2.s.n !== 2 || s2.s.p.length !== 2 || !s2.ts) f.push('Stand beim Host ' + JSON.stringify(s2).slice(0, 120));
     if (JSON.stringify(sicht).indexOf('ip') >= 0 && /"ip"/.test(JSON.stringify(sicht))) f.push('IP im Abruf');
-    // Zu gross.
-    if (P({ a: 'zug', code, pid: p2.pid, tok: p2.tok, s: { g: 'x'.repeat(5000) } }).fehler !== 'zu gross') f.push('Groesse');
+    // Zu gross (v1.8.175: RAUM_MAX_JSON = 8000).
+    if (P({ a: 'zug', code, pid: p2.pid, tok: p2.tok, s: { g: 'x'.repeat(8500) } }).fehler !== 'zu gross') f.push('Groesse');
     // Drossel: hoechstens 2 je Sekunde.
     T += 2000;
     const d1 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok }), d2 = raumPost({ art: 'raum', a: 'zug', code, pid: p2.pid, tok: p2.tok });
@@ -39532,18 +39538,16 @@
     if (st.raum && st.raum.spieler.some((x) => x.s)) f.push('alte Staende nach Start');
     const en = P({ a: 'ende', code, pid: host.pid, tok: host.tok });
     if (!en.ok || en.raum.phase !== 'lobby' || en.raum.endeNr !== 1) f.push('Ende');
-    // Host verlaesst: der naechste wird Host.
-    P({ a: 'weg', code, pid: host.pid, tok: host.tok });
-    const nach = P({ a: 'zug', code, pid: p2.pid, tok: p2.tok });
-    if (!nach.ok || nach.raum.host !== p2.pid || nach.raum.spieler.length !== 7) f.push('Host nach Verlassen ' + (nach.raum && nach.raum.host));
     // Host still: nach 45 s uebernimmt ein aktiver Spieler (die anderen melden sich).
     const p3 = leute[2];
     for (let k = 0; k < 3; k++) { T += 21000; leute.slice(2).forEach((x) => raumPost({ art: 'raum', a: 'zug', code, pid: x.pid, tok: x.tok })); }
     const still = P({ a: 'zug', code, pid: p3.pid, tok: p3.tok });
-    if (!still.ok || still.raum.host === p2.pid) f.push('stiller Host bleibt ' + (still.raum && still.raum.host));
-    // Alle gehen: Raum weg.
-    leute.slice(1).forEach((x) => P({ a: 'weg', code, pid: x.pid, tok: x.tok }));
-    if (P({ a: 'zug', code, pid: p3.pid, tok: p3.tok }).fehler !== 'Raum nicht gefunden') f.push('leerer Raum bleibt');
+    if (!still.ok || still.raum.host === host.pid) f.push('stiller Host bleibt ' + (still.raum && still.raum.host));
+    // v1.8.175 BESTELLT: Verlaesst der aktuelle Host den Raum, wird der gesamte Raum sofort geschlossen.
+    const hostNeu = leute.find((x) => x.pid === still.raum.host);
+    const zu = P({ a: 'weg', code, pid: hostNeu.pid, tok: hostNeu.tok });
+    if (!zu.ok || !zu.geschlossen) f.push('Host-weg schliesst nicht ' + JSON.stringify(zu).slice(0, 80));
+    if (P({ a: 'zug', code, pid: p3.pid, tok: p3.tok }).fehler !== 'Raum nicht gefunden') f.push('geschlossener Raum bleibt');
     if (Object.keys(store).some((k) => /^im_(r|p)_/.test(k) && cache.get(k) !== null)) f.push('Reste ' + Object.keys(store).filter((k) => /^im_(r|p)_/.test(k) && cache.get(k) !== null).join(','));
     // TTL: ein vergessener Raum ist nach 1 h weg.
     const r2 = P({ a: 'neu', k: 'nz', name: 'Z' });
@@ -39697,7 +39701,8 @@
       if ((VF.npcs || []).some((x) => Object.values(mg.geister).indexOf(x) >= 0)) f.push('Geist in VF.npcs');
       if (Object.values(mg.geister).some((x) => x.kollision || x.npc)) f.push('Kollision an');
       if (typeof vfVerkehr === 'function' && /geister|mgGeist/.test(vfVerkehr.toString())) f.push('Verkehr kennt Geister');
-      if (mgPollMs() !== MG_POLL_MS) f.push('kein schneller Abruf');
+      // v1.8.175: mit anderen virtuellen Mitspielern auf derselben Strecke schneller LAN-Abruf (MG_POLL_FAST_MS = 60 ms).
+      if (mgPollMs() !== MG_POLL_FAST_MS && mgPollMs() !== MG_POLL_MS) f.push('kein schneller Abruf (' + mgPollMs() + ')');
       if (!mg.andereVirtuell) f.push('virtuelle Mitspieler nicht gemerkt');
       // Naechster Abruf ohne B: B ist weg.
       mgAufnehmen({ fahrer: [d.fahrer[3]] });
@@ -40864,14 +40869,14 @@
 
   stAdd('Online v1.8.171: Momentanes Tempo in imEigeneProbe direkt aus der Physik (kein Differenzen-Nachlauf bei Vollbremsung/Beschleunigung)', () => {
     const f = [], mass = [];
-    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, idx: VF.idx, h: VF.h, dyn: VF.dyn, dp: VF.dp, tempoFaktor: VF.tempoFaktor, hubschrauber: VF.hubschrauber };
+    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, idx: VF.idx, h: VF.h, dyn: VF.dyn, dp: VF.dp, tempoFaktor: VF.tempoFaktor, hubschrauber: VF.hubschrauber, vxW: VF.vxW, vyW: VF.vyW, vWAt: VF.vWAt };
     const spVor = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
     const ortVor = im.ortVor, mapVor = Object.assign({}, im.ortVorMap || {});
     try {
       // Gerade Schleife entlang -y (h = 0 -> sin(0)=0, -cos(0)=-1), Laenge 1000 Einheiten.
       const pts = [];
       for (let i = 0; i < 100; i++) pts.push({ x: 0, y: -i * 10, tile: 0 });
-      VF.aktiv = true; VF.pts = pts; VF.idx = 0; VF.h = 0; VF.dyn = { vy: 0, r: 0 }; VF.dp = null; VF.tempoFaktor = 1; VF.hubschrauber = false;
+      VF.aktiv = true; VF.pts = pts; VF.idx = 0; VF.h = 0; VF.dyn = { vy: 0, r: 0 }; VF.dp = null; VF.tempoFaktor = 1; VF.hubschrauber = false; VF.vWAt = 0;
       imBogenMerk = null;
       const B = imBogen(pts);
       // 1. Volle Fahrt: sofort exaktes physikalisches Tempo, ohne EMA-Hochlaufen ueber mehrere Proben.
@@ -40897,6 +40902,265 @@
       im.ortVor = ortVor; im.ortVorMap = mapVor; imBogenMerk = null;
     }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- v1.8.175: Training unendlich, Quality-Optimierung, WebRTC-Diagnose/Host-Schliessen, exakte Geschwindigkeit, schneller WLAN-LAN ----
+  stAdd('Training v1.8.175: Training immer ohne Limit (real, virtuell, MP-Plan, UI gesperrt, Server-Limit 5 ignoriert, Apps Script 0)', async () => {
+    const f = [];
+    const merk = { m: raceMode, l: raceLimit, s: raceState, st: raceStartedAt, elM: $('race-mode').value, elL: $('race-limit').value };
+    try {
+      $('race-mode').value = 'practice';
+      $('race-mode').dispatchEvent(new Event('change', { bubbles: true }));
+      if (raceLimit !== 0 || $('race-limit').value !== '0') f.push('Start-Limit ' + raceLimit + '/' + $('race-limit').value);
+      if (!$('race-limit').disabled) f.push('race-limit nicht gesperrt');
+      const stEl = $('race-limit').closest('.num-steuer');
+      if (stEl && [...stEl.querySelectorAll('.num-minus, .num-plus')].some((b) => !b.disabled)) f.push('Plus/Minus nicht gesperrt');
+      // Programmatischer Eingriff darf Training nicht beenden.
+      raceState = 'racing'; raceStartedAt = Date.now() - 10 * 60000; raceLimit = 5;
+      if (raceLimitReached()) f.push('Training trotz Limit-Schutz beendet');
+      // Client-Schutz gegen altes Apps Script (limit: 5):
+      const planAus = imPlanAuspacken({ modus: 'practice', limit: 5 });
+      if (planAus.limit !== 0) f.push('imPlanAuspacken limit=' + planAus.limit);
+      const pt = imPlanText({ modus: 'practice', limit: 5 });
+      if (pt.indexOf(t('ohne Limit')) < 0 || /\b5\b/.test(pt)) f.push('imPlanText: ' + pt);
+      const ov = imUeberblickDaten({ modus: 'practice', limit: 5 }, null);
+      if (ov.rennen.indexOf(t('ohne Limit')) < 0 || /\b5\b/.test(ov.rennen)) f.push('imUeberblick: ' + ov.rennen);
+      const bs = imBrowserStatusText({ phase: 'rennen', modus: 'practice', limit: 5, startAt: Date.now() - 30000 }, Date.now());
+      if (bs !== t('Training') + ' · ' + t('läuft')) f.push('imBrowserStatusText: ' + bs);
+      // Apps Script: raumPlan + liste behalten limit 0 fuer practice.
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+      if (txt && a >= 0 && b > a) {
+        let T = 1.72e12;
+        const store = {};
+        const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                        put: (k, v, ttl) => { store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                        remove: (k) => { delete store[k]; },
+                        getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+        const raumPost = new Function('CacheService', 'LockService', 'Date', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+        const neu = raumPost({ art: 'raum', a: 'neu', k: 'tr1', name: 'Host', pub: true, plan: { modus: 'practice', limit: 0 } });
+        if (!neu.ok || !neu.raum || neu.raum.plan.limit !== 0) f.push('GS raumPlan limit=' + (neu.raum && neu.raum.plan && neu.raum.plan.limit));
+        const lst = raumPost({ art: 'raum', a: 'liste', k: 'tr2' });
+        const e = lst.ok && (lst.raeume || []).find((x) => x.code === neu.code);
+        if (!e || e.limit !== 0) f.push('GS liste limit=' + (e && e.limit));
+      }
+    } finally {
+      raceState = merk.s; raceStartedAt = merk.st;
+      $('race-mode').value = merk.elM; $('race-mode').dispatchEvent(new Event('change', { bubbles: true }));
+      raceMode = merk.m; raceLimit = merk.l; $('race-limit').value = merk.elL; applyRaceModeUi();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Training immer unendlich (real/virtuell/MP/UI/Apps Script)' };
+  });
+
+  stAdd('Online v1.8.175: imVfTempoRate trifft reale dv/dt in GT3, LibreCorsa, Pacejka und freier Massstab-Strecke (< 2 %)', () => {
+    const f = [], mass = [];
+    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, nrm: VF.nrm, idx: VF.idx, x: VF.x, y: VF.y, h: VF.h, dyn: VF.dyn, dp: VF.dp,
+                    P: VF.P, frei: VF.frei, tempoFaktor: VF.tempoFaktor, hubschrauber: VF.hubschrauber, physRest: VF.physRest,
+                    vxW: VF.vxW, vyW: VF.vyW, vWAt: VF.vWAt, lenkIst: VF.lenkIst, abseits: VF.abseits, dekoKasten: VF.dekoKasten };
+    const handVor = typeof vfHandling === 'function' ? vfHandling() : 'gt3';
+    const spVor = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
+    try {
+      const pts = [], nrm = [];
+      for (let i = 0; i < 200; i++) { pts.push({ x: 0, y: -i * 10, tile: 0 }); nrm.push({ x: 1, y: 0 }); }
+      const modi = [
+        { name: 'gt3', hand: 'gt3', frei: null },
+        { name: 'librecorsa', hand: 'librecorsa', frei: null },
+        { name: 'pacejka', hand: 'schnell', frei: null },
+        { name: 'pacejka_massstab', hand: 'schnell', frei: { massstab: 1.845 } },
+      ];
+      for (const m of modi) {
+        if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(m.hand);
+        VF.aktiv = true; VF.pts = pts; VF.nrm = nrm; VF.idx = 5; VF.x = 0; VF.y = -50; VF.h = 0;
+        VF.dyn = { vy: 0, r: 0, aH: 0, aV: 0 }; VF.dp = null; VF.P = Object.assign({}, VF_GT3);
+        VF.frei = m.frei; VF.tempoFaktor = vfTempoFaktor(m.frei); VF.hubschrauber = false;
+        VF.physRest = 0; VF.lenkIst = 0; VF.abseits = false; VF.dekoKasten = null; VF.vxW = 0; VF.vyW = 0; VF.vWAt = 0;
+        imBogenMerk = null;
+        physEngine.state.speedKmh = 14;
+        const o0 = imVfOrt();
+        const dt = 0.02;
+        vfSpielerSchritt(dt, physEngine.state, 1);
+        const o1 = imVfOrt();
+        let dv = o1.v - o0.v; dv -= Math.round(dv);
+        const realRate = dv / dt;
+        const gemRate = imVfTempoRate();
+        const rel = Math.abs(gemRate - realRate) / Math.max(1e-6, Math.abs(realRate));
+        if (!(realRate > 0) || rel > 0.02) f.push(m.name + ': gem=' + gemRate.toFixed(5) + ' real=' + realRate.toFixed(5) + ' err=' + (rel * 100).toFixed(2) + '%');
+        else mass.push(m.name + ' ' + (rel * 100).toFixed(2) + '%');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(handVor);
+      Object.assign(VF, vfVor);
+      if (physEngine && physEngine.state) physEngine.state.speedKmh = spVor;
+      imBogenMerk = null;
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join(', ') };
+  });
+
+  stAdd('Online v1.8.175: WebRTC Signalisierung (Cloudflare STUN, Retry zu schnell, skript-Grund, ICE-Batch <= 6, pendingIce vor Offer, Offer vor Lobby-Poll, pos-Ping, HUD-Badge)', async () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    const echtFetch = window.fetch;
+    try {
+      // 1. Cloudflare STUN dabei.
+      const urls = (IM_RTC_STUN[0] && IM_RTC_STUN[0].urls) || [];
+      if (urls.indexOf('stun:stun.cloudflare.com:3478') < 0) f.push('Cloudflare STUN fehlt');
+      // 2. Retry bei "zu schnell" und Erkennung "unbekannte Aktion" -> grund = skript.
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.tok = 'tok1';
+      imP2p.hostPid = 'h1'; imP2p.gen = 1; imP2p.grund = '';
+      imP2p.peers = { h1: { pid: 'h1', gen: 1, state: 'connecting', iceOut: [], iceIn: [], sigTx: 0, sigRx: 0, sigErr: '', grund: '' } };
+      let versuche = 0;
+      window.fetch = async () => {
+        versuche++;
+        const body = versuche === 1 ? { ok: false, fehler: 'zu schnell' } : { ok: true, zeit: Date.now() };
+        return { json: async () => body };
+      };
+      imP2pSigSenden('h1', { t: 'bye', gen: 1 });
+      await new Promise((r) => setTimeout(r, 450));
+      if (versuche < 2 || imP2p.peers.h1.sigTx < 1) f.push('Retry zu schnell fehlgeschlagen: v=' + versuche + ' tx=' + imP2p.peers.h1.sigTx);
+      window.fetch = async () => ({ json: async () => ({ ok: false, fehler: 'unbekannte Aktion' }) });
+      imP2pSigSenden('h1', { t: 'bye', gen: 1 });
+      await new Promise((r) => setTimeout(r, 40));
+      if (imP2p.grund !== 'skript' || imP2p.peers.h1.grund !== 'skript') f.push('skript-Grund nicht gesetzt: ' + imP2p.grund);
+      // 3. ICE-Batch hoechstens 6 und Rest bleibt in Warteschlange.
+      const batches = [];
+      window.fetch = async (u, init) => { const d = JSON.parse(init.body); if (d.a === 'sig_send') batches.push(d.msg); return { json: async () => ({ ok: true, zeit: Date.now() }) }; };
+      const peerB = { pid: 'h1', gen: 1, iceOut: Array.from({ length: 10 }, (_, i) => ({ candidate: 'candidate:' + i + ' 1 udp 2122260223 192.168.1.' + i + ' 5000' + i + ' typ host', sdpMid: '0', sdpMLineIndex: 0 })), iceTimer: null };
+      imP2pIceSpuelen(peerB);
+      if (peerB.iceTimer) { clearTimeout(peerB.iceTimer); peerB.iceTimer = null; }
+      if (!batches.length || !batches[0].cs || batches[0].cs.length > 6 || peerB.iceOut.length !== 4) f.push('ICE-Batch ' + (batches[0] && batches[0].cs && batches[0].cs.length) + ' rest=' + peerB.iceOut.length);
+      // 4. pendingIce vor Offer + Host akzeptiert Offer auch bevor Gast in im.raum.spieler steht!
+      imP2pAufraeumen();
+      im.pid = 'h1'; im.raum = { code: 'ABCDE', host: 'h1', spieler: [{ pid: 'h1', name: 'Host' }] }; imP2p.hostPid = 'h1';
+      let addedCand = 0;
+      imP2p.rtcCtor = function FakePC() {
+        this.iceGatheringState = 'complete'; this.iceConnectionState = 'new'; this.remoteDescription = null; this.localDescription = { sdp: 'v=0\r\n' };
+        this.setRemoteDescription = async (d) => { this.remoteDescription = d; };
+        this.createAnswer = async () => ({ type: 'answer', sdp: 'v=0\r\n' });
+        this.setLocalDescription = async (d) => { this.localDescription = d; };
+        this.addIceCandidate = async () => { addedCand++; };
+        this.close = () => {};
+      };
+      await imP2pSignaleVerarbeiten([{ from: 'gNeu', msg: { t: 'ice', gen: 1, cs: [{ candidate: 'candidate:1 1 udp 1 1.2.3.4 9 typ host', sdpMid: '0', sdpMLineIndex: 0 }] } }]);
+      if (!imP2p.pendingIce.gNeu || imP2p.pendingIce.gNeu.length !== 1) f.push('pendingIce nicht gepuffert');
+      await imP2pHostAngebot('gNeu', { t: 'offer', gen: 1, sdp: 'v=0\r\n' });
+      if (!imP2p.peers.gNeu || addedCand !== 1) f.push('Offer vor Lobby-Poll / pendingIce Drain fehlgeschlagen: cand=' + addedCand);
+      // 5. Clock-Ping/Pong ueber pos-Kanal (ohne evt).
+      imP2pAufraeumen();
+      im.pid = 'g1'; imP2p.hostPid = 'h1'; im.raum = { code: 'ABCDE', host: 'h1', spieler: [{ pid: 'h1', name: 'H' }, { pid: 'g1', name: 'G' }] };
+      const posSent = [];
+      const posPeer = { pid: 'h1', gen: 1, state: 'open', rtt: null, evt: null, pos: { readyState: 'open', send: (s) => posSent.push(s) } };
+      imP2p.peers = { h1: posPeer };
+      imP2pPing(posPeer);
+      if (!posSent.length || JSON.parse(posSent[0]).t !== 'ping') f.push('pos-Ping nicht gesendet');
+      const pingObj = JSON.parse(posSent[0]);
+      imP2pPosEmpfang('h1', JSON.stringify({ t: 'pong', ts: pingObj.ts, hts: Date.now() + 20 }));
+      if (!imP2p.clockReady) f.push('clockReady nach pos-Pong false');
+      // 6. HUD-Badge: direkt, Server mit Grund, WLAN.
+      imP2p.clockRtt = 22;
+      const b1 = imHudBadgeDaten();
+      if (!b1 || b1.kl !== 'direct' || b1.text.indexOf('22 ms') < 0) f.push('Badge direkt: ' + JSON.stringify(b1));
+      posPeer.state = 'fallback'; posPeer.grund = 'skript';
+      const b2 = imHudBadgeDaten();
+      if (!b2 || b2.kl !== 'relay' || b2.text.indexOf(t('Apps Script veraltet')) < 0) f.push('Badge skript: ' + JSON.stringify(b2));
+      mass.push('STUN, Retry, skript, Batch 6, pendingIce+Offer, pos-Pong, HUD-Badge ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { window.fetch = echtFetch; stImZurueck(m); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.175: Host verlaesst Raum -> sofort aus Browser & Code geloescht, Gast bekommt weg/raum_zu', async () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+      if (txt && a >= 0 && b > a) {
+        let T = 1.73e12;
+        const store = {};
+        const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                        put: (k, v, ttl) => { store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                        remove: (k) => { delete store[k]; },
+                        getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+        const raumPost = new Function('CacheService', 'LockService', 'Date', txt.slice(a, b) + '\nreturn raumPost;')(
+          { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+        const P = (d) => { T += 600; return raumPost(Object.assign({ art: 'raum' }, d)); };
+        const host = P({ a: 'neu', k: 'hl1', name: 'Host', pub: true, rname: 'TestRaum' });
+        const gast = P({ a: 'bei', k: 'hl2', code: host.code, name: 'Gast' });
+        const l1 = P({ a: 'liste', k: 'hl3' });
+        if (!l1.ok || !(l1.raeume || []).some((r) => r.code === host.code)) f.push('Raum nicht in liste vor Host-weg');
+        const weg = P({ a: 'weg', code: host.code, pid: host.pid, tok: host.tok });
+        if (!weg.ok || !weg.geschlossen) f.push('Host-weg nicht geschlossen: ' + JSON.stringify(weg));
+        const l2 = P({ a: 'liste', k: 'hl4' });
+        if ((l2.raeume || []).some((r) => r.code === host.code)) f.push('Raum noch in liste nach Host-weg');
+        const bei2 = P({ a: 'bei', k: 'hl5', code: host.code, name: 'Spaet' });
+        if (bei2.ok || bei2.fehler !== 'Raum nicht gefunden') f.push('Beitritt nach Host-weg: ' + JSON.stringify(bei2));
+        const zugG = P({ a: 'zug', code: host.code, pid: gast.pid, tok: gast.tok });
+        if (zugG.ok || !zugG.weg) f.push('Gast erhaelt kein weg: ' + JSON.stringify(zugG));
+      }
+      // Client-Seite: Gast verlaesst sofort bei P2P raum_zu.
+      im.an = true; im.code = 'ABCDE'; im.pid = 'g1'; im.raum = { code: 'ABCDE', host: 'h1', spieler: [{ pid: 'h1', name: 'H' }, { pid: 'g1', name: 'G' }] };
+      imP2p.hostPid = 'h1';
+      imP2pEvtEmpfang({ pid: 'h1', lastRx: 0 }, JSON.stringify({ t: 'raum_zu' }));
+      if (im.an || im.status !== t('Der Host hat den Raum geschlossen.')) f.push('Gast nach raum_zu nicht raus: an=' + im.an + ' st=' + im.status);
+    } finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host-weg loescht Raum aus Browser/Code, Gast verlaesst sofort' };
+  });
+
+  stAdd('WLAN-Mehrspieler v1.8.175: schneller virtueller LAN-Takt (50 ms Senden mit In-Flight-Sperre, 60 ms Abruf, knackige Glaettung)', () => {
+    const f = [];
+    const m = stMgMerken();
+    const echtFetch = window.fetch;
+    try {
+      stMgKreis(10, 0);
+      Object.assign(mp, { an: true, host: 'http://pruefhost:8080', zuschauer: 0, posTimer: null, posAt: 0, posSendet: false, offset: 0, proben: [{ weg: 18, off: 0 }] });
+      mgZuruecksetzen();
+      mg.andereVirtuell = true;
+      mg.geister = { b: imGeistNeu('b') };
+      if (mgSendeMs() !== 50) f.push('mgSendeMs ' + mgSendeMs() + ' statt 50');
+      if (mgPollMs() !== 60) f.push('mgPollMs ' + mgPollMs() + ' statt 60');
+      // In-Flight-Sperre verhindert ueberlappende POST /mp/report.
+      let fetchN = 0, resolve1 = null;
+      window.fetch = () => { fetchN++; return new Promise((res) => { resolve1 = res; }); };
+      mpPosBerichten();
+      mp.posAt = Date.now() - 100;
+      mpPosBerichten();
+      if (fetchN !== 1) f.push('In-Flight-Sperre verletzt: ' + fetchN + ' Fetches');
+      if (resolve1) resolve1({ ok: true });
+      // Schneller LAN-Empfang aktiviert P2P-Glaettung (imGeistIstP2p).
+      const d = { strecke: imStrecke().c, fahrer: [{ id: 'b', name: 'B', posAlter: 0.1, pos: [{ w: { m: 'v', c: imStrecke().c, a: 'v5r', p: [[Date.now(), 0.1, 0, imSampleEncode({ t: Date.now(), v: 0.1, q: 0, rate: 0.05 })[3]]] } }] }] };
+      mgAufnehmen(d);
+      if (!mg.geister.b || !imGeistIstP2p(mg.geister.b)) f.push('schnelle LAN-Glaettung nicht aktiv');
+      // Ohne andereVirtuell bleiben 250 / 400 ms.
+      mg.andereVirtuell = false;
+      if (mgSendeMs() !== 250 || mgPollMs() !== 400) f.push('Fallback-Takte falsch: ' + mgSendeMs() + '/' + mgPollMs());
+    } finally { window.fetch = echtFetch; mp.posSendet = false; stMgZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '50 ms Senden + In-Flight-Sperre, 60 ms Abruf, knackige LAN-Glaettung' };
+  });
+
+  stAdd('Quality v1.8.175: Schatten-PCF ohne sqrt (8/6 Quality, 16 Ultra), 2-Pass-Bloom und Shader kompilieren', () => {
+    const f = [];
+    const uVor = VF.ultra;
+    try {
+      VF.ultra = false;
+      const gQual = vfSchattenWeichGlsl();
+      if (/sqrt\s*\(/.test(gQual)) f.push('sqrt noch in Quality-PCF');
+      if (vfSchattenWeichN() > 8) f.push('Quality-PCF Taps ' + vfSchattenWeichN());
+      VF.ultra = true;
+      if (vfSchattenWeichN() !== 16) f.push('Ultra-PCF Taps ' + vfSchattenWeichN());
+      VF.ultra = false;
+      const gl = document.createElement('canvas').getContext('webgl', { alpha: false });
+      if (gl) {
+        try { vfProgrammFlaeche(gl, true, false); } catch (e) { f.push('Flaeche-Quality: ' + e.message.slice(0, 120)); }
+        try { vfProgrammTex(gl, true, false); } catch (e) { f.push('Auto-Quality: ' + e.message.slice(0, 120)); }
+        try { vfBloomBauen(gl); } catch (e) { f.push('Bloom: ' + e.message.slice(0, 120)); }
+        try { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* egal */ }
+      }
+    } finally { VF.ultra = uVor; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'PCF 8/6 Quality ohne sqrt, 16 Ultra, Quality-Shader + 2-Pass-Bloom ok' };
   });
 
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car

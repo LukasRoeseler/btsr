@@ -746,7 +746,7 @@ const RAUM_TTL_S = 3600;              // 1 h nach der letzten Aenderung
 const RAUM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // ohne I, L, O, 0, 1 (verwechselbar)
 const RAUM_CODE_LAENGE = 5;
 const RAUM_MAX_SPIELER = 8;
-const RAUM_MAX_JSON = 4000;           // Zeichen je Anfrage
+const RAUM_MAX_JSON = 8000;           // v1.8.175: Zeichen je Anfrage (vorher 4000; Spielraum fuer WebRTC-SDP/ICE)
 const RAUM_TAKT_MS = 1000;            // je Spieler hoechstens 2 Anfragen in dieser Zeit
 const RAUM_TAKT_N = 2;
 const RAUM_SIG_TAKT_N = 6;            // v1.8.162: WebRTC-Signalisierung hat eigenes Drossel-Konto
@@ -852,7 +852,7 @@ function raumIndexEintrag(r, jetzt, staende) {
     m: host.info && host.info.m === 'v' ? 'v' : 'r',
     phase: alleFertig ? 'fertig' : (r.phase || 'lobby'),
     modus: plan.modus || 'laps',
-    limit: plan.limit || 5,
+    limit: plan.modus === 'practice' ? 0 : (plan.limit || 5),
     lap: maxRunde,
     startAt: r.phase === 'rennen' && r.start ? (r.start.at || 0) : 0,
     erstellt: r.erstellt || jetzt,
@@ -897,7 +897,7 @@ function raumListe(jetzt) {
     out.push({
       code: e.code, rname: e.rname || '', host: e.host || '', track: e.track || '',
       n: e.n || 0, max: e.max || RAUM_MAX_SPIELER, m: e.m === 'v' ? 'v' : 'r',
-      phase: e.phase || 'lobby', modus: e.modus || 'laps', limit: e.limit || 5,
+      phase: e.phase || 'lobby', modus: e.modus || 'laps', limit: e.modus === 'practice' ? 0 : (e.limit || 5),
       lap: e.lap || 0, startAt: e.startAt || 0,
       alterS: Math.max(0, Math.round((jetzt - (e.erstellt || jetzt)) / 1000))
     });
@@ -967,7 +967,9 @@ function raumInfo(i) {
 function raumPlan(p) {
   p = p || {};
   const modus = RAUM_MODI.indexOf(p.modus) >= 0 ? p.modus : 'laps';
-  const o = { modus: modus, limit: raumZahl(p.limit, 1, 999) || 5, wx: raumText(p.wx, 16), wxChange: !!p.wxChange,
+  // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+  const limit = modus === 'practice' ? 0 : (raumZahl(p.limit, 1, 999) || 5);
+  const o = { modus: modus, limit: limit, wx: raumText(p.wx, 16), wxChange: !!p.wxChange,
               fliegend: !!p.fliegend, pit: raumZahl(p.pit, 0, 9) || 0, tank: raumZahl(p.tank, 0, 999) || 0,
               autoGelb: ['aus', 'npc', 'alle'].indexOf(p.autoGelb) >= 0 ? p.autoGelb : 'aus', preset: raumText(p.preset, 24),
               ampelVerzog: raumZahl(p.ampelVerzog, 0, 4000) || 0,
@@ -1156,6 +1158,11 @@ function raumPost(d) {
     if (!r || !r.spieler[pid]) return { ok: false, fehler: 'nicht im Raum', weg: true, zeit: jetzt };
     r.spieler[pid].gesehen = jetzt;
     if (a === 'weg') {
+      // v1.8.175 BESTELLT: "Also, if the host leaves a room, the room should be closed and not findable anymore."
+      if (pid === r.host) {
+        raumLoeschen(r);
+        return { ok: true, zeit: raumJetzt(), geschlossen: true };
+      }
       delete r.spieler[pid];
       raumCache().remove('im_p_' + code + '_' + pid);
       raumCache().remove('im_sig_' + code + '_' + pid);

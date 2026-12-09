@@ -118,11 +118,10 @@
     // `timed: false` is what makes practice different: no limit is checked, so it runs
     // until it is stopped. Everything else about it is an ordinary session — the ghosts
     // drive, laps are recorded, the results table fills.
-    // v0.10.5 BESTELLT: "freies Fahren (= umbenennen in Training) braucht ein Zeitlimit; baue
-    // das ein und mach es standardmaessig auf 0 (= unendlich)". timed bleibt false: ohne Limit
-    // laeuft es weiter, mit Limit gilt raceLimitReached() wie bei Endurance.
-    practice:   { label: 'Training', unit: 'Minuten', timed: false,
-                  hint: 'Zeitlimit in Minuten, 0 = bis du beendest.' },
+    // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+    // Training laeuft wieder unbedingt ohne Zeitlimit (0 = unendlich, bis zum manuellen Stopp).
+    practice:   { label: 'Training', unit: 'ohne Limit', timed: false,
+                  hint: 'Läuft ohne Zeitlimit, bis du beendest.' },
     endurance:  { label: 'Endurance', unit: 'Minuten', timed: true, hint: 'Meiste Runden in der Zeit.' },
     // v0.10.6 BESTELLT: "Medaillen fuer eigene Strecken: einen siebten Modus, der nur geht,
     // wenn ich eine Bahn habe (sonst Meldung wie bei NPC Knockout): Bestzeit fuer die
@@ -216,8 +215,10 @@
 
   function raceLimitReached() {
     if (raceState !== 'racing') return false;
-    // Training: mit Zeitlimit (> 0) endet es nach der Zeit, mit 0 nur von Hand.
-    if (raceMode === 'practice' || raceMode === 'bestzeit') {
+    // v1.8.175 BESTELLT: "Training should have a duration of infinite like it was before"
+    // Training endet nie ueber die Uhr; nur Time Attack (bestzeit) darf noch ein optionales Zeitlimit nutzen.
+    if (raceMode === 'practice') return false;
+    if (raceMode === 'bestzeit') {
       return raceLimit > 0 && raceStartedAt !== null && (rennZeitJetzt() - raceStartedAt) >= raceLimit * 60000;
     }
     if (!RACE_MODES[raceMode].timed) return false;
@@ -2201,6 +2202,8 @@
     if (raceState !== 'idle' && raceState !== 'finished') return; // ignore while armed/racing
     if (!knockoutBereit(true)) return;
     if (!bestzeitBereit(true)) return;
+    // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
+    if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
     // sonst stoppt die alte Frist die NPCs des neuen Rennens.
     sessionNachZielBuchen();
@@ -2836,9 +2839,16 @@
     // a control that vanishes makes people wonder whether they broke something.
     // DERBY (v0.8.126): das Limit ist das KILLS-ZIEL und wird deshalb aktiviert - sonst
     // koennte man es nicht auf 1 setzen. Die Voreinstellung setzt der Moduswechsel unten.
-    const ohneEnde = raceMode === 'practice' || raceMode === 'bestzeit';
-    $('race-limit').disabled = !m.timed && raceMode !== 'derby' && !ohneEnde;
-    $('race-limit').min = ohneEnde ? '0' : '1';
+    // v1.8.175: Training ist wieder unbedingt ohne Ende (Feld gesperrt, Wert 0); nur Time Attack erlaubt noch 0 oder Minuten.
+    const ohneEnde = raceMode === 'bestzeit';
+    if (raceMode === 'practice') { raceLimit = 0; $('race-limit').value = '0'; }
+    const limDis = !m.timed && raceMode !== 'derby' && !ohneEnde;
+    $('race-limit').disabled = limDis;
+    $('race-limit').min = (ohneEnde || raceMode === 'practice') ? '0' : '1';
+    const limSteuer = $('race-limit').closest('.num-steuer');
+    if (limSteuer) {
+      for (const btn of limSteuer.querySelectorAll('.num-minus, .num-plus')) btn.disabled = limDis;
+    }
     // Fruehstart-Zusatzrunde gibt es nur im Rundenrennen (sonst gilt Durchfahrt, fruehstartStrafe).
     const fsExtra = document.querySelector('#race-fruehstart-strafe option[value="extra"]');
     if (fsExtra) fsExtra.disabled = raceMode !== 'laps';
@@ -2929,8 +2939,10 @@
   // v1.2.4: beim Laden einmal nach dem Sensormodus filtern (applyScanMode lief schon, bevor es diese Datei gab).
   renntypenFiltern();
   $('race-limit').addEventListener('input', (e) => {
+    // v1.8.175: Im Training bleibt das Limit immer 0 (unendlich), auch bei programmatischem Setzen.
+    if (raceMode === 'practice') { raceLimit = 0; e.target.value = '0'; return; }
     const v = parseInt(e.target.value, 10);
-    if (Number.isFinite(v) && (v >= 1 || (v === 0 && (raceMode === 'practice' || raceMode === 'bestzeit')))) raceLimit = v;
+    if (Number.isFinite(v) && (v >= 1 || (v === 0 && raceMode === 'bestzeit'))) raceLimit = v;
   });
 
   $('race-wx-start').addEventListener('change', (e) => {
@@ -2968,6 +2980,7 @@
     const steuer = input && input.closest('.num-steuer');
     if (!steuer) return;
     const steuern = (schritt) => {
+      if (input.disabled) return;
       if (schritt < 0) input.stepDown(); else input.stepUp();
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));

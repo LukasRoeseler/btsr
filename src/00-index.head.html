@@ -11202,6 +11202,7 @@
           <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
           <label class="small im-force" id="im-force-zeile" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrzeugeinstellungen auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrzeugeinstellungen erzwingen</label>
+          <button type="button" id="im-p2p-neu" hidden>Neu verbinden</button>
           <button type="button" class="warn" id="im-weg">Raum verlassen</button>
         </div>
       </div>
@@ -11380,8 +11381,8 @@
       <!-- Ab hier senkrecht, in derselben Form wie die Optionen: eine Zeile je Einstellung,
            Beschriftung links, Bedienelement rechts. Vorher standen acht Einstellungen in
            zwei waagerechten Reihen, und auf dem Telefon brachen sie unvorhersehbar um. -->
-      <div class="opt-row"><div class="opt-label"><span id="race-limit-label">Minuten</span>
-          <small>Beim Training und bei Bestzeit: 0 hei&szlig;t ohne Ende.</small></div>
+      <div class="opt-row"><div class="opt-label"><span id="race-limit-label">ohne Limit</span>
+          <small>Training l&auml;uft ohne Limit; bei Time Attack hei&szlig;t 0 ohne Ende.</small></div>
         <span class="num-steuer"><button class="num-minus" type="button" aria-label="Minus eins">&#8722;</button><input type="number" id="race-limit" value="0" min="0" max="120" step="1" style="width:84px"><button class="num-plus" type="button" aria-label="Plus eins">+</button></span></div>
       <div class="opt-row"><div class="opt-label">Sektoren
           <span class="wip-tag">experimentell</span>
