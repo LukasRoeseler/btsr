@@ -45,6 +45,8 @@ ALT = 'function stAdd(name, fn) { ST_TESTS.push({ name, fn }); }'
 B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR.o,'
          ' b5durch: (q) => { const R = ml.b5.reihe; const a = [R.x - R.f[0] * 2 + R.r[0] * q, R.y - R.f[1] * 2 + R.r[1] * q],'
          ' b = [R.x + R.f[0] * 2 + R.r[0] * q, R.y + R.f[1] * 2 + R.r[1] * q]; return mlB5Schritt(a, b); },'
+         # v1.8.136: nur Englisch (Sprache von OmegaSim, Versuch sie zu wechseln, ManyLaps-Sprache)
+         ' sprache: () => ({ lang, ml: mlSpr(), html: document.documentElement.lang, versuch: (() => { setLang("de"); const a = lang; setLang("es"); return [a, lang]; })() }),'
          ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
          ' b5werten: (a) => mlB5Werten(a), b5phi: (z) => mlB5Phi(z), b5kal: (k) => mlB5KalFehler(k), b5tor: (q) => mlB5Tor(q),'
          ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; },'
@@ -107,7 +109,10 @@ def main():
         time.sleep(1)
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+            # v1.8.136 BESTELLT: "Make all of manylaps only available in english": Browser auf Deutsch UND eine gespeicherte
+            # deutsche OmegaSim-Sprache (im ManyLaps-Speicher): ManyLaps muss trotzdem Englisch zeigen.
             ctx = br.new_context(viewport={'width': W, 'height': H}, locale='de-DE')
+            ctx.add_init_script("try { localStorage.setItem('manylaps:omegasim-lang', 'de'); } catch (e) { }")
             p = ctx.new_page()
             p.on('request', lambda r: fremd.append(r.method + ' ' + r.url) if (not r.url.startswith(basis) and not r.url.startswith(('data:', 'blob:'))) or r.method not in ('GET', 'HEAD') else None)
             p.on('response', lambda r: fehlt.append(r.url) if r.status == 404 else None)
@@ -153,7 +158,11 @@ def main():
             p.wait_for_load_state('load')
             time.sleep(3)
             lade_weg = p.evaluate("() => !document.getElementById('ml-lade')")
-            p.click('[data-ml-sprache="de"]')
+            # Kein Sprachknopf (ManyLaps und OmegaSim), alles Englisch, ein Wechselversuch bleibt wirkungslos.
+            sprache = p.evaluate('() => window.__x.sprache()')
+            sprachknoepfe = p.evaluate("""() => ({ ml: document.querySelectorAll('[data-ml-sprache]').length,
+                os: [...document.querySelectorAll('#lang-toggle, #setting-sprache')].filter((e) => e.offsetParent !== null || getComputedStyle(e).display !== 'none').length })""")
+            portal_text = p.inner_text('#ml-app')
             bild('portal_angaben')
             # Portal: Angaben einmal (Einwilligung, 18+, Alter, Geschlecht).
             if not p.is_disabled('#ml-weiter'):
@@ -365,10 +374,10 @@ def main():
         if z_.get('studie') != 'ziel' or z_.get('bedingung') not in ('bestes', 'ziel'):
             probleme.append('Ziel-Datensatz: %r' % {k: z_.get(k) for k in ('studie', 'bedingung')})
         elif z_['bedingung'] == 'ziel':
-            if z_.get('ziel_s') != 54 or '54' not in ziel_info or 'Ziel 54 s' not in ziel_hud or 'in 2 von 3 Runden' not in ziel_ergebnis:
+            if z_.get('ziel_s') != 54 or '54' not in ziel_info or 'goal 54 s' not in ziel_hud or 'in 2 of 3 laps' not in ziel_ergebnis:
                 probleme.append('Zielzeit: %r, Info %r, HUD %r' % (z_.get('ziel_s'), ziel_info, ziel_hud))
         else:
-            if z_.get('ziel_s') is not None or 'Gib dein Bestes' not in ziel_info or 'Ziel' in ziel_hud or 'keine (Gib dein Bestes)' not in ziel_ergebnis:
+            if z_.get('ziel_s') is not None or 'Do your best' not in ziel_info or 'goal' in ziel_hud or 'none (do your best)' not in ziel_ergebnis:
                 probleme.append('Ohne Ziel: %r, Info %r, HUD %r' % (z_.get('ziel_s'), ziel_info, ziel_hud))
         # Studie 5: Wahl oder Los, Gefallen, Tausch
         if w_.get('studie') != 'wahl' or w_.get('bedingung') not in ('gewaehlt', 'zugelost'):
@@ -382,9 +391,9 @@ def main():
                 probleme.append('Wahl-Werte: %r' % {k: w_.get(k) for k in ('gefallen', 'tausch', 'auto', 'auto_vorher')})
             if wahl_modell != w_.get('auto'):
                 probleme.append('gefahrenes Modell %r statt %r' % (wahl_modell, w_.get('auto')))
-            if 'Du fährst jetzt dieses Auto.' not in wahl_info or '80 von 100' not in wahl_ergebnis or 'getauscht' not in wahl_ergebnis:
+            if 'You now drive this car.' not in wahl_info or '80 of 100' not in wahl_ergebnis or 'swapped' not in wahl_ergebnis:
                 probleme.append('Wahl-Texte fehlen')
-            if 'Deine Einschätzung vorher' in wahl_ergebnis or 'Deine Einschätzung vorher' in ziel_ergebnis:
+            if 'Your rating before' in wahl_ergebnis or 'Your rating before' in ziel_ergebnis:
                 probleme.append('Einschaetzung aus Studie 1 in Studie 4 oder 5')
         if a_.get('studie') != 'anker' or a_.get('bedingung') not in ('niedrig', 'hoch'):
             probleme.append('Anker-Datensatz: %r' % {k: a_.get(k) for k in ('studie', 'bedingung')})
@@ -402,7 +411,7 @@ def main():
             soll = ['v5r'] if g_['bedingung'] == 'gegner' else []
             if npc_messung != soll or npc_uebung != 0:
                 probleme.append('Gegner in der Fahrt: Uebung %r, Messung %r bei %s' % (npc_uebung, npc_messung, g_['bedingung']))
-            hinweis = 'Ein zweites Auto fährt mit.' if g_['bedingung'] == 'gegner' else 'Du fährst die drei Runden allein.'
+            hinweis = 'A second car drives with you.' if g_['bedingung'] == 'gegner' else 'You drive the three laps alone.'
             if hinweis not in gegner_info:
                 probleme.append('Hinweis zur Bedingung fehlt')
         if portal_alle != 6:
@@ -422,7 +431,7 @@ def main():
         if T['tore'] != [[k, k, k] for k in range(1, 6)] or T['zwischen'] != [0, 0, 0, 0] or T['aussen'] != [0, 0]:
             probleme.append('Torerkennung: %r' % T)
         st_ = b5['start']
-        if st_['frei'] != 'mlkorridor' or st_['links'] != 'ja' or 'Fahr durch Tor 1' not in st_['tafel'] or st_['pfosten'] != 10 or st_['mauern'] < 100 or st_['ziel'] != 1 or st_['hud'] != 'none' or st_['auto'] != 'saxxon':
+        if st_['frei'] != 'mlkorridor' or st_['links'] != 'ja' or 'Drive through gate 1' not in st_['tafel'] or st_['pfosten'] != 10 or st_['mauern'] < 100 or st_['ziel'] != 1 or st_['hud'] != 'none' or st_['auto'] != 'saxxon':
             probleme.append('Big Five Start: %r' % st_)
         if not (b5['kmh'] <= 62) or not (b5['weg'] > 1):
             probleme.append('Big Five Fahrt: %r km/h, Weg %r' % (b5['kmh'], b5['weg']))
@@ -434,11 +443,11 @@ def main():
             probleme.append('Big Five Getriebe danach nicht zurueck: %r / %r' % (gn, g5))
         if not b5['stoss']['aktiv'] or b5['stoss']['abstand'] < 3.5 or b5['stoss']['phase'] != 'kal':
             probleme.append('Stoss an den Pfosten: %r' % b5['stoss'])
-        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Probefahrt 3 von 6' not in b5['fortsetzen']['tafel'] or 'Fahr durch Tor 1' not in b5['fortsetzen']['tafel']:
+        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Practice run 3 of 6' not in b5['fortsetzen']['tafel'] or 'Drive through gate 1' not in b5['fortsetzen']['tafel']:
             probleme.append('Probefahrt/Fortsetzen: %r %r' % (b5['durch'], b5['fortsetzen']))
-        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 1 or 'Daneben' not in b5['nach_zwischen']['tafel']:
+        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 1 or 'Missed' not in b5['nach_zwischen']['tafel']:
             probleme.append('Zwischen zwei Toren nicht wiederholt: %r' % b5['nach_zwischen'])
-        if 'die big five im auto' not in b5['abbruch'].lower() or 'Aussage 1 von 20' not in b5['aussage'] or 'Probefahrt: 5 von 6 richtig' not in b5['aussage'] or 'Ich bin der Mittelpunkt jeder Party.' not in b5['aussage']:
+        if 'the big five by car' not in b5['abbruch'].lower() or 'Statement 1 of 20' not in b5['aussage'] or 'Practice run: 5 of 6 correct' not in b5['aussage'] or 'I am the life of the party.' not in b5['aussage']:
             probleme.append('Big Five Texte: %r / %r' % (b5['abbruch'][:80], b5['aussage']))
         b_ = rec[6]
         d5 = b_.get('b5') or {}
@@ -461,7 +470,7 @@ def main():
                     probleme.append('Big Five %s Bereich: %r / %r' % (fk, w.get('ki'), w.get('ki_prozentrang')))
         if d5.get('norm', {}).get('geprueft') is not True or (d5.get('norm', {}).get('werte') or {}).get('E') != {'M': 3.28, 'SD': 0.9, 'a': 0.77}:
             probleme.append('Normwerte nicht die aus Donnellan et al. (2006), Tabelle 1, Studie 1: %r' % d5.get('norm'))
-        for wort in ('5 von 6 Toren richtig', 'Extraversion', 'Verträglichkeit', 'Gewissenhaftigkeit', 'Neurotizismus', 'Intellekt und Vorstellungskraft', 'Prozentrang', '95 % Bereich', 'Studienjahr'):
+        for wort in ('5 of 6 gates correct', 'Extraversion', 'Agreeableness', 'Conscientiousness', 'Neuroticism', 'Intellect/Imagination', 'Percentile', '95 % range', 'first-year'):
             if wort not in b5['ergebnis']:
                 probleme.append('Big-Five-Ergebnis ohne %r' % wort)
         if '\u00b7' in b5['ergebnis'] or '\u2014' in b5['ergebnis'] or '\u2013' in b5['ergebnis'] or '\u2013' in b5['info']:
@@ -469,7 +478,7 @@ def main():
         # (vor 0.4 standen die folgenden Pruefungen versehentlich unter der Ladebild-Bedingung und liefen nie)
         if rec[1].get('gewertet') is not False:
             probleme.append('zweiter Durchgang gewertet')
-        if 'Dieser Durchgang zählt nicht' not in zweiter:
+        if 'This run does not count' not in zweiter:
             probleme.append('zweiter Durchgang ohne Hinweis')
         if not (1000 <= (d.get('uebung_ms') or 0) <= 4000):
             probleme.append('Uebungsrunde ueber die Ziel-Kette: %r ms' % d.get('uebung_ms'))
@@ -481,6 +490,15 @@ def main():
                 probleme.append('Datensatz %s = %r statt %r' % (k, d.get(k), v))
         if not str(d.get('code', '')).startswith('ML-'):
             probleme.append('Code %r' % d.get('code'))
+    # v1.8.136 BESTELLT: "Make all of manylaps only available in english"
+    if sprache['lang'] != 'en' or sprache['ml'] != 'en' or sprache['html'] != 'en' or sprache['versuch'] != ['en', 'en']:
+        probleme.append('Sprache nicht nur Englisch: %r' % sprache)
+    if sprachknoepfe != {'ml': 0, 'os': 0}:
+        probleme.append('Sprachknopf sichtbar: %r' % sprachknoepfe)
+    if re.search(r'[äöüÄÖÜß]', portal_text + ' ' + zweiter + ' ' + b5['info'] + ' ' + b5['ergebnis'] + ' ' + b5['aussage'] + ' ' + gegner_info + ' ' + wahl_info + ' ' + ziel_ergebnis):
+        probleme.append('Deutsche Umlaute in den Texten (Sprache nicht nur Englisch)')
+    if any(r_.get('sprache') != 'en' for r_ in rec):
+        probleme.append('Datensatz mit Sprache %r statt en' % [r_.get('sprache') for r_ in rec])
     if not lade_da or not lade_weg:
         probleme.append('Ladebild: da %r, danach weg %r' % (lade_da, lade_weg))
     # Nur Klaenge des Autos: Vulture-Motor (c5r/sd_v5r) mit Start, Schalten, Bremse, Reifen, Gelaende, Aufprall, Auspuff.
@@ -506,7 +524,7 @@ def main():
         probleme.append('Modellnamen sichtbar: %s' % autos_namen[:3])
     if strecke_ohne_box is not True:
         probleme.append('Strecke mit Boxengasse')
-    if motto.strip() != 'ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!':
+    if motto.strip() != 'ManyLaps: Play a virtual racing game for science!':
         probleme.append('Motto: %r' % motto)
     if 'v5r' not in autos or 'p992gt3r' in autos or 'caravelle' in autos or len(autos) < 10:
         probleme.append('Modellwahl: %s' % autos)

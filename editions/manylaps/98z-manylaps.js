@@ -10,7 +10,7 @@
   //
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.5.0';
+  const ML_VERSION = '0.6.0';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
@@ -265,7 +265,10 @@
   }
   function mlEsc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
   function mlT(s, w) { let r = t(s); if (w) Object.keys(w).forEach((k) => { r = r.split('{' + k + '}').join(w[k]); }); return r; }
-  function mlSpr() { return (typeof lang === 'string' && lang) || 'de'; }
+  // v1.8.136 BESTELLT: "Make all of manylaps only available in english". ManyLaps ist nur Englisch: mlSpr() liefert immer 'en'
+  // (die Hooks in src/10-ble-explorer.js setLang/sprachStart halten auch die OmegaSim-Oberflaeche auf Englisch). Die
+  // deutschen und spanischen Eintraege der Tabelle bleiben im Code, sind aber nicht erreichbar.
+  function mlSpr() { return 'en'; }
   function mlZeit(ms) {
     if (!(ms > 0)) return t('keine');
     return (ms / 1000).toLocaleString(mlSpr(), { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' s';
@@ -283,8 +286,8 @@
 .ml-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #263041;background:#111821;position:sticky;top:0;z-index:2}
 .ml-name{font-weight:800;letter-spacing:.08em;font-size:18px}
 .ml-wip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#e3b341;color:#1b1300}
-.ml-sprachen{margin-left:auto;display:flex;gap:4px}
-#ml-app .ml-sprachen button{min-width:44px;padding:4px 8px;font-size:13px}
+/* Englisch ist die einzige Sprache: kein Sprachknopf in ManyLaps (auch nicht der von OmegaSim) */
+#lang-toggle,#setting-sprache{display:none!important}
 .ml-test{background:#3a2a05;color:#f8dd8b;border-bottom:1px solid #5c4710;padding:8px 16px;font-size:14px}
 .ml-karte{max-width:680px;margin:20px auto 40px;padding:0 16px}
 .ml-karte h1{font-size:24px;margin:8px 0 12px;line-height:1.25}
@@ -465,9 +468,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     const spr = mlSpr();
     app.setAttribute('lang', spr);
     let h = '<div class="ml-kopf"><span class="ml-name">MANYLAPS</span><span class="ml-wip">WIP</span>'
-      + '<div class="ml-sprachen" role="group" aria-label="' + mlEsc(t('Sprache')) + '">'
-      + ['de', 'en', 'es'].map((s) => '<button type="button" data-ml-sprache="' + s + '"' + (s === spr ? ' class="ml-an" aria-pressed="true"' : ' aria-pressed="false"') + '>' + s.toUpperCase() + '</button>').join('')
-      + '</div></div>'
+      + '</div>'
       + '<div class="ml-test"><b>' + mlEsc(t('Testbetrieb')) + ':</b> ' + mlEsc(t('Es werden keine Daten gesendet. Alles bleibt auf diesem Gerät.')) + '</div>'
       + '<div class="ml-karte">';
     const s = ml.schritt, prof = mlProfil();
@@ -678,8 +679,6 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     ml.schritt = naechster || 'portal';
   }
   function mlKlick(ev) {
-    const sp = ev.target.closest('[data-ml-sprache]');
-    if (sp) { if (typeof setLang === 'function') setLang(sp.dataset.mlSprache); mlZeichnen(); return; }
     const au = ev.target.closest('[data-ml-auto]');
     if (au) { ml.auto = au.dataset.mlAuto; mlZeichnen(); return; }
     const b = ev.target.closest('[data-ml]');
@@ -947,7 +946,10 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     return 0;
   }
   function mlB5Skala(k) { return t(ML_B5_SKALA[k - 1]); }
-  function mlB5ItemText(it) { const s = mlSpr(); return s === 'en' ? it.en : s === 'es' ? it.es : it.de; }
+  // v1.8.136 BESTELLT (c2): "show the full item and not 'I ... [break] [Item text in different font]'": EIN vollstaendiger Satz,
+  // "I " + Wortlaut der Quelle mit kleinem ersten Buchstaben ("I am the life of the party."). ML_B5_ITEMS und die Aufzeichnung
+  // bleiben unveraendert (Quellwortlaut), nur die Anzeige setzt den Satz zusammen.
+  function mlB5ItemText(it) { return 'I ' + it.en.charAt(0).toLowerCase() + it.en.slice(1); }
   function mlB5Neu() {
     return { phase: 'kal', kal: [], kalDaneben: 0, ant: ML_B5_ITEMS.map(() => null), ms: ML_B5_ITEMS.map(() => null),
              wdh: ML_B5_ITEMS.map(() => 0), itemI: 0, itemAb: 0, reihe: null, vor: null, meldung: null, kalBis: 0, reihen: 0 };
@@ -1148,7 +1150,6 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
       const it = ML_B5_ITEMS[B.itemI];
       if (B.kalBis) h += '<div class="ml-b5-ok">' + mlEsc(mlT('Probefahrt: {k} von {m} richtig', { k: ML_B5_KAL.length - mlB5KalFehler(B.kal), m: ML_B5_KAL.length })) + '</div>';
       h += '<div class="ml-b5-klein">' + mlEsc(mlT('Aussage {n} von {m}', { n: B.itemI + 1, m: ML_B5_ITEMS.length })) + '</div>'
-        + (mlSpr() === 'en' ? '<div class="ml-b5-klein">I ...</div>' : '')
         + '<div class="ml-b5-gross">' + mlEsc(mlB5ItemText(it)) + '</div>'
         + '<div class="ml-b5-skala">1 ' + mlEsc(mlB5Skala(1)) + ' &nbsp; 5 ' + mlEsc(mlB5Skala(5)) + '</div>';
     } else if (B.phase === 'fertig') h += '<div class="ml-b5-gross">' + mlEsc(t('Geschafft. Danke!')) + '</div>';

@@ -72,7 +72,8 @@ Stored per run (local only): study, participant code, time, version, language, a
 practice lap, the three laps, best and mean lap, input device, screen size class, number of aborted drives, counted
 (first run) or not.
 
-Languages: German, English, Spanish.
+Language: ManyLaps is available in English only (portal, consent, all studies, results and the game's own menus), whatever
+the browser or device language is. There is no language switch. The language field of a stored run is always `en`.
 
 ## How this is built
 

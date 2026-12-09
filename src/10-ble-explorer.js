@@ -7963,6 +7963,9 @@
   // ohneSpeichern (v1.5.x): die Vorgabe beim ersten Start und der Selbsttest stellen die
   // Sprache um, ohne die gespeicherte Wahl anzufassen.
   function setLang(next, ohneSpeichern) {
+    // v1.8.136 BESTELLT (ManyLaps): "Make all of manylaps only available in english". Nur in der ManyLaps-Ausgabe
+    // (window.OMEGA_EDITION, gesetzt von editions/manylaps/vor.js): jede andere Sprache wird abgelehnt. OmegaSim bleibt gleich.
+    if (window.OMEGA_EDITION === 'manylaps' && next !== 'en') return;
     if (I18N_LANGS.indexOf(next) < 0 || next === lang) return;
     lang = next;
     // ZUERST neu zeichnen, DANN uebersetzen - die Reihenfolge ist der ganze Punkt.
@@ -8049,6 +8052,8 @@
   // deutschen Text geschluesselt, deshalb beginnt lang weiter als 'de' und wird beim Laden
   // umgestellt (unten, nach dem Aufbau).
   function sprachStart(gespeichert) {
+    // v1.8.136 BESTELLT (ManyLaps, siehe setLang): in der ManyLaps-Ausgabe immer Englisch, egal was gespeichert ist.
+    if (window.OMEGA_EDITION === 'manylaps') return 'en';
     return I18N_LANGS.indexOf(gespeichert) >= 0 ? gespeichert : 'en';
   }
 

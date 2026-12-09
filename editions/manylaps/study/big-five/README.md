@@ -51,7 +51,8 @@ page read for this study does not itself contain a licence statement: **to be ve
 Wording and keying below were checked against the IPIP scoring key of the Mini-IPIP (IPIP mirror,
 `ipip.ori.org/MiniIPIPKey.htm`, read 2026-12-08). The order 1 to 20 (E, A, C, N, I in turn) follows the questionnaire in
 the appendix of Donnellan et al. (2006); wording, keying and order were checked against that appendix on 2026-12-08.
-English shows the source wording after "I ...". German and Spanish are our own translations, **not validated**.
+ManyLaps is English only. Each statement is shown as one complete sentence: "I " plus the source wording with a lowercase first
+letter (for example "I am the life of the party."). The stored items and records keep the source wording.
 
 | No. | Trait | Key | Item (source wording) |
 |---|---|---|---|
@@ -142,6 +143,6 @@ storage is namespaced `manylaps:`, and records can be deleted on the start page.
 ## Open points
 
 - Verify M, SD, N and sample of the norms (see above); verify the item order and the IPIP licence statement.
-- Validated German and Spanish versions of the Mini-IPIP could replace our own translations.
+- ManyLaps is English only (decision 2026-12-09); translations of the Mini-IPIP are not used.
 - Preregistration (hypotheses, for example agreement between practice accuracy and data quality, sample size, exclusion
   of players with many practice errors) and analysis code still to be written.
