@@ -36601,6 +36601,8 @@
       if (new CarreraPhysicsEngine().config.autoKlug !== false) f.push('frische Instanz mit autoKlug');
       if (physEngine.config.autoKlug !== true) f.push('Spieler 1 ohne autoKlug');
       if (typeof physEngine2 !== 'undefined' && physEngine2.config.autoKlug !== true) f.push('Spieler 2 ohne autoKlug');
+      if (vfNpcMotor().config.autoKlug !== false) f.push('virtueller NPC mit autoKlug');
+      if (!/autoKlug = false/.test(String(startGhost)) || !/autoKlug: false/.test(String(simFahren))) f.push('Ghost oder SIMULATOR-Linie ohne autoKlug: false');
       const quellen = [['aktuell', physEngine.config], ['propacejka', snap('propacejka')], ['librecorsa', snap('librecorsa')], ['gt3', snap('gt3')]];
       for (const [name, q] of quellen) {
         if (!q) { f.push(name + ': kein Schnappschuss'); continue; }

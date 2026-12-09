@@ -4057,7 +4057,8 @@
     const e = new CarreraPhysicsEngine();
     Object.assign(e.config, physEngine.config);
     e.config.gears = physEngine.config.gears;
-    Object.assign(e.config, { autoShift: true, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+    // v1.8.136: autoKlug aus - die kluge Automatik gilt nur fuer Fahrerautos, NPCs behalten Tempo und Rundenzeiten.
+    Object.assign(e.config, { autoShift: true, autoKlug: false, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
     e.spieler = 9;
     e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
     if (typeof e.calibrateAccel === 'function') e.calibrateAccel();

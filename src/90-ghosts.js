@@ -10619,6 +10619,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // Ausnahmen, die NICHT vom Fahrer kommen duerfen:
     e.config.autoShift = true;        // ein Ghost schaltet nicht von Hand
+    // v1.8.136: die kluge Automatik (AUTO_KLUG, 40-physics.js) gilt nur fuer Fahrerautos; NPCs behalten ihre
+    // abgestimmte Regel (NPC_RUECKSCHALT_RPM), sonst aendern sich ihre Rundenzeiten.
+    e.config.autoKlug = false;
     // Der Boxenlimiter des Fahrers gilt nur fuer den Fahrer. Kopiert man ihn mit, kriecht
     // das ganze Feld, sobald der Fahrer in die Box faehrt.
     e.config.speedLimitFactor = 1;
