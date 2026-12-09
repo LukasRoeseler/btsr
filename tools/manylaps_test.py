@@ -48,7 +48,7 @@ B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR
          # v1.8.136: nur Englisch (Sprache von OmegaSim, Versuch sie zu wechseln, ManyLaps-Sprache)
          ' sprache: () => ({ lang, ml: mlSpr(), html: document.documentElement.lang, versuch: (() => { setLang("de"); const a = lang; setLang("es"); return [a, lang]; })() }),'
          ' b5abstand: () => [ML_B5_ABSTAND, ML_B5_MELDUNG_MS, ML_B5_KMH], b5tafel: () => mlB5Tafel(), b5item: (i) => mlB5ItemText(ML_B5_ITEMS[i]),'
-         ' studien: () => ML_STUDIEN.map((x) => x.id), kal: () => ML_B5_KAL,'
+         ' studien: () => ML_STUDIEN.map((x) => x.id), kal: () => ML_B5_KAL, vcap: () => ML_B5_KMH / TACHO_SCALE * vfPfadK(),'
          # Zaehler der 2-ms-Teilschritte der Fahrphysik: Weg je SIMULIERTER Sekunde (unabhaengig von der Bildrate des Testrechners)
          ' teilzaehler: () => { if (!window.__teil) { window.__teil = { n: 0 }; const o = vfFahrTeilschritt; vfFahrTeilschritt = function () { window.__teil.n++; return o.apply(this, arguments); }; } return window.__teil.n; },'
          ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
@@ -322,7 +322,7 @@ def main():
             time.sleep(1.5)
             xy2 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t2 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
             b5['v_einh_s'] = ((xy2[0] - xy1[0]) ** 2 + (xy2[1] - xy1[1]) ** 2) ** 0.5 / (t2 - t1)   # Bahneinheiten je s an der Tempogrenze
-            b5['abstand'] = p.evaluate('() => window.__x.b5abstand()'); b5['kal_soll'] = p.evaluate('() => window.__x.kal()')
+            b5['abstand'] = p.evaluate('() => window.__x.b5abstand()'); b5['v_cap'] = p.evaluate('() => window.__x.vcap()'); b5['kal_soll'] = p.evaluate('() => window.__x.kal()')
             p.keyboard.up('ArrowUp')
             # Stoss an einen Pfosten (Tor 3, linker Pfosten): das Auto wird herausgeschoben, nichts stuerzt ab.
             b5['stoss'] = p.evaluate('''() => new Promise((ok) => { const V = window.__x.vf(), R = window.__x.b5().reihe, k = V.dekoKasten.filter((x) => x.mlB5 === 'tor')[4];
@@ -456,10 +456,11 @@ def main():
             probleme.append('Big Five nicht als erste Karte im Portal: %r' % studien_reihe)
         # Reihenabstand: kuerzer als vorher (150), und bei der Tempogrenze bleibt nach der Rueckmeldung genug Zeit zum Lesen und Lenken.
         abst, meld_ms, kmh_max = b5['abstand']
-        lese_s = abst / b5['v_einh_s'] - meld_ms / 1000.0 if b5['v_einh_s'] > 1 else 0
+        v_cap = max(b5['v_einh_s'], b5['v_cap'])   # die Rechnung gilt bei der Tempogrenze (der Test selbst fuhr auf dem langsamen Testrechner noch nicht ganz so schnell)
+        lese_s = abst / v_cap - meld_ms / 1000.0 if v_cap > 1 else 0
         if not (abst < 150) or lese_s < 3.0:
-            probleme.append('Reihenabstand %r Einheiten, %.1f Einheiten/s an der Tempogrenze: nur %.1f s zum Lesen und Lenken (mindestens 3,0 s)' % (abst, b5['v_einh_s'], lese_s))
-        print('Big Five: Reihenabstand %r Einheiten, %.1f Einheiten/s, %.1f s je Reihe, %.1f s zum Lesen und Lenken' % (abst, b5['v_einh_s'], abst / max(b5['v_einh_s'], 0.1), lese_s))
+            probleme.append('Reihenabstand %r Einheiten, %.1f Einheiten/s an der Tempogrenze: nur %.1f s zum Lesen und Lenken (mindestens 3,0 s)' % (abst, v_cap, lese_s))
+        print('Big Five: Reihenabstand %r Einheiten, %.1f Einheiten/s, %.1f s je Reihe, %.1f s zum Lesen und Lenken' % (abst, v_cap, abst / max(v_cap, 0.1), lese_s))
         if b5['vor_ziel']['phase'] != 'ziel' or b5['vor_ziel']['finish'] is not True or not b5['vor_ziel']['aktiv'] or 'finish gate' not in b5['vor_ziel']['tafel']:
             probleme.append('Zieltor nach der 20. Antwort: %r' % b5['vor_ziel'])
         if b5['nach_ziel']['phase'] != 'fertig':
@@ -474,9 +475,9 @@ def main():
             probleme.append('Big Five Getriebe danach nicht zurueck: %r / %r' % (gn, g5))
         if not b5['stoss']['aktiv'] or b5['stoss']['abstand'] < 3.5 or b5['stoss']['phase'] != 'kal':
             probleme.append('Stoss an den Pfosten: %r' % b5['stoss'])
-        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Practice run 3 of 3' not in b5['fortsetzen']['tafel'] or 'Drive through gate 1' not in b5['fortsetzen']['tafel']:
+        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Practice run 3 of 3' not in b5['fortsetzen']['tafel'] or 'Drive through gate 3' not in b5['fortsetzen']['tafel']:
             probleme.append('Probefahrt/Fortsetzen: %r %r' % (b5['durch'], b5['fortsetzen']))
-        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 1 or 'Missed' not in b5['nach_zwischen']['tafel']:
+        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 3 or 'Missed' not in b5['nach_zwischen']['tafel']:
             probleme.append('Zwischen zwei Toren nicht wiederholt: %r' % b5['nach_zwischen'])
         if 'the big five by car' not in b5['abbruch'].lower() or 'Statement 1 of 20' not in b5['aussage'] or 'Practice run: 2 of 3 correct' not in b5['aussage'] or 'I am the life of the party.' not in b5['aussage']:
             probleme.append('Big Five Texte: %r / %r' % (b5['abbruch'][:80], b5['aussage']))
