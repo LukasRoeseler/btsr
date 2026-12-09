@@ -39,15 +39,37 @@ EINST_JS = '''() => ({
   reifen: !!document.querySelector('.vf-acc-reifen') && getComputedStyle(document.querySelector('.vf-acc-reifen')).display !== 'none',
   tank: !!document.querySelector('.vf-acc-tank') && getComputedStyle(document.querySelector('.vf-acc-tank')).display !== 'none',
   werte: ['setting-fuel-drain', 'setting-tyres', 'setting-announce', 'amb-enable', 'setting-crash-schaden'].map((id) => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : 'fehlt'; }) })'''
+# v1.8.136 BESTELLT: "nicht das streckenteil sondern eine sich drehende felge": was das Ladebild der Fahrt (.vf-laden) zeigt.
+FELGE_JS = '''(() => {
+  window.__lade = { felge: 0, teil: 0, text: '' };
+  const pruefen = () => {
+    const b = document.querySelector('#ml-lade #ml-lade-felge svg.ml-felge');   // Ladebild beim Start (lade.html)
+    if (b && !window.__lade.boot) window.__lade.boot = { speichen: b.querySelectorAll('polygon').length, text: b.textContent.trim() };
+    const l = document.querySelector('.vf-laden .lade-dreh');
+    if (!l) return;
+    if (l.querySelector('svg.ml-felge')) window.__lade.felge++;
+    if (l.querySelector('.tp-karte, [class*="lade-teil"]')) window.__lade.teil++;
+  };
+  new MutationObserver(pruefen).observe(document, { subtree: true, childList: true });
+})();'''
 ALT = 'function stAdd(name, fn) { ST_TESTS.push({ name, fn }); }'
 # Studie 6: Zugriff auf Zustand und reine Funktionen; durch(q) faehrt von 2 Einheiten vor bis 2 hinter die aktuelle Reihe,
 # q Einheiten rechts der Mitte (so wie VF.bildHook es mit dem echten Ort tut).
 B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR.o,'
          ' b5durch: (q) => { const R = ml.b5.reihe; const a = [R.x - R.f[0] * 2 + R.r[0] * q, R.y - R.f[1] * 2 + R.r[1] * q],'
          ' b = [R.x + R.f[0] * 2 + R.r[0] * q, R.y + R.f[1] * 2 + R.r[1] * q]; return mlB5Schritt(a, b); },'
+         # v1.8.136: nur Englisch (Sprache von OmegaSim, Versuch sie zu wechseln, ManyLaps-Sprache)
+         ' sprache: () => ({ lang, ml: mlSpr(), html: document.documentElement.lang, versuch: (() => { setLang("de"); const a = lang; setLang("es"); return [a, lang]; })() }),'
+         ' ladehtml: () => ladeAnimationHtml("x"),'
+         ' b5abstand: () => [ML_B5_ABSTAND, ML_B5_MELDUNG_MS, ML_B5_KMH], b5tafel: () => mlB5Tafel(), b5item: (i) => mlB5ItemText(ML_B5_ITEMS[i]),'
+         ' studien: () => ML_STUDIEN.map((x) => x.id), kal: () => ML_B5_KAL, vcap: () => ML_B5_KMH / TACHO_SCALE * vfPfadK(),'
+         # Zaehler der 2-ms-Teilschritte der Fahrphysik: Weg je SIMULIERTER Sekunde (unabhaengig von der Bildrate des Testrechners)
+         ' teilzaehler: () => { if (!window.__teil) { window.__teil = { n: 0 }; const o = vfFahrTeilschritt; vfFahrTeilschritt = function () { window.__teil.n++; return o.apply(this, arguments); }; } return window.__teil.n; },'
          ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
          ' b5werten: (a) => mlB5Werten(a), b5phi: (z) => mlB5Phi(z), b5kal: (k) => mlB5KalFehler(k), b5tor: (q) => mlB5Tor(q),'
-         ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; }')
+         ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; },'
+         # v1.8.136: Gang und Getriebe (Big Five: hoehere Gaenge trotz Tempogrenze, danach das alte Getriebe zurueck)
+         ' gang: () => ({ gang: physEngine.state.currentGear + 1, rpm: Math.round(physEngine.state.rpm), r1: physEngine.config.gears[0].ratio, rr: physEngine.config.ratioRef, n: physEngine.config.gears.length })')
 # Mini-IPIP: Wortlaut und Polung wie im Schluessel der IPIP-Seite (ipip.ori.org MiniIPIPKey.htm), Reihenfolge des Fragebogens.
 B5_SOLL = [(1, 'E', True, 'Am the life of the party.'), (2, 'A', True, "Sympathize with others' feelings."),
            (3, 'C', True, 'Get chores done right away.'), (4, 'N', True, 'Have frequent mood swings.'),
@@ -105,7 +127,10 @@ def main():
         time.sleep(1)
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+            # v1.8.136 BESTELLT: "Make all of manylaps only available in english": Browser auf Deutsch UND eine gespeicherte
+            # deutsche OmegaSim-Sprache (im ManyLaps-Speicher): ManyLaps muss trotzdem Englisch zeigen.
             ctx = br.new_context(viewport={'width': W, 'height': H}, locale='de-DE')
+            ctx.add_init_script("try { localStorage.setItem('manylaps:omegasim-lang', 'de'); } catch (e) { }")
             p = ctx.new_page()
             p.on('request', lambda r: fremd.append(r.method + ' ' + r.url) if (not r.url.startswith(basis) and not r.url.startswith(('data:', 'blob:'))) or r.method not in ('GET', 'HEAD') else None)
             p.on('response', lambda r: fehlt.append(r.url) if r.status == 404 else None)
@@ -114,6 +139,7 @@ def main():
             p.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
             # Klang-Protokoll: welche Datei hinter jedem gestarteten Puffer steckt, und jedes <audio>.play().
             p.add_init_script(KLANG_JS)
+            p.add_init_script(FELGE_JS)
 
             def bild(name):
                 if a.bilder:
@@ -136,13 +162,33 @@ def main():
 
             # Ladebild: sichtbar, solange das Skript laedt, danach weg.
             p.goto(basis + 'index.html', wait_until='commit')
-            time.sleep(0.4)
-            lade_da = p.evaluate("() => !!document.getElementById('ml-lade')")
+            # v1.8.136: gepollt statt fester 0,4 s - aus dem Zwischenspeicher war die Seite unter Last schon vorher fertig
+            # (Ladebild in 0,1 s da, gemessen mit pruef/ladebild_pruef.py), und die feste Wartezeit sah es nie.
+            lade_da = False
+            for _i in range(80):
+                try:
+                    lade_da = p.evaluate("() => !!document.getElementById('ml-lade')")
+                except Exception:
+                    lade_da = False
+                if lade_da:
+                    break
+                time.sleep(0.025)
             bild('ladebild')
             p.wait_for_load_state('load')
             time.sleep(3)
             lade_weg = p.evaluate("() => !document.getElementById('ml-lade')")
-            p.click('[data-ml-sprache="de"]')
+            # Kein Sprachknopf (ManyLaps und OmegaSim), alles Englisch, ein Wechselversuch bleibt wirkungslos.
+            sprache = p.evaluate('() => window.__x.sprache()')
+            sprachknoepfe = p.evaluate("""() => ({ ml: document.querySelectorAll('[data-ml-sprache]').length,
+                os: [...document.querySelectorAll('#lang-toggle, #setting-sprache')].filter((e) => e.offsetParent !== null || getComputedStyle(e).display !== 'none').length })""")
+            portal_text = p.inner_text('#ml-app')
+            felge_html = p.evaluate('() => window.__x.ladehtml()')
+            anim = p.evaluate('''() => { const d = document.createElement('div'); d.className = 'lade-dreh'; d.innerHTML = '<div class="lade-ebene lade-a"></div>'; document.body.appendChild(d);
+                const n = getComputedStyle(d.firstChild).animationName; d.remove(); return n; }''')
+            p.emulate_media(reduced_motion='reduce')
+            anim_ruhig = p.evaluate('''() => { const d = document.createElement('div'); d.className = 'lade-dreh'; d.innerHTML = '<div class="lade-ebene lade-a"></div>'; document.body.appendChild(d);
+                const n = getComputedStyle(d.firstChild).animationName; d.remove(); return n; }''')
+            p.emulate_media(reduced_motion='no-preference')
             bild('portal_angaben')
             # Portal: Angaben einmal (Einwilligung, 18+, Alter, Geschlecht).
             if not p.is_disabled('#ml-weiter'):
@@ -277,7 +323,7 @@ def main():
             # Bereich 4,25 +- 0,846 = 3,404 bis 5 (5,096 begrenzt), als Prozentrang 55,5 bis 97,2.
             b5_hand = p.evaluate('() => window.__x.b5werten([4, 3, 3, 3, 3, 2, 3, 3, 3, 3, 4, 3, 3, 3, 3, 1, 3, 3, 3, 3]).E')
             b5['phi'] = p.evaluate('() => [window.__x.b5phi(0), window.__x.b5phi(1.959964), window.__x.b5phi(-1)]')
-            b5['kal_fehler'] = p.evaluate('() => [window.__x.b5kal([{ ziel: 1, tor: 1 }, { ziel: 5, tor: 4 }, { ziel: 1, tor: 1 }, { ziel: 2, tor: 3 }, { ziel: 3, tor: 3 }, { ziel: 4, tor: 4 }]), window.__x.b5kal([])]')
+            b5['kal_fehler'] = p.evaluate('() => [window.__x.b5kal([{ ziel: 1, tor: 1 }, { ziel: 5, tor: 4 }, { ziel: 3, tor: 3 }]), window.__x.b5kal([])]')
             b5['tore'] = p.evaluate('(x) => { const T = x[0], o = x[1], r = []; for (let k = 1; k <= 5; k++) r.push([window.__x.b5tor((k - 3) * T), window.__x.b5tor((k - 3) * T + o / 2 - 0.05), window.__x.b5tor((k - 3) * T - o / 2 + 0.05)]);'
                                     ' return { tore: r, zwischen: [1.5, 2.5, 3.5, 4.5].map((k) => window.__x.b5tor((k - 3) * T)), aussen: [window.__x.b5tor(-3.2 * T), window.__x.b5tor(3.2 * T)] }; }', [takt, oeff])
             p.click('[data-ml="start"][data-studie="bigfive"]')
@@ -290,8 +336,15 @@ def main():
                 ziel: B.reihe.ziel, hud: getComputedStyle(document.querySelector('.vf-hud')).display, auto: localStorage.getItem('omegasim-vf-auto') }; }''')
             # Echt fahren: Vollgas, das Tempo bleibt begrenzt, das Auto kommt voran.
             x0 = p.evaluate('() => window.__x.vf().x')
+            p.evaluate('() => window.__x.teilzaehler()')
             p.keyboard.down('ArrowUp'); time.sleep(4)
+            xy1 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t1 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
             b5['kmh'] = p.evaluate('() => window.__x.kmh()'); b5['weg'] = p.evaluate('() => window.__x.vf().x') - x0
+            b5['gang'] = p.evaluate('() => window.__x.gang()')   # v1.8.136
+            time.sleep(1.5)
+            xy2 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t2 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
+            b5['v_einh_s'] = ((xy2[0] - xy1[0]) ** 2 + (xy2[1] - xy1[1]) ** 2) ** 0.5 / (t2 - t1)   # Bahneinheiten je s an der Tempogrenze
+            b5['abstand'] = p.evaluate('() => window.__x.b5abstand()'); b5['v_cap'] = p.evaluate('() => window.__x.vcap()'); b5['kal_soll'] = p.evaluate('() => window.__x.kal()')
             p.keyboard.up('ArrowUp')
             # Stoss an einen Pfosten (Tor 3, linker Pfosten): das Auto wird herausgeschoben, nichts stuerzt ab.
             b5['stoss'] = p.evaluate('''() => new Promise((ok) => { const V = window.__x.vf(), R = window.__x.b5().reihe, k = V.dekoKasten.filter((x) => x.mlB5 === 'tor')[4];
@@ -299,7 +352,7 @@ def main():
                 setTimeout(() => ok({ abstand: Math.hypot(V.x - k.x, V.y - k.y), aktiv: !!V.aktiv, phase: window.__x.b5().phase }), 1500); })''')
             p.evaluate('() => { const V = window.__x.vf(), R = window.__x.b5().reihe; V.x = R.x - R.f[0] * 40; V.y = R.y - R.f[1] * 40; window.__x.tempo(0); }')
             time.sleep(0.5)
-            # Probefahrt 1, 5, 1, 2, 3, 4: Tor 1, dann Tor 2 statt 5 (ein Fehler), dann Abbruch mit Escape und Fortsetzen.
+            # Probefahrt 1, 5, 3 (v1.8.136): Tor 1, dann Tor 2 statt 5 (ein Fehler), dann Abbruch mit Escape und Fortsetzen.
             r1 = p.evaluate('() => window.__x.b5durch(-2 * window.__x.b5takt())')
             r2 = p.evaluate('() => window.__x.b5durch(-1 * window.__x.b5takt())')
             p.keyboard.press('Escape'); p.wait_for_selector('[data-ml="nochmal"]', timeout=20000); bild('b5_abbruch')
@@ -308,26 +361,36 @@ def main():
             b5['fortsetzen'] = p.evaluate('() => ({ kal: window.__x.b5().kal.length, tafel: document.getElementById("ml-b5").innerText })')
             r3 = p.evaluate('() => window.__x.b5durch(-1.5 * window.__x.b5takt())')   # zwischen Tor 1 und 2: dieselbe Aufgabe nochmal
             b5['nach_zwischen'] = p.evaluate('() => ({ kal: window.__x.b5().kal.length, ziel: window.__x.b5().reihe.ziel, tafel: document.getElementById("ml-b5").innerText })')
-            for k in (1, 2, 3, 4):
-                p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', k)
+            p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', 3)   # Tor 3: Probefahrt fertig
             b5['durch'] = [r1, r2, r3]
-            time.sleep(1.6); bild('b5_aussage')
+            p.wait_for_function('() => document.getElementById("ml-b5").innerText.includes("Statement 1 of 20")', timeout=20000)
             b5['aussage'] = p.evaluate('() => document.getElementById("ml-b5").innerText')
+            bild('b5_aussage')
             b5_ant = [4, 2, 5, 1, 3, 2, 4, 1, 5, 3, 4, 2, 5, 2, 1, 2, 1, 2, 4, 1]
             for i, a_ in enumerate(b5_ant):
                 if i == 2:
                     p.evaluate('() => window.__x.b5durch(3.3 * window.__x.b5takt())')   # daneben (aussen): Aussage 3 nochmal
                 p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', a_)
+            # v1.8.136 BESTELLT (f): nach der 20. Antwort steht ein grosses gruenes Zieltor; erst die Durchfahrt beendet die Studie.
+            time.sleep(1.6)
+            b5['vor_ziel'] = p.evaluate('() => ({ phase: window.__x.b5().phase, finish: window.__x.b5().reihe.finish, tafel: document.getElementById("ml-b5").innerText, aktiv: !!window.__x.vf().aktiv })')
+            bild('b5_zieltor')
+            p.evaluate('() => window.__x.b5durch(0)')
+            b5['nach_ziel'] = p.evaluate('() => ({ phase: window.__x.b5().phase, tafel: document.getElementById("ml-b5").innerText })')
             p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.6); bild('b5_ergebnis')
             b5['ergebnis'] = p.inner_text('#ml-app')
+            b5['gang_nach'] = p.evaluate('() => window.__x.gang()')   # v1.8.136: Getriebe nach der Studie
             p.click('[data-ml="portal"]'); time.sleep(1.5); bild('portal_alle')
             karten_bilder = p.evaluate("() => [...document.querySelectorAll('.ml-studie-bild')].map((i) => i.complete && i.naturalWidth > 0)")
+            studien_reihe = p.evaluate("() => [...document.querySelectorAll('.ml-studie')].map((e) => e.dataset.studie)")
             portal_alle = p.evaluate("() => document.querySelectorAll('[data-ml=\"meine\"]').length")
             kv = {it['name']: it['value'] for o in ctx.storage_state()['origins'] for it in o['localStorage']}
             fremde_schluessel = [k for k in kv if not k.startswith('manylaps:')]
             rec = json.loads(kv.get('manylaps:manylaps.v1', '[]'))
             blockiert = p.evaluate('() => window.__mlBlockiert')
             klaenge = p.evaluate('() => window.__klaenge')
+            lade_fahrt = p.evaluate('() => window.__lade')
+            felge_boot = lade_fahrt.get('boot')
             br.close()
     finally:
         srv.terminate()
@@ -352,10 +415,10 @@ def main():
         if z_.get('studie') != 'ziel' or z_.get('bedingung') not in ('bestes', 'ziel'):
             probleme.append('Ziel-Datensatz: %r' % {k: z_.get(k) for k in ('studie', 'bedingung')})
         elif z_['bedingung'] == 'ziel':
-            if z_.get('ziel_s') != 54 or '54' not in ziel_info or 'Ziel 54 s' not in ziel_hud or 'in 2 von 3 Runden' not in ziel_ergebnis:
+            if z_.get('ziel_s') != 54 or '54' not in ziel_info or 'goal 54 s' not in ziel_hud or 'in 2 of 3 laps' not in ziel_ergebnis:
                 probleme.append('Zielzeit: %r, Info %r, HUD %r' % (z_.get('ziel_s'), ziel_info, ziel_hud))
         else:
-            if z_.get('ziel_s') is not None or 'Gib dein Bestes' not in ziel_info or 'Ziel' in ziel_hud or 'keine (Gib dein Bestes)' not in ziel_ergebnis:
+            if z_.get('ziel_s') is not None or 'Do your best' not in ziel_info or 'goal' in ziel_hud or 'none (do your best)' not in ziel_ergebnis:
                 probleme.append('Ohne Ziel: %r, Info %r, HUD %r' % (z_.get('ziel_s'), ziel_info, ziel_hud))
         # Studie 5: Wahl oder Los, Gefallen, Tausch
         if w_.get('studie') != 'wahl' or w_.get('bedingung') not in ('gewaehlt', 'zugelost'):
@@ -369,9 +432,9 @@ def main():
                 probleme.append('Wahl-Werte: %r' % {k: w_.get(k) for k in ('gefallen', 'tausch', 'auto', 'auto_vorher')})
             if wahl_modell != w_.get('auto'):
                 probleme.append('gefahrenes Modell %r statt %r' % (wahl_modell, w_.get('auto')))
-            if 'Du fährst jetzt dieses Auto.' not in wahl_info or '80 von 100' not in wahl_ergebnis or 'getauscht' not in wahl_ergebnis:
+            if 'You now drive this car.' not in wahl_info or '80 of 100' not in wahl_ergebnis or 'swapped' not in wahl_ergebnis:
                 probleme.append('Wahl-Texte fehlen')
-            if 'Deine Einschätzung vorher' in wahl_ergebnis or 'Deine Einschätzung vorher' in ziel_ergebnis:
+            if 'Your rating before' in wahl_ergebnis or 'Your rating before' in ziel_ergebnis:
                 probleme.append('Einschaetzung aus Studie 1 in Studie 4 oder 5')
         if a_.get('studie') != 'anker' or a_.get('bedingung') not in ('niedrig', 'hoch'):
             probleme.append('Anker-Datensatz: %r' % {k: a_.get(k) for k in ('studie', 'bedingung')})
@@ -389,7 +452,7 @@ def main():
             soll = ['v5r'] if g_['bedingung'] == 'gegner' else []
             if npc_messung != soll or npc_uebung != 0:
                 probleme.append('Gegner in der Fahrt: Uebung %r, Messung %r bei %s' % (npc_uebung, npc_messung, g_['bedingung']))
-            hinweis = 'Ein zweites Auto fährt mit.' if g_['bedingung'] == 'gegner' else 'Du fährst die drei Runden allein.'
+            hinweis = 'A second car drives with you.' if g_['bedingung'] == 'gegner' else 'You drive the three laps alone.'
             if hinweis not in gegner_info:
                 probleme.append('Hinweis zur Bedingung fehlt')
         if portal_alle != 6:
@@ -403,30 +466,52 @@ def main():
             probleme.append('Big Five Handrechnung E: %r statt %r' % (b5_hand, hand))
         if abs(b5['phi'][0] - 0.5) > 1e-7 or abs(b5['phi'][1] - 0.975) > 1e-6 or abs(b5['phi'][2] - 0.158655) > 1e-6:
             probleme.append('Phi: %r' % b5['phi'])
-        if b5['kal_fehler'] != [2, 0]:
+        if b5['kal_fehler'] != [1, 0]:
             probleme.append('Probefahrt-Fehler gezaehlt: %r' % b5['kal_fehler'])
         T = b5['tore']
         if T['tore'] != [[k, k, k] for k in range(1, 6)] or T['zwischen'] != [0, 0, 0, 0] or T['aussen'] != [0, 0]:
             probleme.append('Torerkennung: %r' % T)
         st_ = b5['start']
-        if st_['frei'] != 'mlkorridor' or st_['links'] != 'ja' or 'Fahr durch Tor 1' not in st_['tafel'] or st_['pfosten'] != 10 or st_['mauern'] < 100 or st_['ziel'] != 1 or st_['hud'] != 'none' or st_['auto'] != 'saxxon':
+        if st_['frei'] != 'mlkorridor' or st_['links'] != 'ja' or 'Drive through gate 1' not in st_['tafel'] or st_['pfosten'] != 10 or st_['mauern'] < 100 or st_['ziel'] != 1 or st_['hud'] != 'none' or st_['auto'] != 'saxxon':
             probleme.append('Big Five Start: %r' % st_)
+        # v1.8.136 BESTELLT (a, b, f, h)
+        if b5['kal_soll'] != [1, 5, 3]:
+            probleme.append('Probefahrt nicht 1, 5, 3: %r' % b5['kal_soll'])
+        if studien_reihe[0] != 'bigfive' or sorted(studien_reihe) != sorted(['btae', 'anker', 'gegner', 'ziel', 'wahl', 'bigfive']):
+            probleme.append('Big Five nicht als erste Karte im Portal: %r' % studien_reihe)
+        # Reihenabstand: kuerzer als vorher (150), und bei der Tempogrenze bleibt nach der Rueckmeldung genug Zeit zum Lesen und Lenken.
+        abst, meld_ms, kmh_max = b5['abstand']
+        v_cap = b5['v_cap']   # Einheiten je s bei der Tempogrenze (ML_B5_KMH, vfPfadK); die gemessene Zahl b5['v_einh_s'] schwankt auf dem langsamen Testrechner
+        lese_s = abst / v_cap - meld_ms / 1000.0 if v_cap > 1 else 0
+        if not (abst < 150) or lese_s < 3.0:
+            probleme.append('Reihenabstand %r Einheiten, %.1f Einheiten/s an der Tempogrenze: nur %.1f s zum Lesen und Lenken (mindestens 3,0 s)' % (abst, v_cap, lese_s))
+        print('Big Five: Reihenabstand %r Einheiten, %.1f Einheiten/s, %.1f s je Reihe, %.1f s zum Lesen und Lenken' % (abst, v_cap, abst / max(v_cap, 0.1), lese_s))
+        if b5['vor_ziel']['phase'] != 'ziel' or b5['vor_ziel']['finish'] is not True or not b5['vor_ziel']['aktiv'] or 'finish gate' not in b5['vor_ziel']['tafel']:
+            probleme.append('Zieltor nach der 20. Antwort: %r' % b5['vor_ziel'])
+        if b5['nach_ziel']['phase'] != 'fertig':
+            probleme.append('Zieltor: Durchfahrt beendet die Studie nicht: %r' % b5['nach_ziel'])
         if not (b5['kmh'] <= 62) or not (b5['weg'] > 1):
             probleme.append('Big Five Fahrt: %r km/h, Weg %r' % (b5['kmh'], b5['weg']))
+        # v1.8.136 BESTELLT: "Auto sollte auch in hoeheren gaengen fahren koennen, nicht nur erster gang."
+        g5, gn = b5['gang'], b5['gang_nach']
+        if not (g5['gang'] >= 3 and g5['rpm'] < 8800 and g5['r1'] > 5):
+            probleme.append('Big Five Gang an der Tempogrenze: %r' % g5)
+        if not (gn['r1'] < 5 and abs(gn['rr'] - g5['rr'] / 2.5) < 1e-9 and gn['n'] == g5['n']):
+            probleme.append('Big Five Getriebe danach nicht zurueck: %r / %r' % (gn, g5))
         if not b5['stoss']['aktiv'] or b5['stoss']['abstand'] < 3.5 or b5['stoss']['phase'] != 'kal':
             probleme.append('Stoss an den Pfosten: %r' % b5['stoss'])
-        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Probefahrt 3 von 6' not in b5['fortsetzen']['tafel'] or 'Fahr durch Tor 1' not in b5['fortsetzen']['tafel']:
+        if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Practice run 3 of 3' not in b5['fortsetzen']['tafel'] or 'Drive through gate 3' not in b5['fortsetzen']['tafel']:
             probleme.append('Probefahrt/Fortsetzen: %r %r' % (b5['durch'], b5['fortsetzen']))
-        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 1 or 'Daneben' not in b5['nach_zwischen']['tafel']:
+        if b5['nach_zwischen']['kal'] != 2 or b5['nach_zwischen']['ziel'] != 3 or 'Missed' not in b5['nach_zwischen']['tafel']:
             probleme.append('Zwischen zwei Toren nicht wiederholt: %r' % b5['nach_zwischen'])
-        if 'die big five im auto' not in b5['abbruch'].lower() or 'Aussage 1 von 20' not in b5['aussage'] or 'Probefahrt: 5 von 6 richtig' not in b5['aussage'] or 'Ich bin der Mittelpunkt jeder Party.' not in b5['aussage']:
+        if 'the big five by car' not in b5['abbruch'].lower() or 'Statement 1 of 20' not in b5['aussage'] or 'Practice run: 2 of 3 correct' not in b5['aussage'] or 'I am the life of the party.' not in b5['aussage']:
             probleme.append('Big Five Texte: %r / %r' % (b5['abbruch'][:80], b5['aussage']))
         b_ = rec[6]
         d5 = b_.get('b5') or {}
         if b_.get('studie') != 'bigfive' or b_.get('gewertet') is not True or b_.get('abbrueche') != 1 or b_.get('strecke') != 'mlkorridor' or b_.get('auto') != 'saxxon':
             probleme.append('Big-Five-Datensatz: %r' % {k: b_.get(k) for k in ('studie', 'gewertet', 'abbrueche', 'strecke', 'auto')})
         if d5.get('antworten') != b5_ant or d5.get('probefahrt_fehler') != 1 or d5.get('probefahrt_daneben') != 1 \
-                or [x['tor'] for x in d5.get('probefahrt', [])] != [1, 2, 1, 2, 3, 4] or [x['ziel'] for x in d5.get('probefahrt', [])] != [1, 5, 1, 2, 3, 4] \
+                or [x['tor'] for x in d5.get('probefahrt', [])] != [1, 2, 3] or [x['ziel'] for x in d5.get('probefahrt', [])] != [1, 5, 3] \
                 or d5.get('wiederholungen') != [0, 0, 1] + [0] * 17 or len(d5.get('zeiten_ms') or []) != 20:
             probleme.append('Big-Five-Antworten: %r' % {k: d5.get(k) for k in ('antworten', 'probefahrt', 'probefahrt_fehler', 'probefahrt_daneben', 'wiederholungen')})
         erw = b5_erwartet(b5_ant, b5['norm'])
@@ -442,7 +527,7 @@ def main():
                     probleme.append('Big Five %s Bereich: %r / %r' % (fk, w.get('ki'), w.get('ki_prozentrang')))
         if d5.get('norm', {}).get('geprueft') is not True or (d5.get('norm', {}).get('werte') or {}).get('E') != {'M': 3.28, 'SD': 0.9, 'a': 0.77}:
             probleme.append('Normwerte nicht die aus Donnellan et al. (2006), Tabelle 1, Studie 1: %r' % d5.get('norm'))
-        for wort in ('5 von 6 Toren richtig', 'Extraversion', 'Verträglichkeit', 'Gewissenhaftigkeit', 'Neurotizismus', 'Intellekt und Vorstellungskraft', 'Prozentrang', '95 % Bereich', 'Studienjahr'):
+        for wort in ('2 of 3 gates correct', 'Extraversion', 'Agreeableness', 'Conscientiousness', 'Neuroticism', 'Intellect/Imagination', 'Percentile', '95 % range', 'first-year'):
             if wort not in b5['ergebnis']:
                 probleme.append('Big-Five-Ergebnis ohne %r' % wort)
         if '\u00b7' in b5['ergebnis'] or '\u2014' in b5['ergebnis'] or '\u2013' in b5['ergebnis'] or '\u2013' in b5['info']:
@@ -450,7 +535,7 @@ def main():
         # (vor 0.4 standen die folgenden Pruefungen versehentlich unter der Ladebild-Bedingung und liefen nie)
         if rec[1].get('gewertet') is not False:
             probleme.append('zweiter Durchgang gewertet')
-        if 'Dieser Durchgang zählt nicht' not in zweiter:
+        if 'This run does not count' not in zweiter:
             probleme.append('zweiter Durchgang ohne Hinweis')
         if not (1000 <= (d.get('uebung_ms') or 0) <= 4000):
             probleme.append('Uebungsrunde ueber die Ziel-Kette: %r ms' % d.get('uebung_ms'))
@@ -462,6 +547,23 @@ def main():
                 probleme.append('Datensatz %s = %r statt %r' % (k, d.get(k), v))
         if not str(d.get('code', '')).startswith('ML-'):
             probleme.append('Code %r' % d.get('code'))
+    # v1.8.136 BESTELLT: "Make all of manylaps only available in english"
+    if sprache['lang'] != 'en' or sprache['ml'] != 'en' or sprache['html'] != 'en' or sprache['versuch'] != ['en', 'en']:
+        probleme.append('Sprache nicht nur Englisch: %r' % sprache)
+    if sprachknoepfe != {'ml': 0, 'os': 0}:
+        probleme.append('Sprachknopf sichtbar: %r' % sprachknoepfe)
+    if re.search(r'[äöüÄÖÜß]', portal_text + ' ' + zweiter + ' ' + b5['info'] + ' ' + b5['ergebnis'] + ' ' + b5['aussage'] + ' ' + gegner_info + ' ' + wahl_info + ' ' + ziel_ergebnis):
+        probleme.append('Deutsche Umlaute in den Texten (Sprache nicht nur Englisch)')
+    if any(r_.get('sprache') != 'en' for r_ in rec):
+        probleme.append('Datensatz mit Sprache %r statt en' % [r_.get('sprache') for r_ in rec])
+    if not felge_boot or felge_boot['speichen'] < 10 or felge_boot['text']:
+        probleme.append('Ladebild beim Start ohne Felge (mindestens 10 Speichenformen, kein Text): %r' % felge_boot)
+    if 'ml-felge' not in felge_html or 'lade-a' not in felge_html or 'tp-karte' in felge_html:
+        probleme.append('Ladeanimation (ladeAnimationHtml) zeigt keine Felge: %r' % felge_html[:120])
+    if anim != 'ladeDreh' or anim_ruhig != 'none':
+        probleme.append('Felge dreht sich nicht (%r) oder steht bei reduzierter Bewegung nicht still (%r)' % (anim, anim_ruhig))
+    if lade_fahrt['felge'] < 1 or lade_fahrt['teil']:
+        probleme.append('Ladebild der Fahrt: Felge %d mal, Streckenteil %d mal gesehen' % (lade_fahrt['felge'], lade_fahrt['teil']))
     if not lade_da or not lade_weg:
         probleme.append('Ladebild: da %r, danach weg %r' % (lade_da, lade_weg))
     # Nur Klaenge des Autos: Vulture-Motor (c5r/sd_v5r) mit Start, Schalten, Bremse, Reifen, Gelaende, Aufprall, Auspuff.
@@ -487,7 +589,7 @@ def main():
         probleme.append('Modellnamen sichtbar: %s' % autos_namen[:3])
     if strecke_ohne_box is not True:
         probleme.append('Strecke mit Boxengasse')
-    if motto.strip() != 'ManyLaps: Spiel ein virtuelles Rennspiel für die Wissenschaft!':
+    if motto.strip() != 'ManyLaps: Play a virtual racing game for science!':
         probleme.append('Motto: %r' % motto)
     if 'v5r' not in autos or 'p992gt3r' in autos or 'caravelle' in autos or len(autos) < 10:
         probleme.append('Modellwahl: %s' % autos)

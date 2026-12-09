@@ -48,10 +48,10 @@ output.
   the practice lap they rate how much they like driving it (0 to 100) and are offered to swap it for a random other
   car before the three timed laps.
 - **Study 6, the Big Five by car.** Instead of the race track, a long straight corridor (asphalt, walls left and right)
-  with one row of five gates at a time. A practice run through gates 1, 5, 1, 2, 3, 4 checks whether players hit the gate
+  with one row of five gates at a time. A practice run through gates 1, 5, 3 checks whether players hit the gate
   they mean to (errors are counted, nobody is excluded). Then 20 statements of the Mini-IPIP (IPIP, public domain), each
   answered by driving through gate 1 (disagree strongly) to 5 (agree strongly); no time limit, braking and stopping
-  allowed, speed limited. The results show the five scores with percentiles and 95 % ranges against the norms of
+  allowed, speed limited; the study ends with a big green finish gate. This study is the first card on the start page. The results show the five scores with percentiles and 95 % ranges against the norms of
   Donnellan et al. (2006, Study 1, N = 2,663 US students), see [study/big-five/README.md](study/big-five/README.md).
 
 Each study card on the start page shows a picture from the game (`img/`, taken on the ManyLaps track).
@@ -72,7 +72,8 @@ Stored per run (local only): study, participant code, time, version, language, a
 practice lap, the three laps, best and mean lap, input device, screen size class, number of aborted drives, counted
 (first run) or not.
 
-Languages: German, English, Spanish.
+Language: ManyLaps is available in English only (portal, consent, all studies, results and the game's own menus), whatever
+the browser or device language is. There is no language switch. The language field of a stored run is always `en`.
 
 ## How this is built
 

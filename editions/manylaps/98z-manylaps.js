@@ -10,7 +10,7 @@
   //
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.5.0';
+  const ML_VERSION = '0.6.0';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
@@ -30,6 +30,13 @@
   // Zielsetzung (Locke und Latham) und Kontrollillusion (Langer, 1975). bild: Aufnahme aus dem virtuellen Fahren auf der
   // ManyLaps-Strecke (editions/manylaps/img/, die Ausgabe legt sie unter img/manylaps/ ab).
   const ML_STUDIEN = [
+    // v1.8.136 BESTELLT: "put the big five test at the top": Big Five steht als ERSTE Karte im Portal. Die Studie behaelt die id
+    // 'bigfive' (und in den Dokumenten die Nummer 6); im Portal stehen keine Nummern.
+    // v1.8.126 BESTELLT: "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car through
+    // gates 1-5" (Studie 6, unten bei "Studie 6"). B5 ist die Fahrt: Probefahrt durch die Tore 1, 5, 3 (v1.8.136), dann 20 Aussagen, dann das grosse gruene Zieltor.
+    { id: 'bigfive', titel: 'Die Big Five im Auto', dauer: 10,
+      text: 'Du beantwortest 20 Aussagen über dich, indem du durch eines von fünf Toren fährst. Am Ende siehst du deine Werte für die fünf großen Persönlichkeitseigenschaften.',
+      ablauf: ['auto', 'b5-info', 'B5', 'ergebnis'] },
     { id: 'btae', titel: 'Wie gut fährst du?', dauer: 8,
       text: 'Schätze ein, wie gut du im Vergleich zu den anderen fährst. Dann fährst du eine Übungsrunde und drei gewertete Runden.',
       ablauf: ['auto', 'steuerung', 'UEBUNG', 'vorher', 'messung-info', 'MESSUNG', 'nachher', 'ergebnis'] },
@@ -45,11 +52,6 @@
     { id: 'wahl', titel: 'Selbst gewählt oder zugelost?', dauer: 7,
       text: 'Manche wählen ihr Auto selbst, manche bekommen eines zugelost. Nach der Übungsrunde sagst du, wie gern du es fährst. Dann kommen drei gewertete Runden.',
       ablauf: ['auto', 'steuerung', 'UEBUNG', 'gefallen', 'tausch', 'messung-info', 'MESSUNG', 'ergebnis'], bedingungen: ['gewaehlt', 'zugelost'] },
-    // v1.8.126 BESTELLT: "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car through
-    // gates 1-5" (Studie 6, unten bei "Studie 6"). B5 ist die Fahrt: Probefahrt durch die Tore 1, 5, 1, 2, 3, 4, dann 20 Aussagen.
-    { id: 'bigfive', titel: 'Die Big Five im Auto', dauer: 10,
-      text: 'Du beantwortest 20 Aussagen über dich, indem du durch eines von fünf Toren fährst. Am Ende siehst du deine Werte für die fünf großen Persönlichkeitseigenschaften.',
-      ablauf: ['auto', 'b5-info', 'B5', 'ergebnis'] },
   ];
   ML_STUDIEN.forEach((st) => { st.bild = 'img/manylaps/studie-' + st.id + '.jpg'; });
   // Anker in Studie 2: das Vielfache der eigenen Uebungsrunde (niedrig 0,7, hoch 1,5), auf ganze Sekunden gerundet.
@@ -232,7 +234,10 @@
     'Fragebogen: Mini-IPIP (IPIP, gemeinfrei). Vergleichsgruppe: 2.663 Studierende im ersten Studienjahr in den USA ({q}, Studie 1). Dort wurde gefragt, wie gut jede Aussage zutrifft; hier wird nach Zustimmung gefragt.': ['Questionnaire: Mini-IPIP (IPIP, public domain). Comparison group: 2,663 first-year college students in the USA ({q}, Study 1). They rated how well each statement describes them; here the scale asks for agreement.', 'Cuestionario: Mini-IPIP (IPIP, dominio público). Grupo de comparación: 2.663 estudiantes de primer año universitario en EE. UU. ({q}, estudio 1). Allí se valoraba en qué medida cada afirmación los describe; aquí la escala pregunta por el acuerdo.'],
     'Fünf Tore, eine Antwort': ['Five gates, one answer', 'Cinco puertas, una respuesta'],
     'Du fährst durch einen langen, geraden Korridor. Vor dir stehen immer fünf Tore nebeneinander: links Tor 1, rechts Tor 5.': ['You drive along a long, straight corridor. Ahead of you there are always five gates side by side: gate 1 on the left, gate 5 on the right.', 'Conduces por un pasillo largo y recto. Delante de ti siempre hay cinco puertas una al lado de otra: la puerta 1 a la izquierda, la 5 a la derecha.'],
-    'Zuerst eine kurze Probefahrt: Fahr durch die Tore, die oben angezeigt werden.': ['First a short practice run: drive through the gates shown at the top.', 'Primero una breve prueba: pasa por las puertas que se indican arriba.'],
+    'Zuerst eine kurze Probefahrt mit drei Toren: Fahr durch die Tore, die oben angezeigt werden.': ['First a short practice run with three gates: drive through the gates shown at the top.', 'Primero una breve prueba con tres puertas: pasa por las puertas que se indican arriba.'],
+    'Am Ende fährst du durch ein großes grünes Zieltor.': ['At the end you drive through a big green finish gate.', 'Al final pasas por una gran puerta de meta verde.'],
+    'Alle Aussagen beantwortet. Fahr durch das große grüne Zieltor.': ['All statements answered. Drive through the big green finish gate.', 'Todas las afirmaciones respondidas. Pasa por la gran puerta de meta verde.'],
+    'Zieltor': ['FINISH', 'META'],
     'Dann kommen 20 Aussagen über dich. Fahr durch das Tor, das zu deiner Antwort passt: 1 heißt stimme gar nicht zu, 5 heißt stimme voll zu.': ['Then come 20 statements about you. Drive through the gate that matches your answer: 1 means disagree strongly, 5 means agree strongly.', 'Después vienen 20 afirmaciones sobre ti. Pasa por la puerta que corresponda a tu respuesta: 1 significa muy en desacuerdo, 5 muy de acuerdo.'],
     'Lass dir Zeit. Du kannst jederzeit bremsen und anhalten. Fährst du an den Toren vorbei, kommt dieselbe Frage noch einmal.': ['Take your time. You can brake and stop at any time. If you miss the gates, the same question comes again.', 'Tómate tu tiempo. Puedes frenar y parar en cualquier momento. Si no pasas por una puerta, la misma pregunta vuelve a aparecer.'],
     'Probefahrt starten': ['Start practice run', 'Empezar la prueba'],
@@ -265,7 +270,10 @@
   }
   function mlEsc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
   function mlT(s, w) { let r = t(s); if (w) Object.keys(w).forEach((k) => { r = r.split('{' + k + '}').join(w[k]); }); return r; }
-  function mlSpr() { return (typeof lang === 'string' && lang) || 'de'; }
+  // v1.8.136 BESTELLT: "Make all of manylaps only available in english". ManyLaps ist nur Englisch: mlSpr() liefert immer 'en'
+  // (die Hooks in src/10-ble-explorer.js setLang/sprachStart halten auch die OmegaSim-Oberflaeche auf Englisch). Die
+  // deutschen und spanischen Eintraege der Tabelle bleiben im Code, sind aber nicht erreichbar.
+  function mlSpr() { return 'en'; }
   function mlZeit(ms) {
     if (!(ms > 0)) return t('keine');
     return (ms / 1000).toLocaleString(mlSpr(), { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' s';
@@ -283,8 +291,10 @@
 .ml-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #263041;background:#111821;position:sticky;top:0;z-index:2}
 .ml-name{font-weight:800;letter-spacing:.08em;font-size:18px}
 .ml-wip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#e3b341;color:#1b1300}
-.ml-sprachen{margin-left:auto;display:flex;gap:4px}
-#ml-app .ml-sprachen button{min-width:44px;padding:4px 8px;font-size:13px}
+/* Ladesymbol Felge (vor.js, src/59-lade.js): bei reduzierter Bewegung steht sie still (OmegaSim verlangsamt nur) */
+@media (prefers-reduced-motion:reduce){.lade-dreh .lade-a{animation:none}}
+/* Englisch ist die einzige Sprache: kein Sprachknopf in ManyLaps (auch nicht der von OmegaSim) */
+#lang-toggle,#setting-sprache{display:none!important}
 .ml-test{background:#3a2a05;color:#f8dd8b;border-bottom:1px solid #5c4710;padding:8px 16px;font-size:14px}
 .ml-karte{max-width:680px;margin:20px auto 40px;padding:0 16px}
 .ml-karte h1{font-size:24px;margin:8px 0 12px;line-height:1.25}
@@ -336,26 +346,32 @@ body.ml-faehrt .vf-knoepfe [data-vf]:not([data-vf="reset"]):not([data-vf="zu"]){
 body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kamfrei{display:none!important}
 .ml-hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#000a;color:#fff;padding:4px 12px;border-radius:6px;font:700 15px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .ml-hud[hidden]{display:none}
-.ml-b5-tafel{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147482000;width:min(calc(100vw - 200px),760px);background:#000000c4;color:#fff;border-radius:12px;padding:8px 16px 10px;text-align:center;pointer-events:none;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ml-b5-tafel{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147482000;width:min(calc(100vw - 200px),760px);max-width:calc(100vw - 16px);overflow:visible;white-space:normal;overflow-wrap:anywhere;background:#000000c4;color:#fff;border-radius:12px;padding:8px 16px 10px;text-align:center;pointer-events:none;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .ml-b5-tafel[hidden]{display:none}
 .ml-b5-klein{font-size:14px;color:#cfd8e3}
-.ml-b5-gross{font-size:24px;font-weight:800;margin:2px 0 4px;line-height:1.2}
+/* v1.8.136 BESTELLT (c): die Aussage immer ganz anzeigen (umbrechen, nie abschneiden); die Schrift folgt Breite und Hoehe des Schirms */
+.ml-b5-gross{font-size:clamp(16px,min(4.6vw,5.6vh),24px);font-weight:800;margin:2px 0 4px;line-height:1.2;overflow-wrap:anywhere}
 .ml-b5-skala{font-size:13px;color:#cfd8e3}
 .ml-b5-ok{color:#7ee787;font-weight:800;font-size:19px}
 .ml-b5-weh{color:#f8dd8b;font-weight:800;font-size:19px}
 #ml-b5-tore[hidden]{display:none}
-.ml-b5-tor{position:fixed;left:0;top:0;z-index:2147481900;transform-origin:50% 100%;pointer-events:none;background:#0b2a66e0;color:#fff;border:2px solid #fff;border-radius:8px;padding:0 10px 3px;text-align:center;font:800 30px/1.15 system-ui,sans-serif;white-space:nowrap}
+.ml-b5-tor{position:fixed;left:0;top:0;z-index:2147481900;transform-origin:50% 100%;pointer-events:none;background:linear-gradient(180deg,#2c5cc4e8,#0b2a66e8);color:#fff;border:2px solid #ffffffd9;border-radius:22px;padding:0 10px 3px;text-align:center;font:800 30px/1.15 system-ui,sans-serif;white-space:nowrap}
 .ml-b5-tor small{display:block;font:700 13px/1.2 system-ui,sans-serif}
 .ml-b5-tor.ml-schmal small{display:none}
-.ml-b5-tor.ml-ziel{background:#c99400f0;color:#1b1300;border-color:#1b1300}
-body.ml-b5-faehrt .vf-hud{display:none!important}
+.ml-b5-tor.ml-ziel{background:linear-gradient(180deg,#f0c230f2,#c99400f2);color:#1b1300;border-color:#1b1300}
+.ml-b5-tor.ml-fin{background:linear-gradient(180deg,#25b84df2,#0c6b2af2);border-color:#fff;font-size:44px;padding:4px 30px;letter-spacing:.08em}
+/* v1.8.136 BESTELLT (g): "UI fuers Auto kann komplett ausgeblendet werden": in der Big-Five-Fahrt kein Rundenkasten und kein Tacho-Block
+   (Tempo, Gang, Drehzahl); Aussage und Tor-Schilder bleiben, ebenso Zuruecksetzen/Beenden (Knopfleiste, Esc) und die Touch-Flaechen. */
+body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfrei{display:none!important}
 .ml-b5-zug{margin:14px 0}
 .ml-b5-kopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ml-b5-balken{position:relative;height:16px;border-radius:8px;background:#1c2633;margin:6px 0 4px}
 .ml-b5-band{position:absolute;top:0;bottom:0;border-radius:8px;background:#3f6fb5}
 .ml-b5-mitte{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#9aa7b4}
 .ml-b5-punkt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #c8102e}
-@media (max-width:600px){.ml-hud{top:56px;font-size:13px}.ml-motto{font-size:22px}.ml-b5-tafel{top:52px;width:94vw;padding:6px 10px 8px}.ml-b5-gross{font-size:21px}}
+/* Niedrige Schirme (Handy quer, 915x412): die Tafel schrumpft, damit sie die Tore in der Ferne nicht verdeckt */
+@media (max-height:520px){.ml-b5-tafel{top:4px;padding:3px 12px 4px;width:min(calc(100vw - 150px),760px)}.ml-b5-gross{font-size:clamp(15px,min(4vw,5vh),20px);margin:0 0 1px}.ml-b5-klein{font-size:12px;line-height:1.25}.ml-b5-skala{font-size:11px}.ml-b5-ok,.ml-b5-weh{font-size:15px}}
+@media (max-width:600px){.ml-hud{top:56px;font-size:13px}.ml-motto{font-size:22px}.ml-b5-tafel{top:52px;width:94vw;padding:6px 10px 8px}}
 @media (max-width:480px){.ml-karte h1{font-size:21px}.ml-kopf{padding:10px 12px}}
 `;
   function mlAufbauen() {
@@ -453,7 +469,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     if (r.studie === 'gegner') return t('Fährt man schneller, wenn ein anderes Auto mitfährt? Schon 1898 fiel auf, dass Radfahrer mit Schrittmacher oder Gegner schneller waren als allein. Diese Studie vergleicht die Rundenzeiten von Spielern, die allein fahren, mit denen von Spielern mit Gegner.');
     return t('Die meisten Menschen halten sich für bessere Fahrerinnen und Fahrer als der Durchschnitt. Für die Mehrheit kann das nicht stimmen. Man nennt das den Better-than-average-Effekt. Diese Studie prüft, ob es ihn auch im virtuellen Rennspiel gibt und ob sich die Einschätzung nach dem Fahren ändert.');
   }
-  function mlStudie() { return ML_STUDIEN.find((x) => x.id === ml.studie) || ML_STUDIEN[0]; }
+  function mlStudie() { return ML_STUDIEN.find((x) => x.id === ml.studie) || ML_STUDIEN.find((x) => x.id === 'btae'); }
   // Naechster Schritt der Studie nach dem Schritt "von" (bei den Fahrten nach UEBUNG bzw. MESSUNG).
   function mlNaechster(von) { const ab = mlStudie().ablauf; const i = ab.indexOf(von); return i >= 0 ? ab[i + 1] : null; }
   function mlDatum(iso) { try { return new Date(iso).toLocaleDateString(mlSpr()); } catch (e) { return ''; } }
@@ -465,9 +481,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     const spr = mlSpr();
     app.setAttribute('lang', spr);
     let h = '<div class="ml-kopf"><span class="ml-name">MANYLAPS</span><span class="ml-wip">WIP</span>'
-      + '<div class="ml-sprachen" role="group" aria-label="' + mlEsc(t('Sprache')) + '">'
-      + ['de', 'en', 'es'].map((s) => '<button type="button" data-ml-sprache="' + s + '"' + (s === spr ? ' class="ml-an" aria-pressed="true"' : ' aria-pressed="false"') + '>' + s.toUpperCase() + '</button>').join('')
-      + '</div></div>'
+      + '</div>'
       + '<div class="ml-test"><b>' + mlEsc(t('Testbetrieb')) + ':</b> ' + mlEsc(t('Es werden keine Daten gesendet. Alles bleibt auf diesem Gerät.')) + '</div>'
       + '<div class="ml-karte">';
     const s = ml.schritt, prof = mlProfil();
@@ -544,8 +558,9 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     } else if (s === 'b5-info') {
       h += '<h1>' + mlEsc(t('Fünf Tore, eine Antwort')) + '</h1>'
         + ['Du fährst durch einen langen, geraden Korridor. Vor dir stehen immer fünf Tore nebeneinander: links Tor 1, rechts Tor 5.',
-           'Zuerst eine kurze Probefahrt: Fahr durch die Tore, die oben angezeigt werden.',
-           'Dann kommen 20 Aussagen über dich. Fahr durch das Tor, das zu deiner Antwort passt: 1 heißt stimme gar nicht zu, 5 heißt stimme voll zu.'].map((z) => '<p>' + mlEsc(t(z)) + '</p>').join('')
+           'Zuerst eine kurze Probefahrt mit drei Toren: Fahr durch die Tore, die oben angezeigt werden.',
+           'Dann kommen 20 Aussagen über dich. Fahr durch das Tor, das zu deiner Antwort passt: 1 heißt stimme gar nicht zu, 5 heißt stimme voll zu.',
+           'Am Ende fährst du durch ein großes grünes Zieltor.'].map((z) => '<p>' + mlEsc(t(z)) + '</p>').join('')
         + '<p><b>' + mlEsc(t('Lass dir Zeit. Du kannst jederzeit bremsen und anhalten. Fährst du an den Toren vorbei, kommt dieselbe Frage noch einmal.')) + '</b></p><ul>'
         + ['Tastatur: Pfeiltasten (hoch Gas, runter Bremse, links und rechts lenken).', 'Gamepad: linker Stick lenkt, rechter Trigger Gas, linker Trigger Bremse.',
            'Touch: linke Fläche lenkt, rechte Fläche Gas (oben) und Bremse (unten).'].map((z) => '<li>' + mlEsc(t(z)) + '</li>').join('') + '</ul>'
@@ -678,8 +693,6 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     ml.schritt = naechster || 'portal';
   }
   function mlKlick(ev) {
-    const sp = ev.target.closest('[data-ml-sprache]');
-    if (sp) { if (typeof setLang === 'function') setLang(sp.dataset.mlSprache); mlZeichnen(); return; }
     const au = ev.target.closest('[data-ml-auto]');
     if (au) { ml.auto = au.dataset.mlAuto; mlZeichnen(); return; }
     const b = ev.target.closest('[data-ml]');
@@ -907,13 +920,14 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     E: { M: 3.28, SD: 0.90, a: 0.77 }, A: { M: 4.01, SD: 0.69, a: 0.70 }, C: { M: 3.42, SD: 0.78, a: 0.69 },
     N: { M: 2.54, SD: 0.80, a: 0.68 }, I: { M: 3.70, SD: 0.73, a: 0.65 } };
   const ML_B5_SKALA = ['stimme gar nicht zu', 'stimme eher nicht zu', 'weder noch', 'stimme eher zu', 'stimme voll zu'];
-  // Probefahrt: diese Tore der Reihe nach (BESTELLT: "gates 1, 5, 1, 2, 3, 4").
-  const ML_B5_KAL = [1, 5, 1, 2, 3, 4];
+  // Probefahrt: diese Tore der Reihe nach (BESTELLT: "gates 1, 5, 1, 2, 3, 4"; v1.8.136 BESTELLT: "training sollte nur 1 5 3 sein").
+  const ML_B5_KAL = [1, 5, 3];
   // Tore (Bahneinheiten, ein Meter sind 1,86): Oeffnung o (gut 1,8 Autobreiten), Pfosten p, Luecke g zwischen zwei Toren,
   // Hoehe; Abstand der Reihen; Tempo begrenzt (Anzeige-km/h). Fahrbahn halb so breit wie halb, Mauern direkt daneben.
   const ML_B5_TOR = { o: 6.6, p: 0.6, g: 1.6, hoch: 5.6, balken: 0.7 };
   const ML_B5_TAKT = ML_B5_TOR.o + 2 * ML_B5_TOR.p + ML_B5_TOR.g;
-  const ML_B5_ABSTAND = 150, ML_B5_KMH = 60, ML_B5_MELDUNG_MS = 1300, ML_B5_KAL_MELDUNG_MS = 4500;
+  const ML_B5_ABSTAND = 110, ML_B5_KMH = 60, ML_B5_MELDUNG_MS = 1300, ML_B5_KAL_MELDUNG_MS = 4500;
+  const ML_B5_FIN_HOCH = 9;   // Hoehe des gruenen Zieltors (Bahneinheiten)
   const ML_B5_KORRIDOR = { gerade: 4000, radius: 90, schritt: 4, halb: 27 };
 
   // Gemeinsame Verteilungsfunktion der Normalverteilung (Abramowitz und Stegun 7.1.26, Fehler unter 1,5e-7).
@@ -947,7 +961,10 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     return 0;
   }
   function mlB5Skala(k) { return t(ML_B5_SKALA[k - 1]); }
-  function mlB5ItemText(it) { const s = mlSpr(); return s === 'en' ? it.en : s === 'es' ? it.es : it.de; }
+  // v1.8.136 BESTELLT (c2): "show the full item and not 'I ... [break] [Item text in different font]'": EIN vollstaendiger Satz,
+  // "I " + Wortlaut der Quelle mit kleinem ersten Buchstaben ("I am the life of the party."). ML_B5_ITEMS und die Aufzeichnung
+  // bleiben unveraendert (Quellwortlaut), nur die Anzeige setzt den Satz zusammen.
+  function mlB5ItemText(it) { return 'I ' + it.en.charAt(0).toLowerCase() + it.en.slice(1); }
   function mlB5Neu() {
     return { phase: 'kal', kal: [], kalDaneben: 0, ant: ML_B5_ITEMS.map(() => null), ms: ML_B5_ITEMS.map(() => null),
              wdh: ML_B5_ITEMS.map(() => 0), itemI: 0, itemAb: 0, reihe: null, vor: null, meldung: null, kalBis: 0, reihen: 0 };
@@ -991,7 +1008,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     const a = P[(i - 1 + n) % n], c = P[(i + 1) % n], l = Math.hypot(c.x - a.x, c.y - a.y) || 1;
     const f = [(c.x - a.x) / l, (c.y - a.y) / l];
     // rechts vom Fahrer (Weltachsen x, Hoehe, y; so rechnet auch vfAnsichtMalen die Kamera): (-f.y, f.x)
-    B.reihe = { i, x: P[i].x, y: P[i].y, f, r: [-f[1], f[0]], ziel: B.phase === 'kal' ? ML_B5_KAL[B.kal.length] : 0 };
+    B.reihe = { i, x: P[i].x, y: P[i].y, f, r: [-f[1], f[0]], ziel: B.phase === 'kal' ? ML_B5_KAL[B.kal.length] : 0, finish: B.phase === 'ziel' };
     B.reihen++;
     mlB5ToreKasten();
     B.puffer = null;
@@ -999,7 +1016,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   // Pfosten als Stosskaesten (wie Deko und Mauern: vfDekoStoss). Die alten Pfosten fallen weg.
   function mlB5ToreKasten() {
     const R = ml.b5.reihe, T = ML_B5_TOR, h = Math.atan2(R.f[0], -R.f[1]) * 180 / Math.PI, liste = [];
-    for (let k = 1; k <= 5; k++) for (const s of [-1, 1]) {
+    for (let k = 1; k <= (R.finish ? 0 : 5); k++) for (const s of [-1, 1]) {
       const q = (k - 3) * ML_B5_TAKT + s * (T.o / 2 + T.p / 2);
       liste.push({ x: R.x + R.r[0] * q, y: R.y + R.r[1] * q, h, L: T.p, B: T.p, r: T.p, mlB5: 'tor' });
     }
@@ -1029,19 +1046,62 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     VF.dekoKasten = (VF.dekoKasten || []).filter((k) => k.mlB5 !== 'mauer').concat(kasten);
     return vfPuffer(gl, a);
   }
-  // Die Tore der aktuellen Reihe: zwei Pfosten und ein Querbalken je Tor, dazu eine weisse Linie auf dem Boden. In der
-  // Probefahrt leuchtet das Zieltor gelb, sonst sind alle Tore gleich (blau), damit keine Antwort hervorsticht.
+  // v1.8.136 BESTELLT (d): "Tore sollten keine harten Kanten haben": Rohre (Prismen mit 12 Seiten, glatt beleuchtet) und Kugeln
+  // statt Quader. Punkte sind Weltpunkte (x, Hoehe, y). Das Licht kommt aus der Normalen: unten dunkler, oben heller, ein weicher
+  // Verlauf ohne Kante; bei senkrechten Rohren (lang = true) zusaetzlich dunkler am Boden.
+  const ML_B5_SEITEN = 12;
+  function mlB5Licht(n, c, k0, k1, t) {
+    const k = k0 + (k1 - k0) * ((n[1] * 0.5 + 0.5) * (t === undefined ? 1 : 0.4) + (t === undefined ? 0 : 0.6 * t));
+    return [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
+  }
+  function mlB5Rohr(a, p0, p1, rad, c, lang) {
+    const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, z = [d[0] / l, d[1] / l, d[2] / l];
+    const h = Math.abs(z[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    let u = [z[1] * h[2] - z[2] * h[1], z[2] * h[0] - z[0] * h[2], z[0] * h[1] - z[1] * h[0]];
+    const ul = Math.hypot(u[0], u[1], u[2]) || 1; u = [u[0] / ul, u[1] / ul, u[2] / ul];
+    const v = [z[1] * u[2] - z[2] * u[1], z[2] * u[0] - z[0] * u[2], z[0] * u[1] - z[1] * u[0]], N = ML_B5_SEITEN;
+    const ring = (i) => { const w = 2 * Math.PI * (i % N) / N, n = [u[0] * Math.cos(w) + v[0] * Math.sin(w), u[1] * Math.cos(w) + v[1] * Math.sin(w), u[2] * Math.cos(w) + v[2] * Math.sin(w)]; return n; };
+    const ecke = (n, p, t) => a.push(p[0] + n[0] * rad, p[1] + n[1] * rad, p[2] + n[2] * rad, ...mlB5Licht(n, c, 0.72, 1.1, lang ? t : undefined));
+    for (let i = 0; i < N; i++) {
+      const n0 = ring(i), n1 = ring(i + 1);
+      ecke(n0, p0, 0); ecke(n1, p0, 0); ecke(n1, p1, 1);
+      ecke(n0, p0, 0); ecke(n1, p1, 1); ecke(n0, p1, 1);
+    }
+  }
+  function mlB5Kugel(a, p, rad, c) {
+    const La = 6, Lo = ML_B5_SEITEN, pt = (i, j) => {
+      const th = Math.PI * i / La, w = 2 * Math.PI * (j % Lo) / Lo, n = [Math.sin(th) * Math.cos(w), Math.cos(th), Math.sin(th) * Math.sin(w)];
+      return [n, p[0] + n[0] * rad, p[1] + n[1] * rad, p[2] + n[2] * rad];
+    };
+    const ecke = (q) => a.push(q[1], q[2], q[3], ...mlB5Licht(q[0], c, 0.72, 1.1));
+    for (let i = 0; i < La; i++) for (let j = 0; j < Lo; j++) {
+      const A = pt(i, j), B = pt(i, j + 1), C = pt(i + 1, j + 1), D = pt(i + 1, j);
+      ecke(A); ecke(B); ecke(C); ecke(A); ecke(C); ecke(D);
+    }
+  }
+  // Ein Rahmen aus Rohren: zwei Pfosten (Radius rp, Hoehe hoch) und ein Querrohr (Radius rb) bei q = -halb bis +halb, mit
+  // Kugeln an den oberen Ecken (Kapselform). (cx, cy) Mitte, R die Reihe (f, r), fp Pfostenfarbe, fb Balkenfarbe.
+  function mlB5Rahmen(a, R, cx, cy, halb, rp, rb, hoch, fp, fb) {
+    const P = (s, hh) => [cx + R.r[0] * s, hh, cy + R.r[1] * s];
+    for (const sg of [-1, 1]) { mlB5Rohr(a, P(sg * halb, 0), P(sg * halb, hoch), rp, fp, true); mlB5Kugel(a, P(sg * halb, hoch), rb, fb); }
+    mlB5Rohr(a, P(-halb, hoch), P(halb, hoch), rb, fb, false);
+  }
+  // Die Tore der aktuellen Reihe: zwei Pfosten und ein Querrohr je Tor, dazu ein weisser runder Streifen auf dem Boden. In der
+  // Probefahrt leuchtet das Zieltor gelb, sonst sind alle Tore gleich (blau), damit keine Antwort hervorsticht. Am Ende (f) steht
+  // statt der fuenf Tore EIN grosses gruenes Zieltor ueber die ganze Fahrbahn.
   function mlB5TorePuffer(gl) {
     const R = ml.b5.reihe, T = ML_B5_TOR, a = [];
+    if (R.finish) {
+      const halb = ML_B5_KORRIDOR.halb + 1.0;
+      mlB5Rahmen(a, R, R.x, R.y, halb, 0.9, 0.8, ML_B5_FIN_HOCH, [0.2, 0.86, 0.38], [0.1, 0.72, 0.26]);
+      mlB5Rohr(a, [R.x - R.r[0] * halb, 0.2, R.y - R.r[1] * halb], [R.x + R.r[0] * halb, 0.2, R.y + R.r[1] * halb], 0.25, [0.9, 1, 0.92], false);
+      return vfPuffer(gl, a);
+    }
     for (let k = 1; k <= 5; k++) {
       const q = (k - 3) * ML_B5_TAKT, cx = R.x + R.r[0] * q, cy = R.y + R.r[1] * q;
       const ziel = R.ziel === k, farbe = ziel ? [1.0, 0.78, 0.1] : [0.16, 0.42, 0.95], pfosten = ziel ? [1.0, 0.85, 0.3] : [0.92, 0.93, 0.95];
-      for (const s of [-1, 1]) {
-        const o = s * (T.o / 2 + T.p / 2);
-        mlB5Quader(a, cx + R.r[0] * o, cy + R.r[1] * o, R.f, T.p / 2, T.p / 2, 0, T.hoch, pfosten);
-      }
-      mlB5Quader(a, cx, cy, R.f, T.p / 2, T.o / 2 + T.p, T.hoch, T.hoch + T.balken, farbe);
-      mlB5Quader(a, cx, cy, R.f, 0.35, T.o / 2, 0.02, 0.06, [0.95, 0.95, 0.95]);
+      mlB5Rahmen(a, R, cx, cy, T.o / 2 + T.p / 2, T.p / 2, T.balken / 2, T.hoch, pfosten, farbe);
+      mlB5Rohr(a, [cx - R.r[0] * T.o / 2, 0.1, cy - R.r[1] * T.o / 2], [cx + R.r[0] * T.o / 2, 0.1, cy + R.r[1] * T.o / 2], 0.1, [0.95, 0.95, 0.95], false);
     }
     return vfPuffer(gl, a);
   }
@@ -1064,6 +1124,24 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     const box = $('ml-b5-tore'), R = ml.b5 && ml.b5.reihe, cv = VF.cv;
     if (!box || !R || !cv) return;
     const rect = cv.getBoundingClientRect(), W = rect.width, H = rect.height, el = box.children, h = ML_B5_TOR.hoch + ML_B5_TOR.balken + 0.6, ort = [];
+    if (R.finish) {
+      // Ein Schild "FINISH" ueber der Mitte des Zieltors; die fuenf Tor-Schilder ruhen. Die Groesse folgt der Breite des Tors im Bild.
+      const pr = (q, hh) => { const x = R.x + R.r[0] * q, y = R.y + R.r[1] * q, cx = pv[0] * x + pv[4] * hh + pv[8] * y + pv[12], cy = pv[1] * x + pv[5] * hh + pv[9] * y + pv[13], cw = pv[3] * x + pv[7] * hh + pv[11] * y + pv[15];
+        return cw > 2 && cw < 900 ? [rect.left + (cx / cw * 0.5 + 0.5) * W, rect.top + (0.5 - cy / cw * 0.5) * H] : null; };
+      const m = pr(0, ML_B5_FIN_HOCH + 1.6), l = pr(-ML_B5_KORRIDOR.halb, 0), r = pr(ML_B5_KORRIDOR.halb, 0);
+      for (let k = 0; k < 5; k++) el[k].style.display = 'none';
+      const fin = el[5];
+      if (!m || !l || !r) { fin.style.display = 'none'; return; }
+      fin.style.display = '';
+      // Nie breiter als der Schirm und nie unter der Tafel mit der Aussage versteckt: dicht vor dem Tor bleibt das Schild unter der Tafel.
+      const tafel = $('ml-b5'), tb = tafel && !tafel.hidden ? tafel.getBoundingClientRect().bottom : 0;
+      const sc = Math.max(0.35, Math.min(1.8, Math.abs(r[0] - l[0]) / 520, (W * 0.9) / (fin.offsetWidth || 300)));
+      const y = Math.max(m[1], tb + 8 + (fin.offsetHeight || 60) * sc);
+      fin.style.transform = 'translate(' + m[0].toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%) scale(' + sc.toFixed(3) + ')';
+      box.dataset.links = '';
+      return;
+    }
+    if (el[5]) el[5].style.display = 'none';
     for (let k = 1; k <= 5; k++) {
       const q = (k - 3) * ML_B5_TAKT, x = R.x + R.r[0] * q, y = R.y + R.r[1] * q;
       const cx = pv[0] * x + pv[4] * h + pv[8] * y + pv[12], cy = pv[1] * x + pv[5] * h + pv[9] * y + pv[13], cw = pv[3] * x + pv[7] * h + pv[11] * y + pv[15];
@@ -1100,6 +1178,8 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
     if (!R || B.phase === 'fertig') return null;
     const sa = (a[0] - R.x) * R.f[0] + (a[1] - R.y) * R.f[1], sb = (b[0] - R.x) * R.f[0] + (b[1] - R.y) * R.f[1];
     if (sb < 0) return null;
+    // Zieltor: ueber die ganze Fahrbahn, wer durchfaehrt (oder wegen eines Sprungs schon dahinter ist), ist am Ziel.
+    if (B.phase === 'ziel') { mlB5Antwort(1); return 6; }
     let tor = 0;
     if (sa < 0 && Math.hypot(b[0] - a[0], b[1] - a[1]) <= 6) {
       const u = -sa / (sb - sa), X = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
@@ -1124,11 +1204,11 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
         B.ant[i] = tor; B.ms[i] = Math.max(0, Math.round(jetzt - B.itemAb)); B.itemI++;
         B.meldung = { art: 'antwort', tor, bis: jetzt + ML_B5_MELDUNG_MS };
         B.itemAb = jetzt + ML_B5_MELDUNG_MS;
-        if (B.itemI >= ML_B5_ITEMS.length) {
-          B.phase = 'fertig';
-          setTimeout(() => { if (VF.aktiv && ml && ml.b5 === B) virtuellBeenden(); }, 1800);
-        }
+        if (B.itemI >= ML_B5_ITEMS.length) B.phase = 'ziel';   // v1.8.136 BESTELLT (f): erst durchs grosse gruene Zieltor
       }
+    } else if (B.phase === 'ziel') {
+      B.phase = 'fertig'; B.meldung = null;
+      setTimeout(() => { if (VF.aktiv && ml && ml.b5 === B) virtuellBeenden(); }, 1800);
     }
     if (B.phase !== 'fertig') mlB5ReiheSetzen();
     mlB5Tafel();
@@ -1148,9 +1228,10 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
       const it = ML_B5_ITEMS[B.itemI];
       if (B.kalBis) h += '<div class="ml-b5-ok">' + mlEsc(mlT('Probefahrt: {k} von {m} richtig', { k: ML_B5_KAL.length - mlB5KalFehler(B.kal), m: ML_B5_KAL.length })) + '</div>';
       h += '<div class="ml-b5-klein">' + mlEsc(mlT('Aussage {n} von {m}', { n: B.itemI + 1, m: ML_B5_ITEMS.length })) + '</div>'
-        + (mlSpr() === 'en' ? '<div class="ml-b5-klein">I ...</div>' : '')
         + '<div class="ml-b5-gross">' + mlEsc(mlB5ItemText(it)) + '</div>'
         + '<div class="ml-b5-skala">1 ' + mlEsc(mlB5Skala(1)) + ' &nbsp; 5 ' + mlEsc(mlB5Skala(5)) + '</div>';
+    } else if (B.phase === 'ziel' && !(m && m.art === 'antwort')) {
+      h += '<div class="ml-b5-gross">' + mlEsc(t('Alle Aussagen beantwortet. Fahr durch das große grüne Zieltor.')) + '</div>';
     } else if (B.phase === 'fertig') h += '<div class="ml-b5-gross">' + mlEsc(t('Geschafft. Danke!')) + '</div>';
     el.innerHTML = h;
     el.hidden = !h;
@@ -1161,11 +1242,12 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
       el = document.createElement('div'); el.id = 'ml-b5'; el.className = 'ml-b5-tafel'; el.setAttribute('data-i18n-skip', ''); el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
       box = document.createElement('div'); box.id = 'ml-b5-tore'; box.setAttribute('data-i18n-skip', ''); box.setAttribute('aria-hidden', 'true');
-      box.innerHTML = [1, 2, 3, 4, 5].map((k) => '<div class="ml-b5-tor" style="display:none"><b>' + k + '</b><small>' + mlEsc(mlB5Skala(k)) + '</small></div>').join('');
+      box.innerHTML = [1, 2, 3, 4, 5].map((k) => '<div class="ml-b5-tor" style="display:none"><b>' + k + '</b><small>' + mlEsc(mlB5Skala(k)) + '</small></div>').join('')
+        + '<div class="ml-b5-tor ml-fin" style="display:none"><b>' + mlEsc(t('Zieltor')) + '</b></div>';
       document.body.appendChild(box);
     }
     if (el) { el.hidden = !an; if (!an) el.innerHTML = ''; }
-    if (box) { if (an) box.querySelectorAll('small').forEach((s, i) => { s.textContent = mlB5Skala(i + 1); }); box.hidden = !an; }
+    if (box) { if (an) { box.querySelectorAll('small').forEach((s, i) => { s.textContent = mlB5Skala(i + 1); }); const fb = box.querySelector('.ml-fin b'); if (fb) fb.textContent = t('Zieltor'); } box.hidden = !an; }
     document.body.classList.toggle('ml-b5-faehrt', !!an);
   }
   function mlB5Starten() {
@@ -1195,14 +1277,56 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   }
   // Tempo auch in jedem Physiktakt begrenzen: die Physik laeuft im eigenen Takt (controlHeartbeat), nicht je Bild. Bei
   // langsamem Malen (schwaches Handy, viel Last) lief das Auto sonst zwischen zwei Bildern ueber die Grenze.
+  // v1.8.136 BESTELLT: "Auto sollte auch in hoeheren gaengen fahren koennen, nicht nur erster gang." Ursache: die
+  // Tempogrenze (ML_B5_KMH, 60 km/h) liegt unter dem Hochschaltpunkt des 1. Gangs (GT3-Getriebe: 8800 U/min erst bei
+  // 67 km/h, bei 60 km/h 7860 U/min), die Automatik schaltete also nie hoch. Fuer die Fahrt werden jetzt alle
+  // Uebersetzungen um ML_B5_GANG_K gestreckt (ratio * k, topFrac / k, ratioRef * k): die Drehzahl je km/h ist k-mal so
+  // hoch, der Schub je Gang bei gleicher Drehzahl bleibt (ratio / ratioRef unveraendert), Abstufung und Schaltpunkte
+  // bleiben, also kein Pendeln. Mit k = 2,5 endet der 1. Gang bei 27 km/h, der 2. bei 42, der 3. bei 58, und an der
+  // Grenze faehrt das Auto im 4. Gang mit rund 7000 U/min. Die Tempogrenze bleibt, wie sie ist; beim Ende kommt das
+  // Getriebe zurueck.
+  // Das AUSROLLEN bleibt wie bisher im 1. Gang: die Motorbremse haengt am Gang ((ratio / letzter Gang)^2, 1. Gang 18,2,
+  // 4. Gang 2,3), und ohne Ausgleich rollte das Auto an der Grenze mit 5 statt 20 km/h je s aus (gemessen im
+  // manylaps_test: es rollte nach dem Gaswegnehmen durch die naechste Torreihe). Ohne Gas und Bremse nimmt mlB5Tempo
+  // daher den fehlenden Anteil der Motorbremse des alten 1. Gangs zusaetzlich weg (eine Multiplikation je Takt).
+  const ML_B5_GANG_K = 2.5;
+  function mlB5GangStrecken(eng, an) {
+    const cfg = eng && eng.config;
+    if (!cfg || !Array.isArray(cfg.gears)) return null;
+    if (!an) return null;
+    const merk = { gears: cfg.gears, rr: cfg.ratioRef };
+    const n = cfg.gears.length, q = cfg.gears[0].ratio / cfg.gears[n - 1].ratio;
+    merk.amp1 = q * q;   // Motorbremse des alten 1. Gangs (resistAt, Ausrollen)
+    cfg.gears = cfg.gears.map((g) => ({ ratio: g.ratio * ML_B5_GANG_K, topFrac: g.topFrac / ML_B5_GANG_K }));
+    cfg.ratioRef = merk.rr * ML_B5_GANG_K;
+    if (typeof eng.rebuildGearModel === 'function') eng.rebuildGearModel();
+    return merk;
+  }
+  function mlB5GangZurueck(eng, merk) {
+    if (!eng || !merk) return;
+    eng.config.gears = merk.gears; eng.config.ratioRef = merk.rr;
+    if (typeof eng.rebuildGearModel === 'function') eng.rebuildGearModel();
+    if (eng.state) eng.state.currentGear = Math.min(eng.state.currentGear || 0, merk.gears.length - 1);
+  }
   let mlB5Phys = null;
   function mlB5Tempo(an) {
-    if (mlB5Phys) { if (mlB5Phys.orig) mlB5Phys.eng.update = mlB5Phys.orig; else delete mlB5Phys.eng.update; mlB5Phys = null; }
+    if (mlB5Phys) {
+      if (mlB5Phys.orig) mlB5Phys.eng.update = mlB5Phys.orig; else delete mlB5Phys.eng.update;
+      mlB5GangZurueck(mlB5Phys.eng, mlB5Phys.gang);
+      mlB5Phys = null;
+    }
     if (!an || typeof physEngine === 'undefined' || !physEngine || typeof physEngine.update !== 'function') return;
     const eng = physEngine, orig = eng.update, eigen = Object.prototype.hasOwnProperty.call(eng, 'update');
-    mlB5Phys = { eng, orig: eigen ? orig : undefined };
+    mlB5Phys = { eng, orig: eigen ? orig : undefined, gang: mlB5GangStrecken(eng, true) };
     eng.update = function (inp, dt) {
       const o = orig.call(this, inp, dt), vmax = ML_B5_KMH / TACHO_SCALE;
+      // v1.8.136: Ausrollen wie im alten 1. Gang (siehe ML_B5_GANG_K)
+      const g = mlB5Phys && mlB5Phys.gang, st = this.state, c = this.config;
+      if (g && st && inp && !(inp.throttle > 0.02) && !(inp.brake > 0.02) && st.driveMode === 'forward' && st.speedKmh > 0) {
+        const n = c.gears.length, q = c.gears[Math.min(st.currentGear || 0, n - 1)].ratio / c.gears[n - 1].ratio;
+        const mehr = c.coastDragPerS * c.coastEngineDecel * (st.speedKmh / c.topSpeedKmh) * Math.max(0, g.amp1 - q * q) * Math.max(0, dt);
+        st.speedKmh = Math.max(0, st.speedKmh - mehr);
+      }
       if (ml && ml.b5 && this.state && this.state.speedKmh > vmax) this.state.speedKmh = vmax;
       return o;
     };
