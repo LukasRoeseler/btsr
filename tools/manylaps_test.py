@@ -49,6 +49,8 @@ B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR
          ' sprache: () => ({ lang, ml: mlSpr(), html: document.documentElement.lang, versuch: (() => { setLang("de"); const a = lang; setLang("es"); return [a, lang]; })() }),'
          ' b5abstand: () => [ML_B5_ABSTAND, ML_B5_MELDUNG_MS, ML_B5_KMH], b5tafel: () => mlB5Tafel(), b5item: (i) => mlB5ItemText(ML_B5_ITEMS[i]),'
          ' studien: () => ML_STUDIEN.map((x) => x.id), kal: () => ML_B5_KAL,'
+         # Zaehler der 2-ms-Teilschritte der Fahrphysik: Weg je SIMULIERTER Sekunde (unabhaengig von der Bildrate des Testrechners)
+         ' teilzaehler: () => { if (!window.__teil) { window.__teil = { n: 0 }; const o = vfFahrTeilschritt; vfFahrTeilschritt = function () { window.__teil.n++; return o.apply(this, arguments); }; } return window.__teil.n; },'
          ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
          ' b5werten: (a) => mlB5Werten(a), b5phi: (z) => mlB5Phi(z), b5kal: (k) => mlB5KalFehler(k), b5tor: (q) => mlB5Tor(q),'
          ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; },'
@@ -312,12 +314,13 @@ def main():
                 ziel: B.reihe.ziel, hud: getComputedStyle(document.querySelector('.vf-hud')).display, auto: localStorage.getItem('omegasim-vf-auto') }; }''')
             # Echt fahren: Vollgas, das Tempo bleibt begrenzt, das Auto kommt voran.
             x0 = p.evaluate('() => window.__x.vf().x')
+            p.evaluate('() => window.__x.teilzaehler()')
             p.keyboard.down('ArrowUp'); time.sleep(4)
-            xy1 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t1 = time.time()
+            xy1 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t1 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
             b5['kmh'] = p.evaluate('() => window.__x.kmh()'); b5['weg'] = p.evaluate('() => window.__x.vf().x') - x0
             b5['gang'] = p.evaluate('() => window.__x.gang()')   # v1.8.136
-            time.sleep(1.0)
-            xy2 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t2 = time.time()
+            time.sleep(1.5)
+            xy2 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t2 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
             b5['v_einh_s'] = ((xy2[0] - xy1[0]) ** 2 + (xy2[1] - xy1[1]) ** 2) ** 0.5 / (t2 - t1)   # Bahneinheiten je s an der Tempogrenze
             b5['abstand'] = p.evaluate('() => window.__x.b5abstand()'); b5['kal_soll'] = p.evaluate('() => window.__x.kal()')
             p.keyboard.up('ArrowUp')

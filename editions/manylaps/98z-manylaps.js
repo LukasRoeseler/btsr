@@ -358,13 +358,17 @@ body.ml-faehrt .vf-acc-reifen,body.ml-faehrt .vf-acc-tank,body.ml-faehrt .vf-kam
 .ml-b5-tor.ml-schmal small{display:none}
 .ml-b5-tor.ml-ziel{background:linear-gradient(180deg,#f0c230f2,#c99400f2);color:#1b1300;border-color:#1b1300}
 .ml-b5-tor.ml-fin{background:linear-gradient(180deg,#25b84df2,#0c6b2af2);border-color:#fff;font-size:44px;padding:4px 30px;letter-spacing:.08em}
-body.ml-b5-faehrt .vf-hud{display:none!important}
+/* v1.8.136 BESTELLT (g): "UI fuers Auto kann komplett ausgeblendet werden": in der Big-Five-Fahrt kein Rundenkasten und kein Tacho-Block
+   (Tempo, Gang, Drehzahl); Aussage und Tor-Schilder bleiben, ebenso Zuruecksetzen/Beenden (Knopfleiste, Esc) und die Touch-Flaechen. */
+body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfrei{display:none!important}
 .ml-b5-zug{margin:14px 0}
 .ml-b5-kopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ml-b5-balken{position:relative;height:16px;border-radius:8px;background:#1c2633;margin:6px 0 4px}
 .ml-b5-band{position:absolute;top:0;bottom:0;border-radius:8px;background:#3f6fb5}
 .ml-b5-mitte{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#9aa7b4}
 .ml-b5-punkt{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #c8102e}
+/* Niedrige Schirme (Handy quer, 915x412): die Tafel schrumpft, damit sie die Tore in der Ferne nicht verdeckt */
+@media (max-height:520px){.ml-b5-tafel{top:4px;padding:3px 12px 4px;width:min(calc(100vw - 150px),760px)}.ml-b5-gross{font-size:clamp(15px,min(4vw,5vh),20px);margin:0 0 1px}.ml-b5-klein{font-size:12px;line-height:1.25}.ml-b5-skala{font-size:11px}.ml-b5-ok,.ml-b5-weh{font-size:15px}}
 @media (max-width:600px){.ml-hud{top:56px;font-size:13px}.ml-motto{font-size:22px}.ml-b5-tafel{top:52px;width:94vw;padding:6px 10px 8px}}
 @media (max-width:480px){.ml-karte h1{font-size:21px}.ml-kopf{padding:10px 12px}}
 `;
@@ -920,7 +924,7 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   // Hoehe; Abstand der Reihen; Tempo begrenzt (Anzeige-km/h). Fahrbahn halb so breit wie halb, Mauern direkt daneben.
   const ML_B5_TOR = { o: 6.6, p: 0.6, g: 1.6, hoch: 5.6, balken: 0.7 };
   const ML_B5_TAKT = ML_B5_TOR.o + 2 * ML_B5_TOR.p + ML_B5_TOR.g;
-  const ML_B5_ABSTAND = 100, ML_B5_KMH = 60, ML_B5_MELDUNG_MS = 1300, ML_B5_KAL_MELDUNG_MS = 4500;
+  const ML_B5_ABSTAND = 110, ML_B5_KMH = 60, ML_B5_MELDUNG_MS = 1300, ML_B5_KAL_MELDUNG_MS = 4500;
   const ML_B5_FIN_HOCH = 9;   // Hoehe des gruenen Zieltors (Bahneinheiten)
   const ML_B5_KORRIDOR = { gerade: 4000, radius: 90, schritt: 4, halb: 27 };
 
@@ -1127,7 +1131,11 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
       const fin = el[5];
       if (!m || !l || !r) { fin.style.display = 'none'; return; }
       fin.style.display = '';
-      fin.style.transform = 'translate(' + m[0].toFixed(1) + 'px,' + Math.max(40, m[1]).toFixed(1) + 'px) translate(-50%,-100%) scale(' + Math.max(0.35, Math.min(1.8, Math.abs(r[0] - l[0]) / 520)).toFixed(3) + ')';
+      // Nie breiter als der Schirm und nie unter der Tafel mit der Aussage versteckt: dicht vor dem Tor bleibt das Schild unter der Tafel.
+      const tafel = $('ml-b5'), tb = tafel && !tafel.hidden ? tafel.getBoundingClientRect().bottom : 0;
+      const sc = Math.max(0.35, Math.min(1.8, Math.abs(r[0] - l[0]) / 520, (W * 0.9) / (fin.offsetWidth || 300)));
+      const y = Math.max(m[1], tb + 8 + (fin.offsetHeight || 60) * sc);
+      fin.style.transform = 'translate(' + m[0].toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%) scale(' + sc.toFixed(3) + ')';
       box.dataset.links = '';
       return;
     }
