@@ -40156,7 +40156,23 @@
       const p3 = Object.assign({}, plan, { x: JSON.stringify({ st: { f: 'gibtsnicht' }, ord: ['a', 'b'] }) });
       imStartPruefen(stImRaum([A, B], { host: 'a', phase: 'rennen', plan: p3, start: { nr: 2, at: Date.now() + im.offset + 12000 } }));
       if (gestartet.length) f.push('trotz fehlender Strecke gestartet');
-      mass.push('Starter ohne Bahn faehrt los, Gast laedt Toernerschleife 2.0 (Platz 2), Bahn per Code mit Gegenrichtung, fehlende Strecke gemeldet');
+      // 5. Beide Richtungen (Host -> Gast und Gast -> Host): nach Streckenwechsel schickt imTakt die neue Info, und beide sehen sich.
+      localStorage.setItem(VF_STRECKE_STORE, 'indeq'); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); imStreckeMerk = null;
+      let gesendet = null;
+      imPost = async (d) => { gesendet = d; return { ok: true, zeit: Date.now(), raum: stImRaum([A, B], { host: 'a' }) }; };
+      Object.assign(im, { an: true, pid: 'b', raum: stImRaum([A, B], { host: 'a' }), rennen: null, infoGesendet: '{"c":"alt"}', laeuft: false });
+      await imTakt();
+      if (!gesendet || !gesendet.info || gesendet.info.c !== 'frei:indeq') f.push('imTakt aktualisiert Strecke nicht: ' + JSON.stringify(gesendet && gesendet.info));
+      const pHost = { pid: 'a', name: 'Host', info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '1', pt: 'v', p: [imSampleEncode({ t: Date.now(), v: 0.2, q: 1, rate: 0.1, lenk: 0, br: false, li: true, fl: false })] }, alter: 0 };
+      const pGast = { pid: 'b', name: 'Gast', info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '1', pt: 'v', p: [imSampleEncode({ t: Date.now(), v: 0.15, q: -1, rate: 0.1, lenk: 0, br: false, li: true, fl: false })] }, alter: 0 };
+      const rBeide = stImRaum([pHost, pGast], { host: 'a', phase: 'rennen' });
+      Object.assign(im, { pid: 'b', rennen: { nr: 1, at: Date.now(), lokal: Date.now(), pt: 'v', gestartet: true }, geister: {} });
+      imGeisterAktualisieren(rBeide);
+      if (!im.geister.a) f.push('Gast sieht Host nicht');
+      Object.assign(im, { pid: 'a', geister: {} });
+      imGeisterAktualisieren(rBeide);
+      if (!im.geister.b) f.push('Host sieht Gast nicht');
+      mass.push('Starter ohne Bahn faehrt los, Gast laedt Toernerschleife 2.0 (Platz 2), Bahn per Code mit Gegenrichtung, fehlende Strecke gemeldet, Host<->Gast sichtbar');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stIm155Zurueck(m2); stImZurueck(m); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
@@ -40289,6 +40305,13 @@
       imGeistFuettern(g, [imSampleDecode(imSampleEncode({ t: 1, v: 0.1, q: 0, rate: 0.1, lenk: 0.2, br: true, li: false, fl: true }))], 1, 100);
       if (!g.mehr || !g.br || g.li || !g.fl || Math.abs(g.lenkZiel - 0.2) > 0.02) f.push('Geist ' + JSON.stringify({ m: g.mehr, b: g.br, l: g.li, f: g.fl, s: g.lenkZiel }));
       if (imGeistLicht(g, 0) === imGeistLicht(g, FLASH_ON_MS + 1)) f.push('Lichthupe blinkt nicht');
+      // Kurze Lichthupe in einer frueheren Probe desselben Pakets geht nicht verloren (flBis).
+      const g2 = imGeistNeu('z2');
+      imGeistFuettern(g2, [
+        imSampleDecode(imSampleEncode({ t: 100, v: 0.1, q: 0, rate: 0.1, lenk: 0, br: false, li: false, fl: true })),
+        imSampleDecode(imSampleEncode({ t: 350, v: 0.125, q: 0, rate: 0.1, lenk: 0, br: false, li: false, fl: false })),
+      ], 1, 500);
+      if (!(g2.flBis > performance.now())) f.push('Lichthupe im Paket verschluckt');
       const zs = imGeisterZeichnen.toString();
       if (zs.indexOf('imGeistLicht(g)') < 0 || zs.indexOf('g.mehr && g.br') < 0 || zs.indexOf('g.lenk') < 0) f.push('Zeichnen ohne Lenkung/Licht/Bremse');
       if (mgAufnehmen.toString().indexOf('imGeistFuettern') < 0 || mgEigeneProbe.toString().indexOf('imSampleEncode') < 0) f.push('WLAN nicht auf demselben Weg');

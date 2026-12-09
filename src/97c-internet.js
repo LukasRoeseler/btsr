@@ -162,16 +162,20 @@
   // Proben (imSampleDecode), periode wie bei imGeistProbe, jetzt = Uhr der Quelle beim Eintreffen (fuer die Verspaetung).
   // Gibt true zurueck, wenn mindestens eine neue dabei war.
   function imGeistFuettern(g, proben, periode, jetzt) {
-    let neu = null;
+    let neu = null, flNeu = false;
     for (const s of (proben || [])) {
       if (!s || !imGeistProbe(g, s.t, s.v, s.q, periode)) continue;
       const p = g.proben[g.proben.length - 1];
       p.r = Number.isFinite(s.rate) ? s.rate * (g.periode > 0 ? g.periode : 1) : null;   // in Einheiten von v je s
+      if (s.mehr && s.fl) flNeu = true;
       neu = s;
     }
     if (!neu) return false;
     g.mehr = !!neu.mehr;
-    if (neu.mehr) { g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk; }
+    if (neu.mehr) {
+      g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk;
+      if (flNeu) g.flBis = performance.now() + (typeof FLASH_MS !== 'undefined' ? FLASH_MS : 920);
+    }
     if (Number.isFinite(jetzt)) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
     return true;
   }
@@ -179,9 +183,11 @@
   // Alte Fassung ohne Angaben: wie bisher an (wie ein NPC).
   function imGeistLicht(g, jetzt) {
     if (!g.mehr) return true;
-    if (!g.fl) return !!g.li;
-    const per = typeof FLASH_PERIOD_MS !== 'undefined' ? FLASH_PERIOD_MS : 440, an = typeof FLASH_ON_MS !== 'undefined' ? FLASH_ON_MS : 220;
-    return ((jetzt === undefined ? performance.now() : jetzt) % per) < an ? !g.li : !!g.li;
+    const tJetzt = jetzt === undefined ? performance.now() : jetzt;
+    const flAn = jetzt !== undefined ? !!g.fl : tJetzt < (g.flBis || 0);
+    if (!flAn) return !!g.li;
+    const per = typeof FLASH_PERIOD_MS !== 'undefined' ? FLASH_PERIOD_MS : 350, an = typeof FLASH_ON_MS !== 'undefined' ? FLASH_ON_MS : 220;
+    return (tJetzt % per) < an ? !g.li : !!g.li;
   }
   // Die eigene Probe (Internet und WLAN): Ort o = { v, q } (imVfOrt / imEchtOrt), Tempo aus der vorigen eigenen Probe
   // (Runden je s, leicht geglaettet), Lenkung, Bremslicht, Licht und Lichthupe wie am eigenen Auto (vfModellMalen).
@@ -210,7 +216,7 @@
   // Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt (stetig ueber den
   // Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
   // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, lenk: 0, lenkZiel: 0 }; }
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0 }; }
   function imGeistProbe(g, tz, v, q, periode) {
     if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
     if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; }

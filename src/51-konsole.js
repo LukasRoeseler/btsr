@@ -867,7 +867,6 @@
   // ---- Zeichnen: Kopf, Reiter, Beschreibung, Fuss, Hintergrund -----------------------
   function konsoleZeichnen() {
     const tab = kAktiverTab();
-    if (typeof kErgebnisPlatz === 'function') kErgebnisPlatz();   // v1.8.155: nur wenn sichtbar (Kopfzeile kann wechseln)
     document.body.classList.toggle('k-titel-an', tab === 'home');
     // Der Fahren-Schirm fuellt genau den Bildschirm (CSS: body.k-kacheln).
     document.body.classList.toggle('k-kacheln', tab === 'fahren');
@@ -904,6 +903,7 @@
     // Sprachwechsel anderswo noch in der alten Sprache da ("Härte 50 %" im Englischen).
     konsoleFahrenZeichnen();
     if (tab === 'track') konsoleStreckeModus();
+    if (typeof kErgebnisPlatz === 'function') kErgebnisPlatz();   // v1.8.155: erst nach Kopfzeile/Leiste2 messen
   }
 
   // Keine Beschreibungszeile und keine Fussleiste mit Tastenbelegung mehr. BESTELLT: "Nimm den
