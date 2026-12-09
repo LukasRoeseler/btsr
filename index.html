@@ -7675,6 +7675,9 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.</li>
+        <li>Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. &#220;ber jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (h&#246;chstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Gr&#246;&#223;e passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.</li>
+        <li>Automatikgetriebe (echt und virtuell, auch Drift): Beim Bremsen schaltet die Automatik jetzt rechtzeitig herunter (die Drehzahl bleibt beim Anbremsen etwa zwischen 4700 und 7500 U/min statt bis 4200 abzufallen), und wer danach Gas gibt, ist im passenden Gang. Unter viel Gas schaltet sie bei niedriger Drehzahl herunter (Kickdown). Ausrollen und Teilgas bleiben wie bisher. ManyLaps Big Five: Das Auto schaltet trotz Tempogrenze in h&#246;here G&#228;nge.</li>
         <li>WLAN-Mehrspieler virtuell (WIP): Wer virtuell f&#228;hrt, sieht die anderen Mitspieler auf derselben Strecke (gleicher Streckencode) jetzt als durchsichtige Autos mit ihrem Auto, ihrem Lack und ihrer Lackierung, ohne Kollision und fl&#252;ssig wie im Internet Multiplayer. Wer echt auf derselben Strecke f&#228;hrt, erscheint als V5R. Daf&#252;r meldet die App in der virtuellen Fahrt ihre Position viermal je Sekunde an den Host, auch ohne Info-Screen; ein Host-Update ist nicht n&#246;tig (PC und Android-App). Der Knopf Mehrspieler in der Autos-Kachel unter FAHREN ist jetzt auch im Modus Virtuell da und mit dem Gamepad erreichbar, und die Mehrspieler-Seite erkl&#228;rt dort, dass alle drei Wege virtuell gehen und zwei Gamepads beim Start den geteilten Bildschirm ergeben.</li>
         <li>ManyLaps: Neue Studie 6, Die Big Five im Auto. In einem langen Korridor beantwortest du die 20 Aussagen des Mini-IPIP, indem du durch eines von f&#252;nf Toren f&#228;hrst (1 = stimme gar nicht zu bis 5 = stimme voll zu). Vorher pr&#252;ft eine Probefahrt durch die Tore 1, 5, 1, 2, 3, 4, ob du das gew&#252;nschte Tor triffst. Bremsen und Anhalten ist jederzeit erlaubt. Am Ende siehst du deine f&#252;nf Werte mit Prozentr&#228;ngen und 95 % Bereichen.</li>
         <li>Internet Multiplayer (WIP): Unter Mehrspieler gibt es jetzt eine dritte Kachel. Ein Raumcode reicht, kein gemeinsames WLAN und kein VPN n&#246;tig, und niemand sieht die IP-Adresse der anderen (alles l&#228;uft &#252;ber den Server der Online-Zeiten). Jeder f&#228;hrt auf seiner eigenen Strecke, echt oder virtuell, mit gemeinsamem Start, Live-Rangliste und gemeinsamer gelber Flagge. Virtuell sieht man die anderen auf derselben Strecke als Geister ohne Kollision.</li>
@@ -10995,7 +10998,7 @@
       <!-- v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
            virtual driving." Nur im Modus Virtuell sichtbar (CSS body.fm-virtuell). Alle drei Wege gehen virtuell; der
            geteilte Bildschirm hat keine eigene Seite (startet von selbst mit zwei Pads), deshalb nur der Hinweis. -->
-      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die anderen als durchsichtige Autos. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
+      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
 
       <!-- v1.0.22 BESTELLT: "Android App an erster Stelle und beides groesser". -->
       <div class="misc-grid mp-wege">
@@ -11147,7 +11150,7 @@
       <div class="mp-erkl" id="im-erkl" hidden>
         <p class="muted">Jeder f&auml;hrt auf seiner eigenen Bahn oder virtuell, alle sehen die Zeiten der anderen. Der Host startet das Rennen, die Ampel kommt &uuml;berall zur selben Zeit.</p>
         <p class="muted">Alles l&auml;uft &uuml;ber den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vor&uuml;bergehend (h&ouml;chstens 1 Stunde).</p>
-        <p class="muted">Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.</p>
+        <p class="muted">Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.</p>
       </div>
       <div id="im-aussen">
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end">
@@ -11213,7 +11216,7 @@
       </p>
       <!-- v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery)
            should also work" (97d-wlan-geister.js). -->
-      <p class="muted" style="font-size:11.5px"><span class="wip-tag">WIP</span> In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) als durchsichtige Autos mit ihrem Auto und ihrer Lackierung, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.</p>
+      <p class="muted" style="font-size:11.5px"><span class="wip-tag">WIP</span> In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) in ihrem Auto mit ihrer Lackierung und ihrem Namen darüber, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.</p>
       </div>
     </div>
   </section>
@@ -19077,7 +19080,7 @@
     "Einverstanden": "Agree",
     "Fahrt": "Driving",
     "Für alle im Raum starten (gemeinsame Ampel) oder nur für dich?": "Start for everyone in the room (shared start lights) or only for you?",
-    "Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.": "The same track is ranked, a different track is listed below with a note. In virtual driving the others on the same track are shown as see-through cars, without collisions.",
+    "Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.": "The same track is ranked, a different track is listed below with a note. In virtual driving you see the other players' cars on the same track with their name above them, without collisions.",
     "Im Raum. Der Host startet das Rennen.": "In the room. The host starts the race.",
     "Internet Multiplayer": "Internet Multiplayer",
     "Internet Multiplayer sendet über den Server der Online-Zeiten (Google Apps Script): deinen Namen, den Raumcode, den Streckencode, dein Auto, deine Rundenzeiten und in der virtuellen Fahrt deine Position auf der Strecke.": "Internet Multiplayer sends via the online times server (Google Apps Script): your name, the room code, the track code, your car, your lap times and, in virtual driving, your position on the track.",
@@ -19115,9 +19118,12 @@
     "Über das Internet, auf jedem Gerät, echt und virtuell. Ein Raumcode, keine IP-Adressen.": "Over the internet, on any device, real and virtual. A room code, no IP addresses.",
     "Internet Multiplayer (WIP): Unter Mehrspieler gibt es jetzt eine dritte Kachel. Ein Raumcode reicht, kein gemeinsames WLAN und kein VPN nötig, und niemand sieht die IP-Adresse der anderen (alles läuft über den Server der Online-Zeiten). Jeder fährt auf seiner eigenen Strecke, echt oder virtuell, mit gemeinsamem Start, Live-Rangliste und gemeinsamer gelber Flagge. Virtuell sieht man die anderen auf derselben Strecke als Geister ohne Kollision.": "Internet Multiplayer (WIP): Multiplayer now has a third tile. A room code is all you need, no shared Wi-Fi or VPN, and nobody sees the others' IP address (everything goes through the online lap-time server). Everyone drives on their own track, real or virtual, with a shared start, live standings and a shared yellow flag. In virtual driving the others on the same track appear as see-through cars without collisions.",
     "ManyLaps: Neue Studie 6, Die Big Five im Auto. In einem langen Korridor beantwortest du die 20 Aussagen des Mini-IPIP, indem du durch eines von fünf Toren fährst (1 = stimme gar nicht zu bis 5 = stimme voll zu). Vorher prüft eine Probefahrt durch die Tore 1, 5, 1, 2, 3, 4, ob du das gewünschte Tor triffst. Bremsen und Anhalten ist jederzeit erlaubt. Am Ende siehst du deine fünf Werte mit Prozenträngen und 95 % Bereichen.": "ManyLaps: New study 6, the Big Five by car. In a long corridor you answer the 20 statements of the Mini-IPIP by driving through one of five gates (1 = disagree strongly to 5 = agree strongly). A practice run through gates 1, 5, 1, 2, 3, 4 first checks that you hit the gate you mean. You can brake and stop at any time. At the end you see your five scores with percentiles and 95 % ranges.",
-    "In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) als durchsichtige Autos mit ihrem Auto und ihrer Lackierung, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.": "In virtual driving you see the others on the same track (same track code) as see-through cars with their car and livery, without collision. For this, in virtual driving your position on the track goes to the host four times per second, even without an info screen.",
-    "Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die anderen als durchsichtige Autos. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.": "In virtual driving all three ways work: Wi-Fi via the Android app or a PC, and Internet Multiplayer. Whoever drives the same track sees the others as see-through cars. Two players on one device: if two gamepads are connected at the start, you drive in split screen.",
+    "In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) in ihrem Auto mit ihrer Lackierung und ihrem Namen darüber, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.": "In virtual driving you see the others on the same track (same track code) in their own car with their livery and their name above it, without collision. For this, in virtual driving your position on the track goes to the host four times per second, even without an info screen.",
+    "Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.": "In virtual driving all three ways work: Wi-Fi via the Android app or a PC, and Internet Multiplayer. Whoever drives the same track sees the other players' cars with their name above them, without collisions. Two players on one device: if two gamepads are connected at the start, you drive in split screen.",
     "WLAN-Mehrspieler virtuell (WIP): Wer virtuell fährt, sieht die anderen Mitspieler auf derselben Strecke (gleicher Streckencode) jetzt als durchsichtige Autos mit ihrem Auto, ihrem Lack und ihrer Lackierung, ohne Kollision und flüssig wie im Internet Multiplayer. Wer echt auf derselben Strecke fährt, erscheint als V5R. Dafür meldet die App in der virtuellen Fahrt ihre Position viermal je Sekunde an den Host, auch ohne Info-Screen; ein Host-Update ist nicht nötig (PC und Android-App). Der Knopf Mehrspieler in der Autos-Kachel unter FAHREN ist jetzt auch im Modus Virtuell da und mit dem Gamepad erreichbar, und die Mehrspieler-Seite erklärt dort, dass alle drei Wege virtuell gehen und zwei Gamepads beim Start den geteilten Bildschirm ergeben.": "Wi-Fi multiplayer in virtual driving (WIP): when you drive virtually, the other players on the same track (same track code) now appear as see-through cars with their own car, paint and livery, without collisions and as smooth as in Internet Multiplayer. Players driving real cars on the same track show up as a V5R. For this the app sends its position to the host four times per second in virtual driving, even without an info screen; no host update is needed (PC or Android app). The Multiplayer button in the Cars tile under DRIVE is now also there in Virtual mode and reachable with the gamepad, and the multiplayer page explains there that all three ways work virtually and that two gamepads at the start give split screen.",
+    "Automatikgetriebe (echt und virtuell, auch Drift): Beim Bremsen schaltet die Automatik jetzt rechtzeitig herunter (die Drehzahl bleibt beim Anbremsen etwa zwischen 4700 und 7500 U/min statt bis 4200 abzufallen), und wer danach Gas gibt, ist im passenden Gang. Unter viel Gas schaltet sie bei niedriger Drehzahl herunter (Kickdown). Ausrollen und Teilgas bleiben wie bisher. ManyLaps Big Five: Das Auto schaltet trotz Tempogrenze in höhere Gänge.": "Automatic gearbox (real and virtual, drift too): when braking, the automatic now downshifts in time (revs stay between about 4700 and 7500 rpm under braking instead of dropping to 4200), so you are in the right gear when you get back on the throttle. With a lot of throttle at low revs it shifts down (kickdown). Coasting and part throttle are unchanged. ManyLaps Big Five: the car shifts into higher gears despite the speed limit.",
+    "Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. Über jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (höchstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Größe passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.": "Virtual multiplayer (WIP): in virtual driving the other players (Wi-Fi and Internet Multiplayer) are no longer see-through cars; they now drive as solid cars with lights and shadows like the NPCs, in their own car and livery. Above each car floats a semi-transparent name tag with the player's name (up to 16 characters), always facing the camera, in every camera and in split screen; its size follows the distance, and it is hidden when very far away or behind the camera. As before there are no collisions, they are not NPCs and they do not affect your results.",
+    "ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.": "ManyLaps 0.6.0: English only (no language switch, also not in the OmegaSim menus). Big Five is now the first study in the portal. Big Five study: the practice run uses only gates 1, 5, 3, the gate rows are closer together (110 instead of 150 units, still about 3.5 seconds to read and steer at 60 km/h), each statement is shown as one complete sentence and is never cut off (also on small phones), soft gates without hard edges, a big green finish gate at the end, and the car display (speed, gear, revs) is hidden. The loading animation is now a spinning wheel rim instead of the track piece.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22019,8 +22025,8 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
-    "Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die anderen als durchsichtige Autos. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.": "En la conducción virtual funcionan las tres vías: Wi-Fi con la app de Android o un PC, e Internet Multiplayer. Quien conduce la misma pista ve a los demás como coches transparentes. Dos jugadores en un dispositivo: si al empezar hay dos gamepads conectados, conducís en pantalla dividida.",
-    "In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) als durchsichtige Autos mit ihrem Auto und ihrer Lackierung, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.": "En la conducción virtual ves a los demás en la misma pista (mismo código de pista) como coches transparentes con su coche y su decoración, sin colisión. Para ello, en la conducción virtual tu posición en la pista se envía al host cuatro veces por segundo, también sin pantalla de información.",
+    "Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.": "En la conducción virtual funcionan las tres vías: Wi-Fi con la app de Android o un PC, e Internet Multiplayer. Quien conduce la misma pista ve los coches de los demás con su nombre encima, sin colisiones. Dos jugadores en un dispositivo: si al empezar hay dos gamepads conectados, conducís en pantalla dividida.",
+    "In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) in ihrem Auto mit ihrer Lackierung und ihrem Namen darüber, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.": "En la conducción virtual ves a los demás en la misma pista (mismo código de pista) en su coche con su decoración y su nombre encima, sin colisión. Para ello, en la conducción virtual tu posición en la pista se envía al host cuatro veces por segundo, también sin pantalla de información.",
     // v1.8.105 Internet Multiplayer (97c-internet.js)
     "Alles läuft über den Server der Online-Zeiten. Die Mitspieler sehen deine IP-Adresse nicht. Gespeichert wird nur vorübergehend (höchstens 1 Stunde).": "Todo pasa por el servidor de los tiempos en línea. Los demás jugadores no ven tu dirección IP. Los datos se guardan solo temporalmente (como máximo 1 hora).",
     "Code ungueltig": "Código no válido",
@@ -22036,7 +22042,7 @@
     "Einverstanden": "De acuerdo",
     "Fahrt": "Conducción",
     "Für alle im Raum starten (gemeinsame Ampel) oder nur für dich?": "¿Iniciar para todos en la sala (semáforo común) o solo para ti?",
-    "Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt sind die anderen auf derselben Strecke als Geister zu sehen, ohne Kollision.": "La misma pista se clasifica, una pista distinta aparece debajo con una nota. En la conducción virtual los demás en la misma pista se ven como coches transparentes, sin colisiones.",
+    "Gleiche Strecke wird gewertet, eine andere Strecke steht mit dem Vermerk darunter. In der virtuellen Fahrt siehst du die Autos der anderen auf derselben Strecke mit ihrem Namen darüber, ohne Kollision.": "La misma pista se clasifica, una pista distinta aparece debajo con una nota. En la conducción virtual ves los coches de los demás en la misma pista con su nombre encima, sin colisiones.",
     "Im Raum. Der Host startet das Rennen.": "En la sala. El anfitrión inicia la carrera.",
     "Internet Multiplayer": "Multijugador por Internet",
     "Internet Multiplayer sendet über den Server der Online-Zeiten (Google Apps Script): deinen Namen, den Raumcode, den Streckencode, dein Auto, deine Rundenzeiten und in der virtuellen Fahrt deine Position auf der Strecke.": "Multijugador por Internet envía a través del servidor de los tiempos en línea (Google Apps Script): tu nombre, el código de sala, el código de pista, tu coche, tus tiempos de vuelta y, en la conducción virtual, tu posición en la pista.",
@@ -24275,6 +24281,9 @@
   // ohneSpeichern (v1.5.x): die Vorgabe beim ersten Start und der Selbsttest stellen die
   // Sprache um, ohne die gespeicherte Wahl anzufassen.
   function setLang(next, ohneSpeichern) {
+    // v1.8.136 BESTELLT (ManyLaps): "Make all of manylaps only available in english". Nur in der ManyLaps-Ausgabe
+    // (window.OMEGA_EDITION, gesetzt von editions/manylaps/vor.js): jede andere Sprache wird abgelehnt. OmegaSim bleibt gleich.
+    if (window.OMEGA_EDITION === 'manylaps' && next !== 'en') return;
     if (I18N_LANGS.indexOf(next) < 0 || next === lang) return;
     lang = next;
     // ZUERST neu zeichnen, DANN uebersetzen - die Reihenfolge ist der ganze Punkt.
@@ -24361,6 +24370,8 @@
   // deutschen Text geschluesselt, deshalb beginnt lang weiter als 'de' und wird beim Laden
   // umgestellt (unten, nach dem Aufbau).
   function sprachStart(gespeichert) {
+    // v1.8.136 BESTELLT (ManyLaps, siehe setLang): in der ManyLaps-Ausgabe immer Englisch, egal was gespeichert ist.
+    if (window.OMEGA_EDITION === 'manylaps') return 'en';
     return I18N_LANGS.indexOf(gespeichert) >= 0 ? gespeichert : 'en';
   }
 
@@ -26681,6 +26692,34 @@
     return (pacBCache[key] = (lo + hi) / 2);
   }
 
+  // ---- KLUGE AUTOMATIK (v1.8.136) --------------------------------------------------------------------------------------
+  // BESTELLT (09.12.2026): "Also look at automatic gears. When I drive in the librecorsa or gt3 modes (virtual) and brake
+  // in sixth, the car doesn't shift down but tries to accelerate with very low RPMs. When you checked and potentially
+  // revised this, also check the automatic gear shifting for real cars."
+  // Gemessen (virtuell, LibreCorsa GT3 mit der Vorgabe Pacejka, pruef/probe_gang.py, Vollbremsung aus dem 5. Gang bei
+  // 208 km/h): die Automatik kannte nur "Drehzahl unter downshiftRpm (4200)", also einen Motor kurz vor dem Abwuergen.
+  // Sie blieb im 5. bis 106 km/h, im 4. bis 88, im 3. bis 70 und stand nach der Bremsung bei 51 km/h im 2. Gang mit
+  // 4249 U/min; das Gas danach zog dort mit Moment 0,69 statt 0,96 (1. Gang, 6550 U/min). Aus dem 6. bleibt sie bis
+  // 136 km/h drin (4200 U/min). Das echte Fahren rechnet mit derselben Klasse, hatte also denselben Fehler.
+  // Zwei Regeln dazu, beide nur ausserhalb der Schaltpause (isShifting, shiftMs) und beide mit Abstand zur
+  // Hochschaltdrehzahl, damit nichts pendelt:
+  //   Bremsen (Bremse > 2 %): herunter, sobald der naechstkleinere Gang hoechstens bremsAnteil * upshiftRpm dreht
+  //     (GT3 7480). Beim Anbremsen bleibt die Drehzahl damit zwischen rund 4750 und 7480, und am Kurvenausgang liegt der
+  //     passende Gang an. Hochschalten braucht Gas und 8800 U/min, also kein Hin und Her.
+  //   Kickdown (Gas > kickGas, keine Bremse): unter kickRpm (Spitzenmoment) einen Gang herunter, wenn der kleinere Gang
+  //     hoechstens upshiftRpm - kickAbstand dreht (GT3 7800). Direkt nach einem Hochschalten dreht der kleinere Gang genau
+  //     upshiftRpm, also nie ein Kickdown nach dem Hochschalten; Vollgas-Beschleunigung schaltet wie bisher.
+  //   Ausrollen ohne Pedal bleibt bei der alten Regel: die Motorbremse haengt am Gang, das Ausrollen soll bleiben.
+  // Ab Werk AUS (config.autoKlug), damit jede frische Instanz (NPCs, Ghosts, Zeitmodelle, die Fingerabdruecke der
+  // bitgleich-Tests) wie bisher schaltet; die Fahrerautos schalten sie in 50-drive.js ein.
+  const AUTO_KLUG = { bremsAnteil: 0.85, kickGas: 0.5, kickRpm: 6200, kickAbstand: 1000 };
+  // Eine Entscheidung, rein aus Zahlen (auch fuer das Drift-Getriebe in 60d-virtuell.js): r = Drehzahl im Gang, rU = im
+  // naechstkleineren, up = Hochschaltdrehzahl. true = einen Gang herunter.
+  function autoKlugRunter(r, rU, up, gas, bremse) {
+    if (bremse > 0.02) return rU <= AUTO_KLUG.bremsAnteil * up;
+    return gas > AUTO_KLUG.kickGas && r < AUTO_KLUG.kickRpm && rU <= up - AUTO_KLUG.kickAbstand;
+  }
+
   class CarreraPhysicsEngine {
     constructor() {
       // ---- WEM GEHOERT DIESE INSTANZ? --------------------------------------------------
@@ -26748,6 +26787,9 @@
         steerResponse: 3.0,      // live trim on the D-pad, 0.5 .. 3.0 in 10% steps.
         speedSteerReduction: 0.35, // and only weighted by gear, see update()
         autoShift: true,  // Automatik als Standard
+        // v1.8.136: kluge Automatik (AUTO_KLUG oben): beim Bremsen frueh herunter, Kickdown beim Gasgeben. Ab Werk aus,
+        // 50-drive.js schaltet sie fuer die Fahrerautos ein.
+        autoKlug: false,
 
         // Anchored to real-world numbers instead of abstract 0..1 units, so the feel can
         // be reasoned about: the car tops out around 4 km/h and should take about 3s to
@@ -28865,6 +28907,10 @@
           this.triggerShift(1, 'auto');
         } else if (st.currentGear > 0 && r <= cfg.downshiftRpm) {
           this.triggerShift(-1, 'auto');
+        } else if (cfg.autoKlug && st.currentGear > 0
+                   && autoKlugRunter(r, this.rpmRawAt(st.speedKmh, st.currentGear - 1), cfg.upshiftRpm, inputs.throttle, inputs.brake)) {
+          // v1.8.136: kluge Automatik, siehe AUTO_KLUG
+          this.triggerShift(-1, 'auto');
         }
       }
 
@@ -29716,6 +29762,9 @@
   // v1.7.24: let statt const - der geteilte Bildschirm der virtuellen Fahrt (60d-virtuell.js, vfSplitTausch) tauscht fuer
   // die Rechnung von Spieler 2 kurz physEngine und physEngine2 (gleich danach zurueck, im selben Takt).
   let physEngine = new CarreraPhysicsEngine();
+  // v1.8.136: kluge Automatik (40-physics.js, AUTO_KLUG) fuer die Fahrerautos, echt und virtuell; Zusatzspieler bekommen
+  // sie ueber den Abgleich (Object.assign der Abstimmung). NPCs, Ghosts und Zeitmodelle bleiben bei der alten Regel.
+  physEngine.config.autoKlug = true;
   let physLastTime = null;
   // ---- DIE ZWEITE INSTANZ, fuer Spieler 2 ----------------------------------------
   //
@@ -29733,6 +29782,7 @@
   // Prueflauf mit eigener Zeitbasis darf nicht ein dt zwischen zwei Uhren rechnen.
   function phys2TaktVergessen() { phys2LastTime = null; }
   physEngine2.spieler = 2;   // siehe den Konstruktor: Meldung, Ruck und Ton gehen dorthin
+  physEngine2.config.autoKlug = true;   // v1.8.136
   let phys2LastTime = null;
   // AN als Standard, weil die Original-App es praktisch immer an hat und ein beleuchtetes
   // Auto auf dem Tisch besser zu sehen ist.
@@ -35932,8 +35982,8 @@
     });
     if ($('fa-verbinden')) $('fa-verbinden').hidden = vfM;
     // v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
-    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit durchsichtigen
-    // Autos, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
+    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit den Autos der
+    // Mitspieler, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
     if ($('fa-mp')) $('fa-mp').hidden = false;
     $('fa-auto-titel').textContent = vfM ? t('Virtuelles Auto') : autos.length ? autos.length + ' ' + t('verbunden') : t('Autos verbinden');
     // BESTELLT v0.8.126: mehrere verbundene Autos mit Fotos gemeinsam zeigen (die Garage auf dem
@@ -37594,7 +37644,9 @@
     return [gerade];
   }
   function ladeAnimationHtml(text) {
-    const [gerade] = ladeTeileSvg();
+    // v1.8.136 BESTELLT (ManyLaps): "nicht das streckenteil sondern eine sich drehende felge". Nur die ManyLaps-Ausgabe setzt
+    // window.OMEGA_LADE_EBENE (editions/manylaps/vor.js, SVG-Text der Felge); OmegaSim zeigt weiter das drehende Streckenteil.
+    const gerade = typeof window.OMEGA_LADE_EBENE === 'string' && window.OMEGA_LADE_EBENE ? window.OMEGA_LADE_EBENE : ladeTeileSvg()[0];
     return '<div class="lade-dreh" aria-hidden="true">'
       + '<div class="lade-ebene lade-a">' + gerade + '</div></div>'
       + (text ? '<div class="lade-text">' + String(text).replace(/</g, '&lt;') + '</div>' : '');
@@ -49384,7 +49436,8 @@
     const e = new CarreraPhysicsEngine();
     Object.assign(e.config, physEngine.config);
     e.config.gears = physEngine.config.gears;
-    Object.assign(e.config, { autoShift: true, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+    // v1.8.136: autoKlug aus - die kluge Automatik gilt nur fuer Fahrerautos, NPCs behalten Tempo und Rundenzeiten.
+    Object.assign(e.config, { autoShift: true, autoKlug: false, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
     e.spieler = 9;
     e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
     if (typeof e.calibrateAccel === 'function') e.calibrateAccel();
@@ -50560,6 +50613,9 @@
       if (z.shift > 0) z.shift -= h;
       else if (gear < gN - 1 && rpm > P.upshiftRpm && !quer) { gear++; z.shift = P.shiftMs; }
       else if (gear > 0 && rpm < P.downshiftRpm) { gear--; z.shift = P.shiftMs; }
+      // v1.8.136 (Automatik beim Bremsen, BESTELLT siehe AUTO_KLUG in 40-physics.js): dieselbe kluge Automatik wie bei
+      // physEngine, beim Bremsen frueh herunter und Kickdown unter Gas. Hochschalten bleibt (auch das Halten im Drift).
+      else if (gear > 0 && autoKlugRunter(rpm, rpm * P.gears[gear - 1].ratio / ratio, P.upshiftRpm, e.gas || 0, e.bremse || 0)) { gear--; z.shift = P.shiftMs; }
       z.gear = gear;
       // Die KRAFT bleibt dieselbe wie im Direktantrieb (min(fMax, leistung/w)). Das Getriebe ist eine
       // Anzeige- und Schicht-Ebene: es waehlt den Gang nach der Drehzahl, haelt ihn aber im Drift. So
@@ -51192,6 +51248,9 @@
         vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
       }
     }
+    // v1.8.136: die Mitspieler (Internet und WLAN) sind jetzt undurchsichtig und werfen Schatten wie die NPCs.
+    if (typeof imGeisterSchatten === 'function') imGeisterSchatten(gl, SP);
+    if (typeof mgGeisterSchatten === 'function') mgGeisterSchatten(gl, SP);
     gl.disableVertexAttribArray(SP.ap);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);   // Fotolook (60l): zurueck in den Szenenpuffer
   }
@@ -53688,7 +53747,8 @@
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
     // v1.8.105 BESTELLT: "For virtual racing, each player should be able to see the other but without collisions."
-    // Internet Multiplayer (97c-internet.js): die anderen als durchscheinende Geister, nicht in VF.npcs (keine Kollision).
+    // Internet Multiplayer (97c-internet.js): die anderen, nicht in VF.npcs (keine Kollision). v1.8.136 BESTELLT: "they should
+    // appear as solid cars with a transparent nametag above them" - undurchsichtig mit Namensschild (imGeisterZeichnen).
     if (typeof imGeisterMalen === 'function') imGeisterMalen(gl, pv, blick, auge);
     // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should
     // also work". Dasselbe fuer den WLAN-Mehrspieler (97d-wlan-geister.js), ebenfalls nicht in VF.npcs.
@@ -53813,6 +53873,7 @@
       });
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     }
+    VF.malW = w; VF.malH = h;   // v1.8.136: Bildausschnitt fuer die Namensschilder (imSchildMalen), auch im geteilten Bild
     vfSzeneMalen(gl, pv, blick, k.auge);
     if (foto) { vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } }); return; }   // Fotolook: Rest in vfMalen
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.
@@ -62667,7 +62728,8 @@
     const radstandU = (cfgQ.wheelbaseM || 2.6) * 100 / SIM_MODELL_CM * TRACK_UNITS_PER_CM;
     const lenk = k.map((x) => Math.max(-1, Math.min(1, Math.atan(radstandU * x) / (Math.PI / 4))));
     const e = new CarreraPhysicsEngine();
-    Object.assign(e.config, cfgQ, { autoShift: true });
+    // v1.8.136: autoKlug aus - die Linie ist fuer die NPCs, die bei der alten Schaltregel bleiben (AUTO_KLUG, 40-physics.js).
+    Object.assign(e.config, cfgQ, { autoShift: true, autoKlug: false });
     e.spieler = 9;
     e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
     // Erfolgsballast (73-meisterschaft.js): der Selbsttest misst damit die Rundenzeit-Wirkung.
@@ -95993,6 +96055,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // Ausnahmen, die NICHT vom Fahrer kommen duerfen:
     e.config.autoShift = true;        // ein Ghost schaltet nicht von Hand
+    // v1.8.136: die kluge Automatik (AUTO_KLUG, 40-physics.js) gilt nur fuer Fahrerautos; NPCs behalten ihre
+    // abgestimmte Regel (NPC_RUECKSCHALT_RPM), sonst aendern sich ihre Rundenzeiten.
+    e.config.autoKlug = false;
     // Der Boxenlimiter des Fahrers gilt nur fuer den Fahrer. Kopiert man ihn mit, kriecht
     // das ganze Feld, sobald der Fahrer in die Box faehrt.
     e.config.speedLimitFactor = 1;
@@ -130399,7 +130464,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!document.body.classList.contains('fm-virtuell')) f.push('Klasse fm-virtuell fehlt');
       // v1.8.130: Erwartung auf Wunsch des Nutzers geaendert (BESTELLT: "Wifi Multiplayer: There is no multiplayer button
       // in the garage box in the DRIVE menu for virtual driving."): virtuell bleibt nur Verbinden versteckt, Mehrspieler
-      // ist sichtbar (WLAN mit durchsichtigen Autos und Internet Multiplayer gehen virtuell).
+      // ist sichtbar (WLAN mit den Autos der Mitspieler und Internet Multiplayer gehen virtuell).
       if (!$('fa-verbinden').hidden) f.push('virtuell: Verbinden sichtbar');
       if ($('fa-mp').hidden) f.push('virtuell: Mehrspieler versteckt');
       if ($('fa-auto-titel').textContent !== t('Virtuelles Auto')) f.push('Titel ' + $('fa-auto-titel').textContent);
@@ -147512,6 +147577,159 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 
+  // v1.8.136 BESTELLT: "Also look at automatic gears. When I drive in the librecorsa or gt3 modes (virtual) and brake in sixth,
+  // the car doesn't shift down but tries to accelerate with very low RPMs. When you checked and potentially revised this, also
+  // check the automatic gear shifting for real cars." Kluge Automatik (AUTO_KLUG, 40-physics.js), echt und virtuell dieselbe
+  // Klasse. Je Getriebe (GT3, F1, 412P) und Abstimmung (aktuelle, Pacejka, LibreCorsa, GT3) eine stumme Motorinstanz mit
+  // festem Schritt 45 ms: Vollgas bis in den letzten Gang, Vollbremsung bis 30 km/h (angezeigt), kurz rollen, Vollgas. Dazu
+  // Kickdown aus dem letzten Gang, Ausrollen und Teilgas unveraendert, frische Instanzen (NPCs, Ghosts) ohne autoKlug.
+  stAdd('Getriebe v1.8.136: Automatik schaltet beim Bremsen herunter, Kickdown, kein Pendeln (echt und virtuell)', () => {
+    const f = [], mass = [], DT = 0.045, KMH = (v) => v * TACHO_SCALE;
+    const snap = (k) => { try { const s = typeof window.__presetSchnappschuss === 'function' ? window.__presetSchnappschuss(k) : null; return s ? s.config : null; } catch (e) { return null; } };
+    const motor = (box, quelle, klug) => {
+      const e = new CarreraPhysicsEngine();
+      Object.assign(e.config, JSON.parse(JSON.stringify(quelle)));
+      Object.assign(e.config, { autoShift: true, autoKlug: klug, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+      e.config.gears = (quelle.gears || GT3_GEARS).map((g) => ({ ratio: g.ratio, topFrac: g.topFrac }));
+      e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
+      e.applyGearbox(box);
+      e.state.driveMode = 'forward'; e.state.currentGear = 0;
+      return e;
+    };
+    // Eine Fahrt; Wechsel mit Phase, Gang, km/h; Fehler: Spruenge ueber mehr als einen Gang, Schalten vor Ende der Schaltzeit.
+    const fahrt = (e) => {
+      const st = e.state, cfg = e.config, n = cfg.gears.length, r = { fehl: [], wechsel: [] };
+      let t = 0, gAlt = st.currentGear, tW = -1;
+      const schritt = (gas, bremse, phase) => {
+        e.update({ throttle: gas, brake: bremse, steering: 0, headlights: false }, DT); t += DT;
+        const g = st.currentGear;
+        if (g !== gAlt) {
+          if (Math.abs(g - gAlt) !== 1) r.fehl.push(phase + ' Sprung ' + (gAlt + 1) + '-' + (g + 1));
+          if (tW >= 0 && t - tW < cfg.shiftMs / 1000 - 1e-9) r.fehl.push(phase + ' schaltet nach ' + (t - tW).toFixed(3) + ' s');
+          r.wechsel.push({ phase, von: gAlt, nach: g, kmh: KMH(st.speedKmh) });
+          tW = t; gAlt = g;
+        }
+        return e.rpmRawAt(st.speedKmh, g);
+      };
+      for (let i = 0; i < 1400 && st.currentGear < n - 1; i++) schritt(1, 0, 'gas');
+      if (st.currentGear !== n - 1) r.fehl.push('letzter Gang nicht erreicht (' + (st.currentGear + 1) + '. bei ' + Math.round(KMH(st.speedKmh)) + ' km/h)');
+      for (let i = 0; i < 22; i++) schritt(1, 0, 'gas');
+      r.vBrems = KMH(st.speedKmh);
+      let minRpm = Infinity, maxRpm = 0;
+      for (let i = 0; i < 600 && KMH(st.speedKmh) > 30; i++) {
+        const rpm = schritt(0, 1, 'bremse');
+        if (KMH(st.speedKmh) > 60) minRpm = Math.min(minRpm, rpm);
+        maxRpm = Math.max(maxRpm, rpm);
+      }
+      r.gang30 = st.currentGear + 1; r.rpm30 = e.rpmRawAt(st.speedKmh, st.currentGear); r.minRpm = minRpm; r.maxRpm = maxRpm;
+      for (let i = 0; i < 10; i++) schritt(0, 0, 'rollen');
+      for (let i = 0; i < 267; i++) schritt(1, 0, 'gas2');
+      r.w2 = r.wechsel.filter((w) => w.phase === 'gas2');
+      return r;
+    };
+    try {
+      if (new CarreraPhysicsEngine().config.autoKlug !== false) f.push('frische Instanz mit autoKlug');
+      if (physEngine.config.autoKlug !== true) f.push('Spieler 1 ohne autoKlug');
+      if (typeof physEngine2 !== 'undefined' && physEngine2.config.autoKlug !== true) f.push('Spieler 2 ohne autoKlug');
+      if (vfNpcMotor().config.autoKlug !== false) f.push('virtueller NPC mit autoKlug');
+      if (!/autoKlug = false/.test(String(startGhost)) || !/autoKlug: false/.test(String(simFahren))) f.push('Ghost oder SIMULATOR-Linie ohne autoKlug: false');
+      const quellen = [['aktuell', physEngine.config], ['propacejka', snap('propacejka')], ['librecorsa', snap('librecorsa')], ['gt3', snap('gt3')]];
+      for (const [name, q] of quellen) {
+        if (!q) { f.push(name + ': kein Schnappschuss'); continue; }
+        for (const box of ['gt3', 'f1', 'p412']) {
+          const e = motor(box, q, true), up = e.config.upshiftRpm, r = fahrt(e), was = name + '/' + box;
+          for (const x of r.fehl) f.push(was + ': ' + x);
+          if (!(r.gang30 <= 3)) f.push(was + ': bei 30 km/h im ' + r.gang30 + '. Gang');
+          if (!(r.rpm30 >= 2500 && r.rpm30 <= AUTO_KLUG.bremsAnteil * up + 1)) f.push(was + ': ' + Math.round(r.rpm30) + ' U/min bei 30 km/h');
+          if (!(r.minRpm >= 4500)) f.push(was + ': beim Bremsen ueber 60 km/h nur ' + Math.round(r.minRpm) + ' U/min');
+          if (!(r.maxRpm <= up)) f.push(was + ': beim Bremsen ' + Math.round(r.maxRpm) + ' U/min');
+          if (r.w2.some((w) => w.nach < w.von)) f.push(was + ': Vollgas danach schaltet herunter ' + r.w2.map((w) => (w.von + 1) + '-' + (w.nach + 1)).join(','));
+          if (r.w2.length < 2) f.push(was + ': danach nur ' + r.w2.length + ' Hochschaltungen');
+          if (name === 'aktuell' || (name === 'librecorsa' && box === 'gt3')) {
+            const alt = fahrt(motor(box, q, false));
+            mass.push(was + ': Bremsen ab ' + Math.round(r.vBrems) + ' km/h, ueber 60 km/h min ' + Math.round(r.minRpm) + ' U/min (alt ' + Math.round(alt.minRpm)
+              + '), bei 30 km/h ' + r.gang30 + '. Gang ' + Math.round(r.rpm30) + ' U/min (alt ' + alt.gang30 + '. ' + Math.round(alt.rpm30) + '), herunter bei '
+              + r.wechsel.filter((w) => w.phase === 'bremse').map((w) => Math.round(w.kmh)).join('/') + ' km/h (alt '
+              + alt.wechsel.filter((w) => w.phase === 'bremse').map((w) => Math.round(w.kmh)).join('/') + ')');
+          }
+        }
+      }
+      // Kickdown: letzter Gang bei 35 % des Hoechsttempos, Vollgas 3 s. Erst herunter, dann nur noch hoch; schneller als alt.
+      const kick = (klug) => {
+        const e = motor('gt3', physEngine.config, klug), st = e.state, n = e.config.gears.length, seq = [];
+        st.currentGear = n - 1; st.speedKmh = 0.35 * e.config.topSpeedKmh;
+        let g0 = st.currentGear, g06 = null;
+        for (let i = 0; i < 67; i++) {
+          e.update({ throttle: 1, brake: 0, steering: 0 }, DT);
+          if (st.currentGear !== g0) { seq.push(st.currentGear - g0); g0 = st.currentGear; }
+          if (i === 13) g06 = st.currentGear;
+        }
+        return { seq, g06, v: KMH(st.speedKmh), n };
+      };
+      const kN = kick(true), kA = kick(false);
+      const ersteHoch = kN.seq.indexOf(1);
+      if (!(kN.seq[0] === -1)) f.push('kein Kickdown: ' + kN.seq.join(','));
+      if (ersteHoch >= 0 && kN.seq.slice(ersteHoch).some((d) => d < 0)) f.push('Kickdown pendelt: ' + kN.seq.join(','));
+      if (!(kN.g06 <= kN.n - 3)) f.push('nach 0,6 s erst im ' + (kN.g06 + 1) + '. Gang');
+      if (!(kN.v > kA.v + 3)) f.push('Kickdown nicht schneller (' + Math.round(kN.v) + ' / alt ' + Math.round(kA.v) + ' km/h)');
+      mass.push('Kickdown aus dem 6. bei ' + Math.round(KMH(0.35 * physEngine.config.topSpeedKmh)) + ' km/h: nach 0,6 s im ' + (kN.g06 + 1) + '., nach 3 s ' + Math.round(kN.v) + ' km/h (alt ' + Math.round(kA.v) + ')');
+      // Ausrollen ohne Pedal und Teilgas (unter kickGas) bleiben genau wie ohne autoKlug.
+      const gleich = (gas, frac) => {
+        const a = motor('gt3', physEngine.config, true), b = motor('gt3', physEngine.config, false);
+        for (const m of [a, b]) { m.state.currentGear = m.config.gears.length - 1; m.state.speedKmh = frac * m.config.topSpeedKmh; }
+        for (let i = 0; i < 90; i++) { a.update({ throttle: gas, brake: 0, steering: 0 }, DT); b.update({ throttle: gas, brake: 0, steering: 0 }, DT);
+          if (a.state.speedKmh !== b.state.speedKmh || a.state.currentGear !== b.state.currentGear) return false; }
+        return true;
+      };
+      if (!gleich(0, 0.6)) f.push('Ausrollen veraendert');
+      if (!gleich(0.3, 0.4)) f.push('Teilgas veraendert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // v1.8.136: dasselbe fuer das eigene Getriebe der Drift-Physik (vfDriftSchritt, 5 Gaenge, nur Anzeige und Ton): Vollgas bis
+  // in den 5., bremsen bis 30 km/h, danach Vollgas; je Bild 1/60 s.
+  stAdd('Virtuell v1.8.136: Drift-Getriebe schaltet beim Bremsen herunter und danach in Reihe hoch', () => {
+    const f = [], mass = [], P = VF_DRIFT_AUTO, H = 1 / 60;
+    try {
+      const lauf = (klug) => {
+        const z = { vx: 0, vy: 0, r: 0, w: 0, ax: 0, d: 0, gear: 0, shift: 0 }, w = [], fehl = [];
+        let gAlt = 0, tW = -1, t = 0;
+        const merk = AUTO_KLUG.bremsAnteil;
+        if (!klug) AUTO_KLUG.bremsAnteil = -1;   // alte Regel: die Bremsregel greift nie
+        try {
+          const schritt = (gas, bremse, phase) => {
+            vfDriftSchritt(z, { lenk: 0, gas, bremse, hand: false, hilfe: 0, gyro: 0, mu: 1 }, H, P); t += H;
+            if (z.gear !== gAlt) {
+              if (Math.abs(z.gear - gAlt) !== 1) fehl.push(phase + ' Sprung');
+              if (tW >= 0 && t - tW < P.shiftMs - H - 1e-9) fehl.push(phase + ' schaltet nach ' + (t - tW).toFixed(3) + ' s');
+              w.push({ phase, von: gAlt, nach: z.gear, kmh: z.vx * 3.6 }); tW = t; gAlt = z.gear;
+            }
+            return P.rpmScale * P.gears[z.gear].ratio * Math.max(0, z.w) / P.topSpeedMs;
+          };
+          for (let i = 0; i < 1800 && z.gear < P.gears.length - 1; i++) schritt(1, 0, 'gas');
+          if (z.gear !== P.gears.length - 1) fehl.push('5. Gang nicht erreicht (' + (z.gear + 1) + '.)');
+          const v0 = z.vx * 3.6;
+          let minRpm = Infinity;
+          for (let i = 0; i < 1200 && z.vx * 3.6 > 30; i++) { const rpm = schritt(0, 0.6, 'bremse'); if (z.vx * 3.6 > 60) minRpm = Math.min(minRpm, rpm); }
+          const g30 = z.gear + 1;
+          for (let i = 0; i < 360; i++) schritt(1, 0, 'gas2');
+          return { w, fehl, v0, minRpm, g30, hoch: w.filter((x) => x.phase === 'gas2') };
+        } finally { AUTO_KLUG.bremsAnteil = merk; }
+      };
+      const n = lauf(true), a = lauf(false);
+      for (const x of n.fehl) f.push(x);
+      if (!(n.g30 <= 3)) f.push('bei 30 km/h im ' + n.g30 + '. Gang');
+      if (!(n.minRpm >= 4300)) f.push('beim Bremsen ueber 60 km/h nur ' + Math.round(n.minRpm) + ' U/min');
+      if (n.hoch.some((x) => x.nach < x.von)) f.push('Vollgas danach schaltet herunter');
+      if (n.hoch.length < 2) f.push('danach nur ' + n.hoch.length + ' Hochschaltungen');
+      mass.push('Bremsen ab ' + Math.round(n.v0) + ' km/h: ueber 60 km/h min ' + Math.round(n.minRpm) + ' U/min (alt ' + Math.round(a.minRpm) + '), bei 30 km/h ' + n.g30
+        + '. Gang (alt ' + a.g30 + '.), herunter bei ' + n.w.filter((x) => x.phase === 'bremse').map((x) => Math.round(x.kmh)).join('/') + ' km/h (alt '
+        + a.w.filter((x) => x.phase === 'bremse').map((x) => Math.round(x.kmh)).join('/') + '), danach ' + n.hoch.length + ' Hochschaltungen');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
   // ---- v1.8.13: Echtes Fahren, Motorsound und Getriebe folgen dem Fahrzeug / "Eigene" ----------------------------
   // BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom'."
   stAdd('Echt-Ton v1.8.13: Zuordnung Modell zu Motor und Getriebe', () => {
@@ -150371,7 +150589,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
   });
   // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should also
-  // work - just in case this isn't on your list." WLAN-Mehrspieler: durchsichtige Autos (97d-wlan-geister.js).
+  // work - just in case this isn't on your list." WLAN-Mehrspieler: die Autos der anderen (seit v1.8.136 undurchsichtig mit Namensschild) (97d-wlan-geister.js).
   function stMgMerken() {
     return { mp: { an: mp.an, id: mp.id, offset: mp.offset, zuschauer: mp.zuschauer, posTimer: mp.posTimer, posTaktMs: mp.posTaktMs,
                    timer: mp.timer, pollMs: mp.pollMs, abrufAt: mp.abrufAt, posAt: mp.posAt, holt: mp.holt, name: mp.name,
@@ -150707,6 +150925,197 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell sichtbar und per Pad erreichbar, ' + wege + ' Wege bedienbar, echt unveraendert' };
   });
+
+  // v1.8.136 BESTELLT: "When driving virtually, the other players appear as see-through cars that you can't collide with.
+  // They are not NPCs and don't count in your results. --> they should appear as solid cars with a transparent nametag above
+  // them." Gefaelschtes gl (Proxy): merkt Blending, Tiefe schreiben und Farbmaske, jede andere Methode ist leer.
+  function stSchildGl() {
+    const z = { blend: false, depth: true, farbe: true, tex: 0, draws: 0, rufe: [] };
+    const basis = {
+      z,
+      drawingBufferWidth: 960, drawingBufferHeight: 540,
+      BLEND: 'BLEND',
+      enable(k) { if (k === 'BLEND') z.blend = true; },
+      disable(k) { if (k === 'BLEND') z.blend = false; },
+      depthMask(b) { z.depth = !!b; },
+      colorMask(r, g, b, a) { z.farbe = !!(r && g && b && a); },
+      createTexture() { z.tex++; return { nr: z.tex }; },
+      drawArrays() { z.draws++; },
+      getShaderParameter() { return true; },
+      getProgramParameter() { return true; },
+      getAttribLocation() { return 0; },
+    };
+    return new Proxy(basis, { get(t, k) { if (k in t) return t[k]; return (...a) => { z.rufe.push(String(k)); return {}; }; } });
+  }
+  function stSchildAufraeumen(gl) {
+    [...imSchilder.keys()].forEach((k) => { if (imSchilder.get(k).gl === gl) imSchilder.delete(k); });
+    if (imSchildP && imSchildP.gl === gl) imSchildP = null;
+  }
+  // Ein stehender Mitspieler bei Runde v (konstante Proben ueber den ganzen Test).
+  function stSchildGeist(id, name, v, tS) {
+    const g = imGeistNeu(id);
+    g.name = name;
+    imGeistProbe(g, tS - 60000, v, 0, 1);
+    imGeistProbe(g, tS + 600000, v, 0, 1);
+    return g;
+  }
+  stAdd('Mehrspieler v1.8.136: Mitspieler-Autos undurchsichtig (ein Durchgang, Tiefe schreiben, kein Blending), Schatten wie NPCs, nie in VF.npcs, keine Kollision; eigener Geist unveraendert', () => {
+    const f = [], mass = [];
+    const m = stMgMerken();
+    const gl = stSchildGl();
+    const echtZ = vfModellZeichnen, echtS = vfModellSchatten;
+    const modellMerk = imModelle.v5r;
+    const malMerk = { w: VF.malW, h: VF.malH };
+    const autos = [], schatten = [];
+    try {
+      stMgKreis(0, 0);
+      VF.tprog = VF.tprog || {};
+      const M = { d: { hoehe: 1.2 }, meta: {} };
+      imModelle.v5r = { gl, M };
+      vfModellZeichnen = (g2, pv, b, MM, T, x, y, h, fe, lw, rd, rm, licht, bremst, fs, nick, auge, lack) => {
+        autos.push({ geistA: vfGeistA, tiefe: gl.z.depth, blend: gl.z.blend, farbe: gl.z.farbe, M: MM, licht, fs, lack, livree: MM.livreeFest });
+      };
+      vfModellSchatten = (g2, SP, MM, x, y, h) => { schatten.push({ M: MM, x, y }); };
+      const tS = imServerJetzt();
+      const g = stSchildGeist('x', 'Anna', 0.25, tS);
+      g.livree = 'drache'; g.lack = '#123456';
+      VF.malW = 960; VF.malH = 540;
+      const auge = [0, 30, 120], ziel = [0, 2, 0];
+      const pv = vfMal(vfPerspektive(54 * Math.PI / 180, 960 / 540, 0.5, 4000), vfBlick(auge, ziel, VF_OBEN));
+      imGeisterZeichnen(gl, pv, null, auge, { x: g }, tS, { zuletzt: 0 });
+      if (autos.length !== 1) f.push(autos.length + ' Durchgaenge statt 1');
+      const a = autos[0];
+      if (a) {
+        if (a.geistA !== 0) f.push('vfGeistA ' + a.geistA);
+        if (!a.tiefe) f.push('schreibt keine Tiefe');
+        if (a.blend) f.push('mit Blending');
+        if (!a.farbe) f.push('Farbmaske aus');
+        if (a.M !== M || a.livree !== 'drache' || a.lack !== '#123456') f.push('Modell/Lackierung/Lack');
+        if (!a.licht || a.fs !== VF_NPC_NEIGUNG) f.push('nicht wie ein NPC (Licht/Neigung)');
+        mass.push('Alpha 1 (vfGeistA ' + a.geistA + '), Tiefe ' + a.tiefe + ', Blending ' + a.blend);
+      }
+      if (M.livreeFest !== undefined) f.push('livreeFest bleibt haengen');
+      if (gl.z.blend || !gl.z.depth) f.push('Zustand danach: Blending ' + gl.z.blend + ', Tiefe ' + gl.z.depth);
+      if (gl.z.draws !== 1) f.push(gl.z.draws + ' Schilder statt 1');
+      const zs = imGeisterZeichnen.toString();
+      if (/vfGeistA|colorMask|IM_GEIST_ALPHA/.test(zs)) f.push('Durchsichtig-Weg noch da');
+      if (typeof IM_GEIST_ALPHA !== 'undefined') f.push('IM_GEIST_ALPHA noch da');
+      // Schattenkarte: beide Quellen, Haken in vfSchattenPass.
+      Object.assign(im, { an: true, rennen: { nr: 1 }, geister: { x: g } });
+      Object.assign(mp, { an: true, offset: 0 });
+      mg.geister = { y: stSchildGeist('y', 'Bert', 0.5, mgHostJetzt()) };
+      imGeisterSchatten(gl, {});
+      mgGeisterSchatten(gl, {});
+      if (schatten.length !== 2 || schatten.some((s) => s.M !== M)) f.push(schatten.length + ' Schatten statt 2');
+      const sp = vfSchattenPass.toString();
+      if (sp.indexOf('imGeisterSchatten(gl, SP)') < 0 || sp.indexOf('mgGeisterSchatten(gl, SP)') < 0) f.push('Haken in vfSchattenPass');
+      // Kein NPC, keine Kollision, keine Wertung.
+      const alle = [g, mg.geister.y];
+      if ((VF.npcs || []).some((x) => alle.indexOf(x) >= 0)) f.push('Mitspieler in VF.npcs');
+      if (alle.some((x) => x.kollision || x.npc)) f.push('Kollision an');
+      if (typeof vfVerkehr === 'function' && /geister|mgGeist|imGeist/.test(vfVerkehr.toString())) f.push('Verkehr kennt Mitspieler');
+      // Der eigene Bestzeit-Geist bleibt durchscheinend.
+      if (VF_GEIST_ALPHA !== 0.42 || vfGeistMalen.toString().indexOf('vfGeistA = VF_GEIST_ALPHA') < 0) f.push('eigener Geist veraendert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      vfModellZeichnen = echtZ; vfModellSchatten = echtS;
+      if (modellMerk) imModelle.v5r = modellMerk; else delete imModelle.v5r;
+      VF.malW = malMerk.w; VF.malH = malMerk.h;
+      stSchildAufraeumen(gl);
+      stMgZurueck(m);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') + '; 2 Schatten, nicht in VF.npcs' };
+  });
+
+  stAdd('Mehrspieler v1.8.136: Namensschild (eine Textur je Name, im naechsten Bild dieselbe, neu bei Umbenennung; Name aufgeraeumt, max 16, Internet und WLAN)', () => {
+    const f = [], mass = [];
+    const gl = stSchildGl();
+    const echtR = imSchildRastern;
+    const m = stMgMerken(), mi = stImMerken();
+    const malMerk = { w: VF.malW, h: VF.malH };
+    let raster = 0;
+    try {
+      imSchildRastern = (g2, n) => { raster++; return echtR(g2, n); };
+      const g = imGeistNeu('x'); g.name = 'Anna';
+      const e1 = imSchildTextur(gl, g), e2 = imSchildTextur(gl, g);
+      if (!e1 || e1 !== e2 || e1.tex !== e2.tex || raster !== 1 || gl.z.tex !== 1) f.push('nicht gemerkt (Raster ' + raster + ', Texturen ' + gl.z.tex + ')');
+      if (!(e1 && e1.asp > 1)) f.push('Seitenverhaeltnis ' + (e1 && e1.asp));
+      // Zwei Bilder ueber den ganzen Weg (imSchildMalen): keine neue Textur, kein neues Rastern.
+      stMgKreis(0, 0);
+      VF.malW = 960; VF.malH = 540;
+      g.o = { x: 0, y: 0, h: 0, s: 0 }; g.M = null;
+      const auge = [0, 20, 60];
+      const pv = vfMal(vfPerspektive(54 * Math.PI / 180, 960 / 540, 0.5, 4000), vfBlick(auge, [0, 5, 0], VF_OBEN));
+      imSchildMalen(gl, pv, auge, g); imSchildMalen(gl, pv, auge, g);
+      if (gl.z.draws !== 2 || raster !== 1 || gl.z.tex !== 1) f.push('je Bild neu (Schilder ' + gl.z.draws + ', Raster ' + raster + ')');
+      const g2 = imGeistNeu('y'); g2.name = 'Anna';
+      if (imSchildTextur(gl, g2) !== e1 || raster !== 1) f.push('gleicher Name nicht geteilt');
+      g.name = 'Bert';
+      const e3 = imSchildTextur(gl, g);
+      if (!e3 || e3 === e1 || e3.tex === e1.tex || raster !== 2 || e3.name !== 'Bert') f.push('Umbenennung ohne neue Textur');
+      if (imSchildTextur(gl, g) !== e3 || raster !== 2) f.push('nach Umbenennung nicht gemerkt');
+      g.name = '';
+      if (imSchildTextur(gl, g) !== null) f.push('leerer Name mit Schild');
+      // Obergrenze: alte Namen fallen raus (Textur geloescht).
+      for (let i = 0; i < IM_SCHILD.max + 3; i++) { g.name = 'N' + i; imSchildTextur(gl, g); }
+      const eigene = [...imSchilder.values()].filter((e) => e.gl === gl).length;
+      if (eigene > IM_SCHILD.max) f.push(eigene + ' Schilder gemerkt');
+      if (gl.z.rufe.indexOf('deleteTexture') < 0) f.push('alte Textur nicht geloescht');
+      mass.push('1 Rastern fuer 2 Bilder und 2 Fahrer gleichen Namens, neu bei Umbenennung, hoechstens ' + IM_SCHILD.max);
+      // Name aufraeumen.
+      const faelle = [['A\u0000B\u202eC\u200b', 'A BC'], ['  Lukas  R  ', 'Lukas R'], ['ABCDEFGHIJKLMNOPQRST', 'ABCDEFGHIJKLMNOP'], [null, ''], ['\ud83c\udfce'.repeat(20), '\ud83c\udfce'.repeat(16)], ['Zo\u00eb\n', 'Zo\u00eb']];
+      faelle.forEach(([ein, soll]) => { const ist = imSchildName(ein); if (ist !== soll) f.push('Name ' + JSON.stringify(ein) + ' -> ' + JSON.stringify(ist)); });
+      // Beide Quellen setzen den aufgeraeumten Namen.
+      const c = imStrecke().c, t0 = Date.now();
+      Object.assign(mp, { an: true, id: 'ich', offset: 0 });
+      mgZuruecksetzen();
+      mgAufnehmen({ fahrer: [{ id: 'b', name: 'Wlan\u0007Fahrer mit langem Namen', posAlter: 0.2, pos: [{ i: 1, f: 0.5, c: '#f00', k: 'X', g: 0, w: { m: 'v', c, a: 'v5r', p: [[t0 - 300, 0.2, 0]] } }] }] });
+      const nb = mg.geister.b && mg.geister.b.name;
+      if (nb !== 'Wlan Fahrer mit') f.push('WLAN-Name ' + JSON.stringify(nb));
+      Object.assign(im, { an: true, pid: 'a', rennen: { nr: 7 }, geister: {} });
+      const jetzt = imServerJetzt();
+      imGeisterAktualisieren({ spieler: [{ pid: 'b', name: '\u202eNet\tSpieler ueber sechzehn', info: { m: 'v', a: 'v5r', c }, s: { r: '7', pt: 'v', p: [[jetzt - 900, 0.2, 1]] } }] });
+      const ni = im.geister.b && im.geister.b.name;
+      if (ni !== 'Net Spieler uebe') f.push('Internet-Name ' + JSON.stringify(ni));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      imSchildRastern = echtR;
+      VF.malW = malMerk.w; VF.malH = malMerk.h;
+      stSchildAufraeumen(gl);
+      stMgZurueck(m);
+      stImZurueck(mi);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Mehrspieler v1.8.136: Namensschild nur nah genug und vor der Kamera, Groesse begrenzt, ueber dem Auto', () => {
+    const f = [], mass = [];
+    try {
+      const L = VF_AUTO.L, dpr = 2, W = 960, H = 540;
+      const auge = [0, 10, 0];
+      const pv = vfMal(vfPerspektive(54 * Math.PI / 180, W / H, 0.5, 4000), vfBlick(auge, [0, 10, -100], VF_OBEN));
+      const lage = (x, y, z) => Object.assign({}, imSchildLage(pv, x, y, z, IM_SCHILD.weltH * VF_AUTO.H, W, H, dpr, Math.hypot(x - auge[0], y - auge[1], z - auge[2]), {}));
+      const vorn = lage(0, 10, -5 * L);
+      if (!vorn.an || Math.abs(vorn.x) > 0.01 || Math.abs(vorn.y) > 0.01 || !(vorn.alf > 0.5)) f.push('vorn ' + JSON.stringify(vorn));
+      const px = (o) => o.h * H;
+      if (vorn.an && (px(vorn) < IM_SCHILD.minPx * dpr - 0.01 || px(vorn) > IM_SCHILD.maxPx * dpr + 0.01)) f.push('Groesse ' + px(vorn));
+      if (lage(0, 10, 5 * L).an) f.push('hinter der Kamera sichtbar');
+      if (lage(0, 10, -(IM_SCHILD.ausL + 1) * L).an) f.push('sehr weit sichtbar');
+      const mitte = lage(0, 10, -((IM_SCHILD.fernL + IM_SCHILD.ausL) / 2) * L);
+      if (!mitte.an || !(mitte.alf < vorn.alf * 0.75)) f.push('kein Ausblenden ' + JSON.stringify(mitte));
+      const nah = lage(0, 10, -0.5 * L), weit = lage(0, 10, -IM_SCHILD.fernL * L);
+      if (!nah.an || Math.abs(px(nah) - IM_SCHILD.maxPx * dpr) > 0.01) f.push('nah nicht auf max ' + (nah.an && px(nah)));
+      if (!weit.an || Math.abs(px(weit) - IM_SCHILD.minPx * dpr) > 0.01) f.push('weit nicht auf min ' + (weit.an && px(weit)));
+      if (lage(400, 10, -5 * L).an) f.push('weit neben dem Bild sichtbar');
+      mass.push('vorn ' + px(vorn).toFixed(1) + ' px (dpr 2), nah ' + px(nah).toFixed(1) + ', weit ' + px(weit).toFixed(1) + ', Mitte alpha ' + (mitte.alf || 0).toFixed(2));
+      // Unterkante am Ankerpunkt ueber dem Dach; nicht in den Spiegeln.
+      const ms = imSchildMalen.toString();
+      if (ms.indexOf('IM_SCHILD.ueberDach') < 0 || ms.indexOf('L.y + hy') < 0) f.push('Anker');
+      if (/imGeister|mgGeister/.test(vfSpiegelMalen.toString())) f.push('Mitspieler im Spiegel');
+      if (vfAnsichtMalen.toString().indexOf('VF.malW = w') < 0) f.push('Bildausschnitt fehlt (geteiltes Bild)');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
   // through gates 1-5". Die Studie haengt sich mit drei Haken an die virtuelle Fahrt (opts.frei, VF.studieMalen, VF.bildHook);
   // in OmegaSim ist keiner gesetzt, und eine unbekannte freie Strecke faellt auf den alten Weg zurueck.
@@ -150720,6 +151129,40 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (vfBild.toString().indexOf("typeof VF.bildHook === 'function'") < 0) f.push('bildHook fehlt');
     if (vb.indexOf('VF.bildHook = null') < 0 || vb.indexOf('VF.studieMalen = null') < 0) f.push('Haken beim Beenden nicht abgeraeumt');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Haken vorhanden und beim Beenden abgeraeumt' };
+  });
+  // v1.8.136 BESTELLT (ManyLaps): "nicht das streckenteil sondern eine sich drehende felge". ladeAnimationHtml nimmt window.OMEGA_LADE_EBENE
+  // nur, wenn es gesetzt ist (ManyLaps, vor.js); OmegaSim zeigt weiter das drehende Streckenteil.
+  stAdd('ManyLaps v1.8.136: Lade-Felge nur mit OMEGA_LADE_EBENE (OmegaSim zeigt das Streckenteil)', () => {
+    const f = [], hat = 'OMEGA_LADE_EBENE' in window, alt = window.OMEGA_LADE_EBENE;
+    try {
+      delete window.OMEGA_LADE_EBENE;
+      const a = ladeAnimationHtml('');
+      if (a.indexOf('lade-a') < 0 || a.indexOf('ml-testfelge') >= 0) f.push('OmegaSim: ' + a.slice(0, 80));
+      window.OMEGA_LADE_EBENE = '<svg class="ml-testfelge"></svg>';
+      const b = ladeAnimationHtml('');
+      if (b.indexOf('ml-testfelge') < 0 || b.indexOf('lade-a') < 0 || b.indexOf('lade-teil') >= 0) f.push('ManyLaps: ' + b.slice(0, 80));
+    } finally { if (hat) window.OMEGA_LADE_EBENE = alt; else delete window.OMEGA_LADE_EBENE; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'OmegaSim Streckenteil, ManyLaps Felge' };
+  });
+  // v1.8.136 BESTELLT (ManyLaps): "Make all of manylaps only available in english". Der Sprachhaken (setLang, sprachStart) wirkt
+  // nur mit window.OMEGA_EDITION === 'manylaps'; in OmegaSim bleiben alle drei Sprachen waehlbar und gespeichert.
+  stAdd('ManyLaps v1.8.136: nur Englisch nur in der Ausgabe (sprachStart, setLang), OmegaSim wechselt frei', () => {
+    const f = [], vor = lang, ed = window.OMEGA_EDITION, hatEd = 'OMEGA_EDITION' in window;
+    try {
+      if (sprachStart('de') !== 'de' || sprachStart('es') !== 'es' || sprachStart(null) !== 'en') f.push('OmegaSim: sprachStart');
+      setLang('es', true);
+      if (lang !== 'es') f.push('OmegaSim: setLang es wirkt nicht');
+      window.OMEGA_EDITION = 'manylaps';
+      if (sprachStart('de') !== 'en' || sprachStart('es') !== 'en' || sprachStart(null) !== 'en') f.push('ManyLaps: sprachStart');
+      setLang('de', true);
+      if (lang !== 'es') f.push('ManyLaps: setLang de wurde nicht abgelehnt (' + lang + ')');
+      setLang('en', true);
+      if (lang !== 'en') f.push('ManyLaps: setLang en wirkt nicht');
+    } finally {
+      if (hatEd) window.OMEGA_EDITION = ed; else delete window.OMEGA_EDITION;
+      setLang(vor, true);
+    }
+    return { ok: !f.length && lang === vor, mass: f.length ? f.join(' | ') : 'ManyLaps nur Englisch, OmegaSim unveraendert' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
@@ -151523,7 +151966,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function mpPositionen() {
     let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
       .filter((m) => m && m.index !== null && m.index !== undefined);
-    // v1.8.130: die eigene Probe fuer die durchsichtigen Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
+    // v1.8.130: die eigene Probe fuer die Mitspieler-Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
     // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
     // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.
     if (typeof mgPunktMitProbe === 'function') marken = mgPunktMitProbe(marken);
@@ -151562,7 +152005,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   function mpPosTakt() {
-    // v1.8.130: mit eigener Probe fuer die durchsichtigen Autos eigener Takt (virtuell 250 ms, echt 500 ms); ohne sie
+    // v1.8.130: mit eigener Probe fuer die Mitspieler-Autos eigener Takt (virtuell 250 ms, echt 500 ms); ohne sie
     // wie bisher nur mit Zuschauer und MP_POS_MS.
     const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
     const soll = mp.an && (mp.zuschauer > 0 || geist);
@@ -151931,7 +152374,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       mpSay(t('kein Kontakt zum Host') + ': ' + e.message, true);
     } finally { mp.holt = false; }
   }
-  // v1.8.130: den Abruftakt anpassen (schnell nur mit durchsichtigen Autos, sonst MP_POLL_MS). Legt nie selbst einen
+  // v1.8.130: den Abruftakt anpassen (schnell nur mit Mitspieler-Autos, sonst MP_POLL_MS). Legt nie selbst einen
   // Takt an, nur mpJoin; so bleibt nach einem Selbsttest mit mp.an kein Zeitgeber zurueck.
   function mpPollTakt() {
     if (!mp.an || mp.timer === null) return;
@@ -152077,7 +152520,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     // Stuetzpunkte je Auto: Ort (Kachel + Anteil) zu dem Zeitpunkt, an dem er gemeldet wurde.
     const gesehen = new Set();
-    // v1.8.130: ein Punkt mit Probe (w, durchsichtige Autos, 97d-wlan-geister.js) von einer ANDEREN Strecke als der
+    // v1.8.130: ein Punkt mit Probe (w, Mitspieler-Autos, 97d-wlan-geister.js) von einer ANDEREN Strecke als der
     // gezeigten bleibt weg (virtuelle Fahrt auf einer anderen Strecke: Teil und Anteil passen nicht auf diese Karte).
     const gezeigt = String(code).slice(0, 160);
     (d.fahrer || []).forEach((f) => {
@@ -152638,8 +153081,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // ueber das Internet dauert ein Aufruf 0,5 bis 2 s) in die eigene Uhr um und laesst seine eigene Ampel laufen.
   // Im Rennen jede Sekunde ein Aufruf (eigener Stand rein, Raum raus), in der Lobby alle 3 s.
   // Gelb: das Feld `gelb` wie im WLAN (autoGelbMpFeld), dazu Gelb von Hand; auf echten Bahnen folgt die eigene Bahn ueber
-  // denselben Weg wie im WLAN (autoGelb.fremd, 74b-autogelb.js). Virtuell: Geisterautos ohne Kollision (imGeisterMalen,
-  // aus vfModellMalen in 60d gerufen), nicht in VF.npcs, also kein NPC, keine Physik, keine Wertung.
+  // denselben Weg wie im WLAN (autoGelb.fremd, 74b-autogelb.js). Virtuell: die Autos der anderen mit Namensschild, ohne Kollision (v1.8.136; imGeisterMalen,
+  // aus vfSzeneMalen in 60d gerufen), nicht in VF.npcs, also kein NPC, keine Physik, keine Wertung.
   const IM_RAUM_STORE = 'omegasim-im-raum';
   const IM_JA_STORE = 'omegasim-im-zustimmung';
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -152647,7 +153090,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
   const IM_PROBE_MS = 333;           // Positionsprobe im Rennen (bis zu 3 gehen je Aufruf mit)
-  const IM_GEIST_ALPHA = 0.5;
   const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Anzeige (Bildtakt)
   const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
@@ -153200,7 +153642,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const g = im.geister[p.pid] || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
       g.echt = s.pt === 'r';
-      g.name = p.name;
+      g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       let neu = false;
@@ -153239,35 +153681,212 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   // v1.8.130: der gemeinsame Teil fuer beide Quellen (Internet: im.geister mit Server-Uhr; WLAN: mg.geister mit Host-Uhr,
   // 97d-wlan-geister.js). uhr merkt je Quelle das letzte Bild (Bildschritt fuer Verzug und Glaetten).
-  function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr) {
+  // v1.8.136 BESTELLT: "When driving virtually, the other players appear as see-through cars that you can't collide with.
+  // They are not NPCs and don't count in your results. --> they should appear as solid cars with a transparent nametag above
+  // them." Die Mitspieler sind jetzt UNDURCHSICHTIG wie ein NPC (ein Durchgang, Tiefe schreiben, Licht, Bodenschatten bzw.
+  // Schattenkarte ueber imGeisterSchatten), weiter ohne Kollision, nicht in VF.npcs, keine Physik, keine Wertung. Darueber
+  // ein Namensschild (imSchildMalen). vfGeistA bleibt fuer den eigenen Bestzeit-Geist (vfGeistMalen) unveraendert.
+  // Ein Bildschritt aller Geister einer Quelle: Anzeige nachfuehren, Lage (g.o), Modell (g.M), Raddrehung. Wird aus der
+  // Schattenkarte UND aus dem Zeichnen gerufen; der zweite Aufruf im selben Bild hat dt fast 0 (gleiche Lage).
+  function imGeisterLagen(gl, geister, tS, uhr) {
     const pids = Object.keys(geister || {});
-    if (!pids.length) return;
+    if (!pids.length) return pids;
     const jetzt = performance.now(), dt = uhr.zuletzt ? (jetzt - uhr.zuletzt) / 1000 : 0;
     uhr.zuletzt = jetzt;
     for (const pid of pids) {
       const g = geister[pid];
       const anz = imGeistSchritt(g, tS, dt);
       const o = imGeistLage(g, anz);
+      g.o = o;
+      g.M = o ? imModell(gl, g.auto) : null;
       if (!o) continue;
-      const M = imModell(gl, g.auto);
-      if (!M) continue;
       g.raddreh = ((g.raddreh || 0) + Math.abs(o.s - (g.sAlt === undefined ? o.s : g.sAlt)) / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
       g.sAlt = o.s;
-      M.livreeFest = g.livree;
-      const malen = () => vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
-        false, false, 1, 0, auge, g.lack || undefined);
-      vfGeistA = IM_GEIST_ALPHA;
-      try {
-        // Wie der eigene Geist (vfGeistMalen): erst nur Tiefe, dann Farbe mit Tiefe <= gleich. In Performance ein Durchgang.
-        if (VF.grafik) { gl.colorMask(false, false, false, false); malen(); gl.colorMask(true, true, true, true); }
-        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.depthMask(false); gl.depthFunc(gl.LEQUAL);
-        malen();
-      } finally {
-        vfGeistA = 0; delete M.livreeFest;
-        gl.colorMask(true, true, true, true); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
-      }
     }
+    return pids;
+  }
+  function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr) {
+    const pids = imGeisterLagen(gl, geister, tS, uhr);
+    if (!pids.length) return;
+    for (const pid of pids) {
+      const g = geister[pid], o = g.o, M = g.M;
+      if (!o || !M) continue;
+      M.livreeFest = g.livree;
+      try {
+        // Wie ein NPC: Licht an (Nacht), keine Bremsleuchte (unbekannt), Neigung wie die NPCs.
+        vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
+          true, false, VF_NPC_NEIGUNG, 0, auge, g.lack || undefined);
+      } finally { delete M.livreeFest; }
+    }
+    // Schilder nach allen Autos (durchscheinend, schreiben keine Tiefe).
+    for (const pid of pids) imSchildMalen(gl, pv, auge, geister[pid]);
+  }
+  // Schattenkarte (aus vfSchattenPass, 60d-virtuell.js): die Mitspieler werfen Schatten wie die NPCs.
+  function imGeisterSchattenQuelle(gl, SP, geister, tS, uhr) {
+    const pids = imGeisterLagen(gl, geister, tS, uhr);
+    for (const pid of pids) {
+      const g = geister[pid];
+      if (!g.o || !g.M) continue;
+      vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
+    }
+  }
+  function imGeisterSchatten(gl, SP) {
+    if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
+    imGeisterSchattenQuelle(gl, SP, im.geister, imServerJetzt(), imMalUhr);
+  }
+
+  // ---- Namensschild ueber jedem Mitspieler (v1.8.136) ---------------------------------------------------------------
+  // Weisser Name auf dunkler, abgerundeter, durchscheinender Platte, immer zur Kamera gedreht (Rechteck im Bildraum um den
+  // projizierten Punkt ueber dem Dach), Groesse mit der Entfernung, aber auf IM_SCHILD.minPx..maxPx (CSS-Pixel) begrenzt;
+  // weit weg ausgeblendet (ab fernL Wagenlaengen weich, ab ausL weg), hinter der Kamera nie. Tiefe des Ankerpunkts, also
+  // von Gebaeuden davor verdeckt. Leicht fuers Handy: je Name EINE kleine Canvas-Textur, gemerkt (imSchilder), nur bei
+  // einem neuen Namen neu gerastert; je Bild keine Canvas-Arbeit und keine neuen Objekte (feste Puffer imSchildOrt).
+  // Nicht in den Rueckspiegeln (vfSpiegelMalen zeichnet die Mitspieler gar nicht).
+  const IM_SCHILD = { minPx: 13, maxPx: 28, weltH: 0.7, ueberDach: 0.45, fernL: 28, ausL: 40, alpha: 0.92, platteH: 48, schrift: 26, max: 12 };
+  // Name fuer das Schild und die Anzeige: ohne Steuer- und Richtungszeichen, hoechstens 16 Zeichen (Codepunkte).
+  function imSchildName(n) {
+    const s = String(n === undefined || n === null ? '' : n).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+      .replace(/[\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    return Array.from(s).slice(0, 16).join('').trim();
+  }
+  // Wo das Schild steht (rein, fuer den Selbsttest): pv = Projektion mal Blick, (ax, ay, az) Ankerpunkt ueber dem Dach,
+  // weltH Hoehe des Schilds in Welteinheiten, W/H Bildausschnitt in Pixeln, dpr Pixel je CSS-Pixel, entf Abstand Auge-Anker.
+  // Fuellt out = { an, x, y, z, h (NDC, halbe Hoehe), alf } und gibt es zurueck.
+  const imSchildOrt = { an: false, x: 0, y: 0, z: 0, h: 0, alf: 0 };
+  function imSchildLage(pv, ax, ay, az, weltH, W, H, dpr, entf, out) {
+    out = out || imSchildOrt;
+    out.an = false;
+    const L = VF_AUTO.L;
+    if (!(entf < IM_SCHILD.ausL * L) || !(W > 0) || !(H > 0)) return out;
+    const cw = pv[3] * ax + pv[7] * ay + pv[11] * az + pv[15];
+    if (!(cw > 0.05)) return out;   // hinter der Kamera (oder darin)
+    const cx = pv[0] * ax + pv[4] * ay + pv[8] * az + pv[12];
+    const cy = pv[1] * ax + pv[5] * ay + pv[9] * az + pv[13];
+    const cz = pv[2] * ax + pv[6] * ay + pv[10] * az + pv[14];
+    const ay2 = ay + weltH;
+    const cw2 = pv[3] * ax + pv[7] * ay2 + pv[11] * az + pv[15];
+    const cy2 = pv[1] * ax + pv[5] * ay2 + pv[9] * az + pv[13];
+    const x = cx / cw, y = cy / cw, z = cz / cw;
+    if (z > 1 || z < -1 || Math.abs(x) > 1.3 || Math.abs(y) > 1.3) return out;
+    let px = cw2 > 0.05 ? Math.abs(cy2 / cw2 - y) * H / 2 : IM_SCHILD.maxPx * dpr;
+    px = Math.max(IM_SCHILD.minPx * dpr, Math.min(IM_SCHILD.maxPx * dpr, px));
+    out.an = true; out.x = x; out.y = y; out.z = z;
+    out.h = px / H;                          // halbe Hoehe in NDC (Hoehe px = 2 * h * H / 2)
+    const fern = IM_SCHILD.fernL * L, aus = IM_SCHILD.ausL * L;
+    out.alf = IM_SCHILD.alpha * Math.max(0, Math.min(1, (aus - entf) / (aus - fern)));
+    if (out.alf <= 0.01) out.an = false;
+    return out;
+  }
+  // Textur je Name (gemerkt; hoechstens IM_SCHILD.max, die am laengsten unbenutzte faellt raus). Gibt den Eintrag
+  // { name, gl, tex, asp } zurueck oder null (kein Name). g.schild zeigt auf den zuletzt benutzten Eintrag.
+  const imSchilder = new Map();
+  let imSchildCanvas = null, imSchildUhr = 0;
+  function imSchildTextur(gl, g) {
+    const name = g.name || '';
+    if (!name) return null;
+    let e = g.schild;
+    if (!e || e.name !== name || e.gl !== gl || !imSchilder.has(name) || imSchilder.get(name) !== e) {
+      e = imSchilder.get(name);
+      if (e && e.gl !== gl) { imSchilder.delete(name); e = null; }
+      if (!e) {
+        e = imSchildRastern(gl, name);
+        imSchilder.set(name, e);
+        while (imSchilder.size > IM_SCHILD.max) {
+          let altK = null, altT = Infinity;
+          imSchilder.forEach((v, k) => { if (v !== e && v.t < altT) { altT = v.t; altK = k; } });
+          if (altK === null) break;
+          const weg = imSchilder.get(altK);
+          imSchilder.delete(altK);
+          try { if (weg.gl && weg.tex) weg.gl.deleteTexture(weg.tex); } catch (x) { /* Kontext weg */ }
+        }
+      }
+      g.schild = e;
+    }
+    e.t = ++imSchildUhr;
+    return e;
+  }
+  function imSchildRastern(gl, name) {
+    const c = imSchildCanvas || (imSchildCanvas = document.createElement('canvas'));
+    const H = IM_SCHILD.platteH, fs = IM_SCHILD.schrift;
+    const font = '600 ' + fs + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    let ctx = c.getContext('2d');
+    ctx.font = font;
+    const tw = Math.ceil(ctx.measureText(name).width);
+    const W = Math.min(512, Math.max(H, tw + Math.round(H * 0.7)));
+    c.width = W; c.height = H;               // setzt den Zustand zurueck
+    ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const r = H * 0.3, i = 2;
+    ctx.beginPath();
+    ctx.moveTo(i + r, i); ctx.lineTo(W - i - r, i); ctx.quadraticCurveTo(W - i, i, W - i, i + r);
+    ctx.lineTo(W - i, H - i - r); ctx.quadraticCurveTo(W - i, H - i, W - i - r, H - i);
+    ctx.lineTo(i + r, H - i); ctx.quadraticCurveTo(i, H - i, i, H - i - r);
+    ctx.lineTo(i, i + r); ctx.quadraticCurveTo(i, i, i + r, i); ctx.closePath();
+    ctx.fillStyle = 'rgba(12, 14, 20, 0.62)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(name, W / 2, H / 2 + 1, W - H * 0.5);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return { name, gl, tex, asp: W / H, t: 0 };
+  }
+  // Kleines eigenes Programm: ein Rechteck im Bildraum (Mitte, halbe Breite/Hoehe in NDC) auf fester Tiefe.
+  let imSchildP = null;
+  function imSchildProgramm(gl) {
+    if (imSchildP && imSchildP.gl === gl && !imSchildP.kaputt) return imSchildP;
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec2 a; uniform vec4 r; uniform float z; varying vec2 uv;'
+      + 'void main(){ uv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5); gl_Position = vec4(r.xy + a * r.zw, z, 1.0); }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; varying vec2 uv; uniform sampler2D tx; uniform float alf;'
+      + 'void main(){ vec4 c = texture2D(tx, uv); gl_FragColor = vec4(c.rgb, c.a * alf); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    imSchildP = { gl, p, b, a: gl.getAttribLocation(p, 'a'), r: gl.getUniformLocation(p, 'r'), z: gl.getUniformLocation(p, 'z'),
+      tx: gl.getUniformLocation(p, 'tx'), alf: gl.getUniformLocation(p, 'alf') };
+    return imSchildP;
+  }
+  function imSchildMalen(gl, pv, auge, g) {
+    if (!g || !g.o || !g.name || !auge || (imSchildP && imSchildP.gl === gl && imSchildP.kaputt)) return;
+    const o = g.o, s = VF_EINHEITEN_JE_M;
+    const dach = g.M && g.M.d && g.M.d.hoehe > 0 ? g.M.d.hoehe * s : VF_AUTO.H;
+    const boden = VF.hoehe ? vfHz(o.x, o.y, o.h).z : 0;
+    const ay = boden + dach + IM_SCHILD.ueberDach * VF_AUTO.H;
+    const entf = Math.hypot(auge[0] - o.x, auge[1] - ay, auge[2] - o.y);
+    const W = VF.malW || gl.drawingBufferWidth, H = VF.malH || gl.drawingBufferHeight;
+    const dpr = VF.cv && VF.cv.clientWidth ? VF.cv.width / VF.cv.clientWidth : 1;
+    const L = imSchildLage(pv, o.x, ay, o.y, IM_SCHILD.weltH * VF_AUTO.H, W, H, dpr, entf, imSchildOrt);
+    if (!L.an) return;
+    let P, e;
+    try { P = imSchildProgramm(gl); e = imSchildTextur(gl, g); }
+    catch (x) { imSchildP = { gl, kaputt: true }; return; }   // ohne Schilder weiterfahren (je Kontext)
+    if (!e) return;
+    const hy = L.h, hx = hy * e.asp * H / W;
+    gl.useProgram(P.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, P.b);
+    gl.enableVertexAttribArray(P.a);
+    gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, e.tex);
+    gl.uniform1i(P.tx, 0);
+    gl.uniform4f(P.r, L.x, L.y + hy, hx, hy);   // Unterkante am Ankerpunkt
+    gl.uniform1f(P.z, L.z);
+    gl.uniform1f(P.alf, L.alf);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    try { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    finally { gl.depthMask(true); gl.disable(gl.BLEND); gl.disableVertexAttribArray(P.a); }
   }
 
   // ---- Rennen-Taste im Raum ---------------------------------------------------------------------------------------
@@ -153382,13 +154001,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }, 4000);
     imZeichnen();
   })();
-  // ============================== WLAN-MEHRSPIELER: DURCHSICHTIGE AUTOS IN DER VIRTUELLEN FAHRT (v1.8.130, WIP) =========
+  // ============================== WLAN-MEHRSPIELER: DIE AUTOS DER ANDEREN IN DER VIRTUELLEN FAHRT (v1.8.130, WIP) =========
+  // v1.8.136: undurchsichtig wie ein NPC und mit Namensschild (imGeisterZeichnen, imSchildMalen in 97c-internet.js).
   //
   // BESTELLT (2026-12-08): "Multiplayer for virtual driving (where you see each other's cars with the correct livery)
   // should also work - just in case this isn't on your list."
   //
   // Wie im Internet Multiplayer (97c-internet.js): wer virtuell faehrt, sieht die anderen auf GENAU derselben Strecke
-  // (Streckencode) als durchsichtige Autos mit ihrem Modell, Lack und ihrer Lackierung; ohne Kollision, nicht in VF.npcs,
+  // (Streckencode) als Autos mit ihrem Modell, Lack und ihrer Lackierung; ohne Kollision, nicht in VF.npcs,
   // keine Physik, keine Wertung. Echte Fahrer auf derselben Strecke wie dort: ueber Teil + Anteil, Periode = Teilezahl,
   // Modell v5r. Proben, Verzug, Lage und Zeichnen sind DIESELBEN Funktionen (imGeistNeu, imGeistProbe, imGeistLag,
   // imGeistSchritt, imGeistLage, imGeistInfoSetzen, imGeisterZeichnen); hier steht nur die Quelle.
@@ -153523,7 +154143,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const g = mg.geister[f.id] || (mg.geister[f.id] = imGeistNeu(f.id));
       da[f.id] = true;
       g.echt = w.m === 'r';
-      g.name = String(f.name || '');
+      g.name = imSchildName(f.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, { m: g.echt ? 'r' : 'v', a: w.a, l: w.l, lv: w.lv });
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       let neu = false;
@@ -153540,6 +154160,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function mgGeisterMalen(gl, pv, blick, auge) {
     if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
     imGeisterZeichnen(gl, pv, blick, auge, mg.geister, mgHostJetzt(), mg.uhr);
+  }
+  // v1.8.136: Schatten in der Schattenkarte (aus vfSchattenPass, 60d-virtuell.js), wie die Internet-Mitspieler.
+  function mgGeisterSchatten(gl, SP) {
+    if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
+    imGeisterSchattenQuelle(gl, SP, mg.geister, mgHostJetzt(), mg.uhr);
   }
   // ============================== VOREINSTELLUNGEN ==============================
   // presetControls() sucht NUR in #tab-options. Die Karte verspricht "nicht die
