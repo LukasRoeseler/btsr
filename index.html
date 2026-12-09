@@ -3479,8 +3479,9 @@
   .gar-a-zeile.is-player .gk-rolle { background: var(--k-blau); color: var(--k-blau-text); }
   .gar-a-zeile.is-zwei .gk-rolle { background: #ffb02e; color: #1a1100; }
   .gar-a-zeile.is-ghost .gk-rolle { background: #6b5bd6; color: #fff; }
+  .gar-a-zeile.is-online .gk-rolle { background: #0284c7; color: #fff; }
   .gar-a-zeile.is-safety .gk-rolle { background: #f5c400; color: #1a1500; }
-  .gar-a-zeile.is-ghost .gk-rolle button, .gar-a-zeile.is-player .gk-rolle button { color: inherit; }
+  .gar-a-zeile.is-ghost .gk-rolle button, .gar-a-zeile.is-online .gk-rolle button, .gar-a-zeile.is-player .gk-rolle button { color: inherit; }
   /* v1.1.25: links nur das Etikett, eingestellt wird rechts in der ersten Zeile (gar-a-rolle). */
   .gar-a-zeile .gk-rolle.gk-rolle-nur { grid-template-columns: minmax(0, 1fr); padding: 6px 4px; }
   .gar-a-zeile .gk-rolle.gk-rolle-nur > b { grid-column: 1; }
@@ -3492,8 +3493,9 @@
   .gar-a-rolle.is-player .gk-rolle { background: var(--k-blau); color: var(--k-blau-text); }
   .gar-a-rolle.is-zwei .gk-rolle { background: #ffb02e; color: #1a1100; }
   .gar-a-rolle.is-ghost .gk-rolle { background: #6b5bd6; color: #fff; }
+  .gar-a-rolle.is-online .gk-rolle { background: #0284c7; color: #fff; }
   .gar-a-rolle.is-safety .gk-rolle { background: #f5c400; color: #1a1500; }
-  .gar-a-rolle.is-ghost .gk-rolle button, .gar-a-rolle.is-player .gk-rolle button { color: inherit; }
+  .gar-a-rolle.is-ghost .gk-rolle button, .gar-a-rolle.is-online .gk-rolle button, .gar-a-rolle.is-player .gk-rolle button { color: inherit; }
   .gar-a-aktion > button { width: 100%; text-align: left; }
   /* v1.5.86: die Knoepfe unter den Autos eng im Raster (zwei Spalten), nicht je eine Zeile mit Abstand. */
   .gar-a-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
@@ -5322,6 +5324,10 @@
     color: var(--muted); font-size: 13px; line-height: 1; border-radius: 50%; }
   .car-store-loeschen:hover { color: var(--bad); background: var(--panel-3); }
   .gar-row.is-ghost { border-color: #7a6bd0; }
+  .gar-row.is-online { border-color: #38bdf8; }
+  /* v1.8.166: Zeichen fuer ferne Online-Gegner in Rangliste und Ergebnis (97e-echt-online.js). */
+  .eo-badge { display: inline-flex; align-items: center; vertical-align: -2px; margin-left: 4px; color: #38bdf8; }
+  .eo-badge-mp { color: #34d399; }
   .gar-id { font-size: 11px; color: var(--muted); font-family: monospace; }
   /* Ein Segmentschalter statt drei einzelner Knoepfe: die drei Rollen schliessen sich
      gegenseitig aus, und drei getrennte Knoepfe sagen das nicht. Zusammengeschoben, mit
@@ -7675,6 +7681,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Online-Gegner im echten Fahren (WIP): Fahren im Internet- oder WLAN-Mehrspieler zwei echte Autos auf genau derselben Strecke (gleicher Streckencode), kann eines deiner eigenen Carrera-Autos in der Garage die neue Rolle "Online-Gegner (WIP)" bekommen und dem fernen Mitspieler direkt auf deiner Matte hinterherfahren. Ein geschlossener Temporegler &#252;ber dem normalen NPC-Fahren (mit Kurven- und Haarnadeldeckel, sicherem Profil und Abgangsschutz, nie r&#252;ckw&#228;rts) schlie&#223;t den Abstand zur gegl&#228;tteten Position aus den Proben des Gegners (direkt &#252;ber WebRTC mit rund 20 Hz, &#252;ber das Relais oder per WLAN-Mehrspieler) und h&#228;lt sauber an, wenn die Proben ausbleiben. Ferne Mitspieler auf derselben Strecke erscheinen au&#223;erdem mit Namen, eigenem Online-/WLAN-Zeichen und ihren gemeldeten Rundenzeiten auf Karte, Cockpit-&#220;bersicht, Rangliste, Ergebnis und Info-Screen, ohne Kollision, Strafen oder lokales Gelb f&#252;r dein eigenes Auto. Abschaltbar unter Optionen &gt; Online &gt; "Online-Gegner als Auto zeigen" (Standard an; kein neues Apps Script und kein Host-Update n&#246;tig).</li>
         <li>Internet Multiplayer (WIP) ausgebaut: direkte WebRTC-Sternverbindung zum Host (Datenkanal mit ~20 Hz f&#252;r Position, Lenkung, Bremse und Licht, zuverl&#228;ssiger Kanal f&#252;r Start, Plan, St&#228;nde und Meisterschaft) mit automatischem R&#252;ckfall auf den Server nach 8 s (Anzeige "direkt" oder "&#252;ber Server" je Spieler) und Hostwechsel; Signalisierung &#252;ber den Raumcode (Apps Script neu bereitstellen). Neuer Server-Browser (WIP) f&#252;r offene &#246;ffentliche R&#228;ume (&#246;ffentlich als Vorgabe oder privat nur per Code) mit Strecke, Spielerzahl, Fahrart, Status/Rennfortschritt (Lobby, Runde oder Restzeit, beendet) und Alter, nur aktiv solange ge&#246;ffnet. Im Raum stehen jetzt ein live aktualisierter Raum&#252;berblick (Strecke, Fahrzeugeinstellungen, Renn&#252;berblick) und der Meisterschafts-Start f&#252;r den Host (echt und virtuell, mit &#220;bernahme von Strecke, Preset, Ballast und Tabellenstand f&#252;r alle G&#228;ste). Die Kachel "Internet Multiplayer" steht im Mehrspieler-Men&#252; jetzt an erster Stelle; der Zustimmungstext erkl&#228;rt ehrlich, dass bei direkter Verbindung die anderen Ger&#228;te im Raum technisch die IP-Adresse erfahren (in der App nie angezeigt).</li>
         <li>Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Men&#252; (auch freie Strecken wie T&#246;rnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen G&#228;ste laden automatisch genau diese Strecke (kein falsches &#8222;andere Strecke&#8220; mehr), und das Ger&#228;t des Hosts startet selbst mit in das Rennen. Die Kachel &#8222;Rennen f&#252;r alle starten&#8220; erscheint f&#252;r den Host auch im FAHREN-Men&#252; und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf &#8222;Rennen beendet &#8211; Ergebnis ansehen&#8220; sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung f&#252;r alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie r&#252;ckw&#228;rts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script n&#246;tig).</li>
         <li>Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, h&#246;chstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, f&#228;hrt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).</li>
@@ -14621,6 +14628,10 @@
       <div class="opt-row"><div class="opt-label">Drivatare aus Online-Zeiten <span class="wip-tag">WIP</span>
           <small>An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter &bdquo;KI-Pers&ouml;nlichkeit&ldquo; einen Drivatar fahren.</small></div>
         <label class="tgl"><input type="checkbox" id="on-drivatar" data-preset-skip><span></span></label></div>
+      <!-- v1.8.166 BESTELLT: Online-Gegner als physisches Auto auf meiner Bahn und auf Karte/Rangliste/Info-Screen (97e-echt-online.js). -->
+      <div class="opt-row"><div class="opt-label">Online-Gegner als Auto zeigen <span class="wip-tag">WIP</span>
+          <small>An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle &bdquo;Online-Gegner&ldquo; in der Garage f&auml;hrt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen f&uuml;r dein Auto).</small></div>
+        <label class="tgl"><input type="checkbox" id="on-echt-online" checked data-preset-skip><span></span></label></div>
     </div>
     <div class="card subpage" id="sub-opt-stats">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -19208,6 +19219,16 @@
     "über Server": "via server",
     "Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Menü (auch freie Strecken wie Törnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen Gäste laden automatisch genau diese Strecke (kein falsches „andere Strecke“ mehr), und das Gerät des Hosts startet selbst mit in das Rennen. Die Kachel „Rennen für alle starten“ erscheint für den Host auch im FAHREN-Menü und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf „Rennen beendet – Ergebnis ansehen“ sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung für alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie rückwärts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script nötig).": "Virtual Internet Multiplayer (WIP) fixes: the host's currently selected track from the DRIVE menu (including built-in free tracks such as Törnerschleife 2.0, reverse direction, or built tracks via track code) is now carried in the race plan; every virtual guest loads that exact track automatically (no false \"different track\" status), and the host's device also starts into the race on the same lights. For the host, the \"Start race for everyone\" tile is also shown in the DRIVE menu and displays a loading spinner until the countdown starts (preventing double presses). The \"Race finished - view results\" button is now always placed cleanly below the header. Sensible deterministic starting grid: player 1 (host) on pole, other human players staggered behind alternating right and left with spacing, and any NPCs behind the human players. Both directions are now visible (host and guest see each other as room track info updates automatically), visible lag is substantially reduced via faster race polling, a fresh sample per request, and smooth dead-reckoning extrapolation (never backwards), and front-wheel steering, brake lights, headlights, and headlight flash are synchronised (also for Wi-Fi multiplayer; no Apps Script redeploy required).",
     "Internet Multiplayer (WIP) ausgebaut: direkte WebRTC-Sternverbindung zum Host (Datenkanal mit ~20 Hz für Position, Lenkung, Bremse und Licht, zuverlässiger Kanal für Start, Plan, Stände und Meisterschaft) mit automatischem Rückfall auf den Server nach 8 s (Anzeige \"direkt\" oder \"über Server\" je Spieler) und Hostwechsel; Signalisierung über den Raumcode (Apps Script neu bereitstellen). Neuer Server-Browser (WIP) für offene öffentliche Räume (öffentlich als Vorgabe oder privat nur per Code) mit Strecke, Spielerzahl, Fahrart, Status/Rennfortschritt (Lobby, Runde oder Restzeit, beendet) und Alter, nur aktiv solange geöffnet. Im Raum stehen jetzt ein live aktualisierter Raumüberblick (Strecke, Fahrzeugeinstellungen, Rennüberblick) und der Meisterschafts-Start für den Host (echt und virtuell, mit Übernahme von Strecke, Preset, Ballast und Tabellenstand für alle Gäste). Die Kachel \"Internet Multiplayer\" steht im Mehrspieler-Menü jetzt an erster Stelle; der Zustimmungstext erklärt ehrlich, dass bei direkter Verbindung die anderen Geräte im Raum technisch die IP-Adresse erfahren (in der App nie angezeigt).": "Internet Multiplayer (WIP) upgrade: direct WebRTC star connection to the host (unreliable ~20 Hz data channel for position, steering, brakes, and lights plus a reliable channel for race start, plan, standings, and championships) with automatic 8 s fallback to the server relay (per-player \"direct\" / \"via server\" badge) and host migration; signaling runs through the room code (Apps Script redeploy required). New server browser (WIP) for open public rooms (public by default or private code-only) showing track, player count, real/virtual mode, status and race progress (lobby, lap or remaining time, finished), and age, refreshing only while open. Inside the room, a live-updated room overview now shows track, vehicle settings, and race overview, and the host can start championships for everyone in the room (real and virtual, syncing track, enforced preset, ballast, and standings). The \"Internet Multiplayer\" tile is now first in the Multiplayer menu, and the consent notice honestly explains that direct connections technically expose your IP address to the other devices in the room (never displayed in the app).",
+    // v1.8.166 Echte Online-Gegner auf der eigenen Bahn (97e-echt-online.js)
+    "Online-Gegner (WIP)": "Online opponent (WIP)",
+    "Online-Gegner": "Online opponent",
+    "Online-Gegner als Auto zeigen": "Show online opponents as cars",
+    "An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle „Online-Gegner“ in der Garage fährt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen für dein Auto).": "On (default): In Internet or Wi-Fi multiplayer, real players on the same track appear on the map, standings and info screen. One of your own cars set to the “Online opponent” role in the garage follows them on your track (no collision or penalties for your car).",
+    "Option „Online-Gegner als Auto zeigen“ ist aus": "Option “Show online opponents as cars” is off",
+    "Folgt": "Following",
+    "Wartet auf Online-Gegner auf derselben Strecke": "Waiting for an online opponent on the same track",
+    "WLAN-Mehrspieler": "Wi-Fi multiplayer",
+    "Online-Gegner im echten Fahren (WIP): Fahren im Internet- oder WLAN-Mehrspieler zwei echte Autos auf genau derselben Strecke (gleicher Streckencode), kann eines deiner eigenen Carrera-Autos in der Garage die neue Rolle \"Online-Gegner (WIP)\" bekommen und dem fernen Mitspieler direkt auf deiner Matte hinterherfahren. Ein geschlossener Temporegler über dem normalen NPC-Fahren (mit Kurven- und Haarnadeldeckel, sicherem Profil und Abgangsschutz, nie rückwärts) schließt den Abstand zur geglätteten Position aus den Proben des Gegners (direkt über WebRTC mit rund 20 Hz, über das Relais oder per WLAN-Mehrspieler) und hält sauber an, wenn die Proben ausbleiben. Ferne Mitspieler auf derselben Strecke erscheinen außerdem mit Namen, eigenem Online-/WLAN-Zeichen und ihren gemeldeten Rundenzeiten auf Karte, Cockpit-Übersicht, Rangliste, Ergebnis und Info-Screen, ohne Kollision, Strafen oder lokales Gelb für dein eigenes Auto. Abschaltbar unter Optionen > Online > \"Online-Gegner als Auto zeigen\" (Standard an; kein neues Apps Script und kein Host-Update nötig).": "Online opponents in real driving (WIP): When two real cars race on the exact same track (matching track code) in Internet or Wi-Fi multiplayer, you can assign one of your own Carrera cars in the garage to the new \"Online opponent (WIP)\" role so it physically follows the remote player on your real track. A closed-loop speed controller on top of the normal NPC driving (curve and hairpin caps, safe speed profile, deslot protection, never reversing) closes the gap to the remote player's smoothly interpolated position (from ~20 Hz direct WebRTC, server relay, or Wi-Fi multiplayer samples) and stops cleanly when remote samples stop arriving. Remote players on the same track also appear with their name, a dedicated online/Wi-Fi icon, and their own reported laps and times on the map, cockpit overview, standings, results, and info screen, with no collision, penalties, or local yellow flags affecting your car. Controlled via Options > Online > \"Show online opponents as cars\" (on by default; no Apps Script or host update required).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22109,6 +22130,15 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    // v1.8.166 Echte Online-Gegner auf der eigenen Bahn (97e-echt-online.js)
+    "Online-Gegner (WIP)": "Rival en línea (WIP)",
+    "Online-Gegner": "Rival en línea",
+    "Online-Gegner als Auto zeigen": "Mostrar rivales en línea como coches",
+    "An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle „Online-Gegner“ in der Garage fährt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen für dein Auto).": "Activado (predeterminado): En multijugador por Internet o Wi-Fi, los jugadores reales en el mismo circuito aparecen en el mapa, la clasificación y la pantalla de información. Uno de tus propios coches con el rol «Rival en línea» en el garaje los sigue en tu pista (sin colisión ni penalizaciones para tu coche).",
+    "Option „Online-Gegner als Auto zeigen“ ist aus": "La opción «Mostrar rivales en línea como coches» está desactivada",
+    "Folgt": "Siguiendo a",
+    "Wartet auf Online-Gegner auf derselben Strecke": "Esperando un rival en línea en el mismo circuito",
+    "WLAN-Mehrspieler": "Multijugador Wi-Fi",
     // v1.8.162 Internet Multiplayer: WebRTC-Stern, Server-Browser, Raumueberblick, Meisterschaften
     "Aktualisieren": "Actualizar",
     "Alter": "Antigüedad",
@@ -41701,9 +41731,10 @@
         'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + w.toFixed(1) + ')' + autoFormSkala(a.modell, gross));
       // Neu zeichnen nur bei anderem Modell oder anderer Farbe: zehnmal je Sekunde den
       // Inhalt zu ersetzen waere genau die Verwerfung, die diese Funktion vermeiden soll.
-      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c');
+      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? '|eo' : '');
       if (c.getAttribute('data-form') !== form) {
-        c.innerHTML = autoFormInnen(a.modell, a.farbe || '#ff5c5c');
+        const ring = a.fern ? '<circle cx="0" cy="0" r="8.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="2.5 1.8"/>' : '';
+        c.innerHTML = ring + autoFormInnen(a.modell, a.farbe || '#ff5c5c');
         c.setAttribute('data-form', form);
       }
       t.setAttribute('x', x.toFixed(1));
@@ -41872,48 +41903,36 @@
     // mit - genau die Falle, die in diesem Projekt schon OMEGA_TEST verschwinden liess.
     try {
       if (typeof garage === 'undefined') return out;
+      const gebunden = new Set();
       garage.forEach(c => {
         const g = c.ghost;
-        // DER ORT KOMMT AUS ghostOrt(), und das ist die Behebung des gemeldeten Huepfens.
-        // Hier stand eine EIGENE Phasenrechnung, und sie war die von vor v0.5.18: global
-        // gemitteltes tileMs mal geometrischem Laengenverhaeltnis, mit g.tileStart als Uhr.
-        // Seit v0.5.18 misst die App die Dauer je KACHELTYP, und die Karte zog nicht mit.
-        //
-        // Fuer eine Haarnadel ist die geometrische Vorhersage gemessen 1,43 mal zu kurz: die
-        // Karte hielt ihre Phase also nach 70 Prozent der Haarnadel fuer voll, deckelte auf
-        // 1 - und der Punkt stand den Rest der Kurve still und sprang dann. Dazu lief sie an
-        // einer zweiten Uhr: g.tileStart wird im ghostTick gesetzt, car.tileAt schon beim
-        // Eintreffen des Pakets, und dazwischen liegt bis zu ein Takt (45 ms).
         const ort = (typeof ghostOrt === 'function') ? ghostOrt(c) : null;
         if (ort !== null) {
           const kachel = Math.floor(ort);
-          // DIE RICHTIGEN ZUGRIFFE. Hier stand c.farbe und c.name - beides gibt es an
-          // einem Auto nicht, also fiel jeder Punkt auf Orange und jedes Kuerzel auf '?'
-          // zurueck. Gemeldet als "alle orange mit Fragezeichen daneben". Die Zuordnung war
-          // nie unklar: jeder Ghost hat seine eigene Verbindung und seinen eigenen
-          // Kachelzaehler - sie wurde nur nicht hingeschrieben.
+          // v1.8.166: echte Rolle beibehalten (spielerOrt legt g.nurOrt auf playerCar an; vorher stand
+          // hier fest 'ghost', weshalb imEchtOrt/mgPunktMitProbe das eigene Auto oft uebersahen).
+          const rolle = c.role === 'player' ? 'player' : (c.role === 'online' ? 'online' : 'ghost');
+          const eoG = c.role === 'online' && typeof eoBindung === 'function' ? eoBindung(c) : null;
+          if (eoG) gebunden.add(eoG.key);
           out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
-                     kuerzel: garageLabel(c).slice(0, 3),
-                     // Die ANGEFORDERTE Querlage. Das Auto meldet keine; was hier steht,
-                     // ist die Summe aus eigener Spur und Ideallinie, also die Lage, die
-                     // die App gerade will. Mehr ist ehrlich nicht zu haben.
-                     //
-                     // UMGEDREHT, weil querSoll ein Lenkbefehl ist und diese Karte entlang
-                     // der Normalen zeichnet - siehe querSollAlsLage().
-                     quer: querSollAlsLage(g.querSoll), rolle: 'ghost' });
+                     kuerzel: eoG && typeof eoKartenKuerzel === 'function' ? eoKartenKuerzel(eoG) : garageLabel(c).slice(0, 3),
+                     quer: querSollAlsLage(g.querSoll), rolle,
+                     fern: !!(c.role === 'online' && eoG),
+                     quelle: eoG ? eoG.quelle : '',
+                     onlineId: eoG ? eoG.key : '' });
         } else if (c.role === 'player' && typeof dashMinimapIndex === 'number') {
-          // Das eigene Auto lenkt die App nicht, es gibt also keine angeforderte QUERLAGE -
-          // quer bleibt 0, statt eine zu erfinden.
-          //
-          // Die PHASE dagegen gibt es, und sie stand hier fest auf 0,5: der eigene Punkt sass
-          // immer in der Mitte seiner Kachel und sprang bei jedem Wechsel eine ganze Kachel
-          // weit. dashTilePhase() war die ganze Zeit da und wurde nur nicht gefragt.
           out.push({ index: dashMinimapIndex,
                      phase: (typeof dashTilePhase === 'function') ? dashTilePhase() : 0.5,
                      farbe: carColor(c).hex, modell: carModellWert(c.modellId),
                      kuerzel: garageLabel(c).slice(0, 3), quer: 0, rolle: 'player' });
         }
       });
+      // v1.8.166: aktive Online-Gegner auf derselben Strecke (Modus 'r'), die kein physisches Auto mit
+      // eigenem gemessenem Ort belegen (97e-echt-online.js).
+      if (typeof eoKartenMarken === 'function') {
+        const fremde = eoKartenMarken(gebunden);
+        for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);
+      }
       // v1.0.21: der Soll-Punkt des Challengers (seine Spur), neben dem echten Auto.
       const soll = typeof challengerSollMarke === 'function' ? challengerSollMarke() : null;
       if (soll) out.push(soll);
@@ -63376,7 +63395,8 @@
     if (!RACE_MODES[raceMode].timed) return false;
     if (raceMode === 'laps') {
       // Je Auto sein Ziel: Fruehstart-Zusatzrunde (v1.3.132) zaehlt nur fuer diesen Fahrer.
-      return raceAllCars().some(c => c.laps.length >= raceLimit + fruehstartZielPlus(spielerPlatzVonRolle(c.role)));
+      // v1.8.166: ferne Online-Gegner loesen das Ziel ueber imZielPruefen/mpZielPruefen aus.
+      return raceAllCars().some(c => c.role !== 'online' && c.laps.length >= raceLimit + fruehstartZielPlus(spielerPlatzVonRolle(c.role)));
     }
     return raceStartedAt !== null && (rennZeitJetzt() - raceStartedAt) >= raceLimit * 60000;
   }
@@ -64162,7 +64182,7 @@
     // diesen Fix blieb c.race.laps beim Spieler auf 0 stehen, raceLimitReached() konnte nur
     // ueber einen GHOST ausloesen, und ein Rundenrennen ohne (oder mit zu langsamen) Ghosts
     // endete nie.
-    const out = garage.filter(c => c.role !== 'safetycar' && c.role !== 'reinig').map(c => ({ name: garageLabel(c), role: c.role, id: String(c.device && c.device.id),
+    const out = garage.filter(c => c.role !== 'safetycar' && c.role !== 'reinig' && c.role !== 'online').map(c => ({ name: garageLabel(c), role: c.role, id: String(c.device && c.device.id),
                                    farbe: carColor(c).hex, farbeId: carColor(c).id, kennung: c.tag, modellId: carModellWert(c.modellId), alias: c.alias || '',
                                    // Der Ort auf der Schiene. Auto 2 geht ueber
                                    // ghostOrtGes(): es hat seit v0.6.46 einen eigenen
@@ -64189,6 +64209,11 @@
       // statt eine zu erfinden.
       out.unshift({ name: 'Spielerauto', role: 'player', farbe: null, kennung: null,
                     laps: raceLapTimes, sektoren: sectorHistory, vorlauf: raceVorlaufMs });
+    }
+    // v1.8.166: aktive Online-Gegner auf derselben Strecke mit ihren gemeldeten Runden/Zeiten (97e-echt-online.js).
+    if (typeof eoStandDaten === 'function') {
+      const fremde = eoStandDaten();
+      for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);
     }
     return out;
   }
@@ -64519,7 +64544,7 @@
       const st = x.st, isBest = st.best === fastest;
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(x.c.quelle) : (x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : '')}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
@@ -64559,7 +64584,7 @@
       // Welche Spalte ist der Fahrer? Ueber die Rolle und nicht ueber den Namen - ein Auto
       // mit dem Namen "Fahrer" waere sonst genug, um die Zeiten der falschen Spalte
       // unterzuschieben.
-      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost');
+      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost' && c.role !== 'online');
       const sektorZeile = (k) => {
         if (!mehrere || spielerIdx < 0) return '';
         const r = sectorHistory[k];
@@ -65118,7 +65143,7 @@
     // nicht nur die, die gerade noch einen Startplatz suchen.
     if (raceState !== 'racing' && raceState !== 'finishing') {
       garage.forEach((c) => {
-        if ((c.role === 'ghost' || c.role === 'safetycar') && c.ghost && c.ghost.running) stopGhost(c);
+        if ((c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar') && c.ghost && c.ghost.running) stopGhost(c);
       });
     }
     raceGridWeiter = null;
@@ -65767,9 +65792,9 @@
     if (typeof ampelRennende === 'function') ampelRennende();   // v1.6.60: Startampel wieder Rot
     // Das Safety Car steht beim Rennende - es hat in keinem Ergebnis etwas zu suchen.
     garage.forEach((c) => {
-      if ((c.role === 'safetycar' || c.role === 'reinig') && c.ghost && c.ghost.running) {
+      if ((c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') && c.ghost && c.ghost.running) {
         stopGhost(c);
-        if (typeof safetyCarLichtAus === 'function') safetyCarLichtAus(c);
+        if (c.role === 'safetycar' && typeof safetyCarLichtAus === 'function') safetyCarLichtAus(c);
       }
     });
     raceGreenAt = null;
@@ -66027,7 +66052,7 @@
   // trotzdem welche in der Garage stehen - beim Rennstart und beim Meisterschafts-Event.
   function ausdruckNpcWarnung() {
     if (trackMode === 'on' || typeof garage === 'undefined') return '';
-    const n = garage.filter((c) => c.device && (c.role === 'ghost' || c.role === 'safetycar')).length;
+    const n = garage.filter((c) => c.device && (c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar')).length;
     return n ? t('Ausdruck-Modus: NPCs und Safety Car fahren hier nicht') + ' (' + n + ')' : '';
   }
   function syncRaceModeTiles() {
@@ -70892,6 +70917,7 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
+               online: !!x.c.online, quelle: x.c.quelle || '', fernId: x.c.fernId || '',
                dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
@@ -71141,10 +71167,11 @@
       const mix = eigen
         ? '<span class="ov-mix" style="background:' + mischungFarbe(tyres) + '"></span>'
         : '<span class="ov-mix ov-mix-leer"></span>';
-      return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
+      return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + (z.online ? ' ov-online' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '')
+        + '<span class="ov-name" data-i18n-skip>' + z.name
+        + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
@@ -71168,8 +71195,12 @@
       const stand = mpStandJetzt;
       const leute = (stand && stand.fahrer) || [];
       const lokale = new Set();
+      const fernIds = new Set();
       if (typeof raceAllCars === 'function') {
-        raceAllCars().forEach((c) => { if (c && c.name) lokale.add(c.name); });
+        raceAllCars().forEach((c) => {
+          if (c && c.name) lokale.add(c.name);
+          if (c && c.fernId) fernIds.add(String(c.fernId));
+        });
       }
       const zeit = (x) => (x === null || x === undefined) ? '&ndash;'
         : formatLapTime(Math.round((x || 0) * 1000));
@@ -71177,7 +71208,8 @@
         // v0.9.41: der EIGENE Eintrag steht schon als lokale Zeile da (das eigene Auto). Der
         // Abgleich ueber den Namen griff nicht, weil der Fahrername nicht der Autoname ist -
         // GEMELDET: "es werden 3 Autos angezeigt: ich mit meinem Namen und dann das Auto".
-        if (f.id === mp.id || lokale.has(f.name)) return;
+        // v1.8.166: ferne Online-Gegner derselben Strecke stehen bereits ueber eoStandDaten() in zeilen.
+        if (f.id === mp.id || lokale.has(f.name) || fernIds.has(String(f.id))) return;
         const best = f.beste === null || f.beste === undefined;
         mpHtml += '<div class="ov-zeile ov-mp' + (f.id === mp.id ? ' ov-ich' : '') + '">'
           + '<span class="ov-pos">' + (i + 1) + '</span>'
@@ -76288,7 +76320,7 @@
     return p ? 'c:' + String(p.device.id) : 'c:spieler';
   }
   function meisterNurSpieler() { return meisterGlobalWert('teilnehmer') === 'spieler'; }
-  function meisterDarfMit(rolle) { return !meisterNurSpieler() || /^player/.test(rolle || ''); }
+  function meisterDarfMit(rolle) { return rolle !== 'online' && (!meisterNurSpieler() || /^player/.test(rolle || '')); }
   // Das Feld dieses Events, gemessen: Rueckgabe { reihe, info: {key: {name, farbe, rolle, beste}} }.
   function meisterFeldMessen(ev) {
     const quali = ev.format === 'qualifying';
@@ -87487,7 +87519,7 @@
     carRolleMerken(car);
     renderGarage();
     const name = role === 'player' ? 'Spieler 1' : zNeu ? 'Spieler ' + zNeu.nr
-               : role === 'ghost' ? 'NPC' : role === 'challenger' ? 'Challenger' : role === 'safetycar' ? 'Safety Car' : role === 'reinig' ? 'Reinigungsfahrzeug' : 'keine';
+               : role === 'ghost' ? 'NPC' : role === 'online' ? 'Online-Gegner' : role === 'challenger' ? 'Challenger' : role === 'safetycar' ? 'Safety Car' : role === 'reinig' ? 'Reinigungsfahrzeug' : 'keine';
     log(`${garageLabel(car)}: Rolle ${name}`, 'info');
     // Latenz (WIP): die Funkprioritaet folgt der Rolle - entprellt und nur, solange nichts faehrt.
     if (typeof funkPrioRolleGeaendert === 'function') funkPrioRolleGeaendert();
@@ -87519,6 +87551,9 @@
     // v1.0.45 BESTELLT: "Reinigungsfahrzeug (WIP) Modus in Garage, geht nur bei Fahren auf
     // Fahrbahn." Es faehrt eine Reinigungsrunde (Start/Ziel, dann mittig, links, rechts).
     { id: 'reinig', name: 'Reinigungsfahrzeug (WIP)', kurz: 'REINIGUNG' },
+    // v1.8.166 BESTELLT: Online-Gegner faehrt als eigenes physisches Auto auf der Matte (97e-echt-online.js).
+    // Vor "Ghost", damit der Pfeil von Ghost wie bisher zu "Aus" fuehrt.
+    { id: 'online', name: 'Online-Gegner (WIP)', kurz: 'ONLINE' },
     // v1.0.28: keine eigene Rolle "Challenger" mehr. BESTELLT: "Challenger und NPC
     // zusammenlegen, beim Time Attack gelten alle NPCs als Challenger" (90d-challenger.js).
     // Eine gemerkte Rolle 'challenger' ist damit nicht mehr frei und wird beim Verbinden NPC.
@@ -87527,8 +87562,8 @@
   ];
   // v1.0.21 BESTELLT: Safety Car (und der kommende Challenger) "sollten nur fuer Fahren auf
   // Bahn existieren" - beide fahren mit Spur-Bytes, im Ausdruck-Modus haelt sich kein Auto
-  // selbst auf der Bahn.
-  const BAHN_ROLLEN = ['safetycar', 'reinig'];
+  // selbst auf der Bahn. v1.8.166: ebenso Online-Gegner (braucht Kachelzaehler und Leitplanke).
+  const BAHN_ROLLEN = ['safetycar', 'reinig', 'online'];
   // Die Rollen, die dieses Auto bekommen darf: Spieler-Rollen nur, wenn kein ANDERES Auto sie hat.
   function garRollenFrei(car) {
     return GAR_ROLLEN.filter((r) => (!/^player\d?$|^safetycar$|^reinig$/.test(r.id)
@@ -87618,6 +87653,13 @@
     box.appendChild(garWertZeile('Farbe ' + garageLabel(car), f.name, () => farbe(-1), () => farbe(1)));
     box.appendChild(garWertZeile('Marke / Modell', t(carModellName(car.modellId)),
       () => garageModellWechsel(car, -1), () => garageModellWechsel(car, 1)));
+    if (car.role === 'online') {
+      const info = document.createElement('div');
+      info.className = 'opt-row gk-zeile';
+      info.innerHTML = `<span class="gk-l">${t('Online-Gegner')} <span class="wip-tag">WIP</span></span>`
+        + `<span class="muted" style="font-size:12px" data-i18n-skip>${typeof eoGarageStatus === 'function' ? eoGarageStatus(car) : ''}</span>`;
+      box.appendChild(info);
+    }
     if (car.role === 'ghost') {
       const st = GHOST_TEMPO_STUFEN;
       let stufe = (car.ghostStufe === undefined || car.ghostStufe === null)
@@ -87961,7 +88003,7 @@
       const row = document.createElement('div');
       row.className = 'opt-row gar-row gar-karte gar-a-zeile' + (car.role === 'player' ? ' is-player'
                                  : zusatzPlatzVonRolle(car.role) ? ' is-zwei'
-                                 : car.role === 'ghost' ? ' is-ghost' : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '')
+                                 : car.role === 'ghost' ? ' is-ghost' : car.role === 'online' ? ' is-online' : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '')
                     + (garAufAuto === car ? ' gk-auf' : '');
       row.dataset.xSprung = '.gar-a-rechts .opt-row';
       // v1.1.11 BESTELLT: "Das rechte soll automatisch gewaehlt werden, wenn ich ein Auto markiert habe
@@ -88169,7 +88211,7 @@
     const z = document.createElement('div');
     z.className = 'opt-row gk-zeile gar-a-rolle' + (car.role === 'player' ? ' is-player'
       : zusatzPlatzVonRolle(car.role) ? ' is-zwei' : car.role === 'ghost' ? ' is-ghost'
-      : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '');
+      : car.role === 'online' ? ' is-online' : car.role === 'safetycar' ? ' is-safety' : car.role === 'challenger' ? ' is-challenger' : '');
     z.innerHTML = `<span class="gk-l">${t('Rolle')}</span>
       <span class="gk-w gk-rolle" data-rollen="${GAR_ROLLEN.map((r) => r.id).join(',')}" data-rolle="${rolle.id}">
         <button type="button" data-act="rolle" data-d="-1" aria-label="Rolle zurück">&#9664;</button>
@@ -88221,7 +88263,7 @@
     // 'Ghosts starten'-Button sein, wenn sie noch nicht fahren."
     const stop = $('gar-stop-ghosts');
     if (stop) {
-      const fahren = garage.filter(c => c.role === 'ghost' && c.ghost && c.ghost.running);
+      const fahren = garage.filter(c => (c.role === 'ghost' || c.role === 'online') && c.ghost && c.ghost.running);
       stop.disabled = !fahren.length && !ghosts;
       stop.textContent = fahren.length ? 'NPCs anhalten' : 'NPCs starten';
       stop.dataset.lage = fahren.length ? 'anhalten' : 'starten';
@@ -88243,11 +88285,11 @@
   // ersten, naemlich nichts Sichtbares, ist der naechste Fehlerbericht.
   $('gar-stop-ghosts').onclick = () => {
     // Faehrt keiner, startet derselbe Knopf sie (wie "Losfahren" es fuer die Ghosts tat).
-    if (!garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.running)) {
+    if (!garage.some(c => (c.role === 'ghost' || c.role === 'online') && c.ghost && c.ghost.running)) {
       garageGhostsStarten();
       return;
     }
-    const ghosts = garage.filter(c => c.role === 'ghost' && c.ghost);
+    const ghosts = garage.filter(c => (c.role === 'ghost' || c.role === 'online') && c.ghost);
     if (!ghosts.length) return;
     const laufend = ghosts.filter(c => c.ghost.finish || (c.ghost.nachZiel && c.ghost.running));
     if (laufend.length) {
@@ -88278,7 +88320,7 @@
     // second press resets each ghost to the start of its behaviour rather than stacking a
     // second engine on the same car.
     let n = 0;
-    for (const c of garage) if (c.role === 'ghost') {
+    for (const c of garage) if (c.role === 'ghost' || (c.role === 'online' && (typeof eoOptionAn !== 'function' || eoOptionAn()))) {
       startGhost(c);
       // Ohne das faehrt der Ghost nicht: ghostTick laesst ihn nur los, wenn ein Rennen
       // scharf ist. Freies Fahren ist genau der Fall, in dem keines laeuft.
@@ -91003,7 +91045,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // niedrigere Tempi, das Safety Car seins.
   function ghostHaarnadelDeckel(car, target, tight) {
     const g = car && car.ghost;
-    if (!g || car.role !== 'ghost' || !(tight >= 2) || g.randHalt || g.pit) return target;
+    if (!g || (car.role !== 'ghost' && car.role !== 'online') || !(tight >= 2) || g.randHalt || g.pit) return target;
     const max = Number.isFinite(ghostCfg.haarnadelMax) ? ghostCfg.haarnadelMax : 0.35;
     return Math.min(target, max);
   }
@@ -91801,7 +91843,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Darf dieses Auto jetzt pitten? Die Geltung steht hier und nicht verstreut.
   function pitErlaubt(car) {
     const g = car.ghost;
-    if (!ghostCfg.pitAn || !g || g.pit || g.finish || car.parked) return false;
+    if (!ghostCfg.pitAn || !g || car.role === 'online' || g.pit || g.finish || car.parked) return false;
     if (raceFormationLap || flagState !== 'green') return false;
     if (pitKachel() < 0) return false;
     const imRennen = raceState === 'racing' || raceState === 'finishing';
@@ -96636,7 +96678,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Ghost-Zustand an, aber den Takt bekamen hier nur Autos mit der Rolle 'ghost' - das Safety
   // Car lief also auf dem Papier (safetyCarFaehrt() war wahr) und bekam nie ein Paket.
   function ghostPhasenSetzen() {
-    const fahren = garage.filter(c => (c.role === 'ghost' || c.role === 'safetycar' || c.role === 'challenger' || c.role === 'reinig') && c.ghost && c.ghost.running);
+    const fahren = garage.filter(c => (c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar' || c.role === 'challenger' || c.role === 'reinig') && c.ghost && c.ghost.running);
     fahren.forEach((c, i) => ghostTaktSetzen(c, i + 1, fahren.length + 1));
   }
 
@@ -97211,7 +97253,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   && (car.tileCode === 0xff || car.tileCode === car.lastCode)
                   && (!car.tileAt || (now - car.tileAt) > GHOST_STUMM_MS) && (g.lastTarget || 0) > 0.2
                   && !g.offSince;
-    const parken = !gnade && !raceFormationLap
+    const parken = !gnade && !raceFormationLap && !(car.role === 'online' && g.onlineWartet)
                    && (offBestaetigt || stumm || (ghostCfg.needCode && noCode && !zaehlerLaeuft));
     // ---- RECOVERY: erst versuchen zurueckzufahren, dann erst parken ------------------
     //
@@ -97240,7 +97282,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           // also auch auf der Bahn 0x00 und galt dann als \"Abgang\" - mit der Lenkung wurde zurueckgesetzt und
           // eingeschlagen. Jetzt nie beim Safety Car, nie bevor das Auto je einen gueltigen Code gelesen hat
           // (aus der Box: rwLetzteQuer undefined) und nie, wenn das Ziel unter der Leseschwelle lag.
-          const lenkErlaubt = ghostCfg.rueckwegLenkung && car.role !== 'safetycar' && g.rwLetzteQuer !== undefined
+          const lenkErlaubt = ghostCfg.rueckwegLenkung && car.role !== 'safetycar' && car.role !== 'online' && g.rwLetzteQuer !== undefined
                               && !(g.lastTarget !== undefined && g.lastTarget < GHOST_READ_MIN);
           const innen = lenkErlaubt ? rwInnen(car) : 0;
           const lenkAn = innen !== 0;
@@ -97286,7 +97328,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Boxengasse steht, wo pitAusweichenSetzen() ohnehin jede 400 ms schreibt. Unter Gelb
     // nicht: dort fahren alle mittig, und ein Ausweichbefehl waere wirkungslos (siehe die
     // Auswahl von `quer` weiter unten).
-    if (offTrack && !g.pit && flagState === 'green') hindernisSetzen(car);
+    if (offTrack && !g.pit && flagState === 'green' && car.role !== 'online') hindernisSetzen(car);
     // g.auslauf: das Rennen ist gewertet, dieses Auto faehrt aber seine angefangene Runde
     // noch zu Ende. Ohne diesen Zweig steht es in dem Moment still, in dem die Flagge
     // faellt - und genau das war der Bericht.
@@ -97313,7 +97355,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Knockout: ein Ghost, der faehrt, aber KOS_STEHT_MS lang keine Kachel mehr schafft,
     // steckt fest (an der Wand, quer in der Haarnadel) - auch das ist raus, nicht nur das
     // geparkte Auto. Nach der Startgnade, damit das Anrollen nicht zaehlt.
-    if (armed && !gnade && !g.pit && !g.finish && raceState === 'racing' && g.tileStart && now - g.tileStart > KO_STEHT_MS
+    if (armed && !gnade && !g.pit && !g.finish && car.role !== 'online' && raceState === 'racing' && g.tileStart && now - g.tileStart > KO_STEHT_MS
         && typeof knockoutGeistRaus === 'function') {
       knockoutGeistRaus(car);
     }
@@ -97415,7 +97457,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // ghostSpice().
       const haarnadelNah = ghostHaarnadelInSicht(car, SPICE_PASS_KEIN_HAARNADEL_VORAUS);
       // v1.0.38: das Safety Car setzt nie zum Ueberholen an (BESTELLT: "damit es niemanden ueberholt").
-      const spice = (underYellow || car.role === 'safetycar') ? { factor: 1, attack: 0 }
+      // v1.8.166: Online-Gegner ebenfalls ohne Wuerze/Fehler/Attacken (folgt nur dem fernen Spieler).
+      const spice = (underYellow || car.role === 'safetycar' || car.role === 'online') ? { factor: 1, attack: 0 }
                                  : ghostSpice(car, ahead, haarnadelNah);
       // v1.1.37 BESTELLT: "Fuer Ueberholmanoever wird die Geschwindigkeit hochgesetzt, was OK
       // ist, allerdings sollte das nicht fuer die Haarnadelkurve gelten." Ab vier Kacheln vor der
@@ -97423,7 +97466,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorHaarnadel = haarnadelNah || here >= 2;
       target *= vorHaarnadel ? Math.min(1, spice.factor) : spice.factor;
       // v1.0.31: hinter einem fremden Paar und vor der Haarnadel hintereinander (ghostReiheFaktor).
-      if (!underYellow) target *= ghostReiheFaktor(car);
+      if (!underYellow && car.role !== 'online') target *= ghostReiheFaktor(car);
       // Was gilt: die Kachel unter dem Auto, oder die naechste enge in Reichweite. Die
       // Reichweite haengt von der Enge ab - vor einer Haarnadel zwei Kacheln, vor einer
       // normalen Kurve eine.
@@ -97589,9 +97632,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v0.9.55: AB GRUEN gezaehlt (raceGreenAt), nicht ab der ersten Bewegung des Fahrers
       // (raceStartedAt) - die steht bei Gruen noch auf null, die Staffel wirkte also nicht,
       // und wenn der Fahrer dann losfuhr, wurden schon rollende hintere Reihen gestoppt.
-      const reihenWarten = raceGreenAt ? ghostStaffelMs(car) : 0;
+      const reihenWarten = raceGreenAt && car.role !== 'online' ? ghostStaffelMs(car) : 0;
       if (reihenWarten && now - raceGreenAt < reihenWarten) target = 0;
-      if (ghostCfg.wuerzeStart && raceGreenAt && g.startReaktion) {
+      if (ghostCfg.wuerzeStart && raceGreenAt && g.startReaktion && car.role !== 'online') {
         const seitGruen = now - raceGreenAt;
         if (seitGruen < g.startReaktion) target = 0;
         else if (seitGruen < g.startReaktion + GHOST_START_VORSICHT_MS) {
@@ -97651,6 +97694,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Der Drivatar-Faktor nach allen
       // Deckeln, begrenzt auf das MAX-Profil an dieser Stelle (schneller kann das Auto nicht sicher) und den Fahrboden.
       if (dvF !== 1 && typeof dvZielTempo === 'function') target = dvZielTempo(car, target, dvF);
+      // v1.8.166: Geschlossener Temporegler fuer physische Online-Gegner (97e-echt-online.js), gedeckelt durch das sichere Profil.
+      if (car.role === 'online' && typeof eoZielTempo === 'function') target = eoZielTempo(car, target, Math.max(tight, here), here, now);
       const pz = pitZiel(car);
       if (pz !== null) {
         // Anfahrt neben der Strecke: das Einfahrtstempo ist eine OBERGRENZE, und in Kurven gilt dieselbe
@@ -98092,9 +98137,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // down would keep a byte on the motor for another second or two, and "stops driving"
     // has to mean stops, not eases off — the car is somewhere it should not be.
     // Safety Car neben der Strecke: der Gegenschub in der Bremsphase geht auch ABSEITS hinaus (sonst hart null).
-    const drive = scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0);
+    const drive = car.role === 'online'
+      ? Math.max(0, (armed && !offTrack && !g.onlineWartet) ? out.motorPWM : 0)
+      : scGegenschubDrive(car, (armed && !offTrack) ? out.motorPWM : 0);
     npcVerbrauchTakt(car, drive, dt);   // v1.8.105: Tank und Reifen mit dem Byte, das hinausgeht
-    if (!armed || offTrack) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
+    if (!armed || offTrack || (car.role === 'online' && g.onlineWartet && drive === 0)) { e.state.speedKmh = 0; e.state.virtualSpeed = 0; }
     let lights = car.railLight !== null && car.railLight !== undefined
       ? car.railLight
       : (trackModeBit() | LIGHT_HEAD | (brake > 0.05 ? LIGHT_BRAKE : 0));
@@ -98442,7 +98489,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // gemeldete Kachel stehen hinten: sie sind noch nicht losgefahren, und sie vorn
   // einzusortieren wuerde dem Feld einen Fuehrenden geben, der nicht faehrt.
   function ghostFeldStaffel(car) {
-    if (!ghostCfg.leaderBrake) return 1;
+    if (!ghostCfg.leaderBrake || (car && car.role === 'online')) return 1;
     // NUR FAHRENDE, und das ist gemessen und nicht vorsichtshalber. Ohne `running` zaehlten
     // auch Ghosts mit, die einmal gestartet und dann gestoppt wurden - `c.ghost` bleibt bei
     // ihnen stehen. Ein einzeln fahrendes Auto war damit "der Fuehrende" eines Feldes aus
@@ -98915,7 +98962,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // zweimal "Ghosts losfahren" und "anhalten" drueckt, lief den Zaehler hoch, und ab dem
     // fuenften Einlauf steht die Rollzeit auf ihrem Boden. Dann staffelt nichts mehr.
     finishSeitenZaehlerZuruecksetzen();
-    garage.forEach(c => { if (c.role === 'ghost') startGhost(c); });
+    garage.forEach(c => {
+      if (c.role === 'ghost') startGhost(c);
+      else if (c.role === 'online' && (typeof eoOptionAn !== 'function' || eoOptionAn())) startGhost(c);
+    });
     const n = garage.filter(c => c.role === 'ghost').length;
     // Die haeufigste Ursache fuer "ich starte das Rennen und es passiert nichts": ohne
     // gedruckte Strecke unter dem Auto meldet es NIE einen Streckencode, und mit
@@ -133346,7 +133396,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!window.OMEGA_TEST || !OMEGA_TEST.garagenZeileProbe) {
       return { skip: true, mass: 'garagenZeileProbe nicht vorhanden' };
     }
-    const SOLL = ['player', 'player2', 'player3', 'safetycar', 'reinig', 'ghost', 'none'];
+    const SOLL = ['player', 'player2', 'player3', 'safetycar', 'reinig', 'online', 'ghost', 'none'];
     const aus = OMEGA_TEST.garagenZeileProbe({ zwei: false });
     const an = OMEGA_TEST.garagenZeileProbe({ zwei: true, role: 'player2' });
     const maengel = [];
@@ -151070,11 +151120,22 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       mgAufnehmen({ fahrer: [d.fahrer[3]] });
       if (Object.keys(mg.geister).join('') !== 'd') f.push('nach Abschied ' + Object.keys(mg.geister).join(''));
       if (mg.andereVirtuell) f.push('nur echter Mitspieler, trotzdem virtuell gemerkt');
-      // Wer selbst echt faehrt, legt keine Geister an, merkt sich aber virtuelle Mitspieler (dann schickt er seine Probe).
+      // v1.8.166: Wer selbst echt faehrt und Online-Gegner an hat, uebernimmt nur echte Mitspieler (m:'r')
+      // derselben Strecke und fragt im 500-ms-Takt ab; mit Option aus bleibt mg.geister leer und mgPollMs 0.
       VF.aktiv = false;
-      mgAufnehmen(d);
-      if (Object.keys(mg.geister).length) f.push('echt mit Geistern');
-      if (!mg.andereVirtuell || mgPollMs()) f.push('echt: andereVirtuell ' + mg.andereVirtuell + ', Abruf ' + mgPollMs());
+      const altEo = eoOptionAn();
+      try {
+        eoOptionSetzen(true);
+        mgAufnehmen(d);
+        if (Object.keys(mg.geister).join('') !== 'd') f.push('echt an: Geister ' + Object.keys(mg.geister).join(',') + ' statt d');
+        if (!mg.andereVirtuell || !mg.andereEcht || mgPollMs() !== MG_POLL_ECHT_MS) {
+          f.push('echt an: andereVirtuell ' + mg.andereVirtuell + ', andereEcht ' + mg.andereEcht + ', Abruf ' + mgPollMs());
+        }
+        eoOptionSetzen(false);
+        mgAufnehmen(d);
+        if (Object.keys(mg.geister).length) f.push('echt aus mit Geistern');
+        if (!mg.andereVirtuell || mgPollMs()) f.push('echt aus: andereVirtuell ' + mg.andereVirtuell + ', Abruf ' + mgPollMs());
+      } finally { eoOptionSetzen(altEo); }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stMgZurueck(m); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'B (Porsche Rot / Gold), D echt ueber Teile, K v5r, L ohne unbekannte Lackierung; C andere Strecke, E alt, F alte Fassung, G kaputt, ich: nicht' };
@@ -152072,6 +152133,323 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length && lang === vor, mass: f.length ? f.join(' | ') : 'ManyLaps nur Englisch, OmegaSim unveraendert' };
   });
+
+  // ---- Echte Online-Gegner (v1.8.166, 97e-echt-online.js) -------------------------------------------
+  function stEoMerken() {
+    return {
+      tiles: currentTrackTiles,
+      trackMode,
+      raceState,
+      flagState,
+      raceMode,
+      raceFormationLap,
+      raceLapTimes: raceLapTimes.slice(),
+      garage: garage.slice(),
+      playerCar,
+      vfAktiv: typeof VF !== 'undefined' ? VF.aktiv : false,
+      eoAn: eoOptionAn(),
+      im: { an: im.an, pid: im.pid, offset: im.offset, raum: im.raum, rennen: im.rennen, geister: im.geister },
+      mp: { an: mp.an, id: mp.id, name: mp.name, offset: mp.offset, zuschauer: mp.zuschauer, posTimer: mp.posTimer, timer: mp.timer },
+      mpStand: typeof mpLetzterStand !== 'undefined' ? mpLetzterStand : null,
+      mg: { geister: mg.geister, proben: mg.proben.slice(), andereVirtuell: mg.andereVirtuell, andereEcht: mg.andereEcht },
+    };
+  }
+  function stEoZurueck(m) {
+    garage.forEach((c) => { if (c && c.ghost && c.ghost.running && m.garage.indexOf(c) < 0) stopGhost(c); });
+    garage.splice(0, garage.length, ...m.garage);
+    playerCar = m.playerCar;
+    currentTrackTiles = m.tiles;
+    trackMode = m.trackMode;
+    raceState = m.raceState;
+    flagState = m.flagState;
+    raceMode = m.raceMode;
+    raceFormationLap = m.raceFormationLap;
+    raceLapTimes.splice(0, raceLapTimes.length, ...m.raceLapTimes);
+    if (typeof VF !== 'undefined') VF.aktiv = m.vfAktiv;
+    Object.assign(im, m.im);
+    if (mp.posTimer && mp.posTimer !== m.mp.posTimer) clearInterval(mp.posTimer);
+    if (mp.timer && mp.timer !== m.mp.timer) clearInterval(mp.timer);
+    Object.assign(mp, m.mp);
+    mpLetzterStand = m.mpStand;
+    Object.assign(mg, m.mg);
+    eoOptionSetzen(m.eoAn);
+    eoZuruecksetzen();
+  }
+
+  stAdd('Online-Echt v1.8.166: Regler fuer physisches Auto (Ziel voraus schneller, dahinter langsamer, Profildeckel, nie rueckwaerts, Halt bei Stille)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      // 1. Reiner Regler: Ziel voraus -> mehr Gas, gedeckelt durch maxSicher; dahinter -> weniger; weit voraus -> 0 (nie negativ).
+      const basis = 0.55, maxG = 0.90;
+      const rVor = eoReglerRechnen(basis, 0.8, maxG, 1.5);
+      const rWeitVor = eoReglerRechnen(basis, 5.0, maxG, 2.0);
+      const rNah = eoReglerRechnen(basis, 0.01, maxG, 1.5);
+      const rHinten = eoReglerRechnen(basis, -0.4, maxG, 1.5);
+      const rWeitHinten = eoReglerRechnen(basis, -1.5, maxG, 1.5);
+      const rSteht = eoReglerRechnen(basis, 0.0, maxG, 0.0);
+      if (!(rVor > basis && rVor <= maxG)) f.push('Ziel voraus ' + rVor);
+      if (Math.abs(rWeitVor - maxG) > 1e-6) f.push('Profildeckel nicht eingehalten: ' + rWeitVor + ' vs ' + maxG);
+      if (Math.abs(rNah - basis) > 1e-6) f.push('Totband: ' + rNah);
+      if (!(rHinten < basis && rHinten >= 0)) f.push('Ziel dahinter ' + rHinten);
+      if (rWeitHinten !== 0) f.push('weit voraus nicht 0: ' + rWeitHinten);
+      if (rSteht !== 0) f.push('Gegner steht nicht 0: ' + rSteht);
+
+      // 2. Physisches Fake-Auto ohne BLE (simAutoBauen) mit Rolle 'online' durch ghostTick fahren.
+      const car = simAutoBauen(0);
+      car.role = 'online'; car.sim = false;
+      const pwmLog = [];
+      car.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse(buf) {
+        const b = new Uint8Array(buf.buffer || buf);
+        pwmLog.push(b[4] || 0);
+        return Promise.resolve();
+      } };
+      garage.push(car);
+      const t0 = Date.now();
+      Object.assign(im, { an: true, pid: 'ich', offset: 0, rennen: { nr: 1 }, geister: {} });
+      im.raum = { spieler: [{ pid: 'geg1', name: 'Ferdi', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 1, z: 9000, l: 9000, b: 9000, pt: 'r' } }] };
+      const gg = im.geister.geg1 = imGeistNeu('geg1');
+      gg.echt = true; gg.name = 'Ferdi'; gg.p2pAt = performance.now();
+      imGeistFuettern(gg, [
+        imSampleDecode(imSampleEncode({ t: t0 - 300, v: 2.0, q: 0, rate: 1.5 / n })),
+        imSampleDecode(imSampleEncode({ t: t0 - 150, v: 2.25, q: 0, rate: 1.5 / n })),
+        imSampleDecode(imSampleEncode({ t: t0 - 50, v: 2.4, q: 0, rate: 1.5 / n })),
+      ], n, t0);
+      eoQuellenSync(true);
+
+      startGhost(car);
+      car.tileCount = 1; car.tileCode = 0x10; car.lastCodeAt = rennZeitJetzt(); car.tileAt = rennZeitJetzt();
+      car.ghost.tileIndex = 1; car.ghost.lastCount = 1; car.ghost.tileStart = rennZeitJetzt(); car.ghost.ortSicher = true;
+      ghostTick(car);
+      const tAufhol = car.ghost.lastTarget;
+      if (!(tAufhol > 0.55 && tAufhol <= ghostMaxTempo(car) + 1e-6)) f.push('ghostTick Aufholen: ' + tAufhol);
+
+      // Haarnadel-Deckel: auf Haarnadel-Kachel darf auch bei grossem Rueckstand nie ueber haarnadelMax geregelt werden.
+      const haarIdx = tr.tiles.findIndex((x) => tileTightness(x.type) >= 2);
+      car.ghost.tileIndex = haarIdx; car.tileCode = 0x20;
+      const tHaar = eoZielTempo(car, 0.35, 2, 2, rennZeitJetzt());
+      if (tHaar > (ghostCfg.haarnadelMax || 0.35) + 1e-6) f.push('Haarnadel ueberschritten: ' + tHaar);
+
+      // Auto weit VOR dem Gegner -> bremst ab, nie rueckwaerts.
+      car.ghost.tileIndex = 4; car.tileCode = 0x10;
+      const tVoraus = eoZielTempo(car, 0.55, 0, 0, rennZeitJetzt());
+      if (!(tVoraus < tAufhol && tVoraus >= 0)) f.push('Auto voraus: ' + tVoraus + ' vs ' + tAufhol);
+      for (let i = 0; i < 12; i++) {
+        car.ghost.lastTick = rennZeitJetzt() - 45;
+        ghostTick(car);
+        if (car.ghost.engine.state.speedKmh < -1e-6) f.push('rueckwaerts bei Takt ' + i);
+      }
+      if (car.ghost.engine.state.driveMode !== 'forward') f.push('driveMode ' + car.ghost.engine.state.driveMode);
+
+      // Proben veraltet (> EO_STALE_MS): Auto haelt ruhig an, ohne Abgangsparken.
+      gg.p2pAt = performance.now() - EO_STALE_MS - 1000;
+      gg.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 1500; });
+      eoQuellenSync(true);
+      car.ghost.lastTick = rennZeitJetzt() - 45;
+      ghostTick(car);
+      if (car.ghost.lastTarget !== 0 || !car.ghost.onlineWartet) f.push('haelt bei Stille nicht an: target=' + car.ghost.lastTarget + ', wartet=' + car.ghost.onlineWartet);
+      if (car.parked) f.push('falsch geparkt bei Warten: ' + car.parked);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Regler voraus/dahinter/Haarnadeldeckel/nie rueckwaerts/Halt bei Stille ok' };
+  });
+
+  stAdd('Online-Echt v1.8.166: Filter und Interpolation (nur gleicher Streckencode und Modus r, P2P und Relais, glatt vorwaerts, nie rueckwaerts, weg bei Veraltung)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const t0 = Date.now(), mono = performance.now();
+      Object.assign(im, { an: true, pid: 'ich', offset: 0, rennen: { nr: 2 }, geister: {} });
+      im.raum = { spieler: [
+        { pid: 'p2p', name: 'P2P-Max', alter: 0.1, info: { m: 'r', c: code }, s: { r: 2, n: 1, z: 8000, l: 8000, b: 8000, pt: 'r' } },
+        { pid: 'rel', name: 'Relais-Eva', alter: 0.2, info: { m: 'r', c: code }, s: { r: 2, n: 1, z: 8500, l: 8500, b: 8500, pt: 'r' } },
+        { pid: 'virt', name: 'Virt-Tom', alter: 0.1, info: { m: 'v', c: code }, s: { r: 2, n: 1, z: 7000, l: 7000, b: 7000, pt: 'v' } },
+        { pid: 'and', name: 'AndereBahn', alter: 0.1, info: { m: 'r', c: 'SG2R2G2R2' }, s: { r: 2, n: 1, z: 8100, l: 8100, b: 8100, pt: 'r' } },
+        { pid: 'alt', name: 'Veraltet', alter: 0.2, info: { m: 'r', c: code }, s: { r: 2, n: 1, z: 8200, l: 8200, b: 8200, pt: 'r' } },
+      ] };
+      const feed = (pid, echt, v0, dtOff, p2p) => {
+        const g = im.geister[pid] = imGeistNeu(pid);
+        g.echt = echt; g.name = pid;
+        if (p2p) g.p2pAt = mono;
+        imGeistFuettern(g, [
+          imSampleDecode(imSampleEncode({ t: t0 - dtOff - 200, v: v0, q: 0, rate: 1.0 / n })),
+          imSampleDecode(imSampleEncode({ t: t0 - dtOff, v: v0 + 0.2, q: 0, rate: 1.0 / n })),
+        ], echt ? n : 1, t0);
+        return g;
+      };
+      const gP2p = feed('p2p', true, 1.0, 50, true);
+      feed('rel', true, 3.0, 400, false);
+      feed('virt', false, 0.2, 50, true);
+      feed('and', true, 2.0, 50, true);
+      feed('alt', true, 4.0, EO_STALE_MS + 1000, false);
+
+      const liste = eoQuellenSync(true);
+      const ids = liste.map((x) => x.pid).sort().join(',');
+      if (ids !== 'p2p,rel') f.push('Filter falsch: ' + ids + ' statt p2p,rel');
+
+      // Monotonie: vorwaerts Proben + leicht zurueckspringende Probe -> Sollort geht NIE rueckwaerts.
+      const e = eo.nachId['im:p2p'];
+      let prev = e.ort;
+      const proben = [
+        [t0 + 50, 1.35], [t0 + 100, 1.50], [t0 + 150, 1.42], [t0 + 200, 1.65], [t0 + 250, 1.85],
+      ];
+      for (const [ts, vv] of proben) {
+        imGeistFuettern(gP2p, [imSampleDecode(imSampleEncode({ t: ts, v: vv, q: 0, rate: 1.0 / n }))], n, ts + 20);
+        eoGegnerSchritt(e, gP2p, ts + 100, 0.05, n, mono);
+        if (e.ort < prev - 1e-9) f.push('rueckwaerts: ' + e.ort + ' < ' + prev);
+        prev = e.ort;
+      }
+      if (!(e.ort > 1.25)) f.push('folgt Proben nicht vorwaerts: ' + e.ort);
+
+      // Veraltung: beide altern -> Liste leer.
+      gP2p.p2pAt = mono - EO_STALE_MS - 1000;
+      gP2p.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
+      im.geister.rel.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
+      if (eoQuellenSync(true).length !== 0) f.push('veraltete Gegner nicht entfernt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code + Modus r (P2P + Relais), streng monoton, bei Stille entfernt' };
+  });
+
+  stAdd('Online-Echt v1.8.166: WLAN-Mehrspieler echt (w-Feld nur bei Modus r + gleicher Code, 500-ms-Takt, Info-Screen ohne Echo, Option aus/an)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      garage.splice(0, garage.length);
+      const ichAuto = { role: 'player', device: { id: 'p1-eo' }, alias: 'Ich', colorId: 'rot', ghost: { nurOrt: true, tileIndex: 2, lastCount: 2, tileStart: rennZeitJetzt(), tileMs: 500 } };
+      garage.push(ichAuto); playerCar = ichAuto;
+      Object.assign(mp, { an: true, id: 'ich', name: 'Ich', offset: 0, zuschauer: 0 });
+      mgZuruecksetzen();
+      const t0 = Date.now();
+      const d = { strecke: code, zeitMs: t0, fahrer: [
+        { id: 'ich', name: 'Ich', laps: 1, alter: 0.1, posAlter: 0.1, pos: [{ i: 2, f: 0.3, c: '#ff0000', k: 'Ich', g: 0 }] },
+        { id: 'w1', name: 'WlanOlli', laps: 2, letzte: 8.6, beste: 8.2, summe: 17000, alter: 0.1, posAlter: 0.2,
+          pos: [{ i: 5, f: 0.4, c: '#3ddc84', k: 'Wla', g: 0, w: { m: 'r', c: code, p: [[t0 - 500, 5.1, 0], [t0 - 100, 5.4, 0]] } }] },
+        { id: 'w2', name: 'WlanVirt', laps: 3, alter: 0.1, posAlter: 0.1,
+          pos: [{ i: 1, f: 0.2, c: '#ffffff', k: 'Vir', g: 0, w: { m: 'v', c: code, p: [[t0 - 100, 0.2, 0]] } }] },
+        { id: 'w3', name: 'AndereBahn', laps: 1, alter: 0.1, posAlter: 0.1,
+          pos: [{ i: 1, f: 0.2, c: '#ffffff', k: 'And', g: 0, w: { m: 'r', c: 'SG2R2G2R2', p: [[t0 - 100, 1.2, 0]] } }] },
+      ] };
+      mpLetzterStand = d;
+      mgAufnehmen(d);
+      if (Object.keys(mg.geister).join(',') !== 'w1') f.push('mg.geister ' + Object.keys(mg.geister).join(','));
+      if (!mgSendenSoll() || mgSendeMs() !== MG_SENDE_ECHT_MS || mgPollMs() !== MG_POLL_ECHT_MS) {
+        f.push('Takt senden=' + mgSendenSoll() + '/' + mgSendeMs() + ', poll=' + mgPollMs());
+      }
+      // trackCarMarks erkennt playerCar mit nurOrt als rolle 'player' (wichtig fuer imEchtOrt/mgPunktMitProbe).
+      const marken = trackCarMarks();
+      if (!marken.some((x) => x.rolle === 'player')) f.push('eigenes Auto mit nurOrt nicht als player markiert');
+      if (!marken.some((x) => x.fern && x.quelle === 'mp' && x.kuerzel === 'Wla')) f.push('WLAN-Gegner fehlt auf Karte');
+      // mpPositionen: sendet eigenen Punkt mit w, aber KEIN Echo des WLAN-Gegners an den Info-Screen.
+      const pos = mpPositionen();
+      if (!pos.length || !pos[0].w || pos[0].w.m !== 'r') f.push('mpPositionen ohne eigene r-Probe');
+      if (pos.some((p) => p.k === 'Wla')) f.push('WLAN-Gegner als Echo im Info-Screen');
+      // Option aus -> WLAN-Gegner weg.
+      eoOptionSetzen(false);
+      mgAufnehmen(d);
+      if (eoQuellenSync(true).length !== 0 || mgPollMs() !== 0) f.push('Option aus greift nicht');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WLAN r-Filter, 500-ms-Takt, player-Rolle mit nurOrt, kein Info-Screen-Echo, Option aus/an ok' };
+  });
+
+  stAdd('Online-Echt v1.8.166: Karte, Rangliste, Ergebnis und Garage (Name, Online-Zeichen, ferne Runden statt lokal, keine Wirkung auf eigenes Auto)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceMode = 'laps';
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      const p1 = { role: 'player', device: { id: 'p1-stand' }, alias: 'Ich', colorId: 'rot', race: { laps: [{ ms: 9200 }] } };
+      // Physisches 'online'-Auto mit absichtlich falscher lokaler Rundenzahl (5): Rangliste MUSS die fernen Runden (2) zeigen.
+      const onCar = { role: 'online', device: { id: 'on-stand' }, alias: 'Gegner-Auto', colorId: 'blau',
+        race: { laps: [{ ms: 5000 }, { ms: 5000 }, { ms: 5000 }, { ms: 5000 }, { ms: 5000 }] },
+        ghost: { running: true, tileIndex: 3, lastCount: 3, tileStart: rennZeitJetzt(), tileMs: 500, laps: 5 } };
+      garage.push(p1, onCar); playerCar = p1;
+      raceLapTimes.splice(0, raceLapTimes.length, { ms: 9200 });
+
+      const t0 = Date.now();
+      Object.assign(im, { an: true, pid: 'ich', offset: 0, rennen: { nr: 3 }, geister: {} });
+      im.raum = { spieler: [{ pid: 'ferdi', name: 'Ferdi', alter: 0.1, info: { m: 'r', c: code },
+        s: { r: 3, n: 2, z: 16500, l: 8400, b: 8100, pt: 'r' } }] };
+      const gg = im.geister.ferdi = imGeistNeu('ferdi');
+      gg.echt = true; gg.name = 'Ferdi'; gg.p2pAt = performance.now();
+      imGeistFuettern(gg, [imSampleDecode(imSampleEncode({ t: t0 - 50, v: 3.4, q: 0, rate: 1.2 / n }))], n, t0);
+      eoQuellenSync(true);
+
+      // Standings: Ferdi P1 mit 2 fernen Runden (beste 8100, letzte 8400), NICHT 5 lokale Runden!
+      const ov = ovDaten();
+      const ferdiZ = ov.find((z) => z.name === 'Ferdi');
+      if (!ferdiZ || ferdiZ.pos !== 1 || ferdiZ.runden !== 2 || ferdiZ.beste !== 8100 || ferdiZ.letzte !== 8400) {
+        f.push('ovDaten Ferdi ' + JSON.stringify(ferdiZ));
+      }
+      if (ov.some((z) => z.name === 'Gegner-Auto')) f.push('lokales online-Auto doppelt in ovDaten');
+      ovScreenRender();
+      if (!$('ov-tab') || !$('ov-tab').querySelector('.eo-badge')) f.push('ovScreenRender ohne Online-Zeichen');
+      renderRaceResults();
+      if (!$('race-results-body') || !$('race-results-body').querySelector('.eo-badge')) f.push('Ergebnis ohne Online-Zeichen');
+
+      // Karte mit Online-Ring.
+      const r = renderTrackPreview(tr.tiles, null, { detailed: true, cars: [] });
+      const tmp = document.createElement('div'); tmp.innerHTML = r.html;
+      karteAutosSetzen(tmp.firstElementChild, r.geo, trackCarMarks());
+      if (!tmp.querySelector('g.karte-autos > g[data-form*="|eo"]')) f.push('Karte ohne Online-Markierung');
+
+      // Keine Wirkung auf eigenes Auto: kein Feld/Windschatten/Auto-Gelb/Box/Meisterschaft.
+      if (ghostFieldRacing().indexOf(onCar) >= 0) f.push('online-Auto in ghostFieldRacing');
+      if (typeof autoGelbIstNpc === 'function' && autoGelbIstNpc(onCar)) f.push('online-Auto loest Auto-Gelb aus');
+      if (pitErlaubt(onCar)) f.push('online-Auto darf pitten');
+      if (typeof meisterDarfMit === 'function' && meisterDarfMit('online')) f.push('online-Rolle in lokaler Meisterschaft');
+
+      // Garage-Rolle nur auf Bahn, Option mit WIP und small in .opt-label.
+      if (!garRollenFrei(onCar).some((x) => x.id === 'online')) f.push('Rolle online auf Bahn nicht waehlbar');
+      trackMode = 'off'; onCar.role = 'none';
+      if (garRollenFrei(onCar).some((x) => x.id === 'online')) f.push('Rolle online im Ausdruck-Modus waehlbar');
+      const optEl = $('on-echt-online');
+      const optRow = optEl && optEl.closest('.opt-row');
+      if (!optRow || !optRow.querySelector('.wip-tag') || !optRow.querySelector('.opt-label small')) {
+        f.push('Option #on-echt-online ohne WIP oder small in .opt-label');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Karte, Rangliste (2 ferne Runden), Ergebnis, Online-Zeichen, keine Wirkung auf eigenes Auto, Garage/Option ok' };
+  });
+
+  stAdd('Online-Echt v1.8.166: 45-ms-BLE-Takt des Spielers unberuehrt', () => {
+    const f = [];
+    const src = typeof controlHeartbeat === 'function' ? controlHeartbeat.toString() : '';
+    if (!src) f.push('controlHeartbeat fehlt');
+    if (/\beo[A-Z]|mgAufnehmen|imGeist/.test(src)) f.push('controlHeartbeat enthaelt Online-Gegner-Arbeit');
+    const t0 = performance.now();
+    let s = 0;
+    for (let i = 0; i < 100; i++) s += eoReglerRechnen(0.55, (i % 11) * 0.2 - 1.0, 0.9, 1.2);
+    const dt = performance.now() - t0;
+    if (!(dt < 25) || !Number.isFinite(s)) f.push('Regler zu langsam: ' + dt.toFixed(2) + ' ms');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'controlHeartbeat unveraendert, 100x Regler in ' + dt.toFixed(2) + ' ms' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -152873,7 +153251,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // von Host und mehreren Fahrern plus Ghosts auf der Strecke bleibt Hardware-verifikation.
   function mpPositionen() {
     let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
-      .filter((m) => m && m.index !== null && m.index !== undefined);
+      // v1.8.166: WLAN-Gegner senden ihren Punkt selbst an den Host (kein Doppelpunkt auf dem Info-Screen);
+      // Internet-Multiplayer-Gegner (quelle 'im') gehen mit g:1 durch, damit auch ein lokaler Info-Screen sie zeigt.
+      .filter((m) => m && m.index !== null && m.index !== undefined && !(m.fern && m.quelle === 'mp'));
     // v1.8.130: die eigene Probe fuer die Mitspieler-Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
     // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
     // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.
@@ -152884,7 +153264,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                     c: m.farbe || '#ffffff',
                     k: String(m.rolle === 'player' ? (mp.name || m.kuerzel || '') : (m.kuerzel || ''))
                          .slice(0, 3),
-                    g: m.rolle === 'ghost' ? 1 : 0 };
+                    g: (m.rolle === 'ghost' || m.rolle === 'online') ? 1 : 0 };
         if (m.w) o.w = m.w;
         return o;
       });
@@ -155055,7 +155435,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ((!hatServerProben && !p2pFrisch) || !meins.c || info.c !== meins.c) continue;
       const g = vorhanden || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
-      g.echt = s ? (s.pt === 'r') : (info.m === 'r');
+      g.echt = (s && s.pt) ? (s.pt === 'r') : (info.m === 'r');
       g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
@@ -156235,14 +156615,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // virtuell faehrt (sonst sieht es keiner), dann alle MG_SENDE_ECHT_MS (500 ms wie die Kartenpunkte im Rennen; der
   // 45-ms-Funktakt laeuft auf demselben Faden). Abrufen: alle MG_POLL_MS (400 ms), solange man selbst virtuell faehrt
   // und ein anderer auf derselben Strecke Proben schickt; sonst die alten Takte (1,5 s, im Rennen 3 s).
-  const MG_SENDE_MS = 250, MG_SENDE_ECHT_MS = 500, MG_POLL_MS = 400;
+  const MG_SENDE_MS = 250, MG_SENDE_ECHT_MS = 500, MG_POLL_MS = 400, MG_POLL_ECHT_MS = 500;
   const MG_FRISCH_S = 5;     // aelter (posAlter) = weg
   const MG_PROBEN = 3;
-  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false };
+  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false, andereEcht: false };
 
   function mgHostJetzt() { return Date.now() + (mp.offset || 0); }
   function mgVirtuell() { return typeof vfAktiv === 'function' && vfAktiv(); }
-  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.uhr.zuletzt = 0; }
+  function mgEchtOnlineAn() { return typeof eoOptionAn === 'function' ? eoOptionAn() : true; }
+  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.andereEcht = false; mg.uhr.zuletzt = 0; }
 
   // Der eigene Ort jetzt: { virt, o: { v, q } } oder null (kein Ort, kein Streckencode).
   function mgOrtJetzt() {
@@ -156253,11 +156634,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function mgSendenSoll() {
     if (!mp.an) return false;
     if (mgVirtuell()) return !!mgOrtJetzt();
-    return mg.andereVirtuell && !!mgOrtJetzt();
+    // v1.8.166: im echten Fahren auch senden, wenn ein anderer echter Fahrer auf derselben Strecke ist
+    // und die Option Online-Gegner aktiv ist (Takt bleibt MG_SENDE_ECHT_MS = 500 ms, BLE unberuehrt).
+    return (mg.andereVirtuell || (mg.andereEcht && mgEchtOnlineAn())) && !!mgOrtJetzt();
   }
   function mgSendeMs() { return mgVirtuell() ? MG_SENDE_MS : MG_SENDE_ECHT_MS; }
   // Schneller Abruf (ms) oder 0 = die alten Takte.
-  function mgPollMs() { return mp.an && mgVirtuell() && Object.keys(mg.geister).length ? MG_POLL_MS : 0; }
+  function mgPollMs() {
+    if (!mp.an || !Object.keys(mg.geister).length) return 0;
+    if (mgVirtuell()) return MG_POLL_MS;
+    return mgEchtOnlineAn() ? MG_POLL_ECHT_MS : 0;
+  }
 
   // Teil und Anteil im Teil zu einem Rundenanteil v der virtuellen Fahrt (fuer den Kartenpunkt).
   function mgTeilOrt(v) {
@@ -156335,19 +156722,30 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   // Aus mpHolen: Geister aus dem Host-Stand. Nur andere Fahrer, nur frische Proben, nur GENAU derselbe Streckencode.
-  // Wer selbst echt faehrt, legt keine Geister an, merkt sich aber, ob jemand virtuell faehrt (dann schickt er seine
-  // Probe mit, mgSendenSoll).
+  // v1.8.166: im echten Fahren (wenn eoOptionAn) werden echte Mitspieler (w.m === 'r') derselben Strecke in
+  // mg.geister aufgenommen und andere echte Fahrer gemerkt (andereEcht), damit beide Seiten ihre Proben senden.
   function mgAufnehmen(d) {
-    const meins = imStrecke(), virt = mgVirtuell(), jetzt = mgHostJetzt();
+    const meins = imStrecke(), virt = mgVirtuell(), jetzt = mgHostJetzt(), echtAn = !virt && mgEchtOnlineAn();
     const da = {};
-    let andere = false;
+    let andere = false, andereEcht = false;
+    const hostStrecke = (d && typeof d.strecke === 'string') ? d.strecke : '';
     for (const f of ((d && d.fahrer) || [])) {
       if (!f || !f.id || f.id === mp.id) continue;
-      if (!(Number(f.posAlter) <= MG_FRISCH_S)) continue;
       const w = mgProbeLesen(f);
-      if (!w || !meins.c || w.c !== meins.c) continue;
+      if (!w) {
+        // Noch keine Probe vom anderen Fahrer (z. B. zwei echte Fahrer vor dem ersten Bericht):
+        // wenn aktiv und dieselbe (oder noch keine) Host-Strecke, eigene Probe senden, damit die
+        // Gegenseite uns sofort sieht.
+        if (meins.c && (typeof mpAktiv !== 'function' || mpAktiv(f)) && (!hostStrecke || hostStrecke === meins.c)) {
+          andereEcht = true;
+        }
+        continue;
+      }
+      if (!(Number(f.posAlter) <= MG_FRISCH_S)) continue;
+      if (!meins.c || w.c !== meins.c) continue;
       if (w.m === 'v') andere = true;
-      if (!virt) continue;
+      if (w.m === 'r') andereEcht = true;
+      if (!virt && !(echtAn && w.m === 'r')) continue;
       const g = mg.geister[f.id] || (mg.geister[f.id] = imGeistNeu(f.id));
       da[f.id] = true;
       g.echt = w.m === 'r';
@@ -156359,6 +156757,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;
+    mg.andereEcht = andereEcht;
   }
 
   // Aus vfSzeneMalen (60d-virtuell.js), nach den Internet-Geistern.
@@ -156370,6 +156769,493 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function mgGeisterSchatten(gl, SP) {
     if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
     imGeisterSchattenQuelle(gl, SP, mg.geister, mgHostJetzt(), mg.uhr);
+  }
+  // ============================== ECHTE ONLINE-GEGNER (v1.8.166, WIP) ==============================
+  //
+  // BESTELLT (2026-12-09): "multiplayer fuer echte autos so bauen, dass deren position ueber die
+  // mitgeteilte zeit und position uebertragen wird (ich also online fahren kann und das gegner
+  // auto bei mir auf der matte faehrt)"
+  //
+  // Ein ferner Spieler, der auf GENAU derselben Strecke (gleicher Streckencode) ein ECHTES Auto
+  // faehrt (Modus 'r' im Internet Multiplayer im.geister oder WLAN-Mehrspieler mg.geister),
+  // erscheint hier im echten Fahren wie ein NPC:
+  //   1. Mit einem eigenen physischen Auto (Garagenrolle 'online', "Online-Gegner (WIP)"): ein
+  //      geschlossener Temporegler (eoZielTempo) ueber dem normalen NPC-Fahren (Leitplankenmodus,
+  //      Kurven-/Haarnadeldeckel, sicheres MAX-Profil, Abgangsschutz) regelt das Gas anhand des
+  //      gemessenen Orts des eigenen Autos (ghostOrtGes) gegen die geglaettete Zielposition aus
+  //      den Proben des Gegners (nie rueckwaerts, nie schneller als das sichere Profil, haelt bei
+  //      ausbleibenden Proben sauber an).
+  //   2. Sichtbar auf Karte (Editor, Cockpit-Uebersicht, Info-Screen), in der Rangliste und im
+  //      Ergebnis mit Namen und Online-/WLAN-Zeichen; Runden und Zeiten kommen ausschliesslich
+  //      aus den gemeldeten Runden des fernen Spielers, nicht aus lokaler Zaehlung.
+  //   3. Keine Wirkung auf das eigene Auto: keine Kollision, kein Blocken, kein Windschatten,
+  //      kein lokales Auto-Gelb, keine Rammstrafe, kein Boxenstopp, kein Mehraufwand im
+  //      45-ms-Sendetakt des Spielers.
+
+  const EO_STORE = 'omegasim-echt-online';
+  const EO_STALE_MS = 4500;          // aeltere Proben: Gegner gilt als weg / Auto haelt an
+  const EO_KP = 0.45;                // Reglerverstaerkung: Zieltempo je Kachel Lagefehler
+  const EO_TOTBAND = 0.04;           // Totband in Kacheln (gegen Gas-Pendeln am Zielpunkt)
+  const EO_STEHT_RATE = 0.04;        // Kacheln/s: darunter gilt der ferne Fahrer als stehend
+  const EO_HALT_ABW = -0.85;         // ab so vielen Kacheln Vorsprung darf das Auto bis auf 0 bremsen
+  const EO_SYNC_MS = 40;             // Drossel fuer den Quellenabgleich (hoechstens ~25 Hz)
+  const EO_FARBEN = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#fb923c'];
+
+  const eo = {
+    liste: [],         // aktuelle ferne Echt-Gegner auf derselben Strecke
+    nachId: {},        // key -> Eintrag (behaelt geglaetteten Ort und Rundenhistorie ueber Takte)
+    bindung: {},       // carKey -> remoteKey (stabile 1:1-Zuordnung je physischem 'online'-Auto)
+    letzteUhr: 0,      // performance.now() des letzten Schritts
+    syncAt: 0,         // performance.now() des letzten Quellenabgleichs
+  };
+
+  // ---- Option (Standard AN, gespeichert unter EO_STORE) -------------------------------------------
+  function eoOptionAn() {
+    const el = typeof $ === 'function' ? $('on-echt-online') : null;
+    if (el) return !!el.checked;
+    try { return localStorage.getItem(EO_STORE) !== '0'; } catch (e) { return true; }
+  }
+  function eoOptionSetzen(an) {
+    const v = !!an;
+    try { localStorage.setItem(EO_STORE, v ? '1' : '0'); } catch (e) { /* privat */ }
+    const el = typeof $ === 'function' ? $('on-echt-online') : null;
+    if (el && el.checked !== v) el.checked = v;
+    if (!v) eoZuruecksetzen();
+    if (typeof mpPosTakt === 'function') mpPosTakt();
+    if (typeof mpPollTakt === 'function') mpPollTakt();
+  }
+  (function eoOptionInit() {
+    const el = typeof $ === 'function' ? $('on-echt-online') : null;
+    if (!el) return;
+    try { el.checked = localStorage.getItem(EO_STORE) !== '0'; } catch (e) { el.checked = true; }
+    el.addEventListener('change', () => eoOptionSetzen(!!el.checked));
+  })();
+
+  function eoZuruecksetzen() {
+    eo.liste = [];
+    eo.nachId = {};
+    eo.bindung = {};
+    eo.letzteUhr = 0;
+    eo.syncAt = 0;
+  }
+
+  function eoEsc(x) {
+    return String(x === undefined || x === null ? '' : x)
+      .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  }
+
+  // Kleines Zeichen fuer Rangliste und Ergebnis: Weltkugel (Internet) oder Funkwellen (WLAN).
+  function eoBadgeHtml(quelle) {
+    const tip = quelle === 'mp' ? t('WLAN-Mehrspieler') : t('Internet Multiplayer');
+    const svg = quelle === 'mp'
+      ? '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">'
+        + '<path d="M2 6.5a8.5 8.5 0 0 1 12 0M4.5 9.2a5 5 0 0 1 7 0M7 12a1.4 1.4 0 0 1 2 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">'
+        + '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+        + '<ellipse cx="8" cy="8" rx="2.8" ry="6" fill="none" stroke="currentColor" stroke-width="1.2"/>'
+        + '<path d="M2.2 8h11.6" stroke="currentColor" stroke-width="1.2"/></svg>';
+    return '<span class="eo-badge eo-badge-' + (quelle === 'mp' ? 'mp' : 'im')
+      + '" title="' + eoEsc(tip) + '">' + svg + '</span>';
+  }
+
+  // ---- Hilfen fuer Ort, Farbe und gemeldete Runden ------------------------------------------------
+  function eoFarbeFuer(key) {
+    let h = 0;
+    const s = String(key || '');
+    for (let i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) | 0;
+    return EO_FARBEN[Math.abs(h) % EO_FARBEN.length];
+  }
+
+  function eoAutoKey(car) {
+    if (!car) return '';
+    return String((car.device && car.device.id) || car.tag || car.alias || '');
+  }
+
+  // Rundenliste fuer raceAllCars()/ovDaten()/renderRaceResults() aus den GEMELDETEN Runden des fernen
+  // Spielers (nie lokal simuliert). Behaelt beobachtete Einzelrunden und gleicht Gesamtzeit ueber
+  // vorlauf ab, damit die Sortierung (Runden, dann Gesamtzeit) exakt dem Fernstand entspricht.
+  function eoRundenAbgleichen(e, n, summeMs, letzteMs, besteMs) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (n === 0) {
+      e.laps = [];
+      e.vorlauf = 0;
+      e.rundenN = 0;
+      return;
+    }
+    const gLetzte = Number.isFinite(letzteMs) && letzteMs > 0 ? Math.round(letzteMs) : 0;
+    const gBeste = Number.isFinite(besteMs) && besteMs > 0 ? Math.round(besteMs) : 0;
+    const gSumme = Number.isFinite(summeMs) && summeMs > 0 ? Math.round(summeMs) : 0;
+    if (!Array.isArray(e.laps) || n < e.rundenN) e.laps = [];
+    if (n === e.rundenN + 1 && gLetzte > 0) {
+      e.laps.push({ ms: gLetzte });
+    } else if (n !== e.laps.length) {
+      const ersatz = gLetzte || gBeste || (gSumme ? Math.round(gSumme / n) : 10000);
+      while (e.laps.length < n) e.laps.push({ ms: ersatz });
+      if (e.laps.length > n) e.laps.length = n;
+    }
+    if (gLetzte > 0 && e.laps.length) e.laps[e.laps.length - 1] = { ms: gLetzte };
+    if (gBeste > 0 && e.laps.length) {
+      let minMs = Infinity;
+      for (let i = 0; i < e.laps.length; i++) if (e.laps[i].ms < minMs) minMs = e.laps[i].ms;
+      if (minMs > gBeste) {
+        const idx = e.laps.length > 1 ? 0 : 0;
+        e.laps[idx] = { ms: gBeste };
+      }
+    }
+    let sum = 0;
+    for (let i = 0; i < e.laps.length; i++) sum += e.laps[i].ms;
+    e.vorlauf = gSumme > 0 ? Math.max(0, gSumme - sum) : 0;
+    e.rundenN = n;
+  }
+
+  // Adaptiver Verzug fuer die Interpolation des fernen Autos (ms): bei direktem WebRTC (~20 Hz)
+  // knapp hinter der neuesten Probe, beim Relais/WLAN passend zur gemessenen Verspaetung.
+  function eoAdaptiverVerzug(g, mono) {
+    const p2pFrisch = !!(g && g.p2pAt && (mono - g.p2pAt) < 1800);
+    const lags = g && Array.isArray(g.lags) ? g.lags : [];
+    const letzterLag = lags.length ? lags[lags.length - 1] : (p2pFrisch ? 60 : 400);
+    if (p2pFrisch) return Math.max(80, Math.min(500, letzterLag + 80));
+    const ziel = g && Number.isFinite(g.verzugZiel) ? g.verzugZiel * 0.55 : (letzterLag + 200);
+    return Math.max(250, Math.min(2200, ziel));
+  }
+
+  // Ein Zeitschritt fuer den geglaetteten Sollort eines fernen Gegners: interpoliert aus dem
+  // Probenpuffer (imGeistZiel mit adaptivem Verzug) und bewegt sich streng monoton (nie rueckwaerts).
+  function eoGegnerSchritt(e, g, tNow, dt, n, mono) {
+    if (!g || !g.proben || !g.proben.length || !(n >= 3)) return false;
+    const verzug = eoAdaptiverVerzug(g, mono);
+    const ziel = imGeistZiel(g, tNow - verzug);
+    if (!ziel || !Number.isFinite(ziel.v)) return false;
+    const rate = Math.max(0, Number.isFinite(ziel.r) ? ziel.r : 0);
+    const d = Math.max(0, Math.min(0.25, dt || 0));
+    if (e.ort === null || e.ort === undefined) {
+      e.ort = ziel.v;
+    } else if (ziel.v - e.ort > n * 0.45) {
+      // Grosser Vorwaertssprung (z. B. nach langer Pause): nachziehen statt ewig hinterherkriechen.
+      e.ort = ziel.v;
+    } else {
+      const fehl = ziel.v - e.ort;
+      const korrMax = (0.6 * rate + 0.02 * n) * d;
+      let schritt = rate * d + Math.max(-korrMax, Math.min(korrMax, fehl * (1 - Math.exp(-d / 0.25))));
+      // Streng vorwaerts: faehrt das Auto vorwaerts (oder ist eine Probe leicht zurueckgesprungen),
+      // wartet der Sollort statt rueckwaerts zu gehen.
+      if (schritt < 0) schritt = 0;
+      e.ort += schritt;
+    }
+    const w = ((e.ort % n) + n) % n;
+    e.index = Math.floor(w);
+    e.phase = Math.max(0, Math.min(0.999999, w - e.index));
+    e.rate = rate;
+    e.verzug = verzug;
+    e.ortGes = (e.rundenN || 0) * n + w;
+    return true;
+  }
+
+  // ---- Quellen sammeln: Internet Multiplayer (im.geister) und WLAN-Mehrspieler (mg.geister) -------
+  // Nur Modus 'r', nur GENAU derselbe Streckencode, nur frische Proben (<= EO_STALE_MS).
+  function eoQuellenSync(erzwingen) {
+    const mono = performance.now();
+    if (!erzwingen && eo.syncAt && mono - eo.syncAt < EO_SYNC_MS) return eo.liste;
+    const dt = eo.letzteUhr ? Math.max(0, Math.min(0.25, (mono - eo.letzteUhr) / 1000)) : 0.05;
+    eo.syncAt = mono;
+    eo.letzteUhr = mono;
+
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    if (!eoOptionAn() || virt) {
+      eo.liste = [];
+      return eo.liste;
+    }
+    const meins = typeof imStrecke === 'function' ? imStrecke() : { c: '', n: 0 };
+    const n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
+    if (!meins.c || !(n >= 3)) {
+      eo.liste = [];
+      return eo.liste;
+    }
+
+    const aktiv = {};
+    const neuListe = [];
+
+    // 1. Internet Multiplayer (WebRTC P2P ~20 Hz oder Apps-Script-Relais)
+    if (typeof im !== 'undefined' && im && im.an && im.raum && im.geister) {
+      const tIm = typeof imServerJetzt === 'function' ? imServerJetzt() : Date.now();
+      const spieler = im.raum.spieler || [];
+      for (const p of spieler) {
+        if (!p || !p.pid || p.pid === im.pid) continue;
+        if (typeof imAktiv === 'function' && !imAktiv(p)) continue;
+        const info = p.info || {};
+        if (info.c !== meins.c) continue;
+        const g = im.geister[p.pid];
+        if (!g || !g.echt || !g.proben || !g.proben.length) continue;
+        const letzte = g.proben[g.proben.length - 1];
+        const p2pAlter = g.p2pAt ? Math.max(0, mono - g.p2pAt) : Infinity;
+        const serverAlter = Math.max(0, tIm - letzte.t);
+        const alter = Math.min(p2pAlter, serverAlter);
+        if (!(alter <= EO_STALE_MS)) continue;
+
+        const key = 'im:' + p.pid;
+        const e = eo.nachId[key] || (eo.nachId[key] = {
+          key, pid: String(p.pid), quelle: 'im', name: '', farbe: eoFarbeFuer(key),
+          ort: null, ortGes: null, index: 0, phase: 0, rate: 0, verzug: 0,
+          laps: [], vorlauf: 0, rundenN: 0,
+        });
+        e.name = (typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '')).trim() || 'Online';
+        e.alter = alter;
+        e.geist = g;
+        e.p2p = p2pAlter < 1800;
+        const s = im.rennen && typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
+        if (s) {
+          eoRundenAbgleichen(e, s.n, s.z, s.l, s.b);
+        } else {
+          eoRundenAbgleichen(e, 0, 0, 0, 0);
+        }
+        if (eoGegnerSchritt(e, g, tIm, dt, n, mono)) {
+          aktiv[key] = true;
+          neuListe.push(e);
+        }
+      }
+    }
+
+    // 2. WLAN-Mehrspieler (mg.geister aus dem w-Feld der Kartenpunkte)
+    if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
+      const tMp = typeof mgHostJetzt === 'function' ? mgHostJetzt() : Date.now();
+      const fahrer = (typeof mpLetzterStand !== 'undefined' && mpLetzterStand && mpLetzterStand.fahrer) || [];
+      for (const f of fahrer) {
+        if (!f || !f.id || f.id === mp.id) continue;
+        if (typeof mpAktiv === 'function' && !mpAktiv(f)) continue;
+        if (f.posAlter !== undefined && !(Number(f.posAlter) <= EO_STALE_MS / 1000)) continue;
+        const g = mg.geister[f.id];
+        if (!g || !g.echt || !g.proben || !g.proben.length) continue;
+        const letzte = g.proben[g.proben.length - 1];
+        const alter = Math.max(0, tMp - letzte.t);
+        if (!(alter <= EO_STALE_MS)) continue;
+
+        const key = 'mp:' + f.id;
+        const e = eo.nachId[key] || (eo.nachId[key] = {
+          key, pid: String(f.id), quelle: 'mp', name: '', farbe: eoFarbeFuer(key),
+          ort: null, ortGes: null, index: 0, phase: 0, rate: 0, verzug: 0,
+          laps: [], vorlauf: 0, rundenN: 0,
+        });
+        e.name = (typeof imSchildName === 'function' ? imSchildName(f.name) : String(f.name || '')).trim() || 'WLAN';
+        e.alter = alter;
+        e.geist = g;
+        e.p2p = false;
+        const summeMs = Number.isFinite(f.summe) ? Number(f.summe) : 0;
+        const letzteMs = Number.isFinite(f.letzte) && f.letzte > 0 ? Math.round(f.letzte * 1000) : 0;
+        const besteMs = Number.isFinite(f.beste) && f.beste > 0 ? Math.round(f.beste * 1000) : 0;
+        eoRundenAbgleichen(e, f.laps || 0, summeMs, letzteMs, besteMs);
+        if (eoGegnerSchritt(e, g, tMp, dt, n, mono)) {
+          aktiv[key] = true;
+          neuListe.push(e);
+        }
+      }
+    }
+
+    // Veraltete Eintraege aufraeumen.
+    Object.keys(eo.nachId).forEach((k) => { if (!aktiv[k]) delete eo.nachId[k]; });
+    neuListe.sort((a, b) => a.key.localeCompare(b.key));
+    eo.liste = neuListe;
+    eoBindungenAbgleichen();
+    return eo.liste;
+  }
+
+  // ---- Stabile 1:1-Zuordnung zwischen physischen 'online'-Autos und fernen Gegnern ----------------
+  function eoBindungenAbgleichen() {
+    if (typeof garage === 'undefined' || !Array.isArray(garage)) return;
+    const onlineAutos = garage.filter((c) => c && c.role === 'online');
+    const autoKeys = new Set(onlineAutos.map(eoAutoKey).filter(Boolean));
+    // Verschwundene Autos oder verschwundene Gegner loesen.
+    Object.keys(eo.bindung).forEach((ck) => {
+      if (!autoKeys.has(ck) || !eo.nachId[eo.bindung[ck]]) delete eo.bindung[ck];
+    });
+    const belegt = new Set(Object.values(eo.bindung));
+    for (const car of onlineAutos) {
+      const ck = eoAutoKey(car);
+      if (!ck || eo.bindung[ck]) continue;
+      const frei = eo.liste.find((e) => !belegt.has(e.key));
+      if (frei) {
+        eo.bindung[ck] = frei.key;
+        belegt.add(frei.key);
+      }
+    }
+  }
+
+  function eoBindung(car) {
+    if (!car || car.role !== 'online') return null;
+    eoQuellenSync(false);
+    const ck = eoAutoKey(car);
+    const rk = ck ? eo.bindung[ck] : null;
+    return rk ? (eo.nachId[rk] || null) : null;
+  }
+
+  function eoAutoFuerGegner(remoteKey) {
+    if (typeof garage === 'undefined' || !Array.isArray(garage)) return null;
+    for (const car of garage) {
+      if (!car || car.role !== 'online') continue;
+      const ck = eoAutoKey(car);
+      if (ck && eo.bindung[ck] === remoteKey) return car;
+    }
+    return null;
+  }
+
+  // ---- Geschlossener Temporegler fuer das physische 'online'-Auto (aus ghostTick gerufen) ----------
+  //
+  // target (basis): das sichere Grundtempo nach Kurvenabzug, Haarnadel- und Weitkurvendeckel, Gelb.
+  // Gibt ein neues Zieltempo in [0, maxSicher] zurueck:
+  //   - Ziel voraus (abw > 0): schneller als basis, gedeckelt durch das sichere NPC-Profil (ghostMaxTempo /
+  //     Haarnadel-Deckel / Gelb). Kann das Auto dem Gegner in einer Kurve nicht folgen, faehrt es dort
+  //     sicher am Profil-Limit und holt auf der naechsten Geraden auf.
+  //   - Ziel dahinter (abw < 0): langsamer als basis; bei kleinem Vorsprung weich gebremst (ueber der
+  //     Leseschwelle, damit das Muster weiter gelesen wird), bei grossem Vorsprung bis auf 0.
+  //   - Gegner steht oder Proben veraltet/weg: 0 (haelt ruhig an, ohne Abgangsalarm).
+  //   - Nie rueckwaerts (immer >= 0).
+  function eoReglerRechnen(basis, abw, maxSicher, gegnerRate) {
+    const maxT = Math.max(0, Math.min(1, Number.isFinite(maxSicher) ? maxSicher : basis));
+    const b = Math.max(0, Math.min(maxT, Number.isFinite(basis) ? basis : 0));
+    if (gegnerRate !== undefined && gegnerRate < EO_STEHT_RATE && abw <= 0.15) return 0;
+    const effAbw = Math.abs(abw) <= EO_TOTBAND ? 0 : (abw - Math.sign(abw) * EO_TOTBAND);
+    let soll = b + EO_KP * effAbw;
+    if (abw < 0) {
+      if (abw <= EO_HALT_ABW) {
+        soll = Math.max(0, soll);
+      } else {
+        // Maessig voraus: sanft drosseln, aber ueber dem Leseboden halten solange der Abstand klein ist.
+        const leseBoden = Math.min(b, typeof GHOST_READ_MIN === 'number' ? GHOST_READ_MIN : 0.35);
+        soll = Math.max(leseBoden * Math.max(0, 1 + abw / Math.abs(EO_HALT_ABW)), soll);
+      }
+    }
+    return Math.max(0, Math.min(maxT, soll));
+  }
+
+  function eoZielTempo(car, basis, tight, here, now) {
+    const g = car && car.ghost;
+    if (!g || car.role !== 'online') return basis;
+    eoQuellenSync(false);
+    const gegner = eoBindung(car);
+    if (!gegner) {
+      g.onlineWartet = true;
+      g.eoZielId = null;
+      g.eoAbw = null;
+      g.gnadeBis = Math.max(g.gnadeBis || 0, (now || rennZeitJetzt()) + (typeof GHOST_START_GNADE_MS === 'number' ? GHOST_START_GNADE_MS : 3000));
+      return 0;
+    }
+    // Proben-Stille oder Gegner steht: ruhig anhalten, Startgnade erneuern.
+    const n = currentTrackTiles ? currentTrackTiles.length : 0;
+    const ist = typeof ghostOrtGes === 'function' ? ghostOrtGes(car) : null;
+    if (ist === null || !(n >= 3)) {
+      if (gegner.rate < EO_STEHT_RATE) {
+        g.onlineWartet = true;
+        g.gnadeBis = Math.max(g.gnadeBis || 0, (now || rennZeitJetzt()) + (typeof GHOST_START_GNADE_MS === 'number' ? GHOST_START_GNADE_MS : 3000));
+        return 0;
+      }
+      // Erstes Anfahren, bis die erste Kachel gemeldet wurde: sicher im Grundtempo anrollen.
+      g.onlineWartet = false;
+      return Math.max(0, Math.min(basis, typeof ghostMaxTempo === 'function' ? ghostMaxTempo(car) : basis));
+    }
+
+    // Stetige Ausrichtung ueber Runden ohne Sprung an der halben Runde.
+    if (g.eoZielId !== gegner.key || g.eoLapShift === undefined || g.eoLapShift === null) {
+      g.eoZielId = gegner.key;
+      g.eoLapShift = Math.round((gegner.ort - ist) / n);
+    }
+    let abw = (gegner.ort - g.eoLapShift * n) - ist;
+    if (Math.abs(abw) > n * 0.85) {
+      g.eoLapShift = Math.round((gegner.ort - ist) / n);
+      abw = (gegner.ort - g.eoLapShift * n) - ist;
+    }
+    g.eoAbw = abw;
+    g.eoZielOrt = gegner.ort;
+    g.eoIstOrt = ist;
+
+    // Sichere Obergrenze aus dem NPC-Profil (MAX-Profil je Teil, Haarnadel und Gelb noch enger).
+    let maxSicher = typeof ghostMaxTempo === 'function' ? ghostMaxTempo(car) : 1;
+    const haar = (here >= 2) || (tight >= 2);
+    if (haar) {
+      const hm = typeof ghostCfg !== 'undefined' && Number.isFinite(ghostCfg.haarnadelMax) ? ghostCfg.haarnadelMax : 0.35;
+      maxSicher = Math.min(maxSicher, hm, basis);
+    }
+    if (typeof flagState !== 'undefined' && flagState !== 'green') {
+      maxSicher = Math.min(maxSicher, basis);
+    }
+    if (typeof raceFormationLap !== 'undefined' && raceFormationLap) {
+      maxSicher = Math.min(maxSicher, basis);
+    }
+
+    const ziel = eoReglerRechnen(basis, abw, maxSicher, gegner.rate);
+    g.onlineWartet = ziel <= 0.01;
+    if (g.onlineWartet) {
+      g.gnadeBis = Math.max(g.gnadeBis || 0, (now || rennZeitJetzt()) + (typeof GHOST_START_GNADE_MS === 'number' ? GHOST_START_GNADE_MS : 3000));
+    }
+    return ziel;
+  }
+
+  // ---- Anzeige: Karte, Rangliste, Garage ----------------------------------------------------------
+  function eoKartenKuerzel(e) {
+    const n = String((e && e.name) || 'ON').trim();
+    return n.slice(0, 3) || 'ON';
+  }
+
+  // Kartenpunkte fuer trackCarMarks() (60-track.js): alle aktiven fernen Gegner, die NICHT schon
+  // durch ein physisches 'online'-Auto mit gemessenem Ort in der Liste stehen.
+  function eoKartenMarken(schonGebunden) {
+    const liste = eoQuellenSync(false);
+    if (!liste.length) return [];
+    const out = [];
+    for (const e of liste) {
+      if (schonGebunden && schonGebunden.has(e.key)) continue;
+      const auto = eoAutoFuerGegner(e.key);
+      const farbe = auto && typeof carColor === 'function' ? carColor(auto).hex : e.farbe;
+      const modell = auto && typeof carModellWert === 'function' ? carModellWert(auto.modellId) : '';
+      out.push({
+        index: e.index,
+        phase: e.phase,
+        farbe,
+        modell,
+        kuerzel: eoKartenKuerzel(e),
+        quer: 0,
+        rolle: 'online',
+        fern: true,
+        quelle: e.quelle,
+        onlineId: e.key,
+      });
+    }
+    return out;
+  }
+
+  // Eintraege fuer raceAllCars() (70-race.js): Name, Farbe (vom gebundenen physischen Auto oder
+  // fest je Gegner), gemeldete Runden/Zeiten des fernen Spielers und sein Ort auf der Strecke.
+  function eoStandDaten() {
+    const liste = eoQuellenSync(false);
+    if (!liste.length) return [];
+    return liste.map((e) => {
+      const auto = eoAutoFuerGegner(e.key);
+      const farbe = auto && typeof carColor === 'function' ? carColor(auto).hex : e.farbe;
+      const modellId = auto && typeof carModellWert === 'function' ? carModellWert(auto.modellId) : '';
+      return {
+        name: e.name,
+        role: 'online',
+        id: 'eo:' + e.key,
+        fernId: e.pid,
+        quelle: e.quelle,
+        online: true,
+        farbe,
+        farbeId: null,
+        kennung: null,
+        modellId,
+        alias: e.name,
+        ort: e.ortGes,
+        laps: e.laps || [],
+        vorlauf: e.vorlauf || 0,
+        sektoren: [],
+      };
+    });
+  }
+
+  // Kurzstatus fuer die Garagenkarte eines physischen 'online'-Autos.
+  function eoGarageStatus(car) {
+    if (!eoOptionAn()) return t('Option „Online-Gegner als Auto zeigen“ ist aus');
+    const g = eoBindung(car);
+    if (g) return t('Folgt') + ' ' + g.name + ' (' + (g.quelle === 'mp' ? 'WLAN' : (g.p2p ? 'P2P' : 'Online')) + ')';
+    return t('Wartet auf Online-Gegner auf derselben Strecke');
   }
   // ============================== VOREINSTELLUNGEN ==============================
   // presetControls() sucht NUR in #tab-options. Die Karte verspricht "nicht die
