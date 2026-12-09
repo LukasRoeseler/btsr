@@ -11564,6 +11564,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v0.9.56: die Ghost-Presets (Einfach/Mittel/Schnell) ersetzen die feine Prozentzahl.
       // Die Stufe aendert nur das Geradentempo, in der Kurve gilt immer das Mittel-Tempo.
       let target = ghostStufeFaktor(car);
+      // v1.8.151: Drivatar (98p-drivatar.js) einmal je Takt (misst dabei die Teilzeiten); wirkt erst unten nach allen
+      // Deckeln (dvZielTempo), auch bei MAX. Unter Gelb, in der Box und in der Startrunde 1.
+      const dvF = typeof dvTempo === 'function' ? dvTempo(car) : 1;
       // Der gelernte Tempofaktor. Er steht VOR der gelben Flagge, damit das Limit unter
       // Gelb wirklich das Limit ist: ein lernender Ghost darf sich nicht ueber eine
       // Neutralisierung hinwegsetzen.
@@ -11878,6 +11881,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (car.role === 'safetycar' && !scAufstellung && ((g.scHeim && !g.randHalt) || scVorlaufRand)) target = Math.max(SC_EINFAHRT_MIN, Math.min(target, scHeimTempo()));
       target = ghostHaarnadelDeckel(car, target, Math.max(tight, here));
       if (ortOk !== false && !underYellow && !raceFormationLap) target = ghostWeitDeckel(car, target);   // v1.7.4
+      // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Der Drivatar-Faktor nach allen
+      // Deckeln, begrenzt auf das MAX-Profil an dieser Stelle (schneller kann das Auto nicht sicher) und den Fahrboden.
+      if (dvF !== 1 && typeof dvZielTempo === 'function') target = dvZielTempo(car, target, dvF);
       const pz = pitZiel(car);
       if (pz !== null) {
         // Anfahrt neben der Strecke: das Einfahrtstempo ist eine OBERGRENZE, und in Kurven gilt dieselbe

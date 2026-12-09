@@ -3700,7 +3700,7 @@
     const h = [];
     for (let k = 0; k < n; k++) h.push((k + 1 < n ? z[k + 1] : x.ms) - z[k]);
     if (h.some((v) => !(v > 0))) return null;
-    return { x, h, e: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
+    return { x, h, e: null, g: null, gem: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
   }
   // Grundzeit je Teil (ms) aus der Tempokurve der NPC-Spur: Abschnitt i gehoert zu Teil pts[i+1].tile.
   function vfDvGrundzeit(npc, B, pts, n) {
@@ -3715,17 +3715,34 @@
     const mittel = e.reduce((a, b) => a + b, 0) / n || 1000;
     return e.map((x) => (x > 0 ? x : mittel));
   }
+  // v1.8.151 BESTELLT: "drivatare: npcs schaffen nicht die zielzeiten, bitte pruefen". Gemessen (vfNpcSteuern, 60 Bilder/s,
+  // SR3G2R3G, Ziel 12,03 s): Runden 14,23 / 13,00 / 12,50 / 12,27 / 12,15 s, erst ab der vierten Runde innerhalb 3 %. Die
+  // Grundzeit aus der Tempokurve kennt kein Beschleunigen und Bremsen (zu kurz), und jede Messung nahm nur die Haelfte.
+  // Jetzt ersetzt die erste Messung eines Teils die Schaetzung ganz, und die noch ungemessenen Teile bekommen die
+  // Schaetzung mal dem Verhaeltnis gemessen/geschaetzt der schon gemessenen (vfDvGemessen). Danach halb alt, halb neu.
+  function vfDvGemessen(Z, k, b) {
+    const n = Z.h.length;
+    if (!Z.gem[k]) {
+      Z.e[k] = b; Z.gem[k] = true;
+      let gS = 0, eS = 0;
+      for (let i = 0; i < n; i++) if (Z.gem[i]) { gS += Z.g[i]; eS += Z.e[i]; }
+      const korr = gS > 0 ? eS / gS : 1;
+      for (let i = 0; i < n; i++) if (!Z.gem[i]) Z.e[i] = Z.g[i] * korr;
+    } else {
+      const alt = Z.e[k];
+      if (b > alt / 3 && b < alt * 3) Z.e[k] = alt * 0.5 + b * 0.5;
+    }
+  }
   function vfDvFaktor(npc, dt, B, pts) {
     const Z = npc.dv, n = Z.h.length;
-    if (!Z.e) Z.e = vfDvGrundzeit(npc, B, pts, n);
+    if (!Z.e) { Z.g = vfDvGrundzeit(npc, B, pts, n); Z.e = Z.g.slice(); Z.gem = new Array(n).fill(false); }
     const roh = pts[npc.idx] ? pts[npc.idx].tile : -1;
     const k = roh >= 0 && roh < n ? roh : Z.kachel;
     if (!(dt > 0)) { Z.kachel = k; Z.basis = 0; Z.ok = false; return Z.f; }   // Start, Wiedereinsetzen: Teil nicht werten
     if (k !== Z.kachel) {
       const weiter = Z.kachel >= 0 && (Z.kachel + 1) % n === k;
       if (Z.ok && weiter && Z.basis > 0) {
-        const alt = Z.e[Z.kachel], b = Z.basis * 1000;
-        if (b > alt / 3 && b < alt * 3) Z.e[Z.kachel] = alt * 0.5 + b * 0.5;
+        vfDvGemessen(Z, Z.kachel, Z.basis * 1000);
         if (k === 0) Z.runden++;
       }
       Z.ok = weiter;

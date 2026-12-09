@@ -16941,14 +16941,18 @@
       if (dvD().liste.length !== 1 || dvD().liste[0].ms !== ms) f.push('langsamere Runde ersetzt die schnellere');
       if (dvAusSpur({ v: 1, code, n, ms, teile: teile.slice(0, n - 1) }, 'X', 'gX', 'online')) f.push('kaputte Spur angenommen');
       // Profil: NPC je Teil gleich schnell (600 ms), die Person kurz (400) und lang (900).
-      const st = { n, h: [], eigen: [] };
-      for (let k = 0; k < n; k++) { st.h.push((k + 1 < n ? teile[k + 1] : ms) - teile[k]); st.eigen.push(600); }
-      const ks = st.h.findIndex((x, k) => x === 400 && st.h[(k + 1) % n] === 400), kl = st.h.indexOf(900);
-      const fs = dvFaktorRechnen(st, ks), fl = dvFaktorRechnen(st, kl);
-      if (!(fs > fl)) f.push('Profil: schnelles Teil ' + fs.toFixed(3) + ', langsames ' + fl.toFixed(3));
-      if (fs > 1.04 || fl < 0.85) f.push('ausserhalb der Grenzen');
-      st.eigen[0] = 0;
-      if (dvFaktorRechnen(st, ks) !== 1) f.push('rechnet schon vor der ersten gemessenen Runde');
+      // v1.8.151: statt dvFaktorRechnen (85 bis 104 %) die Regelung je Teil (dvKachelLernen): m je Teil 50 bis 200 %, je
+      // Messung hoechstens -20 / +25 %; an der Grenze waechst m nicht weiter, und die freien Teile holen die Zeit (s < 1).
+      const st = { n, h: [], a: new Array(n).fill(0), m: new Array(n).fill(0), grenze: new Array(n).fill(false), s: 1, mMittel: 1 };
+      for (let k = 0; k < n; k++) st.h.push((k + 1 < n ? teile[k + 1] : ms) - teile[k]);
+      st.H = st.h.reduce((a, b) => a + b, 0);
+      const ks = st.h.indexOf(400), kl = st.h.indexOf(900);
+      dvKachelLernen(st, ks, 600, 1, false); dvKachelLernen(st, kl, 600, 1, false);
+      const fs = st.m[ks], fl = st.m[kl];
+      if (!(fs > 1 && fl < 1)) f.push('Profil: schnelles Teil ' + fs.toFixed(3) + ', langsames ' + fl.toFixed(3));
+      if (fs > 1.25 + 1e-9 || fl < 0.8 - 1e-9) f.push('Schritt je Messung zu gross');
+      dvKachelLernen(st, ks, 600, fs, true);
+      if (st.m[ks] !== fs || !st.grenze[ks] || !(st.s < 1)) f.push('an der Grenze: m ' + st.m[ks] + ', s ' + st.s);
       dvD().auto = false;
       if (dvAusSpur({ v: 1, code, n, ms: ms - 100, teile }, 'X', 'gX', 'online')) f.push('Schalter aus wirkt nicht');
       if (!$('on-drivatar')) f.push('kein Schalter unter Optionen > Online');
@@ -16958,7 +16962,7 @@
       try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
       dvDaten = null;
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Profil schneller/langsamer je Teil in 85-104 %, Schalter wirkt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Spur -> Drivatar, nur auf passender Strecke, schnellste bleibt, Regelung je Teil schneller/langsamer (Schritt -20/+25 %, an der Grenze fest, Rest gleicht aus), Schalter wirkt' };
   });
   stAdd('Virtuell v1.7.84: Bäume abschaltbar (Optionen > Darstellung > Bahn und Umgebung, ab Werk an)', () => {
     const f = [], merk = localStorage.getItem(VF_BAEUME_STORE);
