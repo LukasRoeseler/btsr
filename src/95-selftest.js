@@ -21979,7 +21979,7 @@
     if (!window.OMEGA_TEST || !OMEGA_TEST.garagenZeileProbe) {
       return { skip: true, mass: 'garagenZeileProbe nicht vorhanden' };
     }
-    const SOLL = ['player', 'player2', 'player3', 'safetycar', 'reinig', 'ghost', 'none'];
+    const SOLL = ['player', 'player2', 'player3', 'safetycar', 'reinig', 'online', 'ghost', 'none'];
     const aus = OMEGA_TEST.garagenZeileProbe({ zwei: false });
     const an = OMEGA_TEST.garagenZeileProbe({ zwei: true, role: 'player2' });
     const maengel = [];
@@ -39703,11 +39703,22 @@
       mgAufnehmen({ fahrer: [d.fahrer[3]] });
       if (Object.keys(mg.geister).join('') !== 'd') f.push('nach Abschied ' + Object.keys(mg.geister).join(''));
       if (mg.andereVirtuell) f.push('nur echter Mitspieler, trotzdem virtuell gemerkt');
-      // Wer selbst echt faehrt, legt keine Geister an, merkt sich aber virtuelle Mitspieler (dann schickt er seine Probe).
+      // v1.8.166: Wer selbst echt faehrt und Online-Gegner an hat, uebernimmt nur echte Mitspieler (m:'r')
+      // derselben Strecke und fragt im 500-ms-Takt ab; mit Option aus bleibt mg.geister leer und mgPollMs 0.
       VF.aktiv = false;
-      mgAufnehmen(d);
-      if (Object.keys(mg.geister).length) f.push('echt mit Geistern');
-      if (!mg.andereVirtuell || mgPollMs()) f.push('echt: andereVirtuell ' + mg.andereVirtuell + ', Abruf ' + mgPollMs());
+      const altEo = eoOptionAn();
+      try {
+        eoOptionSetzen(true);
+        mgAufnehmen(d);
+        if (Object.keys(mg.geister).join('') !== 'd') f.push('echt an: Geister ' + Object.keys(mg.geister).join(',') + ' statt d');
+        if (!mg.andereVirtuell || !mg.andereEcht || mgPollMs() !== MG_POLL_ECHT_MS) {
+          f.push('echt an: andereVirtuell ' + mg.andereVirtuell + ', andereEcht ' + mg.andereEcht + ', Abruf ' + mgPollMs());
+        }
+        eoOptionSetzen(false);
+        mgAufnehmen(d);
+        if (Object.keys(mg.geister).length) f.push('echt aus mit Geistern');
+        if (!mg.andereVirtuell || mgPollMs()) f.push('echt aus: andereVirtuell ' + mg.andereVirtuell + ', Abruf ' + mgPollMs());
+      } finally { eoOptionSetzen(altEo); }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stMgZurueck(m); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'B (Porsche Rot / Gold), D echt ueber Teile, K v5r, L ohne unbekannte Lackierung; C andere Strecke, E alt, F alte Fassung, G kaputt, ich: nicht' };
@@ -40704,4 +40715,321 @@
       setLang(vor, true);
     }
     return { ok: !f.length && lang === vor, mass: f.length ? f.join(' | ') : 'ManyLaps nur Englisch, OmegaSim unveraendert' };
+  });
+
+  // ---- Echte Online-Gegner (v1.8.166, 97e-echt-online.js) -------------------------------------------
+  function stEoMerken() {
+    return {
+      tiles: currentTrackTiles,
+      trackMode,
+      raceState,
+      flagState,
+      raceMode,
+      raceFormationLap,
+      raceLapTimes: raceLapTimes.slice(),
+      garage: garage.slice(),
+      playerCar,
+      vfAktiv: typeof VF !== 'undefined' ? VF.aktiv : false,
+      eoAn: eoOptionAn(),
+      im: { an: im.an, pid: im.pid, offset: im.offset, raum: im.raum, rennen: im.rennen, geister: im.geister },
+      mp: { an: mp.an, id: mp.id, name: mp.name, offset: mp.offset, zuschauer: mp.zuschauer, posTimer: mp.posTimer, timer: mp.timer },
+      mpStand: typeof mpLetzterStand !== 'undefined' ? mpLetzterStand : null,
+      mg: { geister: mg.geister, proben: mg.proben.slice(), andereVirtuell: mg.andereVirtuell, andereEcht: mg.andereEcht },
+    };
+  }
+  function stEoZurueck(m) {
+    garage.forEach((c) => { if (c && c.ghost && c.ghost.running && m.garage.indexOf(c) < 0) stopGhost(c); });
+    garage.splice(0, garage.length, ...m.garage);
+    playerCar = m.playerCar;
+    currentTrackTiles = m.tiles;
+    trackMode = m.trackMode;
+    raceState = m.raceState;
+    flagState = m.flagState;
+    raceMode = m.raceMode;
+    raceFormationLap = m.raceFormationLap;
+    raceLapTimes.splice(0, raceLapTimes.length, ...m.raceLapTimes);
+    if (typeof VF !== 'undefined') VF.aktiv = m.vfAktiv;
+    Object.assign(im, m.im);
+    if (mp.posTimer && mp.posTimer !== m.mp.posTimer) clearInterval(mp.posTimer);
+    if (mp.timer && mp.timer !== m.mp.timer) clearInterval(mp.timer);
+    Object.assign(mp, m.mp);
+    mpLetzterStand = m.mpStand;
+    Object.assign(mg, m.mg);
+    eoOptionSetzen(m.eoAn);
+    eoZuruecksetzen();
+  }
+
+  stAdd('Online-Echt v1.8.166: Regler fuer physisches Auto (Ziel voraus schneller, dahinter langsamer, Profildeckel, nie rueckwaerts, Halt bei Stille)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      // 1. Reiner Regler: Ziel voraus -> mehr Gas, gedeckelt durch maxSicher; dahinter -> weniger; weit voraus -> 0 (nie negativ).
+      const basis = 0.55, maxG = 0.90;
+      const rVor = eoReglerRechnen(basis, 0.8, maxG, 1.5);
+      const rWeitVor = eoReglerRechnen(basis, 5.0, maxG, 2.0);
+      const rNah = eoReglerRechnen(basis, 0.01, maxG, 1.5);
+      const rHinten = eoReglerRechnen(basis, -0.4, maxG, 1.5);
+      const rWeitHinten = eoReglerRechnen(basis, -1.5, maxG, 1.5);
+      const rSteht = eoReglerRechnen(basis, 0.0, maxG, 0.0);
+      if (!(rVor > basis && rVor <= maxG)) f.push('Ziel voraus ' + rVor);
+      if (Math.abs(rWeitVor - maxG) > 1e-6) f.push('Profildeckel nicht eingehalten: ' + rWeitVor + ' vs ' + maxG);
+      if (Math.abs(rNah - basis) > 1e-6) f.push('Totband: ' + rNah);
+      if (!(rHinten < basis && rHinten >= 0)) f.push('Ziel dahinter ' + rHinten);
+      if (rWeitHinten !== 0) f.push('weit voraus nicht 0: ' + rWeitHinten);
+      if (rSteht !== 0) f.push('Gegner steht nicht 0: ' + rSteht);
+
+      // 2. Physisches Fake-Auto ohne BLE (simAutoBauen) mit Rolle 'online' durch ghostTick fahren.
+      const car = simAutoBauen(0);
+      car.role = 'online'; car.sim = false;
+      const pwmLog = [];
+      car.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse(buf) {
+        const b = new Uint8Array(buf.buffer || buf);
+        pwmLog.push(b[4] || 0);
+        return Promise.resolve();
+      } };
+      garage.push(car);
+      const t0 = Date.now();
+      Object.assign(im, { an: true, pid: 'ich', offset: 0, rennen: { nr: 1 }, geister: {} });
+      im.raum = { spieler: [{ pid: 'geg1', name: 'Ferdi', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 1, z: 9000, l: 9000, b: 9000, pt: 'r' } }] };
+      const gg = im.geister.geg1 = imGeistNeu('geg1');
+      gg.echt = true; gg.name = 'Ferdi'; gg.p2pAt = performance.now();
+      imGeistFuettern(gg, [
+        imSampleDecode(imSampleEncode({ t: t0 - 300, v: 2.0, q: 0, rate: 1.5 / n })),
+        imSampleDecode(imSampleEncode({ t: t0 - 150, v: 2.25, q: 0, rate: 1.5 / n })),
+        imSampleDecode(imSampleEncode({ t: t0 - 50, v: 2.4, q: 0, rate: 1.5 / n })),
+      ], n, t0);
+      eoQuellenSync(true);
+
+      startGhost(car);
+      car.tileCount = 1; car.tileCode = 0x10; car.lastCodeAt = rennZeitJetzt(); car.tileAt = rennZeitJetzt();
+      car.ghost.tileIndex = 1; car.ghost.lastCount = 1; car.ghost.tileStart = rennZeitJetzt(); car.ghost.ortSicher = true;
+      ghostTick(car);
+      const tAufhol = car.ghost.lastTarget;
+      if (!(tAufhol > 0.55 && tAufhol <= ghostMaxTempo(car) + 1e-6)) f.push('ghostTick Aufholen: ' + tAufhol);
+
+      // Haarnadel-Deckel: auf Haarnadel-Kachel darf auch bei grossem Rueckstand nie ueber haarnadelMax geregelt werden.
+      const haarIdx = tr.tiles.findIndex((x) => tileTightness(x.type) >= 2);
+      car.ghost.tileIndex = haarIdx; car.tileCode = 0x20;
+      const tHaar = eoZielTempo(car, 0.35, 2, 2, rennZeitJetzt());
+      if (tHaar > (ghostCfg.haarnadelMax || 0.35) + 1e-6) f.push('Haarnadel ueberschritten: ' + tHaar);
+
+      // Auto weit VOR dem Gegner -> bremst ab, nie rueckwaerts.
+      car.ghost.tileIndex = 4; car.tileCode = 0x10;
+      const tVoraus = eoZielTempo(car, 0.55, 0, 0, rennZeitJetzt());
+      if (!(tVoraus < tAufhol && tVoraus >= 0)) f.push('Auto voraus: ' + tVoraus + ' vs ' + tAufhol);
+      for (let i = 0; i < 12; i++) {
+        car.ghost.lastTick = rennZeitJetzt() - 45;
+        ghostTick(car);
+        if (car.ghost.engine.state.speedKmh < -1e-6) f.push('rueckwaerts bei Takt ' + i);
+      }
+      if (car.ghost.engine.state.driveMode !== 'forward') f.push('driveMode ' + car.ghost.engine.state.driveMode);
+
+      // Proben veraltet (> EO_STALE_MS): Auto haelt ruhig an, ohne Abgangsparken.
+      gg.p2pAt = performance.now() - EO_STALE_MS - 1000;
+      gg.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 1500; });
+      eoQuellenSync(true);
+      car.ghost.lastTick = rennZeitJetzt() - 45;
+      ghostTick(car);
+      if (car.ghost.lastTarget !== 0 || !car.ghost.onlineWartet) f.push('haelt bei Stille nicht an: target=' + car.ghost.lastTarget + ', wartet=' + car.ghost.onlineWartet);
+      if (car.parked) f.push('falsch geparkt bei Warten: ' + car.parked);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Regler voraus/dahinter/Haarnadeldeckel/nie rueckwaerts/Halt bei Stille ok' };
+  });
+
+  stAdd('Online-Echt v1.8.166: Filter und Interpolation (nur gleicher Streckencode und Modus r, P2P und Relais, glatt vorwaerts, nie rueckwaerts, weg bei Veraltung)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const t0 = Date.now(), mono = performance.now();
+      Object.assign(im, { an: true, pid: 'ich', offset: 0, rennen: { nr: 2 }, geister: {} });
+      im.raum = { spieler: [
+        { pid: 'p2p', name: 'P2P-Max', alter: 0.1, info: { m: 'r', c: code }, s: { r: 2, n: 1, z: 8000, l: 8000, b: 8000, pt: 'r' } },
+        { pid: 'rel', name: 'Relais-Eva', alter: 0.2, info: { m: 'r', c: code }, s: { r: 2, n: 1, z: 8500, l: 8500, b: 8500, pt: 'r' } },
+        { pid: 'virt', name: 'Virt-Tom', alter: 0.1, info: { m: 'v', c: code }, s: { r: 2, n: 1, z: 7000, l: 7000, b: 7000, pt: 'v' } },
+        { pid: 'and', name: 'AndereBahn', alter: 0.1, info: { m: 'r', c: 'SG2R2G2R2' }, s: { r: 2, n: 1, z: 8100, l: 8100, b: 8100, pt: 'r' } },
+        { pid: 'alt', name: 'Veraltet', alter: 0.2, info: { m: 'r', c: code }, s: { r: 2, n: 1, z: 8200, l: 8200, b: 8200, pt: 'r' } },
+      ] };
+      const feed = (pid, echt, v0, dtOff, p2p) => {
+        const g = im.geister[pid] = imGeistNeu(pid);
+        g.echt = echt; g.name = pid;
+        if (p2p) g.p2pAt = mono;
+        imGeistFuettern(g, [
+          imSampleDecode(imSampleEncode({ t: t0 - dtOff - 200, v: v0, q: 0, rate: 1.0 / n })),
+          imSampleDecode(imSampleEncode({ t: t0 - dtOff, v: v0 + 0.2, q: 0, rate: 1.0 / n })),
+        ], echt ? n : 1, t0);
+        return g;
+      };
+      const gP2p = feed('p2p', true, 1.0, 50, true);
+      feed('rel', true, 3.0, 400, false);
+      feed('virt', false, 0.2, 50, true);
+      feed('and', true, 2.0, 50, true);
+      feed('alt', true, 4.0, EO_STALE_MS + 1000, false);
+
+      const liste = eoQuellenSync(true);
+      const ids = liste.map((x) => x.pid).sort().join(',');
+      if (ids !== 'p2p,rel') f.push('Filter falsch: ' + ids + ' statt p2p,rel');
+
+      // Monotonie: vorwaerts Proben + leicht zurueckspringende Probe -> Sollort geht NIE rueckwaerts.
+      const e = eo.nachId['im:p2p'];
+      let prev = e.ort;
+      const proben = [
+        [t0 + 50, 1.35], [t0 + 100, 1.50], [t0 + 150, 1.42], [t0 + 200, 1.65], [t0 + 250, 1.85],
+      ];
+      for (const [ts, vv] of proben) {
+        imGeistFuettern(gP2p, [imSampleDecode(imSampleEncode({ t: ts, v: vv, q: 0, rate: 1.0 / n }))], n, ts + 20);
+        eoGegnerSchritt(e, gP2p, ts + 100, 0.05, n, mono);
+        if (e.ort < prev - 1e-9) f.push('rueckwaerts: ' + e.ort + ' < ' + prev);
+        prev = e.ort;
+      }
+      if (!(e.ort > 1.25)) f.push('folgt Proben nicht vorwaerts: ' + e.ort);
+
+      // Veraltung: beide altern -> Liste leer.
+      gP2p.p2pAt = mono - EO_STALE_MS - 1000;
+      gP2p.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
+      im.geister.rel.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
+      if (eoQuellenSync(true).length !== 0) f.push('veraltete Gegner nicht entfernt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code + Modus r (P2P + Relais), streng monoton, bei Stille entfernt' };
+  });
+
+  stAdd('Online-Echt v1.8.166: WLAN-Mehrspieler echt (w-Feld nur bei Modus r + gleicher Code, 500-ms-Takt, Info-Screen ohne Echo, Option aus/an)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      garage.splice(0, garage.length);
+      const ichAuto = { role: 'player', device: { id: 'p1-eo' }, alias: 'Ich', colorId: 'rot', ghost: { nurOrt: true, tileIndex: 2, lastCount: 2, tileStart: rennZeitJetzt(), tileMs: 500 } };
+      garage.push(ichAuto); playerCar = ichAuto;
+      Object.assign(mp, { an: true, id: 'ich', name: 'Ich', offset: 0, zuschauer: 0 });
+      mgZuruecksetzen();
+      const t0 = Date.now();
+      const d = { strecke: code, zeitMs: t0, fahrer: [
+        { id: 'ich', name: 'Ich', laps: 1, alter: 0.1, posAlter: 0.1, pos: [{ i: 2, f: 0.3, c: '#ff0000', k: 'Ich', g: 0 }] },
+        { id: 'w1', name: 'WlanOlli', laps: 2, letzte: 8.6, beste: 8.2, summe: 17000, alter: 0.1, posAlter: 0.2,
+          pos: [{ i: 5, f: 0.4, c: '#3ddc84', k: 'Wla', g: 0, w: { m: 'r', c: code, p: [[t0 - 500, 5.1, 0], [t0 - 100, 5.4, 0]] } }] },
+        { id: 'w2', name: 'WlanVirt', laps: 3, alter: 0.1, posAlter: 0.1,
+          pos: [{ i: 1, f: 0.2, c: '#ffffff', k: 'Vir', g: 0, w: { m: 'v', c: code, p: [[t0 - 100, 0.2, 0]] } }] },
+        { id: 'w3', name: 'AndereBahn', laps: 1, alter: 0.1, posAlter: 0.1,
+          pos: [{ i: 1, f: 0.2, c: '#ffffff', k: 'And', g: 0, w: { m: 'r', c: 'SG2R2G2R2', p: [[t0 - 100, 1.2, 0]] } }] },
+      ] };
+      mpLetzterStand = d;
+      mgAufnehmen(d);
+      if (Object.keys(mg.geister).join(',') !== 'w1') f.push('mg.geister ' + Object.keys(mg.geister).join(','));
+      if (!mgSendenSoll() || mgSendeMs() !== MG_SENDE_ECHT_MS || mgPollMs() !== MG_POLL_ECHT_MS) {
+        f.push('Takt senden=' + mgSendenSoll() + '/' + mgSendeMs() + ', poll=' + mgPollMs());
+      }
+      // trackCarMarks erkennt playerCar mit nurOrt als rolle 'player' (wichtig fuer imEchtOrt/mgPunktMitProbe).
+      const marken = trackCarMarks();
+      if (!marken.some((x) => x.rolle === 'player')) f.push('eigenes Auto mit nurOrt nicht als player markiert');
+      if (!marken.some((x) => x.fern && x.quelle === 'mp' && x.kuerzel === 'Wla')) f.push('WLAN-Gegner fehlt auf Karte');
+      // mpPositionen: sendet eigenen Punkt mit w, aber KEIN Echo des WLAN-Gegners an den Info-Screen.
+      const pos = mpPositionen();
+      if (!pos.length || !pos[0].w || pos[0].w.m !== 'r') f.push('mpPositionen ohne eigene r-Probe');
+      if (pos.some((p) => p.k === 'Wla')) f.push('WLAN-Gegner als Echo im Info-Screen');
+      // Option aus -> WLAN-Gegner weg.
+      eoOptionSetzen(false);
+      mgAufnehmen(d);
+      if (eoQuellenSync(true).length !== 0 || mgPollMs() !== 0) f.push('Option aus greift nicht');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WLAN r-Filter, 500-ms-Takt, player-Rolle mit nurOrt, kein Info-Screen-Echo, Option aus/an ok' };
+  });
+
+  stAdd('Online-Echt v1.8.166: Karte, Rangliste, Ergebnis und Garage (Name, Online-Zeichen, ferne Runden statt lokal, keine Wirkung auf eigenes Auto)', () => {
+    const f = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceMode = 'laps';
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      const p1 = { role: 'player', device: { id: 'p1-stand' }, alias: 'Ich', colorId: 'rot', race: { laps: [{ ms: 9200 }] } };
+      // Physisches 'online'-Auto mit absichtlich falscher lokaler Rundenzahl (5): Rangliste MUSS die fernen Runden (2) zeigen.
+      const onCar = { role: 'online', device: { id: 'on-stand' }, alias: 'Gegner-Auto', colorId: 'blau',
+        race: { laps: [{ ms: 5000 }, { ms: 5000 }, { ms: 5000 }, { ms: 5000 }, { ms: 5000 }] },
+        ghost: { running: true, tileIndex: 3, lastCount: 3, tileStart: rennZeitJetzt(), tileMs: 500, laps: 5 } };
+      garage.push(p1, onCar); playerCar = p1;
+      raceLapTimes.splice(0, raceLapTimes.length, { ms: 9200 });
+
+      const t0 = Date.now();
+      Object.assign(im, { an: true, pid: 'ich', offset: 0, rennen: { nr: 3 }, geister: {} });
+      im.raum = { spieler: [{ pid: 'ferdi', name: 'Ferdi', alter: 0.1, info: { m: 'r', c: code },
+        s: { r: 3, n: 2, z: 16500, l: 8400, b: 8100, pt: 'r' } }] };
+      const gg = im.geister.ferdi = imGeistNeu('ferdi');
+      gg.echt = true; gg.name = 'Ferdi'; gg.p2pAt = performance.now();
+      imGeistFuettern(gg, [imSampleDecode(imSampleEncode({ t: t0 - 50, v: 3.4, q: 0, rate: 1.2 / n }))], n, t0);
+      eoQuellenSync(true);
+
+      // Standings: Ferdi P1 mit 2 fernen Runden (beste 8100, letzte 8400), NICHT 5 lokale Runden!
+      const ov = ovDaten();
+      const ferdiZ = ov.find((z) => z.name === 'Ferdi');
+      if (!ferdiZ || ferdiZ.pos !== 1 || ferdiZ.runden !== 2 || ferdiZ.beste !== 8100 || ferdiZ.letzte !== 8400) {
+        f.push('ovDaten Ferdi ' + JSON.stringify(ferdiZ));
+      }
+      if (ov.some((z) => z.name === 'Gegner-Auto')) f.push('lokales online-Auto doppelt in ovDaten');
+      ovScreenRender();
+      if (!$('ov-tab') || !$('ov-tab').querySelector('.eo-badge')) f.push('ovScreenRender ohne Online-Zeichen');
+      renderRaceResults();
+      if (!$('race-results-body') || !$('race-results-body').querySelector('.eo-badge')) f.push('Ergebnis ohne Online-Zeichen');
+
+      // Karte mit Online-Ring.
+      const r = renderTrackPreview(tr.tiles, null, { detailed: true, cars: [] });
+      const tmp = document.createElement('div'); tmp.innerHTML = r.html;
+      karteAutosSetzen(tmp.firstElementChild, r.geo, trackCarMarks());
+      if (!tmp.querySelector('g.karte-autos > g[data-form*="|eo"]')) f.push('Karte ohne Online-Markierung');
+
+      // Keine Wirkung auf eigenes Auto: kein Feld/Windschatten/Auto-Gelb/Box/Meisterschaft.
+      if (ghostFieldRacing().indexOf(onCar) >= 0) f.push('online-Auto in ghostFieldRacing');
+      if (typeof autoGelbIstNpc === 'function' && autoGelbIstNpc(onCar)) f.push('online-Auto loest Auto-Gelb aus');
+      if (pitErlaubt(onCar)) f.push('online-Auto darf pitten');
+      if (typeof meisterDarfMit === 'function' && meisterDarfMit('online')) f.push('online-Rolle in lokaler Meisterschaft');
+
+      // Garage-Rolle nur auf Bahn, Option mit WIP und small in .opt-label.
+      if (!garRollenFrei(onCar).some((x) => x.id === 'online')) f.push('Rolle online auf Bahn nicht waehlbar');
+      trackMode = 'off'; onCar.role = 'none';
+      if (garRollenFrei(onCar).some((x) => x.id === 'online')) f.push('Rolle online im Ausdruck-Modus waehlbar');
+      const optEl = $('on-echt-online');
+      const optRow = optEl && optEl.closest('.opt-row');
+      if (!optRow || !optRow.querySelector('.wip-tag') || !optRow.querySelector('.opt-label small')) {
+        f.push('Option #on-echt-online ohne WIP oder small in .opt-label');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Karte, Rangliste (2 ferne Runden), Ergebnis, Online-Zeichen, keine Wirkung auf eigenes Auto, Garage/Option ok' };
+  });
+
+  stAdd('Online-Echt v1.8.166: 45-ms-BLE-Takt des Spielers unberuehrt', () => {
+    const f = [];
+    const src = typeof controlHeartbeat === 'function' ? controlHeartbeat.toString() : '';
+    if (!src) f.push('controlHeartbeat fehlt');
+    if (/\beo[A-Z]|mgAufnehmen|imGeist/.test(src)) f.push('controlHeartbeat enthaelt Online-Gegner-Arbeit');
+    const t0 = performance.now();
+    let s = 0;
+    for (let i = 0; i < 100; i++) s += eoReglerRechnen(0.55, (i % 11) * 0.2 - 1.0, 0.9, 1.2);
+    const dt = performance.now() - t0;
+    if (!(dt < 25) || !Number.isFinite(s)) f.push('Regler zu langsam: ' + dt.toFixed(2) + ' ms');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'controlHeartbeat unveraendert, 100x Regler in ' + dt.toFixed(2) + ' ms' };
   });

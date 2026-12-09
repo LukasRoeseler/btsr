@@ -223,7 +223,8 @@
     if (!RACE_MODES[raceMode].timed) return false;
     if (raceMode === 'laps') {
       // Je Auto sein Ziel: Fruehstart-Zusatzrunde (v1.3.132) zaehlt nur fuer diesen Fahrer.
-      return raceAllCars().some(c => c.laps.length >= raceLimit + fruehstartZielPlus(spielerPlatzVonRolle(c.role)));
+      // v1.8.166: ferne Online-Gegner loesen das Ziel ueber imZielPruefen/mpZielPruefen aus.
+      return raceAllCars().some(c => c.role !== 'online' && c.laps.length >= raceLimit + fruehstartZielPlus(spielerPlatzVonRolle(c.role)));
     }
     return raceStartedAt !== null && (rennZeitJetzt() - raceStartedAt) >= raceLimit * 60000;
   }
@@ -1009,7 +1010,7 @@
     // diesen Fix blieb c.race.laps beim Spieler auf 0 stehen, raceLimitReached() konnte nur
     // ueber einen GHOST ausloesen, und ein Rundenrennen ohne (oder mit zu langsamen) Ghosts
     // endete nie.
-    const out = garage.filter(c => c.role !== 'safetycar' && c.role !== 'reinig').map(c => ({ name: garageLabel(c), role: c.role, id: String(c.device && c.device.id),
+    const out = garage.filter(c => c.role !== 'safetycar' && c.role !== 'reinig' && c.role !== 'online').map(c => ({ name: garageLabel(c), role: c.role, id: String(c.device && c.device.id),
                                    farbe: carColor(c).hex, farbeId: carColor(c).id, kennung: c.tag, modellId: carModellWert(c.modellId), alias: c.alias || '',
                                    // Der Ort auf der Schiene. Auto 2 geht ueber
                                    // ghostOrtGes(): es hat seit v0.6.46 einen eigenen
@@ -1036,6 +1037,11 @@
       // statt eine zu erfinden.
       out.unshift({ name: 'Spielerauto', role: 'player', farbe: null, kennung: null,
                     laps: raceLapTimes, sektoren: sectorHistory, vorlauf: raceVorlaufMs });
+    }
+    // v1.8.166: aktive Online-Gegner auf derselben Strecke mit ihren gemeldeten Runden/Zeiten (97e-echt-online.js).
+    if (typeof eoStandDaten === 'function') {
+      const fremde = eoStandDaten();
+      for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);
     }
     return out;
   }
@@ -1366,7 +1372,7 @@
       const st = x.st, isBest = st.best === fastest;
       return `<tr>
         <td style="${td}">${i + 1}</td>
-        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : ''}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
+        <td style="${td}">${ergDot(x.c)}${x.c.name}${x.c.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(x.c.quelle) : (x.c.role === 'ghost' ? ' <span class="muted">(NPC)</span>' : '')}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c) : ''}${rammerLabel(x.c)}</td>
         <td style="${tdr}">${st.n}</td>
         <td style="${tdr}${isBest ? '; color:var(--good); font-weight:700' : ''}">${formatLapTime(st.best)}</td>
         <td style="${tdr}">${formatLapTime(Math.round(st.mean))}</td>
@@ -1406,7 +1412,7 @@
       // Welche Spalte ist der Fahrer? Ueber die Rolle und nicht ueber den Namen - ein Auto
       // mit dem Namen "Fahrer" waere sonst genug, um die Zeiten der falschen Spalte
       // unterzuschieben.
-      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost');
+      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost' && c.role !== 'online');
       const sektorZeile = (k) => {
         if (!mehrere || spielerIdx < 0) return '';
         const r = sectorHistory[k];
@@ -1965,7 +1971,7 @@
     // nicht nur die, die gerade noch einen Startplatz suchen.
     if (raceState !== 'racing' && raceState !== 'finishing') {
       garage.forEach((c) => {
-        if ((c.role === 'ghost' || c.role === 'safetycar') && c.ghost && c.ghost.running) stopGhost(c);
+        if ((c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar') && c.ghost && c.ghost.running) stopGhost(c);
       });
     }
     raceGridWeiter = null;
@@ -2614,9 +2620,9 @@
     if (typeof ampelRennende === 'function') ampelRennende();   // v1.6.60: Startampel wieder Rot
     // Das Safety Car steht beim Rennende - es hat in keinem Ergebnis etwas zu suchen.
     garage.forEach((c) => {
-      if ((c.role === 'safetycar' || c.role === 'reinig') && c.ghost && c.ghost.running) {
+      if ((c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') && c.ghost && c.ghost.running) {
         stopGhost(c);
-        if (typeof safetyCarLichtAus === 'function') safetyCarLichtAus(c);
+        if (c.role === 'safetycar' && typeof safetyCarLichtAus === 'function') safetyCarLichtAus(c);
       }
     });
     raceGreenAt = null;
@@ -2874,7 +2880,7 @@
   // trotzdem welche in der Garage stehen - beim Rennstart und beim Meisterschafts-Event.
   function ausdruckNpcWarnung() {
     if (trackMode === 'on' || typeof garage === 'undefined') return '';
-    const n = garage.filter((c) => c.device && (c.role === 'ghost' || c.role === 'safetycar')).length;
+    const n = garage.filter((c) => c.device && (c.role === 'ghost' || c.role === 'online' || c.role === 'safetycar')).length;
     return n ? t('Ausdruck-Modus: NPCs und Safety Car fahren hier nicht') + ' (' + n + ')' : '';
   }
   function syncRaceModeTiles() {
@@ -7739,6 +7745,7 @@
         luecke = '\u2014';
       }
       return { pos: i + 1, name: x.c.name, farbe: x.c.farbe, rolle: x.c.role, id: x.c.id,
+               online: !!x.c.online, quelle: x.c.quelle || '', fernId: x.c.fernId || '',
                dv: typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(x.c, true) : '',   // v1.7.95: Helm bei Drivatar
                runden: x.n, summe: x.summe, luecke, letzte: x.letzte, beste: x.beste,
                // Die schnellste Runde des ganzen Feldes wird hervorgehoben, wie auf einer
@@ -7988,10 +7995,11 @@
       const mix = eigen
         ? '<span class="ov-mix" style="background:' + mischungFarbe(tyres) + '"></span>'
         : '<span class="ov-mix ov-mix-leer"></span>';
-      return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + '">'
+      return '<div class="ov-zeile' + (eigen ? ' ov-ich' : '') + (z.online ? ' ov-online' : '') + '">'
         + '<span class="ov-pos">' + z.pos + '</span>'
         + '<span class="ov-farbe" style="background:' + (z.farbe || 'transparent') + '"></span>'
-        + '<span class="ov-name" data-i18n-skip>' + z.name + (z.dv || '')
+        + '<span class="ov-name" data-i18n-skip>' + z.name
+        + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '') + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
@@ -8015,8 +8023,12 @@
       const stand = mpStandJetzt;
       const leute = (stand && stand.fahrer) || [];
       const lokale = new Set();
+      const fernIds = new Set();
       if (typeof raceAllCars === 'function') {
-        raceAllCars().forEach((c) => { if (c && c.name) lokale.add(c.name); });
+        raceAllCars().forEach((c) => {
+          if (c && c.name) lokale.add(c.name);
+          if (c && c.fernId) fernIds.add(String(c.fernId));
+        });
       }
       const zeit = (x) => (x === null || x === undefined) ? '&ndash;'
         : formatLapTime(Math.round((x || 0) * 1000));
@@ -8024,7 +8036,8 @@
         // v0.9.41: der EIGENE Eintrag steht schon als lokale Zeile da (das eigene Auto). Der
         // Abgleich ueber den Namen griff nicht, weil der Fahrername nicht der Autoname ist -
         // GEMELDET: "es werden 3 Autos angezeigt: ich mit meinem Namen und dann das Auto".
-        if (f.id === mp.id || lokale.has(f.name)) return;
+        // v1.8.166: ferne Online-Gegner derselben Strecke stehen bereits ueber eoStandDaten() in zeilen.
+        if (f.id === mp.id || lokale.has(f.name) || fernIds.has(String(f.id))) return;
         const best = f.beste === null || f.beste === undefined;
         mpHtml += '<div class="ov-zeile ov-mp' + (f.id === mp.id ? ' ov-ich' : '') + '">'
           + '<span class="ov-pos">' + (i + 1) + '</span>'

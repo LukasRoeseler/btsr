@@ -26,14 +26,15 @@
   // virtuell faehrt (sonst sieht es keiner), dann alle MG_SENDE_ECHT_MS (500 ms wie die Kartenpunkte im Rennen; der
   // 45-ms-Funktakt laeuft auf demselben Faden). Abrufen: alle MG_POLL_MS (400 ms), solange man selbst virtuell faehrt
   // und ein anderer auf derselben Strecke Proben schickt; sonst die alten Takte (1,5 s, im Rennen 3 s).
-  const MG_SENDE_MS = 250, MG_SENDE_ECHT_MS = 500, MG_POLL_MS = 400;
+  const MG_SENDE_MS = 250, MG_SENDE_ECHT_MS = 500, MG_POLL_MS = 400, MG_POLL_ECHT_MS = 500;
   const MG_FRISCH_S = 5;     // aelter (posAlter) = weg
   const MG_PROBEN = 3;
-  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false };
+  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false, andereEcht: false };
 
   function mgHostJetzt() { return Date.now() + (mp.offset || 0); }
   function mgVirtuell() { return typeof vfAktiv === 'function' && vfAktiv(); }
-  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.uhr.zuletzt = 0; }
+  function mgEchtOnlineAn() { return typeof eoOptionAn === 'function' ? eoOptionAn() : true; }
+  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.andereEcht = false; mg.uhr.zuletzt = 0; }
 
   // Der eigene Ort jetzt: { virt, o: { v, q } } oder null (kein Ort, kein Streckencode).
   function mgOrtJetzt() {
@@ -44,11 +45,17 @@
   function mgSendenSoll() {
     if (!mp.an) return false;
     if (mgVirtuell()) return !!mgOrtJetzt();
-    return mg.andereVirtuell && !!mgOrtJetzt();
+    // v1.8.166: im echten Fahren auch senden, wenn ein anderer echter Fahrer auf derselben Strecke ist
+    // und die Option Online-Gegner aktiv ist (Takt bleibt MG_SENDE_ECHT_MS = 500 ms, BLE unberuehrt).
+    return (mg.andereVirtuell || (mg.andereEcht && mgEchtOnlineAn())) && !!mgOrtJetzt();
   }
   function mgSendeMs() { return mgVirtuell() ? MG_SENDE_MS : MG_SENDE_ECHT_MS; }
   // Schneller Abruf (ms) oder 0 = die alten Takte.
-  function mgPollMs() { return mp.an && mgVirtuell() && Object.keys(mg.geister).length ? MG_POLL_MS : 0; }
+  function mgPollMs() {
+    if (!mp.an || !Object.keys(mg.geister).length) return 0;
+    if (mgVirtuell()) return MG_POLL_MS;
+    return mgEchtOnlineAn() ? MG_POLL_ECHT_MS : 0;
+  }
 
   // Teil und Anteil im Teil zu einem Rundenanteil v der virtuellen Fahrt (fuer den Kartenpunkt).
   function mgTeilOrt(v) {
@@ -126,19 +133,30 @@
   }
 
   // Aus mpHolen: Geister aus dem Host-Stand. Nur andere Fahrer, nur frische Proben, nur GENAU derselbe Streckencode.
-  // Wer selbst echt faehrt, legt keine Geister an, merkt sich aber, ob jemand virtuell faehrt (dann schickt er seine
-  // Probe mit, mgSendenSoll).
+  // v1.8.166: im echten Fahren (wenn eoOptionAn) werden echte Mitspieler (w.m === 'r') derselben Strecke in
+  // mg.geister aufgenommen und andere echte Fahrer gemerkt (andereEcht), damit beide Seiten ihre Proben senden.
   function mgAufnehmen(d) {
-    const meins = imStrecke(), virt = mgVirtuell(), jetzt = mgHostJetzt();
+    const meins = imStrecke(), virt = mgVirtuell(), jetzt = mgHostJetzt(), echtAn = !virt && mgEchtOnlineAn();
     const da = {};
-    let andere = false;
+    let andere = false, andereEcht = false;
+    const hostStrecke = (d && typeof d.strecke === 'string') ? d.strecke : '';
     for (const f of ((d && d.fahrer) || [])) {
       if (!f || !f.id || f.id === mp.id) continue;
-      if (!(Number(f.posAlter) <= MG_FRISCH_S)) continue;
       const w = mgProbeLesen(f);
-      if (!w || !meins.c || w.c !== meins.c) continue;
+      if (!w) {
+        // Noch keine Probe vom anderen Fahrer (z. B. zwei echte Fahrer vor dem ersten Bericht):
+        // wenn aktiv und dieselbe (oder noch keine) Host-Strecke, eigene Probe senden, damit die
+        // Gegenseite uns sofort sieht.
+        if (meins.c && (typeof mpAktiv !== 'function' || mpAktiv(f)) && (!hostStrecke || hostStrecke === meins.c)) {
+          andereEcht = true;
+        }
+        continue;
+      }
+      if (!(Number(f.posAlter) <= MG_FRISCH_S)) continue;
+      if (!meins.c || w.c !== meins.c) continue;
       if (w.m === 'v') andere = true;
-      if (!virt) continue;
+      if (w.m === 'r') andereEcht = true;
+      if (!virt && !(echtAn && w.m === 'r')) continue;
       const g = mg.geister[f.id] || (mg.geister[f.id] = imGeistNeu(f.id));
       da[f.id] = true;
       g.echt = w.m === 'r';
@@ -150,6 +168,7 @@
     }
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;
+    mg.andereEcht = andereEcht;
   }
 
   // Aus vfSzeneMalen (60d-virtuell.js), nach den Internet-Geistern.
