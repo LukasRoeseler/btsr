@@ -1195,12 +1195,41 @@ body.ml-b5-faehrt .vf-hud{display:none!important}
   }
   // Tempo auch in jedem Physiktakt begrenzen: die Physik laeuft im eigenen Takt (controlHeartbeat), nicht je Bild. Bei
   // langsamem Malen (schwaches Handy, viel Last) lief das Auto sonst zwischen zwei Bildern ueber die Grenze.
+  // v1.8.136 BESTELLT: "Auto sollte auch in hoeheren gaengen fahren koennen, nicht nur erster gang." Ursache: die
+  // Tempogrenze (ML_B5_KMH, 60 km/h) liegt unter dem Hochschaltpunkt des 1. Gangs (GT3-Getriebe: 8800 U/min erst bei
+  // 67 km/h, bei 60 km/h 7860 U/min), die Automatik schaltete also nie hoch. Fuer die Fahrt werden jetzt alle
+  // Uebersetzungen um ML_B5_GANG_K gestreckt (ratio * k, topFrac / k, ratioRef * k): die Drehzahl je km/h ist k-mal so
+  // hoch, der Schub je Gang bei gleicher Drehzahl bleibt (ratio / ratioRef unveraendert), Abstufung und Schaltpunkte
+  // bleiben, also kein Pendeln. Mit k = 2,5 endet der 1. Gang bei 27 km/h, der 2. bei 42, der 3. bei 58, und an der
+  // Grenze faehrt das Auto im 4. Gang mit rund 7000 U/min. Die Tempogrenze bleibt, wie sie ist; beim Ende kommt das
+  // Getriebe zurueck.
+  const ML_B5_GANG_K = 2.5;
+  function mlB5GangStrecken(eng, an) {
+    const cfg = eng && eng.config;
+    if (!cfg || !Array.isArray(cfg.gears)) return null;
+    if (!an) return null;
+    const merk = { gears: cfg.gears, rr: cfg.ratioRef };
+    cfg.gears = cfg.gears.map((g) => ({ ratio: g.ratio * ML_B5_GANG_K, topFrac: g.topFrac / ML_B5_GANG_K }));
+    cfg.ratioRef = merk.rr * ML_B5_GANG_K;
+    if (typeof eng.rebuildGearModel === 'function') eng.rebuildGearModel();
+    return merk;
+  }
+  function mlB5GangZurueck(eng, merk) {
+    if (!eng || !merk) return;
+    eng.config.gears = merk.gears; eng.config.ratioRef = merk.rr;
+    if (typeof eng.rebuildGearModel === 'function') eng.rebuildGearModel();
+    if (eng.state) eng.state.currentGear = Math.min(eng.state.currentGear || 0, merk.gears.length - 1);
+  }
   let mlB5Phys = null;
   function mlB5Tempo(an) {
-    if (mlB5Phys) { if (mlB5Phys.orig) mlB5Phys.eng.update = mlB5Phys.orig; else delete mlB5Phys.eng.update; mlB5Phys = null; }
+    if (mlB5Phys) {
+      if (mlB5Phys.orig) mlB5Phys.eng.update = mlB5Phys.orig; else delete mlB5Phys.eng.update;
+      mlB5GangZurueck(mlB5Phys.eng, mlB5Phys.gang);
+      mlB5Phys = null;
+    }
     if (!an || typeof physEngine === 'undefined' || !physEngine || typeof physEngine.update !== 'function') return;
     const eng = physEngine, orig = eng.update, eigen = Object.prototype.hasOwnProperty.call(eng, 'update');
-    mlB5Phys = { eng, orig: eigen ? orig : undefined };
+    mlB5Phys = { eng, orig: eigen ? orig : undefined, gang: mlB5GangStrecken(eng, true) };
     eng.update = function (inp, dt) {
       const o = orig.call(this, inp, dt), vmax = ML_B5_KMH / TACHO_SCALE;
       if (ml && ml.b5 && this.state && this.state.speedKmh > vmax) this.state.speedKmh = vmax;

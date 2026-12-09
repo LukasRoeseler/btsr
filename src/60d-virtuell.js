@@ -5233,6 +5233,9 @@
       if (z.shift > 0) z.shift -= h;
       else if (gear < gN - 1 && rpm > P.upshiftRpm && !quer) { gear++; z.shift = P.shiftMs; }
       else if (gear > 0 && rpm < P.downshiftRpm) { gear--; z.shift = P.shiftMs; }
+      // v1.8.136 (Automatik beim Bremsen, BESTELLT siehe AUTO_KLUG in 40-physics.js): dieselbe kluge Automatik wie bei
+      // physEngine, beim Bremsen frueh herunter und Kickdown unter Gas. Hochschalten bleibt (auch das Halten im Drift).
+      else if (gear > 0 && autoKlugRunter(rpm, rpm * P.gears[gear - 1].ratio / ratio, P.upshiftRpm, e.gas || 0, e.bremse || 0)) { gear--; z.shift = P.shiftMs; }
       z.gear = gear;
       // Die KRAFT bleibt dieselbe wie im Direktantrieb (min(fMax, leistung/w)). Das Getriebe ist eine
       // Anzeige- und Schicht-Ebene: es waehlt den Gang nach der Drehzahl, haelt ihn aber im Drift. So
