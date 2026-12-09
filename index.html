@@ -7675,6 +7675,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Men&#252; (auch freie Strecken wie T&#246;rnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen G&#228;ste laden automatisch genau diese Strecke (kein falsches &#8222;andere Strecke&#8220; mehr), und das Ger&#228;t des Hosts startet selbst mit in das Rennen. Die Kachel &#8222;Rennen f&#252;r alle starten&#8220; erscheint f&#252;r den Host auch im FAHREN-Men&#252; und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf &#8222;Rennen beendet &#8211; Ergebnis ansehen&#8220; sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung f&#252;r alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie r&#252;ckw&#228;rts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script n&#246;tig).</li>
         <li>Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, h&#246;chstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, f&#228;hrt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).</li>
         <li>ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.</li>
         <li>Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. &#220;ber jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (h&#246;chstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Gr&#246;&#223;e passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.</li>
@@ -19127,6 +19128,15 @@
     "Mehrspieler virtuell (WIP): Die anderen Spieler (WLAN und Internet Multiplayer) sind in der virtuellen Fahrt jetzt keine durchsichtigen Autos mehr, sondern fahren undurchsichtig mit Licht und Schatten wie die NPCs, in ihrem Auto mit ihrer Lackierung. Über jedem Auto schwebt ein halbdurchsichtiges Namensschild mit dem Namen des Spielers (höchstens 16 Zeichen), immer zur Kamera gedreht, in jeder Kamera und im geteilten Bildschirm; die Größe passt sich der Entfernung an, sehr weit weg und hinter der Kamera ist es ausgeblendet. Wie bisher ohne Kollision, keine NPCs und ohne Einfluss auf deine Wertung.": "Virtual multiplayer (WIP): in virtual driving the other players (Wi-Fi and Internet Multiplayer) are no longer see-through cars; they now drive as solid cars with lights and shadows like the NPCs, in their own car and livery. Above each car floats a semi-transparent name tag with the player's name (up to 16 characters), always facing the camera, in every camera and in split screen; its size follows the distance, and it is hidden when very far away or behind the camera. As before there are no collisions, they are not NPCs and they do not affect your results.",
     "ManyLaps 0.6.0: Nur noch Englisch (kein Sprachwechsel, auch nicht in den OmegaSim-Menues). Big Five zuerst im Portal. Big Five Studie: Probefahrt nur durch die Tore 1, 5, 3, Tor-Reihen naeher beieinander (110 statt 150 Einheiten, immer noch gut 3 Sekunden zum Lesen und Lenken bei Tempo 60), die Aussage steht als ein ganzer Satz und wird nie abgeschnitten (auch auf kleinen Handys), weiche Tore ohne harte Kanten, am Ende ein grosses gruenes Zieltor, Auto-Anzeige (Tempo, Gang, Drehzahl) ausgeblendet. Ladeanimation: eine sich drehende Felge statt des Streckenteils.": "ManyLaps 0.6.0: English only (no language switch, also not in the OmegaSim menus). Big Five is now the first study in the portal. Big Five study: the practice run uses only gates 1, 5, 3, the gate rows are closer together (110 instead of 150 units, still about 3.5 seconds to read and steer at 60 km/h), each statement is shown as one complete sentence and is never cut off (also on small phones), soft gates without hard edges, a big green finish gate at the end, and the car display (speed, gear, revs) is hidden. The loading animation is now a spinning wheel rim instead of the track piece.",
     "Drivatare: NPCs fahren jetzt die Rundenzeit ihres Drivatars. Echte NPCs regeln ihr Tempo je Bahnteil auf die Zeiten der Person (nach einer Lernrunde auf etwa 3 % genau), auch schneller als ihre Stufe, höchstens bis zum MAX-Tempo. Schafft das Auto die Zeit nicht, fährt es am Limit, und das KI-Fenster sagt es. Virtuelle NPCs mit Drivatar treffen die Zeit ab der zweiten Runde (vorher erst ab der vierten).": "Drivatars: NPCs now drive their drivatar's lap time. Real NPCs adjust their speed per track piece to the person's times (within about 3 % after one learning lap), also faster than their level, at most up to MAX speed. If the car cannot make the time, it drives at its limit and the AI window says so. Virtual NPCs with a drivatar hit the time from the second lap on (before: from the fourth).",
+    "Echte Bahn des Hosts": "Host's real track",
+    "Gebaute Bahn des Hosts": "Host's built track",
+    "Strecke des Hosts": "Host's track",
+    "Die Strecke des Hosts gibt es in dieser App-Fassung nicht. Bitte die App aktualisieren.": "The host's track does not exist in this app version. Please update the app.",
+    "Die Strecke des Hosts lässt sich nicht laden.": "The host's track cannot be loaded.",
+    "Start für alle wird vorbereitet …": "Preparing the start for everyone …",
+    "Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.": "The host is driving a different track. You drive on your own track, ranked separately.",
+    "Die virtuelle Fahrt startet nicht.": "The virtual drive does not start.",
+    "Internet Multiplayer virtuell (WIP) repariert: Der Host bestimmt die Strecke aus dem FAHREN-Menü (auch freie Strecken wie Törnerschleife 2.0, Gegenrichtung oder gebaute Bahnen per Code); alle virtuellen Gäste laden automatisch genau diese Strecke (kein falsches „andere Strecke“ mehr), und das Gerät des Hosts startet selbst mit in das Rennen. Die Kachel „Rennen für alle starten“ erscheint für den Host auch im FAHREN-Menü und zeigt bis zur Startampel ein Ladesymbol (kein Doppeldruck). Der Knopf „Rennen beendet – Ergebnis ansehen“ sitzt jetzt immer sichtbar unter der Kopfzeile. Sinnvolle Startaufstellung für alle Teilnehmer: Spieler 1 (Host) auf der Pole, die anderen versetzt dahinter (abwechselnd rechts und links mit Abstand), NPCs hinter den Spielern. Beide Richtungen sichtbar (Host und Gast sehen sich gegenseitig, Streckeninfo wird im Raum laufend aktualisiert), deutlich kleinerer Lag durch schnelleres Abrufen, frische Probe je Aufruf und weiches Hochrechnen (Dead Reckoning, nie rückwärts), und Synchronisation von Lenkwinkel, Bremslicht, Scheinwerfern und Lichthupe (auch im WLAN-Mehrspieler; kein neues Apps Script nötig).": "Virtual Internet Multiplayer (WIP) fixes: the host's currently selected track from the DRIVE menu (including built-in free tracks such as Törnerschleife 2.0, reverse direction, or built tracks via track code) is now carried in the race plan; every virtual guest loads that exact track automatically (no false \"different track\" status), and the host's device also starts into the race on the same lights. For the host, the \"Start race for everyone\" tile is also shown in the DRIVE menu and displays a loading spinner until the countdown starts (preventing double presses). The \"Race finished - view results\" button is now always placed cleanly below the header. Sensible deterministic starting grid: player 1 (host) on pole, other human players staggered behind alternating right and left with spacing, and any NPCs behind the human players. Both directions are now visible (host and guest see each other as room track info updates automatically), visible lag is substantially reduced via faster race polling, a fresh sample per request, and smooth dead-reckoning extrapolation (never backwards), and front-wheel steering, brake lights, headlights, and headlight flash are synchronised (also for Wi-Fi multiplayer; no Apps Script redeploy required).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22028,6 +22038,14 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Echte Bahn des Hosts": "Pista real del anfitrión",
+    "Gebaute Bahn des Hosts": "Pista construida del anfitrión",
+    "Strecke des Hosts": "Pista del anfitrión",
+    "Die Strecke des Hosts gibt es in dieser App-Fassung nicht. Bitte die App aktualisieren.": "La pista del anfitrión no existe en esta versión de la app. Actualiza la app.",
+    "Die Strecke des Hosts lässt sich nicht laden.": "No se puede cargar la pista del anfitrión.",
+    "Start für alle wird vorbereitet …": "Preparando la salida para todos …",
+    "Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.": "El anfitrión conduce en otra pista. Tú conduces en tu pista y se clasifica por separado.",
+    "Die virtuelle Fahrt startet nicht.": "La conducción virtual no arranca.",
     "Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.": "En la conducción virtual funcionan las tres vías: Wi-Fi con la app de Android o un PC, e Internet Multiplayer. Quien conduce la misma pista ve los coches de los demás con su nombre encima, sin colisiones. Dos jugadores en un dispositivo: si al empezar hay dos gamepads conectados, conducís en pantalla dividida.",
     "In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) in ihrem Auto mit ihrer Lackierung und ihrem Namen darüber, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.": "En la conducción virtual ves a los demás en la misma pista (mismo código de pista) en su coche con su decoración y su nombre encima, sin colisión. Para ello, en la conducción virtual tu posición en la pista se envía al host cuatro veces por segundo, también sin pantalla de información.",
     // v1.8.105 Internet Multiplayer (97c-internet.js)
@@ -35769,6 +35787,9 @@
     // v1.7.76 GEMELDET: "wenn ich aus dem virtuellen rennen rausgehe und wieder rein, lande ich im echten cockpit statt im
     // virtuellen fahren". Das Rennen laeuft weiter, wenn die virtuelle Fahrt geschlossen wird; zurueck geht es jetzt wieder
     // in die virtuelle Fahrt (wie beim Start: extern, das Rennen fuehrt die App), nicht ins leere echte Cockpit.
+    // v1.8.155: im gemeinsamen Internet-Rennen auf der Strecke des Plans (imVirtuellWieder), nicht auf der eigenen Bahn.
+    if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
+        && !(typeof vfAktiv === 'function' && vfAktiv()) && typeof imVirtuellWieder === 'function' && imVirtuellWieder()) return;
     if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() && !kErgebnisWartet && kRennenLaeuft()
         && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())
         && currentTrackTiles && currentTrackTiles.length >= 4) {
@@ -35794,8 +35815,29 @@
     }
     kErgebnisWartet = true;
     const b = $('k-ergebnis');
-    if (b) b.hidden = false;
+    if (b) { b.hidden = false; kErgebnisPlatz(); }
   }
+  // v1.8.155 BESTELLT: "Der Button 'Rennen beendet, Ergebnisse anzeigen' ist außerdem hinter dem Header (FAHREN / CHALLENGES /
+  // OPTIONEN) versteckt." Die Einblendung stand fest 24 px unter dem oberen Rand, die Kopfzeile (#k-kopf, je nach Format
+  // 40 bis 64 px hoch, dazu die zweite Reiterleiste) lag darueber. Jetzt 8 px unter der Unterkante von Kopfzeile und
+  // sichtbarer zweiter Leiste, gemessen beim Zeigen und bei jeder Groessenaenderung (Drehen, Fenster). Rein: gibt top zurueck.
+  function kErgebnisOben() {
+    let unten = 0;
+    const els = [$('k-kopf')].concat([...document.querySelectorAll('.k-leiste2')]);
+    for (const el of els) {
+      if (!el || el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (!(r.height > 0) || r.bottom > window.innerHeight * 0.6) continue;   // unsichtbar oder keine Kopfleiste
+      unten = Math.max(unten, r.bottom);
+    }
+    return Math.round(Math.max(unten, 0) + 8);
+  }
+  function kErgebnisPlatz() {
+    const b = $('k-ergebnis');
+    if (!b || b.hidden) return;
+    b.style.top = 'max(' + kErgebnisOben() + 'px, calc(env(safe-area-inset-top) + 8px))';
+  }
+  window.addEventListener('resize', () => kErgebnisPlatz());
 
   // ---- Reiterleisten fuellen, zweite Leiste als Fenster (v1.5.x) ----------------------
   // BESTELLT: "Darstellung der Submenü-Leiste: hier sind vor allem bei den Optionen zu viele
@@ -35918,6 +35960,7 @@
     // Sprachwechsel anderswo noch in der alten Sprache da ("Härte 50 %" im Englischen).
     konsoleFahrenZeichnen();
     if (tab === 'track') konsoleStreckeModus();
+    if (typeof kErgebnisPlatz === 'function') kErgebnisPlatz();   // v1.8.155: erst nach Kopfzeile/Leiste2 messen
   }
 
   // Keine Beschreibungszeile und keine Fussleiste mit Tastenbelegung mehr. BESTELLT: "Nimm den
@@ -36180,6 +36223,7 @@
     $('fa-start-titel').textContent = kRennenLaeuft() ? t('Zurück ins Rennen')
       : vfM ? t('Virtuell fahren') : (training ? t('Training starten') : t('Rennen starten'));
     $('fa-start-unter').textContent = modus + ' · ' + (vfM ? t('virtuell') : bahn ? t('auf der Bahn') : t('frei'));
+    if (typeof imFahrenKachel === 'function') imFahrenKachel();   // v1.8.155: im Internet-Raum als Host "Rennen fuer alle starten"
     // Punkte rechts neben dem Wert (in derselben .k-kopf-Zeile): so viele, wie es
     // Schaltstellungen gibt, die gewaehlte gefuellt. Bei zu vielen (z. B. Motorsound mit
     // 27 Motoren) wuerden die Punkte nicht mehr passen - dort stehen Pfeile im Markup.
@@ -36400,7 +36444,10 @@
     kn('vg-einstellungen', () => konsoleZeige('options', 'opt-virtuell'));
     // v1.6.23: im Modus Virtuell startet die Startkachel die virtuelle Fahrt (die Kachel "Virtuell fahren" ist dem
     // Umschalter Echt | Virtuell gewichen). Ein Tipp auf eine Seite des Umschalters waehlt sie, sonst wechselt er.
-    kn('fa-start', () => { if (fahrModusVirtuell() && !kRennenLaeuft()) konsoleVirtuellStarten(); else konsoleLosfahren(); });
+    kn('fa-start', () => {
+      if (typeof imFahrenStart === 'function' && imFahrenStart()) return;   // v1.8.155: Internet-Raum, Host
+      if (fahrModusVirtuell() && !kRennenLaeuft()) konsoleVirtuellStarten(); else konsoleLosfahren();
+    });
     // v1.6.37 BESTELLT: "the real/virtual button should be as big as the box ... I click the box and it switches".
     kn('fa-modus', () => fahrModusSetzen(fahrModusVirtuell() ? 'echt' : 'virtuell'));
     // v1.1.3 BESTELLT: "Tippe ich bei der Kachel STRECKE auf STRECKE oder AUF DER BAHN, soll
@@ -49039,6 +49086,30 @@
   function vfGridKachel(start, reihe) {
     return ((start - reihe * VF_GRID_REIHE) % VF.pts.length + VF.pts.length) % VF.pts.length;
   }
+  // v1.8.155 BESTELLT: "Stelle außerdem sicher, dass die Aufstellung von Autos sinnvoll ist (Spieler 1 vorne und die anderen
+  // Autos dahinter, abwechselnd rechts und links und mit Abstand hintereinander)." Gemeinsames Internet-Rennen: Platz 0
+  // (Host bzw. Erster der Reihenfolge im Plan) auf der Pole, jeder weitere VF_MP_GITTER.abstandL Wagenlaengen (Startmass
+  // VF_AUTO_START, auf allen Geraeten gleich) weiter hinten, abwechselnd auf +quer / -quer (versetzt, zwei Spuren). Freie
+  // Strecken mit eingezeichneter Aufstellung (toerner3) nehmen deren Plaetze wie die NPCs. Jedes Geraet rechnet dieselbe
+  // Aufstellung aus dem Plan; NPCs stehen hinter den Menschen (Platz menschen + k).
+  const VF_MP_GITTER = { abstandL: 2.2, quer: 3.0 };
+  // Rein (Selbsttest): von Punkt start entlang pts rueckwaerts um die Bogenlaenge des Platzes, seitlich versetzt.
+  function vfMpGitterRechnen(pts, nrm, start, platz, L, quer) {
+    const n = pts.length, ab = Math.max(0, platz) * VF_MP_GITTER.abstandL * L;
+    let i = ((start % n) + n) % n, weg = 0, k = 0;
+    while (weg < ab && k++ < n) {
+      const j = (i - 1 + n) % n;
+      weg += Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      i = j;
+    }
+    const off = (platz % 2 === 0 ? 1 : -1) * quer;
+    const p = pts[i], nr = nrm[i];
+    return { idx: i, x: p.x + nr.x * off, y: p.y + nr.y * off, offset: off, weg };
+  }
+  function vfMpGitterPlatz(platz, start) {
+    if (!VF.gegen) { const g = vfGitterPlatz(platz); if (g) return g; }
+    return vfMpGitterRechnen(VF.pts, VF.nrm, start, platz, VF_AUTO_START.L, VF_MP_GITTER.quer);
+  }
   // So weit (s) voraus liest der NPC sein Zieltempo: die Bremse wirkt verhaeltnisgleich zum Fehlbetrag,
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
   const VF_NPC_VORAUS_S = 0.5;
@@ -50454,7 +50525,8 @@
       // Startaufstellung: Zeile 1 hinter der Startlinie (k=0,1), Zeile 2 (k=2,3), ...; links/rechts.
       const reihe = Math.floor((k + 1) / 2);
       // Freie Strecke mit Startaufstellung: NPC k auf Platz k+1 (hinter dem Spieler auf der Pole).
-      const platz = VF.gegen ? null : vfGitterPlatz(k + 1);
+      // v1.8.155: im gemeinsamen Internet-Rennen hinter allen Menschen (vfMpGitterPlatz).
+      const platz = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart) : VF.gegen ? null : vfGitterPlatz(k + 1);
       const startIdx = platz ? platz.idx : vfGridKachel(start, reihe);
       const npc = {
         auto, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null,
@@ -55795,6 +55867,13 @@
     VF_BOX_SEITE = frei ? frei.seite : -1;   // freie Strecken: Box auf der Seite der DXF (boxSeite)
     const tiles = frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : vfTilesWaehlen());
     if (!tiles) { vfStartHinweis(t('Erst eine Strecke bauen')); return false; }
+    // v1.8.155: gemeinsames Internet-Rennen (opts.mp = { platz, menschen }, 97c-internet.js): Startplatz in der
+    // gemeinsamen Aufstellung (vfMpGitterPlatz), NPCs dahinter. Die Strecke des Rennens gilt fuer die Fahrt auch als
+    // currentTrackTiles (die Rennwertung der App zaehlt damit, z. B. Anlauf nach Teilen); virtuellBeenden stellt die
+    // vorige Strecke wieder her (VF.tilesVorher).
+    VF.mpGitter = opts.mp && Number.isFinite(opts.mp.platz)
+      ? { platz: Math.max(0, Math.min(15, opts.mp.platz | 0)), menschen: Math.max(1, Math.min(16, opts.mp.menschen | 0)) } : null;
+    if (VF.mpGitter && currentTrackTiles !== tiles) currentTrackTiles = tiles;
     // v1.6.102: Mindestzeit fuer die beste 3er-Serie (freie Strecke 1 s, sonst aus dem Code).
     try { VF.zeitLauf.minMs = freiK ? 1000 : chMinRundeMs({ code: trackToCode(tiles), runden: 1 }); } catch (e) { VF.zeitLauf.minMs = 1000; }
     VF.studie = !!opts.studie;
@@ -56131,7 +56210,9 @@
       VF.boxMax = bm; VF.boxN = bm > 0 ? Array.prototype.filter.call(bb, (x) => (x || 0) > bm * 0.5).length : 0;
       VF.boxDurch = 0; VF.boxBesucht = null; VF.inBox = false; }
     // Freie Strecke mit Startaufstellung (aus dem Fork gnen54): der Spieler steht auf dem ersten Platz (Pole).
-    const pole = VF.gegen ? null : vfGitterPlatz(0);
+    // v1.8.155: im gemeinsamen Internet-Rennen auf seinem Platz der Aufstellung (VF.mpStart = Platz der Pole).
+    VF.mpStart = start;
+    const pole = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : VF.gegen ? null : vfGitterPlatz(0);
     if (pole) start = pole.idx;
     Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: VF.pts[start].heading, idx: start, zaehler: 0, kachel: -2,
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
@@ -57197,6 +57278,7 @@
     VF.frei = undefined;
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
+    VF.mpGitter = null;   // v1.8.155
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
     VF.gel = null;   // v1.8.70
@@ -151147,6 +151229,303 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
+  // ============================== Internet Multiplayer v1.8.155 (Handtest mit zwei Geraeten, 2026-12-09) ==============================
+  // Merkt Menue-Strecke, Fahrmodus, Richtung und die Bahn; stellt alles wieder her.
+  function stIm155Merken() {
+    const ls = {};
+    [VF_STRECKE_STORE, VF_RICHTUNG_STORE, FAHR_MODUS_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
+    return { ls, tiles: currentTrackTiles, vs: virtuellStarten, vb: virtuellBeenden, cd: startRaceCountdown, post: imPost, rs: raceState };
+  }
+  function stIm155Zurueck(m) {
+    Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
+    currentTrackTiles = m.tiles; virtuellStarten = m.vs; virtuellBeenden = m.vb; startRaceCountdown = m.cd; imPost = m.post; raceState = m.rs;
+    imStreckeMerk = null;
+  }
+
+  stAdd('Online v1.8.155: Strecke des Hosts im Plan (freie Strecke aus dem Menue, Gegenrichtung, Bahn als Code), Gast und Starter laden genau diese', async () => {
+    const f = [], mass = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    try {
+      try { await vfFreiLaden('indeq'); } catch (e) { return { skip: true, mass: 'freie Strecke nicht ladbar' }; }
+      let gestartet = [], ampel = [];
+      virtuellStarten = (o) => { gestartet.push(o); return true; };
+      virtuellBeenden = () => {};
+      startRaceCountdown = (l, p) => { ampel.push({ l, p }); };
+      raceState = 'idle';
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      // 1. Host: Toernerschleife 2.0 im Menue, KEINE gebaute Bahn (bis 1.8.154: "braucht eine Strecke", Host startete nicht).
+      localStorage.setItem(VF_STRECKE_STORE, 'indeq'); localStorage.setItem(VF_RICHTUNG_STORE, 'normal');
+      currentTrackTiles = [];
+      imStreckeMerk = null;
+      const A = { pid: 'a', name: 'Host', info: { m: 'v' }, alter: 0, seit: 1 }, B = { pid: 'b', name: 'Gast', info: { m: 'v' }, alter: 0, seit: 2 };
+      const C = { pid: 'c', name: 'Still', info: { m: 'v' }, alter: 99, seit: 3 };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum: stImRaum([A, B, C], { host: 'a' }), rennen: null, rennenNr: 0, uebernehmen: null, geister: {} });
+      if (im.timer) { clearTimeout(im.timer); im.timer = null; }
+      const plan = imPlanBauen(), x = JSON.parse(plan.x);
+      if (!x.st || x.st.f !== 'indeq' || x.st.g !== 0) f.push('Plan ohne Menue-Strecke ' + JSON.stringify(x.st));
+      if (JSON.stringify(x.ord) !== '["a","b"]') f.push('Reihenfolge ' + JSON.stringify(x.ord));
+      if (imStrecke().c !== 'frei:indeq' || imStSk(x.st) !== imStrecke().sk) f.push('Kennung ' + imStrecke().c + ' / ' + imStSk(x.st));
+      const jetzt = Date.now();
+      const raum = stImRaum([A, B, C], { host: 'a', phase: 'rennen', plan, start: { nr: 1, at: jetzt + im.offset + 12000 } });
+      if (!imStartPruefen(raum)) f.push('Starter uebernimmt den Start nicht');
+      const g0 = gestartet[0];
+      if (!g0 || g0.frei !== 'indeq' || g0.extern !== 'rennen' || g0.gegen !== false || !g0.mp || g0.mp.platz !== 0 || g0.mp.menschen !== 2) f.push('Starter faehrt nicht los ' + JSON.stringify(g0));
+      if (!ampel.length || Math.abs(ampel[0].l - (jetzt + 12000)) > 5) f.push('Starter ohne Ampel');
+      // 2. Gast: hat eine gebaute Bahn und im Menue eine ANDERE Strecke -> laedt trotzdem die des Hosts, Platz 2.
+      gestartet = []; ampel = [];
+      localStorage.setItem(VF_STRECKE_STORE, ''); currentTrackTiles = codeToTrack('SG4R3G4R3').tiles; imStreckeMerk = null;
+      Object.assign(im, { pid: 'b', rennen: null, rennenNr: 0 });
+      if (!imStartPruefen(raum)) f.push('Gast uebernimmt den Start nicht');
+      const g1 = gestartet[0];
+      if (!g1 || g1.frei !== 'indeq' || g1.tiles || !g1.mp || g1.mp.platz !== 1) f.push('Gast laedt nicht die Strecke des Hosts ' + JSON.stringify(g1 && { f: g1.frei, p: g1.mp }));
+      if (imLobbyStrecke(B, raum, imStrecke()) !== t('Strecke des Hosts')) f.push('Lobby Gast: ' + imLobbyStrecke(B, raum, imStrecke()));
+      if (imLobbyStrecke(A, raum, imStrecke()).indexOf(t('Törnerschleife 2.0')) < 0) f.push('Lobby Host: ' + imLobbyStrecke(A, raum, imStrecke()));
+      // 3. Host mit gebauter Bahn in Gegenrichtung: der Code geht mit, der Gast baut genau diese Bahn.
+      localStorage.setItem(VF_RICHTUNG_STORE, 'gegen'); imStreckeMerk = null; im.pid = 'a';
+      const st2 = imMenueStrecke();
+      if (st2.f || st2.c !== trackToCode(currentTrackTiles) || st2.g !== 1) f.push('Bahn im Plan ' + JSON.stringify(st2));
+      const z2 = imPlanStreckeAufloesen(st2);
+      if (!z2.tiles || trackToCode(z2.tiles) !== st2.c || z2.gegen !== true) f.push('Gast baut die Bahn nicht ' + JSON.stringify(z2).slice(0, 80));
+      if (imStrecke().c !== trackToCode(currentTrackTiles) + '|g' || imStSk(st2) !== imStrecke().sk) f.push('Kennung Gegenrichtung ' + imStrecke().c);
+      // 4. Unbekannte freie Strecke (neuere Fassung des Hosts): klare Meldung, kein Start.
+      gestartet = [];
+      const z3 = imPlanStreckeAufloesen({ f: 'gibtsnicht', n: 'Neue Strecke' });
+      if (!z3.fehler || z3.fehler.indexOf('Neue Strecke') < 0) f.push('keine Meldung fuer fehlende Strecke');
+      Object.assign(im, { pid: 'b', rennen: null, rennenNr: 0 });
+      const p3 = Object.assign({}, plan, { x: JSON.stringify({ st: { f: 'gibtsnicht' }, ord: ['a', 'b'] }) });
+      imStartPruefen(stImRaum([A, B], { host: 'a', phase: 'rennen', plan: p3, start: { nr: 2, at: Date.now() + im.offset + 12000 } }));
+      if (gestartet.length) f.push('trotz fehlender Strecke gestartet');
+      // 5. Beide Richtungen (Host -> Gast und Gast -> Host): nach Streckenwechsel schickt imTakt die neue Info, und beide sehen sich.
+      localStorage.setItem(VF_STRECKE_STORE, 'indeq'); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); imStreckeMerk = null;
+      let gesendet = null;
+      imPost = async (d) => { gesendet = d; return { ok: true, zeit: Date.now(), raum: stImRaum([A, B], { host: 'a' }) }; };
+      Object.assign(im, { an: true, pid: 'b', raum: stImRaum([A, B], { host: 'a' }), rennen: null, infoGesendet: '{"c":"alt"}', laeuft: false });
+      await imTakt();
+      if (!gesendet || !gesendet.info || gesendet.info.c !== 'frei:indeq') f.push('imTakt aktualisiert Strecke nicht: ' + JSON.stringify(gesendet && gesendet.info));
+      const pHost = { pid: 'a', name: 'Host', info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '1', pt: 'v', p: [imSampleEncode({ t: Date.now(), v: 0.2, q: 1, rate: 0.1, lenk: 0, br: false, li: true, fl: false })] }, alter: 0 };
+      const pGast = { pid: 'b', name: 'Gast', info: { m: 'v', c: 'frei:indeq', sk: 'frei:indeq' }, s: { r: '1', pt: 'v', p: [imSampleEncode({ t: Date.now(), v: 0.15, q: -1, rate: 0.1, lenk: 0, br: false, li: true, fl: false })] }, alter: 0 };
+      const rBeide = stImRaum([pHost, pGast], { host: 'a', phase: 'rennen' });
+      Object.assign(im, { pid: 'b', rennen: { nr: 1, at: Date.now(), lokal: Date.now(), pt: 'v', gestartet: true }, geister: {} });
+      imGeisterAktualisieren(rBeide);
+      if (!im.geister.a) f.push('Gast sieht Host nicht');
+      Object.assign(im, { pid: 'a', geister: {} });
+      imGeisterAktualisieren(rBeide);
+      if (!im.geister.b) f.push('Host sieht Gast nicht');
+      mass.push('Starter ohne Bahn faehrt los, Gast laedt Toernerschleife 2.0 (Platz 2), Bahn per Code mit Gegenrichtung, fehlende Strecke gemeldet, Host<->Gast sichtbar');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stIm155Zurueck(m2); stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Startaufstellung (Pole, abwechselnd rechts und links, Abstand, auf jedem Geraet gleich, NPCs hinter den Menschen)', () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    try {
+      // Gerade in +x, Punktabstand 1, Normale +y; Start bei Punkt 300.
+      const pts = Array.from({ length: 400 }, (_, i) => ({ x: i, y: 0 })), nrm = pts.map(() => ({ x: 0, y: 1 }));
+      const L = VF_AUTO_START.L, Q = VF_MP_GITTER.quer;
+      const P = [0, 1, 2, 3, 4, 5].map((s) => vfMpGitterRechnen(pts, nrm, 300, s, L, Q));
+      if (P[0].idx !== 300 || P[0].offset !== Q) f.push('Pole ' + JSON.stringify(P[0]));
+      for (let s = 1; s < P.length; s++) {
+        if (!(P[s].x < P[s - 1].x)) f.push('Platz ' + s + ' nicht hinter ' + (s - 1));
+        if (Math.sign(P[s].offset) === Math.sign(P[s - 1].offset)) f.push('Platz ' + s + ' nicht abwechselnd');
+        const d = P[s - 1].x - P[s].x;
+        if (d < 1.5 * L || d > 3 * L) f.push('Abstand ' + s + ': ' + d.toFixed(1));
+        const gleicheSeite = s >= 2 ? P[s - 2].x - P[s].x : Infinity;
+        if (gleicheSeite < 3 * L) f.push('gleiche Seite zu eng ' + s);
+      }
+      if (JSON.stringify(vfMpGitterRechnen(pts, nrm, 300, 3, L, Q)) !== JSON.stringify(P[3])) f.push('nicht gleich gerechnet');
+      // Ueber den Anfang der Punktliste hinweg (Start kurz nach Punkt 0).
+      const W = vfMpGitterRechnen(pts, nrm, 2, 2, L, Q);
+      if (!(W.idx > 300)) f.push('ueber die Schliessstelle ' + W.idx);
+      // Reihenfolge: Host vorne, aktive Mitspieler in der Raumreihenfolge, fremde Kennung hinten.
+      Object.assign(im, { pid: 'h', raum: stImRaum([{ pid: 'a', alter: 0 }, { pid: 'h', alter: 0 }, { pid: 'b', alter: 99 }, { pid: 'c', alter: 1 }], { host: 'h' }) });
+      if (JSON.stringify(imReihenfolge()) !== '["h","a","c"]') f.push('Reihenfolge ' + JSON.stringify(imReihenfolge()));
+      im.pid = 'c';
+      if (JSON.stringify(imGitterPlatz(['h', 'a', 'c'])) !== '{"platz":2,"menschen":3}') f.push('Platz c ' + JSON.stringify(imGitterPlatz(['h', 'a', 'c'])));
+      im.pid = 'neu';
+      if (JSON.stringify(imGitterPlatz(['h', 'a', 'c'])) !== '{"platz":3,"menschen":4}') f.push('spaeter dazu ' + JSON.stringify(imGitterPlatz(['h', 'a', 'c'])));
+      // In der Fahrt: Spieler auf seinem Platz, NPCs ab Platz menschen.
+      if (virtuellStarten.toString().indexOf('vfMpGitterPlatz(VF.mpGitter.platz, start)') < 0) f.push('Spielerplatz nicht verdrahtet');
+      if (vfNpcStarten.toString().indexOf('vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart)') < 0) f.push('NPCs nicht hinter den Menschen');
+      if (virtuellBeenden.toString().indexOf('VF.mpGitter = null') < 0) f.push('Aufstellung bleibt nach der Fahrt');
+      mass.push('Abstand ' + (P[0].x - P[1].x).toFixed(1) + ' Einheiten (' + VF_MP_GITTER.abstandL + ' Wagenlaengen), quer +-' + Q + ', 6 Plaetze versetzt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Hochrechnen (Anzeige nahe an jetzt, nie rueckwaerts, begrenzte Korrektur, Stillstand ohne Ueberschiessen, alte Proben)', () => {
+    const f = [], mass = [];
+    try {
+      // Wahre Fahrt: 0,1 Runde/s bis 8 s, dann bis 9 s gleichmaessig auf 0 gebremst, danach Stillstand.
+      const wahr = (ts) => ts <= 8 ? 0.1 * ts : ts <= 9 ? 0.8 + 0.1 * (ts - 8) - 0.05 * (ts - 8) * (ts - 8) : 0.85;
+      const tempo = (ts) => ts <= 8 ? 0.1 : ts <= 9 ? 0.1 - 0.1 * (ts - 8) : 0;
+      // Proben alle 250 ms, je Sekunde ein Paket, Ankunft 0,5 bis 2 s spaeter (wie Apps Script).
+      const lat = [900, 1600, 700, 2000, 1200, 500, 1800, 1000, 1400, 600, 1700, 800, 1300, 1900, 1100, 750, 1000, 1200];
+      const pakete = [];
+      for (let k = 0; k < 18; k++) {
+        const pr = [];
+        for (let j = 0; j < 4; j++) { const ts = k + j * 0.25; pr.push(imSampleEncode({ t: ts * 1000, v: wahr(ts) % 1, q: 1, rate: tempo(ts), lenk: 0, br: ts > 8 && ts < 9, li: true })); }
+        pakete.push({ an: (k + 0.75) * 1000 + lat[k], pr });
+      }
+      const g = imGeistNeu('x');
+      let vor = null, rueckFahrt = 0, maxFehl = 0, summe = 0, n = 0, maxSchritt = 0, ueber = 0;
+      for (let fr = 0; fr <= 19 * 60; fr++) {
+        const jetzt = fr * 1000 / 60, ts = jetzt / 1000;
+        for (const p of pakete) if (!p.da && p.an <= jetzt) { p.da = true; imGeistFuettern(g, p.pr.map(imSampleDecode), 1, jetzt); }
+        const anz = imGeistSchritt(g, jetzt, 1 / 60);
+        if (!anz) continue;
+        if (vor !== null) {
+          const d = anz.v - vor;
+          if (d < -1e-9 && imGeistTempo(g) > 0.002) rueckFahrt++;
+          maxSchritt = Math.max(maxSchritt, Math.abs(d));
+        }
+        vor = anz.v;
+        if (ts > 3 && ts < 7.5) { const e = Math.abs(anz.v - wahr(ts)); maxFehl = Math.max(maxFehl, e); summe += e; n++; }
+        if (ts > 8) ueber = Math.max(ueber, anz.v - 0.85);
+      }
+      if (rueckFahrt) f.push(rueckFahrt + ' Bilder rueckwaerts bei fahrendem Auto');
+      if (maxFehl > 0.01) f.push('Abweichung ' + maxFehl.toFixed(4) + ' Runde (Ziel < 0,01 = 100 ms)');
+      const proBild = 0.1 / 60;
+      if (maxSchritt > proBild * 1.7 + 0.02 / 60) f.push('Bildschritt ' + (maxSchritt / proBild).toFixed(2) + 'x');
+      if (Math.abs(g.anz.v - 0.85) > 0.002) f.push('steht nicht an der gemeldeten Stelle: ' + g.anz.v.toFixed(4));
+      if (ueber > 0.25) f.push('ueberschiesst beim Bremsen um ' + ueber.toFixed(3));
+      mass.push('mittlere Abweichung ' + (summe / Math.max(1, n) * 10000).toFixed(0) + ' ms Fahrweg (vorher Verzug 0,6 bis 4,5 s), groesste ' + (maxFehl * 10000).toFixed(0) + ' ms, Bildschritt ' + (maxSchritt / proBild).toFixed(2) + 'x, Bremsen +' + Math.max(0, ueber).toFixed(3) + ' Runde');
+      // Alte Proben [t, v, q] ohne Tempo: Tempo aus den Proben, Anzeige endlich.
+      const h = imGeistNeu('y');
+      imGeistFuettern(h, [[0, 0.1, 0], [250, 0.125, 0], [500, 0.15, 0]].map(imSampleDecode), 1, 1500);
+      const a = imGeistSchritt(h, 1500, 1 / 60);
+      if (!a || Math.abs(a.v - 0.25) > 0.002 || h.mehr) f.push('alte Proben ' + JSON.stringify(a));
+      // Horizont: hoechstens IM_EXTRA_MAX_MS ueber die neueste Probe hinaus.
+      const z = imGeistZiel(h, 500 + 60000);
+      if (!z || z.v > 0.15 + 0.1 * IM_EXTRA_MAX_MS / 1000 + 1e-6) f.push('Horizont ' + (z && z.v));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Probe mit Lenkung, Bremslicht, Licht und Lichthupe (kodiert, durch das Skript gerundet, dekodiert; alte Fassung)', async () => {
+    const f = [];
+    try {
+      const s = { t: 1765000000123, v: 0.123456, q: -2.345, rate: 0.0834, lenk: 0.3, br: true, li: true, fl: false };
+      let a = imSampleEncode(s);
+      if (a.length !== 4 || Math.floor(a[3]) !== a[3]) f.push('Form ' + JSON.stringify(a));
+      // Durch den echten Block RAUM (raumStand: 4 Zahlen, 3 Nachkommastellen), falls abrufbar; sonst dieselbe Rundung.
+      let txt = '';
+      try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+      const i0 = txt.indexOf('// ==== RAUM: INTERNET'), i1 = txt.indexOf('// ==== RAUM ENDE');
+      let skript = false;
+      if (txt && i0 >= 0 && i1 > i0) {
+        const raumStand = new Function('CacheService', 'LockService', 'Date', txt.slice(i0, i1) + '\nreturn raumStand;')({}, {}, Date);
+        a = JSON.parse(JSON.stringify(raumStand({ p: [a] }))).p[0];
+        skript = true;
+      } else a = a.map((x) => Math.round(x * 1000) / 1000);
+      const d = imSampleDecode(a);
+      if (!d || !d.mehr) f.push('k verloren ' + JSON.stringify(a));
+      else {
+        if (Math.abs(d.v - s.v) > 2e-5) f.push('Ort ' + d.v);
+        if (Math.abs(d.q - s.q) > 0.006) f.push('Quer ' + d.q);
+        if (Math.abs(d.lenk - s.lenk) > IM_LENK_MAX / 31) f.push('Lenkung ' + d.lenk);
+        if (Math.abs(d.rate - s.rate) > 1e-5) f.push('Tempo ' + d.rate);
+        if (!d.br || !d.li || d.fl) f.push('Schalter ' + JSON.stringify(d));
+        if (d.t !== s.t) f.push('Zeit ' + d.t);
+      }
+      const r2 = imSampleDecode(imSampleEncode({ t: 5, v: 0.5, q: 0, rate: -0.02, lenk: -0.9, br: false, li: false, fl: true }));
+      if (!(r2.rate < 0) || r2.lenk > -IM_LENK_MAX + 0.001 || r2.br || r2.li || !r2.fl) f.push('rueckwaerts/Lichthupe ' + JSON.stringify(r2));
+      // Alte Fassung: [t, v, q] -> Licht an, keine Bremse, geradeaus (wie bisher); kaputtes k wird uebergangen.
+      const alt = imSampleDecode([1000, 0.5, 1]);
+      if (!alt || alt.mehr || !alt.li || alt.br || alt.lenk !== 0 || alt.rate !== null) f.push('alte Fassung ' + JSON.stringify(alt));
+      [7, -1, 1.5, 'x', 5e11].forEach((k) => { const x = imSampleDecode([1, 0.1, 0, k]); if (!x || x.mehr) f.push('kaputtes k ' + k); });
+      // Eine alte App liest nur t, v, q: der Ort stimmt auf 3 Stellen.
+      if (Math.abs(a[1] - s.v) > 0.0006 || a[0] !== s.t) f.push('alte App: ' + a[1]);
+      if (JSON.stringify(a).length > 48) f.push('zu gross ' + JSON.stringify(a).length);
+      // Lichthupe blinkt im Takt, Licht und Bremse und Lenkung kommen beim Zeichnen an.
+      const g = imGeistNeu('z');
+      imGeistFuettern(g, [imSampleDecode(imSampleEncode({ t: 1, v: 0.1, q: 0, rate: 0.1, lenk: 0.2, br: true, li: false, fl: true }))], 1, 100);
+      if (!g.mehr || !g.br || g.li || !g.fl || Math.abs(g.lenkZiel - 0.2) > 0.02) f.push('Geist ' + JSON.stringify({ m: g.mehr, b: g.br, l: g.li, f: g.fl, s: g.lenkZiel }));
+      if (imGeistLicht(g, 0) === imGeistLicht(g, FLASH_ON_MS + 1)) f.push('Lichthupe blinkt nicht');
+      // Kurze Lichthupe in einer frueheren Probe desselben Pakets geht nicht verloren (flBis).
+      const g2 = imGeistNeu('z2');
+      imGeistFuettern(g2, [
+        imSampleDecode(imSampleEncode({ t: 100, v: 0.1, q: 0, rate: 0.1, lenk: 0, br: false, li: false, fl: true })),
+        imSampleDecode(imSampleEncode({ t: 350, v: 0.125, q: 0, rate: 0.1, lenk: 0, br: false, li: false, fl: false })),
+      ], 1, 500);
+      if (!(g2.flBis > performance.now())) f.push('Lichthupe im Paket verschluckt');
+      const zs = imGeisterZeichnen.toString();
+      if (zs.indexOf('imGeistLicht(g)') < 0 || zs.indexOf('g.mehr && g.br') < 0 || zs.indexOf('g.lenk') < 0) f.push('Zeichnen ohne Lenkung/Licht/Bremse');
+      if (mgAufnehmen.toString().indexOf('imGeistFuettern') < 0 || mgEigeneProbe.toString().indexOf('imSampleEncode') < 0) f.push('WLAN nicht auf demselben Weg');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : JSON.stringify(a) + (skript ? ' (durch raumStand des Skripts)' : ' (gerundet wie das Skript)') + ', alte Fassung ok' };
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: false, mass: f.join(' | ') };
+  });
+
+  stAdd('Online v1.8.155: Knopf "Rennen beendet" steht unter der Kopfzeile (auch mit hoher Kopfzeile)', () => {
+    const f = [], mass = [];
+    const b = $('k-ergebnis'), kopf = $('k-kopf');
+    if (!b || !kopf) return { skip: true, mass: 'kein Knopf oder keine Kopfzeile' };
+    // Laeuft der Test, wo die Kopfzeile verborgen ist (Titelbild, Cockpit), wird sie fuer die Messung gezeigt.
+    const dispVor = kopf.style.getPropertyValue('display'), prioVor = kopf.style.getPropertyPriority('display');
+    if (!(kopf.getBoundingClientRect().height > 0)) kopf.style.setProperty('display', 'grid', 'important');
+    if (!(kopf.getBoundingClientRect().height > 0)) { kopf.style.setProperty('display', dispVor, prioVor); return { skip: true, mass: 'Kopfzeile hier nicht sichtbar' }; }
+    const vorher = { hidden: b.hidden, top: b.style.top, mh: kopf.style.minHeight };
+    try {
+      b.hidden = false;
+      kErgebnisPlatz();
+      const pruef = (name) => {
+        const rb = b.getBoundingClientRect(), rk = kopf.getBoundingClientRect();
+        if (rk.height > 0 && rb.top < rk.bottom - 0.5) f.push(name + ': Knopf oben ' + rb.top.toFixed(0) + ' < Kopf unten ' + rk.bottom.toFixed(0));
+        if (rb.height > 0 && rb.bottom > window.innerHeight) f.push(name + ': unten aus dem Bild');
+        mass.push(name + ' Kopf bis ' + rk.bottom.toFixed(0) + ' px, Knopf ab ' + rb.top.toFixed(0) + ' px');
+      };
+      pruef('normal');
+      kopf.style.minHeight = '120px';   // wie die hohe Kopfzeile im Querformat am Handy / grosse Reiter
+      kErgebnisPlatz();
+      pruef('hoch');
+      kopf.style.minHeight = vorher.mh;
+      window.dispatchEvent(new Event('resize'));   // Drehen: neu gemessen
+      pruef('nach resize');
+      if (konsoleRennenBeendet.toString().indexOf('kErgebnisPlatz()') < 0) f.push('beim Zeigen nicht platziert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { kopf.style.minHeight = vorher.mh; b.style.top = vorher.top; b.hidden = vorher.hidden; kopf.style.setProperty('display', dispVor, prioVor); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.155: Ladesymbol und Startkachel "Rennen fuer alle starten" auf FAHREN (Host, kein Doppeldruck, aus bei Fehler)', async () => {
+    const f = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    try {
+      let aufrufe = 0, loesen = null;
+      imPost = (d) => { aufrufe++; return new Promise((res) => { loesen = res; }); };
+      const A = { pid: 'a', name: 'Host', info: { m: 'v' }, alter: 0 }, B = { pid: 'b', name: 'Gast', info: { m: 'v' }, alter: 0 };
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum: stImRaum([A, B], { host: 'a' }), rennen: null, uebernehmen: () => true, zuletztOk: 0 });
+      if (im.timer) { clearTimeout(im.timer); im.timer = null; }
+      raceState = 'idle';
+      imZeichnen();
+      if ($('fa-start-titel').textContent !== t('Rennen für alle starten') || !$('fa-start').classList.contains('im-start-kachel')) f.push('Kachel fuer den Host fehlt: ' + $('fa-start-titel').textContent);
+      if (($('fa-start-unter').textContent || '').indexOf('ABCDE') < 0) f.push('Raumcode fehlt unter der Kachel');
+      const lauf = imStartFuerAlle();
+      if (!im.startLaeuft || !$('im-start').classList.contains('im-laedt') || !$('im-start').disabled) f.push('kein Ladesymbol am Knopf');
+      if (!$('fa-start').classList.contains('im-laedt')) f.push('kein Ladesymbol an der Kachel');
+      const vor = getComputedStyle($('im-start'), '::before').content;
+      if (!vor || vor === 'none') f.push('Symbol nicht gezeichnet');
+      imStartFuerAlle(); imFahrenStart();
+      if (aufrufe !== 1) f.push('Doppeldruck: ' + aufrufe + ' Aufrufe');
+      loesen({ ok: false, fehler: 'Server beschaeftigt' });
+      await lauf;
+      if (im.startLaeuft || $('im-start').classList.contains('im-laedt') || $('im-start').disabled || $('fa-start').classList.contains('im-laedt')) f.push('Ladesymbol bleibt nach Fehler');
+      if (($('im-status').textContent || '').indexOf('Server beschaeftigt') < 0) f.push('Fehler nicht gemeldet');
+      // Die Ampel beendet das Laden (imRennenUebernehmen), auch nach dem Nachladen einer Strecke.
+      if (imRennenUebernehmen.toString().indexOf('imStartLaedt(false)') < 0) f.push('Ampel beendet das Laden nicht');
+      // Gast: keine Start-fuer-alle-Kachel.
+      im.raum = stImRaum([A, B], { host: 'b' });
+      imZeichnen();
+      if ($('fa-start').classList.contains('im-start-kachel') || imFahrenStart()) f.push('Gast hat die Kachel');
+      if ($('fa-start-titel').textContent === t('Rennen für alle starten')) f.push('Gast-Kachel nicht zurueck');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { imStartLaedt(false); stIm155Zurueck(m2); stImZurueck(m); if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host: Kachel mit Raumcode, Symbol an Knopf und Kachel, ein Aufruf trotz drei Druecken, nach Fehler aus mit Meldung; Gast ohne Kachel' };
+  });
+
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
   // through gates 1-5". Die Studie haengt sich mit drei Haken an die virtuelle Fahrt (opts.frei, VF.studieMalen, VF.bildHook);
   // in OmegaSim ist keiner gesetzt, und eine unbekannte freie Strecke faellt auf den alten Weg zurueck.
@@ -153120,12 +153499,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const IM_CODE_LAENGE = 5;
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
-  const IM_PROBE_MS = 333;           // Positionsprobe im Rennen (bis zu 3 gehen je Aufruf mit)
-  const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Anzeige (Bildtakt)
+  // v1.8.155: Probe alle 250 ms (vorher 333), und beim Senden geht zusaetzlich eine frische Probe mit (imStandJetzt).
+  const IM_PROBE_MS = 250;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
+  const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Querlage (Bildtakt)
+  // v1.8.155: Hochrechnen (dead reckoning) statt Anzeige weit hinter der neuesten Probe, siehe imGeistZiel/imGeistSchritt.
+  const IM_EXTRA_MIN_MS = 600, IM_EXTRA_MAX_MS = 4000;   // so weit ueber die neueste Probe hinaus wird hochgerechnet
+  const IM_KORR_TAU_S = 0.35;        // Zeitkonstante der Korrektur zur hochgerechneten Lage
+  const IM_LENK_MAX = 0.6;           // rad: Lenkwinkel in der Probe (6 Bit, -31..31)
+  const IM_START_MAX_MS = 30000;     // so lange hoechstens das Ladesymbol auf "Rennen fuer alle starten"
   const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
-               uebernehmen: null };
+               uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', ortVor: null };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
   function imCodeGueltig(c) {
@@ -153202,11 +153587,107 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imGelbAktiv() { return im.an && !!im.rennen; }
 
+  // ---- Proben: Format, Empfang (v1.8.155, unabhaengig vom Weg) -----------------------------------------------------
+  // v1.8.155 BESTELLT: "Ich habe einen Lag von ca. 4 Sekunden zwischen den Autos beim Multiplayer [...]. Das andere Auto
+  // soll einen möglichst kleinen Lag haben. Außerdem sollten die Räder richtig lenken und das Bremslicht und richtige Licht
+  // (z. B. auch Lichthupe) gut synchronisiert werden."
+  // Eine Probe ist das Feld [t, v, q, k]:
+  //   t  Zeit in der Uhr der Quelle (Internet: Server-Uhr, WLAN: Host-Uhr), ms
+  //   v  Ort auf der Runde, auf 3 Stellen gerundet (virtuell: Anteil 0..1, echt: Teil + Anteil im Teil, Periode = Teilezahl)
+  //   q  Querlage in Einheiten (virtuell), 2 Stellen
+  //   k  (neu, ganze Zahl; alte Fassungen lesen nur t, v, q und uebergehen k) =
+  //        Schalter (Bit 0 Bremslicht, 1 Licht, 2 Lichthupe, 3 faehrt rueckwaerts, 4 = k gueltig)
+  //      + 32 * (Lenkung + 32)        Lenkwinkel in 31steln von IM_LENK_MAX (-31..31)
+  //      + 2048 * (Rest + 50)         feiner Ort: v - gerundetes v in 1e-5 Runden (-50..50)
+  //      + 262144 * Tempo             Runden je s mal 1e5 (0..131071, also Runden ab 0,77 s)
+  // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bleiben
+  // also heil, es braucht KEIN neues Skript. Derselbe Aufbau taugt fuer einen spaeteren direkten Weg (Datenkanal): der
+  // ruft fuer jede Probe imSampleDecode und gibt sie mit imGeistFuettern an denselben Geist; Zeichnen bleibt gleich.
+  function imSampleEncode(s) {
+    const v = Number(s && s.v) || 0, v3 = Math.round(v * 1000) / 1000;
+    const fl = (s.br ? 1 : 0) | (s.li ? 2 : 0) | (s.fl ? 4 : 0) | (Number(s.rate) < 0 ? 8 : 0) | 16;
+    const lenk = Number.isFinite(s.lenk) ? Math.max(-31, Math.min(31, Math.round(s.lenk / IM_LENK_MAX * 31))) : 0;
+    const rest = Math.max(-50, Math.min(50, Math.round((v - v3) * 1e5)));
+    const tempo = Math.max(0, Math.min(131071, Math.round(Math.abs(Number(s.rate) || 0) * 1e5)));
+    return [Math.round(Number(s.t) || 0), v3, Math.round((Number(s.q) || 0) * 100) / 100,
+      fl + 32 * (lenk + 32) + 2048 * (rest + 50) + 262144 * tempo];
+  }
+  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ) }. Ohne k (alte Fassung)
+  // ist mehr false, Licht an, keine Bremse, Lenkung 0 und rate null (dann aus den Proben). Kaputt: null.
+  function imSampleDecode(a) {
+    if (!Array.isArray(a)) return null;
+    const t = Number(a[0]), v = Number(a[1]), q = Number(a[2]);
+    if (!Number.isFinite(t) || !Number.isFinite(v)) return null;
+    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null };
+    const k = Number(a[3]);
+    if (!Number.isFinite(k) || k < 16 || k > 4e10 || Math.floor(k) !== k || !((k % 32) & 16)) return s;
+    const fl = k % 32;
+    s.mehr = true;
+    s.br = !!(fl & 1); s.li = !!(fl & 2); s.fl = !!(fl & 4);
+    s.lenk = (Math.floor(k / 32) % 64 - 32) / 31 * IM_LENK_MAX;
+    s.v = v + (Math.floor(k / 2048) % 128 - 50) / 1e5;
+    s.rate = Math.floor(k / 262144) / 1e5 * ((fl & 8) ? -1 : 1);
+    return s;
+  }
+  // DER Einstieg fuer neue Proben eines Mitspielers (Internet, WLAN, spaeter ein direkter Weg): proben = entschluesselte
+  // Proben (imSampleDecode), periode wie bei imGeistProbe, jetzt = Uhr der Quelle beim Eintreffen (fuer die Verspaetung).
+  // Gibt true zurueck, wenn mindestens eine neue dabei war.
+  function imGeistFuettern(g, proben, periode, jetzt) {
+    let neu = null, flNeu = false;
+    for (const s of (proben || [])) {
+      if (!s || !imGeistProbe(g, s.t, s.v, s.q, periode)) continue;
+      const p = g.proben[g.proben.length - 1];
+      p.r = Number.isFinite(s.rate) ? s.rate * (g.periode > 0 ? g.periode : 1) : null;   // in Einheiten von v je s
+      if (s.mehr && s.fl) flNeu = true;
+      neu = s;
+    }
+    if (!neu) return false;
+    g.mehr = !!neu.mehr;
+    if (neu.mehr) {
+      g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk;
+      if (flNeu) g.flBis = performance.now() + (typeof FLASH_MS !== 'undefined' ? FLASH_MS : 920);
+    }
+    if (Number.isFinite(jetzt)) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+    return true;
+  }
+  // Licht eines Mitspielers jetzt: Licht an/aus, mit Lichthupe im selben Takt wie am eigenen Auto (vfLichtMitHupe).
+  // Alte Fassung ohne Angaben: wie bisher an (wie ein NPC).
+  function imGeistLicht(g, jetzt) {
+    if (!g.mehr) return true;
+    const tJetzt = jetzt === undefined ? performance.now() : jetzt;
+    const flAn = jetzt !== undefined ? !!g.fl : tJetzt < (g.flBis || 0);
+    if (!flAn) return !!g.li;
+    const per = typeof FLASH_PERIOD_MS !== 'undefined' ? FLASH_PERIOD_MS : 350, an = typeof FLASH_ON_MS !== 'undefined' ? FLASH_ON_MS : 220;
+    return (tJetzt % per) < an ? !g.li : !!g.li;
+  }
+  // Die eigene Probe (Internet und WLAN): Ort o = { v, q } (imVfOrt / imEchtOrt), Tempo aus der vorigen eigenen Probe
+  // (Runden je s, leicht geglaettet), Lenkung, Bremslicht, Licht und Lichthupe wie am eigenen Auto (vfModellMalen).
+  function imEigeneProbe(tz, virt, o, periode) {
+    const P = periode > 0 ? periode : 1;
+    const s = { t: tz, v: o.v, q: o.q || 0, rate: 0, lenk: 0, br: false, li: false, fl: false };
+    const vor = im.ortVor;
+    if (vor && vor.virt === virt && vor.P === P && tz > vor.t && tz - vor.t < 3000) {
+      let d = o.v - vor.v;
+      d -= Math.round(d / P) * P;
+      const r = d / P / ((tz - vor.t) / 1000);
+      s.rate = Number.isFinite(vor.rate) ? vor.rate * 0.35 + r * 0.65 : r;
+    }
+    im.ortVor = { t: tz, v: o.v, virt, P, rate: s.rate };
+    try {
+      s.li = typeof headlightsOn !== 'undefined' ? !!headlightsOn : false;
+      s.fl = typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil;
+      s.br = !!(typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake);
+      if (virt && typeof VF !== 'undefined' && Number.isFinite(VF.lenkWinkel)) s.lenk = VF.lenkWinkel;
+    } catch (e) { /* ohne Angaben */ }
+    return s;
+  }
+
   // ---- Geist: Proben, Zwischenwerte, Anzeige -----------------------------------------------------------------------
   // Eine Probe ist [t (Server-Uhr), v, q]: v ist der Ort auf der Runde (virtuell: Anteil 0..1, echt: Teil + Anteil im Teil,
   // Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt (stetig ueber den
   // Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 1500, verzugZiel: 1500, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false }; }
+  // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0 }; }
   function imGeistProbe(g, tz, v, q, periode) {
     if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
     if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; }
@@ -153237,40 +153718,202 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const tempo = a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) : 0;
     return { v: b.v + tempo * Math.min(1500, t - b.t), q: b.q };
   }
-  // Verzug aus den gemessenen Verspaetungen: so viel, dass meist schon die naechste Probe da ist (600 ms bis 4,5 s).
+  // Verspaetungen der Proben merken. v1.8.155: daraus der Horizont des Hochrechnens: groesste Verspaetung plus ein
+  // Abrufabstand (bis das naechste Paket kommt, 1,5 s), 0,6 bis 4 s. verzugZiel bleibt als Messwert, wird nicht mehr benutzt.
   function imGeistLag(g, lag) {
     if (!Number.isFinite(lag)) return;
     g.lags.push(Math.max(0, lag));
     if (g.lags.length > 8) g.lags.shift();
-    g.verzugZiel = Math.max(600, Math.min(4500, Math.max.apply(null, g.lags) + 250));
+    const m = Math.max.apply(null, g.lags);
+    g.verzugZiel = Math.max(600, Math.min(4500, m + 250));
+    g.horizont = Math.max(IM_EXTRA_MIN_MS, Math.min(IM_EXTRA_MAX_MS, m + 1500));
   }
-  // Ein Bildschritt der Anzeige: Verzug langsam nachziehen (hoechstens 0,25 s je s), Anzeige weich hinterher.
+  // Tempo an der neuesten Probe in Einheiten von v je s: mitgeschickt (k) oder aus den letzten zwei Proben.
+  function imGeistTempo(g) {
+    const P = g.proben, b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
+    if (!b) return 0;
+    let r = Number.isFinite(b.r) ? b.r : (a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) * 1000 : 0);
+    const grenze = 2 * (g.periode || 1);   // mehr als 2 Runden je s ist Unsinn
+    return Math.max(-grenze, Math.min(grenze, r));
+  }
+  // v1.8.155: die Lage zur Zeit t (Uhr der Quelle). Bis zur neuesten Probe wie bisher zwischen den Proben, danach
+  // HOCHGERECHNET (dead reckoning) mit Tempo und Beschleunigung der neuesten Proben, hoechstens g.horizont ms weit; ein
+  // bremsendes Auto kommt dabei zum Stehen statt rueckwaerts zu rollen. Gibt { v, q, r } zurueck (r = Tempo jetzt).
+  function imGeistZiel(g, t) {
+    const P = g.proben;
+    if (!P.length) return null;
+    const b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
+    const r = imGeistTempo(g);
+    if (t <= b.t) { const w = imGeistWert(g, t); return { v: w.v, q: w.q, r }; }
+    let acc = 0;
+    if (a && Number.isFinite(a.r) && Number.isFinite(b.r) && b.t - a.t >= 50) {
+      acc = (b.r - a.r) / ((b.t - a.t) / 1000);
+      const am = Math.abs(r) + 0.02 * (g.periode || 1);   // hoechstens das ganze Tempo je s
+      acc = Math.max(-am, Math.min(am, acc));
+    }
+    let h = Math.min(t - b.t, g.horizont || IM_EXTRA_MAX_MS) / 1000;
+    if (acc && Math.sign(acc) !== Math.sign(r) && r) h = Math.min(h, Math.abs(r / acc));   // bis zum Stillstand
+    const qr = a && b.t > a.t ? (b.q - a.q) / (b.t - a.t) * 1000 : 0;
+    return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qr * Math.min(h, 0.4), r: r + acc * h };
+  }
+  // Ein Bildschritt der Anzeige (v1.8.155): die Anzeige faehrt mit dem hochgerechneten Tempo weiter und wird WEICH zur
+  // hochgerechneten Lage gezogen (Zeitkonstante IM_KORR_TAU_S, Korrektur hoechstens 60 % des Tempos plus 2 % Runde je s),
+  // also ohne Spruenge. Faehrt das Auto vorwaerts, geht die Anzeige nie rueckwaerts (zu weit vorne: sie wartet). Nur ein
+  // stehendes Auto wird weich auf seine gemeldete Stelle zurueckgezogen. Mehr als eine Viertelrunde daneben: neu setzen.
   function imGeistSchritt(g, tServer, dt) {
     const d = Math.max(0, Math.min(0.25, dt || 0));
-    g.verzug += Math.max(-250 * d, Math.min(250 * d, g.verzugZiel - g.verzug));
-    const ziel = imGeistWert(g, tServer - g.verzug);
+    const ziel = imGeistZiel(g, tServer - (g.verzug || 0));
     if (!ziel) return null;
-    if (!g.anz || Math.abs(ziel.v - g.anz.v) > g.periode * 0.25) g.anz = { v: ziel.v, q: ziel.q };
-    else {
-      const a = 1 - Math.exp(-d / IM_GEIST_GLAETTEN_S);
-      g.anz.v += (ziel.v - g.anz.v) * a;
-      g.anz.q += (ziel.q - g.anz.q) * a;
-    }
+    const P = g.periode || 1;
+    if (!g.anz || Math.abs(ziel.v - g.anz.v) > P * 0.25) { g.anz = { v: ziel.v, q: ziel.q }; g.lenk = g.lenkZiel || 0; return g.anz; }
+    const fehl = ziel.v - g.anz.v;
+    const korrMax = (0.6 * Math.abs(ziel.r) + 0.02 * P) * d;
+    let schritt = ziel.r * d + Math.max(-korrMax, Math.min(korrMax, fehl * (1 - Math.exp(-d / IM_KORR_TAU_S))));
+    const steht = 0.002 * P, rNeu = imGeistTempo(g);   // gemeldetes Tempo der neuesten Probe
+    if (rNeu > steht) schritt = Math.max(0, schritt);
+    else if (rNeu < -steht) schritt = Math.min(0, schritt);
+    else schritt = Math.max(-0.05 * P * d, Math.min(0.05 * P * d, fehl * (1 - Math.exp(-d / 0.5))));   // steht: langsam hin
+    g.anz.v += schritt;
+    const a = 1 - Math.exp(-d / IM_GEIST_GLAETTEN_S);
+    g.anz.q += (ziel.q - g.anz.q) * a;
+    g.lenk = (g.lenk || 0) + ((g.lenkZiel || 0) - (g.lenk || 0)) * (1 - Math.exp(-d / 0.08));
     return g.anz;
   }
 
   // ---- Strecke, Ort auf der Strecke ------------------------------------------------------------------------------
+  // v1.8.155 GEMELDET: "Ich habe sogar auf dem Gastgerät und Host 'Törnerschleife 2.0' ausgewählt, aber es wurde in eine
+  // andere Strecke geladen." Bis 1.8.154 war die Strecke hier IMMER die gebaute Bahn (currentTrackTiles), auch wenn
+  // virtuell eine freie Strecke (Toernerschleife, Hockenheim, ...) oder die Gegenrichtung gewaehlt war. Jetzt die Strecke,
+  // die wirklich gefahren wird: virtuell die laufende Fahrt (VF.freiId bzw. die Bahn, Richtung VF.gegen) oder die Wahl im
+  // Menue (vfFreiWahl, vfGegenAn; ohne gebaute Bahn die Ersatzstrecke), echt die gebaute Bahn. Kennung c / Schluessel sk:
+  // freie Strecke 'frei:<id>', Bahn ihr Code; Gegenrichtung mit '|g' dahinter.
+  function imVirtuell() {
+    return (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+  }
+  let imErsatzMerk = null;
+  function imErsatzTiles() {
+    let code = '';
+    try { code = typeof vfErsatzCode === 'function' ? vfErsatzCode() : ''; } catch (e) { code = ''; }
+    if (!code && typeof VF_ERSATZ_CODE !== 'undefined') code = VF_ERSATZ_CODE;
+    if (imErsatzMerk && imErsatzMerk.code === code) return imErsatzMerk.tiles;
+    let tiles = null;
+    try { const p = codeToTrack(code); tiles = p && p.tiles && p.tiles.length >= 3 ? p.tiles : null; } catch (e) { tiles = null; }
+    imErsatzMerk = { code, tiles };
+    return tiles;
+  }
+  // Virtuelle Strecke jetzt: { f: freie Strecke oder '', g: Gegenrichtung, tiles: Bahn (ohne freie Strecke) }.
+  function imVirtWahl() {
+    if (typeof vfAktiv === 'function' && vfAktiv()) {
+      if (VF.freiId) return { f: VF.freiId, g: !!VF.gegen, tiles: null };
+      const tl = typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : VF.tiles;
+      return { f: '', g: !!VF.gegen, tiles: tl || null };
+    }
+    const f = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+    const g = typeof vfGegenAn === 'function' && vfGegenAn();
+    if (f) return { f, g, tiles: null };
+    const tl = typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : imErsatzTiles();
+    return { f: '', g, tiles: tl };
+  }
   let imStreckeMerk = null;
   function imStrecke() {
-    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    let tiles = null, frei = '', gegen = false;
+    if (imVirtuell()) { const w = imVirtWahl(); tiles = w.tiles; frei = w.f; gegen = !!w.g; }
+    else tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    const zu = gegen ? '|g' : '';
+    if (frei) {
+      const fc = typeof vfFreiCache !== 'undefined' && vfFreiCache[frei];
+      const id = 'frei:' + frei + zu;
+      return { c: id, sk: id, n: fc && fc.tiles ? fc.tiles.length : 0, f: frei, g: gegen };
+    }
     if (!tiles || tiles.length < 3) return { c: '', sk: '', n: 0 };
-    if (imStreckeMerk && imStreckeMerk.tiles === tiles && imStreckeMerk.n === tiles.length) return imStreckeMerk.w;
+    if (imStreckeMerk && imStreckeMerk.tiles === tiles && imStreckeMerk.n === tiles.length && imStreckeMerk.zu === zu) return imStreckeMerk.w;
     let c = '', sk = '';
     try { c = trackToCode(tiles); } catch (e) { c = ''; }
     try { sk = typeof skSchluessel === 'function' ? skSchluessel(tiles) : c; } catch (e) { sk = c; }
-    const w = { c: String(c).slice(0, 160), sk: String(sk).slice(0, 120), n: tiles.length };
-    imStreckeMerk = { tiles, n: tiles.length, w };
+    const w = { c: c ? String(c).slice(0, 160 - zu.length) + zu : '', sk: sk ? String(sk).slice(0, 120 - zu.length) + zu : '', n: tiles.length, f: '', g: gegen };
+    imStreckeMerk = { tiles, n: tiles.length, zu, w };
     return w;
+  }
+  // v1.8.155 BESTELLT: "Die Strecke soll vom Host bestimmt sein [...]. Und die Strecke, auf der das Rennen stattfindet, soll
+  // diejenige sein, die aktuell im Menü ist." Die Strecke im Menue (bzw. der laufenden Fahrt) fuer den Rennplan:
+  // { f: freie Strecke, g: Gegenrichtung 0/1, c: Code der Bahn (ohne freie Strecke), m: 'v'/'r', n: Name }. Echt: die gebaute
+  // Bahn (virtuelle Gaeste fahren dann genau diese Bahn virtuell).
+  function imMenueStrecke() {
+    if (imVirtuell()) {
+      const w = imVirtWahl();
+      if (w.f) return { m: 'v', f: w.f, g: w.g ? 1 : 0, c: '', n: (typeof VF_FREIE !== 'undefined' && VF_FREIE[w.f] ? VF_FREIE[w.f].name : w.f) };
+      let c = '';
+      try { c = w.tiles ? trackToCode(w.tiles) : ''; } catch (e) { c = ''; }
+      return { m: 'v', f: '', g: w.g ? 1 : 0, c: String(c).slice(0, 600), n: '' };
+    }
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    let c = '';
+    try { c = tiles && tiles.length >= 3 ? trackToCode(tiles) : ''; } catch (e) { c = ''; }
+    return { m: 'r', f: '', g: 0, c: String(c).slice(0, 600), n: '' };
+  }
+  // Schluessel (wie imStrecke().sk) einer Strecke aus dem Plan, gemerkt je Code.
+  const imStSkMerk = new Map();
+  function imStSk(st) {
+    if (!st) return '';
+    const zu = st.g ? '|g' : '';
+    if (st.f) return 'frei:' + st.f + zu;
+    if (!st.c) return '';
+    if (!imStSkMerk.has(st.c)) {
+      let sk = '';
+      try { const p = codeToTrack(st.c); sk = p && p.tiles && p.tiles.length >= 3 ? String(typeof skSchluessel === 'function' ? skSchluessel(p.tiles) : st.c).slice(0, 120) : ''; } catch (e) { sk = ''; }
+      if (imStSkMerk.size > 20) imStSkMerk.clear();
+      imStSkMerk.set(st.c, sk);
+    }
+    const sk = imStSkMerk.get(st.c);
+    return sk ? sk.slice(0, 120 - zu.length) + zu : '';
+  }
+  // Die Strecke im Plan des Raums (Feld st im Text x) oder null (alter Host ohne Strecke).
+  let imPlanStMerk = { x: null, st: null };
+  function imPlanSt(plan) {
+    if (!plan) return null;
+    if (plan.st && typeof plan.st === 'object') return plan.st;
+    const x = typeof plan.x === 'string' ? plan.x : '';
+    if (imPlanStMerk.x !== x) {
+      let st = null;
+      try { const o = x ? JSON.parse(x) : null; st = o && o.st && typeof o.st === 'object' && (o.st.f || o.st.c) ? o.st : null; } catch (e) { st = null; }
+      imPlanStMerk = { x, st };
+    }
+    return imPlanStMerk.st;
+  }
+  function imStName(st) {
+    if (!st) return '';
+    const name = st.f ? t((typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? VF_FREIE[st.f].name : st.n) || st.f)
+      : st.m === 'r' ? t('Echte Bahn des Hosts') : t('Gebaute Bahn des Hosts');
+    return name + (st.g ? ' (' + t('Gegenrichtung') + ')' : '');
+  }
+  // Was ein virtueller Fahrer fuer das gemeinsame Rennen laedt: { frei, gegen } oder { tiles, gegen } oder { fehler }.
+  // Ohne Strecke im Plan (Host mit alter Fassung): die eigene Wahl im Menue.
+  function imPlanStreckeAufloesen(st) {
+    if (!st || (!st.f && !st.c)) {
+      const w = imVirtWahl();
+      if (w.f) return { frei: w.f, gegen: !!w.g };
+      return w.tiles && w.tiles.length >= 3 ? { tiles: w.tiles, gegen: !!w.g } : { fehler: t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.') };
+    }
+    if (st.f) {
+      return typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? { frei: st.f, gegen: !!st.g }
+        : { fehler: t('Die Strecke des Hosts gibt es in dieser App-Fassung nicht. Bitte die App aktualisieren.') + ' (' + String(st.n || st.f).slice(0, 40) + ')' };
+    }
+    let p = null;
+    try { p = codeToTrack(st.c); } catch (e) { p = null; }
+    return p && p.tiles && p.tiles.length >= 3 ? { tiles: p.tiles, gegen: !!st.g } : { fehler: t('Die Strecke des Hosts lässt sich nicht laden.') };
+  }
+  // Startplatz in der gemeinsamen Aufstellung: Reihenfolge ord aus dem Plan (Host zuerst), fremde Kennung dahinter.
+  function imGitterPlatz(ord) {
+    const L = Array.isArray(ord) ? ord.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+    let i = L.indexOf(im.pid);
+    if (i < 0) i = L.length;
+    return { platz: i, menschen: Math.max(L.length, i + 1) };
+  }
+  // Reihenfolge fuer den Plan: der Host (dieses Geraet) vorne, dann die aktiven anderen in der Reihenfolge des Raums.
+  function imReihenfolge() {
+    const L = im.pid ? [im.pid] : [];
+    for (const p of ((im.raum && im.raum.spieler) || [])) if (p && p.pid && p.pid !== im.pid && imAktiv(p) && L.length < 8) L.push(String(p.pid));
+    return L;
   }
   // Bogenlaenge der Mittellinie und je Teil der erste Punkt (VF.pts[i].tile), gemerkt je Punktliste.
   let imBogenMerk = null;
@@ -153378,7 +154021,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imInfo() {
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
     const st = imStrecke();
-    const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '' };
+    const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '', sn: '' };
+    // v1.8.155: Name der Strecke (freie Strecke) fuer die Lobby; das Skript kennt das Feld sn schon seit 1.8.105.
+    try { if (st.f && typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) o.sn = String(VF_FREIE[st.f].name).slice(0, 32); } catch (e) { o.sn = ''; }
     try {
       if (virt && typeof vfAutoWahl === 'function') { o.a = vfAutoWahl(); o.l = vfLack() || ''; o.lv = vfLivree(o.a) || ''; }
       else if (typeof playerCar !== 'undefined' && playerCar) o.a = String(carModellWert(playerCar.modellId) || '').slice(0, 24);
@@ -153399,7 +154044,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imBeitretenFertig(j) {
     im.an = true; im.code = j.code; im.pid = j.pid; im.tok = j.tok; im.name = imNameLesen();
-    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {};
+    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {}; im.infoGesendet = ''; im.stGesendet = '';
     imSpeichern();
     if (j.raum) imRaumAufnehmen(j.raum);
     imTaktPlanen(200);
@@ -153438,6 +154083,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imZuruecksetzen(text) {
     im.an = false; im.raum = null; im.rennen = null; im.geister = {}; im.posPuffer = [];
+    imStartLaedt(false);
     if (im.timer) { clearTimeout(im.timer); im.timer = null; }
     imPosTakt();
     if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
@@ -153454,13 +154100,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Rennplan: derselbe wie "Rennen fuer alle" im WLAN (mpPlanBauen: Modus, Laenge, Wetter, Wind, Zufallsevents,
   // automatische Gelbe Flagge, Preset). Wetterplan, Wind und Zufallsevents gehen als ein Textfeld x mit (hoechstens
   // 1500 Zeichen; zu gross: erst ohne Zufallsevents, dann ohne Wetterplan).
+  // v1.8.155: in x ausserdem die Strecke des Hosts (st, imMenueStrecke) und die Startreihenfolge (ord, Host zuerst). Das
+  // Skript laesst x unveraendert durch (kein neues Skript noetig); alte Fassungen uebergehen die neuen Felder.
   function imPlanBauen() {
     let p;
     try { p = mpPlanBauen(); } catch (e) { p = { modus: typeof raceMode !== 'undefined' ? raceMode : 'laps', limit: typeof raceLimit !== 'undefined' ? raceLimit : 5 }; }
-    const x = { wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
+    let st = null;
+    try { st = imMenueStrecke(); } catch (e) { st = null; }
+    if (st && !st.f && !st.c) st = null;
+    const x = { st: st || undefined, ord: imReihenfolge(), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wetterPlan; xs = JSON.stringify(x); }
+    if (xs.length > 1500) { delete x.wind; xs = JSON.stringify(x); }
+    if (st) im.stGesendet = JSON.stringify(st);
     return { modus: p.modus, limit: p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
@@ -153471,14 +154124,37 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return p;
   }
   function imIstHost() { return im.an && im.raum && im.raum.host === im.pid; }
+  // v1.8.155 BESTELLT: "Wenn ich 'Rennen für alle starten' drücke, soll ein Ladesymbol angezeigt werden (sofern dann etwas
+  // passiert)." Vom Druck bis zur Ampel (oder einer Fehlermeldung) drehen sich ein Symbol am Knopf der Lobby und an der
+  // Kachel auf FAHREN; ein zweiter Druck tut in der Zeit nichts. Hoechstens IM_START_MAX_MS, dann von selbst aus.
+  function imStartLaedt(an) {
+    im.startLaeuft = !!an;
+    clearTimeout(im.startUhr);
+    im.startUhr = an ? setTimeout(() => imStartLaedt(false), IM_START_MAX_MS) : null;
+    const b = $('im-start');
+    if (b) { b.disabled = !!an; b.classList.toggle('im-laedt', !!an); b.setAttribute('aria-busy', an ? 'true' : 'false'); }
+    imFahrenKachel();
+  }
   async function imStartFuerAlle() {
+    if (im.startLaeuft) return;   // kein Doppeldruck
     if (!imIstHost()) { imStatus(t('Nur der Host startet das Rennen.'), true); return; }
+    imStartLaedt(true);
+    imStatus(t('Start für alle wird vorbereitet …'));
+    const nrVor = im.rennenNr;
     try {
       const j = await imPost({ a: 'start', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() });
       if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
       imRaumAufnehmen(j.raum);
+      // Nichts uebernommen (Start zu knapp, Uhr daneben): kein Ladesymbol stehen lassen. Sonst endet es mit der Ampel
+      // (imRennenUebernehmen), auch wenn die Strecke erst noch geladen wird.
+      if (im.rennenNr === nrVor || !im.rennen) imStartLaedt(false);
       imTaktPlanen(500);
-    } catch (e) { imStatus(t('Start für alle fehlgeschlagen') + ': ' + (e.message || e), true); }
+    } catch (e) {
+      imStartLaedt(false);
+      const txt = t('Start für alle fehlgeschlagen') + ': ' + (e.message || e);
+      imStatus(txt, true);
+      if (typeof showHudToast === 'function') showHudToast(txt);
+    }
   }
   async function imEndeFuerAlle() {
     if (!imIstHost()) { imStatus(t('Nur der Host beendet das Rennen.'), true); return; }
@@ -153517,7 +154193,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!im.rennen) return null;
     let e = null;
     try { e = mpEigenerStand(); } catch (x) { e = null; }
-    const p = im.posPuffer.splice(0, im.posPuffer.length);
+    imPosProbe();   // v1.8.155: die neueste Probe frisch mitschicken (nicht bis zu 333 ms alt)
+    const p = im.posPuffer.splice(0, im.posPuffer.length).slice(-4);
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: e && e.beste ? Math.round(e.beste * 1000) : null,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
@@ -153527,10 +154204,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     im.timer = null;
     if (!im.an || im.laeuft) { imTaktPlanen(imTaktMs()); return; }
     im.laeuft = true;
+    const t0 = Date.now();
     try {
+      // v1.8.155: der Host zieht den Plan nach, wenn er im Menue eine andere Strecke waehlt (Lobby).
+      if (imIstHost() && !(im.raum && im.raum.phase === 'rennen' && im.rennen)) {
+        let stJ = '';
+        try { stJ = JSON.stringify(imMenueStrecke()); } catch (x) { stJ = ''; }
+        if (stJ && stJ !== im.stGesendet) { im.stGesendet = stJ; imPlanGeaendert(); }
+      }
       const s = imStandJetzt();
-      const j = await imPost({ a: 'zug', code: im.code, pid: im.pid, tok: im.tok, s: s || undefined });
-      if (j && j.ok) { im.fehler = 0; im.zuletztOk = Date.now(); imRaumAufnehmen(j.raum); }
+      const d = { a: 'zug', code: im.code, pid: im.pid, tok: im.tok, s: s || undefined };
+      // v1.8.155: Strecke, Auto und Fahrart gingen nur beim Beitreten mit; wer danach die Strecke wechselte, stand bei den
+      // anderen weiter mit der alten ("andere Strecke", Auto unsichtbar). Jetzt bei jeder Aenderung (das Skript traegt
+      // sie dann unter der Sperre nach, sonst ohne Sperre).
+      let info = null, infoJ = '';
+      try { info = imInfo(); infoJ = JSON.stringify(info); } catch (x) { info = null; }
+      if (info && infoJ !== im.infoGesendet) d.info = info;
+      const j = await imPost(d);
+      if (j && j.ok) { im.fehler = 0; im.zuletztOk = Date.now(); if (d.info) im.infoGesendet = infoJ; imRaumAufnehmen(j.raum); }
       else if (j && j.weg) { imZuruecksetzen(t('Der Raum ist geschlossen oder abgelaufen.')); return; }
       else if (j && j.fehler === 'zu schnell') { /* einfach naechster Takt */ }
       else throw new Error(t((j && j.fehler) || 'abgelehnt'));
@@ -153539,17 +154230,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imStatus(t('Keine Verbindung zum Server, versuche weiter …') + (e && e.endgueltig ? ' (' + e.message + ')' : ''), true);
     } finally {
       im.laeuft = false;
-      if (im.an) imTaktPlanen(imTaktMs());
+      // v1.8.155: im Rennen zaehlt der Takt ab dem Beginn des Aufrufs (vorher 1 s NACH der Antwort, mit 0,5 bis 2 s je Aufruf
+      // also nur alle 1,5 bis 3 s ein neuer Stand). Weiter hoechstens ein Aufruf zur Zeit, also unter der Drossel des Skripts.
+      const dauer = Date.now() - t0;
+      if (im.an) imTaktPlanen(!im.fehler && imImRennen() ? Math.max(100, imTaktMs() - dauer) : imTaktMs());
     }
   }
-  // Positionsproben im Rennen: alle 333 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
+  // Positionsproben im Rennen: alle 250 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
+  // v1.8.155: als [t, v, q, k] mit Tempo, Lenkung, Bremslicht, Licht und Lichthupe (imSampleEncode).
   function imPosProbe() {
     if (!im.an || !im.rennen || !imImRennen()) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     const o = virt ? imVfOrt() : imEchtOrt();
     if (!o) return;
     im.rennen.pt = virt ? 'v' : 'r';
-    im.posPuffer.push([Math.round(imServerJetzt()), Math.round(o.v * 10000) / 10000, Math.round(o.q * 100) / 100]);
+    const tz = Math.round(imServerJetzt()), l = im.posPuffer[im.posPuffer.length - 1];
+    if (l && tz <= l[0]) return;
+    im.posPuffer.push(imSampleEncode(imEigeneProbe(tz, virt, o, virt ? 1 : Math.max(1, imStrecke().n))));
     if (im.posPuffer.length > 4) im.posPuffer.shift();
   }
   function imPosTakt() {
@@ -153595,8 +154292,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imPosTakt();
     return true;
   }
-  // Wie mpRennenUebernehmen (97-sessions.js), aber auch fuer die virtuelle Fahrt: die startet hier, wenn sie noch nicht
-  // laeuft (wie konsoleLosfahren, extern 'rennen'), und die Rennseite wird dann nicht gezeigt.
+  // Wie mpRennenUebernehmen (97-sessions.js), aber auch fuer die virtuelle Fahrt: die startet hier (wie konsoleLosfahren,
+  // extern 'rennen'), und die Rennseite wird dann nicht gezeigt.
+  // v1.8.155 BESTELLT: "Die Strecke soll vom Host bestimmt sein und wenn ich starte, will ich auf dem startenden PC auch ins
+  // Rennen starten." Bis 1.8.154 startete die virtuelle Fahrt hier immer auf currentTrackTiles (gebaute Bahn oder
+  // Ersatzstrecke) statt auf der freien Strecke aus dem Menue, und ohne gebaute Bahn gar nicht ("Diese Runde braucht eine
+  // Strecke", also auch nicht auf dem startenden Geraet). Jetzt laedt JEDES virtuelle Geraet die Strecke aus dem Plan
+  // (st, die Strecke im Menue des Hosts, imPlanStreckeAufloesen), eine freie Strecke notfalls erst nach (vfFreiLaden),
+  // auf dem Startplatz aus ord (imGitterPlatz, v1.8.155 Startaufstellung). Eine laufende virtuelle Fahrt endet vorher
+  // (sonst stuende man auf der alten Strecke bzw. am alten Platz).
   function imRennenUebernehmen(plan, lokal) {
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
@@ -153610,15 +154314,58 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (plan.autoGelb) chSetzen('race-auto-gelb', plan.autoGelb);
     if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
-    if (virt && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())) {
-      if (!currentTrackTiles || currentTrackTiles.length < 4) { showHudToast(t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.')); return false; }
-      if (!virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return false;
+    const ampel = () => {
+      startRaceCountdown(lokal, plan);
+      showHudToast(t('Rennen für alle: Ampel kommt gleich'));
+      log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
+      imStartLaedt(false);
+      return true;
+    };
+    if (!virt || typeof virtuellStarten !== 'function') {
+      // Echt: die eigene Bahn. Faehrt der Host eine andere, ein klarer Hinweis (gewertet wird getrennt, "andere Strecke").
+      const st = imPlanSt(plan), sk = imStSk(st), meins = imStrecke().sk;
+      if (sk && meins && sk !== meins) showHudToast(t('Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.'));
+      showTab('race');
+      return ampel();
     }
-    if (!virt) showTab('race');
-    startRaceCountdown(lokal, plan);
-    showHudToast(t('Rennen für alle: Ampel kommt gleich'));
-    log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
-    return true;
+    const ziel = imPlanStreckeAufloesen(imPlanSt(plan));
+    const fehlschlag = (text) => {
+      if (text) { showHudToast(text); imStatus(text, true); }
+      imStartLaedt(false);
+      return false;
+    };
+    if (ziel.fehler) return fehlschlag(ziel.fehler);
+    const nr = im.rennen ? im.rennen.nr : null;
+    const platz = imGitterPlatz(plan.ord);
+    const los = () => {
+      if (nr !== null && (!im.rennen || im.rennen.nr !== nr)) return fehlschlag('');   // inzwischen anders
+      if (lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
+      if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz };
+      if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+      if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
+      return ampel();
+    };
+    if (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei]) {
+      vfFreiLaden(ziel.frei).then(() => {
+        if (!los() && im.rennen && im.rennen.nr === nr) im.rennen = null;
+      }, () => {
+        fehlschlag(t('Strecke konnte nicht geladen werden'));
+        if (im.rennen && im.rennen.nr === nr) im.rennen = null;
+      });
+      return true;   // die Ampel kommt, sobald die Strecke da ist
+    }
+    return los();
+  }
+  // v1.8.155: zurueck in die virtuelle Fahrt waehrend eines gemeinsamen Rennens (konsoleInsCockpit): auf der Strecke des
+  // Plans statt auf der eigenen gebauten Bahn. false = nicht zustaendig.
+  function imVirtuellWieder() {
+    if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
+    const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
+    if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord) };
+    if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+    return !!virtuellStarten(opts);
   }
   // Feinabgleich im Vorlauf: jede Antwort schaerft den Uhrversatz; die Ampel rueckt nach, solange keine Lampe brennt.
   function imFeinabgleich() {
@@ -153676,9 +154423,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      let neu = false;
-      for (const q of s.p) if (imGeistProbe(g, q[0], q[1], q[2], periode)) neu = true;
-      if (neu) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+      // v1.8.155: ueber den gemeinsamen Einstieg (alte Proben [t, v, q] und neue [t, v, q, k] gleich).
+      imGeistFuettern(g, s.p.map(imSampleDecode), periode, jetzt);
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
   }
@@ -153744,9 +154490,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!o || !M) continue;
       M.livreeFest = g.livree;
       try {
-        // Wie ein NPC: Licht an (Nacht), keine Bremsleuchte (unbekannt), Neigung wie die NPCs.
-        vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
-          true, false, VF_NPC_NEIGUNG, 0, auge, g.lack || undefined);
+        // Wie ein NPC (Neigung wie die NPCs). v1.8.155: Lenkung, Licht (mit Lichthupe) und Bremslicht aus den Proben des
+        // Mitspielers (imSampleDecode); alte Fassungen ohne diese Angaben wie bisher: Licht an, keine Bremse, geradeaus.
+        vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, g.mehr ? (g.lenk || 0) : 0, g.raddreh, VF.radModell,
+          imGeistLicht(g), !!(g.mehr && g.br), VF_NPC_NEIGUNG, 0, auge, g.lack || undefined);
       } finally { delete M.livreeFest; }
     }
     // Schilder nach allen Autos (durchscheinend, schreiben keine Tiefe).
@@ -153758,7 +154505,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     for (const pid of pids) {
       const g = geister[pid];
       if (!g.o || !g.M) continue;
-      vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
+      vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, g.mehr ? (g.lenk || 0) : 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
     }
   }
   function imGeisterSchatten(gl, SP) {
@@ -153943,7 +154690,47 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!plan) return '';
     const sel = $('race-mode');
     const opt = sel ? [...sel.options].find((o) => o.value === plan.modus) : null;
-    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit;
+    const st = imPlanSt(plan);   // v1.8.155: dazu die Strecke des Hosts
+    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit + (st ? ' · ' + imStName(st) : '');
+  }
+  // v1.8.155: Spalte Strecke der Lobby. Mit Strecke im Plan laden virtuelle Fahrer beim Start genau diese (also kein
+  // "andere Strecke" nur weil im eigenen Menue noch eine andere steht); echte Fahrer werden mit ihr verglichen.
+  // Ohne Strecke im Plan (Host mit alter Fassung) wie bisher mit der eigenen Strecke.
+  function imLobbyStrecke(p, raum, meins) {
+    const info = p.info || {}, st = imPlanSt(raum.plan);
+    if (st) {
+      if (p.pid === raum.host) return imStName(st);
+      if (info.m === 'v') return t('Strecke des Hosts');
+      const sk = imStSk(st);
+      return !info.sk ? '–' : (sk && info.sk === sk ? t('gleiche Strecke') : t('andere Strecke'));
+    }
+    return !info.sk ? '–' : (meins.sk && info.sk === meins.sk ? t('gleiche Strecke') : t('andere Strecke'));
+  }
+  // v1.8.155 BESTELLT: "Rennen für alle starten-Kachel soll auch dann im FAHREN Menü stehen." Im Raum (als Host) wird die
+  // Startkachel auf FAHREN zu "Rennen für alle starten" (echt und virtuell), mit Raumcode und Zahl der Fahrer darunter und
+  // dem Ladesymbol nach dem Druck. Gaeste behalten die normale Kachel (das gemeinsame Rennen startet der Host).
+  function imFahrenKachelAn() {
+    return im.an && !!im.raum && imIstHost() && !(typeof kRennenLaeuft === 'function' && kRennenLaeuft());
+  }
+  function imFahrenKachel() {
+    const el = $('fa-start'), ti = $('fa-start-titel'), un = $('fa-start-unter');
+    if (!el || !ti || !un) return;
+    const an = imFahrenKachelAn(), war = el.classList.contains('im-start-kachel');
+    el.classList.toggle('im-start-kachel', an);
+    el.classList.toggle('im-laedt', an && im.startLaeuft);
+    el.setAttribute('aria-busy', an && im.startLaeuft ? 'true' : 'false');
+    if (an) {
+      ti.textContent = t('Rennen für alle starten');
+      const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
+      un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …') : t('Internet Multiplayer') + ' · ' + im.code)
+        + ' · ' + n + ' ' + t('Fahrer');
+    } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
+  }
+  // Aus dem Klick auf die Startkachel (51-konsole.js): true = hier erledigt.
+  function imFahrenStart() {
+    if (!imFahrenKachelAn()) return false;
+    imStartFuerAlle();
+    return true;
   }
   function imZeichnen() {
     const aussen = $('im-aussen'), innen = $('im-innen');
@@ -153956,7 +154743,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const meins = imStrecke();
       const rows = (raum.spieler || []).map((p) => {
         const info = p.info || {};
-        const strecke = !info.sk ? '–' : (meins.sk && info.sk === meins.sk ? t('gleiche Strecke') : t('andere Strecke'));
+        const strecke = imLobbyStrecke(p, raum, meins);
         const auto = info.m === 'v' && typeof vfAutoName === 'function' && info.a ? vfAutoName(info.a) : (info.a || '–');
         return '<tr class="' + (imAktiv(p) ? '' : 'im-blass') + (p.pid === im.pid ? ' im-ich' : '') + '"><td>' + (p.pid === raum.host ? '★' : '') + '</td>'
           + '<td>' + imEsc(p.name) + '</td><td title="' + imEsc(info.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[info.m === 'v' ? 'v' : 'r'] + '</td>'
@@ -153966,9 +154753,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const host = imIstHost();
       if ($('im-start')) $('im-start').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
-      if (im.zuletztOk && !im.fehler) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
+      if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
     }
     imStandZeichnen();
+    imFahrenKachel();
   }
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandZeichnen() {
@@ -154004,7 +154792,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; }
     #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 8px; }
     #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
-    #sub-mp-inet .im-ich td { font-weight: 700; }`;
+    #sub-mp-inet .im-ich td { font-weight: 700; }
+    /* v1.8.155: Ladesymbol nach "Rennen fuer alle starten" (Knopf der Lobby und Startkachel auf FAHREN). */
+    #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { content: ''; display: inline-block; width: .9em; height: .9em;
+      margin-right: .45em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: im-dreh .8s linear infinite; }
+    #im-start.im-laedt { cursor: progress; opacity: .85; }
+    #fa-start.im-laedt { cursor: progress; }
+    @keyframes im-dreh { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { animation-duration: 2.4s; } }`;
     document.head.appendChild(stil);
     const stand = document.createElement('div');
     stand.id = 'im-stand'; stand.hidden = true;
@@ -154107,7 +154903,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (mg.modus !== modus || mg.code !== c) mg.proben = [];
     mg.modus = modus; mg.code = c;
     const tz = Math.round(mgHostJetzt()), letzte = mg.proben[mg.proben.length - 1];
-    if (!letzte || tz > letzte[0]) mg.proben.push([tz, Math.round(ort.o.v * 10000) / 10000, Math.round(ort.o.q * 100) / 100]);
+    // v1.8.155: dieselbe Probe wie im Internet Multiplayer, [t, v, q, k] mit Tempo, Lenkung, Bremslicht, Licht, Lichthupe
+    // (imSampleEncode); alte Telefone lesen nur t, v, q.
+    if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n))));
     while (mg.proben.length > MG_PROBEN) mg.proben.shift();
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
     if (ort.virt) {
@@ -154177,11 +154975,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       g.name = imSchildName(f.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, { m: g.echt ? 'r' : 'v', a: w.a, l: w.l, lv: w.lv });
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      let neu = false;
-      for (const q of w.p) {
-        if (Array.isArray(q) && imGeistProbe(g, Number(q[0]), Number(q[1]), Number(q[2]), periode)) neu = true;
-      }
-      if (neu) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+      // v1.8.155: ueber den gemeinsamen Einstieg (97c-internet.js), alte und neue Proben gleich.
+      imGeistFuettern(g, w.p.map((q) => (Array.isArray(q) ? imSampleDecode(q.map(Number)) : null)), periode, jetzt);
     }
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;
