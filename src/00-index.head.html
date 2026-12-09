@@ -1475,6 +1475,8 @@
   /* v1.6.37 BESTELLT: "background of the drive virtually box should be this image: drive_virtually". */
   body.fm-virtuell #fa-start { background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), url(img/virtuell-fahren-start.jpg); background-size: cover; background-position: center 50%; }
   body.fm-virtuell #fa-auto-bild { background-size: cover; background-repeat: no-repeat; background-position: center 70%; background-color: #a9adb3; }
+  /* v1.8.130: Hinweis auf der Mehrspieler-Seite nur im Modus Virtuell. */
+  body:not(.fm-virtuell) #mp-virtuell-hinweis { display: none; }
   /* v1.5: kleine Symbole auf der Garagenkachel (zweiter Laptop, Onboard-Kamera). */
   .k-geraete { position: absolute; top: 6px; right: 8px; display: flex; gap: 6px; z-index: 2; pointer-events: none; }
   .k-geraete[hidden] { display: none; }
@@ -10989,6 +10991,10 @@
       <!-- BESTELLT: "In Mehrspieler schreib dazu: Mehrspieler ist aktuell noch in der
            Entwicklung und funktioniert nicht fehlerfrei." -->
       <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
+      <!-- v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
+           virtual driving." Nur im Modus Virtuell sichtbar (CSS body.fm-virtuell). Alle drei Wege gehen virtuell; der
+           geteilte Bildschirm hat keine eigene Seite (startet von selbst mit zwei Pads), deshalb nur der Hinweis. -->
+      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die anderen als durchsichtige Autos. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
 
       <!-- v1.0.22 BESTELLT: "Android App an erster Stelle und beides groesser". -->
       <div class="misc-grid mp-wege">
@@ -11204,6 +11210,9 @@
         Ueberfahrt startet die Uhr, erst die zweite ergibt eine Zeit. Nach drei Ueberfahrten
         stehen also zwei Runden da. Bei Gleichstand fuehrt, wer zuerst dort war.
       </p>
+      <!-- v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery)
+           should also work" (97d-wlan-geister.js). -->
+      <p class="muted" style="font-size:11.5px"><span class="wip-tag">WIP</span> In der virtuellen Fahrt siehst du die anderen auf derselben Strecke (gleicher Streckencode) als durchsichtige Autos mit ihrem Auto und ihrer Lackierung, ohne Kollision. Dafür geht in der virtuellen Fahrt viermal je Sekunde deine Position auf der Strecke an den Host, auch ohne Info-Screen.</p>
       </div>
     </div>
   </section>
