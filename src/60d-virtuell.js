@@ -3656,6 +3656,30 @@
   function vfGridKachel(start, reihe) {
     return ((start - reihe * VF_GRID_REIHE) % VF.pts.length + VF.pts.length) % VF.pts.length;
   }
+  // v1.8.155 BESTELLT: "Stelle außerdem sicher, dass die Aufstellung von Autos sinnvoll ist (Spieler 1 vorne und die anderen
+  // Autos dahinter, abwechselnd rechts und links und mit Abstand hintereinander)." Gemeinsames Internet-Rennen: Platz 0
+  // (Host bzw. Erster der Reihenfolge im Plan) auf der Pole, jeder weitere VF_MP_GITTER.abstandL Wagenlaengen (Startmass
+  // VF_AUTO_START, auf allen Geraeten gleich) weiter hinten, abwechselnd auf +quer / -quer (versetzt, zwei Spuren). Freie
+  // Strecken mit eingezeichneter Aufstellung (toerner3) nehmen deren Plaetze wie die NPCs. Jedes Geraet rechnet dieselbe
+  // Aufstellung aus dem Plan; NPCs stehen hinter den Menschen (Platz menschen + k).
+  const VF_MP_GITTER = { abstandL: 2.2, quer: 3.0 };
+  // Rein (Selbsttest): von Punkt start entlang pts rueckwaerts um die Bogenlaenge des Platzes, seitlich versetzt.
+  function vfMpGitterRechnen(pts, nrm, start, platz, L, quer) {
+    const n = pts.length, ab = Math.max(0, platz) * VF_MP_GITTER.abstandL * L;
+    let i = ((start % n) + n) % n, weg = 0, k = 0;
+    while (weg < ab && k++ < n) {
+      const j = (i - 1 + n) % n;
+      weg += Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      i = j;
+    }
+    const off = (platz % 2 === 0 ? 1 : -1) * quer;
+    const p = pts[i], nr = nrm[i];
+    return { idx: i, x: p.x + nr.x * off, y: p.y + nr.y * off, offset: off, weg };
+  }
+  function vfMpGitterPlatz(platz, start) {
+    if (!VF.gegen) { const g = vfGitterPlatz(platz); if (g) return g; }
+    return vfMpGitterRechnen(VF.pts, VF.nrm, start, platz, VF_AUTO_START.L, VF_MP_GITTER.quer);
+  }
   // So weit (s) voraus liest der NPC sein Zieltempo: die Bremse wirkt verhaeltnisgleich zum Fehlbetrag,
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
   const VF_NPC_VORAUS_S = 0.5;
@@ -5071,7 +5095,8 @@
       // Startaufstellung: Zeile 1 hinter der Startlinie (k=0,1), Zeile 2 (k=2,3), ...; links/rechts.
       const reihe = Math.floor((k + 1) / 2);
       // Freie Strecke mit Startaufstellung: NPC k auf Platz k+1 (hinter dem Spieler auf der Pole).
-      const platz = VF.gegen ? null : vfGitterPlatz(k + 1);
+      // v1.8.155: im gemeinsamen Internet-Rennen hinter allen Menschen (vfMpGitterPlatz).
+      const platz = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart) : VF.gegen ? null : vfGitterPlatz(k + 1);
       const startIdx = platz ? platz.idx : vfGridKachel(start, reihe);
       const npc = {
         auto, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null,
@@ -10412,6 +10437,13 @@
     VF_BOX_SEITE = frei ? frei.seite : -1;   // freie Strecken: Box auf der Seite der DXF (boxSeite)
     const tiles = frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : vfTilesWaehlen());
     if (!tiles) { vfStartHinweis(t('Erst eine Strecke bauen')); return false; }
+    // v1.8.155: gemeinsames Internet-Rennen (opts.mp = { platz, menschen }, 97c-internet.js): Startplatz in der
+    // gemeinsamen Aufstellung (vfMpGitterPlatz), NPCs dahinter. Die Strecke des Rennens gilt fuer die Fahrt auch als
+    // currentTrackTiles (die Rennwertung der App zaehlt damit, z. B. Anlauf nach Teilen); virtuellBeenden stellt die
+    // vorige Strecke wieder her (VF.tilesVorher).
+    VF.mpGitter = opts.mp && Number.isFinite(opts.mp.platz)
+      ? { platz: Math.max(0, Math.min(15, opts.mp.platz | 0)), menschen: Math.max(1, Math.min(16, opts.mp.menschen | 0)) } : null;
+    if (VF.mpGitter && currentTrackTiles !== tiles) currentTrackTiles = tiles;
     // v1.6.102: Mindestzeit fuer die beste 3er-Serie (freie Strecke 1 s, sonst aus dem Code).
     try { VF.zeitLauf.minMs = freiK ? 1000 : chMinRundeMs({ code: trackToCode(tiles), runden: 1 }); } catch (e) { VF.zeitLauf.minMs = 1000; }
     VF.studie = !!opts.studie;
@@ -10748,7 +10780,9 @@
       VF.boxMax = bm; VF.boxN = bm > 0 ? Array.prototype.filter.call(bb, (x) => (x || 0) > bm * 0.5).length : 0;
       VF.boxDurch = 0; VF.boxBesucht = null; VF.inBox = false; }
     // Freie Strecke mit Startaufstellung (aus dem Fork gnen54): der Spieler steht auf dem ersten Platz (Pole).
-    const pole = VF.gegen ? null : vfGitterPlatz(0);
+    // v1.8.155: im gemeinsamen Internet-Rennen auf seinem Platz der Aufstellung (VF.mpStart = Platz der Pole).
+    VF.mpStart = start;
+    const pole = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : VF.gegen ? null : vfGitterPlatz(0);
     if (pole) start = pole.idx;
     Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: VF.pts[start].heading, idx: start, zaehler: 0, kachel: -2,
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
@@ -11814,6 +11848,7 @@
     VF.frei = undefined;
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
+    VF.mpGitter = null;   // v1.8.155
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
     VF.gel = null;   // v1.8.70

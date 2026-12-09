@@ -73,7 +73,9 @@
     if (mg.modus !== modus || mg.code !== c) mg.proben = [];
     mg.modus = modus; mg.code = c;
     const tz = Math.round(mgHostJetzt()), letzte = mg.proben[mg.proben.length - 1];
-    if (!letzte || tz > letzte[0]) mg.proben.push([tz, Math.round(ort.o.v * 10000) / 10000, Math.round(ort.o.q * 100) / 100]);
+    // v1.8.155: dieselbe Probe wie im Internet Multiplayer, [t, v, q, k] mit Tempo, Lenkung, Bremslicht, Licht, Lichthupe
+    // (imSampleEncode); alte Telefone lesen nur t, v, q.
+    if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n))));
     while (mg.proben.length > MG_PROBEN) mg.proben.shift();
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
     if (ort.virt) {
@@ -143,11 +145,8 @@
       g.name = imSchildName(f.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, { m: g.echt ? 'r' : 'v', a: w.a, l: w.l, lv: w.lv });
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      let neu = false;
-      for (const q of w.p) {
-        if (Array.isArray(q) && imGeistProbe(g, Number(q[0]), Number(q[1]), Number(q[2]), periode)) neu = true;
-      }
-      if (neu) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+      // v1.8.155: ueber den gemeinsamen Einstieg (97c-internet.js), alte und neue Proben gleich.
+      imGeistFuettern(g, w.p.map((q) => (Array.isArray(q) ? imSampleDecode(q.map(Number)) : null)), periode, jetzt);
     }
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;

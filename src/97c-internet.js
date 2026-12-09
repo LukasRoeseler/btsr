@@ -28,12 +28,18 @@
   const IM_CODE_LAENGE = 5;
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
-  const IM_PROBE_MS = 333;           // Positionsprobe im Rennen (bis zu 3 gehen je Aufruf mit)
-  const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Anzeige (Bildtakt)
+  // v1.8.155: Probe alle 250 ms (vorher 333), und beim Senden geht zusaetzlich eine frische Probe mit (imStandJetzt).
+  const IM_PROBE_MS = 250;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
+  const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Querlage (Bildtakt)
+  // v1.8.155: Hochrechnen (dead reckoning) statt Anzeige weit hinter der neuesten Probe, siehe imGeistZiel/imGeistSchritt.
+  const IM_EXTRA_MIN_MS = 600, IM_EXTRA_MAX_MS = 4000;   // so weit ueber die neueste Probe hinaus wird hochgerechnet
+  const IM_KORR_TAU_S = 0.35;        // Zeitkonstante der Korrektur zur hochgerechneten Lage
+  const IM_LENK_MAX = 0.6;           // rad: Lenkwinkel in der Probe (6 Bit, -31..31)
+  const IM_START_MAX_MS = 30000;     // so lange hoechstens das Ladesymbol auf "Rennen fuer alle starten"
   const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
-               uebernehmen: null };
+               uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', ortVor: null };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
   function imCodeGueltig(c) {
@@ -110,11 +116,107 @@
   }
   function imGelbAktiv() { return im.an && !!im.rennen; }
 
+  // ---- Proben: Format, Empfang (v1.8.155, unabhaengig vom Weg) -----------------------------------------------------
+  // v1.8.155 BESTELLT: "Ich habe einen Lag von ca. 4 Sekunden zwischen den Autos beim Multiplayer [...]. Das andere Auto
+  // soll einen möglichst kleinen Lag haben. Außerdem sollten die Räder richtig lenken und das Bremslicht und richtige Licht
+  // (z. B. auch Lichthupe) gut synchronisiert werden."
+  // Eine Probe ist das Feld [t, v, q, k]:
+  //   t  Zeit in der Uhr der Quelle (Internet: Server-Uhr, WLAN: Host-Uhr), ms
+  //   v  Ort auf der Runde, auf 3 Stellen gerundet (virtuell: Anteil 0..1, echt: Teil + Anteil im Teil, Periode = Teilezahl)
+  //   q  Querlage in Einheiten (virtuell), 2 Stellen
+  //   k  (neu, ganze Zahl; alte Fassungen lesen nur t, v, q und uebergehen k) =
+  //        Schalter (Bit 0 Bremslicht, 1 Licht, 2 Lichthupe, 3 faehrt rueckwaerts, 4 = k gueltig)
+  //      + 32 * (Lenkung + 32)        Lenkwinkel in 31steln von IM_LENK_MAX (-31..31)
+  //      + 2048 * (Rest + 50)         feiner Ort: v - gerundetes v in 1e-5 Runden (-50..50)
+  //      + 262144 * Tempo             Runden je s mal 1e5 (0..131071, also Runden ab 0,77 s)
+  // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bleiben
+  // also heil, es braucht KEIN neues Skript. Derselbe Aufbau taugt fuer einen spaeteren direkten Weg (Datenkanal): der
+  // ruft fuer jede Probe imSampleDecode und gibt sie mit imGeistFuettern an denselben Geist; Zeichnen bleibt gleich.
+  function imSampleEncode(s) {
+    const v = Number(s && s.v) || 0, v3 = Math.round(v * 1000) / 1000;
+    const fl = (s.br ? 1 : 0) | (s.li ? 2 : 0) | (s.fl ? 4 : 0) | (Number(s.rate) < 0 ? 8 : 0) | 16;
+    const lenk = Number.isFinite(s.lenk) ? Math.max(-31, Math.min(31, Math.round(s.lenk / IM_LENK_MAX * 31))) : 0;
+    const rest = Math.max(-50, Math.min(50, Math.round((v - v3) * 1e5)));
+    const tempo = Math.max(0, Math.min(131071, Math.round(Math.abs(Number(s.rate) || 0) * 1e5)));
+    return [Math.round(Number(s.t) || 0), v3, Math.round((Number(s.q) || 0) * 100) / 100,
+      fl + 32 * (lenk + 32) + 2048 * (rest + 50) + 262144 * tempo];
+  }
+  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ) }. Ohne k (alte Fassung)
+  // ist mehr false, Licht an, keine Bremse, Lenkung 0 und rate null (dann aus den Proben). Kaputt: null.
+  function imSampleDecode(a) {
+    if (!Array.isArray(a)) return null;
+    const t = Number(a[0]), v = Number(a[1]), q = Number(a[2]);
+    if (!Number.isFinite(t) || !Number.isFinite(v)) return null;
+    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null };
+    const k = Number(a[3]);
+    if (!Number.isFinite(k) || k < 16 || k > 4e10 || Math.floor(k) !== k || !((k % 32) & 16)) return s;
+    const fl = k % 32;
+    s.mehr = true;
+    s.br = !!(fl & 1); s.li = !!(fl & 2); s.fl = !!(fl & 4);
+    s.lenk = (Math.floor(k / 32) % 64 - 32) / 31 * IM_LENK_MAX;
+    s.v = v + (Math.floor(k / 2048) % 128 - 50) / 1e5;
+    s.rate = Math.floor(k / 262144) / 1e5 * ((fl & 8) ? -1 : 1);
+    return s;
+  }
+  // DER Einstieg fuer neue Proben eines Mitspielers (Internet, WLAN, spaeter ein direkter Weg): proben = entschluesselte
+  // Proben (imSampleDecode), periode wie bei imGeistProbe, jetzt = Uhr der Quelle beim Eintreffen (fuer die Verspaetung).
+  // Gibt true zurueck, wenn mindestens eine neue dabei war.
+  function imGeistFuettern(g, proben, periode, jetzt) {
+    let neu = null, flNeu = false;
+    for (const s of (proben || [])) {
+      if (!s || !imGeistProbe(g, s.t, s.v, s.q, periode)) continue;
+      const p = g.proben[g.proben.length - 1];
+      p.r = Number.isFinite(s.rate) ? s.rate * (g.periode > 0 ? g.periode : 1) : null;   // in Einheiten von v je s
+      if (s.mehr && s.fl) flNeu = true;
+      neu = s;
+    }
+    if (!neu) return false;
+    g.mehr = !!neu.mehr;
+    if (neu.mehr) {
+      g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk;
+      if (flNeu) g.flBis = performance.now() + (typeof FLASH_MS !== 'undefined' ? FLASH_MS : 920);
+    }
+    if (Number.isFinite(jetzt)) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+    return true;
+  }
+  // Licht eines Mitspielers jetzt: Licht an/aus, mit Lichthupe im selben Takt wie am eigenen Auto (vfLichtMitHupe).
+  // Alte Fassung ohne Angaben: wie bisher an (wie ein NPC).
+  function imGeistLicht(g, jetzt) {
+    if (!g.mehr) return true;
+    const tJetzt = jetzt === undefined ? performance.now() : jetzt;
+    const flAn = jetzt !== undefined ? !!g.fl : tJetzt < (g.flBis || 0);
+    if (!flAn) return !!g.li;
+    const per = typeof FLASH_PERIOD_MS !== 'undefined' ? FLASH_PERIOD_MS : 350, an = typeof FLASH_ON_MS !== 'undefined' ? FLASH_ON_MS : 220;
+    return (tJetzt % per) < an ? !g.li : !!g.li;
+  }
+  // Die eigene Probe (Internet und WLAN): Ort o = { v, q } (imVfOrt / imEchtOrt), Tempo aus der vorigen eigenen Probe
+  // (Runden je s, leicht geglaettet), Lenkung, Bremslicht, Licht und Lichthupe wie am eigenen Auto (vfModellMalen).
+  function imEigeneProbe(tz, virt, o, periode) {
+    const P = periode > 0 ? periode : 1;
+    const s = { t: tz, v: o.v, q: o.q || 0, rate: 0, lenk: 0, br: false, li: false, fl: false };
+    const vor = im.ortVor;
+    if (vor && vor.virt === virt && vor.P === P && tz > vor.t && tz - vor.t < 3000) {
+      let d = o.v - vor.v;
+      d -= Math.round(d / P) * P;
+      const r = d / P / ((tz - vor.t) / 1000);
+      s.rate = Number.isFinite(vor.rate) ? vor.rate * 0.35 + r * 0.65 : r;
+    }
+    im.ortVor = { t: tz, v: o.v, virt, P, rate: s.rate };
+    try {
+      s.li = typeof headlightsOn !== 'undefined' ? !!headlightsOn : false;
+      s.fl = typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil;
+      s.br = !!(typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake);
+      if (virt && typeof VF !== 'undefined' && Number.isFinite(VF.lenkWinkel)) s.lenk = VF.lenkWinkel;
+    } catch (e) { /* ohne Angaben */ }
+    return s;
+  }
+
   // ---- Geist: Proben, Zwischenwerte, Anzeige -----------------------------------------------------------------------
   // Eine Probe ist [t (Server-Uhr), v, q]: v ist der Ort auf der Runde (virtuell: Anteil 0..1, echt: Teil + Anteil im Teil,
   // Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt (stetig ueber den
   // Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 1500, verzugZiel: 1500, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false }; }
+  // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0 }; }
   function imGeistProbe(g, tz, v, q, periode) {
     if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
     if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; }
@@ -145,40 +247,202 @@
     const tempo = a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) : 0;
     return { v: b.v + tempo * Math.min(1500, t - b.t), q: b.q };
   }
-  // Verzug aus den gemessenen Verspaetungen: so viel, dass meist schon die naechste Probe da ist (600 ms bis 4,5 s).
+  // Verspaetungen der Proben merken. v1.8.155: daraus der Horizont des Hochrechnens: groesste Verspaetung plus ein
+  // Abrufabstand (bis das naechste Paket kommt, 1,5 s), 0,6 bis 4 s. verzugZiel bleibt als Messwert, wird nicht mehr benutzt.
   function imGeistLag(g, lag) {
     if (!Number.isFinite(lag)) return;
     g.lags.push(Math.max(0, lag));
     if (g.lags.length > 8) g.lags.shift();
-    g.verzugZiel = Math.max(600, Math.min(4500, Math.max.apply(null, g.lags) + 250));
+    const m = Math.max.apply(null, g.lags);
+    g.verzugZiel = Math.max(600, Math.min(4500, m + 250));
+    g.horizont = Math.max(IM_EXTRA_MIN_MS, Math.min(IM_EXTRA_MAX_MS, m + 1500));
   }
-  // Ein Bildschritt der Anzeige: Verzug langsam nachziehen (hoechstens 0,25 s je s), Anzeige weich hinterher.
+  // Tempo an der neuesten Probe in Einheiten von v je s: mitgeschickt (k) oder aus den letzten zwei Proben.
+  function imGeistTempo(g) {
+    const P = g.proben, b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
+    if (!b) return 0;
+    let r = Number.isFinite(b.r) ? b.r : (a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) * 1000 : 0);
+    const grenze = 2 * (g.periode || 1);   // mehr als 2 Runden je s ist Unsinn
+    return Math.max(-grenze, Math.min(grenze, r));
+  }
+  // v1.8.155: die Lage zur Zeit t (Uhr der Quelle). Bis zur neuesten Probe wie bisher zwischen den Proben, danach
+  // HOCHGERECHNET (dead reckoning) mit Tempo und Beschleunigung der neuesten Proben, hoechstens g.horizont ms weit; ein
+  // bremsendes Auto kommt dabei zum Stehen statt rueckwaerts zu rollen. Gibt { v, q, r } zurueck (r = Tempo jetzt).
+  function imGeistZiel(g, t) {
+    const P = g.proben;
+    if (!P.length) return null;
+    const b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
+    const r = imGeistTempo(g);
+    if (t <= b.t) { const w = imGeistWert(g, t); return { v: w.v, q: w.q, r }; }
+    let acc = 0;
+    if (a && Number.isFinite(a.r) && Number.isFinite(b.r) && b.t - a.t >= 50) {
+      acc = (b.r - a.r) / ((b.t - a.t) / 1000);
+      const am = Math.abs(r) + 0.02 * (g.periode || 1);   // hoechstens das ganze Tempo je s
+      acc = Math.max(-am, Math.min(am, acc));
+    }
+    let h = Math.min(t - b.t, g.horizont || IM_EXTRA_MAX_MS) / 1000;
+    if (acc && Math.sign(acc) !== Math.sign(r) && r) h = Math.min(h, Math.abs(r / acc));   // bis zum Stillstand
+    const qr = a && b.t > a.t ? (b.q - a.q) / (b.t - a.t) * 1000 : 0;
+    return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qr * Math.min(h, 0.4), r: r + acc * h };
+  }
+  // Ein Bildschritt der Anzeige (v1.8.155): die Anzeige faehrt mit dem hochgerechneten Tempo weiter und wird WEICH zur
+  // hochgerechneten Lage gezogen (Zeitkonstante IM_KORR_TAU_S, Korrektur hoechstens 60 % des Tempos plus 2 % Runde je s),
+  // also ohne Spruenge. Faehrt das Auto vorwaerts, geht die Anzeige nie rueckwaerts (zu weit vorne: sie wartet). Nur ein
+  // stehendes Auto wird weich auf seine gemeldete Stelle zurueckgezogen. Mehr als eine Viertelrunde daneben: neu setzen.
   function imGeistSchritt(g, tServer, dt) {
     const d = Math.max(0, Math.min(0.25, dt || 0));
-    g.verzug += Math.max(-250 * d, Math.min(250 * d, g.verzugZiel - g.verzug));
-    const ziel = imGeistWert(g, tServer - g.verzug);
+    const ziel = imGeistZiel(g, tServer - (g.verzug || 0));
     if (!ziel) return null;
-    if (!g.anz || Math.abs(ziel.v - g.anz.v) > g.periode * 0.25) g.anz = { v: ziel.v, q: ziel.q };
-    else {
-      const a = 1 - Math.exp(-d / IM_GEIST_GLAETTEN_S);
-      g.anz.v += (ziel.v - g.anz.v) * a;
-      g.anz.q += (ziel.q - g.anz.q) * a;
-    }
+    const P = g.periode || 1;
+    if (!g.anz || Math.abs(ziel.v - g.anz.v) > P * 0.25) { g.anz = { v: ziel.v, q: ziel.q }; g.lenk = g.lenkZiel || 0; return g.anz; }
+    const fehl = ziel.v - g.anz.v;
+    const korrMax = (0.6 * Math.abs(ziel.r) + 0.02 * P) * d;
+    let schritt = ziel.r * d + Math.max(-korrMax, Math.min(korrMax, fehl * (1 - Math.exp(-d / IM_KORR_TAU_S))));
+    const steht = 0.002 * P, rNeu = imGeistTempo(g);   // gemeldetes Tempo der neuesten Probe
+    if (rNeu > steht) schritt = Math.max(0, schritt);
+    else if (rNeu < -steht) schritt = Math.min(0, schritt);
+    else schritt = Math.max(-0.05 * P * d, Math.min(0.05 * P * d, fehl * (1 - Math.exp(-d / 0.5))));   // steht: langsam hin
+    g.anz.v += schritt;
+    const a = 1 - Math.exp(-d / IM_GEIST_GLAETTEN_S);
+    g.anz.q += (ziel.q - g.anz.q) * a;
+    g.lenk = (g.lenk || 0) + ((g.lenkZiel || 0) - (g.lenk || 0)) * (1 - Math.exp(-d / 0.08));
     return g.anz;
   }
 
   // ---- Strecke, Ort auf der Strecke ------------------------------------------------------------------------------
+  // v1.8.155 GEMELDET: "Ich habe sogar auf dem Gastgerät und Host 'Törnerschleife 2.0' ausgewählt, aber es wurde in eine
+  // andere Strecke geladen." Bis 1.8.154 war die Strecke hier IMMER die gebaute Bahn (currentTrackTiles), auch wenn
+  // virtuell eine freie Strecke (Toernerschleife, Hockenheim, ...) oder die Gegenrichtung gewaehlt war. Jetzt die Strecke,
+  // die wirklich gefahren wird: virtuell die laufende Fahrt (VF.freiId bzw. die Bahn, Richtung VF.gegen) oder die Wahl im
+  // Menue (vfFreiWahl, vfGegenAn; ohne gebaute Bahn die Ersatzstrecke), echt die gebaute Bahn. Kennung c / Schluessel sk:
+  // freie Strecke 'frei:<id>', Bahn ihr Code; Gegenrichtung mit '|g' dahinter.
+  function imVirtuell() {
+    return (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+  }
+  let imErsatzMerk = null;
+  function imErsatzTiles() {
+    let code = '';
+    try { code = typeof vfErsatzCode === 'function' ? vfErsatzCode() : ''; } catch (e) { code = ''; }
+    if (!code && typeof VF_ERSATZ_CODE !== 'undefined') code = VF_ERSATZ_CODE;
+    if (imErsatzMerk && imErsatzMerk.code === code) return imErsatzMerk.tiles;
+    let tiles = null;
+    try { const p = codeToTrack(code); tiles = p && p.tiles && p.tiles.length >= 3 ? p.tiles : null; } catch (e) { tiles = null; }
+    imErsatzMerk = { code, tiles };
+    return tiles;
+  }
+  // Virtuelle Strecke jetzt: { f: freie Strecke oder '', g: Gegenrichtung, tiles: Bahn (ohne freie Strecke) }.
+  function imVirtWahl() {
+    if (typeof vfAktiv === 'function' && vfAktiv()) {
+      if (VF.freiId) return { f: VF.freiId, g: !!VF.gegen, tiles: null };
+      const tl = typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : VF.tiles;
+      return { f: '', g: !!VF.gegen, tiles: tl || null };
+    }
+    const f = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+    const g = typeof vfGegenAn === 'function' && vfGegenAn();
+    if (f) return { f, g, tiles: null };
+    const tl = typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : imErsatzTiles();
+    return { f: '', g, tiles: tl };
+  }
   let imStreckeMerk = null;
   function imStrecke() {
-    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    let tiles = null, frei = '', gegen = false;
+    if (imVirtuell()) { const w = imVirtWahl(); tiles = w.tiles; frei = w.f; gegen = !!w.g; }
+    else tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    const zu = gegen ? '|g' : '';
+    if (frei) {
+      const fc = typeof vfFreiCache !== 'undefined' && vfFreiCache[frei];
+      const id = 'frei:' + frei + zu;
+      return { c: id, sk: id, n: fc && fc.tiles ? fc.tiles.length : 0, f: frei, g: gegen };
+    }
     if (!tiles || tiles.length < 3) return { c: '', sk: '', n: 0 };
-    if (imStreckeMerk && imStreckeMerk.tiles === tiles && imStreckeMerk.n === tiles.length) return imStreckeMerk.w;
+    if (imStreckeMerk && imStreckeMerk.tiles === tiles && imStreckeMerk.n === tiles.length && imStreckeMerk.zu === zu) return imStreckeMerk.w;
     let c = '', sk = '';
     try { c = trackToCode(tiles); } catch (e) { c = ''; }
     try { sk = typeof skSchluessel === 'function' ? skSchluessel(tiles) : c; } catch (e) { sk = c; }
-    const w = { c: String(c).slice(0, 160), sk: String(sk).slice(0, 120), n: tiles.length };
-    imStreckeMerk = { tiles, n: tiles.length, w };
+    const w = { c: c ? String(c).slice(0, 160 - zu.length) + zu : '', sk: sk ? String(sk).slice(0, 120 - zu.length) + zu : '', n: tiles.length, f: '', g: gegen };
+    imStreckeMerk = { tiles, n: tiles.length, zu, w };
     return w;
+  }
+  // v1.8.155 BESTELLT: "Die Strecke soll vom Host bestimmt sein [...]. Und die Strecke, auf der das Rennen stattfindet, soll
+  // diejenige sein, die aktuell im Menü ist." Die Strecke im Menue (bzw. der laufenden Fahrt) fuer den Rennplan:
+  // { f: freie Strecke, g: Gegenrichtung 0/1, c: Code der Bahn (ohne freie Strecke), m: 'v'/'r', n: Name }. Echt: die gebaute
+  // Bahn (virtuelle Gaeste fahren dann genau diese Bahn virtuell).
+  function imMenueStrecke() {
+    if (imVirtuell()) {
+      const w = imVirtWahl();
+      if (w.f) return { m: 'v', f: w.f, g: w.g ? 1 : 0, c: '', n: (typeof VF_FREIE !== 'undefined' && VF_FREIE[w.f] ? VF_FREIE[w.f].name : w.f) };
+      let c = '';
+      try { c = w.tiles ? trackToCode(w.tiles) : ''; } catch (e) { c = ''; }
+      return { m: 'v', f: '', g: w.g ? 1 : 0, c: String(c).slice(0, 600), n: '' };
+    }
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    let c = '';
+    try { c = tiles && tiles.length >= 3 ? trackToCode(tiles) : ''; } catch (e) { c = ''; }
+    return { m: 'r', f: '', g: 0, c: String(c).slice(0, 600), n: '' };
+  }
+  // Schluessel (wie imStrecke().sk) einer Strecke aus dem Plan, gemerkt je Code.
+  const imStSkMerk = new Map();
+  function imStSk(st) {
+    if (!st) return '';
+    const zu = st.g ? '|g' : '';
+    if (st.f) return 'frei:' + st.f + zu;
+    if (!st.c) return '';
+    if (!imStSkMerk.has(st.c)) {
+      let sk = '';
+      try { const p = codeToTrack(st.c); sk = p && p.tiles && p.tiles.length >= 3 ? String(typeof skSchluessel === 'function' ? skSchluessel(p.tiles) : st.c).slice(0, 120) : ''; } catch (e) { sk = ''; }
+      if (imStSkMerk.size > 20) imStSkMerk.clear();
+      imStSkMerk.set(st.c, sk);
+    }
+    const sk = imStSkMerk.get(st.c);
+    return sk ? sk.slice(0, 120 - zu.length) + zu : '';
+  }
+  // Die Strecke im Plan des Raums (Feld st im Text x) oder null (alter Host ohne Strecke).
+  let imPlanStMerk = { x: null, st: null };
+  function imPlanSt(plan) {
+    if (!plan) return null;
+    if (plan.st && typeof plan.st === 'object') return plan.st;
+    const x = typeof plan.x === 'string' ? plan.x : '';
+    if (imPlanStMerk.x !== x) {
+      let st = null;
+      try { const o = x ? JSON.parse(x) : null; st = o && o.st && typeof o.st === 'object' && (o.st.f || o.st.c) ? o.st : null; } catch (e) { st = null; }
+      imPlanStMerk = { x, st };
+    }
+    return imPlanStMerk.st;
+  }
+  function imStName(st) {
+    if (!st) return '';
+    const name = st.f ? t((typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? VF_FREIE[st.f].name : st.n) || st.f)
+      : st.m === 'r' ? t('Echte Bahn des Hosts') : t('Gebaute Bahn des Hosts');
+    return name + (st.g ? ' (' + t('Gegenrichtung') + ')' : '');
+  }
+  // Was ein virtueller Fahrer fuer das gemeinsame Rennen laedt: { frei, gegen } oder { tiles, gegen } oder { fehler }.
+  // Ohne Strecke im Plan (Host mit alter Fassung): die eigene Wahl im Menue.
+  function imPlanStreckeAufloesen(st) {
+    if (!st || (!st.f && !st.c)) {
+      const w = imVirtWahl();
+      if (w.f) return { frei: w.f, gegen: !!w.g };
+      return w.tiles && w.tiles.length >= 3 ? { tiles: w.tiles, gegen: !!w.g } : { fehler: t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.') };
+    }
+    if (st.f) {
+      return typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? { frei: st.f, gegen: !!st.g }
+        : { fehler: t('Die Strecke des Hosts gibt es in dieser App-Fassung nicht. Bitte die App aktualisieren.') + ' (' + String(st.n || st.f).slice(0, 40) + ')' };
+    }
+    let p = null;
+    try { p = codeToTrack(st.c); } catch (e) { p = null; }
+    return p && p.tiles && p.tiles.length >= 3 ? { tiles: p.tiles, gegen: !!st.g } : { fehler: t('Die Strecke des Hosts lässt sich nicht laden.') };
+  }
+  // Startplatz in der gemeinsamen Aufstellung: Reihenfolge ord aus dem Plan (Host zuerst), fremde Kennung dahinter.
+  function imGitterPlatz(ord) {
+    const L = Array.isArray(ord) ? ord.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+    let i = L.indexOf(im.pid);
+    if (i < 0) i = L.length;
+    return { platz: i, menschen: Math.max(L.length, i + 1) };
+  }
+  // Reihenfolge fuer den Plan: der Host (dieses Geraet) vorne, dann die aktiven anderen in der Reihenfolge des Raums.
+  function imReihenfolge() {
+    const L = im.pid ? [im.pid] : [];
+    for (const p of ((im.raum && im.raum.spieler) || [])) if (p && p.pid && p.pid !== im.pid && imAktiv(p) && L.length < 8) L.push(String(p.pid));
+    return L;
   }
   // Bogenlaenge der Mittellinie und je Teil der erste Punkt (VF.pts[i].tile), gemerkt je Punktliste.
   let imBogenMerk = null;
@@ -286,7 +550,9 @@
   function imInfo() {
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
     const st = imStrecke();
-    const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '' };
+    const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '', sn: '' };
+    // v1.8.155: Name der Strecke (freie Strecke) fuer die Lobby; das Skript kennt das Feld sn schon seit 1.8.105.
+    try { if (st.f && typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) o.sn = String(VF_FREIE[st.f].name).slice(0, 32); } catch (e) { o.sn = ''; }
     try {
       if (virt && typeof vfAutoWahl === 'function') { o.a = vfAutoWahl(); o.l = vfLack() || ''; o.lv = vfLivree(o.a) || ''; }
       else if (typeof playerCar !== 'undefined' && playerCar) o.a = String(carModellWert(playerCar.modellId) || '').slice(0, 24);
@@ -307,7 +573,7 @@
   }
   function imBeitretenFertig(j) {
     im.an = true; im.code = j.code; im.pid = j.pid; im.tok = j.tok; im.name = imNameLesen();
-    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {};
+    im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {}; im.infoGesendet = ''; im.stGesendet = '';
     imSpeichern();
     if (j.raum) imRaumAufnehmen(j.raum);
     imTaktPlanen(200);
@@ -346,6 +612,7 @@
   }
   function imZuruecksetzen(text) {
     im.an = false; im.raum = null; im.rennen = null; im.geister = {}; im.posPuffer = [];
+    imStartLaedt(false);
     if (im.timer) { clearTimeout(im.timer); im.timer = null; }
     imPosTakt();
     if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
@@ -362,13 +629,20 @@
   // Rennplan: derselbe wie "Rennen fuer alle" im WLAN (mpPlanBauen: Modus, Laenge, Wetter, Wind, Zufallsevents,
   // automatische Gelbe Flagge, Preset). Wetterplan, Wind und Zufallsevents gehen als ein Textfeld x mit (hoechstens
   // 1500 Zeichen; zu gross: erst ohne Zufallsevents, dann ohne Wetterplan).
+  // v1.8.155: in x ausserdem die Strecke des Hosts (st, imMenueStrecke) und die Startreihenfolge (ord, Host zuerst). Das
+  // Skript laesst x unveraendert durch (kein neues Skript noetig); alte Fassungen uebergehen die neuen Felder.
   function imPlanBauen() {
     let p;
     try { p = mpPlanBauen(); } catch (e) { p = { modus: typeof raceMode !== 'undefined' ? raceMode : 'laps', limit: typeof raceLimit !== 'undefined' ? raceLimit : 5 }; }
-    const x = { wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
+    let st = null;
+    try { st = imMenueStrecke(); } catch (e) { st = null; }
+    if (st && !st.f && !st.c) st = null;
+    const x = { st: st || undefined, ord: imReihenfolge(), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wetterPlan; xs = JSON.stringify(x); }
+    if (xs.length > 1500) { delete x.wind; xs = JSON.stringify(x); }
+    if (st) im.stGesendet = JSON.stringify(st);
     return { modus: p.modus, limit: p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
@@ -379,14 +653,37 @@
     return p;
   }
   function imIstHost() { return im.an && im.raum && im.raum.host === im.pid; }
+  // v1.8.155 BESTELLT: "Wenn ich 'Rennen für alle starten' drücke, soll ein Ladesymbol angezeigt werden (sofern dann etwas
+  // passiert)." Vom Druck bis zur Ampel (oder einer Fehlermeldung) drehen sich ein Symbol am Knopf der Lobby und an der
+  // Kachel auf FAHREN; ein zweiter Druck tut in der Zeit nichts. Hoechstens IM_START_MAX_MS, dann von selbst aus.
+  function imStartLaedt(an) {
+    im.startLaeuft = !!an;
+    clearTimeout(im.startUhr);
+    im.startUhr = an ? setTimeout(() => imStartLaedt(false), IM_START_MAX_MS) : null;
+    const b = $('im-start');
+    if (b) { b.disabled = !!an; b.classList.toggle('im-laedt', !!an); b.setAttribute('aria-busy', an ? 'true' : 'false'); }
+    imFahrenKachel();
+  }
   async function imStartFuerAlle() {
+    if (im.startLaeuft) return;   // kein Doppeldruck
     if (!imIstHost()) { imStatus(t('Nur der Host startet das Rennen.'), true); return; }
+    imStartLaedt(true);
+    imStatus(t('Start für alle wird vorbereitet …'));
+    const nrVor = im.rennenNr;
     try {
       const j = await imPost({ a: 'start', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() });
       if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
       imRaumAufnehmen(j.raum);
+      // Nichts uebernommen (Start zu knapp, Uhr daneben): kein Ladesymbol stehen lassen. Sonst endet es mit der Ampel
+      // (imRennenUebernehmen), auch wenn die Strecke erst noch geladen wird.
+      if (im.rennenNr === nrVor || !im.rennen) imStartLaedt(false);
       imTaktPlanen(500);
-    } catch (e) { imStatus(t('Start für alle fehlgeschlagen') + ': ' + (e.message || e), true); }
+    } catch (e) {
+      imStartLaedt(false);
+      const txt = t('Start für alle fehlgeschlagen') + ': ' + (e.message || e);
+      imStatus(txt, true);
+      if (typeof showHudToast === 'function') showHudToast(txt);
+    }
   }
   async function imEndeFuerAlle() {
     if (!imIstHost()) { imStatus(t('Nur der Host beendet das Rennen.'), true); return; }
@@ -425,7 +722,8 @@
     if (!im.rennen) return null;
     let e = null;
     try { e = mpEigenerStand(); } catch (x) { e = null; }
-    const p = im.posPuffer.splice(0, im.posPuffer.length);
+    imPosProbe();   // v1.8.155: die neueste Probe frisch mitschicken (nicht bis zu 333 ms alt)
+    const p = im.posPuffer.splice(0, im.posPuffer.length).slice(-4);
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: e && e.beste ? Math.round(e.beste * 1000) : null,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
@@ -435,10 +733,24 @@
     im.timer = null;
     if (!im.an || im.laeuft) { imTaktPlanen(imTaktMs()); return; }
     im.laeuft = true;
+    const t0 = Date.now();
     try {
+      // v1.8.155: der Host zieht den Plan nach, wenn er im Menue eine andere Strecke waehlt (Lobby).
+      if (imIstHost() && !(im.raum && im.raum.phase === 'rennen' && im.rennen)) {
+        let stJ = '';
+        try { stJ = JSON.stringify(imMenueStrecke()); } catch (x) { stJ = ''; }
+        if (stJ && stJ !== im.stGesendet) { im.stGesendet = stJ; imPlanGeaendert(); }
+      }
       const s = imStandJetzt();
-      const j = await imPost({ a: 'zug', code: im.code, pid: im.pid, tok: im.tok, s: s || undefined });
-      if (j && j.ok) { im.fehler = 0; im.zuletztOk = Date.now(); imRaumAufnehmen(j.raum); }
+      const d = { a: 'zug', code: im.code, pid: im.pid, tok: im.tok, s: s || undefined };
+      // v1.8.155: Strecke, Auto und Fahrart gingen nur beim Beitreten mit; wer danach die Strecke wechselte, stand bei den
+      // anderen weiter mit der alten ("andere Strecke", Auto unsichtbar). Jetzt bei jeder Aenderung (das Skript traegt
+      // sie dann unter der Sperre nach, sonst ohne Sperre).
+      let info = null, infoJ = '';
+      try { info = imInfo(); infoJ = JSON.stringify(info); } catch (x) { info = null; }
+      if (info && infoJ !== im.infoGesendet) d.info = info;
+      const j = await imPost(d);
+      if (j && j.ok) { im.fehler = 0; im.zuletztOk = Date.now(); if (d.info) im.infoGesendet = infoJ; imRaumAufnehmen(j.raum); }
       else if (j && j.weg) { imZuruecksetzen(t('Der Raum ist geschlossen oder abgelaufen.')); return; }
       else if (j && j.fehler === 'zu schnell') { /* einfach naechster Takt */ }
       else throw new Error(t((j && j.fehler) || 'abgelehnt'));
@@ -447,17 +759,23 @@
       imStatus(t('Keine Verbindung zum Server, versuche weiter …') + (e && e.endgueltig ? ' (' + e.message + ')' : ''), true);
     } finally {
       im.laeuft = false;
-      if (im.an) imTaktPlanen(imTaktMs());
+      // v1.8.155: im Rennen zaehlt der Takt ab dem Beginn des Aufrufs (vorher 1 s NACH der Antwort, mit 0,5 bis 2 s je Aufruf
+      // also nur alle 1,5 bis 3 s ein neuer Stand). Weiter hoechstens ein Aufruf zur Zeit, also unter der Drossel des Skripts.
+      const dauer = Date.now() - t0;
+      if (im.an) imTaktPlanen(!im.fehler && imImRennen() ? Math.max(100, imTaktMs() - dauer) : imTaktMs());
     }
   }
-  // Positionsproben im Rennen: alle 333 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
+  // Positionsproben im Rennen: alle 250 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
+  // v1.8.155: als [t, v, q, k] mit Tempo, Lenkung, Bremslicht, Licht und Lichthupe (imSampleEncode).
   function imPosProbe() {
     if (!im.an || !im.rennen || !imImRennen()) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     const o = virt ? imVfOrt() : imEchtOrt();
     if (!o) return;
     im.rennen.pt = virt ? 'v' : 'r';
-    im.posPuffer.push([Math.round(imServerJetzt()), Math.round(o.v * 10000) / 10000, Math.round(o.q * 100) / 100]);
+    const tz = Math.round(imServerJetzt()), l = im.posPuffer[im.posPuffer.length - 1];
+    if (l && tz <= l[0]) return;
+    im.posPuffer.push(imSampleEncode(imEigeneProbe(tz, virt, o, virt ? 1 : Math.max(1, imStrecke().n))));
     if (im.posPuffer.length > 4) im.posPuffer.shift();
   }
   function imPosTakt() {
@@ -503,8 +821,15 @@
     imPosTakt();
     return true;
   }
-  // Wie mpRennenUebernehmen (97-sessions.js), aber auch fuer die virtuelle Fahrt: die startet hier, wenn sie noch nicht
-  // laeuft (wie konsoleLosfahren, extern 'rennen'), und die Rennseite wird dann nicht gezeigt.
+  // Wie mpRennenUebernehmen (97-sessions.js), aber auch fuer die virtuelle Fahrt: die startet hier (wie konsoleLosfahren,
+  // extern 'rennen'), und die Rennseite wird dann nicht gezeigt.
+  // v1.8.155 BESTELLT: "Die Strecke soll vom Host bestimmt sein und wenn ich starte, will ich auf dem startenden PC auch ins
+  // Rennen starten." Bis 1.8.154 startete die virtuelle Fahrt hier immer auf currentTrackTiles (gebaute Bahn oder
+  // Ersatzstrecke) statt auf der freien Strecke aus dem Menue, und ohne gebaute Bahn gar nicht ("Diese Runde braucht eine
+  // Strecke", also auch nicht auf dem startenden Geraet). Jetzt laedt JEDES virtuelle Geraet die Strecke aus dem Plan
+  // (st, die Strecke im Menue des Hosts, imPlanStreckeAufloesen), eine freie Strecke notfalls erst nach (vfFreiLaden),
+  // auf dem Startplatz aus ord (imGitterPlatz, v1.8.155 Startaufstellung). Eine laufende virtuelle Fahrt endet vorher
+  // (sonst stuende man auf der alten Strecke bzw. am alten Platz).
   function imRennenUebernehmen(plan, lokal) {
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
@@ -518,15 +843,58 @@
     if (plan.autoGelb) chSetzen('race-auto-gelb', plan.autoGelb);
     if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
-    if (virt && typeof virtuellStarten === 'function' && !(typeof vfAktiv === 'function' && vfAktiv())) {
-      if (!currentTrackTiles || currentTrackTiles.length < 4) { showHudToast(t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.')); return false; }
-      if (!virtuellStarten({ tiles: currentTrackTiles, extern: 'rennen' })) return false;
+    const ampel = () => {
+      startRaceCountdown(lokal, plan);
+      showHudToast(t('Rennen für alle: Ampel kommt gleich'));
+      log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
+      imStartLaedt(false);
+      return true;
+    };
+    if (!virt || typeof virtuellStarten !== 'function') {
+      // Echt: die eigene Bahn. Faehrt der Host eine andere, ein klarer Hinweis (gewertet wird getrennt, "andere Strecke").
+      const st = imPlanSt(plan), sk = imStSk(st), meins = imStrecke().sk;
+      if (sk && meins && sk !== meins) showHudToast(t('Der Host fährt eine andere Strecke. Du fährst auf deiner Bahn, gewertet wird getrennt.'));
+      showTab('race');
+      return ampel();
     }
-    if (!virt) showTab('race');
-    startRaceCountdown(lokal, plan);
-    showHudToast(t('Rennen für alle: Ampel kommt gleich'));
-    log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
-    return true;
+    const ziel = imPlanStreckeAufloesen(imPlanSt(plan));
+    const fehlschlag = (text) => {
+      if (text) { showHudToast(text); imStatus(text, true); }
+      imStartLaedt(false);
+      return false;
+    };
+    if (ziel.fehler) return fehlschlag(ziel.fehler);
+    const nr = im.rennen ? im.rennen.nr : null;
+    const platz = imGitterPlatz(plan.ord);
+    const los = () => {
+      if (nr !== null && (!im.rennen || im.rennen.nr !== nr)) return fehlschlag('');   // inzwischen anders
+      if (lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
+      if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz };
+      if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+      if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
+      return ampel();
+    };
+    if (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei]) {
+      vfFreiLaden(ziel.frei).then(() => {
+        if (!los() && im.rennen && im.rennen.nr === nr) im.rennen = null;
+      }, () => {
+        fehlschlag(t('Strecke konnte nicht geladen werden'));
+        if (im.rennen && im.rennen.nr === nr) im.rennen = null;
+      });
+      return true;   // die Ampel kommt, sobald die Strecke da ist
+    }
+    return los();
+  }
+  // v1.8.155: zurueck in die virtuelle Fahrt waehrend eines gemeinsamen Rennens (konsoleInsCockpit): auf der Strecke des
+  // Plans statt auf der eigenen gebauten Bahn. false = nicht zustaendig.
+  function imVirtuellWieder() {
+    if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
+    const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
+    if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord) };
+    if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+    return !!virtuellStarten(opts);
   }
   // Feinabgleich im Vorlauf: jede Antwort schaerft den Uhrversatz; die Ampel rueckt nach, solange keine Lampe brennt.
   function imFeinabgleich() {
@@ -584,9 +952,8 @@
       g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      let neu = false;
-      for (const q of s.p) if (imGeistProbe(g, q[0], q[1], q[2], periode)) neu = true;
-      if (neu) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
+      // v1.8.155: ueber den gemeinsamen Einstieg (alte Proben [t, v, q] und neue [t, v, q, k] gleich).
+      imGeistFuettern(g, s.p.map(imSampleDecode), periode, jetzt);
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
   }
@@ -652,9 +1019,10 @@
       if (!o || !M) continue;
       M.livreeFest = g.livree;
       try {
-        // Wie ein NPC: Licht an (Nacht), keine Bremsleuchte (unbekannt), Neigung wie die NPCs.
-        vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
-          true, false, VF_NPC_NEIGUNG, 0, auge, g.lack || undefined);
+        // Wie ein NPC (Neigung wie die NPCs). v1.8.155: Lenkung, Licht (mit Lichthupe) und Bremslicht aus den Proben des
+        // Mitspielers (imSampleDecode); alte Fassungen ohne diese Angaben wie bisher: Licht an, keine Bremse, geradeaus.
+        vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, g.mehr ? (g.lenk || 0) : 0, g.raddreh, VF.radModell,
+          imGeistLicht(g), !!(g.mehr && g.br), VF_NPC_NEIGUNG, 0, auge, g.lack || undefined);
       } finally { delete M.livreeFest; }
     }
     // Schilder nach allen Autos (durchscheinend, schreiben keine Tiefe).
@@ -666,7 +1034,7 @@
     for (const pid of pids) {
       const g = geister[pid];
       if (!g.o || !g.M) continue;
-      vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
+      vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, g.mehr ? (g.lenk || 0) : 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
     }
   }
   function imGeisterSchatten(gl, SP) {
@@ -851,7 +1219,47 @@
     if (!plan) return '';
     const sel = $('race-mode');
     const opt = sel ? [...sel.options].find((o) => o.value === plan.modus) : null;
-    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit;
+    const st = imPlanSt(plan);   // v1.8.155: dazu die Strecke des Hosts
+    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit + (st ? ' · ' + imStName(st) : '');
+  }
+  // v1.8.155: Spalte Strecke der Lobby. Mit Strecke im Plan laden virtuelle Fahrer beim Start genau diese (also kein
+  // "andere Strecke" nur weil im eigenen Menue noch eine andere steht); echte Fahrer werden mit ihr verglichen.
+  // Ohne Strecke im Plan (Host mit alter Fassung) wie bisher mit der eigenen Strecke.
+  function imLobbyStrecke(p, raum, meins) {
+    const info = p.info || {}, st = imPlanSt(raum.plan);
+    if (st) {
+      if (p.pid === raum.host) return imStName(st);
+      if (info.m === 'v') return t('Strecke des Hosts');
+      const sk = imStSk(st);
+      return !info.sk ? '–' : (sk && info.sk === sk ? t('gleiche Strecke') : t('andere Strecke'));
+    }
+    return !info.sk ? '–' : (meins.sk && info.sk === meins.sk ? t('gleiche Strecke') : t('andere Strecke'));
+  }
+  // v1.8.155 BESTELLT: "Rennen für alle starten-Kachel soll auch dann im FAHREN Menü stehen." Im Raum (als Host) wird die
+  // Startkachel auf FAHREN zu "Rennen für alle starten" (echt und virtuell), mit Raumcode und Zahl der Fahrer darunter und
+  // dem Ladesymbol nach dem Druck. Gaeste behalten die normale Kachel (das gemeinsame Rennen startet der Host).
+  function imFahrenKachelAn() {
+    return im.an && !!im.raum && imIstHost() && !(typeof kRennenLaeuft === 'function' && kRennenLaeuft());
+  }
+  function imFahrenKachel() {
+    const el = $('fa-start'), ti = $('fa-start-titel'), un = $('fa-start-unter');
+    if (!el || !ti || !un) return;
+    const an = imFahrenKachelAn(), war = el.classList.contains('im-start-kachel');
+    el.classList.toggle('im-start-kachel', an);
+    el.classList.toggle('im-laedt', an && im.startLaeuft);
+    el.setAttribute('aria-busy', an && im.startLaeuft ? 'true' : 'false');
+    if (an) {
+      ti.textContent = t('Rennen für alle starten');
+      const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
+      un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …') : t('Internet Multiplayer') + ' · ' + im.code)
+        + ' · ' + n + ' ' + t('Fahrer');
+    } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
+  }
+  // Aus dem Klick auf die Startkachel (51-konsole.js): true = hier erledigt.
+  function imFahrenStart() {
+    if (!imFahrenKachelAn()) return false;
+    imStartFuerAlle();
+    return true;
   }
   function imZeichnen() {
     const aussen = $('im-aussen'), innen = $('im-innen');
@@ -864,7 +1272,7 @@
       const meins = imStrecke();
       const rows = (raum.spieler || []).map((p) => {
         const info = p.info || {};
-        const strecke = !info.sk ? '–' : (meins.sk && info.sk === meins.sk ? t('gleiche Strecke') : t('andere Strecke'));
+        const strecke = imLobbyStrecke(p, raum, meins);
         const auto = info.m === 'v' && typeof vfAutoName === 'function' && info.a ? vfAutoName(info.a) : (info.a || '–');
         return '<tr class="' + (imAktiv(p) ? '' : 'im-blass') + (p.pid === im.pid ? ' im-ich' : '') + '"><td>' + (p.pid === raum.host ? '★' : '') + '</td>'
           + '<td>' + imEsc(p.name) + '</td><td title="' + imEsc(info.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[info.m === 'v' ? 'v' : 'r'] + '</td>'
@@ -874,9 +1282,10 @@
       const host = imIstHost();
       if ($('im-start')) $('im-start').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
-      if (im.zuletztOk && !im.fehler) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
+      if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
     }
     imStandZeichnen();
+    imFahrenKachel();
   }
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandZeichnen() {
@@ -912,7 +1321,15 @@
     #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; }
     #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 8px; }
     #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
-    #sub-mp-inet .im-ich td { font-weight: 700; }`;
+    #sub-mp-inet .im-ich td { font-weight: 700; }
+    /* v1.8.155: Ladesymbol nach "Rennen fuer alle starten" (Knopf der Lobby und Startkachel auf FAHREN). */
+    #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { content: ''; display: inline-block; width: .9em; height: .9em;
+      margin-right: .45em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: im-dreh .8s linear infinite; }
+    #im-start.im-laedt { cursor: progress; opacity: .85; }
+    #fa-start.im-laedt { cursor: progress; }
+    @keyframes im-dreh { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { animation-duration: 2.4s; } }`;
     document.head.appendChild(stil);
     const stand = document.createElement('div');
     stand.id = 'im-stand'; stand.hidden = true;
