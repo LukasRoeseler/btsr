@@ -39909,3 +39909,23 @@
     if (vb.indexOf('VF.bildHook = null') < 0 || vb.indexOf('VF.studieMalen = null') < 0) f.push('Haken beim Beenden nicht abgeraeumt');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Haken vorhanden und beim Beenden abgeraeumt' };
   });
+  // v1.8.136 BESTELLT (ManyLaps): "Make all of manylaps only available in english". Der Sprachhaken (setLang, sprachStart) wirkt
+  // nur mit window.OMEGA_EDITION === 'manylaps'; in OmegaSim bleiben alle drei Sprachen waehlbar und gespeichert.
+  stAdd('ManyLaps v1.8.136: nur Englisch nur in der Ausgabe (sprachStart, setLang), OmegaSim wechselt frei', () => {
+    const f = [], vor = lang, ed = window.OMEGA_EDITION, hatEd = 'OMEGA_EDITION' in window;
+    try {
+      if (sprachStart('de') !== 'de' || sprachStart('es') !== 'es' || sprachStart(null) !== 'en') f.push('OmegaSim: sprachStart');
+      setLang('es', true);
+      if (lang !== 'es') f.push('OmegaSim: setLang es wirkt nicht');
+      window.OMEGA_EDITION = 'manylaps';
+      if (sprachStart('de') !== 'en' || sprachStart('es') !== 'en' || sprachStart(null) !== 'en') f.push('ManyLaps: sprachStart');
+      setLang('de', true);
+      if (lang !== 'es') f.push('ManyLaps: setLang de wurde nicht abgelehnt (' + lang + ')');
+      setLang('en', true);
+      if (lang !== 'en') f.push('ManyLaps: setLang en wirkt nicht');
+    } finally {
+      if (hatEd) window.OMEGA_EDITION = ed; else delete window.OMEGA_EDITION;
+      setLang(vor, true);
+    }
+    return { ok: !f.length && lang === vor, mass: f.length ? f.join(' | ') : 'ManyLaps nur Englisch, OmegaSim unveraendert' };
+  });
