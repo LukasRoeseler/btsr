@@ -11766,7 +11766,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.1.41: auch in der Einfuehrungsrunde - dort rollen alle im selben Tempo (bestellt: gleich schnell).
       // v1.2.5 GEMELDET: "MAX-NPC kann auf der Geraden eine schnellere Beschleunigung haben - auf vier Geraden war die
       // Geschwindigkeit nicht viel hoeher." Fuehrt ein MAX-NPC, bremste ihn die Staffel um 10 %. Auf Geraden nicht mehr.
-      const staffel = (underYellow || raceFormationLap || car.role === 'online' || (ghostIstMax(car) && tight === 0)) ? 1 : ghostFeldStaffel(car);
+      const staffel = (underYellow || raceFormationLap || (ghostIstMax(car) && tight === 0)) ? 1 : ghostFeldStaffel(car);
       // v1.1.37: auch die Staffel schiebt vor und in der Haarnadel nicht mehr an (bremsen darf sie).
       target *= (spice.haeltAbstand || vorHaarnadel) ? Math.min(1, staffel) : staffel;
 
@@ -12690,7 +12690,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // gemeldete Kachel stehen hinten: sie sind noch nicht losgefahren, und sie vorn
   // einzusortieren wuerde dem Feld einen Fuehrenden geben, der nicht faehrt.
   function ghostFeldStaffel(car) {
-    if (!ghostCfg.leaderBrake) return 1;
+    if (!ghostCfg.leaderBrake || (car && car.role === 'online')) return 1;
     // NUR FAHRENDE, und das ist gemessen und nicht vorsichtshalber. Ohne `running` zaehlten
     // auch Ghosts mit, die einmal gestartet und dann gestoppt wurden - `c.ghost` bleibt bei
     // ihnen stehen. Ein einzeln fahrendes Auto war damit "der Fuehrende" eines Feldes aus
