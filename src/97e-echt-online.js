@@ -203,9 +203,10 @@
     const aktiv = {};
     const neuListe = [];
 
-    // 1. Internet Multiplayer (WebRTC P2P ~20 Hz oder Apps-Script-Relais)
+    // 1. Internet Multiplayer (WebRTC P2P ~50 Hz oder Apps-Script-Relais)
     if (typeof im !== 'undefined' && im && im.an && im.raum && im.geister) {
       const tIm = typeof imServerJetzt === 'function' ? imServerJetzt() : Date.now();
+      const tP2p = typeof imP2pJetzt === 'function' ? imP2pJetzt() : tIm;
       const spieler = im.raum.spieler || [];
       for (const p of spieler) {
         if (!p || !p.pid || p.pid === im.pid) continue;
@@ -215,8 +216,9 @@
         const g = im.geister[p.pid];
         if (!g || !g.echt || !g.proben || !g.proben.length) continue;
         const letzte = g.proben[g.proben.length - 1];
+        const tG = g.p2pClock ? tP2p : tIm;
         const p2pAlter = g.p2pAt ? Math.max(0, mono - g.p2pAt) : Infinity;
-        const serverAlter = Math.max(0, tIm - letzte.t);
+        const serverAlter = Math.max(0, tG - letzte.t);
         const alter = Math.min(p2pAlter, serverAlter);
         if (!(alter <= EO_STALE_MS)) continue;
 
@@ -236,7 +238,7 @@
         } else {
           eoRundenAbgleichen(e, 0, 0, 0, 0);
         }
-        if (eoGegnerSchritt(e, g, tIm, dt, n, mono)) {
+        if (eoGegnerSchritt(e, g, tG, dt, n, mono)) {
           aktiv[key] = true;
           neuListe.push(e);
         }
