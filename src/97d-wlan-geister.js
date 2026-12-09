@@ -26,15 +26,18 @@
   // virtuell faehrt (sonst sieht es keiner), dann alle MG_SENDE_ECHT_MS (500 ms wie die Kartenpunkte im Rennen; der
   // 45-ms-Funktakt laeuft auf demselben Faden). Abrufen: alle MG_POLL_MS (400 ms), solange man selbst virtuell faehrt
   // und ein anderer auf derselben Strecke Proben schickt; sonst die alten Takte (1,5 s, im Rennen 3 s).
-  const MG_SENDE_MS = 250, MG_SENDE_ECHT_MS = 500, MG_POLL_MS = 400, MG_POLL_ECHT_MS = 500;
+  // v1.8.175: Im virtuellen Fahren mit anderen virtuellen Mitspielern auf derselben Strecke schneller LAN-Takt
+  // (50 ms Senden, 60 ms Abruf, mit In-Flight-Sperre gegen Stau); fuer echte Fahrer/Solo/Zuschauer bleiben alte Takte.
+  const MG_SENDE_MS = 250, MG_SENDE_FAST_MS = 50, MG_SENDE_ECHT_MS = 500;
+  const MG_POLL_MS = 400, MG_POLL_FAST_MS = 60, MG_POLL_ECHT_MS = 500;
   const MG_FRISCH_S = 5;     // aelter (posAlter) = weg
   const MG_PROBEN = 3;
-  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false, andereEcht: false };
+  const mg = { geister: {}, proben: [], modus: '', code: '', uhr: { zuletzt: 0 }, andereVirtuell: false, andereEcht: false, lastRxMap: {} };
 
   function mgHostJetzt() { return Date.now() + (mp.offset || 0); }
   function mgVirtuell() { return typeof vfAktiv === 'function' && vfAktiv(); }
   function mgEchtOnlineAn() { return typeof eoOptionAn === 'function' ? eoOptionAn() : true; }
-  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.andereEcht = false; mg.uhr.zuletzt = 0; }
+  function mgZuruecksetzen() { mg.geister = {}; mg.proben = []; mg.andereVirtuell = false; mg.andereEcht = false; mg.uhr.zuletzt = 0; mg.lastRxMap = {}; }
 
   // Der eigene Ort jetzt: { virt, o: { v, q } } oder null (kein Ort, kein Streckencode).
   function mgOrtJetzt() {
@@ -49,11 +52,14 @@
     // und die Option Online-Gegner aktiv ist (Takt bleibt MG_SENDE_ECHT_MS = 500 ms, BLE unberuehrt).
     return (mg.andereVirtuell || (mg.andereEcht && mgEchtOnlineAn())) && !!mgOrtJetzt();
   }
-  function mgSendeMs() { return mgVirtuell() ? MG_SENDE_MS : MG_SENDE_ECHT_MS; }
+  function mgSendeMs() {
+    if (!mgVirtuell()) return MG_SENDE_ECHT_MS;
+    return mg.andereVirtuell ? MG_SENDE_FAST_MS : MG_SENDE_MS;
+  }
   // Schneller Abruf (ms) oder 0 = die alten Takte.
   function mgPollMs() {
     if (!mp.an || !Object.keys(mg.geister).length) return 0;
-    if (mgVirtuell()) return MG_POLL_MS;
+    if (mgVirtuell()) return mg.andereVirtuell ? MG_POLL_FAST_MS : MG_POLL_MS;
     return mgEchtOnlineAn() ? MG_POLL_ECHT_MS : 0;
   }
 
@@ -79,10 +85,11 @@
     const c = imStrecke().c, modus = ort.virt ? 'v' : 'r';
     if (mg.modus !== modus || mg.code !== c) mg.proben = [];
     mg.modus = modus; mg.code = c;
-    const tz = Math.round(mgHostJetzt()), letzte = mg.proben[mg.proben.length - 1];
-    // v1.8.155: dieselbe Probe wie im Internet Multiplayer, [t, v, q, k] mit Tempo, Lenkung, Bremslicht, Licht, Lichthupe
-    // (imSampleEncode); alte Telefone lesen nur t, v, q.
-    if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n))));
+    const ortAt = ort.virt && typeof VF !== 'undefined' && VF.ortAt ? VF.ortAt : 0;
+    const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
+    const tz = Math.round(mgHostJetzt() - alterMs), letzte = mg.proben[mg.proben.length - 1];
+    // v1.8.155/v1.8.175: dieselbe Probe wie im Internet Multiplayer, mit exakter Physik-Geschwindigkeit und VF.ortAt.
+    if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n), 'wlan')));
     while (mg.proben.length > MG_PROBEN) mg.proben.shift();
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
     if (ort.virt) {
@@ -163,8 +170,17 @@
       g.name = imSchildName(f.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, { m: g.echt ? 'r' : 'v', a: w.a, l: w.l, lv: w.lv });
       const periode = g.echt ? Math.max(1, meins.n) : 1;
-      // v1.8.155: ueber den gemeinsamen Einstieg (97c-internet.js), alte und neue Proben gleich.
-      imGeistFuettern(g, w.p.map((q) => (Array.isArray(q) ? imSampleDecode(q.map(Number)) : null)), periode, jetzt);
+      // v1.8.155/v1.8.175: ueber den gemeinsamen Einstieg (97c-internet.js), bei schnellem LAN-Takt (< 150 ms) knackige Glaettung.
+      const neu = imGeistFuettern(g, w.p.map((q) => (Array.isArray(q) ? imSampleDecode(q.map(Number)) : null)), periode, jetzt);
+      if (neu && !g.echt) {
+        const mono = performance.now(), vor = mg.lastRxMap[f.id] || 0;
+        mg.lastRxMap[f.id] = mono;
+        if ((vor && (mono - vor) < 150) || (mgVirtuell() && andere)) {
+          g.lanSchnellAt = mono;
+          const rtt = (mp.proben && mp.proben.length) ? mp.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).weg : 30;
+          g.horizont = Math.max(100, Math.min(350, Math.round(rtt + 120)));
+        }
+      }
     }
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;

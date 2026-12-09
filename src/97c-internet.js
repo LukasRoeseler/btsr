@@ -43,10 +43,12 @@
   const IM_P2P_CLOCK_WIN = 12;       // gleitendes Fenster fuer den eigenen P2P-Uhrabgleich
   const IM_LENK_MAX = 0.6;           // rad: Lenkwinkel in der Probe (6 Bit, -31..31)
   const IM_START_MAX_MS = 30000;     // so lange hoechstens das Ladesymbol auf "Rennen fuer alle starten"
-  // v1.8.162/v1.8.171: WebRTC-Stern (Host = Hub, Gaeste verbinden sich zum Host) + Server-Browser.
-  const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  // v1.8.162/v1.8.171/v1.8.175: WebRTC-Stern (Host = Hub, Gaeste verbinden sich zum Host) + Server-Browser.
+  const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const IM_RTC_TIMEOUT_MS = 15000;   // nach 15 s ohne offene Verbindung -> automatischer Rueckfall auf Server-Relay
-  const IM_RTC_GATHER_MS = 350;      // kurzes Sammeln von ICE-Kandidaten vor dem Senden (Rest troepfelt gebuendelt nach)
+  const IM_RTC_GATHER_MS = 500;      // v1.8.175: 500 ms sammeln, damit STUN srflx oft schon im ersten SDP mitgeht
+  const IM_RTC_ICE_BATCH = 6;        // v1.8.175: hoechstens 6 Kandidaten je sig_send (immer sicher unter 4000 Byte)
+  const IM_RTC_SIG_RETRY_MS = [350, 700, 1200];   // v1.8.175: Wiederholungen bei "zu schnell" oder Netzfehler
   const IM_P2P_POS_MS = 20;          // ~50 Hz Positionsproben ueber unzuverlaessigen Datenkanal (~2 KB/s)
   const IM_P2P_PING_MS = 2000;       // Ping/Pong fuer Latenzanzeige und eigenen P2P-Uhrabgleich
   const IM_SIG_POLL_MS = 800;        // schneller Signalisierungs-Abruf waehrend des Verbindungsaufbaus
@@ -57,9 +59,10 @@
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
                ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '',
                letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0 };
-  const imP2p = { gen: 0, hostPid: '', peers: {}, posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
-                  pingTimer: null, burstTimers: [], hostP2pSet: {}, aktiv: true, rtcCtor: null,
-                  clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0 };
+  const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
+                  pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
+                  clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
+                  hudBadgeAt: 0, hudBadgeTxt: '', hudBadgeKl: '' };
   const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
@@ -234,8 +237,9 @@
     const per = typeof FLASH_PERIOD_MS !== 'undefined' ? FLASH_PERIOD_MS : 350, an = typeof FLASH_ON_MS !== 'undefined' ? FLASH_ON_MS : 220;
     return (tJetzt % per) < an ? !g.li : !!g.li;
   }
-  // v1.8.171: Momentanes Vorwaertstempo in Runden/s direkt aus der virtuellen Fahrphysik (projiziert auf die
-  // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. null, wenn keine Physik aktiv.
+  // v1.8.171/v1.8.175: Momentanes Vorwaertstempo in Runden/s direkt aus der virtuellen Fahrphysik (projiziert auf die
+  // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. Nutzt vorrangig die exakte gemessene
+  // Weltgeschwindigkeit VF.vxW/VF.vyW aus vfSpielerSchritt (stimmt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
   function imVfTempoRate() {
     if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.pts.length || VF.hubschrauber) return null;
     const P = VF.pts, n = P.length, i = VF.idx || 0;
@@ -244,23 +248,28 @@
     if (!(B.runde > 0)) return null;
     const a = P[i], b = P[(i + 1) % n];
     const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
-    let vE = 0, rich = (VF.h || 0) * Math.PI / 180;
-    const rs = typeof REAL_SCALE !== 'undefined' && REAL_SCALE > 0 ? REAL_SCALE : 1;
-    const upc = typeof TRACK_UNITS_PER_CM !== 'undefined' && TRACK_UNITS_PER_CM > 0 ? TRACK_UNITS_PER_CM : 1;
-    if (VF.dp && Number.isFinite(VF.dp.vx)) {
-      const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
-      if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
-      vE = sp / rs * 100 * upc;
-    } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
-      const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
-      const vVoll = kmh * rs / 3.6;
-      const beta = (VF.dyn && Number.isFinite(VF.dyn.vy) && kmh > 0) ? Math.atan2(VF.dyn.vy, Math.max(0.1, vVoll)) : 0;
-      rich += beta;
-      vE = kmh / 3.6 * 100 * upc;
+    let vxW = 0, vyW = 0;
+    if (Number.isFinite(VF.vxW) && Number.isFinite(VF.vyW) && VF.vWAt && (Date.now() - VF.vWAt) < 500) {
+      vxW = VF.vxW; vyW = VF.vyW;
     } else {
-      return null;
+      let vE = 0, rich = (VF.h || 0) * Math.PI / 180;
+      const rs = typeof REAL_SCALE !== 'undefined' && REAL_SCALE > 0 ? REAL_SCALE : 1;
+      const upc = typeof TRACK_UNITS_PER_CM !== 'undefined' && TRACK_UNITS_PER_CM > 0 ? TRACK_UNITS_PER_CM : 1;
+      if (VF.dp && Number.isFinite(VF.dp.vx)) {
+        const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
+        if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
+        vE = sp / rs * 100 * upc;
+      } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
+        const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
+        const vVoll = kmh * rs / 3.6;
+        const beta = (VF.dyn && Number.isFinite(VF.dyn.vy) && kmh > 0) ? Math.atan2(VF.dyn.vy, Math.max(0.1, vVoll)) : 0;
+        rich += beta;
+        vE = kmh / 3.6 * 100 * upc;
+      } else {
+        return null;
+      }
+      vxW = Math.sin(rich) * vE; vyW = -Math.cos(rich) * vE;
     }
-    const vxW = Math.sin(rich) * vE, vyW = -Math.cos(rich) * vE;
     const vTang = (vxW * dx + vyW * dy) / L;
     return vTang / B.runde;
   }
@@ -303,11 +312,14 @@
   // Teil + Anteil im Teil, Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt
   // (stetig ueber den Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
   // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, p2pRtt: null }; }
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
   function imGeistIstP2p(g, mono) {
-    if (!g || !g.p2pAt) return false;
+    if (!g) return false;
     const now = Number.isFinite(mono) ? mono : performance.now();
-    return (now - g.p2pAt) < IM_P2P_FRISCH_MS;
+    if (g.p2pAt && (now - g.p2pAt) < IM_P2P_FRISCH_MS) return true;
+    // v1.8.175: Schneller WLAN-LAN-Takt (< 150 ms) nutzt dieselben knackigen Glaettungskonstanten wie direktes WebRTC.
+    if (g.lanSchnellAt && (now - g.lanSchnellAt) < IM_P2P_FRISCH_MS) return true;
+    return false;
   }
   function imGeistProbe(g, tz, v, q, periode) {
     if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
@@ -748,9 +760,13 @@
   }
   async function imVerlassen() {
     if (!im.an) return;
-    imP2pByeSenden();
+    // v1.8.175 BESTELLT: "Also, if the host leaves a room, the room should be closed and not findable anymore."
+    // Host schickt direkt raum_zu ueber P2P an verbundene Gaeste, damit sie sofort mit klarer Meldung verlassen.
+    const warHost = imIstHost();
+    if (warHost) imP2pEvtAlle({ t: 'raum_zu' });
+    else imP2pByeSenden();
     const d = { a: 'weg', code: im.code, pid: im.pid, tok: im.tok };
-    imZuruecksetzen(t('Raum verlassen.'));
+    imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
     try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
   }
   // v1.8.162 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
@@ -830,13 +846,15 @@
     if (xs.length > 1500 && x.meister && x.meister.stand) { x.meister.stand = x.meister.stand.slice(0, 4); xs = JSON.stringify(x); }
     if (st) im.stGesendet = JSON.stringify(st);
     im.planGesendet = imPlanFingerabdruck();
-    return { modus: p.modus, limit: p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
+    return { modus: p.modus, limit: p.modus === 'practice' ? 0 : p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
   function imPlanAuspacken(plan) {
     const p = Object.assign({}, plan || {});
     try { if (p.x) Object.assign(p, JSON.parse(p.x)); } catch (e) { /* ohne Wetterplan */ }
     delete p.x;
+    // v1.8.175: Client-Schutz vor altem Apps Script (das 0 auf 5 klemmt): Training immer ohne Limit.
+    if (p.modus === 'practice') p.limit = 0;
     return p;
   }
   function imIstHost() { return im.an && im.raum && im.raum.host === im.pid; }
@@ -1196,7 +1214,8 @@
     // v1.8.171: Strecke und (bei virtuellem Host) virtuellen Modus VOR dem Modus-Check und den Renneinstellungen erzwingen.
     if (!imIstHost()) imStreckeUebernehmen(plan, true);
     chSetzen('race-mode', plan.modus);
-    chSetzen('race-limit', plan.limit);
+    // v1.8.175: Training laeuft immer ohne Limit (0), auch vor einem Apps-Script-Redeploy.
+    chSetzen('race-limit', plan.modus === 'practice' ? 0 : plan.limit);
     if (plan.wx) chSetzen('race-wx-start', plan.wx);
     chSetzen('race-wx-change', !!plan.wxChange);
     chSetzen('race-flying', !!plan.fliegend);
@@ -1712,10 +1731,14 @@
   function imP2pAufraeumen() {
     Object.keys(imP2p.peers).forEach((pid) => imP2pPeerSchliessen(imP2p.peers[pid]));
     imP2p.peers = {};
+    imP2p.pendingIce = {};
+    imP2p.grund = '';
     imP2p.hostP2pSet = {};
     if (imP2p.posTimer) { clearInterval(imP2p.posTimer); imP2p.posTimer = null; }
     if (imP2p.sigTimer) { clearInterval(imP2p.sigTimer); imP2p.sigTimer = null; }
     if (imP2p.pingTimer) { clearInterval(imP2p.pingTimer); imP2p.pingTimer = null; }
+    if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+    imP2p.retryDone = false;
     (imP2p.burstTimers || []).forEach((id) => clearTimeout(id));
     imP2p.burstTimers = [];
     imP2p.clockProben = [];
@@ -1725,17 +1748,99 @@
     imP2p.lastPosSendAt = 0;
     imP2p.lastVfOrtAt = 0;
   }
-  function imP2pFallbackSetzen(peer) {
+  // v1.8.175: konkreten Rueckfallgrund ermitteln und fuer Lobby + HUD lesbar benennen.
+  function imP2pGrundErmitteln(peer, vorgabe) {
+    if (imP2p.grund === 'skript' || vorgabe === 'skript') return 'skript';
+    if (vorgabe) return vorgabe;
+    if (peer && peer.sigErr === 'zu-gross') return 'zu-gross';
+    if (peer && (peer.iceState === 'failed' || (peer.pc && peer.pc.iceConnectionState === 'failed'))) return 'ice-fail';
+    if (peer && !peer.sigRx) return 'kein-signal';
+    return 'timeout';
+  }
+  function imP2pGrundText(grund, fuerHost) {
+    if (grund === 'skript') return t('Apps Script veraltet');
+    if (grund === 'zu-gross') return t('Signal zu groß');
+    if (grund === 'ice-fail') return t('NAT/Firewall (ICE failed)');
+    if (grund === 'kein-signal') return fuerHost ? t('kein Signal vom Gast') : t('kein Signal vom Host');
+    if (grund === 'kein-rtc') return t('kein WebRTC');
+    if (grund === 'geschlossen') return t('Verbindung getrennt');
+    if (grund === 'timeout') return t('Zeitüberschreitung');
+    return '';
+  }
+  function imP2pFallbackSetzen(peer, grundVorgabe) {
     if (!peer || peer.state === 'open' || peer.state === 'fallback') return;
+    peer.grund = imP2pGrundErmitteln(peer, grundVorgabe);
     peer.state = 'fallback';
     imP2pPeerSchliessen(peer);
     if (imIstHost()) imP2pListeSenden();
+    // v1.8.175: 1 automatischer Neuversuch nach 3 s, wenn der erste Versuch nur an Signalisierungs-Zeitlimit scheiterte.
+    if (!imIstHost() && !imP2p.retryDone && (peer.grund === 'timeout' || peer.grund === 'kein-signal') && im.an && !imP2p.autoRetryTimer) {
+      imP2p.retryDone = true;
+      imP2p.autoRetryTimer = setTimeout(() => {
+        imP2p.autoRetryTimer = null;
+        if (im.an && !imIstHost() && imP2p.peers[imP2p.hostPid] && imP2p.peers[imP2p.hostPid].state === 'fallback') {
+          imP2pNeuVerbinden(true);
+        }
+      }, 3000);
+    }
     imP2pTakte();
     imZeichnen();
   }
-  function imP2pSigSenden(toPid, msg) {
+  function imP2pNeuVerbinden(auto) {
+    if (!im.an || !im.raum || !imP2p.aktiv || !imRtcPeerCtor()) return false;
+    if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+    if (!auto) imP2p.retryDone = false;
+    imP2p.grund = '';
+    if (imIstHost()) {
+      Object.keys(imP2p.peers).forEach((pid) => {
+        if (imP2p.peers[pid] && imP2p.peers[pid].state === 'fallback') {
+          imP2pPeerSchliessen(imP2p.peers[pid]);
+          delete imP2p.peers[pid];
+        }
+      });
+    } else if (imP2p.hostPid) {
+      if (imP2p.peers[imP2p.hostPid]) { imP2pPeerSchliessen(imP2p.peers[imP2p.hostPid]); delete imP2p.peers[imP2p.hostPid]; }
+      imP2p.gen++;
+      imP2pGastVerbinden(imP2p.hostPid, imP2p.gen);
+    }
+    imP2pTakte();
+    imZeichnen();
+    return true;
+  }
+  function imP2pSigSenden(toPid, msg, versuch) {
     if (!im.an || !toPid || !msg) return;
-    imPost({ a: 'sig_send', code: im.code, pid: im.pid, tok: im.tok, to: toPid, msg }).catch(() => { /* naechster Versuch / Fallback */ });
+    const nr = versuch || 0;
+    const genVor = imP2p.gen, codeVor = im.code;
+    const wiederholen = (fehler) => {
+      if (nr < IM_RTC_SIG_RETRY_MS.length && im.an && im.code === codeVor && imP2p.gen === genVor) {
+        setTimeout(() => { if (im.an && im.code === codeVor && imP2p.gen === genVor) imP2pSigSenden(toPid, msg, nr + 1); }, IM_RTC_SIG_RETRY_MS[nr]);
+        return;
+      }
+      const pr = imP2p.peers[toPid];
+      if (pr) { pr.sigErr = fehler || 'netz'; imZeichnen(); }
+    };
+    imPost({ a: 'sig_send', code: im.code, pid: im.pid, tok: im.tok, to: toPid, msg }).then((j) => {
+      if (!im.an || im.code !== codeVor) return;
+      const pr = imP2p.peers[toPid];
+      if (j && j.ok) {
+        if (pr) pr.sigTx = (pr.sigTx || 0) + 1;
+        return;
+      }
+      const f = String((j && j.fehler) || '');
+      if (f === 'unbekannte Aktion') {
+        imP2p.grund = 'skript';
+        if (pr) { pr.sigErr = 'skript'; pr.grund = 'skript'; }
+        imZeichnen();
+        return;
+      }
+      if (f === 'zu gross') {
+        if (pr) { pr.sigErr = 'zu-gross'; pr.grund = 'zu-gross'; }
+        imZeichnen();
+        return;
+      }
+      if (f === 'zu schnell' || f === 'Server beschaeftigt') { wiederholen(f); return; }
+      if (pr && f) { pr.sigErr = f; imZeichnen(); }
+    }).catch(() => { wiederholen('netz'); });
   }
   function imP2pByeSenden() {
     if (!im.an) return;
@@ -1746,11 +1851,28 @@
       if (p && p.evt && p.evt.readyState === 'open') { try { p.evt.send(JSON.stringify({ t: 'bye' })); } catch (e) { /* egal */ } }
     });
   }
+  // v1.8.175: hoechstens IM_RTC_ICE_BATCH (6) Kandidaten je Paket und Groesse sicher unter 2400 Byte (altes Apps Script 4000),
+  // damit kein ICE-Paket still verworfen wird; restliche Kandidaten laufen im naechsten Paket nach.
   function imP2pIceSpuelen(peer) {
     if (!peer || !peer.iceOut.length) return;
-    const cs = peer.iceOut.splice(0, 16);
-    const msg = imSigEncode('ice', peer.gen, cs);
-    if (msg) imP2pSigSenden(peer.pid, msg);
+    let anz = Math.min(IM_RTC_ICE_BATCH, peer.iceOut.length);
+    let msg = null;
+    while (anz > 0) {
+      const probe = peer.iceOut.slice(0, anz);
+      const enc = imSigEncode('ice', peer.gen, probe);
+      if (enc && JSON.stringify(enc).length <= 2400) { msg = enc; break; }
+      anz--;
+    }
+    if (msg && anz > 0) {
+      peer.iceOut.splice(0, anz);
+      imP2pSigSenden(peer.pid, msg);
+    } else {
+      // Einzelner extrem langer Kandidat: ueberspringen, damit die Warteschlange nicht haengt.
+      peer.iceOut.shift();
+    }
+    if (peer.iceOut.length && !peer.iceTimer) {
+      peer.iceTimer = setTimeout(() => { peer.iceTimer = null; imP2pIceSpuelen(peer); }, 220);
+    }
   }
   function imP2pRemoteIceSpuelen(peer) {
     if (!peer || !peer.pc || !peer.pc.remoteDescription || !peer.iceIn.length) return;
@@ -1773,14 +1895,17 @@
       peer.pos = ch;
       ch.onopen = () => {
         peer.state = 'open';
+        peer.grund = '';
         if (peer.fallbackTimer) { clearTimeout(peer.fallbackTimer); peer.fallbackTimer = null; }
         if (imIstHost()) imP2pListeSenden();
+        // v1.8.175: Falls pos vor evt oeffnet, sofort Uhrabgleich auch ueber pos anstoessen, damit clockReady nicht blockiert.
+        if (!imIstHost() && !imP2p.clockReady) imP2pPingBurst(peer);
         imP2pTakte();
         imZeichnen();
       };
       ch.onmessage = (ev) => { imP2pPosEmpfang(peer.pid, ev.data); };
       ch.onclose = () => {
-        if (peer.state === 'open') { peer.state = 'fallback'; if (imIstHost()) imP2pListeSenden(); imP2pTakte(); imZeichnen(); }
+        if (peer.state === 'open') { peer.state = 'fallback'; peer.grund = 'geschlossen'; if (imIstHost()) imP2pListeSenden(); imP2pTakte(); imZeichnen(); }
       };
     } else if (ch.label === 'evt') {
       peer.evt = ch;
@@ -1812,22 +1937,32 @@
     let pc;
     try { pc = new Ctor({ iceServers: IM_RTC_STUN }); } catch (e) { return null; }
     const peer = { pid, gen, pc, pos: null, evt: null, state: 'connecting', seit: Date.now(), sdpGesendet: false,
-                   iceGesammelt: [], iceOut: [], iceIn: [], iceTimer: null, fallbackTimer: null, rtt: null, lastRx: 0 };
+                   iceGesammelt: [], iceOut: [], iceIn: [], iceTimer: null, fallbackTimer: null, rtt: null, lastRx: 0,
+                   iceHost: 0, iceSrflx: 0, iceState: 'new', sigRx: 0, sigTx: 0, sigErr: '', grund: '' };
+    // v1.8.175: Frueh eingetroffene ICE-Kandidaten (vor dem Offer) uebernehmen.
+    if (imP2p.pendingIce[pid] && imP2p.pendingIce[pid].length) {
+      peer.iceIn.push.apply(peer.iceIn, imP2p.pendingIce[pid].splice(0, imP2p.pendingIce[pid].length));
+      delete imP2p.pendingIce[pid];
+    }
     imP2p.peers[pid] = peer;
     pc.onicecandidate = (ev) => {
       if (!ev || !ev.candidate || !ev.candidate.candidate) return;
-      const cand = { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
+      const cs = String(ev.candidate.candidate);
+      if (cs.indexOf(' typ host') >= 0) peer.iceHost++;
+      else if (cs.indexOf(' typ srflx') >= 0) peer.iceSrflx++;
+      const cand = { candidate: cs, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
       if (!peer.sdpGesendet) { peer.iceGesammelt.push(cand); return; }
       peer.iceOut.push(cand);
       if (!peer.iceTimer) peer.iceTimer = setTimeout(() => { peer.iceTimer = null; imP2pIceSpuelen(peer); }, 180);
     };
     pc.oniceconnectionstatechange = () => {
       const st = pc.iceConnectionState;
-      if ((st === 'failed' || st === 'closed') && peer.state !== 'open') imP2pFallbackSetzen(peer);
+      peer.iceState = st || peer.iceState;
+      if ((st === 'failed' || st === 'closed') && peer.state !== 'open') imP2pFallbackSetzen(peer, st === 'failed' ? 'ice-fail' : 'geschlossen');
       else if (st === 'failed' || st === 'disconnected') {
         setTimeout(() => {
           if (imP2p.peers[pid] === peer && peer.pc && (peer.pc.iceConnectionState === 'failed' || peer.pc.iceConnectionState === 'disconnected')) {
-            imP2pFallbackSetzen(peer);
+            imP2pFallbackSetzen(peer, peer.pc.iceConnectionState === 'failed' ? 'ice-fail' : 'geschlossen');
           }
         }, 3000);
       }
@@ -1869,9 +2004,11 @@
     } catch (e) { imP2pFallbackSetzen(peer); }
   }
   async function imP2pHostAngebot(fromPid, msg) {
-    if (!imIstHost() || !im.raum || !(im.raum.spieler || []).some((p) => p.pid === fromPid)) return;
+    // v1.8.175: Offer NIE verwerfen, nur weil fromPid im 3-s-Lobby-Poll des Hosts noch nicht in im.raum.spieler steht!
+    if (!imIstHost() || !fromPid || fromPid === im.pid) return;
     const peer = imP2pPeerAnlegen(fromPid, msg.gen);
     if (!peer) return;
+    peer.sigRx++;
     peer.pc.ondatachannel = (ev) => { if (ev && ev.channel) imP2pKanalAnbinden(peer, ev.channel); };
     try {
       await peer.pc.setRemoteDescription({ type: 'offer', sdp: msg.sdp });
@@ -1894,13 +2031,21 @@
       } else if (msg.t === 'answer' && !imIstHost() && e.from === imP2p.hostPid) {
         const peer = imP2p.peers[e.from];
         if (!peer || !peer.pc || peer.gen !== msg.gen || peer.pc.signalingState !== 'have-local-offer') continue;
+        peer.sigRx++;
         try {
           await peer.pc.setRemoteDescription({ type: 'answer', sdp: msg.sdp });
           imP2pRemoteIceSpuelen(peer);
         } catch (err) { imP2pFallbackSetzen(peer); }
       } else if (msg.t === 'ice') {
         const peer = imP2p.peers[e.from];
-        if (!peer || !peer.pc || peer.gen !== msg.gen) continue;
+        if (!peer || !peer.pc) {
+          // v1.8.175: Vor dem Offer eintreffende ICE-Kandidaten zwischenspeichern statt still zu verwerfen.
+          const buf = imP2p.pendingIce[e.from] || (imP2p.pendingIce[e.from] = []);
+          (msg.cs || []).forEach((c) => { if (buf.length < 32) buf.push(c); });
+          continue;
+        }
+        if (peer.gen !== msg.gen) continue;
+        peer.sigRx++;
         (msg.cs || []).forEach((c) => {
           if (peer.pc.remoteDescription) { try { peer.pc.addIceCandidate(c).catch(() => {}); } catch (err) { /* egal */ } }
           else peer.iceIn.push(c);
@@ -1924,15 +2069,18 @@
     const Ctor = imRtcPeerCtor();
     if (!Ctor) {
       if (raum.host && raum.host !== im.pid && !imP2p.peers[raum.host]) {
-        imP2p.peers[raum.host] = { pid: raum.host, gen: imP2p.gen, state: 'fallback', seit: Date.now() };
+        imP2p.peers[raum.host] = { pid: raum.host, gen: imP2p.gen, state: 'fallback', grund: 'kein-rtc', seit: Date.now() };
       }
       imP2pTakte();
       return;
     }
     if (imIstHost()) {
       const aktivIds = new Set((raum.spieler || []).map((p) => p.pid));
+      const jetzt = Date.now();
       Object.keys(imP2p.peers).forEach((pid) => {
-        if (!aktivIds.has(pid)) { imP2pPeerSchliessen(imP2p.peers[pid]); delete imP2p.peers[pid]; }
+        const pr = imP2p.peers[pid];
+        // v1.8.175: frisch ueber Offer angelegten Peer nicht loeschen, bevor der naechste Lobby-Poll ihn zeigt.
+        if (!aktivIds.has(pid) && (!pr || (jetzt - (pr.seit || 0)) > 12000)) { imP2pPeerSchliessen(pr); delete imP2p.peers[pid]; }
       });
     } else if (raum.host && raum.host !== im.pid) {
       const pr = imP2p.peers[raum.host];
@@ -1961,6 +2109,11 @@
     try {
       const j = await imPost({ a: 'sig_poll', code: im.code, pid: im.pid, tok: im.tok });
       if (j && j.ok && Array.isArray(j.sig) && j.sig.length) imP2pSignaleVerarbeiten(j.sig);
+      else if (j && !j.ok && j.fehler === 'unbekannte Aktion') {
+        imP2p.grund = 'skript';
+        Object.keys(imP2p.peers).forEach((k) => { if (imP2p.peers[k]) imP2p.peers[k].grund = 'skript'; });
+        imZeichnen();
+      }
     } catch (e) { /* naechster Takt */ }
     finally { imP2p.sigLaeuft = false; }
   }
@@ -1979,11 +2132,14 @@
     imP2pEvtAlle({ t: 'p2p_list', pids });
   }
   function imP2pPing(peer) {
-    if (!peer || !peer.evt || peer.evt.readyState !== 'open') return;
+    if (!peer) return;
+    // v1.8.175: Falls evt noch nicht offen ist, ueber pos senden, damit clockReady imP2pPosSenden nie blockiert.
+    const ch = (peer.evt && peer.evt.readyState === 'open') ? peer.evt : ((peer.pos && peer.pos.readyState === 'open') ? peer.pos : null);
+    if (!ch) return;
     try {
       const msg = { t: 'ping', ts: Date.now() };
       if (Number.isFinite(peer.rtt)) msg.rtt = peer.rtt;
-      peer.evt.send(JSON.stringify(msg));
+      ch.send(JSON.stringify(msg));
     } catch (e) { /* egal */ }
   }
   function imP2pPingBurst(peer) {
@@ -2071,6 +2227,24 @@
   function imP2pPosEmpfang(fromPeerPid, raw) {
     let arr;
     try { arr = JSON.parse(raw); } catch (e) { return; }
+    // v1.8.175: Uhr-Ping/Pong ueber pos-Kanal annehmen, wenn evt spaeter oeffnet.
+    if (arr && !Array.isArray(arr) && typeof arr === 'object' && (arr.t === 'ping' || arr.t === 'pong')) {
+      const peer = imP2p.peers[fromPeerPid];
+      if (!peer) return;
+      if (arr.t === 'ping') {
+        if (Number.isFinite(arr.rtt) && arr.rtt >= 0 && arr.rtt < 5000) peer.rtt = Math.round(arr.rtt);
+        const ch = (peer.pos && peer.pos.readyState === 'open') ? peer.pos : (peer.evt && peer.evt.readyState === 'open' ? peer.evt : null);
+        if (ch) { try { ch.send(JSON.stringify({ t: 'pong', ts: arr.ts, hts: Date.now(), srv: Math.round(imServerJetzt()) })); } catch (e) { /* egal */ } }
+      } else if (arr.t === 'pong') {
+        const jetzt = Date.now(), rtt = jetzt - Number(arr.ts || 0);
+        if (rtt >= 0 && rtt < 5000) {
+          peer.rtt = Math.round(rtt);
+          if (Number.isFinite(arr.hts)) { imP2pClockProbe(Number(arr.ts), jetzt, Number(arr.hts)); imFeinabgleich(); }
+          imZeichnen();
+        }
+      }
+      return;
+    }
     if (!Array.isArray(arr) || arr.length < 2 || !Array.isArray(arr[1])) return;
     const senderPid = String(arr[0] || ''), sampleArr = arr[1];
     if (!senderPid || senderPid === im.pid) return;
@@ -2174,12 +2348,25 @@
       }
       return;
     }
+    if (m.t === 'raum_zu') {
+      if (!imIstHost()) {
+        const msg = t('Der Host hat den Raum geschlossen.');
+        imZuruecksetzen(msg);
+        showHudToast(msg);
+      }
+      return;
+    }
     if (m.t === 'bye') {
       imP2pPeerSchliessen(peer);
       delete imP2p.peers[peer.pid];
       if (imIstHost()) imP2pListeSenden();
       imZeichnen();
     }
+  }
+  function imP2pFallbackText(pr, fuerHost) {
+    const g = (pr && pr.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
+    const zus = imP2pGrundText(g, fuerHost);
+    return t('über Server') + (zus ? ' · ' + zus : '');
   }
   function imP2pPeerStatus(pid, raum) {
     if (!raum) return { code: 'relay', text: t('über Server'), rtt: null };
@@ -2191,22 +2378,61 @@
       const pr = imP2p.peers[raum.host];
       if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: t('über Server'), rtt: null };
+      return { code: 'relay', text: imP2pFallbackText(pr, false), rtt: null };
     }
     if (im.pid === raum.host) {
       const pr = imP2p.peers[pid];
       if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt'), rtt: pr.rtt };
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: t('über Server'), rtt: null };
+      return { code: 'relay', text: imP2pFallbackText(pr, true), rtt: null };
     }
     if (pid === im.pid) {
       const pr = imP2p.peers[raum.host];
       if (pr && pr.state === 'open') return { code: 'direct', text: t('direkt') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: t('über Server'), rtt: null };
+      return { code: 'relay', text: imP2pFallbackText(pr, false), rtt: null };
     }
     if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
     return { code: 'relay', text: t('über Server'), rtt: null };
+  }
+  // v1.8.175: Kompakte Live-Verbindungsanzeige fuer das virtuelle HUD (max. 1 Hz, kein Layout).
+  function imHudBadgeDaten() {
+    if (im.an && im.raum) {
+      const peers = Object.keys(imP2p.peers).map((k) => imP2p.peers[k]).filter(Boolean);
+      const offen = peers.filter((p) => p.state === 'open');
+      if (offen.length) {
+        const rtt = !imIstHost() && Number.isFinite(imP2p.clockRtt) ? imP2p.clockRtt : (offen[0].rtt !== null ? offen[0].rtt : null);
+        return { kl: 'direct', text: t('direkt') + (rtt !== null ? ' · ' + Math.round(rtt) + ' ms' : ''), titel: t('Direkte WebRTC-Verbindung') };
+      }
+      if (peers.some((p) => p.state === 'connecting')) {
+        return { kl: 'connecting', text: 'P2P · ' + t('verbindet …'), titel: t('Direkte Verbindung wird aufgebaut') };
+      }
+      const fb = imIstHost() ? peers.find((p) => p.state === 'fallback') : imP2p.peers[imP2p.hostPid];
+      const g = (fb && fb.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
+      const zus = imP2pGrundText(g, imIstHost());
+      if (imIstHost() && !peers.length) return { kl: 'host', text: t('Host') + ' · ' + im.code, titel: t('Warte auf Mitspieler') };
+      return { kl: 'relay', text: t('Server') + (zus ? ' · ' + zus : ' · ~1,4 s'), titel: imP2pFallbackText(fb, imIstHost()) };
+    }
+    if (typeof mp !== 'undefined' && mp && mp.an) {
+      const rtt = (mp.proben && mp.proben.length) ? Math.round(mp.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).weg) : null;
+      return { kl: 'wlan', text: t('WLAN') + (rtt !== null ? ' · ' + rtt + ' ms' : ''), titel: t('WLAN-Mehrspieler') };
+    }
+    return null;
+  }
+  function imHudBadgeUpdate(sofort) {
+    const el = $('vf-mp-badge');
+    if (!el) return;
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    if (!virt) { if (!el.hidden) el.hidden = true; return; }
+    const now = performance.now();
+    if (!sofort && imP2p.hudBadgeAt && (now - imP2p.hudBadgeAt) < 1000) return;
+    imP2p.hudBadgeAt = now;
+    const d = imHudBadgeDaten();
+    if (!d) { if (!el.hidden) el.hidden = true; return; }
+    if (el.hidden) el.hidden = false;
+    if (imP2p.hudBadgeTxt !== d.text) { imP2p.hudBadgeTxt = d.text; el.textContent = d.text; }
+    if (imP2p.hudBadgeKl !== d.kl) { imP2p.hudBadgeKl = d.kl; el.className = 'vf-mp-badge vf-mp-' + d.kl; }
+    if (d.titel && el.title !== d.titel) el.title = d.titel;
   }
 
   // ---- Server-Browser (offene oeffentliche Raeume, v1.8.162) -------------------------------------------------------
@@ -2223,7 +2449,7 @@
         const rd = Math.min(r.limit || 1, (r.lap || 0) + (r.lap >= (r.limit || 1) ? 0 : 1));
         return t('Rennen') + ' · ' + t('Runde') + ' ' + rd + '/' + (r.limit || 1);
       }
-      if (r.modus === 'practice' && !(r.limit > 0)) return t('Training') + ' · ' + t('läuft');
+      if (r.modus === 'practice') return t('Training') + ' · ' + t('läuft');
       if (r.startAt > 0 && r.limit > 0) {
         const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
         if (now < r.startAt) return t('Startet gleich');
@@ -2311,6 +2537,7 @@
     if (typeof o.x === 'string' && o.x) {
       try { Object.assign(o, JSON.parse(o.x)); } catch (e) { /* egal */ }
     }
+    if (o.modus === 'practice') o.limit = 0;
     return o;
   }
   function imMeisterAusRaum(raum) {
@@ -2370,7 +2597,7 @@
     const mName = imModusName(p.modus);
     const lim = Number(p.limit);
     if (p.modus === 'laps' || p.modus === 'knockout') rennTeile.push(mName + ' · ' + (lim || 5) + ' ' + t('Runden'));
-    else if (p.modus === 'practice' && !(lim > 0)) rennTeile.push(mName + ' · ' + t('ohne Limit'));
+    else if (p.modus === 'practice') rennTeile.push(mName + ' · ' + t('ohne Limit'));
     else rennTeile.push(mName + ' · ' + (lim || 5) + ' ' + t('Min.'));
     if (p.modus === 'laps' || p.modus === 'endurance' || p.modus === 'time') {
       rennTeile.push(p.fliegend ? t('Fliegender Start') : t('Stehender Start'));
@@ -2412,7 +2639,9 @@
     const sel = $('race-mode');
     const opt = sel ? [...sel.options].find((o) => o.value === plan.modus) : null;
     const st = imPlanSt(plan);   // v1.8.155: dazu die Strecke des Hosts
-    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + plan.limit + (st ? ' · ' + imStName(st) : '');
+    // v1.8.175: Training zeigt immer "ohne Limit", nie eine geerbte oder vom Server geklemmte Zahl.
+    const limTxt = plan.modus === 'practice' ? t('ohne Limit') : plan.limit;
+    return (opt ? opt.textContent.trim() : plan.modus) + ' · ' + limTxt + (st ? ' · ' + imStName(st) : '');
   }
   // v1.8.155: Spalte Strecke der Lobby. Mit Strecke im Plan laden virtuelle Fahrer beim Start genau diese (also kein
   // "andere Strecke" nur weil im eigenen Menue noch eine andere steht); echte Fahrer werden mit ihr verglichen.
@@ -2481,10 +2710,13 @@
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
+      const hatFallback = Object.keys(imP2p.peers).some((k) => imP2p.peers[k] && imP2p.peers[k].state === 'fallback');
+      if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
     }
     imStandZeichnen();
     imFahrenKachel();
+    imHudBadgeUpdate(true);
   }
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandZeichnen() {
@@ -2543,6 +2775,14 @@
     #sub-mp-inet .im-conn-host { background: rgba(0, 163, 224, .18); color: #6ad3ff; }
     #sub-mp-inet .im-conn-connecting { background: rgba(255, 176, 46, .18); color: #ffc864; }
     #sub-mp-inet .im-conn-relay { background: rgba(255, 255, 255, .08); color: var(--muted); }
+    .vf-mp-badge { position: fixed; z-index: 445; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      padding: 3px 9px; border-radius: 10px; font: 600 11px/1.3 system-ui, sans-serif; letter-spacing: .02em;
+      background: rgba(11, 12, 16, .74); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); pointer-events: none;
+      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .vf-mp-badge.vf-mp-direct, .vf-mp-badge.vf-mp-wlan { color: #6ef09a; border-color: rgba(46, 224, 106, .35); }
+    .vf-mp-badge.vf-mp-connecting { color: #ffc864; border-color: rgba(255, 176, 46, .35); }
+    .vf-mp-badge.vf-mp-relay { color: #ffb899; border-color: rgba(255, 130, 80, .35); }
+    .vf-mp-badge.vf-mp-host { color: #6ad3ff; border-color: rgba(0, 163, 224, .35); }
     /* v1.8.155: Ladesymbol nach "Rennen fuer alle starten" (Knopf der Lobby und Startkachel auf FAHREN). */
     #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { content: ''; display: inline-block; width: .9em; height: .9em;
       margin-right: .45em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
@@ -2556,10 +2796,15 @@
     stand.id = 'im-stand'; stand.hidden = true;
     stand.setAttribute('data-i18n-skip', '');
     document.body.appendChild(stand);
+    const badge = document.createElement('div');
+    badge.id = 'vf-mp-badge'; badge.className = 'vf-mp-badge'; badge.hidden = true;
+    badge.setAttribute('data-i18n-skip', '');
+    document.body.appendChild(badge);
     const kn = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
     kn('im-neu', () => imErstellen());
     kn('im-bei', () => imBeitreten());
     kn('im-weg', () => imVerlassen());
+    kn('im-p2p-neu', () => imP2pNeuVerbinden(false));
     kn('im-start', () => imStartFuerAlle());
     kn('im-ende', () => imEndeFuerAlle());
     kn('im-liste-neu', () => imBrowserLaden());
@@ -2580,6 +2825,18 @@
       if (el) el.addEventListener('change', imPlanGeaendert);
     });
     document.addEventListener('visibilitychange', () => imBrowserTakt());
+    // v1.8.175: Wenn der Host den Tab/die App schliesst, Raum per keepalive-POST schliessen, damit er nicht im Browser haengt.
+    const hostWegBeimSchliessen = () => {
+      if (!im.an || !imIstHost() || !im.code || !im.pid || !im.tok) return;
+      const body = JSON.stringify({ art: 'raum', a: 'weg', code: im.code, pid: im.pid, tok: im.tok });
+      try {
+        fetch(imUrl(), { method: 'POST', body, keepalive: true, cache: 'no-store' }).catch(() => {});
+      } catch (e) {
+        try { if (navigator.sendBeacon) navigator.sendBeacon(imUrl(), body); } catch (x) { /* egal */ }
+      }
+    };
+    window.addEventListener('pagehide', hostWegBeimSchliessen);
+    window.addEventListener('beforeunload', hostWegBeimSchliessen);
     // Neu geladen oder kurz weg: mit der gemerkten Kennung weiter (hoechstens 15 min alt, nur mit Zustimmung).
     setTimeout(() => {
       try { if (navigator.webdriver) return; } catch (e) { /* egal */ }

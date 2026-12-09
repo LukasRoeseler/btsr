@@ -685,18 +685,21 @@
   }
 
   function mpPosBerichten() {
-    // v1.8.130: in der virtuellen Fahrt (oder echt, wenn auf derselben Strecke jemand virtuell faehrt) auch ohne
-    // Zuschauer, im Takt von mgSendeMs (97d-wlan-geister.js).
+    // v1.8.130/v1.8.175: in der virtuellen Fahrt (oder echt, wenn auf derselben Strecke jemand virtuell faehrt) auch ohne
+    // Zuschauer, im Takt von mgSendeMs (97d-wlan-geister.js). In-Flight-Sperre verhindert Request-Stau bei 50-ms-LAN-Takt.
     const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
     if (!mp.an || (mp.zuschauer <= 0 && !geist)) return;
-    if (geist ? Date.now() - mp.posAt < mgSendeMs() - 40
+    const takt = geist ? mgSendeMs() : MP_POS_RENNEN_MS;
+    if (mp.posSendet && Date.now() - (mp.posAt || 0) < 2000) return;
+    if (geist ? Date.now() - mp.posAt < Math.max(0, takt - 10)
       : (mpImRennen() && Date.now() - mp.posAt < MP_POS_RENNEN_MS - 40)) return;
     mp.posAt = Date.now();
+    mp.posSendet = true;
     fetch(mpUrl('/mp/report'), {
       method: 'POST', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: mp.id, pos: mpPositionen(), strecke: mpStreckenCode() }),
-    }).catch(() => { /* naechster Takt */ });
+    }).catch(() => { /* naechster Takt */ }).finally(() => { mp.posSendet = false; });
   }
 
   function mpPosTakt() {
@@ -823,7 +826,8 @@
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
     chSetzen('race-mode', plan.modus);
-    chSetzen('race-limit', plan.limit);   // nach dem Modus: der setzt die Laenge zurueck
+    // v1.8.175: Training ist immer ohne Limit (0), auch wenn ein alter Host einen Zahlenwert schickt.
+    chSetzen('race-limit', plan.modus === 'practice' ? 0 : plan.limit);   // nach dem Modus: der setzt die Laenge zurueck
     chSetzen('race-wx-start', plan.wx);
     chSetzen('race-wx-change', !!plan.wxChange);
     chSetzen('race-flying', !!plan.fliegend);
@@ -854,7 +858,7 @@
   // stimmten Wetter und Wind nicht mit dem angekuendigten Plan ueberein.
   function mpPlanBauen() {
     const w = Math.random() * 2 * Math.PI;
-    const plan = { modus: raceMode, limit: raceLimit, wx: raceWxStart, wxChange: raceWxChange,
+    const plan = { modus: raceMode, limit: raceMode === 'practice' ? 0 : raceLimit, wx: raceWxStart, wxChange: raceWxChange,
                    fliegend: raceFlying, pit: racePitRequired, tank: raceFuelStartL,
                    wetterPlan: wetterPlanBauen(), wind: { x: Math.cos(w), y: Math.sin(w) },
                    ampelVerzog: 1000 + Math.random() * 2000 };
