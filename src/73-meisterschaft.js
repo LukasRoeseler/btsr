@@ -197,7 +197,7 @@
     return p ? 'c:' + String(p.device.id) : 'c:spieler';
   }
   function meisterNurSpieler() { return meisterGlobalWert('teilnehmer') === 'spieler'; }
-  function meisterDarfMit(rolle) { return !meisterNurSpieler() || /^player/.test(rolle || ''); }
+  function meisterDarfMit(rolle) { return rolle !== 'online' && (!meisterNurSpieler() || /^player/.test(rolle || '')); }
   // Das Feld dieses Events, gemessen: Rueckgabe { reihe, info: {key: {name, farbe, rolle, beste}} }.
   function meisterFeldMessen(ev) {
     const quali = ev.format === 'qualifying';

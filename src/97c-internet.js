@@ -1086,7 +1086,7 @@
       if ((!hatServerProben && !p2pFrisch) || !meins.c || info.c !== meins.c) continue;
       const g = vorhanden || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
-      g.echt = s ? (s.pt === 'r') : (info.m === 'r');
+      g.echt = (s && s.pt) ? (s.pt === 'r') : (info.m === 'r');
       g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;

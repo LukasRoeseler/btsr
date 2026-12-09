@@ -3479,8 +3479,9 @@
   .gar-a-zeile.is-player .gk-rolle { background: var(--k-blau); color: var(--k-blau-text); }
   .gar-a-zeile.is-zwei .gk-rolle { background: #ffb02e; color: #1a1100; }
   .gar-a-zeile.is-ghost .gk-rolle { background: #6b5bd6; color: #fff; }
+  .gar-a-zeile.is-online .gk-rolle { background: #0284c7; color: #fff; }
   .gar-a-zeile.is-safety .gk-rolle { background: #f5c400; color: #1a1500; }
-  .gar-a-zeile.is-ghost .gk-rolle button, .gar-a-zeile.is-player .gk-rolle button { color: inherit; }
+  .gar-a-zeile.is-ghost .gk-rolle button, .gar-a-zeile.is-online .gk-rolle button, .gar-a-zeile.is-player .gk-rolle button { color: inherit; }
   /* v1.1.25: links nur das Etikett, eingestellt wird rechts in der ersten Zeile (gar-a-rolle). */
   .gar-a-zeile .gk-rolle.gk-rolle-nur { grid-template-columns: minmax(0, 1fr); padding: 6px 4px; }
   .gar-a-zeile .gk-rolle.gk-rolle-nur > b { grid-column: 1; }
@@ -3492,8 +3493,9 @@
   .gar-a-rolle.is-player .gk-rolle { background: var(--k-blau); color: var(--k-blau-text); }
   .gar-a-rolle.is-zwei .gk-rolle { background: #ffb02e; color: #1a1100; }
   .gar-a-rolle.is-ghost .gk-rolle { background: #6b5bd6; color: #fff; }
+  .gar-a-rolle.is-online .gk-rolle { background: #0284c7; color: #fff; }
   .gar-a-rolle.is-safety .gk-rolle { background: #f5c400; color: #1a1500; }
-  .gar-a-rolle.is-ghost .gk-rolle button, .gar-a-rolle.is-player .gk-rolle button { color: inherit; }
+  .gar-a-rolle.is-ghost .gk-rolle button, .gar-a-rolle.is-online .gk-rolle button, .gar-a-rolle.is-player .gk-rolle button { color: inherit; }
   .gar-a-aktion > button { width: 100%; text-align: left; }
   /* v1.5.86: die Knoepfe unter den Autos eng im Raster (zwei Spalten), nicht je eine Zeile mit Abstand. */
   .gar-a-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
@@ -5322,6 +5324,10 @@
     color: var(--muted); font-size: 13px; line-height: 1; border-radius: 50%; }
   .car-store-loeschen:hover { color: var(--bad); background: var(--panel-3); }
   .gar-row.is-ghost { border-color: #7a6bd0; }
+  .gar-row.is-online { border-color: #38bdf8; }
+  /* v1.8.166: Zeichen fuer ferne Online-Gegner in Rangliste und Ergebnis (97e-echt-online.js). */
+  .eo-badge { display: inline-flex; align-items: center; vertical-align: -2px; margin-left: 4px; color: #38bdf8; }
+  .eo-badge-mp { color: #34d399; }
   .gar-id { font-size: 11px; color: var(--muted); font-family: monospace; }
   /* Ein Segmentschalter statt drei einzelner Knoepfe: die drei Rollen schliessen sich
      gegenseitig aus, und drei getrennte Knoepfe sagen das nicht. Zusammengeschoben, mit
@@ -14621,6 +14627,10 @@
       <div class="opt-row"><div class="opt-label">Drivatare aus Online-Zeiten <span class="wip-tag">WIP</span>
           <small>An (Standard): Jede hochgeladene eigene Zeit und jede geladene fremde Spur wird ein Drivatar: die schnellste Runde mit den Zeiten je Bahnteil. In der Garage kann jeder NPC unter &bdquo;KI-Pers&ouml;nlichkeit&ldquo; einen Drivatar fahren.</small></div>
         <label class="tgl"><input type="checkbox" id="on-drivatar" data-preset-skip><span></span></label></div>
+      <!-- v1.8.166 BESTELLT: Online-Gegner als physisches Auto auf meiner Bahn und auf Karte/Rangliste/Info-Screen (97e-echt-online.js). -->
+      <div class="opt-row"><div class="opt-label">Online-Gegner als Auto zeigen <span class="wip-tag">WIP</span>
+          <small>An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle &bdquo;Online-Gegner&ldquo; in der Garage f&auml;hrt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen f&uuml;r dein Auto).</small></div>
+        <label class="tgl"><input type="checkbox" id="on-echt-online" checked data-preset-skip><span></span></label></div>
     </div>
     <div class="card subpage" id="sub-opt-stats">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
