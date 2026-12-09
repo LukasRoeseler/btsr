@@ -39205,7 +39205,12 @@
   function stImZurueck(m) {
     if (im.timer) { clearTimeout(im.timer); }
     if (im.posTimer) { clearInterval(im.posTimer); }
-    Object.assign(im, m.im, { timer: null, posTimer: null });
+    if (im.planTimer) { clearTimeout(im.planTimer); }
+    imP2pAufraeumen();
+    imP2p.hostPid = ''; imP2p.aktiv = true; imP2p.rtcCtor = null;
+    if (imBrowser.timer) { clearInterval(imBrowser.timer); imBrowser.timer = null; }
+    imBrowser.raeume = []; imBrowser.fehler = '';
+    Object.assign(im, m.im, { timer: null, posTimer: null, planTimer: null });
     Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
     if (im.an) imTaktPlanen(1000);
     imPosTakt();
@@ -39446,7 +39451,7 @@
       imVorbereiten(() => weiter++);
       if (fragen.length !== 1 || weiter) f.push('erste Frage ' + fragen.length + '/' + weiter);
       else {
-        if (fragen[0].text.indexOf(t('Die Mitspieler sehen deine IP-Adresse nicht; nur Google sieht sie, wie bei den Online-Zeiten.')) < 0) f.push('Text ohne IP-Satz');
+        if (fragen[0].text.indexOf(t('Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.')) < 0) f.push('Text ohne IP-Satz');
         if (!fragen[0].eingabe) f.push('ohne Namensfeld');
         kFrageWert = '';
         fragen[0].knoepfe[0][1]();                       // ohne Namen: nichts
@@ -40385,6 +40390,271 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { imStartLaedt(false); stIm155Zurueck(m2); stImZurueck(m); if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host: Kachel mit Raumcode, Symbol an Knopf und Kachel, ein Aufruf trotz drei Druecken, nach Fehler aus mit Meldung; Gast ohne Kachel' };
+  });
+
+  // ============================== Internet Multiplayer v1.8.162 (WebRTC-Stern, Server-Browser, Raumueberblick, Meisterschaft) ==============================
+  stAdd('Online v1.8.162: WebRTC-Signalisierung (imSigEncode/imSigDecode, Offer/Answer/ICE/Bye, Grenzen)', () => {
+    const f = [];
+    const off = imSigEncode('offer', 3, 'v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n');
+    const decOff = imSigDecode(JSON.stringify(off));
+    if (!off || !decOff || decOff.t !== 'offer' || decOff.gen !== 3 || decOff.sdp.indexOf('webrtc-datachannel') < 0) f.push('Offer kaputt');
+    const ans = imSigEncode('answer', 3, { sdp: 'v=0\r\ns=-\r\n' });
+    const decAns = imSigDecode(ans);
+    if (!ans || !decAns || decAns.t !== 'answer' || decAns.sdp !== 'v=0\r\ns=-\r\n') f.push('Answer kaputt');
+    const ice1 = imSigEncode('ice', 4, { candidate: 'candidate:1 1 udp 2122260223 192.0.2.1 54400 typ host', sdpMid: '0', sdpMLineIndex: 0 });
+    const decIce1 = imSigDecode(ice1);
+    if (!decIce1 || decIce1.t !== 'ice' || decIce1.cs.length !== 1 || decIce1.cs[0].sdpMLineIndex !== 0) f.push('ICE einzeln kaputt');
+    const iceBatch = imSigEncode('ice', 4, [{ candidate: 'candidate:a' }, { candidate: 'candidate:b' }]);
+    const decBatch = imSigDecode(iceBatch);
+    if (!decBatch || decBatch.cs.length !== 2) f.push('ICE-Paket kaputt');
+    const bye = imSigDecode(imSigEncode('bye', 7));
+    if (!bye || bye.t !== 'bye' || bye.gen !== 7) f.push('Bye kaputt');
+    if (imSigEncode('unbekannt', 1, 'x') !== null) f.push('unbekannter Typ durchgelassen');
+    if (imSigEncode('offer', 1, 'x'.repeat(3000)) !== null) f.push('zu langes SDP durchgelassen');
+    if (imSigDecode('{kaputt') !== null || imSigDecode({ t: 'offer', sdp: '' }) !== null) f.push('kaputte Eingabe nicht abgelehnt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Offer/Answer/ICE-Paket/Bye kodiert/dekodiert, Grenzen geprueft' };
+  });
+
+  stAdd('Online v1.8.162: Stern-Weiterleitung (Host leitet Gast A an Gast B weiter, nie zurueck an A, ueberspringt geschlossene)', () => {
+    const f = [];
+    const gesendet = [];
+    const peers = {
+      gastA: { pos: { readyState: 'open', bufferedAmount: 0 } },
+      gastB: { pos: { readyState: 'open', bufferedAmount: 0 } },
+      gastC: { pos: { readyState: 'closed', bufferedAmount: 0 } },
+      gastD: { pos: { readyState: 'open', bufferedAmount: 50000 } },
+    };
+    const sample = imSampleEncode({ t: 10000, v: 0.42, q: 1.5, rate: 0.05, lenk: 0.2, br: true, li: true, fl: false });
+    const n = imP2pRelaySample('gastA', sample, peers, (ch, payload, pid) => gesendet.push({ pid, payload }));
+    if (n !== 1) f.push('Anzahl weitergeleitet ' + n + ' statt 1');
+    if (gesendet.some((x) => x.pid === 'gastA')) f.push('Echo an Sender gastA');
+    if (gesendet.some((x) => x.pid === 'gastC' || x.pid === 'gastD')) f.push('geschlossenen/vollen Kanal beschickt');
+    if (!gesendet.length || gesendet[0].pid !== 'gastB') f.push('gastB nicht erreicht');
+    else {
+      const p = JSON.parse(gesendet[0].payload);
+      const d = imSampleDecode(p[1]);
+      if (p[0] !== 'gastA' || !d || !d.br || Math.abs(d.v - 0.42) > 0.001) f.push('Nutzlast beschaedigt');
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'A -> B weitergeleitet, kein Echo an A, zu/voll uebersprungen' };
+  });
+
+  stAdd('Online v1.8.162: Rueckfall nach Zeitgrenze, Status direkt/ueber Server und Hostwechsel', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      const pConn = { state: 'connecting', seit: 1000, pos: { readyState: 'connecting' } };
+      if (imP2pFallbackFaellig(pConn, 5000, 8000)) f.push('zu frueh Rueckfall bei 4 s');
+      if (!imP2pFallbackFaellig(pConn, 9000, 8000)) f.push('kein Rueckfall nach 8 s');
+      if (imP2pFallbackFaellig({ state: 'open', seit: 1000, pos: { readyState: 'open' } }, 20000, 8000)) f.push('offener Peer faellt zurueck');
+      if (imP2pFallbackFaellig({ state: 'fallback', seit: 1000 }, 20000, 8000)) f.push('doppelter Rueckfall');
+      // Status-Texte pro Spieler + Hostwechsel.
+      imP2p.aktiv = true; imP2p.rtcCtor = null;
+      const A = { pid: 'a', name: 'HostA', info: { m: 'v' }, alter: 0 };
+      const B = { pid: 'b', name: 'GastB', info: { m: 'v' }, alter: 0 };
+      const C = { pid: 'c', name: 'GastC', info: { m: 'v' }, alter: 0 };
+      const raum = stImRaum([A, B, C], { host: 'a' });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum, host: 'a' });
+      imP2p.hostPid = 'a';
+      imP2p.peers = { b: { pid: 'b', state: 'open', rtt: 22 }, c: { pid: 'c', state: 'fallback', rtt: null } };
+      const sb = imP2pPeerStatus('b', raum), sc = imP2pPeerStatus('c', raum), sa = imP2pPeerStatus('a', raum);
+      if (sb.code !== 'direct' || sb.text !== t('direkt')) f.push('Host sieht B nicht direkt: ' + JSON.stringify(sb));
+      if (sc.code !== 'relay' || sc.text !== t('über Server')) f.push('Host sieht C nicht ueber Server: ' + JSON.stringify(sc));
+      if (sa.code !== 'host' || sa.text.indexOf('1 ' + t('direkt')) < 0) f.push('Host-Anzeige: ' + JSON.stringify(sa));
+      // Hostwechsel: neuer Host b erhoeht Generation und raeumt alte Peers ab.
+      const genVor = imP2p.gen;
+      const raum2 = stImRaum([B, C], { host: 'b' });
+      im.pid = 'c'; im.raum = raum2;
+      imP2p.rtcCtor = function FakePC() { this.createDataChannel = () => ({ label: 'pos', close() {} }); this.createOffer = () => new Promise(() => {}); this.close = () => {}; };
+      imP2pSync(raum2);
+      if (imP2p.gen !== genVor + 1 || imP2p.hostPid !== 'b' || !imP2p.peers.b) f.push('Hostwechsel nicht neu verbunden: gen=' + imP2p.gen + ' host=' + imP2p.hostPid);
+      if (imP2p.peers.a) f.push('alter Host-Peer nicht abgeraeumt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '8 s Rueckfall, direkt/ueber Server je Spieler, Hostwechsel erneuert Peers' };
+  });
+
+  stAdd('Online v1.8.162: Server-Browser (Lobby, Rennfortschritt Runden/Zeit, Beendet, Alter, nur offen aktiv)', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      const T = 1700000000000;
+      const rLobby = { code: 'AB234', rname: 'Freitag', host: 'Anna', track: 'Törnerschleife 2.0', n: 2, max: 8, m: 'v', phase: 'lobby', modus: 'laps', limit: 10, lap: 0, startAt: 0, alterS: 25 };
+      const rLaps = { code: 'CD567', rname: '', host: 'Ben', track: 'Hockenheim', n: 4, max: 8, m: 'v', phase: 'rennen', modus: 'laps', limit: 10, lap: 2, startAt: T - 30000, alterS: 240 };
+      const rTime = { code: 'EF892', rname: 'Langstrecke', host: 'Cara', track: 'Zolder', n: 8, max: 8, m: 'r', phase: 'rennen', modus: 'endurance', limit: 5, lap: 1, startAt: T - 135000, alterS: 900 };
+      const rDone = { code: 'GH345', rname: '', host: 'Dan', track: 'Oval', n: 3, max: 8, m: 'r', phase: 'fertig', modus: 'laps', limit: 5, lap: 5, startAt: T - 400000, alterS: 4200 };
+      if (imBrowserStatusText(rLobby, T) !== t('Lobby')) f.push('Lobby: ' + imBrowserStatusText(rLobby, T));
+      const sLaps = imBrowserStatusText(rLaps, T);
+      if (sLaps.indexOf('3/10') < 0) f.push('Rundenfortschritt: ' + sLaps);
+      const sTime = imBrowserStatusText(rTime, T);
+      if (sTime.indexOf('2:45') < 0) f.push('Restzeit: ' + sTime);
+      if (imBrowserStatusText(rDone, T) !== t('Beendet')) f.push('Beendet: ' + imBrowserStatusText(rDone, T));
+      if (imBrowserAlterText(25) !== t('gerade eben') || imBrowserAlterText(240).indexOf('4') < 0 || imBrowserAlterText(4200).indexOf('1') < 0) f.push('Alter-Texte');
+      imBrowserZeichnen([rLobby, rLaps, rTime, rDone], T);
+      const tb = $('im-liste');
+      const zeilen = tb ? tb.querySelectorAll('tr') : [];
+      if (zeilen.length !== 4) f.push('Zeilen ' + zeilen.length);
+      const btns = tb ? [...tb.querySelectorAll('.im-join-btn')] : [];
+      if (btns.length !== 4 || btns[0].disabled || !btns[2].disabled) f.push('Beitreten-Knoepfe/Voll');
+      if (tb && tb.textContent.indexOf('Freitag (Anna)') < 0) f.push('Raumname fehlt');
+      // Im Raum oder auf anderem Reiter: Browser-Poller aus.
+      im.an = true;
+      imBrowserTakt();
+      if (imBrowser.timer) f.push('Poller laeuft im Raum');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lobby, Runde 3/10, Restzeit 2:45, Beendet, Voll gesperrt, Poller im Raum aus' };
+  });
+
+  stAdd('Online v1.8.162: Apps Script Raum (Signalisierung, Raumliste oeffentlich vs privat, Fortschritt, Abwaertskompatibilitaet)', async () => {
+    let txt = '';
+    try { const r = await fetch('tools/challenges-apps-script.gs', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) { txt = ''; }
+    const a = txt.indexOf('// ==== RAUM: INTERNET'), b = txt.indexOf('// ==== RAUM ENDE');
+    if (!txt || a < 0 || b < a) return { skip: true, mass: 'Skript nicht abrufbar' };
+    const f = [];
+    const block = txt.slice(a, b);
+    if (/SpreadsheetApp|getActiveSpreadsheet|appendRow/.test(block)) f.push('Block schreibt ins Sheet');
+    let T = 1.75e12;
+    const store = {};
+    const cache = { get: (k) => { const e = store[k]; return e && e.bis > T ? e.v : null; },
+                    put: (k, v, ttl) => { if (ttl > 21600) throw new Error('TTL'); store[k] = { v: String(v), bis: T + ttl * 1000 }; },
+                    remove: (k) => { delete store[k]; },
+                    getAll: (ks) => { const o = {}; ks.forEach((k) => { const v = cache.get(k); if (v !== null) o[k] = v; }); return o; } };
+    const raumPost = new Function('CacheService', 'LockService', 'Date', block + '\nreturn raumPost;')(
+      { getScriptCache: () => cache }, { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, { now: () => T });
+    const P = (d) => { T += 600; return raumPost(Object.assign({ art: 'raum' }, d)); };
+    // Oeffentlicher und privater Raum (und alte App ohne pub-Feld -> Standard oeffentlich).
+    const pub = P({ a: 'neu', k: 'k1', name: 'HostPub', rname: 'Abendrennen', pub: true, info: { m: 'v', sn: 'Hockenheim' }, plan: { modus: 'laps', limit: 8, x: JSON.stringify({ st: { m: 'v', f: 'hockenheim', n: 'Hockenheim' } }) } });
+    const priv = P({ a: 'neu', k: 'k2', name: 'HostPriv', pub: false, info: { m: 'r' }, plan: { modus: 'laps', limit: 5 } });
+    const alt = P({ a: 'neu', k: 'k3', name: 'AltApp', info: { m: 'r' }, plan: { modus: 'laps', limit: 3 } });
+    const liste1 = P({ a: 'liste', k: 'l1' });
+    if (!liste1.ok || !Array.isArray(liste1.raeume)) f.push('liste fehlgeschlagen');
+    else {
+      const codes = liste1.raeume.map((r) => r.code);
+      if (codes.indexOf(pub.code) < 0 || codes.indexOf(alt.code) < 0) f.push('oeffentlicher/alter Raum fehlt in liste');
+      if (codes.indexOf(priv.code) >= 0) f.push('privater Raum in liste sichtbar');
+      const ep = liste1.raeume.find((r) => r.code === pub.code);
+      if (!ep || ep.rname !== 'Abendrennen' || ep.track !== 'Hockenheim' || ep.phase !== 'lobby') f.push('Metadaten ' + JSON.stringify(ep));
+    }
+    // Gast tritt bei, Signalisierung Offer -> Host (per sig_poll), Answer -> Gast (per zug mit sig:1).
+    const gast = P({ a: 'bei', k: 'k4', code: pub.code, name: 'Gast1', info: { m: 'v' } });
+    const s1 = P({ a: 'sig_send', code: pub.code, pid: gast.pid, tok: gast.tok, to: pub.pid, msg: { t: 'offer', gen: 1, sdp: 'v=0\r\noffer' } });
+    if (!s1.ok) f.push('sig_send offer ' + s1.fehler);
+    const p1 = P({ a: 'sig_poll', code: pub.code, pid: pub.pid, tok: pub.tok });
+    if (!p1.ok || !p1.sig || p1.sig.length !== 1 || p1.sig[0].from !== gast.pid || p1.sig[0].msg.t !== 'offer') f.push('sig_poll ' + JSON.stringify(p1));
+    const p1Leer = P({ a: 'sig_poll', code: pub.code, pid: pub.pid, tok: pub.tok });
+    if (p1Leer.sig && p1Leer.sig.length) f.push('sig_poll nicht geleert');
+    const s2 = P({ a: 'sig_send', code: pub.code, pid: pub.pid, tok: pub.tok, to: gast.pid, msg: { t: 'answer', gen: 1, sdp: 'v=0\r\nanswer' } });
+    if (!s2.ok) f.push('sig_send answer ' + s2.fehler);
+    const zSig = P({ a: 'zug', code: pub.code, pid: gast.pid, tok: gast.tok, sig: 1 });
+    if (!zSig.ok || !zSig.sig || zSig.sig.length !== 1 || zSig.sig[0].msg.t !== 'answer') f.push('zug.sig ' + JSON.stringify(zSig.sig));
+    // Rennen starten -> Fortschritt im Server-Browser (Runde 3, danach fertig).
+    const st = P({ a: 'start', code: pub.code, pid: pub.pid, tok: pub.tok });
+    if (!st.ok) f.push('start');
+    T += 6000;
+    P({ a: 'zug', code: pub.code, pid: pub.pid, tok: pub.tok, s: { r: String(st.raum.nr), n: 3, z: 30000, f: 0, p: [[T, 0.2, 0]] } });
+    const liste2 = P({ a: 'liste', k: 'l2' });
+    const ep2 = (liste2.raeume || []).find((r) => r.code === pub.code);
+    if (!ep2 || ep2.phase !== 'rennen' || ep2.lap !== 3) f.push('Fortschritt in liste ' + JSON.stringify(ep2));
+    // Beide fertig + 6 s weiter -> phase 'fertig'.
+    P({ a: 'zug', code: pub.code, pid: gast.pid, tok: gast.tok, s: { r: String(st.raum.nr), n: 8, z: 80000, f: 1 } });
+    T += 6000;
+    P({ a: 'zug', code: pub.code, pid: pub.pid, tok: pub.tok, s: { r: String(st.raum.nr), n: 8, z: 79000, f: 1 } });
+    const liste3 = P({ a: 'liste', k: 'l3' });
+    const ep3 = (liste3.raeume || []).find((r) => r.code === pub.code);
+    if (!ep3 || ep3.phase !== 'fertig') f.push('fertig in liste ' + JSON.stringify(ep3));
+    if (Object.keys(store).some((k) => k.indexOf('im_') !== 0)) f.push('Schluessel ausserhalb im_');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'liste oeffentlich/privat, sig_send/sig_poll/zug.sig, Fortschritt + fertig, abwaertskompatibel' };
+  });
+
+  stAdd('Online v1.8.162: Zustimmungstext ehrlich zur IP-Adresse (technisch bei direkter Verbindung, nie angezeigt, Google wie Online-Zeiten)', () => {
+    const f = [];
+    const txt = imZustimmungText();
+    if (txt.indexOf('WebRTC') < 0) f.push('WebRTC nicht genannt');
+    if (txt.indexOf('IP-Adresse') < 0 || txt.indexOf('nie angezeigt') < 0) f.push('IP-Hinweis unvollstaendig');
+    if (txt.indexOf('Google') < 0) f.push('Google-Hinweis fehlt');
+    const erkl = $('im-erkl') ? $('im-erkl').textContent : '';
+    if (erkl.indexOf('IP-Adresse') < 0 || erkl.indexOf('nie angezeigt') < 0) f.push('Erklaerung ohne ehrlichen IP-Hinweis');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zustimmung und Erklaerung nennen WebRTC, technische IP (nie angezeigt) und Google' };
+  });
+
+  stAdd('Online v1.8.162: Raumueberblick (Strecke, Fahrzeugeinstellungen, Rennueberblick) und Internet-Kachel zuerst im Mehrspieler-Menue', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      // Menue-Reihenfolge: Internet Multiplayer ist die ERSTE Kachel.
+      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      if (kacheln.length !== 3) f.push('nicht 3 Kacheln');
+      else if (kacheln[0].dataset.sub !== 'mp-inet') f.push('erste Kachel ist ' + kacheln[0].dataset.sub + ' statt mp-inet');
+      // Raumueberblick pruefen.
+      const plan = {
+        modus: 'laps', limit: 12, wx: 'rain', wxChange: true, fliegend: true, pit: 2, tank: 50, autoGelb: 'alle', preset: 'propacejka',
+        x: JSON.stringify({ st: { m: 'v', f: 'indeq', g: 1, c: '', n: 'Törnerschleife 2.0' }, fz: { m: 'v', fg: 'schnell', zw: 1, sch: 1, spr: 1, rei: 1 } }),
+      };
+      const A = { pid: 'a', name: 'Host', info: { m: 'v', a: 'v5r' }, alter: 0 };
+      const raum = stImRaum([A], { host: 'a', plan, pub: true });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum, host: 'a' });
+      imZeichnen();
+      const sSt = $('im-ov-strecke') ? $('im-ov-strecke').textContent : '';
+      const sAu = $('im-ov-auto') ? $('im-ov-auto').textContent : '';
+      const sRe = $('im-ov-rennen') ? $('im-ov-rennen').textContent : '';
+      if (sSt.indexOf('Törnerschleife') < 0 || sSt.indexOf(t('Gegenrichtung')) < 0 || sSt.indexOf(t('Virtuell')) < 0) f.push('Strecke: ' + sSt);
+      if (sAu.indexOf('Pacejka') < 0 || sAu.indexOf(t('erzwungen')) < 0 || sAu.indexOf(t('Boxenstopps') + ': 2') < 0 || sAu.indexOf(t('Regen')) < 0 || sAu.indexOf(t('Auto-Gelb')) < 0) f.push('Auto: ' + sAu);
+      if (sRe.indexOf('12') < 0 || sRe.indexOf(t('Runden')) < 0 || sRe.indexOf(t('Fliegender Start')) < 0) f.push('Rennen: ' + sRe);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'mp-inet erste Kachel; Raumueberblick zeigt Strecke, Fahrzeugeinstellungen und Rennueberblick' };
+  });
+
+  stAdd('Online v1.8.162: Meisterschaft im Internet Multiplayer (Host startet, Gast uebernimmt Plan/Preset/Stand, Wertung mit Gaesten)', () => {
+    const f = [];
+    const m = stImMerken(), m2 = stIm155Merken();
+    const msVor = JSON.stringify(meister), mpVor = mp.an, postVor = imPost;
+    const presetVor = typeof window.__presetActive === 'function' ? window.__presetActive() : null;
+    try {
+      mp.an = false;
+      const A = { pid: 'a', name: 'HostM', info: { m: 'v', sk: 'frei:indeq', c: 'frei:indeq' }, alter: 0, s: { r: '1', n: 3, z: 45000, b: 14800, f: 1 } };
+      const B = { pid: 'b', name: 'GastM', info: { m: 'v', sk: 'frei:indeq', c: 'frei:indeq' }, alter: 0, s: { r: '1', n: 3, z: 42000, b: 13900, f: 1 } };
+      const raum = stImRaum([A, B], { host: 'a', nr: 1 });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', raum, host: 'a', rennen: { nr: 1, at: Date.now() + 10000, lokal: Date.now() + 10000, pt: 'v', gestartet: true } });
+      if (!meisterImHost()) f.push('meisterImHost false');
+      const andere = meisterMpAndere();
+      if (andere.length !== 1 || andere[0].id !== 'b' || !andere[0]._im) f.push('meisterMpAndere ' + JSON.stringify(andere));
+      if (meisterEigenKey() !== 'im:a') f.push('meisterEigenKey ' + meisterEigenKey());
+      // Meisterschafts-Event planen und in imPlanBauen pruefen.
+      meister.plan = meisterPlanVorgabe();
+      meister.plan.global.fahrgefuehl = 'pro';
+      meister.lauf = meisterLaufNeu();
+      meister.lauf.laeuft = { idx: 1, modus: 'laps', seit: Date.now() };
+      meister.lauf.ballast = { idx: 1, kg: { 'im:b': 30 } };
+      const plan = imPlanBauen();
+      const ausgepackt = imPlanAuspacken(plan);
+      if (plan.preset !== 'pro') f.push('Meisterschafts-Preset fehlt: ' + plan.preset);
+      if (!ausgepackt.meister || ausgepackt.meister.nr !== 2 || !ausgepackt.meister.ballast || ausgepackt.meister.ballast['im:b'] !== 30) f.push('plan.meister kaputt: ' + JSON.stringify(ausgepackt.meister));
+      // Wertung: GastM (42 s) vor HostM (45 s) + GastM schnellste Runde.
+      const ev = meister.plan.events[1];
+      const feld = meisterFeldMessen(ev);
+      if (feld.reihe.indexOf('im:b') < 0 || (feld.reihe.indexOf('im:a') >= 0 && feld.reihe.indexOf('im:b') > feld.reihe.indexOf('im:a'))) f.push('Feld-Reihenfolge ' + JSON.stringify(feld.reihe));
+      // Gast-Sicht: Gast uebernimmt Meisterschaftsstand und Ballast.
+      im.pid = 'b';
+      const raumGast = stImRaum([A, B], { host: 'a', plan });
+      imMeisterAusRaum(raumGast);
+      imMeisterZeichnen();
+      if (!im.meisterStand || im.meisterStand.nr !== 2) f.push('Gast ohne meisterStand');
+      if ($('im-meister').hidden || $('im-meister').textContent.indexOf(t('Meisterschaft')) < 0) f.push('Meisterschafts-Box versteckt');
+      if (meisterBallastKgVon(ausgepackt.meister.ballast, { device: { id: 'x' }, role: 'player' }) !== 30) f.push('Gast-Ballast fehlt');
+      // Host-Knopf im Raum nur fuer Host sichtbar.
+      im.pid = 'a'; im.raum = raum; imZeichnen();
+      if ($('im-meister-knopf').hidden) f.push('Host ohne Meisterschafts-Knopf');
+      im.pid = 'b'; imZeichnen();
+      if (!$('im-meister-knopf').hidden) f.push('Gast sieht Meisterschafts-Knopf');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      imPost = postVor; mp.an = mpVor;
+      meister = JSON.parse(msVor);
+      if (presetVor && typeof applyPreset === 'function') { try { applyPreset(presetVor); } catch (e) { /* egal */ } }
+      stIm155Zurueck(m2); stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Host erkennt Gaeste, Plan traegt Event/Preset/Ballast, Wertung zaehlt Gaeste, Gast zeigt Stand und uebernimmt Ballast' };
   });
 
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car

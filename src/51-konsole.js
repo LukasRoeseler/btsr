@@ -94,6 +94,7 @@
     // Nach dem Umschalten zeichnen, nicht davor: der neue Tab ist erst danach .active.
     setTimeout(() => {
       konsoleZeichnen();
+      if (typeof imBrowserTakt === 'function') imBrowserTakt();   // v1.8.162: Server-Browser nur pollen, wenn offen
       // Auf dem Fahren-Schirm ist die Auswahl von Anfang an sichtbar: AUTO ohne Auto und
       // RENNEN STARTEN mit Auto.
       if (neu === 'fahren') {
@@ -114,6 +115,7 @@
     if (mpg && platz && mpg.parentNode !== platz) platz.appendChild(mpg);
     setTimeout(() => {
       konsoleZeichnen();
+      if (typeof imBrowserTakt === 'function') imBrowserTakt();   // v1.8.162: Server-Browser nur pollen, wenn offen
       menuNavEnsureContext();
       if (menuNavGezeigt) menuNavRender();
     }, 0);
