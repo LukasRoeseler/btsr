@@ -19434,7 +19434,7 @@
       if (!document.body.classList.contains('fm-virtuell')) f.push('Klasse fm-virtuell fehlt');
       // v1.8.130: Erwartung auf Wunsch des Nutzers geaendert (BESTELLT: "Wifi Multiplayer: There is no multiplayer button
       // in the garage box in the DRIVE menu for virtual driving."): virtuell bleibt nur Verbinden versteckt, Mehrspieler
-      // ist sichtbar (WLAN mit durchsichtigen Autos und Internet Multiplayer gehen virtuell).
+      // ist sichtbar (WLAN mit den Autos der Mitspieler und Internet Multiplayer gehen virtuell).
       if (!$('fa-verbinden').hidden) f.push('virtuell: Verbinden sichtbar');
       if ($('fa-mp').hidden) f.push('virtuell: Mehrspieler versteckt');
       if ($('fa-auto-titel').textContent !== t('Virtuelles Auto')) f.push('Titel ' + $('fa-auto-titel').textContent);
@@ -39406,7 +39406,7 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
   });
   // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should also
-  // work - just in case this isn't on your list." WLAN-Mehrspieler: durchsichtige Autos (97d-wlan-geister.js).
+  // work - just in case this isn't on your list." WLAN-Mehrspieler: die Autos der anderen (seit v1.8.136 undurchsichtig mit Namensschild) (97d-wlan-geister.js).
   function stMgMerken() {
     return { mp: { an: mp.an, id: mp.id, offset: mp.offset, zuschauer: mp.zuschauer, posTimer: mp.posTimer, posTaktMs: mp.posTaktMs,
                    timer: mp.timer, pollMs: mp.pollMs, abrufAt: mp.abrufAt, posAt: mp.posAt, holt: mp.holt, name: mp.name,
@@ -39741,6 +39741,197 @@
       if (merkTab) showTab(merkTab);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell sichtbar und per Pad erreichbar, ' + wege + ' Wege bedienbar, echt unveraendert' };
+  });
+
+  // v1.8.136 BESTELLT: "When driving virtually, the other players appear as see-through cars that you can't collide with.
+  // They are not NPCs and don't count in your results. --> they should appear as solid cars with a transparent nametag above
+  // them." Gefaelschtes gl (Proxy): merkt Blending, Tiefe schreiben und Farbmaske, jede andere Methode ist leer.
+  function stSchildGl() {
+    const z = { blend: false, depth: true, farbe: true, tex: 0, draws: 0, rufe: [] };
+    const basis = {
+      z,
+      drawingBufferWidth: 960, drawingBufferHeight: 540,
+      BLEND: 'BLEND',
+      enable(k) { if (k === 'BLEND') z.blend = true; },
+      disable(k) { if (k === 'BLEND') z.blend = false; },
+      depthMask(b) { z.depth = !!b; },
+      colorMask(r, g, b, a) { z.farbe = !!(r && g && b && a); },
+      createTexture() { z.tex++; return { nr: z.tex }; },
+      drawArrays() { z.draws++; },
+      getShaderParameter() { return true; },
+      getProgramParameter() { return true; },
+      getAttribLocation() { return 0; },
+    };
+    return new Proxy(basis, { get(t, k) { if (k in t) return t[k]; return (...a) => { z.rufe.push(String(k)); return {}; }; } });
+  }
+  function stSchildAufraeumen(gl) {
+    [...imSchilder.keys()].forEach((k) => { if (imSchilder.get(k).gl === gl) imSchilder.delete(k); });
+    if (imSchildP && imSchildP.gl === gl) imSchildP = null;
+  }
+  // Ein stehender Mitspieler bei Runde v (konstante Proben ueber den ganzen Test).
+  function stSchildGeist(id, name, v, tS) {
+    const g = imGeistNeu(id);
+    g.name = name;
+    imGeistProbe(g, tS - 60000, v, 0, 1);
+    imGeistProbe(g, tS + 600000, v, 0, 1);
+    return g;
+  }
+  stAdd('Mehrspieler v1.8.136: Mitspieler-Autos undurchsichtig (ein Durchgang, Tiefe schreiben, kein Blending), Schatten wie NPCs, nie in VF.npcs, keine Kollision; eigener Geist unveraendert', () => {
+    const f = [], mass = [];
+    const m = stMgMerken();
+    const gl = stSchildGl();
+    const echtZ = vfModellZeichnen, echtS = vfModellSchatten;
+    const modellMerk = imModelle.v5r;
+    const malMerk = { w: VF.malW, h: VF.malH };
+    const autos = [], schatten = [];
+    try {
+      stMgKreis(0, 0);
+      VF.tprog = VF.tprog || {};
+      const M = { d: { hoehe: 1.2 }, meta: {} };
+      imModelle.v5r = { gl, M };
+      vfModellZeichnen = (g2, pv, b, MM, T, x, y, h, fe, lw, rd, rm, licht, bremst, fs, nick, auge, lack) => {
+        autos.push({ geistA: vfGeistA, tiefe: gl.z.depth, blend: gl.z.blend, farbe: gl.z.farbe, M: MM, licht, fs, lack, livree: MM.livreeFest });
+      };
+      vfModellSchatten = (g2, SP, MM, x, y, h) => { schatten.push({ M: MM, x, y }); };
+      const tS = imServerJetzt();
+      const g = stSchildGeist('x', 'Anna', 0.25, tS);
+      g.livree = 'drache'; g.lack = '#123456';
+      VF.malW = 960; VF.malH = 540;
+      const auge = [0, 30, 120], ziel = [0, 2, 0];
+      const pv = vfMal(vfPerspektive(54 * Math.PI / 180, 960 / 540, 0.5, 4000), vfBlick(auge, ziel, VF_OBEN));
+      imGeisterZeichnen(gl, pv, null, auge, { x: g }, tS, { zuletzt: 0 });
+      if (autos.length !== 1) f.push(autos.length + ' Durchgaenge statt 1');
+      const a = autos[0];
+      if (a) {
+        if (a.geistA !== 0) f.push('vfGeistA ' + a.geistA);
+        if (!a.tiefe) f.push('schreibt keine Tiefe');
+        if (a.blend) f.push('mit Blending');
+        if (!a.farbe) f.push('Farbmaske aus');
+        if (a.M !== M || a.livree !== 'drache' || a.lack !== '#123456') f.push('Modell/Lackierung/Lack');
+        if (!a.licht || a.fs !== VF_NPC_NEIGUNG) f.push('nicht wie ein NPC (Licht/Neigung)');
+        mass.push('Alpha 1 (vfGeistA ' + a.geistA + '), Tiefe ' + a.tiefe + ', Blending ' + a.blend);
+      }
+      if (M.livreeFest !== undefined) f.push('livreeFest bleibt haengen');
+      if (gl.z.blend || !gl.z.depth) f.push('Zustand danach: Blending ' + gl.z.blend + ', Tiefe ' + gl.z.depth);
+      if (gl.z.draws !== 1) f.push(gl.z.draws + ' Schilder statt 1');
+      const zs = imGeisterZeichnen.toString();
+      if (/vfGeistA|colorMask|IM_GEIST_ALPHA/.test(zs)) f.push('Durchsichtig-Weg noch da');
+      if (typeof IM_GEIST_ALPHA !== 'undefined') f.push('IM_GEIST_ALPHA noch da');
+      // Schattenkarte: beide Quellen, Haken in vfSchattenPass.
+      Object.assign(im, { an: true, rennen: { nr: 1 }, geister: { x: g } });
+      Object.assign(mp, { an: true, offset: 0 });
+      mg.geister = { y: stSchildGeist('y', 'Bert', 0.5, mgHostJetzt()) };
+      imGeisterSchatten(gl, {});
+      mgGeisterSchatten(gl, {});
+      if (schatten.length !== 2 || schatten.some((s) => s.M !== M)) f.push(schatten.length + ' Schatten statt 2');
+      const sp = vfSchattenPass.toString();
+      if (sp.indexOf('imGeisterSchatten(gl, SP)') < 0 || sp.indexOf('mgGeisterSchatten(gl, SP)') < 0) f.push('Haken in vfSchattenPass');
+      // Kein NPC, keine Kollision, keine Wertung.
+      const alle = [g, mg.geister.y];
+      if ((VF.npcs || []).some((x) => alle.indexOf(x) >= 0)) f.push('Mitspieler in VF.npcs');
+      if (alle.some((x) => x.kollision || x.npc)) f.push('Kollision an');
+      if (typeof vfVerkehr === 'function' && /geister|mgGeist|imGeist/.test(vfVerkehr.toString())) f.push('Verkehr kennt Mitspieler');
+      // Der eigene Bestzeit-Geist bleibt durchscheinend.
+      if (VF_GEIST_ALPHA !== 0.42 || vfGeistMalen.toString().indexOf('vfGeistA = VF_GEIST_ALPHA') < 0) f.push('eigener Geist veraendert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      vfModellZeichnen = echtZ; vfModellSchatten = echtS;
+      if (modellMerk) imModelle.v5r = modellMerk; else delete imModelle.v5r;
+      VF.malW = malMerk.w; VF.malH = malMerk.h;
+      stSchildAufraeumen(gl);
+      stMgZurueck(m);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') + '; 2 Schatten, nicht in VF.npcs' };
+  });
+
+  stAdd('Mehrspieler v1.8.136: Namensschild (eine Textur je Name, im naechsten Bild dieselbe, neu bei Umbenennung; Name aufgeraeumt, max 16, Internet und WLAN)', () => {
+    const f = [], mass = [];
+    const gl = stSchildGl();
+    const echtR = imSchildRastern;
+    const m = stMgMerken(), mi = stImMerken();
+    const malMerk = { w: VF.malW, h: VF.malH };
+    let raster = 0;
+    try {
+      imSchildRastern = (g2, n) => { raster++; return echtR(g2, n); };
+      const g = imGeistNeu('x'); g.name = 'Anna';
+      const e1 = imSchildTextur(gl, g), e2 = imSchildTextur(gl, g);
+      if (!e1 || e1 !== e2 || e1.tex !== e2.tex || raster !== 1 || gl.z.tex !== 1) f.push('nicht gemerkt (Raster ' + raster + ', Texturen ' + gl.z.tex + ')');
+      if (!(e1 && e1.asp > 1)) f.push('Seitenverhaeltnis ' + (e1 && e1.asp));
+      // Zwei Bilder ueber den ganzen Weg (imSchildMalen): keine neue Textur, kein neues Rastern.
+      stMgKreis(0, 0);
+      VF.malW = 960; VF.malH = 540;
+      g.o = { x: 0, y: 0, h: 0, s: 0 }; g.M = null;
+      const auge = [0, 20, 60];
+      const pv = vfMal(vfPerspektive(54 * Math.PI / 180, 960 / 540, 0.5, 4000), vfBlick(auge, [0, 5, 0], VF_OBEN));
+      imSchildMalen(gl, pv, auge, g); imSchildMalen(gl, pv, auge, g);
+      if (gl.z.draws !== 2 || raster !== 1 || gl.z.tex !== 1) f.push('je Bild neu (Schilder ' + gl.z.draws + ', Raster ' + raster + ')');
+      const g2 = imGeistNeu('y'); g2.name = 'Anna';
+      if (imSchildTextur(gl, g2) !== e1 || raster !== 1) f.push('gleicher Name nicht geteilt');
+      g.name = 'Bert';
+      const e3 = imSchildTextur(gl, g);
+      if (!e3 || e3 === e1 || e3.tex === e1.tex || raster !== 2 || e3.name !== 'Bert') f.push('Umbenennung ohne neue Textur');
+      if (imSchildTextur(gl, g) !== e3 || raster !== 2) f.push('nach Umbenennung nicht gemerkt');
+      g.name = '';
+      if (imSchildTextur(gl, g) !== null) f.push('leerer Name mit Schild');
+      // Obergrenze: alte Namen fallen raus (Textur geloescht).
+      for (let i = 0; i < IM_SCHILD.max + 3; i++) { g.name = 'N' + i; imSchildTextur(gl, g); }
+      const eigene = [...imSchilder.values()].filter((e) => e.gl === gl).length;
+      if (eigene > IM_SCHILD.max) f.push(eigene + ' Schilder gemerkt');
+      if (gl.z.rufe.indexOf('deleteTexture') < 0) f.push('alte Textur nicht geloescht');
+      mass.push('1 Rastern fuer 2 Bilder und 2 Fahrer gleichen Namens, neu bei Umbenennung, hoechstens ' + IM_SCHILD.max);
+      // Name aufraeumen.
+      const faelle = [['A\u0000B\u202eC\u200b', 'A BC'], ['  Lukas  R  ', 'Lukas R'], ['ABCDEFGHIJKLMNOPQRST', 'ABCDEFGHIJKLMNOP'], [null, ''], ['\ud83c\udfce'.repeat(20), '\ud83c\udfce'.repeat(16)], ['Zo\u00eb\n', 'Zo\u00eb']];
+      faelle.forEach(([ein, soll]) => { const ist = imSchildName(ein); if (ist !== soll) f.push('Name ' + JSON.stringify(ein) + ' -> ' + JSON.stringify(ist)); });
+      // Beide Quellen setzen den aufgeraeumten Namen.
+      const c = imStrecke().c, t0 = Date.now();
+      Object.assign(mp, { an: true, id: 'ich', offset: 0 });
+      mgZuruecksetzen();
+      mgAufnehmen({ fahrer: [{ id: 'b', name: 'Wlan\u0007Fahrer mit langem Namen', posAlter: 0.2, pos: [{ i: 1, f: 0.5, c: '#f00', k: 'X', g: 0, w: { m: 'v', c, a: 'v5r', p: [[t0 - 300, 0.2, 0]] } }] }] });
+      const nb = mg.geister.b && mg.geister.b.name;
+      if (nb !== 'Wlan Fahrer mit') f.push('WLAN-Name ' + JSON.stringify(nb));
+      Object.assign(im, { an: true, pid: 'a', rennen: { nr: 7 }, geister: {} });
+      const jetzt = imServerJetzt();
+      imGeisterAktualisieren({ spieler: [{ pid: 'b', name: '\u202eNet\tSpieler ueber sechzehn', info: { m: 'v', a: 'v5r', c }, s: { r: '7', pt: 'v', p: [[jetzt - 900, 0.2, 1]] } }] });
+      const ni = im.geister.b && im.geister.b.name;
+      if (ni !== 'Net Spieler uebe') f.push('Internet-Name ' + JSON.stringify(ni));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      imSchildRastern = echtR;
+      VF.malW = malMerk.w; VF.malH = malMerk.h;
+      stSchildAufraeumen(gl);
+      stMgZurueck(m);
+      stImZurueck(mi);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Mehrspieler v1.8.136: Namensschild nur nah genug und vor der Kamera, Groesse begrenzt, ueber dem Auto', () => {
+    const f = [], mass = [];
+    try {
+      const L = VF_AUTO.L, dpr = 2, W = 960, H = 540;
+      const auge = [0, 10, 0];
+      const pv = vfMal(vfPerspektive(54 * Math.PI / 180, W / H, 0.5, 4000), vfBlick(auge, [0, 10, -100], VF_OBEN));
+      const lage = (x, y, z) => Object.assign({}, imSchildLage(pv, x, y, z, IM_SCHILD.weltH * VF_AUTO.H, W, H, dpr, Math.hypot(x - auge[0], y - auge[1], z - auge[2]), {}));
+      const vorn = lage(0, 10, -5 * L);
+      if (!vorn.an || Math.abs(vorn.x) > 0.01 || Math.abs(vorn.y) > 0.01 || !(vorn.alf > 0.5)) f.push('vorn ' + JSON.stringify(vorn));
+      const px = (o) => o.h * H;
+      if (vorn.an && (px(vorn) < IM_SCHILD.minPx * dpr - 0.01 || px(vorn) > IM_SCHILD.maxPx * dpr + 0.01)) f.push('Groesse ' + px(vorn));
+      if (lage(0, 10, 5 * L).an) f.push('hinter der Kamera sichtbar');
+      if (lage(0, 10, -(IM_SCHILD.ausL + 1) * L).an) f.push('sehr weit sichtbar');
+      const mitte = lage(0, 10, -((IM_SCHILD.fernL + IM_SCHILD.ausL) / 2) * L);
+      if (!mitte.an || !(mitte.alf < vorn.alf * 0.75)) f.push('kein Ausblenden ' + JSON.stringify(mitte));
+      const nah = lage(0, 10, -0.5 * L), weit = lage(0, 10, -IM_SCHILD.fernL * L);
+      if (!nah.an || Math.abs(px(nah) - IM_SCHILD.maxPx * dpr) > 0.01) f.push('nah nicht auf max ' + (nah.an && px(nah)));
+      if (!weit.an || Math.abs(px(weit) - IM_SCHILD.minPx * dpr) > 0.01) f.push('weit nicht auf min ' + (weit.an && px(weit)));
+      if (lage(400, 10, -5 * L).an) f.push('weit neben dem Bild sichtbar');
+      mass.push('vorn ' + px(vorn).toFixed(1) + ' px (dpr 2), nah ' + px(nah).toFixed(1) + ', weit ' + px(weit).toFixed(1) + ', Mitte alpha ' + (mitte.alf || 0).toFixed(2));
+      // Unterkante am Ankerpunkt ueber dem Dach; nicht in den Spiegeln.
+      const ms = imSchildMalen.toString();
+      if (ms.indexOf('IM_SCHILD.ueberDach') < 0 || ms.indexOf('L.y + hy') < 0) f.push('Anker');
+      if (/imGeister|mgGeister/.test(vfSpiegelMalen.toString())) f.push('Mitspieler im Spiegel');
+      if (vfAnsichtMalen.toString().indexOf('VF.malW = w') < 0) f.push('Bildausschnitt fehlt (geteiltes Bild)');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
   // v1.8.126 BESTELLT (ManyLaps): "Add to ManyLaps a study in the selection where I reply to the big five by driving with a car
   // through gates 1-5". Die Studie haengt sich mit drei Haken an die virtuelle Fahrt (opts.frei, VF.studieMalen, VF.bildHook);

@@ -5865,6 +5865,9 @@
         vfModellSchatten(gl, SP, npc.modell, npc.x, npc.y, npc.h, npc.feder, npc.lenkWinkel, npc.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
       }
     }
+    // v1.8.136: die Mitspieler (Internet und WLAN) sind jetzt undurchsichtig und werfen Schatten wie die NPCs.
+    if (typeof imGeisterSchatten === 'function') imGeisterSchatten(gl, SP);
+    if (typeof mgGeisterSchatten === 'function') mgGeisterSchatten(gl, SP);
     gl.disableVertexAttribArray(SP.ap);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);   // Fotolook (60l): zurueck in den Szenenpuffer
   }
@@ -8361,7 +8364,8 @@
     // v1.5.84: der Geist als durchscheinende Kopie des gewaehlten Autos, nach allen undurchsichtigen Autos.
     if (geistModell) vfGeistMalen(gl, pv, blick, auge);
     // v1.8.105 BESTELLT: "For virtual racing, each player should be able to see the other but without collisions."
-    // Internet Multiplayer (97c-internet.js): die anderen als durchscheinende Geister, nicht in VF.npcs (keine Kollision).
+    // Internet Multiplayer (97c-internet.js): die anderen, nicht in VF.npcs (keine Kollision). v1.8.136 BESTELLT: "they should
+    // appear as solid cars with a transparent nametag above them" - undurchsichtig mit Namensschild (imGeisterZeichnen).
     if (typeof imGeisterMalen === 'function') imGeisterMalen(gl, pv, blick, auge);
     // v1.8.130 BESTELLT: "Multiplayer for virtual driving (where you see each other's cars with the correct livery) should
     // also work". Dasselbe fuer den WLAN-Mehrspieler (97d-wlan-geister.js), ebenfalls nicht in VF.npcs.
@@ -8486,6 +8490,7 @@
       });
       if (schere) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, w, h); }
     }
+    VF.malW = w; VF.malH = h;   // v1.8.136: Bildausschnitt fuer die Namensschilder (imSchildMalen), auch im geteilten Bild
     vfSzeneMalen(gl, pv, blick, k.auge);
     if (foto) { vfPassZeit('regen', () => { try { vfRegenMalen(gl, pv, k.auge, VF.dtBild || 0.016); } catch (e) { VF.regen = null; } }); return; }   // Fotolook: Rest in vfMalen
     // v1.5 (Quality): Bloom auf das fertige Bild, vor dem Regen. Scheitert er einmal, bleibt er fuer die Fahrt aus.

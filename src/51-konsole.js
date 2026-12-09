@@ -947,8 +947,8 @@
     });
     if ($('fa-verbinden')) $('fa-verbinden').hidden = vfM;
     // v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
-    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit durchsichtigen
-    // Autos, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
+    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit den Autos der
+    // Mitspieler, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
     if ($('fa-mp')) $('fa-mp').hidden = false;
     $('fa-auto-titel').textContent = vfM ? t('Virtuelles Auto') : autos.length ? autos.length + ' ' + t('verbunden') : t('Autos verbinden');
     // BESTELLT v0.8.126: mehrere verbundene Autos mit Fotos gemeinsam zeigen (die Garage auf dem

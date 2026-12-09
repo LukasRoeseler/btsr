@@ -659,7 +659,7 @@
   function mpPositionen() {
     let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
       .filter((m) => m && m.index !== null && m.index !== undefined);
-    // v1.8.130: die eigene Probe fuer die durchsichtigen Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
+    // v1.8.130: die eigene Probe fuer die Mitspieler-Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
     // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
     // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.
     if (typeof mgPunktMitProbe === 'function') marken = mgPunktMitProbe(marken);
@@ -698,7 +698,7 @@
   }
 
   function mpPosTakt() {
-    // v1.8.130: mit eigener Probe fuer die durchsichtigen Autos eigener Takt (virtuell 250 ms, echt 500 ms); ohne sie
+    // v1.8.130: mit eigener Probe fuer die Mitspieler-Autos eigener Takt (virtuell 250 ms, echt 500 ms); ohne sie
     // wie bisher nur mit Zuschauer und MP_POS_MS.
     const geist = typeof mgSendenSoll === 'function' && mgSendenSoll();
     const soll = mp.an && (mp.zuschauer > 0 || geist);
@@ -1067,7 +1067,7 @@
       mpSay(t('kein Kontakt zum Host') + ': ' + e.message, true);
     } finally { mp.holt = false; }
   }
-  // v1.8.130: den Abruftakt anpassen (schnell nur mit durchsichtigen Autos, sonst MP_POLL_MS). Legt nie selbst einen
+  // v1.8.130: den Abruftakt anpassen (schnell nur mit Mitspieler-Autos, sonst MP_POLL_MS). Legt nie selbst einen
   // Takt an, nur mpJoin; so bleibt nach einem Selbsttest mit mp.an kein Zeitgeber zurueck.
   function mpPollTakt() {
     if (!mp.an || mp.timer === null) return;
@@ -1213,7 +1213,7 @@
     }
     // Stuetzpunkte je Auto: Ort (Kachel + Anteil) zu dem Zeitpunkt, an dem er gemeldet wurde.
     const gesehen = new Set();
-    // v1.8.130: ein Punkt mit Probe (w, durchsichtige Autos, 97d-wlan-geister.js) von einer ANDEREN Strecke als der
+    // v1.8.130: ein Punkt mit Probe (w, Mitspieler-Autos, 97d-wlan-geister.js) von einer ANDEREN Strecke als der
     // gezeigten bleibt weg (virtuelle Fahrt auf einer anderen Strecke: Teil und Anteil passen nicht auf diese Karte).
     const gezeigt = String(code).slice(0, 160);
     (d.fahrer || []).forEach((f) => {

@@ -20,8 +20,8 @@
   // ueber das Internet dauert ein Aufruf 0,5 bis 2 s) in die eigene Uhr um und laesst seine eigene Ampel laufen.
   // Im Rennen jede Sekunde ein Aufruf (eigener Stand rein, Raum raus), in der Lobby alle 3 s.
   // Gelb: das Feld `gelb` wie im WLAN (autoGelbMpFeld), dazu Gelb von Hand; auf echten Bahnen folgt die eigene Bahn ueber
-  // denselben Weg wie im WLAN (autoGelb.fremd, 74b-autogelb.js). Virtuell: Geisterautos ohne Kollision (imGeisterMalen,
-  // aus vfModellMalen in 60d gerufen), nicht in VF.npcs, also kein NPC, keine Physik, keine Wertung.
+  // denselben Weg wie im WLAN (autoGelb.fremd, 74b-autogelb.js). Virtuell: die Autos der anderen mit Namensschild, ohne Kollision (v1.8.136; imGeisterMalen,
+  // aus vfSzeneMalen in 60d gerufen), nicht in VF.npcs, also kein NPC, keine Physik, keine Wertung.
   const IM_RAUM_STORE = 'omegasim-im-raum';
   const IM_JA_STORE = 'omegasim-im-zustimmung';
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -29,7 +29,6 @@
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
   const IM_PROBE_MS = 333;           // Positionsprobe im Rennen (bis zu 3 gehen je Aufruf mit)
-  const IM_GEIST_ALPHA = 0.5;
   const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Anzeige (Bildtakt)
   const im = { an: false, code: '', pid: '', tok: '', name: '', raum: null, timer: null, laeuft: false, fehler: 0,
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
@@ -582,7 +581,7 @@
       const g = im.geister[p.pid] || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
       g.echt = s.pt === 'r';
-      g.name = p.name;
+      g.name = imSchildName(p.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, info);
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       let neu = false;
@@ -621,35 +620,212 @@
   }
   // v1.8.130: der gemeinsame Teil fuer beide Quellen (Internet: im.geister mit Server-Uhr; WLAN: mg.geister mit Host-Uhr,
   // 97d-wlan-geister.js). uhr merkt je Quelle das letzte Bild (Bildschritt fuer Verzug und Glaetten).
-  function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr) {
+  // v1.8.136 BESTELLT: "When driving virtually, the other players appear as see-through cars that you can't collide with.
+  // They are not NPCs and don't count in your results. --> they should appear as solid cars with a transparent nametag above
+  // them." Die Mitspieler sind jetzt UNDURCHSICHTIG wie ein NPC (ein Durchgang, Tiefe schreiben, Licht, Bodenschatten bzw.
+  // Schattenkarte ueber imGeisterSchatten), weiter ohne Kollision, nicht in VF.npcs, keine Physik, keine Wertung. Darueber
+  // ein Namensschild (imSchildMalen). vfGeistA bleibt fuer den eigenen Bestzeit-Geist (vfGeistMalen) unveraendert.
+  // Ein Bildschritt aller Geister einer Quelle: Anzeige nachfuehren, Lage (g.o), Modell (g.M), Raddrehung. Wird aus der
+  // Schattenkarte UND aus dem Zeichnen gerufen; der zweite Aufruf im selben Bild hat dt fast 0 (gleiche Lage).
+  function imGeisterLagen(gl, geister, tS, uhr) {
     const pids = Object.keys(geister || {});
-    if (!pids.length) return;
+    if (!pids.length) return pids;
     const jetzt = performance.now(), dt = uhr.zuletzt ? (jetzt - uhr.zuletzt) / 1000 : 0;
     uhr.zuletzt = jetzt;
     for (const pid of pids) {
       const g = geister[pid];
       const anz = imGeistSchritt(g, tS, dt);
       const o = imGeistLage(g, anz);
+      g.o = o;
+      g.M = o ? imModell(gl, g.auto) : null;
       if (!o) continue;
-      const M = imModell(gl, g.auto);
-      if (!M) continue;
       g.raddreh = ((g.raddreh || 0) + Math.abs(o.s - (g.sAlt === undefined ? o.s : g.sAlt)) / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
       g.sAlt = o.s;
-      M.livreeFest = g.livree;
-      const malen = () => vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
-        false, false, 1, 0, auge, g.lack || undefined);
-      vfGeistA = IM_GEIST_ALPHA;
-      try {
-        // Wie der eigene Geist (vfGeistMalen): erst nur Tiefe, dann Farbe mit Tiefe <= gleich. In Performance ein Durchgang.
-        if (VF.grafik) { gl.colorMask(false, false, false, false); malen(); gl.colorMask(true, true, true, true); }
-        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.depthMask(false); gl.depthFunc(gl.LEQUAL);
-        malen();
-      } finally {
-        vfGeistA = 0; delete M.livreeFest;
-        gl.colorMask(true, true, true, true); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
-      }
     }
+    return pids;
+  }
+  function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr) {
+    const pids = imGeisterLagen(gl, geister, tS, uhr);
+    if (!pids.length) return;
+    for (const pid of pids) {
+      const g = geister[pid], o = g.o, M = g.M;
+      if (!o || !M) continue;
+      M.livreeFest = g.livree;
+      try {
+        // Wie ein NPC: Licht an (Nacht), keine Bremsleuchte (unbekannt), Neigung wie die NPCs.
+        vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, g.raddreh, VF.radModell,
+          true, false, VF_NPC_NEIGUNG, 0, auge, g.lack || undefined);
+      } finally { delete M.livreeFest; }
+    }
+    // Schilder nach allen Autos (durchscheinend, schreiben keine Tiefe).
+    for (const pid of pids) imSchildMalen(gl, pv, auge, geister[pid]);
+  }
+  // Schattenkarte (aus vfSchattenPass, 60d-virtuell.js): die Mitspieler werfen Schatten wie die NPCs.
+  function imGeisterSchattenQuelle(gl, SP, geister, tS, uhr) {
+    const pids = imGeisterLagen(gl, geister, tS, uhr);
+    for (const pid of pids) {
+      const g = geister[pid];
+      if (!g.o || !g.M) continue;
+      vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
+    }
+  }
+  function imGeisterSchatten(gl, SP) {
+    if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
+    imGeisterSchattenQuelle(gl, SP, im.geister, imServerJetzt(), imMalUhr);
+  }
+
+  // ---- Namensschild ueber jedem Mitspieler (v1.8.136) ---------------------------------------------------------------
+  // Weisser Name auf dunkler, abgerundeter, durchscheinender Platte, immer zur Kamera gedreht (Rechteck im Bildraum um den
+  // projizierten Punkt ueber dem Dach), Groesse mit der Entfernung, aber auf IM_SCHILD.minPx..maxPx (CSS-Pixel) begrenzt;
+  // weit weg ausgeblendet (ab fernL Wagenlaengen weich, ab ausL weg), hinter der Kamera nie. Tiefe des Ankerpunkts, also
+  // von Gebaeuden davor verdeckt. Leicht fuers Handy: je Name EINE kleine Canvas-Textur, gemerkt (imSchilder), nur bei
+  // einem neuen Namen neu gerastert; je Bild keine Canvas-Arbeit und keine neuen Objekte (feste Puffer imSchildOrt).
+  // Nicht in den Rueckspiegeln (vfSpiegelMalen zeichnet die Mitspieler gar nicht).
+  const IM_SCHILD = { minPx: 13, maxPx: 28, weltH: 0.7, ueberDach: 0.45, fernL: 28, ausL: 40, alpha: 0.92, platteH: 48, schrift: 26, max: 12 };
+  // Name fuer das Schild und die Anzeige: ohne Steuer- und Richtungszeichen, hoechstens 16 Zeichen (Codepunkte).
+  function imSchildName(n) {
+    const s = String(n === undefined || n === null ? '' : n).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+      .replace(/[\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    return Array.from(s).slice(0, 16).join('').trim();
+  }
+  // Wo das Schild steht (rein, fuer den Selbsttest): pv = Projektion mal Blick, (ax, ay, az) Ankerpunkt ueber dem Dach,
+  // weltH Hoehe des Schilds in Welteinheiten, W/H Bildausschnitt in Pixeln, dpr Pixel je CSS-Pixel, entf Abstand Auge-Anker.
+  // Fuellt out = { an, x, y, z, h (NDC, halbe Hoehe), alf } und gibt es zurueck.
+  const imSchildOrt = { an: false, x: 0, y: 0, z: 0, h: 0, alf: 0 };
+  function imSchildLage(pv, ax, ay, az, weltH, W, H, dpr, entf, out) {
+    out = out || imSchildOrt;
+    out.an = false;
+    const L = VF_AUTO.L;
+    if (!(entf < IM_SCHILD.ausL * L) || !(W > 0) || !(H > 0)) return out;
+    const cw = pv[3] * ax + pv[7] * ay + pv[11] * az + pv[15];
+    if (!(cw > 0.05)) return out;   // hinter der Kamera (oder darin)
+    const cx = pv[0] * ax + pv[4] * ay + pv[8] * az + pv[12];
+    const cy = pv[1] * ax + pv[5] * ay + pv[9] * az + pv[13];
+    const cz = pv[2] * ax + pv[6] * ay + pv[10] * az + pv[14];
+    const ay2 = ay + weltH;
+    const cw2 = pv[3] * ax + pv[7] * ay2 + pv[11] * az + pv[15];
+    const cy2 = pv[1] * ax + pv[5] * ay2 + pv[9] * az + pv[13];
+    const x = cx / cw, y = cy / cw, z = cz / cw;
+    if (z > 1 || z < -1 || Math.abs(x) > 1.3 || Math.abs(y) > 1.3) return out;
+    let px = cw2 > 0.05 ? Math.abs(cy2 / cw2 - y) * H / 2 : IM_SCHILD.maxPx * dpr;
+    px = Math.max(IM_SCHILD.minPx * dpr, Math.min(IM_SCHILD.maxPx * dpr, px));
+    out.an = true; out.x = x; out.y = y; out.z = z;
+    out.h = px / H;                          // halbe Hoehe in NDC (Hoehe px = 2 * h * H / 2)
+    const fern = IM_SCHILD.fernL * L, aus = IM_SCHILD.ausL * L;
+    out.alf = IM_SCHILD.alpha * Math.max(0, Math.min(1, (aus - entf) / (aus - fern)));
+    if (out.alf <= 0.01) out.an = false;
+    return out;
+  }
+  // Textur je Name (gemerkt; hoechstens IM_SCHILD.max, die am laengsten unbenutzte faellt raus). Gibt den Eintrag
+  // { name, gl, tex, asp } zurueck oder null (kein Name). g.schild zeigt auf den zuletzt benutzten Eintrag.
+  const imSchilder = new Map();
+  let imSchildCanvas = null, imSchildUhr = 0;
+  function imSchildTextur(gl, g) {
+    const name = g.name || '';
+    if (!name) return null;
+    let e = g.schild;
+    if (!e || e.name !== name || e.gl !== gl || !imSchilder.has(name) || imSchilder.get(name) !== e) {
+      e = imSchilder.get(name);
+      if (e && e.gl !== gl) { imSchilder.delete(name); e = null; }
+      if (!e) {
+        e = imSchildRastern(gl, name);
+        imSchilder.set(name, e);
+        while (imSchilder.size > IM_SCHILD.max) {
+          let altK = null, altT = Infinity;
+          imSchilder.forEach((v, k) => { if (v !== e && v.t < altT) { altT = v.t; altK = k; } });
+          if (altK === null) break;
+          const weg = imSchilder.get(altK);
+          imSchilder.delete(altK);
+          try { if (weg.gl && weg.tex) weg.gl.deleteTexture(weg.tex); } catch (x) { /* Kontext weg */ }
+        }
+      }
+      g.schild = e;
+    }
+    e.t = ++imSchildUhr;
+    return e;
+  }
+  function imSchildRastern(gl, name) {
+    const c = imSchildCanvas || (imSchildCanvas = document.createElement('canvas'));
+    const H = IM_SCHILD.platteH, fs = IM_SCHILD.schrift;
+    const font = '600 ' + fs + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    let ctx = c.getContext('2d');
+    ctx.font = font;
+    const tw = Math.ceil(ctx.measureText(name).width);
+    const W = Math.min(512, Math.max(H, tw + Math.round(H * 0.7)));
+    c.width = W; c.height = H;               // setzt den Zustand zurueck
+    ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const r = H * 0.3, i = 2;
+    ctx.beginPath();
+    ctx.moveTo(i + r, i); ctx.lineTo(W - i - r, i); ctx.quadraticCurveTo(W - i, i, W - i, i + r);
+    ctx.lineTo(W - i, H - i - r); ctx.quadraticCurveTo(W - i, H - i, W - i - r, H - i);
+    ctx.lineTo(i + r, H - i); ctx.quadraticCurveTo(i, H - i, i, H - i - r);
+    ctx.lineTo(i, i + r); ctx.quadraticCurveTo(i, i, i + r, i); ctx.closePath();
+    ctx.fillStyle = 'rgba(12, 14, 20, 0.62)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(name, W / 2, H / 2 + 1, W - H * 0.5);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return { name, gl, tex, asp: W / H, t: 0 };
+  }
+  // Kleines eigenes Programm: ein Rechteck im Bildraum (Mitte, halbe Breite/Hoehe in NDC) auf fester Tiefe.
+  let imSchildP = null;
+  function imSchildProgramm(gl) {
+    if (imSchildP && imSchildP.gl === gl && !imSchildP.kaputt) return imSchildP;
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec2 a; uniform vec4 r; uniform float z; varying vec2 uv;'
+      + 'void main(){ uv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5); gl_Position = vec4(r.xy + a * r.zw, z, 1.0); }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; varying vec2 uv; uniform sampler2D tx; uniform float alf;'
+      + 'void main(){ vec4 c = texture2D(tx, uv); gl_FragColor = vec4(c.rgb, c.a * alf); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    imSchildP = { gl, p, b, a: gl.getAttribLocation(p, 'a'), r: gl.getUniformLocation(p, 'r'), z: gl.getUniformLocation(p, 'z'),
+      tx: gl.getUniformLocation(p, 'tx'), alf: gl.getUniformLocation(p, 'alf') };
+    return imSchildP;
+  }
+  function imSchildMalen(gl, pv, auge, g) {
+    if (!g || !g.o || !g.name || !auge || (imSchildP && imSchildP.gl === gl && imSchildP.kaputt)) return;
+    const o = g.o, s = VF_EINHEITEN_JE_M;
+    const dach = g.M && g.M.d && g.M.d.hoehe > 0 ? g.M.d.hoehe * s : VF_AUTO.H;
+    const boden = VF.hoehe ? vfHz(o.x, o.y, o.h).z : 0;
+    const ay = boden + dach + IM_SCHILD.ueberDach * VF_AUTO.H;
+    const entf = Math.hypot(auge[0] - o.x, auge[1] - ay, auge[2] - o.y);
+    const W = VF.malW || gl.drawingBufferWidth, H = VF.malH || gl.drawingBufferHeight;
+    const dpr = VF.cv && VF.cv.clientWidth ? VF.cv.width / VF.cv.clientWidth : 1;
+    const L = imSchildLage(pv, o.x, ay, o.y, IM_SCHILD.weltH * VF_AUTO.H, W, H, dpr, entf, imSchildOrt);
+    if (!L.an) return;
+    let P, e;
+    try { P = imSchildProgramm(gl); e = imSchildTextur(gl, g); }
+    catch (x) { imSchildP = { gl, kaputt: true }; return; }   // ohne Schilder weiterfahren (je Kontext)
+    if (!e) return;
+    const hy = L.h, hx = hy * e.asp * H / W;
+    gl.useProgram(P.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, P.b);
+    gl.enableVertexAttribArray(P.a);
+    gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, e.tex);
+    gl.uniform1i(P.tx, 0);
+    gl.uniform4f(P.r, L.x, L.y + hy, hx, hy);   // Unterkante am Ankerpunkt
+    gl.uniform1f(P.z, L.z);
+    gl.uniform1f(P.alf, L.alf);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    try { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    finally { gl.depthMask(true); gl.disable(gl.BLEND); gl.disableVertexAttribArray(P.a); }
   }
 
   // ---- Rennen-Taste im Raum ---------------------------------------------------------------------------------------

@@ -1,10 +1,11 @@
-  // ============================== WLAN-MEHRSPIELER: DURCHSICHTIGE AUTOS IN DER VIRTUELLEN FAHRT (v1.8.130, WIP) =========
+  // ============================== WLAN-MEHRSPIELER: DIE AUTOS DER ANDEREN IN DER VIRTUELLEN FAHRT (v1.8.130, WIP) =========
+  // v1.8.136: undurchsichtig wie ein NPC und mit Namensschild (imGeisterZeichnen, imSchildMalen in 97c-internet.js).
   //
   // BESTELLT (2026-12-08): "Multiplayer for virtual driving (where you see each other's cars with the correct livery)
   // should also work - just in case this isn't on your list."
   //
   // Wie im Internet Multiplayer (97c-internet.js): wer virtuell faehrt, sieht die anderen auf GENAU derselben Strecke
-  // (Streckencode) als durchsichtige Autos mit ihrem Modell, Lack und ihrer Lackierung; ohne Kollision, nicht in VF.npcs,
+  // (Streckencode) als Autos mit ihrem Modell, Lack und ihrer Lackierung; ohne Kollision, nicht in VF.npcs,
   // keine Physik, keine Wertung. Echte Fahrer auf derselben Strecke wie dort: ueber Teil + Anteil, Periode = Teilezahl,
   // Modell v5r. Proben, Verzug, Lage und Zeichnen sind DIESELBEN Funktionen (imGeistNeu, imGeistProbe, imGeistLag,
   // imGeistSchritt, imGeistLage, imGeistInfoSetzen, imGeisterZeichnen); hier steht nur die Quelle.
@@ -139,7 +140,7 @@
       const g = mg.geister[f.id] || (mg.geister[f.id] = imGeistNeu(f.id));
       da[f.id] = true;
       g.echt = w.m === 'r';
-      g.name = String(f.name || '');
+      g.name = imSchildName(f.name);   // v1.8.136: fuer das Namensschild aufgeraeumt
       imGeistInfoSetzen(g, { m: g.echt ? 'r' : 'v', a: w.a, l: w.l, lv: w.lv });
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       let neu = false;
@@ -156,4 +157,9 @@
   function mgGeisterMalen(gl, pv, blick, auge) {
     if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
     imGeisterZeichnen(gl, pv, blick, auge, mg.geister, mgHostJetzt(), mg.uhr);
+  }
+  // v1.8.136: Schatten in der Schattenkarte (aus vfSchattenPass, 60d-virtuell.js), wie die Internet-Mitspieler.
+  function mgGeisterSchatten(gl, SP) {
+    if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
+    imGeisterSchattenQuelle(gl, SP, mg.geister, mgHostJetzt(), mg.uhr);
   }
