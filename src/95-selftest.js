@@ -36547,6 +36547,157 @@
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 
+  // v1.8.136 BESTELLT: "Also look at automatic gears. When I drive in the librecorsa or gt3 modes (virtual) and brake in sixth,
+  // the car doesn't shift down but tries to accelerate with very low RPMs. When you checked and potentially revised this, also
+  // check the automatic gear shifting for real cars." Kluge Automatik (AUTO_KLUG, 40-physics.js), echt und virtuell dieselbe
+  // Klasse. Je Getriebe (GT3, F1, 412P) und Abstimmung (aktuelle, Pacejka, LibreCorsa, GT3) eine stumme Motorinstanz mit
+  // festem Schritt 45 ms: Vollgas bis in den letzten Gang, Vollbremsung bis 30 km/h (angezeigt), kurz rollen, Vollgas. Dazu
+  // Kickdown aus dem letzten Gang, Ausrollen und Teilgas unveraendert, frische Instanzen (NPCs, Ghosts) ohne autoKlug.
+  stAdd('Getriebe v1.8.136: Automatik schaltet beim Bremsen herunter, Kickdown, kein Pendeln (echt und virtuell)', () => {
+    const f = [], mass = [], DT = 0.045, KMH = (v) => v * TACHO_SCALE;
+    const snap = (k) => { try { const s = typeof window.__presetSchnappschuss === 'function' ? window.__presetSchnappschuss(k) : null; return s ? s.config : null; } catch (e) { return null; } };
+    const motor = (box, quelle, klug) => {
+      const e = new CarreraPhysicsEngine();
+      Object.assign(e.config, JSON.parse(JSON.stringify(quelle)));
+      Object.assign(e.config, { autoShift: true, autoKlug: klug, speedLimitFactor: 1, fuelWeightEffect: 0, tyreEffect: 0, gripScale: 1, aquaplaning: 0 });
+      e.config.gears = (quelle.gears || GT3_GEARS).map((g) => ({ ratio: g.ratio, topFrac: g.topFrac }));
+      e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
+      e.applyGearbox(box);
+      e.state.driveMode = 'forward'; e.state.currentGear = 0;
+      return e;
+    };
+    // Eine Fahrt; Wechsel mit Phase, Gang, km/h; Fehler: Spruenge ueber mehr als einen Gang, Schalten vor Ende der Schaltzeit.
+    const fahrt = (e) => {
+      const st = e.state, cfg = e.config, n = cfg.gears.length, r = { fehl: [], wechsel: [] };
+      let t = 0, gAlt = st.currentGear, tW = -1;
+      const schritt = (gas, bremse, phase) => {
+        e.update({ throttle: gas, brake: bremse, steering: 0, headlights: false }, DT); t += DT;
+        const g = st.currentGear;
+        if (g !== gAlt) {
+          if (Math.abs(g - gAlt) !== 1) r.fehl.push(phase + ' Sprung ' + (gAlt + 1) + '-' + (g + 1));
+          if (tW >= 0 && t - tW < cfg.shiftMs / 1000 - 1e-9) r.fehl.push(phase + ' schaltet nach ' + (t - tW).toFixed(3) + ' s');
+          r.wechsel.push({ phase, von: gAlt, nach: g, kmh: KMH(st.speedKmh) });
+          tW = t; gAlt = g;
+        }
+        return e.rpmRawAt(st.speedKmh, g);
+      };
+      for (let i = 0; i < 1400 && st.currentGear < n - 1; i++) schritt(1, 0, 'gas');
+      if (st.currentGear !== n - 1) r.fehl.push('letzter Gang nicht erreicht (' + (st.currentGear + 1) + '. bei ' + Math.round(KMH(st.speedKmh)) + ' km/h)');
+      for (let i = 0; i < 22; i++) schritt(1, 0, 'gas');
+      r.vBrems = KMH(st.speedKmh);
+      let minRpm = Infinity, maxRpm = 0;
+      for (let i = 0; i < 600 && KMH(st.speedKmh) > 30; i++) {
+        const rpm = schritt(0, 1, 'bremse');
+        if (KMH(st.speedKmh) > 60) minRpm = Math.min(minRpm, rpm);
+        maxRpm = Math.max(maxRpm, rpm);
+      }
+      r.gang30 = st.currentGear + 1; r.rpm30 = e.rpmRawAt(st.speedKmh, st.currentGear); r.minRpm = minRpm; r.maxRpm = maxRpm;
+      for (let i = 0; i < 10; i++) schritt(0, 0, 'rollen');
+      for (let i = 0; i < 267; i++) schritt(1, 0, 'gas2');
+      r.w2 = r.wechsel.filter((w) => w.phase === 'gas2');
+      return r;
+    };
+    try {
+      if (new CarreraPhysicsEngine().config.autoKlug !== false) f.push('frische Instanz mit autoKlug');
+      if (physEngine.config.autoKlug !== true) f.push('Spieler 1 ohne autoKlug');
+      if (typeof physEngine2 !== 'undefined' && physEngine2.config.autoKlug !== true) f.push('Spieler 2 ohne autoKlug');
+      const quellen = [['aktuell', physEngine.config], ['propacejka', snap('propacejka')], ['librecorsa', snap('librecorsa')], ['gt3', snap('gt3')]];
+      for (const [name, q] of quellen) {
+        if (!q) { f.push(name + ': kein Schnappschuss'); continue; }
+        for (const box of ['gt3', 'f1', 'p412']) {
+          const e = motor(box, q, true), up = e.config.upshiftRpm, r = fahrt(e), was = name + '/' + box;
+          for (const x of r.fehl) f.push(was + ': ' + x);
+          if (!(r.gang30 <= 3)) f.push(was + ': bei 30 km/h im ' + r.gang30 + '. Gang');
+          if (!(r.rpm30 >= 2500 && r.rpm30 <= AUTO_KLUG.bremsAnteil * up + 1)) f.push(was + ': ' + Math.round(r.rpm30) + ' U/min bei 30 km/h');
+          if (!(r.minRpm >= 4500)) f.push(was + ': beim Bremsen ueber 60 km/h nur ' + Math.round(r.minRpm) + ' U/min');
+          if (!(r.maxRpm <= up)) f.push(was + ': beim Bremsen ' + Math.round(r.maxRpm) + ' U/min');
+          if (r.w2.some((w) => w.nach < w.von)) f.push(was + ': Vollgas danach schaltet herunter ' + r.w2.map((w) => (w.von + 1) + '-' + (w.nach + 1)).join(','));
+          if (r.w2.length < 2) f.push(was + ': danach nur ' + r.w2.length + ' Hochschaltungen');
+          if (name === 'aktuell' || (name === 'librecorsa' && box === 'gt3')) {
+            const alt = fahrt(motor(box, q, false));
+            mass.push(was + ': Bremsen ab ' + Math.round(r.vBrems) + ' km/h, ueber 60 km/h min ' + Math.round(r.minRpm) + ' U/min (alt ' + Math.round(alt.minRpm)
+              + '), bei 30 km/h ' + r.gang30 + '. Gang ' + Math.round(r.rpm30) + ' U/min (alt ' + alt.gang30 + '. ' + Math.round(alt.rpm30) + '), herunter bei '
+              + r.wechsel.filter((w) => w.phase === 'bremse').map((w) => Math.round(w.kmh)).join('/') + ' km/h (alt '
+              + alt.wechsel.filter((w) => w.phase === 'bremse').map((w) => Math.round(w.kmh)).join('/') + ')');
+          }
+        }
+      }
+      // Kickdown: letzter Gang bei 35 % des Hoechsttempos, Vollgas 3 s. Erst herunter, dann nur noch hoch; schneller als alt.
+      const kick = (klug) => {
+        const e = motor('gt3', physEngine.config, klug), st = e.state, n = e.config.gears.length, seq = [];
+        st.currentGear = n - 1; st.speedKmh = 0.35 * e.config.topSpeedKmh;
+        let g0 = st.currentGear, g06 = null;
+        for (let i = 0; i < 67; i++) {
+          e.update({ throttle: 1, brake: 0, steering: 0 }, DT);
+          if (st.currentGear !== g0) { seq.push(st.currentGear - g0); g0 = st.currentGear; }
+          if (i === 13) g06 = st.currentGear;
+        }
+        return { seq, g06, v: KMH(st.speedKmh), n };
+      };
+      const kN = kick(true), kA = kick(false);
+      const ersteHoch = kN.seq.indexOf(1);
+      if (!(kN.seq[0] === -1)) f.push('kein Kickdown: ' + kN.seq.join(','));
+      if (ersteHoch >= 0 && kN.seq.slice(ersteHoch).some((d) => d < 0)) f.push('Kickdown pendelt: ' + kN.seq.join(','));
+      if (!(kN.g06 <= kN.n - 3)) f.push('nach 0,6 s erst im ' + (kN.g06 + 1) + '. Gang');
+      if (!(kN.v > kA.v + 3)) f.push('Kickdown nicht schneller (' + Math.round(kN.v) + ' / alt ' + Math.round(kA.v) + ' km/h)');
+      mass.push('Kickdown aus dem 6. bei ' + Math.round(KMH(0.35 * physEngine.config.topSpeedKmh)) + ' km/h: nach 0,6 s im ' + (kN.g06 + 1) + '., nach 3 s ' + Math.round(kN.v) + ' km/h (alt ' + Math.round(kA.v) + ')');
+      // Ausrollen ohne Pedal und Teilgas (unter kickGas) bleiben genau wie ohne autoKlug.
+      const gleich = (gas, frac) => {
+        const a = motor('gt3', physEngine.config, true), b = motor('gt3', physEngine.config, false);
+        for (const m of [a, b]) { m.state.currentGear = m.config.gears.length - 1; m.state.speedKmh = frac * m.config.topSpeedKmh; }
+        for (let i = 0; i < 90; i++) { a.update({ throttle: gas, brake: 0, steering: 0 }, DT); b.update({ throttle: gas, brake: 0, steering: 0 }, DT);
+          if (a.state.speedKmh !== b.state.speedKmh || a.state.currentGear !== b.state.currentGear) return false; }
+        return true;
+      };
+      if (!gleich(0, 0.6)) f.push('Ausrollen veraendert');
+      if (!gleich(0.3, 0.4)) f.push('Teilgas veraendert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // v1.8.136: dasselbe fuer das eigene Getriebe der Drift-Physik (vfDriftSchritt, 5 Gaenge, nur Anzeige und Ton): Vollgas bis
+  // in den 5., bremsen bis 30 km/h, danach Vollgas; je Bild 1/60 s.
+  stAdd('Virtuell v1.8.136: Drift-Getriebe schaltet beim Bremsen herunter und danach in Reihe hoch', () => {
+    const f = [], mass = [], P = VF_DRIFT_AUTO, H = 1 / 60;
+    try {
+      const lauf = (klug) => {
+        const z = { vx: 0, vy: 0, r: 0, w: 0, ax: 0, d: 0, gear: 0, shift: 0 }, w = [], fehl = [];
+        let gAlt = 0, tW = -1, t = 0;
+        const merk = AUTO_KLUG.bremsAnteil;
+        if (!klug) AUTO_KLUG.bremsAnteil = -1;   // alte Regel: die Bremsregel greift nie
+        try {
+          const schritt = (gas, bremse, phase) => {
+            vfDriftSchritt(z, { lenk: 0, gas, bremse, hand: false, hilfe: 0, gyro: 0, mu: 1 }, H, P); t += H;
+            if (z.gear !== gAlt) {
+              if (Math.abs(z.gear - gAlt) !== 1) fehl.push(phase + ' Sprung');
+              if (tW >= 0 && t - tW < P.shiftMs - H - 1e-9) fehl.push(phase + ' schaltet nach ' + (t - tW).toFixed(3) + ' s');
+              w.push({ phase, von: gAlt, nach: z.gear, kmh: z.vx * 3.6 }); tW = t; gAlt = z.gear;
+            }
+            return P.rpmScale * P.gears[z.gear].ratio * Math.max(0, z.w) / P.topSpeedMs;
+          };
+          for (let i = 0; i < 1800 && z.gear < P.gears.length - 1; i++) schritt(1, 0, 'gas');
+          if (z.gear !== P.gears.length - 1) fehl.push('5. Gang nicht erreicht (' + (z.gear + 1) + '.)');
+          const v0 = z.vx * 3.6;
+          let minRpm = Infinity;
+          for (let i = 0; i < 1200 && z.vx * 3.6 > 30; i++) { const rpm = schritt(0, 0.6, 'bremse'); if (z.vx * 3.6 > 60) minRpm = Math.min(minRpm, rpm); }
+          const g30 = z.gear + 1;
+          for (let i = 0; i < 360; i++) schritt(1, 0, 'gas2');
+          return { w, fehl, v0, minRpm, g30, hoch: w.filter((x) => x.phase === 'gas2') };
+        } finally { AUTO_KLUG.bremsAnteil = merk; }
+      };
+      const n = lauf(true), a = lauf(false);
+      for (const x of n.fehl) f.push(x);
+      if (!(n.g30 <= 3)) f.push('bei 30 km/h im ' + n.g30 + '. Gang');
+      if (!(n.minRpm >= 4300)) f.push('beim Bremsen ueber 60 km/h nur ' + Math.round(n.minRpm) + ' U/min');
+      if (n.hoch.some((x) => x.nach < x.von)) f.push('Vollgas danach schaltet herunter');
+      if (n.hoch.length < 2) f.push('danach nur ' + n.hoch.length + ' Hochschaltungen');
+      mass.push('Bremsen ab ' + Math.round(n.v0) + ' km/h: ueber 60 km/h min ' + Math.round(n.minRpm) + ' U/min (alt ' + Math.round(a.minRpm) + '), bei 30 km/h ' + n.g30
+        + '. Gang (alt ' + a.g30 + '.), herunter bei ' + n.w.filter((x) => x.phase === 'bremse').map((x) => Math.round(x.kmh)).join('/') + ' km/h (alt '
+        + a.w.filter((x) => x.phase === 'bremse').map((x) => Math.round(x.kmh)).join('/') + '), danach ' + n.hoch.length + ' Hochschaltungen');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
   // ---- v1.8.13: Echtes Fahren, Motorsound und Getriebe folgen dem Fahrzeug / "Eigene" ----------------------------
   // BESTELLT: "Real driving: tie the sounds and gearbox to the car selection, and add another option 'Custom'."
   stAdd('Echt-Ton v1.8.13: Zuordnung Modell zu Motor und Getriebe', () => {

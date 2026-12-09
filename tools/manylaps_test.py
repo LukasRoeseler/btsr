@@ -47,7 +47,9 @@ B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR
          ' b = [R.x + R.f[0] * 2 + R.r[0] * q, R.y + R.f[1] * 2 + R.r[1] * q]; return mlB5Schritt(a, b); },'
          ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
          ' b5werten: (a) => mlB5Werten(a), b5phi: (z) => mlB5Phi(z), b5kal: (k) => mlB5KalFehler(k), b5tor: (q) => mlB5Tor(q),'
-         ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; }')
+         ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; },'
+         # v1.8.136: Gang und Getriebe (Big Five: hoehere Gaenge trotz Tempogrenze, danach das alte Getriebe zurueck)
+         ' gang: () => ({ gang: physEngine.state.currentGear + 1, rpm: Math.round(physEngine.state.rpm), r1: physEngine.config.gears[0].ratio, rr: physEngine.config.ratioRef, n: physEngine.config.gears.length })')
 # Mini-IPIP: Wortlaut und Polung wie im Schluessel der IPIP-Seite (ipip.ori.org MiniIPIPKey.htm), Reihenfolge des Fragebogens.
 B5_SOLL = [(1, 'E', True, 'Am the life of the party.'), (2, 'A', True, "Sympathize with others' feelings."),
            (3, 'C', True, 'Get chores done right away.'), (4, 'N', True, 'Have frequent mood swings.'),
@@ -292,6 +294,7 @@ def main():
             x0 = p.evaluate('() => window.__x.vf().x')
             p.keyboard.down('ArrowUp'); time.sleep(4)
             b5['kmh'] = p.evaluate('() => window.__x.kmh()'); b5['weg'] = p.evaluate('() => window.__x.vf().x') - x0
+            b5['gang'] = p.evaluate('() => window.__x.gang()')   # v1.8.136
             p.keyboard.up('ArrowUp')
             # Stoss an einen Pfosten (Tor 3, linker Pfosten): das Auto wird herausgeschoben, nichts stuerzt ab.
             b5['stoss'] = p.evaluate('''() => new Promise((ok) => { const V = window.__x.vf(), R = window.__x.b5().reihe, k = V.dekoKasten.filter((x) => x.mlB5 === 'tor')[4];
@@ -320,6 +323,7 @@ def main():
                 p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', a_)
             p.wait_for_selector('[data-ml="portal"]', timeout=20000); time.sleep(0.6); bild('b5_ergebnis')
             b5['ergebnis'] = p.inner_text('#ml-app')
+            b5['gang_nach'] = p.evaluate('() => window.__x.gang()')   # v1.8.136: Getriebe nach der Studie
             p.click('[data-ml="portal"]'); time.sleep(1.5); bild('portal_alle')
             karten_bilder = p.evaluate("() => [...document.querySelectorAll('.ml-studie-bild')].map((i) => i.complete && i.naturalWidth > 0)")
             portal_alle = p.evaluate("() => document.querySelectorAll('[data-ml=\"meine\"]').length")
@@ -413,6 +417,12 @@ def main():
             probleme.append('Big Five Start: %r' % st_)
         if not (b5['kmh'] <= 62) or not (b5['weg'] > 1):
             probleme.append('Big Five Fahrt: %r km/h, Weg %r' % (b5['kmh'], b5['weg']))
+        # v1.8.136 BESTELLT: "Auto sollte auch in hoeheren gaengen fahren koennen, nicht nur erster gang."
+        g5, gn = b5['gang'], b5['gang_nach']
+        if not (g5['gang'] >= 3 and g5['rpm'] < 8800 and g5['r1'] > 5):
+            probleme.append('Big Five Gang an der Tempogrenze: %r' % g5)
+        if not (gn['r1'] < 5 and abs(gn['rr'] - g5['rr'] / 2.5) < 1e-9 and gn['n'] == g5['n']):
+            probleme.append('Big Five Getriebe danach nicht zurueck: %r / %r' % (gn, g5))
         if not b5['stoss']['aktiv'] or b5['stoss']['abstand'] < 3.5 or b5['stoss']['phase'] != 'kal':
             probleme.append('Stoss an den Pfosten: %r' % b5['stoss'])
         if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Probefahrt 3 von 6' not in b5['fortsetzen']['tafel'] or 'Fahr durch Tor 1' not in b5['fortsetzen']['tafel']:
