@@ -39,6 +39,19 @@ EINST_JS = '''() => ({
   reifen: !!document.querySelector('.vf-acc-reifen') && getComputedStyle(document.querySelector('.vf-acc-reifen')).display !== 'none',
   tank: !!document.querySelector('.vf-acc-tank') && getComputedStyle(document.querySelector('.vf-acc-tank')).display !== 'none',
   werte: ['setting-fuel-drain', 'setting-tyres', 'setting-announce', 'amb-enable', 'setting-crash-schaden'].map((id) => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : 'fehlt'; }) })'''
+# v1.8.136 BESTELLT: "nicht das streckenteil sondern eine sich drehende felge": was das Ladebild der Fahrt (.vf-laden) zeigt.
+FELGE_JS = '''(() => {
+  window.__lade = { felge: 0, teil: 0, text: '' };
+  const pruefen = () => {
+    const b = document.querySelector('#ml-lade #ml-lade-felge svg.ml-felge');   // Ladebild beim Start (lade.html)
+    if (b && !window.__lade.boot) window.__lade.boot = { speichen: b.querySelectorAll('polygon').length, text: b.textContent.trim() };
+    const l = document.querySelector('.vf-laden .lade-dreh');
+    if (!l) return;
+    if (l.querySelector('svg.ml-felge')) window.__lade.felge++;
+    if (l.querySelector('.tp-karte, [class*="lade-teil"]')) window.__lade.teil++;
+  };
+  new MutationObserver(pruefen).observe(document, { subtree: true, childList: true });
+})();'''
 ALT = 'function stAdd(name, fn) { ST_TESTS.push({ name, fn }); }'
 # Studie 6: Zugriff auf Zustand und reine Funktionen; durch(q) faehrt von 2 Einheiten vor bis 2 hinter die aktuelle Reihe,
 # q Einheiten rechts der Mitte (so wie VF.bildHook es mit dem echten Ort tut).
@@ -47,6 +60,7 @@ B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR
          ' b = [R.x + R.f[0] * 2 + R.r[0] * q, R.y + R.f[1] * 2 + R.r[1] * q]; return mlB5Schritt(a, b); },'
          # v1.8.136: nur Englisch (Sprache von OmegaSim, Versuch sie zu wechseln, ManyLaps-Sprache)
          ' sprache: () => ({ lang, ml: mlSpr(), html: document.documentElement.lang, versuch: (() => { setLang("de"); const a = lang; setLang("es"); return [a, lang]; })() }),'
+         ' ladehtml: () => ladeAnimationHtml("x"),'
          ' b5abstand: () => [ML_B5_ABSTAND, ML_B5_MELDUNG_MS, ML_B5_KMH], b5tafel: () => mlB5Tafel(), b5item: (i) => mlB5ItemText(ML_B5_ITEMS[i]),'
          ' studien: () => ML_STUDIEN.map((x) => x.id), kal: () => ML_B5_KAL, vcap: () => ML_B5_KMH / TACHO_SCALE * vfPfadK(),'
          # Zaehler der 2-ms-Teilschritte der Fahrphysik: Weg je SIMULIERTER Sekunde (unabhaengig von der Bildrate des Testrechners)
@@ -125,6 +139,7 @@ def main():
             p.route('**/index.html', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
             # Klang-Protokoll: welche Datei hinter jedem gestarteten Puffer steckt, und jedes <audio>.play().
             p.add_init_script(KLANG_JS)
+            p.add_init_script(FELGE_JS)
 
             def bild(name):
                 if a.bilder:
@@ -167,6 +182,13 @@ def main():
             sprachknoepfe = p.evaluate("""() => ({ ml: document.querySelectorAll('[data-ml-sprache]').length,
                 os: [...document.querySelectorAll('#lang-toggle, #setting-sprache')].filter((e) => e.offsetParent !== null || getComputedStyle(e).display !== 'none').length })""")
             portal_text = p.inner_text('#ml-app')
+            felge_html = p.evaluate('() => window.__x.ladehtml()')
+            anim = p.evaluate('''() => { const d = document.createElement('div'); d.className = 'lade-dreh'; d.innerHTML = '<div class="lade-ebene lade-a"></div>'; document.body.appendChild(d);
+                const n = getComputedStyle(d.firstChild).animationName; d.remove(); return n; }''')
+            p.emulate_media(reduced_motion='reduce')
+            anim_ruhig = p.evaluate('''() => { const d = document.createElement('div'); d.className = 'lade-dreh'; d.innerHTML = '<div class="lade-ebene lade-a"></div>'; document.body.appendChild(d);
+                const n = getComputedStyle(d.firstChild).animationName; d.remove(); return n; }''')
+            p.emulate_media(reduced_motion='no-preference')
             bild('portal_angaben')
             # Portal: Angaben einmal (Einwilligung, 18+, Alter, Geschlecht).
             if not p.is_disabled('#ml-weiter'):
@@ -341,8 +363,9 @@ def main():
             b5['nach_zwischen'] = p.evaluate('() => ({ kal: window.__x.b5().kal.length, ziel: window.__x.b5().reihe.ziel, tafel: document.getElementById("ml-b5").innerText })')
             p.evaluate('(k) => window.__x.b5durch((k - 3) * window.__x.b5takt())', 3)   # Tor 3: Probefahrt fertig
             b5['durch'] = [r1, r2, r3]
-            time.sleep(1.6); bild('b5_aussage')
+            p.wait_for_function('() => document.getElementById("ml-b5").innerText.includes("Statement 1 of 20")', timeout=20000)
             b5['aussage'] = p.evaluate('() => document.getElementById("ml-b5").innerText')
+            bild('b5_aussage')
             b5_ant = [4, 2, 5, 1, 3, 2, 4, 1, 5, 3, 4, 2, 5, 2, 1, 2, 1, 2, 4, 1]
             for i, a_ in enumerate(b5_ant):
                 if i == 2:
@@ -366,6 +389,8 @@ def main():
             rec = json.loads(kv.get('manylaps:manylaps.v1', '[]'))
             blockiert = p.evaluate('() => window.__mlBlockiert')
             klaenge = p.evaluate('() => window.__klaenge')
+            lade_fahrt = p.evaluate('() => window.__lade')
+            felge_boot = lade_fahrt.get('boot')
             br.close()
     finally:
         srv.terminate()
@@ -456,7 +481,7 @@ def main():
             probleme.append('Big Five nicht als erste Karte im Portal: %r' % studien_reihe)
         # Reihenabstand: kuerzer als vorher (150), und bei der Tempogrenze bleibt nach der Rueckmeldung genug Zeit zum Lesen und Lenken.
         abst, meld_ms, kmh_max = b5['abstand']
-        v_cap = max(b5['v_einh_s'], b5['v_cap'])   # die Rechnung gilt bei der Tempogrenze (der Test selbst fuhr auf dem langsamen Testrechner noch nicht ganz so schnell)
+        v_cap = b5['v_cap']   # Einheiten je s bei der Tempogrenze (ML_B5_KMH, vfPfadK); die gemessene Zahl b5['v_einh_s'] schwankt auf dem langsamen Testrechner
         lese_s = abst / v_cap - meld_ms / 1000.0 if v_cap > 1 else 0
         if not (abst < 150) or lese_s < 3.0:
             probleme.append('Reihenabstand %r Einheiten, %.1f Einheiten/s an der Tempogrenze: nur %.1f s zum Lesen und Lenken (mindestens 3,0 s)' % (abst, v_cap, lese_s))
@@ -531,6 +556,14 @@ def main():
         probleme.append('Deutsche Umlaute in den Texten (Sprache nicht nur Englisch)')
     if any(r_.get('sprache') != 'en' for r_ in rec):
         probleme.append('Datensatz mit Sprache %r statt en' % [r_.get('sprache') for r_ in rec])
+    if not felge_boot or felge_boot['speichen'] < 10 or felge_boot['text']:
+        probleme.append('Ladebild beim Start ohne Felge (mindestens 10 Speichenformen, kein Text): %r' % felge_boot)
+    if 'ml-felge' not in felge_html or 'lade-a' not in felge_html or 'tp-karte' in felge_html:
+        probleme.append('Ladeanimation (ladeAnimationHtml) zeigt keine Felge: %r' % felge_html[:120])
+    if anim != 'ladeDreh' or anim_ruhig != 'none':
+        probleme.append('Felge dreht sich nicht (%r) oder steht bei reduzierter Bewegung nicht still (%r)' % (anim, anim_ruhig))
+    if lade_fahrt['felge'] < 1 or lade_fahrt['teil']:
+        probleme.append('Ladebild der Fahrt: Felge %d mal, Streckenteil %d mal gesehen' % (lade_fahrt['felge'], lade_fahrt['teil']))
     if not lade_da or not lade_weg:
         probleme.append('Ladebild: da %r, danach weg %r' % (lade_da, lade_weg))
     # Nur Klaenge des Autos: Vulture-Motor (c5r/sd_v5r) mit Start, Schalten, Bremse, Reifen, Gelaende, Aufprall, Auspuff.

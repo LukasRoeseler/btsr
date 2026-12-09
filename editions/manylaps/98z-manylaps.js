@@ -291,6 +291,8 @@
 .ml-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #263041;background:#111821;position:sticky;top:0;z-index:2}
 .ml-name{font-weight:800;letter-spacing:.08em;font-size:18px}
 .ml-wip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:#e3b341;color:#1b1300}
+/* Ladesymbol Felge (vor.js, src/59-lade.js): bei reduzierter Bewegung steht sie still (OmegaSim verlangsamt nur) */
+@media (prefers-reduced-motion:reduce){.lade-dreh .lade-a{animation:none}}
 /* Englisch ist die einzige Sprache: kein Sprachknopf in ManyLaps (auch nicht der von OmegaSim) */
 #lang-toggle,#setting-sprache{display:none!important}
 .ml-test{background:#3a2a05;color:#f8dd8b;border-bottom:1px solid #5c4710;padding:8px 16px;font-size:14px}

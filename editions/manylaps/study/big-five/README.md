@@ -8,21 +8,27 @@ preregistration (like the other study folders: `preregistration.qmd`, `analysis.
 Players answer a short Big Five personality questionnaire by driving: each statement is answered by driving through one
 of five gates (1 = disagree strongly, 5 = agree strongly). The study asks whether a questionnaire answered this way
 gives usable scores. A practice run before the statements checks whether players hit the gate they mean to hit.
-At the end, players see their five scores with percentiles and confidence intervals.
+At the end, players drive through a big green finish gate and then see their five scores with percentiles and confidence
+intervals. The study is the first card on the start page (its id stays `bigfive`; the documents keep calling it study 6).
 
 ## Procedure
 
 1. Start page: consent, 18+, age and gender (once for all studies, as in the other studies).
 2. Choose a car model (all drive the same).
 3. Instructions: five gates side by side, gate 1 on the left, gate 5 on the right; brake and stop at any time; no time limit.
-4. Practice run: drive through gates 1, 5, 1, 2, 3, 4 in this order. The target is shown at the top ("Drive through gate 5")
+4. Practice run: drive through gates 1, 5, 3 in this order (three gates). The target is shown at the top ("Drive through gate 5")
    and the target gate is yellow. Each pass through a gate is recorded (target and gate actually passed). Passing between
    two gates or outside the row does not count as a trial: the same target comes again (counted as `probefahrt_daneben`).
-   Afterwards the result is shown briefly ("Practice run: 5 of 6 correct"). Nobody is excluded in the app.
+   Afterwards the result is shown briefly ("Practice run: 2 of 3 correct"). Nobody is excluded in the app.
 5. 20 statements, one per gate row. The statement is shown large at the top as soon as the previous row is passed and stays
-   until the car passes the next row (about 80 m later; at the speed limit about 6 to 7 s, and the player can brake and
-   stop as long as they like). After a gate is passed, the chosen number and its label are shown for 1.3 s, then the next
+   until the car passes the next row (110 units, about 59 m later; at the speed limit about 4.8 s, of which 1.3 s show the
+   confirmation, so about 3.5 s remain to read and steer; the player can brake and stop as long as they like). The test
+   `tools/manylaps_test.py` checks this rule: less than the old 150 units and at least 3.0 s after the confirmation at
+   the speed limit. The statement is always shown completely: it wraps, the font size follows the screen width and height
+   (`clamp`), nothing is cut off (checked at 960x540, 412x915 and 915x412 with the longest statement). After a gate is passed, the chosen number and its label are shown for 1.3 s, then the next
    statement. Passing between two gates or outside the row: "Missed", the same statement again at the next row.
+   After the 20th statement a big green finish gate stands across the whole corridor ("All statements answered. Drive
+   through the big green finish gate."); driving through it ends the study.
 6. Results: per trait the score, percentile and 95 % range (see Scoring), and the practice run accuracy.
 
 Escape or the close button ends the drive; "Drive again" continues where the player stopped (answers so far are kept;
@@ -32,10 +38,16 @@ counted as an aborted drive). Only the first completed run of the study counts (
 
 A long, straight corridor: asphalt, concrete walls left and right, no kerbs or scenery inside. Technically a free track of
 the virtual engine (`mlkorridor`, built in the edition code as a loop of two 4000-unit straights and two half circles), so
-the corridor never ends. Only one row of five gates exists at a time; after each pass the next row is placed 150 units
-(about 80 m) ahead on the straight. Gate opening 6.6 units (about 1.8 car widths), posts 0.6 units, 1.6 units between two
-gates, 5.6 units high, blue top bar with a sign above it showing the number and (if there is room on the screen) the label.
-Posts and walls are solid (the car bounces off and can continue). Speed is limited to 60 km/h on the speedometer.
+the corridor never ends. Only one row of five gates exists at a time; after each pass the next row is placed 110 units
+(about 59 m) ahead on the straight. Gate opening 6.6 units (about 1.8 car widths), posts 0.6 units, 1.6 units between two
+gates, 5.6 units high. The gates have no hard edges: round tubes (12-sided, smoothly shaded) for the posts and the top
+bar, spheres at the top corners, a soft light gradient (darker below, lighter above), and a rounded capsule sign above
+each gate with the number and (if there is room on the screen) the label. The finish gate is a big green version of the
+same shape across the whole corridor (9 units high, sign "FINISH").
+Posts and walls are solid (the car bounces off and can continue). Speed is limited to 60 km/h on the speedometer; the
+gearbox is stretched during the drive so the car also uses higher gears.
+The car display (lap box, speed, gear and rev display) is hidden during the drive; the statement, the gate signs and the
+buttons for reset and close (and Escape) stay.
 Controls: keyboard, gamepad and touch as in the other studies.
 
 ## Items, source and licence

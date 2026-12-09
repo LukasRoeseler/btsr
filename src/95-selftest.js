@@ -39909,6 +39909,20 @@
     if (vb.indexOf('VF.bildHook = null') < 0 || vb.indexOf('VF.studieMalen = null') < 0) f.push('Haken beim Beenden nicht abgeraeumt');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'aus in OmegaSim, Haken vorhanden und beim Beenden abgeraeumt' };
   });
+  // v1.8.136 BESTELLT (ManyLaps): "nicht das streckenteil sondern eine sich drehende felge". ladeAnimationHtml nimmt window.OMEGA_LADE_EBENE
+  // nur, wenn es gesetzt ist (ManyLaps, vor.js); OmegaSim zeigt weiter das drehende Streckenteil.
+  stAdd('ManyLaps v1.8.136: Lade-Felge nur mit OMEGA_LADE_EBENE (OmegaSim zeigt das Streckenteil)', () => {
+    const f = [], hat = 'OMEGA_LADE_EBENE' in window, alt = window.OMEGA_LADE_EBENE;
+    try {
+      delete window.OMEGA_LADE_EBENE;
+      const a = ladeAnimationHtml('');
+      if (a.indexOf('lade-a') < 0 || a.indexOf('ml-testfelge') >= 0) f.push('OmegaSim: ' + a.slice(0, 80));
+      window.OMEGA_LADE_EBENE = '<svg class="ml-testfelge"></svg>';
+      const b = ladeAnimationHtml('');
+      if (b.indexOf('ml-testfelge') < 0 || b.indexOf('lade-a') < 0 || b.indexOf('lade-teil') >= 0) f.push('ManyLaps: ' + b.slice(0, 80));
+    } finally { if (hat) window.OMEGA_LADE_EBENE = alt; else delete window.OMEGA_LADE_EBENE; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'OmegaSim Streckenteil, ManyLaps Felge' };
+  });
   // v1.8.136 BESTELLT (ManyLaps): "Make all of manylaps only available in english". Der Sprachhaken (setLang, sprachStart) wirkt
   // nur mit window.OMEGA_EDITION === 'manylaps'; in OmegaSim bleiben alle drei Sprachen waehlbar und gespeichert.
   stAdd('ManyLaps v1.8.136: nur Englisch nur in der Ausgabe (sprachStart, setLang), OmegaSim wechselt frei', () => {
