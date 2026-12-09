@@ -138,8 +138,17 @@ def main():
 
             # Ladebild: sichtbar, solange das Skript laedt, danach weg.
             p.goto(basis + 'index.html', wait_until='commit')
-            time.sleep(0.4)
-            lade_da = p.evaluate("() => !!document.getElementById('ml-lade')")
+            # v1.8.136: gepollt statt fester 0,4 s - aus dem Zwischenspeicher war die Seite unter Last schon vorher fertig
+            # (Ladebild in 0,1 s da, gemessen mit pruef/ladebild_pruef.py), und die feste Wartezeit sah es nie.
+            lade_da = False
+            for _i in range(80):
+                try:
+                    lade_da = p.evaluate("() => !!document.getElementById('ml-lade')")
+                except Exception:
+                    lade_da = False
+                if lade_da:
+                    break
+                time.sleep(0.025)
             bild('ladebild')
             p.wait_for_load_state('load')
             time.sleep(3)
