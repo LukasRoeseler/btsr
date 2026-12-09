@@ -2790,6 +2790,8 @@
         `<li><span>${l.lap}</span><span${l.ms === best ? ' class="gt3-ok"' : ''}>${formatLapTime(l.ms)}</span></li>`
       ).join('');
     }
+    // v1.8.179: Live-Verbindungsanzeige im echten Cockpit (max. 1 Hz, ausserhalb von controlHeartbeat).
+    if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
   }
   const pitKachelCache = {};
   function pitKachelnVon(art) {

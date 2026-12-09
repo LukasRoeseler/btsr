@@ -6496,6 +6496,8 @@
                stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/>
           </svg></button>
         <span class="schirm-punkte" id="race-screen-dots" aria-hidden="true"></span>
+        <!-- v1.8.179: Kompakte Live-Verbindungsanzeige fuer echtes Fahren im Mehrspieler (max. 1 Hz). -->
+        <span class="race-mp-badge" id="race-mp-badge" hidden data-i18n-skip></span>
       </div>
       <div class="race-corner">
         <!-- v1.2.30 BESTELLT: "Pause-Button oben subtil und klein links neben den Beenden-Button und als
@@ -14635,6 +14637,19 @@
       <div class="opt-row"><div class="opt-label">Online-Gegner als Auto zeigen <span class="wip-tag">WIP</span>
           <small>An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle &bdquo;Online-Gegner&ldquo; in der Garage f&auml;hrt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen f&uuml;r dein Auto).</small></div>
         <label class="tgl"><input type="checkbox" id="on-echt-online" checked data-preset-skip><span></span></label></div>
+      <!-- v1.8.179: Optionale lokale TURN-Relay-Felder fuer strenge NATs / Mobilfunk (nur lokal in localStorage, nie an andere Spieler). -->
+      <details id="on-turn-box">
+        <summary>Eigener TURN-Server (WebRTC-Relay) <span class="wip-tag">WIP</span></summary>
+        <div class="opt-row"><div class="opt-label">TURN-Server URL
+            <small>Optional, falls direkte WebRTC-Verbindungen durch Mobilfunk oder Router blockiert sind (kommagetrennte turn:/turns:-Adressen). Wird nur lokal auf diesem Ger&auml;t gespeichert und nie an andere Spieler gesendet.</small></div>
+          <input type="text" id="on-turn-url" placeholder="turn:server:3478" autocomplete="off" data-i18n-skip data-preset-skip></div>
+        <div class="opt-row"><div class="opt-label">TURN-Benutzer
+            <small>Optionaler Benutzername f&uuml;r den eigenen TURN-Server (nur lokal gespeichert).</small></div>
+          <input type="text" id="on-turn-user" autocomplete="off" data-i18n-skip data-preset-skip></div>
+        <div class="opt-row"><div class="opt-label">TURN-Passwort
+            <small>Optionales Passwort bzw. Zugangsdaten f&uuml;r den eigenen TURN-Server (nur lokal gespeichert).</small></div>
+          <input type="password" id="on-turn-pass" autocomplete="off" data-i18n-skip data-preset-skip></div>
+      </details>
     </div>
     <div class="card subpage" id="sub-opt-stats">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>

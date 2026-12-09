@@ -136,13 +136,13 @@
     e.rundenN = n;
   }
 
-  // Adaptiver Verzug fuer die Interpolation des fernen Autos (ms): bei direktem WebRTC (~20 Hz)
-  // knapp hinter der neuesten Probe, beim Relais/WLAN passend zur gemessenen Verspaetung.
+  // Adaptiver Verzug fuer die Interpolation des fernen Autos (ms): bei direktem WebRTC / TURN (~20-25 Hz)
+  // knapp hinter der neuesten Probe (~60-150 ms), beim Relais/WLAN passend zur gemessenen Verspaetung.
   function eoAdaptiverVerzug(g, mono) {
     const p2pFrisch = !!(g && g.p2pAt && (mono - g.p2pAt) < 1800);
     const lags = g && Array.isArray(g.lags) ? g.lags : [];
-    const letzterLag = lags.length ? lags[lags.length - 1] : (p2pFrisch ? 60 : 400);
-    if (p2pFrisch) return Math.max(80, Math.min(500, letzterLag + 80));
+    const letzterLag = lags.length ? lags[lags.length - 1] : (p2pFrisch ? 45 : 400);
+    if (p2pFrisch) return Math.max(60, Math.min(250, letzterLag + 55));
     const ziel = g && Number.isFinite(g.verzugZiel) ? g.verzugZiel * 0.55 : (letzterLag + 200);
     return Math.max(250, Math.min(2200, ziel));
   }
