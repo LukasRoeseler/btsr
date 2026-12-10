@@ -42757,3 +42757,69 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
+
+  // v1.8.228 BESTELLT: "You removed the markings from the pitstop piece. Add them back in (virtual driving)"
+  stAdd('Virtuell v1.8.228: Boxenteil-Markierungen (Parkstriche und Punktreihe) sichtbar bei flachen und erhabenen Randstreifen', () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], mass = [];
+    let merkStr = null, merkRf = null, merkNpc = null;
+    try { merkStr = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { merkStr = null; }
+    try { merkRf = localStorage.getItem(VF_RANDFLACH_STORE); } catch (e) { merkRf = null; }
+    try { merkNpc = localStorage.getItem('omegasim-vf-npc'); } catch (e) { merkNpc = null; }
+    try {
+      const ers = codeToTrack(VF_ERSATZ_CODE);
+      const ptsV = trackGeschlossen(trackCenterline(ers.tiles)), nrmV = trackNormals(ptsV);
+      const S = vfBoxStriche(ptsV, nrmV, ers.tiles);
+      if (S.length !== 16 * 2 * 6 * 6) { f.push('vfBoxStriche Ecken: ' + S.length); return { ok: false, mass: f.join(' | ') }; }
+      let sx = 0, sz = 0;
+      const nE = S.length / 6;
+      for (let i = 0; i < nE; i++) { sx += S[i * 6]; sz += S[i * 6 + 2]; }
+      const mx = sx / nE, mz = sz / nE;
+      // Laengsrichtung am Boxenteil (Tile 1) fuer flachen Verfolger-Blickwinkel (~13 Grad), bei dem polygonOffset(-1,-4) vorher verdeckte.
+      const iPit = Math.max(0, ptsV.findIndex((p) => p.tile === 1));
+      const pA = ptsV[iPit], pB = ptsV[Math.min(ptsV.length - 1, iPit + 4)];
+      const dl = Math.hypot(pB.x - pA.x, pB.y - pA.y) || 1, lx = (pB.x - pA.x) / dl, lz = (pB.y - pA.y) / dl;
+
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      localStorage.setItem('omegasim-vf-npc', '0');
+      for (const rf of ['flach', 'erhaben']) {
+        localStorage.setItem(VF_RANDFLACH_STORE, rf);
+        if (!virtuellStarten({ tiles: ers.tiles, studie: true })) { return { skip: true, mass: 'kein WebGL' }; }
+        try {
+          if (!VF.boxStriche || VF.boxStriche.n !== 192) f.push(rf + ': VF.boxStriche fehlt');
+          const gl = VF.gl, cv = VF.cv;
+          if (VF.raf) { cancelAnimationFrame(VF.raf); VF.raf = 0; }
+          cv.width = 320; cv.height = 200;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, 320, 200);
+          gl.clearColor(0.2, 0.3, 0.4, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          const auge = [mx - lx * 26, 6.0, mz - lz * 26], ziel = [mx, 0.02, mz];
+          VF.augeJetzt = auge;
+          const blick = vfBlick(auge, ziel, VF_OBEN);
+          const pv = vfMal(vfPerspektive(45 * Math.PI / 180, 320 / 200, 0.5, 1300), blick);
+          // Auto weit weg stellen, damit nur Fahrbahn + Boxenmarkierungen im Messfenster liegen.
+          VF.x = mx - lx * 200; VF.y = mz - lz * 200;
+          vfSzeneMalen(gl, pv, blick, auge);
+          const px = new Uint8Array(160 * 100 * 4);
+          gl.readPixels(80, 50, 160, 100, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          let hell = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i] > 180 && px[i + 1] > 180 && px[i + 2] > 180 && Math.abs(px[i] - px[i + 2]) < 25) hell++;
+          }
+          if (!(hell >= 25)) f.push(rf + ': weisse Boxenmarkierungen verdeckt (' + hell + ' helle Pixel)');
+          mass.push(rf + ' ' + hell + ' px');
+        } finally {
+          virtuellBeenden();
+        }
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      try { if (merkStr === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkStr); } catch (e) { /* privat */ }
+      try { if (merkRf === null) localStorage.removeItem(VF_RANDFLACH_STORE); else localStorage.setItem(VF_RANDFLACH_STORE, merkRf); } catch (e) { /* privat */ }
+      try { if (merkNpc === null) localStorage.removeItem('omegasim-vf-npc'); else localStorage.setItem('omegasim-vf-npc', merkNpc); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });

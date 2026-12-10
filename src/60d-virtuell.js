@@ -8940,7 +8940,19 @@
       else gl.drawArrays(gl.TRIANGLES, 0, pu.n);
     };
     if (VF.boxStriche) {
+      // v1.8.228 BESTELLT: "You removed the markings from the pitstop piece. Add them back in (virtual driving)" -
+      // seit flachVorrang (v1.8.203) zeichnet F.strasse mit polygonOffset(-1, -4) und verdeckte die Parkstriche im Tiefentest.
+      // Ohne eigene Tiefenschreibung bleiben Kontaktschatten, Reifenspuren und LED-Spiegelungen sauber darueber; in Ultra
+      // bleibt die SSR-Spiegelmaske im Alpha-Kanal erhalten.
+      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      gl.depthMask(false);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -8);
+      if (VF.zielFb && VF.flaeche && VF.flaeche.maskeDirekt) gl.colorMask(true, true, true, false);
       zeichne(VF.boxStriche, VF_EINS);
+      if (VF.zielFb && VF.flaeche && VF.flaeche.maskeDirekt) gl.colorMask(true, true, true, true);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.depthMask(true);
+      if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     vfUltraSpurenMalen(gl, L);   // v1.7.17: Reifenspuren (Ultra)
@@ -11396,7 +11408,9 @@
     VF.boxBucht = vfBoxBucht(VF.pts, tiles); VF.boxStriche = null;
     try {
       // Freie Strecken haben statt der Carrera-Parkstriche ihre echte Boxengasse mit Steg (vfBahnGeometrie).
-      const S = frei ? [] : vfBoxStriche(VF.pts, VF.nrm, tiles, VF.boxBucht);
+      // v1.8.228: aus ptsVoll wie vfFlaechenBauen, damit auch ein Boxenteil direkt vor Start/Ziel deckungsgleich sitzt.
+      const nrmVoll = ptsVoll === VF.pts ? VF.nrm : trackNormals(ptsVoll);
+      const S = frei ? [] : vfBoxStriche(ptsVoll, nrmVoll, tiles);
       if (S.length) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); VF.boxStriche = { b, n: S.length / 6 }; }
     } catch (e) { VF.boxStriche = null; }
     VF.baeume = null; VF.weh = null; VF.waende = null; VF.kbaum = null; VF.kbaumSzene = []; VF.kbaumDeko = []; VF.kbaumStil = null;   // v1.7.88
