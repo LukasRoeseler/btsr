@@ -326,9 +326,10 @@
     // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos." Die Fotos zeigen zwei Eichenlaminate:
     // 'eiche' = warmes rotbraunes Eichenlaminat mit kraeftiger Maserung (feine dunkle Porenstriche) und dunklen schmalen Fugen,
     // 'grau' = helleres graubeiges Eichenlaminat. Kennungen bleiben (gespeicherte Wahl), nur Namen und Farben aendern sich.
+    // v1.8.197: Eiche natuerlicher (warmer Honig-Eichenton und sanfter Satinglanz wie Foto 21657.jpg)
     { id: 'eiche', name: 'Eiche rotbraun', art: 'diele', breiteCm: 19, laengeCm: 130, spalten: 8, zeilen: 1,
-      ton: [[152, 110, 86], [140, 99, 77], [162, 118, 93], [132, 93, 72], [147, 105, 82]], maser: [96, 62, 44],
-      kontrast: 0.62, ringCm: 0.9, poren: 6.0, ast: 0.25, glanz: 0.34 },
+      ton: [[156, 120, 88], [145, 110, 80], [165, 128, 95], [138, 104, 75], [151, 116, 85]], maser: [104, 73, 50],
+      kontrast: 0.52, ringCm: 0.95, poren: 4.5, ast: 0.22, glanz: 0.40 },
     { id: 'grau', name: 'Eiche grau-beige', art: 'diele', breiteCm: 19.3, laengeCm: 128.5, spalten: 8, zeilen: 1,
       ton: [[184, 164, 140], [172, 152, 129], [194, 174, 150], [163, 144, 122], [178, 158, 135]], maser: [124, 100, 78],
       kontrast: 0.50, ringCm: 1.1, poren: 3.5, ast: 0.3, glanz: 0.36 },
@@ -365,7 +366,7 @@
   const VF_FUGE_FARBE = [0.22, 0.22, 0.23];
   // v1.7.81: Querschnitt des Randsteins von innen (Fahrbahn) nach aussen: [Anteil der Breite, Anteil der Hoehe ky, Licht].
   const VF_RAND_PROFIL = [[0, 0.45, 0.78], [0.07, 0.85, 0.93], [0.16, 1, 1.0], [0.84, 1, 1.0], [0.93, 0.8, 0.9], [1, 0.35, 0.74]];
-  const VF_RAND_GLANZ = 0.24;
+  const VF_RAND_GLANZ = 0.56;   // v1.8.197: Randstreifen teilen denselben Satin-Kunststoffglanz wie die Bahn (Foto 21657.jpg)
   // v1.8.13 BESTELLT: "Add an option where the CH kerbs (Randstreifen) are not raised but like on the real track."
   // Optionen > Virtuell > Strecke und Umgebung: eben = bündig mit der Fahrbahn (nur aufgedruckt, gleiche Farben und
   // Pfeile), ohne Höhenstufe und ohne Rattern. Ab Werk aus (erhabener Randstein wie bisher); gilt ab der nächsten Fahrt.
@@ -615,7 +616,7 @@
     for (let y = 0; y < h; y++) {
       const yc = y * sy, tv = y / h;
       const versatz = wob(tv) * wa + wob2(tv) * 0.07 - cx, kat = bogen * (yc - cy) * (yc - cy);
-      const ende = y < 2 || y >= h - 2, aussen = y === 0 || y === h - 1, fase = y === 2 || y === h - 3;
+      const ende = y < 1 || y >= h - 1, aussen = y === 0 || y === h - 1, fase = y === 1 || y === h - 2;
       const zeile = ((y0 + y) * AW + x0) * 4, zf = y * w, py = ((y0 + y) / porenPx) | 0;
       if (py !== porenZeile) { porenZeile = py; for (let x = 0; x < w; x++) poren[x] = vfHash(x0 + x, py) > porenGrenze ? 1 : 0; }
       for (let x = 0; x < w; x++) {
@@ -634,8 +635,10 @@
         let hell = 1 + 0.04 * fl;
         if (poren[x]) hell *= P.poren > 2 ? 0.7 : 0.8;   // v1.8.13: Porenstriche der Laminate kraeftiger
         let g = P.glanz * (0.85 + 0.35 * fl) * (1 - 0.3 * dunkel);
-        if (ende || x < 2 || x >= w - 2) { hell *= (aussen || x === 0 || x === w - 1) ? 0.3 : 0.5; g = 0; }
-        else if (fase || x === 2 || x === w - 3) hell *= 1.05;
+        // v1.8.197: feine Haarfuge zwischen den Dielen wie auf Foto 21657.jpg statt breiter schwarzer Rinne
+        if (ende || x === 0 || x === w - 1) { hell *= (aussen || x === 0 || x === w - 1) ? 0.46 : 0.68; g *= 0.15; }
+        else if (x === 1 || x === w - 2) { hell *= 0.78; g *= 0.45; }
+        else if (fase || x === 2 || x === w - 3) hell *= 1.03;
         const i = zeile + x * 4;
         d[i] = (t0 + (m0 - t0) * k) * hell;
         d[i + 1] = (t1 + (m1 - t1) * k) * hell;
@@ -777,10 +780,12 @@
           // Braunschwarz (nicht blaustichig), feines Sandkorn (Spritzstruktur), das im Glanz als Koernung aufblitzt:
           // Korn nur im Glanzkanal (je Pixel 0,45..1,25) und eine Spur im Farbwert; wenige helle Koerner.
           if (art === 'kunststoff') {
+            // v1.8.197 BESTELLT: tiefes Anthrazit-Schwarz des echten ABS-Kunststoffs (Fotos 18056/21657, ohne Rotbraun-Stich,
+            // mit R > B + 3), feine Mikro-Spritzstruktur ohne Glitzer-Aliasing und dezente Staubpunkte.
             const kn = vfHash(s * SW + x + 4001, y + 8101), kn2 = vfHash(s * SW + x + 6203, y + 2909);
-            v = 21 + fleck[fi] * 1.1 + (v - 18 - fleck[fi] * 1.3) * 0.9 + (kn - 0.5) * 7 + (kn2 > 0.985 ? 14 : 0);
-            gl = (0.62 + 0.14 * glanzF[fi] + 0.05 * (sp > 1 ? 1 : sp)) * (0.7 + 0.6 * kn2);
-            fr = 1.9; fg = 0.95; fb = 0.78;
+            v = 18.5 + fleck[fi] * 0.9 + (v - 18 - fleck[fi] * 1.3) * 0.55 + (kn - 0.5) * 4.2 + (kn2 > 0.993 ? 11 : 0);
+            gl = (0.64 + 0.10 * glanzF[fi] + 0.05 * (sp > 1 ? 1 : sp)) * (0.86 + 0.28 * kn2);
+            fr = 1.13; fg = 1.00; fb = 0.91;
           }
           if (art === 'matte') {
             // v1.7.32: Matte - tiefschwarz, fein, gleichmaessig glaenzend; nur eine feine Stossfuge.
@@ -824,14 +829,14 @@
         for (let x = 0.3; x < 25; x += kb * 2) { g.fillRect(x, y0, kb, kl); g.fillRect(x + kb, y0 + kl + 0.35, kb, kl); }
         g.fillRect(0.3, y0 + kl + 0.08, 24.4, 0.2);
       }
-      // Kratzer: kurz, gut die Haelfte laengs (Autos und Raeder), der Rest kreuz und quer.
-      const anzahl = Math.round([16, 32, 55, 32][s] * (art === 'matte' ? 0.3 : art === 'asphalt' ? 0 : 1));
+      // Kratzer: kurz, gut die Haelfte laengs (Autos und Raeder), der Rest kreuz und quer (v1.8.197: dezenter wie Foto 21657).
+      const anzahl = Math.round([8, 16, 26, 16][s] * (art === 'matte' ? 0.3 : art === 'asphalt' ? 0 : 1));
       for (let k = 0; k < anzahl; k++) {
         const x = 0.5 + rnd() * 24, y = 0.4 + rnd() * 42.2;
-        const lang = 0.2 + Math.pow(rnd(), 3) * 3.2;
+        const lang = 0.2 + Math.pow(rnd(), 3) * 2.4;
         const w = rnd() < 0.55 ? (rnd() - 0.5) * 1.0 : rnd() * Math.PI;
         const dx = Math.sin(w) * lang, dy = Math.cos(w) * lang;
-        const a = 0.05 + Math.pow(rnd(), 2) * (s === 0 ? 0.12 : 0.24);
+        const a = 0.025 + Math.pow(rnd(), 2) * (s === 0 ? 0.06 : 0.11);
         g.strokeStyle = 'rgba(150,153,160,' + a.toFixed(3) + ')';
         g.lineWidth = 0.03 + rnd() * 0.05;
         g.beginPath(); g.moveTo(x, y);
@@ -890,8 +895,8 @@
     }
     g.putImageData(bild, 0, 0);
     const ph = SB * ECHT_PFEIL_H, pl = TK * (ECHT_PFEIL_L / ECHT_TAKT), kerbe = pl * 0.5 / ECHT_PFEIL_L;
-    // v1.8.13: Foto: Tuerkisblau und Orangerot, etwas gedeckter
-    [[RF ? RF.pfeile[0] : 'rgb(22,142,190)', 0], [RF ? RF.pfeile[1] : 'rgb(214,52,32)', SB]].forEach(([farbe, x0]) => {
+    // v1.8.13 / v1.8.197: Foto 21657.jpg: gedrucktes Carrera-Cyanblau und warmes Karminrot auf satiniertem Kunststoff
+    [[RF ? RF.pfeile[0] : 'rgb(24,144,198)', 0], [RF ? RF.pfeile[1] : 'rgb(206,45,34)', SB]].forEach(([farbe, x0]) => {
       for (let p = 0; p < 4; p++) {
         const cx = x0 + SB / 2, cy = p * TK + TK / 2, l = pl / 2, hh = ph / 2;
         g.fillStyle = farbe;
@@ -927,7 +932,9 @@
     const fertig = g.getImageData(0, 0, W, H).data, out = new Uint8Array(W * H * 4);
     for (let i = 0; i < out.length; i += 4) {
       out[i] = fertig[i]; out[i + 1] = fertig[i + 1]; out[i + 2] = fertig[i + 2];
-      out[i + 3] = fertig[i] + fertig[i + 1] + fertig[i + 2] > 600 ? 70 : 45;
+      // v1.8.197: Randstreifen sind auf denselben Satin-Kunststoff gedruckt wie die Fahrbahn (Foto 21657.jpg): gleicher
+      // weicher Fensterglanz statt matter Kante.
+      out[i + 3] = fertig[i] + fertig[i + 1] + fertig[i + 2] > 600 ? 156 : 146;
     }
     vfTexDaten.rand = { d: out, w: W, h: H };
     return vfTexDaten.rand;
@@ -1027,9 +1034,12 @@
     return String(src).split(nebel || vfNebelF()).join('0.0').replace(/clamp\(\(vd - 250\.0\) \/ 900\.0, 0\.0, 1\.0\)/g, '0.0');
   }
   function vfFotoGlsl() {
-    const wb = vfDrinnen() ? 'vec3(1.025, 1.0, 0.965)' : 'vec3(1.0, 1.0, 0.99)';
+    // v1.8.197: AgX-artiges weiches Auslaufen heller Lichter (LEDs, weisser Lack, Fensterglanz entsaettigen sanft ins Weisse
+    // statt hart zu clippen), saubere tiefe Schwarzwerte auf der Kunststoffbahn und neutraler Tageslicht-Weissabgleich.
+    const wb = vfDrinnen() ? 'vec3(1.01, 1.0, 0.99)' : 'vec3(1.0, 1.0, 0.99)';
     return 'vec3 foto(vec3 c){ c = clamp(c, 0.0, 1.0); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));'
-      + ' c = mix(vec3(l), c, 1.08); c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.2); return c * ' + wb + '; }';
+      + ' c = mix(vec3(l), c, 1.08 - 0.34 * smoothstep(0.66, 1.0, l)); c = clamp(c, 0.0, 1.0);'
+      + ' c = mix(c, c * c * (3.0 - 2.0 * c), 0.22); return c * ' + wb + '; }';
   }
   // v1.7.81 BESTELLT: "The kerbs could look a bit better and the track a bit more reflective" (Foto der echten Bahn: satiniertes
   // Schwarz, in dem sich das helle Umfeld breit spiegelt). Drinnen spiegeln sich die hellen Waende (warmes Grau), draussen
@@ -1050,16 +1060,19 @@
     const p = gl.createProgram();
     if (!qual) {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
-        'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform vec3 auge; uniform float glanz;'
+        'attribute vec3 p; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform vec3 auge; uniform float glanz; uniform float studio;'
         + 'varying vec2 vuv; varying vec3 vc; varying float vd; varying float vg; varying float vsd;'
         + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; vc = c; vd = gl_Position.w;'
-        + ' vec3 vn_ = normalize(auge - p); float e = 1.0 - max(vn_.y, 0.0); float hy_ = max(normalize(vec3(0.351, 0.902, 0.251) + vn_).y, 0.0);'
-        // v1.8.13: weniger Streiflicht-Grau (Foto: Bahn bleibt dunkel, nur breite Lichtflecke), e^4 statt e^3
-        + ' hy_ *= hy_; hy_ *= hy_; hy_ *= hy_; vg = glanz * (0.6 * e * e * e * e + 0.3 * hy_ * hy_);' + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
+        + ' vec3 vn_ = normalize(auge - p); float e = 1.0 - max(vn_.y, 0.0);'
+        // v1.8.197: lokaler kuehlweisser Wandfenster-Glanzfleck (4 Waende mit Fensterluecken) auf Satin-Kunststoff und Eiche
+        + ' float wx_ = abs(-vn_.x * 0.81 + vn_.z * 0.59), wz_ = abs(vn_.x * 0.59 + vn_.z * 0.81);'
+        + ' float wf_ = smoothstep(0.84, 0.99, max(wx_, wz_)) * smoothstep(0.10, 0.28, vn_.y) * (1.0 - smoothstep(0.48, 0.72, vn_.y));'
+        + ' vg = glanz * (mix(0.45, 0.06, studio) * e * e * e * e + 0.36 * wf_);'
+        + ' vec2 dd_ = p.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         'precision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nvarying highp vec2 vuv;\n#else\nvarying vec2 vuv;\n#endif\n'
         + 'varying vec3 vc; varying float vd; varying float vg; varying float vsd; uniform sampler2D tx; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne;'
-        + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + ' + vfGlanzFarbe() + ' * (vg * t.a)) * sonne;'
+        + 'void main(){ vec4 t = vuv.y < -0.5 ? vec4(0.93, 0.93, 0.94, 1.0) : texture2D(tx, vuv); vec3 c = (t.rgb * vc + vec3(0.86, 0.91, 0.98) * (vg * t.a)) * sonne;'
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
     } else {
       // Quality. Blickvektor und Schattenkoordinaten entstehen im Vertexshader (dort immer highp) und
@@ -1081,7 +1094,7 @@
         + 'float rausch(HP vec2 q){ HP vec2 i = floor(q); vec2 f = fract(q); f = f * f * (3.0 - 2.0 * f);'
         + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }' : '')
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
-        + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne;'
+        + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne; uniform float studio;'
         + (ULT ? '' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality (x dunkel, y glatt, z mittlerer Glanz, w Spiegelung)
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
@@ -1094,11 +1107,20 @@
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - qb.x) * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
         // v1.8.105: Glanzkorn (Sandkorn im Glanzkanal) zum mittleren Glanz hin geglaettet, Spiegelung der Fahrbahn schwaecher.
         // v1.8.175 (Leistung): V einmal normieren und Glanz-Pows bei matten Flaechen (Rasen, Auslauf) ueberspringen.
+        // v1.8.197: auf gebauter Carrera-Bahn (studio = 1) tiefes Anthrazit-Schwarz ohne grauen Rundum-Schleier, dafuer
+        // lokaler kuehlweisser Wandfenster-Glanzfleck (Foto 21657.jpg); Multiplikationsketten statt pow() fuer hoehere GPU-Leistung.
+        + ' c *= mix(1.0, 0.72, studio * step(0.45, glanz));'
         + ' if (glanz > 0.005) {'
-        + '   float ga = mix(t.a, qb.z, qb.y); vec3 V = normalize(vv);'
-        + '   float e = 1.0 - max(V.y, 0.0); float e2 = e * e; c += ' + vfGlanzFarbe() + ' * (glanz * 0.6 * e2 * e2 * ga * qb.w);'
+        + '   float ga = mix(t.a, qb.z, qb.y); vec3 V = normalize(vv); float gga = glanz * ga;'
+        + '   float e = 1.0 - max(V.y, 0.0); float e2 = e * e;'
+        + '   c += ' + vfGlanzFarbe() + ' * (gga * mix(0.55, 0.055, studio) * e2 * e2 * qb.w);'
+        + '   float wx = abs(-V.x * 0.81 + V.z * 0.59), wz = abs(V.x * 0.59 + V.z * 0.81);'
+        + '   float wF = smoothstep(0.83, 0.99, max(wx, wz)) * smoothstep(0.10, 0.27, V.y) * (1.0 - smoothstep(0.46, 0.70, V.y));'
+        + '   wF *= 0.60 + 0.40 * clamp(-V.x * 0.6 + V.z * 0.8, 0.0, 1.0);'
         + '   vec3 hs = normalize(vec3(0.3510, 0.9026, 0.2507) + V); float hy = max(hs.y, 0.0);'
-        + '   c += vec3(1.0, 0.97, 0.92) * pow(hy, 90.0) * glanz * ga * 3.0 + vec3(1.0, 0.98, 0.95) * pow(hy, 16.0) * glanz * ga * 0.3; }'
+        + '   float h2 = hy * hy; float h4 = h2 * h2; float h16 = h4 * h4; float h64 = h16 * h16;'
+        + '   c += vec3(0.84, 0.92, 1.0) * (wF * 0.48) * gga * studio;'
+        + '   c += vec3(0.96, 0.97, 1.0) * (h64 * h16) * gga * mix(2.8, 0.9, studio) + vec3(0.92, 0.95, 1.0) * h16 * gga * mix(0.28, 0.11, studio); }'
         // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
         // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }')
@@ -1121,7 +1143,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb',
+    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb', 'studio', 'boxAn',
       'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
@@ -1472,7 +1494,10 @@
             const yi = ky * PR[0][1], ya_ = ky * PR[PR.length - 1][1];
             if (flach) continue;   // v1.8.13: keine Seitenwände, der Streifen liegt bündig
             vfViereck(rand, [i0[0], yi, i0[1], uw, w0], [i1[0], yi, i1[1], uw, w1], [i1[0], 0, i1[1], uw, w1], [i0[0], 0, i0[1], uw, w0], fuge ? VF_FUGE_FARBE : wand);
-            vfViereck(rand, [o0[0], ya_, o0[1], uw, w0], [o1[0], ya_, o1[1], uw, w1], [o1[0], -0.05, o1[1], uw, w1], [o0[0], -0.05, o0[1], uw, w0], fuge ? VF_FUGE_FARBE : aussen);
+            // v1.8.197: schmale dunkle Schattenkante am Aussenfuss des Kunststoffteils, damit die Bahn plastisch auf dem Holzboden liegt (0 Extra-Dreiecke)
+            { const sa0 = off(i, (hw(i, sg) + kw + 0.36) * sg), sa1 = off(i + 1, (hw(i + 1, sg) + kw + 0.36) * sg);
+              const sA0 = lerp(sa0, sa1, s0), sA1 = lerp(sa0, sa1, s1), lip = fuge ? VF_FUGE_FARBE : [aussen[0] * 0.26, aussen[1] * 0.25, aussen[2] * 0.24];
+              vfViereck(rand, [o0[0], ya_, o0[1], uw, w0], [o1[0], ya_, o1[1], uw, w1], [sA1[0], 0.002, sA1[1], uw, w1], [sA0[0], 0.002, sA0[1], uw, w0], lip); }
           }
         }
         // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos." Schwarze Gummi-Ovale (Steckstifte) am Rand:
@@ -2676,6 +2701,7 @@
     } else {
       gl.uniform3f(u.auge, auge[0], auge[1], auge[2]);
       gl.uniform1i(u.tx, 0);
+      if (u.studio) gl.uniform1f(u.studio, (!VF.frei && !VF.gel) ? 1 : 0);
     }
     if (P.qual) {
       // Quality: Schattenkarte (Textur-Einheit 1), Tonemapping, Regler aus der Konsole (v1.3.124).
@@ -2945,7 +2971,7 @@
     return H.r ? vfMal(mp, vfRz(-H.r)) : mp;
   }
   const VF_EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.18, 0.22, 0.27];
+  const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.14, 0.18, 0.23];   // v1.8.197: dunkel-schieferblaues Polycarbonat wie Fotos 18056/22588
   // v1.8.13 BESTELLT (Luuke42/omegasim #22, gnen54): "die Scheiben der Fahrzeuge sind zu dunkel. So kann man nicht gescheit
   // fahren. Ein guter Wert sind 18% Toenung." Deckkraft der getoenten Scheiben von aussen gesehen (Alpha der Glasteile);
   // bisher fest 86 %. Vorgabe bleibt 86 %, Optionen > Darstellung > Scheibentoenung.
@@ -4042,7 +4068,7 @@
   // Carrera-Fahrbahn in Quality: Grundfarbe um dunkel dunkler wie in Ultra, Glanzkorn zu glatt Teilen zum mittleren Glanz
   // der Textur (wie gl2S in Ultra), Himmelsspiegelung mal spiegel, Relief mal bump. Performance und Ultra bleiben, kein
   // zusaetzlicher Texturzugriff (ein vec4-Uniform je Zeichenaufruf).
-  const VF_QUAL_BAHN = { dunkel: 0.25, glatt: 0.75, spiegel: 0.7, bump: 0.5 };
+  const VF_QUAL_BAHN = { dunkel: 0.34, glatt: 0.82, spiegel: 0.62, bump: 0.45 };   // v1.8.197: tieferes Satin-Schwarz wie Foto 21657
   // Mittlerer Glanz (Alphakanal) der Fahrbahntextur, je Bahnart einmal (jedes 7. Pixel reicht).
   const vfQualBahnMittel = {};
   function vfQualBahn() {
@@ -4882,7 +4908,7 @@
     const o = VF.p2.s;
     const bremst = !!(physEngine2.outputs && physEngine2.outputs.lights && physEngine2.outputs.lights.brake);
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, o.x, o.y, o.h, o.feder, o.lenkWinkel, o.raddreh, VF.radModell,
-      vfLichtMitHupe(!!headlightsOn), bremst, vfFederSicht(), o.pitch || 0, auge, vfLack(), null);
+      vfAutoLicht(!!headlightsOn), bremst, vfFederSicht(), o.pitch || 0, auge, vfLack(), null);
   }
   function vfSplitEnde() {
     const P = VF.p2;
@@ -5673,10 +5699,10 @@
         'precision mediump float; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; uniform vec3 dunst;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne; uniform float glas;'
         + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn);'
-        + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.2, 0.75, -0.6))), 0.0), 24.0);'
-        + ' float l = mix(1.0, 0.42 + 0.66 * d, licht); vec3 c = tb * tint * (l * sonne + emis) + vec3(s * 0.35 * licht) * sonne;'
-        // v1.7.30: Scheiben glaenzender (heller Himmelsschimmer und ein scharfer Glanzpunkt).
-        + ' c += (vec3(0.55, 0.65, 0.80) * (0.15 + 0.28 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 1.1)) * glas * sonne;'
+        + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.28, 0.84, -0.46))), 0.0), 24.0);'
+        + ' float l = mix(1.0, 0.38 + 0.68 * d + 0.08 * max(-N.y, 0.0), licht); vec3 c = tb * tint * l * sonne + tint * (emis * (0.45 + 0.55 * max(tb.r, max(tb.g, tb.b)))) + vec3(s * 0.32 * licht) * sonne;'
+        // v1.7.30 / v1.8.197: Scheiben aus glattem Schieferblau-Polycarbonat mit weichem Fensterschimmer
+        + ' c += (vec3(0.46, 0.58, 0.72) * (0.12 + 0.30 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 0.45)) * glas * sonne;'
         + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
@@ -5692,7 +5718,7 @@
         + 'uniform samplerCube umw; uniform float umwAn; uniform float dreck; uniform float nass; varying float vhy;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel;'
         + 'uniform float klar; uniform float glas; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel; uniform float lack; uniform vec3 sonne;'
-        + 'uniform vec3 horizont; uniform vec3 zenit;'
+        + 'uniform vec3 horizont; uniform vec3 zenit; uniform float studio;'
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
         + vfFotoGlsl() + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
@@ -5700,26 +5726,34 @@
         + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
         // v1.7.26 (Ultra): Dreck unten am Lack (staubig), Naesse macht ihn dunkler (der Glanz kommt unten dazu).
         + ' float dzz = dreck * (1.0 - smoothstep(0.12, 0.75, vhy)); tb = mix(tb, vec3(0.46, 0.41, 0.34), dzz * 0.8); tb *= 1.0 - 0.18 * nass;'
+        // v1.8.197: warmer Boden-Rueckwurf von Eiche/Bahn unten + kuehles Softbox-Tageslicht von oben (Fotos 22587/22588)
         + ' vec3 V = normalize(vv); float d = max(dot(N, L), 0.0); vec3 R = reflect(-L, N); float rv = max(dot(R, V), 0.0);'
-        + ' vec3 amb = mix(vec3(0.30, 0.27, 0.23), vec3(0.55, 0.68, 0.90), N.y * 0.5 + 0.5);'
-        + ' float sheen = pow(max(dot(N, normalize(L + V)), 0.0), 64.0) * 0.45;'
-        + ' float l = mix(1.0, 0.30 + 0.72 * d, licht);'
-        + (ULT ? VF_ULTRA_AUTO_FENSTER + ' vec3 c = pow(tb, vec3(2.2)) * tint * ((amb * 0.42 + l) * sonne + fzL * licht + emis);'
-               : ' vec3 c = pow(tb, vec3(2.2)) * tint * ((amb * 0.55 + l) * sonne + emis);')
+        + ' vec3 amb = mix(vec3(0.36, 0.30, 0.24), mix(vec3(0.55, 0.68, 0.90), vec3(0.68, 0.74, 0.82), studio), N.y * 0.5 + 0.5);'
+        + ' float sheen = pow(max(dot(N, normalize(L + V)), 0.0), 72.0) * 0.36;'
+        + ' float l = mix(1.0, 0.28 + 0.74 * d, licht);'
+        + ' vec3 emC = tint * (emis * (0.42 + 0.75 * max(tb.r, max(tb.g, tb.b))));'
+        + (ULT ? VF_ULTRA_AUTO_FENSTER + ' vec3 c = pow(tb, vec3(2.2)) * tint * ((amb * 0.42 + l) * sonne + fzL * licht) + emC;'
+               : ' vec3 c = pow(tb, vec3(2.2)) * tint * ((amb * 0.52 + l) * sonne) + emC;')
         // v1.5.157: Lack glaenzender. Der Hauptglanz wird enger (45 statt 24) und heller; der Klarlack
         // bekommt einen engen, kräftigeren Glanzpunkt statt der breiten Streuung (Exponent 6), und klar
         // steigt (0.3 -> 0.5), damit die Karosserie mehr Umgebung spiegelt ("nasser" Lack, v.a. Quality).
         + (ULT ? VF_ULTRA_AUTO_PLASTIK   // v1.7.119: Kunststoff wie die echten Autos (60m-material.js)
-               : ' c += vec3(pow(rv, 45.0) * 0.72 * licht + sheen * licht);'
-               + ' c += vec3(0.06, 0.07, 0.08) * klar * pow(rv, 45.0) * 1.6;'
+               : ' float pkQ = smoothstep(0.22, 0.46, klar);'
+               + ' float rv2 = rv * rv; float rv4 = rv2 * rv2; float rv16 = rv4 * rv4; float rv64 = rv16 * rv16;'
+               + ' c += vec3((rv64 * 0.62 * pkQ + rv16 * 0.14 * (1.0 - pkQ) + sheen * pkQ) * licht);'
                + ' vec3 Rv = reflect(-V, N); vec3 env = pow(mix(horizont, zenit, clamp(Rv.y * 1.5 + 0.1, 0.0, 1.0)), vec3(2.2));'
                // v1.5.94 (G2): der echte Himmel (Wolken, Sonne, Boden) aus der Umgebungskarte, leicht unscharf.
-               + ' if (umwAn > 0.5) env = pow(textureCube(umw, Rv, 1.5).rgb, vec3(2.2)) * 1.15;'
-               + ' c += env * klar * (1.0 - 0.5 * lack) * (0.05 + 0.6 * pow(1.0 - max(dot(N, V), 0.0), 5.0)) * 0.9 * (1.0 + 1.3 * nass);')
-        + ' c += vec3(pow(1.0 - max(dot(N, V), 0.0), 5.0) * glas * 0.9);'
-        // v1.7.30 BESTELLT: "make the car windows more shiny". Scheiben spiegeln jetzt Himmel und Umgebung (Umgebungskarte,
-        // vorher nur ueber klar = 0 abgeschaltet) und haben einen scharfen Sonnenpunkt.
-        + ' c += env * glas * (0.32 + 0.8 * pow(1.0 - max(dot(N, V), 0.0), 3.0)) + vec3(pow(rv, 140.0) * 1.1 * glas * licht);'   // v1.7.32: etwas weniger
+               + ' if (umwAn > 0.5) env = pow(textureCube(umw, Rv, 1.2).rgb, vec3(2.2)) * mix(1.1, 0.48, studio);'
+               // v1.8.197: definierte Zimmerfenster-Glanzbaender ueber Kotfluegel, Haube und Dachkante (Fotos 18056/22587), Dachdekor bleibt satt
+               + ' float sw1 = smoothstep(0.76, 0.95, dot(Rv, vec3(0.42, 0.70, 0.58)));'
+               + ' float sw2 = smoothstep(0.80, 0.97, dot(Rv, vec3(-0.55, 0.64, -0.54)));'
+               + ' vec3 envK = env + vec3(0.92, 0.96, 1.0) * (sw1 * 0.95 + sw2 * 0.48) * studio;'
+               + ' float e1Q = 1.0 - max(dot(N, V), 0.0); float e2Q = e1Q * e1Q; float frQ = e2Q * e2Q * e1Q;'
+               + ' c += envK * klar * (1.0 - 0.45 * lack) * (0.06 + 0.74 * frQ) * (1.0 + 1.3 * nass);')
+        // v1.8.197: glattes Schieferblau-Polycarbonat der 1:50-Scheiben (Fotos 18056/22588) ohne grellen Sonnenfleck mitten in der Heckscheibe
+        + ' if (glas > 0.001) { float e1G = 1.0 - max(dot(N, V), 0.0); float e2G = e1G * e1G; float frG = 0.09 + 0.72 * e2G * e2G;'
+        + '   float gw1 = smoothstep(0.64, 0.93, dot(Rv, vec3(0.42, 0.70, 0.58))) * studio;'
+        + '   c += env * glas * (frG * mix(1.0, 0.50, studio)) + vec3(0.76, 0.88, 1.0) * (gw1 * 0.75 * frG * glas) + vec3(pow(rv, 140.0) * (0.18 * (1.0 - studio)) * glas * licht); }'
         + (ULT ? ' { vec3 cl = c * 1.05; c = foto(pow(filmic(cl), vec3(1.0/2.2))) + max(cl - vec3(2.0), vec3(0.0)) * ueberK; }'
                : ' c = foto(pow(filmic(c * 1.05), vec3(1.0/2.2)));')   // v1.7.78: Fotolook wie der Boden
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
@@ -5747,7 +5781,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass',
+    ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass', 'studio',
       'fzM', 'fzT', 'fzN', 'fzHH', 'fzAnz', 'fzFarbe', 'ueberK', 'umwSchaerfe', 'boxMin', 'boxMax', 'umwOrt', 'boxAn'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     // Feste Zwischenspeicher fuer die Matrizen je Teil (keine Float32Array je Teil und Bild).
     return { p, u, qual: !!qual, ultra: ULT, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16),
@@ -9488,9 +9522,18 @@
       vfFlagPad.seit = null;
     }
   }
+  // v1.8.197: wie die echten Carrera-Hybrid-1:50-Autos (Fotos 18056/21657) und die NPCs leuchten die eisblauen LED-Scheinwerfer
+  // und das rote Ruecklichtband ab Werk als Tagfahrlicht (0,85, ohne langen Fernlichtkegel); Fernlicht (headlightsOn) = 1,0,
+  // ausdrueckliches Ausschalten ueber den Licht-Knopf (VF.taglichtAus) = 0.
+  function vfAutoLicht(fernAn) {
+    const hupe = vfLichtMitHupe(!!fernAn);
+    if (hupe !== !!fernAn) return hupe ? 1 : 0;
+    if (fernAn) return 1;
+    return (VF && VF.taglichtAus) ? 0 : 0.85;
+  }
   function vfModellMalen(gl, pv, blick, auge) {
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell,
-      vfLichtMitHupe(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
+      vfAutoLicht(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
       !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), vfBoxAnim());
   }
   // v1.7.6 BESTELLT: "beim Boxenstopp soll das Auto aufgebockt werden (wie ueblich bei einem GT3-Auto), erstelle dann
@@ -9531,6 +9574,15 @@
   }
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
+  // v1.8.197: Materialtrennung je Fahrzeugteil wie auf Fotos 22587/22588: matte schwarze Aero-/Carbon-/Gitterteile
+  // (Fluegel, Diffusor, Lufteinlaesse, Mechanik) deutlich rauer als der Klarlack, Spiegel/Auspuff/Bremssattel metallisch.
+  function vfTeilKlar(t, basis) {
+    const n = String((t && t.name) || '');
+    if (/SCHWARZ|CARBON|GRID|GRILLE|RADIATOR|MECHANIC|BANNER|UNDER|WIPER|STEER|^INT_|INTERIOR|SEAT/i.test(n)) return 0.08;
+    if (/MIRROR|EXALT|EXHAUST|CALIPER|CHROME/i.test(n)) return 0.58;
+    if (t && t.rolle === 'anbau') return 0.20;
+    return basis;
+  }
   function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
     if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
     const d = M.d, u = T.u;
@@ -9556,6 +9608,7 @@
     gl.uniformMatrix4fv(u.m, false, T.pv);
     vfTzSetzen(gl, u);
     gl.uniform1i(u.tx, 0);
+    if (u.studio) gl.uniform1f(u.studio, (!VF.frei && !VF.gel) ? 1 : 0);
     // v1.3.124 (nur Quality): Blickpunkt fuer den Glanz und Selbst-Schatten aus der Schattenkarte
     // (Textur-Einheit 1) - die Autos empfangen ihre eigenen Schatten.
     const hatSch = !!(T.qual && VF.schatte && VF.schM);
@@ -9652,10 +9705,10 @@
     // der Fallback, damit das Auto nicht "schwebt".
     if (M.schatten && !vfGeistA && !hatSch) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-      // Weicher Blob (nur noch als Fallback ohne Schattenkarte): voller Umriss, gut sichtbar.
+      // Weicher Blob (Performance und Fallback ohne Schattenkarte): v1.8.197 satter unter Chassis und Reifen (Foto 18056).
       const kd = 1;
-      setze(VF_EINS, [1, 1, 1], 0, 0.75, 1, 0, 0, 0);
-      const hb = d.breite * 0.62 * kd, hl = d.laenge * 0.55 * kd;
+      setze(VF_EINS, [1, 1, 1], 0, 0.88, 1, 0, 0, 0);
+      const hb = d.breite * 0.58 * kd, hl = d.laenge * 0.53 * kd;
       const q = [[hb, 0.012, hl + zSp, 0, 0], [-hb, 0.012, hl + zSp, 1, 0], [-hb, 0.012, -hl + zSp, 1, 1], [hb, 0.012, -hl + zSp, 0, 1]].map((p) => ort(lage, p).concat(p.slice(3)));
       flaeche([q[0], q[1], q[2], q[0], q[2], q[3]], M.schatten);
       gl.depthMask(true); gl.disable(gl.BLEND);
@@ -9666,7 +9719,8 @@
     const arL = (VF.ar || VF.marker) ? VF_AR_LICHT : null;
     // v1.7.32 GEMELDET: "Lichterleuchten realistischer machen (aktuell sehr extrem vor allem beim bremsen)". Seit 1.7.31
     // wirkt auch das Leuchten (Bloom); Selbstleuchten, Lichtpunkte und Kegel sind deshalb deutlich zurueckgenommen.
-    const ruecklichtEmis = (bremst ? 0.9 : (licht ? 0.4 : 0)) * (arL ? arL.emis : 1);
+    const lk = licht === true ? 1 : (licht || 0);
+    const ruecklichtEmis = (bremst ? 0.9 : (lk > 0 ? 0.62 * lk : 0)) * 3.55 * (arL ? arL.emis : 1);
     const lackTint = vfLackTint(lackHex);
     // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
     // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
@@ -9674,7 +9728,8 @@
     // v1.7.32 (Leistung): ab gut drei Wagenlaengen sieht man den Innenraum durch die Scheiben nicht mehr - weglassen.
     for (const t of Q.aufbauTeile) {
       if (fern && vfIstInnen(t)) continue;
-      const emis = t.rolle === 'scheinwerfer' ? (licht ? 1.3 * (arL ? arL.emis : 1) : 0) : t.rolle === 'ruecklicht' ? ruecklichtEmis : 0;
+      const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
+      const emis = istSw ? (lk > 0 ? 2.8 * lk * (arL ? arL.emis : 1) : 0) : istRl ? ruecklichtEmis : 0;
       // Karosserie mit leichtem Clear-Coat-Glanz (klar, nur Quality), Scheiben/Glas dagegen nicht.
       // Der Lack betrifft nur Karosserieteile: Scheinwerfer, Ruecklichter und Scheiben bleiben unveraendert.
       // v1.6.91 BESTELLT: "exhaust pipes, lights, etc. still get colored. this shouldn't happen." Die
@@ -9686,7 +9741,9 @@
       // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
       // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
       dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, lackTeil ? lackTint : VF_WEISS, emis, 1, 0, 1, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5, 0, lackTeil && lackHex ? 1 : 0);
+      const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? [0.44, 0.76, 1.0] : (istRl && (lk > 0 || bremst) ? [1.0, 0.035, 0.008] : VF_WEISS));
+      const teilKlar = vfTeilKlar(t, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5);
+      setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
       teil(t);
     }
     dreckJetzt = 0;
@@ -9709,7 +9766,8 @@
       const w = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
         vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
       // v1.5.104 (aus PR 3 von gnen54): Teile mit "achse" (vorn/hinten) nur an dieser Achse - eigene Raeder je Achse (Spider NG1).
-      radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; setze(w, [1, 1, 1], 0, 1, 0, 1, 0.2, 0); teil(t); });
+      // v1.8.197: matte Gummireifen (0,04) vs metallisch glaenzender Felgenrand (0,52) wie auf Foto 22587.jpg
+      radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; const rk = /RIM|FELGE|WHEEL/i.test(String(t.name || '')) ? 0.52 : 0.04; setze(w, [1, 1, 1], 0, 1, 0, 1, rk, 0); teil(t); });
       // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch viermal leicht verdreht und durchscheinend.
       const unsch = radTeile.length ? vfUltraRadUnschaerfe(x, y) : 0;
       if (unsch > 0.05) {
@@ -9756,15 +9814,31 @@
     // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     for (const t of Q.glasTeile) {
-      if (t.rolle === 'glas') { setze(aufbau, VF_GLAS_TINT, 0, innen ? Math.min(0.12, vfScheibenToenung()) : vfScheibenToenung(), 0, 1, 0, innen ? 0.2 : 1); teil(t); }
-      else { setze(aufbau, VF_WEISS, licht ? 0.6 * (arL ? arL.emis : 1) : 0, 0.9, 1, 1, 0, 0.5); teil(t); }
+      // v1.8.197: Lampenglaeser (EXT_Glass_Emissive_Front/Rear am Porsche 992) nicht als dunkelblaue Fensterscheibe toenen:
+      // hinten rubinrot leuchtendes Ruecklichtband (Fotos 21657/22587), vorn klares LED-Scheinwerferglas (Foto 18056).
+      const gn = String(t.name || '');
+      if (/EMISSIVE.*REAR|TAILLIGHT/i.test(gn)) {
+        const re = (bremst ? 1.85 : (lk > 0 ? 0.95 * lk : 0.03)) * (arL ? arL.emis : 1);
+        setze(aufbau, [0.96, 0.03, 0.008], re, 0.68, 0, 1, 0, 0.18); teil(t);
+      } else if (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT/i.test(gn)) {
+        setze(aufbau, lk > 0 ? [0.42, 0.75, 1.0] : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
+      } else {
+        const gt = vfScheibenToenung();
+        setze(aufbau, VF_GLAS_TINT, 0, innen ? Math.min(0.12, gt) : Math.max(gt, 0.91), 0, 1, 0, innen ? 0.2 : 1); teil(t);
+      }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
-    // 5. Leuchten: Lichtpunkte (zur Kamera gedreht) und vorn der Lichtkegel auf der Bahn (nicht fuer sehr ferne Autos).
+    // 5. Leuchten: Lichtpunkte (nur von der zugewandten Fahrzeugseite, kein Ueberstrahlen um die Kotfluegel von hinten!)
+    // und langer Scheinwerferkegel nur in Daemmerung/Nacht/Regen (spart tagsueber 3 Dynamic-Draws je Auto).
     if (entf < 220) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const rechts = [blick[0], blick[4], blick[8]], oben = [blick[1], blick[5], blick[9]];
+    const hr = h * Math.PI / 180, cfx = Math.sin(hr), cfz = -Math.cos(hr);
+    const bvx = auge ? (auge[0] - x) / Math.max(0.01, entf) : -cfx, bvz = auge ? (auge[2] - y) / Math.max(0.01, entf) : -cfz;
+    const vorSicht = Math.max(0, Math.min(1, (cfx * bvx + cfz * bvz + 0.05) / 0.45));
+    const rueckSicht = Math.max(0, Math.min(1, (-(cfx * bvx + cfz * bvz) + 0.12) / 0.45));
     const punkt = (p, gr, farbe, staerke) => {
+      if (staerke < 0.015) return;
       if (arL) { gr *= arL.gross; staerke *= arL.staerke; }
       const c = ort(aufbau, p), k = gr * s;
       const e = (a, b) => [c[0] + (rechts[0] * a + oben[0] * b) * k, c[1] + (rechts[1] * a + oben[1] * b) * k, c[2] + (rechts[2] * a + oben[2] * b) * k];
@@ -9772,21 +9846,26 @@
       setze(VF_EINS, farbe, 0, staerke, 1, 0, 0, 0);
       flaeche([q[0], q[1], q[2], q[0], q[2], q[3]], M.glanz);
     };
-    if (licht) {
-      const vorn = d.laenge / 2 + zSp;
-      // v1.7.74: nachts heller, laenger und breiter (vfNachtLicht).
-      const nl = vfNachtLicht(), weit = 13 + 11 * nl, breit = 3.2 + 2.2 * nl;
-      const kegel = [[0.9, 0.02, vorn, 0.25, 0.5], [-0.9, 0.02, vorn, 0.75, 0.5], [-breit, 0.02, vorn + weit, 1, 1], [breit, 0.02, vorn + weit, 0, 1]]
-        .map((p) => ort(lage, p).concat(p.slice(3)));
-      setze(VF_EINS, [1, 0.95, 0.82], 0, 0.22 * (1 + 1.8 * nl) * (arL ? arL.kegel : 1), 1, 0, 0, 0);
-      flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
-      (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
-        .forEach((l) => punkt(l, l[3] * 1.8 * (1 + 0.35 * vfNachtLicht()), [1, 0.96, 0.85], 0.6 * (1 + 0.7 * vfNachtLicht())));
-      (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
-        .forEach((l) => punkt(l, l[3] * 1.1, [1, 0.1, 0.06], 0.3));
+    if (lk > 0) {
+      const nl = vfNachtLicht(), nassK = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
+      if (lk >= 0.95 && (nl > 0.05 || nassK > 0.2)) {
+        const vorn = d.laenge / 2 + zSp, weit = 11 + 13 * nl, breit = 2.8 + 2.4 * nl;
+        const kegel = [[0.85, 0.02, vorn, 0.25, 0.5], [-0.85, 0.02, vorn, 0.75, 0.5], [-breit, 0.02, vorn + weit, 1, 1], [breit, 0.02, vorn + weit, 0, 1]]
+          .map((p) => ort(lage, p).concat(p.slice(3)));
+        setze(VF_EINS, [0.84, 0.92, 1.0], 0, (0.18 * nl + 0.08 * nassK) * (arL ? arL.kegel : 1), 1, 0, 0, 0);
+        flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
+      }
+      if (vorSicht > 0.01) {
+        (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
+          .forEach((l) => punkt(l, l[3] * (1.15 + 0.55 * nl), [0.46, 0.78, 1.0], (0.72 + 0.55 * nl) * lk * vorSicht));
+      }
+      if (rueckSicht > 0.01) {
+        (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
+          .forEach((l) => punkt(l, l[3] * 1.15, [1, 0.08, 0.02], 0.42 * lk * rueckSicht));
+      }
     }
-    if (bremst) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
-      .forEach((l) => punkt(l, l[3] * 1.4, [1, 0.08, 0.04], 0.5));
+    if (bremst && rueckSicht > 0.01) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
+      .forEach((l) => punkt(l, l[3] * 1.35, [1, 0.14, 0.05], 0.55 * rueckSicht));
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
     [T.ap, T.an, T.auv].forEach((a) => gl.disableVertexAttribArray(a));
@@ -10888,8 +10967,9 @@
       }
       else if (b.dataset.vf === 'wetter') vfWetterKnopf();
       else if (b.dataset.vf === 'licht') {
-        // Dasselbe wie Dreieck im Cockpit: der Schalter im Armaturenbrett bleibt gleich.
+        // Dasselbe wie Dreieck im Cockpit: der Schalter im Armaturenbrett bleibt gleich; Ausschalten nimmt auch das Tagfahrlicht weg.
         headlightsOn = !headlightsOn;
+        VF.taglichtAus = !headlightsOn;
         const cb = $('dash-head-toggle');
         if (cb) cb.checked = headlightsOn;
         showHudToast(t(headlightsOn ? 'Licht an' : 'Licht aus'));
@@ -10927,6 +11007,7 @@
     VF.flaggeVorher = (typeof flagState !== 'undefined') ? flagState : null;
     // v1.5.90 BESTELLT: virtuell faehrt man ab Werk ohne Licht ("Licht" oben schaltet es an). Der Schalter des echten
     // Fahrens kommt beim Beenden zurueck.
+    VF.taglichtAus = false;
     VF.lichtVorher = (typeof headlightsOn === 'undefined') ? null : headlightsOn;
     if (VF.lichtVorher !== null) { headlightsOn = false; const cbL = $('dash-head-toggle'); if (cbL) cbL.checked = false; }
     // v1.7.70: nachts faehrt man mit Licht.

@@ -226,30 +226,34 @@
     const scharf = () => { if ('filter' in c) c.filter = 'none'; };
     // 2. Kontaktschatten am Aussenrand (auf dem Gras), dann die Strecke neutral darueber.
     c.globalCompositeOperation = 'multiply';
+    const istPlastik = typeof vfBahnArt === 'function' && vfBahnArt() !== 'asphalt' && !(typeof VF !== 'undefined' && VF.frei);
     weich(2.2);
-    c.strokeStyle = vfLmFarbe(0.58); c.lineWidth = 5.5; c.lineJoin = 'round';   // v1.7.26: kraeftiger
+    c.strokeStyle = vfLmFarbe(istPlastik ? 0.50 : 0.58); c.lineWidth = 5.5; c.lineJoin = 'round';
     c.beginPath(); pfad(L); c.stroke();
     c.beginPath(); pfad(Rr); c.stroke();
     scharf();
     c.globalCompositeOperation = 'source-over';
     c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')';
     c.beginPath(); pfad(L); pfad(Rr); c.fill('evenodd');
-    // v1.7.26: Asphalt am Rand etwas dunkler, Ideallinie (Gummiabrieb zur Kurveninnenseite), Risse und Flicken.
+    // v1.7.26 / v1.8.197: auf Asphalt dunkler Rand, Gummiabrieb, Risse und Teerflicken; auf Carrera-Kunststoff nur dezente
+    // Fahrspur ohne Asphalt-Teerflicken oder Strassenrisse (Fotos 18056/21657).
     c.globalCompositeOperation = 'multiply';
-    weich(1.2);
-    c.strokeStyle = vfLmFarbe(0.86); c.lineWidth = 2.2;
-    const innen = vfHalbW() - 1.0;
-    c.beginPath(); pfad(kante(innen)); c.stroke();
-    c.beginPath(); pfad(kante(-innen)); c.stroke();
+    if (!istPlastik) {
+      weich(1.2);
+      c.strokeStyle = vfLmFarbe(0.86); c.lineWidth = 2.2;
+      const innen = vfHalbW() - 1.0;
+      c.beginPath(); pfad(kante(innen)); c.stroke();
+      c.beginPath(); pfad(kante(-innen)); c.stroke();
+    }
     if (typeof vfUltraKruemmung === 'function') {
       const kr = vfUltraKruemmung(pts);
       const ideal = pts.map((p, i) => { const off = Math.max(-0.62, Math.min(0.62, kr[i] * 22)) * vfHalbW() * VF_LM_INNEN; return [p.x + nrm[i].x * off, p.y + nrm[i].y * off]; });
       weich(2.4);
-      c.strokeStyle = vfLmFarbe(0.84); c.lineWidth = VF_AUTO.B * 0.9;
+      c.strokeStyle = vfLmFarbe(istPlastik ? 0.93 : 0.84); c.lineWidth = VF_AUTO.B * 0.9;
       c.beginPath(); pfad(ideal); c.stroke();
     }
     scharf();
-    for (let i = 0; i < Math.min(140, pts.length); i++) {
+    for (let i = 0; !istPlastik && i < Math.min(140, pts.length); i++) {
       const k = Math.floor(zufall() * pts.length), p = pts[k], n = nrm[k], q = (zufall() - 0.5) * 1.6 * vfHalbW();
       const x = p.x + n.x * q, z = p.y + n.y * q, w = Math.atan2(n.y, n.x);
       if (zufall() < 0.45) {

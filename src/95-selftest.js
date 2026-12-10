@@ -42142,3 +42142,107 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Initial-WS 1006 -> /leave + Apps-Script-Rueckfall + wsBlockiertBis + /ws-ping Erkennung ok' };
   });
+
+  // v1.8.197 BESTELLT: "Improve the graphics of virtual driving while making sure that the performance is still as good.
+  // There are photographs of the track and cars ... and I want the virtual driving to look photorealistic."
+  stAdd('Virtuell v1.8.197: Fotorealistische Grafik (Satin-ABS-Bahn, Randstreifen-Glanz, LED-Spiegelungen im Stapel, Materialtrennung, AgX-Tonwert, Shader)', () => {
+    if (typeof vfProgrammFlaeche !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [], m = [];
+    const alt = {
+      ultra: VF.ultra, fk: VF.ultraShaderKaputt, ak: VF.ultraAutoKaputt, u2: VF.ultra2, foto: VF.foto, fotoK: VF.fotoKaputt,
+      tagAus: VF.taglichtAus, p2: VF.p2, ar: VF.ar, mk: VF.marker, fl: VF.flaeche, npcs: VF.npcs, prog: VF.prog,
+      auge: VF.augeJetzt, x: VF.x, y: VF.y, h: VF.h, hub: VF.hubschrauber, bahnS: null
+    };
+    try { alt.bahnS = localStorage.getItem(VF_BAHN_STORE); } catch (e) { alt.bahnS = null; }
+    try {
+      // 1. Satin-ABS-Kunststoffbahn: tiefes Anthrazit ohne Rotbraun-Stich (R < 32, R - B zwischen 3 und 8), Randstreifen mit Satinglanz.
+      vfBahnSetzen('kunststoff');
+      const bd = vfBahnTexturDaten();
+      let sr = 0, sb = 0, n = 0;
+      for (let y = 400; y < 700; y += 5) for (let x = 100; x < 400; x += 5) { const i = (y * bd.w + x) * 4; sr += bd.d[i]; sb += bd.d[i + 2]; n++; }
+      const mr = sr / n, mb = sb / n;
+      if (!(mr < 32 && mr > mb + 3 && mr - mb < 8)) f.push('Kunststoff-Farbe R=' + mr.toFixed(1) + ' B=' + mb.toFixed(1));
+      const rd = vfRandTexturDaten();
+      let ra = 0, rn = 0;
+      for (let i = 3; i < rd.d.length; i += 4 * 113) { ra += rd.d[i]; rn++; }
+      if (!(ra / rn > 135 && VF_RAND_GLANZ >= 0.5)) f.push('Randstreifen-Satinglanz alpha=' + (ra / rn).toFixed(1) + ' glanz=' + VF_RAND_GLANZ);
+      m.push('Bahn R/B ' + mr.toFixed(1) + '/' + mb.toFixed(1) + ', Rand-Alpha ' + (ra / rn).toFixed(0));
+
+      // 2. Materialtrennung je Fahrzeugteil (vfTeilKlar), Tagfahrlicht (vfAutoLicht) und AgX-Lichter-Entsaettigung (vfFotoGlsl).
+      if (typeof vfTeilKlar !== 'function') f.push('vfTeilKlar fehlt');
+      else {
+        if (!(vfTeilKlar({ name: 'EXT_Carpaint_Schwarz', rolle: 'anbau' }, 0.5) <= 0.12)) f.push('schwarze Aero nicht matt');
+        if (!(vfTeilKlar({ name: 'INT_Carbon_1', rolle: 'anbau' }, 0.5) <= 0.12)) f.push('Carbon nicht matt');
+        if (!(vfTeilKlar({ name: 'MIRROR', rolle: 'anbau' }, 0.5) >= 0.55)) f.push('Spiegel nicht metallisch');
+        if (vfTeilKlar({ name: 'EXT_Carpaint_Inst', rolle: 'karosserie' }, 0.9) !== 0.9) f.push('Karosserie-Klarlack veraendert');
+      }
+      if (typeof vfAutoLicht !== 'function') f.push('vfAutoLicht fehlt');
+      else {
+        VF.taglichtAus = false;
+        if (!(vfAutoLicht(false) > 0.7 && vfAutoLicht(false) < 0.95)) f.push('Tagfahrlicht ab Werk ' + vfAutoLicht(false));
+        if (vfAutoLicht(true) !== 1) f.push('Fernlicht ' + vfAutoLicht(true));
+        VF.taglichtAus = true;
+        if (vfAutoLicht(false) !== 0) f.push('Tagfahrlicht trotz Ausschalten an');
+        VF.taglichtAus = false;
+      }
+      if (vfFotoGlsl().indexOf('smoothstep(0.66, 1.0, l)') < 0) f.push('AgX-Spitzlicht-Roll-Off fehlt in vfFotoGlsl');
+
+      // 3. AR (vfOhneNebel), Split-Screen (VF.p2 schaltet Fotopuffer ab) und ManyLaps-Haken intakt.
+      const nb = vfNebelF();
+      if (vfOhneNebel('float f = ' + nb + ';', nb).indexOf('0.0') < 0) f.push('AR-Nebelersatz gebrochen');
+      VF.ultra = true; VF.p2 = { s: { x: 0, y: 0, h: 0 } };
+      if (vfFotoAn()) f.push('Fotopuffer trotz Split-Screen aktiv');
+      VF.p2 = null;
+
+      // 4. Alle Shader (Performance, Quality, Ultra, Bodenflecken-Stapel, Fotolook) kompilieren ohne GL-Fehler/Fallback;
+      //    vfBodenFleckenMalen buendelt Schatten + LED-Spiegelungen in hoechstens 2 drawArrays-Aufrufen fuer 4 Autos.
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = cv.getContext('webgl', { alpha: false });
+      if (!gl) m.push('WebGL hier nicht verfuegbar');
+      else {
+        try {
+          VF.ultra = true; VF.ultraShaderKaputt = false; VF.ultraAutoKaputt = false; VF.ultra2 = undefined;
+          const fp = vfProgrammFlaeche(gl, false), fq = vfProgrammFlaeche(gl, true, false);
+          const tp = vfProgrammTex(gl, false), tq = vfProgrammTex(gl, true, false);
+          if (!fp.u.studio || !fq.u.studio || !tp.p || !tq.u.studio) f.push('studio-Uniform fehlt');
+          if (gl.getExtension('OES_standard_derivatives')) {
+            const fu = vfProgrammFlaeche(gl, true, true), tu = vfProgrammTex(gl, true, true);
+            if (!fu.ultra || !tu.ultra || VF.ultraShaderKaputt || VF.ultraAutoKaputt) f.push('Ultra-Shader-Fallback aktiv');
+            if (!fu.u.boxAn || !fu.u.studio || !tu.u.studio) f.push('Ultra-Uniforms unvollstaendig');
+          }
+          const u2 = vfUltra2Prog(gl);
+          if (!u2 || !u2.stapel || !u2.stapelBuf) f.push('Stapel-Programm fuer Bodenflecken fehlt');
+          else {
+            VF.prog = vfProgramm(gl);
+            VF.flaeche = { glanzBahn: 0.62 };
+            VF.hubschrauber = false; VF.ar = null; VF.marker = null;
+            VF.x = 0; VF.y = 0; VF.h = 0; VF.augeJetzt = [0, 4, 12];
+            VF.npcs = [{ x: 4, y: -12, h: 0, kmh: 50 }, { x: -4, y: -22, h: 0, kmh: 50 }, { x: 3, y: -32, h: 0, kmh: 50 }];
+            let draws = 0;
+            const origDraw = gl.drawArrays.bind(gl);
+            gl.drawArrays = function(mode, first, count) { draws++; return origDraw(mode, first, count); };
+            try { vfBodenFleckenMalen(gl, VF_EINS, true); } finally { gl.drawArrays = origDraw; }
+            if (!(draws === 2)) f.push('Bodenflecken-Stapel brauchte ' + draws + ' statt 2 drawArrays');
+            m.push('4 Autos in ' + draws + ' Stapel-Draws');
+          }
+          if (gl.getExtension('WEBGL_depth_texture')) {
+            VF.foto = undefined; VF.fotoKaputt = false;
+            const F = vfFotoBauen(gl);
+            if (!F || !F.ao || !F.ssr || !F.weich || !F.misch || !F.aus) f.push('Foto-Programme unvollstaendig');
+          }
+          const err = gl.getError();
+          if (err !== 0) f.push('WebGL-Fehler ' + err);
+        } finally {
+          const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.ultra = alt.ultra; VF.ultraShaderKaputt = alt.fk; VF.ultraAutoKaputt = alt.ak; VF.ultra2 = alt.u2;
+      VF.foto = alt.foto; VF.fotoKaputt = alt.fotoK; VF.taglichtAus = alt.tagAus; VF.p2 = alt.p2;
+      VF.ar = alt.ar; VF.marker = alt.mk; VF.flaeche = alt.fl; VF.npcs = alt.npcs; VF.prog = alt.prog;
+      VF.augeJetzt = alt.auge; VF.x = alt.x; VF.y = alt.y; VF.h = alt.h; VF.hubschrauber = alt.hub;
+      try { if (alt.bahnS === null) localStorage.removeItem(VF_BAHN_STORE); else localStorage.setItem(VF_BAHN_STORE, alt.bahnS); } catch (e) { /* privat */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') + '; alle Shader (Perf/Qual/Ultra/Foto) fehlerfrei' };
+  });

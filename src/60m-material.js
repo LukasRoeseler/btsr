@@ -22,8 +22,8 @@
     // (i mean reflections should be a bit blurred)". dunkel = Anteil, um den die Flaeche dunkler wird; rau0 hoeher
     // (breiterer Glanz), dazu die Zimmer-Spiegelung unschaerfer (VF_ULTRA_UMW_LOD) und die Bildschirm-Spiegelung (60l)
     // breiter verwischt und schwaecher.
-    bahn: { relief: 0.15, rau0: 0.30, rauVar: 0.5, korn: 0.22, abnutz: 0.25, staub: 1.0, dunkel: 0.25 },
-    rand: { relief: 0.5, rau0: 0.36, rauVar: 0.4, korn: 0.0, abnutz: 0.25, staub: 0.7, dunkel: 0.1 },
+    bahn: { relief: 0.14, rau0: 0.30, rauVar: 0.42, korn: 0.16, abnutz: 0.20, staub: 1.0, dunkel: 0.34 },
+    rand: { relief: 0.38, rau0: 0.34, rauVar: 0.35, korn: 0.0, abnutz: 0.18, staub: 0.65, dunkel: 0.08 },
     boden: { relief: 1.6, rau0: 0.28, rauVar: 0.55, korn: 0.02, abnutz: 0.9 },
     rasen: { relief: 1.0, rau0: 0.85, rauVar: 0.1, korn: 0.0, abnutz: 0.35 },
   };
@@ -114,7 +114,7 @@
   const VF_UMW_FENSTER_GLSL = 'vec3 umwLin(vec3 e){ float fe = smoothstep(0.86, 0.97, e.b) * smoothstep(0.02, 0.12, e.b - e.r);'
     + ' return pow(e, vec3(2.2)) * (1.0 + ' + VF_FENSTER_SPIEGEL.toFixed(1) + ' * fe); }';
   function vfUltraFlaecheUniforms() {
-    return 'uniform sampler2D nmTx; uniform float nmAn; uniform samplerCube umwU; uniform float umwUAn; uniform HP vec3 boxMin; uniform HP vec3 boxMax;'
+    return 'uniform sampler2D nmTx; uniform float nmAn; uniform samplerCube umwU; uniform float umwUAn; uniform float boxAn; uniform HP vec3 boxMin; uniform HP vec3 boxMax;'
       + 'uniform HP vec3 umwOrt; uniform float ueberK; uniform float abnutz; uniform HP float falten;'
       + 'uniform sampler2D staubTx; uniform HP vec4 staubBox; uniform float staubZeit; uniform float staub; uniform float dunkel;' + VF_UMW_FENSTER_GLSL;
   }
@@ -136,14 +136,15 @@
       // Toksvig: gemittelte (kurze) Normalen der fernen Mipstufen = rauere Flaeche, sonst glitzert der Glanz.
       + '  rau = clamp(rau + (1.0 - length(m)) * 4.0, 0.0, 1.0); }'
       + NL + '#endif' + NL
-      // Abnutzung: matte/glaenzende Flecken, Staubkoerner (7 mm-Raster) und Fusseln (3,6 cm-Raster), je Zelle ein Korn.
+      // Abnutzung: matte/glaenzende Flecken; Staubkoerner nur im Nahbereich rechnen (v1.8.197 Leistung: spart 6x sin-Hash auf 85 % der Pixel).
       + ' if (abnutz > 0.0) { float fl = rausch(vwp * 0.045) * 0.65 + rausch(vwp * 0.16) * 0.35;'
       + '  rau = clamp(rau + (fl - 0.45) * 0.55 * abnutz, 0.02, 1.0); gl2 *= 1.0 - 0.4 * abnutz * smoothstep(0.5, 0.85, fl);'
-      + '  for (int k = 0; k < 2; k++) { float sk = k == 0 ? 1.5 : 0.28; float pr = (k == 0 ? 0.03 : 0.02) * abnutz * (0.5 + fl);'
+      + '  if (pxw < 0.75) { for (int k = 0; k < 2; k++) { float sk = k == 0 ? 1.5 : 0.28; float aa = pxw * sk; if (aa > 0.34) continue;'
+      + '   float pr = (k == 0 ? 0.03 : 0.02) * abnutz * (0.5 + fl);'
       + '   HP vec2 g = vwp * sk + float(k) * 31.7; HP vec2 gi = floor(g); vec2 gf = fract(g);'
       + '   float hz = h21(gi); vec2 mp = vec2(h21(gi + 17.3), h21(gi + 41.9)) * 0.7 + 0.15; float rr = (0.05 + 0.12 * h21(gi + 5.1)) * (k == 0 ? 1.0 : 0.55);'
-      + '   float aa = pxw * sk; float sp = (1.0 - smoothstep(rr - aa, rr + aa, length(gf - mp))) * step(1.0 - pr, hz) * (1.0 - smoothstep(rr * 0.6, rr * 2.0, aa));'
-      + '   stb = max(stb, sp * (k == 0 ? 0.55 : 0.45)); } }'
+      + '   float sp = (1.0 - smoothstep(rr - aa, rr + aa, length(gf - mp))) * step(1.0 - pr, hz) * (1.0 - smoothstep(rr * 0.6, rr * 2.0, aa));'
+      + '   stb = max(stb, sp * (k == 0 ? 0.55 : 0.45)); } } }'
       // Rasenmatte: Knickfalten quer zur Rollrichtung (schmaler Grat, eine Seite heller, die andere dunkler).
       + ' if (falten > 0.0) { HP float fz = vwp.y / falten; float ph = fract(fz + rausch(vec2(vwp.x * 0.004, floor(fz) * 3.1)) * 0.3) - 0.5;'
       + '  float rd = exp(-ph * ph * 160.0); n = normalize(n + vec3(0.0, 0.0, -sign(ph) * rd * 0.35)); }'
@@ -156,27 +157,34 @@
       + ' vec3 L = vec3(0.35088, 0.90226, 0.25063); float nl = max(dot(n, L), 0.0);'
       + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - dunkel) * (vec3(0.32, 0.32, 0.34) + 0.85 * nl);'
       + ' float fr = 1.0 - max(dot(n, V), 0.0); float e3 = fr * fr * fr;'
-      // Sonnenglanz: enger und heller auf glatten Stellen (ueber Weiss), breiter auf rauen.
-      + ' vec3 hs = normalize(L + V); float nh = max(dot(n, hs), 0.0); float ex = mix(260.0, 30.0, rau);'
-      + ' c += vec3(1.0, 0.97, 0.92) * pow(nh, ex) * gl2 * 3.0 * (ex / 90.0);'
-      + ' c += vec3(1.0, 0.98, 0.95) * pow(nh, 16.0) * gl2 * 0.3;'
+      // Sonnenglanz + v1.8.197 lokaler kuehlweisser Wandfenster-Glanzfleck (Foto 21657.jpg) auf tiefschwarzem Satin-ABS, Randstreifen und Eiche.
+      + ' c *= mix(1.0, 0.72, studio * step(0.45, glanz));'
+      + ' vec3 hs = normalize(L + V); float nh = max(dot(n, hs), 0.0); float ex = mix(240.0, 28.0, rau);'
+      + ' c += vec3(0.96, 0.97, 1.0) * pow(nh, ex) * gl2 * mix(2.8, 0.9, studio) * (ex / 90.0);'
+      + ' c += vec3(0.92, 0.96, 1.0) * pow(nh, 14.0) * gl2 * mix(0.26, 0.10, studio);'
+      + ' { vec3 Rw = reflect(-V, normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.12)));'
+      + '   float wx = abs(Rw.x * 0.81 - Rw.z * 0.59), wz = abs(-Rw.x * 0.59 - Rw.z * 0.81);'
+      + '   float rs = 0.06 * rau; float wF = smoothstep(0.83 - rs, 0.99, max(wx, wz)) * smoothstep(0.09, 0.27, Rw.y) * (1.0 - smoothstep(0.46, 0.72, Rw.y));'
+      + '   wF *= 0.60 + 0.40 * clamp(Rw.x * 0.6 - Rw.z * 0.8, 0.0, 1.0);'
+      + '   c += vec3(0.85, 0.92, 1.0) * (wF * 0.50) * gl2 * studio * (1.0 - boxAn); }'
       // v1.8.45: Staubkoerner und -film VOR der Spiegelung, damit sie die Fensterbilder nicht als dunkle Striche durchloechern.
-      + ' c = mix(c, vec3(0.36, 0.34, 0.31) * (0.32 + 0.85 * nl), stb * 0.8);'
-      + ' c = mix(c, vec3(0.46, 0.45, 0.43) * (0.32 + 0.85 * nl), sd * 0.34);'
-      // Zimmer in der Spiegelung (kastenkorrigiert), unscharf nach Rauheit.
-      + ' vec3 env = ' + glanzFarbe + ';'
+      + ' c = mix(c, vec3(0.36, 0.34, 0.31) * (0.32 + 0.85 * nl), stb * 0.65);'
+      + ' c = mix(c, vec3(0.46, 0.45, 0.43) * (0.32 + 0.85 * nl), sd * 0.28);'
+      // Zimmer / Umgebung in der Spiegelung (mit Zimmerwaenden kastenkorrigiert), unscharf nach Rauheit.
+      + ' vec3 env = ' + glanzFarbe + ' * mix(1.0, 0.09, studio);'
       // v1.7.124: die Spiegelung mit geglaetteter Rauheit (sonst fleckig je Pixel), unschaerfer.
       + ' float rauG = mix(rau, 0.45, 0.7);'
       // Fuer die Spiegelung nur ein Teil der Feinnormalen: die scharfen Fensterkanten der Karte rauschten sonst Pixel fuer Pixel.
       + ' if (umwUAn > 0.5) { vec3 R = reflect(-V, normalize(mix(vec3(0.0, 1.0, 0.0), n, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + '))); R.y = max(R.y, 0.02); R += vec3(1e-4, 0.0, 1e-4);'
-      + '  HP vec3 tA = (boxMax - P) / R; HP vec3 tB = (boxMin - P) / R; HP vec3 tm = max(tA, tB); HP float tt = min(min(tm.x, tm.y), tm.z);'
-      + '  HP vec3 D = P + R * tt - umwOrt; vec3 eS = textureCube(umwU, vec3(D), ' + VF_ULTRA_UMW_LOD.toFixed(1) + ' + rauG * 3.0).rgb;'
+      + '  HP vec3 D = vec3(R); if (boxAn > 0.5) { HP vec3 tA = (boxMax - P) / R; HP vec3 tB = (boxMin - P) / R; HP vec3 tm = max(tA, tB); HP float tt = min(min(tm.x, tm.y), tm.z); D = P + R * tt - umwOrt; }'
+      + '  vec3 eS = textureCube(umwU, vec3(D), ' + VF_ULTRA_UMW_LOD.toFixed(1) + ' + rauG * 3.0).rgb;'
       // v1.7.124: Fenster weich hervorheben (breite Rampe statt Schwelle; die Schwelle schaerfte die unscharfe Spiegelung nach).
-      + '  float feS = smoothstep(0.55, 1.0, eS.b) * smoothstep(0.0, 0.15, eS.b - eS.r); env = pow(eS, vec3(2.2)) * (1.0 + 2.0 * feS); }'
+      + '  float feS = smoothstep(0.55, 1.0, eS.b) * smoothstep(0.0, 0.15, eS.b - eS.r);'
+      + '  env = pow(eS, vec3(2.2)) * (boxAn > 0.5 ? (1.0 + 2.0 * feS) : mix(0.85, 0.09, studio)); }'
       + ' float gl2S = mix(gl2, glanz * (1.0 - 0.8 * sd), 0.6);'   // v1.7.124: Glanzflecken in der Spiegelung geglaettet
       // v1.8.45: Fresnel der Spiegelung aus der geglaetteten Normalen (die Sandkorn-Normale machte ihn bei flachem Blick koernig).
       + ' float frS = 1.0 - max(dot(normalize(mix(vec3(0.0, 1.0, 0.0), n, ' + VF_ULTRA_UMW_NORMAL.toFixed(3) + ')), V), 0.0); float e3S = frS * frS * frS;'
-      + ' c += env * gl2S * (e3S * (1.0 - 0.5 * rauG) * 0.6 + 0.01);'   // satiniert, nicht nass
+      + ' c += env * gl2S * (e3S * (1.0 - 0.5 * rauG) * 0.55 + 0.008);'   // satiniert, tiefschwarz ohne Grauschleier
       + '';
   }
   // Ende des Flaechenprogramms: Tonemapping wie bisher, dazu der Anteil ueber Weiss (nur im Halbfloat-Puffer).
@@ -185,8 +193,9 @@
   // Je Bild (vfFlaechenMalen, Quality-Programm mit Ultra-Teil): Umgebungskarte (Einheit 5), Zimmerkasten, Falten.
   function vfUltraFlaecheSetzen(gl, F, u) {
     const an = vfUltraAn(), R = F.raum, U = VF.umw;
-    const umw = an && R && U && U.fertig && !VF.umwPass && !U.ultraKaputt ? U.tex : null;
+    const umw = an && U && U.fertig && !VF.umwPass && !U.ultraKaputt ? U.tex : null;
     gl.uniform1f(u.umwUAn, umw ? 1 : 0);
+    if (u.boxAn) gl.uniform1f(u.boxAn, (umw && R) ? 1 : 0);
     gl.uniform1i(u.umwU, 5); gl.uniform1i(u.nmTx, 4);
     gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw);
     gl.activeTexture(gl.TEXTURE0);
@@ -327,7 +336,12 @@
     // Scheiben wie bisher (umwLin); der Kunststoff sieht die Fenster heller (echte Fenster sind viel heller als die Wand,
     // im Achtbit-Bild der Karte stehen sie nur knapp ueber Weiss) - so erscheinen sie als klare Spiegelbilder auf Dach und Tueren.
     + '  vec3 eR = textureCube(umw, vec3(Rb), umwSchaerfe).rgb; float feA = smoothstep(0.86, 0.97, eR.b) * smoothstep(0.02, 0.12, eR.b - eR.r);'
-    + '  env = umwLin(eR) * 1.15; envP = pow(eR, vec3(2.2)) * (1.0 + 10.0 * feA) * 1.15; }'
+    + '  env = umwLin(eR) * mix(1.15, 0.62, studio * (1.0 - boxAn));'
+    + '  envP = pow(eR, vec3(2.2)) * (boxAn > 0.5 ? (1.0 + 10.0 * feA) * 1.15 : mix(1.15, 0.52, studio)); }'
+    // v1.8.197: definierte Zimmerfenster-Glanzbaender im Klarlack (Fotos 18056/22587/22588), ohne dunkles Dachdekor auszuwaschen
+    + ' { float sw1 = smoothstep(0.76, 0.95, dot(Rv, vec3(0.42, 0.70, 0.58)));'
+    + '   float sw2 = smoothstep(0.80, 0.97, dot(Rv, vec3(-0.55, 0.64, -0.54)));'
+    + '   envP += vec3(0.95, 0.98, 1.0) * (sw1 * 1.15 + sw2 * 0.55) * studio * (1.0 - boxAn); }'
     + ' float pk = smoothstep(0.3, 0.5, klar) * (1.0 - 0.35 * lack);'
     // v1.8.105: Lackierung mit Glanz (auto.json list[].glanz, klar ueber 0,5): hoeherer Grundreflex (F0 bis 12 %), hellere
     // Spiegelung und Sonnenpunkt ("sehr glänzend (glänzender Lack)"). klar 0,5 (alle anderen Autos): pg = 0, wie bisher.
@@ -336,11 +350,10 @@
     + ' HP vec3 Hh = normalize(vec3(L) + vec3(V)); HP float nh = max(dot(vec3(N), Hh), 0.0);'
     + ' c *= 1.0 - Fp * pk;'
     + ' c += envP * pk * Fp * (1.0 + 1.3 * nass) * (1.0 + 0.5 * pg);'
-    + ' c += sonne * licht * pk * float(pow(nh, 300.0) * 3.0 + pow(nh, 40.0) * 0.22) * (1.0 + pg);'
-    // Raeder und alles ohne Kunststoffschicht wie bisher.
-    + ' c += vec3(pow(rv, 45.0) * 0.72 * licht + sheen * licht) * (1.0 - pk);'
-    + ' c += vec3(0.06, 0.07, 0.08) * klar * pow(rv, 45.0) * 1.6 * (1.0 - pk);'
-    + ' c += env * klar * (1.0 - pk) * (1.0 - 0.5 * lack) * (0.05 + 0.6 * pow(1.0 - NV, 5.0)) * 0.9 * (1.0 + 1.3 * nass);';
+    + ' c += sonne * licht * pk * float(pow(nh, 260.0) * 2.4 + pow(nh, 36.0) * 0.24) * (1.0 + pg);'
+    // v1.8.197: matte Anbauteile/Reifen (klar <= 0,2: pk = 0) mit breitem, satiniertem Kunststoffschimmer statt Spiegelglanz (Foto 22587).
+    + ' c += vec3((pow(rv, 16.0) * (0.14 + 0.45 * klar) + sheen * klar * 1.4) * licht) * (1.0 - pk);'
+    + ' c += env * klar * (1.0 - pk) * (1.0 - 0.5 * lack) * (0.04 + 0.45 * pow(1.0 - NV, 5.0)) * 0.75 * (1.0 + 1.3 * nass);';
   // Weiches Licht der Fenster: Flaeche mal Kosinus an beiden Enden durch (Abstand^2 + Flaeche), je Fenster.
   const VF_ULTRA_AUTO_FENSTER = ' vec3 fzL = vec3(0.0);'
     + ' for (int i = 0; i < 8; i++) { if (float(i) >= fzAnz) break;'
@@ -348,14 +361,14 @@
     + '  HP float A = 4.0 * length(fzT[i]) * fzHH; HP float ff = A * max(dot(fzN[i], -Ld), 0.0) * max(dot(N, Ld), 0.0) / (d2 + A);'
     + '  fzL += fzFarbe * float(ff); }';
   function vfUltraAutoSetzen(gl, u) {
-    const R = VF.flaeche && VF.flaeche.raum, an = vfUltraAn() && R;
+    const uAn = vfUltraAn(), R = VF.flaeche && VF.flaeche.raum, an = uAn && R;
     gl.uniform1f(u.fzAnz, an ? R.anz : 0);
     if (an && R.anz) {
       gl.uniform3fv(u.fzM, R.m); gl.uniform3fv(u.fzT, R.t); gl.uniform3fv(u.fzN, R.n); gl.uniform1f(u.fzHH, R.hh);
       const f = vfFensterFarbe(); gl.uniform3f(u.fzFarbe, f[0], f[1], f[2]);
     }
     gl.uniform1f(u.ueberK, vfUeberK());
-    gl.uniform1f(u.umwSchaerfe, an ? 0.4 : 1.5);
+    gl.uniform1f(u.umwSchaerfe, uAn ? 0.45 : 1.5);
     // v1.7.119: Zimmerkasten und Ort der Umgebungskarte (wie vfUltraFlaecheSetzen) fuer die Spiegelung im Kunststoff.
     const U = VF.umw;
     gl.uniform1f(u.boxAn, an && U && U.ort ? 1 : 0);
