@@ -39462,7 +39462,7 @@
       imVorbereiten(() => weiter++);
       if (fragen.length !== 1 || weiter) f.push('erste Frage ' + fragen.length + '/' + weiter);
       else {
-        if (fragen[0].text.indexOf(t('Hinweis zur IP-Adresse: Bei einer direkten Verbindung erfahren die Geräte der anderen Spieler im Raum technisch deine IP-Adresse (sie wird in der App nie angezeigt). Google sieht die Anfragen an den Server wie bei den Online-Zeiten.')) < 0) f.push('Text ohne IP-Satz');
+        if (fragen[0].text.indexOf(t('Hinweis zur IP-Adresse: Andere Spieler im Raum sehen deine IP-Adresse nie (keine Direktverbindung). Cloudflare verarbeitet deine IP-Adresse ausschließlich technisch, um die verschlüsselte WebSocket-Verbindung zuzustellen.')) < 0) f.push('Text ohne IP-Satz');
         if (!fragen[0].eingabe) f.push('ohne Namensfeld');
         kFrageWert = '';
         fragen[0].knoepfe[0][1]();                       // ohne Namen: nichts
@@ -40590,12 +40590,16 @@
 
   stAdd('Online v1.8.162: Zustimmungstext ehrlich zur IP-Adresse (technisch bei direkter Verbindung, nie angezeigt, Google wie Online-Zeiten)', () => {
     const f = [];
-    const txt = imZustimmungText();
-    if (txt.indexOf('WebRTC') < 0) f.push('WebRTC nicht genannt');
-    if (txt.indexOf('IP-Adresse') < 0 || txt.indexOf('nie angezeigt') < 0) f.push('IP-Hinweis unvollstaendig');
-    if (txt.indexOf('Google') < 0) f.push('Google-Hinweis fehlt');
-    const erkl = $('im-erkl') ? $('im-erkl').textContent : '';
-    if (erkl.indexOf('IP-Adresse') < 0 || erkl.indexOf('nie angezeigt') < 0) f.push('Erklaerung ohne ehrlichen IP-Hinweis');
+    const m = stImMerken();
+    try {
+      imCfUrlSetzen('');
+      const txt = imZustimmungText();
+      if (txt.indexOf('WebRTC') < 0) f.push('WebRTC nicht genannt');
+      if (txt.indexOf('IP-Adresse') < 0 || txt.indexOf('nie angezeigt') < 0) f.push('IP-Hinweis unvollstaendig');
+      if (txt.indexOf('Google') < 0) f.push('Google-Hinweis fehlt');
+      const erkl = $('im-erkl') ? $('im-erkl').textContent : '';
+      if (erkl.indexOf('IP-Adresse') < 0 || erkl.indexOf('nie angezeigt') < 0) f.push('Erklaerung ohne ehrlichen IP-Hinweis');
+    } finally { stImZurueck(m); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Zustimmung und Erklaerung nennen WebRTC, technische IP (nie angezeigt) und Google' };
   });
 
@@ -41854,7 +41858,9 @@
     const f = [];
     const m = stImMerken();
     try {
-      if (IM_CF_STANDARD_URL !== '') f.push('IM_CF_STANDARD_URL soll vor Deploy leer sein');
+      if (IM_CF_STANDARD_URL !== 'https://omegasim-mp.omegasim.workers.dev') f.push('IM_CF_STANDARD_URL falsch: ' + IM_CF_STANDARD_URL);
+      localStorage.removeItem(IM_CF_STORE);
+      if (imCfUrl() !== IM_CF_STANDARD_URL) f.push('Standard-URL ohne localStorage nicht aktiv: ' + imCfUrl());
       if (imCfUrlNorm('https://omegasim-mp.example.workers.dev///') !== 'https://omegasim-mp.example.workers.dev') f.push('https-Normierung falsch');
       if (imCfUrlNorm('http://localhost:8787/') !== 'http://localhost:8787') f.push('localhost-Normierung falsch');
       if (imCfUrlNorm('http://127.0.0.1:9001') !== 'http://127.0.0.1:9001') f.push('127.0.0.1-Normierung falsch');
@@ -41872,7 +41878,9 @@
         f.push('Optionen-UI #on-cf-url unvollstaendig');
       }
       imCfUrlSetzen('');
-      if (imCfUrl() !== '' || localStorage.getItem(IM_CF_STORE) !== null) f.push('Leeren von IM_CF_STORE fehlgeschlagen');
+      if (imCfUrl() !== '' || localStorage.getItem(IM_CF_STORE) !== 'aus') f.push('Abschalten von IM_CF_STORE fehlgeschlagen');
+      imCfUrlSetzen(null);
+      if (imCfUrl() !== IM_CF_STANDARD_URL || localStorage.getItem(IM_CF_STORE) !== null) f.push('Zuruecksetzen auf IM_CF_STANDARD_URL fehlgeschlagen');
 
       for (const k of ['EU-Server', 'EU-Mehrspieler-Server URL', 'Testen', 'Ungültige URL',
         'EU-Server nicht erreichbar oder ausgelastet, nutze Apps Script',

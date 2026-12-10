@@ -27,7 +27,7 @@
   const IM_TURN_STORE = 'omegasim-im-turn';   // v1.8.179: optionaler eigener TURN-Server (nur lokal)
   // v1.8.183 BESTELLT: "Can you now do a free GDPR compliant online multiplayer server for OmegaSim that works for real
   // car synchronization and virtual cars?" ("This must be free")
-  const IM_CF_STANDARD_URL = '';               // nach Deploy hier https://omegasim-mp.<sub >.workers.dev eintragen
+  const IM_CF_STANDARD_URL = 'https://omegasim-mp.omegasim.workers.dev';  // v1.8.191: kostenloser DSGVO-EU-WebSocket-Server (Cloudflare Workers + EU Durable Objects)
   const IM_CF_STORE = 'omegasim-im-cf-url';
   const IM_CF_POS_MS = 33;                     // ~30 Hz virtuelle Positionsproben ueber Cloudflare EU WebSocket
   const IM_CF_ECHT_POS_MS = 45;                // ~22 Hz echtes Fahren (passend zum 45-ms-BLE-Takt)
@@ -3181,18 +3181,36 @@
     } catch (e) { return ''; }
   }
   function imCfUrl() {
-    let gespeichert = '';
-    try { gespeichert = localStorage.getItem(IM_CF_STORE) || ''; } catch (e) { gespeichert = ''; }
+    let gespeichert = null;
+    try { gespeichert = localStorage.getItem(IM_CF_STORE); } catch (e) { gespeichert = null; }
+    if (gespeichert === 'aus') return '';
     const norm = imCfUrlNorm(gespeichert);
     if (norm) return norm;
     return imCfUrlNorm(IM_CF_STANDARD_URL);
   }
   function imCfUrlSetzen(roh) {
-    const norm = imCfUrlNorm(roh);
-    try {
-      if (!norm) localStorage.removeItem(IM_CF_STORE);
-      else localStorage.setItem(IM_CF_STORE, norm);
-    } catch (e) { /* privat */ }
+    if (roh === null) {
+      try { localStorage.removeItem(IM_CF_STORE); } catch (e) { /* privat */ }
+      const std = imCfUrlNorm(IM_CF_STANDARD_URL);
+      const el = $('on-cf-url');
+      if (el && el.value !== std) el.value = std;
+      if (imBrowserOffen()) imBrowserLaden();
+      return std;
+    }
+    const text = String(roh || '').trim();
+    if (!text) {
+      try {
+        if (imCfUrlNorm(IM_CF_STANDARD_URL)) localStorage.setItem(IM_CF_STORE, 'aus');
+        else localStorage.removeItem(IM_CF_STORE);
+      } catch (e) { /* privat */ }
+      const el = $('on-cf-url');
+      if (el && el.value !== '') el.value = '';
+      if (imBrowserOffen()) imBrowserLaden();
+      return '';
+    }
+    const norm = imCfUrlNorm(text);
+    if (!norm) return '';
+    try { localStorage.setItem(IM_CF_STORE, norm); } catch (e) { /* privat */ }
     const el = $('on-cf-url');
     if (el && el.value !== norm) el.value = norm;
     if (imBrowserOffen()) imBrowserLaden();
