@@ -37,7 +37,7 @@
   const VF_ULTRA_UMW_NORMAL = 0.02;
 
   // Normalen (RGB) und Rauheit (A) aus einer RGBA-Textur {w, h, d}: Sobel auf der Helligkeit, Rauheit aus dem Glanzkanal.
-  function vfNormalKarteDaten(t, M) {
+  function vfNormalKarteDaten(t, M, periodisch) {
     // Grosse Texturen auf halber Kantenlaenge (2x2 gemittelt): ein Viertel der Rechenzeit, Relief bleibt gleich stark.
     const st = t.w * t.h > 1 << 20 ? 2 : 1, w = Math.max(1, t.w / st | 0), h = Math.max(1, t.h / st | 0), n = w * h, tw = t.w, td = t.d;
     const L = new Float32Array(n), A = new Uint8Array(n);
@@ -47,18 +47,32 @@
       L[y * w + x] = l / (255 * st * st); A[y * w + x] = a / (st * st);
     }
     const relief = M.relief / st;
-    // Erst glaetten (3er-Kasten waagerecht und senkrecht): das Pixelrauschen der Textur ist kein Relief, es liess den Glanz glitzern.
+    // Erst glaetten (3er-Kasten waagerecht und senkrecht); bei periodischen Texturen (Rasen) umlaufend ueber den Rand.
     const Z = new Float32Array(n);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; Z[i] = (L[i - (x > 0 ? 1 : 0)] + L[i] + L[i + (x < w - 1 ? 1 : 0)]) / 3; }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; L[i] = (Z[i - (y > 0 ? w : 0)] + Z[i] + Z[i + (y < h - 1 ? w : 0)]) / 3; }
+    for (let y = 0; y < h; y++) {
+      const y0 = y * w;
+      for (let x = 0; x < w; x++) {
+        const xm = periodisch ? (x + w - 1) % w : (x > 0 ? x - 1 : 0);
+        const xp = periodisch ? (x + 1) % w : (x < w - 1 ? x + 1 : w - 1);
+        Z[y0 + x] = (L[y0 + xm] + L[y0 + x] + L[y0 + xp]) / 3;
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      const ym = (periodisch ? (y + h - 1) % h : (y > 0 ? y - 1 : 0)) * w;
+      const y0 = y * w;
+      const yp = (periodisch ? (y + 1) % h : (y < h - 1 ? y + 1 : h - 1)) * w;
+      for (let x = 0; x < w; x++) L[y0 + x] = (Z[ym + x] + Z[y0 + x] + Z[yp + x]) / 3;
+    }
     const o = new Uint8Array(n * 4);
     let s = 0x2f6b1;
     const zuf = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff - 0.5; };
     const k8 = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
     for (let y = 0; y < h; y++) {
-      const ym = (y > 0 ? y - 1 : y) * w, y0 = y * w, yp = (y < h - 1 ? y + 1 : y) * w;
+      const ym = (periodisch ? (y + h - 1) % h : (y > 0 ? y - 1 : y)) * w, y0 = y * w;
+      const yp = (periodisch ? (y + 1) % h : (y < h - 1 ? y + 1 : y)) * w;
       for (let x = 0; x < w; x++) {
-        const xm = x > 0 ? x - 1 : x, xp = x < w - 1 ? x + 1 : x;
+        const xm = periodisch ? (x + w - 1) % w : (x > 0 ? x - 1 : x);
+        const xp = periodisch ? (x + 1) % w : (x < w - 1 ? x + 1 : x);
         const gx = (L[ym + xp] + 2 * L[y0 + xp] + L[yp + xp]) - (L[ym + xm] + 2 * L[y0 + xm] + L[yp + xm]);
         const gy = (L[yp + xm] + 2 * L[yp + x] + L[yp + xp]) - (L[ym + xm] + 2 * L[ym + x] + L[ym + xp]);
         const nx = -gx * relief + zuf() * M.korn, ny = -gy * relief + zuf() * M.korn;
@@ -75,7 +89,7 @@
     try {
       K.bahn = vfTexturHoch(gl, vfNormalKarteDaten(vfBahnTexturDaten(), VF_MATERIAL.bahn), false, 16, true);
       K.rand = vfTexturHoch(gl, vfNormalKarteDaten(vfRandTexturDaten(), VF_MATERIAL.rand), true, 16, true);
-      K.boden = vfTexturHoch(gl, vfNormalKarteDaten(TB, art.art === 'rasen' ? VF_MATERIAL.rasen : VF_MATERIAL.boden), false, 8, true);
+      K.boden = vfTexturHoch(gl, vfNormalKarteDaten(TB, art.art === 'rasen' ? VF_MATERIAL.rasen : VF_MATERIAL.boden, art.art === 'rasen'), art.art === 'rasen', 8, true, art.art === 'rasen');
     } catch (e) { log('Virtuell: Normalenkarten: ' + e.message, 'warn'); return null; }
     log('Virtuell: Normalenkarten (' + Math.round(performance.now() - t0) + ' ms).', 'info');
     return K;
@@ -207,7 +221,8 @@
       gl.uniform3f(u.boxMin, R.min[0], R.min[1], R.min[2]); gl.uniform3f(u.boxMax, R.max[0], R.max[1], R.max[2]);
       const o = (U && U.ort) || [VF.x, 2.2, VF.y];
       gl.uniform3f(u.umwOrt, o[0], o[1], o[2]);
-      gl.uniform1f(u.falten, an ? R.falten : 0);
+      // v1.8.210: Keine kuenstlichen 60-cm-Knickfalten-Linien mehr quer ueber den Rasen zeichnen.
+      gl.uniform1f(u.falten, 0);
     } else gl.uniform1f(u.falten, 0);
     gl.uniform1f(u.ueberK, vfUeberK());
     vfBahnStaubSetzen(gl, u);

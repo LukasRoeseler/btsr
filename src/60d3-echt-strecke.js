@@ -217,17 +217,13 @@
       }
       return hb(x, z);
     };
+    const su = 1 / (2 * L), sv = 1 / L, hl = 0.94;
     for (let tj = 0; tj < NZ; tj++) for (let ti = 0; ti < NX; ti++) {
       const k = kk[tj * NX + ti];
-      const st = T.stuecke[Math.floor(rnd() * T.stuecke.length)];
-      let [u0, v0, u1, v1] = st;
-      if (rnd() < 0.5) [u0, u1] = [u1, u0];
-      if (rnd() < 0.5) [v0, v1] = [v1, v0];
-      const hl = 0.92 + rnd() * 0.03, w = (rnd() - 0.5) * 0.01, c = [hl * (1 + w), hl, hl * (1 - w)];
       const E = [];
       for (let t = 0; t <= k; t++) for (let s = 0; s <= k; s++) {
-        const x = X0 + (ti + s / k) * L, z = Z0 + (tj + t / k) * L, [hh, gg] = vfRasenFleck(x, z), m = 1 + 0.13 * hh;
-        E.push([x, hEcke(ti, tj, s, t, k), z, u0 + (u1 - u0) * (t / k), v0 + (v1 - v0) * (s / k), c[0] * m * (1 + 0.07 * gg), c[1] * m, c[2] * m * (1 - 0.10 * gg)]);
+        const x = X0 + (ti + s / k) * L, z = Z0 + (tj + t / k) * L, [hh, gg] = vfRasenFleck(x, z), m = hl * (1 + 0.13 * hh);
+        E.push([x, hEcke(ti, tj, s, t, k), z, (x - X0) * su, (z - Z0) * sv, m * (1 + 0.07 * gg), m, m * (1 - 0.10 * gg)]);
       }
       for (let t = 0; t < k; t++) for (let s = 0; s < k; s++) {
         const p0 = E[t * (k + 1) + s], p1 = E[t * (k + 1) + s + 1], p2 = E[(t + 1) * (k + 1) + s + 1], p3 = E[(t + 1) * (k + 1) + s];

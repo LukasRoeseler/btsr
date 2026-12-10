@@ -15190,17 +15190,16 @@
     if (meisterEventStarten.toString().indexOf('vfNpcFest = 3') < 0) f.push('Meisterschaft ohne 3 NPCs');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Knoepfe Meisterschaft/Karriere in Rennoptionen, Tutorial unten links, ' + K_VIRTUELL.length + ' Schritte virtuell, 3 NPCs' };
   });
-  stAdd('Virtuell v1.7.6: RC DRIFT - ein Gang, 60 Grad Einschlag, flache Reifenkurve, kraeftiges Gegenlenken, flott (v1.7.10), weicher Brushless-Ton, ohne Tacho-Block', () => {
+  stAdd('Virtuell v1.7.6: RC DRIFT (seit v1.8.210 ausgeblendet, faellt auf Drift zurueck) - Direktantriebs-Profil & Brushless-Ton intakt', () => {
     const f = [];
-    if (!VF_HANDLING_MODI.some((m) => m.id === 'rcdrift' && /RC DRIFT/.test(m.name))) f.push('nicht in der Liste');
+    if (VF_HANDLING_MODI.some((m) => m.id === 'rcdrift')) f.push('rcdrift noch in VF_HANDLING_MODI sichtbar');
     const merk = localStorage.getItem(VF_HANDLING_STORE);
     try {
-      vfHandlingSetzen('rcdrift');   // setzt auch den Zwischenspeicher zurueck
-      if (!vfIstDrift() || vfDriftAuto() !== VF_RCDRIFT_AUTO) f.push('nicht als Drift erkannt');
-      const P = vfHandlingProfil(Object.assign({}, VF_GT3));
+      vfHandlingSetzen('rcdrift');   // v1.8.210: gespeicherte Wahl migriert auf 'drift'
+      if (vfHandling() !== 'drift' || !vfIstDrift() || vfDriftAuto() !== VF_DRIFT_AUTO) f.push('rcdrift faellt nicht auf drift zurueck: ' + vfHandling());
+      const P = VF_DRIFT_PROFIL(Object.assign({}, VF_GT3), VF_RCDRIFT_AUTO);
       if (P.lenkGrad !== 60) f.push('Einschlag ' + P.lenkGrad);
       if (!(VF_RCDRIFT_AUTO.B < VF_DRIFT_AUTO.B) || VF_RCDRIFT_AUTO.gears.length !== 1) f.push('Reifenkurve/Gaenge');   // v1.7.10: flachere Kurve, ein Gang
-      if (!(vfDriftHilfe().hilfe > VF_DRIFT_HILFE * vfDriftGyro() - 1e-9)) f.push('Gegenlenken nicht staerker');
       // Ein Gang: auch bei Vollgas und hohem Tempo bleibt Gang 0.
       const z = { vx: 5, vy: 0, r: 0, w: 5, ax: 0, d: 0, gear: 0, shift: 0 };
       for (let k = 0; k < 300; k++) vfDriftSchritt(z, { lenk: 0, gas: 1, bremse: 0, hand: false, hilfe: 0, gyro: 0, mu: 1 }, 0.02, VF_RCDRIFT_AUTO);
@@ -15219,7 +15218,7 @@
       { const d = document.createElement('div'); d.className = 'vf-schicht vf-rcdrift'; d.innerHTML = '<div class="vf-acc-kern"></div>'; document.body.appendChild(d);
         const aus = getComputedStyle(d.firstChild).display === 'none'; d.remove(); if (!aus) f.push('Tacho-Block sichtbar'); }
     } finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ein Gang, 60 Grad, Gyro staerker, Brushless-Ton; Handbremse/Sprit wie Drift' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC DRIFT ausgeblendet (-> Drift), Brushless-Ton & Direktantrieb-Helfer intakt' };
   });
   stAdd('Virtuell v1.7.6: Boxenstopp - Auto aufgebockt, abgebaute Raeder gleiten nach aussen, kurz weg, neue herein', () => {
     const f = [];
@@ -42438,4 +42437,84 @@
       if (rotStreif < 50) f.push('Roter Tuerstreifen fehlt: ' + rotStreif);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Audi RS5 Grün / Weiß markenfrei eingetragen (Textur 1024x1024, Vorschau & Uebersetzungen ok)' };
+  });
+
+  // v1.8.210 BESTELLT: RC DRIFT ausblenden, Drift-Handling geschmeidiger (leicht einzuleiten, fein ueber Gas steuerbar,
+  // ruhiges Umsetzen + Verfolgerkamera entlang des Bewegungsvektors) und Rasen-Texturen nahtlos ohne Schnittlinien.
+  stAdd('Virtuell v1.8.210: RC DRIFT ausgeblendet, Drift-Gasfenster & Lastwechsel, nahtloser Rasen ohne Kachellinien', () => {
+    if (typeof vfDriftSchritt !== 'function' || typeof vfBodenGeometrie !== 'function') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [];
+    // 1. RC DRIFT ausgeblendet & Migration auf Drift
+    if (VF_HANDLING_MODI.some((m) => m.id === 'rcdrift')) f.push('RC DRIFT noch in VF_HANDLING_MODI');
+    if (VF_HANDLING_ENTFERNT.rcdrift !== 'drift') f.push('rcdrift-Migration fehlt');
+
+    // 2. Drift-Balance: schnelles Einleiten (<= 0,58 s bei 15 m/s), breites Gas-Winkel-Fenster (> 18 Grad Spanne zwischen 40 % und 100 % Gas)
+    //    und ruhiges Umsetzen links -> rechts -> gerade ohne Nachschwingen.
+    const H = { hilfe: VF_DRIFT_HILFE, gyro: VF_DRIFT_GYRO_R, mu: 1 };
+    const betaGrad = (z) => Math.atan2(z.vy, Math.max(0.1, z.vx)) * 180 / Math.PI;
+    {
+      const z = { vx: 15, vy: 0, r: 0, w: 15, ax: 0, gear: 0, shift: 0 };
+      let t15 = null;
+      for (let t = 0; t < 1.0 && t15 === null; t += 1 / 60) {
+        vfDriftSchritt(z, Object.assign({ lenk: 1, gas: 1 }, H), 1 / 60);
+        if (Math.abs(betaGrad(z)) >= 15) t15 = t;
+      }
+      if (t15 === null || t15 > 0.58) f.push('Einleiten bei 15 m/s zu traege: ' + t15);
+    }
+    const winkelBeiGas = (gas) => {
+      const z = { vx: 16, vy: 0, r: 0, w: 16, ax: 0, gear: 0, shift: 0 };
+      for (let t = 0; t < 4.5; t += 1 / 60) vfDriftSchritt(z, Object.assign({ lenk: 0.75, gas }, H), 1 / 60);
+      return Math.abs(betaGrad(z));
+    };
+    const w40 = winkelBeiGas(0.4), w70 = winkelBeiGas(0.7), w100 = winkelBeiGas(1.0);
+    if (!(w70 > w40 + 8 && w100 > w70 + 4 && w100 - w40 >= 18)) {
+      f.push('Gas-Winkel-Steuerung zu schmal: ' + [w40, w70, w100].map((x) => x.toFixed(1)).join('/'));
+    }
+    {
+      const z = { vx: 16, vy: 0, r: 0, w: 16, ax: 0, gear: 0, shift: 0 };
+      let s1 = 0, s2 = 0;
+      for (let t = 0; t < 4.2; t += 1 / 60) {
+        const lenk = t < 1.2 ? 0.8 : (t < 2.6 ? -0.8 : 0);
+        const gas = t < 2.6 ? 0.9 : 0.6;
+        vfDriftSchritt(z, Object.assign({ lenk, gas }, H), 1 / 60);
+        const b = betaGrad(z);
+        if (t < 1.2) s1 = Math.max(s1, Math.abs(b));
+        else if (t < 2.6) s2 = Math.max(s2, Math.abs(b));
+      }
+      if (!(s1 >= 24 && s2 >= 24 && Math.abs(betaGrad(z)) < 3 && z.vx > 20)) {
+        f.push('Wechselkurve unsauber: ' + s1.toFixed(1) + '/' + s2.toFixed(1) + ' -> ' + betaGrad(z).toFixed(1) + ' @ ' + z.vx.toFixed(1));
+      }
+    }
+
+    // 3. Rasen-Geometrie & Textur: keine versetzten Dielenreihen, identische UV+Farbe an gemeinsamen Kanten,
+    //    Atlas periodisch ueber Spaltenmitte & Rand (rore + rasen).
+    const pts = codeToTrack('SG3R2G3R2').tiles ? trackCenterline(codeToTrack('SG3R2G3R2').tiles) : [{ x: 0, y: 0 }, { x: 100, y: 0 }];
+    for (const id of ['rore', 'rasen']) {
+      const art = vfBodenArt(id), T = vfBodenTexturDaten(id), G = vfBodenGeometrie(pts, T, art), d = G.daten;
+      if (G.reihen.length !== 0) f.push(id + ': hat noch versetzte Dielenreihen (' + G.reihen.length + ')');
+      // Zwei horizontal benachbarte Rasenvierecke (je 6 Ecken * 8 Werte = 48 Floats):
+      // Ecke 1 des linken Vierecks (Index 8..15) muss exakt gleich Ecke 0 des rechten Vierecks (Index 48..55) sein!
+      let sprung = 0;
+      for (let k = 0; k < 8; k++) sprung = Math.max(sprung, Math.abs(d[8 + k] - d[48 + k]));
+      if (sprung > 1e-5) f.push(id + ': UV/Farb-Sprung an Kachelkante ' + sprung.toFixed(6));
+      // Atlas-Spalten 0 und 1 sind periodische Kopien (kein Sprung ueber x = w-1 -> w, Ausnahme Texel (0,0) Alpha fuer Ferne).
+      const w = T.w / 2;
+      let diff = 0;
+      for (let y = 8; y < T.h; y += 32) {
+        const i0 = (y * T.w + 0) * 4, i1 = (y * T.w + w) * 4;
+        diff += Math.abs(T.d[i0] - T.d[i1]) + Math.abs(T.d[i0 + 1] - T.d[i1 + 1]) + Math.abs(T.d[i0 + 2] - T.d[i1 + 2]);
+      }
+      if (diff !== 0) f.push(id + ': Atlas-Spalten nicht identisch periodisch (' + diff + ')');
+    }
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (gl) {
+      try {
+        const tx = vfTexturHoch(gl, vfBodenTexturDaten('rore'), true, 2, true, true);
+        gl.bindTexture(gl.TEXTURE_2D, tx);
+        if (gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S) !== gl.REPEAT || gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T) !== gl.REPEAT) {
+          f.push('Rasen-Textur nicht auf REPEAT in S und T');
+        }
+      } finally { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC DRIFT ausgeblendet, Drift-Gasfenster ' + w40.toFixed(0) + '..' + w100.toFixed(0) + ' Grad, Rasen (rore/rasen) 100 % nahtlos' };
   });
