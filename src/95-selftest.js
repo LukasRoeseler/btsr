@@ -17079,9 +17079,9 @@
     const f = [], mass = [];
     const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
     try {
-      // 1. Ueberabtastung: kleine Schirme 1,5-fach, grosse nicht ueber ~3,6 Mio. Pixel (v1.8.45 Ultra schneller), nie unter 0,75.
-      if (vfFotoFaktor(1280, 720) !== 1.5 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
-      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 5.01e6)) f.push('Pixelgrenze');
+      // 1. Pufferaufloesung: v1.8.220 nativ 1,0x bis Full-HD (~2,1 Mio. Pixel, dank FXAA ohne 1,5x-SSAA-Ballast), 4K 0,75x.
+      if (vfFotoFaktor(1280, 720) !== 1 || vfFotoFaktor(1920, 1080) !== 1 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
+      if (!(vfFotoFaktor(2560, 1440) * 2560 * vfFotoFaktor(2560, 1440) * 1440 <= 2.2e6)) f.push('Pixelgrenze');
       if (vfFotoFaktor(1280, 720, true) !== 1) f.push('Handy ueberabgetastet');
       // 2. Decke: im Zimmer auf Wandhoehe ueber dem ganzen Raum, an den Waenden dunkler; auf Stein (Leitplanken) keine.
       const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
@@ -17109,7 +17109,7 @@
         const F = vfFotoZiel(gl, 160, 90);
         if (!F) f.push('Fotopuffer nicht gebaut');
         else {
-          const k0 = navigator.maxTouchPoints > 0 ? 1 : 1.5;
+          const k0 = 1;
           if (!(F.W === Math.round(160 * k0) && F.H === Math.round(90 * k0))) f.push('Puffergroesse ' + F.W + 'x' + F.H);
           gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
           gl.clearColor(0.5, 0.5, 0.5, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -42613,5 +42613,82 @@
       Object.assign(VF, merkVF);
       try { vfGarageSeite(); } catch (e) { /* egal */ }
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  // v1.8.220 BESTELLT: "Improve performance across modes so that a normal PC can maybe also run ultra."
+  stAdd('Virtuell v1.8.220: Grafik-Leistung ueber alle Modi (nativ 1080p-Ultra mit FXAA, direkte SSR-Maske, Sichtkegel-Culling, Auto-Batching)', () => {
+    const f = [], mass = [];
+    const uVor = VF.ultra;
+    try {
+      // 1. Ultra-FBO nativ 1:1 bis Full-HD (~2,1 MP statt 4,5 MP SSAA) + direkte SSR-Spiegelmaske ohne zweiten Geometriepass.
+      if (VF_FOTO_PIXEL !== 2.1e6 || vfFotoFaktor(1920, 1080) !== 1 || vfFotoFaktor(3840, 2160) !== 0.75) {
+        f.push('vfFotoFaktor 1080p/4K: ' + vfFotoFaktor(1920, 1080) + ' / ' + vfFotoFaktor(3840, 2160));
+      }
+      if (vfMalen.toString().indexOf('maskeDirekt') < 0 || vfFlaechenMalen.toString().indexOf('fotoGlanzA') < 0) {
+        f.push('direkte SSR-Spiegelmaske in vfMalen / vfFlaechenMalen fehlt');
+      }
+
+      // 2. Shader-Fruehausstiege (matte Flaechen ohne Cubemap/Glanz, Tischstaub nur im Studio, verzweigungsfreies PCF).
+      const gFl = vfUltraFlaecheGlsl('vec3(0.8)');
+      if (gFl.indexOf('if (glanz > 0.005)') < 0 || gFl.indexOf('studio > 0.5 && pxw < 0.75') < 0) {
+        f.push('Ultra-Flaechenshader ohne Matten-/Studio-Schranke');
+      }
+      if (VF_ULTRA_AUTO_FENSTER.indexOf('if (fzAnz > 0.5)') < 0) f.push('Auto-Fensterlicht ohne Uniform-Schranke');
+      VF.ultra = true;
+      const gSw = vfSchattenWeichGlsl();
+      if ((gSw.match(/\breturn\b/g) || []).length !== 1) f.push('PCF-Schatten mit divergenter Verzweigung');
+      VF.ultra = uVor;
+
+      // 3. Dynamische Ultra-Cubemap drosselt nach dem ersten Aufbau auf jedes 8. Bild und spart Grasbueschel im Mip-Pass.
+      if (vfUltraUmwelt.toString().indexOf('U.fertig ? 8 : 2') < 0 || vfWehenMalen.toString().indexOf('VF.umwPass && pu === W.gras') < 0) {
+        f.push('Cubemap-Drosselung / Gras-Skip fehlt');
+      }
+
+      // 4. Gribb-Hartmann-Sichtkegel, raeumliche Pufferteilung + Spannenzusammenfassung, 1-Draw-Autoschatten & Teilgruppen.
+      const pv = vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.5, 500), vfBlick([0, 5, 0], [0, 5, -50], [0, 1, 0]));
+      const eb = vfFrustumEbenen(pv);
+      if (!vfBoxImFrustum(eb, [-4, 0, -40, 4, 6, -20])) f.push('Box vor der Kamera verworfen');
+      if (vfBoxImFrustum(eb, [-4, 0, 20, 4, 6, 40])) f.push('Box hinter der Kamera nicht verworfen');
+
+      const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+      const gl = cv.getContext('webgl', { alpha: false });
+      if (gl) {
+        // 13 500 Dreiecke (40 500 Ecken >= 36 000) ringsum verteilt -> Pufferteilung + weniger sichtbare Draws.
+        const nTri = 13500, roh = new Float32Array(nTri * 3 * 6);
+        for (let t = 0; t < nTri; t++) {
+          const w = (t / nTri) * Math.PI * 2, r = 40 + (t % 90) * 3, cx = Math.cos(w) * r, cz = Math.sin(w) * r;
+          for (let v = 0; v < 3; v++) {
+            const o = (t * 3 + v) * 6;
+            roh[o] = cx + (v === 1 ? 0.5 : 0); roh[o + 1] = v === 2 ? 0.5 : 0; roh[o + 2] = cz + (v === 2 ? 0.5 : 0);
+            roh[o + 3] = 0.2; roh[o + 4] = 0.5; roh[o + 5] = 0.2;
+          }
+        }
+        const pu = vfPufferTeilen(gl, roh, 6);
+        if (!pu.teile || pu.teile.length < 4 || pu.n !== nTri * 3) f.push('Pufferteilung fehlgeschlagen');
+        let gez = 0, calls = 0;
+        const fakeGl = { TRIANGLES: gl.TRIANGLES, drawArrays(m, off, cnt) { calls++; gez += cnt; } };
+        vfZeichneTeile(fakeGl, pu, eb, 0, null);
+        if (!(gez > 0 && gez < pu.n * 0.6)) f.push('Sichtkegel filtert nicht: ' + gez + '/' + pu.n);
+        mass.push('Culling ' + Math.round(100 - gez * 100 / pu.n) + '% gespart (' + calls + ' Draws)');
+
+        // Auto-Schattenpuffer (1 VBO) & Teilgruppen ueber ecke0-Grenzen hinweg.
+        const eck = new Float32Array(16 * 8), idx = new Uint16Array([0, 1, 2, 0, 2, 3]);
+        const teile = [
+          { name: 'Karosserie 1', gruppe: 'auto', rolle: 'karosserie', tex: 'lack.png', ecke0: 0, index0: 0, indizes: 3 },
+          { name: 'Karosserie 2', gruppe: 'auto', rolle: 'karosserie', tex: 'lack.png', ecke0: 4, index0: 3, indizes: 3 },
+        ];
+        const sp = vfSchattenPufferBauen(gl, eck, idx, teile);
+        const grp = vfTeileGruppieren(gl, idx, teile, false);
+        if (!sp || sp.n !== 6) f.push('Schattenpuffer ' + (sp && sp.n));
+        if (gl.getExtension('OES_element_index_uint') && (!grp || grp.teile.length !== 1 || grp.teile[0].indizes !== 6)) {
+          f.push('Teilgruppen nicht zusammengefasst');
+        }
+        mass.push('Auto-Gruppen 2->' + (grp ? grp.teile.length : 2));
+        gl.deleteBuffer(pu.b); if (sp && sp.b) gl.deleteBuffer(sp.b); if (grp && grp.ibo) gl.deleteBuffer(grp.ibo);
+        const lx = gl.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext();
+      }
+      mass.push('Ultra 1080p nativ + FXAA');
+    } finally { VF.ultra = uVor; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
