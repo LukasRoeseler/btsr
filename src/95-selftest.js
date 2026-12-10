@@ -41659,19 +41659,29 @@
       if (!pr || pr.phase !== 'sig' || pr.timeoutMs !== 20000) f.push('Phase 1 falsch: ' + (pr && pr.phase) + '/' + (pr && pr.timeoutMs));
       // Nach 18 s Signalisierung noch KEIN Timeout.
       if (imP2pFallbackFaellig(pr, pr.phaseSeit + 18000)) f.push('zu frueh Timeout bei 18 s Signalisierung');
-      // Answer trifft ein -> frisches 15-s-ICE-Budget und remoteIce gezaehlt.
+      // Answer trifft ein -> ohne TURN 5,5-s-ICE-Budget, mit TURN volles 15-s-ICE-Budget, und remoteIce gezaehlt.
       const sdpMitKand = 'v=0\r\na=candidate:1 1 udp 1 1.2.3.4 5000 typ host\r\na=candidate:2 1 udp 1 5.6.7.8 6000 typ srflx\r\n';
+      imP2p.serverIce = [];
+      imTurnSpeichern({ url: '', user: '', pass: '' });
       await imP2pSignaleVerarbeiten([{ from: 'h1', msg: { t: 'answer', gen: 1, sdp: sdpMitKand } }]);
-      if (pr.phase !== 'ice' || pr.timeoutMs !== 15000 || pr.remoteIce !== 2) {
-        f.push('Phase 2 falsch: phase=' + pr.phase + ' ms=' + pr.timeoutMs + ' rem=' + pr.remoteIce);
+      if (pr.phase !== 'ice' || pr.timeoutMs !== 5500 || pr.remoteIce !== 2) {
+        f.push('Phase 2 ohne TURN falsch: phase=' + pr.phase + ' ms=' + pr.timeoutMs + ' rem=' + pr.remoteIce);
       }
-      if (imP2pFallbackFaellig(pr, pr.phaseSeit + 10000)) f.push('ICE-Phase zu frueh abgelaufen bei 10 s');
-      if (!imP2pFallbackFaellig(pr, pr.phaseSeit + 15500)) f.push('ICE-Phase nicht abgelaufen nach 15,5 s');
-      // Diagnose bei Timeout: h/s/r und iceState.
+      if (imP2pFallbackFaellig(pr, pr.phaseSeit + 4000)) f.push('ICE-Phase ohne TURN zu frueh abgelaufen bei 4 s');
+      if (!imP2pFallbackFaellig(pr, pr.phaseSeit + 5600)) f.push('ICE-Phase ohne TURN nicht abgelaufen nach 5,6 s');
+      imP2p.serverIce = [{ urls: 'turn:t.example:3478', username: 'u', credential: 'p' }];
+      imP2pPhaseIce(pr);
+      if (pr.timeoutMs !== 15000 || imP2pFallbackFaellig(pr, pr.phaseSeit + 10000) || !imP2pFallbackFaellig(pr, pr.phaseSeit + 15500)) {
+        f.push('Phase 2 mit TURN falsch: ms=' + pr.timeoutMs);
+      }
+      imP2p.serverIce = [];
+      // Diagnose bei Timeout: sichtbarer Lobby-Text ruhig "über Server", technische Diagnose im Tooltip (titel).
       pr.iceHost = 2; pr.iceSrflx = 1; pr.iceRelay = 0; pr.iceState = 'checking';
       imP2pFallbackSetzen(pr);
       const stTo = imP2pPeerStatus('h1', raum);
-      if (pr.grund !== 'timeout' || stTo.text.indexOf('h:2 s:1 r:0 · checking') < 0) f.push('Timeout-Diagnose falsch: ' + JSON.stringify(stTo));
+      if (pr.grund !== 'timeout' || stTo.text !== t('über Server') || !stTo.titel || stTo.titel.indexOf('h:2 s:1 r:0 · checking') < 0) {
+        f.push('Timeout-Anzeige/Diagnose falsch: ' + JSON.stringify(stTo));
+      }
       // setRemoteDescription wirft -> sdp-err (NICHT timeout!).
       imP2p.rtcCtor = function ErrPC() {
         this.signalingState = 'have-local-offer';
@@ -42977,10 +42987,18 @@
       if (pIceTo.grund !== 'timeout' || imP2p.autoRetryTimer !== null) {
         f.push('ICE-Timeout plante erneuten Reconnect-Loop: grund=' + pIceTo.grund + ' timer=' + !!imP2p.autoRetryTimer);
       }
-      // HUD-Badge zeigt ruhig "über Server" statt alarmierendem "Server · Zeitüberschreitung".
+      // HUD-Badge UND Lobby-Tabelle zeigen ruhig "über Server" statt "timeout (h:2 s:3 r:0 · checking)".
       const hudFb = imHudBadgeDaten();
       if (!hudFb || hudFb.kl !== 'relay' || hudFb.text !== t('über Server') || hudFb.text.indexOf(t('Zeitüberschreitung')) >= 0) {
         f.push('HUD-Badge bei NAT-Timeout nicht ruhig: ' + JSON.stringify(hudFb));
+      }
+      imZeichnen();
+      const lobbyBadges = [...(($('im-lobby') && $('im-lobby').querySelectorAll('.im-conn')) || [])];
+      if (!lobbyBadges.length || lobbyBadges.some((el) => el.textContent !== t('über Server') || /checking|timeout|Zeitüberschreitung/i.test(el.textContent))) {
+        f.push('Lobby zeigt noch Timeout-Text: ' + lobbyBadges.map((el) => el.textContent).join(' | '));
+      }
+      if (!lobbyBadges.some((el) => (el.getAttribute('title') || '').indexOf('h:2') >= 0)) {
+        f.push('Diagnose-Tooltip fehlt am Lobby-Badge');
       }
       // Im laufenden Rennen blitzt kein "P2P · verbindet …" oben auf und kein paralleler sig_poll-Takt konkurriert mit zug.
       raceState = 'racing';
