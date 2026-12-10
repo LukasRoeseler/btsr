@@ -43102,3 +43102,138 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v1.8.245 BESTELLT: "Es kappt! Aber es ist noch extram laggy. Mach, dass die Autos sich auch jeweils an den exakt korrekten stellen befinden"
+  stAdd('Online v1.8.245: Exakte 3D-Autoposition & Ausrichtung (Spur/Kerb/Box/Gras/Drift/Dreher < 0,04 E / < 1,5 Grad, Kurvenspur-Tempo, 40 Hz EU-WebSocket Vorrang)', async () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    const origFetch = window.fetch;
+    const vfVor = { aktiv: VF.aktiv, pts: VF.pts, nrm: VF.nrm, idx: VF.idx, x: VF.x, y: VF.y, h: VF.h,
+                    hubschrauber: VF.hubschrauber, vxW: VF.vxW, vyW: VF.vyW, vWAt: VF.vWAt };
+    try {
+      // 1. Exakte 3D-(x,y)-Lage und 3D-Ausrichtung h ueber die echte Carrera-Strecke (VF_ERSATZ_CODE),
+      //    inkl. Aussen-/Innenspur, Randstreifen, Boxenbucht, Wiese (q = -16..+16) sowie Drift (+42/-65 Grad) und 180-Grad-Dreher.
+      const tiles = codeToTrack(VF_ERSATZ_CODE).tiles;
+      const pts = vfSchliessstelle(trackGeschlossen(trackCenterline(tiles))), nrm = trackNormals(pts);
+      VF.aktiv = true; VF.pts = pts; VF.nrm = nrm; VF.hubschrauber = false;
+      imBogenMerk = null;
+      const B = imBogen(pts);
+      let maxDist = 0, maxHead = 0, geprueft = 0;
+      const step = Math.max(1, Math.floor(pts.length / 36));
+      for (let i = 0; i < pts.length; i += step) {
+        for (const frac of [0.0, 0.37, 0.79]) {
+          const sTrue = B.bogen[i] + frac * (B.bogen[i + 1] - B.bogen[i]);
+          const pTrue = imPfadPunkt(B, pts, nrm, sTrue);
+          const bahnH = imBahnHeading(B, pts, nrm, sTrue);
+          for (const qTrue of [-16, -9, -4, 0, 4, 9, 16]) {
+            for (const yawExtra of [0, 42, -65, 180]) {
+              const x = pTrue.x + pTrue.nx * qTrue, y = pTrue.y + pTrue.ny * qTrue;
+              const h = bahnH + yawExtra;
+              let bestIdx = i, bd = Infinity;
+              for (let k = -10; k <= 10; k++) {
+                const j = ((i + k) % pts.length + pts.length) % pts.length;
+                const d2 = (pts[j].x - x) * (pts[j].x - x) + (pts[j].y - y) * (pts[j].y - y);
+                if (d2 < bd) { bd = d2; bestIdx = j; }
+              }
+              VF.idx = bestIdx; VF.x = x; VF.y = y; VF.h = h;
+              const o = imVfOrt();
+              const enc = imSampleEncode({ t: 1000, v: o.v, q: o.q, dh: o.dh, rate: -0.18, lenk: 0.25, br: true, li: true, fl: false });
+              // Apps-Script-Rundung (3 Nachkommastellen) darf weder k noch rate noch dh beschaedigen.
+              const gerundet = enc.map((val) => Math.round(val * 1000) / 1000);
+              if (gerundet[3] !== enc[3] || JSON.stringify(enc).length > 48) {
+                f.push('Sample-Bitpacking beschaedigt: ' + JSON.stringify(enc));
+                break;
+              }
+              const dec = imSampleDecode(gerundet);
+              if (!dec || !dec.mehr || !dec.hatDh || Math.abs(dec.rate - (-0.18)) > 2e-5) {
+                f.push('Sample-Decode fehlerhaft: ' + JSON.stringify(dec));
+                break;
+              }
+              const g = imGeistNeu('exakt');
+              imGeistFuettern(g, [dec], 1, 1000);
+              const anz = imGeistSchritt(g, 1000, 1 / 60);
+              const lage = imGeistLage(g, anz);
+              const dist = Math.hypot(lage.x - x, lage.y - y);
+              const hErr = Math.abs((((lage.h - h) % 360) + 540) % 360 - 180);
+              if (dist > maxDist) maxDist = dist;
+              if (hErr > maxHead) maxHead = hErr;
+              geprueft++;
+            }
+          }
+        }
+      }
+      if (maxDist > 0.04) f.push('3D-Positionsfehler zu gross: ' + maxDist.toFixed(4) + ' E');
+      if (maxHead > 1.5) f.push('3D-Winkelfehler zu gross: ' + maxHead.toFixed(2) + ' Grad');
+      mass.push(geprueft + ' Lagen: maxDist=' + maxDist.toFixed(4) + ' E, maxWinkel=' + maxHead.toFixed(2) + '°');
+
+      // 2. Innen-/Aussenspur-Tempo in engen Kurven (R = 30, q = +-10): imVfTempoRate trifft echtes dv/dt auf < 3 %.
+      const cN = 120, cR = 30;
+      const cPts = Array.from({ length: cN }, (_, i) => ({ x: cR * Math.cos(2 * Math.PI * i / cN), y: cR * Math.sin(2 * Math.PI * i / cN), tile: 0 }));
+      const cNrm = cPts.map((p) => ({ x: p.x / cR, y: p.y / cR }));
+      VF.pts = cPts; VF.nrm = cNrm; imBogenMerk = null;
+      for (const qLane of [-10, 10]) {
+        const ang0 = 0.4, spd = 18, dt = 0.01;
+        const rLane = cR + qLane;
+        const dAng = (spd * dt) / rLane;
+        VF.idx = Math.round(ang0 / (2 * Math.PI) * cN);
+        VF.x = rLane * Math.cos(ang0); VF.y = rLane * Math.sin(ang0); VF.h = 0;
+        VF.vxW = -spd * Math.sin(ang0); VF.vyW = spd * Math.cos(ang0); VF.vWAt = Date.now();
+        const o0 = imVfOrt();
+        const gemRate = imVfTempoRate(o0);
+        VF.x = rLane * Math.cos(ang0 + dAng); VF.y = rLane * Math.sin(ang0 + dAng);
+        const o1 = imVfOrt();
+        let dv = o1.v - o0.v; dv -= Math.round(dv);
+        const realRate = dv / dt;
+        const rel = Math.abs(gemRate - realRate) / Math.max(1e-6, Math.abs(realRate));
+        if (rel > 0.03) f.push('Kurvenspur q=' + qLane + ': gem=' + gemRate.toFixed(4) + ' real=' + realRate.toFixed(4) + ' (' + (rel * 100).toFixed(1) + '%)');
+      }
+
+      // 3. EU-WebSocket (40 Hz / 25 ms) hat immer Vorrang vor 1,5-s-Apps-Script, auch nach alter WS-Sperre oder quelle='as' in der Raumliste;
+      //    nur 'umzug_as' wechselt gezielt auf Apps Script.
+      if (IM_CF_POS_MS !== 25) f.push('IM_CF_POS_MS ist ' + IM_CF_POS_MS + ' statt 25 (40 Hz)');
+      localStorage.setItem(IM_JA_STORE, '1');
+      localStorage.setItem(IM_CF_STORE, 'https://omegasim-mp.example.workers.dev');
+      imNameSetzen('TestPilot');
+      class FastEuWs {
+        constructor(url) { this.url = url; this.readyState = 1; setTimeout(() => { if (this.onopen) this.onopen(); }, 0); }
+        send() {}
+        close() { this.readyState = 3; }
+      }
+      imCf.wsCtor = FastEuWs;
+      let cfJoins = 0, asJoins = 0;
+      window.fetch = async (url, init) => {
+        const s = String(url || '');
+        const body = (init && init.body) ? JSON.parse(init.body) : {};
+        if (s.indexOf('omegasim-mp.example.workers.dev') >= 0 && s.indexOf('/join') >= 0) {
+          cfJoins++;
+          return { ok: true, status: 200, json: async () => ({ ok: true, code: 'WEF9X', pid: 'cf_g', tok: 'cf_t', raum: stImRaum([{ pid: 'cf_h', name: 'Host' }, { pid: 'cf_g', name: 'TestPilot' }], { code: 'WEF9X', host: 'cf_h' }) }) };
+        }
+        if (body.a === 'bei') {
+          asJoins++;
+          return { ok: true, status: 200, json: async () => ({ ok: true, code: body.code, pid: 'as_g', tok: 'as_t', zeit: Date.now(), raum: stImRaum([{ pid: 'as_h', name: 'Host' }, { pid: 'as_g', name: 'TestPilot' }], { code: body.code, host: 'as_h' }) }) };
+        }
+        return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now() }) };
+      };
+      imCf.wsBlockiertBis = Date.now() + 10000;
+      await imBeitreten('WEF9X', 'as');
+      await new Promise((r) => setTimeout(r, 25));
+      if (!im.an || !imCf.aktiv || cfJoins !== 1 || asJoins !== 0) {
+        f.push('Raumlisten-Beitritt fiel trotz erreichbarem EU-Server auf Apps Script: cf=' + imCf.aktiv + ' cfJoins=' + cfJoins + ' asJoins=' + asJoins);
+      }
+      imZuruecksetzen('');
+      await imBeitreten('WEF9X', 'umzug_as');
+      await new Promise((r) => setTimeout(r, 20));
+      if (!im.an || imCf.aktiv || asJoins !== 1) {
+        f.push('umzug_as wechselte nicht auf Apps Script: cf=' + imCf.aktiv + ' asJoins=' + asJoins);
+      }
+      imZuruecksetzen('');
+      mass.push('40 Hz EU-Server Vorrang & Kurvenspur-Tempo ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      window.fetch = origFetch;
+      Object.assign(VF, vfVor);
+      imBogenMerk = null;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

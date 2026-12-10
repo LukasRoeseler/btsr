@@ -29,28 +29,29 @@
   // car synchronization and virtual cars?" ("This must be free")
   const IM_CF_STANDARD_URL = 'https://omegasim-mp.omegasim.workers.dev';  // v1.8.191: kostenloser DSGVO-EU-WebSocket-Server (Cloudflare Workers + EU Durable Objects)
   const IM_CF_STORE = 'omegasim-im-cf-url';
-  const IM_CF_POS_MS = 33;                     // ~30 Hz virtuelle Positionsproben ueber Cloudflare EU WebSocket
+  const IM_CF_POS_MS = 25;                     // 40 Hz virtuelle Positionsproben ueber Cloudflare EU WebSocket (< POS_RATE_MAX = 45)
   const IM_CF_ECHT_POS_MS = 45;                // ~22 Hz echtes Fahren (passend zum 45-ms-BLE-Takt)
   const IM_CF_ECHT_STILL_MS = 250;             // stehendes echtes Auto frisch halten
-  const IM_CF_PING_MS = 3000;                  // Uhrabgleich und RTT alle 3 s
+  const IM_CF_PING_MS = 2000;                  // Uhrabgleich und RTT alle 2 s
   const IM_CF_STAND_MS = 1000;                 // Rennstand und Lobby-Plan ueber WebSocket (0 HTTP-Polls)
   const IM_CF_CLOCK_WIN = 12;                  // gleitendes Fenster fuer den eigenen CF-Uhrabgleich
   const IM_CF_RECONN_MS = [500, 1000, 2000, 4000];
-  const IM_CF_INIT_MS = 3500;                  // v1.8.194: Initial-WebSocket-Timeout (z. B. HTTP/3 geht durch, TCP-WS blockiert)
-  const IM_CF_BLOCK_MS = 300000;               // 5 min Merker, wenn WebSocket durch Firewall/Netz blockiert ist
-  const IM_CF_WS_PROBE_MS = 2500;              // kurze Kanten-Pruefung /ws-ping (0 DO-Aufrufe)
-  const IM_CF_HTTP_TIMEOUT_MS = 4500;          // v1.8.232: Schutz vor haengenden HTTP-Anfragen in teilblockierten Netzen
+  const IM_CF_INIT_MS = 6000;                  // v1.8.194/v1.8.245: Initial-WebSocket-Timeout (inkl. IPv6->IPv4 Happy-Eyeballs)
+  const IM_CF_OK_MS = 300000;                  // 5 min Positiv-Cache fuer erfolgreiche /ws-ping Pruefung
+  const IM_CF_BLOCK_MS = 15000;                // v1.8.245: nur 15 s Cooldown bei fehlgeschlagener Probe (jeder Klick prueft frisch)
+  const IM_CF_WS_PROBE_MS = 5500;              // v1.8.245: /ws-ping Budget > 2,3 s Happy-Eyeballs-Fallback (0 DO-Aufrufe)
+  const IM_CF_HTTP_TIMEOUT_MS = 6000;          // v1.8.232/v1.8.245: Schutz vor haengenden HTTP-Anfragen ohne Fehlalarm bei Kaltstart
   const IM_CF_STANDBY_MS = 2000;               // v1.8.236: schneller Wechsel auf Apps Script, wenn ein Mitspieler hinter Firewall beitritt
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const IM_CODE_LAENGE = 5;
-  const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 750, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
+  const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 620, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
-  // v1.8.155/v1.8.236: Probe alle 200 ms (4 Proben decken 800 ms > 750 ms Renntakt lueckenlos ab), plus frische Probe in imStandJetzt.
-  const IM_PROBE_MS = 200;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
+  // v1.8.155/v1.8.245: Probe alle 160 ms (4 Proben decken 640 ms > 620 ms Renntakt lueckenlos ab), plus frische Probe in imStandJetzt.
+  const IM_PROBE_MS = 160;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
   const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Querlage (Bildtakt)
   // v1.8.155: Hochrechnen (dead reckoning) statt Anzeige weit hinter der neuesten Probe, siehe imGeistZiel/imGeistSchritt.
   const IM_EXTRA_MIN_MS = 600, IM_EXTRA_MAX_MS = 4000;   // so weit ueber die neueste Probe hinaus wird hochgerechnet
-  const IM_KORR_TAU_S = 0.35;        // Zeitkonstante der Korrektur zur hochgerechneten Lage (Relais/WLAN)
+  const IM_KORR_TAU_S = 0.22;        // Zeitkonstante der Korrektur zur hochgerechneten Lage (Relais/WLAN)
   // v1.8.171 BESTELLT: "Lag in multiplayer is still too high. Is there a way to reduce it to less than 100ms with the
   // current way multiplayer works?" / "30-80 ms ueber internet ist gut"
   const IM_P2P_KORR_TAU_S = 0.055;   // schnelle Laengskorrektur bei direktem WebRTC (55 ms)
@@ -227,33 +228,41 @@
   //      + 32 * (Lenkung + 32)        Lenkwinkel in 31steln von IM_LENK_MAX (-31..31)
   //      + 2048 * (Rest + 50)         feiner Ort: v - gerundetes v in 1e-5 Runden (-50..50)
   //      + 262144 * Tempo             Runden je s mal 1e5 (0..131071, also Runden ab 0,77 s)
-  // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bleiben
-  // also heil, es braucht KEIN neues Skript. Derselbe Aufbau taugt fuer einen spaeteren direkten Weg (Datenkanal): der
-  // ruft fuer jede Probe imSampleDecode und gibt sie mit imGeistFuettern an denselben Geist; Zeichnen bleibt gleich.
+  //      + 34359738368 * Richtung     v1.8.245: Gierwinkel zur Bahntangente dh (-180..+180 Grad -> 1..255; 0 = ohne Angabe)
+  // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bis ~8,8e12
+  // (k * 1000 < Number.MAX_SAFE_INTEGER) bleiben ohne Rundungsverlust heil, es braucht KEIN neues Skript.
   function imSampleEncode(s) {
     const v = Number(s && s.v) || 0, v3 = Math.round(v * 1000) / 1000;
     const fl = (s.br ? 1 : 0) | (s.li ? 2 : 0) | (s.fl ? 4 : 0) | (Number(s.rate) < 0 ? 8 : 0) | 16;
     const lenk = Number.isFinite(s.lenk) ? Math.max(-31, Math.min(31, Math.round(s.lenk / IM_LENK_MAX * 31))) : 0;
     const rest = Math.max(-50, Math.min(50, Math.round((v - v3) * 1e5)));
     const tempo = Math.max(0, Math.min(131071, Math.round(Math.abs(Number(s.rate) || 0) * 1e5)));
+    const dhCode = Number.isFinite(s.dh)
+      ? Math.max(1, Math.min(255, Math.round(((((s.dh % 360) + 540) % 360 - 180) + 180) / 360 * 254) + 1))
+      : 0;
     return [Math.round(Number(s.t) || 0), v3, Math.round((Number(s.q) || 0) * 100) / 100,
-      fl + 32 * (lenk + 32) + 2048 * (rest + 50) + 262144 * tempo];
+      fl + 32 * (lenk + 32) + 2048 * (rest + 50) + 262144 * tempo + 34359738368 * dhCode];
   }
-  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ) }. Ohne k (alte Fassung)
+  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ), dh, hatDh }. Ohne k (alte Fassung)
   // ist mehr false, Licht an, keine Bremse, Lenkung 0 und rate null (dann aus den Proben). Kaputt: null.
   function imSampleDecode(a) {
     if (!Array.isArray(a)) return null;
     const t = Number(a[0]), v = Number(a[1]), q = Number(a[2]);
     if (!Number.isFinite(t) || !Number.isFinite(v)) return null;
-    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null };
+    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null, dh: 0, hatDh: false };
     const k = Number(a[3]);
-    if (!Number.isFinite(k) || k < 16 || k > 4e10 || Math.floor(k) !== k || !((k % 32) & 16)) return s;
+    if (!Number.isFinite(k) || k < 16 || k > 9e12 || Math.floor(k) !== k || !((k % 32) & 16)) return s;
     const fl = k % 32;
     s.mehr = true;
     s.br = !!(fl & 1); s.li = !!(fl & 2); s.fl = !!(fl & 4);
     s.lenk = (Math.floor(k / 32) % 64 - 32) / 31 * IM_LENK_MAX;
     s.v = v + (Math.floor(k / 2048) % 128 - 50) / 1e5;
-    s.rate = Math.floor(k / 262144) / 1e5 * ((fl & 8) ? -1 : 1);
+    s.rate = (Math.floor(k / 262144) % 131072) / 1e5 * ((fl & 8) ? -1 : 1);
+    const dhCode = Math.floor(k / 34359738368) % 256;
+    if (dhCode > 0) {
+      s.hatDh = true;
+      s.dh = (dhCode - 1) / 254 * 360 - 180;
+    }
     return s;
   }
   // DER Einstieg fuer neue Proben eines Mitspielers (Internet, WLAN, spaeter ein direkter Weg): proben = entschluesselte
@@ -272,6 +281,8 @@
     g.mehr = !!neu.mehr;
     if (neu.mehr) {
       g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk;
+      g.hatDh = !!neu.hatDh;
+      g.dhZiel = neu.hatDh ? neu.dh : 0;
       if (flNeu) g.flBis = performance.now() + (typeof FLASH_MS !== 'undefined' ? FLASH_MS : 920);
     }
     if (Number.isFinite(jetzt)) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
@@ -290,14 +301,21 @@
   // v1.8.171/v1.8.175: Momentanes Vorwaertstempo in Runden/s direkt aus der virtuellen Fahrphysik (projiziert auf die
   // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. Nutzt vorrangig die exakte gemessene
   // Weltgeschwindigkeit VF.vxW/VF.vyW aus vfSpielerSchritt (stimmt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
-  function imVfTempoRate() {
+  function imVfTempoRate(ort) {
     if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.pts.length || VF.hubschrauber) return null;
-    const P = VF.pts, n = P.length, i = VF.idx || 0;
-    if (!P[i]) return null;
+    const P = VF.pts, N = VF.nrm, n = P.length, i0 = ((VF.idx || 0) % n + n) % n;
+    if (!P[i0]) return null;
     const B = imBogen(P);
     if (!(B.runde > 0)) return null;
-    const a = P[i], b = P[(i + 1) % n];
+    const o = ort || (N ? imVfOrt() : null);
+    let j = i0;
+    if (o && N && N[i0]) {
+      const p = imPfadPunkt(B, P, N, o.v * B.runde);
+      if (p && P[p.j]) j = p.j;
+    }
+    const a = P[j], b = P[(j + 1) % n];
     const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    const tx = dx / L, ty = dy / L;
     let vxW = 0, vyW = 0;
     if (Number.isFinite(VF.vxW) && Number.isFinite(VF.vyW) && VF.vWAt && (Date.now() - VF.vWAt) < 500) {
       vxW = VF.vxW; vyW = VF.vyW;
@@ -320,16 +338,25 @@
       }
       vxW = Math.sin(rich) * vE; vyW = -Math.cos(rich) * vE;
     }
-    const vTang = (vxW * dx + vyW * dy) / L;
-    return vTang / B.runde;
+    const vTang = vxW * tx + vyW * ty;
+    // v1.8.245: Innen-/Aussenspur-Kruemmungsfaktor 1 + q * (dn/ds · t): auf Kurven legt s = v * B.runde innen schneller und
+    // aussen langsamer Bogenlaenge je Meter Weltweg zurueck (bei q = 0 exakt 1).
+    let skal = 1;
+    if (o && o.q && N && N[j] && N[(j + 1) % n]) {
+      const na = N[j], nb = N[(j + 1) % n];
+      const cn = ((nb.x - na.x) * tx + (nb.y - na.y) * ty) / L;
+      skal = Math.max(0.4, Math.min(2.2, 1 + o.q * cn));
+    }
+    return (vTang / skal) / B.runde;
   }
-  // Die eigene Probe (Internet und WLAN): Ort o = { v, q } (imVfOrt / imEchtOrt), Tempo virtuell direkt aus der Physik
+  // Die eigene Probe (Internet und WLAN): Ort o = { v, q, dh } (imVfOrt / imEchtOrt), Tempo virtuell direkt aus der Physik
   // (imVfTempoRate, kein Nachlauf beim Bremsen/Beschleunigen), sonst aus der vorigen Probe (je Kanal getrennt), Lenkung,
   // Bremslicht, Licht und Lichthupe wie am eigenen Auto (vfModellMalen).
   function imEigeneProbe(tz, virt, o, periode, vorSlot) {
     const P = periode > 0 ? periode : 1;
     const s = { t: tz, v: o.v, q: o.q || 0, rate: 0, lenk: 0, br: false, li: false, fl: false };
-    const direktRate = virt ? imVfTempoRate() : null;
+    if (virt && Number.isFinite(o.dh)) s.dh = o.dh;
+    const direktRate = virt ? imVfTempoRate(o) : null;
     if (direktRate !== null && Number.isFinite(direktRate)) {
       s.rate = direktRate;
     } else {
@@ -362,7 +389,7 @@
   // Teil + Anteil im Teil, Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt
   // (stetig ueber den Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
   // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, hatTempo: false, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, hatTempo: false, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, dh: 0, dhZiel: 0, hatDh: false, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
   function imGeistIstP2p(g, mono) {
     if (!g) return false;
     const now = Number.isFinite(mono) ? mono : performance.now();
@@ -467,8 +494,14 @@
     const aQ = (aAcc && b.t > aAcc.t) ? aAcc : a;
     const qr = aQ && b.t > aQ.t ? (b.q - aQ.q) / (b.t - aQ.t) * 1000 : 0;
     if (p2p) {
-      if (acc && Math.sign(acc) !== Math.sign(r) && r) h = Math.min(h, Math.abs(r / acc));   // bis zum Stillstand
-      return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qr * Math.min(h, 0.08), r: r + acc * h };
+      const qStep = Math.max(-1.5, Math.min(1.5, qr * Math.min(h, 0.08)));
+      if (acc && Math.sign(acc) !== Math.sign(r) && r) {
+        h = Math.min(h, Math.abs(r / acc));   // Bremsen bis zum Stillstand
+        return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qStep, r: r + acc * h };
+      }
+      const hAcc = Math.min(h, 0.08);
+      const rEnd = r + acc * hAcc;
+      return { v: b.v + r * hAcc + 0.5 * acc * hAcc * hAcc + rEnd * (h - hAcc), q: b.q + qStep, r: rEnd };
     }
     const qOff = Math.max(-1.0, Math.min(1.0, qr * Math.min(h, 0.06)));
     if (acc && r && Math.sign(acc) !== Math.sign(r) && Math.abs(r) < 0.045 * per) {
@@ -506,13 +539,13 @@
     const hatT = !!(g.mehr || (g.proben && g.proben.length > 1));
     const snapGrenze = p2p ? P * 0.25 : P * 0.75;
     if (!g.anz || (!g.hatTempo && hatT) || Math.abs(ziel.v - g.anz.v) > snapGrenze) {
-      g.anz = { v: ziel.v, q: ziel.q }; g.hatTempo = hatT; g.lenk = g.lenkZiel || 0; return g.anz;
+      g.anz = { v: ziel.v, q: ziel.q }; g.hatTempo = hatT; g.lenk = g.lenkZiel || 0; g.dh = g.dhZiel || 0; return g.anz;
     }
     const fehl = ziel.v - g.anz.v;
     const korrTau = p2p ? IM_P2P_KORR_TAU_S : IM_KORR_TAU_S;
     const korrMax = (p2p ? (1.6 * Math.abs(ziel.r) + 0.08 * P) : (0.6 * Math.abs(ziel.r) + 0.02 * P)) * d;
     let schritt = ziel.r * d + Math.max(-korrMax, Math.min(korrMax, fehl * (1 - Math.exp(-d / korrTau))));
-    const steht = 0.002 * P, rNeu = imGeistTempo(g);   // gemeldetes Tempo der neuesten Probe
+    const steht = 0.0004 * P, rNeu = imGeistTempo(g);   // gemeldetes Tempo der neuesten Probe (auch langsame Haarnadel auf 1:1-Kursen > steht)
     if (rNeu > steht) schritt = Math.max(p2p ? 0 : 0.35 * Math.max(0, ziel.r) * d, schritt);
     else if (rNeu < -steht) schritt = Math.min(p2p ? 0 : 0.35 * Math.min(0, ziel.r) * d, schritt);
     else {
@@ -522,7 +555,10 @@
     g.anz.v += schritt;
     const a = 1 - Math.exp(-d / (p2p ? IM_P2P_QUER_TAU_S : IM_GEIST_GLAETTEN_S));
     g.anz.q += (ziel.q - g.anz.q) * a;
-    g.lenk = (g.lenk || 0) + ((g.lenkZiel || 0) - (g.lenk || 0)) * (1 - Math.exp(-d / (p2p ? IM_P2P_LENK_TAU_S : 0.08)));
+    const lenkA = 1 - Math.exp(-d / (p2p ? IM_P2P_LENK_TAU_S : 0.08));
+    g.lenk = (g.lenk || 0) + ((g.lenkZiel || 0) - (g.lenk || 0)) * lenkA;
+    const dDh = ((((g.dhZiel || 0) - (g.dh || 0)) % 360) + 540) % 360 - 180;
+    g.dh = ((((g.dh || 0) + dDh * lenkA) % 360) + 540) % 360 - 180;
     return g.anz;
   }
 
@@ -672,16 +708,62 @@
     imBogenMerk = { pts, bogen, runde: bogen[n], teilS };
     return imBogenMerk;
   }
-  // Eigener Ort in der virtuellen Fahrt: Anteil der Runde und Querlage.
+  // Eigener Ort in der virtuellen Fahrt: exakte orthogonale Umkehrung zu imGeistLage ((VF.x, VF.y) = p(s) + q * n(s))
+  // plus Gierwinkel-Versatz dh = VF.h - bahnH, damit Position (Spur, Kerb, Boxengasse, Gras) und Ausrichtung (Drift/Dreher)
+  // beim Empfaenger millimetergenau uebereinstimmen.
   function imVfOrt() {
     if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.nrm || VF.hubschrauber) return null;
-    const P = VF.pts, N = VF.nrm, n = P.length, i = VF.idx || 0;
-    if (!P[i] || !N[i]) return null;
-    const B = imBogen(P), a = P[i], b = P[(i + 1) % n];
-    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
-    const laengs = Math.max(-L, Math.min(L, ((VF.x - a.x) * dx + (VF.y - a.y) * dy) / L));
-    const s = B.bogen[i] + laengs;
-    return { v: (((s / B.runde) % 1) + 1) % 1, q: (VF.x - a.x) * N[i].x + (VF.y - a.y) * N[i].y };
+    const P = VF.pts, N = VF.nrm, n = P.length, i0 = ((VF.idx || 0) % n + n) % n;
+    if (!n || !P[i0] || !N[i0]) return null;
+    const B = imBogen(P);
+    if (!(B.runde > 0)) return null;
+    const x = VF.x, y = VF.y, sRef = B.bogen[i0];
+    let bestS = sRef, bestErr = Infinity, bestArc = Infinity;
+    const win = Math.min(6, Math.floor(n / 2));
+    for (let k = -win; k <= win; k++) {
+      const j = ((i0 + k) % n + n) % n, j1 = (j + 1) % n;
+      const a = P[j], b = P[j1], na = N[j], nb = N[j1];
+      if (!a || !b || !na || !nb) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, segL = B.bogen[j + 1] - B.bogen[j];
+      const L2 = dx * dx + dy * dy;
+      const fProj = L2 > 1e-12 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / L2)) : 0;
+      const dnx = nb.x - na.x, dny = nb.y - na.y;
+      const rx = x - a.x, ry = y - a.y;
+      const c0 = -rx * na.y + ry * na.x;
+      const c1 = -rx * dny + dx * na.y + ry * dnx - dy * na.x;
+      const c2 = dx * dny - dy * dnx;
+      const cands = [0, 1, fProj];
+      if (Math.abs(c2) < 1e-12) {
+        if (Math.abs(c1) > 1e-12) {
+          const r = -c0 / c1;
+          if (r >= 0 && r <= 1) cands.push(r);
+        }
+      } else {
+        const disc = c1 * c1 - 4 * c2 * c0;
+        if (disc >= 0) {
+          const sd = Math.sqrt(disc);
+          const r1 = (-c1 - sd) / (2 * c2), r2 = (-c1 + sd) / (2 * c2);
+          if (r1 >= 0 && r1 <= 1) cands.push(r1);
+          if (r2 >= 0 && r2 <= 1) cands.push(r2);
+        }
+      }
+      for (let ci = 0; ci < cands.length; ci++) {
+        const sCand = B.bogen[j] + cands[ci] * segL;
+        const p = imPfadPunkt(B, P, N, sCand);
+        const ePerp = Math.abs(-(x - p.x) * p.ny + (y - p.y) * p.nx);
+        let dArc = Math.abs(sCand - sRef) % B.runde;
+        if (dArc > B.runde * 0.5) dArc = B.runde - dArc;
+        if (ePerp < bestErr - 1e-5 || (Math.abs(ePerp - bestErr) <= 1e-5 && dArc < bestArc)) {
+          bestErr = Math.min(bestErr, ePerp);
+          bestArc = dArc;
+          bestS = sCand;
+        }
+      }
+    }
+    const p = imPfadPunkt(B, P, N, bestS);
+    const bahnH = imBahnHeading(B, P, N, bestS);
+    const dh = Number.isFinite(VF.h) ? ((((VF.h - bahnH) % 360) + 540) % 360 - 180) : 0;
+    return { v: (((bestS / B.runde) % 1) + 1) % 1, q: (x - p.x) * p.nx + (y - p.y) * p.ny, dh };
   }
   // Ort des eigenen echten Autos: Teil + Anteil (v1.8.179: direkt ueber playerCar/ghostOrt/dashMinimapIndex,
   // ohne im P2P-Takt trackCarMarks/eoKartenMarken neu aufzubauen; Rueckfall auf trackCarMarks fuer Tests).
@@ -704,8 +786,8 @@
     const m = typeof trackCarMarks === 'function' ? trackCarMarks().find((x) => x && x.rolle === 'player' && x.index !== null && x.index !== undefined) : null;
     return m ? { v: m.index + Math.max(0, Math.min(0.999, m.phase || 0)), q: 0 } : null;
   }
-  // Ort eines Geists in der eigenen virtuellen Welt: Bogenlaenge -> Punkt, Querlage entlang der Normalen, Richtung aus
-  // der Linie 1,5 Einheiten davor und dahinter (wie die NPCs).
+  // Ort eines Geists in der eigenen virtuellen Welt: Bogenlaenge -> Punkt, Querlage entlang der normierten Normalen,
+  // Richtung aus der Bahntangente plus synchronisiertem Gierwinkel-Versatz dh (Drift/Dreher/Spurwechsel).
   function imPfadPunkt(B, pts, nrm, s) {
     const n = pts.length;
     s = ((s % B.runde) + B.runde) % B.runde;
@@ -713,7 +795,13 @@
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (B.bogen[m] <= s) lo = m; else hi = m - 1; }
     const j = lo, f = Math.max(0, Math.min(1, (s - B.bogen[j]) / Math.max(1e-9, B.bogen[j + 1] - B.bogen[j])));
     const a = pts[j], b = pts[(j + 1) % n], na = nrm[j], nb = nrm[(j + 1) % n];
-    return { j, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, nx: na.x + (nb.x - na.x) * f, ny: na.y + (nb.y - na.y) * f };
+    const nx0 = na.x + (nb.x - na.x) * f, ny0 = na.y + (nb.y - na.y) * f;
+    const nl = Math.hypot(nx0, ny0) || 1;
+    return { j, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, nx: nx0 / nl, ny: ny0 / nl };
+  }
+  function imBahnHeading(B, pts, nrm, s) {
+    const a = imPfadPunkt(B, pts, nrm, s - 1.5), b = imPfadPunkt(B, pts, nrm, s + 1.5);
+    return Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI;
   }
   function imGeistLage(g, anz) {
     if (typeof VF === 'undefined' || !VF.pts || !VF.nrm || !anz) return null;
@@ -726,9 +814,9 @@
       s = s0 + (((s1 - s0) % B.runde) + B.runde) % B.runde * f;
     } else s = (((anz.v % 1) + 1) % 1) * B.runde;
     const p = imPfadPunkt(B, VF.pts, VF.nrm, s);
-    const a = imPfadPunkt(B, VF.pts, VF.nrm, s - 1.5), b = imPfadPunkt(B, VF.pts, VF.nrm, s + 1.5);
     const q = g.echt ? 0 : anz.q;
-    return { x: p.x + p.nx * q, y: p.y + p.ny * q, h: Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI, s };
+    const h = imBahnHeading(B, VF.pts, VF.nrm, s) + (!g.echt && g.hatDh && Number.isFinite(g.dh) ? g.dh : 0);
+    return { x: p.x + p.nx * q, y: p.y + p.ny * q, h, s };
   }
 
   // ---- Zustimmung und Name -----------------------------------------------------------------------------------------
@@ -884,6 +972,8 @@
           imBeitretenFertig(j);
           erfolgStatus();
         };
+        // v1.8.245: Alte temporäre WS-Blockade bei jedem bewussten Erstellen loeschen (verhindert falschen Apps-Script-Zwang nach kurzem WLAN-/VPN-Wechsel).
+        if (imCfUrl()) imCf.wsBlockiertBis = 0;
         const cfUrl = imCfUrlAktiv();
         const wsOk = cfUrl ? await imCfWsVorpruefen(cfUrl) : false;
         if (cfUrl && wsOk) {
@@ -935,7 +1025,11 @@
           imBeitretenFertig(j);
           imStatus(t('Im Raum. Der Host startet das Rennen.'));
         };
-        const cfUrl = quelle === 'as' ? '' : imCfUrlAktiv();
+        // v1.8.245: Immer zuerst den schnellen EU-Server (~30 ms) probieren, ausser beim ausdruecklichen Host-Umzug ('umzug_as').
+        // Auch Eintraege mit quelle === 'as' aus der Raumliste koennen einen aktiven EU-Raum haben (oder nach VPN-Aus wieder erreichbar sein);
+        // existiert der Raum nur auf Apps Script, faellt der 404-Pfad in ~35 ms nahtlos auf Apps Script durch.
+        if (quelle !== 'umzug_as' && imCfUrl()) imCf.wsBlockiertBis = 0;
+        const cfUrl = quelle === 'umzug_as' ? '' : imCfUrlAktiv();
         const wsOk = cfUrl ? await imCfWsVorpruefen(cfUrl) : false;
         if (cfUrl && wsOk) {
           try {
@@ -1275,7 +1369,8 @@
       // v1.8.155: im Rennen zaehlt der Takt ab dem Beginn des Aufrufs (vorher 1 s NACH der Antwort, mit 0,5 bis 2 s je Aufruf
       // also nur alle 1,5 bis 3 s ein neuer Stand). Weiter hoechstens ein Aufruf zur Zeit, also unter der Drossel des Skripts.
       const dauer = Date.now() - t0;
-      if (im.an) imTaktPlanen(!im.fehler && imImRennen() ? Math.max(250, imTaktMs() - dauer) : imTaktMs());
+      // v1.8.245: Nach schnellem Aufruf mind. 390 ms Pause (390 + 620 = 1010 ms > 1000 ms), damit die 2/s-Drossel des Skripts nie greift.
+      if (im.an) imTaktPlanen(!im.fehler && imImRennen() ? Math.max(390, imTaktMs() - dauer) : imTaktMs());
     }
   }
   // Positionsproben im Rennen: alle 250 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
@@ -1518,6 +1613,12 @@
     if (im.rennen) im.rennen.pt = virt ? 'v' : 'r';
     const ampel = () => {
       startRaceCountdown(lokal, plan);
+      // v1.8.245: Nach dem 3D-Streckenaufbau sofort Uhrabgleich auffrischen, damit WebGL-Ladezeiten den Taktversatz nicht verzerren.
+      if (imCfIstOffen()) imCfPingBurst();
+      else if (imP2pHatOffene() && !imIstHost()) {
+        const hp = imP2p.peers[imP2p.hostPid];
+        if (hp) imP2pPingBurst(hp);
+      }
       const mInfo = plan.meister && !plan.meister.fertig ? ' · ' + t('Meisterschaft') + ' ' + plan.meister.nr + '/' + plan.meister.von : '';
       showHudToast(t('Rennen für alle: Ampel kommt gleich') + mInfo);
       log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
@@ -2855,7 +2956,7 @@
       if (zielCode) {
         imCf.geschlossen = true;
         imZuruecksetzen('');
-        imBeitreten(zielCode, 'as');
+        imBeitreten(zielCode, 'umzug_as');
       }
       return;
     }
@@ -3498,7 +3599,7 @@
         imCf.wsProbeLaeuft = null;
         const tNow = Date.now();
         if (res && res.ok) {
-          imCf.wsOkBis = tNow + IM_CF_BLOCK_MS;
+          imCf.wsOkBis = tNow + IM_CF_OK_MS;
           imCf.wsBlockiertBis = 0;
           return true;
         }
@@ -3530,7 +3631,7 @@
           imCf.wsBlockiertBis = Date.now() + IM_CF_BLOCK_MS;
           return { ok: false, wsBlocked: true, fehler: t('WebSocket blockiert (Firewall/Netz)'), rtt };
         }
-        imCf.wsOkBis = Date.now() + IM_CF_BLOCK_MS;
+        imCf.wsOkBis = Date.now() + IM_CF_OK_MS;
       }
       return { ok: true, region: j.region || 'eu', rtt };
     } catch (e) {
@@ -3854,7 +3955,7 @@
       imCf.hatteOpen = true;
       imCf.initFallback = null;
       imCf.lastCloseCode = 0;
-      imCf.wsOkBis = Date.now() + IM_CF_BLOCK_MS;
+      imCf.wsOkBis = Date.now() + IM_CF_OK_MS;
       imCf.wsBlockiertBis = 0;
       imCf.state = 'open';
       imCf.reconnTry = 0;
@@ -3895,7 +3996,7 @@
   function imCfNachPhysik() {
     if (!im.an || !im.rennen || !imImRennen() || !imCfIstOffen()) return;
     const now = performance.now();
-    if (imCf.lastPosSendAt && (now - imCf.lastPosSendAt) < IM_CF_POS_MS - 2) return;
+    if (imCf.lastPosSendAt && (now - imCf.lastPosSendAt) < IM_CF_POS_MS - 1) return;
     imCfPosSenden();
   }
   function imCfPosSenden() {
@@ -4034,7 +4135,7 @@
       if (zielCode) {
         imCf.geschlossen = true;
         imZuruecksetzen('');
-        imBeitreten(zielCode, 'as');
+        imBeitreten(zielCode, 'umzug_as');
       }
       return;
     }
@@ -4133,7 +4234,7 @@
     kn('im-p2p-neu', () => imP2pNeuVerbinden(false));
     kn('im-start', () => imStartFuerAlle());
     kn('im-ende', () => imEndeFuerAlle());
-    kn('im-liste-neu', () => imBrowserLaden());
+    kn('im-liste-neu', () => { if (imCfUrl()) imCf.wsBlockiertBis = 0; imBrowserLaden(); });
     kn('im-meister-knopf', () => { if (typeof meisterOeffnen === 'function') meisterOeffnen(); });
     kn('im-code-kopieren', () => { try { navigator.clipboard.writeText(im.code); showHudToast(t('Kopiert')); } catch (e) { /* egal */ } });
     kn('im-erkl-knopf', (e) => { e.stopPropagation(); if (typeof optInfoOeffnen === 'function') optInfoOeffnen(t('Internet Multiplayer'), imErklHtml()); });
