@@ -39205,7 +39205,7 @@
   // Der Zustand `im` wird je Test gesichert und zurueckgeschrieben (stImMerken / stImZurueck).
   function stImMerken() {
     const ls = {};
-    [IM_RAUM_STORE, IM_JA_STORE, IM_TURN_STORE, CH_ONLINE_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
+    [IM_RAUM_STORE, IM_JA_STORE, IM_TURN_STORE, IM_CF_STORE, CH_ONLINE_STORE].forEach((k) => { ls[k] = localStorage.getItem(k); });
     return { im: Object.assign({}, im, { proben: im.proben.slice(), posPuffer: im.posPuffer.slice(), geister: Object.assign({}, im.geister), ortVorMap: Object.assign({}, im.ortVorMap || {}) }), ls };
   }
   function stImZurueck(m) {
@@ -39213,12 +39213,16 @@
     if (im.posTimer) { clearInterval(im.posTimer); }
     if (im.planTimer) { clearTimeout(im.planTimer); }
     imP2pAufraeumen();
+    imCfAufraeumen();
+    imCf.wsCtor = null;
+    imCf.fallbackToastAt = 0;
     imP2p.serverIce = [];
     imP2p.hostPid = ''; imP2p.aktiv = true; imP2p.rtcCtor = null; imP2p.posMs = IM_P2P_POS_MS;
     if (imBrowser.timer) { clearInterval(imBrowser.timer); imBrowser.timer = null; }
     imBrowser.raeume = []; imBrowser.fehler = '';
     Object.assign(im, m.im, { timer: null, posTimer: null, planTimer: null });
     Object.keys(m.ls).forEach((k) => { if (m.ls[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, m.ls[k]); });
+    if ($('on-cf-url')) $('on-cf-url').value = imCfUrl();
     if (im.an) imTaktPlanen(1000);
     imPosTakt();
     imZeichnen();
@@ -41817,4 +41821,233 @@
       stEoZurueck(mEo);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Echt-WebRTC-Send (45 ms + Kachelwechsel), Modus r ohne Zug-Poll -> eoQuellenSync (<150 ms), Cockpit-Badge ok, controlHeartbeat unberuehrt' };
+  });
+
+  // ---- v1.8.183: Kostenloser DSGVO-konformer Cloudflare EU-WebSocket-Server (echt & virtuell) ----
+  stAdd('Online v1.8.183: Cloudflare EU-Server URL, Optionen-UI (#on-cf-url) und i18n', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      if (IM_CF_STANDARD_URL !== '') f.push('IM_CF_STANDARD_URL soll vor Deploy leer sein');
+      if (imCfUrlNorm('https://omegasim-mp.example.workers.dev///') !== 'https://omegasim-mp.example.workers.dev') f.push('https-Normierung falsch');
+      if (imCfUrlNorm('http://localhost:8787/') !== 'http://localhost:8787') f.push('localhost-Normierung falsch');
+      if (imCfUrlNorm('http://127.0.0.1:9001') !== 'http://127.0.0.1:9001') f.push('127.0.0.1-Normierung falsch');
+      if (imCfUrlNorm('http://evil.example.com') !== '') f.push('unsicheres http nicht abgelehnt');
+      if (imCfUrlNorm('javascript:alert(1)') !== '') f.push('javascript:-URL nicht abgelehnt');
+      if (imCfWsUrl('https://omegasim-mp.example.workers.dev', 'ABCDE', 'p1', 't1') !== 'wss://omegasim-mp.example.workers.dev/ws?code=ABCDE&pid=p1&tok=t1') f.push('wss-URL falsch');
+      if (imCfWsUrl('http://localhost:8787', 'ABCDE', 'p1', 't1') !== 'ws://localhost:8787/ws?code=ABCDE&pid=p1&tok=t1') f.push('ws-localhost-URL falsch');
+
+      imCfUrlSetzen('https://omegasim-mp.example.workers.dev/');
+      if (imCfUrl() !== 'https://omegasim-mp.example.workers.dev' || localStorage.getItem(IM_CF_STORE) !== 'https://omegasim-mp.example.workers.dev') {
+        f.push('Persistenz #on-cf-url falsch');
+      }
+      const inp = $('on-cf-url'), btn = $('on-cf-test'), row = inp && inp.closest('.opt-row');
+      if (!inp || !btn || !row || !row.querySelector('.wip-tag') || !row.querySelector('.opt-label small')) {
+        f.push('Optionen-UI #on-cf-url unvollstaendig');
+      }
+      imCfUrlSetzen('');
+      if (imCfUrl() !== '' || localStorage.getItem(IM_CF_STORE) !== null) f.push('Leeren von IM_CF_STORE fehlgeschlagen');
+
+      for (const k of ['EU-Server', 'EU-Mehrspieler-Server URL', 'Testen', 'Ungültige URL',
+        'EU-Server nicht erreichbar oder ausgelastet, nutze Apps Script',
+        'Cloudflare EU-Mehrspieler-Server (DSGVO, nur RAM)']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'URL-Normierung (https/localhost), wss-Umschaltung, Optionen-UI mit WIP/small und EN/ES ok' };
+  });
+
+  stAdd('Online v1.8.183: Cloudflare EU WebSocket-Protokoll (Uhr, 30 Hz virtuell, 45 ms echt, Events, 0 Polls, Badges)', () => {
+    const f = [];
+    const mIm = stImMerken();
+    const mEo = stEoMerken();
+    const rsVor = raceState;
+    const minIdxVor = typeof dashMinimapIndex !== 'undefined' ? dashMinimapIndex : null;
+    const origFetch = window.fetch;
+    let appsScriptCalls = 0;
+    try {
+      const tr = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+
+      // Mock WebSocket capturing sent messages
+      const sent = [];
+      let activeWs = null;
+      class MockWs {
+        constructor(url) {
+          this.url = url;
+          this.readyState = 1;
+          this.bufferedAmount = 0;
+          activeWs = this;
+        }
+        send(d) { sent.push(d); }
+        close() { this.readyState = 3; }
+      }
+      imCf.wsCtor = MockWs;
+      window.fetch = (...args) => {
+        if (String(args[0] || '').indexOf(imUrl()) >= 0) appsScriptCalls++;
+        return origFetch.apply(window, args);
+      };
+
+      const startRaum = stImRaum([
+        { pid: 'h1', name: 'Host', info: { m: 'r', c: code, sk: code }, alter: 0, s: null },
+        { pid: 'g1', name: 'GastEcht', info: { m: 'r', c: code, sk: code }, alter: 0, s: null }
+      ], { host: 'h1', phase: 'lobby', plan: { modus: 'laps', limit: 3 } });
+
+      imBeitretenFertig({ code: 'ABCDE', pid: 'h1', tok: 'tok123', raum: startRaum }, 'https://omegasim-mp.example.workers.dev');
+      if (!imCf.aktiv || !activeWs || activeWs.url.indexOf('wss://omegasim-mp.example.workers.dev/ws?code=ABCDE') !== 0) {
+        f.push('WS-Aufbau falsch: ' + (activeWs && activeWs.url));
+      }
+      if (im.timer !== null) f.push('Apps-Script-Poll-Timer laeuft trotz CF WS!');
+
+      // 1. Open + Clock Sync (isolated from im.offset)
+      im.offset = 9999;
+      activeWs.onopen();
+      const pingMsg = sent.map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).find((o) => o && o.t === 'ping');
+      if (!pingMsg) f.push('Kein initialer ping bei WS-Open');
+      const now0 = Date.now();
+      activeWs.onmessage({ data: JSON.stringify({ t: 'pong', ts: now0 - 24, srv: now0 + 500 }) });
+      if (!imCf.clockReady || Math.abs(imCf.clockOff - 512) > 15 || !Number.isFinite(imCf.rtt) || Math.abs(imCf.rtt - 24) > 5) {
+        f.push('ClockSync falsch: ready=' + imCf.clockReady + ' off=' + imCf.clockOff + ' rtt=' + imCf.rtt);
+      }
+      if (Math.abs((imP2pJetzt() - Date.now()) - imCf.clockOff) > 15) f.push('imP2pJetzt nutzt imCfJetzt nicht');
+      if (im.offset !== 9999) f.push('im.offset wurde durch CF ClockSync vermischt');
+
+      // 2. Badges in Lobby + Real Cockpit (#race-mp-badge)
+      const msTxt = imCf.rtt + ' ms';
+      const stLobby = imP2pPeerStatus('g1', im.raum);
+      if (stLobby.code !== 'direct' || stLobby.text.indexOf(t('EU-Server')) < 0 || stLobby.text.indexOf(msTxt) < 0) {
+        f.push('Lobby-Badge falsch: ' + JSON.stringify(stLobby));
+      }
+      imHudBadgeUpdate(true);
+      const rEl = $('race-mp-badge');
+      if (!rEl || rEl.hidden || rEl.textContent.indexOf(t('EU-Server')) < 0 || rEl.textContent.indexOf(msTxt) < 0) {
+        f.push('Cockpit-Badge falsch: ' + (rEl && rEl.textContent));
+      }
+
+      // 3. Events over WS (plan, start, stand, meister, ende) with ZERO Apps Script calls
+      sent.length = 0;
+      let startUebernommen = null;
+      im.uebernehmen = (plan, lokal) => { startUebernommen = { plan, lokal }; return true; };
+      imStartFuerAlle();
+      if (!sent.some((x) => JSON.parse(x).t === 'start')) f.push('start nicht ueber WS gesendet');
+      const srvStartAt = Math.round(imCfJetzt() + 6000);
+      activeWs.onmessage({ data: JSON.stringify({
+        t: 'start', start: { nr: 1, at: srvStartAt }, plan: { modus: 'laps', limit: 3 }, phase: 'rennen',
+        raum: Object.assign({}, startRaum, { phase: 'rennen', start: { nr: 1, at: srvStartAt } }), zeit: Math.round(imCfJetzt())
+      }) });
+      if (!startUebernommen || !im.rennen || im.rennen.nr !== 1) f.push('WS start nicht uebernommen');
+
+      // 4. Real-car pos send (45 ms + tile crossing + backpressure guard) & receive -> eoQuellenSync (60-150 ms)
+      raceState = 'racing';
+      sent.length = 0;
+      playerCar = { role: 'player', ghost: { nurOrt: true, tile: 2, phase: 0.2 } };
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = 2;
+      imCf.lastEchtSendAt = 0; imCf.lastEchtV = null;
+      imCfPosSenden();
+      imCfPosSenden(); // < 45 ms same tile -> suppressed
+      const s1 = sent.length;
+      if (playerCar.ghost) playerCar.ghost.tile = 3;
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = 3;
+      imCfPosSenden(); // tile crossing -> immediate send
+      activeWs.bufferedAmount = 8192;
+      if (playerCar.ghost) playerCar.ghost.tile = 4;
+      imCfPosSenden(); // backpressure -> skipped
+      activeWs.bufferedAmount = 0;
+      if (s1 !== 1 || sent.length !== 2) f.push('Echt-CF-Sendetakt/Backpressure falsch: s1=' + s1 + ' s2=' + sent.length);
+      const posPkt = JSON.parse(sent[0]);
+      if (!Array.isArray(posPkt) || posPkt[0] !== 'p' || !Array.isArray(posPkt[1])) f.push('Kompakt-pos-Format falsch');
+
+      const tSrv = imCfJetzt();
+      activeWs.onmessage({ data: JSON.stringify(['p', 'g1', imSampleEncode({ t: tSrv - 55, v: 2.1, q: 0, rate: 0.2 })]) });
+      activeWs.onmessage({ data: JSON.stringify(['p', 'g1', imSampleEncode({ t: tSrv - 10, v: 2.3, q: 0, rate: 0.2 })]) });
+      const g = im.geister.g1;
+      if (!g || !g.echt || !g.p2pClock || g.periode !== n || !(g.horizont >= 80 && g.horizont <= 250)) {
+        f.push('CF-Geist echt falsch: ' + JSON.stringify(g && { echt: g.echt, p2pClock: g.p2pClock, per: g.periode, h: g.horizont }));
+      }
+      const eoList = eoQuellenSync(true);
+      if (eoList.length !== 1 || !eoList[0].p2p || !(eoList[0].verzug >= 60 && eoList[0].verzug <= 150)) {
+        f.push('eoQuellenSync CF-Echt falsch: n=' + eoList.length + ' verzug=' + (eoList[0] && eoList[0].verzug));
+      }
+
+      // 5. Stand, Meister, Ende, Raum_zu
+      activeWs.onmessage({ data: JSON.stringify({ t: 'stand', pid: 'g1', s: { r: '1', n: 2, z: 22000, l: 10900, b: 10900, f: 0, g: '', pt: 'r' } }) });
+      const gSp = im.raum.spieler.find((x) => x.pid === 'g1');
+      if (!gSp || !gSp.s || gSp.s.n !== 2) f.push('WS stand nicht uebernommen');
+      activeWs.onmessage({ data: JSON.stringify({ t: 'meister', meister: { id: 7, nr: 1, von: 3, titel: 'EU-Cup', stand: [{ n: 'Host', p: 25 }] } }) });
+      if (!im.meisterStand || im.meisterStand.titel !== 'EU-Cup') f.push('WS meister nicht uebernommen');
+      activeWs.onmessage({ data: JSON.stringify({ t: 'raum_zu' }) });
+      if (im.an || imCf.aktiv) f.push('raum_zu hat Raum nicht geschlossen');
+      if (appsScriptCalls !== 0) f.push('Apps Script wurde trotz CF WS gerufen: ' + appsScriptCalls);
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      window.fetch = origFetch;
+      raceState = rsVor;
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = minIdxVor;
+      stImZurueck(mIm);
+      stEoZurueck(mEo);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'CF WS Uhr (24 ms), 0 Apps-Script-Polls, Echt-Send+Backpressure, eoQuellenSync (60-150 ms), Badges & Events ok' };
+  });
+
+  stAdd('Online v1.8.183: DSGVO-Zustimmungstext und Erklaerung wechseln sauber fuer EU-Server', () => {
+    const f = [];
+    const m = stImMerken();
+    try {
+      imCfUrlSetzen('');
+      const altTxt = imZustimmungText();
+      if (altTxt.indexOf('WebRTC') < 0 || altTxt.indexOf('Google Apps Script') < 0) {
+        f.push('Alter Apps-Script/WebRTC-Text fehlt bei leerer CF-URL');
+      }
+      imCfUrlSetzen('https://omegasim-mp.example.workers.dev');
+      const neuTxt = imZustimmungText();
+      if (neuTxt.indexOf('Cloudflare EU') < 0 || neuTxt.indexOf('RAM') < 0 || neuTxt.indexOf('IP-Adresse nie') < 0 || neuTxt.indexOf('Cookies') < 0) {
+        f.push('EU-DSGVO-Zustimmungstext unvollstaendig');
+      }
+      const erkl = imErklHtml();
+      if (erkl.indexOf('Cloudflare EU') < 0 || erkl.indexOf('RAM') < 0 || erkl.indexOf('IP-Adresse nie') < 0) {
+        f.push('imErklHtml wechselt nicht auf EU-Server');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally { stImZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'DSGVO-Text & Info-Popup zeigen EU-Server, RAM-only, keine Logs/Cookies & keine Peer-IP' };
+  });
+
+  stAdd('Online v1.8.183: Automatischer Rueckfall auf Apps Script bei HTTP 429/503 oder leerer EU-URL', async () => {
+    const f = [];
+    const m = stImMerken();
+    const origFetch = window.fetch;
+    try {
+      let cfHits = 0, gsHits = 0;
+      window.fetch = async (url) => {
+        const s = String(url || '');
+        if (s.indexOf('omegasim-mp.example.workers.dev') >= 0) {
+          cfHits++;
+          return { ok: false, status: 429, json: async () => ({ ok: false, fehler: 'limit' }) };
+        }
+        gsHits++;
+        return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now(), raeume: [{ code: 'FALL2', host: 'GS', n: 1, max: 8, m: 'v', phase: 'lobby', modus: 'laps', limit: 5, alterS: 2 }] }) };
+      };
+      imCfUrlSetzen('https://omegasim-mp.example.workers.dev');
+      im.an = false; imBrowser.laeuft = false; imBrowser.raeume = [];
+      await imBrowserLaden();
+      if (cfHits !== 1 || gsHits !== 1 || !imBrowser.raeume.length || imBrowser.raeume[0].code !== 'FALL2') {
+        f.push('429-Fallback fehlgeschlagen: cf=' + cfHits + ' gs=' + gsHits + ' r=' + JSON.stringify(imBrowser.raeume));
+      }
+      // Leere CF-URL -> direkt Apps Script ohne CF-Aufruf
+      cfHits = 0; gsHits = 0; imBrowser.raeume = [];
+      imCfUrlSetzen('');
+      await imBrowserLaden();
+      if (cfHits !== 0 || gsHits !== 1 || !imBrowser.raeume.length) {
+        f.push('Leere CF-URL sollte direkt Apps Script nutzen: cf=' + cfHits + ' gs=' + gsHits);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      window.fetch = origFetch;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'HTTP 429 faellt nahtlos auf Apps Script zurueck; leere EU-URL nutzt direkt Apps Script' };
   });

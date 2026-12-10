@@ -1,0 +1,1072 @@
+// OmegaSim Free EU WebSocket Multiplayer Server (v1.8.183)
+// BESTELLT: "Can you now do a free GDPR compliant online multiplayer server for OmegaSim that works for real car
+// synchronization and virtual cars?" ("This must be free")
+//
+// GDPR / DSGVO by design:
+//   1. jurisdiction('eu') on BOTH Durable Object namespaces (ROOM and LOBBY).
+//   2. Zero IP sharing between players (clients talk only to the Cloudflare Worker, never P2P).
+//   3. Zero persistent personal data: RAM-only state + minimal ephemeral WebSocket attachments for hibernation
+//      (cleared on close); NEVER calls storage.sql.exec or storage.put; 1-hour inactivity cleanup alarm.
+//   4. Zero IP reading, zero server logs (observability.enabled = false), zero cookies/analytics.
+//   5. Host leaves -> room deleted immediately, unregistered from LOBBY, guests receive raum_zu & sockets close.
+
+import { DurableObject } from 'cloudflare:workers';
+
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PID_CHARS = 'abcdefghijkmnpqrstuvwxyz23456789';
+const TOK_CHARS = 'abcdefghijkmnpqrstuvwxyz23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const CODE_LEN = 5;
+const MAX_PLAYERS = 8;
+const MAX_ROOMS_INDEX = 40;
+const MAX_WS_BYTES = 4096;
+const MAX_HTTP_BYTES = 12000;
+const ROOM_IDLE_MS = 3600_000;   // 1 hour inactivity cleanup
+const HOST_GRACE_MS = 15_000;    // 15 s unexpected host disconnect reconnect grace
+const LOBBY_THROTTLE_MS = 5_000; // throttle LobbyDO updates during active races
+const START_LEAD_MS = 6_000;     // 6 s lead time for crisp 5-light synchronized start
+const POS_RATE_MAX = 45;         // max incoming pos frames per second per WebSocket
+const EVT_RATE_MAX = 15;         // max incoming control/event frames per second per WebSocket
+const PING_RATE_MAX = 10;        // max incoming ping frames per second per WebSocket
+const MODI = ['laps', 'time', 'practice', 'qualifying', 'endurance', 'knockout', 'derby'];
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Cache-Control': 'no-store'
+};
+
+function jsonRes(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS_HEADERS)
+  });
+}
+
+function euStub(ns, name) {
+  const scoped = ns && typeof ns.jurisdiction === 'function' ? ns.jurisdiction('eu') : ns;
+  return scoped.get(scoped.idFromName(name));
+}
+
+function randStr(alphabet, len) {
+  const buf = new Uint8Array(len);
+  crypto.getRandomValues(buf);
+  let out = '';
+  for (let i = 0; i < len; i++) out += alphabet[buf[i] % alphabet.length];
+  return out;
+}
+
+function validCode(c) {
+  if (typeof c !== 'string' || c.length !== CODE_LEN) return false;
+  for (let i = 0; i < c.length; i++) {
+    if (CODE_CHARS.indexOf(c[i]) < 0) return false;
+  }
+  return true;
+}
+
+function normCode(raw) {
+  const c = String(raw || '').toUpperCase().replace(/[\s\-_.]/g, '');
+  return validCode(c) ? c : '';
+}
+
+function sanitizeText(x, maxLen) {
+  return String(x === undefined || x === null ? '' : x)
+    .replace(/[\u0000-\u001f<>]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function sanitizeNum(x, min, max) {
+  const v = Number(x);
+  return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : null;
+}
+
+function sanitizeInfo(i) {
+  i = i && typeof i === 'object' ? i : {};
+  return {
+    m: i.m === 'v' ? 'v' : 'r',
+    a: sanitizeText(i.a, 24),
+    l: /^#[0-9a-fA-F]{6}$/.test(String(i.l || '')) ? String(i.l) : '',
+    lv: sanitizeText(i.lv, 16),
+    sk: sanitizeText(i.sk, 120),
+    c: sanitizeText(i.c, 160),
+    sn: sanitizeText(i.sn, 32)
+  };
+}
+
+function sanitizePlan(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const modus = MODI.indexOf(p.modus) >= 0 ? p.modus : 'laps';
+  // Training always runs without a limit (0).
+  const limit = modus === 'practice' ? 0 : (sanitizeNum(p.limit, 1, 999) || 5);
+  return {
+    modus,
+    limit,
+    wx: sanitizeText(p.wx, 16),
+    wxChange: !!p.wxChange,
+    fliegend: !!p.fliegend,
+    pit: sanitizeNum(p.pit, 0, 9) || 0,
+    tank: sanitizeNum(p.tank, 0, 999) || 0,
+    autoGelb: ['aus', 'npc', 'alle'].indexOf(p.autoGelb) >= 0 ? p.autoGelb : 'aus',
+    preset: sanitizeText(p.preset, 24),
+    ampelVerzog: sanitizeNum(p.ampelVerzog, 0, 4000) || 0,
+    x: sanitizeText(p.x, 2000)
+  };
+}
+
+function sanitizeStand(s) {
+  s = s && typeof s === 'object' ? s : {};
+  const ms = (x) => {
+    const v = sanitizeNum(x, 0, 86400000);
+    return v === null ? null : Math.round(v);
+  };
+  return {
+    n: Math.round(sanitizeNum(s.n, 0, 9999) || 0),
+    z: ms(s.z),
+    l: ms(s.l),
+    b: ms(s.b),
+    f: s.f ? 1 : 0,
+    g: sanitizeText(s.g, 60),
+    r: sanitizeText(s.r, 12),
+    pt: s.pt === 'r' ? 'r' : 'v'
+  };
+}
+
+function sanitizePos(p) {
+  if (!Array.isArray(p) || (p.length !== 3 && p.length !== 4)) return null;
+  const out = [];
+  for (let i = 0; i < p.length; i++) {
+    const v = Number(p[i]);
+    if (!Number.isFinite(v)) return null;
+    out.push(i === 0 ? Math.round(v) : v);
+  }
+  return out;
+}
+
+function sanitizeMeister(m) {
+  if (!m || typeof m !== 'object') return null;
+  const o = {
+    id: sanitizeNum(m.id, 0, 1e13) || 0,
+    nr: Math.round(sanitizeNum(m.nr, 0, 99) || 0),
+    von: Math.round(sanitizeNum(m.von, 0, 99) || 0),
+    titel: sanitizeText(m.titel, 80)
+  };
+  if (m.fertig) o.fertig = 1;
+  if (m.bahn === 0) o.bahn = 0;
+  if (Array.isArray(m.stand)) {
+    o.stand = m.stand.slice(0, 8).map((s) => {
+      const e = { n: sanitizeText(s && s.n, 16), p: Math.round(sanitizeNum(s && s.p, 0, 99999) || 0) };
+      const k = Math.round(sanitizeNum(s && s.k, 0, 999) || 0);
+      if (k > 0) e.k = k;
+      return e;
+    });
+  }
+  if (m.ballast && typeof m.ballast === 'object' && !Array.isArray(m.ballast)) {
+    const b = {};
+    for (const k of Object.keys(m.ballast).slice(0, 12)) {
+      const val = sanitizeNum(m.ballast[k], 0, 999);
+      if (val !== null) b[sanitizeText(k, 24)] = Math.round(val);
+    }
+    if (Object.keys(b).length) o.ballast = b;
+  }
+  return JSON.stringify(o).length <= 2000 ? o : null;
+}
+
+function extractTrackName(raum) {
+  let name = '';
+  try {
+    const x = raum.plan && raum.plan.x ? JSON.parse(raum.plan.x) : null;
+    if (x && x.st) name = sanitizeText(x.st.n || x.st.f || '', 32);
+  } catch (e) { name = ''; }
+  if (!name) {
+    const h = raum.spieler && raum.spieler[raum.host];
+    if (h && h.info && h.info.sn) name = sanitizeText(h.info.sn, 32);
+  }
+  return name;
+}
+
+function buildLobbyEntry(raum, now) {
+  const pids = Object.keys(raum.spieler || {});
+  const host = raum.spieler[raum.host] || raum.spieler[pids[0]] || {};
+  let maxLap = 0;
+  let allFinished = false;
+  let hasStand = false;
+  if (raum.phase === 'rennen' && raum.start) {
+    const nr = String(raum.start.nr || raum.nr || 0);
+    let activeN = 0;
+    let finishedN = 0;
+    for (const pid of pids) {
+      const x = raum.spieler[pid];
+      const active = (now - Math.max(x.gesehen || x.seit, x.ts || 0)) <= 20000;
+      if (active) activeN++;
+      const s = x.s && String(x.s.r) === nr ? x.s : null;
+      if (s) {
+        hasStand = true;
+        if (s.n > maxLap) maxLap = s.n;
+        if (active && s.f) finishedN++;
+      }
+    }
+    if (hasStand && activeN > 0 && finishedN >= activeN) allFinished = true;
+  }
+  const plan = raum.plan || {};
+  const modus = plan.modus || 'laps';
+  return {
+    code: raum.code,
+    rname: sanitizeText(raum.rname || '', 24),
+    host: sanitizeText(host.name || '', 16),
+    track: extractTrackName(raum),
+    n: pids.length,
+    max: MAX_PLAYERS,
+    m: host.info && host.info.m === 'v' ? 'v' : 'r',
+    phase: allFinished ? 'fertig' : (raum.phase || 'lobby'),
+    modus,
+    limit: modus === 'practice' ? 0 : (plan.limit || 5),
+    lap: maxLap,
+    startAt: raum.phase === 'rennen' && raum.start ? (raum.start.at || 0) : 0,
+    erstellt: raum.erstellt || now,
+    erneuert: now
+  };
+}
+
+async function readJsonBody(request) {
+  const text = await request.text();
+  if (text.length > MAX_HTTP_BYTES) return { err: 'zu gross', status: 413 };
+  if (!text) return { data: {} };
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { err: 'ungueltiges JSON', status: 400 };
+    return { data: parsed };
+  } catch (e) {
+    return { err: 'ungueltiges JSON', status: 400 };
+  }
+}
+
+function consumeToken(state, key, maxPerSec, now) {
+  let b = state[key];
+  if (!b) {
+    b = { tokens: maxPerSec, at: now };
+    state[key] = b;
+  }
+  const elapsedS = Math.max(0, (now - b.at) / 1000);
+  b.tokens = Math.min(maxPerSec, b.tokens + elapsedS * maxPerSec);
+  b.at = now;
+  if (b.tokens < 1) return false;
+  b.tokens -= 1;
+  return true;
+}
+
+// ============================== LobbyDO (EU, RAM-only public room directory) ==============================
+export class LobbyDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    // RAM-only room index: code -> entry (NEVER persisted to SQLite/KV).
+    this.rooms = new Map();
+  }
+
+  prune(now) {
+    for (const [code, entry] of this.rooms.entries()) {
+      if (!entry || (now - (entry.erneuert || 0)) >= ROOM_IDLE_MS) {
+        this.rooms.delete(code);
+      }
+    }
+  }
+
+  async scheduleCleanup(now) {
+    if (!this.rooms.size) {
+      if (this.ctx && this.ctx.storage && typeof this.ctx.storage.deleteAlarm === 'function') {
+        await this.ctx.storage.deleteAlarm();
+      }
+      return;
+    }
+    let earliest = now + ROOM_IDLE_MS;
+    for (const entry of this.rooms.values()) {
+      const exp = (entry.erneuert || now) + ROOM_IDLE_MS;
+      if (exp < earliest) earliest = exp;
+    }
+    if (this.ctx && this.ctx.storage && typeof this.ctx.storage.setAlarm === 'function') {
+      await this.ctx.storage.setAlarm(Math.max(now + 1000, earliest));
+    }
+  }
+
+  async alarm() {
+    const now = Date.now();
+    this.prune(now);
+    await this.scheduleCleanup(now);
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const now = Date.now();
+    this.prune(now);
+
+    if (request.method === 'GET' && url.pathname === '/list') {
+      const out = [];
+      for (const e of this.rooms.values()) {
+        out.push({
+          code: e.code,
+          rname: e.rname || '',
+          host: e.host || '',
+          track: e.track || '',
+          n: e.n || 0,
+          max: e.max || MAX_PLAYERS,
+          m: e.m === 'v' ? 'v' : 'r',
+          phase: e.phase || 'lobby',
+          modus: e.modus || 'laps',
+          limit: e.modus === 'practice' ? 0 : (e.limit || 5),
+          lap: e.lap || 0,
+          startAt: e.startAt || 0,
+          alterS: Math.max(0, Math.round((now - (e.erstellt || now)) / 1000))
+        });
+      }
+      out.sort((a, b) => (b.n - a.n) || (a.alterS - b.alterS));
+      return Response.json({ ok: true, zeit: now, raeume: out });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/has') {
+      const body = await readJsonBody(request);
+      if (body.err) return Response.json({ ok: false, fehler: body.err }, { status: body.status });
+      const code = normCode(body.data.code);
+      return Response.json({ ok: true, exists: !!(code && this.rooms.has(code)) });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/upsert') {
+      const body = await readJsonBody(request);
+      if (body.err) return Response.json({ ok: false, fehler: body.err }, { status: body.status });
+      const e = body.data && body.data.entry;
+      if (!e || !validCode(e.code)) return Response.json({ ok: false, fehler: 'Code ungueltig' }, { status: 400 });
+      this.rooms.set(e.code, Object.assign({}, e, { erneuert: now }));
+      if (this.rooms.size > MAX_ROOMS_INDEX) {
+        const sorted = Array.from(this.rooms.values()).sort((a, b) => (b.erneuert || 0) - (a.erneuert || 0));
+        this.rooms.clear();
+        for (const item of sorted.slice(0, MAX_ROOMS_INDEX)) this.rooms.set(item.code, item);
+      }
+      await this.scheduleCleanup(now);
+      return Response.json({ ok: true });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/remove') {
+      const body = await readJsonBody(request);
+      if (body.err) return Response.json({ ok: false, fehler: body.err }, { status: body.status });
+      const code = normCode(body.data.code);
+      if (code) this.rooms.delete(code);
+      await this.scheduleCleanup(now);
+      return Response.json({ ok: true });
+    }
+
+    return Response.json({ ok: false, fehler: 'nicht gefunden' }, { status: 404 });
+  }
+}
+
+// ============================== RoomDO (EU, RAM-only + WebSocket Hibernation) ==============================
+export class RoomDO extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.raum = null;
+    this.meister = null;
+    this.lastActivity = 0;
+    this.lastLobbyPush = 0;
+    this.hostOfflineAt = 0;
+    this.closing = false;
+    this.buckets = new WeakMap();
+    this.replacedSockets = new WeakSet();
+  }
+
+  getSockets() {
+    return this.ctx && typeof this.ctx.getWebSockets === 'function' ? this.ctx.getWebSockets() : [];
+  }
+
+  readAttachment(ws) {
+    try {
+      return typeof ws.deserializeAttachment === 'function' ? ws.deserializeAttachment() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  writeAttachment(ws, player) {
+    if (!ws || typeof ws.serializeAttachment !== 'function') return;
+    try {
+      if (!player || !this.raum) {
+        ws.serializeAttachment(null);
+        return;
+      }
+      const att = {
+        pid: player.pid,
+        tok: player.tok,
+        name: player.name,
+        info: player.info,
+        seit: player.seit,
+        code: this.raum.code,
+        host: this.raum.host,
+        pub: this.raum.pub !== false,
+        rname: this.raum.rname || '',
+        phase: this.raum.phase || 'lobby',
+        nr: this.raum.nr || 0,
+        endeNr: this.raum.endeNr || 0,
+        erstellt: this.raum.erstellt || player.seit
+      };
+      // Include compact plan on host socket if small enough for the 2048 B hibernation attachment cap.
+      if (player.pid === this.raum.host && this.raum.plan) {
+        const planStr = JSON.stringify(this.raum.plan);
+        if (planStr.length <= 900) att.plan = this.raum.plan;
+      }
+      ws.serializeAttachment(att);
+    } catch (e) {
+      // Attachment is best-effort for hibernation recovery; never block gameplay.
+    }
+  }
+
+  restoreIfHibernated() {
+    if (this.raum) return;
+    const sockets = this.getSockets();
+    if (!sockets.length) return;
+    const now = Date.now();
+    let meta = null;
+    const spieler = {};
+    for (const ws of sockets) {
+      const att = this.readAttachment(ws);
+      if (!att || !att.pid || !att.code) continue;
+      if (!meta || att.plan) meta = att;
+      spieler[att.pid] = {
+        pid: att.pid,
+        tok: att.tok || '',
+        name: att.name || '?',
+        info: sanitizeInfo(att.info),
+        seit: att.seit || now,
+        gesehen: now,
+        s: null,
+        ts: null
+      };
+    }
+    if (!meta || !Object.keys(spieler).length) return;
+    const hostPid = spieler[meta.host] ? meta.host : Object.keys(spieler)[0];
+    this.raum = {
+      code: meta.code,
+      host: hostPid,
+      phase: meta.phase || 'lobby',
+      plan: meta.plan ? sanitizePlan(meta.plan) : sanitizePlan({}),
+      start: null,
+      nr: meta.nr || 0,
+      endeNr: meta.endeNr || 0,
+      pub: meta.pub !== false,
+      rname: meta.rname || '',
+      erstellt: meta.erstellt || now,
+      spieler
+    };
+    this.lastActivity = now;
+  }
+
+  publicRoom(now) {
+    if (!this.raum) return null;
+    const r = this.raum;
+    const spieler = Object.keys(r.spieler).map((pid) => {
+      const x = r.spieler[pid];
+      return {
+        pid,
+        name: x.name,
+        info: x.info,
+        seit: x.seit,
+        alter: Math.max(0, Math.round((now - Math.max(x.gesehen || x.seit, x.ts || 0)) / 1000)),
+        s: x.s || null,
+        ts: x.ts || null
+      };
+    }).sort((a, b) => a.seit - b.seit);
+    return {
+      code: r.code,
+      host: r.host,
+      phase: r.phase,
+      plan: r.plan,
+      start: r.start || null,
+      nr: r.nr || 0,
+      endeNr: r.endeNr || 0,
+      pub: r.pub !== false,
+      rname: r.rname || '',
+      erstellt: r.erstellt || 0,
+      spieler
+    };
+  }
+
+  hasOpenSocketFor(pid, exceptWs = null) {
+    for (const ws of this.getSockets()) {
+      if (ws === exceptWs || this.replacedSockets.has(ws)) continue;
+      if (typeof ws.readyState === 'number' && ws.readyState !== 1) continue;
+      const att = this.readAttachment(ws);
+      if (att && att.pid === pid) return true;
+    }
+    return false;
+  }
+
+  broadcast(payload, exceptWs = null) {
+    const txt = typeof payload === 'string' ? payload : JSON.stringify(payload);
+    for (const ws of this.getSockets()) {
+      if (ws === exceptWs || this.replacedSockets.has(ws)) continue;
+      if (typeof ws.readyState === 'number' && ws.readyState !== 1) continue;
+      try {
+        ws.send(txt);
+      } catch (e) {
+        // Socket closing; webSocketClose/Error will handle cleanup.
+      }
+    }
+  }
+
+  async updateAlarm(now) {
+    if (!this.ctx || !this.ctx.storage || typeof this.ctx.storage.setAlarm !== 'function') return;
+    if (!this.raum) {
+      if (typeof this.ctx.storage.deleteAlarm === 'function') await this.ctx.storage.deleteAlarm();
+      return;
+    }
+    const idleAt = (this.lastActivity || now) + ROOM_IDLE_MS;
+    const hostAt = this.hostOfflineAt > 0 ? (this.hostOfflineAt + HOST_GRACE_MS) : Infinity;
+    await this.ctx.storage.setAlarm(Math.min(idleAt, hostAt));
+  }
+
+  async syncLobby(now, force = false) {
+    if (!this.env || !this.env.LOBBY || !this.raum) return;
+    if (this.raum.pub === false || !Object.keys(this.raum.spieler || {}).length) {
+      await this.removeFromLobby(this.raum.code);
+      return;
+    }
+    if (!force && this.lastLobbyPush && (now - this.lastLobbyPush) < LOBBY_THROTTLE_MS) return;
+    this.lastLobbyPush = now;
+    try {
+      const stub = euStub(this.env.LOBBY, 'global');
+      await stub.fetch('https://lobby/upsert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entry: buildLobbyEntry(this.raum, now) })
+      });
+    } catch (e) {
+      // Best-effort lobby sync.
+    }
+  }
+
+  async removeFromLobby(code) {
+    if (!this.env || !this.env.LOBBY || !code) return;
+    try {
+      const stub = euStub(this.env.LOBBY, 'global');
+      await stub.fetch('https://lobby/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+    } catch (e) {
+      // Best-effort lobby cleanup.
+    }
+  }
+
+  async closeRoomImmediately() {
+    if (this.closing) return;
+    this.closing = true;
+    const now = Date.now();
+    const code = this.raum ? this.raum.code : '';
+    const hostPid = this.raum ? this.raum.host : '';
+    const sockets = this.getSockets();
+    const closeMsg = JSON.stringify({ t: 'raum_zu', zeit: now });
+
+    for (const ws of sockets) {
+      const att = this.readAttachment(ws);
+      const isHost = att && att.pid === hostPid;
+      if (!isHost) {
+        try { ws.send(closeMsg); } catch (e) { /* already closed */ }
+      }
+      try { if (typeof ws.serializeAttachment === 'function') ws.serializeAttachment(null); } catch (e) { /* ignore */ }
+      try { ws.close(1000, 'room closed'); } catch (e) { /* ignore */ }
+    }
+
+    this.raum = null;
+    this.meister = null;
+    this.hostOfflineAt = 0;
+    this.lastActivity = 0;
+    this.lastLobbyPush = 0;
+
+    if (code) await this.removeFromLobby(code);
+    if (this.ctx && this.ctx.storage && typeof this.ctx.storage.deleteAlarm === 'function') {
+      await this.ctx.storage.deleteAlarm();
+    }
+    this.closing = false;
+  }
+
+  async removeGuest(pid, exceptWs = null) {
+    if (!this.raum || !this.raum.spieler[pid] || pid === this.raum.host) return;
+    const now = Date.now();
+    delete this.raum.spieler[pid];
+    this.lastActivity = now;
+    for (const ws of this.getSockets()) {
+      const att = this.readAttachment(ws);
+      if (att && att.pid === pid) {
+        this.replacedSockets.add(ws);
+        try { if (typeof ws.serializeAttachment === 'function') ws.serializeAttachment(null); } catch (e) { /* ignore */ }
+        if (ws !== exceptWs) {
+          try { ws.close(1000, 'left'); } catch (e) { /* ignore */ }
+        }
+      }
+    }
+    this.broadcast({ t: 'raum', raum: this.publicRoom(now), zeit: now }, exceptWs);
+    await this.syncLobby(now, true);
+    await this.updateAlarm(now);
+  }
+
+  newPlayer(name, info, now) {
+    let pid;
+    do { pid = randStr(PID_CHARS, 6); } while (this.raum.spieler[pid]);
+    const tok = randStr(TOK_CHARS, 20);
+    const player = {
+      pid,
+      tok,
+      name: sanitizeText(name, 16) || '?',
+      info: sanitizeInfo(info),
+      seit: now,
+      gesehen: now,
+      s: null,
+      ts: null
+    };
+    this.raum.spieler[pid] = player;
+    return player;
+  }
+
+  async fetch(request) {
+    this.restoreIfHibernated();
+    const url = new URL(request.url);
+    const now = Date.now();
+
+    if (request.method === 'POST' && url.pathname === '/init') {
+      const body = await readJsonBody(request);
+      if (body.err) return Response.json({ ok: false, fehler: body.err, zeit: now }, { status: body.status });
+      if (this.raum && Object.keys(this.raum.spieler || {}).length) {
+        return Response.json({ ok: false, fehler: 'Code belegt', zeit: now }, { status: 409 });
+      }
+      const d = body.data;
+      const code = normCode(d.code);
+      if (!code) return Response.json({ ok: false, fehler: 'Code ungueltig', zeit: now }, { status: 400 });
+      this.raum = {
+        code,
+        host: '',
+        phase: 'lobby',
+        plan: sanitizePlan(d.plan),
+        start: null,
+        nr: 0,
+        endeNr: 0,
+        pub: d.pub === false ? false : true,
+        rname: sanitizeText(d.rname || '', 24),
+        erstellt: now,
+        spieler: {}
+      };
+      this.meister = null;
+      this.hostOfflineAt = 0;
+      this.lastActivity = now;
+      const host = this.newPlayer(d.name, d.info, now);
+      this.raum.host = host.pid;
+      await this.syncLobby(now, true);
+      await this.updateAlarm(now);
+      return Response.json({
+        ok: true,
+        code,
+        pid: host.pid,
+        tok: host.tok,
+        zeit: now,
+        raum: this.publicRoom(now)
+      });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/join') {
+      const body = await readJsonBody(request);
+      if (body.err) return Response.json({ ok: false, fehler: body.err, zeit: now }, { status: body.status });
+      if (!this.raum) {
+        return Response.json({ ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: now }, { status: 404 });
+      }
+      const d = body.data;
+      this.lastActivity = now;
+      const reqPid = String(d.pid || '');
+      const reqTok = String(d.tok || '');
+      if (reqPid && reqTok && this.raum.spieler[reqPid] && this.raum.spieler[reqPid].tok === reqTok) {
+        const p = this.raum.spieler[reqPid];
+        p.gesehen = now;
+        if (d.info) p.info = sanitizeInfo(d.info);
+        if (reqPid === this.raum.host) this.hostOfflineAt = 0;
+        await this.updateAlarm(now);
+        return Response.json({
+          ok: true,
+          code: this.raum.code,
+          pid: p.pid,
+          tok: p.tok,
+          zeit: now,
+          raum: this.publicRoom(now)
+        });
+      }
+      if (Object.keys(this.raum.spieler).length >= MAX_PLAYERS) {
+        return Response.json({ ok: false, fehler: 'Raum voll', zeit: now }, { status: 409 });
+      }
+      const p = this.newPlayer(d.name, d.info, now);
+      const pubRoom = this.publicRoom(now);
+      this.broadcast({ t: 'raum', raum: pubRoom, zeit: now });
+      await this.syncLobby(now, true);
+      await this.updateAlarm(now);
+      return Response.json({
+        ok: true,
+        code: this.raum.code,
+        pid: p.pid,
+        tok: p.tok,
+        zeit: now,
+        raum: pubRoom
+      });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/leave') {
+      const body = await readJsonBody(request);
+      if (body.err) return Response.json({ ok: false, fehler: body.err, zeit: now }, { status: body.status });
+      if (!this.raum) return Response.json({ ok: true, zeit: now });
+      const pid = String(body.data.pid || '');
+      const tok = String(body.data.tok || '');
+      const p = this.raum.spieler[pid];
+      if (!p || p.tok !== tok) return Response.json({ ok: false, fehler: 'nicht im Raum', weg: true, zeit: now }, { status: 403 });
+      if (pid === this.raum.host) {
+        await this.closeRoomImmediately();
+      } else {
+        await this.removeGuest(pid);
+      }
+      return Response.json({ ok: true, zeit: now });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/ws') {
+      const upgrade = request.headers.get('Upgrade');
+      if (!upgrade || upgrade.toLowerCase() !== 'websocket') {
+        return Response.json({ ok: false, fehler: 'WebSocket erwartet', zeit: now }, { status: 426 });
+      }
+      if (!this.raum) {
+        return Response.json({ ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: now }, { status: 404 });
+      }
+      const pid = String(url.searchParams.get('pid') || '');
+      const tok = String(url.searchParams.get('tok') || '');
+      const player = this.raum.spieler[pid];
+      if (!player || player.tok !== tok) {
+        return Response.json({ ok: false, fehler: 'nicht im Raum', weg: true, zeit: now }, { status: 403 });
+      }
+      // Close any stale duplicate socket for this pid cleanly before accepting the new one.
+      for (const oldWs of this.getSockets()) {
+        const att = this.readAttachment(oldWs);
+        if (att && att.pid === pid) {
+          this.replacedSockets.add(oldWs);
+          try { if (typeof oldWs.serializeAttachment === 'function') oldWs.serializeAttachment(null); } catch (e) { /* ignore */ }
+          try { oldWs.close(1000, 'replaced'); } catch (e) { /* ignore */ }
+        }
+      }
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      this.ctx.acceptWebSocket(server);
+      player.gesehen = now;
+      this.lastActivity = now;
+      if (pid === this.raum.host) this.hostOfflineAt = 0;
+      this.writeAttachment(server, player);
+      await this.updateAlarm(now);
+
+      const pubRoom = this.publicRoom(now);
+      try {
+        server.send(JSON.stringify({ t: 'raum', raum: pubRoom, zeit: now }));
+        if (this.meister) server.send(JSON.stringify({ t: 'meister', meister: this.meister }));
+      } catch (e) { /* ignore */ }
+      this.broadcast({ t: 'raum', raum: pubRoom, zeit: now }, server);
+
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    return Response.json({ ok: false, fehler: 'nicht gefunden', zeit: now }, { status: 404 });
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== 'string' || raw.length > MAX_WS_BYTES) return;
+    this.restoreIfHibernated();
+    if (!this.raum) {
+      try { ws.close(1000, 'room closed'); } catch (e) { /* ignore */ }
+      return;
+    }
+    const att = this.readAttachment(ws);
+    const pid = att && att.pid ? String(att.pid) : '';
+    const player = pid ? this.raum.spieler[pid] : null;
+    if (!player) {
+      try { ws.close(1008, 'not in room'); } catch (e) { /* ignore */ }
+      return;
+    }
+
+    let msg;
+    try { msg = JSON.parse(raw); } catch (e) { return; }
+    const now = Date.now();
+    player.gesehen = now;
+    this.lastActivity = now;
+
+    let bucket = this.buckets.get(ws);
+    if (!bucket) {
+      bucket = {};
+      this.buckets.set(ws, bucket);
+    }
+
+    // Fast path: compact position array ['p', [t, v, q, k]] or object { t: 'pos', p: [...] }.
+    if (Array.isArray(msg)) {
+      if (msg[0] !== 'p') return;
+      if (!consumeToken(bucket, 'pos', POS_RATE_MAX, now)) return;
+      const pos = sanitizePos(msg[1]);
+      if (!pos) return;
+      this.broadcast(JSON.stringify(['p', pid, pos]), ws);
+      return;
+    }
+
+    if (!msg || typeof msg !== 'object') return;
+    const type = String(msg.t || '');
+
+    if (type === 'pos') {
+      if (!consumeToken(bucket, 'pos', POS_RATE_MAX, now)) return;
+      const pos = sanitizePos(msg.p);
+      if (!pos) return;
+      this.broadcast(JSON.stringify(['p', pid, pos]), ws);
+      return;
+    }
+
+    if (type === 'ping') {
+      if (!consumeToken(bucket, 'ping', PING_RATE_MAX, now)) return;
+      const ts = sanitizeNum(msg.ts, 0, 1e15);
+      if (ts === null) return;
+      try { ws.send(JSON.stringify({ t: 'pong', ts, srv: Date.now() })); } catch (e) { /* ignore */ }
+      return;
+    }
+
+    if (!consumeToken(bucket, 'evt', EVT_RATE_MAX, now)) return;
+
+    const isHost = pid === this.raum.host;
+
+    if (type === 'info') {
+      const prevInfo = player.info || {};
+      const nextInfo = sanitizeInfo(msg.info);
+      player.info = nextInfo;
+      this.writeAttachment(ws, player);
+      const pubRoom = this.publicRoom(now);
+      this.broadcast({ t: 'raum', raum: pubRoom, zeit: now });
+      if (isHost && (prevInfo.sn !== nextInfo.sn || prevInfo.m !== nextInfo.m || prevInfo.c !== nextInfo.c)) {
+        await this.syncLobby(now, false);
+      }
+      return;
+    }
+
+    if (type === 'plan') {
+      if (!isHost) return;
+      this.raum.plan = sanitizePlan(msg.plan);
+      let pubToggled = false;
+      if (typeof msg.pub === 'boolean' && this.raum.pub !== msg.pub) {
+        this.raum.pub = msg.pub;
+        pubToggled = true;
+      }
+      if (typeof msg.rname === 'string') {
+        this.raum.rname = sanitizeText(msg.rname, 24);
+      }
+      this.writeAttachment(ws, player);
+      const pubRoom = this.publicRoom(now);
+      this.broadcast({ t: 'plan', plan: this.raum.plan, raum: pubRoom, zeit: now });
+      await this.syncLobby(now, pubToggled);
+      return;
+    }
+
+    if (type === 'start') {
+      if (!isHost) return;
+      if (msg.plan && typeof msg.plan === 'object') {
+        this.raum.plan = sanitizePlan(msg.plan);
+      }
+      this.raum.nr = (this.raum.nr || 0) + 1;
+      this.raum.phase = 'rennen';
+      this.raum.start = { nr: this.raum.nr, at: now + START_LEAD_MS };
+      for (const p of Object.values(this.raum.spieler)) {
+        p.s = null;
+        p.ts = null;
+      }
+      this.writeAttachment(ws, player);
+      const pubRoom = this.publicRoom(now);
+      this.broadcast({
+        t: 'start',
+        start: this.raum.start,
+        plan: this.raum.plan,
+        phase: 'rennen',
+        raum: pubRoom,
+        zeit: now
+      });
+      await this.syncLobby(now, true);
+      await this.updateAlarm(now);
+      return;
+    }
+
+    if (type === 'stand') {
+      const cleanS = sanitizeStand(msg.s);
+      player.s = cleanS;
+      player.ts = now;
+      this.broadcast({ t: 'stand', pid, s: cleanS, zeit: now }, ws);
+      if (this.raum.phase === 'rennen') {
+        await this.syncLobby(now, false);
+      }
+      return;
+    }
+
+    if (type === 'ende') {
+      if (!isHost) return;
+      this.raum.phase = 'lobby';
+      this.raum.endeNr = (this.raum.endeNr || 0) + 1;
+      this.writeAttachment(ws, player);
+      const pubRoom = this.publicRoom(now);
+      this.broadcast({ t: 'ende', endeNr: this.raum.endeNr, raum: pubRoom, zeit: now });
+      await this.syncLobby(now, true);
+      return;
+    }
+
+    if (type === 'meister') {
+      if (!isHost) return;
+      const cleanM = sanitizeMeister(msg.meister);
+      if (!cleanM) return;
+      this.meister = cleanM;
+      this.broadcast({ t: 'meister', meister: cleanM }, ws);
+      return;
+    }
+
+    if (type === 'weg') {
+      if (isHost) {
+        await this.closeRoomImmediately();
+      } else {
+        await this.removeGuest(pid, ws);
+        try { ws.close(1000, 'left'); } catch (e) { /* ignore */ }
+      }
+    }
+  }
+
+  async handleDisconnect(ws) {
+    if (this.closing || this.replacedSockets.has(ws)) return;
+    const att = this.readAttachment(ws);
+    try { if (typeof ws.serializeAttachment === 'function') ws.serializeAttachment(null); } catch (e) { /* ignore */ }
+    this.restoreIfHibernated();
+    if (!this.raum || !att || !att.pid) return;
+    const pid = String(att.pid);
+    if (!this.raum.spieler[pid]) return;
+    if (this.hasOpenSocketFor(pid, ws)) return;
+
+    const now = Date.now();
+    if (pid === this.raum.host) {
+      this.hostOfflineAt = now;
+      await this.updateAlarm(now);
+    } else {
+      await this.removeGuest(pid, ws);
+    }
+  }
+
+  async webSocketClose(ws) {
+    await this.handleDisconnect(ws);
+  }
+
+  async webSocketError(ws) {
+    await this.handleDisconnect(ws);
+  }
+
+  async alarm() {
+    this.restoreIfHibernated();
+    if (!this.raum) return;
+    const now = Date.now();
+    if (this.hostOfflineAt > 0 && (now - this.hostOfflineAt) >= HOST_GRACE_MS - 100) {
+      if (!this.hasOpenSocketFor(this.raum.host)) {
+        await this.closeRoomImmediately();
+        return;
+      }
+      this.hostOfflineAt = 0;
+    }
+    if ((now - (this.lastActivity || 0)) >= ROOM_IDLE_MS - 100) {
+      await this.closeRoomImmediately();
+      return;
+    }
+    await this.updateAlarm(now);
+  }
+}
+
+// ============================== Worker HTTP & WebSocket Router ==============================
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const now = Date.now();
+
+    if (request.method === 'GET' && path === '/health') {
+      return jsonRes({ ok: true, region: 'eu', ver: 1, zeit: now });
+    }
+
+    if (request.method === 'GET' && path === '/rooms') {
+      const lobby = euStub(env.LOBBY, 'global');
+      const res = await lobby.fetch('https://lobby/list');
+      const data = await res.json();
+      return jsonRes(data, res.status);
+    }
+
+    if (request.method === 'POST' && path === '/rooms') {
+      const body = await readJsonBody(request);
+      if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
+      const lobby = euStub(env.LOBBY, 'global');
+      for (let tries = 0; tries < 10; tries++) {
+        const code = randStr(CODE_CHARS, CODE_LEN);
+        const check = await lobby.fetch('https://lobby/has', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const checkJson = await check.json();
+        if (checkJson && checkJson.exists) continue;
+        const room = euStub(env.ROOM, 'room:' + code);
+        const initRes = await room.fetch('https://room/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({}, body.data, { code }))
+        });
+        if (initRes.status === 409) continue;
+        const initJson = await initRes.json();
+        return jsonRes(initJson, initRes.status);
+      }
+      return jsonRes({ ok: false, fehler: 'kein Code frei', zeit: Date.now() }, 503);
+    }
+
+    const joinMatch = path.match(/^\/rooms\/([^/]+)\/join$/);
+    if (request.method === 'POST' && joinMatch) {
+      const code = normCode(decodeURIComponent(joinMatch[1]));
+      if (!code) return jsonRes({ ok: false, fehler: 'Code ungueltig', zeit: now }, 400);
+      const body = await readJsonBody(request);
+      if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
+      const room = euStub(env.ROOM, 'room:' + code);
+      const res = await room.fetch('https://room/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body.data)
+      });
+      const data = await res.json();
+      return jsonRes(data, res.status);
+    }
+
+    const leaveMatch = path.match(/^\/rooms\/([^/]+)\/leave$/);
+    if (request.method === 'POST' && leaveMatch) {
+      const code = normCode(decodeURIComponent(leaveMatch[1]));
+      if (!code) return jsonRes({ ok: false, fehler: 'Code ungueltig', zeit: now }, 400);
+      const body = await readJsonBody(request);
+      if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
+      const room = euStub(env.ROOM, 'room:' + code);
+      const res = await room.fetch('https://room/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body.data)
+      });
+      const data = await res.json();
+      return jsonRes(data, res.status);
+    }
+
+    if (request.method === 'GET' && path === '/ws') {
+      const code = normCode(url.searchParams.get('code'));
+      if (!code) return jsonRes({ ok: false, fehler: 'Code ungueltig', zeit: now }, 400);
+      const room = euStub(env.ROOM, 'room:' + code);
+      const res = await room.fetch(request);
+      if (res.status === 101) return res;
+      const data = await res.json();
+      return jsonRes(data, res.status);
+    }
+
+    return jsonRes({ ok: false, fehler: 'nicht gefunden', zeit: now }, 404);
+  }
+};

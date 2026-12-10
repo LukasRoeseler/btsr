@@ -14638,6 +14638,10 @@
       <div class="opt-row"><div class="opt-label">Online-Gegner als Auto zeigen <span class="wip-tag">WIP</span>
           <small>An (Standard): Im Internet- oder WLAN-Mehrspieler erscheinen echte Mitspieler auf derselben Strecke auf Karte, Rangliste und Info-Screen. Ein eigenes Auto mit der Rolle &bdquo;Online-Gegner&ldquo; in der Garage f&auml;hrt ihnen auf deiner Bahn hinterher (ohne Kollision oder Strafen f&uuml;r dein Auto).</small></div>
         <label class="tgl"><input type="checkbox" id="on-echt-online" checked data-preset-skip><span></span></label></div>
+      <!-- v1.8.183 BESTELLT: Kostenloser, DSGVO-konformer Cloudflare-EU-WebSocket-Server fuer echtes & virtuelles Fahren (97c-internet.js). -->
+      <div class="opt-row"><div class="opt-label">EU-Mehrspieler-Server URL <span class="wip-tag">WIP</span>
+          <small>Optionaler Cloudflare-EU-WebSocket-Server f&uuml;r Internet Multiplayer (echte und virtuelle Autos, ~20-50 ms, ohne IP-Weitergabe an Mitspieler, nur RAM in der EU). Leer = bisheriger Apps-Script-Weg; bei &Uuml;berlastung automatischer R&uuml;ckfall.</small></div>
+        <div class="on-cf-ctrl"><input type="url" id="on-cf-url" placeholder="https://omegasim-mp....workers.dev" autocomplete="off" data-i18n-skip data-preset-skip><button type="button" id="on-cf-test" class="on-cf-test">Testen</button><span id="on-cf-status" class="muted" data-i18n-skip></span></div></div>
       <!-- v1.8.179: Optionale lokale TURN-Relay-Felder fuer strenge NATs / Mobilfunk (nur lokal in localStorage, nie an andere Spieler). -->
       <details id="on-turn-box">
         <summary>Eigener TURN-Server (WebRTC-Relay) <span class="wip-tag">WIP</span></summary>
