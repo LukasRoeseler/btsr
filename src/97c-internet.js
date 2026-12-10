@@ -65,7 +65,8 @@
   // Bitte fixen, eine schnelle Verbindung ist auch wichtig für Multiplayer mit echten autos im echten fahren."
   const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const IM_RTC_SIG_TIMEOUT_MS = 20000; // Phase 1: Signalisierung (Offer/Answer ueber langsames Apps Script)
-  const IM_RTC_ICE_TIMEOUT_MS = 15000; // Phase 2: frisches Budget fuer ICE-Konnektivitaetspruefung nach setRemoteDescription
+  const IM_RTC_ICE_TIMEOUT_MS = 15000; // Phase 2 (mit TURN): frisches Budget fuer ICE-Pruefung inkl. Relay-Allocation
+  const IM_RTC_ICE_NO_TURN_MS = 5500;  // Phase 2 (ohne TURN, v1.8.240): STUN klappt in < 2,5 s oder wird durch VPN/CGNAT blockiert
   const IM_RTC_TIMEOUT_MS = IM_RTC_SIG_TIMEOUT_MS;
   const IM_RTC_GATHER_MS = 1200;       // v1.8.179: bis 1200 ms, loest aber frueh auf ~150 ms nach erstem srflx/relay
   const IM_RTC_GATHER_NACH_MS = 150;
@@ -2017,6 +2018,13 @@
     }
     return liste;
   }
+  function imHatTurnServer() {
+    return imIceServerListe().some((s) => {
+      const u = s && s.urls;
+      const arr = Array.isArray(u) ? u : (u ? [u] : []);
+      return arr.some((x) => /^turns?:/i.test(String(x || '').trim()));
+    });
+  }
   // Rueckfall-Entscheidung (rein, fuer Selbsttests): nach timeoutMs ohne offenen Kanal auf Server-Relay wechseln.
   // v1.8.179: Zweiphasiges Zeitlimit: nutzt phaseSeit/timeoutMs (Signalisierung 20 s, ICE nach setRemoteDescription 15 s).
   function imP2pFallbackFaellig(peer, jetzt, timeoutMs) {
@@ -2037,8 +2045,9 @@
     }, ms);
   }
   function imP2pPhaseIce(peer) {
-    // v1.8.179: Sobald setRemoteDescription erfolgreich war, frisches 15-s-Budget rein fuer ICE-Checks geben.
-    imP2pTimeoutSetzen(peer, IM_RTC_ICE_TIMEOUT_MS, 'ice');
+    // v1.8.179/v1.8.240: Mit TURN 15 s Budget; ohne TURN 5,5 s, damit VPN/CGNAT ohne TURN zuegig in den ruhigen Server-Modus wechselt.
+    const hatTurn = imHatTurnServer() || !!(peer && peer.iceRelay > 0);
+    imP2pTimeoutSetzen(peer, hatTurn ? IM_RTC_ICE_TIMEOUT_MS : IM_RTC_ICE_NO_TURN_MS, 'ice');
   }
   function imSdpKandAnzahl(sdp) {
     if (!sdp) return 0;
@@ -2871,6 +2880,14 @@
     const diag = mitDiag ? imP2pDiagText(pr) : '';
     return t('über Server') + (zus ? ' · ' + zus : '') + (diag ? ' ' + diag : '');
   }
+  // v1.8.240: Ruhige Lobby-Anzeige im Server-Modus: "über Server" ("via server") ohne alarmierendes "timeout (h:... checking)";
+  // technische ICE-Diagnose steht im Tooltip (titel), echte Protokoll-/Skriptfehler bleiben sichtbar.
+  function imP2pLobbyRelayStatus(pr, fuerHost) {
+    const g = (pr && pr.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
+    const echtFehler = g === 'skript' || g === 'sdp-err' || g === 'zu-gross';
+    const text = echtFehler ? imP2pFallbackText(pr, fuerHost, true) : t('über Server');
+    return { code: 'relay', text, titel: imP2pFallbackText(pr, fuerHost, true), rtt: null };
+  }
   function imP2pPeerStatus(pid, raum) {
     if (!raum) return { code: 'relay', text: t('über Server'), rtt: null };
     if (imCf.aktiv) {
@@ -2892,7 +2909,7 @@
         return { code: istRelay ? 'turn' : 'direct', text: (istRelay ? t('Relay') : t('direkt')) + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       }
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: imP2pFallbackText(pr, false, true), rtt: null };
+      return imP2pLobbyRelayStatus(pr, false);
     }
     if (im.pid === raum.host) {
       const pr = imP2p.peers[pid];
@@ -2901,7 +2918,7 @@
         return { code: istRelay ? 'turn' : 'direct', text: istRelay ? (t('Relay') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : '')) : t('direkt'), rtt: pr.rtt };
       }
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: imP2pFallbackText(pr, true, true), rtt: null };
+      return imP2pLobbyRelayStatus(pr, true);
     }
     if (pid === im.pid) {
       const pr = imP2p.peers[raum.host];
@@ -2910,7 +2927,7 @@
         return { code: istRelay ? 'turn' : 'direct', text: (istRelay ? t('Relay') : t('direkt')) + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       }
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: imP2pFallbackText(pr, false, true), rtt: null };
+      return imP2pLobbyRelayStatus(pr, false);
     }
     if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
     return { code: 'relay', text: t('über Server'), rtt: null };
@@ -3303,7 +3320,8 @@
         return '<tr class="' + (imAktiv(p) ? '' : 'im-blass') + (p.pid === im.pid ? ' im-ich' : '') + '"><td>' + (p.pid === raum.host ? '★' : '') + '</td>'
           + '<td>' + imEsc(p.name) + '</td><td title="' + imEsc(info.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[info.m === 'v' ? 'v' : 'r'] + '</td>'
           + '<td>' + imEsc(auto) + '</td><td>' + imEsc(strecke) + '</td>'
-          + '<td><span class="im-conn im-conn-' + imEsc(verb.code) + '">' + imEsc(verb.text) + '</span></td></tr>';
+          + '<td><span class="im-conn im-conn-' + imEsc(verb.code) + '"'
+          + (verb.titel ? ' title="' + imEsc(verb.titel) + '"' : '') + '>' + imEsc(verb.text) + '</span></td></tr>';
       });
       if ($('im-lobby')) $('im-lobby').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted">–</td></tr>';
       const host = imIstHost();
