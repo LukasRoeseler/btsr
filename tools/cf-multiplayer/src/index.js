@@ -921,6 +921,14 @@ export class RoomDO extends DurableObject {
       return;
     }
 
+    if (type === 'umzug_as') {
+      if (!isHost) return;
+      const targetCode = normCode(msg.code);
+      if (!targetCode) return;
+      this.broadcast({ t: 'umzug_as', code: targetCode }, ws);
+      return;
+    }
+
     if (type === 'weg') {
       if (isHost) {
         await this.closeRoomImmediately();
@@ -1018,8 +1026,9 @@ export default {
       const body = await readJsonBody(request);
       if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
       const lobby = euStub(env.LOBBY, 'global');
+      const reqCode = normCode(body.data && body.data.code);
       for (let tries = 0; tries < 10; tries++) {
-        const code = randStr(CODE_CHARS, CODE_LEN);
+        const code = (tries === 0 && reqCode) ? reqCode : randStr(CODE_CHARS, CODE_LEN);
         const check = await lobby.fetch('https://lobby/has', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

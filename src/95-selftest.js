@@ -42823,3 +42823,137 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });
+
+  // v1.8.232 BESTELLT: "Multiplayer funktioniert noch immer nicht. Ich finde keinen Raum vom PC aus oder vom Handy aus
+  // (verschiedenes Wifi, opera am pc, .apk am handy)."
+  stAdd('Online v1.8.232: Gemischte Netze (Dual-Server-Raumliste, 404-Beitritts-Rueckfall und Host-Standby-Bruecke CF <-> Apps Script)', async () => {
+    const f = [];
+    const m = stImMerken();
+    const origFetch = window.fetch;
+    try {
+      localStorage.setItem(IM_JA_STORE, '1');
+      imNameSetzen('TestFahrer');
+      imP2p.aktiv = false; // in diesem Test keine echten WebRTC-Sockets starten
+      imCfUrlSetzen('https://omegasim-mp.example.workers.dev');
+
+      const wsSent = [];
+      let lastWs = null;
+      class GoodWs {
+        constructor(url) {
+          this.url = url;
+          this.readyState = 1;
+          lastWs = this;
+          setTimeout(() => { if (this.onopen) this.onopen(); }, 0);
+        }
+        send(d) { wsSent.push(d); }
+        close() { this.readyState = 3; }
+      }
+      imCf.wsCtor = GoodWs;
+
+      // Simulierte Server-Zustaende (CF + Apps Script getrennt)
+      let cfRooms = [{ code: 'CF234', host: 'HandyCF', n: 1, max: 8, m: 'v', phase: 'lobby', modus: 'laps', limit: 5, alterS: 5 }];
+      let asRooms = [{ code: 'PK9VS', host: 'LuukePC', n: 1, max: 8, m: 'v', phase: 'lobby', modus: 'practice', limit: 0, alterS: 10 }];
+      let asStandbyPlayers = [];
+      let cfLeaveHits = 0, asWegHits = 0, cfReqCode = '';
+
+      window.fetch = async (url, init) => {
+        const s = String(url || '');
+        const bodyObj = (init && init.body) ? JSON.parse(init.body) : {};
+        if (s.indexOf('omegasim-mp.example.workers.dev') >= 0) {
+          if (s.endsWith('/rooms') && (!init || !init.method || init.method === 'GET')) {
+            return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now(), raeume: cfRooms }) };
+          }
+          if (s.endsWith('/rooms') && init && init.method === 'POST') {
+            cfReqCode = bodyObj.code || '';
+            const code = cfReqCode || 'CF999';
+            const raum = stImRaum([{ pid: 'cf_h', name: bodyObj.name || 'Host', info: bodyObj.info || { m: 'v' }, alter: 0 }], { code, host: 'cf_h' });
+            return { ok: true, status: 200, json: async () => ({ ok: true, code, pid: 'cf_h', tok: 'cf_tok', raum }) };
+          }
+          if (s.indexOf('/join') >= 0) {
+            if (s.indexOf('/PK9VS/join') >= 0) {
+              return { ok: false, status: 404, json: async () => ({ ok: false, fehler: 'Raum nicht gefunden' }) };
+            }
+            return { ok: true, status: 200, json: async () => ({ ok: true, code: 'CF234', pid: 'cf_g', tok: 'cf_gt', raum: stImRaum([{ pid: 'cf_h', name: 'HandyCF', alter: 0 }, { pid: 'cf_g', name: 'TestFahrer', alter: 0 }], { code: 'CF234', host: 'cf_h' }) }) };
+          }
+          if (s.indexOf('/leave') >= 0) {
+            cfLeaveHits++;
+            return { ok: true, status: 200, json: async () => ({ ok: true }) };
+          }
+        }
+        // Apps Script Mock
+        if (bodyObj.a === 'liste') {
+          return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now(), raeume: asRooms }) };
+        }
+        if (bodyObj.a === 'bei') {
+          const code = bodyObj.code;
+          const raum = stImRaum([{ pid: 'as_h', name: 'LuukePC', alter: 0 }, { pid: 'as_g', name: 'TestFahrer', alter: 0 }], { code, host: 'as_h' });
+          return { ok: true, status: 200, json: async () => ({ ok: true, code, pid: 'as_g', tok: 'as_gt', zeit: Date.now(), raum }) };
+        }
+        if (bodyObj.a === 'neu') {
+          asStandbyPlayers = [{ pid: 'as_h', name: bodyObj.name || 'Host', info: bodyObj.info || { m: 'v' }, alter: 0 }];
+          const raum = stImRaum(asStandbyPlayers.slice(), { code: 'BR567', host: 'as_h' });
+          return { ok: true, status: 200, json: async () => ({ ok: true, code: 'BR567', pid: 'as_h', tok: 'as_ht', zeit: Date.now(), raum }) };
+        }
+        if (bodyObj.a === 'zug') {
+          const raum = stImRaum(asStandbyPlayers.slice(), { code: bodyObj.code || 'BR567', host: 'as_h' });
+          return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now(), raum }) };
+        }
+        if (bodyObj.a === 'weg') {
+          asWegHits++;
+          return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now() }) };
+        }
+        return { ok: true, status: 200, json: async () => ({ ok: true, zeit: Date.now() }) };
+      };
+
+      // 1. Dual-Server-Raumliste zeigt SOWOHL CF-Raeume ALS AUCH Apps-Script-Raeume gleichzeitig an.
+      im.an = false; imBrowser.laeuft = false; imBrowser.raeume = [];
+      await imBrowserLaden();
+      const codes = imBrowser.raeume.map((r) => r.code + ':' + r.quelle).sort().join(',');
+      if (codes !== 'CF234:cf,PK9VS:as') f.push('Dual-Raumliste falsch: ' + codes);
+
+      // Deduplizierung bei identischem Begleit-Raumcode: solange auf Apps Script nur der Host (n=1) steht, gewinnt CF;
+      // sobald ein Firewall-Gast auf Apps Script beitritt (n=2 vs CF n=1), gewinnt Apps Script.
+      const m1 = imBrowserMischen([{ code: 'BR567', n: 1, alterS: 3 }], [{ code: 'BR567', n: 1, alterS: 3 }]);
+      if (m1.length !== 1 || m1[0].quelle !== 'cf') f.push('Dedup n=1 sollte cf bevorzugen: ' + JSON.stringify(m1));
+      const m2 = imBrowserMischen([{ code: 'BR567', n: 1, alterS: 3 }], [{ code: 'BR567', n: 2, alterS: 3 }]);
+      if (m2.length !== 1 || m2[0].quelle !== 'as' || m2[0].n !== 2) f.push('Dedup n=2 sollte as bevorzugen: ' + JSON.stringify(m2));
+
+      // 2. Manueller Raumcode-Beitritt zu einem Apps-Script-Raum (PK9VS) faellt bei CF-404 automatisch auf Apps Script durch.
+      await imBeitreten('PK9VS');
+      await new Promise((r) => setTimeout(r, 25));
+      if (!im.an || imCf.aktiv || im.code !== 'PK9VS' || im.pid !== 'as_g') {
+        f.push('404-Beitritts-Rueckfall auf Apps Script fehlgeschlagen: an=' + im.an + ' cf=' + imCf.aktiv + ' code=' + im.code);
+      }
+      imZuruecksetzen('');
+
+      // 3. Handy-Host (CF erreichbar) erstellt Raum -> legt Begleit-Raum BR567 auf Apps Script + CF mit demselben Code an;
+      //    tritt ein Firewall-PC auf Apps Script bei, wechselt der Handy-Host automatisch und nahtlos auf Apps Script.
+      await imErstellen({ pub: true, rname: 'CrossNet' });
+      await new Promise((r) => setTimeout(r, 35));
+      if (!im.an || !imCf.aktiv || im.code !== 'BR567' || cfReqCode !== 'BR567' || !imCf.standby || imCf.standby.code !== 'BR567') {
+        f.push('Standby-Raum bei CF-Host fehlt: code=' + im.code + ' req=' + cfReqCode + ' sb=' + JSON.stringify(imCf.standby && imCf.standby.code));
+      }
+      // Firewall-PC tritt auf Apps Script bei -> naechster Standby-Takt holt beide auf Apps Script zusammen.
+      asStandbyPlayers.push({ pid: 'pc_g', name: 'LuukePC', info: { m: 'v' }, alter: 0 });
+      await imCfStandbyTakt();
+      if (!im.an || imCf.aktiv || imCf.standby !== null || im.code !== 'BR567' || im.pid !== 'as_h' || (im.raum.spieler || []).length !== 2) {
+        f.push('Host-Wechsel auf Apps Script fehlgeschlagen: cf=' + imCf.aktiv + ' code=' + im.code + ' sp=' + (im.raum && im.raum.spieler && im.raum.spieler.length));
+      }
+      if (cfLeaveHits < 1) f.push('Leerer CF-Raum wurde beim Wechsel nicht geschlossen');
+      imZuruecksetzen('');
+
+      // 4. Verlaesst ein CF-Host seinen Raum ohne Wechsel, werden sowohl CF-Raum als auch Apps-Script-Standby geschlossen.
+      asWegHits = 0;
+      await imErstellen({ pub: true, rname: 'CloseBoth' });
+      await new Promise((r) => setTimeout(r, 35));
+      await imVerlassen();
+      if (im.an || imCf.standby !== null || asWegHits < 1) {
+        f.push('imVerlassen hat Apps-Script-Standby nicht geschlossen: asWeg=' + asWegHits);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      window.fetch = origFetch;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Dual-Raumliste (CF + Apps Script), CF-404 -> Apps-Script-Beitritt, gleicher Raumcode & automatischer Host-Brueckenwechsel ok' };
+  });
