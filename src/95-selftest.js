@@ -41216,6 +41216,32 @@
     }
     return { ok: !f.length && lang === vor, mass: f.length ? f.join(' | ') : 'ManyLaps nur Englisch, OmegaSim unveraendert' };
   });
+  // v1.8.188 BESTELLT (ManyLaps): "after the loading screen i briefly get the 'save times online?' message and omegasim picture".
+  // In ManyLaps duerfen skErsteStartFrage, skErsteStreckeFrage und konsoleFrage niemals den Dialog #k-frage oeffnen; in OmegaSim unveraendert.
+  stAdd('ManyLaps v1.8.188: Online-Frage und konsoleFrage in ManyLaps gesperrt, in OmegaSim aktiv', () => {
+    const f = [], ed = window.OMEGA_EDITION, hatEd = 'OMEGA_EDITION' in window;
+    const m = stSkMerken();
+    try {
+      localStorage.removeItem(SK_OPT_STORE);
+      window.OMEGA_EDITION = 'manylaps';
+      if (skErsteStartFrage() !== false) f.push('ManyLaps: skErsteStartFrage nicht false');
+      if (skErsteStreckeFrage() !== false) f.push('ManyLaps: skErsteStreckeFrage nicht false');
+      if (skOpt().gefragt) f.push('ManyLaps: gefragt gesetzt');
+      konsoleFrage('Probe', 'Text', [['OK', null]]);
+      if (konsoleFrageOffen() || ($('k-frage') && !$('k-frage').hidden)) f.push('ManyLaps: konsoleFrage oeffnete #k-frage');
+      // Ohne OMEGA_EDITION: OmegaSim funktioniert weiter wie bisher.
+      delete window.OMEGA_EDITION;
+      konsoleFrage('ProbeOS', 'TextOS', [['OK', null]]);
+      if (!konsoleFrageOffen() || ($('k-frage') && $('k-frage').hidden)) f.push('OmegaSim: konsoleFrage oeffnet nicht');
+      konsoleFrageZu();
+      if (konsoleFrageOffen()) f.push('OmegaSim: konsoleFrageZu schliesst nicht');
+    } finally {
+      if (hatEd) window.OMEGA_EDITION = ed; else delete window.OMEGA_EDITION;
+      if (konsoleFrageOffen()) konsoleFrageZu();
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ManyLaps blockiert #k-frage, OmegaSim unveraendert' };
+  });
 
   // ---- Echte Online-Gegner (v1.8.166, 97e-echt-online.js) -------------------------------------------
   function stEoMerken() {

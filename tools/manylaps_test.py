@@ -68,6 +68,15 @@ B5_JS = (' b5: () => ml && ml.b5, b5takt: () => ML_B5_TAKT, b5o: () => ML_B5_TOR
          ' b5items: () => ML_B5_ITEMS.map((x) => [x.nr, x.f, x.plus, x.en]), b5norm: () => ML_B5_NORM,'
          ' b5werten: (a) => mlB5Werten(a), b5phi: (z) => mlB5Phi(z), b5kal: (k) => mlB5KalFehler(k), b5tor: (q) => mlB5Tor(q),'
          ' kmh: () => vfAnzeigeKmh(physEngine.state.speedKmh), tempo: (v) => { physEngine.state.speedKmh = v; },'
+         # v1.8.188: Physik-/Lenk-Pruefung (Masse, Bremse, Reisetempo-Last, Querlenken, Getriebe-Faktor)
+         ' phys1: () => ({ mass: physEngine.state.massFactor, bKalt: physEngine.state.brakeKalt, bFade: physEngine.state.brakeFade, b5Leak: !!(VF.P && VF.P._mlB5) }),'
+         ' b5gangK: () => ML_B5_GANG_K,'
+         ' b5lenk: () => { const kmhW = physEngine.state.speedKmh * (VF.tempoFaktor || 1); const mx = VF.x, my = VF.y, mh = VF.h, md = VF.dyn, mlk = VF.lenkIst;'
+         '   VF.x = 0; VF.y = 0; VF.h = 90; VF.dyn = { vy: 0, r: 0 }; VF.lenkIst = 0; let maxN = 0, dy18 = 0;'
+         '   for (let i = 0; i < 2000; i++) { steerX = (VF.h < 125 && VF.y < 14) ? 1 : (VF.h > 90.5 ? -1 : 0); vfFahrTeilschritt(0.002, kmhW, physEngine.state, vfHandling(), false);'
+         '     maxN = Math.max(maxN, (VF.dyn && VF.dyn.nutzung) || 0); if (!dy18 && VF.y >= 18.8) { dy18 = VF.x; break; } }'
+         '   steerX = 0; VF.x = mx; VF.y = my; VF.h = mh; VF.dyn = md; VF.lenkIst = mlk;'
+         '   return { maxN: +maxN.toFixed(2), dx18: +dy18.toFixed(1), lUse: +((physEngine.state.longUse || 0).toFixed(2)) }; },'
          # v1.8.136: Gang und Getriebe (Big Five: hoehere Gaenge trotz Tempogrenze, danach das alte Getriebe zurueck)
          ' gang: () => ({ gang: physEngine.state.currentGear + 1, rpm: Math.round(physEngine.state.rpm), r1: physEngine.config.gears[0].ratio, rr: physEngine.config.ratioRef, n: physEngine.config.gears.length })')
 # Mini-IPIP: Wortlaut und Polung wie im Schluessel der IPIP-Seite (ipip.ori.org MiniIPIPKey.htm), Reihenfolge des Fragebogens.
@@ -130,7 +139,25 @@ def main():
             # v1.8.136 BESTELLT: "Make all of manylaps only available in english": Browser auf Deutsch UND eine gespeicherte
             # deutsche OmegaSim-Sprache (im ManyLaps-Speicher): ManyLaps muss trotzdem Englisch zeigen.
             ctx = br.new_context(viewport={'width': W, 'height': H}, locale='de-DE')
-            ctx.add_init_script("try { localStorage.setItem('manylaps:omegasim-lang', 'de'); } catch (e) { }")
+            # v1.8.188 BESTELLT: navigator.webdriver = false vortaeuschen (damit skErsteStartFrage ohne Schutz ausloesen wuerde!)
+            # und pruefen, dass #k-frage ("Save times online?"), .k-titel und #k-bg (OmegaSim-Bild) zu KEINEM Zeitpunkt sichtbar sind.
+            ctx.add_init_script("""
+              try { localStorage.setItem('manylaps:omegasim-lang', 'de'); } catch (e) { }
+              try { Object.defineProperty(navigator, 'webdriver', { get: () => false }); } catch (e) { }
+              window.__mlFlash = [];
+              const _mlVis = (sel) => {
+                const el = document.querySelector(sel);
+                if (!el || el.hidden) return false;
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+              };
+              setInterval(() => {
+                const f = _mlVis('#k-frage'), ti = _mlVis('.k-titel'), bg = _mlVis('#k-bg');
+                if (f || ti || bg) window.__mlFlash.push({ t: Math.round(performance.now()), f, ti, bg });
+              }, 50);
+            """)
             p = ctx.new_page()
             p.on('request', lambda r: fremd.append(r.method + ' ' + r.url) if (not r.url.startswith(basis) and not r.url.startswith(('data:', 'blob:'))) or r.method not in ('GET', 'HEAD') else None)
             p.on('response', lambda r: fehlt.append(r.url) if r.status == 404 else None)
@@ -175,7 +202,8 @@ def main():
                 time.sleep(0.025)
             bild('ladebild')
             p.wait_for_load_state('load')
-            time.sleep(3)
+            # v1.8.188: ueber die 4-s-Frist von skErsteStartFrage warten (mit webdriver=false oben)
+            time.sleep(4.5)
             lade_weg = p.evaluate("() => !document.getElementById('ml-lade')")
             # Kein Sprachknopf (ManyLaps und OmegaSim), alles Englisch, ein Wechselversuch bleibt wirkungslos.
             sprache = p.evaluate('() => window.__x.sprache()')
@@ -209,6 +237,7 @@ def main():
             p.click('[data-ml-auto="nsx"]'); time.sleep(0.5); bild('auto'); p.click('[data-ml="weiter"]')
             bild('steuerung'); p.click('[data-ml="uebung"]'); fahrt_bereit(); time.sleep(1.5); bild('fahrt')
             strecke_ohne_box = p.evaluate("() => window.__x.ohneBox()")
+            s1_phys = p.evaluate("() => window.__x.phys1()")
             f = p.evaluate("() => { const V = window.__x.vf(); return { auto: V.modell && V.modell.meta && V.modell.meta.kennung, masse: V.P && V.P.m, npcs: (V.npcs || []).length, geist: !!(V.geist && V.geist.an), ohneKerb: !!V.ohneKerb, rand: window.__x.rand() }; }")
             if f['auto'] != 'nsx' or f['npcs'] or f['geist']:
                 raise SystemExit('FEHLER: Fahrbedingungen %s' % f)
@@ -331,16 +360,22 @@ def main():
             p.wait_for_selector('[data-ml="b5"]', timeout=10000); bild('b5_info')
             b5['info'] = p.inner_text('#ml-app')
             p.click('[data-ml="b5"]'); fahrt_bereit(); time.sleep(1.5); bild('b5_probefahrt')
-            b5['start'] = p.evaluate('''() => { const V = window.__x.vf(), B = window.__x.b5(); return { frei: V.freiId, links: document.getElementById('ml-b5-tore').dataset.links,
+            b5['start'] = p.evaluate('''() => { const V = window.__x.vf(), B = window.__x.b5(); const r = document.getElementById('ml-b5').getBoundingClientRect();
+                const kn = document.querySelector('.vf-knoepfe'); const kr = kn ? kn.getBoundingClientRect() : null;
+                return { frei: V.freiId, links: document.getElementById('ml-b5-tore').dataset.links,
                 tafel: document.getElementById('ml-b5').innerText, pfosten: V.dekoKasten.filter((k) => k.mlB5 === 'tor').length, mauern: V.dekoKasten.filter((k) => k.mlB5 === 'mauer').length,
-                ziel: B.reihe.ziel, hud: getComputedStyle(document.querySelector('.vf-hud')).display, auto: localStorage.getItem('omegasim-vf-auto') }; }''')
+                ziel: B.reihe.ziel, hud: getComputedStyle(document.querySelector('.vf-hud')).display, auto: localStorage.getItem('omegasim-vf-auto'),
+                tafelTop: Math.round(r.top), tafelBottom: Math.round(r.bottom), vh: window.innerHeight,
+                knBottom: kr ? Math.round(kr.bottom) : 0 }; }''')
             # Echt fahren: Vollgas, das Tempo bleibt begrenzt, das Auto kommt voran.
             x0 = p.evaluate('() => window.__x.vf().x')
             p.evaluate('() => window.__x.teilzaehler()')
-            p.keyboard.down('ArrowUp'); time.sleep(4)
+            p.keyboard.down('ArrowUp'); time.sleep(4.5)
             xy1 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t1 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
             b5['kmh'] = p.evaluate('() => window.__x.kmh()'); b5['weg'] = p.evaluate('() => window.__x.vf().x') - x0
             b5['gang'] = p.evaluate('() => window.__x.gang()')   # v1.8.136
+            b5['gang_k'] = p.evaluate('() => window.__x.b5gangK()')   # v1.8.188
+            b5['lenk'] = p.evaluate('() => window.__x.b5lenk()')      # v1.8.188
             time.sleep(1.5)
             xy2 = p.evaluate('() => [window.__x.vf().x, window.__x.vf().y]'); t2 = p.evaluate('() => window.__x.teilzaehler()') * 0.002
             b5['v_einh_s'] = ((xy2[0] - xy1[0]) ** 2 + (xy2[1] - xy1[1]) ** 2) ** 0.5 / (t2 - t1)   # Bahneinheiten je s an der Tempogrenze
@@ -392,6 +427,7 @@ def main():
             fremde_schluessel = [k for k in kv if not k.startswith('manylaps:')]
             rec = json.loads(kv.get('manylaps:manylaps.v1', '[]'))
             blockiert = p.evaluate('() => window.__mlBlockiert')
+            flash_liste = p.evaluate('() => window.__mlFlash')
             klaenge = p.evaluate('() => window.__klaenge')
             lade_fahrt = p.evaluate('() => window.__lade')
             felge_boot = lade_fahrt.get('boot')
@@ -478,30 +514,40 @@ def main():
         st_ = b5['start']
         if st_['frei'] != 'mlkorridor' or st_['links'] != 'ja' or 'Drive through gate 1' not in st_['tafel'] or st_['pfosten'] != 10 or st_['mauern'] < 100 or st_['ziel'] != 1 or st_['hud'] != 'none' or st_['auto'] != 'saxxon':
             probleme.append('Big Five Start: %r' % st_)
+        # v1.8.188 BESTELLT: Aussage unten am Schirm (kein Konflikt mit Vollbild-Hinweis/Knopfleiste oben)
+        if not (st_['tafelTop'] > st_['vh'] * 0.5 and st_['tafelTop'] > max(120, st_['knBottom'] + 40) and st_['tafelBottom'] <= st_['vh']):
+            probleme.append('Big Five Tafel nicht unten oder ueberlappt oben: %r' % {k: st_[k] for k in ('tafelTop', 'tafelBottom', 'vh', 'knBottom')})
+        if flash_liste:
+            probleme.append('OmegaSim-Popup (#k-frage) oder Titelbild (#k-titel/#k-bg) sichtbar trotz ManyLaps: %r' % flash_liste[:5])
+        if s1_phys['mass'] != 1 or s1_phys['bKalt'] != 0 or s1_phys['bFade'] != 0 or s1_phys['b5Leak']:
+            probleme.append('Studie 1 Physik-Einstellung fehlerhaft: %r' % s1_phys)
         # v1.8.136 BESTELLT (a, b, f, h)
         if b5['kal_soll'] != [1, 5, 3]:
             probleme.append('Probefahrt nicht 1, 5, 3: %r' % b5['kal_soll'])
         if studien_reihe[0] != 'bigfive' or sorted(studien_reihe) != sorted(['btae', 'anker', 'gegner', 'ziel', 'wahl', 'bigfive']):
             probleme.append('Big Five nicht als erste Karte im Portal: %r' % studien_reihe)
-        # Reihenabstand: kuerzer als vorher (150), und bei der Tempogrenze bleibt nach der Rueckmeldung genug Zeit zum Lesen und Lenken.
+        # v1.8.188 Reihenabstand: deutlich naeher als vorher (110, davor 150), etwa 2,0-3,0 s je Reihe bei Reisetempo; Aussage sofort sichtbar.
         abst, meld_ms, kmh_max = b5['abstand']
-        v_cap = b5['v_cap']   # Einheiten je s bei der Tempogrenze (ML_B5_KMH, vfPfadK); die gemessene Zahl b5['v_einh_s'] schwankt auf dem langsamen Testrechner
-        lese_s = abst / v_cap - meld_ms / 1000.0 if v_cap > 1 else 0
-        if not (abst < 150) or lese_s < 3.0:
-            probleme.append('Reihenabstand %r Einheiten, %.1f Einheiten/s an der Tempogrenze: nur %.1f s zum Lesen und Lenken (mindestens 3,0 s)' % (abst, v_cap, lese_s))
-        print('Big Five: Reihenabstand %r Einheiten, %.1f Einheiten/s, %.1f s je Reihe, %.1f s zum Lesen und Lenken' % (abst, v_cap, abst / max(v_cap, 0.1), lese_s))
+        v_cap = b5['v_cap']   # Einheiten je s bei Reisetempo (ML_B5_KMH, vfPfadK)
+        reihe_s = abst / v_cap if v_cap > 1 else 0
+        if not (55 <= abst <= 85) or not (2.0 <= reihe_s <= 3.2):
+            probleme.append('Reihenabstand %r Einheiten, %.1f Einheiten/s: %.2f s je Reihe (erwartet 55..85 Einheiten, 2,0..3,2 s)' % (abst, v_cap, reihe_s))
+        print('Big Five: Reihenabstand %r Einheiten, %.1f Einheiten/s, %.2f s je Reihe' % (abst, v_cap, reihe_s))
         if b5['vor_ziel']['phase'] != 'ziel' or b5['vor_ziel']['finish'] is not True or not b5['vor_ziel']['aktiv'] or 'finish gate' not in b5['vor_ziel']['tafel']:
             probleme.append('Zieltor nach der 20. Antwort: %r' % b5['vor_ziel'])
         if b5['nach_ziel']['phase'] != 'fertig':
             probleme.append('Zieltor: Durchfahrt beendet die Studie nicht: %r' % b5['nach_ziel'])
-        if not (b5['kmh'] <= 62) or not (b5['weg'] > 1):
-            probleme.append('Big Five Fahrt: %r km/h, Weg %r' % (b5['kmh'], b5['weg']))
-        # v1.8.136 BESTELLT: "Auto sollte auch in hoeheren gaengen fahren koennen, nicht nur erster gang."
-        g5, gn = b5['gang'], b5['gang_nach']
+        if not (b5['kmh'] <= kmh_max + 2) or not (b5['weg'] > 1):
+            probleme.append('Big Five Fahrt: %r km/h (max %r), Weg %r' % (b5['kmh'], kmh_max, b5['weg']))
+        # v1.8.136/188: hoehere Gaenge genutzt, sanfter Regler (longUse < 0,5 bei Reisetempo), sauberes Lenken ohne Untersteuern, Getriebe danach zurueck.
+        g5, gn, gk = b5['gang'], b5['gang_nach'], b5['gang_k']
         if not (g5['gang'] >= 3 and g5['rpm'] < 8800 and g5['r1'] > 5):
             probleme.append('Big Five Gang an der Tempogrenze: %r' % g5)
-        if not (gn['r1'] < 5 and abs(gn['rr'] - g5['rr'] / 2.5) < 1e-9 and gn['n'] == g5['n']):
-            probleme.append('Big Five Getriebe danach nicht zurueck: %r / %r' % (gn, g5))
+        if not (gn['r1'] < 5 and abs(gn['rr'] - g5['rr'] / gk) < 1e-9 and gn['n'] == g5['n']):
+            probleme.append('Big Five Getriebe danach nicht zurueck: %r / %r (k=%r)' % (gn, g5, gk))
+        lk = b5['lenk']
+        if not (lk['dx18'] > 0 and lk['dx18'] < 50 and lk['maxN'] < 1.05 and lk['lUse'] < 0.5):
+            probleme.append('Big Five Lenken/Regler auffaellig: %r' % lk)
         if not b5['stoss']['aktiv'] or b5['stoss']['abstand'] < 3.5 or b5['stoss']['phase'] != 'kal':
             probleme.append('Stoss an den Pfosten: %r' % b5['stoss'])
         if b5['durch'] != [1, 2, 0] or b5['fortsetzen']['kal'] != 2 or 'Practice run 3 of 3' not in b5['fortsetzen']['tafel'] or 'Drive through gate 3' not in b5['fortsetzen']['tafel']:

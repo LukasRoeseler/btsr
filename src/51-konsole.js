@@ -570,6 +570,7 @@
   // `eingabe` ist optional { label, wert }: eine Namenseingabe; der aktuelle Wert steht
   // in kFrageWert und wird von der Klick-Funktion der Knoepfe gelesen.
   function konsoleFrage(titel, text, knoepfe, wip, bild, eingabe) {
+    if (window.OMEGA_EDITION === 'manylaps') return;   // v1.8.188: OmegaSim-Dialoge erscheinen nie in ManyLaps
     const d = $('k-frage');
     if (!d) return;
     $('k-frage-titel').textContent = titel;
@@ -874,9 +875,9 @@
     document.body.classList.toggle('k-kacheln', tab === 'fahren');
     // v1.1.3: die Garage mit fester Hoehe und zwei Bildlaeufen (CSS: body.k-garage).
     document.body.classList.toggle('k-garage', tab === 'garage');
-    // Hintergrund
+    // Hintergrund (v1.8.188: in ManyLaps nicht laden/setzen, damit das OmegaSim-Titelbild nie aufblitzt)
     const bg = $('k-bg');
-    if (bg) {
+    if (bg && window.OMEGA_EDITION !== 'manylaps') {
       let name = K_BILD[tab] || 'mehrspieler';
       if (tab === 'track') name = ($('setting-ontrack') || {}).checked ? 'strecke-bahn' : 'strecke-frei';
       const url = 'url(img/' + name + '-bg.jpg)';

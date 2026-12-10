@@ -921,7 +921,7 @@
       leer = !['chc.sessions.v1', 'carrera-hybrid-tracks', 'chc.cars.v1', AUTO_STORE]
         .some((k) => localStorage.getItem(k)) && !localStorage.getItem(SICH_GEFRAGT);
     } catch (e) { leer = false; }
-    if (leer && typeof konsoleFrage === 'function') {
+    if (leer && window.OMEGA_EDITION !== 'manylaps' && typeof konsoleFrage === 'function') {   // v1.8.188
       setTimeout(() => konsoleFrage(t('Frühere Daten wiederherstellen?'),
         t('Die App sichert alles automatisch in Dokumente/OmegaSim (Datei OmegaSim-Sicherung.json). Nach einer Neuinstallation kannst du sie hier wieder einlesen: Einstellungen, Strecken, Statistiken, Autos und Tastenbelegung.'),
         [[t('Sicherungsdatei wählen'), () => { sichWiederherstellen(); }],
