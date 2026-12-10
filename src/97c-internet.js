@@ -907,6 +907,7 @@
       if (virt) {
         fg = typeof vfHandling === 'function' ? vfHandling() : 'gt3';
         spr = typeof vfSpritFaktor === 'function' ? vfSpritFaktor() > 0 : false;
+        rei = typeof vfReifenFaktor === 'function' ? vfReifenFaktor() > 0 : false;
       } else {
         fg = (typeof window.__presetActive === 'function' && window.__presetActive()) || 'eigen';
         sch = !!($('setting-crash-damage') && $('setting-crash-damage').checked && $('setting-crash-schaden') && $('setting-crash-schaden').checked);

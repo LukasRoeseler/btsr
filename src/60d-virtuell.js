@@ -1436,7 +1436,8 @@
       const L = acc[acc.length - 1] || 1;
       const uL = (sp * VF_BAHN_SPALTE + 0.5) / VF_BAHN_TEX, uR = ((sp + 1) * VF_BAHN_SPALTE - 0.5) / VF_BAHN_TEX;
       const ua = fu ? uR : uL, ub = fu ? uL : uR;
-      const Sk = L / Math.max(1, Math.round(L / SB)), qa = echt ? 0 : ua, qb = echt ? 2 * half / SB : ub;   // v1.8.70
+      const Sk = L / Math.max(1, Math.round(L / SB)), qa = echt ? 0 : ua, qb = echt ? 1 : ub;   // v1.8.70 / v1.8.214: u = 0..1 quer ueber die echte Rennfahrbahn
+      const uBr = 2 * half;
       const freiT = !!(tiles[tl.T] && tiles[tl.T].frei);
       for (let i = tl.i0; i <= tl.i1; i++) {
         let v0 = acc[i - tl.i0] / L, v1 = acc[i - tl.i0 + 1] / L;
@@ -1452,7 +1453,7 @@
         // Boxenbucht: ein Streifen neben der Fahrbahn, die Textur an der Kante gespiegelt (keine Naht).
         if (!gasse && (bucht[i] > 0 || bucht[i + 1] > 0)) {
           const sd = VF_BOX_SEITE, kante = echt ? (sd > 0 ? 0 : qb) : (sd > 0 ? ua : ub), innen = sd > 0 ? ub : ua;
-          const uq = (bb) => echt ? kante + (sd > 0 ? -bb : bb) / SB : kante + (innen - kante) * Math.min(1, bb / (2 * half));
+          const uq = (bb) => echt ? kante + (sd > 0 ? -bb : bb) / uBr : kante + (innen - kante) * Math.min(1, bb / (2 * half));
           const e0 = off(i, sd * half), e1 = off(i + 1, sd * half), f1 = off(i + 1, sd * hw(i + 1, sd)), f0 = off(i, sd * hw(i, sd));
           vfViereck(strasse, [e0[0], 0, e0[1], kante, v0], [e1[0], 0, e1[1], kante, v1], [f1[0], 0, f1[1], uq(bucht[i + 1]), v1], [f0[0], 0, f0[1], uq(bucht[i]), v0], ct);
         }
@@ -1466,7 +1467,8 @@
           // Gnen54: "Fahrbahnraender nur weiss markiert"). Aus PR 4 von gnen54: reines Weiss (v = -1, siehe
           // Shader), Kanten ohne Schlaufen (kante), und offen nur dort, wo die Boxengasse den Streifen wirklich
           // beruehrt (Ein- und Ausfahrt) - dort laeuft der Strich gestrichelt weiter, die Gerade bleibt sichtbar.
-          const lw = kw * 0.3, uk = sg > 0 ? ua : ub, um = (sg > 0 ? 4 : 132) / VF_RAND_B;
+          const lw = echt ? 0.38 : kw * 0.3, uk = sg > 0 ? ua : ub, um = (sg > 0 ? 4 : 132) / VF_RAND_B;
+          const yLin = echt ? 0.017 : 0.012, cLin = echt ? [0.95, 0.95, 0.93] : [1, 1, 1];
           const E0 = kante(sg, 0), EK = kante(sg, kw), EL = kante(sg, lw);
           for (let i = tl.i0; i <= tl.i1; i++) {
             // Mit eigenen Markierungen (gestrichelte Ein-/Ausfahrt aus der DXF) bleibt die Kante an der Muendung offen,
@@ -1477,11 +1479,11 @@
             const zA = zz(i), zB = zz(i + 1);
             if (echt) {
               // v1.8.70: Rumpelzone mit derselben Asphalttextur, u weiter ueber die Kante hinaus
-              const uI = (j) => sg > 0 ? -(hw(j, sg) - half) / SB : qb + (hw(j, sg) - half) / SB, uO = (j) => uI(j) + (sg > 0 ? -kw : kw) / SB;
+              const uI = (j) => sg > 0 ? -(hw(j, sg) - half) / uBr : 1 + (hw(j, sg) - half) / uBr, uO = (j) => uI(j) + (sg > 0 ? -kw : kw) / uBr;
               const w0 = acc[i - tl.i0] / Sk, w1 = acc[i - tl.i0 + 1] / Sk;
               vfViereck(strasse, [iA[0], zA, iA[1], uI(i), w0], [iB[0], zB, iB[1], uI(i + 1), w1], [oB[0], zB, oB[1], uO(i + 1), w1], [oA[0], zA, oA[1], uO(i), w0], ct);
             } else vfViereck(strasse, [iA[0], zA, iA[1], uk, 0.3], [iB[0], zB, iB[1], uk, 0.4], [oB[0], zB, oB[1], uk, 0.4], [oA[0], zA, oA[1], uk, 0.3], ct);
-            if (!offen || (i % 2 === 0 && !mk_)) vfViereck(rand, [iA[0], zA + 0.012, iA[1], um, -1], [iB[0], zB + 0.012, iB[1], um, -1], [lB[0], zB + 0.012, lB[1], um, -1], [lA[0], zA + 0.012, lA[1], um, -1], [1, 1, 1]);
+            if (!offen || (echt ? (i % 5 < 2) : (i % 2 === 0 && !mk_))) vfViereck(rand, [iA[0], zA + yLin, iA[1], um, -1], [iB[0], zB + yLin, iB[1], um, -1], [lB[0], zB + yLin, lB[1], um, -1], [lA[0], zA + yLin, lA[1], um, -1], cLin);
             if (zA > 0 || zB > 0) {
               // Bruecke (aus PR 4 von gnen54): Bordwand aussen (grau) bis 1,3 ueber die Fahrbahn, unten so tief wie
               // die Platte - darunter bleibt die Durchfahrt offen; an den flachen Rampenenden reicht sie bis zum
@@ -1590,6 +1592,31 @@
     // auf dem virtuellen Heckenhoim"): weisse Klammern, Linien aus der DXF.
     if (VF.frei && VF.frei.gitter && Array.isArray(VF.frei.gitter.linien)) {
       for (const l of VF.frei.gitter.linien) vfBand(rand, [[l[0], l[1]], [l[2], l[3]]], (VF.frei.gitter.b || 0.3) / 2, 0.013, um, [1, 1, 1]);
+    } else if (echt && n > 30) {
+      // v1.8.214: echte Rennstrecken (Hockenheim, Zolder): Start-/Ziellinie mit Karokante + versetzte FIA-Startboxen vor Start/Ziel.
+      const p0 = pts[0], p1 = pts[1], dl = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+      const tx = (p1.x - p0.x) / dl, ty = (p1.y - p0.y) / dl, nx = nrm[0].x, ny = nrm[0].y;
+      const szP = (vor, quer) => [p0.x + tx * vor + nx * quer, 0.018, p0.y + ty * vor + ny * quer, um, -1];
+      vfViereck(rand, szP(-0.42, -half), szP(0.42, -half), szP(0.42, half), szP(-0.42, half), [0.95, 0.95, 0.93]);
+      const karoN = 16;
+      for (let k = 0; k < karoN; k++) {
+        const q0 = -half + (2 * half) * k / karoN, q1 = -half + (2 * half) * (k + 1) / karoN;
+        for (const r of [0, 1]) {
+          const vA = 0.42 + r * 0.42, vB = vA + 0.42, dunkel = (k + r) % 2 === 1;
+          vfViereck(rand, szP(vA, q0), szP(vB, q0), szP(vB, q1), szP(vA, q1), dunkel ? [0.14, 0.14, 0.15] : [0.95, 0.95, 0.93]);
+        }
+      }
+      const mTotal = n - 1;
+      for (let g = 0; g < 16; g++) {
+        const backE = 11 + g * 14.8;   // 6 m vor der Linie, alle 8 m versetzt links/rechts
+        let gi = mTotal, accG = 0;
+        while (gi > 1 && accG < backE) { accG += Math.hypot(pts[gi].x - pts[gi - 1].x, pts[gi].y - pts[gi - 1].y); gi--; }
+        const pg = pts[gi], pg1 = pts[(gi + 1) % mTotal], gl2 = Math.hypot(pg1.x - pg.x, pg1.y - pg.y) || 1;
+        const gx = (pg1.x - pg.x) / gl2, gy = (pg1.y - pg.y) / gl2, gnx = nrm[gi].x, gny = nrm[gi].y;
+        const spurQ = (g % 2 === 0 ? -1 : 1) * half * 0.42, bw = 2.45, bl = 2.2, lwG = 0.14;
+        const gp = (v, q) => [pg.x + gx * v + gnx * (spurQ + q), pg.y + gy * v + gny * (spurQ + q)];
+        vfBand(rand, [gp(-bl, -bw), gp(0, -bw), gp(0, bw), gp(-bl, bw)], lwG, 0.016, um, [0.92, 0.92, 0.90]);
+      }
     }
     // 28.11. (BESTELLT Gnen54, Toernerschleife V3): weitere Markierungen aus der DXF - Linienzuege mit Farbe,
     // wahlweise gestrichelt ("strich": [an, aus] in Einheiten), z. B. Boxen und Ein-/Ausfahrt der Gasse.
@@ -1598,19 +1625,9 @@
         const P = mk.pts || [], hb = (mk.b || 0.37) / 2, fb = mk.farbe || [1, 1, 1];
         if (P.length < 2) continue;
         if (mk.streifen) {
-          // v1.8.45 BESTELLT: "Hockenheim kerbs ... in the correct places": Randstein als abwechselnd gefaerbte Streifen (farbe, farbe2) der Laenge streifen.
-          const sl = mk.streifen, fb2 = mk.farbe2 || [1, 1, 1];
-          let zug = [P[0].slice(0, 2)], rest = sl, k2 = 0;
-          const ab = () => { if (zug.length > 1) vfBand(rand, zug, hb, 0.013, um, k2 ? fb2 : fb); };
-          for (let i = 1; i < P.length; i++) {
-            const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let pos = 0;
-            while (l - pos > rest) {
-              pos += rest; const q = [a[0] + (b[0] - a[0]) * pos / l, a[1] + (b[1] - a[1]) * pos / l];
-              zug.push(q); ab(); k2 ^= 1; rest = sl; zug = [q];
-            }
-            rest -= l - pos; zug.push([b[0], b[1]]);
-          }
-          ab(); continue;
+          // v1.8.45 / v1.8.214: durchgehend geglaetteter FIA-Saegezahn-Randstein mit Fase und Kunstrasen-Hinterkante.
+          vfStreifenBand(rand, P, hb, um, fb, mk.farbe2 || [1, 1, 1], mk.streifen, echt, pts);
+          continue;
         }
         if (!mk.strich) { vfBand(rand, P, hb, 0.013, um, fb); continue; }
         const an = mk.strich[0] || 2, aus = mk.strich[1] || 2;
@@ -1683,6 +1700,81 @@
       const a = L[j], b = L[j + 1], qa = Q[j], qb = Q[j + 1];
       vfViereck(ziel, [a[0] - qa[0], y, a[1] - qa[1], u, -1], [b[0] - qb[0], y, b[1] - qb[1], u, -1],
         [b[0] + qb[0], y, b[1] + qb[1], u, -1], [a[0] + qa[0], y, a[1] + qa[1], u, -1], farbe);
+    }
+  }
+  // v1.8.214: FIA-Randstein als EIN durchgehend geglaettetes Band (keine Lücken zwischen den 1-m-Steinen), dreistreifig
+  // profiliert (Innenfase, leicht schattierter Saegezahn-Ruecken, Aussenkante) plus dunkelgruener FIA-Kunstrasen dahinter.
+  function vfStreifenBand(ziel, L0, hb, u, fb1, fb2, sl, mitRasen, bahnPts) {
+    let L = L0.map((p) => [p[0], p[1]]);
+    if (L.length > 4) {
+      const n = L.length;
+      L = L.map((p, j) => {
+        const r = Math.min(3, j, n - 1 - j); let x = 0, z = 0;
+        for (let k = -r; k <= r; k++) { x += L0[j + k][0]; z += L0[j + k][1]; }
+        return [x / (2 * r + 1), z / (2 * r + 1)];
+      });
+    }
+    for (let it = 0; it < 2 && L.length > 2; it++) {
+      const M = [L[0]];
+      for (let j = 0; j + 1 < L.length; j++) {
+        const a = L[j], b = L[j + 1];
+        M.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      }
+      M.push(L[L.length - 1]); L = M;
+    }
+    // Richtung nach aussen (weg von der Fahrbahnmitte) einmal in der Bandmitte bestimmen, damit +Q immer nach aussen zeigt.
+    let aussenVorz = 1;
+    if (bahnPts && bahnPts.length > 4) {
+      const mid = L[L.length >> 1];
+      let bi = 0, bd = 1e18;
+      for (let i = 0; i < bahnPts.length; i += 3) {
+        const dd = (bahnPts[i].x - mid[0]) * (bahnPts[i].x - mid[0]) + (bahnPts[i].y - mid[1]) * (bahnPts[i].y - mid[1]);
+        if (dd < bd) { bd = dd; bi = i; }
+      }
+      const ma = L[Math.max(0, (L.length >> 1) - 1)], mb = L[Math.min(L.length - 1, (L.length >> 1) + 1)];
+      const qx = -(mb[1] - ma[1]), qz = mb[0] - ma[0];
+      if ((mid[0] - bahnPts[bi].x) * qx + (mid[1] - bahnPts[bi].y) * qz < 0) aussenVorz = -1;
+    }
+    const Q = L.map((p, j) => {
+      const a = L[Math.max(0, j - 1)], b = L[Math.min(L.length - 1, j + 1)];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [-(b[1] - a[1]) / l * hb * aussenVorz, (b[0] - a[0]) / l * hb * aussenVorz];
+    });
+    const stueck = (a, qa, b, qb, cBase, zahn0, zahn1, blockNr) => {
+      const k0 = 1.03 - 0.13 * zahn0, k1 = 1.03 - 0.13 * zahn1;
+      const pr = [[-1.0, 0.011, 0.85], [-0.72, 0.024, 1.0], [0.84, 0.020, 0.97], [1.0, 0.011, 0.86]];
+      for (let r = 0; r + 1 < pr.length; r++) {
+        const s0 = pr[r][0], y0 = pr[r][1], f0 = pr[r][2], s1 = pr[r + 1][0], y1 = pr[r + 1][1], f1 = pr[r + 1][2];
+        const e0 = [a[0] + qa[0] * s0, y0, a[1] + qa[1] * s0, u, -1, cBase[0] * f0 * k0, cBase[1] * f0 * k0, cBase[2] * f0 * k0];
+        const e1 = [b[0] + qb[0] * s0, y0, b[1] + qb[1] * s0, u, -1, cBase[0] * f0 * k1, cBase[1] * f0 * k1, cBase[2] * f0 * k1];
+        const e2 = [b[0] + qb[0] * s1, y1, b[1] + qb[1] * s1, u, -1, cBase[0] * f1 * k1, cBase[1] * f1 * k1, cBase[2] * f1 * k1];
+        const e3 = [a[0] + qa[0] * s1, y1, a[1] + qa[1] * s1, u, -1, cBase[0] * f1 * k0, cBase[1] * f1 * k0, cBase[2] * f1 * k0];
+        for (const e of [e0, e1, e2, e0, e2, e3]) ziel.push(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7]);
+      }
+      // Kleine dunkle Fugenrille am Steinstoss (zahn1 nahe 1) fuer klare FIA-Betonelemente.
+      if (mitRasen) {
+        const rB = 1.35 / Math.max(0.2, hb), cg = blockNr % 2 ? [0.14, 0.33, 0.16] : [0.125, 0.30, 0.145];
+        vfViereck(ziel, [a[0] + qa[0], 0.010, a[1] + qa[1], u, -1], [b[0] + qb[0], 0.010, b[1] + qb[1], u, -1],
+          [b[0] + qb[0] * (1 + rB), 0.009, b[1] + qb[1] * (1 + rB), u, -1], [a[0] + qa[0] * (1 + rB), 0.009, a[1] + qa[1] * (1 + rB), u, -1], cg);
+      }
+    };
+    let rest = sl, k2 = 0, blockNr = 0;
+    for (let j = 0; j + 1 < L.length; j++) {
+      let a = L[j], b = L[j + 1], qa = Q[j], qb = Q[j + 1];
+      let seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (seg < 1e-6) continue;
+      while (seg > rest + 1e-6) {
+        const t = rest / seg;
+        const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const qm = [qa[0] + (qb[0] - qa[0]) * t, qa[1] + (qb[1] - qa[1]) * t];
+        stueck(a, qa, m, qm, k2 ? fb2 : fb1, (sl - rest) / sl, 1.0, blockNr);
+        a = m; qa = qm; seg -= rest; rest = sl; k2 ^= 1; blockNr++;
+      }
+      if (seg > 1e-6) {
+        const z0 = (sl - rest) / sl;
+        rest -= seg;
+        stueck(a, qa, b, qb, k2 ? fb2 : fb1, z0, (sl - rest) / sl, blockNr);
+      }
     }
   }
   // Ein Holzstueck als Viereck: Ursprung o, Laengsrichtung e (Laenge L), Querrichtung q (Breite B).
@@ -2733,11 +2825,11 @@
     const echt = !!VF.gel, boden = echt ? vfGelBodenGeometrie(pts, TB, art) : vfBodenGeometrie(pts, TB, art);
     if (echt) vfEchtBahnNach(bahn, pts, nrm, tiles);
     return {
-      prog, art, qual: q, pv: new Float32Array(16), schM: new Float32Array(16),
+      prog, art, qual: q, echt, pv: new Float32Array(16), schM: new Float32Array(16),
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
       txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
       txBoden: vfTexturHoch(gl, TB, art.art === 'rasen', q ? 8 : 2, q, art.art === 'rasen'),
-      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.05 : vfBahnGlanz(),
+      strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.06 : vfBahnGlanz(),
       bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null,   // v1.8.105: Fahrbahn in Quality dunkler und glatter
       belag: echt ? vfEchtBelagPuffer(gl, q) : null, bodenDreiecke: boden.dreiecke || boden.daten.length / 24,   // v1.8.70
       auflage: (prog.einfach || echt || vfHimmelStatt()) ? null : vfAuflageBauen(gl, pts, art),   // v1.8.95: ohne Zimmer kein Fensterlicht und kein Wandfuss-Schatten   // v1.7.81: Fensterlicht, Schatten am Wandfuss
@@ -2811,10 +2903,11 @@
     // v1.8.203: bei flachen Randstreifen liegt die Fahrbahn im Tiefentest vor dem Randstreifen, damit an flachen Kreuzungen
     // (Acht / offene Teststrecke) niemals ein Randstreifen quer ueber die Fahrbahn ragt.
     const flachVorrang = vfRandFlach() && !VF.frei && !VF.gel;
+    const mBahn = F.echt && VF_MATERIAL.echtBahn ? VF_MATERIAL.echtBahn : VF_MATERIAL.bahn;
     if (flachVorrang) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
-    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel, F.bahnQ);   // v1.7.34: Glanz je Fahrbahnart
+    zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : (F.echt ? VF_BUMP_BAHN * 0.45 : VF_BUMP_BAHN), nmK.bahn, mBahn.abnutz, mBahn.staub, mBahn.dunkel, F.bahnQ);   // v1.7.34 / v1.8.214: Glanz und Material je Fahrbahnart
     if (flachVorrang) gl.disable(gl.POLYGON_OFFSET_FILL);
-    zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub, VF_MATERIAL.rand.dunkel);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
+    zeichne(F.rand, F.txRand, F.echt ? 0.05 : VF_RAND_GLANZ, 0, F.echt ? null : nmK.rand, F.echt ? 0.02 : VF_MATERIAL.rand.abnutz, F.echt ? 0 : VF_MATERIAL.rand.staub, F.echt ? 0 : VF_MATERIAL.rand.dunkel);   // v1.8.214: echte Linien und Betonkerbs matt statt Plastikglanz
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
       gl.depthMask(!!VF.zielFb || !!VF.gel);   // Fotolook (60l): Tiefe auch fuer den Boden; v1.8.70: echte Strecke (Huegel verdecken)
@@ -3964,10 +4057,12 @@
     return m > 0 ? TACHO_SCALE * m / (100 * TRACK_UNITS_PER_CM) : 0;
   }
   // frei: Strecke der Fahrt (VF_FREIE-Eintrag aus vfFreiCache, null = gebaute Bahn); ohne Angabe VF.frei.
+  // v1.8.214 BESTELLT: Hockenheim / Zolder (massstab > 0) fahren auch in GT3 / LibreCorsa 1:1 mit dem angezeigten Tempo.
   function vfTempoFaktor(frei) {
-    if (vfHandling() !== 'schnell') return 1.0;
     const fr = frei !== undefined ? frei : (typeof VF !== 'undefined' && VF ? VF.frei : null);
-    return vfMassstabFaktor(fr) || VF_PACEJKA_TEMPO;
+    const mf = vfMassstabFaktor(fr);
+    if (mf > 0) return mf;
+    return vfHandling() === 'schnell' ? VF_PACEJKA_TEMPO : 1.0;
   }
   // Angezeigtes Tempo (Tacho, HUD, Sichtfeld, Rumpeln, Tutorial) aus dem Modelltempo: in allen Modi ohne Weg-Faktor.
   function vfAnzeigeKmh(kmhModell) { return Math.abs(kmhModell || 0) * TACHO_SCALE; }
@@ -4251,9 +4346,11 @@
     const kr = vfNpcKruemmung(lauf);
     const K = vfPfadK();                                     // Modell-km/h -> Einheiten je s (mit Tempofaktor)
     const vGerade = vfNpcStufenTempo();
+    const mEcht = (VF.frei && VF.frei.massstab > 0 && vfHandling() !== 'schnell') ? VF.frei.massstab : 0;
+    const qK = mEcht > 0 ? mEcht : (100 * TRACK_UNITS_PER_CM / REAL_SCALE);
     const v = kr.map((k) => {
       const a = Math.abs(k);
-      return a > 1e-6 ? Math.min(vGerade, Math.sqrt(vfNpcQuerMax() * 100 * TRACK_UNITS_PER_CM / (REAL_SCALE * a)) / K) : vGerade;
+      return a > 1e-6 ? Math.min(vGerade, Math.sqrt(vfNpcQuerMax() * qK / a) / K) : vGerade;
     });
     const aB = VF_NPC_BREMS * K;
     for (let r = 2 * n - 1; r >= 0; r--) {
@@ -4341,10 +4438,24 @@
     if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
     return vfSpritStufe().f * vfSpritStreckenFaktor();
   }
+  // v1.8.214 BESTELLT: "In der virtuellen Garage neben Fuel Consumption auch Tyre wear einstellen lassen - die sind sonst nach
+  // einer Runde schon runter." Gleiche Stufen (Aus, 0,5x, 1x, 2x) und derselbe Streckenlaengenfaktor wie beim Tankverbrauch
+  // (vfSpritStreckenFaktor), damit ein Satz Reifen in Hockenheim oder Zolder bei 1x fuer mehrere Runden reicht; ausserhalb der
+  // virtuellen Fahrt (echtes Fahren, BLE) bleibt der Faktor 1.
+  const VF_REIFEN_STORE = 'omegasim-vf-reifenverschleiss';
+  const VF_REIFEN_STUFEN = VF_SPRIT_STUFEN;
+  function vfReifenStufe() {
+    try { const v = localStorage.getItem(VF_REIFEN_STORE); const s = VF_REIFEN_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
+    return VF_REIFEN_STUFEN[2];   // Vorgabe 1x
+  }
+  function vfReifenFaktor() {
+    if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
+    return vfReifenStufe().f * vfSpritStreckenFaktor();
+  }
   const VF_NPC_BOX = { reifenMax: 0.7, reifenNaechste: 0.9, reserve: 0.35, ziel: 0.15, spiel: 0.85, rand: 0.6, langsam: 0.12 };
   function vfNpcBoxAn() { try { return localStorage.getItem(VF_NPC_BOX_STORE) !== 'aus'; } catch (e) { return true; } }
   function vfNpcSpritAn() { return fuelDrainPerSec > 0 && vfSpritFaktor() > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
-  function vfNpcReifenAn() { return VF.npcVerschleiss > 0 && tyreSimOn(); }
+  function vfNpcReifenAn() { return VF.npcVerschleiss > 0 && vfReifenFaktor() > 0 && tyreSimOn(); }
   // Einmal je Fahrt (vfNpcStarten): Schalter, Verschleissrate der Mischung des Spielers, Starttank wie der Spieler.
   function vfNpcBoxRennen() {
     VF.npcBoxAn = vfNpcBoxAn() && VF.modus !== 'derby' && VF.modus !== 'knockout';
@@ -4511,7 +4622,7 @@
       if (vfNpcReifenAn()) {
         const v = Math.max(0, e.state.speedKmh || 0), top = e.config.topSpeedKmh || 4;
         const arbeit = Math.min(1, (Math.min(1, Math.abs(npc.ay || 0) / vfNpcQuerMax()) + Math.abs(e.state.longUse || 0)) * v / top);
-        npc.reifen = Math.min(1, npc.reifen + VF.npcVerschleiss * arbeit * h);
+        npc.reifen = Math.min(1, npc.reifen + VF.npcVerschleiss * arbeit * h * vfReifenFaktor());
       }
     }
     npc.zeit += h;
@@ -5451,10 +5562,11 @@
   // Ein Teilschritt der virtuellen Fahrt im Drift: Eingaben lesen, Modell rechnen, Lage und Anzeige fortschreiben.
   function vfDriftTeil(sdt, st, lenk) {
     const tf = VF.tempoFaktor || 1, zuReal = REAL_SCALE / 3.6;
+    const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : 0;
     // Von aussen auf 0 gesetzt (Zuruecksetzen, Box, Unfall): das Modell beginnt neu.
     // v1.6.58: kein Neustart mehr, wenn der Tacho 0 zeigt (das blockierte Hinterrad zeigte 0 und hielt das Auto an);
     // wer das Auto anhaelt (Zuruecksetzen, Derby), setzt VF.dp selbst zurueck.
-    if (!VF.dp) { const v0 = Math.max(0, (st.speedKmh || 0) * tf * zuReal); VF.dp = { vx: v0, vy: 0, r: 0, w: v0, ax: 0, d: 0, gear: 0, shift: 0 }; }
+    if (!VF.dp) { const v0 = Math.max(0, mEcht > 0 ? (st.speedKmh || 0) * TACHO_SCALE / 3.6 : (st.speedKmh || 0) * tf * zuReal); VF.dp = { vx: v0, vy: 0, r: 0, w: v0, ax: 0, d: 0, gear: 0, shift: 0 }; }
     const z = VF.dp;
     const ty = typeof throttleY === 'number' ? throttleY : 0;
     let gas = Math.max(0, ty), bremse = Math.max(0, -ty);
@@ -5481,14 +5593,14 @@
     VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
     VF.h += z.r * sdt * 180 / Math.PI;
     const sp = Math.hypot(z.vx, z.vy), rich = VF.h * Math.PI / 180 + (sp > 0.05 ? Math.atan2(z.vy, z.vx) : 0);   // v1.6.58: auch rueckwaerts
-    const vE = sp / REAL_SCALE * 100 * TRACK_UNITS_PER_CM;
+    const vE = mEcht > 0 ? sp * mEcht : sp / REAL_SCALE * 100 * TRACK_UNITS_PER_CM;
     VF.x += Math.sin(rich) * vE * sdt;
     VF.y -= Math.cos(rich) * vE * sdt;
     // Tacho und Motorklang folgen dem Hinterrad (dreht es durch, steigt die Drehzahl); mit gezogener Handbremse
     // (Kupplung getreten) das Auto selbst.
     // v1.6.58: Tacho und Drehzahl = das Groessere aus Hinterrad und Tempo ueber Grund (rutscht das Auto quer oder rueckwaerts
     // bei stehendem Rad, zeigt er trotzdem die Fahrt; dreht das Rad durch, steigt die Drehzahl).
-    st.speedKmh = Math.max(Math.abs(z.w), sp) / zuReal / tf;
+    st.speedKmh = mEcht > 0 ? Math.max(Math.abs(z.w), sp) * 3.6 / TACHO_SCALE : Math.max(Math.abs(z.w), sp) / zuReal / tf;
     VF.dpKmh = st.speedKmh;
     if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
     VF.dyn.vy = z.vy; VF.dyn.r = z.r; VF.dyn.aH = z.aH; VF.dyn.aV = z.aV; VF.dyn.nutzung = z.nutzung;
@@ -5608,6 +5720,12 @@
     }
     return vfPuffer(gl, D);
   }
+  // v1.8.214 BESTELLT: "Im virtuellen handling modus Pacejka (wie echte CH autos) ist der Lenkwinkel v.a. bei niedrigen
+  // Geschwindigkeiten zu groß. Der sollte maximal 45° betragen." Das 3D-Modell fährt auf der Bahn im Maßstab 1:50 (vE ~ 50),
+  // vfDynamik rechnet aber mit REAL_SCALE (73,75): ein Rechenwinkel delta dreht das 3D-Auto geometrisch mit atan(73,75/50 * tan delta)
+  // (bei 45° also 55,9°). VF_PACEJKA_LENK_DYN (34,14°) begrenzt den echten 3D-Spurwinkel auf exakt 45,0°.
+  const VF_PACEJKA_LENK_MAX = 45;
+  const VF_PACEJKA_LENK_DYN = Math.atan(50 / REAL_SCALE * Math.tan(VF_PACEJKA_LENK_MAX * Math.PI / 180)) * 180 / Math.PI;
   function vfHandlingProfil(P) {
     if (!P) return P;
     const h = vfHandling();
@@ -5617,11 +5735,14 @@
     if (h === 'schnell') {
       // v1.6.25 Pacejka: der Formfaktor der Reifenkurve wie beim echten Fahren (physEngine.config.pacejkaC).
       const pc = typeof physEngine !== 'undefined' && physEngine && physEngine.config ? +physEngine.config.pacejkaC : NaN;
+      const lgDyn = Math.min(VF_PACEJKA_LENK_DYN, P.lenkGrad * 1.5);
+      const lgAnz = Math.min(VF_PACEJKA_LENK_MAX, Math.atan(REAL_SCALE / 50 * Math.tan(lgDyn * Math.PI / 180)) * 180 / Math.PI);
       return Object.assign({}, P, {
         C: pc > 1 && pc < 2 ? pc : (P.C || 1.35),
         muV: P.muV * VF_PACEJKA_GRIFF,
         muH: P.muH * VF_PACEJKA_GRIFF,
-        lenkGrad: Math.min(45, P.lenkGrad * 1.5),
+        lenkGrad: lgDyn,
+        lenkGradAnz: lgAnz,
         yawDamp: (P.yawDamp || 1.5) * 0.6,
       });
     }
@@ -6561,18 +6682,64 @@
     VF.lhV += (w * w * (soll - (VF.lenkIst || 0)) - 2 * w * VF.lhV) * dt;
     return Math.max(-1, Math.min(1, (VF.lenkIst || 0) + VF.lhV * dt));
   }
+  // v1.8.214: echte Randstein-Karte aus den Streifen-Markierungen (Hockenheim, Zolder): je Mittellinienpunkt Bitmaske der Seite
+  // (1 = rechts, 2 = links) und Breite jenseits der Fahrbahnkante, damit Randstein-Sound, Rumpeln, Fahrwerksrattern und
+  // Beton-Griff genau auf den echten FIA-Kerbs liegen und nicht auf bloss aufgemalten weissen Randlinien der Geraden.
+  function vfEchtKerbBauen(pts, nrm, frei) {
+    const mk = frei && Array.isArray(frei.markierungen) ? frei.markierungen.filter((m) => m && m.streifen > 0 && Array.isArray(m.pts) && m.pts.length > 1) : null;
+    if (!mk || !mk.length || !pts || pts.length < 4) return null;
+    const n = pts.length, s = new Uint8Array(n), w = new Float32Array(n), half = vfHalbW(), Z = 40, gitter = new Map();
+    for (let i = 0; i < n; i++) {
+      const k = Math.floor(pts[i].x / Z) + ',' + Math.floor(pts[i].y / Z);
+      let l = gitter.get(k); if (!l) { l = []; gitter.set(k, l); } l.push(i);
+    }
+    const naechst = (x, y) => {
+      const gx = Math.floor(x / Z), gy = Math.floor(y / Z);
+      let bi = -1, bd = 1e18;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const l = gitter.get((gx + a) + ',' + (gy + b)); if (!l) continue;
+        for (let k = 0; k < l.length; k++) { const i = l[k], dx = pts[i].x - x, dy = pts[i].y - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = i; } }
+      }
+      return bi;
+    };
+    for (const m of mk) {
+      const hb = (m.b || 2.21) * 0.5, P = m.pts;
+      for (let j = 0; j + 1 < P.length; j++) {
+        const ax = P[j][0], ay = P[j][1], bx = P[j + 1][0], by = P[j + 1][1], seg = Math.hypot(bx - ax, by - ay);
+        const stp = Math.max(1, Math.ceil(seg / 1.4));
+        for (let u = 0; u <= stp; u++) {
+          const px = ax + (bx - ax) * u / stp, py = ay + (by - ay) * u / stp, i0 = naechst(px, py);
+          if (i0 < 0) continue;
+          const lat = (px - pts[i0].x) * nrm[i0].x + (py - pts[i0].y) * nrm[i0].y, al = Math.abs(lat);
+          if (al < half - 1.8 || al > half + hb * 2 + 2.5) continue;
+          const bit = lat >= 0 ? 1 : 2, aussen = Math.max(1.8, al + hb - half);
+          for (let d = -1; d <= 1; d++) {
+            const ii = (i0 + d + n) % n;
+            s[ii] |= bit;
+            if (aussen > w[ii]) w[ii] = aussen;
+          }
+        }
+      }
+    }
+    return { s, w };
+  }
   function vfFahrTeilschritt(sdt, kmh, st, hand, reifenModus) {
     // v1.1.11 GEMELDET: "Virtuelles Fahren ruckelt und ist sehr traege." Bisher lenkte das Auto mit
     // physEngine.state.dampedSteering: das rechnet die Physik nur alle 45 ms (Treppenstufen in der
     // Gierrate = Ruckeln), mit der Servodaempfung und der Lenkbegrenzung bei Tempo des ECHTEN Autos
     // (= traege). Jetzt direkt der Stick (steerX), voller Einschlag in 0,12 s, bei hohem Tempo etwas
     // weniger Einschlag wie ein Spiel-Lenkfilter; den Rest erledigt das Reifenmodell.
-    const vVollL = Math.abs(kmh) * REAL_SCALE / 3.6;
+    // v1.8.214: auf echten Strecken (massstab > 0, Hockenheim & Zolder) laeuft die Querdynamik in GT3 / LibreCorsa / Gran / ACC
+    // exakt 1:1 mit dem echten Tempo in m/s (vfAnzeigeKmh / 3,6 = vE / massstab).
+    const mEcht = (VF.frei && VF.frei.massstab > 0 && hand !== 'schnell') ? VF.frei.massstab : 0;
+    const vSkala = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / (3.6 * mEcht)) : (REAL_SCALE / 3.6);
+    const vVollL = Math.abs(kmh) * vSkala;
+    const vRefL = hand === 'schnell' ? 42 : 55;
     // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
-    const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / 55) * (vVollL / 55)));   // v1.7.32: Totzone + Kurve
+    const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / vRefL) * (vVollL / vRefL)));   // v1.7.32: Totzone + Kurve
     // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
     const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
-    if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * REAL_SCALE / 3.6));
+    if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * vSkala));
     else {
       const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.045 : 0.09);
       VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
@@ -6588,12 +6755,13 @@
       VF.dyn = { vy: 0, r: 0 };
       VF.ax = 0; VF.ay = 0;
     } else {
-      const vVoll = kmh * REAL_SCALE / 3.6;                                  // m/s eines GT3
+      const vVoll = kmh * vSkala;                                             // m/s eines GT3
       // Laengs: die Laengs-G der App (-1 = Vollbremsung) auf GT3-Werte (1,5 g), nicht die Ableitung
       // des Modellauto-Tempos - das beschleunigt umgerechnet weit ueber jedes echte Auto.
       const ax = (st.gLong || 0) * 15;
       if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
       let mu = (physEngine.config.gripScale || 1) * (VF.abseits ? vfAbseitsGriff() : 1);
+      if (VF.echtKerbTiefe > 0) mu *= 1 - 0.07 * VF.echtKerbTiefe;   // v1.8.214: lackierter FIA-Betonkerb hat minimal weniger Seitenbiss als warmer Asphalt
       if (reifenModus) {
         // Reifentemperatur (v1.2.62, Korrektur v1.3.5): kalt = weniger Griff, warm = optimal,
         // ueberhitzt = weniger. Bis 1.3.4 heizte sie mit bis zu 0,25/s und kuehlte nur mit
@@ -6609,7 +6777,8 @@
       if (hand === 'librecorsa') VF.dyn.kerbSeite = VF.lcKerbSeite || 0;
       vfDynamik(VF.dyn, vVoll, ax, Math.max(0, st.longUse || 0), lenk, sdt, mu, VF.P, luftV);
       // v1.8.13 LibreCorsa: Rutschen kostet Tempo (Reifenreibung entlang der Fahrtrichtung ueber 1,5 m/s^2).
-      if (hand === 'librecorsa' && VF.dyn.scrub > 1.5) st.speedKmh = Math.max(0, st.speedKmh - (VF.dyn.scrub - 1.5) * 0.6 * sdt * 3.6 / REAL_SCALE);
+      const scrubSkala = mEcht > 0 ? TACHO_SCALE : REAL_SCALE;
+      if (hand === 'librecorsa' && VF.dyn.scrub > 1.5) st.speedKmh = Math.max(0, st.speedKmh - (VF.dyn.scrub - 1.5) * 0.6 * sdt * 3.6 / scrubSkala);
       VF.ax = ax; VF.ay = vVoll * VF.dyn.r;
       // Nickbewegung: beim Bremsen senkt sich die Nase, beim Beschleunigen hebt sie sich (dezent).
       VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
@@ -6629,7 +6798,13 @@
     if (VF.modell) {
       if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
       // Zufallsstoesse neben der Bahn: je Teilschritt einer; mit sqrt(Bild/Teilschritt) so stark wie vorher einer je Bild.
-      const stoss = VF.abseits && Math.abs(kmh) > 0.05 ? (Math.random() - 0.5) * VF.modell.d.masse * 9 * Math.sqrt(Math.max(1, (VF.dtBild || sdt) / sdt)) : 0;
+      let stoss = VF.abseits && Math.abs(kmh) > 0.05 ? (Math.random() - 0.5) * VF.modell.d.masse * 9 * Math.sqrt(Math.max(1, (VF.dtBild || sdt) / sdt)) : 0;
+      if (VF.echtKerbTiefe > 0 && Math.abs(kmh) > 0.05) {
+        // v1.8.214: Saegezahn-Vibration auf echten FIA-Betonkerbs (Takt ~0,55 m Rippenabstand, spuerbar im Cockpit & Verfolger).
+        const vEk = Math.abs(kmh) / 3.6 * 100 * TRACK_UNITS_PER_CM;
+        VF.kerbPhase = ((VF.kerbPhase || 0) + vEk / 1.02 * Math.PI * 2 * sdt) % (Math.PI * 2);
+        stoss += Math.sin(VF.kerbPhase) * VF.modell.d.masse * 5.2 * VF.echtKerbTiefe;
+      }
       vfFederung(VF.feder, VF.ax || 0, VF.ay || 0, sdt, VF.modell.d, stoss);
     }
   }
@@ -7940,6 +8115,18 @@
       if (gas && v > 0.04) VF.rueckHalt = false;
       VF.rueckGas = gas;
     } else { VF.rueckLief = false; VF.rueckHalt = false; VF.rueckGas = false; }
+    // v1.8.214: echte GT3-Laengsdynamik auf 1:1-Rennstrecken (Hockenheim, Zolder): gleicht den 30-%-Tankballast des
+    // Modellautos im oberen Gangbereich aus (Parabolika 6. Gang ~264 km/h) und liefert echte GT3-Slick/Abtrieb-Verzoegerung (~1,7 g am 150-m-Schild).
+    if (VF.frei && VF.frei.massstab > 0 && st.driveMode === 'forward' && st.speedKmh > 0.02 && !vfIstDrift()) {
+      const tyM = p1 ? (typeof throttleY === 'number' ? throttleY : 0) : 0;
+      const topM = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
+      const vf = Math.min(1, st.speedKmh / topM);
+      if (tyM > 0.05 && !st.isShifting) {
+        st.speedKmh += tyM * (0.095 + 0.085 * vf) * Math.max(0, 1 - Math.pow(vf / 0.985, 8)) * dt;
+      } else if (tyM < -0.05) {
+        st.speedKmh = Math.max(0, st.speedKmh + tyM * (0.26 + 0.22 * vf * vf) * dt);
+      }
+    }
     // v1.8.70: Pacejka-Deckel (vfTempoDeckeln). Der Zuwachs seit dem letzten Bild (Physiktakt, Steigung) wird gedeckelt.
     if (physEngine && physEngine.state === st) vfTempoDeckeln(physEngine, st.vfDeckelVor);
     st.vfDeckelVor = st.speedKmh;
@@ -7984,14 +8171,16 @@
     // der Eingabe-Einschlag (das Auto dreht sich nicht, aber die Raeder koennen eingeschlagen
     // sein), und der Einschlag ist auf die Lenkbegrenzung gedeckelt (mehr kann das Rad nicht).
     const Pw = VF.P || VF_GT3;
-    const lenkGradW = Pw.lenkGrad * Math.PI / 180;
+    const lgSicht = (hand === 'schnell' ? Math.min(VF_PACEJKA_LENK_MAX, Pw.lenkGradAnz || Pw.lenkGrad) : Pw.lenkGrad);
+    const lenkGradW = lgSicht * Math.PI / 180;
     if (kmh <= 0) {
       VF.lenkWinkel = Math.max(-1, Math.min(1, lenk)) * lenkGradW;
     } else {
-      const vVoll = kmh * REAL_SCALE / 3.6;
+      const mEchtW = (VF.frei && VF.frei.massstab > 0 && hand !== 'schnell') ? VF.frei.massstab : 0;
+      const vRad = hand === 'schnell' ? (kmh * 50 / 3.6) : (mEchtW > 0 ? kmh * 100 * TRACK_UNITS_PER_CM / (3.6 * mEchtW) : kmh * REAL_SCALE / 3.6);
       const L = Pw.a + Pw.b;
       VF.lenkWinkel = Math.max(-lenkGradW, Math.min(lenkGradW,
-        Math.atan2(L * ((VF.dyn && VF.dyn.r) || 0), Math.max(0.1, vVoll))));
+        Math.atan2(L * ((VF.dyn && VF.dyn.r) || 0), Math.max(0.1, vRad))));
       // v1.5.158 (Review): rutscht das Heck (Schraeglauf hinten ueber dem Scheitel), zeigen die Raeder den echten
       // Lenkeinschlag - sonst waere das Gegenlenken im Drift unsichtbar (die Gierrate zeigt in die Drehung).
       const spHw = Math.tan(Math.PI / (2 * (Pw.C || 1.5))) / (Pw.BH || 10);
@@ -8034,7 +8223,8 @@
         vfDriftExtern(Math.exp(-2.5 * dt), 0, 0);
       }
     }
-    if (Hb.p) st.speedKmh -= 9.81 * Math.sin(Hb.p) * 3.6 * dt / REAL_SCALE;
+    const hangSkala = (VF.frei && VF.frei.massstab > 0 && hand !== 'schnell') ? TACHO_SCALE : REAL_SCALE;
+    if (Hb.p) st.speedKmh -= 9.81 * Math.sin(Hb.p) * 3.6 * dt / hangSkala;
     if (Hb.p && VF.dp) VF.dp.vx = Math.max(0, VF.dp.vx - 9.81 * Math.sin(Hb.p) * dt);
     // v1.8.70: Querneigung (Hb.r > 0 = rechte Autoseite hoeher): die Hangabtriebskraft schiebt quer zur tieferen Seite
     // (vy rechts +), die Reifen halten dagegen. Gleich fuer das Einspur- und das Driftmodell.
@@ -8048,17 +8238,22 @@
     if (p1) vfBoxDurchfahrt(o, bucht);   // v1.7.24: Box nur fuer Spieler 1
     // ManyLaps-Ausgabe: auf der Innenseite einer Kurve liegt kein Randstein - dort beginnt "neben der Bahn" an der Kante.
     if (VF.ohneKerbPts !== VF.pts) { VF.ohneKerb = vfOhneKerbBauen(VF.pts, VF.nrm); VF.ohneKerbPts = VF.pts; }
-    const ohneKerb = !!(VF.ohneKerb && VF.ohneKerb[o.idx] && Math.sign(o.quer) === VF.ohneKerb[o.idx]);
-    const ab = Math.abs(o.quer) > (ohneKerb ? vfHalbW() : vfHalbW() * 1.19) + bucht + VF_AUTO.B * 0.3;
+    // v1.8.214: echte Strecken mit eigenen FIA-Kerbs (Hockenheim, Zolder): Randstein nur dort, wo markierungen.streifen liegt.
+    if (VF.echtKerbPts !== VF.pts || VF.echtKerbFrei !== VF.frei) { VF.echtKerb = vfEchtKerbBauen(VF.pts, VF.nrm, VF.frei); VF.echtKerbPts = VF.pts; VF.echtKerbFrei = VF.frei; }
+    const ek = VF.echtKerb, ekBit = o.quer >= 0 ? 1 : 2, hatEk = !!(ek && (ek.s[o.idx] & ekBit)), ekW = hatEk ? (ek.w[o.idx] || 2.3) : 0;
+    const ohneKerb = ek ? !hatEk : !!(VF.ohneKerb && VF.ohneKerb[o.idx] && Math.sign(o.quer) === VF.ohneKerb[o.idx]);
+    const abGrenze = ek ? (vfHalbW() + bucht + (hatEk ? ekW : 0.35) + VF_AUTO.B * 0.35) : ((ohneKerb ? vfHalbW() : vfHalbW() * 1.19) + bucht + VF_AUTO.B * 0.3);
+    const ab = Math.abs(o.quer) > abGrenze;
     if (ab && !VF.abseits) VF.abseitsSeit = rennZeitJetzt();
     VF.abseits = ab;
     // Randstein (v1.2.62): der erhabene Stein links/rechts der Fahrbahn. Faehrt das Auto mit dem
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
-    const kerbRand = vfHalbW() * 2 * 0.095;
+    const kerbRand = ek ? (ekW + VF_AUTO.B * 0.25) : (vfHalbW() * 2 * 0.095);
     const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
-    const kerbStoss = !vfRandFlach() && kerb;   // v1.8.203: physische 3D-Stufe nur bei erhabenen Randstreifen, Sound bleibt auch flach aktiv
+    const kerbStoss = (ek ? true : !vfRandFlach()) && kerb;   // v1.8.203 / v1.8.214: echte FIA-Betonkerbs rattern immer physisch, Carrera-Hybrid-Randstreifen nur bei 3D-Stufe
     VF.kerbJetzt = kerbStoss;
+    VF.echtKerbTiefe = (ek && kerb && p1) ? Math.max(0.15, Math.min(1, (q - (vfHalbW() + bucht - VF_AUTO.B * 0.5)) / (VF_AUTO.B * 0.75))) : 0;
     // v1.8.13: Randsteinseite relativ zum Auto (+1 rechts) fuer den Rad-Stoss des LibreCorsa-Zweispurmodells.
     if (kerbStoss && VF.nrm[o.idx]) { const rh = VF.h * Math.PI / 180; VF.lcKerbSeite = Math.sign(o.quer) * Math.sign(VF.nrm[o.idx].x * Math.cos(rh) + VF.nrm[o.idx].y * Math.sin(rh)); } else VF.lcKerbSeite = 0;
     if (kerb && Math.abs(kmh) > 0.05) {
@@ -11867,6 +12062,15 @@
       z.dataset.feld = 'sprit';
       rechts.appendChild(z);
     }
+    // v1.8.214 BESTELLT: "In der virtuellen Garage neben Fuel Consumption auch Tyre wear einstellen lassen - die sind sonst nach einer Runde schon runter."
+    {
+      const w = (d) => { const sI = Math.max(0, VF_REIFEN_STUFEN.findIndex((x) => x.id === vfReifenStufe().id)); try { localStorage.setItem(VF_REIFEN_STORE, VF_REIFEN_STUFEN[(sI + d + VF_REIFEN_STUFEN.length) % VF_REIFEN_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const z = garWertZeile(t('Reifenverschleiß'), vfReifenStufe().f === 0 ? t('Aus') : vfReifenStufe().name, () => w(-1), () => w(1));
+      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie schnell sich die Reifen in der virtuellen Fahrt abnutzen (Aus, 0,5x, 1x, 2x). Auf langen Strecken wie Zolder oder Hockenheim wird der Verschleiß automatisch an die Rundenlänge angepasst, so dass ein Reifensatz bei 1x für mehrere Runden hält. Gilt auch für die NPCs. Das echte Fahren bleibt unverändert.') + '</small>');
+      z.dataset.feld = 'reifen-verschleiss';
+      rechts.appendChild(z);
+    }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
     {
       const sel = $('race-wx-start');
@@ -12222,6 +12426,7 @@
     vfFreigabeTimer = setTimeout(vfSpeicherFreigeben, VF_FREIGABE_MS);
     vfSpiegelRahmen(null);
     VF.hubWrack = null; VF.deko = null; VF.autoMauer = null; VF.autoMauerGitter = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.schicht = null; VF.gl = null; VF.flaeche = null; VF.baeume = null; VF.weh = null; VF.kbaum = null; VF.kbaumGpu = null; VF.umw = null; VF.boxStriche = null; VF.boxBucht = null; VF.fahrer = null; VF.fahrerZoom = null; VF.tv = null; VF.ui = null; VF.wetterKnopf = null; VF.stick = null; VF.tasten = {};
+    VF.echtKerb = null; VF.echtKerbPts = null; VF.echtKerbFrei = null; VF.echtKerbTiefe = 0;
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
