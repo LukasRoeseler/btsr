@@ -108,11 +108,115 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
   }
-  function vfPuffer(gl, daten) {
+  // v1.8.220 (Leistung, alle Grafikmodi): Gribb-Hartmann-Sichtkegel (6 Ebenen aus pv) und raeumliche Puffer-Teilung
+  // (ein einziger statischer VBO, Dreiecke in 4x4 oder 6x6 Kacheln sortiert) fuer Gelaende, Auslaufzonen, Grasbueschel,
+  // Baeume und Streckenmauern - spart auf grossen Strecken (Hockenheim, Zolder) ~70-85 % der Szenendreiecke je Bild.
+  function vfFrustumEbenen(m, aus) {
+    const e = aus || new Float32Array(24);
+    e[0] = m[3] + m[0]; e[1] = m[7] + m[4]; e[2] = m[11] + m[8]; e[3] = m[15] + m[12];
+    e[4] = m[3] - m[0]; e[5] = m[7] - m[4]; e[6] = m[11] - m[8]; e[7] = m[15] - m[12];
+    e[8] = m[3] + m[1]; e[9] = m[7] + m[5]; e[10] = m[11] + m[9]; e[11] = m[15] + m[13];
+    e[12] = m[3] - m[1]; e[13] = m[7] - m[5]; e[14] = m[11] - m[9]; e[15] = m[15] - m[13];
+    e[16] = m[3] + m[2]; e[17] = m[7] + m[6]; e[18] = m[11] + m[10]; e[19] = m[15] + m[14];
+    e[20] = m[3] - m[2]; e[21] = m[7] - m[6]; e[22] = m[11] - m[10]; e[23] = m[15] - m[14];
+    return e;
+  }
+  function vfBoxImFrustum(eb, b) {
+    for (let i = 0; i < 24; i += 4) {
+      const nx = eb[i], ny = eb[i + 1], nz = eb[i + 2];
+      const px = nx >= 0 ? b[3] : b[0], py = ny >= 0 ? b[4] : b[1], pz = nz >= 0 ? b[5] : b[2];
+      if (nx * px + ny * py + nz * pz + eb[i + 3] < 0) return false;
+    }
+    return true;
+  }
+  function vfBoxDist2XZ(b, x, z) {
+    const dx = x < b[0] ? b[0] - x : x > b[3] ? x - b[3] : 0;
+    const dz = z < b[2] ? b[2] - z : z > b[5] ? z - b[5] : 0;
+    return dx * dx + dz * dz;
+  }
+  function vfPufferTeilen(gl, daten, stride) {
+    const n = (daten.length / stride) | 0;
+    if (n < 36000 || (n % 3) !== 0) {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, daten instanceof Float32Array ? daten : new Float32Array(daten), gl.STATIC_DRAW);
+      return { b, n, teile: null };
+    }
+    const nTri = (n / 3) | 0, ts = stride * 3;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let t = 0; t < nTri; t++) {
+      const o = t * ts, cx = (daten[o] + daten[o + stride] + daten[o + stride * 2]) * 0.333333;
+      const cz = (daten[o + 2] + daten[o + stride + 2] + daten[o + stride * 2 + 2]) * 0.333333;
+      if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+      if (cz < minZ) minZ = cz; if (cz > maxZ) maxZ = cz;
+    }
+    const G = nTri >= 35000 ? 6 : 4, G2 = G * G;
+    const sx = G / Math.max(1e-3, maxX - minX), sz = G / Math.max(1e-3, maxZ - minZ);
+    // Reihenfolge entlang einer 2x2-Blockkurve, damit Nachbarkacheln im Sichtkegel im Puffer nebeneinanderliegen (weniger Drawcalls).
+    const ord = [];
+    for (let bj = 0; bj < G; bj += 2) for (let bi = 0; bi < G; bi += 2) {
+      for (let dj = 0; dj < 2 && bj + dj < G; dj++) for (let di = 0; di < 2 && bi + di < G; di++) ord.push((bj + dj) * G + (bi + di));
+    }
+    const rang = new Uint8Array(G2);
+    for (let i = 0; i < G2; i++) rang[ord[i]] = i;
+    const zelle = new Uint8Array(nTri), zahl = new Int32Array(G2);
+    for (let t = 0; t < nTri; t++) {
+      const o = t * ts;
+      const cx = (daten[o] + daten[o + stride] + daten[o + stride * 2]) * 0.333333;
+      const cz = (daten[o + 2] + daten[o + stride + 2] + daten[o + stride * 2 + 2]) * 0.333333;
+      const gx = Math.max(0, Math.min(G - 1, ((cx - minX) * sx) | 0));
+      const gz = Math.max(0, Math.min(G - 1, ((cz - minZ) * sz) | 0));
+      const c = rang[gz * G + gx];
+      zelle[t] = c; zahl[c]++;
+    }
+    const start = new Int32Array(G2), schreib = new Int32Array(G2), boxen = new Float32Array(G2 * 6);
+    for (let c = 0; c < G2; c++) {
+      if (c > 0) start[c] = start[c - 1] + zahl[c - 1];
+      schreib[c] = start[c];
+      const bo = c * 6;
+      boxen[bo] = boxen[bo + 1] = boxen[bo + 2] = Infinity;
+      boxen[bo + 3] = boxen[bo + 4] = boxen[bo + 5] = -Infinity;
+    }
+    const aus = new Float32Array(n * stride);
+    for (let t = 0; t < nTri; t++) {
+      const c = zelle[t], dst = schreib[c] * ts, src = t * ts, bo = c * 6;
+      schreib[c]++;
+      for (let k = 0; k < ts; k++) aus[dst + k] = daten[src + k];
+      for (let v = 0; v < 3; v++) {
+        const vo = src + v * stride, vx = daten[vo], vy = daten[vo + 1], vz = daten[vo + 2];
+        if (vx < boxen[bo]) boxen[bo] = vx; if (vx > boxen[bo + 3]) boxen[bo + 3] = vx;
+        if (vy < boxen[bo + 1]) boxen[bo + 1] = vy; if (vy > boxen[bo + 4]) boxen[bo + 4] = vy;
+        if (vz < boxen[bo + 2]) boxen[bo + 2] = vz; if (vz > boxen[bo + 5]) boxen[bo + 5] = vz;
+      }
+    }
+    const teile = [];
+    for (let c = 0; c < G2; c++) {
+      if (!zahl[c]) continue;
+      const bo = c * 6;
+      teile.push({ off: start[c] * 3, n: zahl[c] * 3, b: [boxen[bo], boxen[bo + 1], boxen[bo + 2], boxen[bo + 3], boxen[bo + 4], boxen[bo + 5]] });
+    }
     const b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(daten), gl.STATIC_DRAW);
-    return { b, n: daten.length / 6 };
+    gl.bufferData(gl.ARRAY_BUFFER, aus, gl.STATIC_DRAW);
+    return { b, n, teile: teile.length > 1 ? teile : null };
+  }
+  function vfZeichneTeile(gl, pu, eb, maxD2, auge) {
+    if (!pu.teile || !eb) { gl.drawArrays(gl.TRIANGLES, 0, pu.n); return; }
+    const ax = auge ? auge[0] : 0, az = auge ? auge[2] : 0, mitD = maxD2 > 0 && !!auge;
+    let rOff = -1, rN = 0;
+    for (let i = 0; i < pu.teile.length; i++) {
+      const T = pu.teile[i];
+      if ((mitD && vfBoxDist2XZ(T.b, ax, az) > maxD2) || !vfBoxImFrustum(eb, T.b)) continue;
+      if (rN > 0 && rOff + rN === T.off) rN += T.n;
+      else {
+        if (rN > 0) gl.drawArrays(gl.TRIANGLES, rOff, rN);
+        rOff = T.off; rN = T.n;
+      }
+    }
+    if (rN > 0) gl.drawArrays(gl.TRIANGLES, rOff, rN);
+  }
+  function vfPuffer(gl, daten) {
+    return vfPufferTeilen(gl, daten, 6);
   }
   // Himmel: ein Vollbild-Quad in NDC. Der Farbverlauf wird im WELTRAUM gerechnet und bleibt beim
   // Umsehen am Horizont (v1.3.124). Die (ungenormte) Blickrichtung ist im Bild linear - sie wird je
@@ -465,9 +569,7 @@
         VF.baumOrte = B.orte;
         if (vfBaumDatei(stil)) VF.kbaumSzene = vfKbaumOrte(B.orte);
         else {
-          const b = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW);
-          VF.baeume = { b, n: B.daten.length / 6 };
+          VF.baeume = B.daten.length ? vfPuffer(gl, B.daten) : null;
           if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
         }
       } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
@@ -1139,7 +1241,7 @@
         + ' return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }' : '')
         + 'uniform sampler2D tx; uniform vec3 nebel; uniform sampler2D sch; uniform float schatt; uniform float glanz;'
         + 'uniform float belichtung; uniform float bump; uniform HP float bias; uniform HP float biasPixel; uniform vec3 sonne; uniform float studio;'
-        + (ULT ? '' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality (x dunkel, y glatt, z mittlerer Glanz, w Spiegelung)
+        + (ULT ? 'uniform float fotoGlanzA;' : 'uniform vec4 qb;')   // v1.8.105: Fahrbahn in Quality; v1.8.220: direkte SSR-Maske in Ultra
         + 'vec3 filmic(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }'
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
         + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
@@ -1184,12 +1286,12 @@
         // schon gar nicht im Ultra-Modus". Weiche Scheibe statt 3x3-Gitter (vfSchattenWeich): gleich viele Abtastungen.
         + '   float s = ' + vfSchattenWeich('biasPixel', 2.4) + ';'
         + '   c *= mix(1.0, 0.42, s); }'
-        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), 1.0); }'));
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), ' + (ULT ? 'fotoGlanzA > 0.0 ? 1.0 - clamp(fotoGlanzA * t.a, 0.0, 1.0) : 1.0' : '1.0') + '); }'));
     }
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb', 'studio', 'boxAn',
+    ['m', 'auge', 'glanz', 'tx', 'nebel', 'dunst', 'sonne', 'sch', 'schM', 'schatt', 'belichtung', 'bump', 'bias', 'biasPixel', 'lm', 'lmAn', 'lmB', 'nass', 'wzeit', 'qb', 'studio', 'boxAn', 'fotoGlanzA',
       'nmTx', 'nmAn', 'umwU', 'umwUAn', 'boxMin', 'boxMax', 'umwOrt', 'ueberK', 'abnutz', 'falten', 'staubTx', 'staubBox', 'staubZeit', 'staub', 'dunkel'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     return { p, u, qual: !!qual, ultra: ULT, ap: gl.getAttribLocation(p, 'p'), auv: gl.getAttribLocation(p, 'uv'), ac: gl.getAttribLocation(p, 'c') };
   }
@@ -2479,12 +2581,11 @@
     ['m', 'zeit', 'wind', 'aug', 'nebel', 'dunst', 'sonne'].forEach((x) => { u[x] = gl.getUniformLocation(p, x); });
     return { p, u, ap: gl.getAttribLocation(p, 'p'), ac: gl.getAttribLocation(p, 'c'), ak: gl.getAttribLocation(p, 'k'), pv: new Float32Array(16) };
   }
-  // 6 Zahlen je Ecke (Baeume) plus Gewicht -> 7 Zahlen je Ecke, ein Puffer.
+  // 6 Zahlen je Ecke (Baeume) plus Gewicht -> 7 Zahlen je Ecke, ein raeumlich geteilter Puffer.
   function vfWehPuffer(gl, daten6, gewicht) {
     const n = daten6.length / 6, a = new Float32Array(n * 7);
     for (let i = 0; i < n; i++) { for (let j = 0; j < 6; j++) a[i * 7 + j] = daten6[i * 6 + j]; a[i * 7 + 6] = gewicht[i] || 0; }
-    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
-    return { b, n };
+    return vfPufferTeilen(gl, a, 7);
   }
   function vfWehenMalen(gl, pv) {
     const W = VF.weh, P = W.prog, u = P.u;
@@ -2496,13 +2597,14 @@
     // Im Regen weht es staerker.
     gl.uniform1f(u.wind, 0);   // v1.7.81: Modellanlage im Zimmer - Grasbueschel und Baeume stehen still
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.ak);
+    const eb = vfFrustumEbenen(pv), auge = VF.augeJetzt;
     for (const pu of [W.baeume, W.gras]) {
-      if (!pu || !pu.n) continue;
+      if (!pu || !pu.n || (VF.umwPass && pu === W.gras)) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 28, 0);
       gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 28, 12);
       gl.vertexAttribPointer(P.ak, 1, gl.FLOAT, false, 28, 24);
-      gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      vfZeichneTeile(gl, pu, eb, pu === W.gras ? 280 * 280 : 0, auge);
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.ak);
     gl.useProgram(VF.prog);
@@ -2542,6 +2644,32 @@
       img.onerror = () => fehl(new Error(src)); img.src = src;
     });
   }
+  // v1.8.220 (Leistung): lokale AABB je Modellteil + Varianten-Huelle fuer Frustum-Culling der Instanzbaeume und Szenerie.
+  function vfKmodellAufbereiten(id, teileRoh, nVar, ecken, idx) {
+    const teilBox = (e0, i0, nI) => {
+      let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+      for (let k = 0; k < nI; k++) {
+        const vo = (e0 + idx[i0 + k]) * 8, vx = ecken[vo], vy = ecken[vo + 1], vz = ecken[vo + 2];
+        if (vx < x0) x0 = vx; if (vx > x1) x1 = vx;
+        if (vy < y0) y0 = vy; if (vy > y1) y1 = vy;
+        if (vz < z0) z0 = vz; if (vz > z1) z1 = vz;
+      }
+      return nI > 0 ? [x0, y0, z0, x1, y1, z1] : null;
+    };
+    const teile = teileRoh.map((T) => Object.assign({}, T, { box: teilBox(T.ecke0 || 0, T.index0 || 0, T.indizes || 0) }));
+    const varBox = Array.from({ length: nVar }, () => null);
+    for (const T of teile) {
+      const b = T.box, v = T.variante | 0;
+      if (!b || v < 0 || v >= nVar) continue;
+      const vb = varBox[v];
+      if (!vb) varBox[v] = b.slice();
+      else {
+        if (b[0] < vb[0]) vb[0] = b[0]; if (b[1] < vb[1]) vb[1] = b[1]; if (b[2] < vb[2]) vb[2] = b[2];
+        if (b[3] > vb[3]) vb[3] = b[3]; if (b[4] > vb[4]) vb[4] = b[4]; if (b[5] > vb[5]) vb[5] = b[5];
+      }
+    }
+    return { teile, varBox };
+  }
   // Daten eines Modells (ohne Kennung: die Low-Poly-Baeume): { meta, teile, nVar, ecken, idx, tex (erste), texs, wdh }.
   function vfKbaumDaten(id) {
     id = id || 'lowpoly';
@@ -2557,10 +2685,13 @@
         fetch(K.pfad + K.basis + '.bin').then((r) => { if (!r.ok) throw new Error(K.basis + '.bin ' + r.status); return r.arrayBuffer(); }),
       ]).then(([meta, bin]) => {
         const texturen = meta.texturen || [{ datei: K.basis + '.png', wdh: false }];
-        const teile = meta.teile.map((T, i) => Object.assign({ variante: i, tex: 0 }, T));   // Format 1: jeder Baum eine Variante
+        const teileRoh = meta.teile.map((T, i) => Object.assign({ variante: i, tex: 0 }, T));   // Format 1: jeder Baum eine Variante
+        const nVar = meta.varianten || teileRoh.length;
+        const ecken = new Float32Array(bin, 0, meta.ecken * 8), idx = new Uint16Array(bin, meta.ecken * 32, meta.indizes);
+        const auf = vfKmodellAufbereiten(id, teileRoh, nVar, ecken, idx);
         return Promise.all(texturen.map((x) => vfBildPixel(K.pfad + x.datei))).then((texs) => ({
-          id, meta, teile, nVar: meta.varianten || teile.length,
-          ecken: new Float32Array(bin, 0, meta.ecken * 8), idx: new Uint16Array(bin, meta.ecken * 32, meta.indizes),
+          id, meta, teile: auf.teile, varBox: auf.varBox, nVar,
+          ecken, idx,
           tex: texs[0], texs, wdh: texturen.map((x) => !!x.wdh) }));
       });
       vfKmodellP[id].catch(() => { delete vfKmodellP[id]; });
@@ -2617,7 +2748,10 @@
     const hB = (x, z, id) => (VF.gel && !(VF_KMODELLE[id] && VF_KMODELLE[id].basis === 'szene')) ? vfGelG(x, z) : 0;
     (VF.kbaumSzene || []).forEach((o, i) => dazu(stil, [o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2], i, hB(o[0], o[1], stil)]));
     (VF.kbaumDeko || []).forEach((o) => dazu(o[5] || stil, [o[0], o[1], o[2] * Math.PI / 180, o[3], o[4] || 0, hB(o[0], o[1], o[5] || stil)]));
-    const weg = () => { if (VF.kbaum) VF.kbaum.liste.forEach((L) => L.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); })); VF.kbaum = null; };
+    const weg = () => {
+      if (VF.kbaum) VF.kbaum.liste.forEach((L) => L.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); if (I.sichtB) gl.deleteBuffer(I.sichtB); }));
+      VF.kbaum = null;
+    };
     const ids = Object.keys(quellen);
     if (!ids.length) { weg(); return Promise.resolve(null); }
     const stufe = (() => { try { return vfGrafikQual() ? 'q' : 'p'; } catch (e) { return 'q'; } })();
@@ -2646,9 +2780,9 @@
           const f = new Float32Array(arr);
           if (!f.length) return { b: null, a: f, n: 0 };
           const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
-          return { b: bb, a: f, n: f.length / 5 };
+          return { b: bb, a: f, n: f.length / 5, sichtA: null, sichtB: null };
         });
-        liste.push(Object.assign({ id, teile: D.teile.filter((T) => !T.stufe || T.stufe === stufe), inst, wind: VF_KMODELLE[id].wind || 0, schatten: !!VF_KMODELLE[id].schatten }, G.m[id]));
+        liste.push(Object.assign({ id, teile: D.teile.filter((T) => !T.stufe || T.stufe === stufe), varBox: D.varBox || null, inst, wind: VF_KMODELLE[id].wind || 0, schatten: !!VF_KMODELLE[id].schatten }, G.m[id]));
       });
       VF.kbaum = liste.length ? { prog: G.prog, ext: G.ext, liste } : null;
       return VF.kbaum;
@@ -2667,27 +2801,85 @@
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.an); gl.enableVertexAttribArray(P.auv);
-    const sonne = vfSonne();
+    const sonne = vfSonne(), eb = vfFrustumEbenen(pv);
+    const auge = VF.augeJetzt, fernMax = (VF.umwPass ? 920 : vfFern()) + 25, fern2 = fernMax * fernMax;
     gl.uniform2f(u.schR, sonne[0] / sonne[1], sonne[2] / sonne[1]);
+    const weltBox1 = (bx, A, schPad) => {
+      const ix = A[0], iz = A[1], c = Math.cos(A[2]), s = Math.sin(A[2]), sc = A[3], h0 = A[4];
+      let wx0 = Infinity, wy0 = h0 + bx[1] * sc, wz0 = Infinity, wx1 = -Infinity, wy1 = h0 + bx[4] * sc, wz1 = -Infinity;
+      for (const lx of [bx[0], bx[3]]) for (const lz of [bx[2], bx[5]]) {
+        const wx = (c * lx + s * lz) * sc + ix, wz = (-s * lx + c * lz) * sc + iz;
+        if (wx < wx0) wx0 = wx; if (wx > wx1) wx1 = wx;
+        if (wz < wz0) wz0 = wz; if (wz > wz1) wz1 = wz;
+      }
+      const pad = (schPad ? Math.max(0, bx[4] * sc * 0.5) : 0) + Math.abs(sc) * 0.04;
+      return [wx0 - pad, Math.min(wy0, h0), wz0 - pad, wx1 + pad, wy1, wz1 + pad];
+    };
     K.liste.forEach((L) => {
       gl.uniform1f(u.wind, L.wind);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ibo);
-      const teile = (nurForm) => L.teile.forEach((T) => {
+      // v1.8.220 (Leistung): viele Baum-Instanzen je Bild gegen den Sichtkegel filtern (spart ~75 % der Baum-Dreiecke).
+      for (let v = 0; v < L.inst.length; v++) {
+        const I = L.inst[v];
+        if (!I || !I.n) continue;
+        I._nSicht = I.n; I._buf = I.b;
+        const vb = L.varBox && L.varBox[v];
+        if (ext && P.ai >= 0 && I.n > 8 && vb) {
+          const r = Math.hypot(Math.max(Math.abs(vb[0]), Math.abs(vb[3])), Math.max(Math.abs(vb[2]), Math.abs(vb[5]))) + (L.schatten ? Math.max(0, vb[4] * 0.5) : 0.05);
+          if (!I.sichtA) {
+            I.sichtA = new Float32Array(I.n * 5);
+            I.sichtB = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, I.sichtB);
+            gl.bufferData(gl.ARRAY_BUFFER, I.sichtA.byteLength, gl.DYNAMIC_DRAW);
+          }
+          const A = I.a, S = I.sichtA, tmpB = [0, 0, 0, 0, 0, 0];
+          let ns = 0;
+          for (let k = 0; k < I.n; k++) {
+            const o = k * 5, ix = A[o], iz = A[o + 1], sc = A[o + 3], h0 = A[o + 4], rs = r * sc;
+            if (auge) { const dx = ix - auge[0], dz = iz - auge[2]; if (dx * dx + dz * dz > fern2 + rs * rs) continue; }
+            tmpB[0] = ix - rs; tmpB[1] = h0 + Math.min(0, vb[1] * sc); tmpB[2] = iz - rs;
+            tmpB[3] = ix + rs; tmpB[4] = h0 + vb[4] * sc; tmpB[5] = iz + rs;
+            if (!vfBoxImFrustum(eb, tmpB)) continue;
+            const d = ns * 5;
+            S[d] = ix; S[d + 1] = iz; S[d + 2] = A[o + 2]; S[d + 3] = sc; S[d + 4] = h0;
+            ns++;
+          }
+          I._nSicht = ns;
+          if (ns > 0 && ns < I.n) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, I.sichtB);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.subarray(0, ns * 5));
+            I._buf = I.sichtB;
+          }
+        }
+      }
+      let cTex = null, cEcke = -1;
+      const teile = () => L.teile.forEach((T) => {
         const I = L.inst[T.variante];
-        if (!I || !I.n) return;
-        gl.bindTexture(gl.TEXTURE_2D, L.tx[T.tex] || L.tx[0]);
+        if (!I || !I._nSicht) return;
+        if (I.n === 1 && T.box) {
+          if (!T._wbox || T._wboxX !== I.a[0] || T._wboxZ !== I.a[1] || T._wboxR !== I.a[2]) {
+            T._wbox = weltBox1(T.box, I.a, L.schatten); T._wboxX = I.a[0]; T._wboxZ = I.a[1]; T._wboxR = I.a[2];
+          }
+          if (!vfBoxImFrustum(eb, T._wbox)) return;
+        }
+        const tx = L.tx[T.tex] || L.tx[0];
+        if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
         const o = T.ecke0 * 32;
-        gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
-        gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
+        if (cEcke !== o) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, L.vbo);
+          gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, o); gl.vertexAttribPointer(P.an, 3, gl.FLOAT, false, 32, o + 12); gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, o + 24);
+          cEcke = o;
+        }
         if (ext && P.ai >= 0) {
           gl.uniform1f(u.instAn, 1);
-          gl.bindBuffer(gl.ARRAY_BUFFER, I.b);
+          gl.bindBuffer(gl.ARRAY_BUFFER, I._buf);
           gl.enableVertexAttribArray(P.ai); gl.vertexAttribPointer(P.ai, 4, gl.FLOAT, false, 20, 0);
           ext.vertexAttribDivisorANGLE(P.ai, 1);
           if (P.aih >= 0) { gl.enableVertexAttribArray(P.aih); gl.vertexAttribPointer(P.aih, 1, gl.FLOAT, false, 20, 16); ext.vertexAttribDivisorANGLE(P.aih, 1); }
-          ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I.n);
+          ext.drawElementsInstancedANGLE(gl.TRIANGLES, T.indizes, gl.UNSIGNED_SHORT, T.index0 * 2, I._nSicht);
           ext.vertexAttribDivisorANGLE(P.ai, 0); gl.disableVertexAttribArray(P.ai);
           if (P.aih >= 0) { ext.vertexAttribDivisorANGLE(P.aih, 0); gl.disableVertexAttribArray(P.aih); }
+          cEcke = -1;
         } else {
           gl.uniform1f(u.instAn, 0);
           if (P.ai >= 0) gl.vertexAttrib4f(P.ai, 0, 0, 0, 1);
@@ -2801,10 +2993,7 @@
     return E;
   }
   function vfPufferF(gl, a) {
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
-    return { b, n: a.length / 8 };
+    return vfPufferTeilen(gl, a, 8);
   }
   // Alles fuer die Flaechen einer Fahrt: Programm, drei Texturen, drei Puffer. Einmal beim Start.
   // qual (Quality): eigenes Programm, Boden trilinear 8-fach anisotrop, Fahrbahn/Randstein 4-fach,
@@ -2837,13 +3026,14 @@
       posterPts: pts,   // v1.7.86: zum Umschalten der Poster waehrend der Fahrt
       // v1.7.116 (Ultra, 60m-material.js): Normalen-/Rauheitskarten, Zimmerkasten und Fenster.
       nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !vfHimmelStatt()) ? vfUltraRaum(pts, art) : null,
+      maskeDirekt: !!prog.ultra,
     };
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
   function vfFlaechenMalen(gl, pv, auge) {
     const F = VF.flaeche;
     if (!F) return;
-    const P = F.prog, u = P.u;
+    const P = F.prog, u = P.u, eb = vfFrustumEbenen(pv);
     gl.useProgram(P.p);
     for (let i = 0; i < 16; i++) F.pv[i] = pv[i];
     gl.uniformMatrix4fv(u.m, false, F.pv);
@@ -2884,17 +3074,26 @@
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac);
     if (P.auv >= 0) gl.enableVertexAttribArray(P.auv);
     const nmK = F.nm || {};
+    const fg = typeof VF_FOTO_GLANZ !== 'undefined' ? VF_FOTO_GLANZ : { bahn: 0.74, rand: 0.64, boden: 1.45 };
+    const schreibeMaske = !!(P.ultra && VF.zielFb && !VF.umwPass);
     const zeichne = (pu, tx, glanz, bump, nm, ab, st, dk, qb) => {
       if (!P.einfach) gl.uniform1f(u.glanz, glanz);
       if (P.qual) gl.uniform1f(u.bump, bump);
       if (P.qual && !P.ultra) { if (qb) gl.uniform4f(u.qb, qb[0], qb[1], qb[2], qb[3]); else gl.uniform4f(u.qb, 0, 0, 0, 1); }   // v1.8.105
-      if (P.ultra) vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0, dk || 0);
+      if (P.ultra) {
+        vfUltraFlaecheTeil(gl, F, u, nm, ab || 0, st || 0, dk || 0);
+        if (u.fotoGlanzA) {
+          const fotoG = !schreibeMaske ? 0 : pu === F.strasse ? fg.bahn : pu === F.rand ? fg.rand
+            : (pu === F.boden && F.art.art !== 'rasen') ? (F.art.glanz || 0) * fg.boden : 0;
+          gl.uniform1f(u.fotoGlanzA, fotoG);
+        }
+      }
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 32, 0);
       if (P.auv >= 0) gl.vertexAttribPointer(P.auv, 2, gl.FLOAT, false, 32, 12);
       gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 32, 20);
-      gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      vfZeichneTeile(gl, pu, eb, 0, null);
     };
     // Erst Fahrbahn und Randsteine (schreiben Tiefe), dann der Boden: seine Pixel unter der Bahn fallen
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
@@ -2913,7 +3112,8 @@
       gl.depthMask(!!VF.zielFb || !!VF.gel);   // Fotolook (60l): Tiefe auch fuer den Boden; v1.8.70: echte Strecke (Huegel verdecken)
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(2, 16);
-      zeichne(F.boden, F.txBoden, F.art.glanz, F.art.art === 'rasen' ? 0 : VF_BUMP_BODEN, nmK.boden, F.art.art === 'rasen' ? VF_MATERIAL.rasen.abnutz : VF_MATERIAL.boden.abnutz);   // v1.5: Rasen ohne Relief (Halme waeren helle Striche)
+      const istRasen = F.art.art === 'rasen';
+      zeichne(F.boden, F.txBoden, F.art.glanz, istRasen ? 0 : VF_BUMP_BODEN, istRasen ? null : nmK.boden, istRasen ? 0 : VF_MATERIAL.boden.abnutz);   // v1.5 / v1.8.220: Rasen ohne Relief und ohne Tisch-Staubrauschen
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
       // v1.8.70: Auslaufzonen (Kies, Asphalt, Beton) knapp ueber dem Rasen, nach vorn geschoben.
@@ -6097,18 +6297,24 @@
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
     matrix(aufbau);
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
-    gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
     gl.enableVertexAttribArray(SP.ap);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
-    // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
-    // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
-    // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
-    let eckeAlt = -1;
-    for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
-      if (M.wrackW || M.stellW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || aufbau);   // v1.8.13: Wrackteile und Ruder mit eigener Lage
-      const e0 = t.ecke0 || 0;
-      if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
-      gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+    if (SQ.schattenPuffer && !M.wrackW && !M.stellW) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
+      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, SQ.schattenPuffer.n);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, SQ.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, SQ.ibo);
+      // v1.5.104 (aus PR 3 von gnen54): die Indizes zaehlen je Teil ab dessen erster Ecke (ecke0) - wie im Farb-Durchgang
+      // versetzen. Vorher warfen mehrteilige Modelle (Kaefer, Spider) falsche Schatten.
+      // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
+      let eckeAlt = -1;
+      for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
+        if (M.wrackW || M.stellW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || aufbau);   // v1.8.13: Wrackteile und Ruder mit eigener Lage
+        const e0 = t.ecke0 || 0;
+        if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
+        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+      }
     }
     // v1.5.19 GEMELDET: "entferne die komischen sich drehenden flachen/spitzen Schatten der Raeder im Quality-Modus".
     // Die Raeder gingen DREHEND in die Schattenkarte; bei der steilen Sonne sieht die Karte die Felge fast von der
@@ -6206,15 +6412,94 @@
         const ent = vfBinEntpacken(g, bin);   // v1.8.78: auch das kompakte Format k16
         const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, ent.ecken, gl.STATIC_DRAW);
         const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ent.indizes, gl.STATIC_DRAW);
-        const teile = g.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
+        const teile = g.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t));
         const auf = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
-        M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: auf.filter((t) => !vfIstInnen(t)), radTeile: teile.filter((t) => t.gruppe === 'rad'),
+        const schT = auf.filter((t) => !vfIstInnen(t)), radT = teile.filter((t) => t.gruppe === 'rad');
+        M.lod = { vbo, ibo, aufbauTeile: auf, schattenTeile: schT, radTeile: radT,
+          schattenPuffer: vfSchattenPufferBauen(gl, ent.ecken, ent.indizes, schT),
+          aufbauGruppen: vfTeileGruppieren(gl, ent.indizes, auf, false),
+          radGruppen: vfTeileGruppieren(gl, ent.indizes, radT, true),
           glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas'), dreiecke: g.indizes / 3 };
       });
     }).catch(() => { /* ohne leichte Fassung: voll wie bisher */ });
   }
+  // v1.8.220 (Leistung): Teil-Merkmale einmal beim Laden vorberechnen (keine RegExp je Teil und Bild) + gleiche Teile buendeln.
+  function vfTeilMeta(t) {
+    if (!t || t._meta) return t;
+    const n = String(t.name || '');
+    t._innen = /^INT_|^INTERIOR|^SEAT|^STEER/i.test(n);
+    t._lack = (!t.rolle || t.rolle === 'karosserie' || t.rolle === 'lack')
+      && !/^(EXHAUST|ENGINE|ANTENNA|PLATE|GRILLE|REARGRILLE|WIPER|UNDER)/.test(n);
+    t._klarKat = /SCHWARZ|CARBON|GRID|GRILLE|RADIATOR|MECHANIC|BANNER|UNDER|WIPER|STEER|^INT_|INTERIOR|SEAT/i.test(n) ? 1
+      : /MIRROR|EXALT|EXHAUST|CALIPER|CHROME/i.test(n) ? 2 : t.rolle === 'anbau' ? 3 : 0;
+    t._felge = /RIM|FELGE|WHEEL/i.test(n) ? 0.52 : 0.04;
+    t._glasArt = /EMISSIVE.*REAR|TAILLIGHT/i.test(n) ? 1 : (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT/i.test(n)) ? 2 : 0;
+    t._meta = true;
+    return t;
+  }
+  function vfSchattenPufferBauen(gl, ecken, indizes, teile) {
+    if (!gl || !ecken || !indizes || !teile || !teile.length) return null;
+    let n = 0;
+    for (let i = 0; i < teile.length; i++) n += teile[i].indizes || 0;
+    if (!n) return null;
+    const pos = new Float32Array(n * 3);
+    let w = 0;
+    for (let i = 0; i < teile.length; i++) {
+      const t = teile[i], e0 = t.ecke0 || 0, i0 = t.index0 || 0, ni = t.indizes || 0;
+      for (let k = 0; k < ni; k++) {
+        const vo = (e0 + indizes[i0 + k]) * 8;
+        pos[w++] = ecken[vo]; pos[w++] = ecken[vo + 1]; pos[w++] = ecken[vo + 2];
+      }
+    }
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    return { b, n };
+  }
+  function vfTeileGruppieren(gl, indizes, teile, istRad) {
+    if (!gl || !indizes || !teile || !teile.length) return null;
+    const uint32Ok = !!gl.getExtension('OES_element_index_uint');
+    const map = new Map(), liste = [];
+    for (let i = 0; i < teile.length; i++) {
+      const t = vfTeilMeta(teile[i]);
+      if (!istRad && (t.prop || t.nabe)) { liste.push([t]); continue; }
+      const rKey = istRad ? (t.achse || '') + '|' + t._felge
+        : ((t.rolle === 'scheinwerfer' || t.rolle === 'ruecklicht') ? t.rolle : '') + '|' + (t._innen ? 1 : 0) + '|' + (t._lack ? 1 : 0) + '|' + t._klarKat;
+      const schl = (uint32Ok ? '0' : (t.ecke0 || 0)) + '|' + t.tex + '|' + rKey;
+      let g = map.get(schl);
+      if (!g) { g = []; map.set(schl, g); liste.push(g); }
+      g.push(t);
+    }
+    if (liste.length >= teile.length) return null;
+    let gesamt = 0, maxIdx = 0;
+    for (let i = 0; i < liste.length; i++) {
+      for (let j = 0; j < liste[i].length; j++) {
+        const tj = liste[i][j];
+        gesamt += tj.indizes || 0;
+        if (uint32Ok) maxIdx = Math.max(maxIdx, (tj.ecke0 || 0) + 65535);
+      }
+    }
+    const nutz32 = uint32Ok && maxIdx > 65535;
+    const neuIdx = nutz32 ? new Uint32Array(gesamt) : new Uint16Array(gesamt), gruppen = [];
+    let off = 0;
+    for (let i = 0; i < liste.length; i++) {
+      const g = liste[i], t0 = g[0], start = off;
+      const eBasis = nutz32 ? 0 : (uint32Ok ? 0 : (t0.ecke0 || 0));
+      for (let j = 0; j < g.length; j++) {
+        const tj = g[j], ni = tj.indizes || 0, ePlus = uint32Ok ? (tj.ecke0 || 0) : 0, src0 = tj.index0 || 0;
+        if (!ePlus) neuIdx.set(indizes.subarray(src0, src0 + ni), off);
+        else for (let k = 0; k < ni; k++) neuIdx[off + k] = indizes[src0 + k] + ePlus;
+        off += ni;
+      }
+      gruppen.push(Object.assign({}, t0, { ecke0: eBasis, index0: start, indizes: off - start, _u32: nutz32 }));
+    }
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, neuIdx, gl.STATIC_DRAW);
+    return { teile: gruppen, ibo };
+  }
   // v1.7.32 (Leistung): Teile des Innenraums (Namen INT_..., Lenkrad, Sitze).
-  function vfIstInnen(t) { return /^INT_|^INTERIOR|^SEAT|^STEER/i.test(String(t.name || '')); }
+  function vfIstInnen(t) { if (t && !t._meta) vfTeilMeta(t); return !!(t && t._innen); }
   // v1.7.32: Scheibe nach Name oder Rolle (ohne Rahmen/Dichtung).
   function vfIstScheibe(t) {
     const n = String(t.name || '');
@@ -6290,8 +6575,8 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, daten.indizes, gl.STATIC_DRAW);
       const tex = {};
-      teile.forEach((t) => { if (!tex[t.tex]) tex[t.tex] = vfTextur(gl, 'img/autos/v5r/' + t.tex); });
-      return { vbo, ibo, teile, tex };
+      teile.forEach((t) => { vfTeilMeta(t); if (!tex[t.tex]) tex[t.tex] = vfTextur(gl, 'img/autos/v5r/' + t.tex); });
+      return { vbo, ibo, teile, tex, gruppen: vfTeileGruppieren(gl, daten.indizes, teile, true) };
     });
     return vfRadModell.p;
   }
@@ -6360,7 +6645,7 @@
     // v1.7.32 GEMELDET: "Jaguar hat jetzt ein komisches Artefakt auf dem Dach (lynx)" und "Hintere Scheiben auch glaenzend".
     // Einige Speed-Dreams-Autos fuehren ihre Scheiben als Karosserie (Lynx 220, FMC GT4: WIGLASS..., Kongei: Rolle
     // "scheibe"): sie lagen deckungsgleich auf dem Dach (Z-Kampf, weisse Flecken) und glaenzten nicht. Sie zaehlen jetzt als Glas.
-    const teile = daten.meta.teile.map((t) => (t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t);
+    const teile = daten.meta.teile.map((t) => vfTeilMeta((t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && vfIstScheibe(t)) ? Object.assign({}, t, { rolle: 'glas' }) : t));
     // v1.6.85 (Issue #17): alternate liveries are loaded as separate textures so they can be swapped
     // in for the base paint texture at draw time (see vfModellZeichnen).
     const livree = daten.meta.livree || null;
@@ -6379,13 +6664,19 @@
     if (livree) livree.list.forEach((l) => { if (l.glanz > 0) livreeGlanz[l.id] = l.glanz; });
     // v1.7.13: neutrale helle Grundtextur fuer eine Lackfarbe (sonst faerbt die Farbe eine dunkle Grundlackierung um).
     if (livree && livree.neutral) livreeTex.__neutral = vfTextur(gl, pfad + livree.neutral);
+    const aufbauTeile = teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas');
+    const schattenTeile = aufbauTeile.filter((t) => !vfIstInnen(t));
+    const radTeile = teile.filter((t) => t.gruppe === 'rad');
     return { meta: daten.meta, d: daten.meta.physik, vbo, ibo, tex, schatten, glanz: vfGlanzTextur(gl), quad,
              livree, livreeTex, livreeGlanz,
              ecken: daten.meta.flugzeug ? daten.ecken : null,   // v1.8.13: fuer das Flugzeug-Wrack (vfFlugWrackBauen)
-             aufbauTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas'),
+             aufbauTeile,
              // v1.7.32 (Leistung): der Innenraum (INT_...) wirft keinen sichtbaren Schatten - nicht in die Schattenkarte.
-             schattenTeile: teile.filter((t) => t.gruppe === 'auto' && t.rolle !== 'glas' && t.rolle !== 'scheinwerferglas' && !vfIstInnen(t)),
-             radTeile: teile.filter((t) => t.gruppe === 'rad'),
+             schattenTeile,
+             schattenPuffer: vfSchattenPufferBauen(gl, daten.ecken, daten.indizes, schattenTeile),
+             aufbauGruppen: daten.meta.flugzeug ? null : vfTeileGruppieren(gl, daten.indizes, aufbauTeile, false),
+             radGruppen: vfTeileGruppieren(gl, daten.indizes, radTeile, true),
+             radTeile,
              glasTeile: teile.filter((t) => t.rolle === 'glas' || t.rolle === 'scheinwerferglas') };
   }
   // Naechster Mittellinienpunkt in einem Fenster um den letzten (die Strecke kann sich kreuzen).
@@ -8633,6 +8924,7 @@
     gl.uniformMatrix4fv(L.m, false, L.pv);
     vfTzSetzen(gl, L);
     gl.uniform1f(L.alf, 1.0);
+    const ebSzene = vfFrustumEbenen(pv);
     const zeichne = (pu, welt) => {
       for (let i = 0; i < 16; i++) L.w16[i] = welt[i];
       gl.uniformMatrix4fv(L.w, false, L.w16);
@@ -8640,7 +8932,8 @@
       gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
       gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
       gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+      if (welt === VF_EINS) vfZeichneTeile(gl, pu, ebSzene, 0, null);
+      else gl.drawArrays(gl.TRIANGLES, 0, pu.n);
     };
     if (VF.boxStriche) {
       zeichne(VF.boxStriche, VF_EINS);
@@ -8800,14 +9093,13 @@
     const qPix = VF.grafik && vfWacheStufe() < 2;   // v1.5: die Bildraten-Wache nimmt ab Stufe 2 die Quality-Aufloesung
     const ultraAn = vfUltraAn();
     const dprMax = navigator.maxTouchPoints > 0
-      ? (ultraAn ? 2 : qPix ? 1.35 : 1.25)
-      : (ultraAn ? 2 : (!VF.grafik || qPix) ? 1.5 : 1.25);
+      ? (ultraAn ? 1.5 : qPix ? 1.35 : 1.25)
+      : (ultraAn ? 1.5 : !VF.grafik ? 1.25 : qPix ? 1.5 : 1.25);
     const dpr = Math.min(dprMax, window.devicePixelRatio || 1);
     let w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-    // v1.8.203: am Desktop nie unter 1:1 CSS-Aufloesung skalieren (sonst "krizzelige" Kanten trotz MSAA auf 1080p/1440p);
-    // auf Touch-Geraeten bleibt das sparsame 1,6-MP-Budget erhalten.
-    const maxPx = navigator.maxTouchPoints > 0 ? 1600000 : Math.max(2400000, cv.clientWidth * cv.clientHeight);
-    if (VF.grafik && !ultraAn && w * h > maxPx) {
+    // v1.8.203 / v1.8.220: am Desktop nie unter 1:1 CSS-Aufloesung skalieren; Performance und Quality deckeln HiDPI-Explosionen.
+    const maxPx = navigator.maxTouchPoints > 0 ? 1600000 : Math.max(!VF.grafik ? 2100000 : 2400000, cv.clientWidth * cv.clientHeight);
+    if (!ultraAn && w * h > maxPx) {
       const sk = Math.sqrt(maxPx / (w * h));
       w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk));
     }
@@ -8836,11 +9128,22 @@
     if (vfFotoAn()) {
       const F = vfFotoZiel(gl, w, h);
       if (F) {
+        // v1.8.220: im Fotopuffer haelt blendFunc das Ziel-Alpha fest (blendFuncSeparate mit ZERO/ONE fuer Alpha), damit
+        // vfFlaechenMalen die SSR-Spiegelmaske direkt im ersten Durchgang schreibt und der zweite Geometriepass (vfFotoMaske) entfaellt.
+        if (!gl.__fotoBlend) {
+          const obf = gl.blendFunc.bind(gl), obfs = gl.blendFuncSeparate.bind(gl);
+          gl.__fotoBlend = true;
+          gl.blendFunc = (s, d) => (VF.zielFb && VF.flaeche && VF.flaeche.maskeDirekt) ? obfs(s, d, gl.ZERO, gl.ONE) : obf(s, d);
+        }
         VF.zielFb = F.S.fb; VF.fotoKam = null;
         gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb);
         gl.viewport(0, 0, F.W, F.H);
+        gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        try { vfAnsichtMalen(gl, 0, F.W, F.H, true, true, false, true); if (VF.fotoKam) vfFotoMaske(gl, F, VF.fotoKam.pv); }
+        try {
+          vfAnsichtMalen(gl, 0, F.W, F.H, true, true, false, true);
+          if (VF.fotoKam && !(VF.flaeche && VF.flaeche.maskeDirekt)) vfFotoMaske(gl, F, VF.fotoKam.pv);
+        }
         finally { VF.zielFb = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.colorMask(true, true, true, true); }
         vfPassZeit('foto', () => { try { vfFotoNach(gl, F, w, h); } catch (e) { VF.fotoKaputt = true; VF.foto = null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); log('Virtuell: Fotolook aus (' + e.message + ').', 'info'); } });
         // v1.7.116: kein zweiter Bloom ueber dem Lichthof des Fotolooks (60l-foto.js).
@@ -9898,11 +10201,9 @@
   // v1.8.197: Materialtrennung je Fahrzeugteil wie auf Fotos 22587/22588: matte schwarze Aero-/Carbon-/Gitterteile
   // (Fluegel, Diffusor, Lufteinlaesse, Mechanik) deutlich rauer als der Klarlack, Spiegel/Auspuff/Bremssattel metallisch.
   function vfTeilKlar(t, basis) {
-    const n = String((t && t.name) || '');
-    if (/SCHWARZ|CARBON|GRID|GRILLE|RADIATOR|MECHANIC|BANNER|UNDER|WIPER|STEER|^INT_|INTERIOR|SEAT/i.test(n)) return 0.08;
-    if (/MIRROR|EXALT|EXHAUST|CALIPER|CHROME/i.test(n)) return 0.58;
-    if (t && t.rolle === 'anbau') return 0.20;
-    return basis;
+    if (t && !t._meta) vfTeilMeta(t);
+    const k = t ? t._klarKat : 0;
+    return k === 1 ? 0.08 : k === 2 ? 0.58 : k === 3 ? 0.20 : basis;
   }
   function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
     if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
@@ -9985,7 +10286,7 @@
       const gls = glas || 0;
       if (u.glas && gls !== cGlas) { gl.uniform1f(u.glas, gls); cGlas = gls; }
     };
-    const teil = (t) => {
+    const teil = (t, iboAlt) => {
       if (cVbo !== Q.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, Q.vbo); cVbo = Q.vbo; cEcke = -1; }
       const e0 = t.ecke0 || 0;
       if (cEcke !== e0) {
@@ -9994,7 +10295,8 @@
         gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
         cEcke = e0;
       }
-      if (cIbo !== Q.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Q.ibo); cIbo = Q.ibo; }
+      const zielIbo = iboAlt || Q.ibo;
+      if (cIbo !== zielIbo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, zielIbo); cIbo = zielIbo; }
       // v1.6.85 (Issue #17): swap the base paint texture for the chosen livery (same UV layout).
       let tx = M.tex[t.tex];
       if (livreeId && t.tex === M.livree.paint && M.livreeTex[livreeId]) tx = M.livreeTex[livreeId];
@@ -10003,19 +10305,28 @@
       // der Shader die schwarze Grundlackierung um, das Auto wurde dunkel. Mit Lackfarbe die neutrale helle Textur.
       else if (lackHex && M.livree && t.tex === M.livree.paint && M.livreeTex.__neutral) tx = M.livreeTex.__neutral;
       if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
-      gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+      gl.drawElements(gl.TRIANGLES, t.indizes, t._u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, t.index0 * (t._u32 ? 4 : 2));
     };
-    const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt)
-      // v1.6.48: ein fester Puffer je Modell statt eines neuen Arrays je Bild (weniger Muellsammlung auf dem Handy).
-      const a = M.quadF || (M.quadF = new Float32Array(6 * 8));
-      ecken.forEach((e, i) => a.set([e[0], e[1], e[2], 0, 1, 0, e[3], e[4]], i * 8));
-      gl.bindBuffer(gl.ARRAY_BUFFER, M.quad); cVbo = M.quad; cEcke = -1;
-      gl.bufferData(gl.ARRAY_BUFFER, ecken.length === 6 ? a : a.subarray(0, ecken.length * 8), gl.DYNAMIC_DRAW);
-      gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
-      gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
-      gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
+    const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt), bis 24 Ecken ohne bufferData-Neuallokation
+      const cap = 24 * 8, nE = ecken.length;
+      const a = (M.quadF && M.quadF.length >= cap) ? M.quadF : (M.quadF = new Float32Array(cap));
+      for (let i = 0; i < nE; i++) {
+        const e = ecken[i], o = i * 8;
+        a[o] = e[0]; a[o + 1] = e[1]; a[o + 2] = e[2]; a[o + 3] = 0; a[o + 4] = 1; a[o + 5] = 0; a[o + 6] = e[3]; a[o + 7] = e[4];
+      }
+      if (cVbo !== M.quad) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, M.quad); cVbo = M.quad; cEcke = -1;
+        gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
+        gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
+        gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
+      }
+      if (!M.quadCap || M.quadCap < cap * 4) {
+        gl.bufferData(gl.ARRAY_BUFFER, cap * 4, gl.DYNAMIC_DRAW);
+        M.quadCap = cap * 4;
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, a.subarray(0, nE * 8));
       if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
-      gl.drawArrays(gl.TRIANGLES, 0, ecken.length);
+      gl.drawArrays(gl.TRIANGLES, 0, nE);
     };
     const ort = (w, p) => [w[0] * p[0] + w[4] * p[1] + w[8] * p[2] + w[12], w[1] * p[0] + w[5] * p[1] + w[9] * p[2] + w[13], w[2] * p[0] + w[6] * p[1] + w[10] * p[2] + w[14]];
     // 1. Schatten unter dem Auto (Boden, nicht mitgeneigt); der Geist wirft keinen.
@@ -10048,57 +10359,52 @@
     const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
     const innen = auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s;
     const glasToenung = vfScheibenToenung(), glasOpak = !innen && glasToenung >= 1;
-    // v1.7.32 / v1.8.203 (Leistung): bei undurchsichtigen Original-Scheiben (oder ab gut drei Wagenlaengen) Innenraum ueberspringen.
-    for (const t of Q.aufbauTeile) {
+    const autoDreck = vfUltraDreckFuer(x, y);
+    const nutzAuf = (!M.wrackW && !M.stellW && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
+    const aufListe = nutzAuf ? nutzAuf.teile : Q.aufbauTeile, aufIbo = nutzAuf ? nutzAuf.ibo : Q.ibo;
+    // v1.7.32 / v1.8.203 / v1.8.220 (Leistung): vorberechnete Teilmerkmale + gebuendelte Teilgruppen ohne RegExp je Bild.
+    for (const t of aufListe) {
+      if (!t._meta) vfTeilMeta(t);
       if ((fern || glasOpak) && vfIstInnen(t)) continue;
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
       const emis = istSw ? (lk > 0 ? 2.8 * lk * (arL ? arL.emis : 1) : 0) : istRl ? ruecklichtEmis : 0;
-      // Karosserie mit leichtem Clear-Coat-Glanz (klar, nur Quality), Scheiben/Glas dagegen nicht.
-      // Der Lack betrifft nur Karosserieteile: Scheinwerfer, Ruecklichter und Scheiben bleiben unveraendert.
-      // v1.6.91 BESTELLT: "exhaust pipes, lights, etc. still get colored. this shouldn't happen." Die
-      // Auspuffrohre, der Motorraum, Antenne, Kennzeichen, Gitter, Unterboden und Scheibenwischer sind
-      // eigene Teile, aber in auto.json als 'karosserie' abgelegt - sie wuerden also mitgefärbt. Ihr
-      // Name beginnt mit einem Nicht-Lack-Praefix, deshalb bleiben sie beim Umfaerben unveraendert.
-      const lackTeil = (!t.rolle || t.rolle === 'karosserie' || t.rolle === 'lack')
-        && !/^(EXHAUST|ENGINE|ANTENNA|PLATE|GRILLE|REARGRILLE|WIPER|UNDER)/.test(t.name);
-      // v1.5.157: klar 0.3 -> 0.5 (mehr Klarlack-Glanz in Quality). Die Raeder bleiben bei 0.2, das
-      // Glas unveraendert - nur die Karosserie bekommt den naesseren Glanz.
-      dreckJetzt = lackTeil ? vfUltraDreckFuer(x, y) : 0;
-      const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? [0.44, 0.76, 1.0] : (istRl && (lk > 0 || bremst) ? [1.0, 0.035, 0.008] : VF_WEISS));
+      const lackTeil = t._lack;
+      dreckJetzt = lackTeil ? autoDreck : 0;
+      const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? VF_TINT_SW : (istRl && (lk > 0 || bremst) ? VF_TINT_RL : VF_WEISS));
       const teilKlar = vfTeilKlar(t, (M.livree && t.tex === M.livree.paint) ? klarLack : 0.5);
       setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
-      teil(t);
+      teil(t, aufIbo);
     }
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
-    const radTeile = Q.radTeile;
+    const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
     const halbW = d.breite / 2;
-    [[1, 'vorn', d.vorderachse], [-1, 'vorn', d.vorderachse], [1, 'hinten', d.hinterachse], [-1, 'hinten', d.hinterachse]].forEach(([seite, ax, z]) => {
+    for (let radNr = 0; radNr < 4; radNr++) {
+      const seite = (radNr & 1) ? -1 : 1, ax = radNr < 2 ? 'vorn' : 'hinten', z = radNr < 2 ? d.vorderachse : d.hinterachse;
       const r = d.reifen[ax];
-      // v1.7.6: Radwechsel - Index wie im Boxenstopp (0 vorn links, 1 vorn rechts, 2 hinten links, 3 hinten rechts).
-      const radNr = (ax === 'vorn' ? 0 : 2) + (seite === 1 ? 0 : 1);
       const ab = boxAnim ? boxAnim.raus[radNr] : 0;
-      if (boxAnim && boxAnim.weg[radNr]) return;          // kurz ohne Rad: das alte ist ab, das neue noch nicht dran
+      if (boxAnim && boxAnim.weg[radNr]) continue;       // kurz ohne Rad: das alte ist ab, das neue noch nicht dran
       const radX = seite * ab * r.breite * 2.2, radY = hub;
       const dreh = vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0);
-      // v1.5 (Quality): Reifenverformung. Der Reifen wird unten flacher und breiter, je tiefer der Aufbau an
-      // diesem Rad einfedert (Hub, Wanken, Nicken aus fez wie beim Aufbau oben); die Mitte sinkt mit, damit
-      // er auf dem Boden bleibt. Nicht drehend (vor vfRx), Performance unveraendert.
       const q = T.qual ? vfReifenQuetsch(fez, g, seite * r.spur / 2, z - zSp, r.radius, nick) : 0;
       const quetsch = q ? vfS(1 + 0.6 * q, 1 - q, 1) : VF_EINS;
       const w = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
         vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
-      // v1.5.104 (aus PR 3 von gnen54): Teile mit "achse" (vorn/hinten) nur an dieser Achse - eigene Raeder je Achse (Spider NG1).
-      // v1.8.197: matte Gummireifen (0,04) vs metallisch glaenzender Felgenrand (0,52) wie auf Foto 22587.jpg
-      radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; const rk = /RIM|FELGE|WHEEL/i.test(String(t.name || '')) ? 0.52 : 0.04; setze(w, [1, 1, 1], 0, 1, 0, 1, rk, 0); teil(t); });
-      // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch viermal leicht verdreht und durchscheinend.
+      for (let ti = 0; ti < radTeile.length; ti++) {
+        const t = radTeile[ti];
+        if (!t._meta) vfTeilMeta(t);
+        if (t.achse && t.achse !== ax) continue;
+        setze(w, VF_WEISS, 0, 1, 0, 1, t._felge, 0);
+        teil(t, radIbo);
+      }
+      // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch zweimal leicht verdreht und durchscheinend.
       const unsch = radTeile.length ? vfUltraRadUnschaerfe(x, y) : 0;
       if (unsch > 0.05) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         for (const off of [-0.13, 0.13]) {   // v1.7.32 (Leistung): zwei statt vier Durchgaenge
           const w2 = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx((raddreh || 0) + off),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
-          radTeile.forEach((t) => { if (t.achse && t.achse !== ax) return; setze(w2, [1, 1, 1], 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t); });
+          for (let ti = 0; ti < radTeile.length; ti++) { const t = radTeile[ti]; if (t.achse && t.achse !== ax) continue; setze(w2, VF_WEISS, 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t, radIbo); }
         }
         gl.depthMask(true); gl.disable(gl.BLEND);
       }
@@ -10106,13 +10412,13 @@
         // Fallback: die echten Rad-Teile der Vulture V5.R (mit Reifen-/Felgen-Textur).
         const radM = radModell;
         if (radM && radM.teile.length) {
-          // Mitte des Rads auf der halben Spur; bis 1.5.83 so weit nach aussen, dass es 12 cm UEBER die Karosserie
-          // ragte (GEMELDET "stehen zu weit nach außen ab"). Jetzt endet der Reifen hoechstens 3 cm innerhalb der Flanke.
           const xW = seite * vfRadX(r, halbW);
           const wF = vfKette(lage, vfT(xW + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
-          setze(wF, [1, 1, 1], 0, 1, 0, 1, 0.2, 0);
-          radM.teile.forEach((t) => {
+          const rGrp = radM.gruppen, rT = rGrp ? rGrp.teile : radM.teile, rIb = rGrp ? rGrp.ibo : radM.ibo;
+          for (let ti = 0; ti < rT.length; ti++) {
+            const t = rT[ti];
+            setze(wF, VF_WEISS, 0, 1, 0, 1, t._felge || 0.2, 0);
             if (cVbo !== radM.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, radM.vbo); cVbo = radM.vbo; cEcke = -1; }
             const e0 = t.ecke0 || 0;
             if (cEcke !== e0) {
@@ -10121,53 +10427,59 @@
               gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
               cEcke = e0;
             }
-            if (cIbo !== radM.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, radM.ibo); cIbo = radM.ibo; }
+            if (cIbo !== rIb) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, rIb); cIbo = rIb; }
             const rtx = radM.tex[t.tex];
             if (cTex !== rtx) { gl.bindTexture(gl.TEXTURE_2D, rtx); cTex = rtx; }
-            gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
-          });
+            gl.drawElements(gl.TRIANGLES, t.indizes, t._u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, t.index0 * (t._u32 ? 4 : 2));
+          }
         }
       }
-    });
+    }
     // 4. Scheiben und Scheinwerferglas (Original = undurchsichtig seidenmatt hellgrau-blaeulich; optional durchscheinend)
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     for (const t of Q.glasTeile) {
-      // v1.8.197: Lampenglaeser (EXT_Glass_Emissive_Front/Rear am Porsche 992) nicht als dunkelblaue Fensterscheibe toenen:
-      // hinten rubinrot leuchtendes Ruecklichtband (Fotos 21657/22587), vorn klares LED-Scheinwerferglas (Foto 18056).
-      const gn = String(t.name || '');
-      if (/EMISSIVE.*REAR|TAILLIGHT/i.test(gn)) {
+      if (!t._meta) vfTeilMeta(t);
+      if (t._glasArt === 1) {
         const re = (bremst ? 1.85 : (lk > 0 ? 0.95 * lk : 0.03)) * (arL ? arL.emis : 1);
-        setze(aufbau, [0.96, 0.03, 0.008], re, 0.68, 0, 1, 0, 0.18); teil(t);
-      } else if (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT/i.test(gn)) {
-        setze(aufbau, lk > 0 ? [0.42, 0.75, 1.0] : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
+        setze(aufbau, VF_TINT_GLAS_RL, re, 0.68, 0, 1, 0, 0.18); teil(t);
+      } else if (t._glasArt === 2) {
+        setze(aufbau, lk > 0 ? VF_TINT_GLAS_SW : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
       } else if (glasOpak) {
+        gl.disable(gl.BLEND);
         if (!vfGeistA) gl.depthMask(true);
         setze(aufbau, VF_WEISS, 0, 1, 2, 1, 0, 1); teil(t);
         gl.depthMask(false);
+        gl.enable(gl.BLEND);
       } else {
         setze(aufbau, VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : 1); teil(t);
       }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
-    // 5. Leuchten: Lichtpunkte (nur von der zugewandten Fahrzeugseite, kein Ueberstrahlen um die Kotfluegel von hinten!)
-    // und langer Scheinwerferkegel nur in Daemmerung/Nacht/Regen (spart tagsueber 3 Dynamic-Draws je Auto).
+    // 5. Leuchten: Lichtpunkte (je Lampengruppe in einem einzigen Drawcall gebuendelt, keine bufferData-Neuallokation)
+    // und langer Scheinwerferkegel nur in Daemmerung/Nacht/Regen (spart tagsueber Dynamic-Draws je Auto).
     if (entf < 220) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    const rechts = [blick[0], blick[4], blick[8]], oben = [blick[1], blick[5], blick[9]];
+    const rx = blick[0], ry = blick[4], rz = blick[8], ox = blick[1], oy = blick[5], oz = blick[9];
     const hr = h * Math.PI / 180, cfx = Math.sin(hr), cfz = -Math.cos(hr);
     const bvx = auge ? (auge[0] - x) / Math.max(0.01, entf) : -cfx, bvz = auge ? (auge[2] - y) / Math.max(0.01, entf) : -cfz;
     const vorSicht = Math.max(0, Math.min(1, (cfx * bvx + cfz * bvz + 0.05) / 0.45));
     const rueckSicht = Math.max(0, Math.min(1, (-(cfx * bvx + cfz * bvz) + 0.12) / 0.45));
-    const punkt = (p, gr, farbe, staerke) => {
-      if (staerke < 0.015) return;
-      if (arL) { gr *= arL.gross; staerke *= arL.staerke; }
-      const c = ort(aufbau, p), k = gr * s;
-      const e = (a, b) => [c[0] + (rechts[0] * a + oben[0] * b) * k, c[1] + (rechts[1] * a + oben[1] * b) * k, c[2] + (rechts[2] * a + oben[2] * b) * k];
-      const q = [e(-1, -1).concat([0, 0]), e(1, -1).concat([1, 0]), e(1, 1).concat([1, 1]), e(-1, 1).concat([0, 1])];
+    const punkteGruppe = (liste, grSkal, farbe, staerke) => {
+      if (staerke < 0.015 || !liste || !liste.length) return;
+      if (arL) { grSkal *= arL.gross; staerke *= arL.staerke; }
+      const ecken = [];
+      for (let li = 0; li < Math.min(4, liste.length); li++) {
+        const l = liste[li], c = ort(aufbau, l), k = l[3] * grSkal * s;
+        const q0 = [c[0] + (-rx - ox) * k, c[1] + (-ry - oy) * k, c[2] + (-rz - oz) * k, 0, 0];
+        const q1 = [c[0] + (rx - ox) * k, c[1] + (ry - oy) * k, c[2] + (rz - oz) * k, 1, 0];
+        const q2 = [c[0] + (rx + ox) * k, c[1] + (ry + oy) * k, c[2] + (rz + oz) * k, 1, 1];
+        const q3 = [c[0] + (-rx + ox) * k, c[1] + (-ry + oy) * k, c[2] + (-rz + oz) * k, 0, 1];
+        ecken.push(q0, q1, q2, q0, q2, q3);
+      }
       setze(VF_EINS, farbe, 0, staerke, 1, 0, 0, 0);
-      flaeche([q[0], q[1], q[2], q[0], q[2], q[3]], M.glanz);
+      flaeche(ecken, M.glanz);
     };
     if (lk > 0) {
       const nl = vfNachtLicht(), nassK = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
@@ -10179,20 +10491,25 @@
         flaeche([kegel[0], kegel[1], kegel[2], kegel[0], kegel[2], kegel[3]], M.glanz);
       }
       if (vorSicht > 0.01) {
-        (M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]])
-          .forEach((l) => punkt(l, l[3] * (1.15 + 0.55 * nl), [0.46, 0.78, 1.0], (0.72 + 0.55 * nl) * lk * vorSicht));
+        punkteGruppe(M.meta.lichter.front && M.meta.lichter.front.length ? M.meta.lichter.front : [[d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, d.laenge / 2 - 0.15, 0.2]],
+          1.15 + 0.55 * nl, VF_TINT_PUNKT_SW, (0.72 + 0.55 * nl) * lk * vorSicht);
       }
       if (rueckSicht > 0.01) {
-        (M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]])
-          .forEach((l) => punkt(l, l[3] * 1.15, [1, 0.08, 0.02], 0.42 * lk * rueckSicht));
+        punkteGruppe(M.meta.lichter.rueck && M.meta.lichter.rueck.length ? M.meta.lichter.rueck : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.15]],
+          1.15, VF_TINT_PUNKT_RL, 0.42 * lk * rueckSicht);
       }
     }
-    if (bremst && rueckSicht > 0.01) (M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]])
-      .forEach((l) => punkt(l, l[3] * 1.35, [1, 0.14, 0.05], 0.55 * rueckSicht));
+    if (bremst && rueckSicht > 0.01) {
+      punkteGruppe(M.meta.lichter.brems && M.meta.lichter.brems.length ? M.meta.lichter.brems : [[d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2], [-d.breite * 0.35, d.hoehe * 0.5, -d.laenge / 2 + 0.15, 0.2]],
+        1.35, VF_TINT_PUNKT_BL, 0.55 * rueckSicht);
+    }
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    [T.ap, T.an, T.auv].forEach((a) => gl.disableVertexAttribArray(a));
+    gl.disableVertexAttribArray(T.ap); gl.disableVertexAttribArray(T.an); gl.disableVertexAttribArray(T.auv);
   }
+  const VF_TINT_SW = [0.44, 0.76, 1.0], VF_TINT_RL = [1.0, 0.035, 0.008];
+  const VF_TINT_GLAS_RL = [0.96, 0.03, 0.008], VF_TINT_GLAS_SW = [0.42, 0.75, 1.0];
+  const VF_TINT_PUNKT_SW = [0.46, 0.78, 1.0], VF_TINT_PUNKT_RL = [1, 0.08, 0.02], VF_TINT_PUNKT_BL = [1, 0.14, 0.05];
   // v1.6.81: Lichter vor dem Kamerabild (AR): Selbstleuchten, Groesse und Staerke der Lichtpunkte, Lichtkegel.
   const VF_AR_LICHT = { emis: 0.5, gross: 0.45, staerke: 0.4, kegel: 0.35 };
   function vfZeit(ms) { return ms === null || ms === undefined ? '–' : (ms / 1000).toFixed(2) + ' s'; }
@@ -11118,7 +11435,7 @@
       const stil = vfBaumStil(); VF.kbaumStil = stil;   // v1.7.90: auch 'laub'
       try { const B = stil === 'aus' ? { daten: [], orte: [], gewicht: [], anzahl: 0 } : vfBaeumeBauen(VF.pts, { nurOrte: vfBaumDatei(stil) }); VF.baumOrte = B.orte;
         if (VF.gel) vfGelAnheben(B.daten, 6, 'g');   // v1.8.70: Baeume auf dem Gelaende
-        if (vfBaumDatei(stil)) VF.kbaumSzene = vfKbaumOrte(B.orte); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B.daten), gl.STATIC_DRAW); VF.baeume = B.daten.length ? { b, n: B.daten.length / 6 } : null;
+        if (vfBaumDatei(stil)) VF.kbaumSzene = vfKbaumOrte(B.orte); VF.baeume = B.daten.length ? vfPuffer(gl, B.daten) : null;
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
           // v1.7.26 (Ultra): doppelt so viele Grasbueschel am Rand.
@@ -11127,8 +11444,7 @@
           let G;
           try { G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
           if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); }   // v1.8.70: kein Gras im Kies
-          const bg = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bg); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G.daten), gl.STATIC_DRAW);
-          VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: { b: bg, n: G.daten.length / 7 } };
+          VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: vfPufferTeilen(gl, G.daten, 7) };
         }
       } catch (e) { VF.baeume = VF.baeume || null; VF.weh = null; }
     }

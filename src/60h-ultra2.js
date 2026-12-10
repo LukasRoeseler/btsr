@@ -458,14 +458,16 @@
 
   // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
   function vfUltraUmwelt(gl, U) {
-    // v1.7.32 (Leistung): nur jedes zweite Bild eine Seite (ganze Karte in 12 Bildern, ~0,2 s).
-    U.takt = ((U.takt || 0) + 1) % 2;
+    // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
+    // 8. Bild eine Seite aktualisieren (Mip-LOD 3..5 der Umgebung ist weich verwischt; spart 75 % der Cubemap-Szenen-Draws + Mipmaps).
+    const teiler = U.fertig ? 8 : 2;
+    U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
-    // v1.8.12 (Leistung): die Karte ist fertig und das Auto steht (fast): hoechstens alle 3 s einen Durchgang (Wolken, Regen).
-    // Beim Fahren wie bisher, damit der Aufnahmeort mitwandert.
+    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Wolken, Regen).
     if (U.fertig && U.seite % 6 === 0) {
       const jetzt = performance.now(), dx = VF.x - (U.vx === undefined ? 1e9 : U.vx), dz = VF.y - (U.vz === undefined ? 1e9 : U.vz);
-      if (dx * dx + dz * dz < 4 && jetzt - (U.vt || 0) < 3000) return true;
+      const schwelle2 = VF.gel ? 196 : 16;   // auf 1:1-Strecken reicht alle ~7,5 m ein neuer Umgebungszyklus
+      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < 3500) return true;
       U.vx = VF.x; U.vz = VF.y; U.vt = jetzt;
     }
     if (!U.tiefe) {
@@ -507,37 +509,40 @@
     const RB = VF.flaeche && VF.flaeche.raum, weit = RB ? Math.min(6000, Math.max(900, 1.1 * Math.hypot(RB.max[0] - RB.min[0], RB.max[2] - RB.min[2], RB.max[1] - RB.min[1]))) : 900;
     const pv = vfMal(vfPerspektive(Math.PI / 2, 1, weit > 900 ? 1.0 : 0.3, weit), blick);
     U.ort = auge;   // v1.7.116: Aufnahmeort fuer die kastenkorrigierte Spiegelung (60m-material.js)
-    VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird
-    try { vfFlaechenMalen(gl, pv, auge); } finally { VF.umwPass = false; }
-    vfUltraKiesMalen(gl, pv);
-    if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
-    else if (VF.baeume && VF.loc) {
-      const L = VF.loc;
-      gl.useProgram(VF.prog);
-      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
-      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
-      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, VF.baeume.b);
-      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    }
-    if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
-    if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
-      const L = VF.loc;
-      gl.useProgram(VF.prog);
-      for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
-      gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
-      vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, VF.waende.b);
-      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-      gl.drawArrays(gl.TRIANGLES, 0, VF.waende.n);
-      if (cull) gl.enable(gl.CULL_FACE);
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    }
+    VF.umwPass = true;   // die Flaechen lesen die Karte nicht, waehrend in sie gezeichnet wird; Grasbueschel entfallen im Mip-LOD
+    try {
+      vfFlaechenMalen(gl, pv, auge);
+      vfUltraKiesMalen(gl, pv);
+      if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
+      else if (VF.baeume && VF.loc) {
+        const L = VF.loc;
+        gl.useProgram(VF.prog);
+        for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+        gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+        vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, VF.baeume.b);
+        gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        if (typeof vfZeichneTeile === 'function') vfZeichneTeile(gl, VF.baeume, typeof vfFrustumEbenen === 'function' ? vfFrustumEbenen(pv) : null, 0, null);
+        else gl.drawArrays(gl.TRIANGLES, 0, VF.baeume.n);
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
+      if (VF.kbaum && typeof vfKbaumMalen === 'function') vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume spiegeln mit
+      if (VF.waende && VF.loc) {   // v1.7.34: Waende/Leitplanken spiegeln mit
+        const L = VF.loc;
+        gl.useProgram(VF.prog);
+        for (let k = 0; k < 16; k++) { L.pv[k] = pv[k]; L.w16[k] = VF_EINS[k]; }
+        gl.uniformMatrix4fv(L.m, false, L.pv); gl.uniformMatrix4fv(L.w, false, L.w16);
+        vfTzSetzen(gl, L); gl.uniform1f(L.alf, 1.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, VF.waende.b);
+        gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+        gl.drawArrays(gl.TRIANGLES, 0, VF.waende.n);
+        if (cull) gl.enable(gl.CULL_FACE);
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
+    } finally { VF.umwPass = false; }
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     if (U.seite >= 6) U.fertig = true;

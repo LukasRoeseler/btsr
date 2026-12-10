@@ -72,11 +72,11 @@
       + ' vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl; vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;'
       + ' vec3 N = normalize(cross(dx, dy)); if (dot(N, P) > 0.0) N = -N;'
       + ' float rpx = min(rad * fpx / -P.z, 90.0); float w = ign(gl_FragCoord.xy) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0); float s = 0.0;'
-      // v1.8.197 (Leistung): 10 statt 16 Spiralproben vor dem Tiefen-Weichzeichner (-37 % AO-Texturzugriffe bei gleicher Qualitaet)
-      + ' for (int i = 0; i < 10; i++) { float fi = float(i); float r = (fi + j) / 10.0; float an = w + fi * 2.39996;'
+      // v1.8.220 (Leistung): 7 statt 10 IGN-gedrehte Spiralproben vor dem Tiefen-Weichzeichner (-30 % AO-Texturzugriffe bei gleicher Qualitaet)
+      + ' for (int i = 0; i < 7; i++) { float fi = float(i); float r = (fi + j) * 0.142857; float an = w + fi * 2.39996;'
       + '  vec3 v = ort(vuv + vec2(cos(an), sin(an)) * r * rpx * px) - P; float vv = dot(v, v);'
       + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.11, 0.0) * max(1.0 - vv / (rad * rad * 1.6), 0.0); }'
-      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s / 10.0 * 2.05, 0.0, 1.0)), 1.0); }');
+      + ' gl_FragColor = vec4(vec3(clamp(1.0 - s * 0.29286, 0.0, 1.0)), 1.0); }');
     // Spiegelungen (Viertelaufloesung): Strahl im Blickraum an der Senkrechten (alle spiegelnden Flaechen sind waagerecht).
     F.ssr = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D szene; uniform vec3 oben;'
       + 'vec2 proj(vec3 q){ return (q.xy / (-q.z) / tanH) * 0.5 + 0.5; }'
@@ -85,21 +85,21 @@
       // v1.8.197: Mikrofacetten-Fresnel fuer Satin-Kunststoff (Foto 21657.jpg: rote Karosserie und Ruecklichter spiegeln sich
       // auch bei Verfolgerwinkel weich und senkrecht gestreckt im schwarzen ABS, ohne bei flachem Blick zum Spiegel zu werden).
       + ' float c = max(dot(-V, oben), 0.0); float fr = 0.16 + 0.72 * pow(1.0 - c, 3.0);'
-      + ' float zP = -P.z, st = zP * 0.013 * (0.75 + 0.5 * ign(gl_FragCoord.xy)), t = 0.0; vec2 tr = vec2(-1.0); float vor = 0.0;'
-      + ' for (int i = 0; i < 30; i++) { vor = t; t += st; st *= 1.12; vec3 Q = P + R * t; if (-Q.z < nf.x) break;'
+      + ' float zP = -P.z, st = zP * 0.014 * (0.75 + 0.5 * ign(gl_FragCoord.xy)), t = 0.0; vec2 tr = vec2(-1.0); float vor = 0.0;'
+      + ' for (int i = 0; i < 20; i++) { vor = t; t += st; st *= 1.185; vec3 Q = P + R * t; if (-Q.z < nf.x) break;'
       + '  vec2 uv = proj(Q); if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;'
       + '  float dz = -Q.z - tz(uv); if (dz > 0.0 && dz < max(st * 2.6, zP * 0.024)) { tr = vec2(vor, t); break; } }'
       + ' if (tr.x < 0.0) { gl_FragColor = vec4(0.0); return; }'
-      + ' float a = tr.x, b = tr.y; for (int k = 0; k < 5; k++) { float mi = 0.5 * (a + b); vec3 M = P + R * mi; if (-M.z - tz(proj(M)) > 0.0) b = mi; else a = mi; }'
+      + ' float a = tr.x, b = tr.y; for (int k = 0; k < 4; k++) { float mi = 0.5 * (a + b); vec3 M = P + R * mi; if (-M.z - tz(proj(M)) > 0.0) b = mi; else a = mi; }'
       + ' tr = proj(P + R * b);'
       + ' vec2 e = smoothstep(vec2(0.0), vec2(0.08), tr) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - tr);'
       + ' float st2 = clamp(m, 0.0, 1.0) * fr * e.x * e.y * (1.0 - smoothstep(0.72, 1.0, length(tr - vuv) * 1.25));'
-      // v1.7.124 / v1.8.197: 6 Proben im senkrecht gestreckten Glanzkegel (wie Foto 21657.jpg), danach 3x2 Tiefen-Weichzeichner.
+      // v1.8.220 (Leistung): 4 Kegelproben vor dem 3x2 Tiefen-Weichzeichner (-36 % SSR-Texturzugriffe, gleiches Satin-Spiegelbild).
       + ' float br = min(' + VF_FOTO_SSR_KEGEL[0].toFixed(4) + ' + length(tr - vuv) * ' + VF_FOTO_SSR_KEGEL[1].toFixed(3) + ', ' + VF_FOTO_SSR_KEGEL[2].toFixed(3) + ');'
       + ' float wk = ign(gl_FragCoord.xy) * 6.2832; vec3 sc = vec3(0.0);'
-      + ' for (int k = 0; k < 6; k++) { float fk = float(k); float an = wk + fk * 2.39996; float rr = sqrt((fk + 0.5) / 6.0);'
+      + ' for (int k = 0; k < 4; k++) { float fk = float(k); float an = wk + fk * 2.39996; float rr = sqrt((fk + 0.5) * 0.25);'
       + '  sc += TX(szene, clamp(tr + vec2(cos(an) * 0.85, sin(an) * 1.85) * rr * br, vec2(0.001), vec2(0.999))).rgb; }'
-      + ' gl_FragColor = vec4(sc / 6.0, st2 * ' + VF_FOTO_SSR_STAERKE.toFixed(2) + '); }');
+      + ' gl_FragColor = vec4(sc * 0.25, st2 * ' + VF_FOTO_SSR_STAERKE.toFixed(2) + '); }');
     // Weichzeichnen (getrennt waagerecht/senkrecht), mit Tiefe als Kante: v1.8.197 ausgerollt (5 statt 9 Taps, ohne exp()).
     F.weich = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D tx; uniform vec2 dir;'
       + 'void main(){ float z0 = tz(vuv), iz = 1.0 / max(z0 * 0.03, 1e-4); vec4 s = texture2D(tx, vuv) * 0.28; float g = 0.28;'
@@ -119,15 +119,15 @@
       + 'void main(){ vec3 c = ueber(vuv + px * vec2(-0.5, -0.5)) + ueber(vuv + px * vec2(0.5, -0.5)) + ueber(vuv + px * vec2(-0.5, 0.5)) + ueber(vuv + px * vec2(0.5, 0.5));'
       + ' gl_FragColor = vec4(min(c * 0.25, vec3(16.0)), 1.0); }');
     F.streu = vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 dir;'
-      + 'void main(){ vec3 s = texture2D(tx, vuv).rgb * 0.1964;'
-      + ' s += (texture2D(tx, vuv + dir * 1.4118).rgb + texture2D(tx, vuv - dir * 1.4118).rgb) * 0.2969;'
-      + ' s += (texture2D(tx, vuv + dir * 3.2941).rgb + texture2D(tx, vuv - dir * 3.2941).rgb) * 0.0944;'
-      + ' s += (texture2D(tx, vuv + dir * 5.1765).rgb + texture2D(tx, vuv - dir * 5.1765).rgb) * 0.0105;'
+      + 'void main(){ vec3 s = texture2D(tx, vuv).rgb * 0.2270;'
+      + ' s += (texture2D(tx, vuv + dir * 1.3846).rgb + texture2D(tx, vuv - dir * 1.3846).rgb) * 0.3162;'
+      + ' s += (texture2D(tx, vuv + dir * 3.2308).rgb + texture2D(tx, vuv - dir * 3.2308).rgb) * 0.0703;'
       + ' gl_FragColor = vec4(s, 1.0); }');
     // Ausgabe auf den Schirm: v1.8.203 gerichtete FXAA-Kantenglaettung gegen "krizzelige" FBO-Kanten (WebGL1-FBO hat kein MSAA),
     // Lichthof, Spitzlichter ins Weisse, Vignette, kaum Rauschen und ohne Farbsaum.
-    F.aus = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK; uniform vec2 px;'
+    F.aus = vfFotoProg(gl, 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK; uniform vec2 px;'
       + 'uniform float asp; uniform float zeit; uniform float korn; uniform float saum;'
+      + 'float h12(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }'
       + 'vec3 fxaa(vec2 uv){ vec3 lw = vec3(0.2126, 0.7152, 0.0722);'
       + ' vec3 cM = TX(bild, uv).rgb;'
       + ' vec3 cNW = TX(bild, uv + vec2(-0.5, -0.5) * px).rgb, cNE = TX(bild, uv + vec2(0.5, -0.5) * px).rgb;'
@@ -200,8 +200,14 @@
   // Handy/Tablet (Touch): keine Ueberabtastung, Ultra rechnet dort schon mit bis zu 2-facher Aufloesung (vfMalen).
   // v1.8.12 (Leistung): Pixelbudget 3,6 Mio. statt 5 Mio.; sehr grosse Leinwaende (4K) rechnen mit 0,75-fach und werden beim
   // Ausgeben hochskaliert (Bild bleibt scharf genug, Kosten sinken auf die Haelfte).
-  const VF_FOTO_PIXEL = 4.5e6;
-  function vfFotoFaktor(w, h, touch) { return touch ? 1 : Math.max(0.75, Math.min(1.5, Math.sqrt(VF_FOTO_PIXEL / Math.max(1, w * h)))); }
+  // v1.8.220 (Leistung): seit FXAA im Ausgabeshader (1.8.203) die Kanten glaettet, rendert Ultra nativ 1:1 bis Full-HD (~2,1 Mio.
+  // Pixel) statt mit 1,5-facher SSAA-Ueberabtastung (4,5 Mio. Halbfloat-Pixel); 1440p/4K skalieren sanft bis 0,75x herunter.
+  // Das halbiert die Fragment- und Bandbreitenlast auf normalen PCs (z. B. Intel Iris Xe) bei gleich scharfen Kanten.
+  const VF_FOTO_PIXEL = 2.1e6;
+  function vfFotoFaktor(w, h, touch) {
+    const px = Math.max(1, w * h), ziel = touch ? 1.6e6 : VF_FOTO_PIXEL;
+    return Math.max(0.75, Math.min(1, Math.sqrt(ziel / px)));
+  }
   // Puffer fuer ein Bild w x h (Leinwand). Liefert F oder null (dann zeichnet vfMalen wie bisher).
   function vfFotoZiel(gl, w, h) {
     if (VF.foto === undefined || (VF.foto && VF.foto.gl !== gl)) {
@@ -292,7 +298,6 @@
     gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 8, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.disableVertexAttribArray(P.a);
-    for (let i = tex.length - 1; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
   }
   // Nach der Szene (in F.S): alle Durchgaenge, Ausgabe auf die Leinwand w x h.
   function vfFotoNach(gl, F, w, h) {
@@ -300,7 +305,11 @@
     if (!K) return;
     // Zustand der Szene merken und am Ende genau so zurueck (die Szene laeuft ohne Rueckseiten-Weglassen).
     const war = { tiefe: gl.isEnabled(gl.DEPTH_TEST), cull: gl.isEnabled(gl.CULL_FACE), blend: gl.isEnabled(gl.BLEND) };
-    const zurueck = () => { gl.activeTexture(gl.TEXTURE0); if (war.tiefe) gl.enable(gl.DEPTH_TEST); if (war.cull) gl.enable(gl.CULL_FACE); if (war.blend) gl.enable(gl.BLEND); gl.viewport(0, 0, w, h); };
+    const zurueck = () => {
+      for (let i = 2; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
+      if (war.tiefe) gl.enable(gl.DEPTH_TEST); if (war.cull) gl.enable(gl.CULL_FACE); if (war.blend) gl.enable(gl.BLEND);
+      gl.viewport(0, 0, w, h);
+    };
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST);
     const n = K.nah, f = K.fern, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * F.W / F.H;
     const fpx = F.H / 2 / ty;
@@ -332,8 +341,8 @@
       return;
     }
     // 5. Ausgabe.
-    vfFotoZug(gl, F, F.aus, null, w, h, [T, ['bild', F.C.tex], ['hof', F.H1.tex]], (u) => {
-      allg(u); gl.uniform1f(u.hofK, VF_FOTO_HOF);
+    vfFotoZug(gl, F, F.aus, null, w, h, [['bild', F.C.tex], ['hof', F.H1.tex]], (u) => {
+      gl.uniform1f(u.hofK, VF_FOTO_HOF);
       if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.W), 1 / Math.max(1, F.H));
       gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
       gl.uniform1f(u.korn, 0.002); gl.uniform1f(u.saum, 0.0);
