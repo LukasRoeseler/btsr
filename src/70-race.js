@@ -1314,6 +1314,8 @@
     });
     if (step !== 'go') for (let i = 1; i <= step; i++) { const el = $(`race-light-${i}`); if (el) el.classList.add('on-red'); }
     paintGantry(step);
+    // v1.8.200: 3D-Deko-Startampel im virtuellen App-Rennen synchron mit den App-Ampellichtern schalten.
+    if (typeof VF !== 'undefined' && VF.aktiv && !VF.ampel) VF.ampelAn = (step === 'go' || !step) ? 0 : Math.min(5, +step || 0);
   }
 
   // Same state, drawn as the gantry over the cockpit AND as the grosse GT3-Overlay.

@@ -4540,11 +4540,30 @@
   // neue Lage und die Groessen zum Zeichnen (Querbeschleunigung ay und Laengsbeschleunigung ax in m/s^2
   // im GT3-Mass, wie beim eigenen Auto VF.ay/VF.ax). Die frueheren Argumente bogen/runde (Mittellinie)
   // werden nicht mehr gebraucht: jeder NPC rechnet auf seiner eigenen Spur.
+  // v1.8.200 BESTELLT: "NPCs must not start before the lights go out (virtual driving)".
+  // Im App-Rennen (VF.extern === 'rennen': FAHREN -> Losfahren, Meisterschaft, Karriere, Internet-MP)
+  // laeuft die Startampel ueber 70-race.js (Startbildschirm #race-gridscreen, raceState === 'countdown')
+  // statt ueber VF.ampel. Bis die Ampel aus ist (raceState === 'racing'), bleiben alle virtuellen NPCs stehen.
+  function vfNpcStartGesperrt() {
+    if (VF.laedt || VF.ampel) return true;
+    const g = $('race-gridscreen');
+    if (g && !g.hidden) return true;
+    if (typeof raceState !== 'undefined') {
+      if (raceState === 'countdown') return true;
+      if (VF.extern === 'rennen' && raceState === 'idle') return true;
+    }
+    return false;
+  }
   function vfNpcSteuern(npc, dt, pts, nrm) {
     const B = vfNpcBahn(npc, pts, nrm);
     const n = pts.length, K = vfPfadK();
     if (npc.s === undefined || npc.s === null || !isFinite(npc.s)) npc.s = B.bogen[npc.idx || 0];
     let weg = 0;                                         // Einheiten in diesem Schritt
+    if (dt > 0 && vfNpcStartGesperrt()) {
+      npc.kmh = 0; npc.ax = 0; npc.ay = 0;
+      if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+      dt = 0;
+    }
     // v1.7.78: Schwierigkeit; v1.7.86: ein NPC mit Drivatar faehrt stattdessen im Rhythmus der Person.
     const staerke = npc.dv ? vfDvFaktor(npc, dt, B, pts) : vfNpcStaerke(npc, B.runde);
     // v1.7.115: Boxenstopps (vfNpcBoxWeg). In der Boxengasse ohne Staerke-Faktor (das Tempolimit gilt fuer alle), und
@@ -7742,12 +7761,19 @@
     // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
     const tNpc0 = performance.now();
     if (VF.npcs && VF.npcBogen) {
-      vfNpcVerkehrPlanen(dt);   // v1.7.4: Abstand, Spurwechsel
-      for (const npc of VF.npcs) {
-        if (npc.koAus || npc.derbyAus) continue;
-        if (npc.raus) { vfNpcRausSchritt(npc, dt); continue; }
-        vfNpcSteuern(npc, dt, VF.pts, VF.nrm);
-        if (npc.modell && npc.modell.d && npc.modell.d.reifen) vfFederung(npc.feder, npc.ax || 0, npc.ay || 0, dt, npc.modell.d, 0);
+      if (vfNpcStartGesperrt()) {
+        for (const npc of VF.npcs) {
+          npc.kmh = 0; npc.ax = 0; npc.ay = 0;
+          if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+        }
+      } else {
+        vfNpcVerkehrPlanen(dt);   // v1.7.4: Abstand, Spurwechsel
+        for (const npc of VF.npcs) {
+          if (npc.koAus || npc.derbyAus) continue;
+          if (npc.raus) { vfNpcRausSchritt(npc, dt); continue; }
+          vfNpcSteuern(npc, dt, VF.pts, VF.nrm);
+          if (npc.modell && npc.modell.d && npc.modell.d.reifen) vfFederung(npc.feder, npc.ax || 0, npc.ay || 0, dt, npc.modell.d, 0);
+        }
       }
     }
     // v1.3.94: Kollision, Schaden und Windschatten (dreckige Luft) mit den NPCs.

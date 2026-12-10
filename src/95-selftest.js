@@ -42246,3 +42246,65 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join('; ') + '; alle Shader (Perf/Qual/Ultra/Foto) fehlerfrei' };
   });
+
+  // v1.8.200 BESTELLT: "NPCs must not start before the lights go out (virtual driving)".
+  stAdd('Virtuell v1.8.200: NPCs starten nicht vor Ampel-Aus (Countdown, Startbildschirm, App-Rennen vor Gruen; Training & Gruen frei)', () => {
+    const f = [];
+    const rsAlt = raceState;
+    const gEl = $('race-gridscreen'), gAlt = gEl ? gEl.hidden : true;
+    const vfAlt = { aktiv: VF.aktiv, laedt: VF.laedt, ampel: VF.ampel, ampelAn: VF.ampelAn, extern: VF.extern, pts: VF.pts, nrm: VF.nrm, npcBogen: VF.npcBogen, npcs: VF.npcs, modus: VF.modus };
+    try {
+      const tiles = codeToTrack('SG3R2G3R2').tiles;
+      const pts = vfSchliessstelle(trackGeschlossen(trackCenterline(tiles))), nrm = trackNormals(pts), bg = vfNpcBogen(pts);
+      VF.aktiv = true; VF.laedt = false; VF.ampel = null; VF.ampelAn = 0; VF.extern = null;
+      VF.pts = pts; VF.nrm = nrm; VF.npcBogen = bg.bogen; VF.modus = 'practice';
+      if (gEl) gEl.hidden = true;
+
+      // 1. Training ohne Ampel: NPCs duerfen fahren.
+      raceState = 'idle';
+      if (vfNpcStartGesperrt()) f.push('Training gesperrt');
+
+      // 2. App-Rennen vor Countdown (idle), offener Startbildschirm und Countdown: NPCs stehen fest.
+      VF.extern = 'rennen';
+      if (!vfNpcStartGesperrt()) f.push('App-Rennen idle nicht gesperrt');
+      raceState = 'countdown';
+      if (!vfNpcStartGesperrt()) f.push('Countdown nicht gesperrt');
+
+      const npc = { auto: 'v5r', idx: 0, s: 0, kmh: 0, weg: 0, motor: vfNpcMotor(), bahn: null, offset: 0, faktor: 1, x: 0, y: 0, h: 0 };
+      const sVor = npc.s;
+      vfNpcSteuern(npc, 0.5, pts, nrm);
+      if (npc.s !== sVor || npc.weg !== 0 || npc.kmh !== 0) {
+        f.push('NPC fuhr im Countdown los: s=' + npc.s + ' weg=' + npc.weg + ' kmh=' + npc.kmh);
+      }
+
+      // 3D-Deko-Ampel folgt setRaceLights im App-Rennen.
+      setRaceLights(3);
+      if (VF.ampelAn !== 3) f.push('VF.ampelAn bei 3 Lichtern: ' + VF.ampelAn);
+      setRaceLights('go');
+      if (VF.ampelAn !== 0) f.push('VF.ampelAn bei go nicht 0: ' + VF.ampelAn);
+
+      // 3. Startbildschirm offen (auch wenn raceState nicht countdown): gesperrt.
+      raceState = 'racing';
+      if (gEl) {
+        gEl.hidden = false;
+        if (!vfNpcStartGesperrt()) f.push('Offener Startbildschirm nicht gesperrt');
+        gEl.hidden = true;
+      }
+
+      // 4. Ampel aus (raceState === 'racing'): NPC faehrt sauber los.
+      if (vfNpcStartGesperrt()) f.push('Nach Ampel-Aus noch gesperrt');
+      vfNpcSteuern(npc, 0.5, pts, nrm);
+      if (!(npc.weg > 0) || !(npc.kmh > 0)) f.push('NPC faehrt nach Ampel-Aus nicht los: weg=' + npc.weg + ' kmh=' + npc.kmh);
+
+      // 5. Eigenstaendige virtuelle Ampel (VF.ampel): ebenfalls gesperrt.
+      VF.extern = null; raceState = 'idle'; VF.ampel = { t0: performance.now(), aus: 6000 };
+      if (!vfNpcStartGesperrt()) f.push('VF.ampel nicht gesperrt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      setRaceLights(0);
+      raceState = rsAlt;
+      if (gEl) gEl.hidden = gAlt;
+      Object.assign(VF, vfAlt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPCs stehen bei VF.ampel, Startbildschirm, App-Rennen-idle & Countdown; fahren erst bei Ampel-Aus/Training' };
+  });
