@@ -7683,6 +7683,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer (Server-Modus stabilisiert): Wiederholte Neuverbindungs-Schleifen ("verbindet ..." / "Zeit&#252;berschreitung") bei blockierter Direktverbindung (NAT/Firewall ohne TURN) behoben; nach erfolgter Signalisierung wechselt der Raum einmalig und dauerhaft in den ruhigen Server-Modus, und die Anzeige oben im Fahrbild zeigt schlicht "&#252;ber Server" statt "Server &#183; Zeit&#252;berschreitung". Au&#223;erdem springen und ruckeln Mitspieler-Autos im Server-Modus auf kurvigen Strecken nicht mehr vor und zur&#252;ck: die Hochrechnung gleicht Kurvenbremsen und Herausbeschleunigen sanft aufs mittlere Reisetempo aus, die Renn-Serveruhr gleicht Netzschwankungen sprungfrei aus, und der Abruftakt im Rennen ist um 25 % schneller.</li>
         <li>Internet Multiplayer: Ger&#228;te in unterschiedlichen Netzen und hinter Firewalls finden sich jetzt zuverl&#228;ssig gegenseitig (gemeinsame Raumliste aus EU-Server und Kompatibilit&#228;ts-Server, automatischer Beitritts-R&#252;ckfall per Raumcode sowie nahtlose Host-Br&#252;cke).</li>
         <li>Virtuelles Fahren: Die wei&#223;en Parkstriche und die Punktreihe auf dem Boxengassen-Streckenteil werden auch bei flachen Randstreifen wieder sichtbar dargestellt.</li>
         <li>Virtuelles Fahren: Am Hockenheimring wurden die zuf&#228;llig platzierten B&#228;ume direkt neben der Strecke entfernt; Trib&#252;nen, Boxengeb&#228;ude und der ferne Waldhorizont bleiben erhalten.</li>
@@ -19344,6 +19345,7 @@
     "Virtuelles Fahren: Die weißen Parkstriche und die Punktreihe auf dem Boxengassen-Streckenteil werden auch bei flachen Randstreifen wieder sichtbar dargestellt.": "Virtual driving: Restored the white pit-bay bars and dot markings on the pitstop track piece when driving with flat kerbs.",
     "Mitspieler über Kompatibilitäts-Server verbunden": "Player connected via compatibility server",
     "Internet Multiplayer: Geräte in unterschiedlichen Netzen und hinter Firewalls finden sich jetzt zuverlässig gegenseitig (gemeinsame Raumliste aus EU-Server und Kompatibilitäts-Server, automatischer Beitritts-Rückfall per Raumcode sowie nahtlose Host-Brücke).": "Internet Multiplayer: Devices across different networks and firewalls now reliably find and join each other's rooms via a combined room list, automatic room-code failover, and a seamless host bridge.",
+    "Internet Multiplayer (Server-Modus stabilisiert): Wiederholte Neuverbindungs-Schleifen (\"verbindet ...\" / \"Zeitüberschreitung\") bei blockierter Direktverbindung (NAT/Firewall ohne TURN) behoben; nach erfolgter Signalisierung wechselt der Raum einmalig und dauerhaft in den ruhigen Server-Modus, und die Anzeige oben im Fahrbild zeigt schlicht \"über Server\" statt \"Server · Zeitüberschreitung\". Außerdem springen und ruckeln Mitspieler-Autos im Server-Modus auf kurvigen Strecken nicht mehr vor und zurück: die Hochrechnung gleicht Kurvenbremsen und Herausbeschleunigen sanft aufs mittlere Reisetempo aus, die Renn-Serveruhr gleicht Netzschwankungen sprungfrei aus, und der Abruftakt im Rennen ist um 25 % schneller.": "Internet Multiplayer (stabilized server mode): Fixed repeated reconnection loops (\"connecting ...\" / \"timeout\") when direct P2P is blocked by NAT or a firewall without TURN; once signaling succeeds, the room switches cleanly to server mode without re-entering connection loops, and the top driving HUD badge calmly shows \"via server\" instead of \"Server · timeout\". Remote player cars in server mode also no longer rubber-band back and forth on twisty tracks: dead-reckoning extrapolation smoothly relaxes corner braking and exit acceleration toward rolling cruise pace, the in-race server clock slews network jitter without jumps, and in-race server polling is 25% faster.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -155619,6 +155621,133 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Dual-Raumliste (CF + Apps Script), CF-404 -> Apps-Script-Beitritt, gleicher Raumcode & automatischer Host-Brueckenwechsel ok' };
   });
+
+  // v1.8.236 BESTELLT: "Es klappt noch immer nicht so richtig. Es verbindet sich immer wieder. Über server, zeitüberschreitung,
+  // usw steht dort. Die autos sind auf den jeweils anderen strecken, laggen aber wild hin und her und oben steht server .
+  // zeitüberschreitung bei beiden"
+  stAdd('Online v1.8.236: Ruhiger Server-Modus auf kurviger Strecke (kein Vor-/Zurueckspringen, sprungfreie Rennuhr, kein Reconnect-Loop ohne TURN, ruhiges HUD-Badge)', async () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    const rsVor = raceState;
+    try {
+      // 1. Kein Endlos-Reconnect nach ICE-Timeout (sigRx > 0), aber 1 Retry bei echtem 'kein-signal' (sigRx === 0).
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'g1', tok: 't1', host: 'h1', rennen: null });
+      im.raum = stImRaum([{ pid: 'h1', name: 'Host' }, { pid: 'g1', name: 'Gast' }], { host: 'h1' });
+      imP2p.hostPid = 'h1'; imP2p.gen = 1; imP2p.retryDone = false;
+      if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+      const pIceTo = { pid: 'h1', gen: 1, state: 'connecting', sigRx: 2, iceHost: 2, iceSrflx: 1, iceRelay: 0, iceState: 'checking' };
+      imP2p.peers = { h1: pIceTo };
+      imP2pFallbackSetzen(pIceTo);
+      if (pIceTo.grund !== 'timeout' || imP2p.autoRetryTimer !== null) {
+        f.push('ICE-Timeout plante erneuten Reconnect-Loop: grund=' + pIceTo.grund + ' timer=' + !!imP2p.autoRetryTimer);
+      }
+      // HUD-Badge zeigt ruhig "über Server" statt alarmierendem "Server · Zeitüberschreitung".
+      const hudFb = imHudBadgeDaten();
+      if (!hudFb || hudFb.kl !== 'relay' || hudFb.text !== t('über Server') || hudFb.text.indexOf(t('Zeitüberschreitung')) >= 0) {
+        f.push('HUD-Badge bei NAT-Timeout nicht ruhig: ' + JSON.stringify(hudFb));
+      }
+      // Im laufenden Rennen blitzt kein "P2P · verbindet …" oben auf und kein paralleler sig_poll-Takt konkurriert mit zug.
+      raceState = 'racing';
+      imP2p.peers = { h1: { pid: 'h1', gen: 1, state: 'connecting', sigRx: 1 } };
+      const hudRaceConn = imHudBadgeDaten();
+      if (!hudRaceConn || hudRaceConn.kl !== 'relay' || hudRaceConn.text !== t('über Server')) {
+        f.push('HUD-Badge im Rennen trotz connecting nicht ruhig: ' + JSON.stringify(hudRaceConn));
+      }
+      if (imP2pBrauchtSig()) f.push('sig_poll laeuft im Rennen parallel zu zug weiter');
+      raceState = 'idle';
+
+      // Bei sigRx === 0 ('kein-signal') greift der einmalige Auto-Retry weiterhin.
+      imP2p.retryDone = false;
+      const pNoSig = { pid: 'h1', gen: 1, state: 'connecting', sigRx: 0 };
+      imP2p.peers = { h1: pNoSig };
+      imP2pFallbackSetzen(pNoSig);
+      if (pNoSig.grund !== 'kein-signal' || !imP2p.autoRetryTimer) {
+        f.push('kein-signal plante keinen einmaligen Retry');
+      }
+      if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+
+      // Host ignoriert doppelt zugestelltes Offer derselben Generation (bricht laufendes ICE nicht ab).
+      im.pid = 'h1'; im.raum = stImRaum([{ pid: 'h1', name: 'Host' }, { pid: 'g1', name: 'Gast' }], { host: 'h1' });
+      let pcCount = 0;
+      imP2p.rtcCtor = function CountPC() {
+        pcCount++;
+        this.iceGatheringState = 'complete'; this.iceConnectionState = 'checking';
+        this.remoteDescription = null; this.localDescription = { sdp: 'v=0\r\n' };
+        this.setRemoteDescription = async (d) => { this.remoteDescription = d; };
+        this.createAnswer = async () => ({ type: 'answer', sdp: 'v=0\r\n' });
+        this.setLocalDescription = async (d) => { this.localDescription = d; };
+        this.close = () => {};
+      };
+      imP2p.peers = {};
+      await imP2pHostAngebot('g1', { t: 'offer', gen: 3, sdp: 'v=0\r\n' });
+      await imP2pHostAngebot('g1', { t: 'offer', gen: 3, sdp: 'v=0\r\n' });
+      if (pcCount !== 1) f.push('Doppeltes Offer gleicher Generation baute Peer neu: pcCount=' + pcCount);
+
+      // 2. Sprungfreie Renn-Serveruhr (imRennenServerJetzt): +-650 ms Offset-Sprung verschiebt die Rennuhr nicht schlagartig.
+      im.offset = 1000;
+      im.rennen = { nr: 1, pt: 'v', gestartet: true };
+      const tVor = imRennenServerJetzt();
+      im.offset = 350; // plötzlicher -650 ms Sprung im 10er-Fenster
+      const tNach = imRennenServerJetzt();
+      if (tNach < tVor - 2 || Math.abs(tNach - tVor) > 30) {
+        f.push('imRennenServerJetzt sprang bei Offset-Wechsel: delta=' + (tNach - tVor) + ' ms');
+      }
+
+      // 3. Kurvige Carrera-Strecke ueber Server-Relay (750-ms-Abrufe, 0,75..2,1 s Jitter, starkes Gas/Bremse/Lenken):
+      //    0 Rueckschritte, 0 Teleports, 0 Stillstands-Haenger und enge Spurtreue.
+      const rAt = (ts) => 0.12 + 0.055 * Math.sin(ts * 2.4) + 0.02 * Math.cos(ts * 5.1);
+      const qAt = (ts) => 3.0 * Math.sin(ts * 2.1);
+      const vTab = [0];
+      for (let ms = 1; ms <= 25000; ms++) vTab[ms] = vTab[ms - 1] + rAt(ms / 1000) / 1000;
+      const jitters = [950, 1650, 800, 2100, 1200, 1450, 750, 1900, 1100, 1550];
+      const pakete = [];
+      for (let pollT = 0, idx = 0; pollT < 24500; pollT += IM_POLL_RENNEN_MS, idx++) {
+        const pr = [];
+        for (let j = 3; j >= 0; j--) {
+          const tS = Math.max(0, Math.round(pollT - j * IM_PROBE_MS));
+          pr.push(imSampleEncode({
+            t: tS, v: vTab[tS] % 1, q: qAt(tS / 1000), rate: rAt(tS / 1000),
+            lenk: 0.25 * Math.sin(tS / 400), br: Math.cos(tS / 1000 * 2.4) < -0.3, li: true
+          }));
+        }
+        pakete.push({ an: pollT + jitters[idx % jitters.length], pr });
+      }
+      const g = imGeistNeu('kurve');
+      let vor = null, rueck = 0, snaps = 0, haenger = 0, maxFehl = 0, sumFehl = 0, nF = 0, maxQ = 0;
+      for (let fr = 0; fr <= 24 * 60; fr++) {
+        const jetzt = Math.round(fr * 1000 / 60);
+        for (const p of pakete) {
+          if (!p.da && p.an <= jetzt) { p.da = true; imGeistFuettern(g, p.pr.map(imSampleDecode), 1, jetzt); }
+        }
+        const anz = imGeistSchritt(g, jetzt, 1 / 60);
+        if (!anz) continue;
+        if (vor !== null && jetzt > 3000) {
+          const dv = anz.v - vor;
+          if (dv < -1e-9) rueck++;
+          if (Math.abs(dv) > 0.01) snaps++;
+          if (dv < 0.0003) haenger++;
+          const err = Math.abs(anz.v - vTab[jetzt]);
+          maxFehl = Math.max(maxFehl, err);
+          sumFehl += err;
+          nF++;
+          maxQ = Math.max(maxQ, Math.abs(anz.q));
+        }
+        vor = anz.v;
+      }
+      const avgFehl = sumFehl / Math.max(1, nF);
+      if (rueck > 0) f.push('Kurven-Relay fuhr rueckwaerts: ' + rueck + ' Frames');
+      if (snaps > 0) f.push('Kurven-Relay sprang hart: ' + snaps + ' Frames');
+      if (haenger > 0) f.push('Kurven-Relay blieb auf freier Strecke stehen: ' + haenger + ' Frames');
+      if (maxFehl > 0.11 || avgFehl > 0.045) f.push('Kurven-Relay Abweichung zu gross: avg=' + avgFehl.toFixed(3) + ' max=' + maxFehl.toFixed(3));
+      if (maxQ > 3.6) f.push('Kurven-Relay flog seitlich von der Bahn: maxQ=' + maxQ.toFixed(2));
+      mass.push('Kurven-Relay: 0 Rueck/Snaps/Haenger, Mittel ' + (avgFehl * 100).toFixed(1) + ' % Runde, Max ' + (maxFehl * 100).toFixed(1) + ' %, HUD ruhig');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      raceState = rsVor;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -157564,13 +157693,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const IM_CF_BLOCK_MS = 300000;               // 5 min Merker, wenn WebSocket durch Firewall/Netz blockiert ist
   const IM_CF_WS_PROBE_MS = 2500;              // kurze Kanten-Pruefung /ws-ping (0 DO-Aufrufe)
   const IM_CF_HTTP_TIMEOUT_MS = 4500;          // v1.8.232: Schutz vor haengenden HTTP-Anfragen in teilblockierten Netzen
-  const IM_CF_STANDBY_MS = 3500;               // v1.8.232: Apps-Script-Bruecke in der CF-Lobby fuer Mitspieler hinter Firewalls
+  const IM_CF_STANDBY_MS = 2000;               // v1.8.236: schneller Wechsel auf Apps Script, wenn ein Mitspieler hinter Firewall beitritt
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const IM_CODE_LAENGE = 5;
-  const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
+  const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 750, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
-  // v1.8.155: Probe alle 250 ms (vorher 333), und beim Senden geht zusaetzlich eine frische Probe mit (imStandJetzt).
-  const IM_PROBE_MS = 250;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
+  // v1.8.155/v1.8.236: Probe alle 200 ms (4 Proben decken 800 ms > 750 ms Renntakt lueckenlos ab), plus frische Probe in imStandJetzt.
+  const IM_PROBE_MS = 200;           // Positionsprobe im Rennen (bis zu 4 gehen je Aufruf mit)
   const IM_GEIST_GLAETTEN_S = 0.12;  // Nachfuehren der Querlage (Bildtakt)
   // v1.8.155: Hochrechnen (dead reckoning) statt Anzeige weit hinter der neuesten Probe, siehe imGeistZiel/imGeistSchritt.
   const IM_EXTRA_MIN_MS = 600, IM_EXTRA_MAX_MS = 4000;   // so weit ueber die neueste Probe hinaus wird hochgerechnet
@@ -157643,6 +157772,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     im.offset = im.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).off;
   }
   function imServerJetzt() { return Date.now() + im.offset; }
+  // v1.8.236: Sprungfreie Server-Uhr waehrend eines laufenden Rennens (am Rennen gespeichert, kein Zustand zwischen Rennen):
+  // gleicht Schwankungen von im.offset durch asymmetrische HTTP-Antworten sanft mit max. 50 ms/s aus statt hart zu springen.
+  function imRennenServerJetzt() {
+    const now = Date.now(), ziel = im.offset, r = im.rennen;
+    if (!im.an || !r) return now + ziel;
+    if (!Number.isFinite(r.uhrOff) || Math.abs(ziel - r.uhrOff) > 5000) {
+      r.uhrOff = ziel;
+      r.uhrAt = now;
+      return now + ziel;
+    }
+    const dt = Math.max(0, Math.min(2, (now - (r.uhrAt || now)) / 1000));
+    r.uhrAt = now;
+    const diff = ziel - r.uhrOff, maxStep = 50 * dt;
+    if (Math.abs(diff) <= maxStep) r.uhrOff = ziel;
+    else r.uhrOff += Math.sign(diff) * maxStep;
+    return now + r.uhrOff;
+  }
   // v1.8.171: Eigener P2P-Uhrabgleich gegen die Host-Uhr (Date.now() des Hosts), voellig getrennt von den
   // Apps-Script-HTTP-Abrufen (im.offset). Nutzt nur die kuerzesten P2P-Umlaufzeiten (RTT), also +-2 bis 10 ms genau.
   function imP2pClockProbe(t0, t1, hts) {
@@ -157868,7 +158014,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Teil + Anteil im Teil, Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt
   // (stetig ueber den Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
   // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, hatTempo: false, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
   function imGeistIstP2p(g, mono) {
     if (!g) return false;
     const now = Number.isFinite(mono) ? mono : performance.now();
@@ -157879,7 +158025,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imGeistProbe(g, tz, v, q, periode) {
     if (!Number.isFinite(tz) || !Number.isFinite(v)) return false;
-    if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; }
+    if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; g.hatTempo = false; }
     const P = g.periode, l = g.proben[g.proben.length - 1];
     if (l && tz <= l.t) return false;   // doppelt oder veraltet
     let wert = ((v % P) + P) % P;
@@ -157925,14 +158071,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const grenze = 2 * (g.periode || 1);   // mehr als 2 Runden je s ist Unsinn
     return Math.max(-grenze, Math.min(grenze, r));
   }
-  // v1.8.155/v1.8.171: die Lage zur Zeit t (Uhr der Quelle). Bis zur neuesten Probe wie bisher zwischen den Proben, danach
-  // HOCHGERECHNET (dead reckoning) mit Tempo und Beschleunigung der neuesten Proben, hoechstens g.horizont ms weit; ein
-  // bremsendes Auto kommt dabei zum Stehen statt rueckwaerts zu rollen. Gibt { v, q, r } zurueck (r = Tempo jetzt).
+  // v1.8.236: Mittleres Reisetempo der laufenden Fahrt (letzte ~2,4 s im Probenpuffer, ohne Standzeiten vor dem Start).
+  // Auf Konstantfahrt exakt === r; auf kurvigen Strecken entspannt die Server-Relay-Hochrechnung nach kurzem Impuls sanft
+  // auf dieses Streckentempo statt Geradengeschwindigkeit oder Vollbremsung sekundenlang blind weiterzuziehen.
+  function imGeistMittelTempo(g, rFallback) {
+    const P = g.proben, per = g.periode || 1;
+    if (!P || P.length < 3) return rFallback;
+    const b = P[P.length - 1];
+    let a = b;
+    for (let i = P.length - 2; i >= 0; i--) {
+      const p = P[i], q = P[i + 1];
+      const segR = Number.isFinite(p.r) ? Math.abs(p.r) : (q.t > p.t ? Math.abs(q.v - p.v) / (q.t - p.t) * 1000 : 0);
+      if (segR < 0.005 * per) break;
+      a = p;
+      if (b.t - a.t >= 2400) break;
+    }
+    const dt = (b.t - a.t) / 1000;
+    if (!(dt >= 0.4)) return rFallback;
+    const rm = (b.v - a.v) / dt;
+    const grenze = 2 * per;
+    return Math.max(-grenze, Math.min(grenze, rm));
+  }
+  // v1.8.155/v1.8.171/v1.8.236: die Lage zur Zeit t (Uhr der Quelle). Bis zur neuesten Probe wie bisher zwischen den Proben,
+  // danach HOCHGERECHNET (dead reckoning). Direkt (p2p) mit voller Beschleunigung fuer < 100 ms Horizont; ueber Server-Relay
+  // mit kurzem Impuls (140 ms) + sanftem Ausgleich aufs mittlere Reisetempo, damit Kurvenfahrten ruhig gleiten statt
+  // vor- und zurueckzuspringen. Gibt { v, q, r } zurueck (r = Tempo jetzt).
   function imGeistZiel(g, t, p2p) {
     const P = g.proben;
     if (!P.length) return null;
     const b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
-    const r = imGeistTempo(g);
+    const r = imGeistTempo(g), per = g.periode || 1;
     if (t <= b.t) { const w = imGeistWert(g, t); return { v: w.v, q: w.q, r }; }
     const minSpan = p2p ? 35 : 50;
     let aAcc = a;
@@ -157944,32 +158112,61 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let acc = 0;
     if (aAcc && Number.isFinite(aAcc.r) && Number.isFinite(b.r) && b.t - aAcc.t >= minSpan) {
       acc = (b.r - aAcc.r) / ((b.t - aAcc.t) / 1000);
-      const am = p2p ? (2 * Math.abs(r) + 0.04 * (g.periode || 1)) : (Math.abs(r) + 0.02 * (g.periode || 1));
+      const am = p2p ? (2 * Math.abs(r) + 0.04 * per) : (Math.abs(r) + 0.02 * per);
       acc = Math.max(-am, Math.min(am, acc));
     }
     let h = Math.min(t - b.t, g.horizont || IM_EXTRA_MAX_MS) / 1000;
-    if (acc && Math.sign(acc) !== Math.sign(r) && r) h = Math.min(h, Math.abs(r / acc));   // bis zum Stillstand
     const aQ = (aAcc && b.t > aAcc.t) ? aAcc : a;
     const qr = aQ && b.t > aQ.t ? (b.q - aQ.q) / (b.t - aQ.t) * 1000 : 0;
-    return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qr * Math.min(h, p2p ? 0.08 : 0.4), r: r + acc * h };
+    if (p2p) {
+      if (acc && Math.sign(acc) !== Math.sign(r) && r) h = Math.min(h, Math.abs(r / acc));   // bis zum Stillstand
+      return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qr * Math.min(h, 0.08), r: r + acc * h };
+    }
+    const qOff = Math.max(-1.0, Math.min(1.0, qr * Math.min(h, 0.06)));
+    if (acc && r && Math.sign(acc) !== Math.sign(r) && Math.abs(r) < 0.045 * per) {
+      const hStop = Math.min(h, Math.abs(r / acc));
+      return { v: b.v + r * hStop + 0.5 * acc * hStop * hStop, q: b.q + qOff, r: r + acc * hStop };
+    }
+    if (Math.abs(r) < 0.003 * per) return { v: b.v, q: b.q, r: 0 };
+    const hImp = Math.min(h, 0.14);
+    let rImp = r + acc * hImp;
+    if (r > 0) rImp = Math.max(r * 0.6, Math.min(r * 1.15, rImp));
+    else rImp = Math.min(r * 0.6, Math.max(r * 1.15, rImp));
+    let v = b.v + 0.5 * (r + rImp) * hImp, rJetzt = rImp;
+    const hRest = h - hImp;
+    if (hRest > 0) {
+      const rMit = imGeistMittelTempo(g, rImp);
+      if (Math.sign(rMit) === Math.sign(rImp) && Math.abs(rMit) > 0.01 * per) {
+        const tau = 0.50, e = Math.exp(-hRest / tau);
+        v += rMit * hRest + (rImp - rMit) * tau * (1 - e);
+        rJetzt = rMit + (rImp - rMit) * e;
+      } else {
+        v += rImp * hRest;
+      }
+    }
+    return { v, q: b.q + qOff, r: rJetzt };
   }
-  // Ein Bildschritt der Anzeige (v1.8.155/v1.8.171): die Anzeige faehrt mit dem hochgerechneten Tempo weiter und wird zur
+  // Ein Bildschritt der Anzeige (v1.8.155/v1.8.171/v1.8.236): die Anzeige faehrt mit dem hochgerechneten Tempo weiter und wird zur
   // hochgerechneten Lage gezogen. Bei frischen direkten WebRTC-Proben (imGeistIstP2p) deutlich knackigere Konstanten
-  // (55 ms laengs, 35 ms quer, 30 ms Lenkung) fuer < 100 ms Gesamtverzug; ueber Relais/WLAN bleiben die sanften Werte.
+  // (55 ms laengs, 35 ms quer, 30 ms Lenkung) fuer < 100 ms Gesamtverzug; ueber Relais/WLAN weites Fangfenster ohne Ruecksprung.
   function imGeistSchritt(g, tServer, dt, mono) {
     const d = Math.max(0, Math.min(0.25, dt || 0));
     const p2p = imGeistIstP2p(g, mono);
     const ziel = imGeistZiel(g, tServer - (g.verzug || 0), p2p);
     if (!ziel) return null;
     const P = g.periode || 1;
-    if (!g.anz || Math.abs(ziel.v - g.anz.v) > P * 0.25) { g.anz = { v: ziel.v, q: ziel.q }; g.lenk = g.lenkZiel || 0; return g.anz; }
+    const hatT = !!(g.mehr || (g.proben && g.proben.length > 1));
+    const snapGrenze = p2p ? P * 0.25 : P * 0.75;
+    if (!g.anz || (!g.hatTempo && hatT) || Math.abs(ziel.v - g.anz.v) > snapGrenze) {
+      g.anz = { v: ziel.v, q: ziel.q }; g.hatTempo = hatT; g.lenk = g.lenkZiel || 0; return g.anz;
+    }
     const fehl = ziel.v - g.anz.v;
     const korrTau = p2p ? IM_P2P_KORR_TAU_S : IM_KORR_TAU_S;
     const korrMax = (p2p ? (1.6 * Math.abs(ziel.r) + 0.08 * P) : (0.6 * Math.abs(ziel.r) + 0.02 * P)) * d;
     let schritt = ziel.r * d + Math.max(-korrMax, Math.min(korrMax, fehl * (1 - Math.exp(-d / korrTau))));
     const steht = 0.002 * P, rNeu = imGeistTempo(g);   // gemeldetes Tempo der neuesten Probe
-    if (rNeu > steht) schritt = Math.max(0, schritt);
-    else if (rNeu < -steht) schritt = Math.min(0, schritt);
+    if (rNeu > steht) schritt = Math.max(p2p ? 0 : 0.35 * Math.max(0, ziel.r) * d, schritt);
+    else if (rNeu < -steht) schritt = Math.min(p2p ? 0 : 0.35 * Math.min(0, ziel.r) * d, schritt);
     else {
       const sMax = (p2p ? 0.15 : 0.05) * P * d;
       schritt = Math.max(-sMax, Math.min(sMax, fehl * (1 - Math.exp(-d / (p2p ? 0.12 : 0.5)))));
@@ -158579,6 +158776,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         imCfStandbySchliessen();
         return;
       }
+      if (im.planTimer) { clearTimeout(im.planTimer); im.planTimer = null; }
       const j = await imPost({ a: 'start', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() });
       if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
       // v1.8.171: Zielzeit in der Host-Uhr (hat) plus Restzeit (inMs) ueber P2P mitschicken, damit Gaeste mit eigenem
@@ -158729,7 +158927,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.8.155: im Rennen zaehlt der Takt ab dem Beginn des Aufrufs (vorher 1 s NACH der Antwort, mit 0,5 bis 2 s je Aufruf
       // also nur alle 1,5 bis 3 s ein neuer Stand). Weiter hoechstens ein Aufruf zur Zeit, also unter der Drossel des Skripts.
       const dauer = Date.now() - t0;
-      if (im.an) imTaktPlanen(!im.fehler && imImRennen() ? Math.max(100, imTaktMs() - dauer) : imTaktMs());
+      if (im.an) imTaktPlanen(!im.fehler && imImRennen() ? Math.max(250, imTaktMs() - dauer) : imTaktMs());
     }
   }
   // Positionsproben im Rennen: alle 250 ms, bis zum naechsten Aufruf hoechstens 4 im Puffer.
@@ -158740,7 +158938,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const o = virt ? imVfOrt() : imEchtOrt();
     if (!o) return;
     im.rennen.pt = virt ? 'v' : 'r';
-    const tz = Math.round(imServerJetzt()), l = im.posPuffer[im.posPuffer.length - 1];
+    const tz = Math.round(imRennenServerJetzt()), l = im.posPuffer[im.posPuffer.length - 1];
     if (l && tz <= l[0]) return;
     im.posPuffer.push(imSampleEncode(imEigeneProbe(tz, virt, o, virt ? 1 : Math.max(1, imStrecke().n), 'srv')));
     if (im.posPuffer.length > 4) im.posPuffer.shift();
@@ -159094,7 +159292,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imGeisterAktualisieren(raum) {
     const meins = imStrecke();
     const da = {};
-    const jetzt = imServerJetzt(), mono = performance.now();
+    const jetzt = imRennenServerJetzt(), mono = performance.now();
     for (const p of (raum.spieler || [])) {
       if (!im.rennen || p.pid === im.pid) continue;
       const s = imStandVon(p, im.rennen.nr), info = p.info || {};
@@ -159143,7 +159341,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const imMalUhr = { zuletzt: 0 };
   function imGeisterMalen(gl, pv, blick, auge) {
     if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
-    imGeisterZeichnen(gl, pv, blick, auge, im.geister, imServerJetzt(), imMalUhr, imP2pJetzt());
+    imGeisterZeichnen(gl, pv, blick, auge, im.geister, imRennenServerJetzt(), imMalUhr, imP2pJetzt());
   }
   // v1.8.130: der gemeinsame Teil fuer beide Quellen (Internet: im.geister mit Server- oder P2P-Uhr; WLAN: mg.geister mit Host-Uhr,
   // 97d-wlan-geister.js). uhr merkt je Quelle das letzte Bild (Bildschritt fuer Verzug und Glaetten).
@@ -159200,7 +159398,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imGeisterSchatten(gl, SP) {
     if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
-    imGeisterSchattenQuelle(gl, SP, im.geister, imServerJetzt(), imMalUhr, imP2pJetzt());
+    imGeisterSchattenQuelle(gl, SP, im.geister, imRennenServerJetzt(), imMalUhr, imP2pJetzt());
   }
 
   // ---- Namensschild ueber jedem Mitspieler (v1.8.136) ---------------------------------------------------------------
@@ -159511,7 +159709,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     });
   }
   function imP2pBrauchtSig() {
-    if (!im.an || !imP2p.aktiv || !imRtcPeerCtor()) return false;
+    if (!im.an || !imP2p.aktiv || !imRtcPeerCtor() || imImRennen()) return false;
     if (imIstHost()) {
       // Host wartet auf Angebote von Gaesten, die noch nicht direkt offen sind (solange andere Spieler im Raum sind).
       const andere = ((im.raum && im.raum.spieler) || []).filter((p) => p && p.pid !== im.pid && imAktiv(p));
@@ -159589,8 +159787,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     peer.state = 'fallback';
     imP2pPeerSchliessen(peer);
     if (imIstHost()) imP2pListeSenden();
-    // v1.8.175: 1 automatischer Neuversuch nach 3 s, wenn der erste Versuch nur an Signalisierungs-Zeitlimit scheiterte.
-    if (!imIstHost() && !imP2p.retryDone && (peer.grund === 'timeout' || peer.grund === 'kein-signal') && im.an && !imP2p.autoRetryTimer) {
+    // v1.8.175/v1.8.236: 1 automatischer Neuversuch nach 3 s NUR wenn noch gar kein Signal ankam ('kein-signal');
+    // bei ICE-Timeout/ICE-Fail trotz erfolgter Signalisierung (NAT/Firewall ohne TURN) nicht erneut auf "verbindet ..." wechseln.
+    if (!imIstHost() && !imP2p.retryDone && peer.grund === 'kein-signal' && im.an && !imP2p.autoRetryTimer) {
       imP2p.retryDone = true;
       imP2p.autoRetryTimer = setTimeout(() => {
         imP2p.autoRetryTimer = null;
@@ -159922,6 +160121,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   async function imP2pHostAngebot(fromPid, msg) {
     // v1.8.175: Offer NIE verwerfen, nur weil fromPid im Lobby-Poll des Hosts noch nicht in im.raum.spieler steht!
     if (!imIstHost() || !fromPid || fromPid === im.pid) return;
+    // v1.8.236: Doppelt zugestelltes Offer derselben Generation ignorieren, damit laufende ICE-Pruefung nicht neu gestartet wird.
+    const vor = imP2p.peers[fromPid];
+    if (vor && vor.gen === msg.gen && (vor.state === 'connecting' || vor.state === 'open')) return;
     const peer = imP2pPeerAnlegen(fromPid, msg.gen);
     if (!peer) return;
     peer.sigRx++;
@@ -160396,14 +160598,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           titel: hatRelay ? t('WebRTC-Verbindung über TURN-Relay') : t('Direkte WebRTC-Verbindung')
         };
       }
-      if (peers.some((p) => p.state === 'connecting')) {
+      if (peers.some((p) => p.state === 'connecting') && !imImRennen()) {
         return { kl: 'connecting', text: 'P2P · ' + t('verbindet …'), titel: t('Direkte Verbindung wird aufgebaut') };
       }
       const fb = imIstHost() ? peers.find((p) => p.state === 'fallback') : imP2p.peers[imP2p.hostPid];
       const g = (fb && fb.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
-      const zus = imP2pGrundText(g, imIstHost());
       if (imIstHost() && !peers.length) return { kl: 'host', text: t('Host') + ' · ' + im.code, titel: t('Warte auf Mitspieler') };
-      return { kl: 'relay', text: t('Server') + (zus ? ' · ' + zus : ' · ~1,4 s'), titel: imP2pFallbackText(fb, imIstHost(), true) };
+      const warn = g === 'skript' ? imP2pGrundText(g, imIstHost()) : '';
+      return { kl: 'relay', text: warn ? (t('Server') + ' · ' + warn) : t('über Server'), titel: imP2pFallbackText(fb, imIstHost(), true) };
     }
     if (typeof mp !== 'undefined' && mp && mp.an) {
       const rtt = (mp.proben && mp.proben.length) ? Math.round(mp.proben.reduce((a, x) => (x.weg < a.weg ? x : a)).weg) : null;
@@ -161532,7 +161734,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     .vf-mp-badge.vf-mp-direct, .vf-mp-badge.vf-mp-wlan, .race-mp-badge.vf-mp-direct, .race-mp-badge.vf-mp-wlan { color: #6ef09a; border-color: rgba(46, 224, 106, .35); }
     .vf-mp-badge.vf-mp-turn, .race-mp-badge.vf-mp-turn { color: #7dd3fc; border-color: rgba(56, 189, 248, .38); }
     .vf-mp-badge.vf-mp-connecting, .race-mp-badge.vf-mp-connecting { color: #ffc864; border-color: rgba(255, 176, 46, .35); }
-    .vf-mp-badge.vf-mp-relay, .race-mp-badge.vf-mp-relay { color: #ffb899; border-color: rgba(255, 130, 80, .35); }
+    .vf-mp-badge.vf-mp-relay, .race-mp-badge.vf-mp-relay { color: #cbd5e1; border-color: rgba(203, 213, 225, .28); }
     .vf-mp-badge.vf-mp-host, .race-mp-badge.vf-mp-host { color: #6ad3ff; border-color: rgba(0, 163, 224, .35); }
     #on-turn-box { margin-top: 8px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
     #on-turn-box > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 0; user-select: none; }
@@ -162082,7 +162284,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // 1. Internet Multiplayer (WebRTC P2P ~50 Hz oder Apps-Script-Relais)
     if (typeof im !== 'undefined' && im && im.an && im.raum && im.geister) {
-      const tIm = typeof imServerJetzt === 'function' ? imServerJetzt() : Date.now();
+      const tIm = typeof imRennenServerJetzt === 'function' ? imRennenServerJetzt() : (typeof imServerJetzt === 'function' ? imServerJetzt() : Date.now());
       const tP2p = typeof imP2pJetzt === 'function' ? imP2pJetzt() : tIm;
       const spieler = im.raum.spieler || [];
       for (const p of spieler) {
