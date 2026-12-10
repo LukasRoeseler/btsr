@@ -18,13 +18,13 @@
   // weich ins Gelaende. Dieselbe Rechnung steht in tools/strecken/echt_lib.py (gelaende_raster), damit die Szenerie
   // (Gebaeude, Tribuenen) in Python auf dieselbe Hoehe gestellt werden kann. Autos, NPCs, Kameras, Schatten, Baeume,
   // Mauern und Boden lesen alle dieses eine Raster.
-  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.1 };
+  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.24 };
   // Belag je Rasterzelle: 0 Rasen, 1 Kies, 2 Asphalt (Auslauf), 3 Beton, 9 Fahrbahn (mit Randstreifen und Boxenbucht).
   const VF_BELAG_NR = { kies: 1, asphalt: 2, beton: 3 }, VF_BELAG_BAHN = 9;
   // Griff neben der Bahn je Belag (Faktor auf den Reibwert) und Kiesbremse (Tempoverlust je Sekunde, exponentiell).
   const VF_BELAG_GRIFF = [0.55, 0.45, 1.0, 1.0], VF_KIES_BREMSE = 4.5;
   // Texturweite (Einheiten je Wiederholung) fuer Fahrbahnasphalt und Auslaufbelaege.
-  const VF_ECHT_TEX = { bahn: 10, kies: 6, asphalt: 10, beton: 12 };
+  const VF_ECHT_TEX = { bahn: 18, kies: 7, asphalt: 12, beton: 12 };
   function vfGelSmooth(e0, e1, x) { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
   // Bilinear im groben Gelaende (DEM), am Rand festgehalten (wie echt_lib.dem_bilinear).
   function vfGelDem(D, x, y) {
@@ -253,46 +253,71 @@
     return { daten: a, dreiecke, kacheln: NX * NZ, fein: kk.reduce((s, v) => s + (v > 2 ? 1 : 0), 0) };
   }
   // ---- Texturen (eigene, kachelbar; Alpha = Glanz) ----
+  // v1.8.214 BESTELLT: "Überarbeite die Streckentexturen, die sind aktuell noch nicht schön und auch weiße Linien und
+  // Randstreifen etc am Rand." 512x512, nahtlos kachelbar: dunkler Rennasphalt ('bahn', u = 0..1 quer ueber die Fahrbahn)
+  // mit drei Fertigerbahnen, feinem Splittkorn, Teernaehten und abgedunkelter Gummispur; hellerer verwitterter Auslauf-Asphalt
+  // ('asphalt'); geharktes Kiesbett ('kies') mit Rillen und plastisch schattierten Kieseln; Betonplatten ('beton') mit Fugen.
   function vfEchtTexturDaten(art) {
-    const W = 256, d = new Uint8Array(W * W * 4);
-    // periodisches Wertrauschen (n x n Stuetzstellen) fuer grosse Flecken, nahtlos
-    const feld = (n, seed) => (x, y) => {
-      const gx = x / W * n, gy = y / W * n, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
-      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), hh = (a, b) => vfHash(((a % n) + n) % n + seed, ((b % n) + n) % n + seed * 3) * 2 - 1;
+    const W = 512, d = new Uint8Array(W * W * 4);
+    const feld = (nx, ny, seed) => (x, y) => {
+      const gx = x / W * nx, gy = y / W * ny, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const hh = (a, b) => vfHash(((a % nx) + nx) % nx + seed, ((b % ny) + ny) % ny + seed * 3) * 2 - 1;
       const a0 = hh(ix, iy) + (hh(ix + 1, iy) - hh(ix, iy)) * sx, a1 = hh(ix, iy + 1) + (hh(ix + 1, iy + 1) - hh(ix, iy + 1)) * sx;
       return a0 + (a1 - a0) * sy;
     };
-    const f1 = feld(6, 101), f2 = feld(20, 207), f3 = feld(48, 311);
-    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4, k = vfHash(x + 17, y + 911), k2 = vfHash(x + 5003, y + 77);
-      let r, g, b, a;
-      if (art === 'kies') {
-        // Kies: dunkler Grund (Fugen), die Steine malt kiesSteine darueber
-        const v = 0.62 + 0.06 * f2(x, y) + 0.1 * (k - 0.5);
-        r = 128 * v; g = 121 * v; b = 108 * v; a = 10;
-      } else if (art === 'beton') {
-        const v = 156 + 8 * f1(x, y) + 5 * f3(x, y) + (k - 0.5) * 12;
-        r = v; g = v; b = v * 0.98; a = 30;
-      } else {
-        // Asphalt (Fahrbahn und Auslauf): grau mit Splitt, wenige helle und dunkle Koerner, grosse Flecken schwach
-        const hell = art === 'asphalt' ? 8 : 0;
-        let v = 84 + hell + 2.5 * f1(x, y) + 3 * f2(x, y) + (k - 0.5) * 22 + (k2 > 0.975 ? 38 : 0) - (k2 < 0.03 ? 22 : 0);
-        r = v; g = v * 1.0; b = v * 1.03; a = 26 + 20 * (k2 > 0.9 ? 1 : 0);
+    const fGrob = feld(6, 6, 101), fMittel = feld(22, 22, 207), fFein = feld(84, 84, 311);
+    const fKorn = feld(210, 210, 419), fStreif = feld(28, 5, 523), fRiss = feld(12, 18, 631);
+    for (let y = 0; y < W; y++) {
+      const vN = y / W;
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4, uN = x / W;
+        const k = vfHash(x + 17, y + 911), k2 = vfHash(x + 5003, y + 77);
+        let r, g, b, a;
+        if (art === 'kies') {
+          const rille = Math.sin((uN * 26 + 0.08 * fGrob(x, y)) * Math.PI * 2);
+          const v = 0.64 + 0.11 * rille + 0.06 * fMittel(x, y) + 0.07 * (k - 0.5);
+          r = 148 * v; g = 136 * v; b = 116 * v; a = 8;
+        } else if (art === 'beton') {
+          const fx = Math.min(uN * 2 - Math.floor(uN * 2), 1 - (uN * 2 - Math.floor(uN * 2)));
+          const fy = Math.min(vN * 2 - Math.floor(vN * 2), 1 - (vN * 2 - Math.floor(vN * 2)));
+          const fuge = Math.min(fx, fy) < 0.008 ? -26 : (Math.min(fx, fy) < 0.016 ? 8 : 0);
+          const v = 152 + fuge + 7 * fGrob(x, y) + 5 * fFein(x, y) + 6 * fKorn(x, y) + (k - 0.5) * 8;
+          r = v; g = v * 0.995; b = v * 0.975; a = 24;
+        } else if (art === 'asphalt') {
+          const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? -9 : 0;
+          const splitt = 7.5 * fKorn(x, y) + 4.5 * fFein(x, y) + (k - 0.5) * 7 + (k2 > 0.986 ? 20 : 0) - (k2 < 0.018 ? 12 : 0);
+          const v = 86 + naht + 4 * fGrob(x, y) + 3.5 * fMittel(x, y) + splitt;
+          r = v * 0.99; g = v * 1.0; b = v * 1.025; a = 24 + (k2 > 0.93 ? 12 : 0);
+        } else {
+          const randDist = Math.min(uN, 1 - uN);
+          const gummiBand = Math.max(0, Math.min(1, (randDist - 0.07) / 0.20));
+          const gummi = gummiBand * (0.68 + 0.32 * (0.5 + 0.5 * fStreif(x, y)));
+          const bahn1 = Math.abs(uN - 1 / 3), bahn2 = Math.abs(uN - 2 / 3);
+          const naht = Math.min(bahn1, bahn2) < 0.0045 ? -7.5 : (Math.min(bahn1, bahn2) < 0.010 ? 2.5 : 0);
+          const bahnTon = uN < 1 / 3 ? -1.4 : (uN < 2 / 3 ? 1.2 : -0.4);
+          const teer = Math.abs(fRiss(x, y) + 0.12 * fMittel(x, y)) < 0.016 && fGrob(x, y) > 0.25 ? -9 : 0;
+          const splitt = (6.8 - 2.0 * gummi) * fKorn(x, y) + 3.8 * fFein(x, y) + (k - 0.5) * (6.5 - 1.8 * gummi)
+            + (k2 > 0.985 ? 19 * (1 - 0.45 * gummi) : 0) - (k2 < 0.022 ? 11 : 0);
+          const marbles = randDist < 0.11 && k2 < 0.055 ? -14 : 0;
+          const v = 64 - 11.5 * gummi + bahnTon + naht + teer + marbles + 2.6 * fGrob(x, y) + 2.4 * fMittel(x, y) + splitt;
+          r = v * 0.985; g = v * 0.995; b = v * 1.03;
+          a = Math.round(24 + 22 * gummi + (teer < 0 ? 24 : 0) + (k2 > 0.92 ? 12 : 0));
+        }
+        d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
       }
-      d[i] = Math.max(0, Math.min(255, r)); d[i + 1] = Math.max(0, Math.min(255, g)); d[i + 2] = Math.max(0, Math.min(255, b)); d[i + 3] = a;
     }
     if (art === 'kies') {
-      // Kiesel: runde Steine (Radius 1,2 bis 3,2 px) mit Licht oben links und Schatten unten rechts, ueber den Rand gewickelt
-      // (kachelbar), Farben grau-beige gestreut.
-      const rnd = vfZufall(7717), farben = [[186, 176, 156], [160, 151, 134], [138, 132, 120], [176, 163, 140], [120, 114, 104], [198, 190, 172]];
-      for (let s = 0; s < 4200; s++) {
-        const cx = rnd() * W, cy = rnd() * W, rr = 1.2 + rnd() * 2.0, f = farben[Math.floor(rnd() * farben.length)], hv = 0.85 + rnd() * 0.3;
+      const rnd = vfZufall(7717), farben = [[188, 176, 154], [164, 152, 132], [142, 133, 118], [178, 162, 138], [124, 116, 104], [202, 191, 170]];
+      for (let s = 0; s < 11000; s++) {
+        const cx = rnd() * W, cy = rnd() * W, rr = 1.3 + rnd() * 2.4, f = farben[Math.floor(rnd() * farben.length)], hv = 0.84 + rnd() * 0.32;
+        const rilleH = 1 + 0.08 * Math.sin((cx / W * 26) * Math.PI * 2);
         for (let dy = -Math.ceil(rr); dy <= Math.ceil(rr); dy++) for (let dx = -Math.ceil(rr); dx <= Math.ceil(rr); dx++) {
           const q = (dx * dx + dy * dy) / (rr * rr);
           if (q > 1) continue;
-          const licht = hv * (1.08 - 0.25 * q - 0.12 * (dx + dy) / rr);
+          const licht = hv * rilleH * (1.10 - 0.28 * q - 0.15 * (dx + dy) / rr);
           const i = ((((Math.floor(cy) + dy) % W + W) % W) * W + (((Math.floor(cx) + dx) % W + W) % W)) * 4;
-          d[i] = Math.min(255, f[0] * licht); d[i + 1] = Math.min(255, f[1] * licht); d[i + 2] = Math.min(255, f[2] * licht); d[i + 3] = 18;
+          d[i] = Math.min(255, f[0] * licht); d[i + 1] = Math.min(255, f[1] * licht); d[i + 2] = Math.min(255, f[2] * licht); d[i + 3] = 14;
         }
       }
     }
@@ -469,14 +494,49 @@
   }
   // Belag unter dem Auto als Name (Anzeige, Selbsttest).
   function vfBelagName(b) { return b === VF_BELAG_BAHN ? 'bahn' : b === 1 ? 'kies' : b === 2 ? 'asphalt' : b === 3 ? 'beton' : 'rasen'; }
-  // Nach vfBahnGeometrie (echte Strecke): Asphalt leicht fleckig, Seitenkante dazu, alles auf die Hoehe des Rasters.
+  // Nach vfBahnGeometrie (echte Strecke): Asphalt mit Ideallinien-Gummiabrieb (Anbremsen aussen, Scheitel innen), Seitenkante dazu, alles auf die Hoehe des Rasters.
   function vfEchtBahnNach(bahn, pts, nrm, tiles) {
-    const S = bahn.strasse;
+    const S = bahn.strasse, n = Math.max(1, pts.length - 1), half = vfHalbW();
+    const kap = new Float32Array(n), linie = new Float32Array(n), brems = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 6 + n) % n], p = pts[i], b = pts[(i + 6) % n];
+      const da = Math.atan2(p.x - a.x, -(p.y - a.y)), db = Math.atan2(b.x - p.x, -(b.y - p.y));
+      const ds = Math.hypot(p.x - a.x, p.y - a.y) + Math.hypot(b.x - p.x, b.y - p.y) || 1;
+      kap[i] = Math.atan2(Math.sin(db - da), Math.cos(db - da)) / (ds * 0.5);
+    }
+    for (let i = 0; i < n; i++) {
+      let sK = 0, sV = 0;
+      for (let d = -14; d <= 14; d++) sK += kap[(i + d + n) % n];
+      for (let d = 10; d <= 52; d += 3) sV = Math.max(sV, Math.abs(kap[(i + d) % n]) * (1 - (d - 10) / 55));
+      const kM = sK / 29;
+      const scheitel = Math.max(-0.78, Math.min(0.78, kM * 42));
+      const anbrems = sV > 0.008 && Math.abs(kM) < 0.004 ? -Math.sign(kap[(i + 28) % n]) * Math.min(0.62, sV * 24) : 0;
+      linie[i] = Math.max(-0.78, Math.min(0.78, scheitel + anbrems));
+      brems[i] = Math.min(1, sV * 32 + Math.abs(kM) * 18);
+    }
+    const Z = 45, gitter = new Map();
+    for (let i = 0; i < n; i += 2) {
+      const k = Math.floor(pts[i].x / Z) + ',' + Math.floor(pts[i].y / Z);
+      let l = gitter.get(k); if (!l) { l = []; gitter.set(k, l); } l.push(i);
+    }
     for (let i = 0; i + 7 < S.length; i += 8) {
-      const [hh, gg] = vfRasenFleck(S[i] * 2.3, S[i + 2] * 2.3), m = 1 + 0.06 * hh + 0.03 * gg;
+      const x = S[i], z = S[i + 2], [hh, gg] = vfRasenFleck(x * 2.1, z * 2.1);
+      let m = 1 + 0.055 * hh + 0.025 * gg;
+      const gx = Math.floor(x / Z), gz = Math.floor(z / Z);
+      let bi = -1, bd = 1e18;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const l = gitter.get((gx + a) + ',' + (gz + b)); if (!l) continue;
+        for (let k = 0; k < l.length; k++) { const j = l[k], dx = pts[j].x - x, dy = pts[j].y - z, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = j; } }
+      }
+      if (bi >= 0 && bd < (half + 4) * (half + 4)) {
+        const qNorm = ((x - pts[bi].x) * nrm[bi].x + (z - pts[bi].y) * nrm[bi].y) / half;
+        const abstand = Math.abs(qNorm - linie[bi]);
+        const spur = Math.max(0, 1 - abstand / 0.52);
+        m *= 1 - (0.07 + 0.09 * brems[bi]) * spur * spur + (Math.abs(qNorm) > 0.78 ? 0.04 : 0);
+      }
       S[i + 5] *= m; S[i + 6] *= m; S[i + 7] *= m;
     }
-    const half = vfHalbW(), kw = TRACK_KERB_W, bucht = vfBoxBucht(pts, tiles).b;
+    const kw = TRACK_KERB_W, bucht = vfBoxBucht(pts, tiles).b;
     const gasse = (tiles.find((x) => x && x.gasse) || {}).gasse || null;
     vfGelSchuerze(bahn.rand, pts, nrm, (i, sg) => half + (!gasse && sg === VF_BOX_SEITE ? (bucht[i] || 0) : 0) + kw);
     vfGelAnheben(S, 8, 'h');
@@ -487,6 +547,6 @@
   function vfEchtBelagPuffer(gl, q) {
     const E = VF.frei && VF.frei.echt;
     if (!E) return null;
-    const A = vfEchtBelagGeometrie(E), glanz = { kies: 0.02, asphalt: 0.05, beton: 0.04 };
+    const A = vfEchtBelagGeometrie(E), glanz = { kies: 0.015, asphalt: 0.06, beton: 0.04 };
     return Object.keys(A).filter((k) => A[k].length).map((k) => ({ art: k, pu: vfPufferF(gl, A[k]), tx: vfEchtTextur(gl, k, q), glanz: glanz[k] || 0.03, dreiecke: A[k].length / 24 }));
   }

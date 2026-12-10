@@ -36551,7 +36551,8 @@
       const vEinh = 3.0 * vfPfadK(), soll = vfAnzeigeKmh(3.0) / 3.6 * 1.845;
       if (Math.abs(vEinh / soll - 1) > 1e-9) f.push('echte Strecke: Weg ' + vEinh.toFixed(2) + ' statt ' + soll.toFixed(2) + ' E./s');
       vfHandlingSetzen('gt3');
-      if (vfTempoFaktor({ massstab: 1.845 }) !== 1) f.push('GT3 auf echter Strecke ' + vfTempoFaktor({ massstab: 1.845 }));
+      if (vfTempoFaktor(null) !== 1 || vfTempoFaktor({ massstab: 0 }) !== 1) f.push('GT3 gebaute/freie Bahn ' + vfTempoFaktor(null));
+      if (Math.abs(vfTempoFaktor({ massstab: 1.845 }) - fm) > 1e-12) f.push('GT3 auf echter Strecke ' + vfTempoFaktor({ massstab: 1.845 }));
       mass.push('Weg x' + (p.weg10 / g.weg10).toFixed(2) + ', echte Strecken x' + fm.toFixed(3));
       // Alles Angezeigte ohne Tempofaktor (Quelltext-Wache): Sichtfeld, Rumpeln, HUD, zweiter Spieler, Tutorial.
       for (const fn of [vfKameraEffekt, rmCues, vfHud, vfSplitHud, vfTutTick]) if (/tempoFaktor/.test(String(fn))) f.push(fn.name + ' mit Tempofaktor');
@@ -42517,4 +42518,100 @@
       } finally { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC DRIFT ausgeblendet, Drift-Gasfenster ' + w40.toFixed(0) + '..' + w100.toFixed(0) + ' Grad, Rasen (rore/rasen) 100 % nahtlos' };
+  });
+
+  // v1.8.214 BESTELLT: Pacejka Lenkwinkel <= 45°, Reifenverschleiss in der virtuellen Garage, Hockenheim 1:1 GT3 + Texturen +
+  // FIA-Randsteine + physische Kerb-Karte, AR-Gyro Sensorinterpolation und Stillstandsruhe.
+  stAdd('Virtuell v1.8.214: Pacejka max. 45 Grad Spurwinkel, Reifenverschleiss in der Garage, Hockenheim 1:1 GT3 + 512er Texturen + FIA-Kerbs, AR-Gyro Interpolation', async () => {
+    const f = [], mass = [];
+    const merkH = localStorage.getItem(VF_HANDLING_STORE), merkR = localStorage.getItem(VF_REIFEN_STORE);
+    const merkVF = { aktiv: VF.aktiv, pts: VF.pts, sprLen: VF.sprLen, frei: VF.frei };
+    try {
+      // 1. Pacejka ('schnell'): echter 3D-Spurwinkel auf der 1:50-Bahn und Radanzeige hoechstens 45 Grad.
+      vfHandlingSetzen('schnell');
+      const Pp = vfHandlingProfil(Object.assign({}, VF_GT3, { lenkGrad: 45 }));
+      const spurGrad3D = Math.atan((REAL_SCALE / 50) * Math.tan(Pp.lenkGrad * Math.PI / 180)) * 180 / Math.PI;
+      if (!(spurGrad3D <= 45.001 && spurGrad3D >= 44.9)) f.push('Pacejka 3D-Spurwinkel ' + spurGrad3D.toFixed(2) + ' Grad');
+      if (!((Pp.lenkGradAnz || 0) <= 45.001)) f.push('Pacejka Radwinkel ' + Pp.lenkGradAnz);
+      mass.push('Pacejka max ' + spurGrad3D.toFixed(1) + '°');
+
+      // 2. Virtuelle Garage: Reifenverschleiss direkt unter Tankverbrauch, Stufen + Laengenfaktor + Echtfahrt unberuehrt.
+      localStorage.removeItem(VF_REIFEN_STORE);
+      if (vfReifenStufe().f !== 1) f.push('Reifen Vorgabe nicht 1x');
+      localStorage.setItem(VF_REIFEN_STORE, 'eins');
+      vfGarageSeite();
+      const gOpt = $('vg-optionen');
+      const zSprit = gOpt && gOpt.querySelector('[data-feld="sprit"]');
+      const zReif = gOpt && gOpt.querySelector('[data-feld="reifen-verschleiss"]');
+      if (!zReif) f.push('Reifenverschleiss-Zeile fehlt in der Garage');
+      else {
+        if (zSprit && zSprit.nextElementSibling !== zReif) f.push('Reifenverschleiss steht nicht direkt neben Tankverbrauch');
+        zReif.querySelector('[data-d="1"]').click();
+        if (localStorage.getItem(VF_REIFEN_STORE) !== 'zwei') f.push('Reifen rechts -> ' + localStorage.getItem(VF_REIFEN_STORE));
+        zReif.querySelector('[data-d="1"]').click();
+        if (localStorage.getItem(VF_REIFEN_STORE) !== 'aus') f.push('Reifen weiter rechts -> ' + localStorage.getItem(VF_REIFEN_STORE));
+        zReif.querySelector('[data-d="-1"]').click();
+        zReif.querySelector('[data-d="-1"]').click();
+        if (localStorage.getItem(VF_REIFEN_STORE) !== 'eins') f.push('Reifen zurueck -> ' + localStorage.getItem(VF_REIFEN_STORE));
+      }
+      for (const W of [I18N_EN, I18N_ES]) {
+        if (!W['Reifenverschleiß']) f.push('Uebersetzung Reifenverschleiß fehlt');
+        if (!Object.keys(W).some((k) => k.indexOf('Wie schnell sich die Reifen in der virtuellen Fahrt') === 0)) f.push('Reifen-Erklaerung ohne Uebersetzung');
+      }
+      const dH = await vfFreiLaden('hockenheim');
+      Object.assign(VF, { aktiv: true, pts: vfSchliessstelle(dH.pts), sprLen: null, frei: dH });
+      localStorage.setItem(VF_REIFEN_STORE, 'eins');
+      const rfH = vfReifenFaktor();
+      if (!(rfH > 0.08 && rfH < 0.22)) f.push('Hockenheim Reifenfaktor ' + rfH.toFixed(3));
+      localStorage.setItem(VF_REIFEN_STORE, 'aus');
+      if (vfReifenFaktor() !== 0 || (physEngine.config.tyreEffect > 0 && tyreSimOn())) f.push('Reifen Aus schaltet tyreSimOn nicht ab');
+      VF.aktiv = false;
+      if (vfReifenFaktor() !== 1) f.push('echtes Fahren Reifenfaktor ' + vfReifenFaktor());
+      mass.push('Reifenfaktor Hockenheim ' + rfH.toFixed(3));
+
+      // 3. Hockenheim 1:1 GT3-Skalierung, 512er Texturen mit Gummispur, rot-weisse FIA-Kerbs + Kerb-Karte.
+      for (const hm of ['gt3', 'librecorsa']) {
+        vfHandlingSetzen(hm);
+        if (Math.abs(vfTempoFaktor(dH) - vfMassstabFaktor(dH)) > 1e-9) f.push(hm + ' Hockenheim Tempofaktor ' + vfTempoFaktor(dH));
+      }
+      const tb = vfEchtTexturDaten('bahn'), ta = vfEchtTexturDaten('asphalt'), tk = vfEchtTexturDaten('kies');
+      if (tb.w !== 512 || ta.w !== 512 || tk.w !== 512) f.push('Echt-Textur nicht 512: ' + tb.w);
+      let sMitte = 0, sRand = 0, nS = 0;
+      for (let y = 0; y < 512; y += 8) {
+        for (let dx = 0; dx < 24; dx += 4) {
+          sRand += tb.d[(y * 512 + dx) * 4];
+          sMitte += tb.d[(y * 512 + 244 + dx) * 4];
+          nS++;
+        }
+      }
+      if (!(sMitte / nS < sRand / nS - 5)) f.push('Rennasphalt ohne dunklere Gummispur (' + (sMitte / nS).toFixed(1) + ' vs ' + (sRand / nS).toFixed(1) + ')');
+      if (!(ta.d[0] > sMitte / nS)) f.push('Auslauf-Asphalt nicht heller als Gummispur');
+      const mkK = (dH.markierungen || []).filter((m) => m.streifen > 0);
+      if (!mkK.length || mkK.some((m) => !(m.farbe[0] > 0.7 && m.farbe[2] < 0.25))) f.push('Hockenheim-Kerbs nicht FIA-rot/weiss');
+      const P0 = vfSchliessstelle(dH.pts), N0 = trackNormals(P0), ek = vfEchtKerbBauen(P0, N0, dH);
+      let mitKerb = 0, ohneKerb = 0;
+      for (let i = 0; i < P0.length; i++) { if (ek && ek.s[i]) mitKerb++; else ohneKerb++; }
+      if (!(mitKerb > 400 && ohneKerb > 800)) f.push('Kerb-Karte unplausibel: ' + mitKerb + ' mit / ' + ohneKerb + ' ohne');
+      mass.push('Kerbs ' + mitKerb + '/' + P0.length + ' Punkte');
+
+      // 4. AR-Gyro: Winkelinterpolation ueber 360°-Grenze und Stillstandsfilterung.
+      const pr = [{ t: 100, a: 355, b: 40, g: -4 }, { t: 120, a: 5, b: 44, g: 4 }];
+      const pi = vfGyProbe(pr, 110);
+      const aNorm = ((pi.a % 360) + 360) % 360;
+      if (!((aNorm < 0.01 || aNorm > 359.99) && Math.abs(pi.b - 42) < 0.01 && Math.abs(pi.g) < 0.01)) f.push('vfGyProbe Interpolation: ' + JSON.stringify(pi));
+      const pose0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
+      const c0 = vfGyZentrum(pose0);
+      const mKlein = vfGyMischen(pose0, vfGyMitZentrum(pose0, [c0[0] + 1, c0[1], c0[2]]));
+      const mGross = vfGyMischen(pose0, vfGyMitZentrum(pose0, [c0[0] + 20, c0[1], c0[2]]));
+      const aKlein = (vfGyZentrum(mKlein)[0] - c0[0]) / 1, aGross = (vfGyZentrum(mGross)[0] - c0[0]) / 20;
+      if (!(aKlein < 0.3 && aGross > 0.9)) f.push('AR-Gyro Mischung 1mm/20mm: ' + aKlein.toFixed(2) + '/' + aGross.toFixed(2));
+      mass.push('AR-Gyro 1mm ' + Math.round(aKlein * 100) + '% / 20mm ' + Math.round(aGross * 100) + '%');
+    } finally {
+      if (merkH === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merkH);
+      vfHandlingCache = null;
+      if (merkR === null) localStorage.removeItem(VF_REIFEN_STORE); else localStorage.setItem(VF_REIFEN_STORE, merkR);
+      Object.assign(VF, merkVF);
+      try { vfGarageSeite(); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
   });

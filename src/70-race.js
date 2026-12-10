@@ -6961,7 +6961,7 @@
   }
 
   function fuelSimOn() { return fuelDrainPerSec > 0 && (typeof vfSpritFaktor !== 'function' || vfSpritFaktor() > 0); }   // v1.8.78: virtuell mit Tankverbrauch Aus: wie Regler 0
-  function tyreSimOn() { return physEngine.config.tyreEffect > 0; }
+  function tyreSimOn() { return physEngine.config.tyreEffect > 0 && (typeof vfReifenFaktor !== 'function' || vfReifenFaktor() > 0); }   // v1.8.214: virtuell mit Reifenverschleiss Aus: wie Regler 0
 
   // ====================================================================================
   // DIE TANKMENGE: DREI STUFEN STATT JA/NEIN
