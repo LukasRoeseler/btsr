@@ -8251,7 +8251,7 @@
     const q = Math.abs(o.quer);
     const kerbRand = ek ? (ekW + VF_AUTO.B * 0.25) : (vfHalbW() * 2 * 0.095);
     const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
-    const kerbStoss = (ek ? true : !vfRandFlach()) && kerb;   // v1.8.203 / v1.8.214: echte FIA-Betonkerbs rattern immer physisch, Carrera-Hybrid-Randstreifen nur bei 3D-Stufe
+    const kerbStoss = !vfRandFlach() && kerb || !!(ek && kerb);   // v1.8.203 / v1.8.214: echte FIA-Betonkerbs rattern immer physisch, Carrera-Hybrid-Randstreifen nur bei 3D-Stufe
     VF.kerbJetzt = kerbStoss;
     VF.echtKerbTiefe = (ek && kerb && p1) ? Math.max(0.15, Math.min(1, (q - (vfHalbW() + bucht - VF_AUTO.B * 0.5)) / (VF_AUTO.B * 0.75))) : 0;
     // v1.8.13: Randsteinseite relativ zum Auto (+1 rechts) fuer den Rad-Stoss des LibreCorsa-Zweispurmodells.

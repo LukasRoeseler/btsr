@@ -74,7 +74,7 @@
         const p1 = proben[i + 1], dt = p1.t - p0.t;
         if (!(dt > 0.1 && dt < 250)) return p0;
         const f = Math.max(0, Math.min(1, (t - p0.t) / dt));
-        return { t, a: vfGyWinkelLerp(p0.a, p1.a, f), b: vfGyWinkelLerp(p0.b, p1.b, f), g: vfGyWinkelLerp(p0.g, p1.g, f) };
+        return { t, a: vfGyWinkelLerp(p0.a || 0, p1.a || 0, f), b: vfGyWinkelLerp(p0.b || 0, p1.b || 0, f), g: vfGyWinkelLerp(p0.g || 0, p1.g || 0, f) };
       }
     }
     return proben[0];
