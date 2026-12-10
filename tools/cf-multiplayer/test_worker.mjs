@@ -582,6 +582,46 @@ await test('10. Edge /ws-ping probe (0 DO calls, 101 upgrade + clean close, 426 
   assert.equal(h.audit.jurisdictionCalls.length, 0, '/ws-ping must not wake any Durable Object');
 });
 
+await test('11. Cross-network bridge: optional requested room code on POST /rooms (collision fallback) & umzug_as host relay', async () => {
+  const h = createMockHarness();
+  const r1 = await (await h.call('/rooms', {
+    method: 'POST',
+    body: JSON.stringify({ code: 'AB234', name: 'PhoneHost', info: { m: 'v' }, plan: { modus: 'laps', limit: 3 }, pub: true })
+  })).json();
+  assert.equal(r1.ok, true);
+  assert.equal(r1.code, 'AB234', 'requested valid room code should be honored when free');
+
+  // Second room requesting an already-occupied code must fall back cleanly to a different 5-char code.
+  const r2 = await (await h.call('/rooms', {
+    method: 'POST',
+    body: JSON.stringify({ code: 'AB234', name: 'OtherHost', info: { m: 'v' }, plan: { modus: 'laps', limit: 3 }, pub: true })
+  })).json();
+  assert.equal(r2.ok, true);
+  assert.notEqual(r2.code, 'AB234');
+  assert.equal(r2.code.length, 5);
+
+  // umzug_as is host-only and relays target Apps Script code to CF guests.
+  const g1 = await (await h.call('/rooms/AB234/join', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'CfGuest', info: { m: 'v' } })
+  })).json();
+  const hostWs = (await h.call(`/ws?code=AB234&pid=${r1.pid}&tok=${r1.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const guestWs = (await h.call(`/ws?code=AB234&pid=${g1.pid}&tok=${g1.tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const { inst: roomDO } = h.getRoomEntry('AB234');
+  hostWs.received.length = 0;
+  guestWs.received.length = 0;
+
+  // Guest cannot broadcast umzug_as.
+  await roomDO.webSocketMessage(guestWs.peer, JSON.stringify({ t: 'umzug_as', code: 'AB234' }));
+  assert.equal(hostWs.received.length, 0);
+
+  // Host broadcasts umzug_as to guests (never echoed back to host).
+  await roomDO.webSocketMessage(hostWs.peer, JSON.stringify({ t: 'umzug_as', code: 'AB234' }));
+  assert.equal(hostWs.received.length, 0);
+  assert.equal(guestWs.received.length, 1);
+  assert.deepEqual(JSON.parse(guestWs.received[0]), { t: 'umzug_as', code: 'AB234' });
+});
+
 if (!process.exitCode) {
   console.log(`\nALL ${passed} WORKER + GDPR TESTS PASSED.`);
 }

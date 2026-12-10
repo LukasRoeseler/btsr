@@ -39,6 +39,8 @@
   const IM_CF_INIT_MS = 3500;                  // v1.8.194: Initial-WebSocket-Timeout (z. B. HTTP/3 geht durch, TCP-WS blockiert)
   const IM_CF_BLOCK_MS = 300000;               // 5 min Merker, wenn WebSocket durch Firewall/Netz blockiert ist
   const IM_CF_WS_PROBE_MS = 2500;              // kurze Kanten-Pruefung /ws-ping (0 DO-Aufrufe)
+  const IM_CF_HTTP_TIMEOUT_MS = 4500;          // v1.8.232: Schutz vor haengenden HTTP-Anfragen in teilblockierten Netzen
+  const IM_CF_STANDBY_MS = 3500;               // v1.8.232: Apps-Script-Bruecke in der CF-Lobby fuer Mitspieler hinter Firewalls
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const IM_CODE_LAENGE = 5;
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
@@ -91,7 +93,7 @@
                  lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastStandKey: '', lastInfoKey: '',
                  geschlossen: false, fallbackToastAt: 0,
                  hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
-                 wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null };
+                 wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null, standby: null };
   const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
@@ -714,10 +716,22 @@
 
   // ---- Server ----------------------------------------------------------------------------------------------------
   function imUrl() { try { return chOnline().url || CH_STANDARD_URL; } catch (e) { return CH_STANDARD_URL; } }
-  async function imPost(d) {
+  async function imPost(d, timeoutMs) {
     const t0 = Date.now();
     // text/plain ohne JSON-Kopf: kein CORS-Vorabruf (wie chEintragSenden).
-    const r = await fetch(imUrl(), { method: 'POST', body: JSON.stringify(Object.assign({ art: 'raum' }, d)), cache: 'no-store' });
+    const init = { method: 'POST', body: JSON.stringify(Object.assign({ art: 'raum' }, d)), cache: 'no-store' };
+    let tm = null;
+    if (timeoutMs > 0 && typeof AbortController === 'function') {
+      const ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      tm = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* egal */ } }, timeoutMs);
+    }
+    let r;
+    try {
+      r = await fetch(imUrl(), init);
+    } finally {
+      if (tm) clearTimeout(tm);
+    }
     const t1 = Date.now();
     const j = await r.json();
     if (j && Number.isFinite(j.zeit)) {
@@ -790,30 +804,50 @@
         const rnEl = $('im-raumname');
         const rname = String((opts && opts.rname !== undefined ? opts.rname : (rnEl ? rnEl.value : '')) || '').trim().slice(0, 24);
         const payload = { name: imNameLesen(), info: imInfo(), plan: imPlanBauen(), pub, rname };
-        const appsScriptNeu = async () => {
-          const j = await imPost(Object.assign({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12) }, payload));
-          if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-          imBeitretenFertig(j);
+        const erfolgStatus = () => {
           imStatus(pub ? t('Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.') : t('Privater Raum erstellt. Nur mit dem Raumcode erreichbar.'));
         };
+        const appsScriptNeu = async (vorhanden) => {
+          const j = (vorhanden && vorhanden.ok && vorhanden.code)
+            ? vorhanden
+            : await imPost(Object.assign({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12) }, payload));
+          if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+          imBeitretenFertig(j);
+          erfolgStatus();
+        };
         const cfUrl = imCfUrlAktiv();
-        if (cfUrl) {
+        const wsOk = cfUrl ? await imCfWsVorpruefen(cfUrl) : false;
+        if (cfUrl && wsOk) {
+          // v1.8.232: Begleit-Raum auf Apps Script anlegen (gleicher 5-Zeichen-Code auf CF), damit Geraete in Netzen mit
+          // blockiertem *.workers.dev (z. B. Uni-/Firmen-Firewall) den Raum ebenfalls sehen und nahtlos beitreten koennen.
+          let asJ = null;
           try {
-            const j = await imCfFetch(cfUrl, '/rooms', { method: 'POST', body: JSON.stringify(payload) });
+            const pr = await imPost(Object.assign({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12) }, payload), 4000);
+            if (pr && pr.ok && pr.code && pr.pid && pr.tok) asJ = pr;
+          } catch (e) { asJ = null; }
+          try {
+            const cfPayload = asJ ? Object.assign({}, payload, { code: asJ.code }) : payload;
+            const j = await imCfFetch(cfUrl, '/rooms', { method: 'POST', body: JSON.stringify(cfPayload) });
             if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-            imBeitretenFertig(j, cfUrl, () => appsScriptNeu().catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
-            imStatus(pub ? t('Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.') : t('Privater Raum erstellt. Nur mit dem Raumcode erreichbar.'));
+            imBeitretenFertig(j, cfUrl, () => appsScriptNeu(asJ).catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
+            if (asJ) imCfStandbyStarten(asJ);
+            erfolgStatus();
             return;
           } catch (cfErr) {
-            if (!cfErr || !cfErr.fallback) throw cfErr;
+            if (!cfErr || !cfErr.fallback) {
+              if (asJ) imPost({ a: 'weg', code: asJ.code, pid: asJ.pid, tok: asJ.tok }, 3000).catch(() => {});
+              throw cfErr;
+            }
             imCfFallbackToast();
+            await appsScriptNeu(asJ);
+            return;
           }
         }
         await appsScriptNeu();
       } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
     });
   }
-  async function imBeitreten(roh) {
+  async function imBeitreten(roh, quelle) {
     const code = imCodeNorm(roh !== undefined ? roh : ($('im-code-feld') || { value: '' }).value);
     if (!code) { imStatus(t('Der Raumcode hat 5 Zeichen (Buchstaben und Ziffern).'), true); return; }
     if (im.an) { imStatus(t('Du bist schon in einem Raum.')); return; }
@@ -832,8 +866,9 @@
           imBeitretenFertig(j);
           imStatus(t('Im Raum. Der Host startet das Rennen.'));
         };
-        const cfUrl = imCfUrlAktiv();
-        if (cfUrl) {
+        const cfUrl = quelle === 'as' ? '' : imCfUrlAktiv();
+        const wsOk = cfUrl ? await imCfWsVorpruefen(cfUrl) : false;
+        if (cfUrl && wsOk) {
           try {
             const body = { name: imNameLesen(), info: imInfo() };
             if (alt && alt.code === code && alt.pid && alt.tok && alt.cf === cfUrl) {
@@ -841,10 +876,16 @@
               body.tok = alt.tok;
             }
             const j = await imCfFetch(cfUrl, '/rooms/' + encodeURIComponent(code) + '/join', { method: 'POST', body: JSON.stringify(body) });
-            if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-            imBeitretenFertig(j, cfUrl, () => appsScriptBei().catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
-            imStatus(body.pid ? t('Wieder im Raum.') : t('Im Raum. Der Host startet das Rennen.'));
-            return;
+            if (j && j.ok) {
+              imBeitretenFertig(j, cfUrl, () => appsScriptBei().catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
+              imStatus(body.pid ? t('Wieder im Raum.') : t('Im Raum. Der Host startet das Rennen.'));
+              return;
+            }
+            // v1.8.232: Raum existiert nur auf Apps Script (Host hinter Firewall) -> 404 nahtlos auf Apps Script pruefen.
+            const fehl = String((j && j.fehler) || '');
+            if (fehl !== 'Raum nicht gefunden' && fehl !== 'nicht gefunden') {
+              throw new Error(t(fehl || 'abgelehnt'));
+            }
           } catch (cfErr) {
             if (!cfErr || !cfErr.fallback) throw cfErr;
             imCfFallbackToast();
@@ -877,6 +918,7 @@
     const warHost = imIstHost();
     if (imCf.aktiv) {
       const cfUrl = imCf.url, code = im.code, pid = im.pid, tok = im.tok;
+      if (warHost) imCfStandbySchliessen();
       const gesendet = imCfSenden({ t: 'weg' });
       imCf.geschlossen = true;
       imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
@@ -1010,6 +1052,7 @@
         if (!imCfSenden({ t: 'start', plan: imPlanBauen() })) {
           throw new Error(t('Keine Verbindung zum EU-Server'));
         }
+        imCfStandbySchliessen();
         return;
       }
       const j = await imPost({ a: 'start', code: im.code, pid: im.pid, tok: im.tok, plan: imPlanBauen() });
@@ -1061,6 +1104,7 @@
       const plan = imPlanBauen();
       if (imCf.aktiv) {
         imCfSenden({ t: 'plan', plan });
+        if (imCf.standby) imCf.standby.pendingPlan = plan;
         return;
       }
       imP2pEvtAlle({ t: 'plan', plan });
@@ -2724,6 +2768,15 @@
       }
       return;
     }
+    if (m.t === 'umzug_as' && m.code && !imIstHost()) {
+      const zielCode = imCodeNorm(m.code);
+      if (zielCode) {
+        imCf.geschlossen = true;
+        imZuruecksetzen('');
+        imBeitreten(zielCode, 'as');
+      }
+      return;
+    }
     if (m.t === 'raum_zu') {
       if (!imIstHost()) {
         const msg = t('Der Host hat den Raum geschlossen.');
@@ -2922,38 +2975,65 @@
         + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
         + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
         + '<td>' + imEsc(alt) + '</td>'
-        + '<td><button type="button" class="im-join-btn" data-im-code="' + imEsc(r.code) + '"' + (voll ? ' disabled' : '') + '>' + imEsc(voll ? t('Voll') : t('Beitreten')) + '</button></td></tr>';
+        + '<td><button type="button" class="im-join-btn" data-im-code="' + imEsc(r.code) + '"'
+        + (r.quelle ? ' data-im-quelle="' + imEsc(r.quelle) + '"' : '')
+        + (voll ? ' disabled' : '') + '>' + imEsc(voll ? t('Voll') : t('Beitreten')) + '</button></td></tr>';
     }).join('');
+  }
+  // v1.8.232: Raumlisten beider Backends (Cloudflare EU + Apps Script) zusammenfuehren, damit sich Geraete auch ueber
+  // unterschiedliche Netze/Firewalls hinweg (z. B. Uni-PC auf Apps Script + Handy im anderen WLAN auf EU-Server) immer finden.
+  function imBrowserMischen(cfListe, asListe) {
+    const map = new Map();
+    if (Array.isArray(cfListe)) {
+      cfListe.forEach((r) => {
+        if (r && r.code) map.set(r.code, Object.assign({}, r, { quelle: 'cf' }));
+      });
+    }
+    if (Array.isArray(asListe)) {
+      asListe.forEach((r) => {
+        if (!r || !r.code) return;
+        const vor = map.get(r.code);
+        if (!vor) {
+          map.set(r.code, Object.assign({}, r, { quelle: 'as' }));
+        } else if ((r.n || 0) > 1 && (vor.n || 0) <= 1) {
+          // Ein Mitspieler hinter einer Firewall ist bereits dem Apps-Script-Begleitraum beigetreten.
+          map.set(r.code, Object.assign({}, r, { quelle: 'as' }));
+        }
+      });
+    }
+    const out = Array.from(map.values());
+    out.sort((a, b) => ((b.n || 0) - (a.n || 0)) || ((a.alterS || 0) - (b.alterS || 0)));
+    return out;
   }
   async function imBrowserLaden() {
     if (imBrowser.laeuft || im.an) return;
     imBrowser.laeuft = true;
     try {
       const cfUrl = imCfUrlAktiv();
-      if (cfUrl) {
+      let cfListe = null, asListe = null, cfOk = false, asOk = false, asFehl = '';
+      const holeCf = async () => {
+        if (!cfUrl) return;
         const wsOk = await imCfWsVorpruefen(cfUrl);
-        if (wsOk) {
-          try {
-            const j = await imCfFetch(cfUrl, '/rooms', { method: 'GET' });
-            if (j && j.ok && Array.isArray(j.raeume)) {
-              imBrowser.raeume = j.raeume;
-              imBrowser.zuletzt = Date.now();
-              imBrowser.fehler = '';
-              return;
-            }
-          } catch (cfErr) {
-            if (cfErr && cfErr.fallback) imCfFallbackToast();
-            else throw cfErr;
-          }
+        if (!wsOk) return;
+        try {
+          const j = await imCfFetch(cfUrl, '/rooms', { method: 'GET', timeoutMs: 4000 });
+          if (j && j.ok && Array.isArray(j.raeume)) { cfListe = j.raeume; cfOk = true; }
+        } catch (cfErr) {
+          if (cfErr && cfErr.fallback) imCfFallbackToast();
         }
-      }
-      const j = await imPost({ a: 'liste', k: 'l' + Math.random().toString(36).slice(2, 12) });
-      if (j && j.ok && Array.isArray(j.raeume)) {
-        imBrowser.raeume = j.raeume;
+      };
+      const holeAs = async () => {
+        const j = await imPost({ a: 'liste', k: 'l' + Math.random().toString(36).slice(2, 12) }, 7000);
+        if (j && j.ok && Array.isArray(j.raeume)) { asListe = j.raeume; asOk = true; }
+        else if (j && !j.ok && j.fehler !== 'zu schnell') asFehl = t(j.fehler || 'Raumliste nicht verfügbar');
+      };
+      await Promise.allSettled([holeCf(), holeAs()]);
+      if (cfOk || asOk) {
+        imBrowser.raeume = imBrowserMischen(cfListe, asListe);
         imBrowser.zuletzt = Date.now();
         imBrowser.fehler = '';
-      } else if (j && !j.ok && j.fehler !== 'zu schnell') {
-        imBrowser.fehler = t(j.fehler || 'Raumliste nicht verfügbar');
+      } else {
+        imBrowser.fehler = asFehl || t('Raumliste nicht erreichbar');
       }
     } catch (e) {
       imBrowser.fehler = t('Raumliste nicht erreichbar');
@@ -3258,15 +3338,26 @@
     imStatus(msg);
   }
   async function imCfFetch(baseUrl, pfad, opts) {
-    const init = Object.assign({ method: 'GET', cache: 'no-store' }, opts || {});
+    const o = Object.assign({}, opts || {});
+    const timeoutMs = o.timeoutMs > 0 ? o.timeoutMs : IM_CF_HTTP_TIMEOUT_MS;
+    delete o.timeoutMs;
+    const init = Object.assign({ method: 'GET', cache: 'no-store' }, o);
     if (init.body && (!init.headers || !init.headers['Content-Type'])) {
       init.headers = Object.assign({ 'Content-Type': 'application/json' }, init.headers || {});
+    }
+    let tm = null;
+    if (timeoutMs > 0 && typeof AbortController === 'function' && !init.signal) {
+      const ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      tm = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* egal */ } }, timeoutMs);
     }
     let r;
     try {
       r = await fetch(baseUrl + pfad, init);
     } catch (e) {
       throw Object.assign(new Error('EU-Server nicht erreichbar'), { fallback: true });
+    } finally {
+      if (tm) clearTimeout(tm);
     }
     if (r.status === 429 || r.status === 503 || r.status >= 500) {
       throw Object.assign(new Error('EU-Server ' + r.status), { fallback: true, status: r.status });
@@ -3395,8 +3486,113 @@
       imCf.burstTimers.push(id);
     });
   }
+  // v1.8.232: Apps-Script-Begleitraum fuer CF-Hosts: haelt den Raum in der Apps-Script-Raumliste wach und wechselt den Host
+  // automatisch auf Apps Script, sobald ein Mitspieler beitritt, dessen Netz *.workers.dev blockiert.
+  function imCfStandbyStoppen() {
+    const sb = imCf.standby;
+    imCf.standby = null;
+    if (sb && sb.timer) { clearInterval(sb.timer); sb.timer = null; }
+  }
+  function imCfStandbySchliessen(keepalive) {
+    const sb = imCf.standby;
+    imCfStandbyStoppen();
+    if (!sb || !sb.code || !sb.pid || !sb.tok) return;
+    const body = JSON.stringify({ art: 'raum', a: 'weg', code: sb.code, pid: sb.pid, tok: sb.tok });
+    try {
+      fetch(imUrl(), { method: 'POST', body, keepalive: !!keepalive, cache: 'no-store' }).catch(() => {});
+    } catch (e) {
+      if (keepalive) { try { if (navigator.sendBeacon) navigator.sendBeacon(imUrl(), body); } catch (x) { /* egal */ } }
+    }
+  }
+  function imCfZuAppsScriptWechseln(sb, asRaum) {
+    if (!im.an || !imCf.aktiv || !sb || !asRaum) return;
+    const cfUrl = imCf.url, cfCode = im.code, cfPid = im.pid, cfTok = im.tok;
+    const hatCfGaeste = !!(((im.raum && im.raum.spieler) || []).some((p) => p && p.pid && p.pid !== cfPid));
+    imCfStandbyStoppen();
+    if (hatCfGaeste && imCfIstOffen()) {
+      imCfSenden({ t: 'umzug_as', code: sb.code });
+    }
+    imCfSenden({ t: 'weg' });
+    if (cfUrl && cfCode && cfPid && cfTok) {
+      try {
+        fetch(cfUrl + '/rooms/' + encodeURIComponent(cfCode) + '/leave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pid: cfPid, tok: cfTok }),
+          keepalive: true,
+          cache: 'no-store'
+        }).catch(() => {});
+      } catch (e) { /* egal */ }
+    }
+    imCfAufraeumen();
+    im.an = true;
+    im.code = sb.code;
+    im.pid = sb.pid;
+    im.tok = sb.tok;
+    im.host = asRaum.host || sb.pid;
+    im.fehler = 0;
+    im.zuletztOk = Date.now();
+    im.infoGesendet = '';
+    im.stGesendet = '';
+    im.planGesendet = '';
+    imP2pAufraeumen();
+    imP2p.serverIce = Array.isArray(sb.iceServers) ? sb.iceServers.filter((x) => x && x.urls) : [];
+    imP2p.hostPid = '';
+    imP2p.gen++;
+    imSpeichern();
+    imRaumAufnehmen(asRaum);
+    imTaktPlanen(250);
+    if (typeof showHudToast === 'function') showHudToast(t('Mitspieler über Kompatibilitäts-Server verbunden'));
+  }
+  async function imCfStandbyTakt() {
+    const sb = imCf.standby;
+    if (!sb || sb.laeuft) return;
+    if (!im.an || !imCf.aktiv || !imIstHost()) { imCfStandbyStoppen(); return; }
+    if (im.rennen || (im.raum && im.raum.phase === 'rennen')) { imCfStandbySchliessen(false); return; }
+    sb.laeuft = true;
+    try {
+      if (sb.pendingPlan) {
+        const pl = sb.pendingPlan;
+        sb.pendingPlan = null;
+        await imPost({ a: 'plan', code: sb.code, pid: sb.pid, tok: sb.tok, plan: pl }, 4000).catch(() => {});
+      }
+      const d = { a: 'zug', code: sb.code, pid: sb.pid, tok: sb.tok };
+      let info = null, infoJ = '';
+      try { info = imInfo(); infoJ = JSON.stringify(info); } catch (e) { info = null; }
+      if (info && infoJ !== sb.infoKey) d.info = info;
+      const j = await imPost(d, 5000);
+      if (!im.an || !imCf.aktiv || imCf.standby !== sb) return;
+      if (j && j.ok && j.raum) {
+        if (d.info) sb.infoKey = infoJ;
+        const gaeste = (j.raum.spieler || []).filter((p) => p && p.pid && p.pid !== sb.pid && imAktiv(p));
+        if (gaeste.length > 0) {
+          imCfZuAppsScriptWechseln(sb, j.raum);
+        }
+      } else if (j && j.weg) {
+        imCfStandbyStoppen();
+      }
+    } catch (e) { /* naechster Takt */ }
+    finally { sb.laeuft = false; }
+  }
+  function imCfStandbyStarten(asJ) {
+    imCfStandbyStoppen();
+    if (!asJ || !asJ.code || !asJ.pid || !asJ.tok) return;
+    const sb = {
+      code: asJ.code,
+      pid: asJ.pid,
+      tok: asJ.tok,
+      iceServers: Array.isArray(asJ.iceServers) ? asJ.iceServers : [],
+      laeuft: false,
+      timer: null,
+      infoKey: '',
+      pendingPlan: null
+    };
+    sb.timer = setInterval(imCfStandbyTakt, IM_CF_STANDBY_MS);
+    imCf.standby = sb;
+  }
   function imCfAufraeumen() {
     imCf.geschlossen = true;
+    imCfStandbyStoppen();
     if (imCf.posTimer) { clearInterval(imCf.posTimer); imCf.posTimer = null; }
     if (imCf.pingTimer) { clearInterval(imCf.pingTimer); imCf.pingTimer = null; }
     if (imCf.standTimer) { clearInterval(imCf.standTimer); imCf.standTimer = null; }
@@ -3707,6 +3903,7 @@
       return;
     }
     if (m.t === 'start' && m.start) {
+      imCfStandbySchliessen(false);
       const raum = m.raum ? m.raum : Object.assign({}, im.raum || {}, { phase: m.phase || 'rennen', start: m.start, plan: m.plan || (im.raum && im.raum.plan) });
       const nrVor = im.rennenNr;
       const inMs = Number.isFinite(m.zeit) ? Math.max(0, m.start.at - m.zeit) : undefined;
@@ -3739,6 +3936,15 @@
         showHudToast(t('Meisterschaft beendet') + (top ? ': ' + top.n + ' (' + top.p + ' ' + t('Pkt.') + ')' : ''));
       }
       imZeichnen();
+      return;
+    }
+    if (m.t === 'umzug_as' && m.code && !imIstHost()) {
+      const zielCode = imCodeNorm(m.code);
+      if (zielCode) {
+        imCf.geschlossen = true;
+        imZuruecksetzen('');
+        imBeitreten(zielCode, 'as');
+      }
       return;
     }
     if (m.t === 'raum_zu') {
@@ -3843,7 +4049,7 @@
     const listeEl = $('im-liste');
     if (listeEl) listeEl.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('.im-join-btn') : null;
-      if (btn && btn.dataset.imCode) imBeitreten(btn.dataset.imCode);
+      if (btn && btn.dataset.imCode) imBeitreten(btn.dataset.imCode, btn.dataset.imQuelle || '');
     });
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
@@ -3858,6 +4064,7 @@
     const hostWegBeimSchliessen = () => {
       if (!im.an || !imIstHost() || !im.code || !im.pid || !im.tok) return;
       if (imCf.aktiv && imCf.url) {
+        imCfStandbySchliessen(true);
         imCfSenden({ t: 'weg' });
         const cfBody = JSON.stringify({ pid: im.pid, tok: im.tok });
         const cfLeave = imCf.url + '/rooms/' + encodeURIComponent(im.code) + '/leave';
