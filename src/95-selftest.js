@@ -39216,6 +39216,9 @@
     imCfAufraeumen();
     imCf.wsCtor = null;
     imCf.fallbackToastAt = 0;
+    imCf.wsBlockiertBis = 0;
+    imCf.wsOkBis = 0;
+    imCf.wsProbeLaeuft = null;
     imP2p.serverIce = [];
     imP2p.hostPid = ''; imP2p.aktiv = true; imP2p.rtcCtor = null; imP2p.posMs = IM_P2P_POS_MS;
     if (imBrowser.timer) { clearInterval(imBrowser.timer); imBrowser.timer = null; }
@@ -42084,4 +42087,58 @@
       stImZurueck(m);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'HTTP 429 faellt nahtlos auf Apps Script zurueck; leere EU-URL nutzt direkt Apps Script' };
+  });
+
+  // v1.8.194: Firewall laesst HTTP/3 durch, blockiert aber TCP-WebSocket (close 1006) -> automatischer Rueckfall auf Apps Script + /ws-ping Pruefung.
+  stAdd('Online v1.8.194: Blockierter Initial-WebSocket (close 1006) meldet CF-Raum ab und faellt nahtlos auf Apps Script zurueck', async () => {
+    const f = [];
+    const m = stImMerken();
+    const origFetch = window.fetch;
+    try {
+      let leaveCalled = false, fbCalled = false, lastWs = null;
+      window.fetch = async (url) => {
+        const s = String(url || '');
+        if (s.indexOf('/leave') >= 0) { leaveCalled = true; return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+        if (s.indexOf('/health') >= 0) return { ok: true, status: 200, json: async () => ({ ok: true, region: 'eu' }) };
+        return origFetch.apply(window, arguments);
+      };
+      class BlockedWs {
+        constructor(url) { this.url = url; this.readyState = 0; lastWs = this; setTimeout(() => { if (this.onclose) this.onclose({ code: 1006, reason: '' }); }, 0); }
+        close() { this.readyState = 3; }
+      }
+      imCf.wsCtor = BlockedWs;
+      imBeitretenFertig(
+        { code: 'ABCDE', pid: 'h1', tok: 't1', raum: stImRaum([{ pid: 'h1', name: 'Host', info: { m: 'v' }, alter: 0 }], { host: 'h1' }) },
+        'https://omegasim-mp.example.workers.dev',
+        () => { fbCalled = true; }
+      );
+      await new Promise((r) => setTimeout(r, 30));
+      if (!leaveCalled) f.push('CF-Raum wurde beim WS-Rueckfall nicht abgemeldet');
+      if (!fbCalled) f.push('Apps-Script-Rueckfall wurde nicht gerufen');
+      if (imCf.aktiv || im.an) f.push('CF-Zustand nach Rueckfall noch aktiv');
+      if (!(imCf.wsBlockiertBis > Date.now()) || imCfUrlAktiv() !== '') f.push('wsBlockiertBis nicht gesetzt');
+
+      // Testen (#on-cf-test / imCfHealthPruefen) erkennt blockierten WebSocket trotz 200 /health.
+      const resBad = await imCfHealthPruefen('https://omegasim-mp.example.workers.dev');
+      if (resBad.ok !== false || !resBad.wsBlocked) f.push('imCfHealthPruefen erkennt blockierten WS nicht: ' + JSON.stringify(resBad));
+
+      // Mit offenem /ws-ping wird Blockade geloest und ok:true gemeldet.
+      class GoodWs {
+        constructor(url) { this.url = url; this.readyState = 1; setTimeout(() => { if (this.onopen) this.onopen(); }, 0); }
+        close() { this.readyState = 3; }
+      }
+      imCf.wsCtor = GoodWs;
+      const resOk = await imCfHealthPruefen('https://omegasim-mp.example.workers.dev');
+      if (!resOk.ok || imCf.wsBlockiertBis !== 0 || !(imCf.wsOkBis > Date.now())) {
+        f.push('imCfHealthPruefen nach WS-Erfolg falsch: ' + JSON.stringify(resOk));
+      }
+      for (const k of ['WebSocket blockiert (Firewall/Netz)', 'EU-Server WebSocket blockiert (Netz/Firewall), nutze Apps Script']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    finally {
+      window.fetch = origFetch;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Initial-WS 1006 -> /leave + Apps-Script-Rueckfall + wsBlockiertBis + /ws-ping Erkennung ok' };
   });

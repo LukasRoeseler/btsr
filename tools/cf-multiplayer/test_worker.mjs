@@ -26,6 +26,9 @@ class MockWebSocket {
     this.received = [];
     this.closed = null;
   }
+  accept() {
+    this.accepted = true;
+  }
   send(data) {
     if (this.readyState !== 1) throw new Error('WebSocket not open');
     if (this.peer && this.peer.readyState === 1) {
@@ -562,6 +565,21 @@ await test('9. GDPR Audit: ZERO sql.exec, ZERO storage.put, ZERO IP reads, obser
   const wranglerJson = JSON.parse(wranglerRaw.replace(/\/\/.*$/gm, ''));
   assert.equal(wranglerJson.observability.enabled, false, 'observability must be disabled');
   assert.deepEqual(wranglerJson.migrations[0].new_sqlite_classes, ['RoomDO', 'LobbyDO']);
+});
+
+await test('10. Edge /ws-ping probe (0 DO calls, 101 upgrade + clean close, 426 without Upgrade)', async () => {
+  const h = createMockHarness();
+  const r426 = await h.call('/ws-ping');
+  assert.equal(r426.status, 426);
+  const r101 = await h.call('/ws-ping', { headers: { Upgrade: 'websocket' } });
+  assert.equal(r101.status, 101);
+  assert.ok(r101.webSocket, 'expected client webSocket');
+  assert.equal(r101.webSocket.received.length, 1);
+  const msg = JSON.parse(r101.webSocket.received[0]);
+  assert.equal(msg.ok, true);
+  assert.equal(msg.ws, true);
+  assert.equal(r101.webSocket.closed && r101.webSocket.closed.code, 1000);
+  assert.equal(h.audit.jurisdictionCalls.length, 0, '/ws-ping must not wake any Durable Object');
 });
 
 if (!process.exitCode) {

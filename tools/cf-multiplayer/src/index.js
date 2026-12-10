@@ -992,6 +992,21 @@ export default {
       return jsonRes({ ok: true, region: 'eu', ver: 1, zeit: now });
     }
 
+    // Lightweight edge WebSocket reachability probe (0 Durable Object calls, 0 storage, 0 IP reads).
+    // Detects firewalls that allow HTTPS/HTTP3 but reset TCP WebSocket upgrades (close 1006).
+    if (request.method === 'GET' && path === '/ws-ping') {
+      const upgrade = request.headers.get('Upgrade');
+      if (!upgrade || upgrade.toLowerCase() !== 'websocket') {
+        return jsonRes({ ok: false, fehler: 'WebSocket erwartet', zeit: now }, 426);
+      }
+      const pair = new WebSocketPair();
+      const [client, server] = Object.values(pair);
+      if (typeof server.accept === 'function') server.accept();
+      try { server.send(JSON.stringify({ ok: true, region: 'eu', ws: true, zeit: now })); } catch (e) { /* ignore */ }
+      try { server.close(1000, 'ok'); } catch (e) { /* ignore */ }
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
     if (request.method === 'GET' && path === '/rooms') {
       const lobby = euStub(env.LOBBY, 'global');
       const res = await lobby.fetch('https://lobby/list');

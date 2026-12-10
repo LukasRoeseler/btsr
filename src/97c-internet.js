@@ -36,6 +36,9 @@
   const IM_CF_STAND_MS = 1000;                 // Rennstand und Lobby-Plan ueber WebSocket (0 HTTP-Polls)
   const IM_CF_CLOCK_WIN = 12;                  // gleitendes Fenster fuer den eigenen CF-Uhrabgleich
   const IM_CF_RECONN_MS = [500, 1000, 2000, 4000];
+  const IM_CF_INIT_MS = 3500;                  // v1.8.194: Initial-WebSocket-Timeout (z. B. HTTP/3 geht durch, TCP-WS blockiert)
+  const IM_CF_BLOCK_MS = 300000;               // 5 min Merker, wenn WebSocket durch Firewall/Netz blockiert ist
+  const IM_CF_WS_PROBE_MS = 2500;              // kurze Kanten-Pruefung /ws-ping (0 DO-Aufrufe)
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const IM_CODE_LAENGE = 5;
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 1000, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
@@ -86,7 +89,9 @@
   const imCf = { aktiv: false, url: '', ws: null, state: 'off', wsCtor: null, clockProben: [], clockOff: 0, clockReady: false,
                  rtt: null, posTimer: null, pingTimer: null, standTimer: null, burstTimers: [], reconnTimer: null, reconnTry: 0,
                  lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastStandKey: '', lastInfoKey: '',
-                 geschlossen: false, fallbackToastAt: 0 };
+                 geschlossen: false, fallbackToastAt: 0,
+                 hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
+                 wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null };
   const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
@@ -748,7 +753,7 @@
     const el = $('im-status');
     if (el) { el.textContent = text; el.style.color = schlecht ? 'var(--bad)' : ''; }
   }
-  function imBeitretenFertig(j, cfUrl) {
+  function imBeitretenFertig(j, cfUrl, initFallback) {
     im.an = true; im.code = j.code; im.pid = j.pid; im.tok = j.tok; im.name = imNameLesen();
     // v1.8.171: rennenNr zuruecksetzen! Sonst verweigerte imStartPruefen in einem neuen Raum jedes Rennen #1.
     im.rennenNr = 0; im.rennen = null; im.endeNr = -1; im.host = ''; im.fehler = 0; im.geister = {};
@@ -765,6 +770,7 @@
       imCf.url = cfUrl;
       imCf.geschlossen = false;
       imCf.state = 'connecting';
+      imCf.initFallback = typeof initFallback === 'function' ? initFallback : null;
       if (im.timer) { clearTimeout(im.timer); im.timer = null; }
       im.zuletztOk = Date.now();
     }
@@ -784,12 +790,18 @@
         const rnEl = $('im-raumname');
         const rname = String((opts && opts.rname !== undefined ? opts.rname : (rnEl ? rnEl.value : '')) || '').trim().slice(0, 24);
         const payload = { name: imNameLesen(), info: imInfo(), plan: imPlanBauen(), pub, rname };
-        const cfUrl = imCfUrl();
+        const appsScriptNeu = async () => {
+          const j = await imPost(Object.assign({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12) }, payload));
+          if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+          imBeitretenFertig(j);
+          imStatus(pub ? t('Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.') : t('Privater Raum erstellt. Nur mit dem Raumcode erreichbar.'));
+        };
+        const cfUrl = imCfUrlAktiv();
         if (cfUrl) {
           try {
             const j = await imCfFetch(cfUrl, '/rooms', { method: 'POST', body: JSON.stringify(payload) });
             if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-            imBeitretenFertig(j, cfUrl);
+            imBeitretenFertig(j, cfUrl, () => appsScriptNeu().catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
             imStatus(pub ? t('Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.') : t('Privater Raum erstellt. Nur mit dem Raumcode erreichbar.'));
             return;
           } catch (cfErr) {
@@ -797,10 +809,7 @@
             imCfFallbackToast();
           }
         }
-        const j = await imPost(Object.assign({ a: 'neu', k: 'n' + Math.random().toString(36).slice(2, 12) }, payload));
-        if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-        imBeitretenFertig(j);
-        imStatus(pub ? t('Öffentlicher Raum erstellt. Erscheint in der Raumliste oder per Code.') : t('Privater Raum erstellt. Nur mit dem Raumcode erreichbar.'));
+        await appsScriptNeu();
       } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
     });
   }
@@ -812,7 +821,18 @@
       imStatus(t('Trete bei …'));
       try {
         const alt = imGemerkt();
-        const cfUrl = imCfUrl();
+        const appsScriptBei = async () => {
+          // Derselbe Raum wie zuletzt (Funkloch, neu geladen): mit der alten Kennung weiter, nicht als neuer Spieler.
+          if (alt && alt.code === code && alt.pid && alt.tok && !alt.cf) {
+            const w = await imPost({ a: 'zug', code, pid: alt.pid, tok: alt.tok, info: imInfo() });
+            if (w && w.ok) { imBeitretenFertig({ code, pid: alt.pid, tok: alt.tok, raum: w.raum }); imStatus(t('Wieder im Raum.')); return; }
+          }
+          const j = await imPost({ a: 'bei', k: 'n' + Math.random().toString(36).slice(2, 12), code, name: imNameLesen(), info: imInfo() });
+          if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
+          imBeitretenFertig(j);
+          imStatus(t('Im Raum. Der Host startet das Rennen.'));
+        };
+        const cfUrl = imCfUrlAktiv();
         if (cfUrl) {
           try {
             const body = { name: imNameLesen(), info: imInfo() };
@@ -822,7 +842,7 @@
             }
             const j = await imCfFetch(cfUrl, '/rooms/' + encodeURIComponent(code) + '/join', { method: 'POST', body: JSON.stringify(body) });
             if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-            imBeitretenFertig(j, cfUrl);
+            imBeitretenFertig(j, cfUrl, () => appsScriptBei().catch((e) => imStatus(t('Fehler') + ': ' + (e.message || e), true)));
             imStatus(body.pid ? t('Wieder im Raum.') : t('Im Raum. Der Host startet das Rennen.'));
             return;
           } catch (cfErr) {
@@ -830,15 +850,7 @@
             imCfFallbackToast();
           }
         }
-        // Derselbe Raum wie zuletzt (Funkloch, neu geladen): mit der alten Kennung weiter, nicht als neuer Spieler.
-        if (alt && alt.code === code && alt.pid && alt.tok && !alt.cf) {
-          const w = await imPost({ a: 'zug', code, pid: alt.pid, tok: alt.tok, info: imInfo() });
-          if (w && w.ok) { imBeitretenFertig({ code, pid: alt.pid, tok: alt.tok, raum: w.raum }); imStatus(t('Wieder im Raum.')); return; }
-        }
-        const j = await imPost({ a: 'bei', k: 'n' + Math.random().toString(36).slice(2, 12), code, name: imNameLesen(), info: imInfo() });
-        if (!j || !j.ok) throw new Error(t((j && j.fehler) || 'abgelehnt'));
-        imBeitretenFertig(j);
-        imStatus(t('Im Raum. Der Host startet das Rennen.'));
+        await appsScriptBei();
       } catch (e) { imStatus(t('Fehler') + ': ' + (e.message || e), true); }
     });
   }
@@ -2739,7 +2751,8 @@
         const ms = Number.isFinite(imCf.rtt) ? Math.round(imCf.rtt) : null;
         return { code: 'direct', text: t('EU-Server') + (ms !== null ? ' · ' + ms + ' ms' : ''), rtt: ms };
       }
-      return { code: 'connecting', text: t('EU-Server') + ' · ' + t('verbindet …'), rtt: null };
+      const zus = imCf.lastCloseCode ? ' (WS ' + imCf.lastCloseCode + ')' : '';
+      return { code: 'connecting', text: t('EU-Server') + ' · ' + t('verbindet …') + zus, rtt: null };
     }
     if (pid === raum.host) {
       if (im.pid === raum.host) {
@@ -2915,19 +2928,22 @@
     if (imBrowser.laeuft || im.an) return;
     imBrowser.laeuft = true;
     try {
-      const cfUrl = imCfUrl();
+      const cfUrl = imCfUrlAktiv();
       if (cfUrl) {
-        try {
-          const j = await imCfFetch(cfUrl, '/rooms', { method: 'GET' });
-          if (j && j.ok && Array.isArray(j.raeume)) {
-            imBrowser.raeume = j.raeume;
-            imBrowser.zuletzt = Date.now();
-            imBrowser.fehler = '';
-            return;
+        const wsOk = await imCfWsVorpruefen(cfUrl);
+        if (wsOk) {
+          try {
+            const j = await imCfFetch(cfUrl, '/rooms', { method: 'GET' });
+            if (j && j.ok && Array.isArray(j.raeume)) {
+              imBrowser.raeume = j.raeume;
+              imBrowser.zuletzt = Date.now();
+              imBrowser.fehler = '';
+              return;
+            }
+          } catch (cfErr) {
+            if (cfErr && cfErr.fallback) imCfFallbackToast();
+            else throw cfErr;
           }
-        } catch (cfErr) {
-          if (cfErr && cfErr.fallback) imCfFallbackToast();
-          else throw cfErr;
         }
       }
       const j = await imPost({ a: 'liste', k: 'l' + Math.random().toString(36).slice(2, 12) });
@@ -3188,7 +3204,14 @@
     if (norm) return norm;
     return imCfUrlNorm(IM_CF_STANDARD_URL);
   }
+  function imCfUrlAktiv() {
+    if (imCf.wsBlockiertBis && Date.now() < imCf.wsBlockiertBis) return '';
+    return imCfUrl();
+  }
   function imCfUrlSetzen(roh) {
+    imCf.wsBlockiertBis = 0;
+    imCf.wsOkBis = 0;
+    imCf.wsProbeLaeuft = null;
     if (roh === null) {
       try { localStorage.removeItem(IM_CF_STORE); } catch (e) { /* privat */ }
       const std = imCfUrlNorm(IM_CF_STANDARD_URL);
@@ -3223,11 +3246,13 @@
   function imCfIstOffen() {
     return !!(imCf.aktiv && imCf.ws && imCf.ws.readyState === 1);
   }
-  function imCfFallbackToast() {
+  function imCfFallbackToast(wsBlocked) {
     const now = Date.now();
     if (imCf.fallbackToastAt && (now - imCf.fallbackToastAt) < 30000) return;
     imCf.fallbackToastAt = now;
-    const msg = t('EU-Server nicht erreichbar oder ausgelastet, nutze Apps Script');
+    const msg = wsBlocked
+      ? t('EU-Server WebSocket blockiert (Netz/Firewall), nutze Apps Script')
+      : t('EU-Server nicht erreichbar oder ausgelastet, nutze Apps Script');
     if (typeof showHudToast === 'function') showHudToast(msg);
     imStatus(msg);
   }
@@ -3249,17 +3274,82 @@
     try { j = await r.json(); } catch (e) { throw Object.assign(new Error('Antwort ungueltig'), { fallback: true }); }
     return j;
   }
+  // v1.8.194: Kanten-Pruefung /ws-ping (0 DO-Aufrufe) erkennt Firewalls, die HTTP/3 durchlassen aber TCP-WebSocket resetten.
+  function imCfWsProbe(baseUrl, timeoutMs) {
+    const WsCtor = imCf.wsCtor || (typeof WebSocket === 'function' ? WebSocket : null);
+    if (!WsCtor || !baseUrl) return Promise.resolve({ ok: true, skipped: true });
+    const wsBase = String(baseUrl).replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    return new Promise((resolve) => {
+      let done = false;
+      const t0 = Date.now();
+      let ws = null;
+      const fertig = (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(tm);
+        if (ws) { try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(1000, 'probe'); } catch (e) { /* egal */ } }
+        resolve(res);
+      };
+      const tm = setTimeout(() => fertig({ ok: false, code: 0, timeout: true }), timeoutMs || IM_CF_WS_PROBE_MS);
+      try {
+        ws = new WsCtor(wsBase + '/ws-ping');
+      } catch (e) {
+        fertig({ ok: false, code: 0 });
+        return;
+      }
+      ws.onopen = () => fertig({ ok: true, rtt: Math.max(0, Date.now() - t0) });
+      ws.onerror = () => { /* onclose folgt */ };
+      ws.onclose = (ev) => fertig({ ok: false, code: (ev && ev.code) || 1006 });
+    });
+  }
+  async function imCfWsVorpruefen(cfUrl) {
+    const now = Date.now();
+    if (imCf.wsBlockiertBis && now < imCf.wsBlockiertBis) return false;
+    if (imCf.wsOkBis && now < imCf.wsOkBis) return true;
+    // In automatisierten Browsertests ohne Mock-WebSocket keine fremde Netz-Probe starten.
+    let istTest = false;
+    try { istTest = !!navigator.webdriver; } catch (e) { istTest = false; }
+    if (istTest && !imCf.wsCtor) return true;
+    if (!imCf.wsProbeLaeuft) {
+      imCf.wsProbeLaeuft = imCfWsProbe(cfUrl, IM_CF_WS_PROBE_MS).then((res) => {
+        imCf.wsProbeLaeuft = null;
+        const tNow = Date.now();
+        if (res && res.ok) {
+          imCf.wsOkBis = tNow + IM_CF_BLOCK_MS;
+          imCf.wsBlockiertBis = 0;
+          return true;
+        }
+        imCf.wsBlockiertBis = tNow + IM_CF_BLOCK_MS;
+        imCf.wsOkBis = 0;
+        imCfFallbackToast(true);
+        return false;
+      });
+    }
+    return imCf.wsProbeLaeuft;
+  }
   async function imCfHealthPruefen(rohUrl) {
     const u = imCfUrlNorm(rohUrl !== undefined ? rohUrl : imCfUrl());
     if (!u) return { ok: false, fehler: t('Ungültige URL (https://… oder http://localhost:…)') };
+    imCf.wsBlockiertBis = 0;
+    imCf.wsOkBis = 0;
     const t0 = Date.now();
     try {
       const r = await fetch(u + '/health', { cache: 'no-store' });
       const rtt = Math.max(0, Date.now() - t0);
       if (!r.ok) return { ok: false, fehler: 'HTTP ' + r.status, rtt };
       const j = await r.json();
-      if (j && j.ok) return { ok: true, region: j.region || 'eu', rtt };
-      return { ok: false, fehler: t('Antwort ungültig'), rtt };
+      if (!(j && j.ok)) return { ok: false, fehler: t('Antwort ungültig'), rtt };
+      let istTest = false;
+      try { istTest = !!navigator.webdriver; } catch (e) { istTest = false; }
+      if (!istTest || imCf.wsCtor) {
+        const wsRes = await imCfWsProbe(u, IM_CF_WS_PROBE_MS);
+        if (!wsRes.ok) {
+          imCf.wsBlockiertBis = Date.now() + IM_CF_BLOCK_MS;
+          return { ok: false, wsBlocked: true, fehler: t('WebSocket blockiert (Firewall/Netz)'), rtt };
+        }
+        imCf.wsOkBis = Date.now() + IM_CF_BLOCK_MS;
+      }
+      return { ok: true, region: j.region || 'eu', rtt };
     } catch (e) {
       return { ok: false, fehler: t('Nicht erreichbar') };
     }
@@ -3310,6 +3400,10 @@
     if (imCf.pingTimer) { clearInterval(imCf.pingTimer); imCf.pingTimer = null; }
     if (imCf.standTimer) { clearInterval(imCf.standTimer); imCf.standTimer = null; }
     if (imCf.reconnTimer) { clearTimeout(imCf.reconnTimer); imCf.reconnTimer = null; }
+    if (imCf.initTimer) { clearTimeout(imCf.initTimer); imCf.initTimer = null; }
+    imCf.initFallback = null;
+    imCf.hatteOpen = false;
+    imCf.lastCloseCode = 0;
     (imCf.burstTimers || []).forEach((id) => clearTimeout(id));
     imCf.burstTimers = [];
     if (imCf.ws) {
@@ -3414,6 +3508,31 @@
       imCfVerbinden(true);
     }, delay);
   }
+  // v1.8.194: Scheitert der ERSTE WebSocket-Aufbau (z. B. Firewall laesst HTTP/3 durch, blockiert aber TCP-WS mit 1006),
+  // den halbtoten CF-Raum sauber abmelden und nahtlos auf Apps Script wechseln statt endlos auf "verbindet ..." zu haengen.
+  function imCfInitGescheitert(code) {
+    if (!im.an || !imCf.aktiv || imCf.hatteOpen || !imCf.initFallback) return false;
+    const fb = imCf.initFallback;
+    const cfUrl = imCf.url, roomCode = im.code, pid = im.pid, tok = im.tok;
+    imCf.initFallback = null;
+    if (imCf.initTimer) { clearTimeout(imCf.initTimer); imCf.initTimer = null; }
+    if (cfUrl && roomCode && pid && tok) {
+      try {
+        fetch(cfUrl + '/rooms/' + encodeURIComponent(roomCode) + '/leave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pid, tok }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) { /* egal */ }
+    }
+    imCf.wsBlockiertBis = Date.now() + IM_CF_BLOCK_MS;
+    imCf.wsOkBis = 0;
+    imZuruecksetzen('');
+    imCfFallbackToast(true);
+    fb();
+    return true;
+  }
   function imCfVerbinden(istReconnect) {
     if (!im.an || !imCf.aktiv || !imCf.url || !im.code || !im.pid || !im.tok) return false;
     const WsCtor = imCf.wsCtor || (typeof WebSocket === 'function' ? WebSocket : null);
@@ -3423,18 +3542,32 @@
       imCf.ws = null;
       try { alt.onopen = alt.onmessage = alt.onclose = alt.onerror = null; alt.close(1000, 'reconnect'); } catch (e) { /* egal */ }
     }
+    if (imCf.initTimer) { clearTimeout(imCf.initTimer); imCf.initTimer = null; }
     imCf.state = istReconnect ? 'reconnecting' : 'connecting';
     imCf.geschlossen = false;
     let ws;
     try {
       ws = new WsCtor(imCfWsUrl(imCf.url, im.code, im.pid, im.tok));
     } catch (e) {
+      if (!imCf.hatteOpen && imCf.initFallback) { imCfInitGescheitert(0); return false; }
       imCfReconnectPlanen();
       return false;
     }
     imCf.ws = ws;
+    if (!istReconnect && !imCf.hatteOpen && imCf.initFallback) {
+      imCf.initTimer = setTimeout(() => {
+        imCf.initTimer = null;
+        if (imCf.ws === ws && !imCf.hatteOpen && imCf.initFallback) imCfInitGescheitert(0);
+      }, IM_CF_INIT_MS);
+    }
     ws.onopen = () => {
       if (imCf.ws !== ws || !im.an || !imCf.aktiv) return;
+      if (imCf.initTimer) { clearTimeout(imCf.initTimer); imCf.initTimer = null; }
+      imCf.hatteOpen = true;
+      imCf.initFallback = null;
+      imCf.lastCloseCode = 0;
+      imCf.wsOkBis = Date.now() + IM_CF_BLOCK_MS;
+      imCf.wsBlockiertBis = 0;
       imCf.state = 'open';
       imCf.reconnTry = 0;
       im.fehler = 0;
@@ -3449,12 +3582,18 @@
     };
     ws.onclose = (ev) => {
       if (imCf.ws === ws) imCf.ws = null;
+      if (imCf.initTimer) { clearTimeout(imCf.initTimer); imCf.initTimer = null; }
+      imCf.lastCloseCode = (ev && ev.code) || 0;
       imCfTakte();
       if (imCf.geschlossen || !im.an || !imCf.aktiv) return;
       if (ev && (ev.code === 1008 || ev.reason === 'room closed')) {
         const msg = t('Der Host hat den Raum geschlossen.');
         imZuruecksetzen(msg);
         showHudToast(msg);
+        return;
+      }
+      if (!imCf.hatteOpen && imCf.initFallback) {
+        imCfInitGescheitert(imCf.lastCloseCode);
         return;
       }
       imCfReconnectPlanen();
