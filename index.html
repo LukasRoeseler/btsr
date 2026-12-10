@@ -7683,6 +7683,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer (Lobby-Anzeige &amp; schneller Server-Wechsel): Auch in der Raum-Lobby wird der Server-Modus (z. B. zwischen Heimnetz und Gastnetz oder hinter VPN ohne TURN) jetzt ruhig als "&#252;ber Server" angezeigt statt als "&#252;ber Server &#183; Zeit&#252;berschreitung (h:... checking)" (die technische ICE-Diagnose steht im Tooltip). Ohne eingerichteten TURN-Server wechselt die ICE-Pr&#252;fung zudem schon nach 5,5 s statt 15 s in den Server-Modus.</li>
         <li>Internet Multiplayer (Server-Modus stabilisiert): Wiederholte Neuverbindungs-Schleifen ("verbindet ..." / "Zeit&#252;berschreitung") bei blockierter Direktverbindung (NAT/Firewall ohne TURN) behoben; nach erfolgter Signalisierung wechselt der Raum einmalig und dauerhaft in den ruhigen Server-Modus, und die Anzeige oben im Fahrbild zeigt schlicht "&#252;ber Server" statt "Server &#183; Zeit&#252;berschreitung". Au&#223;erdem springen und ruckeln Mitspieler-Autos im Server-Modus auf kurvigen Strecken nicht mehr vor und zur&#252;ck: die Hochrechnung gleicht Kurvenbremsen und Herausbeschleunigen sanft aufs mittlere Reisetempo aus, die Renn-Serveruhr gleicht Netzschwankungen sprungfrei aus, und der Abruftakt im Rennen ist um 25 % schneller.</li>
         <li>Internet Multiplayer: Ger&#228;te in unterschiedlichen Netzen und hinter Firewalls finden sich jetzt zuverl&#228;ssig gegenseitig (gemeinsame Raumliste aus EU-Server und Kompatibilit&#228;ts-Server, automatischer Beitritts-R&#252;ckfall per Raumcode sowie nahtlose Host-Br&#252;cke).</li>
         <li>Virtuelles Fahren: Die wei&#223;en Parkstriche und die Punktreihe auf dem Boxengassen-Streckenteil werden auch bei flachen Randstreifen wieder sichtbar dargestellt.</li>
@@ -19346,6 +19347,7 @@
     "Mitspieler über Kompatibilitäts-Server verbunden": "Player connected via compatibility server",
     "Internet Multiplayer: Geräte in unterschiedlichen Netzen und hinter Firewalls finden sich jetzt zuverlässig gegenseitig (gemeinsame Raumliste aus EU-Server und Kompatibilitäts-Server, automatischer Beitritts-Rückfall per Raumcode sowie nahtlose Host-Brücke).": "Internet Multiplayer: Devices across different networks and firewalls now reliably find and join each other's rooms via a combined room list, automatic room-code failover, and a seamless host bridge.",
     "Internet Multiplayer (Server-Modus stabilisiert): Wiederholte Neuverbindungs-Schleifen (\"verbindet ...\" / \"Zeitüberschreitung\") bei blockierter Direktverbindung (NAT/Firewall ohne TURN) behoben; nach erfolgter Signalisierung wechselt der Raum einmalig und dauerhaft in den ruhigen Server-Modus, und die Anzeige oben im Fahrbild zeigt schlicht \"über Server\" statt \"Server · Zeitüberschreitung\". Außerdem springen und ruckeln Mitspieler-Autos im Server-Modus auf kurvigen Strecken nicht mehr vor und zurück: die Hochrechnung gleicht Kurvenbremsen und Herausbeschleunigen sanft aufs mittlere Reisetempo aus, die Renn-Serveruhr gleicht Netzschwankungen sprungfrei aus, und der Abruftakt im Rennen ist um 25 % schneller.": "Internet Multiplayer (stabilized server mode): Fixed repeated reconnection loops (\"connecting ...\" / \"timeout\") when direct P2P is blocked by NAT or a firewall without TURN; once signaling succeeds, the room switches cleanly to server mode without re-entering connection loops, and the top driving HUD badge calmly shows \"via server\" instead of \"Server · timeout\". Remote player cars in server mode also no longer rubber-band back and forth on twisty tracks: dead-reckoning extrapolation smoothly relaxes corner braking and exit acceleration toward rolling cruise pace, the in-race server clock slews network jitter without jumps, and in-race server polling is 25% faster.",
+    "Internet Multiplayer (Lobby-Anzeige & schneller Server-Wechsel): Auch in der Raum-Lobby wird der Server-Modus (z. B. zwischen Heimnetz und Gastnetz oder hinter VPN ohne TURN) jetzt ruhig als \"über Server\" angezeigt statt als \"über Server · Zeitüberschreitung (h:... checking)\" (die technische ICE-Diagnose steht im Tooltip). Ohne eingerichteten TURN-Server wechselt die ICE-Prüfung zudem schon nach 5,5 s statt 15 s in den Server-Modus.": "Internet Multiplayer (lobby badge & faster server fallback): The room lobby now also displays server relay mode (e.g., between main Wi-Fi and guest Wi-Fi or behind a VPN without TURN) calmly as \"via server\" instead of \"via server · timeout (h:... checking)\" (technical ICE diagnostics remain available in the tooltip). When no TURN server is configured, the ICE check also switches to server mode after 5.5 s instead of 15 s.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -154323,19 +154325,29 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!pr || pr.phase !== 'sig' || pr.timeoutMs !== 20000) f.push('Phase 1 falsch: ' + (pr && pr.phase) + '/' + (pr && pr.timeoutMs));
       // Nach 18 s Signalisierung noch KEIN Timeout.
       if (imP2pFallbackFaellig(pr, pr.phaseSeit + 18000)) f.push('zu frueh Timeout bei 18 s Signalisierung');
-      // Answer trifft ein -> frisches 15-s-ICE-Budget und remoteIce gezaehlt.
+      // Answer trifft ein -> ohne TURN 5,5-s-ICE-Budget, mit TURN volles 15-s-ICE-Budget, und remoteIce gezaehlt.
       const sdpMitKand = 'v=0\r\na=candidate:1 1 udp 1 1.2.3.4 5000 typ host\r\na=candidate:2 1 udp 1 5.6.7.8 6000 typ srflx\r\n';
+      imP2p.serverIce = [];
+      imTurnSpeichern({ url: '', user: '', pass: '' });
       await imP2pSignaleVerarbeiten([{ from: 'h1', msg: { t: 'answer', gen: 1, sdp: sdpMitKand } }]);
-      if (pr.phase !== 'ice' || pr.timeoutMs !== 15000 || pr.remoteIce !== 2) {
-        f.push('Phase 2 falsch: phase=' + pr.phase + ' ms=' + pr.timeoutMs + ' rem=' + pr.remoteIce);
+      if (pr.phase !== 'ice' || pr.timeoutMs !== 5500 || pr.remoteIce !== 2) {
+        f.push('Phase 2 ohne TURN falsch: phase=' + pr.phase + ' ms=' + pr.timeoutMs + ' rem=' + pr.remoteIce);
       }
-      if (imP2pFallbackFaellig(pr, pr.phaseSeit + 10000)) f.push('ICE-Phase zu frueh abgelaufen bei 10 s');
-      if (!imP2pFallbackFaellig(pr, pr.phaseSeit + 15500)) f.push('ICE-Phase nicht abgelaufen nach 15,5 s');
-      // Diagnose bei Timeout: h/s/r und iceState.
+      if (imP2pFallbackFaellig(pr, pr.phaseSeit + 4000)) f.push('ICE-Phase ohne TURN zu frueh abgelaufen bei 4 s');
+      if (!imP2pFallbackFaellig(pr, pr.phaseSeit + 5600)) f.push('ICE-Phase ohne TURN nicht abgelaufen nach 5,6 s');
+      imP2p.serverIce = [{ urls: 'turn:t.example:3478', username: 'u', credential: 'p' }];
+      imP2pPhaseIce(pr);
+      if (pr.timeoutMs !== 15000 || imP2pFallbackFaellig(pr, pr.phaseSeit + 10000) || !imP2pFallbackFaellig(pr, pr.phaseSeit + 15500)) {
+        f.push('Phase 2 mit TURN falsch: ms=' + pr.timeoutMs);
+      }
+      imP2p.serverIce = [];
+      // Diagnose bei Timeout: sichtbarer Lobby-Text ruhig "über Server", technische Diagnose im Tooltip (titel).
       pr.iceHost = 2; pr.iceSrflx = 1; pr.iceRelay = 0; pr.iceState = 'checking';
       imP2pFallbackSetzen(pr);
       const stTo = imP2pPeerStatus('h1', raum);
-      if (pr.grund !== 'timeout' || stTo.text.indexOf('h:2 s:1 r:0 · checking') < 0) f.push('Timeout-Diagnose falsch: ' + JSON.stringify(stTo));
+      if (pr.grund !== 'timeout' || stTo.text !== t('über Server') || !stTo.titel || stTo.titel.indexOf('h:2 s:1 r:0 · checking') < 0) {
+        f.push('Timeout-Anzeige/Diagnose falsch: ' + JSON.stringify(stTo));
+      }
       // setRemoteDescription wirft -> sdp-err (NICHT timeout!).
       imP2p.rtcCtor = function ErrPC() {
         this.signalingState = 'have-local-offer';
@@ -155641,10 +155653,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (pIceTo.grund !== 'timeout' || imP2p.autoRetryTimer !== null) {
         f.push('ICE-Timeout plante erneuten Reconnect-Loop: grund=' + pIceTo.grund + ' timer=' + !!imP2p.autoRetryTimer);
       }
-      // HUD-Badge zeigt ruhig "über Server" statt alarmierendem "Server · Zeitüberschreitung".
+      // HUD-Badge UND Lobby-Tabelle zeigen ruhig "über Server" statt "timeout (h:2 s:3 r:0 · checking)".
       const hudFb = imHudBadgeDaten();
       if (!hudFb || hudFb.kl !== 'relay' || hudFb.text !== t('über Server') || hudFb.text.indexOf(t('Zeitüberschreitung')) >= 0) {
         f.push('HUD-Badge bei NAT-Timeout nicht ruhig: ' + JSON.stringify(hudFb));
+      }
+      imZeichnen();
+      const lobbyBadges = [...(($('im-lobby') && $('im-lobby').querySelectorAll('.im-conn')) || [])];
+      if (!lobbyBadges.length || lobbyBadges.some((el) => el.textContent !== t('über Server') || /checking|timeout|Zeitüberschreitung/i.test(el.textContent))) {
+        f.push('Lobby zeigt noch Timeout-Text: ' + lobbyBadges.map((el) => el.textContent).join(' | '));
+      }
+      if (!lobbyBadges.some((el) => (el.getAttribute('title') || '').indexOf('h:2') >= 0)) {
+        f.push('Diagnose-Tooltip fehlt am Lobby-Badge');
       }
       // Im laufenden Rennen blitzt kein "P2P · verbindet …" oben auf und kein paralleler sig_poll-Takt konkurriert mit zug.
       raceState = 'racing';
@@ -157718,7 +157738,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Bitte fixen, eine schnelle Verbindung ist auch wichtig für Multiplayer mit echten autos im echten fahren."
   const IM_RTC_STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
   const IM_RTC_SIG_TIMEOUT_MS = 20000; // Phase 1: Signalisierung (Offer/Answer ueber langsames Apps Script)
-  const IM_RTC_ICE_TIMEOUT_MS = 15000; // Phase 2: frisches Budget fuer ICE-Konnektivitaetspruefung nach setRemoteDescription
+  const IM_RTC_ICE_TIMEOUT_MS = 15000; // Phase 2 (mit TURN): frisches Budget fuer ICE-Pruefung inkl. Relay-Allocation
+  const IM_RTC_ICE_NO_TURN_MS = 5500;  // Phase 2 (ohne TURN, v1.8.240): STUN klappt in < 2,5 s oder wird durch VPN/CGNAT blockiert
   const IM_RTC_TIMEOUT_MS = IM_RTC_SIG_TIMEOUT_MS;
   const IM_RTC_GATHER_MS = 1200;       // v1.8.179: bis 1200 ms, loest aber frueh auf ~150 ms nach erstem srflx/relay
   const IM_RTC_GATHER_NACH_MS = 150;
@@ -159670,6 +159691,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return liste;
   }
+  function imHatTurnServer() {
+    return imIceServerListe().some((s) => {
+      const u = s && s.urls;
+      const arr = Array.isArray(u) ? u : (u ? [u] : []);
+      return arr.some((x) => /^turns?:/i.test(String(x || '').trim()));
+    });
+  }
   // Rueckfall-Entscheidung (rein, fuer Selbsttests): nach timeoutMs ohne offenen Kanal auf Server-Relay wechseln.
   // v1.8.179: Zweiphasiges Zeitlimit: nutzt phaseSeit/timeoutMs (Signalisierung 20 s, ICE nach setRemoteDescription 15 s).
   function imP2pFallbackFaellig(peer, jetzt, timeoutMs) {
@@ -159690,8 +159718,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }, ms);
   }
   function imP2pPhaseIce(peer) {
-    // v1.8.179: Sobald setRemoteDescription erfolgreich war, frisches 15-s-Budget rein fuer ICE-Checks geben.
-    imP2pTimeoutSetzen(peer, IM_RTC_ICE_TIMEOUT_MS, 'ice');
+    // v1.8.179/v1.8.240: Mit TURN 15 s Budget; ohne TURN 5,5 s, damit VPN/CGNAT ohne TURN zuegig in den ruhigen Server-Modus wechselt.
+    const hatTurn = imHatTurnServer() || !!(peer && peer.iceRelay > 0);
+    imP2pTimeoutSetzen(peer, hatTurn ? IM_RTC_ICE_TIMEOUT_MS : IM_RTC_ICE_NO_TURN_MS, 'ice');
   }
   function imSdpKandAnzahl(sdp) {
     if (!sdp) return 0;
@@ -160524,6 +160553,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const diag = mitDiag ? imP2pDiagText(pr) : '';
     return t('über Server') + (zus ? ' · ' + zus : '') + (diag ? ' ' + diag : '');
   }
+  // v1.8.240: Ruhige Lobby-Anzeige im Server-Modus: "über Server" ("via server") ohne alarmierendes "timeout (h:... checking)";
+  // technische ICE-Diagnose steht im Tooltip (titel), echte Protokoll-/Skriptfehler bleiben sichtbar.
+  function imP2pLobbyRelayStatus(pr, fuerHost) {
+    const g = (pr && pr.grund) || (imP2p.grund === 'skript' ? 'skript' : '');
+    const echtFehler = g === 'skript' || g === 'sdp-err' || g === 'zu-gross';
+    const text = echtFehler ? imP2pFallbackText(pr, fuerHost, true) : t('über Server');
+    return { code: 'relay', text, titel: imP2pFallbackText(pr, fuerHost, true), rtt: null };
+  }
   function imP2pPeerStatus(pid, raum) {
     if (!raum) return { code: 'relay', text: t('über Server'), rtt: null };
     if (imCf.aktiv) {
@@ -160545,7 +160582,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         return { code: istRelay ? 'turn' : 'direct', text: (istRelay ? t('Relay') : t('direkt')) + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       }
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: imP2pFallbackText(pr, false, true), rtt: null };
+      return imP2pLobbyRelayStatus(pr, false);
     }
     if (im.pid === raum.host) {
       const pr = imP2p.peers[pid];
@@ -160554,7 +160591,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         return { code: istRelay ? 'turn' : 'direct', text: istRelay ? (t('Relay') + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : '')) : t('direkt'), rtt: pr.rtt };
       }
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: imP2pFallbackText(pr, true, true), rtt: null };
+      return imP2pLobbyRelayStatus(pr, true);
     }
     if (pid === im.pid) {
       const pr = imP2p.peers[raum.host];
@@ -160563,7 +160600,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         return { code: istRelay ? 'turn' : 'direct', text: (istRelay ? t('Relay') : t('direkt')) + (pr.rtt !== null ? ' · ' + pr.rtt + ' ms' : ''), rtt: pr.rtt };
       }
       if (pr && pr.state === 'connecting') return { code: 'connecting', text: t('verbindet …'), rtt: null };
-      return { code: 'relay', text: imP2pFallbackText(pr, false, true), rtt: null };
+      return imP2pLobbyRelayStatus(pr, false);
     }
     if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
     return { code: 'relay', text: t('über Server'), rtt: null };
@@ -160956,7 +160993,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         return '<tr class="' + (imAktiv(p) ? '' : 'im-blass') + (p.pid === im.pid ? ' im-ich' : '') + '"><td>' + (p.pid === raum.host ? '★' : '') + '</td>'
           + '<td>' + imEsc(p.name) + '</td><td title="' + imEsc(info.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[info.m === 'v' ? 'v' : 'r'] + '</td>'
           + '<td>' + imEsc(auto) + '</td><td>' + imEsc(strecke) + '</td>'
-          + '<td><span class="im-conn im-conn-' + imEsc(verb.code) + '">' + imEsc(verb.text) + '</span></td></tr>';
+          + '<td><span class="im-conn im-conn-' + imEsc(verb.code) + '"'
+          + (verb.titel ? ' title="' + imEsc(verb.titel) + '"' : '') + '>' + imEsc(verb.text) + '</span></td></tr>';
       });
       if ($('im-lobby')) $('im-lobby').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted">–</td></tr>';
       const host = imIstHost();
