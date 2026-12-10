@@ -554,58 +554,76 @@
   // Ringe fast gerade), Fasern je Spalte, Poren als kurze dunkle Striche, Flecken, selten ein Ast.
   // Ringsum eine dunkle Fuge (1-2 px) mit heller Fase daneben: im Atlas, damit sie mit den Mipmaps
   // weich wird statt in der Ferne zu flimmern. Alpha = Glanz (0 in der Fuge).
-  // v1.5: ein Rasenstueck, nahtlos in sich (Rauschen mit umlaufendem Gitter, Halme laufen ueber den Rand und kommen auf
-  // der anderen Seite wieder herein): neben sich selbst gelegt gibt es keine Kante. Ein Generator, der alle 64 Zeilen
-  // zurueckgibt, damit das Erzeugen beim Start nicht ruckelt.
+  // v1.5 / v1.8.210: ein Rasenstueck, streng periodisch in u und v (Domain-Warping + 4 Oktaven + umlaufende Halme):
+  // nahtlos ohne Wiederholungskanten oder runde Fleckenmuster. Ein Generator, der alle 64 Zeilen zurueckgibt.
   function* vfGrasStueck(d, AW, x0, y0, w, h, P, rnd) {
     x0 = Math.round(x0); y0 = Math.round(y0); w = Math.round(w); h = Math.round(h);
     const lage = (n, gew) => { const g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = rnd(); return { n, gew, g }; };
-    const lagen = [lage(6, 0.45), lage(14, 0.33), lage(40, 0.22)], trocken = lage(5, 1), erdeL = lage(7, 1), fleckL = lage(28, 1);
+    const lagen = [lage(5, 0.34), lage(13, 0.28), lage(32, 0.22), lage(76, 0.16)];
+    const trocken = lage(6, 1), erdeL = lage(8, 1), fleckL = lage(26, 1);
+    const warpU1 = lage(4, 1), warpV1 = lage(4, 1), warpU2 = lage(11, 1), warpV2 = lage(11, 1);
     const glatt = (t) => t * t * (3 - 2 * t);
     const rausch = (L, u, v) => {
       const n = L.n, x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y), fx = glatt(x - xi), fy = glatt(y - yi);
-      const a = L.g[(yi % n) * n + (xi % n)], b = L.g[(yi % n) * n + ((xi + 1) % n)];
-      const c = L.g[((yi + 1) % n) * n + (xi % n)], e = L.g[((yi + 1) % n) * n + ((xi + 1) % n)];
+      const x0i = ((xi % n) + n) % n, x1i = (x0i + 1) % n, y0i = ((yi % n) + n) % n, y1i = (y0i + 1) % n;
+      const a = L.g[y0i * n + x0i], b = L.g[y0i * n + x1i], c = L.g[y1i * n + x0i], e = L.g[y1i * n + x1i];
       return a + (b - a) * fx + (c - a) * fy + (a - b - c + e) * fx * fy;
     };
     const [dunkel, hell, gelb] = P.ton, a = Math.round(P.glanz * 255);
     for (let y = 0; y < h; y++) {
+      const v = y / h;
       for (let x = 0; x < w; x++) {
-        const u = x / w, v = y / h;
+        const u = x / w;
+        const uw = u + 0.085 * (rausch(warpU1, u, v) - 0.5) + 0.036 * (rausch(warpU2, u, v) - 0.5);
+        const vw = v + 0.085 * (rausch(warpV1, u, v) - 0.5) + 0.036 * (rausch(warpV2, u, v) - 0.5);
         let n = 0;
-        for (const L of lagen) n += rausch(L, u, v) * L.gew;
-        const t = Math.max(0, Math.min(1, (n - 0.25) * 1.9)), tr = Math.max(0, rausch(trocken, u, v) - (P.trockenAb || 0.62)) * 1.6;
+        for (const L of lagen) n += rausch(L, uw, vw) * L.gew;
+        const t = Math.max(0, Math.min(1, (n - 0.22) * 2.05));
+        const tr = Math.max(0, rausch(trocken, uw + 0.17, vw - 0.11) - (P.trockenAb || 0.60)) * 1.65;
         const i = ((y0 + y) * AW + x0 + x) * 4;
         for (let k = 0; k < 3; k++) d[i + k] = (dunkel[k] + (hell[k] - dunkel[k]) * t) * (1 - tr) + gelb[k] * tr;
-        // v1.7.81 (Modellanlage): Streugras-Flock. Jedes Pixel eine Faser: meist Grundton, einige hell, einige dunkel,
-        // wenige strohgelb; die grossen Flecken werden flacher (Flock liegt gleichmaessiger als echter Rasen).
         if (P.flock) {
-          const f = rnd(), k0 = f < 0.16 ? 1.2 : f < 0.32 ? 0.78 : 0.94 + (f - 0.32) * 0.18;
+          const f = rnd(), k0 = f < 0.17 ? 1.18 : f < 0.34 ? 0.80 : 0.94 + (f - 0.34) * 0.17;
           const m = 0.82 + 0.18 * t;
           for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * k0 * m);
-          if (f > 0.965) { d[i] = d[i] * 0.4 + 150 * 0.6; d[i + 1] = d[i + 1] * 0.4 + 138 * 0.6; d[i + 2] = d[i + 2] * 0.4 + 70 * 0.6; }
+          if (f > 0.968) { d[i] = d[i] * 0.45 + 148 * 0.55; d[i + 1] = d[i + 1] * 0.45 + 138 * 0.55; d[i + 2] = d[i + 2] * 0.45 + 70 * 0.55; }
         }
-        // v1.7.32 (RoRe): Erdflecken und dunkle Bueschel.
         if (P.erde) {
-          const e = Math.max(0, Math.min(0.75, (rausch(erdeL, u, v) - 0.58) * 2.2)), fl = rausch(fleckL, u, v);
+          // Organisch verzerrte Trocken-/Erdschleier statt runder Gitterpunkte, dazu kraeftige Grasbueschel-Schattierung.
+          const eRoh = (rausch(erdeL, uw - 0.23, vw + 0.31) * 0.65 + rausch(fleckL, uw + 0.41, vw - 0.19) * 0.35);
+          const e = Math.max(0, Math.min(0.60, (eRoh - 0.58) * 2.1));
+          const fl = rausch(fleckL, uw, vw);
           for (let k = 0; k < 3; k++) d[i + k] = d[i + k] * (1 - e) + P.erde[k] * e;
-          if (fl < 0.38) { const dk = 0.7 + fl * 0.75; d[i] *= dk; d[i + 1] *= dk; d[i + 2] *= dk; }
+          if (fl < 0.40) { const dk = 0.72 + (fl / 0.40) * 0.28; d[i] *= dk; d[i + 1] *= dk; d[i + 2] *= dk; }
         }
         d[i + 3] = a;
       }
       if ((y & 63) === 63) yield;
     }
-    // Halme: kurze Striche, etwas heller oder dunkler als der Grund, ueber den Rand umlaufend.
-    const halme = Math.round(w * h / 22);
+    // Kraeftige, strukturierte Grashalme & kleine Halmbueschel (ueberleben Mipmaps, periodisch ueber alle Raender umlaufend).
+    const halme = Math.round(w * h / 13);
     for (let k = 0; k < halme; k++) {
       let x = rnd() * w, y = rnd() * h;
-      const lang = 3 + rnd() * 9, wi = rnd() * Math.PI * 2, dx = Math.cos(wi), dy = Math.sin(wi);
-      const hk = P.halmKontrast || 1;
-      const f = rnd() < 0.55 ? 1 + (0.08 + rnd() * 0.12) * hk : 1 - (0.1 + rnd() * 0.12) * hk;
+      const fein = k < halme * 0.62;
+      const lang = fein ? (3 + rnd() * 5.5) : (6 + rnd() * 9.5);
+      const wi = rnd() * Math.PI * 2, dx = Math.cos(wi), dy = Math.sin(wi);
+      const hk = P.halmKontrast || 1.25;
+      const hellHalm = rnd() < 0.55;
+      const st = (0.09 + rnd() * 0.13) * hk;
+      const breit = !fein && rnd() < 0.45;
       for (let s = 0; s < lang; s++, x += dx, y += dy) {
+        const verlauf = s / Math.max(1, lang - 1);
+        const f = hellHalm ? (1 + st * (0.45 + 0.70 * verlauf)) : (1 - st * (0.95 - 0.35 * verlauf));
         const xi = ((Math.floor(x) % w) + w) % w, yi = ((Math.floor(y) % h) + h) % h;
-        const i = ((y0 + yi) * AW + x0 + xi) * 4;
-        d[i] = Math.min(255, d[i] * f); d[i + 1] = Math.min(255, d[i + 1] * f); d[i + 2] = Math.min(255, d[i + 2] * f);
+        const mal = (ox, oy, fk) => {
+          const xx = (xi + ox + w) % w, yy = (yi + oy + h) % h;
+          const ii = ((y0 + yy) * AW + x0 + xx) * 4;
+          d[ii] = Math.min(255, d[ii] * (hellHalm ? fk * 1.015 : fk));
+          d[ii + 1] = Math.min(255, d[ii + 1] * (hellHalm ? fk * 1.025 : fk));
+          d[ii + 2] = Math.min(255, d[ii + 2] * (hellHalm ? fk * 0.96 : fk));
+        };
+        mal(0, 0, f);
+        if (breit) mal(dy > 0 ? 1 : -1, dx < 0 ? 1 : -1, 1 + (f - 1) * 0.65);
       }
       if ((k & 16383) === 16383) yield;
     }
@@ -728,11 +746,21 @@
     if (P.art === 'flaeche') {
       for (let y = 0; y < AH; y += 64) { vfSteinZeilen(d, AW, AH, y, Math.min(AH, y + 64), P); yield; }
       stuecke.push([0, 0, 1, 1]);
+    } else if (P.art === 'rasen') {
+      // v1.8.210: EINE streng periodische Rasenkachel in beide Atlas-Spalten kopieren -> 100 % nahtlos unter gl.REPEAT & Mipmaps.
+      yield* vfGrasStueck(d, AW, 0, 0, w, h, P, rnd);
+      for (let s = 1; s < P.spalten; s++) {
+        for (let y = 0; y < h; y++) {
+          const z0 = y * AW * 4;
+          d.set(d.subarray(z0, z0 + w * 4), z0 + s * w * 4);
+        }
+      }
+      for (let s = 0; s < P.spalten; s++) stuecke.push([s / P.spalten, 0, (s + 1) / P.spalten, 1]);
+      yield;
     }
-    for (let r = 0; P.art !== 'flaeche' && r < P.zeilen; r++) {
+    for (let r = 0; P.art !== 'flaeche' && P.art !== 'rasen' && r < P.zeilen; r++) {
       for (let s = 0; s < P.spalten; s++) {
-        if (P.art === 'rasen') yield* vfGrasStueck(d, AW, s * w, r * h, w, h, P, rnd);
-        else vfHolzStueck(d, AW, s * w, r * h, w, h, P, rnd);
+        vfHolzStueck(d, AW, s * w, r * h, w, h, P, rnd);
         stuecke.push([(s * w + 0.5) / AW, (r * h + 0.5) / AH, ((s + 1) * w - 0.5) / AW, ((r + 1) * h - 0.5) / AH]);
         yield;
       }
@@ -983,7 +1011,7 @@
   // mehr als bilinear. Also: Boden bilinear und 2-fach (Fugen in der Ferne bleiben lesbar, der
   // Mip-Wechsel faellt auf Holz nicht auf), Randstein trilinear und 2-fach (kleine Flaeche, Pfeile),
   // Fahrbahn bilinear und 1-fach (fast einfarbig).
-  function vfTexturHoch(gl, t, wiederholenV, aniso, trilinear) {
+  function vfTexturHoch(gl, t, wiederholenV, aniso, trilinear, wiederholenS) {
     const tx = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tx);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -992,7 +1020,7 @@
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, trilinear ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wiederholenS ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wiederholenV ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     if (!(aniso > 1)) return tx;
     const an = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')
@@ -1662,13 +1690,15 @@
   // v1.5.94 (G5): grossflaechige Farbunterschiede im Rasen (Wertrauschen in zwei Groessen, 380 und 110 Einheiten), je
   // Ecke eines Rasenstuecks, damit das Raster der Kacheln verschwindet. Liefert [hell, gelb] in etwa -1..1.
   function vfRasenFleck(x, z) {
-    const lage = (S, o) => {
-      const gx = x / S + o, gz = z / S - o, ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+    const lage = (S, o, w) => {
+      const rx = w ? (x * 0.8 - z * 0.6) : x, rz = w ? (x * 0.6 + z * 0.8) : z;
+      const gx = rx / S + o, gz = rz / S - o, ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
       const sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz), hsh = (a, b) => vfHash(a + 5000, b + 7000) * 2 - 1;
       const a0 = hsh(ix, iz) + (hsh(ix + 1, iz) - hsh(ix, iz)) * sx, a1 = hsh(ix, iz + 1) + (hsh(ix + 1, iz + 1) - hsh(ix, iz + 1)) * sx;
       return a0 + (a1 - a0) * sz;
     };
-    return [lage(380, 0.37) * 0.7 + lage(110, 3.1) * 0.3, lage(520, 7.7)];
+    return [lage(420, 0.37, false) * 0.52 + lage(145, 3.1, true) * 0.30 + lage(58, 11.4, false) * 0.18,
+            lage(520, 7.7, true) * 0.72 + lage(170, 2.3, false) * 0.28];
   }
   function vfBodenStueck(a, T, rnd, o, e, L, q, B, y) {
     const st = T.stuecke[Math.floor(rnd() * T.stuecke.length)];
@@ -1714,6 +1744,21 @@
       for (let z = z0; z < z1; z += B) {
         for (let x = x0; x < x1; x += L) {
           vfViereck(a, [x, y, z, 0, 0], [x + L, y, z, 1, 0], [x + L, y, z + B, 1, 1], [x, y, z + B, 0, 1], c); stuecke++;
+        }
+      }
+    } else if (art.art === 'rasen') {
+      // v1.8.210: Durchgehendes Welt-UV-Gitter ohne Dielenversatz, ohne Zufallsspiegelung und ohne Helligkeitssprung je Kachel ->
+      // gemeinsame Kanten benachbarter Vierecke haben identische (x, z, u, v, r, g, b), keinerlei Schnittlinien mehr.
+      const su = 1 / (2 * L), sv = 1 / B, hl = 0.94;
+      const ecke = (px, pz) => {
+        const [hh, gg] = vfRasenFleck(px, pz), m = hl * (1 + 0.13 * hh);
+        return [px, y, pz, (px - x0) * su, (pz - z0) * sv, m * (1 + 0.07 * gg), m, m * (1 - 0.10 * gg)];
+      };
+      for (let z = z0; z < z1; z += B) {
+        for (let x = x0; x < x1; x += L) {
+          const e0 = ecke(x, z), e1 = ecke(x + L, z), e2 = ecke(x + L, z + B), e3 = ecke(x, z + B);
+          for (const q of [e0, e1, e2, e0, e2, e3]) a.push(...q);
+          stuecke++;
         }
       }
     } else if (art.art === 'fischgraet') {
@@ -2691,7 +2736,7 @@
       prog, art, qual: q, pv: new Float32Array(16), schM: new Float32Array(16),
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
       txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
-      txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
+      txBoden: vfTexturHoch(gl, TB, art.art === 'rasen', q ? 8 : 2, q, art.art === 'rasen'),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.05 : vfBahnGlanz(),
       bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null,   // v1.8.105: Fahrbahn in Quality dunkler und glatter
       belag: echt ? vfEchtBelagPuffer(gl, q) : null, bodenDreiecke: boden.dreiecke || boden.daten.length / 24,   // v1.8.70
@@ -3846,11 +3891,13 @@
   // v1.3.5: 'gran' heisst Gran Hybrismo (wie Gran Turismo Sport), neu 'acc' Assetto Carrera (wie
   // ACC). Die Kennung 'gran' bleibt, damit eine gespeicherte Wahl weiter gilt.
   // v1.6.25 (Issue #9) BESTELLT: "Schnell" heisst "Pacejka" - die Kennung 'schnell' bleibt (gespeicherte Wahl).
+  // v1.8.210 BESTELLT: "Hide the RC DRIFT handling option and improve the RC [Drift] handling option."
+  // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
   const VF_HANDLING_MODI = [{ id: 'gt3', name: 'GT3' }, { id: 'schnell', name: 'Pacejka (wie echte CH Autos, WIP)' },
-                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' },
-                            { id: 'rcdrift', name: 'RC DRIFT (WIP)' }];
+                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' }];
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt; eine gespeicherte Wahl faehrt als LibreCorsa GT3.
-  const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa' };
+  // v1.8.210: rcdrift faellt auf drift zurueck.
+  const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa', rcdrift: 'drift' };
   // Abtrieb fuer Profile ohne eigene Werte (VF_GT3 hat kein kV/kH): N je (m/s)^2 je Achse, etwa
   // 19 % des Gewichts bei 216 km/h. Bis 1.3.4 rechnete Gran mit (P.kV || 0) * 1,5 - beim
   // Standardauto also mit null Abtrieb.
@@ -5281,11 +5328,15 @@
   let VF_DRIFT_RPM_SCALE = 0;
   for (const g of VF_DRIFT_GEARS) VF_DRIFT_RPM_SCALE = Math.max(VF_DRIFT_RPM_SCALE, g.ratio * g.topFrac);
   VF_DRIFT_RPM_SCALE = REDLINE_RPM / VF_DRIFT_RPM_SCALE;
-  const VF_DRIFT_AUTO = { m: 1250, Iz: 1500, a: 1.2, b: 1.35, h: 0.5, mu: 1.05, B: 9.5, C: 1.5, lastEmpf: 0.1,
-    lenkGrad: 50, leistung: 220000, fMax: 8200, mRad: 110, bremsG: 1.0, bremsVorn: 0.65, hand: 9000, luft: 0.55, roll: 0.012,
-    gears: VF_DRIFT_GEARS, topSpeedMs: VF_DRIFT_TOPSPEED_MS, rpmScale: VF_DRIFT_RPM_SCALE,
+  // v1.8.210 BESTELLT: "The drifting should feel easy to do, hard to master, chill and very satifying."
+  // Breiteres, gutmuetiges Reifenplateau (C 1,28, B 7,6, mu 1,08 statt steilem Abfall bei C 1,5), 58 Grad Lenkwinkel-Kit
+  // fuer tiefe Winkel ohne Tempoverlust, direkte Hinterrad-Ansprache (mRad 70, 280 kW / 9600 N) mit fein dosierbarem
+  // Gas-Winkel-Fenster und sanfte Gierdaempfung beim Umsetzen in Wechselkurven.
+  const VF_DRIFT_AUTO = { m: 1180, Iz: 1150, a: 1.22, b: 1.33, h: 0.55, mu: 1.08, B: 7.6, C: 1.28, lastEmpf: 0.1,
+    lenkGrad: 58, leistung: 280000, fMax: 9600, mRad: 70, bremsG: 1.05, bremsVorn: 0.64, hand: 9500, luft: 0.50, roll: 0.012,
+    gierrDamp: 0.14, gears: VF_DRIFT_GEARS, topSpeedMs: VF_DRIFT_TOPSPEED_MS, rpmScale: VF_DRIFT_RPM_SCALE,
     upshiftRpm: 7800, downshiftRpm: 3800, shiftMs: 0.05, driftGrad: 10 };
-  const VF_DRIFT_HILFE = 1.6, VF_DRIFT_GYRO_R = 0.6;
+  const VF_DRIFT_HILFE = 1.56, VF_DRIFT_GYRO_R = 0.64;
   // v1.7.6 BESTELLT: "RC Drift fuer 1 Gang mit RC-1/10-Feeling einbauen (Name: RC DRIFT). Dabei keinen Motorsound abspielen,
   // sondern einen Ton, wie er auch bei RC-Autos ist. Maximaler Lenkwinkel darf hier so wie bei RC-Autos sein." Dasselbe
   // Driftmodell (vfDriftSchritt) mit einem RC-Driftauto: ein Gang (Direktantrieb wie ein Brushless-Motor), harte,
@@ -5371,8 +5422,10 @@
       const fy = fyH + fyV * cd + fxV * sd;
       z.vx += h * (fx / P.m + z.vy * z.r);
       z.vy += h * (fy / P.m - z.vx * z.r);
-      z.r += h * ((P.a * (fyV * cd + fxV * sd) - P.b * fyH) / P.Iz);
+      const damp = (P.gierrDamp || 0) * z.r * ((e.hilfe || 0) > 0 ? 1 : 0);
+      z.r += h * ((P.a * (fyV * cd + fxV * sd) - P.b * fyH) / P.Iz - damp);
       z.ax = fx / P.m;
+      z.ay = fy / P.m;
       // v1.6.58 GEMELDET: "Wenn ich ca. 0,5 s die Handbremse druecke, stoppt das Auto ploetzlich, sollte aber weitersliden.
       // Ebenso, wenn ich ohne Gyro eine ~120-Grad-Drehung mache - das Auto sollte dann rueckwaerts weiterrollen/rutschen."
       // Hier stand "vx < 0 -> 0" und "vx < 0,3 m/s -> quer und Gieren daempfen": quer zur Fahrt (vx ~ 0) hielt das
@@ -5424,7 +5477,7 @@
       st.rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpmH));
       st.rpmFrac = Math.max(0, Math.min(1, (st.rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM)));
     }
-    VF.ax = z.ax; VF.ay = z.vx * z.r;
+    VF.ax = z.ax; VF.ay = z.ay !== undefined ? z.ay : z.vx * z.r;
     VF.pitch = Math.max(-0.03, Math.min(0.03, -(VF.ax || 0) * 0.0018));
     VF.h += z.r * sdt * 180 / Math.PI;
     const sp = Math.hypot(z.vx, z.vy), rich = VF.h * Math.PI / 180 + (sp > 0.05 ? Math.atan2(z.vy, z.vx) : 0);   // v1.6.58: auch rueckwaerts
@@ -6521,7 +6574,7 @@
     const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
     if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * REAL_SCALE / 3.6));
     else {
-      const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.07 : 0.09);
+      const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.045 : 0.09);
       VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
     }
     const lenk = VF.lenkIst;
@@ -9505,7 +9558,19 @@
     const zh = (naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk, vor = (naeher ? 7 : (nah ? 8 : 12)) * fk;
     // Der Hubschrauber fliegt in der Hoehe (VF.z): Kamera und Ziel folgen mit, der Kreis dreht um den Flugort.
     const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
-    const k = vfDrehAnwenden({ auge: [VF.x - fx * hinten, hoehe + hubH, VF.y - fz * hinten], ziel: [VF.x + fx * vor, zh + hubH, VF.y + fz * vor] },
+    // v1.8.210: Im Drift folgt die Verfolgerkamera weich zu 72 % dem Bewegungsvektor statt starr der Fahrzeugnase ->
+    // ruhiger Blick in den Kurvenausgang, kein Kamera-Peitschen beim Umsetzen und sichtbarer Querwinkel des Autos.
+    let fxK = fx, fzK = fz;
+    if (VF.dp && !VF.hubschrauber) {
+      const vxD = VF.dp.vx || 0, vyD = VF.dp.vy || 0;
+      const gew = Math.max(0, Math.min(1, (vxD - 1.5) / 4.0)) * 0.72;
+      const sollB = gew > 0 ? Math.atan2(vyD, Math.max(1.5, vxD)) * gew : 0;
+      const ab = 1 - Math.exp(-Math.max(0, dt) / 0.14);
+      VF.driftBeta = (VF.driftBeta || 0) + (sollB - (VF.driftBeta || 0)) * ab;
+      const rK = VF.h * Math.PI / 180 + VF.driftBeta;
+      fxK = Math.sin(rK); fzK = -Math.cos(rK);
+    } else VF.driftBeta = 0;
+    const k = vfDrehAnwenden({ auge: [VF.x - fxK * hinten, hoehe + hubH, VF.y - fzK * hinten], ziel: [VF.x + fxK * vor, zh + hubH, VF.y + fzK * vor] },
       art, D, VF.x, zh + hubH, VF.y);
     // Seitennah: zur Seite oder nach vorn geschwenkt bis zu 25 % naeher am Auto (gnen54, 42ab1c6).
     if (naeher && D && D.g) {
