@@ -38767,7 +38767,7 @@
     if (typeof vfNurLivrees !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     const f = [], m = [];
     const AUTO = 'audirs5', O = VF_MODELL_PFADE.audirs5;
-    const IDS = ['weiss', 'schwarz', 'rot', 'blau'], NAMEN = ['Weiß / Rot', 'Schwarz / Rot', 'Rot / Weiß', 'Blau / Neongelb'];
+    const IDS = ['weiss', 'schwarz', 'rot', 'blau', 'gruen'], NAMEN = ['Weiß / Rot', 'Schwarz / Rot', 'Rot / Weiß', 'Blau / Neongelb', 'Grün / Weiß'];
     const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* privat */ } };
     const merk = { auto: lies(VF_AUTO_STORE), lack: lies(VF_LACK_STORE), livree: lies(VF_LIVREE_STORE) };
@@ -38799,7 +38799,8 @@
       if (liv.neutral) f.push('neutral unnoetig');
       // Hauptfarbe je Lackierung: Anteil der Texel nahe der erwarteten Farbe
       const SOLL = { weiss: (r, g, b) => r > 200 && g > 200 && b > 200, schwarz: (r, g, b) => r < 50 && g < 50 && b < 55,
-        rot: (r, g, b) => r > 150 && g < 60 && b < 70, blau: (r, g, b) => b > 160 && r < 70 && g > 80 && g < 160 };
+        rot: (r, g, b) => r > 150 && g < 60 && b < 70, blau: (r, g, b) => b > 160 && r < 70 && g > 80 && g < 160,
+        gruen: (r, g, b) => g > 120 && r < 50 && b < 100 };
       const MATT = { schwarz: 0.5 };
       for (const x of L) {
         const groesse = (await (await fetch(O + x.tex, { cache: 'no-store' })).arrayBuffer()).byteLength;
@@ -38820,7 +38821,7 @@
       // 3. Rueckfall auf Weiss / Rot: Original, alte Lackfarbe, Original mit Farbe, unbekannte Lackierung, anderes Auto, nichts
       setz(VF_AUTO_STORE, AUTO);
       for (const [lv, lk, was] of [[AUTO + ':', '', 'Original'], ['', '#c8102e', 'Lackfarbe Rot'], [AUTO + ':', '#0057b8', 'Original mit Blau'],
-        [AUTO + ':gruen', '', 'unbekannte Lackierung'], ['cavallo360:bee', '#e8e8e8', 'anderes Auto'], [null, '', 'nichts gespeichert']]) {
+        [AUTO + ':unbekannt', '', 'unbekannte Lackierung'], ['cavallo360:bee', '#e8e8e8', 'anderes Auto'], [null, '', 'nichts gespeichert']]) {
         setz(VF_LIVREE_STORE, lv); vfLackSetzen(lk);
         if (vfLivree(AUTO) !== 'weiss') f.push(was + ' -> ' + vfLivree(AUTO));
         if (vfLackIndex(AUTO) !== 0) f.push(was + ' Index ' + vfLackIndex(AUTO));
@@ -38828,6 +38829,8 @@
       }
       vfLackSetzen(''); vfLivreeSetzen('rot');
       if (vfLivree(AUTO) !== 'rot' || vfLackIndex(AUTO) !== 2 || vfVorschauUrl(AUTO) !== O + 'vorschau_rot.webp') f.push('Wahl rot -> ' + vfLivree(AUTO) + ' / ' + vfLackIndex(AUTO));
+      vfLivreeSetzen('gruen');
+      if (vfLivree(AUTO) !== 'gruen' || vfLackIndex(AUTO) !== 4 || vfVorschauUrl(AUTO) !== O + 'vorschau_gruen.webp') f.push('Wahl gruen -> ' + vfLivree(AUTO) + ' / ' + vfLackIndex(AUTO));
       // NPCs: ist ein anderes Auto gewaehlt (mit dessen Lackierung gespeichert), faehrt der Audi in der Vorgabe
       setz(VF_AUTO_STORE, 'mustanggt3'); setz(VF_LIVREE_STORE, 'mustanggt3:gold');
       if (vfLivree(AUTO) !== 'weiss') f.push('NPC-Audi ' + vfLivree(AUTO));
@@ -38854,7 +38857,7 @@
       try { if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen()) vfAutoPopupZu(); } catch (e) { /* weiter */ }
       setz(VF_AUTO_STORE, merk.auto); setz(VF_LACK_STORE, merk.lack); setz(VF_LIVREE_STORE, merk.livree);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'vier Lackierungen, nur diese waehlbar, Rueckfall auf Weiss / Rot; ' + m.join(', ') };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'fuenf Lackierungen, nur diese waehlbar, Rueckfall auf Weiss / Rot; ' + m.join(', ') };
   });
 
   // ---- v1.8.105: Echtes Fahren, direkte Zuordnung Auto -> Motorklang, Motorton im Ton-Menue, Werkstattmotoren ----------
@@ -42384,4 +42387,55 @@
       }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Satin-Bahn mit Trapez-Schimmer, FXAA, flacher weisser Rand + Sound, Original-Scheiben + Durchsichtig-Option' };
+  });
+
+  // v1.8.206 BESTELLT: gruen-weisse Rennlackierung fuer den Audi RS5 wieder ergaenzen (markenfrei als "Grün / Weiß").
+  stAdd('Virtuell v1.8.206: Audi RS5 Lackierung Grün / Weiß (markenfrei, Textur, Vorschau & Auswahl)', async () => {
+    if (typeof vfLivree !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    const f = [];
+    const AUTO = 'audirs5', O = VF_MODELL_PFADE.audirs5;
+    const reg = VF_LIVREES[AUTO] || [];
+    const eintrag = reg.find(([id]) => id === 'gruen');
+    if (!eintrag || eintrag[1] !== 'Grün / Weiß') f.push('VF_LIVREES gruen fehlt: ' + JSON.stringify(eintrag));
+    if (I18N_EN['Grün / Weiß'] !== 'Green / White' || I18N_ES['Grün / Weiß'] !== 'Verde / Blanco') f.push('I18N Grün / Weiß fehlt');
+    for (const [, n] of reg) {
+      if (/castrol|audi|dekra|hankook|dhl|abt/i.test(n)) f.push('Markenname im UI-Label: ' + n);
+    }
+    const J = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
+    const lj = ((J.livree && J.livree.list) || []).find((x) => x.id === 'gruen');
+    if (!lj || lj.name !== 'Grün / Weiß' || lj.tex !== 'audirs5_livree_gruen.webp' || lj.vorschau !== 'vorschau_gruen.webp') {
+      f.push('auto.json gruen fehlerhaft: ' + JSON.stringify(lj));
+    }
+    if (lj) {
+      const tb = (await (await fetch(O + lj.tex, { cache: 'no-store' })).arrayBuffer()).byteLength;
+      const vb = (await (await fetch(O + lj.vorschau, { cache: 'no-store' })).arrayBuffer()).byteLength;
+      if (!(tb > 10000 && tb <= 96388)) f.push('Texturgroesse ' + tb);
+      if (!(vb > 2000 && vb <= 40 * 1024)) f.push('Vorschaugroesse ' + vb);
+      const t = await new Promise((ok, err) => {
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: im.width, h: im.height, d: g.getImageData(0, 0, im.width, im.height).data }); };
+        im.onerror = () => err(new Error(lj.tex + ' laedt nicht'));
+        im.src = O + lj.tex;
+      });
+      if (t.w !== 1024 || t.h !== 1024) f.push('Aufloesung ' + t.w + 'x' + t.h);
+      // Heckfluegel-Endplatte (x=800..940, y=20..220) muss bereinigt schwarz sein (keine weisse/rote Schrift).
+      let hellFluegel = 0;
+      for (let y = 20; y < 220; y += 4) {
+        for (let x = 800; x < 940; x += 4) {
+          const i = (y * 1024 + x) * 4;
+          if (t.d[i] > 90 || t.d[i + 1] > 90 || t.d[i + 2] > 90) hellFluegel++;
+        }
+      }
+      if (hellFluegel > 0) f.push('Heckfluegel-Schrift nicht bereinigt: ' + hellFluegel);
+      // Markenfreie weiss-rote Tuerstreifen vorhanden (x=420..560, y=462..488 und y=905..930).
+      let rotStreif = 0;
+      for (const y of [474, 918]) {
+        for (let x = 420; x < 560; x += 4) {
+          const i = (y * 1024 + x) * 4;
+          if (t.d[i] > 160 && t.d[i + 1] < 60) rotStreif++;
+        }
+      }
+      if (rotStreif < 50) f.push('Roter Tuerstreifen fehlt: ' + rotStreif);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Audi RS5 Grün / Weiß markenfrei eingetragen (Textur 1024x1024, Vorschau & Uebersetzungen ok)' };
   });
