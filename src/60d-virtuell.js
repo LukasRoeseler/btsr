@@ -364,14 +364,20 @@
   const VF_RAND_B = 256 * VF_TEX_K, VF_RAND_H = 1024 * VF_TEX_K;   // Randstreifen: blau | rot, 4 Pfeiltakte uebereinander
   const VF_FUGE = 0.07;                          // halbe Steckfuge in Einheiten (zusammen ~1,5 mm)
   const VF_FUGE_FARBE = [0.22, 0.22, 0.23];
-  // v1.7.81: Querschnitt des Randsteins von innen (Fahrbahn) nach aussen: [Anteil der Breite, Anteil der Hoehe ky, Licht].
-  const VF_RAND_PROFIL = [[0, 0.45, 0.78], [0.07, 0.85, 0.93], [0.16, 1, 1.0], [0.84, 1, 1.0], [0.93, 0.8, 0.9], [1, 0.35, 0.74]];
+  // v1.7.81 / v1.8.203: Querschnitt des erhabenen Randsteins von innen (Fahrbahn) nach aussen: weisser Aussenrand bleibt hell (kein dunkler Trauersaum).
+  const VF_RAND_PROFIL = [[0, 0.50, 0.86], [0.07, 0.88, 0.96], [0.16, 1, 1.0], [0.86, 1, 1.0], [0.94, 0.86, 0.97], [1, 0.48, 0.92]];
   const VF_RAND_GLANZ = 0.56;   // v1.8.197: Randstreifen teilen denselben Satin-Kunststoffglanz wie die Bahn (Foto 21657.jpg)
-  // v1.8.13 BESTELLT: "Add an option where the CH kerbs (Randstreifen) are not raised but like on the real track."
-  // Optionen > Virtuell > Strecke und Umgebung: eben = bündig mit der Fahrbahn (nur aufgedruckt, gleiche Farben und
-  // Pfeile), ohne Höhenstufe und ohne Rattern. Ab Werk aus (erhabener Randstein wie bisher); gilt ab der nächsten Fahrt.
+  // v1.8.203 BESTELLT: "Aktuell sind die Randstreifen 3d und erhöht. Mache sie wie im Original flach, lass aber den Sound drin
+  // und gib mir eine Option in den virtuellen track optionen, die Randstreifen erhaben zu machen."
+  // Ab Werk flach ('flach' / leer / 'an' = buendig mit der Fahrbahn wie auf der echten Carrera-Hybrid-Bahn, Randstein-Sound bleibt an);
+  // 'erhaben' (oder 'aus') = 3D-Randstein mit Hoehenstufe. Gilt sofort (vfRandUmschalten).
   const VF_RANDFLACH_STORE = 'omegasim-vf-randflach';
-  function vfRandFlach() { try { return localStorage.getItem(VF_RANDFLACH_STORE) === 'an'; } catch (e) { return false; } }
+  function vfRandFlach() {
+    try {
+      const v = localStorage.getItem(VF_RANDFLACH_STORE);
+      return v !== 'erhaben';
+    } catch (e) { return true; }
+  }
   // v1.8.13 BESTELLT: "Besides rain, add snow in virtual driving (effects like rain, it does not stay lying on the ground)."
   // Schnee ist Regen mit anderer Darstellung: gleiche Front, gleicher (nasser) Griff, aber fallen Flocken, kein Donner,
   // kein Regenrauschen, nasser Glanz nur wie bei leichtem Regen, nichts bleibt liegen. Ab Werk aus.
@@ -436,6 +442,16 @@
   }
   // Beim Umschalten in den Optionen auch die Baeume neu (sie halten Abstand zu Mauer und Zaun, vfAutoMauernRand).
   function vfAutoMauernUmschalten() { if (VF.aktiv && VF.gl) { vfAutoMauernSetzen(VF.gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE); vfBaeumeUmschalten(); } }
+  function vfRandUmschalten() {
+    if (!VF.aktiv || !VF.gl || !VF.flaeche || !VF.pts || !VF.nrm || !VF.tiles) return;
+    const gl = VF.gl, F = VF.flaeche;
+    try { if (F.rand && F.rand.b) gl.deleteBuffer(F.rand.b); } catch (e) { /* egal */ }
+    const b = vfBahnGeometrie(VF.pts, VF.nrm, VF.tiles, F.qual ? VF_AO_INNEN : 1);
+    F.rand = vfPufferF(gl, b.rand);
+    if (VF.ultra && F.qual && typeof vfUltraLichtBacken === 'function') {
+      try { if (VF.lm && VF.lm.tex) gl.deleteTexture(VF.lm.tex); VF.lm = vfUltraLichtBacken(gl, VF.pts, VF.nrm, VF.baeume ? VF.baumOrte : []); } catch (e) { /* egal */ }
+    }
+  }
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
@@ -780,11 +796,11 @@
           // Braunschwarz (nicht blaustichig), feines Sandkorn (Spritzstruktur), das im Glanz als Koernung aufblitzt:
           // Korn nur im Glanzkanal (je Pixel 0,45..1,25) und eine Spur im Farbwert; wenige helle Koerner.
           if (art === 'kunststoff') {
-            // v1.8.197 BESTELLT: tiefes Anthrazit-Schwarz des echten ABS-Kunststoffs (Fotos 18056/21657, ohne Rotbraun-Stich,
-            // mit R > B + 3), feine Mikro-Spritzstruktur ohne Glitzer-Aliasing und dezente Staubpunkte.
+            // v1.8.203 BESTELLT: glatt-satiniertes Anthrazit-Schwarz ohne grobes Sandpapier-Korn (Fotos Image 2-4),
+            // damit die Spiegelung ruhig verlaeuft und das Trapezmuster im Glanz klar durchschimmert.
             const kn = vfHash(s * SW + x + 4001, y + 8101), kn2 = vfHash(s * SW + x + 6203, y + 2909);
-            v = 18.5 + fleck[fi] * 0.9 + (v - 18 - fleck[fi] * 1.3) * 0.55 + (kn - 0.5) * 4.2 + (kn2 > 0.993 ? 11 : 0);
-            gl = (0.64 + 0.10 * glanzF[fi] + 0.05 * (sp > 1 ? 1 : sp)) * (0.86 + 0.28 * kn2);
+            v = 19.0 + fleck[fi] * 0.7 + (kn - 0.5) * 0.65 - sp * 0.35;
+            gl = (0.74 + 0.07 * glanzF[fi] + 0.05 * (sp > 1 ? 1 : sp)) * (0.988 + 0.024 * kn2);
             fr = 1.13; fg = 1.00; fb = 0.91;
           }
           if (art === 'matte') {
@@ -803,7 +819,7 @@
           } else if (fuge) { v = 9; gl = 0; } else if (halb) { v = 16; gl = 0.25; } else if (fase) { v = 36; gl = 0.55; }
           if (art === 'kunststoff' && !fuge && !halb && !fase) {
             const tz = vfTrapez(x / SW * 25, y / H * 43, H / 43);
-            if (tz > 0) { v -= 0.6 * tz; gl *= 1 - 0.04 * tz; }   // v1.8.13: Sensormuster noch schwaecher (Streifen im Verfolgerbild)
+            if (tz > 0) { v -= 0.55 * tz; gl *= 1 - 0.145 * tz; }   // v1.8.203 BESTELLT: Trapezmuster schimmert nur in der Spiegelung sanft durch (Foto Image 4)
           }
           const i = (y * W + s * SW + x) * 4;
           d[i] = v * fr; d[i + 1] = v * fg; d[i + 2] = v * fb; d[i + 3] = 255;
@@ -829,43 +845,43 @@
         for (let x = 0.3; x < 25; x += kb * 2) { g.fillRect(x, y0, kb, kl); g.fillRect(x + kb, y0 + kl + 0.35, kb, kl); }
         g.fillRect(0.3, y0 + kl + 0.08, 24.4, 0.2);
       }
-      // Kratzer: kurz, gut die Haelfte laengs (Autos und Raeder), der Rest kreuz und quer (v1.8.197: dezenter wie Foto 21657).
-      const anzahl = Math.round([8, 16, 26, 16][s] * (art === 'matte' ? 0.3 : art === 'asphalt' ? 0 : 1));
+      // Kratzer: kurz, gut die Haelfte laengs (Autos und Raeder), der Rest kreuz und quer (v1.8.203: sehr fein wie Fotos Image 2-4).
+      const anzahl = Math.round([5, 10, 16, 10][s] * (art === 'matte' ? 0.3 : art === 'asphalt' ? 0 : 1));
       for (let k = 0; k < anzahl; k++) {
         const x = 0.5 + rnd() * 24, y = 0.4 + rnd() * 42.2;
-        const lang = 0.2 + Math.pow(rnd(), 3) * 2.4;
+        const lang = 0.2 + Math.pow(rnd(), 3) * 2.2;
         const w = rnd() < 0.55 ? (rnd() - 0.5) * 1.0 : rnd() * Math.PI;
         const dx = Math.sin(w) * lang, dy = Math.cos(w) * lang;
-        const a = 0.025 + Math.pow(rnd(), 2) * (s === 0 ? 0.06 : 0.11);
+        const a = 0.018 + Math.pow(rnd(), 2) * (s === 0 ? 0.035 : 0.065);
         g.strokeStyle = 'rgba(150,153,160,' + a.toFixed(3) + ')';
-        g.lineWidth = 0.03 + rnd() * 0.05;
+        g.lineWidth = 0.025 + rnd() * 0.04;
         g.beginPath(); g.moveTo(x, y);
         g.quadraticCurveTo(x + dx * 0.5 + (rnd() - 0.5) * 0.3, y + dy * 0.5, x + dx, y + dy);
         g.stroke();
       }
       // Schrammen: Buendel feiner paralleler Linien, eher an den Raendern (dort stossen die Autos an).
-      for (let k = 0; k < [1, 2, 4, 2][s]; k++) {
+      for (let k = 0; k < [1, 2, 3, 2][s]; k++) {
         const x = rnd() < 0.6 ? (rnd() < 0.5 ? 0.6 + rnd() * 3 : 21.4 + rnd() * 3) : 3 + rnd() * 19, y = 1 + rnd() * 40;
-        const w = (rnd() - 0.5) * 0.6, lang = 0.6 + rnd() * 1.6, n = 3 + Math.floor(rnd() * 5);
-        g.strokeStyle = 'rgba(140,142,148,0.13)';
-        g.lineWidth = 0.03;
+        const w = (rnd() - 0.5) * 0.6, lang = 0.6 + rnd() * 1.4, n = 3 + Math.floor(rnd() * 4);
+        g.strokeStyle = 'rgba(140,142,148,0.08)';
+        g.lineWidth = 0.028;
         for (let q = 0; q < n; q++) {
           const ox = q * 0.09 + rnd() * 0.03;
           g.beginPath(); g.moveTo(x + ox, y); g.lineTo(x + ox + Math.sin(w) * lang, y + Math.cos(w) * lang); g.stroke();
         }
       }
-      // Staub und kleine Abplatzer.
-      for (let k = 0; k < [40, 70, 120, 70][s]; k++) {
-        g.fillStyle = rnd() < 0.8 ? 'rgba(190,190,195,0.18)' : 'rgba(0,0,0,0.35)';
-        g.fillRect(0.3 + rnd() * 24.4, 0.4 + rnd() * 42.2, 0.05 + rnd() * 0.07, 0.03 + rnd() * 0.04);
+      // Staub: nur wenige feine Fusel statt heller Koernung.
+      for (let k = 0; k < [10, 18, 28, 18][s]; k++) {
+        g.fillStyle = rnd() < 0.8 ? 'rgba(170,172,176,0.09)' : 'rgba(0,0,0,0.22)';
+        g.fillRect(0.3 + rnd() * 24.4, 0.4 + rnd() * 42.2, 0.04 + rnd() * 0.05, 0.03 + rnd() * 0.035);
       }
       g.restore();
     }
     const fertig = g.getImageData(0, 0, W, H).data, out = new Uint8Array(W * H * 4);
     for (let p = 0, i = 0; p < W * H; p++, i += 4) {
       out[i] = fertig[i]; out[i + 1] = fertig[i + 1]; out[i + 2] = fertig[i + 2];
-      // Kratzer und Staub sind matt: wo es heller wurde, nimmt der Glanz ab.
-      out[i + 3] = fertig[i + 1] - d[i + 1] > 5 ? glanz[p] * 0.3 : glanz[p];
+      // Kratzer und Staub sind matt: wo es deutlich heller wurde, nimmt der Glanz ab.
+      out[i + 3] = fertig[i + 1] - d[i + 1] > 8 ? glanz[p] * 0.35 : glanz[p];
     }
     vfTexDaten.bahn = { d: out, w: W, h: H };
     vfTexDaten.bahnArt = art;
@@ -1107,20 +1123,22 @@
         + ' vec3 c = pow(t.rgb, vec3(2.2)) * vc * (1.0 - qb.x) * (vec3(0.32, 0.32, 0.34) + 0.85 * 0.9022);'
         // v1.8.105: Glanzkorn (Sandkorn im Glanzkanal) zum mittleren Glanz hin geglaettet, Spiegelung der Fahrbahn schwaecher.
         // v1.8.175 (Leistung): V einmal normieren und Glanz-Pows bei matten Flaechen (Rasen, Auslauf) ueberspringen.
-        // v1.8.197: auf gebauter Carrera-Bahn (studio = 1) tiefes Anthrazit-Schwarz ohne grauen Rundum-Schleier, dafuer
-        // lokaler kuehlweisser Wandfenster-Glanzfleck (Foto 21657.jpg); Multiplikationsketten statt pow() fuer hoehere GPU-Leistung.
-        + ' c *= mix(1.0, 0.72, studio * step(0.45, glanz));'
+        // v1.8.203: nur schwarze Fahrbahn (glanz > 0,59) abdunkeln, damit weisse Randstreifen (0,56) leuchtend weiss bleiben;
+        // breite seidige Satin-Spiegelung (Fotos Image 2-4), in der das Trapezmuster (t.a) ruhig durchschimmert.
+        + ' float istBahn = step(0.59, glanz);'
+        + ' c *= mix(1.0, 0.72, studio * istBahn);'
         + ' if (glanz > 0.005) {'
-        + '   float ga = mix(t.a, qb.z, qb.y); vec3 V = normalize(vv); float gga = glanz * ga;'
+        + '   float ga = mix(t.a, qb.z, qb.y); vec3 V = normalize(vv);'
+        + '   float gga = glanz * ga, ggaT = glanz * mix(ga, t.a, 0.85 * studio * istBahn);'
         + '   float e = 1.0 - max(V.y, 0.0); float e2 = e * e;'
         + '   c += ' + vfGlanzFarbe() + ' * (gga * mix(0.55, 0.055, studio) * e2 * e2 * qb.w);'
         + '   float wx = abs(-V.x * 0.81 + V.z * 0.59), wz = abs(V.x * 0.59 + V.z * 0.81);'
-        + '   float wF = smoothstep(0.83, 0.99, max(wx, wz)) * smoothstep(0.10, 0.27, V.y) * (1.0 - smoothstep(0.46, 0.70, V.y));'
+        + '   float wF = smoothstep(0.76, 0.985, max(wx, wz)) * smoothstep(0.07, 0.25, V.y) * (1.0 - smoothstep(0.48, 0.76, V.y));'
         + '   wF *= 0.60 + 0.40 * clamp(-V.x * 0.6 + V.z * 0.8, 0.0, 1.0);'
         + '   vec3 hs = normalize(vec3(0.3510, 0.9026, 0.2507) + V); float hy = max(hs.y, 0.0);'
         + '   float h2 = hy * hy; float h4 = h2 * h2; float h16 = h4 * h4; float h64 = h16 * h16;'
-        + '   c += vec3(0.84, 0.92, 1.0) * (wF * 0.48) * gga * studio;'
-        + '   c += vec3(0.96, 0.97, 1.0) * (h64 * h16) * gga * mix(2.8, 0.9, studio) + vec3(0.92, 0.95, 1.0) * h16 * gga * mix(0.28, 0.11, studio); }'
+        + '   c += vec3(0.88, 0.93, 1.0) * (wF * 0.50) * ggaT * studio;'
+        + '   c += vec3(0.96, 0.97, 1.0) * (h64 * h16) * ggaT * mix(2.6, 0.80, studio) + vec3(0.92, 0.95, 1.0) * h16 * ggaT * mix(0.28, 0.11, studio); }'
         // v1.7.81: Relief als Faktor statt Summand. Vorher zog es an dunklen Fugen von allen drei Kanaelen gleich viel ab;
         // Gruen und Blau landeten zuerst bei 0 und die Dielenfugen leuchteten rot (Quality, Ultra). So bleibt der Farbton.
         + ' if (bump > 0.01 && vuv.y > -0.5) { float dU = texture2D(tx, vuv + vec2(1.0/512.0, 0.0)).r - t.r; c *= max(1.0 + dU * bump * 2.0, 0.0); }')
@@ -1333,7 +1351,7 @@
     const strasse = [], rand = [];
     const nurAussen = vfNurAussenKerbs();
     const flach = vfRandFlach();   // v1.8.13: Randstreifen bündig aufgedruckt
-    const half = vfHalbW(), kw = TRACK_KERB_W, ky = flach ? 0.012 : 0.09, n = pts.length;
+    const half = vfHalbW(), kw = TRACK_KERB_W, ky = flach ? 0.003 : 0.09, n = pts.length;
     const rnd = vfZufall(4242 + tiles.length * 31 + Math.round(Math.abs(pts[n - 1].x) * 7));
     const off = (i, d) => [pts[i].x + nrm[i].x * d, pts[i].y + nrm[i].y * d];
     const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
@@ -1465,7 +1483,7 @@
         // v1.3.124: AO-Streifen an den Randsteinen (ao = VF_AO_INNEN, kleiner = dunkler), nur Quality;
         // ohne ao (Performance, Selbsttest) die Farben von 1.3.92.
         ao = ao || 1;
-        const wand = [ct[0] * 0.74 * ao, ct[1] * 0.74 * ao, ct[2] * 0.76 * ao], aussen = [ct[0] * 0.6 * ao, ct[1] * 0.6 * ao, ct[2] * 0.62 * ao];
+        const wand = [ct[0] * 0.78 * ao, ct[1] * 0.78 * ao, ct[2] * 0.80 * ao], aussen = [ct[0] * 0.92, ct[1] * 0.92, ct[2] * 0.94];
         for (let i = tl.i0; i <= tl.i1; i++) {
           const j = i - tl.i0, segL = (accS[j + 1] - accS[j]) || 1;
           const va = (k0 + nP * accS[j] / Ls) / 4, vb = (k0 + nP * accS[j + 1] / Ls) / 4;
@@ -1492,12 +1510,10 @@
               }
             }
             const yi = ky * PR[0][1], ya_ = ky * PR[PR.length - 1][1];
-            if (flach) continue;   // v1.8.13: keine Seitenwände, der Streifen liegt bündig
+            if (flach) continue;   // v1.8.203: ab Werk flach wie auf der echten Carrera-Hybrid-Bahn (Foto Image 6)
             vfViereck(rand, [i0[0], yi, i0[1], uw, w0], [i1[0], yi, i1[1], uw, w1], [i1[0], 0, i1[1], uw, w1], [i0[0], 0, i0[1], uw, w0], fuge ? VF_FUGE_FARBE : wand);
-            // v1.8.197: schmale dunkle Schattenkante am Aussenfuss des Kunststoffteils, damit die Bahn plastisch auf dem Holzboden liegt (0 Extra-Dreiecke)
-            { const sa0 = off(i, (hw(i, sg) + kw + 0.36) * sg), sa1 = off(i + 1, (hw(i + 1, sg) + kw + 0.36) * sg);
-              const sA0 = lerp(sa0, sa1, s0), sA1 = lerp(sa0, sa1, s1), lip = fuge ? VF_FUGE_FARBE : [aussen[0] * 0.26, aussen[1] * 0.25, aussen[2] * 0.24];
-              vfViereck(rand, [o0[0], ya_, o0[1], uw, w0], [o1[0], ya_, o1[1], uw, w1], [sA1[0], 0.002, sA1[1], uw, w1], [sA0[0], 0.002, sA0[1], uw, w0], lip); }
+            // v1.8.203 BESTELLT: weisser Aussenrand statt schwarzer Schattenlippe (auch bei erhabenem 3D-Randstreifen).
+            vfViereck(rand, [o0[0], ya_, o0[1], uw, -1], [o1[0], ya_, o1[1], uw, -1], [o1[0], -0.02, o1[1], uw, -1], [o0[0], -0.02, o0[1], uw, -1], fuge ? VF_FUGE_FARBE : aussen);
           }
         }
         // v1.8.13 BESTELLT: "Make the track more realistic, like in the attached photos." Schwarze Gummi-Ovale (Steckstifte) am Rand:
@@ -2674,7 +2690,7 @@
     return {
       prog, art, qual: q, pv: new Float32Array(16), schM: new Float32Array(16),
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
-      txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 8 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 8 : 2, true),
+      txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
       txBoden: vfTexturHoch(gl, TB, false, q ? 8 : 2, q),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.05 : vfBahnGlanz(),
       bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null,   // v1.8.105: Fahrbahn in Quality dunkler und glatter
@@ -2747,7 +2763,12 @@
     // im Tiefentest weg, bevor sie gerechnet werden. Damit er nirgends durch die Bahn schimmert (auch
     // nicht bei 16-Bit-Tiefe), liegt er 0,5 mm tiefer UND wird per polygonOffset nach hinten geschoben;
     // er schreibt selbst keine Tiefe. Glanz je Flaeche wie 1.3.92, der Boden nach seiner Art.
+    // v1.8.203: bei flachen Randstreifen liegt die Fahrbahn im Tiefentest vor dem Randstreifen, damit an flachen Kreuzungen
+    // (Acht / offene Teststrecke) niemals ein Randstreifen quer ueber die Fahrbahn ragt.
+    const flachVorrang = vfRandFlach() && !VF.frei && !VF.gel;
+    if (flachVorrang) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
     zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : VF_BUMP_BAHN, nmK.bahn, VF_MATERIAL.bahn.abnutz, VF_MATERIAL.bahn.staub, VF_MATERIAL.bahn.dunkel, F.bahnQ);   // v1.7.34: Glanz je Fahrbahnart
+    if (flachVorrang) gl.disable(gl.POLYGON_OFFSET_FILL);
     zeichne(F.rand, F.txRand, VF_RAND_GLANZ, 0, nmK.rand, VF_MATERIAL.rand.abnutz, VF_MATERIAL.rand.staub, VF_MATERIAL.rand.dunkel);   // v1.7.81: geformter Kunststoff glaenzt (vorher 0,10)
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
     if (!VF.ar && !VF.marker) {
@@ -2975,10 +2996,11 @@
   // v1.8.13 BESTELLT (Luuke42/omegasim #22, gnen54): "die Scheiben der Fahrzeuge sind zu dunkel. So kann man nicht gescheit
   // fahren. Ein guter Wert sind 18% Toenung." Deckkraft der getoenten Scheiben von aussen gesehen (Alpha der Glasteile);
   // bisher fest 86 %. Vorgabe bleibt 86 %, Optionen > Darstellung > Scheibentoenung.
+  // v1.8.203 BESTELLT: Scheiben der Autos standardmaessig undurchsichtig seidenmatt hellgrau-blaeulich wie auf den Fotos der echten
+  // Carrera-Hybrid-1:50-Autos (Wert 1 = Original/undurchsichtig); als Optionen in Optionen > Grafik durchsichtige Scheiben (18..86 %).
   const VF_SCHEIBE_STORE = 'omegasim-vf-scheibentoenung';
-  const VF_SCHEIBE_WERTE = [0.18, 0.35, 0.6, 0.86];
-  // v1.8.13: Vorgabe bleibt das bisherige Glas (86 %), 18 % ist waehlbar.
-  const VF_SCHEIBE_VORGABE = 0.86;
+  const VF_SCHEIBE_WERTE = [1, 0.18, 0.35, 0.6, 0.86];
+  const VF_SCHEIBE_VORGABE = 1;
   function vfScheibenToenung() {
     try { const v = parseFloat(localStorage.getItem(VF_SCHEIBE_STORE)); return VF_SCHEIBE_WERTE.indexOf(v) >= 0 ? v : VF_SCHEIBE_VORGABE; } catch (e) { return VF_SCHEIBE_VORGABE; }
   }
@@ -4068,7 +4090,7 @@
   // Carrera-Fahrbahn in Quality: Grundfarbe um dunkel dunkler wie in Ultra, Glanzkorn zu glatt Teilen zum mittleren Glanz
   // der Textur (wie gl2S in Ultra), Himmelsspiegelung mal spiegel, Relief mal bump. Performance und Ultra bleiben, kein
   // zusaetzlicher Texturzugriff (ein vec4-Uniform je Zeichenaufruf).
-  const VF_QUAL_BAHN = { dunkel: 0.34, glatt: 0.82, spiegel: 0.62, bump: 0.45 };   // v1.8.197: tieferes Satin-Schwarz wie Foto 21657
+  const VF_QUAL_BAHN = { dunkel: 0.32, glatt: 0.66, spiegel: 0.70, bump: 0.12 };   // v1.8.203: seidiges Satin-Schwarz mit sichtbarem Trapezmuster im Glanz
   // Mittlerer Glanz (Alphakanal) der Fahrbahntextur, je Bahnart einmal (jedes 7. Pixel reicht).
   const vfQualBahnMittel = {};
   function vfQualBahn() {
@@ -5718,11 +5740,13 @@
         'precision mediump float; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; uniform vec3 dunst;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne; uniform float glas;'
         + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn);'
+        + ' float opakG = step(1.5, am), amK = clamp(am * (1.0 - opakG), 0.0, 1.0);'
+        + ' if (opakG > 0.5) { if (N.y < -0.15) N = -N; float tMx = max(t.r, max(t.g, t.b)); float beh = max(1.0 - smoothstep(0.05, 0.13, tMx), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.36, 0.40, 0.46), t.rgb, beh); }'
         + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.28, 0.84, -0.46))), 0.0), 24.0);'
         + ' float l = mix(1.0, 0.38 + 0.68 * d + 0.08 * max(-N.y, 0.0), licht); vec3 c = tb * tint * l * sonne + tint * (emis * (0.45 + 0.55 * max(tb.r, max(tb.g, tb.b)))) + vec3(s * 0.32 * licht) * sonne;'
-        // v1.7.30 / v1.8.197: Scheiben aus glattem Schieferblau-Polycarbonat mit weichem Fensterschimmer
-        + ' c += (vec3(0.46, 0.58, 0.72) * (0.12 + 0.30 * max(N.y, 0.0)) + vec3(pow(s, 4.0) * 0.45)) * glas * sonne;'
-        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
+        // v1.8.203: Original-Scheiben (opakG = 1) seidenmatt hellgrau-blaeulich wie Foto Image 5/6; durchsichtige Scheiben glattes Glas
+        + ' c += (vec3(0.46, 0.56, 0.70) * (0.10 + 0.24 * max(N.y, 0.0)) * (1.0 - 0.55 * opakG) + vec3(pow(s, 4.0) * 0.45 * (1.0 - opakG) + s * 0.16 * opakG)) * glas * sonne;'
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, amK)); }'));
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; uniform vec3 auge;'
@@ -5743,6 +5767,8 @@
         + vfFotoGlsl() + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
         + (ULT ? vfUltraAutoUniforms() : '')
         + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
+        + ' float opakG = step(1.5, am), amK = clamp(am * (1.0 - opakG), 0.0, 1.0);'
+        + ' if (opakG > 0.5) { if (dot(N, vv) < 0.0) N = -N; float tMx = max(t.r, max(t.g, t.b)); float beh = max(1.0 - smoothstep(0.05, 0.13, tMx), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.35, 0.39, 0.45), t.rgb, beh); }'
         // v1.7.26 (Ultra): Dreck unten am Lack (staubig), Naesse macht ihn dunkler (der Glanz kommt unten dazu).
         + ' float dzz = dreck * (1.0 - smoothstep(0.12, 0.75, vhy)); tb = mix(tb, vec3(0.46, 0.41, 0.34), dzz * 0.8); tb *= 1.0 - 0.18 * nass;'
         // v1.8.197: warmer Boden-Rueckwurf von Eiche/Bahn unten + kuehles Softbox-Tageslicht von oben (Fotos 22587/22588)
@@ -5769,10 +5795,12 @@
                + ' vec3 envK = env + vec3(0.92, 0.96, 1.0) * (sw1 * 0.95 + sw2 * 0.48) * studio;'
                + ' float e1Q = 1.0 - max(dot(N, V), 0.0); float e2Q = e1Q * e1Q; float frQ = e2Q * e2Q * e1Q;'
                + ' c += envK * klar * (1.0 - 0.45 * lack) * (0.06 + 0.74 * frQ) * (1.0 + 1.3 * nass);')
-        // v1.8.197: glattes Schieferblau-Polycarbonat der 1:50-Scheiben (Fotos 18056/22588) ohne grellen Sonnenfleck mitten in der Heckscheibe
-        + ' if (glas > 0.001) { float e1G = 1.0 - max(dot(N, V), 0.0); float e2G = e1G * e1G; float frG = 0.09 + 0.72 * e2G * e2G;'
-        + '   float gw1 = smoothstep(0.64, 0.93, dot(Rv, vec3(0.42, 0.70, 0.58))) * studio;'
-        + '   c += env * glas * (frG * mix(1.0, 0.50, studio)) + vec3(0.76, 0.88, 1.0) * (gw1 * 0.75 * frG * glas) + vec3(pow(rv, 140.0) * (0.18 * (1.0 - studio)) * glas * licht); }'
+        // v1.8.203: Original-Scheiben (opakG = 1) seidenmatt hellgrau-blaeulich wie auf den Carrera-Hybrid-Fotos (Image 5/6);
+        // bei durchsichtiger Einstellung (opakG = 0) klares getoentes Glas mit Umgebungsreflexion.
+        + ' if (glas > 0.001) { float e1G = 1.0 - max(dot(N, V), 0.0); float e2G = e1G * e1G;'
+        + '   float frG = mix(0.09 + 0.72 * e2G * e2G, 0.05 + 0.30 * e2G * e2G, opakG);'
+        + '   float gw1 = smoothstep(0.60, 0.94, dot(Rv, vec3(0.42, 0.70, 0.58))) * studio;'
+        + '   c += env * glas * (frG * mix(1.0, mix(0.50, 0.26, opakG), studio)) + vec3(0.80, 0.89, 1.0) * (gw1 * mix(0.75, 0.38, opakG) * frG * glas) + vec3((pow(rv, 140.0) * 0.18 * (1.0 - studio) * (1.0 - opakG) + pow(rv, 26.0) * 0.11 * opakG) * glas * licht); }'
         + (ULT ? ' { vec3 cl = c * 1.05; c = foto(pow(filmic(cl), vec3(1.0/2.2))) + max(cl - vec3(2.0), vec3(0.0)) * ueberK; }'
                : ' c = foto(pow(filmic(c * 1.05), vec3(1.0/2.2)));')   // v1.7.78: Fotolook wie der Boden
         // v1.5.158 (Review): Die Kerngroesse k VOR der Verzweigung (fwidth ist in einer ungleichmaessigen Verzweigung
@@ -5794,8 +5822,8 @@
         // v1.5.158 (Review): Kern 5x5 am Rechner, 3x3 auf Touch-Geraeten (VF_PCF_R); 7x7 kostete 49 Abtastungen je Pixel.
         // v1.7.78: weiche Scheibe (vfSchattenWeich) statt 3x3/5x5-Gitter - keine Treppen, auf dem Rechner weniger Abtastungen.
         + '   float s = ' + vfSchattenWeich('k', 1.8) + ';'
-        + '   c *= mix(1.0, 0.55, s); }'
-        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, am)); }'));
+        + '   c *= mix(1.0, 0.55, s * (1.0 - 0.65 * opakG)); }'
+        + ' float f = ' + vfNebelF() + '; gl_FragColor = vec4(mix(c, mix(nebel, dunst, vsd * vsd), f), mix(alpha, alpha * t.a, amK)); }'));
     }
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -6136,6 +6164,8 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const an = vfGrafikQual() && (gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic'));
+    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
     return tx;
   }
   function vfModellBauen(gl, daten, pfad) {
@@ -7972,18 +8002,19 @@
     // Rand ueber ihn, rattert es und der Controller brummt.
     const q = Math.abs(o.quer);
     const kerbRand = vfHalbW() * 2 * 0.095;
-    const kerb = !vfRandFlach() && !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;   // v1.8.13: flacher Randstreifen = kein Stoss, kein Rattern
-    VF.kerbJetzt = kerb;
+    const kerb = !ab && !ohneKerb && q > vfHalbW() + bucht - VF_AUTO.B * 0.5 && q < vfHalbW() + bucht + kerbRand;
+    const kerbStoss = !vfRandFlach() && kerb;   // v1.8.203: physische 3D-Stufe nur bei erhabenen Randstreifen, Sound bleibt auch flach aktiv
+    VF.kerbJetzt = kerbStoss;
     // v1.8.13: Randsteinseite relativ zum Auto (+1 rechts) fuer den Rad-Stoss des LibreCorsa-Zweispurmodells.
-    if (kerb && VF.nrm[o.idx]) { const rh = VF.h * Math.PI / 180; VF.lcKerbSeite = Math.sign(o.quer) * Math.sign(VF.nrm[o.idx].x * Math.cos(rh) + VF.nrm[o.idx].y * Math.sin(rh)); } else VF.lcKerbSeite = 0;
+    if (kerbStoss && VF.nrm[o.idx]) { const rh = VF.h * Math.PI / 180; VF.lcKerbSeite = Math.sign(o.quer) * Math.sign(VF.nrm[o.idx].x * Math.cos(rh) + VF.nrm[o.idx].y * Math.sin(rh)); } else VF.lcKerbSeite = 0;
     if (kerb && Math.abs(kmh) > 0.05) {
       if (VF.kerbSeit === undefined || rennZeitJetzt() - VF.kerbSeit > 70) {
         VF.kerbSeit = rennZeitJetzt();
-        padRumble(0.3, 0.25, 55, 'kerb', nr);
+        if (kerbStoss) padRumble(0.3, 0.25, 55, 'kerb', nr);
         if (p1 && randsteinKlangAlt) vfRattern(0.10 + Math.min(0.10, Math.abs(kmh) / 40));
       }
     }
-    if (p1) vfRandsteinTon(kerb, q, kmh);   // v1.3.39: dumpfes Rumpeln, je Bild (billig), blendet selbst aus
+    if (p1) vfRandsteinTon(kerb, q, kmh);   // v1.8.203 BESTELLT: Randstein-Sound bleibt auch bei flachen Randstreifen drin
     if (ab) {
       // v1.8.70 (echte Strecke): Kies bremst immer stark, Asphalt- und Betonauslauf gar nicht (dort auch kein Zuruecksetzen),
       // Rasen wie bisher nach der Option.
@@ -8524,8 +8555,11 @@
       : (ultraAn ? 2 : (!VF.grafik || qPix) ? 1.5 : 1.25);
     const dpr = Math.min(dprMax, window.devicePixelRatio || 1);
     let w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-    if (VF.grafik && !ultraAn && w * h > 1600000) {
-      const sk = Math.sqrt(1600000 / (w * h));
+    // v1.8.203: am Desktop nie unter 1:1 CSS-Aufloesung skalieren (sonst "krizzelige" Kanten trotz MSAA auf 1080p/1440p);
+    // auf Touch-Geraeten bleibt das sparsame 1,6-MP-Budget erhalten.
+    const maxPx = navigator.maxTouchPoints > 0 ? 1600000 : Math.max(2400000, cv.clientWidth * cv.clientHeight);
+    if (VF.grafik && !ultraAn && w * h > maxPx) {
+      const sk = Math.sqrt(maxPx / (w * h));
       w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk));
     }
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -9751,9 +9785,11 @@
     // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
     // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
     const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
-    // v1.7.32 (Leistung): ab gut drei Wagenlaengen sieht man den Innenraum durch die Scheiben nicht mehr - weglassen.
+    const innen = auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s;
+    const glasToenung = vfScheibenToenung(), glasOpak = !innen && glasToenung >= 1;
+    // v1.7.32 / v1.8.203 (Leistung): bei undurchsichtigen Original-Scheiben (oder ab gut drei Wagenlaengen) Innenraum ueberspringen.
     for (const t of Q.aufbauTeile) {
-      if (fern && vfIstInnen(t)) continue;
+      if ((fern || glasOpak) && vfIstInnen(t)) continue;
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
       const emis = istSw ? (lk > 0 ? 2.8 * lk * (arL ? arL.emis : 1) : 0) : istRl ? ruecklichtEmis : 0;
       // Karosserie mit leichtem Clear-Coat-Glanz (klar, nur Quality), Scheiben/Glas dagegen nicht.
@@ -9832,11 +9868,8 @@
         }
       }
     });
-    // 4. Scheiben und Scheinwerferglas (durchscheinend, getoent)
+    // 4. Scheiben und Scheinwerferglas (Original = undurchsichtig seidenmatt hellgrau-blaeulich; optional durchscheinend)
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    // v1.6.44 (gnen54, 59a9f1a): sitzt die Kamera IM Auto (Caravelle: hinter der Frontscheibe), nur ein Hauch Glas -
-    // sonst waere das Bild durch die Toenung fast schwarz.
-    const innen = auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s;
     // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     for (const t of Q.glasTeile) {
@@ -9848,9 +9881,12 @@
         setze(aufbau, [0.96, 0.03, 0.008], re, 0.68, 0, 1, 0, 0.18); teil(t);
       } else if (t.rolle !== 'glas' || /EMISSIVE.*FRONT|HEADLIGHT/i.test(gn)) {
         setze(aufbau, lk > 0 ? [0.42, 0.75, 1.0] : VF_WEISS, lk > 0 ? 2.4 * lk * (arL ? arL.emis : 1) : 0, lk > 0 ? 0.68 : 0.55, 0, 1, 0, 0.32); teil(t);
+      } else if (glasOpak) {
+        if (!vfGeistA) gl.depthMask(true);
+        setze(aufbau, VF_WEISS, 0, 1, 2, 1, 0, 1); teil(t);
+        gl.depthMask(false);
       } else {
-        const gt = vfScheibenToenung();
-        setze(aufbau, VF_GLAS_TINT, 0, innen ? Math.min(0.12, gt) : Math.max(gt, 0.91), 0, 1, 0, innen ? 0.2 : 1); teil(t);
+        setze(aufbau, VF_GLAS_TINT, 0, innen ? Math.min(0.12, glasToenung) : glasToenung, 0, 1, 0, innen ? 0.2 : 1); teil(t);
       }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -11113,7 +11149,7 @@
   const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar', 'Scheibentönung']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
-    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Zimmerwände', 'Mauern an der Strecke', 'Randstreifen eben']],
+    ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Zimmerwände', 'Mauern an der Strecke', 'Randstreifen']],
     ['Tageszeit und Wetter', ['Tageszeit', 'Himmel']]];
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
@@ -11498,11 +11534,11 @@
       rechts.appendChild(z);
     }
     {
-      const an = vfRandFlach();
-      const w = () => { try { localStorage.setItem(VF_RANDFLACH_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const z = garWertZeile(t('Randstreifen eben'), an ? t('An') : t('Aus'), w, w);
+      const flach = vfRandFlach();
+      const w = () => { try { localStorage.setItem(VF_RANDFLACH_STORE, vfRandFlach() ? 'erhaben' : 'flach'); } catch (e) { /* egal */ } vfRandUmschalten(); vfGarageNeu(); };
+      const z = garWertZeile(t('Randstreifen'), flach ? t('Flach (Original)') : t('Erhaben (3D)'), w, w);
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die Randstreifen (links blau/weiß, rechts rot/weiß) liegen bündig in der Fahrbahn wie auf der echten Carrera-Bahn: aufgedruckt, ohne Höhenstufe und ohne Rattern beim Überfahren. Aus: erhabener Randstein wie bisher. Gilt ab der nächsten Fahrt.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Flach (Original): die Randstreifen (links blau/weiß, rechts rot/weiß) liegen bündig mit weißem Außenrand wie auf der echten Carrera-Bahn, der Randstein-Sound bleibt aktiv. Erhaben (3D): erhöhter Randstein mit spürbarer Kante. Gilt sofort.') + '</small>');
       z.dataset.vfRandflach = '1';
       rechts.appendChild(z);
     }
@@ -11701,17 +11737,19 @@
       z.dataset.vfNeigenTot = '1';
       rechts.appendChild(z);
     }
-    // v1.8.13 BESTELLT (Luuke42/omegasim #22): Toenung der Scheiben (Vorgabe 86 %), WIP.
+    // v1.8.203 BESTELLT: Scheiben standardmaessig undurchsichtig wie auf den Carrera-Hybrid-Fotos; durchsichtige Scheiben waehlbar.
     {
       const tn = vfScheibenToenung(), i = Math.max(0, VF_SCHEIBE_WERTE.indexOf(tn));
       const w = (dd) => {
-        const n = VF_SCHEIBE_WERTE[(i + dd + VF_SCHEIBE_WERTE.length) % VF_SCHEIBE_WERTE.length];
+        const cur = Math.max(0, VF_SCHEIBE_WERTE.indexOf(vfScheibenToenung()));
+        const n = VF_SCHEIBE_WERTE[(cur + dd + VF_SCHEIBE_WERTE.length) % VF_SCHEIBE_WERTE.length];
         try { localStorage.setItem(VF_SCHEIBE_STORE, String(n)); } catch (e) { /* egal */ }
         vfGarageNeu();
       };
-      const z = garWertZeile(t('Scheibentönung'), Math.round(tn * 100) + ' %', () => w(-1), () => w(1));
+      const wert = tn >= 1 ? t('Original (undurchsichtig)') : t('Durchsichtig') + ' (' + Math.round(tn * 100) + ' %)';
+      const z = garWertZeile(t('Scheibentönung'), wert, () => w(-1), () => w(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Wie dunkel die Scheiben der Autos von außen aussehen. 18 % ist hell und lässt dich die Fahrer und den Innenraum der Gegner sehen, 86 % ist das frühere, sehr dunkle Glas.') + '</small>');
+      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Original (undurchsichtig): seidenmatte hellgrau-bläuliche Scheiben wie bei den echten Carrera-Hybrid-Autos. Durchsichtig (18 % bis 86 %): freie Sicht durch die Scheiben in den Innenraum.') + '</small>');
       z.dataset.vfScheibe = '1';
       rechts.appendChild(z);
     }

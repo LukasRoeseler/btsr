@@ -124,15 +124,29 @@
       + ' s += (texture2D(tx, vuv + dir * 3.2941).rgb + texture2D(tx, vuv - dir * 3.2941).rgb) * 0.0944;'
       + ' s += (texture2D(tx, vuv + dir * 5.1765).rgb + texture2D(tx, vuv - dir * 5.1765).rgb) * 0.0105;'
       + ' gl_FragColor = vec4(s, 1.0); }');
-    // Ausgabe auf den Schirm: Lichthof, Spitzlichter ins Weisse, Farbsaum, Vignette, Korn.
-    F.aus = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK;'
+    // Ausgabe auf den Schirm: v1.8.203 gerichtete FXAA-Kantenglaettung gegen "krizzelige" FBO-Kanten (WebGL1-FBO hat kein MSAA),
+    // Lichthof, Spitzlichter ins Weisse, Vignette, kaum Rauschen und ohne Farbsaum.
+    F.aus = vfFotoProg(gl, VF_FOTO_GLSL + 'uniform sampler2D bild; uniform sampler2D hof; uniform float hofK; uniform vec2 px;'
       + 'uniform float asp; uniform float zeit; uniform float korn; uniform float saum;'
+      + 'vec3 fxaa(vec2 uv){ vec3 lw = vec3(0.2126, 0.7152, 0.0722);'
+      + ' vec3 cM = TX(bild, uv).rgb;'
+      + ' vec3 cNW = TX(bild, uv + vec2(-0.5, -0.5) * px).rgb, cNE = TX(bild, uv + vec2(0.5, -0.5) * px).rgb;'
+      + ' vec3 cSW = TX(bild, uv + vec2(-0.5, 0.5) * px).rgb, cSE = TX(bild, uv + vec2(0.5, 0.5) * px).rgb;'
+      + ' float lM = dot(cM, lw), lNW = dot(cNW, lw), lNE = dot(cNE, lw), lSW = dot(cSW, lw), lSE = dot(cSE, lw);'
+      + ' float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE))), lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));'
+      + ' if (lMax - lMin < max(0.028, lMax * 0.085)) return cM;'
+      + ' vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));'
+      + ' float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125));'
+      + ' dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * px;'
+      + ' vec3 cA = 0.5 * (TX(bild, uv - dir * 0.1667).rgb + TX(bild, uv + dir * 0.1667).rgb);'
+      + ' vec3 cB = cA * 0.5 + 0.25 * (TX(bild, uv - dir * 0.5).rgb + TX(bild, uv + dir * 0.5).rgb);'
+      + ' float lB = dot(cB, lw); return (lB < lMin || lB > lMax) ? cA : cB; }'
       + 'void main(){ vec2 d = vuv - 0.5; vec2 ca = d * saum;'
-      + ' vec3 c = vec3(texture2D(bild, vuv + ca).r, texture2D(bild, vuv).g, texture2D(bild, vuv - ca).b);'
+      + ' vec3 c = saum > 1e-5 ? vec3(fxaa(vuv + ca).r, fxaa(vuv).g, fxaa(vuv - ca).b) : fxaa(vuv);'
       + ' c += texture2D(hof, vuv).rgb * hofK;'
       // Spitzlicht wie ein Sensor: ueber 1 laeuft die Farbe ins Weisse, statt je Kanal hart abgeschnitten zu werden.
       + ' float m = max(max(c.r, c.g), c.b); if (m > 1.0) c = mix(c / m, vec3(1.0), clamp((m - 1.0) * 0.6, 0.0, 1.0));'
-      + ' float v = length(d * vec2(asp, 1.0)) / length(vec2(asp, 1.0) * 0.5); c *= 1.0 - 0.24 * pow(v, 2.4);'
+      + ' float v = length(d * vec2(asp, 1.0)) / length(vec2(asp, 1.0) * 0.5); c *= 1.0 - 0.22 * pow(v, 2.4);'
       + ' float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float g = h12(gl_FragCoord.xy + vec2(zeit * 37.0, zeit * 91.0)) - 0.5;'
       + ' c += g * korn * (1.0 - 0.6 * l); gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }');
     // Pruefansicht (VF.fotoDebug): eine Zwischenstufe direkt zeigen ('a' = Alpha, 't' = Tiefe).
@@ -186,7 +200,7 @@
   // Handy/Tablet (Touch): keine Ueberabtastung, Ultra rechnet dort schon mit bis zu 2-facher Aufloesung (vfMalen).
   // v1.8.12 (Leistung): Pixelbudget 3,6 Mio. statt 5 Mio.; sehr grosse Leinwaende (4K) rechnen mit 0,75-fach und werden beim
   // Ausgeben hochskaliert (Bild bleibt scharf genug, Kosten sinken auf die Haelfte).
-  const VF_FOTO_PIXEL = 3.6e6;
+  const VF_FOTO_PIXEL = 4.5e6;
   function vfFotoFaktor(w, h, touch) { return touch ? 1 : Math.max(0.75, Math.min(1.5, Math.sqrt(VF_FOTO_PIXEL / Math.max(1, w * h)))); }
   // Puffer fuer ein Bild w x h (Leinwand). Liefert F oder null (dann zeichnet vfMalen wie bisher).
   function vfFotoZiel(gl, w, h) {
@@ -320,8 +334,9 @@
     // 5. Ausgabe.
     vfFotoZug(gl, F, F.aus, null, w, h, [T, ['bild', F.C.tex], ['hof', F.H1.tex]], (u) => {
       allg(u); gl.uniform1f(u.hofK, VF_FOTO_HOF);
+      if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.W), 1 / Math.max(1, F.H));
       gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
-      gl.uniform1f(u.korn, 0.010); gl.uniform1f(u.saum, 0.0012);
+      gl.uniform1f(u.korn, 0.002); gl.uniform1f(u.saum, 0.0);
     });
     zurueck();
   }

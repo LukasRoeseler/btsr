@@ -18442,7 +18442,14 @@
       const C = tr && (tr.pts || tr);
       const nrm = C && C.length ? trackNormals(C) : null;
       if (C && nrm) {
-        const B = vfBahnGeometrie(C, nrm, tiles, 1);
+        const mRf = localStorage.getItem(VF_RANDFLACH_STORE);
+        let B;
+        try {
+          localStorage.setItem(VF_RANDFLACH_STORE, 'erhaben');   // v1.8.203: Profil gilt fuer die 3D-Option Erhaben (Vorgabe ist flach)
+          B = vfBahnGeometrie(C, nrm, tiles, 1);
+        } finally {
+          if (mRf === null) localStorage.removeItem(VF_RANDFLACH_STORE); else localStorage.setItem(VF_RANDFLACH_STORE, mRf);
+        }
         if (B.saum) f.push('Saum neben der Bahn');
         const R = B.rand, ky = 0.09;
         let oben = 0, kante = 0, kanteDunkel = 0;
@@ -36825,19 +36832,20 @@
     const mS = localStorage.getItem(VF_SCHNEE_STORE), mR = localStorage.getItem(VF_RANDFLACH_STORE), mW = weather, mA = VF.aktiv;
     try {
       localStorage.removeItem(VF_SCHNEE_STORE); localStorage.removeItem(VF_RANDFLACH_STORE);
-      if (vfSchneeAn() || vfRandFlach()) f.push('Vorgabe nicht aus');
-      // Randstreifen: erhaben (Standard) gegen flach
+      if (vfSchneeAn() || !vfRandFlach()) f.push('Vorgabe Schnee=aus / Randstreifen=flach verletzt');
+      // Randstreifen: flach (Standard seit v1.8.203) gegen erhaben (3D)
       const pts = codeToTrack('SG2RLGR3LGHLGLJR4G3R2@270'), tiles = pts && pts.tiles;
       const tr = trackCenterline(tiles), C = tr && (tr.pts || tr), nrm = C && trackNormals(C);
       if (!(C && nrm)) f.push('keine Bahn');
       else {
-        const hoch = vfBahnGeometrie(C, nrm, tiles, 1).rand;
-        localStorage.setItem(VF_RANDFLACH_STORE, 'an');
         const flach = vfBahnGeometrie(C, nrm, tiles, 1).rand;
+        localStorage.setItem(VF_RANDFLACH_STORE, 'erhaben');
+        if (vfRandFlach()) f.push('erhaben nicht erkannt');
+        const hoch = vfBahnGeometrie(C, nrm, tiles, 1).rand;
         let yH = 0, yF = 0;
         for (let k = 1; k < hoch.length; k += 8) yH = Math.max(yH, hoch[k]);
         for (let k = 1; k < flach.length; k += 8) yF = Math.max(yF, flach[k]);
-        if (!(yH >= 0.089)) f.push('Standard nicht erhaben ' + yH);
+        if (!(yH >= 0.089)) f.push('erhaben nicht 3D ' + yH);
         if (!(yF > 0 && yF < 0.02)) f.push('flach nicht buendig ' + yF);
         if (!(flach.length > 800)) f.push('flach leer');
       }
@@ -36920,17 +36928,18 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Mitte geeicht, Totzone 5 Grad, links und rechts, Eichen, virtuell ignoriert, Aus laesst los' };
   });
 
-  // v1.8.13 BESTELLT (Luuke42/omegasim #22): Scheibentoenung waehlbar, Vorgabe 86 %.
-  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe 86 %, vier Stufen, in der Gruppe Kamera und Auto)', () => {
+  // v1.8.13 / v1.8.203: Scheibentoenung waehlbar, Vorgabe Original/undurchsichtig (1), vier durchsichtige Stufen (0.18..0.86).
+  stAdd('Virtuell v1.8.13: Scheibentoenung (Vorgabe Original 1, durchsichtige Stufen, in der Gruppe Kamera und Auto)', () => {
     const f = [], merk = localStorage.getItem(VF_SCHEIBE_STORE);
     try {
       localStorage.removeItem(VF_SCHEIBE_STORE);
-      if (vfScheibenToenung() !== 0.86) f.push('Vorgabe nicht 86 %: ' + vfScheibenToenung());
+      if (vfScheibenToenung() !== 1) f.push('Vorgabe nicht Original (1): ' + vfScheibenToenung());
       localStorage.setItem(VF_SCHEIBE_STORE, '0.6'); if (vfScheibenToenung() !== 0.6) f.push('Wahl 60 % nicht gelesen');
-      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 0.86) f.push('ungueltiger Wert faellt nicht auf 86 % zurueck');
+      localStorage.setItem(VF_SCHEIBE_STORE, '0.18'); if (vfScheibenToenung() !== 0.18) f.push('Wahl 18 % nicht gelesen');
+      localStorage.setItem(VF_SCHEIBE_STORE, '0.5'); if (vfScheibenToenung() !== 1) f.push('ungueltiger Wert faellt nicht auf Vorgabe 1 zurueck');
       if (!VF_OPT_DARSTELLUNG.includes('Scheibentönung')) f.push('nicht in Optionen > Darstellung');
     } finally { try { if (merk === null) localStorage.removeItem(VF_SCHEIBE_STORE); else localStorage.setItem(VF_SCHEIBE_STORE, merk); } catch (e) { /* egal */ } }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe 86 %, Wahl gelesen, ungueltig -> 86 %, in Darstellung' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorgabe Original (1), durchsichtige Stufen gelesen, ungueltig -> 1, in Darstellung' };
   });
 
   // v1.8.13 (Issue #1): beim Verlassen der virtuellen Fahrt steht das echte Auto nicht mit dem letzten Befehl da.
@@ -42307,4 +42316,72 @@
       Object.assign(VF, vfAlt);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPCs stehen bei VF.ampel, Startbildschirm, App-Rennen-idle & Countdown; fahren erst bei Ampel-Aus/Training' };
+  });
+
+  // v1.8.203 BESTELLT: glatte Satin-Spiegelung mit Trapezmuster, FXAA gegen krizzelige Kanten, weisser Aussenrand + flache
+  // Randstreifen ab Werk mit Sound + Option Erhaben (3D), undurchsichtige Original-Scheiben ab Werk + durchsichtige Optionen.
+  stAdd('Virtuell v1.8.203: Glatte Satin-Spiegelung mit Trapezmuster, FXAA, flache Randstreifen mit Sound & weissem Rand, Original-Scheiben', () => {
+    const f = [];
+    const mR = localStorage.getItem(VF_RANDFLACH_STORE), mS = localStorage.getItem(VF_SCHEIBE_STORE), mB = localStorage.getItem(VF_BAHN_STORE);
+    const altAlt = randsteinKlangAlt;
+    try {
+      // 1. Ruhige Satin-Spiegelung ohne grobes Korn + sichtbares Trapezmuster im Glanzkanal.
+      if (!(VF_MATERIAL.bahn.korn <= 0.02 && VF_MATERIAL.bahn.relief <= 0.04)) {
+        f.push('Bahn-Normalenkarte noch zu koernig: korn=' + VF_MATERIAL.bahn.korn + ' relief=' + VF_MATERIAL.bahn.relief);
+      }
+      if (!(VF_MATERIAL.rand.dunkel <= 0.04)) f.push('Randstreifen-Material zu stark abgedunkelt: ' + VF_MATERIAL.rand.dunkel);
+      if (vfFlaechenMalen.toString().indexOf('flachVorrang') < 0) f.push('Tiefenvorrang der Fahrbahn an flachen Kreuzungen fehlt');
+      if (!(VF_QUAL_BAHN.glatt >= 0.5 && VF_QUAL_BAHN.glatt < 0.8)) f.push('Quality-Glattwert unerwartet: glatt=' + VF_QUAL_BAHN.glatt);
+      vfTexDaten.bahn = null;
+      localStorage.setItem(VF_BAHN_STORE, 'kunststoff');
+      const B = vfBahnTexturDaten(), SW = VF_BAHN_SPALTE;
+      let gT = 0, nT = 0, gL = 0, nL = 0;
+      for (let y = Math.round(B.h * 0.25); y < Math.round(B.h * 0.75); y += 2) {
+        for (let x = Math.round(SW * 0.15); x < Math.round(SW * 0.85); x += 4) {
+          const i = (y * B.w + x) * 4, tz = vfTrapez(x / SW * 25, y / B.h * 43, B.h / 43);
+          if (tz > 0.99) { gT += B.d[i + 3]; nT++; } else if (tz < 0.01) { gL += B.d[i + 3]; nL++; }
+        }
+      }
+      const rel = 1 - (gT / nT) / (gL / nL);
+      if (!(rel >= 0.12 && rel <= 0.20)) f.push('Trapezmuster-Kontrast ausserhalb Zielbereich: ' + (rel * 100).toFixed(1) + ' %');
+
+      // 2. Flache Randstreifen ab Werk, Option in Strecke und Umgebung, weisser Aussenrand (kein schwarzer Saum), Sound bleibt an.
+      localStorage.removeItem(VF_RANDFLACH_STORE);
+      if (!vfRandFlach()) f.push('Randstreifen ab Werk nicht flach');
+      if (!VF_OPT_STRECKE.includes('Randstreifen')) f.push('Option Randstreifen fehlt in VF_OPT_STRECKE');
+      const pts = codeToTrack('SG3R2G3R2').tiles, C = trackCenterline(pts), nrm = trackNormals(C);
+      localStorage.setItem(VF_RANDFLACH_STORE, 'erhaben');
+      const rand3d = vfBahnGeometrie(C, nrm, pts, 0.6).rand;
+      let nWeiss = 0, nSchwarz = 0;
+      for (let k = 0; k < rand3d.length; k += 8) {
+        // vuv.y === -1 und y < 0 markiert die Aussenwand (Fugen haben VF_FUGE_FARBE = 0.22, Randstreifen >= 0.85 weiss)
+        if (rand3d[k + 4] === -1 && rand3d[k + 1] < 0) {
+          if (rand3d[k + 5] > 0.80) nWeiss++; else if (rand3d[k + 5] < 0.20) nSchwarz++;
+        }
+      }
+      if (!(nWeiss > 100 && nSchwarz === 0)) f.push('Aussenrand bei 3D-Randstreifen nicht weiss: weiss=' + nWeiss + ' schwarz=' + nSchwarz);
+      localStorage.removeItem(VF_RANDFLACH_STORE);
+      randsteinKlangAlt = false;
+      if (!(vfRandsteinMenge(true, vfHalbW() + 0.1, 40) > 0.1)) f.push('Randstein-Soundmenge zu klein');
+      if (vfSpielerSchritt.toString().indexOf('kerbStoss = !vfRandFlach()') < 0 || vfSpielerSchritt.toString().indexOf('vfRandsteinTon(kerb, q, kmh)') < 0) {
+        f.push('Randstein-Sound bei flachem Randstreifen abgeschaltet');
+      }
+
+      // 3. Scheiben ab Werk Original/undurchsichtig (1), durchsichtige Stufen ohne 0.91-Klammer.
+      localStorage.removeItem(VF_SCHEIBE_STORE);
+      if (vfScheibenToenung() !== 1) f.push('Scheiben-Vorgabe nicht 1');
+      if (vfModellZeichnen.toString().indexOf('Math.max(gt, 0.91)') >= 0) f.push('0.91-Klammer blockiert noch durchsichtige Scheiben');
+
+      // 4. FXAA im Foto-Ausgabeshader + Uebersetzungen (EN/ES).
+      if (vfFotoBauen.toString().indexOf('fxaa(') < 0) f.push('FXAA fehlt im Ultra-Ausgabeshader');
+      for (const k of ['Randstreifen', 'Flach (Original)', 'Erhaben (3D)', 'Original (undurchsichtig)', 'Durchsichtig']) {
+        if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      }
+    } finally {
+      randsteinKlangAlt = altAlt;
+      for (const [k, v] of [[VF_RANDFLACH_STORE, mR], [VF_SCHEIBE_STORE, mS], [VF_BAHN_STORE, mB]]) {
+        try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ }
+      }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Satin-Bahn mit Trapez-Schimmer, FXAA, flacher weisser Rand + Sound, Original-Scheiben + Durchsichtig-Option' };
   });

@@ -224,17 +224,24 @@
     const pfad = (P) => { P.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
     const weich = (r) => { if ('filter' in c) c.filter = 'blur(' + Math.max(1, r * px).toFixed(1) + 'px)'; };
     const scharf = () => { if ('filter' in c) c.filter = 'none'; };
-    // 2. Kontaktschatten am Aussenrand (auf dem Gras), dann die Strecke neutral darueber.
+    // 2. Kontaktschatten am Aussenrand: auf Rasen weiche Graskante, auf flachem Zimmerboden kaum Saum; danach die Strecke
+    // samt leichtem Sicherheitspuffer neutral darueber, damit kein dunkles Texel in den weissen Aussenrand blutet.
     c.globalCompositeOperation = 'multiply';
     const istPlastik = typeof vfBahnArt === 'function' && vfBahnArt() !== 'asphalt' && !(typeof VF !== 'undefined' && VF.frei);
-    weich(2.2);
-    c.strokeStyle = vfLmFarbe(istPlastik ? 0.50 : 0.58); c.lineWidth = 5.5; c.lineJoin = 'round';
-    c.beginPath(); pfad(L); c.stroke();
-    c.beginPath(); pfad(Rr); c.stroke();
-    scharf();
+    const flachPlastik = istPlastik && (typeof vfRandFlach !== 'function' || vfRandFlach());
+    const istRasen = typeof vfBodenArt === 'function' && typeof vfBodenWahl === 'function' && vfBodenArt(vfBodenWahl()).art === 'rasen';
+    if (istRasen || !flachPlastik) {
+      weich(istRasen ? 2.1 : (istPlastik ? 0.8 : 2.2));
+      c.strokeStyle = vfLmFarbe(istRasen ? (flachPlastik ? 0.62 : 0.56) : (istPlastik ? 0.86 : 0.58));
+      c.lineWidth = istRasen ? 5.5 : (istPlastik ? 1.4 : 5.5); c.lineJoin = 'round';
+      c.beginPath(); pfad(L); c.stroke();
+      c.beginPath(); pfad(Rr); c.stroke();
+      scharf();
+    }
     c.globalCompositeOperation = 'source-over';
     c.fillStyle = 'rgb(' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ',' + VF_LM_NEUTRAL + ')';
-    c.beginPath(); pfad(L); pfad(Rr); c.fill('evenodd');
+    const Lf = flachPlastik ? kante(aussen + 0.35) : L, Rf = flachPlastik ? kante(-(aussen + 0.35)) : Rr;
+    c.beginPath(); pfad(Lf); pfad(Rf); c.fill('evenodd');
     // v1.7.26 / v1.8.197: auf Asphalt dunkler Rand, Gummiabrieb, Risse und Teerflicken; auf Carrera-Kunststoff nur dezente
     // Fahrspur ohne Asphalt-Teerflicken oder Strassenrisse (Fotos 18056/21657).
     c.globalCompositeOperation = 'multiply';
