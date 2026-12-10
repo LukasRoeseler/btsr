@@ -205,7 +205,7 @@
 
     // 1. Internet Multiplayer (WebRTC P2P ~50 Hz oder Apps-Script-Relais)
     if (typeof im !== 'undefined' && im && im.an && im.raum && im.geister) {
-      const tIm = typeof imServerJetzt === 'function' ? imServerJetzt() : Date.now();
+      const tIm = typeof imRennenServerJetzt === 'function' ? imRennenServerJetzt() : (typeof imServerJetzt === 'function' ? imServerJetzt() : Date.now());
       const tP2p = typeof imP2pJetzt === 'function' ? imP2pJetzt() : tIm;
       const spieler = im.raum.spieler || [];
       for (const p of spieler) {

@@ -42957,3 +42957,130 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Dual-Raumliste (CF + Apps Script), CF-404 -> Apps-Script-Beitritt, gleicher Raumcode & automatischer Host-Brueckenwechsel ok' };
   });
+
+  // v1.8.236 BESTELLT: "Es klappt noch immer nicht so richtig. Es verbindet sich immer wieder. Über server, zeitüberschreitung,
+  // usw steht dort. Die autos sind auf den jeweils anderen strecken, laggen aber wild hin und her und oben steht server .
+  // zeitüberschreitung bei beiden"
+  stAdd('Online v1.8.236: Ruhiger Server-Modus auf kurviger Strecke (kein Vor-/Zurueckspringen, sprungfreie Rennuhr, kein Reconnect-Loop ohne TURN, ruhiges HUD-Badge)', async () => {
+    const f = [], mass = [];
+    const m = stImMerken();
+    const rsVor = raceState;
+    try {
+      // 1. Kein Endlos-Reconnect nach ICE-Timeout (sigRx > 0), aber 1 Retry bei echtem 'kein-signal' (sigRx === 0).
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'g1', tok: 't1', host: 'h1', rennen: null });
+      im.raum = stImRaum([{ pid: 'h1', name: 'Host' }, { pid: 'g1', name: 'Gast' }], { host: 'h1' });
+      imP2p.hostPid = 'h1'; imP2p.gen = 1; imP2p.retryDone = false;
+      if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+      const pIceTo = { pid: 'h1', gen: 1, state: 'connecting', sigRx: 2, iceHost: 2, iceSrflx: 1, iceRelay: 0, iceState: 'checking' };
+      imP2p.peers = { h1: pIceTo };
+      imP2pFallbackSetzen(pIceTo);
+      if (pIceTo.grund !== 'timeout' || imP2p.autoRetryTimer !== null) {
+        f.push('ICE-Timeout plante erneuten Reconnect-Loop: grund=' + pIceTo.grund + ' timer=' + !!imP2p.autoRetryTimer);
+      }
+      // HUD-Badge zeigt ruhig "über Server" statt alarmierendem "Server · Zeitüberschreitung".
+      const hudFb = imHudBadgeDaten();
+      if (!hudFb || hudFb.kl !== 'relay' || hudFb.text !== t('über Server') || hudFb.text.indexOf(t('Zeitüberschreitung')) >= 0) {
+        f.push('HUD-Badge bei NAT-Timeout nicht ruhig: ' + JSON.stringify(hudFb));
+      }
+      // Im laufenden Rennen blitzt kein "P2P · verbindet …" oben auf und kein paralleler sig_poll-Takt konkurriert mit zug.
+      raceState = 'racing';
+      imP2p.peers = { h1: { pid: 'h1', gen: 1, state: 'connecting', sigRx: 1 } };
+      const hudRaceConn = imHudBadgeDaten();
+      if (!hudRaceConn || hudRaceConn.kl !== 'relay' || hudRaceConn.text !== t('über Server')) {
+        f.push('HUD-Badge im Rennen trotz connecting nicht ruhig: ' + JSON.stringify(hudRaceConn));
+      }
+      if (imP2pBrauchtSig()) f.push('sig_poll laeuft im Rennen parallel zu zug weiter');
+      raceState = 'idle';
+
+      // Bei sigRx === 0 ('kein-signal') greift der einmalige Auto-Retry weiterhin.
+      imP2p.retryDone = false;
+      const pNoSig = { pid: 'h1', gen: 1, state: 'connecting', sigRx: 0 };
+      imP2p.peers = { h1: pNoSig };
+      imP2pFallbackSetzen(pNoSig);
+      if (pNoSig.grund !== 'kein-signal' || !imP2p.autoRetryTimer) {
+        f.push('kein-signal plante keinen einmaligen Retry');
+      }
+      if (imP2p.autoRetryTimer) { clearTimeout(imP2p.autoRetryTimer); imP2p.autoRetryTimer = null; }
+
+      // Host ignoriert doppelt zugestelltes Offer derselben Generation (bricht laufendes ICE nicht ab).
+      im.pid = 'h1'; im.raum = stImRaum([{ pid: 'h1', name: 'Host' }, { pid: 'g1', name: 'Gast' }], { host: 'h1' });
+      let pcCount = 0;
+      imP2p.rtcCtor = function CountPC() {
+        pcCount++;
+        this.iceGatheringState = 'complete'; this.iceConnectionState = 'checking';
+        this.remoteDescription = null; this.localDescription = { sdp: 'v=0\r\n' };
+        this.setRemoteDescription = async (d) => { this.remoteDescription = d; };
+        this.createAnswer = async () => ({ type: 'answer', sdp: 'v=0\r\n' });
+        this.setLocalDescription = async (d) => { this.localDescription = d; };
+        this.close = () => {};
+      };
+      imP2p.peers = {};
+      await imP2pHostAngebot('g1', { t: 'offer', gen: 3, sdp: 'v=0\r\n' });
+      await imP2pHostAngebot('g1', { t: 'offer', gen: 3, sdp: 'v=0\r\n' });
+      if (pcCount !== 1) f.push('Doppeltes Offer gleicher Generation baute Peer neu: pcCount=' + pcCount);
+
+      // 2. Sprungfreie Renn-Serveruhr (imRennenServerJetzt): +-650 ms Offset-Sprung verschiebt die Rennuhr nicht schlagartig.
+      im.offset = 1000;
+      im.rennen = { nr: 1, pt: 'v', gestartet: true };
+      const tVor = imRennenServerJetzt();
+      im.offset = 350; // plötzlicher -650 ms Sprung im 10er-Fenster
+      const tNach = imRennenServerJetzt();
+      if (tNach < tVor - 2 || Math.abs(tNach - tVor) > 30) {
+        f.push('imRennenServerJetzt sprang bei Offset-Wechsel: delta=' + (tNach - tVor) + ' ms');
+      }
+
+      // 3. Kurvige Carrera-Strecke ueber Server-Relay (750-ms-Abrufe, 0,75..2,1 s Jitter, starkes Gas/Bremse/Lenken):
+      //    0 Rueckschritte, 0 Teleports, 0 Stillstands-Haenger und enge Spurtreue.
+      const rAt = (ts) => 0.12 + 0.055 * Math.sin(ts * 2.4) + 0.02 * Math.cos(ts * 5.1);
+      const qAt = (ts) => 3.0 * Math.sin(ts * 2.1);
+      const vTab = [0];
+      for (let ms = 1; ms <= 25000; ms++) vTab[ms] = vTab[ms - 1] + rAt(ms / 1000) / 1000;
+      const jitters = [950, 1650, 800, 2100, 1200, 1450, 750, 1900, 1100, 1550];
+      const pakete = [];
+      for (let pollT = 0, idx = 0; pollT < 24500; pollT += IM_POLL_RENNEN_MS, idx++) {
+        const pr = [];
+        for (let j = 3; j >= 0; j--) {
+          const tS = Math.max(0, Math.round(pollT - j * IM_PROBE_MS));
+          pr.push(imSampleEncode({
+            t: tS, v: vTab[tS] % 1, q: qAt(tS / 1000), rate: rAt(tS / 1000),
+            lenk: 0.25 * Math.sin(tS / 400), br: Math.cos(tS / 1000 * 2.4) < -0.3, li: true
+          }));
+        }
+        pakete.push({ an: pollT + jitters[idx % jitters.length], pr });
+      }
+      const g = imGeistNeu('kurve');
+      let vor = null, rueck = 0, snaps = 0, haenger = 0, maxFehl = 0, sumFehl = 0, nF = 0, maxQ = 0;
+      for (let fr = 0; fr <= 24 * 60; fr++) {
+        const jetzt = Math.round(fr * 1000 / 60);
+        for (const p of pakete) {
+          if (!p.da && p.an <= jetzt) { p.da = true; imGeistFuettern(g, p.pr.map(imSampleDecode), 1, jetzt); }
+        }
+        const anz = imGeistSchritt(g, jetzt, 1 / 60);
+        if (!anz) continue;
+        if (vor !== null && jetzt > 3000) {
+          const dv = anz.v - vor;
+          if (dv < -1e-9) rueck++;
+          if (Math.abs(dv) > 0.01) snaps++;
+          if (dv < 0.0003) haenger++;
+          const err = Math.abs(anz.v - vTab[jetzt]);
+          maxFehl = Math.max(maxFehl, err);
+          sumFehl += err;
+          nF++;
+          maxQ = Math.max(maxQ, Math.abs(anz.q));
+        }
+        vor = anz.v;
+      }
+      const avgFehl = sumFehl / Math.max(1, nF);
+      if (rueck > 0) f.push('Kurven-Relay fuhr rueckwaerts: ' + rueck + ' Frames');
+      if (snaps > 0) f.push('Kurven-Relay sprang hart: ' + snaps + ' Frames');
+      if (haenger > 0) f.push('Kurven-Relay blieb auf freier Strecke stehen: ' + haenger + ' Frames');
+      if (maxFehl > 0.11 || avgFehl > 0.045) f.push('Kurven-Relay Abweichung zu gross: avg=' + avgFehl.toFixed(3) + ' max=' + maxFehl.toFixed(3));
+      if (maxQ > 3.6) f.push('Kurven-Relay flog seitlich von der Bahn: maxQ=' + maxQ.toFixed(2));
+      mass.push('Kurven-Relay: 0 Rueck/Snaps/Haenger, Mittel ' + (avgFehl * 100).toFixed(1) + ' % Runde, Max ' + (maxFehl * 100).toFixed(1) + ' %, HUD ruhig');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      raceState = rsVor;
+      stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
