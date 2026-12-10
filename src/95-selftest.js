@@ -16566,9 +16566,9 @@
     // 4. Quer (Bildschirm 90 Grad gedreht) und flach nach unten (beta 0): Blick senkrecht nach unten, Bodenpunkt unter dem Handy.
     const q = vfGyPlatz(vfGyDreh(0, 0, 0, 90), 700);
     if (!q || Math.hypot(q.x, q.y) > 1e-6) f.push('Blick nach unten ' + JSON.stringify(q));
-    // 5. Verzug: die Probe nicht nach t.
+    // 5. Verzug: Probe zum Zeitpunkt t (seit v1.8.214 linear interpoliert).
     const pr = [{ t: 0, a: 1 }, { t: 30, a: 2 }, { t: 60, a: 3 }];
-    if (vfGyProbe(pr, 45).a !== 2 || vfGyProbe(pr, 100).a !== 3 || vfGyProbe(pr, -5).a !== 1) f.push('Probe zum Zeitpunkt');
+    if (Math.abs(vfGyProbe(pr, 45).a - 2.5) > 1e-6 || vfGyProbe(pr, 100).a !== 3 || vfGyProbe(pr, -5).a !== 1) f.push('Probe zum Zeitpunkt');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Marker ' + (kamera ? 'sichtbar' : 'verborgen') + ', Gyro ' + (vfGyMoeglich() ? 'sichtbar' : 'verborgen') + ', ARCore ' + (vfArMoeglich() ? 'sichtbar' : 'verborgen') + '; 45 Grad: Start 100 cm voraus in der Bildmitte, Strecke fuehrt weg' };
   });
   stAdd('Virtuell v1.7.62: Gyro-AR Bodenverfolgung - Lage aus kuenstlichen Bodenbildern (Drehung, Verschiebung, Kreisel-Vorhersage)', () => {
