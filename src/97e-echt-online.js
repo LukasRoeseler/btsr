@@ -484,6 +484,10 @@
   function eoGarageStatus(car) {
     if (!eoOptionAn()) return t('Option „Online-Gegner als Auto zeigen“ ist aus');
     const g = eoBindung(car);
-    if (g) return t('Folgt') + ' ' + g.name + ' (' + (g.quelle === 'mp' ? 'WLAN' : (g.p2p ? 'P2P' : 'Online')) + ')';
+    if (g) {
+      const cfAn = typeof imCf !== 'undefined' && imCf && imCf.aktiv;
+      const weg = g.quelle === 'mp' ? 'WLAN' : (cfAn ? t('EU-Server') : (g.p2p ? 'P2P' : 'Online'));
+      return t('Folgt') + ' ' + g.name + ' (' + weg + ')';
+    }
     return t('Wartet auf Online-Gegner auf derselben Strecke');
   }
