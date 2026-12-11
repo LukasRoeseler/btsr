@@ -88,11 +88,11 @@
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
                   clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
-                  lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false,
+                  lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastEchtLicht: null,
                   hudBadgeAt: 0, hudBadgeTxt: '', hudBadgeKl: '', raceBadgeTxt: '', raceBadgeKl: '' };
   const imCf = { aktiv: false, url: '', ws: null, state: 'off', wsCtor: null, clockProben: [], clockOff: 0, clockReady: false,
                  rtt: null, posTimer: null, pingTimer: null, standTimer: null, burstTimers: [], reconnTimer: null, reconnTry: 0,
-                 lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastStandKey: '', lastInfoKey: '',
+                 lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastEchtLicht: null, lastStandKey: '', lastInfoKey: '',
                  geschlossen: false, fallbackToastAt: 0,
                  hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
                  wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null, standby: null };
@@ -276,6 +276,9 @@
       if (!s || !imGeistProbe(g, s.t, s.v, s.q, periode)) continue;
       const p = g.proben[g.proben.length - 1];
       p.r = Number.isFinite(s.rate) ? s.rate * (g.periode > 0 ? g.periode : 1) : null;   // in Einheiten von v je s
+      p.br = !!(s.mehr && s.br);
+      p.abseits = !!(s.mehr && s.abseits);
+      if (g.periode >= 3 && typeof eoStilProbe === 'function') eoStilProbe(g, g.proben.length > 1 ? g.proben[g.proben.length - 2] : null, p);
       if (s.mehr && s.fl) flNeu = true;
       neu = s;
     }
@@ -384,10 +387,20 @@
     try {
       s.li = typeof headlightsOn !== 'undefined' ? !!headlightsOn : false;
       s.fl = typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil;
-      s.br = !!(typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake);
+      s.br = !!((typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake)
+        || (!virt && typeof lightBits === 'number' && typeof LIGHT_BRAKE === 'number' && (lightBits & LIGHT_BRAKE)));
       if (virt && typeof VF !== 'undefined' && Number.isFinite(VF.lenkWinkel)) s.lenk = VF.lenkWinkel;
     } catch (e) { /* ohne Angaben */ }
     return s;
+  }
+  function imEchtLichtMaske() {
+    let m = 0;
+    try {
+      if (typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil) m |= 2;
+      if ((typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake)
+          || (typeof lightBits === 'number' && typeof LIGHT_BRAKE === 'number' && (lightBits & LIGHT_BRAKE))) m |= 1;
+    } catch (e) { /* egal */ }
+    return m;
   }
 
   // ---- Geist: Proben, Zwischenwerte, Anzeige -----------------------------------------------------------------------
@@ -2235,6 +2248,7 @@
     imP2p.lastEchtSendAt = 0;
     imP2p.lastEchtV = null;
     imP2p.lastEchtAbseits = false;
+    imP2p.lastEchtLicht = null;
   }
   // v1.8.175/v1.8.179: konkreten Rueckfallgrund ermitteln und fuer Lobby + HUD lesbar benennen.
   function imP2pGrundErmitteln(peer, vorgabe) {
@@ -2799,7 +2813,9 @@
       // v1.8.179: Im echten Fahren folgt WebRTC dem ~45-ms-BLE-Takt; bei Kachelwechsel sofort senden,
       // im Stillstand auf 250 ms drosseln (kein Duplikat-Sturm, null Einfluss auf controlHeartbeat).
       const seitEcht = imP2p.lastEchtSendAt ? (nowMono - imP2p.lastEchtSendAt) : Infinity;
-      const abFlanke = !!o.abseits !== !!imP2p.lastEchtAbseits;
+      const lichtJetzt = imEchtLichtMaske();
+      const lichtFlanke = imP2p.lastEchtLicht !== null && lichtJetzt !== imP2p.lastEchtLicht;
+      const abFlanke = (!!o.abseits !== !!imP2p.lastEchtAbseits) || lichtFlanke;
       const gleichKachel = !abFlanke && imP2p.lastEchtV !== null && Math.floor(o.v) === Math.floor(imP2p.lastEchtV);
       const gleichOrt = !abFlanke && imP2p.lastEchtV !== null && Math.abs(o.v - imP2p.lastEchtV) < 1e-4;
       if (gleichOrt && seitEcht < IM_P2P_ECHT_STILL_MS) return;
@@ -2807,6 +2823,7 @@
       imP2p.lastEchtSendAt = nowMono;
       imP2p.lastEchtV = o.v;
       imP2p.lastEchtAbseits = !!o.abseits;
+      imP2p.lastEchtLicht = lichtJetzt;
     }
     im.rennen.pt = virt ? 'v' : 'r';
     const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
@@ -3467,7 +3484,7 @@
     imFahrenKachel();
     imHudBadgeUpdate(true);
   }
-  const imEchtHud = { timer: null, karteZu: false, schluessel: '', geo: null, tabEl: null, zwEl: null, boxEl: null, btnEl: null, karteEl: null };
+  const imEchtHud = { timer: null, tabEl: null, zwEl: null };
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandKnoten(el) {
     if (imEchtHud.tabEl && el.contains(imEchtHud.tabEl)) return;
@@ -3476,42 +3493,21 @@
     const zw = document.createElement('div');
     zw.className = 'im-stand-zw';
     zw.hidden = true;
-    const box = document.createElement('div');
-    box.className = 'im-stand-kbox';
-    box.hidden = true;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'im-stand-kbtn';
-    btn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      imEchtHud.karteZu = !imEchtHud.karteZu;
-      imEchtHudAktualisieren();
-    });
-    const karte = document.createElement('div');
-    karte.className = 'im-stand-karte';
-    box.appendChild(btn);
-    box.appendChild(karte);
     el.appendChild(tab);
     el.appendChild(zw);
-    el.appendChild(box);
     imEchtHud.tabEl = tab;
     imEchtHud.zwEl = zw;
-    imEchtHud.boxEl = box;
-    imEchtHud.btnEl = btn;
-    imEchtHud.karteEl = karte;
-    imEchtHud.schluessel = '';
-    imEchtHud.geo = null;
   }
   function imEchtHudAktualisieren() {
     const el = $('im-stand');
-    if (!el || el.hidden || !imEchtHud.zwEl || !imEchtHud.boxEl) return;
+    if (!el || el.hidden || !imEchtHud.zwEl) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     if (virt) {
       imEchtHud.zwEl.hidden = true;
-      imEchtHud.boxEl.hidden = true;
       return;
     }
-    // 1. Live-Diskrepanz des optionalen Lokalen Zwillings (Ort/Zeit + Rundenzeit-Delta + Randhalt).
+    // Live-Diskrepanz des optionalen Lokalen Zwillings (Ort/Zeit + Rundenzeit-Delta + Randhalt);
+    // die virtuelle Streckenkarte bleibt ausschliesslich im 3. Cockpit-Screen ("Rennen" / #ov-karte).
     const disk = typeof eoDiskrepanzListe === 'function' ? eoDiskrepanzListe() : [];
     if (disk.length) {
       const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
@@ -3520,30 +3516,6 @@
       if (imEchtHud.zwEl._html !== zHtml) { imEchtHud.zwEl._html = zHtml; imEchtHud.zwEl.innerHTML = zHtml; }
     } else {
       imEchtHud.zwEl.hidden = true;
-    }
-    // 2. Live-Streckenkarte im echten Cockpit (auf dem Hauptschirm; auf "Rennen"/Uebersicht zeigt #ov-karte sie schon gross).
-    const raceTab = $('tab-race'), dash = $('race-dash');
-    const imCockpit = !!(raceTab && raceTab.classList.contains('active'));
-    const aufUebersicht = !!(dash && dash.dataset && dash.dataset.screen === 'uebersicht');
-    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
-    const zeigKarte = imCockpit && !aufUebersicht && !!(tiles && tiles.length >= 3)
-      && typeof renderTrackPreview === 'function' && typeof karteAutosSetzen === 'function';
-    imEchtHud.boxEl.hidden = !zeigKarte;
-    if (!zeigKarte) return;
-    const btnTxt = t('Streckenkarte') + (imEchtHud.karteZu ? ' ▸' : ' ▾');
-    if (imEchtHud.btnEl.textContent !== btnTxt) imEchtHud.btnEl.textContent = btnTxt;
-    imEchtHud.karteEl.hidden = imEchtHud.karteZu;
-    if (imEchtHud.karteZu) return;
-    const schl = tiles.length + ':' + (typeof trackToCode === 'function' ? trackToCode(tiles) : '');
-    if (schl !== imEchtHud.schluessel) {
-      const r = renderTrackPreview(tiles, null, { detailed: false, cars: [] });
-      imEchtHud.karteEl.innerHTML = r.html;
-      imEchtHud.geo = r.geo;
-      imEchtHud.schluessel = schl;
-    }
-    const svg = imEchtHud.karteEl.firstElementChild;
-    if (svg && imEchtHud.geo && typeof trackCarMarks === 'function') {
-      karteAutosSetzen(svg, imEchtHud.geo, trackCarMarks(), { gross: 1.4 });
     }
   }
   function imEchtHudTaktPruefen() {
@@ -3963,6 +3935,7 @@
     imCf.lastEchtSendAt = 0;
     imCf.lastEchtV = null;
     imCf.lastEchtAbseits = false;
+    imCf.lastEchtLicht = null;
     imCf.lastStandKey = '';
     imCf.lastInfoKey = '';
   }
@@ -4165,7 +4138,9 @@
     if (!o) return;
     if (!virt) {
       const seitEcht = imCf.lastEchtSendAt ? (nowMono - imCf.lastEchtSendAt) : Infinity;
-      const abFlanke = !!o.abseits !== !!imCf.lastEchtAbseits;
+      const lichtJetzt = imEchtLichtMaske();
+      const lichtFlanke = imCf.lastEchtLicht !== null && lichtJetzt !== imCf.lastEchtLicht;
+      const abFlanke = (!!o.abseits !== !!imCf.lastEchtAbseits) || lichtFlanke;
       const gleichKachel = !abFlanke && imCf.lastEchtV !== null && Math.floor(o.v) === Math.floor(imCf.lastEchtV);
       const gleichOrt = !abFlanke && imCf.lastEchtV !== null && Math.abs(o.v - imCf.lastEchtV) < 1e-4;
       if (gleichOrt && seitEcht < IM_CF_ECHT_STILL_MS) return;
@@ -4173,6 +4148,7 @@
       imCf.lastEchtSendAt = nowMono;
       imCf.lastEchtV = o.v;
       imCf.lastEchtAbseits = !!o.abseits;
+      imCf.lastEchtLicht = lichtJetzt;
     }
     im.rennen.pt = virt ? 'v' : 'r';
     const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
@@ -4317,10 +4293,6 @@
     #im-stand .im-zw-z { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #im-stand .im-zw-ok { color: #6ef09a; }
     #im-stand .im-zw-rand { color: #ffc864; }
-    #im-stand .im-stand-kbox { margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.12); }
-    #im-stand .im-stand-kbtn { pointer-events: auto; display: block; width: 100%; text-align: left; background: none; border: 0; color: rgba(255,255,255,.78); font: 600 10px/1.2 system-ui, sans-serif; letter-spacing: .05em; padding: 1px 2px; cursor: pointer; }
-    #im-stand .im-stand-karte { width: min(215px, 46vw); height: 118px; display: grid; place-items: center; margin-top: 2px; }
-    #im-stand .im-stand-karte svg { max-width: 100%; max-height: 118px; width: auto; height: auto; }
     .im-blass { opacity: .5; }
     #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 6px; }
