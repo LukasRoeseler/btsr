@@ -7683,6 +7683,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Online-Mehrspieler im echten Fahren verfeinert (WIP): Die normale Cockpit-Ansicht bleibt frei von einer zus&#228;tzlichen Minikarte (die virtuelle Streckenkarte mit Online-Partner und Zwilling liegt ausschlie&#223;lich im 3. Cockpit-Screen &#8222;Rennen&#8220;). Au&#223;erdem lernt der Lokale Zwilling jetzt laufend den individuellen Kurven- und Bremsstil des Online-Partners je Streckenteil mit (fr&#252;hes Anbremsen, Kurvenschwung und Herausbeschleunigen bis zum sicheren Limit bei weiterhin abgeglichener Rundenzeit) und gibt am physischen Zwillingsauto klare Lichtsignale: ruhiges Warnblinken zwischen Scheinwerfern und Bremslicht beim Randhalt w&#228;hrend eines Partner-Abflugs, kurzer Doppelblitz beim Wiederanfahren sowie Live-Spiegelung von Bremslicht und Lichthupe des Partners.</li>
         <li>Online-Mehrspieler im echten Fahren ausgebaut (WIP): Auch ohne zweites Auto werden im echten Cockpit jetzt neben den tats&#228;chlichen Rundenzeiten aller Mitspieler live eine einklappbare virtuelle Streckenkarte mit deren wahrer Position (inklusive Startaufstellung vor dem ersten Teil und Erhalt bereits abgewunkener Fahrer im Rennergebnis) angezeigt. Optional l&#228;sst sich ein zweites verbundenes Carrera-Auto mit der Rolle "Online-Gegner (WIP)" als physischer Lokaler Zwilling zuschalten (separat schaltbar unter Optionen &gt; Online &gt; "Lokaler Zwilling auf meiner Bahn"): Er kalibriert sein Grundtempo laufend auf m&#246;glichst identische Rundenzeiten zum Online-Partner, zieht bei einem Abflug des Partners kontrolliert an den rechten Streckenrand und wartet dort sicher im Stillstand statt ebenfalls abzufliegen, zeigt auf der Karte beide Punkte (wahrer Partner und lokaler Zwilling) und blendet die Live- sowie Rundenzeit-Diskrepanz in Cockpit, Renn&#252;bersicht und Garage ein.</li>
         <li>Internet-Mehrspieler: Der schnelle EU-Server (~30 ms, jetzt 40 Hz) hat beim Erstellen und Beitreten immer Vorrang (kein unbeabsichtigter R&#252;ckfall auf den langsamen Kompatibilit&#228;ts-Server nach WLAN- oder VPN-Wechsel), und virtuelle Mitspieler-Autos stehen und drehen sich auf Innen-/Au&#223;enspur, Randstreifen, Boxengasse sowie im Drift millimetergenau an der echten 3D-Position.</li>
         <li>Internet Multiplayer (Lobby-Anzeige &amp; schneller Server-Wechsel): Auch in der Raum-Lobby wird der Server-Modus (z. B. zwischen Heimnetz und Gastnetz oder hinter VPN ohne TURN) jetzt ruhig als "&#252;ber Server" angezeigt statt als "&#252;ber Server &#183; Zeit&#252;berschreitung (h:... checking)" (die technische ICE-Diagnose steht im Tooltip). Ohne eingerichteten TURN-Server wechselt die ICE-Pr&#252;fung zudem schon nach 5,5 s statt 15 s in den Server-Modus.</li>
@@ -19362,7 +19363,9 @@
     "Zwilling": "Twin",
     "Rd.-Δ": "Lap Δ",
     "Streckenkarte": "Track map",
+    "Kurvenstil {k}/{n}": "Cornering style {k}/{n}",
     "Online-Mehrspieler im echten Fahren ausgebaut (WIP): Auch ohne zweites Auto werden im echten Cockpit jetzt neben den tatsächlichen Rundenzeiten aller Mitspieler live eine einklappbare virtuelle Streckenkarte mit deren wahrer Position (inklusive Startaufstellung vor dem ersten Teil und Erhalt bereits abgewunkener Fahrer im Rennergebnis) angezeigt. Optional lässt sich ein zweites verbundenes Carrera-Auto mit der Rolle \"Online-Gegner (WIP)\" als physischer Lokaler Zwilling zuschalten (separat schaltbar unter Optionen > Online > \"Lokaler Zwilling auf meiner Bahn\"): Er kalibriert sein Grundtempo laufend auf möglichst identische Rundenzeiten zum Online-Partner, zieht bei einem Abflug des Partners kontrolliert an den rechten Streckenrand und wartet dort sicher im Stillstand statt ebenfalls abzufliegen, zeigt auf der Karte beide Punkte (wahrer Partner und lokaler Zwilling) und blendet die Live- sowie Rundenzeit-Diskrepanz in Cockpit, Rennübersicht und Garage ein.": "Expanded real-driving online multiplayer (WIP): Even without a second car, the real-driving cockpit now displays a collapsible live virtual track map showing every opponent's true position right alongside their actual reported lap times (including start-line visibility before crossing tile 1 and retaining finished drivers in the race results). Optionally, a second connected Carrera car assigned to the \"Online opponent (WIP)\" role can drive on your mat as a physical Local Twin (separately toggleable under Options > Online > \"Local twin car on my track\"): it continuously self-calibrates its pace to match your online partner's lap times as closely as possible, pulls safely to the right track edge and waits stationary whenever your partner goes off track instead of deslotting, displays both markers on the virtual track map (true partner and local twin), and shows live spatial/time and lap-time discrepancy in the cockpit, race overview, and garage.",
+    "Online-Mehrspieler im echten Fahren verfeinert (WIP): Die normale Cockpit-Ansicht bleibt frei von einer zusätzlichen Minikarte (die virtuelle Streckenkarte mit Online-Partner und Zwilling liegt ausschließlich im 3. Cockpit-Screen „Rennen“). Außerdem lernt der Lokale Zwilling jetzt laufend den individuellen Kurven- und Bremsstil des Online-Partners je Streckenteil mit (frühes Anbremsen, Kurvenschwung und Herausbeschleunigen bis zum sicheren Limit bei weiterhin abgeglichener Rundenzeit) und gibt am physischen Zwillingsauto klare Lichtsignale: ruhiges Warnblinken zwischen Scheinwerfern und Bremslicht beim Randhalt während eines Partner-Abflugs, kurzer Doppelblitz beim Wiederanfahren sowie Live-Spiegelung von Bremslicht und Lichthupe des Partners.": "Refined real-driving online multiplayer (WIP): The normal cockpit driving screen now stays clean without an extra mini-map (the virtual track map showing your online partner and local twin lives exclusively on the 3rd cockpit screen \"Race\"). In addition, the Local Twin now continuously learns and mirrors your online partner's per-tile cornering and braking style (early braking points, mid-corner momentum, and corner exits within the safe grip limit while keeping lap times matched) and shows clear physical light signals on the twin car: calm alternating headlight/brake hazard pulsing while parked at the track edge during a partner off-track excursion, a crisp double headlight flash when resuming, and live mirroring of your partner's brake lights and headlight flashes.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22271,6 +22274,7 @@
     "Zwilling": "Gemelo",
     "Rd.-Δ": "Δ vta.",
     "Streckenkarte": "Mapa de pista",
+    "Kurvenstil {k}/{n}": "Estilo de curvas {k}/{n}",
     "Mitspieler über Kompatibilitäts-Server verbunden": "Jugador conectado mediante servidor de compatibilidad",
     "EU-Server": "Servidor UE",
     "EU-Mehrspieler-Server URL": "URL del servidor multijugador UE",
@@ -99460,6 +99464,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     pitBlinkSetzen(g, now);
     if (g.pitBlink) lights &= ~LIGHT_HEAD & 0xff;
     if (akkuBlinkAus(car, now)) lights &= ~(LIGHT_HEAD | LIGHT_BRAKE) & 0xff;
+    if (car.role === 'online' && typeof eoLichtSignal === 'function') {
+      lights = eoLichtSignal(car, lights, now);
+    }
     // Unter Gelb blinken alle, und ein stehendes Auto blinkt schneller - so findet man auf
     // dem Tisch sofort, welches gemeint ist.
     if (car.role === 'safetycar' && !car.parked) {
@@ -155947,15 +155954,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
-  // ---- v1.8.249: Echtes Fahren Online-Multiplayer (Solo-Zeiten/Karte + optionaler Lokaler Zwilling mit Randhalt & Rundenzeit-Fokus) ----
-  stAdd('Online-Echt v1.8.249: Solo-Zeiten & Cockpit-Minikarte, Zieleinlauf-Erhalt, optionaler Lokaler Zwilling, Abseits-Randhalt & Rundenzeit-Kalibrierung', () => {
+  // ---- v1.8.249/v1.8.253: Echtes Fahren Online-Multiplayer (Solo-Zeiten, Karte im 3. Cockpit-Screen + optionaler Lokaler Zwilling) ----
+  stAdd('Online-Echt v1.8.249: Solo-Zeiten & Karte im 3. Cockpit-Screen, Zieleinlauf-Erhalt, optionaler Lokaler Zwilling, Abseits-Randhalt & Rundenzeit-Kalibrierung', () => {
     const f = [];
     const mass = [];
     const mEo = stEoMerken();
     const minIdxVor = typeof dashMinimapIndex !== 'undefined' ? dashMinimapIndex : null;
-    const raceTab = $('tab-race'), dash = $('race-dash');
+    const raceTab = $('tab-race'), dash = $('race-dash'), onTrackCb = $('setting-ontrack');
     const warAktiv = !!(raceTab && raceTab.classList.contains('active'));
     const screenVor = dash && dash.dataset ? dash.dataset.screen : '';
+    const onTrackVor = !!(onTrackCb && onTrackCb.checked);
     const modusVor = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt';
     try {
       // 0. Boxenteil-Streckencode-Abgleich im echten Fahren (gleicher sk, aber B vs G2 -> exakter Code uebernommen).
@@ -156005,13 +156013,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       eoQuellenSync(true);
 
       if (raceTab) raceTab.classList.add('active');
+      if (onTrackCb) onTrackCb.checked = true;
       if (dash && dash.dataset) dash.dataset.screen = 'main';
       imStandZeichnen();
       const standEl = $('im-stand');
-      const miniEo = standEl && standEl.querySelector('.im-stand-karte svg g.karte-autos > g[data-form*="|eo"]');
-      if (!standEl || standEl.hidden || standEl.textContent.indexOf('8.100') < 0 || !miniEo) {
-        f.push('Cockpit-Solo-Anzeige unvollstaendig: hidden=' + (standEl && standEl.hidden) + ' miniEo=' + !!miniEo);
+      if (!standEl || standEl.hidden || standEl.textContent.indexOf('8.100') < 0 || standEl.querySelector('.im-stand-karte')) {
+        f.push('Normale Cockpit-Ansicht fehlerhaft: hidden=' + (standEl && standEl.hidden) + ' extraKarte=' + !!(standEl && standEl.querySelector('.im-stand-karte')));
       }
+      // 3. Cockpit-Screen ("Rennen" / Kartenscreen #ov-karte) zeigt die virtuelle Streckenkarte mit dem Online-Partner.
+      if (dash && dash.dataset) dash.dataset.screen = 'uebersicht';
+      ovScreenRender();
+      const ovEo = $('ov-karte') && $('ov-karte').querySelector('svg g.karte-autos > g[data-form*="|eo"]');
+      if (!ovEo) f.push('3. Cockpit-Screen (#ov-karte) ohne Online-Partner-Punkt');
 
       // Lisa faehrt ins Ziel (f=1) und sendet > EO_STALE_MS keine Positionsproben mehr -> bleibt in Rangliste & Ergebnis!
       im.raum.spieler[1].s.f = 1;
@@ -156113,12 +156126,144 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       mass.push('Abseits-Randhalt (0,82 -> Halt), Rundenzeit-Gain (' + twin.ghost.eoGain.toFixed(2) + ') & Diskrepanz-UI ok');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally {
+      if (onTrackCb) onTrackCb.checked = onTrackVor;
       if (typeof fahrModusSetzen === 'function') fahrModusSetzen(modusVor);
       if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = minIdxVor;
       if (raceTab && !warAktiv) raceTab.classList.remove('active');
       if (dash && dash.dataset) dash.dataset.screen = screenVor;
       stEoZurueck(mEo);
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.253: Mitlernen des Kurven- & Bremsstils je Bahnteil + physisches Lichtsignal am Lokalen Zwilling ----
+  stAdd('Online-Echt v1.8.253: Kurvenstil- & Bremspunkt-Mitlernen je Streckenteil + physisches Lichtsignal am Lokalen Zwilling', () => {
+    const f = [];
+    const mass = [];
+    const mEo = stEoMerken();
+    try {
+      const tr = codeToTrack('SG2R2G2R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true);
+      eoZwillingSetzen(true);
+      eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      const lichtLog = [];
+      const twin = simAutoBauen(0);
+      twin.role = 'online'; twin.sim = false;
+      twin.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse(buf) {
+        const b = new Uint8Array(buf.buffer || buf);
+        lichtLog.push(b[14] || 0);
+        return Promise.resolve();
+      } };
+      garage.push(twin);
+
+      const t0 = Date.now() - 8000;
+      Object.assign(im, { an: true, code: 'S253K', pid: 'ich', offset: 0, rennen: { nr: 1 }, geister: {} });
+      im.raum = { spieler: [
+        { pid: 'ich', name: 'Ich', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 1, z: 5400, l: 5400, b: 5400, pt: 'r' } },
+        { pid: 'marco', name: 'Marco', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 2, z: 10800, l: 5400, b: 5400, pt: 'r' } },
+      ] };
+      const gm = im.geister.marco = imGeistNeu('marco');
+      gm.echt = true; gm.name = 'Marco'; gm.p2pAt = performance.now();
+
+      // 1. Partner Marco faehrt eine volle Runde mit ausgepraegtem Stil:
+      //    Teil 2 (vor der Rechtskurve): fruehes starkes Bremsen (920 ms, br=true);
+      //    Teil 3 (Kurveneingang): zuegiger Schwung (370 ms, br=false); Rest je 500 ms.
+      const zielDauern = tr.tiles.map((_, idx) => (idx === 2 ? 920 : (idx === 3 ? 370 : 500)));
+      let ts = t0;
+      const proben = [imSampleDecode(imSampleEncode({ t: ts, v: 0.0, q: 0, rate: 1.8 / n, br: false, li: true }))];
+      for (let k = 0; k < n; k++) {
+        const d = zielDauern[k];
+        const bremst = k === 2;
+        proben.push(imSampleDecode(imSampleEncode({ t: ts + Math.round(d * 0.5), v: k + 0.5, q: 0, rate: (1000 / d) / n, br: bremst, li: true })));
+        ts += d;
+        proben.push(imSampleDecode(imSampleEncode({ t: ts, v: (k + 1) % n, q: 0, rate: (1000 / d) / n, br: bremst, li: true })));
+      }
+      imGeistFuettern(gm, proben, n, Date.now());
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+
+      const gegner = eo.nachId['im:marco'];
+      const st = eoStilStand(gegner, twin);
+      if (!st || st.gemessen !== n || Math.abs(st.kachelMs[2] - 920) > 25 || Math.abs(st.kachelMs[3] - 370) > 25 || !(st.kachelBremse[2] > 0.5)) {
+        f.push('Kurvenstil-Messung ungenau: ' + JSON.stringify(st));
+      }
+      if (eoGarageStatus(twin).indexOf(n + '/' + n) < 0) {
+        f.push('Garage-Status zeigt gelernten Kurvenstil nicht: ' + eoGarageStatus(twin));
+      }
+
+      // Zwilling auf allen Teilen initialisieren -> auf Bremsteil 2 langsamer (und in der 2. Haelfte staerker abgebremst)
+      // als auf Schwungteil 3 (jedoch stets >= GHOST_READ_MIN und <= ghostMaxTempo).
+      startGhost(twin);
+      const tBasis = rennZeitJetzt();
+      twin.tileCount = 1; twin.tileCode = 0x10; twin.lastCodeAt = tBasis; twin.tileAt = tBasis;
+      twin.ghost.ortSicher = true;
+      for (let k = 0; k < n; k++) {
+        twin.ghost.tileIndex = k; twin.ghost.lastCount = k; twin.ghost.tileStart = tBasis;
+        eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + k * 10, n);
+      }
+      twin.ghost.tileIndex = 2; twin.ghost.tileStart = tBasis + 200;
+      const fBremsAnfang = eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + 300, n);
+      const fBremsEnde = eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + 820, n);
+      twin.ghost.tileIndex = 3; twin.ghost.tileStart = tBasis + 900;
+      const fSchwung = eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + 1000, n);
+      if (!(fBremsEnde < fBremsAnfang && fBremsEnde < 0.85 && fSchwung > 1.10)) {
+        f.push('Kurvenstil-Faktoren falsch: bremsAnf=' + fBremsAnfang.toFixed(2) + ' bremsEnd=' + fBremsEnde.toFixed(2) + ' schwung=' + fSchwung.toFixed(2));
+      }
+      mass.push('Kurvenstil (' + st.gemessen + '/' + n + ' Teile: Brems=' + fBremsEnde.toFixed(2) + ', Schwung=' + fSchwung.toFixed(2) + ') ok');
+
+      // 2. Physische Lichtsignale am Lokalen Zwilling ueber echte ghostTick-BLE-Pakete (Byte 14):
+      //    (a) Bremslicht des Partners -> LIGHT_BRAKE (0x01) an
+      //    (b) Lichthupe des Partners -> LIGHT_HEAD (0x02) pulst aus
+      //    (c) Abflug des Partners -> Warnblinker am Rand (LIGHT_HEAD <-> LIGHT_BRAKE alle 420 ms)
+      //    (d) Rueckkehr auf die Bahn -> Doppelblitz (pitBlinkDunkel) beim Wiederanfahren
+      const nowTick = rennZeitJetzt();
+      twin.ghost.tileIndex = 2; twin.ghost.lastCount = 2; twin.ghost.tileStart = nowTick;
+      imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now(), v: 2.4, q: 0, rate: 1.4 / n, br: true, li: true, fl: false }))], n, Date.now());
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      lichtLog.length = 0;
+      twin.writeInFlight = false;
+      twin.letzterBefehlAt = 0;
+      twin.ghost.lastTick = nowTick - 60;
+      ghostTick(twin);
+      const bBremse = (twin.letztesPaket && twin.letztesPaket[14]) || lichtLog[lichtLog.length - 1] || 0;
+      if (!(bBremse & LIGHT_BRAKE) || twin.ghost.eoLichtModus !== 'bremse') {
+        f.push('Partner-Bremslicht am Zwilling fehlt: byte=' + bBremse + ' modus=' + twin.ghost.eoLichtModus);
+      }
+
+      // Partner-Abflug -> Warnblinker wechselt zwischen Scheinwerfer (LIGHT_HEAD) und Bremslicht (LIGHT_BRAKE) und behaelt RAIL_MODE.b14bit.
+      imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now() + 30, v: 2.5, q: 0, rate: 0, abseits: true, li: true }))], n, Date.now() + 30);
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      eoZielTempo(twin, 0.55, 0, 0, nowTick);
+      const railBasis = (typeof RAIL_MODE !== 'undefined' && RAIL_MODE.b14bit ? RAIL_MODE.b14bit : trackModeBit()) | LIGHT_HEAD;
+      const w0 = eoLichtSignal(twin, railBasis, nowTick + 50);
+      const w1 = eoLichtSignal(twin, railBasis, nowTick + 500);
+      const railBit = typeof RAIL_MODE !== 'undefined' && RAIL_MODE.b14bit ? RAIL_MODE.b14bit : 0;
+      if (twin.ghost.eoLichtModus !== 'warn' || !((w0 & LIGHT_HEAD) && !(w0 & LIGHT_BRAKE)) || !(!(w1 & LIGHT_HEAD) && (w1 & LIGHT_BRAKE))
+          || (railBit && (!((w0 & railBit)) || !((w1 & railBit))))) {
+        f.push('Rand-Warnblinker am Zwilling falsch: w0=' + w0 + ' w1=' + w1 + ' modus=' + twin.ghost.eoLichtModus);
+      }
+
+      // Partner wieder auf der Bahn -> Doppelblitz beim Wiederanfahren, danach wieder Dauerlicht.
+      imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now() + 90, v: 2.7, q: 0, rate: 1.5 / n, abseits: false, br: false, li: true }))], n, Date.now() + 90);
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      eoZielTempo(twin, 0.55, 0, 0, nowTick + 700);
+      const dAnf = eoLichtSignal(twin, trackModeBit() | LIGHT_HEAD, nowTick + 720);
+      const dNach = eoLichtSignal(twin, trackModeBit() | LIGHT_HEAD, nowTick + 1500);
+      if (!!(dAnf & LIGHT_HEAD) || !(dNach & LIGHT_HEAD)) {
+        f.push('Wiederanfahr-Doppelblitz fehlerhaft: dAnf=' + dAnf + ' dNach=' + dNach);
+      }
+      mass.push('Physische Zwillings-Lichtsignale (Bremslicht, Rand-Warnblinker, Wiederanfahr-Doppelblitz) ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(mEo); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   // ============================== HOME ==============================
@@ -158115,11 +158260,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
                   clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
-                  lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false,
+                  lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastEchtLicht: null,
                   hudBadgeAt: 0, hudBadgeTxt: '', hudBadgeKl: '', raceBadgeTxt: '', raceBadgeKl: '' };
   const imCf = { aktiv: false, url: '', ws: null, state: 'off', wsCtor: null, clockProben: [], clockOff: 0, clockReady: false,
                  rtt: null, posTimer: null, pingTimer: null, standTimer: null, burstTimers: [], reconnTimer: null, reconnTry: 0,
-                 lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastStandKey: '', lastInfoKey: '',
+                 lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastEchtLicht: null, lastStandKey: '', lastInfoKey: '',
                  geschlossen: false, fallbackToastAt: 0,
                  hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
                  wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null, standby: null };
@@ -158303,6 +158448,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!s || !imGeistProbe(g, s.t, s.v, s.q, periode)) continue;
       const p = g.proben[g.proben.length - 1];
       p.r = Number.isFinite(s.rate) ? s.rate * (g.periode > 0 ? g.periode : 1) : null;   // in Einheiten von v je s
+      p.br = !!(s.mehr && s.br);
+      p.abseits = !!(s.mehr && s.abseits);
+      if (g.periode >= 3 && typeof eoStilProbe === 'function') eoStilProbe(g, g.proben.length > 1 ? g.proben[g.proben.length - 2] : null, p);
       if (s.mehr && s.fl) flNeu = true;
       neu = s;
     }
@@ -158411,10 +158559,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       s.li = typeof headlightsOn !== 'undefined' ? !!headlightsOn : false;
       s.fl = typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil;
-      s.br = !!(typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake);
+      s.br = !!((typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake)
+        || (!virt && typeof lightBits === 'number' && typeof LIGHT_BRAKE === 'number' && (lightBits & LIGHT_BRAKE)));
       if (virt && typeof VF !== 'undefined' && Number.isFinite(VF.lenkWinkel)) s.lenk = VF.lenkWinkel;
     } catch (e) { /* ohne Angaben */ }
     return s;
+  }
+  function imEchtLichtMaske() {
+    let m = 0;
+    try {
+      if (typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil) m |= 2;
+      if ((typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake)
+          || (typeof lightBits === 'number' && typeof LIGHT_BRAKE === 'number' && (lightBits & LIGHT_BRAKE))) m |= 1;
+    } catch (e) { /* egal */ }
+    return m;
   }
 
   // ---- Geist: Proben, Zwischenwerte, Anzeige -----------------------------------------------------------------------
@@ -160262,6 +160420,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imP2p.lastEchtSendAt = 0;
     imP2p.lastEchtV = null;
     imP2p.lastEchtAbseits = false;
+    imP2p.lastEchtLicht = null;
   }
   // v1.8.175/v1.8.179: konkreten Rueckfallgrund ermitteln und fuer Lobby + HUD lesbar benennen.
   function imP2pGrundErmitteln(peer, vorgabe) {
@@ -160826,7 +160985,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.8.179: Im echten Fahren folgt WebRTC dem ~45-ms-BLE-Takt; bei Kachelwechsel sofort senden,
       // im Stillstand auf 250 ms drosseln (kein Duplikat-Sturm, null Einfluss auf controlHeartbeat).
       const seitEcht = imP2p.lastEchtSendAt ? (nowMono - imP2p.lastEchtSendAt) : Infinity;
-      const abFlanke = !!o.abseits !== !!imP2p.lastEchtAbseits;
+      const lichtJetzt = imEchtLichtMaske();
+      const lichtFlanke = imP2p.lastEchtLicht !== null && lichtJetzt !== imP2p.lastEchtLicht;
+      const abFlanke = (!!o.abseits !== !!imP2p.lastEchtAbseits) || lichtFlanke;
       const gleichKachel = !abFlanke && imP2p.lastEchtV !== null && Math.floor(o.v) === Math.floor(imP2p.lastEchtV);
       const gleichOrt = !abFlanke && imP2p.lastEchtV !== null && Math.abs(o.v - imP2p.lastEchtV) < 1e-4;
       if (gleichOrt && seitEcht < IM_P2P_ECHT_STILL_MS) return;
@@ -160834,6 +160995,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imP2p.lastEchtSendAt = nowMono;
       imP2p.lastEchtV = o.v;
       imP2p.lastEchtAbseits = !!o.abseits;
+      imP2p.lastEchtLicht = lichtJetzt;
     }
     im.rennen.pt = virt ? 'v' : 'r';
     const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
@@ -161494,7 +161656,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imFahrenKachel();
     imHudBadgeUpdate(true);
   }
-  const imEchtHud = { timer: null, karteZu: false, schluessel: '', geo: null, tabEl: null, zwEl: null, boxEl: null, btnEl: null, karteEl: null };
+  const imEchtHud = { timer: null, tabEl: null, zwEl: null };
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandKnoten(el) {
     if (imEchtHud.tabEl && el.contains(imEchtHud.tabEl)) return;
@@ -161503,42 +161665,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const zw = document.createElement('div');
     zw.className = 'im-stand-zw';
     zw.hidden = true;
-    const box = document.createElement('div');
-    box.className = 'im-stand-kbox';
-    box.hidden = true;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'im-stand-kbtn';
-    btn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      imEchtHud.karteZu = !imEchtHud.karteZu;
-      imEchtHudAktualisieren();
-    });
-    const karte = document.createElement('div');
-    karte.className = 'im-stand-karte';
-    box.appendChild(btn);
-    box.appendChild(karte);
     el.appendChild(tab);
     el.appendChild(zw);
-    el.appendChild(box);
     imEchtHud.tabEl = tab;
     imEchtHud.zwEl = zw;
-    imEchtHud.boxEl = box;
-    imEchtHud.btnEl = btn;
-    imEchtHud.karteEl = karte;
-    imEchtHud.schluessel = '';
-    imEchtHud.geo = null;
   }
   function imEchtHudAktualisieren() {
     const el = $('im-stand');
-    if (!el || el.hidden || !imEchtHud.zwEl || !imEchtHud.boxEl) return;
+    if (!el || el.hidden || !imEchtHud.zwEl) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     if (virt) {
       imEchtHud.zwEl.hidden = true;
-      imEchtHud.boxEl.hidden = true;
       return;
     }
-    // 1. Live-Diskrepanz des optionalen Lokalen Zwillings (Ort/Zeit + Rundenzeit-Delta + Randhalt).
+    // Live-Diskrepanz des optionalen Lokalen Zwillings (Ort/Zeit + Rundenzeit-Delta + Randhalt);
+    // die virtuelle Streckenkarte bleibt ausschliesslich im 3. Cockpit-Screen ("Rennen" / #ov-karte).
     const disk = typeof eoDiskrepanzListe === 'function' ? eoDiskrepanzListe() : [];
     if (disk.length) {
       const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
@@ -161547,30 +161688,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (imEchtHud.zwEl._html !== zHtml) { imEchtHud.zwEl._html = zHtml; imEchtHud.zwEl.innerHTML = zHtml; }
     } else {
       imEchtHud.zwEl.hidden = true;
-    }
-    // 2. Live-Streckenkarte im echten Cockpit (auf dem Hauptschirm; auf "Rennen"/Uebersicht zeigt #ov-karte sie schon gross).
-    const raceTab = $('tab-race'), dash = $('race-dash');
-    const imCockpit = !!(raceTab && raceTab.classList.contains('active'));
-    const aufUebersicht = !!(dash && dash.dataset && dash.dataset.screen === 'uebersicht');
-    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
-    const zeigKarte = imCockpit && !aufUebersicht && !!(tiles && tiles.length >= 3)
-      && typeof renderTrackPreview === 'function' && typeof karteAutosSetzen === 'function';
-    imEchtHud.boxEl.hidden = !zeigKarte;
-    if (!zeigKarte) return;
-    const btnTxt = t('Streckenkarte') + (imEchtHud.karteZu ? ' ▸' : ' ▾');
-    if (imEchtHud.btnEl.textContent !== btnTxt) imEchtHud.btnEl.textContent = btnTxt;
-    imEchtHud.karteEl.hidden = imEchtHud.karteZu;
-    if (imEchtHud.karteZu) return;
-    const schl = tiles.length + ':' + (typeof trackToCode === 'function' ? trackToCode(tiles) : '');
-    if (schl !== imEchtHud.schluessel) {
-      const r = renderTrackPreview(tiles, null, { detailed: false, cars: [] });
-      imEchtHud.karteEl.innerHTML = r.html;
-      imEchtHud.geo = r.geo;
-      imEchtHud.schluessel = schl;
-    }
-    const svg = imEchtHud.karteEl.firstElementChild;
-    if (svg && imEchtHud.geo && typeof trackCarMarks === 'function') {
-      karteAutosSetzen(svg, imEchtHud.geo, trackCarMarks(), { gross: 1.4 });
     }
   }
   function imEchtHudTaktPruefen() {
@@ -161990,6 +162107,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imCf.lastEchtSendAt = 0;
     imCf.lastEchtV = null;
     imCf.lastEchtAbseits = false;
+    imCf.lastEchtLicht = null;
     imCf.lastStandKey = '';
     imCf.lastInfoKey = '';
   }
@@ -162192,7 +162310,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!o) return;
     if (!virt) {
       const seitEcht = imCf.lastEchtSendAt ? (nowMono - imCf.lastEchtSendAt) : Infinity;
-      const abFlanke = !!o.abseits !== !!imCf.lastEchtAbseits;
+      const lichtJetzt = imEchtLichtMaske();
+      const lichtFlanke = imCf.lastEchtLicht !== null && lichtJetzt !== imCf.lastEchtLicht;
+      const abFlanke = (!!o.abseits !== !!imCf.lastEchtAbseits) || lichtFlanke;
       const gleichKachel = !abFlanke && imCf.lastEchtV !== null && Math.floor(o.v) === Math.floor(imCf.lastEchtV);
       const gleichOrt = !abFlanke && imCf.lastEchtV !== null && Math.abs(o.v - imCf.lastEchtV) < 1e-4;
       if (gleichOrt && seitEcht < IM_CF_ECHT_STILL_MS) return;
@@ -162200,6 +162320,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imCf.lastEchtSendAt = nowMono;
       imCf.lastEchtV = o.v;
       imCf.lastEchtAbseits = !!o.abseits;
+      imCf.lastEchtLicht = lichtJetzt;
     }
     im.rennen.pt = virt ? 'v' : 'r';
     const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
@@ -162344,10 +162465,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #im-stand .im-zw-z { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #im-stand .im-zw-ok { color: #6ef09a; }
     #im-stand .im-zw-rand { color: #ffc864; }
-    #im-stand .im-stand-kbox { margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.12); }
-    #im-stand .im-stand-kbtn { pointer-events: auto; display: block; width: 100%; text-align: left; background: none; border: 0; color: rgba(255,255,255,.78); font: 600 10px/1.2 system-ui, sans-serif; letter-spacing: .05em; padding: 1px 2px; cursor: pointer; }
-    #im-stand .im-stand-karte { width: min(215px, 46vw); height: 118px; display: grid; place-items: center; margin-top: 2px; }
-    #im-stand .im-stand-karte svg { max-width: 100%; max-height: 118px; width: auto; height: auto; }
     .im-blass { opacity: .5; }
     #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 6px; }
@@ -162766,6 +162883,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const EO_RAND_ZIEH_MS = 520;       // so lange rollt der Zwilling noch langsam vorwaerts, um an den rechten Rand zu ziehen
   const EO_RAND_GERADE = 0.82;       // sichere Rechts-Querlage auf Geraden (bleibt im optischen Leseband der Matte)
   const EO_RAND_KURVE = 0.68;        // etwas weiter innen in Kurven, damit der Sensor nie den Mattenrand verliert
+  const EO_WARN_BLINK_MS = 420;      // ruhiger Warnblinker am Streckenrand bei Partner-Abflug (Scheinwerfer <-> Bremslicht)
+  const EO_WIEDER_BLINK_MS = 640;    // Doppelblitz am physischen Zwilling beim Wiederanfahren nach Partner-Rueckkehr
   const EO_FARBEN = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#fb923c'];
 
   const eo = {
@@ -163169,7 +163288,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return null;
   }
 
-  // ---- Randhalt-Steuerung fuer den Lokalen Zwilling bei Abflug des Partners (aus 90-ghosts.js) ----
+  // ---- Randhalt-Steuerung & Lichtsignale fuer den Lokalen Zwilling (aus 90-ghosts.js) --------------
   function eoRandQuer(car) {
     const g = car && car.ghost;
     if (!g || car.role !== 'online' || !g.eoAmRand) return null;
@@ -163183,6 +163302,246 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const g = car && car.ghost;
     if (!g || car.role !== 'online' || g.eoAmRand !== 'zieht') return null;
     return Number.isFinite(g.eoRandQuer) ? g.eoRandQuer : EO_RAND_GERADE;
+  }
+
+  // v1.8.253 BESTELLT: Physisches Lichtsignal am Lokalen Zwilling:
+  //   1. Partner neben der Bahn (Zwilling zieht an den Rand / wartet am Rand): ruhiges Warnblinken (Scheinwerfer <-> Bremslicht alle 420 ms).
+  //   2. Partner wieder auf der Bahn (Wiederanfahrt): kurzer Doppelblitz der Scheinwerfer (pitBlinkDunkel).
+  //   3. Normale Fahrt: spiegelt live Bremslicht und Lichthupe des echten Online-Partners.
+  function eoLichtSignal(car, lights, now) {
+    const g = car && car.ghost;
+    if (!g || car.role !== 'online' || !eoZwillingAktiv()) {
+      if (g) g.eoLichtModus = '';
+      return lights;
+    }
+    const tJetzt = Number.isFinite(now) ? now : (typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : Date.now());
+    const headBit = typeof LIGHT_HEAD === 'number' ? LIGHT_HEAD : 0x02;
+    const brakeBit = typeof LIGHT_BRAKE === 'number' ? LIGHT_BRAKE : 0x01;
+    // Basisbits aus lights behalten (insbesondere RAIL_MODE.b14bit im Leitplanken-Modus sowie trackModeBit).
+    const basisBit = lights & ~(headBit | brakeBit);
+    if (g.eoAmRand === 'zieht' || g.eoAmRand === 'steht') {
+      const seitRand = Math.max(0, tJetzt - (g.eoRandSeit || tJetzt));
+      const vornAn = (Math.floor(seitRand / EO_WARN_BLINK_MS) % 2) === 0;
+      g.eoLichtModus = 'warn';
+      return (basisBit | (vornAn ? headBit : brakeBit)) & 0xff;
+    }
+    if (g.eoWiederSeit && (tJetzt - g.eoWiederSeit) >= 0 && (tJetzt - g.eoWiederSeit) < EO_WIEDER_BLINK_MS) {
+      const seitWieder = tJetzt - g.eoWiederSeit;
+      const dunkel = typeof pitBlinkDunkel === 'function'
+        ? pitBlinkDunkel(seitWieder)
+        : ((seitWieder % 260) < 110 && seitWieder < 520);
+      g.eoLichtModus = 'wieder';
+      return dunkel ? (lights & ~headBit & 0xff) : lights;
+    }
+    const gegner = eoBindung(car);
+    const fg = gegner && gegner.geist;
+    let out = lights;
+    let modus = '';
+    if (fg && fg.mehr) {
+      if (fg.br) {
+        out = (out | brakeBit) & 0xff;
+        modus = 'bremse';
+      }
+      const flAktiv = !!(fg.fl || (fg.flBis && performance.now() < fg.flBis));
+      if (flAktiv) {
+        const dunkel = typeof pitBlinkMuster === 'function'
+          ? pitBlinkMuster(Math.max(0, tJetzt) % 900)
+          : ((Math.floor(Math.max(0, tJetzt) / 120) % 2) === 0);
+        if (dunkel) out = out & ~headBit & 0xff;
+        modus = 'lichthupe';
+      }
+    }
+    g.eoLichtModus = modus;
+    return out;
+  }
+
+  // ---- Kurven- und Bremsstil des echten Online-Partners je Streckenteil mitlernen (v1.8.253) -------
+  function eoStilInit(g, n) {
+    if (!g.eoStil || g.eoStil.n !== n) {
+      g.eoStil = {
+        n,
+        grenze: null,
+        zeit: 0,
+        bremseOffen: false,
+        kachelMs: new Array(n).fill(0),
+        kachelBremse: new Array(n).fill(0),
+        gemessen: 0,
+        mittelMs: 0,
+      };
+    }
+    return g.eoStil;
+  }
+  function eoStilStatAktualisieren(st) {
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < st.n; i++) {
+      if (st.kachelMs[i] > 0) { sum += st.kachelMs[i]; cnt++; }
+    }
+    st.gemessen = cnt;
+    st.mittelMs = cnt > 0 ? sum / cnt : 0;
+  }
+  // Direkt beim Eintreffen jeder neuen Echt-Probe (imGeistFuettern -> Internet EU/WebRTC/Relay & WLAN):
+  // interpoliert Kachelgrenzen exakt und lernt gleitend Durchfahrtszeit + Bremsneigung je Bahnteil k.
+  function eoStilProbe(g, vorP, p) {
+    const n = g && g.periode;
+    if (!(n >= 3) || !p) return;
+    const st = eoStilInit(g, n);
+    if (p.abseits || (vorP && vorP.abseits)) {
+      st.grenze = null;
+      st.bremseOffen = false;
+      return;
+    }
+    if (!vorP) {
+      if (Math.abs(p.v - Math.round(p.v)) <= 0.08) {
+        st.grenze = Math.round(p.v);
+        st.zeit = p.t;
+        st.bremseOffen = !!p.br;
+      }
+      return;
+    }
+    const dt = p.t - vorP.t;
+    const dv = p.v - vorP.v;
+    if (!(dt > 0 && dt <= 3500) || dv < -0.05 || dv > 2.6) {
+      st.grenze = null;
+      st.bremseOffen = false;
+      return;
+    }
+    const starkVerzoegert = Number.isFinite(vorP.r) && Number.isFinite(p.r) && vorP.r > 0.6 && p.r < vorP.r * 0.72;
+    if (vorP.br || p.br || starkVerzoegert) st.bremseOffen = true;
+    if (st.grenze === null && Math.abs(vorP.v - Math.round(vorP.v)) <= 0.08) {
+      st.grenze = Math.round(vorP.v);
+      st.zeit = vorP.t;
+    }
+    const mStart = Math.floor(vorP.v) + 1;
+    const mEnd = Math.floor(p.v);
+    let geaendert = false;
+    for (let m = mStart; m <= mEnd; m++) {
+      const frac = dv > 1e-6 ? Math.max(0, Math.min(1, (m - vorP.v) / dv)) : 0;
+      const tCross = vorP.t + frac * dt;
+      if (st.grenze !== null && m > st.grenze) {
+        const span = m - st.grenze;
+        if (span === 1 || span === 2) {
+          const einzelDauer = (tCross - st.zeit) / span;
+          const alpha = span === 1 ? 0.55 : 0.30;
+          for (let s = 0; s < span; s++) {
+            const k = (((st.grenze + s) % n) + n) % n;
+            const alt = st.kachelMs[k];
+            if (einzelDauer >= 70 && einzelDauer <= 8000 && (!alt || (einzelDauer <= alt * 2.4 && einzelDauer >= alt * 0.38))) {
+              st.kachelMs[k] = alt > 0 ? ((1 - alpha) * alt + alpha * einzelDauer) : einzelDauer;
+              const brW = (s === span - 1 && st.bremseOffen) ? 1 : 0;
+              st.kachelBremse[k] = (1 - alpha) * st.kachelBremse[k] + alpha * brW;
+              geaendert = true;
+            }
+          }
+        }
+      }
+      st.grenze = m;
+      st.zeit = tCross;
+      st.bremseOffen = !!p.br;
+    }
+    if (geaendert) eoStilStatAktualisieren(st);
+  }
+
+  // Relativer Kurvenstil-Faktor je Streckenteil fuer den physischen Lokalen Zwilling:
+  // normiert um 1,0 (damit eoGain weiterhin exakt die Gesamtrundenzeit haelt, waehrend stilF die relative
+  // Kurven-/Brems-/Beschleunigungsverteilung des Partners spiegelt, stets gedeckelt durch maxSicher).
+  function eoTwinStilFaktor(car, g, gegner, basis, maxSicher, jetztMs, n) {
+    const fg = gegner && gegner.geist;
+    const st = fg && fg.eoStil && fg.eoStil.n === n ? fg.eoStil : null;
+    const ti = g && g.tileIndex;
+    if (!st || !(n >= 3) || ti === null || ti === undefined || !(basis > 0.05)) return 1;
+    if (!g.eoTwinStil || g.eoTwinStil.key !== gegner.key || g.eoTwinStil.n !== n) {
+      g.eoTwinStil = {
+        key: gegner.key,
+        n,
+        basisTeil: new Array(n).fill(0),
+        twinMs: new Array(n).fill(0),
+        m: new Array(n).fill(0),
+        kachel: null,
+        seit: 0,
+        fSum: 0,
+        fN: 0,
+        capN: 0,
+        skip: 1,
+      };
+    }
+    const ts = g.eoTwinStil;
+    const unterbrochen = !!(g.eoAmRand || g.onlineWartet || car.parked || (typeof flagState !== 'undefined' && flagState !== 'green'));
+    if (unterbrochen) {
+      ts.kachel = null;
+      ts.skip = 1;
+      return 1;
+    }
+    const k = ((ti % n) + n) % n;
+    ts.basisTeil[k] = basis;
+    if (ts.kachel !== k) {
+      if (ts.kachel !== null && (ts.kachel + 1) % n === k && ts.seit > 0) {
+        const kp = ts.kachel;
+        const dauer = jetztMs - ts.seit;
+        if (ts.skip > 0) {
+          ts.skip--;
+        } else if (dauer >= 70 && dauer <= 8000 && st.kachelMs[kp] > 0) {
+          ts.twinMs[kp] = ts.twinMs[kp] > 0 ? (0.4 * ts.twinMs[kp] + 0.6 * dauer) : dauer;
+          let twinSum = 0, fernSum = 0, gemeinsam = 0;
+          for (let i = 0; i < n; i++) {
+            if (ts.twinMs[i] > 0 && st.kachelMs[i] > 0) {
+              twinSum += ts.twinMs[i];
+              fernSum += st.kachelMs[i];
+              gemeinsam++;
+            }
+          }
+          if (gemeinsam >= 2 && twinSum > 0 && fernSum > 0) {
+            const twinAnteil = ts.twinMs[kp] / twinSum;
+            const fernAnteil = st.kachelMs[kp] / fernSum;
+            const verh = Math.max(0.75, Math.min(1.32, twinAnteil / Math.max(1e-4, fernAnteil)));
+            const fAvg = ts.fN > 0 ? ts.fSum / ts.fN : (ts.m[kp] || 1);
+            const gedeckelt = ts.fN > 0 && ts.capN * 2 > ts.fN;
+            if (!(gedeckelt && verh > 1)) {
+              ts.m[kp] = Math.max(0.62, Math.min(1.52, fAvg * (0.40 + 0.60 * verh)));
+            }
+          }
+        }
+      }
+      ts.kachel = k;
+      ts.seit = jetztMs;
+      ts.fSum = 0;
+      ts.fN = 0;
+      ts.capN = 0;
+    }
+    if (!(st.gemessen >= 2 && st.mittelMs > 0 && st.kachelMs[k] > 0)) return 1;
+    let bSum = 0, bCnt = 0;
+    for (let i = 0; i < n; i++) {
+      if (ts.basisTeil[i] > 0) { bSum += ts.basisTeil[i]; bCnt++; }
+    }
+    const basisMittel = bCnt > 0 ? bSum / bCnt : basis;
+    const relPartner = st.mittelMs / st.kachelMs[k];
+    const relNpc = Math.max(0.45, Math.min(1.65, basis / Math.max(0.1, basisMittel)));
+    const ff = Math.max(0.68, Math.min(1.42, relPartner / relNpc));
+    const grundF = ts.m[k] > 0 ? ts.m[k] : ff;
+    let brMod = 1;
+    if (st.kachelBremse[k] >= 0.35 && g.tileStart > 0) {
+      const phase = Math.max(0, Math.min(1, (jetztMs - g.tileStart) / Math.max(120, st.kachelMs[k])));
+      brMod = phase < 0.45 ? (1 + 0.09 * st.kachelBremse[k]) : (1 - 0.13 * st.kachelBremse[k]);
+    }
+    const stilF = Math.max(0.58, Math.min(1.55, grundF * brMod));
+    ts.fSum += grundF;
+    ts.fN++;
+    if (basis * (g.eoGain || 1) * stilF >= maxSicher - 0.01) ts.capN++;
+    return stilF;
+  }
+
+  function eoStilStand(gegner, carOpt) {
+    if (!gegner || !gegner.geist || !gegner.geist.eoStil) return null;
+    const st = gegner.geist.eoStil;
+    const car = carOpt || eoAutoFuerGegner(gegner.key);
+    const ts = car && car.ghost && car.ghost.eoTwinStil;
+    return {
+      n: st.n,
+      gemessen: st.gemessen,
+      mittelMs: st.mittelMs,
+      kachelMs: st.kachelMs.slice(),
+      kachelBremse: st.kachelBremse.slice(),
+      twinM: ts && ts.n === st.n ? ts.m.slice() : null,
+    };
   }
 
   // ---- Geschlossener Temporegler fuer den Lokalen Zwilling (Prioritaet #1: gleiche Rundenzeiten!) ----
@@ -163332,6 +163691,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       g.eoAmRand = '';
       g.eoRandSeit = 0;
       g.eoRandQuer = null;
+      g.eoWiederSeit = tJetzt;
+      if (g.eoTwinStil) { g.eoTwinStil.kachel = null; g.eoTwinStil.skip = 1; }
     }
 
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
@@ -163370,7 +163731,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
 
     eoTwinKalibrieren(car, g, gegner, maxSicher, abw, tJetzt);
-    const refBasis = Math.max(0.05, Math.min(maxSicher, basis * (g.eoGain || 1) + (g.eoTrim || 0)));
+    const stilF = eoTwinStilFaktor(car, g, gegner, basis, maxSicher, tJetzt, n);
+    const leseBoden = Math.min(basis, typeof GHOST_READ_MIN === 'number' ? GHOST_READ_MIN : 0.35);
+    const rohRef = basis * (g.eoGain || 1) * stilF + (g.eoTrim || 0);
+    const refBasis = Math.max(stilF < 1 ? leseBoden : 0.05, Math.min(maxSicher, rohRef));
     const ziel = eoReglerRechnen(refBasis, abw, maxSicher, gegner.rate);
     g.onlineWartet = ziel <= 0.01;
     if (g.onlineWartet) {
@@ -163551,7 +163915,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const cfAn = typeof imCf !== 'undefined' && imCf && imCf.aktiv;
       const weg = g.quelle === 'mp' ? 'WLAN' : (cfAn ? t('EU-Server') : (g.p2p ? 'P2P' : 'Online'));
       const d = eoDiskrepanz(g, car);
-      return t('Folgt') + ' ' + g.name + ' (' + weg + ')' + (d && d.text ? ' · ' + d.text : '');
+      const st = eoStilStand(g, car);
+      const stilTxt = st && st.gemessen > 0
+        ? ' · ' + t('Kurvenstil {k}/{n}').replace('{k}', st.gemessen).replace('{n}', st.n)
+        : '';
+      return t('Folgt') + ' ' + g.name + ' (' + weg + ')' + (d && d.text ? ' · ' + d.text : '') + stilTxt;
     }
     return t('Wartet auf Online-Gegner auf derselben Strecke');
   }
