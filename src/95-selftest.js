@@ -39673,8 +39673,9 @@
       // Ohne Anlass keine Probe: echt ohne virtuelle Mitspieler, Hubschrauber, Mehrspieler aus.
       VF.aktiv = false; mg.andereVirtuell = false;
       if (mpPositionen().some((p) => p.w) || mgSendenSoll()) f.push('echt ohne virtuelle Mitspieler mit Probe');
-      VF.aktiv = true; VF.hubschrauber = true;
-      if (mpPositionen().some((p) => p.w)) f.push('Hubschrauber mit Probe');
+      VF.aktiv = true; VF.hubschrauber = true; VF.flieger = false;
+      const heliP = mpPositionen().find((p) => p.w);
+      if (!heliP || heliP.w.a !== VF_HELIKOPTER) f.push('Hubschrauber ohne gueltige Probe');
       VF.hubschrauber = false; mp.an = false;
       if (mgSendenSoll()) f.push('ohne Mehrspieler senden');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
@@ -43802,6 +43803,177 @@
       if (cfgVor && physEngine && physEngine.config) { Object.assign(physEngine.config, cfgVor); physEngine.config.gears = gearsVor; }
       if (streckeVor === null) localStorage.removeItem(VF_STRECKE_STORE);
       else localStorage.setItem(VF_STRECKE_STORE, streckeVor);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.265: Mehrspieler synchronisiert Streckenumgebung (auch Hubschrauber & Flugzeug) + 3D-Flugmodelle ----
+  stAdd('Online v1.8.265: Mehrspieler synchronisiert Streckenumgebung (auch fuer Hubschrauber & Flugzeug) und zeigt entfernte Flugmodelle in 3D', () => {
+    const f = [];
+    const mass = [];
+    const keys = [VF_BODEN_STORE, VF_BAHN_STORE, VF_BAHN_FREI_STORE, VF_TZ_STORE, VF_HIMMEL_STORE,
+      VF_ZIMMER_STORE, VF_BAEUME_STORE, VF_MAUERN_STORE, VF_RANDFLACH_STORE, VF_SCHNEE_STORE, VF_AUTO_STORE, VF_STRECKE_STORE];
+    const lsVor = {};
+    for (const k of keys) lsVor[k] = localStorage.getItem(k);
+    const rmEl = $('race-mode');
+    const rmVor = rmEl ? rmEl.value : 'laps';
+    const fmVor = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt';
+    const imVor = { an: im.an, raum: im.raum, rennen: im.rennen, pid: im.pid };
+    const tilesVor = currentTrackTiles;
+    try {
+      // Gebaute Teststrecke und virtuellen Modus sicherstellen
+      localStorage.removeItem(VF_STRECKE_STORE);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      const testTiles = (currentTrackTiles && currentTrackTiles.length >= 6) ? currentTrackTiles : codeToTrack('SR3G2R3G').tiles;
+      currentTrackTiles = testTiles;
+
+      // 1. Host-Umgebung: Rasen (rore), Asphalt, Nacht, Bewoelkt, ohne Zimmerwaende, Low-Poly-Baeume, Leitplanke, erhabene Kerbs, Schnee
+      localStorage.setItem(VF_BODEN_STORE, 'rore');
+      localStorage.setItem(VF_BAHN_STORE, 'asphalt');
+      localStorage.setItem(VF_TZ_STORE, 'nacht');
+      localStorage.setItem(VF_HIMMEL_STORE, 'bewoelkt');
+      localStorage.setItem(VF_ZIMMER_STORE, 'aus');
+      localStorage.setItem(VF_BAEUME_STORE, 'lowpoly');
+      localStorage.setItem(VF_MAUERN_STORE, 'leitplanke');
+      localStorage.setItem(VF_RANDFLACH_STORE, 'erhaben');
+      localStorage.setItem(VF_SCHNEE_STORE, 'an');
+      if (rmEl) rmEl.value = 'practice';
+
+      const fp1 = imPlanFingerabdruck();
+      const planRoh = imPlanBauen();
+      const plan = imPlanAuspacken(planRoh);
+      if (!plan.umg || plan.umg.bo !== 'rore' || plan.umg.ba !== 'asphalt' || plan.umg.tz !== 'nacht'
+          || plan.umg.hm !== 'bewoelkt' || plan.umg.zm !== 0 || plan.umg.bm !== 'lowpoly'
+          || plan.umg.ma !== 'leitplanke' || plan.umg.rf !== 0 || plan.umg.sn !== 1) {
+        f.push('imPlanBauen umg falsch: ' + JSON.stringify(plan.umg));
+      }
+      const mpP = mpPlanBauen();
+      if (!mpP.umg || mpP.umg.bo !== 'rore' || mpP.umg.tz !== 'nacht') f.push('mpPlanBauen umg fehlt');
+      const ov = imUeberblickDaten(planRoh, { host: 'h', spieler: [{ pid: 'h', info: { m: 'v' } }] });
+      if (!ov || !ov.strecke || ov.strecke.indexOf(t('Nacht')) < 0 || ov.strecke.indexOf(t('Schnee')) < 0) {
+        f.push('Raumueberblick ohne Umgebung: ' + (ov && ov.strecke));
+      }
+
+      // 2. Gast-Solo-Wahl komplett anders (Eiche, Kunststoff, Mittag, Klar, Zimmer an, keine Baeume/Mauern, flache Kerbs, kein Schnee)
+      localStorage.setItem(VF_BODEN_STORE, 'eiche');
+      localStorage.setItem(VF_BAHN_STORE, 'kunststoff');
+      localStorage.setItem(VF_TZ_STORE, 'mittag');
+      localStorage.setItem(VF_HIMMEL_STORE, 'klar');
+      localStorage.setItem(VF_ZIMMER_STORE, 'an');
+      localStorage.setItem(VF_BAEUME_STORE, 'aus');
+      localStorage.setItem(VF_MAUERN_STORE, 'aus');
+      localStorage.setItem(VF_RANDFLACH_STORE, 'flach');
+      localStorage.setItem(VF_SCHNEE_STORE, 'aus');
+      if (imPlanFingerabdruck() === fp1) f.push('imPlanFingerabdruck ignoriert Umgebungswechsel');
+
+      // 3. Gast startet im Auto mit Host-Umgebung -> Szene uebernimmt Host-Werte, Solo-localStorage bleibt heil
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, umg: plan.umg })) {
+        f.push('virtuellStarten (Auto) fehlgeschlagen');
+      } else {
+        if (vfBodenWahl() !== 'rore' || !VF.flaeche || !VF.flaeche.art || VF.flaeche.art.id !== 'rore') {
+          f.push('Auto-Gast Boden nicht rore: ' + vfBodenWahl() + '/' + (VF.flaeche && VF.flaeche.art && VF.flaeche.art.id));
+        }
+        if (vfBahnArt() !== 'asphalt' || !VF.tz || VF.tz.id !== 'nacht' || !VF.tz.bedeckt) {
+          f.push('Auto-Gast Bahn/TZ/Himmel falsch: ' + vfBahnArt() + '/' + (VF.tz && VF.tz.id));
+        }
+        if (!VF.himmelRaum || vfBaumStil() !== 'lowpoly' || vfMauernArt() !== 'leitplanke' || vfRandFlach() !== false || vfSchneeAn() !== true) {
+          f.push('Auto-Gast Details falsch (himmel=' + VF.himmelRaum + ' bm=' + vfBaumStil() + ' ma=' + vfMauernArt() + ' rf=' + vfRandFlach() + ' sn=' + vfSchneeAn() + ')');
+        }
+        virtuellBeenden();
+        if (vfBodenWahl() !== 'eiche' || vfTageszeit().id !== 'mittag' || vfSchneeAn() !== false || localStorage.getItem(VF_BODEN_STORE) !== 'eiche') {
+          f.push('Gast Solo-Umgebung nach Ende veraendert');
+        }
+      }
+
+      // 4. Trainings-Raum erlaubt Heli/Flugzeug auch bei lokalem Runden-Modus
+      if (rmEl) rmEl.value = 'laps';
+      im.an = true;
+      im.raum = { host: 'h1', plan: { modus: 'practice' }, spieler: [] };
+      if (!vfHeliErlaubt()) f.push('vfHeliErlaubt in MP-Training false');
+      if (rmEl) rmEl.value = 'practice';
+
+      // 5. Hubschrauber im Mehrspieler: Host-Umgebung, VF.tprog aktiv, imVfOrt + 9-Bit-Hoehe + entfernter Geist in 3D
+      localStorage.setItem(VF_AUTO_STORE, VF_HELIKOPTER);
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, umg: plan.umg })) {
+        f.push('virtuellStarten (Heli) fehlgeschlagen');
+      } else {
+        if (!VF.hubschrauber || VF.flieger) f.push('Heli-Zweig nicht aktiv');
+        if (!VF.flaeche || !VF.flaeche.art || VF.flaeche.art.id !== 'rore' || !VF.tz || VF.tz.id !== 'nacht') {
+          f.push('Heli uebernimmt Host-Umgebung nicht');
+        }
+        if (!VF.tprog) f.push('Heli im MP ohne VF.tprog (andere Autos unsichtbar)');
+        const infoH = imInfo();
+        if (infoH.a !== VF_HELIKOPTER) f.push('imInfo.a fuer Heli falsch: ' + infoH.a);
+        VF.x = VF.pts[0].x + 12; VF.y = VF.pts[0].y - 8; VF.z = 24.5; VF.h = 112;
+        const ortH = imVfOrt();
+        if (!ortH || !ortH.flug || Math.abs(ortH.z - 24.5) > 0.01) f.push('imVfOrt Heli fehlerhaft: ' + JSON.stringify(ortH));
+        else {
+          const encH = imSampleEncode(imEigeneProbe(1000, true, ortH, 1, 'st_h'));
+          const decH = imSampleDecode(encH);
+          if (!decH || Math.abs(decH.z - 24.5) > 0.36 || !decH.hatDh) {
+            f.push('Heli-Hoehe/Richtung Roundtrip falsch: ' + JSON.stringify(decH));
+          }
+          // Auto-Probe bleibt 100% unveraendert (br/li/fl/lenk)
+          const decA = imSampleDecode(imSampleEncode({ t: 1000, v: 0.25, q: 1.5, rate: 0.08, br: true, li: true, fl: true, lenk: 0.25, dh: 12 }));
+          if (!decA || !decA.br || !decA.li || !decA.fl || Math.abs(decA.lenk - 0.25) > 0.03) {
+            f.push('Auto-Probe durch Flug-Kodierung veraendert: ' + JSON.stringify(decA));
+          }
+          // Entfernter Hubschrauber-Geist: Info + Lage + 3D-Zeichnen
+          const gH = imGeistNeu('heli_remote');
+          imGeistInfoSetzen(gH, { m: 'v', a: VF_HELIKOPTER, l: '#ff3322' });
+          if (gH.auto !== VF_HELIKOPTER) f.push('imGeistInfoSetzen verwirft Heli: ' + gH.auto);
+          imGeistFuettern(gH, [decH], 1, 1000);
+          const anzH = imGeistSchritt(gH, 1000, 0.016, 1000);
+          const lageH = imGeistLage(gH, anzH);
+          if (!lageH || Math.abs(lageH.z - 24.5) > 0.4 || Math.hypot(lageH.x - VF.x, lageH.y - VF.y) > 0.35) {
+            f.push('Heli-Geist 3D-Lage ungenau: ' + JSON.stringify(lageH));
+          }
+          // 3D-Zeichnen ohne WebGL-Fehler pruefen
+          if (typeof vfHubGeistMalen === 'function' && VF.gl && VF.prog) {
+            vfMalen();
+            const pv = vfPerspektive(1.0, 1.5, 0.5, 1000);
+            vfHubGeistMalen(VF.gl, pv, VF_EINS, lageH.x, lageH.y, lageH.h, lageH.z, 0.05, 0.1, 1.2, 2.4, '#ff3322');
+          }
+        }
+        virtuellBeenden();
+      }
+
+      // 6. RC Flugzeug im Mehrspieler: Host-Umgebung + imVfOrt + Hoehe + Geist-Erkennung
+      localStorage.setItem(VF_AUTO_STORE, VF_FLUGZEUG);
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, umg: plan.umg })) {
+        f.push('virtuellStarten (Flugzeug) fehlgeschlagen');
+      } else {
+        if (!VF.hubschrauber || !VF.flieger) f.push('Flugzeug-Zweig nicht aktiv');
+        if (!VF.flaeche || !VF.flaeche.art || VF.flaeche.art.id !== 'rore' || !VF.tz || VF.tz.id !== 'nacht') {
+          f.push('Flugzeug uebernimmt Host-Umgebung nicht');
+        }
+        if (imInfo().a !== VF_FLUGZEUG) f.push('imInfo.a fuer Flugzeug falsch: ' + imInfo().a);
+        VF.z = 42.0; VF.h = -45;
+        const ortF = imVfOrt();
+        if (!ortF || !ortF.flug || Math.abs(ortF.z - 42.0) > 0.01) f.push('imVfOrt Flugzeug fehlerhaft');
+        const gF = imGeistNeu('flug_remote');
+        imGeistInfoSetzen(gF, { m: 'v', a: VF_FLUGZEUG });
+        if (gF.auto !== VF_FLUGZEUG) f.push('imGeistInfoSetzen verwirft Flugzeug: ' + gF.auto);
+        const decF = imSampleDecode(imSampleEncode(imEigeneProbe(2000, true, ortF, 1, 'st_f')));
+        imGeistFuettern(gF, [decF], 1, 2000);
+        const lageF = imGeistLage(gF, imGeistSchritt(gF, 2000, 0.016, 2000));
+        if (!lageF || Math.abs(lageF.z - 42.0) > 0.4) f.push('Flugzeug-Geist Hoehe falsch: ' + JSON.stringify(lageF));
+        virtuellBeenden();
+      }
+      mass.push('Umgebung (Auto/Heli/Flugzeug), Solo-Wahl geschuetzt, Heli VF.tprog aktiv, 9-Bit-Hoehe + 3D-Geister ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      vfMpUmgSetzen(null);
+      im.an = imVor.an; im.raum = imVor.raum; im.rennen = imVor.rennen; im.pid = imVor.pid;
+      if (rmEl) rmEl.value = rmVor;
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor);
+      currentTrackTiles = tilesVor;
+      for (const k of keys) {
+        if (lsVor[k] === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, lsVor[k]);
+      }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

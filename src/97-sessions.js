@@ -543,7 +543,7 @@
   const MP_POLL_MS = 1500;      // Rangliste holen
   const MP_HEARTBEAT_MS = 5000; // Lebenszeichen, damit die eigene Zeile nicht blass wird
   const mp = { host: '', name: '', id: '', an: false, timer: null, letzterBericht: 0,
-               zuschauer: 0, posTimer: null, bekannt: null };
+               zuschauer: 0, posTimer: null, bekannt: null, umg: null };
   // v1.3.5: laeuft dieses Telefon als Host (Plugin OmegaHost, 97b-app.js), und unter welcher
   // Adresse? Fuer den Stand in der Autos-Kachel (konsoleMpStatus).
   const mpAppHost = { laeuft: false, url: '' };
@@ -883,6 +883,7 @@
     if (plan.preset && typeof applyPreset === 'function') {
       try { applyPreset(plan.preset); } catch (e) { /* ohne Preset bleibt die eigene */ }
     }
+    mp.umg = (plan && plan.umg && typeof plan.umg === 'object') ? plan.umg : null;
     showTab('race');
     startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
     if (!nachstieg) mpStartFeinabgleich(lokal);
@@ -925,6 +926,9 @@
         const p = meisterMpPreset();
         if (p) plan.preset = p;
       }
+    }
+    if (typeof vfMpUmgAktuell === 'function') {
+      plan.umg = vfMpUmgAktuell(!!(typeof vfFreiWahl === 'function' && vfFreiWahl()));
     }
     return plan;
   }
@@ -1199,6 +1203,7 @@
     mp.planBereit = null;
     mp.an = false;
     mp.bekannt = null;
+    mp.umg = null;
     mpStartKnopfAktualisieren(null);
     if (typeof mgZuruecksetzen === 'function') mgZuruecksetzen();
     mpPosTakt();

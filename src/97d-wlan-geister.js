@@ -94,7 +94,10 @@
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
     if (ort.virt) {
       try {
-        w.a = String(vfAutoWahl() || '').slice(0, 24);
+        const aktivAuto = (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber)
+          ? (VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl()))
+          : vfAutoWahl();
+        w.a = String(aktivAuto || '').slice(0, 24);
         const l = vfLack(), lv = vfLivree(w.a);
         if (l) w.l = l;
         if (lv) w.lv = String(lv).slice(0, 24);
@@ -189,11 +192,11 @@
 
   // Aus vfSzeneMalen (60d-virtuell.js), nach den Internet-Geistern.
   function mgGeisterMalen(gl, pv, blick, auge) {
-    if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
+    if (!mp.an || typeof VF === 'undefined' || !(VF.tprog || VF.prog) || !VF.pts) return;
     imGeisterZeichnen(gl, pv, blick, auge, mg.geister, mgHostJetzt(), mg.uhr);
   }
   // v1.8.136: Schatten in der Schattenkarte (aus vfSchattenPass, 60d-virtuell.js), wie die Internet-Mitspieler.
   function mgGeisterSchatten(gl, SP) {
-    if (!mp.an || typeof VF === 'undefined' || !VF.tprog || !VF.pts) return;
+    if (!mp.an || typeof VF === 'undefined' || !(VF.tprog || VF.prog) || !VF.pts) return;
     imGeisterSchattenQuelle(gl, SP, mg.geister, mgHostJetzt(), mg.uhr);
   }

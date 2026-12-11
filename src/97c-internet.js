@@ -231,31 +231,46 @@
   //      + 34359738368 * Richtung     v1.8.245/v1.8.249: Gierwinkel dh (-180..+180 Grad -> 1..254; 0 = ohne; 255 = echtes Auto neben der Bahn)
   // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bis ~8,8e12
   // (k * 1000 < Number.MAX_SAFE_INTEGER) bleiben ohne Rundungsverlust heil, es braucht KEIN neues Skript.
+  const IM_FLUG_Z_SCHRITT = 0.35;   // v1.8.265: 9-Bit-Hoehe (0..511 -> 0..178,85 Einheiten) fuer Hubschrauber & Flugzeug
+  function imGeistIstFlug(g) {
+    return !!(g && ((typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER)
+      || (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG)));
+  }
   function imSampleEncode(s) {
     const v = Number(s && s.v) || 0, v3 = Math.round(v * 1000) / 1000;
-    const fl = (s.br ? 1 : 0) | (s.li ? 2 : 0) | (s.fl ? 4 : 0) | (Number(s.rate) < 0 ? 8 : 0) | 16;
-    const lenk = Number.isFinite(s.lenk) ? Math.max(-31, Math.min(31, Math.round(s.lenk / IM_LENK_MAX * 31))) : 0;
+    let fl, lenkSlot;
+    if (s && s.flug) {
+      const zCode = Math.max(0, Math.min(511, Math.round((Number(s.z) || 0) / IM_FLUG_Z_SCHRITT)));
+      fl = (zCode & 7) | (Number(s.rate) < 0 ? 8 : 0) | 16;
+      lenkSlot = (zCode >> 3) & 63;
+    } else {
+      fl = (s.br ? 1 : 0) | (s.li ? 2 : 0) | (s.fl ? 4 : 0) | (Number(s.rate) < 0 ? 8 : 0) | 16;
+      const lenk = Number.isFinite(s.lenk) ? Math.max(-31, Math.min(31, Math.round(s.lenk / IM_LENK_MAX * 31))) : 0;
+      lenkSlot = lenk + 32;
+    }
     const rest = Math.max(-50, Math.min(50, Math.round((v - v3) * 1e5)));
     const tempo = Math.max(0, Math.min(131071, Math.round(Math.abs(Number(s.rate) || 0) * 1e5)));
     const dhCode = (s && s.abseits) ? 255 : (Number.isFinite(s && s.dh)
       ? Math.max(1, Math.min(254, Math.round(((((s.dh % 360) + 540) % 360 - 180) + 180) / 360 * 253) + 1))
       : 0);
     return [Math.round(Number(s.t) || 0), v3, Math.round((Number(s.q) || 0) * 100) / 100,
-      fl + 32 * (lenk + 32) + 2048 * (rest + 50) + 262144 * tempo + 34359738368 * dhCode];
+      fl + 32 * lenkSlot + 2048 * (rest + 50) + 262144 * tempo + 34359738368 * dhCode];
   }
-  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ), dh, hatDh, abseits }. Ohne k (alte Fassung)
+  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ), dh, hatDh, abseits, z }. Ohne k (alte Fassung)
   // ist mehr false, Licht an, keine Bremse, Lenkung 0 und rate null (dann aus den Proben). Kaputt: null.
   function imSampleDecode(a) {
     if (!Array.isArray(a)) return null;
     const t = Number(a[0]), v = Number(a[1]), q = Number(a[2]);
     if (!Number.isFinite(t) || !Number.isFinite(v)) return null;
-    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null, dh: 0, hatDh: false, abseits: false };
+    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null, dh: 0, hatDh: false, abseits: false, z: 0 };
     const k = Number(a[3]);
     if (!Number.isFinite(k) || k < 16 || k > 9e12 || Math.floor(k) !== k || !((k % 32) & 16)) return s;
     const fl = k % 32;
+    const lenkSlot = Math.floor(k / 32) % 64;
     s.mehr = true;
     s.br = !!(fl & 1); s.li = !!(fl & 2); s.fl = !!(fl & 4);
-    s.lenk = (Math.floor(k / 32) % 64 - 32) / 31 * IM_LENK_MAX;
+    s.lenk = (lenkSlot - 32) / 31 * IM_LENK_MAX;
+    s.z = ((fl & 7) | (lenkSlot << 3)) * IM_FLUG_Z_SCHRITT;
     s.v = v + (Math.floor(k / 2048) % 128 - 50) / 1e5;
     s.rate = (Math.floor(k / 262144) % 131072) / 1e5 * ((fl & 8) ? -1 : 1);
     const dhCode = Math.floor(k / 34359738368) % 256;
@@ -272,23 +287,25 @@
   // Gibt true zurueck, wenn mindestens eine neue dabei war.
   function imGeistFuettern(g, proben, periode, jetzt) {
     let neu = null, flNeu = false;
+    const istFlug = imGeistIstFlug(g);
     for (const s of (proben || [])) {
       if (!s || !imGeistProbe(g, s.t, s.v, s.q, periode)) continue;
       const p = g.proben[g.proben.length - 1];
       p.r = Number.isFinite(s.rate) ? s.rate * (g.periode > 0 ? g.periode : 1) : null;   // in Einheiten von v je s
-      p.br = !!(s.mehr && s.br);
-      p.abseits = !!(s.mehr && s.abseits);
+      p.z = (s.mehr && Number.isFinite(s.z)) ? Math.max(0, s.z) : 0;
+      p.br = !istFlug && !!(s.mehr && s.br);
+      p.abseits = !istFlug && !!(s.mehr && s.abseits);
       if (g.periode >= 3 && typeof eoStilProbe === 'function') eoStilProbe(g, g.proben.length > 1 ? g.proben[g.proben.length - 2] : null, p);
-      if (s.mehr && s.fl) flNeu = true;
+      if (!istFlug && s.mehr && s.fl) flNeu = true;
       neu = s;
     }
     if (!neu) return false;
     g.mehr = !!neu.mehr;
     if (neu.mehr) {
-      g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk;
+      g.br = !istFlug && neu.br; g.li = !istFlug && neu.li; g.fl = !istFlug && neu.fl; g.lenkZiel = istFlug ? 0 : neu.lenk;
       g.hatDh = !!neu.hatDh;
       g.dhZiel = neu.hatDh ? neu.dh : 0;
-      g.abseits = !!neu.abseits;
+      g.abseits = !istFlug && !!neu.abseits;
       if (flNeu) g.flBis = performance.now() + (typeof FLASH_MS !== 'undefined' ? FLASH_MS : 920);
     } else {
       g.abseits = false;
@@ -310,7 +327,7 @@
   // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. Nutzt vorrangig die exakte gemessene
   // Weltgeschwindigkeit VF.vxW/VF.vyW aus vfSpielerSchritt (stimmt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
   function imVfTempoRate(ort) {
-    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.pts.length || VF.hubschrauber) return null;
+    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.pts.length) return null;
     const P = VF.pts, N = VF.nrm, n = P.length, i0 = ((VF.idx || 0) % n + n) % n;
     if (!P[i0]) return null;
     const B = imBogen(P);
@@ -327,6 +344,12 @@
     let vxW = 0, vyW = 0;
     if (Number.isFinite(VF.vxW) && Number.isFinite(VF.vyW) && VF.vWAt && (Date.now() - VF.vWAt) < 500) {
       vxW = VF.vxW; vyW = VF.vyW;
+    } else if (VF.hubschrauber) {
+      if (VF.flieger && VF.flug && Array.isArray(VF.flug.v)) {
+        vxW = VF.flug.v[0] || 0; vyW = VF.flug.v[2] || 0;
+      } else if (VF.flug) {
+        vxW = VF.flug.vx || 0; vyW = VF.flug.vy || 0;
+      }
     } else {
       let vE = 0, rich = (VF.h || 0) * Math.PI / 180;
       const rs = typeof REAL_SCALE !== 'undefined' && REAL_SCALE > 0 ? REAL_SCALE : 1;
@@ -364,6 +387,7 @@
     const P = periode > 0 ? periode : 1;
     const s = { t: tz, v: o.v, q: o.q || 0, rate: 0, lenk: 0, br: false, li: false, fl: false };
     if (virt && Number.isFinite(o.dh)) s.dh = o.dh;
+    if (virt && o && o.flug) { s.flug = true; s.z = Math.max(0, Number(o.z) || 0); }
     if (!virt && o && o.abseits) s.abseits = true;
     const direktRate = virt ? imVfTempoRate(o) : null;
     if (direktRate !== null && Number.isFinite(direktRate)) {
@@ -384,13 +408,15 @@
     } else {
       im.ortVor = merk;
     }
-    try {
-      s.li = typeof headlightsOn !== 'undefined' ? !!headlightsOn : false;
-      s.fl = typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil;
-      s.br = !!((typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake)
-        || (!virt && typeof lightBits === 'number' && typeof LIGHT_BRAKE === 'number' && (lightBits & LIGHT_BRAKE)));
-      if (virt && typeof VF !== 'undefined' && Number.isFinite(VF.lenkWinkel)) s.lenk = VF.lenkWinkel;
-    } catch (e) { /* ohne Angaben */ }
+    if (!s.flug) {
+      try {
+        s.li = typeof headlightsOn !== 'undefined' ? !!headlightsOn : false;
+        s.fl = typeof lightFx !== 'undefined' && typeof rennZeitJetzt === 'function' && rennZeitJetzt() < lightFx.flashUntil;
+        s.br = !!((typeof physEngine !== 'undefined' && physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake)
+          || (!virt && typeof lightBits === 'number' && typeof LIGHT_BRAKE === 'number' && (lightBits & LIGHT_BRAKE)));
+        if (virt && typeof VF !== 'undefined' && Number.isFinite(VF.lenkWinkel)) s.lenk = VF.lenkWinkel;
+      } catch (e) { /* ohne Angaben */ }
+    }
     return s;
   }
   function imEchtLichtMaske() {
@@ -428,7 +454,7 @@
       d -= Math.round(d / P) * P;          // kuerzester Weg ueber die Ziellinie
       wert = l.v + d;
     }
-    g.proben.push({ t: tz, v: wert, q: Number.isFinite(q) ? q : 0 });
+    g.proben.push({ t: tz, v: wert, q: Number.isFinite(q) ? q : 0, z: 0 });
     if (g.proben.length > 16) g.proben.shift();
     return true;
   }
@@ -436,16 +462,16 @@
   function imGeistWert(g, t) {
     const P = g.proben;
     if (!P.length) return null;
-    if (t <= P[0].t) return { v: P[0].v, q: P[0].q };
+    if (t <= P[0].t) return { v: P[0].v, q: P[0].q, z: P[0].z || 0 };
     for (let i = 1; i < P.length; i++) {
       if (t <= P[i].t) {
         const a = P[i - 1], b = P[i], f = (t - a.t) / Math.max(1, b.t - a.t);
-        return { v: a.v + (b.v - a.v) * f, q: a.q + (b.q - a.q) * f };
+        return { v: a.v + (b.v - a.v) * f, q: a.q + (b.q - a.q) * f, z: (a.z || 0) + ((b.z || 0) - (a.z || 0)) * f };
       }
     }
     const b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
     const tempo = a && b.t > a.t ? (b.v - a.v) / (b.t - a.t) : 0;
-    return { v: b.v + tempo * Math.min(1500, t - b.t), q: b.q };
+    return { v: b.v + tempo * Math.min(1500, t - b.t), q: b.q, z: b.z || 0 };
   }
   // Verspaetungen der Proben merken. v1.8.155: daraus der Horizont des Hochrechnens: groesste Verspaetung plus ein
   // Abrufabstand (bis das naechste Paket kommt, 1,5 s), 0,6 bis 4 s. verzugZiel bleibt als Messwert, wird nicht mehr benutzt.
@@ -495,7 +521,7 @@
     if (!P.length) return null;
     const b = P[P.length - 1], a = P.length > 1 ? P[P.length - 2] : null;
     const r = imGeistTempo(g), per = g.periode || 1;
-    if (t <= b.t) { const w = imGeistWert(g, t); return { v: w.v, q: w.q, r }; }
+    if (t <= b.t) { const w = imGeistWert(g, t); return { v: w.v, q: w.q, z: w.z || 0, r }; }
     const minSpan = p2p ? 35 : 50;
     let aAcc = a;
     if (aAcc && b.t - aAcc.t < minSpan && P.length > 2) {
@@ -512,22 +538,24 @@
     let h = Math.min(t - b.t, g.horizont || IM_EXTRA_MAX_MS) / 1000;
     const aQ = (aAcc && b.t > aAcc.t) ? aAcc : a;
     const qr = aQ && b.t > aQ.t ? (b.q - aQ.q) / (b.t - aQ.t) * 1000 : 0;
+    const zr = aQ && b.t > aQ.t ? ((b.z || 0) - (aQ.z || 0)) / (b.t - aQ.t) * 1000 : 0;
+    const zZiel = Math.max(0, (b.z || 0) + Math.max(-4, Math.min(4, zr * Math.min(h, p2p ? 0.08 : 0.06))));
     if (p2p) {
       const qStep = Math.max(-1.5, Math.min(1.5, qr * Math.min(h, 0.08)));
       if (acc && Math.sign(acc) !== Math.sign(r) && r) {
         h = Math.min(h, Math.abs(r / acc));   // Bremsen bis zum Stillstand
-        return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qStep, r: r + acc * h };
+        return { v: b.v + r * h + 0.5 * acc * h * h, q: b.q + qStep, z: zZiel, r: r + acc * h };
       }
       const hAcc = Math.min(h, 0.08);
       const rEnd = r + acc * hAcc;
-      return { v: b.v + r * hAcc + 0.5 * acc * hAcc * hAcc + rEnd * (h - hAcc), q: b.q + qStep, r: rEnd };
+      return { v: b.v + r * hAcc + 0.5 * acc * hAcc * hAcc + rEnd * (h - hAcc), q: b.q + qStep, z: zZiel, r: rEnd };
     }
     const qOff = Math.max(-1.0, Math.min(1.0, qr * Math.min(h, 0.06)));
     if (acc && r && Math.sign(acc) !== Math.sign(r) && Math.abs(r) < 0.045 * per) {
       const hStop = Math.min(h, Math.abs(r / acc));
-      return { v: b.v + r * hStop + 0.5 * acc * hStop * hStop, q: b.q + qOff, r: r + acc * hStop };
+      return { v: b.v + r * hStop + 0.5 * acc * hStop * hStop, q: b.q + qOff, z: zZiel, r: r + acc * hStop };
     }
-    if (Math.abs(r) < 0.003 * per) return { v: b.v, q: b.q, r: 0 };
+    if (Math.abs(r) < 0.003 * per) return { v: b.v, q: b.q, z: zZiel, r: 0 };
     const hImp = Math.min(h, 0.14);
     let rImp = r + acc * hImp;
     if (r > 0) rImp = Math.max(r * 0.6, Math.min(r * 1.15, rImp));
@@ -544,7 +572,7 @@
         v += rImp * hRest;
       }
     }
-    return { v, q: b.q + qOff, r: rJetzt };
+    return { v, q: b.q + qOff, z: zZiel, r: rJetzt };
   }
   // Ein Bildschritt der Anzeige (v1.8.155/v1.8.171/v1.8.236): die Anzeige faehrt mit dem hochgerechneten Tempo weiter und wird zur
   // hochgerechneten Lage gezogen. Bei frischen direkten WebRTC-Proben (imGeistIstP2p) deutlich knackigere Konstanten
@@ -558,7 +586,7 @@
     const hatT = !!(g.mehr || (g.proben && g.proben.length > 1));
     const snapGrenze = p2p ? P * 0.25 : P * 0.75;
     if (!g.anz || (!g.hatTempo && hatT) || Math.abs(ziel.v - g.anz.v) > snapGrenze) {
-      g.anz = { v: ziel.v, q: ziel.q }; g.hatTempo = hatT; g.lenk = g.lenkZiel || 0; g.dh = g.dhZiel || 0; return g.anz;
+      g.anz = { v: ziel.v, q: ziel.q, z: ziel.z || 0 }; g.hatTempo = hatT; g.lenk = g.lenkZiel || 0; g.dh = g.dhZiel || 0; return g.anz;
     }
     const fehl = ziel.v - g.anz.v;
     const korrTau = p2p ? IM_P2P_KORR_TAU_S : IM_KORR_TAU_S;
@@ -574,6 +602,7 @@
     g.anz.v += schritt;
     const a = 1 - Math.exp(-d / (p2p ? IM_P2P_QUER_TAU_S : IM_GEIST_GLAETTEN_S));
     g.anz.q += (ziel.q - g.anz.q) * a;
+    g.anz.z = Math.max(0, (g.anz.z || 0) + ((ziel.z || 0) - (g.anz.z || 0)) * a);
     const lenkA = 1 - Math.exp(-d / (p2p ? IM_P2P_LENK_TAU_S : 0.08));
     g.lenk = (g.lenk || 0) + ((g.lenkZiel || 0) - (g.lenk || 0)) * lenkA;
     const dDh = ((((g.dhZiel || 0) - (g.dh || 0)) % 360) + 540) % 360 - 180;
@@ -731,12 +760,25 @@
   // plus Gierwinkel-Versatz dh = VF.h - bahnH, damit Position (Spur, Kerb, Boxengasse, Gras) und Ausrichtung (Drift/Dreher)
   // beim Empfaenger millimetergenau uebereinstimmen.
   function imVfOrt() {
-    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.nrm || VF.hubschrauber) return null;
-    const P = VF.pts, N = VF.nrm, n = P.length, i0 = ((VF.idx || 0) % n + n) % n;
-    if (!n || !P[i0] || !N[i0]) return null;
+    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.nrm) return null;
+    const P = VF.pts, N = VF.nrm, n = P.length;
+    if (!n) return null;
+    const x = VF.x, y = VF.y;
+    let i0 = ((VF.idx || 0) % n + n) % n;
+    // v1.8.265: Hubschrauber & Flugzeug koennen quer ueber die Anlage fliegen -> naechsten Streckenpunkt weltweit suchen.
+    if (VF.hubschrauber) {
+      let bestD2 = Infinity;
+      for (let i = 0; i < n; i++) {
+        const pi = P[i];
+        if (!pi) continue;
+        const dx = x - pi.x, dy = y - pi.y, d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) { bestD2 = d2; i0 = i; }
+      }
+    }
+    if (!P[i0] || !N[i0]) return null;
     const B = imBogen(P);
     if (!(B.runde > 0)) return null;
-    const x = VF.x, y = VF.y, sRef = B.bogen[i0];
+    const sRef = B.bogen[i0];
     let bestS = sRef, bestErr = Infinity, bestArc = Infinity;
     const win = Math.min(6, Math.floor(n / 2));
     for (let k = -win; k <= win; k++) {
@@ -782,7 +824,9 @@
     const p = imPfadPunkt(B, P, N, bestS);
     const bahnH = imBahnHeading(B, P, N, bestS);
     const dh = Number.isFinite(VF.h) ? ((((VF.h - bahnH) % 360) + 540) % 360 - 180) : 0;
-    return { v: (((bestS / B.runde) % 1) + 1) % 1, q: (x - p.x) * p.nx + (y - p.y) * p.ny, dh };
+    const out = { v: (((bestS / B.runde) % 1) + 1) % 1, q: (x - p.x) * p.nx + (y - p.y) * p.ny, dh };
+    if (VF.hubschrauber) { out.flug = true; out.z = Math.max(0, Number(VF.z) || 0); }
+    return out;
   }
   // v1.8.249: Schnelle Abseits-Erkennung des eigenen echten Autos (~350 ms durchgehend 0x00 auf der Schiene oder
   // bestaetigtes abseitsJetzt, ausserhalb der Startgnade), damit der Lokale Zwilling beim Mitspieler sofort an den
@@ -853,7 +897,7 @@
     const p = imPfadPunkt(B, VF.pts, VF.nrm, s);
     const q = g.echt ? 0 : anz.q;
     const h = imBahnHeading(B, VF.pts, VF.nrm, s) + (!g.echt && g.hatDh && Number.isFinite(g.dh) ? g.dh : 0);
-    return { x: p.x + p.nx * q, y: p.y + p.ny * q, h, s };
+    return { x: p.x + p.nx * q, y: p.y + p.ny * q, h, s, z: imGeistIstFlug(g) ? Math.max(0, anz.z || 0) : 0 };
   }
 
   // ---- Zustimmung und Name -----------------------------------------------------------------------------------------
@@ -944,7 +988,12 @@
     // v1.8.155: Name der Strecke (freie Strecke) fuer die Lobby; das Skript kennt das Feld sn schon seit 1.8.105.
     try { if (st.f && typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) o.sn = String(VF_FREIE[st.f].name).slice(0, 32); } catch (e) { o.sn = ''; }
     try {
-      if (virt && typeof vfAutoWahl === 'function') { o.a = vfAutoWahl(); o.l = vfLack() || ''; o.lv = vfLivree(o.a) || ''; }
+      if (virt && typeof vfAutoWahl === 'function') {
+        o.a = (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber)
+          ? (VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl()))
+          : vfAutoWahl();
+        o.l = vfLack() || ''; o.lv = vfLivree(o.a) || '';
+      }
       else if (typeof playerCar !== 'undefined' && playerCar) o.a = String(carModellWert(playerCar.modellId) || '').slice(0, 24);
     } catch (e) { /* ohne Auto */ }
     return o;
@@ -1166,6 +1215,7 @@
     try {
       const fz = imFahrzeugInfos();
       const st = imMenueStrecke();
+      const umg = typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : null;
       return JSON.stringify([
         st && st.m, st && st.f, st && st.g, st && st.c ? st.c.slice(0, 80) : '',
         typeof raceMode !== 'undefined' ? raceMode : '', typeof raceLimit !== 'undefined' ? raceLimit : 0,
@@ -1173,7 +1223,7 @@
         typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
         typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
         typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
-        fz.fg, fz.zw, fz.sch, fz.spr, fz.rei
+        fz.fg, fz.zw, fz.sch, fz.spr, fz.rei, umg
       ]);
     } catch (e) { return ''; }
   }
@@ -1210,7 +1260,8 @@
     } catch (e) { st = null; }
     if (st && !st.f && !st.c) st = null;
     const mRoh = extraMeister || p.meister || null;
-    const x = { st: st || undefined, ord: imReihenfolge(), fz, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
+    const umg = typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
+    const x = { st: st || undefined, ord: imReihenfolge(), fz, umg, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
     if (xs.length > 1500) { delete x.wetterPlan; xs = JSON.stringify(x); }
@@ -1744,7 +1795,7 @@
       if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
-      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz };
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null };
       if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
@@ -1767,7 +1818,7 @@
     if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
     if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
-    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord) };
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null };
     if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
@@ -1860,15 +1911,23 @@
   // Echte Fahrer und unbekannte Modelle: v5r ohne Lack. v1.8.130: auch fuer die WLAN-Geister (97d-wlan-geister.js).
   function imGeistInfoSetzen(g, info) {
     info = info || {};
-    g.auto = info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r';
+    const istHeli = info.m === 'v' && typeof VF_HELIKOPTER !== 'undefined' && info.a === VF_HELIKOPTER;
+    const istFlug = info.m === 'v' && typeof VF_FLUGZEUG !== 'undefined' && info.a === VF_FLUGZEUG;
+    g.auto = istHeli ? VF_HELIKOPTER
+      : istFlug ? VF_FLUGZEUG
+      : (info.m === 'v' && typeof VF_MODELL_PFADE !== 'undefined' && VF_MODELL_PFADE[info.a] ? info.a : 'v5r');
     g.lack = info.m === 'v' ? (info.l || '') : '';
-    g.livree = info.m === 'v' && typeof VF_LIVREES !== 'undefined' && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
+    g.livree = info.m === 'v' && !istHeli && !istFlug && typeof VF_LIVREES !== 'undefined'
+      && (VF_LIVREES[g.auto] || []).some(([x]) => x === info.lv) ? info.lv : '';
   }
 
   // ---- Geister zeichnen (aus vfModellMalen, 60d-virtuell.js) --------------------------------------------------------
   const imModelle = {};
   function imModell(gl, auto) {
-    const pfad = VF_MODELL_PFADE[auto] || VF_MODELL_PFADE.v5r;
+    if (typeof VF_HELIKOPTER !== 'undefined' && auto === VF_HELIKOPTER) return null;
+    const pfad = (typeof VF_FLUGZEUG !== 'undefined' && auto === VF_FLUGZEUG)
+      ? (typeof vfModellPfad === 'function' ? vfModellPfad(VF_FLUGZEUG) : 'img/autos/rcflug/')
+      : (VF_MODELL_PFADE[auto] || VF_MODELL_PFADE.v5r);
     let e = imModelle[auto];
     if (e && e.gl !== gl) { delete imModelle[auto]; e = null; }
     if (!e) {
@@ -1880,7 +1939,7 @@
   }
   const imMalUhr = { zuletzt: 0 };
   function imGeisterMalen(gl, pv, blick, auge) {
-    if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
+    if (!im.an || !im.rennen || !(VF.tprog || VF.prog) || !VF.pts) return;
     imGeisterZeichnen(gl, pv, blick, auge, im.geister, imRennenServerJetzt(), imMalUhr, imP2pJetzt());
   }
   // v1.8.130: der gemeinsame Teil fuer beide Quellen (Internet: im.geister mit Server- oder P2P-Uhr; WLAN: mg.geister mit Host-Uhr,
@@ -1905,17 +1964,62 @@
       g.o = o;
       g.M = o ? imModell(gl, g.auto) : null;
       if (!o) continue;
-      g.raddreh = ((g.raddreh || 0) + Math.abs(o.s - (g.sAlt === undefined ? o.s : g.sAlt)) / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
+      if (imGeistIstFlug(g)) {
+        const dFlug = Math.max(0, Math.min(0.25, dt));
+        const inLuft = (o.z || 0) > 0.35;
+        let speed = 0, vz = 0, dhRate = 0;
+        if (dFlug > 0.0005 && Number.isFinite(g.xAlt) && Number.isFinite(g.yAlt)) {
+          const dx = o.x - g.xAlt, dy = o.y - g.yAlt;
+          speed = Math.hypot(dx, dy) / dFlug;
+          vz = ((o.z || 0) - (g.zAlt || 0)) / dFlug;
+          const dH = ((((o.h - (g.hAlt || 0)) % 360) + 540) % 360 - 180);
+          dhRate = dH / dFlug;
+        }
+        g.xAlt = o.x; g.yAlt = o.y; g.zAlt = o.z || 0; g.hAlt = o.h;
+        g.rotor = ((g.rotor || 0) + dFlug * (inLuft ? 28 : 10)) % (Math.PI * 2);
+        g.heckRotor = ((g.heckRotor || 0) + dFlug * (inLuft ? 68 : 22)) % (Math.PI * 2);
+        g.prop = ((g.prop || 0) + dFlug * (inLuft || speed > 2 ? 48 : 14)) % (Math.PI * 2);
+        const zPitch = typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG
+          ? (inLuft ? Math.max(-0.45, Math.min(0.45, -Math.atan2(vz, Math.max(6, speed)))) : -0.14)
+          : (inLuft ? Math.max(-0.28, Math.min(0.32, speed * 0.012)) : 0);
+        const zRoll = inLuft ? Math.max(-0.55, Math.min(0.55, dhRate * Math.PI / 180 * 0.32)) : 0;
+        const aL = 1 - Math.exp(-dFlug / 0.12);
+        g.pitch = (g.pitch || 0) + (zPitch - (g.pitch || 0)) * aL;
+        g.roll = (g.roll || 0) + (zRoll - (g.roll || 0)) * aL;
+      } else {
+        g.raddreh = ((g.raddreh || 0) + Math.abs(o.s - (g.sAlt === undefined ? o.s : g.sAlt)) / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
+      }
       g.sAlt = o.s;
     }
     return pids;
+  }
+  function imFlugGeistSetzen(M, o, g) {
+    const s = VF_EINHEITEN_JE_M;
+    M.wrackW = null; M.stellW = null; M.radW = null;
+    M.flugW = vfMal(vfHubLage(o.x, o.y, o.h, Math.max(0, o.z || 0), g.roll || 0, g.pitch || 0), vfS(s, s, s));
+    const n = (M.meta && M.meta.prop) || [0, 0, 0];
+    M.propW = vfKette(M.flugW, vfT(n[0], n[1], n[2]), vfRz(g.prop || 0), vfT(-n[0], -n[1], -n[2]));
   }
   function imGeisterZeichnen(gl, pv, blick, auge, geister, tS, uhr, tP2p) {
     const pids = imGeisterLagen(gl, geister, tS, uhr, tP2p);
     if (!pids.length) return;
     for (const pid of pids) {
       const g = geister[pid], o = g.o, M = g.M;
-      if (!o || !M) continue;
+      if (!o) continue;
+      if (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER) {
+        if (typeof vfHubGeistMalen === 'function') {
+          vfHubGeistMalen(gl, pv, blick, o.x, o.y, o.h, o.z || 0, g.roll || 0, g.pitch || 0, g.rotor || 0, g.heckRotor || 0, g.lack || '');
+        }
+        continue;
+      }
+      if (!M || !VF.tprog) continue;
+      if (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG) {
+        imFlugGeistSetzen(M, o, g);
+        try {
+          vfModellZeichnen(gl, pv, blick, M, VF.tprog, o.x, o.y, o.h, null, 0, 0, null, false, false, 1, 0, auge);
+        } finally { M.flugW = null; M.propW = null; }
+        continue;
+      }
       M.livreeFest = g.livree;
       try {
         // Wie ein NPC (Neigung wie die NPCs). v1.8.155: Lenkung, Licht (mit Lichthupe) und Bremslicht aus den Proben des
@@ -1932,12 +2036,25 @@
     const pids = imGeisterLagen(gl, geister, tS, uhr, tP2p);
     for (const pid of pids) {
       const g = geister[pid];
-      if (!g.o || !g.M) continue;
+      if (!g.o) continue;
+      if (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER) {
+        if (typeof vfHubGeistSchatten === 'function') {
+          vfHubGeistSchatten(gl, SP, g.o.x, g.o.y, g.o.h, g.o.z || 0, g.roll || 0, g.pitch || 0, g.rotor || 0, VF.schM);
+        }
+        continue;
+      }
+      if (!g.M) continue;
+      if (typeof VF_FLUGZEUG !== 'undefined' && g.auto === VF_FLUGZEUG) {
+        imFlugGeistSetzen(g.M, g.o, g);
+        try { vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, 0, 0, null, 1, 0, VF.schM); }
+        finally { g.M.flugW = null; g.M.propW = null; }
+        continue;
+      }
       vfModellSchatten(gl, SP, g.M, g.o.x, g.o.y, g.o.h, null, g.mehr ? (g.lenk || 0) : 0, g.raddreh, VF.radModell, VF_NPC_NEIGUNG, 0, VF.schM);
     }
   }
   function imGeisterSchatten(gl, SP) {
-    if (!im.an || !im.rennen || !VF.tprog || !VF.pts) return;
+    if (!im.an || !im.rennen || !(VF.tprog || VF.prog) || !VF.pts) return;
     imGeisterSchattenQuelle(gl, SP, im.geister, imRennenServerJetzt(), imMalUhr, imP2pJetzt());
   }
 
@@ -2066,8 +2183,10 @@
   function imSchildMalen(gl, pv, auge, g) {
     if (!g || !g.o || !g.name || !auge || (imSchildP && imSchildP.gl === gl && imSchildP.kaputt)) return;
     const o = g.o, s = VF_EINHEITEN_JE_M;
-    const dach = g.M && g.M.d && g.M.d.hoehe > 0 ? g.M.d.hoehe * s : VF_AUTO.H;
-    const boden = VF.hoehe ? vfHz(o.x, o.y, o.h).z : 0;
+    const istFlug = imGeistIstFlug(g);
+    const dach = istFlug ? (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER ? 2.4 : 1.8)
+      : (g.M && g.M.d && g.M.d.hoehe > 0 ? g.M.d.hoehe * s : VF_AUTO.H);
+    const boden = istFlug ? Math.max(0, o.z || 0) : (VF.hoehe ? vfHz(o.x, o.y, o.h).z : 0);
     const ay = boden + dach + IM_SCHILD.ueberDach * VF_AUTO.H;
     const entf = Math.hypot(auge[0] - o.x, auge[1] - ay, auge[2] - o.y);
     const W = VF.malW || gl.drawingBufferWidth, H = VF.malH || gl.drawingBufferHeight;
@@ -3397,9 +3516,23 @@
     const fz = p.fz && typeof p.fz === 'object' ? p.fz : null;
     const host = raum && (raum.spieler || []).find((x) => x.pid === raum.host);
     const modusArt = (st && st.m) || (fz && fz.m) || (host && host.info && host.info.m) || 'v';
-    // 1. Strecke (v1.8.171: Strecke des Hosts wird fuer alle erzwungen)
+    // 1. Strecke (v1.8.171: Strecke des Hosts wird fuer alle erzwungen; v1.8.265: Umgebung ebenso)
     const stName = st ? imStName(st) : ((host && host.info && host.info.sn) ? t(host.info.sn) : '–');
-    const strecke = stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt')) + (st ? ' (' + t('erzwungen') + ')' : '');
+    let umgTxt = '';
+    if (modusArt === 'v' && p.umg && typeof p.umg === 'object') {
+      const uTeile = [];
+      if (p.umg.bo && typeof VF_BOEDEN !== 'undefined') {
+        const b = VF_BOEDEN.find((x) => x.id === p.umg.bo);
+        if (b) uTeile.push(t(b.name));
+      }
+      if (p.umg.tz && p.umg.tz !== 'mittag' && typeof VF_TAGESZEITEN !== 'undefined') {
+        const tz = VF_TAGESZEITEN.find((x) => x.id === p.umg.tz);
+        if (tz) uTeile.push(t(tz.name));
+      }
+      if (p.umg.sn) uTeile.push(t('Schnee'));
+      if (uTeile.length) umgTxt = ' · ' + uTeile.join(' · ');
+    }
+    const strecke = stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt')) + umgTxt + (st ? ' (' + t('erzwungen') + ')' : '');
     // 2. Fahrzeugeinstellungen
     const autoTeile = [];
     const erzwungen = !!(p.preset || (fz && fz.zw));

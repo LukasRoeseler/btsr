@@ -475,8 +475,52 @@
   // und gib mir eine Option in den virtuellen track optionen, die Randstreifen erhaben zu machen."
   // Ab Werk flach ('flach' / leer / 'an' = buendig mit der Fahrbahn wie auf der echten Carrera-Hybrid-Bahn, Randstein-Sound bleibt an);
   // 'erhaben' (oder 'aus') = 3D-Randstein mit Hoehenstufe. Gilt sofort (vfRandUmschalten).
+  // v1.8.265 BESTELLT: "For multiplayer, synchronize the track surroundings (if host has gras, so should the guests).
+  // Make sure it also works for the helicopter and plane." Laufzeit-Ueberschreibung nur fuer die Dauer der
+  // Mehrspieler-Fahrt (virtuellStarten -> virtuellBeenden); die eigene Solo-Wahl in localStorage bleibt unberuehrt.
+  let vfMpUmg = null;
+  function vfMpUmgNorm(u) {
+    if (!u || typeof u !== 'object') return null;
+    const o = {};
+    if (typeof u.bo === 'string' && VF_BOEDEN.some((b) => b.id === u.bo)) o.bo = u.bo;
+    if (typeof u.ba === 'string' && VF_BAHNEN.some((b) => b.id === u.ba)) o.ba = u.ba;
+    if (typeof u.tz === 'string' && VF_TAGESZEITEN.some((x) => x.id === u.tz)) o.tz = u.tz;
+    if (u.hm === 'klar' || u.hm === 'bewoelkt') o.hm = u.hm;
+    if (u.zm !== undefined) o.zm = !!u.zm;
+    if (u.bm === 'modell' || u.bm === 'lowpoly' || u.bm === 'laub' || u.bm === 'aus') o.bm = u.bm;
+    if (u.ma === 'aus' || u.ma === 'an' || u.ma === 'leitplanke') o.ma = u.ma;
+    if (u.rf !== undefined) o.rf = !!(u.rf !== 0 && u.rf !== false);
+    if (u.sn !== undefined) o.sn = !!u.sn;
+    return Object.keys(o).length ? o : null;
+  }
+  function vfMpUmgSetzen(u) { vfMpUmg = u ? vfMpUmgNorm(u) : null; return vfMpUmg; }
+  function vfMpUmgWert(k) { return vfMpUmg && Object.prototype.hasOwnProperty.call(vfMpUmg, k) ? vfMpUmg[k] : undefined; }
+  function vfMpUmgAktuell(frei) {
+    const f = frei === undefined ? vfBahnFreiJetzt() : !!frei;
+    const alt = vfMpUmg;
+    vfMpUmg = null;
+    try {
+      let bo = 'rore';
+      try {
+        const v = localStorage.getItem(VF_BODEN_STORE);
+        bo = f ? (v === 'rasen' ? 'rasen' : 'rore') : (VF_BOEDEN.some((b) => b.id === v) ? v : 'rore');
+      } catch (e) { bo = 'rore'; }
+      return {
+        bo,
+        ba: vfBahnArt(f),
+        tz: vfTageszeit().id,
+        hm: vfHimmelArt(),
+        zm: vfZimmerAn() ? 1 : 0,
+        bm: vfBaumStil(),
+        ma: typeof vfMauernArt === 'function' ? vfMauernArt() : 'aus',
+        rf: vfRandFlach() ? 1 : 0,
+        sn: vfSchneeAn() ? 1 : 0
+      };
+    } finally { vfMpUmg = alt; }
+  }
   const VF_RANDFLACH_STORE = 'omegasim-vf-randflach';
   function vfRandFlach() {
+    if (vfMpUmg && typeof vfMpUmg.rf === 'boolean') return vfMpUmg.rf;
     try {
       const v = localStorage.getItem(VF_RANDFLACH_STORE);
       return v !== 'erhaben';
@@ -487,7 +531,10 @@
   // kein Regenrauschen, nasser Glanz nur wie bei leichtem Regen, nichts bleibt liegen. Ab Werk aus.
   const VF_SCHNEE_STORE = 'omegasim-vf-schnee';
   const VF_SCHNEE_GLANZ_MAX = 0.3;
-  function vfSchneeAn() { try { return localStorage.getItem(VF_SCHNEE_STORE) === 'an'; } catch (e) { return false; } }
+  function vfSchneeAn() {
+    if (vfMpUmg && typeof vfMpUmg.sn === 'boolean') return vfMpUmg.sn;
+    try { return localStorage.getItem(VF_SCHNEE_STORE) === 'an'; } catch (e) { return false; }
+  }
   function vfSchneeSetzen(an) { try { localStorage.setItem(VF_SCHNEE_STORE, an ? 'an' : 'aus'); } catch (e) { /* privat */ } }
   // Schnee faellt nur in der virtuellen Fahrt und nur, solange es "regnet" (weather === 'rain').
   function vfSchneeAktiv() { return !!(typeof VF !== 'undefined' && VF.aktiv && vfSchneeAn() && typeof weather !== 'undefined' && weather === 'rain'); }
@@ -498,8 +545,10 @@
     // Freie Strecken (nur virtuell) liegen immer auf Rasen.
     // v1.7.32: dort auch RoRe (die Toernerschleife ist eine Rollrennstrecke).
     if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) {
+      if (vfMpUmg && vfMpUmg.bo) return vfMpUmg.bo === 'rasen' ? 'rasen' : 'rore';
       try { return localStorage.getItem(VF_BODEN_STORE) === 'rasen' ? 'rasen' : 'rore'; } catch (e) { return 'rore'; }
     }
+    if (vfMpUmg && vfMpUmg.bo) return vfMpUmg.bo;
     // v1.5: Rasen ist der Standard (ohne gespeicherte Wahl).
     // v1.7.34 BESTELLT: "replace the original gras with the new one" und "allow me to choose between the original and the new
     // grass": ohne Wahl der neue Rasen (RoRe), der alte bleibt als "Rasen (klassisch)".
@@ -508,11 +557,17 @@
   function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); } catch (e) { /* privat */ } }
   // v1.7.84 BESTELLT: "add an option to hide trees in a fitting menu". Optionen > Darstellung > Bahn und Umgebung, ab Werk an.
   const VF_BAEUME_STORE = 'omegasim-vf-baeume';
-  function vfBaeumeAn() { try { return localStorage.getItem(VF_BAEUME_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfBaeumeAn() {
+    if (vfMpUmg && vfMpUmg.bm) return vfMpUmg.bm !== 'aus';
+    try { return localStorage.getItem(VF_BAEUME_STORE) !== 'aus'; } catch (e) { return true; }
+  }
   // Waehrend der Fahrt sofort: aus = Puffer weg (Grasbueschel bleiben), an = Baeume nachbauen (nur auf Rasen).
   // v1.7.88: drei Stufen: 'an' (Modellbaeume, wie bisher), 'lowpoly' (Baeume von 00amza), 'aus'.
   // v1.7.90: vierte Stufe 'laub' (Laubbaeume "Tree Animate" von RandyGF, CC BY 4.0).
-  function vfBaumStil() { try { const v = localStorage.getItem(VF_BAEUME_STORE); return v === 'aus' ? 'aus' : v === 'lowpoly' ? 'lowpoly' : v === 'laub' ? 'laub' : 'modell'; } catch (e) { return 'modell'; } }
+  function vfBaumStil() {
+    if (vfMpUmg && vfMpUmg.bm) return vfMpUmg.bm;
+    try { const v = localStorage.getItem(VF_BAEUME_STORE); return v === 'aus' ? 'aus' : v === 'lowpoly' ? 'lowpoly' : v === 'laub' ? 'laub' : 'modell'; } catch (e) { return 'modell'; }
+  }
   // Stile, deren Baeume aus Modelldateien kommen (gezeichnet von vfKbaumMalen).
   function vfBaumDatei(stil) { return stil === 'lowpoly' || stil === 'laub'; }
   // Waehrend der Fahrt sofort (und beim Start): Baeume der Szene nach dem Stil neu; die Grasbueschel bleiben.
@@ -588,6 +643,7 @@
   const VF_BAHN_FREI_STORE = 'omegasim-vf-bahn-frei';
   function vfBahnFreiJetzt() { return (typeof VF !== 'undefined' && VF.frei !== undefined) ? !!VF.frei : !!vfFreiWahl(); }
   function vfBahnArt(frei) {
+    if (vfMpUmg && vfMpUmg.ba) return vfMpUmg.ba;
     if (frei === undefined) frei = vfBahnFreiJetzt();
     const std = frei ? 'asphalt' : 'kunststoff';
     try { const v = localStorage.getItem(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE); return VF_BAHNEN.some((b) => b.id === v) ? v : std; } catch (e) { return std; }
@@ -1159,7 +1215,10 @@
   const VF_HIMMEL_FERN = 4000, VF_HIMMEL_RING_R = 3400;
   // v1.8.105: Ring tiefer (Welt-Einheiten) und schwaecherer Dunst am Fuss (Anstieg 0,7 -> VF_HIMMEL_RING_FUSS), siehe vfHimmelBaeumeMalen
   const VF_HIMMEL_RING_SENK = 50, VF_HIMMEL_RING_FUSS = 0.25;
-  function vfZimmerAn() { try { return localStorage.getItem(VF_ZIMMER_STORE) === 'an'; } catch (e) { return false; } }
+  function vfZimmerAn() {
+    if (vfMpUmg && typeof vfMpUmg.zm === 'boolean') return vfMpUmg.zm;
+    try { return localStorage.getItem(VF_ZIMMER_STORE) === 'an'; } catch (e) { return false; }
+  }
   // true: Himmel statt Zimmerwaenden (echte Strecken mit himmel, sonst die je Fahrt gesetzte Wahl VF.himmelRaum).
   function vfHimmelStatt() {
     try { return !!(VF && ((VF.frei && VF.frei.himmel) || VF.himmelRaum)); } catch (e) { return false; }
@@ -3214,9 +3273,11 @@
   // und Rotor ersetzt. Die Daten sind schon in App-Koordinaten und -Einheiten (siehe hub.json): je Ecke
   // x y z r g b (Float32), Body und Rotor getrennt, damit der Rotor weiter um die Hochachse dreht.
   let vfHubModell = null;
+  let vfHubErsatz = null;
   function vfHubModellLaden(gl) {
     if (vfHubModell && vfHubModell.gl === gl) return;   // schon fuer diesen Grafikkontext
-    vfHubModell = { gl };
+    const e = { gl, bereit: false, rumpf: null, heck: null, rotor: null };
+    vfHubModell = e;
     fetch('img/vf/hub.bin').then((r) => { if (!r.ok) throw new Error('hub.bin ' + r.status); return r.arrayBuffer(); })
       .then((bin) => {
         if (bin.byteLength < 8) throw new Error('hub.bin zu kurz');
@@ -3225,7 +3286,7 @@
         if (bin.byteLength < 8 + (bodyEcken + rotorEcken) * 24) throw new Error('hub.bin unvollstaendig');
         const bodyF = new Float32Array(bin, 8, bodyEcken * 6);
         const rotorF = new Float32Array(bin, 8 + bodyEcken * 24, rotorEcken * 6);
-        if (!VF.aktiv || VF.gl !== gl) return;
+        if (!VF.aktiv || VF.gl !== gl || vfHubModell !== e) return;
         // v1.6.58 GEMELDET: "Beim RC Heli dreht sich der Heckrotor nicht." Er steckt im Rumpf (hub.bin hat nur Rumpf und
         // Hauptrotor). Seine Blaetter liegen seitlich am Heckende (Dreiecksmitte x > 0,17, z < -3,25, Modelleinheiten):
         // die kommen in einen eigenen Puffer und drehen um die Querachse durch die Nabe (VF_HUB_HECK_NABE).
@@ -3235,13 +3296,69 @@
           const ziel = cx > 0.17 && cz < -3.25 ? heck : rumpf;
           for (let k = 0; k < 18; k++) ziel.push(bodyF[i + k]);
         }
-        VF.auto = vfPuffer(gl, heck.length ? rumpf : bodyF);
-        VF.hubHeck = heck.length ? vfPuffer(gl, heck) : null;
-        VF.hubRotor = vfPuffer(gl, rotorF);
+        e.rumpf = vfPuffer(gl, heck.length ? rumpf : bodyF);
+        e.heck = heck.length ? vfPuffer(gl, heck) : null;
+        e.rotor = vfPuffer(gl, rotorF);
         // v1.7.95: die Ecken bleiben fuer das Wrack (vfHubWrackBauen) im Speicher.
-        VF.auto.daten = heck.length ? rumpf : bodyF; if (VF.hubHeck) VF.hubHeck.daten = heck; VF.hubRotor.daten = rotorF;
-        VF.hubTrex = true;
+        e.rumpf.daten = heck.length ? rumpf : bodyF; if (e.heck) e.heck.daten = heck; e.rotor.daten = rotorF;
+        e.bereit = true;
+        if (VF.hubschrauber && !VF.flieger) {
+          VF.auto = e.rumpf; VF.hubHeck = e.heck; VF.hubRotor = e.rotor; VF.hubTrex = true;
+        }
       }).catch(() => { /* Kasten bleibt */ });
+  }
+  // v1.8.265: TREX-700-Puffer (oder farbiger Kasten bis geladen) fuer entfernte Hubschrauber im Mehrspieler.
+  function vfHubGeistPuffer(gl, lackHex) {
+    vfHubModellLaden(gl);
+    if (vfHubModell && vfHubModell.gl === gl && vfHubModell.bereit && vfHubModell.rumpf) return vfHubModell;
+    const key = String(lackHex || '');
+    if (!vfHubErsatz || vfHubErsatz.gl !== gl || vfHubErsatz.key !== key) {
+      const f = key ? vfHex(key) : [0.92, 0.25, 0.20];
+      vfHubErsatz = { gl, key, rumpf: vfHubschrauberBauen(gl, f), heck: null, rotor: vfHubRotorBauen(gl) };
+    }
+    return vfHubErsatz;
+  }
+  function vfHubGeistMalen(gl, pv, blick, x, y, h, z, roll, pitch, rotor, heckRotor, lackHex) {
+    if (!VF.prog || !VF.loc) return;
+    const M = vfHubGeistPuffer(gl, lackHex);
+    if (!M || !M.rumpf) return;
+    const L = VF.loc;
+    gl.useProgram(VF.prog);
+    for (let i = 0; i < 16; i++) L.pv[i] = pv[i];
+    gl.uniformMatrix4fv(L.m, false, L.pv);
+    vfTzSetzen(gl, L);
+    gl.uniform1f(L.alf, 1.0);
+    const zeichne = (pu, welt) => {
+      for (let i = 0; i < 16; i++) L.w16[i] = welt[i];
+      gl.uniformMatrix4fv(L.w, false, L.w16);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+    };
+    const welt = vfHubLage(x, y, h, Math.max(0, z || 0), roll || 0, pitch || 0);
+    zeichne(M.rumpf, welt);
+    if (M.rotor) zeichne(M.rotor, vfMal(welt, vfRy(rotor || 0)));
+    if (M.heck) zeichne(M.heck, vfKette(welt, vfT(0, VF_HUB_HECK_NABE[0], VF_HUB_HECK_NABE[1]), vfRx(heckRotor || 0),
+      vfT(0, -VF_HUB_HECK_NABE[0], -VF_HUB_HECK_NABE[1])));
+    gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+  }
+  function vfHubGeistSchatten(gl, SP, x, y, h, z, roll, pitch, rotor, schM) {
+    if (!SP || !schM) return;
+    const M = vfHubGeistPuffer(gl, '');
+    if (!M || !M.rumpf) return;
+    const welt = vfHubLage(x, y, h, Math.max(0, z || 0), roll || 0, pitch || 0);
+    const sch = (pu, w) => {
+      vfMalIn(SP.f16, schM, w);
+      gl.uniformMatrix4fv(SP.m, false, SP.f16);
+      gl.enableVertexAttribArray(SP.ap);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, pu.n);
+    };
+    sch(M.rumpf, welt);
+    if (M.rotor) sch(M.rotor, vfMal(welt, vfRy(rotor || 0)));
   }
   // Weltmatrix des Hubschraubers: x/y in der Bahnebene, z = Hoehe (Welt +y), dazu Gier (h),
   // Nicken (um die Querachse) und Rollen (um die Laengsachse) - wie das Auto, nur mit Hoehe.
@@ -3909,7 +4026,13 @@
   // v1.6.23: die Liste der virtuellen Autos (Garage und Autos-Kachel auf FAHREN im Modus Virtuell).
   // v1.6.27 BESTELLT: "Der Helikopter sollte nur im freien Training waehlbar sein." Ausserhalb des Trainings steht er
   // nicht in der Liste, und eine gespeicherte Wahl faehrt dort als Vulture (vfAutoWahl) - gespeichert bleibt sie.
-  function vfHeliErlaubt() { const rm = typeof $ === 'function' ? $('race-mode') : null; return !!(rm && rm.value === 'practice'); }
+  function vfHeliErlaubt() {
+    const rm = typeof $ === 'function' ? $('race-mode') : null;
+    if (rm && rm.value === 'practice') return true;
+    // v1.8.265: Im Trainings-Raum des Internet-Mehrspielers duerfen Gaeste Heli/Flugzeug schon in der Lobby waehlen.
+    if (typeof im !== 'undefined' && im.an && im.raum && im.raum.plan && im.raum.plan.modus === 'practice') return true;
+    return false;
+  }
   function vfAutoListe() {
     // v1.8.78 BESTELLT: "autos neu sortieren: flugzeug heli am ende; gt3 am anfang, dann f1, dann gen54 danach, dann die speeddreams".
     // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
@@ -4374,7 +4497,10 @@
   // Durchgang. Klar = das bisherige Bild.
   const VF_HIMMEL_STORE = 'omegasim-vf-himmel';
   const VF_HIMMEL = [{ id: 'klar', name: 'Klar' }, { id: 'bewoelkt', name: 'Bewölkt' }];
-  function vfHimmelArt() { try { return localStorage.getItem(VF_HIMMEL_STORE) === 'bewoelkt' ? 'bewoelkt' : 'klar'; } catch (e) { return 'klar'; } }
+  function vfHimmelArt() {
+    if (vfMpUmg && vfMpUmg.hm) return vfMpUmg.hm;
+    try { return localStorage.getItem(VF_HIMMEL_STORE) === 'bewoelkt' ? 'bewoelkt' : 'klar'; } catch (e) { return 'klar'; }
+  }
   function vfHimmelSetzen(id) { try { localStorage.setItem(VF_HIMMEL_STORE, id); } catch (e) { /* egal */ } }
   // Tageszeit mit Bewoelkung verrechnet (eigene Kopie, id bleibt die der Tageszeit).
   function vfTzMitHimmel(z, art) {
@@ -4405,6 +4531,7 @@
     if (H.nacht) gl.uniform1f(H.nacht, z.nacht || 0);
   }
   function vfTageszeit() {
+    if (vfMpUmg && vfMpUmg.tz) return VF_TAGESZEITEN.find((x) => x.id === vfMpUmg.tz) || VF_TAGESZEITEN[0];
     let v = 'mittag';
     try { v = localStorage.getItem(VF_TZ_STORE) || 'mittag'; } catch (e) { v = 'mittag'; }
     return VF_TAGESZEITEN.find((x) => x.id === v) || VF_TAGESZEITEN[0];
@@ -7904,6 +8031,14 @@
     VF.idx = o.idx;
     if (VF.splits && VF.splits[VF.idx] === undefined) VF.splits[VF.idx] = rennZeitJetzt() - VF.rundeAb;
     VF.abseits = false;   // fliegt, "neben der Bahn" gibt es nicht
+    // v1.8.265: Weltgeschwindigkeit und Sendetakt fuer Mehrspieler (Hubschrauber & Flugzeug wie Autos im 20-Hz-Takt).
+    if (VF.flieger && VF.flug && Array.isArray(VF.flug.v)) {
+      VF.vxW = VF.flug.v[0] || 0; VF.vyW = VF.flug.v[2] || 0; VF.vWAt = Date.now();
+    } else if (VF.flug) {
+      VF.vxW = VF.flug.vx || 0; VF.vyW = VF.flug.vy || 0; VF.vWAt = Date.now();
+    }
+    VF.ortAt = Date.now();
+    if (typeof imP2pNachPhysik === 'function') imP2pNachPhysik();
     // VF.zielVor wird hier NICHT gesetzt: vfPaket (Takt) vergleicht es mit VF.idx, um die Start/Ziel-Linie zu zaehlen.
     vfMalen();
     vfHud();
@@ -11361,11 +11496,13 @@
       showHudToast(t('Grafik verloren: virtuelle Fahrt beendet'));
       virtuellBeenden();
     });
+    // v1.8.265: Streckenumgebung des Hosts fuer die Dauer dieser Fahrt uebernehmen (auch fuer Hubschrauber & Flugzeug).
+    vfMpUmgSetzen(opts.umg || (typeof mp !== 'undefined' && mp.an && mp.umg ? mp.umg : null));
     // v1.8.95: ohne Zimmerwaende (Vorgabe) unter dem gemalten Himmel; nicht in AR und nicht bei den echten Strecken (die haben es).
     VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn();
     try {
       VF.prog = vfProgramm(gl);
-    } catch (e) { schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
+    } catch (e) { vfMpUmgSetzen(null); schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
     VF.loc = null; VF.lenkIst = 0; VF.kam = null; VF.himmelProg = null; VF.himmel = null;
     // Die Seite unter der 3D-Schicht ruht (kein Neuzeichnen); Startaufstellung, Ampel und Meldungen
     // kommen per CSS darueber (body.vf-an).
@@ -11413,7 +11550,7 @@
     vfHoeheVorbereiten();   // Bruecke (freie Strecke): Hoehe je Abschnitt, sonst VF.hoehe = null
     // v1.3.39: Flaechen mit Texturen (die Pixel entstehen nur beim ersten Mal) und der feste Platz der
     // Kamera "Fahrer am Rand".
-    try { VF.flaeche = vfFlaechenBauen(gl, ptsVoll, ptsVoll === VF.pts ? VF.nrm : trackNormals(ptsVoll), tiles, VF.grafik); } catch (e) { schicht.remove(); document.body.classList.remove('vf-an'); showHudToast('WebGL: ' + e.message); return false; }
+    try { VF.flaeche = vfFlaechenBauen(gl, ptsVoll, ptsVoll === VF.pts ? VF.nrm : trackNormals(ptsVoll), tiles, VF.grafik); } catch (e) { vfMpUmgSetzen(null); schicht.remove(); document.body.classList.remove('vf-an'); showHudToast('WebGL: ' + e.message); return false; }
     // v1.5: Baeume in der Ferne, nur auf Rasen (ein Puffer, 6 Zahlen je Ecke wie die Farbmodelle).
     // v1.5.84: Boxenbucht je Punkt (Abseits, Randstein) und die Parkstriche.
     VF.boxBucht = vfBoxBucht(VF.pts, tiles); VF.boxStriche = null;
@@ -11544,18 +11681,26 @@
     VF.z = 0; VF.roll = 0; VF.pitch = 0; VF.rotor = 0; VF.flug = null; VF.hubTasten = {};   // Flugzustand
     VF.hubLuft = false; VF.hubLast = 0; VF.hubSpeed = 0;   // Copter: Bodenflag + Werte fuer den Rotor-Ton
     // Quality-Autoshader, sonst (oder wenn er nicht kompiliert) der von Performance; ohne beide bleibt der Kasten.
-    // Der Hubschrauber hat kein Auto-Modell, braucht also keinen Textur-Shader.
+    // v1.8.265: Im Mehrspieler brauchen auch Hubschrauber und Flugzeug VF.tprog + VF.radModell fuer die anderen Mitspieler.
+    const mpAktiv = !!((typeof im !== 'undefined' && im.an) || (typeof mp !== 'undefined' && mp.an) || opts.extern === 'rennen');
     VF.tprog = null;
     if (VF.flieger) {
       // v1.7.132: das Flugzeug hat ein Modell (Auto-Shader), aber keine Raeder und keine Fahrdaten.
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
+        if (mpAktiv) vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
         vfModellDaten(vfModellPfad(VF_FLUGZEUG)).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
           VF.modell = vfModellBauen(gl, daten, vfModellPfad(VF_FLUGZEUG));
           if (VF.flug && VF.flug.boden && VF.flug.F) VF.z = vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, VF.flug.F[1]))));
         }).catch(() => { if (VF.gl === gl) VF.modellFehl = true; });
+      }
+    } else if (VF.hubschrauber && mpAktiv) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
       }
     } else if (!VF.hubschrauber) {
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; VF.qualFehler = String(e && e.message || e).slice(0, 300); log('Virtuell: Quality-Autoshader kompiliert nicht, Performance statt dessen: ' + VF.qualFehler, 'warn'); } }
@@ -12667,10 +12812,12 @@
     return true;
   }
   function virtuellBeenden() {
+    vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.aktiv) vfZeitenAbschluss();
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
+    VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
     VF.mpGitter = null;   // v1.8.155
