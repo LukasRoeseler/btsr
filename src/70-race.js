@@ -8000,7 +8000,8 @@
       // v1.8.105: NPCs haben Tank und Reifen (90a-npc-verbrauch.js) - ihre Stopps zaehlen, und klein unter dem Namen
       // stehen Tank und Reifenrest in Prozent (nur solange ihr Verbrauch gilt).
       const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
-      const npcVr = npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '';
+      const eoZus = z.online && typeof eoOvZusatzText === 'function' ? eoOvZusatzText(z) : '';
+      const npcVr = eoZus || (npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '');
       const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.

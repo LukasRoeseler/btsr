@@ -3803,9 +3803,10 @@
         'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + w.toFixed(1) + ')' + autoFormSkala(a.modell, gross));
       // Neu zeichnen nur bei anderem Modell oder anderer Farbe: zehnmal je Sekunde den
       // Inhalt zu ersetzen waere genau die Verwerfung, die diese Funktion vermeiden soll.
-      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? '|eo' : '');
+      const form = (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? (a.abseits ? '|eo|ab' : '|eo') : '');
       if (c.getAttribute('data-form') !== form) {
-        const ring = a.fern ? '<circle cx="0" cy="0" r="8.5" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="2.5 1.8"/>' : '';
+        const rFarbe = a.abseits ? '#ffb02e' : '#38bdf8';
+        const ring = a.fern ? '<circle cx="0" cy="0" r="8.5" fill="none" stroke="' + rFarbe + '" stroke-width="1.6" stroke-dasharray="2.5 1.8"/>' : '';
         c.innerHTML = ring + autoFormInnen(a.modell, a.farbe || '#ff5c5c');
         c.setAttribute('data-form', form);
       }
@@ -3975,7 +3976,6 @@
     // mit - genau die Falle, die in diesem Projekt schon OMEGA_TEST verschwinden liess.
     try {
       if (typeof garage === 'undefined') return out;
-      const gebunden = new Set();
       garage.forEach(c => {
         const g = c.ghost;
         const ort = (typeof ghostOrt === 'function') ? ghostOrt(c) : null;
@@ -3984,14 +3984,24 @@
           // v1.8.166: echte Rolle beibehalten (spielerOrt legt g.nurOrt auf playerCar an; vorher stand
           // hier fest 'ghost', weshalb imEchtOrt/mgPunktMitProbe das eigene Auto oft uebersahen).
           const rolle = c.role === 'player' ? 'player' : (c.role === 'online' ? 'online' : 'ghost');
-          const eoG = c.role === 'online' && typeof eoBindung === 'function' ? eoBindung(c) : null;
-          if (eoG) gebunden.add(eoG.key);
+          if (c.role === 'online') {
+            // v1.8.249: Der echte Online-Partner erscheint IMMER ueber eoKartenMarken() mit seiner wahren
+            // Online-Position (|eo). Ist zusaetzlich ein physischer Lokaler Zwilling aktiv und gebunden,
+            // wird er als eigener Zwillingspunkt (Z:<Name>, zwilling: true) daneben eingezeichnet, damit
+            // man sowohl die wahre Gegnerposition als auch den lokalen Zwilling samt Diskrepanz sieht.
+            const zwAn = typeof eoZwillingAktiv === 'function' ? eoZwillingAktiv() : true;
+            const eoG = zwAn && typeof eoBindung === 'function' ? eoBindung(c) : null;
+            if (!eoG) return;
+            const kz = typeof eoKartenKuerzel === 'function' ? ('Z' + eoKartenKuerzel(eoG).slice(0, 2)) : garageLabel(c).slice(0, 3);
+            out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
+                       kuerzel: kz, quer: querSollAlsLage(g.querSoll), rolle: 'online',
+                       fern: false, zwilling: true, quelle: eoG.quelle, onlineId: eoG.key });
+            return;
+          }
           out.push({ index: kachel, phase: ort - kachel, farbe: carColor(c).hex, modell: carModellWert(c.modellId),
-                     kuerzel: eoG && typeof eoKartenKuerzel === 'function' ? eoKartenKuerzel(eoG) : garageLabel(c).slice(0, 3),
+                     kuerzel: garageLabel(c).slice(0, 3),
                      quer: querSollAlsLage(g.querSoll), rolle,
-                     fern: !!(c.role === 'online' && eoG),
-                     quelle: eoG ? eoG.quelle : '',
-                     onlineId: eoG ? eoG.key : '' });
+                     fern: false, quelle: '', onlineId: '' });
         } else if (c.role === 'player' && typeof dashMinimapIndex === 'number') {
           out.push({ index: dashMinimapIndex,
                      phase: (typeof dashTilePhase === 'function') ? dashTilePhase() : 0.5,
@@ -3999,10 +4009,10 @@
                      kuerzel: garageLabel(c).slice(0, 3), quer: 0, rolle: 'player' });
         }
       });
-      // v1.8.166: aktive Online-Gegner auf derselben Strecke (Modus 'r'), die kein physisches Auto mit
-      // eigenem gemessenem Ort belegen (97e-echt-online.js).
+      // v1.8.166/v1.8.249: alle aktiven echten Online-Gegner auf derselben Strecke (Modus 'r') IMMER mit ihrer
+      // wahren gemeldeten Position auf der Streckenkarte zeigen (auch wenn ein lokaler Zwilling mitfaehrt).
       if (typeof eoKartenMarken === 'function') {
-        const fremde = eoKartenMarken(gebunden);
+        const fremde = eoKartenMarken();
         for (let i = 0; i < fremde.length; i++) out.push(fremde[i]);
       }
       // v1.0.21: der Soll-Punkt des Challengers (seine Spur), neben dem echten Auto.

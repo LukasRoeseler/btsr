@@ -2521,7 +2521,7 @@
     // second press resets each ghost to the start of its behaviour rather than stacking a
     // second engine on the same car.
     let n = 0;
-    for (const c of garage) if (c.role === 'ghost' || (c.role === 'online' && (typeof eoOptionAn !== 'function' || eoOptionAn()))) {
+    for (const c of garage) if (c.role === 'ghost' || (c.role === 'online' && (typeof eoZwillingAktiv === 'function' ? eoZwillingAktiv() : (typeof eoOptionAn !== 'function' || eoOptionAn())))) {
       startGhost(c);
       // Ohne das faehrt der Ghost nicht: ghostTick laesst ihn nur los, wenn ein Rennen
       // scharf ist. Freies Fahren ist genau der Fall, in dem keines laeuft.
@@ -5549,6 +5549,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return seit < SC_AUSPARK_LINKS_MS ? -1 : 1;
   }
   function pitRandByte(car) {
+    if (car && car.role === 'online' && typeof eoRandByte === 'function') {
+      const eb = eoRandByte(car);
+      if (eb !== null) return eb;
+    }
     const p = car && car.ghost && car.ghost.pit;
     const lr = pitRandImpuls(p, rennZeitJetzt());
     // v1.8.13: der Impuls kommt beim Losfahren (Phase 'raus'), danach blendet die Querlage wie bisher aus.
@@ -5556,8 +5560,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!pitRandSofort(car)) return null;
     return pitQuer(car);
   }
-  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit.
+  // Querlage ohne Traegheit: Querlagen-Tankort vom Rand-Ziehen bis zum Ende der Standzeit (sowie Online-Zwilling beim Randhalt).
   function pitRandSofort(car) {
+    if (car && car.role === 'online' && typeof eoRandSofort === 'function' && eoRandSofort(car)) return true;
     const p = car && car.ghost && car.ghost.pit;
     return !!(p && p.ort === 'rand' && (p.phase === 'rand' || p.phase === 'halt' || p.phase === 'stand'));
   }
@@ -12078,8 +12083,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // v1.0.37: Anfahrt zum Startplatz mittig (Querlage 0), siehe aufstellenPruefen.
         // v1.0.37: Anfahrt zum Startplatz mittig (Querlage 0); seit v1.1.19 bis zum Platz, dann der Impuls (aufstellenPruefen).
         const pqAuf = (g.aufstellZiel !== undefined && g.aufstellZiel !== null) ? 0 : null;
+        const pqEo = (car.role === 'online' && typeof eoRandQuer === 'function') ? eoRandQuer(car) : null;
         const pqRw = rwQuer(car, now);                                  // Rueckweg mit Lenkung: zur Innenseite
-        const pq = pqRw !== null ? pqRw : pqBox !== null ? pqBox : pqSc !== null ? pqSc : pqAuf !== null ? pqAuf : ghostPaarQuer(car);
+        const pq = pqEo !== null ? pqEo : pqRw !== null ? pqRw : pqBox !== null ? pqBox : pqSc !== null ? pqSc : pqAuf !== null ? pqAuf : ghostPaarQuer(car);
         // ====================================================================================
         // BEIM UEBERHOLEN GILT EIN 2-STUFEN-MODELL
         // ====================================================================================
@@ -12278,9 +12284,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                          : (spice.attack || 0) !== 0 ? Math.sign(spice.attack)
                          : (weiche2 !== 0 ? Math.sign(weiche2) : 0);
         // Auch hier hat der Boxenstopp Vorrang - siehe die Rail-Verzweigung darueber.
+        const pqEo2 = (car.role === 'online' && typeof eoRandQuer === 'function') ? eoRandQuer(car) : null;
         const pqBox2 = pitQuer(car);
         const pqSc2 = pqBox2 === null ? scVorbeiQuer(car) : null;
-        const pq2 = pqBox2 !== null ? pqBox2 : pqSc2 !== null ? pqSc2
+        const pq2 = pqEo2 !== null ? pqEo2 : pqBox2 !== null ? pqBox2 : pqSc2 !== null ? pqSc2
           : (g.aufstellZiel !== undefined && g.aufstellZiel !== null) ? 0 : ghostPaarQuer(car);
         if (pq2 !== null) {
           // Im Boxenstopp ERSETZT der Randversatz alles - auch den Lenkwinkel, mit dem
@@ -13165,7 +13172,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     finishSeitenZaehlerZuruecksetzen();
     garage.forEach(c => {
       if (c.role === 'ghost') startGhost(c);
-      else if (c.role === 'online' && (typeof eoOptionAn !== 'function' || eoOptionAn())) startGhost(c);
+      else if (c.role === 'online' && (typeof eoZwillingAktiv === 'function' ? eoZwillingAktiv() : (typeof eoOptionAn !== 'function' || eoOptionAn()))) startGhost(c);
     });
     const n = garage.filter(c => c.role === 'ghost').length;
     // Die haeufigste Ursache fuer "ich starte das Rennen und es passiert nichts": ohne
