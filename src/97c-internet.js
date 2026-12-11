@@ -88,11 +88,11 @@
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
                   clockProben: [], clockOff: 0, clockReady: false, clockRtt: null, lastPosSendAt: 0, lastVfOrtAt: 0,
-                  lastEchtSendAt: 0, lastEchtV: null,
+                  lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false,
                   hudBadgeAt: 0, hudBadgeTxt: '', hudBadgeKl: '', raceBadgeTxt: '', raceBadgeKl: '' };
   const imCf = { aktiv: false, url: '', ws: null, state: 'off', wsCtor: null, clockProben: [], clockOff: 0, clockReady: false,
                  rtt: null, posTimer: null, pingTimer: null, standTimer: null, burstTimers: [], reconnTimer: null, reconnTry: 0,
-                 lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastStandKey: '', lastInfoKey: '',
+                 lastPosSendAt: 0, lastVfOrtAt: 0, lastEchtSendAt: 0, lastEchtV: null, lastEchtAbseits: false, lastStandKey: '', lastInfoKey: '',
                  geschlossen: false, fallbackToastAt: 0,
                  hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
                  wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null, standby: null };
@@ -228,7 +228,7 @@
   //      + 32 * (Lenkung + 32)        Lenkwinkel in 31steln von IM_LENK_MAX (-31..31)
   //      + 2048 * (Rest + 50)         feiner Ort: v - gerundetes v in 1e-5 Runden (-50..50)
   //      + 262144 * Tempo             Runden je s mal 1e5 (0..131071, also Runden ab 0,77 s)
-  //      + 34359738368 * Richtung     v1.8.245: Gierwinkel zur Bahntangente dh (-180..+180 Grad -> 1..255; 0 = ohne Angabe)
+  //      + 34359738368 * Richtung     v1.8.245/v1.8.249: Gierwinkel dh (-180..+180 Grad -> 1..254; 0 = ohne; 255 = echtes Auto neben der Bahn)
   // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bis ~8,8e12
   // (k * 1000 < Number.MAX_SAFE_INTEGER) bleiben ohne Rundungsverlust heil, es braucht KEIN neues Skript.
   function imSampleEncode(s) {
@@ -237,19 +237,19 @@
     const lenk = Number.isFinite(s.lenk) ? Math.max(-31, Math.min(31, Math.round(s.lenk / IM_LENK_MAX * 31))) : 0;
     const rest = Math.max(-50, Math.min(50, Math.round((v - v3) * 1e5)));
     const tempo = Math.max(0, Math.min(131071, Math.round(Math.abs(Number(s.rate) || 0) * 1e5)));
-    const dhCode = Number.isFinite(s.dh)
-      ? Math.max(1, Math.min(255, Math.round(((((s.dh % 360) + 540) % 360 - 180) + 180) / 360 * 254) + 1))
-      : 0;
+    const dhCode = (s && s.abseits) ? 255 : (Number.isFinite(s && s.dh)
+      ? Math.max(1, Math.min(254, Math.round(((((s.dh % 360) + 540) % 360 - 180) + 180) / 360 * 253) + 1))
+      : 0);
     return [Math.round(Number(s.t) || 0), v3, Math.round((Number(s.q) || 0) * 100) / 100,
       fl + 32 * (lenk + 32) + 2048 * (rest + 50) + 262144 * tempo + 34359738368 * dhCode];
   }
-  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ), dh, hatDh }. Ohne k (alte Fassung)
+  // Gegenstueck: { t, v, q, mehr, br, li, fl, lenk (rad), rate (Runden je s, rueckwaerts negativ), dh, hatDh, abseits }. Ohne k (alte Fassung)
   // ist mehr false, Licht an, keine Bremse, Lenkung 0 und rate null (dann aus den Proben). Kaputt: null.
   function imSampleDecode(a) {
     if (!Array.isArray(a)) return null;
     const t = Number(a[0]), v = Number(a[1]), q = Number(a[2]);
     if (!Number.isFinite(t) || !Number.isFinite(v)) return null;
-    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null, dh: 0, hatDh: false };
+    const s = { t, v, q: Number.isFinite(q) ? q : 0, mehr: false, br: false, li: true, fl: false, lenk: 0, rate: null, dh: 0, hatDh: false, abseits: false };
     const k = Number(a[3]);
     if (!Number.isFinite(k) || k < 16 || k > 9e12 || Math.floor(k) !== k || !((k % 32) & 16)) return s;
     const fl = k % 32;
@@ -259,9 +259,11 @@
     s.v = v + (Math.floor(k / 2048) % 128 - 50) / 1e5;
     s.rate = (Math.floor(k / 262144) % 131072) / 1e5 * ((fl & 8) ? -1 : 1);
     const dhCode = Math.floor(k / 34359738368) % 256;
-    if (dhCode > 0) {
+    if (dhCode === 255) {
+      s.abseits = true;
+    } else if (dhCode > 0) {
       s.hatDh = true;
-      s.dh = (dhCode - 1) / 254 * 360 - 180;
+      s.dh = (dhCode - 1) / 253 * 360 - 180;
     }
     return s;
   }
@@ -283,7 +285,10 @@
       g.br = neu.br; g.li = neu.li; g.fl = neu.fl; g.lenkZiel = neu.lenk;
       g.hatDh = !!neu.hatDh;
       g.dhZiel = neu.hatDh ? neu.dh : 0;
+      g.abseits = !!neu.abseits;
       if (flNeu) g.flBis = performance.now() + (typeof FLASH_MS !== 'undefined' ? FLASH_MS : 920);
+    } else {
+      g.abseits = false;
     }
     if (Number.isFinite(jetzt)) imGeistLag(g, jetzt - g.proben[g.proben.length - 1].t);
     return true;
@@ -356,6 +361,7 @@
     const P = periode > 0 ? periode : 1;
     const s = { t: tz, v: o.v, q: o.q || 0, rate: 0, lenk: 0, br: false, li: false, fl: false };
     if (virt && Number.isFinite(o.dh)) s.dh = o.dh;
+    if (!virt && o && o.abseits) s.abseits = true;
     const direktRate = virt ? imVfTempoRate(o) : null;
     if (direktRate !== null && Number.isFinite(direktRate)) {
       s.rate = direktRate;
@@ -389,7 +395,7 @@
   // Teil + Anteil im Teil, Periode = Teilezahl), q die Querlage (virtuell, Einheiten). v wird beim Eintreffen entwickelt
   // (stetig ueber den Rundenwechsel), damit das Zwischenrechnen nie ueber die Ziellinie zurueckspringt.
   // v1.8.155: verzug ist 0 (die Anzeige wird auf JETZT hochgerechnet), horizont = wie weit hochgerechnet werden darf.
-  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, hatTempo: false, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, dh: 0, dhZiel: 0, hatDh: false, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
+  function imGeistNeu(pid) { return { pid, proben: [], periode: 1, verzug: 0, verzugZiel: 1500, horizont: IM_EXTRA_MAX_MS, lags: [], anz: null, hatTempo: false, auto: 'v5r', lack: '', livree: '', echt: false, kollision: false, npc: false, mehr: false, br: false, li: true, fl: false, flBis: 0, lenk: 0, lenkZiel: 0, dh: 0, dhZiel: 0, hatDh: false, abseits: false, p2pClock: false, p2pAt: 0, lanSchnellAt: 0, p2pRtt: null }; }
   function imGeistIstP2p(g, mono) {
     if (!g) return false;
     const now = Number.isFinite(mono) ? mono : performance.now();
@@ -765,9 +771,23 @@
     const dh = Number.isFinite(VF.h) ? ((((VF.h - bahnH) % 360) + 540) % 360 - 180) : 0;
     return { v: (((bestS / B.runde) % 1) + 1) % 1, q: (x - p.x) * p.nx + (y - p.y) * p.ny, dh };
   }
-  // Ort des eigenen echten Autos: Teil + Anteil (v1.8.179: direkt ueber playerCar/ghostOrt/dashMinimapIndex,
-  // ohne im P2P-Takt trackCarMarks/eoKartenMarken neu aufzubauen; Rueckfall auf trackCarMarks fuer Tests).
+  // v1.8.249: Schnelle Abseits-Erkennung des eigenen echten Autos (~350 ms durchgehend 0x00 auf der Schiene oder
+  // bestaetigtes abseitsJetzt, ausserhalb der Startgnade), damit der Lokale Zwilling beim Mitspieler sofort an den
+  // Streckenrand zieht statt ebenfalls abzufliegen.
+  function imEchtIstAbseits() {
+    try {
+      if (typeof trackMode !== 'undefined' && trackMode !== 'on') return false;
+      const tJetzt = typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : 0;
+      if (typeof abseitsGnadeBis !== 'undefined' && abseitsGnadeBis > 0 && tJetzt < abseitsGnadeBis) return false;
+      if (typeof abseitsJetzt === 'function' && abseitsJetzt()) return true;
+      if (typeof offtrackSeit !== 'undefined' && offtrackSeit !== null && tJetzt - offtrackSeit >= 350) return true;
+    } catch (e) { /* egal */ }
+    return false;
+  }
+  // Ort des eigenen echten Autos: Teil + Anteil (v1.8.179/v1.8.249: direkt ueber playerCar/ghostOrt/dashMinimapIndex,
+  // mit Startlinien-Position 0 vor dem ersten Kachelwechsel bei verbundenem Auto im Rennen, sowie abseits-Flag).
   function imEchtOrt() {
+    const abseits = imEchtIstAbseits();
     try {
       const pCar = (typeof playerCar !== 'undefined' && playerCar && playerCar.role === 'player')
         ? playerCar
@@ -776,15 +796,19 @@
         const ort = typeof ghostOrt === 'function' ? ghostOrt(pCar) : null;
         if (ort !== null && Number.isFinite(ort)) {
           const k = Math.floor(ort);
-          return { v: k + Math.max(0, Math.min(0.999, ort - k)), q: 0 };
+          return { v: k + Math.max(0, Math.min(0.999, ort - k)), q: 0, abseits };
         }
         if (typeof dashMinimapIndex === 'number') {
-          return { v: dashMinimapIndex + Math.max(0, Math.min(0.999, typeof dashTilePhase === 'function' ? dashTilePhase() : 0.5)), q: 0 };
+          return { v: dashMinimapIndex + Math.max(0, Math.min(0.999, typeof dashTilePhase === 'function' ? dashTilePhase() : 0.5)), q: 0, abseits };
+        }
+        if ((pCar.device || pCar.rx) && imImRennen()
+            && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3) {
+          return { v: 0, q: 0, abseits };
         }
       }
     } catch (e) { /* Rueckfall unten */ }
     const m = typeof trackCarMarks === 'function' ? trackCarMarks().find((x) => x && x.rolle === 'player' && x.index !== null && x.index !== undefined) : null;
-    return m ? { v: m.index + Math.max(0, Math.min(0.999, m.phase || 0)), q: 0 } : null;
+    return m ? { v: m.index + Math.max(0, Math.min(0.999, m.phase || 0)), q: 0, abseits } : null;
   }
   // Ort eines Geists in der eigenen virtuellen Welt: Bogenlaenge -> Punkt, Querlage entlang der normierten Normalen,
   // Richtung aus der Bahntangente plus synchronisiertem Gierwinkel-Versatz dh (Drift/Dreher/Spurwechsel).
@@ -1475,9 +1499,11 @@
           }
         }
       } else if (st.c) {
-        // Echter Gast bei echtem Host: gebaute Bahn des Hosts laden, falls anders oder leer (mit Hinweis auf physische Bahn).
+        // Echter Gast bei echtem Host: gebaute Bahn des Hosts laden, falls anders oder leer (inkl. Boxenteil B vs G2,
+        // damit Streckencode info.c fuer Kartenpunkte und Lokalen Zwilling exakt uebereinstimmt).
         const skHost = imStSk(st), skMein = imStrecke().sk;
-        if (!skMein || (skHost && skMein !== skHost)) {
+        const cHost = String(st.c || '').replace(/\|g$/, ''), cMein = imStrecke().c.replace(/\|g$/, '');
+        if (!skMein || (skHost && skMein !== skHost) || (cHost && cMein !== cHost)) {
           let parsed = null;
           try { parsed = codeToTrack(st.c); } catch (e) { parsed = null; }
           if (parsed && parsed.tiles && parsed.tiles.length >= 3) {
@@ -2208,6 +2234,7 @@
     imP2p.lastVfOrtAt = 0;
     imP2p.lastEchtSendAt = 0;
     imP2p.lastEchtV = null;
+    imP2p.lastEchtAbseits = false;
   }
   // v1.8.175/v1.8.179: konkreten Rueckfallgrund ermitteln und fuer Lobby + HUD lesbar benennen.
   function imP2pGrundErmitteln(peer, vorgabe) {
@@ -2772,12 +2799,14 @@
       // v1.8.179: Im echten Fahren folgt WebRTC dem ~45-ms-BLE-Takt; bei Kachelwechsel sofort senden,
       // im Stillstand auf 250 ms drosseln (kein Duplikat-Sturm, null Einfluss auf controlHeartbeat).
       const seitEcht = imP2p.lastEchtSendAt ? (nowMono - imP2p.lastEchtSendAt) : Infinity;
-      const gleichKachel = imP2p.lastEchtV !== null && Math.floor(o.v) === Math.floor(imP2p.lastEchtV);
-      const gleichOrt = imP2p.lastEchtV !== null && Math.abs(o.v - imP2p.lastEchtV) < 1e-4;
+      const abFlanke = !!o.abseits !== !!imP2p.lastEchtAbseits;
+      const gleichKachel = !abFlanke && imP2p.lastEchtV !== null && Math.floor(o.v) === Math.floor(imP2p.lastEchtV);
+      const gleichOrt = !abFlanke && imP2p.lastEchtV !== null && Math.abs(o.v - imP2p.lastEchtV) < 1e-4;
       if (gleichOrt && seitEcht < IM_P2P_ECHT_STILL_MS) return;
       if (gleichKachel && seitEcht < IM_P2P_ECHT_POS_MS) return;
       imP2p.lastEchtSendAt = nowMono;
       imP2p.lastEchtV = o.v;
+      imP2p.lastEchtAbseits = !!o.abseits;
     }
     im.rennen.pt = virt ? 'v' : 'r';
     const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
@@ -3438,20 +3467,141 @@
     imFahrenKachel();
     imHudBadgeUpdate(true);
   }
+  const imEchtHud = { timer: null, karteZu: false, schluessel: '', geo: null, tabEl: null, zwEl: null, boxEl: null, btnEl: null, karteEl: null };
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
+  function imStandKnoten(el) {
+    if (imEchtHud.tabEl && el.contains(imEchtHud.tabEl)) return;
+    el.innerHTML = '';
+    const tab = document.createElement('div');
+    const zw = document.createElement('div');
+    zw.className = 'im-stand-zw';
+    zw.hidden = true;
+    const box = document.createElement('div');
+    box.className = 'im-stand-kbox';
+    box.hidden = true;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'im-stand-kbtn';
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      imEchtHud.karteZu = !imEchtHud.karteZu;
+      imEchtHudAktualisieren();
+    });
+    const karte = document.createElement('div');
+    karte.className = 'im-stand-karte';
+    box.appendChild(btn);
+    box.appendChild(karte);
+    el.appendChild(tab);
+    el.appendChild(zw);
+    el.appendChild(box);
+    imEchtHud.tabEl = tab;
+    imEchtHud.zwEl = zw;
+    imEchtHud.boxEl = box;
+    imEchtHud.btnEl = btn;
+    imEchtHud.karteEl = karte;
+    imEchtHud.schluessel = '';
+    imEchtHud.geo = null;
+  }
+  function imEchtHudAktualisieren() {
+    const el = $('im-stand');
+    if (!el || el.hidden || !imEchtHud.zwEl || !imEchtHud.boxEl) return;
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    if (virt) {
+      imEchtHud.zwEl.hidden = true;
+      imEchtHud.boxEl.hidden = true;
+      return;
+    }
+    // 1. Live-Diskrepanz des optionalen Lokalen Zwillings (Ort/Zeit + Rundenzeit-Delta + Randhalt).
+    const disk = typeof eoDiskrepanzListe === 'function' ? eoDiskrepanzListe() : [];
+    if (disk.length) {
+      const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
+        + '<b>' + imEsc(t('Zwilling')) + ' &rarr; ' + imEsc(d.name) + ':</b> ' + imEsc(d.text) + '</div>').join('');
+      imEchtHud.zwEl.hidden = false;
+      if (imEchtHud.zwEl._html !== zHtml) { imEchtHud.zwEl._html = zHtml; imEchtHud.zwEl.innerHTML = zHtml; }
+    } else {
+      imEchtHud.zwEl.hidden = true;
+    }
+    // 2. Live-Streckenkarte im echten Cockpit (auf dem Hauptschirm; auf "Rennen"/Uebersicht zeigt #ov-karte sie schon gross).
+    const raceTab = $('tab-race'), dash = $('race-dash');
+    const imCockpit = !!(raceTab && raceTab.classList.contains('active'));
+    const aufUebersicht = !!(dash && dash.dataset && dash.dataset.screen === 'uebersicht');
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    const zeigKarte = imCockpit && !aufUebersicht && !!(tiles && tiles.length >= 3)
+      && typeof renderTrackPreview === 'function' && typeof karteAutosSetzen === 'function';
+    imEchtHud.boxEl.hidden = !zeigKarte;
+    if (!zeigKarte) return;
+    const btnTxt = t('Streckenkarte') + (imEchtHud.karteZu ? ' ▸' : ' ▾');
+    if (imEchtHud.btnEl.textContent !== btnTxt) imEchtHud.btnEl.textContent = btnTxt;
+    imEchtHud.karteEl.hidden = imEchtHud.karteZu;
+    if (imEchtHud.karteZu) return;
+    const schl = tiles.length + ':' + (typeof trackToCode === 'function' ? trackToCode(tiles) : '');
+    if (schl !== imEchtHud.schluessel) {
+      const r = renderTrackPreview(tiles, null, { detailed: false, cars: [] });
+      imEchtHud.karteEl.innerHTML = r.html;
+      imEchtHud.geo = r.geo;
+      imEchtHud.schluessel = schl;
+    }
+    const svg = imEchtHud.karteEl.firstElementChild;
+    if (svg && imEchtHud.geo && typeof trackCarMarks === 'function') {
+      karteAutosSetzen(svg, imEchtHud.geo, trackCarMarks(), { gross: 1.4 });
+    }
+  }
+  function imEchtHudTaktPruefen() {
+    const el = $('im-stand');
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    const braucht = !!(el && !el.hidden && !virt);
+    if (braucht && !imEchtHud.timer) {
+      imEchtHud.timer = setInterval(() => {
+        const e = $('im-stand');
+        if (!e || e.hidden || (typeof vfAktiv === 'function' && vfAktiv())) { imEchtHudTaktPruefen(); return; }
+        imEchtHudAktualisieren();
+      }, 200);
+    } else if (!braucht && imEchtHud.timer) {
+      clearInterval(imEchtHud.timer);
+      imEchtHud.timer = null;
+    }
+  }
   function imStandZeichnen() {
     const el = $('im-stand');
     if (!el) return;
-    const zeigen = im.an && !!im.rennen && !!im.raum && (imImRennen() || raceState === 'finished');
+    const virt = typeof vfAktiv === 'function' && vfAktiv();
+    const imAktivRennen = im.an && !!im.rennen && !!im.raum && (imImRennen() || raceState === 'finished');
+    const wlanEchtAktiv = !imAktivRennen && !virt && typeof mp !== 'undefined' && mp && mp.an
+      && typeof eoQuellenSync === 'function' && eoQuellenSync(false).length > 0
+      && !!(($('tab-race') || {}).classList && $('tab-race').classList.contains('active'));
+    const zeigen = imAktivRennen || wlanEchtAktiv;
     el.hidden = !zeigen;
-    if (!zeigen) return;
-    const plan = im.raum.plan || {};
-    const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
-    el.innerHTML = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
-      + z.map((r) => '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
-        + '<td class="im-n">' + imEsc(r.name) + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : '') + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
-        + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>').join('')
-      + '</table>';
+    if (!zeigen) { imEchtHudTaktPruefen(); return; }
+    imStandKnoten(el);
+    let tabHtml = '';
+    if (imAktivRennen) {
+      const plan = im.raum.plan || {};
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      tabHtml = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
+        + z.map((r) => {
+          const g = !r.ich && im.geister ? im.geister[r.pid] : null;
+          const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
+          return '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
+            + '<td class="im-n">' + imEsc(r.name)
+            + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : (abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : ''))
+            + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
+            + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>';
+        }).join('')
+        + '</table>';
+    } else if (wlanEchtAktiv) {
+      const fremde = eoQuellenSync(false);
+      tabHtml = '<div class="im-stand-kopf">' + imEsc(t('WLAN-Mehrspieler')) + '</div><table>'
+        + fremde.map((e) => '<tr><td></td><td>' + IM_SYMBOL.r + '</td><td class="im-n">' + imEsc(e.name)
+          + (e.abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : '') + '</td><td>' + (e.rundenN || 0) + '</td><td></td>'
+          + '<td>' + imZeit(e.letzteMs) + '</td><td>' + imZeit(e.besteMs) + '</td><td></td></tr>').join('')
+        + '</table>';
+    }
+    if (imEchtHud.tabEl._html !== tabHtml) {
+      imEchtHud.tabEl._html = tabHtml;
+      imEchtHud.tabEl.innerHTML = tabHtml;
+    }
+    imEchtHudAktualisieren();
+    imEchtHudTaktPruefen();
   }
 
   // ---- Cloudflare EU WebSocket-Client (v1.8.183, DSGVO, RAM-only, echte & virtuelle Autos) -------------------------
@@ -3812,6 +3962,7 @@
     imCf.lastVfOrtAt = 0;
     imCf.lastEchtSendAt = 0;
     imCf.lastEchtV = null;
+    imCf.lastEchtAbseits = false;
     imCf.lastStandKey = '';
     imCf.lastInfoKey = '';
   }
@@ -4014,12 +4165,14 @@
     if (!o) return;
     if (!virt) {
       const seitEcht = imCf.lastEchtSendAt ? (nowMono - imCf.lastEchtSendAt) : Infinity;
-      const gleichKachel = imCf.lastEchtV !== null && Math.floor(o.v) === Math.floor(imCf.lastEchtV);
-      const gleichOrt = imCf.lastEchtV !== null && Math.abs(o.v - imCf.lastEchtV) < 1e-4;
+      const abFlanke = !!o.abseits !== !!imCf.lastEchtAbseits;
+      const gleichKachel = !abFlanke && imCf.lastEchtV !== null && Math.floor(o.v) === Math.floor(imCf.lastEchtV);
+      const gleichOrt = !abFlanke && imCf.lastEchtV !== null && Math.abs(o.v - imCf.lastEchtV) < 1e-4;
       if (gleichOrt && seitEcht < IM_CF_ECHT_STILL_MS) return;
       if (gleichKachel && seitEcht < IM_CF_ECHT_POS_MS) return;
       imCf.lastEchtSendAt = nowMono;
       imCf.lastEchtV = o.v;
+      imCf.lastEchtAbseits = !!o.abseits;
     }
     im.rennen.pt = virt ? 'v' : 'r';
     const alterMs = ortAt ? Math.max(0, Math.min(250, Date.now() - ortAt)) : 0;
@@ -4160,6 +4313,14 @@
     #im-stand .im-stand-kopf { font-size: 10px; opacity: .75; letter-spacing: .08em; }
     #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
     #im-stand .im-gelb { color: #ffd400; }
+    #im-stand .im-stand-zw { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.12); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    #im-stand .im-zw-z { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #im-stand .im-zw-ok { color: #6ef09a; }
+    #im-stand .im-zw-rand { color: #ffc864; }
+    #im-stand .im-stand-kbox { margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.12); }
+    #im-stand .im-stand-kbtn { pointer-events: auto; display: block; width: 100%; text-align: left; background: none; border: 0; color: rgba(255,255,255,.78); font: 600 10px/1.2 system-ui, sans-serif; letter-spacing: .05em; padding: 1px 2px; cursor: pointer; }
+    #im-stand .im-stand-karte { width: min(215px, 46vw); height: 118px; display: grid; place-items: center; margin-top: 2px; }
+    #im-stand .im-stand-karte svg { max-width: 100%; max-height: 118px; width: auto; height: auto; }
     .im-blass { opacity: .5; }
     #sub-mp-inet .im-code-zeile { font-size: 15px; margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     #sub-mp-inet #im-code { font: 700 26px/1.2 monospace; letter-spacing: .18em; margin: 0 6px; }

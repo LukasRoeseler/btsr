@@ -658,9 +658,10 @@
   // von Host und mehreren Fahrern plus Ghosts auf der Strecke bleibt Hardware-verifikation.
   function mpPositionen() {
     let marken = ((typeof trackCarMarks === 'function') ? trackCarMarks() : [])
-      // v1.8.166: WLAN-Gegner senden ihren Punkt selbst an den Host (kein Doppelpunkt auf dem Info-Screen);
+      // v1.8.166/v1.8.249: WLAN-Gegner senden ihren Punkt selbst an den Host (kein Doppelpunkt auf dem Info-Screen),
+      // und lokale Zwillingsautos (zwilling: true) spiegeln nur einen ohnehin gemeldeten Gegner;
       // Internet-Multiplayer-Gegner (quelle 'im') gehen mit g:1 durch, damit auch ein lokaler Info-Screen sie zeigt.
-      .filter((m) => m && m.index !== null && m.index !== undefined && !(m.fern && m.quelle === 'mp'));
+      .filter((m) => m && m.index !== null && m.index !== undefined && !m.zwilling && !(m.fern && m.quelle === 'mp'));
     // v1.8.130: die eigene Probe fuer die Mitspieler-Autos (97d-wlan-geister.js) haengt als Feld w am EIGENEN
     // Punkt, der dafuer vorne steht (der PC-Host behaelt nur 8). Kein eigener Eintrag: ein Info-Screen, auch einer
     // alter Fassung, zeichnet also keinen zusaetzlichen Punkt, und alte Telefone lesen w nicht.

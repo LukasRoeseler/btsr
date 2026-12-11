@@ -41276,7 +41276,8 @@
       playerCar,
       vfAktiv: typeof VF !== 'undefined' ? VF.aktiv : false,
       eoAn: eoOptionAn(),
-      im: { an: im.an, pid: im.pid, offset: im.offset, raum: im.raum, rennen: im.rennen, geister: im.geister },
+      eoZwAn: typeof eoZwillingAn === 'function' ? eoZwillingAn() : true,
+      im: { an: im.an, code: im.code, pid: im.pid, offset: im.offset, raum: im.raum, rennen: im.rennen, geister: im.geister },
       mp: { an: mp.an, id: mp.id, name: mp.name, offset: mp.offset, zuschauer: mp.zuschauer, posTimer: mp.posTimer, timer: mp.timer },
       mpStand: typeof mpLetzterStand !== 'undefined' ? mpLetzterStand : null,
       mg: { geister: mg.geister, proben: mg.proben.slice(), andereVirtuell: mg.andereVirtuell, andereEcht: mg.andereEcht },
@@ -41301,7 +41302,9 @@
     mpLetzterStand = m.mpStand;
     Object.assign(mg, m.mg);
     eoOptionSetzen(m.eoAn);
+    if (typeof eoZwillingSetzen === 'function') eoZwillingSetzen(m.eoZwAn);
     eoZuruecksetzen();
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
   }
 
   stAdd('Online-Echt v1.8.166: Regler fuer physisches Auto (Ziel voraus schneller, dahinter langsamer, Profildeckel, nie rueckwaerts, Halt bei Stille)', () => {
@@ -43234,6 +43237,181 @@
       Object.assign(VF, vfVor);
       imBogenMerk = null;
       stImZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.249: Echtes Fahren Online-Multiplayer (Solo-Zeiten/Karte + optionaler Lokaler Zwilling mit Randhalt & Rundenzeit-Fokus) ----
+  stAdd('Online-Echt v1.8.249: Solo-Zeiten & Cockpit-Minikarte, Zieleinlauf-Erhalt, optionaler Lokaler Zwilling, Abseits-Randhalt & Rundenzeit-Kalibrierung', () => {
+    const f = [];
+    const mass = [];
+    const mEo = stEoMerken();
+    const minIdxVor = typeof dashMinimapIndex !== 'undefined' ? dashMinimapIndex : null;
+    const raceTab = $('tab-race'), dash = $('race-dash');
+    const warAktiv = !!(raceTab && raceTab.classList.contains('active'));
+    const screenVor = dash && dash.dataset ? dash.dataset.screen : '';
+    const modusVor = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt';
+    try {
+      // 0. Boxenteil-Streckencode-Abgleich im echten Fahren (gleicher sk, aber B vs G2 -> exakter Code uebernommen).
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      const trG2 = codeToTrack('SG3R2G3R2');
+      currentTrackTiles = trG2.tiles;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      Object.assign(im, { an: true, pid: 'gast', raum: { host: 'host', spieler: [] }, stUebernommen: '' });
+      imStreckeUebernehmen({ x: JSON.stringify({ st: { m: 'r', c: 'SBGR2G3R2' } }) }, true);
+      if (trackToCode(currentTrackTiles) !== 'SBGR2G3R2') {
+        f.push('Echt-Streckencode mit Boxenteil nicht synchronisiert: ' + trackToCode(currentTrackTiles));
+      }
+
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceMode = 'laps'; raceFormationLap = false;
+      eoOptionSetzen(true);
+      eoZwillingSetzen(true);
+      eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      // 1. Solo-Echt-Multiplayer (kein 2. Auto verbunden): eigenes Auto vor Teil 1 an Start/Ziel sichtbar,
+      //    Gegnerzeiten + wahre Kartenposition im Cockpit-HUD (#im-stand), in #ov-tab und nach Gegner-Zieleinlauf erhalten.
+      const p1 = { role: 'player', device: { id: 'p1-solo-249' }, alias: 'Ich', colorId: 'rot', race: { laps: [{ ms: 8500 }] } };
+      garage.push(p1); playerCar = p1;
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = null;
+      raceLapTimes.splice(0, raceLapTimes.length, { ms: 8500 });
+      const t0 = Date.now();
+      Object.assign(im, { an: true, code: 'R249X', pid: 'ich', offset: 0, rennen: { nr: 1, inMs: 0, startLokal: performance.now() - 5000, dauerMs: 0 }, geister: {} });
+      im.raum = {
+        plan: { modus: 'laps', limit: 3 },
+        spieler: [
+          { pid: 'ich', name: 'Ich', alter: 0.1, info: { m: 'r', c: code, sk: imStrecke().sk }, s: { r: 1, n: 1, z: 8500, l: 8500, b: 8500, f: 0, pt: 'r' } },
+          { pid: 'lisa', name: 'Lisa', alter: 0.1, info: { m: 'r', c: code, sk: imStrecke().sk }, s: { r: 1, n: 2, z: 16300, l: 8100, b: 8100, f: 0, pt: 'r' } },
+        ],
+      };
+      const oStart = imEchtOrt();
+      if (!oStart || oStart.v !== 0 || oStart.abseits) f.push('Startlinien-Ort vor Teil 1 fehlt: ' + JSON.stringify(oStart));
+
+      const gl = im.geister.lisa = imGeistNeu('lisa');
+      gl.echt = true; gl.name = 'Lisa'; gl.p2pAt = performance.now();
+      imGeistFuettern(gl, [
+        imSampleDecode(imSampleEncode({ t: t0 - 160, v: 2.2, q: 0, rate: 1.5 / n })),
+        imSampleDecode(imSampleEncode({ t: t0 - 40, v: 2.38, q: 0, rate: 1.5 / n })),
+      ], n, t0);
+      eoQuellenSync(true);
+
+      if (raceTab) raceTab.classList.add('active');
+      if (dash && dash.dataset) dash.dataset.screen = 'main';
+      imStandZeichnen();
+      const standEl = $('im-stand');
+      const miniEo = standEl && standEl.querySelector('.im-stand-karte svg g.karte-autos > g[data-form*="|eo"]');
+      if (!standEl || standEl.hidden || standEl.textContent.indexOf('8.100') < 0 || !miniEo) {
+        f.push('Cockpit-Solo-Anzeige unvollstaendig: hidden=' + (standEl && standEl.hidden) + ' miniEo=' + !!miniEo);
+      }
+
+      // Lisa faehrt ins Ziel (f=1) und sendet > EO_STALE_MS keine Positionsproben mehr -> bleibt in Rangliste & Ergebnis!
+      im.raum.spieler[1].s.f = 1;
+      gl.p2pAt = performance.now() - EO_STALE_MS - 1200;
+      gl.proben.forEach((pr) => { pr.t = t0 - EO_STALE_MS - 2000; });
+      eoQuellenSync(true);
+      const ovFertig = ovDaten().find((z) => z.name === 'Lisa');
+      if (!ovFertig || ovFertig.runden !== 2 || ovFertig.beste !== 8100) {
+        f.push('Abgewunkene Gegnerin aus ovDaten verschwunden: ' + JSON.stringify(ovFertig));
+      }
+      im.raum.spieler[1].s.f = 0;
+      gl.p2pAt = performance.now();
+      imGeistFuettern(gl, [imSampleDecode(imSampleEncode({ t: t0, v: 2.55, q: 0, rate: 1.5 / n }))], n, t0);
+      eoQuellenSync(true);
+      mass.push('Solo-Zeiten, Cockpit-Minikarte & Zieleinlauf-Erhalt ok');
+
+      // 2. Optionaler Lokaler Zwilling (#on-echt-zwilling): schaltbar ohne Verlust von Gegnerzeiten/Karte;
+      //    aktiv zeigt die Karte BEIDE Punkte (wahrer Partner |eo + lokaler Zwilling Z...).
+      const zwOpt = $('on-echt-zwilling');
+      const zwRow = zwOpt && zwOpt.closest('.opt-row');
+      if (!zwOpt || !zwOpt.hasAttribute('data-preset-skip') || !zwRow || !zwRow.querySelector('.wip-tag') || !zwRow.querySelector('.opt-label small')) {
+        f.push('Option #on-echt-zwilling fehlt oder ohne WIP/small/data-preset-skip');
+      }
+      const twin = simAutoBauen(0);
+      twin.role = 'online'; twin.sim = false;
+      twin.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse() { return Promise.resolve(); } };
+      garage.push(twin);
+      startGhost(twin);
+      twin.tileCount = 2; twin.tileCode = 0x10; twin.lastCodeAt = rennZeitJetzt(); twin.tileAt = rennZeitJetzt();
+      twin.ghost.tileIndex = 2; twin.ghost.lastCount = 2; twin.ghost.tileStart = rennZeitJetzt(); twin.ghost.ortSicher = true;
+
+      eoZwillingSetzen(false);
+      eoQuellenSync(true);
+      if (eoZielTempo(twin, 0.55, 0, 0, rennZeitJetzt()) !== 0) f.push('Zwilling faehrt trotz deaktivierter Option');
+      if (!trackCarMarks().some((x) => x.fern && x.onlineId === 'im:lisa') || !ovDaten().some((z) => z.name === 'Lisa')) {
+        f.push('Deaktivierter Zwilling blendet Gegner-Karte oder Zeiten aus');
+      }
+      if (eoGarageStatus(twin).indexOf(t('Lokaler Zwilling ist deaktiviert')) < 0) {
+        f.push('Garage-Status bei deaktiviertem Zwilling falsch: ' + eoGarageStatus(twin));
+      }
+
+      eoZwillingSetzen(true);
+      if (!twin.ghost.running) startGhost(twin);
+      twin.ghost.tileIndex = 2; twin.ghost.lastCount = 2; twin.ghost.tileStart = rennZeitJetzt(); twin.ghost.ortSicher = true;
+      eoQuellenSync(true);
+      const beides = trackCarMarks();
+      if (!beides.some((x) => x.fern && x.onlineId === 'im:lisa') || !beides.some((x) => x.zwilling && !x.fern)) {
+        f.push('Karte zeigt nicht beide Punkte (Partner + Zwilling): ' + JSON.stringify(beides));
+      }
+      if (mpPositionen().some((p) => String(p.k || '').indexOf('Z') === 0 && beides.some((b) => b.zwilling && b.kuerzel === p.k))) {
+        f.push('mpPositionen leakt lokalen Zwilling auf Info-Screen');
+      }
+      mass.push('Optionaler Schalter & Doppel-Kartenpunkt ok');
+
+      // 3. Abseits-Kodierung (dhCode=255, Apps-Script-fest) & zweistufiger Randhalt ohne eigenen Abflug.
+      const encAb = imSampleEncode({ t: t0 + 80, v: 2.6, q: 0, rate: 0, abseits: true });
+      const decAb = imSampleDecode(encAb.map((x) => Math.round(x * 1000) / 1000));
+      if (!decAb || !decAb.abseits || decAb.hatDh) f.push('Abseits-Sample-Roundtrip kaputt: ' + JSON.stringify(decAb));
+      imGeistFuettern(gl, [decAb], n, t0 + 80);
+      gl.p2pAt = performance.now();
+      eoQuellenSync(true);
+
+      const tNow = rennZeitJetzt();
+      const tZieh = eoZielTempo(twin, 0.55, 0, 0, tNow);
+      if (twin.ghost.eoAmRand !== 'zieht' || !(tZieh >= 0.35 && tZieh <= 0.45) || Math.abs(eoRandQuer(twin) - 0.82) > 1e-6 || pitRandByte(twin) !== 0.82 || !pitRandSofort(twin)) {
+        f.push('Randhalt Stufe 1 (Ziehen) fehlerhaft: rand=' + twin.ghost.eoAmRand + ' v=' + tZieh + ' q=' + eoRandQuer(twin));
+      }
+      const rAb = renderTrackPreview(tr.tiles, null, { detailed: false, cars: [] });
+      const tmpAb = document.createElement('div'); tmpAb.innerHTML = rAb.html;
+      karteAutosSetzen(tmpAb.firstElementChild, rAb.geo, trackCarMarks());
+      if (!tmpAb.querySelector('g.karte-autos > g[data-form*="|eo|ab"]')) f.push('Abseits-Ring |eo|ab fehlt auf Karte');
+
+      const tSteht = eoZielTempo(twin, 0.55, 0, 0, tNow + 620);
+      if (twin.ghost.eoAmRand !== 'steht' || tSteht !== 0 || !twin.ghost.onlineWartet || twin.parked) {
+        f.push('Randhalt Stufe 2 (Stehen) fehlerhaft: rand=' + twin.ghost.eoAmRand + ' v=' + tSteht + ' parked=' + twin.parked);
+      }
+
+      // Partner wieder auf der Bahn -> Zwilling loest Randhalt und faehrt weiter; anschliessend Rundenzeit-Kalibrierung & Diskrepanz pruefen.
+      imGeistFuettern(gl, [imSampleDecode(imSampleEncode({ t: t0 + 180, v: 2.9, q: 0, rate: 1.6 / n, abseits: false }))], n, t0 + 180);
+      gl.p2pAt = performance.now();
+      eoQuellenSync(true);
+      twin.ghost.eoRundeMitAbseits = false;
+      twin.ghost.eoGain = 1.0;
+      twin.ghost.eoTwinLapN = 1;
+      twin.race = { laps: [{ ms: 8100 }, { ms: 9300 }] };
+      const tWeiter = eoZielTempo(twin, 0.55, 0, 0, tNow + 700);
+      if (twin.ghost.eoAmRand !== '' || !(tWeiter > 0) || !(twin.ghost.eoGain > 1.08) || twin.ghost.eoRundeDiffMs !== 1200) {
+        f.push('Wiederanfahrt / Rundenzeit-Kalibrierung fehlerhaft: rand=' + twin.ghost.eoAmRand + ' v=' + tWeiter + ' gain=' + twin.ghost.eoGain + ' diff=' + twin.ghost.eoRundeDiffMs);
+      }
+      const disk = eoDiskrepanz(eo.nachId['im:lisa'], twin);
+      imStandZeichnen();
+      ovScreenRender();
+      if (!disk || disk.rundeDiffMs !== 1200 || !disk.text || !$('im-stand') || $('im-stand').querySelector('.im-stand-zw').hidden) {
+        f.push('Diskrepanz-Anzeige fehlt: ' + JSON.stringify(disk));
+      }
+      if (!$('ov-tab') || $('ov-tab').textContent.indexOf('1,20') < 0) {
+        f.push('Diskrepanz fehlt in Rennuebersicht #ov-tab');
+      }
+      mass.push('Abseits-Randhalt (0,82 -> Halt), Rundenzeit-Gain (' + twin.ghost.eoGain.toFixed(2) + ') & Diskrepanz-UI ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(modusVor);
+      if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = minIdxVor;
+      if (raceTab && !warAktiv) raceTab.classList.remove('active');
+      if (dash && dash.dataset) dash.dataset.screen = screenVor;
+      stEoZurueck(mEo);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
