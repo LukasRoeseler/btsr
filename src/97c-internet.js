@@ -734,7 +734,10 @@
   }
   // Startplatz in der gemeinsamen Aufstellung: Reihenfolge ord aus dem Plan (Host zuerst), fremde Kennung dahinter.
   function imGitterPlatz(ord) {
-    const L = Array.isArray(ord) ? ord.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+    let L = Array.isArray(ord) ? ord.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+    if (!L.length && im.raum && Array.isArray(im.raum.spieler)) {
+      L = im.raum.spieler.map((x) => x && String(x.pid || '')).filter(Boolean).slice(0, 8);
+    }
     let i = L.indexOf(im.pid);
     if (i < 0) i = L.length;
     return { platz: i, menschen: Math.max(L.length, i + 1) };
@@ -1795,7 +1798,7 @@
       if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
-      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null };
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null, mpZeiten: true };
       if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
@@ -1818,7 +1821,7 @@
     if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
     if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
-    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null };
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null, mpZeiten: true };
     if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
@@ -3298,24 +3301,43 @@
     }
     return null;
   }
+  function imVfHudSync() {
+    if (typeof VF === 'undefined' || !VF.hud) return;
+    const block = VF.hud.querySelector('.vf-mp-block');
+    if (!block) return;
+    const srv = block.querySelector('.vf-mp-srv');
+    const liste = block.querySelector('.vf-mp-liste');
+    const an = !!((srv && !srv.hidden) || (liste && !liste.hidden));
+    block.hidden = !an;
+    VF.hud.classList.toggle('vf-mit-mp', an);
+  }
   function imHudBadgeUpdate(sofort) {
     const vfEl = $('vf-mp-badge');
     const rEl = $('race-mp-badge');
-    if (!vfEl && !rEl) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
+    const hud = virt && typeof VF !== 'undefined' ? VF.hud : null;
+    if (!vfEl && !rEl && !hud) return;
     const now = performance.now();
     if (!sofort && imP2p.hudBadgeAt && (now - imP2p.hudBadgeAt) < 1000) return;
     imP2p.hudBadgeAt = now;
     const d = imHudBadgeDaten();
-    if (vfEl) {
-      if (!virt || !d) {
-        if (!vfEl.hidden) vfEl.hidden = true;
-      } else {
-        if (vfEl.hidden) vfEl.hidden = false;
-        if (imP2p.hudBadgeTxt !== d.text) { imP2p.hudBadgeTxt = d.text; vfEl.textContent = d.text; }
-        if (imP2p.hudBadgeKl !== d.kl) { imP2p.hudBadgeKl = d.kl; vfEl.className = 'vf-mp-badge vf-mp-' + d.kl; }
-        if (d.titel && vfEl.title !== d.titel) vfEl.title = d.titel;
+    // v1.8.266: Im virtuellen Fahren sitzt der Server-Status direkt im Info-Kasten (.vf-hud) statt als eigene Pille.
+    if (vfEl && !vfEl.hidden) vfEl.hidden = true;
+    if (hud) {
+      const srvRow = hud.querySelector('.vf-mp-srv');
+      const stEl = hud.querySelector('.vf-mp-status');
+      if (srvRow && stEl) {
+        if (!d) {
+          if (!srvRow.hidden) srvRow.hidden = true;
+        } else {
+          if (srvRow.hidden) srvRow.hidden = false;
+          if (stEl.textContent !== d.text) stEl.textContent = d.text;
+          const kl = 'vf-mp-status vf-mp-' + d.kl;
+          if (stEl.className !== kl) stEl.className = kl;
+          if (d.titel && stEl.title !== d.titel) stEl.title = d.titel;
+        }
       }
+      imVfHudSync();
     }
     if (rEl) {
       if (virt || !d) {
@@ -3337,6 +3359,7 @@
   }
   function imBrowserStatusText(r, jetzt) {
     if (!r) return '';
+    if (r.fest) return t('Training') + ' · ' + t('täglich');
     if (r.phase === 'fertig') return t('Beendet');
     if (r.phase === 'rennen') {
       if (r.modus === 'laps' || r.modus === 'knockout') {
@@ -3376,12 +3399,14 @@
     }
     const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
     tb.innerHTML = liste.map((r) => {
-      const titel = r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code);
+      const fest = !!r.fest;
+      const titel = fest ? t(r.rname || 'Tägliches Training') : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
       const voll = (r.n || 0) >= (r.max || 8);
       const st = imBrowserStatusText(r, now);
-      const alt = imBrowserAlterText(r.alterS);
+      const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
       const trName = r.track ? t(r.track) : '–';
-      return '<tr><td><b>' + imEsc(titel) + '</b></td><td>' + imEsc(trName) + '</td>'
+      return '<tr' + (fest ? ' class="im-fest-zeile"' : '') + '><td><b>' + imEsc(titel) + '</b>'
+        + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td><td>' + imEsc(trName) + '</td>'
         + '<td>' + (r.n || 0) + '/' + (r.max || 8) + '</td>'
         + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
         + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
@@ -3413,7 +3438,7 @@
       });
     }
     const out = Array.from(map.values());
-    out.sort((a, b) => ((b.n || 0) - (a.n || 0)) || ((a.alterS || 0) - (b.alterS || 0)));
+    out.sort((a, b) => ((b.fest ? 1 : 0) - (a.fest ? 1 : 0)) || ((b.n || 0) - (a.n || 0)) || ((a.alterS || 0) - (b.alterS || 0)));
     return out;
   }
   async function imBrowserLaden() {
@@ -3555,7 +3580,8 @@
     if (p.modus === 'laps' || p.modus === 'endurance' || p.modus === 'time') {
       rennTeile.push(p.fliegend ? t('Fliegender Start') : t('Stehender Start'));
     }
-    if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
+    if (p.fest || (raum && raum.fest)) rennTeile.push(t('Täglicher Streckenwechsel'));
+    else if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
     return { strecke, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
   }
   function imUeberblickZeichnen(raum) {
@@ -3602,6 +3628,7 @@
   function imLobbyStrecke(p, raum, meins) {
     const info = p.info || {}, st = imPlanSt(raum.plan);
     if (st) {
+      if (raum && raum.fest) return imStName(st);
       if (p.pid === raum.host) return imStName(st);
       if (info.m === 'v') return t('Strecke des Hosts');
       const sk = imStSk(st);
@@ -3625,11 +3652,12 @@
     el.classList.toggle('im-laedt', an && im.startLaeuft);
     el.setAttribute('aria-busy', an && im.startLaeuft ? 'true' : 'false');
     if (an) {
-      ti.textContent = beitreten ? t('Rennen beitreten') : t('Rennen für alle starten');
+      const fest = !!(im.raum && im.raum.fest);
+      ti.textContent = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
       un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
-        : t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))
-        + ' · ' + n + ' ' + t('Fahrer');
+        : (fest ? t(im.raum.rname || 'Tägliches Training') : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
+        + ' · ' + n + (fest ? '/' + (im.raum.max || 8) : '') + ' ' + t('Fahrer');
     } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
   }
   // Aus dem Klick auf die Startkachel (51-konsole.js): true = hier erledigt.
@@ -3645,9 +3673,10 @@
     if (innen) innen.hidden = !im.an;
     const raum = im.raum;
     if (im.an && raum) {
+      const fest = !!raum.fest;
       if ($('im-code')) $('im-code').textContent = im.code;
-      if ($('im-vis')) $('im-vis').textContent = raum.pub === false ? t('Privat') : t('Öffentlich');
-      if ($('im-plan')) $('im-plan').textContent = t('Rennen') + ': ' + imPlanText(raum.plan) + (raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      if ($('im-vis')) $('im-vis').textContent = fest ? (t(raum.rname || 'Tägliches Training') + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
+      if ($('im-plan')) $('im-plan').textContent = (fest ? t(raum.rname || 'Tägliches Training') : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
       imUeberblickZeichnen(raum);
       imMeisterZeichnen();
       const meins = imStrecke();
@@ -3668,7 +3697,7 @@
       const startBtn = $('im-start');
       if (startBtn) {
         startBtn.hidden = !(host || beitreten);
-        const startTxt = beitreten ? t('Rennen beitreten') : t('Rennen für alle starten');
+        const startTxt = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
         if (startBtn.textContent !== startTxt) startBtn.textContent = startTxt;
       }
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
@@ -3676,7 +3705,11 @@
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
       const hatFallback = !imCf.aktiv && Object.keys(imP2p.peers).some((k) => imP2p.peers[k] && imP2p.peers[k].state === 'fallback');
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
-      if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
+      if (im.zuletztOk && !im.fehler && !im.startLaeuft) {
+        imStatus(fest
+          ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
+          : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
+      }
     } else if ($('im-start')) {
       const startTxt = t('Rennen für alle starten');
       if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
@@ -3734,11 +3767,52 @@
       imEchtHud.timer = null;
     }
   }
+  function imVfStandZeichnen(imAktivRennen) {
+    if (typeof VF === 'undefined' || !VF.hud) return;
+    const listeEl = VF.hud.querySelector('.vf-mp-liste');
+    if (!listeEl) return;
+    let html = '';
+    if (imAktivRennen && im.raum) {
+      const plan = im.raum.plan || {};
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const maxSp = Number(im.raum.max) || 8;
+      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Daily Practice') : im.code) + ' · ' + z.length + '/' + maxSp;
+      html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(kopfRechts) + '</span></div>'
+        + z.map((r) => {
+          const istTrain = plan.modus === 'practice';
+          const wert = istTrain
+            ? (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))
+            : ((r.f ? '🏁 ' : (r.g ? '⚑ ' : '')) + (r.abstand || (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))));
+          const links = (r.rang ? r.rang + '. ' : '') + r.name;
+          return '<div class="vf-z vf-mp-spieler' + (r.ich ? ' vf-mp-ich' : '') + (r.aktiv ? '' : ' vf-mp-blass') + '">'
+            + '<span>' + imEsc(links) + '</span><span>' + imEsc(wert) + '</span></div>';
+        }).join('');
+    } else if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
+      const pids = Object.keys(mg.geister);
+      if (pids.length) {
+        html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(t('WLAN')) + ' · ' + (pids.length + 1) + '</span></div>'
+          + pids.map((id) => '<div class="vf-z vf-mp-spieler"><span>' + imEsc((mg.geister[id] && mg.geister[id].name) || '?') + '</span><span></span></div>').join('');
+      }
+    }
+    listeEl.hidden = !html;
+    if (listeEl._html !== html) {
+      listeEl._html = html;
+      listeEl.innerHTML = html;
+    }
+    imVfHudSync();
+  }
   function imStandZeichnen() {
     const el = $('im-stand');
-    if (!el) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     const imAktivRennen = im.an && !!im.rennen && !!im.raum && (imImRennen() || raceState === 'finished');
+    if (virt) {
+      // v1.8.266: Im virtuellen Fahren erscheinen Mitspieler direkt im Info-Kasten (.vf-hud), nicht als eigene Pille.
+      if (el) el.hidden = true;
+      imVfStandZeichnen(imAktivRennen);
+      imEchtHudTaktPruefen();
+      return;
+    }
+    if (!el) return;
     const wlanEchtAktiv = !imAktivRennen && !virt && typeof mp !== 'undefined' && mp && mp.an
       && typeof eoQuellenSync === 'function' && eoQuellenSync(false).length > 0
       && !!(($('tab-race') || {}).classList && $('tab-race').classList.contains('active'));

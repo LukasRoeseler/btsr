@@ -188,6 +188,7 @@
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;
     mg.andereEcht = andereEcht;
+    if (virt && typeof imStandZeichnen === 'function') imStandZeichnen();
   }
 
   // Aus vfSzeneMalen (60d-virtuell.js), nach den Internet-Geistern.

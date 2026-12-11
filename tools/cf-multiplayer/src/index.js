@@ -29,6 +29,112 @@ const EVT_RATE_MAX = 15;         // max incoming control/event frames per second
 const PING_RATE_MAX = 10;        // max incoming ping frames per second per WebSocket
 const MODI = ['laps', 'time', 'practice', 'qualifying', 'endurance', 'knockout', 'derby'];
 
+// v1.8.266 BESTELLT: Dedicated Daily Practice room (up to 8 players, virtual driving, practice only,
+// daily rotating long & interesting tracks, RAM-only EU DO with 0-cost hibernation when empty).
+const DAILY_CODE = 'DAY24';
+const DAILY_NAME = 'Tägliches Training';
+const DAILY_TZ = 'Europe/Berlin';
+const DAILY_UMG_FREI = { bo: 'rore', ba: 'asphalt', tz: 'mittag', hm: 'klar', zm: 0, bm: 'modell', ma: 'aus', rf: 1, sn: 0 };
+const DAILY_UMG_BAHN = { bo: 'rore', ba: 'kunststoff', tz: 'mittag', hm: 'klar', zm: 0, bm: 'modell', ma: 'aus', rf: 1, sn: 0 };
+const DAILY_TRACKS = [
+  { f: 'hockenheim', n: 'Hockenheimring (WIP)', umg: DAILY_UMG_FREI },
+  { c: 'SG2RLGR3LGHLGLJR4G3R2@270', n: 'Balkonia 50 Kilometers', umg: DAILY_UMG_BAHN },
+  { f: 'sachsenring', n: 'Sachsenring (WIP)', umg: DAILY_UMG_FREI },
+  { c: 'SRRLLHGGRRJRRRRG', n: 'Marinella Bay', umg: DAILY_UMG_BAHN },
+  { f: 'toerner3', n: 'Törnerschleife V3', umg: DAILY_UMG_FREI },
+  { c: 'SRRLQWRRGRRLQWRR', n: 'Road Amerigo', umg: DAILY_UMG_BAHN },
+  { f: 'zolder', n: 'Circuit Zolder (WIP)', umg: DAILY_UMG_FREI },
+  { c: 'SGRHLGJR4LR2GRG@270', n: 'Circuit Du Sol', umg: DAILY_UMG_BAHN },
+  { f: 'indeqBruecke', n: 'Törnerschleife 2.0 mit Brücke', umg: DAILY_UMG_FREI },
+  { c: 'SRRRQQRRWWLRRRGL', n: 'Francorella', umg: DAILY_UMG_BAHN },
+  { f: 'meppen', n: 'Racepark Meppen (WIP)', umg: DAILY_UMG_FREI },
+  { c: 'SLRRRRJRRRRGGLHG', n: 'Vegasina', umg: DAILY_UMG_BAHN },
+  { f: 'indeq', n: 'Törnerschleife 2.0', umg: DAILY_UMG_FREI },
+  { c: 'SRRRGLRGHJRRRRLG', n: 'Long Beacho', umg: DAILY_UMG_BAHN }
+];
+
+let dailyBerlinFmt = null;
+export function dailyInfo(now = Date.now()) {
+  let y = 2026, mo = 1, d = 1, hh = 0, mm = 0, ss = 0;
+  try {
+    if (!dailyBerlinFmt) {
+      dailyBerlinFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: DAILY_TZ,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+    const p = {};
+    dailyBerlinFmt.formatToParts(new Date(now)).forEach((x) => { p[x.type] = x.value; });
+    y = Number(p.year) || 2026;
+    mo = Number(p.month) || 1;
+    d = Number(p.day) || 1;
+    hh = (Number(p.hour) || 0) % 24;
+    mm = Number(p.minute) || 0;
+    ss = Number(p.second) || 0;
+  } catch (e) {
+    const dt = new Date(now + 3600_000);
+    y = dt.getUTCFullYear(); mo = dt.getUTCMonth() + 1; d = dt.getUTCDate();
+    hh = dt.getUTCHours(); mm = dt.getUTCMinutes(); ss = dt.getUTCSeconds();
+  }
+  const pad2 = (n) => (n < 10 ? '0' + n : String(n));
+  const key = `${y}-${pad2(mo)}-${pad2(d)}`;
+  const dayNum = Math.floor(Date.UTC(y, mo - 1, d) / 86400000);
+  const idx = ((dayNum % DAILY_TRACKS.length) + DAILY_TRACKS.length) % DAILY_TRACKS.length;
+  const track = DAILY_TRACKS[idx];
+  const secLeft = Math.max(5, 86400 - (hh * 3600 + mm * 60 + ss));
+  const nextMidnightAt = now + secLeft * 1000;
+  const st = track.f
+    ? { m: 'v', f: track.f, g: 0, n: track.n }
+    : { m: 'v', f: '', g: 0, c: track.c, n: track.n };
+  const plan = sanitizePlan({
+    modus: 'practice',
+    limit: 0,
+    wx: 'dry',
+    wxChange: false,
+    fliegend: false,
+    pit: 0,
+    tank: 0,
+    autoGelb: 'aus',
+    preset: '',
+    ampelVerzog: 0,
+    x: JSON.stringify({
+      st,
+      fz: { m: 'v', fg: 'gt3', zw: 0, sch: 0, spr: 0, rei: 0 },
+      umg: track.umg,
+      fest: 1,
+      tag: key
+    })
+  });
+  return { key, dayNum, idx, track, plan, nextMidnightAt };
+}
+
+function dailyLobbyEntry(now, count = 0) {
+  const d = dailyInfo(now);
+  return {
+    code: DAILY_CODE,
+    rname: DAILY_NAME,
+    host: '',
+    track: d.track.n,
+    n: Math.max(0, Math.min(MAX_PLAYERS, count | 0)),
+    max: MAX_PLAYERS,
+    m: 'v',
+    phase: 'rennen',
+    modus: 'practice',
+    limit: 0,
+    lap: 0,
+    startAt: 0,
+    alterS: 0,
+    fest: true,
+    tag: d.key
+  };
+}
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -187,6 +293,13 @@ function extractTrackName(raum) {
 
 function buildLobbyEntry(raum, now) {
   const pids = Object.keys(raum.spieler || {});
+  if (raum.fest) {
+    return Object.assign(dailyLobbyEntry(now, pids.length), {
+      track: extractTrackName(raum) || dailyInfo(now).track.n,
+      erstellt: raum.erstellt || now,
+      erneuert: now
+    });
+  }
   const host = raum.spieler[raum.host] || raum.spieler[pids[0]] || {};
   let maxLap = 0;
   let allFinished = false;
@@ -301,7 +414,12 @@ export class LobbyDO extends DurableObject {
 
     if (request.method === 'GET' && url.pathname === '/list') {
       const out = [];
+      let dailyCount = 0;
       for (const e of this.rooms.values()) {
+        if (e.code === DAILY_CODE) {
+          dailyCount = e.n || 0;
+          continue;
+        }
         out.push({
           code: e.code,
           rname: e.rname || '',
@@ -319,6 +437,7 @@ export class LobbyDO extends DurableObject {
         });
       }
       out.sort((a, b) => (b.n - a.n) || (a.alterS - b.alterS));
+      out.unshift(dailyLobbyEntry(now, dailyCount));
       return Response.json({ ok: true, zeit: now, raeume: out });
     }
 
@@ -326,7 +445,7 @@ export class LobbyDO extends DurableObject {
       const body = await readJsonBody(request);
       if (body.err) return Response.json({ ok: false, fehler: body.err }, { status: body.status });
       const code = normCode(body.data.code);
-      return Response.json({ ok: true, exists: !!(code && this.rooms.has(code)) });
+      return Response.json({ ok: true, exists: !!(code && (code === DAILY_CODE || this.rooms.has(code))) });
     }
 
     if (request.method === 'POST' && url.pathname === '/upsert') {
@@ -439,21 +558,78 @@ export class RoomDO extends DurableObject {
       };
     }
     if (!meta || !Object.keys(spieler).length) return;
-    const hostPid = spieler[meta.host] ? meta.host : Object.keys(spieler)[0];
+    const isDaily = meta.code === DAILY_CODE;
+    const hostPid = isDaily ? '' : (spieler[meta.host] ? meta.host : Object.keys(spieler)[0]);
+    const daily = isDaily ? dailyInfo(now) : null;
     this.raum = {
       code: meta.code,
       host: hostPid,
-      phase: meta.phase || 'lobby',
-      plan: meta.plan ? sanitizePlan(meta.plan) : sanitizePlan({}),
-      start: null,
-      nr: meta.nr || 0,
+      fest: isDaily,
+      dayKey: daily ? daily.key : '',
+      phase: isDaily ? 'rennen' : (meta.phase || 'lobby'),
+      plan: daily ? daily.plan : (meta.plan ? sanitizePlan(meta.plan) : sanitizePlan({})),
+      start: daily ? { nr: daily.dayNum, at: now } : null,
+      nr: daily ? daily.dayNum : (meta.nr || 0),
       endeNr: meta.endeNr || 0,
-      pub: meta.pub !== false,
-      rname: meta.rname || '',
+      pub: isDaily ? true : (meta.pub !== false),
+      rname: isDaily ? DAILY_NAME : (meta.rname || ''),
       erstellt: meta.erstellt || now,
       spieler
     };
     this.lastActivity = now;
+  }
+
+  ensureDailyRoom(now) {
+    const d = dailyInfo(now);
+    if (!this.raum) {
+      this.raum = {
+        code: DAILY_CODE,
+        host: '',
+        fest: true,
+        dayKey: d.key,
+        phase: 'rennen',
+        plan: d.plan,
+        start: { nr: d.dayNum, at: now },
+        nr: d.dayNum,
+        endeNr: 0,
+        pub: true,
+        rname: DAILY_NAME,
+        erstellt: now,
+        spieler: {}
+      };
+      this.meister = null;
+      this.hostOfflineAt = 0;
+      this.lastActivity = now;
+      return { rotated: false, info: d };
+    }
+    if (this.raum.fest && this.raum.dayKey !== d.key) {
+      this.raum.dayKey = d.key;
+      this.raum.plan = d.plan;
+      this.raum.phase = 'rennen';
+      this.raum.nr = d.dayNum;
+      this.raum.start = { nr: d.dayNum, at: now + START_LEAD_MS };
+      for (const p of Object.values(this.raum.spieler)) {
+        p.s = null;
+        p.ts = null;
+      }
+      return { rotated: true, info: d };
+    }
+    return { rotated: false, info: d };
+  }
+
+  async broadcastDailyRotation(now) {
+    if (!this.raum || !this.raum.fest) return;
+    const pubRoom = this.publicRoom(now);
+    this.broadcast({
+      t: 'start',
+      start: this.raum.start,
+      plan: this.raum.plan,
+      phase: 'rennen',
+      raum: pubRoom,
+      zeit: now
+    });
+    await this.syncLobby(now, true);
+    await this.updateAlarm(now);
   }
 
   publicRoom(now) {
@@ -474,6 +650,9 @@ export class RoomDO extends DurableObject {
     return {
       code: r.code,
       host: r.host,
+      fest: !!r.fest,
+      tag: r.fest ? (r.dayKey || '') : '',
+      max: MAX_PLAYERS,
       phase: r.phase,
       plan: r.plan,
       start: r.start || null,
@@ -516,8 +695,9 @@ export class RoomDO extends DurableObject {
       return;
     }
     const idleAt = (this.lastActivity || now) + ROOM_IDLE_MS;
-    const hostAt = this.hostOfflineAt > 0 ? (this.hostOfflineAt + HOST_GRACE_MS) : Infinity;
-    await this.ctx.storage.setAlarm(Math.min(idleAt, hostAt));
+    const hostAt = !this.raum.fest && this.hostOfflineAt > 0 ? (this.hostOfflineAt + HOST_GRACE_MS) : Infinity;
+    const dailyAt = this.raum.fest ? dailyInfo(now).nextMidnightAt : Infinity;
+    await this.ctx.storage.setAlarm(Math.min(idleAt, hostAt, dailyAt));
   }
 
   async syncLobby(now, force = false) {
@@ -587,8 +767,9 @@ export class RoomDO extends DurableObject {
   }
 
   async removeGuest(pid, exceptWs = null) {
-    if (!this.raum || !this.raum.spieler[pid] || pid === this.raum.host) return;
+    if (!this.raum || !this.raum.spieler[pid] || (!this.raum.fest && pid === this.raum.host)) return;
     const now = Date.now();
+    const wasDaily = !!this.raum.fest;
     delete this.raum.spieler[pid];
     this.lastActivity = now;
     for (const ws of this.getSockets()) {
@@ -600,6 +781,17 @@ export class RoomDO extends DurableObject {
           try { ws.close(1000, 'left'); } catch (e) { /* ignore */ }
         }
       }
+    }
+    if (wasDaily && !Object.keys(this.raum.spieler).length) {
+      // Dedicated room empty -> reset lobby count to 0 and release RAM for 0-cost hibernation.
+      await this.removeFromLobby(DAILY_CODE);
+      this.raum = null;
+      this.lastActivity = 0;
+      this.lastLobbyPush = 0;
+      if (this.ctx && this.ctx.storage && typeof this.ctx.storage.deleteAlarm === 'function') {
+        await this.ctx.storage.deleteAlarm();
+      }
+      return;
     }
     this.broadcast({ t: 'raum', raum: this.publicRoom(now), zeit: now }, exceptWs);
     await this.syncLobby(now, true);
@@ -671,10 +863,15 @@ export class RoomDO extends DurableObject {
     if (request.method === 'POST' && url.pathname === '/join') {
       const body = await readJsonBody(request);
       if (body.err) return Response.json({ ok: false, fehler: body.err, zeit: now }, { status: body.status });
+      const d = body.data;
+      const reqCode = normCode(d.code);
+      if (reqCode === DAILY_CODE || (this.raum && this.raum.fest)) {
+        const rot = this.ensureDailyRoom(now);
+        if (rot.rotated) await this.broadcastDailyRotation(now);
+      }
       if (!this.raum) {
         return Response.json({ ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: now }, { status: 404 });
       }
-      const d = body.data;
       this.lastActivity = now;
       const reqPid = String(d.pid || '');
       const reqTok = String(d.tok || '');
@@ -719,7 +916,7 @@ export class RoomDO extends DurableObject {
       const tok = String(body.data.tok || '');
       const p = this.raum.spieler[pid];
       if (!p || p.tok !== tok) return Response.json({ ok: false, fehler: 'nicht im Raum', weg: true, zeit: now }, { status: 403 });
-      if (pid === this.raum.host) {
+      if (!this.raum.fest && pid === this.raum.host) {
         await this.closeRoomImmediately();
       } else {
         await this.removeGuest(pid);
@@ -734,6 +931,10 @@ export class RoomDO extends DurableObject {
       }
       if (!this.raum) {
         return Response.json({ ok: false, fehler: 'Raum nicht gefunden', weg: true, zeit: now }, { status: 404 });
+      }
+      if (this.raum.fest) {
+        const rot = this.ensureDailyRoom(now);
+        if (rot.rotated) await this.broadcastDailyRotation(now);
       }
       const pid = String(url.searchParams.get('pid') || '');
       const tok = String(url.searchParams.get('tok') || '');
@@ -830,7 +1031,11 @@ export class RoomDO extends DurableObject {
 
     if (!consumeToken(bucket, 'evt', EVT_RATE_MAX, now)) return;
 
-    const isHost = pid === this.raum.host;
+    const isHost = !this.raum.fest && pid === this.raum.host;
+    if (this.raum.fest && this.raum.dayKey !== dailyInfo(now).key) {
+      const rot = this.ensureDailyRoom(now);
+      if (rot.rotated) await this.broadcastDailyRotation(now);
+    }
 
     if (type === 'info') {
       const prevInfo = player.info || {};
@@ -950,7 +1155,7 @@ export class RoomDO extends DurableObject {
     if (this.hasOpenSocketFor(pid, ws)) return;
 
     const now = Date.now();
-    if (pid === this.raum.host) {
+    if (!this.raum.fest && pid === this.raum.host) {
       this.hostOfflineAt = now;
       await this.updateAlarm(now);
     } else {
@@ -970,6 +1175,27 @@ export class RoomDO extends DurableObject {
     this.restoreIfHibernated();
     if (!this.raum) return;
     const now = Date.now();
+    if (this.raum.fest) {
+      if (!Object.keys(this.raum.spieler || {}).length) {
+        await this.removeFromLobby(DAILY_CODE);
+        this.raum = null;
+        if (this.ctx && this.ctx.storage && typeof this.ctx.storage.deleteAlarm === 'function') {
+          await this.ctx.storage.deleteAlarm();
+        }
+        return;
+      }
+      if ((now - (this.lastActivity || 0)) >= ROOM_IDLE_MS - 100) {
+        await this.closeRoomImmediately();
+        return;
+      }
+      const rot = this.ensureDailyRoom(now);
+      if (rot.rotated) {
+        await this.broadcastDailyRotation(now);
+        return;
+      }
+      await this.updateAlarm(now);
+      return;
+    }
     if (this.hostOfflineAt > 0 && (now - this.hostOfflineAt) >= HOST_GRACE_MS - 100) {
       if (!this.hasOpenSocketFor(this.raum.host)) {
         await this.closeRoomImmediately();
@@ -1027,8 +1253,12 @@ export default {
       if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
       const lobby = euStub(env.LOBBY, 'global');
       const reqCode = normCode(body.data && body.data.code);
+      if (reqCode === DAILY_CODE) {
+        return jsonRes({ ok: false, fehler: 'Code reserviert', zeit: now }, 409);
+      }
       for (let tries = 0; tries < 10; tries++) {
         const code = (tries === 0 && reqCode) ? reqCode : randStr(CODE_CHARS, CODE_LEN);
+        if (code === DAILY_CODE) continue;
         const check = await lobby.fetch('https://lobby/has', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1059,7 +1289,7 @@ export default {
       const res = await room.fetch('https://room/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body.data)
+        body: JSON.stringify(Object.assign({}, body.data, { code }))
       });
       const data = await res.json();
       return jsonRes(data, res.status);

@@ -4113,6 +4113,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
   .vf-spiegel-innen { border-top: 0; border-radius: 0 0 8px 8px; }
   .vf-spiegel-links, .vf-spiegel-rechts { border-width: 4px; border-radius: 10px; }
+  /* gnen54: runde Kaefer-Aussenspiegel mit Chromrand. */
+  .vf-spiegel-rund { border-radius: 50%; border: 5px solid #c9ced6; box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 0 0 2px #2a2d33; }
   /* v1.3.113 Quality: leichte Vignette (dunkle Bildraender) fuer den kinematografischen Look. */
   .vf-vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
@@ -4146,6 +4148,24 @@
   .vf-abseits { margin: .3em .6em 0; background: #ffb02e; color: #0b0c10; font-size: .7em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .12em; padding: .25em .5em; text-align: center; }
   .vf-abseits[hidden] { display: none; }
+  /* v1.8.266 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
+  .vf-hud.vf-mit-mp { width: 13.4em; }
+  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; }
+  .vf-mp-block[hidden], .vf-mp-srv[hidden], .vf-mp-liste[hidden] { display: none; }
+  .vf-mp-status { font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-status.vf-mp-direct, .vf-mp-status.vf-mp-wlan { color: #3ee07a; }
+  .vf-mp-status.vf-mp-turn { color: #7dd3fc; }
+  .vf-mp-status.vf-mp-connecting { color: #ffc864; }
+  .vf-mp-status.vf-mp-relay { color: #cbd5e1; }
+  .vf-mp-status.vf-mp-host { color: #6ad3ff; }
+  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; }
+  .vf-mp-kopf { padding-bottom: .08em; }
+  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .vf-mp-spieler { font-size: .82em; }
+  .vf-mp-spieler > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; }
+  .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
+  .vf-mp-spieler.vf-mp-blass { opacity: .5; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -6326,7 +6346,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.265</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.266</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7591,7 +7611,7 @@
         <li><span class="dank-wer" data-i18n-skip>Luuke42</span>
           <span class="dank-rolle">Autor und Hauptentwickler von OmegaSim &ndash; die gesamte App: Programm, Fahrphysik, Sounds, Men&uuml;, Strecken, Selbsttest. Auch das Safety Car selbst (die urspr&uuml;ngliche Variante &bdquo;Fahrbahn&ldquo;: f&auml;hrt beim Start die erste Runde mit und h&auml;lt nach Gelb rechts an Start/Ziel).</span></li>
         <li><span class="dank-wer" data-i18n-skip>Gnen54</span>
-          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
+          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Playdater1974 (Bambi007)</span>
           <span class="dank-rolle">Zwei zus&auml;tzliche Parkmodi f&uuml;r das Safety Car: &bdquo;Fahrbahn, wartet bis Gelb&ldquo; (f&auml;hrt beim Start nicht mit) und &bdquo;Neben der Strecke von Hand&ldquo; (wartet neben der Strecke, kehrt nach Gelb zum Startpunkt zur&uuml;ck und verl&auml;sst die Bahn). Dazu die einstellbare Ausfahrt mit den Reglern und die Grenze, dass Folgeautos nie schneller sind als das Safety Car. Sp&auml;ter die robustere Ausfahrt (klappt auch, wenn der Kachelz&auml;hler die Ausfahrtkachel &uuml;berspringt) und der Regler &bdquo;Rand-Vorlauf&ldquo;, damit die Randfahrt fr&uuml;her beginnt als das Abbremsen. Au&szlig;erdem den experimentellen &bdquo;NPC: R&uuml;ckweg mit Lenkung&ldquo; (h&auml;ngt ein NPC fest, setzt er kurz zur&uuml;ck und lenkt zur Innenseite der Kurve). Gebaut und am Tisch getestet.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Mo Kamit</span>
@@ -7633,7 +7653,7 @@
          target="_blank" rel="noopener noreferrer">github.com/ange-yaghi/engine-sim</a> &middot; audio/CREDITS.md</p>
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die 3D-Modelle kommen</h3>
       <p class="muted">Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 und Saxxon Hatcho RS2. Modelle und Texturen stehen unter der Free Art License 1.3 (beim Kongei KK8S mit CC-BY fuer das Originalmodell), die Fahrzeugdaten unter der GNU General Public License, Version 2 oder sp&auml;ter. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.</p>
-      <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
+      <p class="muted">Der VW K&auml;fer 1303 RS und der VW Fusca 1500 Oettinger sind eigene Konstruktionen von Gnen54 (OmegaSim CAD) und stehen unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.</p>
@@ -7687,6 +7707,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
         <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>
         <li>Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-wei&#223;en Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten K&#252;hlturm, dem ehemaligen Kraftwerk, Boxengeb&#228;ude, Startampel-Gantry und OSM-Waldg&#252;rtel.</li>
         <li>Virtuelles Fahren: Neue echte Rennstrecke Sachsenring (WIP) aus OpenStreetMap, Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten Gegen-Uhrzeigersinn-Verlauf (~3,64 km, ~33 m H&#246;henunterschied mit Omega, Wasserfall und Queckenberg), Querneigung in den Kurven, 19 Kiesbetten, Asphalt-Auslaufzonen, rot-gelbe FIA-Randsteine mit Kunstrasen und Fahrwerksrattern, linke Boxengasse mit Boxenmauer, Sicherheitsbarrieren und Reifenstapel sowie eine eigene 3D-Szenerie (Boxenanlage, runder Start- und Zielturm, gestufte Haupttrib&#252;ne, blaue Fu&#223;g&#228;ngerbr&#252;cke, Startampel-Gantry und OSM-Waldfl&#228;chen).</li>
@@ -13107,6 +13128,7 @@
           <optgroup label="Aufnahmen des Nutzers (WIP)">
           <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
           <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
+          <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
           <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
           </optgroup>
         </select></div>

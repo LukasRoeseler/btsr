@@ -32510,7 +32510,7 @@
     if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
     const f = [], merkTab = kAktiverTab();
     const W = 1280, H = 720;
-    const innen = vfSpiegelRechtecke(W, H, 'v5r', 1);
+    const innen = vfSpiegelRechtecke(W, H, 'v5r', 1, 'innen');
     if (innen.length !== 1 || innen[0].art !== 'innen') f.push('kein einzelner Innenspiegel');
     else {
       const q = innen[0].q;
@@ -32518,7 +32518,7 @@
       if (q[3] > H * 0.1) f.push('Innenspiegel ' + q[3] + ' px hoch (kein schmaler Streifen)');
       if (Math.abs(q[0] + q[2] / 2 - W / 2) > 1) f.push('Innenspiegel nicht mittig');
     }
-    const sp = vfSpiegelRechtecke(W, H, 'spider', 1);
+    const sp = vfSpiegelRechtecke(W, H, 'spider', 1, 'innen');
     if (sp.length !== 2 || !(sp[0].q[0] < W / 4) || !(sp[1].q[0] > W / 2) || sp.some((s) => s.q[1] + s.q[3] > H / 2)) f.push('Spider-Aussenspiegel: ' + JSON.stringify(sp.map((s) => s.q)));
     let mass = 'Innenspiegel ' + (innen[0] ? innen[0].q[2] + 'x' + innen[0].q[3] : '?') + ' oben mittig, Spider 2 Aussenspiegel';
     const roh = {};
@@ -32544,6 +32544,53 @@
           VF.kamera = 'verfolger'; vfMalen();
           if (VF.schicht.querySelector('.vf-spiegel')) f.push('Spiegel bleibt in der Verfolgerkamera');
           mass += ', live oben am Rand';
+        }
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      VF.kamera = null;
+      for (const k of Object.keys(roh)) { try { if (roh[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[k]); } catch (e) { /* privat */ } }
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  // gnen54 (09.12.2026): dritte Stufe "Aussenspiegel" - zwei runde Spiegel links und rechts, ein Drittel ueber dem Bildrand.
+  stAdd('Virtuell PR Gnen54 (09.12.2026): Rueckspiegel dreistufig, runde Aussenspiegel bei allen Autos', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], merkTab = kAktiverTab(), W = 1280, H = 720;
+    for (const a of ['v5r', 'spider']) {
+      const r = vfSpiegelRechtecke(W, H, a, 1, 'aussen');
+      if (r.length !== 2 || !r.every((s) => s.rund)) { f.push(a + ': nicht zwei runde Spiegel'); continue; }
+      const [l, re] = r;
+      if (l.q[2] !== l.q[3]) f.push(a + ': Spiegel nicht quadratisch');
+      if (!(l.q[0] < 0 && l.q[0] + l.q[2] > 0)) f.push(a + ': linker Spiegel nicht teils ueber dem Rand');
+      if (!(re.q[0] < W && re.q[0] + re.q[2] > W)) f.push(a + ': rechter Spiegel nicht teils ueber dem Rand');
+      if (l.q[1] + l.q[3] > H / 2) f.push(a + ': Spiegel zu hoch');
+    }
+    const roh = {};
+    for (const k of [VF_SPIEGEL_STORE, VF_KAMERA_STORE, VF_AUTO_STORE]) { try { roh[k] = localStorage.getItem(k); } catch (e) { roh[k] = null; } }
+    let mass = 'v5r und Spider je 2 runde Aussenspiegel am Rand';
+    try {
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aussen');
+      if (vfSpiegelArt() !== 'aussen') f.push('Stufe aussen nicht erkannt');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'an');
+      if (vfSpiegelArt() !== 'innen') f.push('bisheriger Wert an ist nicht mehr Innenspiegel');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aus');
+      if (vfSpiegelAn()) f.push('aus schaltet nicht ab');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aussen'); localStorage.setItem(VF_KAMERA_STORE, 'haube'); localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      VF.kamera = null;
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) {
+        const t0 = performance.now();
+        while (!(VF.modell || VF.modellFehl) && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 100));
+        vfLadenEnde();
+        if (!VF.modell) mass += ', Live-Teil uebersprungen (kein Modell)';
+        else {
+          vfMalen();
+          const e = VF.schicht.querySelectorAll('.vf-spiegel-rund');
+          if (e.length !== 2) f.push(e.length + ' runde Spiegel live statt 2');
+          if (VF.schicht.querySelector('.vf-spiegel-innen')) f.push('Innenspiegel zusaetzlich sichtbar');
+          mass += ', live 2 runde Spiegel';
         }
       }
     } finally {
@@ -37974,11 +38021,11 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
-      if (L.slice(0, 9).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 9).join());
-      const sd = L.slice(9);
+      if (L.slice(0, 10).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 10).join());
+      const sd = L.slice(10);
       if (!sd.length || sd.some((id) => !/Speed Dreams/.test(vfAutoName(id)))) f.push('hinter Gnen54 nicht nur Speed Dreams: ' + sd.join());
       if (sd[0] !== 'v5r') f.push('Speed Dreams beginnt mit ' + sd[0]);
       if (new Set(L).size !== L.length) f.push('doppelte Autos');
@@ -38651,6 +38698,30 @@
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
+  stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [];
+    const hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    try {
+      if (!vfAutoListe().some((a) => a.v === 'fusca')) f.push('Fusca fehlt in der Liste');
+      if (VF_MOTOR_FEST.fusca !== 'fusca1500') f.push('Fusca-Klang ' + VF_MOTOR_FEST.fusca);
+      const L = await hol('audio/loops.json');
+      if (!L.fusca1500 || L.fusca1500.turbo || !(L.fusca1500.crackle < 0.3)) f.push('fusca1500 in loops.json fehlt oder mit Turbo');
+      for (const a of ['fusca', 'kaefer']) {
+        const O = vfModellPfad(a), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+        const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+        if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push(a + ' Dateilaenge');
+        if (P.format !== 'k16') f.push(a + ' leicht nicht kompakt');
+        for (const n of ['Innenraum', 'Lenkrad', 'Fahrer', 'Kasten Kofferraum']) {
+          const t = A.teile.find((x) => x.name === n);
+          if (!t) f.push(a + ' ohne ' + n); else if (t.rolle !== 'dekor') f.push(a + ' ' + n + ' wird mitlackiert');
+        }
+        if (!(A.haube && A.haube.vor < 0.5 && A.haube.seite > 0)) f.push(a + ' Kamera nicht auf dem Fahrerplatz');
+        mass.push(a + ' ' + (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell v1.8.105: Porsche Rot / Gold dunkelrot, goldene Felgen (volle und Performance-Fassung), Glanzlack in Quality und Ultra', async () => {
     if (typeof vfModellBauen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     const f = [], m = [];
@@ -43974,6 +44045,101 @@
         if (lsVor[k] === null) localStorage.removeItem(k);
         else localStorage.setItem(k, lsVor[k]);
       }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.266: Virtuelle MP-Anzeige im Info-Kasten (.vf-hud) + Taegliches Training (DAY24) ----
+  stAdd('Online v1.8.266: Server-Status & Mitspieler im virtuellen HUD (.vf-hud) + Taegliches Training (DAY24) & Rundenzeiten', () => {
+    const f = [];
+    const mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const cfVor = { aktiv: imCf.aktiv, state: imCf.state, rtt: imCf.rtt };
+    const rsVor = typeof raceState !== 'undefined' ? raceState : 'idle';
+    const tilesVor = currentTrackTiles;
+    const streckeVor = localStorage.getItem(VF_STRECKE_STORE);
+    const autoVor = localStorage.getItem(VF_AUTO_STORE);
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    try {
+      // 1. Code DAY24 gueltig + imBrowserMischen pinnt fest:true immer oben
+      if (imCodeNorm('DAY24') !== 'DAY24') f.push('imCodeNorm DAY24 ungueltig');
+      const gem = imBrowserMischen([
+        { code: 'AB234', rname: 'UserRaum', host: 'Max', track: 'Hockenheimring (WIP)', n: 5, max: 8, m: 'v', phase: 'lobby', modus: 'laps', limit: 5, alterS: 10 },
+        { code: 'DAY24', rname: 'Tägliches Training', host: '', track: 'Sachsenring (WIP)', n: 0, max: 8, m: 'v', phase: 'rennen', modus: 'practice', limit: 0, alterS: 0, fest: true }
+      ], []);
+      if (!gem.length || gem[0].code !== 'DAY24' || !gem[0].fest) f.push('DAY24 nicht oben gepinnt: ' + (gem[0] && gem[0].code));
+      imBrowserZeichnen(gem, Date.now());
+      const trHtml = ($('im-liste') && $('im-liste').innerHTML) || '';
+      if (trHtml.indexOf('DAY24') < 0 || trHtml.indexOf('24/7') < 0 || trHtml.indexOf('0/8') < 0) {
+        f.push('Server-Browser DAY24 Zeile unvollstaendig');
+      }
+
+      // 2. Lobby & FAHREN fuer DAY24 (Training starten, keine Host-Knoepfe)
+      const dayPlan = {
+        modus: 'practice', limit: 0, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: 'SR3G2R3G', n: 'Testkurs' }, fz: { m: 'v', fg: 'gt3', zw: 0 }, fest: 1 })
+      };
+      im.an = true; im.code = 'DAY24'; im.pid = 'p1'; im.host = '';
+      im.raum = {
+        code: 'DAY24', host: '', fest: true, max: 8, phase: 'rennen', rname: 'Tägliches Training',
+        plan: dayPlan, start: { nr: 20798, at: Date.now() - 5000 },
+        spieler: [
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'gt3' }, alter: 0, s: { r: '20798', n: 2, b: 12345, l: 12500, f: 0 } },
+          { pid: 'p2', name: 'Bob', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20798', n: 1, b: 13100, l: 13100, f: 0 } }
+        ]
+      };
+      im.rennen = null;
+      imCf.aktiv = true; imCf.state = 'open'; imCf.rtt = 28;
+      if (!imKannLaufendemBeitreten(im.raum)) f.push('imKannLaufendemBeitreten fuer DAY24 false');
+      imZeichnen();
+      if ($('im-start') && ($('im-start').hidden || $('im-start').textContent !== t('Training starten'))) {
+        f.push('im-start in DAY24 falsch: ' + ($('im-start') && $('im-start').textContent));
+      }
+      if ($('im-ende') && !$('im-ende').hidden) f.push('im-ende in DAY24 sichtbar');
+
+      // 3. Virtuelles Fahren im MP: Server-Status & Mitspieler im .vf-hud, alte Pillen versteckt, Rundenzeiten gespeichert
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      const testTiles = codeToTrack('SR3G2R3G').tiles;
+      currentTrackTiles = testTiles;
+      im.rennen = { nr: 20798, at: Date.now() - 5000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      let gespeichert = null;
+      if (skVor) skVirtuellFahrtEnde = (d) => { gespeichert = d; };
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, mpZeiten: true })) {
+        f.push('virtuellStarten fehlgeschlagen');
+      } else {
+        imHudBadgeUpdate(true);
+        imStandZeichnen();
+        if ($('vf-mp-badge') && !$('vf-mp-badge').hidden) f.push('#vf-mp-badge schwebt noch im virtuellen Fahren');
+        if ($('im-stand') && !$('im-stand').hidden) f.push('#im-stand schwebt noch im virtuellen Fahren');
+        if (!VF.hud || !VF.hud.classList.contains('vf-mit-mp')) f.push('VF.hud ohne vf-mit-mp');
+        const srv = VF.hud && VF.hud.querySelector('.vf-mp-status');
+        const lst = VF.hud && VF.hud.querySelector('.vf-mp-liste');
+        if (!srv || srv.closest('.vf-mp-srv').hidden || srv.textContent.indexOf('28 ms') < 0) {
+          f.push('Server-Status fehlt im .vf-hud: ' + (srv && srv.textContent));
+        }
+        if (!lst || lst.hidden || lst.textContent.indexOf('Alice') < 0 || lst.textContent.indexOf('Bob') < 0 || lst.textContent.indexOf('2/8') < 0) {
+          f.push('Mitspieler fehlen im .vf-hud: ' + (lst && lst.textContent));
+        }
+        if (VF.zeitLauf) VF.zeitLauf.runden.push(12345);
+        virtuellBeenden();
+        if (!gespeichert || !gespeichert.runden || gespeichert.runden[0] !== 12345) {
+          f.push('mpZeiten hat Rundenzeit beim Beenden nicht gespeichert');
+        }
+      }
+      mass.push('DAY24 gepinnt + Training starten, Server+Spieler im .vf-hud (0 schwebende Pillen), Rundenzeiten gespeichert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      imCf.aktiv = cfVor.aktiv; imCf.state = cfVor.state; imCf.rtt = cfVor.rtt;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      if (streckeVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, streckeVor);
+      if (autoVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, autoVor);
+      imZeichnen();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

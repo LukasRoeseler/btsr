@@ -4113,6 +4113,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
   .vf-spiegel-innen { border-top: 0; border-radius: 0 0 8px 8px; }
   .vf-spiegel-links, .vf-spiegel-rechts { border-width: 4px; border-radius: 10px; }
+  /* gnen54: runde Kaefer-Aussenspiegel mit Chromrand. */
+  .vf-spiegel-rund { border-radius: 50%; border: 5px solid #c9ced6; box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 0 0 2px #2a2d33; }
   /* v1.3.113 Quality: leichte Vignette (dunkle Bildraender) fuer den kinematografischen Look. */
   .vf-vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
@@ -4146,6 +4148,24 @@
   .vf-abseits { margin: .3em .6em 0; background: #ffb02e; color: #0b0c10; font-size: .7em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .12em; padding: .25em .5em; text-align: center; }
   .vf-abseits[hidden] { display: none; }
+  /* v1.8.266 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
+  .vf-hud.vf-mit-mp { width: 13.4em; }
+  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; }
+  .vf-mp-block[hidden], .vf-mp-srv[hidden], .vf-mp-liste[hidden] { display: none; }
+  .vf-mp-status { font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-status.vf-mp-direct, .vf-mp-status.vf-mp-wlan { color: #3ee07a; }
+  .vf-mp-status.vf-mp-turn { color: #7dd3fc; }
+  .vf-mp-status.vf-mp-connecting { color: #ffc864; }
+  .vf-mp-status.vf-mp-relay { color: #cbd5e1; }
+  .vf-mp-status.vf-mp-host { color: #6ad3ff; }
+  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; }
+  .vf-mp-kopf { padding-bottom: .08em; }
+  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .vf-mp-spieler { font-size: .82em; }
+  .vf-mp-spieler > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; }
+  .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
+  .vf-mp-spieler.vf-mp-blass { opacity: .5; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -6326,7 +6346,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.265</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.266</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7591,7 +7611,7 @@
         <li><span class="dank-wer" data-i18n-skip>Luuke42</span>
           <span class="dank-rolle">Autor und Hauptentwickler von OmegaSim &ndash; die gesamte App: Programm, Fahrphysik, Sounds, Men&uuml;, Strecken, Selbsttest. Auch das Safety Car selbst (die urspr&uuml;ngliche Variante &bdquo;Fahrbahn&ldquo;: f&auml;hrt beim Start die erste Runde mit und h&auml;lt nach Gelb rechts an Start/Ziel).</span></li>
         <li><span class="dank-wer" data-i18n-skip>Gnen54</span>
-          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
+          <span class="dank-rolle">Virtuelles Fahren: die Fahrzeuge VW K&#228;fer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der T&#246;rnerschleife, Boxengasse und Boxenbucht, R&#252;ckw&#228;rtsgang, Ladebild, leichte Modelle f&#252;r Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage &#8222;Akku kritisch&#8220; und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Playdater1974 (Bambi007)</span>
           <span class="dank-rolle">Zwei zus&auml;tzliche Parkmodi f&uuml;r das Safety Car: &bdquo;Fahrbahn, wartet bis Gelb&ldquo; (f&auml;hrt beim Start nicht mit) und &bdquo;Neben der Strecke von Hand&ldquo; (wartet neben der Strecke, kehrt nach Gelb zum Startpunkt zur&uuml;ck und verl&auml;sst die Bahn). Dazu die einstellbare Ausfahrt mit den Reglern und die Grenze, dass Folgeautos nie schneller sind als das Safety Car. Sp&auml;ter die robustere Ausfahrt (klappt auch, wenn der Kachelz&auml;hler die Ausfahrtkachel &uuml;berspringt) und der Regler &bdquo;Rand-Vorlauf&ldquo;, damit die Randfahrt fr&uuml;her beginnt als das Abbremsen. Au&szlig;erdem den experimentellen &bdquo;NPC: R&uuml;ckweg mit Lenkung&ldquo; (h&auml;ngt ein NPC fest, setzt er kurz zur&uuml;ck und lenkt zur Innenseite der Kurve). Gebaut und am Tisch getestet.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Mo Kamit</span>
@@ -7633,7 +7653,7 @@
          target="_blank" rel="noopener noreferrer">github.com/ange-yaghi/engine-sim</a> &middot; audio/CREDITS.md</p>
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die 3D-Modelle kommen</h3>
       <p class="muted">Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300, Archer R-9, Morley R900, Vortex GT, Kongei KK8S, Boxer 96 Carson Tuners Edition, FMC Centre RS1 und Saxxon Hatcho RS2. Modelle und Texturen stehen unter der Free Art License 1.3 (beim Kongei KK8S mit CC-BY fuer das Originalmodell), die Fahrzeugdaten unter der GNU General Public License, Version 2 oder sp&auml;ter. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.</p>
-      <p class="muted">Der VW K&auml;fer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
+      <p class="muted">Der VW K&auml;fer 1303 RS und der VW Fusca 1500 Oettinger sind eigene Konstruktionen von Gnen54 (OmegaSim CAD) und stehen unter Creative Commons Namensnennung 4.0 (CC BY 4.0).</p>
       <p class="muted">Spider NG1: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie MODIplay MP-1 Spider von Sturmkind, 3D-Daten f&uuml;r HYBRID von Thomas Strobel (FREAKPALACE Customs). Freigabe von Sturmkind am 16.11.2026: Verwendung erlaubt, solange die Karosserien nicht kommerziell verkauft werden. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">VW Caravelle (Bulli): Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika), mit schriftlicher Erlaubnis von Vehicle World zur Weitergabe an die Carrera-Hybrid-Community. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0.</p>
       <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/gt3/LIZENZ.txt.</p>
@@ -7687,6 +7707,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
         <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>
         <li>Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-wei&#223;en Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten K&#252;hlturm, dem ehemaligen Kraftwerk, Boxengeb&#228;ude, Startampel-Gantry und OSM-Waldg&#252;rtel.</li>
         <li>Virtuelles Fahren: Neue echte Rennstrecke Sachsenring (WIP) aus OpenStreetMap, Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten Gegen-Uhrzeigersinn-Verlauf (~3,64 km, ~33 m H&#246;henunterschied mit Omega, Wasserfall und Queckenberg), Querneigung in den Kurven, 19 Kiesbetten, Asphalt-Auslaufzonen, rot-gelbe FIA-Randsteine mit Kunstrasen und Fahrwerksrattern, linke Boxengasse mit Boxenmauer, Sicherheitsbarrieren und Reifenstapel sowie eine eigene 3D-Szenerie (Boxenanlage, runder Start- und Zielturm, gestufte Haupttrib&#252;ne, blaue Fu&#223;g&#228;ngerbr&#252;cke, Startampel-Gantry und OSM-Waldfl&#228;chen).</li>
@@ -13107,6 +13128,7 @@
           <optgroup label="Aufnahmen des Nutzers (WIP)">
           <option value="amg_gt3">AMG GT3: V8, Cross-Plane (Aufnahme)</option>
           <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
+          <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
           <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin (Aufnahme)</option>
           </optgroup>
         </select></div>
@@ -18633,6 +18655,7 @@
     "Strecke Törnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.": "Track Törnerschleife 2.0: track layout by Driftstrecken.de (driftstrecken.de), released in writing on 18 Nov 2026 for OmegaSim with credit to the copyright holders; implementation Gnen54.",
     "Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.": "Hockenheimring track (WIP): model “Hockenheimring” by SidewalkNZ (Sketchfab), Creative Commons Attribution 4.0 (CC BY 4.0). Centre line, road width, kerbs and scenery (grandstands, pit buildings, barriers) were taken from the model, scaled down, simplified and modified for OmegaSim.",
     "VW Caravelle Oettinger (Gnen54, WIP)": "VW Caravelle Oettinger (Gnen54, WIP)",
+    "VW Fusca 1500 Oettinger (Gnen54, WIP)": "VW Fusca 1500 Oettinger (Gnen54, WIP)",
     "Strecke konnte nicht geladen werden": "Track could not be loaded",
     "Korrekturen: Der Quality-Modus im virtuellen Fahren lief seit 1.5.154 gar nicht (ein Shaderfehler ließ alle Autos still auf Performance zurückfallen): jetzt wieder mit Eigenschatten und Lackspiegel, dadurch ist auch der zu helle Fleck unter dem Auto weg; der Schattenkern ist kleiner (am Handy schneller). Im virtuellen Fahren zeigt der erste Gang „1“ statt „N“, und die Räder zeigen im Drift das Gegenlenken. MAX-NPCs bremsen vor der Haarnadel früher (drei Teile vorher). DualSense: die Griffmotoren schalten nach einem Rutscher wieder ab. Latenz-Diagnosen laufen nur noch auf Wunsch. Lizenzhinweise zur AGPL vervollständigt (mitgelieferte Modelle und Strecken haben eigene Lizenzen), Credits für VW Caravelle und Törnerschleife ergänzt.": "Fixes: Quality mode in virtual driving had not worked since 1.5.154 (a shader error made every car fall back to Performance silently): it is back with self-shadows and paint reflections, which also removes the too bright patch under the car; the shadow kernel is smaller (faster on phones). In virtual driving first gear shows “1” instead of “N”, and in a drift the wheels show the countersteer. MAX NPCs brake earlier before a hairpin (three pieces ahead). DualSense: the grip motors switch off again after a slide. Latency diagnostics only run on request. AGPL license notes completed (bundled models and tracks have their own licenses), credits for the VW Caravelle and Törnerschleife added.",
     "Wenig freier Speicher auf dem Gerät: das kann beim Fahren mit mehreren Autos zu Verzögerungen führen.": "Little free storage on this device: this can cause delays when driving with several cars.",
@@ -18655,7 +18678,9 @@
     "Im Rennen nach Runden oder auf Zeit muss so oft durch die Boxengasse gefahren werden. Jede fehlende Durchfahrt kostet die Strafzeit aus den Renneinstellungen.": "In a race over laps or time you have to drive through the pit lane this many times. Each missing drive-through costs the penalty time from the race settings.",
     "Kamera wechseln (virtuell)": "Switch camera (virtual)",
     "Rückspiegel (Motorhaube)": "Rear-view mirror (bonnet camera)",
-    "In der Kamera Motorhaube ein schmaler Rückspiegel ganz oben am Bildrand, beim offenen Spider zwei kleine Außenspiegel. Kostet etwas Bildrate.": "In the bonnet camera a narrow rear-view mirror at the very top edge of the screen, two small side mirrors on the open Spider. Costs some frame rate.",
+    "In der Kamera Motorhaube: Innenspiegel als schmaler Streifen ganz oben am Bildrand (beim offenen Spider zwei kleine Außenspiegel) oder zwei runde Außenspiegel links und rechts am Bildrand. Kostet etwas Bildrate.": "In the bonnet camera: interior mirror as a narrow strip at the very top edge of the screen (two small side mirrors on the open Spider) or two round side mirrors at the left and right edge of the screen. Costs some frame rate.",
+    "Innenspiegel": "Interior mirror",
+    "Außenspiegel": "Side mirrors",
     "fest zum Auto": "fixed to the car",
     "Anleitung virtuelles Fahren": "Virtual driving guide (German)",
     "Knöpfe der virtuellen Fahrt": "Virtual driving buttons",
@@ -18806,7 +18831,7 @@
     "Automatisch zurücksetzen": "Automatic reset",
     "gibt es im virtuellen Fahren nicht": "is not available in virtual driving",
     "Im Modus Virtuell startet „Losfahren“ die Fahrt.": "In virtual mode, “Losfahren” starts the drive.",
-    "Virtuelles Fahren: die Fahrzeuge VW Käfer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der Törnerschleife, Boxengasse und Boxenbucht, Rückwärtsgang, Ladebild, leichte Modelle für Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage „Akku kritisch“ und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.": "Virtual driving: the cars VW Käfer 1303 RS, Spider NG1 and VW Caravelle (OmegaSim CAD), the implementation of the Törnerschleife, pit lane and pit bay, reverse gear, loading screen, light models for Performance, saved times, the hardware start light, the “Battery critical” announcement and the track tools. Plus countless bugs found and reported.",
+    "Virtuelles Fahren: die Fahrzeuge VW Käfer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der Törnerschleife, Boxengasse und Boxenbucht, Rückwärtsgang, Ladebild, leichte Modelle für Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage „Akku kritisch“ und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.": "Virtual driving: the cars VW Käfer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 and VW Caravelle (OmegaSim CAD), the implementation of the Törnerschleife, pit lane and pit bay, reverse gear, loading screen, light models for Performance, saved times, the hardware start light, the “Battery critical” announcement and the track tools. Plus countless bugs found and reported.",
     "Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht „Mokamit“ (Digital Dash), die KI-Persönlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.": "Hybrid-Dash 4.0 (MIT licence): the cockpit view “Mokamit” (Digital Dash), the AI personality of the NPCs, the showroom, the career, the incident map, the extended telemetry analysis and the two-laptop mode.",
     "Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.": "Mustang GT3: model “Mustang GT3-77” by toddeppe (Sketchfab), Creative Commons Attribution 4.0 (CC BY 4.0). Converted and reduced for OmegaSim, driving data estimated. Brands and logos on the livery belong to their owners.",
     "Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.": "Trees and deco in virtual driving: “Tree low poly lowpoly” by 00amza, “Tree Animate” by RandyGF and “Race Track/ Stadium Viewing Stand and Seating” by William Prosser (all Sketchfab, Creative Commons Attribution 4.0, CC BY 4.0), converted and reduced for OmegaSim. The tyre wall is home-made after the example of “Race track tire wall” by Jack Kelly (Sketchfab); nothing was taken from the original.",
@@ -19385,6 +19410,10 @@
     "Virtuelles Fahren: Neue echte Rennstrecke Sachsenring (WIP) aus OpenStreetMap, Copernicus-Höhenprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Maßstab. Sie bietet den echten Gegen-Uhrzeigersinn-Verlauf (~3,64 km, ~33 m Höhenunterschied mit Omega, Wasserfall und Queckenberg), Querneigung in den Kurven, 19 Kiesbetten, Asphalt-Auslaufzonen, rot-gelbe FIA-Randsteine mit Kunstrasen und Fahrwerksrattern, linke Boxengasse mit Boxenmauer, Sicherheitsbarrieren und Reifenstapel sowie eine eigene 3D-Szenerie (Boxenanlage, runder Start- und Zielturm, gestufte Haupttribüne, blaue Fußgängerbrücke, Startampel-Gantry und OSM-Waldflächen).": "Virtual driving: Added the real Sachsenring (WIP) circuit built from OpenStreetMap data, Copernicus EU-DEM 25 m elevation and satellite-derived run-off zones in 1:1 GT3 scale. Features the authentic counter-clockwise layout (~3.64 km, ~33 m elevation span through Omega, Wasserfall and Queckenberg), corner banking, 19 gravel traps, asphalt run-offs, red-and-yellow FIA kerbs with astroturf and suspension chatter, left-side pit lane and pit wall, safety barriers and tire stacks, plus custom 3D scenery (pit complex, cylindrical start-finish tower, stepped main grandstand, blue pedestrian bridge, start-lights gantry and OSM woodland).",
     "Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-Höhenprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Maßstab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-weißen Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten Kühlturm, dem ehemaligen Kraftwerk, Boxengebäude, Startampel-Gantry und OSM-Waldgürtel.": "Virtual driving: Added the real Racepark Meppen (WIP) circuit built from OpenStreetMap (Circuit Meppen), Copernicus EU-DEM 25 m elevation and satellite-derived run-off zones in 1:1 GT3 scale. Features the authentic ~2.12 km clockwise layout with corner banking, gravel traps, asphalt run-offs, charcoal-and-white kerbs with astroturf and suspension chatter, left-side pit lane, guardrails and tire stacks, plus custom 3D scenery featuring the iconic 131 m painted cooling tower, former power station, pit building, start-lights gantry and surrounding OSM woodland.",
     "Im virtuellen Mehrspieler übernehmen Gäste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bewölkung, Zimmerwände, Bäume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu überschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und Höhenübertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.": "Virtual multiplayer now synchronizes the host's track surroundings (floor such as grass or oak, track surface, time of day, clouds, room walls, trees, barriers, flat or raised kerbs, and snow) for all guests without changing their solo settings. RC Stunt Copter and RC Airplane now work in multiplayer (Internet and Wi-Fi) with synchronized surroundings, 20 Hz 3D position and altitude streaming, and 3D rendering of remote aircraft with spinning rotors and propellers.",
+    "Tägliches Training": "Daily Practice",
+    "täglich": "daily",
+    "Täglicher Streckenwechsel": "Daily track rotation",
+    "Internet Multiplayer: Neuer fester Trainingsraum Tägliches Training (DAY24) für bis zu 8 virtuelle Fahrer mit täglich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt für Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Außerdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW Käfer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige Rückspiegel (Aus, Innenspiegel, zwei runde Außenspiegel mit Chromrand).": "Internet Multiplayer: New persistent Daily Practice room (DAY24) for up to 8 virtual drivers with daily rotating long and varied tracks; clean lap times are saved to Track Times and Challenges as usual. In virtual driving, server status and players are now integrated directly into the top-left HUD info card in the same format. Also integrated (by Gnen54): new car VW Fusca 1500 Oettinger (with its own flat-four sound), VW Beetle 1303 RS with interior, driver, steering wheel, driver camera and sports suspension, plus three-stage rear-view mirrors (Off, Interior mirror, two round chrome side mirrors).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -21829,7 +21858,7 @@
     "TANK-LECK: BOX": "FUEL LEAK: PIT",
     "STRAFSTOPP": "PENALTY STOP",
     "Woher die 3D-Modelle kommen": "Where the 3D models come from",
-    "Der VW Käfer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).": "The VW Beetle 1303 RS is an original design by Gnen54 (OmegaSim CAD), licensed under Creative Commons Attribution 4.0 (CC BY 4.0).",
+    "Der VW Käfer 1303 RS und der VW Fusca 1500 Oettinger sind eigene Konstruktionen von Gnen54 (OmegaSim CAD) und stehen unter Creative Commons Namensnennung 4.0 (CC BY 4.0).": "The VW Beetle 1303 RS and the VW Fusca 1500 Oettinger are original designs by Gnen54 (OmegaSim CAD), licensed under Creative Commons Attribution 4.0 (CC BY 4.0).",
     "Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300 und Archer R-9. Modelle und Texturen stehen unter der Free Art License 1.3, die Fahrzeugdaten unter der GNU General Public License, Version 2 oder später. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.": "The cars of the virtual drive come from the free racing game Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300 and Archer R-9. Models and textures are licensed under the Free Art License 1.3, the vehicle data under the GNU General Public License, version 2 or later. Converted with tools/sd_auto.py (interior removed, textures downscaled); the license and source notice is in each car's folder.",
     "Grafik verloren: virtuelle Fahrt beendet": "Graphics lost: virtual drive ended",
     "Derby gewonnen: letzter auf der Bahn": "Derby won: last one on the track",
@@ -22286,6 +22315,9 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Tägliches Training": "Entrenamiento diario",
+    "täglich": "diario",
+    "Täglicher Streckenwechsel": "Cambio diario de pista",
     "Lokaler Zwilling auf meiner Bahn": "Coche gemelo local en mi pista",
     "An (Standard): Verbindest du in der Garage optional ein zweites echtes Auto mit der Rolle „Online-Gegner (WIP)“, fährt es dem Online-Partner auf deiner Bahn als lokaler Zwilling mit Fokus auf gleiche Rundenzeiten hinterher und hält sicher am Streckenrand, wenn der Partner bei sich von der Bahn fliegt. Aus: Nur Zeiten und Kartenposition der Mitspieler anzeigen, kein physisches Zwillingsauto steuern.": "Activado (predeterminado): Si conectas opcionalmente un segundo coche real en el garaje con el rol «Rival en línea (WIP)», sigue a tu compañero en línea en tu pista como gemelo local priorizando igualar los tiempos por vuelta, y se detiene con seguridad en el borde de la pista si tu compañero se sale. Desactivado: Mostrar solo tiempos y posición en el mapa sin mover un coche gemelo físico.",
     "Lokaler Zwilling ist deaktiviert": "El gemelo local está desactivado",
@@ -22774,7 +22806,7 @@
     "Automatisch zurücksetzen": "Reinicio automático",
     "gibt es im virtuellen Fahren nicht": "no está disponible en la conducción virtual",
     "Im Modus Virtuell startet „Losfahren“ die Fahrt.": "En modo virtual, «Losfahren» inicia la conducción.",
-    "Virtuelles Fahren: die Fahrzeuge VW Käfer 1303 RS, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der Törnerschleife, Boxengasse und Boxenbucht, Rückwärtsgang, Ladebild, leichte Modelle für Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage „Akku kritisch“ und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.": "Conducción virtual: los coches VW Käfer 1303 RS, Spider NG1 y VW Caravelle (OmegaSim CAD), la implementación de la Törnerschleife, el pit lane y la bahía de boxes, la marcha atrás, la pantalla de carga, los modelos ligeros para Performance, los tiempos guardados, el semáforo de salida físico, el aviso «Batería crítica» y las herramientas de pista. Además, innumerables errores encontrados y reportados.",
+    "Virtuelles Fahren: die Fahrzeuge VW Käfer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 und VW Caravelle (OmegaSim CAD), die Umsetzung der Törnerschleife, Boxengasse und Boxenbucht, Rückwärtsgang, Ladebild, leichte Modelle für Performance, gespeicherte Zeiten, die Hardware-Startampel, die Ansage „Akku kritisch“ und die Streckenwerkzeuge. Dazu zahlreiche gefundene und berichtete Bugs.": "Conducción virtual: los coches VW Käfer 1303 RS, VW Fusca 1500 Oettinger, Spider NG1 y VW Caravelle (OmegaSim CAD), la implementación de la Törnerschleife, el pit lane y la bahía de boxes, la marcha atrás, la pantalla de carga, los modelos ligeros para Performance, los tiempos guardados, el semáforo de salida físico, el aviso «Batería crítica» y las herramientas de pista. Además, innumerables errores encontrados y reportados.",
     "Hybrid-Dash 4.0 (MIT-Lizenz): die Cockpit-Ansicht „Mokamit“ (Digital Dash), die KI-Persönlichkeit der NPCs, der Showroom, die Karriere, die Vorfallkarte, die erweiterte Telemetrie-Analyse und der Modus mit zwei Laptops.": "Hybrid-Dash 4.0 (licencia MIT): la vista de cabina «Mokamit» (Digital Dash), la personalidad IA de los NPC, el showroom, la carrera, el mapa de incidentes, el análisis de telemetría ampliado y el modo con dos portátiles.",
     "Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.": "Mustang GT3: modelo «Mustang GT3-77» de toddeppe (Sketchfab), Creative Commons Reconocimiento 4.0 (CC BY 4.0). Convertido y reducido para OmegaSim, datos de conducción estimados. Las marcas y logotipos de la decoración pertenecen a sus propietarios.",
     "Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.": "Árboles y decoración de la conducción virtual: «Tree low poly lowpoly» de 00amza, «Tree Animate» de RandyGF y «Race Track/ Stadium Viewing Stand and Seating» de William Prosser (todos Sketchfab, Creative Commons Reconocimiento 4.0, CC BY 4.0), convertidos y reducidos para OmegaSim. El muro de neumáticos es de construcción propia, inspirado en «Race track tire wall» de Jack Kelly (Sketchfab); no se ha tomado nada del original.",
@@ -22898,7 +22930,9 @@
     "Gegenrichtung": "Sentido contrario",
     "Die Strecke andersherum fahren. Ziellinie, Sektoren und Boxengasse bleiben an ihrem Platz.": "Recorre el circuito al revés. La línea de meta, los sectores y la calle de boxes se quedan en su sitio.",
     "Rückspiegel (Motorhaube)": "Retrovisor (cámara del capó)",
-    "In der Kamera Motorhaube ein schmaler Rückspiegel ganz oben am Bildrand, beim offenen Spider zwei kleine Außenspiegel. Kostet etwas Bildrate.": "En la cámara del capó, un retrovisor estrecho en el borde superior de la pantalla; en el Spider abierto, dos pequeños retrovisores laterales. Cuesta algo de fluidez.",
+    "In der Kamera Motorhaube: Innenspiegel als schmaler Streifen ganz oben am Bildrand (beim offenen Spider zwei kleine Außenspiegel) oder zwei runde Außenspiegel links und rechts am Bildrand. Kostet etwas Bildrate.": "En la cámara del capó: retrovisor interior como franja estrecha en el borde superior de la pantalla (en el Spider abierto, dos pequeños retrovisores laterales) o dos retrovisores laterales redondos en los bordes izquierdo y derecho. Cuesta algo de fluidez.",
+    "Innenspiegel": "Retrovisor interior",
+    "Außenspiegel": "Retrovisores laterales",
     "fest zum Auto": "fijo al coche",
     "Törnerschleife 2.0 mit Brücke": "Törnerschleife 2.0 con puente",
     "Hockenheimring (WIP)": "Hockenheimring (WIP)",
@@ -22921,6 +22955,7 @@
     "Strecke Törnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 für OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.": "Circuito Törnerschleife 2.0: trazado de Driftstrecken.de (driftstrecken.de), autorizado por escrito el 18/11/2026 para OmegaSim citando a los titulares de los derechos; implementación Gnen54.",
     "Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.": "Circuito Hockenheimring (WIP): modelo «Hockenheimring» de SidewalkNZ (Sketchfab), Creative Commons Atribución 4.0 (CC BY 4.0). Del modelo se tomaron la línea central, el ancho de la pista, los bordillos y el entorno (gradas, edificios de boxes, barreras), reducidos, simplificados y modificados para OmegaSim.",
     "VW Caravelle Oettinger (Gnen54, WIP)": "VW Caravelle Oettinger (Gnen54, WIP)",
+    "VW Fusca 1500 Oettinger (Gnen54, WIP)": "VW Fusca 1500 Oettinger (Gnen54, WIP)",
     "Strecke konnte nicht geladen werden": "No se pudo cargar el circuito",
     "Reifenzustand": "Estado de neumáticos",
     "Batterie": "Batería",
@@ -24405,7 +24440,7 @@
     "MAX: Tempo in Radius-2-Kurven": "MAX: velocidad en curvas de radio 2",
     "Die weite 30-Grad-Kurve (dreifacher Radius). Standard 90 %. Haarnadel und Engstelle fahren MAX-NPCs nach den normalen Regeln: Höchsttempo in der Haarnadel und Mindesttempo gelten weiter.": "La curva amplia de 30 grados (triple radio). Estándar 90 %. Los NPC MAX toman la horquilla y el estrechamiento según las reglas normales: la velocidad máxima en la horquilla y la velocidad mínima siguen vigentes.",
     "Woher die 3D-Modelle kommen": "De dónde vienen los modelos 3D",
-    "Der VW Käfer 1303 RS ist eine eigene Konstruktion von Gnen54 (OmegaSim CAD) und steht unter Creative Commons Namensnennung 4.0 (CC BY 4.0).": "El VW Escarabajo 1303 RS es un diseño propio de Gnen54 (OmegaSim CAD) con licencia Creative Commons Atribución 4.0 (CC BY 4.0).",
+    "Der VW Käfer 1303 RS und der VW Fusca 1500 Oettinger sind eigene Konstruktionen von Gnen54 (OmegaSim CAD) und stehen unter Creative Commons Namensnennung 4.0 (CC BY 4.0).": "El VW Escarabajo 1303 RS y el VW Fusca 1500 Oettinger son diseños propios de Gnen54 (OmegaSim CAD) con licencia Creative Commons Atribución 4.0 (CC BY 4.0).",
     "Die Autos der virtuellen Fahrt stammen aus dem freien Rennspiel Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300 und Archer R-9. Modelle und Texturen stehen unter der Free Art License 1.3, die Fahrzeugdaten unter der GNU General Public License, Version 2 oder später. Umgewandelt mit tools/sd_auto.py (Innenraum entfernt, Texturen verkleinert); die Lizenz- und Quellenangabe liegt im Ordner des jeweiligen Autos.": "Los coches de la conducción virtual proceden del juego de carreras libre Speed Dreams: Vulture V5.R, Lynx 220, FMC GT4, Boxer 96, Cavallo 360, Murasama NSX, Spirit 300 y Archer R-9. Los modelos y las texturas están bajo la Free Art License 1.3, los datos del vehículo bajo la GNU General Public License, versión 2 o posterior. Convertidos con tools/sd_auto.py (interior eliminado, texturas reducidas); la licencia y la fuente están en la carpeta de cada coche.",
     "Grafik verloren: virtuelle Fahrt beendet": "Gráficos perdidos: conducción virtual terminada",
     "Derby gewonnen: letzter auf der Bahn": "Derby ganado: el último en pista",
@@ -49549,7 +49584,7 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
     // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
     // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
     gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/' };
@@ -49884,6 +49919,9 @@
             // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
             // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
+            // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
+            // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
+            { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -49932,7 +49970,7 @@
   // v1.6.39 BESTELLT: "Bitte virtuelle Autos mit den Motorsounds fest verknuepfen mit passenden Sounds." Jetzt jedes Auto:
   // Vulture V5.R = Corvette C5-R (das Vorbild), FMC GT4 = Ford GT40, Boxer 96 = Porsche 911 GT3 (Boxer-6), Lynx 220 =
   // Jaguar XJ220 mit V6-Biturbo (naechster Klang: Ferrari 296 GT3, V6), Audi RS5 DTM = sein eigener Reihen-4-Turbo.
-  const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986',
+  const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500',
     v5r: 'c5r', fmcgt4: 'gt40', boxer96: 'p992gt3r', lynx220: 'f296gt3', audirs5: 'rs5dtm',
     // v1.6.103: der Porsche 992 GT3 R nutzt denselben Boxer-6-Klang wie der Boxer 96 (Porsche 911 GT3).
     p992gt3r: 'p992gt3r',
@@ -52826,13 +52864,13 @@
     if (VF.rundeAb) {
       VF.letzte = jetzt - VF.rundeAb;
       // v1.6.60: jede volle Runde fuer die virtuellen Streckenzeiten (nicht in einer Challenge/Studie/Rennen der App).
-      if (VF.zeitLauf && !VF.extern && !VF.studie && VF.zeitLauf.runden.length < 200) VF.zeitLauf.runden.push(Math.round(VF.letzte));
+      if (VF.zeitLauf && (!VF.extern || VF.mpZeiten) && !VF.studie && VF.zeitLauf.runden.length < 200) VF.zeitLauf.runden.push(Math.round(VF.letzte));
       // Delta (HUD): die Zwischenzeiten der besten Runde je Punkt der Mittellinie.
       const best = VF.beste === null || VF.letzte < VF.beste;
       if (best) { VF.beste = VF.letzte; VF.besteSplits = VF.splits; }
       // v1.6.60: gespeicherte Zeit (Gnen54). Die Geisterlinie wird nicht gespeichert - nach einer geladenen Bestzeit
       // nimmt der Geist deshalb die erste Runde dieser Fahrt, bis die Bestzeit faellt.
-      if (!VF.extern && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
+      if ((!VF.extern || VF.mpZeiten) && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
       vfGeistRunde(best || !(VF.geist && VF.geist.beste));
       // Rundenrennen: nach der Ziel-Lap ist Schluss.
       VF.runden = (VF.runden || 0) + 1;
@@ -55224,12 +55262,23 @@
   // Aussenspiegel unten links und rechts. Je Spiegel ein Bildausschnitt (Viewport + Scissor), die Szene von der
   // Spiegelstelle nach hinten, waagerecht gespiegelt (Projektion mit x mal -1). Der Rahmen ist HTML ueber dem Bild.
   const VF_SPIEGEL_STORE = 'omegasim-vf-spiegel';
-  function vfSpiegelAn() { try { return localStorage.getItem(VF_SPIEGEL_STORE) === 'an'; } catch (e) { return false; } }
+  // gnen54 (09.12.2026): drei Stufen - 'aus', 'an' (Innenspiegel, wie bisher gespeichert) und 'aussen' (zwei runde
+  // Aussenspiegel links und rechts am Bildrand, bei allen Autos). BESTELLT: "Option, entweder mit Rueckspiegel oder mit
+  // Aussenspiegel zu fahren", "bei allen Fahrzeugen diese kleinen runden Aussenspiegel".
+  function vfSpiegelArt() { try { const v = localStorage.getItem(VF_SPIEGEL_STORE); return v === 'an' ? 'innen' : v === 'aussen' ? 'aussen' : null; } catch (e) { return null; } }
+  function vfSpiegelAn() { return !!vfSpiegelArt(); }
   const VF_SPIEGEL_WINKEL = 12;     // Aussenspiegel: Grad nach aussen gedreht
   const VF_SPIEGEL_FOV = 26;        // Aussenspiegel: senkrechter Bildwinkel
   const VF_INNENSPIEGEL_FOVH = 46;  // Innenspiegel: waagerechter Bildwinkel (der senkrechte folgt aus dem Streifen)
   // Lage der Spiegel in Bildpunkten der Leinwand (x, y von unten links, Breite, Hoehe), rein fuer den Selbsttest.
-  function vfSpiegelRechtecke(w, h, auto, dpr) {
+  // gnen54 (09.12.2026): wahlweise zwei runde Aussenspiegel wie beim echten Kaefer statt Innenspiegel.
+  // BESTELLT: "im Seitenblick den Spiegel, damit ich erkennen kann, ob von hinten ein Fahrzeug kommt" - "rund".
+  function vfSpiegelRechtecke(w, h, auto, dpr, art) {
+    if ((art || vfSpiegelArt()) === 'aussen') {
+      // 09.12.: weit aussen, ein Drittel ragt ueber den Bildrand ("koennen ruhig nur 2/3 zu sehen sein").
+      const d = Math.round(Math.min(w * 0.15, h * 0.30)), y0 = Math.round(h * 0.16), raus = Math.round(d / 3);
+      return [{ art: 'links', q: [-raus, y0, d, d], sg: 1, rund: true }, { art: 'rechts', q: [w - d + raus, y0, d, d], sg: -1, rund: true }];
+    }
     if (auto !== 'spider') {
       const sw = Math.round(Math.min(w * 0.36, h * 1.1));
       const sh = Math.round(Math.max(16 * (dpr || 1), Math.min(h * 0.085, sw * 0.18)));
@@ -55254,7 +55303,7 @@
       if (VF.spiegelRahmen) VF.spiegelRahmen.forEach((e) => e.remove());
       r = VF.spiegelRahmen = liste.map((s) => {
         const e = document.createElement('div');
-        e.className = 'vf-spiegel vf-spiegel-' + s.art;
+        e.className = 'vf-spiegel vf-spiegel-' + s.art + (s.rund ? ' vf-spiegel-rund' : '');
         e.setAttribute('aria-hidden', 'true');
         (VF.cv.parentNode || document.body).insertBefore(e, VF.cv.nextSibling);
         return e;
@@ -55272,6 +55321,40 @@
       }
     });
   }
+  // Runder Spiegel (gnen54): die Ecken ausserhalb des Kreises bekommen die Tiefe 0 (nichts wird dort
+  // gemalt, das Fahrbild bleibt stehen), der Kreis die Hintergrundfarbe; danach malt die Szene nur im Kreis.
+  function vfSpiegelRundMaske(gl, farbe) {
+    if (!VF.spiegelMaske || VF.spiegelMaske.gl !== gl) {
+      const p = gl.createProgram();
+      gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; uniform float z; void main(){ gl_Position = vec4(a, z, 1.0); }'));
+      gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; uniform vec4 c; void main(){ gl_FragColor = c; }'));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const ecken = [], n = 12;
+      [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([ex, ey], k) => {
+        for (let i = 0; i < n; i++) {
+          const w0 = (k + i / n) * Math.PI / 2, w1 = (k + (i + 1) / n) * Math.PI / 2;
+          ecken.push(ex, ey, Math.cos(w0), Math.sin(w0), Math.cos(w1), Math.sin(w1));
+        }
+      });
+      const quad = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ecken.concat(quad)), gl.STATIC_DRAW);
+      VF.spiegelMaske = { gl, p, buf, a: gl.getAttribLocation(p, 'a'), z: gl.getUniformLocation(p, 'z'), c: gl.getUniformLocation(p, 'c'), nEcken: ecken.length / 2 };
+    }
+    const M = VF.spiegelMaske;
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(M.p); gl.bindBuffer(gl.ARRAY_BUFFER, M.buf);
+    gl.enableVertexAttribArray(M.a); gl.vertexAttribPointer(M.a, 2, gl.FLOAT, false, 8, 0);
+    const cull = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.colorMask(false, false, false, false); gl.depthMask(true); gl.depthFunc(gl.ALWAYS);
+    gl.uniform1f(M.z, -1); gl.uniform4f(M.c, 0, 0, 0, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, M.nEcken);
+    gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.LESS);
+    gl.uniform1f(M.z, 0.999); gl.uniform4f(M.c, farbe[0], farbe[1], farbe[2], 1);
+    gl.drawArrays(gl.TRIANGLES, M.nEcken, 6);
+    gl.depthMask(true); if (cull) gl.enable(gl.CULL_FACE);
+  }
   function vfSpiegelMalen(gl, w, h) {
     if (!vfSpiegelSichtbar()) { if (VF.spiegelRahmen) vfSpiegelRahmen(null); return; }
     const d = VF.modell.d, s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
@@ -55285,8 +55368,8 @@
       for (const S of liste) {
         const q = S.q;
         gl.viewport(q[0], q[1], q[2], q[3]); gl.scissor(q[0], q[1], q[2], q[3]);
-        gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (S.rund) vfSpiegelRundMaske(gl, tzH);
+        else { gl.clearColor(tzH[0], tzH[1], tzH[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
         let auge, ziel, pr;
         const asp = q[2] / Math.max(1, q[3]);
         if (S.art === 'innen') {
@@ -55301,11 +55384,12 @@
           const vor = (sp && typeof sp.vor === 'number' ? sp.vor : (hb ? hb.vor : 0.75) - 0.25) * s;
           const hoch = (sp && typeof sp.hoch === 'number' ? sp.hoch : (hb ? hb.hoch : 1.0) - 0.12) * s;
           const seite = (sp && typeof sp.seite === 'number' ? sp.seite : d.breite / 2 + 0.06) * s;
-          const wi = VF_SPIEGEL_WINKEL * Math.PI / 180, sg = S.sg;
+          // 09.12.: runde Aussenspiegel weiter und tiefer, damit der Nahbereich neben dem Auto drin ist
+          const wi = (S.rund ? 16 : VF_SPIEGEL_WINKEL) * Math.PI / 180, sg = S.sg;
           auge = [VF.x + fx * vor + lx * seite * sg, hoch + Hz.z, VF.y + fz * vor + lz * seite * sg];
           const bx = -fx * Math.cos(wi) + lx * sg * Math.sin(wi), bz = -fz * Math.cos(wi) + lz * sg * Math.sin(wi);
-          ziel = [auge[0] + bx * 30, hoch + Hz.z - 0.6 - Math.tan(Hz.p) * 30, auge[2] + bz * 30];
-          pr = vfPerspektive(VF_SPIEGEL_FOV * Math.PI / 180, asp, 0.3, 900);
+          ziel = [auge[0] + bx * 30, hoch + Hz.z - (S.rund ? 2.2 : 0.6) - Math.tan(Hz.p) * 30, auge[2] + bz * 30];
+          pr = vfPerspektive((S.rund ? 40 : VF_SPIEGEL_FOV) * Math.PI / 180, asp, 0.3, 900);
         }
         for (let k = 0; k < 4; k++) pr[k * 4] = -pr[k * 4];          // waagerecht spiegeln
         const blick = vfBlick(auge, ziel, VF_OBEN);
@@ -57215,6 +57299,7 @@
     // v1.6.56: extern = ein Rennen der App (Challenge, Karriere, Meisterschaft) nutzt das virtuelle Auto; die virtuelle
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
+    VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
     const schicht = document.createElement('div');
     schicht.className = 'vf-schicht';
     const lbl = (txt) => '<span class="vf-lbl">' + txt + '</span>';
@@ -57225,7 +57310,10 @@
       + '<div class="vf-z vf-z-delta">' + lbl(t('Delta')) + '<span class="vf-delta"></span><i class="vf-delta-bar"><i></i></i></div>'
       + '<div class="vf-z">' + lbl(t('Letzte')) + '<span class="vf-letzte"></span></div>'
       + '<div class="vf-z">' + lbl(t('Beste')) + '<span class="vf-beste"></span></div>'
-      + '<span class="vf-abseits" hidden>' + t('Neben der Bahn') + '</span></div>'
+      + '<span class="vf-abseits" hidden>' + t('Neben der Bahn') + '</span>'
+      + '<div class="vf-mp-block" hidden>'
+      + '<div class="vf-z vf-mp-srv" hidden>' + lbl(t('Server')) + '<span class="vf-mp-status"></span></div>'
+      + '<div class="vf-mp-liste" hidden></div></div></div>'
       // Tacho-Block unten Mitte: Reifen | Drehzahl, Tempo, Gang | Tank.
       + '<div class="vf-acc" data-i18n-skip>'
       + '<div class="vf-kachel vf-acc-reifen">' + lbl(t('Reifen')) + '<div class="vf-reifen"><i></i><i></i><i></i><i></i></div></div>'
@@ -57565,7 +57653,7 @@
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
                         startX: pole ? pole.x : VF.pts[start].x, startY: pole ? pole.y : VF.pts[start].y, startH: VF.pts[start].heading });
     VF.besteGeladen = false;
-    if (!VF.extern && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
+    if ((!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
     VF.p2 = null;
     VF.splitWunsch = vfSplitMoeglich(opts);
@@ -57665,6 +57753,8 @@
     if (typeof showTab === 'function') showTab('race');
     VF.takt = setInterval(vfPaket, VF_TAKT_MS);
     VF.raf = VF.ar ? 0 : requestAnimationFrame(vfBild);   // v1.6.63: in AR laeuft der Takt der Sitzung schon (vfArBild)
+    if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate(true);
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
     showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
     return true;
   }
@@ -57680,7 +57770,7 @@
   // Standard ist der Vulture V5.R (wie das Auto); "Wie in Optionen" folgt dem globalen Ton (sentinel).
   function vfMotorGewaehlt() {
     if (vfMotorFest()) return vfMotorFest();
-    const def = ({ v5r: 'sd_v5r', lynx220: 'sd_lynx', fmcgt4: 'sd_fmc', boxer96: 'sd_boxer', kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986' })[vfAutoWahl()] || 'sd_v5r';
+    const def = ({ v5r: 'sd_v5r', lynx220: 'sd_lynx', fmcgt4: 'sd_fmc', boxer96: 'sd_boxer', kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500' })[vfAutoWahl()] || 'sd_v5r';
     try { const v = localStorage.getItem(VF_MOTOR_STORE); return v === null ? def : v; } catch (e) { return def; }
   }
   function vfMotorZiel() { const g = vfMotorGewaehlt(); if (g && g !== VF_MOTOR_GLOBAL) return g; return $('sound-profile') ? $('sound-profile').value : ''; }
@@ -58251,12 +58341,13 @@
     rechts.appendChild(garWertZeile(t('Geist folgt meiner Linie'), geistAn ? t('An') : t('Aus'), geistWahl, geistWahl));
     // Rueckspiegel in der Motorhauben-Kamera (aus PR 4 von gnen54, Standard aus).
     {
-      const spAn = vfSpiegelAn();
-      const spWahl = () => { try { localStorage.setItem(VF_SPIEGEL_STORE, spAn ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const spZeile = garWertZeile(t('Rückspiegel (Motorhaube)'), spAn ? t('An') : t('Aus'), spWahl, spWahl);
+      const stufen = ['aus', 'an', 'aussen'], namen = { aus: t('Aus'), an: t('Innenspiegel'), aussen: t('Außenspiegel') };
+      const jetzt = ({ innen: 'an', aussen: 'aussen' })[vfSpiegelArt()] || 'aus';
+      const spWahl = (r) => () => { try { localStorage.setItem(VF_SPIEGEL_STORE, stufen[(stufen.indexOf(jetzt) + r + 3) % 3]); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const spZeile = garWertZeile(t('Rückspiegel (Motorhaube)'), namen[jetzt], spWahl(-1), spWahl(1));
       const spL = spZeile.querySelector('.gk-l');
       spL.classList.add('opt-label');
-      spL.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('In der Kamera Motorhaube ein schmaler Rückspiegel ganz oben am Bildrand, beim offenen Spider zwei kleine Außenspiegel. Kostet etwas Bildrate.') + '</small>');
+      spL.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('In der Kamera Motorhaube: Innenspiegel als schmaler Streifen ganz oben am Bildrand (beim offenen Spider zwei kleine Außenspiegel) oder zwei runde Außenspiegel links und rechts am Bildrand. Kostet etwas Bildrate.') + '</small>');
       spZeile.dataset.feld = 'spiegel';
       rechts.appendChild(spZeile);
     }
@@ -58616,7 +58707,7 @@
   function vfZeitenAbschluss() {
     const lauf = VF.zeitLauf;
     VF.zeitLauf = null;
-    if (!lauf || !lauf.runden.length || VF.extern || VF.studie || typeof skVirtuellFahrtEnde !== 'function') return;
+    if (!lauf || !lauf.runden.length || (VF.extern && !VF.mpZeiten) || VF.studie || typeof skVirtuellFahrtEnde !== 'function') return;
     const key = vfZeitSchluessel();
     if (!key) return;
     let minMs = 1000;
@@ -58639,6 +58730,7 @@
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
     VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
+    VF.mpZeiten = false;
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
     VF.mpGitter = null;   // v1.8.155
@@ -58663,6 +58755,8 @@
       VF.abbruch = false;
     }
     VF.aktiv = false;
+    if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
+    if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;
@@ -81898,6 +81992,8 @@
     'amg_gt3', 'huracan_gt3_evo',
     // PR von gnen54: AMG GT3 tiefer, mehr Grummeln, fuer den Mercedes-AMG GT (Gnen54).
     'amg_gt3_dunkel',
+    // PR von gnen54 (08.12.2026): Boxer-4 fuer den VW Fusca 1500 Oettinger, Schleifen von impreza99 ohne Turbo, wenig Schubknallen.
+    'fusca1500',
   ];
   // KEINE FESTE LISTE MEHR. Bis v0.4.55 stand hier ['idle','mid','high'], und genau diese
   // Liste war die Annahme, die den Ton kaputt gemacht hat: sie kannte drei Namen, also konnte
@@ -145412,7 +145508,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
     const f = [], merkTab = kAktiverTab();
     const W = 1280, H = 720;
-    const innen = vfSpiegelRechtecke(W, H, 'v5r', 1);
+    const innen = vfSpiegelRechtecke(W, H, 'v5r', 1, 'innen');
     if (innen.length !== 1 || innen[0].art !== 'innen') f.push('kein einzelner Innenspiegel');
     else {
       const q = innen[0].q;
@@ -145420,7 +145516,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (q[3] > H * 0.1) f.push('Innenspiegel ' + q[3] + ' px hoch (kein schmaler Streifen)');
       if (Math.abs(q[0] + q[2] / 2 - W / 2) > 1) f.push('Innenspiegel nicht mittig');
     }
-    const sp = vfSpiegelRechtecke(W, H, 'spider', 1);
+    const sp = vfSpiegelRechtecke(W, H, 'spider', 1, 'innen');
     if (sp.length !== 2 || !(sp[0].q[0] < W / 4) || !(sp[1].q[0] > W / 2) || sp.some((s) => s.q[1] + s.q[3] > H / 2)) f.push('Spider-Aussenspiegel: ' + JSON.stringify(sp.map((s) => s.q)));
     let mass = 'Innenspiegel ' + (innen[0] ? innen[0].q[2] + 'x' + innen[0].q[3] : '?') + ' oben mittig, Spider 2 Aussenspiegel';
     const roh = {};
@@ -145446,6 +145542,53 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           VF.kamera = 'verfolger'; vfMalen();
           if (VF.schicht.querySelector('.vf-spiegel')) f.push('Spiegel bleibt in der Verfolgerkamera');
           mass += ', live oben am Rand';
+        }
+      }
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      VF.kamera = null;
+      for (const k of Object.keys(roh)) { try { if (roh[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[k]); } catch (e) { /* privat */ } }
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+  // gnen54 (09.12.2026): dritte Stufe "Aussenspiegel" - zwei runde Spiegel links und rechts, ein Drittel ueber dem Bildrand.
+  stAdd('Virtuell PR Gnen54 (09.12.2026): Rueckspiegel dreistufig, runde Aussenspiegel bei allen Autos', async () => {
+    if (typeof virtuellStarten !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], merkTab = kAktiverTab(), W = 1280, H = 720;
+    for (const a of ['v5r', 'spider']) {
+      const r = vfSpiegelRechtecke(W, H, a, 1, 'aussen');
+      if (r.length !== 2 || !r.every((s) => s.rund)) { f.push(a + ': nicht zwei runde Spiegel'); continue; }
+      const [l, re] = r;
+      if (l.q[2] !== l.q[3]) f.push(a + ': Spiegel nicht quadratisch');
+      if (!(l.q[0] < 0 && l.q[0] + l.q[2] > 0)) f.push(a + ': linker Spiegel nicht teils ueber dem Rand');
+      if (!(re.q[0] < W && re.q[0] + re.q[2] > W)) f.push(a + ': rechter Spiegel nicht teils ueber dem Rand');
+      if (l.q[1] + l.q[3] > H / 2) f.push(a + ': Spiegel zu hoch');
+    }
+    const roh = {};
+    for (const k of [VF_SPIEGEL_STORE, VF_KAMERA_STORE, VF_AUTO_STORE]) { try { roh[k] = localStorage.getItem(k); } catch (e) { roh[k] = null; } }
+    let mass = 'v5r und Spider je 2 runde Aussenspiegel am Rand';
+    try {
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aussen');
+      if (vfSpiegelArt() !== 'aussen') f.push('Stufe aussen nicht erkannt');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'an');
+      if (vfSpiegelArt() !== 'innen') f.push('bisheriger Wert an ist nicht mehr Innenspiegel');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aus');
+      if (vfSpiegelAn()) f.push('aus schaltet nicht ab');
+      localStorage.setItem(VF_SPIEGEL_STORE, 'aussen'); localStorage.setItem(VF_KAMERA_STORE, 'haube'); localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      VF.kamera = null;
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) {
+        const t0 = performance.now();
+        while (!(VF.modell || VF.modellFehl) && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 100));
+        vfLadenEnde();
+        if (!VF.modell) mass += ', Live-Teil uebersprungen (kein Modell)';
+        else {
+          vfMalen();
+          const e = VF.schicht.querySelectorAll('.vf-spiegel-rund');
+          if (e.length !== 2) f.push(e.length + ' runde Spiegel live statt 2');
+          if (VF.schicht.querySelector('.vf-spiegel-innen')) f.push('Innenspiegel zusaetzlich sichtbar');
+          mass += ', live 2 runde Spiegel';
         }
       }
     } finally {
@@ -150876,11 +151019,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
-      if (L.slice(0, 9).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 9).join());
-      const sd = L.slice(9);
+      if (L.slice(0, 10).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 10).join());
+      const sd = L.slice(10);
       if (!sd.length || sd.some((id) => !/Speed Dreams/.test(vfAutoName(id)))) f.push('hinter Gnen54 nicht nur Speed Dreams: ' + sd.join());
       if (sd[0] !== 'v5r') f.push('Speed Dreams beginnt mit ' + sd[0]);
       if (new Set(L).size !== L.length) f.push('doppelte Autos');
@@ -151553,6 +151696,30 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   });
   // v1.8.105 BESTELLT: "der rote Porsche mit Drachen sollte etwas dunkelroter sein, goldene Felgen haben, und sehr glänzend sein
   // (glänzender Lack)"
+  stAdd('Virtuell PR Gnen54 (08.12.2026): VW Fusca 1500 Oettinger in der Liste mit Modell, leichter Fassung und eigenem Boxer-4-Klang; Kaefer 1303 mit Innenraum, Fahrer, Lenkrad und Fahrerkamera', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [], mass = [];
+    const hol = async (u, art) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return art === 'bin' ? r.arrayBuffer() : r.json(); };
+    try {
+      if (!vfAutoListe().some((a) => a.v === 'fusca')) f.push('Fusca fehlt in der Liste');
+      if (VF_MOTOR_FEST.fusca !== 'fusca1500') f.push('Fusca-Klang ' + VF_MOTOR_FEST.fusca);
+      const L = await hol('audio/loops.json');
+      if (!L.fusca1500 || L.fusca1500.turbo || !(L.fusca1500.crackle < 0.3)) f.push('fusca1500 in loops.json fehlt oder mit Turbo');
+      for (const a of ['fusca', 'kaefer']) {
+        const O = vfModellPfad(a), A = await hol(O + 'auto.json'), P = await hol(O + 'auto_perf.json');
+        const B = await hol(O + 'auto.bin', 'bin'), Bl = await hol(O + 'auto_perf.bin', 'bin');
+        if (B.byteLength !== A.indexAb + A.indizes * 2 || Bl.byteLength !== P.indexAb + P.indizes * 2) f.push(a + ' Dateilaenge');
+        if (P.format !== 'k16') f.push(a + ' leicht nicht kompakt');
+        for (const n of ['Innenraum', 'Lenkrad', 'Fahrer', 'Kasten Kofferraum']) {
+          const t = A.teile.find((x) => x.name === n);
+          if (!t) f.push(a + ' ohne ' + n); else if (t.rolle !== 'dekor') f.push(a + ' ' + n + ' wird mitlackiert');
+        }
+        if (!(A.haube && A.haube.vor < 0.5 && A.haube.seite > 0)) f.push(a + ' Kamera nicht auf dem Fahrerplatz');
+        mass.push(a + ' ' + (A.indizes / 3) + ' / ' + (P.indizes / 3) + ' Dreiecke');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   stAdd('Virtuell v1.8.105: Porsche Rot / Gold dunkelrot, goldene Felgen (volle und Performance-Fassung), Glanzlack in Quality und Ultra', async () => {
     if (typeof vfModellBauen !== 'function' || typeof VF === 'undefined') return { skip: true, mass: 'kein virtuelles Fahren' };
     const f = [], m = [];
@@ -156879,6 +157046,101 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v1.8.266: Virtuelle MP-Anzeige im Info-Kasten (.vf-hud) + Taegliches Training (DAY24) ----
+  stAdd('Online v1.8.266: Server-Status & Mitspieler im virtuellen HUD (.vf-hud) + Taegliches Training (DAY24) & Rundenzeiten', () => {
+    const f = [];
+    const mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const cfVor = { aktiv: imCf.aktiv, state: imCf.state, rtt: imCf.rtt };
+    const rsVor = typeof raceState !== 'undefined' ? raceState : 'idle';
+    const tilesVor = currentTrackTiles;
+    const streckeVor = localStorage.getItem(VF_STRECKE_STORE);
+    const autoVor = localStorage.getItem(VF_AUTO_STORE);
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    try {
+      // 1. Code DAY24 gueltig + imBrowserMischen pinnt fest:true immer oben
+      if (imCodeNorm('DAY24') !== 'DAY24') f.push('imCodeNorm DAY24 ungueltig');
+      const gem = imBrowserMischen([
+        { code: 'AB234', rname: 'UserRaum', host: 'Max', track: 'Hockenheimring (WIP)', n: 5, max: 8, m: 'v', phase: 'lobby', modus: 'laps', limit: 5, alterS: 10 },
+        { code: 'DAY24', rname: 'Tägliches Training', host: '', track: 'Sachsenring (WIP)', n: 0, max: 8, m: 'v', phase: 'rennen', modus: 'practice', limit: 0, alterS: 0, fest: true }
+      ], []);
+      if (!gem.length || gem[0].code !== 'DAY24' || !gem[0].fest) f.push('DAY24 nicht oben gepinnt: ' + (gem[0] && gem[0].code));
+      imBrowserZeichnen(gem, Date.now());
+      const trHtml = ($('im-liste') && $('im-liste').innerHTML) || '';
+      if (trHtml.indexOf('DAY24') < 0 || trHtml.indexOf('24/7') < 0 || trHtml.indexOf('0/8') < 0) {
+        f.push('Server-Browser DAY24 Zeile unvollstaendig');
+      }
+
+      // 2. Lobby & FAHREN fuer DAY24 (Training starten, keine Host-Knoepfe)
+      const dayPlan = {
+        modus: 'practice', limit: 0, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: 'SR3G2R3G', n: 'Testkurs' }, fz: { m: 'v', fg: 'gt3', zw: 0 }, fest: 1 })
+      };
+      im.an = true; im.code = 'DAY24'; im.pid = 'p1'; im.host = '';
+      im.raum = {
+        code: 'DAY24', host: '', fest: true, max: 8, phase: 'rennen', rname: 'Tägliches Training',
+        plan: dayPlan, start: { nr: 20798, at: Date.now() - 5000 },
+        spieler: [
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'gt3' }, alter: 0, s: { r: '20798', n: 2, b: 12345, l: 12500, f: 0 } },
+          { pid: 'p2', name: 'Bob', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20798', n: 1, b: 13100, l: 13100, f: 0 } }
+        ]
+      };
+      im.rennen = null;
+      imCf.aktiv = true; imCf.state = 'open'; imCf.rtt = 28;
+      if (!imKannLaufendemBeitreten(im.raum)) f.push('imKannLaufendemBeitreten fuer DAY24 false');
+      imZeichnen();
+      if ($('im-start') && ($('im-start').hidden || $('im-start').textContent !== t('Training starten'))) {
+        f.push('im-start in DAY24 falsch: ' + ($('im-start') && $('im-start').textContent));
+      }
+      if ($('im-ende') && !$('im-ende').hidden) f.push('im-ende in DAY24 sichtbar');
+
+      // 3. Virtuelles Fahren im MP: Server-Status & Mitspieler im .vf-hud, alte Pillen versteckt, Rundenzeiten gespeichert
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      const testTiles = codeToTrack('SR3G2R3G').tiles;
+      currentTrackTiles = testTiles;
+      im.rennen = { nr: 20798, at: Date.now() - 5000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      let gespeichert = null;
+      if (skVor) skVirtuellFahrtEnde = (d) => { gespeichert = d; };
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, mpZeiten: true })) {
+        f.push('virtuellStarten fehlgeschlagen');
+      } else {
+        imHudBadgeUpdate(true);
+        imStandZeichnen();
+        if ($('vf-mp-badge') && !$('vf-mp-badge').hidden) f.push('#vf-mp-badge schwebt noch im virtuellen Fahren');
+        if ($('im-stand') && !$('im-stand').hidden) f.push('#im-stand schwebt noch im virtuellen Fahren');
+        if (!VF.hud || !VF.hud.classList.contains('vf-mit-mp')) f.push('VF.hud ohne vf-mit-mp');
+        const srv = VF.hud && VF.hud.querySelector('.vf-mp-status');
+        const lst = VF.hud && VF.hud.querySelector('.vf-mp-liste');
+        if (!srv || srv.closest('.vf-mp-srv').hidden || srv.textContent.indexOf('28 ms') < 0) {
+          f.push('Server-Status fehlt im .vf-hud: ' + (srv && srv.textContent));
+        }
+        if (!lst || lst.hidden || lst.textContent.indexOf('Alice') < 0 || lst.textContent.indexOf('Bob') < 0 || lst.textContent.indexOf('2/8') < 0) {
+          f.push('Mitspieler fehlen im .vf-hud: ' + (lst && lst.textContent));
+        }
+        if (VF.zeitLauf) VF.zeitLauf.runden.push(12345);
+        virtuellBeenden();
+        if (!gespeichert || !gespeichert.runden || gespeichert.runden[0] !== 12345) {
+          f.push('mpZeiten hat Rundenzeit beim Beenden nicht gespeichert');
+        }
+      }
+      mass.push('DAY24 gepinnt + Training starten, Server+Spieler im .vf-hud (0 schwebende Pillen), Rundenzeiten gespeichert');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      imCf.aktiv = cfVor.aktiv; imCf.state = cfVor.state; imCf.rtt = cfVor.rtt;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      if (streckeVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, streckeVor);
+      if (autoVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, autoVor);
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -159576,7 +159838,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   // Startplatz in der gemeinsamen Aufstellung: Reihenfolge ord aus dem Plan (Host zuerst), fremde Kennung dahinter.
   function imGitterPlatz(ord) {
-    const L = Array.isArray(ord) ? ord.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+    let L = Array.isArray(ord) ? ord.filter((x) => typeof x === 'string' && x).slice(0, 8) : [];
+    if (!L.length && im.raum && Array.isArray(im.raum.spieler)) {
+      L = im.raum.spieler.map((x) => x && String(x.pid || '')).filter(Boolean).slice(0, 8);
+    }
     let i = L.indexOf(im.pid);
     if (i < 0) i = L.length;
     return { platz: i, menschen: Math.max(L.length, i + 1) };
@@ -160637,7 +160902,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
-      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null };
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null, mpZeiten: true };
       if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
@@ -160660,7 +160925,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
     if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
-    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null };
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null, mpZeiten: true };
     if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
@@ -162140,24 +162405,43 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return null;
   }
+  function imVfHudSync() {
+    if (typeof VF === 'undefined' || !VF.hud) return;
+    const block = VF.hud.querySelector('.vf-mp-block');
+    if (!block) return;
+    const srv = block.querySelector('.vf-mp-srv');
+    const liste = block.querySelector('.vf-mp-liste');
+    const an = !!((srv && !srv.hidden) || (liste && !liste.hidden));
+    block.hidden = !an;
+    VF.hud.classList.toggle('vf-mit-mp', an);
+  }
   function imHudBadgeUpdate(sofort) {
     const vfEl = $('vf-mp-badge');
     const rEl = $('race-mp-badge');
-    if (!vfEl && !rEl) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
+    const hud = virt && typeof VF !== 'undefined' ? VF.hud : null;
+    if (!vfEl && !rEl && !hud) return;
     const now = performance.now();
     if (!sofort && imP2p.hudBadgeAt && (now - imP2p.hudBadgeAt) < 1000) return;
     imP2p.hudBadgeAt = now;
     const d = imHudBadgeDaten();
-    if (vfEl) {
-      if (!virt || !d) {
-        if (!vfEl.hidden) vfEl.hidden = true;
-      } else {
-        if (vfEl.hidden) vfEl.hidden = false;
-        if (imP2p.hudBadgeTxt !== d.text) { imP2p.hudBadgeTxt = d.text; vfEl.textContent = d.text; }
-        if (imP2p.hudBadgeKl !== d.kl) { imP2p.hudBadgeKl = d.kl; vfEl.className = 'vf-mp-badge vf-mp-' + d.kl; }
-        if (d.titel && vfEl.title !== d.titel) vfEl.title = d.titel;
+    // v1.8.266: Im virtuellen Fahren sitzt der Server-Status direkt im Info-Kasten (.vf-hud) statt als eigene Pille.
+    if (vfEl && !vfEl.hidden) vfEl.hidden = true;
+    if (hud) {
+      const srvRow = hud.querySelector('.vf-mp-srv');
+      const stEl = hud.querySelector('.vf-mp-status');
+      if (srvRow && stEl) {
+        if (!d) {
+          if (!srvRow.hidden) srvRow.hidden = true;
+        } else {
+          if (srvRow.hidden) srvRow.hidden = false;
+          if (stEl.textContent !== d.text) stEl.textContent = d.text;
+          const kl = 'vf-mp-status vf-mp-' + d.kl;
+          if (stEl.className !== kl) stEl.className = kl;
+          if (d.titel && stEl.title !== d.titel) stEl.title = d.titel;
+        }
       }
+      imVfHudSync();
     }
     if (rEl) {
       if (virt || !d) {
@@ -162179,6 +162463,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imBrowserStatusText(r, jetzt) {
     if (!r) return '';
+    if (r.fest) return t('Training') + ' · ' + t('täglich');
     if (r.phase === 'fertig') return t('Beendet');
     if (r.phase === 'rennen') {
       if (r.modus === 'laps' || r.modus === 'knockout') {
@@ -162218,12 +162503,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
     tb.innerHTML = liste.map((r) => {
-      const titel = r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code);
+      const fest = !!r.fest;
+      const titel = fest ? t(r.rname || 'Tägliches Training') : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
       const voll = (r.n || 0) >= (r.max || 8);
       const st = imBrowserStatusText(r, now);
-      const alt = imBrowserAlterText(r.alterS);
+      const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
       const trName = r.track ? t(r.track) : '–';
-      return '<tr><td><b>' + imEsc(titel) + '</b></td><td>' + imEsc(trName) + '</td>'
+      return '<tr' + (fest ? ' class="im-fest-zeile"' : '') + '><td><b>' + imEsc(titel) + '</b>'
+        + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td><td>' + imEsc(trName) + '</td>'
         + '<td>' + (r.n || 0) + '/' + (r.max || 8) + '</td>'
         + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
         + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
@@ -162255,7 +162542,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       });
     }
     const out = Array.from(map.values());
-    out.sort((a, b) => ((b.n || 0) - (a.n || 0)) || ((a.alterS || 0) - (b.alterS || 0)));
+    out.sort((a, b) => ((b.fest ? 1 : 0) - (a.fest ? 1 : 0)) || ((b.n || 0) - (a.n || 0)) || ((a.alterS || 0) - (b.alterS || 0)));
     return out;
   }
   async function imBrowserLaden() {
@@ -162397,7 +162684,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (p.modus === 'laps' || p.modus === 'endurance' || p.modus === 'time') {
       rennTeile.push(p.fliegend ? t('Fliegender Start') : t('Stehender Start'));
     }
-    if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
+    if (p.fest || (raum && raum.fest)) rennTeile.push(t('Täglicher Streckenwechsel'));
+    else if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
     return { strecke, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
   }
   function imUeberblickZeichnen(raum) {
@@ -162444,6 +162732,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imLobbyStrecke(p, raum, meins) {
     const info = p.info || {}, st = imPlanSt(raum.plan);
     if (st) {
+      if (raum && raum.fest) return imStName(st);
       if (p.pid === raum.host) return imStName(st);
       if (info.m === 'v') return t('Strecke des Hosts');
       const sk = imStSk(st);
@@ -162467,11 +162756,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     el.classList.toggle('im-laedt', an && im.startLaeuft);
     el.setAttribute('aria-busy', an && im.startLaeuft ? 'true' : 'false');
     if (an) {
-      ti.textContent = beitreten ? t('Rennen beitreten') : t('Rennen für alle starten');
+      const fest = !!(im.raum && im.raum.fest);
+      ti.textContent = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
       un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
-        : t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))
-        + ' · ' + n + ' ' + t('Fahrer');
+        : (fest ? t(im.raum.rname || 'Tägliches Training') : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
+        + ' · ' + n + (fest ? '/' + (im.raum.max || 8) : '') + ' ' + t('Fahrer');
     } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
   }
   // Aus dem Klick auf die Startkachel (51-konsole.js): true = hier erledigt.
@@ -162487,9 +162777,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (innen) innen.hidden = !im.an;
     const raum = im.raum;
     if (im.an && raum) {
+      const fest = !!raum.fest;
       if ($('im-code')) $('im-code').textContent = im.code;
-      if ($('im-vis')) $('im-vis').textContent = raum.pub === false ? t('Privat') : t('Öffentlich');
-      if ($('im-plan')) $('im-plan').textContent = t('Rennen') + ': ' + imPlanText(raum.plan) + (raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      if ($('im-vis')) $('im-vis').textContent = fest ? (t(raum.rname || 'Tägliches Training') + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
+      if ($('im-plan')) $('im-plan').textContent = (fest ? t(raum.rname || 'Tägliches Training') : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
       imUeberblickZeichnen(raum);
       imMeisterZeichnen();
       const meins = imStrecke();
@@ -162510,7 +162801,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const startBtn = $('im-start');
       if (startBtn) {
         startBtn.hidden = !(host || beitreten);
-        const startTxt = beitreten ? t('Rennen beitreten') : t('Rennen für alle starten');
+        const startTxt = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
         if (startBtn.textContent !== startTxt) startBtn.textContent = startTxt;
       }
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
@@ -162518,7 +162809,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
       const hatFallback = !imCf.aktiv && Object.keys(imP2p.peers).some((k) => imP2p.peers[k] && imP2p.peers[k].state === 'fallback');
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
-      if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
+      if (im.zuletztOk && !im.fehler && !im.startLaeuft) {
+        imStatus(fest
+          ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
+          : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
+      }
     } else if ($('im-start')) {
       const startTxt = t('Rennen für alle starten');
       if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
@@ -162576,11 +162871,52 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imEchtHud.timer = null;
     }
   }
+  function imVfStandZeichnen(imAktivRennen) {
+    if (typeof VF === 'undefined' || !VF.hud) return;
+    const listeEl = VF.hud.querySelector('.vf-mp-liste');
+    if (!listeEl) return;
+    let html = '';
+    if (imAktivRennen && im.raum) {
+      const plan = im.raum.plan || {};
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const maxSp = Number(im.raum.max) || 8;
+      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Daily Practice') : im.code) + ' · ' + z.length + '/' + maxSp;
+      html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(kopfRechts) + '</span></div>'
+        + z.map((r) => {
+          const istTrain = plan.modus === 'practice';
+          const wert = istTrain
+            ? (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))
+            : ((r.f ? '🏁 ' : (r.g ? '⚑ ' : '')) + (r.abstand || (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))));
+          const links = (r.rang ? r.rang + '. ' : '') + r.name;
+          return '<div class="vf-z vf-mp-spieler' + (r.ich ? ' vf-mp-ich' : '') + (r.aktiv ? '' : ' vf-mp-blass') + '">'
+            + '<span>' + imEsc(links) + '</span><span>' + imEsc(wert) + '</span></div>';
+        }).join('');
+    } else if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
+      const pids = Object.keys(mg.geister);
+      if (pids.length) {
+        html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(t('WLAN')) + ' · ' + (pids.length + 1) + '</span></div>'
+          + pids.map((id) => '<div class="vf-z vf-mp-spieler"><span>' + imEsc((mg.geister[id] && mg.geister[id].name) || '?') + '</span><span></span></div>').join('');
+      }
+    }
+    listeEl.hidden = !html;
+    if (listeEl._html !== html) {
+      listeEl._html = html;
+      listeEl.innerHTML = html;
+    }
+    imVfHudSync();
+  }
   function imStandZeichnen() {
     const el = $('im-stand');
-    if (!el) return;
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     const imAktivRennen = im.an && !!im.rennen && !!im.raum && (imImRennen() || raceState === 'finished');
+    if (virt) {
+      // v1.8.266: Im virtuellen Fahren erscheinen Mitspieler direkt im Info-Kasten (.vf-hud), nicht als eigene Pille.
+      if (el) el.hidden = true;
+      imVfStandZeichnen(imAktivRennen);
+      imEchtHudTaktPruefen();
+      return;
+    }
+    if (!el) return;
     const wlanEchtAktiv = !imAktivRennen && !virt && typeof mp !== 'undefined' && mp && mp.an
       && typeof eoQuellenSync === 'function' && eoQuellenSync(false).length > 0
       && !!(($('tab-race') || {}).classList && $('tab-race').classList.contains('active'));
@@ -163711,6 +164047,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     Object.keys(mg.geister).forEach((id) => { if (!da[id]) delete mg.geister[id]; });
     mg.andereVirtuell = andere;
     mg.andereEcht = andereEcht;
+    if (virt && typeof imStandZeichnen === 'function') imStandZeichnen();
   }
 
   // Aus vfSzeneMalen (60d-virtuell.js), nach den Internet-Geistern.

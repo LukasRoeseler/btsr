@@ -3728,7 +3728,7 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
     // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
     // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
     gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/' };
@@ -4063,6 +4063,9 @@
             // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
             // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
+            // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
+            // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
+            { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
             // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
@@ -4111,7 +4114,7 @@
   // v1.6.39 BESTELLT: "Bitte virtuelle Autos mit den Motorsounds fest verknuepfen mit passenden Sounds." Jetzt jedes Auto:
   // Vulture V5.R = Corvette C5-R (das Vorbild), FMC GT4 = Ford GT40, Boxer 96 = Porsche 911 GT3 (Boxer-6), Lynx 220 =
   // Jaguar XJ220 mit V6-Biturbo (naechster Klang: Ferrari 296 GT3, V6), Audi RS5 DTM = sein eigener Reihen-4-Turbo.
-  const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986',
+  const VF_MOTOR_FEST = { kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500',
     v5r: 'c5r', fmcgt4: 'gt40', boxer96: 'p992gt3r', lynx220: 'f296gt3', audirs5: 'rs5dtm',
     // v1.6.103: der Porsche 992 GT3 R nutzt denselben Boxer-6-Klang wie der Boxer 96 (Porsche 911 GT3).
     p992gt3r: 'p992gt3r',
@@ -7005,13 +7008,13 @@
     if (VF.rundeAb) {
       VF.letzte = jetzt - VF.rundeAb;
       // v1.6.60: jede volle Runde fuer die virtuellen Streckenzeiten (nicht in einer Challenge/Studie/Rennen der App).
-      if (VF.zeitLauf && !VF.extern && !VF.studie && VF.zeitLauf.runden.length < 200) VF.zeitLauf.runden.push(Math.round(VF.letzte));
+      if (VF.zeitLauf && (!VF.extern || VF.mpZeiten) && !VF.studie && VF.zeitLauf.runden.length < 200) VF.zeitLauf.runden.push(Math.round(VF.letzte));
       // Delta (HUD): die Zwischenzeiten der besten Runde je Punkt der Mittellinie.
       const best = VF.beste === null || VF.letzte < VF.beste;
       if (best) { VF.beste = VF.letzte; VF.besteSplits = VF.splits; }
       // v1.6.60: gespeicherte Zeit (Gnen54). Die Geisterlinie wird nicht gespeichert - nach einer geladenen Bestzeit
       // nimmt der Geist deshalb die erste Runde dieser Fahrt, bis die Bestzeit faellt.
-      if (!VF.extern && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
+      if ((!VF.extern || VF.mpZeiten) && !VF.studie && vfZeitMerken(VF.letzte, VF.splits, VF.zeitLauf && VF.zeitLauf.minMs)) showHudToast(t('Neue Streckenbestzeit') + ': ' + vfZeitAcc(VF.letzte, 3));
       vfGeistRunde(best || !(VF.geist && VF.geist.beste));
       // Rundenrennen: nach der Ziel-Lap ist Schluss.
       VF.runden = (VF.runden || 0) + 1;
@@ -9403,12 +9406,23 @@
   // Aussenspiegel unten links und rechts. Je Spiegel ein Bildausschnitt (Viewport + Scissor), die Szene von der
   // Spiegelstelle nach hinten, waagerecht gespiegelt (Projektion mit x mal -1). Der Rahmen ist HTML ueber dem Bild.
   const VF_SPIEGEL_STORE = 'omegasim-vf-spiegel';
-  function vfSpiegelAn() { try { return localStorage.getItem(VF_SPIEGEL_STORE) === 'an'; } catch (e) { return false; } }
+  // gnen54 (09.12.2026): drei Stufen - 'aus', 'an' (Innenspiegel, wie bisher gespeichert) und 'aussen' (zwei runde
+  // Aussenspiegel links und rechts am Bildrand, bei allen Autos). BESTELLT: "Option, entweder mit Rueckspiegel oder mit
+  // Aussenspiegel zu fahren", "bei allen Fahrzeugen diese kleinen runden Aussenspiegel".
+  function vfSpiegelArt() { try { const v = localStorage.getItem(VF_SPIEGEL_STORE); return v === 'an' ? 'innen' : v === 'aussen' ? 'aussen' : null; } catch (e) { return null; } }
+  function vfSpiegelAn() { return !!vfSpiegelArt(); }
   const VF_SPIEGEL_WINKEL = 12;     // Aussenspiegel: Grad nach aussen gedreht
   const VF_SPIEGEL_FOV = 26;        // Aussenspiegel: senkrechter Bildwinkel
   const VF_INNENSPIEGEL_FOVH = 46;  // Innenspiegel: waagerechter Bildwinkel (der senkrechte folgt aus dem Streifen)
   // Lage der Spiegel in Bildpunkten der Leinwand (x, y von unten links, Breite, Hoehe), rein fuer den Selbsttest.
-  function vfSpiegelRechtecke(w, h, auto, dpr) {
+  // gnen54 (09.12.2026): wahlweise zwei runde Aussenspiegel wie beim echten Kaefer statt Innenspiegel.
+  // BESTELLT: "im Seitenblick den Spiegel, damit ich erkennen kann, ob von hinten ein Fahrzeug kommt" - "rund".
+  function vfSpiegelRechtecke(w, h, auto, dpr, art) {
+    if ((art || vfSpiegelArt()) === 'aussen') {
+      // 09.12.: weit aussen, ein Drittel ragt ueber den Bildrand ("koennen ruhig nur 2/3 zu sehen sein").
+      const d = Math.round(Math.min(w * 0.15, h * 0.30)), y0 = Math.round(h * 0.16), raus = Math.round(d / 3);
+      return [{ art: 'links', q: [-raus, y0, d, d], sg: 1, rund: true }, { art: 'rechts', q: [w - d + raus, y0, d, d], sg: -1, rund: true }];
+    }
     if (auto !== 'spider') {
       const sw = Math.round(Math.min(w * 0.36, h * 1.1));
       const sh = Math.round(Math.max(16 * (dpr || 1), Math.min(h * 0.085, sw * 0.18)));
@@ -9433,7 +9447,7 @@
       if (VF.spiegelRahmen) VF.spiegelRahmen.forEach((e) => e.remove());
       r = VF.spiegelRahmen = liste.map((s) => {
         const e = document.createElement('div');
-        e.className = 'vf-spiegel vf-spiegel-' + s.art;
+        e.className = 'vf-spiegel vf-spiegel-' + s.art + (s.rund ? ' vf-spiegel-rund' : '');
         e.setAttribute('aria-hidden', 'true');
         (VF.cv.parentNode || document.body).insertBefore(e, VF.cv.nextSibling);
         return e;
@@ -9451,6 +9465,40 @@
       }
     });
   }
+  // Runder Spiegel (gnen54): die Ecken ausserhalb des Kreises bekommen die Tiefe 0 (nichts wird dort
+  // gemalt, das Fahrbild bleibt stehen), der Kreis die Hintergrundfarbe; danach malt die Szene nur im Kreis.
+  function vfSpiegelRundMaske(gl, farbe) {
+    if (!VF.spiegelMaske || VF.spiegelMaske.gl !== gl) {
+      const p = gl.createProgram();
+      gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; uniform float z; void main(){ gl_Position = vec4(a, z, 1.0); }'));
+      gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; uniform vec4 c; void main(){ gl_FragColor = c; }'));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const ecken = [], n = 12;
+      [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([ex, ey], k) => {
+        for (let i = 0; i < n; i++) {
+          const w0 = (k + i / n) * Math.PI / 2, w1 = (k + (i + 1) / n) * Math.PI / 2;
+          ecken.push(ex, ey, Math.cos(w0), Math.sin(w0), Math.cos(w1), Math.sin(w1));
+        }
+      });
+      const quad = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ecken.concat(quad)), gl.STATIC_DRAW);
+      VF.spiegelMaske = { gl, p, buf, a: gl.getAttribLocation(p, 'a'), z: gl.getUniformLocation(p, 'z'), c: gl.getUniformLocation(p, 'c'), nEcken: ecken.length / 2 };
+    }
+    const M = VF.spiegelMaske;
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(M.p); gl.bindBuffer(gl.ARRAY_BUFFER, M.buf);
+    gl.enableVertexAttribArray(M.a); gl.vertexAttribPointer(M.a, 2, gl.FLOAT, false, 8, 0);
+    const cull = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.colorMask(false, false, false, false); gl.depthMask(true); gl.depthFunc(gl.ALWAYS);
+    gl.uniform1f(M.z, -1); gl.uniform4f(M.c, 0, 0, 0, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, M.nEcken);
+    gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.LESS);
+    gl.uniform1f(M.z, 0.999); gl.uniform4f(M.c, farbe[0], farbe[1], farbe[2], 1);
+    gl.drawArrays(gl.TRIANGLES, M.nEcken, 6);
+    gl.depthMask(true); if (cull) gl.enable(gl.CULL_FACE);
+  }
   function vfSpiegelMalen(gl, w, h) {
     if (!vfSpiegelSichtbar()) { if (VF.spiegelRahmen) vfSpiegelRahmen(null); return; }
     const d = VF.modell.d, s = VF_EINHEITEN_JE_M, Hz = vfHzSpieler();
@@ -9464,8 +9512,8 @@
       for (const S of liste) {
         const q = S.q;
         gl.viewport(q[0], q[1], q[2], q[3]); gl.scissor(q[0], q[1], q[2], q[3]);
-        gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (S.rund) vfSpiegelRundMaske(gl, tzH);
+        else { gl.clearColor(tzH[0], tzH[1], tzH[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
         let auge, ziel, pr;
         const asp = q[2] / Math.max(1, q[3]);
         if (S.art === 'innen') {
@@ -9480,11 +9528,12 @@
           const vor = (sp && typeof sp.vor === 'number' ? sp.vor : (hb ? hb.vor : 0.75) - 0.25) * s;
           const hoch = (sp && typeof sp.hoch === 'number' ? sp.hoch : (hb ? hb.hoch : 1.0) - 0.12) * s;
           const seite = (sp && typeof sp.seite === 'number' ? sp.seite : d.breite / 2 + 0.06) * s;
-          const wi = VF_SPIEGEL_WINKEL * Math.PI / 180, sg = S.sg;
+          // 09.12.: runde Aussenspiegel weiter und tiefer, damit der Nahbereich neben dem Auto drin ist
+          const wi = (S.rund ? 16 : VF_SPIEGEL_WINKEL) * Math.PI / 180, sg = S.sg;
           auge = [VF.x + fx * vor + lx * seite * sg, hoch + Hz.z, VF.y + fz * vor + lz * seite * sg];
           const bx = -fx * Math.cos(wi) + lx * sg * Math.sin(wi), bz = -fz * Math.cos(wi) + lz * sg * Math.sin(wi);
-          ziel = [auge[0] + bx * 30, hoch + Hz.z - 0.6 - Math.tan(Hz.p) * 30, auge[2] + bz * 30];
-          pr = vfPerspektive(VF_SPIEGEL_FOV * Math.PI / 180, asp, 0.3, 900);
+          ziel = [auge[0] + bx * 30, hoch + Hz.z - (S.rund ? 2.2 : 0.6) - Math.tan(Hz.p) * 30, auge[2] + bz * 30];
+          pr = vfPerspektive((S.rund ? 40 : VF_SPIEGEL_FOV) * Math.PI / 180, asp, 0.3, 900);
         }
         for (let k = 0; k < 4; k++) pr[k * 4] = -pr[k * 4];          // waagerecht spiegeln
         const blick = vfBlick(auge, ziel, VF_OBEN);
@@ -11394,6 +11443,7 @@
     // v1.6.56: extern = ein Rennen der App (Challenge, Karriere, Meisterschaft) nutzt das virtuelle Auto; die virtuelle
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
+    VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
     const schicht = document.createElement('div');
     schicht.className = 'vf-schicht';
     const lbl = (txt) => '<span class="vf-lbl">' + txt + '</span>';
@@ -11404,7 +11454,10 @@
       + '<div class="vf-z vf-z-delta">' + lbl(t('Delta')) + '<span class="vf-delta"></span><i class="vf-delta-bar"><i></i></i></div>'
       + '<div class="vf-z">' + lbl(t('Letzte')) + '<span class="vf-letzte"></span></div>'
       + '<div class="vf-z">' + lbl(t('Beste')) + '<span class="vf-beste"></span></div>'
-      + '<span class="vf-abseits" hidden>' + t('Neben der Bahn') + '</span></div>'
+      + '<span class="vf-abseits" hidden>' + t('Neben der Bahn') + '</span>'
+      + '<div class="vf-mp-block" hidden>'
+      + '<div class="vf-z vf-mp-srv" hidden>' + lbl(t('Server')) + '<span class="vf-mp-status"></span></div>'
+      + '<div class="vf-mp-liste" hidden></div></div></div>'
       // Tacho-Block unten Mitte: Reifen | Drehzahl, Tempo, Gang | Tank.
       + '<div class="vf-acc" data-i18n-skip>'
       + '<div class="vf-kachel vf-acc-reifen">' + lbl(t('Reifen')) + '<div class="vf-reifen"><i></i><i></i><i></i><i></i></div></div>'
@@ -11744,7 +11797,7 @@
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
                         startX: pole ? pole.x : VF.pts[start].x, startY: pole ? pole.y : VF.pts[start].y, startH: VF.pts[start].heading });
     VF.besteGeladen = false;
-    if (!VF.extern && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
+    if ((!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
     VF.p2 = null;
     VF.splitWunsch = vfSplitMoeglich(opts);
@@ -11844,6 +11897,8 @@
     if (typeof showTab === 'function') showTab('race');
     VF.takt = setInterval(vfPaket, VF_TAKT_MS);
     VF.raf = VF.ar ? 0 : requestAnimationFrame(vfBild);   // v1.6.63: in AR laeuft der Takt der Sitzung schon (vfArBild)
+    if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate(true);
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
     showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
     return true;
   }
@@ -11859,7 +11914,7 @@
   // Standard ist der Vulture V5.R (wie das Auto); "Wie in Optionen" folgt dem globalen Ton (sentinel).
   function vfMotorGewaehlt() {
     if (vfMotorFest()) return vfMotorFest();
-    const def = ({ v5r: 'sd_v5r', lynx220: 'sd_lynx', fmcgt4: 'sd_fmc', boxer96: 'sd_boxer', kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986' })[vfAutoWahl()] || 'sd_v5r';
+    const def = ({ v5r: 'sd_v5r', lynx220: 'sd_lynx', fmcgt4: 'sd_fmc', boxer96: 'sd_boxer', kaefer: 'boxster986', spider: 'listerstorm', caravelle: 'boxster986', fusca: 'fusca1500' })[vfAutoWahl()] || 'sd_v5r';
     try { const v = localStorage.getItem(VF_MOTOR_STORE); return v === null ? def : v; } catch (e) { return def; }
   }
   function vfMotorZiel() { const g = vfMotorGewaehlt(); if (g && g !== VF_MOTOR_GLOBAL) return g; return $('sound-profile') ? $('sound-profile').value : ''; }
@@ -12430,12 +12485,13 @@
     rechts.appendChild(garWertZeile(t('Geist folgt meiner Linie'), geistAn ? t('An') : t('Aus'), geistWahl, geistWahl));
     // Rueckspiegel in der Motorhauben-Kamera (aus PR 4 von gnen54, Standard aus).
     {
-      const spAn = vfSpiegelAn();
-      const spWahl = () => { try { localStorage.setItem(VF_SPIEGEL_STORE, spAn ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const spZeile = garWertZeile(t('Rückspiegel (Motorhaube)'), spAn ? t('An') : t('Aus'), spWahl, spWahl);
+      const stufen = ['aus', 'an', 'aussen'], namen = { aus: t('Aus'), an: t('Innenspiegel'), aussen: t('Außenspiegel') };
+      const jetzt = ({ innen: 'an', aussen: 'aussen' })[vfSpiegelArt()] || 'aus';
+      const spWahl = (r) => () => { try { localStorage.setItem(VF_SPIEGEL_STORE, stufen[(stufen.indexOf(jetzt) + r + 3) % 3]); } catch (e) { /* egal */ } vfGarageNeu(); };
+      const spZeile = garWertZeile(t('Rückspiegel (Motorhaube)'), namen[jetzt], spWahl(-1), spWahl(1));
       const spL = spZeile.querySelector('.gk-l');
       spL.classList.add('opt-label');
-      spL.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('In der Kamera Motorhaube ein schmaler Rückspiegel ganz oben am Bildrand, beim offenen Spider zwei kleine Außenspiegel. Kostet etwas Bildrate.') + '</small>');
+      spL.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('In der Kamera Motorhaube: Innenspiegel als schmaler Streifen ganz oben am Bildrand (beim offenen Spider zwei kleine Außenspiegel) oder zwei runde Außenspiegel links und rechts am Bildrand. Kostet etwas Bildrate.') + '</small>');
       spZeile.dataset.feld = 'spiegel';
       rechts.appendChild(spZeile);
     }
@@ -12795,7 +12851,7 @@
   function vfZeitenAbschluss() {
     const lauf = VF.zeitLauf;
     VF.zeitLauf = null;
-    if (!lauf || !lauf.runden.length || VF.extern || VF.studie || typeof skVirtuellFahrtEnde !== 'function') return;
+    if (!lauf || !lauf.runden.length || (VF.extern && !VF.mpZeiten) || VF.studie || typeof skVirtuellFahrtEnde !== 'function') return;
     const key = vfZeitSchluessel();
     if (!key) return;
     let minMs = 1000;
@@ -12818,6 +12874,7 @@
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
     VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
+    VF.mpZeiten = false;
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
     VF.mpGitter = null;   // v1.8.155
@@ -12842,6 +12899,8 @@
       VF.abbruch = false;
     }
     VF.aktiv = false;
+    if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
+    if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
     VF.laedt = false;
     VF.npcs = null; VF.npcBogen = null; VF.npcRunde = 0;

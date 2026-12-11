@@ -253,8 +253,10 @@ await test('2. Create public & private rooms, list rooms with practice limit=0, 
   const listRes = await h.call('/rooms');
   const listJson = await listRes.json();
   assert.equal(listJson.ok, true);
-  assert.equal(listJson.raeume.length, 1, 'private room must not appear in public list');
-  const entry = listJson.raeume[0];
+  assert.equal(listJson.raeume[0].code, 'DAY24', 'Daily Practice room must be pinned first');
+  const userRooms = listJson.raeume.filter((r) => !r.fest);
+  assert.equal(userRooms.length, 1, 'private room must not appear in public list');
+  const entry = userRooms[0];
   assert.equal(entry.code, j1.code);
   assert.equal(entry.rname, 'Abendtraining');
   assert.equal(entry.host, 'Lukas');
@@ -399,8 +401,10 @@ await test('4. Plan (x up to 2000, practice limit 0), Start (broadcast to all), 
   assert.equal(hStand.s.pt, 'r');
 
   const listJson = await (await h.call('/rooms')).json();
-  assert.equal(listJson.raeume[0].phase, 'rennen');
-  assert.equal(listJson.raeume[0].lap, 2);
+  const roomEntry = listJson.raeume.find((r) => r.code === code);
+  assert.ok(roomEntry, 'race room must be in lobby list');
+  assert.equal(roomEntry.phase, 'rennen');
+  assert.equal(roomEntry.lap, 2);
 
   // Host sends meister & ende.
   await roomDO.webSocketMessage(hostClient.peer, JSON.stringify({
@@ -440,7 +444,7 @@ await test('5. Host weg immediately deletes room, removes from LobbyDO, pushes r
   assert.equal(roomDO.raum, null, 'room RAM must be cleared');
 
   const listJson = await (await h.call('/rooms')).json();
-  assert.equal(listJson.raeume.length, 0, 'room must vanish from public lobby');
+  assert.equal(listJson.raeume.filter((r) => !r.fest).length, 0, 'room must vanish from public lobby');
 
   const rejoin = await h.call(`/rooms/${code}/join`, { method: 'POST', body: JSON.stringify({ name: 'Late' }) });
   assert.equal(rejoin.status, 404);
@@ -474,7 +478,7 @@ await test('6. Unexpected host disconnect gives 15s reconnect grace, alarm close
   assert.equal(roomDO.raum, null, 'room deleted after 15s grace alarm');
   assert.ok(guestClient.received.some((m) => JSON.parse(m).t === 'raum_zu'));
   const listJson = await (await h.call('/rooms')).json();
-  assert.equal(listJson.raeume.length, 0);
+  assert.equal(listJson.raeume.filter((r) => !r.fest).length, 0);
 });
 
 await test('7. Hibernation wakeup restores RAM room from WebSocket attachments with 0 SQLite writes', async () => {
@@ -620,6 +624,95 @@ await test('11. Cross-network bridge: optional requested room code on POST /room
   assert.equal(hostWs.received.length, 0);
   assert.equal(guestWs.received.length, 1);
   assert.deepEqual(JSON.parse(guestWs.received[0]), { t: 'umzug_as', code: 'AB234' });
+});
+
+await test('12. Daily Practice dedicated room (DAY24): pinned in /rooms, 8-player cap, practice virtual only, daily rotation, never closes on leave', async () => {
+  const h = createMockHarness();
+  const list0 = await (await h.call('/rooms')).json();
+  assert.equal(list0.ok, true);
+  assert.equal(list0.raeume.length, 1);
+  const d0 = list0.raeume[0];
+  assert.equal(d0.code, 'DAY24');
+  assert.equal(d0.fest, true);
+  assert.equal(d0.m, 'v');
+  assert.equal(d0.modus, 'practice');
+  assert.equal(d0.limit, 0);
+  assert.equal(d0.max, 8);
+  assert.equal(d0.n, 0);
+  assert.ok(d0.track && d0.track.length > 3, 'daily room must have a track name');
+
+  // Cannot create a normal room with reserved code DAY24
+  const badCreate = await h.call('/rooms', { method: 'POST', body: JSON.stringify({ code: 'DAY24', name: 'Hijack' }) });
+  assert.equal(badCreate.status, 409);
+
+  // Join 8 players -> all succeed; 9th rejected with 409
+  const joined = [];
+  for (let i = 0; i < 8; i++) {
+    const res = await h.call('/rooms/DAY24/join', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'P' + (i + 1), info: { m: 'v', a: 'gt3' } })
+    });
+    assert.equal(res.status, 200, 'player ' + (i + 1) + ' must join DAY24');
+    const j = await res.json();
+    assert.equal(j.raum.fest, true);
+    assert.equal(j.raum.host, '');
+    assert.equal(j.raum.phase, 'rennen');
+    assert.equal(j.raum.plan.modus, 'practice');
+    assert.equal(j.raum.plan.limit, 0);
+    const x = JSON.parse(j.raum.plan.x);
+    assert.equal(x.st.m, 'v');
+    assert.equal(x.fest, 1);
+    assert.ok(x.umg && x.umg.bo === 'rore');
+    joined.push(j);
+  }
+  const ninth = await h.call('/rooms/DAY24/join', { method: 'POST', body: JSON.stringify({ name: 'P9', info: { m: 'v' } }) });
+  assert.equal(ninth.status, 409, '9th player must be rejected');
+
+  const list8 = await (await h.call('/rooms')).json();
+  assert.equal(list8.raeume[0].n, 8);
+
+  // Player 1 & 2 connect via WS; host-only commands ignored; leaving must NOT close room
+  const ws1 = (await h.call(`/ws?code=DAY24&pid=${joined[0].pid}&tok=${joined[0].tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const ws2 = (await h.call(`/ws?code=DAY24&pid=${joined[1].pid}&tok=${joined[1].tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
+  const { inst: dailyDO } = h.getRoomEntry('DAY24');
+  ws1.received.length = 0;
+  ws2.received.length = 0;
+  await dailyDO.webSocketMessage(ws1.peer, JSON.stringify({ t: 'plan', plan: { modus: 'laps', limit: 99 } }));
+  await dailyDO.webSocketMessage(ws1.peer, JSON.stringify({ t: 'ende' }));
+  assert.equal(dailyDO.raum.plan.modus, 'practice', 'players cannot mutate dedicated room plan');
+  assert.equal(dailyDO.raum.phase, 'rennen', 'players cannot end dedicated room');
+
+  // Player 1 leaves -> room stays open for players 2..8
+  await dailyDO.webSocketMessage(ws1.peer, JSON.stringify({ t: 'weg' }));
+  const ws2Msgs = ws2.received.map((s) => JSON.parse(s));
+  assert.equal(ws2Msgs.some((m) => m.t === 'raum_zu'), false, 'leaving DAY24 must never close room');
+  assert.equal(Object.keys(dailyDO.raum.spieler).length, 7);
+
+  // Daily rotation across consecutive Berlin dates
+  const dayA = workerMod.dailyInfo(Date.UTC(2026, 11, 11, 12, 0, 0));
+  const dayB = workerMod.dailyInfo(Date.UTC(2026, 11, 12, 12, 0, 0));
+  assert.notEqual(dayA.key, dayB.key);
+  assert.notEqual(dayA.track.n, dayB.track.n, 'consecutive days must rotate tracks');
+
+  // Force stale dayKey on RoomDO and trigger alarm -> rotates and broadcasts start to ws2
+  ws2.received.length = 0;
+  dailyDO.raum.dayKey = '1999-01-01';
+  await dailyDO.alarm();
+  const rotMsgs = ws2.received.map((s) => JSON.parse(s));
+  assert.equal(rotMsgs.some((m) => m.t === 'start'), true, 'midnight rotation must push start with new track');
+
+  // All remaining players leave -> lobby resets to 0/8, DO releases RAM, still joinable afterwards
+  for (let i = 1; i < 8; i++) {
+    await h.call('/rooms/DAY24/leave', { method: 'POST', body: JSON.stringify({ pid: joined[i].pid, tok: joined[i].tok }) });
+  }
+  assert.equal(dailyDO.raum, null, 'empty DAY24 releases RAM for hibernation');
+  const listEmpty = await (await h.call('/rooms')).json();
+  assert.equal(listEmpty.raeume[0].code, 'DAY24');
+  assert.equal(listEmpty.raeume[0].n, 0);
+  const rejoinRes = await h.call('/rooms/DAY24/join', { method: 'POST', body: JSON.stringify({ name: 'Fresh', info: { m: 'v' } }) });
+  assert.equal(rejoinRes.status, 200, 'DAY24 remains joinable after emptying');
+  assert.equal(h.audit.sqlExecCalls, 0);
+  assert.equal(h.audit.storagePutCalls, 0);
 });
 
 if (!process.exitCode) {
