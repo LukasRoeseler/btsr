@@ -2631,6 +2631,8 @@
     hockszene: { pfad: 'img/strecken/hockenheim/', basis: 'szene' },
     // v1.8.63: Szenerie von Circuit Zolder aus OpenStreetMap (ODbL), tools/strecken/zolder_szene.py; Gebaeude, Leitplanken, Zaeune; Palettentextur.
     zoldszene: { pfad: 'img/strecken/zolder/', basis: 'szene' },
+    // v1.8.261: Szenerie des Sachsenrings aus OpenStreetMap (ODbL), tools/strecken/sachsenring_szene.py; Boxengebaeude, Start-Ziel-Turm, Tribuene, blaue Bruecke, Gantry.
+    sachsszene: { pfad: 'img/strecken/sachsenring/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
@@ -3657,7 +3659,11 @@
     // v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
     // Schräglage, Randstreifen, Mauern)." Beide JSON tragen seitdem echt-Daten (Hoehe, Querneigung, Belag, Mauern;
     // tools/strecken/echt_bau.py), gezeichnet und gefahren ueber 60d3-echt-strecke.js.
-    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
+    zolder: { name: 'Circuit Zolder (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    // v1.8.261 BESTELLT: "Add the sachsenring via openmaps satellite pictures. It should look and drive as good as possible"
+    // Mittellinie, Kiesbetten, Barrieren, Gebaeude und Waldorte aus OpenStreetMap (ODbL), Hoehenprofil aus EU-DEM 25 m
+    // (Copernicus / Open Topo Data), Asphalt-Auslaufzonen aus Luftbildern (Esri World Imagery, nur waehrend der Erzeugung ausgewertet).
+    sachsenring: { name: 'Sachsenring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -12666,6 +12672,8 @@
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
     VF.gel = null;   // v1.8.70
+    VF.echtKerb = null;   // v1.8.261
+    VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
     if (VF.hubschrauber) vfHubTon.ausblenden();
     vfRcTon.aus(); vfFlugTon.aus();   // v1.7.6

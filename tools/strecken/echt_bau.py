@@ -28,7 +28,7 @@ n = len(C); halb = j['halb']
 hin, zur = lokal(NAME)
 el = lade_osm(OSM)
 O = raceway_punkte(NAME, el, hin)
-if NAME == 'zolder':
+if NAME in ('zolder', 'sachsenring') or 'versatz' in j:
     V = np.array(j['versatz']); vor = lambda U: (np.asarray(U) + V) / SC; rueck = lambda M: np.asarray(M) * SC - V
 else:
     vor, rueck, rms, _ = aehnlichkeit(C, O); print('Passung RMS %.2f m' % rms)
@@ -36,10 +36,8 @@ A = Abbildung(C, O, vor, rueck)
 T_, NR = normalen(C)                      # NR: rechts der Fahrtrichtung
 kd = cKDTree(C)
 bucht = np.array(j.get('buchtPkt') or [0] * len(j['pts']), float)[:n]
-seite = -1 if (j.get('boxSeite') or -1) < 0 else 1   # boxSeite der App (-1): NR-Seite? siehe unten
-# Boxenseite in 'rechts der Fahrtrichtung'-Sinn: die Gasse liegt rechts (selbsttest: "Gasse nicht rechts"), boxSeite -1 der App
-# meint die JS-Normale (links) mal -1 = rechts.
-seite = 1
+# Boxenseite in 'rechts der Fahrtrichtung'-Sinn (+1 rechts, -1 links): boxSeite -1 der App = rechts, +1 = links.
+seite = 1 if (j.get('boxSeite') or -1) < 0 else -1
 
 # ---- 1. Hoehe ----
 H = json.load(open(HO))
@@ -141,6 +139,53 @@ def belag_art(t):
     return None
 
 
+def poly_triangulieren(U, maxl=28.0):
+    """Trianguliert ein Polygon (n,2) ohne duenne Splitter (Delaunay mit Randunterteilung + Innenraster)."""
+    from scipy.spatial import Delaunay
+    pts = []
+    UU = np.vstack([U, U[:1]])
+    for a, b in zip(UU[:-1], UU[1:]):
+        l = float(np.hypot(*(b - a)))
+        q = max(1, int(math.ceil(l / (maxl * 0.85))))
+        for k in range(q):
+            pts.append(a + (b - a) * (k / q))
+    P = np.array(pts, float)
+    lo, hi = U.min(0), U.max(0)
+    gx = np.arange(lo[0] + maxl * 0.6, hi[0], maxl * 0.85)
+    gy = np.arange(lo[1] + maxl * 0.6, hi[1], maxl * 0.85)
+    if len(gx) and len(gy):
+        GX, GY = np.meshgrid(gx, gy)
+        G = np.c_[GX.ravel(), GY.ravel()]
+        inn = G[im_poly(G, U)]
+        if len(inn):
+            # nicht zu dicht an den Randpunkten
+            if cKDTree(P).query(inn)[0].size:
+                inn = inn[cKDTree(P).query(inn)[0] > maxl * 0.25]
+            if len(inn):
+                P = np.vstack([P, inn])
+    P = np.unique(np.round(P, 2), axis=0)
+    if len(P) < 3:
+        return []
+    try:
+        D = Delaunay(P)
+    except Exception:
+        aus = []
+        for (a, b, c) in ohren(U):
+            teilen(U[a], U[b], U[c], maxl, aus)
+        return aus
+    aus = []
+    for t in D.simplices:
+        T = P[t]
+        c = T.mean(0)
+        probes = np.array([c] + [((T[a] + T[(a + 1) % 3]) * 0.5) * 0.85 + c * 0.15 for a in range(3)])
+        if not im_poly(probes, U).all():
+            continue
+        if abs((T[1, 0] - T[0, 0]) * (T[2, 1] - T[0, 1]) - (T[1, 1] - T[0, 1]) * (T[2, 0] - T[0, 0])) < 0.5:
+            continue
+        teilen(T[0], T[1], T[2], maxl * 1.35, aus)
+    return aus
+
+
 belag = {'kies': [], 'asphalt': [], 'beton': []}; zahl_b = {'kies': 0, 'asphalt': 0, 'beton': 0}
 for e in el:
     t = e.get('tags', {}); art = belag_art(t)
@@ -151,10 +196,13 @@ for e in el:
     d0, _ = kd.query(U)
     if d0.min() > halb + 45 * SC: continue                          # nur Auslaufzonen nahe der Strecke
     if im_poly(C[::4], U).mean() > 0.03: continue                   # Flaechen, die die Strecke selbst enthalten (Gelaende), nicht
-    U = dp_vereinfachen(np.vstack([U, U[:1]]), 0.4 * SC)[:-1]
+    U = dp_vereinfachen(np.vstack([U, U[:1]]), (0.7 if NAME == 'sachsenring' else 0.4) * SC)[:-1]
     if len(U) < 3: continue
-    tri = ohren(U); aus = []
-    for (a, b, c) in tri: teilen(U[a], U[b], U[c], 28.0, aus)
+    if NAME == 'sachsenring':
+        aus = poly_triangulieren(U, 30.0)
+    else:
+        tri = ohren(U); aus = []
+        for (a, b, c) in tri: teilen(U[a], U[b], U[c], 28.0, aus)
     belag[art].extend([round(float(v), 1) for v in aus]); zahl_b[art] += 1
 print('Belag (Flaechen):', zahl_b, 'Dreiecke:', {k: len(v) // 6 for k, v in belag.items()})
 
@@ -203,7 +251,9 @@ def in_gasse(P):
 def mauer_dazu(art, U, weit=None):
     U = dicht(U, 3.0)
     d0, i0 = kd.query(U)
-    ok = d0 > halb + bucht[i0] * 1.0 + 2.2                          # nicht auf Fahrbahn oder Bucht
+    lat = np.einsum('ij,ij->i', U - C[i0], NR[i0])
+    b_eff = np.where(np.sign(lat) == seite, bucht[i0], 0.0)
+    ok = d0 > halb + b_eff * 1.0 + 2.2                              # nicht auf Fahrbahn oder Bucht
     if weit: ok &= d0 < weit                                        # Reste weit im Innenfeld (alte Streckenfuehrung) weglassen
     if kd_steg is not None: ok &= kd_steg.query(U)[0] > 4.0         # die Boxenmauer (steg) steht schon
     ok &= ~in_gasse(U)
@@ -213,7 +263,7 @@ def mauer_dazu(art, U, weit=None):
 
 
 herkunft_mauern = 'OSM barrier=*'
-if NAME == 'hockenheim':
+if NAME in ('hockenheim', 'sachsenring'):
     for e in el:
         t = e.get('tags', {}); b = t.get('barrier')
         if e['type'] != 'way' or b not in ('wall', 'guard_rail', 'fence', 'jersey_barrier', 'retaining_wall'): continue
@@ -225,8 +275,14 @@ if NAME == 'hockenheim':
         art = {'wall': 'beton', 'retaining_wall': 'beton', 'jersey_barrier': 'beton', 'guard_rail': 'leitplanke'}.get(b)
         if b == 'fence': art = 'zaun' if nah else 'zaunNiedrig'
         mauer_dazu(art, U, (70 if art == 'zaunNiedrig' else 45) * SC)
-else:
-    herkunft_mauern = 'geschaetzt (OSM hat in Zolder keine Barrieren): Leitplanken hinter Kiesbett/Rasen, Reifenstapel aussen in engen Kurven'
+if NAME != 'hockenheim':
+    if NAME == 'sachsenring':
+        herkunft_mauern = 'OSM barrier=* ergaenzt um Leitplanken hinter Kiesbett/Rasen und Reifenstapel aussen in engen Kurven'
+    else:
+        herkunft_mauern = 'geschaetzt (OSM hat in Zolder keine Barrieren): Leitplanken hinter Kiesbett/Rasen, Reifenstapel aussen in engen Kurven'
+    # Bestehende OSM-Mauern merken, damit geschaetzte Leitplanken dort nicht doppelt stehen
+    vorhanden_pts = [p for m in mauern for p in m['pts']]
+    kd_vorh = cKDTree(np.array(vorhanden_pts)) if vorhanden_pts else None
     # Kiesbetten je Punkt und Seite: wie weit reicht Kies hinaus (Einheiten)
     kt = np.array(belag['kies'], float).reshape(-1, 2)
     kies_weit = np.zeros((n, 2))
@@ -247,9 +303,7 @@ else:
         ok = dmin > ab * 0.93
         if sg == seite: ok &= bucht < 0.5                              # an der Boxengasse stehen Boxenmauer und Gebaeude
         ok &= ~in_gasse(Pw)
-        for i_ in range(n):
-            pass
-        idxs = np.arange(n)
+        if kd_vorh is not None: ok &= kd_vorh.query(Pw)[0] > 4.5 * SC
         # in Laeufe zerlegen (Kreis beachten: am Ende anfangen, wo ok False ist)
         start = int(np.argmin(ok)) if not ok.all() else 0
         reihen = []; cur = []

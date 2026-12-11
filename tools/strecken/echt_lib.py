@@ -20,6 +20,7 @@ STRECKEN = {
     'hockenheim': {'lat0': 49.329, 'lon0': 8.571,
                    'skip': ('Rallycross', 'Rico Anthes Quartermile', 'Boxengasse', 'Kleiner Kurs Kurzanbindung', 'Schikanenvariante')},
     'zolder': {'lat0': 50.9895, 'lon0': 5.2570, 'skip_ids': (179267542, 444633117, 288284741)},
+    'sachsenring': {'lat0': 50.7905, 'lon0': 12.6880, 'skip': ('Boxengasse',), 'skip_ids': (34402861,)},
 }
 
 # ---- Hoehenraster: dieselben Konstanten wie VF_GEL in src/60d-virtuell.js ----

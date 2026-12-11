@@ -14993,11 +14993,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45)
-      if (kQuadPunkte('bahn').anzahl !== 6) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 5 freie Strecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261)
+      if (kQuadPunkte('bahn').anzahl !== 7) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 6 freie Strecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -43638,6 +43638,93 @@
       if (typeof mpStartKnopfAktualisieren === 'function') mpStartKnopfAktualisieren();
       stImZurueck(mIm);
       if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.261: Sachsenring (WIP) aus OpenStreetMap, Copernicus EU-DEM 25 m und Satelliten-Auslaufzonen ----
+  stAdd('Virtuell v1.8.261: Sachsenring (WIP) aus OpenStreetMap, EU-DEM und Luftbild (Verlauf, Hoehen, Kies, Auslauf, Kerbs, Szenerie, Fahrt)', async () => {
+    const f = [];
+    const mass = [];
+    const streckeVor = localStorage.getItem(VF_STRECKE_STORE);
+    const cfgVor = physEngine && physEngine.config ? Object.assign({}, physEngine.config) : null;
+    const gearsVor = physEngine && physEngine.config ? physEngine.config.gears : null;
+    try {
+      if (!VF_FREIE.sachsenring || VF_FREIE.sachsenring.szene !== 'sachsszene' || VF_FREIE.sachsenring.baeume !== 'osm'
+          || VF_FREIE.sachsenring.himmel !== 'baeume' || VF_FREIE.sachsenring.massstab !== 1.845) {
+        f.push('VF_FREIE.sachsenring fehlerhaft: ' + JSON.stringify(VF_FREIE.sachsenring));
+      }
+      if (!VF_KMODELLE.sachsszene || VF_KMODELLE.sachsszene.basis !== 'szene') {
+        f.push('VF_KMODELLE.sachsszene fehlt');
+      }
+      if (vfStreckenListe().indexOf('sachsenring') < 0) f.push('sachsenring fehlt in vfStreckenListe');
+
+      const dS = await vfFreiLaden('sachsenring');
+      const pts = dS && dS.pts;
+      if (!pts || pts.length < 1500) f.push('zu wenige Mittellinienpunkte: ' + (pts && pts.length));
+      // Geschlossene Schleife, echte Laenge ~3640 m (3500..3800 m), Gegen-Uhrzeigersinn (flaeche < 0), Boxengasse links (seite = 1)
+      let lenE = 0, area2 = 0;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        lenE += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        area2 += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y;
+      }
+      const lenM = lenE / 1.845;
+      if (!(lenM >= 3500 && lenM <= 3800)) f.push('Streckenlaenge unplausibel: ' + lenM.toFixed(0) + ' m');
+      if (!(area2 < 0)) f.push('Sachsenring nicht gegen den Uhrzeigersinn (area2=' + area2.toFixed(0) + ')');
+      if (dS.seite !== 1) f.push('Boxengasse nicht links (boxSeite=' + dS.seite + ')');
+
+      // Hoehenprofil, Querneigung, Kiesbetten, Satelliten-Asphalt, Mauern, Kerbs, OSM-Baeume
+      const E = dS.echt;
+      if (!E || !E.z || !E.quer || !E.belag || !E.mauern) f.push('echt-Daten fehlen');
+      else {
+        let zMin = Infinity, zMax = -Infinity, qMax = 0;
+        for (let i = 0; i < E.z.length; i++) { zMin = Math.min(zMin, E.z[i]); zMax = Math.max(zMax, E.z[i]); }
+        for (let i = 0; i < E.quer.length; i++) qMax = Math.max(qMax, Math.abs(E.quer[i]));
+        const spanM = (zMax - zMin) / 1.845;
+        if (!(spanM >= 25 && spanM <= 50)) f.push('Hoehenspanne unplausibel: ' + spanM.toFixed(1) + ' m');
+        if (!(qMax >= 0.03 && qMax <= 0.08)) f.push('Querneigung unplausibel: ' + qMax.toFixed(3));
+        const hatKies = E.belag.some((b) => b.art === 'kies' && b.tri && b.tri.length > 600);
+        const hatAsph = E.belag.some((b) => b.art === 'asphalt' && b.quelle === 'satellit' && b.tri && b.tri.length > 600);
+        if (!hatKies) f.push('OSM-Kiesbetten fehlen');
+        if (!hatAsph) f.push('Satelliten-Asphalt-Auslaufzonen fehlen');
+        if (E.mauern.length < 40) f.push('zu wenige Barrieren: ' + E.mauern.length);
+        mass.push('Laenge ' + lenM.toFixed(0) + ' m (CCW), Hoehe ' + spanM.toFixed(1) + ' m, Mauern ' + E.mauern.length);
+      }
+
+      const kerbs = (dS.markierungen || []).filter((m) => m.streifen > 0);
+      if (kerbs.length < 20) f.push('zu wenige Randsteine: ' + kerbs.length);
+      if (!dS.baeumeOrte || dS.baeumeOrte.length < 100) f.push('OSM-Baeume fehlen: ' + (dS.baeumeOrte && dS.baeumeOrte.length));
+
+      // Szenerie (szene.json + szene.bin + palette.png) abrufbar
+      const szRes = await fetch('img/strecken/sachsenring/szene.json');
+      if (!szRes.ok) f.push('sachsenring/szene.json Status ' + szRes.status);
+      else {
+        const sz = await szRes.json();
+        if (!sz || !(sz.ecken > 1000) || !(sz.indizes > 3000)) f.push('szene.json unvollstaendig');
+        else mass.push('Szenerie ' + sz.dreiecke.q + ' Tri, Kerbs ' + kerbs.length + ', Baeume ' + dS.baeumeOrte.length);
+      }
+
+      // Echte virtuelle Fahrt auf dem Sachsenring starten, einige Schritte fahren und Hoehen-/Gelaenderaster pruefen
+      localStorage.setItem(VF_STRECKE_STORE, 'sachsenring');
+      if (!virtuellStarten()) f.push('virtuellStarten auf Sachsenring fehlgeschlagen');
+      else {
+        if (!VF.gel || !VF.frei || vfFreiWahl() !== 'sachsenring' || VF_BOX_SEITE !== 1) {
+          f.push('VF-Zustand falsch: wahl=' + vfFreiWahl() + ' gel=' + !!VF.gel + ' boxSeite=' + VF_BOX_SEITE);
+        }
+        const z0 = vfGelH(VF.x, VF.y);
+        if (!Number.isFinite(z0)) f.push('Start-Hoehe nicht endlich: ' + z0);
+        // 1:1 GT3 Tempofaktor & Reifenverschleiss-Streckenfaktor
+        const rfS = vfSpritStreckenFaktor(dS);
+        if (!(rfS > 0.08 && rfS < 0.25)) f.push('Streckenfaktor unplausibel: ' + rfS.toFixed(3));
+        mass.push('Fahrt gestartet (z0=' + (z0 / 1.845).toFixed(1) + ' m, rf=' + rfS.toFixed(3) + ')');
+        virtuellBeenden();
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      if (cfgVor && physEngine && physEngine.config) { Object.assign(physEngine.config, cfgVor); physEngine.config.gears = gearsVor; }
+      if (streckeVor === null) localStorage.removeItem(VF_STRECKE_STORE);
+      else localStorage.setItem(VF_STRECKE_STORE, streckeVor);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

@@ -20,7 +20,7 @@ if np.hypot(*(C[-1] - C[0])) < 0.5: C = C[:-1]
 hin, zur = lokal(NAME)
 el = lade_osm(OSM)
 O = raceway_punkte(NAME, el, hin)
-if NAME == 'zolder':
+if NAME in ('zolder', 'sachsenring') or 'versatz' in j:
     V = np.array(j['versatz']); vor = lambda U: (np.asarray(U) + V) / SC; rueck = lambda M: np.asarray(M) * SC - V
 else:
     vor, rueck, rms, _ = aehnlichkeit(C, O)
