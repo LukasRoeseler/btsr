@@ -2633,6 +2633,8 @@
     zoldszene: { pfad: 'img/strecken/zolder/', basis: 'szene' },
     // v1.8.261: Szenerie des Sachsenrings aus OpenStreetMap (ODbL), tools/strecken/sachsenring_szene.py; Boxengebaeude, Start-Ziel-Turm, Tribuene, blaue Bruecke, Gantry.
     sachsszene: { pfad: 'img/strecken/sachsenring/', basis: 'szene' },
+    // v1.8.263: Szenerie von Racepark Meppen (Circuit Meppen) aus OpenStreetMap (ODbL), tools/strecken/meppen_szene.py; 131-m-Kuehlturm, Kraftwerk, Boxen, Gantry.
+    meppszene: { pfad: 'img/strecken/meppen/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
@@ -3663,7 +3665,10 @@
     // v1.8.261 BESTELLT: "Add the sachsenring via openmaps satellite pictures. It should look and drive as good as possible"
     // Mittellinie, Kiesbetten, Barrieren, Gebaeude und Waldorte aus OpenStreetMap (ODbL), Hoehenprofil aus EU-DEM 25 m
     // (Copernicus / Open Topo Data), Asphalt-Auslaufzonen aus Luftbildern (Esri World Imagery, nur waehrend der Erzeugung ausgewertet).
-    sachsenring: { name: 'Sachsenring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
+    sachsenring: { name: 'Sachsenring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    // v1.8.263 BESTELLT: "Afterwards, do the track near Muenster (Meppen or so?)"
+    // Circuit Meppen / Racepark Meppen aus OpenStreetMap (ODbL, way 206291135), EU-DEM 25 m und Luftbild-Auslaufzonen, inkl. 131-m-Kuehlturm.
+    meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.

@@ -196,9 +196,9 @@ for e in el:
     d0, _ = kd.query(U)
     if d0.min() > halb + 45 * SC: continue                          # nur Auslaufzonen nahe der Strecke
     if im_poly(C[::4], U).mean() > 0.03: continue                   # Flaechen, die die Strecke selbst enthalten (Gelaende), nicht
-    U = dp_vereinfachen(np.vstack([U, U[:1]]), (0.7 if NAME == 'sachsenring' else 0.4) * SC)[:-1]
+    U = dp_vereinfachen(np.vstack([U, U[:1]]), (0.7 if NAME in ('sachsenring', 'meppen') else 0.4) * SC)[:-1]
     if len(U) < 3: continue
-    if NAME == 'sachsenring':
+    if NAME in ('sachsenring', 'meppen'):
         aus = poly_triangulieren(U, 30.0)
     else:
         tri = ohren(U); aus = []
@@ -263,20 +263,20 @@ def mauer_dazu(art, U, weit=None):
 
 
 herkunft_mauern = 'OSM barrier=*'
-if NAME in ('hockenheim', 'sachsenring'):
+if NAME in ('hockenheim', 'sachsenring', 'meppen'):
     for e in el:
         t = e.get('tags', {}); b = t.get('barrier')
-        if e['type'] != 'way' or b not in ('wall', 'guard_rail', 'fence', 'jersey_barrier', 'retaining_wall'): continue
+        if e['type'] != 'way' or b not in ('wall', 'guard_rail', 'fence', 'jersey_barrier', 'retaining_wall', 'tyres'): continue
         G0 = geom(e, hin)
         if G0 is None or len(G0) < 2: continue
         U = A.abbilden(G0); d0, _ = kd.query(U)
         if d0.min() > 70 * SC: continue
         nah = d0.min() < 40 * SC
-        art = {'wall': 'beton', 'retaining_wall': 'beton', 'jersey_barrier': 'beton', 'guard_rail': 'leitplanke'}.get(b)
+        art = {'wall': 'beton', 'retaining_wall': 'beton', 'jersey_barrier': 'beton', 'guard_rail': 'leitplanke', 'tyres': 'reifen'}.get(b)
         if b == 'fence': art = 'zaun' if nah else 'zaunNiedrig'
         mauer_dazu(art, U, (70 if art == 'zaunNiedrig' else 45) * SC)
 if NAME != 'hockenheim':
-    if NAME == 'sachsenring':
+    if NAME in ('sachsenring', 'meppen'):
         herkunft_mauern = 'OSM barrier=* ergaenzt um Leitplanken hinter Kiesbett/Rasen und Reifenstapel aussen in engen Kurven'
     else:
         herkunft_mauern = 'geschaetzt (OSM hat in Zolder keine Barrieren): Leitplanken hinter Kiesbett/Rasen, Reifenstapel aussen in engen Kurven'

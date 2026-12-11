@@ -21,6 +21,7 @@ STRECKEN = {
                    'skip': ('Rallycross', 'Rico Anthes Quartermile', 'Boxengasse', 'Kleiner Kurs Kurzanbindung', 'Schikanenvariante')},
     'zolder': {'lat0': 50.9895, 'lon0': 5.2570, 'skip_ids': (179267542, 444633117, 288284741)},
     'sachsenring': {'lat0': 50.7905, 'lon0': 12.6880, 'skip': ('Boxengasse',), 'skip_ids': (34402861,)},
+    'meppen': {'lat0': 52.7562, 'lon0': 7.2805, 'only_ids': (206291135,)},
 }
 
 # ---- Hoehenraster: dieselben Konstanten wie VF_GEL in src/60d-virtuell.js ----
@@ -56,6 +57,7 @@ def raceway_punkte(name, elems, hin):
     for e in elems:
         t = e.get('tags', {})
         if e['type'] != 'way' or t.get('highway') != 'raceway' or 'geometry' not in e: continue
+        if s.get('only_ids') and e['id'] not in s['only_ids']: continue
         if t.get('name') in s.get('skip', ()) or e['id'] in s.get('skip_ids', ()): continue
         if t.get('name', '').lower().startswith(('boxen', 'pit')) or t.get('service') == 'pit_lane': continue
         G = geom(e, hin)

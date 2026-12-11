@@ -14993,11 +14993,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261)
-      if (kQuadPunkte('bahn').anzahl !== 7) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 6 freie Strecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263)
+      if (kQuadPunkte('bahn').anzahl !== 8) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 7 freie Strecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -43717,6 +43717,83 @@
         const rfS = vfSpritStreckenFaktor(dS);
         if (!(rfS > 0.08 && rfS < 0.25)) f.push('Streckenfaktor unplausibel: ' + rfS.toFixed(3));
         mass.push('Fahrt gestartet (z0=' + (z0 / 1.845).toFixed(1) + ' m, rf=' + rfS.toFixed(3) + ')');
+        virtuellBeenden();
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      if (cfgVor && physEngine && physEngine.config) { Object.assign(physEngine.config, cfgVor); physEngine.config.gears = gearsVor; }
+      if (streckeVor === null) localStorage.removeItem(VF_STRECKE_STORE);
+      else localStorage.setItem(VF_STRECKE_STORE, streckeVor);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.263: Racepark Meppen (WIP) aus OpenStreetMap, Copernicus EU-DEM 25 m und Satelliten-Auslaufzonen ----
+  stAdd('Virtuell v1.8.263: Racepark Meppen (WIP) aus OpenStreetMap, EU-DEM und Luftbild (Verlauf, Kies, Auslauf, Kerbs, Kuehlturm-Szenerie, Fahrt)', async () => {
+    const f = [];
+    const mass = [];
+    const streckeVor = localStorage.getItem(VF_STRECKE_STORE);
+    const cfgVor = physEngine && physEngine.config ? Object.assign({}, physEngine.config) : null;
+    const gearsVor = physEngine && physEngine.config ? physEngine.config.gears : null;
+    try {
+      if (!VF_FREIE.meppen || VF_FREIE.meppen.szene !== 'meppszene' || VF_FREIE.meppen.baeume !== 'osm'
+          || VF_FREIE.meppen.himmel !== 'baeume' || VF_FREIE.meppen.massstab !== 1.845) {
+        f.push('VF_FREIE.meppen fehlerhaft: ' + JSON.stringify(VF_FREIE.meppen));
+      }
+      if (!VF_KMODELLE.meppszene || VF_KMODELLE.meppszene.basis !== 'szene') f.push('VF_KMODELLE.meppszene fehlt');
+      if (vfStreckenListe().indexOf('meppen') < 0) f.push('meppen fehlt in vfStreckenListe');
+
+      const dM = await vfFreiLaden('meppen');
+      const pts = dM && dM.pts;
+      if (!pts || pts.length < 900) f.push('zu wenige Mittellinienpunkte: ' + (pts && pts.length));
+      let lenE = 0, area2 = 0;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        lenE += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        area2 += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y;
+      }
+      const lenM = lenE / 1.845;
+      if (!(lenM >= 2000 && lenM <= 2300)) f.push('Streckenlaenge unplausibel: ' + lenM.toFixed(0) + ' m');
+      if (!(area2 > 0)) f.push('Meppen nicht im Uhrzeigersinn (area2=' + area2.toFixed(0) + ')');
+      if (dM.seite !== 1) f.push('Boxengasse nicht links (boxSeite=' + dM.seite + ')');
+
+      const E = dM.echt;
+      if (!E || !E.z || !E.quer || !E.belag || !E.mauern) f.push('echt-Daten fehlen');
+      else {
+        let qMax = 0;
+        for (let i = 0; i < E.quer.length; i++) qMax = Math.max(qMax, Math.abs(E.quer[i]));
+        if (!(qMax >= 0.025 && qMax <= 0.08)) f.push('Querneigung unplausibel: ' + qMax.toFixed(3));
+        const hatKies = E.belag.some((b) => b.art === 'kies' && b.tri && b.tri.length > 200);
+        const hatAsph = E.belag.some((b) => b.art === 'asphalt' && b.quelle === 'satellit' && b.tri && b.tri.length > 200);
+        if (!hatKies) f.push('OSM-Kiesbetten fehlen');
+        if (!hatAsph) f.push('Satelliten-Asphalt-Auslaufzonen fehlen');
+        if (E.mauern.length < 20) f.push('zu wenige Barrieren: ' + E.mauern.length);
+        mass.push('Laenge ' + lenM.toFixed(0) + ' m (CW), Mauern ' + E.mauern.length);
+      }
+
+      const kerbs = (dM.markierungen || []).filter((m) => m.streifen > 0);
+      if (kerbs.length < 15) f.push('zu wenige Randsteine: ' + kerbs.length);
+      if (!dM.baeumeOrte || dM.baeumeOrte.length < 80) f.push('OSM-Baeume fehlen: ' + (dM.baeumeOrte && dM.baeumeOrte.length));
+
+      const szRes = await fetch('img/strecken/meppen/szene.json');
+      if (!szRes.ok) f.push('meppen/szene.json Status ' + szRes.status);
+      else {
+        const sz = await szRes.json();
+        if (!sz || !(sz.ecken > 1000) || !(sz.indizes > 3000)) f.push('szene.json unvollstaendig');
+        else mass.push('Szenerie ' + sz.dreiecke.q + ' Tri (Kuehlturm+Gebaeude), Kerbs ' + kerbs.length + ', Baeume ' + dM.baeumeOrte.length);
+      }
+
+      localStorage.setItem(VF_STRECKE_STORE, 'meppen');
+      if (!virtuellStarten()) f.push('virtuellStarten auf Racepark Meppen fehlgeschlagen');
+      else {
+        if (!VF.gel || !VF.frei || vfFreiWahl() !== 'meppen' || VF_BOX_SEITE !== 1) {
+          f.push('VF-Zustand falsch: wahl=' + vfFreiWahl() + ' gel=' + !!VF.gel + ' boxSeite=' + VF_BOX_SEITE);
+        }
+        const z0 = vfGelH(VF.x, VF.y);
+        if (!Number.isFinite(z0)) f.push('Start-Hoehe nicht endlich: ' + z0);
+        const rfM = vfSpritStreckenFaktor(dM);
+        if (!(rfM > 0.12 && rfM < 0.40)) f.push('Streckenfaktor unplausibel: ' + rfM.toFixed(3));
+        mass.push('Fahrt gestartet (z0=' + (z0 / 1.845).toFixed(1) + ' m, rf=' + rfM.toFixed(3) + ')');
         virtuellBeenden();
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }

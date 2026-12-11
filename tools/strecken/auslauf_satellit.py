@@ -204,7 +204,7 @@ def maske_bauen(j, C, el, hin, A, L, halb, NAME_):
     for M in j.get('mauern', []): linien_zeichnen(mauer, M['pts'], x0, y0, 2)
     sperre = np.where(osm_a & (mauer == 0), 0, sperre).astype(np.uint8)
     # Fahrbahnkante: Saatband an der Kante (Bahn selbst ist Asphalt und verbindet sonst alles miteinander)
-    bahn_pad = 2.0 if NAME_ == 'sachsenring' else 0.5
+    bahn_pad = 2.0 if NAME_ in ('sachsenring', 'meppen') else 0.5
     bahn = d < halb + bahn_pad
     frei = (asph | osm_a) & (sperre == 0) & ~gasse & ~alt & ~bahn & (d < halb + AUSLAUF_MAX)
     saat = frei & (d < halb + bahn_pad + 4.0)
@@ -219,8 +219,8 @@ def maske_bauen(j, C, el, hin, A, L, halb, NAME_):
     m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0
     m |= osm_a & ~bahn                                              # OSM-Auslauf immer (Kies wird unten abgezogen)
     m &= (sperre == 0) & ~gasse & ~alt
-    # bis unter die Fahrbahnkante verlaengern, damit kein Rasenspalt bleibt (bei Sachsenring sauber ausserhalb der Kerbs/Linie)
-    if NAME_ == 'sachsenring':
+    # bis unter die Fahrbahnkante verlaengern, damit kein Rasenspalt bleibt (bei Sachsenring/Meppen sauber ausserhalb der Kerbs/Linie)
+    if NAME_ in ('sachsenring', 'meppen'):
         m &= (d >= halb + 2.0)
     else:
         nahe = ndi.binary_dilation(m, iterations=4) & (d >= halb - 2.0) & (d < halb + 4.0) & ~gasse & ~alt & (sperre == 0)
