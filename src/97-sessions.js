@@ -402,7 +402,7 @@
 
   // Beim Sprachwechsel neu zeichnen: die Fussnote des Plots wird im Code zusammengesetzt und
   // ist damit fuer den Textknoten-Uebersetzer unerreichbar.
-  if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => renderSessions());
+  if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { renderSessions(); mpStartKnopfAktualisieren(); });
 
   function renderSessions() {
     const host = $('sess-list');
@@ -808,6 +808,44 @@
       showHudToast(t('Rennen für alle beendet') + (r.plan.von ? ' (' + r.plan.von + ')' : ''));
     }
   }
+  // v1.8.257: Im WLAN-Mehrspieler bei bereits laufendem Rennen "Rennen beitreten" statt "Rennen fuer alle starten".
+  function mpKannLaufendemBeitreten(d) {
+    d = d || mpLetzterStand;
+    if (!mp.an || !d || !d.rennen) return false;
+    const r = d.rennen;
+    if (!r.id || !r.startAt || !r.plan || r.plan.ende) return false;
+    if (r.phase && r.phase !== 'start') return false;
+    const schl = (d.boot || '') + ':' + r.id;
+    if (mp.rennenId === schl && (typeof kRennenLaeuft === 'function' && kRennenLaeuft())) return false;
+    const lokal = r.startAt - mp.offset;
+    if (lokal >= Date.now() + 500) return false;
+    if (r.plan.modus === 'time' && Number(r.plan.limit) > 0 && Date.now() >= lokal + Number(r.plan.limit) * 60000) return false;
+    if (r.plan.modus === 'laps' && Number(r.plan.limit) > 0) {
+      const aktive = (d.fahrer || []).filter((f) => f && f.id && mpAktiv(f));
+      if (aktive.length && aktive.every((f) => (f.laps || 0) >= Number(r.plan.limit))) return false;
+    }
+    return true;
+  }
+  function mpStartKnopfAktualisieren(d) {
+    const btn = $('mp-rennen-alle');
+    if (!btn) return;
+    const beitreten = mpKannLaufendemBeitreten(d);
+    const html = (beitreten ? t('Rennen beitreten') : t('Rennen für alle starten'))
+      + ' <span class="wip-tag">' + t('experimentell') + '</span>';
+    if (btn._mpHtml !== html) {
+      btn._mpHtml = html;
+      btn.innerHTML = html;
+    }
+  }
+  function mpLaufendemRennenBeitreten() {
+    const d = mpLetzterStand;
+    if (!mpKannLaufendemBeitreten(d)) return false;
+    const r = d.rennen;
+    mp.rennenId = (d.boot || '') + ':' + r.id;
+    mpRennenUebernehmen(r.plan, Date.now(), { nachstieg: true });
+    mpStartKnopfAktualisieren(d);
+    return true;
+  }
   function mpRennenPruefen(r, boot) {
     if (!r || !r.id || !r.startAt || !r.plan) return false;
     if (r.phase && r.phase !== 'start') return false;
@@ -823,7 +861,8 @@
     mpRennenUebernehmen(r.plan, lokal);
     return true;
   }
-  function mpRennenUebernehmen(plan, lokal) {
+  function mpRennenUebernehmen(plan, lokal, opts) {
+    const nachstieg = !!(opts && opts.nachstieg);
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) challengeAbbrechen();
     if (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') requestRaceStop();
     chSetzen('race-mode', plan.modus);
@@ -845,10 +884,10 @@
       try { applyPreset(plan.preset); } catch (e) { /* ohne Preset bleibt die eigene */ }
     }
     showTab('race');
-    startRaceCountdown(lokal, plan);
-    mpStartFeinabgleich(lokal);
-    showHudToast(t('Rennen für alle: Ampel kommt gleich'));
-    log('Mehrspieler: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
+    startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
+    if (!nachstieg) mpStartFeinabgleich(lokal);
+    showHudToast(nachstieg ? t('Laufendem Rennen beigetreten') : t('Rennen für alle: Ampel kommt gleich'));
+    log('Mehrspieler: ' + (nachstieg ? 'laufendem Rennen beigetreten.' : ('gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.')), 'info');
   }
   // Fehler sichtbar machen, wo man gerade ist: die Statuszeile steht nur im Mehrspieler-Reiter.
   function mpFehler(text) {
@@ -1027,6 +1066,14 @@
     const andere = ((mpLetzterStand && mpLetzterStand.fahrer) || [])
       .filter((f) => f && f.id && f.id !== mp.id && mpAktiv(f));
     if (!andere.length) return false;
+    if (mpKannLaufendemBeitreten(mpLetzterStand)) {
+      konsoleFrage(t('Mehrspieler-Rennen'),
+        t('Im Raum läuft bereits ein Rennen. Dem laufenden Rennen beitreten oder nur für dich fahren?'),
+        [[t('Rennen beitreten'), () => mpLaufendemRennenBeitreten()],
+         [t('Nur ich'), () => { mp.frageUmgehen = true; try { toggleRace(); } finally { mp.frageUmgehen = false; } }],
+         [t('Abbrechen'), null]], true);
+      return true;
+    }
     konsoleFrage(t('Mehrspieler-Rennen'),
       t('Für alle zugleich starten (gemeinsame Ampel, gleiches Wetter) oder nur für dich?'),
       [[t('Für alle'), () => mpRennenFuerAlle()],
@@ -1064,6 +1111,7 @@
       mpPosTakt();
       mpPollTakt();
       mpZeichnen(d);
+      mpStartKnopfAktualisieren(d);
       mpEndePruefen(d);
       if (typeof autoGelbMpPruefen === 'function') autoGelbMpPruefen(d);
       mpZielPruefen(d);
@@ -1151,6 +1199,7 @@
     mp.planBereit = null;
     mp.an = false;
     mp.bekannt = null;
+    mpStartKnopfAktualisieren(null);
     if (typeof mgZuruecksetzen === 'function') mgZuruecksetzen();
     mpPosTakt();
     if (mp.timer !== null) { clearInterval(mp.timer); mp.timer = null; }
@@ -1364,7 +1413,10 @@
   if ($('mp-name')) $('mp-name').value = mp.name;
   if ($('mp-join')) $('mp-join').addEventListener('click', mpJoin);
   if ($('mp-leave')) $('mp-leave').addEventListener('click', mpLeave);
-  if ($('mp-rennen-alle')) $('mp-rennen-alle').addEventListener('click', mpRennenFuerAlle);
+  if ($('mp-rennen-alle')) $('mp-rennen-alle').addEventListener('click', () => {
+    if (mpKannLaufendemBeitreten()) mpLaufendemRennenBeitreten();
+    else mpRennenFuerAlle();
+  });
   if ($('mp-rennen-ende')) $('mp-rennen-ende').addEventListener('click', mpRennenBeendenFuerAlle);
   // BEREITSCHAFTSSCHIRM (v0.8.126).
   if ($('mp-ready-bereit')) $('mp-ready-bereit').addEventListener('click', mpBereitMelden);

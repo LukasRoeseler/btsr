@@ -1589,6 +1589,57 @@
     }
     return lokal;
   }
+  // v1.8.257: Prueft, ob im Raum aktuell noch ein Rennen laeuft (nicht bereits von allen aktiven Fahrern beendet).
+  function imRennenLaeuftImRaum(raum) {
+    if (!raum || raum.phase !== 'rennen' || !raum.start || !(raum.start.nr > 0)) return false;
+    const nr = String(raum.start.nr);
+    const spieler = raum.spieler || [];
+    let aktivN = 0, fertigN = 0, hatStand = false;
+    for (const p of spieler) {
+      if (!p || !p.pid) continue;
+      const akt = imAktiv(p);
+      if (akt) aktivN++;
+      const s = p.s && String(p.s.r) === nr ? p.s : null;
+      if (s) {
+        hatStand = true;
+        if (akt && s.f) fertigN++;
+      }
+    }
+    if (hatStand && aktivN > 0 && fertigN >= aktivN) return false;
+    const plan = raum.plan || {};
+    if (plan.modus === 'time' && Number(plan.limit) > 0) {
+      const lokal = imStartLokal(raum.start);
+      if (Date.now() >= lokal + Number(plan.limit) * 60000) return false;
+    }
+    return true;
+  }
+  // v1.8.257 BESTELLT: "when i join and a race is running, dont call the button 'start for everyone' but 'join race'".
+  // Gilt fuer Gaeste und Hosts, die einem Raum mit bereits laufendem Rennen beitreten (noch nicht selbst im Rennen).
+  function imKannLaufendemBeitreten(raum) {
+    raum = raum || im.raum;
+    if (!im.an || !imRennenLaeuftImRaum(raum)) return false;
+    if (im.rennen && im.rennen.nr === raum.start.nr && im.rennen.gestartet && imImRennen()) return false;
+    const ich = (raum.spieler || []).find((p) => p && p.pid === im.pid);
+    const sIch = ich ? imStandVon(ich, raum.start.nr) : null;
+    if (sIch && sIch.f) return false;
+    return imStartLokal(raum.start) < Date.now() + 1500;
+  }
+  function imLaufendemRennenBeitreten() {
+    if (!imKannLaufendemBeitreten(im.raum)) return false;
+    const raum = im.raum, st = raum.start;
+    im.rennenNr = st.nr;
+    const lokal = Date.now() + 50;
+    im.rennen = { nr: st.nr, at: st.at, lokal, hat: null, p2pStart: false,
+                  pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r',
+                  gestartet: false, nachstieg: true };
+    im.posPuffer = [];
+    const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal, { nachstieg: true });
+    if (ok === false) { im.rennen = null; return false; }
+    im.rennen.gestartet = true;
+    imPosTakt();
+    imZeichnen();
+    return true;
+  }
   function imStartPruefen(raum, p2pStart) {
     const st = raum.start;
     if (!st || raum.phase !== 'rennen' || !(st.nr > im.rennenNr)) return false;
@@ -1617,7 +1668,8 @@
   // (st, die Strecke im Menue des Hosts, imPlanStreckeAufloesen), eine freie Strecke notfalls erst nach (vfFreiLaden),
   // auf dem Startplatz aus ord (imGitterPlatz, v1.8.155 Startaufstellung). Eine laufende virtuelle Fahrt endet vorher
   // (sonst stuende man auf der alten Strecke bzw. am alten Platz).
-  function imRennenUebernehmen(plan, lokal) {
+  function imRennenUebernehmen(plan, lokal, opts) {
+    const nachstieg = !!(opts && opts.nachstieg);
     // v1.8.171: Offene Dialoge/Auswahlfenster auf dem Gastgeraet schliessen, damit der Start ohne Tipp sofort sichtbar ist.
     if (typeof konsoleFrageOffen === 'function' && konsoleFrageOffen() && typeof konsoleFrageZu === 'function') {
       try { konsoleFrageZu(); } catch (e) { /* egal */ }
@@ -1651,7 +1703,7 @@
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
     if (im.rennen) im.rennen.pt = virt ? 'v' : 'r';
     const ampel = () => {
-      startRaceCountdown(lokal, plan);
+      startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
       // v1.8.245: Nach dem 3D-Streckenaufbau sofort Uhrabgleich auffrischen, damit WebGL-Ladezeiten den Taktversatz nicht verzerren.
       if (imCfIstOffen()) imCfPingBurst();
       else if (imP2pHatOffene() && !imIstHost()) {
@@ -1659,8 +1711,8 @@
         if (hp) imP2pPingBurst(hp);
       }
       const mInfo = plan.meister && !plan.meister.fertig ? ' · ' + t('Meisterschaft') + ' ' + plan.meister.nr + '/' + plan.meister.von : '';
-      showHudToast(t('Rennen für alle: Ampel kommt gleich') + mInfo);
-      log('Internet Multiplayer: gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.', 'info');
+      showHudToast((nachstieg ? t('Laufendem Rennen beigetreten') : t('Rennen für alle: Ampel kommt gleich')) + mInfo);
+      log('Internet Multiplayer: ' + (nachstieg ? 'laufendem Rennen beigetreten.' : ('gemeinsamer Start in ' + Math.round((lokal - Date.now()) / 100) / 10 + ' s.')), 'info');
       imStartLaedt(false);
       return true;
     };
@@ -1689,7 +1741,7 @@
     const platz = imGitterPlatz(plan.ord);
     const los = () => {
       if (nr !== null && (!im.rennen || im.rennen.nr !== nr)) return fehlschlag('');   // inzwischen anders
-      if (lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
+      if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
       const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz };
@@ -2051,7 +2103,10 @@
     const andere = (im.raum.spieler || []).filter((p) => p.pid !== im.pid && imAktiv(p));
     if (!andere.length) return false;
     const nurIch = [t('Nur ich'), () => { im.frageUmgehen = true; try { toggleRace(); } finally { im.frageUmgehen = false; } }];
-    if (imIstHost()) {
+    if (imKannLaufendemBeitreten(im.raum)) {
+      konsoleFrage(t('Internet Multiplayer'), t('Im Raum läuft bereits ein Rennen. Dem laufenden Rennen beitreten oder nur für dich fahren?'),
+        [[t('Rennen beitreten'), () => imLaufendemRennenBeitreten()], nurIch, [t('Abbrechen'), null]], true);
+    } else if (imIstHost()) {
       konsoleFrage(t('Internet Multiplayer'), t('Für alle im Raum starten (gemeinsame Ampel) oder nur für dich?'),
         [[t('Für alle'), () => imStartFuerAlle()], nurIch, [t('Abbrechen'), null]], true);
     } else {
@@ -3425,26 +3480,30 @@
   // Startkachel auf FAHREN zu "Rennen für alle starten" (echt und virtuell), mit Raumcode und Zahl der Fahrer darunter und
   // dem Ladesymbol nach dem Druck. Gaeste behalten die normale Kachel (das gemeinsame Rennen startet der Host).
   function imFahrenKachelAn() {
-    return im.an && !!im.raum && imIstHost() && !(typeof kRennenLaeuft === 'function' && kRennenLaeuft());
+    return im.an && !!im.raum && (imIstHost() || imKannLaufendemBeitreten(im.raum))
+      && !(typeof kRennenLaeuft === 'function' && kRennenLaeuft());
   }
   function imFahrenKachel() {
     const el = $('fa-start'), ti = $('fa-start-titel'), un = $('fa-start-unter');
     if (!el || !ti || !un) return;
     const an = imFahrenKachelAn(), war = el.classList.contains('im-start-kachel');
+    const beitreten = an && imKannLaufendemBeitreten(im.raum);
     el.classList.toggle('im-start-kachel', an);
     el.classList.toggle('im-laedt', an && im.startLaeuft);
     el.setAttribute('aria-busy', an && im.startLaeuft ? 'true' : 'false');
     if (an) {
-      ti.textContent = t('Rennen für alle starten');
+      ti.textContent = beitreten ? t('Rennen beitreten') : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
-      un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …') : t('Internet Multiplayer') + ' · ' + im.code)
+      un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
+        : t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))
         + ' · ' + n + ' ' + t('Fahrer');
     } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
   }
   // Aus dem Klick auf die Startkachel (51-konsole.js): true = hier erledigt.
   function imFahrenStart() {
     if (!imFahrenKachelAn()) return false;
-    imStartFuerAlle();
+    if (imKannLaufendemBeitreten(im.raum)) imLaufendemRennenBeitreten();
+    else imStartFuerAlle();
     return true;
   }
   function imZeichnen() {
@@ -3472,13 +3531,22 @@
       });
       if ($('im-lobby')) $('im-lobby').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted">–</td></tr>';
       const host = imIstHost();
-      if ($('im-start')) $('im-start').hidden = !host;
+      const beitreten = imKannLaufendemBeitreten(raum);
+      const startBtn = $('im-start');
+      if (startBtn) {
+        startBtn.hidden = !(host || beitreten);
+        const startTxt = beitreten ? t('Rennen beitreten') : t('Rennen für alle starten');
+        if (startBtn.textContent !== startTxt) startBtn.textContent = startTxt;
+      }
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
       const hatFallback = !imCf.aktiv && Object.keys(imP2p.peers).some((k) => imP2p.peers[k] && imP2p.peers[k].state === 'fallback');
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) imStatus(t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : ''));
+    } else if ($('im-start')) {
+      const startTxt = t('Rennen für alle starten');
+      if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
     }
     imStandZeichnen();
     imFahrenKachel();
@@ -4365,8 +4433,9 @@
     kn('im-bei', () => imBeitreten());
     kn('im-weg', () => imVerlassen());
     kn('im-p2p-neu', () => imP2pNeuVerbinden(false));
-    kn('im-start', () => imStartFuerAlle());
+    kn('im-start', () => { if (imKannLaufendemBeitreten()) imLaufendemRennenBeitreten(); else imStartFuerAlle(); });
     kn('im-ende', () => imEndeFuerAlle());
+    if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => imZeichnen());
     kn('im-liste-neu', () => { if (imCfUrl()) imCf.wsBlockiertBis = 0; imBrowserLaden(); });
     kn('im-meister-knopf', () => { if (typeof meisterOeffnen === 'function') meisterOeffnen(); });
     kn('im-code-kopieren', () => { try { navigator.clipboard.writeText(im.code); showHudToast(t('Kopiert')); } catch (e) { /* egal */ } });

@@ -43553,3 +43553,91 @@
     finally { stEoZurueck(mEo); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v1.8.257: Bei laufendem Rennen "Rennen beitreten" statt "Rennen fuer alle starten" (Internet + WLAN) ----
+  stAdd('Online v1.8.257: Bei laufendem Rennen zeigt Knopf & Kachel "Rennen beitreten" statt "Rennen fuer alle starten" und steigt direkt ein (Internet + WLAN)', () => {
+    const f = [];
+    const mass = [];
+    const mIm = stImMerken();
+    const rsVor = raceState;
+    const mpAnVor = mp.an, mpIdVor = mp.id, mpOffVor = mp.offset, mpRidVor = mp.rennenId, mpStandVor = mpLetzterStand;
+    try {
+      raceState = 'idle';
+      // 1. Internet Multiplayer: Gast tritt Raum mit bereits laufendem Rennen (Start vor 15 s) bei ->
+      //    #im-start sichtbar mit "Rennen beitreten", #fa-start-titel ebenso; Klick steigt direkt (nachstieg=true) ein.
+      const A = { pid: 'h', name: 'Host', info: { m: 'v' }, alter: 0, s: { r: '2', n: 1, z: 9000, f: 0 } };
+      const B = { pid: 'g', name: 'Gast', info: { m: 'v' }, alter: 0 };
+      let uebernommen = null;
+      Object.assign(im, {
+        an: true, code: 'JOIN2', pid: 'g', tok: 'tg', offset: 0, rennen: null, rennenNr: 0, zuletztOk: 0,
+        uebernehmen: (plan, lokal, opts) => { uebernommen = { plan, lokal, opts }; return true; },
+      });
+      const raumLauf = stImRaum([A, B], {
+        code: 'JOIN2', host: 'h', phase: 'rennen',
+        plan: { modus: 'laps', limit: 5 },
+        start: { nr: 2, at: Date.now() - 15000 },
+      });
+      imRaumAufnehmen(raumLauf);
+      if ($('im-start').hidden || $('im-start').textContent !== t('Rennen beitreten')) {
+        f.push('Gast #im-start bei laufendem Rennen falsch: hidden=' + $('im-start').hidden + ' txt=' + $('im-start').textContent);
+      }
+      if ($('fa-start-titel').textContent !== t('Rennen beitreten') || !$('fa-start').classList.contains('im-start-kachel')) {
+        f.push('Gast #fa-start bei laufendem Rennen falsch: ' + $('fa-start-titel').textContent);
+      }
+      if (!imLaufendemRennenBeitreten() || !uebernommen || !(uebernommen.opts && uebernommen.opts.nachstieg) || !im.rennen || im.rennen.nr !== 2) {
+        f.push('imLaufendemRennenBeitreten fehlgeschlagen: ' + JSON.stringify(uebernommen));
+      }
+
+      // 2. Host wieder im Raum, waehrend Rennen laeuft -> ebenfalls "Rennen beitreten" statt "Rennen fuer alle starten";
+      //    sobald alle aktiven Fahrer im Ziel sind (f=1), wieder "Rennen fuer alle starten" fuer das naechste Rennen.
+      im.pid = 'h'; im.rennen = null;
+      im.raum = stImRaum([A, B], {
+        code: 'JOIN2', host: 'h', phase: 'rennen',
+        plan: { modus: 'laps', limit: 5 },
+        start: { nr: 2, at: Date.now() - 15000 },
+      });
+      imZeichnen();
+      if ($('im-start').hidden || $('im-start').textContent !== t('Rennen beitreten')) {
+        f.push('Host #im-start bei laufendem Rennen falsch: ' + $('im-start').textContent);
+      }
+      im.raum = stImRaum([
+        Object.assign({}, A, { s: { r: '2', n: 5, z: 45000, f: 1 } }),
+        Object.assign({}, B, { s: { r: '2', n: 5, z: 46000, f: 1 } }),
+      ], {
+        code: 'JOIN2', host: 'h', phase: 'rennen',
+        plan: { modus: 'laps', limit: 5 },
+        start: { nr: 2, at: Date.now() - 60000 },
+      });
+      imZeichnen();
+      if ($('im-start').textContent !== t('Rennen für alle starten')) {
+        f.push('Nach Zieleinlauf aller Fahrer nicht zurueck auf "Rennen fuer alle starten": ' + $('im-start').textContent);
+      }
+      mass.push('Internet-Lobby & FAHREN-Kachel (Gast, Host, fertig) ok');
+
+      // 3. WLAN-Mehrspieler: bei laufendem Rennen zeigt #mp-rennen-alle ebenfalls "Rennen beitreten".
+      mp.an = true; mp.id = 'g'; mp.offset = 0; mp.rennenId = null;
+      mpLetzterStand = {
+        boot: 'b1',
+        fahrer: [{ id: 'h', name: 'Host', laps: 1, alter: 0.2 }, { id: 'g', name: 'Gast', laps: 0, alter: 0.2 }],
+        rennen: { id: 7, phase: 'start', startAt: Date.now() - 12000, plan: { modus: 'laps', limit: 5 } },
+      };
+      mpStartKnopfAktualisieren(mpLetzterStand);
+      if (!$('mp-rennen-alle') || $('mp-rennen-alle').textContent.indexOf(t('Rennen beitreten')) < 0) {
+        f.push('WLAN #mp-rennen-alle bei laufendem Rennen falsch: ' + ($('mp-rennen-alle') && $('mp-rennen-alle').textContent));
+      }
+      mp.an = false;
+      mpStartKnopfAktualisieren(null);
+      if ($('mp-rennen-alle').textContent.indexOf(t('Rennen für alle starten')) < 0) {
+        f.push('WLAN #mp-rennen-alle nach Verlassen nicht zurueckgesetzt');
+      }
+      mass.push('WLAN #mp-rennen-alle ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      raceState = rsVor;
+      mp.an = mpAnVor; mp.id = mpIdVor; mp.offset = mpOffVor; mp.rennenId = mpRidVor; mpLetzterStand = mpStandVor;
+      if (typeof mpStartKnopfAktualisieren === 'function') mpStartKnopfAktualisieren();
+      stImZurueck(mIm);
+      if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
