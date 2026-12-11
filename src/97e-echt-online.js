@@ -33,6 +33,8 @@
   const EO_RAND_ZIEH_MS = 520;       // so lange rollt der Zwilling noch langsam vorwaerts, um an den rechten Rand zu ziehen
   const EO_RAND_GERADE = 0.82;       // sichere Rechts-Querlage auf Geraden (bleibt im optischen Leseband der Matte)
   const EO_RAND_KURVE = 0.68;        // etwas weiter innen in Kurven, damit der Sensor nie den Mattenrand verliert
+  const EO_WARN_BLINK_MS = 420;      // ruhiger Warnblinker am Streckenrand bei Partner-Abflug (Scheinwerfer <-> Bremslicht)
+  const EO_WIEDER_BLINK_MS = 640;    // Doppelblitz am physischen Zwilling beim Wiederanfahren nach Partner-Rueckkehr
   const EO_FARBEN = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#fb923c'];
 
   const eo = {
@@ -436,7 +438,7 @@
     return null;
   }
 
-  // ---- Randhalt-Steuerung fuer den Lokalen Zwilling bei Abflug des Partners (aus 90-ghosts.js) ----
+  // ---- Randhalt-Steuerung & Lichtsignale fuer den Lokalen Zwilling (aus 90-ghosts.js) --------------
   function eoRandQuer(car) {
     const g = car && car.ghost;
     if (!g || car.role !== 'online' || !g.eoAmRand) return null;
@@ -450,6 +452,246 @@
     const g = car && car.ghost;
     if (!g || car.role !== 'online' || g.eoAmRand !== 'zieht') return null;
     return Number.isFinite(g.eoRandQuer) ? g.eoRandQuer : EO_RAND_GERADE;
+  }
+
+  // v1.8.253 BESTELLT: Physisches Lichtsignal am Lokalen Zwilling:
+  //   1. Partner neben der Bahn (Zwilling zieht an den Rand / wartet am Rand): ruhiges Warnblinken (Scheinwerfer <-> Bremslicht alle 420 ms).
+  //   2. Partner wieder auf der Bahn (Wiederanfahrt): kurzer Doppelblitz der Scheinwerfer (pitBlinkDunkel).
+  //   3. Normale Fahrt: spiegelt live Bremslicht und Lichthupe des echten Online-Partners.
+  function eoLichtSignal(car, lights, now) {
+    const g = car && car.ghost;
+    if (!g || car.role !== 'online' || !eoZwillingAktiv()) {
+      if (g) g.eoLichtModus = '';
+      return lights;
+    }
+    const tJetzt = Number.isFinite(now) ? now : (typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : Date.now());
+    const headBit = typeof LIGHT_HEAD === 'number' ? LIGHT_HEAD : 0x02;
+    const brakeBit = typeof LIGHT_BRAKE === 'number' ? LIGHT_BRAKE : 0x01;
+    // Basisbits aus lights behalten (insbesondere RAIL_MODE.b14bit im Leitplanken-Modus sowie trackModeBit).
+    const basisBit = lights & ~(headBit | brakeBit);
+    if (g.eoAmRand === 'zieht' || g.eoAmRand === 'steht') {
+      const seitRand = Math.max(0, tJetzt - (g.eoRandSeit || tJetzt));
+      const vornAn = (Math.floor(seitRand / EO_WARN_BLINK_MS) % 2) === 0;
+      g.eoLichtModus = 'warn';
+      return (basisBit | (vornAn ? headBit : brakeBit)) & 0xff;
+    }
+    if (g.eoWiederSeit && (tJetzt - g.eoWiederSeit) >= 0 && (tJetzt - g.eoWiederSeit) < EO_WIEDER_BLINK_MS) {
+      const seitWieder = tJetzt - g.eoWiederSeit;
+      const dunkel = typeof pitBlinkDunkel === 'function'
+        ? pitBlinkDunkel(seitWieder)
+        : ((seitWieder % 260) < 110 && seitWieder < 520);
+      g.eoLichtModus = 'wieder';
+      return dunkel ? (lights & ~headBit & 0xff) : lights;
+    }
+    const gegner = eoBindung(car);
+    const fg = gegner && gegner.geist;
+    let out = lights;
+    let modus = '';
+    if (fg && fg.mehr) {
+      if (fg.br) {
+        out = (out | brakeBit) & 0xff;
+        modus = 'bremse';
+      }
+      const flAktiv = !!(fg.fl || (fg.flBis && performance.now() < fg.flBis));
+      if (flAktiv) {
+        const dunkel = typeof pitBlinkMuster === 'function'
+          ? pitBlinkMuster(Math.max(0, tJetzt) % 900)
+          : ((Math.floor(Math.max(0, tJetzt) / 120) % 2) === 0);
+        if (dunkel) out = out & ~headBit & 0xff;
+        modus = 'lichthupe';
+      }
+    }
+    g.eoLichtModus = modus;
+    return out;
+  }
+
+  // ---- Kurven- und Bremsstil des echten Online-Partners je Streckenteil mitlernen (v1.8.253) -------
+  function eoStilInit(g, n) {
+    if (!g.eoStil || g.eoStil.n !== n) {
+      g.eoStil = {
+        n,
+        grenze: null,
+        zeit: 0,
+        bremseOffen: false,
+        kachelMs: new Array(n).fill(0),
+        kachelBremse: new Array(n).fill(0),
+        gemessen: 0,
+        mittelMs: 0,
+      };
+    }
+    return g.eoStil;
+  }
+  function eoStilStatAktualisieren(st) {
+    let sum = 0, cnt = 0;
+    for (let i = 0; i < st.n; i++) {
+      if (st.kachelMs[i] > 0) { sum += st.kachelMs[i]; cnt++; }
+    }
+    st.gemessen = cnt;
+    st.mittelMs = cnt > 0 ? sum / cnt : 0;
+  }
+  // Direkt beim Eintreffen jeder neuen Echt-Probe (imGeistFuettern -> Internet EU/WebRTC/Relay & WLAN):
+  // interpoliert Kachelgrenzen exakt und lernt gleitend Durchfahrtszeit + Bremsneigung je Bahnteil k.
+  function eoStilProbe(g, vorP, p) {
+    const n = g && g.periode;
+    if (!(n >= 3) || !p) return;
+    const st = eoStilInit(g, n);
+    if (p.abseits || (vorP && vorP.abseits)) {
+      st.grenze = null;
+      st.bremseOffen = false;
+      return;
+    }
+    if (!vorP) {
+      if (Math.abs(p.v - Math.round(p.v)) <= 0.08) {
+        st.grenze = Math.round(p.v);
+        st.zeit = p.t;
+        st.bremseOffen = !!p.br;
+      }
+      return;
+    }
+    const dt = p.t - vorP.t;
+    const dv = p.v - vorP.v;
+    if (!(dt > 0 && dt <= 3500) || dv < -0.05 || dv > 2.6) {
+      st.grenze = null;
+      st.bremseOffen = false;
+      return;
+    }
+    const starkVerzoegert = Number.isFinite(vorP.r) && Number.isFinite(p.r) && vorP.r > 0.6 && p.r < vorP.r * 0.72;
+    if (vorP.br || p.br || starkVerzoegert) st.bremseOffen = true;
+    if (st.grenze === null && Math.abs(vorP.v - Math.round(vorP.v)) <= 0.08) {
+      st.grenze = Math.round(vorP.v);
+      st.zeit = vorP.t;
+    }
+    const mStart = Math.floor(vorP.v) + 1;
+    const mEnd = Math.floor(p.v);
+    let geaendert = false;
+    for (let m = mStart; m <= mEnd; m++) {
+      const frac = dv > 1e-6 ? Math.max(0, Math.min(1, (m - vorP.v) / dv)) : 0;
+      const tCross = vorP.t + frac * dt;
+      if (st.grenze !== null && m > st.grenze) {
+        const span = m - st.grenze;
+        if (span === 1 || span === 2) {
+          const einzelDauer = (tCross - st.zeit) / span;
+          const alpha = span === 1 ? 0.55 : 0.30;
+          for (let s = 0; s < span; s++) {
+            const k = (((st.grenze + s) % n) + n) % n;
+            const alt = st.kachelMs[k];
+            if (einzelDauer >= 70 && einzelDauer <= 8000 && (!alt || (einzelDauer <= alt * 2.4 && einzelDauer >= alt * 0.38))) {
+              st.kachelMs[k] = alt > 0 ? ((1 - alpha) * alt + alpha * einzelDauer) : einzelDauer;
+              const brW = (s === span - 1 && st.bremseOffen) ? 1 : 0;
+              st.kachelBremse[k] = (1 - alpha) * st.kachelBremse[k] + alpha * brW;
+              geaendert = true;
+            }
+          }
+        }
+      }
+      st.grenze = m;
+      st.zeit = tCross;
+      st.bremseOffen = !!p.br;
+    }
+    if (geaendert) eoStilStatAktualisieren(st);
+  }
+
+  // Relativer Kurvenstil-Faktor je Streckenteil fuer den physischen Lokalen Zwilling:
+  // normiert um 1,0 (damit eoGain weiterhin exakt die Gesamtrundenzeit haelt, waehrend stilF die relative
+  // Kurven-/Brems-/Beschleunigungsverteilung des Partners spiegelt, stets gedeckelt durch maxSicher).
+  function eoTwinStilFaktor(car, g, gegner, basis, maxSicher, jetztMs, n) {
+    const fg = gegner && gegner.geist;
+    const st = fg && fg.eoStil && fg.eoStil.n === n ? fg.eoStil : null;
+    const ti = g && g.tileIndex;
+    if (!st || !(n >= 3) || ti === null || ti === undefined || !(basis > 0.05)) return 1;
+    if (!g.eoTwinStil || g.eoTwinStil.key !== gegner.key || g.eoTwinStil.n !== n) {
+      g.eoTwinStil = {
+        key: gegner.key,
+        n,
+        basisTeil: new Array(n).fill(0),
+        twinMs: new Array(n).fill(0),
+        m: new Array(n).fill(0),
+        kachel: null,
+        seit: 0,
+        fSum: 0,
+        fN: 0,
+        capN: 0,
+        skip: 1,
+      };
+    }
+    const ts = g.eoTwinStil;
+    const unterbrochen = !!(g.eoAmRand || g.onlineWartet || car.parked || (typeof flagState !== 'undefined' && flagState !== 'green'));
+    if (unterbrochen) {
+      ts.kachel = null;
+      ts.skip = 1;
+      return 1;
+    }
+    const k = ((ti % n) + n) % n;
+    ts.basisTeil[k] = basis;
+    if (ts.kachel !== k) {
+      if (ts.kachel !== null && (ts.kachel + 1) % n === k && ts.seit > 0) {
+        const kp = ts.kachel;
+        const dauer = jetztMs - ts.seit;
+        if (ts.skip > 0) {
+          ts.skip--;
+        } else if (dauer >= 70 && dauer <= 8000 && st.kachelMs[kp] > 0) {
+          ts.twinMs[kp] = ts.twinMs[kp] > 0 ? (0.4 * ts.twinMs[kp] + 0.6 * dauer) : dauer;
+          let twinSum = 0, fernSum = 0, gemeinsam = 0;
+          for (let i = 0; i < n; i++) {
+            if (ts.twinMs[i] > 0 && st.kachelMs[i] > 0) {
+              twinSum += ts.twinMs[i];
+              fernSum += st.kachelMs[i];
+              gemeinsam++;
+            }
+          }
+          if (gemeinsam >= 2 && twinSum > 0 && fernSum > 0) {
+            const twinAnteil = ts.twinMs[kp] / twinSum;
+            const fernAnteil = st.kachelMs[kp] / fernSum;
+            const verh = Math.max(0.75, Math.min(1.32, twinAnteil / Math.max(1e-4, fernAnteil)));
+            const fAvg = ts.fN > 0 ? ts.fSum / ts.fN : (ts.m[kp] || 1);
+            const gedeckelt = ts.fN > 0 && ts.capN * 2 > ts.fN;
+            if (!(gedeckelt && verh > 1)) {
+              ts.m[kp] = Math.max(0.62, Math.min(1.52, fAvg * (0.40 + 0.60 * verh)));
+            }
+          }
+        }
+      }
+      ts.kachel = k;
+      ts.seit = jetztMs;
+      ts.fSum = 0;
+      ts.fN = 0;
+      ts.capN = 0;
+    }
+    if (!(st.gemessen >= 2 && st.mittelMs > 0 && st.kachelMs[k] > 0)) return 1;
+    let bSum = 0, bCnt = 0;
+    for (let i = 0; i < n; i++) {
+      if (ts.basisTeil[i] > 0) { bSum += ts.basisTeil[i]; bCnt++; }
+    }
+    const basisMittel = bCnt > 0 ? bSum / bCnt : basis;
+    const relPartner = st.mittelMs / st.kachelMs[k];
+    const relNpc = Math.max(0.45, Math.min(1.65, basis / Math.max(0.1, basisMittel)));
+    const ff = Math.max(0.68, Math.min(1.42, relPartner / relNpc));
+    const grundF = ts.m[k] > 0 ? ts.m[k] : ff;
+    let brMod = 1;
+    if (st.kachelBremse[k] >= 0.35 && g.tileStart > 0) {
+      const phase = Math.max(0, Math.min(1, (jetztMs - g.tileStart) / Math.max(120, st.kachelMs[k])));
+      brMod = phase < 0.45 ? (1 + 0.09 * st.kachelBremse[k]) : (1 - 0.13 * st.kachelBremse[k]);
+    }
+    const stilF = Math.max(0.58, Math.min(1.55, grundF * brMod));
+    ts.fSum += grundF;
+    ts.fN++;
+    if (basis * (g.eoGain || 1) * stilF >= maxSicher - 0.01) ts.capN++;
+    return stilF;
+  }
+
+  function eoStilStand(gegner, carOpt) {
+    if (!gegner || !gegner.geist || !gegner.geist.eoStil) return null;
+    const st = gegner.geist.eoStil;
+    const car = carOpt || eoAutoFuerGegner(gegner.key);
+    const ts = car && car.ghost && car.ghost.eoTwinStil;
+    return {
+      n: st.n,
+      gemessen: st.gemessen,
+      mittelMs: st.mittelMs,
+      kachelMs: st.kachelMs.slice(),
+      kachelBremse: st.kachelBremse.slice(),
+      twinM: ts && ts.n === st.n ? ts.m.slice() : null,
+    };
   }
 
   // ---- Geschlossener Temporegler fuer den Lokalen Zwilling (Prioritaet #1: gleiche Rundenzeiten!) ----
@@ -599,6 +841,8 @@
       g.eoAmRand = '';
       g.eoRandSeit = 0;
       g.eoRandQuer = null;
+      g.eoWiederSeit = tJetzt;
+      if (g.eoTwinStil) { g.eoTwinStil.kachel = null; g.eoTwinStil.skip = 1; }
     }
 
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
@@ -637,7 +881,10 @@
     }
 
     eoTwinKalibrieren(car, g, gegner, maxSicher, abw, tJetzt);
-    const refBasis = Math.max(0.05, Math.min(maxSicher, basis * (g.eoGain || 1) + (g.eoTrim || 0)));
+    const stilF = eoTwinStilFaktor(car, g, gegner, basis, maxSicher, tJetzt, n);
+    const leseBoden = Math.min(basis, typeof GHOST_READ_MIN === 'number' ? GHOST_READ_MIN : 0.35);
+    const rohRef = basis * (g.eoGain || 1) * stilF + (g.eoTrim || 0);
+    const refBasis = Math.max(stilF < 1 ? leseBoden : 0.05, Math.min(maxSicher, rohRef));
     const ziel = eoReglerRechnen(refBasis, abw, maxSicher, gegner.rate);
     g.onlineWartet = ziel <= 0.01;
     if (g.onlineWartet) {
@@ -818,7 +1065,11 @@
       const cfAn = typeof imCf !== 'undefined' && imCf && imCf.aktiv;
       const weg = g.quelle === 'mp' ? 'WLAN' : (cfAn ? t('EU-Server') : (g.p2p ? 'P2P' : 'Online'));
       const d = eoDiskrepanz(g, car);
-      return t('Folgt') + ' ' + g.name + ' (' + weg + ')' + (d && d.text ? ' · ' + d.text : '');
+      const st = eoStilStand(g, car);
+      const stilTxt = st && st.gemessen > 0
+        ? ' · ' + t('Kurvenstil {k}/{n}').replace('{k}', st.gemessen).replace('{n}', st.n)
+        : '';
+      return t('Folgt') + ' ' + g.name + ' (' + weg + ')' + (d && d.text ? ' · ' + d.text : '') + stilTxt;
     }
     return t('Wartet auf Online-Gegner auf derselben Strecke');
   }

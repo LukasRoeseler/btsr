@@ -43241,15 +43241,16 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
-  // ---- v1.8.249: Echtes Fahren Online-Multiplayer (Solo-Zeiten/Karte + optionaler Lokaler Zwilling mit Randhalt & Rundenzeit-Fokus) ----
-  stAdd('Online-Echt v1.8.249: Solo-Zeiten & Cockpit-Minikarte, Zieleinlauf-Erhalt, optionaler Lokaler Zwilling, Abseits-Randhalt & Rundenzeit-Kalibrierung', () => {
+  // ---- v1.8.249/v1.8.253: Echtes Fahren Online-Multiplayer (Solo-Zeiten, Karte im 3. Cockpit-Screen + optionaler Lokaler Zwilling) ----
+  stAdd('Online-Echt v1.8.249: Solo-Zeiten & Karte im 3. Cockpit-Screen, Zieleinlauf-Erhalt, optionaler Lokaler Zwilling, Abseits-Randhalt & Rundenzeit-Kalibrierung', () => {
     const f = [];
     const mass = [];
     const mEo = stEoMerken();
     const minIdxVor = typeof dashMinimapIndex !== 'undefined' ? dashMinimapIndex : null;
-    const raceTab = $('tab-race'), dash = $('race-dash');
+    const raceTab = $('tab-race'), dash = $('race-dash'), onTrackCb = $('setting-ontrack');
     const warAktiv = !!(raceTab && raceTab.classList.contains('active'));
     const screenVor = dash && dash.dataset ? dash.dataset.screen : '';
+    const onTrackVor = !!(onTrackCb && onTrackCb.checked);
     const modusVor = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt';
     try {
       // 0. Boxenteil-Streckencode-Abgleich im echten Fahren (gleicher sk, aber B vs G2 -> exakter Code uebernommen).
@@ -43299,13 +43300,18 @@
       eoQuellenSync(true);
 
       if (raceTab) raceTab.classList.add('active');
+      if (onTrackCb) onTrackCb.checked = true;
       if (dash && dash.dataset) dash.dataset.screen = 'main';
       imStandZeichnen();
       const standEl = $('im-stand');
-      const miniEo = standEl && standEl.querySelector('.im-stand-karte svg g.karte-autos > g[data-form*="|eo"]');
-      if (!standEl || standEl.hidden || standEl.textContent.indexOf('8.100') < 0 || !miniEo) {
-        f.push('Cockpit-Solo-Anzeige unvollstaendig: hidden=' + (standEl && standEl.hidden) + ' miniEo=' + !!miniEo);
+      if (!standEl || standEl.hidden || standEl.textContent.indexOf('8.100') < 0 || standEl.querySelector('.im-stand-karte')) {
+        f.push('Normale Cockpit-Ansicht fehlerhaft: hidden=' + (standEl && standEl.hidden) + ' extraKarte=' + !!(standEl && standEl.querySelector('.im-stand-karte')));
       }
+      // 3. Cockpit-Screen ("Rennen" / Kartenscreen #ov-karte) zeigt die virtuelle Streckenkarte mit dem Online-Partner.
+      if (dash && dash.dataset) dash.dataset.screen = 'uebersicht';
+      ovScreenRender();
+      const ovEo = $('ov-karte') && $('ov-karte').querySelector('svg g.karte-autos > g[data-form*="|eo"]');
+      if (!ovEo) f.push('3. Cockpit-Screen (#ov-karte) ohne Online-Partner-Punkt');
 
       // Lisa faehrt ins Ziel (f=1) und sendet > EO_STALE_MS keine Positionsproben mehr -> bleibt in Rangliste & Ergebnis!
       im.raum.spieler[1].s.f = 1;
@@ -43407,11 +43413,143 @@
       mass.push('Abseits-Randhalt (0,82 -> Halt), Rundenzeit-Gain (' + twin.ghost.eoGain.toFixed(2) + ') & Diskrepanz-UI ok');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally {
+      if (onTrackCb) onTrackCb.checked = onTrackVor;
       if (typeof fahrModusSetzen === 'function') fahrModusSetzen(modusVor);
       if (typeof dashMinimapIndex !== 'undefined') dashMinimapIndex = minIdxVor;
       if (raceTab && !warAktiv) raceTab.classList.remove('active');
       if (dash && dash.dataset) dash.dataset.screen = screenVor;
       stEoZurueck(mEo);
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.253: Mitlernen des Kurven- & Bremsstils je Bahnteil + physisches Lichtsignal am Lokalen Zwilling ----
+  stAdd('Online-Echt v1.8.253: Kurvenstil- & Bremspunkt-Mitlernen je Streckenteil + physisches Lichtsignal am Lokalen Zwilling', () => {
+    const f = [];
+    const mass = [];
+    const mEo = stEoMerken();
+    try {
+      const tr = codeToTrack('SG2R2G2R2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true);
+      eoZwillingSetzen(true);
+      eoZuruecksetzen();
+      garage.splice(0, garage.length);
+
+      const lichtLog = [];
+      const twin = simAutoBauen(0);
+      twin.role = 'online'; twin.sim = false;
+      twin.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse(buf) {
+        const b = new Uint8Array(buf.buffer || buf);
+        lichtLog.push(b[14] || 0);
+        return Promise.resolve();
+      } };
+      garage.push(twin);
+
+      const t0 = Date.now() - 8000;
+      Object.assign(im, { an: true, code: 'S253K', pid: 'ich', offset: 0, rennen: { nr: 1 }, geister: {} });
+      im.raum = { spieler: [
+        { pid: 'ich', name: 'Ich', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 1, z: 5400, l: 5400, b: 5400, pt: 'r' } },
+        { pid: 'marco', name: 'Marco', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 2, z: 10800, l: 5400, b: 5400, pt: 'r' } },
+      ] };
+      const gm = im.geister.marco = imGeistNeu('marco');
+      gm.echt = true; gm.name = 'Marco'; gm.p2pAt = performance.now();
+
+      // 1. Partner Marco faehrt eine volle Runde mit ausgepraegtem Stil:
+      //    Teil 2 (vor der Rechtskurve): fruehes starkes Bremsen (920 ms, br=true);
+      //    Teil 3 (Kurveneingang): zuegiger Schwung (370 ms, br=false); Rest je 500 ms.
+      const zielDauern = tr.tiles.map((_, idx) => (idx === 2 ? 920 : (idx === 3 ? 370 : 500)));
+      let ts = t0;
+      const proben = [imSampleDecode(imSampleEncode({ t: ts, v: 0.0, q: 0, rate: 1.8 / n, br: false, li: true }))];
+      for (let k = 0; k < n; k++) {
+        const d = zielDauern[k];
+        const bremst = k === 2;
+        proben.push(imSampleDecode(imSampleEncode({ t: ts + Math.round(d * 0.5), v: k + 0.5, q: 0, rate: (1000 / d) / n, br: bremst, li: true })));
+        ts += d;
+        proben.push(imSampleDecode(imSampleEncode({ t: ts, v: (k + 1) % n, q: 0, rate: (1000 / d) / n, br: bremst, li: true })));
+      }
+      imGeistFuettern(gm, proben, n, Date.now());
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+
+      const gegner = eo.nachId['im:marco'];
+      const st = eoStilStand(gegner, twin);
+      if (!st || st.gemessen !== n || Math.abs(st.kachelMs[2] - 920) > 25 || Math.abs(st.kachelMs[3] - 370) > 25 || !(st.kachelBremse[2] > 0.5)) {
+        f.push('Kurvenstil-Messung ungenau: ' + JSON.stringify(st));
+      }
+      if (eoGarageStatus(twin).indexOf(n + '/' + n) < 0) {
+        f.push('Garage-Status zeigt gelernten Kurvenstil nicht: ' + eoGarageStatus(twin));
+      }
+
+      // Zwilling auf allen Teilen initialisieren -> auf Bremsteil 2 langsamer (und in der 2. Haelfte staerker abgebremst)
+      // als auf Schwungteil 3 (jedoch stets >= GHOST_READ_MIN und <= ghostMaxTempo).
+      startGhost(twin);
+      const tBasis = rennZeitJetzt();
+      twin.tileCount = 1; twin.tileCode = 0x10; twin.lastCodeAt = tBasis; twin.tileAt = tBasis;
+      twin.ghost.ortSicher = true;
+      for (let k = 0; k < n; k++) {
+        twin.ghost.tileIndex = k; twin.ghost.lastCount = k; twin.ghost.tileStart = tBasis;
+        eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + k * 10, n);
+      }
+      twin.ghost.tileIndex = 2; twin.ghost.tileStart = tBasis + 200;
+      const fBremsAnfang = eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + 300, n);
+      const fBremsEnde = eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + 820, n);
+      twin.ghost.tileIndex = 3; twin.ghost.tileStart = tBasis + 900;
+      const fSchwung = eoTwinStilFaktor(twin, twin.ghost, gegner, 0.55, 0.90, tBasis + 1000, n);
+      if (!(fBremsEnde < fBremsAnfang && fBremsEnde < 0.85 && fSchwung > 1.10)) {
+        f.push('Kurvenstil-Faktoren falsch: bremsAnf=' + fBremsAnfang.toFixed(2) + ' bremsEnd=' + fBremsEnde.toFixed(2) + ' schwung=' + fSchwung.toFixed(2));
+      }
+      mass.push('Kurvenstil (' + st.gemessen + '/' + n + ' Teile: Brems=' + fBremsEnde.toFixed(2) + ', Schwung=' + fSchwung.toFixed(2) + ') ok');
+
+      // 2. Physische Lichtsignale am Lokalen Zwilling ueber echte ghostTick-BLE-Pakete (Byte 14):
+      //    (a) Bremslicht des Partners -> LIGHT_BRAKE (0x01) an
+      //    (b) Lichthupe des Partners -> LIGHT_HEAD (0x02) pulst aus
+      //    (c) Abflug des Partners -> Warnblinker am Rand (LIGHT_HEAD <-> LIGHT_BRAKE alle 420 ms)
+      //    (d) Rueckkehr auf die Bahn -> Doppelblitz (pitBlinkDunkel) beim Wiederanfahren
+      const nowTick = rennZeitJetzt();
+      twin.ghost.tileIndex = 2; twin.ghost.lastCount = 2; twin.ghost.tileStart = nowTick;
+      imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now(), v: 2.4, q: 0, rate: 1.4 / n, br: true, li: true, fl: false }))], n, Date.now());
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      lichtLog.length = 0;
+      twin.writeInFlight = false;
+      twin.letzterBefehlAt = 0;
+      twin.ghost.lastTick = nowTick - 60;
+      ghostTick(twin);
+      const bBremse = (twin.letztesPaket && twin.letztesPaket[14]) || lichtLog[lichtLog.length - 1] || 0;
+      if (!(bBremse & LIGHT_BRAKE) || twin.ghost.eoLichtModus !== 'bremse') {
+        f.push('Partner-Bremslicht am Zwilling fehlt: byte=' + bBremse + ' modus=' + twin.ghost.eoLichtModus);
+      }
+
+      // Partner-Abflug -> Warnblinker wechselt zwischen Scheinwerfer (LIGHT_HEAD) und Bremslicht (LIGHT_BRAKE) und behaelt RAIL_MODE.b14bit.
+      imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now() + 30, v: 2.5, q: 0, rate: 0, abseits: true, li: true }))], n, Date.now() + 30);
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      eoZielTempo(twin, 0.55, 0, 0, nowTick);
+      const railBasis = (typeof RAIL_MODE !== 'undefined' && RAIL_MODE.b14bit ? RAIL_MODE.b14bit : trackModeBit()) | LIGHT_HEAD;
+      const w0 = eoLichtSignal(twin, railBasis, nowTick + 50);
+      const w1 = eoLichtSignal(twin, railBasis, nowTick + 500);
+      const railBit = typeof RAIL_MODE !== 'undefined' && RAIL_MODE.b14bit ? RAIL_MODE.b14bit : 0;
+      if (twin.ghost.eoLichtModus !== 'warn' || !((w0 & LIGHT_HEAD) && !(w0 & LIGHT_BRAKE)) || !(!(w1 & LIGHT_HEAD) && (w1 & LIGHT_BRAKE))
+          || (railBit && (!((w0 & railBit)) || !((w1 & railBit))))) {
+        f.push('Rand-Warnblinker am Zwilling falsch: w0=' + w0 + ' w1=' + w1 + ' modus=' + twin.ghost.eoLichtModus);
+      }
+
+      // Partner wieder auf der Bahn -> Doppelblitz beim Wiederanfahren, danach wieder Dauerlicht.
+      imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now() + 90, v: 2.7, q: 0, rate: 1.5 / n, abseits: false, br: false, li: true }))], n, Date.now() + 90);
+      gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      eoZielTempo(twin, 0.55, 0, 0, nowTick + 700);
+      const dAnf = eoLichtSignal(twin, trackModeBit() | LIGHT_HEAD, nowTick + 720);
+      const dNach = eoLichtSignal(twin, trackModeBit() | LIGHT_HEAD, nowTick + 1500);
+      if (!!(dAnf & LIGHT_HEAD) || !(dNach & LIGHT_HEAD)) {
+        f.push('Wiederanfahr-Doppelblitz fehlerhaft: dAnf=' + dAnf + ' dNach=' + dNach);
+      }
+      mass.push('Physische Zwillings-Lichtsignale (Bremslicht, Rand-Warnblinker, Wiederanfahr-Doppelblitz) ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(mEo); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
