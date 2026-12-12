@@ -142,7 +142,18 @@
         }
       }
     }
-    return { x0, y0, d, nx, ny, h, g, b: bel, nah, dem: E.dem, E };
+    // v1.8.274: Stetige physikalische Rad-Kontaktflaeche f[] (kein binaerer Klippen-Sprung von h auf das fuer die Grafik
+    // abgesenkte g am Fahrbahnrand; z. B. Nordschleife -0,95 E -> vorher 18°-Kippen beim Ueberfahren der Randsteinkante).
+    const f = new Float32Array(N);
+    for (let k = 0; k < N; k++) {
+      if (best[k] > 1e8) { f[k] = g[k]; continue; }
+      const aq = Math.abs(qv[k]), kante = halb + (Math.sign(qv[k]) === seite ? bb[k] : 0);
+      if (aq <= kante + kw) { f[k] = h[k]; continue; }
+      const wOff = vfGelSmooth(kante + kw + 1.5, kante + kw + 12.5, aq);
+      const ziel = (bel[k] && bel[k] !== VF_BELAG_BAHN) ? (g[k] + G.auflage) : g[k];
+      f[k] = h[k] * (1 - wOff) + ziel * wOff;
+    }
+    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, dem: E.dem, E };
   }
   // Bilinear im feinen Raster (Feld A = G.h oder G.g); ausserhalb das grobe Gelaende.
   function vfGelWert(A, G, x, y) {
@@ -159,22 +170,30 @@
     const ix = Math.round((x - G.x0) / G.d), iy = Math.round((y - G.y0) / G.d);
     return ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny ? G.b[iy * G.nx + ix] : 0;
   }
-  // Hoehe, auf der ein Rad steht: Fahrbahn (h), Auslaufbelag (Rasen plus Auflage) oder Rasen (g).
+  // Hoehe, auf der ein Rad steht: stetige bilineare Rad-Kontaktflaeche G.f (auf Bahn/Randstein exakt h,
+  // jenseits der Kante weich ins Gelaende bzw. den Auslaufbelag uebergehend, ohne Sprungkante).
   function vfGelFlaeche(x, y) {
+    const G = VF.gel;
+    if (!G) return 0;
+    if (G.f) return vfGelWert(G.f, G, x, y);
     const b = vfGelBelag(x, y);
     return b === VF_BELAG_BAHN ? vfGelH(x, y) : (b ? vfGelG(x, y) + VF_GEL.auflage : vfGelG(x, y));
   }
-  // Lage eines Autos: Hoehe aus vier Radpunkten (vorn, hinten, links, rechts), Nicken p (+ = Nase hoch) und Rollen r
-  // (+ = rechte Seite hoeher). Zuletzt berechnete Lage gemerkt (der Spieler wird je Bild mehrmals gefragt).
+  // Lage eines Autos: Hoehe aus den vier echten Rad-Ecken (VL, VR, HL, HR), Nicken p (+ = Nase hoch) und Rollen r
+  // (+ = rechte Seite hoeher), mit physikalischer Begrenzung gegen unnatuerliche Kipp-Spitzen.
   const vfGelHzMerk = { x: NaN, y: NaN, h: NaN, gel: null, r: null };
   function vfGelHz(x, y, hGrad) {
     const M = vfGelHzMerk;
     if (M.x === x && M.y === y && M.h === hGrad && M.gel === VF.gel) return M.r;
-    const w = hGrad * Math.PI / 180, fx = Math.sin(w), fy = -Math.cos(w);
+    const w = hGrad * Math.PI / 180, fx = Math.sin(w), fy = -Math.cos(w), rx = -fy, ry = fx;
     const L2 = VF_AUTO.L * 0.36, B2 = VF_AUTO.B * 0.42;
-    const zF = vfGelFlaeche(x + fx * L2, y + fy * L2), zB = vfGelFlaeche(x - fx * L2, y - fy * L2);
-    const zR = vfGelFlaeche(x - fy * B2, y + fx * B2), zL = vfGelFlaeche(x + fy * B2, y - fx * B2);
-    const r = { z: (zF + zB + zR + zL) / 4, p: Math.atan2(zF - zB, 2 * L2), r: Math.atan2(zR - zL, 2 * B2) };
+    const zFL = vfGelFlaeche(x + fx * L2 - rx * B2, y + fy * L2 - ry * B2);
+    const zFR = vfGelFlaeche(x + fx * L2 + rx * B2, y + fy * L2 + ry * B2);
+    const zRL = vfGelFlaeche(x - fx * L2 - rx * B2, y - fy * L2 - ry * B2);
+    const zRR = vfGelFlaeche(x - fx * L2 + rx * B2, y - fy * L2 + ry * B2);
+    const p = Math.max(-0.32, Math.min(0.32, Math.atan2(((zFL + zFR) - (zRL + zRR)) * 0.5, 2 * L2)));
+    const rr = Math.max(-0.36, Math.min(0.36, Math.atan2(((zFR + zRR) - (zFL + zRL)) * 0.5, 2 * B2)));
+    const r = { z: (zFL + zFR + zRL + zRR) * 0.25, p, r: rr };
     M.x = x; M.y = y; M.h = hGrad; M.gel = VF.gel; M.r = r;
     return r;
   }

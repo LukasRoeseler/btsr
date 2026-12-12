@@ -4194,11 +4194,12 @@
   .vf-gang { min-width: 1.35em; text-align: center; font-size: 2.6em; font-weight: 700; line-height: 1; padding: .02em .12em 0;
     border-bottom: 2px solid var(--vf-linie); background: rgba(255,255,255,.05); }
   .vf-acc.vf-schalt .vf-gang { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
-  .vf-acc-elek { display: flex; justify-content: center; gap: .35em; margin-top: .08em; }
+  .vf-acc-elek { display: flex; justify-content: center; gap: .25em; margin-top: 0; }
   .vf-acc-elek[hidden] { display: none !important; }
-  .vf-lc-btn { pointer-events: auto; cursor: pointer; font: 700 .66em/1.15 inherit; letter-spacing: .04em; padding: .16em .45em;
-    border-radius: 3px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #cfd6e2; }
-  .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); color: #fff; }
+  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .52em; line-height: 1.05;
+    letter-spacing: .04em; padding: 1px 4px; min-height: 0; min-width: 0; border-radius: 2px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #cfd6e2; }
+  .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
   .vf-lc-abs.vf-lc-an { background: #38bdf8; border-color: #7dd3fc; color: #081320; }
   .vf-acc-reifen, .vf-acc-tank { padding: .4em .55em; display: grid; align-content: start; gap: .3em; justify-items: center; }
@@ -6355,7 +6356,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.273</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.274</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7717,6 +7718,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelles Fahren (Kamera, Streckenrand-Physik &amp; ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, N&#228;her) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsr&#246;hre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Au&#223;erdem wurde die unnat&#252;rliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfl&#228;che ersetzt: Autos kippen beim &#220;berfahren von Randstein und Bankett nicht mehr pl&#246;tzlich schr&#228;g weg, die Neigung wird fahrwerksseitig gegl&#228;ttet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies d&#228;mpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.</li>
         <li>Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-&#220;berarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Kr&#252;mmung, glatter Reibellipse und vier unabh&#228;ngigen Reifentemperaturen (74-92 &#176;C Fenster live im HUD), Nick-Aero-Balance f&#252;r echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Z&#252;ndunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten H&#246;henstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale f&#252;r Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.</li>
         <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Rasen-Durchstiche auf steilen Streckenabschnitten vollst&#228;ndig behoben (feines 8x8-Gel&#228;nderaster direkt unter der Fahrbahn, st&#228;rkere Untergrund-Absenkung, Ausblenden verdeckter Unterbahn-Dreiecke und strengere Grasb&#252;schel-Freihaltung -&gt; 0 Durchstiche &#252;ber alle 20,7 km) sowie massiv verdichteter Eifelwald beidseitig direkt hinter den Leitplanken (ca. 4.900 voll belaubte Fichten und Laubb&#228;ume links und rechts mit 12x12-Frustum- und Entfernungs-Culling bei konstant 60 FPS in Ultra).</li>
         <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Beidseitig dichter Eifelwald links und rechts entlang der gesamten 20,7-km-Runde (&#252;ber 2.500 B&#228;ume mit Entfernungs-Culling f&#252;r fl&#252;ssige 60 FPS), authentischer verwitterter Eifelasphalt mit dunklen Doppel-Reifenspuren, gl&#228;nzenden Teernaht-Flicken und wechselnden Sanierungsabschnitten sowie echte zweigeteilte Steilkurven im Caracciola-Karussell (18&#176;) und Kleinen Karussell (13&#176;) mit flacherem Au&#223;en-Asphalt und abgesenkter, segmentierter Betonplatten-Innenschale inklusive Querfugen und Ultra-Normalenkarte.</li>
@@ -19462,6 +19464,7 @@
     "Virtuelles Fahren (Nürburgring Nordschleife): Beidseitig dichter Eifelwald links und rechts entlang der gesamten 20,7-km-Runde (über 2.500 Bäume mit Entfernungs-Culling für flüssige 60 FPS), authentischer verwitterter Eifelasphalt mit dunklen Doppel-Reifenspuren, glänzenden Teernaht-Flicken und wechselnden Sanierungsabschnitten sowie echte zweigeteilte Steilkurven im Caracciola-Karussell (18°) und Kleinen Karussell (13°) mit flacherem Außen-Asphalt und abgesenkter, segmentierter Betonplatten-Innenschale inklusive Querfugen und Ultra-Normalenkarte.": "Virtual driving (Nürburgring Nordschleife): Dense Eifel forest lining both left and right sides along the entire 20.7 km lap (over 2,500 trees with distance culling for smooth 60 FPS), authentic weathered Eifel tarmac with twin rubbered wheel tracks, glossy tar-snake crack repairs and resurfacing patches, plus true two-slope banked curves in the Caracciola-Karussell (18°) and Mini-Karussell (13°) combining a flatter outer asphalt rim with a lowered segmented concrete-slab inner bowl including expansion joints and Ultra normal mapping.",
     "Virtuelles Fahren (Nürburgring Nordschleife): Rasen-Durchstiche auf steilen Streckenabschnitten vollständig behoben (feines 8x8-Geländeraster direkt unter der Fahrbahn, stärkere Untergrund-Absenkung, Ausblenden verdeckter Unterbahn-Dreiecke und strengere Grasbüschel-Freihaltung -> 0 Durchstiche über alle 20,7 km) sowie massiv verdichteter Eifelwald beidseitig direkt hinter den Leitplanken (ca. 4.900 voll belaubte Fichten und Laubbäume links und rechts mit 12x12-Frustum- und Entfernungs-Culling bei konstant 60 FPS in Ultra).": "Virtual driving (Nürburgring Nordschleife): Completely eliminated grass bleeding through steep track sections (fine 8x8 terrain mesh along the road corridor, deeper under-road depression, culled under-road ground triangles and tighter grass-tuft clearance -> 0 bleed spots across all 20.7 km) and dramatically thickened the Eifel forest directly behind both left and right guardrails (~4,900 fuller spruces and deciduous trees with 12x12 frustum and distance culling at a locked 60 FPS in Ultra).",
     "Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-Überarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Krümmung, glatter Reibellipse und vier unabhängigen Reifentemperaturen (74-92 °C Fenster live im HUD), Nick-Aero-Balance für echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Zündunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten Höhenstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale für Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.": "Virtual driving (LibreCorsa GT3): Comprehensive physics and feedback overhaul modeled after Assetto Corsa Competizione. New 4-wheel Pirelli DHE tire model with Pacejka curvature, smooth combined-slip ellipse and four independent tire temperatures (74-92 °C window live in the HUD), pitch-aero balance shift for authentic trail-braking nose bite at ~57% GT3 brake bias, separated clutch-pack LSD (power/coast) and electronic ACC traction control (including ~23 Hz ignition-cut stutter in engine audio and progressive TC 0-10), 14 Hz ABS pulsation (plus genuine front lockup at ABS 0 with per-wheel smoke and Ultra skidmarks), vertical crest unloading and dip compression on real elevation tracks, faster self-aligning countersteer, subtle per-car CG balance character, live ABS/TC feedback for gamepad rumble and DualSense triggers, and clickable live TC/ABS indicators directly inside the ACC HUD.",
+    "Virtuelles Fahren (Kamera, Streckenrand-Physik & ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, Näher) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsröhre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Außerdem wurde die unnatürliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfläche ersetzt: Autos kippen beim Überfahren von Randstein und Bankett nicht mehr plötzlich schräg weg, die Neigung wird fahrwerksseitig geglättet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies dämpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.": "Virtual driving (Camera, track-edge physics & ACC HUD): Chase cameras (Follow, Close, Closer) and the hood camera now pitch smoothly uphill and downhill with road grade so steep drops (e.g. Fuchsröhre, Sachsenring Omega) and crests stay clearly visible. Replaced the abrupt height cliff at track edges (especially on the Nordschleife) with a continuous bilinear 4-wheel contact surface: cars no longer tilt violently sideways when crossing kerbs and verges, chassis attitude is suspension-smoothed, asphalt runoffs stay smooth, soft grass/gravel damps lateral skidding realistically, and LibreCorsa GT3 computes surface grip per wheel. Also made the live TC/ABS badges in the ACC HUD much smaller and more compact.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -49529,11 +49532,15 @@
   // (VF.hoehe) dazu die Hoehe und die Neigung der Rampe.
   function vfLage(x, y, h) {
     const th = Math.PI - h * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
-    const H = VF.hoehe ? (x === VF.x && y === VF.y ? vfHzSpieler() : vfHz(x, y, h)) : VF_HZ_NULL;
+    const istSp = x === VF.x && y === VF.y;
+    const H = VF.hoehe ? (istSp ? vfHzSpieler() : vfHz(x, y, h)) : VF_HZ_NULL;
+    // v1.8.274: Fahrwerk glaettet schnelle Neigungsaenderungen am Rand/neben der Bahn (kein abruptes Kippen).
+    const pEff = (istSp && VF.gel && VF.gelP !== undefined) ? VF.gelP : H.p;
+    const rEff = (istSp && VF.gel && VF.gelR !== undefined) ? VF.gelR : H.r;
     const m = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, H.z, y, 1];
-    const mp = H.p ? vfMal(m, vfRx(-H.p)) : m;
+    const mp = pEff ? vfMal(m, vfRx(-pEff)) : m;
     // v1.8.70: Querneigung (H.r > 0 = rechte Seite hoeher). Lokal +x ist links, vfRz(+a) hebt die linke Seite.
-    return H.r ? vfMal(mp, vfRz(-H.r)) : mp;
+    return rEff ? vfMal(mp, vfRz(-rEff)) : mp;
   }
   const VF_EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.14, 0.18, 0.23];   // v1.8.197: dunkel-schieferblaues Polycarbonat wie Fotos 18056/22588
@@ -49758,7 +49765,8 @@
       fz = Math.max(0.08 * fz0W[i], fz);
       const sens = Math.max(0.45, 1 - P.lastEmpf * (fz / fz0W[i] - 1));
       const tF = nutzeTemp4 ? vfLcTempGriff(w.temp !== undefined ? w.temp : 82) : 1.0;
-      const D = (vorn ? gripV : gripH) * tF * fz * sens;
+      const radMu = (z.radMu && z.radMu[i] > 0) ? z.radMu[i] : 1.0;
+      const D = (vorn ? gripV : gripH) * radMu * tF * fz * sens;
       w.fz = fz; w.d = D; w.dx = D * (vorn ? muXV : muXH);
       const vxw = vx - z.r * w.y, vyw = z.vy + z.r * w.x;
       const vb = Math.hypot(vxw, vyw);
@@ -53420,6 +53428,19 @@
         VF.dyn.tempStart = (physEngine && physEngine.config && physEngine.config.tyreBlankets) ? 80 : 66;
         VF.dyn.nass = typeof weather !== 'undefined' && weather === 'rain';
         VF.dyn.kompG = VF.kompG || 1;
+        // v1.8.274: 4-Rad-Belaggriff auf echten Strecken (2 Raeder auf Rasen -> realistischer asymmetrischer Zug).
+        if (VF.gel && vfAbseitsBremseAn() && typeof vfGelBelag === 'function') {
+          const hw = VF.h * Math.PI / 180, fwx = Math.sin(hw), fwy = -Math.cos(hw), rwx = -fwy, rwy = fwx;
+          const L2 = VF_AUTO.L * 0.36, B2 = VF_AUTO.B * 0.42;
+          const bMu = (bx, by) => { const b = vfGelBelag(bx, by); return (b === VF_BELAG_BAHN || b === 2 || b === 3) ? 1 : (VF_BELAG_GRIFF[b] || 0.55); };
+          const rm = VF.dyn.radMu || (VF.dyn.radMu = [1, 1, 1, 1]);
+          rm[0] = bMu(VF.x + fwx * L2 - rwx * B2, VF.y + fwy * L2 - rwy * B2);
+          rm[1] = bMu(VF.x + fwx * L2 + rwx * B2, VF.y + fwy * L2 + rwy * B2);
+          rm[2] = bMu(VF.x - fwx * L2 - rwx * B2, VF.y - fwy * L2 - rwy * B2);
+          rm[3] = bMu(VF.x - fwx * L2 + rwx * B2, VF.y - fwy * L2 + rwy * B2);
+          mu = (physEngine.config.gripScale || 1);
+          if (VF.echtKerbTiefe > 0) mu *= 1 - 0.07 * VF.echtKerbTiefe;
+        } else { VF.dyn.radMu = null; }
         if (physEngine && physEngine.config && physEngine.config.brakeBias > 0.45 && physEngine.config.brakeBias < 0.78) {
           // Sanft um die GT3-Basis (57 %) herum: Regler 62 % -> 57 %, 56 % -> 54 %, 68 % -> 60 %.
           VF.dyn.bremsVorn = Math.max(0.51, Math.min(0.65, 0.57 + (physEngine.config.brakeBias - 0.62) * 0.5));
@@ -53457,8 +53478,11 @@
     VF.raddreh = ((VF.raddreh || 0) + wegE / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
     if (VF.modell) {
       if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
-      // Zufallsstoesse neben der Bahn: je Teilschritt einer; mit sqrt(Bild/Teilschritt) so stark wie vorher einer je Bild.
-      let stoss = VF.abseits && Math.abs(kmh) > 0.05 ? (Math.random() - 0.5) * VF.modell.d.masse * 9 * Math.sqrt(Math.max(1, (VF.dtBild || sdt) / sdt)) : 0;
+      // Zufallsstoesse neben der Bahn: Asphalt-/Beton-Auslaufzone bleibt ruhig, Rasen rattert leicht, Kies staerker.
+      const abBel = (VF.abseits && VF.gel && typeof vfGelBelag === 'function') ? vfGelBelag(VF.x, VF.y) : 0;
+      const abWeich = VF.abseits && abBel !== 2 && abBel !== 3 && abBel !== VF_BELAG_BAHN;
+      const stossAmp = abBel === 1 ? 11.5 : 6.5;
+      let stoss = abWeich && Math.abs(kmh) > 0.05 ? (Math.random() - 0.5) * VF.modell.d.masse * stossAmp * Math.sqrt(Math.max(1, (VF.dtBild || sdt) / sdt)) : 0;
       if (VF.echtKerbTiefe > 0 && Math.abs(kmh) > 0.05) {
         // v1.8.214: Saegezahn-Vibration auf echten FIA-Betonkerbs (Takt ~0,55 m Rippenabstand, spuerbar im Cockpit & Verfolger).
         const vEk = Math.abs(kmh) / 3.6 * 100 * TRACK_UNITS_PER_CM;
@@ -54891,13 +54915,23 @@
         vfDriftExtern(Math.exp(-2.5 * dt), 0, 0);
       }
     }
+    // v1.8.274: Fahrwerks-Glaettung fuer Gelaendeneigung (verhindert abruptes Kippen am Streckenrand).
+    if (VF.gel && dt > 1e-4) {
+      const aL = 1 - Math.exp(-dt / 0.055);
+      VF.gelP = VF.gelP === undefined ? (Hb.p || 0) : VF.gelP + ((Hb.p || 0) - VF.gelP) * aL;
+      VF.gelR = VF.gelR === undefined ? (Hb.r || 0) : VF.gelR + ((Hb.r || 0) - VF.gelR) * aL;
+    } else { VF.gelP = undefined; VF.gelR = undefined; }
+    const pPhys = (VF.gel && VF.gelP !== undefined) ? VF.gelP : (Hb.p || 0);
+    const rPhys = (VF.gel && VF.gelR !== undefined) ? VF.gelR : (Hb.r || 0);
     const hangSkala = (VF.frei && VF.frei.massstab > 0 && hand !== 'schnell') ? TACHO_SCALE : REAL_SCALE;
-    if (Hb.p) st.speedKmh -= 9.81 * Math.sin(Hb.p) * 3.6 * dt / hangSkala;
-    if (Hb.p && VF.dp) VF.dp.vx = Math.max(0, VF.dp.vx - 9.81 * Math.sin(Hb.p) * dt);
-    // v1.8.70: Querneigung (Hb.r > 0 = rechte Autoseite hoeher): die Hangabtriebskraft schiebt quer zur tieferen Seite
-    // (vy rechts +), die Reifen halten dagegen. Gleich fuer das Einspur- und das Driftmodell.
-    if (Hb.r && VF.gel) {
-      const dvy = -9.81 * Math.sin(Hb.r) * dt;
+    if (pPhys) st.speedKmh -= 9.81 * Math.sin(pPhys) * 3.6 * dt / hangSkala;
+    if (pPhys && VF.dp) VF.dp.vx = Math.max(0, VF.dp.vx - 9.81 * Math.sin(pPhys) * dt);
+    // v1.8.70 / v1.8.274: Querneigung (rPhys > 0 = rechte Seite hoeher): Hangabtrieb schiebt zur tieferen Seite;
+    // auf weichem Boden neben der Bahn (Rasen/Kies) gedaempft, damit Autos am Rand nicht wie auf Eis wegrutschen.
+    if (rPhys && VF.gel) {
+      const belR = VF.abseits ? vfGelBelag(VF.x, VF.y) : VF_BELAG_BAHN;
+      const weichR = VF.abseits && belR !== 2 && belR !== 3 && belR !== VF_BELAG_BAHN;
+      const dvy = -9.81 * Math.sin(rPhys) * (weichR ? 0.55 : 1) * dt;
       if (VF.dp) vfDriftExtern(1, dvy, 0); else if (VF.dyn) VF.dyn.vy += dvy;
     }
     // v1.8.273 (ACC): Vertikale Kuppen-Entlastung & Senken-/Steilkurven-Kompression (z. B. Nordschleife Fuchsröhre/Karussell).
@@ -54951,6 +54985,12 @@
       const abBremse = vfAbseitsBremseAn();
       if (bel === 1) { if (abBremse) st.speedKmh *= Math.exp(-VF_KIES_BREMSE * dt); }
       else if (!hart && abBremse) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
+      // v1.8.274: Weicher Boden (Rasen/Kies) bremst seitliches Wegschmieren sanft ab (realistischeres Ausrollen im Gruenen).
+      if (!hart && VF.dyn && !VF.dp && dt > 0) {
+        const dSoft = Math.exp(-(bel === 1 ? 2.4 : 1.3) * dt);
+        VF.dyn.vy *= dSoft;
+        VF.dyn.r *= Math.exp(-(bel === 1 ? 1.8 : 0.9) * dt);
+      }
       if (hart) VF.abseitsSeit = rennZeitJetzt();
       else if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
     }
@@ -56441,22 +56481,36 @@
     // Bruecke (aus PR 4 von gnen54): die Kamera faehrt mit hoch; im Auto (Haube, Fahrer) neigt sich der Blick mit
     // der Rampe.
     const H = vfHzSpieler();
+    // v1.8.274: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung (Verfolger, Nah, Naeher & Haube).
+    const pZiel = (VF.gel && VF.gelP !== undefined) ? VF.gelP : (H.p || 0);
+    if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
+    else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
+    const pK = VF.kamPitch || 0, tanP = Math.tan(pK);
     if (VF.gel) {
-      // v1.8.70 (echte Strecke): Fahrer am Rand und TV stehen auf dem Gelaende (vfFahrerKamera rechnet selbst); die
-      // Verfolger bleiben ueber dem Boden; im Auto neigt sich der Blick mit Steigung und Querneigung.
+      // v1.8.70 / v1.8.274 (echte Strecke): Fahrer am Rand und TV stehen auf dem Gelaende; Verfolger neigen sich
+      // bergauf/bergab weich mit (Auto bleibt mittig im Bild), Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
-      const innenE = id === 'haube', weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
-      const auge = [k.auge[0], k.auge[1] + H.z, k.auge[2]];
-      if (!innenE) auge[1] = Math.max(auge[1], vfGelG(auge[0], auge[2]) + 1.2);
-      const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + (innenE ? Math.tan(H.p) * weitE : 0), k.ziel[2]] });
+      const innenE = id === 'haube', obenE = id === 'oben';
+      const weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
+      const dVorA = (k.auge[0] - VF.x) * fx + (k.auge[2] - VF.y) * fz;
+      const dVorZ = (k.ziel[0] - VF.x) * fx + (k.ziel[2] - VF.y) * fz;
+      const neigA = innenE ? Math.sin(H.p || 0) * dVorA : (obenE ? 0 : tanP * dVorA * 0.85);
+      const neigZ = innenE ? Math.tan(H.p || 0) * weitE : (obenE ? 0 : tanP * dVorZ * 0.85);
+      const auge = [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]];
+      if (!innenE) auge[1] = Math.max(auge[1], vfGelFlaeche(auge[0], auge[2]) + 1.35);
+      const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
       if (innenE && H.r) { const w = VF.h * Math.PI / 180; E.oben = [Math.cos(w) * Math.sin(H.r) * -1, Math.cos(H.r), Math.sin(w) * Math.sin(H.r) * -1]; }
       return E;
     }
-    if (!H.z && !H.p) return k;
-    const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom';
+    if (!H.z && !H.p && Math.abs(pK) < 1e-4) return k;
+    const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom', oben = id === 'oben';
     const weit = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
-    return Object.assign({}, k, { auge: [k.auge[0], k.auge[1] + H.z, k.auge[2]],
-      ziel: [k.ziel[0], k.ziel[1] + H.z + (innen ? Math.tan(H.p) * weit : 0), k.ziel[2]] });
+    const dVorA = (k.auge[0] - VF.x) * fx + (k.auge[2] - VF.y) * fz;
+    const dVorZ = (k.ziel[0] - VF.x) * fx + (k.ziel[2] - VF.y) * fz;
+    const neigA = innen ? Math.sin(H.p || 0) * dVorA : (oben ? 0 : tanP * dVorA * 0.85);
+    const neigZ = innen ? Math.tan(H.p || 0) * weit : (oben ? 0 : tanP * dVorZ * 0.85);
+    return Object.assign({}, k, { auge: [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]],
+      ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
   }
   function vfKameraBasis(id, fx, fz, dt, art, D) {
     if (id === 'fahrer' && VF.fahrer) { VF.kam = null; return vfFahrerKamera(VF.fahrer, VF.x, VF.y, dt); }
@@ -59150,7 +59204,7 @@
     VF.mpGitter = null;   // v1.8.155
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
-    VF.gel = null;   // v1.8.70
+    VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
     VF.echtKerb = null;   // v1.8.261
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
@@ -59639,7 +59693,18 @@
         }
       }
     }
-    return { x0, y0, d, nx, ny, h, g, b: bel, nah, dem: E.dem, E };
+    // v1.8.274: Stetige physikalische Rad-Kontaktflaeche f[] (kein binaerer Klippen-Sprung von h auf das fuer die Grafik
+    // abgesenkte g am Fahrbahnrand; z. B. Nordschleife -0,95 E -> vorher 18°-Kippen beim Ueberfahren der Randsteinkante).
+    const f = new Float32Array(N);
+    for (let k = 0; k < N; k++) {
+      if (best[k] > 1e8) { f[k] = g[k]; continue; }
+      const aq = Math.abs(qv[k]), kante = halb + (Math.sign(qv[k]) === seite ? bb[k] : 0);
+      if (aq <= kante + kw) { f[k] = h[k]; continue; }
+      const wOff = vfGelSmooth(kante + kw + 1.5, kante + kw + 12.5, aq);
+      const ziel = (bel[k] && bel[k] !== VF_BELAG_BAHN) ? (g[k] + G.auflage) : g[k];
+      f[k] = h[k] * (1 - wOff) + ziel * wOff;
+    }
+    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, dem: E.dem, E };
   }
   // Bilinear im feinen Raster (Feld A = G.h oder G.g); ausserhalb das grobe Gelaende.
   function vfGelWert(A, G, x, y) {
@@ -59656,22 +59721,30 @@
     const ix = Math.round((x - G.x0) / G.d), iy = Math.round((y - G.y0) / G.d);
     return ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny ? G.b[iy * G.nx + ix] : 0;
   }
-  // Hoehe, auf der ein Rad steht: Fahrbahn (h), Auslaufbelag (Rasen plus Auflage) oder Rasen (g).
+  // Hoehe, auf der ein Rad steht: stetige bilineare Rad-Kontaktflaeche G.f (auf Bahn/Randstein exakt h,
+  // jenseits der Kante weich ins Gelaende bzw. den Auslaufbelag uebergehend, ohne Sprungkante).
   function vfGelFlaeche(x, y) {
+    const G = VF.gel;
+    if (!G) return 0;
+    if (G.f) return vfGelWert(G.f, G, x, y);
     const b = vfGelBelag(x, y);
     return b === VF_BELAG_BAHN ? vfGelH(x, y) : (b ? vfGelG(x, y) + VF_GEL.auflage : vfGelG(x, y));
   }
-  // Lage eines Autos: Hoehe aus vier Radpunkten (vorn, hinten, links, rechts), Nicken p (+ = Nase hoch) und Rollen r
-  // (+ = rechte Seite hoeher). Zuletzt berechnete Lage gemerkt (der Spieler wird je Bild mehrmals gefragt).
+  // Lage eines Autos: Hoehe aus den vier echten Rad-Ecken (VL, VR, HL, HR), Nicken p (+ = Nase hoch) und Rollen r
+  // (+ = rechte Seite hoeher), mit physikalischer Begrenzung gegen unnatuerliche Kipp-Spitzen.
   const vfGelHzMerk = { x: NaN, y: NaN, h: NaN, gel: null, r: null };
   function vfGelHz(x, y, hGrad) {
     const M = vfGelHzMerk;
     if (M.x === x && M.y === y && M.h === hGrad && M.gel === VF.gel) return M.r;
-    const w = hGrad * Math.PI / 180, fx = Math.sin(w), fy = -Math.cos(w);
+    const w = hGrad * Math.PI / 180, fx = Math.sin(w), fy = -Math.cos(w), rx = -fy, ry = fx;
     const L2 = VF_AUTO.L * 0.36, B2 = VF_AUTO.B * 0.42;
-    const zF = vfGelFlaeche(x + fx * L2, y + fy * L2), zB = vfGelFlaeche(x - fx * L2, y - fy * L2);
-    const zR = vfGelFlaeche(x - fy * B2, y + fx * B2), zL = vfGelFlaeche(x + fy * B2, y - fx * B2);
-    const r = { z: (zF + zB + zR + zL) / 4, p: Math.atan2(zF - zB, 2 * L2), r: Math.atan2(zR - zL, 2 * B2) };
+    const zFL = vfGelFlaeche(x + fx * L2 - rx * B2, y + fy * L2 - ry * B2);
+    const zFR = vfGelFlaeche(x + fx * L2 + rx * B2, y + fy * L2 + ry * B2);
+    const zRL = vfGelFlaeche(x - fx * L2 - rx * B2, y - fy * L2 - ry * B2);
+    const zRR = vfGelFlaeche(x - fx * L2 + rx * B2, y - fy * L2 + ry * B2);
+    const p = Math.max(-0.32, Math.min(0.32, Math.atan2(((zFL + zFR) - (zRL + zRR)) * 0.5, 2 * L2)));
+    const rr = Math.max(-0.36, Math.min(0.36, Math.atan2(((zFR + zRR) - (zFL + zRL)) * 0.5, 2 * B2)));
+    const r = { z: (zFL + zFR + zRL + zRR) * 0.25, p, r: rr };
     M.x = x; M.y = y; M.h = hGrad; M.gel = VF.gel; M.r = r;
     return r;
   }
@@ -158110,6 +158183,77 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.aktiv = merkVf.aktiv; VF.P = merkVf.P; VF.dyn = merkVf.dyn; VF.kerbJetzt = merkVf.kerbJetzt;
       VF.abseits = merkVf.abseits; VF.lenkIst = merkVf.lenkIst; VF.lhV = merkVf.lhV; VF.hubschrauber = merkVf.hub;
       if (physEngine && physEngine.state) physEngine.state.speedKmh = merkSpd;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v1.8.274 BESTELLT: "Tc und absanzeigen viel kleiner machen", "Wenn das auto bergab faehrt, soll die kamera sich nach vorne/hinten mitneigen",
+  // "Wenn autos von der strecke fahren, sind sie manchmal schraeg. Baue korrekte physik ein ... Bei nordschleife am streckenrand ist das ganz schlimm"
+  stAdd('Virtuell v1.8.274: Kleine TC/ABS-Knoepfe, Kamera-Steigungsneigung (bergab/bergauf) & glatter Nordschleifen-Streckenrand', async () => {
+    const f = [], mass = [];
+    // 1. TC/ABS-Knoepfe kompakt (kein Rueckfall auf 14px-Standard-Button).
+    const probe = document.createElement('div');
+    probe.className = 'vf-schicht';
+    probe.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden';
+    probe.innerHTML = '<div class="vf-acc"><div class="vf-acc-kern"><div class="vf-acc-elek"><button type="button" class="vf-lc-btn vf-lc-tc">TC 5</button><button type="button" class="vf-lc-btn vf-lc-abs">ABS 5</button></div></div></div>';
+    document.body.appendChild(probe);
+    try {
+      const btn = probe.querySelector('.vf-lc-tc');
+      const cs = getComputedStyle(btn);
+      const fs = parseFloat(cs.fontSize) || 99, bh = btn.getBoundingClientRect().height;
+      if (!(fs <= 10.5 && bh <= 18)) f.push('TC/ABS-Knopf zu gross (' + fs.toFixed(1) + 'px / H=' + bh.toFixed(1) + 'px)');
+      mass.push('TC-Badge ' + fs.toFixed(1) + 'px/' + bh.toFixed(0) + 'px');
+    } finally { probe.remove(); }
+    // 2. Verfolgerkamera neigt sich bei Steigung/Gefaelle mit (bergab nach vorn/unten, bergauf nach oben).
+    const merk = { gel: VF.gel, frei: VF.frei, x: VF.x, y: VF.y, h: VF.h, kam: VF.kam, kamera: VF.kamera, kamPitch: VF.kamPitch, gelP: VF.gelP, gelR: VF.gelR, hoehe: VF.hoehe, pts: VF.pts, idx: VF.idx };
+    try {
+      const d = await vfFreiLaden('nordschleife');
+      VF.frei = d; VF.gel = vfGelaendeBauen(d.echt);
+      const P = vfSchliessstelle(d.pts), N = trackNormals(P);
+      // Punkt mit starkem Gefaelle (< -6 %) und Punkt mit starker Steigung (> +6 %) suchen.
+      let iAb = -1, iAuf = -1, pAb = 0, pAuf = 0;
+      for (let i = 0; i < P.length; i += 20) {
+        const H = vfGelHz(P[i].x, P[i].y, P[i].heading);
+        if (H.p < pAb) { pAb = H.p; iAb = i; }
+        if (H.p > pAuf) { pAuf = H.p; iAuf = i; }
+      }
+      if (iAb < 0 || iAuf < 0 || !(pAb < -0.05 && pAuf > 0.05)) f.push('Nordschleife ohne Steigung/Gefaelle (' + (pAb * 57.3).toFixed(1) + '/' + (pAuf * 57.3).toFixed(1) + ')');
+      else {
+        VF.kamera = 'verfolger'; VF.hoehe = null; VF.pts = P;
+        const messen = (idx, pVal) => {
+          VF.x = P[idx].x; VF.y = P[idx].y; VF.h = P[idx].heading; VF.idx = idx;
+          VF.kam = null; VF.kamPitch = pVal; VF.gelP = pVal; VF.gelR = 0;
+          const k = vfKamera(0);
+          return (k.ziel[1] - k.auge[1]) / Math.max(1, Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]));
+        };
+        const sNull = messen(iAb, 0), sAb = messen(iAb, pAb), sAuf = messen(iAuf, pAuf);
+        if (!(sAb < sNull - 0.04)) f.push('Kamera neigt bergab nicht nach unten (' + sAb.toFixed(3) + ' vs ' + sNull.toFixed(3) + ')');
+        if (!(sAuf > sNull + 0.04)) f.push('Kamera neigt bergauf nicht nach oben (' + sAuf.toFixed(3) + ' vs ' + sNull.toFixed(3) + ')');
+        mass.push('Kamera-Neigung ab ' + (sAb * 57.3).toFixed(1) + '° / eben ' + (sNull * 57.3).toFixed(1) + '° / auf ' + (sAuf * 57.3).toFixed(1) + '°');
+      }
+      // 3. Nordschleifen-Streckenrand: Querfahrt ueber Randstein und Bankett (0..18 E neben Mitte) an 16 Punkten ohne Klippen-Kippen.
+      let maxSprung = 0, maxRandRoll = 0;
+      const schritt = Math.max(1, Math.floor(P.length / 16));
+      for (let i = 0; i < P.length; i += schritt) {
+        const pt = P[i], nm = N[i];
+        for (const sg of [-1, 1]) {
+          let rVor = null;
+          for (let q = 6; q <= 18; q += 0.5) {
+            const H = vfGelHz(pt.x + nm.x * q * sg, pt.y + nm.y * q * sg, pt.heading);
+            if (rVor !== null) maxSprung = Math.max(maxSprung, Math.abs(H.r - rVor) * 180 / Math.PI);
+            if (q >= 9 && q <= 15) maxRandRoll = Math.max(maxRandRoll, Math.abs(H.r) * 180 / Math.PI);
+            rVor = H.r;
+          }
+        }
+      }
+      if (!(maxSprung < 3.5)) f.push('Nordschleife Rand-Kippsprung zu gross (' + maxSprung.toFixed(1) + '° je 0,5 E)');
+      if (!(maxRandRoll < 12)) f.push('Nordschleife Rand-Rollen zu schraeg (' + maxRandRoll.toFixed(1) + '°)');
+      mass.push('NS-Rand maxSprung ' + maxSprung.toFixed(2) + '°, maxRoll ' + maxRandRoll.toFixed(1) + '°');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.gel = merk.gel; VF.frei = merk.frei; VF.x = merk.x; VF.y = merk.y; VF.h = merk.h;
+      VF.kam = merk.kam; VF.kamera = merk.kamera; VF.kamPitch = merk.kamPitch; VF.gelP = merk.gelP; VF.gelR = merk.gelR;
+      VF.hoehe = merk.hoehe; VF.pts = merk.pts; VF.idx = merk.idx;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

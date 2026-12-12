@@ -3597,11 +3597,15 @@
   // (VF.hoehe) dazu die Hoehe und die Neigung der Rampe.
   function vfLage(x, y, h) {
     const th = Math.PI - h * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
-    const H = VF.hoehe ? (x === VF.x && y === VF.y ? vfHzSpieler() : vfHz(x, y, h)) : VF_HZ_NULL;
+    const istSp = x === VF.x && y === VF.y;
+    const H = VF.hoehe ? (istSp ? vfHzSpieler() : vfHz(x, y, h)) : VF_HZ_NULL;
+    // v1.8.274: Fahrwerk glaettet schnelle Neigungsaenderungen am Rand/neben der Bahn (kein abruptes Kippen).
+    const pEff = (istSp && VF.gel && VF.gelP !== undefined) ? VF.gelP : H.p;
+    const rEff = (istSp && VF.gel && VF.gelR !== undefined) ? VF.gelR : H.r;
     const m = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, H.z, y, 1];
-    const mp = H.p ? vfMal(m, vfRx(-H.p)) : m;
+    const mp = pEff ? vfMal(m, vfRx(-pEff)) : m;
     // v1.8.70: Querneigung (H.r > 0 = rechte Seite hoeher). Lokal +x ist links, vfRz(+a) hebt die linke Seite.
-    return H.r ? vfMal(mp, vfRz(-H.r)) : mp;
+    return rEff ? vfMal(mp, vfRz(-rEff)) : mp;
   }
   const VF_EINS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const VF_OBEN = [0, 1, 0], VF_WEISS = [1, 1, 1], VF_GLAS_TINT = [0.14, 0.18, 0.23];   // v1.8.197: dunkel-schieferblaues Polycarbonat wie Fotos 18056/22588
@@ -3826,7 +3830,8 @@
       fz = Math.max(0.08 * fz0W[i], fz);
       const sens = Math.max(0.45, 1 - P.lastEmpf * (fz / fz0W[i] - 1));
       const tF = nutzeTemp4 ? vfLcTempGriff(w.temp !== undefined ? w.temp : 82) : 1.0;
-      const D = (vorn ? gripV : gripH) * tF * fz * sens;
+      const radMu = (z.radMu && z.radMu[i] > 0) ? z.radMu[i] : 1.0;
+      const D = (vorn ? gripV : gripH) * radMu * tF * fz * sens;
       w.fz = fz; w.d = D; w.dx = D * (vorn ? muXV : muXH);
       const vxw = vx - z.r * w.y, vyw = z.vy + z.r * w.x;
       const vb = Math.hypot(vxw, vyw);
@@ -7488,6 +7493,19 @@
         VF.dyn.tempStart = (physEngine && physEngine.config && physEngine.config.tyreBlankets) ? 80 : 66;
         VF.dyn.nass = typeof weather !== 'undefined' && weather === 'rain';
         VF.dyn.kompG = VF.kompG || 1;
+        // v1.8.274: 4-Rad-Belaggriff auf echten Strecken (2 Raeder auf Rasen -> realistischer asymmetrischer Zug).
+        if (VF.gel && vfAbseitsBremseAn() && typeof vfGelBelag === 'function') {
+          const hw = VF.h * Math.PI / 180, fwx = Math.sin(hw), fwy = -Math.cos(hw), rwx = -fwy, rwy = fwx;
+          const L2 = VF_AUTO.L * 0.36, B2 = VF_AUTO.B * 0.42;
+          const bMu = (bx, by) => { const b = vfGelBelag(bx, by); return (b === VF_BELAG_BAHN || b === 2 || b === 3) ? 1 : (VF_BELAG_GRIFF[b] || 0.55); };
+          const rm = VF.dyn.radMu || (VF.dyn.radMu = [1, 1, 1, 1]);
+          rm[0] = bMu(VF.x + fwx * L2 - rwx * B2, VF.y + fwy * L2 - rwy * B2);
+          rm[1] = bMu(VF.x + fwx * L2 + rwx * B2, VF.y + fwy * L2 + rwy * B2);
+          rm[2] = bMu(VF.x - fwx * L2 - rwx * B2, VF.y - fwy * L2 - rwy * B2);
+          rm[3] = bMu(VF.x - fwx * L2 + rwx * B2, VF.y - fwy * L2 + rwy * B2);
+          mu = (physEngine.config.gripScale || 1);
+          if (VF.echtKerbTiefe > 0) mu *= 1 - 0.07 * VF.echtKerbTiefe;
+        } else { VF.dyn.radMu = null; }
         if (physEngine && physEngine.config && physEngine.config.brakeBias > 0.45 && physEngine.config.brakeBias < 0.78) {
           // Sanft um die GT3-Basis (57 %) herum: Regler 62 % -> 57 %, 56 % -> 54 %, 68 % -> 60 %.
           VF.dyn.bremsVorn = Math.max(0.51, Math.min(0.65, 0.57 + (physEngine.config.brakeBias - 0.62) * 0.5));
@@ -7525,8 +7543,11 @@
     VF.raddreh = ((VF.raddreh || 0) + wegE / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
     if (VF.modell) {
       if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
-      // Zufallsstoesse neben der Bahn: je Teilschritt einer; mit sqrt(Bild/Teilschritt) so stark wie vorher einer je Bild.
-      let stoss = VF.abseits && Math.abs(kmh) > 0.05 ? (Math.random() - 0.5) * VF.modell.d.masse * 9 * Math.sqrt(Math.max(1, (VF.dtBild || sdt) / sdt)) : 0;
+      // Zufallsstoesse neben der Bahn: Asphalt-/Beton-Auslaufzone bleibt ruhig, Rasen rattert leicht, Kies staerker.
+      const abBel = (VF.abseits && VF.gel && typeof vfGelBelag === 'function') ? vfGelBelag(VF.x, VF.y) : 0;
+      const abWeich = VF.abseits && abBel !== 2 && abBel !== 3 && abBel !== VF_BELAG_BAHN;
+      const stossAmp = abBel === 1 ? 11.5 : 6.5;
+      let stoss = abWeich && Math.abs(kmh) > 0.05 ? (Math.random() - 0.5) * VF.modell.d.masse * stossAmp * Math.sqrt(Math.max(1, (VF.dtBild || sdt) / sdt)) : 0;
       if (VF.echtKerbTiefe > 0 && Math.abs(kmh) > 0.05) {
         // v1.8.214: Saegezahn-Vibration auf echten FIA-Betonkerbs (Takt ~0,55 m Rippenabstand, spuerbar im Cockpit & Verfolger).
         const vEk = Math.abs(kmh) / 3.6 * 100 * TRACK_UNITS_PER_CM;
@@ -8959,13 +8980,23 @@
         vfDriftExtern(Math.exp(-2.5 * dt), 0, 0);
       }
     }
+    // v1.8.274: Fahrwerks-Glaettung fuer Gelaendeneigung (verhindert abruptes Kippen am Streckenrand).
+    if (VF.gel && dt > 1e-4) {
+      const aL = 1 - Math.exp(-dt / 0.055);
+      VF.gelP = VF.gelP === undefined ? (Hb.p || 0) : VF.gelP + ((Hb.p || 0) - VF.gelP) * aL;
+      VF.gelR = VF.gelR === undefined ? (Hb.r || 0) : VF.gelR + ((Hb.r || 0) - VF.gelR) * aL;
+    } else { VF.gelP = undefined; VF.gelR = undefined; }
+    const pPhys = (VF.gel && VF.gelP !== undefined) ? VF.gelP : (Hb.p || 0);
+    const rPhys = (VF.gel && VF.gelR !== undefined) ? VF.gelR : (Hb.r || 0);
     const hangSkala = (VF.frei && VF.frei.massstab > 0 && hand !== 'schnell') ? TACHO_SCALE : REAL_SCALE;
-    if (Hb.p) st.speedKmh -= 9.81 * Math.sin(Hb.p) * 3.6 * dt / hangSkala;
-    if (Hb.p && VF.dp) VF.dp.vx = Math.max(0, VF.dp.vx - 9.81 * Math.sin(Hb.p) * dt);
-    // v1.8.70: Querneigung (Hb.r > 0 = rechte Autoseite hoeher): die Hangabtriebskraft schiebt quer zur tieferen Seite
-    // (vy rechts +), die Reifen halten dagegen. Gleich fuer das Einspur- und das Driftmodell.
-    if (Hb.r && VF.gel) {
-      const dvy = -9.81 * Math.sin(Hb.r) * dt;
+    if (pPhys) st.speedKmh -= 9.81 * Math.sin(pPhys) * 3.6 * dt / hangSkala;
+    if (pPhys && VF.dp) VF.dp.vx = Math.max(0, VF.dp.vx - 9.81 * Math.sin(pPhys) * dt);
+    // v1.8.70 / v1.8.274: Querneigung (rPhys > 0 = rechte Seite hoeher): Hangabtrieb schiebt zur tieferen Seite;
+    // auf weichem Boden neben der Bahn (Rasen/Kies) gedaempft, damit Autos am Rand nicht wie auf Eis wegrutschen.
+    if (rPhys && VF.gel) {
+      const belR = VF.abseits ? vfGelBelag(VF.x, VF.y) : VF_BELAG_BAHN;
+      const weichR = VF.abseits && belR !== 2 && belR !== 3 && belR !== VF_BELAG_BAHN;
+      const dvy = -9.81 * Math.sin(rPhys) * (weichR ? 0.55 : 1) * dt;
       if (VF.dp) vfDriftExtern(1, dvy, 0); else if (VF.dyn) VF.dyn.vy += dvy;
     }
     // v1.8.273 (ACC): Vertikale Kuppen-Entlastung & Senken-/Steilkurven-Kompression (z. B. Nordschleife Fuchsröhre/Karussell).
@@ -9019,6 +9050,12 @@
       const abBremse = vfAbseitsBremseAn();
       if (bel === 1) { if (abBremse) st.speedKmh *= Math.exp(-VF_KIES_BREMSE * dt); }
       else if (!hart && abBremse) st.speedKmh *= Math.exp(-VF_ABSEITS_BREMSE * dt);
+      // v1.8.274: Weicher Boden (Rasen/Kies) bremst seitliches Wegschmieren sanft ab (realistischeres Ausrollen im Gruenen).
+      if (!hart && VF.dyn && !VF.dp && dt > 0) {
+        const dSoft = Math.exp(-(bel === 1 ? 2.4 : 1.3) * dt);
+        VF.dyn.vy *= dSoft;
+        VF.dyn.r *= Math.exp(-(bel === 1 ? 1.8 : 0.9) * dt);
+      }
       if (hart) VF.abseitsSeit = rennZeitJetzt();
       else if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
     }
@@ -10509,22 +10546,36 @@
     // Bruecke (aus PR 4 von gnen54): die Kamera faehrt mit hoch; im Auto (Haube, Fahrer) neigt sich der Blick mit
     // der Rampe.
     const H = vfHzSpieler();
+    // v1.8.274: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung (Verfolger, Nah, Naeher & Haube).
+    const pZiel = (VF.gel && VF.gelP !== undefined) ? VF.gelP : (H.p || 0);
+    if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
+    else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
+    const pK = VF.kamPitch || 0, tanP = Math.tan(pK);
     if (VF.gel) {
-      // v1.8.70 (echte Strecke): Fahrer am Rand und TV stehen auf dem Gelaende (vfFahrerKamera rechnet selbst); die
-      // Verfolger bleiben ueber dem Boden; im Auto neigt sich der Blick mit Steigung und Querneigung.
+      // v1.8.70 / v1.8.274 (echte Strecke): Fahrer am Rand und TV stehen auf dem Gelaende; Verfolger neigen sich
+      // bergauf/bergab weich mit (Auto bleibt mittig im Bild), Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
-      const innenE = id === 'haube', weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
-      const auge = [k.auge[0], k.auge[1] + H.z, k.auge[2]];
-      if (!innenE) auge[1] = Math.max(auge[1], vfGelG(auge[0], auge[2]) + 1.2);
-      const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + (innenE ? Math.tan(H.p) * weitE : 0), k.ziel[2]] });
+      const innenE = id === 'haube', obenE = id === 'oben';
+      const weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
+      const dVorA = (k.auge[0] - VF.x) * fx + (k.auge[2] - VF.y) * fz;
+      const dVorZ = (k.ziel[0] - VF.x) * fx + (k.ziel[2] - VF.y) * fz;
+      const neigA = innenE ? Math.sin(H.p || 0) * dVorA : (obenE ? 0 : tanP * dVorA * 0.85);
+      const neigZ = innenE ? Math.tan(H.p || 0) * weitE : (obenE ? 0 : tanP * dVorZ * 0.85);
+      const auge = [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]];
+      if (!innenE) auge[1] = Math.max(auge[1], vfGelFlaeche(auge[0], auge[2]) + 1.35);
+      const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
       if (innenE && H.r) { const w = VF.h * Math.PI / 180; E.oben = [Math.cos(w) * Math.sin(H.r) * -1, Math.cos(H.r), Math.sin(w) * Math.sin(H.r) * -1]; }
       return E;
     }
-    if (!H.z && !H.p) return k;
-    const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom';
+    if (!H.z && !H.p && Math.abs(pK) < 1e-4) return k;
+    const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom', oben = id === 'oben';
     const weit = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
-    return Object.assign({}, k, { auge: [k.auge[0], k.auge[1] + H.z, k.auge[2]],
-      ziel: [k.ziel[0], k.ziel[1] + H.z + (innen ? Math.tan(H.p) * weit : 0), k.ziel[2]] });
+    const dVorA = (k.auge[0] - VF.x) * fx + (k.auge[2] - VF.y) * fz;
+    const dVorZ = (k.ziel[0] - VF.x) * fx + (k.ziel[2] - VF.y) * fz;
+    const neigA = innen ? Math.sin(H.p || 0) * dVorA : (oben ? 0 : tanP * dVorA * 0.85);
+    const neigZ = innen ? Math.tan(H.p || 0) * weit : (oben ? 0 : tanP * dVorZ * 0.85);
+    return Object.assign({}, k, { auge: [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]],
+      ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
   }
   function vfKameraBasis(id, fx, fz, dt, art, D) {
     if (id === 'fahrer' && VF.fahrer) { VF.kam = null; return vfFahrerKamera(VF.fahrer, VF.x, VF.y, dt); }
@@ -13218,7 +13269,7 @@
     VF.mpGitter = null;   // v1.8.155
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
-    VF.gel = null;   // v1.8.70
+    VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
     VF.echtKerb = null;   // v1.8.261
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();

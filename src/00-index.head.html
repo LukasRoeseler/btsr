@@ -4194,11 +4194,12 @@
   .vf-gang { min-width: 1.35em; text-align: center; font-size: 2.6em; font-weight: 700; line-height: 1; padding: .02em .12em 0;
     border-bottom: 2px solid var(--vf-linie); background: rgba(255,255,255,.05); }
   .vf-acc.vf-schalt .vf-gang { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
-  .vf-acc-elek { display: flex; justify-content: center; gap: .35em; margin-top: .08em; }
+  .vf-acc-elek { display: flex; justify-content: center; gap: .25em; margin-top: 0; }
   .vf-acc-elek[hidden] { display: none !important; }
-  .vf-lc-btn { pointer-events: auto; cursor: pointer; font: 700 .66em/1.15 inherit; letter-spacing: .04em; padding: .16em .45em;
-    border-radius: 3px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #cfd6e2; }
-  .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); color: #fff; }
+  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .52em; line-height: 1.05;
+    letter-spacing: .04em; padding: 1px 4px; min-height: 0; min-width: 0; border-radius: 2px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #cfd6e2; }
+  .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
   .vf-lc-abs.vf-lc-an { background: #38bdf8; border-color: #7dd3fc; color: #081320; }
   .vf-acc-reifen, .vf-acc-tank { padding: .4em .55em; display: grid; align-content: start; gap: .3em; justify-items: center; }
@@ -6355,7 +6356,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.273</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.274</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7717,6 +7718,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelles Fahren (Kamera, Streckenrand-Physik &amp; ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, N&#228;her) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsr&#246;hre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Au&#223;erdem wurde die unnat&#252;rliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfl&#228;che ersetzt: Autos kippen beim &#220;berfahren von Randstein und Bankett nicht mehr pl&#246;tzlich schr&#228;g weg, die Neigung wird fahrwerksseitig gegl&#228;ttet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies d&#228;mpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.</li>
         <li>Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-&#220;berarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Kr&#252;mmung, glatter Reibellipse und vier unabh&#228;ngigen Reifentemperaturen (74-92 &#176;C Fenster live im HUD), Nick-Aero-Balance f&#252;r echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Z&#252;ndunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten H&#246;henstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale f&#252;r Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.</li>
         <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Rasen-Durchstiche auf steilen Streckenabschnitten vollst&#228;ndig behoben (feines 8x8-Gel&#228;nderaster direkt unter der Fahrbahn, st&#228;rkere Untergrund-Absenkung, Ausblenden verdeckter Unterbahn-Dreiecke und strengere Grasb&#252;schel-Freihaltung -&gt; 0 Durchstiche &#252;ber alle 20,7 km) sowie massiv verdichteter Eifelwald beidseitig direkt hinter den Leitplanken (ca. 4.900 voll belaubte Fichten und Laubb&#228;ume links und rechts mit 12x12-Frustum- und Entfernungs-Culling bei konstant 60 FPS in Ultra).</li>
         <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Beidseitig dichter Eifelwald links und rechts entlang der gesamten 20,7-km-Runde (&#252;ber 2.500 B&#228;ume mit Entfernungs-Culling f&#252;r fl&#252;ssige 60 FPS), authentischer verwitterter Eifelasphalt mit dunklen Doppel-Reifenspuren, gl&#228;nzenden Teernaht-Flicken und wechselnden Sanierungsabschnitten sowie echte zweigeteilte Steilkurven im Caracciola-Karussell (18&#176;) und Kleinen Karussell (13&#176;) mit flacherem Au&#223;en-Asphalt und abgesenkter, segmentierter Betonplatten-Innenschale inklusive Querfugen und Ultra-Normalenkarte.</li>

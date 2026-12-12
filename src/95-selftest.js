@@ -44535,3 +44535,74 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v1.8.274 BESTELLT: "Tc und absanzeigen viel kleiner machen", "Wenn das auto bergab faehrt, soll die kamera sich nach vorne/hinten mitneigen",
+  // "Wenn autos von der strecke fahren, sind sie manchmal schraeg. Baue korrekte physik ein ... Bei nordschleife am streckenrand ist das ganz schlimm"
+  stAdd('Virtuell v1.8.274: Kleine TC/ABS-Knoepfe, Kamera-Steigungsneigung (bergab/bergauf) & glatter Nordschleifen-Streckenrand', async () => {
+    const f = [], mass = [];
+    // 1. TC/ABS-Knoepfe kompakt (kein Rueckfall auf 14px-Standard-Button).
+    const probe = document.createElement('div');
+    probe.className = 'vf-schicht';
+    probe.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden';
+    probe.innerHTML = '<div class="vf-acc"><div class="vf-acc-kern"><div class="vf-acc-elek"><button type="button" class="vf-lc-btn vf-lc-tc">TC 5</button><button type="button" class="vf-lc-btn vf-lc-abs">ABS 5</button></div></div></div>';
+    document.body.appendChild(probe);
+    try {
+      const btn = probe.querySelector('.vf-lc-tc');
+      const cs = getComputedStyle(btn);
+      const fs = parseFloat(cs.fontSize) || 99, bh = btn.getBoundingClientRect().height;
+      if (!(fs <= 10.5 && bh <= 18)) f.push('TC/ABS-Knopf zu gross (' + fs.toFixed(1) + 'px / H=' + bh.toFixed(1) + 'px)');
+      mass.push('TC-Badge ' + fs.toFixed(1) + 'px/' + bh.toFixed(0) + 'px');
+    } finally { probe.remove(); }
+    // 2. Verfolgerkamera neigt sich bei Steigung/Gefaelle mit (bergab nach vorn/unten, bergauf nach oben).
+    const merk = { gel: VF.gel, frei: VF.frei, x: VF.x, y: VF.y, h: VF.h, kam: VF.kam, kamera: VF.kamera, kamPitch: VF.kamPitch, gelP: VF.gelP, gelR: VF.gelR, hoehe: VF.hoehe, pts: VF.pts, idx: VF.idx };
+    try {
+      const d = await vfFreiLaden('nordschleife');
+      VF.frei = d; VF.gel = vfGelaendeBauen(d.echt);
+      const P = vfSchliessstelle(d.pts), N = trackNormals(P);
+      // Punkt mit starkem Gefaelle (< -6 %) und Punkt mit starker Steigung (> +6 %) suchen.
+      let iAb = -1, iAuf = -1, pAb = 0, pAuf = 0;
+      for (let i = 0; i < P.length; i += 20) {
+        const H = vfGelHz(P[i].x, P[i].y, P[i].heading);
+        if (H.p < pAb) { pAb = H.p; iAb = i; }
+        if (H.p > pAuf) { pAuf = H.p; iAuf = i; }
+      }
+      if (iAb < 0 || iAuf < 0 || !(pAb < -0.05 && pAuf > 0.05)) f.push('Nordschleife ohne Steigung/Gefaelle (' + (pAb * 57.3).toFixed(1) + '/' + (pAuf * 57.3).toFixed(1) + ')');
+      else {
+        VF.kamera = 'verfolger'; VF.hoehe = null; VF.pts = P;
+        const messen = (idx, pVal) => {
+          VF.x = P[idx].x; VF.y = P[idx].y; VF.h = P[idx].heading; VF.idx = idx;
+          VF.kam = null; VF.kamPitch = pVal; VF.gelP = pVal; VF.gelR = 0;
+          const k = vfKamera(0);
+          return (k.ziel[1] - k.auge[1]) / Math.max(1, Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]));
+        };
+        const sNull = messen(iAb, 0), sAb = messen(iAb, pAb), sAuf = messen(iAuf, pAuf);
+        if (!(sAb < sNull - 0.04)) f.push('Kamera neigt bergab nicht nach unten (' + sAb.toFixed(3) + ' vs ' + sNull.toFixed(3) + ')');
+        if (!(sAuf > sNull + 0.04)) f.push('Kamera neigt bergauf nicht nach oben (' + sAuf.toFixed(3) + ' vs ' + sNull.toFixed(3) + ')');
+        mass.push('Kamera-Neigung ab ' + (sAb * 57.3).toFixed(1) + '° / eben ' + (sNull * 57.3).toFixed(1) + '° / auf ' + (sAuf * 57.3).toFixed(1) + '°');
+      }
+      // 3. Nordschleifen-Streckenrand: Querfahrt ueber Randstein und Bankett (0..18 E neben Mitte) an 16 Punkten ohne Klippen-Kippen.
+      let maxSprung = 0, maxRandRoll = 0;
+      const schritt = Math.max(1, Math.floor(P.length / 16));
+      for (let i = 0; i < P.length; i += schritt) {
+        const pt = P[i], nm = N[i];
+        for (const sg of [-1, 1]) {
+          let rVor = null;
+          for (let q = 6; q <= 18; q += 0.5) {
+            const H = vfGelHz(pt.x + nm.x * q * sg, pt.y + nm.y * q * sg, pt.heading);
+            if (rVor !== null) maxSprung = Math.max(maxSprung, Math.abs(H.r - rVor) * 180 / Math.PI);
+            if (q >= 9 && q <= 15) maxRandRoll = Math.max(maxRandRoll, Math.abs(H.r) * 180 / Math.PI);
+            rVor = H.r;
+          }
+        }
+      }
+      if (!(maxSprung < 3.5)) f.push('Nordschleife Rand-Kippsprung zu gross (' + maxSprung.toFixed(1) + '° je 0,5 E)');
+      if (!(maxRandRoll < 12)) f.push('Nordschleife Rand-Rollen zu schraeg (' + maxRandRoll.toFixed(1) + '°)');
+      mass.push('NS-Rand maxSprung ' + maxSprung.toFixed(2) + '°, maxRoll ' + maxRandRoll.toFixed(1) + '°');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      VF.gel = merk.gel; VF.frei = merk.frei; VF.x = merk.x; VF.y = merk.y; VF.h = merk.h;
+      VF.kam = merk.kam; VF.kamera = merk.kamera; VF.kamPitch = merk.kamPitch; VF.gelP = merk.gelP; VF.gelR = merk.gelR;
+      VF.hoehe = merk.hoehe; VF.pts = merk.pts; VF.idx = merk.idx;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
