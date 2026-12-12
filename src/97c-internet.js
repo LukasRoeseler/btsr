@@ -166,6 +166,54 @@
   // Der Stand eines Spielers zaehlt nur fuer das laufende Rennen (Feld r = Rennnummer).
   function imStandVon(p, nr) { return p && p.s && String(p.s.r) === String(nr) ? p.s : null; }
   function imIstTraining(modus) { return modus === 'practice' || modus === 'qualifying'; }
+  function imAutoKurzName(idOderName, istVirt) {
+    const raw = String(idOderName || '').trim();
+    if (!raw) return '';
+    if (istVirt && typeof vfAutoName === 'function') {
+      const n = vfAutoName(raw);
+      if (n && n !== raw) return n;
+    }
+    return raw;
+  }
+  function imAktuellesAutoId() {
+    try {
+      const virt = (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+      if (virt && typeof vfAutoWahl === 'function') {
+        if (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber) {
+          return VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG
+            : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl());
+        }
+        return vfAutoWahl();
+      }
+      if (typeof playerCar !== 'undefined' && playerCar) {
+        return typeof garageLabel === 'function' ? String(garageLabel(playerCar) || '').slice(0, 32)
+          : String(carModellWert(playerCar.modellId) || '').slice(0, 32);
+      }
+    } catch (e) { /* egal */ }
+    return '';
+  }
+  function imStandAutoAktualisieren(besteMs) {
+    if (!im.rennen) return imAktuellesAutoId();
+    const aktuell = imAktuellesAutoId();
+    if (Number.isFinite(besteMs) && besteMs > 0) {
+      if (!im.rennen.besteMs || besteMs < im.rennen.besteMs) {
+        im.rennen.besteMs = besteMs;
+        im.rennen.besteAuto = aktuell;
+      }
+      return im.rennen.besteAuto || aktuell;
+    }
+    return im.rennen.besteAuto || aktuell;
+  }
+  // Prueft, ob sich die gefahrenen Fahrzeuge in einer Rangliste unterscheiden (mind. 2 verschiedene Autos).
+  function imAutosUnterscheiden(zeilen) {
+    const gesehen = new Set();
+    for (const z of (zeilen || [])) {
+      const a = String((z && z.auto) || '').trim();
+      if (a) gesehen.add(a);
+      if (gesehen.size >= 2) return true;
+    }
+    return false;
+  }
   // Rangliste aus Sicht dieses Geraets: Spieler auf derselben Strecke (Schluessel sk) werden gewertet, die anderen stehen
   // darunter mit "andere Strecke" (Zeiten nicht vergleichbar). Rennen: Runden, dann Gesamtzeit; Training/Qualifying:
   // beste Runde. Abstand zum Ersten in s, bei weniger Runden in Runden.
@@ -173,7 +221,10 @@
     const zeilen = (spieler || []).map((p, i) => {
       const s = imStandVon(p, nr) || {};
       const info = p.info || {};
-      return { pid: p.pid, name: p.name || '?', m: info.m === 'v' ? 'v' : 'r', ich: p.pid === meinPid,
+      const istV = info.m === 'v';
+      const autoRoh = s.a || info.a || '';
+      return { pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
+               auto: imAutoKurzName(autoRoh, istV),
                anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
                l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
                aktiv: imAktiv(p), ord: i, rang: null, abstand: '' };
@@ -1192,33 +1243,91 @@
     imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
     try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
   }
-  // v1.8.162 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
-  // auch im Raum angezeigt werden." Kompakte Fahrzeugeinstellungen des Hosts fuer plan.x.fz (~60 Zeichen).
+  // v1.8.267 BESTELLT: Optionen vor dem Raumerstellen, was der Host erzwingt (Strecke ist immer identisch).
+  // Die Felder vor dem Erstellen (#im-zw-*) und im Raum (#im-force-preset, #im-in-zw-*) bleiben immer synchron.
+  const IM_ZWANG_PAARE = [
+    ['im-zw-fg', 'im-force-preset', 'fg', true],
+    ['im-zw-spr', 'im-in-zw-spr', 'spr', false],
+    ['im-zw-rei', 'im-in-zw-rei', 'rei', false],
+    ['im-zw-umg', 'im-in-zw-umg', 'umg', true],
+    ['im-zw-auto', 'im-in-zw-auto', 'auto', false]
+  ];
+  function imZwangLesen() {
+    const o = { fg: true, spr: false, rei: false, umg: true, auto: false };
+    IM_ZWANG_PAARE.forEach(([vorId, inId, key, def]) => {
+      const el = (im.an && $(inId)) || $(vorId) || $(inId);
+      o[key] = el ? !!el.checked : def;
+    });
+    return o;
+  }
+  function imZwangSyncVon(quellId) {
+    for (const [vorId, inId] of IM_ZWANG_PAARE) {
+      if (quellId === vorId && $(vorId) && $(inId)) $(inId).checked = $(vorId).checked;
+      else if (quellId === inId && $(vorId) && $(inId)) $(vorId).checked = $(inId).checked;
+    }
+  }
+  // v1.8.162/v1.8.267 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
+  // auch im Raum angezeigt werden." Kompakte Fahrzeugeinstellungen + Zwang-Optionen des Hosts fuer plan.x.fz.
   function imFahrzeugInfos() {
     const virt = imVirtuell();
-    let fg = '', sch = false, spr = false, rei = false;
+    let fg = '', auto = '', sprS = '', reiS = '', sch = false, spr = false, rei = false;
     try {
       if (virt) {
         fg = typeof vfHandling === 'function' ? vfHandling() : 'gt3';
-        spr = typeof vfSpritFaktor === 'function' ? vfSpritFaktor() > 0 : false;
-        rei = typeof vfReifenFaktor === 'function' ? vfReifenFaktor() > 0 : false;
+        auto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+        sprS = typeof vfSpritStufe === 'function' ? vfSpritStufe().id : 'eins';
+        reiS = typeof vfReifenStufe === 'function' ? vfReifenStufe().id : 'eins';
+        spr = sprS !== 'aus';
+        rei = reiS !== 'aus';
       } else {
         fg = (typeof window.__presetActive === 'function' && window.__presetActive()) || 'eigen';
+        auto = (typeof playerCar !== 'undefined' && playerCar && typeof carModellWert === 'function')
+          ? String(carModellWert(playerCar.modellId) || '').slice(0, 24) : '';
         sch = !!($('setting-crash-damage') && $('setting-crash-damage').checked && $('setting-crash-schaden') && $('setting-crash-schaden').checked);
         spr = !!($('setting-fuel-drain') && Number($('setting-fuel-drain').value) > 0);
         rei = !!($('setting-tyres') && Number($('setting-tyres').value) > 0);
       }
     } catch (e) { /* Standardwerte */ }
-    const zwEl = $('im-force-preset');
-    const zw = zwEl ? !!zwEl.checked : !!($('mp-force-preset') && $('mp-force-preset').checked);
-    return { m: virt ? 'v' : 'r', fg, zw: zw ? 1 : 0, sch: sch ? 1 : 0, spr: spr ? 1 : 0, rei: rei ? 1 : 0 };
+    const z = imZwangLesen();
+    // Wird Spritverbrauch oder Reifenverschleiss ausdruecklich erzwungen, mindestens 1x ('eins') aktivieren.
+    const sprZwangStufe = virt ? (z.spr ? (sprS && sprS !== 'aus' ? sprS : 'eins') : sprS) : '';
+    const reiZwangStufe = virt ? (z.rei ? (reiS && reiS !== 'aus' ? reiS : 'eins') : reiS) : '';
+    return {
+      m: virt ? 'v' : 'r',
+      fg,
+      auto: String(auto || '').slice(0, 24),
+      sprS: sprZwangStufe,
+      reiS: reiZwangStufe,
+      zw: z.fg ? 1 : 0,
+      zwFg: z.fg ? 1 : 0,
+      zwSpr: z.spr ? 1 : 0,
+      zwRei: z.rei ? 1 : 0,
+      zwUmg: z.umg ? 1 : 0,
+      zwAuto: z.auto ? 1 : 0,
+      sch: sch ? 1 : 0,
+      spr: (spr || z.spr) ? 1 : 0,
+      rei: (rei || z.rei) ? 1 : 0
+    };
+  }
+  // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
+  function imPlanZwang(plan) {
+    const p = imPlanDaten(plan);
+    const fz = p && p.fz && typeof p.fz === 'object' ? p.fz : null;
+    if (!fz || fz.m !== 'v') return null;
+    const o = {};
+    const zwFg = fz.zwFg !== undefined ? !!fz.zwFg : !!fz.zw;
+    if (zwFg && fz.fg) o.fg = fz.fg;
+    if (fz.zwSpr) o.spr = (fz.sprS && fz.sprS !== 'aus') ? fz.sprS : 'eins';
+    if (fz.zwRei) o.rei = (fz.reiS && fz.reiS !== 'aus') ? fz.reiS : 'eins';
+    if (fz.zwAuto && fz.auto) o.auto = fz.auto;
+    return Object.keys(o).length ? o : null;
   }
   // Kompakter Fingerabdruck der Host-Einstellungen, damit Aenderungen im Menue den Raumueberblick live aktualisieren.
   function imPlanFingerabdruck() {
     try {
       const fz = imFahrzeugInfos();
       const st = imMenueStrecke();
-      const umg = typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : null;
+      const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : null;
       return JSON.stringify([
         st && st.m, st && st.f, st && st.g, st && st.c ? st.c.slice(0, 80) : '',
         typeof raceMode !== 'undefined' ? raceMode : '', typeof raceLimit !== 'undefined' ? raceLimit : 0,
@@ -1226,7 +1335,7 @@
         typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
         typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
         typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
-        fz.fg, fz.zw, fz.sch, fz.spr, fz.rei, umg
+        fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
       ]);
     } catch (e) { return ''; }
   }
@@ -1263,7 +1372,7 @@
     } catch (e) { st = null; }
     if (st && !st.f && !st.c) st = null;
     const mRoh = extraMeister || p.meister || null;
-    const umg = typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
+    const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
     const x = { st: st || undefined, ord: imReihenfolge(), fz, umg, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
@@ -1406,10 +1515,11 @@
     try { e = mpEigenerStand(); } catch (x) { e = null; }
     imPosProbe();   // v1.8.155: die neueste Probe frisch mitschicken (nicht bis zu 333 ms alt)
     const p = im.posPuffer.splice(0, im.posPuffer.length).slice(-4);
+    const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
-             l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: e && e.beste ? Math.round(e.beste * 1000) : null,
+             l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
-             pt: im.rennen.pt || 'v', p };
+             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p };
   }
   async function imTakt() {
     im.timer = null;
@@ -1750,11 +1860,22 @@
       if (!imVirtuell() && typeof meisterMpUebernehmen === 'function') meisterMpUebernehmen(mPlan);
     }
     if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
-    // v1.8.162: Virtuelles Fahrgefuehl erzwingen, wenn vom Host aktiviert.
-    if (plan.fz && plan.fz.zw && plan.fz.m === 'v' && plan.fz.fg && typeof vfHandlingSetzen === 'function') {
-      try { vfHandlingSetzen(plan.fz.fg); } catch (e) { /* bleibt */ }
-    }
+    const zwang = imPlanZwang(plan);
+    const umgPlan = (plan.fz && plan.fz.zwUmg === 0) ? null : (plan.umg || null);
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    // Echtes Fahren: wenn der Host Spritverbrauch oder Reifenverschleiss erzwingt, aktivieren.
+    if (!virt && plan.fz) {
+      if (plan.fz.zwSpr && typeof fuelDrainPerSec === 'number' && !(fuelDrainPerSec > 0)) {
+        const fd = $('setting-fuel-drain');
+        if (fd) { fd.value = '1'; fd.dispatchEvent(new Event('input', { bubbles: true })); }
+        else fuelDrainPerSec = 1;
+      }
+      if (plan.fz.zwRei && typeof physEngine !== 'undefined' && physEngine && physEngine.config && !(physEngine.config.tyreEffect > 0)) {
+        const ty = $('setting-tyres');
+        if (ty) { ty.value = '1'; ty.dispatchEvent(new Event('input', { bubbles: true })); }
+        else physEngine.config.tyreEffect = 1;
+      }
+    }
     if (im.rennen) im.rennen.pt = virt ? 'v' : 'r';
     const ampel = () => {
       startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
@@ -1798,7 +1919,7 @@
       if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
-      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null, mpZeiten: true };
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: umgPlan, zwang, mpZeiten: true };
       if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
@@ -1821,7 +1942,8 @@
     if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
     if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
-    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null, mpZeiten: true };
+    const umgPlan = (plan.fz && plan.fz.zwUmg === 0) ? null : (plan.umg || null);
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: umgPlan, zwang: imPlanZwang(plan), mpZeiten: true };
     if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
@@ -3383,6 +3505,35 @@
     if (s < 3600) return Math.floor(s / 60) + ' ' + t('Min.');
     return Math.floor(s / 3600) + ' ' + t('Std.');
   }
+  // v1.8.267 BESTELLT: "Zeige bei Strecke im Multiplayer menü das Layout als Vorschau".
+  // Rendert eine kompakte SVG-Vorschau aus einem gebauten Streckencode (commMiniHtml) oder einer freien Strecke (vfLadeKarteSvg).
+  const imFreiVorschauLaden = new Set();
+  function imStreckeVorschauHtml(st) {
+    if (!st) return '';
+    try {
+      const code = typeof st === 'string' ? st : (st.c || '');
+      const frei = typeof st === 'object' ? (st.f || '') : '';
+      if (frei) {
+        if (typeof vfFreiCache !== 'undefined' && vfFreiCache[frei] && vfFreiCache[frei].pts && typeof vfLadeKarteSvg === 'function') {
+          return vfLadeKarteSvg(null, vfFreiCache[frei].pts) || '';
+        }
+        if (typeof vfFreiLaden === 'function' && typeof VF_FREIE !== 'undefined' && VF_FREIE[frei] && !imFreiVorschauLaden.has(frei)) {
+          imFreiVorschauLaden.add(frei);
+          vfFreiLaden(frei).then(() => { imZeichnen(); imBrowserZeichnen(imBrowser.raeume); }).catch(() => {});
+        }
+        return '';
+      }
+      if (code) {
+        if (typeof commMiniHtml === 'function') return commMiniHtml(code) || '';
+        const p = typeof codeToTrack === 'function' ? codeToTrack(code) : null;
+        if (p && p.tiles && typeof renderTrackPreview === 'function') {
+          const merk = trackRotationDeg; trackRotationDeg = 0;
+          try { return renderTrackPreview(p.tiles, null, {}).html || ''; } finally { trackRotationDeg = merk; }
+        }
+      }
+    } catch (e) { /* ohne Vorschau */ }
+    return '';
+  }
   function imBrowserZeichnen(raeume, jetzt) {
     const tb = $('im-liste');
     if (!tb) return;
@@ -3405,8 +3556,11 @@
       const st = imBrowserStatusText(r, now);
       const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
       const trName = r.track ? t(r.track) : '–';
+      const mini = (r.tc || r.tf) ? imStreckeVorschauHtml({ c: r.tc || '', f: r.tf || '' }) : '';
       return '<tr' + (fest ? ' class="im-fest-zeile"' : '') + '><td><b>' + imEsc(titel) + '</b>'
-        + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td><td>' + imEsc(trName) + '</td>'
+        + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td>'
+        + '<td><div class="im-browser-strecke">' + (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
+        + '<span>' + imEsc(trName) + '</span></div></td>'
         + '<td>' + (r.n || 0) + '/' + (r.max || 8) + '</td>'
         + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
         + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
@@ -3486,6 +3640,7 @@
   function imBrowserTakt() {
     const offen = imBrowserOffen();
     if (offen && !imBrowser.timer) {
+      imZeichnen();
       imBrowserLaden();
       imBrowser.timer = setInterval(() => { if (imBrowserOffen()) imBrowserLaden(); else imBrowserTakt(); }, IM_BROWSER_MS);
     } else if (!offen && imBrowser.timer) {
@@ -3560,15 +3715,20 @@
     const strecke = stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt')) + umgTxt + (st ? ' (' + t('erzwungen') + ')' : '');
     // 2. Fahrzeugeinstellungen
     const autoTeile = [];
-    const erzwungen = !!(p.preset || (fz && fz.zw));
-    autoTeile.push(imFahrgefuehlName(fz, p.preset) + (erzwungen ? ' (' + t('erzwungen') + ')' : ''));
+    const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
+    autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
+    if (fz && fz.zwAuto && fz.auto) {
+      autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
+    }
     if (p.pit > 0) autoTeile.push(t('Boxenstopps') + ': ' + p.pit);
     if (p.tank > 0) autoTeile.push(t('Tank') + ': ' + p.tank + ' L');
-    else if (fz && fz.spr) autoTeile.push(t('Spritverbrauch'));
+    if (fz && fz.zwSpr) autoTeile.push(t('Spritverbrauch') + ' (' + t('erzwungen') + ')');
+    else if (!(p.tank > 0) && fz && fz.spr) autoTeile.push(t('Spritverbrauch'));
+    if (fz && fz.zwRei) autoTeile.push(t('Reifenverschleiß') + ' (' + t('erzwungen') + ')');
+    else if (fz && fz.rei) autoTeile.push(t('Reifenverschleiß'));
     if (p.wx && p.wx !== 'dry') autoTeile.push(imWetterName(p.wx) + (p.wxChange ? ' (' + t('wechselnd') + ')' : ''));
     else if (p.wxChange) autoTeile.push(t('Wetter wechselnd'));
     if (fz && fz.sch) autoTeile.push(t('Schaden'));
-    if (fz && fz.rei) autoTeile.push(t('Reifenverschleiß'));
     if (p.autoGelb && p.autoGelb !== 'aus') autoTeile.push(t('Auto-Gelb') + ': ' + (p.autoGelb === 'alle' ? t('alle') : t('NPCs')));
     // 3. Rennueberblick
     const rennTeile = [];
@@ -3582,7 +3742,7 @@
     }
     if (p.fest || (raum && raum.fest)) rennTeile.push(t('Täglicher Streckenwechsel'));
     else if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
-    return { strecke, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
+    return { strecke, st, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
   }
   function imUeberblickZeichnen(raum) {
     if (!raum) return;
@@ -3591,6 +3751,12 @@
     if ($('im-ov-k-auto')) $('im-ov-k-auto').textContent = t('Fahrzeugeinstellungen');
     if ($('im-ov-k-rennen')) $('im-ov-k-rennen').textContent = t('Rennüberblick');
     if ($('im-ov-strecke')) $('im-ov-strecke').textContent = d.strecke;
+    const miniEl = $('im-ov-strecke-mini');
+    if (miniEl) {
+      const svg = imStreckeVorschauHtml(d.st);
+      miniEl.hidden = !svg;
+      if (miniEl._svg !== svg) { miniEl._svg = svg; miniEl.innerHTML = svg; }
+    }
     if ($('im-ov-auto')) $('im-ov-auto').textContent = d.auto;
     if ($('im-ov-rennen')) $('im-ov-rennen').textContent = d.rennen;
   }
@@ -3710,9 +3876,24 @@
           ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
           : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
       }
-    } else if ($('im-start')) {
-      const startTxt = t('Rennen für alle starten');
-      if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
+    } else {
+      const vorSt = $('im-vorher-strecke');
+      if (vorSt) {
+        let st = null;
+        try { st = imMenueStrecke(); } catch (e) { st = null; }
+        if (st && (st.f || st.c)) {
+          const mini = imStreckeVorschauHtml(st);
+          const html = (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
+            + '<span>' + imEsc(imStName(st)) + '</span>';
+          if (vorSt._html !== html) { vorSt._html = html; vorSt.innerHTML = html; }
+        } else {
+          if (vorSt._html !== '') { vorSt._html = ''; vorSt.innerHTML = ''; }
+        }
+      }
+      if ($('im-start')) {
+        const startTxt = t('Rennen für alle starten');
+        if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
+      }
     }
     imStandZeichnen();
     imFahrenKachel();
@@ -3775,8 +3956,9 @@
     if (imAktivRennen && im.raum) {
       const plan = im.raum.plan || {};
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const zeigAuto = imAutosUnterscheiden(z);
       const maxSp = Number(im.raum.max) || 8;
-      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Daily Practice') : im.code) + ' · ' + z.length + '/' + maxSp;
+      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Tägliches Training') : im.code) + ' · ' + z.length + '/' + maxSp;
       html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(kopfRechts) + '</span></div>'
         + z.map((r) => {
           const istTrain = plan.modus === 'practice';
@@ -3784,8 +3966,9 @@
             ? (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))
             : ((r.f ? '🏁 ' : (r.g ? '⚑ ' : '')) + (r.abstand || (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))));
           const links = (r.rang ? r.rang + '. ' : '') + r.name;
+          const autoHtml = zeigAuto && r.auto ? '<span class="vf-mp-auto">' + imEsc(r.auto) + '</span>' : '';
           return '<div class="vf-z vf-mp-spieler' + (r.ich ? ' vf-mp-ich' : '') + (r.aktiv ? '' : ' vf-mp-blass') + '">'
-            + '<span>' + imEsc(links) + '</span><span>' + imEsc(wert) + '</span></div>';
+            + '<span>' + imEsc(links) + autoHtml + '</span><span>' + imEsc(wert) + '</span></div>';
         }).join('');
     } else if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
       const pids = Object.keys(mg.geister);
@@ -3824,12 +4007,14 @@
     if (imAktivRennen) {
       const plan = im.raum.plan || {};
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const zeigAuto = imAutosUnterscheiden(z);
       tabHtml = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
         + z.map((r) => {
           const g = !r.ich && im.geister ? im.geister[r.pid] : null;
           const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
           return '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
             + '<td class="im-n">' + imEsc(r.name)
+            + (zeigAuto && r.auto ? ' <span class="im-stand-auto">' + imEsc(r.auto) + '</span>' : '')
             + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : (abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : ''))
             + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
             + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>';
@@ -4249,15 +4434,17 @@
     if (im.rennen) {
       let e = null;
       try { e = mpEigenerStand(); } catch (x) { e = null; }
+      const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
       const s = {
         r: String(im.rennen.nr),
         n: e ? e.laps : 0,
         z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
         l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
-        b: e && e.beste ? Math.round(e.beste * 1000) : null,
+        b: besteMs,
         f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
         g: imGelbFeld(),
-        pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r')
+        pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
+        a: imStandAutoAktualisieren(besteMs)
       };
       const key = JSON.stringify(s);
       if (key !== imCf.lastStandKey || imImRennen()) {
@@ -4561,6 +4748,7 @@
     #im-stand td { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #im-stand td.im-n { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
     #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: 9px; }
+    #im-stand .im-stand-auto { color: #94a3b8; font-size: 9.5px; font-weight: 400; margin-left: 3px; }
     #im-stand .im-stand-kopf { font-size: 10px; opacity: .75; letter-spacing: .08em; }
     #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
     #im-stand .im-gelb { color: #ffd400; }
@@ -4574,6 +4762,17 @@
     #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
     #sub-mp-inet #im-raumname { width: 13em; }
     #sub-mp-inet .im-pub-wahl, #sub-mp-inet .im-force { display: inline-flex; align-items: center; gap: 6px; }
+    #sub-mp-inet .im-zwang-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); }
+    #sub-mp-inet .im-zwang-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    #sub-mp-inet .im-zwang-liste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    #sub-mp-inet .im-force-gruppe { padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+    #sub-mp-inet .im-ov-strecke-zeile { display: flex; align-items: center; gap: 10px; }
+    #sub-mp-inet .im-ov-mini { flex: 0 0 auto; width: 76px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(0,0,0,.22); padding: 3px; overflow: hidden; }
+    #sub-mp-inet .im-ov-mini svg { width: 100%; height: 100%; display: block; }
+    #sub-mp-inet .im-browser-strecke { display: inline-flex; align-items: center; gap: 8px; }
+    #sub-mp-inet .im-vorher-strecke { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 500; color: var(--text); }
+    #sub-mp-inet .im-browser-mini { flex: 0 0 auto; width: 42px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: rgba(0,0,0,.2); padding: 2px; overflow: hidden; }
+    #sub-mp-inet .im-browser-mini svg { width: 100%; height: 100%; display: block; }
     #sub-mp-inet .im-ich td { font-weight: 700; }
     #sub-mp-inet .im-badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(255,255,255,.1); color: var(--muted); }
     #sub-mp-inet .im-browser { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
@@ -4655,10 +4854,16 @@
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
     ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required',
-     'race-fuel-start', 'race-auto-gelb', 'im-force-preset', 'setting-crash-damage', 'setting-crash-schaden',
+     'race-fuel-start', 'race-auto-gelb', 'setting-crash-damage', 'setting-crash-schaden',
      'setting-fuel-drain', 'setting-tyres'].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener('change', imPlanGeaendert);
+    });
+    IM_ZWANG_PAARE.forEach(([vorId, inId]) => {
+      [vorId, inId].forEach((id) => {
+        const el = $(id);
+        if (el) el.addEventListener('change', () => { imZwangSyncVon(id); imPlanGeaendert(); });
+      });
     });
     document.addEventListener('visibilitychange', () => imBrowserTakt());
     // v1.8.175/v1.8.183: Wenn der Host den Tab/die App schliesst, Raum per keepalive-POST schliessen, damit er nicht im Browser haengt.

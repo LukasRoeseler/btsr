@@ -495,6 +495,38 @@
   }
   function vfMpUmgSetzen(u) { vfMpUmg = u ? vfMpUmgNorm(u) : null; return vfMpUmg; }
   function vfMpUmgWert(k) { return vfMpUmg && Object.prototype.hasOwnProperty.call(vfMpUmg, k) ? vfMpUmg[k] : undefined; }
+  // v1.8.267 BESTELLT: Laufzeit-Zwang fuer Mehrspieler / Taegliche Raeume (Fahrgefuehl, Spritverbrauch,
+  // Reifenverschleiss, Fahrzeug) ohne die eigene Solo-Wahl in localStorage zu ueberschreiben.
+  let vfMpZwang = null;
+  function vfMpZwangNorm(z) {
+    if (!z || typeof z !== 'object') return null;
+    const o = {};
+    if (typeof z.fg === 'string' && typeof VF_HANDLING_MODI !== 'undefined' && VF_HANDLING_MODI.some((m) => m.id === z.fg)) o.fg = z.fg;
+    if (typeof z.spr === 'string' && typeof VF_SPRIT_STUFEN !== 'undefined' && VF_SPRIT_STUFEN.some((s) => s.id === z.spr)) o.spr = z.spr;
+    if (typeof z.rei === 'string' && typeof VF_REIFEN_STUFEN !== 'undefined' && VF_REIFEN_STUFEN.some((s) => s.id === z.rei)) o.rei = z.rei;
+    if (typeof z.auto === 'string' && z.auto) {
+      const ok = (typeof VF_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, z.auto))
+        || (typeof VF_HELIKOPTER !== 'undefined' && z.auto === VF_HELIKOPTER)
+        || (typeof VF_FLUGZEUG !== 'undefined' && z.auto === VF_FLUGZEUG);
+      if (ok) o.auto = z.auto;
+    }
+    return Object.keys(o).length ? o : null;
+  }
+  function vfMpZwangSetzen(z) { vfMpZwang = z ? vfMpZwangNorm(z) : null; return vfMpZwang; }
+  function vfMpZwangWert(k) { return vfMpZwang && Object.prototype.hasOwnProperty.call(vfMpZwang, k) ? vfMpZwang[k] : undefined; }
+  function vfMpZwangAufraeumen() {
+    vfMpZwangSetzen(null);
+    if (typeof VF !== 'undefined' && VF) {
+      if (VF.mpFuelVorher !== null && VF.mpFuelVorher !== undefined) {
+        try { fuelDrainPerSec = VF.mpFuelVorher; } catch (e) { /* egal */ }
+        VF.mpFuelVorher = null;
+      }
+      if (VF.mpTyreVorher !== null && VF.mpTyreVorher !== undefined) {
+        try { if (typeof physEngine !== 'undefined' && physEngine && physEngine.config) physEngine.config.tyreEffect = VF.mpTyreVorher; } catch (e) { /* egal */ }
+        VF.mpTyreVorher = null;
+      }
+    }
+  }
   function vfMpUmgAktuell(frei) {
     const f = frei === undefined ? vfBahnFreiJetzt() : !!frei;
     const alt = vfMpUmg;
@@ -4097,6 +4129,11 @@
   // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke oder die gebaute Bahn).
   function vfStreckeName() { const k = vfFreiWahl(); return k ? t(VF_FREIE[k].name) : t('Gebaute Bahn'); }
   function vfAutoWahl() {
+    if (vfMpZwang && vfMpZwang.auto) {
+      const zv = vfMpZwang.auto;
+      if (zv === VF_HELIKOPTER || zv === VF_FLUGZEUG) return vfHeliErlaubt() ? zv : 'v5r';
+      if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, zv)) return zv;
+    }
     try {
       const v = localStorage.getItem(VF_AUTO_STORE);
       if (v === VF_HELIKOPTER || v === VF_FLUGZEUG) return vfHeliErlaubt() ? v : 'v5r';
@@ -4342,6 +4379,7 @@
   // nur ueber vfHandlingSetzen(), das den Zwischenspeicher mitzieht.
   let vfHandlingCache = null;
   function vfHandling() {
+    if (vfMpZwang && vfMpZwang.fg) return vfMpZwang.fg;
     if (vfHandlingCache === null) {
       let v = null;
       try { v = localStorage.getItem(VF_HANDLING_STORE); } catch (e) { /* privat */ }
@@ -4760,6 +4798,10 @@
   const VF_SPRIT_REF_E = 1200, VF_SPRIT_MIN = 0.04;
   const VF_SPRIT_STUFEN = [{ id: 'aus', f: 0, name: 'Aus' }, { id: 'halb', f: 0.5, name: '0,5x' }, { id: 'eins', f: 1, name: '1x' }, { id: 'zwei', f: 2, name: '2x' }];
   function vfSpritStufe() {
+    if (vfMpZwang && vfMpZwang.spr) {
+      const sz = VF_SPRIT_STUFEN.find((x) => x.id === vfMpZwang.spr);
+      if (sz) return sz;
+    }
     try { const v = localStorage.getItem(VF_SPRIT_STORE); const s = VF_SPRIT_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
     return VF_SPRIT_STUFEN[2];   // Vorgabe 1x
   }
@@ -4790,6 +4832,10 @@
   const VF_REIFEN_STORE = 'omegasim-vf-reifenverschleiss';
   const VF_REIFEN_STUFEN = VF_SPRIT_STUFEN;
   function vfReifenStufe() {
+    if (vfMpZwang && vfMpZwang.rei) {
+      const rz = VF_REIFEN_STUFEN.find((x) => x.id === vfMpZwang.rei);
+      if (rz) return rz;
+    }
     try { const v = localStorage.getItem(VF_REIFEN_STORE); const s = VF_REIFEN_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
     return VF_REIFEN_STUFEN[2];   // Vorgabe 1x
   }
@@ -11444,6 +11490,18 @@
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
     VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
+    // v1.8.267: Laufzeit-Zwang (Fahrgefuehl, Spritverbrauch, Reifenverschleiss, Fahrzeug) nur fuer diese Fahrt.
+    vfMpZwangSetzen(opts.zwang || null);
+    VF.mpFuelVorher = null;
+    VF.mpTyreVorher = null;
+    if (vfMpZwang && vfMpZwang.spr && vfMpZwang.spr !== 'aus' && typeof fuelDrainPerSec === 'number' && !(fuelDrainPerSec > 0)) {
+      VF.mpFuelVorher = fuelDrainPerSec;
+      fuelDrainPerSec = 1;
+    }
+    if (vfMpZwang && vfMpZwang.rei && vfMpZwang.rei !== 'aus' && typeof physEngine !== 'undefined' && physEngine && physEngine.config && !(physEngine.config.tyreEffect > 0)) {
+      VF.mpTyreVorher = physEngine.config.tyreEffect;
+      physEngine.config.tyreEffect = 1;
+    }
     const schicht = document.createElement('div');
     schicht.className = 'vf-schicht';
     const lbl = (txt) => '<span class="vf-lbl">' + txt + '</span>';
@@ -11527,7 +11585,7 @@
     // Alphakanal der Leinwand (Vorgabe) senkte jede halbdurchsichtige Flaeche (Schatten, Geist, Rauch) die Deckkraft des
     // Bildes, und der helle Seitenhintergrund schien durch. alpha: false = undurchsichtige Leinwand.
     const gl = cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: !!opts.ar }) || cv.getContext('experimental-webgl', { alpha: false });
-    if (!gl) { schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
+    if (!gl) { vfMpZwangAufraeumen(); schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
     if (VF.ar) cv.style.visibility = 'hidden';
     // v1.6.73: in AR (WebXR und Marker) kein Dunst/Nebel - er beginnt 250 Einheiten vor dem Auge, in AR (1:2) also schon
     // ~67 cm vor der Kamera, und alles wurde zur hellen Dunstfarbe hin verwaschen ("alles ist viel zu hell"). Jede Fahrt
@@ -11555,7 +11613,7 @@
     VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn();
     try {
       VF.prog = vfProgramm(gl);
-    } catch (e) { vfMpUmgSetzen(null); schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
+    } catch (e) { vfMpUmgSetzen(null); vfMpZwangAufraeumen(); schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
     VF.loc = null; VF.lenkIst = 0; VF.kam = null; VF.himmelProg = null; VF.himmel = null;
     // Die Seite unter der 3D-Schicht ruht (kein Neuzeichnen); Startaufstellung, Ampel und Meldungen
     // kommen per CSS darueber (body.vf-an).
@@ -12868,8 +12926,9 @@
     return true;
   }
   function virtuellBeenden() {
-    vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.aktiv) vfZeitenAbschluss();
+    vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
+    vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;

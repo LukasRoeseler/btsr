@@ -29,32 +29,46 @@ const EVT_RATE_MAX = 15;         // max incoming control/event frames per second
 const PING_RATE_MAX = 10;        // max incoming ping frames per second per WebSocket
 const MODI = ['laps', 'time', 'practice', 'qualifying', 'endurance', 'knockout', 'derby'];
 
-// v1.8.266 BESTELLT: Dedicated Daily Practice room (up to 8 players, virtual driving, practice only,
-// daily rotating long & interesting tracks, RAM-only EU DO with 0-cost hibernation when empty).
-const DAILY_CODE = 'DAY24';
-const DAILY_NAME = 'Tägliches Training';
+// v1.8.266/v1.8.267 BESTELLT: Two Dedicated Daily Practice rooms (up to 8 players each, virtual driving,
+// practice only, daily rotating BUILT Carrera Hybrid tracks with pit lane B, forced Pacejka vs GT3 handling,
+// forced fuel consumption & tyre wear, RAM-only EU DO with 0-cost hibernation when empty).
 const DAILY_TZ = 'Europe/Berlin';
-const DAILY_UMG_FREI = { bo: 'rore', ba: 'asphalt', tz: 'mittag', hm: 'klar', zm: 0, bm: 'modell', ma: 'aus', rf: 1, sn: 0 };
 const DAILY_UMG_BAHN = { bo: 'rore', ba: 'kunststoff', tz: 'mittag', hm: 'klar', zm: 0, bm: 'modell', ma: 'aus', rf: 1, sn: 0 };
+const DAILY_ROOMS = [
+  { code: 'DAY24', name: 'Tägliches Training (Pacejka)', fg: 'schnell' },
+  { code: 'DAYGT', name: 'Tägliches Training (GT3)', fg: 'gt3' }
+];
 const DAILY_TRACKS = [
-  { f: 'hockenheim', n: 'Hockenheimring (WIP)', umg: DAILY_UMG_FREI },
-  { c: 'SG2RLGR3LGHLGLJR4G3R2@270', n: 'Balkonia 50 Kilometers', umg: DAILY_UMG_BAHN },
-  { f: 'sachsenring', n: 'Sachsenring (WIP)', umg: DAILY_UMG_FREI },
-  { c: 'SRRLLHGGRRJRRRRG', n: 'Marinella Bay', umg: DAILY_UMG_BAHN },
-  { f: 'toerner3', n: 'Törnerschleife V3', umg: DAILY_UMG_FREI },
-  { c: 'SRRLQWRRGRRLQWRR', n: 'Road Amerigo', umg: DAILY_UMG_BAHN },
-  { f: 'zolder', n: 'Circuit Zolder (WIP)', umg: DAILY_UMG_FREI },
-  { c: 'SGRHLGJR4LR2GRG@270', n: 'Circuit Du Sol', umg: DAILY_UMG_BAHN },
-  { f: 'indeqBruecke', n: 'Törnerschleife 2.0 mit Brücke', umg: DAILY_UMG_FREI },
-  { c: 'SRRRQQRRWWLRRRGL', n: 'Francorella', umg: DAILY_UMG_BAHN },
-  { f: 'meppen', n: 'Racepark Meppen (WIP)', umg: DAILY_UMG_FREI },
-  { c: 'SLRRRRJRRRRGGLHG', n: 'Vegasina', umg: DAILY_UMG_BAHN },
-  { f: 'indeq', n: 'Törnerschleife 2.0', umg: DAILY_UMG_FREI },
-  { c: 'SRRRGLRGHJRRRRLG', n: 'Long Beacho', umg: DAILY_UMG_BAHN }
+  { c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' },
+  { c: 'SRHLGJR4LR2GRB', n: 'Circuit Du Sol' },
+  { c: 'SR2L2HBR2JR4G', n: 'Marinella Bay' },
+  { c: 'SR2QRWBR2QRWG', n: 'Nürbelberg' },
+  { c: 'SR2LR2LHBJR4G', n: 'Singaporta' },
+  { c: 'SR3GL2R4BGR', n: 'Suzuna' },
+  { c: 'SLR4JR4BLHG', n: 'Vegasina' },
+  { c: 'SRGRBR2LR2LR2G', n: 'Interlagoa' },
+  { c: 'SR4LJRHLRGR2B', n: 'Miamira' },
+  { c: 'SRGRBR3L2R3G', n: 'Aragonita' },
+  { c: 'SR2LR3GLGR3B', n: 'Losaya' },
+  { c: 'SR3LHJR4B', n: 'Monte Carlito' },
+  { c: 'SR3LGR2LR2GRB', n: 'Fujimoro' },
+  { c: 'SRLR3BRLR3G', n: 'Sebringa' }
 ];
 
+function dailyRoomDef(code) {
+  for (let i = 0; i < DAILY_ROOMS.length; i++) {
+    if (DAILY_ROOMS[i].code === code) return DAILY_ROOMS[i];
+  }
+  return null;
+}
+
+function isDailyCode(code) {
+  return !!dailyRoomDef(code);
+}
+
 let dailyBerlinFmt = null;
-export function dailyInfo(now = Date.now()) {
+export function dailyInfo(now = Date.now(), code = 'DAY24') {
+  const def = dailyRoomDef(code) || DAILY_ROOMS[0];
   let y = 2026, mo = 1, d = 1, hh = 0, mm = 0, ss = 0;
   try {
     if (!dailyBerlinFmt) {
@@ -89,9 +103,7 @@ export function dailyInfo(now = Date.now()) {
   const track = DAILY_TRACKS[idx];
   const secLeft = Math.max(5, 86400 - (hh * 3600 + mm * 60 + ss));
   const nextMidnightAt = now + secLeft * 1000;
-  const st = track.f
-    ? { m: 'v', f: track.f, g: 0, n: track.n }
-    : { m: 'v', f: '', g: 0, c: track.c, n: track.n };
+  const st = { m: 'v', f: '', g: 0, c: track.c, n: track.n };
   const plan = sanitizePlan({
     modus: 'practice',
     limit: 0,
@@ -105,25 +117,42 @@ export function dailyInfo(now = Date.now()) {
     ampelVerzog: 0,
     x: JSON.stringify({
       st,
-      fz: { m: 'v', fg: 'gt3', zw: 0, sch: 0, spr: 0, rei: 0 },
-      umg: track.umg,
+      fz: {
+        m: 'v',
+        fg: def.fg,
+        zw: 1,
+        zwFg: 1,
+        zwSpr: 1,
+        zwRei: 1,
+        zwUmg: 1,
+        zwAuto: 0,
+        sprS: 'eins',
+        reiS: 'eins',
+        sch: 0,
+        spr: 1,
+        rei: 1
+      },
+      umg: DAILY_UMG_BAHN,
       fest: 1,
       tag: key
     })
   });
-  return { key, dayNum, idx, track, plan, nextMidnightAt };
+  return { code: def.code, name: def.name, fg: def.fg, key, dayNum, idx, track, plan, nextMidnightAt };
 }
 
-function dailyLobbyEntry(now, count = 0) {
-  const d = dailyInfo(now);
+function dailyLobbyEntry(now, code = 'DAY24', count = 0) {
+  const d = dailyInfo(now, code);
   return {
-    code: DAILY_CODE,
-    rname: DAILY_NAME,
+    code: d.code,
+    rname: d.name,
     host: '',
     track: d.track.n,
+    tc: d.track.c,
+    tf: '',
     n: Math.max(0, Math.min(MAX_PLAYERS, count | 0)),
     max: MAX_PLAYERS,
     m: 'v',
+    fg: d.fg,
     phase: 'rennen',
     modus: 'practice',
     limit: 0,
@@ -234,7 +263,8 @@ function sanitizeStand(s) {
     f: s.f ? 1 : 0,
     g: sanitizeText(s.g, 60),
     r: sanitizeText(s.r, 12),
-    pt: s.pt === 'r' ? 'r' : 'v'
+    pt: s.pt === 'r' ? 'r' : 'v',
+    a: sanitizeText(s.a, 32)
   };
 }
 
@@ -278,24 +308,35 @@ function sanitizeMeister(m) {
   return JSON.stringify(o).length <= 2000 ? o : null;
 }
 
-function extractTrackName(raum) {
-  let name = '';
+function extractTrackMeta(raum) {
+  let name = '', tc = '', tf = '';
   try {
     const x = raum.plan && raum.plan.x ? JSON.parse(raum.plan.x) : null;
-    if (x && x.st) name = sanitizeText(x.st.n || x.st.f || '', 32);
+    if (x && x.st) {
+      name = sanitizeText(x.st.n || x.st.f || '', 32);
+      if (x.st.f) tf = sanitizeText(x.st.f, 24);
+      else if (x.st.c) tc = sanitizeText(x.st.c, 120);
+    }
   } catch (e) { name = ''; }
-  if (!name) {
-    const h = raum.spieler && raum.spieler[raum.host];
-    if (h && h.info && h.info.sn) name = sanitizeText(h.info.sn, 32);
+  const h = raum.spieler && raum.spieler[raum.host];
+  if (!name && h && h.info && h.info.sn) name = sanitizeText(h.info.sn, 32);
+  if (!tc && !tf && h && h.info && h.info.c) {
+    const c = sanitizeText(h.info.c, 120);
+    if (c.indexOf('frei:') === 0) tf = sanitizeText(c.slice(5).split('|')[0], 24);
+    else tc = sanitizeText(c.split('|')[0], 120);
   }
-  return name;
+  return { name, tc, tf };
 }
 
 function buildLobbyEntry(raum, now) {
   const pids = Object.keys(raum.spieler || {});
+  const tm = extractTrackMeta(raum);
   if (raum.fest) {
-    return Object.assign(dailyLobbyEntry(now, pids.length), {
-      track: extractTrackName(raum) || dailyInfo(now).track.n,
+    const d = dailyInfo(now, raum.code);
+    return Object.assign(dailyLobbyEntry(now, raum.code, pids.length), {
+      track: tm.name || d.track.n,
+      tc: tm.tc || d.track.c,
+      tf: tm.tf || '',
       erstellt: raum.erstellt || now,
       erneuert: now
     });
@@ -327,7 +368,9 @@ function buildLobbyEntry(raum, now) {
     code: raum.code,
     rname: sanitizeText(raum.rname || '', 24),
     host: sanitizeText(host.name || '', 16),
-    track: extractTrackName(raum),
+    track: tm.name,
+    tc: tm.tc,
+    tf: tm.tf,
     n: pids.length,
     max: MAX_PLAYERS,
     m: host.info && host.info.m === 'v' ? 'v' : 'r',
@@ -414,10 +457,10 @@ export class LobbyDO extends DurableObject {
 
     if (request.method === 'GET' && url.pathname === '/list') {
       const out = [];
-      let dailyCount = 0;
+      const dailyCounts = {};
       for (const e of this.rooms.values()) {
-        if (e.code === DAILY_CODE) {
-          dailyCount = e.n || 0;
+        if (isDailyCode(e.code)) {
+          dailyCounts[e.code] = e.n || 0;
           continue;
         }
         out.push({
@@ -425,6 +468,8 @@ export class LobbyDO extends DurableObject {
           rname: e.rname || '',
           host: e.host || '',
           track: e.track || '',
+          tc: e.tc || '',
+          tf: e.tf || '',
           n: e.n || 0,
           max: e.max || MAX_PLAYERS,
           m: e.m === 'v' ? 'v' : 'r',
@@ -437,15 +482,15 @@ export class LobbyDO extends DurableObject {
         });
       }
       out.sort((a, b) => (b.n - a.n) || (a.alterS - b.alterS));
-      out.unshift(dailyLobbyEntry(now, dailyCount));
-      return Response.json({ ok: true, zeit: now, raeume: out });
+      const pinned = DAILY_ROOMS.map((d) => dailyLobbyEntry(now, d.code, dailyCounts[d.code] || 0));
+      return Response.json({ ok: true, zeit: now, raeume: pinned.concat(out) });
     }
 
     if (request.method === 'POST' && url.pathname === '/has') {
       const body = await readJsonBody(request);
       if (body.err) return Response.json({ ok: false, fehler: body.err }, { status: body.status });
       const code = normCode(body.data.code);
-      return Response.json({ ok: true, exists: !!(code && (code === DAILY_CODE || this.rooms.has(code))) });
+      return Response.json({ ok: true, exists: !!(code && (isDailyCode(code) || this.rooms.has(code))) });
     }
 
     if (request.method === 'POST' && url.pathname === '/upsert') {
@@ -558,9 +603,10 @@ export class RoomDO extends DurableObject {
       };
     }
     if (!meta || !Object.keys(spieler).length) return;
-    const isDaily = meta.code === DAILY_CODE;
+    const dailyDef = dailyRoomDef(meta.code);
+    const isDaily = !!dailyDef;
     const hostPid = isDaily ? '' : (spieler[meta.host] ? meta.host : Object.keys(spieler)[0]);
-    const daily = isDaily ? dailyInfo(now) : null;
+    const daily = isDaily ? dailyInfo(now, dailyDef.code) : null;
     this.raum = {
       code: meta.code,
       host: hostPid,
@@ -572,18 +618,19 @@ export class RoomDO extends DurableObject {
       nr: daily ? daily.dayNum : (meta.nr || 0),
       endeNr: meta.endeNr || 0,
       pub: isDaily ? true : (meta.pub !== false),
-      rname: isDaily ? DAILY_NAME : (meta.rname || ''),
+      rname: isDaily ? daily.name : (meta.rname || ''),
       erstellt: meta.erstellt || now,
       spieler
     };
     this.lastActivity = now;
   }
 
-  ensureDailyRoom(now) {
-    const d = dailyInfo(now);
+  ensureDailyRoom(now, code = '') {
+    const targetCode = normCode(code) || (this.raum && this.raum.code) || DAILY_ROOMS[0].code;
+    const d = dailyInfo(now, targetCode);
     if (!this.raum) {
       this.raum = {
-        code: DAILY_CODE,
+        code: d.code,
         host: '',
         fest: true,
         dayKey: d.key,
@@ -593,7 +640,7 @@ export class RoomDO extends DurableObject {
         nr: d.dayNum,
         endeNr: 0,
         pub: true,
-        rname: DAILY_NAME,
+        rname: d.name,
         erstellt: now,
         spieler: {}
       };
@@ -605,6 +652,7 @@ export class RoomDO extends DurableObject {
     if (this.raum.fest && this.raum.dayKey !== d.key) {
       this.raum.dayKey = d.key;
       this.raum.plan = d.plan;
+      this.raum.rname = d.name;
       this.raum.phase = 'rennen';
       this.raum.nr = d.dayNum;
       this.raum.start = { nr: d.dayNum, at: now + START_LEAD_MS };
@@ -784,7 +832,8 @@ export class RoomDO extends DurableObject {
     }
     if (wasDaily && !Object.keys(this.raum.spieler).length) {
       // Dedicated room empty -> reset lobby count to 0 and release RAM for 0-cost hibernation.
-      await this.removeFromLobby(DAILY_CODE);
+      const dailyCode = this.raum.code;
+      await this.removeFromLobby(dailyCode);
       this.raum = null;
       this.lastActivity = 0;
       this.lastLobbyPush = 0;
@@ -865,8 +914,8 @@ export class RoomDO extends DurableObject {
       if (body.err) return Response.json({ ok: false, fehler: body.err, zeit: now }, { status: body.status });
       const d = body.data;
       const reqCode = normCode(d.code);
-      if (reqCode === DAILY_CODE || (this.raum && this.raum.fest)) {
-        const rot = this.ensureDailyRoom(now);
+      if (isDailyCode(reqCode) || (this.raum && this.raum.fest)) {
+        const rot = this.ensureDailyRoom(now, reqCode);
         if (rot.rotated) await this.broadcastDailyRotation(now);
       }
       if (!this.raum) {
@@ -1177,7 +1226,8 @@ export class RoomDO extends DurableObject {
     const now = Date.now();
     if (this.raum.fest) {
       if (!Object.keys(this.raum.spieler || {}).length) {
-        await this.removeFromLobby(DAILY_CODE);
+        const dailyCode = this.raum.code;
+        await this.removeFromLobby(dailyCode);
         this.raum = null;
         if (this.ctx && this.ctx.storage && typeof this.ctx.storage.deleteAlarm === 'function') {
           await this.ctx.storage.deleteAlarm();
@@ -1253,12 +1303,12 @@ export default {
       if (body.err) return jsonRes({ ok: false, fehler: body.err, zeit: now }, body.status);
       const lobby = euStub(env.LOBBY, 'global');
       const reqCode = normCode(body.data && body.data.code);
-      if (reqCode === DAILY_CODE) {
+      if (isDailyCode(reqCode)) {
         return jsonRes({ ok: false, fehler: 'Code reserviert', zeit: now }, 409);
       }
       for (let tries = 0; tries < 10; tries++) {
         const code = (tries === 0 && reqCode) ? reqCode : randStr(CODE_CHARS, CODE_LEN);
-        if (code === DAILY_CODE) continue;
+        if (isDailyCode(code)) continue;
         const check = await lobby.fetch('https://lobby/has', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

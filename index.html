@@ -4166,6 +4166,7 @@
   .vf-mp-spieler > :nth-child(2) { white-space: nowrap; }
   .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
   .vf-mp-spieler.vf-mp-blass { opacity: .5; }
+  .vf-mp-auto { font-size: .78em; font-weight: 400; color: var(--vf-dim); margin-left: .35em; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -6346,7 +6347,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.266</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.268</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7707,6 +7708,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer: Jetzt zwei feste Trainingsr&#228;ume auf t&#228;glich wechselnden gebauten Carrera-Strecken mit Boxengasse &#8211; T&#228;gliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgef&#252;hl und T&#228;gliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgef&#252;hl, jeweils mit erzwungenem Spritverbrauch und Reifenverschlei&#223;. Vor dem Erstellen eines eigenen Raums kannst du jetzt w&#228;hlen, was f&#252;r alle erzwungen wird (Fahrgef&#252;hl, Spritverbrauch, Reifenverschlei&#223;, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der G&#228;ste bleiben unber&#252;hrt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgef&#252;hrt. Au&#223;erdem zeigt das Mehrspieler-Men&#252; jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-&#220;berblick und vor dem Erstellen.</li>
         <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
         <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>
         <li>Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-wei&#223;en Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten K&#252;hlturm, dem ehemaligen Kraftwerk, Boxengeb&#228;ude, Startampel-Gantry und OSM-Waldg&#252;rtel.</li>
@@ -11220,6 +11222,17 @@
           <label class="small">Raumname <input type="text" id="im-raumname" maxlength="24" autocomplete="off" placeholder="optional" data-preset-skip></label>
           <label class="small im-pub-wahl"><input type="checkbox" id="im-pub" checked> &Ouml;ffentlich</label>
         </div>
+        <!-- v1.8.267 BESTELLT: Optionen vor dem Erstellen, was fuer alle erzwungen wird (Strecke immer identisch). -->
+        <div class="im-zwang-box" id="im-zwang-vorher">
+          <div class="im-zwang-kopf"><span>F&uuml;r alle erzwingen</span> <span class="im-badge">Strecke: immer identisch</span> <span class="im-vorher-strecke" id="im-vorher-strecke" data-i18n-skip></span></div>
+          <div class="im-zwang-liste">
+            <label class="small im-force"><input type="checkbox" id="im-zw-fg" checked> Fahrgef&uuml;hl</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-spr"> Spritverbrauch</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-rei"> Reifenverschlei&szlig;</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-umg" checked> Streckenumgebung</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-auto"> Fahrzeug</label>
+          </div>
+        </div>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px">
           <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
           <button type="button" id="im-bei">Raum beitreten</button>
@@ -11240,9 +11253,9 @@
       <div id="im-innen" hidden>
         <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button> <span class="im-badge" id="im-vis" data-i18n-skip></span></div>
         <div class="muted" id="im-plan" data-i18n-skip></div>
-        <!-- v1.8.162 BESTELLT: Strecke, Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
+        <!-- v1.8.162/v1.8.267 BESTELLT: Strecke (mit Layout-Vorschau), Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
         <div class="im-ueberblick" id="im-ueberblick" data-i18n-skip>
-          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-strecke-zeile"><span class="im-ov-mini" id="im-ov-strecke-mini" hidden></span><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div></div>
           <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-auto">Fahrzeugeinstellungen</div><div class="im-ov-v" id="im-ov-auto">&ndash;</div></div>
           <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-rennen">Renn&uuml;berblick</div><div class="im-ov-v" id="im-ov-rennen">&ndash;</div></div>
         </div>
@@ -11253,7 +11266,13 @@
           <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
           <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
-          <label class="small im-force" id="im-force-zeile" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrzeugeinstellungen auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrzeugeinstellungen erzwingen</label>
+          <div class="im-zwang-liste im-force-gruppe" id="im-force-zeile">
+            <label class="small im-force" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrgefühl auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrgef&uuml;hl erzwingen</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-spr"> Spritverbrauch</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-rei"> Reifenverschlei&szlig;</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-umg" checked> Streckenumgebung</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-auto"> Fahrzeug</label>
+          </div>
           <button type="button" id="im-p2p-neu" hidden>Neu verbinden</button>
           <button type="button" class="warn" id="im-weg">Raum verlassen</button>
         </div>
@@ -19411,9 +19430,17 @@
     "Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-Höhenprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Maßstab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-weißen Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten Kühlturm, dem ehemaligen Kraftwerk, Boxengebäude, Startampel-Gantry und OSM-Waldgürtel.": "Virtual driving: Added the real Racepark Meppen (WIP) circuit built from OpenStreetMap (Circuit Meppen), Copernicus EU-DEM 25 m elevation and satellite-derived run-off zones in 1:1 GT3 scale. Features the authentic ~2.12 km clockwise layout with corner banking, gravel traps, asphalt run-offs, charcoal-and-white kerbs with astroturf and suspension chatter, left-side pit lane, guardrails and tire stacks, plus custom 3D scenery featuring the iconic 131 m painted cooling tower, former power station, pit building, start-lights gantry and surrounding OSM woodland.",
     "Im virtuellen Mehrspieler übernehmen Gäste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bewölkung, Zimmerwände, Bäume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu überschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und Höhenübertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.": "Virtual multiplayer now synchronizes the host's track surroundings (floor such as grass or oak, track surface, time of day, clouds, room walls, trees, barriers, flat or raised kerbs, and snow) for all guests without changing their solo settings. RC Stunt Copter and RC Airplane now work in multiplayer (Internet and Wi-Fi) with synchronized surroundings, 20 Hz 3D position and altitude streaming, and 3D rendering of remote aircraft with spinning rotors and propellers.",
     "Tägliches Training": "Daily Practice",
+    "Tägliches Training (Pacejka)": "Daily Practice (Pacejka)",
+    "Tägliches Training (GT3)": "Daily Practice (GT3)",
+    "Für alle erzwingen": "Enforce for everyone",
+    "Strecke: immer identisch": "Track: always identical",
+    "Streckenumgebung": "Track surroundings",
+    "Fahrgefühl erzwingen": "Enforce handling",
+    "Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrgefühl auf alle setzen": "The host's track always applies to everyone; additionally enforce handling for everyone",
     "täglich": "daily",
     "Täglicher Streckenwechsel": "Daily track rotation",
     "Internet Multiplayer: Neuer fester Trainingsraum Tägliches Training (DAY24) für bis zu 8 virtuelle Fahrer mit täglich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt für Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Außerdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW Käfer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige Rückspiegel (Aus, Innenspiegel, zwei runde Außenspiegel mit Chromrand).": "Internet Multiplayer: New persistent Daily Practice room (DAY24) for up to 8 virtual drivers with daily rotating long and varied tracks; clean lap times are saved to Track Times and Challenges as usual. In virtual driving, server status and players are now integrated directly into the top-left HUD info card in the same format. Also integrated (by Gnen54): new car VW Fusca 1500 Oettinger (with its own flat-four sound), VW Beetle 1303 RS with interior, driver, steering wheel, driver camera and sports suspension, plus three-stage rear-view mirrors (Off, Interior mirror, two round chrome side mirrors).",
+    "Internet Multiplayer: Jetzt zwei feste Trainingsräume auf täglich wechselnden gebauten Carrera-Strecken mit Boxengasse – Tägliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgefühl und Tägliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgefühl, jeweils mit erzwungenem Spritverbrauch und Reifenverschleiß. Vor dem Erstellen eines eigenen Raums kannst du jetzt wählen, was für alle erzwungen wird (Fahrgefühl, Spritverbrauch, Reifenverschleiß, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der Gäste bleiben unberührt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgeführt. Außerdem zeigt das Mehrspieler-Menü jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-Überblick und vor dem Erstellen.": "Internet Multiplayer: Now featuring two persistent Daily Practice rooms on daily rotating built Carrera tracks with a pit lane: Daily Practice (Pacejka, DAY24) with enforced Pacejka handling and Daily Practice (GT3, DAYGT) with enforced GT3 handling, both enforcing fuel consumption and tyre wear. Before creating your own room, you can now choose what to enforce for everyone (handling, fuel consumption, tyre wear, track surroundings, vehicle; the track is always identical; guests' solo settings remain untouched). Whenever drivers use different cars, the vehicle model is saved with lap times and shown in standings. In addition, the Multiplayer menu now displays a miniature track layout preview in the open-rooms list, room overview, and before creating a room.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22316,6 +22343,13 @@
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
     "Tägliches Training": "Entrenamiento diario",
+    "Tägliches Training (Pacejka)": "Entrenamiento diario (Pacejka)",
+    "Tägliches Training (GT3)": "Entrenamiento diario (GT3)",
+    "Für alle erzwingen": "Forzar para todos",
+    "Strecke: immer identisch": "Pista: siempre idéntica",
+    "Streckenumgebung": "Entorno de la pista",
+    "Fahrgefühl erzwingen": "Forzar manejo",
+    "Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrgefühl auf alle setzen": "La pista del anfitrión se aplica siempre a todos; además forzar el manejo para todos",
     "täglich": "diario",
     "Täglicher Streckenwechsel": "Cambio diario de pista",
     "Lokaler Zwilling auf meiner Bahn": "Coche gemelo local en mi pista",
@@ -46351,6 +46385,38 @@
   }
   function vfMpUmgSetzen(u) { vfMpUmg = u ? vfMpUmgNorm(u) : null; return vfMpUmg; }
   function vfMpUmgWert(k) { return vfMpUmg && Object.prototype.hasOwnProperty.call(vfMpUmg, k) ? vfMpUmg[k] : undefined; }
+  // v1.8.267 BESTELLT: Laufzeit-Zwang fuer Mehrspieler / Taegliche Raeume (Fahrgefuehl, Spritverbrauch,
+  // Reifenverschleiss, Fahrzeug) ohne die eigene Solo-Wahl in localStorage zu ueberschreiben.
+  let vfMpZwang = null;
+  function vfMpZwangNorm(z) {
+    if (!z || typeof z !== 'object') return null;
+    const o = {};
+    if (typeof z.fg === 'string' && typeof VF_HANDLING_MODI !== 'undefined' && VF_HANDLING_MODI.some((m) => m.id === z.fg)) o.fg = z.fg;
+    if (typeof z.spr === 'string' && typeof VF_SPRIT_STUFEN !== 'undefined' && VF_SPRIT_STUFEN.some((s) => s.id === z.spr)) o.spr = z.spr;
+    if (typeof z.rei === 'string' && typeof VF_REIFEN_STUFEN !== 'undefined' && VF_REIFEN_STUFEN.some((s) => s.id === z.rei)) o.rei = z.rei;
+    if (typeof z.auto === 'string' && z.auto) {
+      const ok = (typeof VF_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, z.auto))
+        || (typeof VF_HELIKOPTER !== 'undefined' && z.auto === VF_HELIKOPTER)
+        || (typeof VF_FLUGZEUG !== 'undefined' && z.auto === VF_FLUGZEUG);
+      if (ok) o.auto = z.auto;
+    }
+    return Object.keys(o).length ? o : null;
+  }
+  function vfMpZwangSetzen(z) { vfMpZwang = z ? vfMpZwangNorm(z) : null; return vfMpZwang; }
+  function vfMpZwangWert(k) { return vfMpZwang && Object.prototype.hasOwnProperty.call(vfMpZwang, k) ? vfMpZwang[k] : undefined; }
+  function vfMpZwangAufraeumen() {
+    vfMpZwangSetzen(null);
+    if (typeof VF !== 'undefined' && VF) {
+      if (VF.mpFuelVorher !== null && VF.mpFuelVorher !== undefined) {
+        try { fuelDrainPerSec = VF.mpFuelVorher; } catch (e) { /* egal */ }
+        VF.mpFuelVorher = null;
+      }
+      if (VF.mpTyreVorher !== null && VF.mpTyreVorher !== undefined) {
+        try { if (typeof physEngine !== 'undefined' && physEngine && physEngine.config) physEngine.config.tyreEffect = VF.mpTyreVorher; } catch (e) { /* egal */ }
+        VF.mpTyreVorher = null;
+      }
+    }
+  }
   function vfMpUmgAktuell(frei) {
     const f = frei === undefined ? vfBahnFreiJetzt() : !!frei;
     const alt = vfMpUmg;
@@ -49953,6 +50019,11 @@
   // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke oder die gebaute Bahn).
   function vfStreckeName() { const k = vfFreiWahl(); return k ? t(VF_FREIE[k].name) : t('Gebaute Bahn'); }
   function vfAutoWahl() {
+    if (vfMpZwang && vfMpZwang.auto) {
+      const zv = vfMpZwang.auto;
+      if (zv === VF_HELIKOPTER || zv === VF_FLUGZEUG) return vfHeliErlaubt() ? zv : 'v5r';
+      if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, zv)) return zv;
+    }
     try {
       const v = localStorage.getItem(VF_AUTO_STORE);
       if (v === VF_HELIKOPTER || v === VF_FLUGZEUG) return vfHeliErlaubt() ? v : 'v5r';
@@ -50198,6 +50269,7 @@
   // nur ueber vfHandlingSetzen(), das den Zwischenspeicher mitzieht.
   let vfHandlingCache = null;
   function vfHandling() {
+    if (vfMpZwang && vfMpZwang.fg) return vfMpZwang.fg;
     if (vfHandlingCache === null) {
       let v = null;
       try { v = localStorage.getItem(VF_HANDLING_STORE); } catch (e) { /* privat */ }
@@ -50616,6 +50688,10 @@
   const VF_SPRIT_REF_E = 1200, VF_SPRIT_MIN = 0.04;
   const VF_SPRIT_STUFEN = [{ id: 'aus', f: 0, name: 'Aus' }, { id: 'halb', f: 0.5, name: '0,5x' }, { id: 'eins', f: 1, name: '1x' }, { id: 'zwei', f: 2, name: '2x' }];
   function vfSpritStufe() {
+    if (vfMpZwang && vfMpZwang.spr) {
+      const sz = VF_SPRIT_STUFEN.find((x) => x.id === vfMpZwang.spr);
+      if (sz) return sz;
+    }
     try { const v = localStorage.getItem(VF_SPRIT_STORE); const s = VF_SPRIT_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
     return VF_SPRIT_STUFEN[2];   // Vorgabe 1x
   }
@@ -50646,6 +50722,10 @@
   const VF_REIFEN_STORE = 'omegasim-vf-reifenverschleiss';
   const VF_REIFEN_STUFEN = VF_SPRIT_STUFEN;
   function vfReifenStufe() {
+    if (vfMpZwang && vfMpZwang.rei) {
+      const rz = VF_REIFEN_STUFEN.find((x) => x.id === vfMpZwang.rei);
+      if (rz) return rz;
+    }
     try { const v = localStorage.getItem(VF_REIFEN_STORE); const s = VF_REIFEN_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
     return VF_REIFEN_STUFEN[2];   // Vorgabe 1x
   }
@@ -57300,6 +57380,18 @@
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
     VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
+    // v1.8.267: Laufzeit-Zwang (Fahrgefuehl, Spritverbrauch, Reifenverschleiss, Fahrzeug) nur fuer diese Fahrt.
+    vfMpZwangSetzen(opts.zwang || null);
+    VF.mpFuelVorher = null;
+    VF.mpTyreVorher = null;
+    if (vfMpZwang && vfMpZwang.spr && vfMpZwang.spr !== 'aus' && typeof fuelDrainPerSec === 'number' && !(fuelDrainPerSec > 0)) {
+      VF.mpFuelVorher = fuelDrainPerSec;
+      fuelDrainPerSec = 1;
+    }
+    if (vfMpZwang && vfMpZwang.rei && vfMpZwang.rei !== 'aus' && typeof physEngine !== 'undefined' && physEngine && physEngine.config && !(physEngine.config.tyreEffect > 0)) {
+      VF.mpTyreVorher = physEngine.config.tyreEffect;
+      physEngine.config.tyreEffect = 1;
+    }
     const schicht = document.createElement('div');
     schicht.className = 'vf-schicht';
     const lbl = (txt) => '<span class="vf-lbl">' + txt + '</span>';
@@ -57383,7 +57475,7 @@
     // Alphakanal der Leinwand (Vorgabe) senkte jede halbdurchsichtige Flaeche (Schatten, Geist, Rauch) die Deckkraft des
     // Bildes, und der helle Seitenhintergrund schien durch. alpha: false = undurchsichtige Leinwand.
     const gl = cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: !!opts.ar }) || cv.getContext('experimental-webgl', { alpha: false });
-    if (!gl) { schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
+    if (!gl) { vfMpZwangAufraeumen(); schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
     if (VF.ar) cv.style.visibility = 'hidden';
     // v1.6.73: in AR (WebXR und Marker) kein Dunst/Nebel - er beginnt 250 Einheiten vor dem Auge, in AR (1:2) also schon
     // ~67 cm vor der Kamera, und alles wurde zur hellen Dunstfarbe hin verwaschen ("alles ist viel zu hell"). Jede Fahrt
@@ -57411,7 +57503,7 @@
     VF.himmelRaum = !VF.ar && !VF.marker && !(frei && frei.himmel) && !vfZimmerAn();
     try {
       VF.prog = vfProgramm(gl);
-    } catch (e) { vfMpUmgSetzen(null); schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
+    } catch (e) { vfMpUmgSetzen(null); vfMpZwangAufraeumen(); schicht.remove(); showHudToast('WebGL: ' + e.message); return false; }
     VF.loc = null; VF.lenkIst = 0; VF.kam = null; VF.himmelProg = null; VF.himmel = null;
     // Die Seite unter der 3D-Schicht ruht (kein Neuzeichnen); Startaufstellung, Ampel und Meldungen
     // kommen per CSS darueber (body.vf-an).
@@ -58724,8 +58816,9 @@
     return true;
   }
   function virtuellBeenden() {
-    vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.aktiv) vfZeitenAbschluss();
+    vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
+    vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
@@ -66787,9 +66880,11 @@
     const wer = car && car.device ? String(car.device.id) : 'spieler1';
     const f = e.fahrer[wer] || (e.fahrer[wer] = { name: '', beste: null, medaille: 0, runden: 0 });
     f.name = car ? garageLabel(car) : t('Spieler 1');
+    const autoName = (typeof vfAktiv === 'function' && vfAktiv() && typeof vfAutoName === 'function' && typeof vfAutoWahl === 'function')
+      ? vfAutoName(vfAutoWahl()) : (car ? garageLabel(car) : '');
     f.runden += 1;
     const neu = f.beste === null || ms < f.beste;
-    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); }
+    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); if (autoName) f.auto = autoName; }
     if (sterne > f.medaille) f.medaille = sterne;
     bestzeitSchreiben(alle);
     return { sterne, neu };
@@ -66824,7 +66919,9 @@
       h += '<div class="ta-stand">' + esc(t('Noch keine Zeit auf dieser Strecke.')) + '</div>';
     } else {
       h += '<div class="ta-kopf">' + esc(t('Bisher gewonnen')) + '</div><table class="ta-stand">'
-        + fahrer.map((f) => '<tr><td>' + esc(f.name || '?') + '</td><td>' + esc(formatLapTime(f.beste)) + '</td><td>'
+        + fahrer.map((f) => '<tr><td>' + esc(f.name || '?')
+          + (f.auto && f.auto !== f.name ? ' <span class="muted">(' + esc(f.auto) + ')</span>' : '')
+          + '</td><td>' + esc(formatLapTime(f.beste)) + '</td><td>'
           + (typeof chSterneText === 'function' ? chSterneText(f.medaille) : '') + ' '
           + esc(typeof chSterneName === 'function' ? chSterneName(f.medaille) : '') + '</td></tr>').join('')
         + '</table>';
@@ -75627,7 +75724,7 @@
       // Online-Eintraege tragen runden_ms, lokale runden; beides auf runden_ms vereinheitlichen,
       // damit die 3er-Serie rechnen kann (chZeichneDreier liest z.runden_ms).
       const eintraege = (data.times[idC] || []).map((z) => ({ zeit_ms: +z.zeit, fahrer: z.fahrer || '',
-        geraet: z.geraet, auto: '', runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
+        geraet: z.geraet, auto: z.auto || '', runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
           : (Array.isArray(z.runden) ? z.runden : undefined) }));
       return { zeiten: eintraege.map((z) => z.zeit_ms), online: !!data.online, eintraege };
     }
@@ -157141,6 +157238,172 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  stAdd('Online v1.8.267: 2 Taegliche Raeume, Zwang-Optionen vorab, Auto bei Zeiten & Strecken-Vorschau', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const cfVor = { aktiv: imCf.aktiv, state: imCf.state, rtt: imCf.rtt };
+    const rsVor = raceState;
+    const tilesVor = currentTrackTiles;
+    const hVor = localStorage.getItem(VF_HANDLING_STORE);
+    const sVor = localStorage.getItem(VF_SPRIT_STORE);
+    const rVor = localStorage.getItem(VF_REIFEN_STORE);
+    const aVor = localStorage.getItem(VF_AUTO_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    const fuelVor = fuelDrainPerSec;
+    const tyreVor = physEngine && physEngine.config ? physEngine.config.tyreEffect : 1;
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    const zwVor = IM_ZWANG_PAARE.map(([v]) => !!($(v) && $(v).checked));
+    try {
+      // 1. Beide Taeglichen Raeume (DAY24 Pacejka + DAYGT GT3) mit Strecken-Vorschau SVG im Server-Browser
+      const gem = imBrowserMischen([
+        { code: 'DAY24', rname: 'Tägliches Training (Pacejka)', track: 'Balkonia 50 Kilometers', tc: 'SBRLGR3LGHLGLJR4G3R2', n: 2, max: 8, m: 'v', fg: 'schnell', phase: 'rennen', modus: 'practice', limit: 0, fest: true },
+        { code: 'DAYGT', rname: 'Tägliches Training (GT3)', track: 'Balkonia 50 Kilometers', tc: 'SBRLGR3LGHLGLJR4G3R2', n: 1, max: 8, m: 'v', fg: 'gt3', phase: 'rennen', modus: 'practice', limit: 0, fest: true }
+      ], []);
+      if (gem.length !== 2 || gem[0].code !== 'DAY24' || gem[1].code !== 'DAYGT') f.push('2 Taegliche Raeume nicht korrekt gemischt');
+      imBrowserZeichnen(gem, Date.now());
+      const brHtml = ($('im-liste') && $('im-liste').innerHTML) || '';
+      if (brHtml.indexOf('DAY24') < 0 || brHtml.indexOf('DAYGT') < 0 || brHtml.indexOf('<svg') < 0) {
+        f.push('Server-Browser fehlt DAY24/DAYGT oder Strecken-Vorschau SVG');
+      }
+
+      // 2. Zwang-Optionen vor dem Erstellen synchronisieren + Plan packen + Vorab-Strecken-Vorschau
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      const testTiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles;
+      currentTrackTiles = testTiles;
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_SPRIT_STORE, 'aus');
+      localStorage.setItem(VF_REIFEN_STORE, 'aus');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      vfHandlingCache = null;
+      im.an = false; im.raum = null; im.rennen = null;
+      imZeichnen();
+      const vorHtml = ($('im-vorher-strecke') && $('im-vorher-strecke').innerHTML) || '';
+      if (vorHtml.indexOf('<svg') < 0) f.push('Vorab-Strecken-Vorschau SVG fehlt in #im-vorher-strecke');
+
+      const setChk = (id, v) => { const el = $(id); if (el) { el.checked = v; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+      setChk('im-zw-fg', true);
+      setChk('im-zw-spr', true);
+      setChk('im-zw-rei', true);
+      setChk('im-zw-umg', false);
+      setChk('im-zw-auto', true);
+      if (!($('im-force-preset') && $('im-force-preset').checked && $('im-in-zw-spr') && $('im-in-zw-spr').checked && $('im-in-zw-auto') && $('im-in-zw-auto').checked && $('im-in-zw-umg') && !$('im-in-zw-umg').checked)) {
+        f.push('Zwang-Checkboxen vorab/innen nicht synchron');
+      }
+      const plan = imPlanBauen();
+      const pd = imPlanDaten(plan);
+      if (!pd.fz || !pd.fz.zwFg || !pd.fz.zwSpr || !pd.fz.zwRei || pd.fz.zwUmg !== 0 || !pd.fz.zwAuto) {
+        f.push('imPlanBauen Zwang-Flags fehlerhaft: ' + JSON.stringify(pd.fz));
+      }
+      if (pd.umg !== undefined) f.push('umg im Plan obwohl zwUmg=0');
+      const zw = imPlanZwang(plan);
+      if (!zw || zw.fg !== 'gt3' || zw.spr !== 'eins' || zw.rei !== 'eins' || zw.auto !== 'v5r') {
+        f.push('imPlanZwang fehlerhaft: ' + JSON.stringify(zw));
+      }
+
+      // 3. Laufzeit-Zwang im virtuellen Fahren (ohne Solo-localStorage zu ueberschreiben!) + Raum-Vorschau SVG + Auto im HUD
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_SPRIT_STORE, 'aus');
+      localStorage.setItem(VF_REIFEN_STORE, 'aus');
+      localStorage.setItem(VF_AUTO_STORE, 'boxer96');
+      vfHandlingCache = null;
+      fuelDrainPerSec = 0;
+      if (physEngine && physEngine.config) physEngine.config.tyreEffect = 0;
+
+      const pacPlan = {
+        modus: 'practice', limit: 0, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({
+          st: { m: 'v', f: '', g: 0, c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' },
+          fz: { m: 'v', fg: 'schnell', zw: 1, zwFg: 1, zwSpr: 1, zwRei: 1, zwUmg: 1, zwAuto: 0, sprS: 'eins', reiS: 'eins', spr: 1, rei: 1 },
+          fest: 1
+        })
+      };
+      im.an = true; im.code = 'DAY24'; im.pid = 'p1'; im.host = '';
+      im.raum = {
+        code: 'DAY24', host: '', fest: true, max: 8, phase: 'rennen', rname: 'Tägliches Training (Pacejka)',
+        plan: pacPlan, start: { nr: 20799, at: Date.now() - 4000 },
+        spieler: [
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'boxer96' }, alter: 0, s: { r: '20799', n: 2, b: 14100, l: 14200, f: 0, a: 'boxer96' } },
+          { pid: 'p2', name: 'Bob', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20799', n: 2, b: 14500, l: 14600, f: 0, a: 'v5r' } }
+        ]
+      };
+      imZeichnen();
+      const ovMini = $('im-ov-strecke-mini');
+      if (!ovMini || ovMini.hidden || ovMini.innerHTML.indexOf('<svg') < 0) {
+        f.push('Raum-Ueberblick Strecken-Vorschau SVG fehlt');
+      }
+      const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
+      if (ovAuto.indexOf(t('Spritverbrauch')) < 0 || ovAuto.indexOf(t('Reifenverschleiß')) < 0) {
+        f.push('Raum-Ueberblick zeigt erzwungenen Sprit/Reifen nicht: ' + ovAuto);
+      }
+
+      // Unterschiedliche Autos -> .vf-mp-auto im HUD sichtbar; gleiche Autos -> ausgeblendet
+      const zDiff = imStandZeilen(im.raum.spieler, imStrecke().sk, 'practice', 20799, 'p1');
+      if (!imAutosUnterscheiden(zDiff)) f.push('imAutosUnterscheiden false trotz verschiedener Autos');
+      const zGleich = imStandZeilen([
+        { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20799', n: 1, b: 14100, a: 'v5r' } },
+        { pid: 'p2', name: 'Bob', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20799', n: 1, b: 14500, a: 'v5r' } }
+      ], imStrecke().sk, 'practice', 20799, 'p1');
+      if (imAutosUnterscheiden(zGleich)) f.push('imAutosUnterscheiden true bei identischen Autos');
+
+      im.rennen = { nr: 20799, at: Date.now() - 4000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      let gespeichert = null;
+      if (skVor) skVirtuellFahrtEnde = (d) => { gespeichert = d; };
+      const pacZwang = imPlanZwang(pacPlan);
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, zwang: pacZwang, mpZeiten: true })) {
+        f.push('virtuellStarten mit Zwang fehlgeschlagen');
+      } else {
+        if (vfHandling() !== 'schnell') f.push('Laufzeit-Handling nicht auf schnell erzwungen: ' + vfHandling());
+        if (vfSpritStufe().id !== 'eins' || !(fuelDrainPerSec > 0)) f.push('Spritverbrauch nicht erzwungen');
+        if (vfReifenStufe().id !== 'eins' || !(physEngine && physEngine.config && physEngine.config.tyreEffect > 0)) f.push('Reifenverschleiss nicht erzwungen');
+        imStandZeichnen();
+        const lstHtml = (VF.hud && VF.hud.querySelector('.vf-mp-liste') && VF.hud.querySelector('.vf-mp-liste').innerHTML) || '';
+        if (lstHtml.indexOf('vf-mp-auto') < 0 || lstHtml.indexOf('Vulture') < 0) {
+          f.push('Auto-Modell fehlt im MP-HUD bei verschiedenen Autos: ' + lstHtml);
+        }
+        if (VF.zeitLauf) VF.zeitLauf.runden.push(14100);
+        virtuellBeenden();
+        if (!gespeichert || gespeichert.fahrgefuehl !== 'vf-schnell' || !gespeichert.auto) {
+          f.push('Gespeicherte Zeit fehlt erzwungenes Handling oder Auto: ' + JSON.stringify(gespeichert));
+        }
+        // Nach Beenden: Solo-localStorage & Regler sauber wiederhergestellt!
+        if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3' || localStorage.getItem(VF_SPRIT_STORE) !== 'aus' || localStorage.getItem(VF_REIFEN_STORE) !== 'aus') {
+          f.push('Solo-localStorage durch MP-Zwang ueberschrieben');
+        }
+        if (fuelDrainPerSec !== 0 || (physEngine && physEngine.config && physEngine.config.tyreEffect !== 0)) {
+          f.push('fuelDrainPerSec/tyreEffect nach virtuellBeenden nicht wiederhergestellt');
+        }
+      }
+      mass.push('DAY24+DAYGT, Zwang vorab/Laufzeit (Solo unberuehrt), Auto bei Zeiten/HUD, Strecken-Vorschau SVG');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      imCf.aktiv = cfVor.aktiv; imCf.state = cfVor.state; imCf.rtt = cfVor.rtt;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      fuelDrainPerSec = fuelVor;
+      if (physEngine && physEngine.config) physEngine.config.tyreEffect = tyreVor;
+      if (hVor === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, hVor);
+      if (sVor === null) localStorage.removeItem(VF_SPRIT_STORE); else localStorage.setItem(VF_SPRIT_STORE, sVor);
+      if (rVor === null) localStorage.removeItem(VF_REIFEN_STORE); else localStorage.setItem(VF_REIFEN_STORE, rVor);
+      if (aVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, aVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      vfHandlingCache = null;
+      IM_ZWANG_PAARE.forEach(([v, i], idx) => {
+        if ($(v)) $(v).checked = zwVor[idx];
+        if ($(i)) $(i).checked = zwVor[idx];
+      });
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -159270,6 +159533,54 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Der Stand eines Spielers zaehlt nur fuer das laufende Rennen (Feld r = Rennnummer).
   function imStandVon(p, nr) { return p && p.s && String(p.s.r) === String(nr) ? p.s : null; }
   function imIstTraining(modus) { return modus === 'practice' || modus === 'qualifying'; }
+  function imAutoKurzName(idOderName, istVirt) {
+    const raw = String(idOderName || '').trim();
+    if (!raw) return '';
+    if (istVirt && typeof vfAutoName === 'function') {
+      const n = vfAutoName(raw);
+      if (n && n !== raw) return n;
+    }
+    return raw;
+  }
+  function imAktuellesAutoId() {
+    try {
+      const virt = (typeof vfAktiv === 'function' && vfAktiv()) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+      if (virt && typeof vfAutoWahl === 'function') {
+        if (typeof VF !== 'undefined' && VF.aktiv && VF.hubschrauber) {
+          return VF.flieger && typeof VF_FLUGZEUG !== 'undefined' ? VF_FLUGZEUG
+            : (typeof VF_HELIKOPTER !== 'undefined' ? VF_HELIKOPTER : vfAutoWahl());
+        }
+        return vfAutoWahl();
+      }
+      if (typeof playerCar !== 'undefined' && playerCar) {
+        return typeof garageLabel === 'function' ? String(garageLabel(playerCar) || '').slice(0, 32)
+          : String(carModellWert(playerCar.modellId) || '').slice(0, 32);
+      }
+    } catch (e) { /* egal */ }
+    return '';
+  }
+  function imStandAutoAktualisieren(besteMs) {
+    if (!im.rennen) return imAktuellesAutoId();
+    const aktuell = imAktuellesAutoId();
+    if (Number.isFinite(besteMs) && besteMs > 0) {
+      if (!im.rennen.besteMs || besteMs < im.rennen.besteMs) {
+        im.rennen.besteMs = besteMs;
+        im.rennen.besteAuto = aktuell;
+      }
+      return im.rennen.besteAuto || aktuell;
+    }
+    return im.rennen.besteAuto || aktuell;
+  }
+  // Prueft, ob sich die gefahrenen Fahrzeuge in einer Rangliste unterscheiden (mind. 2 verschiedene Autos).
+  function imAutosUnterscheiden(zeilen) {
+    const gesehen = new Set();
+    for (const z of (zeilen || [])) {
+      const a = String((z && z.auto) || '').trim();
+      if (a) gesehen.add(a);
+      if (gesehen.size >= 2) return true;
+    }
+    return false;
+  }
   // Rangliste aus Sicht dieses Geraets: Spieler auf derselben Strecke (Schluessel sk) werden gewertet, die anderen stehen
   // darunter mit "andere Strecke" (Zeiten nicht vergleichbar). Rennen: Runden, dann Gesamtzeit; Training/Qualifying:
   // beste Runde. Abstand zum Ersten in s, bei weniger Runden in Runden.
@@ -159277,7 +159588,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const zeilen = (spieler || []).map((p, i) => {
       const s = imStandVon(p, nr) || {};
       const info = p.info || {};
-      return { pid: p.pid, name: p.name || '?', m: info.m === 'v' ? 'v' : 'r', ich: p.pid === meinPid,
+      const istV = info.m === 'v';
+      const autoRoh = s.a || info.a || '';
+      return { pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
+               auto: imAutoKurzName(autoRoh, istV),
                anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
                l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
                aktiv: imAktiv(p), ord: i, rang: null, abstand: '' };
@@ -160296,33 +160610,91 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imZuruecksetzen(warHost ? t('Raum geschlossen.') : t('Raum verlassen.'));
     try { await imPost(d); } catch (e) { /* der Server raeumt nach 3 min selbst auf */ }
   }
-  // v1.8.162 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
-  // auch im Raum angezeigt werden." Kompakte Fahrzeugeinstellungen des Hosts fuer plan.x.fz (~60 Zeichen).
+  // v1.8.267 BESTELLT: Optionen vor dem Raumerstellen, was der Host erzwingt (Strecke ist immer identisch).
+  // Die Felder vor dem Erstellen (#im-zw-*) und im Raum (#im-force-preset, #im-in-zw-*) bleiben immer synchron.
+  const IM_ZWANG_PAARE = [
+    ['im-zw-fg', 'im-force-preset', 'fg', true],
+    ['im-zw-spr', 'im-in-zw-spr', 'spr', false],
+    ['im-zw-rei', 'im-in-zw-rei', 'rei', false],
+    ['im-zw-umg', 'im-in-zw-umg', 'umg', true],
+    ['im-zw-auto', 'im-in-zw-auto', 'auto', false]
+  ];
+  function imZwangLesen() {
+    const o = { fg: true, spr: false, rei: false, umg: true, auto: false };
+    IM_ZWANG_PAARE.forEach(([vorId, inId, key, def]) => {
+      const el = (im.an && $(inId)) || $(vorId) || $(inId);
+      o[key] = el ? !!el.checked : def;
+    });
+    return o;
+  }
+  function imZwangSyncVon(quellId) {
+    for (const [vorId, inId] of IM_ZWANG_PAARE) {
+      if (quellId === vorId && $(vorId) && $(inId)) $(inId).checked = $(vorId).checked;
+      else if (quellId === inId && $(vorId) && $(inId)) $(vorId).checked = $(inId).checked;
+    }
+  }
+  // v1.8.162/v1.8.267 BESTELLT: "Track, Fahrzeugeinstellungen, und Rennueberblick (Art, zB Anzahl Runden oder Minuten) sollte
+  // auch im Raum angezeigt werden." Kompakte Fahrzeugeinstellungen + Zwang-Optionen des Hosts fuer plan.x.fz.
   function imFahrzeugInfos() {
     const virt = imVirtuell();
-    let fg = '', sch = false, spr = false, rei = false;
+    let fg = '', auto = '', sprS = '', reiS = '', sch = false, spr = false, rei = false;
     try {
       if (virt) {
         fg = typeof vfHandling === 'function' ? vfHandling() : 'gt3';
-        spr = typeof vfSpritFaktor === 'function' ? vfSpritFaktor() > 0 : false;
-        rei = typeof vfReifenFaktor === 'function' ? vfReifenFaktor() > 0 : false;
+        auto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+        sprS = typeof vfSpritStufe === 'function' ? vfSpritStufe().id : 'eins';
+        reiS = typeof vfReifenStufe === 'function' ? vfReifenStufe().id : 'eins';
+        spr = sprS !== 'aus';
+        rei = reiS !== 'aus';
       } else {
         fg = (typeof window.__presetActive === 'function' && window.__presetActive()) || 'eigen';
+        auto = (typeof playerCar !== 'undefined' && playerCar && typeof carModellWert === 'function')
+          ? String(carModellWert(playerCar.modellId) || '').slice(0, 24) : '';
         sch = !!($('setting-crash-damage') && $('setting-crash-damage').checked && $('setting-crash-schaden') && $('setting-crash-schaden').checked);
         spr = !!($('setting-fuel-drain') && Number($('setting-fuel-drain').value) > 0);
         rei = !!($('setting-tyres') && Number($('setting-tyres').value) > 0);
       }
     } catch (e) { /* Standardwerte */ }
-    const zwEl = $('im-force-preset');
-    const zw = zwEl ? !!zwEl.checked : !!($('mp-force-preset') && $('mp-force-preset').checked);
-    return { m: virt ? 'v' : 'r', fg, zw: zw ? 1 : 0, sch: sch ? 1 : 0, spr: spr ? 1 : 0, rei: rei ? 1 : 0 };
+    const z = imZwangLesen();
+    // Wird Spritverbrauch oder Reifenverschleiss ausdruecklich erzwungen, mindestens 1x ('eins') aktivieren.
+    const sprZwangStufe = virt ? (z.spr ? (sprS && sprS !== 'aus' ? sprS : 'eins') : sprS) : '';
+    const reiZwangStufe = virt ? (z.rei ? (reiS && reiS !== 'aus' ? reiS : 'eins') : reiS) : '';
+    return {
+      m: virt ? 'v' : 'r',
+      fg,
+      auto: String(auto || '').slice(0, 24),
+      sprS: sprZwangStufe,
+      reiS: reiZwangStufe,
+      zw: z.fg ? 1 : 0,
+      zwFg: z.fg ? 1 : 0,
+      zwSpr: z.spr ? 1 : 0,
+      zwRei: z.rei ? 1 : 0,
+      zwUmg: z.umg ? 1 : 0,
+      zwAuto: z.auto ? 1 : 0,
+      sch: sch ? 1 : 0,
+      spr: (spr || z.spr) ? 1 : 0,
+      rei: (rei || z.rei) ? 1 : 0
+    };
+  }
+  // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
+  function imPlanZwang(plan) {
+    const p = imPlanDaten(plan);
+    const fz = p && p.fz && typeof p.fz === 'object' ? p.fz : null;
+    if (!fz || fz.m !== 'v') return null;
+    const o = {};
+    const zwFg = fz.zwFg !== undefined ? !!fz.zwFg : !!fz.zw;
+    if (zwFg && fz.fg) o.fg = fz.fg;
+    if (fz.zwSpr) o.spr = (fz.sprS && fz.sprS !== 'aus') ? fz.sprS : 'eins';
+    if (fz.zwRei) o.rei = (fz.reiS && fz.reiS !== 'aus') ? fz.reiS : 'eins';
+    if (fz.zwAuto && fz.auto) o.auto = fz.auto;
+    return Object.keys(o).length ? o : null;
   }
   // Kompakter Fingerabdruck der Host-Einstellungen, damit Aenderungen im Menue den Raumueberblick live aktualisieren.
   function imPlanFingerabdruck() {
     try {
       const fz = imFahrzeugInfos();
       const st = imMenueStrecke();
-      const umg = typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : null;
+      const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : null;
       return JSON.stringify([
         st && st.m, st && st.f, st && st.g, st && st.c ? st.c.slice(0, 80) : '',
         typeof raceMode !== 'undefined' ? raceMode : '', typeof raceLimit !== 'undefined' ? raceLimit : 0,
@@ -160330,7 +160702,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
         typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
         typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
-        fz.fg, fz.zw, fz.sch, fz.spr, fz.rei, umg
+        fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
       ]);
     } catch (e) { return ''; }
   }
@@ -160367,7 +160739,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { st = null; }
     if (st && !st.f && !st.c) st = null;
     const mRoh = extraMeister || p.meister || null;
-    const umg = typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
+    const umg = fz.zwUmg && typeof vfMpUmgAktuell === 'function' ? vfMpUmgAktuell(!!(st && st.f)) : undefined;
     const x = { st: st || undefined, ord: imReihenfolge(), fz, umg, meister: imMeisterPlanKurz(mRoh), wetterPlan: p.wetterPlan, wind: p.wind, zev: p.zev };
     let xs = JSON.stringify(x);
     if (xs.length > 1500) { delete x.zev; xs = JSON.stringify(x); }
@@ -160510,10 +160882,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try { e = mpEigenerStand(); } catch (x) { e = null; }
     imPosProbe();   // v1.8.155: die neueste Probe frisch mitschicken (nicht bis zu 333 ms alt)
     const p = im.posPuffer.splice(0, im.posPuffer.length).slice(-4);
+    const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
-             l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: e && e.beste ? Math.round(e.beste * 1000) : null,
+             l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
-             pt: im.rennen.pt || 'v', p };
+             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p };
   }
   async function imTakt() {
     im.timer = null;
@@ -160854,11 +161227,22 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!imVirtuell() && typeof meisterMpUebernehmen === 'function') meisterMpUebernehmen(mPlan);
     }
     if (plan.preset && typeof applyPreset === 'function') { try { applyPreset(plan.preset); } catch (e) { /* eigene Abstimmung */ } }
-    // v1.8.162: Virtuelles Fahrgefuehl erzwingen, wenn vom Host aktiviert.
-    if (plan.fz && plan.fz.zw && plan.fz.m === 'v' && plan.fz.fg && typeof vfHandlingSetzen === 'function') {
-      try { vfHandlingSetzen(plan.fz.fg); } catch (e) { /* bleibt */ }
-    }
+    const zwang = imPlanZwang(plan);
+    const umgPlan = (plan.fz && plan.fz.zwUmg === 0) ? null : (plan.umg || null);
     const virt = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell();
+    // Echtes Fahren: wenn der Host Spritverbrauch oder Reifenverschleiss erzwingt, aktivieren.
+    if (!virt && plan.fz) {
+      if (plan.fz.zwSpr && typeof fuelDrainPerSec === 'number' && !(fuelDrainPerSec > 0)) {
+        const fd = $('setting-fuel-drain');
+        if (fd) { fd.value = '1'; fd.dispatchEvent(new Event('input', { bubbles: true })); }
+        else fuelDrainPerSec = 1;
+      }
+      if (plan.fz.zwRei && typeof physEngine !== 'undefined' && physEngine && physEngine.config && !(physEngine.config.tyreEffect > 0)) {
+        const ty = $('setting-tyres');
+        if (ty) { ty.value = '1'; ty.dispatchEvent(new Event('input', { bubbles: true })); }
+        else physEngine.config.tyreEffect = 1;
+      }
+    }
     if (im.rennen) im.rennen.pt = virt ? 'v' : 'r';
     const ampel = () => {
       startRaceCountdown(nachstieg ? Date.now() : lokal, plan);
@@ -160902,7 +161286,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!nachstieg && lokal < Date.now() + 300) return fehlschlag(t('Das Rennen im Raum läuft schon, du steigst beim nächsten ein.'));
       if (document.body.classList.contains('k-titel-an')) { try { showTab('fahren'); } catch (e) { /* egal */ } }
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
-      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: plan.umg || null, mpZeiten: true };
+      const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: platz, umg: umgPlan, zwang, mpZeiten: true };
       if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
@@ -160925,7 +161309,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
     if (ziel.fehler || (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei])) return false;
-    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: plan.umg || null, mpZeiten: true };
+    const umgPlan = (plan.fz && plan.fz.zwUmg === 0) ? null : (plan.umg || null);
+    const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: imGitterPlatz(plan.ord), umg: umgPlan, zwang: imPlanZwang(plan), mpZeiten: true };
     if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
@@ -162487,6 +162872,35 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (s < 3600) return Math.floor(s / 60) + ' ' + t('Min.');
     return Math.floor(s / 3600) + ' ' + t('Std.');
   }
+  // v1.8.267 BESTELLT: "Zeige bei Strecke im Multiplayer menü das Layout als Vorschau".
+  // Rendert eine kompakte SVG-Vorschau aus einem gebauten Streckencode (commMiniHtml) oder einer freien Strecke (vfLadeKarteSvg).
+  const imFreiVorschauLaden = new Set();
+  function imStreckeVorschauHtml(st) {
+    if (!st) return '';
+    try {
+      const code = typeof st === 'string' ? st : (st.c || '');
+      const frei = typeof st === 'object' ? (st.f || '') : '';
+      if (frei) {
+        if (typeof vfFreiCache !== 'undefined' && vfFreiCache[frei] && vfFreiCache[frei].pts && typeof vfLadeKarteSvg === 'function') {
+          return vfLadeKarteSvg(null, vfFreiCache[frei].pts) || '';
+        }
+        if (typeof vfFreiLaden === 'function' && typeof VF_FREIE !== 'undefined' && VF_FREIE[frei] && !imFreiVorschauLaden.has(frei)) {
+          imFreiVorschauLaden.add(frei);
+          vfFreiLaden(frei).then(() => { imZeichnen(); imBrowserZeichnen(imBrowser.raeume); }).catch(() => {});
+        }
+        return '';
+      }
+      if (code) {
+        if (typeof commMiniHtml === 'function') return commMiniHtml(code) || '';
+        const p = typeof codeToTrack === 'function' ? codeToTrack(code) : null;
+        if (p && p.tiles && typeof renderTrackPreview === 'function') {
+          const merk = trackRotationDeg; trackRotationDeg = 0;
+          try { return renderTrackPreview(p.tiles, null, {}).html || ''; } finally { trackRotationDeg = merk; }
+        }
+      }
+    } catch (e) { /* ohne Vorschau */ }
+    return '';
+  }
   function imBrowserZeichnen(raeume, jetzt) {
     const tb = $('im-liste');
     if (!tb) return;
@@ -162509,8 +162923,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const st = imBrowserStatusText(r, now);
       const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
       const trName = r.track ? t(r.track) : '–';
+      const mini = (r.tc || r.tf) ? imStreckeVorschauHtml({ c: r.tc || '', f: r.tf || '' }) : '';
       return '<tr' + (fest ? ' class="im-fest-zeile"' : '') + '><td><b>' + imEsc(titel) + '</b>'
-        + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td><td>' + imEsc(trName) + '</td>'
+        + (fest ? ' <span class="im-badge">24/7</span>' : '') + '</td>'
+        + '<td><div class="im-browser-strecke">' + (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
+        + '<span>' + imEsc(trName) + '</span></div></td>'
         + '<td>' + (r.n || 0) + '/' + (r.max || 8) + '</td>'
         + '<td title="' + imEsc(r.m === 'v' ? t('virtuell') : t('echt')) + '">' + IM_SYMBOL[r.m === 'v' ? 'v' : 'r'] + '</td>'
         + '<td><span class="im-phase im-phase-' + imEsc(r.phase || 'lobby') + '">' + imEsc(st) + '</span></td>'
@@ -162590,6 +163007,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imBrowserTakt() {
     const offen = imBrowserOffen();
     if (offen && !imBrowser.timer) {
+      imZeichnen();
       imBrowserLaden();
       imBrowser.timer = setInterval(() => { if (imBrowserOffen()) imBrowserLaden(); else imBrowserTakt(); }, IM_BROWSER_MS);
     } else if (!offen && imBrowser.timer) {
@@ -162664,15 +163082,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const strecke = stName + ' · ' + (modusArt === 'v' ? t('Virtuell') : t('Echt')) + umgTxt + (st ? ' (' + t('erzwungen') + ')' : '');
     // 2. Fahrzeugeinstellungen
     const autoTeile = [];
-    const erzwungen = !!(p.preset || (fz && fz.zw));
-    autoTeile.push(imFahrgefuehlName(fz, p.preset) + (erzwungen ? ' (' + t('erzwungen') + ')' : ''));
+    const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
+    autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
+    if (fz && fz.zwAuto && fz.auto) {
+      autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
+    }
     if (p.pit > 0) autoTeile.push(t('Boxenstopps') + ': ' + p.pit);
     if (p.tank > 0) autoTeile.push(t('Tank') + ': ' + p.tank + ' L');
-    else if (fz && fz.spr) autoTeile.push(t('Spritverbrauch'));
+    if (fz && fz.zwSpr) autoTeile.push(t('Spritverbrauch') + ' (' + t('erzwungen') + ')');
+    else if (!(p.tank > 0) && fz && fz.spr) autoTeile.push(t('Spritverbrauch'));
+    if (fz && fz.zwRei) autoTeile.push(t('Reifenverschleiß') + ' (' + t('erzwungen') + ')');
+    else if (fz && fz.rei) autoTeile.push(t('Reifenverschleiß'));
     if (p.wx && p.wx !== 'dry') autoTeile.push(imWetterName(p.wx) + (p.wxChange ? ' (' + t('wechselnd') + ')' : ''));
     else if (p.wxChange) autoTeile.push(t('Wetter wechselnd'));
     if (fz && fz.sch) autoTeile.push(t('Schaden'));
-    if (fz && fz.rei) autoTeile.push(t('Reifenverschleiß'));
     if (p.autoGelb && p.autoGelb !== 'aus') autoTeile.push(t('Auto-Gelb') + ': ' + (p.autoGelb === 'alle' ? t('alle') : t('NPCs')));
     // 3. Rennueberblick
     const rennTeile = [];
@@ -162686,7 +163109,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     if (p.fest || (raum && raum.fest)) rennTeile.push(t('Täglicher Streckenwechsel'));
     else if (raum && raum.phase === 'rennen') rennTeile.push(t('läuft'));
-    return { strecke, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
+    return { strecke, st, auto: autoTeile.join(' · '), rennen: rennTeile.join(' · ') };
   }
   function imUeberblickZeichnen(raum) {
     if (!raum) return;
@@ -162695,6 +163118,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if ($('im-ov-k-auto')) $('im-ov-k-auto').textContent = t('Fahrzeugeinstellungen');
     if ($('im-ov-k-rennen')) $('im-ov-k-rennen').textContent = t('Rennüberblick');
     if ($('im-ov-strecke')) $('im-ov-strecke').textContent = d.strecke;
+    const miniEl = $('im-ov-strecke-mini');
+    if (miniEl) {
+      const svg = imStreckeVorschauHtml(d.st);
+      miniEl.hidden = !svg;
+      if (miniEl._svg !== svg) { miniEl._svg = svg; miniEl.innerHTML = svg; }
+    }
     if ($('im-ov-auto')) $('im-ov-auto').textContent = d.auto;
     if ($('im-ov-rennen')) $('im-ov-rennen').textContent = d.rennen;
   }
@@ -162814,9 +163243,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
           : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
       }
-    } else if ($('im-start')) {
-      const startTxt = t('Rennen für alle starten');
-      if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
+    } else {
+      const vorSt = $('im-vorher-strecke');
+      if (vorSt) {
+        let st = null;
+        try { st = imMenueStrecke(); } catch (e) { st = null; }
+        if (st && (st.f || st.c)) {
+          const mini = imStreckeVorschauHtml(st);
+          const html = (mini ? '<span class="im-browser-mini" aria-hidden="true">' + mini + '</span>' : '')
+            + '<span>' + imEsc(imStName(st)) + '</span>';
+          if (vorSt._html !== html) { vorSt._html = html; vorSt.innerHTML = html; }
+        } else {
+          if (vorSt._html !== '') { vorSt._html = ''; vorSt.innerHTML = ''; }
+        }
+      }
+      if ($('im-start')) {
+        const startTxt = t('Rennen für alle starten');
+        if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
+      }
     }
     imStandZeichnen();
     imFahrenKachel();
@@ -162879,8 +163323,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (imAktivRennen && im.raum) {
       const plan = im.raum.plan || {};
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const zeigAuto = imAutosUnterscheiden(z);
       const maxSp = Number(im.raum.max) || 8;
-      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Daily Practice') : im.code) + ' · ' + z.length + '/' + maxSp;
+      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Tägliches Training') : im.code) + ' · ' + z.length + '/' + maxSp;
       html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(kopfRechts) + '</span></div>'
         + z.map((r) => {
           const istTrain = plan.modus === 'practice';
@@ -162888,8 +163333,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             ? (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))
             : ((r.f ? '🏁 ' : (r.g ? '⚑ ' : '')) + (r.abstand || (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))));
           const links = (r.rang ? r.rang + '. ' : '') + r.name;
+          const autoHtml = zeigAuto && r.auto ? '<span class="vf-mp-auto">' + imEsc(r.auto) + '</span>' : '';
           return '<div class="vf-z vf-mp-spieler' + (r.ich ? ' vf-mp-ich' : '') + (r.aktiv ? '' : ' vf-mp-blass') + '">'
-            + '<span>' + imEsc(links) + '</span><span>' + imEsc(wert) + '</span></div>';
+            + '<span>' + imEsc(links) + autoHtml + '</span><span>' + imEsc(wert) + '</span></div>';
         }).join('');
     } else if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) {
       const pids = Object.keys(mg.geister);
@@ -162928,12 +163374,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (imAktivRennen) {
       const plan = im.raum.plan || {};
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const zeigAuto = imAutosUnterscheiden(z);
       tabHtml = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
         + z.map((r) => {
           const g = !r.ich && im.geister ? im.geister[r.pid] : null;
           const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
           return '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
             + '<td class="im-n">' + imEsc(r.name)
+            + (zeigAuto && r.auto ? ' <span class="im-stand-auto">' + imEsc(r.auto) + '</span>' : '')
             + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : (abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : ''))
             + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
             + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>';
@@ -163353,15 +163801,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (im.rennen) {
       let e = null;
       try { e = mpEigenerStand(); } catch (x) { e = null; }
+      const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
       const s = {
         r: String(im.rennen.nr),
         n: e ? e.laps : 0,
         z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
         l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
-        b: e && e.beste ? Math.round(e.beste * 1000) : null,
+        b: besteMs,
         f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
         g: imGelbFeld(),
-        pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r')
+        pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
+        a: imStandAutoAktualisieren(besteMs)
       };
       const key = JSON.stringify(s);
       if (key !== imCf.lastStandKey || imImRennen()) {
@@ -163665,6 +164115,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #im-stand td { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #im-stand td.im-n { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
     #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: 9px; }
+    #im-stand .im-stand-auto { color: #94a3b8; font-size: 9.5px; font-weight: 400; margin-left: 3px; }
     #im-stand .im-stand-kopf { font-size: 10px; opacity: .75; letter-spacing: .08em; }
     #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
     #im-stand .im-gelb { color: #ffd400; }
@@ -163678,6 +164129,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #sub-mp-inet #im-code-feld { text-transform: uppercase; letter-spacing: .15em; font-family: monospace; width: 8em; }
     #sub-mp-inet #im-raumname { width: 13em; }
     #sub-mp-inet .im-pub-wahl, #sub-mp-inet .im-force { display: inline-flex; align-items: center; gap: 6px; }
+    #sub-mp-inet .im-zwang-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); }
+    #sub-mp-inet .im-zwang-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    #sub-mp-inet .im-zwang-liste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    #sub-mp-inet .im-force-gruppe { padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+    #sub-mp-inet .im-ov-strecke-zeile { display: flex; align-items: center; gap: 10px; }
+    #sub-mp-inet .im-ov-mini { flex: 0 0 auto; width: 76px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(0,0,0,.22); padding: 3px; overflow: hidden; }
+    #sub-mp-inet .im-ov-mini svg { width: 100%; height: 100%; display: block; }
+    #sub-mp-inet .im-browser-strecke { display: inline-flex; align-items: center; gap: 8px; }
+    #sub-mp-inet .im-vorher-strecke { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 500; color: var(--text); }
+    #sub-mp-inet .im-browser-mini { flex: 0 0 auto; width: 42px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: rgba(0,0,0,.2); padding: 2px; overflow: hidden; }
+    #sub-mp-inet .im-browser-mini svg { width: 100%; height: 100%; display: block; }
     #sub-mp-inet .im-ich td { font-weight: 700; }
     #sub-mp-inet .im-badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(255,255,255,.1); color: var(--muted); }
     #sub-mp-inet .im-browser { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); }
@@ -163759,10 +164221,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
     ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required',
-     'race-fuel-start', 'race-auto-gelb', 'im-force-preset', 'setting-crash-damage', 'setting-crash-schaden',
+     'race-fuel-start', 'race-auto-gelb', 'setting-crash-damage', 'setting-crash-schaden',
      'setting-fuel-drain', 'setting-tyres'].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener('change', imPlanGeaendert);
+    });
+    IM_ZWANG_PAARE.forEach(([vorId, inId]) => {
+      [vorId, inId].forEach((id) => {
+        const el = $(id);
+        if (el) el.addEventListener('change', () => { imZwangSyncVon(id); imPlanGeaendert(); });
+      });
     });
     document.addEventListener('visibilitychange', () => imBrowserTakt());
     // v1.8.175/v1.8.183: Wenn der Host den Tab/die App schliesst, Raum per keepalive-POST schliessen, damit er nicht im Browser haengt.

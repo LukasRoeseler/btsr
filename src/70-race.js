@@ -2064,9 +2064,11 @@
     const wer = car && car.device ? String(car.device.id) : 'spieler1';
     const f = e.fahrer[wer] || (e.fahrer[wer] = { name: '', beste: null, medaille: 0, runden: 0 });
     f.name = car ? garageLabel(car) : t('Spieler 1');
+    const autoName = (typeof vfAktiv === 'function' && vfAktiv() && typeof vfAutoName === 'function' && typeof vfAutoWahl === 'function')
+      ? vfAutoName(vfAutoWahl()) : (car ? garageLabel(car) : '');
     f.runden += 1;
     const neu = f.beste === null || ms < f.beste;
-    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); }
+    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); if (autoName) f.auto = autoName; }
     if (sterne > f.medaille) f.medaille = sterne;
     bestzeitSchreiben(alle);
     return { sterne, neu };
@@ -2101,7 +2103,9 @@
       h += '<div class="ta-stand">' + esc(t('Noch keine Zeit auf dieser Strecke.')) + '</div>';
     } else {
       h += '<div class="ta-kopf">' + esc(t('Bisher gewonnen')) + '</div><table class="ta-stand">'
-        + fahrer.map((f) => '<tr><td>' + esc(f.name || '?') + '</td><td>' + esc(formatLapTime(f.beste)) + '</td><td>'
+        + fahrer.map((f) => '<tr><td>' + esc(f.name || '?')
+          + (f.auto && f.auto !== f.name ? ' <span class="muted">(' + esc(f.auto) + ')</span>' : '')
+          + '</td><td>' + esc(formatLapTime(f.beste)) + '</td><td>'
           + (typeof chSterneText === 'function' ? chSterneText(f.medaille) : '') + ' '
           + esc(typeof chSterneName === 'function' ? chSterneName(f.medaille) : '') + '</td></tr>').join('')
         + '</table>';

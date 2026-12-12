@@ -44143,3 +44143,169 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  stAdd('Online v1.8.267: 2 Taegliche Raeume, Zwang-Optionen vorab, Auto bei Zeiten & Strecken-Vorschau', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const cfVor = { aktiv: imCf.aktiv, state: imCf.state, rtt: imCf.rtt };
+    const rsVor = raceState;
+    const tilesVor = currentTrackTiles;
+    const hVor = localStorage.getItem(VF_HANDLING_STORE);
+    const sVor = localStorage.getItem(VF_SPRIT_STORE);
+    const rVor = localStorage.getItem(VF_REIFEN_STORE);
+    const aVor = localStorage.getItem(VF_AUTO_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    const fuelVor = fuelDrainPerSec;
+    const tyreVor = physEngine && physEngine.config ? physEngine.config.tyreEffect : 1;
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    const zwVor = IM_ZWANG_PAARE.map(([v]) => !!($(v) && $(v).checked));
+    try {
+      // 1. Beide Taeglichen Raeume (DAY24 Pacejka + DAYGT GT3) mit Strecken-Vorschau SVG im Server-Browser
+      const gem = imBrowserMischen([
+        { code: 'DAY24', rname: 'Tägliches Training (Pacejka)', track: 'Balkonia 50 Kilometers', tc: 'SBRLGR3LGHLGLJR4G3R2', n: 2, max: 8, m: 'v', fg: 'schnell', phase: 'rennen', modus: 'practice', limit: 0, fest: true },
+        { code: 'DAYGT', rname: 'Tägliches Training (GT3)', track: 'Balkonia 50 Kilometers', tc: 'SBRLGR3LGHLGLJR4G3R2', n: 1, max: 8, m: 'v', fg: 'gt3', phase: 'rennen', modus: 'practice', limit: 0, fest: true }
+      ], []);
+      if (gem.length !== 2 || gem[0].code !== 'DAY24' || gem[1].code !== 'DAYGT') f.push('2 Taegliche Raeume nicht korrekt gemischt');
+      imBrowserZeichnen(gem, Date.now());
+      const brHtml = ($('im-liste') && $('im-liste').innerHTML) || '';
+      if (brHtml.indexOf('DAY24') < 0 || brHtml.indexOf('DAYGT') < 0 || brHtml.indexOf('<svg') < 0) {
+        f.push('Server-Browser fehlt DAY24/DAYGT oder Strecken-Vorschau SVG');
+      }
+
+      // 2. Zwang-Optionen vor dem Erstellen synchronisieren + Plan packen + Vorab-Strecken-Vorschau
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      const testTiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles;
+      currentTrackTiles = testTiles;
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_SPRIT_STORE, 'aus');
+      localStorage.setItem(VF_REIFEN_STORE, 'aus');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      vfHandlingCache = null;
+      im.an = false; im.raum = null; im.rennen = null;
+      imZeichnen();
+      const vorHtml = ($('im-vorher-strecke') && $('im-vorher-strecke').innerHTML) || '';
+      if (vorHtml.indexOf('<svg') < 0) f.push('Vorab-Strecken-Vorschau SVG fehlt in #im-vorher-strecke');
+
+      const setChk = (id, v) => { const el = $(id); if (el) { el.checked = v; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+      setChk('im-zw-fg', true);
+      setChk('im-zw-spr', true);
+      setChk('im-zw-rei', true);
+      setChk('im-zw-umg', false);
+      setChk('im-zw-auto', true);
+      if (!($('im-force-preset') && $('im-force-preset').checked && $('im-in-zw-spr') && $('im-in-zw-spr').checked && $('im-in-zw-auto') && $('im-in-zw-auto').checked && $('im-in-zw-umg') && !$('im-in-zw-umg').checked)) {
+        f.push('Zwang-Checkboxen vorab/innen nicht synchron');
+      }
+      const plan = imPlanBauen();
+      const pd = imPlanDaten(plan);
+      if (!pd.fz || !pd.fz.zwFg || !pd.fz.zwSpr || !pd.fz.zwRei || pd.fz.zwUmg !== 0 || !pd.fz.zwAuto) {
+        f.push('imPlanBauen Zwang-Flags fehlerhaft: ' + JSON.stringify(pd.fz));
+      }
+      if (pd.umg !== undefined) f.push('umg im Plan obwohl zwUmg=0');
+      const zw = imPlanZwang(plan);
+      if (!zw || zw.fg !== 'gt3' || zw.spr !== 'eins' || zw.rei !== 'eins' || zw.auto !== 'v5r') {
+        f.push('imPlanZwang fehlerhaft: ' + JSON.stringify(zw));
+      }
+
+      // 3. Laufzeit-Zwang im virtuellen Fahren (ohne Solo-localStorage zu ueberschreiben!) + Raum-Vorschau SVG + Auto im HUD
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_SPRIT_STORE, 'aus');
+      localStorage.setItem(VF_REIFEN_STORE, 'aus');
+      localStorage.setItem(VF_AUTO_STORE, 'boxer96');
+      vfHandlingCache = null;
+      fuelDrainPerSec = 0;
+      if (physEngine && physEngine.config) physEngine.config.tyreEffect = 0;
+
+      const pacPlan = {
+        modus: 'practice', limit: 0, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({
+          st: { m: 'v', f: '', g: 0, c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' },
+          fz: { m: 'v', fg: 'schnell', zw: 1, zwFg: 1, zwSpr: 1, zwRei: 1, zwUmg: 1, zwAuto: 0, sprS: 'eins', reiS: 'eins', spr: 1, rei: 1 },
+          fest: 1
+        })
+      };
+      im.an = true; im.code = 'DAY24'; im.pid = 'p1'; im.host = '';
+      im.raum = {
+        code: 'DAY24', host: '', fest: true, max: 8, phase: 'rennen', rname: 'Tägliches Training (Pacejka)',
+        plan: pacPlan, start: { nr: 20799, at: Date.now() - 4000 },
+        spieler: [
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'boxer96' }, alter: 0, s: { r: '20799', n: 2, b: 14100, l: 14200, f: 0, a: 'boxer96' } },
+          { pid: 'p2', name: 'Bob', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20799', n: 2, b: 14500, l: 14600, f: 0, a: 'v5r' } }
+        ]
+      };
+      imZeichnen();
+      const ovMini = $('im-ov-strecke-mini');
+      if (!ovMini || ovMini.hidden || ovMini.innerHTML.indexOf('<svg') < 0) {
+        f.push('Raum-Ueberblick Strecken-Vorschau SVG fehlt');
+      }
+      const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
+      if (ovAuto.indexOf(t('Spritverbrauch')) < 0 || ovAuto.indexOf(t('Reifenverschleiß')) < 0) {
+        f.push('Raum-Ueberblick zeigt erzwungenen Sprit/Reifen nicht: ' + ovAuto);
+      }
+
+      // Unterschiedliche Autos -> .vf-mp-auto im HUD sichtbar; gleiche Autos -> ausgeblendet
+      const zDiff = imStandZeilen(im.raum.spieler, imStrecke().sk, 'practice', 20799, 'p1');
+      if (!imAutosUnterscheiden(zDiff)) f.push('imAutosUnterscheiden false trotz verschiedener Autos');
+      const zGleich = imStandZeilen([
+        { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20799', n: 1, b: 14100, a: 'v5r' } },
+        { pid: 'p2', name: 'Bob', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '20799', n: 1, b: 14500, a: 'v5r' } }
+      ], imStrecke().sk, 'practice', 20799, 'p1');
+      if (imAutosUnterscheiden(zGleich)) f.push('imAutosUnterscheiden true bei identischen Autos');
+
+      im.rennen = { nr: 20799, at: Date.now() - 4000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      let gespeichert = null;
+      if (skVor) skVirtuellFahrtEnde = (d) => { gespeichert = d; };
+      const pacZwang = imPlanZwang(pacPlan);
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, zwang: pacZwang, mpZeiten: true })) {
+        f.push('virtuellStarten mit Zwang fehlgeschlagen');
+      } else {
+        if (vfHandling() !== 'schnell') f.push('Laufzeit-Handling nicht auf schnell erzwungen: ' + vfHandling());
+        if (vfSpritStufe().id !== 'eins' || !(fuelDrainPerSec > 0)) f.push('Spritverbrauch nicht erzwungen');
+        if (vfReifenStufe().id !== 'eins' || !(physEngine && physEngine.config && physEngine.config.tyreEffect > 0)) f.push('Reifenverschleiss nicht erzwungen');
+        imStandZeichnen();
+        const lstHtml = (VF.hud && VF.hud.querySelector('.vf-mp-liste') && VF.hud.querySelector('.vf-mp-liste').innerHTML) || '';
+        if (lstHtml.indexOf('vf-mp-auto') < 0 || lstHtml.indexOf('Vulture') < 0) {
+          f.push('Auto-Modell fehlt im MP-HUD bei verschiedenen Autos: ' + lstHtml);
+        }
+        if (VF.zeitLauf) VF.zeitLauf.runden.push(14100);
+        virtuellBeenden();
+        if (!gespeichert || gespeichert.fahrgefuehl !== 'vf-schnell' || !gespeichert.auto) {
+          f.push('Gespeicherte Zeit fehlt erzwungenes Handling oder Auto: ' + JSON.stringify(gespeichert));
+        }
+        // Nach Beenden: Solo-localStorage & Regler sauber wiederhergestellt!
+        if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3' || localStorage.getItem(VF_SPRIT_STORE) !== 'aus' || localStorage.getItem(VF_REIFEN_STORE) !== 'aus') {
+          f.push('Solo-localStorage durch MP-Zwang ueberschrieben');
+        }
+        if (fuelDrainPerSec !== 0 || (physEngine && physEngine.config && physEngine.config.tyreEffect !== 0)) {
+          f.push('fuelDrainPerSec/tyreEffect nach virtuellBeenden nicht wiederhergestellt');
+        }
+      }
+      mass.push('DAY24+DAYGT, Zwang vorab/Laufzeit (Solo unberuehrt), Auto bei Zeiten/HUD, Strecken-Vorschau SVG');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      imCf.aktiv = cfVor.aktiv; imCf.state = cfVor.state; imCf.rtt = cfVor.rtt;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      fuelDrainPerSec = fuelVor;
+      if (physEngine && physEngine.config) physEngine.config.tyreEffect = tyreVor;
+      if (hVor === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, hVor);
+      if (sVor === null) localStorage.removeItem(VF_SPRIT_STORE); else localStorage.setItem(VF_SPRIT_STORE, sVor);
+      if (rVor === null) localStorage.removeItem(VF_REIFEN_STORE); else localStorage.setItem(VF_REIFEN_STORE, rVor);
+      if (aVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, aVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      vfHandlingCache = null;
+      IM_ZWANG_PAARE.forEach(([v, i], idx) => {
+        if ($(v)) $(v).checked = zwVor[idx];
+        if ($(i)) $(i).checked = zwVor[idx];
+      });
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

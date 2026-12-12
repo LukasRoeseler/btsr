@@ -389,16 +389,17 @@ await test('4. Plan (x up to 2000, practice limit 0), Start (broadcast to all), 
   assert.equal(hStart.start.nr, 1);
   assert.ok(hStart.start.at > Date.now() + 4000 && hStart.start.at <= Date.now() + 7000);
 
-  // Guest sends stand (lap 2, real car pt:'r') -> host receives, LobbyDO updates progress.
+  // Guest sends stand (lap 2, real car pt:'r', car model a:'Vulture V5.R') -> host receives, LobbyDO updates progress.
   roomDO.lastLobbyPush = 0; // bypass 5 s throttle for deterministic check
   await roomDO.webSocketMessage(guestClient.peer, JSON.stringify({
-    t: 'stand', s: { r: '1', n: 2, z: 34500, l: 17100, b: 17100, f: 0, g: '', pt: 'r' }
+    t: 'stand', s: { r: '1', n: 2, z: 34500, l: 17100, b: 17100, f: 0, g: '', pt: 'r', a: 'Vulture V5.R' }
   }));
   const hStand = JSON.parse(hostClient.received.pop());
   assert.equal(hStand.t, 'stand');
   assert.equal(hStand.pid, guestJ.pid);
   assert.equal(hStand.s.n, 2);
   assert.equal(hStand.s.pt, 'r');
+  assert.equal(hStand.s.a, 'Vulture V5.R');
 
   const listJson = await (await h.call('/rooms')).json();
   const roomEntry = listJson.raeume.find((r) => r.code === code);
@@ -626,26 +627,53 @@ await test('11. Cross-network bridge: optional requested room code on POST /room
   assert.deepEqual(JSON.parse(guestWs.received[0]), { t: 'umzug_as', code: 'AB234' });
 });
 
-await test('12. Daily Practice dedicated room (DAY24): pinned in /rooms, 8-player cap, practice virtual only, daily rotation, never closes on leave', async () => {
+await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, built tracks with pit lane, forced handling+fuel+tyres, daily rotation', async () => {
   const h = createMockHarness();
   const list0 = await (await h.call('/rooms')).json();
   assert.equal(list0.ok, true);
-  assert.equal(list0.raeume.length, 1);
-  const d0 = list0.raeume[0];
-  assert.equal(d0.code, 'DAY24');
-  assert.equal(d0.fest, true);
-  assert.equal(d0.m, 'v');
-  assert.equal(d0.modus, 'practice');
-  assert.equal(d0.limit, 0);
-  assert.equal(d0.max, 8);
-  assert.equal(d0.n, 0);
-  assert.ok(d0.track && d0.track.length > 3, 'daily room must have a track name');
+  assert.equal(list0.raeume.length, 2, 'both daily rooms must be pinned in /rooms');
+  const dPac = list0.raeume[0];
+  const dGt3 = list0.raeume[1];
+  assert.equal(dPac.code, 'DAY24');
+  assert.equal(dGt3.code, 'DAYGT');
+  assert.equal(dPac.fg, 'schnell');
+  assert.equal(dGt3.fg, 'gt3');
+  for (const d0 of [dPac, dGt3]) {
+    assert.equal(d0.fest, true);
+    assert.equal(d0.m, 'v');
+    assert.equal(d0.modus, 'practice');
+    assert.equal(d0.limit, 0);
+    assert.equal(d0.max, 8);
+    assert.equal(d0.n, 0);
+    assert.ok(d0.track && d0.track.length > 3, 'daily room must have a track name');
+    assert.ok(d0.tc && d0.tc.indexOf('B') >= 0, 'daily track must be built Carrera track with pit lane B');
+    assert.equal(d0.tf, '', 'daily room must not use free/OSM tracks');
+  }
 
-  // Cannot create a normal room with reserved code DAY24
-  const badCreate = await h.call('/rooms', { method: 'POST', body: JSON.stringify({ code: 'DAY24', name: 'Hijack' }) });
-  assert.equal(badCreate.status, 409);
+  // Cannot create a normal room with reserved codes DAY24 or DAYGT
+  const bad1 = await h.call('/rooms', { method: 'POST', body: JSON.stringify({ code: 'DAY24', name: 'Hijack' }) });
+  const bad2 = await h.call('/rooms', { method: 'POST', body: JSON.stringify({ code: 'DAYGT', name: 'Hijack' }) });
+  assert.equal(bad1.status, 409);
+  assert.equal(bad2.status, 409);
 
-  // Join 8 players -> all succeed; 9th rejected with 409
+  // Join DAY24 (Pacejka) & DAYGT (GT3) and verify forced handling + fuel + tyre wear + built track with B
+  const jGt3 = await (await h.call('/rooms/DAYGT/join', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'GT3Driver', info: { m: 'v', a: 'boxer96' } })
+  })).json();
+  assert.equal(jGt3.ok, true);
+  assert.equal(jGt3.code, 'DAYGT');
+  const xGt3 = JSON.parse(jGt3.raum.plan.x);
+  assert.equal(xGt3.st.f, '');
+  assert.ok(xGt3.st.c && xGt3.st.c.indexOf('B') >= 0);
+  assert.equal(xGt3.fz.fg, 'gt3');
+  assert.equal(xGt3.fz.zwFg, 1);
+  assert.equal(xGt3.fz.zwSpr, 1);
+  assert.equal(xGt3.fz.zwRei, 1);
+  assert.equal(xGt3.fz.sprS, 'eins');
+  assert.equal(xGt3.fz.reiS, 'eins');
+
+  // Join 8 players into DAY24 -> all succeed; 9th rejected with 409
   const joined = [];
   for (let i = 0; i < 8; i++) {
     const res = await h.call('/rooms/DAY24/join', {
@@ -661,6 +689,12 @@ await test('12. Daily Practice dedicated room (DAY24): pinned in /rooms, 8-playe
     assert.equal(j.raum.plan.limit, 0);
     const x = JSON.parse(j.raum.plan.x);
     assert.equal(x.st.m, 'v');
+    assert.equal(x.st.f, '');
+    assert.ok(x.st.c && x.st.c.indexOf('B') >= 0, 'DAY24 track must be built with pit lane B');
+    assert.equal(x.fz.fg, 'schnell');
+    assert.equal(x.fz.zwFg, 1);
+    assert.equal(x.fz.zwSpr, 1);
+    assert.equal(x.fz.zwRei, 1);
     assert.equal(x.fest, 1);
     assert.ok(x.umg && x.umg.bo === 'rore');
     joined.push(j);
@@ -669,7 +703,10 @@ await test('12. Daily Practice dedicated room (DAY24): pinned in /rooms, 8-playe
   assert.equal(ninth.status, 409, '9th player must be rejected');
 
   const list8 = await (await h.call('/rooms')).json();
+  assert.equal(list8.raeume[0].code, 'DAY24');
   assert.equal(list8.raeume[0].n, 8);
+  assert.equal(list8.raeume[1].code, 'DAYGT');
+  assert.equal(list8.raeume[1].n, 1);
 
   // Player 1 & 2 connect via WS; host-only commands ignored; leaving must NOT close room
   const ws1 = (await h.call(`/ws?code=DAY24&pid=${joined[0].pid}&tok=${joined[0].tok}`, { headers: { Upgrade: 'websocket' } })).webSocket;
@@ -688,9 +725,14 @@ await test('12. Daily Practice dedicated room (DAY24): pinned in /rooms, 8-playe
   assert.equal(ws2Msgs.some((m) => m.t === 'raum_zu'), false, 'leaving DAY24 must never close room');
   assert.equal(Object.keys(dailyDO.raum.spieler).length, 7);
 
-  // Daily rotation across consecutive Berlin dates
-  const dayA = workerMod.dailyInfo(Date.UTC(2026, 11, 11, 12, 0, 0));
-  const dayB = workerMod.dailyInfo(Date.UTC(2026, 11, 12, 12, 0, 0));
+  // Daily rotation across consecutive Berlin dates (always built tracks with pit lane B, never free tracks)
+  for (let d = 0; d < 14; d++) {
+    const info = workerMod.dailyInfo(Date.UTC(2026, 11, 1 + d, 12, 0, 0), 'DAY24');
+    assert.ok(info.track.c && info.track.c.indexOf('B') >= 0, 'day ' + d + ' track must have pit lane B');
+    assert.ok(!info.track.f, 'day ' + d + ' must not be a free track');
+  }
+  const dayA = workerMod.dailyInfo(Date.UTC(2026, 11, 11, 12, 0, 0), 'DAY24');
+  const dayB = workerMod.dailyInfo(Date.UTC(2026, 11, 12, 12, 0, 0), 'DAY24');
   assert.notEqual(dayA.key, dayB.key);
   assert.notEqual(dayA.track.n, dayB.track.n, 'consecutive days must rotate tracks');
 
@@ -705,10 +747,13 @@ await test('12. Daily Practice dedicated room (DAY24): pinned in /rooms, 8-playe
   for (let i = 1; i < 8; i++) {
     await h.call('/rooms/DAY24/leave', { method: 'POST', body: JSON.stringify({ pid: joined[i].pid, tok: joined[i].tok }) });
   }
+  await h.call('/rooms/DAYGT/leave', { method: 'POST', body: JSON.stringify({ pid: jGt3.pid, tok: jGt3.tok }) });
   assert.equal(dailyDO.raum, null, 'empty DAY24 releases RAM for hibernation');
   const listEmpty = await (await h.call('/rooms')).json();
   assert.equal(listEmpty.raeume[0].code, 'DAY24');
   assert.equal(listEmpty.raeume[0].n, 0);
+  assert.equal(listEmpty.raeume[1].code, 'DAYGT');
+  assert.equal(listEmpty.raeume[1].n, 0);
   const rejoinRes = await h.call('/rooms/DAY24/join', { method: 'POST', body: JSON.stringify({ name: 'Fresh', info: { m: 'v' } }) });
   assert.equal(rejoinRes.status, 200, 'DAY24 remains joinable after emptying');
   assert.equal(h.audit.sqlExecCalls, 0);

@@ -4166,6 +4166,7 @@
   .vf-mp-spieler > :nth-child(2) { white-space: nowrap; }
   .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
   .vf-mp-spieler.vf-mp-blass { opacity: .5; }
+  .vf-mp-auto { font-size: .78em; font-weight: 400; color: var(--vf-dim); margin-left: .35em; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -6346,7 +6347,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.266</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.268</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7707,6 +7708,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer: Jetzt zwei feste Trainingsr&#228;ume auf t&#228;glich wechselnden gebauten Carrera-Strecken mit Boxengasse &#8211; T&#228;gliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgef&#252;hl und T&#228;gliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgef&#252;hl, jeweils mit erzwungenem Spritverbrauch und Reifenverschlei&#223;. Vor dem Erstellen eines eigenen Raums kannst du jetzt w&#228;hlen, was f&#252;r alle erzwungen wird (Fahrgef&#252;hl, Spritverbrauch, Reifenverschlei&#223;, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der G&#228;ste bleiben unber&#252;hrt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgef&#252;hrt. Au&#223;erdem zeigt das Mehrspieler-Men&#252; jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-&#220;berblick und vor dem Erstellen.</li>
         <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
         <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>
         <li>Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-H&#246;henprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Ma&#223;stab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-wei&#223;en Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten K&#252;hlturm, dem ehemaligen Kraftwerk, Boxengeb&#228;ude, Startampel-Gantry und OSM-Waldg&#252;rtel.</li>
@@ -11220,6 +11222,17 @@
           <label class="small">Raumname <input type="text" id="im-raumname" maxlength="24" autocomplete="off" placeholder="optional" data-preset-skip></label>
           <label class="small im-pub-wahl"><input type="checkbox" id="im-pub" checked> &Ouml;ffentlich</label>
         </div>
+        <!-- v1.8.267 BESTELLT: Optionen vor dem Erstellen, was fuer alle erzwungen wird (Strecke immer identisch). -->
+        <div class="im-zwang-box" id="im-zwang-vorher">
+          <div class="im-zwang-kopf"><span>F&uuml;r alle erzwingen</span> <span class="im-badge">Strecke: immer identisch</span> <span class="im-vorher-strecke" id="im-vorher-strecke" data-i18n-skip></span></div>
+          <div class="im-zwang-liste">
+            <label class="small im-force"><input type="checkbox" id="im-zw-fg" checked> Fahrgef&uuml;hl</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-spr"> Spritverbrauch</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-rei"> Reifenverschlei&szlig;</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-umg" checked> Streckenumgebung</label>
+            <label class="small im-force"><input type="checkbox" id="im-zw-auto"> Fahrzeug</label>
+          </div>
+        </div>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:8px">
           <label class="small">Raumcode <input type="text" id="im-code-feld" maxlength="7" autocomplete="off" data-i18n-skip data-preset-skip></label>
           <button type="button" id="im-bei">Raum beitreten</button>
@@ -11240,9 +11253,9 @@
       <div id="im-innen" hidden>
         <div class="im-code-zeile">Raumcode <b id="im-code" data-i18n-skip></b> <button type="button" id="im-code-kopieren">Kopieren</button> <span class="im-badge" id="im-vis" data-i18n-skip></span></div>
         <div class="muted" id="im-plan" data-i18n-skip></div>
-        <!-- v1.8.162 BESTELLT: Strecke, Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
+        <!-- v1.8.162/v1.8.267 BESTELLT: Strecke (mit Layout-Vorschau), Fahrzeugeinstellungen und Rennueberblick im Raum anzeigen. -->
         <div class="im-ueberblick" id="im-ueberblick" data-i18n-skip>
-          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div>
+          <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-strecke">Strecke</div><div class="im-ov-strecke-zeile"><span class="im-ov-mini" id="im-ov-strecke-mini" hidden></span><div class="im-ov-v" id="im-ov-strecke">&ndash;</div></div></div>
           <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-auto">Fahrzeugeinstellungen</div><div class="im-ov-v" id="im-ov-auto">&ndash;</div></div>
           <div class="im-ov-karte"><div class="im-ov-k" id="im-ov-k-rennen">Renn&uuml;berblick</div><div class="im-ov-v" id="im-ov-rennen">&ndash;</div></div>
         </div>
@@ -11253,7 +11266,13 @@
           <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
           <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
-          <label class="small im-force" id="im-force-zeile" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrzeugeinstellungen auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrzeugeinstellungen erzwingen</label>
+          <div class="im-zwang-liste im-force-gruppe" id="im-force-zeile">
+            <label class="small im-force" title="Die Strecke des Hosts gilt immer für alle; zusätzlich Fahrgefühl auf alle setzen"><input type="checkbox" id="im-force-preset" checked> Fahrgef&uuml;hl erzwingen</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-spr"> Spritverbrauch</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-rei"> Reifenverschlei&szlig;</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-umg" checked> Streckenumgebung</label>
+            <label class="small im-force"><input type="checkbox" id="im-in-zw-auto"> Fahrzeug</label>
+          </div>
           <button type="button" id="im-p2p-neu" hidden>Neu verbinden</button>
           <button type="button" class="warn" id="im-weg">Raum verlassen</button>
         </div>
