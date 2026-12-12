@@ -4216,6 +4216,28 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum). */
+  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+    background: rgba(11, 16, 26, .86); border: 1px solid rgba(110, 193, 255, .36);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .48); color: #eef3fb; font: 600 13px/1.2 var(--font-sans, system-ui, sans-serif);
+    pointer-events: auto; z-index: 8; max-width: calc(100vw - 24px); backdrop-filter: blur(6px); }
+  .vf-zuschauer-bar[hidden] { display: none !important; }
+  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: rgba(255, 255, 255, .10); color: #eef3fb;
+    border: 1px solid rgba(255, 255, 255, .20); border-radius: 999px; padding: 6px 12px; font: 700 12.5px/1.1 inherit;
+    min-height: 32px; white-space: nowrap; }
+  .vf-zuschauer-bar button:hover { background: rgba(255, 255, 255, .20); border-color: rgba(255, 255, 255, .42); }
+  .vf-zuschauer-bar button.vf-z-raum { background: rgba(226, 62, 74, .22); border-color: rgba(226, 62, 74, .58); color: #fff; }
+  .vf-zuschauer-bar button.vf-z-raum:hover { background: rgba(226, 62, 74, .38); }
+  .vf-z-info { display: flex; flex-direction: column; align-items: center; min-width: 150px; max-width: 260px; padding: 0 6px; overflow: hidden; }
+  .vf-z-name { font-size: 13.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-z-meta { font-size: 11px; color: #9ec5eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
+  .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
+  .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="reset"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="autoreset"],
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="box"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="flag"],
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="licht"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="touch"] { display: none !important; }
   /* Knoepfe oben rechts im selben Stil */
   .vf-knoepfe { position: absolute; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
   .vf-knoepfe button { background: var(--vf-bg); color: #f3f4f6; border: 0; border-top: 2px solid var(--vf-linie); border-radius: 0;
@@ -6356,7 +6378,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.275</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.276</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6414,6 +6436,8 @@
           <button type="button" class="k-knopf" id="fa-garage">Garage</button>
           <!-- v1.3.5: der WLAN-Mehrspieler als Knopf statt als Reiter, darueber der Stand. -->
           <button type="button" class="k-knopf" id="fa-mp">Mehrspieler <span class="wip-tag">WIP</span></button>
+          <!-- v1.8.276 BESTELLT: Wenn in einem Raum, in der Fahrzeug-Kachel "Raum verlassen" einblenden. -->
+          <button type="button" class="k-knopf warn" id="fa-mp-weg" hidden>Raum verlassen</button>
         </span>
       </div>
       <div class="k-kachel " id="fa-strecke" role="button" tabindex="0" data-quad="bahn">
@@ -7718,6 +7742,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Mehrspieler (Verlassen-Fix, direkter Server-Browser &amp; Zuschauer-Modus): Nach dem Verlassen eines Mehrspieler-Raums oder einer virtuellen Mehrspieler-Fahrt wird das laufende Rennen jetzt sauber beendet, sodass im FAHREN-Men&#252; kein h&#228;ngendes &#8222;Zur&#252;ck ins Rennen&#8220; mehr stehen bleibt und sofort eine andere Strecke gestartet werden kann. Ein Klick auf &#8222;Mehrspieler&#8220; f&#252;hrt jetzt direkt zum Server-Browser (bzw. in den offenen Raum); ist man in einem Raum, erscheint in der Fahrzeuge-Kachel der Knopf &#8222;Raum verlassen&#8220; samt Raumstatus. Die Auswahl der drei Mehrspieler-Typen (Internet, Android-App, PC mit Python) liegt jetzt unter Optionen &gt; Mehrspieler. Au&#223;erdem gibt es im Mehrspieler-Raum den neuen Knopf &#8222;Zuschauen&#8220;, mit dem man andere Fahrer live auf der 3D-Strecke verfolgen, per Pfeilen / Tastatur / Gamepad durch alle aktiven Autos schalten, die Kamera wechseln und jederzeit zur&#252;ck zum Raum gehen kann.</li>
         <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Gro&#223;e visuelle &#220;berarbeitung anhand aktueller Satellitenbilder und Streckenfotos bei stabilen 60 FPS in Ultra. Satelliten- und OSM-gepr&#252;fte Eifelwald- und Wiesenverteilung (dichte Gr&#252;ne-H&#246;lle-Waldwand u. a. in Fuchsr&#246;hre und Karussell, echte offene Felder und Wiesen an D&#246;ttinger H&#246;he, Flugplatz, T13 und Breidscheid) mit abgerundeten, tief belaubten Buchen-/Eichenkronen und schlanken Eifel-Fichten. Neue Wahrzeichen ohne Sponsorenlogos: Burg N&#252;rburg auf dem Gipfel, &#252;berdachte Trib&#252;ne 13 mit Sitzreihen und St&#252;tzen, T13-Boxen-/Rennleitungsgeb&#228;ude mit Startampel-Br&#252;cke, nahtlose Betonbr&#252;stung und verglaste Br&#252;cke in Breidscheid, Eifel-H&#228;user mit Satteld&#228;chern, Antoniusbuche- und Touristenfahrten-Gantries sowie 123 Kurven- und Bremsschilder. Au&#223;erdem: verwitterter Nordschleifen-Asphalt mit zwei Gummispuren ohne k&#252;nstliche Mittellinie, gealterte Karussell-Betonplatten mit sauberer Innenkante, verzinkte Doppel-Armco-Leitplanken, verwitterte ziegelrote/wei&#223;e Rattersteine ohne grellen Kunstrasen und l&#252;ckenloser Gel&#228;ndeboden ohne Himmelsl&#246;cher.</li>
         <li>Virtuelles Fahren (Kamera, Streckenrand-Physik &amp; ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, N&#228;her) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsr&#246;hre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Au&#223;erdem wurde die unnat&#252;rliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfl&#228;che ersetzt: Autos kippen beim &#220;berfahren von Randstein und Bankett nicht mehr pl&#246;tzlich schr&#228;g weg, die Neigung wird fahrwerksseitig gegl&#228;ttet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies d&#228;mpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.</li>
         <li>Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-&#220;berarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Kr&#252;mmung, glatter Reibellipse und vier unabh&#228;ngigen Reifentemperaturen (74-92 &#176;C Fenster live im HUD), Nick-Aero-Balance f&#252;r echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Z&#252;ndunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten H&#246;henstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale f&#252;r Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.</li>
@@ -11064,46 +11089,11 @@
        mitfaehrt und ueber welche Leitung. Als erste Karte in den Renneinstellungen
        schob er ausserdem Rennmodus, Rundenlogik und Ergebnisse unter den Rand. -->
   <section class="tabpage" id="tab-mp">
-    <!-- BESTELLT: "In Mehrspieler Menü: erstmal weitere Kacheln für die Modi: Über PC mit
-         Python, Über Android App, und dann darunter jeweils die Einstellungen". Beitreten,
-         Status und Rangliste gehoeren zu beiden Wegen: der Block #mp-gemeinsam wandert beim
-         Oeffnen in die jeweilige Unterseite (51-konsole.js) - so gibt es jede id nur einmal. -->
-    <div class="card subpage-home" id="sub-home-mp">
-      <h2>WLAN Mehrspieler <span class="wip-tag">experimentell</span></h2>
-      <p class="muted">
-        Mehrere Telefone, jedes mit eigenem Auto, eine gemeinsame Rangliste. Host ist entweder
-        ein PC mit einem kleinen Python-Programm oder ein Telefon mit der Android-App.
-      </p>
-      <!-- BESTELLT: "In Mehrspieler schreib dazu: Mehrspieler ist aktuell noch in der
-           Entwicklung und funktioniert nicht fehlerfrei." -->
-      <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
-      <!-- v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
-           virtual driving." Nur im Modus Virtuell sichtbar (CSS body.fm-virtuell). Alle drei Wege gehen virtuell; der
-           geteilte Bildschirm hat keine eigene Seite (startet von selbst mit zwei Pads), deshalb nur der Hinweis. -->
-      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
-
-      <!-- v1.8.162 BESTELLT: "Im Multiplayer Menue, zeig die Internet Multiplayer Kachel als erste an." -->
-      <div class="misc-grid mp-wege">
-        <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js), jetzt an erster Stelle. -->
-        <button class="misc-tile subpage-open" data-sub="mp-inet">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
-          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
-          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Raumliste oder Raumcode, direkt oder &uuml;ber Server.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="mp-app">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
-          <b>&Uuml;ber Android-App</b>
-          <span>Ein Telefon mit der App ist Host, ganz ohne PC.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="mp-pc">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
-          <b>&Uuml;ber PC mit Python</b>
-          <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
-        </button>
-      </div>
-    </div>
+    <!-- v1.8.276 BESTELLT: Klick auf Mehrspieler fuehrt direkt zum Server-Browser (#sub-mp-inet);
+         die Auswahl mit den 3 Typen (Internet, Android-App, PC mit Python) steht unter Optionen -> Mehrspieler (#sub-opt-zwei). -->
+    <div class="card subpage-home" id="sub-home-mp" hidden></div>
     <div class="card subpage" id="sub-mp-pc">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button class="misc-back subpage-back" data-tab="options" data-sub="opt-zwei">&larr; Mehrspieler</button>
       <h2>&Uuml;ber PC mit Python</h2>
       <!-- ---- DIE ANLEITUNG, UND WARUM SIE HIER STEHT --------------------------------
            Das Skript war bisher nur als Fliesstext erwaehnt: kein Link, nichts zum
@@ -11205,7 +11195,7 @@
       <div class="mp-platz"></div>
     </div>
     <div class="card subpage" id="sub-mp-app">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button class="misc-back subpage-back" data-tab="options" data-sub="opt-zwei">&larr; Mehrspieler</button>
       <h2>&Uuml;ber Android-App</h2>
       <p class="muted" id="mp-app-hinweis">Nur in der Android-App: dieses Telefon wird Host, die anderen finden es im WLAN. Im Browser geht das nicht &ndash; dort den Weg &uuml;ber den PC nehmen. Wer im Browser mitspielen will, braucht f&uuml;r das Auto die App (Web Bluetooth verlangt einen secure context; das APK hat das eingebaut).</p>
       <!-- NUR IN DER ANDROID-APP: dieses Telefon wird Host, ohne PC. -->
@@ -11225,7 +11215,7 @@
     </div>
     <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js). Direkte WebRTC-Sternverbindung mit Server-Rueckfall, Raumliste, Raumueberblick und Meisterschaften. -->
     <div class="card subpage" id="sub-mp-inet">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button type="button" class="misc-back" id="im-zurueck">&larr; Fahren</button>
       <h2>Internet Multiplayer <span class="wip-tag">WIP</span>
         <button type="button" class="opt-info-btn" id="im-erkl-knopf" aria-label="Erklärung anzeigen">i</button></h2>
       <div class="mp-erkl" id="im-erkl" hidden>
@@ -11281,6 +11271,7 @@
           <tbody id="im-lobby" data-i18n-skip></tbody></table>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
           <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
+          <button type="button" id="im-zuschauen" hidden>Zuschauen</button>
           <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
           <div class="im-zwang-liste im-force-gruppe" id="im-force-zeile">
@@ -14762,6 +14753,31 @@
     <div class="card subpage" id="sub-opt-zwei">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Mehrspieler</h2>
+      <!-- v1.8.276 BESTELLT: Auswahl mit den 3 Mehrspieler-Typen in Optionen -> Mehrspieler. -->
+      <div class="opt-head">Mehrspieler-Typ w&auml;hlen</div>
+      <p class="muted">
+        Mehrere Telefone, jedes mit eigenem Auto, eine gemeinsame Rangliste. Host ist entweder
+        ein PC mit einem kleinen Python-Programm oder ein Telefon mit der Android-App.
+      </p>
+      <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
+      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
+      <div class="misc-grid mp-wege">
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-inet">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
+          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
+          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Raumliste oder Raumcode, direkt oder &uuml;ber Server.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-app">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
+          <b>&Uuml;ber Android-App</b>
+          <span>Ein Telefon mit der App ist Host, ganz ohne PC.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-pc">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
+          <b>&Uuml;ber PC mit Python</b>
+          <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
+        </button>
+      </div>
       <div class="opt-head">Der Modus</div>
       <div class="opt-row"><div class="opt-label">Mehrspieler-Modus (2&ndash;3 Spieler)<small>Zwei oder drei Autos, je ein Controller, ein
           Rennen auf derselben Strecke. In der Garage gibt es die Rollen &bdquo;Spieler&nbsp;2&ldquo;

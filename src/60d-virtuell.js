@@ -6792,15 +6792,17 @@
     gl.clearDepth(1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(SP.p);
-    if (VF.modell && VF.tprog) {
-      vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell, vfFederSicht(), VF.pitch || 0, VF.schM);
-    } else if (VF.auto) {
-      vfMalIn(SP.f16, VF.schM, vfLage(VF.x, VF.y, VF.h));
-      gl.uniformMatrix4fv(SP.m, false, SP.f16);
-      gl.bindBuffer(gl.ARRAY_BUFFER, VF.auto.b);
-      gl.enableVertexAttribArray(SP.ap);
-      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, VF.auto.n);
+    if (!VF.zuschauer) {
+      if (VF.modell && VF.tprog) {
+        vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell, vfFederSicht(), VF.pitch || 0, VF.schM);
+      } else if (VF.auto) {
+        vfMalIn(SP.f16, VF.schM, vfLage(VF.x, VF.y, VF.h));
+        gl.uniformMatrix4fv(SP.m, false, SP.f16);
+        gl.bindBuffer(gl.ARRAY_BUFFER, VF.auto.b);
+        gl.enableVertexAttribArray(SP.ap);
+        gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, VF.auto.n);
+      }
     }
     // v1.7.24: das andere Spielerauto im geteilten Bildschirm.
     if (VF.p2 && VF.modell && VF.tprog) {
@@ -8346,7 +8348,13 @@
     if (st) st.speedKmh = 0;
     VF.dtBild = dt;
     const vorX = VF.x, vorY = VF.y;
-    if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
+    if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
     else if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
     else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
@@ -8757,6 +8765,13 @@
     if (VF.wxEinmalAt && rennZeitJetzt() >= VF.wxEinmalAt) vfWetterEinmal();
     const st = physEngine.state;
     VF.dtBild = dt;
+    // v1.8.276 BESTELLT: Zuschauer-Modus im Multiplayer-Raum (folgt dem gewaehlten Mitspieler, Autos durchschalten, kein eigenes Auto).
+    if (VF.zuschauer) {
+      vfZuschauerSchritt(dt);
+      vfMalen();
+      vfHud();
+      return;
+    }
     // RC Stunt Copter: der ganze Auto-Zweig entfaellt - Flug, Zeiten und Anzeige laufen ueber vfHubSchritt.
     if (VF.hubschrauber) {
       if (VF.modus && (VF.modus === 'endurance' || VF.modus === 'qualifying') && VF.limit) {
@@ -9513,7 +9528,13 @@
       gl.disable(gl.BLEND);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    if (VF.flieger) {
+    if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) {
       // v1.7.132: RC Flugzeug - Tore mit dem Farbprogramm, dann das Modell mit dem Auto-Shader (Lage aus vfFlugModellMatrizen).
       gl.uniform1f(L.alf, 1.0);
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
@@ -9542,9 +9563,11 @@
       }
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    } else if (VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
-    else {
+    } else if (!VF.zuschauer && VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
+    else if (!VF.zuschauer) {
       zeichne(VF.auto, vfLage(VF.x, VF.y, VF.h));
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    } else {
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     // v1.6.27: Drift-Rauch (halbdurchsichtig, schreibt keine Tiefe), mit dem Farbprogramm. v1.7.17: in Ultra als Sprites.
@@ -11173,7 +11196,13 @@
       if (A.hub !== an) { A.hub = an; u.hub.box.hidden = !an; u.acc.hidden = an; }
       if (an) {
         const F = VF.flug || { vx: 0, vy: 0 };
-        if (VF.flieger) {
+        if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) {
           // v1.7.132: RC Flugzeug - Hoehe der Raeder ueber dem Boden, Gashebel (bleibt stehen) und Fluggeschwindigkeit
           const S = F.F ? F : null, fz = S ? Math.max(0, (VF.z || 0) - vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, S.F[1]))))) : 0;
           txt(u.hub.z, 'hz', Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %');
@@ -11590,13 +11619,13 @@
     const tp = !!VF.tprog, npcs = VF.npcs || [];
     // v1.7.135 GEMELDET: "Flugzeug: ewiger Ladebildschirm" - das Flugzeug laedt kein Rad-Modell (eigenes Fahrwerk im
     // Modell), das Ladebild wartete darauf bis VF_LADE_MAX_MS.
-    const autoDa = !tp || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.radModell || !!VF.radFehl;
+    const autoDa = !tp || !!VF.zuschauer || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.radModell || !!VF.radFehl;
     const npcDa = npcs.filter((n) => n.modell || n.modellFehl).length;
     const autos = 1 + npcs.length, autosDa = (autoDa ? 1 : 0) + npcDa;
     const modelle = autoDa && radDa && npcDa === npcs.length;
     const texG = VF.texGesamt || 0, texO = VF.texOffen || 0;
     const texDa = modelle && texO <= 0;
-    const tonDa = vfLadeTonFertig(jetzt);
+    const tonDa = !!VF.zuschauer || vfLadeTonFertig(jetzt);
     // Gewichte: Strecke 1 (fertig), Rad 1, Autos je 2, Texturen 2, Klang 1.
     const texAnteil = texG > 0 ? (texG - texO) / texG : (modelle ? 1 : 0);
     const summe = 1 + (radDa ? 1 : 0) + 2 * autosDa + 2 * (modelle ? texAnteil : texAnteil * 0.5) + (tonDa ? 1 : 0);
@@ -11787,7 +11816,7 @@
     if (VF.aktiv) return false;
     Object.assign(VF_AUTO, VF_AUTO_START);
     vfHandlingCache = null;   // einmal frisch lesen (z. B. in einem anderen Tab geaendert)
-    if (!physicsEnabled) { vfStartHinweis(t('Virtuell braucht ein Fahrgefühl mit Physik (nicht RC)')); return false; }
+    if (!physicsEnabled && !opts.zuschauer) { vfStartHinweis(t('Virtuell braucht ein Fahrgefühl mit Physik (nicht RC)')); return false; }
     // Rundenuhr der vorigen Fahrt nicht mitnehmen (aus PR 4 von gnen54: "Zeitansage sofort beim Start nach
     // Ueberfahren von Start/Ziel"): die erste Ueberfahrt startet die Uhr, angesagt wird erst die erste ganze Runde.
     try { dashLapTimes = []; dashLapStart = null; } catch (e) { /* ohne */ }
@@ -11824,6 +11853,9 @@
     // v1.6.56: extern = ein Rennen der App (Challenge, Karriere, Meisterschaft) nutzt das virtuelle Auto; die virtuelle
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
+    VF.zuschauer = !!opts.zuschauer;
+    VF.zuschauerPid = '';
+    VF.zuschauerLeer = false;
     VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
     // v1.8.267: Laufzeit-Zwang (Fahrgefuehl, Spritverbrauch, Reifenverschleiss, Fahrzeug) nur fuer diese Fahrt.
     vfMpZwangSetzen(opts.zwang || null);
@@ -11865,6 +11897,12 @@
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
       + vfKnopfLeisteHtml()
+      + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
+      + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
+      + '<div class="vf-z-info"><span class="vf-z-name">' + t('Zuschauer') + '</span><span class="vf-z-meta">' + t('Warte auf aktive Fahrer …') + '</span></div>'
+      + '<button type="button" data-vf="z-next" title="' + t('Nächstes Auto') + '" aria-label="' + t('Nächstes Auto') + '">&rarr;</button>'
+      + '<button type="button" data-vf="kam" title="' + t('Kamera wechseln') + '">' + t('Kamera') + '</button>'
+      + '<button type="button" class="vf-z-raum" data-vf="z-raum">' + t('Zurück zum Raum') + '</button></div>'
       + '<span class="vf-kamfrei" hidden data-i18n-skip>' + t('Kamera frei') + ' · R3 / V: ' + t('Standard') + ' <span class="wip-tag">WIP</span></span>'
       // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
       + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Lenken') + '</span></div>'
@@ -11874,6 +11912,7 @@
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => { try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; } })());
     schicht.classList.add('vf-laedt');
+    if (VF.zuschauer) schicht.classList.add('vf-zuschauer');
     // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
     schicht.classList.toggle('vf-rcdrift', vfHandling() === 'rcdrift' && !vfHubschrauber());
     vfUiGroesseAnwenden(schicht);   // v1.7.68
@@ -12109,7 +12148,7 @@
     vfEchtesAutoNeutral(VF.vorherSpieler);
     // v1.6.27 (Issue #15): RC Stunt Copter - fliegt statt zu fahren. Kein auto.json/auto.bin, keine
     // Fahrphysik, kein Motorsound, kein Geist und keine NPC-Autos; der Hubschrauber wird aus Kasten gebaut.
-    VF.hubschrauber = vfHubschrauber();
+    VF.hubschrauber = !VF.zuschauer && vfHubschrauber();
     VF.flieger = VF.hubschrauber && vfFlugzeug();   // v1.7.132: RC Flugzeug (Modell, eigenes Flugmodell)
     VF.flugRaum = null; VF.prop = 0;
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
@@ -12132,7 +12171,13 @@
     // v1.8.265: Im Mehrspieler brauchen auch Hubschrauber und Flugzeug VF.tprog + VF.radModell fuer die anderen Mitspieler.
     const mpAktiv = !!((typeof im !== 'undefined' && im.an) || (typeof mp !== 'undefined' && mp.an) || opts.extern === 'rennen');
     VF.tprog = null;
-    if (VF.flieger) {
+    if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) {
       // v1.7.132: das Flugzeug hat ein Modell (Auto-Shader), aber keine Raeder und keine Fahrdaten.
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
@@ -12195,9 +12240,9 @@
     if ((!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
     VF.p2 = null;
-    VF.splitWunsch = vfSplitMoeglich(opts);
+    VF.splitWunsch = !VF.zuschauer && vfSplitMoeglich(opts);
     if (VF.splitWunsch) vfNpcFest = 0;
-    if (!VF.hubschrauber) vfNpcStarten(gl, start);
+    if (!VF.hubschrauber && !VF.zuschauer) vfNpcStarten(gl, start);
     VF.hubTorPuffer = null;
     VF.hubTore = null;
     if (VF.hubschrauber) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
@@ -12208,7 +12253,9 @@
     schicht.addEventListener('click', (e) => {
       const b = e.target.closest('[data-vf]');
       if (!b) return;
-      if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu') virtuellBeenden();
+      if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu' || b.dataset.vf === 'z-raum') virtuellBeenden();
+      else if (b.dataset.vf === 'z-prev') vfZuschauerWechsel(-1);
+      else if (b.dataset.vf === 'z-next') vfZuschauerWechsel(1);
       else if (b.dataset.vf === 'leiste') vfLeisteUmschalten();
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
       else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
@@ -12286,7 +12333,7 @@
     }
     if (VF.modus === 'knockout') showHudToast(t('NPC-Knockout') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · 3 ' + t('Leben'));
     else if (VF.modus === 'derby') showHudToast(t('Derby') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · ' + t('Health') + ' 100');
-    if (!VF.hubschrauber) vfMotorsound();
+    if (!VF.hubschrauber && !VF.zuschauer) vfMotorsound();
     if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { vfSplitAufraeumen(); log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
     vfAmbienceAnwenden();   // v1.6.46: Ambience-Schalter der virtuellen Fahrt
     if (typeof showTab === 'function') showTab('race');
@@ -12294,8 +12341,68 @@
     VF.raf = VF.ar ? 0 : requestAnimationFrame(vfBild);   // v1.6.63: in AR laeuft der Takt der Sitzung schon (vfArBild)
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate(true);
     if (typeof imStandZeichnen === 'function') imStandZeichnen();
-    showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
+    if (!VF.zuschauer) showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
     return true;
+  }
+  // v1.8.276 BESTELLT: Zuschauer-Steuerung im Multiplayer-Raum (Autos durchschalten + Kamera nachfuehren).
+  function vfZuschauerListe() {
+    if (typeof imZuschauerListe === 'function') return imZuschauerListe();
+    return [];
+  }
+  function vfZuschauerWechsel(dir) {
+    if (!VF.aktiv || !VF.zuschauer) return null;
+    const liste = vfZuschauerListe();
+    if (!liste.length) { VF.zuschauerPid = ''; vfZuschauerLeiste(null, 0, 0); return null; }
+    let idx = liste.findIndex((x) => x.pid === VF.zuschauerPid);
+    if (idx < 0) idx = 0;
+    else idx = (idx + (dir >= 0 ? 1 : -1) + liste.length) % liste.length;
+    VF.zuschauerPid = liste[idx].pid;
+    VF.kam = null;
+    vfZuschauerLeiste(liste[idx], idx + 1, liste.length);
+    return liste[idx];
+  }
+  function vfZuschauerLeiste(ziel, pos, ges) {
+    const bar = VF.schicht ? VF.schicht.querySelector('.vf-zuschauer-bar') : null;
+    if (!bar) return;
+    const nm = bar.querySelector('.vf-z-name'), mt = bar.querySelector('.vf-z-meta');
+    if (!ziel) {
+      if (nm) nm.textContent = t('Zuschauer');
+      if (mt) mt.textContent = t('Warte auf aktive Fahrer …');
+      return;
+    }
+    const titel = ziel.name + (ges > 1 ? ' (' + pos + '/' + ges + ')' : '');
+    const teile = [];
+    if (ziel.autoName) teile.push(ziel.autoName);
+    if (ziel.kmh > 0) teile.push(ziel.kmh + ' km/h');
+    if (ziel.runde !== null && ziel.runde !== undefined) teile.push(t('Runde') + ' ' + ziel.runde);
+    if (nm && nm.textContent !== titel) nm.textContent = titel;
+    const mTxt = teile.join(' · ') || t('Zuschauer');
+    if (mt && mt.textContent !== mTxt) mt.textContent = mTxt;
+  }
+  function vfZuschauerSchritt(dt) {
+    const liste = vfZuschauerListe();
+    if (!liste.length) {
+      VF.zuschauerLeer = true;
+      vfZuschauerLeiste(null, 0, 0);
+      return;
+    }
+    let idx = liste.findIndex((x) => x.pid === VF.zuschauerPid);
+    if (idx < 0) { idx = 0; VF.zuschauerPid = liste[0].pid; VF.kam = null; }
+    const ziel = liste[idx];
+    VF.zuschauerLeer = false;
+    VF.x = ziel.x; VF.y = ziel.y; VF.h = ziel.h; VF.z = ziel.z || 0;
+    if (VF.pts && VF.pts.length) {
+      const n = VF.pts.length;
+      const g = Math.max(0, Math.min(n - 1, Math.round((ziel.s || 0) * n) % n));
+      VF.idx = g;
+    }
+    if (VF.gel) {
+      const H = vfGelHz(VF.x, VF.y, VF.h);
+      const a = dt > 0 ? (1 - Math.exp(-dt / 0.10)) : 1;
+      VF.gelP = VF.gelP === undefined ? H.p : VF.gelP + (H.p - VF.gelP) * a;
+      VF.gelR = VF.gelR === undefined ? H.r : VF.gelR + (H.r - VF.gelR) * a;
+    }
+    vfZuschauerLeiste(ziel, idx + 1, liste.length);
   }
   // ---- Optionen rechts in der Garage (v1.1.3) ---------------------------------------------
   // BESTELLT: "Wenn ich virtuell klicke, dann sollen rechts noch Optionen kommen - aktuell erstmal nur
@@ -13263,13 +13370,18 @@
     return true;
   }
   function virtuellBeenden() {
-    if (VF.aktiv) vfZeitenAbschluss();
+    const warAktiv = !!VF.aktiv;
+    const warExtern = VF.extern;
+    const warZuschauer = !!VF.zuschauer;
+    if (VF.aktiv && !warZuschauer) vfZeitenAbschluss();
     vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
     VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
+    VF.zuschauer = false;
+    VF.zuschauerPid = '';
     VF.mpZeiten = false;
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
@@ -13293,6 +13405,10 @@
       VF.abbruch = true;
       try { if (kRennenLaeuft()) requestRaceStop(); else challengeAbbrechen(); } catch (e) { /* weiter */ }
       VF.abbruch = false;
+    } else if (warAktiv && warExtern === 'rennen' && !warZuschauer && typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') {
+      // v1.8.276 GEMELDET: Beim Verlassen eines virtuellen Mehrspieler-/Einzelrennens raceState sauber beenden,
+      // damit im FAHREN-Menue nicht dauerhaft "Zurueck ins Rennen" stehen bleibt.
+      try { requestRaceStop(); } catch (e) { /* weiter */ }
     }
     VF.aktiv = false;
     if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
@@ -13380,8 +13496,9 @@
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
-    if (VF.extern === 'challenge' && typeof showTab === 'function') showTab('challenges');
-    else if (VF.extern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
+    if (warZuschauer && typeof imZuschauenBeenden === 'function') imZuschauenBeenden();
+    else if (warExtern === 'challenge' && typeof showTab === 'function') showTab('challenges');
+    else if (warExtern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
       // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren anzeigen" und GEMELDET: "wenn ich
       // ein Rennen beende und dann zurueck gehe, lande ich im realen Cockpit". Bisher sprang die Fahrt nach FAHREN, die
       // Uebersicht mit den Ergebnissen (race-ovscreen) blieb ungesehen, und Options fuehrte dann ins Cockpit. Jetzt
@@ -13391,7 +13508,10 @@
       if (typeof kMenueRueck !== 'undefined') kMenueRueck = { tab: 'fahren', sub: '' };
       if (typeof kErgebnisWartet !== 'undefined') { kErgebnisWartet = false; const kb = $('k-ergebnis'); if (kb) kb.hidden = true; }
     }
-    else if (VF.extern && typeof showTab === 'function') showTab('fahren');
+    else if (warExtern && typeof showTab === 'function') {
+      showTab('fahren');
+      if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
+    }
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;
     vfTutFahrtZu();   // v1.7.10
@@ -13400,4 +13520,12 @@
     VF.endeHook = null; VF.rundeHook = null; VF.bildHook = null; VF.studieMalen = null;   // v1.8.126
     if (typeof ende === 'function') { try { ende(); } catch (e) { /* Ausgabe */ } }
   }
-  window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);
+  window.addEventListener('keydown', (e) => {
+    if (!VF.aktiv) return;
+    if (e.key === 'Escape' || (VF.zuschauer && e.key === 'Backspace')) { e.stopImmediatePropagation(); virtuellBeenden(); return; }
+    if (VF.zuschauer) {
+      if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'Q' || e.key === 'a' || e.key === 'A') { e.preventDefault(); vfZuschauerWechsel(-1); }
+      else if (e.key === 'ArrowRight' || e.key === 'e' || e.key === 'E' || e.key === 'd' || e.key === 'D') { e.preventDefault(); vfZuschauerWechsel(1); }
+      else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); vfKameraWechseln(); }
+    }
+  }, true);

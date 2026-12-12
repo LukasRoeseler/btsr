@@ -13680,7 +13680,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (imVf && typeof vfLeisteWecken === 'function') {
         let maske = 0;
         for (let i = 0; i < Math.min(17, (pad.buttons || []).length); i++) if (i !== 6 && i !== 7 && padButtonPressed(pad, i)) maske |= (1 << i);
-        if (maske & ~vfPadMaskeVor) vfLeisteWecken();
+        const neu = maske & ~vfPadMaskeVor;
+        if (neu) vfLeisteWecken();
+        if (neu && typeof VF !== 'undefined' && VF.zuschauer) {
+          if ((neu & ((1 << 4) | (1 << 14))) && typeof vfZuschauerWechsel === 'function') vfZuschauerWechsel(-1);
+          else if ((neu & ((1 << 5) | (1 << 15))) && typeof vfZuschauerWechsel === 'function') vfZuschauerWechsel(1);
+          else if ((neu & (1 << 1)) && typeof virtuellBeenden === 'function') virtuellBeenden();
+        }
         vfPadMaskeVor = maske;
       }
 

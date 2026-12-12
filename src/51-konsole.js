@@ -193,6 +193,12 @@
     // v1.3.15: eine Strecke mit Zeiten geht zurueck in die Liste (seit v1.3.62 die gemeinsame Community-Seite).
     if ($('sub-ch-sk') && $('sub-ch-sk').classList.contains('on')) { showSubpage('ch-community'); return true; }
     if (tab === 'info' && document.querySelector('#tab-info .subpage.on')) { konsoleZeige('fahren'); return true; }
+    if (tab === 'mp') {
+      const mpSub = document.querySelector('#tab-mp .subpage.on');
+      if (mpSub && (mpSub.id === 'sub-mp-pc' || mpSub.id === 'sub-mp-app')) { konsoleZeige('options', 'opt-zwei'); return true; }
+      if (kStapel.length) { const z = kStapel.pop(); kZurueckLaeuft = true; try { konsoleZeige(z.tab, z.sub); } finally { kZurueckLaeuft = false; } return true; }
+      konsoleZeige('fahren'); return true;
+    }
     if (document.querySelector('.tabpage.active .subpage.on')) { showSubpage(''); return true; }
     // v1.3.15: das gefuehrte Tutorial wartet auf Auto und Gamepad - Kreis/Esc bricht es ab.
     if (typeof tutLaeuft === 'function' && tutLaeuft()) { tutAbbrechen('Kreis/Esc'); return true; }
@@ -220,6 +226,7 @@
     const offen = tp.querySelector('.subpage.on');
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
+                                          : tab === 'mp' ? document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
         .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {
@@ -457,16 +464,32 @@
   // Zustand aendert, nie im Takt.
   function konsoleMpStatus() {
     const el = $('fa-mp-status');
-    if (!el) return;
-    let text = '';
+    const weg = $('fa-mp-weg');
+    let text = '', inRaum = false;
     try {
       const ohne = (h) => String(h || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
-      if (mpAppHost.laeuft) text = t('Host:') + ' ' + (ohne(mpAppHost.url) || t('keine WLAN-Adresse'));
-      else if (mp.an && mp.host) text = t('Verbunden mit') + ' ' + ohne(mp.host);
-      else if (mpi.an && mpi.host) text = t('Info-Screen:') + ' ' + ohne(mpi.host);
-    } catch (e) { text = ''; }
-    if (el.textContent !== text) el.textContent = text;
-    el.hidden = !text;
+      if (typeof im !== 'undefined' && im && im.an) {
+        inRaum = true;
+        const fest = !!(im.raum && im.raum.fest);
+        const rName = fest ? t(im.raum.rname || 'Tägliches Training') : (im.code || '');
+        const host = typeof imIstHost === 'function' && imIstHost();
+        text = (host ? t('Host:') : t('Raum:')) + ' ' + rName;
+      } else if (mpAppHost.laeuft) {
+        text = t('Host:') + ' ' + (ohne(mpAppHost.url) || t('keine WLAN-Adresse'));
+        inRaum = !!(mp && mp.an);
+      } else if (mp.an && mp.host) {
+        inRaum = true;
+        text = t('Verbunden mit') + ' ' + ohne(mp.host);
+      } else if (mpi.an && mpi.host) {
+        inRaum = true;
+        text = t('Info-Screen:') + ' ' + ohne(mpi.host);
+      }
+    } catch (e) { text = ''; inRaum = false; }
+    if (el) {
+      if (el.textContent !== text) el.textContent = text;
+      el.hidden = !text;
+    }
+    if (weg) weg.hidden = !inRaum;
   }
 
   // ---- Verbindungsfehler in der Autos-Kachel (v1.5, WIP) ------------------------------
@@ -1385,7 +1408,15 @@
     });
     kn('fa-verbinden', () => { konsoleVerbinden(); });
     kn('fa-garage', () => konsoleGarageOeffnen());
-    kn('fa-mp', () => konsoleZeige('mp'));
+    kn('fa-mp', () => konsoleZeige('mp', 'mp-inet'));
+    kn('fa-mp-weg', () => {
+      if (typeof im !== 'undefined' && im && im.an && typeof imVerlassen === 'function') imVerlassen();
+      else if (typeof mp !== 'undefined' && mp && mp.an && typeof mpLeave === 'function') mpLeave();
+      else if (typeof mpi !== 'undefined' && mpi && mpi.an && typeof mpiLeave === 'function') mpiLeave();
+      konsoleMpStatus();
+      konsoleFahrenZeichnen();
+    });
+    kn('im-zurueck', () => { if (!konsoleZurueck()) konsoleZeige('fahren'); });
     kn('vg-zurueck', () => konsoleZeige('fahren'));
     kn('vg-einstellungen', () => konsoleZeige('options', 'opt-virtuell'));
     // v1.6.23: im Modus Virtuell startet die Startkachel die virtuelle Fahrt (die Kachel "Virtuell fahren" ist dem

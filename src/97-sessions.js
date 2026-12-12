@@ -1208,9 +1208,13 @@
     if (typeof mgZuruecksetzen === 'function') mgZuruecksetzen();
     mpPosTakt();
     if (mp.timer !== null) { clearInterval(mp.timer); mp.timer = null; }
+    // v1.8.276: Laufendes Mehrspieler-Rennen beim Verlassen sauber beenden, damit kein haengendes "Zurueck ins Rennen" bleibt.
+    try { if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden(); } catch (e) { /* egal */ }
+    try { if (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') requestRaceStop(); } catch (e) { /* egal */ }
     mpSay(t('nicht verbunden'));
     log('Mehrspieler verlassen.', 'info');
     mpStatusMelden();
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
   }
 
   // ============================== INFO-SCREEN ==============================

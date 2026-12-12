@@ -4216,6 +4216,28 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum). */
+  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+    background: rgba(11, 16, 26, .86); border: 1px solid rgba(110, 193, 255, .36);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .48); color: #eef3fb; font: 600 13px/1.2 var(--font-sans, system-ui, sans-serif);
+    pointer-events: auto; z-index: 8; max-width: calc(100vw - 24px); backdrop-filter: blur(6px); }
+  .vf-zuschauer-bar[hidden] { display: none !important; }
+  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: rgba(255, 255, 255, .10); color: #eef3fb;
+    border: 1px solid rgba(255, 255, 255, .20); border-radius: 999px; padding: 6px 12px; font: 700 12.5px/1.1 inherit;
+    min-height: 32px; white-space: nowrap; }
+  .vf-zuschauer-bar button:hover { background: rgba(255, 255, 255, .20); border-color: rgba(255, 255, 255, .42); }
+  .vf-zuschauer-bar button.vf-z-raum { background: rgba(226, 62, 74, .22); border-color: rgba(226, 62, 74, .58); color: #fff; }
+  .vf-zuschauer-bar button.vf-z-raum:hover { background: rgba(226, 62, 74, .38); }
+  .vf-z-info { display: flex; flex-direction: column; align-items: center; min-width: 150px; max-width: 260px; padding: 0 6px; overflow: hidden; }
+  .vf-z-name { font-size: 13.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-z-meta { font-size: 11px; color: #9ec5eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
+  .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
+  .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="reset"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="autoreset"],
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="box"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="flag"],
+  .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="licht"], .vf-schicht.vf-zuschauer .vf-knoepfe [data-vf="touch"] { display: none !important; }
   /* Knoepfe oben rechts im selben Stil */
   .vf-knoepfe { position: absolute; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
   .vf-knoepfe button { background: var(--vf-bg); color: #f3f4f6; border: 0; border-top: 2px solid var(--vf-linie); border-radius: 0;
@@ -6356,7 +6378,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.275</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.276</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -6414,6 +6436,8 @@
           <button type="button" class="k-knopf" id="fa-garage">Garage</button>
           <!-- v1.3.5: der WLAN-Mehrspieler als Knopf statt als Reiter, darueber der Stand. -->
           <button type="button" class="k-knopf" id="fa-mp">Mehrspieler <span class="wip-tag">WIP</span></button>
+          <!-- v1.8.276 BESTELLT: Wenn in einem Raum, in der Fahrzeug-Kachel "Raum verlassen" einblenden. -->
+          <button type="button" class="k-knopf warn" id="fa-mp-weg" hidden>Raum verlassen</button>
         </span>
       </div>
       <div class="k-kachel " id="fa-strecke" role="button" tabindex="0" data-quad="bahn">
@@ -7718,6 +7742,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Mehrspieler (Verlassen-Fix, direkter Server-Browser &amp; Zuschauer-Modus): Nach dem Verlassen eines Mehrspieler-Raums oder einer virtuellen Mehrspieler-Fahrt wird das laufende Rennen jetzt sauber beendet, sodass im FAHREN-Men&#252; kein h&#228;ngendes &#8222;Zur&#252;ck ins Rennen&#8220; mehr stehen bleibt und sofort eine andere Strecke gestartet werden kann. Ein Klick auf &#8222;Mehrspieler&#8220; f&#252;hrt jetzt direkt zum Server-Browser (bzw. in den offenen Raum); ist man in einem Raum, erscheint in der Fahrzeuge-Kachel der Knopf &#8222;Raum verlassen&#8220; samt Raumstatus. Die Auswahl der drei Mehrspieler-Typen (Internet, Android-App, PC mit Python) liegt jetzt unter Optionen &gt; Mehrspieler. Au&#223;erdem gibt es im Mehrspieler-Raum den neuen Knopf &#8222;Zuschauen&#8220;, mit dem man andere Fahrer live auf der 3D-Strecke verfolgen, per Pfeilen / Tastatur / Gamepad durch alle aktiven Autos schalten, die Kamera wechseln und jederzeit zur&#252;ck zum Raum gehen kann.</li>
         <li>Virtuelles Fahren (N&#252;rburgring Nordschleife): Gro&#223;e visuelle &#220;berarbeitung anhand aktueller Satellitenbilder und Streckenfotos bei stabilen 60 FPS in Ultra. Satelliten- und OSM-gepr&#252;fte Eifelwald- und Wiesenverteilung (dichte Gr&#252;ne-H&#246;lle-Waldwand u. a. in Fuchsr&#246;hre und Karussell, echte offene Felder und Wiesen an D&#246;ttinger H&#246;he, Flugplatz, T13 und Breidscheid) mit abgerundeten, tief belaubten Buchen-/Eichenkronen und schlanken Eifel-Fichten. Neue Wahrzeichen ohne Sponsorenlogos: Burg N&#252;rburg auf dem Gipfel, &#252;berdachte Trib&#252;ne 13 mit Sitzreihen und St&#252;tzen, T13-Boxen-/Rennleitungsgeb&#228;ude mit Startampel-Br&#252;cke, nahtlose Betonbr&#252;stung und verglaste Br&#252;cke in Breidscheid, Eifel-H&#228;user mit Satteld&#228;chern, Antoniusbuche- und Touristenfahrten-Gantries sowie 123 Kurven- und Bremsschilder. Au&#223;erdem: verwitterter Nordschleifen-Asphalt mit zwei Gummispuren ohne k&#252;nstliche Mittellinie, gealterte Karussell-Betonplatten mit sauberer Innenkante, verzinkte Doppel-Armco-Leitplanken, verwitterte ziegelrote/wei&#223;e Rattersteine ohne grellen Kunstrasen und l&#252;ckenloser Gel&#228;ndeboden ohne Himmelsl&#246;cher.</li>
         <li>Virtuelles Fahren (Kamera, Streckenrand-Physik &amp; ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, N&#228;her) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsr&#246;hre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Au&#223;erdem wurde die unnat&#252;rliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfl&#228;che ersetzt: Autos kippen beim &#220;berfahren von Randstein und Bankett nicht mehr pl&#246;tzlich schr&#228;g weg, die Neigung wird fahrwerksseitig gegl&#228;ttet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies d&#228;mpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.</li>
         <li>Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-&#220;berarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Kr&#252;mmung, glatter Reibellipse und vier unabh&#228;ngigen Reifentemperaturen (74-92 &#176;C Fenster live im HUD), Nick-Aero-Balance f&#252;r echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Z&#252;ndunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten H&#246;henstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale f&#252;r Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.</li>
@@ -11064,46 +11089,11 @@
        mitfaehrt und ueber welche Leitung. Als erste Karte in den Renneinstellungen
        schob er ausserdem Rennmodus, Rundenlogik und Ergebnisse unter den Rand. -->
   <section class="tabpage" id="tab-mp">
-    <!-- BESTELLT: "In Mehrspieler Menü: erstmal weitere Kacheln für die Modi: Über PC mit
-         Python, Über Android App, und dann darunter jeweils die Einstellungen". Beitreten,
-         Status und Rangliste gehoeren zu beiden Wegen: der Block #mp-gemeinsam wandert beim
-         Oeffnen in die jeweilige Unterseite (51-konsole.js) - so gibt es jede id nur einmal. -->
-    <div class="card subpage-home" id="sub-home-mp">
-      <h2>WLAN Mehrspieler <span class="wip-tag">experimentell</span></h2>
-      <p class="muted">
-        Mehrere Telefone, jedes mit eigenem Auto, eine gemeinsame Rangliste. Host ist entweder
-        ein PC mit einem kleinen Python-Programm oder ein Telefon mit der Android-App.
-      </p>
-      <!-- BESTELLT: "In Mehrspieler schreib dazu: Mehrspieler ist aktuell noch in der
-           Entwicklung und funktioniert nicht fehlerfrei." -->
-      <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
-      <!-- v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
-           virtual driving." Nur im Modus Virtuell sichtbar (CSS body.fm-virtuell). Alle drei Wege gehen virtuell; der
-           geteilte Bildschirm hat keine eigene Seite (startet von selbst mit zwei Pads), deshalb nur der Hinweis. -->
-      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
-
-      <!-- v1.8.162 BESTELLT: "Im Multiplayer Menue, zeig die Internet Multiplayer Kachel als erste an." -->
-      <div class="misc-grid mp-wege">
-        <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js), jetzt an erster Stelle. -->
-        <button class="misc-tile subpage-open" data-sub="mp-inet">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
-          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
-          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Raumliste oder Raumcode, direkt oder &uuml;ber Server.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="mp-app">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
-          <b>&Uuml;ber Android-App</b>
-          <span>Ein Telefon mit der App ist Host, ganz ohne PC.</span>
-        </button>
-        <button class="misc-tile subpage-open" data-sub="mp-pc">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
-          <b>&Uuml;ber PC mit Python</b>
-          <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
-        </button>
-      </div>
-    </div>
+    <!-- v1.8.276 BESTELLT: Klick auf Mehrspieler fuehrt direkt zum Server-Browser (#sub-mp-inet);
+         die Auswahl mit den 3 Typen (Internet, Android-App, PC mit Python) steht unter Optionen -> Mehrspieler (#sub-opt-zwei). -->
+    <div class="card subpage-home" id="sub-home-mp" hidden></div>
     <div class="card subpage" id="sub-mp-pc">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button class="misc-back subpage-back" data-tab="options" data-sub="opt-zwei">&larr; Mehrspieler</button>
       <h2>&Uuml;ber PC mit Python</h2>
       <!-- ---- DIE ANLEITUNG, UND WARUM SIE HIER STEHT --------------------------------
            Das Skript war bisher nur als Fliesstext erwaehnt: kein Link, nichts zum
@@ -11205,7 +11195,7 @@
       <div class="mp-platz"></div>
     </div>
     <div class="card subpage" id="sub-mp-app">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button class="misc-back subpage-back" data-tab="options" data-sub="opt-zwei">&larr; Mehrspieler</button>
       <h2>&Uuml;ber Android-App</h2>
       <p class="muted" id="mp-app-hinweis">Nur in der Android-App: dieses Telefon wird Host, die anderen finden es im WLAN. Im Browser geht das nicht &ndash; dort den Weg &uuml;ber den PC nehmen. Wer im Browser mitspielen will, braucht f&uuml;r das Auto die App (Web Bluetooth verlangt einen secure context; das APK hat das eingebaut).</p>
       <!-- NUR IN DER ANDROID-APP: dieses Telefon wird Host, ohne PC. -->
@@ -11225,7 +11215,7 @@
     </div>
     <!-- v1.8.105/v1.8.162: Internet Multiplayer (97c-internet.js). Direkte WebRTC-Sternverbindung mit Server-Rueckfall, Raumliste, Raumueberblick und Meisterschaften. -->
     <div class="card subpage" id="sub-mp-inet">
-      <button class="misc-back subpage-back" data-sub="">&larr; Mehrspieler</button>
+      <button type="button" class="misc-back" id="im-zurueck">&larr; Fahren</button>
       <h2>Internet Multiplayer <span class="wip-tag">WIP</span>
         <button type="button" class="opt-info-btn" id="im-erkl-knopf" aria-label="Erklärung anzeigen">i</button></h2>
       <div class="mp-erkl" id="im-erkl" hidden>
@@ -11281,6 +11271,7 @@
           <tbody id="im-lobby" data-i18n-skip></tbody></table>
         <div class="row" style="gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
           <button type="button" class="primary" id="im-start">Rennen für alle starten</button>
+          <button type="button" id="im-zuschauen" hidden>Zuschauen</button>
           <button type="button" id="im-meister-knopf">Meisterschaft <span class="wip-tag">WIP</span></button>
           <button type="button" id="im-ende">Rennen für alle beenden</button>
           <div class="im-zwang-liste im-force-gruppe" id="im-force-zeile">
@@ -14762,6 +14753,31 @@
     <div class="card subpage" id="sub-opt-zwei">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Mehrspieler</h2>
+      <!-- v1.8.276 BESTELLT: Auswahl mit den 3 Mehrspieler-Typen in Optionen -> Mehrspieler. -->
+      <div class="opt-head">Mehrspieler-Typ w&auml;hlen</div>
+      <p class="muted">
+        Mehrere Telefone, jedes mit eigenem Auto, eine gemeinsame Rangliste. Host ist entweder
+        ein PC mit einem kleinen Python-Programm oder ein Telefon mit der Android-App.
+      </p>
+      <p class="mp-warnung">Mehrspieler ist aktuell noch in der Entwicklung und funktioniert nicht fehlerfrei.</p>
+      <p class="muted mp-virtuell-hinweis" id="mp-virtuell-hinweis"><span class="wip-tag">WIP</span> Virtuell gehen alle drei Wege: WLAN über Android-App oder PC und Internet Multiplayer. Wer dieselbe Strecke fährt, sieht die Autos der anderen mit ihrem Namen darüber, ohne Kollision. Zu zweit an einem Gerät: Sind beim Start zwei Gamepads verbunden, fahrt ihr im geteilten Bildschirm.</p>
+      <div class="misc-grid mp-wege">
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-inet">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 6-6 28 0 34M24 7c6 6 6 28 0 34" /><path d="M10 15h28M10 33h28" stroke="var(--bad)"/></svg>
+          <b>Internet Multiplayer <span class="wip-tag">WIP</span></b>
+          <span>&Uuml;ber das Internet, auf jedem Ger&auml;t, echt und virtuell. Raumliste oder Raumcode, direkt oder &uuml;ber Server.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-app">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="15" y="4" width="18" height="40" rx="3"/><path d="M21 38h6" stroke="var(--bad)"/></svg>
+          <b>&Uuml;ber Android-App</b>
+          <span>Ein Telefon mit der App ist Host, ganz ohne PC.</span>
+        </button>
+        <button class="misc-tile subpage-open" data-tab="mp" data-sub="mp-pc">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="23" rx="2"/><path d="M18 40h12M24 32v8" stroke="var(--bad)"/></svg>
+          <b>&Uuml;ber PC mit Python</b>
+          <span>Der PC tr&auml;gt die Rangliste, die Telefone treten im WLAN bei.</span>
+        </button>
+      </div>
       <div class="opt-head">Der Modus</div>
       <div class="opt-row"><div class="opt-label">Mehrspieler-Modus (2&ndash;3 Spieler)<small>Zwei oder drei Autos, je ein Controller, ein
           Rennen auf derselben Strecke. In der Garage gibt es die Rollen &bdquo;Spieler&nbsp;2&ldquo;
@@ -19265,6 +19281,20 @@
     "Raum geschlossen": "Room closed",
     "Raum nicht gefunden": "Room not found",
     "Raum verlassen": "Leave room",
+    "Raum:": "Room:",
+    "Mehrspieler-Typ wählen": "Choose multiplayer type",
+    "← Fahren": "← Drive",
+    "Zuschauen": "Spectate",
+    "Zuschauer": "Spectator",
+    "Vorheriges Auto": "Previous car",
+    "Nächstes Auto": "Next car",
+    "Warte auf aktive Fahrer …": "Waiting for active drivers …",
+    "Zurück zum Raum": "Back to room",
+    "Kamera wechseln": "Switch camera",
+    "Kein aktiver Raum.": "No active room.",
+    "Zuschauen ist hier nicht verfügbar.": "Spectating is not available here.",
+    "Zuschauen konnte nicht gestartet werden.": "Could not start spectating.",
+    "Strecke wird geladen …": "Loading track …",
     "Raum verlassen.": "Left the room.",
     "Raum voll": "Room full",
     "Raum wird erstellt …": "Creating room …",
@@ -19462,6 +19492,7 @@
     "Internet Multiplayer: Jetzt zwei feste Trainingsräume auf täglich wechselnden gebauten Carrera-Strecken mit Boxengasse – Tägliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgefühl und Tägliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgefühl, jeweils mit erzwungenem Spritverbrauch und Reifenverschleiß. Vor dem Erstellen eines eigenen Raums kannst du jetzt wählen, was für alle erzwungen wird (Fahrgefühl, Spritverbrauch, Reifenverschleiß, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der Gäste bleiben unberührt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgeführt. Außerdem zeigt das Mehrspieler-Menü jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-Überblick und vor dem Erstellen.": "Internet Multiplayer: Now featuring two persistent Daily Practice rooms on daily rotating built Carrera tracks with a pit lane: Daily Practice (Pacejka, DAY24) with enforced Pacejka handling and Daily Practice (GT3, DAYGT) with enforced GT3 handling, both enforcing fuel consumption and tyre wear. Before creating your own room, you can now choose what to enforce for everyone (handling, fuel consumption, tyre wear, track surroundings, vehicle; the track is always identical; guests' solo settings remain untouched). Whenever drivers use different cars, the vehicle model is saved with lap times and shown in standings. In addition, the Multiplayer menu now displays a miniature track layout preview in the open-rooms list, room overview, and before creating a room.",
     "Internet Multiplayer & virtuelles HUD: Deine eigene Strecke im Editor bleibt jetzt dauerhaft erhalten und als Fallback-Strecke geschützt – das Beitreten zu einem Mehrspieler- oder Tagesraum (DAY24/DAYGT) überschreibt deine gespeicherte Editor-Strecke nicht mehr und stellt sie beim Verlassen des Raums samt Solo-Streckenwahl wieder her. Außerdem wurde der Info-Kasten oben links im virtuellen Online-Fahren (Serverstatus, Mitspieler, Fahrzeugmodell und Rundenzeiten) sauber ins Raster eingepasst, sodass keine Texte oder Zeiten mehr über den Rand hinausragen.": "Internet Multiplayer & Virtual HUD: Your own track in the editor now stays preserved as your fallback track – joining a multiplayer or daily practice room (DAY24/DAYGT) no longer overwrites your saved editor track and restores it along with your solo track selection when leaving the room. Also fixed the top-left HUD card layout in virtual online driving (server status, players, vehicle model, and lap times) so all labels and times align cleanly inside the box without overflowing.",
     "Virtuelles Fahren: Neue echte Rennstrecke Nürburgring Nordschleife (WIP) aus OpenStreetMap (Relation 38566) und Copernicus-Höhenprofil (EU-DEM 25 m) im 1:1-GT3-Maßstab. Sie bietet die komplette ~20,7 km lange Schleife im Uhrzeigersinn mit ~283 m echtem Höhenunterschied (Breidscheid bis Hohe Acht), Querneigung in den Kurven inklusive der überhöhten Steilkurven Caracciola-Karussell und Kleines Karussell, klassischen rot-weißen Randsteinen mit Kunstrasen, Kiesbetten, T13-Start/Ziel mit rechter Boxengasse, durchgehenden Leitplanken und Fangzäunen sowie über 1.000 Eifelwald-Bäumen und eigener 3D-Szenerie (Startampel-Gantry an T13, Streckenbrücken, Streckenposten und 110 OSM-Gebäude).": "Virtual driving: Added the real Nürburgring Nordschleife (WIP) circuit built from OpenStreetMap (Relation 38566) and Copernicus EU-DEM 25 m elevation in 1:1 GT3 scale. Features the full ~20.7 km clockwise loop with ~283 m real elevation span (Breidscheid to Hohe Acht), corner banking including the banked Caracciola-Karussell and Mini-Karussell bowls, classic red-and-white kerbs with astroturf, gravel traps, T13 start/finish with right-side pit lane, continuous Armco guardrails and catch fences, over 1,000 Eifel forest trees, and custom 3D scenery (T13 start-lights gantry, overhead bridges, marshal posts, and 110 OSM buildings).",
+    "Mehrspieler (Verlassen-Fix, direkter Server-Browser & Zuschauer-Modus): Nach dem Verlassen eines Mehrspieler-Raums oder einer virtuellen Mehrspieler-Fahrt wird das laufende Rennen jetzt sauber beendet, sodass im FAHREN-Menü kein hängendes „Zurück ins Rennen“ mehr stehen bleibt und sofort eine andere Strecke gestartet werden kann. Ein Klick auf „Mehrspieler“ führt jetzt direkt zum Server-Browser (bzw. in den offenen Raum); ist man in einem Raum, erscheint in der Fahrzeuge-Kachel der Knopf „Raum verlassen“ samt Raumstatus. Die Auswahl der drei Mehrspieler-Typen (Internet, Android-App, PC mit Python) liegt jetzt unter Optionen > Mehrspieler. Außerdem gibt es im Mehrspieler-Raum den neuen Knopf „Zuschauen“, mit dem man andere Fahrer live auf der 3D-Strecke verfolgen, per Pfeilen / Tastatur / Gamepad durch alle aktiven Autos schalten, die Kamera wechseln und jederzeit zurück zum Raum gehen kann.": "Multiplayer (leave-room fix, direct server browser & spectator mode): Leaving a multiplayer room or exiting a virtual multiplayer drive now cleanly ends the running race so the DRIVE screen no longer stays stuck on “Back to race” and lets you start another track immediately. Clicking “Multiplayer” now takes you directly to the server browser (or your active room); while in a room, the Vehicles tile shows a “Leave room” button alongside room status. The 3-type multiplayer selector (Internet, Android app, PC with Python) has moved to Options > Multiplayer. Additionally, rooms now include a “Spectate” button to watch other drivers live on the 3D track, cycle through all active cars via buttons/keyboard/gamepad, switch cameras, and return to the room at any time.",
     "Virtuelles Fahren (Nürburgring Nordschleife): Beidseitig dichter Eifelwald links und rechts entlang der gesamten 20,7-km-Runde (über 2.500 Bäume mit Entfernungs-Culling für flüssige 60 FPS), authentischer verwitterter Eifelasphalt mit dunklen Doppel-Reifenspuren, glänzenden Teernaht-Flicken und wechselnden Sanierungsabschnitten sowie echte zweigeteilte Steilkurven im Caracciola-Karussell (18°) und Kleinen Karussell (13°) mit flacherem Außen-Asphalt und abgesenkter, segmentierter Betonplatten-Innenschale inklusive Querfugen und Ultra-Normalenkarte.": "Virtual driving (Nürburgring Nordschleife): Dense Eifel forest lining both left and right sides along the entire 20.7 km lap (over 2,500 trees with distance culling for smooth 60 FPS), authentic weathered Eifel tarmac with twin rubbered wheel tracks, glossy tar-snake crack repairs and resurfacing patches, plus true two-slope banked curves in the Caracciola-Karussell (18°) and Mini-Karussell (13°) combining a flatter outer asphalt rim with a lowered segmented concrete-slab inner bowl including expansion joints and Ultra normal mapping.",
     "Virtuelles Fahren (Nürburgring Nordschleife): Rasen-Durchstiche auf steilen Streckenabschnitten vollständig behoben (feines 8x8-Geländeraster direkt unter der Fahrbahn, stärkere Untergrund-Absenkung, Ausblenden verdeckter Unterbahn-Dreiecke und strengere Grasbüschel-Freihaltung -> 0 Durchstiche über alle 20,7 km) sowie massiv verdichteter Eifelwald beidseitig direkt hinter den Leitplanken (ca. 4.900 voll belaubte Fichten und Laubbäume links und rechts mit 12x12-Frustum- und Entfernungs-Culling bei konstant 60 FPS in Ultra).": "Virtual driving (Nürburgring Nordschleife): Completely eliminated grass bleeding through steep track sections (fine 8x8 terrain mesh along the road corridor, deeper under-road depression, culled under-road ground triangles and tighter grass-tuft clearance -> 0 bleed spots across all 20.7 km) and dramatically thickened the Eifel forest directly behind both left and right guardrails (~4,900 fuller spruces and deciduous trees with 12x12 frustum and distance culling at a locked 60 FPS in Ultra).",
     "Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-Überarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Krümmung, glatter Reibellipse und vier unabhängigen Reifentemperaturen (74-92 °C Fenster live im HUD), Nick-Aero-Balance für echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Zündunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten Höhenstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale für Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.": "Virtual driving (LibreCorsa GT3): Comprehensive physics and feedback overhaul modeled after Assetto Corsa Competizione. New 4-wheel Pirelli DHE tire model with Pacejka curvature, smooth combined-slip ellipse and four independent tire temperatures (74-92 °C window live in the HUD), pitch-aero balance shift for authentic trail-braking nose bite at ~57% GT3 brake bias, separated clutch-pack LSD (power/coast) and electronic ACC traction control (including ~23 Hz ignition-cut stutter in engine audio and progressive TC 0-10), 14 Hz ABS pulsation (plus genuine front lockup at ABS 0 with per-wheel smoke and Ultra skidmarks), vertical crest unloading and dip compression on real elevation tracks, faster self-aligning countersteer, subtle per-car CG balance character, live ABS/TC feedback for gamepad rumble and DualSense triggers, and clickable live TC/ABS indicators directly inside the ACC HUD.",
@@ -22544,6 +22575,20 @@
     "Raum geschlossen": "Sala cerrada",
     "Raum nicht gefunden": "Sala no encontrada",
     "Raum verlassen": "Salir de la sala",
+    "Raum:": "Sala:",
+    "Mehrspieler-Typ wählen": "Elegir tipo de multijugador",
+    "← Fahren": "← Conducir",
+    "Zuschauen": "Espectador",
+    "Zuschauer": "Espectador",
+    "Vorheriges Auto": "Coche anterior",
+    "Nächstes Auto": "Siguiente coche",
+    "Warte auf aktive Fahrer …": "Esperando a pilotos activos …",
+    "Zurück zum Raum": "Volver a la sala",
+    "Kamera wechseln": "Cambiar cámara",
+    "Kein aktiver Raum.": "No hay ninguna sala activa.",
+    "Zuschauen ist hier nicht verfügbar.": "El modo espectador no está disponible aquí.",
+    "Zuschauen konnte nicht gestartet werden.": "No se pudo iniciar el modo espectador.",
+    "Strecke wird geladen …": "Cargando circuito …",
     "Raum verlassen.": "Has salido de la sala.",
     "Raum voll": "Sala llena",
     "Raum wird erstellt …": "Creando sala …",
@@ -25015,12 +25060,16 @@
     el.addEventListener('click', () => {
       // Dauerrennen-Kacheln (data-ch): die Kategorie-Unterseite sub-ch-e oeffnet der
       // challengeSeiteZeigen-Aufruf selbst; data-sub="ch-e" steht nur als Oeffner dafuer.
-      if (el.dataset.ch && typeof challengeSeiteZeigen === 'function') challengeSeiteZeigen(el.dataset.ch);
+      if (el.dataset.tab) { showTab(el.dataset.tab); showSubpage(el.dataset.sub || ''); }
+      else if (el.dataset.ch && typeof challengeSeiteZeigen === 'function') challengeSeiteZeigen(el.dataset.ch);
       else showSubpage(el.dataset.sub);
     });
   });
   document.querySelectorAll('.subpage-back').forEach(el => {
-    el.addEventListener('click', () => showSubpage(''));
+    el.addEventListener('click', () => {
+      if (el.dataset.tab) { showTab(el.dataset.tab); showSubpage(el.dataset.sub || ''); }
+      else showSubpage('');
+    });
   });
 
   // Jeder Knopf mit .goto-tab fuehrt auf den Tab in seinem data-tab: die drei Kacheln
@@ -25068,7 +25117,8 @@
       }
       // Immer auf der Kachelseite anfangen. Sonst landet man in der Unterseite, die man
       // vor drei Tabwechseln offen gelassen hat, und haelt sie fuer den ganzen Tab.
-      showSubpage('');
+      // v1.8.276 BESTELLT: Klick auf Mehrspieler fuehrt direkt zum Server-Browser (#sub-mp-inet).
+      showSubpage(btn.dataset.tab === 'mp' ? 'mp-inet' : '');
       // Charts are drawn lazily when the documentation is actually opened: the sliders
       // that invalidate them fire constantly and the canvases are invisible meanwhile.
       if (btn.dataset.tab === 'doc' && drivetrainChartsDirty) renderDrivetrainCharts();
@@ -35748,6 +35798,12 @@
     // v1.3.15: eine Strecke mit Zeiten geht zurueck in die Liste (seit v1.3.62 die gemeinsame Community-Seite).
     if ($('sub-ch-sk') && $('sub-ch-sk').classList.contains('on')) { showSubpage('ch-community'); return true; }
     if (tab === 'info' && document.querySelector('#tab-info .subpage.on')) { konsoleZeige('fahren'); return true; }
+    if (tab === 'mp') {
+      const mpSub = document.querySelector('#tab-mp .subpage.on');
+      if (mpSub && (mpSub.id === 'sub-mp-pc' || mpSub.id === 'sub-mp-app')) { konsoleZeige('options', 'opt-zwei'); return true; }
+      if (kStapel.length) { const z = kStapel.pop(); kZurueckLaeuft = true; try { konsoleZeige(z.tab, z.sub); } finally { kZurueckLaeuft = false; } return true; }
+      konsoleZeige('fahren'); return true;
+    }
     if (document.querySelector('.tabpage.active .subpage.on')) { showSubpage(''); return true; }
     // v1.3.15: das gefuehrte Tutorial wartet auf Auto und Gamepad - Kreis/Esc bricht es ab.
     if (typeof tutLaeuft === 'function' && tutLaeuft()) { tutAbbrechen('Kreis/Esc'); return true; }
@@ -35775,6 +35831,7 @@
     const offen = tp.querySelector('.subpage.on');
     if (offen) {
       const kacheln = [...(tab === 'info' ? document.querySelectorAll('#sub-home-options .misc-tile.info-open')
+                                          : tab === 'mp' ? document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')
                                           : tp.querySelectorAll('.subpage-home .misc-tile.subpage-open'))]
         .filter((k) => !k.hidden && !(document.body.classList.contains('opt-einfach') && k.classList.contains('opt-erw')));
       if (kacheln.length >= 2) {
@@ -36012,16 +36069,32 @@
   // Zustand aendert, nie im Takt.
   function konsoleMpStatus() {
     const el = $('fa-mp-status');
-    if (!el) return;
-    let text = '';
+    const weg = $('fa-mp-weg');
+    let text = '', inRaum = false;
     try {
       const ohne = (h) => String(h || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
-      if (mpAppHost.laeuft) text = t('Host:') + ' ' + (ohne(mpAppHost.url) || t('keine WLAN-Adresse'));
-      else if (mp.an && mp.host) text = t('Verbunden mit') + ' ' + ohne(mp.host);
-      else if (mpi.an && mpi.host) text = t('Info-Screen:') + ' ' + ohne(mpi.host);
-    } catch (e) { text = ''; }
-    if (el.textContent !== text) el.textContent = text;
-    el.hidden = !text;
+      if (typeof im !== 'undefined' && im && im.an) {
+        inRaum = true;
+        const fest = !!(im.raum && im.raum.fest);
+        const rName = fest ? t(im.raum.rname || 'Tägliches Training') : (im.code || '');
+        const host = typeof imIstHost === 'function' && imIstHost();
+        text = (host ? t('Host:') : t('Raum:')) + ' ' + rName;
+      } else if (mpAppHost.laeuft) {
+        text = t('Host:') + ' ' + (ohne(mpAppHost.url) || t('keine WLAN-Adresse'));
+        inRaum = !!(mp && mp.an);
+      } else if (mp.an && mp.host) {
+        inRaum = true;
+        text = t('Verbunden mit') + ' ' + ohne(mp.host);
+      } else if (mpi.an && mpi.host) {
+        inRaum = true;
+        text = t('Info-Screen:') + ' ' + ohne(mpi.host);
+      }
+    } catch (e) { text = ''; inRaum = false; }
+    if (el) {
+      if (el.textContent !== text) el.textContent = text;
+      el.hidden = !text;
+    }
+    if (weg) weg.hidden = !inRaum;
   }
 
   // ---- Verbindungsfehler in der Autos-Kachel (v1.5, WIP) ------------------------------
@@ -36940,7 +37013,15 @@
     });
     kn('fa-verbinden', () => { konsoleVerbinden(); });
     kn('fa-garage', () => konsoleGarageOeffnen());
-    kn('fa-mp', () => konsoleZeige('mp'));
+    kn('fa-mp', () => konsoleZeige('mp', 'mp-inet'));
+    kn('fa-mp-weg', () => {
+      if (typeof im !== 'undefined' && im && im.an && typeof imVerlassen === 'function') imVerlassen();
+      else if (typeof mp !== 'undefined' && mp && mp.an && typeof mpLeave === 'function') mpLeave();
+      else if (typeof mpi !== 'undefined' && mpi && mpi.an && typeof mpiLeave === 'function') mpiLeave();
+      konsoleMpStatus();
+      konsoleFahrenZeichnen();
+    });
+    kn('im-zurueck', () => { if (!konsoleZurueck()) konsoleZeige('fahren'); });
     kn('vg-zurueck', () => konsoleZeige('fahren'));
     kn('vg-einstellungen', () => konsoleZeige('options', 'opt-virtuell'));
     // v1.6.23: im Modus Virtuell startet die Startkachel die virtuelle Fahrt (die Kachel "Virtuell fahren" ist dem
@@ -52729,15 +52810,17 @@
     gl.clearDepth(1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(SP.p);
-    if (VF.modell && VF.tprog) {
-      vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell, vfFederSicht(), VF.pitch || 0, VF.schM);
-    } else if (VF.auto) {
-      vfMalIn(SP.f16, VF.schM, vfLage(VF.x, VF.y, VF.h));
-      gl.uniformMatrix4fv(SP.m, false, SP.f16);
-      gl.bindBuffer(gl.ARRAY_BUFFER, VF.auto.b);
-      gl.enableVertexAttribArray(SP.ap);
-      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, VF.auto.n);
+    if (!VF.zuschauer) {
+      if (VF.modell && VF.tprog) {
+        vfModellSchatten(gl, SP, VF.modell, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell, vfFederSicht(), VF.pitch || 0, VF.schM);
+      } else if (VF.auto) {
+        vfMalIn(SP.f16, VF.schM, vfLage(VF.x, VF.y, VF.h));
+        gl.uniformMatrix4fv(SP.m, false, SP.f16);
+        gl.bindBuffer(gl.ARRAY_BUFFER, VF.auto.b);
+        gl.enableVertexAttribArray(SP.ap);
+        gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 24, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, VF.auto.n);
+      }
     }
     // v1.7.24: das andere Spielerauto im geteilten Bildschirm.
     if (VF.p2 && VF.modell && VF.tprog) {
@@ -54283,7 +54366,13 @@
     if (st) st.speedKmh = 0;
     VF.dtBild = dt;
     const vorX = VF.x, vorY = VF.y;
-    if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
+    if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) { if (VF.hubWrack) vfHubWrackSchritt(dt); else vfFlugPhysik(dt); if (VF.flug && !VF.flug.crash) vfHubToreSchritt(vorX, vorY); vfFlugModellMatrizen(VF.modell); }   // v1.7.132
     else if (VF.hubWrack) vfHubWrackSchritt(dt);   // v1.7.95: nach dem Crash fliegen die Teile, keine Steuerung, keine Tore
     else { vfHubPhysik(dt); vfHubToreSchritt(vorX, vorY); }
     // Streckenort fuer die Rundenzaehlung (Start/Ziel, vfPaket) und die Hoehe ueber der Bahn.
@@ -54694,6 +54783,13 @@
     if (VF.wxEinmalAt && rennZeitJetzt() >= VF.wxEinmalAt) vfWetterEinmal();
     const st = physEngine.state;
     VF.dtBild = dt;
+    // v1.8.276 BESTELLT: Zuschauer-Modus im Multiplayer-Raum (folgt dem gewaehlten Mitspieler, Autos durchschalten, kein eigenes Auto).
+    if (VF.zuschauer) {
+      vfZuschauerSchritt(dt);
+      vfMalen();
+      vfHud();
+      return;
+    }
     // RC Stunt Copter: der ganze Auto-Zweig entfaellt - Flug, Zeiten und Anzeige laufen ueber vfHubSchritt.
     if (VF.hubschrauber) {
       if (VF.modus && (VF.modus === 'endurance' || VF.modus === 'qualifying') && VF.limit) {
@@ -55450,7 +55546,13 @@
       gl.disable(gl.BLEND);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    if (VF.flieger) {
+    if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) {
       // v1.7.132: RC Flugzeug - Tore mit dem Farbprogramm, dann das Modell mit dem Auto-Shader (Lage aus vfFlugModellMatrizen).
       gl.uniform1f(L.alf, 1.0);
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
@@ -55479,9 +55581,11 @@
       }
       if (VF.hubTore) { if (!VF.hubTorPuffer) VF.hubTorPuffer = vfHubTorPufferBauen(gl); zeichne(VF.hubTorPuffer, vfT(0, 0, 0)); }
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
-    } else if (VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
-    else {
+    } else if (!VF.zuschauer && VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
+    else if (!VF.zuschauer) {
       zeichne(VF.auto, vfLage(VF.x, VF.y, VF.h));
+      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+    } else {
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     // v1.6.27: Drift-Rauch (halbdurchsichtig, schreibt keine Tiefe), mit dem Farbprogramm. v1.7.17: in Ultra als Sprites.
@@ -57110,7 +57214,13 @@
       if (A.hub !== an) { A.hub = an; u.hub.box.hidden = !an; u.acc.hidden = an; }
       if (an) {
         const F = VF.flug || { vx: 0, vy: 0 };
-        if (VF.flieger) {
+        if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) {
           // v1.7.132: RC Flugzeug - Hoehe der Raeder ueber dem Boden, Gashebel (bleibt stehen) und Fluggeschwindigkeit
           const S = F.F ? F : null, fz = S ? Math.max(0, (VF.z || 0) - vfFlugBodenZ(Math.asin(Math.max(-1, Math.min(1, S.F[1]))))) : 0;
           txt(u.hub.z, 'hz', Math.round(fz / TRACK_UNITS_PER_CM) + ' cm · ' + t('Gas') + ' ' + Math.round(100 * (S ? S.gasHalt || 0 : 0)) + ' %');
@@ -57527,13 +57637,13 @@
     const tp = !!VF.tprog, npcs = VF.npcs || [];
     // v1.7.135 GEMELDET: "Flugzeug: ewiger Ladebildschirm" - das Flugzeug laedt kein Rad-Modell (eigenes Fahrwerk im
     // Modell), das Ladebild wartete darauf bis VF_LADE_MAX_MS.
-    const autoDa = !tp || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.radModell || !!VF.radFehl;
+    const autoDa = !tp || !!VF.zuschauer || !!VF.modell || !!VF.modellFehl, radDa = !tp || !!VF.flieger || !!VF.radModell || !!VF.radFehl;
     const npcDa = npcs.filter((n) => n.modell || n.modellFehl).length;
     const autos = 1 + npcs.length, autosDa = (autoDa ? 1 : 0) + npcDa;
     const modelle = autoDa && radDa && npcDa === npcs.length;
     const texG = VF.texGesamt || 0, texO = VF.texOffen || 0;
     const texDa = modelle && texO <= 0;
-    const tonDa = vfLadeTonFertig(jetzt);
+    const tonDa = !!VF.zuschauer || vfLadeTonFertig(jetzt);
     // Gewichte: Strecke 1 (fertig), Rad 1, Autos je 2, Texturen 2, Klang 1.
     const texAnteil = texG > 0 ? (texG - texO) / texG : (modelle ? 1 : 0);
     const summe = 1 + (radDa ? 1 : 0) + 2 * autosDa + 2 * (modelle ? texAnteil : texAnteil * 0.5) + (tonDa ? 1 : 0);
@@ -57724,7 +57834,7 @@
     if (VF.aktiv) return false;
     Object.assign(VF_AUTO, VF_AUTO_START);
     vfHandlingCache = null;   // einmal frisch lesen (z. B. in einem anderen Tab geaendert)
-    if (!physicsEnabled) { vfStartHinweis(t('Virtuell braucht ein Fahrgefühl mit Physik (nicht RC)')); return false; }
+    if (!physicsEnabled && !opts.zuschauer) { vfStartHinweis(t('Virtuell braucht ein Fahrgefühl mit Physik (nicht RC)')); return false; }
     // Rundenuhr der vorigen Fahrt nicht mitnehmen (aus PR 4 von gnen54: "Zeitansage sofort beim Start nach
     // Ueberfahren von Start/Ziel"): die erste Ueberfahrt startet die Uhr, angesagt wird erst die erste ganze Runde.
     try { dashLapTimes = []; dashLapStart = null; } catch (e) { /* ohne */ }
@@ -57761,6 +57871,9 @@
     // v1.6.56: extern = ein Rennen der App (Challenge, Karriere, Meisterschaft) nutzt das virtuelle Auto; die virtuelle
     // Fahrt fuehrt dann kein eigenes Rennen (Training, keine eigene Ampel) und endet mit dem Rennen.
     VF.extern = opts.extern || null;
+    VF.zuschauer = !!opts.zuschauer;
+    VF.zuschauerPid = '';
+    VF.zuschauerLeer = false;
     VF.mpZeiten = !!opts.mpZeiten;   // v1.8.266: Rundenzeiten auch im virtuellen Mehrspieler / Taeglichen Training speichern
     // v1.8.267: Laufzeit-Zwang (Fahrgefuehl, Spritverbrauch, Reifenverschleiss, Fahrzeug) nur fuer diese Fahrt.
     vfMpZwangSetzen(opts.zwang || null);
@@ -57802,6 +57915,12 @@
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Tempo')) + '</div><b class="vf-hub-v"></b></div></div>'
       + vfKnopfLeisteHtml()
+      + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
+      + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
+      + '<div class="vf-z-info"><span class="vf-z-name">' + t('Zuschauer') + '</span><span class="vf-z-meta">' + t('Warte auf aktive Fahrer …') + '</span></div>'
+      + '<button type="button" data-vf="z-next" title="' + t('Nächstes Auto') + '" aria-label="' + t('Nächstes Auto') + '">&rarr;</button>'
+      + '<button type="button" data-vf="kam" title="' + t('Kamera wechseln') + '">' + t('Kamera') + '</button>'
+      + '<button type="button" class="vf-z-raum" data-vf="z-raum">' + t('Zurück zum Raum') + '</button></div>'
       + '<span class="vf-kamfrei" hidden data-i18n-skip>' + t('Kamera frei') + ' · R3 / V: ' + t('Standard') + ' <span class="wip-tag">WIP</span></span>'
       // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
       + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Lenken') + '</span></div>'
@@ -57811,6 +57930,7 @@
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => { try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; } })());
     schicht.classList.add('vf-laedt');
+    if (VF.zuschauer) schicht.classList.add('vf-zuschauer');
     // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
     schicht.classList.toggle('vf-rcdrift', vfHandling() === 'rcdrift' && !vfHubschrauber());
     vfUiGroesseAnwenden(schicht);   // v1.7.68
@@ -58046,7 +58166,7 @@
     vfEchtesAutoNeutral(VF.vorherSpieler);
     // v1.6.27 (Issue #15): RC Stunt Copter - fliegt statt zu fahren. Kein auto.json/auto.bin, keine
     // Fahrphysik, kein Motorsound, kein Geist und keine NPC-Autos; der Hubschrauber wird aus Kasten gebaut.
-    VF.hubschrauber = vfHubschrauber();
+    VF.hubschrauber = !VF.zuschauer && vfHubschrauber();
     VF.flieger = VF.hubschrauber && vfFlugzeug();   // v1.7.132: RC Flugzeug (Modell, eigenes Flugmodell)
     VF.flugRaum = null; VF.prop = 0;
     // Lackfarbe (Garage) gilt auch fuer den Hubschrauber: gesetzt -> die gewaehlte Farbe, sonst Autofarbe.
@@ -58069,7 +58189,13 @@
     // v1.8.265: Im Mehrspieler brauchen auch Hubschrauber und Flugzeug VF.tprog + VF.radModell fuer die anderen Mitspieler.
     const mpAktiv = !!((typeof im !== 'undefined' && im.an) || (typeof mp !== 'undefined' && mp.an) || opts.extern === 'rennen');
     VF.tprog = null;
-    if (VF.flieger) {
+    if (VF.zuschauer) {
+      if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
+      if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
+      if (VF.tprog) {
+        vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
+      }
+    } else if (VF.flieger) {
       // v1.7.132: das Flugzeug hat ein Modell (Auto-Shader), aber keine Raeder und keine Fahrdaten.
       if (VF.grafik) { try { VF.tprog = vfProgrammTex(gl, true); } catch (e) { VF.tprog = null; } }
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
@@ -58132,9 +58258,9 @@
     if ((!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
     VF.p2 = null;
-    VF.splitWunsch = vfSplitMoeglich(opts);
+    VF.splitWunsch = !VF.zuschauer && vfSplitMoeglich(opts);
     if (VF.splitWunsch) vfNpcFest = 0;
-    if (!VF.hubschrauber) vfNpcStarten(gl, start);
+    if (!VF.hubschrauber && !VF.zuschauer) vfNpcStarten(gl, start);
     VF.hubTorPuffer = null;
     VF.hubTore = null;
     if (VF.hubschrauber) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
@@ -58145,7 +58271,9 @@
     schicht.addEventListener('click', (e) => {
       const b = e.target.closest('[data-vf]');
       if (!b) return;
-      if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu') virtuellBeenden();
+      if (b.dataset.vf === 'zu' || b.dataset.vf === 'laden-zu' || b.dataset.vf === 'z-raum') virtuellBeenden();
+      else if (b.dataset.vf === 'z-prev') vfZuschauerWechsel(-1);
+      else if (b.dataset.vf === 'z-next') vfZuschauerWechsel(1);
       else if (b.dataset.vf === 'leiste') vfLeisteUmschalten();
       else if (b.dataset.vf === 'reset') vfZuruecksetzen();
       else if (b.dataset.vf === 'autoreset') vfAutoResetUmschalten(b);
@@ -58223,7 +58351,7 @@
     }
     if (VF.modus === 'knockout') showHudToast(t('NPC-Knockout') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · 3 ' + t('Leben'));
     else if (VF.modus === 'derby') showHudToast(t('Derby') + ': ' + (VF.npcs ? VF.npcs.length : 0) + ' ' + t('Gegner') + ' · ' + t('Health') + ' 100');
-    if (!VF.hubschrauber) vfMotorsound();
+    if (!VF.hubschrauber && !VF.zuschauer) vfMotorsound();
     if (VF.splitWunsch) { try { vfSplitStarten(start); } catch (e) { vfSplitAufraeumen(); log('Virtuell: geteilter Bildschirm: ' + e.message, 'warn'); } }
     vfAmbienceAnwenden();   // v1.6.46: Ambience-Schalter der virtuellen Fahrt
     if (typeof showTab === 'function') showTab('race');
@@ -58231,8 +58359,68 @@
     VF.raf = VF.ar ? 0 : requestAnimationFrame(vfBild);   // v1.6.63: in AR laeuft der Takt der Sitzung schon (vfArBild)
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate(true);
     if (typeof imStandZeichnen === 'function') imStandZeichnen();
-    showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
+    if (!VF.zuschauer) showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
     return true;
+  }
+  // v1.8.276 BESTELLT: Zuschauer-Steuerung im Multiplayer-Raum (Autos durchschalten + Kamera nachfuehren).
+  function vfZuschauerListe() {
+    if (typeof imZuschauerListe === 'function') return imZuschauerListe();
+    return [];
+  }
+  function vfZuschauerWechsel(dir) {
+    if (!VF.aktiv || !VF.zuschauer) return null;
+    const liste = vfZuschauerListe();
+    if (!liste.length) { VF.zuschauerPid = ''; vfZuschauerLeiste(null, 0, 0); return null; }
+    let idx = liste.findIndex((x) => x.pid === VF.zuschauerPid);
+    if (idx < 0) idx = 0;
+    else idx = (idx + (dir >= 0 ? 1 : -1) + liste.length) % liste.length;
+    VF.zuschauerPid = liste[idx].pid;
+    VF.kam = null;
+    vfZuschauerLeiste(liste[idx], idx + 1, liste.length);
+    return liste[idx];
+  }
+  function vfZuschauerLeiste(ziel, pos, ges) {
+    const bar = VF.schicht ? VF.schicht.querySelector('.vf-zuschauer-bar') : null;
+    if (!bar) return;
+    const nm = bar.querySelector('.vf-z-name'), mt = bar.querySelector('.vf-z-meta');
+    if (!ziel) {
+      if (nm) nm.textContent = t('Zuschauer');
+      if (mt) mt.textContent = t('Warte auf aktive Fahrer …');
+      return;
+    }
+    const titel = ziel.name + (ges > 1 ? ' (' + pos + '/' + ges + ')' : '');
+    const teile = [];
+    if (ziel.autoName) teile.push(ziel.autoName);
+    if (ziel.kmh > 0) teile.push(ziel.kmh + ' km/h');
+    if (ziel.runde !== null && ziel.runde !== undefined) teile.push(t('Runde') + ' ' + ziel.runde);
+    if (nm && nm.textContent !== titel) nm.textContent = titel;
+    const mTxt = teile.join(' · ') || t('Zuschauer');
+    if (mt && mt.textContent !== mTxt) mt.textContent = mTxt;
+  }
+  function vfZuschauerSchritt(dt) {
+    const liste = vfZuschauerListe();
+    if (!liste.length) {
+      VF.zuschauerLeer = true;
+      vfZuschauerLeiste(null, 0, 0);
+      return;
+    }
+    let idx = liste.findIndex((x) => x.pid === VF.zuschauerPid);
+    if (idx < 0) { idx = 0; VF.zuschauerPid = liste[0].pid; VF.kam = null; }
+    const ziel = liste[idx];
+    VF.zuschauerLeer = false;
+    VF.x = ziel.x; VF.y = ziel.y; VF.h = ziel.h; VF.z = ziel.z || 0;
+    if (VF.pts && VF.pts.length) {
+      const n = VF.pts.length;
+      const g = Math.max(0, Math.min(n - 1, Math.round((ziel.s || 0) * n) % n));
+      VF.idx = g;
+    }
+    if (VF.gel) {
+      const H = vfGelHz(VF.x, VF.y, VF.h);
+      const a = dt > 0 ? (1 - Math.exp(-dt / 0.10)) : 1;
+      VF.gelP = VF.gelP === undefined ? H.p : VF.gelP + (H.p - VF.gelP) * a;
+      VF.gelR = VF.gelR === undefined ? H.r : VF.gelR + (H.r - VF.gelR) * a;
+    }
+    vfZuschauerLeiste(ziel, idx + 1, liste.length);
   }
   // ---- Optionen rechts in der Garage (v1.1.3) ---------------------------------------------
   // BESTELLT: "Wenn ich virtuell klicke, dann sollen rechts noch Optionen kommen - aktuell erstmal nur
@@ -59200,13 +59388,18 @@
     return true;
   }
   function virtuellBeenden() {
-    if (VF.aktiv) vfZeitenAbschluss();
+    const warAktiv = !!VF.aktiv;
+    const warExtern = VF.extern;
+    const warZuschauer = !!VF.zuschauer;
+    if (VF.aktiv && !warZuschauer) vfZeitenAbschluss();
     vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     VF.frei = undefined;
     VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
+    VF.zuschauer = false;
+    VF.zuschauerPid = '';
     VF.mpZeiten = false;
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
@@ -59230,6 +59423,10 @@
       VF.abbruch = true;
       try { if (kRennenLaeuft()) requestRaceStop(); else challengeAbbrechen(); } catch (e) { /* weiter */ }
       VF.abbruch = false;
+    } else if (warAktiv && warExtern === 'rennen' && !warZuschauer && typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') {
+      // v1.8.276 GEMELDET: Beim Verlassen eines virtuellen Mehrspieler-/Einzelrennens raceState sauber beenden,
+      // damit im FAHREN-Menue nicht dauerhaft "Zurueck ins Rennen" stehen bleibt.
+      try { requestRaceStop(); } catch (e) { /* weiter */ }
     }
     VF.aktiv = false;
     if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
@@ -59317,8 +59514,9 @@
     renderGarage();
     // Zurueck in die Garage, wo die Optionen der virtuellen Fahrt stehen (dort startet die naechste).
     // Eine Studienfahrt geht zurueck in die Studie (98f-studie.js zeigt sie selbst).
-    if (VF.extern === 'challenge' && typeof showTab === 'function') showTab('challenges');
-    else if (VF.extern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
+    if (warZuschauer && typeof imZuschauenBeenden === 'function') imZuschauenBeenden();
+    else if (warExtern === 'challenge' && typeof showTab === 'function') showTab('challenges');
+    else if (warExtern === 'rennen' && typeof raceState !== 'undefined' && raceState === 'finished' && typeof showTab === 'function') {
       // v1.6.114 BESTELLT: "Rennen-Ende-Screen mit Ergebnissen wie beim echten Fahren anzeigen" und GEMELDET: "wenn ich
       // ein Rennen beende und dann zurueck gehe, lande ich im realen Cockpit". Bisher sprang die Fahrt nach FAHREN, die
       // Uebersicht mit den Ergebnissen (race-ovscreen) blieb ungesehen, und Options fuehrte dann ins Cockpit. Jetzt
@@ -59328,7 +59526,10 @@
       if (typeof kMenueRueck !== 'undefined') kMenueRueck = { tab: 'fahren', sub: '' };
       if (typeof kErgebnisWartet !== 'undefined') { kErgebnisWartet = false; const kb = $('k-ergebnis'); if (kb) kb.hidden = true; }
     }
-    else if (VF.extern && typeof showTab === 'function') showTab('fahren');
+    else if (warExtern && typeof showTab === 'function') {
+      showTab('fahren');
+      if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
+    }
     else if (!VF.studie && typeof showTab === 'function') { showTab('vgarage'); vfGarageSeite(); }   // v1.6.32: zurueck in die virtuelle Garage
     VF.studie = false; VF.extern = null;
     vfTutFahrtZu();   // v1.7.10
@@ -59337,7 +59538,15 @@
     VF.endeHook = null; VF.rundeHook = null; VF.bildHook = null; VF.studieMalen = null;   // v1.8.126
     if (typeof ende === 'function') { try { ende(); } catch (e) { /* Ausgabe */ } }
   }
-  window.addEventListener('keydown', (e) => { if (VF.aktiv && e.key === 'Escape') { e.stopImmediatePropagation(); virtuellBeenden(); } }, true);
+  window.addEventListener('keydown', (e) => {
+    if (!VF.aktiv) return;
+    if (e.key === 'Escape' || (VF.zuschauer && e.key === 'Backspace')) { e.stopImmediatePropagation(); virtuellBeenden(); return; }
+    if (VF.zuschauer) {
+      if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'Q' || e.key === 'a' || e.key === 'A') { e.preventDefault(); vfZuschauerWechsel(-1); }
+      else if (e.key === 'ArrowRight' || e.key === 'e' || e.key === 'E' || e.key === 'd' || e.key === 'D') { e.preventDefault(); vfZuschauerWechsel(1); }
+      else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); vfKameraWechseln(); }
+    }
+  }, true);
   // ============ WAHL-POPUPS DER VIRTUELLEN GARAGE (Kachelraster, v1.8.70, WIP) ==========================
   //
   // v1.8.70 BESTELLT: "Strecken-Popup im virtuellen fahren mit kacheln und bildern der streckenlayouts ersetzen. Außerdem in
@@ -101695,7 +101904,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (imVf && typeof vfLeisteWecken === 'function') {
         let maske = 0;
         for (let i = 0; i < Math.min(17, (pad.buttons || []).length); i++) if (i !== 6 && i !== 7 && padButtonPressed(pad, i)) maske |= (1 << i);
-        if (maske & ~vfPadMaskeVor) vfLeisteWecken();
+        const neu = maske & ~vfPadMaskeVor;
+        if (neu) vfLeisteWecken();
+        if (neu && typeof VF !== 'undefined' && VF.zuschauer) {
+          if ((neu & ((1 << 4) | (1 << 14))) && typeof vfZuschauerWechsel === 'function') vfZuschauerWechsel(-1);
+          else if ((neu & ((1 << 5) | (1 << 15))) && typeof vfZuschauerWechsel === 'function') vfZuschauerWechsel(1);
+          else if ((neu & (1 << 1)) && typeof virtuellBeenden === 'function') virtuellBeenden();
+        }
         vfPadMaskeVor = maske;
       }
 
@@ -153298,10 +153513,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   stAdd('Online v1.8.105: Mehrspieler-Menue hat die dritte Kachel Internet Multiplayer (WIP) mit Unterseite', () => {
     const f = [];
-    const k = document.querySelector('#sub-home-mp .mp-wege .misc-tile.subpage-open[data-sub="mp-inet"]');
+    const k = document.querySelector('#sub-opt-zwei .mp-wege .misc-tile.subpage-open[data-sub="mp-inet"]');
     if (!k) f.push('Kachel fehlt');
     else if (!k.querySelector('.wip-tag')) f.push('ohne WIP');
-    if (document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile').length !== 3) f.push('nicht drei Kacheln');
+    if (document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile').length !== 3) f.push('nicht drei Kacheln');
     ['sub-mp-inet', 'im-neu', 'im-bei', 'im-code-feld', 'im-lobby', 'im-start', 'im-weg', 'im-stand'].forEach((id) => { if (!$(id)) f.push(id + ' fehlt'); });
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
   });
@@ -153625,8 +153840,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (kn) kn.click();
       if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
+      if (!seite('mp-inet')) f.push('fa-mp oeffnet nicht direkt mp-inet');
+      konsoleZurueck();
+      if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
+      konsoleZeige('options', 'opt-zwei');
       if (!sichtbar($('mp-virtuell-hinweis'))) f.push('Hinweis Virtuell fehlt');
-      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      const kacheln = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')];
       if (kacheln.length !== 3) f.push(kacheln.length + ' Wege statt 3');
       kacheln.forEach((k) => {
         const key = k.dataset.sub;
@@ -153637,10 +153856,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const zu = knoepfe.filter((id) => !$(id) || $(id).disabled || !$('sub-' + key).contains($(id)) || !sichtbar($(id)));
         if (zu.length) f.push(key + ': ' + zu.join(',') + ' nicht bedienbar');
         else wege++;
-        showSubpage('');
+        konsoleZeige('options', 'opt-zwei');
       });
-      konsoleZurueck();
-      if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
+      konsoleZeige('fahren');
       // Echt wie bisher: Verbinden und Mehrspieler sichtbar, kein Hinweis.
       fahrModusSetzen('echt');
       if (!sichtbar($('fa-verbinden')) || !sichtbar(kn)) f.push('echt: Verbinden/Mehrspieler versteckt');
@@ -154337,8 +154555,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const f = [];
     const m = stImMerken();
     try {
-      // Menue-Reihenfolge: Internet Multiplayer ist die ERSTE Kachel.
-      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      // Menue-Reihenfolge: Internet Multiplayer ist die ERSTE Kachel (unter Optionen -> Mehrspieler).
+      const kacheln = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')];
       if (kacheln.length !== 3) f.push('nicht 3 Kacheln');
       else if (kacheln[0].dataset.sub !== 'mp-inet') f.push('erste Kachel ist ' + kacheln[0].dataset.sub + ' statt mp-inet');
       // Raumueberblick pruefen.
@@ -158278,6 +158496,71 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v1.8.276: MP Raum-Verlassen beendet Rennen sauber, direkter Server-Browser, fa-mp-weg, 3 Typen in Optionen > Mehrspieler & Zuschauer-Modus ----
+  stAdd('Online v1.8.276: Raum verlassen beendet Rennen (kein haengendes Zurueck ins Rennen), direkter Server-Browser, Raum verlassen in Fahrzeug-Kachel & Zuschauer-Modus', () => {
+    const f = [];
+    const mass = [];
+    const m = stImMerken();
+    const rsVor = raceState;
+    try {
+      // 1. Klick auf #fa-mp fuehrt direkt zum Server-Browser (#sub-mp-inet)
+      konsoleZeige('fahren');
+      $('fa-mp').click();
+      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('fa-mp oeffnet nicht direkt Server-Browser');
+      // 2. Auswahl mit den 3 Typen steht unter Optionen -> Mehrspieler (#sub-opt-zwei)
+      const typen = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile')];
+      if (typen.length !== 3 || typen[0].dataset.sub !== 'mp-inet') f.push('3 Typen fehlen in Optionen > Mehrspieler (' + typen.length + ')');
+      // 3. Im Raum: "Raum verlassen" (#fa-mp-weg) in Fahrzeug-Kachel sichtbar + #im-zuschauen sichtbar
+      const plan = { modus: 'practice', limit: 0, nr: 2, x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: VF_ERSATZ_CODE, n: 'Testbahn' } }) };
+      const A = { pid: 'a', name: 'HostA', info: { m: 'v', a: 'p992gt3r', c: VF_ERSATZ_CODE }, alter: 0 };
+      const B = { pid: 'b', name: 'FahrerB', info: { m: 'v', a: 'v5r', c: VF_ERSATZ_CODE }, alter: 0 };
+      const C = { pid: 'c', name: 'FahrerC', info: { m: 'v', a: 'mustanggt3', c: VF_ERSATZ_CODE }, alter: 0 };
+      const raum = stImRaum([A, B, C], { host: 'b', phase: 'rennen', plan, pub: true });
+      Object.assign(im, { an: true, code: 'ZUSCH', pid: 'a', tok: 't', raum, host: 'b' });
+      imZeichnen();
+      konsoleZeige('fahren');
+      if (!$('fa-mp-weg') || $('fa-mp-weg').hidden) f.push('fa-mp-weg im Raum versteckt');
+      if (!$('im-zuschauen') || $('im-zuschauen').hidden) f.push('im-zuschauen im Raum versteckt');
+      // 4. Zuschauer-Modus starten, zwei aktive Fahrer durchschalten und zurueck zum Raum
+      if (!imZuschauenStarten()) f.push('imZuschauenStarten fehlgeschlagen');
+      else {
+        if (!VF.aktiv || !VF.zuschauer || !imIstZuschauer()) f.push('VF.zuschauer nicht aktiv');
+        const bar = VF.schicht ? VF.schicht.querySelector('.vf-zuschauer-bar') : null;
+        if (!bar || bar.hidden) f.push('Zuschauer-Leiste fehlt');
+        const tJetzt = imRennenServerJetzt();
+        const gB = im.geister.b = imGeistNeu('b'); gB.name = 'FahrerB'; gB.auto = 'v5r';
+        imGeistFuettern(gB, [imSampleDecode(imSampleEncode({ t: tJetzt, v: 0.12, q: 0, rate: 0.04, mehr: true }))], 1, tJetzt);
+        const gC = im.geister.c = imGeistNeu('c'); gC.name = 'FahrerC'; gC.auto = 'mustanggt3';
+        imGeistFuettern(gC, [imSampleDecode(imSampleEncode({ t: tJetzt, v: 0.55, q: 0, rate: 0.05, mehr: true }))], 1, tJetzt);
+        vfZuschauerSchritt(0.016);
+        const pid1 = VF.zuschauerPid;
+        const w2 = vfZuschauerWechsel(1);
+        const pid2 = VF.zuschauerPid;
+        if (!pid1 || !pid2 || pid1 === pid2 || !w2) f.push('Autos durchschalten fehlerhaft (' + pid1 + ' -> ' + pid2 + ')');
+        else mass.push('Zuschauer ' + pid1 + '->' + pid2);
+        const zRaumBtn = bar ? bar.querySelector('[data-vf="z-raum"]') : null;
+        if (zRaumBtn) zRaumBtn.click(); else virtuellBeenden();
+        if (VF.aktiv || VF.zuschauer || !im.an || kAktiverTab() !== 'mp') f.push('Zurueck zum Raum fehlgeschlagen (aktiv=' + VF.aktiv + ' im=' + im.an + ' tab=' + kAktiverTab() + ')');
+      }
+      // 5. Bug-Fix: Im laufenden MP-Rennen Raum verlassen -> raceState beendet, FAHREN zeigt nicht mehr "Zurueck ins Rennen"
+      raceState = 'racing';
+      im.rennen = { nr: 2, lokal: Date.now(), gestartet: true, pt: 'v' };
+      imZuruecksetzen('weg');
+      if (kRennenLaeuft()) f.push('kRennenLaeuft nach imZuruecksetzen noch true (raceState=' + raceState + ')');
+      if (!$('fa-mp-weg').hidden) f.push('fa-mp-weg nach Raum verlassen noch sichtbar');
+      konsoleFahrenZeichnen();
+      if ($('fa-start-titel').textContent === t('Zurück ins Rennen')) f.push('fa-start zeigt noch Zurueck ins Rennen');
+      mass.push('Server-Browser direkt, 3 Typen in Optionen, fa-mp-weg & Leave-Fix ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      raceState = rsVor;
+      stImZurueck(m);
+      konsoleZeige('fahren');
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -159629,9 +159912,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (typeof mgZuruecksetzen === 'function') mgZuruecksetzen();
     mpPosTakt();
     if (mp.timer !== null) { clearInterval(mp.timer); mp.timer = null; }
+    // v1.8.276: Laufendes Mehrspieler-Rennen beim Verlassen sauber beenden, damit kein haengendes "Zurueck ins Rennen" bleibt.
+    try { if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden(); } catch (e) { /* egal */ }
+    try { if (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') requestRaceStop(); } catch (e) { /* egal */ }
     mpSay(t('nicht verbunden'));
     log('Mehrspieler verlassen.', 'info');
     mpStatusMelden();
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
   }
 
   // ============================== INFO-SCREEN ==============================
@@ -161440,9 +161727,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     });
   }
   function imZuruecksetzen(text) {
+    const warZusch = !!(im.rennen && im.rennen.zuschauer);
+    const warAktivRennen = !!(im.rennen || (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing')));
     im.an = false; im.raum = null; im.rennenNr = 0; im.rennen = null; im.geister = {}; im.posPuffer = [];
     im.meisterStand = null; im.meisterStandId = 0; im.planGesendet = '';
     im.stUebernommen = ''; im.stHinweisCode = ''; im.ortVor = null; im.ortVorMap = {};
+    // v1.8.276 GEMELDET: Nach dem Verlassen eines Mehrspieler-Raums hing raceState weiter auf 'racing',
+    // sodass "Zurueck ins Rennen" stehen blieb und keine andere Strecke gefahren werden konnte.
+    if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') {
+      try { virtuellBeenden(); } catch (e) { /* egal */ }
+    }
+    if (warAktivRennen && !warZusch && typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') {
+      try { requestRaceStop(); } catch (e) { /* egal */ }
+    }
+    try { if (typeof kErgebnisWartet !== 'undefined') kErgebnisWartet = false; const kb = $('k-ergebnis'); if (kb) kb.hidden = true; } catch (e) { /* egal */ }
     imEigenZurueck();
     imStartLaedt(false);
     imP2pAufraeumen();
@@ -161454,6 +161752,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
     imSpeichern();
     imZeichnen();
+    if (typeof konsoleMpStatus === 'function') { try { konsoleMpStatus(); } catch (e) { /* egal */ } }
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
     imBrowserTakt();
     if (text) imStatus(text);
   }
@@ -161737,6 +162037,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   // ---- Takt --------------------------------------------------------------------------------------------------------
   function imImRennen() { return typeof raceState !== 'undefined' && ['countdown', 'racing', 'finishing'].indexOf(raceState) >= 0; }
+  function imIstZuschauer() { return !!(im.an && im.rennen && im.rennen.zuschauer); }
   function imTaktPlanen(ms) {
     if (im.timer) clearTimeout(im.timer);
     if (imCf.aktiv) { im.timer = null; return; }
@@ -161744,7 +162045,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imTaktMs() {
     if (im.fehler) return Math.min(IM_POLL_FEHLER_MAX_MS, IM_POLL_RENNEN_MS * Math.pow(2, Math.min(4, im.fehler)));
-    if (imImRennen() || (im.rennen && Date.now() < im.rennen.lokal + 2000)) return IM_POLL_RENNEN_MS;
+    if (imImRennen() || imIstZuschauer() || (im.rennen && Date.now() < im.rennen.lokal + 2000)) return IM_POLL_RENNEN_MS;
     if (document.hidden) return IM_POLL_VERSTECKT_MS;
     // v1.8.179: Host in der Lobby holt Gast-Offers doppelt so schnell ab (1500 statt 3000 ms).
     if (imIstHost() && im.raum && im.raum.phase === 'lobby') return IM_POLL_LOBBY_HOST_MS;
@@ -162233,6 +162534,87 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   // v1.8.155: zurueck in die virtuelle Fahrt waehrend eines gemeinsamen Rennens (konsoleInsCockpit): auf der Strecke des
   // Plans statt auf der eigenen gebauten Bahn. false = nicht zustaendig.
+  // v1.8.276 BESTELLT: Zuschauer-Modus im Multiplayer-Raum (ohne eigenes Auto, ohne Positions-/Rundensenden,
+  // Autos der Mitspieler live verfolgen & durchschalten, jederzeit zurueck zum Raum).
+  function imZuschauenStarten() {
+    if (!im.an || !im.raum) { showHudToast(t('Kein aktiver Raum.')); return false; }
+    if (typeof virtuellStarten !== 'function') { showHudToast(t('Zuschauen ist hier nicht verfügbar.')); return false; }
+    const raum = im.raum;
+    const plan = imPlanAuspacken(raum.plan || {});
+    let st = imPlanSt(raum.plan);
+    if (!st || (!st.f && !st.c)) {
+      const sp = (raum.spieler || []).find((p) => p && p.pid === raum.host && p.info && (p.info.c || p.info.f))
+        || (raum.spieler || []).find((p) => p && p.info && (p.info.c || p.info.f));
+      if (sp && sp.info) st = { c: sp.info.c || '', f: sp.info.f || '', g: sp.info.g ? 1 : 0, n: sp.info.n || '' };
+    }
+    const ziel = imPlanStreckeAufloesen(st);
+    if (ziel.fehler) { showHudToast(ziel.fehler); return false; }
+    if (typeof raceState !== 'undefined' && (raceState === 'racing' || raceState === 'countdown' || raceState === 'finishing') && typeof requestRaceStop === 'function') {
+      try { requestRaceStop(); } catch (e) { /* egal */ }
+    }
+    const umgPlan = (plan && plan.fz && plan.fz.zwUmg === 0) ? null : ((plan && plan.umg) || null);
+    const nr = (raum.plan && raum.plan.nr) || (im.rennen && im.rennen.nr) || 1;
+    const los = () => {
+      if (!im.an || !im.raum) return false;
+      imEigenMerken();
+      if (st && (st.f || st.c)) imStreckeUebernehmen(raum.plan || { x: JSON.stringify({ st }) }, false);
+      im.rennen = { nr, lokal: Date.now(), gestartet: true, pt: 'v', zuschauer: true };
+      im.rennenNr = nr;
+      if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
+      const opts = { extern: 'zuschauer', zuschauer: true, gegen: !!ziel.gegen, umg: umgPlan };
+      if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+      if (!virtuellStarten(opts)) { im.rennen = null; showHudToast(t('Zuschauen konnte nicht gestartet werden.')); return false; }
+      if (imCfIstOffen()) imCfPingBurst();
+      else if (imP2pHatOffene() && !imIstHost()) {
+        const hp = imP2p.peers[imP2p.hostPid];
+        if (hp) imP2pPingBurst(hp);
+      }
+      imTaktPlanen(200);
+      imZeichnen();
+      return true;
+    };
+    if (ziel.frei && typeof vfFreiCache !== 'undefined' && !vfFreiCache[ziel.frei]) {
+      showHudToast(t('Strecke wird geladen …'));
+      vfFreiLaden(ziel.frei).then(() => los(), () => showHudToast(t('Strecke konnte nicht geladen werden')));
+      return true;
+    }
+    return los();
+  }
+  function imZuschauenBeenden() {
+    if (im.rennen && im.rennen.zuschauer) im.rennen = null;
+    imZeichnen();
+    if (im.an && typeof konsoleZeige === 'function') konsoleZeige('mp', 'mp-inet');
+    else if (typeof showTab === 'function') showTab('fahren');
+  }
+  function imZuschauerListe() {
+    const aus = [];
+    if (!im.an || !im.rennen || !VF.pts) return aus;
+    const gl = VF.gl;
+    if (gl) imGeisterLagen(gl, im.geister, imRennenServerJetzt(), imMalUhr, imP2pJetzt());
+    const spieler = (im.raum && im.raum.spieler) || [];
+    const nr = im.rennen.nr;
+    const seen = {};
+    const dazu = (pid, g, p) => {
+      if (!pid || seen[pid] || !g || !g.o) return;
+      seen[pid] = true;
+      const s = p ? imStandVon(p, nr) : null;
+      const autoId = (g.auto || (p && p.info && p.info.a) || '');
+      const autoName = autoId && typeof vfAutoName === 'function' ? vfAutoName(autoId) : (autoId || '');
+      const rate = Number.isFinite(g.rate) ? Math.abs(g.rate) : 0;
+      const len = (typeof VF !== 'undefined' && VF.bahnLaenge > 0) ? VF.bahnLaenge : 1000;
+      const kmh = Number.isFinite(rate) && !g.echt ? Math.round(rate * len * 3.6 / (typeof VF_EINHEITEN_JE_M === 'number' ? VF_EINHEITEN_JE_M : 1.845)) : 0;
+      aus.push({
+        pid, name: g.name || (p && p.name) || pid.slice(0, 6),
+        auto: autoId, autoName, flug: imGeistIstFlug(g),
+        x: g.o.x, y: g.o.y, z: g.o.z || 0, h: g.o.h,
+        s: g.o.s || 0, runde: s && Number.isFinite(s.r) ? s.r : null,
+        kmh: kmh > 0 && kmh < 500 ? kmh : 0
+      });
+    };
+    spieler.forEach((p) => { if (p && p.pid !== im.pid && im.geister[p.pid]) dazu(p.pid, im.geister[p.pid], p); });
+    Object.keys(im.geister || {}).forEach((pid) => { if (pid !== im.pid) dazu(pid, im.geister[pid], null); });
+    return aus;
+  }
   function imVirtuellWieder() {
     if (!im.an || !im.rennen || !im.raum || !imImRennen() || typeof virtuellStarten !== 'function') return false;
     const plan = imPlanAuspacken(im.raum.plan), ziel = imPlanStreckeAufloesen(imPlanSt(im.raum.plan));
@@ -162310,7 +162692,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorhanden = im.geister[p.pid];
       const p2pFrisch = vorhanden && vorhanden.p2pAt && (mono - vorhanden.p2pAt) < 2500;
       const hatServerProben = !!(s && s.p && s.p.length);
-      if ((!hatServerProben && !p2pFrisch) || !meins.c || info.c !== meins.c) continue;
+      const streckePasst = !!meins.c && info.c === meins.c;
+      const zuschauerPasst = imIstZuschauer() && (streckePasst || !info.c || info.m === 'v');
+      if ((!hatServerProben && !p2pFrisch) || (!streckePasst && !zuschauerPasst)) continue;
       const g = vorhanden || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
       g.echt = (s && s.pt) ? (s.pt === 'r') : (info.m === 'r');
@@ -163440,7 +163824,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
-    if (!meins.c || info.c !== meins.c) return false;
+    if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     const dec = imSampleDecode(sampleArr);
     if (!dec) return false;
     const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));
@@ -164156,11 +164540,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const host = imIstHost();
       const beitreten = imKannLaufendemBeitreten(raum);
       const startBtn = $('im-start');
-      if (startBtn) {
+      if ($('im-start')) {
         startBtn.hidden = !(host || beitreten);
         const startTxt = beitreten ? (fest ? t('Training starten') : t('Rennen beitreten')) : t('Rennen für alle starten');
         if (startBtn.textContent !== startTxt) startBtn.textContent = startTxt;
       }
+      if ($('im-zuschauen')) $('im-zuschauen').hidden = false;
       if ($('im-meister-knopf')) $('im-meister-knopf').hidden = !host;
       if ($('im-ende')) $('im-ende').hidden = !host;
       if ($('im-force-zeile')) $('im-force-zeile').hidden = !host;
@@ -164189,9 +164574,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const startTxt = t('Rennen für alle starten');
         if ($('im-start').textContent !== startTxt) $('im-start').textContent = startTxt;
       }
+      if ($('im-zuschauen')) $('im-zuschauen').hidden = true;
     }
     imStandZeichnen();
     imFahrenKachel();
+    if (typeof konsoleMpStatus === 'function') { try { konsoleMpStatus(); } catch (e) { /* egal */ } }
     imHudBadgeUpdate(true);
   }
   const imEchtHud = { timer: null, tabEl: null, zwEl: null };
@@ -164282,7 +164669,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imStandZeichnen() {
     const el = $('im-stand');
     const virt = typeof vfAktiv === 'function' && vfAktiv();
-    const imAktivRennen = im.an && !!im.rennen && !!im.raum && (imImRennen() || raceState === 'finished');
+    const imAktivRennen = im.an && !!im.rennen && !!im.raum && (imImRennen() || imIstZuschauer() || raceState === 'finished');
     if (virt) {
       // v1.8.266: Im virtuellen Fahren erscheinen Mitspieler direkt im Info-Kasten (.vf-hud), nicht als eigene Pille.
       if (el) el.hidden = true;
@@ -164921,7 +165308,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
-    if (!meins.c || info.c !== meins.c) return false;
+    if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     const dec = imSampleDecode(sampleArr);
     if (!dec) return false;
     const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));
@@ -165135,6 +165522,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     kn('im-weg', () => imVerlassen());
     kn('im-p2p-neu', () => imP2pNeuVerbinden(false));
     kn('im-start', () => { if (imKannLaufendemBeitreten()) imLaufendemRennenBeitreten(); else imStartFuerAlle(); });
+    kn('im-zuschauen', () => imZuschauenStarten());
     kn('im-ende', () => imEndeFuerAlle());
     if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => imZeichnen());
     kn('im-liste-neu', () => { if (imCfUrl()) imCf.wsBlockiertBis = 0; imBrowserLaden(); });
@@ -174248,7 +174636,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     'tab-control': ['race-mode', 'race-limit', 'race-flying', 'race-wx-start', 'race-wx-change', 'race-pit-required', 'race-fuel-start', 'sector-count'],
   };
   // Kacheln, die Einfach ausblendet (data-sub).
-  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-npcbox', 'opt-safetycar', 'opt-zwei', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
+  const OPT_KACHEL_ERW = ['opt-vibration', 'opt-ghosts', 'opt-npcbox', 'opt-safetycar', 'opt-telemetrie', 'opt-online', 'opt-studie', 'opt-addon'];
   // Zeilen nur fuer das echte Auto (im Modus Virtuell ausgeblendet).
   const OPT_NUR_ECHT = ['setting-ontrack', 'setting-battery-comp', 'setting-battery-ref', 'setting-announce-battery', 'setting-announce-battery-crit', 'pit-trigger'];
   // Regler ohne sinnvolle Werkseinstellung (kein Punkt, kein Zuruecksetzen).

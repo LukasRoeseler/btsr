@@ -2800,6 +2800,20 @@
     "Raum geschlossen": "Room closed",
     "Raum nicht gefunden": "Room not found",
     "Raum verlassen": "Leave room",
+    "Raum:": "Room:",
+    "Mehrspieler-Typ wählen": "Choose multiplayer type",
+    "← Fahren": "← Drive",
+    "Zuschauen": "Spectate",
+    "Zuschauer": "Spectator",
+    "Vorheriges Auto": "Previous car",
+    "Nächstes Auto": "Next car",
+    "Warte auf aktive Fahrer …": "Waiting for active drivers …",
+    "Zurück zum Raum": "Back to room",
+    "Kamera wechseln": "Switch camera",
+    "Kein aktiver Raum.": "No active room.",
+    "Zuschauen ist hier nicht verfügbar.": "Spectating is not available here.",
+    "Zuschauen konnte nicht gestartet werden.": "Could not start spectating.",
+    "Strecke wird geladen …": "Loading track …",
     "Raum verlassen.": "Left the room.",
     "Raum voll": "Room full",
     "Raum wird erstellt …": "Creating room …",
@@ -2997,6 +3011,7 @@
     "Internet Multiplayer: Jetzt zwei feste Trainingsräume auf täglich wechselnden gebauten Carrera-Strecken mit Boxengasse – Tägliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgefühl und Tägliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgefühl, jeweils mit erzwungenem Spritverbrauch und Reifenverschleiß. Vor dem Erstellen eines eigenen Raums kannst du jetzt wählen, was für alle erzwungen wird (Fahrgefühl, Spritverbrauch, Reifenverschleiß, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der Gäste bleiben unberührt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgeführt. Außerdem zeigt das Mehrspieler-Menü jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-Überblick und vor dem Erstellen.": "Internet Multiplayer: Now featuring two persistent Daily Practice rooms on daily rotating built Carrera tracks with a pit lane: Daily Practice (Pacejka, DAY24) with enforced Pacejka handling and Daily Practice (GT3, DAYGT) with enforced GT3 handling, both enforcing fuel consumption and tyre wear. Before creating your own room, you can now choose what to enforce for everyone (handling, fuel consumption, tyre wear, track surroundings, vehicle; the track is always identical; guests' solo settings remain untouched). Whenever drivers use different cars, the vehicle model is saved with lap times and shown in standings. In addition, the Multiplayer menu now displays a miniature track layout preview in the open-rooms list, room overview, and before creating a room.",
     "Internet Multiplayer & virtuelles HUD: Deine eigene Strecke im Editor bleibt jetzt dauerhaft erhalten und als Fallback-Strecke geschützt – das Beitreten zu einem Mehrspieler- oder Tagesraum (DAY24/DAYGT) überschreibt deine gespeicherte Editor-Strecke nicht mehr und stellt sie beim Verlassen des Raums samt Solo-Streckenwahl wieder her. Außerdem wurde der Info-Kasten oben links im virtuellen Online-Fahren (Serverstatus, Mitspieler, Fahrzeugmodell und Rundenzeiten) sauber ins Raster eingepasst, sodass keine Texte oder Zeiten mehr über den Rand hinausragen.": "Internet Multiplayer & Virtual HUD: Your own track in the editor now stays preserved as your fallback track – joining a multiplayer or daily practice room (DAY24/DAYGT) no longer overwrites your saved editor track and restores it along with your solo track selection when leaving the room. Also fixed the top-left HUD card layout in virtual online driving (server status, players, vehicle model, and lap times) so all labels and times align cleanly inside the box without overflowing.",
     "Virtuelles Fahren: Neue echte Rennstrecke Nürburgring Nordschleife (WIP) aus OpenStreetMap (Relation 38566) und Copernicus-Höhenprofil (EU-DEM 25 m) im 1:1-GT3-Maßstab. Sie bietet die komplette ~20,7 km lange Schleife im Uhrzeigersinn mit ~283 m echtem Höhenunterschied (Breidscheid bis Hohe Acht), Querneigung in den Kurven inklusive der überhöhten Steilkurven Caracciola-Karussell und Kleines Karussell, klassischen rot-weißen Randsteinen mit Kunstrasen, Kiesbetten, T13-Start/Ziel mit rechter Boxengasse, durchgehenden Leitplanken und Fangzäunen sowie über 1.000 Eifelwald-Bäumen und eigener 3D-Szenerie (Startampel-Gantry an T13, Streckenbrücken, Streckenposten und 110 OSM-Gebäude).": "Virtual driving: Added the real Nürburgring Nordschleife (WIP) circuit built from OpenStreetMap (Relation 38566) and Copernicus EU-DEM 25 m elevation in 1:1 GT3 scale. Features the full ~20.7 km clockwise loop with ~283 m real elevation span (Breidscheid to Hohe Acht), corner banking including the banked Caracciola-Karussell and Mini-Karussell bowls, classic red-and-white kerbs with astroturf, gravel traps, T13 start/finish with right-side pit lane, continuous Armco guardrails and catch fences, over 1,000 Eifel forest trees, and custom 3D scenery (T13 start-lights gantry, overhead bridges, marshal posts, and 110 OSM buildings).",
+    "Mehrspieler (Verlassen-Fix, direkter Server-Browser & Zuschauer-Modus): Nach dem Verlassen eines Mehrspieler-Raums oder einer virtuellen Mehrspieler-Fahrt wird das laufende Rennen jetzt sauber beendet, sodass im FAHREN-Menü kein hängendes „Zurück ins Rennen“ mehr stehen bleibt und sofort eine andere Strecke gestartet werden kann. Ein Klick auf „Mehrspieler“ führt jetzt direkt zum Server-Browser (bzw. in den offenen Raum); ist man in einem Raum, erscheint in der Fahrzeuge-Kachel der Knopf „Raum verlassen“ samt Raumstatus. Die Auswahl der drei Mehrspieler-Typen (Internet, Android-App, PC mit Python) liegt jetzt unter Optionen > Mehrspieler. Außerdem gibt es im Mehrspieler-Raum den neuen Knopf „Zuschauen“, mit dem man andere Fahrer live auf der 3D-Strecke verfolgen, per Pfeilen / Tastatur / Gamepad durch alle aktiven Autos schalten, die Kamera wechseln und jederzeit zurück zum Raum gehen kann.": "Multiplayer (leave-room fix, direct server browser & spectator mode): Leaving a multiplayer room or exiting a virtual multiplayer drive now cleanly ends the running race so the DRIVE screen no longer stays stuck on “Back to race” and lets you start another track immediately. Clicking “Multiplayer” now takes you directly to the server browser (or your active room); while in a room, the Vehicles tile shows a “Leave room” button alongside room status. The 3-type multiplayer selector (Internet, Android app, PC with Python) has moved to Options > Multiplayer. Additionally, rooms now include a “Spectate” button to watch other drivers live on the 3D track, cycle through all active cars via buttons/keyboard/gamepad, switch cameras, and return to the room at any time.",
     "Virtuelles Fahren (Nürburgring Nordschleife): Beidseitig dichter Eifelwald links und rechts entlang der gesamten 20,7-km-Runde (über 2.500 Bäume mit Entfernungs-Culling für flüssige 60 FPS), authentischer verwitterter Eifelasphalt mit dunklen Doppel-Reifenspuren, glänzenden Teernaht-Flicken und wechselnden Sanierungsabschnitten sowie echte zweigeteilte Steilkurven im Caracciola-Karussell (18°) und Kleinen Karussell (13°) mit flacherem Außen-Asphalt und abgesenkter, segmentierter Betonplatten-Innenschale inklusive Querfugen und Ultra-Normalenkarte.": "Virtual driving (Nürburgring Nordschleife): Dense Eifel forest lining both left and right sides along the entire 20.7 km lap (over 2,500 trees with distance culling for smooth 60 FPS), authentic weathered Eifel tarmac with twin rubbered wheel tracks, glossy tar-snake crack repairs and resurfacing patches, plus true two-slope banked curves in the Caracciola-Karussell (18°) and Mini-Karussell (13°) combining a flatter outer asphalt rim with a lowered segmented concrete-slab inner bowl including expansion joints and Ultra normal mapping.",
     "Virtuelles Fahren (Nürburgring Nordschleife): Rasen-Durchstiche auf steilen Streckenabschnitten vollständig behoben (feines 8x8-Geländeraster direkt unter der Fahrbahn, stärkere Untergrund-Absenkung, Ausblenden verdeckter Unterbahn-Dreiecke und strengere Grasbüschel-Freihaltung -> 0 Durchstiche über alle 20,7 km) sowie massiv verdichteter Eifelwald beidseitig direkt hinter den Leitplanken (ca. 4.900 voll belaubte Fichten und Laubbäume links und rechts mit 12x12-Frustum- und Entfernungs-Culling bei konstant 60 FPS in Ultra).": "Virtual driving (Nürburgring Nordschleife): Completely eliminated grass bleeding through steep track sections (fine 8x8 terrain mesh along the road corridor, deeper under-road depression, culled under-road ground triangles and tighter grass-tuft clearance -> 0 bleed spots across all 20.7 km) and dramatically thickened the Eifel forest directly behind both left and right guardrails (~4,900 fuller spruces and deciduous trees with 12x12 frustum and distance culling at a locked 60 FPS in Ultra).",
     "Virtuelles Fahren (LibreCorsa GT3): Umfassende Physik- und Feedback-Überarbeitung nach dem Vorbild von Assetto Corsa Competizione. Neues 4-Rad-Pirelli-DHE-Reifenmodell mit Pacejka-Krümmung, glatter Reibellipse und vier unabhängigen Reifentemperaturen (74-92 °C Fenster live im HUD), Nick-Aero-Balance für echtes Trail-Braking-Einlenken bei ~57 % GT3-Bremsbalance, getrenntes Lamellen-Sperrdifferenzial (Zug/Schub) und elektronische ACC-Traktionskontrolle (inkl. ~23 Hz Zündunterbrechungs-Stottern im Motorton und progressivem TC 0-10), 14-Hz-ABS-Pulsation (und echtes Blockieren bei ABS 0 mit Radrauch und Ultra-Reifenspuren), vertikale Kuppen-Entlastung und Senken-Kompression auf echten Höhenstrecken, schnelleres Nachlauf-Gegenlenken, dezenter Fahrzeug-Schwerpunktcharakter, echte ABS/TC-Signale für Gamepad-Rumble und DualSense-Trigger sowie anklickbare Live-TC/ABS-Anzeigen direkt im ACC-HUD.": "Virtual driving (LibreCorsa GT3): Comprehensive physics and feedback overhaul modeled after Assetto Corsa Competizione. New 4-wheel Pirelli DHE tire model with Pacejka curvature, smooth combined-slip ellipse and four independent tire temperatures (74-92 °C window live in the HUD), pitch-aero balance shift for authentic trail-braking nose bite at ~57% GT3 brake bias, separated clutch-pack LSD (power/coast) and electronic ACC traction control (including ~23 Hz ignition-cut stutter in engine audio and progressive TC 0-10), 14 Hz ABS pulsation (plus genuine front lockup at ABS 0 with per-wheel smoke and Ultra skidmarks), vertical crest unloading and dip compression on real elevation tracks, faster self-aligning countersteer, subtle per-car CG balance character, live ABS/TC feedback for gamepad rumble and DualSense triggers, and clickable live TC/ABS indicators directly inside the ACC HUD.",
@@ -6079,6 +6094,20 @@
     "Raum geschlossen": "Sala cerrada",
     "Raum nicht gefunden": "Sala no encontrada",
     "Raum verlassen": "Salir de la sala",
+    "Raum:": "Sala:",
+    "Mehrspieler-Typ wählen": "Elegir tipo de multijugador",
+    "← Fahren": "← Conducir",
+    "Zuschauen": "Espectador",
+    "Zuschauer": "Espectador",
+    "Vorheriges Auto": "Coche anterior",
+    "Nächstes Auto": "Siguiente coche",
+    "Warte auf aktive Fahrer …": "Esperando a pilotos activos …",
+    "Zurück zum Raum": "Volver a la sala",
+    "Kamera wechseln": "Cambiar cámara",
+    "Kein aktiver Raum.": "No hay ninguna sala activa.",
+    "Zuschauen ist hier nicht verfügbar.": "El modo espectador no está disponible aquí.",
+    "Zuschauen konnte nicht gestartet werden.": "No se pudo iniciar el modo espectador.",
+    "Strecke wird geladen …": "Cargando circuito …",
     "Raum verlassen.": "Has salido de la sala.",
     "Raum voll": "Sala llena",
     "Raum wird erstellt …": "Creando sala …",
@@ -8550,12 +8579,16 @@
     el.addEventListener('click', () => {
       // Dauerrennen-Kacheln (data-ch): die Kategorie-Unterseite sub-ch-e oeffnet der
       // challengeSeiteZeigen-Aufruf selbst; data-sub="ch-e" steht nur als Oeffner dafuer.
-      if (el.dataset.ch && typeof challengeSeiteZeigen === 'function') challengeSeiteZeigen(el.dataset.ch);
+      if (el.dataset.tab) { showTab(el.dataset.tab); showSubpage(el.dataset.sub || ''); }
+      else if (el.dataset.ch && typeof challengeSeiteZeigen === 'function') challengeSeiteZeigen(el.dataset.ch);
       else showSubpage(el.dataset.sub);
     });
   });
   document.querySelectorAll('.subpage-back').forEach(el => {
-    el.addEventListener('click', () => showSubpage(''));
+    el.addEventListener('click', () => {
+      if (el.dataset.tab) { showTab(el.dataset.tab); showSubpage(el.dataset.sub || ''); }
+      else showSubpage('');
+    });
   });
 
   // Jeder Knopf mit .goto-tab fuehrt auf den Tab in seinem data-tab: die drei Kacheln
@@ -8603,7 +8636,8 @@
       }
       // Immer auf der Kachelseite anfangen. Sonst landet man in der Unterseite, die man
       // vor drei Tabwechseln offen gelassen hat, und haelt sie fuer den ganzen Tab.
-      showSubpage('');
+      // v1.8.276 BESTELLT: Klick auf Mehrspieler fuehrt direkt zum Server-Browser (#sub-mp-inet).
+      showSubpage(btn.dataset.tab === 'mp' ? 'mp-inet' : '');
       // Charts are drawn lazily when the documentation is actually opened: the sliders
       // that invalidate them fire constantly and the canvases are invisible meanwhile.
       if (btn.dataset.tab === 'doc' && drivetrainChartsDirty) renderDrivetrainCharts();

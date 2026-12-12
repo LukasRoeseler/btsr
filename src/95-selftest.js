@@ -39655,10 +39655,10 @@
 
   stAdd('Online v1.8.105: Mehrspieler-Menue hat die dritte Kachel Internet Multiplayer (WIP) mit Unterseite', () => {
     const f = [];
-    const k = document.querySelector('#sub-home-mp .mp-wege .misc-tile.subpage-open[data-sub="mp-inet"]');
+    const k = document.querySelector('#sub-opt-zwei .mp-wege .misc-tile.subpage-open[data-sub="mp-inet"]');
     if (!k) f.push('Kachel fehlt');
     else if (!k.querySelector('.wip-tag')) f.push('ohne WIP');
-    if (document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile').length !== 3) f.push('nicht drei Kacheln');
+    if (document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile').length !== 3) f.push('nicht drei Kacheln');
     ['sub-mp-inet', 'im-neu', 'im-bei', 'im-code-feld', 'im-lobby', 'im-start', 'im-weg', 'im-stand'].forEach((id) => { if (!$(id)) f.push(id + ' fehlt'); });
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Kachel, Unterseite, Rangliste' };
   });
@@ -39982,8 +39982,12 @@
       }
       if (kn) kn.click();
       if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
+      if (!seite('mp-inet')) f.push('fa-mp oeffnet nicht direkt mp-inet');
+      konsoleZurueck();
+      if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
+      konsoleZeige('options', 'opt-zwei');
       if (!sichtbar($('mp-virtuell-hinweis'))) f.push('Hinweis Virtuell fehlt');
-      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      const kacheln = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')];
       if (kacheln.length !== 3) f.push(kacheln.length + ' Wege statt 3');
       kacheln.forEach((k) => {
         const key = k.dataset.sub;
@@ -39994,10 +39998,9 @@
         const zu = knoepfe.filter((id) => !$(id) || $(id).disabled || !$('sub-' + key).contains($(id)) || !sichtbar($(id)));
         if (zu.length) f.push(key + ': ' + zu.join(',') + ' nicht bedienbar');
         else wege++;
-        showSubpage('');
+        konsoleZeige('options', 'opt-zwei');
       });
-      konsoleZurueck();
-      if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
+      konsoleZeige('fahren');
       // Echt wie bisher: Verbinden und Mehrspieler sichtbar, kein Hinweis.
       fahrModusSetzen('echt');
       if (!sichtbar($('fa-verbinden')) || !sichtbar(kn)) f.push('echt: Verbinden/Mehrspieler versteckt');
@@ -40694,8 +40697,8 @@
     const f = [];
     const m = stImMerken();
     try {
-      // Menue-Reihenfolge: Internet Multiplayer ist die ERSTE Kachel.
-      const kacheln = [...document.querySelectorAll('#sub-home-mp .mp-wege .misc-tile.subpage-open')];
+      // Menue-Reihenfolge: Internet Multiplayer ist die ERSTE Kachel (unter Optionen -> Mehrspieler).
+      const kacheln = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile.subpage-open')];
       if (kacheln.length !== 3) f.push('nicht 3 Kacheln');
       else if (kacheln[0].dataset.sub !== 'mp-inet') f.push('erste Kachel ist ' + kacheln[0].dataset.sub + ' statt mp-inet');
       // Raumueberblick pruefen.
@@ -44633,5 +44636,70 @@
       if (satBel.length < 2) f.push('Satelliten-Auslaufbelag fehlt (' + satBel.length + ')');
       else mass.push(satBel.length + ' Sat-Belagflaechen');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.276: MP Raum-Verlassen beendet Rennen sauber, direkter Server-Browser, fa-mp-weg, 3 Typen in Optionen > Mehrspieler & Zuschauer-Modus ----
+  stAdd('Online v1.8.276: Raum verlassen beendet Rennen (kein haengendes Zurueck ins Rennen), direkter Server-Browser, Raum verlassen in Fahrzeug-Kachel & Zuschauer-Modus', () => {
+    const f = [];
+    const mass = [];
+    const m = stImMerken();
+    const rsVor = raceState;
+    try {
+      // 1. Klick auf #fa-mp fuehrt direkt zum Server-Browser (#sub-mp-inet)
+      konsoleZeige('fahren');
+      $('fa-mp').click();
+      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('fa-mp oeffnet nicht direkt Server-Browser');
+      // 2. Auswahl mit den 3 Typen steht unter Optionen -> Mehrspieler (#sub-opt-zwei)
+      const typen = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile')];
+      if (typen.length !== 3 || typen[0].dataset.sub !== 'mp-inet') f.push('3 Typen fehlen in Optionen > Mehrspieler (' + typen.length + ')');
+      // 3. Im Raum: "Raum verlassen" (#fa-mp-weg) in Fahrzeug-Kachel sichtbar + #im-zuschauen sichtbar
+      const plan = { modus: 'practice', limit: 0, nr: 2, x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: VF_ERSATZ_CODE, n: 'Testbahn' } }) };
+      const A = { pid: 'a', name: 'HostA', info: { m: 'v', a: 'p992gt3r', c: VF_ERSATZ_CODE }, alter: 0 };
+      const B = { pid: 'b', name: 'FahrerB', info: { m: 'v', a: 'v5r', c: VF_ERSATZ_CODE }, alter: 0 };
+      const C = { pid: 'c', name: 'FahrerC', info: { m: 'v', a: 'mustanggt3', c: VF_ERSATZ_CODE }, alter: 0 };
+      const raum = stImRaum([A, B, C], { host: 'b', phase: 'rennen', plan, pub: true });
+      Object.assign(im, { an: true, code: 'ZUSCH', pid: 'a', tok: 't', raum, host: 'b' });
+      imZeichnen();
+      konsoleZeige('fahren');
+      if (!$('fa-mp-weg') || $('fa-mp-weg').hidden) f.push('fa-mp-weg im Raum versteckt');
+      if (!$('im-zuschauen') || $('im-zuschauen').hidden) f.push('im-zuschauen im Raum versteckt');
+      // 4. Zuschauer-Modus starten, zwei aktive Fahrer durchschalten und zurueck zum Raum
+      if (!imZuschauenStarten()) f.push('imZuschauenStarten fehlgeschlagen');
+      else {
+        if (!VF.aktiv || !VF.zuschauer || !imIstZuschauer()) f.push('VF.zuschauer nicht aktiv');
+        const bar = VF.schicht ? VF.schicht.querySelector('.vf-zuschauer-bar') : null;
+        if (!bar || bar.hidden) f.push('Zuschauer-Leiste fehlt');
+        const tJetzt = imRennenServerJetzt();
+        const gB = im.geister.b = imGeistNeu('b'); gB.name = 'FahrerB'; gB.auto = 'v5r';
+        imGeistFuettern(gB, [imSampleDecode(imSampleEncode({ t: tJetzt, v: 0.12, q: 0, rate: 0.04, mehr: true }))], 1, tJetzt);
+        const gC = im.geister.c = imGeistNeu('c'); gC.name = 'FahrerC'; gC.auto = 'mustanggt3';
+        imGeistFuettern(gC, [imSampleDecode(imSampleEncode({ t: tJetzt, v: 0.55, q: 0, rate: 0.05, mehr: true }))], 1, tJetzt);
+        vfZuschauerSchritt(0.016);
+        const pid1 = VF.zuschauerPid;
+        const w2 = vfZuschauerWechsel(1);
+        const pid2 = VF.zuschauerPid;
+        if (!pid1 || !pid2 || pid1 === pid2 || !w2) f.push('Autos durchschalten fehlerhaft (' + pid1 + ' -> ' + pid2 + ')');
+        else mass.push('Zuschauer ' + pid1 + '->' + pid2);
+        const zRaumBtn = bar ? bar.querySelector('[data-vf="z-raum"]') : null;
+        if (zRaumBtn) zRaumBtn.click(); else virtuellBeenden();
+        if (VF.aktiv || VF.zuschauer || !im.an || kAktiverTab() !== 'mp') f.push('Zurueck zum Raum fehlgeschlagen (aktiv=' + VF.aktiv + ' im=' + im.an + ' tab=' + kAktiverTab() + ')');
+      }
+      // 5. Bug-Fix: Im laufenden MP-Rennen Raum verlassen -> raceState beendet, FAHREN zeigt nicht mehr "Zurueck ins Rennen"
+      raceState = 'racing';
+      im.rennen = { nr: 2, lokal: Date.now(), gestartet: true, pt: 'v' };
+      imZuruecksetzen('weg');
+      if (kRennenLaeuft()) f.push('kRennenLaeuft nach imZuruecksetzen noch true (raceState=' + raceState + ')');
+      if (!$('fa-mp-weg').hidden) f.push('fa-mp-weg nach Raum verlassen noch sichtbar');
+      konsoleFahrenZeichnen();
+      if ($('fa-start-titel').textContent === t('Zurück ins Rennen')) f.push('fa-start zeigt noch Zurueck ins Rennen');
+      mass.push('Server-Browser direkt, 3 Typen in Optionen, fa-mp-weg & Leave-Fix ok');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      raceState = rsVor;
+      stImZurueck(m);
+      konsoleZeige('fahren');
+    }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
