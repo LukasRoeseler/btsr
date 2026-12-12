@@ -220,8 +220,8 @@ while i < n0:
     else:
         i += 1
 
-KERB_ROT = [0.83, 0.14, 0.13]
-KERB_WEISS = [0.94, 0.94, 0.92]
+KERB_ROT = [0.66, 0.16, 0.14]
+KERB_WEISS = [0.83, 0.82, 0.78]
 mk = []
 for (i0, i1, sg) in kurven:
     L1 = i1 - i0
@@ -230,9 +230,9 @@ for (i0, i1, sg) in kurven:
     if maxk > 1 / 120.0:
         spans.append((-sg, 0.65, 1.0, 12))
     for seite_k, a0, a1, extra in spans:
-        z = kante(int(i0 + L1 * a0), int(i0 + L1 * a1) + extra, seite_k, out['halb'] + 0.92)
+        z = kante(int(i0 + L1 * a0), int(i0 + L1 * a1) + extra, seite_k, out['halb'] + 0.82)
         if len(z) > 3:
-            mk.append({'b': 2.1, 'farbe': KERB_ROT, 'farbe2': KERB_WEISS, 'streifen': 1.84, 'pts': z})
+            mk.append({'b': 1.85, 'farbe': KERB_ROT, 'farbe2': KERB_WEISS, 'streifen': 1.75, 'pts': z})
 
 # Die beruehmten Betonplatten im Caracciola-Karussell und Kleinen Karussell werden direkt als eigene
 # zweigeteilte Steilkurven-Fahrbahngeometrie (aussen Asphalt, innen Betonplatten mit Fugen) in 60d-virtuell.js gerendert!
@@ -253,24 +253,74 @@ if len(rang) > 4:
                  round(float(E[k][1] + nrE[k][1] * (out['halb'] + 2.8)), 1)] for k in rang],
     }
 
-# ---- Baeume aus OSM (Eifelwald, Gruene Hoelle) + dichte Waldreihen links UND rechts hinter den Leitplanken ----
+# ---- Baeume aus Satellitenbild (Esri World Imagery Z16) + OSM: echte Eifelwald-Abschnitte dicht,
+#      echte offene Wiesen/Felder/Doerfer (Doettinger Hoehe, T13, Flugplatz, Breidscheid, Bruennchen) offen! ----
 from zolder_osm_lib import flaechen, projektion, im_polygon
 proj = projektion(KX, KY, LAT0, LON0, SC, VERS)
 rng = np.random.RandomState(2026)
 wald = flaechen(elems, proj, lambda t: t.get('landuse') == 'forest' or t.get('natural') == 'wood')
+offen_osm = flaechen(elems, proj, lambda t: t.get('landuse') in ('meadow', 'farmland', 'grass', 'residential', 'industrial', 'commercial', 'retail')
+                     or t.get('amenity') == 'parking' or t.get('natural') in ('grassland', 'heath', 'scrub'))
 haus = flaechen(elems, proj, lambda t: 'building' in t)
 kies = flaechen(elems, proj, lambda t: t.get('surface') in ('gravel', 'fine_gravel', 'sand') or t.get('landcover') == 'gravel')
 wasser = flaechen(elems, proj, lambda t: t.get('natural') == 'water')
 
+# Optionaler Satellitenbild-Cache (3. CLI-Argument, landet nie im Repo): klassifiziert echte Baumkronen vs. Wiese/Feld/Asphalt
+SAT_DIR = sys.argv[3] if len(sys.argv) > 3 and os.path.isdir(sys.argv[3]) else None
+sat_forest_fn = None
+if SAT_DIR:
+    from PIL import Image
+    sfiles = [fn for fn in os.listdir(SAT_DIR) if fn.startswith('16_') and fn.endswith('.jpg')]
+    if sfiles:
+        scoords = [tuple(map(int, fn[:-4].split('_')[1:])) for fn in sfiles]
+        sx0, sy0 = min(c[0] for c in scoords), min(c[1] for c in scoords)
+        sx1, sy1 = max(c[0] for c in scoords), max(c[1] for c in scoords)
+        mos = np.zeros(((sy1 - sy0 + 1) * 256, (sx1 - sx0 + 1) * 256, 3), np.uint8)
+        mok = np.zeros(mos.shape[:2], bool)
+        for (tx, ty), fn in zip(scoords, sfiles):
+            im = np.asarray(Image.open(os.path.join(SAT_DIR, fn)).convert('RGB'))
+            sl = (slice((ty - sy0) * 256, (ty - sy0 + 1) * 256), slice((tx - sx0) * 256, (tx - sx0 + 1) * 256))
+            mos[sl] = im
+            mok[sl] = True
+        R_ = mos[:, :, 0].astype(np.float32)
+        G_ = mos[:, :, 1].astype(np.float32)
+        B_ = mos[:, :, 2].astype(np.float32)
+        lum_ = 0.299 * R_ + 0.587 * G_ + 0.114 * B_
+        # Lokale Helligkeits-Textur (Baumkronen werfen Schatten -> std hoch; glatte Wiesen/Felder/Asphalt -> std gering)
+        lm1 = ndi.uniform_filter(lum_, size=7)
+        lm2 = ndi.uniform_filter(lum_ * lum_, size=7)
+        lstd = np.sqrt(np.maximum(0.0, lm2 - lm1 * lm1))
+        # Eifelwald-Kronendach (Nadel- & sonnenbeschienener Laubwald) vs. klare Rodung/Asphalt/Kies
+        fraw = mok & (G_ >= R_ + 1.0) & (G_ >= B_ + 8.0) & (lum_ < 88.0) & (lum_ > 4.0)
+        braw = mok & ((G_ < R_ + 1.5) | (lum_ > 114.0))
+        fprob = ndi.uniform_filter(fraw.astype(np.float32), size=7)
+        bprob = ndi.uniform_filter(braw.astype(np.float32), size=7)
+        mok_e = ndi.binary_erosion(mok, iterations=2)
+
+        def sat_forest_fn(Pts):
+            mx = (Pts[:, 0] + VERS[0]) / SC
+            my = (Pts[:, 1] + VERS[1]) / SC
+            lons = LON0 + mx / KX
+            lats = LAT0 - my / KY
+            n2 = 2 ** 16
+            fx = (lons + 180.0) / 360.0 * n2
+            la = np.radians(lats)
+            fy = (1.0 - np.log(np.tan(la) + 1.0 / np.cos(la)) / math.pi) / 2.0 * n2
+            px = np.clip(np.round((fx - sx0) * 256.0).astype(int), 0, mos.shape[1] - 1)
+            py = np.clip(np.round((fy - sy0) * 256.0).astype(int), 0, mos.shape[0] - 1)
+            return mok_e[py, px], fprob[py, px], lstd[py, px], bprob[py, px]
+
+        print('Satelliten-Waldmaske geladen:', len(sfiles), 'Z16-Kacheln, Waldanteil %.1f %%' % (100.0 * fraw[mok].mean()))
+
 M = P1 * SC - VERS
 kdM = cKDTree(M)
 pitm = np.zeros(len(M), bool)
-for k_ in range(pit0 - 50, pit1 + 50):
+for k_ in range(pit0 - 55, pit1 + 55):
     pitm[k_ % len(M)] = True
 
 cand = []
-# 1. Echte OSM-Waldflaechen (dichtere Stichprobe fuer tiefe Waldkulisse)
-step_b = 14.0 * SC
+# 1. Echte OSM-Waldflaechen (dichte Stichprobe fuer tiefe Gruene-Hoelle-Waldkulisse)
+step_b = 9.0 * SC
 lo = M.min(0) - 125.0 * SC
 hi = M.max(0) + 125.0 * SC
 for aussen, innen in wald:
@@ -279,7 +329,7 @@ for aussen, innen in wald:
     if mx[0] <= mn[0] or mx[1] <= mn[1]:
         continue
     gx, gy = np.meshgrid(np.arange(mn[0], mx[0], step_b), np.arange(mn[1], mx[1], step_b))
-    Q_ = np.c_[gx.ravel(), gy.ravel()] + rng.uniform(-0.38, 0.38, (gx.size, 2)) * step_b
+    Q_ = np.c_[gx.ravel(), gy.ravel()] + rng.uniform(-0.40, 0.40, (gx.size, 2)) * step_b
     if not len(Q_):
         continue
     dq_, _ = kdM.query(Q_)
@@ -292,35 +342,51 @@ for aussen, innen in wald:
     if ok.any():
         cand.append(Q_[ok])
 
-# 2. Dichte Gruene-Hoelle-Waldwand BEIDSEITIG (links UND rechts) direkt hinter den Leitplanken
-#    Reihe 1: 11..19 m (alle 8 m), Reihe 2: 20..36 m (alle 10 m), Reihe 3: 37..62 m (alle 14 m)
+# 2. Streckennahe Waldsaum-Kandidaten (dichte mehrreihige Waldwand genau dort, wo OSM-Wald oder Satellit echte Baumkronen zeigen!)
 nrM = nr1.copy()
 rand_pts = []
-for s_m in range(0, len(M), 8):
+for s_m in range(0, len(M), 4):
     if pitm[s_m]:
         continue
     for sg in (-1, 1):
-        lat_m = 11.2 + rng.rand() * 8.0
+        lat_m = 10.6 + rng.rand() * 7.8
+        k_j = (s_m + int(round((rng.rand() - 0.5) * 3.5))) % len(M)
+        rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
+for s_m in range(0, len(M), 6):
+    if pitm[s_m]:
+        continue
+    for sg in (-1, 1):
+        lat_m = 18.2 + rng.rand() * 15.5
         k_j = (s_m + int(round((rng.rand() - 0.5) * 5.0))) % len(M)
         rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
 for s_m in range(0, len(M), 10):
     if pitm[s_m]:
         continue
     for sg in (-1, 1):
-        if rng.rand() < 0.85:
-            lat_m = 19.5 + rng.rand() * 16.5
-            k_j = (s_m + int(round((rng.rand() - 0.5) * 7.0))) % len(M)
-            rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
-for s_m in range(0, len(M), 15):
-    if pitm[s_m]:
-        continue
-    for sg in (-1, 1):
-        if rng.rand() < 0.65:
-            lat_m = 36.0 + rng.rand() * 28.0
-            k_j = (s_m + int(round((rng.rand() - 0.5) * 10.0))) % len(M)
-            rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
+        lat_m = 33.5 + rng.rand() * 34.0
+        k_j = (s_m + int(round((rng.rand() - 0.5) * 8.0))) % len(M)
+        rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
 if rand_pts:
-    cand.append(np.array(rand_pts, float))
+    Qrand = np.array(rand_pts, float)
+    in_osm_w = np.zeros(len(Qrand), bool)
+    for aussen, innen in wald:
+        sel = np.nonzero(~in_osm_w & (Qrand[:, 0] >= aussen[:, 0].min()) & (Qrand[:, 0] <= aussen[:, 0].max())
+                         & (Qrand[:, 1] >= aussen[:, 1].min()) & (Qrand[:, 1] <= aussen[:, 1].max()))[0]
+        if len(sel):
+            in_w = im_polygon(Qrand[sel], aussen)
+            for h_ in innen:
+                in_w &= ~im_polygon(Qrand[sel], h_)
+            in_osm_w[sel[in_w]] = True
+    if sat_forest_fn is not None:
+        has_s, prob_s, std_s, bare_s = sat_forest_fn(Qrand)
+        # Behalten wenn in OSM-Wald (sofern nicht klar gerodet/Asphalt) ODER Satellit echte texturierte Baumkronen zeigt
+        sat_ok = has_s & (prob_s >= 0.34) & (std_s >= 11.5) & (bare_s < 0.45)
+        keep_r = (in_osm_w & ((~has_s) | (bare_s < 0.50))) | sat_ok
+        Qrand = Qrand[keep_r]
+    else:
+        Qrand = Qrand[in_osm_w]
+    if len(Qrand):
+        cand.append(Qrand)
 
 baeume = []
 if cand:
@@ -328,9 +394,13 @@ if cand:
     db, ib = kdM.query(Qb)
     dm = db / SC
     sgn_b = np.sign(np.einsum('ij,ij->i', Qb - M[ib], nrM[ib]))
-    ok = (dm >= np.where(pitm[ib], 36.0, 10.5)) & (dm <= 95.0)
-    for a, _ in haus + wasser + kies:
-        pad = 6.5 * SC
+    ok = (dm >= np.where(pitm[ib], 38.0, 10.4)) & (dm <= 105.0)
+    # Satelliten-Gegencheck entfernt klare Asphalt-/Kies-/Rodungsflaechen selbst innerhalb grober OSM-Waldpolygone
+    if sat_forest_fn is not None:
+        has_s, prob_s, std_s, bare_s = sat_forest_fn(Qb)
+        ok &= (~has_s) | (bare_s < 0.55)
+    for a, _ in haus + wasser + kies + offen_osm:
+        pad = 4.5 * SC
         sel = np.nonzero(ok & (Qb[:, 0] > a[:, 0].min() - pad) & (Qb[:, 0] < a[:, 0].max() + pad)
                          & (Qb[:, 1] > a[:, 1].min() - pad) & (Qb[:, 1] < a[:, 1].max() + pad))[0]
         if len(sel):
@@ -340,9 +410,9 @@ if cand:
     dm = dm[ok]
     ib = ib[ok]
     sgn_b = sgn_b[ok]
-    # Stratifizierte Auswahl ueber 100 Streckensektoren x BEIDE Seiten (~25 Baeume je 207 m pro Seite -> ~5.000 dichte Eifelwald-Baeume!)
-    N_SEK = 100
-    JE_SEITE = 25
+    # Stratifizierte Auswahl ueber 180 Streckensektoren: dichte Gruene-Hoelle-Waldwand im echten Wald, offen auf realen Wiesen!
+    N_SEK = 180
+    JE_SEITE = 18
     gewaehlt = []
     for sek in range(N_SEK):
         s_lo = int(sek * len(M) / N_SEK)
@@ -351,15 +421,19 @@ if cand:
             idx_s = np.nonzero((ib >= s_lo) & (ib < s_hi) & (sgn_b == sg_want))[0]
             if not len(idx_s):
                 continue
-            # Streckennahe Frontreihe stark priorisieren, gemischt mit 2./3. Waldreihe
-            order = idx_s[np.argsort(dm[idx_s] * (0.35 + rng.uniform(0, 0.95, len(idx_s))))]
+            order = idx_s[np.argsort(dm[idx_s] * (0.30 + rng.uniform(0, 0.90, len(idx_s))))]
             gewaehlt.extend(order[:JE_SEITE].tolist())
+    perm = rng.permutation(len(gewaehlt))
+    gewaehlt = [gewaehlt[i_] for i_ in perm]
     Qb = Qb[gewaehlt]
-    hoch = (11.5 + rng.uniform(0, 11.5, len(Qb))) * SC
+    dm_g = dm[gewaehlt]
+    # Abgestufte Eifelwald-Hoehen: vorn direkt an der Leitplanke dichtes Unterholz/Kronen (8,5..15 m), dahinter 13..21 m Hochwald
+    base_h = 8.4 + np.clip((dm_g - 10.5) / 28.0, 0.0, 1.0) * 5.2
+    hoch = (base_h + rng.uniform(0, 6.8, len(Qb))) * SC
     baeume = [[round(float(x), 1), round(float(y), 1), round(float(h_), 1)] for (x, y), h_ in zip(Qb, hoch)]
 
 out['baeume'] = baeume
-print('Baeume', len(baeume), '(links:', int((sgn_b[gewaehlt] < 0).sum()), 'rechts:', int((sgn_b[gewaehlt] > 0).sum()), ')')
+print('Baeume (Satellit+OSM)', len(baeume), '(links:', int((sgn_b[gewaehlt] < 0).sum()), 'rechts:', int((sgn_b[gewaehlt] > 0).sum()), ')')
 
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 json.dump(out, open(OUT, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)

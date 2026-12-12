@@ -44606,3 +44606,32 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v1.8.275: Nordschleife Satelliten- & Foto-Ueberarbeitung (Wald/Wiese, Lueckenfreier Boden, Szenerie-Wahrzeichen) ----
+  stAdd('Virtuell v1.8.275: Nordschleife Satelliten-Ueberarbeitung (unter-Maske, 5000+ Eifelbaeume, T13/Burg-Szenerie, Karussell-Schale)', async () => {
+    const f = [];
+    const mass = [];
+    try {
+      const d = await vfFreiLaden('nordschleife');
+      const g = vfGelaendeBauen(d.echt);
+      if (!g.unter || g.unter.length !== g.b.length) f.push('G.unter-Maske gegen Himmelsloecher fehlt');
+      else {
+        let uCnt = 0, bCnt = 0;
+        for (let i = 0; i < g.b.length; i++) { if (g.unter[i]) uCnt++; if (g.b[i] === VF_BELAG_BAHN) bCnt++; }
+        if (!(uCnt > 100 && uCnt < bCnt)) f.push('G.unter unplausibel (' + uCnt + ' / ' + bCnt + ')');
+        mass.push('unter ' + uCnt + '/' + bCnt);
+      }
+      const bLen = Array.isArray(d.baeumeOrte) ? d.baeumeOrte.length : 0;
+      if (bLen < 5000) f.push('zu wenige Satelliten-Baeume (' + bLen + ')');
+      else mass.push(bLen + ' Baeume');
+      const szRes = await fetch('img/strecken/nordschleife/szene.json');
+      const sz = szRes.ok ? await szRes.json() : null;
+      const qTri = sz && sz.dreiecke ? sz.dreiecke.q : 0;
+      if (qTri < 5000) f.push('nordszene zu klein (' + Math.round(qTri) + ' Tri)');
+      else mass.push('nordszene ' + Math.round(qTri) + ' Tri');
+      const satBel = (d.echt && Array.isArray(d.echt.belag)) ? d.echt.belag.filter((b) => b.quelle === 'satellit') : [];
+      if (satBel.length < 2) f.push('Satelliten-Auslaufbelag fehlt (' + satBel.length + ')');
+      else mass.push(satBel.length + ' Sat-Belagflaechen');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

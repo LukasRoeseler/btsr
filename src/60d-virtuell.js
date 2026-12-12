@@ -1699,8 +1699,9 @@
           // Gnen54: "Fahrbahnraender nur weiss markiert"). Aus PR 4 von gnen54: reines Weiss (v = -1, siehe
           // Shader), Kanten ohne Schlaufen (kante), und offen nur dort, wo die Boxengasse den Streifen wirklich
           // beruehrt (Ein- und Ausfahrt) - dort laeuft der Strich gestrichelt weiter, die Gerade bleibt sichtbar.
-          const lw = echt ? 0.38 : kw * 0.3, uk = sg > 0 ? ua : ub, um = (sg > 0 ? 4 : 132) / VF_RAND_B;
-          const yLin = echt ? 0.017 : 0.012, cLin = echt ? [0.95, 0.95, 0.93] : [1, 1, 1];
+          const istNord = !!(echt && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
+          const lw = echt ? (istNord ? 0.28 : 0.38) : kw * 0.3, uk = sg > 0 ? ua : ub, um = (sg > 0 ? 4 : 132) / VF_RAND_B;
+          const yLin = echt ? 0.017 : 0.012, cLin = echt ? (istNord ? [0.82, 0.83, 0.80] : [0.95, 0.95, 0.93]) : [1, 1, 1];
           const E0 = kante(sg, 0), EK = kante(sg, kw), EL = kante(sg, lw);
           for (let i = tl.i0; i <= tl.i1; i++) {
             // Mit eigenen Markierungen (gestrichelte Ein-/Ausfahrt aus der DXF) bleibt die Kante an der Muendung offen,
@@ -1983,9 +1984,13 @@
         const e3 = [a[0] + qa[0] * s1, y1, a[1] + qa[1] * s1, u, -1, cBase[0] * f1 * k0, cBase[1] * f1 * k0, cBase[2] * f1 * k0];
         for (const e of [e0, e1, e2, e0, e2, e3]) ziel.push(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7]);
       }
-      // Kleine dunkle Fugenrille am Steinstoss (zahn1 nahe 1) fuer klare FIA-Betonelemente.
+      // Kleine dunkle Fugenrille am Steinstoss; auf der Nordschleife schmale verwitterte Beton-/Erdrinne statt GP-Kunstrasen.
       if (mitRasen) {
-        const rB = 1.35 / Math.max(0.2, hb), cg = blockNr % 2 ? [0.14, 0.33, 0.16] : [0.125, 0.30, 0.145];
+        const istNordK = !!(typeof VF !== 'undefined' && VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
+        const rB = (istNordK ? 0.52 : 1.35) / Math.max(0.2, hb);
+        const cg = istNordK
+          ? (blockNr % 2 ? [0.23, 0.24, 0.20] : [0.20, 0.22, 0.18])
+          : (blockNr % 2 ? [0.14, 0.33, 0.16] : [0.125, 0.30, 0.145]);
         vfViereck(ziel, [a[0] + qa[0], 0.010, a[1] + qa[1], u, -1], [b[0] + qb[0], 0.010, b[1] + qb[1], u, -1],
           [b[0] + qb[0] * (1 + rB), 0.009, b[1] + qb[1] * (1 + rB), u, -1], [a[0] + qa[0] * (1 + rB), 0.009, a[1] + qa[1] * (1 + rB), u, -1], cg);
       }
@@ -2559,15 +2564,15 @@
     // Klumpiger Ballen: Kugel aus 6 x 3 Ecken, jede Ecke mit eigenem Radius (gemeinsame Ecken, keine Risse).
     let krR = 1;   // Kronenradius des aktuellen Baums (kleine Klumpen bekommen weniger Ecken)
     const dichtWald = !!(typeof VF !== 'undefined' && VF.frei && VF.frei.baumMax > 2500);
-    const nadelQuote = dichtWald ? 0.54 : (typeof VF !== 'undefined' && VF.frei && VF.frei.baumMax > 1500) ? 0.44 : 0.28;
+    const nadelQuote = dichtWald ? 0.46 : (typeof VF !== 'undefined' && VF.frei && VF.frei.baumMax > 1500) ? 0.44 : 0.28;
     const ballen = (x, yc, z, r, ry, farbe, krone) => {
-      const ring = r < krR * 0.4 || leicht || dichtWald ? 5 : 7, lagen = dichtWald ? 2 : 3, E = [];
+      const ring = dichtWald ? 5 : (r < krR * 0.4 || leicht ? 5 : 7), lagen = 3, E = [];
       G = { b: [x, yc, z], k: krone || [x, yc, z] };
       for (let j = 0; j <= lagen; j++) {
         E.push([]);
         for (let i = 0; i < ring; i++) {
-          const th = j / lagen * Math.PI, ph = (i + (j % 2) * 0.5) / ring * Math.PI * 2, k = j === 0 || j === lagen ? 1 : 0.78 + rnd() * 0.42;
-          E[j].push([x + Math.sin(th) * Math.cos(ph) * r * k, yc + Math.cos(th) * ry * (j === 0 ? 0.9 + rnd() * 0.25 : 1), z + Math.sin(th) * Math.sin(ph) * r * k]);
+          const th = j / lagen * Math.PI, ph = (i + (j % 2) * 0.5) / ring * Math.PI * 2, k = j === 0 || j === lagen ? 1 : 0.80 + rnd() * 0.36;
+          E[j].push([x + Math.sin(th) * Math.cos(ph) * r * k, yc + Math.cos(th) * ry * (j === 0 ? 0.9 + rnd() * 0.22 : 1), z + Math.sin(th) * Math.sin(ph) * r * k]);
         }
       }
       const P = (j, i) => E[j][((i % ring) + ring) % ring];
@@ -2586,8 +2591,8 @@
       }
     };
     const kegel = (x, z, y0, y1, r, farbe) => {
-      const seg = dichtWald ? 7 : (leicht ? 8 : 10), R = [];
-      for (let i = 0; i < seg; i++) R.push(r * (i % 2 ? 0.62 + rnd() * 0.15 : 0.9 + rnd() * 0.25));
+      const seg = dichtWald ? 6 : (leicht ? 8 : 10), R = [];
+      for (let i = 0; i < seg; i++) R.push(r * (i % 2 ? 0.64 + rnd() * 0.14 : 0.92 + rnd() * 0.24));
       for (let i = 0; i < seg; i++) {
         const w0 = i / seg * Math.PI * 2, w1 = (i + 1) / seg * Math.PI * 2, ra = R[i], rb = R[(i + 1) % seg];
         const b0 = [x + Math.cos(w0) * ra, y0 - (i % 2 ? 0 : r * (0.12 + rnd() * 0.2)), z + Math.sin(w0) * ra];
@@ -2595,40 +2600,42 @@
         G = { achse: [x, z], neig: r / Math.max(0.01, y1 - y0) };
         dreieck(b0, b1, [x, y1, z], farbe, [x, (y0 + y1) / 2, z]);
         G = null;
-        dreieck(b0, [x, y0 + (y1 - y0) * 0.15, z], b1, [farbe[0] * 0.7, farbe[1] * 0.7, farbe[2] * 0.7], [x, y1, z]);   // Unterseite
+        if (!dichtWald) dreieck(b0, [x, y0 + (y1 - y0) * 0.15, z], b1, [farbe[0] * 0.7, farbe[1] * 0.7, farbe[2] * 0.7], [x, y1, z]);   // Unterseite
       }
     };
     const baum = (x, z, hoch) => {
-      const r = hoch * (dichtWald ? 0.37 : 0.3);
+      const r = hoch * (dichtWald ? 0.36 : 0.3);
       orte.push([x, z, hoch]);
       if (nurOrte) return;
       if (rnd() < nadelQuote) {
-        // Nadelbaum: kurzer Stamm, gezackte Kegel uebereinander (im dichten Eifelwald schlank genug, damit kein Zweig in die Leitplanke ragt).
-        const g = rnd() < 0.5 ? [0.10, 0.21, 0.11] : [0.13, 0.26, 0.13], j = 0.88 + rnd() * 0.24, f = [g[0] * j, g[1] * j, g[2] * j];
+        // Nadelbaum: dichte Eifel-Fichte mit tief ansetzendem, abgestuftem Nadelkleid.
+        const nPal = [[0.08, 0.18, 0.09], [0.10, 0.22, 0.10], [0.12, 0.25, 0.11], [0.07, 0.16, 0.08]];
+        const g = nPal[Math.floor(rnd() * nPal.length)], j = 0.86 + rnd() * 0.28, f = [g[0] * j, g[1] * j, g[2] * j];
         y0Akt = 0; hAkt = hoch;
-        stamm(x, z, hoch * (dichtWald ? 0.18 : 0.25), hoch * 0.038, hoch * 0.025, [0.30, 0.24, 0.19]);
-        y0Akt = hoch * (dichtWald ? 0.12 : 0.12);
+        stamm(x, z, hoch * (dichtWald ? 0.14 : 0.25), hoch * (dichtWald ? 0.026 : 0.038), hoch * (dichtWald ? 0.015 : 0.025), [0.27, 0.21, 0.16]);
+        y0Akt = hoch * 0.08;
         const stufen = dichtWald ? 4 : 5;
         for (let k = 0; k < stufen; k++) {
-          const t = k / stufen, yb = hoch * ((dichtWald ? 0.12 : 0.14) + (dichtWald ? 0.19 : 0.16) * k), yt = yb + hoch * (0.37 - 0.03 * k);
-          kegel(x, z, yb, Math.min(hoch, yt), r * ((dichtWald ? 0.82 : 0.95) - 0.65 * t), f);
+          const t = k / stufen, yb = hoch * ((dichtWald ? 0.09 : 0.14) + (dichtWald ? 0.20 : 0.16) * k), yt = yb + hoch * (0.38 - 0.03 * k);
+          kegel(x, z, yb, Math.min(hoch, yt), r * ((dichtWald ? 0.80 : 0.95) - 0.60 * t), f);
         }
         return;
       }
-      // Laubbaum: Stamm mit Verjuengung, ein dunkler Kern und Klumpen auf der Kronenoberflaeche (im Eifelwald tiefe, volle Krone).
-      const g = VF_LAUB[Math.floor(rnd() * VF_LAUB.length)], j = 0.9 + rnd() * 0.2;
-      const kb = hoch * ((dichtWald ? 0.20 : 0.32) + rnd() * 0.10);   // Kronenansatz
+      // Laubbaum: volle Eifel-Buche/Eiche mit tief ansetzender, runder, mehrlappiger Krone (keine spitzen Oktaeder!).
+      const g = VF_LAUB[Math.floor(rnd() * VF_LAUB.length)], j = 0.84 + rnd() * 0.26;
+      const kb = hoch * ((dichtWald ? 0.14 : 0.32) + rnd() * 0.10);   // Kronenansatz (im Eifelwald tief belaubt)
       y0Akt = 0; hAkt = hoch;
-      stamm(x, z, kb + hoch * 0.15, hoch * 0.042, hoch * 0.020, [0.33, 0.29, 0.24]);
+      stamm(x, z, kb + hoch * 0.18, hoch * (dichtWald ? 0.030 : 0.042), hoch * (dichtWald ? 0.016 : 0.020), [0.28, 0.23, 0.18]);
       y0Akt = kb; hAkt = hoch;
-      const yc = (kb + hoch) / 2, ry = (hoch - kb) / 2, anz = dichtWald ? (6 + Math.floor(rnd() * 3)) : ((leicht ? 7 : 12) + Math.floor(rnd() * (leicht ? 4 : 6))), kr = [x, yc, z];
-      const ex = r * (0.90 + rnd() * 0.3), ez = r * (0.90 + rnd() * 0.3);
+      const yc = (kb + hoch) / 2, ry = (hoch - kb) / 2, anz = dichtWald ? 2 : ((leicht ? 7 : 12) + Math.floor(rnd() * (leicht ? 4 : 6))), kr = [x, yc, z];
+      const ex = r * (1.02 + rnd() * 0.32), ez = r * (1.02 + rnd() * 0.32);
       krR = r;
-      ballen(x, yc, z, r * (dichtWald ? 0.86 : 0.72), ry * (dichtWald ? 0.85 : 0.78), [g[0] * j * 0.8, g[1] * j * 0.8, g[2] * j * 0.8], kr);
+      ballen(x, yc, z, r * (dichtWald ? 1.00 : 0.72), ry * (dichtWald ? 0.94 : 0.78), [g[0] * j * 0.84, g[1] * j * 0.84, g[2] * j * 0.84], kr);
       for (let k = 0; k < anz; k++) {
-        const w = rnd() * Math.PI * 2, cy = Math.min(1, -0.45 + 1.45 * Math.sqrt(rnd())), sy = Math.sqrt(1 - cy * cy);
-        const e = 0.72 + rnd() * 0.2, v = 0.9 + rnd() * 0.2, f = [g[0] * j * v, g[1] * j * v, g[2] * j * v], br = r * ((dichtWald ? 0.40 : leicht ? 0.32 : 0.26) + rnd() * 0.12);
-        ballen(x + Math.cos(w) * sy * ex * e, yc + cy * ry * 0.82 * e, z + Math.sin(w) * sy * ez * e, br, br * (0.78 + rnd() * 0.2), f, kr);
+        const w = (dichtWald ? (k / anz) * Math.PI * 2 + rnd() * 1.1 : rnd() * Math.PI * 2);
+        const cy = Math.min(1, -0.35 + 1.25 * Math.sqrt(rnd())), sy = Math.sqrt(1 - cy * cy);
+        const e = 0.62 + rnd() * 0.22, v = 0.88 + rnd() * 0.22, f = [g[0] * j * v, g[1] * j * v, g[2] * j * v], br = r * ((dichtWald ? 0.62 : leicht ? 0.32 : 0.26) + rnd() * 0.14);
+        ballen(x + Math.cos(w) * sy * ex * e, yc + cy * ry * 0.72 * e, z + Math.sin(w) * sy * ez * e, br, br * (0.80 + rnd() * 0.22), f, kr);
       }
     };
     // Gruppen: Ort an der Bahn (Punkt, Seite, Abstand), darum 2 bis 6 Baeume.
@@ -2639,9 +2646,9 @@
     // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
     const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
     if (osmOrte) {
-      const maxB = (VF.frei && VF.frei.baumMax > 0) ? VF.frei.baumMax : M.n * 2;
+      const maxB = (VF.frei && VF.frei.baumMax > 0) ? (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax) : M.n * 2;
       const zB = 45, gB = osmOrte.length > 500 ? new Map() : null;
-      const abF = dichtWald ? 0.38 : 0.55;
+      const abF = dichtWald ? 0.28 : 0.55;
       for (let i = 0; i < osmOrte.length && orte.length < maxB; i++) {
         if (leicht && i % 2) continue;
         const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
@@ -4007,7 +4014,7 @@
     meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
-    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 5200, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 } };
+    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 5600, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
