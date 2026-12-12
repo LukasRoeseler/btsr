@@ -116,12 +116,15 @@
     const S = VF.spuren || (VF.spuren = { daten: new Float32Array(VF_SPUR_MAX * 36), n: 0, i: 0, b: null, schmutzig: false });
     const vMs = Math.abs(VF.dp ? VF.dp.vx : ((typeof physEngine !== 'undefined' && physEngine.state ? physEngine.state.speedKmh || 0 : 0) * REAL_SCALE / 3.6));
     const aH = VF.dyn && VF.dyn.aH ? Math.abs(VF.dyn.aH) : 0;
+    const rad = VF.dyn && VF.dyn.rad ? VF.dyn.rad : null;
+    const lcSpurH = !!(rad && (Math.max(rad[2].kap || 0, rad[3].kap || 0) > 0.125 || Math.max(Math.abs(rad[2].alL || 0), Math.abs(rad[3].alL || 0)) > 0.16));
+    const lcBlockV = !!(rad && ((VF.dyn.blockV || 0) > 0.15 || Math.max(rad[0].kap || 0, rad[1].kap || 0) > 0.125));
     const driftW = VF.dp && VF.dp.vx > 1 ? Math.abs(Math.atan2(VF.dp.vy || 0, VF.dp.vx)) : 0;
-    const rutscht = vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180);
+    const rutscht = vMs > 3 && (aH > 0.15 || driftW > 10 * Math.PI / 180 || lcSpurH || lcBlockV);
     const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
-    const hinten = VF_AUTO.L * 0.32, quer = VF_AUTO.B * 0.42;
+    const langs = (lcBlockV && !lcSpurH) ? -VF_AUTO.L * 0.30 : VF_AUTO.L * 0.32, quer = VF_AUTO.B * 0.42;
     const hz = (VF.hoehe && typeof vfHzSpieler === 'function') ? vfHzSpieler().z : 0;
-    const raeder = [-1, 1].map((seite) => [VF.x - fx * hinten + rx * quer * seite, hz + 0.03, VF.y - fz * hinten + rz * quer * seite]);
+    const raeder = [-1, 1].map((seite) => [VF.x - fx * langs + rx * quer * seite, hz + 0.03, VF.y - fz * langs + rz * quer * seite]);
     if (!rutscht) { VF.spurLetzt = null; return; }
     const L = VF.spurLetzt;
     VF.spurLetzt = raeder;

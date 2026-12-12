@@ -44465,3 +44465,73 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v1.8.273 BESTELLT: "Ueberarbeite das LibreCorsa GT3 Fahrgefuehl. Es sollte sich so stark wie moeglich wie Assetto Corsa Competizione anfuehlen."
+  stAdd('Virtuell v1.8.273: LibreCorsa GT3 ACC-Ueberarbeitung (Trail-Braking, ABS/TC-Eingriff, 4-Rad-Temp, Kuppe/Senke, Rumble/HUD)', () => {
+    const f = [], mass = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const merkTc = lies(VF_LC_TC_STORE), merkAbs = lies(VF_LC_ABS_STORE), merkH = vfHandling();
+    const merkVf = { aktiv: VF.aktiv, P: VF.P, dyn: VF.dyn, kerbJetzt: VF.kerbJetzt, abseits: VF.abseits, lenkIst: VF.lenkIst, lhV: VF.lhV, hub: VF.hubschrauber };
+    const merkSpd = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
+    try {
+      vfHandlingSetzen('librecorsa');
+      const P = vfHandlingProfil(VF_GT3);
+      // 1. Trail-Braking dreht Nase aktiv in die Kurve (Nick-Aero + 57-%-GT3-Bremsbalance).
+      vfLcStufeSetzen('tc', 5); vfLcStufeSetzen('abs', 5);
+      const ztb = { vy: 0, r: 0 };
+      for (let i = 0; i < 500; i++) vfDynamik(ztb, 42, 0, 0.2, 0.22, 0.004, 1, P);
+      const r0 = ztb.r; let maxR = 0;
+      for (let i = 0; i < 400; i++) { vfDynamik(ztb, 42 - i * 0.015, -6.5, 0, 0.22, 0.004, 1, P); maxR = Math.max(maxR, ztb.r / r0); }
+      if (!(maxR > 1.06)) f.push('Trail-Braking dreht nicht ein (x' + maxR.toFixed(2) + ')');
+      mass.push('Trail-Braking x' + maxR.toFixed(2));
+      // 2. ABS 4 regelt aktiv bei Vollbremsung (absAktiv > 0, geradeaus stabil); ABS 0 blockiert vorn (blockV > 0).
+      vfLcStufeSetzen('abs', 4);
+      const za = { vy: 0, r: 0 }; let maxAbs = 0;
+      for (let i = 0; i < 800; i++) { vfDynamik(za, 55 - i * 0.012, -14, 0, 0, 0.004, 1, P); maxAbs = Math.max(maxAbs, za.absAktiv || 0); }
+      if (!(maxAbs > 0.3)) f.push('ABS 4 ohne Eingriff (' + maxAbs.toFixed(2) + ')');
+      vfLcStufeSetzen('abs', 0);
+      const zb0 = { vy: 0, r: 0 }; let maxBlk = 0;
+      for (let i = 0; i < 500; i++) { vfDynamik(zb0, 45 - i * 0.015, -14, 0, 0, 0.004, 1, P); maxBlk = Math.max(maxBlk, zb0.blockV || 0); }
+      if (!(maxBlk > 0.15)) f.push('ABS 0 blockiert nicht (' + maxBlk.toFixed(2) + ')');
+      mass.push('ABS4=' + maxAbs.toFixed(2) + ' / ABS0-Block=' + maxBlk.toFixed(2));
+      // 3. Elektronische ACC-TC (Stufe 5) haelt Heck und meldet tcAktiv > 0.
+      vfLcStufeSetzen('tc', 5); vfLcStufeSetzen('abs', 5);
+      const ztc = { vy: 0, r: 0 }; let maxB = 0, maxTc = 0;
+      for (let i = 0; i < 1250; i++) {
+        const t = i * 0.004, gas = t < 1 ? 0.15 : 1;
+        vfDynamik(ztc, 22 + (t > 1 ? (t - 1) * 3 : 0), gas > 0.5 ? 3 : 0, gas, 0.35, 0.004, 1, P);
+        maxB = Math.max(maxB, Math.abs(Math.atan2(ztc.vy, 22) * 180 / Math.PI));
+        maxTc = Math.max(maxTc, ztc.tcAktiv || 0);
+      }
+      if (!(maxB < 5 && maxTc > 0.3)) f.push('TC 5: maxB=' + maxB.toFixed(1) + ' tcAktiv=' + maxTc.toFixed(2));
+      mass.push('TC5 ' + maxB.toFixed(1) + '° (cut ' + maxTc.toFixed(2) + ')');
+      // 4. 4-Rad Pirelli-DHE-Reifentemperaturen: Rechtskurve heizt Aussenraeder (VL > VR) und Fenster gibt mehr Griff als kalt.
+      const zt = { vy: 0, r: 0, temp4An: true, tempStart: 70 };
+      for (let i = 0; i < 1500; i++) vfDynamik(zt, 42, 0, 0.45, 0.26, 0.004, 1, P);
+      if (!(zt.rad[0].temp > zt.rad[1].temp + 4)) f.push('4-Rad-Temp nicht asymmetrisch (' + zt.rad[0].temp.toFixed(1) + ' vs ' + zt.rad[1].temp.toFixed(1) + ')');
+      if (!(vfLcTempGriff(83) > vfLcTempGriff(45) + 0.08 && vfLcTempGriff(83) > vfLcTempGriff(115) + 0.08)) f.push('Pirelli-Temperaturfenster kaputt');
+      mass.push('T4 VL ' + zt.rad[0].temp.toFixed(0) + '°/VR ' + zt.rad[1].temp.toFixed(0) + '°');
+      // 5. Kuppen-Entlastung vs. Senken-Kompression (kompG).
+      const zk1 = { vy: 0, r: 0, kompG: 0.80 }, zk2 = { vy: 0, r: 0, kompG: 1.25 };
+      for (let i = 0; i < 400; i++) { vfDynamik(zk1, 45, 0, 0.3, 0.28, 0.004, 1, P); vfDynamik(zk2, 45, 0, 0.3, 0.28, 0.004, 1, P); }
+      if (!(zk2.r > zk1.r * 1.15)) f.push('Kompression ohne Griffzuwachs (' + zk1.r.toFixed(3) + ' vs ' + zk2.r.toFixed(3) + ')');
+      // 6. Rumble-Mischer meldet reales ABS-Signal aus VF.dyn.
+      VF.aktiv = true; VF.P = P; VF.dyn = za; VF.kerbJetzt = false; VF.abseits = false;
+      if (physEngine && physEngine.state) physEngine.state.speedKmh = 2.0;
+      const rc = rmCues(0.05);
+      if (!(rc.abs > 0.1)) f.push('rmCues ABS in LibreCorsa = ' + rc.abs);
+      // 7. Fahrzeug-Schwerpunkt-Charakter (Heck- vs. Frontmotor) bei unveraendertem VF_GT3-Referenzprofil.
+      const pHeck = vfHandlingProfil(Object.assign({}, VF_GT3, { a: 1.50, b: 1.20 }));
+      if (!(pHeck.a > P.a + 0.03)) f.push('Fahrzeug-Balance nicht uebernommen');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      try { if (merkTc === null) localStorage.removeItem(VF_LC_TC_STORE); else localStorage.setItem(VF_LC_TC_STORE, merkTc); } catch (e) { /* egal */ }
+      try { if (merkAbs === null) localStorage.removeItem(VF_LC_ABS_STORE); else localStorage.setItem(VF_LC_ABS_STORE, merkAbs); } catch (e) { /* egal */ }
+      vfLcStufenCache = null;
+      vfHandlingSetzen(merkH);
+      VF.aktiv = merkVf.aktiv; VF.P = merkVf.P; VF.dyn = merkVf.dyn; VF.kerbJetzt = merkVf.kerbJetzt;
+      VF.abseits = merkVf.abseits; VF.lenkIst = merkVf.lenkIst; VF.lhV = merkVf.lhV; VF.hubschrauber = merkVf.hub;
+      if (physEngine && physEngine.state) physEngine.state.speedKmh = merkSpd;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
