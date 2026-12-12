@@ -38021,11 +38021,12 @@
     const rm = $('race-mode'), merkRm = rm ? rm.value : null;
     const merkA = localStorage.getItem(VF_AUTO_STORE);
     try {
-      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const gt3 = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1'], formel = ['formel26'], gnen = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca'];
+      const kopf = gt3.concat(formel, gnen);
       rm.value = 'race';
       const L = vfAutoListe().map((a) => a.v);
-      if (L.slice(0, 10).join() !== gt3.concat(formel, gnen).join()) f.push('Kopf der Liste: ' + L.slice(0, 10).join());
-      const sd = L.slice(10);
+      if (L.slice(0, kopf.length).join() !== kopf.join()) f.push('Kopf der Liste: ' + L.slice(0, kopf.length).join());
+      const sd = L.slice(kopf.length);
       if (!sd.length || sd.some((id) => !/Speed Dreams/.test(vfAutoName(id)))) f.push('hinter Gnen54 nicht nur Speed Dreams: ' + sd.join());
       if (sd[0] !== 'v5r') f.push('Speed Dreams beginnt mit ' + sd[0]);
       if (new Set(L).size !== L.length) f.push('doppelte Autos');
@@ -44702,4 +44703,46 @@
       konsoleZeige('fahren');
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.277: Maserati MC12 GT1 mit 4 markenfreien Lackierungen, k16-Performance-Modell & V12-Klang ----
+  stAdd('Virtuell v1.8.277: Maserati MC12 GT1 in der Garage, 4 Lackierungen, k16-Performance, Lizenz & V12-Klang', async () => {
+    if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
+    const f = [];
+    const pfad = 'img/autos/mc12gt1/';
+    if (VF_MODELL_PFADE.mc12gt1 !== pfad) f.push('nicht in VF_MODELL_PFADE');
+    if (!vfAutoListe().some((a) => a.v === 'mc12gt1' && /MC12 GT1/i.test(a.name))) f.push('mc12gt1 nicht in der Garage');
+    if (VF_MOTOR_FEST.mc12gt1 !== 'sd_archer') f.push('Motor ' + VF_MOTOR_FEST.mc12gt1);
+    if (!vfNurLivrees('mc12gt1')) f.push('mc12gt1 nicht in VF_NUR_LIVREES');
+    if (VF_LIVREE_VORGABE.mc12gt1 !== 'weissblau') f.push('Vorgabe ' + VF_LIVREE_VORGABE.mc12gt1);
+    const soll = ['weissblau', 'schwarzsilber', 'blaugelb', 'rotweiss'];
+    const opts = vfLackOptionen('mc12gt1');
+    if (opts.map((o) => o.livree).join(',') !== soll.join(',')) f.push('Lackierungen ' + opts.map((o) => o.livree).join(','));
+    const hol = async (d) => {
+      const r = await fetch(pfad + d, { cache: 'no-store' });
+      if (!r.ok) f.push(d + ' HTTP ' + r.status);
+      return r;
+    };
+    const A = await (await hol('auto.json')).json();
+    if (!A || !A.physik || !(A.physik.radstand > 2.7 && A.physik.radstand < 2.9)) f.push('Radstand ' + (A && A.physik && A.physik.radstand));
+    if (A.perf !== 'auto_perf') f.push('perf fehlt');
+    const P = await (await hol('auto_perf.json')).json();
+    if (!P || P.format !== 'k16') f.push('auto_perf nicht k16');
+    await hol('auto.bin');
+    await hol('auto_perf.bin');
+    await hol('shadow.png');
+    const liz = await (await hol('LIZENZ.txt')).text();
+    if (!/Dave Love/i.test(liz) || !/CC BY 4\.0/i.test(liz)) f.push('LIZENZ.txt unvollstaendig');
+    for (const d of new Set((A.teile || []).map((T) => T.tex))) await hol(d);
+    for (const l of (A.livree && A.livree.list) || []) {
+      await hol(l.tex);
+      if (l.vorschau) await hol(l.vorschau);
+      for (const rt of Object.values(l.radTex || {})) await hol(rt);
+    }
+    const daten = await vfModellDaten(pfad);
+    if (!daten || !daten.meta || !(daten.indizes && daten.indizes.length > 30000)) f.push('vfModellDaten fehlerhaft');
+    return {
+      ok: !f.length,
+      mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 4 Lackierungen, V12',
+    };
   });

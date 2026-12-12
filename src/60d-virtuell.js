@@ -3954,7 +3954,7 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', formel26: 'img/autos/formel26/',
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', mc12gt1: 'img/autos/mc12gt1/', formel26: 'img/autos/formel26/',
     // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
     // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
     gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/' };
@@ -4160,6 +4160,8 @@
     // ausblenden)" - tools/audirs5_livree.py, nur Farbflaechen (keine Schriftzuege, Logos, Ringe oder Startnummern).
     // v1.8.206 BESTELLT: klassische gruen-weiss-rote Rennlackierung ("Grün / Weiß", bereinigt ohne Markennamen/Nummern) wieder ergaenzt.
     audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb'], ['gruen', 'Grün / Weiß']],
+    // v1.8.277 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 4 markenfreien Lackierungen (tools/mc12_livree.py).
+    mc12gt1: [['weissblau', 'Weiß / Blau'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4172,7 +4174,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4187,7 +4189,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
   function vfLackFarbenFuer(auto) {
@@ -4276,6 +4278,10 @@
             // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
             // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
+            // v1.8.277 BESTELLT: "Maserati MC12 GT1 mit verschiedenen Lackierungen" - "2005 Maserati MC12 GT1 Redbull" von
+            // Dave Love SketchFab (CC BY 4.0), umgewandelt mit tools/mc12_auto.py & tools/mc12_livree.py (markenfrei), siehe
+            // img/autos/mc12gt1/LIZENZ.txt. WIP: FIA-GT1-Fahrdaten geschaetzt (6.0 l V12, 1150 kg).
+            { v: 'mc12gt1', name: t('Maserati MC12 GT1 (Dave Love, WIP)') },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
             // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
@@ -4367,6 +4373,8 @@
     fmccentre04: 'capri_zakspeed', saxxon: 'capri_zakspeed',
     // v1.7.90: Mustang GT3 (5,4 l V8) mit dem V8-Muscle-Klang wie der Morley R900.
     mustanggt3: 'sd_v8muscle',
+    // v1.8.277: Maserati MC12 GT1 (6,0 l Saug-V12) mit dem FIA-GT1-V12-Klang (sd_archer).
+    mc12gt1: 'sd_archer',
     // v1.7.115: der Formelwagen mit dem gerechneten Formel-1-Motor nach dem Reglement 2026 (V6-Turbo-Hybrid).
     formel26: 'f1_2026',
     // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
