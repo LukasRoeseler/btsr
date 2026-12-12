@@ -83,7 +83,7 @@
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
-               ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '',
+               ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '', eigenVorher: null,
                letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0 };
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
@@ -1202,6 +1202,7 @@
     im.an = false; im.raum = null; im.rennenNr = 0; im.rennen = null; im.geister = {}; im.posPuffer = [];
     im.meisterStand = null; im.meisterStandId = 0; im.planGesendet = '';
     im.stUebernommen = ''; im.stHinweisCode = ''; im.ortVor = null; im.ortVorMap = {};
+    imEigenZurueck();
     imStartLaedt(false);
     imP2pAufraeumen();
     imCfAufraeumen();
@@ -1617,6 +1618,51 @@
       imP2pEvtAlle({ t: 'info', pid: im.pid, info });
     }
   }
+  // v1.8.269 BESTELLT: "Meine eigene strecke im editor soll trotzdem noch die fallback strecke bleiben bitte".
+  // Merkt sich die eigene Editor-Strecke (und Solo-Streckenwahl/Modus) VOR jeder Raum-Uebernahme, schreibt die
+  // fremde Raum-Strecke NIE in EDITOR_STRECKE_STORE und stellt beim Verlassen des Raums alles sauber wieder her.
+  function imEigenMerken() {
+    if (im.eigenVorher) return;
+    let editorJson = undefined, frei = null, gegen = null, modus = null;
+    try { editorJson = localStorage.getItem(EDITOR_STRECKE_STORE); } catch (e) { editorJson = undefined; }
+    try { frei = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { frei = null; }
+    try { gegen = localStorage.getItem(VF_RICHTUNG_STORE); } catch (e) { gegen = null; }
+    try { modus = localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { modus = null; }
+    im.eigenVorher = {
+      tiles: (typeof currentTrackTiles !== 'undefined' && Array.isArray(currentTrackTiles))
+        ? currentTrackTiles.map((x) => Object.assign({}, x)) : [],
+      rot: typeof trackRotationDeg !== 'undefined' ? trackRotationDeg : 0,
+      editorJson, frei, gegen, modus
+    };
+  }
+  function imEigenZurueck() {
+    const v = im.eigenVorher;
+    if (!v) return false;
+    im.eigenVorher = null;
+    if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+    try {
+      if (typeof currentTrackTiles !== 'undefined') currentTrackTiles = v.tiles.map((x) => Object.assign({}, x));
+      if (typeof trackRotationDeg !== 'undefined' && Number.isFinite(v.rot)) trackRotationDeg = v.rot;
+      if (v.editorJson === null) localStorage.removeItem(EDITOR_STRECKE_STORE);
+      else if (v.editorJson !== undefined) localStorage.setItem(EDITOR_STRECKE_STORE, v.editorJson);
+      if (v.frei === null) localStorage.removeItem(VF_STRECKE_STORE);
+      else localStorage.setItem(VF_STRECKE_STORE, v.frei);
+      if (v.gegen === null) localStorage.removeItem(VF_RICHTUNG_STORE);
+      else localStorage.setItem(VF_RICHTUNG_STORE, v.gegen);
+      if (v.modus === null) {
+        localStorage.removeItem(FAHR_MODUS_STORE);
+        if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      } else if (typeof fahrModusSetzen === 'function') {
+        fahrModusSetzen(v.modus === 'virtuell' ? 'virtuell' : 'echt');
+      } else {
+        localStorage.setItem(FAHR_MODUS_STORE, v.modus);
+      }
+    } catch (e) { /* privat */ }
+    imStreckeMerk = null;
+    if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview({ ohneSpeichern: true }); } catch (e) { /* egal */ } }
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
+    return true;
+  }
   function imStreckeUebernehmen(plan, fuerStart) {
     if (!plan || imIstHost()) return false;
     const p = imPlanDaten(plan);
@@ -1631,6 +1677,7 @@
     if (!sollModus && !sollStrecke) return false;
     let geaendert = false;
     if (hostVirt && !virtJetzt) {
+      imEigenMerken();
       if (typeof fahrModusSetzen === 'function') { try { fahrModusSetzen('virtuell'); } catch (e) { try { localStorage.setItem(FAHR_MODUS_STORE, 'virtuell'); } catch (x) {} } }
       else { try { localStorage.setItem(FAHR_MODUS_STORE, 'virtuell'); } catch (e) {} }
       geaendert = true;
@@ -1642,6 +1689,7 @@
           if (typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) {
             const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
             if (aktFrei !== st.f) {
+              imEigenMerken();
               if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(st.f);
               else { try { localStorage.setItem(VF_STRECKE_STORE, st.f); } catch (e) {} }
               geaendert = true;
@@ -1650,6 +1698,7 @@
             }
             const aktGegen = typeof vfGegenAn === 'function' ? vfGegenAn() : false;
             if (aktGegen !== !!st.g) {
+              imEigenMerken();
               try { localStorage.setItem(VF_RICHTUNG_STORE, st.g ? 'gegen' : 'normal'); } catch (e) {}
               geaendert = true;
             }
@@ -1661,15 +1710,18 @@
             const aktCode = imStrecke().c.replace(/\|g$/, '');
             const zielCode = trackToCode(parsed.tiles);
             if (aktCode !== zielCode || (typeof vfFreiWahl === 'function' && vfFreiWahl())) {
+              imEigenMerken();
+              if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
               currentTrackTiles = parsed.tiles;
               if (Number.isFinite(parsed.rotation) && typeof trackRotationDeg !== 'undefined') trackRotationDeg = parsed.rotation;
               if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen('');
               else { try { localStorage.setItem(VF_STRECKE_STORE, ''); } catch (e) {} }
-              if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview(); } catch (e) {} }
+              if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview({ ohneSpeichern: true }); } catch (e) {} }
               geaendert = true;
             }
             const aktGegen = typeof vfGegenAn === 'function' ? vfGegenAn() : false;
             if (aktGegen !== !!st.g) {
+              imEigenMerken();
               try { localStorage.setItem(VF_RICHTUNG_STORE, st.g ? 'gegen' : 'normal'); } catch (e) {}
               geaendert = true;
             }
@@ -1684,9 +1736,11 @@
           let parsed = null;
           try { parsed = codeToTrack(st.c); } catch (e) { parsed = null; }
           if (parsed && parsed.tiles && parsed.tiles.length >= 3) {
+            imEigenMerken();
+            if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
             currentTrackTiles = parsed.tiles;
             if (Number.isFinite(parsed.rotation) && typeof trackRotationDeg !== 'undefined') trackRotationDeg = parsed.rotation;
-            if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview(); } catch (e) {} }
+            if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview({ ohneSpeichern: true }); } catch (e) {} }
             if (im.stHinweisCode !== st.c) {
               im.stHinweisCode = st.c;
               showHudToast(t('Strecke des Hosts übernommen (für echte Autos muss die aufgebaute Bahn passen).'));
@@ -3958,7 +4012,7 @@
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
       const zeigAuto = imAutosUnterscheiden(z);
       const maxSp = Number(im.raum.max) || 8;
-      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Tägliches Training') : im.code) + ' · ' + z.length + '/' + maxSp;
+      const kopfRechts = im.code + ' · ' + z.length + '/' + maxSp;
       html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(kopfRechts) + '</span></div>'
         + z.map((r) => {
           const istTrain = plan.modus === 'practice';

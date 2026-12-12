@@ -44265,9 +44265,22 @@
         if (vfSpritStufe().id !== 'eins' || !(fuelDrainPerSec > 0)) f.push('Spritverbrauch nicht erzwungen');
         if (vfReifenStufe().id !== 'eins' || !(physEngine && physEngine.config && physEngine.config.tyreEffect > 0)) f.push('Reifenverschleiss nicht erzwungen');
         imStandZeichnen();
+        imHudBadgeUpdate(true);
         const lstHtml = (VF.hud && VF.hud.querySelector('.vf-mp-liste') && VF.hud.querySelector('.vf-mp-liste').innerHTML) || '';
         if (lstHtml.indexOf('vf-mp-auto') < 0 || lstHtml.indexOf('Vulture') < 0) {
           f.push('Auto-Modell fehlt im MP-HUD bei verschiedenen Autos: ' + lstHtml);
+        }
+        // Layout-Pruefung: kein Text darf rechts aus .vf-hud ueberstehen
+        if (VF.hud && VF.hud.clientWidth > 0) {
+          const hr = VF.hud.getBoundingClientRect();
+          if (VF.hud.scrollWidth > VF.hud.clientWidth + 2) {
+            f.push('VF.hud horizontaler Ueberlauf: scroll=' + VF.hud.scrollWidth + ' client=' + VF.hud.clientWidth);
+          }
+          VF.hud.querySelectorAll('.vf-z > *').forEach((ch) => {
+            if (ch.offsetParent === null) return;
+            const cr = ch.getBoundingClientRect();
+            if (cr.right > hr.right + 1.5) f.push('VF.hud Kind ragt rechts raus: ' + ch.className + ' ' + Math.round(cr.right - hr.right) + 'px');
+          });
         }
         if (VF.zeitLauf) VF.zeitLauf.runden.push(14100);
         virtuellBeenden();
@@ -44305,6 +44318,66 @@
         if ($(v)) $(v).checked = zwVor[idx];
         if ($(i)) $(i).checked = zwVor[idx];
       });
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.269: Eigene Editor-Strecke bleibt Fallback-Strecke und wird durch MP-/Tagesraeume nie ueberschrieben', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host, eigenVorher: im.eigenVorher };
+    const tilesVor = currentTrackTiles;
+    const rotVor = trackRotationDeg;
+    const edVor = localStorage.getItem(EDITOR_STRECKE_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const rgVor = localStorage.getItem(VF_RICHTUNG_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    try {
+      const eigeneCode = 'SR3GR3';
+      const raumCode = 'SBRLGR3LGHLGLJR4G3R2';
+      const eigene = codeToTrack(eigeneCode);
+      currentTrackTiles = eigene.tiles.map((x) => Object.assign({}, x));
+      trackRotationDeg = 90;
+      const eigeneJson = JSON.stringify(editorStreckeDaten());
+      localStorage.setItem(EDITOR_STRECKE_STORE, eigeneJson);
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.removeItem(VF_RICHTUNG_STORE);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      im.eigenVorher = null;
+      im.an = true; im.code = 'DAY24'; im.pid = 'gast1'; im.host = '';
+      im.raum = { code: 'DAY24', host: '', fest: true, spieler: [] };
+      im.stUebernommen = '';
+      imStreckeUebernehmen({ x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: raumCode, n: 'Balkonia 50 Kilometers' }, fz: { m: 'v', fg: 'schnell' }, fest: 1 }) }, false);
+      if (localStorage.getItem(EDITOR_STRECKE_STORE) !== eigeneJson) {
+        f.push('EDITOR_STRECKE_STORE durch MP-Raum ueberschrieben');
+      }
+      if (editorStreckeFaellig !== null) {
+        f.push('editorStreckeMerken-Timer nach MP-Streckenuebernahme noch aktiv');
+      }
+      imZuruecksetzen('');
+      if (trackToCode(currentTrackTiles, 0) !== trackToCode(eigene.tiles, 0)) {
+        f.push('Eigene Editor-Strecke nach Verlassen nicht wiederhergestellt: ' + trackToCode(currentTrackTiles, 0));
+      }
+      if (trackRotationDeg !== 90) f.push('Editor-Drehung nicht wiederhergestellt: ' + trackRotationDeg);
+      if (localStorage.getItem(EDITOR_STRECKE_STORE) !== eigeneJson) {
+        f.push('EDITOR_STRECKE_STORE nach Verlassen veraendert');
+      }
+      if (vfTilesWaehlen() !== currentTrackTiles) {
+        f.push('vfTilesWaehlen nutzt nach Verlassen nicht die eigene Editor-Strecke');
+      }
+      mass.push('Eigene Editor-Strecke (' + eigeneCode + ') in localStorage und nach Raum-Verlassen unberuehrt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host; im.eigenVorher = imVor.eigenVorher;
+      currentTrackTiles = tilesVor;
+      trackRotationDeg = rotVor;
+      if (edVor === null) localStorage.removeItem(EDITOR_STRECKE_STORE); else localStorage.setItem(EDITOR_STRECKE_STORE, edVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (rgVor === null) localStorage.removeItem(VF_RICHTUNG_STORE); else localStorage.setItem(VF_RICHTUNG_STORE, rgVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      if (typeof refreshTrackPreview === 'function') refreshTrackPreview({ ohneSpeichern: true });
       imZeichnen();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };

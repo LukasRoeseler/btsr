@@ -75,7 +75,8 @@
     if (!p || !p.tiles || p.tiles.length < 3) { p = codeToTrack(VF_ERSATZ_CODE); fest = true; }
     if (p && p.tiles && p.tiles.length >= 3) {
       currentTrackTiles = p.tiles;
-      if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
+      if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+      if (typeof refreshTrackPreview === 'function') refreshTrackPreview({ ohneSpeichern: true });
       showHudToast(fest ? t('Keine Strecke im Editor - es geht auf Balkonia') : t('Keine Strecke im Editor - es geht auf die Strecke mit den neuesten Zeiten'));
       return p.tiles;
     }
@@ -13000,7 +13001,8 @@
     } catch (e) { /* egal */ }
     if (VF.tilesVorher !== undefined && currentTrackTiles !== VF.tilesVorher) {
       currentTrackTiles = VF.tilesVorher;
-      if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
+      if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+      if (typeof refreshTrackPreview === 'function') refreshTrackPreview({ ohneSpeichern: true });
       try {
         if (VF.editorVorher === null) localStorage.removeItem(EDITOR_STRECKE_STORE);
         else if (VF.editorVorher !== undefined) localStorage.setItem(EDITOR_STRECKE_STORE, VF.editorVorher);

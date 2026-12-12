@@ -4130,14 +4130,14 @@
   .vf-lbl { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; }
   /* Zeiten oben links */
   .vf-hud { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top));
-    display: grid; width: 11.5em; padding: 0 0 .35em; }
+    display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; overflow: hidden; width: 11.5em; padding: 0 0 .35em; }
   .vf-modus { background: var(--vf-linie); color: var(--k-blau-text, #04070c); font-size: .64em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .14em; padding: .3em .75em .25em; margin-bottom: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vf-modus:empty { display: none; }
-  .vf-z { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .5em; padding: .12em .6em; }
-  .vf-z > :nth-child(2) { text-align: right; font-weight: 700; }
+  .vf-z { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .5em; padding: .12em .6em; min-width: 0; }
+  .vf-z > :nth-child(2) { text-align: right; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vf-z-akt > b { font-size: 1.5em; line-height: 1.05; }
-  .vf-z-delta { grid-template-columns: auto 1fr; row-gap: .2em; }
+  .vf-z-delta { grid-template-columns: auto minmax(0, 1fr); row-gap: .2em; }
   .vf-delta { color: var(--vf-dim); }
   .vf-z-delta[data-d="schneller"] .vf-delta { color: #3ee07a; }
   .vf-z-delta[data-d="langsamer"] .vf-delta { color: #ff5a5a; }
@@ -4148,25 +4148,26 @@
   .vf-abseits { margin: .3em .6em 0; background: #ffb02e; color: #0b0c10; font-size: .7em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .12em; padding: .25em .5em; text-align: center; }
   .vf-abseits[hidden] { display: none; }
-  /* v1.8.266 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
-  .vf-hud.vf-mit-mp { width: 13.4em; }
-  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; }
+  /* v1.8.266/v1.8.269 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
+  .vf-hud.vf-mit-mp { width: 14.4em; max-width: calc(100vw - 16px); }
+  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
   .vf-mp-block[hidden], .vf-mp-srv[hidden], .vf-mp-liste[hidden] { display: none; }
-  .vf-mp-status { font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-srv { grid-template-columns: auto minmax(0, 1fr); }
+  .vf-mp-status { font-size: .82em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vf-mp-status.vf-mp-direct, .vf-mp-status.vf-mp-wlan { color: #3ee07a; }
   .vf-mp-status.vf-mp-turn { color: #7dd3fc; }
   .vf-mp-status.vf-mp-connecting { color: #ffc864; }
   .vf-mp-status.vf-mp-relay { color: #cbd5e1; }
   .vf-mp-status.vf-mp-host { color: #6ad3ff; }
-  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; }
-  .vf-mp-kopf { padding-bottom: .08em; }
-  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-  .vf-mp-spieler { font-size: .82em; }
-  .vf-mp-spieler > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; }
+  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .vf-mp-kopf { grid-template-columns: auto minmax(0, 1fr); padding-bottom: .08em; }
+  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-spieler { grid-template-columns: minmax(0, 1fr) auto; font-size: .82em; gap: .4em; }
+  .vf-mp-spieler > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; overflow: visible; text-overflow: clip; }
   .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
   .vf-mp-spieler.vf-mp-blass { opacity: .5; }
-  .vf-mp-auto { font-size: .78em; font-weight: 400; color: var(--vf-dim); margin-left: .35em; }
+  .vf-mp-auto { font-size: .8em; font-weight: 400; color: var(--vf-dim); margin-left: .3em; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -6347,7 +6348,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.268</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.269</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7708,6 +7709,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer &amp; virtuelles HUD: Deine eigene Strecke im Editor bleibt jetzt dauerhaft erhalten und als Fallback-Strecke gesch&#252;tzt &#8211; das Beitreten zu einem Mehrspieler- oder Tagesraum (DAY24/DAYGT) &#252;berschreibt deine gespeicherte Editor-Strecke nicht mehr und stellt sie beim Verlassen des Raums samt Solo-Streckenwahl wieder her. Au&#223;erdem wurde der Info-Kasten oben links im virtuellen Online-Fahren (Serverstatus, Mitspieler, Fahrzeugmodell und Rundenzeiten) sauber ins Raster eingepasst, sodass keine Texte oder Zeiten mehr &#252;ber den Rand hinausragen.</li>
         <li>Internet Multiplayer: Jetzt zwei feste Trainingsr&#228;ume auf t&#228;glich wechselnden gebauten Carrera-Strecken mit Boxengasse &#8211; T&#228;gliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgef&#252;hl und T&#228;gliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgef&#252;hl, jeweils mit erzwungenem Spritverbrauch und Reifenverschlei&#223;. Vor dem Erstellen eines eigenen Raums kannst du jetzt w&#228;hlen, was f&#252;r alle erzwungen wird (Fahrgef&#252;hl, Spritverbrauch, Reifenverschlei&#223;, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der G&#228;ste bleiben unber&#252;hrt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgef&#252;hrt. Au&#223;erdem zeigt das Mehrspieler-Men&#252; jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-&#220;berblick und vor dem Erstellen.</li>
         <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
         <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>

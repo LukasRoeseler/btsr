@@ -4104,6 +4104,12 @@
       } catch (e) { /* voll oder privat */ }
     }, 800);
   }
+  function editorStreckeMerkenAbbrechen() {
+    if (editorStreckeFaellig !== null) {
+      clearTimeout(editorStreckeFaellig);
+      editorStreckeFaellig = null;
+    }
+  }
   // v1.3.81: die Sektoren der Strecke mit (Modus und manuelle Sektoranfaenge, siehe
   // trackSektorModus). Fehlt `sek`, ist die Strecke aelter: automatisch.
   function editorStreckeDaten() {
@@ -4131,10 +4137,11 @@
   // speichern (localStorage), die Palette neu zu bauen oder den Streckencode zu berechnen.
   function refreshTrackPreview(opts) {
     const nurAutos = !!(opts && opts.nurAutos === true);
+    const ohneSpeichern = !!(opts && opts.ohneSpeichern === true);
     // Waehrend die Strecke im Raum gezogen wird, nicht neu zeichnen - das setzte den Zug
     // zurueck (GEMELDET: "bewegt sich immer nur ein kleines bisschen"). Nach dem Loslassen.
     if (raumZug) { raumZug.nachher = true; return; }
-    if (!nurAutos) editorStreckeMerken();
+    if (!nurAutos && !ohneSpeichern) editorStreckeMerken();
     // v1.0.17: SIMULATOR-Linie fuer die neue Strecke im Hintergrund anstossen (61-simlinie.js).
     // Beim Laden laeuft das VOR 61-simlinie.js: simVorrechnen ist hochgezogen, und alles, was
     // es sofort anfasst, ist var - der Rest laeuft erst im Zeitgeber nach dem Aufbau.

@@ -4130,14 +4130,14 @@
   .vf-lbl { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; }
   /* Zeiten oben links */
   .vf-hud { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top));
-    display: grid; width: 11.5em; padding: 0 0 .35em; }
+    display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; overflow: hidden; width: 11.5em; padding: 0 0 .35em; }
   .vf-modus { background: var(--vf-linie); color: var(--k-blau-text, #04070c); font-size: .64em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .14em; padding: .3em .75em .25em; margin-bottom: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vf-modus:empty { display: none; }
-  .vf-z { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .5em; padding: .12em .6em; }
-  .vf-z > :nth-child(2) { text-align: right; font-weight: 700; }
+  .vf-z { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .5em; padding: .12em .6em; min-width: 0; }
+  .vf-z > :nth-child(2) { text-align: right; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vf-z-akt > b { font-size: 1.5em; line-height: 1.05; }
-  .vf-z-delta { grid-template-columns: auto 1fr; row-gap: .2em; }
+  .vf-z-delta { grid-template-columns: auto minmax(0, 1fr); row-gap: .2em; }
   .vf-delta { color: var(--vf-dim); }
   .vf-z-delta[data-d="schneller"] .vf-delta { color: #3ee07a; }
   .vf-z-delta[data-d="langsamer"] .vf-delta { color: #ff5a5a; }
@@ -4148,25 +4148,26 @@
   .vf-abseits { margin: .3em .6em 0; background: #ffb02e; color: #0b0c10; font-size: .7em; font-weight: 700; text-transform: uppercase;
     letter-spacing: .12em; padding: .25em .5em; text-align: center; }
   .vf-abseits[hidden] { display: none; }
-  /* v1.8.266 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
-  .vf-hud.vf-mit-mp { width: 13.4em; }
-  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; }
+  /* v1.8.266/v1.8.269 BESTELLT: Server-Status und Mitspieler im selben Format direkt im virtuellen Info-Kasten (.vf-hud). */
+  .vf-hud.vf-mit-mp { width: 14.4em; max-width: calc(100vw - 16px); }
+  .vf-mp-block { margin-top: .28em; padding-top: .22em; border-top: 1px solid rgba(255,255,255,.14); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
   .vf-mp-block[hidden], .vf-mp-srv[hidden], .vf-mp-liste[hidden] { display: none; }
-  .vf-mp-status { font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-srv { grid-template-columns: auto minmax(0, 1fr); }
+  .vf-mp-status { font-size: .82em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vf-mp-status.vf-mp-direct, .vf-mp-status.vf-mp-wlan { color: #3ee07a; }
   .vf-mp-status.vf-mp-turn { color: #7dd3fc; }
   .vf-mp-status.vf-mp-connecting { color: #ffc864; }
   .vf-mp-status.vf-mp-relay { color: #cbd5e1; }
   .vf-mp-status.vf-mp-host { color: #6ad3ff; }
-  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; }
-  .vf-mp-kopf { padding-bottom: .08em; }
-  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-  .vf-mp-spieler { font-size: .82em; }
-  .vf-mp-spieler > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; }
+  .vf-mp-liste { margin-top: .18em; padding-top: .18em; border-top: 1px solid rgba(255,255,255,.1); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .vf-mp-kopf { grid-template-columns: auto minmax(0, 1fr); padding-bottom: .08em; }
+  .vf-mp-kopf > :nth-child(2) { font-size: .62em; font-weight: 600; color: var(--vf-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .vf-mp-spieler { grid-template-columns: minmax(0, 1fr) auto; font-size: .82em; gap: .4em; }
+  .vf-mp-spieler > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .vf-mp-spieler > :nth-child(2) { white-space: nowrap; overflow: visible; text-overflow: clip; }
   .vf-mp-spieler.vf-mp-ich > :first-child, .vf-mp-spieler.vf-mp-ich > :nth-child(2) { color: #3ee07a; }
   .vf-mp-spieler.vf-mp-blass { opacity: .5; }
-  .vf-mp-auto { font-size: .78em; font-weight: 400; color: var(--vf-dim); margin-left: .35em; }
+  .vf-mp-auto { font-size: .8em; font-weight: 400; color: var(--vf-dim); margin-left: .3em; }
   /* Tacho-Block unten Mitte: Reifen | Kern | Tank */
   .vf-acc { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     display: flex; align-items: stretch; gap: 3px; }
@@ -6347,7 +6348,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.8.268</span></span>
+        <span class="foot-ver">v<span id="app-version">1.8.269</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7708,6 +7709,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Internet Multiplayer &amp; virtuelles HUD: Deine eigene Strecke im Editor bleibt jetzt dauerhaft erhalten und als Fallback-Strecke gesch&#252;tzt &#8211; das Beitreten zu einem Mehrspieler- oder Tagesraum (DAY24/DAYGT) &#252;berschreibt deine gespeicherte Editor-Strecke nicht mehr und stellt sie beim Verlassen des Raums samt Solo-Streckenwahl wieder her. Au&#223;erdem wurde der Info-Kasten oben links im virtuellen Online-Fahren (Serverstatus, Mitspieler, Fahrzeugmodell und Rundenzeiten) sauber ins Raster eingepasst, sodass keine Texte oder Zeiten mehr &#252;ber den Rand hinausragen.</li>
         <li>Internet Multiplayer: Jetzt zwei feste Trainingsr&#228;ume auf t&#228;glich wechselnden gebauten Carrera-Strecken mit Boxengasse &#8211; T&#228;gliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgef&#252;hl und T&#228;gliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgef&#252;hl, jeweils mit erzwungenem Spritverbrauch und Reifenverschlei&#223;. Vor dem Erstellen eines eigenen Raums kannst du jetzt w&#228;hlen, was f&#252;r alle erzwungen wird (Fahrgef&#252;hl, Spritverbrauch, Reifenverschlei&#223;, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der G&#228;ste bleiben unber&#252;hrt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgef&#252;hrt. Au&#223;erdem zeigt das Mehrspieler-Men&#252; jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-&#220;berblick und vor dem Erstellen.</li>
         <li>Internet Multiplayer: Neuer fester Trainingsraum T&#228;gliches Training (DAY24) f&#252;r bis zu 8 virtuelle Fahrer mit t&#228;glich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt f&#252;r Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Au&#223;erdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW K&#228;fer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige R&#252;ckspiegel (Aus, Innenspiegel, zwei runde Au&#223;enspiegel mit Chromrand).</li>
         <li>Im virtuellen Mehrspieler &#252;bernehmen G&#228;ste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bew&#246;lkung, Zimmerw&#228;nde, B&#228;ume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu &#252;berschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und H&#246;hen&#252;bertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.</li>
@@ -19441,6 +19443,7 @@
     "Täglicher Streckenwechsel": "Daily track rotation",
     "Internet Multiplayer: Neuer fester Trainingsraum Tägliches Training (DAY24) für bis zu 8 virtuelle Fahrer mit täglich wechselnden langen und abwechslungsreichen Strecken; Rundenzeiten werden wie gewohnt für Streckenzeiten und Challenges gespeichert. Im virtuellen Fahren sitzen Server-Status und Mitspieler jetzt im gleichen Format direkt im Info-Kasten oben links. Außerdem integriert (von Gnen54): neues Auto VW Fusca 1500 Oettinger (mit eigenem Boxer-4-Klang), VW Käfer 1303 RS mit Innenraum, Fahrer, Lenkrad, Fahrerkamera und Sportfahrwerk sowie dreistufige Rückspiegel (Aus, Innenspiegel, zwei runde Außenspiegel mit Chromrand).": "Internet Multiplayer: New persistent Daily Practice room (DAY24) for up to 8 virtual drivers with daily rotating long and varied tracks; clean lap times are saved to Track Times and Challenges as usual. In virtual driving, server status and players are now integrated directly into the top-left HUD info card in the same format. Also integrated (by Gnen54): new car VW Fusca 1500 Oettinger (with its own flat-four sound), VW Beetle 1303 RS with interior, driver, steering wheel, driver camera and sports suspension, plus three-stage rear-view mirrors (Off, Interior mirror, two round chrome side mirrors).",
     "Internet Multiplayer: Jetzt zwei feste Trainingsräume auf täglich wechselnden gebauten Carrera-Strecken mit Boxengasse – Tägliches Training (Pacejka, DAY24) mit erzwungenem Pacejka-Fahrgefühl und Tägliches Training (GT3, DAYGT) mit erzwungenem GT3-Fahrgefühl, jeweils mit erzwungenem Spritverbrauch und Reifenverschleiß. Vor dem Erstellen eines eigenen Raums kannst du jetzt wählen, was für alle erzwungen wird (Fahrgefühl, Spritverbrauch, Reifenverschleiß, Streckenumgebung, Fahrzeug; die Strecke ist immer identisch; Solo-Einstellungen der Gäste bleiben unberührt). Unterscheiden sich die gefahrenen Fahrzeuge, wird das Fahrzeugmodell zu den Zeiten gespeichert und in der Anzeige mitgeführt. Außerdem zeigt das Mehrspieler-Menü jetzt eine kompakte Layout-Vorschau der Strecke in Raumliste, Raum-Überblick und vor dem Erstellen.": "Internet Multiplayer: Now featuring two persistent Daily Practice rooms on daily rotating built Carrera tracks with a pit lane: Daily Practice (Pacejka, DAY24) with enforced Pacejka handling and Daily Practice (GT3, DAYGT) with enforced GT3 handling, both enforcing fuel consumption and tyre wear. Before creating your own room, you can now choose what to enforce for everyone (handling, fuel consumption, tyre wear, track surroundings, vehicle; the track is always identical; guests' solo settings remain untouched). Whenever drivers use different cars, the vehicle model is saved with lap times and shown in standings. In addition, the Multiplayer menu now displays a miniature track layout preview in the open-rooms list, room overview, and before creating a room.",
+    "Internet Multiplayer & virtuelles HUD: Deine eigene Strecke im Editor bleibt jetzt dauerhaft erhalten und als Fallback-Strecke geschützt – das Beitreten zu einem Mehrspieler- oder Tagesraum (DAY24/DAYGT) überschreibt deine gespeicherte Editor-Strecke nicht mehr und stellt sie beim Verlassen des Raums samt Solo-Streckenwahl wieder her. Außerdem wurde der Info-Kasten oben links im virtuellen Online-Fahren (Serverstatus, Mitspieler, Fahrzeugmodell und Rundenzeiten) sauber ins Raster eingepasst, sodass keine Texte oder Zeiten mehr über den Rand hinausragen.": "Internet Multiplayer & Virtual HUD: Your own track in the editor now stays preserved as your fallback track – joining a multiplayer or daily practice room (DAY24/DAYGT) no longer overwrites your saved editor track and restores it along with your solo track selection when leaving the room. Also fixed the top-left HUD card layout in virtual online driving (server status, players, vehicle model, and lap times) so all labels and times align cleanly inside the box without overflowing.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -42337,6 +42340,12 @@
       } catch (e) { /* voll oder privat */ }
     }, 800);
   }
+  function editorStreckeMerkenAbbrechen() {
+    if (editorStreckeFaellig !== null) {
+      clearTimeout(editorStreckeFaellig);
+      editorStreckeFaellig = null;
+    }
+  }
   // v1.3.81: die Sektoren der Strecke mit (Modus und manuelle Sektoranfaenge, siehe
   // trackSektorModus). Fehlt `sek`, ist die Strecke aelter: automatisch.
   function editorStreckeDaten() {
@@ -42364,10 +42373,11 @@
   // speichern (localStorage), die Palette neu zu bauen oder den Streckencode zu berechnen.
   function refreshTrackPreview(opts) {
     const nurAutos = !!(opts && opts.nurAutos === true);
+    const ohneSpeichern = !!(opts && opts.ohneSpeichern === true);
     // Waehrend die Strecke im Raum gezogen wird, nicht neu zeichnen - das setzte den Zug
     // zurueck (GEMELDET: "bewegt sich immer nur ein kleines bisschen"). Nach dem Loslassen.
     if (raumZug) { raumZug.nachher = true; return; }
-    if (!nurAutos) editorStreckeMerken();
+    if (!nurAutos && !ohneSpeichern) editorStreckeMerken();
     // v1.0.17: SIMULATOR-Linie fuer die neue Strecke im Hintergrund anstossen (61-simlinie.js).
     // Beim Laden laeuft das VOR 61-simlinie.js: simVorrechnen ist hochgezogen, und alles, was
     // es sofort anfasst, ist var - der Rest laeuft erst im Zeitgeber nach dem Aufbau.
@@ -45965,7 +45975,8 @@
     if (!p || !p.tiles || p.tiles.length < 3) { p = codeToTrack(VF_ERSATZ_CODE); fest = true; }
     if (p && p.tiles && p.tiles.length >= 3) {
       currentTrackTiles = p.tiles;
-      if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
+      if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+      if (typeof refreshTrackPreview === 'function') refreshTrackPreview({ ohneSpeichern: true });
       showHudToast(fest ? t('Keine Strecke im Editor - es geht auf Balkonia') : t('Keine Strecke im Editor - es geht auf die Strecke mit den neuesten Zeiten'));
       return p.tiles;
     }
@@ -58890,7 +58901,8 @@
     } catch (e) { /* egal */ }
     if (VF.tilesVorher !== undefined && currentTrackTiles !== VF.tilesVorher) {
       currentTrackTiles = VF.tilesVorher;
-      if (typeof refreshTrackPreview === 'function') refreshTrackPreview();
+      if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+      if (typeof refreshTrackPreview === 'function') refreshTrackPreview({ ohneSpeichern: true });
       try {
         if (VF.editorVorher === null) localStorage.removeItem(EDITOR_STRECKE_STORE);
         else if (VF.editorVorher !== undefined) localStorage.setItem(EDITOR_STRECKE_STORE, VF.editorVorher);
@@ -157360,9 +157372,22 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (vfSpritStufe().id !== 'eins' || !(fuelDrainPerSec > 0)) f.push('Spritverbrauch nicht erzwungen');
         if (vfReifenStufe().id !== 'eins' || !(physEngine && physEngine.config && physEngine.config.tyreEffect > 0)) f.push('Reifenverschleiss nicht erzwungen');
         imStandZeichnen();
+        imHudBadgeUpdate(true);
         const lstHtml = (VF.hud && VF.hud.querySelector('.vf-mp-liste') && VF.hud.querySelector('.vf-mp-liste').innerHTML) || '';
         if (lstHtml.indexOf('vf-mp-auto') < 0 || lstHtml.indexOf('Vulture') < 0) {
           f.push('Auto-Modell fehlt im MP-HUD bei verschiedenen Autos: ' + lstHtml);
+        }
+        // Layout-Pruefung: kein Text darf rechts aus .vf-hud ueberstehen
+        if (VF.hud && VF.hud.clientWidth > 0) {
+          const hr = VF.hud.getBoundingClientRect();
+          if (VF.hud.scrollWidth > VF.hud.clientWidth + 2) {
+            f.push('VF.hud horizontaler Ueberlauf: scroll=' + VF.hud.scrollWidth + ' client=' + VF.hud.clientWidth);
+          }
+          VF.hud.querySelectorAll('.vf-z > *').forEach((ch) => {
+            if (ch.offsetParent === null) return;
+            const cr = ch.getBoundingClientRect();
+            if (cr.right > hr.right + 1.5) f.push('VF.hud Kind ragt rechts raus: ' + ch.className + ' ' + Math.round(cr.right - hr.right) + 'px');
+          });
         }
         if (VF.zeitLauf) VF.zeitLauf.runden.push(14100);
         virtuellBeenden();
@@ -157400,6 +157425,66 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if ($(v)) $(v).checked = zwVor[idx];
         if ($(i)) $(i).checked = zwVor[idx];
       });
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.8.269: Eigene Editor-Strecke bleibt Fallback-Strecke und wird durch MP-/Tagesraeume nie ueberschrieben', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host, eigenVorher: im.eigenVorher };
+    const tilesVor = currentTrackTiles;
+    const rotVor = trackRotationDeg;
+    const edVor = localStorage.getItem(EDITOR_STRECKE_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const rgVor = localStorage.getItem(VF_RICHTUNG_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    try {
+      const eigeneCode = 'SR3GR3';
+      const raumCode = 'SBRLGR3LGHLGLJR4G3R2';
+      const eigene = codeToTrack(eigeneCode);
+      currentTrackTiles = eigene.tiles.map((x) => Object.assign({}, x));
+      trackRotationDeg = 90;
+      const eigeneJson = JSON.stringify(editorStreckeDaten());
+      localStorage.setItem(EDITOR_STRECKE_STORE, eigeneJson);
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.removeItem(VF_RICHTUNG_STORE);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      im.eigenVorher = null;
+      im.an = true; im.code = 'DAY24'; im.pid = 'gast1'; im.host = '';
+      im.raum = { code: 'DAY24', host: '', fest: true, spieler: [] };
+      im.stUebernommen = '';
+      imStreckeUebernehmen({ x: JSON.stringify({ st: { m: 'v', f: '', g: 0, c: raumCode, n: 'Balkonia 50 Kilometers' }, fz: { m: 'v', fg: 'schnell' }, fest: 1 }) }, false);
+      if (localStorage.getItem(EDITOR_STRECKE_STORE) !== eigeneJson) {
+        f.push('EDITOR_STRECKE_STORE durch MP-Raum ueberschrieben');
+      }
+      if (editorStreckeFaellig !== null) {
+        f.push('editorStreckeMerken-Timer nach MP-Streckenuebernahme noch aktiv');
+      }
+      imZuruecksetzen('');
+      if (trackToCode(currentTrackTiles, 0) !== trackToCode(eigene.tiles, 0)) {
+        f.push('Eigene Editor-Strecke nach Verlassen nicht wiederhergestellt: ' + trackToCode(currentTrackTiles, 0));
+      }
+      if (trackRotationDeg !== 90) f.push('Editor-Drehung nicht wiederhergestellt: ' + trackRotationDeg);
+      if (localStorage.getItem(EDITOR_STRECKE_STORE) !== eigeneJson) {
+        f.push('EDITOR_STRECKE_STORE nach Verlassen veraendert');
+      }
+      if (vfTilesWaehlen() !== currentTrackTiles) {
+        f.push('vfTilesWaehlen nutzt nach Verlassen nicht die eigene Editor-Strecke');
+      }
+      mass.push('Eigene Editor-Strecke (' + eigeneCode + ') in localStorage und nach Raum-Verlassen unberuehrt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host; im.eigenVorher = imVor.eigenVorher;
+      currentTrackTiles = tilesVor;
+      trackRotationDeg = rotVor;
+      if (edVor === null) localStorage.removeItem(EDITOR_STRECKE_STORE); else localStorage.setItem(EDITOR_STRECKE_STORE, edVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (rgVor === null) localStorage.removeItem(VF_RICHTUNG_STORE); else localStorage.setItem(VF_RICHTUNG_STORE, rgVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      if (typeof refreshTrackPreview === 'function') refreshTrackPreview({ ohneSpeichern: true });
       imZeichnen();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
@@ -159450,7 +159535,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                proben: [], offset: 0, rennenNr: 0, rennen: null, endeNr: -1, host: '', posPuffer: [], posTimer: null,
                geister: {}, frageUmgehen: false, zuletztOk: 0, planTimer: null, gelbToast: '', status: '',
                uebernehmen: null, startLaeuft: false, startUhr: null, infoGesendet: '', stGesendet: '', planGesendet: '',
-               ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '',
+               ortVor: null, ortVorMap: {}, stUebernommen: '', stHinweisCode: '', eigenVorher: null,
                letzteServerZeit: 0, letzteServerLokal: 0, meisterStand: null, meisterStandId: 0 };
   const imP2p = { gen: 0, hostPid: '', peers: {}, pendingIce: {}, serverIce: [], grund: '', posMs: IM_P2P_POS_MS, posTimer: null, sigTimer: null, sigLaeuft: false,
                   pingTimer: null, burstTimers: [], autoRetryTimer: null, retryDone: false, hostP2pSet: {}, aktiv: true, rtcCtor: null,
@@ -160569,6 +160654,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     im.an = false; im.raum = null; im.rennenNr = 0; im.rennen = null; im.geister = {}; im.posPuffer = [];
     im.meisterStand = null; im.meisterStandId = 0; im.planGesendet = '';
     im.stUebernommen = ''; im.stHinweisCode = ''; im.ortVor = null; im.ortVorMap = {};
+    imEigenZurueck();
     imStartLaedt(false);
     imP2pAufraeumen();
     imCfAufraeumen();
@@ -160984,6 +161070,51 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imP2pEvtAlle({ t: 'info', pid: im.pid, info });
     }
   }
+  // v1.8.269 BESTELLT: "Meine eigene strecke im editor soll trotzdem noch die fallback strecke bleiben bitte".
+  // Merkt sich die eigene Editor-Strecke (und Solo-Streckenwahl/Modus) VOR jeder Raum-Uebernahme, schreibt die
+  // fremde Raum-Strecke NIE in EDITOR_STRECKE_STORE und stellt beim Verlassen des Raums alles sauber wieder her.
+  function imEigenMerken() {
+    if (im.eigenVorher) return;
+    let editorJson = undefined, frei = null, gegen = null, modus = null;
+    try { editorJson = localStorage.getItem(EDITOR_STRECKE_STORE); } catch (e) { editorJson = undefined; }
+    try { frei = localStorage.getItem(VF_STRECKE_STORE); } catch (e) { frei = null; }
+    try { gegen = localStorage.getItem(VF_RICHTUNG_STORE); } catch (e) { gegen = null; }
+    try { modus = localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { modus = null; }
+    im.eigenVorher = {
+      tiles: (typeof currentTrackTiles !== 'undefined' && Array.isArray(currentTrackTiles))
+        ? currentTrackTiles.map((x) => Object.assign({}, x)) : [],
+      rot: typeof trackRotationDeg !== 'undefined' ? trackRotationDeg : 0,
+      editorJson, frei, gegen, modus
+    };
+  }
+  function imEigenZurueck() {
+    const v = im.eigenVorher;
+    if (!v) return false;
+    im.eigenVorher = null;
+    if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
+    try {
+      if (typeof currentTrackTiles !== 'undefined') currentTrackTiles = v.tiles.map((x) => Object.assign({}, x));
+      if (typeof trackRotationDeg !== 'undefined' && Number.isFinite(v.rot)) trackRotationDeg = v.rot;
+      if (v.editorJson === null) localStorage.removeItem(EDITOR_STRECKE_STORE);
+      else if (v.editorJson !== undefined) localStorage.setItem(EDITOR_STRECKE_STORE, v.editorJson);
+      if (v.frei === null) localStorage.removeItem(VF_STRECKE_STORE);
+      else localStorage.setItem(VF_STRECKE_STORE, v.frei);
+      if (v.gegen === null) localStorage.removeItem(VF_RICHTUNG_STORE);
+      else localStorage.setItem(VF_RICHTUNG_STORE, v.gegen);
+      if (v.modus === null) {
+        localStorage.removeItem(FAHR_MODUS_STORE);
+        if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      } else if (typeof fahrModusSetzen === 'function') {
+        fahrModusSetzen(v.modus === 'virtuell' ? 'virtuell' : 'echt');
+      } else {
+        localStorage.setItem(FAHR_MODUS_STORE, v.modus);
+      }
+    } catch (e) { /* privat */ }
+    imStreckeMerk = null;
+    if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview({ ohneSpeichern: true }); } catch (e) { /* egal */ } }
+    if (typeof konsoleFahrenZeichnen === 'function') { try { konsoleFahrenZeichnen(); } catch (e) { /* egal */ } }
+    return true;
+  }
   function imStreckeUebernehmen(plan, fuerStart) {
     if (!plan || imIstHost()) return false;
     const p = imPlanDaten(plan);
@@ -160998,6 +161129,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!sollModus && !sollStrecke) return false;
     let geaendert = false;
     if (hostVirt && !virtJetzt) {
+      imEigenMerken();
       if (typeof fahrModusSetzen === 'function') { try { fahrModusSetzen('virtuell'); } catch (e) { try { localStorage.setItem(FAHR_MODUS_STORE, 'virtuell'); } catch (x) {} } }
       else { try { localStorage.setItem(FAHR_MODUS_STORE, 'virtuell'); } catch (e) {} }
       geaendert = true;
@@ -161009,6 +161141,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) {
             const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
             if (aktFrei !== st.f) {
+              imEigenMerken();
               if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(st.f);
               else { try { localStorage.setItem(VF_STRECKE_STORE, st.f); } catch (e) {} }
               geaendert = true;
@@ -161017,6 +161150,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             }
             const aktGegen = typeof vfGegenAn === 'function' ? vfGegenAn() : false;
             if (aktGegen !== !!st.g) {
+              imEigenMerken();
               try { localStorage.setItem(VF_RICHTUNG_STORE, st.g ? 'gegen' : 'normal'); } catch (e) {}
               geaendert = true;
             }
@@ -161028,15 +161162,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             const aktCode = imStrecke().c.replace(/\|g$/, '');
             const zielCode = trackToCode(parsed.tiles);
             if (aktCode !== zielCode || (typeof vfFreiWahl === 'function' && vfFreiWahl())) {
+              imEigenMerken();
+              if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
               currentTrackTiles = parsed.tiles;
               if (Number.isFinite(parsed.rotation) && typeof trackRotationDeg !== 'undefined') trackRotationDeg = parsed.rotation;
               if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen('');
               else { try { localStorage.setItem(VF_STRECKE_STORE, ''); } catch (e) {} }
-              if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview(); } catch (e) {} }
+              if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview({ ohneSpeichern: true }); } catch (e) {} }
               geaendert = true;
             }
             const aktGegen = typeof vfGegenAn === 'function' ? vfGegenAn() : false;
             if (aktGegen !== !!st.g) {
+              imEigenMerken();
               try { localStorage.setItem(VF_RICHTUNG_STORE, st.g ? 'gegen' : 'normal'); } catch (e) {}
               geaendert = true;
             }
@@ -161051,9 +161188,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           let parsed = null;
           try { parsed = codeToTrack(st.c); } catch (e) { parsed = null; }
           if (parsed && parsed.tiles && parsed.tiles.length >= 3) {
+            imEigenMerken();
+            if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
             currentTrackTiles = parsed.tiles;
             if (Number.isFinite(parsed.rotation) && typeof trackRotationDeg !== 'undefined') trackRotationDeg = parsed.rotation;
-            if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview(); } catch (e) {} }
+            if (typeof refreshTrackPreview === 'function') { try { refreshTrackPreview({ ohneSpeichern: true }); } catch (e) {} }
             if (im.stHinweisCode !== st.c) {
               im.stHinweisCode = st.c;
               showHudToast(t('Strecke des Hosts übernommen (für echte Autos muss die aufgebaute Bahn passen).'));
@@ -163325,7 +163464,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
       const zeigAuto = imAutosUnterscheiden(z);
       const maxSp = Number(im.raum.max) || 8;
-      const kopfRechts = (im.raum.fest ? t(im.raum.rname || 'Tägliches Training') : im.code) + ' · ' + z.length + '/' + maxSp;
+      const kopfRechts = im.code + ' · ' + z.length + '/' + maxSp;
       html = '<div class="vf-z vf-mp-kopf"><span class="vf-lbl">' + imEsc(t('Fahrer')) + '</span><span>' + imEsc(kopfRechts) + '</span></div>'
         + z.map((r) => {
           const istTrain = plan.modus === 'practice';
