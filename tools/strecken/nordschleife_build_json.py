@@ -147,15 +147,17 @@ for k in range(ip0, min(ip1 + 1, N)):
     uu = (k - ip0) / max(1, ip1 - ip0)
     bp[k] = tief * (sm(uu / 0.16) if uu < 0.16 else sm((1 - uu) / 0.16) if uu > 0.84 else 1.0)
 
-# Steilkurven: Caracciola-Karussell (way 414785755, Linkskurve -> +15 Grad) & Mini-Karussell (way 799394523, Linkskurve -> +11 Grad)
+# Steilkurven: Caracciola-Karussell (way 414785755, Linkskurve -> +18 Grad Betonschale innen)
+# & Kleines Karussell / Schwalbenschwanz (way 799394523, Linkskurve -> +13 Grad Betonschale innen).
+# Format: [i0, i1, grad_deg, seite_innen (-1=links), anteil_beton]
 bank_sonder = []
 kar_s0, kar_s1 = sec_ranges[414785755]
 mkar_s0, mkar_s1 = sec_ranges[799394523]
 # Im Mini-Karussell ist nur der enge Linksbogen ueberhoeht
 mkar_mid = mkar_s0 + (mkar_s1 - mkar_s0) * 0.42
 mkar_end = mkar_s0 + (mkar_s1 - mkar_s0) * 0.82
-bank_sonder.append([meter_to_idx(kar_s0, N), meter_to_idx(kar_s1, N), 15.0])
-bank_sonder.append([meter_to_idx(mkar_mid, N), meter_to_idx(mkar_end, N), 11.0])
+bank_sonder.append([meter_to_idx(kar_s0, N), meter_to_idx(kar_s1, N), 18.0, -1, 0.56])
+bank_sonder.append([meter_to_idx(mkar_mid, N), meter_to_idx(mkar_end, N), 13.0, -1, 0.52])
 
 out = {
     'name': 'Nürburgring Nordschleife',
@@ -232,19 +234,8 @@ for (i0, i1, sg) in kurven:
         if len(z) > 3:
             mk.append({'b': 2.1, 'farbe': KERB_ROT, 'farbe2': KERB_WEISS, 'streifen': 1.84, 'pts': z})
 
-# Beruehmte graue Betonplatten am Innenrand (links, sg_in=-1) im Caracciola-Karussell und Kleinen Karussell
-# Liegen sauber am inneren Fahrbahnrand (ohne Ueberlappung mit der 15-Grad-Steilkurven-Fahrbahn -> kein Z-Fighting).
-BETON_KAR_A = [0.66, 0.65, 0.62]
-BETON_KAR_B = [0.56, 0.55, 0.52]
-for (ks0, ks1, sg_in) in ((kar_i0, kar_i1, -1), (mkar_i0, mkar_i1, -1)):
-    span = (ks1 - ks0) % n0
-    z = []
-    for k in range(ks0 + 4, ks0 + span - 4, 2):
-        km = k % n0
-        q = (P1[km] + nr1[km] * sg_in * (out['halb'] + 1.05) / SC) * SC - VERS
-        z.append([round(float(q[0]), 1), round(float(q[1]), 1)])
-    if len(z) > 6:
-        mk.append({'b': 2.5, 'farbe': BETON_KAR_A, 'farbe2': BETON_KAR_B, 'streifen': 2.6, 'pts': z})
+# Die beruehmten Betonplatten im Caracciola-Karussell und Kleinen Karussell werden direkt als eigene
+# zweigeteilte Steilkurven-Fahrbahngeometrie (aussen Asphalt, innen Betonplatten mit Fugen) in 60d-virtuell.js gerendert!
 
 out['markierungen'] = mk
 print('Kurven', len(kurven), 'Randstein-/Beton-Linien', len(mk), 'Punkte', sum(len(m['pts']) for m in mk))
@@ -262,7 +253,7 @@ if len(rang) > 4:
                  round(float(E[k][1] + nrE[k][1] * (out['halb'] + 2.8)), 1)] for k in rang],
     }
 
-# ---- Baeume aus OSM (Eifelwald, Gruene Hoelle), gleichmaessig entlang aller 20,7 km ----
+# ---- Baeume aus OSM (Eifelwald, Gruene Hoelle) + dichte Waldreihen links UND rechts hinter den Leitplanken ----
 from zolder_osm_lib import flaechen, projektion, im_polygon
 proj = projektion(KX, KY, LAT0, LON0, SC, VERS)
 rng = np.random.RandomState(2026)
@@ -274,13 +265,14 @@ wasser = flaechen(elems, proj, lambda t: t.get('natural') == 'water')
 M = P1 * SC - VERS
 kdM = cKDTree(M)
 pitm = np.zeros(len(M), bool)
-for k_ in range(pit0 - 30, pit1 + 30):
+for k_ in range(pit0 - 50, pit1 + 50):
     pitm[k_ % len(M)] = True
 
 cand = []
-step_b = 18.0 * SC
-lo = M.min(0) - 130.0 * SC
-hi = M.max(0) + 130.0 * SC
+# 1. Echte OSM-Waldflaechen (dichtere Stichprobe fuer tiefe Waldkulisse)
+step_b = 14.0 * SC
+lo = M.min(0) - 125.0 * SC
+hi = M.max(0) + 125.0 * SC
 for aussen, innen in wald:
     mn = np.maximum(aussen.min(0), lo)
     mx = np.minimum(aussen.max(0), hi)
@@ -290,9 +282,8 @@ for aussen, innen in wald:
     Q_ = np.c_[gx.ravel(), gy.ravel()] + rng.uniform(-0.38, 0.38, (gx.size, 2)) * step_b
     if not len(Q_):
         continue
-    # Schnellfilter auf Streckennaehe vor Polygonpruefung (spart massiv Zeit bei riesigen Eifel-Waldpolygonen!)
     dq_, _ = kdM.query(Q_)
-    Q_ = Q_[dq_ <= 125.0 * SC]
+    Q_ = Q_[dq_ <= 115.0 * SC]
     if not len(Q_):
         continue
     ok = im_polygon(Q_, aussen)
@@ -301,14 +292,36 @@ for aussen, innen in wald:
     if ok.any():
         cand.append(Q_[ok])
 
+# 2. Charakteristische Gruene-Hoelle-Baumreihen BEIDSEITIG (links UND rechts) direkt hinter den Leitplanken
+#    ueber die gesamte 20,7-km-Runde (ausser Boxengasse an T13, Gebaeuden, Kiesbetten und Wasser)
+nrM = nr1.copy()
+rand_pts = []
+for s_m in range(0, len(M), 14):
+    if pitm[s_m]:
+        continue
+    for sg in (-1, 1):
+        # Erste Reihe nah hinter der Leitplanke (13..24 m), zweite Reihe als Tiefenwald (26..52 m)
+        for d_lo, d_hi, prob in ((13.0, 23.0, 0.92), (25.0, 48.0, 0.65)):
+            if rng.rand() > prob:
+                continue
+            lat_m = d_lo + rng.rand() * (d_hi - d_lo)
+            jit_m = (rng.rand() - 0.5) * 9.0
+            k_j = (s_m + int(round(jit_m))) % len(M)
+            q = M[k_j] + nrM[k_j] * (sg * lat_m * SC)
+            rand_pts.append(q)
+if rand_pts:
+    cand.append(np.array(rand_pts, float))
+
 baeume = []
 if cand:
     Qb = np.vstack(cand)
     db, ib = kdM.query(Qb)
     dm = db / SC
-    ok = (dm >= np.where(pitm[ib], 30.0, 14.5)) & (dm <= 115.0)
+    # Vorzeichen: links (-1) vs rechts (+1) der Fahrtrichtung
+    sgn_b = np.sign(np.einsum('ij,ij->i', Qb - M[ib], nrM[ib]))
+    ok = (dm >= np.where(pitm[ib], 36.0, 12.2)) & (dm <= 105.0)
     for a, _ in haus + wasser + kies:
-        pad = 5.5 * SC
+        pad = 6.5 * SC
         sel = np.nonzero(ok & (Qb[:, 0] > a[:, 0].min() - pad) & (Qb[:, 0] < a[:, 0].max() + pad)
                          & (Qb[:, 1] > a[:, 1].min() - pad) & (Qb[:, 1] < a[:, 1].max() + pad))[0]
         if len(sel):
@@ -317,25 +330,27 @@ if cand:
     Qb = Qb[ok]
     dm = dm[ok]
     ib = ib[ok]
-    # Stratifizierte Auswahl ueber 40 Streckensektoren (~28 Baeume je 500 m -> ~1.100 Eifelwald-Baeume rundum!)
-    N_SEK = 40
-    JE_SEK = 28
+    sgn_b = sgn_b[ok]
+    # Stratifizierte Auswahl ueber 80 Streckensektoren x BEIDE Seiten (~16 Baeume je 260 m pro Seite -> ~2.550 Eifelwald-Baeume!)
+    N_SEK = 80
+    JE_SEITE = 16
     gewaehlt = []
     for sek in range(N_SEK):
         s_lo = int(sek * len(M) / N_SEK)
         s_hi = int((sek + 1) * len(M) / N_SEK)
-        idx_s = np.nonzero((ib >= s_lo) & (ib < s_hi))[0]
-        if not len(idx_s):
-            continue
-        # Naehere Baeume am Streckenrand leicht bevorzugen fuer dichte Gruene-Hoelle-Kulisse
-        order = idx_s[np.argsort(dm[idx_s] * (0.55 + rng.uniform(0, 0.9, len(idx_s))))]
-        gewaehlt.extend(order[:JE_SEK].tolist())
+        for sg_want in (-1, 1):
+            idx_s = np.nonzero((ib >= s_lo) & (ib < s_hi) & (sgn_b == sg_want))[0]
+            if not len(idx_s):
+                continue
+            # Streckennahe Baeume bevorzugen, gemischt mit Hintergrund-Tiefe
+            order = idx_s[np.argsort(dm[idx_s] * (0.45 + rng.uniform(0, 1.15, len(idx_s))))]
+            gewaehlt.extend(order[:JE_SEITE].tolist())
     Qb = Qb[gewaehlt]
-    hoch = (9.5 + rng.uniform(0, 8.5, len(Qb))) * SC
+    hoch = (10.5 + rng.uniform(0, 10.5, len(Qb))) * SC
     baeume = [[round(float(x), 1), round(float(y), 1), round(float(h_), 1)] for (x, y), h_ in zip(Qb, hoch)]
 
 out['baeume'] = baeume
-print('Baeume', len(baeume))
+print('Baeume', len(baeume), '(links:', int((sgn_b[gewaehlt] < 0).sum()), 'rechts:', int((sgn_b[gewaehlt] > 0).sum()), ')')
 
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 json.dump(out, open(OUT, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)

@@ -62,6 +62,24 @@
     const x0 = Math.floor((lx - R - 40) / d) * d, y0 = Math.floor((ly - R - 40) / d) * d;
     const nx = Math.ceil((hx + R + 40 - x0) / d) + 1, ny = Math.ceil((hy + R + 40 - y0) / d) + 1, N = nx * ny;
     const best = new Float32Array(N).fill(1e9), zt = new Float32Array(N), qv = new Float32Array(N), qn = new Float32Array(N), bb = new Float32Array(N);
+    // Steilkurven-Schalenprofil (z. B. Karussell / Kleines Karussell): flacher Aussen-Asphaltrand + steile Beton-Innenschale.
+    const bankS = E.info && Array.isArray(E.info.bankSonder) && E.info.bankSonder.length ? E.info.bankSonder : null;
+    const bowlEnv = bankS ? new Float32Array(n) : null;
+    const bowlSplit = bankS ? new Float32Array(n) : null;
+    const bowlSg = bankS ? new Int8Array(n) : null;
+    if (bankS) {
+      for (const sp of bankS) {
+        const bi0 = ((sp[0] | 0) % n + n) % n, bi1 = ((sp[1] | 0) % n + n) % n;
+        const sgIn = sp[3] > 0 ? 1 : -1, frac = sp[4] > 0.2 && sp[4] < 0.85 ? sp[4] : 0.55;
+        const span = (bi1 - bi0 + n) % n;
+        for (let k_ = 0; k_ <= span; k_++) {
+          const ii = (bi0 + k_) % n, u_ = span > 0 ? k_ / span : 0;
+          const env = vfGelSmooth(0, 0.22, u_) * (1 - vfGelSmooth(0.78, 1, u_));
+          if (env > bowlEnv[ii]) { bowlEnv[ii] = env; bowlSplit[ii] = sgIn < 0 ? (-halb + 2 * halb * frac) : (halb - 2 * halb * frac); bowlSg[ii] = sgIn; }
+        }
+      }
+    }
+    const bv = bankS ? new Float32Array(N) : null, bs = bankS ? new Float32Array(N) : null, bg = bankS ? new Int8Array(N) : null;
     const idx = [];
     for (let i = 0; i < n; i += G.schritt) idx.push(i);
     if (idx[idx.length - 1] !== 0) idx.push(0);   // Kreis schliessen
@@ -81,6 +99,7 @@
           const q = sx * -ey + sy * ex;   // + = rechts der Fahrtrichtung (y nach unten)
           best[k] = dist; zt[k] = z[a] + (z[b] - z[a]) * t; qn[k] = qu[a] + (qu[b] - qu[a]) * t; bb[k] = bu[a] + (bu[b] - bu[a]) * t;
           qv[k] = q >= 0 ? dist : -dist;
+          if (bv) { bv[k] = bowlEnv[a] + (bowlEnv[b] - bowlEnv[a]) * t; bs[k] = bowlSplit[a] + (bowlSplit[b] - bowlSplit[a]) * t; bg[k] = bowlSg[a] || bowlSg[b]; }
         }
       }
     }
@@ -91,7 +110,13 @@
       if (best[k] > 1e8) { h[k] = D; g[k] = D; continue; }
       nah[k] = 1;
       const aq = Math.abs(qv[k]), kante = halb + (Math.sign(qv[k]) === seite ? bb[k] : 0);
-      const qc = Math.max(-halb, Math.min(halb, qv[k])), Ht = zt[k] + qc * qn[k];
+      const qc = Math.max(-halb, Math.min(halb, qv[k]));
+      let Ht = zt[k] + qc * qn[k];
+      if (bv && bv[k] > 0.01 && bg[k]) {
+        const sp = bs[k], inBowl = bg[k] < 0 ? (qc <= sp) : (qc >= sp);
+        const hBowl = zt[k] + (qc - sp) * qn[k] * (inBowl ? 1.05 : 0.22);
+        Ht = Ht * (1 - bv[k]) + hBowl * bv[k];
+      }
       const w = vfGelSmooth(kante + G.flach, kante + G.flach + G.blend, aq);
       const H = Ht * (1 - w) + D * w;
       h[k] = H; g[k] = H - G.dip * (1 - vfGelSmooth(kante + G.dipRand, kante + G.dipRand + 8.0, aq));
@@ -290,6 +315,39 @@
           const splitt = 7.5 * fKorn(x, y) + 4.5 * fFein(x, y) + (k - 0.5) * 7 + (k2 > 0.986 ? 20 : 0) - (k2 < 0.018 ? 12 : 0);
           const v = 86 + naht + 4 * fGrob(x, y) + 3.5 * fMittel(x, y) + splitt;
           r = v * 0.99; g = v * 1.0; b = v * 1.025; a = 24 + (k2 > 0.93 ? 12 : 0);
+        } else if (art === 'karussell') {
+          // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
+          // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
+          const platteV = (vN * 2) - Math.floor(vN * 2);
+          const fugeV = Math.min(platteV, 1 - platteV);
+          const querFuge = fugeV < 0.015 ? -52 : (fugeV < 0.028 ? 14 : (fugeV < 0.042 ? -7 : 0));
+          const laengsNaht = uN < 0.032 ? -34 : (uN < 0.052 ? 10 : (uN > 0.945 ? -26 : 0));
+          const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
+          const gummiK = Math.min(1, radSpur * (0.72 + 0.28 * (0.5 + 0.5 * fStreif(x, y))));
+          const platteTon = Math.floor(vN * 2) === 0 ? 3.5 : -3.5;
+          const rissK = Math.abs(fRiss(x, y) + 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) > 0.32 ? -18 : 0;
+          const rau = 7.5 * fKorn(x, y) + 5.5 * fFein(x, y) + 6.5 * fGrob(x, y) + (k - 0.5) * 9.5;
+          const v = 148 + platteTon + querFuge + laengsNaht + rissK - 28 * gummiK + rau;
+          r = v * 1.005; g = v * 0.995; b = v * 0.965;
+          a = Math.round(14 + 18 * gummiK + (querFuge < -20 ? 6 : 0));
+        } else if (art === 'bahnNord') {
+          // Authentischer Nordschleife-Eifelasphalt: hellerer, verwitterter graubasaltiger Belag mit dunkler Doppel-Reifenspur,
+          // glaenzenden Teernaht-Rissreparaturen ("Tar Snakes"), grobem Splittkorn und helleren verwitterten Raendern.
+          const randDist = Math.min(uN, 1 - uN);
+          const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
+          const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
+          const gummi = Math.min(1, (spurL + spurR) * (0.70 + 0.30 * (0.5 + 0.5 * fStreif(x, y))));
+          const mittelFuge = Math.abs(uN - 0.50) < 0.006 ? -13 : (Math.abs(uN - 0.50) < 0.013 ? 3.5 : 0);
+          const flicken = fGrob(x, y) > 0.28 && Math.abs(uN - 0.5) < 0.34 ? -7.5 * Math.min(1, (fGrob(x, y) - 0.28) * 3.5) : 0;
+          const teer1 = Math.abs(fRiss(x, y) + 0.16 * fMittel(x, y)) < 0.022 && fGrob(x, y) > 0.05;
+          const teer2 = Math.abs(fRiss(y, x) - 0.14 * fMittel(x, y)) < 0.016 && fGrob(x, y) < -0.22;
+          const teer = (teer1 || teer2) ? -22 : 0;
+          const splitt = (9.2 - 2.2 * gummi) * fKorn(x, y) + 5.2 * fFein(x, y) + (k - 0.5) * (8.5 - 2.0 * gummi)
+            + (k2 > 0.978 ? 24 * (1 - 0.35 * gummi) : 0) - (k2 < 0.028 ? 14 : 0);
+          const randH = randDist < 0.13 ? (1 - randDist / 0.13) * 10.5 : 0;
+          const v = 86 - 14.5 * gummi + mittelFuge + flicken + teer + randH + 4.2 * fGrob(x, y) + 3.2 * fMittel(x, y) + splitt;
+          r = v * 0.995; g = v * 0.998; b = v * 1.018;
+          a = Math.round(20 + 24 * gummi + (teer < 0 ? 78 : 0) + (k2 > 0.91 ? 14 : 0));
         } else {
           const randDist = Math.min(uN, 1 - uN);
           const gummiBand = Math.max(0, Math.min(1, (randDist - 0.07) / 0.20));
@@ -428,7 +486,40 @@
             if (leicht) {   // Performance: ohne Fase
               band(a, 0.12, K.hoch, K.tief, K.hoch, K.grau, 1.08);
               band(a, K.tief, -0.5, K.tief, K.hoch, K.grau, 0.74);
-            } else {
+            } else if (art === 'karussell') {
+          // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
+          // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
+          const platteV = (vN * 2) - Math.floor(vN * 2);
+          const fugeV = Math.min(platteV, 1 - platteV);
+          const querFuge = fugeV < 0.015 ? -52 : (fugeV < 0.028 ? 14 : (fugeV < 0.042 ? -7 : 0));
+          const laengsNaht = uN < 0.032 ? -34 : (uN < 0.052 ? 10 : (uN > 0.945 ? -26 : 0));
+          const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
+          const gummiK = Math.min(1, radSpur * (0.72 + 0.28 * (0.5 + 0.5 * fStreif(x, y))));
+          const platteTon = Math.floor(vN * 2) === 0 ? 3.5 : -3.5;
+          const rissK = Math.abs(fRiss(x, y) + 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) > 0.32 ? -18 : 0;
+          const rau = 7.5 * fKorn(x, y) + 5.5 * fFein(x, y) + 6.5 * fGrob(x, y) + (k - 0.5) * 9.5;
+          const v = 148 + platteTon + querFuge + laengsNaht + rissK - 28 * gummiK + rau;
+          r = v * 1.005; g = v * 0.995; b = v * 0.965;
+          a = Math.round(14 + 18 * gummiK + (querFuge < -20 ? 6 : 0));
+        } else if (art === 'bahnNord') {
+          // Authentischer Nordschleife-Eifelasphalt: hellerer, verwitterter graubasaltiger Belag mit dunkler Doppel-Reifenspur,
+          // glaenzenden Teernaht-Rissreparaturen ("Tar Snakes"), grobem Splittkorn und helleren verwitterten Raendern.
+          const randDist = Math.min(uN, 1 - uN);
+          const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
+          const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
+          const gummi = Math.min(1, (spurL + spurR) * (0.70 + 0.30 * (0.5 + 0.5 * fStreif(x, y))));
+          const mittelFuge = Math.abs(uN - 0.50) < 0.006 ? -13 : (Math.abs(uN - 0.50) < 0.013 ? 3.5 : 0);
+          const flicken = fGrob(x, y) > 0.28 && Math.abs(uN - 0.5) < 0.34 ? -7.5 * Math.min(1, (fGrob(x, y) - 0.28) * 3.5) : 0;
+          const teer1 = Math.abs(fRiss(x, y) + 0.16 * fMittel(x, y)) < 0.022 && fGrob(x, y) > 0.05;
+          const teer2 = Math.abs(fRiss(y, x) - 0.14 * fMittel(x, y)) < 0.016 && fGrob(x, y) < -0.22;
+          const teer = (teer1 || teer2) ? -22 : 0;
+          const splitt = (9.2 - 2.2 * gummi) * fKorn(x, y) + 5.2 * fFein(x, y) + (k - 0.5) * (8.5 - 2.0 * gummi)
+            + (k2 > 0.978 ? 24 * (1 - 0.35 * gummi) : 0) - (k2 < 0.028 ? 14 : 0);
+          const randH = randDist < 0.13 ? (1 - randDist / 0.13) * 10.5 : 0;
+          const v = 86 - 14.5 * gummi + mittelFuge + flicken + teer + randH + 4.2 * fGrob(x, y) + 3.2 * fMittel(x, y) + splitt;
+          r = v * 0.995; g = v * 0.998; b = v * 1.018;
+          a = Math.round(20 + 24 * gummi + (teer < 0 ? 78 : 0) + (k2 > 0.91 ? 14 : 0));
+        } else {
               band(a, 0.12, K.hoch, K.tief - 0.08, K.hoch, K.grau, 1.08);
               band(a, K.tief - 0.08, K.hoch, K.tief, K.hoch - 0.15, K.grau, 0.95);
               band(a, K.tief, -0.5, K.tief, K.hoch - 0.15, K.grau, 0.74);
@@ -453,7 +544,40 @@
             } else for (let r = 0; r < K.reihen; r++) band(a, 0, r * rh - (r ? 0 : 0.5), 0, (r + 1) * rh, r === K.reihen - 1 ? K.band : K.schwarz, r % 2 ? 1.25 : 1);
             band(a, 0, K.hoch, K.tief, K.hoch, K.schwarz, 1.4);
             band(a, K.tief, -0.5, K.tief, K.hoch, K.schwarz, 0.8);
-          } else {
+          } else if (art === 'karussell') {
+          // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
+          // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
+          const platteV = (vN * 2) - Math.floor(vN * 2);
+          const fugeV = Math.min(platteV, 1 - platteV);
+          const querFuge = fugeV < 0.015 ? -52 : (fugeV < 0.028 ? 14 : (fugeV < 0.042 ? -7 : 0));
+          const laengsNaht = uN < 0.032 ? -34 : (uN < 0.052 ? 10 : (uN > 0.945 ? -26 : 0));
+          const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
+          const gummiK = Math.min(1, radSpur * (0.72 + 0.28 * (0.5 + 0.5 * fStreif(x, y))));
+          const platteTon = Math.floor(vN * 2) === 0 ? 3.5 : -3.5;
+          const rissK = Math.abs(fRiss(x, y) + 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) > 0.32 ? -18 : 0;
+          const rau = 7.5 * fKorn(x, y) + 5.5 * fFein(x, y) + 6.5 * fGrob(x, y) + (k - 0.5) * 9.5;
+          const v = 148 + platteTon + querFuge + laengsNaht + rissK - 28 * gummiK + rau;
+          r = v * 1.005; g = v * 0.995; b = v * 0.965;
+          a = Math.round(14 + 18 * gummiK + (querFuge < -20 ? 6 : 0));
+        } else if (art === 'bahnNord') {
+          // Authentischer Nordschleife-Eifelasphalt: hellerer, verwitterter graubasaltiger Belag mit dunkler Doppel-Reifenspur,
+          // glaenzenden Teernaht-Rissreparaturen ("Tar Snakes"), grobem Splittkorn und helleren verwitterten Raendern.
+          const randDist = Math.min(uN, 1 - uN);
+          const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
+          const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
+          const gummi = Math.min(1, (spurL + spurR) * (0.70 + 0.30 * (0.5 + 0.5 * fStreif(x, y))));
+          const mittelFuge = Math.abs(uN - 0.50) < 0.006 ? -13 : (Math.abs(uN - 0.50) < 0.013 ? 3.5 : 0);
+          const flicken = fGrob(x, y) > 0.28 && Math.abs(uN - 0.5) < 0.34 ? -7.5 * Math.min(1, (fGrob(x, y) - 0.28) * 3.5) : 0;
+          const teer1 = Math.abs(fRiss(x, y) + 0.16 * fMittel(x, y)) < 0.022 && fGrob(x, y) > 0.05;
+          const teer2 = Math.abs(fRiss(y, x) - 0.14 * fMittel(x, y)) < 0.016 && fGrob(x, y) < -0.22;
+          const teer = (teer1 || teer2) ? -22 : 0;
+          const splitt = (9.2 - 2.2 * gummi) * fKorn(x, y) + 5.2 * fFein(x, y) + (k - 0.5) * (8.5 - 2.0 * gummi)
+            + (k2 > 0.978 ? 24 * (1 - 0.35 * gummi) : 0) - (k2 < 0.028 ? 14 : 0);
+          const randH = randDist < 0.13 ? (1 - randDist / 0.13) * 10.5 : 0;
+          const v = 86 - 14.5 * gummi + mittelFuge + flicken + teer + randH + 4.2 * fGrob(x, y) + 3.2 * fMittel(x, y) + splitt;
+          r = v * 0.995; g = v * 0.998; b = v * 1.018;
+          a = Math.round(20 + 24 * gummi + (teer < 0 ? 78 : 0) + (k2 > 0.91 ? 14 : 0));
+        } else {
             // Zaun: Gitter (halbdurchsichtig, eigener Puffer), oben ein Seil, Pfosten im Takt
             band(gitter, 0, 0.05, 0, K.hoch, K.gitter, 1);
             band(a, -0.03, K.hoch - 0.08, -0.03, K.hoch, K.stahl, 0.9);
@@ -521,9 +645,10 @@
       const k = Math.floor(pts[i].x / Z) + ',' + Math.floor(pts[i].y / Z);
       let l = gitter.get(k); if (!l) { l = []; gitter.set(k, l); } l.push(i);
     }
+    const istNord = !!(VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
     for (let i = 0; i + 7 < S.length; i += 8) {
       const x = S[i], z = S[i + 2], [hh, gg] = vfRasenFleck(x * 2.1, z * 2.1);
-      let m = 1 + 0.055 * hh + 0.025 * gg;
+      let m = 1 + (istNord ? 0.085 : 0.055) * hh + (istNord ? 0.035 : 0.025) * gg;
       const gx = Math.floor(x / Z), gz = Math.floor(z / Z);
       let bi = -1, bd = 1e18;
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
@@ -535,6 +660,11 @@
         const abstand = Math.abs(qNorm - linie[bi]);
         const spur = Math.max(0, 1 - abstand / 0.52);
         m *= 1 - (0.07 + 0.09 * brems[bi]) * spur * spur + (Math.abs(qNorm) > 0.78 ? 0.04 : 0);
+        // Nordschleife: realistische laengere Asphalt-Sanierungsabschnitte (dunklerer frischer Belag im Wechsel mit hellerem Altbelag)
+        if (istNord) {
+          const abschnitt = Math.sin(bi * 0.017) * 0.55 + Math.sin(bi * 0.049 + 1.3) * 0.45;
+          m *= 1 + (abschnitt > 0.25 ? -0.11 : abschnitt < -0.30 ? 0.07 : 0);
+        }
       }
       S[i + 5] *= m; S[i + 6] *= m; S[i + 7] *= m;
     }
@@ -542,6 +672,7 @@
     const gasse = (tiles.find((x) => x && x.gasse) || {}).gasse || null;
     vfGelSchuerze(bahn.rand, pts, nrm, (i, sg) => half + (!gasse && sg === VF_BOX_SEITE ? (bucht[i] || 0) : 0) + kw);
     vfGelAnheben(S, 8, 'h');
+    if (bahn.karussell && bahn.karussell.length) vfGelAnheben(bahn.karussell, 8, 'h');
     vfGelAnheben(bahn.rand, 8, 'h');
     return bahn;
   }

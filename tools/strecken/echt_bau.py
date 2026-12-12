@@ -412,5 +412,8 @@ j['echt'] = {'v': '1.8.70', 'hoehe': H['quelle'] + ', robust geglaettet', 'hoehe
              'mauern': herkunft_mauern, 'randsteine': herkunft_kerbs}
 if NAME == 'nordschleife':
     j['echt']['gelD'] = 8.0
+    j['echt']['belagStil'] = 'nordschleife'
+    if j.get('bankSonder'):
+        j['echt']['bankSonder'] = j['bankSonder']
 json.dump(j, open(ST, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 print('geschrieben', ST, os.path.getsize(ST) // 1024, 'KB')

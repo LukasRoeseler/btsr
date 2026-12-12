@@ -1570,7 +1570,7 @@
     }
   }
   function vfBahnGeometrie(pts, nrm, tiles, ao) {
-    const strasse = [], rand = [];
+    const strasse = [], rand = [], karussell = [];
     const nurAussen = vfNurAussenKerbs();
     const flach = vfRandFlach();   // v1.8.13: Randstreifen bündig aufgedruckt
     const half = vfHalbW(), kw = TRACK_KERB_W, ky = flach ? 0.003 : 0.09, n = pts.length;
@@ -1581,6 +1581,26 @@
     // v1.8.70 (echte Strecke): Asphalttextur kachelbar im Weltmassstab (VF_ECHT_TEX.bahn Einheiten je Wiederholung), u quer
     // ueber die Bahn, v laengs (je Pseudo-Kachel eine ganze Zahl von Wiederholungen, keine Naht), eine Farbe fuer alle Kacheln.
     const echt = !!(typeof VF !== 'undefined' && VF.gel), SB = typeof VF_ECHT_TEX !== 'undefined' ? VF_ECHT_TEX.bahn : 10;
+    // v1.8.271: Steilkurven-Betonplatten (Caracciola-Karussell & Kleines Karussell): Innenseite als eigene Beton-Geometrie,
+    // Aussenseite als Asphalt (kein Ueberlappen, kein Z-Fighting, echte Betonplatten-Textur + Fugen-Normalenkarte).
+    const bankS = echt && VF.frei && VF.frei.echt && VF.frei.echt.info && Array.isArray(VF.frei.echt.info.bankSonder) ? VF.frei.echt.info.bankSonder : null;
+    const karMask = bankS ? new Float32Array(n) : null;
+    const karSg = bankS ? new Int8Array(n) : null;
+    if (bankS) {
+      const mN = n - 1, gegen = !!(typeof VF !== 'undefined' && VF.gegen);
+      for (const sp of bankS) {
+        const bi0 = ((sp[0] | 0) % mN + mN) % mN, bi1 = ((sp[1] | 0) % mN + mN) % mN;
+        const sgIn = (sp[3] > 0 ? -1 : 1) * (gegen ? -1 : 1);   // in nrm-Richtung: +1 = links, -1 = rechts
+        const frac = sp[4] > 0.2 && sp[4] < 0.85 ? sp[4] : 0.55;
+        const span = (bi1 - bi0 + mN) % mN;
+        for (let k_ = 0; k_ <= span; k_++) {
+          const origI = (bi0 + k_) % mN;
+          const idxM = gegen ? (mN - origI) % mN : origI;
+          karMask[idxM] = frac;
+          karSg[idxM] = sgIn;
+        }
+      }
+    }
     // v1.5.84: halbe Breite je Punkt und Seite (Boxenbucht auf VF_BOX_SEITE).
     const bucht = vfBoxBucht(pts, tiles).b;
     // Freie Strecken mit echter Boxengasse aus der DXF (aus PR 4 von gnen54): die Gasse ist eine eigene Flaeche
@@ -1643,7 +1663,24 @@
         if (echt) { v0 = acc[i - tl.i0] / Sk; v1 = acc[i - tl.i0 + 1] / Sk; }
         const a = off(i, half), b = off(i + 1, half), c = off(i + 1, -half), d = off(i, -half);
         const z0 = zz(i), z1 = zz(i + 1);
-        vfViereck(strasse, [a[0], z0, a[1], qa, v0], [b[0], z1, b[1], qa, v1], [c[0], z1, c[1], qb, v1], [d[0], z0, d[1], qb, v0], ct);
+        const kf = karMask && karMask[i] > 0 && karMask[i + 1] > 0 ? karMask[i] : 0;
+        if (kf > 0) {
+          const sgIn = karSg[i] || 1;
+          const dSplit = sgIn > 0 ? (half - 2 * half * kf) : (-half + 2 * half * kf);
+          const m0 = off(i, dSplit), m1 = off(i + 1, dSplit);
+          const vk0 = acc[i - tl.i0] / (L / Math.max(1, Math.round(L / 10.5)));
+          const vk1 = acc[i - tl.i0 + 1] / (L / Math.max(1, Math.round(L / 10.5)));
+          if (sgIn > 0) {
+            // Links innen = Betonplatten (m -> a: u 0=Asphaltrand .. 1=Innenrinne), rechts aussen = Asphalt (c -> m)
+            vfViereck(karussell, [m0[0], z0, m0[1], 0, vk0], [m1[0], z1, m1[1], 0, vk1], [b[0], z1, b[1], 1, vk1], [a[0], z0, a[1], 1, vk0], ct);
+            vfViereck(strasse, [m0[0], z0, m0[1], kf, v0], [m1[0], z1, m1[1], kf, v1], [c[0], z1, c[1], 1, v1], [d[0], z0, d[1], 1, v0], ct);
+          } else {
+            vfViereck(karussell, [m0[0], z0, m0[1], 0, vk0], [m1[0], z1, m1[1], 0, vk1], [c[0], z1, c[1], 1, vk1], [d[0], z0, d[1], 1, vk0], ct);
+            vfViereck(strasse, [a[0], z0, a[1], 0, v0], [b[0], z1, b[1], 0, v1], [m1[0], z1, m1[1], 1 - kf, v1], [m0[0], z0, m0[1], 1 - kf, v0], ct);
+          }
+        } else {
+          vfViereck(strasse, [a[0], z0, a[1], qa, v0], [b[0], z1, b[1], qa, v1], [c[0], z1, c[1], qb, v1], [d[0], z0, d[1], qb, v0], ct);
+        }
         // Boxenbucht: ein Streifen neben der Fahrbahn, die Textur an der Kante gespiegelt (keine Naht).
         if (!gasse && (bucht[i] > 0 || bucht[i + 1] > 0)) {
           const sd = VF_BOX_SEITE, kante = echt ? (sd > 0 ? 0 : qb) : (sd > 0 ? ua : ub), innen = sd > 0 ? ub : ua;
@@ -1849,7 +1886,7 @@
     // "PIT" als Schrift auf der Fahrbahn vor der Boxeneinfahrt freier Strecken (aus dem Fork gnen54, wie auf der
     // Original-Rennrollstrecke - nach einer engen Kurve verpasst man die Einfahrt sonst leicht).
     if (tiles[0] && tiles[0].frei) vfPitSchrift(rand, pts, nrm, bucht, (tiles.find((x) => x && x.seite) || {}).seite || -1, half, 4 / VF_RAND_B);
-    return { strasse, rand, teile: teile.length };
+    return { strasse, rand, karussell, teile: teile.length };
   }
   // Liegt ein Kartenpunkt q in der Boxengasse (Dreiecke aus der DXF)? Aus PR 4 von gnen54: fuer Ein- und Ausfahrt,
   // dort bleibt der weisse Randstrich offen ("Boxeneingang und -ausgang frei").
@@ -2558,11 +2595,12 @@
         dreieck(b0, [x, y0 + (y1 - y0) * 0.15, z], b1, [farbe[0] * 0.7, farbe[1] * 0.7, farbe[2] * 0.7], [x, y1, z]);   // Unterseite
       }
     };
+    const nadelQuote = (typeof VF !== 'undefined' && VF.frei && VF.frei.baumMax > 1500) ? 0.44 : 0.28;
     const baum = (x, z, hoch) => {
       const r = hoch * 0.3;
       orte.push([x, z, hoch]);
       if (nurOrte) return;
-      if (rnd() < 0.28) {
+      if (rnd() < nadelQuote) {
         // Nadelbaum: kurzer Stamm, fuenf gezackte Kegel uebereinander.
         const g = rnd() < 0.5 ? [0.10, 0.21, 0.11] : [0.13, 0.26, 0.13], j = 0.88 + rnd() * 0.24, f = [g[0] * j, g[1] * j, g[2] * j];
         y0Akt = 0; hAkt = hoch;
@@ -2744,13 +2782,14 @@
     gl.uniform1f(u.wind, 0);   // v1.7.81: Modellanlage im Zimmer - Grasbueschel und Baeume stehen still
     gl.enableVertexAttribArray(P.ap); gl.enableVertexAttribArray(P.ac); gl.enableVertexAttribArray(P.ak);
     const eb = vfFrustumEbenen(pv), auge = VF.augeJetzt;
+    const baumFern2 = (VF.pts && VF.pts.length > 5000) ? 2300 * 2300 : 0;
     for (const pu of [W.baeume, W.gras]) {
       if (!pu || !pu.n || (VF.umwPass && pu === W.gras)) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
       gl.vertexAttribPointer(P.ap, 3, gl.FLOAT, false, 28, 0);
       gl.vertexAttribPointer(P.ac, 3, gl.FLOAT, false, 28, 12);
       gl.vertexAttribPointer(P.ak, 1, gl.FLOAT, false, 28, 24);
-      vfZeichneTeile(gl, pu, eb, pu === W.gras ? 280 * 280 : 0, auge);
+      vfZeichneTeile(gl, pu, eb, pu === W.gras ? 280 * 280 : baumFern2, auge);
     }
     gl.disableVertexAttribArray(P.ap); gl.disableVertexAttribArray(P.ac); gl.disableVertexAttribArray(P.ak);
     gl.useProgram(VF.prog);
@@ -3165,10 +3204,15 @@
     // v1.8.70 (echte Strecke): Boden als Gelaende (unterteilte Rasenkacheln), Bahn und Raender angehoben, Belag als Auflage.
     const echt = !!VF.gel, boden = echt ? vfGelBodenGeometrie(pts, TB, art) : vfBodenGeometrie(pts, TB, art);
     if (echt) vfEchtBahnNach(bahn, pts, nrm, tiles);
+    const infoE = echt && VF.frei && VF.frei.echt && VF.frei.echt.info ? VF.frei.echt.info : null;
+    const echtBahnArt = infoE && infoE.belagStil === 'nordschleife' ? 'bahnNord' : 'bahn';
+    const hatKar = !!(echt && bahn.karussell && bahn.karussell.length);
     return {
       prog, art, qual: q, echt, pv: new Float32Array(16), schM: new Float32Array(16),
       // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
-      txBahn: echt ? vfEchtTextur(gl, 'bahn', q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
+      txBahn: echt ? vfEchtTextur(gl, echtBahnArt, q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
+      txKarussell: hatKar ? vfEchtTextur(gl, 'karussell', q) : null,
+      karussell: hatKar ? vfPufferF(gl, bahn.karussell) : null,
       txBoden: vfTexturHoch(gl, TB, art.art === 'rasen', q ? 8 : 2, q, art.art === 'rasen'),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.06 : vfBahnGlanz(),
       bahnQ: (q && !prog.ultra && !echt) ? vfQualBahn() : null,   // v1.8.105: Fahrbahn in Quality dunkler und glatter
@@ -3257,6 +3301,10 @@
     const mBahn = F.echt && VF_MATERIAL.echtBahn ? VF_MATERIAL.echtBahn : VF_MATERIAL.bahn;
     if (flachVorrang) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4); }
     zeichne(F.strasse, F.txBahn, F.glanzBahn || 0.16, F.bahnQ ? VF_BUMP_BAHN * VF_QUAL_BAHN.bump : (F.echt ? VF_BUMP_BAHN * 0.45 : VF_BUMP_BAHN), nmK.bahn, mBahn.abnutz, mBahn.staub, mBahn.dunkel, F.bahnQ);   // v1.7.34 / v1.8.214: Glanz und Material je Fahrbahnart
+    if (F.karussell && F.txKarussell) {
+      const mKar = VF_MATERIAL.karussell || mBahn;
+      zeichne(F.karussell, F.txKarussell, 0.045, VF_BUMP_BAHN * 0.65, nmK.karussell || null, mKar.abnutz, 0, 0, null);
+    }
     if (flachVorrang) gl.disable(gl.POLYGON_OFFSET_FILL);
     zeichne(F.rand, F.txRand, F.echt ? 0.05 : VF_RAND_GLANZ, 0, F.echt ? null : nmK.rand, F.echt ? 0.02 : VF_MATERIAL.rand.abnutz, F.echt ? 0 : VF_MATERIAL.rand.staub, F.echt ? 0 : VF_MATERIAL.rand.dunkel);   // v1.8.214: echte Linien und Betonkerbs matt statt Plastikglanz
     // v1.6.60: in AR kein Boden - dort ist der echte Fussboden zu sehen (v1.6.67: auch in der Marker-AR).
@@ -3874,7 +3922,7 @@
     meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
-    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 1120, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 } };
+    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 2650, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -9181,14 +9229,14 @@
     vfTzSetzen(gl, L);
     gl.uniform1f(L.alf, 1.0);
     const ebSzene = vfFrustumEbenen(pv);
-    const zeichne = (pu, welt) => {
+    const zeichne = (pu, welt, maxD2) => {
       for (let i = 0; i < 16; i++) L.w16[i] = welt[i];
       gl.uniformMatrix4fv(L.w, false, L.w16);
       gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
       gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
       gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
       gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
-      if (welt === VF_EINS) vfZeichneTeile(gl, pu, ebSzene, 0, null);
+      if (welt === VF_EINS) vfZeichneTeile(gl, pu, ebSzene, maxD2 || 0, maxD2 ? auge : null);
       else gl.drawArrays(gl.TRIANGLES, 0, pu.n);
     };
     if (VF.boxStriche) {
@@ -9215,7 +9263,7 @@
     if (VF.ar || VF.marker) { /* ohne Baeume */ }
     else if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
     else if (VF.baeume) {
-      zeichne(VF.baeume, VF_EINS);
+      zeichne(VF.baeume, VF_EINS, (VF.pts && VF.pts.length > 5000) ? 2300 * 2300 : 0);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
     if (VF.kbaum && !VF.ar && !VF.marker) vfKbaumMalen(gl, pv);   // v1.7.88: Low-Poly-Baeume (Szene, Deko)

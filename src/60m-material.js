@@ -26,6 +26,7 @@
     // damit das Trapezmuster in der Spiegelung ruhig durchschimmert und weisse Randstreifen hell bleiben.
     bahn: { relief: 0.02, rau0: 0.28, rauVar: 0.46, korn: 0.008, abnutz: 0.06, staub: 1.0, dunkel: 0.32 },
     echtBahn: { relief: 0.38, rau0: 0.66, rauVar: 0.20, korn: 0.018, abnutz: 0.04, staub: 0.0, dunkel: 0.0 },
+    karussell: { relief: 0.72, rau0: 0.76, rauVar: 0.16, korn: 0.024, abnutz: 0.05, staub: 0.0, dunkel: 0.0 },
     rand: { relief: 0.05, rau0: 0.33, rauVar: 0.32, korn: 0.0, abnutz: 0.06, staub: 0.35, dunkel: 0.02 },
     boden: { relief: 1.6, rau0: 0.28, rauVar: 0.55, korn: 0.02, abnutz: 0.9 },
     rasen: { relief: 1.0, rau0: 0.85, rauVar: 0.1, korn: 0.0, abnutz: 0.35 },
@@ -87,10 +88,15 @@
   // Die drei Karten einer Fahrt (gleiche Wiederholung und Filterung wie die Farbtexturen).
   function vfUltraNormalKarten(gl, art, TB) {
     const t0 = performance.now(), K = {}, echt = !!(typeof VF !== 'undefined' && VF.gel && typeof vfEchtTexturDaten === 'function');
+    const infoE = echt && VF.frei && VF.frei.echt && VF.frei.echt.info ? VF.frei.echt.info : null;
+    const bahnArt = infoE && infoE.belagStil === 'nordschleife' ? 'bahnNord' : 'bahn';
     try {
       K.bahn = echt
-        ? vfTexturHoch(gl, vfNormalKarteDaten(vfEchtTexturDaten('bahn'), VF_MATERIAL.echtBahn, true), true, 16, true, true)
+        ? vfTexturHoch(gl, vfNormalKarteDaten(vfEchtTexturDaten(bahnArt), VF_MATERIAL.echtBahn, true), true, 16, true, true)
         : vfTexturHoch(gl, vfNormalKarteDaten(vfBahnTexturDaten(), VF_MATERIAL.bahn), false, 16, true);
+      if (echt && infoE && Array.isArray(infoE.bankSonder) && infoE.bankSonder.length) {
+        K.karussell = vfTexturHoch(gl, vfNormalKarteDaten(vfEchtTexturDaten('karussell'), VF_MATERIAL.karussell, true), true, 16, true, true);
+      }
       K.rand = vfTexturHoch(gl, vfNormalKarteDaten(vfRandTexturDaten(), VF_MATERIAL.rand), true, 16, true);
       K.boden = vfTexturHoch(gl, vfNormalKarteDaten(TB, art.art === 'rasen' ? VF_MATERIAL.rasen : VF_MATERIAL.boden, art.art === 'rasen'), art.art === 'rasen', 8, true, art.art === 'rasen');
     } catch (e) { log('Virtuell: Normalenkarten: ' + e.message, 'warn'); return null; }

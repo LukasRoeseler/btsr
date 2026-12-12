@@ -43914,7 +43914,10 @@
         for (let i = 0; i < E.quer.length; i++) qMax = Math.max(qMax, Math.abs(E.quer[i]));
         const spanM = (zMax - zMin) / 1.845;
         if (!(spanM >= 250 && spanM <= 330)) f.push('Hoehenspanne unplausibel: ' + spanM.toFixed(1) + ' m');
-        if (!(qMax >= 0.22 && qMax <= 0.35)) f.push('Karussell-Ueberhoehung unplausibel: ' + qMax.toFixed(3));
+        if (!(qMax >= 0.22 && qMax <= 0.42)) f.push('Karussell-Ueberhoehung unplausibel: ' + qMax.toFixed(3));
+        if (!E.info || E.info.belagStil !== 'nordschleife' || !Array.isArray(E.info.bankSonder) || E.info.bankSonder.length < 2) {
+          f.push('Nordschleife-Belag/Karussell-Metadaten fehlen');
+        }
         const hatKies = E.belag.some((b) => b.art === 'kies' && b.tri && b.tri.length > 100);
         if (!hatKies) f.push('OSM-Kiesbetten fehlen');
         if (E.mauern.length < 100) f.push('zu wenige Barrieren: ' + E.mauern.length);
@@ -43923,7 +43926,7 @@
 
       const kerbs = (dN.markierungen || []).filter((m) => m.streifen > 0);
       if (kerbs.length < 100) f.push('zu wenige Randsteine: ' + kerbs.length);
-      if (!dN.baeumeOrte || dN.baeumeOrte.length < 900) f.push('Eifelwald-Baeume zu wenig: ' + (dN.baeumeOrte && dN.baeumeOrte.length));
+      if (!dN.baeumeOrte || dN.baeumeOrte.length < 2000) f.push('Eifelwald-Baeume zu wenig: ' + (dN.baeumeOrte && dN.baeumeOrte.length));
 
       const szRes = await fetch('img/strecken/nordschleife/szene.json');
       if (!szRes.ok) f.push('nordschleife/szene.json Status ' + szRes.status);
@@ -43939,6 +43942,7 @@
         if (!VF.gel || !VF.frei || vfFreiWahl() !== 'nordschleife' || VF_BOX_SEITE !== -1) {
           f.push('VF-Zustand falsch: wahl=' + vfFreiWahl() + ' gel=' + !!VF.gel + ' boxSeite=' + VF_BOX_SEITE);
         }
+        if (!VF.flaeche || !VF.flaeche.karussell || !VF.flaeche.txKarussell) f.push('Karussell-Betonschale fehlt in VF.flaeche');
         const z0 = vfGelH(VF.x, VF.y);
         if (!Number.isFinite(z0)) f.push('Start-Hoehe nicht endlich: ' + z0);
         const rfN = vfSpritStreckenFaktor();
