@@ -43926,7 +43926,7 @@
 
       const kerbs = (dN.markierungen || []).filter((m) => m.streifen > 0);
       if (kerbs.length < 100) f.push('zu wenige Randsteine: ' + kerbs.length);
-      if (!dN.baeumeOrte || dN.baeumeOrte.length < 2000) f.push('Eifelwald-Baeume zu wenig: ' + (dN.baeumeOrte && dN.baeumeOrte.length));
+      if (!dN.baeumeOrte || dN.baeumeOrte.length < 4000) f.push('Eifelwald-Baeume zu wenig: ' + (dN.baeumeOrte && dN.baeumeOrte.length));
 
       const szRes = await fetch('img/strecken/nordschleife/szene.json');
       if (!szRes.ok) f.push('nordschleife/szene.json Status ' + szRes.status);

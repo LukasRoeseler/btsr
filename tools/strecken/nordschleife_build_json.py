@@ -292,23 +292,33 @@ for aussen, innen in wald:
     if ok.any():
         cand.append(Q_[ok])
 
-# 2. Charakteristische Gruene-Hoelle-Baumreihen BEIDSEITIG (links UND rechts) direkt hinter den Leitplanken
-#    ueber die gesamte 20,7-km-Runde (ausser Boxengasse an T13, Gebaeuden, Kiesbetten und Wasser)
+# 2. Dichte Gruene-Hoelle-Waldwand BEIDSEITIG (links UND rechts) direkt hinter den Leitplanken
+#    Reihe 1: 11..19 m (alle 8 m), Reihe 2: 20..36 m (alle 10 m), Reihe 3: 37..62 m (alle 14 m)
 nrM = nr1.copy()
 rand_pts = []
-for s_m in range(0, len(M), 14):
+for s_m in range(0, len(M), 8):
     if pitm[s_m]:
         continue
     for sg in (-1, 1):
-        # Erste Reihe nah hinter der Leitplanke (13..24 m), zweite Reihe als Tiefenwald (26..52 m)
-        for d_lo, d_hi, prob in ((13.0, 23.0, 0.92), (25.0, 48.0, 0.65)):
-            if rng.rand() > prob:
-                continue
-            lat_m = d_lo + rng.rand() * (d_hi - d_lo)
-            jit_m = (rng.rand() - 0.5) * 9.0
-            k_j = (s_m + int(round(jit_m))) % len(M)
-            q = M[k_j] + nrM[k_j] * (sg * lat_m * SC)
-            rand_pts.append(q)
+        lat_m = 11.2 + rng.rand() * 8.0
+        k_j = (s_m + int(round((rng.rand() - 0.5) * 5.0))) % len(M)
+        rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
+for s_m in range(0, len(M), 10):
+    if pitm[s_m]:
+        continue
+    for sg in (-1, 1):
+        if rng.rand() < 0.85:
+            lat_m = 19.5 + rng.rand() * 16.5
+            k_j = (s_m + int(round((rng.rand() - 0.5) * 7.0))) % len(M)
+            rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
+for s_m in range(0, len(M), 15):
+    if pitm[s_m]:
+        continue
+    for sg in (-1, 1):
+        if rng.rand() < 0.65:
+            lat_m = 36.0 + rng.rand() * 28.0
+            k_j = (s_m + int(round((rng.rand() - 0.5) * 10.0))) % len(M)
+            rand_pts.append(M[k_j] + nrM[k_j] * (sg * lat_m * SC))
 if rand_pts:
     cand.append(np.array(rand_pts, float))
 
@@ -317,9 +327,8 @@ if cand:
     Qb = np.vstack(cand)
     db, ib = kdM.query(Qb)
     dm = db / SC
-    # Vorzeichen: links (-1) vs rechts (+1) der Fahrtrichtung
     sgn_b = np.sign(np.einsum('ij,ij->i', Qb - M[ib], nrM[ib]))
-    ok = (dm >= np.where(pitm[ib], 36.0, 12.2)) & (dm <= 105.0)
+    ok = (dm >= np.where(pitm[ib], 36.0, 10.5)) & (dm <= 95.0)
     for a, _ in haus + wasser + kies:
         pad = 6.5 * SC
         sel = np.nonzero(ok & (Qb[:, 0] > a[:, 0].min() - pad) & (Qb[:, 0] < a[:, 0].max() + pad)
@@ -331,9 +340,9 @@ if cand:
     dm = dm[ok]
     ib = ib[ok]
     sgn_b = sgn_b[ok]
-    # Stratifizierte Auswahl ueber 80 Streckensektoren x BEIDE Seiten (~16 Baeume je 260 m pro Seite -> ~2.550 Eifelwald-Baeume!)
-    N_SEK = 80
-    JE_SEITE = 16
+    # Stratifizierte Auswahl ueber 100 Streckensektoren x BEIDE Seiten (~25 Baeume je 207 m pro Seite -> ~5.000 dichte Eifelwald-Baeume!)
+    N_SEK = 100
+    JE_SEITE = 25
     gewaehlt = []
     for sek in range(N_SEK):
         s_lo = int(sek * len(M) / N_SEK)
@@ -342,11 +351,11 @@ if cand:
             idx_s = np.nonzero((ib >= s_lo) & (ib < s_hi) & (sgn_b == sg_want))[0]
             if not len(idx_s):
                 continue
-            # Streckennahe Baeume bevorzugen, gemischt mit Hintergrund-Tiefe
-            order = idx_s[np.argsort(dm[idx_s] * (0.45 + rng.uniform(0, 1.15, len(idx_s))))]
+            # Streckennahe Frontreihe stark priorisieren, gemischt mit 2./3. Waldreihe
+            order = idx_s[np.argsort(dm[idx_s] * (0.35 + rng.uniform(0, 0.95, len(idx_s))))]
             gewaehlt.extend(order[:JE_SEITE].tolist())
     Qb = Qb[gewaehlt]
-    hoch = (10.5 + rng.uniform(0, 10.5, len(Qb))) * SC
+    hoch = (11.5 + rng.uniform(0, 11.5, len(Qb))) * SC
     baeume = [[round(float(x), 1), round(float(y), 1), round(float(h_), 1)] for (x, y), h_ in zip(Qb, hoch)]
 
 out['baeume'] = baeume

@@ -105,6 +105,7 @@
     }
     const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N);
     const kw = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    const dipTiefe = d > 4.5 ? 0.95 : G.dip;
     for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
       const k = iy * nx + ix, D = vfGelDem(E.dem, x0 + ix * d, y0 + iy * d);
       if (best[k] > 1e8) { h[k] = D; g[k] = D; continue; }
@@ -119,7 +120,7 @@
       }
       const w = vfGelSmooth(kante + G.flach, kante + G.flach + G.blend, aq);
       const H = Ht * (1 - w) + D * w;
-      h[k] = H; g[k] = H - G.dip * (1 - vfGelSmooth(kante + G.dipRand, kante + G.dipRand + 8.0, aq));
+      h[k] = H; g[k] = H - dipTiefe * (1 - vfGelSmooth(kante + G.dipRand, kante + G.dipRand + 8.0, aq));
       if (aq <= kante + kw) bel[k] = VF_BELAG_BAHN;
     }
     // Auslaufzonen in das Belagraster (Zellmitte im Dreieck), die Fahrbahn bleibt Fahrbahn.
@@ -196,14 +197,15 @@
     for (let i = 0; i + 2 < a.length; i += stride) a[i + 1] += vfGelWert(A, G, a[i], a[i + 2]) + p;
     return a;
   }
-  // Seitenkante der Fahrbahn: ein dunkler Streifen von der Bahnkante 0,6 nach unten (die Bahn liegt etwas ueber dem Rasen).
+  // Seitenkante der Fahrbahn: ein dunkler Streifen von der Bahnkante nach unten (deckt auch groessere Absenkung an Steilhaengen).
   function vfGelSchuerze(rand, pts, nrm, hw) {
     const n = pts.length, c = [0.2, 0.2, 0.21], u = 4 / VF_RAND_B;
+    const tief = (VF.gel && VF.gel.d > 4.5) ? -1.35 : -0.6;
     for (const sg of [1, -1]) {
       for (let i = 0; i + 1 < n; i++) {
         const a = [pts[i].x + nrm[i].x * hw(i, sg) * sg, pts[i].y + nrm[i].y * hw(i, sg) * sg];
         const b = [pts[i + 1].x + nrm[i + 1].x * hw(i + 1, sg) * sg, pts[i + 1].y + nrm[i + 1].y * hw(i + 1, sg) * sg];
-        vfViereck(rand, [a[0], -0.004, a[1], u, -1], [b[0], -0.004, b[1], u, -1], [b[0], -0.6, b[1], u, -1], [a[0], -0.6, a[1], u, -1], c);
+        vfViereck(rand, [a[0], -0.004, a[1], u, -1], [b[0], -0.004, b[1], u, -1], [b[0], tief, b[1], u, -1], [a[0], tief, a[1], u, -1], c);
       }
     }
   }
@@ -217,13 +219,17 @@
     const R = VF_BODEN_RAND, X0 = Math.floor((minX - R) / L) * L, Z0 = Math.floor((minY - R) / L) * L;
     const NX = Math.ceil((maxX + R - X0) / L), NZ = Math.ceil((maxY + R - Z0) / L);
     const hb = (x, z) => vfGelWert(G.g, G, x, z);
-    const kFein = NX * NZ > 1500 ? 4 : 6, kGrob = NX * NZ > 1500 ? 1 : 2;
+    const gross = NX * NZ > 1500;
+    const kFein = gross ? 8 : 6, kGrob = gross ? 1 : 2;
     const kk = new Uint8Array(NX * NZ);
     for (let tj = 0; tj < NZ; tj++) for (let ti = 0; ti < NX; ti++) {
       let nah = false;
       for (let s = 0; s <= kFein && !nah; s++) for (let t = 0; t <= kFein && !nah; t++) {
         const ix = Math.round((X0 + (ti + s / kFein) * L - G.x0) / G.d), iy = Math.round((Z0 + (tj + t / kFein) * L - G.y0) / G.d);
-        if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny && G.nah[iy * G.nx + ix]) nah = true;
+        if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny) {
+          // Bei riesigen Strecken (Nordschleife) 8x8-Feinraster gezielt auf Kacheln legen, die die Fahrbahn beruehren (~75k statt 196k Tri -> schneller Start, 0 Durchstiche)
+          if (gross ? (G.b[iy * G.nx + ix] === VF_BELAG_BAHN) : G.nah[iy * G.nx + ix]) nah = true;
+        }
       }
       kk[tj * NX + ti] = nah ? kFein : kGrob;
     }
@@ -253,8 +259,12 @@
       }
       for (let t = 0; t < k; t++) for (let s = 0; s < k; s++) {
         const p0 = E[t * (k + 1) + s], p1 = E[t * (k + 1) + s + 1], p2 = E[(t + 1) * (k + 1) + s + 1], p3 = E[(t + 1) * (k + 1) + s];
-        for (const q of [p0, p1, p2, p0, p2, p3]) a.push(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
-        dreiecke += 2;
+        for (const tri of [[p0, p1, p2], [p0, p2, p3]]) {
+          // Dreiecke, deren 3 Ecken komplett unter der Fahrbahn liegen, weglassen -> garantiert niemals Rasen auf der Strecke
+          if (k === kFein && vfGelBelag(tri[0][0], tri[0][2]) === VF_BELAG_BAHN && vfGelBelag(tri[1][0], tri[1][2]) === VF_BELAG_BAHN && vfGelBelag(tri[2][0], tri[2][2]) === VF_BELAG_BAHN) continue;
+          for (const q of tri) a.push(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
+          dreiecke += 1;
+        }
       }
     }
     // Ring bis VF_BODEN_WEIT: innen auf den Ecken der groben Randkacheln (Schritt L / 2), aussen das Gelaende am Rand.
