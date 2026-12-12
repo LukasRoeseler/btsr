@@ -72,6 +72,17 @@ grad = 3.0 * smooth(1 / 450.0, 1 / 160.0, ak) * (1 - 0.5 * smooth(1 / 90.0, 1 / 
 grad = np.where(ak > 1 / 160.0, np.maximum(grad, 1.5), grad)
 # zur Kurveninnenseite geneigt: Rechtskurve -> links hoeher -> rechts tiefer -> quer < 0
 quer = ndi.gaussian_filter1d(-np.sign(kap) * np.tan(np.radians(grad)), 5.0, mode='wrap')
+# Optionale Steilkurven-Ueberhoehung (z. B. Karussell / Mini-Karussell auf der Nordschleife: [i0, i1, grad_deg])
+for b_spec in j.get('bankSonder') or []:
+    bi0, bi1, b_deg = int(b_spec[0]), int(b_spec[1]), float(b_spec[2])
+    span = (bi1 - bi0) % n
+    if span < 6: continue
+    t_tan = math.tan(math.radians(b_deg))
+    for k_ in range(span + 1):
+        idx_ = (bi0 + k_) % n
+        u_ = k_ / float(span)
+        env = smooth(0.0, 0.22, u_) * (1.0 - smooth(0.78, 1.0, u_))
+        quer[idx_] = quer[idx_] * (1.0 - env) + t_tan * env
 print('Querneigung max %.2f Grad' % np.degrees(np.arctan(np.abs(quer).max())))
 
 
@@ -196,10 +207,10 @@ for e in el:
     d0, _ = kd.query(U)
     if d0.min() > halb + 45 * SC: continue                          # nur Auslaufzonen nahe der Strecke
     if im_poly(C[::4], U).mean() > 0.03: continue                   # Flaechen, die die Strecke selbst enthalten (Gelaende), nicht
-    U = dp_vereinfachen(np.vstack([U, U[:1]]), (0.7 if NAME in ('sachsenring', 'meppen') else 0.4) * SC)[:-1]
+    U = dp_vereinfachen(np.vstack([U, U[:1]]), (0.7 if NAME in ('sachsenring', 'meppen', 'nordschleife') else 0.4) * SC)[:-1]
     if len(U) < 3: continue
-    if NAME in ('sachsenring', 'meppen'):
-        aus = poly_triangulieren(U, 30.0)
+    if NAME in ('sachsenring', 'meppen', 'nordschleife'):
+        aus = poly_triangulieren(U, 36.0 if NAME == 'nordschleife' else 30.0)
     else:
         tri = ohren(U); aus = []
         for (a, b, c) in tri: teilen(U[a], U[b], U[c], 28.0, aus)
@@ -263,7 +274,7 @@ def mauer_dazu(art, U, weit=None):
 
 
 herkunft_mauern = 'OSM barrier=*'
-if NAME in ('hockenheim', 'sachsenring', 'meppen'):
+if NAME in ('hockenheim', 'sachsenring', 'meppen', 'nordschleife'):
     for e in el:
         t = e.get('tags', {}); b = t.get('barrier')
         if e['type'] != 'way' or b not in ('wall', 'guard_rail', 'fence', 'jersey_barrier', 'retaining_wall', 'tyres'): continue
@@ -276,13 +287,27 @@ if NAME in ('hockenheim', 'sachsenring', 'meppen'):
         if b == 'fence': art = 'zaun' if nah else 'zaunNiedrig'
         mauer_dazu(art, U, (70 if art == 'zaunNiedrig' else 45) * SC)
 if NAME != 'hockenheim':
-    if NAME in ('sachsenring', 'meppen'):
+    if NAME in ('sachsenring', 'meppen', 'nordschleife'):
         herkunft_mauern = 'OSM barrier=* ergaenzt um Leitplanken hinter Kiesbett/Rasen und Reifenstapel aussen in engen Kurven'
     else:
         herkunft_mauern = 'geschaetzt (OSM hat in Zolder keine Barrieren): Leitplanken hinter Kiesbett/Rasen, Reifenstapel aussen in engen Kurven'
     # Bestehende OSM-Mauern merken, damit geschaetzte Leitplanken dort nicht doppelt stehen
     vorhanden_pts = [p for m in mauern for p in m['pts']]
     kd_vorh = cKDTree(np.array(vorhanden_pts)) if vorhanden_pts else None
+    vorh_seite = np.zeros((n, 2), bool)
+    if NAME == 'nordschleife':
+        for m in mauern:
+            if m['art'] not in ('leitplanke', 'beton'): continue
+            mp = np.array(m['pts'], float)
+            if len(mp) < 2: continue
+            mp = dicht(mp, 5.0)
+            dm_, im_ = kd.query(mp)
+            sm_ = np.sign(np.einsum('ij,ij->i', mp - C[im_], NR[im_]))
+            for i_, s_, d_ in zip(im_, sm_, dm_):
+                if d_ < 28.0 * SC:
+                    vorh_seite[i_, 0 if s_ > 0 else 1] = True
+        for k_ in (0, 1):
+            vorh_seite[:, k_] = ndi.maximum_filter1d(vorh_seite[:, k_], 5, mode='wrap')
     # Kiesbetten je Punkt und Seite: wie weit reicht Kies hinaus (Einheiten)
     kt = np.array(belag['kies'], float).reshape(-1, 2)
     kies_weit = np.zeros((n, 2))
@@ -294,7 +319,10 @@ if NAME != 'hockenheim':
         for k in (0, 1): kies_weit[:, k] = ndi.maximum_filter1d(kies_weit[:, k], 9, mode='wrap')
     for k, sg in ((0, 1), (1, -1)):
         innen = np.sign(kap) == sg      # Kurve zu dieser Seite (kap > 0 = Rechtskurve = rechts innen)
-        ab = np.where(innen, 6.0, 9.0) * SC + np.where(ak > 1 / 300.0, np.where(innen, 0.0, 5.0) * SC, 0)
+        if NAME == 'nordschleife':
+            ab = np.where(innen, 4.5, 6.5) * SC + np.where(ak > 1 / 260.0, np.where(innen, 0.0, 3.8) * SC, 0)
+        else:
+            ab = np.where(innen, 6.0, 9.0) * SC + np.where(ak > 1 / 300.0, np.where(innen, 0.0, 5.0) * SC, 0)
         ab = np.maximum(ab, np.where(kies_weit[:, k] > 0, kies_weit[:, k] - halb + 2.0 * SC, 0))
         ab = ndi.gaussian_filter1d(ndi.maximum_filter1d(ab, 15, mode='wrap'), 6, mode='wrap') + halb
         if sg == seite: ab = ab + bucht * 1.0
@@ -303,7 +331,8 @@ if NAME != 'hockenheim':
         ok = dmin > ab * 0.93
         if sg == seite: ok &= bucht < 0.5                              # an der Boxengasse stehen Boxenmauer und Gebaeude
         ok &= ~in_gasse(Pw)
-        if kd_vorh is not None: ok &= kd_vorh.query(Pw)[0] > 4.5 * SC
+        if kd_vorh is not None: ok &= kd_vorh.query(Pw)[0] > (8.0 if NAME == 'nordschleife' else 4.5) * SC
+        if NAME == 'nordschleife': ok &= ~vorh_seite[:, k]
         # in Laeufe zerlegen (Kreis beachten: am Ende anfangen, wo ok False ist)
         start = int(np.argmin(ok)) if not ok.all() else 0
         reihen = []; cur = []
@@ -314,15 +343,24 @@ if NAME != 'hockenheim':
                 if len(cur) > 4: reihen.append(cur)
                 cur = []
         for r_ in reihen:
-            r2 = r_[::2] + ([r_[-1]] if (len(r_) - 1) % 2 else [])
-            mauern.append({'art': 'leitplanke', 'pts': [[round(float(x), 2), round(float(y), 2)] for x, y in Pw[r2]]})
+            if NAME == 'nordschleife':
+                T_m = dp_vereinfachen(Pw[r_], 0.45 * SC)
+                mauern.append({'art': 'leitplanke', 'pts': [[round(float(x), 1), round(float(y), 1)] for x, y in T_m]})
+            else:
+                r2 = r_[::2] + ([r_[-1]] if (len(r_) - 1) % 2 else [])
+                mauern.append({'art': 'leitplanke', 'pts': [[round(float(x), 2), round(float(y), 2)] for x, y in Pw[r2]]})
             # Reifenstapel vor der Leitplanke aussen in engen Kurven
             eng = [i_ for i_ in r_ if ak[i_] > 1 / 110.0 and np.sign(kap[i_]) == -sg]
             if len(eng) > 6:
                 Pr = C + NR * sg * (ab[:, None] - 1.4)
                 laeufe = np.split(np.array(eng), np.where(np.abs(np.diff(eng)) > 2)[0] + 1)
                 for lf in laeufe:
-                    if len(lf) > 6: mauern.append({'art': 'reifen', 'pts': [[round(float(x), 2), round(float(y), 2)] for x, y in Pr[lf[::2]]]})
+                    if len(lf) > 6:
+                        if NAME == 'nordschleife':
+                            T_r = dp_vereinfachen(Pr[lf], 0.45 * SC)
+                            mauern.append({'art': 'reifen', 'pts': [[round(float(x), 1), round(float(y), 1)] for x, y in T_r]})
+                        else:
+                            mauern.append({'art': 'reifen', 'pts': [[round(float(x), 2), round(float(y), 2)] for x, y in Pr[lf[::2]]]})
 print('Mauern:', len(mauern), {a: sum(1 for m in mauern if m['art'] == a) for a in set(m['art'] for m in mauern)},
       'Laenge %.0f m' % (sum(np.hypot(*np.diff(np.array(m['pts']), axis=0).T).sum() for m in mauern) / SC))
 
@@ -369,7 +407,10 @@ j['gelaende'] = {'x0': R['x0'], 'y0': R['y0'], 'd': R['d'], 'nx': R['nx'], 'ny':
 j['belag'] = [{'art': a, 'tri': v} for a, v in belag.items() if v]
 j['mauern'] = mauern
 j['echt'] = {'v': '1.8.70', 'hoehe': H['quelle'] + ', robust geglaettet', 'hoeheSpanneM': round(float(z_m.max() - z_m.min()), 1),
-             'quer': 'geschaetzt aus der Kruemmung (OSM hat keine Querneigung)', 'belag': 'OSM surface=* / natural=sand,shingle',
+             'quer': 'geschaetzt aus der Kruemmung + Steilkurven Karussell/Mini-Karussell' if j.get('bankSonder') else 'geschaetzt aus der Kruemmung (OSM hat keine Querneigung)',
+             'belag': 'OSM surface=* / natural=sand,shingle',
              'mauern': herkunft_mauern, 'randsteine': herkunft_kerbs}
+if NAME == 'nordschleife':
+    j['echt']['gelD'] = 8.0
 json.dump(j, open(ST, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 print('geschrieben', ST, os.path.getsize(ST) // 1024, 'KB')

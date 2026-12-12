@@ -151,7 +151,7 @@
       if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
       if (cz < minZ) minZ = cz; if (cz > maxZ) maxZ = cz;
     }
-    const G = nTri >= 35000 ? 6 : 4, G2 = G * G;
+    const G = (Math.max(maxX - minX, maxZ - minZ) > 5000 && nTri >= 20000) ? 8 : (nTri >= 35000 ? 6 : 4), G2 = G * G;
     const sx = G / Math.max(1e-3, maxX - minX), sz = G / Math.max(1e-3, maxZ - minZ);
     // Reihenfolge entlang einer 2x2-Blockkurve, damit Nachbarkacheln im Sichtkegel im Puffer nebeneinanderliegen (weniger Drawcalls).
     const ord = [];
@@ -2460,8 +2460,26 @@
     const bucht = (typeof VF !== 'undefined' && VF.boxBucht && VF.boxBucht.b && VF.boxBucht.b.length === n) ? VF.boxBucht.b : null;
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
     const sonne = [S[0] / sl, S[1] / sl, S[2] / sl];
-    // Abstand zur Bahn (Mittellinie minus Rand, auf der Boxenseite samt Bucht).
+    // Abstand zur Bahn (Mittellinie minus Rand, auf der Boxenseite samt Bucht). Bei langen Strecken (>3000 Pkt) ueber Raumgitter.
+    const freiZ = 80, freiG = n > 3000 ? new Map() : null;
+    if (freiG) {
+      for (let i = 0; i < n; i++) {
+        const k = Math.floor(pts[i].x / freiZ) + ',' + Math.floor(pts[i].y / freiZ);
+        let l = freiG.get(k); if (!l) { l = []; freiG.set(k, l); } l.push(i);
+      }
+    }
     const frei = (x, z, r) => {
+      if (freiG) {
+        const gx = Math.floor(x / freiZ), gz = Math.floor(z / freiZ);
+        for (let a0 = -1; a0 <= 1; a0++) for (let b0 = -1; b0 <= 1; b0++) {
+          const l = freiG.get((gx + a0) + ',' + (gz + b0)); if (!l) continue;
+          for (let q = 0; q < l.length; q++) {
+            const i = l[q], dx = x - pts[i].x, dz = z - pts[i].y, m = rand + r + 1.5 + (bucht ? bucht[i] : 0);
+            if (dx * dx + dz * dz < m * m) return false;
+          }
+        }
+        return true;
+      }
       for (let i = 0; i < n; i++) {
         const dx = x - pts[i].x, dz = z - pts[i].y, m = rand + r + 1.5 + (bucht ? bucht[i] : 0);
         if (dx * dx + dz * dz < m * m) return false;
@@ -2582,13 +2600,24 @@
     // Orten aus den OSM-Waeldern (Karteneinheiten, mit Mindestabstand zur Bahn schon in der Datei), keine zufaelligen Gruppen am Rand.
     const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
     if (osmOrte) {
-      for (let i = 0; i < osmOrte.length && orte.length < M.n * 2; i++) {
+      const maxB = (VF.frei && VF.frei.baumMax > 0) ? VF.frei.baumMax : M.n * 2;
+      const zB = 45, gB = osmOrte.length > 500 ? new Map() : null;
+      for (let i = 0; i < osmOrte.length && orte.length < maxB; i++) {
         if (leicht && i % 2) continue;
         const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
         if (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3) continue;
         if (!frei(x, z, r * 0.8)) continue;
-        if (orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < (o[2] * 0.3 + r) * 0.55)) continue;
+        let nahB = false;
+        if (gB) {
+          const gx = Math.floor(x / zB), gz = Math.floor(z / zB);
+          for (let a0 = -1; a0 <= 1 && !nahB; a0++) for (let b0 = -1; b0 <= 1 && !nahB; b0++) {
+            const l = gB.get((gx + a0) + ',' + (gz + b0)); if (!l) continue;
+            for (let q = 0; q < l.length; q++) { const o = l[q]; if (Math.hypot(o[0] - x, o[1] - z) < (o[2] * 0.3 + r) * 0.55) { nahB = true; break; } }
+          }
+        } else nahB = orte.some((o) => Math.hypot(o[0] - x, o[1] - z) < (o[2] * 0.3 + r) * 0.55);
+        if (nahB) continue;
         baum(x, z, hoch);
+        if (gB) { const k = Math.floor(x / zB) + ',' + Math.floor(z / zB); let l = gB.get(k); if (!l) { l = []; gB.set(k, l); } l.push(orte[orte.length - 1]); }
       }
       return { daten: a, anzahl: orte.length, orte, gewicht };
     }
@@ -2625,7 +2654,28 @@
     const S = [0.35, 0.9, 0.25], sl = Math.hypot(S[0], S[1], S[2]);
     // v1.7.52 GEMELDET: "es waechst gras durch" (in der Boxenbucht). Die Pruefung kannte die Bucht nicht: Bueschel von den
     // Nachbarpunkten (laengs verstreut) lagen in der Bucht. Jetzt auf der Boxenseite jeder Punkt mit Rand plus Buchttiefe.
+    const gZ = 45, gMap = n > 2000 ? new Map() : null;
+    if (gMap) {
+      for (let i = 0; i < n; i++) {
+        if (!(bucht && bucht[i]) && i % 2) continue;
+        const k = Math.floor(pts[i].x / gZ) + ',' + Math.floor(pts[i].y / gZ);
+        let l = gMap.get(k); if (!l) { l = []; gMap.set(k, l); } l.push(i);
+      }
+    }
     const zuNah = (x, z) => {
+      if (gMap) {
+        const gx = Math.floor(x / gZ), gz = Math.floor(z / gZ);
+        for (let a0 = -1; a0 <= 1; a0++) for (let b0 = -1; b0 <= 1; b0++) {
+          const l = gMap.get((gx + a0) + ',' + (gz + b0)); if (!l) continue;
+          for (let q = 0; q < l.length; q++) {
+            const i = l[q], b = bucht ? bucht[i] : 0;
+            const dx = x - pts[i].x, dz = z - pts[i].y, qd = dx * dx + dz * dz;
+            if (qd < frei2) return true;
+            if (b > 0 && (dx * nrm[i].x + dz * nrm[i].y) * VF_BOX_SEITE > 0) { const r = frei + b; if (qd < r * r) return true; }
+          }
+        }
+        return false;
+      }
       for (let i = 0; i < n; i++) {
         const b = bucht ? bucht[i] : 0;
         if (!b && i % 2) continue;
@@ -2636,7 +2686,8 @@
       return false;
     };
     let bueschel = 0;
-    for (let i = 0; i < n; i++) for (const sg of [1, -1]) for (let k = 0; k < VF_GRAS.je; k++) {
+    const stepI = n > 3200 ? Math.ceil(n / 3000) : 1;
+    for (let i = 0; i < n; i += stepI) for (const sg of [1, -1]) for (let k = 0; k < VF_GRAS.je; k++) {
       const extra = (bucht && sg === VF_BOX_SEITE) ? bucht[i] : 0;
       const d = (rand + extra + VF_GRAS.ab[0] + Math.pow(rnd(), 1.6) * (VF_GRAS.ab[1] - VF_GRAS.ab[0])) * sg;
       const j = (rnd() - 0.5) * 2;   // laengs verstreut zwischen den Punkten
@@ -2727,6 +2778,8 @@
     sachsszene: { pfad: 'img/strecken/sachsenring/', basis: 'szene' },
     // v1.8.263: Szenerie von Racepark Meppen (Circuit Meppen) aus OpenStreetMap (ODbL), tools/strecken/meppen_szene.py; 131-m-Kuehlturm, Kraftwerk, Boxen, Gantry.
     meppszene: { pfad: 'img/strecken/meppen/', basis: 'szene' },
+    // v1.8.270: Szenerie der Nuerburgring Nordschleife aus OpenStreetMap (ODbL), tools/strecken/nordschleife_szene.py; Gebaeude, T13-Gantry, Bruecken, Posten.
+    nordszene: { pfad: 'img/strecken/nordschleife/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
@@ -3818,7 +3871,10 @@
     sachsenring: { name: 'Sachsenring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.263 BESTELLT: "Afterwards, do the track near Muenster (Meppen or so?)"
     // Circuit Meppen / Racepark Meppen aus OpenStreetMap (ODbL, way 206291135), EU-DEM 25 m und Luftbild-Auslaufzonen, inkl. 131-m-Kuehlturm.
-    meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 } };
+    meppen: { name: 'Racepark Meppen (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
+    // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
+    nordschleife: { name: 'Nürburgring Nordschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 1120, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845 } };
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
@@ -3866,7 +3922,7 @@
       const gitter = d.gitter && Array.isArray(d.gitter.plaetze) && d.gitter.plaetze.length ? d.gitter : null;
       vfFreiCache[k] = { name: d.name, tiles, pts, seite: d.boxSeite || -1, halb: d.halb > 0 ? d.halb : 0, gitter,
         szene: VF_FREIE[k].szene || '', himmel: VF_FREIE[k].himmel || '', fern: VF_FREIE[k].fern || 0, nebel: VF_FREIE[k].nebel || 1,
-        baeume: VF_FREIE[k].baeume || '', baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null,   // v1.8.63: Baumorte aus OSM
+        baeume: VF_FREIE[k].baeume || '', baumMax: VF_FREIE[k].baumMax || 0, baeumeOrte: Array.isArray(d.baeume) ? d.baeume : null,   // v1.8.63: Baumorte aus OSM
         massstab: VF_FREIE[k].massstab > 0 ? VF_FREIE[k].massstab : 0,   // v1.8.80: Einheiten je echtem Meter (vfMassstabFaktor)
         markierungen: Array.isArray(d.markierungen) ? d.markierungen : null, flaechen: Array.isArray(d.flaechen) ? d.flaechen : null,
         echt: vfEchtDaten(d) };   // v1.8.70: Gelaende, Querneigung, Belag, Mauern (vfEchtDaten, sonst null)
@@ -4796,7 +4852,7 @@
   // VF_SPRIT_REF_E Zeicheneinheiten Rundenlaenge (rund 645 m) unveraendert und sinkt darueber im Verhaeltnis der Laenge
   // (Tank je Runde bleibt wie auf der Referenzbahn). Zolder (7340 E): Faktor 0,16, rund 8 Runden je Tank bei 1x.
   const VF_SPRIT_STORE = 'omegasim-vf-sprit';
-  const VF_SPRIT_REF_E = 1200, VF_SPRIT_MIN = 0.04;
+  const VF_SPRIT_REF_E = 1200, VF_SPRIT_MIN = 0.025;
   const VF_SPRIT_STUFEN = [{ id: 'aus', f: 0, name: 'Aus' }, { id: 'halb', f: 0.5, name: '0,5x' }, { id: 'eins', f: 1, name: '1x' }, { id: 'zwei', f: 2, name: '2x' }];
   function vfSpritStufe() {
     if (vfMpZwang && vfMpZwang.spr) {

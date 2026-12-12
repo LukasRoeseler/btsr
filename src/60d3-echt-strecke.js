@@ -52,7 +52,7 @@
   // Das feine Raster: h = Oberflaeche (Bahn, Schulter, Gelaende), g = Rasen (unter der Bahn etwas tiefer, damit der grobe
   // Boden nirgends durch die Fahrbahn sticht), b = Belag, nah = Zelle liegt im Einflussbereich der Strecke.
   function vfGelaendeBauen(E) {
-    const G = VF_GEL, d = G.d, C = E.C, n = C.length / 2, z = E.z, qu = E.quer, bu = E.bucht, halb = E.halb, seite = E.seite;
+    const G = VF_GEL, d = (E.info && E.info.gelD > 0) ? E.info.gelD : G.d, C = E.C, n = C.length / 2, z = E.z, qu = E.quer, bu = E.bucht, halb = E.halb, seite = E.seite;
     let bMax = 0, lx = Infinity, ly = Infinity, hx = -Infinity, hy = -Infinity;
     for (let i = 0; i < n; i++) {
       bMax = Math.max(bMax, bu[i]);
@@ -192,26 +192,27 @@
     const R = VF_BODEN_RAND, X0 = Math.floor((minX - R) / L) * L, Z0 = Math.floor((minY - R) / L) * L;
     const NX = Math.ceil((maxX + R - X0) / L), NZ = Math.ceil((maxY + R - Z0) / L);
     const hb = (x, z) => vfGelWert(G.g, G, x, z);
+    const kFein = NX * NZ > 1500 ? 4 : 6, kGrob = NX * NZ > 1500 ? 1 : 2;
     const kk = new Uint8Array(NX * NZ);
     for (let tj = 0; tj < NZ; tj++) for (let ti = 0; ti < NX; ti++) {
       let nah = false;
-      for (let s = 0; s <= 6 && !nah; s++) for (let t = 0; t <= 6 && !nah; t++) {
-        const ix = Math.round((X0 + (ti + s / 6) * L - G.x0) / G.d), iy = Math.round((Z0 + (tj + t / 6) * L - G.y0) / G.d);
+      for (let s = 0; s <= kFein && !nah; s++) for (let t = 0; t <= kFein && !nah; t++) {
+        const ix = Math.round((X0 + (ti + s / kFein) * L - G.x0) / G.d), iy = Math.round((Z0 + (tj + t / kFein) * L - G.y0) / G.d);
         if (ix >= 0 && iy >= 0 && ix < G.nx && iy < G.ny && G.nah[iy * G.nx + ix]) nah = true;
       }
-      kk[tj * NX + ti] = nah ? 6 : 2;
+      kk[tj * NX + ti] = nah ? kFein : kGrob;
     }
-    const kOf = (ti, tj) => (ti < 0 || tj < 0 || ti >= NX || tj >= NZ) ? 2 : kk[tj * NX + ti];
+    const kOf = (ti, tj) => (ti < 0 || tj < 0 || ti >= NX || tj >= NZ) ? kGrob : kk[tj * NX + ti];
     let dreiecke = 0;
     // Hoehe einer Ecke (s, t von 0..k) der Kachel ti, tj; Randecken an groberen Nachbarn auf deren Kante.
     const hEcke = (ti, tj, s, t, k) => {
       const x = X0 + (ti + s / k) * L, z = Z0 + (tj + t / k) * L;
-      const kante = (f, festX) => {   // f: Anteil 0..1 entlang der Kante, Stuetzstellen der groben Kachel je L / 2
-        const c = Math.min(1, Math.floor(f * 2)), fr = f * 2 - c;
-        const p = (m) => festX ? hb(x, Z0 + (tj + m / 2) * L) : hb(X0 + (ti + m / 2) * L, z);
+      const kante = (f, festX) => {   // f: Anteil 0..1 entlang der Kante, Stuetzstellen der groben Kachel je L / kGrob
+        const c = Math.min(kGrob - 1, Math.floor(f * kGrob)), fr = f * kGrob - c;
+        const p = (m) => festX ? hb(x, Z0 + (tj + m / kGrob) * L) : hb(X0 + (ti + m / kGrob) * L, z);
         return p(c) + (p(c + 1) - p(c)) * fr;
       };
-      if (k > 2) {
+      if (k > kGrob) {
         if ((s === 0 && kOf(ti - 1, tj) < k) || (s === k && kOf(ti + 1, tj) < k)) return kante(t / k, true);
         if ((t === 0 && kOf(ti, tj - 1) < k) || (t === k && kOf(ti, tj + 1) < k)) return kante(s / k, false);
       }
@@ -236,7 +237,7 @@
     const xa = X0, xb = X0 + NX * L, za = Z0, zb = Z0 + NZ * L;
     const pkt = (x, z) => [x, hb(x, z), z, uv[0], uv[1], cf[0], cf[1], cf[2]];
     const ring = (P0, P1, aus) => {   // innere Kante P0 -> P1, aus = Richtung nach aussen
-      const l = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), m = Math.max(1, Math.round(l / (L / 2)));
+      const l = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), m = Math.max(1, Math.round(l / (L / kGrob)));
       for (let j = 0; j < m; j++) {
         const A0 = [P0[0] + (P1[0] - P0[0]) * j / m, P0[1] + (P1[1] - P0[1]) * j / m], A1 = [P0[0] + (P1[0] - P0[0]) * (j + 1) / m, P0[1] + (P1[1] - P0[1]) * (j + 1) / m];
         const q = [pkt(A0[0], A0[1]), pkt(A1[0], A1[1]), pkt(A1[0] + aus[0] * F, A1[1] + aus[1] * F), pkt(A0[0] + aus[0] * F, A0[1] + aus[1] * F)];
@@ -406,7 +407,8 @@
         const ti = naechst((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
         if ((C[2 * ti] - (p0[0] + p1[0]) / 2) * nx + (C[2 * ti + 1] - (p0[1] + p1[1]) / 2) * ny < 0) { nx = -nx; ny = -ny; }
         const bx = -nx, by = -ny;   // nach hinten (weg von der Bahn)
-        const m = Math.max(1, Math.ceil(l / (leicht ? 12 : 6)));   // Performance: laengere Stuecke (Stosskaesten gleich)
+        const segMax = n > 5000 ? (leicht ? 16 : 10) : (leicht ? 12 : 6);
+        const m = Math.max(1, Math.ceil(l / segMax));   // Performance: laengere Stuecke (Stosskaesten gleich)
         for (let s = 0; s < m; s++) {
           const ta = s / m, tb = (s + 1) / m;
           const A = [p0[0] + dx * ta, p0[1] + dy * ta], B = [p0[0] + dx * tb, p0[1] + dy * tb];
@@ -458,7 +460,7 @@
           }
           // Pfosten (Leitplanke, Zaeune) im Takt laengs des Linienzugs; Performance: jeder zweite (Leitplanke jeder dritte).
           if (K.takt) {
-            const takt = K.takt * (leicht ? (art === 'leitplanke' ? 3 : 2) : 1);
+            const takt = K.takt * (leicht ? (art === 'leitplanke' ? 3 : 2) : 1) * (n > 5000 ? 2 : 1);
             while (naechsterPfosten <= lauf + segL + 1e-6) {
               const u = Math.max(0, Math.min(1, (naechsterPfosten - lauf) / segL));
               if (art === 'leitplanke') pfosten(u, 0.36, -0.3, K.y + K.hoch + 0.05, 0.2, K.pfosten);

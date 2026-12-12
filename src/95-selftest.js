@@ -14993,11 +14993,11 @@
       try { localStorage.setItem(VF_STRECKE_STORE, ''); localStorage.setItem(VF_RICHTUNG_STORE, 'normal'); } catch (e) { /* egal */ }
       konsoleFahrenZeichnen();
       const l = vfStreckenListe();
-      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263)
-      if (kQuadPunkte('bahn').anzahl !== 8) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 7 freie Strecken
+      if (l.join(',') !== ',indeq,indeqBruecke,toerner3,hockenheim,zolder,sachsenring,meppen,nordschleife') f.push('Liste ' + l.join(','));   // + Toernerschleife V3, Hockenheimring, Zolder (v1.8.45), Sachsenring (v1.8.261), Racepark Meppen (v1.8.263), Nordschleife (v1.8.270)
+      if (kQuadPunkte('bahn').anzahl !== 9) f.push('Punkte ' + kQuadPunkte('bahn').anzahl);   // gebaute Bahn + 8 freie Strecken
       if ($('fa-strecke-titel').textContent !== t('Gebaute Bahn')) f.push('Titel ' + $('fa-strecke-titel').textContent);
       if ($('fa-scan').hidden !== true || $('fa-richtung').hidden) f.push('Knoepfe: Scan ' + !$('fa-scan').hidden + ', Richtung ' + !$('fa-richtung').hidden);
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 8; i++) {
         konsoleQuadWechsel('bahn', 1);
         const k = vfFreiWahl();
         await vfFreiLaden(k);
@@ -43867,6 +43867,85 @@
         if (!(rfM > 0.12 && rfM < 0.40)) f.push('Streckenfaktor unplausibel: ' + rfM.toFixed(3));
         mass.push('Fahrt gestartet (z0=' + (z0 / 1.845).toFixed(1) + ' m, rf=' + rfM.toFixed(3) + ')');
         virtuellBeenden();
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (VF.aktiv) virtuellBeenden();
+      if (cfgVor && physEngine && physEngine.config) { Object.assign(physEngine.config, cfgVor); physEngine.config.gears = gearsVor; }
+      if (streckeVor === null) localStorage.removeItem(VF_STRECKE_STORE);
+      else localStorage.setItem(VF_STRECKE_STORE, streckeVor);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.8.270: Nuerburgring Nordschleife (WIP) aus OpenStreetMap (Relation 38566) & Copernicus EU-DEM 25 m ----
+  stAdd('Virtuell v1.8.270: Nuerburgring Nordschleife (WIP) aus OSM und EU-DEM (20,7 km, 283 m Hoehe, Karussell-Steilkurven, Szenerie, Fahrt)', async () => {
+    const f = [];
+    const mass = [];
+    const streckeVor = localStorage.getItem(VF_STRECKE_STORE);
+    const cfgVor = physEngine && physEngine.config ? Object.assign({}, physEngine.config) : null;
+    const gearsVor = physEngine && physEngine.config ? physEngine.config.gears : null;
+    try {
+      if (!VF_FREIE.nordschleife || VF_FREIE.nordschleife.szene !== 'nordszene' || VF_FREIE.nordschleife.baeume !== 'osm'
+          || VF_FREIE.nordschleife.himmel !== 'baeume' || VF_FREIE.nordschleife.massstab !== 1.845) {
+        f.push('VF_FREIE.nordschleife fehlerhaft: ' + JSON.stringify(VF_FREIE.nordschleife));
+      }
+      if (!VF_KMODELLE.nordszene || VF_KMODELLE.nordszene.basis !== 'szene') f.push('VF_KMODELLE.nordszene fehlt');
+      if (vfStreckenListe().indexOf('nordschleife') < 0) f.push('nordschleife fehlt in vfStreckenListe');
+
+      const dN = await vfFreiLaden('nordschleife');
+      const pts = dN && dN.pts;
+      if (!pts || pts.length < 7000) f.push('zu wenige Mittellinienpunkte: ' + (pts && pts.length));
+      let lenE = 0, area2 = 0;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        lenE += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        area2 += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y;
+      }
+      const lenM = lenE / 1.845;
+      if (!(lenM >= 20300 && lenM <= 21100)) f.push('Streckenlaenge unplausibel: ' + lenM.toFixed(0) + ' m');
+      if (!(area2 > 0)) f.push('Nordschleife nicht im Uhrzeigersinn (area2=' + area2.toFixed(0) + ')');
+      if (dN.seite !== -1) f.push('T13-Boxengasse nicht rechts (boxSeite=' + dN.seite + ')');
+
+      const E = dN.echt;
+      if (!E || !E.z || !E.quer || !E.belag || !E.mauern) f.push('echt-Daten fehlen');
+      else {
+        let zMin = Infinity, zMax = -Infinity, qMax = 0;
+        for (let i = 0; i < E.z.length; i++) { zMin = Math.min(zMin, E.z[i]); zMax = Math.max(zMax, E.z[i]); }
+        for (let i = 0; i < E.quer.length; i++) qMax = Math.max(qMax, Math.abs(E.quer[i]));
+        const spanM = (zMax - zMin) / 1.845;
+        if (!(spanM >= 250 && spanM <= 330)) f.push('Hoehenspanne unplausibel: ' + spanM.toFixed(1) + ' m');
+        if (!(qMax >= 0.22 && qMax <= 0.35)) f.push('Karussell-Ueberhoehung unplausibel: ' + qMax.toFixed(3));
+        const hatKies = E.belag.some((b) => b.art === 'kies' && b.tri && b.tri.length > 100);
+        if (!hatKies) f.push('OSM-Kiesbetten fehlen');
+        if (E.mauern.length < 100) f.push('zu wenige Barrieren: ' + E.mauern.length);
+        mass.push('Laenge ' + lenM.toFixed(0) + ' m (CW), Hoehe ' + spanM.toFixed(1) + ' m, Bank ' + (Math.atan(qMax) * 180 / Math.PI).toFixed(1) + ' deg, Mauern ' + E.mauern.length);
+      }
+
+      const kerbs = (dN.markierungen || []).filter((m) => m.streifen > 0);
+      if (kerbs.length < 100) f.push('zu wenige Randsteine: ' + kerbs.length);
+      if (!dN.baeumeOrte || dN.baeumeOrte.length < 900) f.push('Eifelwald-Baeume zu wenig: ' + (dN.baeumeOrte && dN.baeumeOrte.length));
+
+      const szRes = await fetch('img/strecken/nordschleife/szene.json');
+      if (!szRes.ok) f.push('nordschleife/szene.json Status ' + szRes.status);
+      else {
+        const sz = await szRes.json();
+        if (!sz || !(sz.ecken > 1000) || !(sz.indizes > 3000)) f.push('szene.json unvollstaendig');
+        else mass.push('Szenerie ' + sz.dreiecke.q + ' Tri, Kerbs ' + kerbs.length + ', Baeume ' + dN.baeumeOrte.length);
+      }
+
+      localStorage.setItem(VF_STRECKE_STORE, 'nordschleife');
+      if (!virtuellStarten()) f.push('virtuellStarten auf Nordschleife fehlgeschlagen');
+      else {
+        if (!VF.gel || !VF.frei || vfFreiWahl() !== 'nordschleife' || VF_BOX_SEITE !== -1) {
+          f.push('VF-Zustand falsch: wahl=' + vfFreiWahl() + ' gel=' + !!VF.gel + ' boxSeite=' + VF_BOX_SEITE);
+        }
+        const z0 = vfGelH(VF.x, VF.y);
+        if (!Number.isFinite(z0)) f.push('Start-Hoehe nicht endlich: ' + z0);
+        const rfN = vfSpritStreckenFaktor();
+        if (!(rfN >= 0.024 && rfN <= 0.05)) f.push('Streckenfaktor unplausibel: ' + rfN.toFixed(4));
+        mass.push('Fahrt gestartet (z0=' + (z0 / 1.845).toFixed(1) + ' m, gelMs=' + (VF.gel && VF.gel.ms) + ', rf=' + rfN.toFixed(4) + ')');
+        virtuellBeenden();
+        if (VF.tempoFaktor !== 1) f.push('tempoFaktor nach Ende nicht 1: ' + VF.tempoFaktor);
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally {

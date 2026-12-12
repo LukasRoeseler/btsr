@@ -14,7 +14,7 @@ from echt_lib import *
 NAME, ST, OSM, AUS = sys.argv[1:5]
 DATENSATZ = sys.argv[5] if len(sys.argv) > 5 else 'eudem25m'
 RASTER_M = float(sys.argv[6]) if len(sys.argv) > 6 else 32.0
-RAND_M = 330.0; LINIE_M = 15.0
+RAND_M = 330.0; LINIE_M = 24.0 if NAME == 'nordschleife' else 15.0
 j, C = strecke_laden(ST)
 if np.hypot(*(C[-1] - C[0])) < 0.5: C = C[:-1]
 hin, zur = lokal(NAME)
