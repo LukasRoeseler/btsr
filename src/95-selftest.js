@@ -44441,7 +44441,8 @@
       } else {
         imHudBadgeUpdate(true);
         imStandZeichnen();
-        if ($('vf-mp-badge') && !$('vf-mp-badge').hidden) f.push('#vf-mp-badge schwebt noch im virtuellen Fahren');
+        // v1.9.5: #vf-mp-badge gibt es nicht mehr; keine schwebende Server-Pille im Dokument.
+        if (document.querySelector('.vf-mp-badge')) f.push('.vf-mp-badge schwebt noch im virtuellen Fahren');
         if ($('im-stand') && !$('im-stand').hidden) f.push('#im-stand schwebt noch im virtuellen Fahren');
         if (!VF.hud || !VF.hud.classList.contains('vf-mit-mp')) f.push('VF.hud ohne vf-mit-mp');
         const srv = VF.hud && VF.hud.querySelector('.vf-mp-status');

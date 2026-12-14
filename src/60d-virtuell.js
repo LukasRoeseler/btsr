@@ -11907,7 +11907,7 @@
       + vfKnopfLeisteHtml()
       + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
       + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
-      + '<div class="vf-z-info"><span class="vf-z-name">' + t('Zuschauer') + '</span><span class="vf-z-meta">' + t('Warte auf aktive Fahrer …') + '</span></div>'
+      + '<div class="vf-z-info vf-kachel"><span class="vf-z-name">' + t('Zuschauer') + '</span><span class="vf-z-meta">' + t('Warte auf aktive Fahrer …') + '</span></div>'
       + '<button type="button" data-vf="z-next" title="' + t('Nächstes Auto') + '" aria-label="' + t('Nächstes Auto') + '">&rarr;</button>'
       + '<button type="button" data-vf="kam" title="' + t('Kamera wechseln') + '">' + t('Kamera') + '</button>'
       + '<button type="button" class="vf-z-raum" data-vf="z-raum">' + t('Zurück zum Raum') + '</button></div>'

@@ -3549,8 +3549,9 @@
     if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
     return { code: 'relay', text: t('über Server'), rtt: null };
   }
-  // v1.8.175/v1.8.179: Kompakte Live-Verbindungsanzeige fuer das virtuelle HUD (#vf-mp-badge) UND das
+  // v1.8.175/v1.8.179: Kompakte Live-Verbindungsanzeige fuer das virtuelle HUD (.vf-mp-srv) UND das
   // echte Fahr-Cockpit (#race-mp-badge), max. 1 Hz, kein Layout, null Einfluss auf BLE.
+  // v1.9.5: #race-mp-badge steht in der Kopfzeile von #im-stand im Zeitenfeld, #vf-mp-badge gibt es nicht mehr.
   function imHudBadgeDaten() {
     if (im.an && im.raum) {
       if (imCf.aktiv) {
@@ -3605,17 +3606,15 @@
     VF.hud.classList.toggle('vf-mit-mp', an);
   }
   function imHudBadgeUpdate(sofort) {
-    const vfEl = $('vf-mp-badge');
     const rEl = $('race-mp-badge');
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     const hud = virt && typeof VF !== 'undefined' ? VF.hud : null;
-    if (!vfEl && !rEl && !hud) return;
+    if (!rEl && !hud) return;
     const now = performance.now();
     if (!sofort && imP2p.hudBadgeAt && (now - imP2p.hudBadgeAt) < 1000) return;
     imP2p.hudBadgeAt = now;
     const d = imHudBadgeDaten();
     // v1.8.266: Im virtuellen Fahren sitzt der Server-Status direkt im Info-Kasten (.vf-hud) statt als eigene Pille.
-    if (vfEl && !vfEl.hidden) vfEl.hidden = true;
     if (hud) {
       const srvRow = hud.querySelector('.vf-mp-srv');
       const stEl = hud.querySelector('.vf-mp-status');
@@ -4077,7 +4076,8 @@
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandKnoten(el) {
     if (imEchtHud.tabEl && el.contains(imEchtHud.tabEl)) return;
-    el.innerHTML = '';
+    // v1.9.5: Die Kopfzeile (.gt3-mp-kopf mit Titel und #race-mp-badge) steht im Markup und bleibt erhalten.
+    Array.from(el.children).forEach((k) => { if (!k.classList.contains('gt3-mp-kopf')) k.remove(); });
     const tab = document.createElement('div');
     const zw = document.createElement('div');
     zw.className = 'im-stand-zw';
@@ -4175,14 +4175,19 @@
       && !!(($('tab-race') || {}).classList && $('tab-race').classList.contains('active'));
     const zeigen = imAktivRennen || wlanEchtAktiv;
     el.hidden = !zeigen;
+    // v1.9.5: Im Zeitenfeld weicht die eigene Rundenliste, solange der Stand sichtbar ist.
+    if (el.parentElement) el.parentElement.classList.toggle('gt3-mit-mp', zeigen);
     if (!zeigen) { imEchtHudTaktPruefen(); return; }
     imStandKnoten(el);
+    const titelEl = el.querySelector('.im-stand-titel');
+    const titel = imAktivRennen ? t('Raumcode') + ' ' + im.code : t('WLAN-Mehrspieler');
+    if (titelEl && titelEl.textContent !== titel) titelEl.textContent = titel;
     let tabHtml = '';
     if (imAktivRennen) {
       const plan = im.raum.plan || {};
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
       const zeigAuto = imAutosUnterscheiden(z);
-      tabHtml = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
+      tabHtml = '<table>'
         + z.map((r) => {
           const g = !r.ich && im.geister ? im.geister[r.pid] : null;
           const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
@@ -4196,7 +4201,7 @@
         + '</table>';
     } else if (wlanEchtAktiv) {
       const fremde = eoQuellenSync(false);
-      tabHtml = '<div class="im-stand-kopf">' + imEsc(t('WLAN-Mehrspieler')) + '</div><table>'
+      tabHtml = '<table>'
         + fremde.map((e) => '<tr><td></td><td>' + IM_SYMBOL.r + '</td><td class="im-n">' + imEsc(e.name)
           + (e.abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : '') + '</td><td>' + (e.rundenN || 0) + '</td><td></td>'
           + '<td>' + imZeit(e.letzteMs) + '</td><td>' + imZeit(e.besteMs) + '</td><td></td></tr>').join('')
@@ -4915,18 +4920,23 @@
   (function imEinrichten() {
     const stil = document.createElement('style');
     stil.textContent = `
-    #im-stand { position: fixed; z-index: 450; top: max(52px, env(safe-area-inset-top)); right: 8px; max-width: min(430px, 70vw);
-      background: rgba(11, 12, 16, .72); color: #fff; font: 11px/1.35 system-ui, sans-serif; padding: 4px 6px; border-radius: 6px;
-      pointer-events: none; }
+    /* v1.9.5: #im-stand ist keine schwebende Tafel mehr, sondern ein Teil des Zeitenfelds im Cockpit
+       (.gt3-right > .gt3-box, unter .gt3-times): Haarlinie und Beschriftung wie die Rundenliste. */
+    #im-stand[hidden] { display: none !important; }
+    #im-stand { margin-top: clamp(3px, .6vw, 6px); padding-top: clamp(3px, .6vw, 6px); border-top: 1px solid var(--gt3-line);
+      font-size: clamp(11px, 1.45vw, 15px); line-height: 1.3; min-width: 0; overflow: hidden; }
+    #im-stand .gt3-mp-kopf { display: flex; align-items: baseline; gap: .6em; margin-bottom: 2px; }
+    #im-stand .im-stand-titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gt3-box.gt3-mit-mp > .gt3-laps { display: none; }
     #im-stand table { border-collapse: collapse; width: 100%; }
-    #im-stand td { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    #im-stand td.im-n { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
-    #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: 9px; }
-    #im-stand .im-stand-auto { color: #94a3b8; font-size: 9.5px; font-weight: 400; margin-left: 3px; }
-    #im-stand .im-stand-kopf { font-size: 10px; opacity: .75; letter-spacing: .08em; }
+    #im-stand td { padding: 0 .3em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #im-stand td:first-child { padding-left: 0; color: var(--gt3-lbl); }
+    #im-stand td.im-n { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+    #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: .8em; }
+    #im-stand .im-stand-auto { color: var(--gt3-lbl); font-size: .85em; font-weight: 400; margin-left: 3px; }
     #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
     #im-stand .im-gelb { color: #ffd400; }
-    #im-stand .im-stand-zw { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.12); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    #im-stand .im-stand-zw { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--gt3-line); font-size: .9em; font-variant-numeric: tabular-nums; }
     #im-stand .im-zw-z { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #im-stand .im-zw-ok { color: #6ef09a; }
     #im-stand .im-zw-rand { color: #ffc864; }
@@ -4969,20 +4979,16 @@
     #sub-mp-inet .im-conn-host { background: rgba(0, 163, 224, .18); color: #6ad3ff; }
     #sub-mp-inet .im-conn-connecting { background: rgba(255, 176, 46, .18); color: #ffc864; }
     #sub-mp-inet .im-conn-relay { background: rgba(255, 255, 255, .08); color: var(--muted); }
-    .vf-mp-badge { position: fixed; z-index: 445; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-      padding: 3px 9px; border-radius: 10px; font: 600 11px/1.3 system-ui, sans-serif; letter-spacing: .02em;
-      background: rgba(11, 12, 16, .74); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); pointer-events: none;
-      font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .race-mp-badge { display: inline-flex; align-items: center; padding: 2px 8px; margin-left: 4px; border-radius: 10px;
-      font: 600 10.5px/1.3 system-ui, sans-serif; letter-spacing: .02em; background: rgba(11, 12, 16, .76);
-      color: #e2e8f0; border: 1px solid rgba(255,255,255,.16); pointer-events: none;
-      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* v1.9.5: Server und Latenz als farbiger Wert rechts in der Kopfzeile von #im-stand, keine Pille mehr.
+       #vf-mp-badge (seit v1.8.266 ohnehin nie sichtbar) gibt es nicht mehr. */
+    .race-mp-badge { margin-left: auto; flex: 0 0 auto; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap;
+      text-transform: none; letter-spacing: .04em; }
     .race-mp-badge[hidden] { display: none; }
-    .vf-mp-badge.vf-mp-direct, .vf-mp-badge.vf-mp-wlan, .race-mp-badge.vf-mp-direct, .race-mp-badge.vf-mp-wlan { color: #6ef09a; border-color: rgba(46, 224, 106, .35); }
-    .vf-mp-badge.vf-mp-turn, .race-mp-badge.vf-mp-turn { color: #7dd3fc; border-color: rgba(56, 189, 248, .38); }
-    .vf-mp-badge.vf-mp-connecting, .race-mp-badge.vf-mp-connecting { color: #ffc864; border-color: rgba(255, 176, 46, .35); }
-    .vf-mp-badge.vf-mp-relay, .race-mp-badge.vf-mp-relay { color: #cbd5e1; border-color: rgba(203, 213, 225, .28); }
-    .vf-mp-badge.vf-mp-host, .race-mp-badge.vf-mp-host { color: #6ad3ff; border-color: rgba(0, 163, 224, .35); }
+    .race-mp-badge.vf-mp-direct, .race-mp-badge.vf-mp-wlan { color: #6ef09a; }
+    .race-mp-badge.vf-mp-turn { color: #7dd3fc; }
+    .race-mp-badge.vf-mp-connecting { color: #ffc864; }
+    .race-mp-badge.vf-mp-relay { color: #cbd5e1; }
+    .race-mp-badge.vf-mp-host { color: #6ad3ff; }
     #on-turn-box { margin-top: 8px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
     #on-turn-box > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 0; user-select: none; }
     #on-turn-box[open] > summary { color: var(--text); margin-bottom: 4px; }
@@ -5000,14 +5006,7 @@
     @keyframes im-dreh { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { animation-duration: 2.4s; } }`;
     document.head.appendChild(stil);
-    const stand = document.createElement('div');
-    stand.id = 'im-stand'; stand.hidden = true;
-    stand.setAttribute('data-i18n-skip', '');
-    document.body.appendChild(stand);
-    const badge = document.createElement('div');
-    badge.id = 'vf-mp-badge'; badge.className = 'vf-mp-badge'; badge.hidden = true;
-    badge.setAttribute('data-i18n-skip', '');
-    document.body.appendChild(badge);
+    // v1.9.5: #im-stand steht im Markup des Cockpits (Zeitenfeld), #vf-mp-badge entfaellt (kein Overlay mehr).
     const kn = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
     kn('im-neu', () => imErstellen());
     kn('im-bei', () => imBeitreten());

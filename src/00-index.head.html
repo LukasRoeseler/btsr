@@ -4216,22 +4216,27 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
-  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum). */
-  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-    display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
-    background: rgba(11, 16, 26, .86); border: 1px solid rgba(110, 193, 255, .36);
-    box-shadow: 0 8px 26px rgba(0, 0, 0, .48); color: #eef3fb; font: 600 13px/1.2 var(--font-sans, system-ui, sans-serif);
-    pointer-events: auto; z-index: 8; max-width: calc(100vw - 24px); backdrop-filter: blur(6px); }
+  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum).
+     v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern
+     in das bestehende UI integriert werden." Keine abgerundete Pille mehr ueber dem Bild: die Leiste steht im Platz
+     des Tacho-Blocks (.vf-acc, im Zuschauen ausgeblendet) und sieht aus wie er - Kachel mit blauer Oberkante
+     (.vf-kachel) fuer den Namen, die Knoepfe wie die Knopfleiste oben rechts (.vf-knoepfe button). */
+  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: stretch; gap: 3px; pointer-events: auto; z-index: 8;
+    max-width: calc(100vw - 16px); font-family: var(--k-font); }
   .vf-zuschauer-bar[hidden] { display: none !important; }
-  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: rgba(255, 255, 255, .10); color: #eef3fb;
-    border: 1px solid rgba(255, 255, 255, .20); border-radius: 999px; padding: 6px 12px; font: 700 12.5px/1.1 inherit;
-    min-height: 32px; white-space: nowrap; }
-  .vf-zuschauer-bar button:hover { background: rgba(255, 255, 255, .20); border-color: rgba(255, 255, 255, .42); }
-  .vf-zuschauer-bar button.vf-z-raum { background: rgba(226, 62, 74, .22); border-color: rgba(226, 62, 74, .58); color: #fff; }
-  .vf-zuschauer-bar button.vf-z-raum:hover { background: rgba(226, 62, 74, .38); }
-  .vf-z-info { display: flex; flex-direction: column; align-items: center; min-width: 150px; max-width: 260px; padding: 0 6px; overflow: hidden; }
-  .vf-z-name { font-size: 13.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .vf-z-meta { font-size: 11px; color: #9ec5eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: var(--vf-bg); color: #f3f4f6; border: 0;
+    border-top: 2px solid var(--vf-linie); border-radius: 0; font-family: var(--k-font); font-size: calc(var(--vf-s) * .72);
+    font-weight: 700; text-transform: uppercase; letter-spacing: .12em; padding: .55em 1em; min-height: max(2.6em, 36px);
+    min-width: max(2.6em, 36px); white-space: nowrap; }
+  .vf-zuschauer-bar button:hover, .vf-zuschauer-bar button:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); outline: 0; }
+  .vf-zuschauer-bar button.vf-z-raum { border-top-color: var(--bad, #e23e4a); }
+  .vf-zuschauer-bar button.vf-z-raum:hover, .vf-zuschauer-bar button.vf-z-raum:focus-visible { background: var(--bad, #e23e4a); color: #fff; }
+  .vf-z-info { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .2em;
+    min-width: 9em; max-width: 16em; padding: .3em .8em; overflow: hidden; }
+  .vf-z-name { font-size: .95em; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-z-meta { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
@@ -6550,8 +6555,8 @@
                stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/>
           </svg></button>
         <span class="schirm-punkte" id="race-screen-dots" aria-hidden="true"></span>
-        <!-- v1.8.179: Kompakte Live-Verbindungsanzeige fuer echtes Fahren im Mehrspieler (max. 1 Hz). -->
-        <span class="race-mp-badge" id="race-mp-badge" hidden data-i18n-skip></span>
+        <!-- v1.9.5: #race-mp-badge (Server und Latenz) sitzt nicht mehr hier oben als eigene Pille,
+             sondern in der Kopfzeile des Mehrspieler-Stands im Zeitenfeld (.gt3-right, #im-stand). -->
       </div>
       <div class="race-corner">
         <!-- v1.2.30 BESTELLT: "Pause-Button oben subtil und klein links neben den Beenden-Button und als
@@ -6664,6 +6669,16 @@
               <div class="gt3-val" id="race-lap-last">&ndash;</div></div>
             <div><div class="gt3-lbl">Beste Zeit</div>
               <div class="gt3-val gt3-ok" id="race-lap-best">&ndash;</div></div>
+          </div>
+          <!-- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue
+               UI-Elemente, sondern in das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand,
+               frueher eine schwebende Tafel oben rechts) steht jetzt im Zeitenfeld unter den drei Zeiten, mit
+               derselben Beschriftung (.gt3-lbl) und Haarlinie wie die Rundenliste; Server und Latenz
+               (#race-mp-badge) stehen rechts in seiner Kopfzeile. Solange er sichtbar ist, weicht die eigene
+               Rundenliste (gt3-mit-mp): die eigenen Zeiten stehen in der eigenen Zeile des Stands. -->
+          <div id="im-stand" class="gt3-mp" hidden data-i18n-skip>
+            <div class="gt3-lbl gt3-mp-kopf"><span class="im-stand-titel"></span>
+              <span class="race-mp-badge" id="race-mp-badge" hidden></span></div>
           </div>
           <ul class="gt3-laps" id="race-lap-list"></ul></div>
         <button type="button" class="gt3-act" id="race-act-start">Rennen starten</button>
