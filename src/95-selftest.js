@@ -3117,6 +3117,84 @@
                        + ', ' + punkte + ' Punkte fuer ' + blaetter.length + ' Schirme' };
   });
 
+  // ---- v1.9.5 BESTELLT: "Den 2. Screen des echten Cockpits (Pit-Planung) bitte ausblenden und in erweiterten Optionen die
+  // Moeglichkeit zum Einblenden geben." Vorgabe aus (auch ohne Altwert), Schalter in der erweiterten Ansicht, Blaettern und
+  // automatische Spruenge landen nie auf dem verborgenen Schirm, eingeblendet ist er wieder erreichbar.
+  stAdd('Cockpit v1.9.5: Boxenschirm standardmaessig ausgeblendet, Schalter in den erweiterten Optionen, Spruenge respektieren ihn', () => {
+    const f = [], mass = [];
+    const el = $('setting-cockpit-boxschirm');
+    if (!el) return { ok: false, mass: 'Schalter #setting-cockpit-boxschirm fehlt' };
+    let gespeichert = null;
+    try { gespeichert = localStorage.getItem(COCKPIT_BOXSCHIRM_STORE); } catch (e) { gespeichert = null; }
+    const merk = cockpitScreenIst().id;
+    const merkFs = cockpitScreenMerk;
+    const blaetterbar = () => COCKPIT_SCREENS.filter((s) => cockpitScreenGilt(s)).map((s) => s.id);
+    const umlauf = () => {
+      cockpitScreenZu('main', true);
+      const ids = [];
+      for (let i = 0; i < COCKPIT_SCREENS.length + 1; i++) { cockpitScreenStep(+1); ids.push(cockpitScreenIst().id); }
+      cockpitScreenZu('main', true);
+      for (let i = 0; i < COCKPIT_SCREENS.length + 1; i++) { cockpitScreenStep(-1); ids.push(cockpitScreenIst().id); }
+      return ids;
+    };
+    try {
+      // 1. Vorgabe: kein gespeicherter Wert (bestehender Nutzer) -> aus.
+      try { localStorage.removeItem(COCKPIT_BOXSCHIRM_STORE); } catch (e) { /* privat */ }
+      el.checked = true;
+      cockpitBoxSchirmLaden();
+      if (el.checked || cockpitBoxSchirmAn()) f.push('Vorgabe nicht aus');
+      if (blaetterbar().indexOf('pit') >= 0) f.push('Boxenschirm trotz Vorgabe blaetterbar');
+      const ids = umlauf();
+      if (ids.indexOf('pit') >= 0) f.push('Blaettern landet auf dem verborgenen Boxenschirm: ' + ids.join('>'));
+      cockpitPunkteMalen();
+      const punkte = document.querySelectorAll('#race-screen-dots i').length;
+      if (punkte !== blaetterbar().length) f.push('Punkte ' + punkte + ' statt ' + blaetterbar().length);
+      // 2. Schalter in der erweiterten Ansicht (Allgemein, nicht wichtig -> opt-erw, WIP, Erklaerung im <small>).
+      const row = el.closest('.opt-row');
+      if (typeof optStufeMarkieren === 'function') optStufeMarkieren($('sub-opt-general'));
+      if (!row || !row.closest('#sub-opt-general') || !row.classList.contains('opt-erw') || !row.querySelector('.opt-label .wip-tag')
+          || !row.querySelector('.opt-label small') || !el.hasAttribute('data-preset-skip')) {
+        f.push('Optionszeile nicht in den erweiterten Optionen (Allgemein, WIP, small, data-preset-skip)');
+      }
+      // 3. Automatische Spruenge respektieren den verborgenen Schirm.
+      cockpitScreenZu('main', true);
+      cockpitScreenZu('pit');
+      if (cockpitScreenIst().id === 'pit') f.push('cockpitScreenZu landet auf verborgenem Boxenschirm');
+      cockpitScreenMerk = 'pit';
+      cockpitScreenWiederherstellen();
+      if (cockpitScreenIst().id === 'pit') f.push('Wiederherstellen nach Vollbild landet auf verborgenem Boxenschirm');
+      if (pitScreenPad('down')) f.push('Boxenschirm-Steuerkreuz greift, obwohl verborgen');
+      mass.push('Vorgabe aus, ' + blaetterbar().join('/') + ' blaetterbar, Spruenge respektiert');
+      // 4. Einblenden ueber den Schalter: gespeichert, blaetterbar, direkt nach dem Cockpit erreichbar.
+      el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      let wert = null;
+      try { wert = localStorage.getItem(COCKPIT_BOXSCHIRM_STORE); } catch (e) { wert = '1'; }
+      if (wert !== '1' || !cockpitBoxSchirmAn()) f.push('Einblenden nicht gespeichert: ' + wert);
+      cockpitScreenZu('main', true);
+      cockpitScreenStep(+1);
+      if (cockpitScreenIst().id !== 'pit') f.push('eingeblendet: nach Cockpit kommt ' + cockpitScreenIst().id + ' statt pit');
+      cockpitScreenZu('main', true);
+      cockpitScreenZu('pit');
+      if (cockpitScreenIst().id !== 'pit') f.push('eingeblendet: cockpitScreenZu(pit) geht nicht');
+      // 5. Ausblenden, waehrend man auf ihm steht -> zurueck zum Cockpit.
+      el.checked = false;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (cockpitScreenIst().id !== 'main') f.push('nach dem Ausblenden noch auf ' + cockpitScreenIst().id);
+      mass.push('Schalter blendet ein/aus (gespeichert), Ausblenden auf dem Schirm fuehrt zum Cockpit');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      try {
+        if (gespeichert === null) localStorage.removeItem(COCKPIT_BOXSCHIRM_STORE);
+        else localStorage.setItem(COCKPIT_BOXSCHIRM_STORE, gespeichert);
+      } catch (e) { /* privat */ }
+      cockpitBoxSchirmLaden();
+      cockpitScreenMerk = merkFs;
+      cockpitScreenZu(merk, true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   // ---- Der Boxenschirm deckt die Instrumente und nicht die Lichter ----
   //
   // Er liegt ueber den Kacheln, aber Schaltlichter, Flaggenband, Boxenband und die
