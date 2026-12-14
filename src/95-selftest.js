@@ -44136,6 +44136,62 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
+  // ---- v1.8.278 BESTELLT: "Taegliche Strecken sollten laenger sein im Multiplayer-Raum. Im Singleplayer-Raum ist die
+  // Laenge ok. Multiplayer-Laenge: mindestens so lang wie die Fallback-Strecke, mit Pitstop." ----
+  // Jede MP-Tagesstrecke (Spiegel IM_TAGES_STRECKEN = DAILY_TRACKS des Workers) ist lesbar, schliesst streng, ist
+  // kreuzungsfrei, hat genau eine Boxengasse und ist mindestens so lang wie die Fallback-Strecke Balkonia (Mittellinie,
+  // dazu Rundenschaetzung nach der Gold-Formel der Challenges).
+  // Die Solo-Strecken (Challenges: Wochenstrecken A-D + Dauer) und die Fallback-Strecke selbst bleiben unveraendert.
+  stAdd('Online v1.8.278: Taegliche MP-Strecken >= Fallback-Strecke mit Boxengasse, Solo-Strecken unveraendert', () => {
+    const f = [], mass = [];
+    try {
+      const laenge = (pts) => { let s = 0; for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return s; };
+      const meter = (e) => (e / TRACK_UNITS_PER_CM / 100).toFixed(2).replace('.', ',');
+      // Fallback: die feste Ersatzstrecke Balkonia (VF_ERSATZ_CODE), nicht die wechselnde Strecke der neuesten Zeiten.
+      if (VF_ERSATZ_CODE !== 'SBRLGR3LGHLGLJR4G3R2@270') f.push('VF_ERSATZ_CODE veraendert: ' + VF_ERSATZ_CODE);
+      const fb = codeToTrack(VF_ERSATZ_CODE);
+      const fbLen = fb ? laenge(trackCenterline(fb.tiles)) : 0;
+      if (!(fbLen > 1000 && fbLen < 1030)) f.push('Fallback-Laenge unerwartet: ' + fbLen.toFixed(1));
+      const fbGold = chSterneSchwellen({ code: VF_ERSATZ_CODE }, false).gold;
+      if (!(fbGold > 10000)) f.push('Fallback-Rundenschaetzung unerwartet: ' + fbGold);
+      if (!Array.isArray(IM_TAGES_STRECKEN) || IM_TAGES_STRECKEN.length < 7) f.push('weniger als 7 Tagesstrecken');
+      const namen = new Set(), codes = new Set();
+      let minLen = Infinity, maxLen = 0;
+      const zeilen = [];
+      for (const s of IM_TAGES_STRECKEN) {
+        if (namen.has(s.n) || codes.has(s.c)) f.push('doppelt: ' + s.n);
+        namen.add(s.n); codes.add(s.c);
+        const p = codeToTrack(s.c);
+        if (!p || !p.tiles || p.tiles.length < 3) { f.push(s.n + ': Code unlesbar'); continue; }
+        if (trackToCode(p.tiles, 0) !== s.c) f.push(s.n + ': Code nicht kanonisch');
+        const pts = trackCenterline(p.tiles);
+        const sch = trackSchluss(pts);
+        if (!(sch.closed && sch.lueckeCm <= TRACK_SCHLUSS_STRENG_CM)) f.push(s.n + ': schliesst nicht (' + (sch.lueckeCm || 0).toFixed(2) + ' cm)');
+        if (!trackKreuzungsfrei(pts.slice(0, pts.length - 1))) f.push(s.n + ': nicht kreuzungsfrei');
+        const box = p.tiles.filter((t) => t.type === TILE_TYPE.PIT).length;
+        if (box !== 1) f.push(s.n + ': ' + box + ' Boxengassen statt 1');
+        const len = laenge(pts);
+        if (len < fbLen - 0.01) f.push(s.n + ': kuerzer als Fallback (' + meter(len) + ' < ' + meter(fbLen) + ' m)');
+        minLen = Math.min(minLen, len); maxLen = Math.max(maxLen, len);
+        // Auch die geschaetzte Rundenzeit (Gold-Formel der Challenges) ist nicht kuerzer als auf Balkonia.
+        let gold = 0;
+        try { gold = chSterneSchwellen({ code: s.c }, false).gold; } catch (e) { gold = 0; }
+        if (!(gold >= fbGold - 1)) f.push(s.n + ': Rundenschaetzung kuerzer als Fallback (' + gold + ' < ' + fbGold + ' ms)');
+        zeilen.push(s.n + ' ' + meter(len) + ' m' + (gold ? ' ~' + (gold / 1000).toFixed(1).replace('.', ',') + ' s' : ''));
+      }
+      // Solo-Strecken unveraendert: Anzahl und Summe der Mittellinien aller Challenge-Strecken (v1.8.278 gemessen).
+      const solo = [];
+      Object.keys(CH_KATALOG).forEach((k) => CH_KATALOG[k].forEach((d) => solo.push(d)));
+      CH_DAUER.forEach((d) => solo.push(d));
+      let soloSum = 0;
+      solo.forEach((d) => { const p = codeToTrack(d.code); if (p) soloSum += laenge(trackCenterline(p.tiles)); });
+      if (solo.length !== 83 || Math.abs(soloSum - 45296.849) > 0.5) f.push('Solo-Strecken veraendert: ' + solo.length + ' / ' + soloSum.toFixed(3));
+      mass.push('Fallback ' + meter(fbLen) + ' m; ' + IM_TAGES_STRECKEN.length + ' MP-Tagesstrecken ' + meter(minLen) + '-' + meter(maxLen)
+        + ' m, je 1 Box, geschlossen, kreuzungsfrei; Solo ' + solo.length + ' Strecken unveraendert; ' + zeilen.join(', '));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   // ---- v1.8.266: Virtuelle MP-Anzeige im Info-Kasten (.vf-hud) + Taegliches Training (DAY24) ----
   stAdd('Online v1.8.266: Server-Status & Mitspieler im virtuellen HUD (.vf-hud) + Taegliches Training (DAY24) & Rundenzeiten', () => {
     const f = [];

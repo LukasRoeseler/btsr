@@ -627,7 +627,7 @@ await test('11. Cross-network bridge: optional requested room code on POST /room
   assert.deepEqual(JSON.parse(guestWs.received[0]), { t: 'umzug_as', code: 'AB234' });
 });
 
-await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, built tracks with pit lane, forced handling+fuel+tyres, daily rotation', async () => {
+await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, built tracks with pit lane, forced handling+fuel+tyres, daily rotation, v1.8.278 long pool = client mirror', async () => {
   const h = createMockHarness();
   const list0 = await (await h.call('/rooms')).json();
   assert.equal(list0.ok, true);
@@ -735,6 +735,28 @@ await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, bu
   const dayB = workerMod.dailyInfo(Date.UTC(2026, 11, 12, 12, 0, 0), 'DAY24');
   assert.notEqual(dayA.key, dayB.key);
   assert.notEqual(dayA.track.n, dayB.track.n, 'consecutive days must rotate tracks');
+
+  // v1.8.278: longer daily tracks (>= fallback Balkonia, with pit lane B), pool >= 7, client mirror identical
+  const pool = workerMod.dailyTracks();
+  assert.ok(pool.length >= 7, 'daily pool must hold at least 7 tracks, has ' + pool.length);
+  assert.equal(new Set(pool.map((t) => t.c)).size, pool.length, 'daily track codes must be unique');
+  assert.equal(new Set(pool.map((t) => t.n)).size, pool.length, 'daily track names must be unique');
+  for (const t of pool) {
+    assert.match(t.c, /^S[GRLHJBWQ0-9]+$/, 'daily track code must use built pieces only: ' + t.c);
+    assert.equal(t.c.split('B').length - 1, 1, 'daily track must have exactly one pit lane B: ' + t.c);
+    assert.ok(t.n && t.n.length > 3, 'daily track needs a name');
+  }
+  const seenIdx = new Set();
+  for (let d = 0; d < pool.length; d++) {
+    const info = workerMod.dailyInfo(Date.UTC(2027, 0, 1 + d, 12, 0, 0), 'DAYGT');
+    seenIdx.add(info.track.c);
+    assert.equal(JSON.parse(info.plan.x).st.c, info.track.c, 'plan carries the daily track code');
+  }
+  assert.equal(seenIdx.size, pool.length, 'rotation must visit every daily track once per cycle');
+  const clientSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'src', '97c-internet.js'), 'utf8');
+  const mirrorBlock = clientSrc.slice(clientSrc.indexOf('const IM_TAGES_STRECKEN = ['), clientSrc.indexOf('];', clientSrc.indexOf('const IM_TAGES_STRECKEN = [')));
+  const mirror = [...mirrorBlock.matchAll(/\{ c: '([^']+)', n: '([^']+)' \}/g)].map((m) => ({ c: m[1], n: m[2] }));
+  assert.deepEqual(mirror, pool, 'client mirror IM_TAGES_STRECKEN (src/97c-internet.js) must equal Worker DAILY_TRACKS');
 
   // Force stale dayKey on RoomDO and trigger alarm -> rotates and broadcasts start to ws2
   ws2.received.length = 0;

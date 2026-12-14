@@ -38,22 +38,32 @@ const DAILY_ROOMS = [
   { code: 'DAY24', name: 'Tägliches Training (Pacejka)', fg: 'schnell' },
   { code: 'DAYGT', name: 'Tägliches Training (GT3)', fg: 'gt3' }
 ];
+// v1.8.278 BESTELLT: "Taegliche Strecken sollten laenger sein im Multiplayer-Raum. Im Singleplayer-Raum ist die
+// Laenge ok. Multiplayer-Laenge: mindestens so lang wie die Fallback-Strecke, mit Pitstop."
+// Jede Strecke ist mindestens so lang wie die Fallback-Strecke Balkonia (SBRLGR3LGHLGLJR4G3R2, Mittellinie 10,89 m),
+// hat genau eine Boxengasse B, schliesst streng (<= 3 cm) und ist kreuzungsfrei (wie der Zufallsknopf des Editors).
+// Auch die geschaetzte Rundenzeit (Gold-Formel der Challenges) ist nicht kuerzer als auf Balkonia.
+// Gleiche Liste als Spiegel im Client: IM_TAGES_STRECKEN in src/97c-internet.js (test_worker.mjs prueft Gleichheit,
+// Selbsttest 'Online v1.8.278' prueft Laenge/Schluss/Box mit den Funktionen der App).
 const DAILY_TRACKS = [
   { c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' },
-  { c: 'SRHLGJR4LR2GRB', n: 'Circuit Du Sol' },
-  { c: 'SR2L2HBR2JR4G', n: 'Marinella Bay' },
-  { c: 'SR2QRWBR2QRWG', n: 'Nürbelberg' },
-  { c: 'SR2LR2LHBJR4G', n: 'Singaporta' },
-  { c: 'SR3GL2R4BGR', n: 'Suzuna' },
-  { c: 'SLR4JR4BLHG', n: 'Vegasina' },
-  { c: 'SRGRBR2LR2LR2G', n: 'Interlagoa' },
-  { c: 'SR4LJRHLRGR2B', n: 'Miamira' },
-  { c: 'SRGRBR3L2R3G', n: 'Aragonita' },
-  { c: 'SR2LR3GLGR3B', n: 'Losaya' },
-  { c: 'SR3LHJR4B', n: 'Monte Carlito' },
-  { c: 'SR3LGR2LR2GRB', n: 'Fujimoro' },
-  { c: 'SRLR3BRLR3G', n: 'Sebringa' }
+  { c: 'SRLGRGRLBHGLGLR3GRGJG4R2GR', n: 'Wellental' },
+  { c: 'SLG2LHGRG2JR3GR2GL2GR2BHLG', n: 'Windrad' },
+  { c: 'SG3R2GRGL2GLGR3G2BGR2LGRLRGRG', n: 'Hufeisenring' },
+  { c: 'SRG2R2JGLRHLGRG2RBRGRJH', n: 'Kehrenwald' },
+  { c: 'SG2RJGLG4R3GLGLJR2GLG2L2B', n: 'Langer Haken' },
+  { c: 'SRGLR2LGHGL2BRGR2G2RJRGR2', n: 'Kurvenwerk' },
+  { c: 'SGR2G2RJGLGRHLBRGRG3R2GJGHG', n: 'Ostbucht' },
+  { c: 'SG2RGRBLGLHG2RG2JRHLGRGLR2', n: 'Uferweg' },
+  { c: 'SRGRG2RGRJG2LHGRGLRG2HLGLBR', n: 'Zickzackhof' },
+  { c: 'SRLRHLGJGRG3HGLGBR2GLRGR', n: 'Gabelberg' },
+  { c: 'SGRLR2GLGHG2L2GR3GRGJBR3', n: 'Kiesbucht' },
+  { c: 'SGR2LGLGHG2RG2JGRGBHG2LRLGR2', n: 'Pfeilspitze' }
 ];
+// Kopie der Liste fuer test_worker.mjs (Funktion statt exportierter Konstante, wie dailyInfo).
+export function dailyTracks() {
+  return DAILY_TRACKS.map((t) => ({ c: t.c, n: t.n }));
+}
 
 function dailyRoomDef(code) {
   for (let i = 0; i < DAILY_ROOMS.length; i++) {

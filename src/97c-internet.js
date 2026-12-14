@@ -44,6 +44,26 @@
   const IM_CF_STANDBY_MS = 2000;               // v1.8.236: schneller Wechsel auf Apps Script, wenn ein Mitspieler hinter Firewall beitritt
   const IM_ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const IM_CODE_LAENGE = 5;
+  // v1.8.278 BESTELLT: "Taegliche Strecken sollten laenger sein im Multiplayer-Raum. Im Singleplayer-Raum ist die
+  // Laenge ok. Multiplayer-Laenge: mindestens so lang wie die Fallback-Strecke, mit Pitstop."
+  // SPIEGEL der Tagesstrecken des Servers (DAILY_TRACKS in tools/cf-multiplayer/src/index.js). Der Server waehlt die
+  // Strecke und schickt den Code im Plan; der Client braucht die Liste nur fuer den Selbsttest (Laenge >= Balkonia,
+  // Boxengasse B, Schluss, kreuzungsfrei). test_worker.mjs prueft, dass beide Listen gleich sind.
+  const IM_TAGES_STRECKEN = [
+    { c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' },
+    { c: 'SRLGRGRLBHGLGLR3GRGJG4R2GR', n: 'Wellental' },
+    { c: 'SLG2LHGRG2JR3GR2GL2GR2BHLG', n: 'Windrad' },
+    { c: 'SG3R2GRGL2GLGR3G2BGR2LGRLRGRG', n: 'Hufeisenring' },
+    { c: 'SRG2R2JGLRHLGRG2RBRGRJH', n: 'Kehrenwald' },
+    { c: 'SG2RJGLG4R3GLGLJR2GLG2L2B', n: 'Langer Haken' },
+    { c: 'SRGLR2LGHGL2BRGR2G2RJRGR2', n: 'Kurvenwerk' },
+    { c: 'SGR2G2RJGLGRHLBRGRG3R2GJGHG', n: 'Ostbucht' },
+    { c: 'SG2RGRBLGLHG2RG2JRHLGRGLR2', n: 'Uferweg' },
+    { c: 'SRGRG2RGRJG2LHGRGLRG2HLGLBR', n: 'Zickzackhof' },
+    { c: 'SRLRHLGJGRG3HGLGBR2GLRGR', n: 'Gabelberg' },
+    { c: 'SGRLR2GLGHG2L2GR3GRGJBR3', n: 'Kiesbucht' },
+    { c: 'SGR2LGLGHG2RG2JGRGBHG2LRLGR2', n: 'Pfeilspitze' }
+  ];
   const IM_POLL_LOBBY_MS = 3000, IM_POLL_LOBBY_HOST_MS = 1500, IM_POLL_RENNEN_MS = 620, IM_POLL_VERSTECKT_MS = 5000, IM_POLL_FEHLER_MAX_MS = 10000;
   const IM_AKTIV_S = 20;             // so lange ohne Lebenszeichen: blass, zaehlt nicht fuer Ziel und Gelb
   // v1.8.155/v1.8.245: Probe alle 160 ms (4 Proben decken 640 ms > 620 ms Renntakt lueckenlos ab), plus frische Probe in imStandJetzt.
