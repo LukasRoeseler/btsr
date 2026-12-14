@@ -4216,22 +4216,27 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
-  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum). */
-  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-    display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
-    background: rgba(11, 16, 26, .86); border: 1px solid rgba(110, 193, 255, .36);
-    box-shadow: 0 8px 26px rgba(0, 0, 0, .48); color: #eef3fb; font: 600 13px/1.2 var(--font-sans, system-ui, sans-serif);
-    pointer-events: auto; z-index: 8; max-width: calc(100vw - 24px); backdrop-filter: blur(6px); }
+  /* v1.8.276 BESTELLT: Zuschauer-Leiste im Multiplayer-Raum (Autos durchschalten + Zurueck zum Raum).
+     v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern
+     in das bestehende UI integriert werden." Keine abgerundete Pille mehr ueber dem Bild: die Leiste steht im Platz
+     des Tacho-Blocks (.vf-acc, im Zuschauen ausgeblendet) und sieht aus wie er - Kachel mit blauer Oberkante
+     (.vf-kachel) fuer den Namen, die Knoepfe wie die Knopfleiste oben rechts (.vf-knoepfe button). */
+  .vf-zuschauer-bar { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: stretch; gap: 3px; pointer-events: auto; z-index: 8;
+    max-width: calc(100vw - 16px); font-family: var(--k-font); }
   .vf-zuschauer-bar[hidden] { display: none !important; }
-  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: rgba(255, 255, 255, .10); color: #eef3fb;
-    border: 1px solid rgba(255, 255, 255, .20); border-radius: 999px; padding: 6px 12px; font: 700 12.5px/1.1 inherit;
-    min-height: 32px; white-space: nowrap; }
-  .vf-zuschauer-bar button:hover { background: rgba(255, 255, 255, .20); border-color: rgba(255, 255, 255, .42); }
-  .vf-zuschauer-bar button.vf-z-raum { background: rgba(226, 62, 74, .22); border-color: rgba(226, 62, 74, .58); color: #fff; }
-  .vf-zuschauer-bar button.vf-z-raum:hover { background: rgba(226, 62, 74, .38); }
-  .vf-z-info { display: flex; flex-direction: column; align-items: center; min-width: 150px; max-width: 260px; padding: 0 6px; overflow: hidden; }
-  .vf-z-name { font-size: 13.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .vf-z-meta { font-size: 11px; color: #9ec5eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-zuschauer-bar button { pointer-events: auto; cursor: pointer; background: var(--vf-bg); color: #f3f4f6; border: 0;
+    border-top: 2px solid var(--vf-linie); border-radius: 0; font-family: var(--k-font); font-size: calc(var(--vf-s) * .72);
+    font-weight: 700; text-transform: uppercase; letter-spacing: .12em; padding: .55em 1em; min-height: max(2.6em, 36px);
+    min-width: max(2.6em, 36px); white-space: nowrap; }
+  .vf-zuschauer-bar button:hover, .vf-zuschauer-bar button:focus-visible { background: var(--vf-linie); color: var(--k-blau-text, #04070c); outline: 0; }
+  .vf-zuschauer-bar button.vf-z-raum { border-top-color: var(--bad, #e23e4a); }
+  .vf-zuschauer-bar button.vf-z-raum:hover, .vf-zuschauer-bar button.vf-z-raum:focus-visible { background: var(--bad, #e23e4a); color: #fff; }
+  .vf-z-info { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .2em;
+    min-width: 9em; max-width: 16em; padding: .3em .8em; overflow: hidden; }
+  .vf-z-name { font-size: .95em; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vf-z-meta { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
@@ -6550,8 +6555,8 @@
                stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/>
           </svg></button>
         <span class="schirm-punkte" id="race-screen-dots" aria-hidden="true"></span>
-        <!-- v1.8.179: Kompakte Live-Verbindungsanzeige fuer echtes Fahren im Mehrspieler (max. 1 Hz). -->
-        <span class="race-mp-badge" id="race-mp-badge" hidden data-i18n-skip></span>
+        <!-- v1.9.5: #race-mp-badge (Server und Latenz) sitzt nicht mehr hier oben als eigene Pille,
+             sondern in der Kopfzeile des Mehrspieler-Stands im Zeitenfeld (.gt3-right, #im-stand). -->
       </div>
       <div class="race-corner">
         <!-- v1.2.30 BESTELLT: "Pause-Button oben subtil und klein links neben den Beenden-Button und als
@@ -6664,6 +6669,16 @@
               <div class="gt3-val" id="race-lap-last">&ndash;</div></div>
             <div><div class="gt3-lbl">Beste Zeit</div>
               <div class="gt3-val gt3-ok" id="race-lap-best">&ndash;</div></div>
+          </div>
+          <!-- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue
+               UI-Elemente, sondern in das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand,
+               frueher eine schwebende Tafel oben rechts) steht jetzt im Zeitenfeld unter den drei Zeiten, mit
+               derselben Beschriftung (.gt3-lbl) und Haarlinie wie die Rundenliste; Server und Latenz
+               (#race-mp-badge) stehen rechts in seiner Kopfzeile. Solange er sichtbar ist, weicht die eigene
+               Rundenliste (gt3-mit-mp): die eigenen Zeiten stehen in der eigenen Zeile des Stands. -->
+          <div id="im-stand" class="gt3-mp" hidden data-i18n-skip>
+            <div class="gt3-lbl gt3-mp-kopf"><span class="im-stand-titel"></span>
+              <span class="race-mp-badge" id="race-mp-badge" hidden></span></div>
           </div>
           <ul class="gt3-laps" id="race-lap-list"></ul></div>
         <button type="button" class="gt3-act" id="race-act-start">Rennen starten</button>
@@ -7744,6 +7759,9 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardm&#228;&#223;ig ausgeblendet und wird beim Bl&#228;ttern &#252;bersprungen. Wer ihn braucht, blendet ihn unter Optionen &gt; Allgemein (Ansicht Erweitert) mit &#8222;Boxenschirm im Cockpit&#8220; wieder ein. Boxenstopps funktionieren unver&#228;ndert.</li>
+        <li>Mehrspieler: Keine schwebenden Anzeigen mehr &#252;ber dem Cockpit. Der Mehrspieler-Stand und die Serverlatenz stehen jetzt im Zeitenfeld des echten Cockpits (unter Aktuelle/Letzte/Beste Zeit), die Zuschauer-Leiste im virtuellen Fahren hat den Stil der &#252;brigen Anzeigen.</li>
+        <li>Internet-Mehrspieler: Der Lokale Zwilling (Garagenrolle Online-Gegner) f&#228;hrt jetzt auch los, wenn der Partner virtuell auf derselben gebauten Bahn f&#228;hrt. Bisher klappte es nur in eine Richtung: der virtuelle Gast sah das echte Auto des Hosts fahren, der Zwilling beim echten Host blieb aber stehen. Wartet ein Zwilling, steht der Grund in der Garagenkarte und in der Mehrspieler-Zeile im Cockpit (andere Strecke, noch keine oder veraltete Positionsdaten).</li>
         <li>Internet Multiplayer: Die t&#228;glichen Trainingsr&#228;ume (Pacejka und GT3) fahren jetzt auf l&#228;ngeren Strecken. Jede der 13 Tagesstrecken ist mindestens so lang wie die Ersatzstrecke Balkonia (10,9 bis 13,5 m statt bisher oft unter 8 m) und hat eine Boxengasse f&#252;r den Pitstop. Die Challenge-Strecken f&#252;r Einzelfahrer bleiben unver&#228;ndert.</li>
         <li>Virtuelles Fahren: Neues Fahrzeug Maserati MC12 GT1 (WIP, Modell &#8222;2005 Maserati MC12 GT1 Redbull&#8220; von Dave Love SketchFab, CC BY 4.0) mit kompaktem Performance-Modell, 6,0-l-V12-Motorklang, FIA-GT1-Fahrdaten und vier eigenen markenfreien Rennlackierungen (Wei&#223; / Blau als Vorgabe mit silbernen Felgen, Schwarz / Silber, Dunkelblau / Gelb sowie Rot / Wei&#223; mit goldenen Felgen) samt Studio-Vorschaubildern.</li>
         <li>Mehrspieler (Verlassen-Fix, direkter Server-Browser &amp; Zuschauer-Modus): Nach dem Verlassen eines Mehrspieler-Raums oder einer virtuellen Mehrspieler-Fahrt wird das laufende Rennen jetzt sauber beendet, sodass im FAHREN-Men&#252; kein h&#228;ngendes &#8222;Zur&#252;ck ins Rennen&#8220; mehr stehen bleibt und sofort eine andere Strecke gestartet werden kann. Ein Klick auf &#8222;Mehrspieler&#8220; f&#252;hrt jetzt direkt zum Server-Browser (bzw. in den offenen Raum); ist man in einem Raum, erscheint in der Fahrzeuge-Kachel der Knopf &#8222;Raum verlassen&#8220; samt Raumstatus. Die Auswahl der drei Mehrspieler-Typen (Internet, Android-App, PC mit Python) liegt jetzt unter Optionen &gt; Mehrspieler. Au&#223;erdem gibt es im Mehrspieler-Raum den neuen Knopf &#8222;Zuschauen&#8220;, mit dem man andere Fahrer live auf der 3D-Strecke verfolgen, per Pfeilen / Tastatur / Gamepad durch alle aktiven Autos schalten, die Kamera wechseln und jederzeit zur&#252;ck zum Raum gehen kann.</li>
@@ -12144,6 +12162,11 @@
           <option value="klassiker">Klassiker: Walnuss und Chrom</option>
           <option value="mokamit">Mokamit: Digital Dash (WIP)</option>
         </select></div>
+      <!-- v1.9.5 BESTELLT: "Den 2. Screen des echten Cockpits (Pit-Planung) bitte ausblenden und in erweiterten Optionen die
+           Moeglichkeit zum Einblenden geben." Nicht in OPT_WICHTIG: nur in der Ansicht Erweitert. -->
+      <div class="opt-row"><div class="opt-label">Boxenschirm im Cockpit <span class="wip-tag">WIP</span>
+          <small>Der zweite Cockpit-Schirm zum Planen des Boxenstopps (Reifen, Tanken, Reparatur). Aus (Vorgabe): Er wird beim Bl&auml;ttern &uuml;bersprungen. Boxenstopps funktionieren in beiden F&auml;llen wie eingestellt.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-cockpit-boxschirm" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Regenradar<small>Das Regenradar im Cockpit. Aus: die Kachel
           bleibt leer und das Radar wird gar nicht gezeichnet &ndash; das spart Rechenzeit auf schwachen Handys.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-wx-radar" checked><span></span></label></div>
@@ -19506,6 +19529,17 @@
     "Virtuelles Fahren (Nürburgring Nordschleife): Große visuelle Überarbeitung anhand aktueller Satellitenbilder und Streckenfotos bei stabilen 60 FPS in Ultra. Satelliten- und OSM-geprüfte Eifelwald- und Wiesenverteilung (dichte Grüne-Hölle-Waldwand u. a. in Fuchsröhre und Karussell, echte offene Felder und Wiesen an Döttinger Höhe, Flugplatz, T13 und Breidscheid) mit abgerundeten, tief belaubten Buchen-/Eichenkronen und schlanken Eifel-Fichten. Neue Wahrzeichen ohne Sponsorenlogos: Burg Nürburg auf dem Gipfel, überdachte Tribüne 13 mit Sitzreihen und Stützen, T13-Boxen-/Rennleitungsgebäude mit Startampel-Brücke, nahtlose Betonbrüstung und verglaste Brücke in Breidscheid, Eifel-Häuser mit Satteldächern, Antoniusbuche- und Touristenfahrten-Gantries sowie 123 Kurven- und Bremsschilder. Außerdem: verwitterter Nordschleifen-Asphalt mit zwei Gummispuren ohne künstliche Mittellinie, gealterte Karussell-Betonplatten mit sauberer Innenkante, verzinkte Doppel-Armco-Leitplanken, verwitterte ziegelrote/weiße Rattersteine ohne grellen Kunstrasen und lückenloser Geländeboden ohne Himmelslöcher.": "Virtual driving (Nürburgring Nordschleife): Major visual overhaul based on satellite imagery and track photos while maintaining locked 60 FPS in Ultra. Satellite- and OSM-verified Eifel forest vs. meadow distribution (dense Green Hell forest walls in Fuchsröhre, Karussell, etc., authentic open fields and meadows at Döttinger Höhe, Flugplatz, T13, and Breidscheid) with rounded low-branching beech/oak crowns and slender Eifel spruces. New sponsor-free landmarks: Burg Nürburg castle on the hilltop, covered Tribüne 13 grandstand with tiered seating and pillars, T13 pit/race-control complex with start light gantry, seamless concrete parapet wall and glazed bridge at Breidscheid, gabled Eifel village houses, Antoniusbuche and Tourist-Fahren gantries, and 123 chevron/braking boards. Also: weathered Nordschleife tarmac with twin rubber tracks and no artificial centerline, aged Karussell concrete slabs with clean inner rim, galvanized double-tier Armco guardrails, weathered brick-red/off-white kerbs without bright astroturf, and gap-free terrain without sky holes.",
     "Virtuelles Fahren (Kamera, Streckenrand-Physik & ACC-HUD): Die Verfolgerkameras (Verfolger, Nah, Näher) und die Haubenkamera neigen sich jetzt bergauf und bergab weich mit der Fahrbahnsteigung mit, sodass Senken (z. B. Fuchsröhre, Sachsenring-Omega) und Kuppen frei einsehbar bleiben. Außerdem wurde die unnatürliche Stufenkante am Streckenrand (besonders auf der Nordschleife) durch eine stetige bilineare 4-Rad-Kontaktfläche ersetzt: Autos kippen beim Überfahren von Randstein und Bankett nicht mehr plötzlich schräg weg, die Neigung wird fahrwerksseitig geglättet, Asphalt-Auslaufzonen bleiben ruhig, weicher Rasen/Kies dämpft seitliches Wegrutschen realistischer und LibreCorsa GT3 berechnet den Belaggriff jetzt je Rad. Zudem sind die Live-TC/ABS-Anzeigen im ACC-HUD deutlich kleiner und kompakter.": "Virtual driving (Camera, track-edge physics & ACC HUD): Chase cameras (Follow, Close, Closer) and the hood camera now pitch smoothly uphill and downhill with road grade so steep drops (e.g. Fuchsröhre, Sachsenring Omega) and crests stay clearly visible. Replaced the abrupt height cliff at track edges (especially on the Nordschleife) with a continuous bilinear 4-wheel contact surface: cars no longer tilt violently sideways when crossing kerbs and verges, chassis attitude is suspension-smoothed, asphalt runoffs stay smooth, soft grass/gravel damps lateral skidding realistically, and LibreCorsa GT3 computes surface grip per wheel. Also made the live TC/ABS badges in the ACC HUD much smaller and more compact.",
     "Internet Multiplayer: Die täglichen Trainingsräume (Pacejka und GT3) fahren jetzt auf längeren Strecken. Jede der 13 Tagesstrecken ist mindestens so lang wie die Ersatzstrecke Balkonia (10,9 bis 13,5 m statt bisher oft unter 8 m) und hat eine Boxengasse für den Pitstop. Die Challenge-Strecken für Einzelfahrer bleiben unverändert.": "Internet Multiplayer: The daily practice rooms (Pacejka and GT3) now run on longer tracks. Each of the 13 daily tracks is at least as long as the fallback track Balkonia (10.9 to 13.5 m instead of often under 8 m before) and has a pit lane for pit stops. The single-player challenge tracks are unchanged.",
+    "ist nicht aktiv": "is not active",
+    "fährt eine andere Strecke": "is driving a different track",
+    "noch keine Positionsdaten": "no position data yet",
+    "fliegt, der Zwilling folgt nur Autos": "is flying, the twin only follows cars",
+    "Positionsdaten veraltet": "position data outdated",
+    "kein Mitspieler im Rennen": "no other player in the race",
+    "Boxenschirm im Cockpit": "Pit screen in the cockpit",
+    "Der zweite Cockpit-Schirm zum Planen des Boxenstopps (Reifen, Tanken, Reparatur). Aus (Vorgabe): Er wird beim Blättern übersprungen. Boxenstopps funktionieren in beiden Fällen wie eingestellt.": "The second cockpit screen for planning the pit stop (tyres, refuelling, repair). Off (default): it is skipped when paging. Pit stops work as set in both cases.",
+    "Internet-Mehrspieler: Der Lokale Zwilling (Garagenrolle Online-Gegner) fährt jetzt auch los, wenn der Partner virtuell auf derselben gebauten Bahn fährt. Bisher klappte es nur in eine Richtung: der virtuelle Gast sah das echte Auto des Hosts fahren, der Zwilling beim echten Host blieb aber stehen. Wartet ein Zwilling, steht der Grund in der Garagenkarte und in der Mehrspieler-Zeile im Cockpit (andere Strecke, noch keine oder veraltete Positionsdaten).": "Internet multiplayer: the Local Twin (garage role Online opponent) now also starts when the partner drives virtually on the same built track. Before, it only worked in one direction: the virtual guest saw the host's real car drive, but the twin at the real host stayed put. If a twin waits, the reason is shown on its garage card and in the multiplayer line in the cockpit (other track, no or outdated position data).",
+    "Mehrspieler: Keine schwebenden Anzeigen mehr über dem Cockpit. Der Mehrspieler-Stand und die Serverlatenz stehen jetzt im Zeitenfeld des echten Cockpits (unter Aktuelle/Letzte/Beste Zeit), die Zuschauer-Leiste im virtuellen Fahren hat den Stil der übrigen Anzeigen.": "Multiplayer: no more floating displays on top of the cockpit. The multiplayer standings and the server latency now sit in the times panel of the real cockpit (below current, last and best time), and the spectator bar in virtual driving matches the style of the other displays.",
+    "Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardmäßig ausgeblendet und wird beim Blättern übersprungen. Wer ihn braucht, blendet ihn unter Optionen > Allgemein (Ansicht Erweitert) mit „Boxenschirm im Cockpit“ wieder ein. Boxenstopps funktionieren unverändert.": "Cockpit (real driving): the 2nd cockpit screen for pit stop planning is now hidden by default and skipped when paging. If you need it, show it again under Options > General (Advanced view) with “Pit screen in the cockpit”. Pit stops work as before.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22407,6 +22441,14 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Boxenschirm im Cockpit": "Pantalla de boxes en la cabina",
+    "Der zweite Cockpit-Schirm zum Planen des Boxenstopps (Reifen, Tanken, Reparatur). Aus (Vorgabe): Er wird beim Blättern übersprungen. Boxenstopps funktionieren in beiden Fällen wie eingestellt.": "La segunda pantalla de la cabina para planificar la parada en boxes (neumáticos, repostaje, reparación). Desactivada (predeterminado): se omite al pasar de pantalla. Las paradas en boxes funcionan según lo configurado en ambos casos.",
+    "ist nicht aktiv": "no está activo",
+    "fährt eine andere Strecke": "conduce en otra pista",
+    "noch keine Positionsdaten": "aún sin datos de posición",
+    "fliegt, der Zwilling folgt nur Autos": "está volando, el gemelo solo sigue coches",
+    "Positionsdaten veraltet": "datos de posición desactualizados",
+    "kein Mitspieler im Rennen": "ningún otro jugador en la carrera",
     "Tägliches Training": "Entrenamiento diario",
     "Tägliches Training (Pacejka)": "Entrenamiento diario (Pacejka)",
     "Tägliches Training (GT3)": "Entrenamiento diario (GT3)",
@@ -31583,6 +31625,20 @@
   // liegen in 70-race.js, also einer SPAETEREN Datei. Bei function-Deklarationen greift die
   // Hochziehung zwar ohnehin, aber ein Verweis im Array wuerde beim Aufbau ausgewertet, und
   // diese Datei hat schon fuenf Ladeabbrueche an genau dieser Falle gekostet.
+  // v1.9.5 BESTELLT: "Den 2. Screen des echten Cockpits (Pit-Planung) bitte ausblenden und in erweiterten Optionen die
+  // Moeglichkeit zum Einblenden geben." Der Boxenschirm (id 'pit') ist ab jetzt fuer ALLE ausgeblendet, auch fuer
+  // bestehende Nutzer: ein neuer Schluessel ohne Altwert, Vorgabe aus. Ausgeblendet heisst wie beim Onboard-Schirm ohne
+  // Kamera: beim Blaettern (Pfeil, Wischen, Steuerkreuz) uebersprungen, kein Punkt, und automatische Spruenge
+  // (cockpitScreenZu, Wiederherstellen nach dem Vollbild) landen nie auf ihm. Die Boxenstopps selbst haengen nicht am
+  // Schirm (Boxengasse, pitPlan, pitToggle, Box-Menue) und laufen unveraendert. Schalter: Optionen > Allgemein,
+  // #setting-cockpit-boxschirm (nicht in OPT_WICHTIG, also nur in der erweiterten Ansicht).
+  const COCKPIT_BOXSCHIRM_STORE = 'omegasim-cockpit-boxschirm';
+  function cockpitBoxSchirmAn() {
+    const el = $('setting-cockpit-boxschirm');
+    if (el) return !!el.checked;
+    try { return localStorage.getItem(COCKPIT_BOXSCHIRM_STORE) === '1'; } catch (e) { return false; }
+  }
+
   const COCKPIT_SCREENS = [
     // BESTELLT: "statt einem extra cockpit screen für 2 spieler, mach es so dass der
     // standard cockpit screen sich zum 2-spieler screen ändert, wenn in der garage zwei
@@ -31664,6 +31720,8 @@
     if (!s) return false;
     // Den Onboard-Schirm gibt es nur mit Kamera. typeof, weil 75-onboard.js spaeter steht.
     if (s.id === 'onboard') return typeof onboardAktiv === 'function' && onboardAktiv();
+    // v1.9.5: der Boxenschirm nur, wenn er in den erweiterten Optionen eingeblendet ist.
+    if (s.id === 'pit') return cockpitBoxSchirmAn();
     // Seit dem Cockpit-Umbau ist die Beide-Ansicht der morph(t)e Standardschirm (main)
     // selbst und kein eigener Schirm mehr - es gibt keinen Schirm mehr mit einer Sperre.
     return true;
@@ -31741,10 +31799,35 @@
   cockpitPunkteMalen();
 
   // Zu einem bestimmten Schirm springen, wenn er existiert. Gerufen beim Rennstart.
-  function cockpitScreenZu(id) {
+  // v1.9.5: nur auf einen blaetterbaren Schirm (cockpitScreenGilt), sonst bleibt der jetzige. erzwingen nur fuer den
+  // Prueftisch (OMEGA_TEST), der jeden Schirm messen muss.
+  function cockpitScreenZu(id, erzwingen) {
     const i = COCKPIT_SCREENS.findIndex((s) => s.id === id);
-    if (i >= 0) cockpitScreenSet(i);
+    if (i >= 0 && (erzwingen || cockpitScreenGilt(COCKPIT_SCREENS[i]))) cockpitScreenSet(i);
   }
+  function cockpitBoxSchirmSetzen(an) {
+    const v = !!an;
+    try { localStorage.setItem(COCKPIT_BOXSCHIRM_STORE, v ? '1' : '0'); } catch (e) { /* privat */ }
+    const el = $('setting-cockpit-boxschirm');
+    if (el && el.checked !== v) el.checked = v;
+    // Steht man gerade auf dem Boxenschirm und blendet ihn aus: zurueck zum Cockpit, nie auf einem verborgenen Schirm bleiben.
+    if (!v && cockpitScreenIst() && cockpitScreenIst().id === 'pit') cockpitScreenZu('main');
+    cockpitPunkteMalen();
+  }
+  // Beim Laden: nur ein ausdruecklich gespeichertes '1' blendet ein (kein Altwert = aus).
+  function cockpitBoxSchirmLaden() {
+    const el = $('setting-cockpit-boxschirm');
+    if (!el) return;
+    try { el.checked = localStorage.getItem(COCKPIT_BOXSCHIRM_STORE) === '1'; } catch (e) { el.checked = false; }
+    if (!el.checked && cockpitScreenIst() && cockpitScreenIst().id === 'pit') cockpitScreenZu('main');
+    cockpitPunkteMalen();
+  }
+  (function cockpitBoxSchirmInit() {
+    const el = $('setting-cockpit-boxschirm');
+    if (!el) return;
+    cockpitBoxSchirmLaden();
+    el.addEventListener('change', () => cockpitBoxSchirmSetzen(!!el.checked));
+  })();
 
   // ---- Das Cockpit auf die Bildschirmhoehe einpassen ---------------------------------
   //
@@ -57936,7 +58019,7 @@
       + vfKnopfLeisteHtml()
       + '<div class="vf-zuschauer-bar" ' + (VF.zuschauer ? '' : 'hidden ') + 'data-i18n-skip>'
       + '<button type="button" data-vf="z-prev" title="' + t('Vorheriges Auto') + '" aria-label="' + t('Vorheriges Auto') + '">&larr;</button>'
-      + '<div class="vf-z-info"><span class="vf-z-name">' + t('Zuschauer') + '</span><span class="vf-z-meta">' + t('Warte auf aktive Fahrer …') + '</span></div>'
+      + '<div class="vf-z-info vf-kachel"><span class="vf-z-name">' + t('Zuschauer') + '</span><span class="vf-z-meta">' + t('Warte auf aktive Fahrer …') + '</span></div>'
       + '<button type="button" data-vf="z-next" title="' + t('Nächstes Auto') + '" aria-label="' + t('Nächstes Auto') + '">&rarr;</button>'
       + '<button type="button" data-vf="kam" title="' + t('Kamera wechseln') + '">' + t('Kamera') + '</button>'
       + '<button type="button" class="vf-z-raum" data-vf="z-raum">' + t('Zurück zum Raum') + '</button></div>'
@@ -104740,7 +104823,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         tankZweiFuellen(vorher.tank);
         if (typeof vorher.fuel === 'number') fuel = vorher.fuel;
         if (typeof zweiSpielerSetzen === 'function') zweiSpielerSetzen(vorher.zwei);
-        cockpitScreenZu(vorher.schirm);
+        cockpitScreenZu(vorher.schirm, true);
       }
     },
 
@@ -105469,7 +105552,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                name3: $('vgl3-name').textContent, runde3: $('vgl3-runde').textContent };
     },
     schirmStep(d) { cockpitScreenStep(d); return cockpitScreenIst().id; },
-    schirmZu(id) { cockpitScreenZu(id); return cockpitScreenIst().id; },
+    schirmZu(id) { cockpitScreenZu(id, true); return cockpitScreenIst().id; },   // v1.9.5: auch verborgene Schirme messen
     // Onboard-Kamera (75-onboard.js): Zustand lesen und den Rennablauf nachstellen.
     onboardLage() {
       const z = onbZustand();
@@ -107809,7 +107892,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (pitServiceStart !== null) pitServiceStart = rennZeitJetzt() - pitStandElapsed * 1000;
         if (art === 'raus') setPitState('off');
       }
-      cockpitScreenZu('pit');
+      cockpitScreenZu('pit', true);
       pitScreenRender();
       return { lage: $('race-pitscreen').dataset.lage, spiel: pitSpielAktiv(), bereit: pitReady,
                bilanz: !!pitBilanz, stand: $('pit-stand') ? $('pit-stand').textContent : null };
@@ -107820,7 +107903,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       setPitState('off');
       pitModus = m.modus; pitLaneEnabled = m.an; pitTrigger = m.trig; zweiSpieler = m.zwei;
       fuel = m.fuel; damage = m.damage; racePitRequired = m.req; racePitDone = m.done; pitBilanz = m.bil;
-      cockpitScreenZu(m.schirm);
+      cockpitScreenZu(m.schirm, true);
       this._boxMerk = null;
       pitScreenRender();
       return true;
@@ -107838,7 +107921,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         sectorCount = m.sc;
         if (m.tiles) { currentTrackTiles = m.tiles; lineCache = null; }
         this.garageProbeWeg();
-        cockpitScreenZu(m.schirm);
+        cockpitScreenZu(m.schirm, true);
         this._rennMerk = null;
         ovScreenRender();
         return true;
@@ -116992,6 +117075,84 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const ok = drin === aktiv && punkte === blaetter.length;
     return { ok, mass: 'Kamera ' + (aktiv ? 'an' : 'aus') + ', Onboard ' + (drin ? 'blaetterbar' : 'nicht blaetterbar')
                        + ', ' + punkte + ' Punkte fuer ' + blaetter.length + ' Schirme' };
+  });
+
+  // ---- v1.9.5 BESTELLT: "Den 2. Screen des echten Cockpits (Pit-Planung) bitte ausblenden und in erweiterten Optionen die
+  // Moeglichkeit zum Einblenden geben." Vorgabe aus (auch ohne Altwert), Schalter in der erweiterten Ansicht, Blaettern und
+  // automatische Spruenge landen nie auf dem verborgenen Schirm, eingeblendet ist er wieder erreichbar.
+  stAdd('Cockpit v1.9.5: Boxenschirm standardmaessig ausgeblendet, Schalter in den erweiterten Optionen, Spruenge respektieren ihn', () => {
+    const f = [], mass = [];
+    const el = $('setting-cockpit-boxschirm');
+    if (!el) return { ok: false, mass: 'Schalter #setting-cockpit-boxschirm fehlt' };
+    let gespeichert = null;
+    try { gespeichert = localStorage.getItem(COCKPIT_BOXSCHIRM_STORE); } catch (e) { gespeichert = null; }
+    const merk = cockpitScreenIst().id;
+    const merkFs = cockpitScreenMerk;
+    const blaetterbar = () => COCKPIT_SCREENS.filter((s) => cockpitScreenGilt(s)).map((s) => s.id);
+    const umlauf = () => {
+      cockpitScreenZu('main', true);
+      const ids = [];
+      for (let i = 0; i < COCKPIT_SCREENS.length + 1; i++) { cockpitScreenStep(+1); ids.push(cockpitScreenIst().id); }
+      cockpitScreenZu('main', true);
+      for (let i = 0; i < COCKPIT_SCREENS.length + 1; i++) { cockpitScreenStep(-1); ids.push(cockpitScreenIst().id); }
+      return ids;
+    };
+    try {
+      // 1. Vorgabe: kein gespeicherter Wert (bestehender Nutzer) -> aus.
+      try { localStorage.removeItem(COCKPIT_BOXSCHIRM_STORE); } catch (e) { /* privat */ }
+      el.checked = true;
+      cockpitBoxSchirmLaden();
+      if (el.checked || cockpitBoxSchirmAn()) f.push('Vorgabe nicht aus');
+      if (blaetterbar().indexOf('pit') >= 0) f.push('Boxenschirm trotz Vorgabe blaetterbar');
+      const ids = umlauf();
+      if (ids.indexOf('pit') >= 0) f.push('Blaettern landet auf dem verborgenen Boxenschirm: ' + ids.join('>'));
+      cockpitPunkteMalen();
+      const punkte = document.querySelectorAll('#race-screen-dots i').length;
+      if (punkte !== blaetterbar().length) f.push('Punkte ' + punkte + ' statt ' + blaetterbar().length);
+      // 2. Schalter in der erweiterten Ansicht (Allgemein, nicht wichtig -> opt-erw, WIP, Erklaerung im <small>).
+      const row = el.closest('.opt-row');
+      if (typeof optStufeMarkieren === 'function') optStufeMarkieren($('sub-opt-general'));
+      if (!row || !row.closest('#sub-opt-general') || !row.classList.contains('opt-erw') || !row.querySelector('.opt-label .wip-tag')
+          || !row.querySelector('.opt-label small') || !el.hasAttribute('data-preset-skip')) {
+        f.push('Optionszeile nicht in den erweiterten Optionen (Allgemein, WIP, small, data-preset-skip)');
+      }
+      // 3. Automatische Spruenge respektieren den verborgenen Schirm.
+      cockpitScreenZu('main', true);
+      cockpitScreenZu('pit');
+      if (cockpitScreenIst().id === 'pit') f.push('cockpitScreenZu landet auf verborgenem Boxenschirm');
+      cockpitScreenMerk = 'pit';
+      cockpitScreenWiederherstellen();
+      if (cockpitScreenIst().id === 'pit') f.push('Wiederherstellen nach Vollbild landet auf verborgenem Boxenschirm');
+      if (pitScreenPad('down')) f.push('Boxenschirm-Steuerkreuz greift, obwohl verborgen');
+      mass.push('Vorgabe aus, ' + blaetterbar().join('/') + ' blaetterbar, Spruenge respektiert');
+      // 4. Einblenden ueber den Schalter: gespeichert, blaetterbar, direkt nach dem Cockpit erreichbar.
+      el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      let wert = null;
+      try { wert = localStorage.getItem(COCKPIT_BOXSCHIRM_STORE); } catch (e) { wert = '1'; }
+      if (wert !== '1' || !cockpitBoxSchirmAn()) f.push('Einblenden nicht gespeichert: ' + wert);
+      cockpitScreenZu('main', true);
+      cockpitScreenStep(+1);
+      if (cockpitScreenIst().id !== 'pit') f.push('eingeblendet: nach Cockpit kommt ' + cockpitScreenIst().id + ' statt pit');
+      cockpitScreenZu('main', true);
+      cockpitScreenZu('pit');
+      if (cockpitScreenIst().id !== 'pit') f.push('eingeblendet: cockpitScreenZu(pit) geht nicht');
+      // 5. Ausblenden, waehrend man auf ihm steht -> zurueck zum Cockpit.
+      el.checked = false;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (cockpitScreenIst().id !== 'main') f.push('nach dem Ausblenden noch auf ' + cockpitScreenIst().id);
+      mass.push('Schalter blendet ein/aus (gespeichert), Ausblenden auf dem Schirm fuehrt zum Cockpit');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      try {
+        if (gespeichert === null) localStorage.removeItem(COCKPIT_BOXSCHIRM_STORE);
+        else localStorage.setItem(COCKPIT_BOXSCHIRM_STORE, gespeichert);
+      } catch (e) { /* privat */ }
+      cockpitBoxSchirmLaden();
+      cockpitScreenMerk = merkFs;
+      cockpitScreenZu(merk, true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
   // ---- Der Boxenschirm deckt die Instrumente und nicht die Lichter ----
@@ -155382,7 +155543,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
       const liste = eoQuellenSync(true);
       const ids = liste.map((x) => x.pid).sort().join(',');
-      if (ids !== 'p2p,rel') f.push('Filter falsch: ' + ids + ' statt p2p,rel');
+      // v1.9.5: ein virtueller Partner auf GENAU derselben Bahn zaehlt jetzt mit (Lokaler Zwilling folgt ihm), andere Bahn und veraltet nicht.
+      if (ids !== 'p2p,rel,virt') f.push('Filter falsch: ' + ids + ' statt p2p,rel,virt');
 
       // Monotonie: vorwaerts Proben + leicht zurueckspringende Probe -> Sollort geht NIE rueckwaerts.
       const e = eo.nachId['im:p2p'];
@@ -155402,10 +155564,200 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       gP2p.p2pAt = mono - EO_STALE_MS - 1000;
       gP2p.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
       im.geister.rel.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
+      im.geister.virt.p2pAt = mono - EO_STALE_MS - 1000;
+      im.geister.virt.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
       if (eoQuellenSync(true).length !== 0) f.push('veraltete Gegner nicht entfernt');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stEoZurueck(m); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code + Modus r (P2P + Relais), streng monoton, bei Stille entfernt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code, Modus r oder virtuell auf derselben Bahn (P2P + Relais), streng monoton, bei Stille entfernt' };
+  });
+
+  // ---- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern in
+  // das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand) und Server/Latenz (#race-mp-badge) stehen im
+  // Zeitenfeld des Cockpits statt schwebend ueber ihm, #vf-mp-badge gibt es nicht mehr, die Zuschauerleiste traegt den
+  // Kachel- und Knopfstil des virtuellen HUD statt runder Pillen.
+  stAdd('Online v1.9.5: Mehrspieler-Stand und Serverlatenz im Cockpit-Zeitenfeld statt schwebender Overlays, Zuschauerleiste im HUD-Stil', () => {
+    const f = [], mass = [];
+    const mIm = stImMerken();
+    const rsVor = raceState;
+    const raceTab = $('tab-race');
+    const tabVor = !!(raceTab && raceTab.classList.contains('active'));
+    const cfVor = { aktiv: imCf.aktiv, state: imCf.state, rtt: imCf.rtt };
+    try {
+      const stand = $('im-stand');
+      const badge = $('race-mp-badge');
+      const box = $('race-lap-list') ? $('race-lap-list').parentElement : null;
+      // 1. Platz im Markup: im Zeitenfeld (.gt3-right > .gt3-box), Badge in seiner Kopfzeile, nichts schwebt.
+      if (!stand || !stand.closest('#race-dash .gt3-right > .gt3-box') || stand.parentElement !== box) f.push('#im-stand nicht im Zeitenfeld des Cockpits');
+      if (!badge || !badge.closest('#im-stand .gt3-mp-kopf')) f.push('#race-mp-badge nicht in der Kopfzeile von #im-stand');
+      if (badge && badge.closest('.race-corner')) f.push('#race-mp-badge noch in der Ecke oben');
+      if (document.querySelector('#vf-mp-badge, .vf-mp-badge')) f.push('#vf-mp-badge noch im Dokument');
+      // 2. Echtes MP-Rennen: Stand sichtbar, Tabelle + Titel + Latenz, eigene Rundenliste weicht, keine feste Position.
+      const code = trackToCode((currentTrackTiles && currentTrackTiles.length) ? currentTrackTiles : codeToTrack('SG3R2HG2R2G2').tiles);
+      Object.assign(im, { an: true, code: 'UI195', pid: 'ich', offset: 0, geister: {}, rennen: { nr: 1, gestartet: true, pt: 'r' } });
+      im.raum = { host: 'ich', phase: 'rennen', plan: { modus: 'laps', limit: 5 }, max: 8, spieler: [
+        { pid: 'ich', name: 'Ich', alter: 0.1, info: { m: 'r', c: code }, s: { r: '1', n: 2, z: 17100, l: 8400, b: 8400, f: 0, pt: 'r' } },
+        { pid: 'lisa', name: 'Lisa', alter: 0.1, info: { m: 'r', c: code }, s: { r: '1', n: 2, z: 16300, l: 8100, b: 8100, f: 0, pt: 'r' } }] };
+      Object.assign(imCf, { aktiv: true, state: 'open', rtt: 37 });
+      raceState = 'racing';
+      if (raceTab) raceTab.classList.add('active');
+      imStandZeichnen();
+      imHudBadgeUpdate(true);
+      if (stand) {
+        const cs = getComputedStyle(stand);
+        if (stand.hidden || stand.textContent.indexOf('8.100') < 0) f.push('Stand im Rennen nicht sichtbar oder ohne Zeiten');
+        if (cs.position === 'fixed' || cs.position === 'absolute') f.push('#im-stand schwebt noch (position ' + cs.position + ')');
+        const titel = stand.querySelector('.gt3-mp-kopf .im-stand-titel');
+        if (!titel || titel.textContent.indexOf('UI195') < 0) f.push('Titel mit Raumcode fehlt in der Kopfzeile');
+        if (!stand.querySelector('.gt3-mp-kopf.gt3-lbl')) f.push('Kopfzeile ohne .gt3-lbl');
+        if (badge && (badge.hidden || badge.textContent.indexOf('37 ms') < 0)) f.push('Latenz fehlt in der Kopfzeile: ' + (badge && badge.textContent));
+        if (box && (!box.classList.contains('gt3-mit-mp') || getComputedStyle($('race-lap-list')).display !== 'none')) f.push('eigene Rundenliste weicht nicht');
+        // Neuzeichnen darf Kopfzeile und Badge nicht zerstoeren.
+        imEchtHud.tabEl = null;
+        imStandZeichnen();
+        if (!$('race-mp-badge') || $('race-mp-badge') !== badge || !stand.querySelector('.gt3-mp-kopf')) f.push('Neuaufbau zerstoert die Kopfzeile');
+        if (stand.querySelectorAll('table').length !== 1 || !stand.querySelector('.im-stand-zw')) f.push('Neuaufbau: Tabelle oder Zwillingszeile doppelt/fehlt');
+        mass.push('Stand + Latenz im Zeitenfeld (' + badge.textContent + ')');
+      }
+      // 3. Ohne Raum: Stand weg, eigene Rundenliste wieder da.
+      im.an = false; im.raum = null; im.rennen = null;
+      imStandZeichnen();
+      if (stand && !stand.hidden) f.push('Stand ohne Raum noch sichtbar');
+      if (box && box.classList.contains('gt3-mit-mp')) f.push('Rundenliste ohne Raum noch verdeckt');
+      // 4. Zuschauerleiste: Kachel- und Knopfstil des HUD (eckig, blaue Oberkante), keine Pille.
+      const probe = document.createElement('div');
+      probe.className = 'vf-schicht';
+      probe.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:400px;visibility:hidden';
+      probe.innerHTML = '<div class="vf-zuschauer-bar"><button type="button" data-vf="z-prev">&larr;</button>'
+        + '<div class="vf-z-info vf-kachel"><span class="vf-z-name">X</span><span class="vf-z-meta">Y</span></div>'
+        + '<button type="button" class="vf-z-raum" data-vf="z-raum">Z</button></div>';
+      document.body.appendChild(probe);
+      try {
+        const bar = probe.querySelector('.vf-zuschauer-bar');
+        const kn = probe.querySelector('button');
+        const info = probe.querySelector('.vf-z-info');
+        const kh = getComputedStyle(kn);
+        if (parseFloat(getComputedStyle(bar).borderTopLeftRadius) > 0 || parseFloat(kh.borderTopLeftRadius) > 0) f.push('Zuschauerleiste noch rund');
+        if (parseFloat(kh.borderTopWidth) < 2 || parseFloat(getComputedStyle(info).borderTopWidth) < 2) f.push('Zuschauerleiste ohne Kachel-Oberkante');
+        if (getComputedStyle(bar).backgroundColor !== 'rgba(0, 0, 0, 0)') f.push('Zuschauerleiste hat noch einen eigenen Pillen-Hintergrund');
+      } finally { probe.remove(); }
+      mass.push('Zuschauerleiste eckig mit Kachel-Oberkante');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      raceState = rsVor;
+      Object.assign(imCf, cfVor);
+      if (raceTab && !tabVor) raceTab.classList.remove('active');
+      stImZurueck(mIm);
+      imStandZeichnen();
+      imHudBadgeUpdate(true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.9.5 BESTELLT: "Online multiplayer hat in eine Richtung geklappt, in die andere aber nicht. D.h. bei einem Spieler
+  // ist der Online-Gegner-Wagen nicht losgefahren." Zwei simulierte Seiten (Host H und Gast G) ueber die echten Empfangswege
+  // (EU-Server imCfGeistFuettern und WebRTC imP2pGeistFuettern): der Lokale Zwilling wartet, solange der Partner steht, und
+  // faehrt los, sobald der Partner losfaehrt, in BEIDE Richtungen und mit echtem wie virtuellem Partner auf derselben Bahn.
+  stAdd('Online-Echt v1.9.5: Lokaler Zwilling faehrt in beide Richtungen los (Host->Gast und Gast->Host, echter und virtueller Partner, EU-Server und P2P)', () => {
+    const f = [];
+    const mass = [];
+    const m = stEoMerken();
+    const modusVor = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt';
+    const cfVor = { aktiv: imCf.aktiv, clockReady: imCf.clockReady, clockOff: imCf.clockOff };
+    const p2pVor = { clockReady: imP2p.clockReady, clockOff: imP2p.clockOff, hostPid: imP2p.hostPid };
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceMode = 'laps'; raceFormationLap = false;
+      eoOptionSetzen(true);
+      eoZwillingSetzen(true);
+      Object.assign(imCf, { aktiv: false, clockReady: false, clockOff: 0 });
+      Object.assign(imP2p, { clockReady: false, clockOff: 0, hostPid: 'H' });
+      const zwillingBauen = () => {
+        eoZuruecksetzen();
+        garage.splice(0, garage.length);
+        const twin = simAutoBauen(0);
+        twin.role = 'online'; twin.sim = false;
+        twin.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse() { return Promise.resolve(); } };
+        garage.push(twin);
+        return twin;
+      };
+      const raumSetzen = (ich, partnerModus, partnerCode) => {
+        Object.assign(im, { an: true, code: 'ZW195', pid: ich, offset: 0, rennen: { nr: 1, gestartet: true, pt: 'r' }, geister: {} });
+        const sp = (pid, name) => {
+          const mo = pid === ich ? 'r' : partnerModus;
+          return { pid, name, alter: 0.1, info: { m: mo, c: pid === ich ? code : partnerCode }, s: { r: '1', n: 0, f: 0, pt: mo } };
+        };
+        im.raum = { host: 'H', phase: 'rennen', plan: { modus: 'laps', limit: 3 }, spieler: [sp('H', 'Hanna'), sp('G', 'Gero')] };
+      };
+      const fall = (ich, partner, partnerModus, weg) => {
+        const twin = zwillingBauen();
+        startGhost(twin);
+        twin.tileCount = 0; twin.tileCode = 0x10; twin.lastCodeAt = rennZeitJetzt(); twin.tileAt = rennZeitJetzt();
+        twin.ghost.tileIndex = 0; twin.ghost.lastCount = 0; twin.ghost.tileStart = rennZeitJetzt(); twin.ghost.ortSicher = true;
+        raumSetzen(ich, partnerModus, code);
+        const virt = partnerModus === 'v';
+        const fuettern = weg === 'cf' ? imCfGeistFuettern : imP2pGeistFuettern;
+        const t0 = Date.now();
+        // Probe wie beim Sender: echt Teil + Anteil, virtuell Rundenanteil; Tempo jeweils in Runden je s.
+        const probe = (dt, teile, teileJeS) => imSampleEncode({ t: t0 + dt, v: virt ? teile / n : teile, q: 0, rate: teileJeS / n });
+        const name = (ich === 'H' ? 'Gast->Host' : 'Host->Gast') + ' ' + (virt ? 'virtuell' : 'echt') + ' ' + weg;
+        try {
+          // 1. Partner steht am Start: Zwilling wartet.
+          fuettern(partner, probe(-900, 0, 0));
+          fuettern(partner, probe(-700, 0, 0));
+          eoQuellenSync(true);
+          const tSteht = eoZielTempo(twin, 0.55, 0, 0, rennZeitJetzt());
+          if (tSteht !== 0 || !twin.ghost.onlineWartet) f.push(name + ': wartet nicht, solange der Partner steht (' + tSteht + ')');
+          // 2. Partner faehrt los: Zwilling faehrt los.
+          fuettern(partner, probe(-300, 0.2, 4));
+          fuettern(partner, probe(-150, 0.8, 4));
+          fuettern(partner, probe(-20, 1.3, 4));
+          eoQuellenSync(true);
+          const tLos = eoZielTempo(twin, 0.55, 0, 0, rennZeitJetzt());
+          const geb = eoBindung(twin);
+          if (!(tLos > 0.3) || twin.ghost.onlineWartet || !geb) {
+            f.push(name + ': Zwilling faehrt nicht los (Tempo ' + tLos + ', gebunden ' + !!geb + ', Gruende ' + JSON.stringify(typeof eoWarteGruende === 'function' ? eoWarteGruende() : null) + ')');
+          } else if (!(geb.rate > 1.5 && geb.rate < 8)) {
+            f.push(name + ': Partnertempo falsch umgerechnet ' + geb.rate);
+          } else {
+            mass.push(name + ' ' + tLos.toFixed(2));
+          }
+        } finally { stopGhost(twin); }
+      };
+      for (const weg of ['cf', 'p2p']) {
+        for (const pm of ['r', 'v']) {
+          fall('G', 'H', pm, weg);   // Host -> Gast: der Gast hat den Zwilling, der Host faehrt
+          fall('H', 'G', pm, weg);   // Gast -> Host: der Host hat den Zwilling, der Gast faehrt
+        }
+      }
+
+      // 3. Diagnose im bestehenden Status (Garage-Karte und Zeile in #im-stand), kein neues Overlay.
+      const twinD = zwillingBauen();
+      raumSetzen('H', 'r', 'SG2R2G2R2');
+      eoQuellenSync(true);
+      const gs1 = eoGarageStatus(twinD);
+      if (gs1.indexOf(t('fährt eine andere Strecke')) < 0 || gs1.indexOf('Gero') < 0) f.push('Wartegrund andere Strecke fehlt: ' + gs1);
+      raumSetzen('H', 'r', code);
+      eoQuellenSync(true);
+      const gs2 = eoGarageStatus(twinD);
+      if (gs2.indexOf(t('noch keine Positionsdaten')) < 0) f.push('Wartegrund ohne Positionsdaten fehlt: ' + gs2);
+      const disk = eoDiskrepanzListe();
+      if (!disk.some((d) => d.wartet && d.name === 'Gero' && d.text === t('noch keine Positionsdaten'))) {
+        f.push('Wartegrund fehlt in der #im-stand-Zeile: ' + JSON.stringify(disk));
+      }
+      if (!f.length) mass.push('Wartegrund im Garage-Status und #im-stand');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(imCf, cfVor);
+      Object.assign(imP2p, p2pVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(modusVor);
+      stEoZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
   stAdd('Online-Echt v1.8.166: WLAN-Mehrspieler echt (w-Feld nur bei Modus r + gleicher Code, 500-ms-Takt, Info-Screen ohne Echo, Option aus/an)', () => {
@@ -158131,7 +158483,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       } else {
         imHudBadgeUpdate(true);
         imStandZeichnen();
-        if ($('vf-mp-badge') && !$('vf-mp-badge').hidden) f.push('#vf-mp-badge schwebt noch im virtuellen Fahren');
+        // v1.9.5: #vf-mp-badge gibt es nicht mehr; keine schwebende Server-Pille im Dokument.
+        if (document.querySelector('.vf-mp-badge')) f.push('.vf-mp-badge schwebt noch im virtuellen Fahren');
         if ($('im-stand') && !$('im-stand').hidden) f.push('#im-stand schwebt noch im virtuellen Fahren');
         if (!VF.hud || !VF.hud.classList.contains('vf-mit-mp')) f.push('VF.hud ohne vf-mit-mp');
         const srv = VF.hud && VF.hud.querySelector('.vf-mp-status');
@@ -164195,8 +164548,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (imP2p.hostP2pSet[pid]) return { code: 'direct', text: t('direkt'), rtt: null };
     return { code: 'relay', text: t('über Server'), rtt: null };
   }
-  // v1.8.175/v1.8.179: Kompakte Live-Verbindungsanzeige fuer das virtuelle HUD (#vf-mp-badge) UND das
+  // v1.8.175/v1.8.179: Kompakte Live-Verbindungsanzeige fuer das virtuelle HUD (.vf-mp-srv) UND das
   // echte Fahr-Cockpit (#race-mp-badge), max. 1 Hz, kein Layout, null Einfluss auf BLE.
+  // v1.9.5: #race-mp-badge steht in der Kopfzeile von #im-stand im Zeitenfeld, #vf-mp-badge gibt es nicht mehr.
   function imHudBadgeDaten() {
     if (im.an && im.raum) {
       if (imCf.aktiv) {
@@ -164251,17 +164605,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     VF.hud.classList.toggle('vf-mit-mp', an);
   }
   function imHudBadgeUpdate(sofort) {
-    const vfEl = $('vf-mp-badge');
     const rEl = $('race-mp-badge');
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     const hud = virt && typeof VF !== 'undefined' ? VF.hud : null;
-    if (!vfEl && !rEl && !hud) return;
+    if (!rEl && !hud) return;
     const now = performance.now();
     if (!sofort && imP2p.hudBadgeAt && (now - imP2p.hudBadgeAt) < 1000) return;
     imP2p.hudBadgeAt = now;
     const d = imHudBadgeDaten();
     // v1.8.266: Im virtuellen Fahren sitzt der Server-Status direkt im Info-Kasten (.vf-hud) statt als eigene Pille.
-    if (vfEl && !vfEl.hidden) vfEl.hidden = true;
     if (hud) {
       const srvRow = hud.querySelector('.vf-mp-srv');
       const stEl = hud.querySelector('.vf-mp-status');
@@ -164723,7 +165075,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function imZeit(ms) { return Number.isFinite(ms) && ms > 0 ? (ms / 1000).toFixed(3) : '–'; }
   function imStandKnoten(el) {
     if (imEchtHud.tabEl && el.contains(imEchtHud.tabEl)) return;
-    el.innerHTML = '';
+    // v1.9.5: Die Kopfzeile (.gt3-mp-kopf mit Titel und #race-mp-badge) steht im Markup und bleibt erhalten.
+    Array.from(el.children).forEach((k) => { if (!k.classList.contains('gt3-mp-kopf')) k.remove(); });
     const tab = document.createElement('div');
     const zw = document.createElement('div');
     zw.className = 'im-stand-zw';
@@ -164745,7 +165098,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // die virtuelle Streckenkarte bleibt ausschliesslich im 3. Cockpit-Screen ("Rennen" / #ov-karte).
     const disk = typeof eoDiskrepanzListe === 'function' ? eoDiskrepanzListe() : [];
     if (disk.length) {
-      const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
+      const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits || d.wartet ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
         + '<b>' + imEsc(t('Zwilling')) + ' &rarr; ' + imEsc(d.name) + ':</b> ' + imEsc(d.text) + '</div>').join('');
       imEchtHud.zwEl.hidden = false;
       if (imEchtHud.zwEl._html !== zHtml) { imEchtHud.zwEl._html = zHtml; imEchtHud.zwEl.innerHTML = zHtml; }
@@ -164821,14 +165174,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       && !!(($('tab-race') || {}).classList && $('tab-race').classList.contains('active'));
     const zeigen = imAktivRennen || wlanEchtAktiv;
     el.hidden = !zeigen;
+    // v1.9.5: Im Zeitenfeld weicht die eigene Rundenliste, solange der Stand sichtbar ist.
+    if (el.parentElement) el.parentElement.classList.toggle('gt3-mit-mp', zeigen);
     if (!zeigen) { imEchtHudTaktPruefen(); return; }
     imStandKnoten(el);
+    const titelEl = el.querySelector('.im-stand-titel');
+    const titel = imAktivRennen ? t('Raumcode') + ' ' + im.code : t('WLAN-Mehrspieler');
+    if (titelEl && titelEl.textContent !== titel) titelEl.textContent = titel;
     let tabHtml = '';
     if (imAktivRennen) {
       const plan = im.raum.plan || {};
       const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
       const zeigAuto = imAutosUnterscheiden(z);
-      tabHtml = '<div class="im-stand-kopf">' + imEsc(t('Raumcode')) + ' ' + imEsc(im.code) + '</div><table>'
+      tabHtml = '<table>'
         + z.map((r) => {
           const g = !r.ich && im.geister ? im.geister[r.pid] : null;
           const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
@@ -164842,7 +165200,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         + '</table>';
     } else if (wlanEchtAktiv) {
       const fremde = eoQuellenSync(false);
-      tabHtml = '<div class="im-stand-kopf">' + imEsc(t('WLAN-Mehrspieler')) + '</div><table>'
+      tabHtml = '<table>'
         + fremde.map((e) => '<tr><td></td><td>' + IM_SYMBOL.r + '</td><td class="im-n">' + imEsc(e.name)
           + (e.abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : '') + '</td><td>' + (e.rundenN || 0) + '</td><td></td>'
           + '<td>' + imZeit(e.letzteMs) + '</td><td>' + imZeit(e.besteMs) + '</td><td></td></tr>').join('')
@@ -165561,18 +165919,24 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   (function imEinrichten() {
     const stil = document.createElement('style');
     stil.textContent = `
-    #im-stand { position: fixed; z-index: 450; top: max(52px, env(safe-area-inset-top)); right: 8px; max-width: min(430px, 70vw);
-      background: rgba(11, 12, 16, .72); color: #fff; font: 11px/1.35 system-ui, sans-serif; padding: 4px 6px; border-radius: 6px;
-      pointer-events: none; }
+    /* v1.9.5: #im-stand ist keine schwebende Tafel mehr, sondern ein Teil des Zeitenfelds im Cockpit
+       (.gt3-right > .gt3-box, unter .gt3-times): Haarlinie und Beschriftung wie die Rundenliste. */
+    #im-stand[hidden] { display: none !important; }
+    #im-stand { margin-top: clamp(3px, .6vw, 6px); padding-top: clamp(3px, .6vw, 6px); border-top: 1px solid var(--gt3-line);
+      font-size: clamp(11px, 1.45vw, 15px); line-height: 1.25; min-width: 0; overflow: hidden; max-height: 10.5em; }
+    /* Wie die Rundenliste (v0.9.31) begrenzt: ein voller Raum schneidet unten ab, statt das Cockpit zu strecken. */
+    #im-stand .gt3-mp-kopf { display: flex; align-items: baseline; gap: .6em; margin-bottom: 2px; }
+    #im-stand .im-stand-titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gt3-box.gt3-mit-mp > .gt3-laps { display: none; }
     #im-stand table { border-collapse: collapse; width: 100%; }
-    #im-stand td { padding: 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    #im-stand td.im-n { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
-    #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: 9px; }
-    #im-stand .im-stand-auto { color: #94a3b8; font-size: 9.5px; font-weight: 400; margin-left: 3px; }
-    #im-stand .im-stand-kopf { font-size: 10px; opacity: .75; letter-spacing: .08em; }
+    #im-stand td { padding: 0 .3em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #im-stand td:first-child { padding-left: 0; color: var(--gt3-lbl); }
+    #im-stand td.im-n { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+    #im-stand td.im-n i { color: #ffb02e; font-style: normal; font-size: .8em; }
+    #im-stand .im-stand-auto { color: var(--gt3-lbl); font-size: .85em; font-weight: 400; margin-left: 3px; }
     #im-stand .im-ich td { color: #3ddc84; font-weight: 700; }
     #im-stand .im-gelb { color: #ffd400; }
-    #im-stand .im-stand-zw { margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,.12); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    #im-stand .im-stand-zw { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--gt3-line); font-size: .9em; font-variant-numeric: tabular-nums; }
     #im-stand .im-zw-z { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #im-stand .im-zw-ok { color: #6ef09a; }
     #im-stand .im-zw-rand { color: #ffc864; }
@@ -165615,20 +165979,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     #sub-mp-inet .im-conn-host { background: rgba(0, 163, 224, .18); color: #6ad3ff; }
     #sub-mp-inet .im-conn-connecting { background: rgba(255, 176, 46, .18); color: #ffc864; }
     #sub-mp-inet .im-conn-relay { background: rgba(255, 255, 255, .08); color: var(--muted); }
-    .vf-mp-badge { position: fixed; z-index: 445; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-      padding: 3px 9px; border-radius: 10px; font: 600 11px/1.3 system-ui, sans-serif; letter-spacing: .02em;
-      background: rgba(11, 12, 16, .74); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); pointer-events: none;
-      font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .race-mp-badge { display: inline-flex; align-items: center; padding: 2px 8px; margin-left: 4px; border-radius: 10px;
-      font: 600 10.5px/1.3 system-ui, sans-serif; letter-spacing: .02em; background: rgba(11, 12, 16, .76);
-      color: #e2e8f0; border: 1px solid rgba(255,255,255,.16); pointer-events: none;
-      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* v1.9.5: Server und Latenz als farbiger Wert rechts in der Kopfzeile von #im-stand, keine Pille mehr.
+       #vf-mp-badge (seit v1.8.266 ohnehin nie sichtbar) gibt es nicht mehr. */
+    .race-mp-badge { margin-left: auto; flex: 0 0 auto; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap;
+      text-transform: none; letter-spacing: .04em; }
     .race-mp-badge[hidden] { display: none; }
-    .vf-mp-badge.vf-mp-direct, .vf-mp-badge.vf-mp-wlan, .race-mp-badge.vf-mp-direct, .race-mp-badge.vf-mp-wlan { color: #6ef09a; border-color: rgba(46, 224, 106, .35); }
-    .vf-mp-badge.vf-mp-turn, .race-mp-badge.vf-mp-turn { color: #7dd3fc; border-color: rgba(56, 189, 248, .38); }
-    .vf-mp-badge.vf-mp-connecting, .race-mp-badge.vf-mp-connecting { color: #ffc864; border-color: rgba(255, 176, 46, .35); }
-    .vf-mp-badge.vf-mp-relay, .race-mp-badge.vf-mp-relay { color: #cbd5e1; border-color: rgba(203, 213, 225, .28); }
-    .vf-mp-badge.vf-mp-host, .race-mp-badge.vf-mp-host { color: #6ad3ff; border-color: rgba(0, 163, 224, .35); }
+    .race-mp-badge.vf-mp-direct, .race-mp-badge.vf-mp-wlan { color: #6ef09a; }
+    .race-mp-badge.vf-mp-turn { color: #7dd3fc; }
+    .race-mp-badge.vf-mp-connecting { color: #ffc864; }
+    .race-mp-badge.vf-mp-relay { color: #cbd5e1; }
+    .race-mp-badge.vf-mp-host { color: #6ad3ff; }
     #on-turn-box { margin-top: 8px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
     #on-turn-box > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 0; user-select: none; }
     #on-turn-box[open] > summary { color: var(--text); margin-bottom: 4px; }
@@ -165646,14 +166006,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     @keyframes im-dreh { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #im-start.im-laedt::before, #fa-start.im-laedt #fa-start-titel::before { animation-duration: 2.4s; } }`;
     document.head.appendChild(stil);
-    const stand = document.createElement('div');
-    stand.id = 'im-stand'; stand.hidden = true;
-    stand.setAttribute('data-i18n-skip', '');
-    document.body.appendChild(stand);
-    const badge = document.createElement('div');
-    badge.id = 'vf-mp-badge'; badge.className = 'vf-mp-badge'; badge.hidden = true;
-    badge.setAttribute('data-i18n-skip', '');
-    document.body.appendChild(badge);
+    // v1.9.5: #im-stand steht im Markup des Cockpits (Zeitenfeld), #vf-mp-badge entfaellt (kein Overlay mehr).
     const kn = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
     kn('im-neu', () => imErstellen());
     kn('im-bei', () => imBeitreten());
@@ -166028,6 +166381,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     bindung: {},       // carKey -> remoteKey (stabile 1:1-Zuordnung je physischem 'online'-Auto)
     letzteUhr: 0,      // performance.now() des letzten Schritts
     syncAt: 0,         // performance.now() des letzten Quellenabgleichs
+    grund: [],         // v1.9.5: warum ein Lokaler Zwilling wartet ({ name, text } je Mitspieler ohne Folgeprobe)
   };
 
   // ---- Optionen: #on-echt-online (Gegner auf Karte/Zeiten) & #on-echt-zwilling (optionales physisches Zwillingsauto) ----
@@ -166102,6 +166456,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     eo.bindung = {};
     eo.letzteUhr = 0;
     eo.syncAt = 0;
+    eo.grund = [];
   }
 
   function eoEsc(x) {
@@ -166193,6 +166548,39 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return Math.max(250, Math.min(2200, ziel));
   }
 
+  // v1.9.5 BESTELLT: "Online multiplayer hat in eine Richtung geklappt, in die andere aber nicht. D.h. bei einem Spieler
+  // ist der Online-Gegner-Wagen nicht losgefahren." Ursache: Faehrt der Partner VIRTUELL auf derselben gebauten Bahn
+  // (echter Host, virtueller Gast; imStreckeUebernehmen laedt dem Gast genau den Bahncode des Hosts, info.c passt), sah der
+  // virtuelle Gast das echte Auto des Hosts fahren (imGeistLage rechnet Teil -> Bogen), der Lokale Zwilling beim echten
+  // Host blieb aber fuer immer stehen: eoQuellenSync nahm nur Partner mit g.echt. Virtuelle Proben sind Rundenanteile
+  // (Periode 1); hier werden sie ueber die Teillaengen (tileLengthM) in Teil + Anteil der eigenen Bahn umgerechnet.
+  let eoTeilTab = null;
+  function eoTeilTabelle(tiles) {
+    if (eoTeilTab && eoTeilTab.tiles === tiles && eoTeilTab.n === tiles.length) return eoTeilTab;
+    const n = tiles.length, cum = [0];
+    for (let i = 0; i < n; i++) {
+      const L = typeof tileLengthM === 'function' ? tileLengthM(tiles[i] && tiles[i].type) : null;
+      cum.push(cum[i] + (Number.isFinite(L) && L > 0 ? L : 0.43));
+    }
+    eoTeilTab = { tiles, n, cum, total: cum[n] };
+    return eoTeilTab;
+  }
+  // Rundenanteil (stetig ueber Runden, z. B. 2,37) -> Teile (Runden * n + Teil + Anteil), Tempo Runden/s -> Teile/s.
+  function eoVirtZiel(ziel, n) {
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    if (!ziel || !Number.isFinite(ziel.v) || !tiles || tiles.length !== n || !(n >= 3)) return null;
+    const T = eoTeilTabelle(tiles);
+    if (!(T.total > 0)) return null;
+    const runden = Math.floor(ziel.v);
+    const s = (ziel.v - runden) * T.total;
+    let k = 0;
+    while (k < n - 1 && T.cum[k + 1] <= s) k++;
+    const len = Math.max(1e-6, T.cum[k + 1] - T.cum[k]);
+    const f = Math.max(0, Math.min(0.999999, (s - T.cum[k]) / len));
+    const r = Number.isFinite(ziel.r) ? ziel.r * T.total / len : 0;
+    return { v: runden * n + k + f, q: 0, z: 0, r };
+  }
+
   // Ein Zeitschritt fuer den geglaetteten Sollort eines fernen Gegners: interpoliert aus dem
   // Probenpuffer (imGeistZiel mit adaptivem Verzug) und bewegt sich streng monoton (nie rueckwaerts).
   // v1.8.249: Meldet der Partner "neben der Bahn" (g.abseits), friert der Sollort am Abflugteil ein
@@ -166200,7 +166588,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function eoGegnerSchritt(e, g, tNow, dt, n, mono) {
     if (!g || !g.proben || !g.proben.length || !(n >= 3)) return false;
     const verzug = eoAdaptiverVerzug(g, mono);
-    const ziel = imGeistZiel(g, tNow - verzug);
+    const zielRoh = imGeistZiel(g, tNow - verzug);
+    // v1.9.5: virtueller Partner (Periode 1, Rundenanteil) -> Teile der eigenen Bahn.
+    const ziel = g.echt ? zielRoh : eoVirtZiel(zielRoh, n);
     if (!ziel || !Number.isFinite(ziel.v)) return false;
     const istAbseits = !!(g.mehr && g.abseits);
     e.abseits = istAbseits;
@@ -166278,17 +166668,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     if (!eoOptionAn() || virt) {
       eo.liste = [];
+      eo.grund = [];
       return eo.liste;
     }
     const meins = typeof imStrecke === 'function' ? imStrecke() : { c: '', n: 0 };
     const n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
     if (!meins.c || !(n >= 3)) {
       eo.liste = [];
+      eo.grund = [];
       return eo.liste;
     }
 
     const aktiv = {};
     const neuListe = [];
+    const grund = [];
+    const grundDazu = (name, text) => { grund.push({ name: String(name || '').trim() || 'Online', text }); };
 
     // 1. Internet Multiplayer (EU-WebSocket / WebRTC P2P oder Apps-Script-Relais)
     if (typeof im !== 'undefined' && im && im.an && im.raum && im.geister) {
@@ -166297,9 +166691,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const spieler = im.raum.spieler || [];
       for (const p of spieler) {
         if (!p || !p.pid || p.pid === im.pid) continue;
-        if (typeof imAktiv === 'function' && !imAktiv(p)) continue;
+        const pName = typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '');
+        if (typeof imAktiv === 'function' && !imAktiv(p)) { grundDazu(pName, 'ist nicht aktiv'); continue; }
         const info = p.info || {};
-        if (info.c !== meins.c) continue;
+        if (info.c !== meins.c) { grundDazu(pName, 'fährt eine andere Strecke'); continue; }
         const key = 'im:' + p.pid;
         const s = im.rennen && typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
         if (s && (s.n > 0 || s.f)) {
@@ -166307,13 +166702,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           eoRundenMitCache(tmp, eoRennenCacheKey('im', key), s.n, s.z, s.l, s.b);
         }
         const g = im.geister[p.pid];
-        if (!g || !g.echt || !g.proben || !g.proben.length) continue;
+        if (!g || !g.proben || !g.proben.length) { grundDazu(pName, 'noch keine Positionsdaten'); continue; }
+        // v1.9.5: auch virtuelle Partner auf GENAU derselben gebauten Bahn (info.c oben), ausser Hubschrauber/Flugzeug.
+        if (!g.echt && (info.m !== 'v' || (typeof imGeistIstFlug === 'function' && imGeistIstFlug(g)))) {
+          grundDazu(pName, 'fliegt, der Zwilling folgt nur Autos');
+          continue;
+        }
         const letzte = g.proben[g.proben.length - 1];
         const tG = g.p2pClock ? tP2p : tIm;
         const p2pAlter = g.p2pAt ? Math.max(0, mono - g.p2pAt) : Infinity;
         const serverAlter = Math.max(0, tG - letzte.t);
         const alter = Math.min(p2pAlter, serverAlter);
-        if (!(alter <= EO_STALE_MS)) continue;
+        if (!(alter <= EO_STALE_MS)) { grundDazu(pName, 'Positionsdaten veraltet'); continue; }
 
         const e = eo.nachId[key] || (eo.nachId[key] = {
           key, pid: String(p.pid), quelle: 'im', name: '', farbe: eoFarbeFuer(key),
@@ -166323,6 +166723,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         e.name = (typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '')).trim() || 'Online';
         e.alter = alter;
         e.geist = g;
+        e.virt = !g.echt;
         e.p2p = p2pAlter < 1800;
         e.fertig = !!(s && s.f);
         if (s) {
@@ -166376,6 +166777,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     Object.keys(eo.nachId).forEach((k) => { if (!aktiv[k]) delete eo.nachId[k]; });
     neuListe.sort((a, b) => a.key.localeCompare(b.key));
     eo.liste = neuListe;
+    eo.grund = grund;
     eoBindungenAbgleichen();
     return eo.liste;
   }
@@ -166923,7 +167325,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const d = eoDiskrepanz(e);
       if (d && d.text) out.push(d);
     }
+    // v1.9.5: Wartet ein Lokaler Zwilling ohne Partner, steht der Grund in derselben Zeile (#im-stand), kein neues Overlay.
+    for (const w of eoWarteGruende()) out.push({ name: w.name, text: w.text, wartet: true, amRand: false, gut: false });
     return out;
+  }
+
+  // v1.9.5: Warum ein laufender Lokaler Zwilling (Rolle 'online') wartet: je Mitspieler ohne Folgeprobe ein kurzer Grund.
+  function eoWarteGruende() {
+    if (!eoZwillingAktiv() || typeof garage === 'undefined' || !Array.isArray(garage)) return [];
+    eoQuellenSync(false);
+    const wartend = garage.some((c) => c && c.role === 'online' && !eoBindung(c));
+    if (!wartend) return [];
+    if (typeof vfAktiv === 'function' && vfAktiv()) return [];
+    const imRaum = typeof im !== 'undefined' && im && im.an && im.raum;
+    if (!imRaum) return [];
+    const gruende = (eo.grund || []).map((g) => ({ name: g.name, text: t(g.text) }));
+    if (!gruende.length && !eo.liste.length) gruende.push({ name: t('Online-Gegner'), text: t('kein Mitspieler im Rennen') });
+    return gruende;
   }
 
   function eoOvZusatzText(z) {
@@ -167055,7 +167473,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         : '';
       return t('Folgt') + ' ' + g.name + ' (' + weg + ')' + (d && d.text ? ' · ' + d.text : '') + stilTxt;
     }
-    return t('Wartet auf Online-Gegner auf derselben Strecke');
+    const w = eoWarteGruende();
+    return t('Wartet auf Online-Gegner auf derselben Strecke') + (w.length ? ' · ' + w.map((x) => x.name + ': ' + x.text).join(' · ') : '');
   }
   // ============================== VOREINSTELLUNGEN ==============================
   // presetControls() sucht NUR in #tab-options. Die Karte verspricht "nicht die
