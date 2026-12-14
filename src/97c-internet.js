@@ -4099,7 +4099,7 @@
     // die virtuelle Streckenkarte bleibt ausschliesslich im 3. Cockpit-Screen ("Rennen" / #ov-karte).
     const disk = typeof eoDiskrepanzListe === 'function' ? eoDiskrepanzListe() : [];
     if (disk.length) {
-      const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
+      const zHtml = disk.map((d) => '<div class="im-zw-z' + (d.amRand || d.abseits || d.wartet ? ' im-zw-rand' : (d.gut ? ' im-zw-ok' : '')) + '">'
         + '<b>' + imEsc(t('Zwilling')) + ' &rarr; ' + imEsc(d.name) + ':</b> ' + imEsc(d.text) + '</div>').join('');
       imEchtHud.zwEl.hidden = false;
       if (imEchtHud.zwEl._html !== zHtml) { imEchtHud.zwEl._html = zHtml; imEchtHud.zwEl.innerHTML = zHtml; }

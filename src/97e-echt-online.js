@@ -44,6 +44,7 @@
     bindung: {},       // carKey -> remoteKey (stabile 1:1-Zuordnung je physischem 'online'-Auto)
     letzteUhr: 0,      // performance.now() des letzten Schritts
     syncAt: 0,         // performance.now() des letzten Quellenabgleichs
+    grund: [],         // v1.9.5: warum ein Lokaler Zwilling wartet ({ name, text } je Mitspieler ohne Folgeprobe)
   };
 
   // ---- Optionen: #on-echt-online (Gegner auf Karte/Zeiten) & #on-echt-zwilling (optionales physisches Zwillingsauto) ----
@@ -118,6 +119,7 @@
     eo.bindung = {};
     eo.letzteUhr = 0;
     eo.syncAt = 0;
+    eo.grund = [];
   }
 
   function eoEsc(x) {
@@ -209,6 +211,39 @@
     return Math.max(250, Math.min(2200, ziel));
   }
 
+  // v1.9.5 BESTELLT: "Online multiplayer hat in eine Richtung geklappt, in die andere aber nicht. D.h. bei einem Spieler
+  // ist der Online-Gegner-Wagen nicht losgefahren." Ursache: Faehrt der Partner VIRTUELL auf derselben gebauten Bahn
+  // (echter Host, virtueller Gast; imStreckeUebernehmen laedt dem Gast genau den Bahncode des Hosts, info.c passt), sah der
+  // virtuelle Gast das echte Auto des Hosts fahren (imGeistLage rechnet Teil -> Bogen), der Lokale Zwilling beim echten
+  // Host blieb aber fuer immer stehen: eoQuellenSync nahm nur Partner mit g.echt. Virtuelle Proben sind Rundenanteile
+  // (Periode 1); hier werden sie ueber die Teillaengen (tileLengthM) in Teil + Anteil der eigenen Bahn umgerechnet.
+  let eoTeilTab = null;
+  function eoTeilTabelle(tiles) {
+    if (eoTeilTab && eoTeilTab.tiles === tiles && eoTeilTab.n === tiles.length) return eoTeilTab;
+    const n = tiles.length, cum = [0];
+    for (let i = 0; i < n; i++) {
+      const L = typeof tileLengthM === 'function' ? tileLengthM(tiles[i] && tiles[i].type) : null;
+      cum.push(cum[i] + (Number.isFinite(L) && L > 0 ? L : 0.43));
+    }
+    eoTeilTab = { tiles, n, cum, total: cum[n] };
+    return eoTeilTab;
+  }
+  // Rundenanteil (stetig ueber Runden, z. B. 2,37) -> Teile (Runden * n + Teil + Anteil), Tempo Runden/s -> Teile/s.
+  function eoVirtZiel(ziel, n) {
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    if (!ziel || !Number.isFinite(ziel.v) || !tiles || tiles.length !== n || !(n >= 3)) return null;
+    const T = eoTeilTabelle(tiles);
+    if (!(T.total > 0)) return null;
+    const runden = Math.floor(ziel.v);
+    const s = (ziel.v - runden) * T.total;
+    let k = 0;
+    while (k < n - 1 && T.cum[k + 1] <= s) k++;
+    const len = Math.max(1e-6, T.cum[k + 1] - T.cum[k]);
+    const f = Math.max(0, Math.min(0.999999, (s - T.cum[k]) / len));
+    const r = Number.isFinite(ziel.r) ? ziel.r * T.total / len : 0;
+    return { v: runden * n + k + f, q: 0, z: 0, r };
+  }
+
   // Ein Zeitschritt fuer den geglaetteten Sollort eines fernen Gegners: interpoliert aus dem
   // Probenpuffer (imGeistZiel mit adaptivem Verzug) und bewegt sich streng monoton (nie rueckwaerts).
   // v1.8.249: Meldet der Partner "neben der Bahn" (g.abseits), friert der Sollort am Abflugteil ein
@@ -216,7 +251,9 @@
   function eoGegnerSchritt(e, g, tNow, dt, n, mono) {
     if (!g || !g.proben || !g.proben.length || !(n >= 3)) return false;
     const verzug = eoAdaptiverVerzug(g, mono);
-    const ziel = imGeistZiel(g, tNow - verzug);
+    const zielRoh = imGeistZiel(g, tNow - verzug);
+    // v1.9.5: virtueller Partner (Periode 1, Rundenanteil) -> Teile der eigenen Bahn.
+    const ziel = g.echt ? zielRoh : eoVirtZiel(zielRoh, n);
     if (!ziel || !Number.isFinite(ziel.v)) return false;
     const istAbseits = !!(g.mehr && g.abseits);
     e.abseits = istAbseits;
@@ -294,17 +331,21 @@
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     if (!eoOptionAn() || virt) {
       eo.liste = [];
+      eo.grund = [];
       return eo.liste;
     }
     const meins = typeof imStrecke === 'function' ? imStrecke() : { c: '', n: 0 };
     const n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
     if (!meins.c || !(n >= 3)) {
       eo.liste = [];
+      eo.grund = [];
       return eo.liste;
     }
 
     const aktiv = {};
     const neuListe = [];
+    const grund = [];
+    const grundDazu = (name, text) => { grund.push({ name: String(name || '').trim() || 'Online', text }); };
 
     // 1. Internet Multiplayer (EU-WebSocket / WebRTC P2P oder Apps-Script-Relais)
     if (typeof im !== 'undefined' && im && im.an && im.raum && im.geister) {
@@ -313,9 +354,10 @@
       const spieler = im.raum.spieler || [];
       for (const p of spieler) {
         if (!p || !p.pid || p.pid === im.pid) continue;
-        if (typeof imAktiv === 'function' && !imAktiv(p)) continue;
+        const pName = typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '');
+        if (typeof imAktiv === 'function' && !imAktiv(p)) { grundDazu(pName, 'ist nicht aktiv'); continue; }
         const info = p.info || {};
-        if (info.c !== meins.c) continue;
+        if (info.c !== meins.c) { grundDazu(pName, 'fährt eine andere Strecke'); continue; }
         const key = 'im:' + p.pid;
         const s = im.rennen && typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
         if (s && (s.n > 0 || s.f)) {
@@ -323,13 +365,18 @@
           eoRundenMitCache(tmp, eoRennenCacheKey('im', key), s.n, s.z, s.l, s.b);
         }
         const g = im.geister[p.pid];
-        if (!g || !g.echt || !g.proben || !g.proben.length) continue;
+        if (!g || !g.proben || !g.proben.length) { grundDazu(pName, 'noch keine Positionsdaten'); continue; }
+        // v1.9.5: auch virtuelle Partner auf GENAU derselben gebauten Bahn (info.c oben), ausser Hubschrauber/Flugzeug.
+        if (!g.echt && (info.m !== 'v' || (typeof imGeistIstFlug === 'function' && imGeistIstFlug(g)))) {
+          grundDazu(pName, 'fliegt, der Zwilling folgt nur Autos');
+          continue;
+        }
         const letzte = g.proben[g.proben.length - 1];
         const tG = g.p2pClock ? tP2p : tIm;
         const p2pAlter = g.p2pAt ? Math.max(0, mono - g.p2pAt) : Infinity;
         const serverAlter = Math.max(0, tG - letzte.t);
         const alter = Math.min(p2pAlter, serverAlter);
-        if (!(alter <= EO_STALE_MS)) continue;
+        if (!(alter <= EO_STALE_MS)) { grundDazu(pName, 'Positionsdaten veraltet'); continue; }
 
         const e = eo.nachId[key] || (eo.nachId[key] = {
           key, pid: String(p.pid), quelle: 'im', name: '', farbe: eoFarbeFuer(key),
@@ -339,6 +386,7 @@
         e.name = (typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '')).trim() || 'Online';
         e.alter = alter;
         e.geist = g;
+        e.virt = !g.echt;
         e.p2p = p2pAlter < 1800;
         e.fertig = !!(s && s.f);
         if (s) {
@@ -392,6 +440,7 @@
     Object.keys(eo.nachId).forEach((k) => { if (!aktiv[k]) delete eo.nachId[k]; });
     neuListe.sort((a, b) => a.key.localeCompare(b.key));
     eo.liste = neuListe;
+    eo.grund = grund;
     eoBindungenAbgleichen();
     return eo.liste;
   }
@@ -939,7 +988,23 @@
       const d = eoDiskrepanz(e);
       if (d && d.text) out.push(d);
     }
+    // v1.9.5: Wartet ein Lokaler Zwilling ohne Partner, steht der Grund in derselben Zeile (#im-stand), kein neues Overlay.
+    for (const w of eoWarteGruende()) out.push({ name: w.name, text: w.text, wartet: true, amRand: false, gut: false });
     return out;
+  }
+
+  // v1.9.5: Warum ein laufender Lokaler Zwilling (Rolle 'online') wartet: je Mitspieler ohne Folgeprobe ein kurzer Grund.
+  function eoWarteGruende() {
+    if (!eoZwillingAktiv() || typeof garage === 'undefined' || !Array.isArray(garage)) return [];
+    eoQuellenSync(false);
+    const wartend = garage.some((c) => c && c.role === 'online' && !eoBindung(c));
+    if (!wartend) return [];
+    if (typeof vfAktiv === 'function' && vfAktiv()) return [];
+    const imRaum = typeof im !== 'undefined' && im && im.an && im.raum;
+    if (!imRaum) return [];
+    const gruende = (eo.grund || []).map((g) => ({ name: g.name, text: t(g.text) }));
+    if (!gruende.length && !eo.liste.length) gruende.push({ name: t('Online-Gegner'), text: t('kein Mitspieler im Rennen') });
+    return gruende;
   }
 
   function eoOvZusatzText(z) {
@@ -1071,5 +1136,6 @@
         : '';
       return t('Folgt') + ' ' + g.name + ' (' + weg + ')' + (d && d.text ? ' · ' + d.text : '') + stilTxt;
     }
-    return t('Wartet auf Online-Gegner auf derselben Strecke');
+    const w = eoWarteGruende();
+    return t('Wartet auf Online-Gegner auf derselben Strecke') + (w.length ? ' · ' + w.map((x) => x.name + ': ' + x.text).join(' · ') : '');
   }

@@ -41505,7 +41505,8 @@
 
       const liste = eoQuellenSync(true);
       const ids = liste.map((x) => x.pid).sort().join(',');
-      if (ids !== 'p2p,rel') f.push('Filter falsch: ' + ids + ' statt p2p,rel');
+      // v1.9.5: ein virtueller Partner auf GENAU derselben Bahn zaehlt jetzt mit (Lokaler Zwilling folgt ihm), andere Bahn und veraltet nicht.
+      if (ids !== 'p2p,rel,virt') f.push('Filter falsch: ' + ids + ' statt p2p,rel,virt');
 
       // Monotonie: vorwaerts Proben + leicht zurueckspringende Probe -> Sollort geht NIE rueckwaerts.
       const e = eo.nachId['im:p2p'];
@@ -41525,10 +41526,118 @@
       gP2p.p2pAt = mono - EO_STALE_MS - 1000;
       gP2p.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
       im.geister.rel.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
+      im.geister.virt.p2pAt = mono - EO_STALE_MS - 1000;
+      im.geister.virt.proben.forEach((p) => { p.t = t0 - EO_STALE_MS - 2000; });
       if (eoQuellenSync(true).length !== 0) f.push('veraltete Gegner nicht entfernt');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally { stEoZurueck(m); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code + Modus r (P2P + Relais), streng monoton, bei Stille entfernt' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code, Modus r oder virtuell auf derselben Bahn (P2P + Relais), streng monoton, bei Stille entfernt' };
+  });
+
+  // ---- v1.9.5 BESTELLT: "Online multiplayer hat in eine Richtung geklappt, in die andere aber nicht. D.h. bei einem Spieler
+  // ist der Online-Gegner-Wagen nicht losgefahren." Zwei simulierte Seiten (Host H und Gast G) ueber die echten Empfangswege
+  // (EU-Server imCfGeistFuettern und WebRTC imP2pGeistFuettern): der Lokale Zwilling wartet, solange der Partner steht, und
+  // faehrt los, sobald der Partner losfaehrt, in BEIDE Richtungen und mit echtem wie virtuellem Partner auf derselben Bahn.
+  stAdd('Online-Echt v1.9.5: Lokaler Zwilling faehrt in beide Richtungen los (Host->Gast und Gast->Host, echter und virtueller Partner, EU-Server und P2P)', () => {
+    const f = [];
+    const mass = [];
+    const m = stEoMerken();
+    const modusVor = typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt';
+    const cfVor = { aktiv: imCf.aktiv, clockReady: imCf.clockReady, clockOff: imCf.clockOff };
+    const p2pVor = { clockReady: imP2p.clockReady, clockOff: imP2p.clockOff, hostPid: imP2p.hostPid };
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length, code = trackToCode(tr.tiles);
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceMode = 'laps'; raceFormationLap = false;
+      eoOptionSetzen(true);
+      eoZwillingSetzen(true);
+      Object.assign(imCf, { aktiv: false, clockReady: false, clockOff: 0 });
+      Object.assign(imP2p, { clockReady: false, clockOff: 0, hostPid: 'H' });
+      const zwillingBauen = () => {
+        eoZuruecksetzen();
+        garage.splice(0, garage.length);
+        const twin = simAutoBauen(0);
+        twin.role = 'online'; twin.sim = false;
+        twin.rx = { properties: { writeWithoutResponse: true }, writeValueWithoutResponse() { return Promise.resolve(); } };
+        garage.push(twin);
+        return twin;
+      };
+      const raumSetzen = (ich, partnerModus, partnerCode) => {
+        Object.assign(im, { an: true, code: 'ZW195', pid: ich, offset: 0, rennen: { nr: 1, gestartet: true, pt: 'r' }, geister: {} });
+        const sp = (pid, name) => {
+          const mo = pid === ich ? 'r' : partnerModus;
+          return { pid, name, alter: 0.1, info: { m: mo, c: pid === ich ? code : partnerCode }, s: { r: '1', n: 0, f: 0, pt: mo } };
+        };
+        im.raum = { host: 'H', phase: 'rennen', plan: { modus: 'laps', limit: 3 }, spieler: [sp('H', 'Hanna'), sp('G', 'Gero')] };
+      };
+      const fall = (ich, partner, partnerModus, weg) => {
+        const twin = zwillingBauen();
+        startGhost(twin);
+        twin.tileCount = 0; twin.tileCode = 0x10; twin.lastCodeAt = rennZeitJetzt(); twin.tileAt = rennZeitJetzt();
+        twin.ghost.tileIndex = 0; twin.ghost.lastCount = 0; twin.ghost.tileStart = rennZeitJetzt(); twin.ghost.ortSicher = true;
+        raumSetzen(ich, partnerModus, code);
+        const virt = partnerModus === 'v';
+        const fuettern = weg === 'cf' ? imCfGeistFuettern : imP2pGeistFuettern;
+        const t0 = Date.now();
+        // Probe wie beim Sender: echt Teil + Anteil, virtuell Rundenanteil; Tempo jeweils in Runden je s.
+        const probe = (dt, teile, teileJeS) => imSampleEncode({ t: t0 + dt, v: virt ? teile / n : teile, q: 0, rate: teileJeS / n });
+        const name = (ich === 'H' ? 'Gast->Host' : 'Host->Gast') + ' ' + (virt ? 'virtuell' : 'echt') + ' ' + weg;
+        try {
+          // 1. Partner steht am Start: Zwilling wartet.
+          fuettern(partner, probe(-900, 0, 0));
+          fuettern(partner, probe(-700, 0, 0));
+          eoQuellenSync(true);
+          const tSteht = eoZielTempo(twin, 0.55, 0, 0, rennZeitJetzt());
+          if (tSteht !== 0 || !twin.ghost.onlineWartet) f.push(name + ': wartet nicht, solange der Partner steht (' + tSteht + ')');
+          // 2. Partner faehrt los: Zwilling faehrt los.
+          fuettern(partner, probe(-300, 0.2, 4));
+          fuettern(partner, probe(-150, 0.8, 4));
+          fuettern(partner, probe(-20, 1.3, 4));
+          eoQuellenSync(true);
+          const tLos = eoZielTempo(twin, 0.55, 0, 0, rennZeitJetzt());
+          const geb = eoBindung(twin);
+          if (!(tLos > 0.3) || twin.ghost.onlineWartet || !geb) {
+            f.push(name + ': Zwilling faehrt nicht los (Tempo ' + tLos + ', gebunden ' + !!geb + ', Gruende ' + JSON.stringify(typeof eoWarteGruende === 'function' ? eoWarteGruende() : null) + ')');
+          } else if (!(geb.rate > 1.5 && geb.rate < 8)) {
+            f.push(name + ': Partnertempo falsch umgerechnet ' + geb.rate);
+          } else {
+            mass.push(name + ' ' + tLos.toFixed(2));
+          }
+        } finally { stopGhost(twin); }
+      };
+      for (const weg of ['cf', 'p2p']) {
+        for (const pm of ['r', 'v']) {
+          fall('G', 'H', pm, weg);   // Host -> Gast: der Gast hat den Zwilling, der Host faehrt
+          fall('H', 'G', pm, weg);   // Gast -> Host: der Host hat den Zwilling, der Gast faehrt
+        }
+      }
+
+      // 3. Diagnose im bestehenden Status (Garage-Karte und Zeile in #im-stand), kein neues Overlay.
+      const twinD = zwillingBauen();
+      raumSetzen('H', 'r', 'SG2R2G2R2');
+      eoQuellenSync(true);
+      const gs1 = eoGarageStatus(twinD);
+      if (gs1.indexOf(t('fährt eine andere Strecke')) < 0 || gs1.indexOf('Gero') < 0) f.push('Wartegrund andere Strecke fehlt: ' + gs1);
+      raumSetzen('H', 'r', code);
+      eoQuellenSync(true);
+      const gs2 = eoGarageStatus(twinD);
+      if (gs2.indexOf(t('noch keine Positionsdaten')) < 0) f.push('Wartegrund ohne Positionsdaten fehlt: ' + gs2);
+      const disk = eoDiskrepanzListe();
+      if (!disk.some((d) => d.wartet && d.name === 'Gero' && d.text === t('noch keine Positionsdaten'))) {
+        f.push('Wartegrund fehlt in der #im-stand-Zeile: ' + JSON.stringify(disk));
+      }
+      if (!f.length) mass.push('Wartegrund im Garage-Status und #im-stand');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(imCf, cfVor);
+      Object.assign(imP2p, p2pVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(modusVor);
+      stEoZurueck(m);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
   stAdd('Online-Echt v1.8.166: WLAN-Mehrspieler echt (w-Feld nur bei Modus r + gleicher Code, 500-ms-Takt, Info-Screen ohne Echo, Option aus/an)', () => {
