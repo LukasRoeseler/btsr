@@ -41612,6 +41612,88 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code, Modus r oder virtuell auf derselben Bahn (P2P + Relais), streng monoton, bei Stille entfernt' };
   });
 
+  // ---- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern in
+  // das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand) und Server/Latenz (#race-mp-badge) stehen im
+  // Zeitenfeld des Cockpits statt schwebend ueber ihm, #vf-mp-badge gibt es nicht mehr, die Zuschauerleiste traegt den
+  // Kachel- und Knopfstil des virtuellen HUD statt runder Pillen.
+  stAdd('Online v1.9.5: Mehrspieler-Stand und Serverlatenz im Cockpit-Zeitenfeld statt schwebender Overlays, Zuschauerleiste im HUD-Stil', () => {
+    const f = [], mass = [];
+    const mIm = stImMerken();
+    const rsVor = raceState;
+    const raceTab = $('tab-race');
+    const tabVor = !!(raceTab && raceTab.classList.contains('active'));
+    const cfVor = { aktiv: imCf.aktiv, state: imCf.state, rtt: imCf.rtt };
+    try {
+      const stand = $('im-stand');
+      const badge = $('race-mp-badge');
+      const box = $('race-lap-list') ? $('race-lap-list').parentElement : null;
+      // 1. Platz im Markup: im Zeitenfeld (.gt3-right > .gt3-box), Badge in seiner Kopfzeile, nichts schwebt.
+      if (!stand || !stand.closest('#race-dash .gt3-right > .gt3-box') || stand.parentElement !== box) f.push('#im-stand nicht im Zeitenfeld des Cockpits');
+      if (!badge || !badge.closest('#im-stand .gt3-mp-kopf')) f.push('#race-mp-badge nicht in der Kopfzeile von #im-stand');
+      if (badge && badge.closest('.race-corner')) f.push('#race-mp-badge noch in der Ecke oben');
+      if (document.querySelector('#vf-mp-badge, .vf-mp-badge')) f.push('#vf-mp-badge noch im Dokument');
+      // 2. Echtes MP-Rennen: Stand sichtbar, Tabelle + Titel + Latenz, eigene Rundenliste weicht, keine feste Position.
+      const code = trackToCode((currentTrackTiles && currentTrackTiles.length) ? currentTrackTiles : codeToTrack('SG3R2HG2R2G2').tiles);
+      Object.assign(im, { an: true, code: 'UI195', pid: 'ich', offset: 0, geister: {}, rennen: { nr: 1, gestartet: true, pt: 'r' } });
+      im.raum = { host: 'ich', phase: 'rennen', plan: { modus: 'laps', limit: 5 }, max: 8, spieler: [
+        { pid: 'ich', name: 'Ich', alter: 0.1, info: { m: 'r', c: code }, s: { r: '1', n: 2, z: 17100, l: 8400, b: 8400, f: 0, pt: 'r' } },
+        { pid: 'lisa', name: 'Lisa', alter: 0.1, info: { m: 'r', c: code }, s: { r: '1', n: 2, z: 16300, l: 8100, b: 8100, f: 0, pt: 'r' } }] };
+      Object.assign(imCf, { aktiv: true, state: 'open', rtt: 37 });
+      raceState = 'racing';
+      if (raceTab) raceTab.classList.add('active');
+      imStandZeichnen();
+      imHudBadgeUpdate(true);
+      if (stand) {
+        const cs = getComputedStyle(stand);
+        if (stand.hidden || stand.textContent.indexOf('8.100') < 0) f.push('Stand im Rennen nicht sichtbar oder ohne Zeiten');
+        if (cs.position === 'fixed' || cs.position === 'absolute') f.push('#im-stand schwebt noch (position ' + cs.position + ')');
+        const titel = stand.querySelector('.gt3-mp-kopf .im-stand-titel');
+        if (!titel || titel.textContent.indexOf('UI195') < 0) f.push('Titel mit Raumcode fehlt in der Kopfzeile');
+        if (!stand.querySelector('.gt3-mp-kopf.gt3-lbl')) f.push('Kopfzeile ohne .gt3-lbl');
+        if (badge && (badge.hidden || badge.textContent.indexOf('37 ms') < 0)) f.push('Latenz fehlt in der Kopfzeile: ' + (badge && badge.textContent));
+        if (box && (!box.classList.contains('gt3-mit-mp') || getComputedStyle($('race-lap-list')).display !== 'none')) f.push('eigene Rundenliste weicht nicht');
+        // Neuzeichnen darf Kopfzeile und Badge nicht zerstoeren.
+        imEchtHud.tabEl = null;
+        imStandZeichnen();
+        if (!$('race-mp-badge') || $('race-mp-badge') !== badge || !stand.querySelector('.gt3-mp-kopf')) f.push('Neuaufbau zerstoert die Kopfzeile');
+        if (stand.querySelectorAll('table').length !== 1 || !stand.querySelector('.im-stand-zw')) f.push('Neuaufbau: Tabelle oder Zwillingszeile doppelt/fehlt');
+        mass.push('Stand + Latenz im Zeitenfeld (' + badge.textContent + ')');
+      }
+      // 3. Ohne Raum: Stand weg, eigene Rundenliste wieder da.
+      im.an = false; im.raum = null; im.rennen = null;
+      imStandZeichnen();
+      if (stand && !stand.hidden) f.push('Stand ohne Raum noch sichtbar');
+      if (box && box.classList.contains('gt3-mit-mp')) f.push('Rundenliste ohne Raum noch verdeckt');
+      // 4. Zuschauerleiste: Kachel- und Knopfstil des HUD (eckig, blaue Oberkante), keine Pille.
+      const probe = document.createElement('div');
+      probe.className = 'vf-schicht';
+      probe.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:400px;visibility:hidden';
+      probe.innerHTML = '<div class="vf-zuschauer-bar"><button type="button" data-vf="z-prev">&larr;</button>'
+        + '<div class="vf-z-info vf-kachel"><span class="vf-z-name">X</span><span class="vf-z-meta">Y</span></div>'
+        + '<button type="button" class="vf-z-raum" data-vf="z-raum">Z</button></div>';
+      document.body.appendChild(probe);
+      try {
+        const bar = probe.querySelector('.vf-zuschauer-bar');
+        const kn = probe.querySelector('button');
+        const info = probe.querySelector('.vf-z-info');
+        const kh = getComputedStyle(kn);
+        if (parseFloat(getComputedStyle(bar).borderTopLeftRadius) > 0 || parseFloat(kh.borderTopLeftRadius) > 0) f.push('Zuschauerleiste noch rund');
+        if (parseFloat(kh.borderTopWidth) < 2 || parseFloat(getComputedStyle(info).borderTopWidth) < 2) f.push('Zuschauerleiste ohne Kachel-Oberkante');
+        if (getComputedStyle(bar).backgroundColor !== 'rgba(0, 0, 0, 0)') f.push('Zuschauerleiste hat noch einen eigenen Pillen-Hintergrund');
+      } finally { probe.remove(); }
+      mass.push('Zuschauerleiste eckig mit Kachel-Oberkante');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      raceState = rsVor;
+      Object.assign(imCf, cfVor);
+      if (raceTab && !tabVor) raceTab.classList.remove('active');
+      stImZurueck(mIm);
+      imStandZeichnen();
+      imHudBadgeUpdate(true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   // ---- v1.9.5 BESTELLT: "Online multiplayer hat in eine Richtung geklappt, in die andere aber nicht. D.h. bei einem Spieler
   // ist der Online-Gegner-Wagen nicht losgefahren." Zwei simulierte Seiten (Host H und Gast G) ueber die echten Empfangswege
   // (EU-Server imCfGeistFuettern und WebRTC imP2pGeistFuettern): der Lokale Zwilling wartet, solange der Partner steht, und

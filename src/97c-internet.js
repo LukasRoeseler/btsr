@@ -4924,7 +4924,8 @@
        (.gt3-right > .gt3-box, unter .gt3-times): Haarlinie und Beschriftung wie die Rundenliste. */
     #im-stand[hidden] { display: none !important; }
     #im-stand { margin-top: clamp(3px, .6vw, 6px); padding-top: clamp(3px, .6vw, 6px); border-top: 1px solid var(--gt3-line);
-      font-size: clamp(11px, 1.45vw, 15px); line-height: 1.3; min-width: 0; overflow: hidden; }
+      font-size: clamp(11px, 1.45vw, 15px); line-height: 1.25; min-width: 0; overflow: hidden; max-height: 10.5em; }
+    /* Wie die Rundenliste (v0.9.31) begrenzt: ein voller Raum schneidet unten ab, statt das Cockpit zu strecken. */
     #im-stand .gt3-mp-kopf { display: flex; align-items: baseline; gap: .6em; margin-bottom: 2px; }
     #im-stand .im-stand-titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .gt3-box.gt3-mit-mp > .gt3-laps { display: none; }
