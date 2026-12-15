@@ -4074,6 +4074,14 @@
     max-height: calc(100% - 32px); overflow: auto; background: rgba(8,10,14,.9); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 10px 12px; }
   .vf-mk-plan svg { width: 100%; height: auto; max-height: 50vh; display: block; margin: 6px 0; }
   .vf-mk-plan small { display: block; font-size: 12px; opacity: .85; }
+  /* v1.9.13: Bildwinkel-Abgleich der AR-Gyro (unten, damit der Boden in der Bildmitte frei bleibt) */
+  .vf-gy-bw-feld { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7;
+    width: min(440px, calc(100% - 32px)); background: rgba(8,10,14,.86); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 8px 12px; }
+  .vf-gy-bw-feld small { display: block; font-size: 12px; opacity: .85; margin: 4px 0; }
+  .vf-gy-bw-zeile { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .vf-gy-bw-zeile input[type=range] { flex: 1; min-width: 0; }
+  .vf-gy-bw-wert { min-width: 7em; text-align: right; font-variant-numeric: tabular-nums; }
+  .vf-gy-bw-zeile button { flex: 1; padding: .4em .6em; border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid var(--vf-linie); font: inherit; }
   .vf-mk-leiste { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 22%; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
   .vf-mk-leiste > * { padding: .45em .8em; border-radius: 8px; background: rgba(8,10,14,.72); color: #fff; border: 1px solid var(--vf-linie);
     font: inherit; font-size: calc(var(--vf-s) * .7); text-decoration: none; text-align: center; cursor: pointer; }
