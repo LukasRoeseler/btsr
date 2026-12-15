@@ -4074,6 +4074,14 @@
     max-height: calc(100% - 32px); overflow: auto; background: rgba(8,10,14,.9); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 10px 12px; }
   .vf-mk-plan svg { width: 100%; height: auto; max-height: 50vh; display: block; margin: 6px 0; }
   .vf-mk-plan small { display: block; font-size: 12px; opacity: .85; }
+  /* v1.9.13: Bildwinkel-Abgleich der AR-Gyro (unten, damit der Boden in der Bildmitte frei bleibt) */
+  .vf-gy-bw-feld { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7;
+    width: min(440px, calc(100% - 32px)); background: rgba(8,10,14,.86); color: #fff; border: 1px solid var(--vf-linie); border-radius: 10px; padding: 8px 12px; }
+  .vf-gy-bw-feld small { display: block; font-size: 12px; opacity: .85; margin: 4px 0; }
+  .vf-gy-bw-zeile { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .vf-gy-bw-zeile input[type=range] { flex: 1; min-width: 0; }
+  .vf-gy-bw-wert { min-width: 7em; text-align: right; font-variant-numeric: tabular-nums; }
+  .vf-gy-bw-zeile button { flex: 1; padding: .4em .6em; border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid var(--vf-linie); font: inherit; }
   .vf-mk-leiste { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 22%; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
   .vf-mk-leiste > * { padding: .45em .8em; border-radius: 8px; background: rgba(8,10,14,.72); color: #fff; border: 1px solid var(--vf-linie);
     font: inherit; font-size: calc(var(--vf-s) * .7); text-decoration: none; text-align: center; cursor: pointer; }
@@ -7759,6 +7767,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>AR-Gyro (WIP) ruhiger und genauer: Die Lage des Handys wird jetzt mit Quaternionen gerechnet (kein Umkippen mehr beim Blick zum Horizont im Querformat), wo vorhanden direkt aus der Sensor-API. Ein One-Euro-Filter beruhigt die Strecke im Stillstand ohne Nachlauf beim Schwenken, der Kreisel sagt die Lage f&#252;r das gezeigte Kamerabild voraus, und der Kameraverzug wird w&#228;hrend der Bodenverfolgung gemessen und f&#252;r dieses Ger&#228;t gemerkt. Der Bildwinkel gilt jetzt f&#252;r die lange Bildseite (im Hochformat lag die Strecke vorher zu klein) und l&#228;sst sich in der AR-Leiste je Kamera abgleichen. Findet die Bodenverfolgung die Strecke wieder, gleitet sie an ihren Platz statt zu springen; Hoch- und Querformat wechseln ohne Sprung.</li>
         <li>Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardm&#228;&#223;ig ausgeblendet und wird beim Bl&#228;ttern &#252;bersprungen. Wer ihn braucht, blendet ihn unter Optionen &gt; Allgemein (Ansicht Erweitert) mit &#8222;Boxenschirm im Cockpit&#8220; wieder ein. Boxenstopps funktionieren unver&#228;ndert.</li>
         <li>Mehrspieler: Keine schwebenden Anzeigen mehr &#252;ber dem Cockpit. Der Mehrspieler-Stand und die Serverlatenz stehen jetzt im Zeitenfeld des echten Cockpits (unter Aktuelle/Letzte/Beste Zeit), die Zuschauer-Leiste im virtuellen Fahren hat den Stil der &#252;brigen Anzeigen.</li>
         <li>Internet-Mehrspieler: Der Lokale Zwilling (Garagenrolle Online-Gegner) f&#228;hrt jetzt auch los, wenn der Partner virtuell auf derselben gebauten Bahn f&#228;hrt. Bisher klappte es nur in eine Richtung: der virtuelle Gast sah das echte Auto des Hosts fahren, der Zwilling beim echten Host blieb aber stehen. Wartet ein Zwilling, steht der Grund in der Garagenkarte und in der Mehrspieler-Zeile im Cockpit (andere Strecke, noch keine oder veraltete Positionsdaten).</li>
@@ -19540,6 +19549,11 @@
     "Internet-Mehrspieler: Der Lokale Zwilling (Garagenrolle Online-Gegner) fährt jetzt auch los, wenn der Partner virtuell auf derselben gebauten Bahn fährt. Bisher klappte es nur in eine Richtung: der virtuelle Gast sah das echte Auto des Hosts fahren, der Zwilling beim echten Host blieb aber stehen. Wartet ein Zwilling, steht der Grund in der Garagenkarte und in der Mehrspieler-Zeile im Cockpit (andere Strecke, noch keine oder veraltete Positionsdaten).": "Internet multiplayer: the Local Twin (garage role Online opponent) now also starts when the partner drives virtually on the same built track. Before, it only worked in one direction: the virtual guest saw the host's real car drive, but the twin at the real host stayed put. If a twin waits, the reason is shown on its garage card and in the multiplayer line in the cockpit (other track, no or outdated position data).",
     "Mehrspieler: Keine schwebenden Anzeigen mehr über dem Cockpit. Der Mehrspieler-Stand und die Serverlatenz stehen jetzt im Zeitenfeld des echten Cockpits (unter Aktuelle/Letzte/Beste Zeit), die Zuschauer-Leiste im virtuellen Fahren hat den Stil der übrigen Anzeigen.": "Multiplayer: no more floating displays on top of the cockpit. The multiplayer standings and the server latency now sit in the times panel of the real cockpit (below current, last and best time), and the spectator bar in virtual driving matches the style of the other displays.",
     "Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardmäßig ausgeblendet und wird beim Blättern übersprungen. Wer ihn braucht, blendet ihn unter Optionen > Allgemein (Ansicht Erweitert) mit „Boxenschirm im Cockpit“ wieder ein. Boxenstopps funktionieren unverändert.": "Cockpit (real driving): the 2nd cockpit screen for pit stop planning is now hidden by default and skipped when paging. If you need it, show it again under Options > General (Advanced view) with “Pit screen in the cockpit”. Pit stops work as before.",
+    "Bildwinkel": "Field of view",
+    "Bildwinkel abgleichen": "Calibrate field of view",
+    "Verzug": "Delay",
+    "Strecke platzieren und das Handy langsam auf und ab neigen. Rutscht die Strecke über den Boden, den Regler schieben, bis sie liegen bleibt. Der Wert gilt für diese Kamera.": "Place the track and slowly tilt the phone up and down. If the track slides across the floor, move the slider until it stays put. The value applies to this camera.",
+    "AR-Gyro (WIP) ruhiger und genauer: Die Lage des Handys wird jetzt mit Quaternionen gerechnet (kein Umkippen mehr beim Blick zum Horizont im Querformat), wo vorhanden direkt aus der Sensor-API. Ein One-Euro-Filter beruhigt die Strecke im Stillstand ohne Nachlauf beim Schwenken, der Kreisel sagt die Lage für das gezeigte Kamerabild voraus, und der Kameraverzug wird während der Bodenverfolgung gemessen und für dieses Gerät gemerkt. Der Bildwinkel gilt jetzt für die lange Bildseite (im Hochformat lag die Strecke vorher zu klein) und lässt sich in der AR-Leiste je Kamera abgleichen. Findet die Bodenverfolgung die Strecke wieder, gleitet sie an ihren Platz statt zu springen; Hoch- und Querformat wechseln ohne Sprung.": "AR-Gyro (WIP) steadier and more accurate: the phone's orientation is now computed with quaternions (no more flipping when looking at the horizon in landscape), directly from the Sensor API where available. A One Euro filter calms the track when still without lag when panning, the gyro predicts the orientation for the camera frame on screen, and the camera delay is measured during floor tracking and remembered for this device. The field of view now refers to the long image side (in portrait the track used to be too small) and can be calibrated per camera in the AR bar. When floor tracking finds the track again, it glides into place instead of jumping; switching between portrait and landscape no longer jumps.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22441,6 +22455,10 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Bildwinkel": "Campo de visión",
+    "Bildwinkel abgleichen": "Calibrar campo de visión",
+    "Verzug": "Retardo",
+    "Strecke platzieren und das Handy langsam auf und ab neigen. Rutscht die Strecke über den Boden, den Regler schieben, bis sie liegen bleibt. Der Wert gilt für diese Kamera.": "Coloca el circuito e inclina el móvil despacio arriba y abajo. Si el circuito se desliza sobre el suelo, mueve el control hasta que se quede quieto. El valor se aplica a esta cámara.",
     "Boxenschirm im Cockpit": "Pantalla de boxes en la cabina",
     "Der zweite Cockpit-Schirm zum Planen des Boxenstopps (Reifen, Tanken, Reparatur). Aus (Vorgabe): Er wird beim Blättern übersprungen. Boxenstopps funktionieren in beiden Fällen wie eingestellt.": "La segunda pantalla de la cabina para planificar la parada en boxes (neumáticos, repostaje, reparación). Desactivada (predeterminado): se omite al pasar de pantalla. Las paradas en boxes funcionan según lo configurado en ambos casos.",
     "ist nicht aktiv": "no está activo",
@@ -61186,6 +61204,7 @@
     video.srcObject = stream;
     const mk = { video, stream, det: null, posit: null, cnv: document.createElement('canvas'),
                  pose: null, zuletzt: 0, gesehen: 0, bilder: 0, worker: null, wartet: false, n: 0 };
+    vfArKameraInfo(mk);   // v1.9.13: Bildwinkel-Abgleich gilt je Kamera auch hier
     vfMkWorkerStarten(mk);
     if (vfMkKreiselAn()) vfMkGyroStart();   // v1.7.15
     mk.ctx = mk.cnv.getContext('2d', { willReadFrequently: true });
@@ -61259,15 +61278,63 @@
     vfMkGyroStopp();   // v1.7.15
     if (!mk) return;
     if (mk.oriH) window.removeEventListener('deviceorientation', mk.oriH);   // v1.7.55: Gyro-AR
+    try { if (mk.gsensor) mk.gsensor.stop(); } catch (e) { /* egal */ }   // v1.9.13: Generic Sensor API
+    mk.gsensor = null;
     try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ }
     try { mk.stream.getTracks().forEach((tr) => tr.stop()); } catch (e) { /* egal */ }
     try { mk.video.remove(); } catch (e) { /* egal */ }
   }
 
+  // ---- v1.9.13: BILDWINKEL JE KAMERA -----------------------------------------------------------------------------------
+  // BESTELLT (15.12.2026): "Verbessere den Gyro-AR Modus." Der Bildwinkel war fest 63 Grad und auf die VIDEOBREITE
+  // bezogen. Im Hochformat liefert die Kamera das Bild hochkant (Breite = kurze Seite): die Brennweite war dort um
+  // den Faktor 16:9 zu kurz, die Strecke lag zu klein und rutschte beim Neigen ueber den Boden. Jetzt gilt der Winkel
+  // fuer die LANGE Bildseite (so wie der Sensor ihn hat), mal Zoom der Kamera (getSettings().zoom). Woher er kommt:
+  // 1. Abgleich des Nutzers fuer diese Kamera (Regler in der AR-Gyro-Leiste, localStorage je Kameraname),
+  // 2. ein Bildwinkel aus den Kamera-Einstellungen, falls der Browser einen meldet (heute meldet Chrome keinen),
+  // 3. sonst 63 Grad (VF_MK.bildwinkel).
+  const VF_AR_BW_STORE = 'omegasim-vf-ar-bildwinkel';
+  const VF_AR_BW_MIN = 40, VF_AR_BW_MAX = 90;
+  function vfArBwSchluessel(mk) { return (mk && mk.kameraName) || 'kamera'; }
+  function vfArBwAlle() { try { const o = JSON.parse(localStorage.getItem(VF_AR_BW_STORE) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function vfArBwAbgleich(mk) { const v = +vfArBwAlle()[vfArBwSchluessel(mk)]; return v >= VF_AR_BW_MIN && v <= VF_AR_BW_MAX ? v : null; }
+  function vfArBwSetzen(mk, grad) {
+    const o = vfArBwAlle(), k = vfArBwSchluessel(mk);
+    if (grad === null || !(grad >= VF_AR_BW_MIN && grad <= VF_AR_BW_MAX)) delete o[k]; else o[k] = Math.round(grad * 2) / 2;
+    try { if (Object.keys(o).length) localStorage.setItem(VF_AR_BW_STORE, JSON.stringify(o)); else localStorage.removeItem(VF_AR_BW_STORE); } catch (e) { /* egal */ }
+  }
+  // Bildwinkel aus MediaTrackSettings, falls vorhanden (nicht standardisiert; einige Umgebungen melden ihn).
+  function vfArBwAusKamera(einst) {
+    if (!einst) return null;
+    for (const k of ['fieldOfView', 'horizontalFieldOfView', 'fov']) { const v = +einst[k]; if (v >= 30 && v <= 120) return v; }
+    return null;
+  }
+  function vfArKameraInfo(mk) {
+    try {
+      const tr = mk.stream && mk.stream.getVideoTracks ? mk.stream.getVideoTracks()[0] : null;
+      if (!tr) return;
+      const e = tr.getSettings ? tr.getSettings() : {};
+      mk.kameraName = String(tr.label || '').slice(0, 80);
+      mk.zoom = e.zoom > 0 ? +e.zoom : 1;
+      mk.kameraBw = vfArBwAusKamera(e);
+    } catch (e) { /* egal */ }
+  }
+  function vfArBildwinkel(mk) {
+    const a = vfArBwAbgleich(mk);
+    if (a) return { grad: a, quelle: 'abgleich' };
+    if (mk && mk.kameraBw) return { grad: mk.kameraBw, quelle: 'kamera' };
+    return { grad: VF_MK.bildwinkel, quelle: 'standard' };
+  }
+  // Brennweite in Pixeln eines Bildes w x h (Video oder verkleinertes Auswertebild).
+  function vfArBrennweite(mk, w, h) {
+    const z = mk && mk.zoom > 1 ? mk.zoom : 1;
+    return (Math.max(w, h) / 2) / Math.tan(vfArBildwinkel(mk).grad * Math.PI / 360) * z;
+  }
   // Projektion fuer den angezeigten Ausschnitt des Videos (object-fit: cover) und die Brennweite in Pixeln des Videos.
+  // v1.9.13: Brennweite aus vfArBildwinkel (vorher fest 63 Grad auf die Videobreite).
   function vfMkProjektion(mk, W, H, nah, fern) {
     const vw = mk.video.videoWidth || 1280, vh = mk.video.videoHeight || 720;
-    const fV = (vw / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    const fV = vfArBrennweite(mk, vw, vh);
     const s = Math.max(W / vw, H / vh), f = fV * s;
     return [2 * f / W, 0, 0, 0, 0, 2 * f / H, 0, 0, 0, 0, (fern + nah) / (nah - fern), -1, 0, 0, 2 * fern * nah / (nah - fern), 0];
   }
@@ -61458,7 +61525,7 @@
     if (!(v.readyState >= 2 && v.videoWidth)) return;
     mk.stufe = ((mk.stufe || 0) + 1) % VF_MK.breiten.length;
     const dw = Math.min(VF_MK.breiten[mk.stufe], v.videoWidth), dh = Math.round(dw * v.videoHeight / v.videoWidth);
-    const f = (dw / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    const f = vfArBrennweite(mk, dw, dh);   // v1.9.13
     if (mk.worker) {
       // Haengt der Worker (> 1 s ohne Antwort), weiter ohne ihn zu blockieren.
       if (mk.wartet && performance.now() - (mk.gesendetAt || 0) < 1000) return;
@@ -62637,13 +62704,82 @@
   // Drehung Kamera -> Erde (3x3, zeilenweise). Erde: x Ost, y Nord, z oben (Nord nur relativ). Kamera wie in GL: x rechts,
   // y oben, Blick nach -z (die Rueckkamera schaut aus der Rueckseite). W3C: Geraet -> Erde = Rz(alpha) Rx(beta) Ry(gamma);
   // der Bildschirm ist um winkel (screen.orientation.angle) gegen das Geraet gedreht: mal Rz(-winkel).
+  // v1.9.13: ueber Quaternionen (vfGyQAusEuler, vfGyQBildschirm), dieselbe Matrix wie vorher.
   function vfGyDreh(al, be, ga, winkel) {
-    const r = Math.PI / 180;
-    const Rz = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
-    const Rx = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
-    const Ry = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
-    return vfGy3(vfGy3(vfGy3(Rz((al || 0) * r), Rx((be || 0) * r)), Ry((ga || 0) * r)), Rz(-(winkel || 0) * r));
+    return vfGyQMat(vfGyQBildschirm(vfGyQAusEuler(al, be, ga), winkel));
   }
+  // ---- v1.9.13: QUATERNIONEN ---------------------------------------------------------------------------------------
+  // BESTELLT (15.12.2026): "Verbessere den Gyro-AR Modus." Vorher wurden die Euler-Winkel des Lagesensors (alpha, beta,
+  // gamma) einzeln zwischen zwei Proben interpoliert. Das geht schief, wo die Euler-Darstellung springt: im Querformat beim
+  // Blick zum Horizont kippt gamma von +90 auf -90 und beta/alpha um 180 Grad (Zwischenbild = wilde Lage), und bei
+  // beta nahe 90 Grad sind alpha und gamma kaum bestimmt (Kardansperre). Jetzt wird jede Probe sofort zur Quaternion
+  // (Geraet -> Erde, [w, x, y, z]); interpoliert wird mit Slerp auf dem kuerzesten Weg, gefiltert im Tangentialraum.
+  function vfGyQMal(a, b) {
+    return [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+      a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+      a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+      a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+  }
+  function vfGyQKonj(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+  function vfGyQNorm(q) { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; }
+  // Drehung um die Achse (x, y, z) (Einheitsvektor) um w rad.
+  function vfGyQAchse(x, y, z, w) { const s = Math.sin(w / 2); return [Math.cos(w / 2), x * s, y * s, z * s]; }
+  // W3C deviceorientation: Geraet -> Erde = Rz(alpha) Rx(beta) Ry(gamma), Grad.
+  function vfGyQAusEuler(al, be, ga) {
+    const r = Math.PI / 180;
+    return vfGyQMal(vfGyQMal(vfGyQAchse(0, 0, 1, (al || 0) * r), vfGyQAchse(1, 0, 0, (be || 0) * r)), vfGyQAchse(0, 1, 0, (ga || 0) * r));
+  }
+  // Kamera (Bildschirmachsen) -> Erde: der Bildschirm ist um winkel Grad gegen das Geraet gedreht, mal Rz(-winkel).
+  function vfGyQBildschirm(q, winkel) { return vfGyQMal(q, vfGyQAchse(0, 0, 1, -(winkel || 0) * Math.PI / 180)); }
+  // 3x3 zeilenweise (wie vfGyDreh).
+  function vfGyQMat(q) {
+    const w = q[0], x = q[1], y = q[2], z = q[3];
+    return [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y),
+      2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x),
+      2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)];
+  }
+  function vfGyQAusMat(R) {
+    const t = R[0] + R[4] + R[8];
+    let q;
+    if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [s / 4, (R[7] - R[5]) / s, (R[2] - R[6]) / s, (R[3] - R[1]) / s]; }
+    else if (R[0] > R[4] && R[0] > R[8]) { const s = Math.sqrt(1 + R[0] - R[4] - R[8]) * 2; q = [(R[7] - R[5]) / s, s / 4, (R[1] + R[3]) / s, (R[2] + R[6]) / s]; }
+    else if (R[4] > R[8]) { const s = Math.sqrt(1 + R[4] - R[0] - R[8]) * 2; q = [(R[2] - R[6]) / s, (R[1] + R[3]) / s, s / 4, (R[5] + R[7]) / s]; }
+    else { const s = Math.sqrt(1 + R[8] - R[0] - R[4]) * 2; q = [(R[3] - R[1]) / s, (R[2] + R[6]) / s, (R[5] + R[7]) / s, s / 4]; }
+    return vfGyQNorm(q);
+  }
+  // Drehvektor (Achse * Winkel, rad) und zurueck.
+  function vfGyQRotvek(q) {
+    const s = q[0] < 0 ? -1 : 1, w = q[0] * s, v = [q[1] * s, q[2] * s, q[3] * s], l = Math.hypot(v[0], v[1], v[2]);
+    if (l < 1e-12) return [2 * v[0], 2 * v[1], 2 * v[2]];
+    const th = 2 * Math.atan2(l, w);
+    return [v[0] / l * th, v[1] / l * th, v[2] / l * th];
+  }
+  function vfGyQAusRotvek(v) {
+    const th = Math.hypot(v[0], v[1], v[2]);
+    if (th < 1e-12) return vfGyQNorm([1, v[0] / 2, v[1] / 2, v[2] / 2]);
+    return vfGyQAchse(v[0] / th, v[1] / th, v[2] / th, th);
+  }
+  // Winkel zwischen zwei Lagen (rad).
+  function vfGyQWinkel(a, b) { const d = vfGyQMal(vfGyQKonj(a), b); return 2 * Math.atan2(Math.hypot(d[1], d[2], d[3]), Math.abs(d[0])); }
+  function vfGyQSlerp(a, b, f) {
+    let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+    const bb = d < 0 ? [-b[0], -b[1], -b[2], -b[3]] : b;
+    d = Math.abs(d);
+    if (d > 0.9995) return vfGyQNorm([a[0] + (bb[0] - a[0]) * f, a[1] + (bb[1] - a[1]) * f, a[2] + (bb[2] - a[2]) * f, a[3] + (bb[3] - a[3]) * f]);
+    const th = Math.acos(d), s = Math.sin(th), ka = Math.sin((1 - f) * th) / s, kb = Math.sin(f * th) / s;
+    return [a[0] * ka + bb[0] * kb, a[1] * ka + bb[1] * kb, a[2] * ka + bb[2] * kb, a[3] * ka + bb[3] * kb];
+  }
+  // Lage einer Probe als Quaternion Kamera -> Erde (Probe mit q, sonst aus den Euler-Winkeln).
+  function vfGyLageQ(o, winkel) { return vfGyQBildschirm(o.q || vfGyQAusEuler(o.a, o.b, o.g), winkel); }
+  // Gier-Ausgleich beim Wechsel der Quelle (beide kennen Nord nicht): die Drehung um die Hochachse, die roh auf ziel
+  // bringt (kleinste Quadrate aus dem 2x2-Block von R_ziel R_roh^T).
+  function vfGyQGierAusgleich(ziel, roh) {
+    const A = vfGyQMat(ziel), B = vfGyQMat(roh);
+    const M = (i, j) => A[i * 3] * B[j * 3] + A[i * 3 + 1] * B[j * 3 + 1] + A[i * 3 + 2] * B[j * 3 + 2];
+    return vfGyQAchse(0, 0, 1, Math.atan2(M(1, 0) - M(0, 1), M(0, 0) + M(1, 1)));
+  }
+  // Oben (Erde z) im Geraetesystem: dritte Zeile von R (Geraet -> Erde).
+  function vfGyQOben(q) { const R = vfGyQMat(q); return [R[6], R[7], R[8]]; }
   // Platz der Strecke fuer die Drehung C: wo der Blick aus der Bildmitte den Boden trifft (hMm unter dem Handy, Erde mm)
   // und welche Richtung vom Betrachter wegfuehrt (psi: Drehung um die Hochachse, die Blatt-oben = Fahrtrichtung am Start
   // dorthin dreht). null, solange der Blick nicht mindestens ~8 Grad nach unten geht.
@@ -62682,10 +62818,224 @@
         const p1 = proben[i + 1], dt = p1.t - p0.t;
         if (!(dt > 0.1 && dt < 250)) return p0;
         const f = Math.max(0, Math.min(1, (t - p0.t) / dt));
-        return { t, a: vfGyWinkelLerp(p0.a || 0, p1.a || 0, f), b: vfGyWinkelLerp(p0.b || 0, p1.b || 0, f), g: vfGyWinkelLerp(p0.g || 0, p1.g || 0, f) };
+        // v1.9.13: die Lage selbst per Slerp der Quaternionen (a/b/g nur noch zur Anzeige und fuer alte Proben).
+        const o = { t, a: vfGyWinkelLerp(p0.a || 0, p1.a || 0, f), b: vfGyWinkelLerp(p0.b || 0, p1.b || 0, f), g: vfGyWinkelLerp(p0.g || 0, p1.g || 0, f) };
+        if (p0.q && p1.q) o.q = vfGyQSlerp(p0.q, p1.q, f);
+        return o;
       }
     }
     return proben[0];
+  }
+
+  // ---- v1.9.13: LAGEQUELLEN -----------------------------------------------------------------------------------------
+  // deviceorientation (Euler) ist immer da. Wo der Browser die Generic Sensor API hat (RelativeOrientationSensor, Chrome
+  // Android), liefert sie die Lage direkt als Quaternion mit eigenem Zeitstempel (genauer, 60 Hz, ohne Euler-Umweg und
+  // ohne Kompass, der neben Metallschienen springt). Sie wird erst genommen, wenn ihre Senkrechte 10 Proben lang zu der
+  // von deviceorientation passt (sonst bleibt alles wie bisher); beim Wechsel der Quelle wird die Gier angeglichen,
+  // damit die Strecke nicht springt. mk.proben haben immer q (Geraet -> Erde, im Erdsystem der App).
+  const VF_GY_QUELLE_MS = 300;   // so lange darf die gewaehlte Quelle schweigen, dann die andere
+  function vfGyQuelleProbe(mk, quelle, t, qRoh, euler) {
+    const jetzt = performance.now();
+    const letzt = mk.qLetzt || (mk.qLetzt = {});
+    letzt[quelle] = { t: jetzt, q: qRoh };
+    if (!mk.quelle) mk.quelle = 'do';
+    if (quelle === 'gs' && mk.quelle !== 'gs') {
+      const d = letzt.do;
+      if (d && jetzt - d.t < 200) {
+        const a = vfGyQOben(qRoh), b = vfGyQOben(d.q);
+        const w = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+        if (w < 10 * Math.PI / 180) mk.gsGut = (mk.gsGut || 0) + 1; else { mk.gsGut = 0; mk.gsSchlecht = (mk.gsSchlecht || 0) + 1; }
+      } else if (!d && jetzt - (mk.t0 || 0) > 1500) mk.gsGut = (mk.gsGut || 0) + 1;   // Geraet ohne deviceorientation
+      if (mk.gsGut >= 10 && (mk.gsSchlecht || 0) < 20) vfGyQuelleWechsel(mk, 'gs');
+    } else if (quelle === 'do' && mk.quelle === 'gs' && !(letzt.gs && jetzt - letzt.gs.t < VF_GY_QUELLE_MS)) {
+      vfGyQuelleWechsel(mk, 'do');
+    }
+    if (quelle !== mk.quelle) return;
+    const off = mk.qOff && mk.qOff[quelle];
+    const q = off ? vfGyQMal(off, qRoh) : qRoh;
+    const p = { t, q };
+    if (euler) { p.a = euler[0]; p.b = euler[1]; p.g = euler[2]; }
+    const P = mk.proben;
+    if (P.length && t <= P[P.length - 1].t) p.t = P[P.length - 1].t + 0.01;
+    P.push(p);
+    if (P.length > 40) P.shift();
+  }
+  function vfGyQuelleWechsel(mk, neu) {
+    const P = mk.proben, roh = mk.qLetzt && mk.qLetzt[neu];
+    mk.qOff = mk.qOff || {};
+    // Gier so angleichen, dass die neue Quelle dort weitermacht, wo die alte war.
+    // Die alten Proben bleiben (schon im Erdsystem der App): Slerp zur ersten neuen ist dann glatt.
+    if (P.length && roh) mk.qOff[neu] = vfGyQGierAusgleich(P[P.length - 1].q, roh.q);
+    mk.quelle = neu;
+  }
+  function vfGyLageSensorStart(mk) {
+    try {
+      if (typeof window.RelativeOrientationSensor !== 'function') return;
+      const s = new window.RelativeOrientationSensor({ frequency: 60, referenceFrame: 'device' });
+      s.onreading = () => {
+        const q = s.quaternion;
+        if (!q || q.length !== 4) return;
+        const jetzt = performance.now(), ts = typeof s.timestamp === 'number' && Math.abs(s.timestamp - jetzt) < 1000 ? s.timestamp : jetzt;
+        vfGyQuelleProbe(mk, 'gs', ts, vfGyQNorm([q[3], q[0], q[1], q[2]]));   // API: [x, y, z, w]
+      };
+      s.onerror = () => { try { s.stop(); } catch (e) { /* egal */ } if (mk.gsensor === s) mk.gsensor = null; };
+      s.start();
+      mk.gsensor = s;
+    } catch (e) { mk.gsensor = null; }
+  }
+
+  // ---- v1.9.13: ONE-EURO-FILTER AUF DER LAGE UND KREISEL-VORHERSAGE ---------------------------------------------------
+  // Vorher: Lagesensor ungefiltert (Zittern) und beim Platzieren/ohne Bodenverfolgung fest auf "jetzt - 50 ms". Jetzt ein
+  // One-Euro-Filter (Casiez 2012) im Tangentialraum der Quaternion: in Ruhe niedrige Grenzfrequenz (ruhig), bei Drehung
+  // hohe (kaum Verzug). Ist die letzte Lageprobe aelter als der Zeitpunkt des Kamerabildes, wird mit der Drehrate des
+  // Kreisels (devicemotion) bis dorthin weitergedreht (hoechstens 80 ms), statt die alte Lage stehen zu lassen.
+  const VF_GY_EURO = { min: 1.2, beta: 0.35, dc: 1.0 };   // Hz, Hz je Grad/s, Hz
+  function vfGyEuroQ(st, q, t, p) {
+    p = p || VF_GY_EURO;
+    if (!st.q || !(t - st.t < 500)) { st.q = q.slice(); st.dv = [0, 0, 0]; st.t = t; return q.slice(); }
+    if (!(t > st.t)) return st.q.slice();
+    const dt = (t - st.t) / 1000;
+    st.t = t;
+    const al = (fc) => 1 / (1 + 1 / (2 * Math.PI * fc * dt));
+    const d = vfGyQRotvek(vfGyQMal(vfGyQKonj(st.q), q));
+    // Drehrate als VEKTOR glaetten (Grad/s), erst dann der Betrag: Rauschen mittelt sich so heraus (wie das
+    // vorzeichenbehaftete Tempo im Original-Filter); der Betrag der verrauschten Einzelwerte waere immer zu gross.
+    const k = al(p.dc), s = 180 / Math.PI / dt;
+    st.dv = st.dv.map((x, i) => x + k * (d[i] * s - x));
+    const a = al(p.min + p.beta * Math.hypot(st.dv[0], st.dv[1], st.dv[2]));
+    st.q = vfGyQNorm(vfGyQMal(st.q, vfGyQAusRotvek([d[0] * a, d[1] * a, d[2] * a])));
+    return st.q.slice();
+  }
+  // Kamera -> Erde von t0 auf t1 mit dem Kreisel weiterdrehen (C(t1) = C(t0) R, R aus vfMkGyroDreh).
+  function vfGyVorhersage(qC, t0, t1) {
+    if (!(t1 > t0)) return qC;
+    return vfGyQNorm(vfGyQMal(qC, vfGyQAusMat(vfMkGyroDreh(t0, Math.min(t1, t0 + 80)))));
+  }
+  // Die Lage (Kamera -> Erde, Quaternion) fuer das gerade gezeigte Kamerabild: Probe von jetzt - Verzug, wenn noetig mit
+  // dem Kreisel vorhergesagt, dann One-Euro. null ohne Proben.
+  function vfGyLageJetzt(mk, jetzt) {
+    const ziel = jetzt - vfGyVerzug(mk), o = vfGyProbe(mk.proben, ziel);
+    if (!o) return null;
+    let q = vfGyLageQ(o, vfMkBildWinkel());
+    if (o.t < ziel - 2 && vfMkGyroLive(jetzt)) { q = vfGyVorhersage(q, o.t, ziel); mk.vorhergesagt = ziel - o.t; } else mk.vorhergesagt = 0;
+    return vfGyEuroQ(mk.euro || (mk.euro = {}), q, jetzt);
+  }
+
+  // ---- v1.9.13: BILDSCHIRMDREHUNG ---------------------------------------------------------------------------------------
+  // Dreht sich der Bildschirm (Hoch-/Querformat), drehen sich die Kameraachsen um w2 - w1 um die Blickachse:
+  // Kamera_neu = Rz(w2 - w1) Kamera_alt. Die angezeigte Lage wird so umgerechnet (kein Sprung), die Bodenverfolgung
+  // startet mit ihr neu (die Bildpunkte liegen jetzt anders), Kreiselproben in alten Achsen werden verworfen.
+  function vfGyRz4(grad) {
+    const a = grad * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  }
+  function vfGyBildschirmPruefen(mk, winkel) {
+    if (mk.winkel === undefined) { mk.winkel = winkel; return false; }
+    if (mk.winkel === winkel) return false;
+    const d = winkel - mk.winkel;
+    mk.winkel = winkel;
+    mk.euro = null;
+    if (typeof vfMkGyro !== 'undefined') vfMkGyro.proben = [];
+    if (mk.anz) {
+      mk.anz = vfMal(vfGyRz4(d), mk.anz);
+      if (mk.worker) { mk.flussStart = mk.anz.slice(); mk.flussBehalten = false; mk.ignorBis = mk.n; mk.wartet = false; }
+      mk.vC = null; mk.vposeC = null; mk.vpose = null; mk.vPaare = [];
+    }
+    return true;
+  }
+
+  // ---- v1.9.13: KAMERAVERZUG MESSEN -----------------------------------------------------------------------------------
+  // Der feste Schaetzwert VF_GY_VERZUG_MS (50 ms) ist nur noch der Anfang. Waehrend die Bodenverfolgung laeuft, misst
+  // jedes Bildpaar die Drehung der Kamera zwischen zwei Bildern; der Kreisel misst dieselbe Drehung, nur ohne Verzug.
+  // Gesucht ist die Verschiebung L (0 bis 160 ms), bei der beide am besten zusammenpassen (kleinste Quadrate ueber die
+  // Drehvektoren). Gelernt wird nur bei deutlicher Bewegung und klarem Minimum; der Wert gilt je Geraet (localStorage).
+  const VF_GY_VERZUG_STORE = 'omegasim-vf-gyro-verzug';
+  function vfGyVerzug(mk) { return mk && mk.verzug > 0 ? mk.verzug : VF_GY_VERZUG_MS; }
+  function vfGyVerzugGespeichert() { try { const v = +localStorage.getItem(VF_GY_VERZUG_STORE); return v >= 5 && v <= 200 ? v : null; } catch (e) { return null; } }
+  // Kreiselproben ({t, w} in rad/s, Bildschirmachsen) aufsummiert: je Probe die Lage seit der ersten (Quaternion), damit
+  // die Drehung zwischen zwei beliebigen Zeitpunkten ohne neue Schleife ueber alle Proben geht.
+  function vfGyKreiselSumme(P) {
+    const S = [];
+    let q = [1, 0, 0, 0];
+    for (let i = 0; i < P.length; i++) {
+      S.push(q);
+      if (i + 1 < P.length) { const dt = (P[i + 1].t - P[i].t) / 1000, w = P[i].w; q = vfGyQNorm(vfGyQMal(q, vfGyQAusRotvek([w[0] * dt, w[1] * dt, w[2] * dt]))); }
+    }
+    return S;
+  }
+  function vfGyKreiselBei(P, S, t) {
+    let lo = 0, hi = P.length - 1;
+    if (t <= P[0].t) return S[0];
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].t <= t) lo = m; else hi = m; }
+    const i = t >= P[hi].t ? hi : lo, dt = (t - P[i].t) / 1000, w = P[i].w;
+    return vfGyQMal(S[i], vfGyQAusRotvek([w[0] * dt, w[1] * dt, w[2] * dt]));
+  }
+  // paare: [{ t0, t1, v }] mit v = Drehvektor der Bild-Lage von t0 auf t1 (Kamerasystem, D = R1 R0^T).
+  function vfGyVerzugSchaetzen(paare, proben) {
+    const P = proben || [];
+    const Q = (paare || []).filter((p) => Math.hypot(p.v[0], p.v[1], p.v[2]) > 0.004 && p.t0 - 170 > (P.length ? P[0].t : Infinity));
+    if (Q.length < 12 || P.length < 10) return null;
+    const S = vfGyKreiselSumme(P), kosten = [];
+    for (let L = 0; L <= 160; L += 5) {
+      let k = 0;
+      for (const p of Q) {
+        // Kreisel: C(t1) = C(t0) R, die Bild-Lage dreht mit R^T: Drehvektor von R^T = -Drehvektor von R.
+        const g = vfGyQRotvek(vfGyQMal(vfGyQKonj(vfGyKreiselBei(P, S, p.t0 - L)), vfGyKreiselBei(P, S, p.t1 - L)));
+        k += (p.v[0] + g[0]) ** 2 + (p.v[1] + g[1]) ** 2 + (p.v[2] + g[2]) ** 2;
+      }
+      kosten.push(k);
+    }
+    let i = 0;
+    for (let j = 1; j < kosten.length; j++) if (kosten[j] < kosten[i]) i = j;
+    let ms = i * 5;
+    if (i > 0 && i < kosten.length - 1) { const a = kosten[i - 1], b = kosten[i], c = kosten[i + 1], n = a - 2 * b + c; if (n > 0) ms += 2.5 * (a - c) / n; }
+    const mittel = kosten.reduce((s, k) => s + k, 0) / kosten.length;
+    return { ms, guete: mittel > 0 ? 1 - kosten[i] / mittel : 0, n: Q.length };
+  }
+  // Je Bodenmessung (vfGyFlussAntwort): Paar merken, alle 1,5 s schaetzen, weich nachfuehren.
+  function vfGyVerzugLernen(mk, poseAlt, tAlt, pose, t) {
+    if (!poseAlt || !(t > tAlt) || t - tAlt > 150) return;
+    const R0 = [poseAlt[0], poseAlt[4], poseAlt[8], poseAlt[1], poseAlt[5], poseAlt[9], poseAlt[2], poseAlt[6], poseAlt[10]];
+    const R1 = [pose[0], pose[4], pose[8], pose[1], pose[5], pose[9], pose[2], pose[6], pose[10]];
+    const D = vfGy3(R1, [R0[0], R0[3], R0[6], R0[1], R0[4], R0[7], R0[2], R0[5], R0[8]]);
+    const P = mk.vPaare || (mk.vPaare = []);
+    P.push({ t0: tAlt, t1: t, v: vfGyQRotvek(vfGyQAusMat(D)) });
+    while (P.length && t - P[0].t0 > 3000) P.shift();
+    if (t - (mk.verzugAt || 0) < 1500) return;
+    mk.verzugAt = t;
+    const e = vfGyVerzugSchaetzen(P, vfMkGyro.proben);
+    mk.verzugMessung = e;
+    if (!e || e.guete < 0.5 || e.n < 15) return;
+    mk.verzug = Math.max(5, Math.min(200, vfGyVerzug(mk) + (e.ms - vfGyVerzug(mk)) * 0.3));
+    try { localStorage.setItem(VF_GY_VERZUG_STORE, String(Math.round(mk.verzug))); } catch (err) { /* egal */ }
+  }
+
+  // ---- v1.9.13: SPRUNGDAEMPFUNG -----------------------------------------------------------------------------------------
+  // Findet die Bodenverfolgung die Strecke nach einem Aussetzer wieder oder korrigiert sie grob (Schluesselbild), sprang
+  // die Strecke bisher in einem Bild an den neuen Platz. Jetzt wird die neue Lage sofort uebernommen, der Unterschied zur
+  // bisher gezeigten Lage aber als Korrektur E im Bodensystem gemerkt (gezeigt = Lage * E) und klingt mit
+  // VF_GY_SPRUNG_TAU ab: die Strecke gleitet in gut 0,4 s an ihren Platz. Im Bodensystem, damit Drehungen der Kamera
+  // waehrenddessen richtig mitgehen.
+  const VF_GY_SPRUNG_TAU = 140;   // ms
+  function vfGySprungMerken(mk, gezeigt, neu, jetzt) {
+    mk.sprungE = vfMal(vfMkStarrInv(neu), gezeigt);
+    mk.sprungT = jetzt;
+  }
+  function vfGySprungAbklingen(E, k) {
+    const R = [E[0], E[4], E[8], E[1], E[5], E[9], E[2], E[6], E[10]];
+    const v = vfGyQRotvek(vfGyQAusMat(R)), M = vfGyQMat(vfGyQAusRotvek([v[0] * k, v[1] * k, v[2] * k]));
+    return [M[0], M[3], M[6], 0, M[1], M[4], M[7], 0, M[2], M[5], M[8], 0, E[12] * k, E[13] * k, E[14] * k, 1];
+  }
+  // Die gezeigte Lage (ohne Abklingen; fuer den Sprungbeginn).
+  function vfGyGezeigt(mk) { return mk.sprungE && mk.anz ? vfMal(mk.anz, mk.sprungE) : mk.anz; }
+  function vfGySprungAnzeige(mk, pose, jetzt) {
+    if (!mk.sprungE || !pose) return pose;
+    const dt = Math.max(0, jetzt - (mk.sprungT || jetzt));
+    mk.sprungT = jetzt;
+    const E = vfGySprungAbklingen(mk.sprungE, Math.exp(-dt / VF_GY_SPRUNG_TAU));
+    const rest = Math.hypot(E[12], E[13], E[14]) + Math.acos(Math.max(-1, Math.min(1, (E[0] + E[5] + E[10] - 1) / 2))) * 1000;
+    mk.sprungE = rest < 0.1 ? null : E;
+    return mk.sprungE ? vfMal(pose, mk.sprungE) : pose;
   }
 
   let vfGyLaeuft = false;
@@ -62718,15 +63068,20 @@
     video.setAttribute('playsinline', '');
     video.srcObject = stream;
     const mk = { gyro: true, video, stream, t0: performance.now(), proben: [], platz: null, vorschau: null, platzT: 0, bilder: 0, n: 0 };
+    // v1.9.13: Kamera (Name, Zoom, ggf. Bildwinkel) fuer vfArBildwinkel; gelernter Kameraverzug dieses Geraets.
+    vfArKameraInfo(mk);
+    mk.verzug = vfGyVerzugGespeichert() || VF_GY_VERZUG_MS;
     // v1.7.62: Bodenverfolgung (60j-ar-boden.js) im Worker, Kreisel fuer Vorhersage und Aussetzer.
     vfMkGyroStart();
     vfGyFlussWorker(mk);
+    // v1.9.13: jede Probe sofort als Quaternion (vfGyQuelleProbe), dazu die Generic Sensor API, wo vorhanden.
     mk.oriH = (e) => {
       if (e.alpha === null && e.beta === null && e.gamma === null) return;
-      mk.proben.push({ t: performance.now(), a: e.alpha || 0, b: e.beta || 0, g: e.gamma || 0 });
-      if (mk.proben.length > 40) mk.proben.shift();
+      const a = e.alpha || 0, b = e.beta || 0, g = e.gamma || 0;
+      vfGyQuelleProbe(mk, 'do', performance.now(), vfGyQAusEuler(a, b, g), [a, b, g]);
     };
     window.addEventListener('deviceorientation', mk.oriH);
+    vfGyLageSensorStart(mk);
     let ok = false;
     try { ok = (await vfArFreiVorladen()) && virtuellStarten({ marker: mk }); } catch (e) { log('Gyro-AR: ' + e.message, 'warn'); }
     // v1.7.116: ein verzoegerter Start (true, aber noch ohne Schicht) zaehlt als nicht gestartet.
@@ -62734,7 +63089,7 @@
     vfArKnopf('');
     vfGyLaeuft = false;
     if (!ok && VF.marker === mk && !VF.aktiv) VF.marker = null; // v1.7.116
-    if (!ok) { window.removeEventListener('deviceorientation', mk.oriH); vfMkGyroStopp(); try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ } stream.getTracks().forEach((tr) => tr.stop()); return; }
+    if (!ok) { window.removeEventListener('deviceorientation', mk.oriH); vfMkGyroStopp(); try { if (mk.gsensor) mk.gsensor.stop(); } catch (e) { /* egal */ } try { if (mk.worker) mk.worker.terminate(); } catch (e) { /* egal */ } stream.getTracks().forEach((tr) => tr.stop()); return; }
     if (VF.schicht) VF.schicht.insertBefore(video, VF.schicht.firstChild);
     video.play().catch(() => { /* autoplay: muted, sollte gehen */ });
     vfGyOberflaeche();
@@ -62749,7 +63104,7 @@
     // ausblenden kann" - als Bildknoepfe in der Knopfleiste oben (vor Beenden); "Knoepfe ausblenden" blendet sie mit aus.
     const kn = sch.querySelector('.vf-knoepfe'), vor = kn && kn.querySelector('[data-vf="zu"]');
     const knopf = (klasse) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vf-ikon vf-gy-knopf ' + klasse; return b; };
-    const pl = knopf('vf-gy-platz'), ho = knopf('vf-gy-hoehe'), ms = knopf('vf-mk-massstab');
+    const pl = knopf('vf-gy-platz'), ho = knopf('vf-gy-hoehe'), ms = knopf('vf-mk-massstab'), bw = knopf('vf-gy-bw');
     const svg = (inhalt) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inhalt + '</svg>';
     const schrift = (s, gr, x) => '<text x="' + (x || 12) + '" y="' + (12 + gr * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + gr + '" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">' + s + '</text>';
     const texte = () => {
@@ -62764,9 +63119,20 @@
       const tm = t('Maßstab') + ' 1:' + Math.round(1 / vfMkMassstab());
       ms.innerHTML = svg(schrift('1:' + Math.round(1 / vfMkMassstab()), 13));
       ms.title = tm; ms.setAttribute('aria-label', tm);
+      // v1.9.13: Bildwinkel (Winkelzeichen mit Zahl); offen = gedrueckt.
+      const g = vfArBildwinkel(mk), tb = t('Bildwinkel') + ' ' + vfGyBwText(g.grad);
+      bw.innerHTML = svg('<path d="M3 20L12 4M3 20h18" fill="none" stroke="currentColor" stroke-width="1.6"/>' + schrift(Math.round(g.grad), 9, 15));
+      bw.title = tb; bw.setAttribute('aria-label', tb); bw.setAttribute('aria-pressed', sch.querySelector('.vf-gy-bw-feld') ? 'true' : 'false');
+    };
+    bw.onclick = (e) => {
+      e.stopPropagation();
+      const offen = sch.querySelector('.vf-gy-bw-feld');
+      if (offen) offen.remove(); else vfGyBwFeld(sch, mk, texte);
+      texte();
     };
     pl.onclick = (e) => {
       e.stopPropagation();
+      mk.sprungE = null;   // v1.9.13: bewusstes Neu-Setzen darf springen
       if (mk.platz) { mk.platz = null; mk.flussGesetzt = false; mk.vpose = null; mk.anz = null; mk.vC = null; mk.vposeC = null; mk.flussBehalten = false; }
       else if (mk.vorschau) { mk.platz = Object.assign({}, mk.vorschau); mk.platzT = performance.now(); mk.flussGesetzt = false; }
       texte();
@@ -62778,6 +63144,7 @@
       // Der Bodenpunkt liegt auf demselben Blickstrahl, nur tiefer bzw. hoeher: alles mit neu/alt strecken.
       if (mk.platz) { const f = neu / alt; mk.platz.x *= f; mk.platz.y *= f; mk.platz.h = neu * 10; }
       // v1.7.62: mit Bodenverfolgung die Kamera im selben Verhaeltnis hoeher/tiefer setzen und neu anfangen.
+      mk.sprungE = null;
       if (mk.anz) { const f = neu / alt, q = mk.anz.slice(); q[12] *= f; q[13] *= f; q[14] *= f; mk.anz = q; mk.flussStart = q.slice(); mk.flussBehalten = false; mk.vC = null; mk.vposeC = null; }
       texte();
     };
@@ -62788,8 +63155,35 @@
       texte();
     };
     texte();
-    if (kn) { for (const b of [pl, ho, ms]) kn.insertBefore(b, vor || null); }
-    else { const leiste = document.createElement('div'); leiste.className = 'vf-mk-leiste vf-gy-leiste'; leiste.append(pl, ho, ms); sch.appendChild(leiste); }
+    if (kn) { for (const b of [pl, ho, ms, bw]) kn.insertBefore(b, vor || null); }
+    else { const leiste = document.createElement('div'); leiste.className = 'vf-mk-leiste vf-gy-leiste'; leiste.append(pl, ho, ms, bw); sch.appendChild(leiste); }
+  }
+  function vfGyBwText(grad) { const s = String(Math.round(grad * 2) / 2); return (lang === 'de' ? s.replace('.', ',') : s) + '°'; }
+  // v1.9.13 (WIP): Bildwinkel abgleichen. Mit falschem Bildwinkel bewegt sich die Strecke beim Neigen anders als der
+  // Boden im Bild (zu kleiner Winkel: sie rutscht mit, zu grosser: gegen die Bewegung). Der Regler aendert die Anzeige
+  // sofort; beim Loslassen wird der Wert fuer diese Kamera gespeichert und die Bodenverfolgung mit ihm neu gestartet.
+  function vfGyBwFeld(sch, mk, nachher) {
+    const d = document.createElement('div');
+    d.className = 'vf-gy-bw-feld';
+    d.innerHTML = '<b></b><div class="vf-gy-bw-zeile"><input type="range" min="' + VF_AR_BW_MIN + '" max="' + VF_AR_BW_MAX + '" step="0.5"><span class="vf-gy-bw-wert"></span></div>'
+      + '<small></small><div class="vf-gy-bw-zeile"><button type="button" data-bw="zurueck"></button><button type="button" data-bw="fertig"></button></div>';
+    d.querySelector('b').innerHTML = t('Bildwinkel abgleichen') + ' <span class="wip-tag">WIP</span>';
+    d.querySelector('small').textContent = t('Strecke platzieren und das Handy langsam auf und ab neigen. Rutscht die Strecke über den Boden, den Regler schieben, bis sie liegen bleibt. Der Wert gilt für diese Kamera.');
+    const r = d.querySelector('input'), wert = d.querySelector('.vf-gy-bw-wert');
+    const zb = d.querySelector('[data-bw="zurueck"]'), fe = d.querySelector('[data-bw="fertig"]');
+    zb.textContent = t('Zurücksetzen'); fe.textContent = t('Fertig');
+    r.setAttribute('aria-label', t('Bildwinkel'));
+    const zeigen = () => { const g = vfArBildwinkel(mk); r.value = String(g.grad); wert.textContent = vfGyBwText(g.grad) + (g.quelle === 'abgleich' ? '' : ' (' + t('Standard') + ')'); };
+    const neuStarten = () => { if (mk.anz && mk.worker) { mk.flussStart = mk.anz.slice(); mk.flussBehalten = false; mk.vC = null; mk.vposeC = null; mk.vpose = null; mk.vPaare = []; } };
+    r.addEventListener('input', () => { vfArBwSetzen(mk, +r.value); zeigen(); nachher(); });
+    r.addEventListener('change', () => { vfArBwSetzen(mk, +r.value); neuStarten(); zeigen(); nachher(); });
+    zb.onclick = (e) => { e.stopPropagation(); vfArBwSetzen(mk, null); neuStarten(); zeigen(); nachher(); };
+    fe.onclick = (e) => { e.stopPropagation(); d.remove(); nachher(); };
+    // Beruehrungen im Feld nicht an die Fahrsteuerung darunter weitergeben.
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) d.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+    zeigen();
+    sch.appendChild(d);
+    return d;
   }
   // v1.7.62 (WIP): eine Zeile zur Bodenverfolgung (Punkte passend/verfolgt, Rechenzeit, Quelle der Lage).
   function vfGyDiagnose(mk, jetzt) {
@@ -62800,13 +63194,17 @@
     if (!d) { d = document.createElement('div'); d.className = 'vf-mk-diag'; sch.appendChild(d); }
     const S = mk.fstat || {};
     const quelle = !mk.platz ? t('Lagesensor') : (mk.vpose && jetzt - mk.vposeAt < 500) ? t('Boden') : mk.anz ? t('Kreisel') : t('Lagesensor');
-    d.textContent = t('Lage') + ': ' + quelle + (mk.worker ? ' · ' + t('Boden') + ' ' + (S.inl || 0) + '/' + (S.anz || 0) + ' ' + t('Punkte') + ' · ' + (S.ms || 0) + ' ms' : '')
+    // v1.9.13: dazu Quelle der Lage (Sensor-API oder deviceorientation), gemessener Verzug und Bildwinkel.
+    d.textContent = t('Lage') + ': ' + quelle + (mk.quelle === 'gs' ? ' (Sensor-API)' : '') + (mk.worker ? ' · ' + t('Boden') + ' ' + (S.inl || 0) + '/' + (S.anz || 0) + ' ' + t('Punkte') + ' · ' + (S.ms || 0) + ' ms' : '')
+      + ' · ' + t('Verzug') + ' ' + Math.round(vfGyVerzug(mk)) + ' ms · ' + vfGyBwText(vfArBildwinkel(mk).grad)
       + (mk.fehler ? ' · ⚠ ' + String(mk.fehler).slice(0, 60) : '');
   }
   // Ein Bild der Gyro-AR (nach Loeschen und Kamerabild in vfMkMalen).
   function vfGyMalen(gl, mk, W, H, jetzt) {
-    const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
-    const live = !!(o && jetzt - mk.proben[mk.proben.length - 1].t < 1000);
+    // v1.9.13: Bildschirmdrehung zuerst (rechnet die angezeigte Lage um), dann die Lage als Quaternion fuer das gezeigte
+    // Kamerabild (Verzug gemessen, Kreisel-Vorhersage, One-Euro; vfGyLageJetzt).
+    vfGyBildschirmPruefen(mk, vfMkBildWinkel());
+    const PR = mk.proben, live = !!(PR.length && jetzt - PR[PR.length - 1].t < 1000);
     const hin = VF.schicht && VF.schicht.querySelector('.vf-ar-hinweis');
     if (hin) {
       let text = '';
@@ -62818,7 +63216,9 @@
       if (text && hin.textContent !== text) hin.textContent = text;
     }
     if (!live) return;
-    const C = vfGyDreh(o.a, o.b, o.g, vfMkBildWinkel());
+    const qC = vfGyLageJetzt(mk, jetzt);
+    if (!qC) return;
+    const C = vfGyQMat(qC);
     let p = mk.platz;
     if (!p) {
       // Vor dem Platzieren folgt die Strecke dem Blick (Vorschau); schaut man nicht nach unten, bleibt die letzte.
@@ -62838,8 +63238,9 @@
       // Geschwindigkeit weiter (vfGyAnzeigeSchritt, 60j-ar-boden.js).
       vfGyAnzeigeSchritt(mk, jetzt);
       vfGyFlussTakt(mk, jetzt);
-      vfGyAnzeigeLot(mk, [C[6], C[7], C[8]]);
-      pose = mk.anz;
+      vfGyAnzeigeLot(mk, [C[6], C[7], C[8]], jetzt);
+      // v1.9.13: Spruenge der Bodenverfolgung gleiten aus (vfGySprungAnzeige).
+      pose = vfGySprungAnzeige(mk, mk.anz, jetzt);
     }
     if (!pose) pose = vfGyPose(C, p);
     vfGyDiagnose(mk, jetzt);
@@ -63426,7 +63827,7 @@
     if (!mk.flussStart && vZeit >= 0 && mk.letzteVideoZeit === vZeit && jetzt - (mk.gesendetAt || 0) < 90) return;
     mk.letzteVideoZeit = vZeit;
     const w = VF_GY_FLUSS_BREITE, h = Math.round(w * v.videoHeight / v.videoWidth);
-    const f = (w / 2) / Math.tan(VF_MK.bildwinkel * Math.PI / 360);
+    const f = vfArBrennweite(mk, w, h);   // v1.9.13: Bildwinkel je Kamera (Abgleich), auf die lange Bildseite bezogen
     if (!mk.fcnv) { mk.fcnv = document.createElement('canvas'); mk.fctx = mk.fcnv.getContext('2d', { willReadFrequently: true }); }
     if (mk.fcnv.width !== w || mk.fcnv.height !== h) { mk.fcnv.width = w; mk.fcnv.height = h; }
     // v1.7.66: das Kamerabild wird nicht mehr bis zur Antwort festgehalten (Bildrate des Workers, und der Wechsel
@@ -63437,9 +63838,9 @@
     if (mk.flussStart) { art = 'start'; pose = mk.flussStart; mk.flussStart = null; behalten = !!mk.flussBehalten; mk.flussBehalten = false; }
     const dreh = (art === 'bild' && mk.tGesendet && vfMkGyroLive(jetzt)) ? vfMkGyroDreh(mk.tGesendet, jetzt) : null;
     // Bodennormale im Kamerasystem aus dem Lagesensor, zum Zeitpunkt des Bildes (Anker gegen das Kippen).
-    const o = vfGyProbe(mk.proben, jetzt - VF_GY_VERZUG_MS);
+    const o = vfGyProbe(mk.proben, jetzt - vfGyVerzug(mk));
     let grav = null;
-    if (o) { const C = vfGyDreh(o.a, o.b, o.g, vfMkBildWinkel()); grav = [C[6], C[7], C[8]]; }
+    if (o) { const C = vfGyQMat(vfGyLageQ(o, vfMkBildWinkel())); grav = [C[6], C[7], C[8]]; }   // v1.9.13: Quaternion
     mk.tGesendet = jetzt; mk.gesendetAt = jetzt; mk.wartet = true;
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 });
     S.bilder++;
@@ -63447,6 +63848,7 @@
   }
   function vfGyFlussAntwort(mk, r) {
     mk.wartet = false;
+    if (mk.ignorBis && r.n <= mk.ignorBis) return;   // v1.9.13: Antwort von vor einer Bildschirmdrehung
     const S = mk.fstat || (mk.fstat = { bilder: 0, ok: 0, inl: 0, anz: 0, ms: 0 }), jetzt = performance.now();
     S.inl = r.inl || 0; S.anz = r.anz || 0; S.ms = r.ms || 0;
     if (r.fehler && !mk.fehler) { mk.fehler = r.fehler; log('Gyro-AR Boden: ' + r.fehler, 'warn'); }
@@ -63455,7 +63857,7 @@
       if (r.wieder) S.wieder = (S.wieder || 0) + 1;
       if (r.korr) S.korr = (S.korr || 0) + 1;
       // Die Lage gehoert zum Bild von r.t; mit dem Kreisel bis jetzt weiterdrehen und in die angezeigte Lage mischen.
-      const L = VF_GY_VERZUG_MS, live = vfMkGyroLive(jetzt);
+      const L = vfGyVerzug(mk), live = vfMkGyroLive(jetzt);
       let ziel = live ? vfMkGyroVor(r.pose, r.t - L, jetzt - L) : r.pose.slice();
       // v1.7.115: Geschwindigkeit des Kameraorts (mm/ms) aus aufeinanderfolgenden Messungen; damit den Ort vom Zeitpunkt
       // des Bildes bis jetzt fortschreiben (Rechenzeit des Workers), hoechstens 6 cm. Nach Spruengen (Wiederfinden,
@@ -63474,7 +63876,14 @@
       // eine Lage von bis zu einem Bild frueher mit dem Ziel von jetzt gemischt: beim Drehen ging so je Messung ein Teil der
       // Drehung des letzten Bildes verloren, und die Strecke schwamm dem Bild hinterher.
       vfGyAnzeigeSchritt(mk, jetzt);
-      mk.anz = vfGyMischen(mk.anz, ziel);
+      // v1.9.13: Kameraverzug aus Bild- gegen Kreiseldrehung lernen (nur ruhige Folgemessungen, keine Spruenge).
+      if (!(r.wieder || r.korr)) vfGyVerzugLernen(mk, mk.vpose, mk.vposeT, r.pose, r.t);
+      // v1.9.13: komplementaer und zeitbasiert mischen (vfGyMischen mit dt). Ein Sprung (Wiederfinden, Abgleich am
+      // Schluesselbild, ueber 8 Grad oder 6 cm) wird ganz uebernommen, aber per Sprungdaempfung ausgeglitten.
+      const dtM = mk.vposeAt ? jetzt - mk.vposeAt : 33;
+      const sprung = mk.anz && (r.wieder || r.korr || vfGyAbstand(mk.anz, ziel).grad > 8 || vfGyAbstand(mk.anz, ziel).mm > 60);
+      if (sprung) { const gez = vfGyGezeigt(mk); mk.anz = ziel.slice(); vfGySprungMerken(mk, gez, mk.anz, jetzt); }
+      else mk.anz = vfGyMischen(mk.anz, ziel, dtM, mk.vC ? Math.hypot(mk.vC[0], mk.vC[1], mk.vC[2]) * 1000 : 0);
       mk.anzT = jetzt; mk.vpose = r.pose; mk.vposeAt = jetzt; mk.vposeT = r.t; mk.vposeC = Cm; mk.verlorenSeit = 0;
       return;
     }
@@ -63497,31 +63906,47 @@
   // Geschwindigkeit verschieben (nur bis 0,3 s nach der letzten Bodenmessung), die Senkrechte zum Lagesensor ziehen.
   function vfGyAnzeigeSchritt(mk, jetzt) {
     if (mk.anz && mk.anzT !== undefined && jetzt > mk.anzT) {
-      if (vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - VF_GY_VERZUG_MS, jetzt - VF_GY_VERZUG_MS); vfMkOrtho(mk.anz); }
+      const L = vfGyVerzug(mk);   // v1.9.13: gemessener Verzug
+      if (vfMkGyroLive(jetzt)) { mk.anz = vfMkGyroVor(mk.anz, mk.anzT - L, jetzt - L); vfMkOrtho(mk.anz); }
       if (mk.vC && jetzt - (mk.vposeAt || 0) < 300) mk.anz = vfGyMitZentrum(mk.anz, vfGyVorZentrum(vfGyZentrum(mk.anz), mk.vC, jetzt - mk.anzT));
     }
     mk.anzT = jetzt;
   }
-  function vfGyAnzeigeLot(mk, grav) {
+  function vfGyAnzeigeLot(mk, grav, jetzt) {
     // v1.7.78: Senkrechte zum Lagesensor ziehen (8 % je Bild, etwa 0,2 s), gegen Kippen und Wackeln. Dreht um die
     // Kamera, der Kameraort auf dem Boden bleibt.
-    if (mk.anz && grav) mk.anz = vfGyLot(mk.anz, grav, 0.08);
+    // v1.9.13: zeitbasiert (Zeitkonstante 0,2 s): bei 30, 60 oder 120 Bildern/s gleich stark (vorher je Bild 8 %).
+    const dt = jetzt !== undefined && mk.lotT !== undefined ? Math.max(0, Math.min(100, jetzt - mk.lotT)) : 16.7;
+    if (jetzt !== undefined) mk.lotT = jetzt;
+    if (mk.anz && grav && dt > 0) mk.anz = vfGyLot(mk.anz, grav, 1 - Math.exp(-dt / VF_GY_LOT_TAU));
+  }
+  const VF_GY_LOT_TAU = 200;   // ms
+  // v1.9.13: Unterschied zweier Lagen (Drehwinkel in Grad, Abstand der Kameraorte in mm).
+  function vfGyAbstand(A, B) {
+    const tr = A[0] * B[0] + A[1] * B[1] + A[2] * B[2] + A[4] * B[4] + A[5] * B[5] + A[6] * B[6] + A[8] * B[8] + A[9] * B[9] + A[10] * B[10];
+    const Ca = vfGyZentrum(A), Cb = vfGyZentrum(B);
+    return { grad: Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI, mm: Math.hypot(Cb[0] - Ca[0], Cb[1] - Ca[1], Cb[2] - Ca[2]) };
   }
   // Neue Bodenlage in die angezeigte mischen: kleine Unterschiede (Rauschen) zu 30 %, mittlere (Gehen, ~1 cm, ~1 Grad)
-  // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach.
-  function vfGyMischen(alt, neu) {
+  // zu 70 %, grosse sofort - so zittert sie nicht und zieht beim Gehen nicht nach. (v1.7.78 BESTELLT: "gyro noch mehr
+  // stabilisieren": der Kreisel traegt die kurzen Drehungen, die Bodenmessung korrigiert langsam. v1.7.115: Drehung und
+  // KAMERAORT getrennt; der Ort kommt nur aus der Bodenmessung und muss beim Gehen schnell folgen.)
+  // v1.9.13: statt fester Stufen (12/40/100 % Drehung, 18..100 % Ort je Messung) ein Komplementaerfilter mit stetiger,
+  // geschwindigkeitsabhaengiger Grenzfrequenz wie beim One-Euro-Filter: fc = fmin + beta * Tempo, Anteil
+  // 1 - exp(-2 pi fc dt), zeitbasiert. Tempo des Orts = gemessene Kamerageschwindigkeit (ortTempo, mm/s, aus mk.vC):
+  // so ist die Zeitkonstante bei 15 oder 30 Bodenmessungen/s dieselbe. Die Drehung (Kreisel traegt die Bewegung, die
+  // Bodenmessung nur die Drift) und Aufrufe ohne ortTempo nehmen die Abweichung je Zeit. Ohne dt wie vorher je Messung
+  // (33 ms): Rauschen (1 mm, 0,5 Grad) bleibt weich, Gehen (2 cm je Messung) wird zu gut 90 % uebernommen.
+  const VF_GY_MISCH = { drehMin: 0.6, drehBeta: 0.03, ortMin: 0.56, ortBeta: 0.02 };   // Hz, Hz je Grad/s bzw. mm/s
+  function vfGyMischen(alt, neu, dtMs, ortTempo) {
     if (!alt) return neu.slice();
-    const tr = neu[0] * alt[0] + neu[1] * alt[1] + neu[2] * alt[2] + neu[4] * alt[4] + neu[5] * alt[5] + neu[6] * alt[6] + neu[8] * alt[8] + neu[9] * alt[9] + neu[10] * alt[10];
-    const grad = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
-    // v1.7.78 BESTELLT: "gyro noch mehr stabilisieren". Der Kreisel traegt die kurzen Drehungen; die Bodenmessung
-    // korrigiert die Drehung nur langsam (12 % bzw. 40 % je Messung), grosse Spruenge sofort.
-    // v1.7.115: getrennt nach Drehung und KAMERAORT (6 Freiheitsgrade). Der Kreisel misst keine Verschiebung, der Ort
-    // kommt nur aus der Bodenmessung: er wird zu mindestens 55 % je Messung uebernommen (ab 2 cm Unterschied ganz),
-    // sonst laeuft die Strecke mit dem Handy mit. Das Rauschen des Orts liegt bei 1 bis 2 mm, das bleibt unsichtbar.
-    const ar = grad > 8 ? 1 : grad > 0.8 ? 0.4 : 0.12;
-    const Ca = vfGyZentrum(alt), Cn = vfGyZentrum(neu), dC = Math.hypot(Cn[0] - Ca[0], Cn[1] - Ca[1], Cn[2] - Ca[2]);
-    // v1.8.214: unter 2,5 mm (Sub-Pixel-Rauschen bei ruhiger Hand) sanft filtern, beim Gehen (ab ~2 cm > 95 %) sofort mitnehmen.
-    const ac = dC < 2.5 ? 0.18 + 0.15 * (dC / 2.5) : Math.min(1, 0.33 + (dC - 2.5) / 28);
+    const dt = (dtMs > 0 ? Math.min(dtMs, 200) : 33) / 1000, K = VF_GY_MISCH;
+    // Beim Losgehen ist noch keine Geschwindigkeit gemessen: eine Abweichung deutlich ueber dem Rauschen (3 mm) zaehlt
+    // dann halb als Tempo, damit die Strecke nicht nachschleppt.
+    const ab = vfGyAbstand(alt, neu), tempo = ortTempo >= 0 ? Math.max(ortTempo, Math.max(0, ab.mm - 3) / dt * 0.5) : ab.mm / dt;
+    const ar = 1 - Math.exp(-2 * Math.PI * (K.drehMin + K.drehBeta * ab.grad / dt) * dt);
+    const ac = 1 - Math.exp(-2 * Math.PI * (K.ortMin + K.ortBeta * tempo) * dt);
+    const Ca = vfGyZentrum(alt), Cn = vfGyZentrum(neu);
     const o = alt.map((x, i) => x + (neu[i] - x) * ar);
     vfMkOrtho(o);
     return vfGyMitZentrum(o, [Ca[0] + (Cn[0] - Ca[0]) * ac, Ca[1] + (Cn[1] - Ca[1]) * ac, Ca[2] + (Cn[2] - Ca[2]) * ac]);
@@ -159031,6 +159456,299 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ok: !f.length,
       mass: f.length ? f.join(' | ') : 'MC12 GT1: ' + ((A.indizes || 0) / 3) + ' / ' + ((P.indizes || 0) / 3) + ' Dreiecke (k16), 4 Lackierungen, V12',
     };
+  });
+  // ---- v1.9.13: AR-Gyro verbessern (BESTELLT 15.12.2026: "Verbessere den Gyro-AR Modus.") ----------------------------
+  // Synthetische Sensorspuren (kein Geraet im Test): Euler-Werte wie deviceorientation sie meldet, Drehraten wie
+  // devicemotion, Bild-Lagen wie die Bodenverfolgung.
+  // W3C-Euler (alpha, beta, gamma; beta in [-180, 180), gamma in [-90, 90)) aus einer Quaternion Geraet -> Erde.
+  function stGyEuler(q) {
+    const R = vfGyQMat(q), r = 180 / Math.PI;
+    const sb = Math.max(-1, Math.min(1, R[7]));
+    let be = Math.asin(sb) * r, cb = Math.cos(be / r);
+    if (R[8] < 0) { be = (sb >= 0 ? 180 : -180) - be; cb = -cb; }
+    if (be >= 180) be -= 360;
+    const ga = Math.atan2(-R[6] / cb, R[8] / cb) * r, al = Math.atan2(-R[1] / cb, R[4] / cb) * r;
+    return [((al % 360) + 360) % 360, be, ga];
+  }
+  const stGyGrad = (a, b) => vfGyQWinkel(a, b) * 180 / Math.PI;
+  const stGyPoseGrad = (A, B) => vfGyAbstand(A, B).grad;
+
+  stAdd('AR-Gyro v1.9.13: Quaternionen - gleiche Matrix wie Euler, Slerp ohne Kardansprung, Bildschirmdrehung, Sensor-API-Quelle', () => {
+    const f = [], mass = [];
+    // 1. vfGyDreh ueber Quaternionen = alte Euler-Matrix (Rz Rx Ry Rz(-w)).
+    const r = Math.PI / 180;
+    const Rz = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+    const Rx = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+    const Ry = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+    let maxD = 0, z = 13579;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    for (let i = 0; i < 200; i++) {
+      const a = zuf() * 360, b = zuf() * 360 - 180, g = zuf() * 180 - 90, w = [0, 90, 180, 270][i % 4];
+      const alt = vfGy3(vfGy3(vfGy3(Rz(a * r), Rx(b * r)), Ry(g * r)), Rz(-w * r)), neu = vfGyDreh(a, b, g, w);
+      for (let k = 0; k < 9; k++) maxD = Math.max(maxD, Math.abs(alt[k] - neu[k]));
+      // Rueckweg Quaternion -> W3C-Euler -> Quaternion (Testhilfe) muss dieselbe Lage geben.
+      const q = vfGyQAusEuler(a, b, g), e = stGyEuler(q);
+      if (stGyGrad(q, vfGyQAusEuler(e[0], e[1], e[2])) > 1e-6) { f.push('Euler-Rueckweg ' + [a, b, g].map((x) => x.toFixed(1))); break; }
+      if (stGyGrad(q, vfGyQAusMat(vfGyQMat(q))) > 1e-6) { f.push('Matrix-Rueckweg'); break; }
+    }
+    if (maxD > 1e-9) f.push('Matrix weicht ab: ' + maxD.toExponential(2));
+    mass.push('Matrix wie Euler (max. ' + maxD.toExponential(1) + ')');
+    // 2. Kardansprung: Querformat, Blick zum Horizont, das Handy rollt um 4 Grad ueber gamma = 90 hinweg. deviceorientation
+    //    meldet dabei gamma 88 -> -88 und beta/alpha springen um 180 Grad. Das Zwischenbild (10 ms) muss die echte Lage
+    //    in der Mitte sein (Slerp), die alte Euler-Interpolation lag weit daneben.
+    const q0 = vfGyQAusEuler(20, 0, 88), q1 = vfGyQMal(q0, vfGyQAchse(0, 1, 0, 4 * r)), mitte = vfGyQMal(q0, vfGyQAchse(0, 1, 0, 2 * r));
+    const e0 = stGyEuler(q0), e1 = stGyEuler(q1);
+    if (!(e1[2] < -80 && Math.abs(Math.abs(e1[1]) - 180) < 1)) f.push('Testspur springt nicht wie erwartet: ' + e1.map((x) => x.toFixed(1)));
+    const pr = [{ t: 0, a: e0[0], b: e0[1], g: e0[2], q: vfGyQAusEuler(e0[0], e0[1], e0[2]) }, { t: 20, a: e1[0], b: e1[1], g: e1[2], q: vfGyQAusEuler(e1[0], e1[1], e1[2]) }];
+    const o = vfGyProbe(pr, 10), neuF = stGyGrad(vfGyLageQ(o, 0), mitte), altF = stGyGrad(vfGyQAusEuler(o.a, o.b, o.g), mitte);
+    if (!(neuF < 0.05)) f.push('Slerp ueber gamma 90: ' + neuF.toFixed(2) + ' Grad daneben');
+    if (!(altF > 20)) f.push('Euler-Vergleich unerwartet gut (' + altF.toFixed(1) + ')');
+    mass.push('ueber gamma 90: neu ' + neuF.toFixed(3) + ' Grad, Euler-Interpolation ' + altF.toFixed(0) + ' Grad daneben');
+    // 3. beta nahe 90 (Hochformat, Blick waagerecht): alpha und gamma tauschen sich aus; zwei Proben derselben Lage
+    //    mit verschiedenem alpha/gamma muessen als dieselbe Lage interpoliert werden.
+    const qa = vfGyQAusEuler(10, 89.95, 0), qb = vfGyQAusEuler(40, 89.95, -30);
+    const ob = vfGyProbe([{ t: 0, q: qa, a: 10, b: 89.95, g: 0 }, { t: 20, q: qb, a: 40, b: 89.95, g: -30 }], 10);
+    if (!(stGyGrad(vfGyLageQ(ob, 0), qa) < 0.1)) f.push('beta 90: Zwischenlage ' + stGyGrad(vfGyLageQ(ob, 0), qa).toFixed(2) + ' Grad daneben');
+    // 4. Bildschirmdrehung: Kamera_neu = Rz(w2 - w1) Kamera_alt, fuer alle Wechsel; vfGyBildschirmPruefen rechnet die
+    //    angezeigte Lage so um und startet die Bodenverfolgung neu.
+    const p = vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000);
+    let maxR = 0;
+    for (const [w1, w2] of [[0, 90], [90, 0], [0, 270], [270, 90], [90, 180]]) {
+      const A = vfGyPose(vfGyDreh(15, 45, 5, w1), p), B = vfGyPose(vfGyDreh(15, 45, 5, w2), p), U = vfMal(vfGyRz4(w2 - w1), A);
+      for (let k = 0; k < 16; k++) maxR = Math.max(maxR, Math.abs(U[k] - B[k]));
+    }
+    if (maxR > 1e-6) f.push('Bildschirmdrehung Rz(w2-w1): ' + maxR.toExponential(2));
+    const merkP = vfMkGyro.proben;
+    try {
+      const mk = { anz: vfGyPose(vfGyDreh(15, 45, 5, 0), p), worker: {}, n: 7, euro: { q: [1, 0, 0, 0] } };
+      vfGyBildschirmPruefen(mk, 0);
+      const um = vfGyBildschirmPruefen(mk, 90), soll = vfGyPose(vfGyDreh(15, 45, 5, 90), p);
+      if (!um || stGyPoseGrad(mk.anz, soll) > 1e-4 || vfGyAbstand(mk.anz, soll).mm > 1e-3) f.push('angezeigte Lage nach Drehung');
+      if (!mk.flussStart || mk.ignorBis !== 7 || mk.euro) f.push('Bodenverfolgung nicht neu gestartet');
+      // Antwort des Workers von vor der Drehung wird verworfen.
+      const vorher = mk.anz.slice();
+      vfGyFlussAntwort(mk, { ok: true, n: 6, t: performance.now(), pose: vfMal(vfT(50, 0, 0), vorher), inl: 50, anz: 50 });
+      if (mk.anz.some((x, i) => x !== vorher[i])) f.push('alte Antwort nach Drehung uebernommen');
+    } finally { vfMkGyro.proben = merkP; }
+    mass.push('Bildschirmdrehung exakt (' + maxR.toExponential(1) + ')');
+    // 5. Quellen: Sensor-API mit anderem Nullpunkt der Gier (40 Grad) wird nach 10 passenden Proben genommen, und die
+    //    Lage laeuft gierangeglichen nahtlos weiter. Ein Sensor mit falscher Konvention (konjugiert) wird nie genommen.
+    const doQ = vfGyQAusEuler(30, 50, -10), gier = vfGyQAchse(0, 0, 1, 40 * r);
+    const mk2 = { proben: [], t0: performance.now() };
+    for (let i = 0; i < 3; i++) vfGyQuelleProbe(mk2, 'do', i, doQ, [30, 50, -10]);
+    for (let i = 0; i < 12; i++) { vfGyQuelleProbe(mk2, 'do', 3 + i, doQ, [30, 50, -10]); vfGyQuelleProbe(mk2, 'gs', 3.5 + i, vfGyQMal(gier, doQ)); }
+    const letzte = mk2.proben[mk2.proben.length - 1];
+    if (mk2.quelle !== 'gs') f.push('Sensor-API nicht genommen (' + mk2.quelle + ', gut ' + mk2.gsGut + ')');
+    else if (stGyGrad(letzte.q, doQ) > 0.01) f.push('Gier nicht angeglichen: ' + stGyGrad(letzte.q, doQ).toFixed(2) + ' Grad');
+    const mk3 = { proben: [], t0: performance.now() };
+    const falsch = vfGyQAusEuler(0, 40, 25);
+    for (let i = 0; i < 30; i++) { vfGyQuelleProbe(mk3, 'do', i, falsch, [0, 40, 25]); vfGyQuelleProbe(mk3, 'gs', i + 0.5, vfGyQKonj(falsch)); }
+    if (mk3.quelle !== 'do') f.push('falsch gedrehter Sensor genommen');
+    mass.push('Sensor-API: ' + (mk2.quelle === 'gs' ? 'genommen, Gier angeglichen' : '-') + ', falsche Konvention abgelehnt');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('AR-Gyro v1.9.13: Bildwinkel - lange Bildseite, Zoom, Abgleich je Kamera gespeichert, Regler', () => {
+    const f = [], mass = [];
+    const merk = localStorage.getItem(VF_AR_BW_STORE);
+    try {
+      localStorage.removeItem(VF_AR_BW_STORE);
+      const mk = { kameraName: 'Testkamera hinten', video: { videoWidth: 720, videoHeight: 1280 } };
+      const soll = 640 / Math.tan(31.5 * Math.PI / 180);
+      // 1. Standard 63 Grad auf die lange Seite: Hoch- und Querformat dieselbe Brennweite (vorher Hochformat 360/tan).
+      const g0 = vfArBildwinkel(mk);
+      if (g0.grad !== 63 || g0.quelle !== 'standard') f.push('Standard ' + JSON.stringify(g0));
+      const fh = vfArBrennweite(mk, 720, 1280), fq = vfArBrennweite(mk, 1280, 720);
+      if (Math.abs(fh - soll) > 1e-6 || Math.abs(fq - soll) > 1e-6) f.push('Brennweite hoch/quer ' + fh.toFixed(1) + '/' + fq.toFixed(1));
+      const alt = 360 / Math.tan(31.5 * Math.PI / 180);
+      mass.push('Hochformat-Brennweite ' + alt.toFixed(0) + ' -> ' + fh.toFixed(0) + ' px');
+      // Projektion: Hochformat-Video auf Hochformat-Schirm, x-Skalierung = 2 f s / W mit derselben Brennweite.
+      const P = vfMkProjektion(mk, 540, 960, 20, 60000), s = Math.max(540 / 720, 960 / 1280);
+      if (Math.abs(P[0] - 2 * soll * s / 540) > 1e-9) f.push('Projektion Hochformat');
+      // 2. Zoom 2: doppelte Brennweite.
+      mk.zoom = 2;
+      if (Math.abs(vfArBrennweite(mk, 1280, 720) - 2 * soll) > 1e-6) f.push('Zoom');
+      mk.zoom = 1;
+      // 3. Kamera meldet einen Bildwinkel -> genommen; Abgleich geht vor; je Kameraname getrennt; Grenzen.
+      if (vfArBwAusKamera({ fieldOfView: 75 }) !== 75 || vfArBwAusKamera({ width: 1280 }) !== null || vfArBwAusKamera({ fov: 500 }) !== null) f.push('Kamera-Bildwinkel lesen');
+      mk.kameraBw = 75;
+      if (vfArBildwinkel(mk).quelle !== 'kamera' || vfArBildwinkel(mk).grad !== 75) f.push('Kamera-Bildwinkel nicht genommen');
+      vfArBwSetzen(mk, 70.3);
+      const g1 = vfArBildwinkel(mk);
+      if (g1.grad !== 70.5 || g1.quelle !== 'abgleich') f.push('Abgleich ' + JSON.stringify(g1));
+      if (vfArBildwinkel({ kameraName: 'Frontkamera' }).grad !== 63) f.push('Abgleich gilt fuer andere Kamera');
+      if (!(JSON.parse(localStorage.getItem(VF_AR_BW_STORE))['Testkamera hinten'] === 70.5)) f.push('nicht gespeichert');
+      vfArBwSetzen(mk, 200);
+      if (vfArBildwinkel(mk).quelle !== 'kamera') f.push('ungueltiger Wert nicht verworfen');
+      mk.kameraBw = null;
+      // 4. Regler: Wert beim Loslassen gespeichert, Bodenverfolgung mit der angezeigten Lage neu gestartet; Zuruecksetzen.
+      const sch = document.createElement('div');
+      mk.anz = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -1000, 1]; mk.worker = {};
+      let neu = 0;
+      const feld = vfGyBwFeld(sch, mk, () => { neu++; });
+      const rg = feld.querySelector('input[type=range]');
+      if (!rg || +rg.value !== 63 || !feld.querySelector('.wip-tag') || !feld.querySelector('small').textContent) f.push('Reglerfeld');
+      rg.value = '68.5'; rg.dispatchEvent(new Event('input')); rg.dispatchEvent(new Event('change'));
+      if (vfArBildwinkel(mk).grad !== 68.5 || !mk.flussStart || !neu) f.push('Regler setzt nicht (' + vfArBildwinkel(mk).grad + ')');
+      if (feld.querySelector('.vf-gy-bw-wert').textContent.indexOf('68') < 0) f.push('Anzeige ' + feld.querySelector('.vf-gy-bw-wert').textContent);
+      feld.querySelector('[data-bw="zurueck"]').click();
+      if (vfArBildwinkel(mk).quelle !== 'standard') f.push('Zuruecksetzen');
+      feld.querySelector('[data-bw="fertig"]').click();
+      if (sch.querySelector('.vf-gy-bw-feld')) f.push('Fertig schliesst nicht');
+      if (I18N_EN['Bildwinkel abgleichen'] !== 'Calibrate field of view' || !I18N_ES['Bildwinkel']) f.push('Uebersetzung');
+      mass.push('Abgleich je Kamera, Regler, EN/ES');
+    } finally {
+      if (merk === null) localStorage.removeItem(VF_AR_BW_STORE); else localStorage.setItem(VF_AR_BW_STORE, merk);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('AR-Gyro v1.9.13: One-Euro-Filter, Kreisel-Vorhersage und gemessener Kameraverzug (synthetische Spuren)', () => {
+    const f = [], mass = [];
+    let z = 24680;
+    const zuf = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+    const gauss = () => Math.sqrt(-2 * Math.log(zuf() + 1e-12)) * Math.cos(2 * Math.PI * zuf());
+    const r = Math.PI / 180;
+    // 1. In Ruhe: Lagesensor mit 0,15 Grad Rauschen je Achse, 60 Hz, 3 s. Der Filter muss das Zittern mehr als halbieren.
+    const ruhe = vfGyQAusEuler(0, 45, 0), st = {};
+    let qRoh = 0, qFil = 0, n = 0;
+    for (let i = 0; i < 180; i++) {
+      const q = vfGyQMal(ruhe, vfGyQAusRotvek([gauss() * 0.15 * r, gauss() * 0.15 * r, gauss() * 0.15 * r]));
+      const o = vfGyEuroQ(st, q, i * 16.67);
+      if (i >= 30) { qRoh += stGyGrad(q, ruhe) ** 2; qFil += stGyGrad(o, ruhe) ** 2; n++; }
+    }
+    qRoh = Math.sqrt(qRoh / n); qFil = Math.sqrt(qFil / n);
+    if (!(qFil < 0.5 * qRoh)) f.push('Ruhe: Zittern ' + qRoh.toFixed(3) + ' -> ' + qFil.toFixed(3) + ' Grad');
+    // 2. Schwenk 90 Grad/s: der Filter darf kaum nachlaufen (unter 1 Grad, also unter ~11 ms).
+    const st2 = {};
+    let nach = 0;
+    for (let i = 0; i < 90; i++) {
+      const q = vfGyQMal(ruhe, vfGyQAchse(1, 0, 0, 90 * r * i / 60));
+      const o = vfGyEuroQ(st2, q, i * 16.67);
+      if (i >= 45) nach = Math.max(nach, stGyGrad(o, q));
+    }
+    if (!(nach < 1)) f.push('Schwenk: Nachlauf ' + nach.toFixed(2) + ' Grad');
+    mass.push('One-Euro: Ruhe ' + qRoh.toFixed(2) + ' -> ' + qFil.toFixed(2) + ' Grad, Schwenk 90 Grad/s Nachlauf ' + nach.toFixed(2) + ' Grad (' + (nach / 90 * 1000).toFixed(0) + ' ms)');
+    const merkP = vfMkGyro.proben, merkKr = localStorage.getItem(VF_MK_KREISEL_STORE), merkV = localStorage.getItem(VF_GY_VERZUG_STORE);
+    try {
+      localStorage.removeItem(VF_MK_KREISEL_STORE);
+      // 3. Vorhersage: Drehung 60 Grad/s um die Bildschirm-y-Achse, letzte Lageprobe 100 ms alt, Bild von vor 50 ms.
+      //    Mit Kreisel liegt die Lage beim Bild, ohne laege sie 3 Grad zurueck.
+      const jetzt = performance.now(), w = 60 * r;
+      const C0 = vfGyQBildschirm(vfGyQAusEuler(10, 40, 0), 0), wahr = (t) => vfGyQMal(C0, vfGyQAchse(0, 1, 0, w * (t - (jetzt - 1000)) / 1000));
+      vfMkGyro.proben = [];
+      for (let t = jetzt - 1000; t <= jetzt; t += 5) vfMkGyro.proben.push({ t, w: [0, w, 0] });
+      const mk = { proben: [], verzug: 50 };
+      for (let t = jetzt - 600; t <= jetzt - 100; t += 20) mk.proben.push({ t, q: wahr(t) });   // Geraet = Kamera (Winkel 0)
+      const winkelMerk = vfMkBildWinkel();
+      if (winkelMerk === 0) {
+        const mit = vfGyLageJetzt(mk, jetzt), fehlMit = stGyGrad(mit, wahr(jetzt - 50));
+        vfMkGyro.proben = [];
+        mk.euro = null;
+        const ohne = vfGyLageJetzt(mk, jetzt), fehlOhne = stGyGrad(ohne, wahr(jetzt - 50));
+        if (!(fehlMit < 0.2)) f.push('Vorhersage ' + fehlMit.toFixed(2) + ' Grad daneben');
+        if (!(fehlOhne > 2.5)) f.push('Vergleich ohne Kreisel unerwartet ' + fehlOhne.toFixed(2));
+        mass.push('Vorhersage 50 ms: ' + fehlMit.toFixed(2) + ' statt ' + fehlOhne.toFixed(2) + ' Grad');
+      } else mass.push('Vorhersage: Bildschirm gedreht, Teil uebersprungen');
+      // 4. Kameraverzug messen: Kreisel 200 Hz (unregelmaessige Drehung), Bodenmessungen 30 Hz, deren Bilder 80 ms alt
+      //    sind. Die Drehung je Bildpaar kommt aus vfMkGyroDreh (eigener Rechenweg), plus Rauschen.
+      const T0 = 100000, LW = 80, rate = (t) => { const s = (t - T0) / 1000; return [0.6 * Math.sin(2 * Math.PI * 0.9 * s), 0.8 * Math.sin(2 * Math.PI * 1.3 * s + 1), 0.25 * Math.sin(2 * Math.PI * 0.5 * s)]; };
+      const spur = [];
+      for (let t = T0; t <= T0 + 4000; t += 5) spur.push({ t, w: rate(t) });
+      vfMkGyro.proben = spur;
+      const pose0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000));
+      const posen = [];
+      for (let t = T0 + 400; t <= T0 + 3900; t += 33.3) {
+        let P = vfMkGyroVor(pose0, T0 + 200 - LW, t - LW);
+        P = vfMal(vfMal(vfRx(gauss() * 0.02 * r), vfRy(gauss() * 0.02 * r)), P);
+        posen.push({ t, P });
+      }
+      const paare = [];
+      for (let i = 1; i < posen.length; i++) {
+        const A = posen[i - 1].P, B = posen[i].P;
+        const R0 = [A[0], A[4], A[8], A[1], A[5], A[9], A[2], A[6], A[10]], R1 = [B[0], B[4], B[8], B[1], B[5], B[9], B[2], B[6], B[10]];
+        paare.push({ t0: posen[i - 1].t, t1: posen[i].t, v: vfGyQRotvek(vfGyQAusMat(vfGy3(R1, [R0[0], R0[3], R0[6], R0[1], R0[4], R0[7], R0[2], R0[5], R0[8]]))) });
+      }
+      const e = vfGyVerzugSchaetzen(paare.slice(-80), spur);
+      if (!e || Math.abs(e.ms - LW) > 8 || !(e.guete > 0.5)) f.push('Verzug geschaetzt: ' + JSON.stringify(e));
+      // Ruhig gehaltenes Handy: keine Schaetzung (zu wenig Bewegung).
+      if (vfGyVerzugSchaetzen(paare.map((p) => ({ t0: p.t0, t1: p.t1, v: [0.0001, 0, 0] })), spur)) f.push('Schaetzung ohne Bewegung');
+      // 5. Lernen im Betrieb (vfGyVerzugLernen): vom Startwert 50 ms Richtung 80 ms, gespeichert.
+      const mk2 = { verzug: 50 };
+      for (let i = 1; i < posen.length; i++) vfGyVerzugLernen(mk2, posen[i - 1].P, posen[i - 1].t, posen[i].P, posen[i].t);
+      if (!(mk2.verzug > 60 && mk2.verzug < 85)) f.push('gelernter Verzug ' + (mk2.verzug || 0).toFixed(1));
+      if (!(vfGyVerzugGespeichert() > 55)) f.push('Verzug nicht gespeichert');
+      mass.push('Verzug: echt ' + LW + ' ms, geschaetzt ' + (e ? e.ms.toFixed(1) + ' ms (Guete ' + e.guete.toFixed(2) + ')' : '-') + ', gelernt 50 -> ' + (mk2.verzug || 0).toFixed(0) + ' ms');
+    } finally {
+      vfMkGyro.proben = merkP;
+      if (merkKr === null) localStorage.removeItem(VF_MK_KREISEL_STORE); else localStorage.setItem(VF_MK_KREISEL_STORE, merkKr);
+      if (merkV === null) localStorage.removeItem(VF_GY_VERZUG_STORE); else localStorage.setItem(VF_GY_VERZUG_STORE, merkV);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('AR-Gyro v1.9.13: Komplementaerfilter und Lot-Anker zeitbasiert, Wiederfinden gleitet statt zu springen', () => {
+    const f = [], mass = [];
+    const P0 = vfGyPose(vfGyDreh(0, 45, 0, 0), vfGyPlatz(vfGyDreh(0, 45, 0, 0), 1000)), C0 = vfGyZentrum(P0);
+    // 1. Kamera geht mit 60 mm/s (gemessene Geschwindigkeit als Tempo), ohne Fortschreiben: der mittlere Nachlauf ist bei
+    //    30 und bei 15 Bodenmessungen/s fast gleich (vorher feste Anteile je Messung: halbe Messrate, doppelter Nachlauf).
+    const nachlauf = (hz) => {
+      const dt = 1000 / hz, v = 60;
+      let A = P0, x = 0, vor = 0, nach = 0;
+      for (let k = 0; k < hz * 3; k++) {
+        x += v * dt / 1000;
+        vor = x - (vfGyZentrum(A)[0] - C0[0]);
+        A = vfGyMischen(A, vfGyMitZentrum(P0, [C0[0] + x, C0[1], C0[2]]), dt, v);
+        nach = x - (vfGyZentrum(A)[0] - C0[0]);
+      }
+      return (vor + nach) / 2;
+    };
+    const r30 = nachlauf(30), r15 = nachlauf(15);
+    if (!(Math.abs(r30 - r15) < 0.12 * r30)) f.push('Messrate aendert Nachlauf: ' + r30.toFixed(2) + ' / ' + r15.toFixed(2) + ' mm');
+    // Rauschen weich, Gehen (2 cm je Messung) fast ganz.
+    const a1 = vfGyZentrum(vfGyMischen(P0, vfGyMitZentrum(P0, [C0[0] + 1, C0[1], C0[2]])))[0] - C0[0];
+    const a20 = (vfGyZentrum(vfGyMischen(P0, vfGyMitZentrum(P0, [C0[0] + 20, C0[1], C0[2]])))[0] - C0[0]) / 20;
+    if (!(a1 < 0.3 && a20 > 0.9)) f.push('Anteile 1 mm/20 mm: ' + a1.toFixed(2) + '/' + a20.toFixed(2));
+    mass.push('Nachlauf bei 60 mm/s mit 30/15 Messungen/s: ' + r30.toFixed(2) + '/' + r15.toFixed(2) + ' mm');
+    // 2. Lot-Anker: 6 Grad Kippung, 0,4 s bei 30 und bei 120 Bildern/s -> gleicher Rest.
+    const g = [0, Math.sin(0.1), Math.cos(0.1)];
+    const lot = (fps) => {
+      const mk = { anz: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -500, 1] };
+      for (let t = 0; t <= 400; t += 1000 / fps) vfGyAnzeigeLot(mk, g, t);
+      return Math.acos(Math.max(-1, Math.min(1, mk.anz[8] * g[0] + mk.anz[9] * g[1] + mk.anz[10] * g[2]))) * 180 / Math.PI;
+    };
+    const l30 = lot(30), l120 = lot(120);
+    if (!(Math.abs(l30 - l120) < 0.3 && l30 < 3)) f.push('Lot-Anker je Bildrate: ' + l30.toFixed(2) + ' / ' + l120.toFixed(2) + ' Grad');
+    mass.push('Lot nach 0,4 s bei 30/120 fps: ' + l30.toFixed(2) + '/' + l120.toFixed(2) + ' Grad');
+    // 3. Wiederfinden mit 10 cm und 12 Grad Versatz: die neue Lage gilt sofort (mk.anz), gezeigt wird aber zuerst die
+    //    alte, dann gleitet sie in gut 0,4 s hinueber, ohne Sprung zwischen zwei Bildern.
+    const merkP = vfMkGyro.proben;
+    try {
+      vfMkGyro.proben = [];
+      const jetzt = performance.now();
+      const neu = vfMal(vfMal(vfT(100, 0, 0), vfRy(12 * Math.PI / 180)), P0);
+      const mk = { anz: P0.slice(), anzT: jetzt, fstat: {} };
+      vfGyFlussAntwort(mk, { ok: true, wieder: true, n: 1, t: jetzt, pose: neu, inl: 40, anz: 60 });
+      if (vfGyAbstand(mk.anz, neu).mm > 1e-6 || stGyPoseGrad(mk.anz, neu) > 1e-4) f.push('neue Lage nicht uebernommen');
+      if (!mk.sprungE) f.push('keine Sprungdaempfung');
+      let vorher = vfGySprungAnzeige(mk, mk.anz, jetzt), maxMm = 0, maxGr = 0;
+      const start = vfGyAbstand(vorher, P0);
+      for (let t = 16.7; t <= 1200; t += 16.7) {
+        const z2 = vfGySprungAnzeige(mk, mk.anz, jetzt + t), d = vfGyAbstand(vorher, z2);
+        maxMm = Math.max(maxMm, d.mm); maxGr = Math.max(maxGr, d.grad); vorher = z2;
+      }
+      const ende = vfGyAbstand(vorher, neu);
+      if (start.mm > 0.01 || start.grad > 0.01) f.push('erstes Bild nicht die alte Lage (' + start.mm.toFixed(2) + ' mm)');
+      const ganz = vfGyAbstand(P0, neu);
+      if (!(maxGr < 0.15 * ganz.grad && maxMm < 0.15 * ganz.mm)) f.push('Sprung zwischen zwei Bildern: ' + maxGr.toFixed(2) + ' Grad / ' + maxMm.toFixed(1) + ' mm von ' + ganz.grad.toFixed(1) + ' Grad / ' + ganz.mm.toFixed(0) + ' mm');
+      if (!(ende.mm < 0.5 && ende.grad < 0.05) || mk.sprungE) f.push('nach 1,2 s nicht angekommen: ' + ende.mm.toFixed(2) + ' mm, ' + ende.grad.toFixed(3) + ' Grad');
+      mass.push('Wiederfinden 100 mm/12 Grad: je Bild max. ' + maxMm.toFixed(1) + ' mm/' + maxGr.toFixed(2) + ' Grad, nach 1,2 s ' + ende.mm.toFixed(2) + ' mm');
+      // Kleine Messung (normale Verfolgung) springt nie ueber die Daempfung.
+      const mk2 = { anz: P0.slice(), anzT: jetzt, fstat: {} };
+      vfGyFlussAntwort(mk2, { ok: true, n: 1, t: jetzt, pose: vfGyMitZentrum(P0, [C0[0] + 3, C0[1], C0[2]]), inl: 40, anz: 60 });
+      if (mk2.sprungE) f.push('normale Messung als Sprung behandelt');
+    } finally { vfMkGyro.proben = merkP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
