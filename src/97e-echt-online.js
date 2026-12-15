@@ -75,6 +75,7 @@
   const EO_OFF_RAST_MS = 250;        // der Kachelzaehler rast: sicher auf dem Teppich
   const EO_OFF_ANFAHR_MS = 1500;     // nach Start oder Stillstand: so lange darf er fahren, bis er das erste Teil liest
   const EO_OFF_STUMM_MS = 2200;      // gar keine Meldung mehr (Dach, Funk weg), obwohl er fahren soll
+  const EO_OFF_LESEGAS = 0.33;       // ab diesem Ziel faehrt er schnell genug, um auf der Bahn Codes zu lesen
   const EO_BLIND_MS = 220;           // liest er so lange nichts, holt er nicht mehr auf (EO_BLIND_TEMPO)
   const EO_BLIND_TEMPO = 0.40;       // knapp ueber der Leseschwelle (GHOST_LESE_SCHUB): auf der Bahn liest er damit wieder
   const EO_ZURUECK_MS = 700;         // so lange gueltige Codes nach dem Zuruecksetzen, dann faehrt er von selbst weiter
@@ -1088,8 +1089,10 @@
     g.eoStehMs = 0;
     if (g.eoAnfahrt === undefined) g.eoAnfahrt = true;
     const formation = typeof raceFormationLap !== 'undefined' && raceFormationLap ? 2 : 1;
-    if (null0) g.eoNullMs = (g.eoNullMs || 0) + dt;
-    else g.eoStummMs = (g.eoStummMs || 0) + dt;
+    // Unter der Lesegrenze (Kriechen hinter einem langsamen Vorbild) liest er auch auf der Bahn 0x00: dann zaehlt die Zeit nur zu einem Teil.
+    const gew = g.eoGas >= EO_OFF_LESEGAS ? 1 : 0.35;
+    if (null0) g.eoNullMs = (g.eoNullMs || 0) + dt * gew;
+    else g.eoStummMs = (g.eoStummMs || 0) + dt * gew;
     const frist = zaehlerRast ? EO_OFF_RAST_MS
       : g.eoAnfahrt ? EO_OFF_ANFAHR_MS
         : (kurvenGrad >= 2 ? EO_OFF_HAARNADEL_MS : kurvenGrad > 0 ? EO_OFF_KURVE_MS : EO_OFF_GERADE_MS);

@@ -44262,23 +44262,29 @@
 
   stAdd('Online-Echt v1.9.32: Zwilling fliegt ab -> Gas 0 und bleibt 0 (auch nach Warten und bei rasendem Zaehler), weiter erst mit gueltigen Codes', () => {
     const f = [], mass = [], mEo = stEoMerken(), echteUhr = rennZeitJetzt, recVor = ghostCfg.wuerzeRecovery;
+    // Alle drei Uhren laufen kuenstlich und gemeinsam (der Test ist synchron, finally stellt sie zurueck).
+    const pNow = performance.now, dNow = Date.now, p0 = performance.now(), d0 = Date.now();
+    let T = 1e6;
     try {
+      performance.now = () => p0 + T - 1e6; Date.now = () => Math.round(d0 + T - 1e6); rennZeitJetzt = () => T;
       for (const fall of ['zaehler steht', 'zaehler rast', 'nach Warten', 'Rueckweg an']) {
         const b = stEoZwBau(), twin = b.twin;
         ghostCfg.wuerzeRecovery = fall === 'Rueckweg an';
-        let T = 1e6;
-        rennZeitJetzt = () => T;
-        b.sende(3.2, 1.6);
+        b.sende(1.6, 1.6);
         startGhost(twin);
         const g = twin.ghost;
         const liest = () => { twin.tileCode = 0x10; twin.lastCode = 0x10; twin.lastCodeAt = T; twin.tileAt = T; };
         const gas = () => (twin.testSenke.length ? twin.testSenke[twin.testSenke.length - 1].throttle : 0);
         twin.tileCount = 1; liest();
         g.tileIndex = 1; g.lastCount = 1; g.tileStart = T; g.ortSicher = true; g.gnadeBis = 0;
-        let v = 3.2;
+        let v = 1.6;
         const takt = () => { T += 45; twin.writeInFlight = false; twin.letzterBefehlAt = 0; ghostTick(twin); };
+        // Das Vorbild faehrt gleichmaessig mit 1,6 Teilen/s; der Zwilling zaehlt seine Teile im selben Tempo.
+        const vorbild = () => { v += 1.6 * 0.045; b.sende(v, 1.6); };
+        let seitTeil = 0;
+        const bahn = () => { liest(); seitTeil += 45; if (seitTeil >= 625) { seitTeil -= 625; twin.tileCount++; } };
         // Faehrt los und liest die Bahn.
-        for (let i = 0; i < 40; i++) { if (i % 8 === 7) twin.tileCount++; liest(); if (i % 8 === 0) { v += 0.35; b.sende(v, 1.6); } takt(); }
+        for (let i = 0; i < (fall === 'Rueckweg an' ? 24 : 70); i++) { bahn(); vorbild(); takt(); }   // Abflug auf der Geraden bzw. an der Haarnadel
         if (!(gas() > 0.1) || twin.parked) f.push(fall + ': faehrt vorher nicht (' + gas() + ', ' + twin.parked + ')');
         if (fall === 'nach Warten') { g.gnadeBis = T + 3000; g.onlineWartet = true; }
         // Abflug: nur noch 0x00.
@@ -44286,16 +44292,16 @@
         twin.tileCode = 0;
         while (!twin.parked && T - tOff < 4000) {
           if (fall === 'zaehler rast') { twin.tileCount += 2; twin.tileAt = T; }
-          b.sende(v += 0.05, 1.6);
+          vorbild();
           takt();
         }
         const dauer = T - tOff;
-        if (!twin.parked || dauer > 1500) f.push(fall + ': nach ' + dauer + ' ms nicht angehalten');
+        if (!twin.parked || dauer > (fall === 'Rueckweg an' ? 600 : 1500)) f.push(fall + ': nach ' + dauer + ' ms nicht angehalten');
         if (Math.abs(gas()) > 1e-9) f.push(fall + ': Gas im selben Takt ' + gas());
         // Er bleibt stehen, egal was das Vorbild tut.
         twin.testSenke.length = 0;
         const lichter = new Set();
-        for (let i = 0; i < 220; i++) { if (fall === 'zaehler rast' && i < 40) twin.tileCount += 1; if (i % 10 === 0) b.sende(v += 0.4, 1.6); takt(); }
+        for (let i = 0; i < 220; i++) { if (fall === 'zaehler rast' && i < 40) twin.tileCount += 1; vorbild(); takt(); }
         const maxGas = twin.testSenke.reduce((a, x) => { lichter.add(x.lightBits & (LIGHT_HEAD | LIGHT_BRAKE)); return Math.max(a, Math.abs(x.throttle)); }, 0);
         if (maxGas > 0 || !twin.parked) f.push(fall + ': faehrt nach dem Abflug wieder, Gas ' + maxGas);
         if (!(lichter.has(LIGHT_HEAD) && lichter.has(LIGHT_BRAKE)) || g.eoLichtModus !== 'abflug') f.push(fall + ': kein Abflug-Blinken (' + [...lichter].join(',') + '/' + g.eoLichtModus + ')');
@@ -44303,22 +44309,24 @@
           f.push(fall + ': Meldung fehlt: ' + eoGarageStatus(twin));
         }
         // Kurz ein Code (Hand haelt ihn ueber die Bahn) reicht nicht, dauerhaft gueltige Codes schon.
-        for (let i = 0; i < 6; i++) { liest(); takt(); }
+        for (let i = 0; i < 6; i++) { liest(); vorbild(); takt(); }
         twin.tileCode = 0; takt();
         if (!twin.parked) f.push(fall + ': faehrt schon nach 270 ms gueltiger Codes');
         const tZur = T;
-        while (twin.parked && T - tZur < 3000) { liest(); takt(); }
+        while (twin.parked && T - tZur < 3000) { liest(); vorbild(); takt(); }
         const wieder = T - tZur;
         if (twin.parked || wieder < 600 || wieder > 1000) f.push(fall + ': Wiederanfahrt nach ' + wieder + ' ms');
         let maxZ = 0;
-        for (let i = 0; i < 30; i++) { liest(); if (i % 8 === 7) twin.tileCount++; b.sende(v += 0.05, 1.6); takt(); maxZ = Math.max(maxZ, g.eoGas || 0); }
+        // Er wartet, falls das Vorbild gerade hinter ihm ist, und faehrt dann ruhig an.
+        for (let i = 0; i < 300 && !((g.eoGas || 0) > 0.2); i++) { liest(); vorbild(); takt(); }
+        for (let i = 0; i < 25; i++) { bahn(); vorbild(); takt(); maxZ = Math.max(maxZ, g.eoGas || 0); }
         if (!(maxZ > 0.2) || maxZ > 0.75) f.push(fall + ': ruhige Wiederanfahrt Ziel ' + maxZ.toFixed(2));
         mass.push(fall + ' ' + dauer + ' ms, dann bis ' + maxZ.toFixed(2));
         stopGhost(twin);
       }
       mass.push('danach 9,9 s Gas 0, weiter nach 0,7 s gueltiger Codes');
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
-    finally { rennZeitJetzt = echteUhr; ghostCfg.wuerzeRecovery = recVor; stEoZurueck(mEo); }
+    finally { performance.now = pNow; Date.now = dNow; rennZeitJetzt = echteUhr; ghostCfg.wuerzeRecovery = recVor; stEoZurueck(mEo); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
@@ -44430,6 +44438,7 @@
       if (zL.length !== 1 || zL[0].runden !== 2 || zL[0].letzte !== 8100 || zL[0].beste !== 8050) f.push('Zeile Lisa: ' + JSON.stringify(zL));
       if (ov.length !== 2 || ov.some((z) => z.name === 'Zwilling-Auto' || z.beste < 6000)) f.push('Zwilling in der Rangliste: ' + ov.map((z) => z.name + z.beste).join());
       g.eoLetzteTwinMs = 5533;
+      g.eoAbw = 0.2;
       ovScreenRender();
       const zeile = [...$('ov-tab').querySelectorAll('.ov-zeile')].find((z) => z.textContent.indexOf('Lisa') >= 0);
       const spalten = zeile ? [...zeile.querySelectorAll('.ov-zeit')].map((x) => x.textContent).join('|') : '';
