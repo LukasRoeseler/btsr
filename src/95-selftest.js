@@ -18123,7 +18123,7 @@
       if (dvHelmFuerAuto({ id: 'npc1', role: 'ghost' }).indexOf('Bea') < 0) f.push('kein Helm am NPC-Auto mit Drivatar');
       if (dvHelmFuerAuto({ id: 'npc1', role: 'player' }) || dvHelmFuerAuto({ id: 'x', role: 'ghost' })) f.push('Helm ohne Drivatar oder am Spieler');
       const quelle = [...document.scripts].map((x) => x.textContent).join('\n');
-      for (const k of ["dvHelmFuerAuto(x.c) : ''", "dvHelmFuerAuto(x.c, true)", "z.name + (z.dv || '')"]) if (quelle.indexOf(k) < 0) f.push('Helm fehlt in der Rennauswertung: ' + k);
+      for (const k of ["dvHelmFuerAuto(x.c) : ''", "dvHelmFuerAuto(x.c, 'name')", "z.name + (z.dv || '')"])   // v1.9.14: im Rennstand mit Namen if (quelle.indexOf(k) < 0) f.push('Helm fehlt in der Rennauswertung: ' + k);
       Object.assign(VF, { npcs: [{ auto: 'mustanggt3', weg: 50, dv: { x: { fahrer: 'Anna' } } }, { auto: 'mustanggt3', weg: 10 }], weg: 30, npcRunde: 100, modus: 'laps' });
       const feld = vfErgebnisFeld();
       if (!feld || feld.map((x) => x.name).join() !== ['Anna', t('Du'), vfAutoName('mustanggt3')].join()) f.push('Feld ' + JSON.stringify(feld && feld.map((x) => x.name)));

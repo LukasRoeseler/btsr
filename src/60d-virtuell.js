@@ -4500,7 +4500,10 @@
     const h = [];
     for (let k = 0; k < n; k++) h.push((k + 1 < n ? z[k + 1] : x.ms) - z[k]);
     if (h.some((v) => !(v > 0))) return null;
-    return { x, h, e: null, g: null, gem: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0 };
+    // v1.9.14 BESTELLT: "Verbessere die Drivatars." Fahrcharakter aus der Spur (dvCharakterFuer, 98p-drivatar.js): Tempoform
+    // je Teil (Brems- und Gaspunkte) und Streuung je Runde; eps = Abweichung der laufenden Runde, zeit = Zeit im Teil (s).
+    const ch = typeof dvCharakterFuer === 'function' ? dvCharakterFuer(x, tiles) : { form: null, streu: 0 };
+    return { x, h, e: null, g: null, gem: null, kachel: -1, basis: 0, ok: false, f: 1, runden: 0, form: ch.form, streu: ch.streu, eps: 0, zeit: 0 };
   }
   // Grundzeit je Teil (ms) aus der Tempokurve der NPC-Spur: Abschnitt i gehoert zu Teil pts[i+1].tile.
   function vfDvGrundzeit(npc, B, pts, n) {
@@ -4546,14 +4549,33 @@
         if (k === 0) Z.runden++;
       }
       Z.ok = weiter;
-      Z.kachel = k; Z.basis = 0;
+      // v1.9.14: neue Runde, neue Abweichung (ohne Streuung 0).
+      if (k === 0 && weiter && typeof dvRundenStreuung === 'function') Z.eps = dvRundenStreuung(Z.streu);
+      Z.kachel = k; Z.basis = 0; Z.zeit = 0;
     }
     const gelb = (typeof flagState !== 'undefined') && flagState !== 'green';
     const formation = (typeof raceFormationLap !== 'undefined') && raceFormationLap;
-    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k]));
+    // v1.9.14: Faktor je Teil mal Tempoform an dieser Stelle (Zeitanteil im Teil) mal (1 + Abweichung der Runde), in den
+    // alten Grenzen. Gemessen wird weiter Summe f * dt: so bleibt die Schaetzung e unverzerrt, die Runde im Mittel gleich.
+    Z.zeit += dt;
+    const form = Z.form && k >= 0 && typeof dvFormWert === 'function' ? dvFormWert(Z.form[k], Z.zeit * 1000 / Z.h[k]) : 1;
+    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k] * form * (1 + (Z.eps || 0))));
     Z.f += (ziel - Z.f) * (1 - Math.exp(-dt / 0.3));
     Z.basis += Z.f * dt;
     return Z.f;
+  }
+  // v1.9.14: der naechste NPC mit Drivatar vor dir (gefahrener Weg, weniger als eine halbe Runde voraus), sonst ''.
+  function vfDvVorDirText() {
+    if (!VF.npcs || !VF.npcs.length || !(VF.npcRunde > 0) || VF.modus === 'derby' || VF.modus === 'knockout') return '';
+    let best = null, bd = Infinity;
+    for (const n of VF.npcs) {
+      if (!n || !n.dv || !n.dv.x || n.koAus || n.derbyAus) continue;
+      const d = (n.weg || 0) - (VF.weg || 0);
+      if (d > 0 && d < VF.npcRunde * 0.5 && d < bd) { bd = d; best = n; }
+    }
+    if (!best) return '';
+    const h = typeof dvHerkunftText === 'function' ? dvHerkunftText(best.dv.x) : '';
+    return t('Vor dir') + ': ' + best.dv.x.fahrer + (h ? ' (' + h + ')' : '');
   }
   function vfNpcAnzahl() {
     if (typeof vfNpcFest === 'number') return vfNpcFest;
@@ -11192,6 +11214,9 @@
     // v1.7.115: "BOX"-Marke fuer NPCs in der Boxengasse (mit Restzeit im Stand).
     const npcBox = vfNpcBoxText();
     if (npcBox) modusTxt += (modusTxt ? ' · ' : '') + npcBox;
+    // v1.9.14 BESTELLT: "Verbessere die Drivatars." Der Drivatar direkt vor dir (Name und Herkunft), in der Moduszeile.
+    const dvVor = vfDvVorDirText();
+    if (dvVor) modusTxt += (modusTxt ? ' · ' : '') + dvVor;
     txt(u.modus, 'm', modusTxt);
     // v1.8.175: dezente Verbindungs-Anzeige im virtuellen Mehrspieler (hoechstens 1 Hz, kein Layout).
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
