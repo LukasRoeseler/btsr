@@ -827,6 +827,9 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
       localStorage.setItem(VF_NPC_STORE, String(npcs));
       localStorage.setItem(VF_GEIST_STORE, 'aus');
       localStorage.setItem(VF_SCHALTUNG_STORE, 'auto');
+      // ManyLaps 0.6.2: OmegaSim 1.8.203 hat die Vorgabe auf flache Randstreifen umgestellt (kein Rattern, kein Bildwackeln,
+      // kein Controller-Brummen). 0.6.1 fuhr mit erhabenen Randsteinen; fuer vergleichbare Studien hier fest erhaben.
+      if (typeof VF_RANDFLACH_STORE === 'string') localStorage.setItem(VF_RANDFLACH_STORE, 'erhaben');
     } catch (e) { /* Speicher */ }
     vfHandlingSetzen('gt3');
     vfGrafikSetzen('qual');
