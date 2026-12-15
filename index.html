@@ -7768,6 +7768,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelle G&#228;ste in einem echten Rennen fahren automatisch Pacejka (WIP): F&#228;hrt der Host im Internet-Multiplayer echte Autos und jemand tritt virtuell bei, f&#228;hrt der virtuelle Gast in diesem Raum automatisch "Pacejka (wie echte CH Autos)", damit der Lokale Zwilling des Hosts mithalten kann. Das gilt auch beim Einsteigen in ein laufendes Rennen und wenn der Host Einstellungen &#228;ndert. Die eigene Handling-Wahl des Gasts bleibt unver&#228;ndert und gilt wieder au&#223;erhalb des Raums. Hubschrauber und Flugzeug fahren wie gew&#228;hlt. Der Raum&#252;berblick nennt die Regel, und in der virtuellen Garage steht Handling im Raum als erzwungen. &#196;ltere App-Versionen laufen unver&#228;ndert weiter.</li>
         <li>Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit fr&#252;her, wenn der Partner ungewohnt bremst. &#220;ber den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), &#252;ber das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer pl&#246;tzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands ("Versatz 0,12 s"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.</li>
         <li>Drivatare verbessert (WIP): "Online-Drivatare laden" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie sp&#228;t bremst oder fr&#252;h Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script l&#228;dt alles in einer Abfrage.</li>
         <li>AR-Gyro (WIP) ruhiger und genauer: Die Lage des Handys wird jetzt mit Quaternionen gerechnet (kein Umkippen mehr beim Blick zum Horizont im Querformat), wo vorhanden direkt aus der Sensor-API. Ein One-Euro-Filter beruhigt die Strecke im Stillstand ohne Nachlauf beim Schwenken, der Kreisel sagt die Lage f&#252;r das gezeigte Kamerabild voraus, und der Kameraverzug wird w&#228;hrend der Bodenverfolgung gemessen und f&#252;r dieses Ger&#228;t gemerkt. Der Bildwinkel gilt jetzt f&#252;r die lange Bildseite (im Hochformat lag die Strecke vorher zu klein) und l&#228;sst sich in der AR-Leiste je Kamera abgleichen. Findet die Bodenverfolgung die Strecke wieder, gleitet sie an ihren Platz statt zu springen; Hoch- und Querformat wechseln ohne Sprung.</li>
@@ -19569,6 +19570,10 @@
     "Drivatare verbessert (WIP): \"Online-Drivatare laden\" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie spät bremst oder früh Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script lädt alles in einer Abfrage.": "Improved drivatars (WIP): \"Load online drivatars\" now also finds the community and challenge times of the current track (mirrored too), not just the track times. Each drivatar has its own driving character from the person's trace: where they brake late or get on the throttle early, and how much their laps vary. Real NPCs never get faster than the MAX profile because of it; on average real and virtual NPCs still hit the target lap time. The standings show the person's name next to the helmet, the grid screen also shows the source (challenge, community, track times), and in virtual driving the mode line shows the drivatar ahead of you. The AI window lists source, braking/throttle points and lap spread. With the redeployed Apps Script everything loads in one request.",
     "Versatz": "Offset",
     "Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit früher, wenn der Partner ungewohnt bremst. Über den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), über das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer plötzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands (\"Versatz 0,12 s\"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.": "Local Twin in better sync (WIP): in Internet Multiplayer the twin car now follows your partner's predicted position at the same moment instead of where they were 0.1 to 2 seconds ago. It learns its own reaction time (Bluetooth and motor) and brakes or accelerates that much earlier when the partner brakes unexpectedly. Over the EU server and P2P the simulated offset is below 0.1 s on average (before: about 0.1 s with a constant lag), over the Apps Script relay about 0.2 s instead of 1.1 s. On the slow relay the twin may roll a little past the spot where the partner suddenly stopped and then waits. The current offset is shown in the twin line of the multiplayer standings (\"Offset 0.12 s\"). Still never faster than the safe profile; it still pulls over when the partner leaves the track.",
+    "Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt": "Virtual guests drive Pacejka (like real CH cars) because the host drives real cars",
+    "Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.": "Enforced in the room: Pacejka (like real CH cars), because the host drives real cars.",
+    "Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.": "In this room virtual guests drive Pacejka (like real CH cars) because the host drives real cars. Your own choice applies again outside the room.",
+    "Virtuelle Gäste in einem echten Rennen fahren automatisch Pacejka (WIP): Fährt der Host im Internet-Multiplayer echte Autos und jemand tritt virtuell bei, fährt der virtuelle Gast in diesem Raum automatisch \"Pacejka (wie echte CH Autos)\", damit der Lokale Zwilling des Hosts mithalten kann. Das gilt auch beim Einsteigen in ein laufendes Rennen und wenn der Host Einstellungen ändert. Die eigene Handling-Wahl des Gasts bleibt unverändert und gilt wieder außerhalb des Raums. Hubschrauber und Flugzeug fahren wie gewählt. Der Raumüberblick nennt die Regel, und in der virtuellen Garage steht Handling im Raum als erzwungen. Ältere App-Versionen laufen unverändert weiter.": "Virtual guests in a real race drive Pacejka automatically (WIP): when the host of an Internet Multiplayer room drives real cars and someone joins virtually, the virtual guest automatically drives \"Pacejka (like real CH cars)\" in that room, so the host's Local Twin can keep up. This also applies when joining a running race and when the host changes settings. The guest's own handling choice stays untouched and applies again outside the room. Helicopters and planes drive as chosen. The room overview states the rule, and the virtual garage shows Handling as enforced while in the room. Older app versions keep working unchanged.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22470,6 +22475,9 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt": "Los invitados virtuales conducen Pacejka (como los coches CH reales) porque el anfitrión conduce coches reales",
+    "Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.": "Forzado en la sala: Pacejka (como los coches CH reales), porque el anfitrión conduce coches reales.",
+    "Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.": "En esta sala los invitados virtuales conducen Pacejka (como los coches CH reales) porque el anfitrión conduce coches reales. Tu propia elección vuelve a valer fuera de la sala.",
     "Versatz": "Desfase",
     // v1.9.14 Drivatare
     "Streckenzeiten": "Tiempos del circuito",
@@ -59075,13 +59083,24 @@
     };
     rechts.appendChild(garWertZeile(t('Schaltung'), autoSch ? t('Automatik') : t('Manuell'), schaltWahl, schaltWahl));
     // Handling: GT3 (praezise wie in ACC) oder Schnell (mehr Grip, mehr Einschlag, hoeheres Tempo).
-    const hId = vfHandling();
+    // v1.9.28 BESTELLT: virtuelle Gaeste im Raum eines echt fahrenden Hosts fahren Pacejka; die Zeile zeigt es als erzwungen
+    // und blaettert nicht (die gespeicherte Solo-Wahl bleibt unberuehrt, sie gilt wieder ausserhalb des Raums).
+    const imZw = typeof imGastHandlingZwang === 'function' ? imGastHandlingZwang() : null;
+    const hErzw = !!(imZw || (vfMpZwang && vfMpZwang.fg));
+    const hId = imZw || vfHandling();
     const hWahl = (dd) => {
+      if (hErzw) { showHudToast(t('Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
       const i = Math.max(0, VF_HANDLING_MODI.findIndex((m) => m.id === hId));
       vfHandlingSetzen(VF_HANDLING_MODI[(i + dd + VF_HANDLING_MODI.length) % VF_HANDLING_MODI.length].id);
       vfGarageNeu();
     };
-    rechts.appendChild(garWertZeile(t('Handling'), vfHandlingName(hId), () => hWahl(-1), () => hWahl(1)));
+    const hZeile = garWertZeile(t('Handling'), vfHandlingName(hId) + (hErzw ? ' (' + t('erzwungen') + ')' : ''), () => hWahl(-1), () => hWahl(1));
+    if (imZw) {
+      const hl = hZeile.querySelector('.gk-l'); hl.classList.add('opt-label');
+      hl.insertAdjacentHTML('beforeend', '<small>' + t('Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.') + '</small>');
+    }
+    hZeile.dataset.vfHandling = hErzw ? 'erzwungen' : '1';
+    rechts.appendChild(hZeile);
     // Grafik: Performance (wie bisher, fuer schwache Handys) oder Quality (Schatten, Tonemapping,
     // besseres Licht, Vignette).
     const gId = vfGrafik();
@@ -159485,6 +159504,116 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
+  // v1.9.28 BESTELLT: virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka ('schnell'), damit der Lokale Zwilling
+  // des Hosts mithalten kann. Laufzeit-Zwang, Solo-Wahl unberuehrt; virtueller Host und Hubschrauber-Gast unveraendert.
+  stAdd('Online v1.9.28: echter Host -> virtueller Gast faehrt Pacejka (Laufzeit, Solo unberuehrt, Heli/virtueller Host unveraendert, Ueberblick)', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const rsVor = raceState;
+    const tilesVor = currentTrackTiles;
+    const hVor = localStorage.getItem(VF_HANDLING_STORE);
+    const aVor = localStorage.getItem(VF_AUTO_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    const rmEl = $('race-mode'), rmVor = rmEl ? rmEl.value : null;
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      const testTiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles;
+      currentTrackTiles = testTiles;
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      vfHandlingCache = null;
+      if (rmEl) rmEl.value = 'laps';
+      const mkPlan = (fz, modus) => ({
+        modus: modus || 'laps', limit: modus === 'practice' ? 0 : 5, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({ st: { m: fz.m, f: '', g: 0, c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' }, fz })
+      });
+      const planEcht = mkPlan({ m: 'r', fg: 'eigen', zw: 0, zwFg: 0, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: '', reiS: '', spr: 0, rei: 0 });
+      const planVirtOhne = mkPlan({ m: 'v', fg: 'gt3', zw: 0, zwFg: 0, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: 'aus', reiS: 'aus', spr: 0, rei: 0 });
+      const planVirtZw = mkPlan({ m: 'v', fg: 'librecorsa', zw: 1, zwFg: 1, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: 'aus', reiS: 'aus', spr: 0, rei: 0 });
+
+      // 1. Plan -> Laufzeit-Zwang
+      const zE = imPlanZwang(planEcht);
+      if (!zE || zE.fg !== 'schnell' || Object.keys(zE).length !== 1) f.push('echter Host: kein Pacejka-Zwang fuer Auto-Gast: ' + JSON.stringify(zE));
+      if (imPlanZwang(planVirtOhne) !== null) f.push('virtueller Host ohne Zwang: es kam ein Zwang');
+      const zV = imPlanZwang(planVirtZw);
+      if (!zV || zV.fg !== 'librecorsa') f.push('virtueller Host: eigener Handling-Zwang veraendert: ' + JSON.stringify(zV));
+      if (imPlanZwang({ modus: 'laps', limit: 5, x: JSON.stringify({}) }) !== null) f.push('Plan ohne fz: Zwang trotz fehlender Angaben');
+
+      // 2. Hubschrauber/Flugzeug-Gast bleibt unberuehrt (Training: Heli erlaubt)
+      if (rmEl) rmEl.value = 'practice';
+      localStorage.setItem(VF_AUTO_STORE, VF_HELIKOPTER);
+      if (vfAutoWahl() !== VF_HELIKOPTER) f.push('Test-Voraussetzung: Heli nicht waehlbar');
+      else if (imPlanZwang(planEcht) !== null) f.push('Heli-Gast bekommt Pacejka-Zwang');
+      localStorage.setItem(VF_AUTO_STORE, VF_FLUGZEUG);
+      if (vfAutoWahl() === VF_FLUGZEUG && imPlanZwang(planEcht) !== null) f.push('Flugzeug-Gast bekommt Pacejka-Zwang');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      if (rmEl) rmEl.value = 'laps';
+
+      // 3. Raum eines echten Hosts: Garage-Anzeige, Ueberblick, Laufzeit im Rennen (auch Nachstieg: gleiche Funktion)
+      im.an = true; im.code = 'ECHT1'; im.pid = 'p1'; im.host = 'h1';
+      im.raum = {
+        code: 'ECHT1', host: 'h1', max: 8, phase: 'rennen', rname: 'Echt-Raum', plan: planEcht,
+        start: { nr: 3001, at: Date.now() - 4000 },
+        spieler: [
+          { pid: 'h1', name: 'Hanna', info: { m: 'r', a: 'Porsche' }, alter: 0, s: { r: '3001', n: 1, b: 9000, l: 9100, f: 0 } },
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '3001', n: 1, b: 9500, l: 9600, f: 0, a: 'v5r' } }
+        ]
+      };
+      if (imGastHandlingZwang() !== 'schnell') f.push('Garage-Zwang fehlt im Raum eines echten Hosts');
+      im.pid = 'h1';
+      if (imGastHandlingZwang() !== null) f.push('Host selbst bekommt Garage-Zwang');
+      im.pid = 'p1';
+      im.raum.plan = planVirtOhne;
+      if (imGastHandlingZwang() !== null) f.push('Garage-Zwang im Raum eines virtuellen Hosts');
+      im.raum.plan = planEcht;
+      imZeichnen();
+      const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
+      if (ovAuto.indexOf('Pacejka') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
+        f.push('Raum-Ueberblick nennt Pacejka fuer virtuelle Gaeste nicht: ' + ovAuto);
+      }
+      im.raum.plan = planVirtOhne;
+      imZeichnen();
+      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Pacejka (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
+      im.raum.plan = planEcht;
+
+      im.rennen = { nr: 3001, at: Date.now() - 4000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      if (skVor) skVirtuellFahrtEnde = () => {};
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, zwang: imPlanZwang(planEcht), mpZeiten: true })) {
+        f.push('virtuellStarten mit Pacejka-Zwang fehlgeschlagen');
+      } else {
+        if (vfHandling() !== 'schnell') f.push('Laufzeit-Handling nicht Pacejka: ' + vfHandling());
+        if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling waehrend der Fahrt ueberschrieben');
+        virtuellBeenden();
+      }
+      if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling nach dem Raum nicht gt3: ' + localStorage.getItem(VF_HANDLING_STORE));
+      vfHandlingCache = null;
+      if (vfHandling() !== 'gt3') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo gt3: ' + vfHandling());
+      im.an = false; im.raum = null;
+      if (imGastHandlingZwang() !== null) f.push('Garage-Zwang ausserhalb eines Raums');
+      mass.push('echter Host -> Pacejka (Laufzeit, Solo unberuehrt), virtueller Host & Heli unveraendert, Ueberblick-Text');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      if (rmEl && rmVor !== null) rmEl.value = rmVor;
+      if (hVor === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, hVor);
+      if (aVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, aVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      vfHandlingCache = null;
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   stAdd('Online v1.8.269: Eigene Editor-Strecke bleibt Fallback-Strecke und wird durch MP-/Tagesraeume nie ueberschrieben', () => {
     const f = [], mass = [];
     const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host, eigenVorher: im.eigenVorher };
@@ -163425,9 +163554,29 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     };
   }
   // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
+  // v1.9.28 BESTELLT: "virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka (wie echte CH Autos)", damit der
+  // Lokale Zwilling des Hosts (er faehrt echte Autos) mithalten kann. Gilt nur fuer Auto-Gaeste: Hubschrauber/Flugzeug
+  // folgt der Zwilling ohnehin nicht, sie bleiben wie gewaehlt. Reine Laufzeit-Regel, die Solo-Wahl bleibt unberuehrt.
+  function imEchtHostPacejka(plan) {
+    const p = imPlanDaten(plan);
+    const fz = p && p.fz && typeof p.fz === 'object' ? p.fz : null;
+    if (!fz || fz.m !== 'r') return false;
+    try {
+      const a = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+      if (typeof VF_HELIKOPTER !== 'undefined' && a === VF_HELIKOPTER) return false;
+      if (typeof VF_FLUGZEUG !== 'undefined' && a === VF_FLUGZEUG) return false;
+    } catch (e) { /* Auto unbekannt: als Auto behandeln */ }
+    return true;
+  }
+  // Garage: im Raum eines echt fahrenden Hosts zeigt der virtuelle Gast Pacejka als erzwungen ('schnell') oder null.
+  function imGastHandlingZwang() {
+    if (!im.an || !im.raum || imIstHost()) return null;
+    return imEchtHostPacejka(im.raum.plan) ? 'schnell' : null;
+  }
   function imPlanZwang(plan) {
     const p = imPlanDaten(plan);
     const fz = p && p.fz && typeof p.fz === 'object' ? p.fz : null;
+    if (fz && fz.m === 'r') return imEchtHostPacejka(plan) ? { fg: 'schnell' } : null;
     if (!fz || fz.m !== 'v') return null;
     const o = {};
     const zwFg = fz.zwFg !== undefined ? !!fz.zwFg : !!fz.zw;
@@ -163450,7 +163599,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         typeof raceFlying !== 'undefined' ? !!raceFlying : false, typeof racePitRequired !== 'undefined' ? racePitRequired : 0,
         typeof raceFuelStartL !== 'undefined' ? raceFuelStartL : 0,
         typeof autoGelbModus === 'function' ? autoGelbModus() : 'aus',
-        fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
+        fz.m, fz.fg, fz.auto, fz.sprS, fz.reiS, fz.zwFg, fz.zwSpr, fz.zwRei, fz.zwUmg, fz.zwAuto, fz.sch, fz.spr, fz.rei, umg
       ]);
     } catch (e) { return ''; }
   }
@@ -165968,6 +166117,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const autoTeile = [];
     const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
     autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
+    // v1.9.28: Echter Host, virtuelle Gaeste fahren automatisch Pacejka (der Lokale Zwilling soll mithalten koennen).
+    if (fz && fz.m === 'r') autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
     if (fz && fz.zwAuto && fz.auto) {
       autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
     }
