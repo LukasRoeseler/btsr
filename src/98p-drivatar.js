@@ -376,7 +376,9 @@
     if (st.kachel !== k) {
       if (st.kachel !== null && (st.kachel + 1) % n === k && st.seit) {
         if (st.skip > 0) st.skip--;
-        else dvKachelLernen(st, st.kachel, now - st.seit, st.fN ? st.fSum / st.fN : st.faktor, st.fN > 0 && st.capN * 2 > st.fN);
+        // v1.9.14: die Rundenabweichung eps herausrechnen, sonst lernt m[k] sie mit und die naechste Runde legt eine neue
+        // obendrauf (Streuung schaukelt sich auf das Drei- bis Vierfache der Person auf).
+        else dvKachelLernen(st, st.kachel, now - st.seit, (st.fN ? st.fSum / st.fN : st.faktor) / (1 + (st.eps || 0)), st.fN > 0 && st.capN * 2 > st.fN);
       }
       // v1.9.14: neue Runde = neue Abweichung (Streuung der Person); ohne Streuung 0 wie bisher.
       if (k === 0 && st.kachel !== null) st.eps = dvRundenStreuung(st.streu);
