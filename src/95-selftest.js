@@ -12403,15 +12403,15 @@
       if (!$('sub-mp-app').contains($('mp-host'))) f.push('Beitreten fehlt beim Weg ueber die App');
       showSubpage('mp-pc');
       if (!$('sub-mp-pc').contains($('mp-rows'))) f.push('Rangliste fehlt beim Weg ueber den PC');
-      // v1.8.105: dritter Weg "Internet Multiplayer"
-      if ((konsoleReiterInnen() || []).length !== 3) f.push('Mehrspieler: zweite Leiste hat nicht 3 Wege');
+      // v1.9.31 BESTELLT: "die anderen Menüs sollen nur über das Multiplayer-Optionen-Submenü erreichbar sein"
+      if (konsoleReiterInnen()) f.push('Mehrspieler: zweite Leiste mit den anderen Wegen ist noch da');
     } finally {
       flagHoldRelease(false);
       showSubpage('');
       kStapel = merkStapel;
       if (merk) showTab(merk);
     }
-    return { ok: !f.length, mass: f.length ? f.join('; ') : 'Titel -> Fahren, Ebene 1 ist Wurzel, Kreis eine Ebene, Kategorien und Mehrspieler-Wege mit R1' };
+    return { ok: !f.length, mass: f.length ? f.join('; ') : 'Titel -> Fahren, Ebene 1 ist Wurzel, Kreis eine Ebene, Kategorien mit R1, Mehrspieler ohne zweite Leiste' };
   });
 
   stAdd('ACC-Menü: ohne Auto fragt Starten, "Trotzdem starten" öffnet das Cockpit', async () => {
@@ -45781,5 +45781,321 @@
       vfGyFlussAntwort(mk2, { ok: true, n: 1, t: jetzt, pose: vfGyMitZentrum(P0, [C0[0] + 3, C0[1], C0[2]]), inl: 40, anz: 60 });
       if (mk2.sprungE) f.push('normale Messung als Sprung behandelt');
     } finally { vfMkGyro.proben = merkP; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ============================== v1.9.31: Raum auf Ausdruck, Mehrspieler direkt online, Querformat ==============================
+  // BESTELLT: "Mach es so, dass ich auch einen Raum für ein echtes Rennen mit Ausdruck anlegen kann. Ich will dann dort den
+  // Namen der Ausdruckstrecke und (falls es ohne Probleme möglich ist auch ein Foto von meinem Handy) angeben können, den
+  // die anderen Mitspieler sehen."
+  function stDruckMerken() {
+    return { im: stImMerken(), fm: localStorage.getItem(FAHR_MODUS_STORE), dn: localStorage.getItem(IM_DRUCK_STORE), ot: $('setting-ontrack').checked,
+             name: $('im-druck-name').value, rn: $('im-raumname').value, an: $('im-druck-an').checked, hand: $('im-druck-an').dataset.hand,
+             auf: $('im-aussen').classList.contains('im-opt-auf'), rm: $('race-mode').value, tab: kAktiverTab(), stapel: kStapel.slice(), tiles: currentTrackTiles,
+             fn: [imVorbereiten, imCfUrlAktiv, imCfWsVorpruefen, imPost, imCfFetch, imCfVerbinden, imCfStandbyStarten, virtuellStarten, startRaceCountdown] };
+  }
+  function stDruckZurueck(m) {
+    [imVorbereiten, imCfUrlAktiv, imCfWsVorpruefen, imPost, imCfFetch, imCfVerbinden, imCfStandbyStarten, virtuellStarten, startRaceCountdown] = m.fn;
+    streckenbildZu();
+    stImZurueck(m.im);
+    if (m.fm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, m.fm);
+    if (m.dn === null) localStorage.removeItem(IM_DRUCK_STORE); else localStorage.setItem(IM_DRUCK_STORE, m.dn);
+    if ($('setting-ontrack').checked !== m.ot) { $('setting-ontrack').checked = m.ot; $('setting-ontrack').dispatchEvent(new Event('change', { bubbles: true })); }
+    if ($('race-mode').value !== m.rm) { $('race-mode').value = m.rm; $('race-mode').dispatchEvent(new Event('change', { bubbles: true })); }
+    $('im-druck-name').value = m.name; $('im-raumname').value = m.rn; $('im-druck-an').checked = m.an;
+    if (m.hand === undefined) delete $('im-druck-an').dataset.hand; else $('im-druck-an').dataset.hand = m.hand;
+    imOptKlappen(m.auf);
+    currentTrackTiles = m.tiles; imStreckeMerk = null;
+    if (m.tab) showTab(m.tab);
+    kStapel = m.stapel;
+    imZeichnen(); konsoleFahrenZeichnen();
+  }
+  function stDruckFoto(w, h, bunt) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = '#8a6a48'; g.fillRect(0, 0, w, h);
+    let z = 7;
+    for (let i = 0; i < (bunt || 0); i++) { z = (z * 16807) % 2147483647; g.fillStyle = 'hsl(' + (z % 360) + ',80%,' + (z % 80) + '%)'; g.fillRect(z % w, (z >> 8) % h, 9, 7); }
+    return c;
+  }
+
+  stAdd('Online v1.9.31: Raum auf Ausdruck anlegen (Name Pflicht, Foto an den EU-Server, App stellt um, Gast holt Foto einmal, alter Worker und Apps Script nur mit Name)', async () => {
+    const f = [], m = stDruckMerken(), warte = (ms) => new Promise((r) => setTimeout(r, ms));
+    const foto = stDruckFoto(64, 40).toDataURL('image/jpeg', 0.6);
+    const srv = { foto: '', ver: 0, rufe: [], alt: false, payload: null };
+    const raumVon = () => {
+      const r = { code: 'ABCDE', host: 'a', phase: 'lobby', plan: srv.payload.plan, start: null, nr: 0, endeNr: 0, pub: true, max: 8,
+                  spieler: [{ pid: 'a', name: 'Anna', info: srv.payload.info, alter: 0, seit: 1 }, { pid: 'b', name: 'Ben', info: { m: 'r', sk: 'druck:bx/b küche', c: '' }, alter: 0, seit: 2 }] };
+      if (!srv.alt) r.foto = srv.ver;
+      return r;
+    };
+    try {
+      imVorbereiten = (w) => w();
+      imCfUrlAktiv = () => 'https://eu.test';
+      imCfWsVorpruefen = async () => true;
+      imPost = async () => { throw new Error('kein Apps Script'); };
+      imCfVerbinden = () => {}; imCfStandbyStarten = () => {};
+      imCfFetch = async (u, pfad, o) => {
+        const d = o && o.body ? JSON.parse(o.body) : {};
+        if (pfad === '/rooms' && o.method === 'POST') { srv.payload = d; return { ok: true, code: 'ABCDE', pid: 'a', tok: 't', raum: raumVon() }; }
+        if (/\/foto$/.test(pfad)) {
+          srv.rufe.push(d.foto === undefined ? 'holen' : d.foto ? 'setzen' : 'weg');
+          if (srv.alt) return { ok: false, fehler: 'nicht gefunden' };
+          if (d.foto === undefined) return { ok: true, ver: srv.ver, foto: srv.foto };
+          srv.foto = d.foto; srv.ver = d.foto ? srv.ver + 5 : 0;
+          return { ok: true, ver: srv.ver };
+        }
+        return { ok: false, fehler: 'nicht gefunden' };
+      };
+      Object.assign(im, { an: false, raum: null, druck: null, fotoVor: '', rennen: null, foto: imFotoNeu() });
+      fahrModusSetzen('echt');
+      // Vorwahl folgt der Stellung, von Hand gesetzt bleibt sie.
+      const ot = (an) => { $('setting-ontrack').checked = an; $('setting-ontrack').dispatchEvent(new Event('change', { bubbles: true })); };
+      ot(false);
+      if (!$('im-druck-an').checked || $('im-druck-felder').hidden) f.push('echt + Ausdruck nicht vorgewaehlt');
+      ot(true);
+      if ($('im-druck-an').checked || !$('im-druck-felder').hidden) f.push('auf Bahn vorgewaehlt');
+      $('im-druck-an').checked = true; $('im-druck-an').dispatchEvent(new Event('change', { bubbles: true }));
+      if (!$('im-druck-an').checked || $('im-druck-felder').hidden) f.push('Haken von Hand haelt nicht');
+      // Ohne Namen kein Raum.
+      $('im-druck-name').value = '   ';
+      await imErstellen();
+      if (im.an || srv.payload) f.push('Raum ohne Namen angelegt');
+      if (im.status !== t('Bitte zuerst den Namen der Ausdruckstrecke eingeben.')) f.push('Hinweis: ' + im.status);
+      // Mit Namen und Foto; die App steht noch auf Bahn und wird umgestellt.
+      $('im-druck-name').value = '  <b>x</b>   Küche ';
+      imFotoSetzen(foto);
+      if ($('im-foto-mini').hidden || $('im-foto-weg').hidden) f.push('Vorschau vor dem Erstellen fehlt');
+      await imErstellen();
+      await warte(60);
+      if (!im.an) f.push('kein Raum: ' + im.status);
+      if (!imIstEchtAusdruck()) f.push('App nicht auf Ausdruck gestellt');
+      const st = JSON.parse(srv.payload.plan.x).st;
+      if (st.n !== '<b>x</b> Küche' || st.d !== 1 || st.ft !== 1 || st.c || st.f || st.m !== 'r') f.push('st ' + JSON.stringify(st));
+      if (JSON.stringify(srv.payload).indexOf('base64') >= 0) f.push('Foto geht mit dem Raum mit');
+      if (srv.payload.info.c || srv.payload.info.sk !== 'druck:bx/b küche' || srv.payload.info.sn !== '<b>x</b> Küche') f.push('info ' + JSON.stringify(srv.payload.info));
+      if (srv.rufe.join() !== 'setzen' || srv.foto !== foto) f.push('Foto senden: ' + srv.rufe.join());
+      imRaumAufnehmen(raumVon());
+      if (srv.rufe.length !== 1) f.push('Foto doppelt gesendet');
+      if ($('im-ov-strecke').textContent.indexOf('<b>x</b> Küche') < 0 || $('im-ov-strecke').querySelector('b')) f.push('Ueberblick: ' + $('im-ov-strecke').innerHTML);
+      if ($('im-ov-foto').hidden || $('im-ov-foto').querySelector('img').getAttribute('src') !== foto) f.push('Ueberblick ohne Foto');
+      if ($('im-lobby').querySelector('td b') || $('im-lobby').textContent.indexOf('<b>x</b>') < 0) f.push('Lobby: Name nicht als Text');
+      if ($('im-lobby').textContent.indexOf(t('gleicher Ausdruck')) < 0) f.push('Gast auf Ausdruck nicht als gleich erkannt');
+      if (!$('im-zuschauen').hidden) f.push('Zuschauen ohne Modell angeboten');
+      // Server verliert den Arbeitsspeicher: der Host schickt das Foto wieder.
+      srv.foto = ''; srv.ver = 0; im.foto.wartenBis = 0;
+      imRaumAufnehmen(raumVon()); await warte(20);
+      if (srv.rufe.join() !== 'setzen,setzen') f.push('nicht nachgeschickt: ' + srv.rufe.join());
+      // Foto gross: Kreis schliesst nur das Bild.
+      const tabVor = kAktiverTab();
+      $('im-ov-foto').click();
+      if (!streckenbildOffen() || menuNavContainer() !== $('im-foto-gross')) f.push('Foto gross geht nicht auf');
+      konsoleZurueck();
+      if (streckenbildOffen() || kAktiverTab() !== tabVor) f.push('Kreis schliesst das Foto nicht');
+      // Zurueck-Taste des Handys ebenso.
+      $('im-ov-foto').click();
+      omegaZurueck();
+      if (streckenbildOffen() || kAktiverTab() !== tabVor) f.push('Zurueck-Taste schliesst nicht nur das Foto');
+      // Entfernen.
+      imFotoSetzen(''); await warte(20);
+      if (srv.rufe[srv.rufe.length - 1] !== 'weg' || !$('im-ov-foto').hidden) f.push('Entfernen: ' + srv.rufe.join());
+      if (imMenueStrecke().ft !== 0) f.push('ft bleibt');
+
+      // Gast (echt auf Ausdruck): holt das Foto genau einmal, gleiche Wertung wie der Host.
+      srv.foto = foto; srv.ver = 99; srv.rufe = [];
+      srv.payload.info.sk = 'druck:bx/b küche';
+      Object.assign(im, { pid: 'b', druck: null, foto: imFotoNeu() });
+      const rg = raumVon(); rg.plan = { modus: 'laps', limit: 5, x: JSON.stringify({ st: Object.assign({}, st, { n: 'bx/b Küche' }) }) };   // der Server streicht < und >
+      imRaumAufnehmen(rg); imRaumAufnehmen(rg); await warte(30); imRaumAufnehmen(rg);
+      if (srv.rufe.join() !== 'holen') f.push('Gast holt ' + srv.rufe.join());
+      if ($('im-ov-foto').hidden) f.push('Gast ohne Foto');
+      if (imStrecke().sk !== 'druck:bx/b küche' || imStrecke().c) f.push('Gast sk ' + imStrecke().sk);
+      if (imStandZeilen(rg.spieler, imStrecke().sk, 'laps', 0, 'b').some((z) => z.anders)) f.push('Gast und Host getrennt gewertet');
+      if ($('im-druck-zeile').hidden || !$('im-druck-um').hidden || !$('im-in-foto').hidden) f.push('Gastzeile auf Ausdruck');
+      // Fehlendes und boesartiges Foto.
+      im.foto = imFotoNeu(); rg.foto = 0; imRaumAufnehmen(rg);
+      if (!$('im-ov-foto').hidden) f.push('ohne Foto: Knopf sichtbar');
+      srv.foto = 'data:image/svg+xml;base64,PHN2Zz4='; rg.foto = 100; imRaumAufnehmen(rg); await warte(20);
+      if (!$('im-ov-foto').hidden || im.foto.daten) f.push('fremdes Format angezeigt');
+      // Alter Worker (Raum ohne Feld foto) und Apps Script: Name ja, Foto mit klarem Text.
+      im.foto = imFotoNeu(); srv.rufe = []; delete rg.foto; imRaumAufnehmen(rg); await warte(10);
+      if (srv.rufe.length || $('im-ov-foto-info').textContent !== t('Der EU-Server kann noch keine Fotos')) f.push('alter Worker: ' + srv.rufe.join() + ' ' + $('im-ov-foto-info').textContent);
+      imCf.aktiv = false; imZeichnen();
+      if ($('im-ov-foto-info').textContent !== t('Foto nur über den EU-Server')) f.push('Apps Script: ' + $('im-ov-foto-info').textContent);
+      if ($('im-ov-strecke').textContent.indexOf('bx/b Küche') < 0) f.push('Apps Script ohne Namen');
+      imZuruecksetzen('');
+      if (im.druck || im.foto.daten || imStrecke().druck) f.push('Reste nach dem Verlassen');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { stDruckZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Name Pflicht, Plan mit Namen ohne Foto, Foto 1x gesendet/geholt/nachgeschickt/entfernt, HTML als Text, alter Worker und Apps Script nur Name' };
+  });
+
+  stAdd('Online v1.9.31: Virtueller Gast startet im Ausdruck-Raum nie auf einer anderen Strecke, Umstellen-Knopf, echter Gast startet', () => {
+    const f = [], m = stDruckMerken();
+    try {
+      let virt = 0, ampel = 0;
+      virtuellStarten = () => { virt++; return true; };
+      startRaceCountdown = () => { ampel++; };
+      const plan = { modus: 'laps', limit: 5, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: '', n: 'Küche', d: 1 }, fz: { m: 'r', fg: 'eigen' } }) };
+      const raum = stImRaum([{ pid: 'a', name: 'Anna', info: { m: 'r', sk: 'druck:küche' }, alter: 0 }, { pid: 'b', name: 'Ben', info: { m: 'v' }, alter: 0 }], { host: 'a', plan });
+      Object.assign(im, { an: true, code: 'ABCDE', pid: 'b', tok: 't', raum, host: 'a', druck: null, rennen: { nr: 1 } });
+      fahrModusSetzen('virtuell');
+      imZeichnen();
+      if ($('im-druck-um').hidden || $('im-druck-text').textContent.indexOf(t('Von einer ausgedruckten Strecke gibt es kein virtuelles Modell: virtuell kannst du hier nicht mitfahren. Mit echtem Auto und derselben ausgedruckten Strecke geht es.')) < 0) f.push('Hinweis fuer virtuelle Gaeste fehlt');
+      if ($('im-lobby').textContent.indexOf(t('virtuell nicht möglich')) < 0) f.push('Lobby nennt es nicht');
+      if ($('im-ov-auto').textContent.indexOf('Pacejka') >= 0) f.push('Pacejka-Hinweis trotz Ausdruck');
+      if (imRennenUebernehmen(imPlanAuspacken(plan), Date.now() + 5000) !== false || virt || ampel) f.push('virtuell gestartet (' + virt + '/' + ampel + ')');
+      if (imZuschauenStarten() || virt) f.push('Zuschauen gestartet');
+      $('im-druck-um').click();
+      if (!imIstEchtAusdruck() || !$('im-druck-um').hidden) f.push('Umstellen wirkt nicht');
+      im.rennen = { nr: 1 };
+      if (imRennenUebernehmen(imPlanAuspacken(plan), Date.now() + 5000) !== true || ampel !== 1 || virt) f.push('echter Gast startet nicht (' + ampel + ')');
+      im.rennen = null;
+      // Alte Raeume unveraendert: gebaute Bahn und freie Strecke.
+      if (imPlanStreckeAufloesen({ m: 'r', c: 'SBRLGR3LGHLGLJR4G3R2' }).tiles.length < 10) f.push('gebaute Bahn');
+      if (imStName({ m: 'r', c: 'SG' }) !== t('Echte Bahn des Hosts')) f.push('Name echte Bahn');
+      if (imPlanSt({ x: JSON.stringify({ st: { m: 'r', c: '', f: '', n: 'x' } }) }) !== null) f.push('Plan ohne Strecke');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { stDruckZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'virtuell kein Start und kein Zuschauen, Hinweis, Umstellen, echt startet, alte Plaene gleich' };
+  });
+
+  stAdd('Online v1.9.31: Foto der Ausdruckstrecke wird verkleinert und neu kodiert (hoechstens 640 px, unter 60 KB, ohne EXIF)', async () => {
+    const f = [], mass = [];
+    try {
+      for (const [w, h, bunt] of [[2400, 1500, 60000], [900, 1800, 20000], [320, 200, 0]]) {
+        const roh = await new Promise((r) => stDruckFoto(w, h, bunt).toBlob(r, 'image/jpeg', 0.92));
+        // APP1-Segment mit EXIF und Ort hinter den Dateianfang setzen, wie eine Handykamera.
+        const b = new Uint8Array(await roh.arrayBuffer()), text = 'Exif\x00\x00GPSLatitude-GEHEIM';
+        const seg = new Uint8Array(4 + text.length);
+        seg.set([0xff, 0xe1, 0, text.length + 2]);
+        for (let i = 0; i < text.length; i++) seg[4 + i] = text.charCodeAt(i);
+        const aus = await imFotoKodieren(new Blob([b.slice(0, 2), seg, b.slice(2)], { type: 'image/jpeg' }));
+        const bild = new Image(); bild.src = aus; await bild.decode();
+        if (!imFotoOk(aus) || aus.length > IM_FOTO_MAX) f.push(w + 'x' + h + ': ' + aus.length + ' Zeichen');
+        if (Math.max(bild.naturalWidth, bild.naturalHeight) > 640) f.push('zu gross ' + bild.naturalWidth);
+        if (Math.abs(bild.naturalWidth / bild.naturalHeight - w / h) > 0.02) f.push('verzerrt');
+        if (/Exif|GEHEIM/.test(atob(aus.split(',')[1]))) f.push('EXIF noch da');
+        mass.push(w + 'x' + h + ' -> ' + bild.naturalWidth + 'x' + bild.naturalHeight + ', ' + Math.round(aus.length / 1000) + ' KB');
+      }
+      let fehler = false;
+      try { await imFotoKodieren(new Blob(['kein Bild'], { type: 'image/jpeg' })); } catch (e) { fehler = true; }
+      if (!fehler) f.push('kaputte Datei angenommen');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online v1.9.31: Raumliste zeigt Ausdruck-Raum mit Namen und Kamera (auch vom alten Server), Name als Text, alte Eintraege unveraendert', () => {
+    const f = [], rVor = imBrowser.raeume;
+    try {
+      const basis = { host: 'Anna', n: 1, max: 8, phase: 'lobby', modus: 'laps', limit: 5, alterS: 5 };
+      imBrowserZeichnen([
+        Object.assign({ code: 'AAAAA', track: '<b>x</b> Küche', m: 'r', dr: 1, ft: 1 }, basis),
+        Object.assign({ code: 'BBBBB', track: 'Flur', m: 'r' }, basis),                                  // alter Worker / Apps Script
+        Object.assign({ code: 'CCCCC', track: '', tc: 'SBRLGR3LGHLGLJR4G3R2', m: 'r' }, basis),          // gebaute Bahn
+        Object.assign({ code: 'DDDDD', track: 'Hockenheim', tf: 'hockenheim', m: 'v' }, basis)], Date.now());
+      const z = [...$('im-liste').rows], badge = (r) => [...r.querySelectorAll('.im-badge')].some((x) => x.textContent === t('Ausdruck'));
+      if (z.length !== 4) f.push(z.length + ' Zeilen');
+      if (z[0].querySelector('.im-strecke-name').textContent !== '<b>x</b> Küche' || z[0].cells[1].querySelector('b')) f.push('Name nicht als Text');
+      if (!badge(z[0]) || !z[0].querySelector('.im-foto-zeichen')) f.push('ohne Kennzeichen oder Kamera');
+      if (!badge(z[1]) || z[1].querySelector('.im-foto-zeichen')) f.push('alter Server');
+      if (badge(z[2]) || badge(z[3])) f.push('Kennzeichen an normalen Raeumen');
+      if (z.some((r) => !r.querySelector('.im-join-btn'))) f.push('Beitreten fehlt');
+    } finally { imBrowserZeichnen(rVor); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Name, Kennzeichen, Kamera; alter Server erkannt; normale Raeume gleich' };
+  });
+
+  // BESTELLT: "Außerdem soll das Multiplayermenü direkt zum online multiplayer gehen und die anderen Menüs sollen nur über
+  // das Multiplayer-Optionen-Submenü erreichbar sein."
+  stAdd('Mehrspieler v1.9.31: fa-mp direkt online, keine zweite Leiste, App- und PC-Weg nur ueber Mehrspieler-Optionen, Zurueck stimmt', () => {
+    const f = [], merkTab = kAktiverTab(), merkStapel = kStapel.slice();
+    const offen = () => { const s = document.querySelector('.tabpage.active .subpage.on'); return kAktiverTab() + '/' + (s ? s.id.replace(/^sub-/, '') : ''); };
+    const soll = (x, wo) => { if (offen() !== x) f.push(wo + ': ' + offen() + ' statt ' + x); };
+    try {
+      kStapel = []; showTab('fahren');
+      $('fa-mp').click();
+      soll('mp/mp-inet', 'fa-mp');
+      konsoleZeichnen();
+      if (konsoleReiterInnen() || !$('k-leiste2').hidden) f.push('zweite Leiste auf der Online-Seite');
+      if (document.querySelectorAll('#tab-mp [data-sub="mp-app"], #tab-mp [data-sub="mp-pc"]').length) f.push('direkter Weg zu App/PC auf der Online-Seite');
+      menuNavEnsureContext();
+      const rows = menuNavRows().map((r) => r.el.id);
+      const i = ['im-zurueck', 'im-neu', 'im-druck-an', 'im-code-feld', 'im-bei', 'im-mp-optionen', 'im-liste-neu'].map((id) => rows.indexOf(id));
+      if (!$('im-aussen').hidden && i.some((x, k) => x < 0 || (k && x <= i[k - 1]))) f.push('Steuerkreuz: ' + i.join());
+      konsoleZurueck(); soll('fahren/', 'Zurueck von online');
+      $('fa-mp').click(); $('im-zurueck').click(); soll('fahren/', 'Knopf Fahren');
+      $('fa-mp').click(); $('im-mp-optionen').click(); soll('options/opt-zwei', 'Mehrspieler-Optionen');
+      for (const w of ['mp-app', 'mp-pc']) {
+        const kachel = document.querySelector('#sub-opt-zwei .mp-wege [data-sub="' + w + '"]');
+        kachel.click(); soll('mp/' + w, 'Kachel ' + w);
+        konsoleZeichnen();
+        if (konsoleReiterInnen()) f.push(w + ' mit zweiter Leiste');
+        konsoleZurueck(); soll('options/opt-zwei', 'Kreis aus ' + w);
+        kachel.click();
+        document.querySelector('#sub-' + w + ' .subpage-back').click(); soll('options/opt-zwei', 'Zurueck-Knopf ' + w);
+      }
+      document.querySelector('#sub-opt-zwei .mp-wege [data-sub="mp-inet"]').click(); soll('mp/mp-inet', 'Kachel Internet');
+      konsoleZurueck(); soll('options/opt-zwei', 'Zurueck in die Optionen');
+      konsoleZeige('mp', 'mp-inet'); soll('mp/mp-inet', 'automatischer Weg');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { showSubpage(''); if (merkTab) showTab(merkTab); kStapel = merkStapel; konsoleZeichnen(); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'direkt online, keine Leiste, Optionen-Knopf, App/PC hin und zurueck, Reihenfolge Steuerkreuz' };
+  });
+
+  // BESTELLT: "Das Multiplayermenü für Online MP soll so aufgebaut sein, dass es auf dem Handy im Quermodus gut navigierbar
+  // ist." Die Regeln der Media-Query werden hier ohne die Query auf Handybreite angewendet (der Test laeuft in jedem Fenster).
+  stAdd('Online v1.9.31: Online-Seite im Querformat (844, 740 px): kein Querlauf, Knoepfe ab 40 px, Optionen eingeklappt, Verlassen oben', () => {
+    const f = [], mass = [], m = stDruckMerken(), stil = document.createElement('style'), s = $('sub-mp-inet'), rVor = imBrowser.raeume, wVor = s.getAttribute('style');
+    try {
+      let regeln = '';
+      for (const blatt of document.styleSheets) {
+        let L = []; try { L = [...blatt.cssRules]; } catch (e) { continue; }
+        for (const r of L) if (r.media && /landscape/.test(r.media.mediaText) && /max-height: 500px/.test(r.media.mediaText)) regeln += [...r.cssRules].map((x) => x.cssText).join('\n');
+      }
+      if (regeln.indexOf('im-aussen') < 0) throw new Error('Regeln fuer das Querformat fehlen');
+      stil.textContent = regeln; document.head.appendChild(stil);
+      Object.assign(im, { an: false, raum: null, druck: null, rennen: null });
+      showTab('mp'); showSubpage('mp-inet'); imOptKlappen(false);
+      const lang = { host: 'Sechzehn Zeichen', rname: 'Vierundzwanzig Zeichen X!', n: 8, max: 8, modus: 'laps', limit: 999, lap: 998, alterS: 9999, phase: 'rennen' };
+      const liste = [Object.assign({ code: 'AAAAA', track: 'Wohnzimmer-Grandprix-mit-Haarnadel-XXXXX', m: 'r', dr: 1, ft: 1 }, lang), Object.assign({ code: 'BBBBB', track: '', tc: 'SBRLGR3LGHLGLJR4G3R2', m: 'r' }, lang)];
+      const sicht = (id) => { const el = $(id); return !!el && el.getClientRects().length > 0; };
+      const messen = (wo, ids) => {
+        if (s.scrollWidth > s.clientWidth) f.push(wo + ' laeuft quer: ' + s.scrollWidth + ' > ' + s.clientWidth);
+        ids.forEach((id) => { if (!sicht(id)) f.push(wo + ': ' + id + ' fehlt'); });
+        const klein = [...s.querySelectorAll('button:not(.opt-info-btn)')].filter((b) => b.getClientRects().length && b.offsetHeight < 40);
+        if (klein.length) f.push(wo + ' zu klein: ' + klein.map((b) => b.id || b.className).join());
+      };
+      for (const breite of [794, 690]) {
+        s.style.width = breite + 'px';
+        Object.assign(im, { an: false, raum: null, druck: null });
+        imZeichnen(); imBrowserZeichnen(liste);
+        imOptKlappen(false);
+        messen('aussen ' + breite, ['im-zurueck', 'im-neu', 'im-opt-knopf', 'im-code-feld', 'im-bei', 'im-mp-optionen']);
+        if (sicht('im-raumname') || sicht('im-zw-fg')) f.push('Optionen nicht eingeklappt');
+        const oben = ['im-neu', 'im-code-feld', 'im-bei', 'im-mp-optionen'].map((id) => Math.round($(id).getBoundingClientRect().top));
+        if (Math.max(...oben) - Math.min(...oben) > 12) f.push('erste Zeile bricht um bei ' + breite + ': ' + oben.join());
+        $('im-opt-knopf').click();
+        messen('aussen offen ' + breite, ['im-raumname', 'im-pub', 'im-druck-an', 'im-zw-fg']);
+        $('im-opt-knopf').click();
+        $('im-liste').querySelectorAll('tr').forEach((r) => { if (r.getBoundingClientRect().height < 40) f.push('Listenzeile zu flach'); });
+        const st = { m: 'r', f: '', g: 0, c: '', n: 'Wohnzimmer-Grandprix-mit-Haarnadel-XXXXX', d: 1, ft: 1 };
+        const P = (pid, name, mo) => ({ pid, name, info: { m: mo, a: 'Porsche 963', sk: '' }, alter: 0, seit: 1 });
+        Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', host: 'a', druck: { name: st.n, foto: stDruckFoto(64, 40).toDataURL('image/jpeg', 0.6) },
+          raum: stImRaum([P('a', 'Sechzehn Zeichen', 'r'), P('b', 'Ben', 'r'), P('c', 'Cleo', 'v')], { host: 'a', plan: { modus: 'laps', limit: 10, x: JSON.stringify({ st, fz: { m: 'r', fg: 'eigen' } }) } }) });
+        imZeichnen();
+        messen('innen ' + breite, ['im-code', 'im-weg', 'im-start', 'im-meister-knopf', 'im-ende', 'im-ov-foto', 'im-in-foto', 'im-lobby']);
+        const y = (id) => $(id).getBoundingClientRect().top - s.getBoundingClientRect().top;
+        if (Math.abs(y('im-weg') - y('im-code-kopieren')) > 12) f.push('Verlassen nicht in der ersten Zeile');
+        if (y('im-start') > 120 || y('im-ende') > 120) f.push('Startknoepfe zu weit unten: ' + Math.round(y('im-start')));
+        const karten = [...document.querySelectorAll('#im-ueberblick .im-ov-karte')].map((k) => Math.round(k.getBoundingClientRect().top));
+        if (new Set(karten).size !== 1) f.push('Karten nicht nebeneinander');
+        mass.push(breite + ' px: Start bei ' + Math.round(y('im-start')) + ', Lobby bei ' + Math.round(y('im-lobby')));
+      }
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally {
+      stil.remove();
+      if (wVor === null) s.removeAttribute('style'); else s.setAttribute('style', wVor);
+      stDruckZurueck(m); imBrowserZeichnen(rVor);
+    }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
