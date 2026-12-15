@@ -2895,7 +2895,7 @@
   //   Online-Gegner           volle Karosserie mit gestricheltem Ring (bernsteinfarben: neben der Bahn)
   //   NPC eines anderen       hohl (nur Umriss) mit duennem gestricheltem Ring
   //   Zwilling                Schatten seines Vorbilds: dieselbe Farbe, durchscheinend, etwas kleiner, ohne Ring
-  const AUTO_SCHATTEN_ALPHA = 0.42, AUTO_SCHATTEN_GROESSE = 0.82, AUTO_SCHATTEN_FREI = 11;
+  const AUTO_SCHATTEN_ALPHA = 0.5, AUTO_SCHATTEN_GROESSE = 0.82, AUTO_SCHATTEN_FREI = 11;
   function autoMarkeForm(a) {
     return (a.modell || '') + '|' + (a.farbe || '#ff5c5c') + (a.fern ? (a.abseits ? '|eo|ab' : '|eo') : '') + (a.npcFern ? '|npc' : '')
       + (a.zwilling ? '|schatten' : '') + (a.titel ? '|' + a.titel : '');

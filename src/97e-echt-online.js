@@ -1473,7 +1473,8 @@
     const d = eoDiskrepanz(e);
     // v1.9.32 BESTELLT: "Die Zeiten sollten vom Vorbild angezeigt werden, nicht vom Zwilling (oder vom Zwilling separat)".
     // Die Spalten der Zeile zeigen nur die gemeldeten Zeiten des Vorbilds; die letzte Runde des Zwillings steht hier klein.
-    if (d && d.text) return eoEsc(t('Zwilling') + ': ' + d.text + (d.twinLetzteMs > 0 ? ' · ' + t('seine Runde') + ' ' + formatLapTime(d.twinLetzteMs) : ''));
+    // (vorn, weil die Zeile am Handy rechts abgeschnitten wird).
+    if (d && d.text) return eoEsc(t('Zwilling') + (d.twinLetzteMs > 0 ? ' ' + formatLapTime(d.twinLetzteMs) : '') + ': ' + d.text);
     if (e.abseits) return eoEsc(t('Neben der Bahn'));
     return '';
   }

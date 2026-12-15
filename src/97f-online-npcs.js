@@ -161,6 +161,7 @@
   function eoNpcSenden() {
     if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !imImRennen() || imIstZuschauer()) return 0;
     if (typeof raceState !== 'undefined' && raceState === 'countdown') return 0;
+    if (!im.raum || !((im.raum.spieler || []).length > 1)) return 0;   // allein im Raum: nichts zu senden
     const virt = typeof vfAktiv === 'function' && vfAktiv();
     if (virt && eoNpc.takt++ % 2) return 0;
     if (imCf.aktiv) {
@@ -310,7 +311,8 @@
     const zeit = (ms) => (ms > 0 ? formatLapTime(ms) : '&ndash;');
     return eoNpcListe(false).map((e) => '<div class="ov-zeile ov-online ov-npc-fern"><span class="ov-pos">&middot;</span>'
       + '<span class="ov-farbe" style="background:transparent;box-shadow:inset 0 0 0 2px ' + eoEsc(e.farbe) + '"></span>'
-      + '<span class="ov-name" data-i18n-skip>' + eoEsc(eoNpcTitel(e)) + ' ' + eoBadgeHtml(e.quelle) + eoWoHtml(false) + '</span>'
+      + '<span class="ov-name" data-i18n-skip>' + eoEsc(e.name || 'NPC') + ' ' + eoBadgeHtml(e.quelle) + eoWoHtml(false)
+      + '<small class="ov-npc-vr">NPC (' + eoEsc(e.besitzer) + ')</small></span>'
       + '<span class="ov-runden">' + (e.runden || 0) + '</span><span class="ov-pit"></span><span class="ov-mix ov-mix-leer"></span>'
       + '<span class="ov-zeit ov-letzte">' + zeit(e.letzte) + '</span><span class="ov-zeit">' + zeit(e.beste) + '</span>'
       + '<span class="ov-luecke"></span><span class="ov-strafe"></span></div>').join('');

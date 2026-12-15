@@ -44444,7 +44444,7 @@
       const spalten = zeile ? [...zeile.querySelectorAll('.ov-zeit')].map((x) => x.textContent).join('|') : '';
       if (spalten.indexOf('5.5') >= 0 || spalten.indexOf('8.1') < 0) f.push('Zeitspalten: ' + spalten);
       const klein = zeile && zeile.querySelector('.ov-npc-vr');
-      if (!klein || klein.textContent.indexOf(t('seine Runde')) < 0) f.push('Zwillingsrunde nicht als Nebenangabe: ' + (klein && klein.textContent));
+      if (!klein || klein.textContent.indexOf(t('Zwilling') + ' ' + formatLapTime(5533)) < 0) f.push('Zwillingsrunde nicht als Nebenangabe: ' + (klein && klein.textContent));
       renderRaceResults();
       if ($('race-results-body').textContent.indexOf('Zwilling-Auto') >= 0 || $('race-results-body').querySelectorAll('tr').length !== 2) f.push('Zwilling im Ergebnis');
       // Persoenliche Bestzeit, Community und Studie lesen player-Autos bzw. raceAllCars: der Zwilling kommt dort nicht vor.
@@ -44455,7 +44455,7 @@
       if (JSON.stringify(learnState(twin)) !== vorher) f.push('Zwilling lernt aus seinen Runden');
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
     finally { stEoZurueck(mEo); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Schatten 0,42 in der Farbe des Vorbilds, Linie nur bei Abstand, Editor und Info-Screen; Zeiten 8,10/8,05 vom Vorbild, Zwilling nur klein' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Schatten (halb durchscheinend) in der Farbe des Vorbilds, Linie nur bei Abstand, Editor und Info-Screen; Zeiten 8,10/8,05 vom Vorbild, Zwilling nur klein' };
   });
 
   stAdd('Online-Echt v1.9.32: NPCs der anderen (Internet, WLAN) auf der Karte als "nur online", eigene "fährt bei dir", keine Wirkung auf das eigene Rennen, alte Fassungen unberuehrt', () => {
