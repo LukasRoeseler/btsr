@@ -12920,13 +12920,24 @@
     };
     rechts.appendChild(garWertZeile(t('Schaltung'), autoSch ? t('Automatik') : t('Manuell'), schaltWahl, schaltWahl));
     // Handling: GT3 (praezise wie in ACC) oder Schnell (mehr Grip, mehr Einschlag, hoeheres Tempo).
-    const hId = vfHandling();
+    // v1.9.28 BESTELLT: virtuelle Gaeste im Raum eines echt fahrenden Hosts fahren Pacejka; die Zeile zeigt es als erzwungen
+    // und blaettert nicht (die gespeicherte Solo-Wahl bleibt unberuehrt, sie gilt wieder ausserhalb des Raums).
+    const imZw = typeof imGastHandlingZwang === 'function' ? imGastHandlingZwang() : null;
+    const hErzw = !!(imZw || (vfMpZwang && vfMpZwang.fg));
+    const hId = imZw || vfHandling();
     const hWahl = (dd) => {
+      if (hErzw) { showHudToast(t('Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
       const i = Math.max(0, VF_HANDLING_MODI.findIndex((m) => m.id === hId));
       vfHandlingSetzen(VF_HANDLING_MODI[(i + dd + VF_HANDLING_MODI.length) % VF_HANDLING_MODI.length].id);
       vfGarageNeu();
     };
-    rechts.appendChild(garWertZeile(t('Handling'), vfHandlingName(hId), () => hWahl(-1), () => hWahl(1)));
+    const hZeile = garWertZeile(t('Handling'), vfHandlingName(hId) + (hErzw ? ' (' + t('erzwungen') + ')' : ''), () => hWahl(-1), () => hWahl(1));
+    if (imZw) {
+      const hl = hZeile.querySelector('.gk-l'); hl.classList.add('opt-label');
+      hl.insertAdjacentHTML('beforeend', '<small>' + t('Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.') + '</small>');
+    }
+    hZeile.dataset.vfHandling = hErzw ? 'erzwungen' : '1';
+    rechts.appendChild(hZeile);
     // Grafik: Performance (wie bisher, fuer schwache Handys) oder Quality (Schatten, Tonemapping,
     // besseres Licht, Vignette).
     const gId = vfGrafik();

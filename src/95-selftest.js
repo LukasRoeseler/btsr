@@ -45044,6 +45044,116 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
+  // v1.9.28 BESTELLT: virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka ('schnell'), damit der Lokale Zwilling
+  // des Hosts mithalten kann. Laufzeit-Zwang, Solo-Wahl unberuehrt; virtueller Host und Hubschrauber-Gast unveraendert.
+  stAdd('Online v1.9.28: echter Host -> virtueller Gast faehrt Pacejka (Laufzeit, Solo unberuehrt, Heli/virtueller Host unveraendert, Ueberblick)', () => {
+    const f = [], mass = [];
+    const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host };
+    const rsVor = raceState;
+    const tilesVor = currentTrackTiles;
+    const hVor = localStorage.getItem(VF_HANDLING_STORE);
+    const aVor = localStorage.getItem(VF_AUTO_STORE);
+    const stVor = localStorage.getItem(VF_STRECKE_STORE);
+    const fmVor = localStorage.getItem(FAHR_MODUS_STORE);
+    const rmEl = $('race-mode'), rmVor = rmEl ? rmEl.value : null;
+    const skVor = typeof skVirtuellFahrtEnde === 'function' ? skVirtuellFahrtEnde : null;
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      const testTiles = codeToTrack('SBRLGR3LGHLGLJR4G3R2').tiles;
+      currentTrackTiles = testTiles;
+      localStorage.removeItem(VF_STRECKE_STORE);
+      localStorage.setItem(VF_HANDLING_STORE, 'gt3');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      vfHandlingCache = null;
+      if (rmEl) rmEl.value = 'laps';
+      const mkPlan = (fz, modus) => ({
+        modus: modus || 'laps', limit: modus === 'practice' ? 0 : 5, wx: 'dry', wxChange: false, fliegend: false, pit: 0, tank: 0, autoGelb: 'aus', preset: '',
+        x: JSON.stringify({ st: { m: fz.m, f: '', g: 0, c: 'SBRLGR3LGHLGLJR4G3R2', n: 'Balkonia 50 Kilometers' }, fz })
+      });
+      const planEcht = mkPlan({ m: 'r', fg: 'eigen', zw: 0, zwFg: 0, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: '', reiS: '', spr: 0, rei: 0 });
+      const planVirtOhne = mkPlan({ m: 'v', fg: 'gt3', zw: 0, zwFg: 0, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: 'aus', reiS: 'aus', spr: 0, rei: 0 });
+      const planVirtZw = mkPlan({ m: 'v', fg: 'librecorsa', zw: 1, zwFg: 1, zwSpr: 0, zwRei: 0, zwUmg: 0, zwAuto: 0, sprS: 'aus', reiS: 'aus', spr: 0, rei: 0 });
+
+      // 1. Plan -> Laufzeit-Zwang
+      const zE = imPlanZwang(planEcht);
+      if (!zE || zE.fg !== 'schnell' || Object.keys(zE).length !== 1) f.push('echter Host: kein Pacejka-Zwang fuer Auto-Gast: ' + JSON.stringify(zE));
+      if (imPlanZwang(planVirtOhne) !== null) f.push('virtueller Host ohne Zwang: es kam ein Zwang');
+      const zV = imPlanZwang(planVirtZw);
+      if (!zV || zV.fg !== 'librecorsa') f.push('virtueller Host: eigener Handling-Zwang veraendert: ' + JSON.stringify(zV));
+      if (imPlanZwang({ modus: 'laps', limit: 5, x: JSON.stringify({}) }) !== null) f.push('Plan ohne fz: Zwang trotz fehlender Angaben');
+
+      // 2. Hubschrauber/Flugzeug-Gast bleibt unberuehrt (Training: Heli erlaubt)
+      if (rmEl) rmEl.value = 'practice';
+      localStorage.setItem(VF_AUTO_STORE, VF_HELIKOPTER);
+      if (vfAutoWahl() !== VF_HELIKOPTER) f.push('Test-Voraussetzung: Heli nicht waehlbar');
+      else if (imPlanZwang(planEcht) !== null) f.push('Heli-Gast bekommt Pacejka-Zwang');
+      localStorage.setItem(VF_AUTO_STORE, VF_FLUGZEUG);
+      if (vfAutoWahl() === VF_FLUGZEUG && imPlanZwang(planEcht) !== null) f.push('Flugzeug-Gast bekommt Pacejka-Zwang');
+      localStorage.setItem(VF_AUTO_STORE, 'v5r');
+      if (rmEl) rmEl.value = 'laps';
+
+      // 3. Raum eines echten Hosts: Garage-Anzeige, Ueberblick, Laufzeit im Rennen (auch Nachstieg: gleiche Funktion)
+      im.an = true; im.code = 'ECHT1'; im.pid = 'p1'; im.host = 'h1';
+      im.raum = {
+        code: 'ECHT1', host: 'h1', max: 8, phase: 'rennen', rname: 'Echt-Raum', plan: planEcht,
+        start: { nr: 3001, at: Date.now() - 4000 },
+        spieler: [
+          { pid: 'h1', name: 'Hanna', info: { m: 'r', a: 'Porsche' }, alter: 0, s: { r: '3001', n: 1, b: 9000, l: 9100, f: 0 } },
+          { pid: 'p1', name: 'Alice', info: { m: 'v', a: 'v5r' }, alter: 0, s: { r: '3001', n: 1, b: 9500, l: 9600, f: 0, a: 'v5r' } }
+        ]
+      };
+      if (imGastHandlingZwang() !== 'schnell') f.push('Garage-Zwang fehlt im Raum eines echten Hosts');
+      im.pid = 'h1';
+      if (imGastHandlingZwang() !== null) f.push('Host selbst bekommt Garage-Zwang');
+      im.pid = 'p1';
+      im.raum.plan = planVirtOhne;
+      if (imGastHandlingZwang() !== null) f.push('Garage-Zwang im Raum eines virtuellen Hosts');
+      im.raum.plan = planEcht;
+      imZeichnen();
+      const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
+      if (ovAuto.indexOf('Pacejka') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
+        f.push('Raum-Ueberblick nennt Pacejka fuer virtuelle Gaeste nicht: ' + ovAuto);
+      }
+      im.raum.plan = planVirtOhne;
+      imZeichnen();
+      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Pacejka (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
+      im.raum.plan = planEcht;
+
+      im.rennen = { nr: 3001, at: Date.now() - 4000, gestartet: true, pt: 'v' };
+      raceState = 'racing';
+      if (skVor) skVirtuellFahrtEnde = () => {};
+      if (!virtuellStarten({ extern: 'rennen', tiles: testTiles, zwang: imPlanZwang(planEcht), mpZeiten: true })) {
+        f.push('virtuellStarten mit Pacejka-Zwang fehlgeschlagen');
+      } else {
+        if (vfHandling() !== 'schnell') f.push('Laufzeit-Handling nicht Pacejka: ' + vfHandling());
+        if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling waehrend der Fahrt ueberschrieben');
+        virtuellBeenden();
+      }
+      if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling nach dem Raum nicht gt3: ' + localStorage.getItem(VF_HANDLING_STORE));
+      vfHandlingCache = null;
+      if (vfHandling() !== 'gt3') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo gt3: ' + vfHandling());
+      im.an = false; im.raum = null;
+      if (imGastHandlingZwang() !== null) f.push('Garage-Zwang ausserhalb eines Raums');
+      mass.push('echter Host -> Pacejka (Laufzeit, Solo unberuehrt), virtueller Host & Heli unveraendert, Ueberblick-Text');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (skVor) skVirtuellFahrtEnde = skVor;
+      if (VF.aktiv) virtuellBeenden();
+      im.an = imVor.an; im.code = imVor.code; im.pid = imVor.pid; im.raum = imVor.raum; im.rennen = imVor.rennen; im.host = imVor.host;
+      raceState = rsVor;
+      currentTrackTiles = tilesVor;
+      if (rmEl && rmVor !== null) rmEl.value = rmVor;
+      if (hVor === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, hVor);
+      if (aVor === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, aVor);
+      if (stVor === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, stVor);
+      if (fmVor === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, fmVor);
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(fmVor === 'virtuell' ? 'virtuell' : 'echt');
+      vfHandlingCache = null;
+      imZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   stAdd('Online v1.8.269: Eigene Editor-Strecke bleibt Fallback-Strecke und wird durch MP-/Tagesraeume nie ueberschrieben', () => {
     const f = [], mass = [];
     const imVor = { an: im.an, code: im.code, pid: im.pid, raum: im.raum, rennen: im.rennen, host: im.host, eigenVorher: im.eigenVorher };
