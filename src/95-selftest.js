@@ -41612,6 +41612,314 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code, Modus r oder virtuell auf derselben Bahn (P2P + Relais), streng monoton, bei Stille entfernt' };
   });
 
+  // ---- v1.9.25 BESTELLT: "Verbessere die Synchronisation zwischen dem Online-Multiplayer-Gegner und dem lokalen Zwilling.
+  // Die Autos sollten am besten synchron fahren und nicht zeitlich versetzt reagieren." Sync-Simulation mit kuenstlicher Uhr:
+  // ein Partnerauto (Wunschtempo je Teil, Traegheit, Rundenstreuung, Vollbremsung bei 40 s) sendet Proben ueber EU-Server
+  // (45 ms, Jitter, Verlust), WebRTC (45 ms) oder Apps-Script-Relais (160-ms-Proben, Posten alle 640 ms, Abruf 1-1,5 s);
+  // der Lokale Zwilling (eoGegnerSchritt + eoZwillingKern) steuert ein Automodell (Gas-Rampe, BLE-Verzug, Motor-Traegheit,
+  // Kachelmeldung mit Sensorverzug). Gemessen: Zeitversatz Zwilling gegen den WAHREN Partner (+ = Zwilling hinten).
+  function stEoSyncSim(art, seed, opt) {
+    const o = Object.assign({ weg: 1.1, ble: 50, tauAuf: 0.30, tauAb: 0.16 }, opt || {});
+    let a = seed >>> 0;
+    const rnd = () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const zw = (lo, hi) => lo + (hi - lo) * rnd();
+    const tr = codeToTrack('SG3R2HG2R2G2');
+    currentTrackTiles = tr.tiles;
+    const tiles = tr.tiles, n = tiles.length;
+    const L = tiles.map((x) => { const l = tileLengthM(x.type); return Number.isFinite(l) && l > 0 ? l : 0.43; });
+    const cum = [0];
+    for (let i = 0; i < n; i++) cum.push(cum[i] + L[i]);
+    const runde = cum[n];
+    const eng = tiles.map((x) => Math.min(2, tileTightness(x.type)));
+    const ortVon = (s) => {
+      const lap = Math.floor(s / runde), r = s - lap * runde;
+      let k = 0;
+      while (k < n - 1 && cum[k + 1] <= r) k++;
+      return { lap, k, f: (r - cum[k]) / L[k], teile: lap * n + k + (r - cum[k]) / L[k] };
+    };
+    const W = {
+      cf: { send: 45, lat: 38, jit: 18, loss: 0.03, uhr: 8 },
+      p2p: { send: 45, lat: 22, jit: 10, loss: 0.03, uhr: 4 },
+      relais: { send: 160, post: 640, hin: [250, 800], poll: [1000, 1500], zur: [150, 450], loss: 0, uhr: 60 },
+    }[art];
+    const uhrFehl = (rnd() * 2 - 1) * W.uhr;
+    const DT = 5, TICK = 45, ENDE = 80000, AB = 10000;
+    // Partner
+    const vWunsch = [1.8, 1.1, 0.6];
+    let sP = 0, vP = 0, lapF = 1, lapP = 0, lapStartP = 1000, kP = 0;
+    const histT = [0], histS = [0], histV = [0], partnerLaps = [], lapMeldung = [];
+    const pakete = [];
+    let nextSend = 1000, nextPost = 1000, puffer = [], nextPoll = zw(0, 1200), serverPuffer = [];
+    // Zwilling
+    const vMaxTw = 2.6, bleLag = o.ble, sensLag = 25;
+    let sT = 0, vT = 0, u = 0, pwm = 0, kTw = 0, lapTw = 0, lapStartTw = 1000;
+    const cmdQ = [], tileQ = [];
+    const car = { role: 'online', parked: false, race: { laps: [] }, ghost: null };
+    const g = car.ghost = { tileIndex: 0, tileStart: 0, tileMs: 0, tileRing: [], tilesTotal: 0, laps: 0, lastTarget: 0 };
+    const gP = imGeistNeu('sim');
+    gP.echt = true; gP.name = 'Sim';
+    const e = { key: 'im:sim', pid: 'sim', quelle: 'im', name: 'Sim', farbe: '#38bdf8', ort: null, ortGes: null, index: 0, phase: 0,
+      rate: 0, rateMittel: 0, verzug: 0, abseits: false, fertig: false, laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0,
+      geist: gP, p2p: art !== 'relais', virt: false, alter: 0 };
+    const taus = [], bremsTaus = [];
+    let rueck = 0, ortAlt = -Infinity, maxVoraus = 0, maxVorausM = 0, bremsVorM = 0, wechsel = 0, richtungAlt = 1, uExt = 0;
+    let nextTick = 0;
+    const diag = { n: 0, cap: 0, abw: 0, ueber: 0 };
+    const capVon = (k) => [0.92, 0.70, 0.36][eng[((k % n) + n) % n]];
+    for (let T = 0; T <= ENDE; T += DT) {
+      // --- Partnerauto ---
+      const oP = ortVon(sP);
+      let wunsch = vWunsch[eng[oP.k]] * lapF;
+      if (oP.f > 0.62) wunsch = Math.min(wunsch, vWunsch[eng[(oP.k + 1) % n]] * lapF);
+      if (T < 1000 || (T >= 40000 && T < 41200)) wunsch = 0;
+      const tauP = wunsch > vP ? 0.25 : 0.12;
+      vP += (wunsch - vP) * (1 - Math.exp(-DT / 1000 / tauP));
+      sP += vP * DT / 1000;
+      histT.push(T); histS.push(sP);
+      const oP2 = ortVon(sP);
+      if (oP2.lap > lapP) {
+        lapP = oP2.lap;
+        partnerLaps.push(T - lapStartP);
+        lapMeldung.push({ t: T + 700, ms: T - lapStartP });
+        lapStartP = T;
+        lapF = zw(0.95, 1.05);
+      }
+      kP = oP2.k;
+      histV.push(vP);
+      // --- Sender ---
+      if (T >= nextSend) {
+        nextSend += W.send;
+        // Der Sender kennt seine Lage wie der Zwilling nur mit Sensorverzug (25 ms).
+        const iS = Math.max(0, histS.length - 1 - Math.round(sensLag / DT));
+        const oS = ortVon(histS[iS]);
+        const probe = imSampleEncode({ t: Math.round(T), v: oS.teile % n, q: 0, rate: (histV[iS] / L[oS.k]) / n, br: wunsch < vP - 0.05, mehr: true });
+        if (art === 'relais') puffer.push(probe);
+        else if (rnd() >= W.loss) pakete.push({ an: T + Math.max(3, W.lat + (rnd() * 2 - 1) * W.jit), p: probe });
+      }
+      if (art === 'relais') {
+        if (T >= nextPost) {
+          nextPost += W.post;
+          const da = T + zw(W.hin[0], W.hin[1]);
+          for (const p of puffer.slice(-4)) serverPuffer.push({ da, p });
+          puffer = [];
+        }
+        if (T >= nextPoll) {
+          nextPoll += zw(W.poll[0], W.poll[1]);
+          const zurueck = T + zw(W.zur[0], W.zur[1]);
+          const sichtbar = serverPuffer.filter((x) => x.da <= T);
+          serverPuffer = serverPuffer.filter((x) => x.da > T);
+          for (const x of sichtbar) pakete.push({ an: zurueck, p: x.p });
+        }
+      }
+      // --- Zwillingsauto: BLE-Verzug, Motor-Traegheit, Kachelmeldung mit Sensorverzug ---
+      while (cmdQ.length && cmdQ[0].t <= T) pwm = cmdQ.shift().u;
+      const vSoll = vMaxTw * Math.max(0, (pwm - 0.08) / 0.92);
+      const tauT = vSoll > vT ? o.tauAuf : o.tauAb;
+      vT += (vSoll - vT) * (1 - Math.exp(-DT / 1000 / tauT));
+      if (vT < 0) { vT = 0; rueck++; }
+      sT += vT * DT / 1000;
+      const oT = ortVon(sT);
+      if (oT.lap * n + oT.k > lapTw * n + kTw) {
+        tileQ.push({ t: T + sensLag, k: oT.k, lap: oT.lap });
+        kTw = oT.k; lapTw = oT.lap;
+      }
+      while (tileQ.length && tileQ[0].t <= T) {
+        const ev = tileQ.shift();
+        if (g.tileStart > 0 || g.tilesTotal > 0) {
+          const ms = ev.t - g.tileStart;
+          g.tileMs = ms;
+          g.tileRing.push(ms);
+          if (g.tileRing.length > 8) g.tileRing.shift();
+        }
+        if (ev.k === 0 && ev.lap > (g.laps || 0)) {
+          if (lapStartTw !== null) car.race.laps.push({ ms: ev.t - lapStartTw });
+          lapStartTw = ev.t;
+          g.laps = ev.lap;
+        }
+        g.tileIndex = ev.k; g.tileStart = ev.t; g.tilesTotal++; g.kachelWeg = 0;
+      }
+      g.kachelWeg = (g.kachelWeg || 0) + vT * o.weg * DT / 1000;   // Wegschaetzung aus dem Motormodell (Vorgabe 10 % zu hoch)
+      if (T < nextTick) continue;
+      nextTick += TICK;
+      // --- Empfang + Zwillingsregler (45-ms-Takt) ---
+      pakete.sort((x, y) => x.an - y.an);
+      const neu = [];
+      while (pakete.length && pakete[0].an <= T) neu.push(imSampleDecode(pakete.shift().p));
+      const tQuelle = T + uhrFehl;
+      if (neu.length) {
+        imGeistFuettern(gP, neu, n, tQuelle);
+        if (art !== 'relais') { gP.p2pAt = T; gP.p2pClock = true; }
+      }
+      while (lapMeldung.length && lapMeldung[0].t <= T) {
+        const l = lapMeldung.shift();
+        e.laps.push({ ms: l.ms }); e.rundenN = e.laps.length; e.letzteMs = l.ms;
+      }
+      let ziel = 0;
+      if (gP.proben.length && eoGegnerSchritt(e, gP, tQuelle, TICK / 1000, n, T)) {
+        if (e.ort < ortAlt - 1e-9) rueck++;
+        ortAlt = e.ort;
+        const phase = Math.min(0.97, g.kachelWeg / L[g.tileIndex % n]);
+        const ist = (g.laps || 0) * n + g.tileIndex + phase;
+        const basis = [0.62, 0.46, 0.33][eng[g.tileIndex % n]];
+        const maxSicher = phase >= 0.5 ? Math.min(capVon(g.tileIndex), capVon(g.tileIndex + 1)) : capVon(g.tileIndex);
+        ziel = eoZwillingKern(car, g, e, basis, maxSicher, ist, n, T, 3000);
+        if (ziel > maxSicher + 1e-9) diag.ueber++;
+        if (T >= AB) { diag.n++; if (ziel >= maxSicher - 0.01) diag.cap++; diag.abw += g.eoAbw || 0; }
+      }
+      g.lastTarget = ziel;
+      u = ziel > u ? Math.min(ziel, u + 1.6 * TICK / 1000) : Math.max(ziel, u - 4.0 * TICK / 1000);
+      cmdQ.push({ t: T + bleLag + (rnd() * 2 - 1) * 15, u });
+      cmdQ.sort((x, y) => x.t - y.t);
+      // Pendeln: Richtungswechsel des Gases mit mindestens 0,03 Hub (Hysterese).
+      if (richtungAlt >= 0) { if (u > uExt) uExt = u; else if (uExt - u >= 0.03) { if (richtungAlt > 0) wechsel++; richtungAlt = -1; uExt = u; } }
+      else { if (u < uExt) uExt = u; else if (u - uExt >= 0.03) { wechsel++; richtungAlt = 1; uExt = u; } }
+
+      // --- Messung: Zeitversatz gegen den wahren Partner ---
+      if (T >= AB) {
+        let tau;
+        if (sT <= sP) {
+          let lo = 0, hi = histS.length - 1;
+          while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (histS[mid] <= sT) lo = mid; else hi = mid - 1; }
+          const i = lo, j = Math.min(histS.length - 1, i + 1);
+          const f = histS[j] > histS[i] ? (sT - histS[i]) / (histS[j] - histS[i]) : 0;
+          tau = T - (histT[i] + f * (histT[j] - histT[i]));
+        } else {
+          tau = -(sT - sP) / Math.max(0.3, vP) * 1000;
+        }
+        if (T >= 40000 && T < 45000) {
+          bremsTaus.push(tau);
+          if (sT - sP > bremsVorM) bremsVorM = sT - sP;
+        } else {
+          taus.push(tau);
+          if (-tau > maxVoraus) maxVoraus = -tau;
+          if (sT - sP > maxVorausM) maxVorausM = sT - sP;
+        }
+      }
+    }
+    const mittel = taus.reduce((x, y) => x + y, 0) / taus.length;
+    const abs = taus.map(Math.abs).sort((x, y) => x - y);
+    const mittelAbs = abs.reduce((x, y) => x + y, 0) / abs.length;
+    const p95 = abs[Math.floor(abs.length * 0.95)];
+    const bremsMax = bremsTaus.length ? Math.max.apply(null, bremsTaus.map(Math.abs)) : 0;
+    let rdSum = 0, rdN = 0;
+    for (let i = 2; i < Math.min(partnerLaps.length, car.race.laps.length); i++) { rdSum += Math.abs(car.race.laps[i].ms - partnerLaps[i]); rdN++; }
+    return { art, mittel: Math.round(mittel), mittelAbs: Math.round(mittelAbs), p95: Math.round(p95), maxVoraus: Math.round(maxVoraus), vorausCm: Math.round(maxVorausM * 100),
+      bremsMax: Math.round(bremsMax), bremsCm: Math.round(bremsVorM * 100), rundeDiff: rdN ? Math.round(rdSum / rdN) : null, runden: car.race.laps.length, partnerRunden: partnerLaps.length,
+      rueck, wechselJeS: Math.round(wechsel / (ENDE / 1000) * 10) / 10,
+      amDeckel: Math.round(diag.cap / Math.max(1, diag.n) * 100), abwMittel: Math.round(diag.abw / Math.max(1, diag.n) * 100) / 100,
+      ueber: diag.ueber, lagMs: Math.round(g.eoLagMs || 0), gain: Math.round((g.eoGain || 0) * 100) / 100, trim: Math.round((g.eoTrim || 0) * 100) / 100 };
+  }
+  stAdd('Online-Echt v1.9.25: Sync-Simulation Lokaler Zwilling (EU-Server, P2P, Relais: Zeitversatz, Rundenzeit, Ueberschwingen)', () => {
+    const f = [], mass = [];
+    const m = stEoMerken();
+    try {
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const faelle = [['cf', 11], ['p2p', 22], ['relais', 33],
+        ['cf', 44, { ble: 120, tauAuf: 0.45, tauAb: 0.25, weg: 1.0 }, 'cf traege'], ['p2p', 55, { weg: 0.92 }, 'p2p Weg -8 %']];
+      for (const [art, seed, opt, label] of faelle) {
+        const r = stEoSyncSim(art, seed, opt);
+        if (label) r.art = label;
+        console.log('T ' + JSON.stringify(r));
+        mass.push(r.art + ': Ø|Δt| ' + r.mittelAbs + ' ms (Ø ' + r.mittel + ', p95 ' + r.p95 + ', voraus max ' + r.maxVoraus + ' ms / ' + r.vorausCm + ' cm'
+          + ', Vollbremsung max ' + r.bremsMax + ' ms / ueberfahren ' + r.bremsCm + ' cm, Rd.-Δ ' + r.rundeDiff + ' ms, Runden ' + r.runden + '/' + r.partnerRunden + ', Gaswechsel/s ' + r.wechselJeS + ', am Deckel ' + r.amDeckel + ' %, Ø Teile ' + r.abwMittel + ', Verzug ' + r.lagMs + ' ms, Gain ' + r.gain + ', Trim ' + r.trim + ')');
+        if (!Number.isFinite(r.mittelAbs) || r.runden < 5) f.push(r.art + ': Zwilling faehrt nicht mit (' + r.runden + ' Runden)');
+        if (r.rueck) f.push(r.art + ': rueckwaerts ' + r.rueck);
+        if (r.ueber) f.push(r.art + ': ' + r.ueber + ' Takte ueber dem sicheren Profil');
+        // Ziel v1.9.25: Ø Zeitversatz < 150 ms ueber EU-Server/P2P (vorher ~110 ms mit +80-90 ms Nachlauf, Relais ~1100 ms).
+        const grenze = r.art === 'relais' ? 400 : (label ? 220 : 150);
+        if (!(r.mittelAbs < grenze)) f.push(r.art + ': Ø Versatz ' + r.mittelAbs + ' ms >= ' + grenze);
+        if (!(r.vorausCm <= 60)) f.push(r.art + ': faehrt im Normalbetrieb ' + r.vorausCm + ' cm vor');
+        if (r.art !== 'relais' && !(r.bremsCm <= 70)) f.push(r.art + ': ueberfaehrt Vollbremsung um ' + r.bremsCm + ' cm');
+        if (!(r.wechselJeS <= 3)) f.push(r.art + ': pendelt (' + r.wechselJeS + ' Gaswechsel/s)');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online-Echt v1.9.25: Prognose JETZT statt Verzug, weicher Relais-Deckel, stehender Partner, Verzugsschaetzung, Versatz-Anzeige', () => {
+    const f = [], mass = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length;
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const t0 = 5000000, mono = 900000;
+      const neuerGeist = (p2p, rate) => {
+        const g = imGeistNeu('x');
+        g.echt = true;
+        if (p2p) g.p2pAt = mono;
+        imGeistFuettern(g, [
+          imSampleDecode(imSampleEncode({ t: t0 - 90, v: 1.0 - rate * 0.09, q: 0, rate: rate / n, mehr: true })),
+          imSampleDecode(imSampleEncode({ t: t0 - 45, v: 1.0 - rate * 0.045, q: 0, rate: rate / n, mehr: true })),
+          imSampleDecode(imSampleEncode({ t: t0, v: 1.0, q: 0, rate: rate / n, mehr: true })),
+        ], n, t0);
+        return g;
+      };
+      const eintrag = (g) => ({ key: 'im:x', ort: null, rate: 0, rateMittel: 0, laps: [], rundenN: 0, letzteMs: 0, geist: g });
+      // 1. P2P/EU: Ziel = Lage JETZT (Probe + Tempo * Alter), die Karte (e.ort) bleibt beim alten Verzug.
+      const g1 = neuerGeist(true, 2.0), e1 = eintrag(g1);
+      eoGegnerSchritt(e1, g1, t0 + 300, 0.05, n, mono + 300);
+      e1.syncOrt = undefined;
+      eoSyncSchritt(e1, g1, t0 + 300, 0.05, n, mono + 300, false);
+      if (!(Math.abs(e1.syncOrt - 1.6) < 0.05)) f.push('P2P-Prognose ' + (e1.syncOrt || 0).toFixed(3) + ' statt 1,600');
+      if (!(e1.ort < e1.syncOrt - 0.08)) f.push('Karte nicht mehr verzoegert? ort ' + e1.ort + ' sync ' + e1.syncOrt);
+      // 2. Relais: weicher Deckel (1,5 s voll, dann Auslauf mit 1 s), kein Halten.
+      const g2 = neuerGeist(false, 2.0), e2 = eintrag(g2);
+      imGeistLag(g2, 2000);   // Relais: Proben ~2 s alt -> Horizont von imGeistZiel 3,5 s
+      eoSyncSchritt(e2, g2, t0 + 5000, 0.05, n, mono + 5000, false);
+      const hEff = EO_VORHER_RELAIS_MS + EO_VORHER_RELAIS_TAU * (1 - Math.exp(-(5000 - EO_VORHER_RELAIS_MS) / EO_VORHER_RELAIS_TAU));
+      if (!(Math.abs(e2.syncOrt - (1.0 + 2.0 * hEff / 1000)) < 0.05)) f.push('Relais-Deckel ' + (e2.syncOrt || 0).toFixed(3));
+      const vorher = e2.syncOrt;
+      eoSyncSchritt(e2, g2, t0 + 5500, 0.5, n, mono + 5500, false);
+      if (!(e2.syncOrt > vorher)) f.push('Relais-Prognose haelt an statt weich auszulaufen');
+      // 3. Stehender Partner: Prognose bleibt am Ort, Tempo 0.
+      const g3 = neuerGeist(true, 0), e3 = eintrag(g3);
+      eoSyncSchritt(e3, g3, t0 + 400, 0.05, n, mono + 400, false);
+      if (!(Math.abs(e3.syncOrt - 1.0) < 0.01) || e3.syncRate !== 0) f.push('stehender Partner wird hochgerechnet: ' + e3.syncOrt);
+      mass.push('Prognose P2P ' + e1.syncOrt.toFixed(2) + ' (Karte ' + e1.ort.toFixed(2) + '), Relais ' + e2.syncOrt.toFixed(2));
+      // 4. Verzugsschaetzung: Auto folgt dem Soll mit 300 ms Totzeit -> Schaetzung nahe 300 ms.
+      const T = eoTeilTabelle(tr.tiles);
+      const gz = { tileIndex: 0, tileStart: 1, tileRing: [], tilesTotal: 0, eoAmRand: '', onlineWartet: false };
+      const uVon = (t) => 0.35 + 0.5 * (Math.floor(t / 400) * 7919 % 13) / 12;
+      let s = 0, kalt = 0;
+      for (let t = 1; t < 60000; t += 45) {
+        eoLagMerken(gz, t, uVon(t));
+        s += 2.0 * (t >= 301 ? uVon(t - 300) : 0) * 0.045;
+        const r = s % T.total;
+        let k = 0;
+        while (k < n - 1 && T.cum[k + 1] <= r) k++;
+        if (k !== kalt) {
+          gz.tileRing.push(t - gz.tileStart);
+          if (gz.tileRing.length > 8) gz.tileRing.shift();
+          gz.tileIndex = k; gz.tileStart = t; gz.tilesTotal++;
+          kalt = k;
+        }
+        eoLagSchaetzen(gz, n);
+      }
+      const lag = gz.eoLagS.ms;
+      if (!(lag >= 230 && lag <= 380)) f.push('Verzugsschaetzung ' + Math.round(lag) + ' ms statt ~300');
+      mass.push('Verzug geschaetzt ' + Math.round(lag) + ' ms (echt 300)');
+      // 5. Anzeige: "Versatz 0,12 s" in der bestehenden Zwillingszeile (eoDiskrepanz -> #im-stand).
+      const car = { role: 'online', alias: 'Zwilling', ghost: { eoAbw: 0.3, eoVersatzMs: 123, eoAmRand: '' } };
+      const d = eoDiskrepanz({ key: 'im:x', name: 'Lisa', rate: 2, rateMittel: 2 }, car);
+      if (!d || d.text.indexOf(t('Versatz') + ' 0,12 s') !== 0) f.push('Anzeige: ' + (d && d.text));
+      mass.push('Anzeige "' + (d && d.text) + '"');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   // ---- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern in
   // das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand) und Server/Latenz (#race-mp-badge) stehen im
   // Zeitenfeld des Cockpits statt schwebend ueber ihm, #vf-mp-badge gibt es nicht mehr, die Zuschauerleiste traegt den
