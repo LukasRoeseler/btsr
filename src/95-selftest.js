@@ -44026,6 +44026,10 @@
       imGeistFuettern(gl, [decAb], n, t0 + 80);
       gl.p2pAt = performance.now();
       eoQuellenSync(true);
+      // v1.9.32: entprellt, der Randhalt gilt erst nach EO_AB_GNADE_MS durchgehendem Abseits.
+      if (eo.nachId['im:lisa'].abseits) f.push('Randhalt schon beim ersten Abseits-Paket');
+      eo.nachId['im:lisa'].abSeit -= EO_AB_GNADE_MS + 100;
+      eoQuellenSync(true);
 
       const tNow = rennZeitJetzt();
       const tZieh = eoZielTempo(twin, 0.55, 0, 0, tNow);
@@ -44180,6 +44184,8 @@
       // Partner-Abflug -> Warnblinker wechselt zwischen Scheinwerfer (LIGHT_HEAD) und Bremslicht (LIGHT_BRAKE) und behaelt RAIL_MODE.b14bit.
       imGeistFuettern(gm, [imSampleDecode(imSampleEncode({ t: Date.now() + 30, v: 2.5, q: 0, rate: 0, abseits: true, li: true }))], n, Date.now() + 30);
       gm.p2pAt = performance.now();
+      eoQuellenSync(true);
+      eo.nachId['im:marco'].abSeit -= EO_AB_GNADE_MS + 100;   // v1.9.32: Entprellung abgelaufen
       eoQuellenSync(true);
       eoZielTempo(twin, 0.55, 0, 0, nowTick);
       const railBasis = (typeof RAIL_MODE !== 'undefined' && RAIL_MODE.b14bit ? RAIL_MODE.b14bit : trackModeBit()) | LIGHT_HEAD;

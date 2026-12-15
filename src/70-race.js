@@ -931,7 +931,8 @@
       }
       // Jedes NPC-/Zusatzspieler-Rundenereignis prueft die Fuehrungsrunde.
       // Spieler 1 erst im akzeptierten Dashboard-Zaehler (kein Doppeltrigger).
-      if (car !== playerCar && car.role !== 'player') rennstandRunde();
+      // v1.9.32: der Lokale Zwilling ist kein Teilnehmer, seine Runde zaehlt nicht.
+      if (car !== playerCar && car.role !== 'player' && car.role !== 'online') rennstandRunde();
       // Genau hier liegen Rundenzeit und Abgangszahl zusammen vor, und beides braucht die
       // Annahmeregel des Lernens: schneller UND heil. Eine Runde ist eine Auswertung.
       learnSettle(car, ms, offs);
