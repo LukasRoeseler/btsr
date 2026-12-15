@@ -7768,6 +7768,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit fr&#252;her, wenn der Partner ungewohnt bremst. &#220;ber den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), &#252;ber das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer pl&#246;tzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands ("Versatz 0,12 s"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.</li>
         <li>Drivatare verbessert (WIP): "Online-Drivatare laden" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie sp&#228;t bremst oder fr&#252;h Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script l&#228;dt alles in einer Abfrage.</li>
         <li>AR-Gyro (WIP) ruhiger und genauer: Die Lage des Handys wird jetzt mit Quaternionen gerechnet (kein Umkippen mehr beim Blick zum Horizont im Querformat), wo vorhanden direkt aus der Sensor-API. Ein One-Euro-Filter beruhigt die Strecke im Stillstand ohne Nachlauf beim Schwenken, der Kreisel sagt die Lage f&#252;r das gezeigte Kamerabild voraus, und der Kameraverzug wird w&#228;hrend der Bodenverfolgung gemessen und f&#252;r dieses Ger&#228;t gemerkt. Der Bildwinkel gilt jetzt f&#252;r die lange Bildseite (im Hochformat lag die Strecke vorher zu klein) und l&#228;sst sich in der AR-Leiste je Kamera abgleichen. Findet die Bodenverfolgung die Strecke wieder, gleitet sie an ihren Platz statt zu springen; Hoch- und Querformat wechseln ohne Sprung.</li>
         <li>Cockpit (echtes Fahren): Der 2. Cockpit-Schirm zur Boxenstopp-Planung ist jetzt standardm&#228;&#223;ig ausgeblendet und wird beim Bl&#228;ttern &#252;bersprungen. Wer ihn braucht, blendet ihn unter Optionen &gt; Allgemein (Ansicht Erweitert) mit &#8222;Boxenschirm im Cockpit&#8220; wieder ein. Boxenstopps funktionieren unver&#228;ndert.</li>
@@ -19566,6 +19567,8 @@
     "Streuung je Runde ±{s} %": "Lap-to-lap spread ±{s} %",
     "ohne Proben: jede Runde gleich": "no samples: every lap the same",
     "Drivatare verbessert (WIP): \"Online-Drivatare laden\" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie spät bremst oder früh Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script lädt alles in einer Abfrage.": "Improved drivatars (WIP): \"Load online drivatars\" now also finds the community and challenge times of the current track (mirrored too), not just the track times. Each drivatar has its own driving character from the person's trace: where they brake late or get on the throttle early, and how much their laps vary. Real NPCs never get faster than the MAX profile because of it; on average real and virtual NPCs still hit the target lap time. The standings show the person's name next to the helmet, the grid screen also shows the source (challenge, community, track times), and in virtual driving the mode line shows the drivatar ahead of you. The AI window lists source, braking/throttle points and lap spread. With the redeployed Apps Script everything loads in one request.",
+    "Versatz": "Offset",
+    "Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit früher, wenn der Partner ungewohnt bremst. Über den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), über das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer plötzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands (\"Versatz 0,12 s\"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.": "Local Twin in better sync (WIP): in Internet Multiplayer the twin car now follows your partner's predicted position at the same moment instead of where they were 0.1 to 2 seconds ago. It learns its own reaction time (Bluetooth and motor) and brakes or accelerates that much earlier when the partner brakes unexpectedly. Over the EU server and P2P the simulated offset is below 0.1 s on average (before: about 0.1 s with a constant lag), over the Apps Script relay about 0.2 s instead of 1.1 s. On the slow relay the twin may roll a little past the spot where the partner suddenly stopped and then waits. The current offset is shown in the twin line of the multiplayer standings (\"Offset 0.12 s\"). Still never faster than the safe profile; it still pulls over when the partner leaves the track.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22467,6 +22470,7 @@
     "Achsen:": "Ejes:",
     "Acht Probeblätter, um die Kodierung zu knacken": "Ocho hojas de prueba para descifrar la codificación",
     "Akku": "Batería",
+    "Versatz": "Desfase",
     // v1.9.14 Drivatare
     "Streckenzeiten": "Tiempos del circuito",
     "eigene Zeit": "tiempo propio",
@@ -156049,6 +156053,314 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nur gleicher Code, Modus r oder virtuell auf derselben Bahn (P2P + Relais), streng monoton, bei Stille entfernt' };
   });
 
+  // ---- v1.9.25 BESTELLT: "Verbessere die Synchronisation zwischen dem Online-Multiplayer-Gegner und dem lokalen Zwilling.
+  // Die Autos sollten am besten synchron fahren und nicht zeitlich versetzt reagieren." Sync-Simulation mit kuenstlicher Uhr:
+  // ein Partnerauto (Wunschtempo je Teil, Traegheit, Rundenstreuung, Vollbremsung bei 40 s) sendet Proben ueber EU-Server
+  // (45 ms, Jitter, Verlust), WebRTC (45 ms) oder Apps-Script-Relais (160-ms-Proben, Posten alle 640 ms, Abruf 1-1,5 s);
+  // der Lokale Zwilling (eoGegnerSchritt + eoZwillingKern) steuert ein Automodell (Gas-Rampe, BLE-Verzug, Motor-Traegheit,
+  // Kachelmeldung mit Sensorverzug). Gemessen: Zeitversatz Zwilling gegen den WAHREN Partner (+ = Zwilling hinten).
+  function stEoSyncSim(art, seed, opt) {
+    const o = Object.assign({ weg: 1.1, ble: 50, tauAuf: 0.30, tauAb: 0.16 }, opt || {});
+    let a = seed >>> 0;
+    const rnd = () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const zw = (lo, hi) => lo + (hi - lo) * rnd();
+    const tr = codeToTrack('SG3R2HG2R2G2');
+    currentTrackTiles = tr.tiles;
+    const tiles = tr.tiles, n = tiles.length;
+    const L = tiles.map((x) => { const l = tileLengthM(x.type); return Number.isFinite(l) && l > 0 ? l : 0.43; });
+    const cum = [0];
+    for (let i = 0; i < n; i++) cum.push(cum[i] + L[i]);
+    const runde = cum[n];
+    const eng = tiles.map((x) => Math.min(2, tileTightness(x.type)));
+    const ortVon = (s) => {
+      const lap = Math.floor(s / runde), r = s - lap * runde;
+      let k = 0;
+      while (k < n - 1 && cum[k + 1] <= r) k++;
+      return { lap, k, f: (r - cum[k]) / L[k], teile: lap * n + k + (r - cum[k]) / L[k] };
+    };
+    const W = {
+      cf: { send: 45, lat: 38, jit: 18, loss: 0.03, uhr: 8 },
+      p2p: { send: 45, lat: 22, jit: 10, loss: 0.03, uhr: 4 },
+      relais: { send: 160, post: 640, hin: [250, 800], poll: [1000, 1500], zur: [150, 450], loss: 0, uhr: 60 },
+    }[art];
+    const uhrFehl = (rnd() * 2 - 1) * W.uhr;
+    const DT = 5, TICK = 45, ENDE = 80000, AB = 10000;
+    // Partner
+    const vWunsch = [1.8, 1.1, 0.6];
+    let sP = 0, vP = 0, lapF = 1, lapP = 0, lapStartP = 1000, kP = 0;
+    const histT = [0], histS = [0], histV = [0], partnerLaps = [], lapMeldung = [];
+    const pakete = [];
+    let nextSend = 1000, nextPost = 1000, puffer = [], nextPoll = zw(0, 1200), serverPuffer = [];
+    // Zwilling
+    const vMaxTw = 2.6, bleLag = o.ble, sensLag = 25;
+    let sT = 0, vT = 0, u = 0, pwm = 0, kTw = 0, lapTw = 0, lapStartTw = 1000;
+    const cmdQ = [], tileQ = [];
+    const car = { role: 'online', parked: false, race: { laps: [] }, ghost: null };
+    const g = car.ghost = { tileIndex: 0, tileStart: 0, tileMs: 0, tileRing: [], tilesTotal: 0, laps: 0, lastTarget: 0 };
+    const gP = imGeistNeu('sim');
+    gP.echt = true; gP.name = 'Sim';
+    const e = { key: 'im:sim', pid: 'sim', quelle: 'im', name: 'Sim', farbe: '#38bdf8', ort: null, ortGes: null, index: 0, phase: 0,
+      rate: 0, rateMittel: 0, verzug: 0, abseits: false, fertig: false, laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0,
+      geist: gP, p2p: art !== 'relais', virt: false, alter: 0 };
+    const taus = [], bremsTaus = [];
+    let rueck = 0, ortAlt = -Infinity, maxVoraus = 0, maxVorausM = 0, bremsVorM = 0, wechsel = 0, richtungAlt = 1, uExt = 0;
+    let nextTick = 0;
+    const diag = { n: 0, cap: 0, abw: 0, ueber: 0 };
+    const capVon = (k) => [0.92, 0.70, 0.36][eng[((k % n) + n) % n]];
+    for (let T = 0; T <= ENDE; T += DT) {
+      // --- Partnerauto ---
+      const oP = ortVon(sP);
+      let wunsch = vWunsch[eng[oP.k]] * lapF;
+      if (oP.f > 0.62) wunsch = Math.min(wunsch, vWunsch[eng[(oP.k + 1) % n]] * lapF);
+      if (T < 1000 || (T >= 40000 && T < 41200)) wunsch = 0;
+      const tauP = wunsch > vP ? 0.25 : 0.12;
+      vP += (wunsch - vP) * (1 - Math.exp(-DT / 1000 / tauP));
+      sP += vP * DT / 1000;
+      histT.push(T); histS.push(sP);
+      const oP2 = ortVon(sP);
+      if (oP2.lap > lapP) {
+        lapP = oP2.lap;
+        partnerLaps.push(T - lapStartP);
+        lapMeldung.push({ t: T + 700, ms: T - lapStartP });
+        lapStartP = T;
+        lapF = zw(0.95, 1.05);
+      }
+      kP = oP2.k;
+      histV.push(vP);
+      // --- Sender ---
+      if (T >= nextSend) {
+        nextSend += W.send;
+        // Der Sender kennt seine Lage wie der Zwilling nur mit Sensorverzug (25 ms).
+        const iS = Math.max(0, histS.length - 1 - Math.round(sensLag / DT));
+        const oS = ortVon(histS[iS]);
+        const probe = imSampleEncode({ t: Math.round(T), v: oS.teile % n, q: 0, rate: (histV[iS] / L[oS.k]) / n, br: wunsch < vP - 0.05, mehr: true });
+        if (art === 'relais') puffer.push(probe);
+        else if (rnd() >= W.loss) pakete.push({ an: T + Math.max(3, W.lat + (rnd() * 2 - 1) * W.jit), p: probe });
+      }
+      if (art === 'relais') {
+        if (T >= nextPost) {
+          nextPost += W.post;
+          const da = T + zw(W.hin[0], W.hin[1]);
+          for (const p of puffer.slice(-4)) serverPuffer.push({ da, p });
+          puffer = [];
+        }
+        if (T >= nextPoll) {
+          nextPoll += zw(W.poll[0], W.poll[1]);
+          const zurueck = T + zw(W.zur[0], W.zur[1]);
+          const sichtbar = serverPuffer.filter((x) => x.da <= T);
+          serverPuffer = serverPuffer.filter((x) => x.da > T);
+          for (const x of sichtbar) pakete.push({ an: zurueck, p: x.p });
+        }
+      }
+      // --- Zwillingsauto: BLE-Verzug, Motor-Traegheit, Kachelmeldung mit Sensorverzug ---
+      while (cmdQ.length && cmdQ[0].t <= T) pwm = cmdQ.shift().u;
+      const vSoll = vMaxTw * Math.max(0, (pwm - 0.08) / 0.92);
+      const tauT = vSoll > vT ? o.tauAuf : o.tauAb;
+      vT += (vSoll - vT) * (1 - Math.exp(-DT / 1000 / tauT));
+      if (vT < 0) { vT = 0; rueck++; }
+      sT += vT * DT / 1000;
+      const oT = ortVon(sT);
+      if (oT.lap * n + oT.k > lapTw * n + kTw) {
+        tileQ.push({ t: T + sensLag, k: oT.k, lap: oT.lap });
+        kTw = oT.k; lapTw = oT.lap;
+      }
+      while (tileQ.length && tileQ[0].t <= T) {
+        const ev = tileQ.shift();
+        if (g.tileStart > 0 || g.tilesTotal > 0) {
+          const ms = ev.t - g.tileStart;
+          g.tileMs = ms;
+          g.tileRing.push(ms);
+          if (g.tileRing.length > 8) g.tileRing.shift();
+        }
+        if (ev.k === 0 && ev.lap > (g.laps || 0)) {
+          if (lapStartTw !== null) car.race.laps.push({ ms: ev.t - lapStartTw });
+          lapStartTw = ev.t;
+          g.laps = ev.lap;
+        }
+        g.tileIndex = ev.k; g.tileStart = ev.t; g.tilesTotal++; g.kachelWeg = 0;
+      }
+      g.kachelWeg = (g.kachelWeg || 0) + vT * o.weg * DT / 1000;   // Wegschaetzung aus dem Motormodell (Vorgabe 10 % zu hoch)
+      if (T < nextTick) continue;
+      nextTick += TICK;
+      // --- Empfang + Zwillingsregler (45-ms-Takt) ---
+      pakete.sort((x, y) => x.an - y.an);
+      const neu = [];
+      while (pakete.length && pakete[0].an <= T) neu.push(imSampleDecode(pakete.shift().p));
+      const tQuelle = T + uhrFehl;
+      if (neu.length) {
+        imGeistFuettern(gP, neu, n, tQuelle);
+        if (art !== 'relais') { gP.p2pAt = T; gP.p2pClock = true; }
+      }
+      while (lapMeldung.length && lapMeldung[0].t <= T) {
+        const l = lapMeldung.shift();
+        e.laps.push({ ms: l.ms }); e.rundenN = e.laps.length; e.letzteMs = l.ms;
+      }
+      let ziel = 0;
+      if (gP.proben.length && eoGegnerSchritt(e, gP, tQuelle, TICK / 1000, n, T)) {
+        if (e.ort < ortAlt - 1e-9) rueck++;
+        ortAlt = e.ort;
+        const phase = Math.min(0.97, g.kachelWeg / L[g.tileIndex % n]);
+        const ist = (g.laps || 0) * n + g.tileIndex + phase;
+        const basis = [0.62, 0.46, 0.33][eng[g.tileIndex % n]];
+        const maxSicher = phase >= 0.5 ? Math.min(capVon(g.tileIndex), capVon(g.tileIndex + 1)) : capVon(g.tileIndex);
+        ziel = eoZwillingKern(car, g, e, basis, maxSicher, ist, n, T, 3000);
+        if (ziel > maxSicher + 1e-9) diag.ueber++;
+        if (T >= AB) { diag.n++; if (ziel >= maxSicher - 0.01) diag.cap++; diag.abw += g.eoAbw || 0; }
+      }
+      g.lastTarget = ziel;
+      u = ziel > u ? Math.min(ziel, u + 1.6 * TICK / 1000) : Math.max(ziel, u - 4.0 * TICK / 1000);
+      cmdQ.push({ t: T + bleLag + (rnd() * 2 - 1) * 15, u });
+      cmdQ.sort((x, y) => x.t - y.t);
+      // Pendeln: Richtungswechsel des Gases mit mindestens 0,03 Hub (Hysterese).
+      if (richtungAlt >= 0) { if (u > uExt) uExt = u; else if (uExt - u >= 0.03) { if (richtungAlt > 0) wechsel++; richtungAlt = -1; uExt = u; } }
+      else { if (u < uExt) uExt = u; else if (u - uExt >= 0.03) { wechsel++; richtungAlt = 1; uExt = u; } }
+
+      // --- Messung: Zeitversatz gegen den wahren Partner ---
+      if (T >= AB) {
+        let tau;
+        if (sT <= sP) {
+          let lo = 0, hi = histS.length - 1;
+          while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (histS[mid] <= sT) lo = mid; else hi = mid - 1; }
+          const i = lo, j = Math.min(histS.length - 1, i + 1);
+          const f = histS[j] > histS[i] ? (sT - histS[i]) / (histS[j] - histS[i]) : 0;
+          tau = T - (histT[i] + f * (histT[j] - histT[i]));
+        } else {
+          tau = -(sT - sP) / Math.max(0.3, vP) * 1000;
+        }
+        if (T >= 40000 && T < 45000) {
+          bremsTaus.push(tau);
+          if (sT - sP > bremsVorM) bremsVorM = sT - sP;
+        } else {
+          taus.push(tau);
+          if (-tau > maxVoraus) maxVoraus = -tau;
+          if (sT - sP > maxVorausM) maxVorausM = sT - sP;
+        }
+      }
+    }
+    const mittel = taus.reduce((x, y) => x + y, 0) / taus.length;
+    const abs = taus.map(Math.abs).sort((x, y) => x - y);
+    const mittelAbs = abs.reduce((x, y) => x + y, 0) / abs.length;
+    const p95 = abs[Math.floor(abs.length * 0.95)];
+    const bremsMax = bremsTaus.length ? Math.max.apply(null, bremsTaus.map(Math.abs)) : 0;
+    let rdSum = 0, rdN = 0;
+    for (let i = 2; i < Math.min(partnerLaps.length, car.race.laps.length); i++) { rdSum += Math.abs(car.race.laps[i].ms - partnerLaps[i]); rdN++; }
+    return { art, mittel: Math.round(mittel), mittelAbs: Math.round(mittelAbs), p95: Math.round(p95), maxVoraus: Math.round(maxVoraus), vorausCm: Math.round(maxVorausM * 100),
+      bremsMax: Math.round(bremsMax), bremsCm: Math.round(bremsVorM * 100), rundeDiff: rdN ? Math.round(rdSum / rdN) : null, runden: car.race.laps.length, partnerRunden: partnerLaps.length,
+      rueck, wechselJeS: Math.round(wechsel / (ENDE / 1000) * 10) / 10,
+      amDeckel: Math.round(diag.cap / Math.max(1, diag.n) * 100), abwMittel: Math.round(diag.abw / Math.max(1, diag.n) * 100) / 100,
+      ueber: diag.ueber, lagMs: Math.round(g.eoLagMs || 0), gain: Math.round((g.eoGain || 0) * 100) / 100, trim: Math.round((g.eoTrim || 0) * 100) / 100 };
+  }
+  stAdd('Online-Echt v1.9.25: Sync-Simulation Lokaler Zwilling (EU-Server, P2P, Relais: Zeitversatz, Rundenzeit, Ueberschwingen)', () => {
+    const f = [], mass = [];
+    const m = stEoMerken();
+    try {
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const faelle = [['cf', 11], ['p2p', 22], ['relais', 33],
+        ['cf', 44, { ble: 120, tauAuf: 0.45, tauAb: 0.25, weg: 1.0 }, 'cf traege'], ['p2p', 55, { weg: 0.92 }, 'p2p Weg -8 %']];
+      for (const [art, seed, opt, label] of faelle) {
+        const r = stEoSyncSim(art, seed, opt);
+        if (label) r.art = label;
+        console.log('T ' + JSON.stringify(r));
+        mass.push(r.art + ': Ø|Δt| ' + r.mittelAbs + ' ms (Ø ' + r.mittel + ', p95 ' + r.p95 + ', voraus max ' + r.maxVoraus + ' ms / ' + r.vorausCm + ' cm'
+          + ', Vollbremsung max ' + r.bremsMax + ' ms / ueberfahren ' + r.bremsCm + ' cm, Rd.-Δ ' + r.rundeDiff + ' ms, Runden ' + r.runden + '/' + r.partnerRunden + ', Gaswechsel/s ' + r.wechselJeS + ', am Deckel ' + r.amDeckel + ' %, Ø Teile ' + r.abwMittel + ', Verzug ' + r.lagMs + ' ms, Gain ' + r.gain + ', Trim ' + r.trim + ')');
+        if (!Number.isFinite(r.mittelAbs) || r.runden < 5) f.push(r.art + ': Zwilling faehrt nicht mit (' + r.runden + ' Runden)');
+        if (r.rueck) f.push(r.art + ': rueckwaerts ' + r.rueck);
+        if (r.ueber) f.push(r.art + ': ' + r.ueber + ' Takte ueber dem sicheren Profil');
+        // Ziel v1.9.25: Ø Zeitversatz < 150 ms ueber EU-Server/P2P (vorher ~110 ms mit +80-90 ms Nachlauf, Relais ~1100 ms).
+        const grenze = r.art === 'relais' ? 400 : (label ? 220 : 150);
+        if (!(r.mittelAbs < grenze)) f.push(r.art + ': Ø Versatz ' + r.mittelAbs + ' ms >= ' + grenze);
+        if (!(r.vorausCm <= 60)) f.push(r.art + ': faehrt im Normalbetrieb ' + r.vorausCm + ' cm vor');
+        if (r.art !== 'relais' && !(r.bremsCm <= 70)) f.push(r.art + ': ueberfaehrt Vollbremsung um ' + r.bremsCm + ' cm');
+        if (!(r.wechselJeS <= 3)) f.push(r.art + ': pendelt (' + r.wechselJeS + ' Gaswechsel/s)');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  stAdd('Online-Echt v1.9.25: Prognose JETZT statt Verzug, weicher Relais-Deckel, stehender Partner, Verzugsschaetzung, Versatz-Anzeige', () => {
+    const f = [], mass = [];
+    const m = stEoMerken();
+    try {
+      const tr = codeToTrack('SG3R2HG2R2G2');
+      currentTrackTiles = tr.tiles;
+      const n = tr.tiles.length;
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      const t0 = 5000000, mono = 900000;
+      const neuerGeist = (p2p, rate) => {
+        const g = imGeistNeu('x');
+        g.echt = true;
+        if (p2p) g.p2pAt = mono;
+        imGeistFuettern(g, [
+          imSampleDecode(imSampleEncode({ t: t0 - 90, v: 1.0 - rate * 0.09, q: 0, rate: rate / n, mehr: true })),
+          imSampleDecode(imSampleEncode({ t: t0 - 45, v: 1.0 - rate * 0.045, q: 0, rate: rate / n, mehr: true })),
+          imSampleDecode(imSampleEncode({ t: t0, v: 1.0, q: 0, rate: rate / n, mehr: true })),
+        ], n, t0);
+        return g;
+      };
+      const eintrag = (g) => ({ key: 'im:x', ort: null, rate: 0, rateMittel: 0, laps: [], rundenN: 0, letzteMs: 0, geist: g });
+      // 1. P2P/EU: Ziel = Lage JETZT (Probe + Tempo * Alter), die Karte (e.ort) bleibt beim alten Verzug.
+      const g1 = neuerGeist(true, 2.0), e1 = eintrag(g1);
+      eoGegnerSchritt(e1, g1, t0 + 300, 0.05, n, mono + 300);
+      e1.syncOrt = undefined;
+      eoSyncSchritt(e1, g1, t0 + 300, 0.05, n, mono + 300, false);
+      if (!(Math.abs(e1.syncOrt - 1.6) < 0.05)) f.push('P2P-Prognose ' + (e1.syncOrt || 0).toFixed(3) + ' statt 1,600');
+      if (!(e1.ort < e1.syncOrt - 0.08)) f.push('Karte nicht mehr verzoegert? ort ' + e1.ort + ' sync ' + e1.syncOrt);
+      // 2. Relais: weicher Deckel (1,5 s voll, dann Auslauf mit 1 s), kein Halten.
+      const g2 = neuerGeist(false, 2.0), e2 = eintrag(g2);
+      imGeistLag(g2, 2000);   // Relais: Proben ~2 s alt -> Horizont von imGeistZiel 3,5 s
+      eoSyncSchritt(e2, g2, t0 + 5000, 0.05, n, mono + 5000, false);
+      const hEff = EO_VORHER_RELAIS_MS + EO_VORHER_RELAIS_TAU * (1 - Math.exp(-(5000 - EO_VORHER_RELAIS_MS) / EO_VORHER_RELAIS_TAU));
+      if (!(Math.abs(e2.syncOrt - (1.0 + 2.0 * hEff / 1000)) < 0.05)) f.push('Relais-Deckel ' + (e2.syncOrt || 0).toFixed(3));
+      const vorher = e2.syncOrt;
+      eoSyncSchritt(e2, g2, t0 + 5500, 0.5, n, mono + 5500, false);
+      if (!(e2.syncOrt > vorher)) f.push('Relais-Prognose haelt an statt weich auszulaufen');
+      // 3. Stehender Partner: Prognose bleibt am Ort, Tempo 0.
+      const g3 = neuerGeist(true, 0), e3 = eintrag(g3);
+      eoSyncSchritt(e3, g3, t0 + 400, 0.05, n, mono + 400, false);
+      if (!(Math.abs(e3.syncOrt - 1.0) < 0.01) || e3.syncRate !== 0) f.push('stehender Partner wird hochgerechnet: ' + e3.syncOrt);
+      mass.push('Prognose P2P ' + e1.syncOrt.toFixed(2) + ' (Karte ' + e1.ort.toFixed(2) + '), Relais ' + e2.syncOrt.toFixed(2));
+      // 4. Verzugsschaetzung: Auto folgt dem Soll mit 300 ms Totzeit -> Schaetzung nahe 300 ms.
+      const T = eoTeilTabelle(tr.tiles);
+      const gz = { tileIndex: 0, tileStart: 1, tileRing: [], tilesTotal: 0, eoAmRand: '', onlineWartet: false };
+      const uVon = (t) => 0.35 + 0.5 * (Math.floor(t / 400) * 7919 % 13) / 12;
+      let s = 0, kalt = 0;
+      for (let t = 1; t < 60000; t += 45) {
+        eoLagMerken(gz, t, uVon(t));
+        s += 2.0 * (t >= 301 ? uVon(t - 300) : 0) * 0.045;
+        const r = s % T.total;
+        let k = 0;
+        while (k < n - 1 && T.cum[k + 1] <= r) k++;
+        if (k !== kalt) {
+          gz.tileRing.push(t - gz.tileStart);
+          if (gz.tileRing.length > 8) gz.tileRing.shift();
+          gz.tileIndex = k; gz.tileStart = t; gz.tilesTotal++;
+          kalt = k;
+        }
+        eoLagSchaetzen(gz, n);
+      }
+      const lag = gz.eoLagS.ms;
+      if (!(lag >= 230 && lag <= 380)) f.push('Verzugsschaetzung ' + Math.round(lag) + ' ms statt ~300');
+      mass.push('Verzug geschaetzt ' + Math.round(lag) + ' ms (echt 300)');
+      // 5. Anzeige: "Versatz 0,12 s" in der bestehenden Zwillingszeile (eoDiskrepanz -> #im-stand).
+      const car = { role: 'online', alias: 'Zwilling', ghost: { eoAbw: 0.3, eoVersatzMs: 123, eoAmRand: '' } };
+      const d = eoDiskrepanz({ key: 'im:x', name: 'Lisa', rate: 2, rateMittel: 2 }, car);
+      if (!d || d.text.indexOf(t('Versatz') + ' 0,12 s') !== 0) f.push('Anzeige: ' + (d && d.text));
+      mass.push('Anzeige "' + (d && d.text) + '"');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { stEoZurueck(m); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
   // ---- v1.9.5 BESTELLT: "Die Serverlatenz und andere neue Menüs sollen nicht oben drauf als neue UI-Elemente, sondern in
   // das bestehende UI integriert werden." Der Mehrspieler-Stand (#im-stand) und Server/Latenz (#race-mp-badge) stehen im
   // Zeitenfeld des Cockpits statt schwebend ueber ihm, #vf-mp-badge gibt es nicht mehr, die Zuschauerleiste traegt den
@@ -167143,6 +167455,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const EO_WARN_BLINK_MS = 420;      // ruhiger Warnblinker am Streckenrand bei Partner-Abflug (Scheinwerfer <-> Bremslicht)
   const EO_WIEDER_BLINK_MS = 640;    // Doppelblitz am physischen Zwilling beim Wiederanfahren nach Partner-Rueckkehr
   const EO_FARBEN = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f472b6', '#fb923c'];
+  // v1.9.25 BESTELLT: "Verbessere die Synchronisation zwischen dem Online-Multiplayer-Gegner und dem lokalen Zwilling. Die
+  // Autos sollten am besten synchron fahren und nicht zeitlich versetzt reagieren." Der Zwilling folgt jetzt der
+  // HOCHGERECHNETEN Lage des Partners JETZT (statt tNow - 60..2200 ms) und handelt um seinen eigenen Stellverzug voraus.
+  const EO_VORHER_P2P_MS = 500;      // so weit wird bei frischen WebRTC/EU-Server-Proben voll hochgerechnet ...
+  const EO_VORHER_P2P_TAU = 200;     // ... darueber laeuft die Prognose weich aus (hoechstens + tau)
+  const EO_VORHER_RELAIS_MS = 1500;  // Apps-Script-Relais (Proben 0,6-3 s alt): voll hochgerechnet bis hier ...
+  const EO_VORHER_RELAIS_TAU = 1000;  // ... dann weicher Auslauf (kein Halten: sonst stockt der Zwilling zwischen den Abrufen)
+  const EO_SYNC_TAU_P2P = 0.10;      // s: Glaettung der Prognose-Korrektur bei frischen Proben
+  const EO_SYNC_TAU_RELAIS = 0.30;   // s: sanftere Korrektur beim Relais (groessere Prognosefehler)
+  const EO_PROFIL_TAU = 0.6;         // s: so schnell geht die Hochrechnung vom gemessenen Tempo aufs Partnerprofil ueber
+  const EO_LAG_START_MS = 250;       // angenommener Stellverzug des Zwillings (BLE + Motor), bis er gemessen ist
+  const EO_LAG_KAND = [80, 140, 200, 260, 320, 380, 450, 520, 600];   // Kandidaten der Verzugsschaetzung (ms)
+  const EO_KAL_SYNC_TEILE = 0.6;    // Grundtempo nur kalibrieren, solange der Zwilling so nah am Partner ist (nicht beim Aufholen)
+  const EO_KP_RELAIS = 0.7;          // Anteil von EO_KP bei alten Proben (Relais): sanfteres Folgen
 
   const eo = {
     liste: [],         // aktuelle ferne Echt-Gegner mit frischen Positionsproben auf derselben Strecke
@@ -167351,6 +167677,79 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { v: runden * n + k + f, q: 0, z: 0, r };
   }
 
+  // ---- v1.9.25: Prognose der Partnerlage JETZT fuer den Lokalen Zwilling ----------------------------
+  // Profiltempo (Teile/s) des Partners am Ort x aus seinen gelernten Durchfahrtszeiten (eoStil), stetig zwischen den
+  // Teilmitten interpoliert (kein Sprung an Teilgrenzen), sonst null.
+  function eoProfilRate(st, x) {
+    if (!st) return null;
+    const teil = (k) => { const ms = st.kachelMs[((k % st.n) + st.n) % st.n]; return ms > 0 ? 1000 / ms : null; };
+    const c = x - 0.5, k0 = Math.floor(c), f = c - k0;
+    const a = teil(k0), b = teil(k0 + 1);
+    if (a && b) return a + (b - a) * f;
+    return a || b || null;
+  }
+  function eoProfilBereit(st, n) {
+    return !!(st && st.n === n && st.gemessen >= Math.max(3, Math.ceil(n * 0.7)));
+  }
+  // Vom Ort x mit Tempo r (Teile/s) hMs weiterrechnen. Mit Profil geht das Tempo mit EO_PROFIL_TAU vom gemessenen
+  // Verhaeltnis zum Profil auf das Profil selbst ueber (Bremsen vor Kurven, Beschleunigen auf Geraden wie in seinen
+  // letzten Runden); ohne Profil mit dem letzten Tempo. Ein stehender Partner bleibt stehen.
+  function eoVorrechnen(st, x, r, hMs, n) {
+    const r0 = Math.max(0, Number.isFinite(r) ? r : 0);
+    if (!(hMs > 0)) return { v: x, r: r0 };
+    if (r0 < EO_STEHT_RATE) return { v: x, r: 0 };
+    if (!eoProfilBereit(st, n)) return { v: x + r0 * hMs / 1000, r: r0 };
+    const rp0 = eoProfilRate(st, x) || r0;
+    const s0 = Math.max(0.05, Math.min(1.6, r0 / rp0));
+    let v = x, t = 0, rJ = r0, sJ = s0;
+    while (t < hMs) {
+      const d = Math.min(20, hMs - t);
+      const rp = eoProfilRate(st, v) || rp0;
+      sJ = 1 + (s0 - 1) * Math.exp(-(t / 1000) / EO_PROFIL_TAU);
+      rJ = Math.max(0, rp * sJ);
+      v += rJ * d / 1000;
+      t += d;
+    }
+    return { v, r: rJ, s: sJ };
+  }
+  // Ein Takt der Sync-Prognose: e.syncOrt / e.syncRate = geglaettete Partnerlage zur WAHREN Jetzt-Zeit (abgeglichene
+  // Uhren, Probenzeit in der Uhr der Quelle, also inklusive Einweg-Latenz). Hochrechnung gedeckelt je Weg (P2P/EU kurz,
+  // Relais laenger); aeltere Proben halten die Prognose an (sanftes Folgen). Korrekturen verteilen sich ueber
+  // EO_SYNC_TAU_*; e.ort (Karte, Rangliste) bleibt unveraendert. Partner abseits: Prognose friert ein.
+  function eoSyncSchritt(e, g, tNow, d, n, mono, istAbseits) {
+    const P = g.proben, b = P[P.length - 1];
+    if (!b) return;
+    const frisch = !!(g.p2pAt && (mono - g.p2pAt) < 1800);
+    const hRoh = Math.max(0, tNow - b.t);
+    const c1 = frisch ? EO_VORHER_P2P_MS : EO_VORHER_RELAIS_MS, tauH = frisch ? EO_VORHER_P2P_TAU : EO_VORHER_RELAIS_TAU;
+    const h = hRoh <= c1 ? hRoh : c1 + tauH * (1 - Math.exp(-(hRoh - c1) / tauH));
+    const st = g.echt && g.eoStil && g.eoStil.n === n ? g.eoStil : null;
+    let ziel = null;
+    if (g.echt && eoProfilBereit(st, n)) {
+      ziel = eoVorrechnen(st, b.v, imGeistTempo(g), h, n);
+    } else {
+      const roh = imGeistZiel(g, b.t + h, frisch);
+      ziel = g.echt ? roh : eoVirtZiel(roh, n);
+      if (ziel && !(Math.max(0, ziel.r || 0) >= EO_STEHT_RATE)) ziel = { v: ziel.v, r: 0 };
+    }
+    if (!ziel || !Number.isFinite(ziel.v)) return;
+    e.syncH = hRoh;
+    e.syncFrisch = frisch;
+    e.syncProfil = !!(g.echt && eoProfilBereit(st, n));
+    if (istAbseits) { e.syncRate = 0; return; }
+    const rate = Math.max(0, Number.isFinite(ziel.r) ? ziel.r : 0);
+    if (!Number.isFinite(e.syncOrt) || Math.abs(ziel.v - e.syncOrt) > n * 0.45) {
+      e.syncOrt = ziel.v;
+    } else {
+      // Darf auch sanft zurueckkorrigieren (nur das Ziel, das Auto bremst dann; es faehrt nie rueckwaerts).
+      const tau = frisch ? EO_SYNC_TAU_P2P : EO_SYNC_TAU_RELAIS;
+      const korrMax = (0.9 * rate + 0.04 * n) * d;
+      const korr = Math.max(-korrMax, Math.min(korrMax, (ziel.v - e.syncOrt) * (1 - Math.exp(-d / tau))));
+      e.syncOrt += rate * d + korr;
+    }
+    e.syncRate = rate;
+  }
+
   // Ein Zeitschritt fuer den geglaetteten Sollort eines fernen Gegners: interpoliert aus dem
   // Probenpuffer (imGeistZiel mit adaptivem Verzug) und bewegt sich streng monoton (nie rueckwaerts).
   // v1.8.249: Meldet der Partner "neben der Bahn" (g.abseits), friert der Sollort am Abflugteil ein
@@ -167395,6 +167794,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     e.rate = rate;
     e.verzug = verzug;
     e.ortGes = (e.rundenN || 0) * n + w;
+    eoSyncSchritt(e, g, tNow, d, n, mono, istAbseits);   // v1.9.25
     return true;
   }
 
@@ -167851,12 +168251,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
 
   // ---- Geschlossener Temporegler fuer den Lokalen Zwilling (Prioritaet #1: gleiche Rundenzeiten!) ----
-  function eoReglerRechnen(basis, abw, maxSicher, gegnerRate) {
+  function eoReglerRechnen(basis, abw, maxSicher, gegnerRate, kpF) {
     const maxT = Math.max(0, Math.min(1, Number.isFinite(maxSicher) ? maxSicher : basis));
     const b = Math.max(0, Math.min(maxT, Number.isFinite(basis) ? basis : 0));
     if (gegnerRate !== undefined && gegnerRate < EO_STEHT_RATE && abw <= 0.15) return 0;
     const effAbw = Math.abs(abw) <= EO_TOTBAND ? 0 : (abw - Math.sign(abw) * EO_TOTBAND);
-    let soll = b + EO_KP * effAbw;
+    let soll = b + EO_KP * (Number.isFinite(kpF) && kpF > 0 ? kpF : 1) * effAbw;   // v1.9.25: kpF (Relais sanfter)
     if (abw < 0) {
       if (abw <= EO_HALT_ABW) {
         soll = Math.max(0, soll);
@@ -167899,23 +168299,34 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (Number.isFinite(fernMs) && fernMs >= 1500) {
           g.eoLetzteFernMs = Math.round(fernMs);
           g.eoRundeDiffMs = Math.round(twinMs - fernMs);
-          if (!g.eoRundeMitAbseits && twinMs <= fernMs * 2.2) {
+          // v1.9.25: nicht aus Runden lernen, in denen der Zwilling absichtlich aufgeholt oder gewartet hat.
+          if (!g.eoRundeMitAbseits && !g.eoRundeAufholen && twinMs <= fernMs * 2.2) {
             const verhaeltnis = Math.max(0.72, Math.min(1.38, twinMs / fernMs));
             g.eoGain = Math.max(0.40, Math.min(1.90, g.eoGain * (0.35 + 0.65 * verhaeltnis)));
           }
         }
       }
       g.eoRundeMitAbseits = !!gegner.abseits;
+      g.eoRundeAufholen = false;
     }
 
     // 2. Schnelle Kacheltempo-Anpassung schon in Runde 1 (einmal je gemessenem Kachelwechsel).
     const ring = Array.isArray(g.tileRing) ? g.tileRing : [];
-    if (!gegner.abseits && gegner.rateMittel > 0.25 && ring.length >= 2 && g.tilesTotal !== g.eoLastTileCal) {
+    if (Math.abs(abw) > EO_KAL_SYNC_TEILE) g.eoRundeAufholen = true;   // v1.9.25
+    if (!gegner.abseits && gegner.rateMittel > 0.25 && ring.length >= 2 && g.tilesTotal !== g.eoLastTileCal
+        && Math.abs(abw) <= EO_KAL_SYNC_TEILE) {
       g.eoLastTileCal = g.tilesTotal;
       const letzteTileMs = ring[ring.length - 1];
       if (letzteTileMs > 80 && letzteTileMs < 4000) {
         const twinRate = 1000 / letzteTileMs;
-        const rVerh = Math.max(0.80, Math.min(1.25, gegner.rateMittel / twinRate));
+        // v1.9.25: mit Partnerprofil dasselbe Teil vergleichen (vorher 0,9-s-Mittel gegen ein einzelnes Teil: auf Geraden
+        // immer "zu schnell", in Kurven "zu langsam" aber am Deckel gesperrt -> eoGain rutschte bis auf 0,40).
+        const pst = gegner.geist && gegner.geist.eoStil;
+        const nT = Array.isArray(typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null) ? currentTrackTiles.length : 0;
+        const kFertig = nT >= 3 ? ((((g.tileIndex || 0) - 1) % nT) + nT) % nT : -1;
+        const pMs = eoProfilBereit(pst, nT) && kFertig >= 0 ? pst.kachelMs[kFertig] : 0;
+        const fernRate = pMs > 0 ? 1000 / pMs : gegner.rateMittel;
+        const rVerh = Math.max(0.80, Math.min(1.25, fernRate / twinRate));
         const amDeckel = rVerh > 1 && (g.lastTarget || 0) >= maxSicher - 0.01;
         if (!amDeckel) {
           g.eoGain = Math.max(0.40, Math.min(1.90, g.eoGain * (0.86 + 0.14 * rVerh)));
@@ -168012,22 +168423,31 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       g.onlineWartet = false;
       return Math.max(0, Math.min(basis, maxSicher));
     }
+    return eoZwillingKern(car, g, gegner, basis, maxSicher, ist, n, tJetzt, gnadeMs);
+  }
 
+  // v1.9.25: Kern des Zwillingsreglers ohne Uhr- und Profilabfragen (aus eoZielTempo herausgeloest), damit die
+  // Sync-Simulation im Selbsttest ihn mit einer kuenstlichen Uhr und einem Automodell fahren kann.
+  function eoZwillingKern(car, g, gegner, basis, maxSicher, ist, n, tJetzt, gnadeMs) {
+    // v1.9.25: Bezug ist die Prognose der Partnerlage JETZT (e.syncOrt), nicht mehr die verzoegerte Kartenlage e.ort.
+    const zielOrt = Number.isFinite(gegner.syncOrt) ? gegner.syncOrt : gegner.ort;
+    const zielRate = Number.isFinite(gegner.syncRate) ? gegner.syncRate : gegner.rate;
     // Stetige Ausrichtung ueber Runden ohne Sprung an der halben Runde.
     if (g.eoZielId !== gegner.key || g.eoLapShift === undefined || g.eoLapShift === null) {
       g.eoZielId = gegner.key;
-      g.eoLapShift = Math.round((gegner.ort - ist) / n);
+      g.eoLapShift = Math.round((zielOrt - ist) / n);
       g.eoGain = 1.0;
       g.eoTrim = 0;
       g.eoKalAt = tJetzt;
+      g.eoVersatzMs = null;
     }
-    let abw = (gegner.ort - g.eoLapShift * n) - ist;
+    let abw = (zielOrt - g.eoLapShift * n) - ist;
     if (Math.abs(abw) > n * 0.85) {
-      g.eoLapShift = Math.round((gegner.ort - ist) / n);
-      abw = (gegner.ort - g.eoLapShift * n) - ist;
+      g.eoLapShift = Math.round((zielOrt - ist) / n);
+      abw = (zielOrt - g.eoLapShift * n) - ist;
     }
     g.eoAbw = abw;
-    g.eoZielOrt = gegner.ort;
+    g.eoZielOrt = zielOrt;
     g.eoIstOrt = ist;
 
     if (gegner.fertig) {
@@ -168036,17 +168456,114 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return 0;
     }
 
+    // Angezeigter Versatz (s): Lagefehler JETZT durch das Partnertempo, ruhig geglaettet (Anzeige in #im-stand).
+    const bezugRate = Math.max(0.4, gegner.rateMittel || zielRate || 1.2);
+    const versatzRoh = abw / bezugRate * 1000;
+    const dtV = g.eoVersatzAt ? Math.max(0, Math.min(0.5, (tJetzt - g.eoVersatzAt) / 1000)) : 0.05;
+    g.eoVersatzAt = tJetzt;
+    g.eoVersatzMs = Number.isFinite(g.eoVersatzMs)
+      ? g.eoVersatzMs + (versatzRoh - g.eoVersatzMs) * (1 - Math.exp(-dtV / 1.0))
+      : versatzRoh;
+
     eoTwinKalibrieren(car, g, gegner, maxSicher, abw, tJetzt);
     const stilF = eoTwinStilFaktor(car, g, gegner, basis, maxSicher, tJetzt, n);
     const leseBoden = Math.min(basis, typeof GHOST_READ_MIN === 'number' ? GHOST_READ_MIN : 0.35);
-    const rohRef = basis * (g.eoGain || 1) * stilF + (g.eoTrim || 0);
-    const refBasis = Math.max(stilF < 1 ? leseBoden : 0.05, Math.min(maxSicher, rohRef));
-    const ziel = eoReglerRechnen(refBasis, abw, maxSicher, gegner.rate);
+
+    // Vorhalt um den eigenen Stellverzug (BLE + Motor, laufend geschaetzt): wo und wie schnell ist der Partner in lag ms?
+    // (Die Lagerueckfuehrung bleibt auf dem Fehler JETZT; das eigene Kacheltempo ist beim Bremsen zu alt fuer einen Vorhalt.)
+    const lagMs = eoLagSchaetzen(g, n);
+    const fg = gegner.geist;
+    const st = fg && fg.echt && fg.eoStil && fg.eoStil.n === n ? fg.eoStil : null;
+    const vor = eoVorrechnen(st, zielOrt, zielRate, lagMs, n);
+    const abwVor = abw;
+    g.eoAbwVor = abwVor;
+    g.eoLagMs = lagMs;
+
+    // Vorsteuerung: Tempo des Partners in lag ms relativ zu seinem gelernten Profil an dieser Stelle. Faehrt er wie
+    // sonst, bleibt es beim kalibrierten Grundtempo; bremst er ungewohnt (Fehler, Stau), folgt der Zwilling sofort.
+    let ffF = 1;
+    if (eoProfilBereit(st, n)) ffF = Number.isFinite(vor.s) ? Math.max(0, Math.min(1.35, vor.s)) : (zielRate < EO_STEHT_RATE ? 0 : 1);
+    g.eoFF = ffF;
+    const rohRef = basis * (g.eoGain || 1) * stilF * ffF + (g.eoTrim || 0) * Math.min(1, ffF);
+    const boden = (stilF < 1 && ffF >= 0.6) ? leseBoden : 0.05;
+    const refBasis = Math.max(boden, Math.min(maxSicher, rohRef));
+    const kpF = gegner.syncFrisch === false ? EO_KP_RELAIS : 1;
+    const ziel = eoReglerRechnen(refBasis, abwVor, maxSicher, zielRate, kpF);
+    eoLagMerken(g, tJetzt, ziel);
     g.onlineWartet = ziel <= 0.01;
     if (g.onlineWartet) {
       g.gnadeBis = Math.max(g.gnadeBis || 0, tJetzt + gnadeMs);
     }
     return ziel;
+  }
+
+  // v1.9.25: Stellverzug des Zwillings online schaetzen (Sollwert -> gemessene Kachelzeit). Je Kachelwechsel wird fuer
+  // jeden Verzugskandidaten das mittlere Soll im um den Kandidaten verschobenen Kachelfenster gebildet und gegen das
+  // gemessene Tempo (m/s) regressiert; der Kandidat mit der besten Korrelation (R^2, gleitend) gewinnt. Bis genug
+  // Kacheln gemessen sind gilt EO_LAG_START_MS.
+  function eoLagMerken(g, tJetzt, u) {
+    const s = g.eoLagS || (g.eoLagS = eoLagNeu(g));
+    s.hist.push({ t: tJetzt, u: Math.max(0, Number(u) || 0) });
+    while (s.hist.length > 2 && s.hist[1].t < tJetzt - 5000) s.hist.shift();
+    if (s.hist.length > 400) s.hist.splice(0, s.hist.length - 400);
+  }
+  function eoLagNeu(g) {
+    return {
+      hist: [], tiles: g.tilesTotal, ms: EO_LAG_START_MS, anz: 0,
+      sum: EO_LAG_KAND.map(() => ({ w: 0, u: 0, v: 0, uu: 0, vv: 0, uv: 0 })),
+    };
+  }
+  function eoLagMittelU(hist, a, b) {
+    if (!hist.length || a < hist[0].t || !(b > a)) return null;
+    let sum = 0;
+    for (let i = 0; i < hist.length; i++) {
+      const t0 = hist[i].t, t1 = i + 1 < hist.length ? hist[i + 1].t : Infinity;
+      const lo = Math.max(a, t0), hi = Math.min(b, t1);
+      if (hi > lo) sum += hist[i].u * (hi - lo);
+    }
+    return sum / (b - a);
+  }
+  function eoLagSchaetzen(g, n) {
+    const s = g.eoLagS || (g.eoLagS = eoLagNeu(g));
+    if (g.tilesTotal === s.tiles) return s.ms;
+    s.tiles = g.tilesTotal;
+    const ring = Array.isArray(g.tileRing) ? g.tileRing : [];
+    const dur = ring.length ? ring[ring.length - 1] : 0;
+    const tiles = typeof currentTrackTiles !== 'undefined' ? currentTrackTiles : null;
+    if (!(dur >= 80 && dur <= 4000) || !(g.tileStart > 0) || !tiles || tiles.length !== n
+        || g.eoAmRand || g.onlineWartet || (typeof flagState !== 'undefined' && flagState !== 'green')) return s.ms;
+    const T = eoTeilTabelle(tiles);
+    const kAlt = ((((g.tileIndex || 0) - 1) % n) + n) % n;
+    const len = T.cum[kAlt + 1] - T.cum[kAlt];
+    if (!(len > 0)) return s.ms;
+    const vM = len / (dur / 1000);
+    const t1 = g.tileStart, t0 = t1 - dur;
+    let gueltig = 0;
+    for (let i = 0; i < EO_LAG_KAND.length; i++) {
+      const uM = eoLagMittelU(s.hist, t0 - EO_LAG_KAND[i], t1 - EO_LAG_KAND[i]);
+      if (uM === null) continue;
+      const q = s.sum[i], f = 0.94;
+      q.w = q.w * f + 1; q.u = q.u * f + uM; q.v = q.v * f + vM;
+      q.uu = q.uu * f + uM * uM; q.vv = q.vv * f + vM * vM; q.uv = q.uv * f + uM * vM;
+      gueltig++;
+    }
+    if (gueltig === EO_LAG_KAND.length) s.anz++;
+    if (s.anz >= 12) {
+      let best = -1, bestR = -Infinity;
+      for (let i = 0; i < EO_LAG_KAND.length; i++) {
+        const q = s.sum[i];
+        if (!(q.w > 0)) continue;
+        const cu = q.uu / q.w - (q.u / q.w) ** 2, cv = q.vv / q.w - (q.v / q.w) ** 2, cuv = q.uv / q.w - (q.u / q.w) * (q.v / q.w);
+        if (!(cu > 1e-6 && cv > 1e-6)) continue;
+        const r2 = cuv > 0 ? (cuv * cuv) / (cu * cv) : 0;
+        if (r2 > bestR) { bestR = r2; best = i; }
+      }
+      if (best >= 0 && bestR > 0.25) {
+        s.ms += (EO_LAG_KAND[best] - s.ms) * 0.25;
+        s.r2 = bestR;
+      }
+    }
+    return s.ms;
   }
 
   // ---- Diskrepanz-Messung zwischen Online-Partner und Lokalem Zwilling ----------------------------
@@ -168058,7 +168575,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const amRand = g.eoAmRand || '';
     const abwTeile = Number.isFinite(g.eoAbw) ? g.eoAbw : null;
     const bezugRate = Math.max(0.4, gegner.rateMittel || gegner.rate || 1.2);
-    const abwMs = abwTeile !== null ? Math.round((abwTeile / bezugRate) * 1000) : null;
+    // v1.9.25: Versatz gegen die Partnerlage JETZT (Prognose), ruhig geglaettet aus eoZwillingKern.
+    const abwMs = abwTeile === null ? null
+      : (Number.isFinite(g.eoVersatzMs) ? Math.round(g.eoVersatzMs) : Math.round((abwTeile / bezugRate) * 1000));
     const rundeDiffMs = Number.isFinite(g.eoRundeDiffMs) ? g.eoRundeDiffMs : null;
     const twinLetzteMs = g.eoLetzteTwinMs || 0;
     const fernLetzteMs = g.eoLetzteFernMs || gegner.letzteMs || 0;
@@ -168067,7 +168586,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       text = t('Am Rand (Partner neben der Bahn)');
     } else if (abwMs !== null) {
       const teileTxt = (abwTeile >= 0 ? '+' : '−') + Math.abs(abwTeile).toFixed(1).replace('.', ',') + ' ' + t('Teile');
-      text = 'Δ ' + eoVzMsText(abwMs) + ' (' + teileTxt + ')';
+      text = t('Versatz') + ' ' + (Math.abs(abwMs) / 1000).toFixed(2).replace('.', ',') + ' s (' + teileTxt + ')';
       if (rundeDiffMs !== null) text += ' · ' + t('Rd.-Δ') + ' ' + eoVzMsText(rundeDiffMs);
     } else if (rundeDiffMs !== null) {
       text = t('Rd.-Δ') + ' ' + eoVzMsText(rundeDiffMs);
