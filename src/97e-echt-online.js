@@ -180,6 +180,7 @@
     eo.letzteUhr = 0;
     eo.syncAt = 0;
     eo.grund = [];
+    if (typeof eoNpcZuruecksetzen === 'function') eoNpcZuruecksetzen();   // v1.9.32
   }
 
   function eoEsc(x) {
@@ -1467,7 +1468,9 @@
     const e = eo.nachId[key];
     if (!e) return '';
     const d = eoDiskrepanz(e);
-    if (d && d.text) return eoEsc(t('Zwilling') + ': ' + d.text);
+    // v1.9.32 BESTELLT: "Die Zeiten sollten vom Vorbild angezeigt werden, nicht vom Zwilling (oder vom Zwilling separat)".
+    // Die Spalten der Zeile zeigen nur die gemeldeten Zeiten des Vorbilds; die letzte Runde des Zwillings steht hier klein.
+    if (d && d.text) return eoEsc(t('Zwilling') + ': ' + d.text + (d.twinLetzteMs > 0 ? ' · ' + t('seine Runde') + ' ' + formatLapTime(d.twinLetzteMs) : ''));
     if (e.abseits) return eoEsc(t('Neben der Bahn'));
     return '';
   }
@@ -1480,6 +1483,11 @@
 
   // Kartenpunkte fuer trackCarMarks() (60-track.js): alle aktiven fernen Gegner mit ihrer wahren
   // Online-Position (bei Abflug sichtbar an den Streckenrand gerueckt und bernsteinfarben markiert).
+  // v1.9.32: EINE Farbe je Online-Gegner fuer Punkt, Schatten (Zwilling) und Ranglistenzeile: die seines Zwillings, sonst die eigene.
+  function eoGegnerFarbe(e) {
+    const auto = eoAutoFuerGegner(e.key);
+    return auto && typeof carColor === 'function' ? carColor(auto).hex : e.farbe;
+  }
   function eoKartenMarken(schonGebunden) {
     const liste = eoQuellenSync(false);
     if (!liste.length) return [];
@@ -1491,7 +1499,7 @@
       out.push({
         index: e.index,
         phase: e.phase,
-        farbe: e.farbe,
+        farbe: eoGegnerFarbe(e),
         modell,
         kuerzel: eoKartenKuerzel(e) + (e.abseits ? '!' : ''),
         quer: e.abseits ? 0.85 : 0,
@@ -1500,6 +1508,7 @@
         fern: true,
         quelle: e.quelle,
         onlineId: e.key,
+        titel: e.name + ', ' + t('nur online'),
       });
     }
     return out;
@@ -1515,7 +1524,7 @@
     for (const e of liste) {
       gesehen.add(e.key);
       const auto = eoAutoFuerGegner(e.key);
-      const farbe = auto && typeof carColor === 'function' ? carColor(auto).hex : e.farbe;
+      const farbe = eoGegnerFarbe(e);
       const modellId = auto && typeof carModellWert === 'function' ? carModellWert(auto.modellId) : '';
       out.push({
         name: e.name,
@@ -1546,7 +1555,8 @@
         const key = 'im:' + p.pid;
         if (gesehen.has(key)) continue;
         const info = p.info || {};
-        if (!meins.c || info.c !== meins.c || info.m !== 'r') continue;
+        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile, wenn seine Positionen gerade fehlen.
+        if (!meins.c || info.c !== meins.c || (info.m !== 'r' && info.m !== 'v')) continue;
         const s = typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
         if (!s || !(s.n > 0 || s.f)) continue;
         if (!s.f && typeof imAktiv === 'function' && !imAktiv(p)) continue;

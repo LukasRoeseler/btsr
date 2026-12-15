@@ -41670,6 +41670,7 @@
     let rueck = 0, ortAlt = -Infinity, maxVoraus = 0, maxVorausM = 0, bremsVorM = 0, wechsel = 0, richtungAlt = 1, uExt = 0;
     let nextTick = 0;
     const diag = { n: 0, cap: 0, abw: 0, ueber: 0 };
+    let abOrt = 0, abTakte = 0, abErst = null, abZielMin = Infinity;
     const capVon = (k) => [0.92, 0.70, 0.36][eng[((k % n) + n) % n]];
     for (let T = 0; T <= ENDE; T += DT) {
       // --- Partnerauto ---
@@ -41677,6 +41678,10 @@
       let wunsch = vWunsch[eng[oP.k]] * lapF;
       if (oP.f > 0.62) wunsch = Math.min(wunsch, vWunsch[eng[(oP.k + 1) % n]] * lapF);
       if (T < 1000 || (T >= 40000 && T < 41200)) wunsch = 0;
+      // v1.9.32: opt.ab = [Beginn, Dauer]: das Vorbild meldet "neben der Bahn" (Ort steht, Rate 0). Kurz (< 1,5 s) schneidet es nur
+      // eine Kurve und faehrt weiter, lang steht es wirklich.
+      const abJetzt = !!(o.ab && T >= o.ab[0] && T < o.ab[0] + o.ab[1]);
+      if (abJetzt && o.ab[1] > 1500) wunsch = 0;
       const tauP = wunsch > vP ? 0.25 : 0.12;
       vP += (wunsch - vP) * (1 - Math.exp(-DT / 1000 / tauP));
       sP += vP * DT / 1000;
@@ -41697,7 +41702,8 @@
         // Der Sender kennt seine Lage wie der Zwilling nur mit Sensorverzug (25 ms).
         const iS = Math.max(0, histS.length - 1 - Math.round(sensLag / DT));
         const oS = ortVon(histS[iS]);
-        const probe = imSampleEncode({ t: Math.round(T), v: oS.teile % n, q: 0, rate: (histV[iS] / L[oS.k]) / n, br: wunsch < vP - 0.05, mehr: true });
+        if (!abJetzt) abOrt = oS.teile % n;
+        const probe = imSampleEncode({ t: Math.round(T), v: abJetzt ? abOrt : oS.teile % n, q: 0, rate: abJetzt ? 0 : (histV[iS] / L[oS.k]) / n, br: wunsch < vP - 0.05, mehr: true, abseits: abJetzt });
         if (art === 'relais') puffer.push(probe);
         else if (rnd() >= W.loss) pakete.push({ an: T + Math.max(3, W.lat + (rnd() * 2 - 1) * W.jit), p: probe });
       }
@@ -41769,6 +41775,8 @@
         const maxSicher = phase >= 0.5 ? Math.min(capVon(g.tileIndex), capVon(g.tileIndex + 1)) : capVon(g.tileIndex);
         ziel = eoZwillingKern(car, g, e, basis, maxSicher, ist, n, T, 3000);
         if (ziel > maxSicher + 1e-9) diag.ueber++;
+        if (e.abseits) { abTakte++; if (abErst === null && o.ab) abErst = T - o.ab[0]; }
+        if (abJetzt) abZielMin = Math.min(abZielMin, ziel);
         if (T >= AB) { diag.n++; if (ziel >= maxSicher - 0.01) diag.cap++; diag.abw += g.eoAbw || 0; }
       }
       g.lastTarget = ziel;
@@ -41810,6 +41818,12 @@
     for (let i = 2; i < Math.min(partnerLaps.length, car.race.laps.length); i++) { rdSum += Math.abs(car.race.laps[i].ms - partnerLaps[i]); rdN++; }
     return { art, mittel: Math.round(mittel), mittelAbs: Math.round(mittelAbs), p95: Math.round(p95), maxVoraus: Math.round(maxVoraus), vorausCm: Math.round(maxVorausM * 100),
       bremsMax: Math.round(bremsMax), bremsCm: Math.round(bremsVorM * 100), rundeDiff: rdN ? Math.round(rdSum / rdN) : null, runden: car.race.laps.length, partnerRunden: partnerLaps.length,
+      abTakte, abErst, abZielMin: Number.isFinite(abZielMin) ? abZielMin : null,
+      abRundeDiff: (() => {   // die Runde, in der das Vorbild abseits war
+        let s = 1000;
+        for (let i = 0; o.ab && i < Math.min(partnerLaps.length, car.race.laps.length); i++) { s += partnerLaps[i]; if (s > o.ab[0]) return Math.abs(Math.round(car.race.laps[i].ms - partnerLaps[i])); }
+        return 0;
+      })(),
       rueck, wechselJeS: Math.round(wechsel / (ENDE / 1000) * 10) / 10,
       amDeckel: Math.round(diag.cap / Math.max(1, diag.n) * 100), abwMittel: Math.round(diag.abw / Math.max(1, diag.n) * 100) / 100,
       ueber: diag.ueber, lagMs: Math.round(g.eoLagMs || 0), gain: Math.round((g.eoGain || 0) * 100) / 100, trim: Math.round((g.eoTrim || 0) * 100) / 100 };
@@ -44211,6 +44225,317 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { stEoZurueck(mEo); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v1.9.32 BESTELLT: Lokaler Zwilling 2 (Abflug, Entprellung, Wartelicht, Schatten, Zeiten, Ausdruck, NPCs der anderen) ----
+  // Grundaufbau: echte Bahn, ein Zwilling, ein Online-Partner "Lisa" (im:lisa).
+  function stEoZwBau() {
+    const tr = codeToTrack('SG3R2HG2R2G2');
+    currentTrackTiles = tr.tiles;
+    const n = tr.tiles.length, code = trackToCode(tr.tiles);
+    trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceMode = 'laps'; raceFormationLap = false;
+    if (typeof VF !== 'undefined') VF.aktiv = false;
+    eoOptionSetzen(true); eoZwillingSetzen(true); eoZuruecksetzen();
+    garage.splice(0, garage.length);
+    const ich = { role: 'player', device: { id: 'p1-z2' }, alias: 'Ich', colorId: 'rot', race: { laps: [{ ms: 9000 }] } };
+    garage.push(ich); playerCar = ich;
+    raceLapTimes.splice(0, raceLapTimes.length, { ms: 9000 });
+    const twin = simAutoBauen(0);
+    twin.role = 'online'; twin.sim = false; twin.alias = 'Zwilling-Auto'; twin.colorId = 'gruen'; twin.parked = null; twin.testSenke = [];
+    twin.race = { laps: [{ ms: 5555 }, { ms: 5544 }, { ms: 5533 }] };
+    garage.push(twin);
+    Object.assign(im, { an: true, code: 'Z2TST', pid: 'ich', offset: 0, rennen: { nr: 1, inMs: 0, startLokal: performance.now() - 5000, dauerMs: 0 }, geister: {} });
+    im.raum = { host: 'lisa', plan: { modus: 'laps', limit: 9 }, spieler: [
+      { pid: 'ich', name: 'Ich', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 1, z: 9000, l: 9000, b: 9000, f: 0, pt: 'r' } },
+      { pid: 'lisa', name: 'Lisa', alter: 0.1, info: { m: 'r', c: code }, s: { r: 1, n: 2, z: 16300, l: 8100, b: 8050, f: 0, pt: 'r' } },
+    ] };
+    const gl = im.geister.lisa = imGeistNeu('lisa');
+    gl.echt = true; gl.name = 'Lisa';
+    const sende = (v, rate, ab) => {
+      const t = Math.max(Date.now(), gl.proben.length ? gl.proben[gl.proben.length - 1].t + 1 : 0);
+      imGeistFuettern(gl, [imSampleDecode(imSampleEncode({ t, v: ((v % n) + n) % n, q: 0, rate: (rate || 0) / n, li: true, abseits: !!ab }))], n, Date.now());
+      gl.p2pAt = performance.now(); gl.p2pClock = true;
+      eoQuellenSync(true);
+    };
+    return { tr, n, code, twin, ich, gl, sende };
+  }
+
+  stAdd('Online-Echt v1.9.32: Zwilling fliegt ab -> Gas 0 und bleibt 0 (auch nach Warten und bei rasendem Zaehler), weiter erst mit gueltigen Codes', () => {
+    const f = [], mass = [], mEo = stEoMerken(), echteUhr = rennZeitJetzt, recVor = ghostCfg.wuerzeRecovery;
+    try {
+      for (const fall of ['zaehler steht', 'zaehler rast', 'nach Warten', 'Rueckweg an']) {
+        const b = stEoZwBau(), twin = b.twin;
+        ghostCfg.wuerzeRecovery = fall === 'Rueckweg an';
+        let T = 1e6;
+        rennZeitJetzt = () => T;
+        b.sende(3.2, 1.6);
+        startGhost(twin);
+        const g = twin.ghost;
+        const liest = () => { twin.tileCode = 0x10; twin.lastCode = 0x10; twin.lastCodeAt = T; twin.tileAt = T; };
+        const gas = () => (twin.testSenke.length ? twin.testSenke[twin.testSenke.length - 1].throttle : 0);
+        twin.tileCount = 1; liest();
+        g.tileIndex = 1; g.lastCount = 1; g.tileStart = T; g.ortSicher = true; g.gnadeBis = 0;
+        let v = 3.2;
+        const takt = () => { T += 45; twin.writeInFlight = false; twin.letzterBefehlAt = 0; ghostTick(twin); };
+        // Faehrt los und liest die Bahn.
+        for (let i = 0; i < 40; i++) { if (i % 8 === 7) twin.tileCount++; liest(); if (i % 8 === 0) { v += 0.35; b.sende(v, 1.6); } takt(); }
+        if (!(gas() > 0.1) || twin.parked) f.push(fall + ': faehrt vorher nicht (' + gas() + ', ' + twin.parked + ')');
+        if (fall === 'nach Warten') { g.gnadeBis = T + 3000; g.onlineWartet = true; }
+        // Abflug: nur noch 0x00.
+        const tOff = T;
+        twin.tileCode = 0;
+        while (!twin.parked && T - tOff < 4000) {
+          if (fall === 'zaehler rast') { twin.tileCount += 2; twin.tileAt = T; }
+          b.sende(v += 0.05, 1.6);
+          takt();
+        }
+        const dauer = T - tOff;
+        if (!twin.parked || dauer > 1500) f.push(fall + ': nach ' + dauer + ' ms nicht angehalten');
+        if (Math.abs(gas()) > 1e-9) f.push(fall + ': Gas im selben Takt ' + gas());
+        // Er bleibt stehen, egal was das Vorbild tut.
+        twin.testSenke.length = 0;
+        const lichter = new Set();
+        for (let i = 0; i < 220; i++) { if (fall === 'zaehler rast' && i < 40) twin.tileCount += 1; if (i % 10 === 0) b.sende(v += 0.4, 1.6); takt(); }
+        const maxGas = twin.testSenke.reduce((a, x) => { lichter.add(x.lightBits & (LIGHT_HEAD | LIGHT_BRAKE)); return Math.max(a, Math.abs(x.throttle)); }, 0);
+        if (maxGas > 0 || !twin.parked) f.push(fall + ': faehrt nach dem Abflug wieder, Gas ' + maxGas);
+        if (!(lichter.has(LIGHT_HEAD) && lichter.has(LIGHT_BRAKE)) || g.eoLichtModus !== 'abflug') f.push(fall + ': kein Abflug-Blinken (' + [...lichter].join(',') + '/' + g.eoLichtModus + ')');
+        if (eoGarageStatus(twin) !== t('Zwilling abgeflogen, bitte zurücksetzen') || !eoDiskrepanzListe().some((x) => x.text === t('Zwilling abgeflogen, bitte zurücksetzen'))) {
+          f.push(fall + ': Meldung fehlt: ' + eoGarageStatus(twin));
+        }
+        // Kurz ein Code (Hand haelt ihn ueber die Bahn) reicht nicht, dauerhaft gueltige Codes schon.
+        for (let i = 0; i < 6; i++) { liest(); takt(); }
+        twin.tileCode = 0; takt();
+        if (!twin.parked) f.push(fall + ': faehrt schon nach 270 ms gueltiger Codes');
+        const tZur = T;
+        while (twin.parked && T - tZur < 3000) { liest(); takt(); }
+        const wieder = T - tZur;
+        if (twin.parked || wieder < 600 || wieder > 1000) f.push(fall + ': Wiederanfahrt nach ' + wieder + ' ms');
+        let maxZ = 0;
+        for (let i = 0; i < 30; i++) { liest(); if (i % 8 === 7) twin.tileCount++; b.sende(v += 0.05, 1.6); takt(); maxZ = Math.max(maxZ, g.eoGas || 0); }
+        if (!(maxZ > 0.2) || maxZ > 0.75) f.push(fall + ': ruhige Wiederanfahrt Ziel ' + maxZ.toFixed(2));
+        mass.push(fall + ' ' + dauer + ' ms, dann bis ' + maxZ.toFixed(2));
+        stopGhost(twin);
+      }
+      mass.push('danach 9,9 s Gas 0, weiter nach 0,7 s gueltiger Codes');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { rennZeitJetzt = echteUhr; ghostCfg.wuerzeRecovery = recVor; stEoZurueck(mEo); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online-Echt v1.9.32: Vorbild kurz neben der Bahn (0,6 s) -> kein Randhalt, Rundenzeit gleich; 3 s -> Randhalt; virtuelles Vorbild mit Fortschritt zaehlt als auf der Bahn', () => {
+    const f = [], mass = [], mEo = stEoMerken();
+    try {
+      trackMode = 'on'; raceState = 'racing'; flagState = 'green'; raceFormationLap = false;
+      if (typeof VF !== 'undefined') VF.aktiv = false;
+      eoOptionSetzen(true); eoZuruecksetzen();
+      for (const art of ['cf', 'p2p']) {
+        const ohne = stEoSyncSim(art, 77), kurz = stEoSyncSim(art, 77, { ab: [30000, 600] }), lang = stEoSyncSim(art, 77, { ab: [30000, 3000] });
+        if (kurz.abTakte) f.push(art + ': 0,6 s abseits loest Randhalt aus (' + kurz.abTakte + ' Takte)');
+        if (!(kurz.abZielMin > 0)) f.push(art + ': Zwilling haelt bei 0,6 s an');
+        if (kurz.runden !== ohne.runden || Math.abs(kurz.rundeDiff - ohne.rundeDiff) > 60 || kurz.abRundeDiff > 400) {
+          f.push(art + ': Rundenzeit ' + JSON.stringify([ohne.rundeDiff, kurz.rundeDiff, kurz.abRundeDiff, ohne.runden, kurz.runden]));
+        }
+        if (!lang.abTakte || lang.abErst < 1400 || lang.abErst > 1750) f.push(art + ': 3 s abseits, Randhalt nach ' + lang.abErst + ' ms');
+        mass.push(art + ': Rd.-Δ ohne ' + ohne.rundeDiff + ' / mit 0,6 s ' + kurz.rundeDiff + ' ms (betroffene Runde ' + kurz.abRundeDiff + ' ms), Randhalt bei 3 s nach ' + lang.abErst + ' ms');
+      }
+      // Virtuelles Vorbild: der Ort laeuft weiter.
+      const g = imGeistNeu('v'), e = { rateMittel: 1 };
+      g.echt = false; g.mehr = true; g.abseits = true;
+      let halt = false;
+      for (let k = 0; k < 60; k++) { g.proben = [{ t: k * 50, v: k * 0.02, q: 0, abseits: true }]; halt = halt || eoAbseitsEntprellen(e, g, 1000 + k * 50, 12); }
+      if (halt) f.push('virtuelles Vorbild mit Fortschritt gilt als abseits');
+      for (let k = 60; k < 80; k++) halt = eoAbseitsEntprellen(e, g, 1000 + k * 50, 12);
+      if (!halt) f.push('stehendes virtuelles Vorbild gilt als auf der Bahn');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { stEoZurueck(mEo); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Online-Echt v1.9.32: Wartelicht (Doppelblitz aus dem Dunkeln), verschieden von Abflug und Randhalt; Zwilling im Ausdruck-Modus aus', () => {
+    const f = [], mEo = stEoMerken();
+    try {
+      const b = stEoZwBau(), twin = b.twin;
+      startGhost(twin);
+      const g = twin.ghost, T = rennZeitJetzt(), basis = (RAIL_MODE.b14bit || 0) | LIGHT_HEAD;
+      b.sende(3.2, 0); b.sende(3.2, 0);
+      g.onlineWartet = true; g.eoWarteSeit = T; g.eoWarte = 'steht';
+      const muster = (von, bis) => { let s = ''; for (let x = von; x < bis; x += 20) { const w = eoLichtSignal(twin, basis, T + x); s += (w & LIGHT_BRAKE ? 'B' : '') + (w & LIGHT_HEAD ? 'H' : '-'); } return s; };
+      const vor = muster(0, 400), warte = muster(EO_WARTE_NACH_MS, EO_WARTE_NACH_MS + EO_WARTE_PERIODE_MS);
+      const blitze = (warte.match(/H+/g) || []).length, an = (warte.match(/H/g) || []).length * 20;
+      if (vor.indexOf('-') >= 0) f.push('blinkt schon beim kurzen Halt');
+      if (blitze !== 2 || warte.indexOf('B') >= 0 || an < 240 || an > 320 || g.eoLichtModus !== 'warte') f.push('Wartelicht: ' + blitze + ' Blitze, an ' + an + ' ms, ' + g.eoLichtModus);
+      if (eoWartetSichtbar(twin, T + 100) || !eoWartetSichtbar(twin, T + 900)) f.push('eoWartetSichtbar');
+      g.eoAmRand = 'steht'; g.eoRandSeit = T;
+      const rand = muster(600, 600 + EO_WARTE_PERIODE_MS);
+      if (g.eoLichtModus !== 'warn' || rand.indexOf('B') < 0 || rand === warte) f.push('Randhalt-Muster nicht verschieden');
+      g.eoAmRand = ''; g.eoWarteSeit = rennZeitJetzt() - 2000;
+      if (eoWarteText(twin) !== t('Wartet, Vorbild steht')) f.push('Wartetext: ' + eoWarteText(twin));
+      twin.parked = 'Bahn verlassen';
+      eoLichtSignal(twin, basis, T + 900);
+      if (g.eoLichtModus !== 'abflug') f.push('Abflug-Muster: ' + g.eoLichtModus);
+      twin.parked = null;
+
+      // Ausdruck-Modus: Ziel 0, Grund, Rolle und Anzeige des Vorbilds bleiben; zurueck auf die Bahn faehrt er wieder.
+      trackMode = 'off'; eoBahnModusGewechselt();
+      if (eoZwillingAktiv() || eoZielTempo(twin, 0.55, 0, 0, rennZeitJetzt()) !== 0 || (twin.ghost && twin.ghost.running)) f.push('Zwilling im Ausdruck-Modus aktiv');
+      bahnRollenPruefen();
+      if (twin.role !== 'online') f.push('Rolle ging verloren: ' + twin.role);
+      if (eoGarageStatus(twin) !== t('Lokaler Zwilling nur auf der Bahn') || !eoDiskrepanzListe().some((x) => x.text === t('Lokaler Zwilling nur auf der Bahn'))) f.push('Grund im Ausdruck-Modus: ' + eoGarageStatus(twin));
+      b.sende(3.6, 1.2);
+      if (!ovDaten().some((z) => z.name === 'Lisa' && z.beste === 8050) || !trackCarMarks().some((x) => x.fern && x.onlineId === 'im:lisa')) f.push('Vorbild im Ausdruck-Modus nicht angezeigt');
+      if (trackCarMarks().some((x) => x.zwilling)) f.push('Schatten im Ausdruck-Modus');
+      trackMode = 'on'; eoBahnModusGewechselt();
+      if (!eoZwillingAktiv() || !(twin.ghost && twin.ghost.running)) f.push('faehrt nach dem Zurueckschalten nicht wieder');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { stEoZurueck(mEo); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2 Blitze je 2 s, ohne Bremslicht; Randhalt und Abflug anders; Ausdruck: Ziel 0, Grund, Rolle bleibt, zurueck auf der Bahn faehrt er' };
+  });
+
+  stAdd('Online-Echt v1.9.32: Zwilling als Schatten des Vorbilds auf der Karte; Zeiten nur vom Vorbild; Zwillingsrunden in keiner Wertung', () => {
+    const f = [], mEo = stEoMerken();
+    try {
+      const b = stEoZwBau(), twin = b.twin;
+      startGhost(twin);
+      const g = twin.ghost, T = rennZeitJetzt();
+      twin.tileCount = 5; twin.tileCode = 0x10; twin.lastCodeAt = T; twin.tileAt = T;
+      g.tileIndex = 5; g.lastCount = 5; g.tileStart = T; g.ortSicher = true;
+      b.sende(1.2, 0); b.sende(1.2, 0);
+      const marken = trackCarMarks(), zw = marken.find((x) => x.zwilling), vb = marken.find((x) => x.fern && !x.npcFern);
+      if (!zw || !vb || zw.farbe !== vb.farbe || zw.onlineId !== vb.onlineId) f.push('Marken: ' + JSON.stringify([zw, vb]));
+      const pruefe = (svg, wo) => {
+        const s = svg.querySelector('.auto-schatten'), l = [...svg.querySelectorAll('line.auto-schatten-linie')].filter((x) => x.getAttribute('visibility') !== 'hidden');
+        if (!s || !(Number(s.getAttribute('opacity')) < 0.6) || s.innerHTML.indexOf(vb.farbe) < 0) f.push(wo + ': kein Schatten in der Farbe des Vorbilds');
+        return l.length;
+      };
+      const r = renderTrackPreview(b.tr.tiles, null, { detailed: true, cars: [] }), tmp = document.createElement('div');
+      tmp.innerHTML = r.html;
+      const svg = tmp.firstElementChild;
+      karteAutosSetzen(svg, r.geo, marken);
+      if (pruefe(svg, 'Karte') !== 1) f.push('Linie Zwilling-Vorbild fehlt');
+      const solide = svg.querySelector('g.karte-autos > g[data-form*="|eo"]');
+      if (!solide || solide.querySelector('.auto-schatten') || solide.querySelector('[opacity="0.18"]')) f.push('Vorbild nicht voll gezeichnet');
+      karteAutosSetzen(svg, r.geo, marken.map((x) => (x.zwilling ? Object.assign({}, x, { index: vb.index, phase: vb.phase }) : x)));
+      if (pruefe(svg, 'uebereinander') !== 0) f.push('Linie trotz Deckung');
+      const kz = [...svg.querySelectorAll('g.karte-autos text')].map((x) => x.textContent).filter(Boolean);
+      if (kz.filter((x) => x === 'Lis').length !== 1 || kz.some((x) => x[0] === 'Z')) f.push('Kuerzel: ' + kz.join(','));
+      const ed = document.createElement('div');
+      ed.innerHTML = renderTrackPreview(b.tr.tiles, null, { detailed: true, cars: marken }).html;
+      if (pruefe(ed, 'Editor') !== 1) f.push('Editor ohne Linie');
+      // Info-Screen: kein eigener Punkt, aber das Feld zw am ersten.
+      const pos = mpPositionen();
+      if (!pos.length || !pos[0].zw || pos[0].zw[0].p !== 'im:lisa' || pos.some((p, k) => k && p.zw) || pos.length !== marken.filter((x) => !x.zwilling).length) f.push('Info-Screen: ' + JSON.stringify(pos));
+
+      // Zeiten: Vorbild 2 Runden 8,10/8,05; der Zwilling (5,5 s je Runde) steht in keiner Spalte und in keiner Wertung.
+      const ov = ovDaten(), zL = ov.filter((z) => z.name === 'Lisa');
+      if (zL.length !== 1 || zL[0].runden !== 2 || zL[0].letzte !== 8100 || zL[0].beste !== 8050) f.push('Zeile Lisa: ' + JSON.stringify(zL));
+      if (ov.length !== 2 || ov.some((z) => z.name === 'Zwilling-Auto' || z.beste < 6000)) f.push('Zwilling in der Rangliste: ' + ov.map((z) => z.name + z.beste).join());
+      g.eoLetzteTwinMs = 5533;
+      ovScreenRender();
+      const zeile = [...$('ov-tab').querySelectorAll('.ov-zeile')].find((z) => z.textContent.indexOf('Lisa') >= 0);
+      const spalten = zeile ? [...zeile.querySelectorAll('.ov-zeit')].map((x) => x.textContent).join('|') : '';
+      if (spalten.indexOf('5.5') >= 0 || spalten.indexOf('8.1') < 0) f.push('Zeitspalten: ' + spalten);
+      const klein = zeile && zeile.querySelector('.ov-npc-vr');
+      if (!klein || klein.textContent.indexOf(t('seine Runde')) < 0) f.push('Zwillingsrunde nicht als Nebenangabe: ' + (klein && klein.textContent));
+      renderRaceResults();
+      if ($('race-results-body').textContent.indexOf('Zwilling-Auto') >= 0 || $('race-results-body').querySelectorAll('tr').length !== 2) f.push('Zwilling im Ergebnis');
+      // Persoenliche Bestzeit, Community und Studie lesen player-Autos bzw. raceAllCars: der Zwilling kommt dort nicht vor.
+      const alle = raceAllCars();
+      if (alle.some((c) => c.laps.some((l) => l.ms < 6000)) || alle.some((c) => c.id === String(twin.device.id))) f.push('Zwillingsrunden in raceAllCars');
+      const vorher = JSON.stringify(learnState(twin));
+      learnSettle(twin, 5000, 0);
+      if (JSON.stringify(learnState(twin)) !== vorher) f.push('Zwilling lernt aus seinen Runden');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { stEoZurueck(mEo); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Schatten 0,42 in der Farbe des Vorbilds, Linie nur bei Abstand, Editor und Info-Screen; Zeiten 8,10/8,05 vom Vorbild, Zwilling nur klein' };
+  });
+
+  stAdd('Online-Echt v1.9.32: NPCs der anderen (Internet, WLAN) auf der Karte als "nur online", eigene "fährt bei dir", keine Wirkung auf das eigene Rennen, alte Fassungen unberuehrt', () => {
+    const f = [], mEo = stEoMerken();
+    try {
+      // 1. Packen und Lesen, auch nach der Rundung des Apps Scripts (3 Nachkommastellen) und der Zahlenpruefung des EU-Servers.
+      const ts = Date.now();
+      const npcs = [{ nr: 0, virt: false, v: 3.5, runde: 2, farbe: '#3b7fe2', modell: 1, name: 'Blitz Ü', runden: 2, summe: 17000, letzte: 8400, beste: 8300, steht: false },
+        { nr: 1, virt: false, v: 7.25, runde: 1, farbe: '#e8c72a', modell: 0, name: '', runden: 1, summe: 9000, letzte: 9000, beste: 9000, steht: true }];
+      const netz = (p) => JSON.parse(JSON.stringify(p)).map((x) => Math.round(Number(x) * 1000) / 1000);
+      const ortP = netz(eoNpcPaket(0, ts, eoNpcOrtPacken(npcs[0]), eoNpcOrtPacken(npcs[1]), 0)), infoP = netz(eoNpcInfoPaket(npcs[0], ts + 10)), zeitP = netz(eoNpcZeitPaket(npcs[0], ts + 20));
+      const oL = eoNpcLesen(ortP), iL = eoNpcLesen(infoP), zL = eoNpcLesen(zeitP);
+      if (oL.ts !== ts || oL.orte.length !== 2 || Math.abs(oL.orte[0].v - 3.5) > 0.01 || oL.orte[0].runde !== 2 || !oL.orte[1].steht || oL.orte[1].nr !== 1) f.push('Orte: ' + JSON.stringify(oL));
+      if (iL.name !== 'Blitz Ue' || iL.farbe !== '#3b7fe2' || iL.modell !== 1 || iL.virt) f.push('Wagen: ' + JSON.stringify(iL));
+      if (zL.runden !== 2 || zL.letzte !== 8400 || zL.beste !== 8300 || zL.summe !== 17000) f.push('Zeiten: ' + JSON.stringify(zL));
+      const vO = eoNpcOrtLesen(eoNpcOrtPacken({ nr: 5, virt: true, v: 0.4321, q: -2.3, runde: 4 }));
+      if (!vO.virt || vO.nr !== 5 || Math.abs(vO.v - 0.4321) > 1e-4 || Math.abs(vO.q + 2.3) > 0.06) f.push('virtuell: ' + JSON.stringify(vO));
+
+      // 2. Alte Fassung: imGeistProbe verwirft ein NPC-Paket (Zeit negativ), Ort und Takt des Vorbilds bleiben.
+      const alt = imGeistNeu('alt');
+      imGeistFuettern(alt, [{ t: ts, v: 2.5, q: 0 }], 11, ts);
+      if (imGeistFuettern(alt, [imSampleDecode(ortP)], 11, ts) || alt.proben.length !== 1) f.push('alte Fassung nimmt NPC-Paket an');
+
+      // 3. Internet: die NPCs des Hosts Lisa kommen an und stehen auf der Karte; der eigene NPC ist lokal.
+      const b = stEoZwBau();
+      const eigen = simAutoBauen(1);
+      eigen.role = 'ghost'; eigen.sim = false; eigen.alias = 'MeinNpc'; eigen.colorId = 'blau'; eigen.testSenke = []; eigen.race = { laps: [{ ms: 9900 }] };
+      garage.push(eigen); startGhost(eigen);
+      Object.assign(eigen.ghost, { tileIndex: 2, lastCount: 2, tileStart: rennZeitJetzt(), ortSicher: true }); eigen.tileCount = 2;
+      eigen.race = { laps: [{ ms: 9900 }] };
+      b.sende(1.2, 1);
+      // Eigene Pakete: genau die NPCs, kein Zwilling darin.
+      const mein = eoNpcEigene();
+      if (mein.length !== 1 || mein[0].name !== 'MeinNpc' || Math.floor(mein[0].v) !== 2 || mein[0].beste !== 9900) f.push('eigene NPCs: ' + JSON.stringify(mein));
+      const vorher = { g: garage.length, r: JSON.stringify(raceAllCars().map((c) => c.name)), o: JSON.stringify(ovDaten().map((z) => z.pos + z.name)) };
+      if (trackCarMarks().some((x) => x.npcFern)) f.push('NPC ohne Paket');
+      if (!imCfGeistFuettern('lisa', ortP)) f.push('Paket nicht angenommen');
+      imCfGeistFuettern('lisa', infoP); imCfGeistFuettern('lisa', zeitP);
+      eoNpcListe(true);
+      const m1 = trackCarMarks(), fern = m1.filter((x) => x.npcFern);
+      if (fern.length !== 2 || fern[0].besitzer !== 'Lisa' || fern[0].farbe !== '#3b7fe2' || fern[0].index !== 3 || fern[0].titel !== 'Blitz Ue, NPC (Lisa), ' + t('nur online')) f.push('Marken: ' + JSON.stringify(fern));
+      if (!m1.some((x) => x.rolle === 'ghost' && !x.fern)) f.push('eigener NPC fehlt auf der Karte');
+      const r = renderTrackPreview(b.tr.tiles, null, { detailed: true, cars: [] }), tmp = document.createElement('div');
+      tmp.innerHTML = r.html;
+      karteAutosSetzen(tmp.firstElementChild, r.geo, m1);
+      if (tmp.querySelectorAll('g.karte-autos > g[data-form*="|npc"]').length !== 2 || !tmp.querySelector('g[data-form*="|npc"] title')) f.push('hohle NPC-Marken fehlen');
+
+      // 4. Kennzeichen in der Uebersicht, keine Wirkung auf das eigene Rennen.
+      ovScreenRender();
+      const zeilen = [...$('ov-tab').querySelectorAll('.ov-zeile')], zVon = (nm) => zeilen.find((z) => z.textContent.indexOf(nm) >= 0);
+      const zM = zVon('MeinNpc'), zB = zVon('Blitz Ue');
+      if (!zM || !zM.querySelector('.eo-wo-hier') || !zB || zB.querySelector('.eo-wo-hier') || !zB.querySelector('.eo-wo') || zB.textContent.indexOf('NPC (Lisa)') < 0 || zB.textContent.indexOf('8.3') < 0) {
+        f.push('Kennzeichen: ' + zeilen.map((z) => z.textContent).join(' / ').slice(0, 300));
+      }
+      if (garage.length !== vorher.g || JSON.stringify(raceAllCars().map((c) => c.name)) !== vorher.r || JSON.stringify(ovDaten().map((z) => z.pos + z.name)) !== vorher.o) f.push('fremde NPCs im eigenen Rennen');
+      renderRaceResults();
+      if ($('race-results-body').textContent.indexOf('Blitz') >= 0) f.push('fremder NPC im Ergebnis');
+      if (mpPositionen().filter((p) => !p.o && p.g).length !== 1) f.push('fremde NPCs als eigene weitergemeldet');
+      // Andere Strecke: nicht angenommen. Apps-Script-Weg: Paket in s.p.
+      im.raum.spieler[1].info.c = 'SG2R2G2R2';
+      if (imCfGeistFuettern('lisa', ortP)) f.push('NPC von anderer Strecke angenommen');
+      im.raum.spieler[1].info.c = b.code;
+      eoNpcZuruecksetzen();
+      im.geister.lisa.p2pAt = 0;
+      im.raum.spieler[1].s.p = [imSampleEncode({ t: Date.now() + 50, v: 1.5, q: 0, rate: 0.1 }), netz(eoNpcPaket(0, Date.now(), eoNpcOrtPacken(npcs[0]), 0, 0))];
+      imGeisterAktualisieren(im.raum); eoNpcListe(true);
+      if (trackCarMarks().filter((x) => x.npcFern).length !== 1 || im.geister.lisa.proben.some((p) => p.t < 0)) f.push('Apps-Script-Weg');
+      // Virtuelles Fahren: dieselben NPCs als Mitspieler-Autos mit Schild, nie in VF.npcs.
+      const gr = eoNpcGrafikListe(), k0 = gr && Object.keys(gr)[0];
+      if (!k0 || gr[k0].name !== 'NPC (Lisa)' || !gr[k0].echt || vfSzeneMalen.toString().indexOf('eoNpcMalen(') < 0) f.push('virtuelle Darstellung');
+      const reihe = [];
+      eoNpc.schritt = 0; eoNpc.infoNr = 0;
+      for (let k = 0; k < 12; k++) reihe.push(eoNpcLesen(eoNpcNaechstes(npcs, ts)).art);
+      if (reihe.join('') !== '100010002000') f.push('Sendefolge ' + reihe.join(''));
+
+      // 5. WLAN: Punkte mit g: 1 sind NPCs des Fahrers, o: 1 ist nur weitergereicht; ohne neue Felder (alte Fassung) geht es auch.
+      im.an = false; eoNpcZuruecksetzen();
+      Object.assign(mp, { an: true, id: 'ich', name: 'Ich', offset: 0, zuschauer: 0 });
+      mpLetzterStand = { strecke: b.code, zeitMs: Date.now(), fahrer: [{ id: 'w1', name: 'Olli', laps: 1, alter: 0.1, posAlter: 0.1,
+        pos: [{ i: 5, f: 0.4, c: '#3ddc84', k: 'Oll', g: 0 }, { i: 4, f: 0.5, c: '#ff8800', k: 'Bet', g: 1 }, { i: 6, f: 0.1, c: '#ffffff', k: 'Lis', g: 1, o: 1 }] }] };
+      eoNpcListe(true);
+      const w = trackCarMarks().filter((x) => x.npcFern);
+      if (w.length !== 1 || w[0].besitzer !== 'Olli' || w[0].index !== 4 || w[0].quelle !== 'mp') f.push('WLAN: ' + JSON.stringify(w));
+      mpLetzterStand = { strecke: b.code, fahrer: [{ id: 'w2', name: 'Alt', laps: 0, alter: 0.1 }] };
+      eoNpcZuruecksetzen(); eoNpcListe(true);
+      if (trackCarMarks().some((x) => x.npcFern)) f.push('NPC ohne Feld');
+    } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
+    finally { stEoZurueck(mEo); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2 NPCs von Lisa hohl auf der Karte mit Besitzer und "nur online", eigener "fährt bei dir"; Rangliste, Ergebnis, Garage unveraendert; WLAN und Apps Script ok; alte Fassung verwirft das Paket' };
   });
 
   // ---- v1.8.257: Bei laufendem Rennen "Rennen beitreten" statt "Rennen fuer alle starten" (Internet + WLAN) ----
