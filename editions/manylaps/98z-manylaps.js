@@ -10,7 +10,7 @@
   //
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.6.1';
+  const ML_VERSION = '0.6.2';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
