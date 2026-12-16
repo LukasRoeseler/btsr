@@ -31518,6 +31518,17 @@
     $('st-run').disabled = true;
     // v1.6.50: waehrend des Selbsttests kein Wischen - viele Tests messen Lagen direkt nach dem Seitenwechsel.
     window.kWischAus = true;
+    // v1.9.31: ein echter Controller am PC (auch Headless-Chromium liest ihn mit) blaetterte waehrend des Laufs durch die Menues
+    // und lud mitten in fremden Tests seine Belegung: fuenf Menue-, Controller- und Challenge-Tests rot, ohne Controller alle
+    // gruen. Waehrend des Laufs sieht die App darum nur die Pads, die ein Test selbst vorgibt, und nichts wird in die
+    // gemerkte Belegung des echten Controllers geschrieben.
+    const padsEigen = Object.getOwnPropertyDescriptor(navigator, 'getGamepads');
+    navigator.getGamepads = () => [null, null, null, null];
+    const padSpeicherZurueck = padBelegungSpeicherMerken();
+    // Was vor dem Start schon ueber den Menues lag (Einfuehrung, Dialog: ein Tastendruck am Controller reicht), verdeckte sonst
+    // jede Menueseite fuer alle folgenden Tests.
+    if (konsoleTourOffen()) konsoleTourZu(false);
+    if (konsoleFrageOffen()) konsoleFrageZu();
     $('st-status').textContent = 'laeuft …';
     // ?st=Teilstring laesst nur passende Tests laufen (v0.9.43, zum gezielten Nachpruefen).
     let nur = null;
@@ -31587,6 +31598,8 @@
       if (sprachGespeichert === null) localStorage.removeItem('omegasim-lang');
       else localStorage.setItem('omegasim-lang', sprachGespeichert);
     } catch (e) { /* privat */ }
+    padSpeicherZurueck();
+    if (padsEigen) Object.defineProperty(navigator, 'getGamepads', padsEigen); else delete navigator.getGamepads;
     $('st-run').disabled = false;
     window.kWischAus = false;
     $('st-status').textContent = gut + ' ok, ' + schlecht + ' Fehler'
@@ -45782,6 +45795,34 @@
       if (mk2.sprungE) f.push('normale Messung als Sprung behandelt');
     } finally { vfMkGyro.proben = merkP; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v1.9.31: rot im Gesamtlauf, solange am PC ein Controller angeschlossen war (Begruendung in runSelfTest).
+  stAdd('Selbsttest v1.9.31: echter Controller bleibt im Lauf aussen vor, Proben lassen die gespeicherte Belegung stehen', () => {
+    const f = [], PAD = 'probe-echter-controller';
+    const keys = [GAMEPAD_BINDINGS_KEY, GAMEPAD_BINDINGS_KEY2, PAD_BELEGUNG_PRAEFIX + PAD];
+    const merk = keys.map((k) => localStorage.getItem(k)), merkFuer = { ...padBelegungFuer }, live = JSON.stringify(bindings);
+    try {
+      if (Array.from(navigator.getGamepads()).some((p) => p)) f.push('ein echter Controller ist im Lauf sichtbar');
+      padBelegungFuer[1] = PAD;
+      saveBindings();
+      const vor = keys.map((k) => localStorage.getItem(k));
+      const pruefe = (name) => {
+        if (JSON.stringify(keys.map((k) => localStorage.getItem(k))) !== JSON.stringify(vor)) f.push(name + ' aendert die gespeicherte Belegung');
+        if (JSON.stringify(bindings) !== live) f.push(name + ' aendert die laufende Belegung');
+        if (padBelegungFuer[1] !== PAD) f.push(name + ' vergisst den Controller');
+      };
+      const p = OMEGA_TEST.bindSpielerProbe();
+      if (p.p1Index !== 6) f.push('Probe zweier Spieler erfasst nichts: ' + p.p1Index);
+      pruefe('bindSpielerProbe');
+      const q = OMEGA_TEST.padBelegungProbe('throttle', [{ achsen: [0, 0, -1] }, { achsen: [0, 0, 1] }]);
+      if (!q.belegt || q.belegt.index !== 2) f.push('Probe Fernbedienung erfasst nichts');
+      pruefe('padBelegungProbe');
+    } finally {
+      keys.forEach((k, i) => { if (merk[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, merk[i]); });
+      Object.assign(padBelegungFuer, merkFuer);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'keine fremden Pads im Lauf, Speicher und Controller-Kopie nach beiden Proben unveraendert' };
   });
 
   // ============================== v1.9.31: Raum auf Ausdruck, Mehrspieler direkt online, Querformat ==============================

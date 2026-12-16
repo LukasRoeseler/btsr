@@ -263,6 +263,18 @@
     if (!id) return;
     try { localStorage.setItem(PAD_BELEGUNG_PRAEFIX + id, JSON.stringify(b)); } catch (e) { /* voll */ }
   }
+  // v1.9.31: fuer Proben und den Selbsttest. tryCaptureBinding() speichert sofort, auch in die Kopie des Controllers. Wer nur
+  // probiert, merkt sich hier den Speicher und loest die Zuordnung zum Controller; der Rueckgabewert stellt beides zurueck.
+  // Ohne das blieb nach der Probe "Bremse auf Dreieck, Licht auf L2" gespeichert und kam beim naechsten Pad-Wechsel zurueck.
+  function padBelegungSpeicherMerken() {
+    const keys = [GAMEPAD_BINDINGS_KEY, GAMEPAD_BINDINGS_KEY2];
+    const roh = keys.map((k) => localStorage.getItem(k)), fuer = { ...padBelegungFuer };
+    Object.keys(padBelegungFuer).forEach((nr) => { padBelegungFuer[nr] = null; });
+    return () => {
+      keys.forEach((k, i) => { if (roh[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[i]); });
+      Object.assign(padBelegungFuer, fuer);
+    };
+  }
   function saveBindings() {
     localStorage.setItem(GAMEPAD_BINDINGS_KEY, JSON.stringify(bindings));
     padBelegungSpeichern(1, bindings);
