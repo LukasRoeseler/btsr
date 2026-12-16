@@ -5394,6 +5394,11 @@
   /* v1.8.166: Zeichen fuer ferne Online-Gegner in Rangliste und Ergebnis (97e-echt-online.js). */
   .eo-badge { display: inline-flex; align-items: center; vertical-align: -2px; margin-left: 4px; color: #38bdf8; }
   .eo-badge-mp { color: #34d399; }
+  /* v1.9.32: "faehrt bei dir" / "nur online" in der Rennuebersicht, NPCs der anderen ohne Platz (97f-online-npcs.js). */
+  .eo-wo { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px dashed #38bdf8; border-radius: 8px; font-size: 10px;
+    line-height: 1.4; font-weight: 400; color: #38bdf8; vertical-align: 1px; white-space: nowrap; }
+  .eo-wo-hier { border: 1px solid var(--muted); color: var(--muted); }
+  .ov-npc-fern { opacity: .8; }
   .gar-id { font-size: 11px; color: var(--muted); font-family: monospace; }
   /* Ein Segmentschalter statt drei einzelner Knoepfe: die drei Rollen schliessen sich
      gegenseitig aus, und drei getrennte Knoepfe sagen das nicht. Zusammengeschoben, mit

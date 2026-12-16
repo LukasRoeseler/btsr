@@ -1601,7 +1601,7 @@
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
-             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p };
+             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p: eoNpcInProben(p) };
   }
   async function imTakt() {
     im.timer = null;
@@ -2246,7 +2246,9 @@
       // wuerde den P2P-Puffer sonst vergiften). Bei P2P-Ausfall sauber auf Server-Uhr umschalten (anz bleibt glatt).
       if (!p2pFrisch && hatServerProben) {
         if (g.p2pClock) { g.p2pClock = false; g.proben.length = 0; g.lags.length = 0; }
-        imGeistFuettern(g, s.p.map(imSampleDecode), periode, jetzt);
+        // v1.9.32: NPC-Pakete des Mitspielers (negative Zeit) liegen in derselben Liste (97f-online-npcs.js).
+        s.p.filter(eoNpcIstPaket).forEach((q) => eoNpcEmpfang(p, q, jetzt, false));
+        imGeistFuettern(g, s.p.filter((q) => !eoNpcIstPaket(q)).map(imSampleDecode), periode, jetzt);
       }
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
@@ -3366,6 +3368,7 @@
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
+    if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imP2pJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
     if (!dec) return false;
     const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));
@@ -4867,6 +4870,7 @@
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
+    if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imCfJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
     if (!dec) return false;
     const g = im.geister[senderPid] || (im.geister[senderPid] = imGeistNeu(senderPid));

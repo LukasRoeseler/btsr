@@ -1789,6 +1789,9 @@
     let n = 0;
     garage.forEach((c) => {
       if (BAHN_ROLLEN.indexOf(c.role) >= 0) {
+        // v1.9.32: der Lokale Zwilling behaelt seine Rolle, er steht im Ausdruck-Modus nur still (eoZwillingAktiv, 97e) und
+        // faehrt nach dem Zurueckschalten ohne neue Zuweisung weiter.
+        if (c.role === 'online') return;
         const name = (GAR_ROLLEN.find((r) => r.id === c.role) || {}).name || c.role;
         setCarRole(c, 'none');
         log(garageLabel(c) + ': ' + name + ' gibt es nur auf der Bahn, Rolle jetzt Aus.', 'info');
@@ -5164,9 +5167,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!car.race) car.race = { laps: [], lapStart: null, pending: null, seen: 0,
                                   lastActed: 0, lastCount: null };
       car.race.offLap = (car.race.offLap || 0) + 1;
-      if (typeof knockoutGeistRaus === 'function') knockoutGeistRaus(car);
-      // v1.5 (WIP): Vorfallkarte (98g-telemetrie-seite.js).
-      if (typeof vorfallMerkenAuto === 'function') vorfallMerkenAuto('off', car);
+      // v1.9.32: der Lokale Zwilling ist kein Gegner: kein Knockout-Aus und kein NPC-Vorfall.
+      if (car.role !== 'online') {
+        if (typeof knockoutGeistRaus === 'function') knockoutGeistRaus(car);
+        // v1.5 (WIP): Vorfallkarte (98g-telemetrie-seite.js).
+        if (typeof vorfallMerkenAuto === 'function') vorfallMerkenAuto('off', car);
+      }
     }
     log(garageLabel(car) + ': steht (' + reason + '). Auto anheben, zur\u00fcckstellen und '
         + 'kurz sch\u00fctteln, dann f\u00e4hrt es weiter.', 'err');
@@ -6855,6 +6861,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // der gehoert zu einem Tempo, das dieses Auto gerade nicht hat. Mit ihm wuerde die
       // Anfahrrampe umgangen.
       car.ghost.iTerm = 0;
+      if (car.role === 'online' && typeof eoEntparkt === 'function') eoEntparkt(car, rennZeitJetzt());   // v1.9.32
     }
     log(garageLabel(car) + ': ' + why + ', f\u00e4hrt weiter.', 'info');
     showHudToast(garageLabel(car).toUpperCase() + ' F\u00c4HRT');
@@ -10311,6 +10318,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Nach jeder Runde bewerten. ms = Rundenzeit, offs = Abgaenge in DIESER Runde.
   function learnSettle(car, ms, offs) {
     if (!ghostCfg.learnPace || !car.ghost) return;
+    if (car.role === 'online') return;   // v1.9.32: der Lokale Zwilling faehrt dem Vorbild nach, daraus lernt kein NPC
     const L = learnState(car);
     if (L.tryPace === null) { L.bestMs = L.bestMs === null ? ms : Math.min(L.bestMs, ms); return; }
     if (offs > 0) {
@@ -11471,7 +11479,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   && (car.tileCode === 0xff || car.tileCode === car.lastCode)
                   && (!car.tileAt || (now - car.tileAt) > GHOST_STUMM_MS) && (g.lastTarget || 0) > 0.2
                   && !g.offSince;
-    const parken = !gnade && !raceFormationLap && !(car.role === 'online' && g.onlineWartet)
+    const parken = !gnade && !raceFormationLap && car.role !== 'online'
                    && (offBestaetigt || stumm || (ghostCfg.needCode && noCode && !zaehlerLaeuft));
     // ---- RECOVERY: erst versuchen zurueckzufahren, dann erst parken ------------------
     //
@@ -11491,7 +11499,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Eine eigene Rueckweg-Geometrie zu erfinden waere hier das groessere Risiko gewesen:
     // eine falsch herum geratene Lenkrichtung wuerde das Auto WEITER von der Strecke weg
     // lenken statt zurueck, und genau davor warnt die Bestellung ausdruecklich.
-    if (parken && !car.parked) {
+    if (car.role === 'online') {
+      // v1.9.32: eigener Melder ohne Gnade und ohne Rueckweg (97e-echt-online.js, Begruendung bei eoAbflugTakt).
+      if (typeof eoAbflugTakt === 'function') eoAbflugTakt(car, now, kurvenGrad, zaehlerRast);
+    } else if (parken && !car.parked) {
       if (ghostCfg.wuerzeRecovery) {
         if (!g.recoverUntil) {
           // Mit Lenkung nur, wenn die Richtung bekannt ist - sonst waere Zuruecksetzen und Lenken geraten.
