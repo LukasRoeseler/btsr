@@ -47034,3 +47034,109 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Strecken mit 7x 512x512 Gebaeudetexturen & Zolder-Landmarks ok' };
   });
+
+  stAdd('NPC v1.9.56: Neon 4 Ideallinie (Aussenlage, Fahrgefuehl, Standard unveraendert)', () => {
+    const f = [];
+    const merkLM = getLineModel();
+    const merkNQ = ghostCfg.npcQuer;
+    const merkTiles = currentTrackTiles;
+    try {
+      // 1. Standardeinstellungen unveraendert.
+      if (merkLM !== 'innen3') f.push('Vorgabe lineModel geaendert: ' + merkLM);
+      if (Math.abs(merkNQ - 0.9) > 1e-9) f.push('Vorgabe npcQuer geaendert: ' + merkNQ);
+      if (LINE_MODELLE.indexOf('neon4') < 0) f.push('neon4 fehlt in LINE_MODELLE');
+      if (LINIENMODELL_NAME.neon4 !== 'Neon 4') f.push('LINIENMODELL_NAME.neon4=' + LINIENMODELL_NAME.neon4);
+      const btn = document.querySelector('[data-linemodel="neon4"]');
+      const btnDef = document.querySelector('[data-linemodel="innen3"]');
+      if (!btn) f.push('Knopf data-linemodel="neon4" fehlt');
+      else if (btn.classList.contains('sel')) f.push('Neon 4 darf ab Werk nicht selektiert sein');
+      if (btnDef && !btnDef.classList.contains('sel')) f.push('Standard innen3 nicht mehr selektiert');
+
+      // 2. Asymmetrischer Korridor (maximale Aussenlage) auf Kurvenstrecke & Haarnadelstrecke.
+      const p1 = codeToTrack('SR3GLR2GR2G2');
+      const pts1 = trackCenterline(p1.tiles), nrm1 = trackNormals(pts1, true);
+      const t0 = performance.now();
+      const L100 = buildLine(pts1, nrm1, { tiles: p1.tiles, closed: true, model: 'neon4', maxAussen: 1.0 });
+      const ms = performance.now() - t0;
+      const L080 = buildLine(pts1, nrm1, { tiles: p1.tiles, closed: true, model: 'neon4', maxAussen: 0.8 });
+      const korr80 = neon4Korridor(pts1, p1.tiles, true, L080.limit, 0.8, 0.95);
+      let viol80 = 0, maxDiffAussen = 0, maxStep = 0;
+      for (let i = 0; i < pts1.length; i++) {
+        const a = L080.alpha[i];
+        if (!Number.isFinite(a)) { f.push('NaN in alpha[' + i + ']'); break; }
+        if (a < korr80.lo[i] - 1e-4 || a > korr80.hi[i] + 1e-4) viol80++;
+        const d = Math.abs(L100.alpha[i] - a);
+        if (d > maxDiffAussen) maxDiffAussen = d;
+        if (i > 0) {
+          const st = Math.abs(a - L080.alpha[i - 1]);
+          if (st > maxStep) maxStep = st;
+        }
+      }
+      if (viol80 > 0) f.push('Aussenkorridor 80% verletzt: ' + viol80 + ' Punkte');
+      if (maxDiffAussen < 0.3) f.push('maxAussen 100% vs 80% wirkt kaum: diff=' + maxDiffAussen.toFixed(3));
+      if (Math.abs(L080.alpha[0] - L080.alpha[1]) > 1e-3) f.push('Start/Ziel-Sprung: ' + Math.abs(L080.alpha[0] - L080.alpha[1]).toFixed(3));
+      if (maxStep > 2.6) f.push('zu großer Schritt in Neon 4: ' + maxStep.toFixed(2));
+
+      // Haarnadel-Aussengrenze (65 % von maxAussen).
+      const pH = codeToTrack('SHG4HG3');
+      const ptsH = trackCenterline(pH.tiles), nrmH = trackNormals(ptsH, true);
+      const LH = buildLine(ptsH, nrmH, { tiles: pH.tiles, closed: true, model: 'neon4', maxAussen: 0.85 });
+      const korrH = neon4Korridor(ptsH, pH.tiles, true, LH.limit, 0.85, 0.95);
+      let violH = 0;
+      for (let i = 0; i < ptsH.length; i++) {
+        if (LH.alpha[i] < korrH.lo[i] - 1e-4 || LH.alpha[i] > korrH.hi[i] + 1e-4) violH++;
+      }
+      if (violH > 0) f.push('Haarnadel-Korridor verletzt: ' + violH);
+
+      // 3. Fahrgefuehl-Einfluss (RC vs Pacejka vs LibreCorsa).
+      const cfgRc = { pacejka: false, gran: false, corneringLoad: 0.3, brakeDecelBase: 2.5, brakeDecelAero: 0, accelerationFactor: 1.5, steerResponse: 4.0, steerDaempfungMs: 40, topSpeedKmh: 5.5, gripScale: 1.18, throttleSteerRelief: 0.95 };
+      const cfgPac = { pacejka: true, gran: false, corneringLoad: 1.9, brakeDecelBase: 0.72, brakeDecelAero: 0, accelerationFactor: 1.0, steerResponse: 2.6, steerDaempfungMs: 90, topSpeedKmh: 4.0, pacejkaGrenze: 0.7, pacejkaUebersteuern: true, throttleSteerRelief: 0.45, gripScale: 1.0 };
+      const cfgLc = { pacejka: true, gran: true, granArt: 'acc', granAeroK: 0.95, granGripPlus: 1.25, granLastGier: 0.35, granYawTau: 0.30, granLenkTempo: 0.4, corneringLoad: 1.7, brakeDecelBase: 0.9, brakeDecelAero: 0.2, accelerationFactor: 1.05, steerResponse: 2.4, steerDaempfungMs: 95, topSpeedKmh: 4.8, gripScale: 1.0, throttleSteerRelief: 0.7 };
+      const LRc = buildLine(pts1, nrm1, { tiles: p1.tiles, closed: true, model: 'neon4', maxAussen: 0.9, physCfg: cfgRc });
+      const LPac = buildLine(pts1, nrm1, { tiles: p1.tiles, closed: true, model: 'neon4', maxAussen: 0.9, physCfg: cfgPac });
+      const LLc = buildLine(pts1, nrm1, { tiles: p1.tiles, closed: true, model: 'neon4', maxAussen: 0.9, physCfg: cfgLc });
+      if (!LRc.neon4 || LRc.neon4.modus !== 'rc') f.push('RC modus=' + (LRc.neon4 && LRc.neon4.modus));
+      if (!LPac.neon4 || LPac.neon4.modus !== 'pacejka') f.push('Pacejka modus=' + (LPac.neon4 && LPac.neon4.modus));
+      if (!LLc.neon4 || LLc.neon4.modus !== 'librecorsa') f.push('LibreCorsa modus=' + (LLc.neon4 && LLc.neon4.modus));
+      if (!(LLc.neon4 && LLc.neon4.aeroK > 0.5)) f.push('LibreCorsa aeroK fehlt');
+      if (!(LPac.neon4 && LRc.neon4 && LPac.neon4.kreisAcc > LRc.neon4.kreisAcc + 0.3)) f.push('Reibkreis Pacejka vs RC zu aehnlich');
+      let diffRcPac = 0, diffPacLc = 0;
+      for (let i = 0; i < pts1.length; i++) {
+        diffRcPac = Math.max(diffRcPac, Math.abs(LRc.alpha[i] - LPac.alpha[i]));
+        diffPacLc = Math.max(diffPacLc, Math.abs(LPac.alpha[i] - LLc.alpha[i]));
+      }
+      if (diffRcPac < 0.25) f.push('Fahrgefuehl RC vs Pacejka aendert Linie kaum: ' + diffRcPac.toFixed(3));
+      if (diffPacLc < 0.10) f.push('Fahrgefuehl Pacejka vs LibreCorsa aendert Linie kaum: ' + diffPacLc.toFixed(3));
+
+      // 4. Keine Doppel-Skalierung in npcQuerBegrenzen fuer Neon 4.
+      currentTrackTiles = p1.tiles;
+      ghostCfg.npcQuer = 0.8;
+      setLineModel('neon4');
+      const kR = p1.tiles.findIndex((t) => t.type === TILE_TYPE.CURVE_RIGHT);
+      const mockCar = { ghost: { tileIndex: kR } };
+      const q80 = npcQuerBegrenzen(mockCar, -0.8, 0.5);
+      const q95 = npcQuerBegrenzen(mockCar, -0.95, 0.5);
+      if (Math.abs(q80 - (-0.8)) > 1e-6) f.push('Neon 4 doppelt skaliert: -0.8 -> ' + q80.toFixed(3));
+      if (Math.abs(q95 - (-0.8)) > 1e-6) f.push('Neon 4 nicht auf -0.8 geklemmt: -0.95 -> ' + q95.toFixed(3));
+
+      // 5. Auch ohne Layout funktionsfaehig.
+      const LOhne = buildLine(pts1, nrm1, { closed: true, model: 'neon4', maxAussen: 0.85 });
+      if (!LOhne || !LOhne.alpha || LOhne.alpha.length !== pts1.length || !Number.isFinite(LOhne.lapTime)) {
+        f.push('Neon 4 ohne Layout fehlgeschlagen');
+      }
+      return {
+        ok: !f.length,
+        mass: f.length ? f.join(' | ')
+          : 'ok (' + ms.toFixed(1) + ' ms; diffAussen=' + maxDiffAussen.toFixed(2)
+            + ', diffRcPac=' + diffRcPac.toFixed(2) + ', diffPacLc=' + diffPacLc.toFixed(2)
+            + ', maxStep=' + maxStep.toFixed(2) + ')',
+      };
+    } catch (e) {
+      return { ok: false, mass: String(e && e.message || e).slice(0, 220) };
+    } finally {
+      setLineModel(merkLM);
+      ghostCfg.npcQuer = merkNQ;
+      currentTrackTiles = merkTiles;
+      try { ghostLineCacheLeeren(); } catch (e) { /* egal */ }
+    }
+  });
