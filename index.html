@@ -2059,6 +2059,14 @@
   .vgl-grid.drei .vgl-spalte + .vgl-spalte { padding-left: clamp(6px, 1.2vw, 14px); }
   .vgl-grid.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vw, 10px); }
   .vgl-grid.vier .vgl-spalte + .vgl-spalte { padding-left: clamp(4px, 0.9vw, 10px); }
+  /* v1.9.50: Ab 3 Spielern im Cockpit-Vergleichsschirm keinen Motorsound-Knopf mehr anzeigen. */
+  .vgl-grid.drei #vgl1-act-sound,
+  .vgl-grid.drei #vgl-act-sound,
+  .vgl-grid.drei #vgl3-act-sound,
+  .vgl-grid.vier #vgl1-act-sound,
+  .vgl-grid.vier #vgl-act-sound,
+  .vgl-grid.vier #vgl3-act-sound,
+  .vgl-grid.vier #vgl4-act-sound { display: none; }
   .vgl-spalte[hidden] { display: none; }
   @media (max-width: 1100px) {
     .vgl-grid.vier { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
@@ -6500,7 +6508,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.49</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.50</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7920,6 +7928,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen w&#228;hlbar).</li>
         <li>Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) l&#228;sst sich jetzt auch auf dem Strecken-Screen ein Boxenstopp ausl&#246;sen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal gro&#223; und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zus&#228;tzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden w&#228;hrend der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung &#252;ber alle Runden samt Schnitt, bester Runde und Konstanz.</li>
         <li>4-Spieler-Modus auf einem Ger&#228;t (echtes Rennen): In der Garage gibt es jetzt zus&#228;tzlich die Rolle &#8222;Spieler 4&#8220; mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Fr&#252;hstartpr&#252;fung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).</li>
         <li>Medaillen neu kalibriert: Die Goldzeiten der Challenges und von Time Attack richten sich jetzt nach gemessenen Bestzeiten mit echten Autos, Gold liegt etwa 3 % &#252;ber der Bestzeit. Haarnadeln und weite Kurven werden dabei eigens gerechnet. Strecken ohne Haarnadel werden dadurch deutlich anspruchsvoller, Strecken mit mehreren Haarnadeln &#228;ndern sich kaum, und Balkonia (16 s) bleibt gleich. Silber ist weiter das 1,5-fache von Gold. Virtuell hat jedes Handling seine eigenen Medaillenzeiten: Pacejka fast wie echt, GT3 und LibreCorsa deutlich l&#228;nger, Drift am l&#228;ngsten (LibreCorsa, Drift und RC Heli vorl&#228;ufig). Gewertet wird mit dem Handling, mit dem du gefahren bist, und der Medaillen-Hinweis nennt es. Auch gespeicherte Challenge-Zeiten werden mit den neuen Zeiten bewertet, dabei kann sich eine Medaille &#228;ndern.</li>
@@ -17815,6 +17824,7 @@
     "BOX SERVICE": "PIT SERVICE",
     "letzte 5": "last 5",
     "Langsamste": "Slowest",
+    "Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen wählbar).": "Cockpit comparison screen (3+ players): With 3 or 4 connected players, the engine-sound button is hidden in the cockpit columns so tyre and fuel presets fit cleanly side by side (engine sound remains selectable in Options).",
     "Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) lässt sich jetzt auch auf dem Strecken-Screen ein Boxenstopp auslösen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal groß und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zusätzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden während der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung über alle Runden samt Schnitt, bester Runde und Konstanz.": "Track screen in real cockpit: Pressing Cross (X, DualSense) now also triggers and cancels a pit stop on the track screen (with a status badge in the header; after the race ends, X still restarts the race). Lap times in the standings scale up automatically as large as possible and shrink when many cars are racing; your own best lap is also highlighted right in the header at a glance. During the race the lap plot now shows only the last 5 laps, switching at race finish to an all-laps evaluation with average, best lap and consistency.",
     "4-Spieler-Modus auf einem Gerät (echtes Rennen): In der Garage gibt es jetzt zusätzlich die Rolle „Spieler 4“ mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Frühstartprüfung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).": "4-player mode on one device (real race): The garage now also offers the “Player 4” role with its own 4th controller, button bindings, physics, engine sound, fuel/tyre/damage/pit-stop state, random events and jump-start check. The cockpit comparison screen shows all four cars side by side (or as a 2x2 grid on narrower screens).",
     "Raum anzeigen": "Show room",
@@ -23748,6 +23758,7 @@
     "BOX SERVICE": "SERVICIO BOX",
     "letzte 5": "últimas 5",
     "Langsamste": "Más lenta",
+    "Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen wählbar).": "Pantalla comparativa del cockpit (3+ jugadores): con 3 o 4 jugadores conectados, el botón de sonido de motor se oculta en las columnas del cockpit para que los ajustes de neumáticos y combustible quepan limpios (el sonido sigue eligiéndose en Opciones).",
     "Strecken-Screen im echten Cockpit: Mit Kreuz (X, DualSense) lässt sich jetzt auch auf dem Strecken-Screen ein Boxenstopp auslösen und abbrechen (mit Statusanzeige im Kopf; nach Rennende startet X weiter Nochmal). Die Rundenzeiten in der Tabelle skalieren automatisch maximal groß und werden kleiner, wenn viele Autos mitfahren; die eigene Bestzeit steht zusätzlich direkt im Kopf auf einen Blick. Im Runden-Diagramm werden während der Fahrt nur noch die letzten 5 Runden gezeigt, und am Rennende erscheint die Auswertung über alle Runden samt Schnitt, bester Runde und Konstanz.": "Pantalla de circuito en el cockpit real: pulsar Equis (X, DualSense) ahora también activa y cancela una parada en boxes desde la pantalla del circuito (con indicador en la cabecera; al terminar la carrera, X sigue reiniciando). Los tiempos en la clasificación escalan automáticamente lo más grande posible y se reducen con más coches; tu mejor vuelta también aparece destacada en la cabecera de un vistazo. Durante la carrera el gráfico muestra solo las últimas 5 vueltas, y al finalizar aparece el resumen de todas las vueltas con media, mejor vuelta y constancia.",
     "4-Spieler-Modus auf einem Gerät (echtes Rennen): In der Garage gibt es jetzt zusätzlich die Rolle „Spieler 4“ mit eigenem 4. Controller, eigener Tastenbelegung, eigener Physik, eigenem Motorsound, eigenem Tank-/Reifen-/Schaden- und Boxenstopp-Stand, Zufallsevents und Frühstartprüfung. Der Vergleichsschirm im Cockpit zeigt mit Spieler 4 alle vier Autos nebeneinander (auf schmaleren Bildschirmen als 2x2-Raster).": "Modo de 4 jugadores en un dispositivo (carrera real): el garaje ahora también ofrece el rol «Jugador 4» con su propio cuarto mando, asignación de botones, física, sonido de motor, estado de combustible/neumáticos/daños/boxes, eventos aleatorios y control de salida falsa. La pantalla comparativa del cockpit muestra los cuatro coches juntos (o en cuadrícula 2x2 en pantallas estrechas).",
     "Raum anzeigen": "Mostrar habitación",
@@ -161832,6 +161843,42 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (merkTab) merkTab.click();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pitstop per X, 1-vs-7 Skalierung, Bestzeit, 5-Runden-Plot & Rennende-Auswertung ok' };
+  });
+
+  // v1.9.50: Ab 3 Spielern wird der Motorsound-Knopf in der Cockpit-Vergleichsansicht ausgeblendet.
+  stAdd('Cockpit v1.9.50: Motorsound-Knopf im Vergleichsschirm ab 3 Spielern ausgeblendet', () => {
+    const f = [];
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car, merkZwei = zweiSpieler;
+    const mkCar = (nr) => ({ device: { id: 'p3s-' + nr }, role: 'player' + nr, alias: 'Auto ' + nr, rx: { battery: 90 }, race: { laps: [] } });
+    const istAus = (id) => { const el = $(id); return !el || getComputedStyle(el).display === 'none'; };
+    try {
+      zweiSpieler = true;
+      // 2 Spieler: Motorsound-Knoepfe bleiben sichtbar
+      z2.car = mkCar(2); z3.car = null; z4.car = null;
+      p2ScreenRender();
+      if (istAus('vgl1-act-sound') || istAus('vgl-act-sound')) f.push('Bei 2 Spielern Motorsound versteckt');
+
+      // 3 Spieler: Motorsound-Knoepfe in allen 3 Spalten ausgeblendet
+      z3.car = mkCar(3); z4.car = null;
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound']) {
+        if (!istAus(id)) f.push('Bei 3 Spielern sichtbar: ' + id);
+      }
+
+      // 4 Spieler: Motorsound-Knoepfe in allen 4 Spalten ausgeblendet
+      z4.car = mkCar(4);
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound', 'vgl4-act-sound']) {
+        if (!istAus(id)) f.push('Bei 4 Spielern sichtbar: ' + id);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      zweiSpieler = merkZwei;
+      p2ScreenRender();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2P sichtbar, 3P/4P ausgeblendet' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

@@ -46735,3 +46735,39 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Pitstop per X, 1-vs-7 Skalierung, Bestzeit, 5-Runden-Plot & Rennende-Auswertung ok' };
   });
+
+  // v1.9.50: Ab 3 Spielern wird der Motorsound-Knopf in der Cockpit-Vergleichsansicht ausgeblendet.
+  stAdd('Cockpit v1.9.50: Motorsound-Knopf im Vergleichsschirm ab 3 Spielern ausgeblendet', () => {
+    const f = [];
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car, merkZwei = zweiSpieler;
+    const mkCar = (nr) => ({ device: { id: 'p3s-' + nr }, role: 'player' + nr, alias: 'Auto ' + nr, rx: { battery: 90 }, race: { laps: [] } });
+    const istAus = (id) => { const el = $(id); return !el || getComputedStyle(el).display === 'none'; };
+    try {
+      zweiSpieler = true;
+      // 2 Spieler: Motorsound-Knoepfe bleiben sichtbar
+      z2.car = mkCar(2); z3.car = null; z4.car = null;
+      p2ScreenRender();
+      if (istAus('vgl1-act-sound') || istAus('vgl-act-sound')) f.push('Bei 2 Spielern Motorsound versteckt');
+
+      // 3 Spieler: Motorsound-Knoepfe in allen 3 Spalten ausgeblendet
+      z3.car = mkCar(3); z4.car = null;
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound']) {
+        if (!istAus(id)) f.push('Bei 3 Spielern sichtbar: ' + id);
+      }
+
+      // 4 Spieler: Motorsound-Knoepfe in allen 4 Spalten ausgeblendet
+      z4.car = mkCar(4);
+      p2ScreenRender();
+      for (const id of ['vgl1-act-sound', 'vgl-act-sound', 'vgl3-act-sound', 'vgl4-act-sound']) {
+        if (!istAus(id)) f.push('Bei 4 Spielern sichtbar: ' + id);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      zweiSpieler = merkZwei;
+      p2ScreenRender();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2P sichtbar, 3P/4P ausgeblendet' };
+  });
