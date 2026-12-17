@@ -3363,10 +3363,10 @@
       zeichne(F.boden, F.txBoden, F.art.glanz, istRasen ? 0 : VF_BUMP_BODEN, istRasen ? null : nmK.boden, istRasen ? 0 : VF_MATERIAL.boden.abnutz);   // v1.5 / v1.8.220: Rasen ohne Relief und ohne Tisch-Staubrauschen
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
-      // v1.8.70: Auslaufzonen (Kies, Asphalt, Beton) knapp ueber dem Rasen, nach vorn geschoben.
+      // v1.8.70 / v1.9.54: Auslaufzonen (Kies, Asphalt, Beton) sauber ZWISCHEN Fahrbahn/Randstein (0,0) und Rasen (2,16).
       if (F.belag && F.belag.length) {
         if (P.ultra) gl.uniform1f(u.lmAn, 0);
-        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 6);
         for (const B of F.belag) zeichne(B.pu, B.tx, B.glanz, 0, null, 0);
         gl.disable(gl.POLYGON_OFFSET_FILL);
         if (P.ultra) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);

@@ -18,7 +18,7 @@
   // weich ins Gelaende. Dieselbe Rechnung steht in tools/strecken/echt_lib.py (gelaende_raster), damit die Szenerie
   // (Gebaeude, Tribuenen) in Python auf dieselbe Hoehe gestellt werden kann. Autos, NPCs, Kameras, Schatten, Baeume,
   // Mauern und Boden lesen alle dieses eine Raster.
-  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.24 };
+  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.15 };
   // Belag je Rasterzelle: 0 Rasen, 1 Kies, 2 Asphalt (Auslauf), 3 Beton, 9 Fahrbahn (mit Randstreifen und Boxenbucht).
   const VF_BELAG_NR = { kies: 1, asphalt: 2, beton: 3 }, VF_BELAG_BAHN = 9;
   // Griff neben der Bahn je Belag (Faktor auf den Reibwert) und Kiesbremse (Tempoverlust je Sekunde, exponentiell).
@@ -103,15 +103,16 @@
         }
       }
     }
-    const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N);
+    const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N), rand = new Float32Array(N);
     const kw = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
     const dipTiefe = d > 4.5 ? 0.95 : G.dip;
     const unterPad = Math.max(1.2, d * 0.72);
     for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
       const k = iy * nx + ix, D = vfGelDem(E.dem, x0 + ix * d, y0 + iy * d);
-      if (best[k] > 1e8) { h[k] = D; g[k] = D; continue; }
+      if (best[k] > 1e8) { h[k] = D; g[k] = D; rand[k] = 99; continue; }
       nah[k] = 1;
       const aq = Math.abs(qv[k]), kante = halb + (Math.sign(qv[k]) === seite ? bb[k] : 0);
+      rand[k] = aq - (kante + kw);
       const qc = Math.max(-halb, Math.min(halb, qv[k]));
       let Ht = zt[k] + qc * qn[k];
       if (bv && bv[k] > 0.01 && bg[k]) {
@@ -156,7 +157,7 @@
       const ziel = (bel[k] && bel[k] !== VF_BELAG_BAHN) ? (g[k] + G.auflage) : g[k];
       f[k] = h[k] * (1 - wOff) + ziel * wOff;
     }
-    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, unter, dem: E.dem, E };
+    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, unter, rand, dem: E.dem, E };
   }
   // Bilinear im feinen Raster (Feld A = G.h oder G.g); ausserhalb das grobe Gelaende.
   function vfGelWert(A, G, x, y) {
@@ -167,6 +168,15 @@
   }
   function vfGelH(x, y) { const G = VF.gel; return G ? vfGelWert(G.h, G, x, y) : 0; }
   function vfGelG(x, y) { const G = VF.gel; return G ? vfGelWert(G.g, G, x, y) : 0; }
+  function vfGelRandAbstand(x, y) {
+    const G = VF.gel;
+    if (!G || !G.rand) return 99;
+    const fx = (x - G.x0) / G.d, fy = (y - G.y0) / G.d;
+    if (!(fx >= 0 && fy >= 0 && fx < G.nx - 1 && fy < G.ny - 1)) return 99;
+    const ix = Math.floor(fx), iy = Math.floor(fy), ux = fx - ix, uy = fy - iy, k = iy * G.nx + ix;
+    const A = G.rand;
+    return A[k] * (1 - ux) * (1 - uy) + A[k + 1] * ux * (1 - uy) + A[k + G.nx] * (1 - ux) * uy + A[k + G.nx + 1] * ux * uy;
+  }
   function vfGelBelag(x, y) {
     const G = VF.gel;
     if (!G) return 0;
@@ -616,6 +626,54 @@
     vfEchtPbrNachladen(gl, tx, art, q, nmKey);
     return tx;
   }
+  // v1.9.54: Auslaufzonen (Kies, Auslauf-Asphalt, Beton) sauber an der Randsteinkante ausrichten:
+  // tief unter der Bahn liegende Dreiecke verwerfen, kantenueberspannende Kurvendreiecke fein teilen
+  // und Ecken innerhalb des Fahrbahn-/Randsteinkorridors unter die Schuerze absenken (kein Durchclippen ueber Kerbs/Linien).
+  function vfBelagKanteBereinigen(a) {
+    const G = VF.gel;
+    if (!G || !a || !a.length) return a;
+    const mP = (p, q) => [(p[0] + q[0]) * 0.5, 0, (p[2] + q[2]) * 0.5, (p[3] + q[3]) * 0.5, (p[4] + q[4]) * 0.5, (p[5] + q[5]) * 0.5, (p[6] + q[6]) * 0.5, (p[7] + q[7]) * 0.5];
+    const neu = [];
+    const pushTri = (v0, v1, v2) => { for (const v of [v0, v1, v2]) neu.push(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]); };
+    for (let i = 0; i + 23 < a.length; i += 24) {
+      const v0 = a.slice(i, i + 8), v1 = a.slice(i + 8, i + 16), v2 = a.slice(i + 16, i + 24);
+      const r0 = vfGelRandAbstand(v0[0], v0[2]), r1 = vfGelRandAbstand(v1[0], v1[2]), r2 = vfGelRandAbstand(v2[0], v2[2]);
+      const cx = (v0[0] + v1[0] + v2[0]) / 3, cz = (v0[2] + v1[2] + v2[2]) / 3;
+      const rC = vfGelRandAbstand(cx, cz);
+      if (r0 < -1.4 && r1 < -1.4 && r2 < -1.4 && rC < -1.4) continue;
+      const e01 = Math.hypot(v1[0] - v0[0], v1[2] - v0[2]);
+      const e12 = Math.hypot(v2[0] - v1[0], v2[2] - v1[2]);
+      const e20 = Math.hypot(v0[0] - v2[0], v0[2] - v2[2]);
+      const rM01 = vfGelRandAbstand((v0[0] + v1[0]) * 0.5, (v0[2] + v1[2]) * 0.5);
+      const rM12 = vfGelRandAbstand((v1[0] + v2[0]) * 0.5, (v1[2] + v2[2]) * 0.5);
+      const rM20 = vfGelRandAbstand((v2[0] + v0[0]) * 0.5, (v2[2] + v0[2]) * 0.5);
+      const nahKante = Math.min(r0, r1, r2, rC, rM01, rM12, rM20) < 2.4;
+      if (nahKante && Math.max(e01, e12, e20) > 4.5) {
+        const m01 = mP(v0, v1), m12 = mP(v1, v2), m20 = mP(v2, v0);
+        pushTri(v0, m01, m20); pushTri(m01, v1, m12); pushTri(m20, m12, v2); pushTri(m01, m12, m20);
+      } else {
+        pushTri(v0, v1, v2);
+      }
+    }
+    const auf = VF_GEL.auflage;
+    for (let i = 0; i + 2 < neu.length; i += 8) {
+      const x = neu[i], z = neu[i + 2];
+      const gY = vfGelWert(G.g, G, x, z) + auf, hY = vfGelWert(G.h, G, x, z), r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(gY, hY - 0.36);
+      else if (r < 3.2) {
+        const t = vfGelSmooth(0.15, 3.2, r);
+        const tief = Math.min(gY, hY - 0.24);
+        neu[i + 1] = tief * (1 - t) + gY * t;
+      } else neu[i + 1] = gY;
+    }
+    vfTFugen(neu);
+    // Sicherheits-Deckel: nach T-Fugen-Ausgleich darf keine Ecke im Fahrbahn-/Kerb-Korridor ueber die Bahn steigen.
+    for (let i = 0; i + 2 < neu.length; i += 8) {
+      const x = neu[i], z = neu[i + 2], r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(neu[i + 1], vfGelWert(G.h, G, x, z) - 0.30);
+    }
+    return neu;
+  }
   // Auslaufzonen als eigene Flaechen (je Belag ein Puffer, 8 Zahlen je Ecke wie die Fahrbahn), auf dem Rasen plus Auflage.
   function vfEchtBelagGeometrie(E) {
     const aus = {};
@@ -631,7 +689,7 @@
         a.push(x, 0, z, (x - mx) / S, (z - mz) / S, c, c, c);
       }
     }
-    for (const k of Object.keys(aus)) { vfGelAnheben(aus[k], 8, 'g', VF_GEL.auflage); vfTFugen(aus[k]); }
+    for (const k of Object.keys(aus)) aus[k] = vfBelagKanteBereinigen(aus[k]);
     return aus;
   }
   // Die Dreiecke der Belaege sind ungleich tief unterteilt (tools/strecken/echt_bau.py, teilen): eine Ecke kann mitten auf der

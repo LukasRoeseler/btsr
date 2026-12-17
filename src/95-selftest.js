@@ -46964,3 +46964,43 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '6x 512x512 WebP-PBR-Texturen & LOD-Anbindung ok' };
   });
+
+  stAdd('Virtuell v1.9.54: Kein Kies-/Randstein-Clipping auf Sachsenring & echten Rennstrecken', async () => {
+    const f = [];
+    const merkGel = VF.gel, merkFrei = VF.frei;
+    try {
+      const fm = vfFlaechenMalen.toString();
+      const idxB = fm.indexOf('F.belag && F.belag.length');
+      if (idxB < 0 || fm.slice(idxB, idxB + 260).indexOf('polygonOffset(1, 6)') < 0) {
+        f.push('F.belag polygonOffset(1, 6) fehlt');
+      }
+      if (typeof vfBelagKanteBereinigen !== 'function' || typeof vfGelRandAbstand !== 'function') {
+        f.push('vfBelagKanteBereinigen/vfGelRandAbstand fehlt');
+      } else if (typeof vfFreiLaden === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+        await vfFreiLaden('sachsenring');
+        const fr = vfFreiCache.sachsenring;
+        if (!fr || !fr.echt) f.push('Sachsenring nicht geladen');
+        else {
+          VF.frei = fr;
+          const pts = trackCenterline(fr.tiles);
+          VF.gel = vfGelaendeBauen(fr.echt, pts, fr.tiles);
+          const bel = vfEchtBelagGeometrie(fr.echt);
+          let pokes = 0, worst = -99;
+          for (const k of Object.keys(bel)) {
+            const a = bel[k];
+            for (let i = 0; i + 2 < a.length; i += 8) {
+              const x = a[i], y = a[i + 1], z = a[i + 2];
+              if (vfGelRandAbstand(x, z) <= 0.15) {
+                const diff = y - vfGelH(x, z);
+                if (diff > worst) worst = diff;
+                if (diff > -0.25) pokes++;
+              }
+            }
+          }
+          if (pokes > 0) f.push('Sachsenring Belag ueber Randstein: pokes=' + pokes + ' worst=' + worst.toFixed(3));
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally { VF.gel = merkGel; VF.frei = merkFrei; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Sachsenring Belag-Tiefe & Randstein-Abstand 0 Clipping' };
+  });

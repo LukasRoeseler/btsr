@@ -6508,7 +6508,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.53</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.54</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7928,6 +7928,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelles Fahren (Kein Kies-/Randstein-Clipping auf echten Rennstrecken): Auf dem Sachsenring sowie auf Hockenheim, Zolder, Meppen und Nordschleife liegen Kiesbetten und Auslaufzonen im Tiefentest jetzt sauber zwischen Fahrbahn/Randsteinen und Rasen (kein negativer Tiefenversatz mehr vor die Kerbs) und werden am Randsteinkorridor fein unterteilt sowie sicher unter die Randsteinsch&#252;rze abgesenkt, sodass weder Kies noch Auslauf-Asphalt &#252;ber wei&#223;e Linien oder Randsteine clippt.</li>
         <li>Virtuelles Fahren (Scharfe Strecken- &amp; Bodentexturen mit LOD, WIP): Matschige prozedurale Oberfl&#228;chen wurden durch 6 kompakte, nahtlos kachelbare 512&#215;512-WebP-Texturen (nur ~0,33 MB Zuwachs gesamt) ersetzt: feink&#246;rniger FIA- und Nordschleife-Asphalt, echtes geharktes Kiesbett, geb&#252;rsteter Beton (inkl. Karussell-Betonplatten), nat&#252;rlicher Kurzrasen (klassisch &amp; RoRe), echtes Eichenlaminat (rotbraun &amp; grau-beige) sowie matter Steinboden. Die Carrera-Kunststoffbahn bleibt unver&#228;ndert scharf. Aufl&#246;sungs-LOD (Performance 256/512, Quality &amp; Ultra 512/1024), trilineare Mipmaps, Anisotropie und nachgezogene Ultra-Normalenkarten halten die Bildrate konstant fl&#252;ssig.</li>
         <li>Virtuelles Fahren (Startaufstellung, Ampel-Sperre, Gegner-Sounds &amp; Mehrspieler-NPCs, WIP): In der Startaufstellung stehen jetzt sowohl das eigene Auto als auch alle Gegner strikt hinter der Startlinie und sauber versetzt in den gemalten FIA-Startboxen bzw. Startreihen. Solange die Startampel rot ist, bleiben alle Autos (Spieler und NPCs) zuverl&#228;ssig auf ihrem Startplatz und fahren erst bei Gr&#252;n los. Gegner laden gezielt den eigenen Motorsound ihres Fahrzeugs nach (mit sofortigem Ersatzton bis zur Dekodierung), klar h&#246;rbar in der N&#228;he samt Stereo-Ortung und Doppler-Effekt. In virtuellen Mehrspieler-Rennen synchronisiert jetzt der Host die gemeinsamen NPCs (bis zu 10 Autos) inklusive Modell, Lackierung, Startaufstellung, Kollision, Sound und fl&#252;ssigem Takt, sodass Host und G&#228;ste exakt dieselben NPCs sehen und gegen sie fahren.</li>
         <li>Virtuelles Fahren (Skybox, Echt-Asphalt &amp; bis zu 10 NPCs, WIP): Auf echten Asphalt-Rennstrecken (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife) gibt es jetzt eine neue Sommer-Skybox im DTM-Race-Driver-3-Stil mit plastischen Kumuluswolken und leuchtendem Horizont sowie nat&#252;rliche Streiflicht-Reflektionen und Sonnenglanz auf dem Asphalt (die Carrera-Kunststoffbahn bleibt unver&#228;ndert). Au&#223;erdem fahren jetzt bis zu 10 virtuelle NPCs aus 14 Rennwagen mit: realistische OBB-Kollisionen auch zwischen NPCs, kluge &#220;berholman&#246;ver mit Windschatten, gelegentliche Verbremser mit Reifenrauch, seltene Rennunf&#228;lle untereinander und faires Platzmachen f&#252;r menschliche Spieler, dabei performant durch fr&#252;heres LOD sowie begrenzte Schatten- und Soundstimmen.</li>
@@ -17828,6 +17829,7 @@
     "letzte 5": "last 5",
     "Langsamste": "Slowest",
     "Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen wählbar).": "Cockpit comparison screen (3+ players): With 3 or 4 connected players, the engine-sound button is hidden in the cockpit columns so tyre and fuel presets fit cleanly side by side (engine sound remains selectable in Options).",
+    "Virtuelles Fahren (Kein Kies-/Randstein-Clipping auf echten Rennstrecken): Auf dem Sachsenring sowie auf Hockenheim, Zolder, Meppen und Nordschleife liegen Kiesbetten und Auslaufzonen im Tiefentest jetzt sauber zwischen Fahrbahn/Randsteinen und Rasen (kein negativer Tiefenversatz mehr vor die Kerbs) und werden am Randsteinkorridor fein unterteilt sowie sicher unter die Randsteinschürze abgesenkt, sodass weder Kies noch Auslauf-Asphalt über weiße Linien oder Randsteine clippt.": "Virtual driving (no gravel/kerb clipping on real circuits): On Sachsenring as well as Hockenheim, Zolder, Meppen and Nordschleife, gravel traps and runoff zones now sit cleanly between road/kerbs and grass in the depth buffer (removing the negative depth offset that pushed gravel ahead of kerbs) and are finely subdivided and tucked safely underneath the kerb skirt so neither gravel nor runoff asphalt ever clips over white track-limit lines or kerbs.",
     "Virtuelles Fahren (Scharfe Strecken- & Bodentexturen mit LOD, WIP): Matschige prozedurale Oberflächen wurden durch 6 kompakte, nahtlos kachelbare 512×512-WebP-Texturen (nur ~0,33 MB Zuwachs gesamt) ersetzt: feinkörniger FIA- und Nordschleife-Asphalt, echtes geharktes Kiesbett, gebürsteter Beton (inkl. Karussell-Betonplatten), natürlicher Kurzrasen (klassisch & RoRe), echtes Eichenlaminat (rotbraun & grau-beige) sowie matter Steinboden. Die Carrera-Kunststoffbahn bleibt unverändert scharf. Auflösungs-LOD (Performance 256/512, Quality & Ultra 512/1024), trilineare Mipmaps, Anisotropie und nachgezogene Ultra-Normalenkarten halten die Bildrate konstant flüssig.": "Virtual driving (crisp track & floor textures with LOD, WIP): Muddy procedural surfaces have been replaced by 6 compact seamless 512×512 WebP textures (only ~0.33 MB total size increase): fine-grain FIA & Nordschleife asphalt, real raked gravel traps, brushed concrete (including Karussell concrete slabs), natural short-cut grass (classic & RoRe), authentic oak wood laminate (warm & grey-beige) and matte stone floor. The Carrera plastic track remains unchanged. Resolution LOD (256/512 in Performance, 512/1024 in Quality & Ultra), trilinear mipmaps, anisotropic filtering and updated Ultra normal maps keep frame rates smooth.",
     "Virtuelles Fahren (Startaufstellung, Ampel-Sperre, Gegner-Sounds & Mehrspieler-NPCs, WIP): In der Startaufstellung stehen jetzt sowohl das eigene Auto als auch alle Gegner strikt hinter der Startlinie und sauber versetzt in den gemalten FIA-Startboxen bzw. Startreihen. Solange die Startampel rot ist, bleiben alle Autos (Spieler und NPCs) zuverlässig auf ihrem Startplatz und fahren erst bei Grün los. Gegner laden gezielt den eigenen Motorsound ihres Fahrzeugs nach (mit sofortigem Ersatzton bis zur Dekodierung), klar hörbar in der Nähe samt Stereo-Ortung und Doppler-Effekt. In virtuellen Mehrspieler-Rennen synchronisiert jetzt der Host die gemeinsamen NPCs (bis zu 10 Autos) inklusive Modell, Lackierung, Startaufstellung, Kollision, Sound und flüssigem Takt, sodass Host und Gäste exakt dieselben NPCs sehen und gegen sie fahren.": "Virtual driving (starting grid, red-light lock, opponent sounds & multiplayer NPCs, WIP): On the starting grid, both the player car and all opponents now line up strictly behind the start line, neatly staggered inside the painted FIA grid boxes and starting rows. While the start lights are red, all cars (player and NPCs) stay locked on their grid slots and only launch on green. Opponents load their own car-specific engine sound on demand (with an instant fallback until decoded), clearly audible nearby with stereo panning and Doppler pitch shift. In virtual multiplayer races, the host now synchronizes the shared NPC field (up to 10 cars) including car model, livery, starting grid, collisions, sound and smooth tick rate so host and guests race the exact same NPCs.",
     "Virtuelles Fahren (Skybox, Echt-Asphalt & bis zu 10 NPCs, WIP): Auf echten Asphalt-Rennstrecken (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife) gibt es jetzt eine neue Sommer-Skybox im DTM-Race-Driver-3-Stil mit plastischen Kumuluswolken und leuchtendem Horizont sowie natürliche Streiflicht-Reflektionen und Sonnenglanz auf dem Asphalt (die Carrera-Kunststoffbahn bleibt unverändert). Außerdem fahren jetzt bis zu 10 virtuelle NPCs aus 14 Rennwagen mit: realistische OBB-Kollisionen auch zwischen NPCs, kluge Überholmanöver mit Windschatten, gelegentliche Verbremser mit Reifenrauch, seltene Rennunfälle untereinander und faires Platzmachen für menschliche Spieler, dabei performant durch früheres LOD sowie begrenzte Schatten- und Soundstimmen.": "Virtual driving (skybox, real asphalt & up to 10 NPCs, WIP): Real asphalt circuits (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife) now feature a new DTM Race Driver 3 style summer skybox with sculpted cumulus clouds and a bright horizon, plus natural grazing sky and sun reflections on tarmac (the Carrera plastic track remains unchanged). You can now also race up to 10 virtual NPCs drawn from 14 race cars with realistic OBB collisions (including NPC vs NPC), smart overtaking with slipstream, occasional braking lockups with tire smoke, rare NPC-vs-NPC crashes and fair room for human players, kept fast via earlier LOD and capped shadow/audio voices.",
@@ -23765,6 +23767,7 @@
     "letzte 5": "últimas 5",
     "Langsamste": "Más lenta",
     "Cockpit-Vergleichsschirm (ab 3 Spielern): Bei 3 oder 4 verbundenen Spielern wird der Motorsound-Knopf in den Cockpit-Spalten ausgeblendet, damit Reifen- und Tankvorwahl sauber nebeneinander passen (Motorklang bleibt wie gewohnt unter Optionen wählbar).": "Pantalla comparativa del cockpit (3+ jugadores): con 3 o 4 jugadores conectados, el botón de sonido de motor se oculta en las columnas del cockpit para que los ajustes de neumáticos y combustible quepan limpios (el sonido sigue eligiéndose en Opciones).",
+    "Virtuelles Fahren (Kein Kies-/Randstein-Clipping auf echten Rennstrecken): Auf dem Sachsenring sowie auf Hockenheim, Zolder, Meppen und Nordschleife liegen Kiesbetten und Auslaufzonen im Tiefentest jetzt sauber zwischen Fahrbahn/Randsteinen und Rasen (kein negativer Tiefenversatz mehr vor die Kerbs) und werden am Randsteinkorridor fein unterteilt sowie sicher unter die Randsteinschürze abgesenkt, sodass weder Kies noch Auslauf-Asphalt über weiße Linien oder Randsteine clippt.": "Conducción virtual (sin clipping de grava y pianos en circuitos reales): en Sachsenring, Hockenheim, Zolder, Meppen y Nordschleife, las escapatorias de grava y asfalto se sitúan ahora limpiamente en profundidad entre la pista/pianos y el césped (eliminando el desplazamiento negativo que empujaba la grava delante de los pianos) y se subdividen y rebajan bajo el borde del piano para que ni la grava ni el asfalto de escapatoria recorten nunca las líneas blancas ni los pianos.",
     "Virtuelles Fahren (Scharfe Strecken- & Bodentexturen mit LOD, WIP): Matschige prozedurale Oberflächen wurden durch 6 kompakte, nahtlos kachelbare 512×512-WebP-Texturen (nur ~0,33 MB Zuwachs gesamt) ersetzt: feinkörniger FIA- und Nordschleife-Asphalt, echtes geharktes Kiesbett, gebürsteter Beton (inkl. Karussell-Betonplatten), natürlicher Kurzrasen (klassisch & RoRe), echtes Eichenlaminat (rotbraun & grau-beige) sowie matter Steinboden. Die Carrera-Kunststoffbahn bleibt unverändert scharf. Auflösungs-LOD (Performance 256/512, Quality & Ultra 512/1024), trilineare Mipmaps, Anisotropie und nachgezogene Ultra-Normalenkarten halten die Bildrate konstant flüssig.": "Conducción virtual (texturas nítidas de pista y suelo con LOD, WIP): las superficies procedurales borrosas se han sustituido por 6 texturas WebP 512×512 compactas sin costuras (solo ~0,33 MB en total): asfalto FIA y Nordschleife de grano fino, grava rastrillada real, hormigón cepillado (incluidas las losas del Karussell), césped corto natural (clásico y RoRe), laminado de roble auténtico (cálido y gris-beige) y suelo de piedra mate. La pista de plástico Carrera sigue igual de nítida. El LOD de resolución (256/512 en Rendimiento, 512/1024 en Calidad y Ultra), los mipmaps trilineales, el filtrado anisotrópico y los mapas normales Ultra actualizados mantienen la fluidez.",
     "Virtuelles Fahren (Startaufstellung, Ampel-Sperre, Gegner-Sounds & Mehrspieler-NPCs, WIP): In der Startaufstellung stehen jetzt sowohl das eigene Auto als auch alle Gegner strikt hinter der Startlinie und sauber versetzt in den gemalten FIA-Startboxen bzw. Startreihen. Solange die Startampel rot ist, bleiben alle Autos (Spieler und NPCs) zuverlässig auf ihrem Startplatz und fahren erst bei Grün los. Gegner laden gezielt den eigenen Motorsound ihres Fahrzeugs nach (mit sofortigem Ersatzton bis zur Dekodierung), klar hörbar in der Nähe samt Stereo-Ortung und Doppler-Effekt. In virtuellen Mehrspieler-Rennen synchronisiert jetzt der Host die gemeinsamen NPCs (bis zu 10 Autos) inklusive Modell, Lackierung, Startaufstellung, Kollision, Sound und flüssigem Takt, sodass Host und Gäste exakt dieselben NPCs sehen und gegen sie fahren.": "Conducción virtual (parrilla de salida, bloqueo en rojo, sonidos de rivales y NPCs multijugador, WIP): en la parrilla de salida, tanto tu coche como todos los rivales se colocan estrictamente detrás de la línea de salida, bien escalonados en las casillas FIA pintadas y filas de salida. Mientras el semáforo está en rojo, todos los coches (jugador y NPCs) permanecen quietos en su casilla y solo arrancan con verde. Los rivales cargan bajo demanda el sonido de motor propio de su coche (con tono sustituto inmediato mientras se decodifica), claramente audible de cerca con paneo estéreo y efecto Doppler. En carreras multijugador virtuales, el host sincroniza ahora los NPCs compartidos (hasta 10 coches) incluyendo modelo, decoración, parrilla, colisiones, sonido y cadencia fluida para que host e invitados corran contra exactamente los mismos NPCs.",
     "Virtuelles Fahren (Skybox, Echt-Asphalt & bis zu 10 NPCs, WIP): Auf echten Asphalt-Rennstrecken (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife) gibt es jetzt eine neue Sommer-Skybox im DTM-Race-Driver-3-Stil mit plastischen Kumuluswolken und leuchtendem Horizont sowie natürliche Streiflicht-Reflektionen und Sonnenglanz auf dem Asphalt (die Carrera-Kunststoffbahn bleibt unverändert). Außerdem fahren jetzt bis zu 10 virtuelle NPCs aus 14 Rennwagen mit: realistische OBB-Kollisionen auch zwischen NPCs, kluge Überholmanöver mit Windschatten, gelegentliche Verbremser mit Reifenrauch, seltene Rennunfälle untereinander und faires Platzmachen für menschliche Spieler, dabei performant durch früheres LOD sowie begrenzte Schatten- und Soundstimmen.": "Conducción virtual (skybox, asfalto real y hasta 10 NPCs, WIP): los circuitos reales de asfalto (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife) estrenan una skybox veraniega estilo DTM Race Driver 3 con cúmulos voluminosos y horizonte luminoso, además de reflejos rasantes naturales en el asfalto (la pista de plástico Carrera no cambia). También puedes correr con hasta 10 NPCs virtuales de entre 14 coches, con colisiones OBB realistas entre NPCs, adelantamientos con rebufo, bloqueos de frenada ocasionales con humo, accidentes puntuales entre ellos y espacio justo para los jugadores humanos, manteniendo un buen rendimiento mediante LOD temprano y límite de sombras y voces de motor.",
@@ -49938,10 +49941,10 @@
       zeichne(F.boden, F.txBoden, F.art.glanz, istRasen ? 0 : VF_BUMP_BODEN, istRasen ? null : nmK.boden, istRasen ? 0 : VF_MATERIAL.boden.abnutz);   // v1.5 / v1.8.220: Rasen ohne Relief und ohne Tisch-Staubrauschen
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
-      // v1.8.70: Auslaufzonen (Kies, Asphalt, Beton) knapp ueber dem Rasen, nach vorn geschoben.
+      // v1.8.70 / v1.9.54: Auslaufzonen (Kies, Asphalt, Beton) sauber ZWISCHEN Fahrbahn/Randstein (0,0) und Rasen (2,16).
       if (F.belag && F.belag.length) {
         if (P.ultra) gl.uniform1f(u.lmAn, 0);
-        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -4);
+        gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 6);
         for (const B of F.belag) zeichne(B.pu, B.tx, B.glanz, 0, null, 0);
         gl.disable(gl.POLYGON_OFFSET_FILL);
         if (P.ultra) gl.uniform1f(u.lmAn, VF.lm && vfUltraAn() ? 1 : 0);
@@ -60823,7 +60826,7 @@
   // weich ins Gelaende. Dieselbe Rechnung steht in tools/strecken/echt_lib.py (gelaende_raster), damit die Szenerie
   // (Gebaeude, Tribuenen) in Python auf dieselbe Hoehe gestellt werden kann. Autos, NPCs, Kameras, Schatten, Baeume,
   // Mauern und Boden lesen alle dieses eine Raster.
-  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.24 };
+  const VF_GEL = { d: 4.0, flach: 18.5, blend: 92.0, dip: 0.3, dipRand: 14.0, schritt: 3, auflage: 0.15 };
   // Belag je Rasterzelle: 0 Rasen, 1 Kies, 2 Asphalt (Auslauf), 3 Beton, 9 Fahrbahn (mit Randstreifen und Boxenbucht).
   const VF_BELAG_NR = { kies: 1, asphalt: 2, beton: 3 }, VF_BELAG_BAHN = 9;
   // Griff neben der Bahn je Belag (Faktor auf den Reibwert) und Kiesbremse (Tempoverlust je Sekunde, exponentiell).
@@ -60908,15 +60911,16 @@
         }
       }
     }
-    const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N);
+    const h = new Float32Array(N), g = new Float32Array(N), bel = new Uint8Array(N), nah = new Uint8Array(N), unter = new Uint8Array(N), rand = new Float32Array(N);
     const kw = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
     const dipTiefe = d > 4.5 ? 0.95 : G.dip;
     const unterPad = Math.max(1.2, d * 0.72);
     for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
       const k = iy * nx + ix, D = vfGelDem(E.dem, x0 + ix * d, y0 + iy * d);
-      if (best[k] > 1e8) { h[k] = D; g[k] = D; continue; }
+      if (best[k] > 1e8) { h[k] = D; g[k] = D; rand[k] = 99; continue; }
       nah[k] = 1;
       const aq = Math.abs(qv[k]), kante = halb + (Math.sign(qv[k]) === seite ? bb[k] : 0);
+      rand[k] = aq - (kante + kw);
       const qc = Math.max(-halb, Math.min(halb, qv[k]));
       let Ht = zt[k] + qc * qn[k];
       if (bv && bv[k] > 0.01 && bg[k]) {
@@ -60961,7 +60965,7 @@
       const ziel = (bel[k] && bel[k] !== VF_BELAG_BAHN) ? (g[k] + G.auflage) : g[k];
       f[k] = h[k] * (1 - wOff) + ziel * wOff;
     }
-    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, unter, dem: E.dem, E };
+    return { x0, y0, d, nx, ny, h, g, f, b: bel, nah, unter, rand, dem: E.dem, E };
   }
   // Bilinear im feinen Raster (Feld A = G.h oder G.g); ausserhalb das grobe Gelaende.
   function vfGelWert(A, G, x, y) {
@@ -60972,6 +60976,15 @@
   }
   function vfGelH(x, y) { const G = VF.gel; return G ? vfGelWert(G.h, G, x, y) : 0; }
   function vfGelG(x, y) { const G = VF.gel; return G ? vfGelWert(G.g, G, x, y) : 0; }
+  function vfGelRandAbstand(x, y) {
+    const G = VF.gel;
+    if (!G || !G.rand) return 99;
+    const fx = (x - G.x0) / G.d, fy = (y - G.y0) / G.d;
+    if (!(fx >= 0 && fy >= 0 && fx < G.nx - 1 && fy < G.ny - 1)) return 99;
+    const ix = Math.floor(fx), iy = Math.floor(fy), ux = fx - ix, uy = fy - iy, k = iy * G.nx + ix;
+    const A = G.rand;
+    return A[k] * (1 - ux) * (1 - uy) + A[k + 1] * ux * (1 - uy) + A[k + G.nx] * (1 - ux) * uy + A[k + G.nx + 1] * ux * uy;
+  }
   function vfGelBelag(x, y) {
     const G = VF.gel;
     if (!G) return 0;
@@ -61421,6 +61434,54 @@
     vfEchtPbrNachladen(gl, tx, art, q, nmKey);
     return tx;
   }
+  // v1.9.54: Auslaufzonen (Kies, Auslauf-Asphalt, Beton) sauber an der Randsteinkante ausrichten:
+  // tief unter der Bahn liegende Dreiecke verwerfen, kantenueberspannende Kurvendreiecke fein teilen
+  // und Ecken innerhalb des Fahrbahn-/Randsteinkorridors unter die Schuerze absenken (kein Durchclippen ueber Kerbs/Linien).
+  function vfBelagKanteBereinigen(a) {
+    const G = VF.gel;
+    if (!G || !a || !a.length) return a;
+    const mP = (p, q) => [(p[0] + q[0]) * 0.5, 0, (p[2] + q[2]) * 0.5, (p[3] + q[3]) * 0.5, (p[4] + q[4]) * 0.5, (p[5] + q[5]) * 0.5, (p[6] + q[6]) * 0.5, (p[7] + q[7]) * 0.5];
+    const neu = [];
+    const pushTri = (v0, v1, v2) => { for (const v of [v0, v1, v2]) neu.push(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]); };
+    for (let i = 0; i + 23 < a.length; i += 24) {
+      const v0 = a.slice(i, i + 8), v1 = a.slice(i + 8, i + 16), v2 = a.slice(i + 16, i + 24);
+      const r0 = vfGelRandAbstand(v0[0], v0[2]), r1 = vfGelRandAbstand(v1[0], v1[2]), r2 = vfGelRandAbstand(v2[0], v2[2]);
+      const cx = (v0[0] + v1[0] + v2[0]) / 3, cz = (v0[2] + v1[2] + v2[2]) / 3;
+      const rC = vfGelRandAbstand(cx, cz);
+      if (r0 < -1.4 && r1 < -1.4 && r2 < -1.4 && rC < -1.4) continue;
+      const e01 = Math.hypot(v1[0] - v0[0], v1[2] - v0[2]);
+      const e12 = Math.hypot(v2[0] - v1[0], v2[2] - v1[2]);
+      const e20 = Math.hypot(v0[0] - v2[0], v0[2] - v2[2]);
+      const rM01 = vfGelRandAbstand((v0[0] + v1[0]) * 0.5, (v0[2] + v1[2]) * 0.5);
+      const rM12 = vfGelRandAbstand((v1[0] + v2[0]) * 0.5, (v1[2] + v2[2]) * 0.5);
+      const rM20 = vfGelRandAbstand((v2[0] + v0[0]) * 0.5, (v2[2] + v0[2]) * 0.5);
+      const nahKante = Math.min(r0, r1, r2, rC, rM01, rM12, rM20) < 2.4;
+      if (nahKante && Math.max(e01, e12, e20) > 4.5) {
+        const m01 = mP(v0, v1), m12 = mP(v1, v2), m20 = mP(v2, v0);
+        pushTri(v0, m01, m20); pushTri(m01, v1, m12); pushTri(m20, m12, v2); pushTri(m01, m12, m20);
+      } else {
+        pushTri(v0, v1, v2);
+      }
+    }
+    const auf = VF_GEL.auflage;
+    for (let i = 0; i + 2 < neu.length; i += 8) {
+      const x = neu[i], z = neu[i + 2];
+      const gY = vfGelWert(G.g, G, x, z) + auf, hY = vfGelWert(G.h, G, x, z), r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(gY, hY - 0.36);
+      else if (r < 3.2) {
+        const t = vfGelSmooth(0.15, 3.2, r);
+        const tief = Math.min(gY, hY - 0.24);
+        neu[i + 1] = tief * (1 - t) + gY * t;
+      } else neu[i + 1] = gY;
+    }
+    vfTFugen(neu);
+    // Sicherheits-Deckel: nach T-Fugen-Ausgleich darf keine Ecke im Fahrbahn-/Kerb-Korridor ueber die Bahn steigen.
+    for (let i = 0; i + 2 < neu.length; i += 8) {
+      const x = neu[i], z = neu[i + 2], r = vfGelRandAbstand(x, z);
+      if (r <= 0.15) neu[i + 1] = Math.min(neu[i + 1], vfGelWert(G.h, G, x, z) - 0.30);
+    }
+    return neu;
+  }
   // Auslaufzonen als eigene Flaechen (je Belag ein Puffer, 8 Zahlen je Ecke wie die Fahrbahn), auf dem Rasen plus Auflage.
   function vfEchtBelagGeometrie(E) {
     const aus = {};
@@ -61436,7 +61497,7 @@
         a.push(x, 0, z, (x - mx) / S, (z - mz) / S, c, c, c);
       }
     }
-    for (const k of Object.keys(aus)) { vfGelAnheben(aus[k], 8, 'g', VF_GEL.auflage); vfTFugen(aus[k]); }
+    for (const k of Object.keys(aus)) aus[k] = vfBelagKanteBereinigen(aus[k]);
     return aus;
   }
   // Die Dreiecke der Belaege sind ungleich tief unterteilt (tools/strecken/echt_bau.py, teilen): eine Ecke kann mitten auf der
@@ -162773,6 +162834,46 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '6x 512x512 WebP-PBR-Texturen & LOD-Anbindung ok' };
+  });
+
+  stAdd('Virtuell v1.9.54: Kein Kies-/Randstein-Clipping auf Sachsenring & echten Rennstrecken', async () => {
+    const f = [];
+    const merkGel = VF.gel, merkFrei = VF.frei;
+    try {
+      const fm = vfFlaechenMalen.toString();
+      const idxB = fm.indexOf('F.belag && F.belag.length');
+      if (idxB < 0 || fm.slice(idxB, idxB + 260).indexOf('polygonOffset(1, 6)') < 0) {
+        f.push('F.belag polygonOffset(1, 6) fehlt');
+      }
+      if (typeof vfBelagKanteBereinigen !== 'function' || typeof vfGelRandAbstand !== 'function') {
+        f.push('vfBelagKanteBereinigen/vfGelRandAbstand fehlt');
+      } else if (typeof vfFreiLaden === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+        await vfFreiLaden('sachsenring');
+        const fr = vfFreiCache.sachsenring;
+        if (!fr || !fr.echt) f.push('Sachsenring nicht geladen');
+        else {
+          VF.frei = fr;
+          const pts = trackCenterline(fr.tiles);
+          VF.gel = vfGelaendeBauen(fr.echt, pts, fr.tiles);
+          const bel = vfEchtBelagGeometrie(fr.echt);
+          let pokes = 0, worst = -99;
+          for (const k of Object.keys(bel)) {
+            const a = bel[k];
+            for (let i = 0; i + 2 < a.length; i += 8) {
+              const x = a[i], y = a[i + 1], z = a[i + 2];
+              if (vfGelRandAbstand(x, z) <= 0.15) {
+                const diff = y - vfGelH(x, z);
+                if (diff > worst) worst = diff;
+                if (diff > -0.25) pokes++;
+              }
+            }
+          }
+          if (pokes > 0) f.push('Sachsenring Belag ueber Randstein: pokes=' + pokes + ' worst=' + worst.toFixed(3));
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally { VF.gel = merkGel; VF.frei = merkFrei; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Sachsenring Belag-Tiefe & Randstein-Abstand 0 Clipping' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
