@@ -47004,3 +47004,33 @@
     finally { VF.gel = merkGel; VF.frei = merkFrei; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Sachsenring Belag-Tiefe & Randstein-Abstand 0 Clipping' };
   });
+
+  stAdd('Virtuell v1.9.55: Zolder-Aufhuebschung & echte Gebaeudetexturen auf allen Strecken', async () => {
+    const f = [];
+    try {
+      if (vfKbaumDaten.toString().indexOf("indexOf('img/') === 0") < 0) f.push('vfKbaumDaten img/-Pfad fehlt');
+      if (typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+        const strecken = ['zolder', 'sachsenring', 'meppen', 'nordschleife'];
+        for (const s of strecken) {
+          const r = await fetch('img/strecken/' + s + '/szene.json');
+          if (!r.ok) { f.push(s + ' szene.json HTTP ' + r.status); continue; }
+          const m = await r.json();
+          const tx = m.texturen || [];
+          if (tx.length < 6) f.push(s + ' zu wenig Texturen: ' + tx.length);
+          if (!tx.some((x) => x.datei && x.datei.indexOf('img/tex/b_') === 0 && x.wdh)) f.push(s + ' keine wiederholte Gebaeudetextur');
+          if (s === 'zolder' && !(m.dreiecke && m.dreiecke.q >= 2900)) f.push('Zolder Landmarks fehlen: tris=' + JSON.stringify(m.dreiecke));
+        }
+        const bTex = ['b_pit', 'b_fassade', 'b_ziegel', 'b_glas', 'b_tribuene', 'b_dachrot', 'b_dach'];
+        for (const bt of bTex) {
+          const ok = await new Promise((res) => {
+            const im = new Image();
+            im.onload = () => res(im.naturalWidth === 512 && im.naturalHeight === 512);
+            im.onerror = () => res(false);
+            im.src = 'img/tex/' + bt + '.webp';
+          });
+          if (!ok) f.push('Textur ungueltig: ' + bt);
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Strecken mit 7x 512x512 Gebaeudetexturen & Zolder-Landmarks ok' };
+  });

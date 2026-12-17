@@ -2910,7 +2910,7 @@
         const nVar = meta.varianten || teileRoh.length;
         const ecken = new Float32Array(bin, 0, meta.ecken * 8), idx = new Uint16Array(bin, meta.ecken * 32, meta.indizes);
         const auf = vfKmodellAufbereiten(id, teileRoh, nVar, ecken, idx);
-        return Promise.all(texturen.map((x) => vfBildPixel(K.pfad + x.datei))).then((texs) => ({
+        return Promise.all(texturen.map((x) => vfBildPixel(x.datei && x.datei.indexOf('img/') === 0 ? x.datei : K.pfad + x.datei))).then((texs) => ({
           id, meta, teile: auf.teile, varBox: auf.varBox, nVar,
           ecken, idx,
           tex: texs[0], texs, wdh: texturen.map((x) => !!x.wdh) }));
@@ -2989,8 +2989,9 @@
           const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, D.ecken, gl.STATIC_DRAW);
           const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, D.idx, gl.STATIC_DRAW);
           const tx = D.texs.map((T, i) => {
-            const x = vfTexturHoch(gl, T, D.wdh[i], 2, true);
-            if (D.wdh[i]) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);   // Rinde: u und v wiederholt
+            const aniso = D.wdh[i] && typeof vfGrafikQual === 'function' && vfGrafikQual() ? 8 : 2;
+            const x = vfTexturHoch(gl, T, D.wdh[i], aniso, true);
+            if (D.wdh[i]) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);   // Rinde & Gebaeude: u und v wiederholt
             return x;
           });
           G.m[id] = { vbo, ibo, tx };
