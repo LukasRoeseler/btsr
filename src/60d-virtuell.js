@@ -2762,6 +2762,7 @@
       const ni = Math.min(n - 1, i + 1), lx = pts[ni].x - pts[i].x, lz = pts[ni].y - pts[i].y;
       const x = pts[i].x + nrm[i].x * d + lx * j * 0.5, z = pts[i].y + nrm[i].y * d + lz * j * 0.5;
       if (zuNah(x, z)) continue;
+      if (typeof VF !== 'undefined' && VF.gel && typeof vfGelBelag === 'function' && vfGelBelag(x, z) !== 0) continue;
       bueschel++;
       const g = 0.85 + rnd() * 0.3;
       for (let b = 0; b < VF_GRAS.halme; b++) {

@@ -47224,3 +47224,37 @@
       Object.assign(VF, { pts: merk.pts, nrm: merk.nrm, npcBogen: merk.bogen, npcRunde: merk.runde, npcIdeal: merk.ideal, npcs: merk.npcs, aktiv: merk.aktiv, frei: merk.frei });
     }
   });
+
+  stAdd('Virtuell v1.9.58: Hockenheim Boxengasse ohne Rasen (Asphalt-Fastlane, Beton-Arbeitsbereich & Markierungen)', async () => {
+    const f = [];
+    const merkGel = VF.gel, merkFrei = VF.frei;
+    try {
+      if (typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+        const d = await (await fetch('img/strecken/hockenheim.json')).json();
+        const boxB = (d.belag || []).filter((b) => b.quelle === 'boxengasse' && b.art === 'beton');
+        if (!boxB.length || !(boxB[0].tri && boxB[0].tri.length >= 3000)) f.push('Beton-Arbeitsbereich fehlt in hockenheim.json');
+        const boxM = (d.markierungen || []).filter((m) => m.quelle === 'boxengasse');
+        if (boxM.length < 30) f.push('Boxengassen-Markierungen fehlen: ' + boxM.length);
+        const E = vfEchtDaten(d);
+        VF.gel = vfGelaendeBauen(E);
+        VF.frei = { echt: E };
+        // Stichproben ueber die gesamte Boxengassen-Breite (q = 18..50 rechts der Mittellinie): nirgends Rasen (0)!
+        const p0 = d.pts[0], p1 = d.pts[1], dl = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+        const rx = -(p1[1] - p0[1]) / dl, ry = (p1[0] - p0[0]) / dl;
+        let rasenTreffer = 0;
+        for (const off of [0, 30, 60, 100, 140]) {
+          const p = d.pts[off];
+          for (const q of [18, 24, 30, 36, 44, 52]) {
+            const b = vfGelBelag(p[0] + rx * q, p[1] + ry * q);
+            if (b === 0) rasenTreffer++;
+          }
+        }
+        if (rasenTreffer > 0) f.push('Rasen in Hockenheim-Boxengasse gefunden: ' + rasenTreffer + '/30 Punkte');
+        const A = vfEchtBelagGeometrie(E);
+        if (!A.beton || A.beton.length < 4000) f.push('Beton-Puffer leer/zu klein');
+      }
+      if (vfGrasBueschel.toString().indexOf('vfGelBelag(x, z) !== 0') < 0) f.push('Grasbueschel-Sperre fuer Belag fehlt');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally { VF.gel = merkGel; VF.frei = merkFrei; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Hockenheim Boxengasse: 0/30 Rasenpunkte, Beton-Arbeitsbereich & FIA-Boxenmarkierungen ok' };
+  });

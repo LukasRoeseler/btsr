@@ -142,7 +142,10 @@
           if (bel[k] === VF_BELAG_BAHN) continue;
           const px = x0 + ix * d, py = y0 + iy * d;
           const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / den, l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / den;
-          if (l1 >= -1e-6 && l2 >= -1e-6 && l1 + l2 <= 1 + 1e-6) bel[k] = nr;
+          if (l1 >= -1e-6 && l2 >= -1e-6 && l1 + l2 <= 1 + 1e-6) {
+            bel[k] = nr;
+            if (B.quelle === 'boxengasse') g[k] = Math.min(g[k], h[k] - 0.32);
+          }
         }
       }
     }
@@ -676,20 +679,29 @@
   }
   // Auslaufzonen als eigene Flaechen (je Belag ein Puffer, 8 Zahlen je Ecke wie die Fahrbahn), auf dem Rasen plus Auflage.
   function vfEchtBelagGeometrie(E) {
-    const aus = {};
+    const aus = {}, boxAus = {};
     for (const B of E.belag) {
       const t = B.tri, S = VF_ECHT_TEX[B.art] || 8;
       if (!VF_BELAG_NR[B.art] || !Array.isArray(t) || t.length < 6) continue;
-      const a = aus[B.art] || (aus[B.art] = []);
+      const istBox = B.quelle === 'boxengasse';
+      const ziel = istBox ? boxAus : aus;
+      const a = ziel[B.art] || (ziel[B.art] = []);
       let mx = Infinity, mz = Infinity;
       for (let j = 0; j + 1 < t.length; j += 2) { mx = Math.min(mx, t[j]); mz = Math.min(mz, t[j + 1]); }
       mx = Math.floor(mx / S) * S; mz = Math.floor(mz / S) * S;
       for (let j = 0; j + 1 < t.length; j += 2) {
-        const x = t[j], z = t[j + 1], [hh] = vfRasenFleck(x * 1.7, z * 1.7), c = 1 + 0.08 * hh;
-        a.push(x, 0, z, (x - mx) / S, (z - mz) / S, c, c, c);
+        const x = t[j], z = t[j + 1], [hh] = vfRasenFleck(x * 1.7, z * 1.7), c = 1 + (istBox ? 0.035 : 0.08) * hh;
+        const y = istBox ? (vfGelH(x, z) - 0.005) : 0;
+        a.push(x, y, z, (x - mx) / S, (z - mz) / S, c, c, c);
       }
     }
     for (const k of Object.keys(aus)) aus[k] = vfBelagKanteBereinigen(aus[k]);
+    for (const k of Object.keys(boxAus)) {
+      if (aus[k]) {
+        const b = boxAus[k];
+        for (let i = 0; i < b.length; i++) aus[k].push(b[i]);
+      } else aus[k] = boxAus[k];
+    }
     return aus;
   }
   // Die Dreiecke der Belaege sind ungleich tief unterteilt (tools/strecken/echt_bau.py, teilen): eine Ecke kann mitten auf der
