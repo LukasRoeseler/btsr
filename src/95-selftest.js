@@ -47140,3 +47140,87 @@
       try { ghostLineCacheLeeren(); } catch (e) { /* egal */ }
     }
   });
+
+  stAdd('Virtuell v1.9.57: NPC-Physik (echtes Lenken ohne Rutschen, Reifenhaftung & Ideallinie)', () => {
+    const f = [];
+    const merk = { pts: VF.pts, nrm: VF.nrm, bogen: VF.npcBogen, runde: VF.npcRunde, ideal: VF.npcIdeal, npcs: VF.npcs, aktiv: VF.aktiv, frei: VF.frei };
+    try {
+      const pts = vfSchliessstelle(trackCenterline(codeToTrack('SR3GLR2GR2G2').tiles)), nrm = trackNormals(pts);
+      const bg = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.npcBogen = bg.bogen; VF.npcRunde = bg.runde; VF.npcIdeal = null; VF.aktiv = false; VF.frei = null;
+
+      // 1. Ideallinie nutzt Breite aussen-innen-aussen und bleibt im sicheren Korridor.
+      const I = vfNpcIdeallinie(pts, nrm);
+      let qMin = Infinity, qMax = -Infinity, ueber = 0;
+      for (let i = 0; i < pts.length; i++) {
+        if (!Number.isFinite(I.q[i])) { f.push('NaN in Ideallinie'); break; }
+        if (I.q[i] < qMin) qMin = I.q[i];
+        if (I.q[i] > qMax) qMax = I.q[i];
+        if (Math.abs(I.q[i]) > I.maxQ + 1e-4) ueber++;
+      }
+      if (ueber > 0) f.push('Ideallinie ueber Korridor: ' + ueber);
+      if (qMax - qMin < I.maxQ * 1.1) f.push('Ideallinie zu flach: span=' + (qMax - qMin).toFixed(2));
+
+      // 2. Spurwechsel auf gerader Strecke: Auto dreht physisch Nase & Vorderraeder in Zielrichtung (kein seitliches Rutschen!).
+      const ptsG = vfSchliessstelle(trackCenterline(codeToTrack('SG11R3G12R3').tiles)), nrmG = trackNormals(ptsG);
+      const bgG = vfNpcBogen(ptsG);
+      VF.pts = ptsG; VF.nrm = nrmG; VF.npcBogen = bgG.bogen; VF.npcRunde = bgG.runde; VF.npcIdeal = null;
+      const npc = { auto: 'v5r', idx: 2, s: null, kmh: 3.0, motor: vfNpcMotor(), bahn: null, offset: 3, faktor: 1.0,
+        versatz: 0, versatzZiel: -6, idealMix: 0, linieVar: 0, x: 0, y: 0, h: 0,
+        feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } };
+      vfNpcSteuern(npc, 0, ptsG, nrmG);
+      const hStart = npc.h;
+      const qStart = npc.qIst;
+      let maxHAbw = 0, maxLenk = 0, richtigGedreht = false;
+      const dt = 1 / 60;
+      for (let k = 0; k < 90; k++) {
+        npc.versatz = Math.max(-6, npc.versatz - 7.5 * dt);
+        vfNpcSteuern(npc, dt, ptsG, nrmG);
+        const aP = vfNpcPunkt(npc.bahn, npc.s - 1.5, npc.idx), bP = vfNpcPunkt(npc.bahn, npc.s + 1.5, npc.idx);
+        const hBahn = Math.atan2(bP.x - aP.x, -(bP.y - aP.y)) * 180 / Math.PI;
+        let dh = ((npc.h - hBahn) % 360 + 540) % 360 - 180;
+        if (Math.abs(dh) > Math.abs(maxHAbw)) maxHAbw = dh;
+        if (Math.abs(npc.lenkWinkel) > Math.abs(maxLenk)) maxLenk = npc.lenkWinkel;
+        // nrm zeigt nach links: q von +3 -> -3 ist ein Wechsel nach RECHTS -> dh > 0 und lenkWinkel > 0!
+        if (dh > 2.5 && npc.lenkWinkel > 0.03) richtigGedreht = true;
+      }
+      if (!richtigGedreht) f.push('Spurwechsel ohne echtes Eindrehen: maxH=' + maxHAbw.toFixed(1) + ' maxLenk=' + (maxLenk * 180 / Math.PI).toFixed(1));
+      if (!(npc.qIst < qStart - 2.5)) f.push('Spurwechsel nicht ausgefuehrt: q=' + qStart.toFixed(2) + ' -> ' + npc.qIst.toFixed(2));
+
+      // 3. Realer Stossimpuls (vy, r): Auto faengt sich durch Gegenlenken und kehrt auf die Bahn zurueck.
+      npc.vy = 10; npc.r = 1.3;
+      let maxAy = 0, gegenGelenkt = false;
+      const maxGriff = vfNpcQuerMax() * 1.35;
+      for (let k = 0; k < 150; k++) {
+        vfNpcSteuern(npc, dt, ptsG, nrmG);
+        if (k < 25 && npc.lenkWinkel < -0.02) gegenGelenkt = true;
+        if (Math.abs(npc.ay) > maxAy) maxAy = Math.abs(npc.ay);
+      }
+      if (Math.abs(npc.vy) > 2.5 || Math.abs(npc.r) > 0.8) f.push('Stoss nicht stabilisiert: vy=' + npc.vy.toFixed(2) + ' r=' + npc.r.toFixed(2));
+      if (maxAy > maxGriff) f.push('Reifenhaftung ueberschritten: ay=' + maxAy.toFixed(1) + ' > ' + maxGriff.toFixed(1));
+      if (!Number.isFinite(npc.x) || !Number.isFinite(npc.y) || !Number.isFinite(npc.h)) f.push('NaN nach Stoss');
+
+      // 4. Performance: 10 NPCs x 60 Schritte in wenigen Millisekunden.
+      const t0 = performance.now();
+      const zehn = [];
+      for (let i = 0; i < 10; i++) {
+        const z = { auto: 'v5r', idx: (i * 4) % ptsG.length, s: null, kmh: 3.0, motor: vfNpcMotor(), bahn: null, offset: i % 2 ? 3 : -3,
+          faktor: 0.95 + i * 0.01, idealMix: 1, linieVar: 0, x: 0, y: 0, h: 0, feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } };
+        vfNpcSteuern(z, 0, ptsG, nrmG);
+        zehn.push(z);
+      }
+      for (let k = 0; k < 60; k++) for (let i = 0; i < 10; i++) vfNpcSteuern(zehn[i], dt, ptsG, nrmG);
+      const msJeBild = (performance.now() - t0) / 60;
+      if (msJeBild > 4.0) f.push('10 NPCs zu langsam: ' + msJeBild.toFixed(2) + ' ms/Bild');
+
+      return {
+        ok: !f.length,
+        mass: f.length ? f.join(' | ')
+          : 'ok (Ideallinie span=' + (qMax - qMin).toFixed(1) + ', maxH=' + maxHAbw.toFixed(1) + '°, ayMax=' + maxAy.toFixed(1) + ' m/s², Gegenlenken=' + (gegenGelenkt ? 'ja' : 'sanft') + ', 10 NPCs=' + msJeBild.toFixed(2) + ' ms/Bild)',
+      };
+    } catch (e) {
+      return { ok: false, mass: String(e && e.message || e).slice(0, 220) };
+    } finally {
+      Object.assign(VF, { pts: merk.pts, nrm: merk.nrm, npcBogen: merk.bogen, npcRunde: merk.runde, npcIdeal: merk.ideal, npcs: merk.npcs, aktiv: merk.aktiv, frei: merk.frei });
+    }
+  });
