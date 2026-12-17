@@ -46838,3 +46838,102 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '10 NPCs, DTM-Material, OBB, Windschatten, Ueberholen, Platzmachen & NPC-Crash ok' };
   });
+
+  stAdd('Virtuell v1.9.52: Startaufstellung hinter Startlinie, Ampel-Sperre, eigene Gegner-Sounds & synchrone MP-NPCs', () => {
+    const f = [];
+    const merkPts = VF.pts, merkNrm = VF.nrm, merkZiel = VF.zielIdx, merkGel = VF.gel, merkFrei = VF.frei, merkGegen = VF.gegen;
+    const merkAmpel = VF.ampel, merkAmpelAn = VF.ampelAn, merkLaedt = VF.laedt, merkExtern = VF.extern;
+    const merkRace = typeof raceState !== 'undefined' ? raceState : undefined;
+    const merkBogen = VF.npcBogen, merkRunde = VF.npcRunde;
+    const gEl = $('race-gridscreen'), merkG = gEl ? gEl.hidden : true;
+    try {
+      const tiles = codeToTrack('SG8R3G9R3').tiles, pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const bogen = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.zielIdx = 0; VF.gegen = false; VF.frei = null; VF.gel = null;
+      VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
+
+      // 1) Carrera-Strecke: Pole (0) + 10 NPCs (1..10) alle strikt hinter der Startlinie und versetzt
+      const cPlaetze = [];
+      for (let p = 0; p <= 10; p++) {
+        const g = vfStartGitterPlatz(p, 0);
+        if (!g || !Number.isFinite(g.x) || !Number.isFinite(g.y) || !Number.isFinite(g.h)) { f.push('Carrera Platz ' + p + ' ungueltig'); continue; }
+        if (!(g.backE >= VF_AUTO.L * 1.1)) f.push('Carrera Platz ' + p + ' zu nah an Startlinie: ' + g.backE);
+        if (p > 0 && !(g.backE > cPlaetze[p - 1].backE)) f.push('Carrera Platz ' + p + ' nicht hinter Platz ' + (p - 1));
+        cPlaetze.push(g);
+      }
+      if (cPlaetze.length === 11) {
+        const d01 = Math.hypot(cPlaetze[0].x - cPlaetze[1].x, cPlaetze[0].y - cPlaetze[1].y);
+        if (!(d01 > VF_AUTO.L * 0.9)) f.push('Carrera Pole/P2 zu eng: ' + d01.toFixed(2));
+      }
+
+      // 2) Echte 1:1-Strecke (VF.gel gesetzt): exakt in den FIA-Startboxen (11 + p * 14.8 + 0.54 * L, versetzt +-half*0.42)
+      VF.gel = { echt: true };
+      const r0 = vfStartGitterPlatz(0, 0), r1 = vfStartGitterPlatz(1, 0), r10 = vfStartGitterPlatz(10, 0);
+      if (!r0 || !r1 || !r10) f.push('Echt-Strecke Startbox fehlt');
+      else {
+        const soll0 = 11 + VF_AUTO.L * 0.54, soll1 = 11 + 14.8 + VF_AUTO.L * 0.54;
+        if (Math.abs(r0.backE - soll0) > 0.25) f.push('FIA Pole backE=' + r0.backE + ' soll=' + soll0);
+        if (Math.abs(r1.backE - soll1) > 0.25) f.push('FIA P2 backE=' + r1.backE + ' soll=' + soll1);
+        if (!(r0.offset < 0 && r1.offset > 0)) f.push('FIA Versatz wechselt nicht links/rechts');
+        if (!(r10.backE > r1.backE)) f.push('FIA P11 nicht hinter P2');
+      }
+
+      // 3) Ampel-Sperre: Rot sperrt ALLE Autos, Gruen gibt frei
+      VF.laedt = false; VF.ampel = null; VF.ampelAn = 0; VF.extern = null;
+      if (gEl) gEl.hidden = true;
+      if (typeof raceState !== 'undefined') raceState = 'racing';
+      if (vfNpcStartGesperrt()) f.push('Start faelschlich gesperrt bei Gruen/racing');
+
+      VF.ampel = { t0: performance.now(), aus: 5000 };
+      if (!vfNpcStartGesperrt()) f.push('VF.ampel sperrt nicht');
+      const testNpc = { idx: r1 ? r1.idx : 5, s: 120, kmh: 0, offset: 2, motor: vfNpcMotor(), bahn: null, faktor: 1, x: 0, y: 0, h: 0 };
+      vfNpcSteuern(testNpc, 0.25, pts, nrm);
+      if (testNpc.kmh !== 0 || testNpc.s !== 120) f.push('NPC fuhr bei roter Ampel los: kmh=' + testNpc.kmh + ' s=' + testNpc.s);
+
+      VF.ampel = null; VF.ampelAn = 3;
+      if (!vfNpcStartGesperrt()) f.push('VF.ampelAn=3 sperrt nicht');
+      VF.ampelAn = 0;
+      if (typeof raceState !== 'undefined') {
+        raceState = 'countdown';
+        if (!vfNpcStartGesperrt()) f.push('raceState=countdown sperrt nicht');
+        raceState = 'idle'; VF.extern = 'rennen';
+        if (!vfNpcStartGesperrt()) f.push('extern=rennen + idle sperrt nicht');
+      }
+
+      // 4) Eigene Gegner-Sounds (Vorladen, Doppler-Parameter & sauberes Stoppen)
+      if (typeof vfNpcStimmeVorladen !== 'function') f.push('vfNpcStimmeVorladen fehlt');
+      if (typeof vfNpcStimmeTick !== 'function') f.push('vfNpcStimmeTick fehlt');
+      if (typeof vfNpcStimmeStopp !== 'function') f.push('vfNpcStimmeStopp fehlt');
+      if (typeof vfNpcTonFaktor === 'function') {
+        const t1 = vfNpcTonFaktor('c5r'), t2 = vfNpcTonFaktor('f296gt3');
+        if (t1 === t2) f.push('vfNpcTonFaktor unterscheidet Autos nicht');
+      }
+      try {
+        vfNpcStimmeTick(testNpc, 'c5r', 0.8, -0.4, 1.07);
+        vfNpcStimmeStopp(testNpc);
+      } catch (e) { f.push('vfNpcStimmeTick/Stopp Fehler: ' + e.message); }
+
+      // 5) Synchrone Multiplayer-NPCs (Host fuehrt gemeinsame NPCs inkl. Lackierung & bis 10 NPCs; Gast startet keine doppelten)
+      if (typeof EO_NPC_MAX === 'number' && EO_NPC_MAX < 10) f.push('EO_NPC_MAX=' + EO_NPC_MAX);
+      const tsMp = 123456;
+      const o9 = eoNpcOrtLesen(eoNpcOrtPacken({ nr: 9, virt: true, v: 0.6123, q: 1.7, runde: 3, steht: false }));
+      if (!o9 || o9.nr !== 9 || !o9.virt || Math.abs(o9.v - 0.6123) > 1e-4 || Math.abs(o9.q - 1.7) > 0.06) f.push('MP-NPC nr=9 Ort: ' + JSON.stringify(o9));
+      const i9 = eoNpcLesen(eoNpcInfoPaket({ nr: 9, virt: true, farbe: '#cc2211', modell: 3, lv: 2, name: '' }, tsMp));
+      if (!i9 || i9.nr !== 9 || i9.lv !== 2 || !i9.virt || i9.modell !== 3) f.push('MP-NPC nr=9/lv Info: ' + JSON.stringify(i9));
+      const z9 = eoNpcLesen(eoNpcZeitPaket({ nr: 9, runden: 4, summe: 95000, letzte: 23000, beste: 22500 }, tsMp));
+      if (!z9 || z9.nr !== 9 || z9.runden !== 4 || z9.beste !== 22500) f.push('MP-NPC nr=9 Zeit: ' + JSON.stringify(z9));
+      const merkHostNpc = VF.mpHostNpc, merkNpcs5 = VF.npcs;
+      VF.mpHostNpc = true; VF.npcs = [testNpc];
+      vfNpcStarten(null, 0);
+      if (VF.npcs.length !== 0) f.push('Gast spawnte trotz VF.mpHostNpc lokale NPCs: ' + VF.npcs.length);
+      VF.mpHostNpc = merkHostNpc; VF.npcs = merkNpcs5;
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      VF.pts = merkPts; VF.nrm = merkNrm; VF.zielIdx = merkZiel; VF.gel = merkGel; VF.frei = merkFrei; VF.gegen = merkGegen;
+      VF.ampel = merkAmpel; VF.ampelAn = merkAmpelAn; VF.laedt = merkLaedt; VF.extern = merkExtern;
+      VF.npcBogen = merkBogen; VF.npcRunde = merkRunde;
+      if (gEl) gEl.hidden = merkG;
+      if (typeof raceState !== 'undefined' && merkRace !== undefined) raceState = merkRace;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startaufstellung hinter Startlinie, Ampel-Sperre & Gegner-Sounds ok' };
+  });

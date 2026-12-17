@@ -4477,8 +4477,67 @@
     return { idx: i, x: p.x + nr.x * off, y: p.y + nr.y * off, offset: off, weg };
   }
   function vfMpGitterPlatz(platz, start) {
-    if (!VF.gegen) { const g = vfGitterPlatz(platz); if (g) return g; }
-    return vfMpGitterRechnen(VF.pts, VF.nrm, start, platz, VF_AUTO_START.L, VF_MP_GITTER.quer);
+    return vfStartGitterPlatz(platz, typeof start === 'number' ? start : VF.zielIdx);
+  }
+  // v1.9.52: Einheitliche Startaufstellung fuer Spieler (Platz 0 / Pole) und alle NPCs (Platz 1..10):
+  // garantiert jedes Auto (inkl. Frontstossstange) strikt HINTER der Start-/Ziellinie (VF.zielIdx),
+  // exakt in Fahrtrichtung ausgerichtet und auf echten 1:1-Rennstrecken mittig in den gemalten FIA-Startboxen.
+  function vfStartGitterPlatz(platz, zielIdx) {
+    const pts = VF.pts, nrm = VF.nrm;
+    if (!pts || !pts.length || !nrm) return null;
+    const n = pts.length, pNr = Math.max(0, platz | 0);
+    const zIdx = (((typeof zielIdx === 'number' ? zielIdx : (VF.zielIdx || 0)) % n) + n) % n;
+    const kursAn = (i) => {
+      const a = pts[i], b = pts[(i + 1) % n];
+      return Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI;
+    };
+    const zurueckAb = (abIdx, dist, off) => {
+      let runde = 0;
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; runde += Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y); }
+      const zielDist = Math.min(Math.max(0, dist), Math.max(0, runde * 0.80));
+      let i = ((abIdx % n) + n) % n, acc = 0, schritte = 0, rest = 0, prevI = i;
+      while (acc < zielDist && schritte++ < n) {
+        prevI = i;
+        const j = (i - 1 + n) % n;
+        const seg = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+        if (acc + seg >= zielDist && seg > 1e-6) {
+          rest = (zielDist - acc) / seg;
+          const x0 = pts[i].x + (pts[j].x - pts[i].x) * rest;
+          const y0 = pts[i].y + (pts[j].y - pts[i].y) * rest;
+          const nx = nrm[j].x, ny = nrm[j].y;
+          return { idx: j, x: x0 + nx * off, y: y0 + ny * off, h: kursAn(j), offset: off, backE: zielDist };
+        }
+        acc += seg;
+        i = j;
+      }
+      const p = pts[i], nr = nrm[i];
+      return { idx: i, x: p.x + nr.x * off, y: p.y + nr.y * off, h: kursAn(i), offset: off, backE: acc };
+    };
+    // 1) Freie Strecke mit festen DXF-Startboxen (z. B. Toernerschleife)
+    if (!VF.gegen && VF.frei && VF.frei.gitter && Array.isArray(VF.frei.gitter.plaetze) && VF.frei.gitter.plaetze.length) {
+      const g = vfGitterPlatz(pNr);
+      if (g) return Object.assign(g, { h: kursAn(g.idx) });
+      const letzte = vfGitterPlatz(VF.frei.gitter.plaetze.length - 1);
+      if (letzte) {
+        const extra = pNr - (VF.frei.gitter.plaetze.length - 1);
+        const q = (pNr % 2 === 0 ? -1 : 1) * Math.min(3.2, Math.max(1.4, vfHalbW() * 0.40));
+        return zurueckAb(letzte.idx, extra * VF_AUTO.L * 1.65, q);
+      }
+    }
+    // 2) Echte 1:1-Asphalt-Rennstrecken (Hockenheim, Zolder, Sachsenring, Meppen, Nordschleife):
+    // exakt in den gemalten FIA-Startboxen (11 + g * 14,8 Einheiten hinter Start/Ziel, versetzt +-half * 0,42).
+    if (!VF.gegen && VF.gel) {
+      const backE = 11 + pNr * 14.8 + VF_AUTO.L * 0.54;
+      const off = (pNr % 2 === 0 ? -1 : 1) * vfHalbW() * 0.42;
+      return zurueckAb(zIdx, backE, off);
+    }
+    // 3) Gebaute Carrera-Bahn oder Gegenrichtung: garantiert komplett hinter Start/Ziel (Nase >= 0,65 * L vor der Linie).
+    const abPole = Math.max(VF_AUTO.L * 1.15, 7.0);
+    const backE = abPole + pNr * VF_AUTO.L * 1.45;
+    const hatFeld = !!VF.mpGitter || vfNpcAnzahl() > 0;
+    const quer = Math.min(3.0, Math.max(1.2, vfHalbW() * 0.36));
+    const off = (pNr === 0 && !hatFeld) ? 0 : (pNr % 2 === 0 ? 1 : -1) * quer;
+    return zurueckAb(zIdx, backE, off);
   }
   // So weit (s) voraus liest der NPC sein Zieltempo: die Bremse wirkt verhaeltnisgleich zum Fehlbetrag,
   // also traf er mit 0,3 s zu spaet ein (gemessen 15,6 m/s^2 statt 13 am Kurveneingang).
@@ -5368,9 +5427,13 @@
   // laeuft die Startampel ueber 70-race.js (Startbildschirm #race-gridscreen, raceState === 'countdown')
   // statt ueber VF.ampel. Bis die Ampel aus ist (raceState === 'racing'), bleiben alle virtuellen NPCs stehen.
   function vfNpcStartGesperrt() {
-    if (VF.laedt || VF.ampel) return true;
+    if (VF.laedt || VF.ampel || (VF.ampelAn && VF.ampelAn > 0)) return true;
     const g = $('race-gridscreen');
     if (g && !g.hidden) return true;
+    if (VF.schicht && VF.schicht.querySelector('.vf-ampel')) return true;
+    const ov = $('ampel-overlay');
+    if (ov && ov.classList.contains('on') && ov.querySelector('.ampel-lamp.red')) return true;
+    if (typeof rennintroAktiv === 'function' && rennintroAktiv()) return true;
     if (typeof raceState !== 'undefined') {
       if (raceState === 'countdown') return true;
       if (VF.extern === 'rennen' && raceState === 'idle') return true;
@@ -5549,6 +5612,16 @@
       pl = { wer: null, s: VF.npcBogen[VF.idx] || 0, q: (VF.x - p.x) * nr.x + (VF.y - p.y) * nr.y, kmh: Math.max(0, physEngine.state.speedKmh || 0) };
       autos.push(pl);
     }
+    // v1.9.52: Host-NPCs nehmen auch auf menschliche Online-Gaeste Ruecksicht (Ueberholen, Abstand, Windschatten).
+    if (typeof im !== 'undefined' && im && im.an && im.rennen && im.geister) {
+      const K = vfPfadK();
+      for (const pid of Object.keys(im.geister)) {
+        const g = im.geister[pid], o = g && g.o;
+        if (!o || !Number.isFinite(o.s)) continue;
+        const gKmh = K > 0 && R > 0 ? Math.max(0, Math.min(340, (Number(g.rateMittel || g.rate || 0) * R) / K)) : 0;
+        autos.push({ wer: null, s: o.s, q: o.q || 0, kmh: gKmh });
+      }
+    }
     for (const n of VF.npcs) {
       if (n.koAus || n.derbyAus || n.raus) continue;
       autos.push({ wer: n, s: VF.npcBogen[n.idx] || 0, q: (n.offset || 0) + (n.versatz || 0), kmh: n.kmh || 0 });
@@ -5640,16 +5713,33 @@
       n.lenkSpur = dt > 0 ? Math.max(-0.18, Math.min(0.18, (schritt / Math.max(dt, 0.016)) * 0.025)) : 0;
     }
   }
-  // v1.7.10 / v1.9.51: Motorstimmen der NPCs (auf die 3 naechsten NPCs begrenzt fuer starke Performance bei 10 NPCs).
+  // v1.7.10 / v1.9.52: Motorstimmen der NPCs (lokal + synchronisierte Host-NPCs auf Gaesten, 3 naechste, eigener Klang + Doppler + Stereo).
   function vfNpcStimmen() {
-    if (typeof vfNpcStimmeTick !== 'function' || !VF.npcs) return;
-    const h = VF.h * Math.PI / 180, latX = Math.cos(h), latY = Math.sin(h), L = VF_AUTO.L;
+    if (typeof vfNpcStimmeTick !== 'function') return;
+    const h = VF.h * Math.PI / 180, fwdX = Math.sin(h), fwdY = -Math.cos(h), latX = Math.cos(h), latY = Math.sin(h);
+    const L = VF_AUTO.L, reich = 18 * L, reich2 = reich * reich;
+    const pMs = (typeof physEngine !== 'undefined' && physEngine && physEngine.state ? Math.abs(physEngine.state.speedKmh || 0) : 0) / 3.6;
+    const pVx = fwdX * pMs, pVy = fwdY * pMs;
     const aktiv = [];
-    for (const n of VF.npcs) {
+    for (const n of (VF.npcs || [])) {
       if (n.koAus || n.derbyAus) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
       const dx = n.x - VF.x, dy = n.y - VF.y, d2 = dx * dx + dy * dy;
-      if (d2 > (14 * L) * (14 * L)) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
-      aktiv.push({ n, dx, dy, d: Math.sqrt(d2) });
+      if (d2 > reich2) { if (n.stimme) vfNpcStimmeStopp(n); continue; }
+      aktiv.push({ n, x: n.x, y: n.y, h: n.h || 0, kmh: n.kmh || 0, auto: n.auto, dx, dy, d: Math.sqrt(d2) });
+    }
+    if (VF.mpHostNpc && typeof eoNpcWeltListe === 'function') {
+      for (const fn of eoNpcWeltListe()) {
+        const e = fn.e;
+        const dx = fn.x - VF.x, dy = fn.y - VF.y, d2 = dx * dx + dy * dy;
+        if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); continue; }
+        if (!e.motor) e.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
+        const kmh = fn.kmh || 0, load = kmh > 1 ? Math.min(0.95, 0.25 + kmh / 260) : 0;
+        const gangSpan = kmh > 1 ? ((kmh % 55) / 55) : 0;
+        e.motor.state.speedKmh = kmh;
+        e.motor.state.engineLoad = load;
+        e.motor.state.rpm = kmh > 1 ? (2400 + gangSpan * 4800 + Math.min(1800, kmh * 6)) : 1350;
+        aktiv.push({ n: e, x: fn.x, y: fn.y, h: fn.h || 0, kmh, auto: fn.auto, dx, dy, d: Math.sqrt(d2) });
+      }
     }
     if (aktiv.length > 3) {
       aktiv.sort((a, b) => a.d - b.d);
@@ -5657,10 +5747,15 @@
       aktiv.length = 3;
     }
     for (let i = 0; i < aktiv.length; i++) {
-      const { n, dx, dy, d } = aktiv[i];
-      const nah = Math.max(0, Math.min(1, 1 - (d - 2 * L) / (12 * L)));
-      const pan = d > 0.01 ? (dx * latX + dy * latY) / d : 0;
-      vfNpcStimmeTick(n, VF_MOTOR_FEST[n.auto] || '', nah, pan);
+      const a = aktiv[i], { n, dx, dy, d } = a;
+      const norm = Math.max(0, Math.min(1, 1 - (d - 1.5 * L) / (16.5 * L)));
+      const nah = Math.pow(norm, 1.25);
+      const ux = d > 0.01 ? dx / d : 0, uy = d > 0.01 ? dy / d : 0;
+      const pan = ux * latX + uy * latY;
+      const nh = a.h * Math.PI / 180, nMs = Math.max(0, a.kmh) / 3.6;
+      const vAnn = (pVx - Math.sin(nh) * nMs) * ux + (pVy + Math.cos(nh) * nMs) * uy;
+      const dop = Math.max(0.86, Math.min(1.16, 1 + vAnn / 140));
+      vfNpcStimmeTick(n, VF_MOTOR_FEST[a.auto] || '', nah, pan, dop);
     }
   }
   // ---- GETEILTER BILDSCHIRM (v1.7.24, WIP) ---------------------------------------------------------------------------
@@ -6045,7 +6140,12 @@
   }
   // Aus virtuellBeenden: wer die Fahrt selbst beendet (Options, Esc), beendet auch das Tutorial.
   function vfTutFahrtZu() { if (vfTut && !vfTut.wechsel) setTimeout(() => vfTutEnde(false), 0); }
-  function vfNpcStimmenAus() { if (VF.npcs && typeof vfNpcStimmeStopp === 'function') VF.npcs.forEach(vfNpcStimmeStopp); }
+  function vfNpcStimmenAus() {
+    if (VF.npcs && typeof vfNpcStimmeStopp === 'function') VF.npcs.forEach(vfNpcStimmeStopp);
+    if (typeof eoNpc !== 'undefined' && eoNpc && eoNpc.fern && typeof vfNpcStimmeStopp === 'function') {
+      Object.keys(eoNpc.fern).forEach((k) => { if (eoNpc.fern[k] && eoNpc.fern[k].stimme) vfNpcStimmeStopp(eoNpc.fern[k]); });
+    }
+  }
   function vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmh) {
     const K = vfPfadK(), vU = Math.max(0, kmh || 0) * K;
     const seite = lat > 0.05 ? 1 : lat < -0.05 ? -1 : (npc.offset || 0) >= 0 ? 1 : -1;
@@ -6074,6 +6174,8 @@
   }
   // NPCs anlegen: Anzahl aus der Garage, Skins zufaellig ohne Zuruecklegen aus den echten Modellen.
   function vfNpcStarten(gl, start) {
+    // v1.9.52: Im Mehrspieler mit virtuellem Host fuehrt allein der Host die gemeinsamen NPCs (kein doppeltes lokales Feld).
+    if (VF.mpHostNpc) { VF.npcs = []; return; }
     const nAnzahl = vfNpcAnzahl();
     VF.npcs = [];
     if (nAnzahl <= 0 || !VF.tprog) return;
@@ -6087,42 +6189,53 @@
     const dvL = vfDvListe(VF.tiles, VF.gegen, VF.frei);   // v1.7.86: Drivatare, schnellster zuerst
     const n = VF.pts.length;
     const querGrid = Math.min(3.0, Math.max(1.5, vfHalbW() * 0.42));
+    const zielStart = typeof VF.zielIdx === 'number' ? VF.zielIdx : start;
     for (let k = 0; k < nAnzahl; k++) {
       const auto = pool[k % pool.length];
-      // Startaufstellung: Zeile 1 hinter der Startlinie (k=0,1), Zeile 2 (k=2,3), ...; links/rechts.
       const reihe = Math.floor((k + 1) / 2);
-      // Freie Strecke mit Startaufstellung: NPC k auf Platz k+1 (hinter dem Spieler auf der Pole).
-      // v1.8.155: im gemeinsamen Internet-Rennen hinter allen Menschen (vfMpGitterPlatz).
-      // v1.9.51: bei bis zu 10 NPCs sauber auf vfMpGitterRechnen ausweichen, wenn weniger feste Boxen da sind.
-      const platz = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart)
-        : (VF.gegen ? null : vfGitterPlatz(k + 1))
-        || (nAnzahl > 3 ? vfMpGitterRechnen(VF.pts, VF.nrm, start, k + 1, VF_AUTO.L, querGrid) : null);
+      // v1.9.52: Alle NPCs stehen strikt hinter der Startlinie und sauber versetzt hinter dem Spieler (Pole = Platz 0).
+      const platz = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.menschen + k, VF.mpStart) : vfStartGitterPlatz(k + 1, zielStart);
       const startIdx = platz ? platz.idx : vfGridKachel(start, reihe);
       const rRnd = () => (rng ? rng() : Math.random());
       const faktor = nAnzahl <= 3 ? (0.97 + 0.03 * k) : (0.93 + 0.11 * (k / Math.max(1, nAnzahl - 1)) + (rRnd() - 0.5) * 0.015);
+      const lvListe = typeof VF_LIVREES !== 'undefined' && VF_LIVREES[auto] && VF_LIVREES[auto].length ? VF_LIVREES[auto] : null;
+      const lvEintrag = lvListe ? lvListe[k % lvListe.length] : null;
+      const livreeId = lvEintrag ? (Array.isArray(lvEintrag) ? lvEintrag[0] : (lvEintrag.id || '')) : '';
       const npc = {
-        auto, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null,
+        auto, livree: livreeId, modell: null, P: null, idx: startIdx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null,
         offset: platz ? platz.offset : (k % 2 === 0) ? querGrid : -querGrid,
         faktor, aggro: 0.30 + rRnd() * 0.62, fehlerRate: 0.008 + rRnd() * 0.020,
         verbremser: null, verbremserBis: 0, wackel: 0, wackelV: 0, stossLat: 0, windschatten: 0, lenkSpur: 0,
-        x: 0, y: 0, h: 0, raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0,
+        x: platz ? platz.x : 0, y: platz ? platz.y : 0, h: platz ? platz.h : 0,
+        startIdx, startX: platz ? platz.x : null, startY: platz ? platz.y : null, startH: platz ? platz.h : null, startS: null,
+        raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0,
         feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 },
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
       if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
       vfNpcBoxStart(npc, k);   // v1.7.115: Tank, Reifen, Boxenplatz
+      const Bnpc = vfNpcBahn(npc, VF.pts, VF.nrm);
+      if (platz && typeof platz.backE === 'number' && Bnpc && Bnpc.bogen && Bnpc.runde > 0) {
+        const zS = Bnpc.bogen[zielStart] || 0;
+        npc.s = ((zS - platz.backE) % Bnpc.runde + Bnpc.runde) % Bnpc.runde;
+      }
       vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
+      if (platz && !(typeof platz.backE === 'number')) {
+        npc.x = platz.x; npc.y = platz.y; npc.h = platz.h;
+      }
+      npc.startX = npc.x; npc.startY = npc.y; npc.startH = npc.h; npc.startS = npc.s;
       VF.npcs.push(npc);
       vfModellDaten(VF_MODELL_PFADE[auto]).then((daten) => {
         if (!VF.aktiv || VF.gl !== gl) return;
         npc.modell = vfModellBauen(gl, daten, VF_MODELL_PFADE[auto]);
-        if (typeof VF_LIVREES !== 'undefined' && VF_LIVREES[auto] && VF_LIVREES[auto].length) {
-          const lv = VF_LIVREES[auto][k % VF_LIVREES[auto].length];
-          if (lv && lv.id) npc.modell.livreeFest = lv.id;
-        }
+        if (npc.livree) npc.modell.livreeFest = npc.livree;
         vfModellLodLaden(gl, npc.modell, VF_MODELL_PFADE[auto]);   // v1.7.32
         npc.P = vfHandlingProfil(vfPhysikAus(daten.meta.physik));
       }).catch(() => { npc.modellFehl = true; /* NPC ohne Modell bleibt unsichtbar */ });
+    }
+    // v1.9.52: Eigene Motorklaenge aller aktiven Gegner sofort vorladen.
+    if (typeof vfNpcStimmeVorladen === 'function') {
+      vfNpcStimmeVorladen(VF.npcs.map((x) => VF_MOTOR_FEST[x.auto] || '').filter(Boolean));
     }
   }
   // Fahrprofil fuer vfDynamik aus den Daten der .xml. Die Reibwerte von Speed Dreams sind ohne den dortigen
@@ -8982,22 +9095,35 @@
       VF.modusZeit += dt;
       if (VF.modusZeit >= VF.limit * 60) vfRennenEnde();
     }
-    const sp = vfSpielerSchritt(dt, st, 1);
+    // v1.9.52: Waehrend Rot/Countdown stehen ALLE Autos (Spieler und NPCs) fest auf ihrer Startbox.
+    const startGesperrt = vfNpcStartGesperrt();
+    let physMs = 0, ortMs = 0;
+    if (startGesperrt) {
+      VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
+      if (typeof VF.startIdx === 'number') VF.idx = VF.startIdx;
+      st.speedKmh = 0;
+      if (VF.dp) VF.dpKmh = 0;
+      if (VF.dyn) { VF.dyn.vy = 0; VF.dyn.r = 0; }
+    } else {
+      const sp = vfSpielerSchritt(dt, st, 1);
+      physMs = sp.physMs; ortMs = sp.ortMs;
+    }
     // v1.8.171: exakter Zeitpunkt der Physik-Lage + sofortiger P2P-Sendetakt ohne setInterval-Verzug.
     VF.ortAt = Date.now();
     if (typeof imP2pNachPhysik === 'function') imP2pNachPhysik();
-    const physMs = sp.physMs, ortMs = sp.ortMs;
-    vfSplitSchritt(dt);   // v1.7.24: Spieler 2 (geteilter Bildschirm)
+    if (!startGesperrt) vfSplitSchritt(dt);   // v1.7.24 / v1.9.52: Spieler 2 wartet bei Rot mit
     vfSplitSpaet(now);    // v1.7.140: zweites Pad erst waehrend der Fahrt aufgetaucht
     vfUltraFxSchritt(dt);   // v1.7.26: Teilchen, Dreck, Bremsglut
     // NPCs: folgen ihrer Spur mit Stufe-1-Tempo und bremsen vor Kurven (vfNpcSteuern).
     // DIAGNOSE (temporaer, Latenz): Zeit fuer NPC-Steuerung + Kollision (vfVerkehr).
     const tNpc0 = performance.now();
     if (VF.npcs && VF.npcBogen) {
-      if (vfNpcStartGesperrt()) {
+      if (startGesperrt) {
         for (const npc of VF.npcs) {
           npc.kmh = 0; npc.ax = 0; npc.ay = 0;
           if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+          if (npc.startS !== null && npc.startS !== undefined) npc.s = npc.startS;
+          if (npc.startX !== null && npc.startX !== undefined) { npc.x = npc.startX; npc.y = npc.startY; npc.h = npc.startH; }
         }
       } else {
         vfNpcVerkehrPlanen(dt);   // v1.7.4: Abstand, Spurwechsel
@@ -9514,6 +9640,27 @@
       }
     }
     if (VF.npcs && VF.npcs.length > 1) vfNpcGegenseitig(dt, randLat);
+    // v1.9.52: Auf Gaesten auch OBB-Kontakt & Windschatten gegen die synchronisierten Host-NPCs rechnen.
+    if (VF.mpHostNpc && typeof eoNpcWeltListe === 'function') {
+      for (const fn of eoNpcWeltListe()) {
+        const dx = fn.x - VF.x, dy = fn.y - VF.y;
+        const long = dx * fwdX + dy * fwdY, lat = dx * latX + dy * latY;
+        if (long > VF_AUTO.L * 0.6 && long < VF_AUTO.L * 4.5 && Math.abs(lat) < VF_AUTO.B * 1.4 && (fn.kmh || 0) > 1) {
+          dirty = Math.max(dirty, 1 - (long - VF_AUTO.L * 0.6) / (VF_AUTO.L * 3.9));
+        }
+        const k = vfKontakt2(VF.x, VF.y, VF.h, mP.L, mP.B, fn.x, fn.y, fn.h, VF_AUTO.L, VF_AUTO.B);
+        if (!k) { fn.e.kontakt = false; continue; }
+        VF.x += k.nx * k.pen * 0.85; VF.y += k.ny * k.pen * 0.85;
+        if (!fn.e.kontakt) {
+          fn.e.kontakt = true;
+          const dv = Math.abs(vAbs - (fn.kmh || 0)) / 3.6;
+          if (dv > 2.0) {
+            physEngine.state.speedKmh = Math.max(0, (physEngine.state.speedKmh || 0) * 0.86);
+            if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(dv);
+          }
+        }
+      }
+    }
     if (physEngine.state) physEngine.state.dirtyAir += (dirty - (physEngine.state.dirtyAir || 0)) * Math.min(1, (dt || 0) * 4);
   }
   // v1.9.51: Realistische NPC-gegen-NPC-Kollisionen (OBB-Trennung, Impuls, Funken/Rauch, gelegentliche Rennunfaelle).
@@ -12032,6 +12179,15 @@
     if (el) [...el.children].forEach((l, i) => l.classList.toggle('an', i < an));
     if (physEngine && physEngine.state) physEngine.state.speedKmh = 0;
     VF.x = VF.startX; VF.y = VF.startY; VF.h = VF.startH;
+    if (VF.npcs) {
+      for (const npc of VF.npcs) {
+        npc.kmh = 0; npc.ax = 0; npc.ay = 0;
+        if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = 0;
+        if (npc.startS !== null && npc.startS !== undefined) npc.s = npc.startS;
+        if (npc.startX !== null && npc.startX !== undefined) { npc.x = npc.startX; npc.y = npc.startY; npc.h = npc.startH; }
+      }
+      vfNpcStimmen();   // v1.9.52: Gegner-Motoren schon in der Startaufstellung hoerbar im Leerlauf
+    }
     return true;
   }
   // v1.6.91 BESTELLT: "In virtual driving, tank is not refilled on restart; make tank, tires, etc. always
@@ -12153,6 +12309,7 @@
     // vorige Strecke wieder her (VF.tilesVorher).
     VF.mpGitter = opts.mp && Number.isFinite(opts.mp.platz)
       ? { platz: Math.max(0, Math.min(15, opts.mp.platz | 0)), menschen: Math.max(1, Math.min(16, opts.mp.menschen | 0)) } : null;
+    VF.mpHostNpc = !!(opts.mp && opts.mp.hostNpc);   // v1.9.52: Host fuehrt gemeinsame NPCs fuer alle Gaeste
     if (VF.mpGitter && currentTrackTiles !== tiles) currentTrackTiles = tiles;
     // v1.6.102: Mindestzeit fuer die beste 3er-Serie (freie Strecke 1 s, sonst aus dem Code).
     try { VF.zeitLauf.minMs = freiK ? 1000 : chMinRundeMs({ code: trackToCode(tiles), runden: 1 }); } catch (e) { VF.zeitLauf.minMs = 1000; }
@@ -12535,14 +12692,15 @@
       if (bb) for (let i = 0; i < bb.length; i++) bm = Math.max(bm, bb[i] || 0);
       VF.boxMax = bm; VF.boxN = bm > 0 ? Array.prototype.filter.call(bb, (x) => (x || 0) > bm * 0.5).length : 0;
       VF.boxDurch = 0; VF.boxBesucht = null; VF.inBox = false; }
-    // Freie Strecke mit Startaufstellung (aus dem Fork gnen54): der Spieler steht auf dem ersten Platz (Pole).
-    // v1.8.155: im gemeinsamen Internet-Rennen auf seinem Platz der Aufstellung (VF.mpStart = Platz der Pole).
-    VF.mpStart = start;
-    const pole = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : VF.gegen ? null : vfGitterPlatz(0);
+    // v1.9.52: Einheitliche Startaufstellung hinter Start/Ziel fuer Spieler (Pole = Platz 0) und NPCs.
+    VF.mpStart = VF.zielIdx;
+    start = VF.zielIdx;
+    const pole = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : vfStartGitterPlatz(0, VF.zielIdx);
     if (pole) start = pole.idx;
-    Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: VF.pts[start].heading, idx: start, zaehler: 0, kachel: -2,
+    const startH = pole && typeof pole.h === 'number' ? pole.h : VF.pts[start].heading;
+    Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: startH, idx: start, startIdx: start, zaehler: 0, kachel: -2,
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
-                        startX: pole ? pole.x : VF.pts[start].x, startY: pole ? pole.y : VF.pts[start].y, startH: VF.pts[start].heading });
+                        startX: pole ? pole.x : VF.pts[start].x, startY: pole ? pole.y : VF.pts[start].y, startH });
     VF.besteGeladen = false;
     if ((!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
@@ -12556,7 +12714,7 @@
     try { vfTouchAktualisieren(); } catch (e) { /* egal */ }   // v1.6.37: Heli-Sticks erst jetzt bekannt (VF.hubschrauber)
     physEngine.state.speedKmh = 0;
     // Ladebild (siehe vfLadeSchritt): ab hier zaehlt die Ladezeit.
-    VF.laedt = true; VF.ladeAb = performance.now(); VF.ampel = null;
+    VF.laedt = true; VF.ladeAb = performance.now(); VF.ampel = null; VF.ampelAn = 0;
     schicht.addEventListener('click', (e) => {
       const b = e.target.closest('[data-vf]');
       if (!b) return;
@@ -13704,6 +13862,7 @@
     VF.himmelRaum = false;   // v1.8.95
     VF.freiId = '';
     VF.mpGitter = null;   // v1.8.155
+    VF.mpHostNpc = false;   // v1.9.52
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
     VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
