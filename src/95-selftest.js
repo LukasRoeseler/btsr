@@ -23024,11 +23024,13 @@
 
   stAdd('Virtuell: NPCs folgen der Mittellinie und drosseln in der Kurve', () => {
     const f = [];
-    // Anzahl: nur 0-3, sonst Standard 3.
+    // Anzahl: nur 0-VF_NPC_MAX (10), sonst Standard 3.
     const merk = localStorage.getItem(VF_NPC_STORE);
     try {
-      localStorage.setItem(VF_NPC_STORE, '5');
-      if (vfNpcAnzahl() !== 3) f.push('Anzahl ueber 3 faellt nicht auf 3 zurueck');
+      localStorage.setItem(VF_NPC_STORE, '15');
+      if (vfNpcAnzahl() !== 3) f.push('Anzahl ueber ' + VF_NPC_MAX + ' faellt nicht auf 3 zurueck');
+      localStorage.setItem(VF_NPC_STORE, '10');
+      if (vfNpcAnzahl() !== 10) f.push('Anzahl 10 nicht uebernommen');
       localStorage.setItem(VF_NPC_STORE, '-1');
       if (vfNpcAnzahl() !== 3) f.push('Anzahl unter 0 faellt nicht auf 3 zurueck');
       localStorage.setItem(VF_NPC_STORE, '2');
@@ -46770,4 +46772,69 @@
       p2ScreenRender();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '2P sichtbar, 3P/4P ausgeblendet' };
+  });
+
+  // v1.9.51: DTM-RD3-Skybox & Echt-Asphalt-Glanz, bis zu 10 NPCs, OBB-Kollisionen (inkl. NPC-vs-NPC),
+  // Ueberholmanoever + Windschatten, Verbremser & faires Platzmachen fuer menschliche Spieler.
+  stAdd('Virtuell v1.9.51: DTM-Skybox, Echt-Asphalt-Glanz, 10 NPCs, OBB-Kollisionen & KI-Rennverhalten', () => {
+    const f = [];
+    const merkStore = localStorage.getItem(VF_NPC_STORE);
+    const merkNpcs = VF.npcs, merkBogen = VF.npcBogen, merkRunde = VF.npcRunde;
+    const merkPts = VF.pts, merkNrm = VF.nrm, merkAktiv = VF.aktiv;
+    const merkX = VF.x, merkY = VF.y, merkIdx = VF.idx, merkHub = VF.hubschrauber, merkZu = VF.zuschauer;
+    const merkKmh = physEngine.state.speedKmh, merkCrashBis = VF.npcCrashBis;
+    try {
+      // 1) Bis zu 10 NPCs & genuegend Modelle im Pool
+      if (VF_NPC_MAX !== 10) f.push('VF_NPC_MAX=' + VF_NPC_MAX);
+      if (VF_NPC_POOL.length < 10) f.push('VF_NPC_POOL zu klein: ' + VF_NPC_POOL.length);
+      localStorage.setItem(VF_NPC_STORE, '10');
+      if (vfNpcAnzahl() !== 10) f.push('vfNpcAnzahl(10)=' + vfNpcAnzahl());
+
+      // 2) Real-Asphalt-Material vs Carrera-Kunststoff unveraendert
+      if (VF_MATERIAL.bahn.dunkel !== 0.32 || VF_MATERIAL.bahn.rau0 !== 0.28) f.push('Carrera-Material veraendert');
+      if (!(VF_MATERIAL.echtBahn.rau0 < 0.50)) f.push('echtBahn rau0=' + VF_MATERIAL.echtBahn.rau0);
+
+      // 3) Asymmetrische OBB-Kollision vfKontakt2
+      const hit = vfKontakt2(0, 0, 0, 10, 4, 0, 8, 0, 12, 5);
+      if (!hit || !(hit.pen > 0)) f.push('vfKontakt2 verfehlt ueberlappende Boxen');
+      const miss = vfKontakt2(0, 0, 0, 10, 4, 0, 14, 0, 10, 4);
+      if (miss) f.push('vfKontakt2 falsch positiv bei Abstand 14');
+
+      // 4) KI: Ueberholen + Windschatten + Platzmachen fuer menschlichen Spieler + NPC-vs-NPC Kollision
+      const tiles = codeToTrack('SG8R3G9R3').tiles, pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const bogen = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde;
+      VF.aktiv = true; VF.hubschrauber = false; VF.zuschauer = false;
+      VF.idx = 4; VF.x = pts[4].x; VF.y = pts[4].y;
+      physEngine.state.speedKmh = 3.2;
+
+      // NPC 0 faehrt knapp vor dem schnelleren Spieler -> soll seitlich Platz machen
+      const n0 = { idx: 5, s: bogen.bogen[5], offset: 0, versatz: 0, versatzZiel: 0, kmh: 2.0, faktor: 1, aggro: 0.5, x: pts[5].x, y: pts[5].y, h: 0, motor: { state: { speedKmh: 2.0 } } };
+      // NPC 1 (schnell) im Windschatten (~2,2 Wagenlaengen) hinter NPC 2 (langsam) -> Windschatten + Ueberholspur waehlen
+      const n1 = { idx: 14, s: bogen.bogen[14], offset: 3, versatz: 0, versatzZiel: 0, kmh: 2.6, faktor: 1.02, aggro: 0.8, x: pts[14].x, y: pts[14].y, h: 0, motor: { state: { speedKmh: 2.6 } } };
+      const n2 = { idx: 20, s: bogen.bogen[20], offset: 3, versatz: 0, versatzZiel: 0, kmh: 1.4, faktor: 0.9, aggro: 0.4, x: pts[20].x, y: pts[20].y, h: 0, motor: { state: { speedKmh: 1.4 } } };
+      VF.npcs = [n0, n1, n2];
+      vfNpcVerkehrPlanen(0.1);
+      if (!(Math.abs(n0.versatzZiel) > 0.2)) f.push('NPC macht Spieler keinen Platz (versatzZiel=' + n0.versatzZiel + ')');
+      if (!(n1.windschatten > 0)) f.push('Kein Windschatten hinter langsamem NPC');
+      if (!(Math.abs(n1.versatzZiel) > 0.5)) f.push('Schneller NPC waehlt keine Ueberholspur');
+
+      // NPC-vs-NPC Kollision: Heckaufprall trennt sauber & loest bei hoher Aufprallgeschwindigkeit Unfall aus
+      n1.x = pts[20].x; n1.y = pts[20].y; n1.idx = 20; n1.h = 0; n1.kmh = 3.4; n1.versatz = 0;
+      n2.x = pts[20].x + 0.3; n2.y = pts[20].y - VF_AUTO.L * 0.82; n2.idx = 20; n2.h = 0; n2.kmh = 0.5; n2.versatz = 0;
+      VF.npcCrashBis = 0;
+      vfNpcGegenseitig(0.05, 8);
+      if (!(Math.abs(n1.versatz) > 0 || Math.abs(n2.versatz) > 0 || n2.raus)) {
+        f.push('NPC-vs-NPC Kollision ohne Trennung/Reaktion');
+      }
+      if (!n2.raus) f.push('Harter NPC-vs-NPC Aufprall loest keinen Unfall aus');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      if (merkStore === null) localStorage.removeItem(VF_NPC_STORE); else localStorage.setItem(VF_NPC_STORE, merkStore);
+      VF.npcs = merkNpcs; VF.npcBogen = merkBogen; VF.npcRunde = merkRunde;
+      VF.pts = merkPts; VF.nrm = merkNrm; VF.aktiv = merkAktiv;
+      VF.x = merkX; VF.y = merkY; VF.idx = merkIdx; VF.hubschrauber = merkHub; VF.zuschauer = merkZu;
+      physEngine.state.speedKmh = merkKmh; VF.npcCrashBis = merkCrashBis;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '10 NPCs, DTM-Material, OBB, Windschatten, Ueberholen, Platzmachen & NPC-Crash ok' };
   });
