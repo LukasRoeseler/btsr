@@ -1,5 +1,5 @@
-{"version":"1.9.52","apk":2,"dateien":[
-{"p":"index.html","h":"88e2b9510fdabdc8032300f74f0685ab2d1017a1b56172ccc4b606179c15dfc7","g":12491176},
+{"version":"1.9.53","apk":2,"dateien":[
+{"p":"index.html","h":"400eeb2cc6489cc9183acb78a6e96bfd22d2a790f7bde1b07ebdd76c89c5d3a1","g":12506885},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -1672,6 +1672,12 @@
 {"p":"img/strecken/zolder/palette.png","h":"6618a9f959499760d9a64eeb834d281fbad44997dcc2cc80e2f5415a88c204f6","g":151},
 {"p":"img/strecken/zolder/szene.bin","h":"240330fff77cfaca03ca7eb1f54040124f8eef7bba95410c3cea40966cb2f163","g":382830},
 {"p":"img/strecken/zolder/szene.json","h":"35866e89edfe6e42b21597737e224db3916a57c85fa22b76a4cda25733dfb1ea","g":703},
+{"p":"img/tex/asphalt.webp","h":"2a9846b892202b63802466bfdb053374bb08b58401da7ce64961b8c91d8b5f88","g":70638},
+{"p":"img/tex/beton.webp","h":"70314b0e47cccaaee2e6cac7b3dfba0684e788ea59c80efe67e81c053248116f","g":53442},
+{"p":"img/tex/eiche.webp","h":"3ac7ce21c074b61fd3cda49eeb899d2536e8a925bf14d31b79c02e757b0e7650","g":22862},
+{"p":"img/tex/kies.webp","h":"70246f12a37b0bf1187a0b63bc339eb614309ce696b4c0b58875e39e9c1798a9","g":107912},
+{"p":"img/tex/rasen.webp","h":"2580b9aeef58590700f0394bd7c3b710499e09eca07c7fb41fe2d4be17a51160","g":77204},
+{"p":"img/tex/stein.webp","h":"5771b179d4fff85609b529065cc1314d3cd96cfdbaea1639ccf30fd98c108302","g":13630},
 {"p":"img/titel-bg.jpg","h":"c02d07a3d67a58813608b14a32f17da24e026400db9ff966cd66729de63f42f6","g":67544},
 {"p":"img/titel.jpg","h":"d0b0567a6ca37be63fbe2040e34c43d19a6da79fd6dbb8f0404cd46d5fdc7e2b","g":39348},
 {"p":"img/vf/LIZENZ.txt","h":"1dd29e4f7735d198f631365b997e800be65abbab591510ce83d417aeb99947cc","g":519},

@@ -46937,3 +46937,30 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startaufstellung hinter Startlinie, Ampel-Sperre & Gegner-Sounds ok' };
   });
+
+  stAdd('Virtuell v1.9.53: Scharfe nahtlose WebP-Strecken- & Bodentexturen mit LOD', async () => {
+    const f = [];
+    try {
+      const soll = ['asphalt', 'rasen', 'kies', 'beton', 'eiche', 'stein'];
+      if (typeof VF_PBR_TEX !== 'object') f.push('VF_PBR_TEX fehlt');
+      else {
+        for (const k of soll) {
+          if (!VF_PBR_TEX[k] || !/\.webp$/.test(VF_PBR_TEX[k])) f.push('Schluessel fehlt: ' + k);
+        }
+      }
+      if (typeof vfEchtPbrNachladen !== 'function') f.push('vfEchtPbrNachladen fehlt');
+      if (typeof vfBodenPbrNachladen !== 'function') f.push('vfBodenPbrNachladen fehlt');
+      if (vfFlaechenBauen.toString().indexOf('vfBodenPbrNachladen') < 0) f.push('vfFlaechenBauen nicht verdrahtet');
+      if (vfEchtTextur.toString().indexOf('vfEchtPbrNachladen') < 0) f.push('vfEchtTextur nicht verdrahtet');
+      if (typeof vfPbrBild === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+        const bilder = await Promise.all(soll.map((k) => vfPbrBild(k)));
+        for (let i = 0; i < soll.length; i++) {
+          const b = bilder[i];
+          if (!b || b.naturalWidth !== 512 || b.naturalHeight !== 512) {
+            f.push(soll[i] + ' Bild ungueltig (' + (b ? b.naturalWidth + 'x' + b.naturalHeight : 'null') + ')');
+          }
+        }
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '6x 512x512 WebP-PBR-Texturen & LOD-Anbindung ok' };
+  });

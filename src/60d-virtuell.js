@@ -3252,11 +3252,11 @@
     const infoE = echt && VF.frei && VF.frei.echt && VF.frei.echt.info ? VF.frei.echt.info : null;
     const echtBahnArt = infoE && infoE.belagStil === 'nordschleife' ? 'bahnNord' : 'bahn';
     const hatKar = !!(echt && bahn.karussell && bahn.karussell.length);
-    return {
+    const res = {
       prog, art, qual: q, echt, pv: new Float32Array(16), schM: new Float32Array(16),
-      // v1.5.88: Fahrbahn und Randstein unter flachem Blick (Motorhaube) anisotrop: Quality 8-fach, Performance 2-fach.
-      txBahn: echt ? vfEchtTextur(gl, echtBahnArt, q) : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
-      txKarussell: hatKar ? vfEchtTextur(gl, 'karussell', q) : null,
+      // v1.5.88 / v1.9.53: Fahrbahn und Randstein anisotrop, echte Strecken & Boeden laden scharfe 512x512-WebP-Texturen mit LOD nach.
+      txBahn: echt ? vfEchtTextur(gl, echtBahnArt, q, 'bahn') : vfTexturHoch(gl, vfBahnTexturDaten(), false, q ? 16 : 2, q), txRand: vfTexturHoch(gl, vfRandTexturDaten(), true, q ? 16 : 2, true),
+      txKarussell: hatKar ? vfEchtTextur(gl, 'karussell', q, 'karussell') : null,
       karussell: hatKar ? vfPufferF(gl, bahn.karussell) : null,
       txBoden: vfTexturHoch(gl, TB, art.art === 'rasen', q ? 8 : 2, q, art.art === 'rasen'),
       strasse: vfPufferF(gl, bahn.strasse), rand: vfPufferF(gl, bahn.rand), boden: vfPufferF(gl, boden.daten), glanzBahn: echt ? 0.25 : vfBahnGlanz(),
@@ -3269,6 +3269,8 @@
       nm: prog.ultra ? vfUltraNormalKarten(gl, art, TB) : null, raum: (prog.ultra && !vfHimmelStatt()) ? vfUltraRaum(pts, art) : null,
       maskeDirekt: !!prog.ultra,
     };
+    if (typeof vfBodenPbrNachladen === 'function') vfBodenPbrNachladen(gl, res, art, q);
+    return res;
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
   function vfFlaechenMalen(gl, pv, auge) {
