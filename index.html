@@ -6533,7 +6533,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.77</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.79</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7959,6 +7959,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Online-Mehrspieler (Ausdruck &amp; mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos &#252;ber den Server, per Direktverbindung (WebRTC) und &#252;ber Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Renn&#252;bersicht, Podium und Endergebnis (auch bei sp&#228;t eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update n&#246;tig.</li>
         <li>Virtuelles Fahren (Hockenheimring-Boxengasse ohne Rasen): Die gesamte Hockenheim-Boxengasse tr&#228;gt jetzt typische Rennstrecken-Bel&#228;ge statt Rasenstreifen &#8211; eine durchgehende dunkle Asphalt-Fahrspur ab der Boxenmauer, eine wei&#223;e Trennlinie, einen geb&#252;rsteten Beton-Arbeitsbereich bis unter die Boxengeb&#228;ude und Haupttrib&#252;ne mit 24 wei&#223;-gelben FIA-Boxenpl&#228;tzen sowie rot-wei&#223;en Tempolimit-Linien am Ein- und Ausgang. Au&#223;erdem wachsen auf asphaltierten oder betonierten Fl&#228;chen keine Grasb&#252;schel mehr.</li>
         <li>Virtuelles Fahren (echte NPC-Physik, Lenkung &amp; Ideallinie, WIP): Virtuelle NPCs gleiten bei Spurwechseln, &#220;berholman&#246;vern, Ausweichen und Remplern nicht mehr seitlich auf einer Schiene weg, sondern folgen einem echten 2D-Einspur- und Reifenmodell mit Haftgrenze, Reibkreis, Belaggriff (Regen/Reifen/Gras) und aktivem Gegenlenken. Die Vorderr&#228;der und die Fahrzeugnase drehen sich bei jedem Spurwechsel und in jeder Kurve physikalisch real ein; Verbremser f&#252;hren durch blockierende Vorderr&#228;der zu echtem Untersteuern, Kollisionen erzeugen reale Quer- und Gierimpulse. Au&#223;erdem berechnen die virtuellen NPCs einmalig je Strecke eine C2-glatte Ideallinie (au&#223;en anfahren, Innenscheitel treffen, au&#223;en herausbeschleunigen) und f&#228;deln sich nach dem Start fl&#252;ssig darauf ein &#8211; bei unver&#228;ndert fl&#252;ssiger Bildrate mit bis zu 10 NPCs.</li>
         <li>Echte NPCs auf der Hybrid-Bahn (neues Linienmodell &#8222;Neon 4&#8220;, WIP): Unter Optionen &gt; Autonome Gegner steht zus&#228;tzlich die neue Ideallinien-Variante &#8222;Neon 4&#8220; zum Ausprobieren bereit (Standard bleibt unver&#228;ndert &#8222;Innen (gemittelt)&#8220;). Sie optimiert Kurveneingang, Scheitel und Ausgang direkt innerhalb des erlaubten asymmetrischen Au&#223;enkorridors (Option &#8222;NPC: maximale Querlage&#8220;, Haarnadeln zus&#228;tzlich au&#223;en entsch&#228;rft) und ber&#252;cksichtigt das aktive Fahrgef&#252;hl (Griff, Aero-Abtrieb, Reibkreis beim Anbremsen/Herausbeschleunigen, Lenktr&#228;gheit und Querrate).</li>
@@ -22416,6 +22417,7 @@
     "Schneefall setzt ein": "Snow starting",
     "Kuppe voll": "Flat crest",
     "Zurück auf die Etappe gesetzt": "Returned onto the stage",
+    "Online-Mehrspieler (Ausdruck & mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos über den Server, per Direktverbindung (WebRTC) und über Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Rennübersicht, Podium und Endergebnis (auch bei spät eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update nötig.": "Online multiplayer (printout & multiple cars per player, WIP): In real driving on a printed track and on the track, lap times of all cars connected to a player are now exchanged via the server, direct connection (WebRTC) and Apps Script (including players 2 to 4, timing-only cars and, in printout mode, cars marked as ghost). Fellow players on the same printed track now appear in the live standings, race overview, podium and final results (including late-arriving finish times), and a missing player-1 car no longer creates an empty ghost row. No server update required.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -71815,6 +71817,7 @@
     const fahrer = (c) => c.role === 'player'
                           || (zweiSpieler && /^player[2-9]$/.test(c.role));
     if (warFinishing && !garage.some(fahrer)) finishRace();
+    if (car !== playerCar && typeof imRundeGefahren === 'function') imRundeGefahren();
   }
 
   // ---- Testtaste Q: eine Runde zaehlen, ohne sie zu fahren ----
@@ -73590,6 +73593,8 @@
     if ($('race-results-leer')) $('race-results-leer').hidden = true;
     renderRaceResults();
     renderPositionPlot();
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
     // Und einmal sichtbar dort, wo gerade gedrueckt wurde. Ohne das erschien das Ergebnis
     // nur im Tab "Renneinstellungen" - wer im Cockpit auf Stopp drueckt, sah nichts, und
     // beim freien Training sah es deshalb aus, als gebe es ueberhaupt keine Ergebnisse.
@@ -73635,6 +73640,8 @@
     ghostAuslaufBis = 0;
     renderRaceResults();
     renderPositionPlot();
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
+    if (typeof imStandZeichnen === 'function') imStandZeichnen();
     showHudToast(t('Alle im Ziel'));
     sessionNachZielBuchen(); // v1.7.116
   }
@@ -74551,6 +74558,7 @@
       // Datei - dieselbe Vorsicht wie an der Stelle, die eine gefahrene Runde meldet.
       if (typeof mpRundeGefahren === 'function') mpRundeGefahren();
     }
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
     if (weg) rennstandAbbrechen(); // Ein zurueckgenommener Rundenschluss ist kein Zwischenstand.
     if (weg) $('race-status').textContent = t('Rennen läuft, Runde') + ' ' + raceLapTimes.length;
     log('Runde zurueckgenommen' + (weg ? ' (' + formatLapTime(weg.ms) + ')' : '') + ': '
@@ -75028,6 +75036,7 @@
       // koennte diesen Satz nie treffen.
       else $('race-status').textContent =
         t('Rennen läuft, Runde') + ' ' + raceLapTimes.length;
+      if (typeof imRundeGefahren === 'function') imRundeGefahren();
     } else if (dashLapTimes.length) {
       // ---- FREIE FAHRT: dieselbe Rueckmeldung wie im Rennen -----------------------
       //
@@ -167152,6 +167161,228 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Infinite Rallye Garage ohne Farbwahl, NPCs, Reifen, Tageszeit/Wetter & AR ok' };
   });
+
+  stAdd('Online-Echt v1.9.79: Zeiten aller verbundenen Autos im Ausdruck- & Bahn-Multiplayer (Server, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis)', () => {
+    const f = [];
+    const merk = {
+      im: Object.assign({}, im),
+      imCf: Object.assign({}, imCf),
+      eoListe: eo.liste,
+      eoNachId: eo.nachId,
+      eoCache: Object.assign({}, eo.rundenCache),
+      garage: garage.slice(),
+      playerCar,
+      raceLapTimes: raceLapTimes.slice(),
+      raceVorlaufMs,
+      raceState,
+      raceMode,
+      raceLimit,
+      trackMode,
+      ontrackChecked: $('setting-ontrack') ? $('setting-ontrack').checked : true,
+      eoOpt: $('on-echt-online') ? $('on-echt-online').checked : true,
+      imStandHidden: $('im-stand') ? $('im-stand').hidden : true,
+      cfSenden: imCfSenden,
+      cfIstOffen: imCfIstOffen,
+      cfJetzt: imCfJetzt,
+      serverJetzt: imServerJetzt,
+      p2pHat: imP2pHatOffene,
+      tabActive: typeof kAktiverTab === 'function' ? kAktiverTab() : 'home',
+      vfAktiv: vfAktiv,
+      fahrModus: typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt',
+    };
+    const netz = (p) => JSON.parse(JSON.stringify(p)).map((x) => Math.round(Number(x) * 1000) / 1000);
+    const makeCar = (id, role, alias, colorId, laps) => ({
+      device: { id }, tag: id, role, alias, colorId, modellId: 'v5r',
+      race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })), vorlauf: 0 },
+    });
+    try {
+      // 1. Packen / Lesen (inkl. Apps-Script-Rundung auf 3 Nachkommastellen) + alte Fassungen verwerfen art === 3.
+      const ts = Date.now();
+      const xInfo = { slot: 2, nurZusatz: true, rolle: 'none', name: 'Flitzer Ü', farbe: '#38bdf8' };
+      const xZeit = { slot: 2, fertig: 1, runden: 3, summe: 27450, letzte: 9120, beste: 8950 };
+      const pInfo = netz(eoAutoInfoPaket(xInfo, ts, 5));
+      const pZeit = netz(eoAutoZeitPaket(xZeit, ts + 25, 5, 4));
+      if (!eoAutoIstPaket(pInfo) || !eoAutoIstPaket(pZeit)) f.push('eoAutoIstPaket falsch');
+      const dI = eoAutoLesen(pInfo), dZ = eoAutoLesen(pZeit);
+      if (!dI || dI.sub !== 0 || dI.slot !== 2 || !dI.nurZusatz || dI.rolle !== 'none' || dI.raceNrMod !== 5 || dI.farbe !== '#38bdf8' || dI.name !== 'Flitzer Ue') {
+        f.push('eoAutoInfo round-trip: ' + JSON.stringify(dI));
+      }
+      if (!dZ || dZ.sub !== 1 || dZ.slot !== 2 || !dZ.fertig || dZ.raceNrMod !== 5 || dZ.runden !== 3 || dZ.anz !== 4 || dZ.summe !== 27450 || dZ.letzte !== 9120 || dZ.beste !== 8950) {
+        f.push('eoAutoZeit round-trip: ' + JSON.stringify(dZ));
+      }
+      if (eoNpcLesen(pInfo) !== null || eoNpcLesen(pZeit) !== null) f.push('eoNpcLesen hat art===3 angenommen');
+      const alt = imGeistNeu('alt');
+      imGeistFuettern(alt, [{ t: ts, v: 2.5, q: 0 }], 11, ts);
+      if (imGeistFuettern(alt, [imSampleDecode(pZeit)], 11, ts) || alt.proben.length !== 1) f.push('alter Geist nimmt art===3 an');
+
+      // 2. Ausdruck-Modus: Gast hat alte info.sk/info.c -> imRaumAufnehmen zieht sofort nach;
+      //    Host hat player + player2; Gast hat 2 reine Zeitnahme-Autos (nurZusatz, keine leere Geisterzeile).
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      vfAktiv = () => false;
+      if ($('on-echt-online')) $('on-echt-online').checked = true;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = false;
+      trackMode = 'off';
+      raceMode = 'laps';
+      raceLimit = 2;
+      raceState = 'racing';
+      raceVorlaufMs = 0;
+      const gesendet = [];
+      imCf.aktiv = true;
+      imCf.clockReady = true;
+      imCf.clockOff = 0;
+      imCf.lastStandKey = '';
+      imCf.lastInfoKey = '';
+      imCf.ws = { readyState: 1, bufferedAmount: 0 };
+      imCfIstOffen = () => true;
+      imCfJetzt = () => ts + 100;
+      imServerJetzt = () => ts + 100;
+      imCfSenden = (msg) => { gesendet.push(typeof msg === 'string' ? JSON.parse(msg) : msg); return true; };
+      imP2pHatOffene = () => false;
+      eoZuruecksetzen();
+
+      const druckPlan = { modus: 'laps', limit: 2, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: '', n: 'Tischkurs', d: 1, ft: 0 } }) };
+      const raum = {
+        code: 'DRK99', host: 'host', phase: 'rennen', plan: druckPlan,
+        start: { nr: 1, at: Date.now() - 10000 }, nr: 1, endeNr: 0, pub: false, max: 8,
+        spieler: [
+          { pid: 'host', name: 'Lisa', info: { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs', a: 'Auto Eins' }, alter: 0 },
+          { pid: 'gast', name: 'Tom', info: { m: 'r', c: 'SGR', sk: 'alt:bahn', sn: '' }, alter: 0 },
+        ],
+      };
+
+      // Erst Gast-Sicht: info.sk sync pruefen.
+      Object.assign(im, { an: true, code: 'DRK99', pid: 'gast', host: 'host', name: 'Tom', druck: null, raum, rennenNr: 1, rennen: { nr: 1, pt: 'r', gestartet: true } });
+      garage.length = 0;
+      garage.push(makeCar('g1', 'none', 'Gast A', 'rot', [8100]), makeCar('g2', 'none', 'Gast B', 'blau', [8400]));
+      playerCar = null;
+      raceLapTimes = [];
+      imRaumAufnehmen(raum);
+      const gastObj = raum.spieler[1];
+      if (gastObj.info.sk !== 'druck:tischkurs' || gastObj.info.c !== '') f.push('Gast info.sk nicht nachgezogen: ' + JSON.stringify(gastObj.info));
+      const gastEigene = eoAutoEigene();
+      if (gastEigene.length !== 2 || !gastEigene[0].nurZusatz || !gastEigene[1].nurZusatz) f.push('Gast nurZusatz falsch: ' + JSON.stringify(gastEigene));
+      // Pakete auf Gast-Seite erzeugen (fuer Uebertragung an Host).
+      const gastPkts = eoAutoPaketeZumSenden(ts + 50, true, false);
+      if (gastPkts.length !== 4) f.push('Gast Pakete != 4: ' + gastPkts.length);
+
+      // Jetzt Host-Sicht: player + player2 + ghost (im Ausdruck-Modus auch ghost als echtes Auto!).
+      gesendet.length = 0;
+      eoZuruecksetzen();
+      imCf.lastStandKey = '';
+      Object.assign(im, { an: true, code: 'DRK99', pid: 'host', host: 'host', name: 'Lisa', druck: { name: 'Tischkurs', foto: '' }, raum, rennenNr: 1, rennen: { nr: 1, pt: 'r', gestartet: true } });
+      const p1 = makeCar('h1', 'player', 'Lisa Eins', 'rot', [9000, 8800]);
+      const p2 = makeCar('h2', 'player2', 'Lisa Zwei', 'gelb', [9200]);
+      const gDruck = makeCar('hg', 'ghost', 'Lisa Ghost', 'gruen', [9500]);
+      garage.length = 0;
+      garage.push(p1, p2, gDruck);
+      playerCar = p1;
+      raceLapTimes = [{ lap: 1, ms: 9000 }, { lap: 2, ms: 8800 }];
+
+      // Auf Ausdruck zaehlen player2 UND ghost mit (player selbst geht ueber Hauptstand).
+      const hostAusdruck = eoAutoEigene();
+      if (hostAusdruck.length !== 2 || hostAusdruck[0].name !== 'Lisa Zwei' || hostAusdruck[1].name !== 'Lisa Ghost') {
+        f.push('Host Ausdruck eoAutoEigene: ' + JSON.stringify(hostAusdruck));
+      }
+      // Auf Bahn wird ghost ausgeschlossen (bleibt in 97f NPCs), player2 bleibt drin.
+      trackMode = 'on';
+      const hostBahn = eoAutoEigene();
+      if (hostBahn.length !== 1 || hostBahn[0].name !== 'Lisa Zwei') f.push('Host Bahn eoAutoEigene: ' + JSON.stringify(hostBahn));
+      trackMode = 'off';
+
+      // Lokaler ich.s Update beim Senden ohne Echo (RoomDO exceptWs).
+      imCfStandSendenJetzt(true);
+      if (!raum.spieler[0].s || raum.spieler[0].s.n !== 2) f.push('lokales ich.s nicht aktualisiert: ' + JSON.stringify(raum.spieler[0].s));
+      if (!gesendet.some((m) => m && m.t === 'stand' && m.s && m.s.n === 2)) f.push('stand nicht an CF gesendet');
+      if (gesendet.filter((m) => Array.isArray(m) && m[0] === 'p' && eoAutoIstPaket(m[1])).length !== 4) f.push('art===3 nicht an CF gesendet');
+
+      // Falsche Strecke und falsche raceNrMod muessen abgewiesen werden.
+      raum.spieler[1].info = { m: 'r', c: '', sk: 'druck:andere', sn: 'Andere' };
+      if (imCfGeistFuettern('gast', gastPkts[0])) f.push('falsche Strecke angenommen');
+      raum.spieler[1].info = { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs' };
+      const falschNr = eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 1, summe: 8000, letzte: 8000, beste: 8000 }, ts + 60, 9, 1);
+      if (imCfGeistFuettern('gast', falschNr)) f.push('falsche raceNrMod angenommen');
+
+      // Jetzt echte Gast-Pakete empfangen.
+      for (const q of gastPkts) {
+        if (!imCfGeistFuettern('gast', q)) f.push('gueltiges Gast-Paket abgewiesen');
+      }
+      if (eoAutoListeFuerPid('gast').length !== 2) f.push('eoAutoListeFuerPid != 2');
+
+      // #im-stand: alle 5 Autos (Lisa Eins, Lisa Zwei, Lisa Ghost, Gast A, Gast B), KEINE leere Tom-Zeile!
+      imStandZeichnen();
+      const standRows = [...$('im-stand').querySelectorAll('tbody tr, table tr')];
+      const standTxt = $('im-stand').textContent || '';
+      if (standRows.length !== 5) f.push('#im-stand Zeilen != 5: ' + standRows.length + ' (' + standTxt + ')');
+      if (standTxt.indexOf('Gast A') < 0 || standTxt.indexOf('Gast B') < 0 || standTxt.indexOf('Lisa Zwei') < 0) f.push('#im-stand Namen fehlen: ' + standTxt);
+      const phantom = standRows.some((tr) => tr.textContent.indexOf('Tom') >= 0 && tr.textContent.indexOf('Gast A') < 0 && tr.textContent.indexOf('Gast B') < 0);
+      if (phantom) f.push('leere Geisterzeile fuer Tom in #im-stand');
+
+      // eoStandDaten(), ovDaten(), ovScreenRender(), ovPodestMalen(), renderRaceResults()
+      const standDaten = eoStandDaten();
+      if (!standDaten.some((x) => x.name === 'Gast A (Tom)') || !standDaten.some((x) => x.name === 'Gast B (Tom)')) {
+        f.push('eoStandDaten fehlen Gast-Autos: ' + JSON.stringify(standDaten.map((x) => x.name)));
+      }
+      const ov = ovDaten();
+      if (!ov.some((z) => z.name === 'Gast A (Tom)') || !ov.some((z) => z.name === 'Gast B (Tom)')) {
+        f.push('ovDaten fehlen Gast-Autos: ' + JSON.stringify(ov.map((z) => z.name)));
+      }
+      ovScreenRender();
+      ovPodestMalen();
+      renderRaceResults();
+      const ergTxt = ($('race-results-body') && $('race-results-body').textContent) || '';
+      if (ergTxt.indexOf('Gast A (Tom)') < 0 || ergTxt.indexOf('Gast B (Tom)') < 0) f.push('race-results ohne Gast-Autos: ' + ergTxt.slice(0, 200));
+
+      // Spaet eintreffende Endzeit aktualisiert #race-results-body bei raceState === 'finished'.
+      raceState = 'finished';
+      const spaetZeit = eoAutoZeitPaket({ slot: 0, fertig: 1, runden: 2, summe: 16200, letzte: 8100, beste: 8100 }, ts + 500, 1, 2);
+      if (!imCfGeistFuettern('gast', spaetZeit)) f.push('spaetes Endzeit-Paket abgewiesen');
+      const ergSpaet = ($('race-results-body') && $('race-results-body').textContent) || '';
+      if (ergSpaet.indexOf('16.2') < 0 && ergSpaet.indexOf('16,2') < 0 && ergSpaet.indexOf('8.1') < 0 && ergSpaet.indexOf('8,1') < 0) {
+        f.push('spaete Endzeit fehlt in #race-results-body: ' + ergSpaet.slice(0, 240));
+      }
+
+      // Apps-Script-Pfad: eoAutoInProben([]) liefert bis zu 2 Pakete, imGeisterAktualisieren liest sie im Ausdruck-Modus.
+      imCf.aktiv = false;
+      eoAuto.gesendet = {};
+      const asP = eoAutoInProben([]);
+      if (!Array.isArray(asP) || asP.length !== 2 || !asP.every(eoAutoIstPaket)) f.push('eoAutoInProben([]) falsch: ' + JSON.stringify(asP));
+      // Empfang ueber imGeisterAktualisieren (Ausdruck: !meins.c).
+      const asClear = eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts + 900, 1, 0);
+      raum.spieler[1].s = { r: '1', n: 0, z: null, l: null, b: null, f: 0, p: [netz(asClear)] };
+      imGeisterAktualisieren(raum);
+      if (eoAutoListeFuerPid('gast').length !== 0) f.push('Loeschpaket ueber Apps Script nicht verarbeitet');
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      Object.assign(im, merk.im);
+      Object.assign(imCf, merk.imCf);
+      eo.liste = merk.eoListe;
+      eo.nachId = merk.eoNachId;
+      eo.rundenCache = merk.eoCache;
+      eoAutoZuruecksetzen();
+      garage.length = 0;
+      garage.push(...merk.garage);
+      playerCar = merk.playerCar;
+      raceLapTimes = merk.raceLapTimes;
+      raceVorlaufMs = merk.raceVorlaufMs;
+      raceState = merk.raceState;
+      raceMode = merk.raceMode;
+      raceLimit = merk.raceLimit;
+      trackMode = merk.trackMode;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = merk.ontrackChecked;
+      if ($('on-echt-online')) $('on-echt-online').checked = merk.eoOpt;
+      if ($('im-stand')) $('im-stand').hidden = merk.imStandHidden;
+      imCfSenden = merk.cfSenden;
+      imCfIstOffen = merk.cfIstOffen;
+      imCfJetzt = merk.cfJetzt;
+      imServerJetzt = merk.serverJetzt;
+      imP2pHatOffene = merk.p2pHat;
+      vfAktiv = merk.vfAktiv;
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(merk.fahrModus);
+      if (merk.tabActive && typeof showTab === 'function') showTab(merk.tabActive);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ausdruck/Bahn Multi-Auto-Zeiten (CF, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis) ok' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -169419,7 +169650,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const an = $('im-druck-an'), nameEl = $('im-druck-name'), datei = $('im-foto-datei');
     if (nameEl) { try { nameEl.value = imDruckNameNorm(localStorage.getItem(IM_DRUCK_STORE)); } catch (e) { /* privat */ } }
     if (an) an.addEventListener('change', () => { an.dataset.hand = imIstEchtAusdruck() ? 'druck' : 'sonst'; imZeichnen(); });
-    if ($('setting-ontrack')) $('setting-ontrack').addEventListener('change', () => imZeichnen());
+    if ($('setting-ontrack')) $('setting-ontrack').addEventListener('change', () => { if (im.an) imInfoLokalNachziehen(); imZeichnen(); });
     const waehlen = () => { if (datei) { datei.value = ''; datei.click(); } };
     kn('im-foto-knopf', waehlen);
     kn('im-in-foto', waehlen);
@@ -169671,18 +169902,55 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Rangliste aus Sicht dieses Geraets: Spieler auf derselben Strecke (Schluessel sk) werden gewertet, die anderen stehen
   // darunter mit "andere Strecke" (Zeiten nicht vergleichbar). Rennen: Runden, dann Gesamtzeit; Training/Qualifying:
   // beste Runde. Abstand zum Ersten in s, bei weniger Runden in Runden.
-  function imStandZeilen(spieler, meinSk, modus, nr, meinPid) {
-    const zeilen = (spieler || []).map((p, i) => {
+  function imStandZeilen(spieler, meinSk, modus, nr, meinPid, extraAutos) {
+    const hatExtra = Array.isArray(extraAutos) && extraAutos.length > 0;
+    const nurZusatzByPid = {};
+    const spielerByPid = {};
+    if (hatExtra) {
+      for (const a of extraAutos) {
+        if (a && a.pid !== undefined && a.nurZusatz) nurZusatzByPid[String(a.pid)] = true;
+      }
+    }
+    const zeilen = [];
+    (spieler || []).forEach((p, i) => {
+      if (hatExtra && p && p.pid !== undefined) spielerByPid[String(p.pid)] = { p, ord: i * 16 };
       const s = imStandVon(p, nr) || {};
+      if (hatExtra && p && p.pid !== undefined && nurZusatzByPid[String(p.pid)] && !(s.n > 0 || s.f)) return;
       const info = p.info || {};
       const istV = info.m === 'v';
       const autoRoh = s.a || info.a || '';
-      return { pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
-               auto: imAutoKurzName(autoRoh, istV),
-               anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
-               l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
-               aktiv: imAktiv(p), ord: i, rang: null, abstand: '' };
+      zeilen.push({
+        pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
+        auto: imAutoKurzName(autoRoh, istV),
+        anders: !(meinSk && info.sk && info.sk === meinSk), n: s.n || 0, z: Number.isFinite(s.z) ? s.z : null,
+        l: Number.isFinite(s.l) ? s.l : null, b: Number.isFinite(s.b) ? s.b : null, f: !!s.f, g: !!s.g,
+        aktiv: imAktiv(p), ord: hatExtra ? i * 16 : i, rang: null, abstand: '',
+      });
     });
+    if (hatExtra) {
+      extraAutos.forEach((a, idx) => {
+        if (!a || a.pid === undefined) return;
+        const eintrag = spielerByPid[String(a.pid)];
+        if (!eintrag || !eintrag.p) return;
+        const p = eintrag.p;
+        const info = p.info || {};
+        const istV = info.m === 'v';
+        const autoNm = String(a.name || '').trim() || ('Auto ' + ((a.slot || 0) + 1));
+        zeilen.push({
+          pid: p.pid, name: p.name || '?', m: istV ? 'v' : 'r', ich: p.pid === meinPid,
+          auto: autoNm, zusatzAuto: true,
+          anders: !(meinSk && info.sk && info.sk === meinSk),
+          n: Number(a.runden) || 0,
+          z: a.summe > 0 ? a.summe : null,
+          l: a.letzte > 0 ? a.letzte : null,
+          b: a.beste > 0 ? a.beste : null,
+          f: !!a.fertig, g: false,
+          aktiv: p.pid === meinPid || imAktiv(p),
+          ord: eintrag.ord + 1 + ((a.slot !== undefined ? a.slot : idx) & 15),
+          rang: null, abstand: '',
+        });
+      });
+    }
     const nachZeit = (a, b) => (a === null ? Infinity : a) - (b === null ? Infinity : b);
     const ordnen = imIstTraining(modus)
       ? (a, b) => nachZeit(a.b, b.b) || a.ord - b.ord
@@ -170701,6 +170969,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     imP2p.hostPid = '';
     if (im.timer) { clearTimeout(im.timer); im.timer = null; }
     imPosTakt();
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
     if (typeof autoGelb !== 'undefined' && autoGelb) autoGelb.fremd = '';
     imSpeichern();
     imZeichnen();
@@ -171043,7 +171312,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { r: String(im.rennen.nr), n: e ? e.laps : 0, z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
              l: e && e.letzte ? Math.round(e.letzte * 1000) : null, b: besteMs,
              f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0, g: imGelbFeld(),
-             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs), p: eoNpcInProben(p) };
+             pt: im.rennen.pt || 'v', a: imStandAutoAktualisieren(besteMs),
+             p: (typeof eoAutoInProben === 'function' ? eoAutoInProben(eoNpcInProben(p)) : eoNpcInProben(p)) };
   }
   async function imTakt() {
     im.timer = null;
@@ -171063,6 +171333,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           imPlanGeaendert();
         }
       }
+      if (im.rennen && imP2pHatOffene() && typeof eoAutoSendenP2p === 'function') eoAutoSendenP2p(false);
       const s = imStandJetzt();
       if (s && imP2pHatOffene()) {
         // v1.8.162: Runden/Zeiten/Gelb/Ziel sofort ueber den zuverlaessigen P2P-Kanal schicken (Host verteilt weiter).
@@ -171135,8 +171406,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const ich = (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
     if (ich) ich.info = Object.assign({}, ich.info || {}, info);
     if (imCf.aktiv) {
-      imCf.lastInfoKey = JSON.stringify(info);
-      imCfSenden({ t: 'info', info });
+      if (imCfSenden({ t: 'info', info })) imCf.lastInfoKey = JSON.stringify(info);
+      else imCf.lastInfoKey = '';
     } else if (imP2pHatOffene()) {
       imP2pEvtAlle({ t: 'info', pid: im.pid, info });
     }
@@ -171296,12 +171567,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       neu.forEach((p) => { if (p.pid !== im.pid) showHudToast(t('Neu im Raum') + ': ' + p.name); });
     }
     if (!imIstHost() && raum.plan) imStreckeUebernehmen(raum.plan, false);
+    if (typeof imIstEchtAusdruck === 'function' && imIstEchtAusdruck() && typeof imDruckRaumName === 'function' && imDruckRaumName()) {
+      const ich = (raum.spieler || []).find((x) => x && x.pid === im.pid);
+      const zielSk = imDruckSk(imDruckRaumName());
+      if (ich && (!ich.info || ich.info.sk !== zielSk || ich.info.c)) imInfoLokalNachziehen();
+    }
     imStartPruefen(raum, p2pStart);
     imEndePruefen(raum);
     imZielPruefen(raum);
     imGelbPruefen(raum);
     imMeisterAusRaum(raum);
     imGeisterAktualisieren(raum);
+    if (im.rennen) {
+      for (const p of (raum.spieler || [])) imStandCacheMerken(p);
+    }
     imP2pSync(raum);
     imZeichnen();
   }
@@ -171375,6 +171654,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r',
                   gestartet: false, nachstieg: true };
     im.posPuffer = [];
+    if (typeof imCf !== 'undefined' && imCf) imCf.lastStandKey = '';
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
     const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal, { nachstieg: true });
     if (ok === false) { im.rennen = null; return false; }
     im.rennen.gestartet = true;
@@ -171395,6 +171676,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     im.rennen = { nr: st.nr, at: st.at, lokal, hat: (p2pStart && Number.isFinite(p2pStart.hat)) ? p2pStart.hat : null,
                   p2pStart: hatP2p, pt: (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) ? 'v' : 'r', gestartet: false };
     im.posPuffer = [];
+    if (typeof imCf !== 'undefined' && imCf) imCf.lastStandKey = '';
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();
     const ok = (im.uebernehmen || imRennenUebernehmen)(imPlanAuspacken(raum.plan), lokal);
     if (ok === false) { im.rennen = null; return false; }
     im.rennen.gestartet = true;
@@ -171649,7 +171932,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Rennende fuer alle (wie mpZielPruefen): im Rundenrennen hat ein anderer das Ziel -> hier letzte Runde.
   function imZielPruefen(raum) {
     if (!im.rennen || typeof raceState === 'undefined' || raceState !== 'racing' || raceMode !== 'laps') return;
-    const fertig = (raum.spieler || []).find((p) => p.pid !== im.pid && imAktiv(p) && (imStandVon(p, im.rennen.nr) || {}).n >= raceLimit);
+    let fertig = (raum.spieler || []).find((p) => p.pid !== im.pid && imAktiv(p) && (imStandVon(p, im.rennen.nr) || {}).n >= raceLimit);
+    if (!fertig && typeof eoAutoStandListe === 'function') {
+      const meins = imStrecke();
+      const autoZiel = eoAutoStandListe().find((a) => {
+        if (!a || String(a.pid) === String(im.pid) || !(a.runden >= raceLimit)) return false;
+        const p = (raum.spieler || []).find((x) => x && String(x.pid) === String(a.pid));
+        if (!p || !imAktiv(p)) return false;
+        return typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, p.info || {}) : (!!meins.c && (p.info || {}).c === meins.c);
+      });
+      if (autoZiel) {
+        const p = (raum.spieler || []).find((x) => x && String(x.pid) === String(autoZiel.pid));
+        fertig = { name: (p && p.name) || autoZiel.name || '' };
+      }
+    }
     if (!fertig) return;
     raceState = 'finishing';
     if ($('race-status')) $('race-status').textContent = t('Ein Mitspieler ist im Ziel, laufende Runde zählt noch');
@@ -171680,9 +171976,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorhanden = im.geister[p.pid];
       const p2pFrisch = vorhanden && vorhanden.p2pAt && (mono - vorhanden.p2pAt) < 2500;
       const hatServerProben = !!(s && s.p && s.p.length);
-      const streckePasst = !!meins.c && info.c === meins.c;
+      const streckePasst = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
       const zuschauerPasst = imIstZuschauer() && (streckePasst || !info.c || info.m === 'v');
-      if ((!hatServerProben && !p2pFrisch) || (!streckePasst && !zuschauerPasst)) continue;
+      if (hatServerProben && (streckePasst || zuschauerPasst) && typeof eoAutoIstPaket === 'function' && typeof eoAutoEmpfang === 'function') {
+        s.p.filter(eoAutoIstPaket).forEach((q) => eoAutoEmpfang(p, q, jetzt));
+      }
+      const nurBahnProben = !meins.c || !hatServerProben ? [] : s.p.filter((q) => typeof eoAutoIstPaket !== 'function' || !eoAutoIstPaket(q));
+      const hatBahnProben = nurBahnProben.length > 0;
+      const bahnStreckePasst = !!meins.c && info.c === meins.c;
+      const bahnZuschauerPasst = imIstZuschauer() && (bahnStreckePasst || !info.c || info.m === 'v');
+      if ((!hatBahnProben && !p2pFrisch) || (!bahnStreckePasst && !bahnZuschauerPasst)) continue;
       const g = vorhanden || (im.geister[p.pid] = imGeistNeu(p.pid));
       da[p.pid] = true;
       g.echt = (s && s.pt) ? (s.pt === 'r') : (info.m === 'r');
@@ -171691,11 +171994,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const periode = g.echt ? Math.max(1, meins.n) : 1;
       // v1.8.171: Solange direkte P2P-Proben frisch eintreffen, langsame Server-Relais-Proben ignorieren (eigene Uhr,
       // wuerde den P2P-Puffer sonst vergiften). Bei P2P-Ausfall sauber auf Server-Uhr umschalten (anz bleibt glatt).
-      if (!p2pFrisch && hatServerProben) {
+      if (!p2pFrisch && hatBahnProben) {
         if (g.p2pClock) { g.p2pClock = false; g.proben.length = 0; g.lags.length = 0; }
         // v1.9.32: NPC-Pakete des Mitspielers (negative Zeit) liegen in derselben Liste (97f-online-npcs.js).
-        s.p.filter(eoNpcIstPaket).forEach((q) => eoNpcEmpfang(p, q, jetzt, false));
-        imGeistFuettern(g, s.p.filter((q) => !eoNpcIstPaket(q)).map(imSampleDecode), periode, jetzt);
+        nurBahnProben.filter(eoNpcIstPaket).forEach((q) => eoNpcEmpfang(p, q, jetzt, false));
+        imGeistFuettern(g, nurBahnProben.filter((q) => !eoNpcIstPaket(q)).map(imSampleDecode), periode, jetzt);
       }
     }
     Object.keys(im.geister).forEach((pid) => { if (!da[pid]) delete im.geister[pid]; });
@@ -172750,7 +173053,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   }
   function imP2pStandSenden(s) {
     if (!s || !im.pid) return;
-    const kurz = { r: s.r, n: s.n, z: s.z, l: s.l, b: s.b, f: s.f, g: s.g, pt: s.pt };
+    const kurz = { r: s.r, n: s.n, z: s.z, l: s.l, b: s.b, f: s.f, g: s.g, pt: s.pt, a: s.a };
     imP2pEvtAlle({ t: 'stand', pid: im.pid, s: kurz });
   }
   // v1.8.171/v1.8.183: direkt nach vfSpielerSchritt gerufen -> sendet ohne Timer-Wartezeit (CF EU-WS 33 ms / WebRTC 20 ms).
@@ -172814,6 +173117,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
+    if (typeof eoAutoIstPaket === 'function' && eoAutoIstPaket(sampleArr)) {
+      const passt = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
+      if (!imIstZuschauer() && !passt) return false;
+      return typeof eoAutoEmpfang === 'function' ? eoAutoEmpfang(p, sampleArr, imP2pJetzt()) : false;
+    }
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imP2pJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
@@ -172960,9 +173268,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (sp) {
         sp.s = Object.assign(sp.s || {}, m.s);
         sp.alter = 0;
-        imZielPruefen(im.raum);
-        imGelbPruefen(im.raum);
-        imStandZeichnen();
+        imStandCacheMerken(sp);
+        imStandNachEmpfang();
       }
       return;
     }
@@ -173639,7 +173946,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let html = '';
     if (imAktivRennen && im.raum) {
       const plan = im.raum.plan || {};
-      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const extra = typeof eoAutoStandListe === 'function' ? eoAutoStandListe() : [];
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid, extra);
       const zeigAuto = imAutosUnterscheiden(z);
       const maxSp = Number(im.raum.max) || 8;
       const kopfRechts = im.code + ' · ' + z.length + '/' + maxSp;
@@ -173650,7 +173958,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             ? (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))
             : ((r.f ? '🏁 ' : (r.g ? '⚑ ' : '')) + (r.abstand || (r.b ? imZeit(r.b) : (r.n > 0 ? r.n + ' ' + t('Rd.') : '–'))));
           const links = (r.rang ? r.rang + '. ' : '') + r.name;
-          const autoHtml = zeigAuto && r.auto ? '<span class="vf-mp-auto">' + imEsc(r.auto) + '</span>' : '';
+          const autoHtml = (zeigAuto || r.zusatzAuto) && r.auto ? '<span class="vf-mp-auto">' + imEsc(r.auto) + '</span>' : '';
           return '<div class="vf-z vf-mp-spieler' + (r.ich ? ' vf-mp-ich' : '') + (r.aktiv ? '' : ' vf-mp-blass') + '">'
             + '<span>' + imEsc(links) + autoHtml + '</span><span>' + imEsc(wert) + '</span></div>';
         }).join('');
@@ -173667,6 +173975,44 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       listeEl.innerHTML = html;
     }
     imVfHudSync();
+  }
+  function imStandCacheMerken(p) {
+    if (!im.rennen || !p || !p.pid || String(p.pid) === String(im.pid)) return;
+    if (typeof eoRundenMitCache !== 'function' || typeof eoRennenCacheKey !== 'function' || typeof eoStreckePasst !== 'function') return;
+    const meins = imStrecke(), info = p.info || {};
+    if (!eoStreckePasst(meins, info)) return;
+    const s = imStandVon(p, im.rennen.nr);
+    if (!s) return;
+    const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
+    eoRundenMitCache(tmp, eoRennenCacheKey('im', 'im:' + p.pid), s.n, s.z, s.l, s.b);
+  }
+  function imStandNachEmpfang() {
+    if (!im.raum) return;
+    imZielPruefen(im.raum);
+    imGelbPruefen(im.raum);
+    imStandZeichnen();
+    if ((typeof vfAktiv !== 'function' || !vfAktiv()) && typeof raceState !== 'undefined' && raceState === 'finished') {
+      if (typeof ovScreenRender === 'function') ovScreenRender();
+      if (typeof renderRaceResults === 'function') renderRaceResults();
+      if (typeof renderPositionPlot === 'function') renderPositionPlot();
+    }
+  }
+  function imRundeGefahren() {
+    if (!im.an || !im.rennen) return;
+    if (imCf.aktiv && imCfIstOffen()) {
+      imCfStandSendenJetzt(true);
+      return;
+    }
+    if (imP2pHatOffene()) {
+      const s = imStandJetzt();
+      if (s) {
+        const ich = im.raum && (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
+        if (ich) { ich.s = Object.assign(ich.s || {}, s); ich.alter = 0; }
+        imP2pStandSenden(s);
+        imStandZeichnen();
+      }
+      if (typeof eoAutoSendenP2p === 'function') eoAutoSendenP2p(true);
+    }
   }
   function imStandZeichnen() {
     const el = $('im-stand');
@@ -173695,15 +174041,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let tabHtml = '';
     if (imAktivRennen) {
       const plan = im.raum.plan || {};
-      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid);
+      const extra = typeof eoAutoStandListe === 'function' ? eoAutoStandListe() : [];
+      const z = imStandZeilen(im.raum.spieler, imStrecke().sk, plan.modus, im.rennen.nr, im.pid, extra);
       const zeigAuto = imAutosUnterscheiden(z);
       tabHtml = '<table>'
         + z.map((r) => {
-          const g = !r.ich && im.geister ? im.geister[r.pid] : null;
+          const g = !r.ich && !r.zusatzAuto && im.geister ? im.geister[r.pid] : null;
           const abseits = !!(g && g.echt && g.mehr && g.abseits && !r.f);
           return '<tr class="' + (r.ich ? 'im-ich' : '') + (r.aktiv ? '' : ' im-blass') + '"><td>' + (r.rang || '') + '</td><td>' + IM_SYMBOL[r.m] + '</td>'
             + '<td class="im-n">' + imEsc(r.name)
-            + (zeigAuto && r.auto ? ' <span class="im-stand-auto">' + imEsc(r.auto) + '</span>' : '')
+            + ((zeigAuto || r.zusatzAuto) && r.auto ? ' <span class="im-stand-auto">' + imEsc(r.auto) + '</span>' : '')
             + (r.anders ? ' <i>' + imEsc(t('andere Strecke')) + '</i>' : (abseits ? ' <i>' + imEsc(t('Neben der Bahn')) + '</i>' : ''))
             + '</td><td>' + r.n + '</td><td>' + imEsc(r.abstand) + '</td>'
             + '<td>' + imZeit(r.l) + '</td><td>' + imZeit(r.b) + '</td><td>' + (r.f ? '🏁' : (r.g ? '<b class="im-gelb">⚑</b>' : '')) + '</td></tr>';
@@ -174098,7 +174445,38 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (offen && !imCf.standTimer) imCf.standTimer = setInterval(imCfStandTakt, IM_CF_STAND_MS);
     if (!offen && imCf.standTimer) { clearInterval(imCf.standTimer); imCf.standTimer = null; }
   }
-  function imCfStandTakt() {
+  function imCfStandSendenJetzt(sofort) {
+    if (!im.an || !im.rennen || !imCfIstOffen()) return;
+    let e = null;
+    try { e = mpEigenerStand(); } catch (x) { e = null; }
+    const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
+    const s = {
+      r: String(im.rennen.nr),
+      n: e ? e.laps : 0,
+      z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
+      l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
+      b: besteMs,
+      f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
+      g: imGelbFeld(),
+      pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
+      a: imStandAutoAktualisieren(besteMs)
+    };
+    // RoomDO verteilt 'stand' mit exceptWs: eigenen Stand im lokalen Raum direkt nachziehen.
+    const ich = im.raum && (im.raum.spieler || []).find((x) => x && x.pid === im.pid);
+    if (ich) {
+      ich.s = Object.assign(ich.s || {}, s);
+      ich.alter = 0;
+    }
+    const key = JSON.stringify(s);
+    const geaendert = key !== imCf.lastStandKey;
+    if (sofort || geaendert || imImRennen()) {
+      imCf.lastStandKey = key;
+      imCfSenden({ t: 'stand', s });
+    }
+    if (sofort || geaendert) imStandZeichnen();
+    if (typeof eoAutoSendenCf === 'function') eoAutoSendenCf(!!sofort);
+  }
+  function imCfStandTakt(sofort) {
     if (!im.an || !imCfIstOffen()) return;
     imFotoPruefen(im.raum);   // v1.9.31
     // Host-Aenderungen im Menue live ueber WebSocket in die Lobby schieben (0 HTTP-Polls).
@@ -174116,32 +174494,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       const info = imInfo(), infoJ = JSON.stringify(info);
       if (info && infoJ !== imCf.lastInfoKey) {
-        imCf.lastInfoKey = infoJ;
-        imCfSenden({ t: 'info', info });
+        if (imCfSenden({ t: 'info', info })) imCf.lastInfoKey = infoJ;
       }
     } catch (e) { /* egal */ }
-    // Laufendes Rennen: kompakten Rennstand (Runden, Zeiten, Ziel, Gelb, pt) senden.
-    if (im.rennen) {
-      let e = null;
-      try { e = mpEigenerStand(); } catch (x) { e = null; }
-      const besteMs = e && e.beste ? Math.round(e.beste * 1000) : null;
-      const s = {
-        r: String(im.rennen.nr),
-        n: e ? e.laps : 0,
-        z: e && Number.isFinite(e.summe) ? Math.round(e.summe) : null,
-        l: e && e.letzte ? Math.round(e.letzte * 1000) : null,
-        b: besteMs,
-        f: raceState === 'finished' && im.rennen.gestartet ? 1 : 0,
-        g: imGelbFeld(),
-        pt: im.rennen.pt || (imVirtuell() ? 'v' : 'r'),
-        a: imStandAutoAktualisieren(besteMs)
-      };
-      const key = JSON.stringify(s);
-      if (key !== imCf.lastStandKey || imImRennen()) {
-        imCf.lastStandKey = key;
-        imCfSenden({ t: 'stand', s });
-      }
-    }
+    // Laufendes Rennen: kompakten Rennstand (Runden, Zeiten, Ziel, Gelb, pt) und Zusatzautos senden.
+    if (im.rennen) imCfStandSendenJetzt(!!sofort);
   }
   function imCfReconnectPlanen() {
     if (imCf.geschlossen || !im.an || !imCf.aktiv || imCf.reconnTimer) return;
@@ -174239,6 +174596,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       im.zuletztOk = Date.now();
       imCfPingBurst();
       imCfTakte();
+      imCfStandTakt(true);
       imZeichnen();
     };
     ws.onmessage = (ev) => {
@@ -174320,6 +174678,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const p = (im.raum.spieler || []).find((x) => x && x.pid === senderPid);
     if (!p) return false;
     const meins = imStrecke(), info = p.info || {};
+    if (typeof eoAutoIstPaket === 'function' && eoAutoIstPaket(sampleArr)) {
+      const passt = typeof eoStreckePasst === 'function' ? eoStreckePasst(meins, info) : (!!meins.c && info.c === meins.c);
+      if (!imIstZuschauer() && !passt) return false;
+      return typeof eoAutoEmpfang === 'function' ? eoAutoEmpfang(p, sampleArr, imCfJetzt()) : false;
+    }
     if (!imIstZuschauer() && (!meins.c || info.c !== meins.c)) return false;
     if (eoNpcIstPaket(sampleArr)) return eoNpcEmpfang(p, sampleArr, imCfJetzt(), true);   // v1.9.32: NPC des Mitspielers (97f)
     const dec = imSampleDecode(sampleArr);
@@ -174395,9 +174758,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (sp) {
         sp.s = Object.assign(sp.s || {}, m.s);
         sp.alter = 0;
-        imZielPruefen(im.raum);
-        imGelbPruefen(im.raum);
-        imStandZeichnen();
+        imStandCacheMerken(sp);
+        imStandNachEmpfang();
       }
       return;
     }
@@ -175124,6 +175486,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     eo.syncAt = 0;
     eo.grund = [];
     if (typeof eoNpcZuruecksetzen === 'function') eoNpcZuruecksetzen();   // v1.9.32
+    if (typeof eoAutoZuruecksetzen === 'function') eoAutoZuruecksetzen();   // v1.9.79
   }
 
   function eoEsc(x) {
@@ -175423,6 +175786,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return quelle + ':' + key;
   }
 
+  function eoStreckePasst(meins, info) {
+    if (!meins || !info) return false;
+    if (meins.c) return info.c === meins.c;
+    return !!(meins.sk && info.sk && info.sk === meins.sk);
+  }
+
   function eoRundenMitCache(e, cacheKey, n, summeMs, letzteMs, besteMs) {
     const c = eo.rundenCache[cacheKey];
     if (c && (!e.laps || !e.laps.length) && c.rundenN > 0 && n >= c.rundenN) {
@@ -175441,6 +175810,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         letzteMs: e.letzteMs || 0,
         besteMs: e.besteMs || 0,
       };
+    } else {
+      delete eo.rundenCache[cacheKey];
     }
   }
 
@@ -176492,40 +176863,72 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       });
     }
     // Bereits abgewunkene oder kurz neben der Bahn stehende Internet-Mitspieler derselben Strecke
-    // mit ihren tatsaechlichen gemeldeten Rundenzeiten weiter im Rennergebnis halten.
+    // (inkl. Ausdruck-Raum ueber info.sk) sowie alle zusaetzlich verbundenen Autos der Mitspieler.
     if (typeof im !== 'undefined' && im && im.an && im.rennen && im.raum) {
       const meins = typeof imStrecke === 'function' ? imStrecke() : { c: '', n: 0 };
+      const istDruck = !meins.c && !!meins.sk;
       const n = meins.n || (typeof currentTrackTiles !== 'undefined' && currentTrackTiles ? currentTrackTiles.length : 0);
       for (const p of (im.raum.spieler || [])) {
         if (!p || !p.pid || p.pid === im.pid) continue;
-        const key = 'im:' + p.pid;
-        if (gesehen.has(key)) continue;
         const info = p.info || {};
-        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile, wenn seine Positionen gerade fehlen.
-        if (!meins.c || info.c !== meins.c || (info.m !== 'r' && info.m !== 'v')) continue;
+        // v1.9.32: auch ein virtuelles Vorbild auf derselben Bahn behaelt seine Zeile; v1.9.79: Ausdruck ueber info.sk.
+        if (!eoStreckePasst(meins, info) || (info.m !== 'r' && info.m !== 'v')) continue;
+        const key = 'im:' + p.pid;
         const s = typeof imStandVon === 'function' ? imStandVon(p, im.rennen.nr) : null;
-        if (!s || !(s.n > 0 || s.f)) continue;
-        if (!s.f && typeof imAktiv === 'function' && !imAktiv(p)) continue;
-        const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
-        eoRundenMitCache(tmp, eoRennenCacheKey('im', key), s.n, s.z, s.l, s.b);
+        const extra = typeof eoAutoListeFuerPid === 'function' ? eoAutoListeFuerPid(p.pid) : [];
+        const nurZusatz = extra.some((a) => a && a.nurZusatz);
+        const hatStandDaten = !!(s && (s.n > 0 || s.f));
+        const pAktiv = typeof imAktiv !== 'function' || imAktiv(p);
+        const kannZeigen = !!(s && s.f) || (pAktiv && (!!(s && s.n > 0) || istDruck));
         const nm = (typeof imSchildName === 'function' ? imSchildName(p.name) : String(p.name || '')).trim() || 'Online';
-        out.push({
-          name: nm,
-          role: 'online',
-          id: 'eo:' + key,
-          fernId: String(p.pid),
-          quelle: 'im',
-          online: true,
-          farbe: eoFarbeFuer(key),
-          farbeId: null,
-          kennung: null,
-          modellId: '',
-          alias: nm,
-          ort: (tmp.rundenN || 0) * Math.max(1, n),
-          laps: tmp.laps || [],
-          vorlauf: tmp.vorlauf || 0,
-          sektoren: [],
-        });
+        if (!gesehen.has(key) && (!nurZusatz || hatStandDaten) && kannZeigen) {
+          gesehen.add(key);
+          const tmp = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
+          eoRundenMitCache(tmp, eoRennenCacheKey('im', key), s ? s.n : 0, s ? s.z : 0, s ? s.l : 0, s ? s.b : 0);
+          out.push({
+            name: nm,
+            role: 'online',
+            id: 'eo:' + key,
+            fernId: String(p.pid),
+            quelle: 'im',
+            online: true,
+            farbe: eoFarbeFuer(key),
+            farbeId: null,
+            kennung: null,
+            modellId: '',
+            alias: nm,
+            ort: (tmp.rundenN || 0) * Math.max(1, n),
+            laps: tmp.laps || [],
+            vorlauf: tmp.vorlauf || 0,
+            sektoren: [],
+          });
+        }
+        // Zusaetzliche verbundene Autos des fernen Spielers (player2..4, none, sowie ghost im Ausdruck-Modus).
+        for (const a of extra) {
+          if (!a || !a.key || gesehen.has(a.key)) continue;
+          gesehen.add(a.key);
+          const tmpA = { laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0 };
+          eoRundenMitCache(tmpA, eoRennenCacheKey('im', a.key), a.runden, a.summe, a.letzte, a.beste);
+          const autoNm = (typeof imSchildName === 'function' ? imSchildName(a.name || '') : String(a.name || '')).trim() || ('Auto ' + ((a.slot || 0) + 1));
+          const vollNm = autoNm + ' (' + nm + ')';
+          out.push({
+            name: vollNm,
+            role: 'online',
+            id: 'eo:' + a.key,
+            fernId: String(p.pid) + ':a' + a.slot,
+            quelle: 'im',
+            online: true,
+            farbe: a.farbe || eoFarbeFuer(a.key),
+            farbeId: null,
+            kennung: null,
+            modellId: '',
+            alias: vollNm,
+            ort: (tmpA.rundenN || 0) * Math.max(1, n),
+            laps: tmpA.laps || [],
+            vorlauf: tmpA.vorlauf || 0,
+            sektoren: [],
+          });
+        }
       }
     }
     return out;
@@ -176953,6 +177356,340 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     Object.keys(L).forEach((k) => { (k.slice(0, 3) === 'mp:' ? b : a)[k] = L[k]; });
     if (Object.keys(a).length) fn(a, imRennenServerJetzt(), imP2pJetzt());
     if (Object.keys(b).length) fn(b, mgHostJetzt(), undefined);
+  }
+
+  // ==== ZEITEN ALLER VERBUNDENEN AUTOS EINES SPIELERS (v1.9.79) ==========================================================
+  //
+  // Uebertraegt alle zusaetzlich mit einem Spieler verbundenen echten Autos (player2..player4, reine Zeitnahme 'none',
+  // sowie 'ghost' im Ausdruck-Modus) ueber dasselbe negative Probenformat wie die NPCs (art = 3):
+  //   t = -(Zeit in ms * 4 + 3)
+  //   sub = 0 (Info): a = 0 + 2*slot + 32*nurZusatz + 64*rolleIdx + 512*(raceNr&63) + 32768*rgb;  b, c = Name (Basis 38)
+  //   sub = 1 (Zeit): a = 1 + 2*slot + 32*fertig + 64*(raceNr&63) + 4096*runden + 16777216*anz;
+  //                   b = Summe ms (0..86400000);  c = letzte (20 Bit) + 1048576 * beste (20 Bit)
+  // Alle Werte bleiben auch nach Apps-Script-Rundung auf 3 Nachkommastellen verlustfrei (<= 9e12 * 1000 < MAX_SAFE_INTEGER).
+  // Kein Server-Redeploy noetig; alte Clients verwerfen art === 3 (eoNpcLesen -> null, imGeistProbe -> t <= last.t).
+  const EO_AUTO_MAX = 15;
+  const EO_AUTO_STALE_MS = 15000;
+  const EO_AUTO_ROLLEN = ['none', 'player2', 'player3', 'player4', 'ghost', 'player'];
+  var eoAuto = { fern: {}, gesendet: {}, rrIdx: 0, letzteAnz: 0, rennenSchl: '' };
+
+  function eoAutoZuruecksetzen() {
+    eoAuto.fern = {};
+    eoAuto.gesendet = {};
+    eoAuto.rrIdx = 0;
+    eoAuto.letzteAnz = 0;
+    eoAuto.rennenSchl = '';
+  }
+  function eoAutoRennenKey() {
+    if (typeof im === 'undefined' || !im || !im.rennen) return '';
+    return String(im.code || '') + ':' + String((im.rennen.nr || 0) | 0);
+  }
+  function eoAutoRennenPruefen() {
+    const schl = eoAutoRennenKey();
+    if (schl !== eoAuto.rennenSchl) {
+      eoAuto.fern = {};
+      eoAuto.gesendet = {};
+      eoAuto.rrIdx = 0;
+      eoAuto.letzteAnz = 0;
+      eoAuto.rennenSchl = schl;
+    }
+  }
+  function eoAutoIstPaket(a) {
+    if (!Array.isArray(a) || a.length < 4) return false;
+    const t0 = Number(a[0]);
+    return Number.isFinite(t0) && t0 < 0 && ((-Math.round(t0)) % 4) === 3;
+  }
+  function eoAutoFarbeRgb(hex) {
+    const s = String(hex || '').trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(s)) return parseInt(s[0] + s[0] + s[1] + s[1] + s[2] + s[2], 16) & 0xffffff;
+    if (/^[0-9a-fA-F]{6}/.test(s)) return parseInt(s.slice(0, 6), 16) & 0xffffff;
+    return 0;
+  }
+  function eoAutoInfoPaket(x, ts, raceNr) {
+    const slot = Math.max(0, Math.min(EO_AUTO_MAX - 1, (x.slot | 0)));
+    const nurZusatz = x.nurZusatz ? 1 : 0;
+    const rIdx = EO_AUTO_ROLLEN.indexOf(x.rolle);
+    const rolleIdx = rIdx >= 0 ? rIdx : 0;
+    const rgb = eoAutoFarbeRgb(x.farbe);
+    const a = 0 + 2 * (slot & 15) + 32 * nurZusatz + 64 * (rolleIdx & 7) + 512 * (raceNr & 63) + 32768 * (rgb & 0xffffff);
+    const nm = eoNpcNamePacken(x.name || '');
+    return eoNpcPaket(3, ts, a, nm[0], nm[1]);
+  }
+  function eoAutoZeitPaket(x, ts, raceNr, anz) {
+    const slot = Math.max(0, Math.min(EO_AUTO_MAX - 1, (x.slot | 0)));
+    const fertig = x.fertig ? 1 : 0;
+    const runden = Math.max(0, Math.min(4095, Math.floor(Number(x.runden) || 0)));
+    const nAnz = Math.max(0, Math.min(15, Math.floor(Number(anz) || 0)));
+    const a = 1 + 2 * (slot & 15) + 32 * fertig + 64 * (raceNr & 63) + 4096 * runden + 16777216 * nAnz;
+    const b = Math.max(0, Math.min(86400000, Math.round(Number(x.summe) || 0)));
+    const clamp20 = (v) => Math.max(0, Math.min(1048575, Math.round(Number(v) || 0)));
+    const c = clamp20(x.letzte) + 1048576 * clamp20(x.beste);
+    return eoNpcPaket(3, ts, a, b, c);
+  }
+  function eoAutoLesen(p) {
+    if (!eoAutoIstPaket(p)) return null;
+    const t = -Math.round(Number(p[0]));
+    if (!Number.isFinite(t) || t % 4 !== 3) return null;
+    const ts = Math.floor(t / 4);
+    const a = Math.floor(Number(p[1]) || 0), b = Math.floor(Number(p[2]) || 0), c = Math.floor(Number(p[3]) || 0);
+    if (!Number.isFinite(a) || a < 0) return null;
+    const sub = a % 2;
+    const slot = Math.floor(a / 2) % 16;
+    if (slot >= EO_AUTO_MAX) return null;
+    if (sub === 0) {
+      const nurZusatz = !!(Math.floor(a / 32) % 2);
+      const rolleIdx = Math.floor(a / 64) % 8;
+      const raceNrMod = Math.floor(a / 512) % 64;
+      const rgb = Math.floor(a / 32768) % 16777216;
+      return {
+        sub: 0, ts, slot, nurZusatz,
+        rolle: EO_AUTO_ROLLEN[rolleIdx] || 'none',
+        raceNrMod,
+        farbe: '#' + rgb.toString(16).padStart(6, '0'),
+        name: eoNpcNameLesen(b, c),
+      };
+    }
+    const fertig = !!(Math.floor(a / 32) % 2);
+    const raceNrMod = Math.floor(a / 64) % 64;
+    const runden = Math.floor(a / 4096) % 4096;
+    const anz = Math.floor(a / 16777216) % 16;
+    const summe = Math.max(0, Math.min(86400000, b));
+    const letzte = Math.max(0, c % 1048576);
+    const beste = Math.max(0, Math.floor(c / 1048576) % 1048576);
+    return { sub: 1, ts, slot, fertig, raceNrMod, runden, anz, summe, letzte, beste };
+  }
+  function eoAutoEigene() {
+    const out = [];
+    try {
+      if (typeof vfAktiv === 'function' && vfAktiv()) return out;
+      if (typeof garage === 'undefined' || !Array.isArray(garage)) return out;
+      const hatP1 = !!(typeof playerCar !== 'undefined' && playerCar && garage.indexOf(playerCar) >= 0)
+        || (typeof raceLapTimes !== 'undefined' && Array.isArray(raceLapTimes) && raceLapTimes.length > 0);
+      const aufBahn = typeof trackMode === 'undefined' || trackMode === 'on';
+      const minMs = typeof rundeMinMs === 'function' ? rundeMinMs() : 0;
+      const rennenFertig = typeof raceState !== 'undefined' && raceState === 'finished'
+        && typeof im !== 'undefined' && im && im.rennen && !!im.rennen.gestartet;
+      const rundenRennen = typeof raceMode !== 'undefined' && raceMode === 'laps'
+        && typeof raceLimit !== 'undefined' && Number(raceLimit) > 0;
+      for (let i = 0; i < garage.length && out.length < EO_AUTO_MAX; i++) {
+        const c = garage[i];
+        if (!c) continue;
+        if ((typeof playerCar !== 'undefined' && c === playerCar) || c.role === 'player') continue;
+        if (c.role === 'safetycar' || c.role === 'reinig' || c.role === 'online') continue;
+        if (c.role === 'ghost' && aufBahn) continue;
+        const rolle = EO_AUTO_ROLLEN.indexOf(c.role) >= 0 ? c.role : 'none';
+        const nrSp = typeof spielerNrVon === 'function' ? spielerNrVon(c) : 0;
+        const zielPlus = (nrSp >= 2 && typeof fruehstartZielPlus === 'function') ? fruehstartZielPlus(nrSp) : 0;
+        const lapsArr = (c.race && Array.isArray(c.race.laps)) ? c.race.laps : [];
+        const ms = lapsArr.map((l) => Number(l && l.ms) || 0).filter((v) => v > 0);
+        const runden = Math.max(0, ms.length - zielPlus);
+        const vorlauf = (c.race && Number.isFinite(c.race.vorlauf) && c.race.vorlauf > 0) ? c.race.vorlauf : 0;
+        const summe = ms.length ? Math.round(ms.reduce((s, v) => s + v, 0) + vorlauf) : 0;
+        const letzte = ms.length ? Math.round(ms[ms.length - 1]) : 0;
+        const gueltig = ms.filter((v) => v >= minMs);
+        const beste = gueltig.length ? Math.round(Math.min.apply(null, gueltig)) : 0;
+        const fertig = (rennenFertig || (rundenRennen && runden >= Number(raceLimit))) ? 1 : 0;
+        const name = (typeof garageLabel === 'function' ? String(garageLabel(c) || '') : String(c.alias || c.tag || '')).trim();
+        let farbe = '';
+        try { farbe = (typeof carColor === 'function' && carColor(c) && carColor(c).hex) || ''; } catch (e) { farbe = ''; }
+        out.push({
+          slot: out.length,
+          rolle,
+          nurZusatz: !hatP1,
+          name: name || ('Auto ' + (out.length + 1)),
+          farbe,
+          runden,
+          summe,
+          letzte,
+          beste,
+          fertig,
+        });
+      }
+    } catch (e) { /* nur Anzeige bei anderen */ }
+    return out;
+  }
+  function eoAutoSig(x, anz) {
+    return [x.slot, x.rolle, x.nurZusatz ? 1 : 0, x.name, x.farbe, x.runden, x.summe, x.letzte, x.beste, x.fertig, anz].join('|');
+  }
+  function eoAutoPaketeZumSenden(ts, forceAll, mitHeartbeat, maxCars) {
+    eoAutoRennenPruefen();
+    if (typeof im === 'undefined' || !im || !im.rennen) return [];
+    const raceNr = (im.rennen.nr || 0) | 0;
+    const eigene = eoAutoEigene();
+    const anz = eigene.length;
+    if (!anz) {
+      if (eoAuto.letzteAnz > 0) {
+        eoAuto.letzteAnz = 0;
+        eoAuto.gesendet = {};
+        return [eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts, raceNr, 0)];
+      }
+      return [];
+    }
+    // Alte Slots jenseits der aktuellen Anzahl im Cache aufraeumen.
+    Object.keys(eoAuto.gesendet).forEach((k) => {
+      if (Number(k) >= anz) delete eoAuto.gesendet[k];
+    });
+    const out = [];
+    const zuSenden = [];
+    for (let i = 0; i < anz; i++) {
+      const x = eigene[i];
+      const sig = eoAutoSig(x, anz);
+      if (forceAll || eoAuto.gesendet[i] !== sig) {
+        zuSenden.push(i);
+        if (maxCars && zuSenden.length >= maxCars) break;
+      }
+    }
+    if (!zuSenden.length && mitHeartbeat) {
+      zuSenden.push(eoAuto.rrIdx++ % anz);
+    }
+    for (const idx of zuSenden) {
+      const x = eigene[idx];
+      out.push(eoAutoInfoPaket(x, ts, raceNr));
+      out.push(eoAutoZeitPaket(x, ts, raceNr, anz));
+      eoAuto.gesendet[idx] = eoAutoSig(x, anz);
+    }
+    eoAuto.letzteAnz = anz;
+    return out;
+  }
+  function eoAutoSendenCf(sofort) {
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return 0;
+    if (!((im.raum.spieler || []).length > 1)) return 0;
+    if (!imCf.aktiv || !imCfIstOffen()) return 0;
+    if (typeof imCf.ws.bufferedAmount === 'number' && imCf.ws.bufferedAmount > 4096) return 0;
+    const pkts = eoAutoPaketeZumSenden(imCfJetzt(), !!sofort, !sofort);
+    let sent = 0;
+    for (const p of pkts) {
+      if (imCfSenden(JSON.stringify(['p', p]))) sent++;
+    }
+    return sent;
+  }
+  function eoAutoSendenP2p(sofort) {
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return 0;
+    if (!((im.raum.spieler || []).length > 1)) return 0;
+    if (imCf.aktiv || !imP2pHatOffene()) return 0;
+    const pkts = eoAutoPaketeZumSenden(imP2pJetzt(), !!sofort, !sofort);
+    let sent = 0;
+    for (const p of pkts) {
+      if (imIstHost()) {
+        sent += imP2pRelaySample(im.pid, p, imP2p.peers);
+      } else {
+        const h = imP2p.peers[imP2p.hostPid];
+        if (!h || !h.pos || h.pos.readyState !== 'open' || h.pos.bufferedAmount > 4096) break;
+        try { h.pos.send(JSON.stringify([im.pid, p])); sent++; } catch (e) { break; }
+      }
+    }
+    return sent;
+  }
+  // Apps-Script-Weg: bis zu 2 Pakete (1 Auto: Info + Zeit) auch bei leerem p (Ausdruck-Modus).
+  function eoAutoInProben(p) {
+    if (typeof imCf !== 'undefined' && imCf && imCf.aktiv) return p;
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return p;
+    const pkt = eoAutoPaketeZumSenden(imServerJetzt(), false, true, 1).slice(0, 2);
+    if (!pkt.length) return p;
+    const basis = Array.isArray(p) ? p.slice(-(4 - pkt.length)) : [];
+    return basis.concat(pkt);
+  }
+  function eoAutoEmpfang(p, paket, tJetzt) {
+    if (!eoAutoIstPaket(paket) || !p || !p.pid) return false;
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return false;
+    const pid = String(p.pid);
+    if (pid === String(im.pid)) return false;
+    eoAutoRennenPruefen();
+    const d = eoAutoLesen(paket);
+    if (!d) return false;
+    if (d.raceNrMod !== ((im.rennen.nr || 0) & 63)) return false;
+    const mono = performance.now();
+    // Loeschpaket: der Spieler hat keine zusaetzlichen verbundenen Autos mehr.
+    if (d.sub === 1 && d.anz === 0) {
+      let entfernt = false;
+      Object.keys(eoAuto.fern).forEach((k) => {
+        if (eoAuto.fern[k] && eoAuto.fern[k].pid === pid) {
+          delete eoAuto.fern[k];
+          if (typeof eo !== 'undefined' && eo && eo.rundenCache && typeof eoRennenCacheKey === 'function') {
+            delete eo.rundenCache[eoRennenCacheKey('im', k)];
+          }
+          entfernt = true;
+        }
+      });
+      if (entfernt && typeof imStandNachEmpfang === 'function') imStandNachEmpfang();
+      return true;
+    }
+    const key = 'im:' + pid + ':a' + d.slot;
+    let e = eoAuto.fern[key];
+    const neu = !e;
+    if (!e) {
+      e = eoAuto.fern[key] = {
+        key, pid, slot: d.slot, nurZusatz: false, rolle: 'none', name: '', farbe: '',
+        runden: 0, summe: 0, letzte: 0, beste: 0, fertig: 0, anz: 0,
+        laps: [], vorlauf: 0, rundenN: 0, letzteMs: 0, besteMs: 0,
+        at: mono, letzteInfoTs: 0, letzteZeitTs: 0,
+      };
+    }
+    let geaendert = neu;
+    if (d.sub === 0) {
+      if (e.letzteInfoTs && d.ts + 2000 < e.letzteInfoTs) return false;
+      if (e.nurZusatz !== d.nurZusatz || e.rolle !== d.rolle || e.farbe !== d.farbe || e.name !== d.name) geaendert = true;
+      e.nurZusatz = d.nurZusatz;
+      e.rolle = d.rolle;
+      e.farbe = d.farbe;
+      e.name = d.name;
+      e.letzteInfoTs = Math.max(e.letzteInfoTs || 0, d.ts);
+      e.at = mono;
+    } else {
+      if (e.letzteZeitTs && d.ts + 2000 < e.letzteZeitTs && !(d.runden > e.runden || (d.fertig && !e.fertig))) return false;
+      if (e.runden !== d.runden || e.summe !== d.summe || e.letzte !== d.letzte || e.beste !== d.beste || e.fertig !== d.fertig || e.anz !== d.anz) {
+        geaendert = true;
+      }
+      e.runden = d.runden;
+      e.summe = d.summe;
+      e.letzte = d.letzte;
+      e.beste = d.beste;
+      e.fertig = d.fertig;
+      e.anz = d.anz;
+      e.letzteZeitTs = Math.max(e.letzteZeitTs || 0, d.ts);
+      e.at = mono;
+      if (typeof eoRundenMitCache === 'function' && typeof eoRennenCacheKey === 'function') {
+        eoRundenMitCache(e, eoRennenCacheKey('im', key), d.runden, d.summe, d.letzte, d.beste);
+      }
+      Object.keys(eoAuto.fern).forEach((k) => {
+        const o = eoAuto.fern[k];
+        if (o && o.pid === pid && o.slot >= d.anz && o.runden === 0 && !o.fertig) {
+          delete eoAuto.fern[k];
+          geaendert = true;
+        }
+      });
+    }
+    if (geaendert && typeof imStandNachEmpfang === 'function') imStandNachEmpfang();
+    return true;
+  }
+  function eoAutoListeFuerPid(pid) {
+    eoAutoRennenPruefen();
+    const sPid = String(pid || ''), mono = performance.now();
+    const out = [];
+    Object.keys(eoAuto.fern).forEach((k) => {
+      const e = eoAuto.fern[k];
+      if (!e || e.pid !== sPid) return;
+      if (mono - e.at > EO_AUTO_STALE_MS && !(e.runden > 0 || e.fertig)) return;
+      out.push(e);
+    });
+    out.sort((a, b) => a.slot - b.slot);
+    return out;
+  }
+  function eoAutoStandListe() {
+    eoAutoRennenPruefen();
+    if (typeof im === 'undefined' || !im || !im.an || !im.rennen || !im.raum) return [];
+    const out = [];
+    const eigene = eoAutoEigene();
+    for (const x of eigene) {
+      out.push(Object.assign({ key: 'local:a' + x.slot, pid: im.pid }, x));
+    }
+    const spieler = im.raum.spieler || [];
+    for (const p of spieler) {
+      if (!p || !p.pid || String(p.pid) === String(im.pid)) continue;
+      const fern = eoAutoListeFuerPid(p.pid);
+      for (const e of fern) out.push(e);
+    }
+    return out;
   }
   // ============================== VOREINSTELLUNGEN ==============================
   // presetControls() sucht NUR in #tab-options. Die Karte verspricht "nicht die

@@ -47655,3 +47655,225 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Infinite Rallye Garage ohne Farbwahl, NPCs, Reifen, Tageszeit/Wetter & AR ok' };
   });
+
+  stAdd('Online-Echt v1.9.79: Zeiten aller verbundenen Autos im Ausdruck- & Bahn-Multiplayer (Server, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis)', () => {
+    const f = [];
+    const merk = {
+      im: Object.assign({}, im),
+      imCf: Object.assign({}, imCf),
+      eoListe: eo.liste,
+      eoNachId: eo.nachId,
+      eoCache: Object.assign({}, eo.rundenCache),
+      garage: garage.slice(),
+      playerCar,
+      raceLapTimes: raceLapTimes.slice(),
+      raceVorlaufMs,
+      raceState,
+      raceMode,
+      raceLimit,
+      trackMode,
+      ontrackChecked: $('setting-ontrack') ? $('setting-ontrack').checked : true,
+      eoOpt: $('on-echt-online') ? $('on-echt-online').checked : true,
+      imStandHidden: $('im-stand') ? $('im-stand').hidden : true,
+      cfSenden: imCfSenden,
+      cfIstOffen: imCfIstOffen,
+      cfJetzt: imCfJetzt,
+      serverJetzt: imServerJetzt,
+      p2pHat: imP2pHatOffene,
+      tabActive: typeof kAktiverTab === 'function' ? kAktiverTab() : 'home',
+      vfAktiv: vfAktiv,
+      fahrModus: typeof fahrModusVirtuell === 'function' && fahrModusVirtuell() ? 'virtuell' : 'echt',
+    };
+    const netz = (p) => JSON.parse(JSON.stringify(p)).map((x) => Math.round(Number(x) * 1000) / 1000);
+    const makeCar = (id, role, alias, colorId, laps) => ({
+      device: { id }, tag: id, role, alias, colorId, modellId: 'v5r',
+      race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })), vorlauf: 0 },
+    });
+    try {
+      // 1. Packen / Lesen (inkl. Apps-Script-Rundung auf 3 Nachkommastellen) + alte Fassungen verwerfen art === 3.
+      const ts = Date.now();
+      const xInfo = { slot: 2, nurZusatz: true, rolle: 'none', name: 'Flitzer Ü', farbe: '#38bdf8' };
+      const xZeit = { slot: 2, fertig: 1, runden: 3, summe: 27450, letzte: 9120, beste: 8950 };
+      const pInfo = netz(eoAutoInfoPaket(xInfo, ts, 5));
+      const pZeit = netz(eoAutoZeitPaket(xZeit, ts + 25, 5, 4));
+      if (!eoAutoIstPaket(pInfo) || !eoAutoIstPaket(pZeit)) f.push('eoAutoIstPaket falsch');
+      const dI = eoAutoLesen(pInfo), dZ = eoAutoLesen(pZeit);
+      if (!dI || dI.sub !== 0 || dI.slot !== 2 || !dI.nurZusatz || dI.rolle !== 'none' || dI.raceNrMod !== 5 || dI.farbe !== '#38bdf8' || dI.name !== 'Flitzer Ue') {
+        f.push('eoAutoInfo round-trip: ' + JSON.stringify(dI));
+      }
+      if (!dZ || dZ.sub !== 1 || dZ.slot !== 2 || !dZ.fertig || dZ.raceNrMod !== 5 || dZ.runden !== 3 || dZ.anz !== 4 || dZ.summe !== 27450 || dZ.letzte !== 9120 || dZ.beste !== 8950) {
+        f.push('eoAutoZeit round-trip: ' + JSON.stringify(dZ));
+      }
+      if (eoNpcLesen(pInfo) !== null || eoNpcLesen(pZeit) !== null) f.push('eoNpcLesen hat art===3 angenommen');
+      const alt = imGeistNeu('alt');
+      imGeistFuettern(alt, [{ t: ts, v: 2.5, q: 0 }], 11, ts);
+      if (imGeistFuettern(alt, [imSampleDecode(pZeit)], 11, ts) || alt.proben.length !== 1) f.push('alter Geist nimmt art===3 an');
+
+      // 2. Ausdruck-Modus: Gast hat alte info.sk/info.c -> imRaumAufnehmen zieht sofort nach;
+      //    Host hat player + player2; Gast hat 2 reine Zeitnahme-Autos (nurZusatz, keine leere Geisterzeile).
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('echt');
+      vfAktiv = () => false;
+      if ($('on-echt-online')) $('on-echt-online').checked = true;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = false;
+      trackMode = 'off';
+      raceMode = 'laps';
+      raceLimit = 2;
+      raceState = 'racing';
+      raceVorlaufMs = 0;
+      const gesendet = [];
+      imCf.aktiv = true;
+      imCf.clockReady = true;
+      imCf.clockOff = 0;
+      imCf.lastStandKey = '';
+      imCf.lastInfoKey = '';
+      imCf.ws = { readyState: 1, bufferedAmount: 0 };
+      imCfIstOffen = () => true;
+      imCfJetzt = () => ts + 100;
+      imServerJetzt = () => ts + 100;
+      imCfSenden = (msg) => { gesendet.push(typeof msg === 'string' ? JSON.parse(msg) : msg); return true; };
+      imP2pHatOffene = () => false;
+      eoZuruecksetzen();
+
+      const druckPlan = { modus: 'laps', limit: 2, x: JSON.stringify({ st: { m: 'r', f: '', g: 0, c: '', n: 'Tischkurs', d: 1, ft: 0 } }) };
+      const raum = {
+        code: 'DRK99', host: 'host', phase: 'rennen', plan: druckPlan,
+        start: { nr: 1, at: Date.now() - 10000 }, nr: 1, endeNr: 0, pub: false, max: 8,
+        spieler: [
+          { pid: 'host', name: 'Lisa', info: { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs', a: 'Auto Eins' }, alter: 0 },
+          { pid: 'gast', name: 'Tom', info: { m: 'r', c: 'SGR', sk: 'alt:bahn', sn: '' }, alter: 0 },
+        ],
+      };
+
+      // Erst Gast-Sicht: info.sk sync pruefen.
+      Object.assign(im, { an: true, code: 'DRK99', pid: 'gast', host: 'host', name: 'Tom', druck: null, raum, rennenNr: 1, rennen: { nr: 1, pt: 'r', gestartet: true } });
+      garage.length = 0;
+      garage.push(makeCar('g1', 'none', 'Gast A', 'rot', [8100]), makeCar('g2', 'none', 'Gast B', 'blau', [8400]));
+      playerCar = null;
+      raceLapTimes = [];
+      imRaumAufnehmen(raum);
+      const gastObj = raum.spieler[1];
+      if (gastObj.info.sk !== 'druck:tischkurs' || gastObj.info.c !== '') f.push('Gast info.sk nicht nachgezogen: ' + JSON.stringify(gastObj.info));
+      const gastEigene = eoAutoEigene();
+      if (gastEigene.length !== 2 || !gastEigene[0].nurZusatz || !gastEigene[1].nurZusatz) f.push('Gast nurZusatz falsch: ' + JSON.stringify(gastEigene));
+      // Pakete auf Gast-Seite erzeugen (fuer Uebertragung an Host).
+      const gastPkts = eoAutoPaketeZumSenden(ts + 50, true, false);
+      if (gastPkts.length !== 4) f.push('Gast Pakete != 4: ' + gastPkts.length);
+
+      // Jetzt Host-Sicht: player + player2 + ghost (im Ausdruck-Modus auch ghost als echtes Auto!).
+      gesendet.length = 0;
+      eoZuruecksetzen();
+      imCf.lastStandKey = '';
+      Object.assign(im, { an: true, code: 'DRK99', pid: 'host', host: 'host', name: 'Lisa', druck: { name: 'Tischkurs', foto: '' }, raum, rennenNr: 1, rennen: { nr: 1, pt: 'r', gestartet: true } });
+      const p1 = makeCar('h1', 'player', 'Lisa Eins', 'rot', [9000, 8800]);
+      const p2 = makeCar('h2', 'player2', 'Lisa Zwei', 'gelb', [9200]);
+      const gDruck = makeCar('hg', 'ghost', 'Lisa Ghost', 'gruen', [9500]);
+      garage.length = 0;
+      garage.push(p1, p2, gDruck);
+      playerCar = p1;
+      raceLapTimes = [{ lap: 1, ms: 9000 }, { lap: 2, ms: 8800 }];
+
+      // Auf Ausdruck zaehlen player2 UND ghost mit (player selbst geht ueber Hauptstand).
+      const hostAusdruck = eoAutoEigene();
+      if (hostAusdruck.length !== 2 || hostAusdruck[0].name !== 'Lisa Zwei' || hostAusdruck[1].name !== 'Lisa Ghost') {
+        f.push('Host Ausdruck eoAutoEigene: ' + JSON.stringify(hostAusdruck));
+      }
+      // Auf Bahn wird ghost ausgeschlossen (bleibt in 97f NPCs), player2 bleibt drin.
+      trackMode = 'on';
+      const hostBahn = eoAutoEigene();
+      if (hostBahn.length !== 1 || hostBahn[0].name !== 'Lisa Zwei') f.push('Host Bahn eoAutoEigene: ' + JSON.stringify(hostBahn));
+      trackMode = 'off';
+
+      // Lokaler ich.s Update beim Senden ohne Echo (RoomDO exceptWs).
+      imCfStandSendenJetzt(true);
+      if (!raum.spieler[0].s || raum.spieler[0].s.n !== 2) f.push('lokales ich.s nicht aktualisiert: ' + JSON.stringify(raum.spieler[0].s));
+      if (!gesendet.some((m) => m && m.t === 'stand' && m.s && m.s.n === 2)) f.push('stand nicht an CF gesendet');
+      if (gesendet.filter((m) => Array.isArray(m) && m[0] === 'p' && eoAutoIstPaket(m[1])).length !== 4) f.push('art===3 nicht an CF gesendet');
+
+      // Falsche Strecke und falsche raceNrMod muessen abgewiesen werden.
+      raum.spieler[1].info = { m: 'r', c: '', sk: 'druck:andere', sn: 'Andere' };
+      if (imCfGeistFuettern('gast', gastPkts[0])) f.push('falsche Strecke angenommen');
+      raum.spieler[1].info = { m: 'r', c: '', sk: 'druck:tischkurs', sn: 'Tischkurs' };
+      const falschNr = eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 1, summe: 8000, letzte: 8000, beste: 8000 }, ts + 60, 9, 1);
+      if (imCfGeistFuettern('gast', falschNr)) f.push('falsche raceNrMod angenommen');
+
+      // Jetzt echte Gast-Pakete empfangen.
+      for (const q of gastPkts) {
+        if (!imCfGeistFuettern('gast', q)) f.push('gueltiges Gast-Paket abgewiesen');
+      }
+      if (eoAutoListeFuerPid('gast').length !== 2) f.push('eoAutoListeFuerPid != 2');
+
+      // #im-stand: alle 5 Autos (Lisa Eins, Lisa Zwei, Lisa Ghost, Gast A, Gast B), KEINE leere Tom-Zeile!
+      imStandZeichnen();
+      const standRows = [...$('im-stand').querySelectorAll('tbody tr, table tr')];
+      const standTxt = $('im-stand').textContent || '';
+      if (standRows.length !== 5) f.push('#im-stand Zeilen != 5: ' + standRows.length + ' (' + standTxt + ')');
+      if (standTxt.indexOf('Gast A') < 0 || standTxt.indexOf('Gast B') < 0 || standTxt.indexOf('Lisa Zwei') < 0) f.push('#im-stand Namen fehlen: ' + standTxt);
+      const phantom = standRows.some((tr) => tr.textContent.indexOf('Tom') >= 0 && tr.textContent.indexOf('Gast A') < 0 && tr.textContent.indexOf('Gast B') < 0);
+      if (phantom) f.push('leere Geisterzeile fuer Tom in #im-stand');
+
+      // eoStandDaten(), ovDaten(), ovScreenRender(), ovPodestMalen(), renderRaceResults()
+      const standDaten = eoStandDaten();
+      if (!standDaten.some((x) => x.name === 'Gast A (Tom)') || !standDaten.some((x) => x.name === 'Gast B (Tom)')) {
+        f.push('eoStandDaten fehlen Gast-Autos: ' + JSON.stringify(standDaten.map((x) => x.name)));
+      }
+      const ov = ovDaten();
+      if (!ov.some((z) => z.name === 'Gast A (Tom)') || !ov.some((z) => z.name === 'Gast B (Tom)')) {
+        f.push('ovDaten fehlen Gast-Autos: ' + JSON.stringify(ov.map((z) => z.name)));
+      }
+      ovScreenRender();
+      ovPodestMalen();
+      renderRaceResults();
+      const ergTxt = ($('race-results-body') && $('race-results-body').textContent) || '';
+      if (ergTxt.indexOf('Gast A (Tom)') < 0 || ergTxt.indexOf('Gast B (Tom)') < 0) f.push('race-results ohne Gast-Autos: ' + ergTxt.slice(0, 200));
+
+      // Spaet eintreffende Endzeit aktualisiert #race-results-body bei raceState === 'finished'.
+      raceState = 'finished';
+      const spaetZeit = eoAutoZeitPaket({ slot: 0, fertig: 1, runden: 2, summe: 16200, letzte: 8100, beste: 8100 }, ts + 500, 1, 2);
+      if (!imCfGeistFuettern('gast', spaetZeit)) f.push('spaetes Endzeit-Paket abgewiesen');
+      const ergSpaet = ($('race-results-body') && $('race-results-body').textContent) || '';
+      if (ergSpaet.indexOf('16.2') < 0 && ergSpaet.indexOf('16,2') < 0 && ergSpaet.indexOf('8.1') < 0 && ergSpaet.indexOf('8,1') < 0) {
+        f.push('spaete Endzeit fehlt in #race-results-body: ' + ergSpaet.slice(0, 240));
+      }
+
+      // Apps-Script-Pfad: eoAutoInProben([]) liefert bis zu 2 Pakete, imGeisterAktualisieren liest sie im Ausdruck-Modus.
+      imCf.aktiv = false;
+      eoAuto.gesendet = {};
+      const asP = eoAutoInProben([]);
+      if (!Array.isArray(asP) || asP.length !== 2 || !asP.every(eoAutoIstPaket)) f.push('eoAutoInProben([]) falsch: ' + JSON.stringify(asP));
+      // Empfang ueber imGeisterAktualisieren (Ausdruck: !meins.c).
+      const asClear = eoAutoZeitPaket({ slot: 0, fertig: 0, runden: 0, summe: 0, letzte: 0, beste: 0 }, ts + 900, 1, 0);
+      raum.spieler[1].s = { r: '1', n: 0, z: null, l: null, b: null, f: 0, p: [netz(asClear)] };
+      imGeisterAktualisieren(raum);
+      if (eoAutoListeFuerPid('gast').length !== 0) f.push('Loeschpaket ueber Apps Script nicht verarbeitet');
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      Object.assign(im, merk.im);
+      Object.assign(imCf, merk.imCf);
+      eo.liste = merk.eoListe;
+      eo.nachId = merk.eoNachId;
+      eo.rundenCache = merk.eoCache;
+      eoAutoZuruecksetzen();
+      garage.length = 0;
+      garage.push(...merk.garage);
+      playerCar = merk.playerCar;
+      raceLapTimes = merk.raceLapTimes;
+      raceVorlaufMs = merk.raceVorlaufMs;
+      raceState = merk.raceState;
+      raceMode = merk.raceMode;
+      raceLimit = merk.raceLimit;
+      trackMode = merk.trackMode;
+      if ($('setting-ontrack')) $('setting-ontrack').checked = merk.ontrackChecked;
+      if ($('on-echt-online')) $('on-echt-online').checked = merk.eoOpt;
+      if ($('im-stand')) $('im-stand').hidden = merk.imStandHidden;
+      imCfSenden = merk.cfSenden;
+      imCfIstOffen = merk.cfIstOffen;
+      imCfJetzt = merk.cfJetzt;
+      imServerJetzt = merk.serverJetzt;
+      imP2pHatOffene = merk.p2pHat;
+      vfAktiv = merk.vfAktiv;
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen(merk.fahrModus);
+      if (merk.tabActive && typeof showTab === 'function') showTab(merk.tabActive);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ausdruck/Bahn Multi-Auto-Zeiten (CF, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis) ok' };
+  });

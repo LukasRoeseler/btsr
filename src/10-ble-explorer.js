@@ -5659,6 +5659,7 @@
     "Schneefall setzt ein": "Snow starting",
     "Kuppe voll": "Flat crest",
     "Zurück auf die Etappe gesetzt": "Returned onto the stage",
+    "Online-Mehrspieler (Ausdruck & mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos über den Server, per Direktverbindung (WebRTC) und über Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Rennübersicht, Podium und Endergebnis (auch bei spät eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update nötig.": "Online multiplayer (printout & multiple cars per player, WIP): In real driving on a printed track and on the track, lap times of all cars connected to a player are now exchanged via the server, direct connection (WebRTC) and Apps Script (including players 2 to 4, timing-only cars and, in printout mode, cars marked as ghost). Fellow players on the same printed track now appear in the live standings, race overview, podium and final results (including late-arriving finish times), and a missing player-1 car no longer creates an empty ghost row. No server update required.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
