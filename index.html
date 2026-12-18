@@ -6505,14 +6505,13 @@
         <button type="button" id="k-starten-start" class="k-tutorial-knopf k-starten-haupt k-fokus">Starten</button>
       </div>
       <!-- v0.10.6: "✕ zum Starten" entfernt - der Knopf "Starten" daneben sagt dasselbe (BESTELLT). -->
-      <!-- BESTELLT: "auf der Titelseite zur .apk verlinken, falls die App nicht darueber
-           geoeffnet ist, mit direktem Download der neuesten APK". Sichtbar nur im Browser und
-           nicht auf iPhone/iPad (97b-app.js). Die Adresse zeigt auf die feste Datei OmegaSim.apk
-           der neuesten Release; auf der luuke42-Kopie auf die APK im eigenen Repo. -->
+      <!-- v1.9.80: Online-Mehrspieler laeuft direkt im Browser. Auf Android-Handys im Browser
+           erscheint nur schlicht "App installieren" (nicht auf PC, iPhone/iPad oder in der App,
+           97b-app.js). Auf der luuke42-Kopie zeigt der Link auf das eigene Release. -->
       <a class="k-apk" id="home-apk" href="https://github.com/LukasRoeseler/btsr/releases/latest/download/OmegaSim.apk" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
              stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-        <span>Installiere die Android App f&uuml;r Mehrspieler</span></a>
+        <span>App installieren</span></a>
     <!-- Nur in der Android-App: eine neue Web-Fassung liegt bereit (siehe 97b-app.js).
          Kompakt gehalten (BESTELLT): der Ladebalken liegt im Hintergrund des Laden-Knopfs
          und es gibt einen Abbrechen-Knopf, damit die Box den Titelbildschirm nicht
@@ -6533,7 +6532,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.79</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.80</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7959,6 +7958,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Startseite &amp; Infinite Rallye: Der Hinweis zum Installieren der Android-App f&#252;r Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler l&#228;uft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht &#8222;App installieren&#8220;. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.</li>
         <li>Online-Mehrspieler (Ausdruck &amp; mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos &#252;ber den Server, per Direktverbindung (WebRTC) und &#252;ber Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Renn&#252;bersicht, Podium und Endergebnis (auch bei sp&#228;t eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update n&#246;tig.</li>
         <li>Virtuelles Fahren (Hockenheimring-Boxengasse ohne Rasen): Die gesamte Hockenheim-Boxengasse tr&#228;gt jetzt typische Rennstrecken-Bel&#228;ge statt Rasenstreifen &#8211; eine durchgehende dunkle Asphalt-Fahrspur ab der Boxenmauer, eine wei&#223;e Trennlinie, einen geb&#252;rsteten Beton-Arbeitsbereich bis unter die Boxengeb&#228;ude und Haupttrib&#252;ne mit 24 wei&#223;-gelben FIA-Boxenpl&#228;tzen sowie rot-wei&#223;en Tempolimit-Linien am Ein- und Ausgang. Au&#223;erdem wachsen auf asphaltierten oder betonierten Fl&#228;chen keine Grasb&#252;schel mehr.</li>
         <li>Virtuelles Fahren (echte NPC-Physik, Lenkung &amp; Ideallinie, WIP): Virtuelle NPCs gleiten bei Spurwechseln, &#220;berholman&#246;vern, Ausweichen und Remplern nicht mehr seitlich auf einer Schiene weg, sondern folgen einem echten 2D-Einspur- und Reifenmodell mit Haftgrenze, Reibkreis, Belaggriff (Regen/Reifen/Gras) und aktivem Gegenlenken. Die Vorderr&#228;der und die Fahrzeugnase drehen sich bei jedem Spurwechsel und in jeder Kurve physikalisch real ein; Verbremser f&#252;hren durch blockierende Vorderr&#228;der zu echtem Untersteuern, Kollisionen erzeugen reale Quer- und Gierimpulse. Au&#223;erdem berechnen die virtuellen NPCs einmalig je Strecke eine C2-glatte Ideallinie (au&#223;en anfahren, Innenscheitel treffen, au&#223;en herausbeschleunigen) und f&#228;deln sich nach dem Start fl&#252;ssig darauf ein &#8211; bei unver&#228;ndert fl&#252;ssiger Bildrate mit bis zu 10 NPCs.</li>
@@ -20109,7 +20109,7 @@
     "Während der Challenge gesperrt": "Locked during the challenge",
     "Während einer Challenge sind die Einstellungen gesperrt.": "Settings are locked during a challenge.",
     "Challenges gegen Schummeln: jede Runde wird gegen die Strecke geprüft (mindestens 90 % der Teile erkannt), eine plausible Mindestrundenzeit gilt in App und Bestenliste, und die Einstellungen sind während des Laufs gesperrt; wer sie doch ändert, bricht ab.": "Challenges against cheating: every lap is checked against the track (at least 90 % of the pieces recognised), a plausible minimum lap time applies in the app and the leaderboard, and settings are locked during the run; changing them anyway aborts it.",
-    "Installiere die Android App für Mehrspieler": "Install the Android app for multiplayer",
+    "App installieren": "Install app",
     "Titelseite im Browser: Link zum Download der neuesten Android-App. Die APK-Release hängt dafür zusätzlich eine Datei mit festem Namen an; die Android-Schicht ist unverändert, neu installieren ist nicht nötig.": "Title page in the browser: link to download the newest Android app. The APK release now also attaches a file with a fixed name; the Android layer is unchanged, no reinstall needed.",
     "Zurück zum Menü": "Back to menu",
     "Zurück zum Menü (Options, Esc)": "Back to menu (Options, Esc)",
@@ -22418,6 +22418,7 @@
     "Kuppe voll": "Flat crest",
     "Zurück auf die Etappe gesetzt": "Returned onto the stage",
     "Online-Mehrspieler (Ausdruck & mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos über den Server, per Direktverbindung (WebRTC) und über Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Rennübersicht, Podium und Endergebnis (auch bei spät eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update nötig.": "Online multiplayer (printout & multiple cars per player, WIP): In real driving on a printed track and on the track, lap times of all cars connected to a player are now exchanged via the server, direct connection (WebRTC) and Apps Script (including players 2 to 4, timing-only cars and, in printout mode, cars marked as ghost). Fellow players on the same printed track now appear in the live standings, race overview, podium and final results (including late-arriving finish times), and a missing player-1 car no longer creates an empty ghost row. No server update required.",
+    "Startseite & Infinite Rallye: Der Hinweis zum Installieren der Android-App für Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler läuft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht „App installieren“. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.": "Start page & Infinite Rally: The prompt to install the Android app for multiplayer was removed from the start page (online multiplayer now runs directly in the browser); on Android phones in the browser it now simply reads “Install app”. The track preview image for Infinite Rally now shows a classic gold rally wheel rim.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -24268,7 +24269,7 @@
     "Jede Runde wird gegen die Strecke geprüft: mindestens 90 % der Teile müssen erkannt werden. Einstellungen sind gesperrt.": "Cada vuelta se comprueba contra la pista: al menos el 90 % de las piezas deben reconocerse. Los ajustes están bloqueados.",
     "Während der Challenge gesperrt": "Bloqueado durante el reto",
     "Während einer Challenge sind die Einstellungen gesperrt.": "Los ajustes están bloqueados durante un reto.",
-    "Installiere die Android App für Mehrspieler": "Instala la app de Android para multijugador",
+    "App installieren": "Instalar app",
     "Zurück zum Menü": "Volver al menú",
     "Zurück zum Menü (Options, Esc)": "Volver al menú (Options, Esc)",
     "Name in der Bestenliste": "Nombre en la clasificación",
@@ -63054,17 +63055,46 @@
     return VF_RALLYE_AUTOS.indexOf(v) >= 0 ? v : VF_RALLYE_AUTOS[0];
   }
 
+  // v1.9.80: Klassische goldene 6-Speichen-Rallye-Felge (Schotterreifen, Bremsscheibe, roter Bremssattel, Radmuttern).
+  // Keine id-Attribute (wird parallel in FAHREN-Kachel, Strecken-Popup und Ladebild gezeigt).
   function vfRallyeVorschauSvg() {
-    return '<svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">'
-      + '<defs><linearGradient id="vfr-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2d3b"/><stop offset="1" stop-color="#131920"/></linearGradient></defs>'
-      + '<rect width="160" height="90" fill="url(#vfr-bg)"/>'
-      + '<path d="M0 58L36 34l34 18 40-26 50 24v40H0z" fill="#233022" opacity=".88"/>'
-      + '<path d="M18 90C36 68 94 64 76 47S46 28 106 16" fill="none" stroke="#8b7355" stroke-width="14" stroke-linecap="round"/>'
-      + '<path d="M18 90C36 68 94 64 76 47S46 28 106 16" fill="none" stroke="#c8b08a" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>'
-      + '<polygon points="122,12 138,12 145,22 138,32 122,32" fill="#e53935"/>'
-      + '<path d="M127 25l8-8m-6 0h6v6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '<text x="12" y="23" font-size="14" font-weight="800" fill="#7dd3fc" font-family="sans-serif">&#8734;</text>'
+    const P = (r, w, a) => [80 + r * Math.cos(a) - w * Math.sin(a), 45 + r * Math.sin(a) + w * Math.cos(a)];
+    const fmt = (n) => Math.round(n * 100) / 100;
+    const pt = (p) => fmt(p[0]) + ',' + fmt(p[1]);
+    let s = '<svg class="tp-karte vf-rallye-felge" viewBox="0 0 160 90" aria-hidden="true" focusable="false">'
+      // Schotterreifen (Profilring, Flanke)
+      + '<circle cx="80" cy="45" r="39" fill="#181b20" stroke="#474f5c" stroke-width="1.4"/>'
+      + '<circle cx="80" cy="45" r="38.2" fill="none" stroke="#2f3540" stroke-width="2.4" stroke-dasharray="3.2 2.4"/>'
+      + '<circle cx="80" cy="45" r="33.5" fill="#12151a" stroke="#2c323d" stroke-width="1"/>'
+      // Felgenbett & Bremsscheibe
+      + '<circle cx="80" cy="45" r="28.5" fill="#0d1015"/>'
+      + '<circle cx="80" cy="45" r="22.5" fill="#707884" stroke="#4b525c" stroke-width="1"/>'
+      + '<circle cx="80" cy="45" r="18.5" fill="none" stroke="#4d5560" stroke-width="1.1" stroke-dasharray="2.1 2.5"/>'
+      // Roter Bremssattel rechts (ca. 2 bis 4 Uhr)
+      + '<path d="M 99.5 33.8 A 22.5 22.5 0 0 1 99.5 56.2 L 94.5 53.3 A 16.8 16.8 0 0 0 94.5 36.7 Z" fill="#d92c26" stroke="#7d1613" stroke-width="0.9" stroke-linejoin="round"/>'
+      // Goldener Felgenrand
+      + '<circle cx="80" cy="45" r="31" fill="none" stroke="#614910" stroke-width="1"/>'
+      + '<circle cx="80" cy="45" r="29.5" fill="none" stroke="#d9ad3b" stroke-width="2.8"/>'
+      + '<circle cx="80" cy="45" r="28" fill="none" stroke="#f7df8b" stroke-width="0.8"/>';
+    // 6 konisch zulaufende goldene Rallye-Speichen mit Glanzkante
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3 - Math.PI / 6;
+      const q = [P(8.6, 3.8, a), P(28.2, 2.7, a), P(28.2, -2.7, a), P(8.6, -3.8, a)];
+      const h1 = P(10.5, 0, a), h2 = P(26.8, 0, a);
+      s += '<polygon fill="#d9ad3b" stroke="#7a5d16" stroke-width="0.9" stroke-linejoin="round" points="' + q.map(pt).join(' ') + '"/>'
+        + '<line x1="' + fmt(h1[0]) + '" y1="' + fmt(h1[1]) + '" x2="' + fmt(h2[0]) + '" y2="' + fmt(h2[1]) + '" stroke="#f7df8b" stroke-width="1.2" stroke-linecap="round"/>';
+    }
+    // Nabe, 5 Radmuttern, dunkle Kappe, Ventil
+    s += '<circle cx="80" cy="45" r="9.2" fill="#c99a2e" stroke="#7a5d16" stroke-width="1"/>';
+    for (let n = 0; n < 5; n++) {
+      const b = P(6.6, 0, n * Math.PI * 2 / 5 - Math.PI / 2);
+      s += '<circle cx="' + fmt(b[0]) + '" cy="' + fmt(b[1]) + '" r="1.45" fill="#dfe4eb" stroke="#47505c" stroke-width="0.6"/>';
+    }
+    const v = P(26.6, 0, -Math.PI / 3);
+    s += '<circle cx="80" cy="45" r="4" fill="#181c22" stroke="#f7df8b" stroke-width="0.7"/>'
+      + '<circle cx="' + fmt(v[0]) + '" cy="' + fmt(v[1]) + '" r="1.2" fill="#d92c26"/>'
       + '</svg>';
+    return s;
   }
 
   // Deterministischer Mulberry32-PRNG + Raumrauschen fuer nahtlose Chunk-Uebergaenge.
@@ -167383,6 +167413,67 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ausdruck/Bahn Multi-Auto-Zeiten (CF, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis) ok' };
   });
+
+  stAdd('Startseite & Rallye v1.9.80: App-Installationshinweis nur im Android-Browser (ohne Mehrspieler-Text) und Rallye-Streckenvorschau als Felge', () => {
+    const f = [];
+    const merkApp = window.OMEGA_APP;
+    const merkEd = window.OMEGA_EDITION;
+    try {
+      const a = $('home-apk');
+      if (!a) f.push('#home-apk fehlt');
+      else {
+        const txt = String(a.textContent || '').trim();
+        if (txt !== 'App installieren') f.push('#home-apk Text falsch: ' + txt);
+        if (/Mehrspieler|Multiplayer/i.test(txt)) f.push('#home-apk nennt noch Mehrspieler');
+        if (!a.hidden) f.push('#home-apk auf Desktop nicht verborgen');
+      }
+      if (typeof homeApkSichtbar !== 'function') f.push('homeApkSichtbar fehlt');
+      else {
+        delete window.OMEGA_APP;
+        delete window.OMEGA_EDITION;
+        const winUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+        const macUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15';
+        const linUa = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+        const iosUa = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+        const ipadUa = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
+        const andUa = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36';
+        if (homeApkSichtbar(winUa)) f.push('Windows Desktop zeigt #home-apk');
+        if (homeApkSichtbar(macUa)) f.push('macOS Desktop zeigt #home-apk');
+        if (homeApkSichtbar(linUa)) f.push('Linux Desktop zeigt #home-apk');
+        if (homeApkSichtbar(iosUa)) f.push('iPhone zeigt #home-apk');
+        if (homeApkSichtbar(ipadUa)) f.push('iPad zeigt #home-apk');
+        if (!homeApkSichtbar(andUa)) f.push('Android-Browser verbirgt #home-apk');
+        window.OMEGA_APP = { nativ: true };
+        if (homeApkSichtbar(andUa)) f.push('Native APK zeigt #home-apk');
+        delete window.OMEGA_APP;
+        window.OMEGA_EDITION = 'manylaps';
+        if (homeApkSichtbar(andUa)) f.push('ManyLaps zeigt #home-apk');
+      }
+      if (I18N_EN['App installieren'] !== 'Install app') f.push('I18N_EN App installieren falsch: ' + I18N_EN['App installieren']);
+      if (I18N_ES['App installieren'] !== 'Instalar app') f.push('I18N_ES App installieren falsch: ' + I18N_ES['App installieren']);
+
+      const svg = vfRallyeVorschauSvg();
+      if (typeof vfStreckenBildSvg === 'function' && vfStreckenBildSvg('rallye') !== svg) f.push('vfStreckenBildSvg(rallye) weicht ab');
+      if (svg.indexOf('class="tp-karte vf-rallye-felge"') < 0) f.push('Klasse tp-karte vf-rallye-felge fehlt');
+      if (/\bid="/.test(svg)) f.push('Rallye-Felge SVG enthaelt id=');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = svg;
+      const el = tmp.querySelector('svg');
+      if (!el) f.push('Rallye-Vorschau ist kein SVG');
+      else {
+        const speichen = el.querySelectorAll('polygon').length;
+        const muttern = el.querySelectorAll('circle[fill="#dfe4eb"]').length;
+        if (speichen !== 6) f.push('Speichen != 6: ' + speichen);
+        if (muttern !== 5) f.push('Radmuttern != 5: ' + muttern);
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      if (merkApp === undefined) delete window.OMEGA_APP; else window.OMEGA_APP = merkApp;
+      if (merkEd === undefined) delete window.OMEGA_EDITION; else window.OMEGA_EDITION = merkEd;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startseite ohne Mehrspieler-App-Hinweis (nur Android-Browser), Rallye-Felge (6 Speichen, 5 Muttern) ok' };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -169051,22 +169142,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // v0.8.127: die luuke42-Kopie hat ein eigenes Release (mit Download-Zaehler). Alle APK-Links
   // dort zeigen darauf, sobald es eines gibt - die GitHub-API sagt es (CORS erlaubt); bis dahin
   // und ohne Netz bleibt die Datei im Repo der Rueckfall.
+  // v1.9.80: Auf der Startseite nur noch im Android-Handy-Browser schlicht "App installieren".
+  // Am PC, auf iPhone/iPad, in der APK selbst und in ManyLaps bleibt der Link verborgen.
+  function homeApkSichtbar(ua) {
+    if (window.OMEGA_EDITION === 'manylaps') return false;
+    if (window.OMEGA_APP && window.OMEGA_APP.nativ) return false;
+    const s = ua === undefined ? String(navigator.userAgent || '') : String(ua || '');
+    if (/iPhone|iPad|iPod/i.test(s)) return false;
+    return /Android/i.test(s);
+  }
   (function apkLinkZeigen() {
-    if (window.OMEGA_EDITION === 'manylaps') return;   // v1.8.188
     const a = $('home-apk');
-    if (!a || (window.OMEGA_APP && window.OMEGA_APP.nativ)) return;
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
-    // v0.9.49: DIREKT aufs Release, ohne Rueckfrage bei der API. Der Rueckfall auf die Datei
-    // im Repo zaehlte nicht mit, und genau er griff oft: die GitHub-API erlaubt ohne Anmeldung
-    // 60 Abfragen je Stunde und Adresse (ein Uni- oder Firmennetz ist schnell darueber), und
-    // wer klickte, bevor die Antwort da war, bekam ebenfalls die Datei. Releases gibt es seit
-    // v0.9.6, der Rueckfall wird also nicht mehr gebraucht.
     if (/(^|\.)luuke42\.github\.io$/i.test(location.hostname)) {
       const info = $('app-apk-link');
-      a.href = 'https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk';
+      if (a) a.href = 'https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk';
       if (info) info.href = 'https://github.com/Luuke42/omegasim/releases/latest';
     }
-    a.hidden = false;
+    if (a) a.hidden = !homeApkSichtbar();
   })();
 
   (function appAnbinden() {

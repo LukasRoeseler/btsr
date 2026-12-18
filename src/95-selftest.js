@@ -47877,3 +47877,64 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ausdruck/Bahn Multi-Auto-Zeiten (CF, P2P, Apps Script, #im-stand, Uebersicht, Ergebnis) ok' };
   });
+
+  stAdd('Startseite & Rallye v1.9.80: App-Installationshinweis nur im Android-Browser (ohne Mehrspieler-Text) und Rallye-Streckenvorschau als Felge', () => {
+    const f = [];
+    const merkApp = window.OMEGA_APP;
+    const merkEd = window.OMEGA_EDITION;
+    try {
+      const a = $('home-apk');
+      if (!a) f.push('#home-apk fehlt');
+      else {
+        const txt = String(a.textContent || '').trim();
+        if (txt !== 'App installieren') f.push('#home-apk Text falsch: ' + txt);
+        if (/Mehrspieler|Multiplayer/i.test(txt)) f.push('#home-apk nennt noch Mehrspieler');
+        if (!a.hidden) f.push('#home-apk auf Desktop nicht verborgen');
+      }
+      if (typeof homeApkSichtbar !== 'function') f.push('homeApkSichtbar fehlt');
+      else {
+        delete window.OMEGA_APP;
+        delete window.OMEGA_EDITION;
+        const winUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+        const macUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15';
+        const linUa = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
+        const iosUa = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+        const ipadUa = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
+        const andUa = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36';
+        if (homeApkSichtbar(winUa)) f.push('Windows Desktop zeigt #home-apk');
+        if (homeApkSichtbar(macUa)) f.push('macOS Desktop zeigt #home-apk');
+        if (homeApkSichtbar(linUa)) f.push('Linux Desktop zeigt #home-apk');
+        if (homeApkSichtbar(iosUa)) f.push('iPhone zeigt #home-apk');
+        if (homeApkSichtbar(ipadUa)) f.push('iPad zeigt #home-apk');
+        if (!homeApkSichtbar(andUa)) f.push('Android-Browser verbirgt #home-apk');
+        window.OMEGA_APP = { nativ: true };
+        if (homeApkSichtbar(andUa)) f.push('Native APK zeigt #home-apk');
+        delete window.OMEGA_APP;
+        window.OMEGA_EDITION = 'manylaps';
+        if (homeApkSichtbar(andUa)) f.push('ManyLaps zeigt #home-apk');
+      }
+      if (I18N_EN['App installieren'] !== 'Install app') f.push('I18N_EN App installieren falsch: ' + I18N_EN['App installieren']);
+      if (I18N_ES['App installieren'] !== 'Instalar app') f.push('I18N_ES App installieren falsch: ' + I18N_ES['App installieren']);
+
+      const svg = vfRallyeVorschauSvg();
+      if (typeof vfStreckenBildSvg === 'function' && vfStreckenBildSvg('rallye') !== svg) f.push('vfStreckenBildSvg(rallye) weicht ab');
+      if (svg.indexOf('class="tp-karte vf-rallye-felge"') < 0) f.push('Klasse tp-karte vf-rallye-felge fehlt');
+      if (/\bid="/.test(svg)) f.push('Rallye-Felge SVG enthaelt id=');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = svg;
+      const el = tmp.querySelector('svg');
+      if (!el) f.push('Rallye-Vorschau ist kein SVG');
+      else {
+        const speichen = el.querySelectorAll('polygon').length;
+        const muttern = el.querySelectorAll('circle[fill="#dfe4eb"]').length;
+        if (speichen !== 6) f.push('Speichen != 6: ' + speichen);
+        if (muttern !== 5) f.push('Radmuttern != 5: ' + muttern);
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      if (merkApp === undefined) delete window.OMEGA_APP; else window.OMEGA_APP = merkApp;
+      if (merkEd === undefined) delete window.OMEGA_EDITION; else window.OMEGA_EDITION = merkEd;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startseite ohne Mehrspieler-App-Hinweis (nur Android-Browser), Rallye-Felge (6 Speichen, 5 Muttern) ok' };
+  });

@@ -3351,7 +3351,7 @@
     "Während der Challenge gesperrt": "Locked during the challenge",
     "Während einer Challenge sind die Einstellungen gesperrt.": "Settings are locked during a challenge.",
     "Challenges gegen Schummeln: jede Runde wird gegen die Strecke geprüft (mindestens 90 % der Teile erkannt), eine plausible Mindestrundenzeit gilt in App und Bestenliste, und die Einstellungen sind während des Laufs gesperrt; wer sie doch ändert, bricht ab.": "Challenges against cheating: every lap is checked against the track (at least 90 % of the pieces recognised), a plausible minimum lap time applies in the app and the leaderboard, and settings are locked during the run; changing them anyway aborts it.",
-    "Installiere die Android App für Mehrspieler": "Install the Android app for multiplayer",
+    "App installieren": "Install app",
     "Titelseite im Browser: Link zum Download der neuesten Android-App. Die APK-Release hängt dafür zusätzlich eine Datei mit festem Namen an; die Android-Schicht ist unverändert, neu installieren ist nicht nötig.": "Title page in the browser: link to download the newest Android app. The APK release now also attaches a file with a fixed name; the Android layer is unchanged, no reinstall needed.",
     "Zurück zum Menü": "Back to menu",
     "Zurück zum Menü (Options, Esc)": "Back to menu (Options, Esc)",
@@ -5660,6 +5660,7 @@
     "Kuppe voll": "Flat crest",
     "Zurück auf die Etappe gesetzt": "Returned onto the stage",
     "Online-Mehrspieler (Ausdruck & mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos über den Server, per Direktverbindung (WebRTC) und über Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Rennübersicht, Podium und Endergebnis (auch bei spät eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update nötig.": "Online multiplayer (printout & multiple cars per player, WIP): In real driving on a printed track and on the track, lap times of all cars connected to a player are now exchanged via the server, direct connection (WebRTC) and Apps Script (including players 2 to 4, timing-only cars and, in printout mode, cars marked as ghost). Fellow players on the same printed track now appear in the live standings, race overview, podium and final results (including late-arriving finish times), and a missing player-1 car no longer creates an empty ghost row. No server update required.",
+    "Startseite & Infinite Rallye: Der Hinweis zum Installieren der Android-App für Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler läuft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht „App installieren“. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.": "Start page & Infinite Rally: The prompt to install the Android app for multiplayer was removed from the start page (online multiplayer now runs directly in the browser); on Android phones in the browser it now simply reads “Install app”. The track preview image for Infinite Rally now shows a classic gold rally wheel rim.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -7510,7 +7511,7 @@
     "Jede Runde wird gegen die Strecke geprüft: mindestens 90 % der Teile müssen erkannt werden. Einstellungen sind gesperrt.": "Cada vuelta se comprueba contra la pista: al menos el 90 % de las piezas deben reconocerse. Los ajustes están bloqueados.",
     "Während der Challenge gesperrt": "Bloqueado durante el reto",
     "Während einer Challenge sind die Einstellungen gesperrt.": "Los ajustes están bloqueados durante un reto.",
-    "Installiere die Android App für Mehrspieler": "Instala la app de Android para multijugador",
+    "App installieren": "Instalar app",
     "Zurück zum Menü": "Volver al menú",
     "Zurück zum Menü (Options, Esc)": "Volver al menú (Options, Esc)",
     "Name in der Bestenliste": "Nombre en la clasificación",

@@ -157,17 +157,46 @@
     return VF_RALLYE_AUTOS.indexOf(v) >= 0 ? v : VF_RALLYE_AUTOS[0];
   }
 
+  // v1.9.80: Klassische goldene 6-Speichen-Rallye-Felge (Schotterreifen, Bremsscheibe, roter Bremssattel, Radmuttern).
+  // Keine id-Attribute (wird parallel in FAHREN-Kachel, Strecken-Popup und Ladebild gezeigt).
   function vfRallyeVorschauSvg() {
-    return '<svg viewBox="0 0 160 90" aria-hidden="true" focusable="false">'
-      + '<defs><linearGradient id="vfr-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2d3b"/><stop offset="1" stop-color="#131920"/></linearGradient></defs>'
-      + '<rect width="160" height="90" fill="url(#vfr-bg)"/>'
-      + '<path d="M0 58L36 34l34 18 40-26 50 24v40H0z" fill="#233022" opacity=".88"/>'
-      + '<path d="M18 90C36 68 94 64 76 47S46 28 106 16" fill="none" stroke="#8b7355" stroke-width="14" stroke-linecap="round"/>'
-      + '<path d="M18 90C36 68 94 64 76 47S46 28 106 16" fill="none" stroke="#c8b08a" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>'
-      + '<polygon points="122,12 138,12 145,22 138,32 122,32" fill="#e53935"/>'
-      + '<path d="M127 25l8-8m-6 0h6v6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '<text x="12" y="23" font-size="14" font-weight="800" fill="#7dd3fc" font-family="sans-serif">&#8734;</text>'
+    const P = (r, w, a) => [80 + r * Math.cos(a) - w * Math.sin(a), 45 + r * Math.sin(a) + w * Math.cos(a)];
+    const fmt = (n) => Math.round(n * 100) / 100;
+    const pt = (p) => fmt(p[0]) + ',' + fmt(p[1]);
+    let s = '<svg class="tp-karte vf-rallye-felge" viewBox="0 0 160 90" aria-hidden="true" focusable="false">'
+      // Schotterreifen (Profilring, Flanke)
+      + '<circle cx="80" cy="45" r="39" fill="#181b20" stroke="#474f5c" stroke-width="1.4"/>'
+      + '<circle cx="80" cy="45" r="38.2" fill="none" stroke="#2f3540" stroke-width="2.4" stroke-dasharray="3.2 2.4"/>'
+      + '<circle cx="80" cy="45" r="33.5" fill="#12151a" stroke="#2c323d" stroke-width="1"/>'
+      // Felgenbett & Bremsscheibe
+      + '<circle cx="80" cy="45" r="28.5" fill="#0d1015"/>'
+      + '<circle cx="80" cy="45" r="22.5" fill="#707884" stroke="#4b525c" stroke-width="1"/>'
+      + '<circle cx="80" cy="45" r="18.5" fill="none" stroke="#4d5560" stroke-width="1.1" stroke-dasharray="2.1 2.5"/>'
+      // Roter Bremssattel rechts (ca. 2 bis 4 Uhr)
+      + '<path d="M 99.5 33.8 A 22.5 22.5 0 0 1 99.5 56.2 L 94.5 53.3 A 16.8 16.8 0 0 0 94.5 36.7 Z" fill="#d92c26" stroke="#7d1613" stroke-width="0.9" stroke-linejoin="round"/>'
+      // Goldener Felgenrand
+      + '<circle cx="80" cy="45" r="31" fill="none" stroke="#614910" stroke-width="1"/>'
+      + '<circle cx="80" cy="45" r="29.5" fill="none" stroke="#d9ad3b" stroke-width="2.8"/>'
+      + '<circle cx="80" cy="45" r="28" fill="none" stroke="#f7df8b" stroke-width="0.8"/>';
+    // 6 konisch zulaufende goldene Rallye-Speichen mit Glanzkante
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3 - Math.PI / 6;
+      const q = [P(8.6, 3.8, a), P(28.2, 2.7, a), P(28.2, -2.7, a), P(8.6, -3.8, a)];
+      const h1 = P(10.5, 0, a), h2 = P(26.8, 0, a);
+      s += '<polygon fill="#d9ad3b" stroke="#7a5d16" stroke-width="0.9" stroke-linejoin="round" points="' + q.map(pt).join(' ') + '"/>'
+        + '<line x1="' + fmt(h1[0]) + '" y1="' + fmt(h1[1]) + '" x2="' + fmt(h2[0]) + '" y2="' + fmt(h2[1]) + '" stroke="#f7df8b" stroke-width="1.2" stroke-linecap="round"/>';
+    }
+    // Nabe, 5 Radmuttern, dunkle Kappe, Ventil
+    s += '<circle cx="80" cy="45" r="9.2" fill="#c99a2e" stroke="#7a5d16" stroke-width="1"/>';
+    for (let n = 0; n < 5; n++) {
+      const b = P(6.6, 0, n * Math.PI * 2 / 5 - Math.PI / 2);
+      s += '<circle cx="' + fmt(b[0]) + '" cy="' + fmt(b[1]) + '" r="1.45" fill="#dfe4eb" stroke="#47505c" stroke-width="0.6"/>';
+    }
+    const v = P(26.6, 0, -Math.PI / 3);
+    s += '<circle cx="80" cy="45" r="4" fill="#181c22" stroke="#f7df8b" stroke-width="0.7"/>'
+      + '<circle cx="' + fmt(v[0]) + '" cy="' + fmt(v[1]) + '" r="1.2" fill="#d92c26"/>'
       + '</svg>';
+    return s;
   }
 
   // Deterministischer Mulberry32-PRNG + Raumrauschen fuer nahtlose Chunk-Uebergaenge.
