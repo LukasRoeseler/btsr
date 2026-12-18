@@ -4320,6 +4320,30 @@
   .vf-z-name { font-size: .95em; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .vf-z-meta { color: var(--vf-dim); font-size: .62em; font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* Infinite Rallye Pacenotes & Telemetrie */
+  .vf-schicht.vf-rallye-aktiv .vf-hud { width: max-content; min-width: 11.8em; max-width: min(21em, 46vw); }
+  .vf-schicht.vf-rallye-aktiv .vf-hud > .vf-z { display: none; }
+  .vf-r-belag { font-size: .88em; }
+  .vf-r-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vf-rallye-noten { position: absolute; left: 45%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
+    display: flex; gap: .4em; align-items: stretch; pointer-events: none; z-index: 6; max-width: calc(100vw - 31em); }
+  .vf-rn-karte { display: flex; align-items: center; gap: .4em; background: var(--vf-bg); color: #f3f4f6;
+    border-top: 3px solid var(--vf-linie); padding: .3em .52em; min-width: 6.4em; box-shadow: 0 4px 14px rgba(0,0,0,.45);
+    opacity: .76; transition: opacity .15s, transform .15s; }
+  .vf-rn-karte.vf-rn-akt { opacity: 1; transform: scale(1.06); }
+  .vf-rn-ico { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 4px; flex: 0 0 auto; color: #fff; }
+  .vf-rn-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+  .vf-rn-txt b { font-size: .88em; font-weight: 800; white-space: nowrap; }
+  .vf-rn-txt span { font-size: .66em; color: var(--vf-dim); white-space: nowrap; }
+  .vf-rn-dist { font-style: normal; font-size: .74em; font-weight: 700; color: var(--vf-dim); margin-left: auto; padding-left: .4em; white-space: nowrap; }
+  .rn-rot { border-top-color: #ef4444; } .rn-rot .vf-rn-ico { background: #dc2626; }
+  .rn-orange { border-top-color: #f97316; } .rn-orange .vf-rn-ico { background: #ea580c; }
+  .rn-gelb { border-top-color: #eab308; } .rn-gelb .vf-rn-ico { background: #ca8a04; color: #111; }
+  .rn-gruen { border-top-color: #22c55e; } .rn-gruen .vf-rn-ico { background: #16a34a; }
+  .rn-warn { border-top-color: #facc15; } .rn-warn .vf-rn-ico { background: #eab308; color: #111; }
+  .rn-eis { border-top-color: #38bdf8; } .rn-eis .vf-rn-ico { background: #0284c7; }
+  .rn-belag { border-top-color: #a8a29e; } .rn-belag .vf-rn-ico { background: #57534e; }
+  @media (max-width: 720px) { .vf-rallye-noten { top: auto; bottom: calc(max(92px, 16vh) + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); } .vf-rn-karte:nth-child(3) { display: none; } }
   .vf-schicht.vf-zuschauer .vf-acc, .vf-schicht.vf-zuschauer .vf-touch,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z-akt, .vf-schicht.vf-zuschauer .vf-hud .vf-z-delta,
   .vf-schicht.vf-zuschauer .vf-hud .vf-z:not(.vf-mp-srv), .vf-schicht.vf-zuschauer .vf-hud .vf-abseits,
@@ -6508,7 +6532,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.72</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.76</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7880,6 +7904,12 @@
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/audirs5/LIZENZ.txt</p>
       <p class="muted">Maserati MC12 GT1: Modell &#8222;2005 Maserati MC12 GT1 Redbull&#8220; von Dave Love SketchFab, Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, verkleinert und mit vier eigenen markenfreien Lackierungen versehen, Fahrdaten gesch&auml;tzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuzJ" target="_blank" rel="noopener noreferrer">skfb.ly/pMuzJ</a> &middot; img/autos/mc12gt1/LIZENZ.txt</p>
+      <p class="muted">Ford Capri Zakspeed Gr. 5: Modell &#8222;Ford Capri Group B&#8220; von Tiaan.Pretorius (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ford-capri-group-b-a8821371a98a4ccbad0beee12fd4f3e9" target="_blank" rel="noopener noreferrer">Tiaan.Pretorius</a> &middot; img/autos/capri_gr5/LIZENZ.txt</p>
+      <p class="muted">Toyota GR Yaris Rally1 WRC: Modell &#8222;Toyota GR Yaris Rally WRC&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, nur f&uuml;r Infinite Rallye, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/toyota-gr-yaris-rally-wrc-wwwvecarzcom-1c2ce5ff548f4ab49d72183d1e0f2afe" target="_blank" rel="noopener noreferrer">vecarz</a> &middot; img/autos/rally_yaris/LIZENZ.txt</p>
+      <p class="muted">18 historische Rallye-Fahrzeuge (1965&ndash;2002): Modelle &#8222;1965-2002 Rally Cars&#8220; von supercarmodels (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim aufgetrennt und normiert, nur f&uuml;r Infinite Rallye, Fahrdaten gesch&auml;tzt.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/1965-2002-rally-cars-2146acc1e3de409baf46d03a070d0526" target="_blank" rel="noopener noreferrer">supercarmodels</a> &middot; img/autos/rally_*/LIZENZ.txt</p>
       <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/p992gt3r/LIZENZ.txt</p>
       <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>

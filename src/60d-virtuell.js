@@ -598,7 +598,10 @@
   }
   function vfSchneeSetzen(an) { try { localStorage.setItem(VF_SCHNEE_STORE, an ? 'an' : 'aus'); } catch (e) { /* privat */ } }
   // Schnee faellt nur in der virtuellen Fahrt und nur, solange es "regnet" (weather === 'rain').
-  function vfSchneeAktiv() { return !!(typeof VF !== 'undefined' && VF.aktiv && vfSchneeAn() && typeof weather !== 'undefined' && weather === 'rain'); }
+  function vfSchneeAktiv() {
+    if (typeof VF !== 'undefined' && VF && VF.rallye) return VF.rallye.snowFactor > 0.5 && (VF.rallye.regen || 0) > 0.02;
+    return !!(typeof VF !== 'undefined' && VF.aktiv && vfSchneeAn() && typeof weather !== 'undefined' && weather === 'rain');
+  }
   // Gemerkte Pixel (einmal je Sitzung) und wie oft sie erzeugt wurden (Selbsttest).
   const vfTexDaten = { bahn: null, rand: null, boden: null, bodenId: null };
   const vfTexZaehler = { bahn: 0, rand: 0, boden: 0 };
@@ -3284,6 +3287,7 @@
   }
   // Je Bild: Boden (ohne Tiefe schreiben, liegt unter allem), Fahrbahn, Randsteine. Keine Allokation.
   function vfFlaechenMalen(gl, pv, auge) {
+    if (VF.rallye && typeof vfRallyeMalen === 'function') { vfRallyeMalen(gl, pv, auge); return; }
     const F = VF.flaeche;
     if (!F) return;
     const P = F.prog, u = P.u, eb = vfFrustumEbenen(pv);
@@ -3607,6 +3611,7 @@
     return { z: sg.z0 + (sg.z1 - sg.z0) * t, p: vor ? p : -p };
   }
   function vfHz(x, y, h) {
+    if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(x, y, h);
     if (VF.gel) return vfGelHz(x, y, h);   // v1.8.70: echte Strecke
     if (!VF.hoehe) return VF_HZ_NULL;
     const r = h * Math.PI / 180, fx = Math.sin(r), fy = -Math.cos(r);
@@ -3622,6 +3627,7 @@
   }
   // Eigenes Auto: ueber den Bahnpunkt (auch quer stehend auf der Bruecke eindeutig).
   function vfHzSpieler() {
+    if (VF.rallye && typeof vfRallyeHz === 'function') return vfRallyeHz(VF.x, VF.y, VF.h);
     if (VF.gel) return vfGelHz(VF.x, VF.y, VF.h);   // v1.8.70: echte Strecke
     if (!VF.hoehe || !VF.pts) return VF_HZ_NULL;
     const i = VF.idx || 0, n = VF.pts.length;
@@ -3641,8 +3647,8 @@
     const istSp = x === VF.x && y === VF.y;
     const H = VF.hoehe ? (istSp ? vfHzSpieler() : vfHz(x, y, h)) : VF_HZ_NULL;
     // v1.8.274: Fahrwerk glaettet schnelle Neigungsaenderungen am Rand/neben der Bahn (kein abruptes Kippen).
-    const pEff = (istSp && VF.gel && VF.gelP !== undefined) ? VF.gelP : H.p;
-    const rEff = (istSp && VF.gel && VF.gelR !== undefined) ? VF.gelR : H.r;
+    const pEff = (istSp && (VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : H.p;
+    const rEff = (istSp && (VF.gel || VF.rallye) && VF.gelR !== undefined) ? VF.gelR : H.r;
     const m = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, H.z, y, 1];
     const mp = pEff ? vfMal(m, vfRx(-pEff)) : m;
     // v1.8.70: Querneigung (H.r > 0 = rechte Seite hoeher). Lokal +x ist links, vfRz(+a) hebt die linke Seite.
@@ -3991,7 +3997,9 @@
   const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', mc12gt1: 'img/autos/mc12gt1/', formel26: 'img/autos/formel26/',
     // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
     // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
-    gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/' };
+    gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/',
+    // Ford Capri Zakspeed Gruppe 5 (Tiaan.Pretorius, CC BY 4.0), siehe img/autos/capri_gr5/LIZENZ.txt.
+    capri_gr5: 'img/autos/capri_gr5/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4006,6 +4014,7 @@
     auto = auto || vfAutoWahl();
     if (auto === VF_HELIKOPTER) return '';
     if (auto === VF_FLUGZEUG) return 'img/autos/rcflug/';
+    if (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && VF_RALLYE_MODELL_PFADE[auto]) return VF_RALLYE_MODELL_PFADE[auto];
     return VF_MODELL_PFADE[auto] || 'img/autos/v5r/';
   }
   // v1.5.150: FREIE STRECKEN nur fuer die virtuelle Fahrt (BESTELLT Gnen54: "eine nicht fuer Carrera gedachte
@@ -4052,19 +4061,21 @@
   // v1.6.23 BESTELLT: "Wenn ich auf virtuell geschaltet habe, moechte ich bei der Streckenwahl auch die Rollrennstrecken
   // auswaehlen koennen (Toernerring, Toernerring mit Bruecke; jeweils mit Fahrtrichtungsoption)."
   // Die Strecken-Kachel auf FAHREN blaettert im Modus Virtuell durch: gebaute Bahn, dann die freien Strecken.
-  function vfStreckenListe() { return ['', ...Object.keys(VF_FREIE)]; }
+  function vfStreckenListe() { return ['', ...Object.keys(VF_FREIE), 'rallye']; }
+  function vfStreckeWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return (v === 'rallye' || VF_FREIE[v]) ? v : ''; } catch (e) { return ''; } }
   function vfStreckeWechseln(dir) {
-    const l = vfStreckenListe(), j = Math.max(0, l.indexOf(vfFreiWahl()));
+    const l = vfStreckenListe(), j = Math.max(0, l.indexOf(vfStreckeWahl()));
     const n = l[(j + (dir || 1) + l.length) % l.length];
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
-    if (n) vfFreiLaden(n).catch(() => {});
+    if (n && n !== 'rallye') vfFreiLaden(n).catch(() => {});
     return n;
   }
   // v1.7.22: Strecke direkt setzen ('' = gebaute Bahn), freie Strecke vorladen.
   function vfStreckeSetzen(k) {
     const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
-    if (n) vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
+    if (n && n !== 'rallye') vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
+    else if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
     return n;
   }
   function vfFreiWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return VF_FREIE[v] ? v : ''; } catch (e) { return ''; } }
@@ -4302,7 +4313,7 @@
     // v1.8.78 BESTELLT: "autos neu sortieren: flugzeug heli am ende; gt3 am anfang, dann f1, dann gen54 danach, dann die speeddreams".
     // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
     // der RC Stunt Copter und das RC Flugzeug. Die Vorgabe vfAutoWahl() ist weiter 'v5r' (per Id, nicht per Index).
-    return [
+    const voll = [
             // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
             // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
             { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
@@ -4316,6 +4327,7 @@
             // Dave Love SketchFab (CC BY 4.0), umgewandelt mit tools/mc12_auto.py & tools/mc12_livree.py (markenfrei), siehe
             // img/autos/mc12gt1/LIZENZ.txt. WIP: FIA-GT1-Fahrdaten geschaetzt (6.0 l V12, 1150 kg).
             { v: 'mc12gt1', name: t('Maserati MC12 GT1 (Dave Love, WIP)') },
+            { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
             // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
             // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
             // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
@@ -4357,15 +4369,30 @@
             { v: 'kongei', name: 'Kongei KK8S (Koenigsegg CC8S, Speed Dreams)' },
             { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
             { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
-            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }]
+            { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }];
+    if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus() && typeof VF_RALLYE_AUTOS !== 'undefined') {
+      const extra = typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : [];
+      return extra.concat(voll.filter((a) => a.v === 'fmccentre04' || a.v === 'saxxon'));
+    }
+    return voll
       // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
       .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []);
   }
-  function vfAutoName(id) { const a = vfAutoListe().find((x) => x.v === id); return a ? a.name : id; }
-  // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke oder die gebaute Bahn).
-  function vfStreckeName() { const k = vfFreiWahl(); return k ? t(VF_FREIE[k].name) : t('Gebaute Bahn'); }
+  function vfAutoName(id) {
+    const a = vfAutoListe().find((x) => x.v === id)
+      || (typeof VF_RALLYE_NUR_AUTOS !== 'undefined' && VF_RALLYE_NUR_AUTOS.find((x) => x.v === id));
+    return a ? a.name : id;
+  }
+  // Name der gewaehlten Strecke der virtuellen Fahrt (freie Strecke, Infinite Rallye oder die gebaute Bahn).
+  function vfStreckeName() {
+    const k = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl();
+    return k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+  }
   function vfAutoWahl() {
+    if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus() && typeof vfRallyeAutoWahl === 'function') {
+      return vfRallyeAutoWahl();
+    }
     if (vfMpZwang && vfMpZwang.auto) {
       const zv = vfMpZwang.auto;
       if (zv === VF_HELIKOPTER || zv === VF_FLUGZEUG) return vfHeliErlaubt() ? zv : 'v5r';
@@ -4412,8 +4439,12 @@
     // v1.7.115: der Formelwagen mit dem gerechneten Formel-1-Motor nach dem Reglement 2026 (V6-Turbo-Hybrid).
     formel26: 'f1_2026',
     // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
-    gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel' };
-  function vfMotorFest() { return VF_MOTOR_FEST[vfAutoWahl()] || ''; }
+    gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel',
+    capri_gr5: 'capri_zakspeed' };
+  function vfMotorFest() {
+    const id = vfAutoWahl();
+    return VF_MOTOR_FEST[id] || (typeof VF_RALLYE_MOTOR !== 'undefined' && VF_RALLYE_MOTOR[id]) || '';
+  }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
   // Der Faktor vergroessert nur den AUSSCHLAG; Federraten, Daempfer und Zeitverhalten bleiben die echten.
   function vfFederSicht() {
@@ -4687,7 +4718,8 @@
   // v1.8.210 BESTELLT: "Hide the RC DRIFT handling option and improve the RC [Drift] handling option."
   // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
   const VF_HANDLING_MODI = [{ id: 'gt3', name: 'GT3' }, { id: 'schnell', name: 'Pacejka (wie echte CH Autos, WIP)' },
-                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'drift', name: 'Drift (WIP)' }];
+                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'rallye', name: 'Rallye (DiRT, WIP)' },
+                            { id: 'drift', name: 'Drift (WIP)' }];
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt; eine gespeicherte Wahl faehrt als LibreCorsa GT3.
   // v1.8.210: rcdrift faellt auf drift zurueck.
   const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa', rcdrift: 'drift' };
@@ -4702,6 +4734,7 @@
   let vfHandlingCache = null;
   function vfHandling() {
     if (vfMpZwang && vfMpZwang.fg) return vfMpZwang.fg;
+    if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return 'rallye';
     if (vfHandlingCache === null) {
       let v = null;
       try { v = localStorage.getItem(VF_HANDLING_STORE); } catch (e) { /* privat */ }
@@ -4948,8 +4981,9 @@
   }
   function vfTzSetzen(gl, u) {
     const z = vfTz();
-    if (u.nebel) gl.uniform3f(u.nebel, z.horizont[0], z.horizont[1], z.horizont[2]);
-    if (u.dunst) { const d = VF.dunstF || z.horizont; gl.uniform3f(u.dunst, d[0], d[1], d[2]); }
+    const nb = (typeof VF !== 'undefined' && VF && VF.rallye && VF.rallye.fogCol) ? VF.rallye.fogCol : z.horizont;
+    if (u.nebel) gl.uniform3f(u.nebel, nb[0], nb[1], nb[2]);
+    if (u.dunst) { const d = (typeof VF !== 'undefined' && VF && VF.rallye && VF.rallye.fogCol) ? VF.rallye.fogCol : (VF.dunstF || z.horizont); gl.uniform3f(u.dunst, d[0], d[1], d[2]); }
     if (u.aug && VF.augeJetzt) gl.uniform3f(u.aug, VF.augeJetzt[0], VF.augeJetzt[1], VF.augeJetzt[2]);
     if (u.sonne) gl.uniform3f(u.sonne, z.sonne[0], z.sonne[1], z.sonne[2]);
     // v1.5: Lackreflexe (Modell-Shader Quality) spiegeln denselben Himmel.
@@ -6688,6 +6722,7 @@
     mRad: 70, luft: 0.38, gears: [{ ratio: 1, topFrac: 1 }], rpmScale: REDLINE_RPM, upshiftRpm: Infinity, downshiftRpm: -1, driftGrad: 90 });
   const VF_RCDRIFT_HILFE = 2.1, VF_RCDRIFT_GYRO_R = 0.4;
   function vfIstDrift() { const h = vfHandling(); return h === 'drift' || h === 'rcdrift'; }
+  function vfHatHandbremse() { return vfIstDrift() || vfHandling() === 'rallye' || !!(typeof VF !== 'undefined' && VF && VF.rallye); }
   function vfDriftAuto() { return vfHandling() === 'rcdrift' ? VF_RCDRIFT_AUTO : VF_DRIFT_AUTO; }
   function vfDriftHilfe() {
     const f = vfDriftGyro(), rc = vfHandling() === 'rcdrift';
@@ -6778,10 +6813,10 @@
     return z;
   }
   // v1.6.58: im Drift braucht das virtuelle Auto keinen Sprit (kein Boxenstopp, X ist die Handbremse).
-  function vfDriftOhneSprit() { try { return !!(VF.aktiv && !VF.hubschrauber && vfIstDrift()); } catch (e) { return false; } }
+  function vfDriftOhneSprit() { try { return !!(VF.aktiv && !VF.hubschrauber && vfHatHandbremse()); } catch (e) { return false; } }
   // v1.6.54: X (Tastatur, Gamepad-Taste fuer Box/Gelb) ist im Drift die Handbremse. true = verbraucht.
   function vfHandbremse(an) {
-    if (!VF.aktiv || VF.hubschrauber || !vfIstDrift()) { VF.handbremse = false; return false; }
+    if (!VF.aktiv || VF.hubschrauber || !vfHatHandbremse()) { VF.handbremse = false; return false; }
     VF.handbremse = !!an;
     return true;
   }
@@ -6858,6 +6893,7 @@
     return Math.max(0, Math.min(1, H + (arbeit - H) * dt / tau));
   }
   function vfRauchSchritt(dt, vMs, drift) {
+    if (VF.rallye && typeof vfRallyeStaubSchritt === 'function') { vfRallyeStaubSchritt(dt, vMs); return; }
     const R = VF.rauch || (VF.rauch = []);
     for (let i = R.length - 1; i >= 0; i--) {
       const p = R[i];
@@ -7772,6 +7808,7 @@
     vfSplitTakt();   // v1.7.24: Motor von Spieler 2 im selben 45-ms-Takt
     if (rennPauseAktiv()) return;
     if (!VF.aktiv || !VF.car) return;
+    if (VF.rallye) return;
     // Der Vorpunkt vor Kachel 0 (tile -1) liegt auf dem letzten Punkt der Schleife. Bis 1.3.50 zaehlte er
     // als Kachel 0 (Start): pendelte der naechste Punkt dort zwischen beiden, war das eine "Runde" von
     // 0,3 s (Letzte/Beste im HUD). Jetzt gilt am Vorpunkt die Kachel davor weiter.
@@ -8115,8 +8152,11 @@
     }
     const lenk = VF.lenkIst;
     const driftPhysik = (hand === 'drift' || hand === 'rcdrift') && kmh >= 0 && st.driveMode !== 'reverse';
+    const rallyePhysik = hand === 'rallye' && typeof vfRallyePhysikTeil === 'function';
     if (!driftPhysik) VF.dp = null;
-    if (driftPhysik) vfDriftTeil(sdt, st, lenk);
+    if (!rallyePhysik) VF.rp = null;
+    if (rallyePhysik) vfRallyePhysikTeil(sdt, st, lenk);
+    else if (driftPhysik) vfDriftTeil(sdt, st, lenk);
     else if (kmh < 0) {
       // Rueckwaerts (Rangieren): rein kinematisch wie bisher.
       const neu = vfSchritt(VF, kmh, lenk, sdt, physEngine.config.gripScale);
@@ -9556,7 +9596,7 @@
     } else { VF.rueckLief = false; VF.rueckHalt = false; VF.rueckGas = false; }
     // v1.8.214: echte GT3-Laengsdynamik auf 1:1-Rennstrecken (Hockenheim, Zolder): gleicht den 30-%-Tankballast des
     // Modellautos im oberen Gangbereich aus (Parabolika 6. Gang ~264 km/h) und liefert echte GT3-Slick/Abtrieb-Verzoegerung (~1,7 g am 150-m-Schild).
-    if (VF.frei && VF.frei.massstab > 0 && st.driveMode === 'forward' && st.speedKmh > 0.02 && !vfIstDrift()) {
+    if (VF.frei && VF.frei.massstab > 0 && !VF.rallye && st.driveMode === 'forward' && st.speedKmh > 0.02 && !vfHatHandbremse()) {
       const tyM = p1 ? (typeof throttleY === 'number' ? throttleY : 0) : 0;
       const topM = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
       const vf = Math.min(1, st.speedKmh / topM);
@@ -9583,6 +9623,10 @@
     vfUltraSpurenSchritt();   // v1.7.17
     vfBahnStaubSchritt(dt);   // v1.7.119: Staub auf der Bahn (nur Optik)
     const physMs = performance.now() - tPhys0;
+    if (VF.rallye && typeof vfRallyeSpielerSchritt === 'function') {
+      vfRallyeSpielerSchritt(dt, st, nr);
+      return { physMs, ortMs: 0 };
+    }
     const lenk = VF.lenkIst;
     // Geist: jede Runde wird von Linie zu Linie aufgezeichnet; die beste faehrt als Kopie mit (vfGeistRunde).
     if (p1 && VF.geist) {
@@ -9861,6 +9905,14 @@
   // "Wetter ändert sich") fallen fuer diese Fahrt weg. Beim Beenden kommt das Wetter von vorher zurueck
   // (vfRennEinstellungenZurueck). Der Knopf ist hell, solange es regnet.
   function vfWetterKnopf() {
+    if (typeof VF !== 'undefined' && VF && VF.rallye) {
+      const R = VF.rallye;
+      const wirdNass = !(R.regenZiel > 0.25);
+      R.regenZiel = wirdNass ? 0.90 : 0.0;
+      R.wetterRest = 24;
+      showHudToast(t('Wetter') + ': ' + t(wirdNass ? (R.snowFactor > 0.5 ? 'Schnee' : 'Regen') : 'Trocken'));
+      return;
+    }
     if (typeof setWeather !== 'function' || typeof weather === 'undefined') return;
     // v1.8.13: trocken -> Regen -> Schnee -> trocken (Schnee = Regen mit Flocken, siehe vfSchneeAn)
     const trocken = weather !== 'rain', schneit = !trocken && vfSchneeAn();
@@ -10116,6 +10168,7 @@
     else if (VF.koLeben <= 0) vfRennenEnde(t('Knockout verloren'));
   }
   function vfZuruecksetzen() {
+    if (VF.rallye && typeof vfRallyeReset === 'function') { vfRallyeReset(); return; }
     const p = VF.pts[VF.idx];
     VF.x = p.x; VF.y = p.y; VF.h = p.heading;
     // v1.6.27 (Issue #15): beim Hubschrauber setzt das Zuruecksetzen auch die Flughoehe zurueck.
@@ -10429,7 +10482,7 @@
     }
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);
-    const tzH = vfTz().horizont;
+    const tzH = (VF.rallye && VF.rallye.fogCol) || vfTz().horizont;
     gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // Himmel: Vollbild-Quad, Farbverlauf im WELTRAUM (horizontfolgend beim Umsehen). Ganz hinten.
@@ -10514,14 +10567,14 @@
       const ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
       const th = Math.tan((k.fov * Math.PI / 180) / 2);
       gl.uniform3f(VF.himmelProg.right, rx, ry, rz);
-      { const z = vfTz(); gl.uniform3f(VF.himmelProg.horizont, z.horizont[0], z.horizont[1], z.horizont[2]); gl.uniform3f(VF.himmelProg.zenit, z.zenit[0], z.zenit[1], z.zenit[2]); }
+      { const z = vfTz(); const zh = (VF.rallye && VF.rallye.fogCol) || z.horizont; gl.uniform3f(VF.himmelProg.horizont, zh[0], zh[1], zh[2]); gl.uniform3f(VF.himmelProg.zenit, z.zenit[0], z.zenit[1], z.zenit[2]); }
       gl.uniform3f(VF.himmelProg.up, ux, uy, uz);
       gl.uniform3f(VF.himmelProg.fwd, fx, fy, fz);
       gl.uniform2f(VF.himmelProg.halb, th * w / Math.max(1, h), th);
       // v1.5: Wolken (Bewoelkung mittel, im Regen dichter und grauer), Zeit fuer das Ziehen.
       vfHimmelWetter(gl, VF.himmelProg);   // v1.7.70: Bewoelkung, Nacht
       gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
-      { const d = VF.dunstF || vfTz().horizont; gl.uniform3f(VF.himmelProg.dunst, d[0], d[1], d[2]); }
+      { const d = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || vfTz().horizont; gl.uniform3f(VF.himmelProg.dunst, d[0], d[1], d[2]); }
       gl.uniform1f(VF.himmelProg.umwelt, 0);
     }
     gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
@@ -10538,7 +10591,7 @@
     if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
       if (schere) gl.disable(gl.SCISSOR_TEST);
       vfPassZeit('sch', () => {
-        VF.schM = vfSchattenMatrix([VF.x, VF.gel ? vfHzSpieler().z : 0, VF.y]);   // v1.8.70: Mitte auf der Hoehe des Autos
+        VF.schM = vfSchattenMatrix([VF.x, (VF.gel || VF.rallye) ? vfHzSpieler().z : 0, VF.y]);   // v1.8.70: Mitte auf der Hoehe des Autos
         vfSchattenPass(gl);
         gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         gl.viewport(x0, 0, w, h);
@@ -10849,6 +10902,7 @@
     return { p, b, n, u, a: gl.getAttribLocation(p, 'a'), m16: new Float32Array(16), t: 0 };
   }
   function vfRegenRoh() {
+    if (typeof VF !== 'undefined' && VF && VF.rallye) return Math.max(0, Math.min(1, VF.rallye.regen || 0));
     try { return typeof wxRainLevel === 'function' ? Math.max(0, Math.min(1, wxRainLevel())) : 0; } catch (e) { return 0; }
   }
   // Bei Schnee gilt fuer Glanz, Himmel und Spiegelung hoechstens leichter Regen (VF_SCHNEE_GLANZ_MAX).
@@ -11348,7 +11402,8 @@
   }
   function vfKamera(dt) {
     const r = VF.h * Math.PI / 180, fx = Math.sin(r), fz = -Math.cos(r);
-    const id = vfKameraId();
+    const idRoh = vfKameraId();
+    const id = (VF.rallye && (idRoh === 'fahrer' || idRoh === 'fahrerzoom' || idRoh === 'tv')) ? 'verfolger' : idRoh;
     // Rechter Stick / T-F-G-H: die Drehung laeuft nach der Zeit (in der Pause ist dt 0).
     const art = vfDrehArt(id), D = vfDreh(), ein = vfDrehEingabe();
     vfDrehSchritt(D, ein[0], ein[1], dt, vfDrehGrenzen(art));
@@ -11367,13 +11422,12 @@
     // der Rampe.
     const H = vfHzSpieler();
     // v1.8.274: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung (Verfolger, Nah, Naeher & Haube).
-    const pZiel = (VF.gel && VF.gelP !== undefined) ? VF.gelP : (H.p || 0);
+    const pZiel = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (H.p || 0);
     if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
     else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
     const pK = VF.kamPitch || 0, tanP = Math.tan(pK);
-    if (VF.gel) {
-      // v1.8.70 / v1.8.274 (echte Strecke): Fahrer am Rand und TV stehen auf dem Gelaende; Verfolger neigen sich
-      // bergauf/bergab weich mit (Auto bleibt mittig im Bild), Motorhaube folgt Steigung und Querneigung.
+    if (VF.gel || VF.rallye) {
+      // v1.8.70 / v1.8.274 (echte Strecke & Infinite Rallye): Verfolger neigen sich bergauf/bergab weich mit, Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
       const innenE = id === 'haube', obenE = id === 'oben';
       const weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
@@ -11382,7 +11436,8 @@
       const neigA = innenE ? Math.sin(H.p || 0) * dVorA : (obenE ? 0 : tanP * dVorA * 0.85);
       const neigZ = innenE ? Math.tan(H.p || 0) * weitE : (obenE ? 0 : tanP * dVorZ * 0.85);
       const auge = [k.auge[0], k.auge[1] + H.z + neigA, k.auge[2]];
-      if (!innenE) auge[1] = Math.max(auge[1], vfGelFlaeche(auge[0], auge[2]) + 1.35);
+      const bodenY = VF.rallye && typeof vfRallyeBodenH === 'function' ? vfRallyeBodenH(VF.rallye, auge[0], auge[2]) : vfGelFlaeche(auge[0], auge[2]);
+      if (!innenE) auge[1] = Math.max(auge[1], bodenY + 1.35);
       const E = Object.assign({}, k, { auge, ziel: [k.ziel[0], k.ziel[1] + H.z + neigZ, k.ziel[2]] });
       if (innenE && H.r) { const w = VF.h * Math.PI / 180; E.oben = [Math.cos(w) * Math.sin(H.r) * -1, Math.cos(H.r), Math.sin(w) * Math.sin(H.r) * -1]; }
       return E;
@@ -11932,6 +11987,7 @@
     VF.wetterKnopf = q('[data-vf="wetter"]'); VF.wetterNass = null;
   }
   function vfHud() {
+    if (VF.rallye && typeof vfRallyeHud === 'function') { vfRallyeHud(); return; }
     const u = VF.ui;
     if (!u) return;
     // Wetter-Knopf hell, solange es regnet (auch nach einem geplanten Wechsel).
@@ -12162,7 +12218,7 @@
     const el = vfTouchElement(), m = vfTouchModus(), heli = !!VF.hubschrauber;
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
-    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfIstDrift()); }
+    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse()); }
     if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
@@ -12551,7 +12607,7 @@
   function vfLadenEnde() {
     VF.laedt = false;
     if (!VF.extern) vfRennenFrisch();   // v1.6.91: volle Tanks und frische Reifen zu Rennbeginn
-    if (VF.modus && VF.modus !== 'practice' && !VF.studie && !VF.hubschrauber) {
+    if (VF.modus && VF.modus !== 'practice' && VF.modus !== 'rallye' && !VF.studie && !VF.hubschrauber) {
       VF.ampel = { t0: performance.now(), aus: 5300 + Math.random() * 1200 };
       if (typeof startAnsageSprechen === 'function') startAnsageSprechen();   // v1.6.46 (gnen54): "Gentlemen, start your engines"
     }
@@ -12630,18 +12686,20 @@
     // v1.5.150: freie Strecke (nur virtuell) statt der gebauten Bahn - erst laden, dann neu starten.
     // v1.8.126 BESTELLT (ManyLaps): "Big Five by driving ... The floor can just be asphalt with walls left and right".
     // opts.frei: Schluessel einer schon geladenen freien Strecke (vfFreiCache) fuer eine Studie; OmegaSim setzt es nie.
-    const freiK = opts.frei && vfFreiCache[opts.frei] ? opts.frei
+    const istRallye = !!(opts.rallye || (!opts.extern && !opts.tiles && !opts.frei && !opts.studie && !opts.zuschauer && !opts.ar && !opts.marker
+      && typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()));
+    const freiK = istRallye ? '' : opts.frei && vfFreiCache[opts.frei] ? opts.frei
       : !(opts.tiles && opts.tiles.length >= 3) && !opts.studie && !opts.extern ? vfFreiWahl() : '';
     if (freiK && !vfFreiCache[freiK]) {
       vfFreiLaden(freiK).then(() => virtuellStarten(opts), () => vfStartHinweis(t('Strecke konnte nicht geladen werden')));
       return true;
     }
     const frei = freiK ? vfFreiCache[freiK] : null;
-    VF.frei = frei;
+    VF.frei = istRallye ? { massstab: VF_RALLYE_MASSSTAB, himmel: 'baeume', fern: 7500, nebel: 2.2 } : frei;
     VF.freiId = freiK || '';   // v1.6.60: Schluessel der virtuellen Streckenzeiten (frei:<id>)
     VF.zeitLauf = { runden: [] };
-    VF_BOX_SEITE = frei ? frei.seite : -1;   // freie Strecken: Box auf der Seite der DXF (boxSeite)
-    const tiles = frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : vfTilesWaehlen());
+    VF_BOX_SEITE = (!istRallye && frei) ? frei.seite : -1;   // freie Strecken: Box auf der Seite der DXF (boxSeite)
+    const tiles = istRallye ? [{ type: TILE_TYPE.START }] : (frei ? frei.tiles : (opts.tiles && opts.tiles.length >= 3 ? opts.tiles : vfTilesWaehlen()));
     if (!tiles) { vfStartHinweis(t('Erst eine Strecke bauen')); return false; }
     // v1.8.155: gemeinsames Internet-Rennen (opts.mp = { platz, menschen }, 97c-internet.js): Startplatz in der
     // gemeinsamen Aufstellung (vfMpGitterPlatz), NPCs dahinter. Die Strecke des Rennens gilt fuer die Fahrt auch als
@@ -12714,7 +12772,10 @@
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
-      + vfLadebildHtml((() => { try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; } })());
+      + vfLadebildHtml((() => {
+          if (istRallye && typeof vfRallyeVorschauSvg === 'function') return vfRallyeVorschauSvg();
+          try { return vfLadeKarteDrehen(vfLadeKarteSvg(tiles, frei ? frei.pts : null), window.innerWidth, window.innerHeight); } catch (e) { return ''; }
+        })());
     schicht.classList.add('vf-laedt');
     if (VF.zuschauer) schicht.classList.add('vf-zuschauer');
     // v1.7.10 BESTELLT: im RC DRIFT Geschwindigkeit, Gang und Drehzahl ausblenden (CSS .vf-rcdrift .vf-acc-kern).
@@ -12827,12 +12888,25 @@
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;
-    // Gezeichnet wird die volle Mittellinie (sonst klafft an der Schliessstelle ein Loch in der Bahn),
-    // gefahren, gezaehlt und von den NPCs befahren die an der Schliessstelle gekuerzte: die freie Strecke
-    // schliesst die Schleife mit einem letzten Punkt gleich dem ersten (vfSchliessstelle nimmt ihn ab).
-    // Aus PR 4 von gnen54: die Schliessstelle auch bei gebauten Bahnen kuerzen ("Pendel der NPCs" an der
-    // Startlinie: schliessen die Teile nicht genau, lief die Spur ein Stueck ueber den Start hinaus und sprang
-    // zurueck, ein NPC fuhr dort hin und her).
+    VF.rallye = null; VF.rp = null;
+    let start = 0;
+    if (istRallye && typeof vfRallyeStarten === 'function') {
+      VF.gel = null;
+      VF.pts = [{ x: 0, y: 0, tile: 0, z: 0, heading: 0 }];
+      VF.nrm = [{ x: 1, y: 0 }];
+      VF.hoehe = [];
+      VF.flaeche = null; VF.boxBucht = null; VF.boxStriche = null;
+      VF.baeume = null; VF.weh = null; VF.waende = null; VF.kbaum = null; VF.kbaumSzene = []; VF.kbaumDeko = []; VF.kbaumStil = null;
+      VF.himBaeume = null;
+      VF.deko = null; VF.dekoKasten = []; VF.dekoOrte = null; VF.dekoLampen = null; VF.ampelAn = 0; VF.dekoLicht = null; VF.dekoFleck = null; VF.dekoGlanz = null;
+      VF.autoMauer = null; VF.autoMauerKasten = null;
+      VF.lm = null; VF.kies = null; VF.fx = []; VF.dreck = 0; VF.bremsGlut = 0; VF.ultra2 = undefined;
+      VF.zielIdx = 0; VF.gegen = false; VF.boxSeite = -1;
+      VF.fahrer = null; VF.tv = null;
+      try {
+        VF.rallye = vfRallyeStarten(gl, schicht, opts);
+      } catch (e) { vfMpUmgSetzen(null); schicht.remove(); document.body.classList.remove('vf-an'); showHudToast('WebGL Rallye: ' + e.message); return false; }
+    } else {
     const ptsVoll = frei ? frei.pts : trackGeschlossen(trackCenterline(tiles));   // v1.6.114: Restluecke verteilt
     // v1.8.70: echte Strecke (Hockenheim, Zolder): Hoehenraster vor allem anderen (Bahn, Boden, Baeume, Mauern lesen es).
     try { VF.gel = frei ? vfEchtVorbereiten(frei) : null; } catch (e) { VF.gel = null; log('Gelaende: ' + e.message, 'warn'); }
@@ -12916,7 +12990,7 @@
     if (VF.ultra && VF.flaeche && VF.flaeche.qual && !VF.gel) { try { VF.kies = vfUltraKiesBauen(gl, VF.pts, VF.nrm); } catch (e) { VF.kies = null; } }
     // Ziellinie und Startplatz in der gezeichneten Richtung; in der Gegenrichtung danach umgerechnet.
     const s = Math.max(0, VF.pts.findIndex((p) => p.tile >= 0 && tiles[p.tile] && tiles[p.tile].type === TILE_TYPE.START));
-    let start = ((s - Math.round(TRACK_SAMPLES_PER_TILE / 2)) % VF.pts.length + VF.pts.length) % VF.pts.length;
+    start = ((s - Math.round(TRACK_SAMPLES_PER_TILE / 2)) % VF.pts.length + VF.pts.length) % VF.pts.length;
     VF.zielIdx = vfZielIdx(VF.pts, tiles);
     VF.gegen = opts.gegen !== undefined ? !!opts.gegen : (vfGegenAn() && !opts.studie && !opts.extern);
     if (VF.gegen) {
@@ -12930,6 +13004,7 @@
     VF.boxSeite = VF.gegen ? -VF_BOX_SEITE : VF_BOX_SEITE;
     VF.fahrer = { ort: vfFahrerOrt(VF.pts, VF.nrm, tiles), z: {}, k: null };
     try { VF.tv = { posten: vfTvPosten(VF.pts, VF.nrm, tiles), aktiv: -1, seit: 0, uhr: 0 }; } catch (e) { VF.tv = null; }
+    }
     // Das Auto: ein Garagenauto ohne Funk. Ein gesteuertes Auto gibt seine Rolle so lange ab.
     VF.vorherSpieler = playerCar;
     VF.vorherRolle = playerCar ? playerCar.role : null;
@@ -13032,22 +13107,25 @@
       if (bb) for (let i = 0; i < bb.length; i++) bm = Math.max(bm, bb[i] || 0);
       VF.boxMax = bm; VF.boxN = bm > 0 ? Array.prototype.filter.call(bb, (x) => (x || 0) > bm * 0.5).length : 0;
       VF.boxDurch = 0; VF.boxBesucht = null; VF.inBox = false; }
-    // v1.9.52: Einheitliche Startaufstellung hinter Start/Ziel fuer Spieler (Pole = Platz 0) und NPCs.
+    // Startposition: bei Infinite Rallye direkt auf der ersten Geraden der Etappe, sonst hinter Start/Ziel.
     VF.mpStart = VF.zielIdx;
     start = VF.zielIdx;
-    const pole = VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : vfStartGitterPlatz(0, VF.zielIdx);
-    if (pole) start = pole.idx;
+    const pole = VF.rallye
+      ? { x: VF.rallye.pts[2].x, y: VF.rallye.pts[2].y, h: VF.rallye.pts[2].h, idx: 0 }
+      : (VF.mpGitter ? vfMpGitterPlatz(VF.mpGitter.platz, start) : vfStartGitterPlatz(0, VF.zielIdx));
+    if (pole && !VF.rallye) start = pole.idx;
     const startH = pole && typeof pole.h === 'number' ? pole.h : VF.pts[start].heading;
     Object.assign(VF, { x: pole ? pole.x : VF.pts[start].x, y: pole ? pole.y : VF.pts[start].y, h: startH, idx: start, startIdx: start, zaehler: 0, kachel: -2,
                         abseits: false, letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, aktiv: true,
                         startX: pole ? pole.x : VF.pts[start].x, startY: pole ? pole.y : VF.pts[start].y, startH });
     VF.besteGeladen = false;
-    if ((!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
+    if (VF.rallye) VF.geist.an = false;
+    if (!VF.rallye && (!VF.extern || VF.mpZeiten) && !VF.studie) vfZeitenLaden();   // v1.6.60 (Gnen54): Bestzeit und Zwischenzeiten dieser Strecke
     // v1.7.24: zwei Gamepads -> geteilter Bildschirm, dann ohne NPCs (sie wichen nur Spieler 1 aus).
     VF.p2 = null;
-    VF.splitWunsch = !VF.zuschauer && vfSplitMoeglich(opts);
+    VF.splitWunsch = !VF.rallye && !VF.zuschauer && vfSplitMoeglich(opts);
     if (VF.splitWunsch) vfNpcFest = 0;
-    if (!VF.hubschrauber && !VF.zuschauer) vfNpcStarten(gl, start);
+    if (!VF.rallye && !VF.hubschrauber && !VF.zuschauer) vfNpcStarten(gl, start);
     VF.hubTorPuffer = null;
     VF.hubTore = null;
     if (VF.hubschrauber) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
@@ -13094,7 +13172,7 @@
     // (die Geister-Wertung aus 90-ghosts/90d-challenger greift hier nicht).
     VF.modus = VF.extern ? 'practice' : raceMode;
     if (VF.modus !== 'laps' && VF.modus !== 'endurance' && VF.modus !== 'qualifying' && VF.modus !== 'practice'
-        && VF.modus !== 'bestzeit' && VF.modus !== 'knockout' && VF.modus !== 'derby') {
+        && VF.modus !== 'bestzeit' && VF.modus !== 'knockout' && VF.modus !== 'derby' && VF.modus !== 'rallye') {
       showHudToast(t('Rennmodus im virtuellen Fahren nicht verfügbar') + ' – ' + t('Training'));
       VF.modus = 'practice';
     }
@@ -13324,9 +13402,9 @@
   // die Törnerringe, Hockenheim, Zolder." Die Liste kommt aus vfStreckenListe()/VF_FREIE (neue Strecken erscheinen von selbst):
   // erst die gebaute Bahn des Editors, dann die Törner-Varianten, dann der Rest. Auswahl wie freiWahl der Garagenzeile.
   function vfStreckePopupListe() {
-    const l = vfStreckenListe().filter((k) => k);
+    const l = vfStreckenListe().filter((k) => k && k !== 'rallye');
     const toerner = (k) => /^t(ö|oe)rner/i.test(VF_FREIE[k].name);
-    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k))];
+    return ['', ...l.filter(toerner), ...l.filter((k) => !toerner(k)), 'rallye'];
   }
   function vfStreckePopupOffen() { const f = document.getElementById('vf-strecke-popup'); return !!(f && !f.hidden); }
   function vfStreckePopupZu() {
@@ -13340,7 +13418,7 @@
     try { localStorage.setItem(VF_STRECKE_STORE, k); } catch (e) { /* egal */ }
     // v1.8.95: das Popup oeffnet jetzt auch die Kachel STRECKE auf FAHREN; deren Bild und Name nach dem Laden neu zeichnen.
     const fahren = () => { if (typeof konsoleFahrenZeichnen === 'function' && typeof kAktiverTab === 'function' && kAktiverTab() === 'fahren') konsoleFahrenZeichnen(); };
-    if (k) vfFreiLaden(k).then(fahren, () => {});
+    if (k && k !== 'rallye') vfFreiLaden(k).then(fahren, () => {});
     vfStreckePopupZu();
     vfGarageNeu();
     fahren();
@@ -13362,16 +13440,17 @@
       }, true);
       if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfStreckePopupOffen()) vfStreckePopupOeffnen(); });
     }
-    const jetzt = vfFreiWahl();
+    const jetzt = vfStreckeWahl();
     const G = vfWahlGeruest(f, 'Strecke wählen', '', t('Schließen'), () => vfStreckePopupZu());
     const E = vfEditorBahnTeile();
     vfStreckePopupListe().forEach((k) => {
       const kachel = vfWahlKachel({
-        daten: { strecke: k }, name: k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + vfErsatzName() + ')' : ''),
+        daten: { strecke: k },
+        name: k === 'rallye' ? t('Infinite Rallye') : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn') + (E.ersatz ? ' (' + vfErsatzName() + ')' : ''),
         aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
       });
       G.raster.appendChild(kachel);
-      if (k && !vfStreckenBildSvg(k)) {
+      if (k && k !== 'rallye' && !vfStreckenBildSvg(k)) {
         kachel.classList.add('laedt');
         vfFreiLaden(k).then(() => {
           const svg = vfStreckenBildSvg(k);
@@ -13665,17 +13744,20 @@
       z.dataset.vfBahn = frei ? 'frei' : 'bahn';
       rechts.appendChild(z);
     }
-    // v1.5.150: freie Strecke (Törnerschleife, nur virtuell) oder die gebaute Bahn des Editors.
+    // v1.5.150: freie Strecke (nur virtuell), Infinite Rallye oder die gebaute Bahn des Editors.
     const freiListe = vfStreckenListe();
-    const jf = Math.max(0, freiListe.indexOf(vfFreiWahl()));
+    const jf = Math.max(0, freiListe.indexOf(vfStreckeWahl()));
     const freiWahl = (dd) => {
       const ni = (jf + dd + freiListe.length) % freiListe.length;
       try { localStorage.setItem(VF_STRECKE_STORE, freiListe[ni]); } catch (e) { /* egal */ }
-      if (freiListe[ni]) vfFreiLaden(freiListe[ni]).catch(() => {});   // schon vorladen (aus PR 4 von gnen54)
+      if (freiListe[ni] && freiListe[ni] !== 'rallye') vfFreiLaden(freiListe[ni]).catch(() => {});   // schon vorladen (aus PR 4 von gnen54)
       vfGarageNeu();
     };
-    // Aus PR 4 von gnen54: beide Toernerschleifen (mit und ohne Bruecke) sind waehlbar.
-    const freiZeile = garWertZeile(t('Strecke'), freiListe[jf] ? t(VF_FREIE[freiListe[jf]].name) + ' (' + t('nur virtuell') + ')' : t('Gebaute Bahn'), () => freiWahl(-1), () => freiWahl(1));
+    const skSel = freiListe[jf];
+    const streckeTxt = skSel === 'rallye'
+      ? t('Infinite Rallye') + ' (' + t('nur virtuell') + ')'
+      : skSel ? t(VF_FREIE[skSel].name) + ' (' + t('nur virtuell') + ')' : t('Gebaute Bahn');
+    const freiZeile = garWertZeile(t('Strecke'), streckeTxt, () => freiWahl(-1), () => freiWahl(1));
     freiZeile.dataset.vfStrecke = '1';
     // v1.8.63 BESTELLT: Tipp auf den Wert oder Bestaetigen (Steuerkreuz) oeffnet das Streckenmenue statt zu blaettern.
     freiZeile.querySelector('b').onclick = (e) => { e.stopPropagation(); vfStreckePopupOeffnen(); };
@@ -13695,9 +13777,11 @@
     // v1.9.28 BESTELLT: virtuelle Gaeste im Raum eines echt fahrenden Hosts fahren Pacejka; die Zeile zeigt es als erzwungen
     // und blaettert nicht (die gespeicherte Solo-Wahl bleibt unberuehrt, sie gilt wieder ausserhalb des Raums).
     const imZw = typeof imGastHandlingZwang === 'function' ? imGastHandlingZwang() : null;
-    const hErzw = !!(imZw || (vfMpZwang && vfMpZwang.fg));
-    const hId = imZw || vfHandling();
+    const rallyeZwang = !imZw && !(vfMpZwang && vfMpZwang.fg) && typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    const hErzw = !!(imZw || (vfMpZwang && vfMpZwang.fg) || rallyeZwang);
+    const hId = rallyeZwang ? 'rallye' : (imZw || vfHandling());
     const hWahl = (dd) => {
+      if (rallyeZwang) { showHudToast(t('Infinite Rallye nutzt automatisch das Rallye-Handling (DiRT).')); return; }
       if (hErzw) { showHudToast(t('Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
       const i = Math.max(0, VF_HANDLING_MODI.findIndex((m) => m.id === hId));
       vfHandlingSetzen(VF_HANDLING_MODI[(i + dd + VF_HANDLING_MODI.length) % VF_HANDLING_MODI.length].id);
@@ -14194,6 +14278,7 @@
     vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
+    if (typeof vfRallyeBeenden === 'function') { try { vfRallyeBeenden(VF.gl); } catch (e) { VF.rallye = null; VF.rp = null; } }
     VF.frei = undefined;
     VF.extern = null;   // v1.8.265: kein haengendes extern === 'rennen' nach Fahrtende
     VF.zuschauer = false;

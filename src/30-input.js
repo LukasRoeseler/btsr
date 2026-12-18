@@ -399,6 +399,11 @@
     // 'enter' spiegelt 'x' Taste fuer Taste (Phase 13: Menuenavigation ohne Gamepad
     // pruefbar) - dieselbe Kette wie am Controller: Streckeneditor-Bestaetigen vor
     // Menuenavigation vor Cockpit-Schirm vor gelber Flagge.
+    if ((e.code === 'Space' || e.key === ' ') && !e.repeat
+        && typeof VF !== 'undefined' && VF && VF.aktiv && typeof vfHatHandbremse === 'function' && vfHatHandbremse()) {
+      e.preventDefault();
+      vfHandbremse(true);
+    }
     if ((k === 'x' || k === 'enter') && !e.repeat) {
       if (optInfoOffen()) optInfoSchliessen();
       else if (trackEditorPad('confirm')) { /* vom Editor verbraucht */ }
@@ -467,6 +472,7 @@
     // Loslassen der Halten-Geste. Zu frueh losgelassen heisst ausdruecklich: nichts
     // passiert - ein halber Druck darf keine halbe Wirkung haben.
     const kUp = (e.key || '').toLowerCase();
+    if ((e.code === 'Space' || e.key === ' ') && typeof vfHandbremse === 'function') vfHandbremse(false);
     if (kUp === 'x' || kUp === 'enter') { if (typeof vfHandbremse === 'function') vfHandbremse(false); flagHoldRelease(false); }
     if (e.key === 'ArrowLeft') menuNavAdjustGehalten('left', false);
     else if (e.key === 'ArrowRight') menuNavAdjustGehalten('right', false);
