@@ -447,5 +447,22 @@
    0.01264879989984922,
    0.006462930261435739
   ]
+ },
+ "livree": {
+  "paint": "paint.webp",
+  "list": [
+   {
+    "id": "mampe",
+    "name": "Mampe",
+    "tex": "capri_livree_mampe.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "dw",
+    "name": "D&W",
+    "tex": "capri_livree_dw.webp",
+    "vorschau": "vorschau_dw.webp"
+   }
+  ]
  }
 }

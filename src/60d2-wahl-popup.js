@@ -133,7 +133,9 @@
     const store = (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) ? VF_RALLYE_AUTO_STORE : VF_AUTO_STORE;
     try { localStorage.setItem(store, autoId); } catch (e) { /* egal */ }
     // vfLivreeSetzen merkt sich die Lackierung zum gewaehlten Auto: erst das Auto setzen, dann Farbe/Lackierung.
-    vfLackSetzen(o ? o.v : ''); vfLivreeSetzen(o ? o.livree : '');
+    if (!(typeof vfOhneFarbe === 'function' && vfOhneFarbe(autoId))) {
+      vfLackSetzen(o ? o.v : ''); vfLivreeSetzen(o ? o.livree : '');
+    }
     vfAutoPopupZu();
     vfGarageNeu();
   }

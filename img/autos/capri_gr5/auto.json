@@ -553,5 +553,22 @@
    "indizes": 816
   }
  ],
- "perf": "auto_perf"
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "paint.webp",
+  "list": [
+   {
+    "id": "mampe",
+    "name": "Mampe",
+    "tex": "capri_livree_mampe.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "dw",
+    "name": "D&W",
+    "tex": "capri_livree_dw.webp",
+    "vorschau": "vorschau_dw.webp"
+   }
+  ]
+ }
 }

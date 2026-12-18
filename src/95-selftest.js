@@ -47446,3 +47446,212 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Infinite Rallye: Virtuelle Strecke, Garage, 500m-Uebergang, Poller, Flatterband & DiRT-AWD ok' };
   });
+
+  stAdd('Virtuell v1.9.77: Infinite Rallye Garage, 4-Rad-Rallyephysik & Capri Gr. 5 Mampe/D&W Lackierungen', async () => {
+    const f = [];
+    const merkStrecke = localStorage.getItem(VF_STRECKE_STORE);
+    const merkLack = localStorage.getItem(VF_LACK_STORE);
+    const merkRallyeAuto = localStorage.getItem(VF_RALLYE_AUTO_STORE);
+    const merkFahr = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    try {
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      localStorage.setItem(VF_LACK_STORE, '#c8102e');
+      vfStreckeSetzen('rallye');
+
+      for (const id of (VF_RALLYE_AUTOS || [])) {
+        if (!vfOhneFarbe(id)) f.push('vfOhneFarbe false fuer ' + id);
+        if (vfLackOptionen(id).length !== 1) f.push('vfLackOptionen Laenge != 1 fuer ' + id);
+        if (vfLackFarbenFuer(id).length !== 0) f.push('vfLackFarbenFuer nicht leer fuer ' + id);
+      }
+
+      if (vfAutoPopupOeffnen()) {
+        const pop = document.getElementById('vf-auto-popup');
+        const q = pop ? pop.querySelector('[data-auto="rally_quattro"]') : null;
+        if (!q) f.push('rally_quattro Kachel im Auto-Popup fehlt');
+        else {
+          q.click();
+          if (vfAutoPopupOffen()) f.push('Auto-Popup bei Rallye-Auto nicht sofort geschlossen');
+          if (vfAutoWahl() !== 'rally_quattro') f.push('rally_quattro nicht gewaehlt: ' + vfAutoWahl());
+          if (localStorage.getItem(VF_LACK_STORE) !== '#c8102e') f.push('VF_LACK_STORE wurde bei Rallye-Wahl ueberschrieben');
+        }
+      }
+
+      vfGarageZeigen();
+      const opt = $('vg-optionen'), vor = $('vg-vorschau');
+      if (!opt || !vor) {
+        f.push('Garage DOM fehlt');
+      } else {
+        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 0) f.push('Verbotene Rallye-Zeilen sichtbar');
+        for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
+          if (opt.querySelector(sel)) f.push('Rallye-Garage zeigt unerlaubtes Feld: ' + sel);
+        }
+        if (!vor.querySelector('[data-vf="los"]')) f.push('Losfahren-Knopf in Rallye-Garage fehlt');
+        for (const sel of ['[data-vf="ar"]', '[data-vf="ar-gyro"]', '[data-vf="ar-xr"]']) {
+          if (vor.querySelector(sel)) f.push('AR-Knopf in Rallye-Garage sichtbar: ' + sel);
+        }
+      }
+
+      vfStreckeSetzen('');
+      vfGarageZeigen();
+      if (vfOhneFarbe('v5r')) f.push('vfOhneFarbe true fuer v5r');
+      if (vfOhneFarbe('capri_gr5')) f.push('vfOhneFarbe true fuer capri_gr5');
+      if (!vfOhneFarbe('rally_yaris')) f.push('vfOhneFarbe false fuer rally_yaris');
+      if (opt && vor) {
+        if (vfZeilenWahl(opt, ['Lackfarbe', 'NPCs', 'Tageszeit', 'Himmel']).length !== 4) f.push('Normale Garage verliert Standard-Zeilen');
+        for (const sel of ['[data-ziel="opt-vnpc"]', '[data-vf-reifen]', '[data-feld="reifen-verschleiss"]', '[data-feld="tageszeit"]', '[data-feld="himmel"]', '[data-feld="wetter"]']) {
+          if (!opt.querySelector(sel)) f.push('Normale Garage vermisst Feld: ' + sel);
+        }
+        if (!vor.querySelector('[data-vf="ar"]')) f.push('AR-Knopf fehlt auf normaler Strecke');
+      }
+
+      // 4-Rad-Rallyephysik: Griff->Rutsch-Schwelle, Erholung, Quergrip-Hierarchie & AWD/RWD/FWD-Charakter
+      const r2d = 180 / Math.PI;
+      const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
+      const rLauf = (z, schritte, inp, sp, sf) => {
+        let mBeta = 0, mNutz = 0, mAy = 0, mD = 0;
+        for (let i = 0; i < schritte; i++) {
+          vfRallyePhysikSchritt(z, inp, 0.02, sp, sf);
+          const b = Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d;
+          if (b > mBeta) mBeta = b;
+          if ((z.nutzung || 0) > mNutz) mNutz = z.nutzung;
+          const ay = Math.abs(z.ay || 0) / 9.81;
+          if (ay > mAy) mAy = ay;
+          const dAbs = Math.abs(z.d || 0) * r2d;
+          if (dAbs > mD) mD = dAbs;
+        }
+        return { mBeta, mNutz, mAy, mD, eBeta: Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d };
+      };
+      const spYaris = vfRallyeCarSpec('rally_yaris');
+      const spStratos = vfRallyeCarSpec('rally_stratos');
+      const spMini = vfRallyeCarSpec('rally_mini');
+      const spAlpine = vfRallyeCarSpec('rally_alpine');
+      if (!(spAlpine && spAlpine.drive === 'rwd' && spAlpine.splitV === 0 && spAlpine.a > spAlpine.b)) {
+        f.push('rally_alpine RR-RWD-Layout fehlt');
+      }
+      // (a) Unterhalb der Haftungsschwelle: praezise Grifffahrt + ruhiges Geradeaus-Auspendeln
+      for (const [sIdx, limB, name] of [[0, 4.0, 'Asphalt'], [1, 7.0, 'Schotter']]) {
+        const z = rStart(24, 2);
+        const kurve = rLauf(z, 60, { gas: 0.25, bremse: 0, lenk: 0.30, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[sIdx]);
+        const ruhe = rLauf(z, 50, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[sIdx]);
+        if (!(kurve.mBeta < limB && kurve.mNutz < 0.90)) {
+          f.push('Rallye Grip-Kurve ' + name + ' ueber Schwelle: beta=' + kurve.mBeta.toFixed(1) + 'd nutz=' + kurve.mNutz.toFixed(2));
+        }
+        if (!(ruhe.eBeta < 1.5 && Math.abs(z.r) < 0.10)) {
+          f.push('Rallye Geradeauslauf ' + name + ' instabil: beta=' + ruhe.eBeta.toFixed(1) + 'd r=' + z.r.toFixed(3));
+        }
+      }
+      // (b) Ueber der Haftungsschwelle: kontrollierter Abriss (Ueberlenken, Trail-Braking, Handbremse) + Rueckkehr in Grip
+      {
+        const zEx = rStart(26, 2);
+        const ex = rLauf(zEx, 45, { gas: 0.55, bremse: 0, lenk: 1.0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const exRec = rLauf(zEx, 80, { gas: 0.25, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        if (!(ex.mNutz >= 1.0 && ex.mBeta > 6.0 && exRec.eBeta < 3.0 && zEx.nutzung < 0.85)) {
+          f.push('Rallye Ueberlenk-Abriss/Erholung fehlerhaft: mNutz=' + ex.mNutz.toFixed(2) + ' mBeta=' + ex.mBeta.toFixed(1) + ' rec=' + exRec.eBeta.toFixed(1));
+        }
+        const zTb = rStart(26, 2);
+        const tb = rLauf(zTb, 35, { gas: 0, bremse: 0.55, lenk: 0.65, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const tbRec = rLauf(zTb, 75, { gas: 0.35, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        if (!(tb.mNutz >= 1.0 && tb.mBeta > 5.0 && tbRec.eBeta < 3.0)) {
+          f.push('Rallye Trail-Brake-Schwelle/Erholung fehlerhaft: mNutz=' + tb.mNutz.toFixed(2) + ' mBeta=' + tb.mBeta.toFixed(1) + ' rec=' + tbRec.eBeta.toFixed(1));
+        }
+        const zHb = rStart(22, 2);
+        const hb = rLauf(zHb, 25, { gas: 0.40, bremse: 0, lenk: 0.85, hand: 1, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const cs = rLauf(zHb, 20, { gas: 0.60, bremse: 0, lenk: -0.75, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        const hbRec = rLauf(zHb, 80, { gas: 0.35, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[1]);
+        if (!(hb.mNutz >= 1.0 && hb.mBeta > 8.0 && cs.mD > hb.mD && hbRec.eBeta < 3.0)) {
+          f.push('Rallye Handbremse/Gegenlenken fehlerhaft: mBeta=' + hb.mBeta.toFixed(1) + ' csD=' + cs.mD.toFixed(1) + ' rec=' + hbRec.eBeta.toFixed(1));
+        }
+      }
+      // (c) Quergrip-Hierarchie ueber Untergruende (Asphalt > Schotter > Schnee > Eis)
+      const latMax = (sIdx) => {
+        let best = 0;
+        for (const lk of [0.45, 0.75]) {
+          const z = rStart(26, 2);
+          const res = rLauf(z, 45, { gas: 0.30, bremse: 0, lenk: lk, hand: 0, regen: 0, kompG: 1 }, spYaris, VF_RALLYE_SURFACES[sIdx]);
+          if (res.mAy > best) best = res.mAy;
+        }
+        return best;
+      };
+      const latA = latMax(0), latG = latMax(1), latS = latMax(3), latE = latMax(4);
+      if (!(latA > latG && latG > latS && latS > latE)) {
+        f.push('Rallye Quergrip-Hierarchie falsch: ' + [latA, latG, latS, latE].map((v) => v.toFixed(2)).join('>'));
+      }
+      // (d) Antriebs-Differenzierung AWD vs RWD vs FWD unter Last auf Schotter
+      const pwrTest = (sp) => {
+        const z = rStart(18, 1);
+        rLauf(z, 15, { gas: 0.30, bremse: 0, lenk: 0.55, hand: 0, regen: 0, kompG: 1 }, sp, VF_RALLYE_SURFACES[1]);
+        const res = rLauf(z, 45, { gas: 1.0, bremse: 0, lenk: 0.55, hand: 0, regen: 0, kompG: 1 }, sp, VF_RALLYE_SURFACES[1]);
+        return { z, mBeta: res.mBeta };
+      };
+      const dAwd = pwrTest(spYaris), dRwd = pwrTest(spStratos), dFwd = pwrTest(spMini);
+      if (!(dRwd.mBeta > dFwd.mBeta && dRwd.z.nutzH > dRwd.z.nutzV && dFwd.z.nutzV > dFwd.z.nutzH && dAwd.z.vx > dRwd.z.vx && dAwd.z.vx > dFwd.z.vx)) {
+        f.push('Rallye AWD/RWD/FWD-Verhalten unplausibel: betaR=' + dRwd.mBeta.toFixed(1) + ' betaF=' + dFwd.mBeta.toFixed(1) + ' vxA=' + dAwd.z.vx.toFixed(1));
+      }
+
+      // Capri Gr. 5 Mampe & D&W Lackierungen + Vorschaubilder (Voll- und Perf-Fassung)
+      const capLiv = (VF_LIVREES && VF_LIVREES.capri_gr5) || [];
+      if (capLiv.map((x) => x[0]).join(',') !== 'mampe,dw') f.push('VF_LIVREES.capri_gr5 falsch: ' + capLiv.map((x) => x[0]).join(','));
+      if (VF_LIVREE_VORGABE.capri_gr5 !== 'mampe') f.push('VF_LIVREE_VORGABE.capri_gr5 != mampe');
+      const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+      for (const jf of ['auto.json', 'auto_perf.json']) {
+        const jm = await (await holOk('img/autos/capri_gr5/' + jf)).json();
+        const ids = ((jm.livree && jm.livree.list) || []).map((l) => l.id).join(',');
+        if (!jm.livree || jm.livree.paint !== 'paint.webp' || ids !== 'mampe,dw') f.push('capri_gr5 ' + jf + ' livree falsch');
+      }
+      for (const imgF of ['capri_livree_mampe.webp', 'capri_livree_dw.webp', 'vorschau.webp', 'vorschau_dw.webp', 'vorschau_original.webp']) {
+        await holOk('img/autos/capri_gr5/' + imgF);
+      }
+
+      // (e) Automatikgetriebe-Schutz gegen Haengen am Drehzahlbegrenzer + Output-Synchronisation
+      {
+        const zA = rStart(0, 0);
+        let limRun = 0, maxLimRun = 0;
+        for (let i = 0; i < 500; i++) {
+          vfRallyePhysikSchritt(zA, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[0]);
+          if (zA.gear < 5 && zA.onLimiter) { limRun += 0.02; if (limRun > maxLimRun) maxLimRun = limRun; }
+          else limRun = 0;
+        }
+        if (zA.gear < 4 || maxLimRun >= 0.35) {
+          f.push('Rallye WOT Schaltung fehlerhaft: gear=' + zA.gear + ' maxLimRun=' + maxLimRun.toFixed(2));
+        }
+
+        const zEis = rStart(0, 0);
+        for (let i = 0; i < 300; i++) vfRallyePhysikSchritt(zEis, { gas: 1, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[4]);
+        if (zEis.gear < 1) f.push('Rallye Eis-Schlupf haengt im 1. Gang');
+
+        const zLow = rStart(20, 0);
+        for (let i = 0; i < 20; i++) vfRallyePhysikSchritt(zLow, { gas: 0.10, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[0]);
+        if (zLow.gear < 1) f.push('Rallye Ueberdrehschutz Teillast schaltet nicht hoch');
+
+        const zSl = { vx: 22, vy: 6, r: 0, wV: 22, wH: 22, gear: 1, shift: 0, ax: 0, rev: false };
+        for (let i = 0; i < 20; i++) vfRallyePhysikSchritt(zSl, { gas: 0.90, bremse: 0, lenk: -0.35, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, VF_RALLYE_SURFACES[1]);
+        if (zSl.gear < 2) f.push('Rallye Ueberdrehschutz im Drift schaltet nicht hoch: gear=' + zSl.gear);
+
+        const zHbG = rStart(22, 2);
+        for (let i = 0; i < 30; i++) vfRallyePhysikSchritt(zHbG, { gas: 0.25, bremse: 0, lenk: 0.65, hand: 1, regen: 0, kompG: 1 }, 0.02, spStratos, VF_RALLYE_SURFACES[1]);
+        vfRallyePhysikSchritt(zHbG, { gas: 0.60, bremse: 0, lenk: -0.4, hand: 0, regen: 0, kompG: 1 }, 0.02, spStratos, VF_RALLYE_SURFACES[1]);
+        const rpmRel = vfRallyeRpm(vfRallyeDrivenSpeed(zHbG, spStratos, false), zHbG.gear, spStratos);
+        if (zHbG.gear < 1 || rpmRel >= 7000) f.push('Rallye Handbrems-Runterschalten fehlerhaft: gear=' + zHbG.gear + ' rpm=' + Math.round(rpmRel));
+
+        const merkRp = VF.rp;
+        VF.rp = zA;
+        const testPs = { currentGear: zA.gear, rpm: 5432, engineLoad: 0, virtualSpeed: 0 };
+        const outA = vfRallyePhysikAusgabe(testPs, 0.2, 0.7, 0, true);
+        VF.rp = merkRp;
+        if (testPs.currentGear !== zA.gear || testPs.rpm !== 5432 || !outA.lights.head) f.push('vfRallyePhysikAusgabe ueberschreibt Gang/RPM');
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      try { vfAutoPopupZu(); } catch (e) { /* egal */ }
+      if (merkStrecke === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkStrecke);
+      if (merkLack === null) localStorage.removeItem(VF_LACK_STORE); else localStorage.setItem(VF_LACK_STORE, merkLack);
+      if (merkRallyeAuto === null) localStorage.removeItem(VF_RALLYE_AUTO_STORE); else localStorage.setItem(VF_RALLYE_AUTO_STORE, merkRallyeAuto);
+      if (typeof fahrModusSetzen === 'function') {
+        if (merkFahr) fahrModusSetzen(merkFahr); else { localStorage.removeItem(FAHR_MODUS_STORE); fahrModusSetzen('echt'); }
+      }
+      if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+      if (merkTab && typeof showTab === 'function') showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Infinite Rallye Garage ohne Farbwahl, NPCs, Reifen, Tageszeit/Wetter & AR ok' };
+  });

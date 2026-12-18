@@ -4207,6 +4207,8 @@
     audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb'], ['gruen', 'Grün / Weiß']],
     // v1.8.277 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 4 markenfreien Lackierungen (tools/mc12_livree.py).
     mc12gt1: [['weissblau', 'Weiß / Blau'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
+    // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
+    capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4219,7 +4221,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', capri_gr5: 'mampe' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4236,9 +4238,14 @@
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
   const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
+  function vfOhneFarbe(auto) {
+    if (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_RALLYE_MODELL_PFADE, auto)) return true;
+    if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
+    return false;
+  }
   // Die Lackfarben (mit Farbe, ohne Original), die fuer dieses Auto waehlbar sind.
   function vfLackFarbenFuer(auto) {
-    if (vfNurLivrees(auto)) return [];   // v1.8.105
+    if (vfOhneFarbe(auto) || vfNurLivrees(auto)) return [];   // v1.8.105 / v1.9.77
     const weg = Object.values(VF_LIVREE_STATT_FARBE[auto] || {});
     return VF_LACK_FARBEN.filter((f) => f.v && weg.indexOf(f.id) < 0);
   }
@@ -4274,6 +4281,7 @@
   // (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich gegenseitig aus
   // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
   function vfLackOptionen(auto) {
+    if (vfOhneFarbe(auto)) return [{ v: '', livree: '', n: 'Original' }];
     const farbListe = vfLackFarbenFuer(auto);   // v1.8.95: ohne die durch Lackierungen ersetzten Farben
     const livreeListe = VF_LIVREES[auto] || [];
     if (vfNurLivrees(auto)) return livreeListe.map(([id, name]) => ({ v: '', livree: id, n: name }));   // v1.8.105: ohne Original
@@ -5348,6 +5356,7 @@
   }
   function vfReifenFaktor() {
     if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
+    if (VF.rallye) return 0;
     return vfReifenStufe().f * vfSpritStreckenFaktor();
   }
   const VF_NPC_BOX = { reifenMax: 0.7, reifenNaechste: 0.9, reserve: 0.35, ziel: 0.15, spiel: 0.85, rand: 0.6, langsam: 0.12 };
@@ -8140,15 +8149,30 @@
     const mEcht = (VF.frei && VF.frei.massstab > 0 && hand !== 'schnell') ? VF.frei.massstab : 0;
     const vSkala = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / (3.6 * mEcht)) : (REAL_SCALE / 3.6);
     const vVollL = Math.abs(kmh) * vSkala;
-    const vRefL = hand === 'schnell' ? 42 : 55;
-    // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
-    const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / vRefL) * (vVollL / vRefL)));   // v1.7.32: Totzone + Kurve
-    // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
-    const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
-    if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * vSkala));
-    else {
-      const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.045 : 0.09);
-      VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
+    if (hand === 'rallye') {
+      // Dedizierte Rallye-Lenkung: kein Drift-Gyro und keine vRefL=55-Daempfung;
+      // tempoabhaengige Lenkgeschwindigkeit (schnelles Gegenlenken/Oeffnen im Rutsch, ruhiges Einlenken bei Tempo).
+      // Die belags- und geschwindigkeitsabhaengige Radeinschlag-Autoritaet mit Gegenlenk-Freigabe liegt in vfRallyePhysikSchritt.
+      const roh = vfLenkEingang(steerX);
+      const rp = VF.rp;
+      const vR = rp ? Math.hypot(rp.vx || 0, rp.vy || 0) : Math.abs(kmh) * TACHO_SCALE / 3.6;
+      const betaR = (rp && (rp.vx || 0) > 1.8) ? Math.atan2(rp.vy || 0, rp.vx) : 0;
+      const lenkAlt = VF.lenkIst || 0;
+      const gegenR = (roh * betaR > 0.015) || Math.abs(roh) < Math.abs(lenkAlt) || (roh * lenkAlt < 0);
+      const tauL = gegenR ? 0.052 : (0.072 + 0.058 * Math.min(1, vR / 42));
+      const schritt = sdt / tauL;
+      VF.lenkIst = lenkAlt + Math.max(-schritt, Math.min(schritt, roh - lenkAlt));
+    } else {
+      const vRefL = hand === 'schnell' ? 42 : 55;
+      // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
+      const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / vRefL) * (vVollL / vRefL)));   // v1.7.32: Totzone + Kurve
+      // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
+      const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
+      if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * vSkala));
+      else {
+        const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.045 : 0.09);
+        VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
+      }
     }
     const lenk = VF.lenkIst;
     const driftPhysik = (hand === 'drift' || hand === 'rcdrift') && kmh >= 0 && st.driveMode !== 'reverse';
@@ -9930,7 +9954,7 @@
   // freien Strecken (ohne Carrera-Teile) bleiben die eigene virtuelle Fahrt.
   function vfLosfahrenWahl() {
     const rennen = typeof raceMode !== 'undefined' && raceMode !== 'practice';
-    const gebaut = !vfFreiWahl() && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 4;
+    const gebaut = !vfFreiWahl() && !(typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) && typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 4;
     if (rennen && gebaut && !vfHubschrauber() && typeof konsoleLosfahren === 'function' && typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
       konsoleLosfahren();
       return true;
@@ -11646,6 +11670,7 @@
   }
   function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim) {
     if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
+    if (lackHex && (VF.rallye || (M && M.meta && vfOhneFarbe(M.meta.kennung)))) lackHex = '';   // v1.9.77: Rallye ohne Farbwahl
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
@@ -12864,7 +12889,7 @@
     VF.grafik = vfGrafikQual();   // v1.3.113: einmal je Fahrt, damit kein localStorage je Bild
     VF.ultra = vfGrafikUltra(); VF.spuren = null; VF.spurLetzt = null; VF.ultraRauch = undefined;   // v1.7.17 (neuer Grafikkontext je Fahrt)
     VF.wache = null; VF.letztRoh = 0;   // v1.5: Bildraten-Wache je Fahrt neu
-    VF.tz = vfTzMitHimmel(vfTageszeit(), vfHimmelArt());   // v1.5: Tageszeit je Fahrt einmal; v1.7.70 mit Bewoelkung
+    VF.tz = istRallye ? VF_TAGESZEITEN[0] : vfTzMitHimmel(vfTageszeit(), vfHimmelArt());   // v1.5: Tageszeit je Fahrt einmal; v1.7.70 mit Bewoelkung; v1.9.77 Rallye fest Mittag/Klar
     VF.dunstF = vfDunstFarbe(vfTz());   // v1.5.94 (G3)
     VF.sichtAn = vfSichtTempoAn();      // v1.5.94 (G7)
     VF.fovPlus = 0; VF.kerbJetzt = false; VF.umw = null; VF.umwKaputt = false;
@@ -13374,7 +13399,7 @@
     const host = $(key + '-inhalt');
     if (!host) return;
     const tmp = document.createElement('div');
-    vfGarageOptionen(tmp, { heliImmer: true });
+    vfGarageOptionen(tmp, { heliImmer: true, alleOptionen: true });
     host.innerHTML = '';
     // v1.7.38: Optionen > Virtuell fuehrt oben zur Darstellung. v1.7.93: zu Strecke und Umgebung und zu Grafik.
     if (key === 'opt-virtuell') {
@@ -13495,7 +13520,8 @@
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
     // v1.7.115: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
     // darunter ein Knopf zur NPC-Seite.
-    const auchGarage = ['Tageszeit', 'Himmel', 'NPCs'];
+    const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
+    const auchGarage = rallyeAn ? [] : ['Tageszeit', 'Himmel', 'NPCs'];
     vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     {
       const npcZ = vfZeilenWahl(host, ['NPCs'])[0];
@@ -13584,6 +13610,7 @@
   function vfGarageOptionen(rechts, opts) {
     vfTonVorbereiten();
     vfTexturenVorbereiten();   // v1.3.39: Bahn- und Bodentexturen im Leerlauf rechnen
+    const rallyeAus = !(opts && opts.alleOptionen) && typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const kopf = document.createElement('h3');
     kopf.className = 'gar-a-titel';
     kopf.textContent = t('Virtuelles Auto');
@@ -13673,7 +13700,7 @@
       vor.onclick = () => vfAutoPopupOeffnen();
       vor.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vfAutoPopupOeffnen(); } };
       rechts.appendChild(vor);
-      rechts.appendChild(zeile);
+      if (!vfOhneFarbe(autos[ja].v)) rechts.appendChild(zeile);
     }
     // v1.3.39 (WIP): der Fussboden unter der Bahn, Dielen in echten Massen (siehe VF_BOEDEN).
     const jb = Math.max(0, VF_BOEDEN.findIndex((b) => b.id === vfBodenWahl()));
@@ -13806,7 +13833,7 @@
     // v1.6.52 BESTELLT: "Reifenwahl einbauen, damit ich bei Regen fahren kann". Dieselbe Mischung wie beim echten Fahren (tyres,
     // TYRE_MIX in 70-race.js): applySurface() rechnet daraus mit dem Wetter den Griff (gripScale), den die virtuelle Fahrt nutzt -
     // Slicks im Nassen langsam und rutschig, Regenreifen im Trockenen etwas langsamer.
-    if (typeof tyres !== 'undefined' && typeof TYRE_MIX !== 'undefined') {
+    if (!rallyeAus && typeof tyres !== 'undefined' && typeof TYRE_MIX !== 'undefined') {
       const mixe = Object.keys(TYRE_MIX), jm = Math.max(0, mixe.indexOf(tyres));
       const mw = (dd) => { tyres = mixe[(jm + dd + mixe.length) % mixe.length]; try { applySurface(); } catch (e) { /* egal */ } vfGarageNeu(); };
       const z = garWertZeile(t('Reifen'), mischungName(mixe[jm]), () => mw(-1), () => mw(1));
@@ -13855,19 +13882,21 @@
       rechts.appendChild(za);
     }
     // v1.5 (WIP): Tageszeit (Farbstimmung), in Performance und Quality.
-    const tzA = VF_TAGESZEITEN.indexOf(vfTageszeit());
-    const tzWahl = (d) => { vfTageszeitSetzen(VF_TAGESZEITEN[(tzA + d + VF_TAGESZEITEN.length) % VF_TAGESZEITEN.length].id); vfGarageNeu(); };
-    const tzZeile = garWertZeile(t('Tageszeit'), t(VF_TAGESZEITEN[tzA].name), () => tzWahl(-1), () => tzWahl(1));
-    tzZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
-    tzZeile.dataset.feld = 'tageszeit';
-    rechts.appendChild(tzZeile);
-    {
-      const hA = VF_HIMMEL.findIndex((x) => x.id === vfHimmelArt());
-      const hWahl = () => { vfHimmelSetzen(VF_HIMMEL[(hA + 1) % VF_HIMMEL.length].id); vfGarageNeu(); };
-      const hz = garWertZeile(t('Himmel'), t(VF_HIMMEL[hA].name), hWahl, hWahl);
-      hz.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
-      hz.dataset.feld = 'himmel';
-      rechts.appendChild(hz);
+    if (!rallyeAus) {
+      const tzA = VF_TAGESZEITEN.indexOf(vfTageszeit());
+      const tzWahl = (d) => { vfTageszeitSetzen(VF_TAGESZEITEN[(tzA + d + VF_TAGESZEITEN.length) % VF_TAGESZEITEN.length].id); vfGarageNeu(); };
+      const tzZeile = garWertZeile(t('Tageszeit'), t(VF_TAGESZEITEN[tzA].name), () => tzWahl(-1), () => tzWahl(1));
+      tzZeile.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+      tzZeile.dataset.feld = 'tageszeit';
+      rechts.appendChild(tzZeile);
+      {
+        const hA = VF_HIMMEL.findIndex((x) => x.id === vfHimmelArt());
+        const hWahl = () => { vfHimmelSetzen(VF_HIMMEL[(hA + 1) % VF_HIMMEL.length].id); vfGarageNeu(); };
+        const hz = garWertZeile(t('Himmel'), t(VF_HIMMEL[hA].name), hWahl, hWahl);
+        hz.querySelector('.gk-l').insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span>');
+        hz.dataset.feld = 'himmel';
+        rechts.appendChild(hz);
+      }
     }
     // v1.5.94 (G7) BESTELLT: abschaltbar. Erklaerung im (i).
     const sichtAn = vfSichtTempoAn();
@@ -13964,41 +13993,43 @@
     }
     // NPCs: wie viele andere Autos mitfahren (0-10), zufaellige Skins aus den echten Modellen.
     const nNpc = vfNpcAnzahl();
-    const npcWahl = (dd) => {
-      try { localStorage.setItem(VF_NPC_STORE, String(Math.max(0, Math.min(VF_NPC_MAX, nNpc + dd)))); } catch (e) { /* egal */ }
-      vfGarageNeu();
-    };
-    rechts.appendChild(garWertZeile(t('NPCs'), nNpc === 0 ? t('Aus') : String(nNpc), () => npcWahl(-1), () => npcWahl(1)));
-    {
-      const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));
-      const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const z = garWertZeile(t('NPC-Stärke'), (lang !== 'de' && VF_NPC_STUFEN[sI][lang]) || VF_NPC_STUFEN[sI].name, () => w(-1), () => w(1));
-      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
-      z.dataset.feld = 'npc-stufe';
-      rechts.appendChild(z);
-    }
-    // v1.7.86: Drivatare fuer die virtuellen NPCs (Namen der Personen, die mitfahren).
-    {
-      const an = vfDvAn();
-      const L = an ? vfDvListe(currentTrackTiles, vfGegenAn(), vfFreiWahl() !== '').slice(0, nNpc) : [];
-      const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map((x) => x.fahrer).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
-      const w = () => { try { localStorage.setItem(VF_DV_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const z = garWertZeile(t('Drivatare'), wert, w, w);
-      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
-      z.dataset.feld = 'npc-drivatar';
-      rechts.appendChild(z);
-    }
-    // v1.7.115: Boxenstopps der virtuellen NPCs (ab Werk an).
-    {
-      const an = vfNpcBoxAn();
-      const w = () => { try { localStorage.setItem(VF_NPC_BOX_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
-      const z = garWertZeile(t('NPC-Boxenstopps'), an ? t('An') : t('Aus'), w, w);
-      const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-      l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs verbrauchen Sprit und Reifen wie dein Auto und fahren an die Box, wenn der Tank nicht bis ins Ziel reicht oder die Reifen abgefahren sind (in der letzten Runde nicht mehr). Sie halten in der Boxenbucht, tanken und wechseln die Reifen etwa so schnell wie du und erfüllen auch die Pflicht-Boxendurchfahrt. Ist Spritverbrauch oder Reifenverschleiß aus, zählt das auch für sie.') + '</small>');
-      z.dataset.feld = 'npc-box';
-      rechts.appendChild(z);
+    if (!rallyeAus) {
+      const npcWahl = (dd) => {
+        try { localStorage.setItem(VF_NPC_STORE, String(Math.max(0, Math.min(VF_NPC_MAX, nNpc + dd)))); } catch (e) { /* egal */ }
+        vfGarageNeu();
+      };
+      rechts.appendChild(garWertZeile(t('NPCs'), nNpc === 0 ? t('Aus') : String(nNpc), () => npcWahl(-1), () => npcWahl(1)));
+      {
+        const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));
+        const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
+        const z = garWertZeile(t('NPC-Stärke'), (lang !== 'de' && VF_NPC_STUFEN[sI][lang]) || VF_NPC_STUFEN[sI].name, () => w(-1), () => w(1));
+        const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
+        z.dataset.feld = 'npc-stufe';
+        rechts.appendChild(z);
+      }
+      // v1.7.86: Drivatare fuer die virtuellen NPCs (Namen der Personen, die mitfahren).
+      {
+        const an = vfDvAn();
+        const L = an ? vfDvListe(currentTrackTiles, vfGegenAn(), vfFreiWahl() !== '').slice(0, nNpc) : [];
+        const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map((x) => x.fahrer).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
+        const w = () => { try { localStorage.setItem(VF_DV_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+        const z = garWertZeile(t('Drivatare'), wert, w, w);
+        const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
+        z.dataset.feld = 'npc-drivatar';
+        rechts.appendChild(z);
+      }
+      // v1.7.115: Boxenstopps der virtuellen NPCs (ab Werk an).
+      {
+        const an = vfNpcBoxAn();
+        const w = () => { try { localStorage.setItem(VF_NPC_BOX_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
+        const z = garWertZeile(t('NPC-Boxenstopps'), an ? t('An') : t('Aus'), w, w);
+        const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs verbrauchen Sprit und Reifen wie dein Auto und fahren an die Box, wenn der Tank nicht bis ins Ziel reicht oder die Reifen abgefahren sind (in der letzten Runde nicht mehr). Sie halten in der Boxenbucht, tanken und wechseln die Reifen etwa so schnell wie du und erfüllen auch die Pflicht-Boxendurchfahrt. Ist Spritverbrauch oder Reifenverschleiß aus, zählt das auch für sie.') + '</small>');
+        z.dataset.feld = 'npc-box';
+        rechts.appendChild(z);
+      }
     }
     // v1.8.78 BESTELLT: "in der virtuellen garage bitte tankverbrauch einstellen lassen, sonst hält er in zolder nichtmal eine runde".
     {
@@ -14011,7 +14042,7 @@
       rechts.appendChild(z);
     }
     // v1.8.214 BESTELLT: "In der virtuellen Garage neben Fuel Consumption auch Tyre wear einstellen lassen - die sind sonst nach einer Runde schon runter."
-    {
+    if (!rallyeAus) {
       const w = (d) => { const sI = Math.max(0, VF_REIFEN_STUFEN.findIndex((x) => x.id === vfReifenStufe().id)); try { localStorage.setItem(VF_REIFEN_STORE, VF_REIFEN_STUFEN[(sI + d + VF_REIFEN_STUFEN.length) % VF_REIFEN_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
       const z = garWertZeile(t('Reifenverschleiß'), vfReifenStufe().f === 0 ? t('Aus') : vfReifenStufe().name, () => w(-1), () => w(1));
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
@@ -14020,7 +14051,7 @@
       rechts.appendChild(z);
     }
     // v1.7.78: Wetter zum Start, dieselbe Auswahl wie in den Renneinstellungen (race-wx-start, gilt auch virtuell).
-    {
+    if (!rallyeAus) {
       const sel = $('race-wx-start');
       if (sel && sel.options.length) {
         // v1.8.45 BESTELLT: "In the garage, why is there no snow under weather?" Schnee steht in der Wetter-Reihe hinter
@@ -14080,7 +14111,7 @@
     // WebXR-AR mit ARCore (60e-ar.js) bleibt als dritter Knopf, nur wo Chrome sie anbietet (nicht in der App).
     // v1.7.115 BESTELLT (04.12.2026): "Improve the AR-gyro mode and call the other one "AR-printout"." Die Knoepfe heissen
     // jetzt AR-Ausdruck (Marker zum Ausdrucken) und AR-Gyro.
-    {
+    if (!rallyeAus) {
       const kamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
       const knopf = (vf, text, titel, los, sichtbar) => {
         const b = document.createElement('button');

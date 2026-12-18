@@ -54,16 +54,16 @@
   const VF_RALLYE_SURFACES = [
     {
       id: 'asphalt', name: 'Asphalt',
-      mu: 1.08, wetMu: 0.78, drag: 0.015, B: 8.4, C: 1.42, selfAlign: 1.15, bumpAmp: 0.35,
+      mu: 1.12, wetMu: 0.80, drag: 0.015, B: 11.6, C: 1.62, E: -0.35, relax: 0.28, plough: 0.00, muLong: 1.04, selfAlign: 1.15, bumpAmp: 0.35,
       roadCol: [0.17, 0.18, 0.20], rutCol: [0.12, 0.13, 0.15], edgeCol: [0.85, 0.85, 0.82],
       vergeCol: [0.22, 0.33, 0.16], hillCol: [0.20, 0.30, 0.16], fogCol: [0.66, 0.78, 0.90],
       treeTint: [0.76, 0.90, 0.68], glanz: 0.24, wetGlanz: 0.70, grain: 0.18,
-      dustCol: [0.58, 0.58, 0.60], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0.25,
+      dustCol: [0.74, 0.75, 0.78], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0.22,
       snowBank: 0, hasGuardrail: 1, hasSnowPoles: 0, treeDens: 0.70, rockDens: 0.45, hillScale: 1.0,
     },
     {
       id: 'schotter', name: 'Schotter',
-      mu: 0.73, wetMu: 0.63, drag: 0.032, B: 4.5, C: 1.28, selfAlign: 0.92, bumpAmp: 1.15,
+      mu: 0.76, wetMu: 0.65, drag: 0.032, B: 8.8, C: 1.56, E: -0.22, relax: 0.40, plough: 0.36, muLong: 1.06, selfAlign: 0.90, bumpAmp: 1.15,
       roadCol: [0.56, 0.49, 0.38], rutCol: [0.43, 0.37, 0.28], edgeCol: [0.49, 0.43, 0.33],
       vergeCol: [0.32, 0.37, 0.20], hillCol: [0.26, 0.34, 0.18], fogCol: [0.74, 0.78, 0.81],
       treeTint: [0.80, 0.90, 0.66], glanz: 0.06, wetGlanz: 0.26, grain: 0.46,
@@ -72,7 +72,7 @@
     },
     {
       id: 'erde', name: 'Erde',
-      mu: 0.67, wetMu: 0.50, drag: 0.038, B: 4.2, C: 1.26, selfAlign: 0.88, bumpAmp: 1.30,
+      mu: 0.69, wetMu: 0.52, drag: 0.038, B: 8.2, C: 1.54, E: -0.18, relax: 0.44, plough: 0.44, muLong: 1.05, selfAlign: 0.85, bumpAmp: 1.30,
       roadCol: [0.44, 0.30, 0.19], rutCol: [0.34, 0.22, 0.13], edgeCol: [0.39, 0.27, 0.17],
       vergeCol: [0.26, 0.34, 0.15], hillCol: [0.22, 0.29, 0.14], fogCol: [0.73, 0.74, 0.74],
       treeTint: [0.72, 0.84, 0.58], glanz: 0.05, wetGlanz: 0.34, grain: 0.42,
@@ -81,7 +81,7 @@
     },
     {
       id: 'schnee', name: 'Schnee',
-      mu: 0.47, wetMu: 0.42, drag: 0.048, B: 3.6, C: 1.22, selfAlign: 0.72, bumpAmp: 0.80,
+      mu: 0.49, wetMu: 0.43, drag: 0.048, B: 7.4, C: 1.52, E: -0.15, relax: 0.48, plough: 0.56, muLong: 1.04, selfAlign: 0.70, bumpAmp: 0.80,
       roadCol: [0.85, 0.89, 0.94], rutCol: [0.68, 0.74, 0.82], edgeCol: [0.92, 0.95, 0.99],
       vergeCol: [0.88, 0.92, 0.97], hillCol: [0.80, 0.86, 0.93], fogCol: [0.80, 0.85, 0.92],
       treeTint: [0.68, 0.78, 0.88], glanz: 0.18, wetGlanz: 0.30, grain: 0.26,
@@ -90,7 +90,7 @@
     },
     {
       id: 'eis', name: 'Eis',
-      mu: 0.29, wetMu: 0.24, drag: 0.016, B: 3.8, C: 1.18, selfAlign: 0.45, bumpAmp: 0.45,
+      mu: 0.30, wetMu: 0.24, drag: 0.016, B: 10.4, C: 1.66, E: -0.45, relax: 0.34, plough: 0.03, muLong: 1.02, selfAlign: 0.42, bumpAmp: 0.45,
       roadCol: [0.68, 0.79, 0.88], rutCol: [0.56, 0.69, 0.80], edgeCol: [0.84, 0.91, 0.97],
       vergeCol: [0.85, 0.90, 0.96], hillCol: [0.74, 0.82, 0.90], fogCol: [0.78, 0.84, 0.92],
       treeTint: [0.66, 0.76, 0.88], glanz: 0.58, wetGlanz: 0.82, grain: 0.14,
@@ -99,7 +99,7 @@
     },
     {
       id: 'matsch', name: 'Matsch',
-      mu: 0.49, wetMu: 0.39, drag: 0.072, B: 3.4, C: 1.20, selfAlign: 0.64, bumpAmp: 1.55,
+      mu: 0.51, wetMu: 0.40, drag: 0.074, B: 7.2, C: 1.54, E: -0.18, relax: 0.50, plough: 0.78, muLong: 1.02, selfAlign: 0.62, bumpAmp: 1.55,
       roadCol: [0.24, 0.18, 0.12], rutCol: [0.16, 0.11, 0.07], edgeCol: [0.27, 0.22, 0.14],
       vergeCol: [0.20, 0.25, 0.12], hillCol: [0.18, 0.23, 0.12], fogCol: [0.62, 0.66, 0.68],
       treeTint: [0.58, 0.70, 0.46], glanz: 0.42, wetGlanz: 0.72, grain: 0.36,
@@ -108,34 +108,35 @@
     },
   ];
 
-  // Spezifische Rallye-Abstimmungen fuer alle 21 Rallye-Fahrzeuge (AWD / RWD / FWD).
+  // Spezifische 4-Rad-Rallye-Abstimmungen fuer alle 21 Rallye-Fahrzeuge (AWD / RWD / FWD, Sperrdiffs, Wankverteilung).
   const VF_RALLYE_CAR_SPECS = {
-    rally_yaris:      { m: 1260, Iz: 2040, a: 1.24, b: 1.36, h: 0.49, tw: 1.72, power: 280000, fMax: 12400, splitV: 0.43, lenkGrad: 31, topSpeedMs: 58, bremsG: 1.28, bremsVorn: 0.62 },
-    rally_quattro:    { m: 1090, Iz: 1790, a: 1.12, b: 1.18, h: 0.49, tw: 1.66, power: 345000, fMax: 13200, splitV: 0.40, lenkGrad: 31, topSpeedMs: 57, bremsG: 1.18, bremsVorn: 0.62 },
-    rally_s4:         { m: 960,  Iz: 1620, a: 1.26, b: 1.18, h: 0.47, tw: 1.74, power: 355000, fMax: 13000, splitV: 0.36, lenkGrad: 32, topSpeedMs: 58, bremsG: 1.20, bremsVorn: 0.60 },
-    rally_rs200:      { m: 1050, Iz: 1720, a: 1.32, b: 1.21, h: 0.46, tw: 1.68, power: 330000, fMax: 12600, splitV: 0.37, lenkGrad: 32, topSpeedMs: 56, bremsG: 1.20, bremsVorn: 0.60 },
-    rally_205t16:     { m: 940,  Iz: 1580, a: 1.30, b: 1.24, h: 0.46, tw: 1.68, power: 335000, fMax: 12600, splitV: 0.36, lenkGrad: 33, topSpeedMs: 56, bremsG: 1.20, bremsVorn: 0.60 },
-    rally_delta:      { m: 1120, Iz: 1860, a: 1.20, b: 1.28, h: 0.48, tw: 1.64, power: 250000, fMax: 11400, splitV: 0.42, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.22, bremsVorn: 0.62 },
-    rally_impreza:    { m: 1230, Iz: 2040, a: 1.22, b: 1.30, h: 0.48, tw: 1.66, power: 240000, fMax: 11400, splitV: 0.42, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.24, bremsVorn: 0.62 },
-    rally_evo6:       { m: 1230, Iz: 2040, a: 1.21, b: 1.30, h: 0.49, tw: 1.66, power: 245000, fMax: 11500, splitV: 0.43, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.24, bremsVorn: 0.62 },
-    rally_celica:     { m: 1200, Iz: 2010, a: 1.22, b: 1.31, h: 0.49, tw: 1.66, power: 245000, fMax: 11400, splitV: 0.42, lenkGrad: 30, topSpeedMs: 55, bremsG: 1.22, bremsVorn: 0.62 },
-    rally_cosworth:   { m: 1230, Iz: 2030, a: 1.22, b: 1.33, h: 0.50, tw: 1.66, power: 245000, fMax: 11400, splitV: 0.39, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.22, bremsVorn: 0.62 },
-    rally_stratos:    { m: 980,  Iz: 1520, a: 1.22, b: 0.96, h: 0.44, tw: 1.62, power: 210000, fMax: 9800,  splitV: 0.10, lenkGrad: 33, topSpeedMs: 53, bremsG: 1.15, bremsVorn: 0.58 },
-    rally_escort1800: { m: 940,  Iz: 1640, a: 1.16, b: 1.24, h: 0.47, tw: 1.58, power: 195000, fMax: 9400,  splitV: 0.10, lenkGrad: 34, topSpeedMs: 51, bremsG: 1.14, bremsVorn: 0.62 },
-    rally_fiat131:    { m: 980,  Iz: 1680, a: 1.18, b: 1.31, h: 0.47, tw: 1.60, power: 175000, fMax: 9000,  splitV: 0.10, lenkGrad: 33, topSpeedMs: 50, bremsG: 1.14, bremsVorn: 0.62 },
-    rally_e30:        { m: 1060, Iz: 1840, a: 1.24, b: 1.32, h: 0.46, tw: 1.60, power: 220000, fMax: 9800,  splitV: 0.10, lenkGrad: 33, topSpeedMs: 53, bremsG: 1.20, bremsVorn: 0.62 },
-    rally_porsche911: { m: 980,  Iz: 1660, a: 1.34, b: 0.93, h: 0.44, tw: 1.62, power: 215000, fMax: 9900,  splitV: 0.09, lenkGrad: 33, topSpeedMs: 53, bremsG: 1.20, bremsVorn: 0.58 },
-    rally_r5turbo:    { m: 970,  Iz: 1580, a: 1.30, b: 1.13, h: 0.48, tw: 1.66, power: 210000, fMax: 9700,  splitV: 0.10, lenkGrad: 34, topSpeedMs: 52, bremsG: 1.16, bremsVorn: 0.60 },
-    rally_alpine:     { m: 710,  Iz: 1220, a: 1.24, b: 0.94, h: 0.42, tw: 1.48, power: 130000, fMax: 7400,  splitV: 0.10, lenkGrad: 34, topSpeedMs: 47, bremsG: 1.12, bremsVorn: 0.58 },
-    rally_fulvia:     { m: 825,  Iz: 1420, a: 1.04, b: 1.29, h: 0.45, tw: 1.46, power: 115000, fMax: 6800,  splitV: 0.86, lenkGrad: 32, topSpeedMs: 45, bremsG: 1.10, bremsVorn: 0.65 },
-    rally_mini:       { m: 680,  Iz: 1120, a: 0.92, b: 1.12, h: 0.42, tw: 1.38, power: 95000,  fMax: 6200,  splitV: 0.86, lenkGrad: 34, topSpeedMs: 43, bremsG: 1.10, bremsVorn: 0.66 },
-    fmccentre04:      { m: 1230, Iz: 2050, a: 1.24, b: 1.38, h: 0.52, tw: 1.66, power: 235000, fMax: 11200, splitV: 0.42, lenkGrad: 30, topSpeedMs: 55, bremsG: 1.22, bremsVorn: 0.62 },
-    saxxon:           { m: 1080, Iz: 1750, a: 1.15, b: 1.32, h: 0.50, tw: 1.60, power: 205000, fMax: 10000, splitV: 0.44, lenkGrad: 32, topSpeedMs: 52, bremsG: 1.18, bremsVorn: 0.63 },
-    default:          { m: 1200, Iz: 1960, a: 1.20, b: 1.36, h: 0.51, tw: 1.64, power: 225000, fMax: 10800, splitV: 0.42, lenkGrad: 31, topSpeedMs: 54, bremsG: 1.20, bremsVorn: 0.62 },
+    rally_yaris:      { drive: 'awd', m: 1260, Iz: 2040, a: 1.24, b: 1.36, h: 0.49, tw: 1.72, power: 280000, fMax: 12800, splitV: 0.44, rollV: 0.55, rearGrip: 1.02, lsdC: 0.58, lsdV: 0.34, lsdH: 0.48, turbo: 0.18, aero: 0.36, lenkGrad: 31, topSpeedMs: 58, bremsG: 1.30, bremsVorn: 0.64 },
+    rally_quattro:    { drive: 'awd', m: 1090, Iz: 1840, a: 1.04, b: 1.26, h: 0.49, tw: 1.66, power: 350000, fMax: 13500, splitV: 0.42, rollV: 0.58, rearGrip: 1.01, lsdC: 0.62, lsdV: 0.32, lsdH: 0.46, turbo: 0.36, aero: 0.28, lenkGrad: 31, topSpeedMs: 57, bremsG: 1.20, bremsVorn: 0.65 },
+    rally_s4:         { drive: 'awd', m: 960,  Iz: 1620, a: 1.26, b: 1.18, h: 0.47, tw: 1.74, power: 355000, fMax: 13200, splitV: 0.36, rollV: 0.54, rearGrip: 1.04, lsdC: 0.50, lsdV: 0.28, lsdH: 0.50, turbo: 0.32, aero: 0.28, lenkGrad: 32, topSpeedMs: 58, bremsG: 1.22, bremsVorn: 0.61 },
+    rally_rs200:      { drive: 'awd', m: 1050, Iz: 1720, a: 1.32, b: 1.21, h: 0.46, tw: 1.68, power: 330000, fMax: 12800, splitV: 0.37, rollV: 0.54, rearGrip: 1.04, lsdC: 0.52, lsdV: 0.28, lsdH: 0.48, turbo: 0.34, aero: 0.24, lenkGrad: 32, topSpeedMs: 56, bremsG: 1.22, bremsVorn: 0.61 },
+    rally_205t16:     { drive: 'awd', m: 940,  Iz: 1580, a: 1.30, b: 1.24, h: 0.46, tw: 1.68, power: 335000, fMax: 12800, splitV: 0.36, rollV: 0.54, rearGrip: 1.04, lsdC: 0.50, lsdV: 0.28, lsdH: 0.50, turbo: 0.34, aero: 0.26, lenkGrad: 33, topSpeedMs: 56, bremsG: 1.22, bremsVorn: 0.61 },
+    rally_delta:      { drive: 'awd', m: 1120, Iz: 1860, a: 1.18, b: 1.30, h: 0.48, tw: 1.64, power: 250000, fMax: 11600, splitV: 0.43, rollV: 0.56, rearGrip: 1.02, lsdC: 0.55, lsdV: 0.32, lsdH: 0.45, turbo: 0.22, aero: 0.16, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.24, bremsVorn: 0.64 },
+    rally_impreza:    { drive: 'awd', m: 1230, Iz: 2040, a: 1.20, b: 1.32, h: 0.48, tw: 1.66, power: 245000, fMax: 11600, splitV: 0.42, rollV: 0.55, rearGrip: 1.02, lsdC: 0.56, lsdV: 0.32, lsdH: 0.46, turbo: 0.20, aero: 0.22, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.25, bremsVorn: 0.64 },
+    rally_evo6:       { drive: 'awd', m: 1230, Iz: 2040, a: 1.19, b: 1.32, h: 0.49, tw: 1.66, power: 250000, fMax: 11700, splitV: 0.44, rollV: 0.55, rearGrip: 1.02, lsdC: 0.58, lsdV: 0.34, lsdH: 0.48, turbo: 0.20, aero: 0.22, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.25, bremsVorn: 0.64 },
+    rally_celica:     { drive: 'awd', m: 1200, Iz: 2010, a: 1.20, b: 1.33, h: 0.49, tw: 1.66, power: 245000, fMax: 11500, splitV: 0.42, rollV: 0.56, rearGrip: 1.02, lsdC: 0.55, lsdV: 0.30, lsdH: 0.44, turbo: 0.20, aero: 0.18, lenkGrad: 30, topSpeedMs: 55, bremsG: 1.24, bremsVorn: 0.64 },
+    rally_cosworth:   { drive: 'awd', m: 1230, Iz: 2030, a: 1.21, b: 1.34, h: 0.50, tw: 1.66, power: 245000, fMax: 11600, splitV: 0.38, rollV: 0.55, rearGrip: 1.02, lsdC: 0.52, lsdV: 0.28, lsdH: 0.46, turbo: 0.22, aero: 0.24, lenkGrad: 31, topSpeedMs: 55, bremsG: 1.24, bremsVorn: 0.63 },
+    rally_stratos:    { drive: 'rwd', m: 980,  Iz: 1520, a: 1.22, b: 0.96, h: 0.44, tw: 1.62, power: 215000, fMax: 10200, splitV: 0.00, rollV: 0.54, rearGrip: 1.06, lsdC: 0.00, lsdV: 0.00, lsdH: 0.55, turbo: 0.00, aero: 0.10, lenkGrad: 33, topSpeedMs: 53, bremsG: 1.18, bremsVorn: 0.59 },
+    rally_escort1800: { drive: 'rwd', m: 940,  Iz: 1640, a: 1.16, b: 1.24, h: 0.47, tw: 1.58, power: 195000, fMax: 9600,  splitV: 0.00, rollV: 0.54, rearGrip: 1.02, lsdC: 0.00, lsdV: 0.00, lsdH: 0.55, turbo: 0.00, aero: 0.06, lenkGrad: 34, topSpeedMs: 51, bremsG: 1.16, bremsVorn: 0.63 },
+    rally_fiat131:    { drive: 'rwd', m: 980,  Iz: 1680, a: 1.18, b: 1.31, h: 0.47, tw: 1.60, power: 180000, fMax: 9200,  splitV: 0.00, rollV: 0.55, rearGrip: 1.02, lsdC: 0.00, lsdV: 0.00, lsdH: 0.52, turbo: 0.00, aero: 0.06, lenkGrad: 33, topSpeedMs: 50, bremsG: 1.16, bremsVorn: 0.63 },
+    rally_e30:        { drive: 'rwd', m: 1060, Iz: 1840, a: 1.24, b: 1.32, h: 0.46, tw: 1.60, power: 225000, fMax: 10200, splitV: 0.00, rollV: 0.54, rearGrip: 1.03, lsdC: 0.00, lsdV: 0.00, lsdH: 0.56, turbo: 0.00, aero: 0.12, lenkGrad: 33, topSpeedMs: 53, bremsG: 1.22, bremsVorn: 0.63 },
+    rally_porsche911: { drive: 'rwd', m: 980,  Iz: 1660, a: 1.34, b: 0.93, h: 0.44, tw: 1.62, power: 220000, fMax: 10400, splitV: 0.00, rollV: 0.54, rearGrip: 1.08, lsdC: 0.00, lsdV: 0.00, lsdH: 0.58, turbo: 0.00, aero: 0.14, lenkGrad: 33, topSpeedMs: 53, bremsG: 1.22, bremsVorn: 0.58 },
+    rally_r5turbo:    { drive: 'rwd', m: 970,  Iz: 1580, a: 1.30, b: 1.13, h: 0.48, tw: 1.66, power: 215000, fMax: 10000, splitV: 0.00, rollV: 0.54, rearGrip: 1.05, lsdC: 0.00, lsdV: 0.00, lsdH: 0.55, turbo: 0.26, aero: 0.10, lenkGrad: 34, topSpeedMs: 52, bremsG: 1.18, bremsVorn: 0.60 },
+    rally_alpine:     { drive: 'rwd', m: 710,  Iz: 980,  a: 1.24, b: 0.94, h: 0.42, tw: 1.48, power: 135000, fMax: 7800,  splitV: 0.00, rollV: 0.53, rearGrip: 1.07, lsdC: 0.00, lsdV: 0.00, lsdH: 0.50, turbo: 0.00, aero: 0.05, lenkGrad: 34, topSpeedMs: 47, bremsG: 1.14, bremsVorn: 0.59 },
+    rally_fulvia:     { drive: 'fwd', m: 825,  Iz: 1180, a: 1.02, b: 1.31, h: 0.45, tw: 1.46, power: 118000, fMax: 7200,  splitV: 1.00, rollV: 0.58, rearGrip: 0.98, lsdC: 0.00, lsdV: 0.45, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 32, topSpeedMs: 45, bremsG: 1.12, bremsVorn: 0.67 },
+    rally_mini:       { drive: 'fwd', m: 680,  Iz: 820,  a: 0.90, b: 1.14, h: 0.42, tw: 1.38, power: 98000,  fMax: 6400,  splitV: 1.00, rollV: 0.58, rearGrip: 0.98, lsdC: 0.00, lsdV: 0.48, lsdH: 0.00, turbo: 0.00, aero: 0.04, lenkGrad: 34, topSpeedMs: 43, bremsG: 1.12, bremsVorn: 0.68 },
+    fmccentre04:      { drive: 'awd', m: 1230, Iz: 2050, a: 1.24, b: 1.38, h: 0.52, tw: 1.66, power: 240000, fMax: 11500, splitV: 0.42, rollV: 0.55, rearGrip: 1.02, lsdC: 0.55, lsdV: 0.30, lsdH: 0.46, turbo: 0.18, aero: 0.20, lenkGrad: 30, topSpeedMs: 55, bremsG: 1.24, bremsVorn: 0.64 },
+    saxxon:           { drive: 'awd', m: 1080, Iz: 1750, a: 1.15, b: 1.32, h: 0.50, tw: 1.60, power: 210000, fMax: 10400, splitV: 0.44, rollV: 0.55, rearGrip: 1.02, lsdC: 0.54, lsdV: 0.30, lsdH: 0.44, turbo: 0.16, aero: 0.16, lenkGrad: 32, topSpeedMs: 52, bremsG: 1.20, bremsVorn: 0.65 },
+    default:          { drive: 'awd', m: 1200, Iz: 1960, a: 1.20, b: 1.36, h: 0.51, tw: 1.64, power: 230000, fMax: 11000, splitV: 0.42, rollV: 0.55, rearGrip: 1.02, lsdC: 0.55, lsdV: 0.30, lsdH: 0.45, turbo: 0.18, aero: 0.18, lenkGrad: 31, topSpeedMs: 54, bremsG: 1.22, bremsVorn: 0.64 },
   };
   const VF_RALLYE_GAENGE = [
-    { ratio: 3.15 }, { ratio: 2.28 }, { ratio: 1.72 }, { ratio: 1.34 }, { ratio: 1.08 }, { ratio: 0.88 },
+    { ratio: 3.10 }, { ratio: 2.24 }, { ratio: 1.68 }, { ratio: 1.30 }, { ratio: 1.04 }, { ratio: 0.84 },
   ];
+  const VF_RALLYE_REDLINE = 7600;
 
   const VF_RALLYE_STRECKE = 'rallye';
 
@@ -202,6 +203,10 @@
       id: t < 0.5 ? a.id : b.id, name: t < 0.5 ? a.name : b.name,
       mu: vfRallyeMixNum(a.mu, b.mu, t), wetMu: vfRallyeMixNum(a.wetMu, b.wetMu, t),
       drag: vfRallyeMixNum(a.drag, b.drag, t), B: vfRallyeMixNum(a.B, b.B, t), C: vfRallyeMixNum(a.C, b.C, t),
+      E: vfRallyeMixNum(a.E !== undefined ? a.E : -0.20, b.E !== undefined ? b.E : -0.20, t),
+      relax: vfRallyeMixNum(a.relax || 0.38, b.relax || 0.38, t),
+      plough: vfRallyeMixNum(a.plough || 0, b.plough || 0, t),
+      muLong: vfRallyeMixNum(a.muLong || 1.04, b.muLong || 1.04, t),
       selfAlign: vfRallyeMixNum(a.selfAlign, b.selfAlign, t), bumpAmp: vfRallyeMixNum(a.bumpAmp, b.bumpAmp, t),
       roadCol: vfRallyeMixCol(a.roadCol, b.roadCol, t), rutCol: vfRallyeMixCol(a.rutCol, b.rutCol, t),
       edgeCol: vfRallyeMixCol(a.edgeCol, b.edgeCol, t), vergeCol: vfRallyeMixCol(a.vergeCol, b.vergeCol, t),
@@ -1296,120 +1301,376 @@
   }
 
 
-  // ---- DiRT Rally 1 AWD-Fahrphysik (Allrad 42/58, Lastwechsel, Kuppen-Entlastung, Handbremse) ----
+  // ---- DiRT Rally 1 / RBR 4-Rad-Rallyephysik (Magic Formula Pacejka, 4-Rad-Last, Sperrdiffs, Griff->Rutsch-Schwelle) ----
   function vfRallyeCarSpec(id) {
     return VF_RALLYE_CAR_SPECS[id || ''] || VF_RALLYE_CAR_SPECS.default;
+  }
+
+  // Exakter Haftungsscheitel sPeak der vollen Pacejka-Kurve: B*s - E*(B*s - atan(B*s)) = tan(pi / (2*C)).
+  function vfRallyePeakSlip(B, C, E) {
+    const uT = Math.tan(Math.PI / (2 * Math.max(1.05, C)));
+    const eC = Math.max(-2.5, Math.min(0.95, E || 0));
+    let x = uT / (1 - eC);
+    for (let k = 0; k < 5; k++) {
+      const fx = x - eC * (x - Math.atan(x)) - uT;
+      const df = 1 - eC + eC / (1 + x * x);
+      x -= fx / Math.max(0.05, df);
+      if (x < 0.05) x = 0.05;
+    }
+    return x / Math.max(0.5, B);
+  }
+
+  function vfRallyePacejka(D, B, C, E, s) {
+    const bs = B * s;
+    const u = bs - E * (bs - Math.atan(bs));
+    return D * Math.sin(C * Math.atan(u));
+  }
+
+  function vfRallyeRpm(wDrv, gear, P) {
+    const gN = VF_RALLYE_GAENGE.length;
+    const idx = Math.max(0, Math.min(gN - 1, gear | 0));
+    const ratio = VF_RALLYE_GAENGE[idx].ratio;
+    const topRatio = VF_RALLYE_GAENGE[gN - 1].ratio;
+    return 7200 * (ratio / topRatio) * (Math.abs(wDrv) / Math.max(10, P.topSpeedMs || 54));
+  }
+
+  function vfRallyeDrivenSpeed(z, P, hand) {
+    const drv = P.drive || ((P.splitV || 0) >= 0.8 ? 'fwd' : (P.splitV || 0) <= 0.15 ? 'rwd' : 'awd');
+    const wV = Math.abs(z.wV || 0), wH = Math.abs(z.wH || 0);
+    if (drv === 'fwd') return wV;
+    if (drv === 'rwd') return wH;
+    if (hand) return wV;
+    const sV = P.splitV !== undefined ? P.splitV : 0.42;
+    return sV * wV + (1 - sV) * wH;
   }
 
   function vfRallyePhysikSchritt(z, e, dt, P, surf) {
     P = P || VF_RALLYE_CAR_SPECS.default;
     surf = surf || VF_RALLYE_SURFACES[1];
-    const g = 9.81, L = P.a + P.b;
+    e = e || {};
+    dt = Math.max(0, Math.min(0.1, dt || 0));
+    if (dt <= 0) return z;
+
+    const g = 9.81, L = P.a + P.b, tw = P.tw || 1.64, hs = tw * 0.5;
     const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n;
-    const lmax = P.lenkGrad * Math.PI / 180;
+    const lmax = (P.lenkGrad || 31) * Math.PI / 180;
     const regen = Math.max(0, Math.min(1, e.regen || 0));
     const muSurf = surf.mu + (surf.wetMu - surf.mu) * regen;
     const abF = e.abseits ? 0.72 : 1.0;
-    const mu = Math.max(0.16, (e.mu === undefined ? 1.0 : e.mu) * muSurf * abF);
-    const B = surf.B || 4.5, C = surf.C || 1.28;
+    const mu = Math.max(0.15, (e.mu === undefined ? 1.0 : e.mu) * muSurf * abF);
+    const B = surf.B || 8.8, C = surf.C || 1.56, E = surf.E !== undefined ? surf.E : -0.22;
+    const relaxY = Math.max(0.16, surf.relax || 0.38);
+    const relaxX = relaxY * 0.52;
+    const plough = (surf.plough || 0) * (1 + 0.25 * regen) * (e.abseits ? 1.35 : 1.0);
+    const muLong = surf.muLong || 1.04;
     const drag = (surf.drag || 0.032) * (1 + 0.35 * regen) * (e.abseits ? 1.65 : 1.0);
-    const kompG = Math.max(0.45, Math.min(1.40, e.kompG === undefined ? 1.0 : e.kompG));
-    const hilfe = e.hand ? 0.05 : 0.24 * (surf.selfAlign || 0.85);
-    const splitV = P.splitV || 0.42;
+    const kompG = Math.max(0.42, Math.min(1.42, e.kompG === undefined ? 1.0 : e.kompG));
+    const spRef = vfRallyePeakSlip(B, C, E);
 
-    for (let i = 0; i < n; i++) {
+    const drv = P.drive || ((P.splitV || 0) >= 0.8 ? 'fwd' : (P.splitV || 0) <= 0.15 ? 'rwd' : 'awd');
+    const splitV = drv === 'fwd' ? 1.0 : drv === 'rwd' ? 0.0 : (P.splitV !== undefined ? P.splitV : 0.42);
+    const rollV = P.rollV !== undefined ? P.rollV : 0.55;
+    const rearGrip = P.rearGrip !== undefined ? P.rearGrip : 1.02;
+    const lsdC = drv === 'awd' ? (P.lsdC !== undefined ? P.lsdC : 0.54) : 0;
+    const lsdV = (drv === 'awd' || drv === 'fwd') ? (P.lsdV !== undefined ? P.lsdV : 0.32) : 0;
+    const lsdH = (drv === 'awd' || drv === 'rwd') ? (P.lsdH !== undefined ? P.lsdH : 0.48) : 0;
+    const turboK = P.turbo || 0;
+    const aeroK = P.aero || 0.15;
+
+    const fz0V = P.m * g * P.b / L, fz0H = P.m * g * P.a / L;
+    const fz0W = [fz0V * 0.5, fz0V * 0.5, fz0H * 0.5, fz0H * 0.5];
+    const wx = [P.a, P.a, -P.b, -P.b];
+    const wy = [-hs, hs, -hs, hs];
+
+    // Lazy-Initialisierung des 4-Rad-Zustands bei schlichtem Startobjekt { vx, vy, r, wV, wH, ... }
+    if (!z.w4) {
+      const wV0 = Number.isFinite(z.wV) ? z.wV : (z.vx || 0);
+      const wH0 = Number.isFinite(z.wH) ? z.wH : (z.vx || 0);
+      z.w4 = [wV0, wV0, wH0, wH0];
+    }
+    if (!z.fz4) z.fz4 = [fz0W[0], fz0W[1], fz0W[2], fz0W[3]];
+    if (!z.alpha4) z.alpha4 = [0, 0, 0, 0];
+    if (!z.kap4) z.kap4 = [0, 0, 0, 0];
+    if (!z.sl4) z.sl4 = [0, 0, 0, 0];
+    if (!z.nutz4) z.nutz4 = [0, 0, 0, 0];
+    if (!Number.isFinite(z.axS)) z.axS = z.ax || 0;
+    if (!Number.isFinite(z.ayS)) z.ayS = z.ay || 0;
+    if (!Number.isFinite(z.boost)) z.boost = 0;
+    if (!Number.isFinite(z.revHold)) z.revHold = 0;
+    if (!Number.isFinite(z.shiftHold)) z.shiftHold = 0;
+
+    const w4 = z.w4, fz4 = z.fz4, al4 = z.alpha4, kp4 = z.kap4, sl4 = z.sl4, nz4 = z.nutz4;
+    const lagAx = 1 - Math.exp(-h / 0.070);
+    const lagAy = 1 - Math.exp(-h / 0.080);
+    const mW = 32; // Aequivalente Rad- + Halbachsen-Traegheit je Rad (kg = I_w / R_w^2)
+    const gN = VF_RALLYE_GAENGE.length;
+    const topRatio = VF_RALLYE_GAENGE[gN - 1].ratio;
+    const hand = !!e.hand;
+
+    for (let step = 0; step < n; step++) {
       const gas = Math.max(0, Math.min(1, e.gas || 0));
       const bremse = Math.max(0, Math.min(1, e.bremse || 0));
-      // Rueckwaertsgang: wenn nahezu stehend und Bremse gehalten wird
       if (z.vx < 0.35 && bremse > 0.15 && gas < 0.05) z.rev = true;
       else if (gas > 0.08 && z.vx >= -0.3) z.rev = false;
       const rev = !!z.rev;
 
-      const vxs = Math.max(Math.abs(z.vx), 1.8);
-      const betaV = Math.atan((z.vy + P.a * z.r) / vxs);
-      const dRaw = (e.lenk || 0) * lmax + hilfe * betaV;
-      const d = Math.max(-lmax, Math.min(lmax, dRaw));
+      // 1. Echte Rallye-Lenkung ohne Drift-Gyro:
+      //    Tempoabhaengige Einschlag-Autoritaet nahe dem Haftungsscheitel beim Einlenken,
+      //    volle Gegenlenk-Freigabe wenn gegen einen aktiven Schwimmwinkel beta gelenkt wird,
+      //    und rein subtile Nachlauf-Selbstausrichtung nur bei losgelassenem Lenkrad (|lenk| < 0.08).
+      const uLenk = Math.max(-1, Math.min(1, e.lenk || 0));
+      const beta = Math.abs(z.vx) > 1.5 ? Math.atan2(z.vy, Math.abs(z.vx)) : 0;
+      let d;
+      if (z.vx > 1.5) {
+        const lNorm = 0.35 + 0.65 * (L / 2.50);
+        const dLim = Math.min(lmax, (L * Math.max(0.50, mu) * g * 1.25) / (z.vx * z.vx + 5.5) + (0.58 * spRef + 0.018) * lNorm);
+        const gegen = uLenk * beta > 0;
+        const dAvail = gegen ? Math.min(lmax, dLim + Math.abs(beta) * 1.25) : dLim;
+        let dCmd = uLenk * dAvail;
+        if (Math.abs(uLenk) < 0.08) {
+          const rel = 1 - Math.abs(uLenk) / 0.08;
+          const betaV = Math.atan2(z.vy + P.a * z.r, Math.max(z.vx, 2.0));
+          const dCast = Math.max(-dLim * 0.85, Math.min(dLim * 0.85, 0.58 * (surf.selfAlign || 0.85) * betaV));
+          dCmd += rel * dCast;
+        }
+        d = Math.max(-lmax, Math.min(lmax, dCmd));
+      } else {
+        d = uLenk * lmax;
+      }
 
-      // Dynamische Laengs-Lastverlagerung (Bremsen & Lupfen laden die Vorderachse -> Einlenk-Biss)
-      const dFz = P.m * Math.max(-14, Math.min(10, z.ax || 0)) * P.h / L;
-      const fz0V = P.m * g * P.b / L, fz0H = P.m * g * P.a / L;
-      const fzV = Math.max(350, fz0V * kompG - dFz);
-      const fzH = Math.max(350, fz0H * kompG + dFz);
-      const DV = mu * fzV * Math.max(0.55, 1 - 0.14 * (fzV / fz0V - 1));
-      const DH = mu * fzH * Math.max(0.55, 1 - 0.14 * (fzH / fz0H - 1)) * (e.hand ? 0.56 : 1.0);
+      // Teil-Ackermann (65 %) fuer kurveninneres Vorderrad
+      const tn = Math.tan(d), ackHs = hs * 0.65;
+      const dl0 = Math.atan((L * tn) / Math.max(0.5, L + ackHs * tn));
+      const dl1 = Math.atan((L * tn) / Math.max(0.5, L - ackHs * tn));
+      const dl = [dl0, dl1, 0, 0];
 
-      // 6-Gang-Rallyegetriebe mit Drift-Ganghaltung (Schalten bleibt im Quertrieb stabil)
-      const gN = VF_RALLYE_GAENGE.length;
+      // 2. Dynamische 4-Rad-Normalkraefte (Bremsnicken, Gas-Squat, Wank-Querverlagerung, Kuppen-kompG, Rallye-Aero)
+      z.axS += (Math.max(-16, Math.min(12, z.ax || 0)) - z.axS) * lagAx;
+      z.ayS += (Math.max(-18, Math.min(18, z.ay || 0)) - z.ayS) * lagAy;
+      const vAero2 = Math.min(z.vx > 0 ? z.vx : 0, 65);
+      const fAero = aeroK * vAero2 * vAero2;
+      const dFzL = P.m * z.axS * P.h / L;
+      const fzV = Math.max(0.14 * fz0V, fz0V * kompG - dFzL + fAero * 0.42);
+      const fzH = Math.max(0.14 * fz0H, fz0H * kompG + dFzL + fAero * 0.58);
+      const dQ = P.m * z.ayS * P.h / tw;
+      fz4[0] = Math.max(0.08 * fz0W[0], fzV * 0.5 + rollV * dQ);
+      fz4[1] = Math.max(0.08 * fz0W[1], fzV * 0.5 - rollV * dQ);
+      fz4[2] = Math.max(0.08 * fz0W[2], fzH * 0.5 + (1 - rollV) * dQ);
+      fz4[3] = Math.max(0.08 * fz0W[3], fzH * 0.5 - (1 - rollV) * dQ);
+
+      // 3. 6-Gang-Rallyegetriebe (gasabhaengige Schaltpunkte + Not-Hochschalten gegen Begrenzer), Turbo-Ladedruck & Motormoment
       let gear = Math.max(0, Math.min(gN - 1, z.gear | 0));
-      const ratio = VF_RALLYE_GAENGE[gear].ratio;
-      const wMaxRad = Math.max(Math.abs(z.wV), Math.abs(z.wH));
-      const rpm = 7600 * ratio * (wMaxRad / P.topSpeedMs) / VF_RALLYE_GAENGE[0].ratio * 2.15;
-      const quer = Math.abs(Math.atan2(z.vy, Math.max(1.5, z.vx))) * 180 / Math.PI > 12;
-      if (z.shift > 0) z.shift -= h;
-      else if (gear < gN - 1 && rpm > 6900 && !quer && gas > 0.2) { gear++; z.shift = 0.16; }
-      else if (gear > 0 && rpm < 3400) { gear--; z.shift = 0.16; }
+      const ratio0 = VF_RALLYE_GAENGE[gear].ratio;
+      const wVAvg = 0.5 * (w4[0] + w4[1]), wHAvg = 0.5 * (w4[2] + w4[3]);
+      const wDrv = drv === 'fwd' ? Math.abs(wVAvg) : drv === 'rwd' ? Math.abs(wHAvg) : (hand ? Math.abs(wVAvg) : (splitV * Math.abs(wVAvg) + (1 - splitV) * Math.abs(wHAvg)));
+      const vGround = Math.max(0, Math.abs(z.vx));
+      const rpmScale = 7200 / (topRatio * Math.max(10, P.topSpeedMs || 54));
+      const rpm = ratio0 * wDrv * rpmScale;
+      const rpmGround = ratio0 * vGround * rpmScale;
+      const autoShift = e.autoShift !== false;
+      const quer = Math.abs(beta) > 0.24; // > ~14 Grad: normales Hochschalten bremsen, aber Ueberdrehen immer verhindern
+
+      if (z.shift > 0) z.shift = Math.max(0, z.shift - h);
+      if (z.shiftHold > 0) z.shiftHold = Math.max(0, z.shiftHold - h);
+      if (!rev && rpm >= 7220) z.revHold += h;
+      else z.revHold = Math.max(0, z.revHold - h * 3.0);
+
+      if (autoShift && !rev && z.shift <= 0) {
+        if (gear < gN - 1) {
+          const upThresh = 5600 + 1450 * Math.pow(gas, 0.75);
+          const rpmNextUp = VF_RALLYE_GAENGE[gear + 1].ratio * Math.max(vGround, wDrv * 0.85) * rpmScale;
+          const notUp = rpm >= 7480 || (z.revHold >= 0.16 && rpmNextUp >= 3000) || rpmGround >= 7220;
+          const normUp = !quer && bremse < 0.15 && gas > 0.08 && rpmGround >= upThresh && rpm >= upThresh - 150;
+          if (notUp || normUp) { gear++; z.shift = 0.095; z.shiftHold = 0.30; z.revHold = 0; }
+        }
+        if (gear > 0 && !hand && z.shift <= 0) {
+          const rpmDownGround = VF_RALLYE_GAENGE[gear - 1].ratio * vGround * rpmScale;
+          const downThresh = (bremse > 0.25 || gas > 0.85) ? 4500 : 3750;
+          const darfRunter = z.shiftHold <= 0 || rpmGround < 2500;
+          if (darfRunter && rpmDownGround < 6350 && rpmGround < downThresh && rpm < downThresh + 350) {
+            gear--; z.shift = 0.095; z.shiftHold = 0.18; z.revHold = 0;
+          }
+        }
+      }
       z.gear = gear;
 
-      // Vordere & hintere Radgeschwindigkeiten (Allrad + Handbremse entkoppelt Hinterachse)
-      const antriebGes = rev
-        ? -bremse * Math.min(P.fMax * 0.6, P.power / Math.max(wMaxRad, 4))
-        : gas * Math.min(P.fMax * (1 + 0.18 * (ratio / 3.15)), P.power / Math.max(wMaxRad, 4));
-      const dAV = antriebGes * splitV;
-      const dAH = e.hand ? 0 : antriebGes * (1 - splitV);
+      const rpmAkt = VF_RALLYE_GAENGE[gear].ratio * wDrv * rpmScale;
 
-      const uV = z.vx * Math.cos(d) + (z.vy + P.a * z.r) * Math.sin(d);
-      const qV = -z.vx * Math.sin(d) + (z.vy + P.a * z.r) * Math.cos(d);
-      const kapV = (z.wV - uV) / Math.max(Math.abs(uV), 2.0);
-      const tAV = qV / Math.max(Math.abs(uV), 2.0);
-      const slV = Math.hypot(kapV, tAV);
-      const fV = DV * Math.sin(C * Math.atan(B * slV));
-      const fxVw = slV > 1e-7 ? fV * kapV / slV : 0;
-      const fyVw = slV > 1e-7 ? -fV * tAV / slV : 0;
+      // Turbo-Spool (Gruppe B / WRC Punch im mittleren bis hohen Drehzahlband)
+      if (turboK > 0) {
+        const bZiel = (!rev && gas > 0.25 && rpmAkt > 2900) ? Math.min(1, gas * Math.min(1, (rpmAkt - 2600) / 2200)) : 0;
+        const bRate = bZiel > z.boost ? 3.2 : 5.5;
+        z.boost += (bZiel - z.boost) * (1 - Math.exp(-h * bRate));
+      } else {
+        z.boost = 0;
+      }
 
-      const uH = z.vx;
-      const qH = z.vy - P.b * z.r;
-      const kapH = (z.wH - uH) / Math.max(Math.abs(uH), 2.0);
-      const tAH = qH / Math.max(Math.abs(uH), 2.0);
-      const slH = Math.hypot(kapH, tAH);
-      const fH = DH * Math.sin(C * Math.atan(B * slH));
-      const fxH = slH > 1e-7 ? fH * kapH / slH : 0;
-      const fyH = slH > 1e-7 ? -fH * tAH / slH : 0;
+      z.onLimiter = !rev && rpmAkt > 7480;
+      const revLim = rpmAkt > 7480 ? Math.max(0, 1 - (rpmAkt - 7480) / 380) : 1;
+      const shiftCut = z.shift > 0 ? 0.25 : 1.0;
+      const gearBoost = 1 + 0.16 * (VF_RALLYE_GAENGE[gear].ratio / VF_RALLYE_GAENGE[0].ratio);
+      const turboMul = 1 - 0.18 * turboK + 0.30 * turboK * z.boost;
+      let antriebGes = 0;
+      if (rev) {
+        const revLimR = z.vx < -13.5 ? Math.max(0, 1 - (-z.vx - 13.5) / 2.5) : 1;
+        antriebGes = -bremse * Math.min(P.fMax * 0.58, P.power / Math.max(Math.abs(wDrv), 4.5)) * revLimR;
+      } else if (gas > 0) {
+        const fBase = Math.min(P.fMax * gearBoost, (P.power * turboMul) / Math.max(wDrv, 4.2));
+        antriebGes = gas * fBase * revLim * shiftCut;
+      }
 
-      // Raddrehzahl-Fortschreibung inkl. Motorbremse bei Gaswegnehmen, Betriebsbremse & Handbremse
+      // 4. Antriebsstrang & mechanische Sperrdifferenziale (Center-Diff + Front/Rear LSD)
+      let fAxleV = antriebGes * splitV;
+      let fAxleH = hand ? 0 : antriebGes * (1 - splitV);
+      if (drv === 'awd' && !hand && lsdC > 0) {
+        const fCMax = lsdC * (Math.abs(antriebGes) * 0.55 + 650);
+        const fC = Math.max(-fCMax, Math.min(fCMax, 680 * (wHAvg - wVAvg)));
+        fAxleV += fC;
+        fAxleH -= fC;
+      }
+      // Front-LSD (AWD & FWD)
+      let fDrv0 = fAxleV * 0.5, fDrv1 = fAxleV * 0.5;
+      if (lsdV > 0) {
+        const onP = fAxleV > 40;
+        const fVMax = lsdV * (onP ? (fAxleV * 0.52 + 380) : (Math.abs(fAxleV) * 0.22 + 180));
+        const fVL = Math.max(-fVMax, Math.min(fVMax, 620 * (w4[1] - w4[0])));
+        fDrv0 += fVL; fDrv1 -= fVL;
+      }
+      // Rear-LSD (AWD & RWD, entkoppelt bei Handbremse)
+      let fDrv2 = fAxleH * 0.5, fDrv3 = fAxleH * 0.5;
+      if (lsdH > 0 && !hand) {
+        const onP = fAxleH > 40;
+        const fHMax = lsdH * (onP ? (fAxleH * 0.55 + 420) : (Math.abs(fAxleH) * 0.24 + 210));
+        const fHL = Math.max(-fHMax, Math.min(fHMax, 660 * (w4[3] - w4[2])));
+        fDrv2 += fHL; fDrv3 -= fHL;
+      }
+      const fDrv = [fDrv0, fDrv1, fDrv2, fDrv3];
+
+      // Betriebsbremse, Motorbremse (nur an angetriebenen Achsen!) & Handbremse
       const brAkt = rev ? gas : bremse;
-      const mRad = 62;
-      const schubBr = (gas < 0.05 && !rev) ? 1.45 * P.m : 0;
-      const bwV = brAkt * P.bremsG * P.m * g * P.bremsVorn + schubBr * 0.45;
-      const bwH = brAkt * P.bremsG * P.m * g * (1 - P.bremsVorn) + schubBr * 0.55 + (e.hand ? P.m * g * 2.4 : 0);
-      z.wV += h * (dAV - fxVw - Math.sign(z.wV) * bwV) / mRad;
-      z.wH += h * (dAH - fxH - Math.sign(z.wH) * bwH) / mRad;
-      if (e.hand) z.wH *= Math.exp(-h * 45);
-      if (brAkt > 0.25 && Math.abs(z.vx) < 0.4 && !rev) { z.wV *= 0.85; z.wH *= 0.85; }
+      const bTot = brAkt * P.bremsG * P.m * g;
+      const bVRad = bTot * P.bremsVorn * 0.5;
+      const bHRad = bTot * (1 - P.bremsVorn) * 0.5;
+      const schubTot = (gas < 0.05 && !rev) ? 1.35 * P.m : 0;
+      const ebrV = schubTot * (drv === 'rwd' ? 0 : (drv === 'fwd' ? 0.5 : splitV * 0.5));
+      const ebrH = hand ? 0 : schubTot * (drv === 'fwd' ? 0 : (drv === 'rwd' ? 0.5 : (1 - splitV) * 0.5));
+      const hbRad = hand ? P.m * g * 1.9 : 0;
 
-      // Gesamtkraefte & Giermoment
-      const cd = Math.cos(d), sd = Math.sin(d);
-      const fxV = fxVw * cd - fyVw * sd, fyV = fxVw * sd + fyVw * cd;
-      const rollF = Math.hypot(z.vx, z.vy) > 0.05 ? Math.sign(z.vx || 1) * drag * P.m * g : 0;
+      // 5. Vier-Rad-Pacejka-Reifenmodell mit Relaxationslaenge, Reibellipse & losem Pflug-Widerstand
+      let fxSum = 0, fySum = 0, mzSum = 0;
+      let aVSum = 0, aHSum = 0, spinMax = 0, nutzV = 0, nutzH = 0;
+
+      for (let i = 0; i < 4; i++) {
+        const vorn = i < 2;
+        const fz = fz4[i];
+        const sens = Math.max(0.55, Math.min(1.18, 1 - 0.13 * (fz / fz0W[i] - 1)));
+        const D = mu * fz * sens * (vorn ? 1.0 : rearGrip);
+
+        const vxw = z.vx - z.r * wy[i];
+        const vyw = z.vy + z.r * wx[i];
+        const cd = Math.cos(dl[i]), sd = Math.sin(dl[i]);
+        const u = vxw * cd + vyw * sd;
+        const q = -vxw * sd + vyw * cd;
+        const vWheel = Math.hypot(u, q);
+        const uDen = Math.hypot(u, 1.8);
+
+        const kapRaw = Math.max(-2.5, Math.min(2.5, (w4[i] - u) / uDen));
+        const alRaw = Math.atan2(q, uDen);
+
+        // Relaxationslaenge (organischer, zitterfreier Aufbau & Abbau von Schraeglauf/Schlupf)
+        const vRel = Math.max(Math.abs(u), 3.0);
+        al4[i] += (alRaw - al4[i]) * (1 - Math.exp(-vRel * h / relaxY));
+        kp4[i] += (kapRaw - kp4[i]) * (1 - Math.exp(-vRel * h / relaxX));
+
+        // Kombinierter Schlupf (Reibellipse) + volle Pacejka Magic Formula
+        const sx = kp4[i], sy = al4[i];
+        const sTot = Math.hypot(sx, sy);
+        sl4[i] = sTot;
+        const nz = sTot / spRef;
+        nz4[i] = nz;
+        if (vorn) nutzV = Math.max(nutzV, nz); else nutzH = Math.max(nutzH, nz);
+        if (vorn) aVSum += al4[i]; else aHSum += al4[i];
+        spinMax = Math.max(spinMax, Math.max(0, Math.abs(kp4[i]) - 0.14));
+
+        // Sanftes Ausblenden der Reifenkraft nahe Stillstand gegen Kriechzittern
+        const lowV = vWheel < 0.35 && Math.abs(w4[i]) < 0.35 ? Math.max(vWheel, Math.abs(w4[i])) / 0.35 : 1.0;
+        let fxw = 0, fyw = 0;
+        if (sTot > 1e-7) {
+          const fMag = vfRallyePacejka(D, B, C, E, sTot) * lowV;
+          fxw = fMag * (sx / sTot) * muLong;
+          fyw = -fMag * (sy / sTot);
+        }
+
+        // Loser Untergrund: seitliches Einpfluegen (Bulldozing-Drag) erst bei echtem Querschlupf (> ~4.5 Grad)
+        let fPloughX = 0, fPloughY = 0;
+        if (plough > 0.005 && vWheel > 0.5) {
+          const sideFrac = Math.max(0, Math.abs(q) / (vWheel + 1.5) - 0.08);
+          if (sideFrac > 0) {
+            const vRamp = Math.min(1, vWheel / 5.0);
+            fPloughX = -plough * fz * sideFrac * Math.sign(u || 1) * vRamp;
+            fPloughY = -0.28 * plough * fz * sideFrac * Math.sign(q) * vRamp;
+          }
+        }
+
+        // Semi-implizites, unbedingt stabiles Raddrehzahl-Update + Schwellen-Bremsmodulation (Handbremse blockiert frei)
+        const inLin = sTot < spRef;
+        const kW = inLin ? (D * muLong * B * C * 0.65) / uDen : 0;
+        let wNext = w4[i] + (h * (fDrv[i] - fxw)) / (mW + h * kW);
+        const brkMod = (vWheel > 1.8 && kp4[i] < -spRef * 1.15)
+          ? Math.max(0.16, 1 - ((-kp4[i] / spRef) - 1.15) * 0.95)
+          : 1.0;
+        const fBrkI = (vorn ? bVRad : bHRad) * brkMod + (vorn ? ebrV : ebrH) + (vorn ? 0 : hbRad);
+        const dwBrk = h * fBrkI / mW;
+        if (Math.abs(wNext) <= dwBrk) wNext = 0;
+        else wNext -= Math.sign(wNext) * dwBrk;
+        if (hand && !vorn) wNext *= Math.exp(-h * 55);
+        w4[i] = wNext;
+
+        // Transformation Rad -> Fahrzeugrahmen & Giermoment
+        const fxTotW = fxw + fPloughX;
+        const fyTotW = fyw + fPloughY;
+        const fxb = fxTotW * cd - fyTotW * sd;
+        const fyb = fxTotW * sd + fyTotW * cd;
+        fxSum += fxb;
+        fySum += fyb;
+        mzSum += wx[i] * fyb - wy[i] * fxb;
+      }
+
+      // 6. Fahrzeug-Gesamtdynamik (Rollwiderstand, Luftwiderstand, natuerliche Gierdynamik)
+      const spNow = Math.hypot(z.vx, z.vy);
+      const rollF = spNow > 0.05 ? Math.sign(z.vx || 1) * drag * P.m * g * Math.min(1, spNow / 0.5) : 0;
       const aeroF = 0.42 * z.vx * Math.abs(z.vx);
-      const fx = fxV + fxH - aeroF - rollF;
-      const fy = fyV + fyH;
+      const fx = fxSum - aeroF - rollF;
+      const fy = fySum;
 
       z.vx += h * (fx / P.m + z.vy * z.r);
       z.vy += h * (fy / P.m - z.vx * z.r);
-      // Subtile Gierraten-Daempfung fuer praezises Gegenlenken auf losem Untergrund
-      const damp = (1.15 * (surf.selfAlign || 0.85) + 0.35) * z.r * (e.hand ? 0.25 : 1.0);
-      z.r += h * ((P.a * fyV - P.b * fyH) / P.Iz - damp);
+      // Minimale physikalische Chassis-/Luft-Gierdaempfung (Reifen liefern die echte Gierdaempfung)
+      const yawDamp = (0.14 + 0.08 * (surf.selfAlign || 0.8)) * z.r * (hand ? 0.35 : 1.0);
+      z.r += h * (mzSum / P.Iz - yawDamp);
       z.r = Math.max(-5.5, Math.min(5.5, z.r));
+
       z.ax = fx / P.m;
       z.ay = fy / P.m;
-      if (Math.hypot(z.vx, z.vy) < 0.22 && gas < 0.05 && (!rev || bremse < 0.05)) {
-        z.vx *= 0.85; z.vy *= 0.85; z.r *= 0.85; z.wV *= 0.85; z.wH *= 0.85;
+
+      if (Math.hypot(z.vx, z.vy) < 0.20 && gas < 0.05 && (!rev || bremse < 0.05)) {
+        const stopDamp = Math.exp(-h * 16);
+        z.vx *= stopDamp; z.vy *= stopDamp; z.r *= stopDamp;
+        for (let i = 0; i < 4; i++) { w4[i] *= stopDamp; al4[i] *= stopDamp; kp4[i] *= stopDamp; }
       }
+
       z.d = d;
-      z.aV = tAV; z.aH = tAH;
-      z.spin = Math.max(0, Math.abs(kapV) - 0.15, Math.abs(kapH) - 0.15);
-      const spRef = Math.tan(Math.PI / (2 * C)) / B;
-      z.nutzung = Math.max(Math.abs(tAV) / spRef, slH / spRef);
+      z.wV = 0.5 * (w4[0] + w4[1]);
+      z.wH = 0.5 * (w4[2] + w4[3]);
+      z.aV = aVSum * 0.5;
+      z.aH = aHSum * 0.5;
+      z.spin = spinMax;
+      z.nutzV = nutzV;
+      z.nutzH = nutzH;
+      z.nutzung = Math.max(nutzV, nutzH);
+      z.beta = Math.abs(z.vx) > 0.8 ? Math.atan2(z.vy, Math.abs(z.vx)) : 0;
+      z.slide = Math.max(0, Math.min(2.5, z.nutzung - 0.96));
+      z.sliding = z.nutzung >= 1.0 && Math.hypot(z.vx, z.vy) > 2.0;
     }
     return z;
   }
@@ -1420,15 +1681,21 @@
     const spec = vfRallyeCarSpec(typeof vfAutoWahl === 'function' ? vfAutoWahl() : '');
     if (!VF.rp) {
       const v0 = Math.max(0, (st.speedKmh || 0) * TACHO_SCALE / 3.6);
-      VF.rp = { vx: v0, vy: 0, r: 0, wV: v0, wH: v0, ax: 0, ay: 0, d: 0, gear: 0, shift: 0, rev: false, aV: 0, aH: 0, spin: 0, nutzung: 0 };
+      VF.rp = {
+        vx: v0, vy: 0, r: 0, wV: v0, wH: v0, ax: 0, ay: 0, d: 0, gear: 0, shift: 0, rev: false,
+        aV: 0, aH: 0, spin: 0, nutzung: 0, nutzV: 0, nutzH: 0, beta: 0, slide: 0, sliding: false,
+      };
     }
     const z = VF.rp;
     const ty = typeof throttleY === 'number' ? throttleY : 0;
     let gas = Math.max(0, ty), bremse = Math.max(0, -ty);
     try { gas = gasKennlinie(gas, physEngine.config.throttleGamma); bremse = gasKennlinie(bremse, physEngine.config.brakeGamma); } catch (e) { /* roh */ }
     const surf = (R && R.lastMix) || VF_RALLYE_SURFACES[1];
+    const altGang = z.gear | 0;
+    const altRev = !!z.rev;
+    const autoShift = typeof vfSchaltungAuto === 'function' ? vfSchaltungAuto() : true;
     vfRallyePhysikSchritt(z, {
-      lenk, gas, bremse, hand: !!VF.handbremse,
+      lenk, gas, bremse, hand: !!VF.handbremse, autoShift,
       mu: (physEngine && physEngine.config && physEngine.config.gripScale) || 1,
       regen: R ? R.regen : 0,
       kompG: VF.kompG || 1,
@@ -1437,14 +1704,19 @@
 
     if (st) {
       const gH = Math.max(0, Math.min(VF_RALLYE_GAENGE.length - 1, z.gear | 0));
-      const ratio = VF_RALLYE_GAENGE[gH].ratio;
-      const wMaxRad = Math.max(Math.abs(z.wV), Math.abs(z.wH));
-      const rpm = 7600 * ratio * (wMaxRad / spec.topSpeedMs) / VF_RALLYE_GAENGE[0].ratio * 2.15;
+      if (autoShift && (z.gear !== altGang || !!z.rev !== altRev) && typeof playShiftSound === 'function') {
+        try { playShiftSound(z.rev || z.gear < altGang ? -1 : 1, 1); } catch (e) { /* */ }
+      }
+      const wDrv = vfRallyeDrivenSpeed(z, spec, !!VF.handbremse);
+      const rpm = vfRallyeRpm(wDrv, gH, spec);
       st.currentGear = z.rev ? -1 : gH;
       st.driveMode = z.rev ? 'reverse' : 'forward';
-      st.rpm = Math.max(IDLE_RPM, Math.min(REDLINE_RPM, rpm));
-      st.rpmFrac = Math.max(0, Math.min(1, (st.rpm - IDLE_RPM) / (REDLINE_RPM - IDLE_RPM)));
-      st.speedKmh = Math.max(Math.hypot(z.vx, z.vy), wMaxRad * 0.72) * 3.6 / TACHO_SCALE * (z.vx < -0.2 ? -1 : 1);
+      st.rpm = Math.max(IDLE_RPM, Math.min(VF_RALLYE_REDLINE, rpm));
+      st.rpmFrac = Math.max(0, Math.min(1, (st.rpm - IDLE_RPM) / (VF_RALLYE_REDLINE - IDLE_RPM)));
+      st.speedKmh = Math.max(Math.hypot(z.vx, z.vy), Math.abs(wDrv) * 0.72) * 3.6 / TACHO_SCALE * (z.vx < -0.2 ? -1 : 1);
+      st.isShifting = z.shift > 0;
+      st.onLimiter = !!z.onLimiter;
+      st.engineLoad = gas;
       st.vfNutzung = z.nutzung || 0;
     }
     VF.ax = z.ax; VF.ay = z.ay;
@@ -1457,12 +1729,57 @@
     VF.y -= Math.cos(rich) * vE * sdt;
     VF.lenkWinkel = z.d || 0;
     if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
-    VF.dyn.vy = z.vy; VF.dyn.r = z.r; VF.dyn.aH = z.aH || 0; VF.dyn.aV = z.aV || 0; VF.dyn.nutzung = z.nutzung || 0;
+    VF.dyn.vy = z.vy; VF.dyn.r = z.r; VF.dyn.aH = z.aH || 0; VF.dyn.aV = z.aV || 0;
+    VF.dyn.nutzung = z.nutzung || 0; VF.dyn.nutzV = z.nutzV || 0; VF.dyn.nutzH = z.nutzH || 0;
+    VF.dyn.slide = z.slide || 0;
     const wDisplay = 0.5 * (Math.abs(z.wV) + Math.abs(z.wH));
     VF.raddreh = ((VF.raddreh || 0) + wDisplay * mEcht * sdt / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
   }
 
-  // ---- Starke untergrundfarbige Staub-, Schnee-, Matsch- und Gischtwolken ----
+  function vfRallyePhysikAusgabe(ps, steer, rawThrottle, rawBrake, headlightsOn) {
+    const z = typeof VF !== 'undefined' && VF ? VF.rp : null;
+    if (ps) {
+      ps.engineLoad = Math.max(0, Math.min(1, rawThrottle || 0));
+      ps.virtualSpeed = z ? Math.hypot(z.vx || 0, z.vy || 0) : Math.max(0, Math.abs(ps.speedKmh || 0) * TACHO_SCALE / 3.6);
+      ps.isShifting = !!(z && z.shift > 0);
+      ps.onLimiter = !!(z && z.onLimiter);
+    }
+    return { lights: { head: !!headlightsOn, brake: (rawBrake || 0) > 0.05 }, steer, throttle: rawThrottle };
+  }
+
+  function vfRallyeManuellGang(dir) {
+    const z = typeof VF !== 'undefined' && VF ? VF.rp : null;
+    if (!z) return false;
+    const gN = VF_RALLYE_GAENGE.length;
+    if (z.rev) {
+      if (dir > 0) {
+        z.rev = false; z.gear = 0; z.shift = 0.095; z.shiftHold = 0.25; z.revHold = 0;
+        if (typeof playShiftSound === 'function') try { playShiftSound(1, 1); } catch (e) { /* */ }
+        return true;
+      }
+      return false;
+    }
+    if (dir > 0 && z.gear < gN - 1) {
+      z.gear++; z.shift = 0.095; z.shiftHold = 0.25; z.revHold = 0;
+      if (typeof playShiftSound === 'function') try { playShiftSound(1, 1); } catch (e) { /* */ }
+      return true;
+    }
+    if (dir < 0) {
+      if (z.gear > 0) {
+        z.gear--; z.shift = 0.095; z.shiftHold = 0.18; z.revHold = 0;
+        if (typeof playShiftSound === 'function') try { playShiftSound(-1, 1); } catch (e) { /* */ }
+        return true;
+      }
+      if (Math.hypot(z.vx, z.vy) < 1.2) {
+        z.rev = true; z.gear = 0; z.shift = 0.095; z.revHold = 0;
+        if (typeof playShiftSound === 'function') try { playShiftSound(-1, 1); } catch (e) { /* */ }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ---- Untergrundfarbige Staub-, Schnee-, Matsch-, Gischt- und Reifenrauchwolken (schwellensynchron) ----
   function vfRallyeStaubSchritt(dt, vMs) {
     const R = VF.rallye;
     if (!R) return;
@@ -1473,16 +1790,32 @@
       if (p.t >= p.leben) { P.splice(i, 1); continue; }
       p.y += p.steig * dt; p.x += p.vx * dt; p.z += p.vz * dt;
     }
-    const z = VF.rp || { aH: 0, spin: 0 };
-    const slip = Math.min(1.8, Math.abs(z.aH || 0) / 0.25);
-    const spin = Math.min(1.4, z.spin || 0);
+    const z = VF.rp || { aH: 0, spin: 0, nutzung: 0, slide: 0 };
+    const slide = Math.min(2.0, Math.max(0, z.slide || ((z.nutzung || 0) - 0.96)));
+    const spin = Math.min(1.5, z.spin || 0);
     const mix = R.lastMix || VF_RALLYE_SURFACES[1];
     const nass = R.regen || 0;
-    const effRate = (mix.id === 'asphalt' && nass > 0.25) ? mix.dustRate + 1.85 * nass : mix.dustRate;
+    const istAsphalt = mix.id === 'asphalt' && !VF.abseits;
+    const istEis = mix.id === 'eis' && !VF.abseits;
+
+    // Trockener Asphalt: kein Staub bei normaler Grifffahrt, nur dichter Reifenrauch ueber der Haftungsschwelle oder bei Durchdrehen.
+    if (istAsphalt && nass < 0.22 && slide < 0.06 && spin < 0.14) { VF.staubSoll = 0; return; }
     if (!(vMs > 1.8) && !(spin > 0.15)) { VF.staubSoll = 0; return; }
 
     const L = typeof vfRauchStufe === 'function' ? vfRauchStufe() : 1;
-    const rate = (2.8 + vMs * 1.15 + slip * 22 + spin * 16) * effRate * (1 - 0.30 * nass) * L;
+    let rate = 0;
+    if (istAsphalt) {
+      const gischt = nass >= 0.22 ? (vMs * 1.15 * nass * 1.85) : 0;
+      const rauch = (slide * 24 + spin * 18) * (1 - 0.55 * nass);
+      rate = (gischt + rauch) * L;
+    } else if (istEis) {
+      rate = (vMs * 0.22 + slide * 22 + spin * 18) * mix.dustRate * L;
+    } else {
+      // Lose Untergruende (Schotter, Erde, Schnee, Matsch): dezente Rollfahne, starker Ausbruch beim Rutschen ueber Schwelle
+      const rollBasis = vMs > 4.5 ? (vMs - 4.5) * 0.72 : 0;
+      rate = (rollBasis + slide * 30 + spin * 20) * mix.dustRate * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
+    }
+    if (rate < 0.1) { VF.staubSoll = 0; return; }
     VF.staubSoll = (VF.staubSoll || 0) + rate * dt;
 
     const baseH = typeof vfHzSpieler === 'function' ? vfHzSpieler().z : 0;
@@ -1491,11 +1824,19 @@
     const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * nass);
     const wucht = Math.min(1.3, vMs / 24);
     const maxCap = Math.min(125, Math.round(70 * Math.max(1, L * 0.9)));
+    const nz4 = z.nutz4;
 
     while (VF.staubSoll >= 1) {
       VF.staubSoll -= 1;
       if (P.length >= maxCap) P.shift();
-      const radIdx = Math.floor(Math.random() * 4);
+      let radIdx = Math.floor(Math.random() * 4);
+      if (nz4 && (slide > 0.08 || spin > 0.15)) {
+        // Bevorzugt an Raedern ueber der Haftungsschwelle ausstossen
+        const s0 = Math.max(0.05, nz4[0] - 0.75), s1 = Math.max(0.05, nz4[1] - 0.75);
+        const s2 = Math.max(0.05, nz4[2] - 0.75), s3 = Math.max(0.05, nz4[3] - 0.75);
+        let r = Math.random() * (s0 + s1 + s2 + s3);
+        radIdx = r < s0 ? 0 : (r -= s0) < s1 ? 1 : (r -= s1) < s2 ? 2 : 3;
+      }
       const vorn = radIdx < 2, seite = (radIdx & 1) ? 1 : -1;
       const langs = vorn ? -(VF_AUTO.L * 0.28) : (VF_AUTO.L * 0.36);
       const quer = VF_AUTO.B * 0.44 * seite;
@@ -1505,13 +1846,13 @@
         y: baseH + 0.36,
         z: VF.y - fz * langs + rz * quer + (Math.random() - 0.5) * 0.5,
         t: 0,
-        leben: 1.25 + 0.95 * wucht + Math.random() * 0.45,
+        leben: 1.20 + 0.90 * wucht + 0.35 * Math.min(1, slide) + Math.random() * 0.45,
         steig: 0.85 + Math.random() * 0.9 + 0.95 * wucht,
         vx: -fx * (1.8 + 4.2 * wucht) + rx * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         vz: -fz * (1.8 + 4.2 * wucht) + rz * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
-        s0: (0.58 + Math.random() * 0.35) / Math.sqrt(Math.max(1, L)),
-        s1: (3.1 + 3.2 * wucht + 1.2 * slip + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25),
-        a0: Math.min(0.62, (0.28 + 0.26 * wucht + 0.14 * slip) * (1 - 0.35 * nass)),
+        s0: (0.55 + Math.random() * 0.35) / Math.sqrt(Math.max(1, L)),
+        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25),
+        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)),
         dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 2.6,
         farbe: [Math.min(1, col[0] * hell), Math.min(1, col[1] * hell), Math.min(1, col[2] * hell)],
