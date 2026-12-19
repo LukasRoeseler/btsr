@@ -4464,8 +4464,19 @@
   // Seit v1.2.32 mit dem Tempo der Garagenstufe 1 und einem eigenen Fahrzeugmodell (siehe unten).
   const VF_NPC_STORE = 'omegasim-vf-npc';
   const VF_NPC_MAX = 10;
-  // v1.9.51: bis zu 10 NPCs aus 14 Rennwagen-Modellen (leichte Modelle vorn fuer starke Performance bei grossen Feldern).
-  const VF_NPC_POOL = ['v5r', 'fmcgt4', 'boxer96', 'lynx220', 'cavallo360', 'nsx', 'archerr9', 'vortexgt', 'spirit300', 'kongei', 'audirs5', 'p992gt3r', 'mustanggt3', 'mc12gt1'];
+  const VF_NPC_MAX_PC = 20;
+  function vfIstPcGeraet() {
+    if (typeof pcBridgeAktiv === 'function' && pcBridgeAktiv()) return true;
+    if (typeof window !== 'undefined' && window.OMEGA_APP) return false;
+    try {
+      const hasTouch = typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0;
+      const finePtr = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+      return !hasTouch || !!finePtr;
+    } catch (e) { return true; }
+  }
+  function vfNpcMax() { return vfIstPcGeraet() ? VF_NPC_MAX_PC : VF_NPC_MAX; }
+  // v1.9.83: bis zu 20 NPCs am PC (10 mobil) aus 20 Rennwagen-Modellen (leichte Modelle vorn fuer starke Performance).
+  const VF_NPC_POOL = ['v5r', 'fmcgt4', 'boxer96', 'lynx220', 'cavallo360', 'nsx', 'archerr9', 'vortexgt', 'spirit300', 'kongei', 'audirs5', 'p992gt3r', 'mustanggt3', 'mc12gt1', 'carson96', 'morley900', 'capri_gr5', 'amggt', 'gt3', 'spider'];
   // v1.2.32 GEMELDET: "Die NPCs sind außerdem zu schnell und haben eine starke Neigung (sollte
   // auf Stufe 1 sein)." Gemessen auf Balkonia (1.2.31, 8 s Fahrt, drei NPCs):
   //   - Geradentempo 3,2 Modell-km/h (VF_NPC_BASE), mal 1,03 bis 3,3. Das ist 80 % Gas, mehr als
@@ -4584,7 +4595,15 @@
     }
     // 3) Gebaute Carrera-Bahn oder Gegenrichtung: garantiert komplett hinter Start/Ziel (Nase >= 0,65 * L vor der Linie).
     const abPole = Math.max(VF_AUTO.L * 1.15, 7.0);
-    const backE = abPole + pNr * VF_AUTO.L * 1.45;
+    let stepBack = VF_AUTO.L * 1.45;
+    if (pNr > 10 || (typeof vfNpcAnzahl === 'function' && vfNpcAnzahl() > 10)) {
+      let rundeLen = 0;
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; rundeLen += Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y); }
+      const nGes = Math.max(pNr, typeof vfNpcAnzahl === 'function' ? vfNpcAnzahl() : pNr);
+      const maxSpan = Math.max(VF_AUTO.L * 10, rundeLen * 0.78 - abPole);
+      if (nGes * stepBack > maxSpan) stepBack = Math.max(VF_AUTO.L * 1.08, maxSpan / Math.max(1, nGes));
+    }
+    const backE = abPole + pNr * stepBack;
     const hatFeld = !!VF.mpGitter || vfNpcAnzahl() > 0;
     const quer = Math.min(3.0, Math.max(1.2, vfHalbW() * 0.36));
     const off = (pNr === 0 && !hatFeld) ? 0 : (pNr % 2 === 0 ? 1 : -1) * quer;
@@ -4713,7 +4732,8 @@
   }
   function vfNpcAnzahl() {
     if (typeof vfNpcFest === 'number') return vfNpcFest;
-    try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= VF_NPC_MAX) ? v : 3; } catch (e) { return 3; }
+    const cap = vfNpcMax();
+    try { const v = +localStorage.getItem(VF_NPC_STORE); return (v >= 0 && v <= cap) ? v : 3; } catch (e) { return 3; }
   }
   // Handling-Modus (v1.1.52): das Fahrmodell wie in ACC, und eine zweite, insgesamt schnellere
   // Abstimmung. "GT3" bleibt das praezise Modell aus den Autodaten; "Schnell" gibt mehr Grip
@@ -8165,12 +8185,12 @@
     } else {
       const vRefL = hand === 'schnell' ? 42 : 55;
       // v1.6.54: im Drift voller Einschlag bei jedem Tempo (Gegenlenken braucht ihn) und etwas schneller.
-      const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift') ? 1 : (1 + (vVollL / vRefL) * (vVollL / vRefL)));   // v1.7.32: Totzone + Kurve
+      const lenkZiel = vfLenkEingang(steerX) / ((hand === 'drift' || hand === 'rcdrift' || hand === 'rallye') ? 1 : (1 + (vVollL / vRefL) * (vVollL / vRefL)));   // v1.7.32: Totzone + Kurve; v1.9.83: Rallye ohne doppelte Tempo-Daempfung
       // v1.5.101 (H1, nur LibreCorsa): Lenkhilfe fuer Gamepad und Tastatur, siehe vfLenkHilfe.
       const hilfe = hand === 'librecorsa' && Math.abs(kmh) > 0;
       if (hilfe) VF.lenkIst = vfLenkHilfe(lenkZiel, sdt, Math.max(0, kmh * vSkala));
       else {
-        const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.045 : 0.09);
+        const schritt = sdt / (hand === 'rcdrift' ? 0.035 : hand === 'drift' ? 0.045 : hand === 'rallye' ? 0.048 : 0.09);
         VF.lenkIst = (VF.lenkIst || 0) + Math.max(-schritt, Math.min(schritt, lenkZiel - (VF.lenkIst || 0)));
       }
     }
@@ -13993,14 +14013,21 @@
       z.dataset.vfScheibe = '1';
       rechts.appendChild(z);
     }
-    // NPCs: wie viele andere Autos mitfahren (0-10), zufaellige Skins aus den echten Modellen.
+    // NPCs: wie viele andere Autos mitfahren (0-10 mobil, 0-20 am PC), zufaellige Skins aus den echten Modellen.
     const nNpc = vfNpcAnzahl();
     if (!rallyeAus) {
+      const capNpc = vfNpcMax();
       const npcWahl = (dd) => {
-        try { localStorage.setItem(VF_NPC_STORE, String(Math.max(0, Math.min(VF_NPC_MAX, nNpc + dd)))); } catch (e) { /* egal */ }
+        try { localStorage.setItem(VF_NPC_STORE, String(Math.max(0, Math.min(capNpc, nNpc + dd)))); } catch (e) { /* egal */ }
         vfGarageNeu();
       };
-      rechts.appendChild(garWertZeile(t('NPCs'), nNpc === 0 ? t('Aus') : String(nNpc), () => npcWahl(-1), () => npcWahl(1)));
+      const zNpc = garWertZeile(t('NPCs'), nNpc === 0 ? t('Aus') : String(nNpc), () => npcWahl(-1), () => npcWahl(1));
+      const lNpc = zNpc.querySelector('.gk-l');
+      if (lNpc) {
+        lNpc.classList.add('opt-label');
+        lNpc.insertAdjacentHTML('beforeend', '<small>' + t('PC: bis zu 20 Gegner (Mobil: bis zu 10).') + '</small>');
+      }
+      rechts.appendChild(zNpc);
       {
         const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));
         const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };

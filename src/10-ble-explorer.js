@@ -5672,6 +5672,9 @@
     "PC-App für Windows herunterladen": "Download PC app for Windows",
     "Verbunden mit PC-App": "Connected to PC app",
     "Suche lokale PC-App …": "Looking for local PC app …",
+    "VR-Innenräume, PC-Grafik-Upgrade, agileres Rallye-Handling & 20 PC-NPCs (WIP): Alle 36 fehlenden oder vereinfachten Autos haben jetzt in Blender modellierte 3D-VR-Cockpits samt normalgemapptem PBR-Atlas, mitdrehendem Lenkrad, Schaltblitz-LEDs und per-Auto-Augenposition (45 von 45 fahrbaren Autos abgedeckt). Die PC-App legt grafisch deutlich nach (triplanare Felswände, animierte Regenpfützen, 5-stufige Bäume & Büsche, durchgehende 3D-Leitplanken, gestreifte Kurven-Chevrons, Startbogen, weiche 4-Rad-Staubwolken, Reifenspuren, Fehlzündungs-Flammen, dynamische ReflectionProbe, Scheinwerferkegel und 3D-Kerbs). In Web und PC lenkt der Rallye-Modus deutlich direkter ein und enthält jetzt engere Kurven sowie echte Haarnadeln/Spitzkehren (140° bis 175°). Am PC fahren im virtuellen Fahren jetzt bis zu 20 NPC-Gegner aus 20 Modellen mit (mobil weiter bis zu 10).": "VR interiors, PC graphics upgrade, sharper rally handling & 20 PC NPCs (WIP): All 36 missing or simplified cars now feature Blender-modeled 3D VR cockpits with a normal-mapped PBR atlas, rotating steering wheel, shift-light LEDs and per-car eye positions (45 of 45 drivable cars covered). The PC app adds major visual upgrades (triplanar rock cliffs, animated rain puddles, 5-tier trees & shrubs, continuous 3D Armco guardrails, striped corner chevrons, start arch, soft 4-wheel dust clouds, skidmark ribbons, exhaust backfire flames, live ReflectionProbe, headlight beam cones and 3D kerbs). In both web and PC versions, Rallye handling turns in much more sharply and now includes tighter corners and real hairpins (140° to 175°). On PC, virtual driving now supports up to 20 NPC opponents from 20 car models (up to 10 on mobile).",
+    "eng": "tight",
+    "PC: bis zu 20 Gegner (Mobil: bis zu 10).": "PC: up to 20 opponents (mobile: up to 10).",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -8458,6 +8461,8 @@
     "PC-App für Windows herunterladen": "Descargar app para PC (Windows)",
     "Verbunden mit PC-App": "Conectado a la app para PC",
     "Suche lokale PC-App …": "Buscando app local para PC …",
+    "eng": "cerrada",
+    "PC: bis zu 20 Gegner (Mobil: bis zu 10).": "PC: hasta 20 rivales (móvil: hasta 10).",
   };
 
   // ============================================================================

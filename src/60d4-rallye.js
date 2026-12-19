@@ -295,14 +295,15 @@
   function vfRallyeSegmentPush(R, spec) {
     const steps = Math.max(2, Math.round(spec.lenM * VF_RALLYE_MASSSTAB / VF_RALLYE_DS));
     const dTotal = steps * VF_RALLYE_DS;
-    const kappaPeak = spec.dir ? spec.dir / Math.max(12, spec.radiusM * VF_RALLYE_MASSSTAB) : 0;
+    const kappaPeak = spec.dir ? spec.dir / Math.max(8.0, spec.radiusM * VF_RALLYE_MASSSTAB) : 0;
     const zPeak = spec.kuppe ? (0.45 + R.rng() * 0.65) : 0;
-    const camberTarg = spec.dir ? Math.max(-0.042, Math.min(0.042, -spec.dir * Math.min(0.042, 0.65 / Math.max(12, spec.radiusM)))) : 0;
+    const camberTarg = spec.dir ? Math.max(-0.048, Math.min(0.048, -spec.dir * Math.min(0.048, 0.72 / Math.max(8.0, spec.radiusM)))) : 0;
     R.segQueue.push({
       steps, kappaPeak, zPeak, camberTarg,
       gradeTarg: spec.gradeTarg !== undefined ? spec.gradeTarg : (R.rng() - 0.5) * 0.17,
       halbTarg: spec.halbTarg !== undefined ? spec.halbTarg : (6.0 + R.rng() * 1.9),
       blendPow: spec.mod === 'machtZu' ? 1.55 : spec.mod === 'machtAuf' ? 0.62 : 1.0,
+      sharp: !!spec.sharp,
       note: spec.note || null,
       dTotal,
     });
@@ -311,7 +312,7 @@
   function vfRallyeQueueFuellen(R) {
     const rng = R.rng;
     while (R.segQueue.length < 6) {
-      // Vorwaerts-Korridor: sanft in Richtung [-95..+95 Grad] halten, damit sich die Endlos-Etappe nie selbst schneidet.
+      // Vorwaerts-Korridor: sanft in Richtung [-105..+105 Grad] halten, damit sich die Endlos-Etappe nie selbst schneidet.
       let dev = R.genH - R.initH;
       while (dev > Math.PI) dev -= Math.PI * 2;
       while (dev < -Math.PI) dev += Math.PI * 2;
@@ -322,9 +323,9 @@
         return rng() < 0.5 ? 1 : -1;
       };
       const typR = rng();
-      if (typR < 0.24) {
+      if (typR < 0.20) {
         // Gerade oder leicht gewellte Kuppen-Gerade
-        const lenM = 48 + rng() * 92;
+        const lenM = 46 + rng() * 88;
         const kuppe = rng() < 0.42;
         const gradeTarg = (rng() - 0.5) * 0.18;
         const startS = R.genS;
@@ -334,18 +335,49 @@
         }
         vfRallyeSegmentPush(R, { lenM, dir: 0, radiusM: 9999, kuppe, gradeTarg });
         R.genS = endS;
-      } else if (typR < 0.80) {
-        // Einzelne Kurve 1..6 (Graded Turn)
+      } else if (typR < 0.36) {
+        // Echte Spitzkehre / Haarnadel (140..175 Grad, Radius 8,4..11,2 m, ueberschneidungsfrei ueber Aussenbogen)
+        const dir = dev >= 0 ? -1 : 1;
+        if (Math.abs(dev) < 0.65) {
+          // Kurzer vorbereitender Gegenbogen, damit die Haarnadel sauber im Vorwaerts-Korridor dreht
+          const preR = 28 + rng() * 12;
+          const preA = 0.65 + rng() * 0.25;
+          const preL = Math.max(22, preR * preA);
+          const ps0 = R.genS, ps1 = ps0 + preL;
+          R.noten.push({ id: R.nextNoteId++, s: ps0, sEnd: ps1, typ: 'kurve', dir: -dir, grad: 3, mod: '', surf: null, gesprochen: false });
+          R.genH += -dir * preA * 0.88;
+          vfRallyeSegmentPush(R, { lenM: preL, dir: -dir, radiusM: preR, gradeTarg: (rng() - 0.5) * 0.14 });
+          R.genS = ps1;
+          // Kurze Anbremszone
+          const brkL = 18 + rng() * 8;
+          vfRallyeSegmentPush(R, { lenM: brkL, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.08 });
+          R.genS += brkL;
+        }
+        const radM = 8.4 + rng() * 2.8;
+        const arc = 2.45 + rng() * 0.60;
+        const lenM = Math.max(22, radM * arc);
+        const mod = radM < 9.8 ? 'eng' : '';
+        const hs0 = R.genS, hs1 = hs0 + lenM;
+        R.noten.push({ id: R.nextNoteId++, s: hs0, sEnd: hs1, typ: 'kurve', dir, grad: 1, mod, surf: null, gesprochen: false });
+        R.genH += dir * arc * 0.90;
+        vfRallyeSegmentPush(R, { lenM, dir, radiusM: radM, mod, sharp: true, halbTarg: 7.6 + rng() * 0.9, gradeTarg: (rng() - 0.5) * 0.12 });
+        R.genS = hs1;
+        // Kurze Herausbeschleunigungs-Gerade
+        const exL = 26 + rng() * 18;
+        vfRallyeSegmentPush(R, { lenM: exL, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.10 });
+        R.genS += exL;
+      } else if (typR < 0.82) {
+        // Einzelne Kurve 1..6 (enger abgestimmte Radien fuer echtes Rallye-Gefuehl)
         const dir = pickDir();
-        const grad = 1 + Math.floor(Math.pow(rng(), 0.82) * 6);
-        const radii = [0, 17, 30, 50, 78, 122, 195];
-        const radM = radii[grad] * (0.88 + rng() * 0.28);
-        const maxArc = grad === 1 ? 2.55 : grad === 2 ? 1.95 : grad === 3 ? 1.45 : grad === 4 ? 1.05 : 0.72;
-        const minArc = grad === 1 ? 1.65 : grad === 2 ? 1.05 : grad === 3 ? 0.72 : 0.45;
+        const grad = 1 + Math.floor(Math.pow(rng(), 0.78) * 6);
+        const radii = [0, 10.5, 20.5, 36.0, 62.0, 106.0, 178.0];
+        const radM = radii[grad] * (0.86 + rng() * 0.28);
+        const maxArc = grad === 1 ? 2.70 : grad === 2 ? 2.15 : grad === 3 ? 1.55 : grad === 4 ? 1.12 : 0.76;
+        const minArc = grad === 1 ? 1.75 : grad === 2 ? 1.15 : grad === 3 ? 0.78 : 0.48;
         let arc = minArc + rng() * (maxArc - minArc);
-        if (Math.abs(dev + dir * arc) > 2.2) arc = Math.min(arc, 1.35);
-        const lenM = Math.max(24, radM * arc);
-        const mod = (lenM > 78 && grad <= 4) ? 'lang' : (grad >= 2 && grad <= 5 && rng() < 0.24) ? (rng() < 0.55 ? 'machtZu' : 'machtAuf') : '';
+        if (Math.abs(dev + dir * arc) > 2.25) arc = Math.min(arc, 1.35);
+        const lenM = Math.max(20, radM * arc);
+        const mod = grad === 1 && radM < 10.2 ? 'eng' : (lenM > 76 && grad <= 4) ? 'lang' : (grad >= 2 && grad <= 5 && rng() < 0.26) ? (rng() < 0.55 ? 'machtZu' : 'machtAuf') : '';
         const kuppe = grad >= 3 && rng() < 0.22;
         const startS = R.genS;
         const endS = startS + lenM;
@@ -353,30 +385,29 @@
           id: R.nextNoteId++, s: startS, sEnd: endS,
           typ: 'kurve', dir, grad, mod: kuppe ? 'kuppe' : mod, surf: null, gesprochen: false,
         });
-        R.genH += dir * arc * 0.86;
-        vfRallyeSegmentPush(R, { lenM, dir, radiusM: radM, mod, kuppe, gradeTarg: (rng() - 0.5) * 0.16 });
+        R.genH += dir * arc * 0.88;
+        vfRallyeSegmentPush(R, { lenM, dir, radiusM: radM, mod, kuppe, sharp: grad === 1, halbTarg: grad === 1 ? (7.4 + rng() * 0.8) : undefined, gradeTarg: (rng() - 0.5) * 0.16 });
         R.genS = endS;
-        // Kurze Erholungsgerade dahinter
-        if (rng() < 0.65) {
-          const gLen = 22 + rng() * 44;
+        if (rng() < 0.60) {
+          const gLen = 20 + rng() * 40;
           vfRallyeSegmentPush(R, { lenM: gLen, dir: 0, radiusM: 9999, kuppe: false, gradeTarg: (rng() - 0.5) * 0.11 });
           R.genS += gLen;
         }
       } else {
-        // S-Kombination (Links in Rechts oder Rechts in Links)
+        // S-Kombination (Links in Rechts oder Rechts in Links, jetzt auch mit engen 1..3er Kurven)
         const dir1 = pickDir();
         const dir2 = -dir1;
-        const g1 = 2 + Math.floor(rng() * 4), g2 = 2 + Math.floor(rng() * 4);
-        const radii = [0, 18, 32, 52, 82, 126, 195];
+        const g1 = 1 + Math.floor(rng() * 4), g2 = 1 + Math.floor(rng() * 4);
+        const radii = [0, 11.5, 22.0, 38.0, 66.0, 110.0, 180.0];
         const r1 = radii[g1] * (0.9 + rng() * 0.24), r2 = radii[g2] * (0.9 + rng() * 0.24);
-        const a1 = 0.58 + rng() * 0.62, a2 = 0.58 + rng() * 0.62;
-        const l1 = Math.max(24, r1 * a1), l2 = Math.max(24, r2 * a2);
+        const a1 = 0.68 + rng() * 0.68, a2 = 0.68 + rng() * 0.68;
+        const l1 = Math.max(20, r1 * a1), l2 = Math.max(20, r2 * a2);
         const s0 = R.genS, s1 = s0 + l1, s2 = s1 + l2;
         R.noten.push({ id: R.nextNoteId++, s: s0, sEnd: s1, typ: 'kurve', dir: dir1, grad: g1, mod: '', surf: null, gesprochen: false });
         R.noten.push({ id: R.nextNoteId++, s: s1, sEnd: s2, typ: 'kurve', dir: dir2, grad: g2, mod: 'in', surf: null, gesprochen: false });
-        R.genH += dir1 * a1 * 0.86 + dir2 * a2 * 0.86;
-        vfRallyeSegmentPush(R, { lenM: l1, dir: dir1, radiusM: r1, mod: '', gradeTarg: (rng() - 0.5) * 0.14 });
-        vfRallyeSegmentPush(R, { lenM: l2, dir: dir2, radiusM: r2, mod: '', gradeTarg: (rng() - 0.5) * 0.14 });
+        R.genH += dir1 * a1 * 0.88 + dir2 * a2 * 0.88;
+        vfRallyeSegmentPush(R, { lenM: l1, dir: dir1, radiusM: r1, sharp: g1 === 1, gradeTarg: (rng() - 0.5) * 0.14 });
+        vfRallyeSegmentPush(R, { lenM: l2, dir: dir2, radiusM: r2, sharp: g2 === 1, gradeTarg: (rng() - 0.5) * 0.14 });
         R.genS = s2;
       }
     }
@@ -462,8 +493,10 @@
       }
       const sg = R.curSeg, t = (R.curStepInSeg + 0.5) / sg.steps;
       const e = Math.sin(Math.PI * Math.pow(t, sg.blendPow || 1.0));
-      const kappaZiel = sg.kappaPeak * Math.pow(Math.max(0, e), 0.72);
-      R.curKappa += (kappaZiel - R.curKappa) * 0.42;
+      const kPow = sg.sharp ? 0.42 : 0.72;
+      const kappaZiel = sg.kappaPeak * Math.pow(Math.max(0, e), kPow);
+      const kAlpha = (sg.sharp || Math.abs(sg.kappaPeak) > 0.035) ? 0.72 : 0.48;
+      R.curKappa += (kappaZiel - R.curKappa) * kAlpha;
       const gradeBump = sg.zPeak ? Math.cos(t * Math.PI * 2) * sg.zPeak * 0.14 : 0;
       R.curGrade += ((sg.gradeTarg + gradeBump) - R.curGrade) * 0.18;
       R.curGrade = Math.max(-0.15, Math.min(0.15, R.curGrade));
@@ -1382,14 +1415,14 @@
 
     const g = 9.81, L = P.a + P.b, tw = P.tw || 1.64, hs = tw * 0.5;
     const n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n;
-    const lmax = (P.lenkGrad || 31) * Math.PI / 180;
+    const lmax = ((P.lenkGrad || 31) + 3.0) * Math.PI / 180;
     const regen = Math.max(0, Math.min(1, e.regen || 0));
     const muSurf = surf.mu + (surf.wetMu - surf.mu) * regen;
     const abF = e.abseits ? 0.72 : 1.0;
     const mu = Math.max(0.15, (e.mu === undefined ? 1.0 : e.mu) * muSurf * abF);
     const B = surf.B || 8.8, C = surf.C || 1.56, E = surf.E !== undefined ? surf.E : -0.22;
-    const relaxY = Math.max(0.16, surf.relax || 0.38);
-    const relaxX = relaxY * 0.52;
+    const relaxY = Math.max(0.12, (surf.relax || 0.38) * 0.66);
+    const relaxX = relaxY * 0.48;
     const plough = (surf.plough || 0) * (1 + 0.25 * regen) * (e.abseits ? 1.35 : 1.0);
     const muLong = surf.muLong || 1.04;
     const drag = (surf.drag || 0.032) * (1 + 0.35 * regen) * (e.abseits ? 1.65 : 1.0);
@@ -1429,8 +1462,8 @@
     if (!Number.isFinite(z.shiftHold)) z.shiftHold = 0;
 
     const w4 = z.w4, fz4 = z.fz4, al4 = z.alpha4, kp4 = z.kap4, sl4 = z.sl4, nz4 = z.nutz4;
-    const lagAx = 1 - Math.exp(-h / 0.070);
-    const lagAy = 1 - Math.exp(-h / 0.080);
+    const lagAx = 1 - Math.exp(-h / 0.046);
+    const lagAy = 1 - Math.exp(-h / 0.052);
     const mW = 32; // Aequivalente Rad- + Halbachsen-Traegheit je Rad (kg = I_w / R_w^2)
     const gN = VF_RALLYE_GAENGE.length;
     const topRatio = VF_RALLYE_GAENGE[gN - 1].ratio;
@@ -1452,9 +1485,9 @@
       let d;
       if (z.vx > 1.5) {
         const lNorm = 0.35 + 0.65 * (L / 2.50);
-        const dLim = Math.min(lmax, (L * Math.max(0.50, mu) * g * 1.25) / (z.vx * z.vx + 5.5) + (0.58 * spRef + 0.018) * lNorm);
+        const dLim = Math.min(lmax, (L * Math.max(0.54, mu) * g * 1.48) / (z.vx * z.vx + 4.8) + (0.64 * spRef + 0.022) * lNorm);
         const gegen = uLenk * beta > 0;
-        const dAvail = gegen ? Math.min(lmax, dLim + Math.abs(beta) * 1.25) : dLim;
+        const dAvail = gegen ? Math.min(lmax, dLim + Math.abs(beta) * 1.35) : dLim;
         let dCmd = uLenk * dAvail;
         if (Math.abs(uLenk) < 0.08) {
           const rel = 1 - Math.abs(uLenk) / 0.08;
@@ -1583,7 +1616,7 @@
       const schubTot = (gas < 0.05 && !rev) ? 1.35 * P.m : 0;
       const ebrV = schubTot * (drv === 'rwd' ? 0 : (drv === 'fwd' ? 0.5 : splitV * 0.5));
       const ebrH = hand ? 0 : schubTot * (drv === 'fwd' ? 0 : (drv === 'rwd' ? 0.5 : (1 - splitV) * 0.5));
-      const hbRad = hand ? P.m * g * 1.9 : 0;
+      const hbRad = hand ? P.m * g * 2.25 : 0;
 
       // 5. Vier-Rad-Pacejka-Reifenmodell mit Relaxationslaenge, Reibellipse & losem Pflug-Widerstand
       let fxSum = 0, fySum = 0, mzSum = 0;
@@ -1675,8 +1708,9 @@
       z.vx += h * (fx / P.m + z.vy * z.r);
       z.vy += h * (fy / P.m - z.vx * z.r);
       // Minimale physikalische Chassis-/Luft-Gierdaempfung (Reifen liefern die echte Gierdaempfung)
-      const yawDamp = (0.14 + 0.08 * (surf.selfAlign || 0.8)) * z.r * (hand ? 0.35 : 1.0);
-      z.r += h * (mzSum / P.Iz - yawDamp);
+      const izEff = P.Iz * 0.85;
+      const yawDamp = (0.13 + 0.075 * (surf.selfAlign || 0.8)) * z.r * (hand ? 0.25 : 0.92);
+      z.r += h * (mzSum / izEff - yawDamp);
       z.r = Math.max(-5.5, Math.min(5.5, z.r));
 
       z.ax = fx / P.m;
@@ -1933,6 +1967,7 @@
   function vfRallyeNoteModText(n) {
     if (!n.mod || n.typ === 'wetter') return '';
     if (n.mod === 'lang') return t('lang');
+    if (n.mod === 'eng') return t('eng');
     if (n.mod === 'machtZu') return t('macht zu');
     if (n.mod === 'machtAuf') return t('macht auf');
     if (n.mod === 'kuppe') return t('über Kuppe');

@@ -92,7 +92,7 @@
   function pcBridgeSenden(obj) {
     if (!pcBridgeVerbunden()) return false;
     try {
-      if (typeof pcBridge.ws.bufferedAmount === 'number' && pcBridge.ws.bufferedAmount > 65536) return false;
+      if (typeof pcBridge.ws.bufferedAmount === 'number' && pcBridge.ws.bufferedAmount > 131072) return false;
       pcBridge.ws.send(typeof obj === 'string' ? obj : JSON.stringify(obj));
       return true;
     } catch (e) { return false; }

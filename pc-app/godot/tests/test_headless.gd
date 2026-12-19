@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Headless verification suite for OmegaSim Hybrid PC App (Godot 4.8).
-## Run: Godot_v4.8-stable_win64_console.exe --headless --path pc-app/godot --script res://tests/test_headless.gd
+## Headless verification suite for OmegaSim Hybrid PC App (v1.9.83, Godot 4.8).
+## Run: Godot_v4.8-stable_win64_console.exe --headless --xr-mode off --path pc-app/godot --script res://tests/test_headless.gd
 
 var _fails: Array[String] = []
 var _passed: int = 0
@@ -44,7 +44,6 @@ func _initialize() -> void:
 	rr._ready()
 	rr.generate_showcase_stage(42026)
 	_check(rr.chunks.size() >= 4, "2. RallyeRenderer generates >= 4 PBR + MultiMesh chunks", "chunks=%d" % rr.chunks.size())
-	rr.free()
 
 	# 3. BridgeServer loopback WS init + message parsing
 	var bs: BridgeServer = BridgeServer.new()
@@ -84,6 +83,70 @@ func _initialize() -> void:
 	_check(not vr_started and not vrc.last_status.is_empty() and vrc.cycle_cam_mode() == "Verfolger VR",
 		"6. VrController graceful fallback without HMD + cam cycling", vrc.last_status)
 	vrc.free()
+
+	# 7. Blender VR Cockpits (Rally, F1, GT, Speed Dreams)
+	var cp_ids: Array[String] = ["rally_impreza", "formel26", "amggt", "v5r", "gt3", "mc12gt1"]
+	var cp_ok: bool = true
+	var cp_err: String = ""
+	for cid in cp_ids:
+		var rig: Dictionary = OmegaSimMeshLoader.load_car_rig("img/autos/" + cid, "", "", false)
+		if not bool(rig.get("ok", false)) or not bool(rig.get("has_cockpit", false)):
+			cp_ok = false; cp_err = cid + " missing cockpit"; break
+		if rig.get("steering_pivot") == null:
+			cp_ok = false; cp_err = cid + " missing steering_pivot"; break
+		var eye: Vector3 = rig.get("vr_eye", Vector3.ZERO)
+		if eye.y < 0.3:
+			cp_ok = false; cp_err = cid + " bad vr_eye=" + str(eye); break
+		OmegaSimMeshLoader.set_cockpit_view(rig, true)
+		OmegaSimMeshLoader.set_cockpit_view(rig, false)
+		(rig["root"] as Node3D).free()
+	_check(cp_ok, "7. Load Blender VR cockpits (6 representative cars + cutout + steer pivot)", cp_err)
+
+	# 8. Stress-test 20 concurrent lightweight NPC car rigs (zero SpotLight3D overhead)
+	var npc_pool: Array[String] = [
+		"v5r", "fmcgt4", "boxer96", "lynx220", "cavallo360",
+		"nsx", "archerr9", "vortexgt", "spirit300", "kongei",
+		"audirs5", "p992gt3r", "mustanggt3", "mc12gt1", "carson96",
+		"morley900", "capri_gr5", "amggt", "gt3", "spider",
+	]
+	var npc_roots: Array[Node3D] = []
+	var npc_lights: int = 0
+	for i in range(npc_pool.size()):
+		var nr: Dictionary = OmegaSimMeshLoader.load_car_rig("img/autos/" + npc_pool[i], "", "", true)
+		if bool(nr.get("ok", false)):
+			var rnode: Node3D = nr["root"]
+			rnode.position = Vector3(float(i % 2) * 6.0, 0.0, -float(i) * 10.0)
+			npc_lights += (nr.get("head_lights", []) as Array).size()
+			npc_roots.append(rnode)
+	var n_loaded: int = npc_roots.size()
+	for rn in npc_roots:
+		rn.free()
+	_check(n_loaded == 20 and npc_lights == 0, "8. Load 20 concurrent NPC car rigs (is_npc=true, 0 SpotLight3D)", "loaded=%d lights=%d" % [n_loaded, npc_lights])
+
+	# 9. Upgraded RallyeRenderer & TrackRenderer (guardrails, soft dust tex, skidmark, 3D kerbs)
+	var has_rail: bool = false
+	var has_arch: bool = false
+	var c0: Node3D = rr.chunks.get(0, null)
+	if c0 != null:
+		has_arch = c0.find_child("StartArch", true, false) != null
+	for cid in rr.chunks.keys():
+		if (rr.chunks[cid] as Node3D).find_child("Guardrails", true, false) != null:
+			has_rail = true
+			break
+	var has_skid: bool = rr.find_child("SkidmarkRibbon", false, false) != null
+	rr.free()
+
+	var tr: TrackRenderer = TrackRenderer.new()
+	root.add_child(tr)
+	var demo_pts: Array = [[0.0, 0.0, 0.0, 1.0, 0.0], [0.0, -20.0, 0.0, 1.0, 0.0], [18.0, -30.0, 0.0, 0.0, -1.0], [18.0, -10.0, 0.0, -1.0, 0.0]]
+	tr.build_track("", 6.0, true, demo_pts)
+	tr.set_wetness(0.6)
+	var has_kerbs: bool = tr.find_child("TrackKerbs3D", true, false) != null
+	var has_lines: bool = tr.find_child("EdgeLines", true, false) != null
+	tr.free()
+	_check(has_arch and has_rail and has_skid and has_kerbs and has_lines,
+		"9. Upgraded RallyeRenderer (arch, guardrails, skidmarks) & TrackRenderer (3D kerbs, edge lines)",
+		"arch=%s rail=%s skid=%s kerbs=%s lines=%s" % [has_arch, has_rail, has_skid, has_kerbs, has_lines])
 
 	OmegaSimMeshLoader.clear_cache()
 	print("=== RESULT: %d passed, %d failed ===" % [_passed, _fails.size()])

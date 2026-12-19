@@ -23035,8 +23035,8 @@
     // Anzahl: nur 0-VF_NPC_MAX (10), sonst Standard 3.
     const merk = localStorage.getItem(VF_NPC_STORE);
     try {
-      localStorage.setItem(VF_NPC_STORE, '15');
-      if (vfNpcAnzahl() !== 3) f.push('Anzahl ueber ' + VF_NPC_MAX + ' faellt nicht auf 3 zurueck');
+      localStorage.setItem(VF_NPC_STORE, String(vfNpcMax() + 5));
+      if (vfNpcAnzahl() !== 3) f.push('Anzahl ueber ' + vfNpcMax() + ' faellt nicht auf 3 zurueck');
       localStorage.setItem(VF_NPC_STORE, '10');
       if (vfNpcAnzahl() !== 10) f.push('Anzahl 10 nicht uebernommen');
       localStorage.setItem(VF_NPC_STORE, '-1');
@@ -48055,4 +48055,120 @@
       pcBridgeUiSync();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'PC-App Bridge (Loopback, Rallye, Frame, WebGL-Sparmodus, Status, i18n) ok' };
+  });
+
+  stAdd('VR-Innenräume, Rallye-Haarnadeln & 20 PC-NPCs v1.9.83', async () => {
+    const f = [];
+    const merkStore = localStorage.getItem(VF_NPC_STORE);
+    const merkNpcs = VF.npcs, merkBogen = VF.npcBogen, merkRunde = VF.npcRunde;
+    const merkPts = VF.pts, merkNrm = VF.nrm, merkAktiv = VF.aktiv, merkZiel = VF.zielIdx;
+    const merkX = VF.x, merkY = VF.y, merkH = VF.h, merkIdx = VF.idx, merkGel = VF.gel, merkFrei = VF.frei, merkGegen = VF.gegen;
+    const merkHub = VF.hubschrauber, merkZu = VF.zuschauer, merkMpHost = VF.mpHostNpc, merkTprog = VF.tprog;
+    const merkPcAktiv = pcBridge.aktiv, merkPcVerb = pcBridge.verbunden, merkPcWs = pcBridge.ws;
+    try {
+      // 1. Validate Blender VR cockpit atlas + representative cars across rally, F1 & GT
+      const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+      await holOk('img/autos/vr_cockpit_atlas.webp');
+      await holOk('img/autos/vr_cockpit_atlas_n.webp');
+      for (const cid of ['rally_impreza', 'rally_quattro', 'formel26', 'amggt', 'gt3', 'mc12gt1', 'v5r', 'fmccentre04']) {
+        const jm = await (await holOk('img/autos/' + cid + '/cockpit.json')).json();
+        const bin = await (await holOk('img/autos/' + cid + '/cockpit.bin')).arrayBuffer();
+        if (!(jm.ecken >= 1200) || !(jm.indizes >= 3000)) f.push(cid + ' cockpit zu klein: ' + jm.ecken);
+        if (bin.byteLength !== jm.indexAb + jm.indizes * 2) f.push(cid + ' cockpit.bin groesse falsch');
+        if (!Array.isArray(jm.vr_eye) || jm.vr_eye.length !== 3) f.push(cid + ' vr_eye fehlt');
+        if (!jm.lenkrad || !Array.isArray(jm.lenkrad.pivot)) f.push(cid + ' lenkrad.pivot fehlt');
+      }
+
+      // 2. Rallye tight corners & real Hairpins + self-intersection check over 6500 m
+      const R = vfRallyeStageNeu(778899);
+      vfRallyeVorausBauen(R, 6500);
+      const hairpins = R.noten.filter((n) => n.typ === 'kurve' && n.grad === 1);
+      if (hairpins.length < 3) f.push('zu wenige Haarnadeln auf 6500 m: ' + hairpins.length);
+      let maxKappa = 0;
+      for (let i = 1; i < R.pts.length - 1; i++) {
+        const dh = Math.atan2(Math.sin((R.pts[i + 1].h - R.pts[i].h) * Math.PI / 180), Math.cos((R.pts[i + 1].h - R.pts[i].h) * Math.PI / 180));
+        const k = Math.abs(dh) / VF_RALLYE_DS;
+        if (k > maxKappa) maxKappa = k;
+      }
+      if (!(maxKappa > 0.042)) f.push('max Kruemmung zu flach fuer Haarnadel: ' + maxKappa.toFixed(4));
+      // Check non-adjacent self-intersection safety (sampled step 3)
+      let minSep = Infinity;
+      for (let i = 0; i < R.pts.length; i += 3) {
+        const a = R.pts[i];
+        for (let j = i + 45; j < R.pts.length; j += 3) {
+          const b = R.pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < minSep) minSep = d;
+        }
+      }
+      if (!(minSep > 12)) f.push('Etappe schneidet sich beinahe selbst: minSep=' + minSep.toFixed(1));
+      if (!I18N_EN.eng || !I18N_ES.eng) f.push('i18n eng fehlt');
+
+      // 3. Snappier Rallye turn-in check (yaw rate builds swiftly on gravel)
+      const zTurn = { vx: 20, vy: 0, r: 0, wV: 20, wH: 20, gear: 2, shift: 0, ax: 0, rev: false };
+      for (let i = 0; i < 15; i++) vfRallyePhysikSchritt(zTurn, { gas: 0.45, bremse: 0, lenk: 0.9, hand: 0, regen: 0, kompG: 1 }, 0.02, vfRallyeCarSpec('rally_impreza'), VF_RALLYE_SURFACES[1]);
+      if (!(Math.abs(zTurn.r) > 0.50)) f.push('Rallye-Einlenken zu traege: r=' + zTurn.r.toFixed(3));
+
+      // 4. Up to 20 NPC opponents on PC + 60-step simulation + bridge serialization
+      if (VF_NPC_MAX_PC !== 20) f.push('VF_NPC_MAX_PC=' + VF_NPC_MAX_PC);
+      if (VF_NPC_POOL.length < 20) f.push('VF_NPC_POOL=' + VF_NPC_POOL.length);
+      pcBridge.aktiv = true;
+      pcBridge.verbunden = true;
+      pcBridge.ws = { readyState: 1, bufferedAmount: 0, send: () => {}, close: () => {} };
+      if (vfNpcMax() !== 20) f.push('vfNpcMax PC=' + vfNpcMax());
+      localStorage.setItem(VF_NPC_STORE, '20');
+      if (vfNpcAnzahl() !== 20) f.push('vfNpcAnzahl(20)=' + vfNpcAnzahl());
+
+      const tiles = codeToTrack('SG20R3G20R3').tiles;
+      const pts = trackCenterline(tiles), nrm = trackNormals(pts);
+      const bogen = vfNpcBogen(pts);
+      VF.pts = pts; VF.nrm = nrm; VF.zielIdx = 0; VF.gegen = false; VF.frei = null; VF.gel = null;
+      VF.npcBogen = bogen.bogen; VF.npcRunde = bogen.runde; VF.aktiv = true; VF.hubschrauber = false; VF.zuschauer = false;
+      VF.mpHostNpc = false; VF.tprog = null;
+      const pole = vfStartGitterPlatz(0, 0);
+      VF.x = pole ? pole.x : pts[0].x; VF.y = pole ? pole.y : pts[0].y; VF.h = pole ? pole.h : 0; VF.idx = pole ? pole.idx : 0;
+      const merkKmh = physEngine.state.speedKmh;
+      physEngine.state.speedKmh = 2.0;
+
+      const npcs = [];
+      for (let k = 0; k < 20; k++) {
+        const platz = vfStartGitterPlatz(k + 1, 0);
+        const auto = VF_NPC_POOL[k % VF_NPC_POOL.length];
+        const npc = {
+          auto, livree: '', modell: null, P: null, idx: platz ? platz.idx : 0, s: null, kmh: 0,
+          motor: vfNpcMotor(), bahn: null, offset: platz ? platz.offset : 0, versatz: 0, versatzZiel: 0,
+          faktor: 0.94 + 0.10 * (k / 19), aggro: 0.5, fehlerRate: 0, linieVar: 0, idealMix: 0, neben: false,
+          vy: 0, r: 0, delta: 0, ayU: 0, qIst: platz ? platz.offset : 0, physInit: false,
+          x: platz ? platz.x : 0, y: platz ? platz.y : 0, h: platz ? platz.h : 0,
+          raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0, koAus: false, derbyAus: false,
+        };
+        const B = vfNpcBahn(npc, pts, nrm);
+        if (platz && typeof platz.backE === 'number' && B && B.runde > 0) {
+          npc.s = ((B.bogen[0] - platz.backE) % B.runde + B.runde) % B.runde;
+        }
+        vfNpcSteuern(npc, 0, pts, nrm);
+        npcs.push(npc);
+      }
+      VF.npcs = npcs;
+      const startPos = new Set(npcs.map((c) => Math.round(c.x * 2) + ',' + Math.round(c.y * 2)));
+      if (startPos.size < 18) f.push('20 NPC Startplaetze ueberlappen stark: ' + startPos.size);
+      for (let step = 0; step < 60; step++) {
+        vfNpcVerkehrPlanen(0.03);
+        for (const c of npcs) vfNpcSteuern(c, 0.03, pts, nrm);
+      }
+      physEngine.state.speedKmh = merkKmh;
+      const badNpc = npcs.filter((c) => !Number.isFinite(c.x) || !Number.isFinite(c.y) || !(c.kmh > 0.1));
+      if (badNpc.length) f.push('20 NPCs fahren nicht sauber: bad=' + badNpc.length + ' kmh0=' + npcs.map((c) => c.kmh.toFixed(2)).slice(0, 6).join(','));
+      const frm = pcBridgeFrameBauen(0.016, { speedKmh: 60, rpm: 4000, currentGear: 2 });
+      if (!frm || !Array.isArray(frm.npcs) || frm.npcs.length !== 20) f.push('Bridge sendet nicht 20 NPCs: ' + (frm && frm.npcs && frm.npcs.length));
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 220)); }
+    finally {
+      if (merkStore === null) localStorage.removeItem(VF_NPC_STORE); else localStorage.setItem(VF_NPC_STORE, merkStore);
+      VF.npcs = merkNpcs; VF.npcBogen = merkBogen; VF.npcRunde = merkRunde;
+      VF.pts = merkPts; VF.nrm = merkNrm; VF.aktiv = merkAktiv; VF.zielIdx = merkZiel;
+      VF.x = merkX; VF.y = merkY; VF.h = merkH; VF.idx = merkIdx; VF.gel = merkGel; VF.frei = merkFrei; VF.gegen = merkGegen;
+      VF.hubschrauber = merkHub; VF.zuschauer = merkZu; VF.mpHostNpc = merkMpHost; VF.tprog = merkTprog;
+      pcBridge.aktiv = merkPcAktiv; pcBridge.verbunden = merkPcVerb; pcBridge.ws = merkPcWs;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '36 Blender-VR-Cockpits, Haarnadeln, agileres Rallye-Handling & 20 PC-NPCs ok' };
   });

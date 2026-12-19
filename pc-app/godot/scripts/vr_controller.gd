@@ -1,9 +1,10 @@
 class_name VrController
 extends Node3D
 
-## OpenXR VR Controller for OmegaSim PC App.
-## Supports 3 VR camera modes: Cockpit/Hood (with optional Horizon Lock), Chase VR, Spectator VR.
-## Includes a curved diegetic 3D HUD (Speed, Gear, RPM bar, Rallye Pacenote only; no trick banners).
+## OpenXR VR Controller for OmegaSim PC App (v1.9.83).
+## Positions the VR headset at each car's exact Blender-modeled vr_eye inside the 3D cockpit.
+## Supports 3 VR camera modes: Cockpit (with Horizon Lock), Chase VR, Spectator VR.
+## Diegetic 3D HUD shows ONLY speed, gear, RPM bar, and rally pacenote (no trick banners).
 
 signal vr_state_changed(active: bool, message: String)
 
@@ -29,6 +30,8 @@ func _ready() -> void:
 	xr_origin.name = "XROrigin"
 	xr_cam = XRCamera3D.new()
 	xr_cam.name = "XRCamera"
+	xr_cam.near = 0.08
+	xr_cam.far = 2600.0
 	xr_origin.add_child(xr_cam)
 	add_child(xr_origin)
 	_build_diegetic_hud()
@@ -85,7 +88,7 @@ func _build_diegetic_hud() -> void:
 	vb.add_child(_hud_note)
 
 	var qm: QuadMesh = QuadMesh.new()
-	qm.size = Vector2(0.85, 0.27)
+	qm.size = Vector2(0.72, 0.22)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -94,7 +97,8 @@ func _build_diegetic_hud() -> void:
 	_hud_mesh = MeshInstance3D.new()
 	_hud_mesh.mesh = qm
 	_hud_mesh.material_override = mat
-	_hud_mesh.position = Vector3(0.0, -0.18, -1.25)
+	# Compact readout hovering cleanly above the dashboard cowl
+	_hud_mesh.position = Vector3(0.0, 0.14, -1.18)
 	xr_cam.add_child(_hud_mesh)
 
 func toggle_vr() -> bool:
@@ -145,13 +149,13 @@ func cycle_cam_mode() -> String:
 		vr_state_changed.emit(true, last_status)
 	return CAM_MODES[cam_mode_idx]
 
-func update_pose(car_xform: Transform3D, cam_basis_yaw_only: Basis, spectator_anchor: Vector3) -> void:
+func update_pose(car_xform: Transform3D, cam_basis_yaw_only: Basis, spectator_anchor: Vector3, vr_eye_local: Vector3 = Vector3(0.30, 0.98, 0.0), units_per_m: float = 1.86046) -> void:
 	if not vr_active:
 		return
-	var use_basis: Basis = cam_basis_yaw_only if horizon_lock else car_xform.basis
+	var use_basis: Basis = cam_basis_yaw_only if horizon_lock else car_xform.basis.orthonormalized()
 	match cam_mode_idx:
-		0: # Seated cockpit/hood view with optional horizon lock
-			xr_origin.global_position = car_xform.origin + use_basis * Vector3(0.0, 2.05, 0.35)
+		0: # Seated Blender VR Cockpit at exact car-specific vr_eye
+			xr_origin.global_position = car_xform.origin + use_basis * (vr_eye_local * units_per_m)
 			xr_origin.global_basis = use_basis * Basis(Vector3.UP, PI)
 		1: # Chase VR
 			xr_origin.global_position = car_xform.origin + cam_basis_yaw_only * Vector3(0.0, 3.6, -9.2)
