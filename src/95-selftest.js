@@ -48578,3 +48578,69 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'DiRT Rally 1.0 Handling: Lastwechsel, Scandi-Flick, LFB, Schotter-Plateau, Handbremse, Kuppen & 4x6x2 Stabilitaet ok' };
   });
+
+  stAdd('Strecken-Screen Rundenzeiten-Skalierung v1.9.87', () => {
+    const f = [];
+    const merkTab = document.querySelector('.tab.active');
+    const merkDash = ($('race-dash') || {}).dataset ? $('race-dash').dataset.screen : '';
+    const merkState = raceState;
+    const merkGarage = garage.slice();
+    const merkLaps = raceLapTimes.slice();
+    const merkCockpit = document.body.dataset.cockpit;
+    const tab = $('ov-tab');
+    try {
+      showTab('race');
+      document.body.dataset.cockpit = 'acc';
+      cockpitScreenZu('uebersicht');
+      raceLapTimes.length = 0;
+      [12450, 11830, 12010, 11640, 11920].forEach((ms, i) => raceLapTimes.push({ lap: i + 1, ms }));
+      let fs1 = 0, fsViel = 0;
+      for (const n of [1, 2, 4, 7]) {
+        garage.length = 0;
+        for (let k = 2; k <= n; k++) {
+          garage.push({
+            device: { id: 'ov87-' + k }, role: 'ghost', alias: 'Gegner ' + k, color: '#ff6644',
+            race: { laps: [{ lap: 1, ms: 11800 + k * 120 }] },
+          });
+        }
+        for (const stMode of ['racing', 'finished']) {
+          raceState = stMode;
+          ovScreenRender();
+          for (const strafe of [false, true]) {
+            if (strafe) tab.classList.add('ov-mit-strafe');
+            else tab.classList.remove('ov-mit-strafe');
+            const label = 'n=' + n + ' ' + stMode + (strafe ? ' +strafe' : '');
+            if (tab.scrollWidth > tab.clientWidth + 1) f.push(label + ': #ov-tab overflow ' + tab.scrollWidth + '>' + tab.clientWidth);
+            const rows = [...tab.querySelectorAll('.ov-zeile:not(.ov-kopfz)')];
+            for (const row of rows) {
+              const nm = row.querySelector('.ov-name');
+              if (nm && nm.getBoundingClientRect().width < 40) f.push(label + ': .ov-name zu schmal ' + Math.round(nm.getBoundingClientRect().width) + 'px');
+              for (const z of row.querySelectorAll('.ov-zeit')) {
+                if (getComputedStyle(z).display !== 'none' && z.scrollWidth > z.clientWidth + 1) {
+                  f.push(label + ': .ov-zeit overflow ' + z.scrollWidth + '>' + z.clientWidth);
+                }
+              }
+            }
+            if (stMode === 'racing' && !strafe) {
+              const fs = parseFloat(getComputedStyle(tab).fontSize) || 0;
+              if (n === 1) fs1 = fs;
+              if (n === 7) fsViel = fs;
+            }
+          }
+        }
+      }
+      if (!(fs1 > fsViel)) f.push('Schrift skaliert nicht: 1 Auto=' + fs1 + 'px vs 7 Autos=' + fsViel + 'px');
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      raceLapTimes.length = 0; merkLaps.forEach((l) => raceLapTimes.push(l));
+      raceState = merkState;
+      if (merkCockpit) document.body.dataset.cockpit = merkCockpit;
+      if (tab) tab.classList.remove('ov-mit-strafe');
+      cockpitScreenZu(merkDash || 'main');
+      ovScreenRender();
+      if (merkTab) merkTab.click();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Rennuebersicht 1/2/4/7 Autos (live/fertig/strafe): 0 Ueberlauf, Namen sichtbar, sauber skaliert' };
+  });

@@ -2425,23 +2425,24 @@
   .ov-tab { display: grid; align-content: start; gap: 2px; overflow-y: auto;
     container-type: inline-size;
     font-family: monospace; font-variant-numeric: tabular-nums;
-    font-size: clamp(10px, min(4.2vh, 3.25cqw), 22px); }
-  .ov-tab[data-autos="1"] { font-size: clamp(12px, min(7.6vh, 3.55cqw), 38px); }
-  .ov-tab[data-autos="2"] { font-size: clamp(11.5px, min(6.2vh, 3.45cqw), 32px); }
-  .ov-tab[data-autos="3"] { font-size: clamp(10.5px, min(5.0vh, 3.35cqw), 27px); }
-  .ov-tab[data-autos="4"] { font-size: clamp(10px, min(4.2vh, 3.25cqw), 23px); }
-  .ov-tab[data-autos="6"] { font-size: clamp(9.5px, min(3.3vh, 3.05cqw), 18px); }
-  .ov-tab[data-autos="viel"] { font-size: clamp(8.5px, min(2.6vh, 2.85cqw), 14px); }
-  .ov-tab.ov-mit-strafe { font-size: clamp(9px, min(3.4vh, 2.75cqw), 18px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="1"] { font-size: clamp(11px, min(5.2vh, 3.9cqw), 30px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.4vh, 3.7cqw), 26px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.8vh, 3.5cqw), 22px); }
-  #race-ovscreen.ov-fertig .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.2vh, 3.3cqw), 19px); }
-  #race-ovscreen.ov-fertig .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(3.0vh, 2.95cqw), 17px); }
+    font-size: clamp(10px, min(3.8vh, 1.6vw), 18px); }
+  .ov-tab[data-autos="1"] { font-size: clamp(11px, min(4.6vh, 1.85vw), 22px); }
+  .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.2vh, 1.75vw), 20px); }
+  .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.8vh, 1.65vw), 18.5px); }
+  .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.5vh, 1.55vw), 17px); }
+  .ov-tab[data-autos="6"] { font-size: clamp(9px, min(3.0vh, 1.40vw), 15px); }
+  .ov-tab[data-autos="viel"] { font-size: clamp(8.5px, min(2.5vh, 1.25vw), 13.5px); }
+  .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(3.0vh, 1.25vw), 14.5px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="1"] { font-size: clamp(11px, min(4.4vh, 2.0vw), 22px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="2"] { font-size: clamp(10.5px, min(4.0vh, 1.9vw), 20px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="3"] { font-size: clamp(10px, min(3.6vh, 1.75vw), 18px); }
+  #race-ovscreen.ov-fertig .ov-tab[data-autos="4"] { font-size: clamp(9.5px, min(3.2vh, 1.65vw), 16.5px); }
+  #race-ovscreen.ov-fertig .ov-tab.ov-mit-strafe { font-size: clamp(8.5px, min(2.8vh, 1.35vw), 15px); }
   .ov-zeile { display: grid; align-items: center; position: relative;
-    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em;
-    gap: clamp(2px, .5vw, 6px);
-    padding: clamp(1px, .35vw, 4px) clamp(3px, .75vw, 8px);
+    font-size: min(1em, 3.05cqw);
+    grid-template-columns: 1.5em 0.8em minmax(max(44px, 4.8em), 1fr) 1.55em 1.55em 1.05em 4.8em 4.8em 3.55em;
+    gap: clamp(2px, .65cqw, 5px);
+    padding: clamp(1px, .35vw, 4px) clamp(3px, .75cqw, 7px);
     background: var(--gt3-tile); color: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius); }
   /* Das eigene Auto: eine Akzentleiste links statt einer Umrandung - auf einen Blick. */
@@ -2449,7 +2450,9 @@
     width: 3px; background: var(--gt3-tile-ink);
     border-radius: var(--gt3-radius) 0 0 var(--gt3-radius); }
   /* NACH DEM RENNEN (ov-fertig): die Spalte "letzte" ausgeblendet, nur die beste zaehlt. */
-  #race-ovscreen.ov-fertig .ov-zeile { grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em; }
+  #race-ovscreen.ov-fertig .ov-zeile {
+    font-size: min(1em, 3.80cqw);
+    grid-template-columns: 1.5em 0.8em minmax(max(44px, 4.8em), 1fr) 1.55em 1.55em 1.05em 4.8em 3.55em; }
   #race-ovscreen.ov-fertig .ov-zeile > .ov-letzte { display: none; }
   .ov-pos { color: var(--gt3-strip-ink); }
   /* Der Farbklecks des Autos, dieselbe Kennung wie in der Garage. */
@@ -2475,12 +2478,14 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ov-mit-strafe > .ov-zeile > .ov-strafe { display: block; }
   .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 4.8em 3.8em 4.8em; }
+    font-size: min(1em, 2.75cqw);
+    grid-template-columns: 1.5em 0.75em minmax(max(44px, 4.6em), 1fr) 1.5em 1.5em 1.0em 4.7em 4.7em 3.45em 3.9em; }
   #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.4em 0.95em minmax(0, 1fr) 1.9em 1.8em 1.1em 4.8em 3.8em 4.8em; }
+    font-size: min(1em, 3.25cqw);
+    grid-template-columns: 1.5em 0.75em minmax(max(44px, 4.6em), 1fr) 1.5em 1.5em 1.0em 4.7em 3.45em 3.9em; }
   /* Die zwei Bloecke des ACC-Boxenschirms (Entwurf B) gibt es nur in der Ansicht ACC. */
   .pit-mitte, .pit-werte { display: none; }
-  .ov-zeit { text-align: right; color: var(--gt3-tile-ink); font-weight: 800; font-size: 1.18em; letter-spacing: -.01em; }
+  .ov-zeit { text-align: right; color: var(--gt3-tile-ink); font-weight: 800; font-size: 1.08em; letter-spacing: -.01em; white-space: nowrap; }
   .ov-kopfz > .ov-zeit { font-size: 1em; font-weight: 600; color: var(--gt3-strip-ink); }
   /* Die schnellste Runde des Feldes violett, wie auf einer Zeittafel. */
   .ov-feldbeste { color: #c77dff; font-weight: 700; }
@@ -6186,46 +6191,50 @@
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab {
     background: linear-gradient(var(--acc-blau), var(--acc-blau)) 0 0 / 100% 2px no-repeat, var(--acc-feld);
     gap: 0; font-family: var(--k-font); font-variant-numeric: tabular-nums;
-    font-size: clamp(10px, min(4.8cqh, 3.25cqw), 24px); }
+    font-size: clamp(10px, min(4.2cqh, 1.60cqw), 18px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="1"] {
-    font-size: clamp(12px, min(10.5cqh, 3.65cqw), 42px); }
+    font-size: clamp(11px, min(4.8cqh, 1.85cqw), 22px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="2"] {
-    font-size: clamp(11.5px, min(8.4cqh, 3.55cqw), 36px); }
+    font-size: clamp(10.5px, min(4.4cqh, 1.75cqw), 20px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="3"] {
-    font-size: clamp(11px, min(6.8cqh, 3.45cqw), 30px); }
+    font-size: clamp(10px, min(4.0cqh, 1.65cqw), 18.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="4"] {
-    font-size: clamp(10.5px, min(5.5cqh, 3.35cqw), 25px); }
+    font-size: clamp(9.5px, min(3.7cqh, 1.55cqw), 17px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="6"] {
-    font-size: clamp(9.5px, min(4.3cqh, 3.15cqw), 20px); }
+    font-size: clamp(9px, min(3.2cqh, 1.40cqw), 15px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab[data-autos="viel"] {
-    font-size: clamp(8.5px, min(2.9cqh, 2.85cqw), 14px); }
+    font-size: clamp(8.5px, min(2.6cqh, 1.25cqw), 13.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen > .ov-tab.ov-mit-strafe {
-    font-size: clamp(9px, min(3.8cqh, 2.75cqw), 18px); }
+    font-size: clamp(8.5px, min(3.2cqh, 1.25cqw), 14.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="1"] {
-    font-size: clamp(10.5px, min(6.0cqh, 3.9cqw), 30px); }
+    font-size: clamp(11px, min(4.6cqh, 2.00cqw), 22px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="2"] {
-    font-size: clamp(10px, min(5.0cqh, 3.7cqw), 26px); }
+    font-size: clamp(10.5px, min(4.2cqh, 1.90cqw), 20px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="3"] {
-    font-size: clamp(9.5px, min(4.2cqh, 3.5cqw), 22px); }
+    font-size: clamp(10px, min(3.8cqh, 1.75cqw), 18px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab[data-autos="4"] {
-    font-size: clamp(9.5px, min(3.6cqh, 3.3cqw), 19px); }
+    font-size: clamp(9.5px, min(3.4cqh, 1.65cqw), 16.5px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig > .ov-tab.ov-mit-strafe {
-    font-size: clamp(8.5px, min(3.2cqh, 2.95cqw), 17px); }
+    font-size: clamp(8.5px, min(2.9cqh, 1.35cqw), 15px); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em;
-    background: none; border-radius: 0; padding: .38em .4em .32em;
+    font-size: min(1em, 3.05cqw);
+    grid-template-columns: 1.6em .75em minmax(max(44px, 4.8em), 1fr) 1.5em 1.6em 1.05em 4.8em 4.8em 3.55em;
+    background: none; border-radius: 0; padding: .36em .32em .30em;
     border-top: 1px solid rgba(255, 255, 255, .09); }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em; }
+    font-size: min(1em, 3.75cqw);
+    grid-template-columns: 1.6em .75em minmax(max(44px, 4.8em), 1fr) 1.5em 1.6em 1.05em 4.8em 3.55em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 4.6em 3.8em 4.6em; }
+    font-size: min(1em, 2.68cqw);
+    grid-template-columns: 1.55em .7em minmax(max(44px, 4.6em), 1fr) 1.5em 1.55em 1.0em 4.7em 4.7em 3.45em 3.9em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen.ov-fertig .ov-mit-strafe > .ov-zeile {
-    grid-template-columns: 1.85em .75em minmax(0, 1fr) 1.85em 2.1em 1.2em 4.6em 3.8em 4.6em; }
+    font-size: min(1em, 3.20cqw);
+    grid-template-columns: 1.55em .7em minmax(max(44px, 4.6em), 1fr) 1.5em 1.55em 1.0em 4.7em 3.45em 3.9em; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-zeile.ov-kopfz {
     display: grid; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-top: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopfz > span {
-    font-size: .6em; letter-spacing: .16em; text-transform: uppercase; color: #8e99ab; font-weight: 600;
-    overflow: hidden; white-space: nowrap; }
+    font-size: .6em; letter-spacing: .06em; text-transform: uppercase; color: #8e99ab; font-weight: 600;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-kopfz + .ov-zeile { border-top: 0; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-pos { text-align: center; font-weight: 700; color: #eef2f7; }
   body[data-cockpit="acc"] #race-dash #race-ovscreen .ov-name { font-weight: 600; }
@@ -6533,7 +6542,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.86</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.87</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7959,6 +7968,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Strecken-Screen im echten Cockpit (Rundenzeiten-Skalierung): In der Renn&#252;bersicht (#race-ovscreen) bezieht sich die Breitenskalierung (cqw) jetzt direkt auf die tats&#228;chliche Tabellenbreite statt auf den gesamten Bildschirm. Bei 1 bis 4 Autos (alleine, mit NPCs oder im Multiplayer) sowie mit Strafspalte laufen keine Zeiten oder R&#252;ckst&#228;nde mehr &#252;ber den Rand, und die Fahrzeug-/Spielernamen bleiben dauerhaft lesbar.</li>
         <li>Infinite Rallye (DiRT-Rally-1.0-Fahrphysik, WIP): Die gesamte 4-Rad-Rallyephysik wurde nach dem Vorbild von DiRT Rally 1.0 grundlegend &#252;berarbeitet. Eine echte dynamische 2.-Ordnungs-Lastverlagerung (Nicken, Wanken und Hub mit Feder-D&#228;mpfer-R&#252;ckprall) sorgt f&#252;r unmittelbares Lastwechsel-&#220;bersteuern beim Gaswegnehmen, pr&#228;zises Trail-Braking, echten Scandinavian Flick (Pendel-Gegenimpuls vor engen 1/2/3-Kurven und Haarnadeln) sowie vollwertiges Linksbremsen (gleichzeitiges Gas und Bremse per Gamepad, VR-Touch-Controllern oder Tastatur pflanzt die Nase bei aktivem Turbo-Ladedruck). Lose Bel&#228;ge (Schotter, Erde, Schnee, Matsch) erhalten ein breites, kontrollierbares 10&#176;-25&#176;-Schlupfplateau mit seitlichem Flankenkeil und Schotter-Bremskeil, w&#228;hrend Asphalt seinen scharfen, griffstarken Scheitel beh&#228;lt und Eis authentisch wenig R&#252;ckstellmoment liefert. Schnellere, kommunikative Lenkung ohne k&#252;nstlichen Drift-Gyro, deutlichere Antriebs-Charaktere (AWD-Frontzug im Drift, Gruppe-B-Turbo-Punch, RWD-Heckpendel bei 911/Stratos/Alpine, FWD-Lastwechsel und Zug aus Haarnadeln), feiner dosierbare Rallye-Schwellenbremsen, bissige hydraulische Handbremse mit sauberer Traktionserholung sowie realistische Kuppen-Entlastung bis nahe der Schwerelosigkeit mit lebendiger Fahrwerksr&#252;ckmeldung.</li>
         <li>WebXR-VR f&#252;r Meta Quest 3 (WIP): Direkt in der aktuellen WebGL-Engine gibt es jetzt in der virtuellen Garage den Knopf &#8222;VR (Quest / WebXR)&#8220; (erscheint automatisch im Meta Quest Browser und in WebXR-f&#228;higen PCVR-Browsern, auch in Infinite Rallye). Optimiert auf 90 Hz mit Fixed Foveated Rendering und leichtem Stereo-Renderpfad (ohne doppelte Ultra-Nachbearbeitung), 4 VR-Kameramodi (Cockpit VR mit Blender-3D-Innenr&#228;umen und mitdrehendem Lenkrad, Motorhaube VR, Verfolger VR und 1:50-Tisch VR neben der Bahn), Meta Quest Touch Plus Steuerung (Links: Stick lenken, Trigger bremsen, Grip Handbremse, X zentrieren, Y Auto zur&#252;cksetzen; Rechts: Trigger Gas, A Kamera wechseln, B Horizont-Sperre) sowie einem schlanken 3D-VR-HUD (Tempo, Gang, Drehzahl, Runde/Distanz und Rallye-Pacenote).</li>
         <li>Rollrennstrecken-Teppich (1:50) &amp; Kameras aller Autos (WIP): Unter Optionen &gt; Strecke und Umgebung &gt; Boden gibt es f&#252;r gebaute Strecken jetzt den neuen in Blender modellierten &#8222;Rollrennstrecken-Teppich (1:50)&#8220; mit Filz-/Teppichtextur, Normalmap und echten 1:50-Miniatur-Props (Laub- und Nadelb&#228;ume, B&#252;sche, rot-wei&#223;e Clip-On-Rennbanden mit Kollision, Reifenstapel, Streckenposten, Boxenzelt, Pylonen &amp; 100m-Schild). Au&#223;erdem wurden die Motorhauben-Kameras aller 45 fahrbaren Autos per 3D-Raycasting gepr&#252;ft und kalibriert (36 Autos angepasst, 4 bewusste Onboard-/T-Cam-Ansichten erhalten), und die Verfolgerkamera hebt sich bei h&#246;heren Fahrzeugen (z. B. Caravelle, K&#228;fer) leicht an.</li>
