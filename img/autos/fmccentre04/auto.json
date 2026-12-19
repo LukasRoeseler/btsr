@@ -567,5 +567,9 @@
     "tex": "rs1-fmc-centre04-No7.webp"
    }
   ]
+ },
+ "haube": {
+  "vor": 0.93,
+  "hoch": 1.0
  }
 }

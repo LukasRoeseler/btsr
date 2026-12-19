@@ -705,5 +705,9 @@
     "tex": "sc-cavallo-360-tsubashi.webp"
    }
   ]
+ },
+ "haube": {
+  "vor": 1.06,
+  "hoch": 0.83
  }
 }

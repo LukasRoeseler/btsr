@@ -90,6 +90,7 @@
     asphalt: 'img/tex/asphalt_n.webp',
     kies: 'img/tex/kies_n.webp',
     beton: 'img/tex/beton_n.webp',
+    teppich: 'img/tex/teppich_n.webp',
   };
   const vfUltraNmCache = Object.create(null);
   function vfUltraNormalWebpLaden(gl, nmTex, key, kacheln, alphaSrc, M) {

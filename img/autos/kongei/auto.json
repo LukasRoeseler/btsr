@@ -487,5 +487,9 @@
     "tex": "sc-kongei-kk8s-rs.webp"
    }
   ]
+ },
+ "haube": {
+  "vor": 1.2,
+  "hoch": 0.86
  }
 }

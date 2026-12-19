@@ -750,5 +750,9 @@
   },
   "gefedert": 1105.0
  },
- "livree": null
+ "livree": null,
+ "haube": {
+  "vor": 1.0,
+  "hoch": 0.95
+ }
 }

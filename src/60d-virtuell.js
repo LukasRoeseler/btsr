@@ -484,6 +484,10 @@
     { id: 'rore', name: 'Rasen (RoRe)', art: 'rasen', flock: true, breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
       ton: [[50, 66, 34], [88, 102, 56], [128, 118, 74]], erde: [112, 98, 74], trockenAb: 0.58, halmKontrast: 1.7,
       maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.0 },
+    // v1.9.84: Blender 1:50 Rollrennstrecken-Teppich (waehlbarer Untergrund fuer gebaute Strecken) mit Miniatur-Baeumen,
+    // Clip-On-Rennbanden, Reifenstapeln, Streckenposten, Boxenzelt und Pylonen (img/deko/teppich/).
+    { id: 'teppich', name: 'Rollrennstrecken-Teppich (1:50)', art: 'rasen', teppich: true, flock: true, breiteCm: 120, laengeCm: 120, spalten: 2, zeilen: 1,
+      ton: [[44, 84, 42], [64, 106, 52], [84, 116, 64]], maser: [0, 0, 0], kontrast: 0, ringCm: 1, poren: 0, ast: 0, glanz: 0.04 },
   ];
   const VF_ATLAS_B = 2048, VF_ATLAS_H = 1024;   // Bodenatlas (8 MB, mit Mipmaps 10,7 MB)
   // v1.5.88 BESTELLT: "Textur der Strecke verbessern (höhere Auflösung des Belages und der Randstreifen) - sieht vor allem
@@ -678,11 +682,12 @@
   function vfBaeumeUmschalten() {
     if (!VF.aktiv || !VF.gl) return;
     const gl = VF.gl, stil = vfBaumStil(), rasen = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen');
+    const istTeppich = !!(VF.flaeche && VF.flaeche.art && VF.flaeche.art.id === 'teppich');
     // v1.7.116: alte Puffer freigeben (jedes Umschalten liess einen Baumpuffer bis zum Fahrtende liegen)
     try { if (VF.baeume && VF.baeume.b) gl.deleteBuffer(VF.baeume.b); if (VF.weh && VF.weh.baeume && VF.weh.baeume.b) gl.deleteBuffer(VF.weh.baeume.b); } catch (e) {}
     VF.baeume = null; VF.baumOrte = []; VF.kbaumSzene = []; VF.kbaumStil = stil;
     if (VF.weh) VF.weh.baeume = null;
-    if (rasen && stil !== 'aus') {
+    if (rasen && !istTeppich && stil !== 'aus') {
       try {
         const B = vfBaeumeBauen(VF.pts, { nurOrte: vfBaumDatei(stil) });
         VF.baumOrte = B.orte;
@@ -2862,9 +2867,120 @@
     // v1.8.270: Szenerie der Nuerburgring Nordschleife aus OpenStreetMap (ODbL), tools/strecken/nordschleife_szene.py; Gebaeude, T13-Gantry, Bruecken, Posten.
     nordszene: { pfad: 'img/strecken/nordschleife/', basis: 'szene' },
     reifen: { pfad: 'img/deko/reifen/', basis: 'modell' },
+    // v1.9.84: 8 Blender 1:50 Miniatur-Props fuer den waehlbaren Rollrennstrecken-Teppich
+    teppich: { pfad: 'img/deko/teppich/', basis: 'modell', schatten: true },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
   };
+  // v1.9.84: Deterministische 1:50 Diorama-Bestueckung (Rennbanden, Reifenstapel, Baeume, Buesche, Streckenposten,
+  // Boxenzelt, Pylonen) fuer den Rollrennstrecken-Teppich auf gebauten Strecken. Null Ueberlappung mit Fahrbahn/Randstein.
+  function vfTeppichPropsBauen(pts, nrm, tiles, bucht, freiKasten, boxSeite) {
+    const inst = [], kasten = [];
+    if (!Array.isArray(pts) || pts.length < 8) return { inst, kasten };
+    const n = pts.length, halb = vfHalbW(), kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    const minDist = halb + kerb + 1.0;
+    const barOff = halb + kerb + 2.4;
+    const rnd = vfZufall(1950 + n);
+    const inFrei = (x, y, pad) => {
+      if (!freiKasten || !freiKasten.length) return false;
+      for (let i = 0; i < freiKasten.length; i++) {
+        const k = freiKasten[i];
+        if (k && Math.abs(x - k.x) < (k.r || 4) + pad && Math.abs(y - k.y) < (k.r || 4) + pad) return true;
+      }
+      return false;
+    };
+    const safePt = (x, y, pad) => (typeof dekoAbstBahn === 'function' ? dekoAbstBahn(x, y, pts) : 999) >= minDist + pad && !inFrei(x, y, pad);
+    // Kumulative Bogenlaenge fuer gleichmaessige Abstimmung von Banden, Posten und Baeumen
+    const sArr = new Float32Array(n);
+    for (let i = 1; i < n; i++) sArr[i] = sArr[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    const totalLen = sArr[n - 1] || 1;
+    // 1. Interlocking 1:50 clip-on racing barriers (var 3) + corner tire stacks (var 4)
+    const barStep = 9.5;
+    let nextBarS = 0, lastTireS = -999, nextPostS = 80;
+    for (let i = 0; i < n; i++) {
+      const s = sArr[i];
+      if (s < nextBarS) continue;
+      nextBarS = s + barStep;
+      const p = pts[i], q = pts[(i + 1) % n], pPrev = pts[(i - 2 + n) % n];
+      const tx = q.x - p.x, tz = q.y - p.y, tl = Math.hypot(tx, tz) || 1;
+      const hDeg = Math.atan2(tx, tz) * 180 / Math.PI;
+      const nx = nrm[i] ? nrm[i].x : (-tz / tl), nz = nrm[i] ? nrm[i].y : (tx / tl);
+      const tx0 = p.x - pPrev.x, tz0 = p.y - pPrev.y;
+      const cross = tx0 * tz - tz0 * tx;
+      const isTurn = Math.abs(cross) > 0.35 * Math.hypot(tx0, tz0) * tl;
+      for (const sg of [1, -1]) {
+        const extra = (bucht && sg === boxSeite) ? (bucht[i] || 0) : 0;
+        const bx = p.x + nx * sg * (barOff + extra);
+        const bz = p.y + nz * sg * (barOff + extra);
+        if (!safePt(bx, bz, 0.2)) continue;
+        // On sharp outer corners place a miniature tire wall (var 4), else red/white clip-on barrier (var 3)
+        const isOuter = isTurn && ((cross > 0 && sg < 0) || (cross < 0 && sg > 0));
+        if (isOuter && s - lastTireS > 32) {
+          lastTireS = s;
+          inst.push([bx + nx * sg * 0.6, bz + nz * sg * 0.6, hDeg, 2.5, 4, 'teppich']);
+          kasten.push({ x: bx + nx * sg * 0.6, y: bz + nz * sg * 0.6, h: hDeg, L: 7.4, B: 2.0, r: 4.0, kol: true });
+        } else {
+          const rot = sg > 0 ? hDeg : hDeg + 180;
+          inst.push([bx, bz, rot, 2.25, 3, 'teppich']);
+          kasten.push({ x: bx, y: bz, h: hDeg, L: 9.8, B: 1.0, r: 5.2, kol: true });
+        }
+      }
+      // 2. Miniature marshal posts (var 5) & cones/100m brake board (var 7)
+      if (s >= nextPostS) {
+        nextPostS = s + 240;
+        const sgP = (Math.floor(s / 240) % 2 === 0) ? 1 : -1;
+        const mx = p.x + nx * sgP * (barOff + 5.8 + ((bucht && sgP === boxSeite) ? (bucht[i] || 0) : 0));
+        const mz = p.y + nz * sgP * (barOff + 5.8 + ((bucht && sgP === boxSeite) ? (bucht[i] || 0) : 0));
+        if (safePt(mx, mz, 1.5)) inst.push([mx, mz, hDeg + (sgP > 0 ? 180 : 0), 5.6, 5, 'teppich']);
+      }
+      if (isTurn) {
+        const iPre = (i - 3 + n) % n;
+        const pp = pts[iPre], np_ = nrm[iPre] || { x: nx, y: nz };
+        const sgO = cross > 0 ? -1 : 1;
+        const cx = pp.x + np_.x * sgO * (barOff + 2.6 + ((bucht && sgO === boxSeite) ? (bucht[iPre] || 0) : 0));
+        const cz = pp.y + np_.y * sgO * (barOff + 2.6 + ((bucht && sgO === boxSeite) ? (bucht[iPre] || 0) : 0));
+        if (safePt(cx, cz, 1.0) && rnd() < 0.28) inst.push([cx, cz, hDeg, 3.8, 7, 'teppich']);
+      }
+    }
+    // 3. Paddock tent (var 6) near Start/Finish straight
+    if (tiles && tiles.length) {
+      let sIdx = pts.findIndex((p) => p.tile >= 0 && tiles[p.tile] && tiles[p.tile].type === TILE_TYPE.START);
+      if (sIdx < 0) sIdx = 0;
+      const sp = pts[sIdx], sq = pts[(sIdx + 1) % n], sn = nrm[sIdx] || { x: 1, y: 0 };
+      const sh = Math.atan2(sq.x - sp.x, sq.y - sp.y) * 180 / Math.PI;
+      const sgT = -boxSeite;
+      for (const offAlong of [-14, 14]) {
+        const idxT = (sIdx + offAlong + n) % n;
+        const ptT = pts[idxT], nT = nrm[idxT] || sn;
+        const tx = ptT.x + nT.x * sgT * (barOff + 9.5);
+        const tz = ptT.y + nT.y * sgT * (barOff + 9.5);
+        if (safePt(tx, tz, 4.0)) inst.push([tx, tz, sh + (sgT > 0 ? 90 : -90), 8.2, 6, 'teppich']);
+      }
+    }
+    // 4. Clustered 1:50 miniature deciduous trees (var 0), conifers (var 1) & shrubs (var 2)
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      if (pts[i].x < x0) x0 = pts[i].x; if (pts[i].x > x1) x1 = pts[i].x;
+      if (pts[i].y < z0) z0 = pts[i].y; if (pts[i].y > z1) z1 = pts[i].y;
+    }
+    const pad = Math.min(180, Math.max(95, totalLen * 0.14));
+    x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+    let placed = 0;
+    for (let grp = 0; grp < 38 && placed < 150; grp++) {
+      const gx = x0 + rnd() * (x1 - x0), gz = z0 + rnd() * (z1 - z0);
+      const cnt = 2 + Math.floor(rnd() * 4);
+      for (let k = 0; k < cnt && placed < 150; k++) {
+        const ox = gx + (rnd() - 0.5) * 28, oz = gz + (rnd() - 0.5) * 28;
+        if (!safePt(ox, oz, 5.2)) continue;
+        const pick = rnd();
+        const vId = pick < 0.44 ? 0 : (pick < 0.78 ? 1 : 2);
+        const sc = vId === 2 ? (3.6 + rnd() * 2.4) : (vId === 1 ? (16.5 + rnd() * 7.5) : (14.5 + rnd() * 6.5));
+        inst.push([ox, oz, rnd() * 360, sc, vId, 'teppich']);
+        placed++;
+      }
+    }
+    return { inst, kasten };
+  }
   const vfKmodellP = {};
   function vfBildPixel(src) {
     return new Promise((ok, fehl) => {
@@ -2980,7 +3096,11 @@
     // v1.8.70: sechste Zahl = Bodenhoehe der Instanz (echte Strecke: Gelaende g; die Szenerie-Modelle haben ihre Hoehe schon).
     const hB = (x, z, id) => (VF.gel && !(VF_KMODELLE[id] && VF_KMODELLE[id].basis === 'szene')) ? vfGelG(x, z) : 0;
     (VF.kbaumSzene || []).forEach((o, i) => dazu(stil, [o[0], o[1], ((i * 137.508) % 360) * Math.PI / 180, o[2], i, hB(o[0], o[1], stil)]));
-    (VF.kbaumDeko || []).forEach((o) => dazu(o[5] || stil, [o[0], o[1], o[2] * Math.PI / 180, o[3], o[4] || 0, hB(o[0], o[1], o[5] || stil)]));
+    (VF.kbaumDeko || []).forEach((o) => {
+      // On Rollrennstrecken-Teppich, toggling Baeume=Aus hides miniature trees/shrubs (variants 0..2) while keeping barriers & props
+      if (o[5] === 'teppich' && VF.kbaumStil === 'aus' && (o[4] | 0) <= 2) return;
+      dazu(o[5] || stil, [o[0], o[1], o[2] * Math.PI / 180, o[3], o[4] || 0, hB(o[0], o[1], o[5] || stil)]);
+    });
     const weg = () => {
       if (VF.kbaum) VF.kbaum.liste.forEach((L) => L.inst.forEach((I) => { if (I.b) gl.deleteBuffer(I.b); if (I.sichtB) gl.deleteBuffer(I.sichtB); }));
       VF.kbaum = null;
@@ -11535,9 +11655,12 @@
     const nah = id === 'nah', naeher = id === 'naeher';
     // v1.7.132: das RC Flugzeug ist gut doppelt so lang wie ein Auto - die Verfolger-Kameras stehen weiter weg.
     const fk = VF.flieger ? 2.2 : 1;
-    const hinten = (naeher ? 6.5 : (nah ? 9 : 15)) * fk, hoehe = (naeher ? 2.8 : (nah ? 3.8 : 8)) * fk, tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
+    // v1.9.84: Hoehere Autos (z. B. Caravelle 1.74m, Kaefer 1.58m) heben die Verfolgerkamera leicht an.
+    const hAutoM = (VF.modell && VF.modell.meta && VF.modell.meta.physik && typeof VF.modell.meta.physik.hoehe === 'number') ? VF.modell.meta.physik.hoehe : 0;
+    const hExtra = (!VF.flieger && !VF.hubschrauber && hAutoM > 1.45) ? Math.min(0.65, (hAutoM - 1.45) * 1.4) : 0;
+    const hinten = (naeher ? 6.5 : (nah ? 9 : 15)) * fk, hoehe = (naeher ? 2.8 : (nah ? 3.8 : 8)) * fk + hExtra, tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
     // Gedreht kreist der SOLL-Ort um das Auto; die Nachfuehrung (tau) bleibt dieselbe.
-    const zh = (naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk, vor = (naeher ? 7 : (nah ? 8 : 12)) * fk;
+    const zh = (naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk + hExtra * 0.5, vor = (naeher ? 7 : (nah ? 8 : 12)) * fk;
     // Der Hubschrauber fliegt in der Hoehe (VF.z): Kamera und Ziel folgen mit, der Kreis dreht um den Flugort.
     const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
     // v1.8.210: Im Drift folgt die Verfolgerkamera weich zu 72 % dem Bewegungsvektor statt starr der Fahrzeugnase ->
@@ -13006,7 +13129,15 @@
     if (VF.flaeche && VF.flaeche.art && !VF.ar && !VF.marker && !vfHimmelStatt()) {   // v1.8.45: mit Himmel keine Zimmerwaende (v1.8.95: auch Carrera ab Werk)
       try { const W = vfWaendeBauen(VF.pts, VF.flaeche.art); if (VF.ultra) Array.prototype.push.apply(W, vfDeckeDaten(VF.pts, VF.flaeche.art)); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); VF.waende = { b, n: W.length / 6 }; } catch (e) { VF.waende = null; }
     }
-    if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
+    if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.id === 'teppich' && !VF.gel && !VF.rallye && !VF.ar && !VF.marker) {
+      // v1.9.84: Blender 1:50 Rollrennstrecken-Teppich setzt eigene Miniatur-Baeume, Banden, Reifenstapel & Props.
+      VF.kbaumStil = vfBaumStil();
+      try {
+        const TP = vfTeppichPropsBauen(VF.pts, VF.nrm, tiles, VF.boxBucht ? VF.boxBucht.b : null, VF.dekoKasten || [], VF_BOX_SEITE);
+        if (TP.inst.length) VF.kbaumDeko = (VF.kbaumDeko || []).concat(TP.inst);
+        if (TP.kasten.length) VF.dekoKasten = (VF.dekoKasten || []).concat(TP.kasten);
+      } catch (e) { log('Virtuell: Teppich-Props: ' + e.message, 'warn'); }
+    } else if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
       // v1.7.84: Baeume abschaltbar (vfBaeumeAn); die Grasbueschel bleiben.
       // v1.7.88: Stil (Modell, Low-Poly, aus); Low-Poly nur die Orte, gezeichnet von vfKbaumMalen.
       const stil = vfBaumStil(); VF.kbaumStil = stil;   // v1.7.90: auch 'laub'

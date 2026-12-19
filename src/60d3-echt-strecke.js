@@ -446,6 +446,7 @@
     beton:   'img/tex/beton.webp',
     eiche:   'img/tex/eiche.webp',
     stein:   'img/tex/stein.webp',
+    teppich: 'img/tex/teppich.webp',
   };
   const vfPbrCache = Object.create(null);
   function vfPbrBild(key) {
@@ -560,7 +561,7 @@
   // v1.9.53: Scharfe WebP-Boden-Texturen fuer Rasen, RoRe, Eiche, Grau-Eiche und Stein mit Aufloesungs-LOD & Ultra-Normalen.
   function vfBodenPbrNachladen(gl, flaeche, art, q) {
     if (!gl || !flaeche || !flaeche.txBoden || !art) return;
-    const key = art.art === 'rasen' ? 'rasen' : (art.id === 'stein' ? 'stein' : (art.id === 'eiche' || art.id === 'grau' ? 'eiche' : ''));
+    const key = art.id === 'teppich' ? 'teppich' : (art.art === 'rasen' ? 'rasen' : (art.id === 'stein' ? 'stein' : (art.id === 'eiche' || art.id === 'grau' ? 'eiche' : '')));
     if (!key) return;
     vfPbrBild(key).then((img) => {
       if (!img || !gl || typeof VF === 'undefined' || VF.gl !== gl || VF.flaeche !== flaeche) return;
@@ -570,7 +571,7 @@
       cv.width = W; cv.height = H;
       const cx = cv.getContext('2d');
       if (!cx) return;
-      if (key === 'rasen') {
+      if (key === 'rasen' || key === 'teppich') {
         const kx = 4, ky = 2, sx = W / kx, sy = H / ky;
         for (let ty = 0; ty < ky; ty++) for (let txI = 0; txI < kx; txI++) cx.drawImage(img, txI * sx, ty * sy, sx, sy);
       } else if (key === 'stein') {
@@ -620,8 +621,12 @@
       vfPbrHoch(gl, flaeche.txBoden, W, H, d, rep, rep, q, 8);
       if (flaeche.nm && flaeche.nm.boden && typeof vfNormalKarteDaten === 'function' && typeof VF_MATERIAL !== 'undefined') {
         const mat = art.art === 'rasen' ? VF_MATERIAL.rasen : VF_MATERIAL.boden;
-        const nm = vfNormalKarteDaten({ w: W, h: H, d }, mat, art.art === 'rasen');
-        vfPbrHoch(gl, flaeche.nm.boden, nm.w, nm.h, nm.d, rep, rep, q, 8);
+        if (key === 'teppich' && typeof vfUltraNormalWebpLaden === 'function' && vfUltraNormalWebpLaden(gl, flaeche.nm.boden, 'teppich', 2, d, mat)) {
+          /* Ultra-Normalmap img/tex/teppich_n.webp geladen */
+        } else {
+          const nm = vfNormalKarteDaten({ w: W, h: H, d }, mat, art.art === 'rasen');
+          vfPbrHoch(gl, flaeche.nm.boden, nm.w, nm.h, nm.d, rep, rep, q, 8);
+        }
       }
     });
   }

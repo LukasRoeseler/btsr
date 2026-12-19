@@ -48172,3 +48172,54 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '36 Blender-VR-Cockpits, Haarnadeln, agileres Rallye-Handling & 20 PC-NPCs ok' };
   });
+
+  stAdd('Rollrennstrecken-Teppich (1:50) & Kamera-Kalibrierung v1.9.84', async () => {
+    const f = [];
+    // 1. Rollrennstrecken-Teppich (1:50) registered, translated & builds clean non-overlapping props
+    const tep = VF_BOEDEN.find((b) => b.id === 'teppich');
+    if (!tep || tep.art !== 'rasen' || !tep.flock) f.push('VF_BOEDEN teppich fehlt/ungueltig');
+    if (!VF_KMODELLE.teppich || VF_KMODELLE.teppich.pfad !== 'img/deko/teppich/') f.push('VF_KMODELLE.teppich fehlt');
+    if (!I18N_EN['Rollrennstrecken-Teppich (1:50)'] || !I18N_ES['Rollrennstrecken-Teppich (1:50)']) f.push('Uebersetzung Rollrennstrecken-Teppich fehlt');
+    const tr = codeToTrack('SG8R3G4R3G8R3G4R3');
+    const pts = trackCenterline(tr.tiles), nrm = trackNormals(pts);
+    const TP = vfTeppichPropsBauen(pts, nrm, tr.tiles, null, [], -1);
+    const vars = new Set(TP.inst.map((o) => o[4]));
+    for (const req of [0, 1, 2, 3]) if (!vars.has(req)) f.push('Teppich-Variante fehlt: ' + req);
+    if (!TP.kasten.length) f.push('Teppich-Banden ohne Kollision');
+    const halb = vfHalbW(), kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2;
+    const onRoad = TP.inst.filter((o) => dekoAbstBahn(o[0], o[1], pts) < halb + kerb);
+    if (onRoad.length) f.push('Teppich-Props auf Fahrbahn/Randstein: ' + onRoad.length);
+    try {
+      const mj = await fetch('img/deko/teppich/modell.json').then((r) => r.json());
+      if (!mj || mj.varianten !== 8 || !Array.isArray(mj.teile) || mj.teile.length !== 8) f.push('teppich modell.json ungueltig');
+    } catch (e) { f.push('teppich modell.json nicht ladbar'); }
+
+    // 2. Calibrated WebGL haube views across key previously broken/missing cars + preserved onboard/T-cam
+    const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_yaris', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
+    for (const cid of checkCars) {
+      const aj = await fetch('img/autos/' + cid + '/auto.json').then((r) => r.json());
+      const hb = aj && aj.haube;
+      if (!hb || typeof hb.vor !== 'number' || typeof hb.hoch !== 'number') { f.push(cid + ': haube fehlt'); continue; }
+      if (cid === 'caravelle' || cid === 'fusca' || cid === 'kaefer') {
+        if (!(typeof hb.seite === 'number' && hb.fovH >= 90)) f.push(cid + ': onboard haube ueberschrieben');
+      } else if (cid === 'formel26') {
+        if (Math.abs(hb.vor - (-0.3)) > 0.01 || Math.abs(hb.hoch - 1.24) > 0.01) f.push('formel26: T-cam ueberschrieben');
+      } else if (cid.startsWith('rally_') && hb.vor < 0.70) {
+        f.push(cid + ': haube noch zu weit hinten (' + hb.vor + ')');
+      }
+    }
+
+    // 3. Tall-car chase camera lift (caravelle 1.74m > standard v5r 1.11m)
+    const merkMod = VF.modell, merkKam = VF.kam, merkX = VF.x, merkY = VF.y, merkH = VF.h, merkFl = VF.flieger, merkHu = VF.hubschrauber, merkDp = VF.dp;
+    try {
+      VF.x = 0; VF.y = 0; VF.h = 0; VF.flieger = false; VF.hubschrauber = false; VF.dp = null;
+      VF.kam = null; VF.modell = { meta: { physik: { hoehe: 1.11 } } };
+      const kLow = vfKameraBasis('naeher', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
+      VF.kam = null; VF.modell = { meta: { physik: { hoehe: 1.74 } } };
+      const kTall = vfKameraBasis('naeher', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
+      if (!(kTall.auge[1] > kLow.auge[1] + 0.25)) f.push('Hohes Auto hebt Verfolgerkamera nicht an: ' + kLow.auge[1] + ' vs ' + kTall.auge[1]);
+    } finally {
+      VF.modell = merkMod; VF.kam = merkKam; VF.x = merkX; VF.y = merkY; VF.h = merkH; VF.flieger = merkFl; VF.hubschrauber = merkHu; VF.dp = merkDp;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Teppich 1:50 (' + TP.inst.length + ' Props, 0 auf Bahn), 11/11 Hauben & Verfolger-Anhebung ok' };
+  });

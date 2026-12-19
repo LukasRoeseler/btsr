@@ -477,5 +477,9 @@
     "tex": "sc-spirit-300-sport.webp"
    }
   ]
+ },
+ "haube": {
+  "vor": 1.07,
+  "hoch": 0.86
  }
 }

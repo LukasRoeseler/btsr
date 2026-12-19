@@ -1117,5 +1117,9 @@
     "tex": "ls2-morley-r900-socata.webp"
    }
   ]
+ },
+ "haube": {
+  "vor": 1.35,
+  "hoch": 0.85
  }
 }
