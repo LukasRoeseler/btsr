@@ -28,7 +28,7 @@
   function pcBridgeVerbunden() { return !!(pcBridge && pcBridge.verbunden && pcBridge.ws && pcBridge.ws.readyState === 1); }
   function pcBridgeWebGlSparen() {
     if (!pcBridge || !pcBridge.aktiv || !pcBridgeVerbunden() || !pcBridge.webGlSparen) return false;
-    if (typeof VF !== 'undefined' && VF && (VF.ar || VF.marker)) return false;
+    if (typeof VF !== 'undefined' && VF && (VF.ar || VF.marker || VF.vr)) return false;
     return true;
   }
   function pcBridgeSpeichern() {

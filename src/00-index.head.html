@@ -4169,6 +4169,7 @@
   .vg-vorschau .vf-los-zeile { flex-wrap: wrap; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 0; min-width: 0; }
   .vf-ar-knopf { order: 3; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
+  .vf-vr-knopf { order: 4; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
   /* v1.7.55: AR mit Marker und Gyro-AR nebeneinander unter Losfahren (ARCore, wo es das gibt, darunter) */
   .vf-ar-knopf[data-vf="ar"], .vf-ar-knopf[data-vf="ar-gyro"] { flex: 1 1 calc(50% - 5px); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* v1.1.11: Streckenbild gross zeigen (Screenshot oder lange druecken), statt nur herunterzuladen. */
@@ -6532,7 +6533,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.84</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.85</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7958,6 +7959,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>WebXR-VR f&#252;r Meta Quest 3 (WIP): Direkt in der aktuellen WebGL-Engine gibt es jetzt in der virtuellen Garage den Knopf &#8222;VR (Quest / WebXR)&#8220; (erscheint automatisch im Meta Quest Browser und in WebXR-f&#228;higen PCVR-Browsern, auch in Infinite Rallye). Optimiert auf 90 Hz mit Fixed Foveated Rendering und leichtem Stereo-Renderpfad (ohne doppelte Ultra-Nachbearbeitung), 4 VR-Kameramodi (Cockpit VR mit Blender-3D-Innenr&#228;umen und mitdrehendem Lenkrad, Motorhaube VR, Verfolger VR und 1:50-Tisch VR neben der Bahn), Meta Quest Touch Plus Steuerung (Links: Stick lenken, Trigger bremsen, Grip Handbremse, X zentrieren, Y Auto zur&#252;cksetzen; Rechts: Trigger Gas, A Kamera wechseln, B Horizont-Sperre) sowie einem schlanken 3D-VR-HUD (Tempo, Gang, Drehzahl, Runde/Distanz und Rallye-Pacenote).</li>
         <li>Rollrennstrecken-Teppich (1:50) &amp; Kameras aller Autos (WIP): Unter Optionen &gt; Strecke und Umgebung &gt; Boden gibt es f&#252;r gebaute Strecken jetzt den neuen in Blender modellierten &#8222;Rollrennstrecken-Teppich (1:50)&#8220; mit Filz-/Teppichtextur, Normalmap und echten 1:50-Miniatur-Props (Laub- und Nadelb&#228;ume, B&#252;sche, rot-wei&#223;e Clip-On-Rennbanden mit Kollision, Reifenstapel, Streckenposten, Boxenzelt, Pylonen &amp; 100m-Schild). Au&#223;erdem wurden die Motorhauben-Kameras aller 45 fahrbaren Autos per 3D-Raycasting gepr&#252;ft und kalibriert (36 Autos angepasst, 4 bewusste Onboard-/T-Cam-Ansichten erhalten), und die Verfolgerkamera hebt sich bei h&#246;heren Fahrzeugen (z. B. Caravelle, K&#228;fer) leicht an.</li>
         <li>VR-Innenr&#228;ume, PC-Grafik-Upgrade, agileres Rallye-Handling &amp; 20 PC-NPCs (WIP): Alle 36 fehlenden oder vereinfachten Autos haben jetzt in Blender modellierte 3D-VR-Cockpits samt normalgemapptem PBR-Atlas, mitdrehendem Lenkrad, Schaltblitz-LEDs und per-Auto-Augenposition (45 von 45 fahrbaren Autos abgedeckt). Die PC-App legt grafisch deutlich nach (triplanare Felsw&#228;nde, animierte Regenpf&#252;tzen, 5-stufige B&#228;ume &amp; B&#252;sche, durchgehende 3D-Leitplanken, gestreifte Kurven-Chevrons, Startbogen, weiche 4-Rad-Staubwolken, Reifenspuren, Fehlz&#252;ndungs-Flammen, dynamische ReflectionProbe, Scheinwerferkegel und 3D-Kerbs). In Web und PC lenkt der Rallye-Modus deutlich direkter ein und enth&#228;lt jetzt engere Kurven sowie echte Haarnadeln/Spitzkehren (140&#176; bis 175&#176;). Am PC fahren im virtuellen Fahren jetzt bis zu 20 NPC-Gegner aus 20 Modellen mit (mobil weiter bis zu 10).</li>
         <li>Hybride PC-App (Godot 4.8 Vulkan &amp; OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-B&#228;ume, Felsen, Regen-N&#228;sse, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update &#252;ber app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen &gt; Grafik &gt; PC-App (Vulkan &amp; VR).</li>

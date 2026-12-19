@@ -4169,6 +4169,7 @@
   .vg-vorschau .vf-los-zeile { flex-wrap: wrap; }
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 0; min-width: 0; }
   .vf-ar-knopf { order: 3; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
+  .vf-vr-knopf { order: 4; flex: 1 1 100%; min-height: 40px; padding: 0 12px; }
   /* v1.7.55: AR mit Marker und Gyro-AR nebeneinander unter Losfahren (ARCore, wo es das gibt, darunter) */
   .vf-ar-knopf[data-vf="ar"], .vf-ar-knopf[data-vf="ar-gyro"] { flex: 1 1 calc(50% - 5px); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* v1.1.11: Streckenbild gross zeigen (Screenshot oder lange druecken), statt nur herunterzuladen. */
@@ -6532,7 +6533,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.84</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.85</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7958,6 +7959,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>WebXR-VR f&#252;r Meta Quest 3 (WIP): Direkt in der aktuellen WebGL-Engine gibt es jetzt in der virtuellen Garage den Knopf &#8222;VR (Quest / WebXR)&#8220; (erscheint automatisch im Meta Quest Browser und in WebXR-f&#228;higen PCVR-Browsern, auch in Infinite Rallye). Optimiert auf 90 Hz mit Fixed Foveated Rendering und leichtem Stereo-Renderpfad (ohne doppelte Ultra-Nachbearbeitung), 4 VR-Kameramodi (Cockpit VR mit Blender-3D-Innenr&#228;umen und mitdrehendem Lenkrad, Motorhaube VR, Verfolger VR und 1:50-Tisch VR neben der Bahn), Meta Quest Touch Plus Steuerung (Links: Stick lenken, Trigger bremsen, Grip Handbremse, X zentrieren, Y Auto zur&#252;cksetzen; Rechts: Trigger Gas, A Kamera wechseln, B Horizont-Sperre) sowie einem schlanken 3D-VR-HUD (Tempo, Gang, Drehzahl, Runde/Distanz und Rallye-Pacenote).</li>
         <li>Rollrennstrecken-Teppich (1:50) &amp; Kameras aller Autos (WIP): Unter Optionen &gt; Strecke und Umgebung &gt; Boden gibt es f&#252;r gebaute Strecken jetzt den neuen in Blender modellierten &#8222;Rollrennstrecken-Teppich (1:50)&#8220; mit Filz-/Teppichtextur, Normalmap und echten 1:50-Miniatur-Props (Laub- und Nadelb&#228;ume, B&#252;sche, rot-wei&#223;e Clip-On-Rennbanden mit Kollision, Reifenstapel, Streckenposten, Boxenzelt, Pylonen &amp; 100m-Schild). Au&#223;erdem wurden die Motorhauben-Kameras aller 45 fahrbaren Autos per 3D-Raycasting gepr&#252;ft und kalibriert (36 Autos angepasst, 4 bewusste Onboard-/T-Cam-Ansichten erhalten), und die Verfolgerkamera hebt sich bei h&#246;heren Fahrzeugen (z. B. Caravelle, K&#228;fer) leicht an.</li>
         <li>VR-Innenr&#228;ume, PC-Grafik-Upgrade, agileres Rallye-Handling &amp; 20 PC-NPCs (WIP): Alle 36 fehlenden oder vereinfachten Autos haben jetzt in Blender modellierte 3D-VR-Cockpits samt normalgemapptem PBR-Atlas, mitdrehendem Lenkrad, Schaltblitz-LEDs und per-Auto-Augenposition (45 von 45 fahrbaren Autos abgedeckt). Die PC-App legt grafisch deutlich nach (triplanare Felsw&#228;nde, animierte Regenpf&#252;tzen, 5-stufige B&#228;ume &amp; B&#252;sche, durchgehende 3D-Leitplanken, gestreifte Kurven-Chevrons, Startbogen, weiche 4-Rad-Staubwolken, Reifenspuren, Fehlz&#252;ndungs-Flammen, dynamische ReflectionProbe, Scheinwerferkegel und 3D-Kerbs). In Web und PC lenkt der Rallye-Modus deutlich direkter ein und enth&#228;lt jetzt engere Kurven sowie echte Haarnadeln/Spitzkehren (140&#176; bis 175&#176;). Am PC fahren im virtuellen Fahren jetzt bis zu 20 NPC-Gegner aus 20 Modellen mit (mobil weiter bis zu 10).</li>
         <li>Hybride PC-App (Godot 4.8 Vulkan &amp; OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-B&#228;ume, Felsen, Regen-N&#228;sse, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update &#252;ber app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen &gt; Grafik &gt; PC-App (Vulkan &amp; VR).</li>
@@ -22449,6 +22451,25 @@
     "eng": "tight",
     "PC: bis zu 20 Gegner (Mobil: bis zu 10).": "PC: up to 20 opponents (mobile: up to 10).",
     "Rollrennstrecken-Teppich (1:50) & Kameras aller Autos (WIP): Unter Optionen > Strecke und Umgebung > Boden gibt es für gebaute Strecken jetzt den neuen in Blender modellierten „Rollrennstrecken-Teppich (1:50)“ mit Filz-/Teppichtextur, Normalmap und echten 1:50-Miniatur-Props (Laub- und Nadelbäume, Büsche, rot-weiße Clip-On-Rennbanden mit Kollision, Reifenstapel, Streckenposten, Boxenzelt, Pylonen & 100m-Schild). Außerdem wurden die Motorhauben-Kameras aller 45 fahrbaren Autos per 3D-Raycasting geprüft und kalibriert (36 Autos angepasst, 4 bewusste Onboard-/T-Cam-Ansichten erhalten), und die Verfolgerkamera hebt sich bei höheren Fahrzeugen (z. B. Caravelle, Käfer) leicht an.": "Roll-out track mat (1:50) & all-car cameras (WIP): Under Options > Track and environment > Floor, built tracks now offer the new Blender-modeled 'Roll-out track mat (1:50)' with felt mat texture, normal map and real 1:50 miniature props (deciduous and pine trees, shrubs, red/white clip-on racing barriers with collision, tire walls, marshal posts, paddock tent, cones & 100m board). Bonnet cameras across all 45 drivable cars were also audited and calibrated via 3D raycasting (36 cars updated, 4 intentional onboard/T-cam views preserved), and the chase camera lifts gently for taller vehicles (e.g. Caravelle, Beetle).",
+    "VR (Quest / WebXR)": "VR (Quest / WebXR)",
+    "Virtual Reality direkt im Browser (z. B. Meta Quest 3): Cockpit, Motorhaube, Verfolger oder 1:50-Tisch mit Touch-Controllern": "Virtual reality right in the browser (e.g. Meta Quest 3): cockpit, bonnet, chase or 1:50 tabletop view with Touch controllers",
+    "VR konnte nicht starten": "VR could not start",
+    "Eine virtuelle Fahrt läuft noch. Erst beenden, dann VR starten.": "A virtual drive is still running. End it first, then start VR.",
+    "VR nicht verfügbar": "VR not available",
+    "Dieser Browser unterstützt kein WebXR-VR. Bitte auf der Meta Quest 3 im Quest Browser über HTTPS öffnen.": "This browser does not support WebXR VR. On Meta Quest 3, open this page in the Quest Browser over HTTPS.",
+    "VR startet …": "Starting VR …",
+    "Hinweis: Auf der Meta Quest 3 im Quest Browser über HTTPS öffnen und bei Bedarf Seite neu laden.": "Tip: On Meta Quest 3, open this page in the Quest Browser over HTTPS and reload if needed.",
+    "VR antwortet nicht": "VR is not responding",
+    "Der Browser hat die VR-Sitzung nach 12 s nicht gestartet.": "The browser did not start the VR session after 12 s.",
+    "Cockpit VR": "Cockpit VR",
+    "Motorhaube VR": "Bonnet VR",
+    "Verfolger VR": "Chase VR",
+    "1:50-Tisch VR": "1:50 tabletop VR",
+    "Ansicht zentriert": "View recentered",
+    "Horizont-Sperre: AN": "Horizon lock: ON",
+    "Horizont-Sperre: AUS": "Horizon lock: OFF",
+    "Auto zurückgesetzt": "Car reset",
+    "WebXR-VR für Meta Quest 3 (WIP): Direkt in der aktuellen WebGL-Engine gibt es jetzt in der virtuellen Garage den Knopf „VR (Quest / WebXR)“ (erscheint automatisch im Meta Quest Browser und in WebXR-fähigen PCVR-Browsern, auch in Infinite Rallye). Optimiert auf 90 Hz mit Fixed Foveated Rendering und leichtem Stereo-Renderpfad (ohne doppelte Ultra-Nachbearbeitung), 4 VR-Kameramodi (Cockpit VR mit Blender-3D-Innenräumen und mitdrehendem Lenkrad, Motorhaube VR, Verfolger VR und 1:50-Tisch VR neben der Bahn), Meta Quest Touch Plus Steuerung (Links: Stick lenken, Trigger bremsen, Grip Handbremse, X zentrieren, Y Auto zurücksetzen; Rechts: Trigger Gas, A Kamera wechseln, B Horizont-Sperre) sowie einem schlanken 3D-VR-HUD (Tempo, Gang, Drehzahl, Runde/Distanz und Rallye-Pacenote).": "WebXR VR for Meta Quest 3 (WIP): Directly inside the existing WebGL engine, the virtual garage now offers a 'VR (Quest / WebXR)' button (shown automatically in the Meta Quest Browser and WebXR-capable PCVR browsers, including Infinite Rallye). Tuned for 90 Hz with fixed foveated rendering and a lightweight stereo render path (skipping heavy Ultra double-eye post-processing), 4 VR camera modes (Cockpit VR with Blender 3D interiors and rotating steering wheel, Bonnet VR, Chase VR and 1:50 tabletop VR beside the track), Meta Quest Touch Plus controls (Left: stick steer, trigger brake, grip handbrake, X recenter, Y reset car; Right: trigger throttle, A switch camera, B horizon lock) and a minimal 3D VR HUD (speed, gear, RPM, lap/distance and rally pacenote).",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -25238,6 +25259,24 @@
     "Suche lokale PC-App …": "Buscando app local para PC …",
     "eng": "cerrada",
     "PC: bis zu 20 Gegner (Mobil: bis zu 10).": "PC: hasta 20 rivales (móvil: hasta 10).",
+    "VR (Quest / WebXR)": "VR (Quest / WebXR)",
+    "Virtual Reality direkt im Browser (z. B. Meta Quest 3): Cockpit, Motorhaube, Verfolger oder 1:50-Tisch mit Touch-Controllern": "Realidad virtual directa en el navegador (p. ej. Meta Quest 3): cabina, capó, persecución o mesa 1:50 con mandos Touch",
+    "VR konnte nicht starten": "No se pudo iniciar VR",
+    "Eine virtuelle Fahrt läuft noch. Erst beenden, dann VR starten.": "Aún hay una conducción virtual activa. Termínala primero y luego inicia VR.",
+    "VR nicht verfügbar": "VR no disponible",
+    "Dieser Browser unterstützt kein WebXR-VR. Bitte auf der Meta Quest 3 im Quest Browser über HTTPS öffnen.": "Este navegador no admite WebXR VR. En Meta Quest 3, abre la página en Quest Browser por HTTPS.",
+    "VR startet …": "Iniciando VR …",
+    "Hinweis: Auf der Meta Quest 3 im Quest Browser über HTTPS öffnen und bei Bedarf Seite neu laden.": "Consejo: En Meta Quest 3, abre la página en Quest Browser por HTTPS y recarga si es necesario.",
+    "VR antwortet nicht": "VR no responde",
+    "Der Browser hat die VR-Sitzung nach 12 s nicht gestartet.": "El navegador no inició la sesión VR tras 12 s.",
+    "Cockpit VR": "Cabina VR",
+    "Motorhaube VR": "Capó VR",
+    "Verfolger VR": "Persecución VR",
+    "1:50-Tisch VR": "Mesa 1:50 VR",
+    "Ansicht zentriert": "Vista centrada",
+    "Horizont-Sperre: AN": "Bloqueo de horizonte: ON",
+    "Horizont-Sperre: AUS": "Bloqueo de horizonte: OFF",
+    "Auto zurückgesetzt": "Coche restablecido",
   };
 
   // ============================================================================
@@ -26970,7 +27009,7 @@
   //
   // Arbitrated PER AXIS because some sources own only one: the mouse stick and the phone
   // tilt steer only, the mouse slider throttles only.
-  const SRC = { KEY: 'key', PAD: 'pad', MOUSE: 'mouse', TILT: 'tilt', MACRO: 'macro', TOUCH: 'touch' };
+  const SRC = { KEY: 'key', PAD: 'pad', MOUSE: 'mouse', TILT: 'tilt', MACRO: 'macro', TOUCH: 'touch', VR: 'vr' };
   const INPUT_NEUTRAL_EPS = 0.001;
   const steerClaim = Object.create(null);
   const throttleClaim = Object.create(null);
@@ -47350,7 +47389,7 @@
                gl: null, prog: null, bahn: null, auto: null, pts: null, nrm: null, tiles: null, zu: false,
                x: 0, y: 0, h: 0, idx: 0, zaehler: 0, kachel: -2, abseits: false, abseitsSeit: 0, raf: 0, takt: 0,
                letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, trackModeVorher: null,
-               npcs: null, npcBogen: null, npcRunde: 0, tempoFaktor: 1 };
+               npcs: null, npcBogen: null, npcRunde: 0, tempoFaktor: 1, vr: null, zielFb: null };
 
   // v1.1.3 GEMELDET: "Ich kann das virtuelle Auto mit Pfeiltasten nicht steuern." Die Menuefuehrung
   // (50b-menu-nav.js) nahm die Pfeiltasten, sobald auf der Seite bedienbare Zeilen lagen, und das Pad
@@ -53615,7 +53654,7 @@
   }
   function vfSplitMoeglich(opts) {
     opts = opts || {};
-    if (opts.ar || opts.marker || opts.studie || opts.extern || VF.hubschrauber) return false;
+    if (opts.ar || opts.vr || opts.marker || opts.studie || opts.extern || VF.hubschrauber) return false;
     if (typeof vfTutLaeuft === 'function' && vfTutLaeuft()) return false;
     return vfPadZahl() >= 2;
   }
@@ -53627,7 +53666,7 @@
     if (VF.p2 || VF.splitSpaetNein || !VF.aktiv || VF.laedt || VF.ampel || !VF.modell || !VF.tprog) return false;
     if (VF.splitSpaetAt && jetzt - VF.splitSpaetAt < 700) return false;
     VF.splitSpaetAt = jetzt;
-    if (!vfSplitMoeglich({ ar: VF.ar, marker: VF.marker, studie: VF.studie, extern: VF.extern })) return false;
+    if (!vfSplitMoeglich({ ar: VF.ar, vr: VF.vr, marker: VF.marker, studie: VF.studie, extern: VF.extern })) return false;
     try {
       for (const n of (VF.npcs || [])) { if (n.stimme) vfNpcStimmeStopp(n); }
       VF.npcs = [];
@@ -54655,12 +54694,12 @@
     if (!qual) {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm;'
-        + 'uniform vec3 aug; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd;'
-        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
+        + 'uniform vec3 aug; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; varying vec3 vlp;'
+        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w; vlp = p;' + ' vec2 dd_ = q.xz - aug.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
-        'precision mediump float; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; uniform vec3 dunst;'
+        'precision mediump float; varying vec2 vuv; varying vec3 vn; varying float vd; varying float vsd; varying vec3 vlp; uniform vec3 dunst; uniform vec4 uVrCut;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel; uniform float lack; uniform vec3 sonne; uniform float glas;'
-        + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn);'
+        + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn);'
         + ' float opakG = step(1.5, am), amK = clamp(am * (1.0 - opakG), 0.0, 1.0);'
         + ' if (opakG > 0.5) { if (N.y < -0.15) N = -N; float tMx = max(t.r, max(t.g, t.b)); float beh = max(1.0 - smoothstep(0.05, 0.13, tMx), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.36, 0.40, 0.46), t.rgb, beh); }'
         + ' float d = max(dot(N, normalize(vec3(0.35, 0.9, 0.25))), 0.0); float s = pow(max(dot(N, normalize(vec3(0.28, 0.84, -0.46))), 0.0), 24.0);'
@@ -54671,14 +54710,14 @@
     } else {
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
         'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; uniform vec3 auge;'
-        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying float vhy;'
+        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying vec3 vsp; varying float vsd; varying float vhy; varying vec3 vlp;'
         + (ULT ? 'varying highp vec3 vwq;' : '')
-        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w;' + (ULT ? ' vwq = q.xyz;' : '')
+        + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vd = gl_Position.w; vlp = p;' + (ULT ? ' vwq = q.xyz;' : '')
         + ' vhy = p.y; vv = auge - q.xyz; vsp = (schM * q).xyz * 0.5 + 0.5;' + ' vec2 dd_ = q.xz - auge.xz; vsd = max(dot(dd_, vec2(0.8137, 0.5812)), 0.0) * inversesqrt(dot(dd_, dd_) + 0.0001);' + '}'));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
         '#ifdef GL_OES_standard_derivatives\n#extension GL_OES_standard_derivatives : enable\n#endif\n'
         + 'precision mediump float;\n' + VF_HP
-        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying HP vec3 vsp; varying float vsd; uniform vec3 dunst;'
+        + 'varying vec2 vuv; varying vec3 vn; varying float vd; varying vec3 vv; varying HP vec3 vsp; varying float vsd; varying vec3 vlp; uniform vec3 dunst; uniform vec4 uVrCut;'
         + 'uniform samplerCube umw; uniform float umwAn; uniform float dreck; uniform float nass; varying float vhy;'
         + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform vec3 nebel;'
         + 'uniform float klar; uniform float glas; uniform sampler2D sch; uniform float schatt; uniform HP float bias; uniform HP float biasPixel; uniform float lack; uniform vec3 sonne;'
@@ -54687,7 +54726,7 @@
         + 'HP float schTiefe(HP vec4 v){ return dot(v, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }'
         + vfFotoGlsl() + vfSchattenWeichGlsl()   // v1.7.78: weicher Schattenrand
         + (ULT ? vfUltraAutoUniforms() : '')
-        + 'void main(){ vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
+        + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv); vec3 tb = mix(t.rgb, vec3(min(dot(t.rgb, vec3(0.299, 0.587, 0.114)) * 1.7, 0.62)), lack); vec3 N = normalize(vn); vec3 L = normalize(vec3(0.35, 0.9, 0.25));'
         + ' float opakG = step(1.5, am), amK = clamp(am * (1.0 - opakG), 0.0, 1.0);'
         + ' if (opakG > 0.5) { if (dot(N, vv) < 0.0) N = -N; float tMx = max(t.r, max(t.g, t.b)); float beh = max(1.0 - smoothstep(0.05, 0.13, tMx), smoothstep(0.14, 0.30, t.r - max(t.g, t.b))); tb = mix(vec3(0.35, 0.39, 0.45), t.rgb, beh); }'
         // v1.7.26 (Ultra): Dreck unten am Lack (staubig), Naesse macht ihn dunkler (der Glanz kommt unten dazu).
@@ -54749,7 +54788,7 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass', 'studio',
+    ['m', 'w', 'nm', 'tx', 'tint', 'emis', 'alpha', 'am', 'licht', 'nebel', 'sonne', 'horizont', 'zenit', 'auge', 'klar', 'glas', 'sch', 'schM', 'schatt', 'bias', 'biasPixel', 'lack', 'dunst', 'aug', 'umw', 'umwAn', 'dreck', 'nass', 'studio', 'uVrCut',
       'fzM', 'fzT', 'fzN', 'fzHH', 'fzAnz', 'fzFarbe', 'ueberK', 'umwSchaerfe', 'boxMin', 'boxMax', 'umwOrt', 'boxAn'].forEach((k) => { u[k] = gl.getUniformLocation(p, k); });
     // Feste Zwischenspeicher fuer die Matrizen je Teil (keine Float32Array je Teil und Bild).
     return { p, u, qual: !!qual, ultra: ULT, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16),
@@ -56887,6 +56926,9 @@
     if (VF.ar) {
       if (!VF.ar.frame) return;
       VF.raf = VF.ar.session.requestAnimationFrame(vfArBild);
+    } else if (VF.vr) {
+      if (!VF.vr.frame) return;
+      VF.raf = VF.vr.session.requestAnimationFrame(vfVrBild);
     } else VF.raf = requestAnimationFrame(vfBild);
     // Ladebild: bis Klaenge, Texturen und Autos da sind, steht alles (kein HUD, keine Physik, keine Uhren).
     if (VF.laedt && vfLadeSchritt(now)) {
@@ -56944,7 +56986,8 @@
       if (VF.dp) VF.dpKmh = 0;
       if (VF.dyn) { VF.dyn.vy = 0; VF.dyn.r = 0; }
     } else {
-      const sp = vfSpielerSchritt(dt, st, 1);
+      if (VF.vr && typeof vfVrEingabe === 'function') vfVrEingabe(VF.vr, dt);
+    const sp = vfSpielerSchritt(dt, st, 1);
       physMs = sp.physMs; ortMs = sp.ortMs;
     }
     // v1.8.171: exakter Zeitpunkt der Physik-Lage + sofortiger P2P-Sendetakt ohne setInterval-Verzug.
@@ -56988,7 +57031,7 @@
     if (typeof VF.bildHook === 'function') { try { VF.bildHook(dt, st); } catch (e) { /* Ausgabe */ } }
     // DIAGNOSE (temporaer, Latenz): Zeit fuer das Cockpit (vfHud).
     const tHud0 = performance.now();
-    vfHud();
+    if (!VF.vr || (VF.vr.bilder % 12 === 0)) vfHud();
     const hudMs = performance.now() - tHud0;
     // DIAGNOSE (temporaer, Latenz): alle ~2 s die Frame-Aufteilung ausgeben - ist die 500-Hz-Physik
     // (VF_TEIL.dt, hoechstens VF_TEIL.max Teilschritte) der Flaschenhals, oder das WebGL-Malen?
@@ -57924,6 +57967,8 @@
     if (VF.marker) { if (typeof vfMkMalen === 'function') vfMkMalen(); return; }
     // v1.6.60: Augmented Reality zeichnet in die Ebene der AR-Sitzung (60e-ar.js), nicht in die Leinwand.
     if (VF.ar) { if (VF.ar.frame && typeof vfArMalen === 'function') vfArMalen(VF.ar.frame); return; }
+    // v1.9.85: WebXR-VR zeichnet stereo in die Ebene der VR-Sitzung (60e2-vr.js).
+    if (VF.vr) { if (VF.vr.frame && typeof vfVrMalen === 'function') vfVrMalen(VF.vr.frame); return; }
     // Handy (Touch): hoechstens 1,25-fache Aufloesung - die Pixelzahl ist auf dem Handy der teuerste Teil.
     // v1.8.175 BESTELLT: "Quality mode has worse performance than before. try to get it to a better state."
     // Quality (ohne Ultra): Desktop bis 1,5x DPR (Ultra bleibt 2x), Touch bis 1,35x, und Pixelbudget 1,6 MP
@@ -59262,15 +59307,19 @@
     // v1.8.105: Glanz der Lackierung (auto.json list[].glanz): Klarlack der lackierten Karosserie 0,5 * glanz (Quality; Ultra
     // liest klar ueber 0,5 als staerkere Spiegelung, VF_ULTRA_AUTO_PLASTIK). Performance hat keinen Klarlack: unveraendert.
     const klarLack = 0.5 * ((livreeId && !lackHex && M.livreeGlanz && M.livreeGlanz[livreeId]) || 1);
-    const innen = auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s;
+    const vrCockpit = !!(VF.vr && VF.vr.modus === 0 && M === VF.modell);
+    const innen = vrCockpit || (auge && Math.hypot(auge[0] - x, auge[2] - y) < d.laenge * s * 0.45 && auge[1] < (d.hoehe || 1.4) * s);
     const glasToenung = vfScheibenToenung(), glasOpak = !innen && glasToenung >= 1;
     const autoDreck = vfUltraDreckFuer(x, y);
     const nutzAuf = (!M.wrackW && !M.stellW && Q.aufbauGruppen) ? Q.aufbauGruppen : null;
     const aufListe = nutzAuf ? nutzAuf.teile : Q.aufbauTeile, aufIbo = nutzAuf ? nutzAuf.ibo : Q.ibo;
+    const vrCut = (vrCockpit && typeof vfVrCutoutFuer === 'function') ? vfVrCutoutFuer(M) : null;
+    if (u.uVrCut) gl.uniform4f(u.uVrCut, vrCut ? vrCut[0] : 0, vrCut ? vrCut[1] : 0, vrCut ? vrCut[2] : 0, vrCut ? vrCut[3] : 0);
     // v1.7.32 / v1.8.203 / v1.8.220 (Leistung): vorberechnete Teilmerkmale + gebuendelte Teilgruppen ohne RegExp je Bild.
     for (const t of aufListe) {
       if (!t._meta) vfTeilMeta(t);
       if ((fern || glasOpak) && vfIstInnen(t)) continue;
+      if (vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.hide_old_interior && vfIstInnen(t)) continue;
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
       const emis = istSw ? (lk > 0 ? 2.8 * lk * (arL ? arL.emis : 1) : 0) : istRl ? ruecklichtEmis : 0;
       const lackTeil = t._lack;
@@ -59280,6 +59329,8 @@
       setze(M.wrackW && M.wrackW.get(t) ? M.wrackW.get(t) : M.stellW && M.stellW.get(t) ? M.stellW.get(t) : t.prop && M.propW ? M.propW : t.nabe && M.radW && M.radW.get(t) ? M.radW.get(t) : aufbau, teilTint, emis, 1, 0, 1, teilKlar, 0, lackTeil && lackHex ? 1 : 0);
       teil(t, aufIbo);
     }
+    if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
+    if (vrCockpit && typeof vfVrCockpitMalen === 'function') vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; });
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
@@ -60248,6 +60299,7 @@
     vfUiGroesseAnwenden(schicht);   // v1.7.68
     // v1.6.60: in AR liegt die Schicht im Wurzelelement der AR-Ueberlagerung (dom-overlay), durchsichtig.
     VF.ar = opts.ar || null;
+    VF.vr = opts.vr || null;
     VF.himmelRaum = false;   // v1.8.95: wird unten gesetzt (nach VF.marker), vor dem Bau der Programme
     VF.marker = opts.marker || null;   // v1.6.67: Marker-AR (60f-ar-marker.js) - Kamerabild hinter durchsichtiger Leinwand
     if (VF.ar) { schicht.classList.add('vf-ar'); (VF.ar.wurzel || document.body).appendChild(schicht); }
@@ -60287,12 +60339,13 @@
     // dem ersten Bild der Sitzung (sonst lieferte die Seite waehrend des Aufbaus der Fahrt kein Bild, und Chrome beendete
     // die Sitzung nach einem kurzen eingefrorenen Kamerabild).
     if (VF.ar && VF.ar.cv) { cv.replaceWith(VF.ar.cv); cv = VF.ar.cv; }
+    else if (VF.vr && VF.vr.cv) { cv.replaceWith(VF.vr.cv); cv = VF.vr.cv; }
     // v1.6.46 GEMELDET: "der Schatten unter den virtuellen Autos im Performance-Modus ist heller als die Strasse". Mit dem
     // Alphakanal der Leinwand (Vorgabe) senkte jede halbdurchsichtige Flaeche (Schatten, Geist, Rauch) die Deckkraft des
     // Bildes, und der helle Seitenhintergrund schien durch. alpha: false = undurchsichtige Leinwand.
-    const gl = cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: !!opts.ar }) || cv.getContext('experimental-webgl', { alpha: false });
+    const gl = cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: !!(opts.ar || opts.vr) }) || cv.getContext('experimental-webgl', { alpha: false });
     if (!gl) { vfMpZwangAufraeumen(); schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
-    if (VF.ar) cv.style.visibility = 'hidden';
+    if (VF.ar || VF.vr) cv.style.visibility = 'hidden';
     // v1.6.73: in AR (WebXR und Marker) kein Dunst/Nebel - er beginnt 250 Einheiten vor dem Auge, in AR (1:2) also schon
     // ~67 cm vor der Kamera, und alles wurde zur hellen Dunstfarbe hin verwaschen ("alles ist viel zu hell"). Jede Fahrt
     // hat einen eigenen Grafikkontext; nur dessen Shader werden ohne den Nebelterm uebersetzt.
@@ -60346,7 +60399,7 @@
       // dem Auto); kleine Touch-Geraete bleiben bei 512. Faellt auf die jeweils kleinere Karte zurueck, wenn der
       // Framebuffer sonst unvollstaendig bleibt.
       // v1.8.175 (Leistung): Quality auf Desktop 1024 (4x weniger Schatten-Pixel, mit weichem PCF optisch gleich), Ultra bleibt 2048; Mobil 512.
-      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = mobil ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
+      try { const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700; const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024); VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4); VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null; } catch (e) { VF.schatte = null; VF.schatteProg = null; }
     }
     vfHudBauen(schicht);
     vfDrehNull(); VF.stick = null; VF.tasten = {};
@@ -60695,7 +60748,7 @@
     vfAmbienceAnwenden();   // v1.6.46: Ambience-Schalter der virtuellen Fahrt
     if (typeof showTab === 'function') showTab('race');
     VF.takt = setInterval(vfPaket, VF_TAKT_MS);
-    VF.raf = VF.ar ? 0 : requestAnimationFrame(vfBild);   // v1.6.63: in AR laeuft der Takt der Sitzung schon (vfArBild)
+    VF.raf = (VF.ar || VF.vr) ? 0 : requestAnimationFrame(vfBild);   // v1.6.63 / v1.9.85: in AR/VR laeuft der Takt der Sitzung schon
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate(true);
     if (typeof imStandZeichnen === 'function') imStandZeichnen();
     if (!VF.zuschauer) showHudToast(t('Virtuelle Fahrt: frei fahren, ✕ beendet'));
@@ -61587,6 +61640,18 @@
       knopf('ar-xr', t('AR mit ARCore'), t('Augmented Reality: die Strecke im Zimmer (Chrome auf Android mit ARCore)'),
         () => { if (typeof vfArStarten === 'function') vfArStarten(); }, typeof vfArMoeglich === 'function' && vfArMoeglich());
     }
+    // v1.9.85: WebXR-VR fuer Meta Quest 3 und PCVR-Browser (auch in Infinite Rallye verfuegbar, nur wenn Browser es anbietet).
+    {
+      const vrK = document.createElement('button');
+      vrK.type = 'button';
+      vrK.className = 'vf-vr-knopf';
+      vrK.dataset.vf = 'vr-xr';
+      vrK.innerHTML = t('VR (Quest / WebXR)') + ' <span class="wip-tag">WIP</span>';
+      vrK.title = t('Virtual Reality direkt im Browser (z. B. Meta Quest 3): Cockpit, Motorhaube, Verfolger oder 1:50-Tisch mit Touch-Controllern');
+      vrK.onclick = (e) => { e.stopPropagation(); if (typeof vfVrStarten === 'function') vfVrStarten(); };
+      vrK.hidden = !(typeof vfVrMoeglich === 'function' && vfVrMoeglich());
+      z.appendChild(vrK);
+    }
     // v1.6.60 (aus Gnen54s Fork): Bestzeiten je Strecke und Auto, zugeklappt unter den Optionen der Garage.
     // v1.7.78: die Bestzeiten stehen nicht mehr in der Garage (BESTELLT), sie bleiben unter Challenges > Strecken.
     // Anleitung zum virtuellen Fahren (aus PR 4 von gnen54): Knopf "?" neben Losfahren, oeffnet
@@ -61764,6 +61829,7 @@
     vfMpUmgSetzen(null);   // v1.8.265: Mehrspieler-Umgebung sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     vfMpZwangAufraeumen(); // v1.8.267: Mehrspieler-Zwang sauber zuruecknehmen (Solo-Wahl bleibt unberuehrt)
     if (VF.ar) { const ar = VF.ar; VF.ar = null; try { if (typeof vfArAufraeumen === 'function') vfArAufraeumen(ar); } catch (e) { /* egal */ } }
+    if (VF.vr) { const vr = VF.vr; VF.vr = null; try { if (typeof vfVrAufraeumen === 'function') vfVrAufraeumen(vr); } catch (e) { /* egal */ } }
     if (VF.marker) { const mk = VF.marker; VF.marker = null; try { if (typeof vfMkAufraeumen === 'function') vfMkAufraeumen(mk); } catch (e) { /* egal */ } }
     if (typeof vfRallyeBeenden === 'function') { try { vfRallyeBeenden(VF.gl); } catch (e) { VF.rallye = null; VF.rp = null; } }
     VF.frei = undefined;
@@ -65913,6 +65979,850 @@
     if (ar.wurzel) ar.wurzel.remove();
   }
   // ==================================================================================================
+  // VIRTUAL REALITY / WebXR (v1.9.85, WIP)
+  // ==================================================================================================
+  // Reiner WebGL-WebXR-Modus ("immersive-vr") fuer Meta Quest 3 (Meta Quest Browser ueber HTTPS) und
+  // PCVR-Browser ohne Godot oder App-Installation:
+  //   - Ziel-Bildrate 90 Hz (session.updateTargetFrameRate(90), falls unterstuetzt)
+  //   - Fixed Foveated Rendering (XRWebGLLayer.fixedFoveation = 0.75) und angepasster Skalierungsfaktor
+  //   - Ultra-Nachbearbeitung in VR deaktiviert (vfUltraAn() === false), damit stereo stabil fluessig laeuft
+  //   - 4 VR-Kameramodi (umschaltbar per Rechtem A-Knopf): Cockpit, Motorhaube, Verfolger, 1:50-Tisch
+  //   - Meta Quest Touch Plus Controller (Links: Stick Lenkung, Trigger Bremse, Grip Handbremse, X Zentrieren,
+  //     Y Auto zuruecksetzen; Rechts: Trigger Gas, A Kamera wechseln, B Horizont-Sperre)
+  //   - Diegetisches 3D-HUD (nur Tempo, Gang, Drehzahl, Runde/Distanz, Rallye-Pacenote und Modus-Toast)
+  //   - Blender-3D-Cockpits (img/autos/<id>/cockpit.bin + vr_cockpit_atlas.webp) in der Cockpit-VR-Ansicht
+
+  const VF_VR_MODI = ['cockpit', 'haube', 'verfolger', 'tisch'];
+  const VF_VR_MODUS_NAMEN = {
+    cockpit: 'Cockpit VR',
+    haube: 'Motorhaube VR',
+    verfolger: 'Verfolger VR',
+    tisch: '1:50-Tisch VR',
+  };
+  let vfVrUnterstuetzt = null;
+  let vfVrLaeuft = null;
+
+  function vfVrMoeglich() { return vfVrUnterstuetzt === true; }
+  function vfVrPruefen(erzwingen) {
+    if (!erzwingen && vfVrUnterstuetzt !== null) return;
+    vfVrUnterstuetzt = false;
+    try {
+      if (navigator.xr && navigator.xr.isSessionSupported) {
+        navigator.xr.isSessionSupported('immersive-vr').then((ja) => {
+          vfVrUnterstuetzt = !!ja;
+          document.querySelectorAll('[data-vf="vr-xr"]').forEach((k) => { k.hidden = !ja; });
+        }).catch(() => { vfVrUnterstuetzt = false; });
+      }
+    } catch (e) { vfVrUnterstuetzt = false; }
+  }
+  setTimeout(vfVrPruefen, 0);
+
+  function vfVrScale() {
+    try {
+      if (/Quest|Oculus/i.test(navigator.userAgent || '') || navigator.maxTouchPoints > 0) return 0.85;
+    } catch (e) { /* Desktop-Standard */ }
+    return 1.0;
+  }
+
+  function vfVrLog(vr, text) {
+    const z = ((performance.now() - vr.t0) / 1000).toFixed(1) + ' s: ' + text;
+    vr.protokoll.push(z);
+    if (vr.protokoll.length > 40) vr.protokoll.shift();
+    try { log('VR ' + z, 'info'); } catch (e) { /* egal */ }
+  }
+
+  function vfVrMeldung(titel, text, vr) {
+    const prot = vr && vr.protokoll && vr.protokoll.length ? '\n\n' + t('Protokoll:') + '\n' + vr.protokoll.slice(-12).join('\n') : '';
+    if (typeof konsoleFrage === 'function') {
+      konsoleFrage(titel, text + prot, [[t('Nochmal'), () => vfVrStarten()], [t('Schließen'), null]], true);
+    } else {
+      showHudToast(titel + ': ' + text);
+    }
+  }
+
+  function vfVrKnopf(text) {
+    document.querySelectorAll('.vf-vr-knopf').forEach((b) => {
+      if (!b.dataset.text) b.dataset.text = b.innerHTML;
+      b.innerHTML = text || b.dataset.text;
+      b.disabled = !!text;
+    });
+  }
+
+  function vfVrToast(vr, text, dauerMs) {
+    if (!vr) return;
+    vr.toastText = String(text || '');
+    vr.toastBis = performance.now() + (dauerMs || 2400);
+    vr.hudKey = '';
+  }
+
+  function vfVrStarten() {
+    if (VF.aktiv) {
+      vfVrMeldung(t('VR konnte nicht starten'), t('Eine virtuelle Fahrt läuft noch. Erst beenden, dann VR starten.'));
+      return;
+    }
+    if (vfVrLaeuft) {
+      if (!vfVrLaeuft.session && performance.now() - vfVrLaeuft.t0 > 12000) { vfVrAufraeumen(vfVrLaeuft); vfVrLaeuft = null; }
+      else return;
+    }
+    if (!(navigator.xr && navigator.xr.requestSession)) {
+      vfVrMeldung(t('VR nicht verfügbar'), t('Dieser Browser unterstützt kein WebXR-VR. Bitte auf der Meta Quest 3 im Quest Browser über HTTPS öffnen.'));
+      return;
+    }
+    vfVrKnopf(t('VR startet …'));
+    const vr = {
+      session: null, cv: null, gl: null, frame: null, ref: null, layerOk: false,
+      t0: performance.now(), protokoll: [], bilder: 0, fehler: null, letzteZeit: -1,
+      modus: 0,
+      horizontSperre: true,
+      recenter: { x: 0, y: 0, z: 0, yaw: 0, bereit: false },
+      letztePose: null,
+      chaseH: null, chaseX: null, chaseY: null,
+      tischAnker: null,
+      knopfAlt: { a: false, b: false, x: false, y: false },
+      hbAktiv: false,
+      hadController: false,
+      toastText: '', toastBis: 0,
+      hud: null, hudAt: 0, hudKey: '',
+      umwAt: 0, targetFps: 0, foveation: 0,
+      letzteAugen: [],
+    };
+    vfVrLaeuft = vr;
+    vfVrLog(vr, 'VR-Sitzung angefragt (unterstuetzt: ' + vfVrUnterstuetzt + ')');
+    const fehlschlag = (titel, m) => {
+      if (vfVrLaeuft === vr) vfVrLaeuft = null;
+      vr.beendet = true;
+      vfVrKnopf('');
+      vfVrLog(vr, 'Fehler: ' + m);
+      try { log('VR: ' + m, 'warn'); } catch (e) { /* egal */ }
+      vfVrMeldung(titel, m + '\n\n' + t('Hinweis: Auf der Meta Quest 3 im Quest Browser über HTTPS öffnen und bei Bedarf Seite neu laden.'), vr);
+    };
+    setTimeout(() => {
+      if (!vr.session && !vr.beendet) fehlschlag(t('VR antwortet nicht'), t('Der Browser hat die VR-Sitzung nach 12 s nicht gestartet.'));
+    }, 12000);
+    let anfrage;
+    try {
+      anfrage = navigator.xr.requestSession('immersive-vr', {
+        requiredFeatures: ['local'],
+        optionalFeatures: ['local-floor'],
+      });
+    } catch (e) {
+      fehlschlag(t('VR konnte nicht starten'), (e && e.message) || String(e));
+      return;
+    }
+    anfrage.then((session) => {
+      if (vr.beendet) { session.end().catch(() => {}); return; }
+      vr.session = session;
+      vfVrKnopf('');
+      vfVrLog(vr, 'Sitzung laeuft');
+      session.addEventListener('end', () => vfVrEnde(vr));
+      try {
+        if (session.updateTargetFrameRate && session.supportedFrameRates && session.supportedFrameRates.length) {
+          const rates = Array.from(session.supportedFrameRates);
+          const ziel = rates.includes(90) ? 90 : rates.filter((r) => r <= 90).sort((a, b) => b - a)[0] || rates[0];
+          if (ziel) {
+            vr.targetFps = ziel;
+            Promise.resolve(session.updateTargetFrameRate(ziel)).catch(() => {});
+            vfVrLog(vr, 'Ziel-Bildrate: ' + ziel + ' Hz');
+          }
+        }
+      } catch (e) { /* optional */ }
+      vr.cv = document.createElement('canvas');
+      vr.cv.style.visibility = 'hidden';
+      vr.gl = vr.cv.getContext('webgl', { antialias: true, alpha: false, xrCompatible: true });
+      if (!vr.gl) { vfVrLog(vr, 'kein WebGL'); session.end().catch(() => {}); return; }
+      (vr.gl.makeXRCompatible ? vr.gl.makeXRCompatible() : Promise.resolve()).then(() => {
+        if (vr.beendet) return;
+        const layer = new window.XRWebGLLayer(session, vr.gl, { framebufferScaleFactor: vfVrScale() });
+        if ('fixedFoveation' in layer) {
+          try { layer.fixedFoveation = 0.75; vr.foveation = 0.75; } catch (e) { vr.foveation = 0; }
+        }
+        session.updateRenderState({ baseLayer: layer });
+        vr.layerOk = true;
+        vfVrLog(vr, 'VR-Ebene bereit (Foveation ' + vr.foveation + ')');
+        session.requestAnimationFrame(vfVrBild);
+        return session.requestReferenceSpace('local').then((ref) => {
+          vr.ref = ref;
+          vfVrLog(vr, 'Bezugsraum local');
+        });
+      }).catch((e) => {
+        vfVrLog(vr, 'VR-Ebene: ' + (e && e.message));
+        session.end().catch(() => {});
+      });
+      setTimeout(async () => {
+        if (vr.beendet) return;
+        let ok = false;
+        const geladen = typeof vfArFreiVorladen === 'function' ? await vfArFreiVorladen() : true;
+        if (vr.beendet) return;
+        try { ok = geladen && virtuellStarten({ vr }); } catch (e) { vfVrLog(vr, 'Start der Fahrt: ' + e.message); }
+        if (ok && typeof vfArStartEcht === 'function' && !vfArStartEcht(() => VF.vr === vr)) ok = false;
+        if (!ok && VF.vr === vr && !VF.aktiv) VF.vr = null;
+        vfVrLog(vr, ok ? 'virtuelle VR-Fahrt gestartet' : 'virtuelle VR-Fahrt startet nicht');
+        if (!ok) { session.end().catch(() => {}); return; }
+        vfVrToast(vr, t(VF_VR_MODUS_NAMEN[VF_VR_MODI[vr.modus]]), 3000);
+      }, 0);
+    }).catch((e) => {
+      if (vr.beendet) return;
+      fehlschlag(t('VR konnte nicht starten'), (e && e.name ? e.name + ': ' : '') + ((e && e.message) || String(e)));
+    });
+  }
+
+  function vfVrEnde(vr) {
+    if (!vr || vr.endeGemeldet) return;
+    vr.endeGemeldet = true;
+    vr.beendet = true;
+    vfVrLog(vr, 'Sitzung beendet nach ' + vr.bilder + ' Bildern');
+    if (VF.aktiv && VF.vr === vr) virtuellBeenden();
+    else vfVrAufraeumen(vr);
+    if (vfVrLaeuft === vr) vfVrLaeuft = null;
+    vfVrKnopf('');
+  }
+
+  function vfVrAufraeumen(vr) {
+    if (!vr) return;
+    vr.vonHand = vr.vonHand || !!VF.beendenVonHand;
+    if (vr.hbAktiv) {
+      vr.hbAktiv = false;
+      try { if (typeof vfHandbremse === 'function') vfHandbremse(false); } catch (e) { /* egal */ }
+    }
+    try { if (typeof releaseInput === 'function' && typeof SRC !== 'undefined' && SRC.VR) releaseInput(SRC.VR); } catch (e) { /* egal */ }
+    if (VF.zielFb) VF.zielFb = null;
+    if (vr.hud && vr.gl) {
+      try {
+        const gl = vr.gl;
+        if (vr.hud.tex) gl.deleteTexture(vr.hud.tex);
+        if (vr.hud.vbo) gl.deleteBuffer(vr.hud.vbo);
+        if (vr.hud.prog) gl.deleteProgram(vr.hud.prog);
+      } catch (e) { /* Kontext evtl. verloren */ }
+      vr.hud = null;
+    }
+    if (vfVrLaeuft === vr && vr.beendet) vfVrLaeuft = null;
+    if (vr.session && !vr.beendet) {
+      vr.vonHand = true;
+      vr.beendet = true;
+      vr.session.end().catch(() => {});
+      if (vfVrLaeuft === vr) vfVrLaeuft = null;
+    }
+    vfVrKnopf('');
+  }
+
+  function vfVrDeadzone(v, dz) {
+    const a = Math.abs(v || 0);
+    if (a < dz) return 0;
+    return Math.min(1, (a - dz) / (1 - dz)) * (v < 0 ? -1 : 1);
+  }
+
+  function vfVrRecenter(vr) {
+    if (!vr || !vr.letztePose) return false;
+    const m = vr.letztePose;
+    const f0 = -m[8], f2 = -m[10];
+    vr.recenter = {
+      x: m[12] || 0,
+      y: m[13] || 0,
+      z: m[14] || 0,
+      yaw: Math.atan2(-f0, -f2),
+      bereit: true,
+    };
+    vfVrToast(vr, t('Ansicht zentriert'));
+    return true;
+  }
+
+  function vfVrModusWechseln(vr, dir) {
+    if (!vr) return 0;
+    vr.modus = (vr.modus + (dir || 1) + VF_VR_MODI.length) % VF_VR_MODI.length;
+    vr.chaseH = null;
+    vr.chaseX = null;
+    vr.chaseY = null;
+    vr.tischAnker = null;
+    vfVrToast(vr, t(VF_VR_MODUS_NAMEN[VF_VR_MODI[vr.modus]]));
+    return vr.modus;
+  }
+
+  function vfVrHorizontToggle(vr) {
+    if (!vr) return false;
+    vr.horizontSperre = !vr.horizontSperre;
+    vfVrToast(vr, t(vr.horizontSperre ? 'Horizont-Sperre: AN' : 'Horizont-Sperre: AUS'));
+    return vr.horizontSperre;
+  }
+
+  function vfVrEingabe(vr, dt) {
+    void dt;
+    if (!vr || !vr.session || !vr.session.inputSources) return;
+    let sources;
+    try { sources = Array.from(vr.session.inputSources); } catch (e) { return; }
+    let steerRaw = 0, rightStickX = 0, gasRaw = 0, brakeRaw = 0, hbDown = false;
+    let btnA = false, btnB = false, btnX = false, btnY = false;
+    let hatGp = false;
+    for (let i = 0; i < sources.length; i++) {
+      const src = sources[i];
+      if (!src || !src.gamepad) continue;
+      hatGp = true;
+      const gp = src.gamepad, ax = gp.axes || [], bt = gp.buttons || [];
+      const stickX = ax.length >= 3 ? (ax[2] || 0) : (ax[0] || 0);
+      const trig = bt[0] ? Math.max(0, Math.min(1, bt[0].value || (bt[0].pressed ? 1 : 0))) : 0;
+      const grip = !!(bt[1] && (bt[1].pressed || bt[1].value > 0.5));
+      if (src.handedness === 'left') {
+        steerRaw = vfVrDeadzone(stickX, 0.08);
+        brakeRaw = vfVrDeadzone(trig, 0.05);
+        hbDown = hbDown || grip;
+        btnX = !!(bt[4] && bt[4].pressed);
+        btnY = !!(bt[5] && bt[5].pressed);
+      } else if (src.handedness === 'right') {
+        rightStickX = vfVrDeadzone(stickX, 0.08);
+        gasRaw = vfVrDeadzone(trig, 0.05);
+        btnA = !!(bt[4] && bt[4].pressed);
+        btnB = !!(bt[5] && bt[5].pressed);
+      } else {
+        if (Math.abs(steerRaw) < 0.01) steerRaw = vfVrDeadzone(stickX, 0.08);
+        if (gasRaw < 0.01) gasRaw = vfVrDeadzone(trig, 0.05);
+      }
+    }
+    if (Math.abs(steerRaw) < 0.01 && Math.abs(rightStickX) >= 0.01) steerRaw = rightStickX;
+    if (btnA && !vr.knopfAlt.a) vfVrModusWechseln(vr, 1);
+    if (btnB && !vr.knopfAlt.b) vfVrHorizontToggle(vr);
+    if (btnX && !vr.knopfAlt.x) vfVrRecenter(vr);
+    if (btnY && !vr.knopfAlt.y) {
+      if (typeof vfZuruecksetzen === 'function') vfZuruecksetzen();
+      vfVrToast(vr, t('Auto zurückgesetzt'));
+    }
+    vr.knopfAlt.a = btnA;
+    vr.knopfAlt.b = btnB;
+    vr.knopfAlt.x = btnX;
+    vr.knopfAlt.y = btnY;
+    if (hatGp) {
+      vr.hadController = true;
+      if (typeof SRC !== 'undefined' && SRC.VR) {
+        if (typeof applySteerInput === 'function') applySteerInput(SRC.VR, steerRaw);
+        const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(gasRaw, brakeRaw) : null;
+        if (typeof applyThrottleInput === 'function') applyThrottleInput(SRC.VR, gbUeber !== null ? gbUeber : gasRaw - brakeRaw);
+      }
+      if (hbDown !== vr.hbAktiv) {
+        vr.hbAktiv = hbDown;
+        if (typeof vfHandbremse === 'function') vfHandbremse(hbDown);
+      }
+    } else if (vr.hadController) {
+      vr.hadController = false;
+      if (typeof releaseInput === 'function' && typeof SRC !== 'undefined' && SRC.VR) releaseInput(SRC.VR);
+      if (vr.hbAktiv) {
+        vr.hbAktiv = false;
+        if (typeof vfHandbremse === 'function') vfHandbremse(false);
+      }
+    }
+  }
+
+  function vfVrBild(zeit, frame) {
+    const vr = vfVrLaeuft;
+    if (!vr || vr.beendet) return;
+    if (vr.letzteZeit === zeit) return;
+    vr.letzteZeit = zeit;
+    vr.bilder++;
+    const fahrt = VF.aktiv && VF.vr === vr;
+    if (!fahrt) vr.session.requestAnimationFrame(vfVrBild);
+    vr.frame = frame;
+    try {
+      if (fahrt) vfBild(zeit);
+      if (!fahrt || VF.laedt) vfVrMalen(frame);
+    } catch (e) {
+      if (!vr.fehler) { vr.fehler = e; vfVrLog(vr, 'Fehler im Bild: ' + (e && e.message ? e.message : e)); }
+    } finally {
+      vr.frame = null;
+    }
+  }
+
+  function vfVrPunkt(m, p) {
+    return [
+      m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
+      m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
+      m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14],
+    ];
+  }
+
+  function vfVrWinkelDiff(a, b) {
+    let d = (b - a) % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    return d;
+  }
+
+  function vfVrRigMatrix(vr, dt) {
+    const modus = VF_VR_MODI[vr.modus] || 'cockpit';
+    const s = VF_EINHEITEN_JE_M;
+    const Hz = typeof vfHzSpieler === 'function' ? vfHzSpieler() : { z: 0, p: 0, r: 0 };
+    const r = (VF.h || 0) * Math.PI / 180;
+    const fx = Math.sin(r), fz = -Math.cos(r);
+    const lx = -Math.cos(r), lz = -Math.sin(r);
+    const M = VF.modell;
+    const hb = M && M.meta && M.meta.haube;
+    const d = (M && M.meta && M.meta.physik) || (M && M.d) || null;
+    const pEff = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (Hz.p || 0);
+    const rEff = ((VF.gel || VF.rallye) && VF.gelR !== undefined) ? VF.gelR : (Hz.r || 0);
+
+    let ax = VF.x || 0, ay = Hz.z + 1.1 * s, az = VF.y || 0;
+    let yaw = r, scale = s, tilt = VF_EINS, invTilt = VF_EINS;
+
+    if (modus === 'cockpit') {
+      const ckEye = M && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.vr_eye;
+      const ex = ckEye ? ckEye[0] : 0.30;
+      const ey = ckEye ? ckEye[1] : Math.max(0.82, ((hb && hb.hoch) || 0.96) - 0.06);
+      const ez = ckEye ? ckEye[2] : (((hb && hb.vor) || 0.80) - 0.82);
+      ax = VF.x + lx * ex * s + fx * ez * s;
+      ay = Hz.z + ey * s;
+      az = VF.y + lz * ex * s + fz * ez * s;
+      if (!vr.horizontSperre && (pEff || rEff)) {
+        tilt = vfMal(vfRx(pEff), vfRz(rEff));
+        invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+      }
+    } else if (modus === 'haube') {
+      const vor = hb ? hb.vor : 0.82;
+      const hoch = hb ? hb.hoch : 0.96;
+      const seite = (hb && typeof hb.seite === 'number') ? hb.seite : 0;
+      ax = VF.x + lx * seite * s + fx * vor * s;
+      ay = Hz.z + hoch * s;
+      az = VF.y + lz * seite * s + fz * vor * s;
+      if (!vr.horizontSperre && (pEff || rEff)) {
+        tilt = vfMal(vfRx(pEff), vfRz(rEff));
+        invTilt = vfMal(vfRz(-rEff), vfRx(-pEff));
+      }
+    } else if (modus === 'verfolger') {
+      const k = 1 - Math.exp(-Math.max(0.001, dt || 0.011) * 7);
+      if (vr.chaseH === null || !isFinite(vr.chaseH)) vr.chaseH = VF.h || 0;
+      else vr.chaseH += vfVrWinkelDiff(vr.chaseH, VF.h || 0) * k;
+      const cr = vr.chaseH * Math.PI / 180;
+      const cfx = Math.sin(cr), cfz = -Math.cos(cr);
+      const carH = (d && d.hoehe) || 1.3;
+      const extraH = Math.max(0, carH - 1.45) * 0.65;
+      const dist = 5.4 * s;
+      ax = VF.x - cfx * dist;
+      ay = Hz.z + (2.15 + extraH) * s;
+      az = VF.y - cfz * dist;
+      yaw = cr;
+    } else {
+      // 1:50-Tisch / Zuschauer VR: auf gebauten Strecken echter 1:50-Tisch neben der Bahn,
+      // auf grossen Echtstrecken/Rallye ein mitlaufendes 1:10-RC-Diorama.
+      if (!VF.frei && !VF.rallye && VF.pts && VF.pts.length) {
+        scale = TRACK_UNITS_PER_CM * 100;
+        if (!vr.tischAnker) {
+          let cx = 0, cy = 0;
+          for (let i = 0; i < VF.pts.length; i++) { cx += VF.pts[i].x; cy += VF.pts[i].y; }
+          cx /= VF.pts.length; cy /= VF.pts.length;
+          let maxR = 0;
+          for (let i = 0; i < VF.pts.length; i++) {
+            const distP = Math.hypot(VF.pts[i].x - cx, VF.pts[i].y - cy);
+            if (distP > maxR) maxR = distP;
+          }
+          const standDist = Math.max(maxR + scale * 0.55, scale * 1.4);
+          vr.tischAnker = { x: cx, y: 1.15 * scale, z: cy + standDist, yaw: 0 };
+        }
+        ax = vr.tischAnker.x;
+        ay = vr.tischAnker.y;
+        az = vr.tischAnker.z;
+        yaw = vr.tischAnker.yaw;
+      } else {
+        scale = VF_EINHEITEN_JE_M * 10;
+        const k = 1 - Math.exp(-Math.max(0.001, dt || 0.011) * 4);
+        if (vr.chaseH === null || !isFinite(vr.chaseH)) vr.chaseH = VF.h || 0;
+        else vr.chaseH += vfVrWinkelDiff(vr.chaseH, VF.h || 0) * k;
+        const cr = vr.chaseH * Math.PI / 180;
+        const cfx = Math.sin(cr), cfz = -Math.cos(cr);
+        const zielX = VF.x - cfx * 1.8 * scale;
+        const zielY = VF.y - cfz * 1.8 * scale;
+        if (vr.chaseX === null || !isFinite(vr.chaseX)) { vr.chaseX = zielX; vr.chaseY = zielY; }
+        else { vr.chaseX += (zielX - vr.chaseX) * k; vr.chaseY += (zielY - vr.chaseY) * k; }
+        ax = vr.chaseX;
+        ay = Hz.z + 1.15 * scale;
+        az = vr.chaseY;
+        yaw = cr;
+      }
+    }
+
+    const R = vr.recenter;
+    const rxOff = R && R.bereit ? R.x : 0;
+    const ryOff = R && R.bereit ? R.y : 0;
+    const rzOff = R && R.bereit ? R.z : 0;
+    const rYaw = R && R.bereit ? R.yaw : 0;
+    const xrToWorld = vfKette(
+      vfT(ax, ay, az),
+      vfRy(-yaw),
+      tilt,
+      vfS(scale, scale, scale),
+      vfRy(-rYaw),
+      vfT(-rxOff, -ryOff, -rzOff)
+    );
+    const worldToXr = vfKette(
+      vfT(rxOff, ryOff, rzOff),
+      vfRy(rYaw),
+      vfS(1 / scale, 1 / scale, 1 / scale),
+      invTilt,
+      vfRy(yaw),
+      vfT(-ax, -ay, -az)
+    );
+    return { xrToWorld, worldToXr, scale, modus, ax, ay, az, yaw };
+  }
+
+  // ---- Blender VR-Cockpit (img/autos/<id>/cockpit.bin + shared atlas) ---------------------------
+  const vfVrAtlasCache = new WeakMap();
+
+  function vfVrAtlasTextur(gl, url) {
+    let m = vfVrAtlasCache.get(gl);
+    if (!m) { m = Object.create(null); vfVrAtlasCache.set(gl, m); }
+    if (m[url]) return m[url];
+    const tx = vfTextur(gl, url);
+    m[url] = tx;
+    return tx;
+  }
+
+  function vfVrCockpitLaden(gl, M) {
+    if (!gl || !M || M.vrCockpit !== undefined) return;
+    const pfad = M.meta && M.meta.kennung ? vfModellPfad(M.meta.kennung) : vfModellPfad();
+    if (!pfad) { M.vrCockpit = false; return; }
+    M.vrCockpit = 'laedt';
+    fetch(pfad + 'cockpit.json').then((r) => {
+      if (!r.ok) return null;
+      return r.json();
+    }).then((meta) => {
+      if (!meta || !meta.ecken || !meta.indizes || !meta.indexAb) { M.vrCockpit = false; return null; }
+      return fetch(pfad + 'cockpit.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
+        if (!buf) { M.vrCockpit = false; return; }
+        const step = meta.schritt || 32;
+        if (step !== 32 || meta.indexAb > buf.byteLength) { M.vrCockpit = false; return; }
+        const ecken = new Float32Array(buf, 0, meta.indexAb / 4);
+        const indByte = buf.byteLength - meta.indexAb;
+        const indizes = new Uint16Array(buf, meta.indexAb, Math.floor(indByte / 2));
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, ecken, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indizes, gl.STATIC_DRAW);
+        const tex = vfVrAtlasTextur(gl, meta.atlas || 'img/autos/vr_cockpit_atlas.webp');
+        M.vrCockpit = { meta, vbo, ibo, tex, teile: meta.teile || [] };
+      });
+    }).catch(() => { M.vrCockpit = false; });
+  }
+
+  function vfVrCutoutFuer(M) {
+    if (!M || (M.glasTeile && M.glasTeile.length > 0)) return null;
+    const ck = M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta;
+    const hb = M.meta && M.meta.haube;
+    const eyeY = (ck && ck.vr_eye && ck.vr_eye[1]) || ((hb && hb.hoch) || 0.96);
+    const zMax = ((hb && hb.vor) || 0.85) + 0.14;
+    const yMin = Math.max(0.55, eyeY - 0.30);
+    return [-1.6, yMin, zMax, 1];
+  }
+
+  function vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, resetCache) {
+    const C = M && M.vrCockpit;
+    if (!C || typeof C !== 'object' || !C.vbo || !C.ibo || !C.tex) return;
+    const teile = C.teile;
+    if (!teile || !teile.length) return;
+    const lr = C.meta && C.meta.lenkrad;
+    let radM = aufbau;
+    if (lr && lr.pivot) {
+      const p = lr.pivot;
+      const tilt = (lr.tilt_deg || 20) * Math.PI / 180;
+      radM = vfKette(
+        aufbau,
+        vfT(p[0], p[1], p[2]),
+        vfRx(tilt),
+        vfRz(-(lenkWinkel || 0) * 2.6),
+        vfRx(-tilt),
+        vfT(-p[0], -p[1], -p[2])
+      );
+    }
+    const rpmFrac = (physEngine && physEngine.state && physEngine.state.rpmFrac) || 0;
+    gl.bindBuffer(gl.ARRAY_BUFFER, C.vbo);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, C.ibo);
+    gl.bindTexture(gl.TEXTURE_2D, C.tex);
+    const cull = gl.isEnabled(gl.CULL_FACE);
+    if (cull) gl.disable(gl.CULL_FACE);
+    for (let i = 0; i < teile.length; i++) {
+      const t = teile[i];
+      const e0 = t.ecke0 || 0;
+      gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, e0 * 32);
+      gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, e0 * 32 + 12);
+      gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, e0 * 32 + 24);
+      const emis = t.rolle === 'cockpit_emissive' ? 0.72
+        : t.rolle === 'cockpit_shift' ? (rpmFrac > 0.78 ? 1.8 : 0.12) : 0;
+      const tint = t.rolle === 'cockpit_shift' && rpmFrac > 0.90 ? [1.0, 0.25, 0.12]
+        : t.rolle === 'cockpit_shift' && rpmFrac > 0.78 ? [0.25, 0.95, 0.35] : VF_WEISS;
+      const klar = t.rough !== undefined ? Math.max(0.04, Math.min(0.45, (1 - t.rough) * 0.4)) : 0.12;
+      setze(t.gruppe === 'lenkrad' ? radM : aufbau, tint, emis, 1, 0, 1, klar, 0, 0);
+      gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+    }
+    if (cull) gl.enable(gl.CULL_FACE);
+    if (resetCache) resetCache();
+  }
+
+  // ---- Diegetisches 3D-HUD (nur Tempo, Gang, RPM, Runde/Distanz, Pacenote, Modus-Toast) --------
+  function vfVrHudInit(gl, vr) {
+    if (vr.hud && vr.hud.gl === gl) return vr.hud;
+    const p = gl.createProgram();
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER,
+      'attribute vec3 p; attribute vec2 uv; uniform mat4 m; varying vec2 vuv;'
+      + 'void main(){ gl_Position = m * vec4(p, 1.0); vuv = uv; }'));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER,
+      'precision mediump float; varying vec2 vuv; uniform sampler2D tx;'
+      + 'void main(){ gl_FragColor = texture2D(tx, vuv); }'));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    const hw = 0.27, hh = 0.076;
+    const verts = new Float32Array([
+      -hw,  hh, 0,  0, 0,
+       hw,  hh, 0,  1, 0,
+       hw, -hh, 0,  1, 1,
+      -hw,  hh, 0,  0, 0,
+       hw, -hh, 0,  1, 1,
+      -hw, -hh, 0,  0, 1,
+    ]);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    const cv = document.createElement('canvas');
+    cv.width = 512;
+    cv.height = 144;
+    const ctx = cv.getContext('2d');
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    vr.hud = {
+      gl, prog: p, vbo, tex, cv, ctx,
+      am: gl.getUniformLocation(p, 'm'),
+      atx: gl.getUniformLocation(p, 'tx'),
+      ap: gl.getAttribLocation(p, 'p'),
+      auv: gl.getAttribLocation(p, 'uv'),
+      f16: new Float32Array(16),
+      text: '',
+    };
+    return vr.hud;
+  }
+
+  function vfVrHudText(vr) {
+    const st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) || {};
+    const kmh = Math.round(typeof vfAnzeigeKmh === 'function' ? vfAnzeigeKmh(st.speedKmh || 0) : Math.abs(st.speedKmh || 0));
+    const gear = st.driveMode === 'reverse' ? 'R' : String((st.currentGear | 0) + 1);
+    const rpmFrac = Math.max(0, Math.min(1, st.rpmFrac || 0));
+    let info1 = '', info2 = '';
+    if (VF.rallye && typeof VF.rallye.distM === 'number') {
+      const R = VF.rallye;
+      info1 = (R.distM / 1000).toFixed(2) + ' km';
+      let note = null;
+      if (R.noten && R.noten.length) {
+        for (let i = 0; i < R.noten.length; i++) {
+          const n = R.noten[i];
+          if (n.s - R.s >= -8 && n.s - R.s <= 400) { note = n; break; }
+        }
+      }
+      if (note && typeof vfRallyeNoteTitel === 'function') {
+        const dm = Math.max(0, Math.round((note.s - R.s) / 5) * 5);
+        info2 = vfRallyeNoteTitel(note) + ' ' + dm + ' m';
+      } else if (R.lastMix && R.lastMix.name) {
+        info2 = t(R.lastMix.name);
+      }
+    } else {
+      const rNum = Math.max(1, (VF.runden || 0) + (VF.rundeAb ? 1 : 0));
+      info1 = t('Runde') + ' ' + rNum;
+      const lauf = VF.rundeAb && typeof rennZeitJetzt === 'function' ? Math.max(0, rennZeitJetzt() - VF.rundeAb) : null;
+      if (typeof vfZeitAcc === 'function') {
+        info2 = lauf !== null ? vfZeitAcc(Math.floor(lauf / 100) * 100, 1) : (VF.beste ? vfZeitAcc(VF.beste, 3) : '-:--.-');
+      }
+    }
+    const toast = vr.toastText && performance.now() < vr.toastBis ? vr.toastText : '';
+    return { kmh, gear, rpmFrac, info1, info2, toast };
+  }
+
+  function vfVrHudUpdate(gl, vr) {
+    const now = performance.now();
+    if (vr.hudAt && now - vr.hudAt < 66 && vr.hudKey) return;
+    const H = vfVrHudInit(gl, vr);
+    if (!H || !H.ctx) return;
+    const D = vfVrHudText(vr);
+    const segs = Math.round(D.rpmFrac * 20);
+    const key = D.kmh + '|' + D.gear + '|' + segs + '|' + D.info1 + '|' + D.info2 + '|' + D.toast;
+    if (key === vr.hudKey) return;
+    vr.hudKey = key;
+    vr.hudAt = now;
+    H.text = [D.kmh + ' km/h', D.gear, D.info1, D.info2, D.toast].filter(Boolean).join(' | ');
+    const g = H.ctx;
+    g.clearRect(0, 0, 512, 144);
+    g.fillStyle = 'rgba(10, 16, 26, 0.78)';
+    g.fillRect(0, 0, 512, 144);
+    g.fillStyle = '#38bdf8';
+    g.fillRect(0, 0, 512, 4);
+    // 20-Segment RPM-Balken
+    for (let i = 0; i < 20; i++) {
+      g.fillStyle = i < segs ? (i >= 16 ? '#ef4444' : i >= 12 ? '#f59e0b' : '#38bdf8') : 'rgba(255,255,255,0.14)';
+      g.fillRect(16 + i * 24.4, 14, 20, 10);
+    }
+    g.textBaseline = 'middle';
+    // Tempo
+    g.fillStyle = '#f8fafc';
+    g.font = 'bold 54px sans-serif';
+    g.textAlign = 'left';
+    g.fillText(String(D.kmh), 20, 74);
+    g.fillStyle = '#94a3b8';
+    g.font = '600 18px sans-serif';
+    g.fillText('km/h', 22, 114);
+    // Gang
+    g.fillStyle = '#38bdf8';
+    g.font = 'bold 62px sans-serif';
+    g.textAlign = 'center';
+    g.fillText(D.gear, 210, 78);
+    // Runde / Distanz / Pacenote
+    g.fillStyle = '#e2e8f0';
+    g.font = '600 26px sans-serif';
+    g.textAlign = 'right';
+    g.fillText(D.info1, 492, 60);
+    g.fillStyle = '#7dd3fc';
+    g.font = 'bold 26px sans-serif';
+    g.fillText(D.info2, 492, 102);
+    if (D.toast) {
+      g.fillStyle = 'rgba(14, 165, 233, 0.92)';
+      g.fillRect(126, 116, 260, 24);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 16px sans-serif';
+      g.textAlign = 'center';
+      g.fillText(D.toast.slice(0, 28), 256, 128);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, H.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, H.cv);
+  }
+
+  function vfVrHudMalen(gl, vr, proj, sicht) {
+    const H = vr.hud;
+    if (!H || !H.prog || !H.tex || !H.vbo) return;
+    const isTisch = VF_VR_MODI[vr.modus] === 'tisch';
+    const hudModel = isTisch
+      ? vfKette(vfT(0, -0.46, -1.35), vfRx(-0.28))
+      : vfKette(vfT(0, -0.34, -1.15), vfRx(-0.24));
+    const m = vfMal(proj, vfMal(sicht, hudModel));
+    for (let i = 0; i < 16; i++) H.f16[i] = m[i];
+    const cull = gl.isEnabled(gl.CULL_FACE);
+    if (cull) gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(H.prog);
+    gl.uniformMatrix4fv(H.am, false, H.f16);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, H.tex);
+    gl.uniform1i(H.atx, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, H.vbo);
+    gl.enableVertexAttribArray(H.ap);
+    gl.enableVertexAttribArray(H.auv);
+    gl.vertexAttribPointer(H.ap, 3, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(H.auv, 2, gl.FLOAT, false, 20, 12);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.disableVertexAttribArray(H.ap);
+    gl.disableVertexAttribArray(H.auv);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    if (cull) gl.enable(gl.CULL_FACE);
+  }
+
+  function vfVrMalen(frame) {
+    const vr = vfVrLaeuft, gl = vr && vr.gl;
+    if (!vr || !vr.ref || !vr.layerOk || !gl) return;
+    if (gl.isContextLost && gl.isContextLost()) return;
+    const pose = frame.getViewerPose(vr.ref);
+    if (!pose) return;
+    vr.letztePose = pose.transform.matrix;
+    if (!vr.recenter.bereit) vfVrRecenter(vr);
+    const layer = vr.session.renderState.baseLayer;
+    if (!layer) return;
+    if (!VF.himmelProg && VF.prog) { VF.himmelProg = vfProgrammHimmel(gl); VF.himmel = vfHimmel(gl); }
+    const ready = VF.aktiv && !VF.laedt && VF.prog;
+    if (ready && vr.modus === 0 && VF.modell && VF.modell.vrCockpit === undefined) {
+      vfVrCockpitLaden(gl, VF.modell);
+    }
+
+    const tzH = (VF.rallye && VF.rallye.fogCol) || (typeof vfTz === 'function' ? vfTz().horizont : [0.2, 0.3, 0.45]);
+    VF.zielFb = layer.framebuffer || null;
+    try {
+      if (ready) {
+        const now = performance.now();
+        if (VF.tprog && VF.tprog.qual && vfWacheStufe() < 1 && (!vr.umwAt || now - vr.umwAt > 3000)) {
+          vr.umwAt = now;
+          try { vfUmweltMalen(gl, VF.dtBild || 0.011); } catch (e) { VF.umw = null; VF.umwKaputt = true; }
+        }
+        if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
+          try {
+            VF.schM = vfSchattenMatrix([VF.x, (VF.gel || VF.rallye) ? vfHzSpieler().z : 0, VF.y]);
+            vfSchattenPass(gl);
+          } catch (e) { /* Schatten optional */ }
+        }
+        vfVrHudUpdate(gl, vr);
+      }
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer || null);
+      gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      if (!ready) return;
+
+      const rig = vfVrRigMatrix(vr, VF.dtBild || 0.011);
+      vr.letzteAugen = [];
+      for (let vi = 0; vi < pose.views.length; vi++) {
+        const view = pose.views[vi];
+        const vp = layer.getViewport(view);
+        gl.viewport(vp.x, vp.y, vp.width, vp.height);
+        const proj = Array.from(view.projectionMatrix);
+        const sicht = Array.from(view.transform.inverse.matrix);
+        const blick = vfMal(sicht, rig.worldToXr);
+        const pv = vfMal(proj, blick);
+        const pos = view.transform.position;
+        const auge = vfVrPunkt(rig.xrToWorld, [pos.x, pos.y, pos.z]);
+        VF.augeJetzt = auge;
+        vr.letzteAugen.push(auge);
+        VF.malW = vp.width;
+        VF.malH = vp.height;
+
+        // Himmel mit exakter asymmetrischer VR-Projektion
+        if (VF.himmelProg && VF.himmel) {
+          const rx = blick[0], ry = blick[4], rz = blick[8];
+          const ux = blick[1], uy = blick[5], uz = blick[9];
+          const fx0 = -blick[2], fy0 = -blick[6], fz0 = -blick[10];
+          const p0 = Math.abs(proj[0]) > 0.01 ? proj[0] : 1;
+          const p5 = Math.abs(proj[5]) > 0.01 ? proj[5] : 1;
+          const ox = (proj[8] || 0) / p0, oy = (proj[9] || 0) / p5;
+          gl.disable(gl.DEPTH_TEST);
+          gl.useProgram(VF.himmelProg.p);
+          gl.bindBuffer(gl.ARRAY_BUFFER, VF.himmel.b);
+          gl.enableVertexAttribArray(VF.himmelProg.ap);
+          gl.vertexAttribPointer(VF.himmelProg.ap, 3, gl.FLOAT, false, 12, 0);
+          const z = vfTz();
+          const zh = (VF.rallye && VF.rallye.fogCol) || z.horizont;
+          gl.uniform3f(VF.himmelProg.right, rx, ry, rz);
+          gl.uniform3f(VF.himmelProg.up, ux, uy, uz);
+          gl.uniform3f(VF.himmelProg.fwd, fx0 + rx * ox + ux * oy, fy0 + ry * ox + uy * oy, fz0 + rz * ox + uz * oy);
+          gl.uniform2f(VF.himmelProg.halb, 1 / Math.abs(p0), 1 / Math.abs(p5));
+          gl.uniform3f(VF.himmelProg.horizont, zh[0], zh[1], zh[2]);
+          gl.uniform3f(VF.himmelProg.zenit, z.zenit[0], z.zenit[1], z.zenit[2]);
+          vfHimmelWetter(gl, VF.himmelProg);
+          gl.uniform1f(VF.himmelProg.zeit, (performance.now() / 1000) % 10000);
+          const dunst = (VF.rallye && VF.rallye.fogCol) || VF.dunstF || z.horizont;
+          gl.uniform3f(VF.himmelProg.dunst, dunst[0], dunst[1], dunst[2]);
+          gl.uniform1f(VF.himmelProg.umwelt, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, VF.himmel.n);
+          gl.disableVertexAttribArray(VF.himmelProg.ap);
+          gl.enable(gl.DEPTH_TEST);
+        }
+
+        if ((VF.frei && VF.frei.himmel === 'baeume') || VF.himmelRaum) {
+          try { vfHimmelBaeumeMalen(gl, pv, auge); } catch (e) { VF.himBaeume = { gl, kaputt: true }; }
+        }
+        vfSzeneMalen(gl, pv, blick, auge);
+        try { vfRegenMalen(gl, pv, auge, VF.dtBild || 0.011); } catch (e) { VF.regen = null; }
+        vfVrHudMalen(gl, vr, proj, sicht);
+      }
+    } finally {
+      VF.zielFb = null;
+    }
+  }
+  // ==================================================================================================
   // MARKER-AR (v1.6.67, WIP, Prototyp) - AR ohne ARCore
   // ==================================================================================================
   // BESTELLT: "Meine Android-Version ist nicht kompatibel mit AR. Kannst du es fuer die .apk mit sceneview oder einer
@@ -66733,7 +67643,7 @@
   // v1.7.20: dazu eingebranntes Licht (Lightmap fuer Bahn und Boden, vfUltraLichtBacken, unten).
   const VF_SPUR_MAX = 1600;
   function vfGrafikUltra() { return vfGrafik() === 'ultra'; }
-  function vfUltraAn() { return !!(VF.ultra && vfWacheStufe() < 1 && !VF.ar && !VF.marker); }
+  function vfUltraAn() { return !!(VF.ultra && vfWacheStufe() < 1 && !VF.ar && !VF.marker && !VF.vr); }
 
   // ---- Rauch-Sprites ----
   function vfUltraRauchTextur(gl) {
@@ -70693,7 +71603,7 @@
   function pcBridgeVerbunden() { return !!(pcBridge && pcBridge.verbunden && pcBridge.ws && pcBridge.ws.readyState === 1); }
   function pcBridgeWebGlSparen() {
     if (!pcBridge || !pcBridge.aktiv || !pcBridgeVerbunden() || !pcBridge.webGlSparen) return false;
-    if (typeof VF !== 'undefined' && VF && (VF.ar || VF.marker)) return false;
+    if (typeof VF !== 'undefined' && VF && (VF.ar || VF.marker || VF.vr)) return false;
     return true;
   }
   function pcBridgeSpeichern() {
@@ -168457,6 +169367,203 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.modell = merkMod; VF.kam = merkKam; VF.x = merkX; VF.y = merkY; VF.h = merkH; VF.flieger = merkFl; VF.hubschrauber = merkHu; VF.dp = merkDp;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Teppich 1:50 (' + TP.inst.length + ' Props, 0 auf Bahn), 11/11 Hauben & Verfolger-Anhebung ok' };
+  });
+
+  stAdd('WebXR-VR fuer Meta Quest 3 v1.9.85', async () => {
+    const f = [];
+    const origXrDesc = Object.getOwnPropertyDescriptor(navigator, 'xr');
+    const origLayer = window.XRWebGLLayer;
+    const origMakeXrDesc = typeof WebGLRenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGLRenderingContext.prototype, 'makeXRCompatible') : null;
+    const origTrack = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
+    const origAuto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+    const origHandling = typeof vfHandling === 'function' ? vfHandling() : '';
+    const setXr = (val) => {
+      try { Object.defineProperty(navigator, 'xr', { value: val, configurable: true, writable: true }); } catch (e) { /* egal */ }
+    };
+    const restoreXr = () => {
+      if (origXrDesc) Object.defineProperty(navigator, 'xr', origXrDesc);
+      else try { delete navigator.xr; } catch (e) { /* egal */ }
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let ended = false, reqRate = 0, reqMode = '', reqOpts = null, layerCreated = null, nextRaf = null;
+    const makeEye = (ox) => {
+      const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ox, 0, 0, 1];
+      const inv = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ox, 0, 0, 1];
+      return {
+        eye: ox < 0 ? 'left' : 'right',
+        projectionMatrix: new Float32Array([1.15, 0, 0, 0, 0, 1.15, 0, 0, ox < 0 ? -0.05 : 0.05, 0, -1.002, -1, 0, 0, -0.2, 0]),
+        transform: { matrix: new Float32Array(m), inverse: { matrix: new Float32Array(inv) }, position: { x: ox, y: 0, z: 0 } },
+      };
+    };
+    let headMatrix = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    const mockFrame = {
+      getViewerPose: () => ({ transform: { matrix: headMatrix }, views: [makeEye(-0.032), makeEye(0.032)] }),
+    };
+    const mockRef = { kind: 'local' };
+    const leftSrc = { handedness: 'left', gamepad: { axes: [0, 0, 0, 0], buttons: [{ value: 0, pressed: false }, { value: 0, pressed: false }, {}, {}, { pressed: false }, { pressed: false }] } };
+    const rightSrc = { handedness: 'right', gamepad: { axes: [0, 0, 0, 0], buttons: [{ value: 0, pressed: false }, { value: 0, pressed: false }, {}, {}, { pressed: false }, { pressed: false }] } };
+    const endListeners = [];
+    const mockSession = {
+      supportedFrameRates: new Float32Array([72, 90, 120]),
+      inputSources: [leftSrc, rightSrc],
+      renderState: { baseLayer: null },
+      addEventListener: (ev, fn) => { if (ev === 'end') endListeners.push(fn); },
+      updateTargetFrameRate: (hz) => { reqRate = hz; return Promise.resolve(); },
+      updateRenderState: (s) => { if (s && s.baseLayer) mockSession.renderState.baseLayer = s.baseLayer; },
+      requestReferenceSpace: () => Promise.resolve(mockRef),
+      requestAnimationFrame: (cb) => { nextRaf = cb; return 1; },
+      end: () => { if (!ended) { ended = true; endListeners.forEach((fn) => fn()); } return Promise.resolve(); },
+    };
+    try {
+      // 1. Feature detection: false -> hidden, true -> visible in normal and Rallye garage
+      setXr({ isSessionSupported: () => Promise.resolve(false) });
+      vfVrPruefen(true); await wait(15);
+      vfStreckeSetzen(''); vfGarageZeigen();
+      const vor = $('vg-vorschau');
+      const k1 = vor && vor.querySelector('[data-vf="vr-xr"]');
+      if (!k1 || !k1.hidden) f.push('vr-xr sollte bei unsupported versteckt sein');
+
+      setXr({
+        isSessionSupported: (mode) => Promise.resolve(mode === 'immersive-vr'),
+        requestSession: (mode, opts) => { reqMode = mode; reqOpts = opts; return Promise.resolve(mockSession); },
+      });
+      vfVrPruefen(true); await wait(15);
+      vfGarageZeigen();
+      const k2 = vor && vor.querySelector('[data-vf="vr-xr"]');
+      if (!k2 || k2.hidden) f.push('vr-xr fehlt bei supported (Standard-Garage)');
+
+      if (typeof vfIstRallyeModus === 'function') {
+        vfStreckeSetzen('rallye'); vfGarageZeigen();
+        const kR = vor && vor.querySelector('[data-vf="vr-xr"]');
+        if (!kR || kR.hidden) f.push('vr-xr fehlt in Rallye-Garage');
+        if (vor && vor.querySelector('[data-vf="ar-xr"]')) f.push('AR-Knopf sollte in Rallye-Garage fehlen');
+      }
+      vfStreckeSetzen('');
+
+      // 2. Mock XRWebGLLayer + Start immersive-vr session
+      if (typeof WebGLRenderingContext !== 'undefined') {
+        Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
+      }
+      window.XRWebGLLayer = function (session, gl, opts) {
+        this.session = session;
+        this.framebuffer = null;
+        this.fixedFoveation = 0;
+        this.scale = opts && opts.framebufferScaleFactor;
+        this.getViewport = (v) => ({ x: v.eye === 'left' ? 0 : 320, y: 0, width: 320, height: 320 });
+        layerCreated = this;
+        if (gl && gl.canvas) { gl.canvas.width = 640; gl.canvas.height = 320; }
+      };
+      if (typeof vfAutoSetzen === 'function') vfAutoSetzen('amggt');
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('rcdrift');
+      vfVrStarten();
+      for (let i = 0; i < 40 && !(VF.aktiv && VF.vr && VF.vr.layerOk && VF.vr.ref); i++) await wait(25);
+      if (reqMode !== 'immersive-vr') f.push('requestSession Modus falsch: ' + reqMode);
+      if (!reqOpts || !reqOpts.requiredFeatures || reqOpts.requiredFeatures.indexOf('local') < 0) f.push('requiredFeatures local fehlt');
+      if (reqRate !== 90) f.push('90 Hz nicht angefordert: ' + reqRate);
+      if (!layerCreated || Math.abs(layerCreated.fixedFoveation - 0.75) > 0.01) f.push('fixedFoveation nicht gesetzt');
+      if (!VF.vr) f.push('VF.vr nicht aktiv' + (vfVrLaeuft && vfVrLaeuft.protokoll ? ' [' + vfVrLaeuft.protokoll.slice(-4).join('; ') + ']' : ''));
+      if (vfUltraAn()) f.push('vfUltraAn muss in VR false sein');
+      if (vfSplitMoeglich({ vr: VF.vr })) f.push('Splitscreen muss in VR aus sein');
+      if (typeof pcBridgeWebGlSparen === 'function' && pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen muss in VR false sein');
+
+      if (VF.vr && VF.gl) {
+        VF.laedt = false;
+        const vr = VF.vr;
+        // 3. Stereo two-eye rendering across all 4 VR camera modes + Horizon Lock + Recenter + 1:50 scale
+        const rigScales = [];
+        for (let m = 0; m < 4; m++) {
+          vr.modus = m; vr.tischAnker = null; vr.chaseH = null;
+          vfVrBild(1000 + m * 16, mockFrame);
+          if (!vr.letzteAugen || vr.letzteAugen.length !== 2) f.push('Modus ' + m + ': keine 2 Augen');
+          else {
+            const dEye = Math.hypot(vr.letzteAugen[0][0] - vr.letzteAugen[1][0], vr.letzteAugen[0][1] - vr.letzteAugen[1][1], vr.letzteAugen[0][2] - vr.letzteAugen[1][2]);
+            if (!(dEye > 0.01)) f.push('Modus ' + m + ': linkes und rechtes Auge identisch');
+          }
+          if (VF.zielFb !== null) f.push('VF.zielFb nach Frame nicht zurueckgesetzt');
+          const rig = vfVrRigMatrix(vr, 0.016);
+          rigScales.push(rig.scale);
+          const glErr = VF.gl.getError();
+          if (glErr !== 0) f.push('WebGL Fehler in Modus ' + m + ': ' + glErr);
+        }
+        const erwart150 = TRACK_UNITS_PER_CM * 100;
+        if (!VF.frei && !VF.rallye && Math.abs(rigScales[3] - erwart150) > 0.1) f.push('1:50-Tisch Skalierung falsch: ' + rigScales[3]);
+
+        vr.modus = 0;
+        const prevYaw = vr.recenter.yaw;
+        headMatrix = new Float32Array([0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0.25, 0.1, -0.3, 1]);
+        vr.letztePose = headMatrix;
+        if (!vfVrRecenter(vr) || !vr.recenter.bereit || Math.abs(vr.recenter.x - 0.25) > 0.01 || Math.abs(vr.recenter.yaw - prevYaw) < 0.5) {
+          f.push('vfVrRecenter aktualisiert Offset/Yaw nicht');
+        }
+
+        // 4. Quest Touch Plus controller input + rising-edge debounce
+        leftSrc.gamepad.axes[2] = -0.75;
+        rightSrc.gamepad.buttons[0] = { value: 0.9, pressed: true };
+        leftSrc.gamepad.buttons[0] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[1] = { value: 1, pressed: true };
+        rightSrc.gamepad.buttons[4] = { pressed: true }; // A -> next camera
+        rightSrc.gamepad.buttons[5] = { pressed: true }; // B -> horizon lock toggle
+        const hor0 = vr.horizontSperre;
+        const mod0 = vr.modus;
+        vfVrEingabe(vr, 0.016);
+        if (!(steerX < -0.5)) f.push('Touch Stick links lenkt nicht: ' + steerX);
+        if (!(throttleY > 0.5)) f.push('Touch Trigger rechts gibt kein Gas: ' + throttleY);
+        if (!vr.hbAktiv || !VF.handbremse) f.push('Touch Grip links schaltet Handbremse nicht');
+        if (vr.modus !== (mod0 + 1) % 4) f.push('Touch A wechselt Kamera nicht');
+        if (vr.horizontSperre === hor0) f.push('Touch B schaltet Horizont-Sperre nicht um');
+        // Held A should NOT double-switch (rising-edge debounce)
+        vfVrEingabe(vr, 0.016);
+        if (vr.modus !== (mod0 + 1) % 4) f.push('Touch A nicht entprellt');
+        // Left trigger brakes
+        rightSrc.gamepad.buttons[0] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[0] = { value: 0.85, pressed: true };
+        rightSrc.gamepad.buttons[4] = { pressed: false };
+        rightSrc.gamepad.buttons[5] = { pressed: false };
+        leftSrc.gamepad.buttons[1] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[4] = { pressed: true }; // X -> recenter
+        vfVrEingabe(vr, 0.016);
+        if (!(throttleY < -0.5)) f.push('Touch Trigger links bremst nicht: ' + throttleY);
+        if (VF.handbremse) f.push('Touch Grip loslassen loest Handbremse nicht');
+
+        // 5. Blender cockpit.bin WebGL loader + rally single-mesh cutout
+        const mAmg = { meta: { kennung: 'amggt', haube: { vor: 0.72, hoch: 0.96 } }, glasTeile: [{}] };
+        vfVrCockpitLaden(VF.gl, mAmg);
+        const mRal = { meta: { kennung: 'rally_impreza', haube: { vor: 0.94, hoch: 0.97 } }, glasTeile: [] };
+        vfVrCockpitLaden(VF.gl, mRal);
+        for (let i = 0; i < 40 && (mAmg.vrCockpit === 'laedt' || mRal.vrCockpit === 'laedt'); i++) await wait(25);
+        if (!mAmg.vrCockpit || typeof mAmg.vrCockpit !== 'object' || !mAmg.vrCockpit.vbo) f.push('amggt cockpit.bin lud nicht in WebGL');
+        if (!mRal.vrCockpit || typeof mRal.vrCockpit !== 'object' || !mRal.vrCockpit.vbo) f.push('rally_impreza cockpit.bin lud nicht in WebGL');
+        if (vfVrCutoutFuer(mAmg) !== null) f.push('Glas-Auto sollte keinen VR-Cutout bekommen');
+        const cutR = vfVrCutoutFuer(mRal);
+        if (!cutR || cutR[3] !== 1) f.push('Single-Mesh Rallye-Auto braucht VR-Cutout');
+
+        // 6. Diegetic 3D VR HUD (no trick banners!)
+        vr.hudAt = 0; vr.hudKey = '';
+        vfVrHudUpdate(VF.gl, vr);
+        if (!vr.hud || !vr.hud.text || vr.hud.text.indexOf('km/h') < 0) f.push('3D-VR-HUD Text fehlt');
+        if (vr.hud && /trick|combo|flip|wheelie|drift-punkte/i.test(vr.hud.text)) f.push('Verbotener Trick-Text im 3D-VR-HUD: ' + vr.hud.text);
+      }
+      // 7. Clean teardown
+      virtuellBeenden();
+      if (VF.vr !== null) f.push('VF.vr nach Beenden nicht null');
+      if (VF.zielFb !== null) f.push('VF.zielFb nach Beenden nicht null');
+      if (VF.handbremse) f.push('Handbremse nach Beenden noch aktiv');
+      if (steerClaim.vr || throttleClaim.vr) f.push('SRC.VR nach Beenden nicht freigegeben');
+      if (nextRaf && typeof nextRaf !== 'function') f.push('XR RAF Callback ungueltig');
+    } finally {
+      if (VF.aktiv) try { virtuellBeenden(); } catch (e) { /* egal */ }
+      restoreXr();
+      window.XRWebGLLayer = origLayer;
+      if (typeof WebGLRenderingContext !== 'undefined') {
+        if (origMakeXrDesc) Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', origMakeXrDesc);
+        else try { delete WebGLRenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
+      }
+      if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(origTrack);
+      if (typeof vfAutoSetzen === 'function' && origAuto) vfAutoSetzen(origAuto);
+      if (typeof vfHandlingSetzen === 'function' && origHandling) vfHandlingSetzen(origHandling);
+      vfVrPruefen(true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebXR-VR 90 Hz, FixedFoveation 0.75, 2 Augen, 4 Kameras, Touch-Controller, Blender-Cockpits, 3D-HUD & Teardown ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

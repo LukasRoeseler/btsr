@@ -48223,3 +48223,200 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Teppich 1:50 (' + TP.inst.length + ' Props, 0 auf Bahn), 11/11 Hauben & Verfolger-Anhebung ok' };
   });
+
+  stAdd('WebXR-VR fuer Meta Quest 3 v1.9.85', async () => {
+    const f = [];
+    const origXrDesc = Object.getOwnPropertyDescriptor(navigator, 'xr');
+    const origLayer = window.XRWebGLLayer;
+    const origMakeXrDesc = typeof WebGLRenderingContext !== 'undefined' ? Object.getOwnPropertyDescriptor(WebGLRenderingContext.prototype, 'makeXRCompatible') : null;
+    const origTrack = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
+    const origAuto = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+    const origHandling = typeof vfHandling === 'function' ? vfHandling() : '';
+    const setXr = (val) => {
+      try { Object.defineProperty(navigator, 'xr', { value: val, configurable: true, writable: true }); } catch (e) { /* egal */ }
+    };
+    const restoreXr = () => {
+      if (origXrDesc) Object.defineProperty(navigator, 'xr', origXrDesc);
+      else try { delete navigator.xr; } catch (e) { /* egal */ }
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let ended = false, reqRate = 0, reqMode = '', reqOpts = null, layerCreated = null, nextRaf = null;
+    const makeEye = (ox) => {
+      const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ox, 0, 0, 1];
+      const inv = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ox, 0, 0, 1];
+      return {
+        eye: ox < 0 ? 'left' : 'right',
+        projectionMatrix: new Float32Array([1.15, 0, 0, 0, 0, 1.15, 0, 0, ox < 0 ? -0.05 : 0.05, 0, -1.002, -1, 0, 0, -0.2, 0]),
+        transform: { matrix: new Float32Array(m), inverse: { matrix: new Float32Array(inv) }, position: { x: ox, y: 0, z: 0 } },
+      };
+    };
+    let headMatrix = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    const mockFrame = {
+      getViewerPose: () => ({ transform: { matrix: headMatrix }, views: [makeEye(-0.032), makeEye(0.032)] }),
+    };
+    const mockRef = { kind: 'local' };
+    const leftSrc = { handedness: 'left', gamepad: { axes: [0, 0, 0, 0], buttons: [{ value: 0, pressed: false }, { value: 0, pressed: false }, {}, {}, { pressed: false }, { pressed: false }] } };
+    const rightSrc = { handedness: 'right', gamepad: { axes: [0, 0, 0, 0], buttons: [{ value: 0, pressed: false }, { value: 0, pressed: false }, {}, {}, { pressed: false }, { pressed: false }] } };
+    const endListeners = [];
+    const mockSession = {
+      supportedFrameRates: new Float32Array([72, 90, 120]),
+      inputSources: [leftSrc, rightSrc],
+      renderState: { baseLayer: null },
+      addEventListener: (ev, fn) => { if (ev === 'end') endListeners.push(fn); },
+      updateTargetFrameRate: (hz) => { reqRate = hz; return Promise.resolve(); },
+      updateRenderState: (s) => { if (s && s.baseLayer) mockSession.renderState.baseLayer = s.baseLayer; },
+      requestReferenceSpace: () => Promise.resolve(mockRef),
+      requestAnimationFrame: (cb) => { nextRaf = cb; return 1; },
+      end: () => { if (!ended) { ended = true; endListeners.forEach((fn) => fn()); } return Promise.resolve(); },
+    };
+    try {
+      // 1. Feature detection: false -> hidden, true -> visible in normal and Rallye garage
+      setXr({ isSessionSupported: () => Promise.resolve(false) });
+      vfVrPruefen(true); await wait(15);
+      vfStreckeSetzen(''); vfGarageZeigen();
+      const vor = $('vg-vorschau');
+      const k1 = vor && vor.querySelector('[data-vf="vr-xr"]');
+      if (!k1 || !k1.hidden) f.push('vr-xr sollte bei unsupported versteckt sein');
+
+      setXr({
+        isSessionSupported: (mode) => Promise.resolve(mode === 'immersive-vr'),
+        requestSession: (mode, opts) => { reqMode = mode; reqOpts = opts; return Promise.resolve(mockSession); },
+      });
+      vfVrPruefen(true); await wait(15);
+      vfGarageZeigen();
+      const k2 = vor && vor.querySelector('[data-vf="vr-xr"]');
+      if (!k2 || k2.hidden) f.push('vr-xr fehlt bei supported (Standard-Garage)');
+
+      if (typeof vfIstRallyeModus === 'function') {
+        vfStreckeSetzen('rallye'); vfGarageZeigen();
+        const kR = vor && vor.querySelector('[data-vf="vr-xr"]');
+        if (!kR || kR.hidden) f.push('vr-xr fehlt in Rallye-Garage');
+        if (vor && vor.querySelector('[data-vf="ar-xr"]')) f.push('AR-Knopf sollte in Rallye-Garage fehlen');
+      }
+      vfStreckeSetzen('');
+
+      // 2. Mock XRWebGLLayer + Start immersive-vr session
+      if (typeof WebGLRenderingContext !== 'undefined') {
+        Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', { value: () => Promise.resolve(), configurable: true, writable: true });
+      }
+      window.XRWebGLLayer = function (session, gl, opts) {
+        this.session = session;
+        this.framebuffer = null;
+        this.fixedFoveation = 0;
+        this.scale = opts && opts.framebufferScaleFactor;
+        this.getViewport = (v) => ({ x: v.eye === 'left' ? 0 : 320, y: 0, width: 320, height: 320 });
+        layerCreated = this;
+        if (gl && gl.canvas) { gl.canvas.width = 640; gl.canvas.height = 320; }
+      };
+      if (typeof vfAutoSetzen === 'function') vfAutoSetzen('amggt');
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('rcdrift');
+      vfVrStarten();
+      for (let i = 0; i < 40 && !(VF.aktiv && VF.vr && VF.vr.layerOk && VF.vr.ref); i++) await wait(25);
+      if (reqMode !== 'immersive-vr') f.push('requestSession Modus falsch: ' + reqMode);
+      if (!reqOpts || !reqOpts.requiredFeatures || reqOpts.requiredFeatures.indexOf('local') < 0) f.push('requiredFeatures local fehlt');
+      if (reqRate !== 90) f.push('90 Hz nicht angefordert: ' + reqRate);
+      if (!layerCreated || Math.abs(layerCreated.fixedFoveation - 0.75) > 0.01) f.push('fixedFoveation nicht gesetzt');
+      if (!VF.vr) f.push('VF.vr nicht aktiv' + (vfVrLaeuft && vfVrLaeuft.protokoll ? ' [' + vfVrLaeuft.protokoll.slice(-4).join('; ') + ']' : ''));
+      if (vfUltraAn()) f.push('vfUltraAn muss in VR false sein');
+      if (vfSplitMoeglich({ vr: VF.vr })) f.push('Splitscreen muss in VR aus sein');
+      if (typeof pcBridgeWebGlSparen === 'function' && pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen muss in VR false sein');
+
+      if (VF.vr && VF.gl) {
+        VF.laedt = false;
+        const vr = VF.vr;
+        // 3. Stereo two-eye rendering across all 4 VR camera modes + Horizon Lock + Recenter + 1:50 scale
+        const rigScales = [];
+        for (let m = 0; m < 4; m++) {
+          vr.modus = m; vr.tischAnker = null; vr.chaseH = null;
+          vfVrBild(1000 + m * 16, mockFrame);
+          if (!vr.letzteAugen || vr.letzteAugen.length !== 2) f.push('Modus ' + m + ': keine 2 Augen');
+          else {
+            const dEye = Math.hypot(vr.letzteAugen[0][0] - vr.letzteAugen[1][0], vr.letzteAugen[0][1] - vr.letzteAugen[1][1], vr.letzteAugen[0][2] - vr.letzteAugen[1][2]);
+            if (!(dEye > 0.01)) f.push('Modus ' + m + ': linkes und rechtes Auge identisch');
+          }
+          if (VF.zielFb !== null) f.push('VF.zielFb nach Frame nicht zurueckgesetzt');
+          const rig = vfVrRigMatrix(vr, 0.016);
+          rigScales.push(rig.scale);
+          const glErr = VF.gl.getError();
+          if (glErr !== 0) f.push('WebGL Fehler in Modus ' + m + ': ' + glErr);
+        }
+        const erwart150 = TRACK_UNITS_PER_CM * 100;
+        if (!VF.frei && !VF.rallye && Math.abs(rigScales[3] - erwart150) > 0.1) f.push('1:50-Tisch Skalierung falsch: ' + rigScales[3]);
+
+        vr.modus = 0;
+        const prevYaw = vr.recenter.yaw;
+        headMatrix = new Float32Array([0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0.25, 0.1, -0.3, 1]);
+        vr.letztePose = headMatrix;
+        if (!vfVrRecenter(vr) || !vr.recenter.bereit || Math.abs(vr.recenter.x - 0.25) > 0.01 || Math.abs(vr.recenter.yaw - prevYaw) < 0.5) {
+          f.push('vfVrRecenter aktualisiert Offset/Yaw nicht');
+        }
+
+        // 4. Quest Touch Plus controller input + rising-edge debounce
+        leftSrc.gamepad.axes[2] = -0.75;
+        rightSrc.gamepad.buttons[0] = { value: 0.9, pressed: true };
+        leftSrc.gamepad.buttons[0] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[1] = { value: 1, pressed: true };
+        rightSrc.gamepad.buttons[4] = { pressed: true }; // A -> next camera
+        rightSrc.gamepad.buttons[5] = { pressed: true }; // B -> horizon lock toggle
+        const hor0 = vr.horizontSperre;
+        const mod0 = vr.modus;
+        vfVrEingabe(vr, 0.016);
+        if (!(steerX < -0.5)) f.push('Touch Stick links lenkt nicht: ' + steerX);
+        if (!(throttleY > 0.5)) f.push('Touch Trigger rechts gibt kein Gas: ' + throttleY);
+        if (!vr.hbAktiv || !VF.handbremse) f.push('Touch Grip links schaltet Handbremse nicht');
+        if (vr.modus !== (mod0 + 1) % 4) f.push('Touch A wechselt Kamera nicht');
+        if (vr.horizontSperre === hor0) f.push('Touch B schaltet Horizont-Sperre nicht um');
+        // Held A should NOT double-switch (rising-edge debounce)
+        vfVrEingabe(vr, 0.016);
+        if (vr.modus !== (mod0 + 1) % 4) f.push('Touch A nicht entprellt');
+        // Left trigger brakes
+        rightSrc.gamepad.buttons[0] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[0] = { value: 0.85, pressed: true };
+        rightSrc.gamepad.buttons[4] = { pressed: false };
+        rightSrc.gamepad.buttons[5] = { pressed: false };
+        leftSrc.gamepad.buttons[1] = { value: 0, pressed: false };
+        leftSrc.gamepad.buttons[4] = { pressed: true }; // X -> recenter
+        vfVrEingabe(vr, 0.016);
+        if (!(throttleY < -0.5)) f.push('Touch Trigger links bremst nicht: ' + throttleY);
+        if (VF.handbremse) f.push('Touch Grip loslassen loest Handbremse nicht');
+
+        // 5. Blender cockpit.bin WebGL loader + rally single-mesh cutout
+        const mAmg = { meta: { kennung: 'amggt', haube: { vor: 0.72, hoch: 0.96 } }, glasTeile: [{}] };
+        vfVrCockpitLaden(VF.gl, mAmg);
+        const mRal = { meta: { kennung: 'rally_impreza', haube: { vor: 0.94, hoch: 0.97 } }, glasTeile: [] };
+        vfVrCockpitLaden(VF.gl, mRal);
+        for (let i = 0; i < 40 && (mAmg.vrCockpit === 'laedt' || mRal.vrCockpit === 'laedt'); i++) await wait(25);
+        if (!mAmg.vrCockpit || typeof mAmg.vrCockpit !== 'object' || !mAmg.vrCockpit.vbo) f.push('amggt cockpit.bin lud nicht in WebGL');
+        if (!mRal.vrCockpit || typeof mRal.vrCockpit !== 'object' || !mRal.vrCockpit.vbo) f.push('rally_impreza cockpit.bin lud nicht in WebGL');
+        if (vfVrCutoutFuer(mAmg) !== null) f.push('Glas-Auto sollte keinen VR-Cutout bekommen');
+        const cutR = vfVrCutoutFuer(mRal);
+        if (!cutR || cutR[3] !== 1) f.push('Single-Mesh Rallye-Auto braucht VR-Cutout');
+
+        // 6. Diegetic 3D VR HUD (no trick banners!)
+        vr.hudAt = 0; vr.hudKey = '';
+        vfVrHudUpdate(VF.gl, vr);
+        if (!vr.hud || !vr.hud.text || vr.hud.text.indexOf('km/h') < 0) f.push('3D-VR-HUD Text fehlt');
+        if (vr.hud && /trick|combo|flip|wheelie|drift-punkte/i.test(vr.hud.text)) f.push('Verbotener Trick-Text im 3D-VR-HUD: ' + vr.hud.text);
+      }
+      // 7. Clean teardown
+      virtuellBeenden();
+      if (VF.vr !== null) f.push('VF.vr nach Beenden nicht null');
+      if (VF.zielFb !== null) f.push('VF.zielFb nach Beenden nicht null');
+      if (VF.handbremse) f.push('Handbremse nach Beenden noch aktiv');
+      if (steerClaim.vr || throttleClaim.vr) f.push('SRC.VR nach Beenden nicht freigegeben');
+      if (nextRaf && typeof nextRaf !== 'function') f.push('XR RAF Callback ungueltig');
+    } finally {
+      if (VF.aktiv) try { virtuellBeenden(); } catch (e) { /* egal */ }
+      restoreXr();
+      window.XRWebGLLayer = origLayer;
+      if (typeof WebGLRenderingContext !== 'undefined') {
+        if (origMakeXrDesc) Object.defineProperty(WebGLRenderingContext.prototype, 'makeXRCompatible', origMakeXrDesc);
+        else try { delete WebGLRenderingContext.prototype.makeXRCompatible; } catch (e) { /* egal */ }
+      }
+      if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(origTrack);
+      if (typeof vfAutoSetzen === 'function' && origAuto) vfAutoSetzen(origAuto);
+      if (typeof vfHandlingSetzen === 'function' && origHandling) vfHandlingSetzen(origHandling);
+      vfVrPruefen(true);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebXR-VR 90 Hz, FixedFoveation 0.75, 2 Augen, 4 Kameras, Touch-Controller, Blender-Cockpits, 3D-HUD & Teardown ok' };
+  });
