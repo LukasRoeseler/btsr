@@ -313,7 +313,8 @@
       if (typeof SRC !== 'undefined' && SRC.VR) {
         if (typeof applySteerInput === 'function') applySteerInput(SRC.VR, steerRaw);
         const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(gasRaw, brakeRaw) : null;
-        if (typeof applyThrottleInput === 'function') applyThrottleInput(SRC.VR, gbUeber !== null ? gbUeber : gasRaw - brakeRaw);
+        if (typeof applyThrottleInput === 'function') applyThrottleInput(SRC.VR, gbUeber !== null ? gbUeber : gasRaw - brakeRaw,
+          gbUeber !== null ? undefined : gasRaw, gbUeber !== null ? undefined : brakeRaw);
       }
       if (hbDown !== vr.hbAktiv) {
         vr.hbAktiv = hbDown;

@@ -48420,3 +48420,161 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'WebXR-VR 90 Hz, FixedFoveation 0.75, 2 Augen, 4 Kameras, Touch-Controller, Blender-Cockpits, 3D-HUD & Teardown ok' };
   });
+
+  stAdd('Infinite Rallye DiRT-Rally-1.0-Fahrphysik v1.9.86', () => {
+    const f = [];
+    const r2d = 180 / Math.PI;
+    const rStart = (vx, g0) => ({ vx, vy: 0, r: 0, wV: vx, wH: vx, gear: g0 || 0, shift: 0, ax: 0, rev: false });
+    const rLauf = (z, schritte, inp, sp, sf) => {
+      let mBeta = 0, mNutz = 0, mAy = 0, mR = 0, mFzV = 0;
+      for (let i = 0; i < schritte; i++) {
+        vfRallyePhysikSchritt(z, inp, 0.02, sp, sf);
+        const b = Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d;
+        if (b > mBeta) mBeta = b;
+        if ((z.nutzung || 0) > mNutz) mNutz = z.nutzung;
+        const ay = Math.abs(z.ay || 0) / 9.81;
+        if (ay > mAy) mAy = ay;
+        if (Math.abs(z.r || 0) > mR) mR = Math.abs(z.r || 0);
+        if ((z.fzV || 0) > mFzV) mFzV = z.fzV;
+      }
+      return { mBeta, mNutz, mAy, mR, mFzV, eBeta: Math.abs(Math.atan2(z.vy, Math.max(1, Math.abs(z.vx)))) * r2d };
+    };
+    const grav = VF_RALLYE_SURFACES[1];
+    const asph = VF_RALLYE_SURFACES[0];
+    const spYaris = vfRallyeCarSpec('rally_yaris');
+    const spQuattro = vfRallyeCarSpec('rally_quattro');
+    const spStratos = vfRallyeCarSpec('rally_stratos');
+    const spMini = vfRallyeCarSpec('rally_mini');
+    try {
+      // 1. Lift-off oversteer & trail-brake front load shift increasing yaw rotation vs steady-throttle entry on gravel
+      {
+        const runEntry = (gas, bremse) => {
+          const z = rStart(24, 2);
+          rLauf(z, 10, { gas: 0.65, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+          return rLauf(z, 35, { gas, bremse, lenk: 0.65, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        };
+        const steady = runEntry(0.65, 0);
+        const lift = runEntry(0, 0);
+        const trail = runEntry(0, 0.42);
+        if (!(lift.mFzV > steady.mFzV + 500 && lift.mR > steady.mR + 0.10)) {
+          f.push('Lift-off Lastwechsel zu schwach: fzV=' + Math.round(lift.mFzV) + '/' + Math.round(steady.mFzV) + ' r=' + lift.mR.toFixed(2) + '/' + steady.mR.toFixed(2));
+        }
+        if (!(trail.mFzV > lift.mFzV + 500 && trail.mR > steady.mR && trail.mBeta > steady.mBeta)) {
+          f.push('Trail-Brake Lastverlagerung/Rotation zu schwach: fzV=' + Math.round(trail.mFzV) + ' beta=' + trail.mBeta.toFixed(1));
+        }
+      }
+
+      // 2. Scandinavian Flick (brief opposite flick -> turn-in) building higher peak rotation than static turn-in
+      {
+        const zStat = rStart(22, 2);
+        const stat = rLauf(zStat, 40, { gas: 0.35, bremse: 0, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const zFlick = rStart(22, 2);
+        rLauf(zFlick, 14, { gas: 0.35, bremse: 0, lenk: -0.70, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const flick = rLauf(zFlick, 40, { gas: 0.35, bremse: 0, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        if (!(flick.mR > stat.mR + 0.12 && flick.mBeta > stat.mBeta + 2.0)) {
+          f.push('Scandinavian Flick ohne Mehr-Rotation: r=' + flick.mR.toFixed(2) + '/' + stat.mR.toFixed(2) + ' beta=' + flick.mBeta.toFixed(1) + '/' + stat.mBeta.toFixed(1));
+        }
+      }
+
+      // 3. Left-Foot Braking (AWD simultaneous throttle + brake) + dual-pedal input passthrough
+      {
+        const runLfb = (gas, bremse) => {
+          const z = rStart(24, 2);
+          rLauf(z, 15, { gas: 0.65, bremse: 0, lenk: 0.45, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+          const res = rLauf(z, 30, { gas, bremse, lenk: 0.60, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+          return { z, res, wDrv: vfRallyeDrivenSpeed(z, spYaris, false) };
+        };
+        const pureGas = runLfb(0.65, 0);
+        const lfbRun = runLfb(0.65, 0.50);
+        const pureBrk = runLfb(0, 0.50);
+        if (!(lfbRun.res.mFzV > pureGas.res.mFzV + 1200 && lfbRun.res.mR > pureGas.res.mR + 0.06 && lfbRun.res.mBeta > pureGas.res.mBeta + 1.5)) {
+          f.push('Linksbremsen pflanzt/rotiert AWD nicht: fzV=' + Math.round(lfbRun.res.mFzV) + '/' + Math.round(pureGas.res.mFzV) + ' r=' + lfbRun.res.mR.toFixed(2) + '/' + pureGas.res.mR.toFixed(2));
+        }
+        if (!(lfbRun.z.boost > pureBrk.z.boost + 0.4 && lfbRun.wDrv > pureBrk.wDrv + 4.0)) {
+          f.push('Linksbremsen haelt Turbo/Antrieb nicht aktiv: boost=' + lfbRun.z.boost.toFixed(2) + '/' + pureBrk.z.boost.toFixed(2) + ' wDrv=' + lfbRun.wDrv.toFixed(1));
+        }
+        // Dual-pedal passthrough via applyThrottleInput (e.g. Gamepad RT+LT at equal 0.60/0.60)
+        if (typeof applyThrottleInput === 'function' && typeof SRC !== 'undefined' && SRC.PAD) {
+          applyThrottleInput(SRC.PAD, 0, 0.60, 0.60);
+          if (!(pedalRawGas > 0.55 && pedalRawBrake > 0.55)) f.push('Dual-Pedal LFB Passthrough fehlt: ' + pedalRawGas + '/' + pedalRawBrake);
+          releaseThrottleInput(SRC.PAD);
+          if (pedalRawGas !== 0 || pedalRawBrake !== 0) f.push('Dual-Pedal LFB Release klemmt');
+        }
+      }
+
+      // 4. Gravel progressive slip plateau (12-26 deg controllable drift + AWD pull-out) vs sharp Tarmac peak grip
+      {
+        const zGr = rStart(24, 2);
+        rLauf(zGr, 15, { gas: 0, bremse: 0.30, lenk: 0.85, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const hold = rLauf(zGr, 35, { gas: 0.85, bremse: 0, lenk: 0.45, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const pullOut = rLauf(zGr, 60, { gas: 0.90, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        const spA = vfRallyePeakSlip(asph.B, asph.C, asph.E) * r2d;
+        const spG = vfRallyePeakSlip(grav.B, grav.C, grav.E) * r2d;
+        const fA20 = vfRallyePacejka(1, asph.B, asph.C, asph.E, 20 / r2d);
+        const fG20 = vfRallyePacejka(1, grav.B, grav.C, grav.E, 20 / r2d);
+        if (!(hold.mBeta >= 12.0 && hold.mBeta <= 26.0 && pullOut.eBeta < 3.0 && zGr.vx > 25)) {
+          f.push('Schotter-Plateau/AWD-Zug fehlerhaft: holdB=' + hold.mBeta.toFixed(1) + ' rec=' + pullOut.eBeta.toFixed(2) + ' vx=' + zGr.vx.toFixed(1));
+        }
+        if (!(spA >= 5.5 && spA <= 9.0 && spG > spA && fG20 > fA20 + 0.15)) {
+          f.push('Asphalt-Peak vs Schotter-Plateau falsch: spA=' + spA.toFixed(1) + ' spG=' + spG.toFixed(1) + ' f20=' + fG20.toFixed(2) + '/' + fA20.toFixed(2));
+        }
+      }
+
+      // 5. Hydraulic handbrake hairpin pivot + snappy recovery on release
+      {
+        const zHp = rStart(15, 1);
+        let yawDeg = 0;
+        for (let i = 0; i < 34; i++) {
+          vfRallyePhysikSchritt(zHp, { gas: 0.30, bremse: 0, lenk: 1.0, hand: 1, regen: 0, kompG: 1 }, 0.02, spYaris, grav);
+          yawDeg += Math.abs(zHp.r) * 0.02 * r2d;
+        }
+        const vxHb = zHp.vx, bHb = Math.abs(zHp.beta) * r2d;
+        for (let i = 0; i < 16; i++) {
+          vfRallyePhysikSchritt(zHp, { gas: 0.70, bremse: 0, lenk: -0.75, hand: 0, regen: 0, kompG: 1 }, 0.02, spYaris, grav);
+          yawDeg += Math.abs(zHp.r) * 0.02 * r2d;
+        }
+        const rec = rLauf(zHp, 65, { gas: 0.85, bremse: 0, lenk: 0, hand: 0, regen: 0, kompG: 1 }, spYaris, grav);
+        if (!(yawDeg > 45 && bHb > 20 && zHp.vx > vxHb + 4.5 && rec.eBeta < 3.0)) {
+          f.push('Handbrems-Haarnadel/Erholung fehlerhaft: yaw=' + yawDeg.toFixed(1) + ' bHb=' + bHb.toFixed(1) + ' vx=' + vxHb.toFixed(1) + '->' + zHp.vx.toFixed(1) + ' rec=' + rec.eBeta.toFixed(2));
+        }
+      }
+
+      // 6. Crest unloading (kompG = 0.15) reduces lateral/longitudinal force dramatically vs landing (kompG = 1.5)
+      {
+        const zCr = rStart(24, 2), zLd = rStart(24, 2);
+        const cr = rLauf(zCr, 20, { gas: 0.70, bremse: 0, lenk: 0.65, hand: 0, regen: 0, kompG: 0.15 }, spYaris, grav);
+        const ld = rLauf(zLd, 20, { gas: 0.70, bremse: 0, lenk: 0.65, hand: 0, regen: 0, kompG: 1.50 }, spYaris, grav);
+        if (!(ld.mAy > cr.mAy * 3.5 && zLd.fzV > zCr.fzV * 4.0)) {
+          f.push('Kuppen-Entlastung zu schwach: ay=' + cr.mAy.toFixed(2) + '/' + ld.mAy.toFixed(2) + ' fzV=' + Math.round(zCr.fzV) + '/' + Math.round(zLd.fzV));
+        }
+      }
+
+      // 7. Crisp steering across AWD/RWD/FWD specs + zero NaN/divergence across all 6 surfaces & wet weather
+      {
+        for (const [nm, sp] of [['rally_yaris', spYaris], ['rally_quattro', spQuattro], ['rally_stratos', spStratos], ['rally_mini', spMini]]) {
+          const zT = rStart(20, 2);
+          for (let i = 0; i < 15; i++) vfRallyePhysikSchritt(zT, { gas: 0.45, bremse: 0, lenk: 0.90, hand: 0, regen: 0, kompG: 1 }, 0.02, sp, grav);
+          if (!(Math.abs(zT.r) > 0.50)) f.push('Einlenken ' + nm + ' zu traege: r=' + zT.r.toFixed(3));
+          for (let si = 0; si < VF_RALLYE_SURFACES.length; si++) {
+            const sf = VF_RALLYE_SURFACES[si];
+            for (const reg of [0, 1]) {
+              const z = rStart(20, 2);
+              for (let i = 0; i < 20; i++) {
+                vfRallyePhysikSchritt(z, {
+                  gas: i < 10 ? 0.80 : 0.30, bremse: (i >= 10 && i < 14) ? 0.50 : 0,
+                  lenk: i < 6 ? -0.50 : 0.80, hand: i === 15 ? 1 : 0,
+                  regen: reg, kompG: i === 8 ? 0.15 : 1.0,
+                }, 0.02, sp, sf);
+              }
+              if (![z.vx, z.vy, z.r, z.wV, z.wH, z.pitch, z.roll, z.heave, z.fzV, z.fzH].every(Number.isFinite) || Math.abs(z.vx) > 120 || Math.abs(z.vy) > 120) {
+                f.push('Divergenz/NaN ' + nm + ' auf ' + sf.id + ' regen=' + reg);
+              }
+            }
+          }
+        }
+      }
+    } finally {
+      if (typeof releaseThrottleInput === 'function' && typeof SRC !== 'undefined' && SRC.PAD) releaseThrottleInput(SRC.PAD);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'DiRT Rally 1.0 Handling: Lastwechsel, Scandi-Flick, LFB, Schotter-Plateau, Handbremse, Kuppen & 4x6x2 Stabilitaet ok' };
+  });

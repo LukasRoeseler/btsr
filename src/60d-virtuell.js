@@ -8290,16 +8290,16 @@
     const vSkala = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / (3.6 * mEcht)) : (REAL_SCALE / 3.6);
     const vVollL = Math.abs(kmh) * vSkala;
     if (hand === 'rallye') {
-      // Dedizierte Rallye-Lenkung: kein Drift-Gyro und keine vRefL=55-Daempfung;
-      // tempoabhaengige Lenkgeschwindigkeit (schnelles Gegenlenken/Oeffnen im Rutsch, ruhiges Einlenken bei Tempo).
+      // Dedizierte DiRT-Rallye-Lenkung: kein Drift-Gyro und keine vRefL=55-Daempfung;
+      // blitzschnelles Gegenlenken/Flick-Umschlagen und direktes Einlenken bei ruhiger Hochgeschwindigkeits-Mitte.
       // Die belags- und geschwindigkeitsabhaengige Radeinschlag-Autoritaet mit Gegenlenk-Freigabe liegt in vfRallyePhysikSchritt.
       const roh = vfLenkEingang(steerX);
       const rp = VF.rp;
       const vR = rp ? Math.hypot(rp.vx || 0, rp.vy || 0) : Math.abs(kmh) * TACHO_SCALE / 3.6;
       const betaR = (rp && (rp.vx || 0) > 1.8) ? Math.atan2(rp.vy || 0, rp.vx) : 0;
       const lenkAlt = VF.lenkIst || 0;
-      const gegenR = (roh * betaR > 0.015) || Math.abs(roh) < Math.abs(lenkAlt) || (roh * lenkAlt < 0);
-      const tauL = gegenR ? 0.052 : (0.072 + 0.058 * Math.min(1, vR / 42));
+      const gegenR = (roh * betaR > 0.012) || Math.abs(roh) < Math.abs(lenkAlt) || (roh * lenkAlt < 0);
+      const tauL = gegenR ? 0.040 : (0.054 + 0.042 * Math.min(1, vR / 48));
       const schritt = sdt / tauL;
       VF.lenkIst = lenkAlt + Math.max(-schritt, Math.min(schritt, roh - lenkAlt));
     } else {
@@ -8401,7 +8401,7 @@
     // v1.6.54: im Drift mit dem Hinterrad (dreht es durch, drehen die Raeder sichtbar schneller).
     const wegE = (VF.dp ? VF.dp.w / REAL_SCALE * 3.6 : kmh) / 3.6 * 100 * TRACK_UNITS_PER_CM * sdt;
     VF.raddreh = ((VF.raddreh || 0) + wegE / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
-    if (VF.modell) {
+    if (VF.modell && !VF.rallye) {
       if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
       // Zufallsstoesse neben der Bahn: Asphalt-/Beton-Auslaufzone bleibt ruhig, Rasen rattert leicht, Kies staerker.
       const abBel = (VF.abseits && VF.gel && typeof vfGelBelag === 'function') ? vfGelBelag(VF.x, VF.y) : 0;
