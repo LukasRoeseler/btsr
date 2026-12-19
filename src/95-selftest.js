@@ -47938,3 +47938,121 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startseite ohne Mehrspieler-App-Hinweis (nur Android-Browser), Rallye-Felge (6 Speichen, 5 Muttern) ok' };
   });
+
+  stAdd('PC-App Bridge v1.9.82: Hybrid-Protokoll (Loopback-Schutz, Rallye-Chunks, Frame-Stream, WebGL-Sparmodus, Kommandos, i18n)', () => {
+    const f = [];
+    const merk = {
+      aktiv: pcBridge.aktiv,
+      url: pcBridge.url,
+      ws: pcBridge.ws,
+      verbunden: pcBridge.verbunden,
+      webGlSparen: pcBridge.webGlSparen,
+      rallyeGesendet: pcBridge.rallyeGesendet,
+      trackGesendet: pcBridge.trackGesendet,
+      sessionId: pcBridge.sessionId,
+      pcInfo: pcBridge.pcInfo,
+      vfAktiv: VF.aktiv,
+      vfRallye: VF.rallye,
+      vfPts: VF.pts,
+      vfNrm: VF.nrm,
+      vfX: VF.x,
+      vfY: VF.y,
+      vfH: VF.h,
+      vfAr: VF.ar,
+      vfMarker: VF.marker,
+    };
+    try {
+      // 1. Loopback-only URL validation
+      if (!pcBridgeUrlSicher('ws://127.0.0.1:8991')) f.push('127.0.0.1 abgelehnt');
+      if (!pcBridgeUrlSicher('ws://localhost:8991')) f.push('localhost abgelehnt');
+      if (pcBridgeUrlSicher('ws://192.168.1.50:8991')) f.push('LAN-IP akzeptiert');
+      if (pcBridgeUrlSicher('wss://example.com:8991')) f.push('externe Domain akzeptiert');
+      if (pcBridgeUrlSicher('http://127.0.0.1:8991')) f.push('http statt ws akzeptiert');
+
+      // 2. Mock connected WS, verify session_start, rallye_pts streaming, frame building, WebGL saving
+      const sent = [];
+      pcBridge.aktiv = true;
+      pcBridge.verbunden = true;
+      pcBridge.webGlSparen = true;
+      pcBridge.ws = { readyState: 1, bufferedAmount: 0, send: (s) => sent.push(JSON.parse(s)), close: () => {} };
+
+      VF.aktiv = true;
+      VF.ar = null;
+      VF.marker = null;
+      VF.x = 12.5;
+      VF.y = -48.2;
+      VF.h = 33.0;
+      VF.rallye = {
+        seed: 4242,
+        s: 120,
+        distM: 120,
+        rekordM: 500,
+        regen: 0.4,
+        snowFactor: 0,
+        fogCol: [0.7, 0.75, 0.8],
+        lastMix: { id: 'schotter', name: 'Schotter' },
+        noten: [{ s: 165, sEnd: 205, typ: 'kurve', dir: -1, grad: 3, mod: '' }],
+        fliegPoller: [{ x: 1, y: 0, cy: 0.5, z: -2, angX: 0.2, angY: 0.1, angZ: 0.3, typ: 'leit' }],
+        pts: [
+          { x: 0, y: 0, z: 0, nx: 1, ny: 0, halb: 6.8, surfA: 1, surfB: 1, blend: 1, camber: 0, s: 0 },
+          { x: 0, y: -5, z: 0.2, nx: 1, ny: 0, halb: 6.8, surfA: 1, surfB: 0, blend: 0.5, camber: 0.01, s: 2.7 },
+        ],
+      };
+
+      if (!pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen nicht true');
+      VF.ar = {};
+      if (pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen aktiv trotz AR');
+      VF.ar = null;
+
+      if (!pcBridgeStart()) f.push('pcBridgeStart false');
+      if (!sent.some((m) => m.t === 'session_start' && m.mode === 'rallye' && m.seed === 4242)) f.push('session_start fehlt');
+      if (!sent.some((m) => m.t === 'rallye_pts' && m.pts && m.pts.length === 2)) f.push('rallye_pts fehlt');
+
+      sent.length = 0;
+      if (!pcBridgeSchritt(0.016, { speedKmh: 92, rpm: 5600, currentGear: 3 })) f.push('pcBridgeSchritt false');
+      const frm = sent.find((m) => m.t === 'frame');
+      if (!frm || !frm.car || frm.car.kmh !== 92 || frm.car.gear !== 3 || frm.car.surfId !== 'schotter') {
+        f.push('frame falsch: ' + JSON.stringify(frm && frm.car));
+      }
+      if (!frm || !frm.note || frm.note.dir !== -1 || frm.note.grad !== 3) f.push('note fehlt');
+      if (!frm || !Array.isArray(frm.poller) || frm.poller.length !== 1) f.push('poller fehlt');
+
+      // 3. Incoming hello_pc updates status UI
+      pcBridgeEmpfang(JSON.stringify({ t: 'hello_pc', vr: true, preset: 'VR 90Hz', fps: 90, version: '1.9.82' }));
+      const stTxt = ($('pc-bridge-status') && $('pc-bridge-status').textContent) || '';
+      if (stTxt.indexOf('VR') < 0 || stTxt.indexOf('90 FPS') < 0) f.push('status text: ' + stTxt);
+
+      // 4. session_end & UI controls + EN/ES translations
+      sent.length = 0;
+      if (!pcBridgeEnde() || !sent.some((m) => m.t === 'session_end')) f.push('session_end fehlt');
+      for (const id of ['pc-bridge-an', 'pc-bridge-sparen', 'pc-bridge-status', 'pc-app-download']) {
+        if (!$(id)) f.push('Element fehlt: ' + id);
+      }
+      if ($('pc-app-download') && ($('pc-app-download').getAttribute('href') || '').indexOf('/releases/download/pc-latest/OmegaSim-PC-win64.zip') < 0) {
+        f.push('pc-app-download href falsch: ' + ($('pc-app-download').getAttribute('href') || ''));
+      }
+      for (const k of ['PC-App (Vulkan & VR)', 'Mit PC-App verbinden', 'Browser-3D im PC-Modus pausieren', 'PC-App für Windows herunterladen']) {
+        if (!I18N_EN[k]) f.push('I18N_EN fehlt: ' + k);
+        if (!I18N_ES[k]) f.push('I18N_ES fehlt: ' + k);
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      Object.assign(pcBridge, {
+        aktiv: merk.aktiv, url: merk.url, ws: merk.ws, verbunden: merk.verbunden,
+        webGlSparen: merk.webGlSparen, rallyeGesendet: merk.rallyeGesendet,
+        trackGesendet: merk.trackGesendet, sessionId: merk.sessionId, pcInfo: merk.pcInfo,
+      });
+      VF.aktiv = merk.vfAktiv;
+      VF.rallye = merk.vfRallye;
+      VF.pts = merk.vfPts;
+      VF.nrm = merk.vfNrm;
+      VF.x = merk.vfX;
+      VF.y = merk.vfY;
+      VF.h = merk.vfH;
+      VF.ar = merk.vfAr;
+      VF.marker = merk.vfMarker;
+      pcBridgeUiSync();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'PC-App Bridge (Loopback, Rallye, Frame, WebGL-Sparmodus, Status, i18n) ok' };
+  });

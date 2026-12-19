@@ -6532,7 +6532,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.80</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.82</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7958,6 +7958,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Hybride PC-App (Godot 4.8 Vulkan &amp; OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-B&#228;ume, Felsen, Regen-N&#228;sse, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update &#252;ber app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen &gt; Grafik &gt; PC-App (Vulkan &amp; VR).</li>
         <li>Startseite &amp; Infinite Rallye: Der Hinweis zum Installieren der Android-App f&#252;r Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler l&#228;uft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht &#8222;App installieren&#8220;. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.</li>
         <li>Online-Mehrspieler (Ausdruck &amp; mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos &#252;ber den Server, per Direktverbindung (WebRTC) und &#252;ber Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Renn&#252;bersicht, Podium und Endergebnis (auch bei sp&#228;t eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update n&#246;tig.</li>
         <li>Virtuelles Fahren (Hockenheimring-Boxengasse ohne Rasen): Die gesamte Hockenheim-Boxengasse tr&#228;gt jetzt typische Rennstrecken-Bel&#228;ge statt Rasenstreifen &#8211; eine durchgehende dunkle Asphalt-Fahrspur ab der Boxenmauer, eine wei&#223;e Trennlinie, einen geb&#252;rsteten Beton-Arbeitsbereich bis unter die Boxengeb&#228;ude und Haupttrib&#252;ne mit 24 wei&#223;-gelben FIA-Boxenpl&#228;tzen sowie rot-wei&#223;en Tempolimit-Linien am Ein- und Ausgang. Au&#223;erdem wachsen auf asphaltierten oder betonierten Fl&#228;chen keine Grasb&#252;schel mehr.</li>
@@ -12671,6 +12672,17 @@
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Grafik <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
+      <div class="opt-head">PC-App (Vulkan &amp; VR) <span class="wip-tag">WIP</span></div>
+      <div class="opt-row"><div class="opt-label">Mit PC-App verbinden
+          <small>Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App f&uuml;r Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.</small>
+          <div id="pc-bridge-status" class="muted" style="font-size:12px;margin-top:4px">Nicht verbunden.</div></div>
+        <label class="tgl"><input type="checkbox" id="pc-bridge-an"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Browser-3D im PC-Modus pausieren
+          <small>Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).</small></div>
+        <label class="tgl"><input type="checkbox" id="pc-bridge-sparen" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Windows-Release
+          <small>Eigenst&auml;ndige Desktop-App neben der Android-APK; l&auml;dt Web-Updates automatisch aus derselben Quelle.</small></div>
+        <a class="mp-datei" id="pc-app-download" href="https://github.com/LukasRoeseler/btsr/releases/download/pc-latest/OmegaSim-PC-win64.zip" target="_blank" rel="noopener noreferrer">PC-App f&uuml;r Windows herunterladen</a></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>

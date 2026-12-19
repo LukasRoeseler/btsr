@@ -6532,7 +6532,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">1.9.80</span></span>
+        <span class="foot-ver">v<span id="app-version">1.9.82</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7958,6 +7958,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>1.8</span></b></p>
       <ul class="muted" id="patchnotes-18" style="padding-left:20px; line-height:1.7">
+        <li>Hybride PC-App (Godot 4.8 Vulkan &amp; OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-B&#228;ume, Felsen, Regen-N&#228;sse, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update &#252;ber app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen &gt; Grafik &gt; PC-App (Vulkan &amp; VR).</li>
         <li>Startseite &amp; Infinite Rallye: Der Hinweis zum Installieren der Android-App f&#252;r Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler l&#228;uft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht &#8222;App installieren&#8220;. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.</li>
         <li>Online-Mehrspieler (Ausdruck &amp; mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos &#252;ber den Server, per Direktverbindung (WebRTC) und &#252;ber Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Renn&#252;bersicht, Podium und Endergebnis (auch bei sp&#228;t eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update n&#246;tig.</li>
         <li>Virtuelles Fahren (Hockenheimring-Boxengasse ohne Rasen): Die gesamte Hockenheim-Boxengasse tr&#228;gt jetzt typische Rennstrecken-Bel&#228;ge statt Rasenstreifen &#8211; eine durchgehende dunkle Asphalt-Fahrspur ab der Boxenmauer, eine wei&#223;e Trennlinie, einen geb&#252;rsteten Beton-Arbeitsbereich bis unter die Boxengeb&#228;ude und Haupttrib&#252;ne mit 24 wei&#223;-gelben FIA-Boxenpl&#228;tzen sowie rot-wei&#223;en Tempolimit-Linien am Ein- und Ausgang. Au&#223;erdem wachsen auf asphaltierten oder betonierten Fl&#228;chen keine Grasb&#252;schel mehr.</li>
@@ -12671,6 +12672,17 @@
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
       <h2>Grafik <span class="wip-tag">WIP</span></h2>
       <div class="vf-opt-seite" id="opt-vdarstellung-inhalt"></div>
+      <div class="opt-head">PC-App (Vulkan &amp; VR) <span class="wip-tag">WIP</span></div>
+      <div class="opt-row"><div class="opt-label">Mit PC-App verbinden
+          <small>Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App f&uuml;r Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.</small>
+          <div id="pc-bridge-status" class="muted" style="font-size:12px;margin-top:4px">Nicht verbunden.</div></div>
+        <label class="tgl"><input type="checkbox" id="pc-bridge-an"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Browser-3D im PC-Modus pausieren
+          <small>Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).</small></div>
+        <label class="tgl"><input type="checkbox" id="pc-bridge-sparen" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Windows-Release
+          <small>Eigenst&auml;ndige Desktop-App neben der Android-APK; l&auml;dt Web-Updates automatisch aus derselben Quelle.</small></div>
+        <a class="mp-datei" id="pc-app-download" href="https://github.com/LukasRoeseler/btsr/releases/download/pc-latest/OmegaSim-PC-win64.zip" target="_blank" rel="noopener noreferrer">PC-App f&uuml;r Windows herunterladen</a></div>
     </div>
     <div class="card subpage" id="sub-opt-addon">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -22419,6 +22431,17 @@
     "Zurück auf die Etappe gesetzt": "Returned onto the stage",
     "Online-Mehrspieler (Ausdruck & mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos über den Server, per Direktverbindung (WebRTC) und über Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Rennübersicht, Podium und Endergebnis (auch bei spät eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update nötig.": "Online multiplayer (printout & multiple cars per player, WIP): In real driving on a printed track and on the track, lap times of all cars connected to a player are now exchanged via the server, direct connection (WebRTC) and Apps Script (including players 2 to 4, timing-only cars and, in printout mode, cars marked as ghost). Fellow players on the same printed track now appear in the live standings, race overview, podium and final results (including late-arriving finish times), and a missing player-1 car no longer creates an empty ghost row. No server update required.",
     "Startseite & Infinite Rallye: Der Hinweis zum Installieren der Android-App für Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler läuft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht „App installieren“. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.": "Start page & Infinite Rally: The prompt to install the Android app for multiplayer was removed from the start page (online multiplayer now runs directly in the browser); on Android phones in the browser it now simply reads “Install app”. The track preview image for Infinite Rally now shows a classic gold rally wheel rim.",
+    "Hybride PC-App (Godot 4.8 Vulkan & OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-Bäume, Felsen, Regen-Nässe, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update über app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen > Grafik > PC-App (Vulkan & VR).": "Hybrid PC app (Godot 4.8 Vulkan & OpenXR VR, WIP): New desktop project under pc-app/ with Vulkan Forward+ PBR graphics (normal maps, wind vegetation, dense 3D trees, rocks, rain wetness, 4-wheel particles, volumetric fog, 4096 px shadows), OpenXR VR mode (cockpit with horizon lock, chase, spectator, 3D HUD), its own release workflow alongside the Android APK and shared codebase with auto-update via app-update.json. In the browser, OmegaSim connects locally under Options > Graphics > PC app (Vulkan & VR).",
+    "PC-App (Vulkan & VR)": "PC app (Vulkan & VR)",
+    "Mit PC-App verbinden": "Connect to PC app",
+    "Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App für Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.": "Connects locally (ws://127.0.0.1:8991) to the native Godot 4 PC app for Vulkan graphics and OpenXR VR. Physics, rally, Bluetooth and multiplayer stay identical.",
+    "Browser-3D im PC-Modus pausieren": "Pause browser 3D in PC mode",
+    "Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).": "Saves GPU in the browser window while the PC app renders the 3D or VR view (HUD, audio and controls keep running).",
+    "Windows-Release": "Windows release",
+    "Eigenständige Desktop-App neben der Android-APK; lädt Web-Updates automatisch aus derselben Quelle.": "Standalone desktop app alongside the Android APK; downloads web updates automatically from the same source.",
+    "PC-App für Windows herunterladen": "Download PC app for Windows",
+    "Verbunden mit PC-App": "Connected to PC app",
+    "Suche lokale PC-App …": "Looking for local PC app …",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -25195,6 +25218,16 @@
     "Schneefall setzt ein": "Empieza a nevar",
     "Kuppe voll": "Rasante a fondo",
     "Zurück auf die Etappe gesetzt": "Devuelto al tramo",
+    "PC-App (Vulkan & VR)": "App para PC (Vulkan y VR)",
+    "Mit PC-App verbinden": "Conectar con la app para PC",
+    "Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App für Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.": "Se conecta localmente (ws://127.0.0.1:8991) a la app nativa Godot 4 para PC con gráficos Vulkan y VR OpenXR. La física, el rally, el Bluetooth y el multijugador siguen siendo idénticos.",
+    "Browser-3D im PC-Modus pausieren": "Pausar 3D del navegador en modo PC",
+    "Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).": "Ahorra GPU en el navegador mientras la app para PC renderiza la vista 3D o VR (HUD, audio y controles siguen activos).",
+    "Windows-Release": "Versión para Windows",
+    "Eigenständige Desktop-App neben der Android-APK; lädt Web-Updates automatisch aus derselben Quelle.": "App de escritorio independiente junto al APK de Android; descarga actualizaciones web automáticamente desde la misma fuente.",
+    "PC-App für Windows herunterladen": "Descargar app para PC (Windows)",
+    "Verbunden mit PC-App": "Conectado a la app para PC",
+    "Suche lokale PC-App …": "Buscando app local para PC …",
   };
 
   // ============================================================================
@@ -56798,7 +56831,8 @@
     const npcMs = performance.now() - tNpc0;
     // DIAGNOSE (temporaer, Latenz): wie lange das Malen dauert.
     const tMal0 = performance.now();
-    vfMalen();
+    if (!(typeof pcBridgeWebGlSparen === 'function' && pcBridgeWebGlSparen())) vfMalen();
+    if (typeof pcBridgeSchritt === 'function') pcBridgeSchritt(dt, st);
     const malMs = performance.now() - tMal0;
     // v1.8.126 (ManyLaps Big Five): je Bild nach Physik und Malen. In OmegaSim nie gesetzt.
     if (typeof VF.bildHook === 'function') { try { VF.bildHook(dt, st); } catch (e) { /* Ausgabe */ } }
@@ -60409,6 +60443,7 @@
     if (VF.hubschrauber) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
     try { vfTouchAktualisieren(); } catch (e) { /* egal */ }   // v1.6.37: Heli-Sticks erst jetzt bekannt (VF.hubschrauber)
     physEngine.state.speedKmh = 0;
+    if (typeof pcBridgeStart === 'function') pcBridgeStart();
     // Ladebild (siehe vfLadeSchritt): ab hier zaehlt die Ladezeit.
     VF.laedt = true; VF.ladeAb = performance.now(); VF.ampel = null; VF.ampelAn = 0;
     schicht.addEventListener('click', (e) => {
@@ -61597,6 +61632,7 @@
       try { requestRaceStop(); } catch (e) { /* weiter */ }
     }
     VF.aktiv = false;
+    if (typeof pcBridgeEnde === 'function') pcBridgeEnde();
     if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
     if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
@@ -70418,6 +70454,460 @@
       gl.uniform3f(u.umwOrt, U.ort[0], U.ort[1], U.ort[2]);
     }
   }
+  // ============================== HYBRID PC-APP BRIDGE (v1.9.81, WIP) ==============================
+  //
+  // Verbindet die laufende OmegaSim-Web-App (Physik, Rallye, Bluetooth, Multiplayer, Auto-Update)
+  // lokal per Loopback-WebSocket (ws://127.0.0.1:8991) mit der nativen Godot-4.8-PC-App (Vulkan Forward+
+  // & OpenXR-VR). Niemals zu fremden Rechnern: es werden ausschliesslich Loopback-Adressen akzeptiert.
+  const PC_BRIDGE_STORE = 'omegasim-pc-bridge';
+  const PC_BRIDGE_DEFAULT_URL = 'ws://127.0.0.1:8991';
+  var pcBridge = {
+    aktiv: false,
+    url: PC_BRIDGE_DEFAULT_URL,
+    ws: null,
+    verbunden: false,
+    webGlSparen: true,
+    rallyeGesendet: 0,
+    trackGesendet: false,
+    reconnTimer: null,
+    reconnMs: 1000,
+    sessionId: 0,
+    pcInfo: null,
+    autoStart: false,
+  };
+
+  function pcBridgeUrlSicher(u) {
+    const s = String(u || '').trim();
+    return /^ws:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?(\/[^\s]*)?$/i.test(s);
+  }
+  function pcBridgeAktiv() { return !!(pcBridge && pcBridge.aktiv); }
+  function pcBridgeVerbunden() { return !!(pcBridge && pcBridge.verbunden && pcBridge.ws && pcBridge.ws.readyState === 1); }
+  function pcBridgeWebGlSparen() {
+    if (!pcBridge || !pcBridge.aktiv || !pcBridgeVerbunden() || !pcBridge.webGlSparen) return false;
+    if (typeof VF !== 'undefined' && VF && (VF.ar || VF.marker)) return false;
+    return true;
+  }
+  function pcBridgeSpeichern() {
+    try {
+      localStorage.setItem(PC_BRIDGE_STORE, JSON.stringify({
+        an: !!pcBridge.aktiv,
+        url: pcBridgeUrlSicher(pcBridge.url) ? pcBridge.url : PC_BRIDGE_DEFAULT_URL,
+        sparen: !!pcBridge.webGlSparen,
+      }));
+    } catch (e) { /* privat */ }
+  }
+  function pcBridgeLaden() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PC_BRIDGE_STORE) || 'null');
+      if (saved && typeof saved === 'object') {
+        pcBridge.aktiv = !!saved.an;
+        pcBridge.url = pcBridgeUrlSicher(saved.url) ? String(saved.url).trim() : PC_BRIDGE_DEFAULT_URL;
+        if (saved.sparen !== undefined) pcBridge.webGlSparen = !!saved.sparen;
+      }
+    } catch (e) { /* privat */ }
+    try {
+      const q = new URLSearchParams(location.search).get('pc_bridge');
+      if (q && pcBridgeUrlSicher(q)) {
+        pcBridge.aktiv = true;
+        pcBridge.url = q.trim();
+        pcBridge.webGlSparen = true;
+        pcBridge.autoStart = true;
+      }
+    } catch (e) { /* egal */ }
+  }
+  function pcBridgeStatusText() {
+    if (!pcBridge.aktiv) return t('Nicht verbunden.');
+    if (pcBridgeVerbunden()) {
+      const info = pcBridge.pcInfo || {};
+      const teile = [t('Verbunden mit PC-App')];
+      if (info.vr) teile.push('VR');
+      if (info.preset) teile.push(String(info.preset));
+      if (Number.isFinite(info.fps) && info.fps > 0) teile.push(Math.round(info.fps) + ' FPS');
+      return teile.join(' · ');
+    }
+    return t('Suche lokale PC-App …');
+  }
+  function pcBridgeUiSync() {
+    const an = $('pc-bridge-an'), sp = $('pc-bridge-sparen'), st = $('pc-bridge-status');
+    if (an) an.checked = !!pcBridge.aktiv;
+    if (sp) sp.checked = !!pcBridge.webGlSparen;
+    if (st) {
+      st.textContent = pcBridgeStatusText();
+      st.style.color = pcBridgeVerbunden() ? 'var(--good)' : '';
+    }
+  }
+  function pcBridgeReconnPlanen() {
+    if (!pcBridge.aktiv || pcBridge.reconnTimer) return;
+    const ms = Math.min(8000, pcBridge.reconnMs || 1000);
+    pcBridge.reconnMs = Math.min(8000, Math.round(ms * 1.5));
+    pcBridge.reconnTimer = setTimeout(() => {
+      pcBridge.reconnTimer = null;
+      if (pcBridge.aktiv && !pcBridgeVerbunden()) pcBridgeVerbinden(pcBridge.url);
+    }, ms);
+  }
+  function pcBridgeSenden(obj) {
+    if (!pcBridgeVerbunden()) return false;
+    try {
+      if (typeof pcBridge.ws.bufferedAmount === 'number' && pcBridge.ws.bufferedAmount > 65536) return false;
+      pcBridge.ws.send(typeof obj === 'string' ? obj : JSON.stringify(obj));
+      return true;
+    } catch (e) { return false; }
+  }
+  function pcBridgeTrennen() {
+    pcBridge.aktiv = false;
+    pcBridge.verbunden = false;
+    pcBridge.pcInfo = null;
+    if (pcBridge.reconnTimer) { clearTimeout(pcBridge.reconnTimer); pcBridge.reconnTimer = null; }
+    if (pcBridge.ws) {
+      try { pcBridge.ws.onopen = pcBridge.ws.onmessage = pcBridge.ws.onclose = pcBridge.ws.onerror = null; pcBridge.ws.close(1000, 'user'); } catch (e) { /* egal */ }
+      pcBridge.ws = null;
+    }
+    pcBridgeUiSync();
+  }
+  function pcBridgeEmpfang(raw) {
+    let m;
+    try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello_pc') {
+      pcBridge.pcInfo = { vr: !!m.vr, preset: String(m.preset || ''), fps: Number(m.fps) || 0, version: String(m.version || '') };
+      pcBridgeUiSync();
+      return;
+    }
+    if (m.t === 'cmd' && m.cmd) {
+      if (m.cmd === 'cam_next' && typeof vfKameraWechseln === 'function') vfKameraWechseln();
+      else if (m.cmd === 'pause' && typeof rennPauseUmschalten === 'function') rennPauseUmschalten();
+      else if (m.cmd === 'exit' && typeof virtuellBeenden === 'function') virtuellBeenden();
+      else if (m.cmd === 'restart' && typeof virtuellStarten === 'function') {
+        const warAktiv = typeof vfAktiv === 'function' && vfAktiv();
+        if (warAktiv && typeof virtuellBeenden === 'function') virtuellBeenden();
+        setTimeout(() => { try { virtuellStarten(); } catch (e) { /* egal */ } }, 120);
+      }
+    }
+  }
+  function pcBridgeVerbinden(url) {
+    const ziel = String(url || pcBridge.url || PC_BRIDGE_DEFAULT_URL).trim();
+    if (!pcBridgeUrlSicher(ziel)) {
+      pcBridge.aktiv = false;
+      pcBridge.verbunden = false;
+      pcBridgeUiSync();
+      return false;
+    }
+    pcBridge.url = ziel;
+    pcBridge.aktiv = true;
+    if (pcBridge.reconnTimer) { clearTimeout(pcBridge.reconnTimer); pcBridge.reconnTimer = null; }
+    if (pcBridge.ws) {
+      try { pcBridge.ws.onopen = pcBridge.ws.onmessage = pcBridge.ws.onclose = pcBridge.ws.onerror = null; pcBridge.ws.close(1000, 'reconnect'); } catch (e) { /* egal */ }
+      pcBridge.ws = null;
+    }
+    let ws;
+    try { ws = new WebSocket(ziel); } catch (e) { pcBridge.verbunden = false; pcBridgeUiSync(); pcBridgeReconnPlanen(); return false; }
+    pcBridge.ws = ws;
+    ws.onopen = () => {
+      if (pcBridge.ws !== ws || !pcBridge.aktiv) return;
+      pcBridge.verbunden = true;
+      pcBridge.reconnMs = 1000;
+      pcBridgeSenden({ t: 'hello', version: (typeof TOOL_VERSION !== 'undefined' ? TOOL_VERSION : ''), edition: window.OMEGA_EDITION || 'omegasim' });
+      if (typeof vfAktiv === 'function' && vfAktiv()) pcBridgeStart();
+      pcBridgeUiSync();
+    };
+    ws.onmessage = (ev) => {
+      if (pcBridge.ws !== ws || !pcBridge.aktiv) return;
+      pcBridgeEmpfang(ev && ev.data);
+    };
+    ws.onclose = () => {
+      if (pcBridge.ws === ws) pcBridge.ws = null;
+      pcBridge.verbunden = false;
+      pcBridge.pcInfo = null;
+      pcBridgeUiSync();
+      if (pcBridge.aktiv) pcBridgeReconnPlanen();
+    };
+    ws.onerror = () => { /* onclose plant reconnect */ };
+    pcBridgeUiSync();
+    return true;
+  }
+  function pcBridgeAktAutoId() {
+    try {
+      if (typeof VF !== 'undefined' && VF && VF.modell && VF.modell.meta && VF.modell.meta.kennung) return String(VF.modell.meta.kennung);
+      if (typeof vfAutoWahl === 'function') return String(vfAutoWahl() || 'v5r');
+    } catch (e) { /* egal */ }
+    return 'v5r';
+  }
+  function pcBridgeTrackSenden() {
+    if (!pcBridgeVerbunden() || typeof VF === 'undefined' || !VF || !VF.aktiv) return false;
+    if (VF.rallye && Array.isArray(VF.rallye.pts)) {
+      const P = VF.rallye.pts;
+      if (pcBridge.rallyeGesendet >= P.length) return false;
+      const startIdx = pcBridge.rallyeGesendet;
+      const endIdx = Math.min(P.length, startIdx + 128);
+      const batch = [];
+      for (let i = startIdx; i < endIdx; i++) {
+        const q = P[i];
+        if (!q) continue;
+        batch.push([
+          Math.round(q.x * 100) / 100,
+          Math.round(q.y * 100) / 100,
+          Math.round(q.z * 100) / 100,
+          Math.round((q.nx || 0) * 1000) / 1000,
+          Math.round((q.ny || 0) * 1000) / 1000,
+          Math.round((q.halb || 6.5) * 100) / 100,
+          q.surfA | 0,
+          q.surfB | 0,
+          Math.round((q.blend !== undefined ? q.blend : 1) * 1000) / 1000,
+          Math.round((q.camber || 0) * 10000) / 10000,
+          Math.round((q.s || 0) * 100) / 100,
+        ]);
+      }
+      if (pcBridgeSenden({ t: 'rallye_pts', sid: pcBridge.sessionId, startIdx, pts: batch })) {
+        pcBridge.rallyeGesendet = endIdx;
+        return true;
+      }
+      return false;
+    }
+    if (!pcBridge.trackGesendet && Array.isArray(VF.pts) && VF.pts.length >= 3) {
+      const n = VF.pts.length, schritt = Math.max(1, Math.ceil(n / 600));
+      const pts = [];
+      for (let i = 0; i < n; i += schritt) {
+        const p = VF.pts[i], nm = (VF.nrm && VF.nrm[i]) || { x: 1, y: 0 };
+        if (!p) continue;
+        pts.push([
+          Math.round(p.x * 100) / 100,
+          Math.round(p.y * 100) / 100,
+          Math.round((p.z || 0) * 100) / 100,
+          Math.round((nm.x || 1) * 1000) / 1000,
+          Math.round((nm.y || 0) * 1000) / 1000,
+        ]);
+      }
+      const msg = {
+        t: 'track_pts',
+        sid: pcBridge.sessionId,
+        closed: true,
+        freiId: String(VF.freiId || ''),
+        halfW: typeof TRACK_HALF_W === 'number' ? TRACK_HALF_W : 6.0,
+        pts,
+      };
+      if (pcBridgeSenden(msg)) {
+        pcBridge.trackGesendet = true;
+        return true;
+      }
+    }
+    return false;
+  }
+  function pcBridgeStart() {
+    pcBridge.sessionId = (pcBridge.sessionId || 0) + 1;
+    pcBridge.rallyeGesendet = 0;
+    pcBridge.trackGesendet = false;
+    if (!pcBridgeVerbunden() || typeof VF === 'undefined' || !VF || !VF.aktiv) return false;
+    const autoId = pcBridgeAktAutoId();
+    const tz = typeof vfTz === 'function' ? vfTz() : null;
+    let code = '';
+    try { if (!VF.rallye && !VF.freiId && Array.isArray(VF.tiles) && VF.tiles.length >= 3) code = trackToCode(VF.tiles); } catch (e) { code = ''; }
+    const msg = {
+      t: 'session_start',
+      sid: pcBridge.sessionId,
+      mode: VF.rallye ? 'rallye' : (VF.freiId ? 'frei' : 'bahn'),
+      trackId: VF.rallye ? 'rallye' : String(VF.freiId || ''),
+      trackCode: String(code || '').slice(0, 400),
+      auto: autoId,
+      autoPath: typeof vfModellPfad === 'function' ? vfModellPfad(autoId) : ('img/autos/' + autoId + '/'),
+      lack: typeof vfLack === 'function' ? (vfLack() || '') : '',
+      livree: typeof vfLivree === 'function' ? (vfLivree(autoId) || '') : '',
+      tz: tz && tz.id ? tz.id : 'tag',
+      seed: VF.rallye ? (VF.rallye.seed || 0) : 0,
+      kamera: typeof vfKameraId === 'function' ? vfKameraId() : 'verfolger',
+      unitsPerM: typeof VF_EINHEITEN_JE_M === 'number' ? VF_EINHEITEN_JE_M : 1.86046,
+      rallyeScale: typeof VF_RALLYE_MASSSTAB === 'number' ? VF_RALLYE_MASSSTAB : 1.845,
+    };
+    const ok = pcBridgeSenden(msg);
+    pcBridgeTrackSenden();
+    return ok;
+  }
+  function pcBridgeNaechsteNote() {
+    if (typeof VF === 'undefined' || !VF || !VF.rallye || !Array.isArray(VF.rallye.noten)) return null;
+    const s = Number(VF.rallye.s) || 0;
+    for (let i = 0; i < VF.rallye.noten.length; i++) {
+      const n = VF.rallye.noten[i];
+      if (!n || n.sEnd < s - 6) continue;
+      return {
+        typ: n.typ || '',
+        dir: n.dir || 0,
+        grad: n.grad || 0,
+        mod: n.mod || '',
+        dist: Math.max(0, Math.round(n.s - s)),
+        surf: n.surf || '',
+        surfName: n.surfName || '',
+      };
+    }
+    return null;
+  }
+  function pcBridgeFrameBauen(dt, st) {
+    if (typeof VF === 'undefined' || !VF || !VF.aktiv) return null;
+    const H = typeof vfHzSpieler === 'function' ? vfHzSpieler() : { z: 0, p: 0, r: 0 };
+    const fe = VF.feder || { z: 0, th: 0, ph: 0 };
+    const fs = typeof vfFederSicht === 'function' ? vfFederSicht() : 1;
+    const autoId = pcBridgeAktAutoId();
+    const pEff = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (H.p || 0);
+    const rEff = ((VF.gel || VF.rallye) && VF.gelR !== undefined) ? VF.gelR : (H.r || 0);
+    const out = (typeof physEngine !== 'undefined' && physEngine && physEngine.outputs) || {};
+    const mix = VF.rallye && VF.rallye.lastMix;
+    let cam = null;
+    try {
+      const k = typeof vfKamera === 'function' ? vfKamera(0) : null;
+      if (k && k.auge && k.ziel) {
+        cam = {
+          id: typeof vfKameraId === 'function' ? vfKameraId() : 'verfolger',
+          eye: k.auge.map((v) => Math.round(v * 100) / 100),
+          target: k.ziel.map((v) => Math.round(v * 100) / 100),
+          up: (k.oben || [0, 1, 0]).map((v) => Math.round(v * 1000) / 1000),
+          fov: Math.round((k.fov || 62) * 10) / 10,
+        };
+      }
+    } catch (e) { cam = null; }
+    const npcs = [];
+    if (Array.isArray(VF.npcs)) {
+      for (let i = 0; i < VF.npcs.length; i++) {
+        const c = VF.npcs[i];
+        if (!c || c.koAus || c.derbyAus || !Number.isFinite(c.x)) continue;
+        const aId = String(c.auto || 'v5r');
+        const hz = typeof vfHz === 'function' ? vfHz(c.x, c.y, c.h || 0) : { z: 0 };
+        npcs.push({
+          id: 'n' + i,
+          auto: aId,
+          autoPath: typeof vfModellPfad === 'function' ? vfModellPfad(aId) : ('img/autos/' + aId + '/'),
+          lack: c.lack || '',
+          livree: c.livree || '',
+          x: Math.round(c.x * 100) / 100,
+          y: Math.round(c.y * 100) / 100,
+          z: Math.round((hz.z || 0) * 100) / 100,
+          h: Math.round((c.h || 0) * 100) / 100,
+          kmh: Math.round((c.kmh || 0) * 10) / 10,
+          steer: Math.round((c.lenkWinkel || 0) * 1000) / 1000,
+          spin: Math.round((c.raddreh || 0) * 100) / 100,
+          brake: !!(c.bremst),
+        });
+      }
+    }
+    const ghosts = [];
+    if (typeof eoNpcWeltListe === 'function') {
+      try {
+        const wl = eoNpcWeltListe();
+        for (let i = 0; i < wl.length; i++) {
+          const g = wl[i];
+          if (!g || !Number.isFinite(g.x)) continue;
+          const aId = String(g.auto || 'v5r');
+          ghosts.push({
+            id: String(g.key || ('g' + i)),
+            name: String((g.e && g.e.name) || ''),
+            auto: aId,
+            autoPath: typeof vfModellPfad === 'function' ? vfModellPfad(aId) : ('img/autos/' + aId + '/'),
+            lack: '',
+            livree: (g.e && g.e.lv) || '',
+            x: Math.round(g.x * 100) / 100,
+            y: Math.round(g.y * 100) / 100,
+            z: 0,
+            h: Math.round((g.h || 0) * 100) / 100,
+            kmh: Math.round((g.kmh || 0) * 10) / 10,
+          });
+        }
+      } catch (e) { /* egal */ }
+    }
+    const poller = [];
+    if (VF.rallye && Array.isArray(VF.rallye.fliegPoller)) {
+      for (let i = 0; i < Math.min(24, VF.rallye.fliegPoller.length); i++) {
+        const pf = VF.rallye.fliegPoller[i];
+        if (!pf) continue;
+        poller.push([
+          Math.round(pf.x * 100) / 100,
+          Math.round((pf.cy !== undefined ? pf.cy : pf.y) * 100) / 100,
+          Math.round(pf.z * 100) / 100,
+          Math.round((pf.angX || 0) * 1000) / 1000,
+          Math.round((pf.angY || 0) * 1000) / 1000,
+          Math.round((pf.angZ || 0) * 1000) / 1000,
+          String(pf.typ || 'leit'),
+        ]);
+      }
+    }
+    const wet = VF.rallye ? (VF.rallye.regen || 0) : (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0);
+    const snow = VF.rallye ? (VF.rallye.snowFactor || 0) * (VF.rallye.regen || 0) : 0;
+    const tz = typeof vfTz === 'function' ? vfTz() : null;
+    return {
+      t: 'frame',
+      sid: pcBridge.sessionId,
+      dt: Math.round((Number(dt) || 0.016) * 10000) / 10000,
+      car: {
+        x: Math.round((VF.x || 0) * 1000) / 1000,
+        y: Math.round((VF.y || 0) * 1000) / 1000,
+        z: Math.round((H.z || 0) * 1000) / 1000,
+        h: Math.round((VF.h || 0) * 100) / 100,
+        pitch: Math.round(pEff * 10000) / 10000,
+        roll: Math.round(rEff * 10000) / 10000,
+        bPitch: Math.round((((fe.th || 0) + (VF.pitch || 0)) * fs * 0.55) * 10000) / 10000,
+        bRoll: Math.round(((fe.ph || 0) * fs) * 10000) / 10000,
+        bHeave: Math.round(((fe.z || 0) * fs) * 10000) / 10000,
+        kmh: Math.round(((st && st.speedKmh) || 0) * 10) / 10,
+        rpm: Math.round((st && st.rpm) || 0),
+        gear: (st && st.currentGear) || 1,
+        steer: Math.round((VF.lenkWinkel || 0) * 1000) / 1000,
+        spin: Math.round((VF.raddreh || 0) * 1000) / 1000,
+        gas: Math.round((Number(out.throttle) || 0) * 100) / 100,
+        brake: Math.round((Number(out.brake) || 0) * 100) / 100,
+        handbrake: !!(typeof VF.handbremse === 'number' && VF.handbremse > 0.3),
+        headLight: typeof vfAutoLicht === 'function' ? !!vfAutoLicht(typeof headlightsOn === 'undefined' ? true : !!headlightsOn) : true,
+        brakeLight: !!(out.lights && out.lights.brake),
+        auto: autoId,
+        autoPath: typeof vfModellPfad === 'function' ? vfModellPfad(autoId) : ('img/autos/' + autoId + '/'),
+        lack: typeof vfLack === 'function' ? (vfLack() || '') : '',
+        livree: typeof vfLivree === 'function' ? (vfLivree(autoId) || '') : '',
+        surfId: mix ? mix.id : '',
+        surfName: mix ? mix.name : '',
+        wet: Math.round(wet * 100) / 100,
+        snow: Math.round(snow * 100) / 100,
+        slip: Math.round((Number(VF.rallyeSlip || (VF.rp && Math.abs(VF.rp.vy || 0) / Math.max(4, Math.abs(VF.rp.vx || 0))) || 0)) * 100) / 100,
+        distM: VF.rallye ? Math.round((VF.rallye.distM || 0) * 10) / 10 : 0,
+        rekordM: VF.rallye ? Math.round((VF.rallye.rekordM || 0) * 10) / 10 : 0,
+      },
+      cam,
+      wx: {
+        tz: tz && tz.id ? tz.id : 'tag',
+        regen: Math.round(wet * 100) / 100,
+        schnee: Math.round(snow * 100) / 100,
+        fog: (VF.rallye && Array.isArray(VF.rallye.fogCol)) ? VF.rallye.fogCol.map((v) => Math.round(v * 1000) / 1000) : null,
+      },
+      note: pcBridgeNaechsteNote(),
+      npcs,
+      ghosts,
+      poller,
+    };
+  }
+  function pcBridgeSchritt(dt, st) {
+    if (!pcBridgeVerbunden() || typeof VF === 'undefined' || !VF || !VF.aktiv) return false;
+    pcBridgeTrackSenden();
+    const frame = pcBridgeFrameBauen(dt, st);
+    return frame ? pcBridgeSenden(frame) : false;
+  }
+  function pcBridgeEnde() {
+    if (!pcBridgeVerbunden()) return false;
+    return pcBridgeSenden({ t: 'session_end', sid: pcBridge.sessionId });
+  }
+  (function pcBridgeInit() {
+    pcBridgeLaden();
+    const an = $('pc-bridge-an'), sp = $('pc-bridge-sparen');
+    if (an) {
+      an.addEventListener('change', () => {
+        if (an.checked) pcBridgeVerbinden(pcBridge.url);
+        else pcBridgeTrennen();
+        pcBridgeSpeichern();
+      });
+    }
+    if (sp) {
+      sp.addEventListener('change', () => {
+        pcBridge.webGlSparen = !!sp.checked;
+        pcBridgeSpeichern();
+        pcBridgeUiSync();
+      });
+    }
+    pcBridgeUiSync();
+    if (pcBridge.aktiv) pcBridgeVerbinden(pcBridge.url);
+  })();
   // ============================== SIMULATOR-LINIE (v1.0.14, WIP) ==============================
   //
   // BESTELLT: "SIMULATOR-Linie: begrenzte Suche ueber glatte Linien und Tempoplaene; jeder
@@ -167473,6 +167963,124 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (merkEd === undefined) delete window.OMEGA_EDITION; else window.OMEGA_EDITION = merkEd;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Startseite ohne Mehrspieler-App-Hinweis (nur Android-Browser), Rallye-Felge (6 Speichen, 5 Muttern) ok' };
+  });
+
+  stAdd('PC-App Bridge v1.9.82: Hybrid-Protokoll (Loopback-Schutz, Rallye-Chunks, Frame-Stream, WebGL-Sparmodus, Kommandos, i18n)', () => {
+    const f = [];
+    const merk = {
+      aktiv: pcBridge.aktiv,
+      url: pcBridge.url,
+      ws: pcBridge.ws,
+      verbunden: pcBridge.verbunden,
+      webGlSparen: pcBridge.webGlSparen,
+      rallyeGesendet: pcBridge.rallyeGesendet,
+      trackGesendet: pcBridge.trackGesendet,
+      sessionId: pcBridge.sessionId,
+      pcInfo: pcBridge.pcInfo,
+      vfAktiv: VF.aktiv,
+      vfRallye: VF.rallye,
+      vfPts: VF.pts,
+      vfNrm: VF.nrm,
+      vfX: VF.x,
+      vfY: VF.y,
+      vfH: VF.h,
+      vfAr: VF.ar,
+      vfMarker: VF.marker,
+    };
+    try {
+      // 1. Loopback-only URL validation
+      if (!pcBridgeUrlSicher('ws://127.0.0.1:8991')) f.push('127.0.0.1 abgelehnt');
+      if (!pcBridgeUrlSicher('ws://localhost:8991')) f.push('localhost abgelehnt');
+      if (pcBridgeUrlSicher('ws://192.168.1.50:8991')) f.push('LAN-IP akzeptiert');
+      if (pcBridgeUrlSicher('wss://example.com:8991')) f.push('externe Domain akzeptiert');
+      if (pcBridgeUrlSicher('http://127.0.0.1:8991')) f.push('http statt ws akzeptiert');
+
+      // 2. Mock connected WS, verify session_start, rallye_pts streaming, frame building, WebGL saving
+      const sent = [];
+      pcBridge.aktiv = true;
+      pcBridge.verbunden = true;
+      pcBridge.webGlSparen = true;
+      pcBridge.ws = { readyState: 1, bufferedAmount: 0, send: (s) => sent.push(JSON.parse(s)), close: () => {} };
+
+      VF.aktiv = true;
+      VF.ar = null;
+      VF.marker = null;
+      VF.x = 12.5;
+      VF.y = -48.2;
+      VF.h = 33.0;
+      VF.rallye = {
+        seed: 4242,
+        s: 120,
+        distM: 120,
+        rekordM: 500,
+        regen: 0.4,
+        snowFactor: 0,
+        fogCol: [0.7, 0.75, 0.8],
+        lastMix: { id: 'schotter', name: 'Schotter' },
+        noten: [{ s: 165, sEnd: 205, typ: 'kurve', dir: -1, grad: 3, mod: '' }],
+        fliegPoller: [{ x: 1, y: 0, cy: 0.5, z: -2, angX: 0.2, angY: 0.1, angZ: 0.3, typ: 'leit' }],
+        pts: [
+          { x: 0, y: 0, z: 0, nx: 1, ny: 0, halb: 6.8, surfA: 1, surfB: 1, blend: 1, camber: 0, s: 0 },
+          { x: 0, y: -5, z: 0.2, nx: 1, ny: 0, halb: 6.8, surfA: 1, surfB: 0, blend: 0.5, camber: 0.01, s: 2.7 },
+        ],
+      };
+
+      if (!pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen nicht true');
+      VF.ar = {};
+      if (pcBridgeWebGlSparen()) f.push('pcBridgeWebGlSparen aktiv trotz AR');
+      VF.ar = null;
+
+      if (!pcBridgeStart()) f.push('pcBridgeStart false');
+      if (!sent.some((m) => m.t === 'session_start' && m.mode === 'rallye' && m.seed === 4242)) f.push('session_start fehlt');
+      if (!sent.some((m) => m.t === 'rallye_pts' && m.pts && m.pts.length === 2)) f.push('rallye_pts fehlt');
+
+      sent.length = 0;
+      if (!pcBridgeSchritt(0.016, { speedKmh: 92, rpm: 5600, currentGear: 3 })) f.push('pcBridgeSchritt false');
+      const frm = sent.find((m) => m.t === 'frame');
+      if (!frm || !frm.car || frm.car.kmh !== 92 || frm.car.gear !== 3 || frm.car.surfId !== 'schotter') {
+        f.push('frame falsch: ' + JSON.stringify(frm && frm.car));
+      }
+      if (!frm || !frm.note || frm.note.dir !== -1 || frm.note.grad !== 3) f.push('note fehlt');
+      if (!frm || !Array.isArray(frm.poller) || frm.poller.length !== 1) f.push('poller fehlt');
+
+      // 3. Incoming hello_pc updates status UI
+      pcBridgeEmpfang(JSON.stringify({ t: 'hello_pc', vr: true, preset: 'VR 90Hz', fps: 90, version: '1.9.82' }));
+      const stTxt = ($('pc-bridge-status') && $('pc-bridge-status').textContent) || '';
+      if (stTxt.indexOf('VR') < 0 || stTxt.indexOf('90 FPS') < 0) f.push('status text: ' + stTxt);
+
+      // 4. session_end & UI controls + EN/ES translations
+      sent.length = 0;
+      if (!pcBridgeEnde() || !sent.some((m) => m.t === 'session_end')) f.push('session_end fehlt');
+      for (const id of ['pc-bridge-an', 'pc-bridge-sparen', 'pc-bridge-status', 'pc-app-download']) {
+        if (!$(id)) f.push('Element fehlt: ' + id);
+      }
+      if ($('pc-app-download') && ($('pc-app-download').getAttribute('href') || '').indexOf('/releases/download/pc-latest/OmegaSim-PC-win64.zip') < 0) {
+        f.push('pc-app-download href falsch: ' + ($('pc-app-download').getAttribute('href') || ''));
+      }
+      for (const k of ['PC-App (Vulkan & VR)', 'Mit PC-App verbinden', 'Browser-3D im PC-Modus pausieren', 'PC-App für Windows herunterladen']) {
+        if (!I18N_EN[k]) f.push('I18N_EN fehlt: ' + k);
+        if (!I18N_ES[k]) f.push('I18N_ES fehlt: ' + k);
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 220));
+    } finally {
+      Object.assign(pcBridge, {
+        aktiv: merk.aktiv, url: merk.url, ws: merk.ws, verbunden: merk.verbunden,
+        webGlSparen: merk.webGlSparen, rallyeGesendet: merk.rallyeGesendet,
+        trackGesendet: merk.trackGesendet, sessionId: merk.sessionId, pcInfo: merk.pcInfo,
+      });
+      VF.aktiv = merk.vfAktiv;
+      VF.rallye = merk.vfRallye;
+      VF.pts = merk.vfPts;
+      VF.nrm = merk.vfNrm;
+      VF.x = merk.vfX;
+      VF.y = merk.vfY;
+      VF.h = merk.vfH;
+      VF.ar = merk.vfAr;
+      VF.marker = merk.vfMarker;
+      pcBridgeUiSync();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'PC-App Bridge (Loopback, Rallye, Frame, WebGL-Sparmodus, Status, i18n) ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

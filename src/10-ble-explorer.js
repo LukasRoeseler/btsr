@@ -5661,6 +5661,17 @@
     "Zurück auf die Etappe gesetzt": "Returned onto the stage",
     "Online-Mehrspieler (Ausdruck & mehrere Autos pro Spieler, WIP): Im echten Fahren auf ausgedruckter Strecke und auf der Bahn werden jetzt die Rundenzeiten aller mit einem Spieler verbundenen Autos über den Server, per Direktverbindung (WebRTC) und über Apps Script ausgetauscht (auch Spieler 2 bis 4, Autos zur reinen Zeitnahme und im Ausdruck-Modus ebenso als Ghost markierte Autos). Mitspieler derselben Ausdruckstrecke erscheinen jetzt in Live-Stand, Rennübersicht, Podium und Endergebnis (auch bei spät eintreffenden Endzeiten), und ein fehlender Spieler-1-Wagen erzeugt keine leere Geisterzeile mehr. Kein Server-Update nötig.": "Online multiplayer (printout & multiple cars per player, WIP): In real driving on a printed track and on the track, lap times of all cars connected to a player are now exchanged via the server, direct connection (WebRTC) and Apps Script (including players 2 to 4, timing-only cars and, in printout mode, cars marked as ghost). Fellow players on the same printed track now appear in the live standings, race overview, podium and final results (including late-arriving finish times), and a missing player-1 car no longer creates an empty ghost row. No server update required.",
     "Startseite & Infinite Rallye: Der Hinweis zum Installieren der Android-App für Mehrspieler wurde von der Startseite entfernt (Online-Mehrspieler läuft jetzt direkt im Browser); auf Android-Handys im Browser erscheint stattdessen schlicht „App installieren“. Das Streckenvorschaubild von Infinite Rallye zeigt jetzt eine klassische goldene Rallye-Felge.": "Start page & Infinite Rally: The prompt to install the Android app for multiplayer was removed from the start page (online multiplayer now runs directly in the browser); on Android phones in the browser it now simply reads “Install app”. The track preview image for Infinite Rally now shows a classic gold rally wheel rim.",
+    "Hybride PC-App (Godot 4.8 Vulkan & OpenXR VR, WIP): Neues Desktop-Projekt unter pc-app/ mit Vulkan-Forward+-PBR-Grafik (Normalmaps, Wind-Vegetation, dichte 3D-Bäume, Felsen, Regen-Nässe, 4-Rad-Partikel, volumetrischer Nebel, 4096-px-Schatten), OpenXR-VR-Modus (Cockpit mit Horizont-Sperre, Verfolger, Zuschauer, 3D-HUD), eigenem Release-Workflow neben der Android-APK und gemeinsamer Codebasis samt Auto-Update über app-update.json. Im Browser verbindet sich OmegaSim lokal unter Optionen > Grafik > PC-App (Vulkan & VR).": "Hybrid PC app (Godot 4.8 Vulkan & OpenXR VR, WIP): New desktop project under pc-app/ with Vulkan Forward+ PBR graphics (normal maps, wind vegetation, dense 3D trees, rocks, rain wetness, 4-wheel particles, volumetric fog, 4096 px shadows), OpenXR VR mode (cockpit with horizon lock, chase, spectator, 3D HUD), its own release workflow alongside the Android APK and shared codebase with auto-update via app-update.json. In the browser, OmegaSim connects locally under Options > Graphics > PC app (Vulkan & VR).",
+    "PC-App (Vulkan & VR)": "PC app (Vulkan & VR)",
+    "Mit PC-App verbinden": "Connect to PC app",
+    "Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App für Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.": "Connects locally (ws://127.0.0.1:8991) to the native Godot 4 PC app for Vulkan graphics and OpenXR VR. Physics, rally, Bluetooth and multiplayer stay identical.",
+    "Browser-3D im PC-Modus pausieren": "Pause browser 3D in PC mode",
+    "Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).": "Saves GPU in the browser window while the PC app renders the 3D or VR view (HUD, audio and controls keep running).",
+    "Windows-Release": "Windows release",
+    "Eigenständige Desktop-App neben der Android-APK; lädt Web-Updates automatisch aus derselben Quelle.": "Standalone desktop app alongside the Android APK; downloads web updates automatically from the same source.",
+    "PC-App für Windows herunterladen": "Download PC app for Windows",
+    "Verbunden mit PC-App": "Connected to PC app",
+    "Suche lokale PC-App …": "Looking for local PC app …",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -8437,6 +8448,16 @@
     "Schneefall setzt ein": "Empieza a nevar",
     "Kuppe voll": "Rasante a fondo",
     "Zurück auf die Etappe gesetzt": "Devuelto al tramo",
+    "PC-App (Vulkan & VR)": "App para PC (Vulkan y VR)",
+    "Mit PC-App verbinden": "Conectar con la app para PC",
+    "Verbindet sich lokal (ws://127.0.0.1:8991) mit der nativen Godot-4-PC-App für Vulkan-Grafik und OpenXR-VR. Physik, Rallye, Bluetooth und Mehrspieler bleiben identisch.": "Se conecta localmente (ws://127.0.0.1:8991) a la app nativa Godot 4 para PC con gráficos Vulkan y VR OpenXR. La física, el rally, el Bluetooth y el multijugador siguen siendo idénticos.",
+    "Browser-3D im PC-Modus pausieren": "Pausar 3D del navegador en modo PC",
+    "Spart Grafikkarte im Browser-Fenster, solange die PC-App das 3D- oder VR-Bild rendert (HUD, Ton und Steuerung laufen weiter).": "Ahorra GPU en el navegador mientras la app para PC renderiza la vista 3D o VR (HUD, audio y controles siguen activos).",
+    "Windows-Release": "Versión para Windows",
+    "Eigenständige Desktop-App neben der Android-APK; lädt Web-Updates automatisch aus derselben Quelle.": "App de escritorio independiente junto al APK de Android; descarga actualizaciones web automáticamente desde la misma fuente.",
+    "PC-App für Windows herunterladen": "Descargar app para PC (Windows)",
+    "Verbunden mit PC-App": "Conectado a la app para PC",
+    "Suche lokale PC-App …": "Buscando app local para PC …",
   };
 
   // ============================================================================

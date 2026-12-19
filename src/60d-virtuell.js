@@ -9545,7 +9545,8 @@
     const npcMs = performance.now() - tNpc0;
     // DIAGNOSE (temporaer, Latenz): wie lange das Malen dauert.
     const tMal0 = performance.now();
-    vfMalen();
+    if (!(typeof pcBridgeWebGlSparen === 'function' && pcBridgeWebGlSparen())) vfMalen();
+    if (typeof pcBridgeSchritt === 'function') pcBridgeSchritt(dt, st);
     const malMs = performance.now() - tMal0;
     // v1.8.126 (ManyLaps Big Five): je Bild nach Physik und Malen. In OmegaSim nie gesetzt.
     if (typeof VF.bildHook === 'function') { try { VF.bildHook(dt, st); } catch (e) { /* Ausgabe */ } }
@@ -13156,6 +13157,7 @@
     if (VF.hubschrauber) { try { VF.hubTore = vfHubToreBauen(); } catch (e) { VF.hubTore = null; } }
     try { vfTouchAktualisieren(); } catch (e) { /* egal */ }   // v1.6.37: Heli-Sticks erst jetzt bekannt (VF.hubschrauber)
     physEngine.state.speedKmh = 0;
+    if (typeof pcBridgeStart === 'function') pcBridgeStart();
     // Ladebild (siehe vfLadeSchritt): ab hier zaehlt die Ladezeit.
     VF.laedt = true; VF.ladeAb = performance.now(); VF.ampel = null; VF.ampelAn = 0;
     schicht.addEventListener('click', (e) => {
@@ -14344,6 +14346,7 @@
       try { requestRaceStop(); } catch (e) { /* weiter */ }
     }
     VF.aktiv = false;
+    if (typeof pcBridgeEnde === 'function') pcBridgeEnde();
     if (typeof imHudBadgeUpdate === 'function') { try { imHudBadgeUpdate(true); } catch (e) { /* egal */ } }
     if (typeof imStandZeichnen === 'function') { try { imStandZeichnen(); } catch (e) { /* egal */ } }
     for (const e of [physEngine, physEngine2]) { if (e && e.state) { e.state.anzGang = undefined; e.state.anzRpmFrac = undefined; } }   // v1.8.12
