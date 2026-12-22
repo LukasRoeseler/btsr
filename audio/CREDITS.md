@@ -1,5 +1,25 @@
 # Klangquellen
 
+## Motorklang beim Fahren: live berechnet, ohne Tondatei — seit v2.0.9
+
+Den Motor des eigenen Autos und die Motoren der Gegner rechnet die App seit v2.0.9 waehrend der Fahrt
+(`src/80f-motor-synth.js` der Rechenkern und die Parametersaetze, `src/80g-motor-synth-app.js` die Anbindung):
+
+* Ein AudioWorklet stoesst je Zylinder zu seinem Zuendwinkel Gas aus; Staerke, Schaerfe und Zeitpunkt
+  schwanken von Zuendung zu Zuendung. Dazu Stroemungsrauschen im Takt der Stoesse, Ansaugen und Ventiltrieb.
+* Eine Impulsantwort von Kruemmer, Endrohr und Karosserie wird einmal je Motor gerechnet und vom Browser gefaltet.
+* Schaltpause, Zwischengas, Begrenzer, Traktionskontrolle und Schubblubbern entstehen aus den Zuendungen selbst.
+
+Dafuer wird keine Aufnahme abgespielt und keine Datei aus diesem Ordner geladen. Eingestellt ist der Klang an
+Messwerten (Pegel je Terz, Anteil Ton zu Rauschen, Zeitstruktur). Die Drehzahlbaender sind die aus `loops.json`,
+bei den Rallyeautos die der Fahrphysik. Eigene Rechnung, Lizenz wie OmegaSim (AGPL-3.0-or-later).
+
+Die Schleifen `<motor>_idle.ogg`, `_low`, `_mid`, `_high`, `_over` bleiben im Ordner: Sie spielen, wenn ein Geraet
+kein AudioWorklet hat oder zu langsam rechnet, in der Motorwerkstatt und mit dem Schalter "Motorklang: alte
+Schleifen" (Optionen, Ton). Fuer sie gilt alles, was unten steht.
+
+## Die Dateien in diesem Ordner
+
 Drei klar getrennte Gruppen. Der Unterschied ist wichtig, weil nur eine davon
 fremdes Aufnahmematerial enthaelt, und eine dritte weder das eine noch das
 andere ist - eine Systemstimme, kein Mensch und keine Physik.

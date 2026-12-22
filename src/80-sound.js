@@ -324,8 +324,12 @@
   // v1.9.52: Eigene Motorklaenge aktiver Gegner gezielt vorladen (ohne 50 andere Autos abzuwarten).
   function vfNpcStimmeVorladen(cars) {
     if (!audioCtx || !Array.isArray(cars) || !cars.length) return;
-    const liste = cars.filter((c, i, a) => c && a.indexOf(c) === i && !(sampleEngine.buffers[c] && powerBands(c).length) && !npcLadeVersprechen[c]);
+    const liste = cars.filter((c, i, a) => c && a.indexOf(c) === i && !motorKlangDa(c) && !npcLadeVersprechen[c]);
     if (!liste.length) return;
+    // v2.0.9: live gerechnet braucht kein Motor eine Datei. Solange noch offen ist, womit gespielt wird, nichts laden - der
+    // Takt fragt ohnehin wieder.
+    if (MS.an) { liste.forEach(motorKlangHolen); return; }
+    if (sampleEngine.loading && !sampleEngine.ready) return;
     sampleManifestLaden().then((manifest) => {
       let idx = 0;
       const arbeiter = async () => {
@@ -345,6 +349,26 @@
   async function loadEngineSamples() {
     if (sampleEngine.ready || sampleEngine.loading || !audioCtx) return;
     sampleEngine.loading = true;
+    const lauf = ++MS.lauf;
+    // v2.0.9 BESTELLT (22.12.2026): "Danach die Motortöne verbessern." Zuerst der live gerechnete Klang (80f/80g): er braucht
+    // keine Tondatei und ist nach einem Augenblick da. Nur wenn das Geraet ihn nicht kann, laden darunter die Schleifen.
+    try {
+      if (await motorSynthLaden()) {
+        const wahl = $('sound-profile') ? $('sound-profile').value : '', virt = typeof vfMotorZiel === 'function' ? vfMotorZiel() : '';
+        const erst = [wahl, virt, 'p992gt3r'].filter((k, i, a) => motorSynthSatz(k) && a.indexOf(k) === i);
+        const da = await motorKlangHolen(erst[0]);
+        if (lauf !== MS.lauf) return;
+        if (da) {
+          sampleEngine.ready = true; sampleEngine.loading = false;
+          erst.slice(1).forEach(motorKlangHolen);
+          const jetzt = $('sound-profile').value;
+          if (SAMPLE_CARS.includes(jetzt) && !sampleEngine.nodes) motorKlangStarten(jetzt);
+          log('Motorklang: live gerechnet, ' + Object.keys(MOTOR_SYNTH).length + ' Motoren.', 'info');
+          return;
+        }
+      }
+    } catch (e) { log('Live gerechneter Motorklang geht hier nicht (' + e.message + '), es laden die Schleifen.', 'info'); }
+    if (lauf !== MS.lauf) return;
     try {
       // cache: 'reload' nur fuer das Verzeichnis, nicht fuer die Tondateien. Die Datei ist
       // zwei Kilobyte, die Toene sind Megabytes - und ein veraltetes Verzeichnis laesst
@@ -369,6 +393,7 @@
         : Object.keys(manifest);
       for (const car of reihenfolge) {
         await sampleAutoLaden(car, manifest);
+        if (lauf !== MS.lauf) return;   // inzwischen umgeschaltet
         // Nach dem ERSTEN Auto (per reihenfolge das gewaehlte, siehe oben) faellt der
         // Schalter schon - die uebrigen laden im selben Durchlauf weiter, aber niemand
         // muss mehr auf sie warten, um ueberhaupt Sample-Ton zu hoeren.
@@ -382,6 +407,7 @@
     } catch (err) {
       // Entirely expected wherever audio/ is not deployed. The synthesized engine keeps
       // working, so this must NOT surface as an error the user has to react to.
+      if (lauf !== MS.lauf) return;
       sampleEngine.ready = false;
       log('Keine Motorsamples gefunden, synthetischer Motor bleibt aktiv.', 'info');
     }
@@ -1843,6 +1869,7 @@
 
   function stopSampleEngineIn(store) {
     if (!store.nodes) return;
+    motorSynthStoppen(store);   // v2.0.9: live gerechnete Stimme (80g), sonst nichts
     for (const n of store.nodes) {
       try { n.src.stop(); } catch (e) { /* already stopped */ }
       // v0.9.64: auch die Band-Verstaerkung vom master LOESEN. Vorher blieben die gain-Knoten
@@ -1874,9 +1901,12 @@
   // `modell` ist der Motorname aus dem Menue (die Schluessel von loops.json), NICHT ein
   // Auto aus der Garage. Der Parameter hiess schon immer `car`; beim Verallgemeinern waere
   // genau das die Verwechslung, die man einbaut.
-  function startSampleEngineIn(store, modell, ausgang) {
-    if (!sampleEngine.ready || !sampleEngine.buffers[modell]) return false;
+  // `fern` (v2.0.9): die Stimme eines Gegners - der live gerechnete Klang spart dort.
+  function startSampleEngineIn(store, modell, ausgang, fern) {
+    if (!sampleEngine.ready || !motorKlangDa(modell)) return false;
     stopSampleEngineIn(store);
+    const live = MS.an && !!motorSynthSatz(modell);
+    if (live && fern && !motorSynthPlatz()) return false;
     if (!store.master) {
       store.master = audioCtx.createGain();
       store.master.gain.value = 0;
@@ -1887,6 +1917,7 @@
       try { store.master.disconnect(); } catch (e) { /* war nicht verbunden */ }
       store.master.connect(ausgang());
     }
+    if (live) return motorSynthStarten(store, modell, !!fern);
     // ALLE Leistungsbaender starten zusammen, damit sie die ganze Sitzung phasengleich
     // bleiben - wieviele es sind, sagt der Motor selbst. Aufsteigend nach Basisdrehzahl,
     // weil sampleWeights genau das voraussetzt.
@@ -1921,7 +1952,7 @@
   }
 
   function startSampleEngine(car) {
-    if (!sampleEngine.ready || !sampleEngine.buffers[car]) return false;
+    if (!sampleEngine.ready || !motorKlangDa(car)) return false;
     // Die Motorkunde in den Zusatzzustand: der Takt liest sie jeden Frame und soll dafuer
     // nicht ins Manifest greifen.
     xs.crackle = sampleEngine.crackle[car];
@@ -1941,10 +1972,10 @@
   }
 
   function stimmeZweiAusgang() {
-    if (!audioCtx.createStereoPanner) return audioCtx.destination;
+    if (!audioCtx.createStereoPanner) return motorAusgang();
     if (!stimmeZwei.pan) {
       stimmeZwei.pan = audioCtx.createStereoPanner();
-      stimmeZwei.pan.connect(audioCtx.destination);
+      stimmeZwei.pan.connect(motorAusgang());
     }
     stimmeZwei.pan.pan.value = PAN_ZWEI;
     return stimmeZwei.pan;
@@ -1955,7 +1986,9 @@
     // #sound-profile-2, wenn vorhanden (siehe 50-drive.js), sonst Auto 1s Motor - so
     // faehrt Auto 2 ohne eigene Wahl weiter denselben Motor, statt stumm zu bleiben.
     const sel2 = typeof $ === 'function' ? $('sound-profile-2') : null;
-    const modell = (sel2 && sampleEngine.buffers[sel2.value]) ? sel2.value : sampleEngine.car;
+    const modell = (sel2 && motorKlangDa(sel2.value)) ? sel2.value : sampleEngine.car;
+    // v2.0.9: ist sein Motor noch nicht gerechnet, faehrt er so lange (einen Augenblick) den von Auto 1.
+    if (sel2 && sel2.value !== modell) motorKlangHolen(sel2.value).then((da) => { if (da && stimmeZwei.nodes && stimmeZwei.car === modell && sel2.value !== modell) stimmeZweiStarten(); });
     return startSampleEngineIn(stimmeZwei, modell, stimmeZweiAusgang);
   }
 
@@ -1967,10 +2000,10 @@
   // Stereoseite (spielerPan). Gestartet wird sie erst, wenn der Platz ein Auto faehrt - beim
   // ersten Takt seines Motortons (updateEngineSoundVon), nicht beim Einschalten des Modus.
   function stimmeAusgangVon(z) {
-    if (!audioCtx.createStereoPanner) return audioCtx.destination;
+    if (!audioCtx.createStereoPanner) return motorAusgang();
     if (!z.stimme.pan) {
       z.stimme.pan = audioCtx.createStereoPanner();
-      z.stimme.pan.connect(audioCtx.destination);
+      z.stimme.pan.connect(motorAusgang());
     }
     z.stimme.pan.pan.value = spielerPan(z.nr);
     return z.stimme.pan;
@@ -1978,7 +2011,8 @@
   function stimmeStartenVon(z) {
     if (!audioCtx || !sampleEngine.car) return false;
     const sel = $('sound-profile-' + z.nr) || $('sound-profile-2');
-    const modell = (sel && sampleEngine.buffers[sel.value]) ? sel.value : sampleEngine.car;
+    const modell = (sel && motorKlangDa(sel.value)) ? sel.value : sampleEngine.car;
+    if (sel && sel.value !== modell) motorKlangHolen(sel.value).then((da) => { if (da && z.stimme.nodes && z.stimme.car === modell && sel.value !== modell) stimmeStartenVon(z); });
     return startSampleEngineIn(z.stimme, modell, () => stimmeAusgangVon(z));
   }
   function stimmeStoppenVon(z) { if (audioCtx) stopSampleEngineIn(z.stimme); }
@@ -1991,7 +2025,7 @@
                   && Math.abs(st.speedKmh || 0) < 0.05;
     updateSampleEngineIn(z.stimme, motorDrehzahl(st, z.stimme.car), load, leise, z.motor, 1);
     if (!z.knallMerk) z.knallMerk = {};
-    if (physicsEnabled) fremdKnallTick(z.knallMerk, st, load, z.stimme.pan || audioCtx.destination, 0.8);
+    if (physicsEnabled && !z.stimme.kern) fremdKnallTick(z.knallMerk, st, load, z.stimme.pan || audioCtx.destination, 0.8);   // der live gerechnete Motor knallt selbst
   }
 
   // ---- GHOST-MOTORSOUND (v0.9.61, D8) ---------------------------------------------
@@ -2015,11 +2049,11 @@
     return -0.8 + 1.6 * (i / (n - 1));
   }
   function ghostStimmeAusgang(car) {
-    if (!audioCtx || !audioCtx.createStereoPanner) return audioCtx.destination;
+    if (!audioCtx || !audioCtx.createStereoPanner) return motorAusgang();
     const st = car.ghost.stimme;
     if (!st.pan) {
       st.pan = audioCtx.createStereoPanner();
-      st.pan.connect(audioCtx.destination);
+      st.pan.connect(motorAusgang());
     }
     st.pan.pan.value = ghostStimmePan(car);
     return st.pan;
@@ -2040,7 +2074,7 @@
     if (!car.ghost.running) return false;
     const modell = ghostStimmeModell(car);
     if (!modell) return false;
-    return startSampleEngineIn(car.ghost.stimme, modell, () => ghostStimmeAusgang(car));
+    return startSampleEngineIn(car.ghost.stimme, modell, () => ghostStimmeAusgang(car), true);
   }
   // v0.9.87: DAS MODELL HAENGT NICHT MEHR AM SPIELER-SAMPLE. GEMELDET: "Ghost-Sound geht
   // nicht." Die Stimme nahm sampleEngine.car - das ist null, solange das Fahrerauto ein
@@ -2048,13 +2082,14 @@
   // Ghost stumm. Jetzt: das Fahrer-Sample, sonst das gewaehlte Profil, sonst das erste
   // vollstaendig geladene Modell. Geladen wird dafuer bei Bedarf.
   function ghostStimmeModell(car) {
-    const geladen = (k) => !!(k && sampleEngine.buffers[k] && powerBands(k).length);
+    const geladen = motorKlangDa;
     const wunsch = ghostMotorWunsch(car);
     if (geladen(wunsch)) return wunsch;
+    if (wunsch) motorKlangHolen(wunsch);
     if (geladen(sampleEngine.car)) return sampleEngine.car;
     const sel = $('sound-profile');
     if (sel && geladen(sel.value)) return sel.value;
-    for (const k of Object.keys(sampleEngine.buffers)) if (geladen(k)) return k;
+    for (const k of motorKlangListe()) return k;
     if (!sampleEngine.ready && !sampleEngine.loading && typeof loadEngineSamples === 'function') loadEngineSamples();
     return null;
   }
@@ -2100,6 +2135,7 @@
     // ratenbegrenzt, ein Lastabfall von 0,15 je Takt kam nie vor), und die Knaller etwas lauter.
     const neu = !npcKlangAlt;
     updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, 1);
+    if (st.kern) return;   // v2.0.9: Schaltknall, Blubbern und Knaller gehoeren zum live gerechneten Motor
     if (!st.knallMerk) st.knallMerk = {};
     const faktor = (neu ? 0.8 : 0.45) * GHOST_LEISE;
     fremdKnallTick(st.knallMerk, eng.state, load, st.pan || audioCtx.destination, faktor);
@@ -2121,10 +2157,9 @@
   // (oder im reinen Synth-Modus), uebernimmt sofort ein leichter WebAudio-Ersatzmotor mit individueller Klangfarbe,
   // damit Gegner schon ab dem ersten Frame in der Startaufstellung und im Vorbeifahren klar hoerbar sind.
   function vfNpcStimmeModell(wunsch) {
-    const geladen = (k) => !!(k && sampleEngine.buffers[k] && powerBands(k).length);
-    if (geladen(wunsch)) return wunsch;
-    if (geladen(sampleEngine.car)) return sampleEngine.car;
-    for (const k of Object.keys(sampleEngine.buffers)) if (geladen(k)) return k;
+    if (motorKlangDa(wunsch)) return wunsch;
+    if (motorKlangDa(sampleEngine.car)) return sampleEngine.car;
+    for (const k of motorKlangListe()) return k;
     return null;
   }
   function vfNpcSynthStopp(st) {
@@ -2143,13 +2178,11 @@
     if (!soundEnabled || !audioCtx || !npc || !npc.motor || !npc.motor.state) return;
     const st = npc.stimme || (npc.stimme = { master: null, pan: null, nodes: null, over: null, car: null, vol: null, synth: null });
     if (!st.vol) {
-      st.vol = audioCtx.createGain(); st.vol.gain.value = 0; st.vol.connect(audioCtx.destination);
+      st.vol = audioCtx.createGain(); st.vol.gain.value = 0; st.vol.connect(motorAusgang());
       st.pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
       if (st.pan) st.pan.connect(st.vol);
     }
-    if (wunsch && !(sampleEngine.buffers[wunsch] && powerBands(wunsch).length)) {
-      vfNpcStimmeVorladen([wunsch]);
-    }
+    if (wunsch && !motorKlangDa(wunsch)) vfNpcStimmeVorladen([wunsch]);
     const t = audioCtx.currentTime;
     const nahG = Math.max(0, Math.min(1, nah || 0));
     const dopF = Math.max(0.84, Math.min(1.18, Number.isFinite(dop) ? dop : 1));
@@ -2157,9 +2190,11 @@
     const leerlauf = load <= 0.04 && Math.abs(eng.state.speedKmh || 0) < 1.0;
     const modell = vfNpcStimmeModell(wunsch);
     if (st.pan) st.pan.pan.setTargetAtTime(Math.max(-0.92, Math.min(0.92, pan || 0)), t, 0.06);
-    if (modell) {
+    // v2.0.9: kein Platz fuer noch eine live gerechnete Stimme (langsames Geraet) -> der leichte Ersatzmotor darunter.
+    if (modell && ((st.nodes && st.car === modell) || startSampleEngineIn(st, modell, () => st.pan || st.vol, true))) {
       if (st.synth) vfNpcSynthStopp(st);
-      if (!st.nodes || st.car !== modell) { if (!startSampleEngineIn(st, modell, () => st.pan || st.vol)) return; }
+      // Entfernung ist nicht nur leiser: die Luft schluckt die Hoehen.
+      if (st.kern && st.kern.fern) st.kern.fern.frequency.setTargetAtTime(1400 + 14600 * nahG, t, 0.08);
       // updateSampleEngineIn skaliert store.master bereits mit engineVolume - hier daher NICHT noch einmal quadrieren!
       const pegel = nahG * (leerlauf ? 0.52 : 0.92);
       st.vol.gain.setTargetAtTime(pegel, t, 0.06);
@@ -2261,6 +2296,7 @@
   // vorigen. `puffer` ist die IDENTITAET des ersten Puffers - damit ist pruefbar, dass die
   // beiden Stimmen wirklich dieselben Schleifen benutzen und nicht zwei Kopien.
   function stimmeLage(store, pan) {
+    if (store.kern) return motorSynthLage(store, pan);
     const n = store.nodes || [];
     return {
       baender: n.length,
@@ -2349,6 +2385,7 @@
   function updateSampleEngineIn(store, rpm, load, silent, motor, dop) {
     const nodes = store.nodes;
     if (!nodes) return;
+    if (store.kern) { motorSynthTakt(store, rpm, load, silent, motor, dop); return; }   // v2.0.9: live gerechnet (80g)
     const schaltet = !schaltKlangAlt && !!(motor && motor.state && motor.state.isShifting);
     const scale = sampleEngine.rpmScale[store.car] || 1;
     // The crossfade has to see the same scaled rpm as the playback rate does, otherwise the
@@ -2446,6 +2483,8 @@
     const v = e.target.value;
     if (SAMPLE_CARS.includes(v)) {
       if (!startSampleEngine(v)) {
+        // v2.0.9: live gerechnet ist der neue Motor in einem Augenblick da; bis dahin laeuft der alte weiter.
+        if (MS.an && motorSynthSatz(v)) { motorKlangHolen(v).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }); return; }
         // Schleifen noch nicht geladen: das ist normal und kein Fehler, sie kommen
         // asynchron. Der Rueckfall ist hier voruebergehend.
         soundProfile = SOUND_PROFILES.v8;
@@ -2886,7 +2925,7 @@
     xs.ton.frequency.value = 20000;
     xs.cut = audioCtx.createGain();
     xs.cut.gain.value = 1;
-    xs.ton.connect(xs.cut).connect(audioCtx.destination);
+    xs.ton.connect(xs.cut).connect(motorAusgang());   // v2.0.9: gemeinsamer Begrenzer aller Motoren (80g)
     // Die getaktete Verstaerkung des Begrenzers. Ein Rechteck bei 28 Hz ist die
     // Zuendunterbrechung - der wiedererkennbarste Motorklang ueberhaupt, und er kostet einen
     // Oszillator. Die Tiefe steht auf 0, solange der Begrenzer nicht anliegt.
@@ -3056,7 +3095,8 @@
     o.connect(go).connect(ziel);
     o.start(t); o.stop(t + S.stossMs / 1000 + 0.02);
     // Zwischengas beim Runterschalten
-    if (runter) {
+    // v2.0.9: der live gerechnete Motor gibt selbst Zwischengas, der Saegezahn waere ein zweiter Motor.
+    if (runter && !sampleEngine.kern) {
       const b = audioCtx.createOscillator();
       b.type = 'sawtooth';
       b.frequency.setValueAtTime(S.blipVon, t + 0.02);
@@ -3283,8 +3323,11 @@
     xs.letzterTakt = now;
     const w = extrasWerte(st, load, dt);
     const t = audioCtx.currentTime;
-    xs.ton.frequency.setTargetAtTime(w.tonHz, t, 0.08);
-    xs.lfoTiefe.gain.setTargetAtTime(w.cutTiefe, t, 0.02);
+    // v2.0.9: beim live gerechneten Motor gehoeren Helligkeit nach Last, Begrenzer und Knaller zum Motor selbst. Lader,
+    // Abblasen und Abrollen kommen weiter von hier.
+    const live = !!sampleEngine.kern;
+    xs.ton.frequency.setTargetAtTime(live ? 20000 : w.tonHz, t, 0.08);
+    xs.lfoTiefe.gain.setTargetAtTime(live ? 0 : w.cutTiefe, t, 0.02);
     xs.add.gain.setTargetAtTime(w.addGain, t, 0.05);
     xs.whine.frequency.setTargetAtTime(w.whineHz, t, 0.05);
     xs.whineFilter.frequency.setTargetAtTime(w.whineHz, t, 0.05);
@@ -3294,8 +3337,8 @@
     xs.roll.frequency.setTargetAtTime(w.rollHz, t, 0.15);
     xs.rollGain.gain.setTargetAtTime(w.rollGain, t, 0.15);
     if (w.aus) return;
-    for (let i = 0; i < w.knaller; i++) xKnall(w.knallStaerke, Math.random() * 0.22);
-    if (w.schaltKnall) xKnall(w.schaltKnall, 0.012);
+    if (!live) for (let i = 0; i < w.knaller; i++) xKnall(w.knallStaerke, Math.random() * 0.22);
+    if (w.schaltKnall && !live) xKnall(w.schaltKnall, 0.012);
     if (w.abblasen) xAbblasen(w.abblasen);
   }
 

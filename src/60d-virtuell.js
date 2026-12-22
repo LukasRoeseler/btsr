@@ -4720,10 +4720,11 @@
     // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
     gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel',
     capri_gr5: 'capri_zakspeed' };
-  function vfMotorFest() {
-    const id = vfAutoWahl();
-    return VF_MOTOR_FEST[id] || (typeof VF_RALLYE_MOTOR !== 'undefined' && VF_RALLYE_MOTOR[id]) || '';
+  // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f).
+  function vfMotorVon(id) {
+    return (motorKlangLive() && MOTOR_SYNTH_AUTO[id]) || VF_MOTOR_FEST[id] || (typeof VF_RALLYE_MOTOR !== 'undefined' && VF_RALLYE_MOTOR[id]) || '';
   }
+  function vfMotorFest() { return vfMotorVon(vfAutoWahl()); }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
   // Der Faktor vergroessert nur den AUSSCHLAG; Federraten, Daempfer und Zeitverhalten bleiben die echten.
   function vfFederSicht() {
@@ -6575,6 +6576,37 @@
       n.lenkSpur = dt > 0 ? Math.max(-0.18, Math.min(0.18, (schritt / Math.max(dt, 0.016)) * 0.025)) : 0;
     }
   }
+  // v2.0.9: Ein Gast kennt von den NPCs des Gastgebers nur Ort und Tempo. Gang, Drehzahl und Gas folgen daraus (sechs Gaenge
+  // mit Schaltpunkten, Gas aus der Beschleunigung). Vorher fehlte rpmFrac, und jeder dieser Motoren stand im Leerlauf.
+  const VF_NPC_GANG_KMH = [62, 100, 142, 190, 242, 330];
+  function vfNpcMotorAusTempo(e, kmh, jetzt) {
+    const s = e.motor.state, G = VF_NPC_GANG_KMH, t = jetzt === undefined ? performance.now() : jetzt, dt = Math.max(0.004, Math.min(0.25, (t - (e.motorAb || t - 16)) / 1000));
+    e.motorAcc = (e.motorAcc || 0) + (Math.max(-90, Math.min(60, (kmh - (e.motorKmh === undefined ? kmh : e.motorKmh)) / dt)) - (e.motorAcc || 0)) * Math.min(1, dt / 0.15);
+    e.motorAb = t; e.motorKmh = kmh;
+    let g = s.currentGear || 0;
+    while (g < G.length - 1 && kmh > G[g]) g++;
+    while (g > 0 && kmh < G[g - 1] * 0.82) g--;
+    s.currentGear = g; s.speedKmh = kmh;
+    s.rpmFrac = kmh > 1 ? Math.max(0.06, Math.min(1, kmh / G[g])) : 0;
+    s.rpm = IDLE_RPM + s.rpmFrac * (REDLINE_RPM - IDLE_RPM);
+    s.engineLoad = kmh > 1 ? Math.max(0, Math.min(1, 0.45 + e.motorAcc / 28)) : 0;
+  }
+  // v2.0.9: Auch die anderen Menschen auf der Strecke hoert man, wenn sie nah sind (Internet: im.geister, WLAN: mg.geister) - bisher
+  // fuhren sie stumm vorbei. Ort und Tempo wie im Bild; Hubschrauber und Flugzeuge haben hier keinen Motor.
+  function vfMitspielerAutos() {
+    const out = [];
+    if (typeof imBogen !== 'function' || !VF.pts || !VF.pts.length) return out;
+    const K = vfPfadK(), dazu = (L) => {
+      for (const k of Object.keys(L || {})) {
+        const g = L[k], o = g && g.o;
+        if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.y) || imGeistIstFlug(g)) continue;
+        out.push({ g, x: o.x, y: o.y, h: o.h || 0, kmh: K > 0 ? Math.max(0, Math.min(340, (Number(g.rateMittel || g.rate || 0) * (imBogen(VF.pts).runde || 0)) / K)) : 0 });
+      }
+    };
+    if (typeof im !== 'undefined' && im && im.an && im.rennen) dazu(im.geister);
+    if (typeof mg !== 'undefined' && mg && typeof mp !== 'undefined' && mp && mp.an) dazu(mg.geister);
+    return out;
+  }
   // v1.7.10 / v1.9.52: Motorstimmen der NPCs (lokal + synchronisierte Host-NPCs auf Gaesten, 3 naechste, eigener Klang + Doppler + Stereo).
   function vfNpcStimmen() {
     if (typeof vfNpcStimmeTick !== 'function') return;
@@ -6595,14 +6627,24 @@
         const dx = fn.x - VF.x, dy = fn.y - VF.y, d2 = dx * dx + dy * dy;
         if (d2 > reich2) { if (e.stimme) vfNpcStimmeStopp(e); continue; }
         if (!e.motor) e.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
-        const kmh = fn.kmh || 0, load = kmh > 1 ? Math.min(0.95, 0.25 + kmh / 260) : 0;
-        const gangSpan = kmh > 1 ? ((kmh % 55) / 55) : 0;
-        e.motor.state.speedKmh = kmh;
-        e.motor.state.engineLoad = load;
-        e.motor.state.rpm = kmh > 1 ? (2400 + gangSpan * 4800 + Math.min(1800, kmh * 6)) : 1350;
+        const kmh = fn.kmh || 0;
+        vfNpcMotorAusTempo(e, kmh);
         aktiv.push({ n: e, x: fn.x, y: fn.y, h: fn.h || 0, kmh, auto: fn.auto, dx, dy, d: Math.sqrt(d2) });
       }
     }
+    const menschen = new Set();
+    for (const m of vfMitspielerAutos()) {
+      const g = m.g, dx = m.x - VF.x, dy = m.y - VF.y, d2 = dx * dx + dy * dy;
+      if (d2 > reich2) continue;
+      if (!g.motor) g.motor = { state: { rpm: 1400, engineLoad: 0, speedKmh: 0, onLimiter: false, isShifting: false }, config: { shiftMs: 120 } };
+      vfNpcMotorAusTempo(g, m.kmh);
+      if (g.mehr && g.br) g.motor.state.engineLoad = 0;
+      menschen.add(g);
+      aktiv.push({ n: g, x: m.x, y: m.y, h: m.h, kmh: m.kmh, auto: g.auto, dx, dy, d: Math.sqrt(d2) });
+    }
+    // Wer weg ist (zu weit, Raum verlassen), verstummt - auch wenn sein Geist schon geloescht ist.
+    for (const g of VF.mpStimmen || []) if (g.stimme && !menschen.has(g)) vfNpcStimmeStopp(g);
+    VF.mpStimmen = menschen;
     if (aktiv.length > 3) {
       aktiv.sort((a, b) => a.d - b.d);
       for (let i = 3; i < aktiv.length; i++) if (aktiv[i].n.stimme) vfNpcStimmeStopp(aktiv[i].n);
@@ -6617,7 +6659,7 @@
       const nh = a.h * Math.PI / 180, nMs = Math.max(0, a.kmh) / 3.6;
       const vAnn = (pVx - Math.sin(nh) * nMs) * ux + (pVy + Math.cos(nh) * nMs) * uy;
       const dop = Math.max(0.86, Math.min(1.16, 1 + vAnn / 140));
-      vfNpcStimmeTick(n, VF_MOTOR_FEST[a.auto] || '', nah, pan, dop);
+      vfNpcStimmeTick(n, vfMotorVon(a.auto), nah, pan, dop);
     }
   }
   // ---- GETEILTER BILDSCHIRM (v1.7.24, WIP) ---------------------------------------------------------------------------
@@ -7059,6 +7101,7 @@
     if (typeof eoNpc !== 'undefined' && eoNpc && eoNpc.fern && typeof vfNpcStimmeStopp === 'function') {
       Object.keys(eoNpc.fern).forEach((k) => { if (eoNpc.fern[k] && eoNpc.fern[k].stimme) vfNpcStimmeStopp(eoNpc.fern[k]); });
     }
+    if (VF.mpStimmen) { VF.mpStimmen.forEach(vfNpcStimmeStopp); VF.mpStimmen = null; }
   }
   function vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmh) {
     const K = vfPfadK(), vU = Math.max(0, kmh || 0) * K;
@@ -7152,7 +7195,7 @@
     }
     // v1.9.52: Eigene Motorklaenge aller aktiven Gegner sofort vorladen.
     if (typeof vfNpcStimmeVorladen === 'function') {
-      vfNpcStimmeVorladen(VF.npcs.map((x) => VF_MOTOR_FEST[x.auto] || '').filter(Boolean));
+      vfNpcStimmeVorladen(VF.npcs.map((x) => vfMotorVon(x.auto)).filter(Boolean));
     }
   }
   // Fahrprofil fuer vfDynamik aus den Daten der .xml. Die Reibwerte von Speed Dreams sind ohne den dortigen
@@ -14545,7 +14588,7 @@
   }
   function vfMotorZiel() { const g = vfMotorGewaehlt(); if (g && g !== VF_MOTOR_GLOBAL) return g; return $('sound-profile') ? $('sound-profile').value : ''; }
   // Wirklich geladen: buffers[k] steht schon als {} da, waehrend die Schleifen noch laden.
-  function vfTonGeladen(k) { return !!(k && sampleEngine.buffers[k] && powerBands(k).length); }
+  function vfTonGeladen(k) { return motorKlangDa(k); }
   // Aus einem Klick heraus: Tonausgabe anwerfen und die Aufnahmen holen (auch ein zweites Mal, wenn
   // das erste Laden gescheitert ist).
   function vfTonVorbereiten() {
@@ -15483,6 +15526,7 @@
       VF.motorVorher = sampleEngine.nodes ? sampleEngine.car : null;
       const starte = () => {
         const k = vfMotorZiel();
+        if (!vfTonGeladen(k)) motorKlangHolen(k);   // v2.0.9: live gerechnet, der Takt nimmt ihn, sobald er da ist
         const nimm = vfTonGeladen(k) ? k : SAMPLE_CARS.find(vfTonGeladen);
         if (!nimm) return false;
         if (!(sampleEngine.nodes && sampleEngine.car === nimm)) {
