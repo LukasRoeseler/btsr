@@ -1,5 +1,5 @@
-{"version":"2.0.3","apk":2,"dateien":[
-{"p":"index.html","h":"ee0cc1f4292d3cc0ca53e6220017586de5b23d8e1af7d704c2c1822e7f61e536","g":13315608},
+{"version":"2.0.8","apk":2,"dateien":[
+{"p":"index.html","h":"082bae1a437c647c36106c4a22e0d07605fdc3e86f95c13da914055958466282","g":13561301},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -1844,6 +1844,11 @@
 {"p":"img/mehrspieler.jpg","h":"4df84ed38d9fc5846a1ca4f40fa4372c700baf63749c4e4c7d9d969db354bb0c","g":80442},
 {"p":"img/meisterschaft-bg.jpg","h":"1902980ced07639fd47183b96576287b98a44eacc074cd5e4b7a2172c2b05347","g":85083},
 {"p":"img/meisterschaft.jpg","h":"59a3babcf9df727424b58db8f90f15fec0cd45b850f11b155894b31a7f097659","g":36231},
+{"p":"img/natur/LIZENZ.txt","h":"6542b1da7982e64a060a9c2f38c241fdfe4e487c45370d1cf3cb8f07097fb715","g":578},
+{"p":"img/natur/baeume_h.webp","h":"e1403794a9336c4d85e686ca728b1289f10ed3a249b0aa0422de4a9ab2874006","g":765072},
+{"p":"img/natur/baeume_s.webp","h":"2af3ff1715edca1384416cf34b169c14abdd845646e0afe5967f8d6d99e8f43d","g":1328260},
+{"p":"img/natur/himmel_bedeckt.webp","h":"74b0562a537bf19bc6d46d909e4039b0b20d8cce378b5c5b61589f15a6aa350c","g":23484},
+{"p":"img/natur/himmel_heiter.webp","h":"dceb8356a3c0b2526cdce7c1692f475cd03275216942b7a9050500369e588c66","g":408538},
 {"p":"img/optionen-bg.jpg","h":"6224ea06db4838b4557e8b4b520a5b35aa6a85b2fb89dd9b3f3f4d9a3bdc9945","g":82697},
 {"p":"img/optionen.jpg","h":"e544aca4ec559fd5dcdb00e5fa2cfae4424a3133326db55b7a1d092646c49e33","g":48938},
 {"p":"img/poster/CREDITS.md","h":"f1f10fba52013d48521157db02bbcf6f5dbb39d9eb21c9e3243b806b66e7d7ed","g":611},

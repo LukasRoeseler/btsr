@@ -17263,7 +17263,7 @@
 
   stAdd('Virtuell v1.7.115: Fotolook in Ultra (Tiefe, Verdeckung, Spiegelung, Lichthof, Decke)', () => {
     const f = [], mass = [];
-    const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche };
+    const alt = { foto: VF.foto, kaputt: VF.fotoKaputt, kam: VF.fotoKam, x: VF.x, y: VF.y, fl: VF.flaeche, fest: VF.auflFest, taa: VF.taa };
     try {
       // 1. Pufferaufloesung: v1.8.220 nativ 1,0x bis Full-HD (~2,1 Mio. Pixel, dank FXAA ohne 1,5x-SSAA-Ballast), 4K 0,75x.
       if (vfFotoFaktor(1280, 720) !== 1 || vfFotoFaktor(1920, 1080) !== 1 || vfFotoFaktor(3840, 2160) !== 0.75) f.push('Ueberabtastung ' + vfFotoFaktor(1280, 720) + ' / ' + vfFotoFaktor(3840, 2160));
@@ -17291,20 +17291,21 @@
       const gl = cv.getContext('webgl', { alpha: false });
       if (!gl || !gl.getExtension('WEBGL_depth_texture')) { mass.push('Durchgaenge nicht pruefbar (keine Tiefentextur)'); }
       else {
-        VF.foto = undefined; VF.fotoKaputt = false;
+        VF.foto = undefined; VF.fotoKaputt = false; VF.auflFest = 1; VF.taa = null;
         const F = vfFotoZiel(gl, 160, 90);
         if (!F) f.push('Fotopuffer nicht gebaut');
         else {
-          const k0 = 1;
+          // v2.0.8: im Halbfloat-Puffer steht lineares Licht (60o-kamera.js); lin = Licht, das im Bild den Wert x ergibt.
+          const k0 = 1, lin = (x) => (F.hdr ? vfVonBild(x) : x);
           if (!(F.W === Math.round(160 * k0) && F.H === Math.round(90 * k0))) f.push('Puffergroesse ' + F.W + 'x' + F.H);
           gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
-          gl.clearColor(0.5, 0.5, 0.5, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.clearColor(lin(0.5), lin(0.5), lin(0.5), 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           // Tiefe 30 Einheiten (nah 0.5, fern 1300) als Vollbild-Viereck in den Tiefenpuffer schreiben.
           const n = 0.5, fe = 1300, z = 30, zn = ((fe + n) / (fe - n) - 2 * fe * n / ((fe - n) * z));
           const p = gl.createProgram();
           gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, 'attribute vec2 a; uniform float zz; void main(){ gl_Position = vec4(a, zz, 1.0); }'));
-          gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, 'precision mediump float; void main(){ gl_FragColor = vec4(0.5, 0.5, 0.5, 1.0); }'));
-          gl.linkProgram(p); gl.useProgram(p); gl.uniform1f(gl.getUniformLocation(p, 'zz'), zn);
+          gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, '/*ROH*/precision mediump float; uniform float gr; void main(){ gl_FragColor = vec4(gr, gr, gr, 1.0); }'));
+          gl.linkProgram(p); gl.useProgram(p); gl.uniform1f(gl.getUniformLocation(p, 'zz'), zn); gl.uniform1f(gl.getUniformLocation(p, 'gr'), lin(0.5));
           gl.bindBuffer(gl.ARRAY_BUFFER, F.quad); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 8, 0);
           gl.enable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(a);
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -17320,15 +17321,15 @@
           const mi = (80 + 45 * 160) * 4, ec = (2 + 2 * 160) * 4;
           // Mitte wie die Szene (grau, Korn +-1 %), Ecke durch die Vignette dunkler, keine Fehler im Kontext.
           if (Math.abs(px[mi] - 128) > 10) f.push('Mitte ' + px[mi] + ' statt ~128');
-          if (!(px[ec] < px[mi] - 8)) f.push('keine Vignette (' + px[ec] + ' / ' + px[mi] + ')');
+          if (!(px[ec] < px[mi] - 3)) f.push('keine Vignette (' + px[ec] + ' / ' + px[mi] + ')');
           if (gl.getError()) f.push('GL-Fehler');
           mass.push('Mitte ' + px[mi] + ', Ecke ' + px[ec] + ', Puffer ' + F.W + 'x' + F.H + (F.hdr ? ', Halbfloat' : ', 8 Bit'));
-          // v1.7.116: Licht ueber Weiss (nur Halbfloat): Szene 3.0 -> Mitte weiss, Lichthof hellt die dunkle Nachbarschaft auf.
+          // v1.7.116: Licht ueber Weiss (nur Halbfloat): Lampe mit dem Zwoelffachen von weissem Papier -> Mitte weiss, Lichthof hellt die dunkle Nachbarschaft auf.
           if (F.hdr) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, F.S.fb); gl.viewport(0, 0, F.W, F.H);
-            gl.clearColor(0.2, 0.2, 0.2, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.clearColor(lin(0.2), lin(0.2), lin(0.2), 1); gl.clear(gl.COLOR_BUFFER_BIT); F.taaNeu = true;
             gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(F.W * 0.45), Math.round(F.H * 0.4), Math.round(F.W * 0.1), Math.round(F.H * 0.2));
-            gl.clearColor(3, 3, 3, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+            gl.clearColor(12, 12, 12, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
             gl.bindFramebuffer(gl.FRAMEBUFFER, null);
             vfFotoNach(gl, F, 160, 90);
             gl.readPixels(0, 0, 160, 90, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -17342,7 +17343,7 @@
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally {
-      VF.foto = alt.foto; VF.fotoKaputt = alt.kaputt; VF.fotoKam = alt.kam; VF.x = alt.x; VF.y = alt.y; VF.flaeche = alt.fl;
+      VF.foto = alt.foto; VF.fotoKaputt = alt.kaputt; VF.fotoKam = alt.kam; VF.x = alt.x; VF.y = alt.y; VF.flaeche = alt.fl; VF.auflFest = alt.fest; VF.taa = alt.taa;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
@@ -43459,7 +43460,7 @@
       VF.ultra = uVor;
 
       // 3. Dynamische Ultra-Cubemap drosselt nach dem ersten Aufbau auf jedes 8. Bild und spart Grasbueschel im Mip-Pass.
-      if (vfUltraUmwelt.toString().indexOf('U.fertig ? 8 : 2') < 0 || vfWehenMalen.toString().indexOf('VF.umwPass && pu === W.gras') < 0) {
+      if (vfUltraUmwelt.toString().indexOf('U.fertig ? 8 : 2') < 0 || vfWehenMalen.toString().indexOf('pu === W.gras && (VF.umwPass') < 0) {
         f.push('Cubemap-Drosselung / Gras-Skip fehlt');
       }
 
@@ -49993,4 +49994,250 @@
       f.push('Shader-Fehler: ' + (err && err.message || err));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '19 Floats, 6 Belaege + Wiese + Fels, ' + progInfo };
+  });
+
+  // ---- v2.0.8 BESTELLT: "Mach die Grafik im Ulta-Modus fotorealistisch. Es sollte trotzdem noch flüssig laufen." ----
+  stAdd('Virtuell v2.0.8: Kamera in Ultra (lineares Licht, Tonwertkurve samt Umkehrung, alte Shader, Kantenglaettung, Aufloesung nach Leistung)', () => {
+    const f = [], mass = [];
+    const alt = { ultra: VF.ultra, aufl: VF.aufl, auflFest: VF.auflFest, hdrZiel: VF.hdrZiel, objId: VF.objId, foto: VF.foto, wache: VF.wache, grafik: VF.grafik, p2: VF.p2, schM: VF.schM };
+    const eigen = ['userAgent', 'maxTouchPoints', 'platform'].filter((n) => Object.prototype.hasOwnProperty.call(navigator, n));
+    try {
+      // 1. Die Kurve steigt ueberall, weisses Papier in der Sonne ist hell mit Luft nach oben, Lampen werden weiss.
+      let vor = -1, faellt = 0;
+      for (let x = 0.002; x < 14; x *= 1.2) { const y = vfKameraGrau(x); if (y < vor - 1e-6) faellt = x; vor = y; }
+      if (faellt) f.push('Kurve faellt bei ' + faellt.toFixed(3));
+      if (!(vfKameraGrau(1) > 0.78 && vfKameraGrau(1) < 0.90) || !(vfKameraGrau(12) > 0.985)) f.push('Papier ' + vfKameraGrau(1).toFixed(2) + ', Lampe ' + vfKameraGrau(12).toFixed(2));
+      // 2. Umkehrung: Bildschirmfarbe -> Licht -> dieselbe Bildschirmfarbe.
+      let ab = 0; for (let d = 0.03; d <= 0.921; d += 0.01) ab = Math.max(ab, Math.abs(vfKameraGrau(vfVonBild(d)) - d));
+      if (ab > 0.02) f.push('Umkehrung daneben um ' + ab.toFixed(3));
+      mass.push('Umkehrung auf ' + (ab * 100).toFixed(1) + ' %');
+      // 3. Alte Shader bekommen die Umkehrung angehaengt, nur in Ultra; eigene (Marke VF_ROH) und Eckenshader bleiben.
+      const G = { FRAGMENT_SHADER: 1, VERTEX_SHADER: 2 }, q = 'void main(){ gl_FragColor = vec4(1.0); }';
+      VF.ultra = true;
+      if (vfHdrQuelle(G, 1, q).indexOf('uniform float hdrAus_') < 0) f.push('alte Shader ohne Umkehrung');
+      if (vfHdrQuelle(G, 1, VF_ROH + q) !== VF_ROH + q || vfHdrQuelle(G, 2, q) !== q) f.push('eigene Shader veraendert');
+      VF.ultra = false;
+      if (vfHdrQuelle(G, 1, q) !== q) f.push('Quality/Performance veraendert');
+      VF.ultra = alt.ultra;
+      // 4. Umkehrmatrix fuer den Weg der Autos im Bild; Versatz nur mit Kantenglaettung.
+      const M = vfMal(vfBlick([3, 2, 5], [0, 1, -4], [0, 1, 0]), [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 4, -1, 7, 1]), E = vfMal(M, vfAffinInvers(M));
+      if (Array.prototype.some.call(E, (x, i) => Math.abs(x - (i % 5 ? 0 : 1)) > 1e-4)) f.push('Umkehrmatrix falsch');
+      const P = vfPerspektive(1, 1.6, 0.5, 500);
+      if (vfTaaProjektion(P, { an: false, jit: [0.4, 0.4] }, 100, 100) !== P || vfTaaProjektion(P, { an: true, jit: [0.4, 0.4] }, 100, 100)[8] === P[8]) f.push('Versatz der Kantenglaettung');
+      // 5. Aufloesung: langsame Bilder -> weniger Pixel bis zur kleinsten Stufe; schnelle Karte -> mehr; nichts pendelt.
+      const gF = { getExtension: () => null };
+      VF.auflFest = 0; VF.aufl = null;
+      let A = null; for (let i = 0; i < 90; i++) A = vfAufloesung(gF, 30);
+      if (!(A.stufe === vfAuflStart() - 1)) f.push('zu langsam: Stufe ' + A.stufe);
+      for (let i = 0; i < 900; i++) vfAufloesung(gF, 30);
+      if (A.stufe !== 0 || Math.abs(vfAuflFaktor() - VF_TAA_STUFEN[0]) > 1e-9) f.push('kleinste Stufe nicht erreicht: ' + A.stufe);
+      for (let i = 0; i < 3000; i++) { vfAufloesung(gF, 16.7); A.gpu = 5; }
+      if (A.stufe !== 0) f.push('pendelt nach oben');
+      VF.aufl = null; for (let i = 0; i < 1500; i++) { A = vfAufloesung(gF, 16.7); A.gpu = 5; }
+      if (A.stufe !== VF_TAA_STUFEN.length - 1) f.push('Luft nicht genutzt: Stufe ' + A.stufe);
+      // Handy (ohne Kantenglaettung, ohne Kartenzeit): eigene Stufen; glatt -> vorsichtig hoeher, nach einem Rueckschritt nie wieder.
+      VF.foto = { S: {}, hdr: 0 }; VF.aufl = null; VF.p2 = null; VF.ultra = true;
+      A = vfAufloesung(gF, 16.7); const st0 = vfAuflFaktor(true);
+      for (let i = 0; i < 300; i++) vfAufloesung(gF, 16.7);
+      if (!(st0 > 0.8 && st0 < 0.95) || A.stufe !== vfAuflStart()) f.push('Handy zu frueh hoeher');
+      for (let i = 0; i < 2000; i++) vfAufloesung(gF, 16.7);
+      if (vfAuflFaktor(true) !== 1) f.push('Handy nutzt Luft nicht: ' + vfAuflFaktor(true));
+      for (let i = 0; i < 100; i++) vfAufloesung(gF, 30);
+      const nach = A.stufe; for (let i = 0; i < 2000; i++) vfAufloesung(gF, 16.7);
+      if (!(nach < VF_TAA_STUFEN.length - 1) || A.stufe !== nach) f.push('Handy pendelt');
+      // Die Bildraten-Wache nimmt Schatten erst weg, wenn die Aufloesung nicht weiter sinken kann.
+      VF.grafik = true; VF.wache = null; let zeit = 1000; const lahm = (sek) => { for (let i = 0; i < sek * 20; i++) { zeit += 50; vfWacheMessen(50, zeit); } };
+      if (!vfAuflReserve()) f.push('keine Reserve bei Stufe ' + A.stufe);
+      lahm(12); if (vfWacheStufe() !== 0) f.push('Wache greift vor der Aufloesung');
+      A.stufe = 0; if (vfAuflReserve()) f.push('Reserve auf der kleinsten Stufe');
+      // 6. Rechner mit Touch-Bildschirm sind Rechner, Handys und Tablets nicht.
+      const geraet = (ua, tp, pl) => { for (const [n, v] of [['userAgent', ua], ['maxTouchPoints', tp], ['platform', pl]]) Object.defineProperty(navigator, n, { value: v, configurable: true }); return vfHandy(); };
+      if (!eigen.length) {
+        const w = [geraet('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140 Safari/537.36', 10, 'Win32'), geraet('Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140 Mobile Safari/537.36', 5, 'Linux armv81'), geraet('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18 Safari/605', 5, 'MacIntel')];
+        if (w[0] || !w[1] || !w[2]) f.push('Geraete ' + w.join());
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      if (!eigen.length) for (const n of ['userAgent', 'maxTouchPoints', 'platform']) { try { delete navigator[n]; } catch (e) { /* egal */ } }
+      Object.assign(VF, alt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') + ', Quality unveraendert, 7 Stufen (50 bis 100 %), Touch-Rechner zaehlt als Rechner' };
+  });
+
+  stAdd('Virtuell v2.0.8: Ultra-Werkstoffe, Natur, Autos, Rallye und Zimmer uebersetzen (WebGL 1), nur in Ultra', () => {
+    const f = [], mass = [];
+    const N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3P', 'u3F', 'u3L', 'flaeche', 'tz', 'rallye'], alt = {};
+    for (const n of N) alt[n] = VF[n];
+    let gl = null;
+    try {
+      Object.assign(VF, { ultra: true, ar: false, marker: false, vr: false, u3Aus: false });
+      if (!vfU3Moeglich()) f.push('Ultra ohne neue Werkstoffe');
+      for (const n of ['ar', 'marker', 'vr']) { VF[n] = true; if (vfU3Moeglich()) f.push('auch in ' + n); VF[n] = false; }
+      VF.ultra = false; if (vfU3Moeglich()) f.push('auch ohne Ultra'); VF.ultra = true;
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
+      gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
+      VF.u3 = true; VF.u3F = null; VF.rallye = null; VF.flaeche = null;
+      const t0 = performance.now(), da = [], bau = (n, fn) => { try { const P = fn(); if (!P) throw new Error('kein Programm'); da.push(n); } catch (e) { f.push(n + ': ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 160)); } };
+      const max = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
+      for (const w of Object.keys(VF_U3_WERK)) bau(w, () => { const P = vfU3HartProg(gl, w); for (const n of ['sonF', 'himF', 'auge', 'sch']) if (!P.u[n]) throw new Error('ohne ' + n); return P; });
+      bau('Wiese', () => vfU3GrasProg(gl)); bau('Halme', () => vfU3HalmeProg(gl)); bau('Baeume', () => vfU3BaumProg(gl)); bau('Himmel', () => vfU3HimmelProg(gl));
+      bau('Bodenkarte', () => vfU3KarteProg(gl)); bau('Deko', () => vfU3KbaumProg(gl)); bau('Auto', () => vfU3AutoProg(gl)); bau('Bauten', () => vfU3FarbProg(gl));
+      bau('Rallye', () => { const P = vfU3RallyeProg(gl); if (P.ap < 0 || P.amt < 0 || !P.u3) throw new Error('Attribute fehlen'); return P; });
+      // Zimmer: dieselben Flaechen mit Fensterlicht, dazu die Waende.
+      const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }];
+      VF.flaeche = { raum: vfUltraRaum(P4, vfBodenArt('eiche')) };
+      for (const w of ['holz', 'bahn']) bau(w + ' im Zimmer', () => { const P = vfU3HartProg(gl, w); if (!P.u.fenP || !P.u.rMax) throw new Error('ohne Fenster'); return P; });
+      bau('Waende', () => vfU3WandProg(gl));
+      // Im Voraus angestossen (nichts wird abgewartet), beim ersten Gebrauch abgeholt; ein Fehler kommt erst dann und mit Text.
+      const V = vfVorabStand(gl); V.an = true; const leer = vfU3GrasProg(gl); V.an = false;
+      if (leer.p || V.M.size !== 1) f.push('Vorlauf wartet'); if (!vfU3GrasProg(gl).p || V.M.size) f.push('Vorlauf nicht abgeholt');
+      let kaputt = ''; try { vfU3Prog(gl, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }', 'void main(){ gl_FragColor = unbekannt; }'); } catch (e) { kaputt = e.message; }
+      if (kaputt.indexOf('unbekannt') < 0) f.push('Shaderfehler ohne Text: ' + kaputt.slice(0, 60));
+      if (gl.getError()) f.push('GL-Fehler');
+      mass.push(da.length + ' Programme in ' + Math.round(performance.now() - t0) + ' ms, ' + max + ' Textureinheiten');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(VF, alt);
+      const ex = gl && gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') };
+  });
+
+  stAdd('Virtuell v2.0.8: Fotobaeume und Wolkenhimmel (Bilder da und klein, Orte neben Bahn und Terrasse, keine Zufallsbaeume an echten Strecken)', async () => {
+    const f = [], mass = [];
+    const N = ['flaeche', 'gel', 'kbaumDeko', 'frei', 'pts', 'nrm', 'boxBucht', 'baumOrte', 'himmelRaum', 'u3', 'u3N', 'ultra'], alt = {};
+    for (const n of N) alt[n] = VF[n];
+    let stil = null; try { stil = localStorage.getItem(VF_BAEUME_STORE); } catch (e) { /* egal */ }
+    try {
+      // 1. Bilder der App: vorhanden, richtige Groesse, zusammen unter 3 MB; Herkunft dokumentiert.
+      let kb = 0;
+      for (const n of ['baeume_s', 'baeume_h', 'himmel_heiter', 'himmel_bedeckt']) {
+        const r = await fetch(VF_U3_NATUR.pfad + n + '.webp'), b = r.ok ? await r.blob() : null;
+        if (!b || !(b.size > 5000)) { f.push(n + ' fehlt'); continue; }
+        kb += b.size / 1024;
+        if (n === 'baeume_h') { const B = await vfU3BildHolen(n); if (!B || !(B.width >= 1024) || !(B.height >= 512)) f.push(n + ' nicht lesbar'); if (B && B.close) B.close(); }
+      }
+      if (kb > 3072) f.push('Bilder zu gross: ' + Math.round(kb) + ' KB');
+      const li = await fetch(VF_U3_NATUR.pfad + 'LIZENZ.txt'); if (!li.ok || (await li.text()).indexOf('selbst erzeugt') < 0) f.push('Herkunft fehlt');
+      mass.push(Math.round(kb) + ' KB Bilder');
+      // 2. Gebaute Strecke auf Rasen: Baeume und Straeucher aller Arten, keine Krone ueber der Bahn, jedes Mal dieselben Orte.
+      try { localStorage.removeItem(VF_BAEUME_STORE); } catch (e) { /* egal */ }
+      Object.assign(VF, { frei: null, gel: null, kbaumDeko: [], himmelRaum: true, pts: trackCenterline(codeToTrack('SG3R2G3R2').tiles), flaeche: { art: vfBodenArt('rasen') } });
+      VF.baumOrte = vfBaeumeBauen(VF.pts, { nurOrte: true }).orte || [];
+      const L = vfU3BaumListe(), ab = vfU3Bahnabstand(), rand = vfHalbW() + TRACK_KERB_W, A = VF_U3_NATUR.arten;
+      if (L.length < 120 || new Set(L.map((b) => b.art)).size < 6) f.push('Rasen: ' + L.length + ' Pflanzen, ' + new Set(L.map((b) => b.art)).size + ' Arten');
+      const ueber = L.filter((b) => ab(b.x, b.z) - rand < b.h * A[b.art].r * 0.9 - 0.5 && b.h > 3.01);
+      if (ueber.length) f.push(ueber.length + ' Kronen ueber der Bahn');
+      if (JSON.stringify(vfU3BaumListe()) !== JSON.stringify(L)) f.push('Orte wechseln');
+      vfU3BaumLicht(L); if (L.some((b) => !b.li || b.li.some((x) => !(x > 0 && x <= 1)))) f.push('Licht der Baeume ausserhalb 0..1');
+      // Halme: keiner auf Bahn oder Randstein, jede Zelle jedes Mal gleich und schnell gebaut (sonst ruckelt die Fahrt).
+      VF.boxBucht = null; VF.nrm = trackNormals(VF.pts);
+      const G0 = { d: null, createBuffer: () => ({}), bindBuffer() { }, bufferData(a, d) { this.d = d.slice(); }, ARRAY_BUFFER: 1, STATIC_DRAW: 2 }, NN = {}, Z = VF_U3_HALME.zelle;
+      vfU3HalmZelle(G0, NN, 0, 0); let halme = 0, drauf = 0, zellen = 0, ms = 0;
+      for (let k = 0; k < VF.pts.length; k += 9) for (const v of [0, 1]) {
+        const i = Math.floor(VF.pts[k].x / Z) + v, j = Math.floor(VF.pts[k].y / Z) + v, t0 = performance.now(), q = vfU3HalmZelle(G0, NN, i, j); ms += performance.now() - t0; zellen++; halme += q.n;
+        if (q.n) for (let o = 0; o < G0.d.length; o += 8) if (ab(G0.d[o], G0.d[o + 2]) < rand) drauf++;
+        if (k === 0 && q.n) { const d0 = G0.d; vfU3HalmZelle(G0, NN, i, j); if (d0.some((x, o) => x !== G0.d[o])) f.push('Halme wechseln'); }
+      }
+      if (drauf || halme < zellen * 20) f.push('Halme: ' + drauf + ' auf der Bahn von ' + halme);
+      if (ms / zellen > 4) f.push('Halme: ' + (ms / zellen).toFixed(1) + ' ms je Zelle');
+      mass.push(halme + ' Halmbueschel in ' + zellen + ' Zellen, ' + (ms / zellen).toFixed(2) + ' ms je Zelle');
+      // 3. Holzboden ohne Zimmer: Terrasse, der Garten beginnt erst dahinter.
+      const t = vfU3Terrasse(VF.pts, vfBodenArt('eiche')); VF.flaeche = { art: vfBodenArt('eiche'), terr: t }; VF.baumOrte = [];
+      const T = vfU3BaumListe();
+      if (!t || T.length < 100 || T.some((b) => b.x > t[0] && b.x < t[2] && b.z > t[1] && b.z < t[3])) f.push('Garten: ' + T.length + ' Pflanzen, eine auf der Terrasse');
+      if (vfU3Terrasse(VF.pts, vfBodenArt('rasen'))) f.push('Terrasse auf Rasen');
+      // 4. Echte Strecke ohne eigene Baumorte (Hockenheim) und "Baeume aus": nichts dazuerfunden.
+      Object.assign(VF, { frei: { himmel: 'baeume', halb: 10 }, himmelRaum: false, flaeche: { art: vfBodenArt('rasen') }, baumOrte: [] });
+      if (vfU3BaumListe().length) f.push('Zufallsbaeume an echter Strecke');
+      Object.assign(VF, { frei: null, himmelRaum: true }); try { localStorage.setItem(VF_BAEUME_STORE, 'aus'); } catch (e) { /* egal */ }
+      if (vfU3BaumListe().length) f.push('Baeume trotz "aus"');
+      mass.push(L.length + ' Pflanzen am Rasen, ' + T.length + ' um die Terrasse');
+      // 5. Fehlen die Bilder, zeichnet Ultra Baeume und Himmel wie bisher.
+      VF.u3 = true; VF.u3N = { stand: 'fehlt' }; if (vfU3NaturDa()) f.push('Rueckfall fehlt');
+      if (vfWehenMalen.toString().indexOf('vfU3NaturDa()') < 0 || vfU3NaturAus.toString().indexOf('vfU3Zurueck()') < 0) f.push('Rueckfall nicht verdrahtet');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      Object.assign(VF, alt);
+      try { if (stil === null) localStorage.removeItem(VF_BAEUME_STORE); else localStorage.setItem(VF_BAEUME_STORE, stil); } catch (e) { /* egal */ }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Virtuell v2.0.8: Zimmer mit Fensterlicht (Tageszeiten, Fensterraster, Moebel an der Wand, Pflanzen) und Leitplanken mit W-Profil', () => {
+    const f = [], mass = [];
+    const alt = { flaeche: VF.flaeche, u3L: VF.u3L, u3: VF.u3, u3P: VF.u3P };
+    try {
+      const P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], cm = TRACK_UNITS_PER_CM;
+      const R = vfUltraRaum(P4, vfBodenArt('eiche')), O = vfUltraRaum(P4, vfBodenArt('rore')), S = vfUltraRaum(P4, vfBodenArt('stein'));
+      // 1. Nur echte Zimmer; Betonplanken um den Steinboden sind draussen.
+      VF.flaeche = { raum: R }; if (!vfU3Raum()) f.push('Eiche ohne Zimmer');
+      VF.flaeche = { raum: S }; if (vfU3Raum()) f.push('Stein als Zimmer');
+      // 2. Licht: tagsueber Sonne durch die Scheiben, nachts nur die Deckenlampe, bedeckt ohne Sonnenflecken.
+      const T = vfU3ZimmerLicht('mittag', 0, 't'), Na = vfU3ZimmerLicht('nacht', 0, 'n'), Be = vfU3ZimmerLicht('mittag', 1, 'b');
+      if (!(T.sol[0] > 1 && T.lam[0] === 0 && T.fen[0] > 1)) f.push('Mittag'); if (!(Na.sol[0] === 0 && Na.lam[0] > 1 && Na.fen[0] < 0.1)) f.push('Nacht'); if (!(Be.sol[0] === 0 && Be.fen[0] < T.fen[0])) f.push('bedeckt');
+      // 3. Fenster in ganzen Abstaenden, rund 4 m; Modellanlage ohne Fenster und ohne Moebel.
+      const tk = vfU3FensterTakt(R), an = [(R.max[0] - R.min[0]) / tk[0], (R.max[2] - R.min[2]) / tk[1]];
+      if (an.some((x) => Math.abs(x - Math.round(x)) > 1e-6 || x < 2) || tk.some((x) => x / cm < 250 || x / cm > 900)) f.push('Fensterraster ' + an.join());
+      if (vfU3FensterTakt(O).some((x) => x) || vfU3Moebel(O).length || vfU3Pflanzen(O).length) f.push('Modellanlage mit Fenstern oder Moebeln');
+      // 4. Waende: vier Seiten und Decke; Moebel stehen an der Wand (hoechstens 1 m davor) und im Raum.
+      const W = vfU3WandDaten(R); if (W.length !== 30 * 7) f.push('Waende ' + W.length);
+      const M = vfU3Moebel(R); let raus = 0, weit = 0;
+      for (let i = 0; i < M.length; i += 6) { const x = M[i], z = M[i + 2], d = Math.min(x - R.min[0], R.max[0] - x, z - R.min[2], R.max[2] - z) / cm; if (d < -0.1 || M[i + 1] < -0.01 || M[i + 1] > R.max[1]) raus++; if (d > 100) weit++; }
+      if (M.length < 6000 || M.length % 18 || raus || weit) f.push('Moebel: ' + M.length / 18 + ' Dreiecke, ' + raus + ' draussen, ' + weit + ' im Raum');
+      const Z = vfU3PflanzenOrte(R); if (Z.length !== 4 || Z.some(([x, z]) => x < R.min[0] || x > R.max[0] || z < R.min[2] || z > R.max[2])) f.push('Pflanzen');
+      mass.push(Math.round(an[0]) + ' x ' + Math.round(an[1]) + ' Fenster, ' + Math.round(M.length / 18) + ' Dreiecke Moebel');
+      // 5. Leitplanke: zwei Sicken zur Strasse hin, Merkmal "Zink" im Rotwert.
+      const a = []; vfU3Planke(a, 0, 0, 0, 10, 0, 0, 0, 1, 1, 2, 0.5, null);
+      const zt = [], yt = []; let zink = true; for (let i = 0; i < a.length; i += 6) { yt.push(a[i + 1]); zt.push(a[i + 2]); if (a[i + 3] < 2) zink = false; }
+      if (a.length !== 8 * 36 || !zink || Math.min(...yt) !== 1 || Math.max(...yt) !== 2 || Math.abs(Math.max(...zt) - 0.5) > 1e-9 || Math.min(...zt) < 0) f.push('W-Profil');
+      const mitte = Math.max(...yt.map((y, i) => (Math.abs(y - 1.5) < 1e-9 ? zt[i] : 0))); if (!(mitte < 0.1)) f.push('keine Mulde zwischen den Sicken');
+      VF.u3 = false; if (vfU3Zink() !== 0) f.push('Zink ohne neue Shader');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+  // BESTELLT (22.12.2026): "Es sollte trotzdem noch flüssig laufen."
+  stAdd('Infinite Rallye v2.0.8: der naechste Abschnitt entsteht im Voraus in kleinen Schritten (gleiches Ergebnis wie auf einmal), stehende Poller in festen Puffern', () => {
+    const f = [], mass = [];
+    let offen = 0, geladen = 0;
+    const gl = {
+      ARRAY_BUFFER: 1, STATIC_DRAW: 2, b: null, isContextLost: () => false,
+      createBuffer() { offen++; return { d: null }; }, bindBuffer(z, b) { this.b = b; }, bufferData(z, d) { this.b.d = d; geladen++; },
+      deleteBuffer(b) { if (b.weg) f.push('Puffer doppelt geloescht'); b.weg = true; offen--; },
+    };
+    const summe = (b) => { if (!b) return 0; let h = b.d.length; for (let i = 0; i < b.d.length; i += 5) h = (h * 31 + Math.round(Math.abs(b.d[i]) * 1000)) % 1e9; return h; };
+    const inhalt = (R) => {
+      const L = [...R.chunks.values()].map((k) => [k.cid, k.terN, summe(k.terBuf), k.propN, summe(k.propBuf), k.baumN, summe(k.baumBuf), k.poller.length, k.baender.length].join('/'));
+      return L.concat([...R.landTiles.keys()].sort().map((k) => k + ':' + summe(R.landTiles.get(k).buf)));
+    };
+    const frei = (R) => { vfRallyeBauWeg(R); R.chunks.forEach((k) => vfRallyeChunkFrei(gl, k)); R.landTiles.forEach((k) => { if (k.buf) gl.deleteBuffer(k.buf); }); };
+    try {
+      const N = VF_RALLYE_CHUNK_N, vor = VF_RALLYE_CHUNKS_VOR;
+      const A = vfRallyeStageNeu(4711), B = vfRallyeStageNeu(4711), C = vfRallyeStageNeu(4711);
+      // 1. Auf einmal (Start und bisheriger Weg) gegen "waehrend der Fahrt im Voraus".
+      for (const i of [2, 2 + N]) { A.idx = i; vfRallyeChunksAktualisieren(A, gl); }
+      B.idx = 2; vfRallyeChunksAktualisieren(B, gl);
+      let bilder = 0, laengst = 0;
+      while (!(B.bau && B.bau.fertig) && bilder < 4000) { B.bauAb = 0; const t0 = performance.now(); vfRallyeChunksAktualisieren(B, gl, true); laengst = Math.max(laengst, performance.now() - t0); bilder++; }
+      if (bilder < 3) f.push('nicht verteilt: ' + bilder + ' Bilder');
+      if (B.chunks.size !== vor + 1 || B.chunks.has(vor + 1)) f.push('Abschnitt zu frueh sichtbar');
+      B.idx = 2 + N; B.bauAb = 1e15; vfRallyeChunksAktualisieren(B, gl, true);
+      const a = inhalt(A), b = inhalt(B);
+      if (a.length !== b.length || a.some((x, i) => x !== b[i])) f.push('Ergebnis anders: ' + a.length + '/' + b.length + ' ' + (a.find((x, i) => x !== b[i]) || '') + ' statt ' + (b.find((x, i) => x !== a[i]) || ''));
+      mass.push(a.length + ' Teile gleich, ' + bilder + ' Bilder, laengstes ' + laengst.toFixed(1) + ' ms');
+      // 2. Kommt der Bau nicht nach: der fernste Abschnitt darf fehlen, ein naher nie.
+      C.idx = 2; vfRallyeChunksAktualisieren(C, gl); C.bauAb = 0; vfRallyeChunksAktualisieren(C, gl, true);
+      if (C.bau && !C.bau.fertig) { C.bauAb = 1e15; C.idx = 2 + N; vfRallyeChunksAktualisieren(C, gl, true); if (C.chunks.has(vor + 1)) f.push('halber Abschnitt sichtbar'); }
+      C.idx = 2 + 3 * N; vfRallyeChunksAktualisieren(C, gl, true);
+      for (let i = 1; i <= vor + 1; i++) if (!C.chunks.has(i) || !C.chunks.get(i).terN) f.push('Abschnitt ' + i + ' fehlt');
+      // 3. Poller: ein Puffer je Abschnitt, neu nur nach einem Treffer.
+      const k = [...B.chunks.values()].find((x) => x.poller.length > 3), vorher = k ? vfRallyePollerPuffer(gl, k) : 0, g0 = geladen;
+      if (!(vorher > 0) || vfRallyePollerPuffer(gl, k) !== vorher || geladen !== g0) f.push('Poller-Puffer wird staendig neu gebaut');
+      else { k.poller[0].hit = true; const danach = vfRallyePollerPuffer(gl, k); if (!(danach < vorher) || geladen !== g0 + 1) f.push('umgefahrener Poller steht noch'); }
+      // 4. Alles wieder freigegeben.
+      [A, B, C].forEach(frei); if (offen) f.push(offen + ' Puffer uebrig');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
