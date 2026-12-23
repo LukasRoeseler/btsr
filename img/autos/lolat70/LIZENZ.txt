@@ -1,0 +1,3 @@
+Lola T70 MkIII GT (lolat70)
+Eigenbau fuer OmegaSim in Blender 5.3 (tools/blender_lolat70.py) nach Sbarro-Lola-T70-STL-Proportionen, neutrale Rennstreifen-Lackierung.
+Lizenz: AGPL-3.0 (wie OmegaSim).

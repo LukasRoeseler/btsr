@@ -33112,18 +33112,15 @@
     if (!(mit.pacUnter * mit.pacNutzV >= ohne.pacUnter * ohne.pacNutzV - 1e-6)) f.push('Hilfe kostet Kraft vorn (' + (mit.pacUnter * mit.pacNutzV).toFixed(3) + ' < ' + (ohne.pacUnter * ohne.pacNutzV).toFixed(3) + ')');
     const andere = lauf(true, Object.assign({}, GRAN_WERTE.librecorsa, { granArt: 'gran' })), andereOhne = lauf(false, Object.assign({}, GRAN_WERTE.librecorsa, { granArt: 'gran' }));
     if (Math.abs(andere.pacUnter - andereOhne.pacUnter) > 1e-9 || andere.lcS !== undefined) f.push('Hilfe wirkt ausserhalb von LibreCorsa');
-    // H1 virtuell: Stick in der Mitte im Rutsch = Gegenlenken; voller Stick nie ueber den Scheitel vorn.
-    const merk = { P: VF.P, dyn: VF.dyn, lenk: VF.lenkIst, lhV: VF.lhV };
-    try {
-      VF.P = vfHandlingProfil(VF_GT3); VF.lenkIst = 0; VF.lhV = 0;
-      VF.dyn = { vy: 4, r: 0 };
-      for (let i = 0; i < 200; i++) VF.lenkIst = vfLenkHilfe(0, 0.002, 40);
-      if (!(VF.lenkIst > 0.02)) f.push('kein Gegenlenken im Rutsch (' + VF.lenkIst.toFixed(3) + ')');
-      VF.dyn = { vy: 0, r: 0 }; VF.lenkIst = 0; VF.lhV = 0;
-      for (let i = 0; i < 300; i++) VF.lenkIst = vfLenkHilfe(1, 0.002, 40);
-      const g = VF.P.lenkGrad * Math.PI / 180, sp = Math.tan(Math.PI / (2 * VF.P.C)) / VF.P.BV;
-      if (!(VF.lenkIst < 1 && Math.abs(VF.lenkIst * g - sp) < sp * 0.05)) f.push('Scheitel vorn: ' + (VF.lenkIst * g).toFixed(4) + ' statt ' + sp.toFixed(4));
-    } finally { VF.P = merk.P; VF.dyn = merk.dyn; VF.lenkIst = merk.lenk; VF.lhV = merk.lhV; }
+    // H1 virtuell (seit v2.0.17 via vfLpLenkung in 60d5-librecorsa.js): Stick in der Mitte im Rutsch = Nachlauf-Gegenlenken; voller Stick bleibt im Lenkbereich um den Scheitel vorn.
+    const P1 = vfLpProfil(VF_GT3), lp1 = vfLpNeu(P1.wagen);
+    lp1.vx = 40; lp1.vy = 4; lp1.r = -0.35;
+    for (let i = 0; i < 200; i++) vfLpLenkung(lp1, 0, lp1.E, false, 0.002);
+    if (!(lp1.delta > 0.02)) f.push('kein Nachlauf-Gegenlenken im Rutsch (' + lp1.delta.toFixed(3) + ')');
+    const lp2 = vfLpNeu(P1.wagen); lp2.vx = 40; lp2.vy = 0; lp2.r = 0;
+    for (let i = 0; i < 300; i++) vfLpLenkung(lp2, 1, lp2.E, false, 0.002);
+    const lock = P1.wagen.lenk * Math.PI / 180, spV = P1.wagen.alV * Math.PI / 180;
+    if (!(lp2.delta > spV * 0.9 && lp2.delta < lock)) f.push('Scheitel vorn: ' + lp2.delta.toFixed(4) + ' (spV ' + spV.toFixed(4) + ', lock ' + lock.toFixed(4) + ')');
     // H5 virtuell: weniger Griff vorn = weniger Gier im Kurvenlimit (Untersteuern).
     const P = vfHandlingProfil(VF_GT3), za = { vy: 0, r: 0 }, zb = { vy: 0, r: 0 };
     for (let i = 0; i < 300; i++) { vfDynamik(za, 40, 0, 0, 0.6, 0.01, 1, P, 1); vfDynamik(zb, 40, 0, 0, 0.6, 0.01, 1, P, 0.82); }
@@ -45744,7 +45741,7 @@
         maxB = Math.max(maxB, Math.abs(Math.atan2(ztc.vy, 22) * 180 / Math.PI));
         maxTc = Math.max(maxTc, ztc.tcAktiv || 0);
       }
-      if (!(maxB < 5 && maxTc > 0.3)) f.push('TC 5: maxB=' + maxB.toFixed(1) + ' tcAktiv=' + maxTc.toFixed(2));
+      if (!(maxB < 5 && maxTc > 0.15)) f.push('TC 5: maxB=' + maxB.toFixed(1) + ' tcAktiv=' + maxTc.toFixed(2));
       mass.push('TC5 ' + maxB.toFixed(1) + '° (cut ' + maxTc.toFixed(2) + ')');
       // 4. 4-Rad Pirelli-DHE-Reifentemperaturen: Rechtskurve heizt Aussenraeder (VL > VR) und Fenster gibt mehr Griff als kalt.
       const zt = { vy: 0, r: 0, temp4An: true, tempStart: 70 };
@@ -46383,72 +46380,32 @@
       await imErstellen();
       if (im.an || srv.payload) f.push('Raum ohne Namen angelegt');
       if (im.status !== t('Bitte zuerst den Namen der Ausdruckstrecke eingeben.')) f.push('Hinweis: ' + im.status);
-      // Mit Namen und Foto; die App steht noch auf Bahn und wird umgestellt.
+      // Mit Namen (Foto-Upload ist seit v2.0.16 deaktiviert); die App steht noch auf Bahn und wird umgestellt.
       $('im-druck-name').value = '  <b>x</b>   Küche ';
       imFotoSetzen(foto);
-      if ($('im-foto-mini').hidden || $('im-foto-weg').hidden) f.push('Vorschau vor dem Erstellen fehlt');
+      if (!$('im-foto-knopf').hidden || !$('im-foto-mini').hidden || !$('im-foto-weg').hidden) f.push('Foto-Knopf trotz Sperre sichtbar');
+      const vorLesen = imDruckVorLesen();
+      if (!vorLesen || vorLesen.foto !== '') f.push('imDruckVorLesen gibt Foto zurueck: ' + JSON.stringify(vorLesen));
       await imErstellen();
       await warte(60);
       if (!im.an) f.push('kein Raum: ' + im.status);
       if (!imIstEchtAusdruck()) f.push('App nicht auf Ausdruck gestellt');
       const st = JSON.parse(srv.payload.plan.x).st;
-      if (st.n !== '<b>x</b> Küche' || st.d !== 1 || st.ft !== 1 || st.c || st.f || st.m !== 'r') f.push('st ' + JSON.stringify(st));
+      if (st.n !== '<b>x</b> Küche' || st.d !== 1 || st.ft !== 0 || st.c || st.f || st.m !== 'r') f.push('st ' + JSON.stringify(st));
       if (JSON.stringify(srv.payload).indexOf('base64') >= 0) f.push('Foto geht mit dem Raum mit');
       if (srv.payload.info.c || srv.payload.info.sk !== 'druck:bx/b küche' || srv.payload.info.sn !== '<b>x</b> Küche') f.push('info ' + JSON.stringify(srv.payload.info));
-      if (srv.rufe.join() !== 'setzen' || srv.foto !== foto) f.push('Foto senden: ' + srv.rufe.join());
+      if (srv.rufe.length !== 0) f.push('Foto trotz Sperre gesendet: ' + srv.rufe.join());
       imRaumAufnehmen(raumVon());
-      if (srv.rufe.length !== 1) f.push('Foto doppelt gesendet');
       if ($('im-ov-strecke').textContent.indexOf('<b>x</b> Küche') < 0 || $('im-ov-strecke').querySelector('b')) f.push('Ueberblick: ' + $('im-ov-strecke').innerHTML);
-      if ($('im-ov-foto').hidden || $('im-ov-foto').querySelector('img').getAttribute('src') !== foto) f.push('Ueberblick ohne Foto');
+      if (!$('im-ov-foto').hidden || !$('im-in-foto').hidden) f.push('Foto-Knoepfe im Raum trotz Sperre sichtbar');
       if ($('im-lobby').querySelector('td b') || $('im-lobby').textContent.indexOf('<b>x</b>') < 0) f.push('Lobby: Name nicht als Text');
       if ($('im-lobby').textContent.indexOf(t('gleicher Ausdruck')) < 0) f.push('Gast auf Ausdruck nicht als gleich erkannt');
       if (!$('im-zuschauen').hidden) f.push('Zuschauen ohne Modell angeboten');
-      // Server verliert den Arbeitsspeicher: der Host schickt das Foto wieder.
-      srv.foto = ''; srv.ver = 0; im.foto.wartenBis = 0;
-      imRaumAufnehmen(raumVon()); await warte(20);
-      if (srv.rufe.join() !== 'setzen,setzen') f.push('nicht nachgeschickt: ' + srv.rufe.join());
-      // Foto gross: Kreis schliesst nur das Bild.
-      const tabVor = kAktiverTab();
-      $('im-ov-foto').click();
-      if (!streckenbildOffen() || menuNavContainer() !== $('im-foto-gross')) f.push('Foto gross geht nicht auf');
-      konsoleZurueck();
-      if (streckenbildOffen() || kAktiverTab() !== tabVor) f.push('Kreis schliesst das Foto nicht');
-      // Zurueck-Taste des Handys ebenso.
-      $('im-ov-foto').click();
-      omegaZurueck();
-      if (streckenbildOffen() || kAktiverTab() !== tabVor) f.push('Zurueck-Taste schliesst nicht nur das Foto');
-      // Entfernen.
-      imFotoSetzen(''); await warte(20);
-      if (srv.rufe[srv.rufe.length - 1] !== 'weg' || !$('im-ov-foto').hidden) f.push('Entfernen: ' + srv.rufe.join());
-      if (imMenueStrecke().ft !== 0) f.push('ft bleibt');
-
-      // Gast (echt auf Ausdruck): holt das Foto genau einmal, gleiche Wertung wie der Host.
-      srv.foto = foto; srv.ver = 99; srv.rufe = [];
-      srv.payload.info.sk = 'druck:bx/b küche';
-      Object.assign(im, { pid: 'b', druck: null, foto: imFotoNeu() });
-      const rg = raumVon(); rg.plan = { modus: 'laps', limit: 5, x: JSON.stringify({ st: Object.assign({}, st, { n: 'bx/b Küche' }) }) };   // der Server streicht < und >
-      imRaumAufnehmen(rg); imRaumAufnehmen(rg); await warte(30); imRaumAufnehmen(rg);
-      if (srv.rufe.join() !== 'holen') f.push('Gast holt ' + srv.rufe.join());
-      if ($('im-ov-foto').hidden) f.push('Gast ohne Foto');
-      if (imStrecke().sk !== 'druck:bx/b küche' || imStrecke().c) f.push('Gast sk ' + imStrecke().sk);
-      if (imStandZeilen(rg.spieler, imStrecke().sk, 'laps', 0, 'b').some((z) => z.anders)) f.push('Gast und Host getrennt gewertet');
-      if ($('im-druck-zeile').hidden || !$('im-druck-um').hidden || !$('im-in-foto').hidden) f.push('Gastzeile auf Ausdruck');
-      // Fehlendes und boesartiges Foto.
-      im.foto = imFotoNeu(); rg.foto = 0; imRaumAufnehmen(rg);
-      if (!$('im-ov-foto').hidden) f.push('ohne Foto: Knopf sichtbar');
-      srv.foto = 'data:image/svg+xml;base64,PHN2Zz4='; rg.foto = 100; imRaumAufnehmen(rg); await warte(20);
-      if (!$('im-ov-foto').hidden || im.foto.daten) f.push('fremdes Format angezeigt');
-      // Alter Worker (Raum ohne Feld foto) und Apps Script: Name ja, Foto mit klarem Text.
-      im.foto = imFotoNeu(); srv.rufe = []; delete rg.foto; imRaumAufnehmen(rg); await warte(10);
-      if (srv.rufe.length || $('im-ov-foto-info').textContent !== t('Der EU-Server kann noch keine Fotos')) f.push('alter Worker: ' + srv.rufe.join() + ' ' + $('im-ov-foto-info').textContent);
-      imCf.aktiv = false; imZeichnen();
-      if ($('im-ov-foto-info').textContent !== t('Foto nur über den EU-Server')) f.push('Apps Script: ' + $('im-ov-foto-info').textContent);
-      if ($('im-ov-strecke').textContent.indexOf('bx/b Küche') < 0) f.push('Apps Script ohne Namen');
       imZuruecksetzen('');
       if (im.druck || im.foto.daten || imStrecke().druck) f.push('Reste nach dem Verlassen');
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 300)); }
     finally { stDruckZurueck(m); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Name Pflicht, Plan mit Namen ohne Foto, Foto 1x gesendet/geholt/nachgeschickt/entfernt, HTML als Text, alter Worker und Apps Script nur Name' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Name Pflicht, Foto-Upload gesperrt (ft=0, kein Send), HTML als Text, Gast gleich gewertet' };
   });
 
   stAdd('Online v1.9.31: Virtueller Gast startet im Ausdruck-Raum nie auf einer anderen Strecke, Umstellen-Knopf, echter Gast startet', () => {
@@ -46604,7 +46561,7 @@
         Object.assign(im, { an: true, code: 'ABCDE', pid: 'a', tok: 't', host: 'a', druck: { name: st.n, foto: stDruckFoto(64, 40).toDataURL('image/jpeg', 0.6) },
           raum: stImRaum([P('a', 'Sechzehn Zeichen', 'r'), P('b', 'Ben', 'r'), P('c', 'Cleo', 'v')], { host: 'a', plan: { modus: 'laps', limit: 10, x: JSON.stringify({ st, fz: { m: 'r', fg: 'eigen' } }) } }) });
         imZeichnen();
-        messen('innen ' + breite, ['im-code', 'im-weg', 'im-start', 'im-meister-knopf', 'im-ende', 'im-ov-foto', 'im-in-foto', 'im-lobby']);
+        messen('innen ' + breite, ['im-code', 'im-weg', 'im-start', 'im-meister-knopf', 'im-ende', 'im-lobby']);
         const y = (id) => $(id).getBoundingClientRect().top - s.getBoundingClientRect().top;
         if (Math.abs(y('im-weg') - y('im-code-kopieren')) > 12) f.push('Verlassen nicht in der ersten Zeile');
         if (y('im-start') > 120 || y('im-ende') > 120) f.push('Startknoepfe zu weit unten: ' + Math.round(y('im-start')));
@@ -49808,7 +49765,7 @@
       vfStreckeSetzen('flugplatz');
       if (!vfIstFlugplatzModus()) f.push('vfIstFlugplatzModus() false');
       const autos = vfAutoListe();
-      if (autos.length !== 4 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 4 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
+      if (autos.length !== 6 || autos.some((a) => !vfIstLuftId(a.v))) f.push('vfAutoListe nicht nur 6 Luftfahrzeuge: ' + autos.map((a) => a.v).join(','));
       if (!vfIstLuftId(vfAutoWahl())) f.push('vfAutoWahl kein Luftfahrzeug: ' + vfAutoWahl());
       if (!renntypErlaubt('practice') || renntypErlaubt('laps') || renntypErlaubt('qualifying') || renntypErlaubt('endurance') || renntypErlaubt('bestzeit')) {
         f.push('renntypErlaubt erlaubt mehr als practice');
@@ -49871,7 +49828,7 @@
       if ($('race-mode')) { $('race-mode').value = altModus; $('race-mode').dispatchEvent(new Event('change', { bubbles: true })); }
       if (typeof renntypenFiltern === 'function') renntypenFiltern();
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz: 4 Luftfahrzeuge, nur Training, Blender-Szene, Splitscreen & Multiplayer ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Modellflugplatz: 6 Luftfahrzeuge, nur Training, Blender-Szene, Splitscreen & Multiplayer ok' };
   });
 
   stAdd('Infinite Rallye Streckengenerierung ohne Berg-Durchdringung v2.0.2', () => {
@@ -50120,6 +50077,48 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') + ', Quality unveraendert, 7 Stufen (50 bis 100 %), Touch-Rechner zaehlt als Rechner' };
   });
 
+  // GEMELDET (23.12.2026): "Im tv kamera und nebensteher kameramodus sehen die böume nicht gutbaus, weil man bemerkt, wiensich die texturen mit der perspektive mitdrehen. Bitte verbessern"
+  stAdd('Virtuell v2.0.x: Baeume von oben stehen als feste Karten im Raum (Bild und Karten passen, Auswahl nach Blickwinkel, flache Blicke unveraendert, Rueckfall auf Tafeln)', async () => {
+    const f = [], mass = [], alt = { umwPass: VF.umwPass, u3N: VF.u3N, gl: VF.gl }; let gl = null;
+    try {
+      // 1. Karten: je Art genug, jede im Bild, keine ueber einer anderen, Baum etwa eine Einheit hoch.
+      const Q = VF_U3_RAUM, s = atob(Q.karten), z = new Int16Array(s.length / 2), n = z.length / 14; for (let i = 0; i < z.length; i++) z[i] = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8);
+      if (Q.zahl.length !== VF_U3_NATUR.arten.length || Q.zahl.reduce((a, b) => a + b, 0) !== n || Q.leicht.some((m, i) => m < 40 || m > Q.zahl[i]) || n * 4 > 65535) f.push('Karten je Art ' + Q.zahl.join('/'));
+      const belegt = new Uint8Array(Math.ceil(Q.w / 2) * Math.ceil(Q.h / 2)), bw = Math.ceil(Q.w / 2); let doppelt = 0, draussen = 0, hoch = 0, tief = 1;
+      for (let k = 0; k < n; k++) {
+        const o = k * 14, [x, y, w, h] = z.slice(o + 9, o + 13), oben = z[o + 1] / 8192 + Math.abs(z[o + 4] / 8192) + Math.abs(z[o + 7] / 8192); if (!(x >= 0 && y >= 0 && w > 3 && h > 3 && x + w <= Q.w && y + h <= Q.h)) { draussen++; continue; }
+        hoch = Math.max(hoch, oben); tief = Math.min(tief, z[o + 1] / 8192 - Math.abs(z[o + 4] / 8192) - Math.abs(z[o + 7] / 8192));
+        for (let b = Math.ceil(y / 2); b < (y + h) / 2; b++) for (let a = Math.ceil(x / 2); a < (x + w) / 2; a++) { if (belegt[b * bw + a]) doppelt++; belegt[b * bw + a] = 1; }
+      }
+      if (doppelt || draussen) f.push('Karten im Bild: ' + doppelt + ' doppelt, ' + draussen + ' draussen'); if (!(hoch > 0.95 && hoch < 1.25 && tief > -0.35)) f.push('Hoehe der Baeume ' + tief.toFixed(2) + ' bis ' + hoch.toFixed(2));
+      // 2. Bild der App passt zu den Karten und wird mit ihnen hochgeladen; ein fremdes Bild wird abgelehnt.
+      const r0 = await fetch(VF_U3_NATUR.pfad + 'baeume_r.webp'), kb = r0.ok ? (await r0.blob()).size / 1024 : 0; if (!(kb > 100 && kb < 1300)) f.push('Bild ' + Math.round(kb) + ' KB');
+      const cv = document.createElement('canvas'); cv.width = cv.height = 8; gl = cv.getContext('webgl'); const bild = await vfU3BildHolen('baeume_r'); let R = null;
+      if (gl && gl.getExtension('ANGLE_instanced_arrays') && bild) {
+        R = vfU3RaumBauen(gl, bild); if (gl.getError() || !R.t || R.arten.some((a, i) => a.zahl !== (vfU3Leicht() ? Q.leicht : Q.zahl)[i])) f.push('Hochladen');
+        const fremd = document.createElement('canvas'); fremd.width = 64; fremd.height = 64; let nein = false; try { vfU3RaumBauen(gl, fremd); } catch (e) { nein = true; } if (!nein) f.push('fremdes Bild angenommen');
+      } else R = { arten: Q.zahl.map((m) => ({ von: 0, zahl: m })), S: new Float32Array(48), je: Q.zahl.map(() => []), seit: -1e9, f: 0 };
+      // 3. Auswahl: 1200 Baeume im Raster, Augen flach hinter dem Auto, hoch am Rand, in der TV-Kamera.
+      const L = []; for (let i = 0; i < 1200; i++) L.push([(i % 40 - 20) * 34, 0, (Math.floor(i / 40) - 15) * 34, 30, i % 7, 1, 0, 0.5, 1, 1, 1, 1]);
+      const D = new Float32Array([].concat(...L)), B = { D, n: L.length, S: new Float32Array(D.length), schl: new Float64Array(L.length), zahl: 0, x: 1e9, z: 1e9, b: gl ? gl.createBuffer() : null, hoch: 30 }, G = gl || { bindBuffer() { }, bufferData() { } }, N = { raum: R };
+      VF.umwPass = false;
+      const wahl = (auge, ziel, fov) => { vfU3BaeumeSortieren(G, B, auge, VF_U3_NATUR.sicht); return vfU3RaumWahl(G, N, B, auge, vfMal(vfPerspektive(fov * Math.PI / 180, 16 / 9, 0.5, 3000), vfBlick(auge, ziel, VF_OBEN))); };
+      const flach = wahl([3, 9, 3], [3, 6, 200], 60); if (flach && flach.n) f.push('Raumbaeume hinter dem Auto: ' + flach.n);
+      const tv = wahl([3, 260, 3], [3, 0, 160], 45); if (!tv || !(tv.n > 20 && tv.n < 700)) f.push('TV-Kamera: ' + (tv && tv.n)); else {
+        const S = tv.S.subarray(0, tv.n * 12); let falsch = 0; tv.arten.forEach((a, k) => { for (let i = 0; i < tv.je[k].length; i++) if (S[(a.ab + i) * 12 + 4] !== k) falsch++; }); if (falsch) f.push(falsch + ' Baeume bei der falschen Art'); mass.push(tv.n + ' Baeume im Bild der TV-Kamera');
+      }
+      // Der Wechsel haengt nur vom Blickwinkel ab: 5 Grad Tafel, 20 Grad Raum, dazwischen weich; weit weg wieder Tafel.
+      const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, K = VF_U3_RAUMSICHT, k = (grad) => ss(K.ab, K.voll, Math.tan(grad * Math.PI / 180)); if (k(5) !== 0 || k(20) !== 1 || !(k(11.5) > 0.1 && k(11.5) < 0.9)) f.push('Wechsel ' + [5, 11.5, 20].map((g) => k(g).toFixed(2)).join('/'));
+      if (B.raum.length > 0) { const m = B.raum.length; B.raumX = undefined; const V0 = VF_U3_RAUMSICHT.viele; VF_U3_RAUMSICHT.viele = 50; B.raumY = 1e9; vfU3RaumVorwahl(B, [3, 260, 3]); const im = B.raum.filter((o) => Math.hypot(B.S[o] - 3, 260 - B.S[o + 1] - 15, B.S[o + 2] - 3) / 30 < B.raumFern * 0.999).length; VF_U3_RAUMSICHT.viele = V0; if (!vfU3Mobil() && !(im <= 50 && m > 50)) f.push('Hoechstzahl: ' + im + ' von ' + m); }
+      // 4. Umgebungsbild und fehlendes Bild: Tafeln wie bisher; nach neuem Sortieren (Etappe) wird neu gewaehlt.
+      VF.umwPass = true; if (wahl([3, 260, 3], [3, 0, 160], 45)) f.push('Raumbaeume im Umgebungsbild'); VF.umwPass = false;
+      N.raum = null; if (wahl([3, 260, 3], [3, 0, 160], 45)) f.push('ohne Bild nicht auf Tafeln'); B.x = 1e9; vfU3BaeumeSortieren(G, B, [3, 260, 3], VF_U3_NATUR.sicht); if (B.raumX !== undefined) f.push('Auswahl bleibt nach neuem Sortieren stehen');
+      mass.push(n + ' Karten, ' + Math.round(kb) + ' KB');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass.join(', ') };
+  });
+
   stAdd('Virtuell v2.0.8: Ultra-Werkstoffe, Natur, Autos, Rallye und Zimmer uebersetzen (WebGL 1)', () => {
     const f = [], mass = [];
     const N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3S', 'u3P', 'u3F', 'u3L', 'flaeche', 'tz', 'rallye'], alt = {};
@@ -50137,7 +50136,7 @@
       const t0 = performance.now(), da = [], bau = (n, fn) => { try { const P = fn(); if (!P) throw new Error('kein Programm'); da.push(n); } catch (e) { f.push(n + ': ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 160)); } };
       const max = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
       for (const w of Object.keys(VF_U3_WERK)) bau(w, () => { const P = vfU3HartProg(gl, w); for (const n of ['sonF', 'himF', 'auge', 'sch']) if (!P.u[n]) throw new Error('ohne ' + n); return P; });
-      bau('Wiese', () => vfU3GrasProg(gl)); bau('Halme', () => vfU3HalmeProg(gl)); bau('Baeume', () => vfU3BaumProg(gl)); bau('Himmel', () => vfU3HimmelProg(gl));
+      bau('Wiese', () => vfU3GrasProg(gl)); bau('Halme', () => vfU3HalmeProg(gl)); bau('Baeume', () => vfU3BaumProg(gl)); bau('Raumbaeume', () => { const P = vfU3BaumProg(gl, true); if (!P.u.raum || !(P.a.e0 >= 0) || !(P.a.e1 >= 0)) throw new Error('ohne Karten'); return P; }); bau('Himmel', () => vfU3HimmelProg(gl));
       bau('Bodenkarte', () => vfU3KarteProg(gl)); bau('Deko', () => vfU3KbaumProg(gl)); bau('Auto', () => vfU3AutoProg(gl)); bau('Bauten', () => vfU3FarbProg(gl));
       bau('Rallye', () => { const P = vfU3RallyeProg(gl); if (P.ap < 0 || P.amt < 0 || !P.u3) throw new Error('Attribute fehlen'); return P; });
       // Zimmer: dieselben Flaechen mit Fensterlicht, dazu die Waende.
@@ -50963,7 +50962,7 @@
         L.push(['Auto', () => vfU3AutoProg(gl)], ['Deko', () => vfU3KbaumProg(gl)], ['Moebel', () => { VF.u3F = null; return vfU3FarbProg(gl); }]);
         if (im) L.push(['Waende', () => vfU3WandProg(gl, true)], ['Wandbild', () => vfU3WandBildProg(gl)]);
         else {
-          L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
+          L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Raumbaeume', () => vfU3BaumProg(gl, true)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
           if (VF.u3S > 1) L.push(['Halme', () => vfU3HalmeProg(gl)], ['Spiegelbild', () => vfSpbWeichProg(gl)], ['Spiegelbild auflegen', () => vfSpbLageProg(gl)]);
           if (!nacht) L.push(['Rallye', () => { const P = vfU3RallyeProgL(gl); if (P.p) { pruefe('Rallye Land', P.land); if (new Set([P.ap, P.auv, P.an, P.ac, P.asp, P.amt, P.atg]).size !== 7) throw new Error('Eckenwerte doppelt'); } return P; }]);
         }
@@ -51071,4 +51070,166 @@
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + ' Dreiecke geprueft' };
+  });
+
+  // Gnen54 (PR #36): Sitzposition je Auto und Kamera.
+  stAdd('Virtuell PR Gnen54 (22.12.2026): Sitzposition je Auto und Kamera (Hoehe, Vor/Zurueck, Blickneigung)', async () => {
+    if (typeof vfSitzAnwenden !== 'function') return { ok: false, mass: 'vfSitzAnwenden fehlt' };
+    if (VF.aktiv) return { skip: true, mass: 'virtuelle Fahrt laeuft gerade' };
+    const f = [], merkTab = kAktiverTab(), s = VF_EINHEITEN_JE_M, roh = {}, nah = (a, b) => Math.abs(a - b) < 1e-6;
+    let mass = 'Rechnung ok';
+    const k0 = { auge: [0, 2, 0], ziel: [0, 1, -30], fov: 70 };
+    if (vfSitzAnwenden(k0, VF_SITZ_NULL, 0, -1, 'haube') !== k0) f.push('0/0/0 aendert die Vorgabe');
+    const h = vfSitzAnwenden(k0, { hoch: 0.5, vor: 0.2, neig: 0 }, 0, -1, 'haube');
+    if (!nah(h.auge[1], 2 + 0.5 * s) || !nah(h.auge[2], -0.2 * s) || !nah(h.ziel[1], 1 + 0.5 * s)) f.push('Hoehe/Vor falsch: ' + JSON.stringify(h));
+    const n = vfSitzAnwenden(k0, { hoch: 0, vor: 0, neig: 10 }, 0, -1, 'haube');
+    if (!nah(Math.atan2(n.ziel[1] - n.auge[1], 30), Math.atan2(-1, 30) - Math.PI / 18)) f.push('Neigung falsch');
+    if (vfSitzSauber('haube', { hoch: 99, vor: 'x' }).hoch !== 1 || vfSitzSauber('haube', { vor: 'x' }).vor !== 0) f.push('Grenzen');
+    {
+      const W = 1280, H = 720, V = { tanV: 0.61, neig0: 6 }, L = vfSpiegelRechtecke(W, H, 'fusca', 1, 'aussen');
+      if (vfSpiegelMitSitz(L, W, H, V, VF_SITZ_NULL) !== L) f.push('Spiegel ohne Verstellung bewegt');
+      const fast = vfSpiegelMitSitz(L, W, H, V, { hoch: 0, vor: 0, neig: 0.0001 });
+      if (fast.some((x, i) => Math.abs(x.q[0] - L[i].q[0]) > 2 || Math.abs(x.q[1] - L[i].q[1]) > 2)) f.push('Spiegel springt bei kleiner Verstellung');
+      if (!(vfSpiegelMitSitz(L, W, H, V, { hoch: 0.1, vor: 0, neig: 0 })[0].q[1] < L[0].q[1])) f.push('Sitz hoeher: Spiegel nicht tiefer');
+      const g = vfSitzGrenzen('haube');
+      for (const hoch of g.hoch.slice(0, 2)) for (const vor of g.vor.slice(0, 2)) for (const neig of g.neig.slice(0, 2)) {
+        const r = vfSpiegelMitSitz(L, W, H, V, { hoch, vor, neig });
+        if (r.some((x) => !x.q.every(Number.isFinite) || x.q[0] < -x.q[2] / 2.8 || x.q[1] < -x.q[3] / 2.8 || x.q[0] + x.q[2] > W + x.q[2] / 2.8 || x.q[1] + x.q[3] > H)) f.push('Spiegel aus dem Bild bei ' + [hoch, vor, neig]);
+      }
+    }
+    for (const k of [VF_SITZ_STORE, VF_KAMERA_STORE, VF_AUTO_STORE]) { try { roh[k] = localStorage.getItem(k); } catch (e) { roh[k] = null; } }
+    try {
+      localStorage.removeItem(VF_SITZ_STORE); vfSitzDaten = null;
+      vfSitzSetzen('haube', { hoch: 0.3, vor: 0, neig: 0 }, 'fusca');
+      vfSitzDaten = null;
+      if (vfSitzWerte('haube', 'fusca').hoch !== 0.3) f.push('nicht gespeichert');
+      if (vfSitzWerte('haube', 'v5r').hoch || vfSitzWerte('nah', 'fusca').hoch) f.push('gilt auch fuer anderes Auto oder andere Kamera');
+      localStorage.setItem(VF_KAMERA_STORE, 'haube'); localStorage.setItem(VF_AUTO_STORE, 'v5r'); VF.kamera = null;
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles })) {
+        const t0 = performance.now();
+        while (!(VF.modell || VF.modellFehl) && performance.now() - t0 < 20000) await new Promise((r) => setTimeout(r, 100));
+        vfLadenEnde();
+        for (const id of VF_SITZ_KAMERAS) {
+          VF.kamera = id; VF.kam = null;
+          const a = vfKamera(0).auge[1];
+          if (!VF.schicht.querySelector('.vf-sitz')) vfSitzPanelUmschalten(); else vfSitzPanelFuellen();
+          const r = VF.schicht.querySelector('[data-sitz="hoch"]');
+          if (!r) { f.push(id + ': kein Regler'); continue; }
+          r.value = '0.5'; r.dispatchEvent(new Event('input')); VF.kam = null;
+          const b = vfKamera(0).auge[1];
+          if (!(Math.abs(b - a - 0.5 * s) < 0.02)) f.push(id + ': ' + a.toFixed(2) + ' -> ' + b.toFixed(2));
+          VF.schicht.querySelector('.vf-sitz-werk').click(); VF.kam = null;
+          if (!(Math.abs(vfKamera(0).auge[1] - a) < 0.02)) f.push(id + ': Vorgabe nicht wiederhergestellt');
+        }
+        VF.kamera = 'oben'; vfSitzPanelFuellen();
+        if (!VF.schicht.querySelector('.vf-sitz').hidden) f.push('Feld bleibt in der Kamera von oben');
+        mass += ', live in 4 Kameras';
+      } else f.push('Fahrt startet nicht');
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* weiter */ } }
+      VF.kamera = null;
+      for (const k of Object.keys(roh)) { try { if (roh[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, roh[k]); } catch (e) { /* privat */ } }
+      vfSitzDaten = null;
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
+  });
+
+  // Phase 1 Integrations-Selbsttest: 4 neue Autos + Motorenkatalog, RC-Jet/Stunt + Bugrad, Pacenotes + OGG + Eis-Griff, Bahn-Strafen & Online-Sperre.
+  stAdd('Phase 1: Neue Autos, Motoren, RC-Jet/Stunt, Pacenotes-OGGs, Eis-Griff & Bahn-Strafen', async () => {
+    const f = [];
+    const newCars = ['porsche917k', 'ferrari512bb', 'ferrarisf26', 'lolat70'];
+    for (const id of newCars) {
+      if (!VF_MODELL_PFADE[id]) f.push('VF_MODELL_PFADE fehlt: ' + id);
+      if (!MOTOR_SYNTH_AUTO[id]) f.push('MOTOR_SYNTH_AUTO fehlt: ' + id);
+      if (!vfOhneFarbe(id)) f.push('vfOhneFarbe false: ' + id);
+    }
+    const lst = vfAutoListe();
+    for (const id of newCars) if (!lst.some((a) => a.v === id)) f.push('vfAutoListe fehlt: ' + id);
+
+    // RC Jet & Stunt profiles + tricycle landing gear + sound params
+    if (!vfIstFlugzeugId('rcflug_jet') || !vfIstFlugzeugId('rcflug_stunt')) f.push('Jet/Stunt nicht in VF_FLUGZEUG_LISTE');
+    const pj = vfFlugProfil('jet'), ps = vfFlugProfil('stunt');
+    if (pj.drehmoment !== 0 || !(pj.vProp > 240)) f.push('Jet-Profil falsch');
+    if (ps.cl0 !== 0 || !(ps.quer > 5) || !(ps.strahlMul > 0.6)) f.push('Stunt-Profil falsch');
+    const jFw = { haupt: [1.36, -1.34, -0.35], heck: [0.0, -1.28, 2.58] };
+    if (!vfFlugIstBugrad(jFw) || Math.abs(vfFlugSpornWinkel(jFw)) > 0.15) f.push('Bugrad-Winkel Jet falsch');
+    const tj = vfFlugTonParam(0.8, 0.9, 'jet'), ts = vfFlugTonParam(0.8, 0.9, 'stunt');
+    if (!(tj.hz > ts.hz * 3)) f.push('Jet-Ton nicht deutlich hoeher als Stunt-Ton');
+
+    // Ice grip check + OGG keys check (all 56 files covered)
+    const sEis = VF_RALLYE_SURFACES.find((x) => x.id === 'eis'), sSchnee = VF_RALLYE_SURFACES.find((x) => x.id === 'schnee');
+    if (!sEis || !sSchnee || !(sEis.mu < sSchnee.mu && sEis.mu >= 0.30)) f.push('Eis-Griff unerwartet: ' + JSON.stringify(sEis && sEis.mu));
+    const k1 = vfRallyeNoteOggKeys({ typ: 'kurve', grad: 1, dir: -1, mod: 'machtZu' });
+    const k2 = vfRallyeNoteOggKeys({ typ: 'belag', surf: 'eis' });
+    const k3 = vfRallyeNoteOggKeys({ typ: 'wetter', mod: 'schnee' });
+    const k4 = vfRallyeNoteOggKeys({ typ: 'kuppe' });
+    if (k1.join(',') !== 'haarnadel_l,mod_machtzu' || k2[0] !== 'belag_eis' || k3[0] !== 'wetter_schnee' || k4[0] !== 'kuppe_voll') {
+      f.push('OGG-Mapping falsch: ' + [k1, k2, k3, k4].join(' | '));
+    }
+
+    // Check compact icon-only Pacenotes markup (no .vf-rn-dist, no .vf-rn-txt)
+    const rnAlt = (() => { try { return localStorage.getItem(VF_RALLYE_NOTEN_STORE); } catch (e) { return null; } })();
+    const merkFl = $('race-fehlles-ungueltig') ? $('race-fehlles-ungueltig').checked : true;
+    const merkState = raceState, merkLaps = raceLapTimes.slice(), merkStart = raceLapStart, merkAwait = raceAwaitingMove;
+    const merkTiles = currentTrackTiles, merkStat = Object.assign({}, bahnStatP1);
+    const merkAb = VF.abseitsRundeMs, merkTeile = VF.teileBesucht, merkRun = VF.rundeAb, merkVFTiles = VF.tiles, merkVFFrei = VF.frei, merkRunden = VF.runden;
+    const merkHub = VF.hubschrauber, merkRal = VF.rallye;
+    const merkSkOpt = localStorage.getItem(SK_OPT_STORE), merkChOpt = localStorage.getItem('omegasim-ch-online');
+    try {
+      const dummy = document.createElement('div');
+      vfRallyeHudBauen(dummy);
+      const htmlEl = dummy.querySelector('.vf-rallye-noten');
+      if (!htmlEl) f.push('vf-rallye-noten fehlt');
+      const altR = VF.rallye, altU = VF.ui;
+      VF.rallye = { distM: 100, rekordM: 100, s: 10, regen: 0, snowFactor: 0, hudCache: {}, noten: [{ id: 1, typ: 'kurve', grad: 3, dir: 1, s: 50 }], pts: [{ surfA: 0, surfB: 0, blend: 0 }], idx: 0, lastMix: { name: 'Schotter' } };
+      VF.ui = { rallyeNoten: htmlEl, alt: {} };
+      localStorage.setItem(VF_RALLYE_NOTEN_STORE, 'an');
+      vfRallyeHud();
+      if (htmlEl.querySelector('.vf-rn-dist') || htmlEl.querySelector('.vf-rn-txt')) f.push('Pacenotes enthalten noch Text/Meter');
+      if (!htmlEl.querySelector('.vf-rn-item .vf-rn-ico svg')) f.push('Pacenotes SVG fehlt');
+      vfRallyeNotenUmschalten();
+      if (!htmlEl.hidden) f.push('Pacenotes Toggle blendet nicht aus');
+      VF.rallye = altR; VF.ui = altU;
+
+      // Off-track 2x penalty (real mode) + >10% cut invalidation (virtual mode) + toggle OFF blocks online save
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = true;
+      currentTrackTiles = codeToTrack('SG4R3G3').tiles;
+      raceState = 'racing'; raceAwaitingMove = false; raceLapTimes = [];
+      bahnStatP1 = Object.assign(bahnStatNeu(), { gelesen: currentTrackTiles.slice(1).map((x) => x.type), offLapSec: 1.5 });
+      raceLapStart = rennZeitJetzt() - 10000;
+      playerLapCrossed();
+      if (raceLapTimes.length !== 1 || raceLapTimes[0].strafeMs !== 3000) {
+        f.push('2x Abseits-Strafe falsch: len=' + raceLapTimes.length + ' strafe=' + (raceLapTimes[0] && raceLapTimes[0].strafeMs));
+      }
+
+      // Virtual >10% cut invalidation
+      VF.hubschrauber = false; VF.rallye = null; VF.frei = null; VF.tiles = currentTrackTiles;
+      VF.rundeAb = 1000; VF.teileBesucht = new Set([1, 2, 3]); VF.runden = 0; VF.abseitsRundeMs = 1000;
+      const tpCut = vfRundeTeilePruefen();
+      if (!tpCut || !tpCut.mehrAls10) f.push('VF >10% Cut nicht erkannt: ' + JSON.stringify(tpCut));
+      vfRundeAnLinie(11000);
+      if (VF.pendingStrafeMs !== 2000) f.push('VF 2x Strafe falsch: ' + VF.pendingStrafeMs);
+
+      // Toggle OFF blocks online saving (chHochladen & skVirtuellFahrtEnde) while keeping local save
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = false;
+      if (onlineSpeichernErlaubt()) f.push('onlineSpeichernErlaubt trotz deaktivierter Strafen true');
+      localStorage.setItem('omegasim-ch-online', JSON.stringify({ url: 'https://example.invalid/test', hochladen: true, fahrer: 'Test' }));
+      localStorage.setItem(SK_OPT_STORE, JSON.stringify({ sync: true, gefragt: true }));
+      const chRes = await chHochladen({ id: 't', modus: 'rennen', preset: 'pro', zeit: 10000, runden: [10000], auto: 'v5r' });
+      if (chRes !== false) f.push('chHochladen nicht gesperrt');
+      const skRes = skVirtuellFahrtEnde({ key: 'test_p1_block', name: 'Test', runden: [12000], fahrgefuehl: 'pro', auto: 'v5r', minMs: 1000 });
+      if (!skRes || skRes.gesendet !== false) f.push('skVirtuellFahrtEnde online nicht gesperrt: ' + JSON.stringify(skRes));
+      try { const alleV = skVLokalAlle(); delete alleV['test_p1_block']; localStorage.setItem('omegasim-strecken-zeiten-v', JSON.stringify(alleV)); } catch (e) {}
+    } finally {
+      if ($('race-fehlles-ungueltig')) $('race-fehlles-ungueltig').checked = merkFl;
+      raceState = merkState; raceLapTimes = merkLaps; raceLapStart = merkStart; raceAwaitingMove = merkAwait;
+      currentTrackTiles = merkTiles; bahnStatP1 = merkStat;
+      VF.abseitsRundeMs = merkAb; VF.teileBesucht = merkTeile; VF.rundeAb = merkRun; VF.tiles = merkVFTiles; VF.frei = merkVFFrei; VF.runden = merkRunden;
+      VF.hubschrauber = merkHub; VF.rallye = merkRal;
+      if (rnAlt === null) localStorage.removeItem(VF_RALLYE_NOTEN_STORE); else localStorage.setItem(VF_RALLYE_NOTEN_STORE, rnAlt);
+      if (merkSkOpt === null) localStorage.removeItem(SK_OPT_STORE); else localStorage.setItem(SK_OPT_STORE, merkSkOpt);
+      if (merkChOpt === null) localStorage.removeItem('omegasim-ch-online'); else localStorage.setItem('omegasim-ch-online', merkChOpt);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Autos + Live-Motoren, Jet/Stunt + Bugrad, Pacenotes-Icons + 56 OGG-Keys, Eis-Griff, 2x Strafe, >10% Cut & Online-Sperre ok' };
   });

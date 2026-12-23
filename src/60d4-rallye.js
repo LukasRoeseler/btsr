@@ -97,8 +97,8 @@
     },
     {
       id: 'eis', name: 'Eis',
-      mu: 0.27, wetMu: 0.205, drag: 0.015, B: 10.6, C: 1.66, E: -0.44, relax: 0.32, plough: 0.02, wedge: 0.02, muLong: 1.01, selfAlign: 0.26, bumpAmp: 0.40, looseSlipX: 1.02, rutPull: 0.02,
-      grabY: 0.03, grabX: 0.02, well: 0.008, rauW: 0.008, rauB: 0.003, rauS: 0.00, rauH: 0.000, rauL: 0.000,
+      mu: 0.33, wetMu: 0.26, drag: 0.016, B: 8.6, C: 1.48, E: -0.14, relax: 0.40, plough: 0.08, wedge: 0.06, muLong: 1.02, selfAlign: 0.44, bumpAmp: 0.40, looseSlipX: 1.06, rutPull: 0.04,
+      grabY: 0.14, grabX: 0.09, well: 0.008, rauW: 0.008, rauB: 0.003, rauS: 0.00, rauH: 0.000, rauL: 0.000,
       roadCol: [0.68, 0.79, 0.88], rutCol: [0.56, 0.69, 0.80], edgeCol: [0.84, 0.91, 0.97],
       vergeCol: [0.85, 0.90, 0.96], hillCol: [0.74, 0.82, 0.90], fogCol: [0.78, 0.84, 0.92],
       treeTint: [0.66, 0.76, 0.88], glanz: 0.58, wetGlanz: 0.82, grain: 0.14,
@@ -3510,7 +3510,24 @@
     }
   }
 
-  // ---- Beifahrer-Pacenotes (HUD + Sprachausgabe mit Tempo-Vorhalt) ----
+  // ---- Beifahrer-Pacenotes (kompakte Pfeil-Symbole + 56 Offline-OGG-Ansagen) ----
+  var VF_RALLYE_NOTEN_STORE = 'omegasim-vf-rallye-noten';
+  var VF_RALLYE_STIMME_STORE = 'omegasim-vf-rallye-stimme';
+  var vfRallyeOggCache = Object.create(null);
+  var vfRallyeOggAktiv = [];
+  function vfRallyeNotenAn() {
+    try { return localStorage.getItem(VF_RALLYE_NOTEN_STORE) !== 'aus'; } catch (e) { return true; }
+  }
+  function vfRallyeStimmeAn() {
+    try { return localStorage.getItem(VF_RALLYE_STIMME_STORE) !== 'aus'; } catch (e) { return true; }
+  }
+  function vfRallyeNotenUmschalten() {
+    const neu = !vfRallyeNotenAn();
+    try { localStorage.setItem(VF_RALLYE_NOTEN_STORE, neu ? 'an' : 'aus'); } catch (e) { /* egal */ }
+    const el = VF.ui && VF.ui.rallyeNoten;
+    if (el) el.hidden = !neu;
+    return neu;
+  }
   function vfRallyeNoteFarbe(n) {
     if (n.typ === 'belag') return n.surf === 'eis' ? 'rn-eis' : 'rn-belag';
     if (n.typ === 'wetter') return 'rn-eis';
@@ -3523,22 +3540,115 @@
 
   function vfRallyeNoteSvg(n) {
     if (n.typ === 'belag') {
-      return '<svg viewBox="0 0 36 36" width="28" height="28"><path d="M5 27L11 9h14l6 18z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 11v5m0 4v5" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2"/></svg>';
+      return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M5 27L11 9h14l6 18z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 11v5m0 4v5" stroke="currentColor" stroke-width="2.6" stroke-dasharray="3 2"/></svg>';
     }
     if (n.typ === 'wetter') {
-      return '<svg viewBox="0 0 36 36" width="28" height="28"><path d="M9 21a6 6 0 0 1 1-12 7 7 0 0 1 13 2 5 5 0 0 1 2 10z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 25l-2 6m7-6l-2 6m7-6l-2 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M9 21a6 6 0 0 1 1-12 7 7 0 0 1 13 2 5 5 0 0 1 2 10z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 25l-2 6m7-6l-2 6m7-6l-2 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
     }
     if (n.typ === 'kuppe') {
-      return '<svg viewBox="0 0 36 36" width="28" height="28"><path d="M4 25c6-12 22-12 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18 8v7m-4-4l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><path d="M4 25c6-12 22-12 28 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M18 7v8m-4-4l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     }
-    // Kurven-Pfeil links (dir=-1) / rechts (dir=1) mit Schaerfegrad 1..6
+    // Kurven-Pfeile 1..6 klar unterscheidbar (links gespiegelt)
     const fl = n.dir < 0 ? ' transform="translate(36 0) scale(-1 1)"' : '';
-    const dPath = n.grad <= 1
-      ? 'M11 30V14c0-5 12-5 12 0v9m-4-3l4 5 4-5'
-      : n.grad <= 3
-        ? 'M11 30V16c0-6 5-8 14-8m-5-4l6 4-5 5'
-        : 'M12 30V19c0-5 3-9 11-12m-5-2l6 2-3 6';
-    return '<svg viewBox="0 0 36 36" width="28" height="28"><g' + fl + '><path d="' + dPath + '" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+    const g = Math.max(1, Math.min(6, n.grad | 0));
+    const dPath = g === 1
+      ? 'M11 30V14c0-6 14-6 14 0v10m-4.5-3.5L25 26l4.5-5.5'
+      : g === 2
+        ? 'M11 30V14L23 22m-5.5 1L24 23l1.5-6.5'
+        : g === 3
+          ? 'M12 30V13h14m-5-5l6 5-6 5'
+          : g === 4
+            ? 'M13 30V18c0-6 4-9 13-11m-5.5-2.5L27 6.8l-3.8 5.2'
+            : g === 5
+              ? 'M15 30V18c0-5 2.5-8 8-11m-5.5-.8L24 6.5l-2 6'
+              : 'M16 30V14l4.5-8m-5.2 2.2L20.8 5l2.5 5.4';
+    const extra = n.mod === 'kuppe' ? '<path d="M7 8c3-3 6-3 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".9"/>'
+      : n.mod === 'machtZu' ? '<circle cx="29" cy="29" r="3" fill="currentColor"/>' : '';
+    return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><g' + fl + '><path d="' + dPath + '" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>' + extra + '</svg>';
+  }
+
+  function vfRallyeNoteOggKeys(n) {
+    if (!n) return [];
+    if (n.typ === 'belag') {
+      const s = String(n.surf || 'schotter').toLowerCase();
+      return ['belag_' + (['asphalt', 'schotter', 'erde', 'schnee', 'eis', 'matsch'].indexOf(s) >= 0 ? s : 'schotter')];
+    }
+    if (n.typ === 'wetter') return [n.mod === 'schnee' ? 'wetter_schnee' : 'wetter_regen'];
+    if (n.typ === 'kuppe') return ['kuppe_voll'];
+    const dir = n.dir < 0 ? 'l' : 'r';
+    const g = Math.max(1, Math.min(6, n.grad | 0));
+    const keys = [(g === 1 ? 'haarnadel_' : g + '_') + dir];
+    const modMap = { eng: 'mod_eng', in: 'mod_in', kuppe: 'mod_kuppe', lang: 'mod_lang', machtAuf: 'mod_machtauf', machtZu: 'mod_machtzu', voll: 'mod_voll' };
+    if (n.mod && modMap[n.mod]) keys.push(modMap[n.mod]);
+    return keys;
+  }
+
+  function vfRallyeOggStop() {
+    while (vfRallyeOggAktiv.length) {
+      const src = vfRallyeOggAktiv.pop();
+      try { src.stop(0); } catch (e) { /* schon fertig */ }
+      try { src.disconnect(); } catch (e) { /* egal */ }
+    }
+  }
+
+  async function vfRallyeOggLaden(key, spr) {
+    const id = key + '_' + spr;
+    if (vfRallyeOggCache[id]) return vfRallyeOggCache[id];
+    const p = (async () => {
+      if (typeof audioCtx === 'undefined' || !audioCtx || typeof fetch !== 'function') return null;
+      const r = await fetch('audio/rallye_' + id + '.ogg');
+      if (!r || !r.ok) return null;
+      const buf = await r.arrayBuffer();
+      return await audioCtx.decodeAudioData(buf);
+    })().catch(() => { delete vfRallyeOggCache[id]; return null; });
+    vfRallyeOggCache[id] = p;
+    return p;
+  }
+
+  function vfRallyeSpeechFallback(n) {
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(vfRallyeSprechText(n));
+        const sp = typeof lang !== 'undefined' ? lang : 'de';
+        u.lang = sp === 'en' ? 'en-US' : sp === 'es' ? 'es-ES' : 'de-DE';
+        u.rate = 1.18;
+        u.volume = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) { /* sprachausgabe optional */ }
+  }
+
+  async function vfRallyeOggSpielen(n) {
+    const sp = typeof lang !== 'undefined' ? lang : 'de';
+    if (sp === 'es' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      vfRallyeSpeechFallback(n);
+      return true;
+    }
+    const oggSpr = sp === 'de' ? 'de' : 'en';
+    const keys = vfRallyeNoteOggKeys(n);
+    if (!keys.length || typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') {
+      vfRallyeSpeechFallback(n);
+      return false;
+    }
+    const bufs = await Promise.all(keys.map((k) => vfRallyeOggLaden(k, oggSpr)));
+    if (!bufs.length || !bufs[0]) { vfRallyeSpeechFallback(n); return false; }
+    if (!vfRallyeStimmeAn() || (typeof soundEnabled !== 'undefined' && !soundEnabled)) return false;
+    vfRallyeOggStop();
+    let t0 = audioCtx.currentTime + 0.04;
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.9;
+    gain.connect(audioCtx.destination);
+    for (let i = 0; i < bufs.length; i++) {
+      if (!bufs[i]) continue;
+      const src = audioCtx.createBufferSource();
+      src.buffer = bufs[i];
+      src.connect(gain);
+      src.start(t0);
+      vfRallyeOggAktiv.push(src);
+      t0 += Math.max(0.08, bufs[i].duration + 0.05);
+    }
+    return true;
   }
 
   function vfRallyeNoteTitel(n) {
@@ -3590,6 +3700,7 @@
 
   function vfRallyeAnsageSchritt(R, vMs) {
     if (!R) return;
+    if (!vfRallyeStimmeAn()) return;
     if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
     if (typeof rennPauseAktiv === 'function' && rennPauseAktiv()) return;
     const aheadM = Math.max(70, Math.min(210, 55 + vMs * 3.4));
@@ -3603,17 +3714,7 @@
         if (n.id === R.lastSpokenNoteId) continue;
         R.lastSpokenNoteId = n.id;
         vfRallyeFunkKlick();
-        try {
-          if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(vfRallyeSprechText(n));
-            const sp = typeof lang !== 'undefined' ? lang : 'de';
-            u.lang = sp === 'en' ? 'en-US' : sp === 'es' ? 'es-ES' : 'de-DE';
-            u.rate = 1.18;
-            u.volume = 0.92;
-            window.speechSynthesis.speak(u);
-          }
-        } catch (e) { /* sprachausgabe optional */ }
+        vfRallyeOggSpielen(n);
         break;
       }
     }
@@ -3678,26 +3779,25 @@
     }
     if (u.abseits && u.abseits.hidden === !!VF.abseits) u.abseits.hidden = !VF.abseits;
 
-    // Kommende 3 Pacenotes rendern (auf Aenderungen gedrosselt)
+    // Kommende 3 Pacenotes als kompakte Pfeil-Symbole (ohne Kasten, ohne Text/Meter)
     if (u.rallyeNoten) {
-      const komm = [];
-      for (let i = 0; i < R.noten.length && komm.length < 3; i++) {
-        const n = R.noten[i];
-        if (n.s - R.s >= -8 && n.s - R.s <= 450) komm.push(n);
-      }
-      const key = komm.map((n) => n.id + ':' + Math.max(0, Math.round((n.s - R.s) / 10) * 10)).join('|');
-      if (A.nk !== key) {
-        A.nk = key;
-        u.rallyeNoten.innerHTML = komm.map((n, idx) => {
-          const dm = Math.max(0, Math.round((n.s - R.s) / 5) * 5);
-          const kl = 'vf-rn-karte ' + vfRallyeNoteFarbe(n) + (idx === 0 ? ' vf-rn-akt' : '');
-          const mod = vfRallyeNoteModText(n);
-          return '<div class="' + kl + '">'
-            + '<div class="vf-rn-ico">' + vfRallyeNoteSvg(n) + '</div>'
-            + '<div class="vf-rn-txt"><b>' + vfRallyeNoteTitel(n) + '</b>'
-            + (mod ? '<span>' + mod + '</span>' : '')
-            + '</div><em class="vf-rn-dist">' + dm + ' m</em></div>';
-        }).join('');
+      const zeigen = vfRallyeNotenAn();
+      if (u.rallyeNoten.hidden === zeigen) u.rallyeNoten.hidden = !zeigen;
+      if (zeigen) {
+        const komm = [];
+        for (let i = 0; i < R.noten.length && komm.length < 3; i++) {
+          const n = R.noten[i];
+          if (n.s - R.s >= -8 && n.s - R.s <= 450) komm.push(n);
+        }
+        const key = komm.map((n) => n.id).join('|');
+        if (A.nk !== key) {
+          A.nk = key;
+          u.rallyeNoten.innerHTML = komm.map((n, idx) => {
+            const kl = 'vf-rn-item ' + vfRallyeNoteFarbe(n) + (idx === 0 ? ' vf-rn-akt' : '');
+            return '<div class="' + kl + '" aria-label="' + vfRallyeNoteTitel(n).replace(/"/g, '&quot;') + '">'
+              + '<div class="vf-rn-ico">' + vfRallyeNoteSvg(n) + '</div></div>';
+          }).join('');
+        }
       }
     }
 
@@ -4127,6 +4227,7 @@
 
   function vfRallyeBeenden(gl) {
     const R = typeof VF !== 'undefined' && VF ? VF.rallye : null;
+    vfRallyeOggStop();
     try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) { /* egal */ }
     if (VF.schicht) {
       VF.schicht.classList.remove('vf-rallye-aktiv');
