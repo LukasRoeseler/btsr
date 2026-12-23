@@ -59421,7 +59421,7 @@
       const tz = vfTz();   // v1.7.95: Staub (p.farbe) ueber die Sonnenfarbe eingefaerbt
       for (const p of VF.rauch) {
         const u = p.t / p.leben, s = p.s0 + (p.s1 - p.s0) * Math.sqrt(u);
-        gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8));
+        gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8) * vfRallyeStaubSicht(p, auge));
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0] * p.farbe[0] * 1.3, tz.sonne[1] * p.farbe[1] * 1.3, tz.sonne[2] * p.farbe[2] * 1.3);
         zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * (p.staub ? 0.6 : 0.8), s)));
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
@@ -65060,7 +65060,7 @@
       roadCol: [0.17, 0.18, 0.20], rutCol: [0.12, 0.13, 0.15], edgeCol: [0.85, 0.85, 0.82],
       vergeCol: [0.22, 0.33, 0.16], hillCol: [0.20, 0.30, 0.16], fogCol: [0.66, 0.78, 0.90],
       treeTint: [0.76, 0.90, 0.68], glanz: 0.24, wetGlanz: 0.70, grain: 0.18,
-      dustCol: [0.74, 0.75, 0.78], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0.22,
+      dustCol: [0.66, 0.60, 0.50], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0,   // Staub nur vom Randstreifen (vfRallyeStaubSchritt)
       snowBank: 0, hasGuardrail: 1, hasSnowPoles: 0, treeDens: 0.70, rockDens: 0.45, hillScale: 1.0,
     },
     {
@@ -68408,7 +68408,20 @@
     return ok;
   }
 
-  // ---- Untergrundfarbige Staub-, Schnee-, Matsch-, Gischt- und Reifenrauchwolken (schwellensynchron) ----
+  // ---- Untergrundfarbige Staub-, Schnee-, Matsch- und Gischtwolken (schwellensynchron) ----
+  // GEMELDET (23.12.2026): "Die staubwolken sind in verfolger modus auch sehr stark, evtl. Etwas weniger (vor allem keine staubwolken auf
+  // asphalt)". Auf trockenem Asphalt gibt es keine Wolken mehr, auch nicht beim Rutschen (bis v2.0.15 heller Reifenrauch, der wie Staub
+  // aussah); im Regen bleibt die Gischt. Die Verfolgerkameras fahren durch die eigene Fahne: dort weniger, kleinere und duennere Wolken,
+  // und was zwischen Auto und Kamera liegt, wird zur Kamera hin durchsichtig (vfRallyeStaubSicht, gerufen von beiden Zeichnern).
+  const VF_RALLYE_STAUB_KAM = { menge: 0.7, dichte: 0.68, gross: 0.8 }, VF_RALLYE_STAUB_VOLL = { menge: 1, dichte: 1, gross: 1 };
+  function vfRallyeStaubKam() { const id = vfKameraId(); return id === 'haube' || id === 'oben' ? VF_RALLYE_STAUB_VOLL : VF_RALLYE_STAUB_KAM; }
+  function vfRallyeStaubSicht(p, auge) {
+    if (!VF.rallye || !p.staub || !auge) return 1;
+    const D = Math.hypot(VF.x - auge[0], VF.y - auge[2]);
+    if (D < 5) return 1;   // Motorhaube, von oben
+    const t = Math.max(0, Math.min(1, (Math.hypot(p.x - auge[0], p.z - auge[2]) / D - 0.25) / 0.65));
+    return t * t * (3 - 2 * t);
+  }
   function vfRallyeStaubSchritt(dt, vMs) {
     const R = VF.rallye;
     if (!R) return;
@@ -68431,32 +68444,30 @@
     const f4 = z.fz4 && z.fw ? z.fz4 : null, traegt = f4 ? [0, 1, 2, 3].filter((k) => f4[k] > 1) : null;
     if (traegt && !traegt.length) { VF.staubSoll = 0; return; }
     const lande = z.fw && z.fw.landStaub > 0 ? z.fw.landStaub : 0;
-    if (lande) { z.fw.landStaub = 0; if (!istAsphalt) VF.staubSoll = (VF.staubSoll || 0) + 16 * lande * mix.dustRate / 2 * (1 - 0.5 * nass); }
+    const menge = VF.abseits ? Math.max(0.5, mix.dustRate) : mix.dustRate, K = vfRallyeStaubKam();   // neben dem Asphalt: etwas Erde vom Randstreifen
+    if (lande) { z.fw.landStaub = 0; if (!istAsphalt) VF.staubSoll = (VF.staubSoll || 0) + 16 * lande * menge / 2 * (1 - 0.5 * nass) * K.menge; }
 
-    // Trockener Asphalt: kein Staub bei normaler Grifffahrt, nur dichter Reifenrauch ueber der Haftungsschwelle oder bei Durchdrehen.
-    if (istAsphalt && nass < 0.22 && slide < 0.06 && spin < 0.14) { VF.staubSoll = 0; return; }
+    if (istAsphalt && nass < 0.22) { VF.staubSoll = 0; return; }
     if (!(vMs > 1.8) && !(spin > 0.15)) { VF.staubSoll = 0; return; }
 
     const L = typeof vfRauchStufe === 'function' ? vfRauchStufe() : 1;
     let rate = 0;
     if (istAsphalt) {
-      const gischt = nass >= 0.22 ? (vMs * 1.15 * nass * 1.85) : 0;
-      const rauch = (slide * 24 + spin * 18) * (1 - 0.55 * nass);
-      rate = (gischt + rauch) * L;
+      rate = vMs * 1.15 * nass * 1.85 * L;
     } else if (istEis) {
-      rate = (vMs * 0.22 + slide * 22 + spin * 18) * mix.dustRate * L;
+      rate = (vMs * 0.22 + slide * 22 + spin * 18) * menge * L;
     } else {
       // Lose Untergruende (Schotter, Erde, Schnee, Matsch): dezente Rollfahne, starker Ausbruch beim Rutschen ueber Schwelle
       const rollBasis = vMs > 4.5 ? (vMs - 4.5) * 0.72 : 0;
-      rate = (rollBasis + slide * 30 + spin * 20) * mix.dustRate * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
+      rate = (rollBasis + slide * 30 + spin * 20) * menge * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
     }
     if (rate < 0.1) { VF.staubSoll = 0; return; }
-    VF.staubSoll = (VF.staubSoll || 0) + rate * dt;
+    VF.staubSoll = (VF.staubSoll || 0) + rate * dt * K.menge;
 
     const baseH = typeof vfHzSpieler === 'function' ? vfHzSpieler().z : 0;
     const hRad = (VF.h || 0) * Math.PI / 180;
     const fx = Math.sin(hRad), fz = -Math.cos(hRad), rx = Math.cos(hRad), rz = Math.sin(hRad);
-    const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * nass);
+    const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * (istAsphalt ? 1 : nass));
     const wucht = Math.min(1.3, vMs / 24);
     const maxCap = Math.min(125, Math.round(70 * Math.max(1, L * 0.9)));
     const nz4 = z.nutz4;
@@ -68479,7 +68490,7 @@
       const hell = 0.88 + Math.random() * 0.24;
       P.push({
         x: VF.x - fx * langs + rx * quer + (Math.random() - 0.5) * 0.5,
-        y: baseH + 0.36,
+        y: baseH + 0.36, boden: baseH,
         z: VF.y - fz * langs + rz * quer + (Math.random() - 0.5) * 0.5,
         t: 0,
         leben: 1.20 + 0.90 * wucht + 0.35 * Math.min(1, slide) + Math.random() * 0.45,
@@ -68487,8 +68498,8 @@
         vx: -fx * (1.8 + 4.2 * wucht) + rx * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         vz: -fz * (1.8 + 4.2 * wucht) + rz * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         s0: (0.55 + Math.random() * 0.35) / Math.sqrt(Math.max(1, L)),
-        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25),
-        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)),
+        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25) * K.gross,
+        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)) * K.dichte,
         dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 2.6,
         farbe: [Math.min(1, col[0] * hell), Math.min(1, col[1] * hell), Math.min(1, col[2] * hell)],
@@ -71228,10 +71239,10 @@
     }
     for (const p of liste) {
       const u = p.t / p.leben, s = (p.s0 + (p.s1 - p.s0) * Math.sqrt(u)) * 1.15;
-      gl.uniform3f(P.mitte, p.x, p.y, p.z);
+      gl.uniform3f(P.mitte, p.x, p.boden === undefined ? p.y : Math.max(p.y, p.boden + s * 0.5), p.z);   // Rallye: die Wolke liegt auf dem Boden, statt hart von ihm abgeschnitten zu werden
       gl.uniform1f(P.gr, s);
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
-      gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6));
+      gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a));
       const g = 0.86 - 0.12 * u;
       if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
       else gl.uniform3f(P.farbe, g, g, g * 1.02);
