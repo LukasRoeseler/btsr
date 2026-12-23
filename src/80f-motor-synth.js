@@ -1,147 +1,211 @@
   // =========================================================================
-  // DER MOTORKLANG, LIVE GERECHNET (v2.0.9)
+  // DER MOTORKLANG, LIVE GERECHNET (v2.0.12)
   // =========================================================================
-  // BESTELLT (22.12.2026): "Danach die Motortöne verbessern."
+  // BESTELLT (23.12.2026): "Die autos klingen jetzt ja alle gleich. Außerdem ist da so ein knacken dauernd. Die töne sollen so
+  // realistisch wie möglich klingen. Enginesim könntest du dafür nutzen." und "baue die motorsound engine auch so, dass ich
+  // einfach neue sounds hinzufügen kann wenn neue autos dazukommen".
   //
-  // Bisher spielte jeder Motor vier bis sieben Schleifen von zwei Sekunden, per Abspielrate verstimmt und
-  // uebereinandergeblendet. Gemessen: die gerechneten Schleifen hatten ueber 2,5 kHz praktisch nichts (-80 dB), die
-  // Wiederholung war hoerbar, Teillast war eine Mischung zweier fremder Klaenge, und zwischen den Motoren lagen bis zu
-  // 25 dB Lautstaerke. Jetzt entsteht der Klang waehrend der Fahrt, ohne Tondatei:
+  // WARUM BIS v2.0.10 ALLES GLEICH KLANG: jeder Motor wurde am Ende auf DIESELBE Klangkurve entzerrt. Und das Knacken: jede
+  // Zuendung war ein eigener, gewuerfelt lauter Impuls (12 % Streuung), im Schub kamen bis zu 150 Einzelknackser je Sekunde
+  // dazu, und in der Ultra-Grafik kam der Tonfaden bei 10 ms Puffer gelegentlich zu spaet.
   //
-  //   1. motorSynthKern      laeuft im AudioWorklet (Tonfaden). Jeder Zylinder stoesst zu seinem Zuendwinkel Gas aus;
-  //                          Staerke, Schaerfe und Zeitpunkt schwanken von Zuendung zu Zuendung. Dazu Stroemungsrauschen,
-  //                          das im Takt der Stoesse atmet, Ansaugen und Ventiltrieb. Zwei Ausgaenge = zwei Auspuffbaenke.
-  //   2. motorSynthAntwort   rechnet einmal je Motor die Antwort von Kruemmer, Endrohr, Karosserie und Mikrofon als
-  //                          Faltungskern; die Faltung macht der Browser (ConvolverNode).
-  //   3. MOTOR_SYNTH         die Motoren als kleine Parametersaetze (Zuendfolge, Drehzahlband, Klangfarbe).
+  // JETZT NACH ENGINE SIM (ange-yaghi/engine-sim, Copyright (c) 2022 AngeTheGreat, MIT-Lizenz, siehe audio/CREDITS.md): gerechnet
+  // wird nicht der Klang, sondern der Motor. Je Zylinder Druck, Temperatur und Gemisch ueber Kolbenweg, Ventile und Verbrennung;
+  // der Klang ist das Gas, das dabei in den Auspuff schiesst. Zuendfolge, Hubraum, Steuerzeiten, Kruemmerlaengen und Lader
+  // geben jedem Motor seine Stimme von selbst. Anders als dort sind die Rohre echte Schallrohre mit Laufzeit und Reflexion
+  // (digitale Wellenleiter): das trifft die hohen Ordnungen besser und kostet weniger Rechenzeit.
   //
-  // Weil Drehzahl und Last direkt in die Zuendungen gehen, gehoeren Schalten (echte Zuendunterbrechung mit Knall),
-  // Zwischengas, Begrenzer, Schubblubbern und unrunder Leerlauf zum selben Motor, statt daruebergelegt zu werden.
-  //
-  // Geeicht ist das an Messwerten (Pegel je Terz, Anteil Ton zu Rauschen, Zeitstruktur), nicht an uebernommenen Aufnahmen.
-  // Die alten Schleifen bleiben: als Rueckfall ohne AudioWorklet, fuer die Motorwerkstatt und per Schalter in den Optionen.
+  //   1. motorSynthKern      der Motor im Tonfaden (AudioWorklet). Zwei Ausgaenge = linkes und rechtes Endrohr.
+  //   2. motorSynthTafel     derselbe Motor als kleine Tafel fertiger Takte, motorSynthSpieler spielt sie: fuer Gegner und
+  //                          langsame Geraete, rund ein Zwanzigstel der Rechenzeit.
+  //   3. motorSynthAntwort   die Faltung mit einer Auspuffantwort (80f1), dazu die Lautheit; die Faltung macht der Browser.
+  //   4. motorSynthSatz      macht aus einem Datenblatt (80f2-motorenkatalog.js) die Zahlen fuer den Kern.
+  // NEUE MOTOREN: nur ein Datenblatt in 80f2-motorenkatalog.js, hier ist nichts zu aendern.
 
   // ---- 1. DER KERN ---------------------------------------------------------------------------------------------
   // In sich geschlossen: der Text dieser Funktion geht in den AudioWorklet, deshalb darf sie nichts von aussen benutzen.
   function motorSynthKern(srAus) {
-    const RASTER = 16, TEIL = Math.max(1, Math.round(srAus / 24000)), sr = srAus / TEIL;   // halbe Rate, linear aufgefuellt
-    const GN = 4096, GW = 256, AW = 230, MAX = 96, KM = 12;
-    // Die Tabellen gelten fuer alle Stimmen und entstehen einmal.
+    const RASTER = 16, TEIL = Math.max(1, Math.round(srAus / 24000)), sr = srAus / TEIL, dt = 1 / sr;
+    const R = 8.314462, CV = 2.5 * R, MOL = 0.02897, ATM = 101325, HEIZ = 88000, KM = 6, RING = 1024, RM = RING - 1;
     const T = motorSynthKern.tafeln || (motorSynthKern.tafeln = (() => {
-      const tab = () => new Float32Array(GN + 2), t = { G0: tab(), G1: tab(), FL: tab(), AN: tab() }, h = GW / GN;
-      // Massenstrom am Auslass: Vorauslass (steil), danach schiebt der Kolben aus. Abgestrahlt wird die Ableitung.
-      const strom = (u, a, n) => (u <= 0 ? 0 : Math.pow(u / a, n) * Math.exp(n * (1 - u / a))) + (u > 0 && u < 235 ? 0.22 * Math.pow(Math.sin(Math.PI * u / 235), 2) : 0);
-      const rand = (u) => (u > GW - 40 ? 0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (u - GW + 40) / 40)) : 1);
-      const stoss = (Z, a, n) => { let q = 0; for (let i = 0; i <= GN + 1; i++) { const u = i * h; Z[i] = (strom(u + h, a, n) - strom(u - h, a, n)) / (2 * h) * rand(u); q += Z[i] * Z[i] * h; } q = 1 / Math.sqrt(q); for (let i = 0; i <= GN + 1; i++) Z[i] *= q; };
-      stoss(t.G0, 18, 1.5); stoss(t.G1, 34, 2.4);   // scharf (Vollgas) und weich (Teillast)
-      for (let i = 0; i <= GN + 1; i++) { t.FL[i] = strom(i * h, 24, 1.6) * rand(i * h); const u = i / GN; t.AN[i] = u < 1 ? Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u) : 0; }
-      return t;
-    })()), G0 = T.G0, G1 = T.G1, FL = T.FL, AN = T.AN;
+      // Durchfluss einer Oeffnung (kompressibel, unter 0,528 gedrosselt), durch die Wurzel geteilt: glatt auch bei fast gleichem Druck
+      const PSI = new Float32Array(514), krit = Math.pow(2 / 2.4, 3.5), wahl = Math.sqrt(1.4) * Math.pow(2 / 2.4, 3);
+      for (let i = 0; i <= 513; i++) { const r = Math.min(i / 512, 0.99999), s = Math.pow(r, 1 / 1.4); PSI[i] = (r <= krit ? wahl : Math.sqrt(Math.max(0, 7 * s * (s - r)))) / Math.sqrt(1 - r); }
+      const WIEBE = new Float32Array(258); for (let i = 0; i <= 257; i++) WIEBE[i] = i >= 256 ? 1 : (1 - Math.exp(-5 * Math.pow(i / 256, 3))) / (1 - Math.exp(-5));
+      return { PSI, WIEBE };
+    })()), PSI = T.PSI, WIEBE = T.WIEBE;
     let s = 22222;
-    const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }, nor = () => (zu() + zu() + zu() + zu() - 2) * 1.73;
+    const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
     const K = { P: null, rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0 };
-    // Die laufenden Stoesse als Felder statt Objekte: im Tonfaden darf kein Muell anfallen.
-    const eP = new Float64Array(MAX), eA = new Float32Array(MAX), eR = new Float32Array(MAX), eH = new Float32Array(MAX), eB = new Uint8Array(MAX);
-    const kA = new Float32Array(KM), kN = new Float64Array(KM), kV = new Float32Array(KM), kT = new Float32Array(KM), kC = new Float32Array(KM), kS = new Float32Array(KM), kWc = new Float32Array(KM), kWs = new Float32Array(KM), kR = new Float32Array(KM), kB = new Uint8Array(KM);
-    const feld = () => new Float32Array(RASTER), V0 = feld(), V1 = feld(), E0 = feld(), E1 = feld(), Q = feld(), O0 = feld(), O1 = feld();
-    let nE = 0, nK = 0, Z = [], phi = 0, zeit = 0, r1 = 1000, nA = 0, nB = 0, hA = 0, hB = 0, pA = 0, y1 = 0, y2 = 0, tick = 0, dr = 0, dl = 0, tA = 0, tB = 0;
-    let schnitt = 0, danach = 0, danachK = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, bT = 0, bAus = false, bD = 0, begr = false, pos = RASTER * TEIL, v0 = 0, v1 = 0;
-    K.setze = (P) => { K.P = P; Z = P.zyl.map((z) => ({ w: z[0] / 720, b: z[1], g: z[2], d: z[3], h: z[4], naechst: Math.floor(phi) + z[0] / 720 + 1 })); nE = nK = 0; };
-    K.samen = (x) => { s = x | 1; };
-    K.start = (rpm, last) => { K.rpm = r1 = K.rpmZ = rpm; K.last = K.lastZ = last; };
-    // Ein Knall im Auspuff: kurzer Druckstoss, tiefer Nachschwinger des Endrohrs, abklingendes Rauschen. st = 1 ist kraeftig.
-    const knall = (st, b, nach) => {
-      if (!(st > 0) || !(K.knallLaut > 0)) return;
-      K.knaller++;
-      const k = nK < KM ? nK++ : 0, w = 6.2832 * K.P.rohr2 * (0.8 + 0.5 * zu()) / sr, d = Math.exp(-1 / (sr * 0.022));
-      kA[k] = st * K.knallLaut; kN[k] = zeit + (nach || 0); kV[k] = (50 + 45 * zu()) * 1000 / GW * GN; kT[k] = Math.exp(-1 / (sr * (0.004 + 0.009 * zu())));
-      kC[k] = 1; kS[k] = 0; kWc[k] = Math.cos(w) * d; kWs[k] = Math.sin(w) * d; kR[k] = 1; kB[k] = b;
+    let n = 0, nG = 1, nT = 1, N, E, F, V, W, ver, laut, gr, zue, zd, zf, zg, rA, rB, dA, fA, rC, rD, dC, fC, dG, fG, sG, tG, rE, rF, dE, fE, mR, U0, VOL, KE, KI, aG, bG, aT, fN;
+    let p = 0, phi = 0, r1 = 1000, dr = 0, schnitt = 0, danach = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, bT = 0, bAus = false, bD = 0, begr = false, pause = 0, pos = RASTER * TEIL, v0 = 0, v1 = 0, nK = 0, tick = 0, tA = 0, an0 = 0, an1 = 0, n0 = 0, n1 = 0, n2 = 0, h0 = 0, h1 = 0, h2 = 0, pSaug = ATM;
+    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Uint8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER); let huell = 0, gAlt = 0, duck = 1;
+    const lese = (T, w) => { const i = w * 720, j = i | 0; return T[j] + (T[j + 1] - T[j]) * (i - j); };
+    // Laufzeit in Samples aus Meter und Schallgeschwindigkeit
+    const weg = (m, c) => Math.max(1.01, Math.min(RING - 40, m / c * sr - 1));
+    K.setze = (P) => {
+      const f = (k) => new Float64Array(k), ringe = (k) => Array.from({ length: k }, () => new Float32Array(RING));
+      K.P = P; n = P.zyl.length; nG = P.gruppen.length; nT = P.enden.length; VOL = P.vol; KE = P.kAus; KI = P.kEin;
+      N = f(n); E = f(n); F = f(n); V = f(n); W = f(n); ver = f(n); laut = f(n); gr = new Int32Array(n); zue = f(n).fill(-1); zd = f(n); zf = f(n); zg = f(n); dA = f(n); fA = f(n); dC = f(n); fC = f(n); fN = f(n);
+      rA = ringe(n); rB = ringe(n); rC = ringe(n); rD = ringe(n);
+      dG = f(nG); fG = f(nG); sG = ringe(nG); tG = ringe(nG); dE = f(nT); fE = f(nT); rE = ringe(nT); rF = ringe(nT); mR = f(nT); U0 = f(nT); aG = f(nG); bG = f(nG); aT = f(nT);
+      P.zyl.forEach((z, i) => { ver[i] = z.winkel; laut[i] = z.laut; gr[i] = z.gruppe; dA[i] = weg(z.rohr, P.cRohr); dC[i] = weg(z.saug, 345); const w = (((phi - ver[i]) % 1) + 1) % 1; W[i] = w; V[i] = lese(VOL, w); N[i] = ATM * V[i] / (R * 400); E[i] = CV * N[i] * 400; });
+      P.gruppen.forEach((g, i) => { dG[i] = weg(g.rohr, P.cAus); }); P.enden.forEach((g, i) => { dE[i] = weg(g.rohr, P.cEnde); }); nK = 0;
     };
-    // Ereignisse vom Fahrzustand: { schnitt: ms, knall } Zuendunterbrechung beim Hochschalten, { gas: ms, last } Zwischengas,
-    // { begr } Begrenzer, { tc: 0..1 } Traktionskontrolle, { knall, nach: ms } einzelner Knaller, { knallLaut } Regler.
+    K.samen = (x) => { s = x | 1; };
+    K.start = (rpm, last, takte) => { K.rpm = r1 = K.rpmZ = rpm; K.last = K.lastZ = last; const m = Math.min(6000, Math.ceil((takte || 4) * 120 / Math.max(300, rpm) * sr / RASTER)); for (let i = 0; i < m; i++) block(); v0 = O0[RASTER - 1]; v1 = O1[RASTER - 1]; };
+    const knall = (st, b, nach) => { if (!(st > 0) || !(K.knallLaut > 0) || nK >= KM) return; K.knaller++; kn[nK] = st * K.knallLaut * ATM * 1.1; kt[nK] = -(nach || 0); kd[nK] = 0.0009 + 0.0014 * zu(); ks[nK] = b % nG; nK++; };
     K.ereignis = (e) => {
-      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = 5; danachK = e.knall || 0; }
+      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = e.knall || 0.0001; }
       if (e.gas > 0) { gasN = e.gas / 1000; gasL = e.last === undefined ? 0.75 : e.last; }
-      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, zu() < 0.5 ? 0 : 1, (e.nach || 0) / 1000);
+      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, zu() * 7 | 0, (e.nach || 0) / 1000);
       if (e.begr !== undefined) { if (!!e.begr !== begr) { bT = 0; bAus = false; } begr = !!e.begr; }
       if (e.tc !== undefined) K.tc = e.tc;
       if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
     };
     const block = () => {
-      const P = K.P, dt = RASTER / sr, zieh = (x, ziel, tau) => x + (ziel - x) * (1 - Math.exp(-dt / tau));
-      const imSchnitt = schnitt > 0, tr = imSchnitt ? 0.022 : 0.008;
-      r1 = zieh(r1, K.rpmZ, tr); K.rpm = zieh(K.rpm, r1, tr);
-      K.last = zieh(K.last, gasN > 0 ? Math.max(gasL, K.lastZ) : K.lastZ, 0.016); gasN -= dt; schnitt -= dt;
-      // u0: 0 = Leerlauf (der Motor zuendet sanft), 1 = Schub (Gas weg bei Drehzahl); die Formel 1 dreht schon im Leerlauf 4200
-      const von = P.min * 1.35, x = Math.max(0.02, K.rpm / P.max), l = K.last, leer = (1 - l) * (1 - l), u0 = Math.max(0, Math.min(1, (K.rpm - von) / Math.max(P.max * 0.42 - von, 0.2 * (P.max - P.min)))), schub = u0 * u0 * (3 - 2 * u0);
-      if (l > 0.45) warLast = 1; else if (warLast && l < 0.14 && !imSchnitt) { warLast = 0; frisch = schub; }
-      frisch *= Math.exp(-dt / 0.9); if (l > 0.3) frisch = 0;
-      // Begrenzer: echte Aussetzer im Wechsel, rund 20 je Sekunde, die Drehzahl faellt dabei kurz ab
-      if (begr) { bT -= dt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.021 + 0.006 * zu() : 0.024 + 0.010 * zu(); if (!bAus) { danach = 2; danachK = P.knall * 0.5 * zu(); } } }
-      const zuendAus = imSchnitt || (begr && bAus); bD = zieh(bD, begr && bAus ? -0.03 : 0, 0.016);
-      // Leben: Drehzahl und Pegel schwanken langsam (Zufall um 3 Hz), im Leerlauf mehr
-      const kd = 1 - Math.exp(-6.28 * 3 * dt), ts = Math.sqrt(2 / kd); dr += ((zu() - 0.5) * ts - dr) * kd; dl += ((zu() - 0.5) * ts - dl) * kd;
-      const f0 = K.rpm / 120 * (1 + bD + dr * P.wandern * (1 + 5 * (1 - schub))), dphi = f0 / sr, ende = phi + dphi * RASTER;
-      for (let c = 0; c < Z.length; c++) {
-        const z = Z[c];
-        while (z.naechst <= ende) {
-          let a = P.lee * schub + P.leerlauf * (1 - schub), hs = P.hell * (0.3 + 0.7 * l) + z.h, r = 1; a += (1 - a) * Math.pow(l, 0.8);
-          if (zuendAus || (K.tc > 0.1 && zu() < K.tc * 0.5)) { a = 0.09; hs = 0; r = 0.3; K.aussetzer++; } else {
-            K.zuendungen++;
-            // Nach einer Unterbrechung zuendet das liegengebliebene Gemisch: die ersten Stoesse sind haerter, mit Knall.
-            if (danach > 0) { danach--; a *= 1.35; hs += 0.35; if (danachK > 0 && zu() < 0.75) { knall(danachK * (0.6 + 0.6 * zu()), z.b, zu() * 0.004); danachK *= 0.45; } }
-            // Schub: das Gemisch zuendet verspaetet und unregelmaessig im Auspuff - Blubbern, ab und zu ein Knaller.
-            if (l < 0.14 && schub > 0.1) { const p = P.blubb * schub * (0.22 + 0.78 * frisch); if (zu() < p) { const q = zu(); a += (0.18 + 0.75 * q * q) * P.blubb; hs += 0.4; } if (zu() < p * 0.16 * P.knall) knall(P.knall * (0.25 + 0.9 * zu() * zu()) * (0.5 + 0.5 * frisch), z.b, 0); }
-          }
-          if (nE < MAX) { eP[nE] = z.naechst + z.d * f0 + P.zitter * (1 + 1.5 * (1 - l)) / 720 * nor(); eA[nE] = z.g * a * Math.max(0.05, 1 + (P.streu + P.streuLeer * leer) * nor()); eR[nE] = r * Math.max(0, 1 + 0.35 * nor()); eH[nE] = Math.min(1, Math.max(0, hs)); eB[nE] = z.b; nE++; }
-          z.naechst = Math.floor(z.naechst - z.w + 1.5) + z.w;
-          if (P.mech) tick = Math.max(tick, P.mech * (0.5 + zu()));
-        }
-      }
-      V0.fill(0); V1.fill(0); E0.fill(0); E1.fill(0); Q.fill(0);
-      const S = GN / GW * 720, mitAn = P.ansaug > 0 && l > 0.02, aus = mitAn ? (215 + AW) / 720 : GW / 720, da = dphi * 720 / AW * GN, dq = dphi * S;
-      for (let k = 0; k < nE; k++) {
-        const u = phi - eP[k];
-        if (u >= aus) { nE--; eP[k] = eP[nE]; eA[k] = eA[nE]; eR[k] = eR[nE]; eH[k] = eH[nE]; eB[k] = eB[nE]; k--; continue; }
-        const a = eA[k], hh = eH[k], g = a * eR[k], V = eB[k] ? V1 : V0, E = eB[k] ? E1 : E0; let q = u * S;
-        if (q < GN) for (let i = 0; i < RASTER; i++, q += dq) { if (q < 0) continue; if (q >= GN) break; const j = q | 0, t = q - j, b = G1[j] + (G1[j + 1] - G1[j]) * t; V[i] += (b + (G0[j] + (G0[j + 1] - G0[j]) * t - b) * hh) * a; E[i] += FL[j] * g; }
-        if (mitAn) { let w = (u * 720 - 215) / AW * GN; if (w + da * RASTER > 0) for (let i = 0; i < RASTER; i++, w += da) if (w >= 0 && w < GN) Q[i] += AN[w | 0] * a; }
-      }
-      // Stroemungsrauschen (Tief- und Hochpass erster Ordnung, vom Gasstrom moduliert), Ansaugschwinger, Ventiltrieb
-      const w2 = 6.2832 / sr, fc = P.rauHz * (0.45 + 0.55 * Math.min(1.1, x)) * (0.55 + 0.45 * l), kn = 1 - Math.exp(-w2 * fc), kh = 1 - Math.exp(-w2 * P.rauTief), kp = 1 - Math.exp(-w2 * 3800), kt = Math.exp(-1 / (sr * 0.0005));
-      const pg = 1 + dl * P.wogen, am = Math.pow(x, P.wuchs) * pg, ra = P.rau * Math.pow(x, P.rauWuchs) * (0.22 + 0.78 * l) * pg, rg = P.rauGrund;
-      const aw = w2 * P.ansHz, ar = Math.exp(-aw / (2 * P.ansQ)), a1 = 2 * ar * Math.cos(aw), a2 = -ar * ar, ag = (1 - ar) * 2 * Math.sin(aw) * 0.13 * P.ansaug * Math.pow(l, 1.3) * am;
+      const P = K.P, bt = RASTER / sr, zieh = (x, ziel, tau) => x + (ziel - x) * (1 - Math.exp(-bt / tau)), imSchnitt = schnitt > 0, tr = imSchnitt ? 0.022 : 0.008;
+      const rZ = Math.max(200, Math.min(P.max * 1.4, K.rpmZ || 0)), lZ = Math.max(0, Math.min(1, K.lastZ || 0));
+      r1 = zieh(r1, rZ, tr); K.rpm = zieh(K.rpm, r1, tr); K.last = zieh(K.last, gasN > 0 ? Math.max(gasL, lZ) : lZ, 0.02); gasN -= bt; schnitt -= bt; pause -= bt;
+      const l = K.last, x = Math.max(0.03, K.rpm / P.max), u = Math.max(0, Math.min(1, (K.rpm - P.min * 1.3) / (0.35 * (P.max - P.min)))), schub = u * u * (3 - 2 * u);
+      if (l > 0.5 && u > 0.5) warLast = 1; else if (warLast && l < 0.12 && !imSchnitt) { warLast = 0; frisch = schub; }
+      frisch *= Math.exp(-bt / 0.7); if (l > 0.3) frisch = 0;
+      if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.035 + 0.01 * zu() : 0.05 + 0.02 * zu(); if (!bAus) danach = Math.max(danach, P.knall * 0.35 * zu()); } }
+      const aus = imSchnitt || (begr && bAus); duck = zieh(duck, (imSchnitt ? 0.3 : aus ? 0.6 : 1) * (1 - 0.42 * (1 - l) * Math.min(1, 1.4 * x)), 0.005);   // ohne Zuendung, und im Schub, ist es deutlich leiser bD = zieh(bD, begr && bAus ? -0.02 : 0, 0.02);
+      const kq = 1 - Math.exp(-6.28 * 2 * bt); dr += ((zu() - 0.5) * Math.sqrt(2 / kq) - dr) * kq;
+      const dphi = K.rpm / 120 * (1 + bD + dr * P.wandern * (1 + 4 * (1 - schub))) / sr;
+      const pZiel = ATM * (P.pLeer + (1 - P.pLeer) * Math.pow(l, 0.75)) * (1 + P.lade * Math.pow(l, 1.5) * Math.min(1, 1.6 * x * x + 0.15)), dpS = (pZiel - pSaug) / RASTER * 0.5;
+      const vz = (P.vorZ + 14 * Math.min(1, x * 1.6)) / 720, dauer = (P.brenn + 26 * (1 - l) * (1 - 0.5 * x)) / 720, wirbel = Math.min(1, 0.22 + 1.5 * x) * (1 - 0.35 * (1 - l));
+      const ZA = P.cRohr * MOL / P.qRohr, ZI = 345 * MOL / P.qSaug, eS = CV * P.tSaug * 1.4, kW = 100 * dt * P.flaeche, wS = 1 / Math.sqrt(R * P.tSaug), nu = P.rau * (0.35 + 0.65 * l), offen = P.klappe + (1 - P.klappe) * l, dA_ = P.dRohr, rV = P.steil / ATM, kF = P.fRohr, kFG = P.fAus, kM = P.fEnde, gE = P.gEnde, nR = P.zisch * l * (0.3 + 0.7 * x);
+      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.0004)), kH = 1 - Math.exp(-6.2832 * 300 / sr);
+      const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint; let summe = 0;
       for (let i = 0; i < RASTER; i++) {
-        const w0 = zu() * 2 - 1, wb = zu() * 2 - 1;
-        nA += (w0 - nA) * kn; nB += (wb - nB) * kn; hA += (nA - hA) * kh; hB += (nB - hB) * kh; tick *= kt; const mA = tick * (w0 - tA) * 0.5, mB = tick * (wb - tB) * 0.5; tA = w0; tB = wb;
-        let y = 0; if (mitAn) { y = a1 * y1 + a2 * y2 + ag * Q[i]; y2 = y1; y1 = y; }
-        O0[i] = V0[i] * am + (E0[i] + rg) * ra * (nA - hA) + y + mA; O1[i] = V1[i] * am + (E1[i] + rg) * ra * (nB - hB) + y + mB;
-        if (nK) {
-          pA += (w0 - pA) * kp;
-          for (let k = 0; k < nK; k++) {
-            const t = zeit + i / sr - kN[k]; if (t < 0) continue;
-            const q = t * kV[k], w = kA[k] * ((q < GN ? G0[q | 0] * 1.5 : 0) + 0.16 * kS[k] + 0.55 * pA * Math.min(1, t / 0.0006) * kR[k]), c = kC[k];
-            kC[k] = c * kWc[k] - kS[k] * kWs[k]; kS[k] = c * kWs[k] + kS[k] * kWc[k]; kR[k] *= kT[k]; if (kB[k]) O1[i] += w; else O0[i] += w;
+        phi += dphi; if (phi >= 1) phi -= 1; pSaug += dpS; p = (p + 1) & RM;
+        for (let g = 0; g < nG; g++) aG[g] = 0;
+        n0 += (zu() * 2 - 1 - n0) * kN; h0 += (n0 - h0) * kH; const w0r = n0 - h0;
+        let saug = 0;
+        for (let c = 0; c < n; c++) {
+          let w = phi - ver[c]; if (w < 0) w += 1; const w0 = W[c]; W[c] = w;
+          const vn = lese(VOL, w); let e = E[c], m = N[c], pc = e / (2.5 * V[c]); e -= pc * (vn - V[c]); V[c] = vn; e += kW * (400 - e / (CV * m));
+          if (w0 < 1 - vz && w >= 1 - vz) {
+            let gut = 1; const verd = F[c] / m;
+            if (aus || (K.tc > 0.1 && zu() < K.tc * 0.5)) gut = 0;
+            else { const misch = 1 - wirbel * Math.min(1, verd * 1.12), wurf = 1 - P.streu * zu(); gut = misch * 0.7 * wurf + (1 - misch) * (1 - 0.04 * P.streu * zu()); if (l < 0.12 && schub > 0.15 && zu() < P.patsch * schub) gut *= 0.45; }
+            if (gut > 0) K.zuendungen++; else K.aussetzer++;
+            zd[c] = gut * F[c] * HEIZ; zf[c] = 0; zue[c] = 0; zg[c] = gut; if (P.mech) tick = Math.max(tick, P.mech * (0.6 + 0.4 * zu()));
+            if (gut > 0 && danach > 0) { if (danach > 0.01) knall(danach * (0.7 + 0.3 * zu()), gr[c], 0.002); danach = 0; }
           }
+          if (zue[c] >= 0) { zue[c] += dphi; const q = zue[c] / dauer, z = q >= 1 ? 1 : WIEBE[(q * 256) | 0]; e += zd[c] * (z - zf[c]); zf[c] = z; if (q >= 1) { zue[c] = -1; F[c] *= 1 - zg[c]; } }
+          pc = e / (2.5 * vn);
+          // EINLASS: Ventil gegen das Saugrohr. ei = Welle, die vom offenen Ende kommt; geloest wird mit dem Druck, der sich dabei einstellt.
+          { const D = rD[c], q = p - dC[c], j = Math.floor(q), t = q - j, ei = D[j & RM] * (1 - t) + D[(j + 1) & RM] * t; let mi = 0; const k = lese(KI, w);
+            if (k > 0) { const pp = Math.max(2e4, pSaug + 2 * ei), d = pp - pc, vor = d > 0, ph = vor ? pp : pc, r = (vor ? pc : pp) / ph, a = r * 512, b = a | 0, kk = k * (PSI[b] + (PSI[b + 1] - PSI[b]) * (a - b)) * Math.sqrt(ph) * (vor ? wS : 1 / Math.sqrt(e / (2.5 * m))), z = kk * kk * (ZI + 1.4 * pc / m * dt), mm = 0.5 * (Math.sqrt(z * z + 4 * kk * kk * Math.abs(d)) - z);
+              mi = vor ? mm : -mm; if (vor) { const q = mm * dt; m += q; F[c] += q; e += q * eS; } else { const t = Math.min(0.4, mm * dt / m); m -= m * t; F[c] -= F[c] * t; e -= e * t * 1.4; } pc = e / (2.5 * vn); }
+            const ab = ei - ZI * mi; const C = rC[c]; C[p] = ab;                                      // Welle zum offenen Ende
+            const q2 = p - dC[c], j2 = Math.floor(q2), t2 = q2 - j2, am = C[j2 & RM] * (1 - t2) + C[(j2 + 1) & RM] * t2; fC[c] += (am - fC[c]) * 0.55; D[p] = -0.82 * fC[c]; saug += am + 0.82 * fC[c]; }
+          // AUSLASS
+          { const B = rB[c], q = p - dA[c], j = Math.floor(q), t = q - j, ei = B[j & RM] * (1 - t) + B[(j + 1) & RM] * t; let mi = 0; const k = lese(KE, w);
+            if (k > 0) { const pp = Math.max(2e4, ATM + 2 * ei), d = pc - pp, vor = d > 0, ph = vor ? pc : pp, r = (vor ? pp : pc) / ph, a = r * 512, b = a | 0, eT = vor ? e / (2.5 * m) : R * 800, kk = k * (PSI[b] + (PSI[b + 1] - PSI[b]) * (a - b)) * Math.sqrt(ph / eT), z = kk * kk * (ZA + 1.4 * pc / m * dt), mm = 0.5 * (Math.sqrt(z * z + 4 * kk * kk * Math.abs(d)) - z);
+              if (vor) { const t = Math.min(0.4, mm * dt / m); m -= m * t; F[c] -= F[c] * t; e -= e * t * 1.4; mi = mm; } else { const q = mm * dt; m += q; e += q * CV * 800 * 1.4; mi = -mm; }
+              fN[c] = mi; mi *= 1 + nu * w0r; }
+            const A = rA[c]; A[p] = ei + ZA * mi;
+            // Am Sammler angekommen: laute Stoesse laufen schneller (die Front wird steil), das macht Vollgas schaerfer
+            const y0 = A[(p - (dA[c] | 0)) & RM]; let D = dA[c] * (1 - Math.max(-0.15, Math.min(0.6, y0 * rV))); if (D < 1) D = 1; const q2 = p - D, j2 = Math.floor(q2), t2 = q2 - j2, am = A[j2 & RM] * (1 - t2) + A[(j2 + 1) & RM] * t2; fA[c] += (am - fA[c]) * kF; aG[gr[c]] += fA[c] * laut[c]; }
+          N[c] = m; E[c] = e > 1e-6 ? e : 1e-6;
+        }
+        // SAMMLER je Gruppe: Zylinderrohre und Abgasrohr treffen sich, jede Welle verteilt sich nach Querschnitt
+        for (let k = 0; k < nK; k++) { const t = kt[k]; kt[k] = t + dt; if (t >= 0) { const q = t / kd[k]; aG[ks[k]] += kn[k] * (q < 1 ? Math.sin(Math.PI * q) : 0) * (1 + 0.5 * w0r); if (q > 1) { nK--; kn[k] = kn[nK]; kt[k] = kt[nK]; kd[k] = kd[nK]; ks[k] = ks[nK]; k--; } } }
+        for (let g = 0; g < nG; g++) { const q = p - dG[g], j = Math.floor(q), t = q - j, zr = tG[g][j & RM] * (1 - t) + tG[g][(j + 1) & RM] * t; bG[g] = zr; }
+        for (let g = 0; g < nG; g++) { const pj = 2 * (aG[g] + yC * bG[g]) / (P.gruppen[g].n + yC); aG[g] = pj; fG[g] += (pj - bG[g] - fG[g]) * kFG; sG[g][p] = fG[g] * tL; }
+        for (let c = 0; c < n; c++) rB[c][p] = (aG[gr[c]] - fA[c]) * dA_;
+        // ENDROHRE: getrennt (jede Gruppe ihr eigenes) oder vereint (alle treffen sich)
+        for (let k = 0; k < nT; k++) { const q = p - dE[k], j = Math.floor(q), t = q - j; aT[k] = rF[k][j & RM] * (1 - t) + rF[k][(j + 1) & RM] * t; }
+        for (let g = 0; g < nG; g++) { const q = p - dG[g], j = Math.floor(q), t = q - j; bG[g] = sG[g][j & RM] * (1 - t) + sG[g][(j + 1) & RM] * t; }
+        for (let k = 0; k < nT; k++) {
+          let zsum = 0, m = 0; for (let g = 0; g < nG; g++) if (vereint || P.gruppen[g].ende === k) { zsum += bG[g]; m++; }
+          if (vereint) for (let q = 0; q < nT; q++) zsum += yT * aT[q]; else zsum += yT * aT[k];
+          const pj = 2 * zsum / (m + yT * (vereint ? nT : 1)); for (let g = 0; g < nG; g++) if (vereint || P.gruppen[g].ende === k) tG[g][p] = (pj - bG[g]) * dA_ * tR;
+          rE[k][p] = pj - aT[k];
+        }
+        n1 += (zu() * 2 - 1 - n1) * kN; h1 += (n1 - h1) * kH; n2 += (zu() * 2 - 1 - n2) * kN; h2 += (n2 - h2) * kH;
+        let o0 = 0, o1 = 0;
+        for (let k = 0; k < nT; k++) {
+          const q = p - dE[k], j = Math.floor(q), t = q - j, am = rE[k][j & RM] * (1 - t) + rE[k][(j + 1) & RM] * t; fE[k] += (am - fE[k]) * kM; const zr = -gE * fE[k]; rF[k][p] = zr;
+          const U = (am - zr) / ATM, y = (U - U0[k]) * P.abstr + U * U * (k ? n2 - h2 : n1 - h1) * nR * 2 ; U0[k] = U; const yy = y * P.enden[k].laut; if (P.enden[k].seite) o1 += yy; else o0 += yy;
+        }
+        // Ansauggeraeusch: was an den offenen Saugrohren ankommt, durch die Drosselklappe
+        const sa = saug / ATM; an0 += (sa - an0) * P.fSaug; const an = (an0 - an1) * P.ansaug * offen * 0.5; an1 = an0;
+        const wz = zu() * 2 - 1; tick *= ktk; const mT = tick * (wz + tA) * 0.5; tA = wz;
+        const a = o0 + an, b = o1 + an; summe += (a + b) * (a + b); O0[i] = a; O1[i] = b; TK[i] = mT;
+      }
+      // PEGEL: zwischen Leerlauf und Vollgas liegen echte 40 dB. Ein Aussteuern wie an einer Kamera im Auto holt das Leise heran,
+      // laesst aber jeden Lastwechsel hoerbar. Die Verstaerkung laeuft als Rampe, damit sie selbst nie knackt.
+      summe /= RASTER; huell += (summe - huell) * (1 - Math.exp(-bt / (summe > huell ? 0.02 : 0.22)));
+      const G = P.ausgleich, gN = G ? G.length - 1 : 1, xg = Math.max(0, Math.min(gN - 0.001, ((K.rpm - P.min) / (P.max - P.min) - 0.04) / 0.96 * gN)), jg = xg | 0, gNeu = P.pegel * (G ? G[jg] + (G[jg + 1] - G[jg]) * (xg - jg) : 1) * Math.pow(huell + 1e-9, -0.5 * P.naehe) * duck, gs = (gNeu - gAlt) / RASTER; let g = gAlt; if (!(g > 0)) g = gNeu;
+      for (let i = 0; i < RASTER; i++) { g += gs; O0[i] = O0[i] * g + TK[i]; O1[i] = O1[i] * g + TK[i]; }
+      gAlt = gNeu;
+      if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.25 + 0.55 * zu()) * (0.4 + 0.6 * frisch), zu() * 7 | 0, 0); pause = 0.045 + 0.12 * zu(); }
+    };
+    K.fuellen = (L, Re, m) => { for (let i = 0; i < m; i++) { if (pos >= RASTER * TEIL) { block(); pos = 0; } const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j]; L[i] = v0 + (a - v0) * t; Re[i] = v1 + (b - v1) * t; if (t === 1) { v0 = a; v1 = b; } pos++; } };
+    K.phase = () => phi;
+    K.lage = () => ({ druck: Array.from(E, (e, i) => e / 2.5 / V[i] / ATM), frisch: Array.from(F, (f, i) => f / N[i]), saug: pSaug / ATM, menge: Array.from(N) });
+    return K;
+  }
+
+  // ---- 2. DIE TAFEL: derselbe Motor, fertig gerechnet -------------------------------------------------------------
+  // Je Drehzahl und Last drei volle Takte (720 Grad), auf 1024 Punkte je Takt gebracht und in sich geschlossen.
+  function motorSynthTafel(P, Kern) {
+    const sr = 24000, N = 1024, Z = 3, R = 7, rpm = [], d = [];
+    for (let r = 0; r < R; r++) {
+      const u = P.min * Math.pow(P.max / P.min, r / (R - 1)); rpm.push(u);
+      for (let l = 0; l < 2; l++) {
+        const K = Kern(sr), takt = sr * 120 / u; K.samen(31 + r); K.setze(Object.assign({}, P, { wandern: 0 })); K.start(u, l);
+        const vor = Math.round((1 - K.phase()) * takt), m = vor + Math.ceil(takt * (Z + 0.3)) + 4, a = [new Float32Array(m), new Float32Array(m)]; K.fuellen(a[0], a[1], m);
+        for (const x of a) {
+          const y = new Float32Array(N * Z + 1), h = N >> 2, hol = (q) => { const p = vor + q * takt / N, j = Math.floor(p), t = p - j; return x[j] + (x[j + 1] - x[j]) * t; };
+          for (let i = 0; i < N * Z; i++) y[i] = hol(i);
+          for (let i = 0; i < h; i++) { const t = i / h; y[i] = y[i] * t + hol(N * Z + i) * (1 - t); }
+          y[N * Z] = y[0]; d.push(y);
         }
       }
-      if (!mitAn) y1 = y2 = 0;
-      phi = ende; zeit += dt;
-      for (let k = 0; k < nK; k++) if (zeit - kN[k] > 0.16) { nK--; for (const F of [kA, kN, kV, kT, kC, kS, kWc, kWs, kR, kB]) F[k] = F[nK]; k--; }
-      if (phi > 4096) { phi -= 4096; for (const z of Z) z.naechst -= 4096; for (let k = 0; k < nE; k++) eP[k] -= 4096; }
+    }
+    let laut = 0; for (let i = 0; i < d.length; i++) if (i & 2) for (const v of d[i]) laut = Math.max(laut, Math.abs(v));
+    return { rpm, d, N, Z, laut };   // laut: hoechste Spitze unter Vollgas, daran misst sich ein Knaller
+  }
+  // Spielt eine Tafel mit denselben Rufen wie der Kern. In sich geschlossen (Tonfaden).
+  function motorSynthSpieler(sr) {
+    let s = 4711, P = null, T = null, ph = 0, rpm = 1000, last = 0, schnitt = 0, gasN = 0, gasL = 0, begr = false, bT = 0, bAus = false, dr = 0, g = 1, kA = 0, kT = 0, kD = 1, kR = 0, kS = 0, danach = 0, warLast = 0, frisch = 0, pause = 0;
+    const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
+    const K = { rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0, samen: (x) => { s = x | 1; }, setze: (p, t) => { P = p; T = t; ph = zu() * T.Z; }, start: (r, l) => { K.rpm = K.rpmZ = rpm = r; K.last = K.lastZ = last = l; } };
+    const knall = (st) => { if (st > 0 && K.knallLaut > 0) { K.knaller++; kA = st * K.knallLaut; kT = 0; kD = 0.0012 + 0.0012 * zu(); } };
+    K.ereignis = (e) => {
+      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = e.knall || 0; }
+      if (e.gas > 0) { gasN = e.gas / 1000; gasL = e.last === undefined ? 0.75 : e.last; }
+      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall);
+      if (e.begr !== undefined) { begr = !!e.begr; bT = 0; bAus = false; } if (e.tc !== undefined) K.tc = e.tc; if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
     };
-    K.fuellen = (L, R, n) => {
+    K.fuellen = (L, Re, n) => {
+      const dt = 1 / sr, bt = n / sr, zieh = (x, z, t) => x + (z - x) * (1 - Math.exp(-bt / t)), R = T.rpm.length, H = T.N * T.Z, r0 = rpm, l0 = last, g0 = g;
+      rpm = K.rpm = zieh(rpm, K.rpmZ, 0.014); last = K.last = zieh(last, gasN > 0 ? Math.max(gasL, K.lastZ) : K.lastZ, 0.025); gasN -= bt; pause -= bt;
+      if (last > 0.5) warLast = 1; else if (warLast && last < 0.12 && !(schnitt > 0)) { warLast = 0; frisch = Math.min(1, Math.max(0, (rpm / P.max - 0.35) * 2.5)); }
+      frisch *= Math.exp(-bt / 0.7); if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.25 + 0.5 * zu())); pause = 0.05 + 0.12 * zu(); }
+      if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.04 : 0.06; } }
+      const aus = schnitt > 0 || (begr && bAus); schnitt -= bt; if (!aus && danach > 0 && schnitt <= 0) { knall(danach); danach = 0; }
+      g = zieh(g, aus ? 0.16 : 1, 0.006); dr += (zu() - 0.5) * 0.1 - dr * 0.02;
+      const f = rpm / 120 * (1 + dr * P.wandern), q = Math.max(0, Math.min(R - 1.001, Math.log(rpm / T.rpm[0]) / Math.log(T.rpm[1] / T.rpm[0]))), r = q | 0, u = q - r, D = T.d, a = 4 * r, w = Math.pow(Math.max(0, Math.min(1, last)), 0.8), w0 = Math.pow(Math.max(0, Math.min(1, l0)), 0.8);
       for (let i = 0; i < n; i++) {
-        if (pos >= RASTER * TEIL) { block(); pos = 0; }
-        const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j];
-        L[i] = v0 + (a - v0) * t; R[i] = v1 + (b - v1) * t; if (t === 1) { v0 = a; v1 = b; } pos++;
+        const t = i / n, z = ph * T.N, j = z | 0, v = z - j, wl = w0 + (w - w0) * t, gg = g0 + (g - g0) * t, A = (1 - u) * (1 - wl) * gg, B = (1 - u) * wl * gg, C = u * (1 - wl) * gg, E = u * wl * gg;
+        const p = (X) => X[j] + (X[j + 1] - X[j]) * v; let x = A * p(D[a]) + B * p(D[a + 2]) + C * p(D[a + 4]) + E * p(D[a + 6]), y = A * p(D[a + 1]) + B * p(D[a + 3]) + C * p(D[a + 5]) + E * p(D[a + 7]);
+        if (kA > 0) { kS += (zu() * 2 - 1 - kS) * 0.35; const o = kA * T.laut * ((kT < kD ? Math.sin(Math.PI * kT / kD) : 0) + 0.5 * kS * Math.exp(-kT / 0.006)); kT += dt; if (kT > 0.05) kA = 0; x += o; y += o; }
+        L[i] = x; Re[i] = y; ph += f * dt; if (ph >= T.Z) ph -= T.Z; if (j < 0 || j >= H) ph = 0;
       }
+      K.zuendungen += f * bt * P.zyl.length * (aus ? 0 : 1);
     };
     return K;
   }
 
-  // ---- 2. DIE ANTWORT VON AUSPUFF UND KAROSSERIE ------------------------------------------------------------------
-  // Auch diese beiden Funktionen sind in sich geschlossen: sie laufen in einem Web Worker, damit die Fahrt nicht ruckelt.
+  // ---- 3. AUSPUFF UND LAUTHEIT ------------------------------------------------------------------------------------
+  // Auch diese Funktionen sind in sich geschlossen: sie laufen in einem Web Worker, damit die Fahrt nicht ruckelt.
   function motorSynthFFT(re, im, inv) {
     const n = re.length;
     for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
@@ -151,166 +215,117 @@
     }
     if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
   }
-  // Gibt { ir: [A->L, A->R, B->L, B->R], pegel } zurueck. `Kern` und `FFT` kommen als Parameter, weil im Worker nichts sonst da ist.
-  function motorSynthAntwort(P, sr, Kern, FFT) {
-    const N = sr > 60000 ? 32768 : 16384, H = N >> 1, M = Math.round(sr * P.irS); let s = (P.samen || 4711) | 1;
-    const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }, nor = () => zu() + zu() + zu() + zu() - 2;
-    const k48 = 48000 / sr, lp = (a) => 1 - Math.pow(1 - a, k48);
-    // Rohr: Rueckkopplung mit Laufzeit; die zurueckgeworfene Welle ist dunkler als die durchgelassene.
-    const rohr = (x, hz, g, a) => { const D = sr / hz, j = Math.floor(D), t = D - j, y = new Float64Array(x.length); let z = 0; for (let i = 0; i < x.length; i++) { const p = i - j >= 0 ? y[i - j] : 0, q = i - j - 1 >= 0 ? y[i - j - 1] : 0; z += (p + (q - p) * t - z) * a; y[i] = x[i] + g * z; } return y; };
-    // Je Bank ein Mittenweg und ein Seitenweg: links = Mitte + Seite, rechts = Mitte - Seite. Die Monosumme (Handylautsprecher)
-    // ist damit genau der Mittenweg, ohne Kammfilter durch Laufzeiten zwischen den Ohren.
-    const wege = [];
-    for (let bank = 0; bank < 2; bank++) for (let seite = 0; seite < 2; seite++) {
-      const x = new Float64Array(N), t0 = 0.0004 + bank * P.bankMs / 1000, leg = (t, g) => { const i = t * sr, j = Math.floor(i), f = i - j; if (j + 1 < N) { x[j] += g * (1 - f); x[j + 1] += g * f; } };
-      if (!seite) leg(t0, 1);
-      for (let k = 0; k < (seite ? 9 : P.spiegel); k++) leg(t0 + (seite ? 0.0002 : 0.0009) + 0.011 * Math.pow(zu(), 1.3), (zu() < 0.5 ? -1 : 1) * (seite ? 0.5 * P.breite : P.spiegelG) * Math.exp(-k * 0.16) * (0.5 + 0.5 * zu()));
-      const y = rohr(rohr(x, P.rohr1 * (1 + 0.03 * bank) * 2, -P.rohr1G, lp(0.09)), P.rohr2 * (1 - 0.04 * bank), P.rohr2G, lp(0.06));
-      // Diffuser Nachhall von Karosserie und Umgebung: Rauschen, Hoehen klingen schneller ab
-      let l = 0; for (let i = Math.round(t0 * sr); i < M; i++) { const t = i / sr, r = nor(); l += (r - l) * (0.12 + 0.88 * Math.exp(-t / 0.02)); y[i] += l * P.hall * (seite ? 1.6 : 1) * Math.exp(-6.9 * t / P.hallS) * Math.min(1, t / 0.0015); }
-      for (let i = M - 600; i < N; i++) y[i] *= i < M ? 0.5 + 0.5 * Math.cos(Math.PI * (i - M + 600) / 600) : 0;
-      wege.push(y);
+  // Gibt { ir: [A->L, A->R, B->L, B->R], ausgleich, pegel } zurueck. `roh` ist die Auspuffantwort als Int16Array mit `rate` Hz.
+  // `gemerkt`: ein frueher gerechneter Ausgleich desselben Motors, dann entfaellt der teure Teil (die Messung).
+  function motorSynthAntwort(P, sr, roh, rate, Kern, FFT, gemerkt) {
+    const N = sr > 60000 ? 32768 : 16384, H = N >> 1, M = Math.min(N >> 1, Math.round(sr * P.irS));
+    // Groesse: ein groesserer Topf klingt tiefer und laenger (gestreckte Antwort). `ohr` verstimmt die Ohren minimal gegeneinander.
+    const strecke = (gr) => { const y = new Float64Array(M), q = rate / sr / gr; for (let i = 0; i < M; i++) { const p = i * q, j = Math.floor(p), t = p - j; if (j + 1 >= roh.length) break; y[i] = (roh[j] + (roh[j + 1] - roh[j]) * t) * Math.exp(-i / sr / P.irAus) * (i > M - 400 ? (M - i) / 400 : 1); } return y; };
+    const filter = (x, b0, b1, b2, a1, a2) => { let p = 0, q = 0, r = 0, s = 0; for (let i = 0; i < x.length; i++) { const v = x[i], y = b0 * v + b1 * p + b2 * q - a1 * r - a2 * s; q = p; p = v; s = r; r = y; x[i] = y; } return x; };
+    const kuhschwanz = (x, f, db, hoch) => { const A = Math.pow(10, db / 40), w = 2 * Math.PI * f / sr, c = Math.cos(w), al = Math.sin(w) / 2 * Math.SQRT2, q = 2 * Math.sqrt(A) * al, z = hoch ? 1 : -1, a0 = A + 1 - z * (A - 1) * c + q; return filter(x, A * (A + 1 + z * (A - 1) * c + q) / a0, -2 * z * A * (A - 1 + z * (A + 1) * c) / a0, A * (A + 1 + z * (A - 1) * c - q) / a0, 2 * z * (A - 1 - z * (A + 1) * c) / a0, (A + 1 - z * (A - 1) * c - q) / a0); };
+    const hochpass = (x, f) => { const w = 2 * Math.PI * f / sr, c = Math.cos(w), al = Math.sin(w) / Math.SQRT2, a0 = 1 + al; return filter(x, (1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, -2 * c / a0, (1 - al) / a0); };
+    // Grundabgleich fuer alle Motoren gleich (kein Angleichen der Motoren aneinander): gegen den Mittelwert von 36 freien
+    // Aufnahmen (CC0) waren die Hoehen 12 dB zu leise. 8 davon kommen zurueck; ganz so hell wie dort soll es nicht werden.
+    const bau = (ohr) => { const y = hochpass(kuhschwanz(kuhschwanz(kuhschwanz(kuhschwanz(strecke(P.irGroesse * ohr), 160, P.bass, false), 2400, P.hoehen, true), 850, 9, true), 105, 5, false), 32); let e = 0; for (const v of y) e += v * v; e = 1 / Math.sqrt(e); return y.map((v) => v * e); };
+    const eins = P.enden.length < 2, fern = eins ? 1 : P.trennung, h = [[1, eins ? 0.998 : 1], [fern, 1.004], [fern, 0.996], [1, eins ? 1.002 : 1.001]].map(([g, o]) => bau(o).map((v) => v * g));
+    // Spitze Resonanzen der Antwort zur Haelfte abtragen: sie pfeifen, sobald eine Motorordnung darauf steht. Dazu wird jede
+    // Frequenz mit dem Mittel ihrer Umgebung (rund eine Terz) verglichen.
+    const sp = (x) => { const a = new Float64Array(N), b = new Float64Array(N); for (let i = 0; i < x.length; i++) a[i] = x[i]; FFT(a, b); return [a, b]; };
+    for (const m of h) {
+      const [a, b] = sp(m), kum = new Float64Array(H + 2); for (let k = 0; k <= H; k++) kum[k + 1] = kum[k] + a[k] * a[k] + b[k] * b[k];
+      for (let k = 1; k <= H; k++) { const u = Math.floor(k * 0.87), o = Math.min(H, Math.max(u + 3, Math.ceil(k * 1.15))), q = (a[k] * a[k] + b[k] * b[k]) / ((kum[o + 1] - kum[u]) / (o - u + 1) + 1e-12), g = q > 1 ? Math.pow(q, -0.3) : 1; a[k] *= g; b[k] *= g; if (k < H) { a[N - k] *= g; b[N - k] *= g; } }
+      FFT(a, b, true); for (let i = 0; i < M; i++) m[i] = a[i] * (i > M - 400 ? (M - i) / 400 : 1);
     }
-    // Klangkurve: die auf Terzbreite geglaettete Antwort durch die Zielkurve ersetzen, minimalphasig (Cepstrum)
-    const p = new Float64Array(H + 1), kum = new Float64Array(H + 2);
-    const spek = wege.map((y, w) => { const re = Float64Array.from(y), im = new Float64Array(N); FFT(re, im); if (!(w & 1)) for (let k = 0; k <= H; k++) p[k] += (re[k] * re[k] + im[k] * im[k]) / 2; return [re, im]; });
-    for (let k = 0; k <= H; k++) kum[k + 1] = kum[k] + p[k];
-    const Q = P.kurve, ziel = (f) => { if (f <= Q[0][0]) return Q[0][1] + 24 * Math.log2(Math.max(f, 5) / Q[0][0]); for (let i = 1; i < Q.length; i++) if (f <= Q[i][0]) { const t = Math.log(f / Q[i - 1][0]) / Math.log(Q[i][0] / Q[i - 1][0]); return Q[i - 1][1] + (Q[i][1] - Q[i - 1][1]) * (0.5 - 0.5 * Math.cos(Math.PI * t)); } const e = Q[Q.length - 1]; return e[1] - 18 * Math.log2(f / e[0]); };
-    const re = new Float64Array(N), im = new Float64Array(N);
-    for (let k = 0; k <= H; k++) { const a = Math.max(0, Math.floor(k * 0.86)), b = Math.min(H, Math.max(a + 2, Math.ceil(k * 1.16))), v = (ziel(Math.max(1, k * sr / N)) - 10 * Math.log10((kum[b + 1] - kum[a]) / (b - a + 1) + 1e-9)) * Math.LN10 / 20; re[k] = v; if (k && k < H) re[N - k] = v; }
-    FFT(re, im, true); for (let i = 1; i < H; i++) { re[i] *= 2; re[N - i] = 0; } im.fill(0); FFT(re, im);
-    for (let k = 0; k < N; k++) { const g = Math.exp(re[k]), w = im[k]; re[k] = g * Math.cos(w); im[k] = g * Math.sin(w); }
-    const h = spek.map(([a, b]) => { const x = new Float64Array(N), y = new Float64Array(N); for (let k = 0; k < N; k++) { x[k] = a[k] * re[k] - b[k] * im[k]; y[k] = a[k] * im[k] + b[k] * re[k]; } FFT(x, y, true); const r = new Float32Array(M); for (let i = 0; i < M; i++) r[i] = x[i] * (i > M - 400 ? 0.5 + 0.5 * Math.cos(Math.PI * (i - M + 400) / 400) : 1); return r; });
-    // Pegel: 0,3 s Vollgas bei 80 % der Drehzahl rechnen und A-bewertet messen - so klingen alle Motoren gleich laut. Der
-    // unbewertete Pegel ist gedeckelt (voll): ein tiefer Vierzylinder wuerde sonst nur noch den Lautsprecher bewegen.
-    const K = Kern(sr), L = new Float32Array(N), R = new Float32Array(N), leer = new Float32Array(2048); K.samen(977); K.setze(P); K.start(P.min + 0.8 * (P.max - P.min), 1); K.fuellen(leer, leer, 2048); K.fuellen(L, R, N);
-    const sp = (x) => { const a = new Float64Array(N), b = new Float64Array(N); for (let i = 0; i < x.length; i++) a[i] = x[i]; FFT(a, b); return [a, b]; }, fenster = (x) => x.map((v, i) => v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N)));
-    const A = sp(fenster(L)), B = sp(fenster(R)), hA = sp(h[0]), hB = sp(h[2]); let e = 0, v = 0;
-    for (let k = 1; k < H; k++) { const f2 = Math.pow(k * sr / N, 2), a = 148693636 * f2 * f2 / ((f2 + 424.36) * Math.sqrt((f2 + 11599.29) * (f2 + 544496.41)) * (f2 + 148693636)) * 1.2589; const x = A[0][k] * hA[0][k] - A[1][k] * hA[1][k] + B[0][k] * hB[0][k] - B[1][k] * hB[1][k], y = A[0][k] * hA[1][k] + A[1][k] * hA[0][k] + B[0][k] * hB[1][k] + B[1][k] * hB[0][k]; e += (x * x + y * y) * a * a; v += x * x + y * y; }
-    const dB = (q) => 10 * Math.log10(q * 2 / (N * N) / 0.375 + 1e-20), pegel = dB(e), g = Math.pow(10, Math.min(P.laut - pegel, P.voll - dB(v)) / 20), misch = (m, q, v) => m.map((a, i) => (a + v * q[i]) * g);
-    return { ir: [misch(h[0], h[1], 1), misch(h[0], h[1], -1), misch(h[2], h[3], -1), misch(h[2], h[3], 1)], pegel };
+    if (gemerkt) return { ir: h.map((m) => Float32Array.from(m)), ausgleich: gemerkt };
+    // LAUTHEIT: Vollgas bei fuenfzehn Drehzahlen rechnen und A-bewertet messen. Daraus kommt der Pegel des Motors und ein Ausgleich
+    // ueber die Drehzahl: ohne ihn droehnt jeder Motor dort, wo eine Ordnung auf eine Rohrresonanz trifft. Der unbewertete Pegel
+    // ist gedeckelt (voll), sonst bewegte ein tiefer Vierzylinder nur noch den Lautsprecher.
+    const n = N >> 1, K = Kern(sr), L = new Float32Array(n), R = new Float32Array(n), hS = h.map(sp), fenster = (x) => x.map((v, i) => v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n))), dB = (q) => 10 * Math.log10(q * 2 / (N * n) / 0.375 + 1e-20);
+    const ausgleich = []; K.samen(977); K.setze(Object.assign({}, P, { ausgleich: null }));
+    for (let r = 0; r < 15; r++) {
+      const x = r / 14; K.start(P.min + (0.04 + 0.96 * x) * (P.max - P.min), 1, 2.5); K.fuellen(L, R, 1024); K.fuellen(L, R, n); const A = sp(fenster(L)), B = sp(fenster(R)); let e = 0, v = 0;
+      for (let k = 1; k < H; k++) { const f2 = Math.pow(k * sr / N, 2), a = 148693636 * f2 * f2 / ((f2 + 424.36) * Math.sqrt((f2 + 11599.29) * (f2 + 544496.41)) * (f2 + 148693636)) * 1.2589; // jedes Ohr fuer sich: die Antworten links und rechts sind verschieden, ihr Mittel loescht sich zum Teil aus
+        for (let o = 0; o < 2; o++) { const p = hS[o], q = hS[o + 2], x = A[0][k] * p[0][k] - A[1][k] * p[1][k] + B[0][k] * q[0][k] - B[1][k] * q[1][k], y = A[0][k] * p[1][k] + A[1][k] * p[0][k] + B[0][k] * q[1][k] + B[1][k] * q[0][k], z = (x * x + y * y) / 2; e += z * a * a; v += z; } }
+      ausgleich.push(Math.min(P.laut - 6 * (1 - x) - dB(e), P.voll - 3 * (1 - x) - dB(v)));
+    }
+    // Geglaettet, aber nie viel mehr Verstaerkung als an der Stelle selbst oder nebenan gut ist: sonst bruellt eine Resonanz auf.
+    const nb = (i) => ausgleich[Math.max(0, Math.min(14, i))], glatt = ausgleich.map((v, i) => Math.min(0.5 * v + 0.25 * nb(i - 1) + 0.25 * nb(i + 1), v + 1.5, nb(i - 1) + 5, nb(i + 1) + 5));
+    return { ir: h.map((m) => Float32Array.from(m)), ausgleich: glatt.map((v) => Math.pow(10, v / 20)), pegel: ausgleich[12] };
   }
 
-  // ---- 3. DIE MOTOREN ----------------------------------------------------------------------------------------------
-  // Je Motor: Zuendfolge als Folge der Auspuffbaenke (A/B, gleichmaessig ueber 720 Grad), Leerlauf, Begrenzer, Lader,
-  // Knallfreude (wie bisher in loops.json) und die Abweichungen vom Grundsatz. Die Zuendfolgen stammen aus
-  // tools/engine_synth.py; die Klangfarben sind gewaehlt, nicht gemessen:
-  //   hell  Schaerfe der Gasstoesse     rau/rauHz  Stroemungsrauschen     bauch  Hz der tiefen Betonung     hoch  dB in den Hoehen
-  //   b2    Anteil der zweiten Bank (kleiner = rauer und tiefer)          gst    Ungleichheit der Zylinder  sl     unrunder Leerlauf
-  //   ans   Ansauggeraeusch             me         Ventiltrieb            r1/r2  Resonanz Kruemmer/Endrohr in Hz
-  const MOTOR_SYNTH_GRUND = { lee: 0.38, leerlauf: 0.8, streu: 0.12, streuLeer: 0.22, zitter: 0.8, hell: 0.5, wuchs: 0.5, rau: 0.4, rauWuchs: 0.8, rauGrund: 0.25, rauHz: 2000, rauTief: 350,
-    wandern: 0.0015, wogen: 0.05, ansaug: 0, ansHz: 240, ansQ: 2.5, mech: 0, blubb: 0.5, knall: 0.6, irS: 0.16, spiegel: 4, spiegelG: 0.18, breite: 0.5, rohr1: 170, rohr1G: 0.35, rohr2: 140, rohr2G: 0.35,
-    hall: 0.012, hallS: 0.08, bankMs: 0.6, laut: -15, voll: -9, samen: 4711 };
-  const MOTOR_SYNTH_KURVE = [[45, -10], [80, 2], [125, 6], [200, 5], [260, 2], [330, -4], [500, -9], [800, -10], [1500, -11], [3000, -16], [5000, -20], [8000, -25], [12000, -33]];
-  const MOTOR_SYNTH = (() => {
-    const X1 = 'ABABBABA', X2 = 'ABAABABB', X3 = 'ABBABAAB', FP = 'ABABABAB', V6 = 'ABABAB', V10 = 'ABABABABAB', V12 = 'ABABABABABAB', R4 = 'ABBA', B4 = 'AABB';
-    return {
-      // GT3 und GT-Rennmotoren
-      p992gt3r: [V6, 1200, 8800, 0, 0.55, { hell: 0.8, rau: 0.42, rauHz: 2300, bauch: 165, hoch: 1, b2: 0.7, gst: 0.10, ans: 0.5, ansHz: 300, r1: 244, r2: 165 }],
-      m4gt3: [V6, 1300, 7200, 1, 0.61, { hell: 0.45, rau: 0.46, bauch: 142, hoch: -1, b2: 0.72, gst: 0.13, r1: 213, r2: 120 }],
-      mustang: [X1, 1200, 7000, 0, 0.57, { bauch: 122, b2: 0.8, gst: 0.13, r1: 141, r2: 118 }],
-      mustang2v: [X1, 1200, 8340, 0, 0.55, { hell: 0.58, rau: 0.42, bauch: 126, hoch: 0.5, b2: 0.72, gst: 0.14, r1: 150, r2: 130 }],
-      c6r: [X1, 1100, 7200, 0, 0.57, { hell: 0.55, rau: 0.38, bauch: 116, b2: 0.85, gst: 0.12, r1: 156, r2: 112 }],
-      c5r: [X1, 1050, 6800, 0, 0.59, { hell: 0.5, rau: 0.42, bauch: 110, hoch: -1, b2: 0.78, gst: 0.14, r1: 167, r2: 104 }],
-      z06gt3r: [FP, 1300, 8600, 0, 0.67, { hell: 0.8, rau: 0.35, bauch: 160, hoch: 1, b2: 0.62, gst: 0.09, r1: 250, r2: 165 }],
-      amggt3: [X2, 1200, 7700, 0, 0.6, { hell: 0.5, rau: 0.38, bauch: 118, b2: 0.75, gst: 0.13, r1: 172, r2: 122 }],
-      amg_gt3: [X2, 1200, 7600, 0, 0.55, { hell: 0.52, bauch: 122, b2: 0.7, gst: 0.14, r1: 172, r2: 128 }],
-      amg_gt3_dunkel: [X2, 1200, 7600, 0, 0.75, { hell: 0.35, rau: 0.34, bauch: 106, hoch: -4, b2: 0.65, gst: 0.15, r1: 160, r2: 100 }],
-      f296gt3: [V6, 1400, 8000, 1, 0.63, { hell: 0.65, rau: 0.42, bauch: 172, b2: 0.6, gst: 0.09, r1: 278, r2: 170 }],
-      huracan: [V10, 1400, 8700, 0, 0.59, { hell: 0.9, rau: 0.26, bauch: 185, hoch: 1, b2: 0.6, gst: 0.09, ans: 0.4, ansHz: 320, r1: 260, r2: 180 }],
-      huracan_gt3_evo: [V10, 1400, 8600, 0, 0.45, { hell: 0.9, rau: 0.28, bauch: 178, hoch: 1, b2: 0.55, gst: 0.11, r1: 250, r2: 172 }],
-      vantagegt3: [X2, 1200, 7200, 0, 0.65, { hell: 0.4, rau: 0.5, bauch: 120, hoch: -2, b2: 0.75, gst: 0.12, r1: 192, r2: 112 }],
-      f1_2026: [V6, 4200, 12500, 1, 0.37, { hell: 0.55, rau: 0.48, rauHz: 2800, bauch: 200, hoch: -1, b2: 0.58, gst: 0.08, r1: 294, r2: 190 }],
-      rs5dtm: [R4, 1600, 9500, 1, 0.75, { hell: 0.6, rau: 0.5, rauHz: 2300, bauch: 152, b2: 0.8, gst: 0.12, r1: 300, r2: 150 }],
-      impalanascar: [X2, 1000, 9800, 0, 0.63, { hell: 0.75, rau: 0.5, rauHz: 2300, bauch: 130, hoch: 1.5, b2: 0.88, gst: 0.15, streu: 0.15, r1: 167, r2: 150 }],
-      // Historische Rennwagen
-      gt40: [X2, 900, 6500, 0, 0.54, { hell: 0.6, rau: 0.45, bauch: 124, b2: 0.85, gst: 0.16, sl: 0.3, ans: 0.4, ansHz: 260, me: 0.04, r1: 147, r2: 135 }],
-      lolat70: [X3, 1000, 7000, 0, 0.59, { hell: 0.65, rau: 0.45, bauch: 130, hoch: 1, b2: 0.85, gst: 0.15, sl: 0.3, ans: 0.4, ansHz: 270, me: 0.04, r1: 192, r2: 145 }],
-      f330p4: [V12, 1400, 8200, 0, 0.6, { hell: 0.85, rau: 0.34, bauch: 188, hoch: 1, b2: 0.65, gst: 0.11, ans: 0.5, ansHz: 330, me: 0.03, r1: 250, r2: 185 }],
-      mc12: [V12, 1300, 7800, 0, 0.56, { hell: 0.75, rau: 0.32, bauch: 174, b2: 0.6, gst: 0.10, r1: 227, r2: 168 }],
-      listerstorm: [V12, 1100, 8000, 0, 0.6, { hell: 0.65, rau: 0.4, bauch: 150, b2: 0.65, gst: 0.12, r1: 227, r2: 140 }],
-      p935k4: [V6, 1200, 8500, 1, 0.51, { hell: 0.45, rau: 0.55, bauch: 140, hoch: -2, b2: 0.75, gst: 0.13, r1: 300, r2: 125 }],
-      capri_zakspeed: [R4, 1800, 9500, 1, 0.48, { hell: 0.6, rau: 0.5, bauch: 146, b2: 0.84, gst: 0.13, r1: 300, r2: 145 }],
-      // Strassenwagen
-      countach: [V12, 900, 7500, 0, 0.54, { hell: 0.7, rau: 0.36, bauch: 164, hoch: -1, b2: 0.6, gst: 0.12, ans: 0.55, ansHz: 300, me: 0.03, r1: 192, r2: 150 }],
-      demon: [X3, 750, 6500, 0, 0.48, { hell: 0.45, bauch: 96, hoch: -2, b2: 0.85, gst: 0.15, sl: 0.3, r1: 131, r2: 88 }],
-      mustang68: [X2, 700, 6000, 0, 0.47, { hell: 0.4, rau: 0.36, bauch: 100, hoch: -3, b2: 0.85, gst: 0.17, sl: 0.34, me: 0.03, r1: 128, r2: 92 }],
-      blazer90: [X3, 650, 5000, 0, 0.39, { hell: 0.3, rau: 0.3, bauch: 95, hoch: -6, b2: 0.85, gst: 0.12, sl: 0.26, me: 0.03, r1: 125, r2: 80 }],
-      fordtudor37: [X1, 550, 3800, 0, 0.3, { hell: 0.2, rau: 0.28, bauch: 90, hoch: -7, b2: 0.9, gst: 0.18, sl: 0.34, me: 0.06, r1: 119, r2: 78 }],
-      impreza99: [B4, 850, 7500, 1, 0.63, { hell: 0.4, rau: 0.42, bauch: 114, hoch: -2, b2: 0.8, gst: 0.12, bankMs: 2.4, r1: 294, r2: 95 }],
-      kaefer1300: [R4, 850, 4200, 0, 0.25, { hell: 0.4, rau: 0.3, bauch: 130, hoch: -4, b2: 0.9, gst: 0.16, sl: 0.32, me: 0.12, r1: 192, r2: 130 }],
-      fusca1500: [R4, 850, 7500, 0, 0.12, { hell: 0.48, rau: 0.34, bauch: 130, hoch: -3, b2: 0.88, gst: 0.15, sl: 0.3, me: 0.09, r1: 200, r2: 135 }],
-      boxster986: [V6, 850, 6900, 0, 0.34, { hell: 0.45, rau: 0.3, bauch: 150, hoch: -3, b2: 0.76, gst: 0.09, r1: 227, r2: 115 }],
-      // Die Autos aus Speed Dreams (nur die Namen; auch ihr Klang ist gerechnet)
-      sd_v8gt: [FP, 1300, 9000, 0, 0.45, { hell: 0.85, rau: 0.4, bauch: 168, hoch: 1.5, b2: 0.66, gst: 0.10, r1: 260, r2: 170 }],
-      sd_v10: [V10, 1200, 8500, 0, 0.35, { hell: 0.8, rau: 0.28, bauch: 170, b2: 0.6, gst: 0.10, r1: 240, r2: 160 }],
-      sd_v8muscle: [X3, 1100, 7500, 0, 0.7, { hell: 0.6, rau: 0.42, bauch: 120, hoch: 0.5, b2: 0.82, gst: 0.14, r1: 160, r2: 125 }],
-      sd_v8alt: [X2, 800, 6500, 0, 0.6, { hell: 0.55, rau: 0.42, bauch: 115, hoch: -1, b2: 0.84, gst: 0.16, sl: 0.32, me: 0.03, r1: 147, r2: 115 }],
-      sd_v12: [V12, 1000, 8000, 0, 0.35, { hell: 0.75, rau: 0.3, bauch: 170, b2: 0.6, gst: 0.09, r1: 220, r2: 160 }],
-      sd_v12weich: [V12, 900, 8400, 0, 0.25, { hell: 0.5, rau: 0.26, bauch: 158, hoch: -3, b2: 0.64, gst: 0.08, r1: 210, r2: 140 }],
-      sd_toro: [V12, 1100, 8000, 0, 0.4, { hell: 0.75, rau: 0.34, bauch: 160, b2: 0.58, gst: 0.11, r1: 215, r2: 150 }],
-      sd_v5r: [X1, 1000, 6750, 0, 0.5, { hell: 0.55, rau: 0.4, bauch: 113, b2: 0.8, gst: 0.14, r1: 156, r2: 108 }],
-      sd_lynx: [V6, 1000, 7200, 0, 0.4, { hell: 0.45, rau: 0.48, bauch: 135, hoch: -2, b2: 0.6, gst: 0.12, r1: 230, r2: 118 }],
-      sd_fmc: [X2, 900, 7000, 0, 0.45, { hell: 0.58, rau: 0.45, bauch: 122, b2: 0.85, gst: 0.16, sl: 0.3, ans: 0.35, ansHz: 255, me: 0.04, r1: 150, r2: 130 }],
-      sd_boxer: [V6, 1000, 8500, 0, 0.4, { hell: 0.65, rau: 0.38, bauch: 154, b2: 0.7, gst: 0.11, ans: 0.4, ansHz: 290, r1: 235, r2: 150 }],
-      sd_boxer_dunkel: [V6, 1000, 8500, 0, 0.4, { hell: 0.48, rau: 0.34, bauch: 134, hoch: -3, b2: 0.64, gst: 0.12, r1: 220, r2: 118 }],
-      sd_carson: [V6, 900, 8500, 0, 0.4, { hell: 0.72, rau: 0.45, bauch: 150, hoch: 1, b2: 0.62, gst: 0.13, ans: 0.4, ansHz: 300, r1: 240, r2: 158 }],
-      sd_cavallo: [FP, 900, 8500, 0, 0.45, { hell: 0.85, rau: 0.3, bauch: 172, hoch: 1, b2: 0.6, gst: 0.09, r1: 265, r2: 172 }],
-      sd_nsx: [V6, 900, 8500, 0, 0.35, { hell: 0.7, rau: 0.3, bauch: 164, b2: 0.6, gst: 0.09, ans: 0.5, ansHz: 310, r1: 245, r2: 150 }],
-      sd_spirit: [V6, 900, 8500, 0, 0.35, { hell: 0.6, rau: 0.34, bauch: 150, hoch: -1, b2: 0.66, gst: 0.11, r1: 230, r2: 138 }],
-      sd_archer: [V12, 900, 9000, 0, 0.35, { hell: 0.75, rau: 0.36, bauch: 150, b2: 0.55, gst: 0.11, r1: 225, r2: 145 }],
-      sd_vortex: [V6, 900, 7000, 0, 0.4, { hell: 0.5, rau: 0.32, bauch: 140, hoch: -2, b2: 0.8, gst: 0.12, r1: 215, r2: 120 }],
-      sd_kongei: [X1, 900, 7300, 0, 0.5, { hell: 0.52, rau: 0.42, bauch: 118, hoch: -1, b2: 0.8, gst: 0.13, r1: 165, r2: 112 }],
-      // Rallye: jedes Auto mit seinem eigenen Motor statt des Capri-Vierzylinders (nur live gerechnet, keine Schleifen). Leerlauf
-      // und Drehzahlende wie in der Fahrphysik (60d4-rallye.js), die Anzeige zeigt damit genau deren Drehzahl.
-      ral_yaris: [R4, 1750, 8500, 1, 0.85, { hell: 0.65, rau: 0.52, rauHz: 2400, bauch: 148, hoch: 0.5, b2: 0.82, gst: 0.11, r1: 300, r2: 150 }],       // 1,6 l Turbo mit Umluft-Knallen
-      ral_s1: ['AABAB', 1600, 8200, 1, 0.8, { hell: 0.6, rau: 0.5, rauHz: 2300, bauch: 126, b2: 0.78, gst: 0.16, r1: 230, r2: 126 }],                  // 2,1 l Reihen-5 Turbo
-      ral_s4: [R4, 1600, 8500, 1, 0.8, { hell: 0.62, rau: 0.56, rauHz: 2500, bauch: 138, hoch: 1, b2: 0.8, gst: 0.13, r1: 270, r2: 140 }],             // 1,8 l, Kompressor und Turbo
-      ral_rs200: [R4, 1600, 8400, 1, 0.75, { hell: 0.58, rau: 0.5, bauch: 142, b2: 0.83, gst: 0.12, r1: 285, r2: 146 }],
-      ral_205: [R4, 1600, 8300, 1, 0.8, { hell: 0.6, rau: 0.52, rauHz: 2200, bauch: 146, hoch: 0.5, b2: 0.78, gst: 0.13, r1: 295, r2: 152 }],
-      ral_delta: [R4, 1450, 7600, 1, 0.7, { hell: 0.5, rau: 0.48, bauch: 128, hoch: -1, b2: 0.82, gst: 0.12, r1: 260, r2: 130 }],
-      ral_impreza: [B4, 1450, 7800, 1, 0.7, { hell: 0.45, rau: 0.44, bauch: 114, hoch: -1, b2: 0.78, gst: 0.14, bankMs: 2.6, r1: 240, r2: 98 }],       // Boxer-4 mit ungleich langen Kruemmern
-      ral_evo6: [R4, 1450, 7800, 1, 0.85, { hell: 0.56, rau: 0.52, bauch: 126, b2: 0.84, gst: 0.11, r1: 265, r2: 128 }],
-      ral_celica: [R4, 1450, 7600, 1, 0.65, { hell: 0.5, rau: 0.46, bauch: 132, hoch: -1, b2: 0.83, gst: 0.11, r1: 255, r2: 134 }],
-      ral_cosworth: [R4, 1450, 7700, 1, 0.7, { hell: 0.54, rau: 0.52, bauch: 122, b2: 0.85, gst: 0.14, r1: 248, r2: 124 }],
-      ral_wrc: [R4, 1450, 7600, 1, 0.75, { hell: 0.58, rau: 0.5, bauch: 136, b2: 0.82, gst: 0.11, r1: 270, r2: 138 }],
-      ral_stratos: [V6, 1300, 8200, 0, 0.5, { hell: 0.72, rau: 0.36, bauch: 158, hoch: 0.5, b2: 0.66, gst: 0.12, sl: 0.3, ans: 0.5, ansHz: 300, me: 0.04, r1: 230, r2: 155 }],   // 2,4 l V6
-      ral_bda: [R4, 1300, 8400, 0, 0.5, { hell: 0.78, rau: 0.44, rauHz: 2300, bauch: 152, hoch: 1, b2: 0.88, gst: 0.13, sl: 0.32, ans: 0.4, ansHz: 330, me: 0.05, r1: 210, r2: 150 }],   // 2,0 l Sauger, offene Vergaser
-      ral_131: [R4, 1300, 8000, 0, 0.5, { hell: 0.66, rau: 0.42, bauch: 140, b2: 0.86, gst: 0.14, sl: 0.32, ans: 0.34, ansHz: 300, me: 0.05, r1: 200, r2: 140 }],
-      ral_e30: [R4, 1300, 8600, 0, 0.5, { hell: 0.8, rau: 0.4, bauch: 156, hoch: 1, b2: 0.84, gst: 0.10, sl: 0.26, ans: 0.4, ansHz: 350, me: 0.03, r1: 225, r2: 156 }],
-      ral_911: [V6, 1300, 8000, 0, 0.55, { hell: 0.6, rau: 0.42, bauch: 142, b2: 0.74, gst: 0.13, sl: 0.3, ans: 0.5, ansHz: 270, me: 0.07, r1: 205, r2: 138 }],        // luftgekuehlter Boxer-6
-      ral_r5: [R4, 1300, 7800, 1, 0.7, { hell: 0.55, rau: 0.5, bauch: 150, b2: 0.8, gst: 0.14, me: 0.03, r1: 280, r2: 155 }],
-      ral_alpine: [R4, 1300, 7800, 0, 0.4, { hell: 0.62, rau: 0.38, bauch: 146, b2: 0.88, gst: 0.15, sl: 0.34, ans: 0.34, ansHz: 310, me: 0.06, r1: 205, r2: 146 }],
-      ral_fulvia: ['ABAB', 1300, 8000, 0, 0.4, { hell: 0.6, rau: 0.36, bauch: 136, b2: 0.72, gst: 0.16, sl: 0.34, ans: 0.3, ansHz: 290, me: 0.06, r1: 215, r2: 138 }],  // enger V4
-      ral_mini: [R4, 1300, 7800, 0, 0.45, { hell: 0.55, rau: 0.36, bauch: 154, hoch: -1, b2: 0.8, gst: 0.2, sl: 0.36, ans: 0.26, ansHz: 280, me: 0.1, r1: 190, r2: 152 }],
-    };
-  })();
-  // Virtuelle Autos, deren eigener Motor nur live gerechnet da ist oder dort naeher am Vorbild liegt als die Ersatzschleife aus
-  // VF_MOTOR_FEST (60d-virtuell.js) und VF_RALLYE_MOTOR (60d4-rallye.js). Mit den alten Schleifen gelten weiter jene.
-  const MOTOR_SYNTH_AUTO = { mustanggt3: 'mustang2v', mc12gt1: 'mc12', lynx220: 'sd_lynx', fmccentre04: 'ral_wrc', saxxon: 'ral_wrc',
-    rally_yaris: 'ral_yaris', rally_quattro: 'ral_s1', rally_s4: 'ral_s4', rally_rs200: 'ral_rs200', rally_205t16: 'ral_205', rally_delta: 'ral_delta', rally_impreza: 'ral_impreza',
-    rally_evo6: 'ral_evo6', rally_celica: 'ral_celica', rally_cosworth: 'ral_cosworth', rally_stratos: 'ral_stratos', rally_escort1800: 'ral_bda', rally_fiat131: 'ral_131',
-    rally_e30: 'ral_e30', rally_porsche911: 'ral_911', rally_r5turbo: 'ral_r5', rally_alpine: 'ral_alpine', rally_fulvia: 'ral_fulvia', rally_mini: 'ral_mini' };
-  // Der vollstaendige Parametersatz eines Motors (gemerkt), oder null, wenn es keinen gibt (Motorwerkstatt).
+  // ---- 4. VOM DATENBLATT ZU DEN ZAHLEN -----------------------------------------------------------------------------
+  // Die Bauarten: welche Zylinder nacheinander zuenden und in welchem Sammelrohr sie landen (A, B, ...). `ende` sagt, an welchem
+  // Endrohr ein Sammler haengt; `vereint`: alle Sammler treffen sich vor den Endrohren. `winkel` nur bei ungleichem Zuendabstand.
+  const MOTOR_BAUARTEN = {
+    R3: { folge: 'AAA', enden: 1 },
+    R4: { folge: 'AAAA', enden: 1 },                                   // vier Rohre auf eins
+    'R4-421': { folge: 'ABAB', enden: 1, vereint: true },              // 1-3-4-2 in Paaren 1+4 und 2+3
+    R5: { folge: 'AAAAA', enden: 1, ungleich: 0.16 },
+    R6: { folge: 'ABABAB', enden: 2, vereint: true },                  // 1-5-3-6-2-4, vorn und hinten je drei
+    V4: { folge: 'ABAB', enden: 1, vereint: true, ungleich: 0.15 },
+    B4: { folge: 'AABB', enden: 1, vereint: true, ungleich: 0.05, sammel: [0.28, 1.05] },   // Boxer mit ungleich langen Kruemmern: bollert
+    'B4-gleich': { folge: 'ABBA', enden: 2, ungleich: 0.04 },          // Kaefer: beide Seiten gleich lang
+    V6: { folge: 'ABABAB', enden: 2 },                                 // gleichmaessig, jede Bank fuer sich
+    'V6-90': { folge: 'ABABAB', enden: 2, winkel: [0, 90, 240, 330, 480, 570] },   // 90-Grad-V6 ohne versetzte Zapfen: 90/150
+    B6: { folge: 'ABABAB', enden: 2, ungleich: 0.03 },
+    V8: { folge: 'ABABBABA', enden: 2, ungleich: 0.08 },               // Cross-Plane: je Bank ungleichmaessig, das ist das Blubbern
+    'V8-X': { folge: 'ABABBABA', enden: 2, vereint: true, ungleich: 0.06 },   // dasselbe mit Verbindungsrohr: runder, heller
+    'V8-flach': { folge: 'ABABABAB', enden: 2 },                       // Flat-Plane: kreischt
+    V10: { folge: 'ABABABABAB', enden: 2 },
+    V12: { folge: 'ACBDACBDACBD', enden: 2, ende: [0, 0, 1, 1] },      // je Bank zwei Dreiergruppen
+  };
+  // Die Auspuffanlagen: ir = Antwort aus 80f1, groesse streckt sie (groesser = tiefer), rohr = Endrohrlaenge in m,
+  // hoehen/bass in dB, zurueck = wieviel das offene Ende reflektiert, fern = wieviel eine Bank aufs andere Ohr kommt.
+  const MOTOR_AUSPUFF = {
+    offen:    { ir: 'offen',  groesse: 1.00, rohr: 1.0, hoehen: -3, bass: 2, zurueck: 0.84, dumpf: 0.55 },
+    renn:     { ir: 'renn',   groesse: 0.95, rohr: 1.3, hoehen: -2, bass: 2, zurueck: 0.80, dumpf: 0.50 },
+    kurz:     { ir: 'offen',  groesse: 0.82, rohr: 0.6, hoehen: -4, bass: 3, zurueck: 0.84, dumpf: 0.60 },
+    sport:    { ir: 'sport',  groesse: 1.00, rohr: 2.2, hoehen: -3, bass: 2, zurueck: 0.74, dumpf: 0.40 },
+    kernig:   { ir: 'kernig', groesse: 1.05, rohr: 2.4, hoehen: -4, bass: 3, zurueck: 0.76, dumpf: 0.40 },
+    serie:    { ir: 'weich',  groesse: 1.05, rohr: 3.2, hoehen: 0,  bass: 3, zurueck: 0.66, dumpf: 0.34 },
+    dumpf:    { ir: 'dumpf',  groesse: 1.10, rohr: 2.8, hoehen: 0,  bass: 3, zurueck: 0.70, dumpf: 0.34 },
+    topf:     { ir: 'serie',  groesse: 0.90, rohr: 1.6, hoehen: 4,  bass: 0, zurueck: 0.70, dumpf: 0.40 },
+  };
+  const MOTOR_NOCKEN = { zahm: [214, 116], strasse: [228, 114], sport: [244, 110], renn: [262, 106] };   // Oeffnung in Grad, Lage der Spitze
   const motorSynthSaetze = Object.create(null);
+  // Der Satz eines Motors (gemerkt), oder null, wenn es kein Datenblatt gibt (Motorwerkstatt).
   function motorSynthSatz(modell) {
     if (motorSynthSaetze[modell]) return motorSynthSaetze[modell];
-    const m = Object.prototype.hasOwnProperty.call(MOTOR_SYNTH, modell) ? MOTOR_SYNTH[modell] : null;
-    if (!m) return null;
-    const [folge, min, max, turbo, knallfreude, w] = m, n = folge.length;
-    // Der Zylindercharakter: fest je Motor, gleichmaessig verteilt statt gewuerfelt (sonst haette mancher Motor zufaellig
-    // einen fast toten Zylinder). Aus dem Namen gezogen, damit derselbe Motor immer gleich klingt.
-    let s = 7; for (let i = 0; i < modell.length; i++) s = (Math.imul(s, 31) + modell.charCodeAt(i)) | 0; s |= 1;
-    const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
-    for (let i = 0; i < 8; i++) zu();
-    const reihe = () => { const a = Array.from({ length: n }, (_, i) => (i + 0.5) / n * 2 - 1); for (let i = n - 1; i > 0; i--) { const j = Math.floor(zu() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-    const g = reihe(), d = reihe(), h = reihe(), gst = w.gst || 0.13;
-    const P = Object.assign({}, MOTOR_SYNTH_GRUND, { name: modell, min, max, turbo: !!turbo, blubb: Math.min(0.9, knallfreude * 0.9), knall: knallfreude * 1.1, samen: s,
-      leerlauf: Math.min(0.9, 0.9 * Math.sqrt(1000 / min)) });   // ein Rennmotor steht mit hoher Drehzahl, zuendet dabei aber sanft
-    for (const [von, nach] of [['hell', 'hell'], ['rau', 'rau'], ['rauHz', 'rauHz'], ['streu', 'streu'], ['sl', 'streuLeer'], ['ans', 'ansaug'], ['ansHz', 'ansHz'], ['me', 'mech'], ['r1', 'rohr1'], ['r2', 'rohr2'], ['bankMs', 'bankMs']]) if (w[von] !== undefined) P[nach] = w[von];
-    P.zyl = Array.from(folge, (b, i) => [i * 720 / n, b === 'B' ? 1 : 0, (b === 'B' ? w.b2 || 0.8 : 1) * (1 + gst * 1.6 * g[i]), (d[i] + 1) / 2 * 0.0009, 0.32 * h[i]]);
-    // Die tiefe Betonung wandert mit dem Auspuff (bauch), die Hoehen kippen ueber 600 Hz (hoch, voll ab 3 kHz).
-    const q = (w.bauch || 140) / 150, hoch = w.hoch || 0;
-    P.kurve = MOTOR_SYNTH_KURVE.map(([f, v]) => [f < 400 ? f * q : f, v + (f >= 600 ? hoch * Math.min(1, Math.log2(f / 600) / Math.log2(5)) : 0)]);
-    return (motorSynthSaetze[modell] = P);
+    const D = Object.prototype.hasOwnProperty.call(MOTOR_SYNTH, modell) ? MOTOR_SYNTH[modell] : null;
+    return D ? (motorSynthSaetze[modell] = motorSynthRechne(D, modell)) : null;
+  }
+  // Was an einem Datenblatt nicht stimmt, als Liste von Saetzen (leer = in Ordnung). Fuer Werkstatt und Selbsttest.
+  function motorBlattFehler(D) {
+    const f = [], zahl = (k, a, b, pflicht) => { const v = D[k]; if (v === undefined && !pflicht) return; if (!(typeof v === 'number' && v >= a && v <= b)) f.push(k + ' muss eine Zahl von ' + a + ' bis ' + b + ' sein'); };
+    if (!D || typeof D !== 'object') return ['kein Datenblatt'];
+    if (!MOTOR_BAUARTEN[D.bau]) f.push('bau: unbekannte Bauart "' + D.bau + '" (moeglich: ' + Object.keys(MOTOR_BAUARTEN).join(', ') + ')');
+    if (D.auspuff !== undefined && !MOTOR_AUSPUFF[D.auspuff]) f.push('auspuff: unbekannt "' + D.auspuff + '" (moeglich: ' + Object.keys(MOTOR_AUSPUFF).join(', ') + ')');
+    if (D.nocken !== undefined && !MOTOR_NOCKEN[D.nocken]) f.push('nocken: unbekannt "' + D.nocken + '" (moeglich: ' + Object.keys(MOTOR_NOCKEN).join(', ') + ')');
+    zahl('liter', 0.2, 12, true); zahl('leerlauf', 400, 6000, true); zahl('begrenzer', 2500, 20000, true); if (D.begrenzer <= D.leerlauf * 1.5) f.push('begrenzer muss deutlich ueber leerlauf liegen');
+    zahl('lader', 0, 4); zahl('bohrung', 40, 140); zahl('hub', 35, 140); zahl('verdichtung', 5, 16); zahl('kruemmer', 0.15, 1.5); zahl('knallen', 0, 1); zahl('ansaugen', 0, 1); zahl('mechanik', 0, 1); zahl('rohr', 0.3, 5); zahl('groesse', 0.6, 1.6); zahl('hoehen', -12, 12); zahl('bass', -12, 12); zahl('rau', 0, 3); zahl('unrund', 0, 1); zahl('ungleich', 0, 0.6);
+    return f;
+  }
+  function motorSynthRechne(D, name) {
+    const B = MOTOR_BAUARTEN[D.bau], X = MOTOR_AUSPUFF[D.auspuff || 'sport'], folge = D.folge || B.folge, n = folge.length, max = D.begrenzer, min = D.leerlauf, lade = D.lader || 0;
+    const vh = D.liter / 1000 / n, quot = D.bohrung && D.hub ? D.bohrung / D.hub : max > 8000 ? 1.22 : max > 6800 ? 1.12 : 1.02, bohr = Math.pow(4 / Math.PI * vh * quot, 1 / 3), hub = vh / (Math.PI / 4 * bohr * bohr), A = Math.PI * bohr * bohr / 4, verd = D.verdichtung || (lade ? 9.2 : max > 8000 ? 12.5 : max > 6000 ? 11 : 9), vk = vh / (verd - 1), pl = hub * 1.7, r = hub / 2;
+    // Aus dem Namen gezogen, damit derselbe Motor immer dieselben kleinen Eigenheiten hat
+    let s = 7; for (let i = 0; i < name.length; i++) s = (Math.imul(s, 31) + name.charCodeAt(i)) | 0; s |= 1;
+    const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; for (let i = 0; i < 8; i++) zu();
+    // Durchlass der Ventile: gross genug fuer die Hoechstdrehzahl. 28 inH2O ist die Flussbank, an der man das misst.
+    const p0 = 101325, dr = (p0 - 28 * 249.089) / p0, q = Math.pow(dr, 1 / 1.4), fluss = (cfm) => cfm * 0.0199336 / (Math.sqrt(7 * q * (q - dr)) * p0 / Math.sqrt(8.314462 * 298.15)), atmen = vh * max;
+    const N = MOTOR_NOCKEN[D.nocken || (max > 7800 ? 'renn' : max > 6800 ? 'sport' : max > 5600 ? 'strasse' : 'zahm')], vol = new Float64Array(722), kAus = new Float64Array(722), kEin = new Float64Array(722);
+    const nocke = (grad, mitte) => { const x = ((grad - mitte) % 720 + 1080) % 720 - 360, e = N[0] * 0.62; return Math.abs(x) >= e ? 0 : Math.min(1, 1.35 * Math.pow(0.5 + 0.5 * Math.cos(Math.PI * x / e), 1.15)); };
+    for (let i = 0; i < 722; i++) { const w = i * Math.PI / 180; vol[i] = vk + A * (r * (1 - Math.cos(w)) + pl - Math.sqrt(pl * pl - Math.pow(r * Math.sin(w), 2))); kAus[i] = nocke(i, 360 - N[1]) * fluss(46 * atmen); kEin[i] = nocke(i, 360 + N[1]) * fluss(62 * atmen); }
+    const qRohr = vh * max / 60 * 2 / 95, L = D.kruemmer || (lade ? 0.3 : Math.max(0.42, Math.min(0.85, 5300 / max))), ung = D.ungleich !== undefined ? D.ungleich : B.ungleich !== undefined ? B.ungleich : max > 7000 ? 0.02 : 0.07;
+    const G = [...new Set(folge)].sort(), sam = D.sammel || B.sammel || [0.45, 0.48, 0.45, 0.48], rohr = D.rohr || X.rohr, nE = D.enden || B.enden, knallen = D.knallen === undefined ? 0.4 : D.knallen;
+    const P = { name, min, max, turbo: lade > 0.05 && !D.kompressor, vol, kAus, kEin, flaeche: A * 3 + Math.PI * bohr * hub * 0.5, qRohr, qSaug: qRohr * 1.25, qSammel: qRohr * 2.6, qEnde: qRohr * (nE < 2 && G.length > 1 ? 3.6 : 2.6), cRohr: 570, cAus: 520, cEnde: 480, vereint: !!(D.vereint !== undefined ? D.vereint : B.vereint),
+      pLeer: 0.34, lade, tSaug: lade ? 325 : 305, vorZ: 12, brenn: 42, streu: D.unrund === undefined ? 0.45 : D.unrund, patsch: 0.03 + 0.14 * knallen, knall: knallen, wandern: 0.0012,
+      rau: 0.012 * (D.rau === undefined ? 1 : D.rau), rauHz: 3500, zisch: 0.008 * (D.rau === undefined ? 1 : D.rau) * (lade ? 1.8 : 1), steil: 0.45, dRohr: 0.93, fRohr: 0.85, fAus: lade && !D.kompressor ? 0.45 : 0.85, fEnde: X.dumpf, gEnde: X.zurueck, abstr: 1, turboT: lade && !D.kompressor ? 0.6 : 1, turboR: lade && !D.kompressor ? 0.8 : 1,
+      ansaug: 0.05 + 0.5 * (D.ansaugen || 0), klappe: 0.12, fSaug: 0.5, mech: 0.013 * (D.mechanik || 0), pegel: 0.05, naehe: 0.62, ausgleich: null,
+      irName: X.ir, irGroesse: X.groesse * (D.groesse || 1), irAus: 0.09, irS: 0.16, bass: X.bass + (D.bass || 0), hoehen: X.hoehen + (D.hoehen || 0), trennung: 0.6, laut: -18 + (D.laut || 0), voll: -12.5, samen: s };
+    P.enden = Array.from({ length: nE }, (_, i) => ({ rohr: rohr * (i ? 1.04 : 1), laut: i ? D.bank2 || 0.92 : 1, seite: i & 1 }));
+    P.gruppen = G.map((b, g) => ({ n: folge.split(b).length - 1, rohr: sam[g % sam.length], ende: B.ende ? B.ende[g] : g % nE }));
+    const lang = Array.from({ length: n }, (_, i) => (i + 0.5) / n * 2 - 1); for (let i = n - 1; i > 0; i--) { const j = Math.floor(zu() * (i + 1)), t = lang[i]; lang[i] = lang[j]; lang[j] = t; }
+    P.zyl = Array.from(folge, (b, i) => ({ winkel: (B.winkel ? B.winkel[i] : i * 720 / n) / 720, gruppe: G.indexOf(b), laut: 1 + 0.5 * ung * lang[(i * 5 + 3) % n], rohr: L * (1 + ung * 2 * lang[i]), saug: D.saugrohr || Math.max(0.2, Math.min(0.45, 2500 / max)) }));
+    return P;
   }

@@ -4720,9 +4720,10 @@
     // PR von gnen54 (07.12.2026): GT3 = Boxer 96 tiefer gestimmt, AMG GT = AMG-GT3-Aufnahme tiefer gestimmt.
     gt3: 'sd_boxer_dunkel', amggt: 'amg_gt3_dunkel',
     capri_gr5: 'capri_zakspeed' };
-  // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f).
+  // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
+  // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
-    return (motorKlangLive() && MOTOR_SYNTH_AUTO[id]) || VF_MOTOR_FEST[id] || (typeof VF_RALLYE_MOTOR !== 'undefined' && VF_RALLYE_MOTOR[id]) || '';
+    return (motorKlangLive() && MOTOR_SYNTH_AUTO[id]) || VF_MOTOR_FEST[id] || (typeof VF_RALLYE_MOTOR !== 'undefined' && VF_RALLYE_MOTOR[id]) || MOTOR_SYNTH_AUTO[id] || '';
   }
   function vfMotorFest() { return vfMotorVon(vfAutoWahl()); }
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.

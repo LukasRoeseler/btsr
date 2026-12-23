@@ -18,7 +18,10 @@
     // einen grossen Puffer - der Motorton kommt dann 100 ms und mehr nach dem Gas, und das
     // fuehlt sich an wie Eingabeverzoegerung, obwohl das Auto laengst reagiert hat.
     const AC = window.AudioContext || window.webkitAudioContext;
-    try { audioCtx = new AC({ latencyHint: 'interactive' }); } catch (e) { audioCtx = new AC(); }
+    // v2.0.12 BESTELLT (23.12.2026): "Außerdem ist da so ein knacken dauernd." 'interactive' sind am PC 10 ms Puffer; in der
+    // Ultra-Grafik kam der Tonfaden gemessen bis zu 19 ms zu spaet, und jedes Loch ist ein Knacken. 45 ms als Zahl sind
+    // genau das (kein grosser Android-Puffer wie bei 'balanced' oder 'playback') und beim Gasgeben nicht zu spueren.
+    try { audioCtx = new AC({ latencyHint: 0.045 }); } catch (e) { audioCtx = new AC(); }
     engineOsc = audioCtx.createOscillator();
     engineOsc.type = soundProfile.wave;
     engineOsc.frequency.value = soundProfile.baseFreq;
@@ -328,7 +331,7 @@
     if (!liste.length) return;
     // v2.0.9: live gerechnet braucht kein Motor eine Datei. Solange noch offen ist, womit gespielt wird, nichts laden - der
     // Takt fragt ohnehin wieder.
-    if (MS.an) { liste.forEach(motorKlangHolen); return; }
+    if (MS.an) { liste.forEach(motorKlangHolenFern); return; }
     if (sampleEngine.loading && !sampleEngine.ready) return;
     sampleManifestLaden().then((manifest) => {
       let idx = 0;
@@ -1906,7 +1909,7 @@
     if (!sampleEngine.ready || !motorKlangDa(modell)) return false;
     stopSampleEngineIn(store);
     const live = MS.an && !!motorSynthSatz(modell);
-    if (live && fern && !motorSynthPlatz()) return false;
+    if (live && fern && !(motorSynthTafelDa(modell) && motorSynthPlatz())) return false;   // v2.0.12: Gegner spielen die Tafel ihres Motors
     if (!store.master) {
       store.master = audioCtx.createGain();
       store.master.gain.value = 0;
@@ -2158,6 +2161,7 @@
   // damit Gegner schon ab dem ersten Frame in der Startaufstellung und im Vorbeifahren klar hoerbar sind.
   function vfNpcStimmeModell(wunsch) {
     if (motorKlangDa(wunsch)) return wunsch;
+    if (MS.an && motorSynthSatz(wunsch)) return null;   // v2.0.12: kommt gleich - nicht solange den Motor des Spielers leihen
     if (motorKlangDa(sampleEngine.car)) return sampleEngine.car;
     for (const k of motorKlangListe()) return k;
     return null;
@@ -2202,6 +2206,9 @@
       updateSampleEngineIn(st, motorDrehzahl(eng.state, st.car), load, leise, eng, dopF);
       return;
     }
+    // v2.0.12: live gerechnet ist der eigene Motor des Gegners in einem Augenblick da; bis dahin lieber still als ein Summton.
+    const kommt = MS.an && !st.synth ? wunsch || modell : null;
+    if (kommt && motorSynthSatz(kommt) && !(MS.antwort[kommt] && MS.antwort[kommt].tafel)) return;
     // Sofortiger leichter WebAudio-Ersatzmotor, bis das eigene Sample-Paket geladen ist (oder ohne audio/).
     const ziel = st.pan || st.vol;
     if (!st.synth) {

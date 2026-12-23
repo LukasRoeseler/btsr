@@ -6559,7 +6559,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.10</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.12</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7918,7 +7918,7 @@
         <li><span class="muted">Der Motorklang der Corvette C6.</span>
           <span class="dank-quelle" data-i18n-skip>astonmartinvantagev12-chevrolet-corvette-c6-sound-effect-360531</span></li>
       </ul>
-      <p class="muted">Das Motormodell folgt dem Ansatz von engine-sim unter der MIT-Lizenz; Zylinderzahlen, Drehzahlgrenzen und Kurbelwellenwinkel stammen aus dessen Motordefinitionen. Die vollst&auml;ndige Aufstellung mit allen Messwerten steht in der Datei CREDITS im Audio-Ordner.</p>
+      <p class="muted">Das Motormodell folgt engine-sim von Ange Yaghi (AngeTheGreat) unter der MIT-Lizenz; auch die Auspuffantworten stammen aus dessen Klangbibliothek. Lizenztext und alle Messwerte stehen in der Datei CREDITS im Audio-Ordner.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://github.com/ange-yaghi/engine-sim"
          target="_blank" rel="noopener noreferrer">github.com/ange-yaghi/engine-sim</a> &middot; audio/CREDITS.md</p>
       <h3 style="font-size:14px; margin:18px 0 6px 0">Woher die 3D-Modelle kommen</h3>
@@ -7987,6 +7987,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>Motorklang neu: Jeder Motor wird jetzt aus seinem eigenen Gaswechsel gerechnet (nach engine-sim von Ange Yaghi, MIT-Lizenz): Zylinder, Ventile, Verbrennung und die Schallwellen in Kr&#252;mmer und Endrohr. Die Autos klingen dadurch deutlich verschieden, vorher wurden alle auf dieselbe Klangkurve gebracht. Das st&#228;ndige Knacken ist weg: Im Schub knallt es nur noch nach echtem Gaswegnehmen, und der Tonpuffer ist gro&#223; genug f&#252;r die Ultra-Grafik. Gegner spielen ihren eigenen Motor. Neu unter Optionen &gt; Ton: &#8222;Motor aus Datenblatt&#8220; (WIP). Bauart, Hubraum und Drehzahlen einstellen, anh&#246;ren, speichern und einem virtuellen Auto zuweisen. Die angezeigte Zeile l&#228;sst sich weitergeben oder fest in den Motorenkatalog einbauen.</li>
         <li>Die Gegner in der virtuellen Fahrt bleiben jetzt auf der Bahn. In engen Haarnadeln und auf echten Strecken wie Zolder oder dem Sachsenring fuhren sie bisher oft daneben oder an die Bande. Auf echten Strecken sind sie dadurch deutlich schneller, auf gebauten Bahnen im Mittel so schnell wie bisher. Im Regen fahren sie langsamer durch die Kurven. In der Startaufstellung stecken keine zwei Autos mehr ineinander.</li>
         <li>Neuer Motorklang (WIP): Der Motor wird w&#228;hrend der Fahrt live berechnet, Z&#252;ndung f&#252;r Z&#252;ndung, statt kurze Schleifen zu verstimmen. Schaltpause, Zwischengas, Begrenzer und Schubblubbern kommen damit vom Motor selbst, Teillast und Vollgas klingen verschieden, und alle Motoren sind etwa gleich laut. Das gilt f&#252;r alle 52 Motoren, auch f&#252;r Gegner und den zweiten Spieler. Zur&#252;ck zum alten Klang: Optionen, Ton, &#8222;Motorklang: alte Schleifen&#8220;.</li>
         <li>Virtuelles Fahren: Mitspieler (Internet und WLAN) h&#246;rst du jetzt, wenn sie nah bei dir sind. Und jedes Rallyeauto hat einen eigenen Motor, vom F&#252;nfzylinder-Turbo bis zum kleinen Vierzylinder, mit dem Drehzahlband seiner Fahrphysik.</li>
@@ -10581,12 +10582,13 @@
 
       <h2>Audio-Engine</h2>
       <p class="muted">
-        <strong>Seit v2.0.9 wird der Motorklang beim Fahren live berechnet</strong> (<code>src/80f-motor-synth.js</code>,
-        <code>src/80g-motor-synth-app.js</code>): Ein AudioWorklet st&ouml;&szlig;t je Zylinder zu seinem Z&uuml;ndwinkel Gas aus,
-        St&auml;rke, Sch&auml;rfe und Zeitpunkt schwanken von Z&uuml;ndung zu Z&uuml;ndung. Ein ConvolverNode faltet das mit der
-        Antwort von Kr&uuml;mmer, Endrohr und Karosserie. Drehzahl und Last gehen direkt in die Z&uuml;ndungen, deshalb geh&ouml;ren
-        Schaltpause, Zwischengas, Begrenzer und Schubblubbern zum Motor selbst. Rechnet ein Ger&auml;t zu langsam, spielen
-        wieder die Schleifen, die der Rest dieses Abschnitts beschreibt.
+        <strong>Der Motorklang beim Fahren wird live berechnet</strong> (<code>src/80f-motor-synth.js</code>,
+        <code>src/80g-motor-synth-app.js</code>), seit v2.0.12 nach <em>ange-yaghi/engine-sim</em> aus dem Gaswechsel: Ein AudioWorklet
+        rechnet je Zylinder Druck, Temperatur und Gemisch &uuml;ber Kolbenweg, Ventile und Verbrennung. Was durch das Auslassventil
+        schie&szlig;t, l&auml;uft als Schallwelle durch Kr&uuml;mmer, Sammler und Endrohr; ein ConvolverNode faltet es mit einer
+        Auspuffantwort. Bauart, Hubraum, Z&uuml;ndfolge, Steuerzeiten und Rohrl&auml;ngen stehen je Motor als Datenblatt in
+        <code>src/80f2-motorenkatalog.js</code>; ein neuer Motor ist dort eine Zeile. Gegner und langsame Ger&auml;te spielen denselben
+        Motor aus vorgerechneten Takten. Geht auch das nicht, spielen die Schleifen, die der Rest dieses Abschnitts beschreibt.
       </p>
       <p class="muted">
         Alle zehn Motoren sind <strong>vollst&auml;ndig synthetisch</strong>: es wird keine
@@ -13552,6 +13554,78 @@
           <option value="horn_fart">Furz</option>
           <option value="horn_fart2">Furz 2</option>
         </select></div>
+      
+      <!-- v2.0.12 BESTELLT (23.12.2026): "baue die motorsound engine auch so, dass ich einfach neue sounds hinzuf&uuml;gen kann
+           wenn neue autos dazukommen". Listen und Werte setzt 94a-motorblatt.js. -->
+      <div class="mw-block" id="mb-block">
+      <h2>Motor aus Datenblatt <span class="wip-tag">WIP</span></h2>
+      <p class="muted">Ein neuer Motor aus seinen technischen Daten: Bauart, Hubraum und Drehzahlen gen&uuml;gen, der Klang wird daraus gerechnet wie bei allen anderen Motoren. Gespeicherte Motoren stehen in jeder Motorauswahl.</p>
+      <div class="mw-grid">
+        <div class="mw-row"><label for="mb-vorlage">Vorlage</label><div class="mw-ctl">
+          <select id="mb-vorlage" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-bau">Bauart</label><div class="mw-ctl">
+          <select id="mb-bau" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-liter">Hubraum</label><div class="mw-ctl">
+          <input type="range" id="mb-liter" data-preset-skip min="0.5" max="8.5" step="0.1" value="5">
+          <span class="mw-val" id="mb-liter-val"></span></div></div>
+        <div class="mw-row"><label for="mb-leerlauf">Leerlauf</label><div class="mw-ctl">
+          <input type="range" id="mb-leerlauf" data-preset-skip min="500" max="4500" step="50" value="1000">
+          <span class="mw-val" id="mb-leerlauf-val"></span></div></div>
+        <div class="mw-row"><label for="mb-begrenzer">Begrenzer</label><div class="mw-ctl">
+          <input type="range" id="mb-begrenzer" data-preset-skip min="3500" max="15000" step="50" value="7500">
+          <span class="mw-val" id="mb-begrenzer-val"></span></div></div>
+        <div class="mw-row"><label for="mb-lader">Ladedruck</label><div class="mw-ctl">
+          <input type="range" id="mb-lader" data-preset-skip min="0" max="3" step="0.1" value="0">
+          <span class="mw-val" id="mb-lader-val"></span></div></div>
+        <div class="mw-row"><label for="mb-auspuff">Auspuff</label><div class="mw-ctl">
+          <select id="mb-auspuff" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-rohr">Endrohrl&auml;nge</label><div class="mw-ctl">
+          <input type="range" id="mb-rohr" data-preset-skip min="0.3" max="4" step="0.1" value="1.5">
+          <span class="mw-val" id="mb-rohr-val"></span></div></div>
+        <div class="mw-row"><label for="mb-groesse">Topfgr&ouml;&szlig;e</label><div class="mw-ctl">
+          <input type="range" id="mb-groesse" data-preset-skip min="0.7" max="1.4" step="0.01" value="1">
+          <span class="mw-val" id="mb-groesse-val"></span></div></div>
+        <div class="mw-row"><label for="mb-ungleich">Kr&uuml;mmer ungleich lang</label><div class="mw-ctl">
+          <input type="range" id="mb-ungleich" data-preset-skip min="0" max="0.5" step="0.01" value="0.05">
+          <span class="mw-val" id="mb-ungleich-val"></span></div></div>
+        <div class="mw-row"><label for="mb-knallen">Schubknallen</label><div class="mw-ctl">
+          <input type="range" id="mb-knallen" data-preset-skip min="0" max="1" step="0.05" value="0.5">
+          <span class="mw-val" id="mb-knallen-val"></span></div></div>
+        <div class="mw-row"><label for="mb-ansaugen">Ansaugger&auml;usch</label><div class="mw-ctl">
+          <input type="range" id="mb-ansaugen" data-preset-skip min="0" max="1" step="0.05" value="0.2">
+          <span class="mw-val" id="mb-ansaugen-val"></span></div></div>
+        <div class="mw-row"><label for="mb-mechanik">Mechanik</label><div class="mw-ctl">
+          <input type="range" id="mb-mechanik" data-preset-skip min="0" max="1" step="0.05" value="0">
+          <span class="mw-val" id="mb-mechanik-val"></span></div></div>
+        <div class="mw-row"><label for="mb-hoehen">H&ouml;hen</label><div class="mw-ctl">
+          <input type="range" id="mb-hoehen" data-preset-skip min="-9" max="9" step="0.5" value="0">
+          <span class="mw-val" id="mb-hoehen-val"></span></div></div>
+        <div class="mw-row"><label for="mb-bass">Bass</label><div class="mw-ctl">
+          <input type="range" id="mb-bass" data-preset-skip min="-9" max="9" step="0.5" value="0">
+          <span class="mw-val" id="mb-bass-val"></span></div></div>
+        <div class="mw-row"><label for="mb-auto">F&auml;hrt im virtuellen Auto</label><div class="mw-ctl">
+          <select id="mb-auto" data-preset-skip></select></div></div>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px">
+        <button class="primary" id="mb-listen">Probefahrt anh&ouml;ren</button>
+        <button id="mb-gas">Gas (halten)</button>
+        <button id="mb-stop">Aus</button>
+        <span class="muted" id="mb-status">&nbsp;</span>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:10px">
+        <input type="text" id="mb-name" placeholder="Name" maxlength="48" style="width:190px">
+        <button id="mb-save">Motor speichern</button>
+        <select id="mb-liste" data-preset-skip></select>
+        <button id="mb-load">Laden</button>
+        <button id="mb-del">L&ouml;schen</button>
+      </div>
+      <p class="muted" style="font-size:11.5px; margin:8px 0 4px 0">Zum Weitergeben oder Einbauen: Diese Zeile ist das ganze Datenblatt. Im Quelltext geh&ouml;rt sie in den Motorenkatalog (src/80f2-motorenkatalog.js).</p>
+      <textarea id="mb-zeile" spellcheck="false" data-i18n-skip data-preset-skip style="width:100%; min-height:76px; box-sizing:border-box"></textarea>
+      <div class="row" style="gap:8px; margin-top:6px">
+        <button id="mb-kopieren">Zeile kopieren</button>
+        <button id="mb-lesen">Zeile &uuml;bernehmen</button>
+      </div>
+      </div>
       
       <div class="mw-block">
       <h2>Motorwerkstatt</h2>
