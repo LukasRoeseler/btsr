@@ -51,7 +51,7 @@
     // mehr = bei Tempo ruhiger), Luftwiderstand (cW*A), Einfluss des Bodenabstands je m
     ca: 2.30, caH0: 0.036, cwA: 1.27, nickV: 6.0, nickH: 2.0,
     // Reifen: Reibwert laengs/quer bei Nennlast, Abnahme mit der Last, Schlupf der groessten Kraft (Grad, Schlupfanteil)
-    muV: 1.82, muH: 1.90, muLV: 1.62, muLH: 1.66, last: 0.13, fzV: 3300, fzH: 3700, alV: 7.2, alH: 5.0, kaV: 0.105, kaH: 0.112,
+    muV: 1.82, muH: 2.02, muLV: 1.62, muLH: 1.60, last: 0.13, fzV: 3300, fzH: 3700, alV: 7.2, alH: 5.3, kaV: 0.100, kaH: 0.098,
     gleitV: 0.0035, abV: 0.32, abH: 0.25, wV: 2.6, wH: 5.0, einlV: 0.28, einlH: 0.30, einlL: 0.12, nachlauf: 0.034, nachlaufM: 0.024, lenkWeich: 3.1e-5, roll: 0.013,
     // Antrieb
     kW: 408, motor: 'grund', jMot: 0.115, wirk: 0.93, schlepp: 105, gaenge: [104, 143, 180, 216, 252, 288], rueck: 62, tauAuf: 0.065,
@@ -64,11 +64,11 @@
   const VF_LP_ART = {
     grund: {},
     // Motor vorn: langer Radstand, viel Traegheit um die Hochachse, breites Drehmoment. Stabil, etwas traege, verzeiht.
-    front: { iz: 2230, vorn: 0.495, motor: 'v8', h: 0.435, alH: 5.2, sV: 50e3, sH: 18e3, sperrSchub: 0.36, lenkTempo: 0.92, tauAuf: 0.055 },
+    front: { iz: 2230, vorn: 0.495, motor: 'v8', h: 0.435, alH: 5.5, sV: 50e3, sH: 18e3, sperrSchub: 0.36, lenkTempo: 0.92, tauAuf: 0.055 },
     // Mittelmotor: Masse um den Schwerpunkt, dreht flink ein, reagiert auf Lastwechsel, verzeiht weniger.
-    mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 4.8, sV: 42e3, sH: 24e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
+    mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 5.0, sV: 42e3, sH: 24e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
     // Heckmotor: 60 % der Last auf den Antriebsraedern: Traktion, leichte Vorderachse, dreht beim Lupfen ein.
-    heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.0, sV: 38e3, sH: 27e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
+    heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 38e3, sH: 27e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
   };
   // Garage: welches Auto welche Bauart hat (Radstand und Leistung aus den oeffentlichen Daten des Vorbilds). Alles andere
   // faehrt wie bisher als GT3-Grundauto.
@@ -138,7 +138,7 @@
       w: F(), sx: F(), sy: F(), fx: F(), fy: F(), fz: F(), zs: F(), zsV: F(), hub: F(), hubV: F(), mu: F(1), zieh: F(), rho: F(), rhoX: F(), rhoY: F(), vg: F(), mz: F(),
       T: F(80), Tk: F(80), ver: F(),
       z: 0, vz: 0, ni: 0, vni: 0, wa: 0, vwa: 0,
-      delta: 0, lenkAlt: 0, mLenk: 0, mLenkN: 0, tasten: 0,
+      delta: 0, nachl: 0, mLenk: 0, tasten: 0,
       gang: 0, n: VF_LP_NLEER, kup: 0, last: 0, begr: 0, sPh: 0, sT: 0, sR: 0, sSeit: 9, nachS: 1, wunsch: 0, wunschT: 0,
       absP: F(1), absAn: F(), absZeit: 0, tcI: 0, tcC: 0, tcAn: 0, gas: 0, bremse: 0,
       kmhAus: NaN, vyAus: 0, rAus: 0, gangAus: -9, gangNeu: false, gasKappe: 1, bremsMin: 0, merk: {}, E: vfLpEingabeNeu(),
@@ -151,7 +151,7 @@
     z.vx = z.vy = z.r = z.ax = z.ay = z.fxS = z.fyV = z.fyH = 0;
     for (const a of [z.w, z.sx, z.sy, z.fx, z.fy, z.hubV, z.absAn]) a.fill(0);
     z.absP.fill(1); z.n = VF_LP_NLEER; z.kup = 0; z.tcI = z.tcC = 0; z.sPh = 0; z.nachS = 1;
-    z.ni = z.vni = z.wa = z.vwa = z.vz = 0; z.mLenk = 0; z.ortNeu = z.gelNeu = true;   // der Wagen kann woanders stehen
+    z.ni = z.vni = z.wa = z.vwa = z.vz = 0; z.mLenk = 0; z.nachl = 0; z.delta = 0; z.ortNeu = z.gelNeu = true;   // der Wagen kann woanders stehen
   }
 
   // ---- ABS und TC: Zielschlupf je Stufe (Anteil am Schlupf der groessten Kraft) ----------------------------------------
@@ -217,9 +217,9 @@
     // Traktionskontrolle: Zuendung nimmt Moment weg, bis der Schlupf der Antriebsraeder am Ziel liegt.
     const vR = Math.max(3.0, Math.abs(vx)), rl = W.R[2];
     if (E.tc > 0 && !E.leer) {
-      const s2 = (w[2] * rl - (vx - r * W.y[2])) / vR, s3 = (w[3] * rl - (vx - r * W.y[3])) / vR, s = E.rueck ? 0 : Math.max((s2 + s3) * 0.5, 0.75 * Math.max(s2, s3));
+      const s2 = (w[2] * rl - (vx - r * W.y[2])) / vR, s3 = (w[3] * rl - (vx - r * W.y[3])) / vR, s = E.rueck ? 0 : Math.max((s2 + s3) * 0.5, 0.58 * Math.max(s2, s3));
       const ry = Math.min(1.25, (z.rhoY[2] * fz[2] + z.rhoY[3] * fz[3]) / Math.max(200, fz[2] + fz[3]));
-      const ziel = W.kaH * VF_LP_TC[E.tc] * Math.sqrt(Math.max(0.05, 1 - (0.44 + 0.115 * E.tc) * ry * ry));
+      const ziel = W.kaH * VF_LP_TC[E.tc] * Math.sqrt(Math.max(0.05, 1 - Math.min(1.4, 0.40 + 0.17 * E.tc) * ry * ry));
       const e = s / ziel - 1;
       z.tcI = Math.max(0, Math.min(0.92, z.tcI + (e > 0 ? Math.min(e, 1.5) * 7 : Math.max(e, -1) * 3.2) * dt));
       const cut = gas > 0.02 ? Math.max(0, Math.min(0.97, z.tcI + Math.max(0, e + 0.12) * 0.9)) : 0;
@@ -394,7 +394,7 @@
     // Fahrbahn: Wellenlaenge (m) und Hoehe (m); rau: Nordschleife
     w1: 23, h1: 0.0065, w2: 6.1, h2: 0.0022, w3: 1.25, h3: 0.0006, rau: 1.7,
     // Randstein: flache Rampe bis breitF, dahinter steigt er auf hoch2 (dort wird es unruhig); Zaehne alle zahnL
-    breitF: 0.55, hoch1: 0.030, hoch2: 0.062, zahn: 0.0045, zahnL: 0.55, mu: 0.95,
+    breitF: 0.60, hoch1: 0.024, hoch2: 0.050, zahn: 0.0030, zahnL: 0.55, mu: 0.96,
     // Rasen und Kies: Griff und Pflugwiderstand (Anteil der Radlast) ohne / mit der Option "Tempoverlust neben der Bahn"
     muRasen: 0.76, muKies: 0.66, muRasenAn: 0.52, muKiesAn: 0.45, ziehRasen: 0.12, ziehKies: 0.62,
   };
@@ -414,7 +414,7 @@
     if (u <= 0 || u >= b) return 0;
     const f = Math.min(1, u / K.breitF), g = Math.max(0, Math.min(1, (u - K.breitF) / Math.max(0.3, b - K.breitF)));
     const z = s / K.zahnL, zahn = Math.abs(z - Math.floor(z) - 0.5) * 4 - 1;
-    return K.hoch1 * f * f * (3 - 2 * f) + (K.hoch2 - K.hoch1) * g + K.zahn * (1 + g) * f * zahn;
+    return K.hoch1 * f * f * (3 - 2 * f) + (K.hoch2 - K.hoch1) * g + K.zahn * (1 + 1.2 * g) * f * zahn;
   }
   function vfLpGrund(z, E, jeM, dt) {
     const W = z.W, K = VF_LP_BODEN, h = VF.h * Math.PI / 180, fx = Math.sin(h), fy = -Math.cos(h), rx = -fy, ry = fx, je = VF_EINHEITEN_JE_M;
@@ -483,25 +483,27 @@
   // Der volle Stick reicht bei jedem Tempo ein Stueck UEBER die Haftgrenze der Vorderachse (dort wird es weniger statt mehr,
   // das Auto schiebt), bei langsamer Fahrt bis zum Anschlag. Die Hand am Lenkrad ist schnell, aber nicht beliebig schnell
   // (Grad je Sekunde am Rad, bei Tempo langsamer), zurueck und gegen den Rutsch schneller als hinein.
-  // Im Rutsch: der Nachlauf dreht losgelassene Vorderraeder in die Fahrtrichtung, das spuert der Fahrer am echten Lenkrad. Am
-  // Stick gibt es das nicht, darum rechnet es die Lenkung: L.nachlauf dieses Wegs (gut die Haelfte) kommt vom Auto, sobald der
-  // Fahrer nicht mehr in die Kurve lenkt. Der Rest fehlt, und ohne ihn dreht sich der Wagen weiter ein: fangen muss es der
-  // Fahrer. Voller Stick gegen den Rutsch zeigt L.gegen (Anteil des Schlupfs der groessten Kraft) ueber die Fahrtrichtung hinaus.
-  const VF_LP_LENK = { ueber: 1.34, taste: 0.86, gegen: 0.45, tauRein: 0.055, tauTempo: 0.095, tauRaus: 0.042, grad: 82, gradTempo: 15, gradRaus: 125, nachlauf: 0.55 };
+  // Im Rutsch: der Nachlauf dreht die Vorderraeder in die Fahrtrichtung, sobald der Fahrer das Lenkrad locker laesst. Am echten
+  // Lenkrad geschieht das von allein, am Stick rechnet es die Lenkung: L.nachlauf dieses Wegs, mit der Traegheit der Lenkung
+  // (L.tauNach), und NUR, wenn der Fahrer nicht mehr in die Kurve lenkt. Wer weiter hineinlenkt oder auf dem Gas bleibt, dreht
+  // sich; wer loslaesst, haelt den Rutsch; wer gegenlenkt, faengt ihn. Voller Stick gegen den Rutsch zeigt L.gegen (Anteil des
+  // Schlupfs der groessten Kraft) ueber die Fahrtrichtung hinaus.
+  const VF_LP_LENK = { ueber: 1.34, taste: 0.86, gegen: 0.50, tauRein: 0.055, tauTempo: 0.095, tauRaus: 0.042, grad: 90, gradTempo: 20, ueberTempo: 1.12, gradRaus: 125, nachlauf: 0.85, tauNach: 0.075 };
   function vfLpLenkung(z, u, E, taste, dt) {
     const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, lock = W.lenk * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
     if (taste) {   // Tasten kennen nur ganz oder gar nicht: die Hand faehrt den Weg ab, bei Tempo langsamer
       const rate = Math.abs(u) > Math.abs(z.tasten) && u * z.tasten >= 0 ? 4.6 / (1 + vx / 38) : 7.5;
       z.tasten += Math.max(-rate * dt, Math.min(rate * dt, u - z.tasten)); u = z.tasten;
     } else z.tasten = u;
-    const spV = W.alV * G, bf = vx > 4 ? Math.atan2(z.vy + W.a * z.r, vx) : 0, ab = Math.abs(bf), au = Math.abs(u), gegen = u * bf > 0;
-    // Rutsch: mehr Winkel vorn, als eine saubere Kurve hat (die Raeder laufen dort hoechstens 2,5 Grad schraeg zum Wagen)
-    const rutsch = Math.min(1, Math.max(0, ab - 2.0 * G) / (3 * G)), selbst = L.nachlauf * rutsch * ab * (gegen ? 1 : Math.max(0, 1 - 2.2 * au));
-    let voll = W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2 + (taste ? L.taste : L.ueber) * spV - 0.8 * W.alH * G + 0.02;
-    if (gegen) voll = Math.max(voll - selbst, ab - selbst + L.gegen * spV);
-    const ziel = Math.max(-lock, Math.min(lock, u * Math.min(lock, voll) + (bf > 0 ? selbst : -selbst)));
+    // bf: Fahrtrichtung der Vorderachse gegen den Wagen. Nur wenn sie ENTGEGEN der Drehung zeigt, rutscht das Heck.
+    const spV = W.alV * G, bf = vx > 5 ? Math.atan2(z.vy + W.a * z.r, vx) : 0, rutscht = bf * z.r < 0 ? Math.abs(bf) : 0, gegen = u * bf > 0;
+    const rutsch = Math.min(1, Math.max(0, rutscht - 1.2 * G) / (2.5 * G)), selbst = L.nachlauf * rutsch * bf * (gegen ? 1 : Math.max(0, 1 - 2.2 * Math.abs(u)));
+    z.nachl += (selbst - z.nachl) * (1 - Math.exp(-dt / L.tauNach));
+    let voll = W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2 + (taste ? L.taste : L.ueber + (L.ueberTempo - L.ueber) * Math.min(1, vx / 62)) * spV - 0.8 * W.alH * G + 0.02;
+    if (gegen && rutsch > 0) voll += (Math.abs(bf - z.nachl) + L.gegen * spV - voll) * rutsch;
+    const ziel = Math.max(-lock, Math.min(lock, u * Math.min(lock, voll) + z.nachl));
     const raus = Math.abs(ziel) < Math.abs(z.delta) || ziel * z.delta < 0 || rutsch > 0 && ziel * bf > 0;
-    const tau = (raus ? L.tauRaus : L.tauRein + (L.tauTempo - L.tauRein) * Math.min(1, vx * vx / 3600)) / W.lenkTempo, r = (raus ? L.gradRaus : L.grad + (L.gradTempo - L.grad) * Math.min(1, vx / 62)) * G * W.lenkTempo * dt;
+    const tau = (raus ? L.tauRaus : L.tauRein + (L.tauTempo - L.tauRein) * Math.min(1, vx * vx / 3600)) / W.lenkTempo, r = (raus ? L.gradRaus : L.grad + (L.gradTempo - L.grad) * Math.min(1, Math.sqrt(vx / 62))) * G * W.lenkTempo * dt;
     const d = (ziel - z.delta) * (1 - Math.exp(-dt / tau));
     z.delta += d > r ? r : d < -r ? -r : d;
   }
@@ -549,7 +551,8 @@
     if (kmh !== z.kmhAus) {
       const neu = kmh * skala, alt = z.kmhAus === z.kmhAus ? z.kmhAus * skala : 0;
       if (Math.abs(neu) < 0.02) { vfLpStand(z); D.vy = D.r = 0; z.vyAus = z.rAus = 0; z.kmhAus = kmh; if (Math.abs(alt) > 3) z.gangNeu = true; return; }
-      if (Math.abs(alt) > 0.5 && neu * alt > 0) { const f = neu / alt; z.vx *= f; z.vy *= f; for (let k = 0; k < 4; k++) z.w[k] *= f; }
+      if ((quer || dreh) && vy === 0 && r === 0) { vfLpStand(z); z.vx = neu; for (let k = 0; k < 4; k++) z.w[k] = neu / z.W.R[k]; }   // neu hingestellt (auch nach einem Dreher rueckwaerts)
+      else if (Math.abs(alt) > 0.5 && neu * alt > 0) { const f = neu / alt; z.vx *= f; z.vy *= f; for (let k = 0; k < 4; k++) z.w[k] *= f; }
       else { z.vx = neu; z.vy = 0; for (let k = 0; k < 4; k++) z.w[k] = neu / z.W.R[k]; }
       if (Math.abs(neu - alt) > 4) z.gangNeu = true;
     }
