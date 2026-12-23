@@ -65,17 +65,22 @@
     if (!M[name]) { const s = atob(AUSPUFF_IR[name] || AUSPUFF_IR.offen), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); M[name] = new Int16Array(b.buffer, 0, b.length >> 1); }
     return M[name];
   }
-  // Der Lautheitsausgleich ist der teure Teil der Vorbereitung und haengt nur am Datenblatt: gemerkt im Browser, damit ein Handy
-  // ihn je Motor nur einmal rechnet. MOTOR_KLANG_STAND hochzaehlen, wenn sich am Kern der Klang aendert.
-  const MOTOR_KLANG_STAND = 1, MOTOR_KLANG_STORE = 'omegasim-motor-ausgleich';
-  function motorAusgleichSchluessel(k) { let h = 7; const s = JSON.stringify(MOTOR_SYNTH[k]) + '|' + audioCtx.sampleRate; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return k + ':' + (h >>> 0).toString(36); }
+  // Die Pegelkarte ist der teure Teil der Vorbereitung und haengt nur am Datenblatt. Die mitgelieferten Motoren haben ihre schon
+  // fertig dabei (80f3), eigene Motoren werden einmal gemessen und im Browser gemerkt.
+  const MOTOR_KLANG_STORE = 'omegasim-motor-ausgleich';
+  // Ueber 50 kHz Tonrate klingt der Kern oben etwas anders, dort wird immer gemessen.
+  function motorPegelkarte(k, sr) {
+    const w = sr < 50000 && MOTOR_SYNTH[k] && Object.prototype.hasOwnProperty.call(MOTOR_PEGEL, k) ? MOTOR_PEGEL[k].split(' ') : [];
+    return w.length === 26 && w[0] === motorBlattStempel(MOTOR_SYNTH[k]) ? w.slice(1).map((x) => x / 10) : null;
+  }
+  function motorAusgleichSchluessel(k) { return k + ':' + motorBlattStempel(MOTOR_SYNTH[k]) + '-' + audioCtx.sampleRate; }
   function motorAusgleichLager() {
     if (!MS.lager) { try { MS.lager = JSON.parse(localStorage.getItem(MOTOR_KLANG_STORE) || 'null'); } catch (e) { MS.lager = null; } if (!MS.lager || MS.lager.stand !== MOTOR_KLANG_STAND) MS.lager = { stand: MOTOR_KLANG_STAND, w: {} }; }
     return MS.lager.w;
   }
-  function motorAusgleichLesen(k) { if (!MOTOR_SYNTH[k]) return null; const v = motorAusgleichLager()[motorAusgleichSchluessel(k)]; return Array.isArray(v) && v.length === 15 && v.every((x) => x > 0 && x < 1e4) ? v : null; }
+  function motorAusgleichLesen(k) { if (!MOTOR_SYNTH[k]) return null; const fest = motorPegelkarte(k, audioCtx.sampleRate); if (fest) return fest; const v = motorAusgleichLager()[motorAusgleichSchluessel(k)]; return Array.isArray(v) && v.length === 25 && v.every((x) => Number.isFinite(x) && Math.abs(x) < 120) ? v : null; }
   function motorAusgleichMerken(k, a) {
-    if (!MOTOR_SYNTH[k]) return;   // Probe der Motorwerkstatt
+    if (!MOTOR_SYNTH[k] || motorPegelkarte(k, audioCtx.sampleRate)) return;   // Probe der Motorwerkstatt oder schon dabei
     const L = motorAusgleichLager(), s = motorAusgleichSchluessel(k);
     for (const x of Object.keys(L)) if (x !== s && x.slice(0, x.lastIndexOf(':')) === k) delete L[x];   // altes Datenblatt
     L[s] = a.map((v) => +v.toPrecision(4));
@@ -100,7 +105,7 @@
     } catch (e) { MS.arbeiter = false; }
     return MS.arbeiter;
   }
-  // Einen Motor spielbereit machen (beim ersten Mal rund 200 ms im Web Worker, danach 20; auf dem Handy das Fuenffache). Mehrfach rufen schadet nicht.
+  // Einen Motor spielbereit machen (rund 20 ms im Web Worker, ohne Pegelkarte beim ersten Mal 300; auf dem Handy das Fuenffache). Mehrfach rufen schadet nicht.
   function motorKlangHolen(k) {
     const P = MS.an && audioCtx ? motorSynthSatz(k) : null;
     if (!P) return Promise.resolve(false);

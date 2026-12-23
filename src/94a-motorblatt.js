@@ -12,6 +12,7 @@
   const MB_REGLER = { liter: [' l', 1], leerlauf: ['/min', 0], begrenzer: ['/min', 0], lader: [' bar', 1], rohr: [' m', 1], groesse: ['×', 2], ungleich: ['', 2], knallen: ['', 2], ansaugen: ['', 2], mechanik: ['', 2], hoehen: [' dB', 1], bass: [' dB', 1] };
   const MB_BAUNAMEN = { R3: 'Reihen-3', R4: 'Reihen-4', 'R4-421': 'Reihen-4, Fächer 4-2-1', R5: 'Reihen-5', R6: 'Reihen-6', V4: 'V4', B4: 'Boxer-4, ungleiche Krümmer', 'B4-gleich': 'Boxer-4, gleiche Krümmer', V6: 'V6', 'V6-90': 'V6, 90 Grad', B6: 'Boxer-6', V8: 'V8, Cross-Plane', 'V8-X': 'V8, Cross-Plane, Bänke verbunden', 'V8-flach': 'V8, Flat-Plane', V10: 'V10', V12: 'V12' };
   const MB_AUSPUFFNAMEN = { offen: 'offene Rohre', renn: 'Rennanlage', kurz: 'kurze Rohre', sport: 'Sportauspuff', kernig: 'kerniger Sportauspuff', serie: 'Serienauspuff', dumpf: 'dumpfe Töpfe', topf: 'kleiner Topf' };
+  const MB_STIMMNAMEN = { neutral: 'neutral', dunkel: 'dunkel', rund: 'rund', hohl: 'hohl', nasal: 'nasal', blechern: 'blechern', heiser: 'heiser', scharf: 'scharf', voll: 'voll und breit' };
   let mbBasis = {}, mbProbe = null;
   const mbEl = (id) => $('mb-' + id);
   function mbAblage() { try { const o = JSON.parse(localStorage.getItem(MB_STORE) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
@@ -28,6 +29,7 @@
   function mbSchreiben(D) {
     mbBasis = Object.assign({}, D); const V = Object.assign(mbVorgabe(D), D);
     mbEl('bau').value = D.bau; mbEl('auspuff').value = D.auspuff || 'sport';
+    mbEl('farbe').options[0].disabled = !Array.isArray(D.farbe); mbEl('farbe').value = motorStimme(D, mbEl('name').value.trim());   // '' = eigene Kurve
     for (const k of Object.keys(MB_REGLER)) mbEl(k).value = V[k];
     mbEl('auto').value = (D.autos || [])[0] || ''; if (mbEl('auto').selectedIndex < 0) mbEl('auto').value = '';
     mbZeigen();
@@ -35,8 +37,10 @@
   function mbLesen() {
     const D = Object.assign({}, mbBasis, { bau: mbEl('bau').value, auspuff: mbEl('auspuff').value }), V = mbVorgabe(D);
     delete D.autos; delete D.name;
+    // Die Klangfarbe steht immer dabei, sonst suchte sich der Motor nach dem Speichern eine andere aus, als man gehoert hat.
+    if (mbEl('farbe').value) D.farbe = mbEl('farbe').value; else if (!Array.isArray(D.farbe)) D.farbe = 'neutral';
     // Zuendfolge und Bankwinkel gehoeren zur Bauart: mit einer anderen gelten sie nicht mehr.
-    if (mbBasis.bau !== D.bau) for (const k of ['folge', 'enden', 'vereint', 'bohrung', 'hub', 'sammel', 'kruemmer']) delete D[k];
+    if (mbBasis.bau !== D.bau) for (const k of ['folge', 'enden', 'vereint', 'bohrung', 'hub', 'sammel', 'kruemmer', 'bankweg', 'bank2', 'fern']) delete D[k];
     if (Math.abs(+mbEl('liter').value - (mbBasis.liter || 0)) > 0.051) { delete D.bohrung; delete D.hub; }
     for (const k of Object.keys(MB_REGLER)) {
       const v = +mbEl(k).value, schritt = +mbEl(k).step || 1, alt = mbBasis[k];
@@ -53,7 +57,7 @@
     const kurz = String(D.name || 'meinmotor').normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'motor';
     return (/^\d/.test(kurz) ? 'm' + kurz : kurz) + ': { ' + alle.filter((k) => D[k] !== undefined).map((k) => k + ': ' + w(D[k])).join(', ') + ' },';
   }
-  const MB_FELDER = ['name', 'bau', 'liter', 'leerlauf', 'begrenzer', 'lader', 'kompressor', 'auspuff', 'rohr', 'groesse', 'nocken', 'kruemmer', 'ungleich', 'bohrung', 'hub', 'verdichtung', 'knallen', 'ansaugen', 'mechanik', 'unrund', 'rau', 'hoehen', 'bass', 'laut', 'enden', 'vereint', 'folge', 'autos'];
+  const MB_FELDER = ['name', 'bau', 'liter', 'leerlauf', 'begrenzer', 'lader', 'kompressor', 'auspuff', 'rohr', 'groesse', 'nocken', 'kruemmer', 'ungleich', 'bohrung', 'hub', 'verdichtung', 'knallen', 'ansaugen', 'mechanik', 'unrund', 'rau', 'farbe', 'hoehen', 'bass', 'laut', 'anstieg', 'schub', 'leer', 'enden', 'vereint', 'bankweg', 'bank2', 'fern', 'sammel', 'saugrohr', 'folge', 'autos'];
   // Liest eine Katalogzeile oder JSON, ohne sie auszufuehren. Gibt { D } oder { fehler: [...] } zurueck.
   function mbZeileLesen(text) {
     let s = String(text || '').replace(/\/\/[^\n]*$/gm, '').trim().replace(/,\s*$/, ''); const a = s.indexOf('{'); if (a < 0) return { fehler: ['{ … }'] };
@@ -126,6 +130,7 @@
     fuelle('vorlage', Object.keys(MOTOR_SYNTH).map((k) => [k, MOTOR_SYNTH[k].name || namen[k] || auto[k] || k.replace(/^ral_/, 'Rallye: '), true]), t('Vorlage wählen'));
     fuelle('bau', Object.keys(MOTOR_BAUARTEN).map((k) => [k, t(MB_BAUNAMEN[k] || k)]));
     fuelle('auspuff', Object.keys(MOTOR_AUSPUFF).map((k) => [k, t(MB_AUSPUFFNAMEN[k] || k)]));
+    fuelle('farbe', Object.keys(MOTOR_STIMMEN).map((k) => [k, t(MB_STIMMNAMEN[k] || k)]), t('eigene Kurve'));
     fuelle('auto', vfAutoListe().concat(typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : []).filter((a) => a.v !== 'hubschrauber' && a.v !== VF_HELI_EC135 && a.v !== VF_FLUGZEUG && a.v !== VF_FLUG_P51).map((a) => [a.v, a.name, true]), t('keinem'));
     fuelle('liste', Object.keys(mbAblage()).sort().map((n) => [n, n, true]), t('eigene Motoren'));
   }
@@ -143,7 +148,7 @@
 
   if (mbEl('block')) {
     mbListen(); mbSchreiben(MOTOR_SYNTH.sd_v8gt);
-    for (const k of ['bau', 'auspuff', 'auto', ...Object.keys(MB_REGLER)]) mbEl(k).addEventListener(/^(bau|auspuff|auto)$/.test(k) ? 'change' : 'input', mbGeaendert);
+    for (const k of ['bau', 'auspuff', 'farbe', 'auto', ...Object.keys(MB_REGLER)]) mbEl(k).addEventListener(/^(bau|auspuff|farbe|auto)$/.test(k) ? 'change' : 'input', mbGeaendert);
     mbEl('name').addEventListener('input', mbZeigen);
     mbEl('vorlage').addEventListener('change', () => { const D = MOTOR_SYNTH[mbEl('vorlage').value]; if (!D) return; mbSchreiben(Object.assign({}, D, { autos: undefined })); mbGeaendert(); });
     mbEl('listen').addEventListener('click', () => mbStart('fahrt'));

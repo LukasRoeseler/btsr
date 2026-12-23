@@ -26,7 +26,7 @@
   // In sich geschlossen: der Text dieser Funktion geht in den AudioWorklet, deshalb darf sie nichts von aussen benutzen.
   function motorSynthKern(srAus) {
     const RASTER = 16, TEIL = Math.max(1, Math.round(srAus / 24000)), sr = srAus / TEIL, dt = 1 / sr;
-    const R = 8.314462, CV = 2.5 * R, MOL = 0.02897, ATM = 101325, HEIZ = 88000, KM = 6, RING = 1024, RM = RING - 1;
+    const R = 8.314462, CV = 2.5 * R, MOL = 0.02897, ATM = 101325, HEIZ = 88000, KM = 6, SPAET = 1.6, RING = 1024, RM = RING - 1;
     const T = motorSynthKern.tafeln || (motorSynthKern.tafeln = (() => {
       // Durchfluss einer Oeffnung (kompressibel, unter 0,528 gedrosselt), durch die Wurzel geteilt: glatt auch bei fast gleichem Druck
       const PSI = new Float32Array(514), krit = Math.pow(2 / 2.4, 3.5), wahl = Math.sqrt(1.4) * Math.pow(2 / 2.4, 3);
@@ -38,8 +38,8 @@
     const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
     const K = { P: null, rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0 };
     let n = 0, nG = 1, nT = 1, N, E, F, V, W, ver, laut, gr, zue, zd, zf, zg, rA, rB, dA, fA, rC, rD, dC, fC, dG, fG, sG, tG, rE, rF, dE, fE, mR, U0, VOL, KE, KI, aG, bG, aT, fN;
-    let p = 0, phi = 0, r1 = 1000, dr = 0, schnitt = 0, danach = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, bT = 0, bAus = false, bD = 0, begr = false, pause = 0, pos = RASTER * TEIL, v0 = 0, v1 = 0, nK = 0, tick = 0, tA = 0, an0 = 0, an1 = 0, n0 = 0, n1 = 0, n2 = 0, h0 = 0, h1 = 0, h2 = 0, pSaug = ATM;
-    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Uint8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER); let huell = 0, gAlt = 0, duck = 1;
+    let p = 0, phi = 0, r1 = 1000, dr = 0, schnitt = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, salve = 0, salvSt = 0, gD = null, t0 = 0, t1 = 0, bT = 0, bAus = false, bD = 0, begr = false, pause = 0, pos = RASTER * TEIL, v0 = 0, v1 = 0, nK = 0, tick = 0, tA = 0, an0 = 0, an1 = 0, n0 = 0, n1 = 0, n2 = 0, h0 = 0, h1 = 0, h2 = 0, pSaug = ATM;
+    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Int8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER); let gAlt = 0, duck = 1;
     const lese = (T, w) => { const i = w * 720, j = i | 0; return T[j] + (T[j + 1] - T[j]) * (i - j); };
     // Laufzeit in Samples aus Meter und Schallgeschwindigkeit
     const weg = (m, c) => Math.max(1.01, Math.min(RING - 40, m / c * sr - 1));
@@ -53,12 +53,14 @@
       P.gruppen.forEach((g, i) => { dG[i] = weg(g.rohr, P.cAus); }); P.enden.forEach((g, i) => { dE[i] = weg(g.rohr, P.cEnde); }); nK = 0;
     };
     K.samen = (x) => { s = x | 1; };
-    K.start = (rpm, last, takte) => { K.rpm = r1 = K.rpmZ = rpm; K.last = K.lastZ = last; const m = Math.min(6000, Math.ceil((takte || 4) * 120 / Math.max(300, rpm) * sr / RASTER)); for (let i = 0; i < m; i++) block(); v0 = O0[RASTER - 1]; v1 = O1[RASTER - 1]; };
-    const knall = (st, b, nach) => { if (!(st > 0) || !(K.knallLaut > 0) || nK >= KM) return; K.knaller++; kn[nK] = st * K.knallLaut * ATM * 1.1; kt[nK] = -(nach || 0); kd[nK] = 0.0009 + 0.0014 * zu(); ks[nK] = b % nG; nK++; };
+    K.start = (rpm, last, takte) => { K.rpm = r1 = K.rpmZ = rpm; K.last = K.lastZ = last; gD = null; gAlt = 0; const m = Math.min(6000, Math.ceil((takte || 4) * 120 / Math.max(300, rpm) * sr / RASTER)); for (let i = 0; i < m; i++) block(); v0 = O0[RASTER - 1]; v1 = O1[RASTER - 1]; };
+    // EIN KNALL ist unverbranntes Gemisch, das im Sammler abbrennt: ein Druckstoss, der in 5 bis 9 ms anschwillt und rauschend
+    // ausklingt. Bis v2.0.14 war es ein Stoss von 1 bis 2 ms, breitbandig bis 8 kHz: das gemeldete Klacken.
+    const knall = (st, b, nach) => { if (!(st > 0) || !(K.knallLaut > 0) || nK >= KM) return; K.knaller++; kn[nK] = st * K.knallLaut * ATM * 1.1; kt[nK] = -(nach || 0); kd[nK] = 0.005 + 0.004 * zu(); ks[nK] = b; nK++; };
     K.ereignis = (e) => {
-      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = e.knall || 0.0001; }
+      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; knall(e.knall, -1, 0.004); }   // der Schaltknall kommt mit dem Schnitt, durch den eigenen Auspuff
       if (e.gas > 0) { gasN = e.gas / 1000; gasL = e.last === undefined ? 0.75 : e.last; }
-      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, zu() * 7 | 0, (e.nach || 0) / 1000);
+      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, -1, (e.nach || 0) / 1000);
       if (e.begr !== undefined) { if (!!e.begr !== begr) { bT = 0; bAus = false; } begr = !!e.begr; }
       if (e.tc !== undefined) K.tc = e.tc;
       if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
@@ -68,17 +70,21 @@
       const rZ = Math.max(200, Math.min(P.max * 1.4, K.rpmZ || 0)), lZ = Math.max(0, Math.min(1, K.lastZ || 0));
       r1 = zieh(r1, rZ, tr); K.rpm = zieh(K.rpm, r1, tr); K.last = zieh(K.last, gasN > 0 ? Math.max(gasL, lZ) : lZ, 0.02); gasN -= bt; schnitt -= bt; pause -= bt;
       const l = K.last, x = Math.max(0.03, K.rpm / P.max), u = Math.max(0, Math.min(1, (K.rpm - P.min * 1.3) / (0.35 * (P.max - P.min)))), schub = u * u * (3 - 2 * u);
-      if (l > 0.5 && u > 0.5) warLast = 1; else if (warLast && l < 0.12 && !imSchnitt) { warLast = 0; frisch = schub; }
-      frisch *= Math.exp(-bt / 0.7); if (l > 0.3) frisch = 0;
-      if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.035 + 0.01 * zu() : 0.05 + 0.02 * zu(); if (!bAus) danach = Math.max(danach, P.knall * 0.35 * zu()); } }
-      const aus = imSchnitt || (begr && bAus); duck = zieh(duck, (imSchnitt ? 0.3 : aus ? 0.6 : 1) * (1 - 0.42 * (1 - l) * Math.min(1, 1.4 * x)), 0.005);   // ohne Zuendung, und im Schub, ist es deutlich leiser bD = zieh(bD, begr && bAus ? -0.02 : 0, 0.02);
+      // GAS WEG BEI DREHZAHL: eine gute Sekunde lang verbrennt Restgemisch zu spaet, in kurzen Salven, der Zylinder oeffnet noch unter
+      // Druck. Das Blubbern besteht damit aus echten, nur kraeftigeren Auspuffstoessen im Takt des Motors.
+      if (l > 0.5 && u > 0.5) warLast = 1; else if (warLast && l < 0.12 && !imSchnitt) { warLast = 0; frisch = schub; pause = 0.05 * zu(); salve = 0; }
+      frisch *= Math.exp(-bt / 0.8); if (l > 0.3) frisch = 0; salve -= bt;
+      if (frisch > 0.05 && pause <= 0 && P.knall > 0 && K.knallLaut > 0) { salve = 0.05 + 0.09 * zu(); salvSt = P.knall * K.knallLaut * (0.5 + 0.5 * zu()) * (0.35 + 0.65 * frisch); pause = salve + (0.07 + 0.25 * zu()) / (0.3 + 0.7 * frisch) * (1.6 - P.knall); K.knaller++; }
+      if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.035 + 0.01 * zu() : 0.05 + 0.02 * zu(); if (!bAus) knall(P.knall * 0.3 * zu(), -1, 0); } }
+      // Ohne Zuendung faellt der Motor von selbst ab; duck nimmt den Rest dazu und laesst ihn danach weich wiederkommen (wie bis 1.9.x).
+      const aus = imSchnitt || (begr && bAus), dZ = imSchnitt ? 0.4 : aus ? 0.65 : 1; duck = zieh(duck, dZ, dZ < duck ? 0.007 : begr ? 0.01 : 0.028); bD = zieh(bD, begr && bAus ? -0.02 : 0, 0.02);
       const kq = 1 - Math.exp(-6.28 * 2 * bt); dr += ((zu() - 0.5) * Math.sqrt(2 / kq) - dr) * kq;
       const dphi = K.rpm / 120 * (1 + bD + dr * P.wandern * (1 + 4 * (1 - schub))) / sr;
       const pZiel = ATM * (P.pLeer + (1 - P.pLeer) * Math.pow(l, 0.75)) * (1 + P.lade * Math.pow(l, 1.5) * Math.min(1, 1.6 * x * x + 0.15)), dpS = (pZiel - pSaug) / RASTER * 0.5;
       const vz = (P.vorZ + 14 * Math.min(1, x * 1.6)) / 720, dauer = (P.brenn + 26 * (1 - l) * (1 - 0.5 * x)) / 720, wirbel = Math.min(1, 0.22 + 1.5 * x) * (1 - 0.35 * (1 - l));
       const ZA = P.cRohr * MOL / P.qRohr, ZI = 345 * MOL / P.qSaug, eS = CV * P.tSaug * 1.4, kW = 100 * dt * P.flaeche, wS = 1 / Math.sqrt(R * P.tSaug), nu = P.rau * (0.35 + 0.65 * l), offen = P.klappe + (1 - P.klappe) * l, dA_ = P.dRohr, rV = P.steil / ATM, kF = P.fRohr, kFG = P.fAus, kM = P.fEnde, gE = P.gEnde, nR = P.zisch * l * (0.3 + 0.7 * x);
-      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.0004)), kH = 1 - Math.exp(-6.2832 * 300 / sr);
-      const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint; let summe = 0;
+      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.001)), kD1 = 1 - Math.exp(-6.2832 * 220 / sr), kH = 1 - Math.exp(-6.2832 * 300 / sr);
+      const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint;
       for (let i = 0; i < RASTER; i++) {
         phi += dphi; if (phi >= 1) phi -= 1; pSaug += dpS; p = (p + 1) & RM;
         for (let g = 0; g < nG; g++) aG[g] = 0;
@@ -91,11 +97,11 @@
             let gut = 1; const verd = F[c] / m;
             if (aus || (K.tc > 0.1 && zu() < K.tc * 0.5)) gut = 0;
             else { const misch = 1 - wirbel * Math.min(1, verd * 1.12), wurf = 1 - P.streu * zu(); gut = misch * 0.7 * wurf + (1 - misch) * (1 - 0.04 * P.streu * zu()); if (l < 0.12 && schub > 0.15 && zu() < P.patsch * schub) gut *= 0.45; }
+            const spaet = salve > 0 && l < 0.2 && gut > 0 && zu() < 0.5;
             if (gut > 0) K.zuendungen++; else K.aussetzer++;
-            zd[c] = gut * F[c] * HEIZ; zf[c] = 0; zue[c] = 0; zg[c] = gut; if (P.mech) tick = Math.max(tick, P.mech * (0.6 + 0.4 * zu()));
-            if (gut > 0 && danach > 0) { if (danach > 0.01) knall(danach * (0.7 + 0.3 * zu()), gr[c], 0.002); danach = 0; }
+            zd[c] = gut * F[c] * HEIZ * (spaet ? 1 + SPAET * salvSt : 1); zf[c] = 0; zue[c] = spaet ? -0.05 - 0.05 * zu() : 0; zg[c] = gut; if (P.mech) tick = Math.max(tick, P.mech * (0.6 + 0.4 * zu()));
           }
-          if (zue[c] >= 0) { zue[c] += dphi; const q = zue[c] / dauer, z = q >= 1 ? 1 : WIEBE[(q * 256) | 0]; e += zd[c] * (z - zf[c]); zf[c] = z; if (q >= 1) { zue[c] = -1; F[c] *= 1 - zg[c]; } }
+          if (zue[c] > -1) { zue[c] += dphi; const q = zue[c] / dauer, z = q >= 1 ? 1 : q > 0 ? WIEBE[(q * 256) | 0] : 0; e += zd[c] * (z - zf[c]); zf[c] = z; if (q >= 1) { zue[c] = -1; F[c] *= 1 - zg[c]; } }
           pc = e / (2.5 * vn);
           // EINLASS: Ventil gegen das Saugrohr. ei = Welle, die vom offenen Ende kommt; geloest wird mit dem Druck, der sich dabei einstellt.
           { const D = rD[c], q = p - dC[c], j = Math.floor(q), t = q - j, ei = D[j & RM] * (1 - t) + D[(j + 1) & RM] * t; let mi = 0; const k = lese(KI, w);
@@ -114,7 +120,8 @@
           N[c] = m; E[c] = e > 1e-6 ? e : 1e-6;
         }
         // SAMMLER je Gruppe: Zylinderrohre und Abgasrohr treffen sich, jede Welle verteilt sich nach Querschnitt
-        for (let k = 0; k < nK; k++) { const t = kt[k]; kt[k] = t + dt; if (t >= 0) { const q = t / kd[k]; aG[ks[k]] += kn[k] * (q < 1 ? Math.sin(Math.PI * q) : 0) * (1 + 0.5 * w0r); if (q > 1) { nK--; kn[k] = kn[nK]; kt[k] = kt[nK]; kd[k] = kd[nK]; ks[k] = ks[nK]; k--; } } }
+        if (nK) { t0 += (zu() * 2 - 1 - t0) * kD1; t1 += (t0 - t1) * kD1; }
+        for (let k = 0; k < nK; k++) { const t = kt[k]; kt[k] = t + dt; if (t >= 0) { const q = t / kd[k], x = kn[k] * (q < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * q) : Math.exp((1 - q) / 2)) * (1 + 9 * t1); if (ks[k] < 0) for (let g = 0; g < nG; g++) aG[g] += x; else aG[ks[k] % nG] += x; if (q > 14) { nK--; kn[k] = kn[nK]; kt[k] = kt[nK]; kd[k] = kd[nK]; ks[k] = ks[nK]; k--; } } }
         for (let g = 0; g < nG; g++) { const q = p - dG[g], j = Math.floor(q), t = q - j, zr = tG[g][j & RM] * (1 - t) + tG[g][(j + 1) & RM] * t; bG[g] = zr; }
         for (let g = 0; g < nG; g++) { const pj = 2 * (aG[g] + yC * bG[g]) / (P.gruppen[g].n + yC); aG[g] = pj; fG[g] += (pj - bG[g] - fG[g]) * kFG; sG[g][p] = fG[g] * tL; }
         for (let c = 0; c < n; c++) rB[c][p] = (aG[gr[c]] - fA[c]) * dA_;
@@ -135,16 +142,16 @@
         }
         // Ansauggeraeusch: was an den offenen Saugrohren ankommt, durch die Drosselklappe
         const sa = saug / ATM; an0 += (sa - an0) * P.fSaug; const an = (an0 - an1) * P.ansaug * offen * 0.5; an1 = an0;
-        const wz = zu() * 2 - 1; tick *= ktk; const mT = tick * (wz + tA) * 0.5; tA = wz;
-        const a = o0 + an, b = o1 + an; summe += (a + b) * (a + b); O0[i] = a; O1[i] = b; TK[i] = mT;
+        tick *= ktk; tA += (zu() * 2 - 1 - tA) * 0.3; const mT = tick * tA * 1.4;
+        O0[i] = o0 + an; O1[i] = o1 + an; TK[i] = mT;
       }
-      // PEGEL: zwischen Leerlauf und Vollgas liegen echte 40 dB. Ein Aussteuern wie an einer Kamera im Auto holt das Leise heran,
-      // laesst aber jeden Lastwechsel hoerbar. Die Verstaerkung laeuft als Rampe, damit sie selbst nie knackt.
-      summe /= RASTER; huell += (summe - huell) * (1 - Math.exp(-bt / (summe > huell ? 0.02 : 0.22)));
-      const G = P.ausgleich, gN = G ? G.length - 1 : 1, xg = Math.max(0, Math.min(gN - 0.001, ((K.rpm - P.min) / (P.max - P.min) - 0.04) / 0.96 * gN)), jg = xg | 0, gNeu = P.pegel * (G ? G[jg] + (G[jg + 1] - G[jg]) * (xg - jg) : 1) * Math.pow(huell + 1e-9, -0.5 * P.naehe) * duck, gs = (gNeu - gAlt) / RASTER; let g = gAlt; if (!(g > 0)) g = gNeu;
+      // PEGEL aus einer festen Karte ueber Drehzahl und Last (motorSynthAntwort misst sie einmal je Motor). Bis v2.0.14 regelte hier eine
+      // Aussteuerung nach: sie zog den Motor nach jedem Schalten 0,3 s herunter und machte alle Motoren gleich laut.
+      const G = P.ausgleich, xg = (K.rpm - P.min) / (P.max - P.min), hol = (ab, n, x) => { const q = Math.max(0, Math.min(n - 1.001, x * (n - 1))), j = q | 0; return G[ab + j] + (G[ab + j + 1] - G[ab + j]) * (q - j); };
+      let dB = 0; if (G) { const m = hol(15, 5, xg); dB = l > 0.4 ? m + (hol(0, 15, (xg - 0.04) / 0.96) - m) * (l - 0.4) / 0.6 : m + (hol(20, 5, xg) - m) * (1 - l / 0.4); }
+      gD = gD === null ? dB : zieh(gD, dB, dB > gD ? 0.07 : 0.015); const gNeu = Math.exp(gD * 0.1151293) * duck; if (!(gAlt > 0)) gAlt = gNeu; let g = gAlt; const gs = (gNeu - g) / RASTER;
       for (let i = 0; i < RASTER; i++) { g += gs; O0[i] = O0[i] * g + TK[i]; O1[i] = O1[i] * g + TK[i]; }
       gAlt = gNeu;
-      if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.25 + 0.55 * zu()) * (0.4 + 0.6 * frisch), zu() * 7 | 0, 0); pause = 0.045 + 0.12 * zu(); }
     };
     K.fuellen = (L, Re, m) => { for (let i = 0; i < m; i++) { if (pos >= RASTER * TEIL) { block(); pos = 0; } const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j]; L[i] = v0 + (a - v0) * t; Re[i] = v1 + (b - v1) * t; if (t === 1) { v0 = a; v1 = b; } pos++; } };
     K.phase = () => phi;
@@ -174,29 +181,29 @@
   }
   // Spielt eine Tafel mit denselben Rufen wie der Kern. In sich geschlossen (Tonfaden).
   function motorSynthSpieler(sr) {
-    let s = 4711, P = null, T = null, ph = 0, rpm = 1000, last = 0, schnitt = 0, gasN = 0, gasL = 0, begr = false, bT = 0, bAus = false, dr = 0, g = 1, kA = 0, kT = 0, kD = 1, kR = 0, kS = 0, danach = 0, warLast = 0, frisch = 0, pause = 0;
+    let s = 4711, P = null, T = null, ph = 0, rpm = 1000, last = 0, schnitt = 0, gasN = 0, gasL = 0, begr = false, bT = 0, bAus = false, dr = 0, g = 1, kA = 0, kT = 0, kD = 1, kS = 0, kU = 0, kV = 0, warLast = 0, frisch = 0, pause = 0;
     const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
     const K = { rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0, samen: (x) => { s = x | 1; }, setze: (p, t) => { P = p; T = t; ph = zu() * T.Z; }, start: (r, l) => { K.rpm = K.rpmZ = rpm = r; K.last = K.lastZ = last = l; } };
-    const knall = (st) => { if (st > 0 && K.knallLaut > 0) { K.knaller++; kA = st * K.knallLaut; kT = 0; kD = 0.0012 + 0.0012 * zu(); } };
+    const knall = (st) => { if (st > 0 && K.knallLaut > 0) { K.knaller++; kA = st * K.knallLaut; kT = 0; kD = 0.005 + 0.004 * zu(); } };
     K.ereignis = (e) => {
-      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = e.knall || 0; }
+      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; knall(e.knall); }
       if (e.gas > 0) { gasN = e.gas / 1000; gasL = e.last === undefined ? 0.75 : e.last; }
       if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall);
       if (e.begr !== undefined) { begr = !!e.begr; bT = 0; bAus = false; } if (e.tc !== undefined) K.tc = e.tc; if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
     };
     K.fuellen = (L, Re, n) => {
-      const dt = 1 / sr, bt = n / sr, zieh = (x, z, t) => x + (z - x) * (1 - Math.exp(-bt / t)), R = T.rpm.length, H = T.N * T.Z, r0 = rpm, l0 = last, g0 = g;
+      const dt = 1 / sr, bt = n / sr, kF = 1 - Math.exp(-6.2832 * 220 / sr), kH = sr * 0.0022, zieh = (x, z, t) => x + (z - x) * (1 - Math.exp(-bt / t)), R = T.rpm.length, H = T.N * T.Z, r0 = rpm, l0 = last, g0 = g;
       rpm = K.rpm = zieh(rpm, K.rpmZ, 0.014); last = K.last = zieh(last, gasN > 0 ? Math.max(gasL, K.lastZ) : K.lastZ, 0.025); gasN -= bt; pause -= bt;
       if (last > 0.5) warLast = 1; else if (warLast && last < 0.12 && !(schnitt > 0)) { warLast = 0; frisch = Math.min(1, Math.max(0, (rpm / P.max - 0.35) * 2.5)); }
-      frisch *= Math.exp(-bt / 0.7); if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.25 + 0.5 * zu())); pause = 0.05 + 0.12 * zu(); }
+      frisch *= Math.exp(-bt / 0.7); if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.2 + 0.35 * zu()) * (0.35 + 0.65 * frisch)); pause = 0.09 + 0.25 * zu(); }
       if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.04 : 0.06; } }
-      const aus = schnitt > 0 || (begr && bAus); schnitt -= bt; if (!aus && danach > 0 && schnitt <= 0) { knall(danach); danach = 0; }
-      g = zieh(g, aus ? 0.16 : 1, 0.006); dr += (zu() - 0.5) * 0.1 - dr * 0.02;
+      const aus = schnitt > 0 || (begr && bAus); schnitt -= bt;
+      const gZ = schnitt > 0 ? 0.12 : aus ? 0.3 : 1; g = zieh(g, gZ, gZ < g ? 0.007 : begr ? 0.01 : 0.028); dr += (zu() - 0.5) * 0.1 - dr * 0.02;
       const f = rpm / 120 * (1 + dr * P.wandern), q = Math.max(0, Math.min(R - 1.001, Math.log(rpm / T.rpm[0]) / Math.log(T.rpm[1] / T.rpm[0]))), r = q | 0, u = q - r, D = T.d, a = 4 * r, w = Math.pow(Math.max(0, Math.min(1, last)), 0.8), w0 = Math.pow(Math.max(0, Math.min(1, l0)), 0.8);
       for (let i = 0; i < n; i++) {
         const t = i / n, z = ph * T.N, j = z | 0, v = z - j, wl = w0 + (w - w0) * t, gg = g0 + (g - g0) * t, A = (1 - u) * (1 - wl) * gg, B = (1 - u) * wl * gg, C = u * (1 - wl) * gg, E = u * wl * gg;
         const p = (X) => X[j] + (X[j + 1] - X[j]) * v; let x = A * p(D[a]) + B * p(D[a + 2]) + C * p(D[a + 4]) + E * p(D[a + 6]), y = A * p(D[a + 1]) + B * p(D[a + 3]) + C * p(D[a + 5]) + E * p(D[a + 7]);
-        if (kA > 0) { kS += (zu() * 2 - 1 - kS) * 0.35; const o = kA * T.laut * ((kT < kD ? Math.sin(Math.PI * kT / kD) : 0) + 0.5 * kS * Math.exp(-kT / 0.006)); kT += dt; if (kT > 0.05) kA = 0; x += o; y += o; }
+        if (kA > 0) { const q = kT / kD, h = q < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * q) : Math.exp((1 - q) / 2); kS += (zu() * 2 - 1 - kS) * kF; kU += (kS - kU) * kF; const v = h * (1 + 9 * kU), o = kA * T.laut * (v - kV) * kH; kV = v; kT += dt; if (q > 14) { kA = 0; kV = 0; } x += o; y += o; }
         L[i] = x; Re[i] = y; ph += f * dt; if (ph >= T.Z) ph -= T.Z; if (j < 0 || j >= H) ph = 0;
       }
       K.zuendungen += f * bt * P.zyl.length * (aus ? 0 : 1);
@@ -215,7 +222,7 @@
     }
     if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
   }
-  // Gibt { ir: [A->L, A->R, B->L, B->R], ausgleich, pegel } zurueck. `roh` ist die Auspuffantwort als Int16Array mit `rate` Hz.
+  // Gibt { ir: [A->L, A->R, B->L, B->R], ausgleich } zurueck. `roh` ist die Auspuffantwort als Int16Array mit `rate` Hz.
   // `gemerkt`: ein frueher gerechneter Ausgleich desselben Motors, dann entfaellt der teure Teil (die Messung).
   function motorSynthAntwort(P, sr, roh, rate, Kern, FFT, gemerkt) {
     const N = sr > 60000 ? 32768 : 16384, H = N >> 1, M = Math.min(N >> 1, Math.round(sr * P.irS));
@@ -228,29 +235,40 @@
     // Aufnahmen (CC0) waren die Hoehen 12 dB zu leise. 8 davon kommen zurueck; ganz so hell wie dort soll es nicht werden.
     const bau = (ohr) => { const y = hochpass(kuhschwanz(kuhschwanz(kuhschwanz(kuhschwanz(strecke(P.irGroesse * ohr), 160, P.bass, false), 2400, P.hoehen, true), 850, 9, true), 105, 5, false), 32); let e = 0; for (const v of y) e += v * v; e = 1 / Math.sqrt(e); return y.map((v) => v * e); };
     const eins = P.enden.length < 2, fern = eins ? 1 : P.trennung, h = [[1, eins ? 0.998 : 1], [fern, 1.004], [fern, 0.996], [1, eins ? 1.002 : 1.001]].map(([g, o]) => bau(o).map((v) => v * g));
+    // DIE FARBE DES MOTORS (v2.0.16): zwoelf Stuetzen in dB, dazwischen weich, minimalphasig (nichts klingt vor). Erst sie gibt dem Motor
+    // seine Stimme. Bis v2.0.14 liefen alle durch denselben Abgleich und klangen deshalb fast gleich.
+    const farbe = [new Float64Array(N), new Float64Array(N)], lg = [50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000].map(Math.log);
+    { const [a, b] = farbe, D = P.farbe || lg.map(() => 0); let i = 0;
+      for (let k = 0; k <= H; k++) { const f = Math.log(Math.max(20, k * sr / N)); while (i < 10 && f > lg[i + 1]) i++; const t = Math.max(0, Math.min(1, (f - lg[i]) / (lg[i + 1] - lg[i]))); a[k] = (D[i] + (D[i + 1] - D[i]) * t * t * (3 - 2 * t)) * 0.1151293; if (k && k < H) a[N - k] = a[k]; }
+      FFT(a, b, true); for (let k = 1; k < H; k++) { a[k] *= 2; a[N - k] = 0; } b.fill(0); FFT(a, b); for (let k = 0; k < N; k++) { const e = Math.exp(a[k]); a[k] = e * Math.cos(b[k]); b[k] = e * Math.sin(b[k]); } }
     // Spitze Resonanzen der Antwort zur Haelfte abtragen: sie pfeifen, sobald eine Motorordnung darauf steht. Dazu wird jede
     // Frequenz mit dem Mittel ihrer Umgebung (rund eine Terz) verglichen.
     const sp = (x) => { const a = new Float64Array(N), b = new Float64Array(N); for (let i = 0; i < x.length; i++) a[i] = x[i]; FFT(a, b); return [a, b]; };
     for (const m of h) {
       const [a, b] = sp(m), kum = new Float64Array(H + 2); for (let k = 0; k <= H; k++) kum[k + 1] = kum[k] + a[k] * a[k] + b[k] * b[k];
-      for (let k = 1; k <= H; k++) { const u = Math.floor(k * 0.87), o = Math.min(H, Math.max(u + 3, Math.ceil(k * 1.15))), q = (a[k] * a[k] + b[k] * b[k]) / ((kum[o + 1] - kum[u]) / (o - u + 1) + 1e-12), g = q > 1 ? Math.pow(q, -0.3) : 1; a[k] *= g; b[k] *= g; if (k < H) { a[N - k] *= g; b[N - k] *= g; } }
+      for (let k = 1; k <= H; k++) { const u = Math.floor(k * 0.87), o = Math.min(H, Math.max(u + 3, Math.ceil(k * 1.15))), q = (a[k] * a[k] + b[k] * b[k]) / ((kum[o + 1] - kum[u]) / (o - u + 1) + 1e-12), g = q > 1 ? Math.pow(q, -0.3) : 1; const x = (a[k] * farbe[0][k] - b[k] * farbe[1][k]) * g; b[k] = (a[k] * farbe[1][k] + b[k] * farbe[0][k]) * g; a[k] = x; if (k < H) { a[N - k] = x; b[N - k] = -b[k]; } }
       FFT(a, b, true); for (let i = 0; i < M; i++) m[i] = a[i] * (i > M - 400 ? (M - i) / 400 : 1);
     }
+    // Das zweite Endrohr ist weiter weg: seine Stoesse kommen etwas spaeter. Ohne das loeschen sich die halben Ordnungen zweier Baenke
+    // auf einem einzelnen Lautsprecher aus, und gerade sie sind das Blubbern eines V8.
+    if (!eins && P.bankweg > 0) { const d = Math.round(P.bankweg / 1000 * sr); for (const m of [h[2], h[3]]) { m.copyWithin(d, 0); m.fill(0, 0, d); } }
     if (gemerkt) return { ir: h.map((m) => Float32Array.from(m)), ausgleich: gemerkt };
-    // LAUTHEIT: Vollgas bei fuenfzehn Drehzahlen rechnen und A-bewertet messen. Daraus kommt der Pegel des Motors und ein Ausgleich
-    // ueber die Drehzahl: ohne ihn droehnt jeder Motor dort, wo eine Ordnung auf eine Rohrresonanz trifft. Der unbewertete Pegel
-    // ist gedeckelt (voll), sonst bewegte ein tiefer Vierzylinder nur noch den Lautsprecher.
+    // DIE PEGELKARTE: rechnen, durch die Antwort schicken, A-bewertet messen, und zwar Vollgas bei fuenfzehn Drehzahlen, Teillast (0,4) und
+    // Schub bei je fuenf. Heraus kommt die Verstaerkung in dB, mit der der Motor so laut wird, wie sein Datenblatt es will (laut, anstieg,
+    // schub, leer). Der unbewertete Pegel ist gedeckelt (voll), sonst bewegte ein tiefer Vierzylinder nur noch den Lautsprecher.
     const n = N >> 1, K = Kern(sr), L = new Float32Array(n), R = new Float32Array(n), hS = h.map(sp), fenster = (x) => x.map((v, i) => v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n))), dB = (q) => 10 * Math.log10(q * 2 / (N * n) / 0.375 + 1e-20);
-    const ausgleich = []; K.samen(977); K.setze(Object.assign({}, P, { ausgleich: null }));
-    for (let r = 0; r < 15; r++) {
-      const x = r / 14; K.start(P.min + (0.04 + 0.96 * x) * (P.max - P.min), 1, 2.5); K.fuellen(L, R, 1024); K.fuellen(L, R, n); const A = sp(fenster(L)), B = sp(fenster(R)); let e = 0, v = 0;
+    K.samen(977); K.setze(Object.assign({}, P, { ausgleich: null }));
+    const soll = (x, l) => { const voll = P.laut - P.anstieg * (1 - x), s = Math.pow(1 - x, 4), schub = (voll - P.schub) * (1 - s) + (P.laut - P.leer) * s; return l === 1 ? voll : l === 0 ? schub : voll + 0.45 * (schub - voll); };
+    const mess = (u, x, l) => {
+      K.start(P.min + u * (P.max - P.min), l, 2.5); K.fuellen(L, R, 1024); K.fuellen(L, R, n); const A = sp(fenster(L)), B = sp(fenster(R)); let e = 0, v = 0;
       for (let k = 1; k < H; k++) { const f2 = Math.pow(k * sr / N, 2), a = 148693636 * f2 * f2 / ((f2 + 424.36) * Math.sqrt((f2 + 11599.29) * (f2 + 544496.41)) * (f2 + 148693636)) * 1.2589; // jedes Ohr fuer sich: die Antworten links und rechts sind verschieden, ihr Mittel loescht sich zum Teil aus
         for (let o = 0; o < 2; o++) { const p = hS[o], q = hS[o + 2], x = A[0][k] * p[0][k] - A[1][k] * p[1][k] + B[0][k] * q[0][k] - B[1][k] * q[1][k], y = A[0][k] * p[1][k] + A[1][k] * p[0][k] + B[0][k] * q[1][k] + B[1][k] * q[0][k], z = (x * x + y * y) / 2; e += z * a * a; v += z; } }
-      ausgleich.push(Math.min(P.laut - 6 * (1 - x) - dB(e), P.voll - 3 * (1 - x) - dB(v)));
-    }
-    // Geglaettet, aber nie viel mehr Verstaerkung als an der Stelle selbst oder nebenan gut ist: sonst bruellt eine Resonanz auf.
-    const nb = (i) => ausgleich[Math.max(0, Math.min(14, i))], glatt = ausgleich.map((v, i) => Math.min(0.5 * v + 0.25 * nb(i - 1) + 0.25 * nb(i + 1), v + 1.5, nb(i - 1) + 5, nb(i + 1) + 5));
-    return { ir: h.map((m) => Float32Array.from(m)), ausgleich: glatt.map((v) => Math.pow(10, v / 20)), pegel: ausgleich[12] };
+      const s = soll(x, l); return Math.min(s - dB(e), P.voll - 0.4 * (P.laut - s) - dB(v));
+    };
+    const voll = [], teil = [], schub = []; for (let r = 0; r < 15; r++) voll.push(mess(0.04 + 0.96 * r / 14, r / 14, 1)); for (let r = 0; r < 5; r++) { teil.push(mess(r / 4, r / 4, 0.4)); schub.push(mess(r / 4, r / 4, 0)); }
+    // Weit geglaettet: trifft eine Ordnung auf eine Resonanz, darf der Motor dort lauter werden (hoechstens 2,5 dB, ebenso leiser), das gehoert zu ihm.
+    const glatt = (V, w) => V.map((v, i) => { let a = 0, b = 0; w.forEach((g, j) => { for (const q of j ? [i - j, i + j] : [i]) if (q >= 0 && q < V.length) { a += V[q] * g; b += g; } }); return Math.max(v - 2.5, Math.min(a / b, v + 2.5)); });
+    return { ir: h.map((m) => Float32Array.from(m)), ausgleich: [...glatt(voll, [3, 2, 1]), ...glatt(teil, [2, 1]), ...glatt(schub, [2, 1])] };
   }
 
   // ---- 4. VOM DATENBLATT ZU DEN ZAHLEN -----------------------------------------------------------------------------
@@ -286,6 +304,28 @@
     dumpf:    { ir: 'dumpf',  groesse: 1.10, rohr: 2.8, hoehen: 0,  bass: 3, zurueck: 0.70, dumpf: 0.34 },
     topf:     { ir: 'serie',  groesse: 0.90, rohr: 1.6, hoehen: 4,  bass: 0, zurueck: 0.70, dumpf: 0.40 },
   };
+  // Die Stimmen: Klangfarbe in dB bei 50 80 125 200 315 500 800 1250 2000 3150 5000 8000 Hz. Im Datenblatt steht ein Name (farbe: 'heiser')
+  // oder eine eigene Liste. Fehlt die Angabe, sucht der Name des Motors eine aus (immer dieselbe): so klingt auch ein neuer Motor
+  // nicht wie sein Nachbar. BESTELLT (23.12.2026): "die normalen Autos klingen alle fast gleich".
+  const MOTOR_STIMMEN = {
+    __proto__: null,
+    neutral:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    dunkel:   [5, 6, 5, 2, 0, -2, -3, -5, -7, -8, -9, -9],
+    rund:     [1, 4, 6, 5, 2, -2, -3, -3, -5, -6, -6, -6],
+    hohl:     [-2, 0, 2, 5, 7, 0, -6, -3, 0, -1, -3, -5],
+    nasal:    [-5, -4, -2, 0, 3, 8, 2, -4, -3, -2, -3, -4],
+    blechern: [-6, -5, -4, -3, -2, 1, 7, 6, 0, -3, -4, -4],
+    heiser:   [-3, -3, -2, -2, -4, -2, 0, 4, 6, 3, 0, -2],
+    scharf:   [-7, -6, -5, -4, -2, 0, 0, 1, 4, 6, 5, 3],
+    voll:     [3, 5, 3, -1, -5, -3, 1, 3, 2, -1, -3, -5],
+  };
+  // Name der Stimme eines Datenblatts ('' = eigene Liste)
+  function motorStimme(D, name) {
+    if (Array.isArray(D.farbe)) return '';
+    if (MOTOR_STIMMEN[D.farbe]) return D.farbe;
+    let h = 5381; const n = String(D.name || name || ''); for (let i = 0; i < n.length; i++) h = (Math.imul(h, 33) ^ n.charCodeAt(i)) >>> 0;
+    const L = Object.keys(MOTOR_STIMMEN).slice(1); return L[((h ^ (h >>> 13)) >>> 0) % L.length];
+  }
   const MOTOR_NOCKEN = { zahm: [214, 116], strasse: [228, 114], sport: [244, 110], renn: [262, 106] };   // Oeffnung in Grad, Lage der Spitze
   const motorSynthSaetze = Object.create(null);
   // Der Satz eines Motors (gemerkt), oder null, wenn es kein Datenblatt gibt (Motorwerkstatt).
@@ -294,6 +334,10 @@
     const D = Object.prototype.hasOwnProperty.call(MOTOR_SYNTH, modell) ? MOTOR_SYNTH[modell] : null;
     return D ? (motorSynthSaetze[modell] = motorSynthRechne(D, modell)) : null;
   }
+  // MOTOR_KLANG_STAND hochzaehlen, wenn sich am Kern oder an der Auspuffantwort der Klang aendert, danach node tools/motor_pegel.js.
+  const MOTOR_KLANG_STAND = 2;
+  // Kurzzeichen eines Datenblatts: daran haengen die vorab gerechneten Pegelkarten (80f3) und die im Browser gemerkten.
+  function motorBlattStempel(D) { let h = 7; const s = MOTOR_KLANG_STAND + JSON.stringify(D); for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   // Was an einem Datenblatt nicht stimmt, als Liste von Saetzen (leer = in Ordnung). Fuer Werkstatt und Selbsttest.
   function motorBlattFehler(D) {
     const f = [], zahl = (k, a, b, pflicht) => { const v = D[k]; if (v === undefined && !pflicht) return; if (!(typeof v === 'number' && v >= a && v <= b)) f.push(k + ' muss eine Zahl von ' + a + ' bis ' + b + ' sein'); };
@@ -302,7 +346,11 @@
     if (D.auspuff !== undefined && !MOTOR_AUSPUFF[D.auspuff]) f.push('auspuff: unbekannt "' + D.auspuff + '" (moeglich: ' + Object.keys(MOTOR_AUSPUFF).join(', ') + ')');
     if (D.nocken !== undefined && !MOTOR_NOCKEN[D.nocken]) f.push('nocken: unbekannt "' + D.nocken + '" (moeglich: ' + Object.keys(MOTOR_NOCKEN).join(', ') + ')');
     zahl('liter', 0.2, 12, true); zahl('leerlauf', 400, 6000, true); zahl('begrenzer', 2500, 20000, true); if (D.begrenzer <= D.leerlauf * 1.5) f.push('begrenzer muss deutlich ueber leerlauf liegen');
-    zahl('lader', 0, 4); zahl('bohrung', 40, 140); zahl('hub', 35, 140); zahl('verdichtung', 5, 16); zahl('kruemmer', 0.15, 1.5); zahl('knallen', 0, 1); zahl('ansaugen', 0, 1); zahl('mechanik', 0, 1); zahl('rohr', 0.3, 5); zahl('groesse', 0.6, 1.6); zahl('hoehen', -12, 12); zahl('bass', -12, 12); zahl('rau', 0, 3); zahl('unrund', 0, 1); zahl('ungleich', 0, 0.6);
+    zahl('lader', 0, 4); zahl('bohrung', 40, 140); zahl('hub', 35, 140); zahl('verdichtung', 5, 16); zahl('kruemmer', 0.15, 1.5); zahl('knallen', 0, 1); zahl('ansaugen', 0, 1); zahl('mechanik', 0, 1); zahl('rohr', 0.3, 5); zahl('groesse', 0.6, 1.6); zahl('hoehen', -12, 12); zahl('bass', -12, 12); zahl('rau', 0, 10); zahl('unrund', 0, 1); zahl('ungleich', 0, 0.6);
+    zahl('laut', -12, 12); zahl('bankweg', 0, 6); zahl('fern', 0, 1); zahl('schub', 0, 20); zahl('leer', 4, 26); zahl('anstieg', 0, 16); zahl('bank2', 0, 1.2); zahl('saugrohr', 0.1, 0.8);
+    const reihe = (v, a, b, von, bis) => Array.isArray(v) && v.length >= a && v.length <= b && v.every((x) => typeof x === 'number' && x >= von && x <= bis);
+    if (D.sammel !== undefined && !reihe(D.sammel, 1, 4, 0.1, 2)) f.push('sammel muss eine Liste aus 1 bis 4 Laengen (0.1 bis 2 m) sein');
+    if (D.farbe !== undefined && !MOTOR_STIMMEN[D.farbe] && !reihe(D.farbe, 12, 12, -20, 12)) f.push('farbe: eine Stimme (' + Object.keys(MOTOR_STIMMEN).join(', ') + ') oder zwoelf Zahlen von -20 bis 12');
     return f;
   }
   function motorSynthRechne(D, name) {
@@ -321,8 +369,9 @@
     const P = { name, min, max, turbo: lade > 0.05 && !D.kompressor, vol, kAus, kEin, flaeche: A * 3 + Math.PI * bohr * hub * 0.5, qRohr, qSaug: qRohr * 1.25, qSammel: qRohr * 2.6, qEnde: qRohr * (nE < 2 && G.length > 1 ? 3.6 : 2.6), cRohr: 570, cAus: 520, cEnde: 480, vereint: !!(D.vereint !== undefined ? D.vereint : B.vereint),
       pLeer: 0.34, lade, tSaug: lade ? 325 : 305, vorZ: 12, brenn: 42, streu: D.unrund === undefined ? 0.45 : D.unrund, patsch: 0.03 + 0.14 * knallen, knall: knallen, wandern: 0.0012,
       rau: 0.012 * (D.rau === undefined ? 1 : D.rau), rauHz: 3500, zisch: 0.008 * (D.rau === undefined ? 1 : D.rau) * (lade ? 1.8 : 1), steil: 0.45, dRohr: 0.93, fRohr: 0.85, fAus: lade && !D.kompressor ? 0.45 : 0.85, fEnde: X.dumpf, gEnde: X.zurueck, abstr: 1, turboT: lade && !D.kompressor ? 0.6 : 1, turboR: lade && !D.kompressor ? 0.8 : 1,
-      ansaug: 0.05 + 0.5 * (D.ansaugen || 0), klappe: 0.12, fSaug: 0.5, mech: 0.013 * (D.mechanik || 0), pegel: 0.05, naehe: 0.62, ausgleich: null,
-      irName: X.ir, irGroesse: X.groesse * (D.groesse || 1), irAus: 0.09, irS: 0.16, bass: X.bass + (D.bass || 0), hoehen: X.hoehen + (D.hoehen || 0), trennung: 0.6, laut: -18 + (D.laut || 0), voll: -12.5, samen: s };
+      ansaug: 0.05 + 0.5 * (D.ansaugen || 0), klappe: 0.12, fSaug: 0.5, mech: 0.013 * (D.mechanik || 0), ausgleich: null,
+      irName: X.ir, irGroesse: X.groesse * (D.groesse || 1), irAus: 0.09, irS: 0.16, bass: X.bass + (D.bass || 0), hoehen: X.hoehen + (D.hoehen || 0), trennung: D.fern === undefined ? 0.6 : D.fern, laut: -16.5 + (D.laut || 0), voll: -11, samen: s,
+      anstieg: D.anstieg === undefined ? (lade ? 5 : max > 8300 ? 8 : 6) : D.anstieg, schub: D.schub === undefined ? (lade ? 11 : 8) + (/^(serie|dumpf|topf)$/.test(D.auspuff) ? 2 : 0) : D.schub, leer: D.leer === undefined ? 17 : D.leer, bankweg: D.bankweg || 0, farbe: Array.isArray(D.farbe) ? D.farbe : MOTOR_STIMMEN[motorStimme(D, name)] };
     P.enden = Array.from({ length: nE }, (_, i) => ({ rohr: rohr * (i ? 1.04 : 1), laut: i ? D.bank2 || 0.92 : 1, seite: i & 1 }));
     P.gruppen = G.map((b, g) => ({ n: folge.split(b).length - 1, rohr: sam[g % sam.length], ende: B.ende ? B.ende[g] : g % nE }));
     const lang = Array.from({ length: n }, (_, i) => (i + 0.5) / n * 2 - 1); for (let i = n - 1; i > 0; i--) { const j = Math.floor(zu() * (i + 1)), t = lang[i]; lang[i] = lang[j]; lang[j] = t; }
