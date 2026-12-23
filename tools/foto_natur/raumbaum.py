@@ -5,7 +5,7 @@
 
 baeume_r.webp: 2048 breit; oben Grau = Wurzel(Sonne), Alpha = Deckung; darunter Grau = Wurzel(Himmel); darunter links in halber Groesse
 Durchscheinen/Rinde (dieselbe Kodierung wie baeume_s/baeume_h). Die Karten stehen als Zahlen in src/60r2-raumbaeume.js (nicht von Hand
-aendern), damit Bild und Karten nie auseinanderlaufen, traegt das Bild die Kennung der Karten im Namen der Abfrage (?k=...).
+aendern) und gehoeren zu genau diesem Bild: immer beide zusammen einchecken.
 """
 import argparse
 import base64
@@ -26,15 +26,16 @@ from packen import NAMEN, fuellen  # noqa: E402
 
 W = 2048
 # K Bueschel, ppu Bildpunkte je Baumhoehe, dick = ab diesem Halbmesser gehoert ein Ast zum Stamm, eigen = wie sehr flache Bueschel
-# (Fichtenaeste) ihre eigene Lage behalten
+# (Fichtenaeste) ihre eigene Lage behalten, aussen = Neigung der oberen Karten nach aussen, wirr = zufaellige Schraeglage,
+# strahl = senkrechte Karten strahlenfoermig um den Stamm (Nadelbaeume)
 RAUM = {
-    'eiche': dict(K=84, ppu=236, dick=0.0065, eigen=0.7),
-    'linde': dict(K=76, ppu=236, dick=0.0055, eigen=0.7),
-    'birke': dict(K=62, ppu=236, dick=0.0040, eigen=0.7),
-    'fichte': dict(K=88, ppu=236, dick=0.0048, eigen=1.2),
-    'fichte2': dict(K=76, ppu=236, dick=0.0045, eigen=1.2),
-    'kiefer': dict(K=46, ppu=236, dick=0.0050, eigen=1.0),
-    'busch': dict(K=26, ppu=110, dick=0.0120, eigen=0.7),
+    'eiche': dict(K=92, ppu=290, dick=0.0065, eigen=0.5, aussen=0.55, wirr=1.1, strahl=0),
+    'linde': dict(K=80, ppu=290, dick=0.0055, eigen=0.5, aussen=0.55, wirr=1.1, strahl=0),
+    'birke': dict(K=66, ppu=290, dick=0.0040, eigen=0.5, aussen=0.55, wirr=1.0, strahl=0),
+    'fichte': dict(K=88, ppu=290, dick=0.0048, eigen=1.2, aussen=0.75, wirr=0.36, strahl=1),
+    'fichte2': dict(K=76, ppu=290, dick=0.0045, eigen=1.2, aussen=0.75, wirr=0.36, strahl=1),
+    'kiefer': dict(K=46, ppu=290, dick=0.0050, eigen=1.0, aussen=0.55, wirr=0.8, strahl=0),
+    'busch': dict(K=26, ppu=130, dick=0.0120, eigen=0.5, aussen=0.55, wirr=1.0, strahl=0),
 }
 
 

@@ -85,13 +85,13 @@ function raumbaum(B, o) {
   const legen = (blaetter, aeste) => { const t = { b0: pb, bn: blaetter.length, s0: ps, sn: aeste.length }; for (const i of blaetter) { for (let k = 0; k < 11; k++) nb[pb * 11 + k] = B.b[i * 11 + k]; pb++; } for (const i of aeste) { for (let k = 0; k < 36; k++) ns[ps * 36 + k] = B.s[i * 36 + k]; ps++; } return t; };
   L.forEach((l, k) => teil.push(legen(l, AL[k]))); const stammTeil = legen([], stamm);
   // Karten
-  const karten = [], w = () => (R() - 0.5) * 0.36;
+  const karten = [], w = () => (R() - 0.5) * (o.wirr || 0.36);
   L.forEach((l, k) => {
     if (l.length < 8) return;
     const m = M[k], rho = Math.min(1, Math.hypot(m[0], m[2]) / rMax), aus = norm([m[0] + 1e-4, 0, m[2]]), F = flachachse(P, l, m); let e = F.n; if (e[1] < 0) e = mul(e, -1);
-    const nA = norm([aus[0] * 0.75 * rho + e[0] * F.flach * o.eigen + w(), 1 + e[1] * F.flach * o.eigen, aus[2] * 0.75 * rho + e[2] * F.flach * o.eigen + w()]);
-    // senkrecht dazu: quer zur Richtung nach aussen (in der Mitte beliebig), damit die Seiten der Krone nie ganz auf der Kante stehen
-    const quer = rho > 0.15 ? [-aus[2], 0, aus[0]] : (() => { const g = R() * 6.28318; return [Math.cos(g), 0, Math.sin(g)]; })(), g0 = add(quer, [w(), w() * 0.6, w()]), nB = norm(sub(g0, mul(nA, dot(g0, nA)))), sg = R() < 0.5 ? -1 : 1;
+    const nA = norm([aus[0] * o.aussen * rho + e[0] * F.flach * o.eigen + w(), 1 + e[1] * F.flach * o.eigen, aus[2] * o.aussen * rho + e[2] * F.flach * o.eigen + w()]);
+    // senkrecht dazu: Nadelbaeume quer zur Richtung nach aussen (Aeste stehen strahlenfoermig), Laubbaeume in beliebiger Richtung (sonst Schindeln)
+    const quer = rho > 0.15 && o.strahl ? [-aus[2], 0, aus[0]] : (() => { const g = R() * 6.28318; return [Math.cos(g), 0, Math.sin(g)]; })(), g0 = add(quer, [w(), w() * 0.6, w()]), nB = norm(sub(g0, mul(nA, dot(g0, nA)))), sg = R() < 0.5 ? -1 : 1;
     karten.push(Object.assign(kasten(P, l, nA, blattR * 0.7), { t: teil[k], ein: 0 }), Object.assign(kasten(P, l, mul(nB, sg), blattR * 0.7), { t: teil[k], ein: 0 }));
   });
   if (stamm.length) {
