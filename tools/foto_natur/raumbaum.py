@@ -27,15 +27,15 @@ from packen import NAMEN, fuellen  # noqa: E402
 W = 2048
 # K Bueschel, ppu Bildpunkte je Baumhoehe, dick = ab diesem Halbmesser gehoert ein Ast zum Stamm, eigen = wie sehr flache Bueschel
 # (Fichtenaeste) ihre eigene Lage behalten, aussen = Neigung der oberen Karten nach aussen, wirr = zufaellige Schraeglage,
-# strahl = senkrechte Karten strahlenfoermig um den Stamm (Nadelbaeume)
+# strahl = senkrechte Karten strahlenfoermig um den Stamm (Nadelbaeume), drei = dritte Karte quer zu beiden (Laub)
 RAUM = {
-    'eiche': dict(K=92, ppu=290, dick=0.0065, eigen=0.5, aussen=0.55, wirr=1.1, strahl=0),
-    'linde': dict(K=80, ppu=290, dick=0.0055, eigen=0.5, aussen=0.55, wirr=1.1, strahl=0),
-    'birke': dict(K=66, ppu=290, dick=0.0040, eigen=0.5, aussen=0.55, wirr=1.0, strahl=0),
-    'fichte': dict(K=88, ppu=290, dick=0.0048, eigen=1.2, aussen=0.75, wirr=0.36, strahl=1),
-    'fichte2': dict(K=76, ppu=290, dick=0.0045, eigen=1.2, aussen=0.75, wirr=0.36, strahl=1),
-    'kiefer': dict(K=46, ppu=290, dick=0.0050, eigen=1.0, aussen=0.55, wirr=0.8, strahl=0),
-    'busch': dict(K=26, ppu=130, dick=0.0120, eigen=0.5, aussen=0.55, wirr=1.0, strahl=0),
+    'eiche': dict(K=76, ppu=262, dick=0.0065, eigen=0.5, aussen=0.55, wirr=1.1, strahl=0, drei=1),
+    'linde': dict(K=66, ppu=262, dick=0.0055, eigen=0.5, aussen=0.55, wirr=1.1, strahl=0, drei=1),
+    'birke': dict(K=56, ppu=262, dick=0.0040, eigen=0.5, aussen=0.55, wirr=1.0, strahl=0, drei=1),
+    'fichte': dict(K=88, ppu=262, dick=0.0048, eigen=1.2, aussen=0.75, wirr=0.36, strahl=1, drei=0),
+    'fichte2': dict(K=76, ppu=262, dick=0.0045, eigen=1.2, aussen=0.75, wirr=0.36, strahl=1, drei=0),
+    'kiefer': dict(K=42, ppu=262, dick=0.0050, eigen=1.0, aussen=0.55, wirr=0.8, strahl=0, drei=1),
+    'busch': dict(K=24, ppu=120, dick=0.0120, eigen=0.5, aussen=0.55, wirr=1.0, strahl=0, drei=1),
 }
 
 
@@ -59,7 +59,7 @@ def rechnen(A):
             r = s.evaluate('([a, o, v]) => rechneRaum(a, o, v)', [art, o, v])
             a = np.frombuffer(base64.b64decode(r['bild']), np.uint8).reshape(r['h'], r['w'], 4)
             Image.fromarray(a).save(os.path.join(A.ordner, name + '.png'))   # Zeile 0 = v 0 (nicht gespiegelt)
-            json.dump(dict(h=r['h'], karten=r['karten']), open(os.path.join(A.ordner, name + '.json'), 'w'))
+            json.dump(dict(h=r['h'], karten=r['karten'], leicht=r['leicht']), open(os.path.join(A.ordner, name + '.json'), 'w'))
             al = a[..., 3] / 255.0
             deck = [float(al[int(k[10]):int(k[10] + k[12]), int(k[9]):int(k[9] + k[11])].mean()) for k in r['karten']]
             print(name, 'Blaetter', r['nb'], 'Astvierecke', r['ns'], 'davon Stamm', r['stamm'], 'Karten', len(r['karten']), 'Seite', r['w'], 'x', r['h'],
@@ -68,7 +68,7 @@ def rechnen(A):
 
 
 def packen(A):
-    y, seiten, roh, arten = 0, [], [], []
+    y, seiten, roh, arten, leicht = 0, [], [], [], []
     for name in NAMEN:
         m = json.load(open(os.path.join(A.ordner, name + '.json')))
         a = np.array(Image.open(os.path.join(A.ordner, name + '.png')))
@@ -78,6 +78,7 @@ def packen(A):
         for k in m['karten']:
             z += [int(round(v * 8192)) for v in k[:9]] + [int(k[9]), int(k[10]) + y, int(k[11]), int(k[12]), int(k[13])]
         arten.append(len(m['karten']))
+        leicht.append(m['leicht'])
         roh += z
         y += m['h']
     H = y + (-y % 4)
@@ -100,7 +101,8 @@ def packen(A):
     kenn = hashlib.sha1(open(ziel, 'rb').read()).hexdigest()[:8]
     js = ('  // Raeumliche Baeume: Karten im Raum, erzeugt von tools/foto_natur/raumbaum.py. NICHT von Hand aendern.\n'
           '  // Je Karte 14 Zahlen (int16): Mitte, halbe Breite, halbe Hoehe (je x y z in 1/8192 Baumhoehe), Kasten im Bild (x y w h), nur von vorn (0/1).\n'
-          "  const VF_U3_RAUM = { kennung: '%s', w: %d, h: %d, zahl: [%s], karten: '%s' };\n") % (kenn, W, H, ', '.join(map(str, arten)), base64.b64encode(d).decode())
+          '  // Reihenfolge je Art: aussen zuerst; leicht = so viele Karten zeichnen Quality und Performance.\n'
+          "  const VF_U3_RAUM = { kennung: '%s', w: %d, h: %d, zahl: [%s], leicht: [%s], karten: '%s' };\n") % (kenn, W, H, ', '.join(map(str, arten)), ', '.join(map(str, leicht)), base64.b64encode(d).decode())
     open(os.path.join(REPO, 'src', '60r2-raumbaeume.js'), 'w', encoding='utf-8', newline='\n').write(js)
     print('Bild', W, 'x', H, os.path.getsize(ziel) // 1024, 'KB; Karten', sum(arten), arten, 'JS', len(js) // 1024, 'KB', kenn)
 

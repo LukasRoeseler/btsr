@@ -50120,6 +50120,48 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') + ', Quality unveraendert, 7 Stufen (50 bis 100 %), Touch-Rechner zaehlt als Rechner' };
   });
 
+  // GEMELDET (23.12.2026): "Im tv kamera und nebensteher kameramodus sehen die böume nicht gutbaus, weil man bemerkt, wiensich die texturen mit der perspektive mitdrehen. Bitte verbessern"
+  stAdd('Virtuell v2.0.x: Baeume von oben stehen als feste Karten im Raum (Bild und Karten passen, Auswahl nach Blickwinkel, flache Blicke unveraendert, Rueckfall auf Tafeln)', async () => {
+    const f = [], mass = [], alt = { umwPass: VF.umwPass, u3N: VF.u3N, gl: VF.gl }; let gl = null;
+    try {
+      // 1. Karten: je Art genug, jede im Bild, keine ueber einer anderen, Baum etwa eine Einheit hoch.
+      const Q = VF_U3_RAUM, s = atob(Q.karten), z = new Int16Array(s.length / 2), n = z.length / 14; for (let i = 0; i < z.length; i++) z[i] = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8);
+      if (Q.zahl.length !== VF_U3_NATUR.arten.length || Q.zahl.reduce((a, b) => a + b, 0) !== n || Q.leicht.some((m, i) => m < 40 || m > Q.zahl[i]) || n * 4 > 65535) f.push('Karten je Art ' + Q.zahl.join('/'));
+      const belegt = new Uint8Array(Math.ceil(Q.w / 2) * Math.ceil(Q.h / 2)), bw = Math.ceil(Q.w / 2); let doppelt = 0, draussen = 0, hoch = 0, tief = 1;
+      for (let k = 0; k < n; k++) {
+        const o = k * 14, [x, y, w, h] = z.slice(o + 9, o + 13), oben = z[o + 1] / 8192 + Math.abs(z[o + 4] / 8192) + Math.abs(z[o + 7] / 8192); if (!(x >= 0 && y >= 0 && w > 3 && h > 3 && x + w <= Q.w && y + h <= Q.h)) { draussen++; continue; }
+        hoch = Math.max(hoch, oben); tief = Math.min(tief, z[o + 1] / 8192 - Math.abs(z[o + 4] / 8192) - Math.abs(z[o + 7] / 8192));
+        for (let b = Math.ceil(y / 2); b < (y + h) / 2; b++) for (let a = Math.ceil(x / 2); a < (x + w) / 2; a++) { if (belegt[b * bw + a]) doppelt++; belegt[b * bw + a] = 1; }
+      }
+      if (doppelt || draussen) f.push('Karten im Bild: ' + doppelt + ' doppelt, ' + draussen + ' draussen'); if (!(hoch > 0.95 && hoch < 1.25 && tief > -0.35)) f.push('Hoehe der Baeume ' + tief.toFixed(2) + ' bis ' + hoch.toFixed(2));
+      // 2. Bild der App passt zu den Karten und wird mit ihnen hochgeladen; ein fremdes Bild wird abgelehnt.
+      const r0 = await fetch(VF_U3_NATUR.pfad + 'baeume_r.webp'), kb = r0.ok ? (await r0.blob()).size / 1024 : 0; if (!(kb > 100 && kb < 1300)) f.push('Bild ' + Math.round(kb) + ' KB');
+      const cv = document.createElement('canvas'); cv.width = cv.height = 8; gl = cv.getContext('webgl'); const bild = await vfU3BildHolen('baeume_r'); let R = null;
+      if (gl && gl.getExtension('ANGLE_instanced_arrays') && bild) {
+        R = vfU3RaumBauen(gl, bild); if (gl.getError() || !R.t || R.arten.some((a, i) => a.zahl !== (vfU3Leicht() ? Q.leicht : Q.zahl)[i])) f.push('Hochladen');
+        const fremd = document.createElement('canvas'); fremd.width = 64; fremd.height = 64; let nein = false; try { vfU3RaumBauen(gl, fremd); } catch (e) { nein = true; } if (!nein) f.push('fremdes Bild angenommen');
+      } else R = { arten: Q.zahl.map((m) => ({ von: 0, zahl: m })), S: new Float32Array(48), je: Q.zahl.map(() => []), seit: -1e9, f: 0 };
+      // 3. Auswahl: 1200 Baeume im Raster, Augen flach hinter dem Auto, hoch am Rand, in der TV-Kamera.
+      const L = []; for (let i = 0; i < 1200; i++) L.push([(i % 40 - 20) * 34, 0, (Math.floor(i / 40) - 15) * 34, 30, i % 7, 1, 0, 0.5, 1, 1, 1, 1]);
+      const D = new Float32Array([].concat(...L)), B = { D, n: L.length, S: new Float32Array(D.length), schl: new Float64Array(L.length), zahl: 0, x: 1e9, z: 1e9, b: gl ? gl.createBuffer() : null, hoch: 30 }, G = gl || { bindBuffer() { }, bufferData() { } }, N = { raum: R };
+      VF.umwPass = false;
+      const wahl = (auge, ziel, fov) => { vfU3BaeumeSortieren(G, B, auge, VF_U3_NATUR.sicht); return vfU3RaumWahl(G, N, B, auge, vfMal(vfPerspektive(fov * Math.PI / 180, 16 / 9, 0.5, 3000), vfBlick(auge, ziel, VF_OBEN))); };
+      const flach = wahl([3, 9, 3], [3, 6, 200], 60); if (flach && flach.n) f.push('Raumbaeume hinter dem Auto: ' + flach.n);
+      const tv = wahl([3, 260, 3], [3, 0, 160], 45); if (!tv || !(tv.n > 20 && tv.n < 700)) f.push('TV-Kamera: ' + (tv && tv.n)); else {
+        const S = tv.S.subarray(0, tv.n * 12); let falsch = 0; tv.arten.forEach((a, k) => { for (let i = 0; i < tv.je[k].length; i++) if (S[(a.ab + i) * 12 + 4] !== k) falsch++; }); if (falsch) f.push(falsch + ' Baeume bei der falschen Art'); mass.push(tv.n + ' Baeume im Bild der TV-Kamera');
+      }
+      // Der Wechsel haengt nur vom Blickwinkel ab: 5 Grad Tafel, 20 Grad Raum, dazwischen weich; weit weg wieder Tafel.
+      const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, K = VF_U3_RAUMSICHT, k = (grad) => ss(K.ab, K.voll, Math.tan(grad * Math.PI / 180)); if (k(5) !== 0 || k(20) !== 1 || !(k(11.5) > 0.1 && k(11.5) < 0.9)) f.push('Wechsel ' + [5, 11.5, 20].map((g) => k(g).toFixed(2)).join('/'));
+      if (B.raum.length > 0) { const m = B.raum.length; B.raumX = undefined; const V0 = VF_U3_RAUMSICHT.viele; VF_U3_RAUMSICHT.viele = 50; B.raumY = 1e9; vfU3RaumVorwahl(B, [3, 260, 3]); const im = B.raum.filter((o) => Math.hypot(B.S[o] - 3, 260 - B.S[o + 1] - 15, B.S[o + 2] - 3) / 30 < B.raumFern * 0.999).length; VF_U3_RAUMSICHT.viele = V0; if (!vfU3Mobil() && !(im <= 50 && m > 50)) f.push('Hoechstzahl: ' + im + ' von ' + m); }
+      // 4. Umgebungsbild und fehlendes Bild: Tafeln wie bisher; nach neuem Sortieren (Etappe) wird neu gewaehlt.
+      VF.umwPass = true; if (wahl([3, 260, 3], [3, 0, 160], 45)) f.push('Raumbaeume im Umgebungsbild'); VF.umwPass = false;
+      N.raum = null; if (wahl([3, 260, 3], [3, 0, 160], 45)) f.push('ohne Bild nicht auf Tafeln'); B.x = 1e9; vfU3BaeumeSortieren(G, B, [3, 260, 3], VF_U3_NATUR.sicht); if (B.raumX !== undefined) f.push('Auswahl bleibt nach neuem Sortieren stehen');
+      mass.push(n + ' Karten, ' + Math.round(kb) + ' KB');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { Object.assign(VF, alt); if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass.join(', ') };
+  });
+
   stAdd('Virtuell v2.0.8: Ultra-Werkstoffe, Natur, Autos, Rallye und Zimmer uebersetzen (WebGL 1)', () => {
     const f = [], mass = [];
     const N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3S', 'u3P', 'u3F', 'u3L', 'flaeche', 'tz', 'rallye'], alt = {};
@@ -50137,7 +50179,7 @@
       const t0 = performance.now(), da = [], bau = (n, fn) => { try { const P = fn(); if (!P) throw new Error('kein Programm'); da.push(n); } catch (e) { f.push(n + ': ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 160)); } };
       const max = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
       for (const w of Object.keys(VF_U3_WERK)) bau(w, () => { const P = vfU3HartProg(gl, w); for (const n of ['sonF', 'himF', 'auge', 'sch']) if (!P.u[n]) throw new Error('ohne ' + n); return P; });
-      bau('Wiese', () => vfU3GrasProg(gl)); bau('Halme', () => vfU3HalmeProg(gl)); bau('Baeume', () => vfU3BaumProg(gl)); bau('Himmel', () => vfU3HimmelProg(gl));
+      bau('Wiese', () => vfU3GrasProg(gl)); bau('Halme', () => vfU3HalmeProg(gl)); bau('Baeume', () => vfU3BaumProg(gl)); bau('Raumbaeume', () => { const P = vfU3BaumProg(gl, true); if (!P.u.raum || !(P.a.e0 >= 0) || !(P.a.e1 >= 0)) throw new Error('ohne Karten'); return P; }); bau('Himmel', () => vfU3HimmelProg(gl));
       bau('Bodenkarte', () => vfU3KarteProg(gl)); bau('Deko', () => vfU3KbaumProg(gl)); bau('Auto', () => vfU3AutoProg(gl)); bau('Bauten', () => vfU3FarbProg(gl));
       bau('Rallye', () => { const P = vfU3RallyeProg(gl); if (P.ap < 0 || P.amt < 0 || !P.u3) throw new Error('Attribute fehlen'); return P; });
       // Zimmer: dieselben Flaechen mit Fensterlicht, dazu die Waende.
@@ -50963,7 +51005,7 @@
         L.push(['Auto', () => vfU3AutoProg(gl)], ['Deko', () => vfU3KbaumProg(gl)], ['Moebel', () => { VF.u3F = null; return vfU3FarbProg(gl); }]);
         if (im) L.push(['Waende', () => vfU3WandProg(gl, true)], ['Wandbild', () => vfU3WandBildProg(gl)]);
         else {
-          L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
+          L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Raumbaeume', () => vfU3BaumProg(gl, true)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
           if (VF.u3S > 1) L.push(['Halme', () => vfU3HalmeProg(gl)], ['Spiegelbild', () => vfSpbWeichProg(gl)], ['Spiegelbild auflegen', () => vfSpbLageProg(gl)]);
           if (!nacht) L.push(['Rallye', () => { const P = vfU3RallyeProgL(gl); if (P.p) { pruefe('Rallye Land', P.land); if (new Set([P.ap, P.auv, P.an, P.ac, P.asp, P.amt, P.atg]).size !== 7) throw new Error('Eckenwerte doppelt'); } return P; }]);
         }

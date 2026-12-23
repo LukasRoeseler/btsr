@@ -358,7 +358,7 @@
       + (raum ? 'void main(){ float h = i0.w, kr = raumK(auge - vec3(i0.x, i0.y + 0.5 * h, i0.z), h), hy = clamp(e0.y, 0.0, 1.0); if (kr < 0.004) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } int n = int(i1.x + 0.5);'
       + ' vec3 p = i0.xyz + e0.xyz * h; p.xz += vec2(sin(zeit * 0.8 + i1.w * 40.0), cos(zeit * 0.63 + i1.w * 23.0)) * (hy * hy * h * 0.0035); float nl = length(e1.yzw), kn = dot(e1.yzw, normalize(auge - p)) / nl;'
       // Eine Karte, die man fast von der Kante sieht, wird durchsichtig (sonst ein langer Strich); der Stamm hat vier Karten, sichtbar nur von vorn.
-      + ' vt = vec4(e0.w, e1.x, 0.0, 0.0); vl = vec4(mix(i2.x, i2.y, hy), mix(i2.z, i2.w, hy), 0.0, min(1.0, 2.0 * kr) * (nl > 1.5 ? smoothstep(0.02, 0.22, kn) : smoothstep(0.14, 0.42, abs(kn))));'
+      + ' vt = vec4(e0.w, e1.x, 0.0, 0.0); vl = vec4(mix(i2.x, i2.y, hy), mix(i2.z, i2.w, hy), 0.0, min(1.0, 2.0 * kr) * (nl > 1.5 ? smoothstep(0.02, 0.22, kn) : smoothstep(' + (leicht ? '0.12, 0.40' : '0.16, 0.52') + ', abs(kn))));'
       : 'void main(){ vec3 q = auge - i0.xyz; float d = max(length(q.xz), 0.001); vec2 c = q.xz / d; float h = i0.w, kr = raumK(q - vec3(0.0, 0.5 * h, 0.0), h), hy = e.y; if (d > fern || d < h * 0.22 || kr > 0.996) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }'
       + ' float a = atan(c.x, c.y) * 1.2732395; a = a < 0.0 ? a + 8.0 : a; float k0 = floor(a), f = a - k0; k0 = k0 > 7.5 ? 0.0 : k0; float k1 = k0 > 6.5 ? 0.0 : k0 + 1.0;'
       + ' int s = int(i1.x * 8.0 + k0 + 0.5), t = int(i1.x * 8.0 + k1 + 0.5), n = int(i1.x + 0.5); vec3 M = masse[n]; float ex = e.x * dot(hue[n], step(abs(vec4(0.0, 1.0, 2.0, 3.0) - e.y * 3.0), vec4(0.5))); vec2 g = vec2(ex * 0.5 + 0.5, 1.0 - e.y) * M.xy; vt = vec4(orte[s] + g, orte[t] + g);'
@@ -395,7 +395,7 @@
   function vfU3BaeumeSortieren(gl, B, auge, fern) {
     const dx = auge[0] - B.x, dz = auge[2] - B.z, weit = Math.max(16, B.hoch * 0.6);
     if (dx * dx + dz * dz < weit * weit && B.fern === fern) return;
-    B.x = auge[0]; B.z = auge[2]; B.fern = fern;
+    B.x = auge[0]; B.z = auge[2]; B.fern = fern; B.raumX = undefined;   // Raumbaeume neu waehlen (60r3-raumbaum.js)
     let n = 0; const K = B.schl, f2 = (fern + 40) * (fern + 40);
     for (let i = 0; i < B.n; i++) { const x = B.D[i * 12] - B.x, z = B.D[i * 12 + 2] - B.z, d = x * x + z * z; if (d < f2) K[n++] = Math.floor(d) * 16384 + i; }
     const S = K.subarray(0, n).sort(), m = Math.min(n, VF_U3_NATUR.dicht);

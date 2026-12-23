@@ -93,11 +93,17 @@ function raumbaum(B, o) {
     // senkrecht dazu: Nadelbaeume quer zur Richtung nach aussen (Aeste stehen strahlenfoermig), Laubbaeume in beliebiger Richtung (sonst Schindeln)
     const quer = rho > 0.15 && o.strahl ? [-aus[2], 0, aus[0]] : (() => { const g = R() * 6.28318; return [Math.cos(g), 0, Math.sin(g)]; })(), g0 = add(quer, [w(), w() * 0.6, w()]), nB = norm(sub(g0, mul(nA, dot(g0, nA)))), sg = R() < 0.5 ? -1 : 1;
     karten.push(Object.assign(kasten(P, l, nA, blattR * 0.7), { t: teil[k], ein: 0 }), Object.assign(kasten(P, l, mul(nB, sg), blattR * 0.7), { t: teil[k], ein: 0 }));
+    if (o.drei) karten.push(Object.assign(kasten(P, l, mul(norm(kreuz(nA, nB)), R() < 0.5 ? -1 : 1), blattR * 0.7), { t: teil[k], ein: 0, dritte: 1 }));   // so steht von jeder Seite eine Karte gut im Blick
   });
   if (stamm.length) {
     const E = new Float32Array(stamm.length * 18), li = []; stamm.forEach((i, j) => { for (let k = 0; k < 6; k++) { for (let c = 0; c < 3; c++) E[(j * 6 + k) * 3 + c] = B.s[i * 36 + k * 6 + c]; li.push(j * 6 + k); } });
     for (let k = 0; k < 4; k++) { const g = Math.PI / 4 + k * Math.PI / 2, q = kasten(E, li, [Math.sin(g), 0, Math.cos(g)], 0.004, true); q.hz += 0.2; karten.push(Object.assign(q, { t: stammTeil, ein: 1 })); }
   }
+  // Reihenfolge beim Zeichnen: aussen zuerst (verdeckt das Innere, die Grafikkarte spart sich dessen Pixel), der Stamm danach, ganz hinten die
+  // dritten Karten: die leichten Grafikstufen lassen sie weg.
+  let ym = 0; for (let i = 0; i < n; i++) ym += P[i * 3 + 1] / n;
+  for (const q of karten) q.rang = q.dritte ? 20 - Math.hypot(q.m[0], (q.m[1] - ym) * 1.2, q.m[2]) : q.ein ? 10 : -Math.hypot(q.m[0], (q.m[1] - ym) * 1.2, q.m[2]);
+  karten.sort((a, b) => a.rang - b.rang);
   // Packen: hohe zuerst, liegende Karten werden gestellt, vier Bildpunkte Abstand.
   const Z = 4, W = o.W; for (const q of karten) { if (q.hx > q.hy && !q.ein) { const u = q.u, hx = q.hx; q.u = q.v; q.v = mul(u, -1); q.hx = q.hy; q.hy = hx; } q.w = Math.max(6, Math.ceil(q.hx * 2 * o.ppu)); q.h = Math.max(6, Math.ceil(q.hy * 2 * o.ppu)); }
   const reihe = karten.map((_, i) => i).sort((a, b) => karten[b].h - karten[a].h || karten[b].w - karten[a].w), S = new Int32Array(W / 2); let unten = 0;
@@ -142,6 +148,6 @@ function raumbaum(B, o) {
   [[0, gp, 'gp'], [1, gn, 'gn'], [2, li, 'li']].forEach(([e, t, na]) => { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U(P_AUS, na), e); });
   gl.uniform1i(U(P_AUS, 'F'), F); gl.drawArrays(gl.TRIANGLES, 0, 3);
   const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); const err = gl.getError();
-  return { bild: px, w: W, h: H, nb: n, ns: nq, stamm: stamm.length, err, karten: karten.map((q) => [...q.m, ...mul(q.u, q.hx), ...mul(q.v, q.hy), q.x, q.y, q.w, q.h, q.ein]) };
+  return { bild: px, w: W, h: H, nb: n, ns: nq, stamm: stamm.length, err, karten: karten.map((q) => [...q.m, ...mul(q.u, q.hx), ...mul(q.v, q.hy), q.x, q.y, q.w, q.h, q.ein]), leicht: karten.filter((q) => !q.dritte).length };
 }
 window.rechneRaum = (art, o, v) => { const t0 = performance.now(), B = ARTEN[art](o), t1 = performance.now(), A = raumbaum(B, Object.assign({ seed: o.seed }, v)); return Object.assign(A, { bild: b64(A.bild), ms: [Math.round(t1 - t0), Math.round(performance.now() - t1)] }); };

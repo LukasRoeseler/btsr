@@ -30,7 +30,7 @@
       I.set([0, 1, 2, 0, 2, 3].map((e) => k * 4 + e), k * 6);
     }
     const b = gl.createBuffer(), i = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
-    let von = 0; const arten = Q.zahl.map((m) => { const a = { von, zahl: m }; von += m; return a; });
+    let von = 0; const leicht = vfU3Leicht(), arten = Q.zahl.map((m, i) => { const a = { von, zahl: leicht ? Q.leicht[i] : m }; von += m; return a; });
     return { t, b, i, arten, px: [Q.w * f, H * f], inst: gl.createBuffer(), S: new Float32Array(12 * 64), je: arten.map(() => []), seit: performance.now(), f: 0 };
   }
   // Welche Baeume von oben gesehen werden: grob beim Sortieren (B.S ist nach Entfernung geordnet), genau je Bild (vfU3RaumWahl).
