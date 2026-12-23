@@ -21,9 +21,15 @@
 
   // ---- Reifenkurve ---------------------------------------------------------------------------------------------------
   // rho ist der Schlupf, geteilt durch den Schlupf der groessten Kraft: bei rho = 1 ist die Kraft am groessten, danach
-  // faellt sie (mehr Lenken oder mehr Bremsen gibt dann WENIGER Kraft).
-  const VF_LP_C = 1.55, VF_LP_B = Math.tan(Math.PI / (2 * 1.55));
-  function vfLpKurve(rho) { return Math.sin(VF_LP_C * Math.atan(VF_LP_B * rho)); }
+  // faellt sie (mehr Lenken oder mehr Bremsen gibt dann WENIGER Kraft). ab: was im grossen Rutsch fehlt, w: wie weit hinter
+  // der Spitze. Vorn faellt sie deutlich (doppelter Schlupf -9 %, dreifacher -20 %), hinten sanfter (-4 %, -11 %): das Heck
+  // kommt allmaehlich, nicht schlagartig.
+  const VF_LP_C = 1.65, VF_LP_B = Math.tan(Math.PI / (2 * 1.65));
+  function vfLpKurve(rho, ab, w) {
+    if (rho <= 1) return Math.sin(VF_LP_C * Math.atan(VF_LP_B * rho));
+    const x = (rho - 1) * (rho - 1);
+    return 1 - ab * x / (x + w);
+  }
 
   // ---- Drehmomentkurven (Anteil am groessten Moment) von Leerlauf bis Begrenzer in acht gleichen Stufen ---------------
   const VF_LP_MOTOR = {
@@ -41,11 +47,12 @@
     // Federn je Rad (N/m am Rad), Stabilisator (N/m je m Unterschied links/rechts), Daempfer (N s/m), Reifenfeder
     kV: 138e3, kH: 162e3, sV: 46e3, sH: 20e3, dV: 8200, dH: 9600, druck: 0.85, zug: 1.15, kR: 310e3, dR: 700,
     rzV: 0.05, rzH: 0.09, anti: 0.25,
-    // Luft: Abtriebsflaechen vorn/hinten (cA*A in m^2), Luftwiderstand (cW*A), Einfluss des Bodenabstands je m
-    caV: 0.98, caH: 1.26, cwA: 1.27, nickV: 6.0, nickH: 2.0,
+    // Luft: Abtriebsflaeche (cA*A in m^2) und wie weit ihr Druckpunkt hinter dem Schwerpunkt liegt (Anteil des Radstands:
+    // mehr = bei Tempo ruhiger), Luftwiderstand (cW*A), Einfluss des Bodenabstands je m
+    ca: 2.30, caH0: 0.036, cwA: 1.27, nickV: 6.0, nickH: 2.0,
     // Reifen: Reibwert laengs/quer bei Nennlast, Abnahme mit der Last, Schlupf der groessten Kraft (Grad, Schlupfanteil)
-    muV: 1.70, muH: 1.76, muLV: 1.66, muLH: 1.72, last: 0.13, fzV: 3300, fzH: 3700, alV: 6.9, alH: 5.4, kaV: 0.105, kaH: 0.112,
-    einlV: 0.28, einlH: 0.30, einlL: 0.12, nachlauf: 0.034, nachlaufM: 0.024, lenkWeich: 2.4e-5, roll: 0.013,
+    muV: 1.82, muH: 1.90, muLV: 1.62, muLH: 1.66, last: 0.13, fzV: 3300, fzH: 3700, alV: 7.2, alH: 5.0, kaV: 0.105, kaH: 0.112,
+    gleitV: 0.0035, abV: 0.32, abH: 0.25, wV: 2.6, wH: 5.0, einlV: 0.28, einlH: 0.30, einlL: 0.12, nachlauf: 0.034, nachlaufM: 0.024, lenkWeich: 3.1e-5, roll: 0.013,
     // Antrieb
     kW: 408, motor: 'grund', jMot: 0.115, wirk: 0.93, schlepp: 105, gaenge: [104, 143, 180, 216, 252, 288], rueck: 62, tauAuf: 0.065,
     vorspann: 95, sperrZug: 0.40, sperrSchub: 0.30,
@@ -57,11 +64,11 @@
   const VF_LP_ART = {
     grund: {},
     // Motor vorn: langer Radstand, viel Traegheit um die Hochachse, breites Drehmoment. Stabil, etwas traege, verzeiht.
-    front: { iz: 2230, vorn: 0.495, motor: 'v8', h: 0.435, alH: 5.7, sV: 50e3, sH: 18e3, sperrSchub: 0.36, lenkTempo: 0.92, tauAuf: 0.055 },
+    front: { iz: 2230, vorn: 0.495, motor: 'v8', h: 0.435, alH: 5.2, sV: 50e3, sH: 18e3, sperrSchub: 0.36, lenkTempo: 0.92, tauAuf: 0.055 },
     // Mittelmotor: Masse um den Schwerpunkt, dreht flink ein, reagiert auf Lastwechsel, verzeiht weniger.
-    mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 5.0, sV: 42e3, sH: 24e3, sperrSchub: 0.22, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
+    mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 4.8, sV: 42e3, sH: 24e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
     // Heckmotor: 60 % der Last auf den Antriebsraedern: Traktion, leichte Vorderachse, dreht beim Lupfen ein.
-    heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 38e3, sH: 27e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
+    heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.0, sV: 38e3, sH: 27e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
   };
   // Garage: welches Auto welche Bauart hat (Radstand und Leistung aus den oeffentlichen Daten des Vorbilds). Alles andere
   // faehrt wie bisher als GT3-Grundauto.
@@ -90,6 +97,7 @@
     const K = VF_LP_AUTOS[id] || null, W = Object.assign({ id: K ? id : '', art: 'grund' }, VF_LP_GRUND, K ? VF_LP_ART[K.art] : null, K);
     if (!K && ab) W.vorn = Math.max(0.42, Math.min(0.53, W.vorn - ab));
     W.a = W.l * (1 - W.vorn); W.b = W.l * W.vorn;
+    W.caV = W.ca * (W.vorn - W.caH0); W.caH = W.ca - W.caV;
     // je Rad: Ort, Radius, Traegheit, Fahrwerk, Reifen
     const paar = (v, h) => new Float64Array([v, v, h, h]);
     W.x = paar(W.a, -W.b); W.y = new Float64Array([-W.spurV / 2, W.spurV / 2, -W.spurH / 2, W.spurH / 2]);
@@ -143,6 +151,7 @@
     z.vx = z.vy = z.r = z.ax = z.ay = z.fxS = z.fyV = z.fyH = 0;
     for (const a of [z.w, z.sx, z.sy, z.fx, z.fy, z.hubV, z.absAn]) a.fill(0);
     z.absP.fill(1); z.n = VF_LP_NLEER; z.kup = 0; z.tcI = z.tcC = 0; z.sPh = 0; z.nachS = 1;
+    z.ni = z.vni = z.wa = z.vwa = z.vz = 0; z.mLenk = 0; z.ortNeu = z.gelNeu = true;   // der Wagen kann woanders stehen
   }
 
   // ---- ABS und TC: Zielschlupf je Stufe (Anteil am Schlupf der groessten Kraft) ----------------------------------------
@@ -210,7 +219,7 @@
     if (E.tc > 0 && !E.leer) {
       const s2 = (w[2] * rl - (vx - r * W.y[2])) / vR, s3 = (w[3] * rl - (vx - r * W.y[3])) / vR, s = E.rueck ? 0 : Math.max((s2 + s3) * 0.5, 0.75 * Math.max(s2, s3));
       const ry = Math.min(1.25, (z.rhoY[2] * fz[2] + z.rhoY[3] * fz[3]) / Math.max(200, fz[2] + fz[3]));
-      const ziel = W.kaH * VF_LP_TC[E.tc] * Math.sqrt(Math.max(0.10, 1 - (0.46 + 0.042 * E.tc) * ry * ry));
+      const ziel = W.kaH * VF_LP_TC[E.tc] * Math.sqrt(Math.max(0.05, 1 - (0.44 + 0.115 * E.tc) * ry * ry));
       const e = s / ziel - 1;
       z.tcI = Math.max(0, Math.min(0.92, z.tcI + (e > 0 ? Math.min(e, 1.5) * 7 : Math.max(e, -1) * 3.2) * dt));
       const cut = gas > 0.02 ? Math.max(0, Math.min(0.97, z.tcI + Math.max(0, e + 0.12) * 0.9)) : 0;
@@ -282,7 +291,7 @@
       const vxi = vx - r * yk, vyi = vy + r * xk;
       const Vx = vorn ? vxi * cd + vyi * sd : vxi, Vy = vorn ? vyi * cd - vxi * sd : vyi;
       const F = fz[k], u = F / W.fzN[k] - 1, ls = Math.max(0.55, 1 - W.last * u), ws = 1 + 0.10 * Math.max(-0.8, Math.min(1.5, u));
-      const g = E.grip * z.mu[k] * (E.warm ? vfLcTempGriff(0.55 * z.T[k] + 0.45 * z.Tk[k]) : 1) * (1 - z.ver[k]) * ls * (vorn ? E.dreck : 1);
+      const g = E.grip * z.mu[k] * vfLcTempGriff(0.55 * z.T[k] + 0.45 * z.Tk[k]) * (1 - z.ver[k]) * ls * (vorn ? E.dreck : 1) / (1 + W.gleitV * z.vg[k]);
       const Dx = W.muL[k] * g * F, Dy = W.mu[k] * g * F;
       const ap = W.al[k] * ws * nassF, kp = W.ka[k] * ws * nassF;
       // Bezugstempo: das groessere aus Fahrt und Umfang; Schlupf laeuft ueber die Einlauflaenge ein.
@@ -291,7 +300,7 @@
       sy[k] = Math.max(-3, Math.min(3, sY));
       const yE = sy[k] + ruhe * Vy;
       const rx0 = (sx[k] + ruhe * (w[k] * R - Vx)) / kp, ry0 = yE / ap, rho0 = Math.sqrt(rx0 * rx0 + ry0 * ry0) + 1e-6;
-      const Gx = Dx * vfLpKurve(rho0) / rho0 / kp;                      // Sehnensteifigkeit
+      const Gx = Dx * vfLpKurve(rho0, vorn ? W.abV : W.abH, vorn ? W.wV : W.wH) / rho0 / kp;                      // Sehnensteifigkeit
       const n1 = 1 / (1 + dt * Vr / W.einlL), A = (sx[k] - dt * Vx / W.einlL) * n1, B = dt * R / W.einlL * n1;
       // Radgleichung: J w' = J w + dt (Antrieb - R Fx - Bremse); Fx haengt am neuen w'.
       const Jd = W.J[k] / dt, K = R * Gx * (B + ruhe * R), c = R * Gx * (A - ruhe * Vx);
@@ -328,7 +337,7 @@
       const vorn = k < 2, R = W.R[k], Vx = z.vg[k], Vy = z.mz[k], ap = z.rho[k], kp = z.rhoX[k], Dx = fx[k], Dy = fy[k], F = fz[k];
       const Vr = Math.max(Math.abs(Vx), Math.abs(w[k] * R), 0.35 * Math.abs(Vy)) + 0.02, vs = w[k] * R - Vx;
       sx[k] = Math.max(-1.6, Math.min(1.6, (sx[k] + dt * vs / W.einlL) / (1 + dt * Vr / W.einlL)));
-      const rx = (sx[k] + ruhe * vs) / kp, ry = (sy[k] + ruhe * Vy) / ap, rho = Math.sqrt(rx * rx + ry * ry) + 1e-6, gk = vfLpKurve(rho) / rho;
+      const rx = (sx[k] + ruhe * vs) / kp, ry = (sy[k] + ruhe * Vy) / ap, rho = Math.sqrt(rx * rx + ry * ry) + 1e-6, gk = vfLpKurve(rho, vorn ? W.abV : W.abH, vorn ? W.wV : W.wH) / rho;
       const Fx = Dx * gk * rx, Fy = -Dy * gk * ry;
       // Rueckstellmoment: der Reifennachlauf faellt mit dem Schlupf auf null, uebrig bleibt der Nachlauf der Achse.
       const trail = W.nachlauf * Math.max(-0.06, 1 - rho / 1.12), M = -Fy * trail;
@@ -345,7 +354,7 @@
       const o = z.rad[k];
       o.fz = F; o.d = Dy; o.dx = Dx; o.fx = Fx; o.fy = Fy; o.al = Math.atan2(Vy, Math.max(0.5, Math.abs(Vx))); o.alL = Math.atan(sy[k]);
       o.kap = Math.min(1.5, Math.abs(sx[k])); o.nutz = rho; o.gleit = z.vg[k]; o.sq = Math.sqrt(sy[k] * sy[k] / 0.0092 + sx[k] * sx[k] / 0.0144); o.temp = 0.5 * (z.T[k] + z.Tk[k]);
-      if (vorn) { if (F > 300 && rho > nutzV) nutzV = rho; if (vx > 2 && w[k] * R < 0.45 * vx) block = Math.max(block, 1 - w[k] * R / vx); }
+      if (vorn) { if (F > 300 && rho > nutzV) nutzV = rho; if (vx > 3 && w[k] * R < 0.45 * vx) block = Math.max(block, 1 - w[k] * R / vx); }
       else if (F > 300 && rho > nutzH) nutzH = rho;
       if (E.warm) vfLpWaerme(z, k, F, Math.abs(Fx * vs) + Math.abs(Fy * Vy), v, vorn ? (k === 0 ? mB0 : mB1) : mB2, E, dt);
     }
@@ -362,12 +371,13 @@
     z.nutzV = nutzV; z.nutzH = nutzH; z.blockV = block; z.mGas = mAchse;
     z.tcAn = E.tc > 0 && gas > 0.05 ? z.tcC : 0;
   }
-  // Reifenwaerme: die Laufflaeche (T) folgt dem Gleiten in Sekunden, der Kern (Tk) in ein bis zwei Minuten. Kalt = wenig
-  // Griff, Fenster um 83 Grad, nach grossen Rutschern schmierig, bis die Laufflaeche ihre Waerme abgegeben hat.
+  // Reifenwaerme: die Laufflaeche (T) folgt dem Gleiten in Sekunden, der Kern (Tk) in ein bis zwei Minuten (Walken, Bremse und
+  // was von der Laufflaeche kommt). Kalt = wenig Griff, Fenster um 83 Grad; sauber gefahren bleibt er darin, wer viel
+  // rutscht, landet bei 100 Grad und verliert Griff, bis es ihm die Laufflaeche und dann der Kern wieder zurueckgeben.
   function vfLpWaerme(z, k, F, pGleit, v, mBrems, E, dt) {
-    const T = z.T[k], C = z.Tk[k], amb = E.nass ? 17 : 24, fahrt = 0.55 + 0.0125 * v;
-    z.T[k] = Math.min(150, T + dt * (pGleit * 0.00052 - (T - C) * 0.24 - (T - amb) * 0.0075 * fahrt * (E.nass ? 2.2 : 1)));
-    z.Tk[k] = Math.max(amb, C + dt * ((T - C) * 0.030 + F * v * 2.6e-6 + mBrems * v * 1.5e-6 - (C - amb) * 0.0052 * fahrt * (E.nass ? 1.5 : 1)));
+    const T = z.T[k], C = z.Tk[k], amb = E.nass ? 17 : 24, fahrt = 0.55 + 0.0100 * v;
+    z.T[k] = Math.min(150, T + dt * (pGleit * 0.00022 - (T - C) * 0.42 - (T - amb) * 0.0040 * (E.nass ? 4 : 1)));
+    z.Tk[k] = Math.max(amb, C + dt * ((T - C) * 0.034 + F * v * 3.1e-6 + mBrems * v * 0.5e-6 - (C - amb) * 0.0110 * fahrt * (E.nass ? 1.5 : 1)));
   }
 
   // ---- STRASSE, RANDSTEIN UND BODEN UNTER JEDEM RAD -----------------------------------------------------------------------
@@ -472,26 +482,26 @@
   // ---- LENKUNG -------------------------------------------------------------------------------------------------------------
   // Der volle Stick reicht bei jedem Tempo ein Stueck UEBER die Haftgrenze der Vorderachse (dort wird es weniger statt mehr,
   // das Auto schiebt), bei langsamer Fahrt bis zum Anschlag. Die Hand am Lenkrad ist schnell, aber nicht beliebig schnell
-  // (Grad je Sekunde am Rad), zurueck und gegen den Rutsch schneller als hinein. In einem Rutsch wird der Bereich auf der
-  // Gegenlenkseite so weit, wie das Auto quer steht: der Stick KANN dann genug gegenlenken, tun muss es der Fahrer. Uebrig von
-  // selbst bleibt nur, was der Nachlauf an losgelassenen Raedern bewirkt (hoechstens 4 Grad).
-  const VF_LP_LENK = { ueber: 1.34, taste: 0.86, tauRein: 0.058, tauRaus: 0.042, grad: 82, gradRaus: 125, nachlauf: 0.30 };
+  // (Grad je Sekunde am Rad, bei Tempo langsamer), zurueck und gegen den Rutsch schneller als hinein.
+  // Im Rutsch: der Nachlauf dreht losgelassene Vorderraeder in die Fahrtrichtung, das spuert der Fahrer am echten Lenkrad. Am
+  // Stick gibt es das nicht, darum rechnet es die Lenkung: L.nachlauf dieses Wegs (gut die Haelfte) kommt vom Auto, sobald der
+  // Fahrer nicht mehr in die Kurve lenkt. Der Rest fehlt, und ohne ihn dreht sich der Wagen weiter ein: fangen muss es der
+  // Fahrer. Voller Stick gegen den Rutsch zeigt L.gegen (Anteil des Schlupfs der groessten Kraft) ueber die Fahrtrichtung hinaus.
+  const VF_LP_LENK = { ueber: 1.34, taste: 0.86, gegen: 0.45, tauRein: 0.055, tauTempo: 0.095, tauRaus: 0.042, grad: 82, gradTempo: 15, gradRaus: 125, nachlauf: 0.55 };
   function vfLpLenkung(z, u, E, taste, dt) {
     const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, lock = W.lenk * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
     if (taste) {   // Tasten kennen nur ganz oder gar nicht: die Hand faehrt den Weg ab, bei Tempo langsamer
       const rate = Math.abs(u) > Math.abs(z.tasten) && u * z.tasten >= 0 ? 4.6 / (1 + vx / 38) : 7.5;
       z.tasten += Math.max(-rate * dt, Math.min(rate * dt, u - z.tasten)); u = z.tasten;
     } else z.tasten = u;
-    const spV = W.alV * G, bf = vx > 3 ? Math.atan2(z.vy + W.a * z.r, vx) : 0;
+    const spV = W.alV * G, bf = vx > 4 ? Math.atan2(z.vy + W.a * z.r, vx) : 0, ab = Math.abs(bf), au = Math.abs(u), gegen = u * bf > 0;
+    // Rutsch: mehr Winkel vorn, als eine saubere Kurve hat (die Raeder laufen dort hoechstens 2,5 Grad schraeg zum Wagen)
+    const rutsch = Math.min(1, Math.max(0, ab - 2.0 * G) / (3 * G)), selbst = L.nachlauf * rutsch * ab * (gegen ? 1 : Math.max(0, 1 - 2.2 * au));
     let voll = W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2 + (taste ? L.taste : L.ueber) * spV - 0.8 * W.alH * G + 0.02;
-    if (u * bf > 0) voll = Math.max(voll, Math.abs(bf) + 0.62 * spV);
-    voll = Math.min(lock, voll);
-    let ziel = u * voll;
-    const fb = Math.abs(bf) - 2.5 * G;
-    if (fb > 0) ziel += Math.sign(bf) * Math.min(4 * G, fb) * L.nachlauf * (1 - Math.min(1, Math.abs(u)));
-    ziel = Math.max(-lock, Math.min(lock, ziel));
-    const raus = Math.abs(ziel) < Math.abs(z.delta) || ziel * z.delta < 0 || ziel * bf > 0 && z.r * ziel < 0;
-    const tau = (raus ? L.tauRaus : L.tauRein * (1 + 0.35 * Math.min(1, vx / 65))) / W.lenkTempo, r = (raus ? L.gradRaus : L.grad) * G * W.lenkTempo * dt;
+    if (gegen) voll = Math.max(voll - selbst, ab - selbst + L.gegen * spV);
+    const ziel = Math.max(-lock, Math.min(lock, u * Math.min(lock, voll) + (bf > 0 ? selbst : -selbst)));
+    const raus = Math.abs(ziel) < Math.abs(z.delta) || ziel * z.delta < 0 || rutsch > 0 && ziel * bf > 0;
+    const tau = (raus ? L.tauRaus : L.tauRein + (L.tauTempo - L.tauRein) * Math.min(1, vx * vx / 3600)) / W.lenkTempo, r = (raus ? L.gradRaus : L.grad + (L.gradTempo - L.grad) * Math.min(1, vx / 62)) * G * W.lenkTempo * dt;
     const d = (ziel - z.delta) * (1 - Math.exp(-dt / tau));
     z.delta += d > r ? r : d < -r ? -r : d;
   }
@@ -534,7 +544,8 @@
 
   // ---- ABGLEICH: was hat die App seit dem letzten Teilschritt geaendert? ------------------------------------------------------
   function vfLpAbgleich(z, st, skala) {
-    const D = VF.dyn || (VF.dyn = { vy: 0, r: 0 }), kmh = +st.speedKmh || 0;
+    const D = VF.dyn || (VF.dyn = { vy: 0, r: 0 }), kmh = +st.speedKmh || 0, vy = D.vy || 0, r = D.r || 0;
+    const quer = vy !== z.vyAus, dreh = r !== z.rAus;   // Querbewegung oder Drehung von aussen geaendert
     if (kmh !== z.kmhAus) {
       const neu = kmh * skala, alt = z.kmhAus === z.kmhAus ? z.kmhAus * skala : 0;
       if (Math.abs(neu) < 0.02) { vfLpStand(z); D.vy = D.r = 0; z.vyAus = z.rAus = 0; z.kmhAus = kmh; if (Math.abs(alt) > 3) z.gangNeu = true; return; }
@@ -542,9 +553,8 @@
       else { z.vx = neu; z.vy = 0; for (let k = 0; k < 4; k++) z.w[k] = neu / z.W.R[k]; }
       if (Math.abs(neu - alt) > 4) z.gangNeu = true;
     }
-    const dv = (D.vy || 0) - z.vyAus, dr = (D.r || 0) - z.rAus;
-    if (dv) z.vy += dv;
-    if (dr) z.r += dr;
+    if (quer) z.vy = vy;
+    if (dreh) z.r = r;
   }
 
   // ---- EINGABE: Pedale, Setup, Tank, Verschleiss, Windschatten -> E --------------------------------------------------------------
