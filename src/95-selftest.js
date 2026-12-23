@@ -31962,12 +31962,18 @@
       lauf(1000 / 60, 4);
       for (let i = 0; i < 40; i++) { now += 500; vfWacheMessen(500, now); }
       if (vfWacheStufe() !== 0) f.push('Pausen zaehlen als langsam');
-      // Performance: keine Wache.
+      // v2.0.14 Performance (und Quality nach Stufe 2): die Aufloesung sinkt, solange es hilft; hilft es nicht, geht es zurueck und dabei bleibt es.
+      const klein = () => (VF.wache && VF.wache.klein) || 0;
       VF.grafik = false; VF.wache = null; now = 1000;
-      lauf(50, 10);
-      if (VF.wache) f.push('Wache in Performance');
+      lauf(1000 / 60, 10); if (klein() || vfWacheAufl() !== 1) f.push('Performance bei 60 Bildern/s kleiner');
+      lauf(40, 5); if (klein() !== 1 || vfWacheStufe() !== 0 || !(vfWacheAufl() < 0.9)) f.push('Performance bei 25 Bildern/s: ' + klein());
+      lauf(33, 8); if (klein() !== 2) f.push('zweite Aufloesungsstufe: ' + klein()); lauf(1000 / 60, 10); if (klein() !== 2) f.push('Aufloesung pendelt');
+      VF.wache = null; now = 1000; lauf(1000 / 30, 40); if (klein() || !VF.wache.kleinAus) f.push('gedeckelte 30 Bilder/s: Aufloesung ' + klein());
+      // Takt des Bildschirms: erst der zweite Schritt bringt 30 -> 60 Bilder/s.
+      VF.wache = null; now = 1000; for (let i = 0; i < 1200; i++) lauf(klein() >= 2 ? 1000 / 60 : 1000 / 30, 0.02); if (klein() !== 2 || VF.wache.kleinAus) f.push('Bildschirmtakt: Aufloesung ' + klein());
+      VF.grafik = true; VF.wache = null; now = 1000; lauf(40, 15); if (vfWacheStufe() !== 2 || klein()) f.push('Quality: erst Schatten und Leuchten'); lauf(40, 8); if (klein() !== 1) f.push('Quality nach Stufe 2: ' + klein());
     } finally { VF.grafik = merk.grafik; VF.wache = merk.wache; VF.schM = merk.schM; VF.regen = merk.regen; }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : '60 fps bleibt, 25 fps: nach gut 4 s Stufe 1, dann Stufe 2, nie zurueck, Pausen und Performance ohne Wirkung' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '60 fps bleibt, 25 fps: nach gut 4 s Stufe 1, dann Stufe 2, nie zurueck, Pausen ohne Wirkung; Performance senkt nur die Aufloesung' };
   });
 
   // v1.5 (WIP, Paket 6): der USB-Bericht fuer die Android-App ist der WebHID-Bericht mit Kennung davor, 63 Bytes.
@@ -32909,7 +32915,7 @@
   });
   // v1.5.94 BESTELLT: G2 (Himmel im Lack, natuerlicher Verlauf), G3 (Dunst zur Sonne), G4 (wehendes Gras und Baeume),
   // G5 (Rasenflecken), G7 (Sichtfeld mit Tempo, Wackeln auf Randsteinen; "nur g7 muss abschaltbar sein").
-  stAdd('Virtuell v1.5.94: Umgebungskarte, Dunst zur Sonne, wehendes Gras, Rasenflecken, Sichtfeld mit Tempo (abschaltbar)', () => {
+  stAdd('Virtuell v1.5.94: Umgebungskarte, Dunst zur Sonne, wehendes Gras, Rasenflecken, Sichtfeld mit Tempo (abschaltbar)', async () => {
     const f = [];
     // G3: Abend waermer als Mittag, beide heller/waermer als der Horizont.
     const zM = VF_TAGESZEITEN.find((z) => z.id === 'mittag'), zA = VF_TAGESZEITEN.find((z) => z.id === 'abend');
@@ -32982,10 +32988,15 @@
           // er still auf Performance zurueck, weil #ifdef mitten in einer Zeile stand).
           if (VF.grafik && VF.tprog && !VF.tprog.qual) f.push('Quality-Autoshader kompiliert nicht: ' + (VF.qualFehler || '?'));
           if (VF.tprog && VF.tprog.qual) {
-            vfUmweltMalen(VF.gl, 10);
+            // v2.0.14: mit den neuen Werkstoffen entsteht die Karte Seite fuer Seite (mit Boden, Strecke und Baeumen).
+            for (let i = 0; i < 14 && !(VF.umw && VF.umw.fertig) && !VF.umwKaputt; i++) vfUmweltMalen(VF.gl, 10);
             if (!(VF.umw && VF.umw.fertig) && !VF.umwKaputt) f.push('Umgebungskarte nicht fertig');
           }
-          if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen' && !(VF.weh && VF.weh.prog && VF.weh.gras.n > 0)) f.push('Wehen fehlt in Quality auf Rasen');
+          if (VF.flaeche && VF.flaeche.art && VF.flaeche.art.art === 'rasen') {
+            // v2.0.14: die neue Wiese bringt ihre Halme selbst mit; faellt sie aus, kommen die wehenden Bueschel zurueck.
+            if (vfU3NaturDa()) { vfU3NaturAus(VF.gl, 'Selbsttest'); await new Promise((r) => setTimeout(r, 80)); }
+            if (!(VF.weh && VF.weh.prog && VF.weh.gras && VF.weh.gras.n > 0)) f.push('Wehen fehlt in Quality auf Rasen');
+          }
         }
       } catch (e) { f.push('Start: ' + e.message); }
       finally {
@@ -50109,16 +50120,16 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') + ', Quality unveraendert, 7 Stufen (50 bis 100 %), Touch-Rechner zaehlt als Rechner' };
   });
 
-  stAdd('Virtuell v2.0.8: Ultra-Werkstoffe, Natur, Autos, Rallye und Zimmer uebersetzen (WebGL 1), nur in Ultra', () => {
+  stAdd('Virtuell v2.0.8: Ultra-Werkstoffe, Natur, Autos, Rallye und Zimmer uebersetzen (WebGL 1)', () => {
     const f = [], mass = [];
-    const N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3P', 'u3F', 'u3L', 'flaeche', 'tz', 'rallye'], alt = {};
+    const N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3S', 'u3P', 'u3F', 'u3L', 'flaeche', 'tz', 'rallye'], alt = {};
     for (const n of N) alt[n] = VF[n];
     let gl = null;
     try {
       Object.assign(VF, { ultra: true, ar: false, marker: false, vr: false, u3Aus: false });
       if (!vfU3Moeglich()) f.push('Ultra ohne neue Werkstoffe');
       for (const n of ['ar', 'marker', 'vr']) { VF[n] = true; if (vfU3Moeglich()) f.push('auch in ' + n); VF[n] = false; }
-      VF.ultra = false; if (vfU3Moeglich()) f.push('auch ohne Ultra'); VF.ultra = true;
+      VF.ultra = false; if (!vfU3Moeglich()) f.push('nicht in Quality und Performance'); VF.ultra = true; VF.u3S = 3;   // v2.0.14: die leichten Stufen prueft der Test weiter unten
       const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8;
       gl = cv.getContext('webgl');
       if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
@@ -50600,4 +50611,144 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { Object.assign(VF, vf); im.an = alt.an; im.rennen = alt.r; im.geister = alt.g; mp.an = alt.mpan; mg.geister = alt.mg; vfNpcStimmeTick = alt.tick; vfNpcStimmeStopp = alt.stopp; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'nah hoerbar, fern still, weg = aus' };
+  });
+
+  // ---- v2.0.14 BESTELLT (23.12.2026): "Danach probier, die Grafik der anderen modi (performance, quality) auf etwas zu verbessern, ohne dass dabei fps
+  // einbrechen. Außerdem idt das spiegelbild in der strecke am zucken - das stört sehr." (60p-spiegelbild.js, 60v*.js) ----
+  stAdd('Virtuell v2.0.14: leichte Werkstoffe fuer Quality und Performance (alle Shader, Tag, Nacht, Zimmer, Rallye; Grenzen fuer Handys)', () => {
+    const f = [], mass = [], N = ['ultra', 'ar', 'marker', 'vr', 'u3Aus', 'u3', 'u3S', 'u3P', 'u3F', 'u3L', 'u3T', 'u3N', 'flaeche', 'tz', 'rallye', 'gl', 'tprog'], alt = {};
+    for (const n of N) alt[n] = VF[n];
+    let gl = null, foto = 0; const fotoAlt = vfFotoBauen, stufeAlt = vfGrafikQual;
+    try {
+      // 1. Welche Stufe gehoert zu welchem Modus?
+      VF.ultra = true; vfU3StufeSetzen(); const st = [VF.u3S]; VF.ultra = false; for (const q of [true, false]) { vfGrafikQual = () => q; vfU3StufeSetzen(); st.push(VF.u3S); } vfGrafikQual = stufeAlt;
+      if (st.join() !== '3,2,1') f.push('Stufen ' + st.join());
+      Object.assign(VF, { ar: false, marker: false, vr: false, u3Aus: false });
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; gl = cv.getContext('webgl');
+      if (!gl || !gl.getExtension('OES_standard_derivatives')) return { skip: true, mass: 'kein WebGL mit Ableitungen' };
+      const t0 = performance.now(), V = vfVorabStand(gl), P4 = [{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], raum = vfUltraRaum(P4, vfBodenArt('eiche'));
+      VF.u3 = true; VF.rallye = null; let zahl = 0, tex = 0, ein = 0;
+      const pruefe = (name, P) => {
+        const p = P && P.p; if (!p) throw new Error('kein Programm');
+        let s = 0, u = 0, v = 0; const nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < nu; i++) { const a = gl.getActiveUniform(p, i); if (a.type === gl.SAMPLER_2D || a.type === gl.SAMPLER_CUBE) s += a.size; else u += a.size * (a.type === gl.FLOAT_MAT4 ? 4 : 1); }
+        const nv = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); for (let i = 0; i < nv; i++) v++;
+        zahl++; tex = Math.max(tex, s); ein = Math.max(ein, u);
+        // WebGL 1 garantiert nur 8 Bilder und 8 Eckenwerte je Programm; einfache Handys liefern genau das.
+        if (s > 8) f.push(name + ': ' + s + ' Bilder'); if (v > 8) f.push(name + ': ' + v + ' Eckenwerte'); if (u > 120) f.push(name + ': ' + u + ' Werte');
+      };
+      const liste = () => {
+        const L = [], im = !!vfU3Raum(), nacht = vfU3Dunkel();
+        for (const w of Object.keys(VF_U3_WERK)) L.push([w, () => vfU3HartProg(gl, w)]);
+        L.push(['Auto', () => vfU3AutoProg(gl)], ['Deko', () => vfU3KbaumProg(gl)], ['Moebel', () => { VF.u3F = null; return vfU3FarbProg(gl); }]);
+        if (im) L.push(['Waende', () => vfU3WandProg(gl, true)], ['Wandbild', () => vfU3WandBildProg(gl)]);
+        else {
+          L.push(['Wiese', () => vfU3GrasProg(gl)], ['Baeume', () => vfU3BaumProg(gl)], ['Bodenkarte', () => vfU3KarteProg(gl)], ['Himmel', () => vfU3HimmelProg(gl)], ['Himmel backen', () => vfU3HimmelProg(gl, true)], ['Kuppel', () => vfU3KuppelProg(gl)]);
+          if (VF.u3S > 1) L.push(['Halme', () => vfU3HalmeProg(gl)], ['Spiegelbild', () => vfSpbWeichProg(gl)], ['Spiegelbild auflegen', () => vfSpbLageProg(gl)]);
+          if (!nacht) L.push(['Rallye', () => { const P = vfU3RallyeProgL(gl); if (P.p) { pruefe('Rallye Land', P.land); if (new Set([P.ap, P.auv, P.an, P.ac, P.asp, P.amt, P.atg]).size !== 7) throw new Error('Eckenwerte doppelt'); } return P; }]);
+        }
+        if (nacht) L.push(['Lampenkarte', () => vfU3LampenKProg(gl)]);
+        return L;
+      };
+      for (const S of [2, 1]) for (const tz of ['mittag', 'nacht']) for (const im of [false, true]) {
+        Object.assign(VF, { u3S: S, u3F: null, u3L: null, tz: VF_TAGESZEITEN.find((z) => z.id === tz), flaeche: im ? { raum } : null });
+        const L = liste(), wo = ' (Stufe ' + S + ', ' + tz + (im ? ', Zimmer' : '') + ')';
+        V.an = true; for (const [, fn] of L) { try { fn(); } catch (e) { /* kommt gleich mit Text */ } } V.an = false;   // erst alle anstossen, der Grafiktreiber uebersetzt nebeneinander
+        for (const [n, fn] of L) { try { pruefe(n + wo, fn()); } catch (e) { f.push(n + wo + ': ' + String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 140)); } }
+        VF.u3F = null; if (f.length > 6) break;
+      }
+      if (gl.getError()) f.push('GL-Fehler');
+      // 2. Vorlauf beim Start: die Foto-Shader (Umgebungsverdeckung, Kantenglaettung ueber die Zeit) gehoeren nur zu Ultra.
+      vfFotoBauen = () => { foto++; }; VF.gl = gl; const texAlt = vfU3TexturenBacken; vfU3TexturenBacken = () => null;
+      try { for (const S of [3, 2, 1]) { VF.u3S = S; foto = 0; vfU3Vorab(gl, 0); if (foto !== (S === 3 ? 1 : 0)) f.push('Foto-Shader im Vorlauf, Stufe ' + S + ': ' + foto); } } finally { vfU3TexturenBacken = texAlt; }
+      mass.push(zahl + ' Programme in ' + Math.round(performance.now() - t0) + ' ms, hoechstens ' + tex + ' Bilder und ' + ein + ' Werte');
+      // 3. Naeherungen: Tonwertkurve gegen die genaue, Reichweite der Lampen fuer Ultra vorhanden.
+      let ab = 0; for (let i = 0; i <= 400; i++) { const x = i / 400 * i / 400 * 12; ab = Math.max(ab, Math.abs(vfU3GrauL(x) - Math.max(0, Math.min(1, vfKameraGrau(x))))); }
+      if (!(ab < 0.012)) f.push('Tonwertkurve weicht ' + ab.toFixed(3) + ' ab'); if (!(VF_U3_NAH.lampe > 100)) f.push('Lampenreichweite fehlt');
+      mass.push('Tonwerte bis ' + (ab * 255).toFixed(1) + '/255 genau');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally {
+      vfFotoBauen = fotoAlt; vfGrafikQual = stufeAlt; Object.assign(VF, alt);
+      const ex = gl && gl.getExtension('WEBGL_lose_context'); if (ex) ex.loseContext();
+    }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 8).join(' | ') : mass.join('; ') };
+  });
+
+  stAdd('Virtuell v2.0.14: ruhiges Spiegelbild (gespiegelte Autos statt Suche im Bild: Ebene, Reichweite, Belag, Kleinteile, Rueckfall)', () => {
+    const f = [], N = ['ultra', 'grafik', 'rallye', 'flaeche', 'hoehe', 'gel', 'frei', 'spbKaputt', 'spbAus', 'spbListe', 'spb', 'p2', 'ar', 'marker', 'vr', 'tprog', 'wache', 'spiegelPass'], alt = {}, F0 = { r: vfRegenStaerke, s: vfSchneeAktiv, l: vfLage, m: vfSpbMalen, log };
+    for (const n of N) alt[n] = VF[n];
+    try {
+      // 1. Spiegelung an einer schiefen Ebene: Punkte der Ebene bleiben, zweimal gespiegelt ist wie vorher, oben wird unten.
+      const n = (() => { const v = [0.2, 1, -0.1], l = Math.hypot(...v); return v.map((x) => x / l); })(), d = 3.7, M = vfSpbMatrix(n, d), nah = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9), pE = [n[0] * d, n[1] * d, n[2] * d], q = [4, 9, -2];
+      if (!nah(vfSpbOrt(M, pE), pE)) f.push('Ebene bewegt sich'); if (!nah(vfSpbOrt(M, vfSpbOrt(M, q)), q)) f.push('zweimal gespiegelt ist nicht dasselbe');
+      const h = (p) => p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - d; if (Math.abs(h(vfSpbOrt(M, q)) + h(q)) > 1e-9) f.push('Hoehe nicht gespiegelt');
+      // 2. Welche Autos: nahe zuerst, hoechstens fuenf, nach hinten weich aus, nichts aus der Motorhaubensicht.
+      Object.assign(VF, { ultra: false, grafik: true, rallye: null, hoehe: null, gel: null, frei: null });
+      vfLage = (x, y) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, y, 1];
+      const auge = [0, 5, 12], blick = vfBlick(auge, [0, 1, -10], [0, 1, 0]), K = { auge, fov: 60, blick, pvOhne: vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.3, 900), blick) };
+      const auto = (y) => ({ M: {}, x: 0, y, h: 0 }), A = vfSpbAutos([auto(-45), auto(-10), auto(0), auto(-70), auto(-20), auto(-28), auto(-5), auto(-15)], K);
+      if (A.length !== VF_SPB.autos || A.some((a, i) => i && a.D < A[i - 1].D)) f.push('Auswahl ' + A.map((a) => a.y).join());
+      if (A.some((a) => !(a.r[0] < a.r[2] && a.r[1] < a.r[3] && a.g > 0 && a.g <= 1))) f.push('Ausschnitt'); const w = vfSpbAutos([auto(-41)], K); if (!(w.length && w[0].g < 0.6)) f.push('kein weiches Ende: ' + (w[0] && w[0].g));
+      if (vfSpbAutos([auto(-49)], K).length) f.push('zu weit weg'); if (vfSpbAutos([auto(12)], { auge: [0, 1.4, 12], fov: 60, blick, pvOhne: K.pvOhne }).length) f.push('Motorhaube spiegelt');
+      // 3. Belag: Kunststoff spiegelt, trockener Asphalt nicht, nasser schon, Schnee nicht.
+      let regen = 0, schnee = false; vfRegenStaerke = () => regen; vfSchneeAktiv = () => schnee;
+      const B = (F) => { VF.flaeche = F; return vfSpbBelag(); }, holz = { art: vfBodenArt('eiche'), glanzBahn: 0.62 }, echt = { art: vfBodenArt('rasen'), echt: true };
+      if (B(holz) !== 1 || B(echt) !== 0) f.push('trocken: ' + B(holz) + ',' + B(echt)); regen = 0.8; if (!(B(echt) > 0.5)) f.push('nasser Asphalt spiegelt nicht'); schnee = true; if (B(echt) !== 0) f.push('Schnee spiegelt'); regen = 0; schnee = false;
+      // 4. Wann: nur das ganze Bild, nicht im geteilten Bildschirm, nicht in AR; Performance ohne (dort zaehlt jede Millisekunde).
+      Object.assign(VF, { flaeche: holz, spbKaputt: false, spbAus: false, p2: null, ar: false, marker: false, vr: false, tprog: { qual: true }, wache: null });
+      if (!vfSpbAn(false, true, true, false)) f.push('in Quality aus'); for (const [k, v] of [['p2', {}], ['ar', true], ['marker', true], ['vr', true], ['spbKaputt', true], ['grafik', false], ['wache', { stufe: 1 }]]) { const x = VF[k]; VF[k] = v; if (vfSpbAn(false, true, true, false)) f.push('trotz ' + k); VF[k] = x; } if (vfSpbAn(false, true, false, false)) f.push('im Rueckspiegel');
+      // 5. Kleinteile fehlen im Spiegelbild, Lampen und Lack nie.
+      const L = [{ indizes: 90000, rolle: 'karosserie', _lack: true }, { indizes: 300, rolle: 'anbau' }, { indizes: 300, rolle: 'ruecklicht' }, { indizes: 300, _lack: true }, { indizes: 9000, rolle: 'anbau' }]; if (L.map((t) => (vfSpbWinzig(t, L) ? 1 : 0)).join('') !== '01000') f.push('Kleinteile');
+      // 6. Geht etwas schief, faehrt das Bild ohne Spiegelbild weiter, und zwar fuer den Rest der Fahrt.
+      const zust = [], gl = new Proxy({}, { get: (o, k) => (typeof k === 'string' && k === k.toUpperCase() ? k : (...a) => { zust.push(k + ':' + a[0]); }) }); log = () => { };
+      vfSpbMalen = () => { VF.spiegelPass = true; throw new Error('Test'); }; VF.spb = { an: true }; if (vfSpbVersuch(gl, K, 8, 8, 0, false) !== false || !VF.spbKaputt || VF.spiegelPass || VF.spb.an) f.push('Rueckfall'); if (!zust.includes('disable:SCISSOR_TEST') || !zust.includes('enable:DEPTH_TEST')) f.push('Grafikzustand nach dem Rueckfall');
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { vfRegenStaerke = F0.r; vfSchneeAktiv = F0.s; vfLage = F0.l; vfSpbMalen = F0.m; log = F0.log; Object.assign(VF, alt); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ebene, Auswahl, Belag, Rueckfall stimmen' };
+  });
+
+  stAdd('Virtuell v2.0.14: Rallye und Zimmer in den leichten Stufen (nur Kacheln im Bild und von vorn nach hinten, Regal ohne verdeckte Buchflanken)', () => {
+    const f = [], alt = { u3S: VF.u3S, u3: VF.u3, flaeche: VF.flaeche };
+    try {
+      // 1. Kasten um ein Gelaendestueck, Auswahl und Reihenfolge.
+      const F = VF_RALLYE_TER_FLOATS, netz = (x, z) => { const a = []; for (const [i, j, y] of [[0, 0, 1], [20, 0, 3], [0, 20, -2]]) { const v = new Array(F).fill(0); v[0] = x + i; v[1] = y; v[2] = z + j; a.push(...v); } return a; };
+      if (vfU3RallyeKasten(netz(5, 7), 3 * F).join() !== '5,-2,7,25,3,27') f.push('Kasten ' + vfU3RallyeKasten(netz(5, 7), 3 * F).join());
+      const auge = [0, 6, 0], eb = vfFrustumEbenen(vfMal(vfPerspektive(60 * Math.PI / 180, 16 / 9, 0.3, 900), vfBlick(auge, [0, 5, -10], [0, 1, 0]))), k = (n, x, z) => ({ n, b: vfU3RallyeKasten(netz(x, z), 3 * F) });
+      const L = vfU3RallyeListe([k('fern', -5, -400), k('hinten', -5, 60), k('nah', -5, -60), k('seite', 500, -30), { n: 'ohne' }, k('mitte', -5, -200)], eb, auge).map((t) => t.n).join();
+      if (L !== 'ohne,nah,mitte,fern') f.push('Liste ' + L);
+      // 2. Regal: dieselben Buecher, in Ultra mit allen Flanken, sonst nur an den Luecken (rund 500 Buecher kosteten 0,4 ms).
+      const R = vfUltraRaum([{ x: 0, y: 0 }, { x: 600, y: 0 }, { x: 600, y: 300 }, { x: 0, y: 300 }], vfBodenArt('eiche')); VF.flaeche = { raum: R }; VF.u3 = true;
+      const bau = (S) => { VF.u3S = S; return vfU3Moebel(R); }, U = bau(3), Q = bau(2), P = bau(1), kasten = (a) => { let b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < a.length; i += 6) for (let j = 0; j < 3; j++) { b[j] = Math.min(b[j], a[i + j]); b[j + 3] = Math.max(b[j + 3], a[i + j]); } return b.map((x) => x.toFixed(3)).join(); };
+      if (!(Q.length < U.length * 0.8) || Q.length !== P.length) f.push('Dreiecke ' + [U, Q, P].map((a) => a.length / 18).join()); if (kasten(U) !== kasten(Q)) f.push('andere Moebel');
+      const satz = (a) => { const o = new Set(); for (let i = 0; i < a.length; i += 18) o.add(Array.from(a.slice(i, i + 18), (x) => Math.round(x * 100)).join()); return o; }, su = satz(U); let fremd = 0; for (const x of satz(Q)) if (!su.has(x)) fremd++; if (fremd) f.push(fremd + ' Flaechen gibt es in Ultra nicht');
+      return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Moebel ' + U.length / 18 + ' -> ' + Q.length / 18 + ' Dreiecke' };
+    } catch (e) { return { ok: false, mass: String(e && e.message || e).slice(0, 200) }; }
+    finally { Object.assign(VF, alt); }
+  });
+
+  // Beim Porsche ragte in Performance ein schwarzes Dreieck aus dem Dach: beim Vereinfachen hatten sich Dreiecke quer durchs Auto gespannt. Findet dieser
+  // Test etwas: python tools/perf_ausreisser.py img/autos/<auto> flickt es.
+  stAdd('Automodelle v2.0.14: leichte Fassung ohne Splitter (kein Dreieck steht von der Form des vollen Modells ab)', async () => {
+    const f = [], mass = [], Z = 0.06;
+    const hol = async (O, n) => { const m = await (await fetch(O + n + '.json', { cache: 'no-store' })).json(), b = await (await fetch(O + n + '.bin', { cache: 'no-store' })).arrayBuffer(), X = vfBinEntpacken(m, b); return { m, E: X.ecken, I: X.indizes }; };
+    const key = (x, y, z) => (Math.floor(x / Z) + 512) * 1048576 + (Math.floor(y / Z) + 512) * 1024 + Math.floor(z / Z) + 512;
+    try {
+      for (const a of ['p992gt3r', 'mc12gt1', 'mustanggt3', 'audirs5']) {
+        const O = vfModellPfad(a), V = await hol(O, 'auto'), L = await hol(O, 'auto_perf'); let n = 0, weg = 0;
+        const von = (M, T, i) => { const e = T.ecke0 || 0, o = (M.I[T.index0 + i] + e) * 8; return [M.E[o], M.E[o + 1], M.E[o + 2]]; };
+        for (const T of L.m.teile) {
+          const Q = V.m.teile.filter((x) => x.name === T.name && x.tex === T.tex && x.achse === T.achse); if (!Q.length || !T.indizes) continue;
+          // Raumraster der vollen Oberflaeche (Punkte alle 5 cm, dazu die Nachbarzellen)
+          const S = new Set();
+          for (const q of Q) for (let i = 0; i < q.indizes; i += 3) {
+            const A = von(V, q, i), B = von(V, q, i + 1), C = von(V, q, i + 2), k = Math.max(1, Math.min(80, Math.ceil(Math.max(Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]), Math.hypot(B[0] - C[0], B[1] - C[1], B[2] - C[2]), Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2])) / 0.05)));
+            for (let u = 0; u <= k; u++) for (let v = 0; v <= k - u; v++) { const s = u / k, t = v / k, r = 1 - s - t; S.add(key(A[0] * r + B[0] * s + C[0] * t, A[1] * r + B[1] * s + C[1] * t, A[2] * r + B[2] * s + C[2] * t)); }
+          }
+          const da = (p) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) if (S.has(key(p[0] + i * Z, p[1] + j * Z, p[2] + l * Z))) return true; return false; };
+          for (let i = 0; i < T.indizes; i += 3) { const A = von(L, T, i), B = von(L, T, i + 1), C = von(L, T, i + 2); n++; if (![[1 / 3, 1 / 3], [0.5, 0], [0, 0.5], [0.5, 0.5]].every(([s, t]) => da([0, 1, 2].map((q) => A[q] * (1 - s - t) + B[q] * s + C[q] * t)))) weg++; }
+        }
+        if (weg) f.push(a + ': ' + weg + ' Splitter'); mass.push(a + ' ' + n);
+      }
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(', ') + ' Dreiecke geprueft' };
   });

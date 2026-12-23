@@ -150,7 +150,7 @@
     }
     const nSchatten = nQ;
     // 2. Alle additiven LED-Spiegelungen (Spiegelbild-Schnittpunkt mit der Fahrbahnebene!) + Lichtkegel in Abschnitt 2 (1 drawArrays statt 20+).
-    if (spiegelK > 0.02 || daemmer > 0.25 || nass > 0.2) {
+    if (!VF.spbListe && (spiegelK > 0.02 || daemmer > 0.25 || nass > 0.2)) {   // v2.0.14: mit echtem Spiegelbild (60p-spiegelbild.js) keine gemalten Lampenflecken
       const hLamp = L * 0.165;   // effektive Satin-Spiegelhoehe (streckt den Reflex an den Stossfaengern vorbei zum Auge wie Fotos 18056/21657)
       for (const c of autos) {
         const dxA = c.x - aug[0], dzA = c.y - aug[2];
@@ -234,7 +234,7 @@
   }
   function vfUltraBodenMalen(gl, pv) {
     if (!vfUltraAn() || VF.ar || VF.marker) return;
-    if (VF.u3 && VF.u3P && (VF.flaeche || (VF.rallye && VF.rallye.res && VF.rallye.res.prog.u3))) return;   // v2.0.8: Lampen und Kontaktschatten rechnet der Boden selbst (vfU3AutosGlsl)
+    if (vfU3BodenDa()) return;   // v2.0.8: Lampen und Kontaktschatten rechnet der Boden selbst (vfU3AutosGlsl)
     vfBodenFleckenMalen(gl, pv, true);
   }
 
@@ -242,7 +242,7 @@
   // Nicht in Ultra (dort vfUltraBodenMalen), nicht in Performance (dort der Blob in vfModellZeichnen), nicht in AR.
   function vfKontaktAn() { return !!(VF.grafik && VF.schatte && VF.schatteProg && !vfUltraAn() && !VF.ar && !VF.marker); }
   function vfKontaktMalen(gl, pv) {
-    if (!vfKontaktAn()) return;
+    if (!vfKontaktAn() || vfU3BodenDa()) return;
     vfBodenFleckenMalen(gl, pv, false);
   }
 

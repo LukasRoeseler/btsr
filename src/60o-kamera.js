@@ -180,24 +180,25 @@
   function vfTaaProg(gl) {
     return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'
       + 'vec3 ycc(vec3 c){ return vec3(dot(c, vec3(0.25, 0.5, 0.25)), c.r - c.b, dot(c, vec3(-0.5, 1.0, -0.5))); }'
-      + 'vec3 lies(vec2 u){ vec3 c = texture2D(jetzt, u).rgb; return ycc(c / (1.0 + max(max(c.r, c.g), c.b))); }'
+      + 'vec4 lies(vec2 u){ vec4 c = texture2D(jetzt, u); return vec4(ycc(c.rgb / (1.0 + max(max(c.r, c.g), c.b))), c.a); }'
       + 'vec3 rgb(vec3 y){ float t = y.x - y.z * 0.5; return vec3(t + y.y * 0.5, y.x + y.z * 0.5, t - y.y * 0.5); }'
       + 'void main(){ vec2 e = 1.0 / einG, p = vuv * einG + jit, m = floor(p) + 0.5, d = m - p; vec2 um = m * e; float ks = schaerfe;'
       // 1. Dieses Bild an der Stelle des Ausgabepixels (Kreuz aus 5 Proben, Gauss) und ihre Streuung (Kasten fuer den Verlauf).
-      + ' vec3 c0 = lies(um), c1 = lies(um + vec2(e.x, 0.0)), c2 = lies(um - vec2(e.x, 0.0)), c3 = lies(um + vec2(0.0, e.y)), c4 = lies(um - vec2(0.0, e.y));'
+      // Alpha: Spiegelstaerke der Flaeche (F.mischL), laeuft geglaettet mit und wird erst in der Ausgabe gebraucht (60p-spiegelbild.js).
+      + ' vec4 c0 = lies(um), c1 = lies(um + vec2(e.x, 0.0)), c2 = lies(um - vec2(e.x, 0.0)), c3 = lies(um + vec2(0.0, e.y)), c4 = lies(um - vec2(0.0, e.y));'
       + ' float dd = dot(d, d); vec4 w = exp(-ks * (vec4(dd + 1.0) + 2.0 * vec4(d.x, -d.x, d.y, -d.y))); float w0 = exp(-ks * dd);'
-      + ' vec3 s = (c0 * w0 + c1 * w.x + c2 * w.y + c3 * w.z + c4 * w.w) / (w0 + w.x + w.y + w.z + w.w);'
+      + ' vec4 s = (c0 * w0 + c1 * w.x + c2 * w.y + c3 * w.z + c4 * w.w) / (w0 + w.x + w.y + w.z + w.w);'
       + ' vec4 W = texture2D(weg, um); vec2 hu = vuv + W.xy * 0.015625;'
-      + ' if (neu > 0.5 || W.z > 0.5 || hu.x < 0.0 || hu.x > 1.0 || hu.y < 0.0 || hu.y > 1.0) { gl_FragColor = vec4(max(rgb(s), vec3(0.0)), 1.0); return; }'
-      + ' vec3 m1 = (c0 + c1 + c2 + c3 + c4) * 0.2, sg = sqrt(max((c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4) * 0.2 - m1 * m1, vec3(0.0)));'
+      + ' if (neu > 0.5 || W.z > 0.5 || hu.x < 0.0 || hu.x > 1.0 || hu.y < 0.0 || hu.y > 1.0) { gl_FragColor = vec4(max(rgb(s.rgb), vec3(0.0)), s.a); return; }'
+      + ' vec4 m1 = (c0 + c1 + c2 + c3 + c4) * 0.2, sg = sqrt(max((c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4) * 0.2 - m1 * m1, vec4(0.0)));'
       // 2. Verlauf mit Catmull-Rom (5 Proben), auf den Kasten der Nachbarn begrenzt.
       + ' vec2 hp = hu * ausG, tc = floor(hp - 0.5) + 0.5, f = hp - tc, f2 = f * f, f3 = f2 * f, ia = 1.0 / ausG;'
       + ' vec2 a0 = f2 - 0.5 * (f3 + f), a1 = 1.5 * f3 - 2.5 * f2 + 1.0, a3 = 0.5 * (f3 - f2), a2 = 1.0 - a0 - a1 - a3, am = a1 + a2;'
       + ' vec2 tm = (tc + a2 / am) * ia, t0 = (tc - 1.0) * ia, t3 = (tc + 2.0) * ia; float g0 = am.x * am.y, g1 = am.x * a0.y, g2 = a0.x * am.y, g3 = a3.x * am.y, g4 = am.x * a3.y;'
-      + ' vec3 a = (texture2D(alt, tm).rgb * g0 + texture2D(alt, vec2(tm.x, t0.y)).rgb * g1 + texture2D(alt, vec2(t0.x, tm.y)).rgb * g2'
-      + '  + texture2D(alt, vec2(t3.x, tm.y)).rgb * g3 + texture2D(alt, vec2(tm.x, t3.y)).rgb * g4) / (g0 + g1 + g2 + g3 + g4);'
-      + ' vec3 v = ycc(max(a, vec3(0.0))), hb = max(sg * 1.3, vec3(0.004)), r = v - m1, k = abs(r / hb); float mk = max(k.x, max(k.y, k.z)); if (mk > 1.0) v = m1 + r / mk;'
-      + ' gl_FragColor = vec4(max(rgb(mix(v, s, mix(0.05, 0.16, w0))), vec3(0.0)), 1.0); }');
+      + ' vec4 a = (texture2D(alt, tm) * g0 + texture2D(alt, vec2(tm.x, t0.y)) * g1 + texture2D(alt, vec2(t0.x, tm.y)) * g2'
+      + '  + texture2D(alt, vec2(t3.x, tm.y)) * g3 + texture2D(alt, vec2(tm.x, t3.y)) * g4) / (g0 + g1 + g2 + g3 + g4);'
+      + ' vec4 v = vec4(ycc(max(a.rgb, vec3(0.0))), a.a), hb = max(sg * 1.3, vec4(0.004)), r = v - m1, k = abs(r / hb); float mk = max(k.x, max(k.y, k.z)); if (mk > 1.0) v.rgb = m1.rgb + r.rgb / mk; if (k.a > 1.0) v.a = m1.a + r.a / k.a;'
+      + ' v = mix(v, s, mix(0.05, 0.16, w0)); gl_FragColor = vec4(max(rgb(v.rgb), vec3(0.0)), clamp(v.a, 0.0, 1.0)); }');
   }
   // Nach dem Zusammensetzen (F.C, lineares Licht): Verlauf fortschreiben. Ergebnis (gestaucht: c / (1 + max)) in F.T[F.ti].
   function vfTaaMalen(gl, F, K) {

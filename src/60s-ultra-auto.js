@@ -13,6 +13,7 @@
     front: [5.2, 6.9, 8.6], rueck: [2.6, 0.075, 0.022], brems: [9.0, 0.34, 0.10],
   };
   function vfU3AutoProg(gl) {
+    if (vfU3Leicht()) return vfU3AutoProgL(gl);   // 60v-leichte-werkstoffe.js
     const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod'), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')';
     gl.getExtension('OES_standard_derivatives');
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp;'
@@ -62,17 +63,19 @@
     try {
       vfU3Texturen(gl);
       const P = vfU3AutoProg(gl);
-      return { p: P.p, u: P.u, qual: true, ultra: true, u3: true, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16), ap: P.a.p, an: P.a.n, auv: P.a.uv };
+      return { p: P.p, u: P.u, qual: vfU3Stufe() > 1, ultra: vfU3Stufe() > 2, u3: true, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16), ap: P.a.p, an: P.a.n, auv: P.a.uv };
     } catch (e) { VF.u3AutoAus = true; log('Virtuell: neuer Autoshader aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }
   }
   // Je Auto: Licht, Bodenkarte, Hoehe und Farbe des Bodens darunter.
   function vfU3AutoSetzen(gl, T, lage) {
     const u = T.u, L = vfU3LichtSetzen(gl, u), S = VF.schatte, F = VF.flaeche, B = VF_U3_AUTO.boden;
+    if (u.slN && vfU3Leicht()) vfU3StrahlFuer(gl, u, lage[12], lage[14]);
     vfU3KarteBinden(gl, u, 3);
     if (u.rausch) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).rausch); gl.uniform1i(u.rausch, 4); }
     gl.activeTexture(gl.TEXTURE0);
     if (u.schK) gl.uniform2f(u.schK, S ? (vfU3Raum() ? 14 : 1.5 + 8 * L.k) / S.size : 0.001, VF_SCHATTEN_BIAS * 0.6);
-    if (u.bildNr) gl.uniform1f(u.bildNr, VF.taa && VF.taa.an && VF.hdrZiel ? VF.taa.n : 0);
+    if (u.schG) gl.uniform2f(u.schG, S ? S.size : 1, VF_SCHATTEN_BIAS * 0.6);
+    if (u.bildNr) gl.uniform1f(u.bildNr, VF.taa && VF.taa.an && VF.hdrZiel && !VF.spiegelPass ? VF.taa.n : 0);
     if (u.bodenY) gl.uniform1f(u.bodenY, lage[13]);
     const b = vfSchneeAktiv() ? B.schnee : VF.rallye ? B.kies : F && F.echt ? B.asphalt : F && F.art && F.art.art !== 'rasen' ? (F.art.art === 'flaeche' ? B.stein : B.holz) : B.rasen;
     if (u.bodF) gl.uniform3f(u.bodF, b[0], b[1], b[2]);

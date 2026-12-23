@@ -13,7 +13,7 @@
   // der Lernteil in 98y-1-rechnen.js bis 98y-4-seiten.js (Kurs je Studie, Seiten hinter den Studien).
   // Nur in der Ausgabe (tools/build_manylaps.py): diese Datei liegt in editions/manylaps/, nicht in src/. vor.js hat vorher
   // Senden gesperrt, den Speicher auf "manylaps:..." umgeleitet und OMEGA_RAND_FARBEN gesetzt.
-  const ML_VERSION = '0.7.0';
+  const ML_VERSION = '0.7.1';
   // Ethikvotum: erst wenn der Nutzer sagt, dass es vorliegt, wird das true (und ein eigener Endpunkt eingetragen).
   const MANYLAPS_SENDEN = false;
   const ML_STORE = 'manylaps.v1';          // Liste aller Durchgaenge (alle Studien)
@@ -831,7 +831,7 @@ body.ml-b5-faehrt .vf-hud,body.ml-b5-faehrt .vf-acc,body.ml-b5-faehrt .vf-kamfre
     if (f && jetzt && VF.pts && !VF.laedt) {
       if (f.bildT) { f.bilder = (f.bilder || 0) + 1; f.bildMs = (f.bildMs || 0) + Math.min(250, jetzt - f.bildT); }
       f.bildT = jetzt;
-      f.stufe = typeof vfWacheStufe === 'function' ? vfWacheStufe() : null;
+      f.stufe = typeof vfWacheStufe === 'function' ? vfWacheStufe() + ((VF.wache && VF.wache.klein) || 0) : null;   // 0.7.1: 0 = volle Guete, 1 einfachere Schatten, 2 bis 5 kleinere Aufloesung
     }
     requestAnimationFrame(mlLichtAus);
   }

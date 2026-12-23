@@ -127,6 +127,9 @@ the browser or device language is. There is no language switch. The language fie
 
 ## Version history
 
+- **0.7.1**: rebuilt on OmegaSim 2.0.14: every car has its own engine sound, without clicks, and cars are mirrored on the
+  track as a steady picture. Driving is unchanged. On a slow device the resolution can now also drop in small steps, so
+  `grafik_stufe` runs from 0 (full quality) to 5 (smallest resolution).
 - **0.7.0**: citizen science: after every study players can learn what it was about, in six steps with their own run, the
   analysis, a simulation and a short quiz; research passport, list of words, download and deletion of single runs (see
   [Citizen science](#citizen-science)). Rebuilt on OmegaSim 2.0.10 with its most realistic graphics (light, reflections,

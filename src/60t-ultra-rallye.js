@@ -61,7 +61,7 @@
   // Fuer vfRallyeResInit: neues Programm oder null (dann zeichnet die Rallye wie bisher).
   function vfU3RallyeStart(gl) {
     if (!VF.u3 || !vfU3Bereit(gl)) return null;
-    try { return vfU3RallyeProg(gl); } catch (e) { log('Virtuell: neue Rallye-Werkstoffe aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }
+    try { return vfU3Leicht() ? vfU3RallyeProgL(gl) : vfU3RallyeProg(gl); } catch (e) { log('Virtuell: neue Rallye-Werkstoffe aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }
   }
   // Uniforms und Texturen je Bild. Einheiten: 0 Eisrisse, 1 Schatten, 2 Rauschen, 3 Bodenkarte, 4 Splitt, 5 Umgebung, 6 Kies, 7 Rasen.
   function vfU3RallyeBeginn(gl, P, S, auge, pv) {
@@ -69,13 +69,14 @@
     for (let i = 0; i < 16; i++) U.pv[i] = pv[i];
     vfU3Beginn(gl, { echt: false }, P, auge);
     const bind = (e, t, n) => { if (!u[n]) return; gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[n], e); };
-    bind(4, T.asphalt, 'korn'); bind(6, T.kies, 'kies'); bind(7, T.gras, 'gras'); bind(0, S.texEis, 'eis');
+    if (P.leicht) { bind(4, T.gras, 'gras'); P.sa = P.sb = -1; }   // 60v5-rallye-leicht.js
+    else { bind(4, T.asphalt, 'korn'); bind(6, T.kies, 'kies'); bind(7, T.gras, 'gras'); bind(0, S.texEis, 'eis'); }
     vfU3WieseSetzen(gl, u, VF_U3_RALLYE.wiese);
     if (u.mittel) gl.uniform3f(u.mittel, T.mittel[0], T.mittel[1], T.mittel[2]);
     if (u.maske) gl.uniform1f(u.maske, VF.zielFb && !VF.umwPass ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0);
   }
-  function vfU3RallyeEnde(gl) { for (const e of [7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); } gl.activeTexture(gl.TEXTURE0); }
+  function vfU3RallyeEnde(gl) { for (const e of vfU3Leicht() ? [8, 7, 6, 5, 4, 3, 2, 1] : [7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); } gl.activeTexture(gl.TEXTURE0); }
 
   // ---- Baeume und Felsen der Etappe ----
   function vfU3RallyeFoto(R) { return !!(R && R.res && R.res.prog && R.res.prog.u3 && vfU3NaturDa() && !R.ohneFoto); }
@@ -140,7 +141,7 @@
     let P = null;
     try {
       gl.getExtension('OES_standard_derivatives');
-      const Q = vfU3Prog(gl, 'attribute vec3 p; attribute vec3 c; uniform mat4 m; uniform mat4 w; varying vec3 vf; varying vec3 vw; void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vf = c; vw = q.xyz; }',
+      const Q = vfU3Leicht() ? vfU3FarbProgL(gl) : vfU3Prog(gl, 'attribute vec3 p; attribute vec3 c; uniform mat4 m; uniform mat4 w; varying vec3 vf; varying vec3 vw; void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vf = c; vw = q.xyz; }',
         'varying vec3 vf; varying vec3 vw; uniform vec3 aug; uniform float alf; uniform float roh; uniform float gitter;' + vfU3Glsl() + vfU3StrahlGlsl() + vfU3KarteGlsl()
         + 'void main(){ vec3 r = vw - aug; float w = length(r); r /= w; vec3 N = cross(dFdx(vw), dFdy(vw)); N = normalize(N * (dot(N, r) > 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-9, 0.0)); float me = step(1.5, vf.r); vec3 al = pow(clamp(vf - 2.0 * me, 0.0, 1.0), vec3(2.2)) * 0.92 + 0.003, k = karte(vw, roh);'
         + ' float nl = max(dot(N, SONNE), 0.0), ob = 0.5 + 0.5 * N.y; vec3 di = al * (sonF * (nl * k.r) + himF * ((0.36 + 0.64 * ob) * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.110, 0.112, 0.080) * (1.0 - ob) + strahl(vw, N, 0.06));'

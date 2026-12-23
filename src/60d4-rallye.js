@@ -1855,7 +1855,7 @@
     }
     let felsBuf = null;
     if (felsVerts.length) { felsBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, felsBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(felsVerts), gl.STATIC_DRAW); }
-    return { cid, minX, maxX, minY, maxY, surfA: chSurfA, surfB: chSurfB, minSnow, maxSnow, terBuf, terN: vLen / VF_RALLYE_TER_FLOATS, propBuf, propN, baumBuf, baumN, poller, baender, baeume, felsBuf, felsN: felsVerts.length / VF_RALLYE_TER_FLOATS };
+    return { cid, minX, maxX, minY, maxY, b: vfU3RallyeKasten(tArr, vLen), surfA: chSurfA, surfB: chSurfB, minSnow, maxSnow, terBuf, terN: vLen / VF_RALLYE_TER_FLOATS, propBuf, propN, baumBuf, baumN, poller, baender, baeume, felsBuf, felsN: felsVerts.length / VF_RALLYE_TER_FLOATS };
   }
 
   // Welt-Raum-Terrain-Kachel (64x64 u, 20x20 Zellen, Halo-Normalen fuer nahtlose Kachelgrenzen).
@@ -1919,11 +1919,11 @@
 
   function vfRallyeLandTileBauen(R, gl, tx, ty) { return vfRallyeLandTilePuffer(gl, tx, ty, vfRallyeLandTileVerts(R, tx, ty)); }
   function vfRallyeLandTilePuffer(gl, tx, ty, arr) {
-    if (!arr.length) return { tx, ty, buf: null, n: 0 };
+    if (!arr.length) return { tx, ty, buf: null, n: 0, b: null };
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
-    return { tx, ty, buf, n: arr.length / VF_RALLYE_TER_FLOATS };
+    return { tx, ty, buf, n: arr.length / VF_RALLYE_TER_FLOATS, b: vfU3RallyeKasten(arr, arr.length) };
   }
   function vfRallyeChunkFrei(gl, ch) { for (const b of [ch.terBuf, ch.propBuf, ch.baumBuf, ch.felsBuf, ch.polBuf]) if (b) gl.deleteBuffer(b); }
   // Landkacheln rund um einen Abschnitt: fn(tx, ty, Schluessel).
@@ -2021,7 +2021,7 @@
     if (!R) return;
     if (!R.res || R.res.gl !== gl) R.res = vfRallyeResInit(gl, typeof VF !== 'undefined' && VF && VF.grafik);
     vfRallyeChunksAktualisieren(R, gl, true);
-    const S = R.res, P = S.prog, u = P.u;
+    const S = R.res; let P = S.prog, u = P.u;
     const z = vfTz();
     const fog = R.fogCol || z.horizont;
     const dunst = VF.dunstF || fog;
@@ -2075,17 +2075,14 @@
       gl.activeTexture(gl.TEXTURE0 + unitA + 1);
       gl.bindTexture(gl.TEXTURE_2D, pair.nrm);
     };
-    gl.enableVertexAttribArray(P.ap);
-    gl.enableVertexAttribArray(P.auv);
-    gl.enableVertexAttribArray(P.an);
-    gl.enableVertexAttribArray(P.ac);
-    gl.enableVertexAttribArray(P.asp);
-    gl.enableVertexAttribArray(P.amt);
-    gl.enableVertexAttribArray(P.atg);
+    const ecken = (an) => { for (const k of ['ap', 'auv', 'an', 'ac', 'asp', 'amt', 'atg']) if (an) gl.enableVertexAttribArray(P[k]); else gl.disableVertexAttribArray(P[k]); };
+    ecken(true);
+    // v2.0.14: Abschnitte und Kacheln ausserhalb des Bilds weglassen, von vorn nach hinten zeichnen
+    const eb = vfFrustumEbenen(pv);
     // 1a. Strassen- & Bankett-Chunks (jeweils exakt 2 aktive Belaege auf Units 0..3 + Wiese/Schnee auf 4..5)
     gl.uniform1f(u.uLandMode, 0.0);
     let lastA = -1, lastB = -1, lastLandKey = -1;
-    R.chunks.forEach((ch) => {
+    vfU3RallyeListe(R.chunks, eb, auge).forEach((ch) => {
       if (!ch.terBuf || !ch.terN) return;
       const sa = ch.surfA | 0, sb = ch.surfB | 0;
       const snowAll = (ch.minSnow || 0) >= 0.5;
@@ -2096,20 +2093,21 @@
       const snowSlot = snowAll ? 3.0 : (sa === 3 ? 1.0 : (sb === 3 ? 2.0 : ((sa === 4 || sb === 4) ? 4.0 : 0.0)));
       gl.uniform1f(u.uHasB, sa !== sb ? 1.0 : 0.0);
       gl.uniform1f(u.uSnowSlot, snowSlot);
-      if (P.u3) gl.uniform2f(u.art, sa, sb);
+      if (P.u3) vfU3RallyeBelag(gl, P, S, sa, sb);
       gl.bindBuffer(gl.ARRAY_BUFFER, ch.terBuf);
       bindTerAttribs();
       gl.drawArrays(gl.TRIANGLES, 0, ch.terN);
     });
     // 1b. Welt-Raum-Gelaendekacheln (Fels auf 0..1, Schnee auf 2..3, Wiese auf 4..5 — einmal binden!)
     if (R.landTiles) {
+      if (P.land) { ecken(false); P = P.land; u = P.u; vfU3RallyeBeginn(gl, P, S, auge, pv); ecken(true); }   // v2.0.14: eigenes Programm (60v5-rallye-leicht.js)
       gl.uniform1f(u.uLandMode, 1.0);
       gl.uniform1f(u.uHasB, 1.0);
       gl.uniform1f(u.uSnowSlot, 0.0);
       bindPair(0, S.texFels);
       bindPair(2, S.texSurf[3]);
       bindPair(4, S.texWiese);
-      R.landTiles.forEach((lt) => {
+      vfU3RallyeListe(R.landTiles, eb, auge).forEach((lt) => {
         if (!lt.buf || !lt.n) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, lt.buf);
         bindTerAttribs();
@@ -2119,13 +2117,7 @@
     }
     if (P.u3) vfU3RallyeEnde(gl);
     gl.activeTexture(gl.TEXTURE0);
-    gl.disableVertexAttribArray(P.ap);
-    gl.disableVertexAttribArray(P.auv);
-    gl.disableVertexAttribArray(P.an);
-    gl.disableVertexAttribArray(P.ac);
-    gl.disableVertexAttribArray(P.asp);
-    gl.disableVertexAttribArray(P.amt);
-    gl.disableVertexAttribArray(P.atg);
+    ecken(false);
 
     // 2. Deko-Props (Leitplanken, Schneepfosten, Kurven-Chevrons, Felsen) ueber VF.prog
     if (VF.prog) {
@@ -3761,6 +3753,7 @@
         if (R.res.texBaum) gl.deleteTexture(R.res.texBaum);
         if (R.res.texEis) gl.deleteTexture(R.res.texEis);
         if (R.res.prog && R.res.prog.p) gl.deleteProgram(R.res.prog.p);
+        if (R.res.prog && R.res.prog.land) gl.deleteProgram(R.res.prog.land.p);
         if (R.res.baumProg && R.res.baumProg.p) gl.deleteProgram(R.res.baumProg.p);
       }
     }
