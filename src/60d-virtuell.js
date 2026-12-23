@@ -5540,10 +5540,11 @@
     const vGerade = vfNpcStufenTempo();
     const mEcht = (VF.frei && VF.frei.massstab > 0 && vfHandling() !== 'schnell') ? VF.frei.massstab : 0;
     const qK = mEcht > 0 ? mEcht : (100 * TRACK_UNITS_PER_CM / REAL_SCALE);
+    const plan = mEcht > 0 ? 1 : vfHandling() === 'schnell' ? VF_NPC_LENK.planSchnell : VF_NPC_LENK.plan;
     const profBauen = (krL, bgL) => {
       const vL = krL.map((k) => {
         const a = Math.abs(k);
-        return a > 1e-6 ? Math.min(vGerade, Math.sqrt(vfNpcQuerMax() * qK / a) / K) : vGerade;
+        return a > 1e-6 ? Math.min(vGerade, plan * Math.sqrt(vfNpcQuerMax() * qK / a) / K) : vGerade;
       });
       const aB = VF_NPC_BREMS * K;
       for (let r = 2 * n - 1; r >= 0; r--) {
@@ -6122,6 +6123,45 @@
     }
     return false;
   }
+  // v2.0.10: LENKREGLER DER NPCs. Seit 1.9.57 lenken sie wirklich, kamen aber von ihrer Linie ab (gemessen am 23.12.2026):
+  //   - gebaute Strecken: der Einschlag war der des echten Autos (V5.R 21 Grad, Wendekreisradius 18 Einheiten), die Haarnadel hat
+  //     aber 17 und die Ideallinie innen rund 8. Je nach NPC und Strecke bis zu 40 % der Zeit neben der Bahn. Jetzt mindestens grad.
+  //   - echte Strecken: der Zielpunkt lag hoechstens 8,2 Radstaende voraus, bei 200 km/h keine halbe Sekunde. Die NPCs pendelten
+  //     von Bande zu Bande, auf Zolder und dem Sachsenring rund 40 % der Zeit neben der Bahn.
+  // vfNpcLenkLinie fuehrt sie stattdessen mit der Kruemmung ihrer Linie (VORHALT_S voraus) plus Rueckfuehrung von Abstand und
+  // Annaeherung (w, d) und Gierrate (gier); den Einschlag liefert die Kennlinie der Vorderreifen aus vfNpcSteuern. Danach 0 % neben
+  // der Bahn auf 17 gebauten Strecken, Zolder und dem Sachsenring, im Mittel 0,2 bis 1,4 Einheiten neben der Linie. Weil sie auf
+  // gebauten Strecken dadurch schneller waeren, gilt dort das Kurventempo plan (Fahrgefuehl schnell: planSchnell): NPC 1 faehrt im
+  // Mittel dieselben Rundenzeiten wie in 2.0.9. Der alte Zielpunkt bleibt fuer Anfahren und Box.
+  const VF_NPC_LENK = { grad: 45, plan: 0.88, planSchnell: 0.95, w: 2.2, d: 1, gier: 7, VORHALT_S: 0.2, weit: 6, weitS: 0.15, tau: 0.05 };
+  const VF_NPC_TMP_LENK = { j: 0, f: 0, cx: 0, cy: 0, nx: 0, ny: 0, q: 0, kr: 0 };
+  function vfNpcLenkLinie(npc, I, B, vE, idealMix, aLatMaxU, rand, achse, wtRoh) {
+    const o = VF_NPC_TMP_LENK, G = VF_NPC_LENK, n = I.pts.length, off = npc.offset || 0, mitVersatz = Math.min(1, Math.abs(npc.versatz || 0) / 1.4);
+    const qSoll = () => {
+      const q = (off * (1 - idealMix) + (o.q + (npc.linieVar || 0)) * idealMix) * (1 - mitVersatz) + (off + (npc.versatz || 0)) * mitVersatz;
+      return Math.max(-rand, Math.min(rand, q));
+    };
+    const rad = npc.h * Math.PI / 180, sh = Math.sin(rad), ch = Math.cos(rad), vy = npc.vy || 0, r = npc.r || 0;
+    vfNpcIdealPunkt(I, npc.s, npc.idx, o);
+    const j0 = o.j, q0 = qSoll(), qP = (sh * vE + ch * vy) * o.nx + (sh * vy - ch * vE) * o.ny;   // Tempo quer zur Mittellinie
+    const e = q0 - (npc.qIst || 0), weit = Math.max(G.weit, vE * G.weitS);
+    vfNpcIdealPunkt(I, npc.s + weit, j0, o); const qV = qSoll();
+    vfNpcIdealPunkt(I, npc.s - weit, j0, o); const eP = (qV - qSoll()) / (2 * weit) * vE - qP;
+    // Kruemmung voraus, ueber drei Stellen gemittelt: eigene Spur (Parallele zur Mittellinie) und Ideallinie
+    let kSoll = 0;
+    for (let i = -1; i <= 1; i++) {
+      vfNpcIdealPunkt(I, npc.s + vE * G.VORHALT_S + i * weit, j0, o);
+      const kS = B.kr[o.j] + (B.kr[(o.j + 1) % n] - B.kr[o.j]) * o.f, kM = kS / Math.max(0.3, 1 - kS * off);
+      const kP = kM / Math.max(0.3, 1 + kM * qSoll()), anteil = idealMix * (1 - mitVersatz);
+      kSoll += (kP * (1 - anteil) + o.kr * anteil) * (i ? 0.25 : 0.5);
+    }
+    const grenzeA = 0.97 * aLatMaxU;
+    const ay = Math.max(-grenzeA, Math.min(grenzeA, vE * vE * kSoll - (G.w * G.w * e + 2 * G.d * G.w * eP)));
+    const aF = 0.48 * achse, aR = 0.52 * achse;
+    const kraftV = (aR * ay + 0.28 * achse * achse * G.gier * (ay / vE - r)) / achse;
+    const u = Math.max(-0.96, Math.min(0.96, kraftV / (aLatMaxU * (0.49 + Math.max(-0.15, Math.min(0.15, wtRoh))))));
+    return Math.atan2(vy + aF * r, Math.max(1.8 * achse, vE)) + 0.5 * Math.log((1 + u) / (1 - u)) / 5.4;
+  }
   function vfNpcSteuern(npc, dt, pts, nrm) {
     const B = vfNpcBahn(npc, pts, nrm);
     const I = vfNpcIdeallinie(pts, nrm);
@@ -6130,7 +6170,7 @@
     const n = pts.length, K = vfPfadK();
     const dMod = npc.modell && npc.modell.d;
     const achse = dMod ? (dMod.a + dMod.b) * VF_EINHEITEN_JE_M : VF_ACHSE;
-    const grenze = Math.min(45, npc.P ? npc.P.lenkGrad : 28) * Math.PI / 180;
+    const grenze = Math.max(VF_NPC_LENK.grad, Math.min(45, npc.P ? npc.P.lenkGrad : 28)) * Math.PI / 180;
     const mEcht = (VF.frei && VF.frei.massstab > 0 && vfHandling() !== 'schnell') ? VF.frei.massstab : 0;
     const qK = mEcht > 0 ? mEcht : (100 * TRACK_UNITS_PER_CM / REAL_SCALE);
     const halb = vfHalbW();
@@ -6217,6 +6257,8 @@
       const vSpurJetzt = B.v[npc.idx] * (1 - idealMix) + B.vIdeal[npc.idx] * idealMix;
       const vSpurVor = B.v[voraus.j] * (1 - idealMix) + B.vIdeal[voraus.j] * idealMix;
       let ziel = Math.min(vSpurJetzt, vSpurVor) * (npc.faktor || 1) * (1 + (npc.windschatten || 0));
+      // v2.0.10: im Regen das Kurventempo mit der Wurzel des Griffs (bis 2.0.9 trocken geplant und dann von der Bahn gerutscht)
+      if (nassF < 1 && Math.min(vSpurJetzt, vSpurVor) < B.vGerade * 0.98) ziel *= Math.sqrt(nassF);
       if (gelb) ziel = Math.min(ziel, vfGelbZiel());
       else if (formation) ziel = Math.min(ziel, vfFormationZiel());
       if (npc.vorder) {
@@ -6321,7 +6363,12 @@
       const deltaPP = Math.atan2(2 * achse * Math.sin(angT), Math.max(1.1 * achse, distT));
       // Aktives Gegenlenken in den Schwaengl-/Driftwinkel (faengt Stossimpulse und Uebersteuern real auf).
       const betaCar = vE > 1.0 ? Math.atan2(npc.vy || 0, Math.max(2.0 * achse, vE)) : 0;
-      const deltaCmd = deltaPP - 0.42 * betaCar;
+      let deltaCmd = deltaPP - 0.42 * betaCar;
+      if (!boxAktiv) {
+        const an = Math.max(0, Math.min(1, (vE - 2 * achse) / (2 * achse)));
+        if (an > 0) deltaCmd += (vfNpcLenkLinie(npc, I, B, vE, idealMix, aLatMaxU, rand, achse, -(e.state.gLong || 0) * 0.14) - deltaCmd) * an;
+        deltaCmd = (npc.delta || 0) + (deltaCmd - (npc.delta || 0)) * (1 - Math.exp(-h / VF_NPC_LENK.tau));
+      }
       const maxLenkRate = boxAktiv ? 6.2 : 4.2;
       const dDelta = Math.max(-maxLenkRate * h, Math.min(maxLenkRate * h, deltaCmd - (npc.delta || 0)));
       npc.delta = Math.max(-grenze, Math.min(grenze, (npc.delta || 0) + dDelta));
@@ -7131,6 +7178,14 @@
     npc.kmh = 0; npc.ax = 0; npc.ay = 0;
   }
   // NPCs anlegen: Anzahl aus der Garage, Skins zufaellig ohne Zuruecklegen aus den echten Modellen.
+  // v2.0.10: Bogenlaenge des Startplatzes auf der MITTELLINIE, denn danach faehrt vfNpcSteuern seit 1.9.93. Bis 2.0.9 rechnete
+  // vfNpcStarten mit der Laenge der eigenen Spur (je Runde 2 pi mal Querversatz laenger oder kuerzer): jeder NPC, dessen Platz
+  // vor dem Nullpunkt der Strecke liegt, stand rund 19 Einheiten daneben, die linke Reihe zu weit vorn, die rechte zu weit
+  // hinten, und NPC 2 und 4 steckten ineinander (gemessen am 23.12.2026).
+  function vfNpcStartOrt(platz, ziel, pts, nrm) {
+    const I = vfNpcIdeallinie(pts, nrm);
+    return I.runde > 0 ? (((I.bogen[ziel] || 0) - platz.backE) % I.runde + I.runde) % I.runde : null;
+  }
   function vfNpcStarten(gl, start) {
     // v1.9.52: Im Mehrspieler mit virtuellem Host fuehrt allein der Host die gemeinsamen NPCs (kein doppeltes lokales Feld).
     if (VF.mpHostNpc) { VF.npcs = []; return; }
@@ -7174,11 +7229,7 @@
       };
       if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
       vfNpcBoxStart(npc, k);   // v1.7.115: Tank, Reifen, Boxenplatz
-      const Bnpc = vfNpcBahn(npc, VF.pts, VF.nrm);
-      if (platz && typeof platz.backE === 'number' && Bnpc && Bnpc.bogen && Bnpc.runde > 0) {
-        const zS = Bnpc.bogen[zielStart] || 0;
-        npc.s = ((zS - platz.backE) % Bnpc.runde + Bnpc.runde) % Bnpc.runde;
-      }
+      if (platz && typeof platz.backE === 'number') npc.s = vfNpcStartOrt(platz, zielStart, VF.pts, VF.nrm);
       vfNpcSteuern(npc, 0, VF.pts, VF.nrm);
       if (platz && !(typeof platz.backE === 'number')) {
         npc.x = platz.x; npc.y = platz.y; npc.h = platz.h;

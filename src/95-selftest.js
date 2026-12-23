@@ -17939,7 +17939,7 @@
       const bP = vfNpcBahn({ offset: 0 }, pts, nrm);
       vfHandlingSetzen('gt3'); VF.tempoFaktor = vfTempoFaktor(null);
       const bG = vfNpcBahn({ offset: 0 }, pts, nrm);
-      const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO;
+      const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO * VF_NPC_LENK.planSchnell / VF_NPC_LENK.plan;   // v2.0.10: Kurventempo plan
       const ist = bP.v[10] / bG.v[10];
       if (bG.v[10] < bG.vGerade && Math.abs(ist / soll - 1) > 0.02) f.push('NPC-Kurventempo ' + ist.toFixed(3) + ' statt ' + soll.toFixed(3));
       if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
@@ -48168,11 +48168,11 @@
           x: platz ? platz.x : 0, y: platz ? platz.y : 0, h: platz ? platz.h : 0,
           raddreh: 0, lenkWinkel: 0, ay: 0, ax: 0, koAus: false, derbyAus: false,
         };
-        const B = vfNpcBahn(npc, pts, nrm);
-        if (platz && typeof platz.backE === 'number' && B && B.runde > 0) {
-          npc.s = ((B.bogen[0] - platz.backE) % B.runde + B.runde) % B.runde;
-        }
+        if (platz && typeof platz.backE === 'number') npc.s = vfNpcStartOrt(platz, 0, pts, nrm);
         vfNpcSteuern(npc, 0, pts, nrm);
+        // v2.0.10: jeder steht auf seinem Startplatz (bis 2.0.9 rund 19 Einheiten daneben)
+        const daneben = platz ? Math.hypot(npc.x - platz.x, npc.y - platz.y) : 0;
+        if (daneben > 1) f.push('NPC ' + (k + 1) + ' steht ' + daneben.toFixed(1) + ' Einheiten neben seinem Startplatz');
         npcs.push(npc);
       }
       VF.npcs = npcs;
@@ -48197,6 +48197,49 @@
       pcBridge.aktiv = merkPcAktiv; pcBridge.verbunden = merkPcVerb; pcBridge.ws = merkPcWs;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '36 Blender-VR-Cockpits, Haarnadeln, agileres Rallye-Handling & 20 PC-NPCs ok' };
+  });
+
+  // v2.0.10: Die NPCs verliessen die Bahn (gebaute Strecken: Lenkeinschlag zu klein fuer Haarnadeln, echte Strecken: Pendeln von
+  // Bande zu Bande). Jetzt faehrt jeder zwei Runden, trocken und im Regen, ohne die Bahn zu verlassen.
+  stAdd('NPC v2.0.10: bleiben auf der Bahn (Haarnadeln, echte Strecke, Regen)', async () => {
+    const f = [], aus = [], merk = {}, wAlt = typeof weather !== 'undefined' ? weather : '';
+    for (const k of ['pts', 'nrm', 'npcBogen', 'npcRunde', 'npcIdeal', 'npcs', 'aktiv', 'frei', 'tempoFaktor', 'npcReifenStrafe']) merk[k] = VF[k];
+    const stufeAlt = vfNpcStufe, handAlt = vfHandling;
+    vfNpcStufe = () => 'leicht'; vfHandling = () => 'gt3';
+    try {
+      const wege = [['SG2RLGR3LGHLGLJR4G3R2@270', 'dry'], ['SRG2R2JGLRHLGRG2RBRGRJH', 'dry'], ['SG8R3G9R3', 'dry'], ['SG8R3G9R3', 'rain']];
+      if (/^https?:/.test(location.protocol)) wege.push(['frei:zolder', 'dry']);
+      for (const [code, wetter] of wege) {
+        const F = code.indexOf('frei:') === 0 ? await vfFreiLaden(code.slice(5)) : null;
+        const pts = vfSchliessstelle(F ? F.pts : trackCenterline(codeToTrack(code).tiles)), nrm = trackNormals(pts), bg = vfNpcBogen(pts);
+        Object.assign(VF, { pts, nrm, npcBogen: bg.bogen, npcRunde: bg.runde, npcIdeal: null, aktiv: false, frei: F, npcReifenStrafe: 0 });
+        VF.tempoFaktor = vfTempoFaktor(F); weather = wetter;
+        const halb = vfHalbW(), R = vfNpcIdeallinie(pts, nrm).runde, zeiten = [];
+        for (const faktor of [0.97, 1.03]) {
+          const N = { auto: 'v5r', idx: 2, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null, P: Object.assign({}, VF_GT3, { lenkGrad: 21 }), offset: 3, faktor,
+            versatz: 0, versatzZiel: 0, idealMix: 0, linieVar: 0, fehlerRate: 1e-9, x: 0, y: 0, h: 0, feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } };
+          VF.npcs = [N]; vfNpcSteuern(N, 0, pts, nrm);
+          let t = 0, neben = 0, letzt = N.s, runden = 0, ab = 0, z = 0;
+          while (runden < (F ? 1 : 2) && t < 400) {
+            vfNpcSteuern(N, 1 / 60, pts, nrm); t += 1 / 60;
+            if (N.s < letzt - R / 2 && t > 5) runden++;
+            letzt = N.s;
+            if (Math.abs(N.qIst) > halb) neben += 1 / 60;
+            if (N.idealMix >= 1) { ab += Math.pow(vfNpcIdealPunkt(VF.npcIdeal, N.s, N.idx).q - N.qIst, 2); z++; }
+          }
+          const wo = code.slice(0, 14) + (wetter === 'rain' ? ' Regen' : '') + ' x' + faktor;
+          if (runden < (F ? 1 : 2)) f.push(wo + ': nur ' + runden + ' Runden in ' + t.toFixed(0) + ' s');
+          if (neben > 0.05) f.push(wo + ': ' + neben.toFixed(1) + ' s neben der Bahn');
+          if (Math.sqrt(ab / Math.max(1, z)) > 2.5) f.push(wo + ': ' + Math.sqrt(ab / z).toFixed(1) + ' Einheiten neben der Linie');
+          zeiten.push(t);
+        }
+        if (!(zeiten[1] < zeiten[0])) f.push(code.slice(0, 14) + ': staerkerer NPC nicht schneller (' + zeiten.map((x) => x.toFixed(1)).join('/') + ' s)');
+        aus.push(zeiten.map((x) => x.toFixed(0)).join('/') + ' s');
+      }
+    } catch (e) { f.push('Ausnahme: ' + (e && e.message)); } finally {
+      Object.assign(VF, merk); weather = wAlt; vfNpcStufe = stufeAlt; vfHandling = handAlt;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : aus.length + ' Strecken ohne Abflug, stärkerer NPC schneller: ' + aus.join(', ') };
   });
 
   stAdd('Rollrennstrecken-Teppich (1:50) & Kamera-Kalibrierung v1.9.84', async () => {
