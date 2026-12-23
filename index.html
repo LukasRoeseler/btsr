@@ -6559,7 +6559,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.0.15</span></span>
+        <span class="foot-ver">v<span id="app-version">2.0.16</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7987,6 +7987,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.0</span></b></p>
       <ul class="muted" id="patchnotes-20" style="padding-left:20px; line-height:1.7">
+        <li>Motorklang, zweite Runde: Die Autos klingen jetzt deutlich verschieden. Jeder Motor hat seine eigene Klangfarbe, und die Motoren der echten Autos sind einzeln neu gestimmt, vom tiefen V8 im Mustang bis zum heiseren Sechszylinder im Porsche. Das helle Klacken beim Schalten und Gaswegnehmen ist weg. Geschaltet wird mit einem tiefen, weichen Schlag, danach ist der Motor sofort wieder in voller Lautst&#228;rke da. Der erste Motorton kommt schneller. In der Motorwerkstatt l&#228;sst sich die Klangfarbe w&#228;hlen (WIP). Rallye: Auf trockenem Asphalt gibt es keine Staubwolken mehr, und in den Verfolgerkameras ist der Staub auf Schotter, Erde und Schnee weniger, d&#252;nner und kleiner.</li>
         <li>Rallye: neues Fahrgef&#252;hl. Das Auto steht auf vier einzelnen Federn, und man sieht sie arbeiten: Es taucht beim Bremsen ein, neigt sich in Kurven, wird auf Kuppen leicht, springt und federt bei der Landung durch. Spurrillen und Steine liegen fest auf der Strecke und sind im Bild und im Controller zu sp&#252;ren. Auf Schotter, Erde und Schnee lassen sich weite Rutscher halten und mit dem Gas steuern, Asphalt bestraft sie. Bremsen vor der Kurve dreht das Auto ein, Allrad zieht sich aus dem Rutsch, Fronttriebler schieben unter Gas nach au&#223;en, Heck- und Mittelmotorautos schwenken wie ein Pendel. Die Verfolgerkamera schaut dorthin, wohin das Auto f&#228;hrt, und zu zweit hat jedes Auto seinen eigenen Fahrzustand.</li>
         <li>Grafik in Quality und Performance deutlich sch&#246;ner, ohne dass es langsamer wird: echte Fotob&#228;ume, Wolkenhimmel, Wiese, Asphalt mit Struktur, richtiges Sonnenlicht, weiche Schatten, im Zimmer M&#246;bel und Fensterlicht, auf der Rallye Schotter, Schnee und Wald. Auf dem Messrechner braucht die Grafikkarte daf&#252;r in Quality meist 15 bis 35 % weniger Zeit als vorher, in Performance etwa gleich viel (Rallye 20 bis 35 % weniger). Das zuckende Spiegelbild auf der Strecke ist weg: Die Autos spiegeln sich jetzt als eigenes, ruhiges Bild statt aus zuf&#228;lligen Suchstrahlen. In Performance ragen keine schwarzen Dreiecke mehr aus den Autos (Porsche, MC12, Mustang, Audi und andere). Neu: Schafft ein Ger&#228;t in Performance keine 40 Bilder pro Sekunde, sinkt die Aufl&#246;sung in kleinen Stufen.</li>
         <li>Motorklang neu: Jeder Motor wird jetzt aus seinem eigenen Gaswechsel gerechnet (nach engine-sim von Ange Yaghi, MIT-Lizenz): Zylinder, Ventile, Verbrennung und die Schallwellen in Kr&#252;mmer und Endrohr. Die Autos klingen dadurch deutlich verschieden, vorher wurden alle auf dieselbe Klangkurve gebracht. Das st&#228;ndige Knacken ist weg: Im Schub knallt es nur noch nach echtem Gaswegnehmen, und der Tonpuffer ist gro&#223; genug f&#252;r die Ultra-Grafik. Gegner spielen ihren eigenen Motor. Neu unter Optionen &gt; Ton: &#8222;Motor aus Datenblatt&#8220; (WIP). Bauart, Hubraum und Drehzahlen einstellen, anh&#246;ren, speichern und einem virtuellen Auto zuweisen. Die angezeigte Zeile l&#228;sst sich weitergeben oder fest in den Motorenkatalog einbauen.</li>
@@ -13581,6 +13582,8 @@
           <span class="mw-val" id="mb-lader-val"></span></div></div>
         <div class="mw-row"><label for="mb-auspuff">Auspuff</label><div class="mw-ctl">
           <select id="mb-auspuff" data-preset-skip></select></div></div>
+        <div class="mw-row"><label for="mb-farbe">Klangfarbe</label><div class="mw-ctl">
+          <select id="mb-farbe" data-preset-skip></select></div></div>
         <div class="mw-row"><label for="mb-rohr">Endrohrl&auml;nge</label><div class="mw-ctl">
           <input type="range" id="mb-rohr" data-preset-skip min="0.3" max="4" step="0.1" value="1.5">
           <span class="mw-val" id="mb-rohr-val"></span></div></div>
@@ -18727,6 +18730,17 @@
     "Auspuff": "Exhaust",
     "Endrohrlänge": "Tailpipe length",
     "Topfgröße": "Silencer size",
+    "Klangfarbe": "Timbre",
+    "neutral": "neutral",
+    "dunkel": "dark",
+    "rund": "round",
+    "hohl": "hollow",
+    "nasal": "nasal",
+    "blechern": "tinny",
+    "heiser": "husky",
+    "scharf": "sharp",
+    "voll und breit": "full and wide",
+    "eigene Kurve": "own curve",
     "Krümmer ungleich lang": "Unequal headers",
     "Schubknallen": "Overrun pops",
     "Ansauggeräusch": "Intake noise",
@@ -20115,6 +20129,7 @@
     "Motorklang neu: Jeder Motor wird jetzt aus seinem eigenen Gaswechsel gerechnet (nach engine-sim von Ange Yaghi, MIT-Lizenz): Zylinder, Ventile, Verbrennung und die Schallwellen in Krümmer und Endrohr. Die Autos klingen dadurch deutlich verschieden, vorher wurden alle auf dieselbe Klangkurve gebracht. Das ständige Knacken ist weg: Im Schub knallt es nur noch nach echtem Gaswegnehmen, und der Tonpuffer ist groß genug für die Ultra-Grafik. Gegner spielen ihren eigenen Motor. Neu unter Optionen > Ton: „Motor aus Datenblatt“ (WIP). Bauart, Hubraum und Drehzahlen einstellen, anhören, speichern und einem virtuellen Auto zuweisen. Die angezeigte Zeile lässt sich weitergeben oder fest in den Motorenkatalog einbauen.": "New engine sound: every engine is now computed from its own gas exchange (after engine-sim by Ange Yaghi, MIT licence): cylinders, valves, combustion and the sound waves in headers and tailpipe. Cars now sound clearly different; before, all of them were matched to the same tone curve. The constant crackling is gone: overrun pops only follow a real throttle lift, and the audio buffer is large enough for Ultra graphics. Opponents play their own engine. New under Options > Sound: “Engine from data sheet” (WIP). Set layout, displacement and rev range, listen, save and assign it to a virtual car. The line shown can be shared or built permanently into the engine catalogue.",
     "Grafik in Quality und Performance deutlich schöner, ohne dass es langsamer wird: echte Fotobäume, Wolkenhimmel, Wiese, Asphalt mit Struktur, richtiges Sonnenlicht, weiche Schatten, im Zimmer Möbel und Fensterlicht, auf der Rallye Schotter, Schnee und Wald. Auf dem Messrechner braucht die Grafikkarte dafür in Quality meist 15 bis 35 % weniger Zeit als vorher, in Performance etwa gleich viel (Rallye 20 bis 35 % weniger). Das zuckende Spiegelbild auf der Strecke ist weg: Die Autos spiegeln sich jetzt als eigenes, ruhiges Bild statt aus zufälligen Suchstrahlen. In Performance ragen keine schwarzen Dreiecke mehr aus den Autos (Porsche, MC12, Mustang, Audi und andere). Neu: Schafft ein Gerät in Performance keine 40 Bilder pro Sekunde, sinkt die Auflösung in kleinen Stufen.": "Quality and Performance graphics look much better without getting slower: real photo trees, cloudy sky, meadow, textured asphalt, proper sunlight, soft shadows, furniture and window light in the room, gravel, snow and forest in the rally. On the test computer the graphics card usually needs 15 to 35 % less time in Quality than before and about the same in Performance (20 to 35 % less in the rally). The twitching reflection on the track is gone: cars are now mirrored as their own steady image instead of from random search rays. In Performance no more black triangles stick out of the cars (Porsche, MC12, Mustang, Audi and others). New: if a device does not reach 40 frames per second in Performance, the resolution drops in small steps.",
     "Rallye: neues Fahrgefühl. Das Auto steht auf vier einzelnen Federn, und man sieht sie arbeiten: Es taucht beim Bremsen ein, neigt sich in Kurven, wird auf Kuppen leicht, springt und federt bei der Landung durch. Spurrillen und Steine liegen fest auf der Strecke und sind im Bild und im Controller zu spüren. Auf Schotter, Erde und Schnee lassen sich weite Rutscher halten und mit dem Gas steuern, Asphalt bestraft sie. Bremsen vor der Kurve dreht das Auto ein, Allrad zieht sich aus dem Rutsch, Fronttriebler schieben unter Gas nach außen, Heck- und Mittelmotorautos schwenken wie ein Pendel. Die Verfolgerkamera schaut dorthin, wohin das Auto fährt, und zu zweit hat jedes Auto seinen eigenen Fahrzustand.": "Rally: a new driving feel. The car stands on four separate springs, and you can see them work: it dives under braking, leans in corners, gets light over crests, jumps and compresses on landing. Ruts and stones have a fixed place on the road and can be seen and felt in the controller. On gravel, dirt and snow you can hold wide slides and steer them with the throttle, while asphalt punishes them. Braking before a corner turns the car in, all-wheel drive pulls itself out of a slide, front-wheel drive pushes wide on power, and rear- and mid-engined cars swing like a pendulum. The chase camera looks where the car is going, and with two players each car has its own driving state.",
+    "Motorklang, zweite Runde: Die Autos klingen jetzt deutlich verschieden. Jeder Motor hat seine eigene Klangfarbe, und die Motoren der echten Autos sind einzeln neu gestimmt, vom tiefen V8 im Mustang bis zum heiseren Sechszylinder im Porsche. Das helle Klacken beim Schalten und Gaswegnehmen ist weg. Geschaltet wird mit einem tiefen, weichen Schlag, danach ist der Motor sofort wieder in voller Lautstärke da. Der erste Motorton kommt schneller. In der Motorwerkstatt lässt sich die Klangfarbe wählen (WIP). Rallye: Auf trockenem Asphalt gibt es keine Staubwolken mehr, und in den Verfolgerkameras ist der Staub auf Schotter, Erde und Schnee weniger, dünner und kleiner.": "Engine sound, second round: the cars now sound clearly different. Every engine has its own tone colour, and the engines of the real cars were tuned one by one, from the deep V8 in the Mustang to the raspy six-cylinder in the Porsche. The bright clicking when shifting and lifting off is gone. Shifts come with a deep, soft thump, and the engine is back at full volume right after. The first engine sound starts sooner. The engine workshop lets you choose the tone colour (WIP). Rally: there are no more dust clouds on dry tarmac, and in the chase cameras the dust on gravel, dirt and snow is less, thinner and smaller.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -23147,6 +23162,17 @@
     "Auspuff": "Escape",
     "Endrohrlänge": "Longitud del tubo final",
     "Topfgröße": "Tamaño del silenciador",
+    "Klangfarbe": "Timbre",
+    "neutral": "neutro",
+    "dunkel": "oscuro",
+    "rund": "redondo",
+    "hohl": "hueco",
+    "nasal": "nasal",
+    "blechern": "metálico",
+    "heiser": "ronco",
+    "scharf": "agudo",
+    "voll und breit": "lleno y amplio",
+    "eigene Kurve": "curva propia",
     "Krümmer ungleich lang": "Colectores desiguales",
     "Schubknallen": "Petardeo en retención",
     "Ansauggeräusch": "Ruido de admisión",
@@ -59421,7 +59447,7 @@
       const tz = vfTz();   // v1.7.95: Staub (p.farbe) ueber die Sonnenfarbe eingefaerbt
       for (const p of VF.rauch) {
         const u = p.t / p.leben, s = p.s0 + (p.s1 - p.s0) * Math.sqrt(u);
-        gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8));
+        gl.uniform1f(L.alf, p.a0 * (1 - u) * Math.min(1, u * 8) * vfRallyeStaubSicht(p, auge));
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0] * p.farbe[0] * 1.3, tz.sonne[1] * p.farbe[1] * 1.3, tz.sonne[2] * p.farbe[2] * 1.3);
         zeichne(VF.rauchPuffer, vfKette(vfT(p.x, p.y, p.z), vfRy(p.dreh + u), vfS(s, s * (p.staub ? 0.6 : 0.8), s)));
         if (p.farbe) gl.uniform3f(L.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
@@ -65060,7 +65086,7 @@
       roadCol: [0.17, 0.18, 0.20], rutCol: [0.12, 0.13, 0.15], edgeCol: [0.85, 0.85, 0.82],
       vergeCol: [0.22, 0.33, 0.16], hillCol: [0.20, 0.30, 0.16], fogCol: [0.66, 0.78, 0.90],
       treeTint: [0.76, 0.90, 0.68], glanz: 0.24, wetGlanz: 0.70, grain: 0.18,
-      dustCol: [0.74, 0.75, 0.78], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0.22,
+      dustCol: [0.66, 0.60, 0.50], dustWetCol: [0.72, 0.76, 0.82], dustRate: 0,   // Staub nur vom Randstreifen (vfRallyeStaubSchritt)
       snowBank: 0, hasGuardrail: 1, hasSnowPoles: 0, treeDens: 0.70, rockDens: 0.45, hillScale: 1.0,
     },
     {
@@ -68408,7 +68434,20 @@
     return ok;
   }
 
-  // ---- Untergrundfarbige Staub-, Schnee-, Matsch-, Gischt- und Reifenrauchwolken (schwellensynchron) ----
+  // ---- Untergrundfarbige Staub-, Schnee-, Matsch- und Gischtwolken (schwellensynchron) ----
+  // GEMELDET (23.12.2026): "Die staubwolken sind in verfolger modus auch sehr stark, evtl. Etwas weniger (vor allem keine staubwolken auf
+  // asphalt)". Auf trockenem Asphalt gibt es keine Wolken mehr, auch nicht beim Rutschen (bis v2.0.15 heller Reifenrauch, der wie Staub
+  // aussah); im Regen bleibt die Gischt. Die Verfolgerkameras fahren durch die eigene Fahne: dort weniger, kleinere und duennere Wolken,
+  // und was zwischen Auto und Kamera liegt, wird zur Kamera hin durchsichtig (vfRallyeStaubSicht, gerufen von beiden Zeichnern).
+  const VF_RALLYE_STAUB_KAM = { menge: 0.7, dichte: 0.68, gross: 0.8 }, VF_RALLYE_STAUB_VOLL = { menge: 1, dichte: 1, gross: 1 };
+  function vfRallyeStaubKam() { const id = vfKameraId(); return id === 'haube' || id === 'oben' ? VF_RALLYE_STAUB_VOLL : VF_RALLYE_STAUB_KAM; }
+  function vfRallyeStaubSicht(p, auge) {
+    if (!VF.rallye || !p.staub || !auge) return 1;
+    const D = Math.hypot(VF.x - auge[0], VF.y - auge[2]);
+    if (D < 5) return 1;   // Motorhaube, von oben
+    const t = Math.max(0, Math.min(1, (Math.hypot(p.x - auge[0], p.z - auge[2]) / D - 0.25) / 0.65));
+    return t * t * (3 - 2 * t);
+  }
   function vfRallyeStaubSchritt(dt, vMs) {
     const R = VF.rallye;
     if (!R) return;
@@ -68431,32 +68470,30 @@
     const f4 = z.fz4 && z.fw ? z.fz4 : null, traegt = f4 ? [0, 1, 2, 3].filter((k) => f4[k] > 1) : null;
     if (traegt && !traegt.length) { VF.staubSoll = 0; return; }
     const lande = z.fw && z.fw.landStaub > 0 ? z.fw.landStaub : 0;
-    if (lande) { z.fw.landStaub = 0; if (!istAsphalt) VF.staubSoll = (VF.staubSoll || 0) + 16 * lande * mix.dustRate / 2 * (1 - 0.5 * nass); }
+    const menge = VF.abseits ? Math.max(0.5, mix.dustRate) : mix.dustRate, K = vfRallyeStaubKam();   // neben dem Asphalt: etwas Erde vom Randstreifen
+    if (lande) { z.fw.landStaub = 0; if (!istAsphalt) VF.staubSoll = (VF.staubSoll || 0) + 16 * lande * menge / 2 * (1 - 0.5 * nass) * K.menge; }
 
-    // Trockener Asphalt: kein Staub bei normaler Grifffahrt, nur dichter Reifenrauch ueber der Haftungsschwelle oder bei Durchdrehen.
-    if (istAsphalt && nass < 0.22 && slide < 0.06 && spin < 0.14) { VF.staubSoll = 0; return; }
+    if (istAsphalt && nass < 0.22) { VF.staubSoll = 0; return; }
     if (!(vMs > 1.8) && !(spin > 0.15)) { VF.staubSoll = 0; return; }
 
     const L = typeof vfRauchStufe === 'function' ? vfRauchStufe() : 1;
     let rate = 0;
     if (istAsphalt) {
-      const gischt = nass >= 0.22 ? (vMs * 1.15 * nass * 1.85) : 0;
-      const rauch = (slide * 24 + spin * 18) * (1 - 0.55 * nass);
-      rate = (gischt + rauch) * L;
+      rate = vMs * 1.15 * nass * 1.85 * L;
     } else if (istEis) {
-      rate = (vMs * 0.22 + slide * 22 + spin * 18) * mix.dustRate * L;
+      rate = (vMs * 0.22 + slide * 22 + spin * 18) * menge * L;
     } else {
       // Lose Untergruende (Schotter, Erde, Schnee, Matsch): dezente Rollfahne, starker Ausbruch beim Rutschen ueber Schwelle
       const rollBasis = vMs > 4.5 ? (vMs - 4.5) * 0.72 : 0;
-      rate = (rollBasis + slide * 30 + spin * 20) * mix.dustRate * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
+      rate = (rollBasis + slide * 30 + spin * 20) * menge * (VF.abseits ? 1.25 : 1.0) * (1 - 0.28 * nass) * L;
     }
     if (rate < 0.1) { VF.staubSoll = 0; return; }
-    VF.staubSoll = (VF.staubSoll || 0) + rate * dt;
+    VF.staubSoll = (VF.staubSoll || 0) + rate * dt * K.menge;
 
     const baseH = typeof vfHzSpieler === 'function' ? vfHzSpieler().z : 0;
     const hRad = (VF.h || 0) * Math.PI / 180;
     const fx = Math.sin(hRad), fz = -Math.cos(hRad), rx = Math.cos(hRad), rz = Math.sin(hRad);
-    const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * nass);
+    const col = [0, 1, 2].map((i) => mix.dustCol[i] + (mix.dustWetCol[i] - mix.dustCol[i]) * (istAsphalt ? 1 : nass));
     const wucht = Math.min(1.3, vMs / 24);
     const maxCap = Math.min(125, Math.round(70 * Math.max(1, L * 0.9)));
     const nz4 = z.nutz4;
@@ -68479,7 +68516,7 @@
       const hell = 0.88 + Math.random() * 0.24;
       P.push({
         x: VF.x - fx * langs + rx * quer + (Math.random() - 0.5) * 0.5,
-        y: baseH + 0.36,
+        y: baseH + 0.36, boden: baseH,
         z: VF.y - fz * langs + rz * quer + (Math.random() - 0.5) * 0.5,
         t: 0,
         leben: 1.20 + 0.90 * wucht + 0.35 * Math.min(1, slide) + Math.random() * 0.45,
@@ -68487,8 +68524,8 @@
         vx: -fx * (1.8 + 4.2 * wucht) + rx * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         vz: -fz * (1.8 + 4.2 * wucht) + rz * seite * (0.8 + Math.random() * 1.4) + (Math.random() - 0.5) * 1.2,
         s0: (0.55 + Math.random() * 0.35) / Math.sqrt(Math.max(1, L)),
-        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25),
-        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)),
+        s1: (2.8 + 3.0 * wucht + 1.4 * Math.min(1.5, slide + spin * 0.5) + Math.random() * 0.9) / Math.pow(Math.max(1, L), 0.25) * K.gross,
+        a0: Math.min(0.62, (0.24 + 0.22 * wucht + 0.18 * Math.min(1.5, slide + spin * 0.5)) * (1 - 0.35 * nass)) * K.dichte,
         dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 2.6,
         farbe: [Math.min(1, col[0] * hell), Math.min(1, col[1] * hell), Math.min(1, col[2] * hell)],
@@ -71228,10 +71265,10 @@
     }
     for (const p of liste) {
       const u = p.t / p.leben, s = (p.s0 + (p.s1 - p.s0) * Math.sqrt(u)) * 1.15;
-      gl.uniform3f(P.mitte, p.x, p.y, p.z);
+      gl.uniform3f(P.mitte, p.x, p.boden === undefined ? p.y : Math.max(p.y, p.boden + s * 0.5), p.z);   // Rallye: die Wolke liegt auf dem Boden, statt hart von ihm abgeschnitten zu werden
       gl.uniform1f(P.gr, s);
       gl.uniform1f(P.dreh, p.dreh + u * (p.spin || 1.2));
-      gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6));
+      gl.uniform1f(P.alf, Math.min(0.42, p.a0 * 0.8) * (1 - u) * Math.min(1, u * 6) * vfRallyeStaubSicht(p, a));
       const g = 0.86 - 0.12 * u;
       if (p.farbe) gl.uniform3f(P.farbe, p.farbe[0] * (1.15 - 0.15 * u), p.farbe[1] * (1.15 - 0.15 * u), p.farbe[2] * (1.15 - 0.15 * u));   // v1.7.95: Staub
       else gl.uniform3f(P.farbe, g, g, g * 1.02);
@@ -102699,7 +102736,7 @@
   // In sich geschlossen: der Text dieser Funktion geht in den AudioWorklet, deshalb darf sie nichts von aussen benutzen.
   function motorSynthKern(srAus) {
     const RASTER = 16, TEIL = Math.max(1, Math.round(srAus / 24000)), sr = srAus / TEIL, dt = 1 / sr;
-    const R = 8.314462, CV = 2.5 * R, MOL = 0.02897, ATM = 101325, HEIZ = 88000, KM = 6, RING = 1024, RM = RING - 1;
+    const R = 8.314462, CV = 2.5 * R, MOL = 0.02897, ATM = 101325, HEIZ = 88000, KM = 6, SPAET = 1.6, RING = 1024, RM = RING - 1;
     const T = motorSynthKern.tafeln || (motorSynthKern.tafeln = (() => {
       // Durchfluss einer Oeffnung (kompressibel, unter 0,528 gedrosselt), durch die Wurzel geteilt: glatt auch bei fast gleichem Druck
       const PSI = new Float32Array(514), krit = Math.pow(2 / 2.4, 3.5), wahl = Math.sqrt(1.4) * Math.pow(2 / 2.4, 3);
@@ -102711,8 +102748,8 @@
     const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
     const K = { P: null, rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0 };
     let n = 0, nG = 1, nT = 1, N, E, F, V, W, ver, laut, gr, zue, zd, zf, zg, rA, rB, dA, fA, rC, rD, dC, fC, dG, fG, sG, tG, rE, rF, dE, fE, mR, U0, VOL, KE, KI, aG, bG, aT, fN;
-    let p = 0, phi = 0, r1 = 1000, dr = 0, schnitt = 0, danach = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, bT = 0, bAus = false, bD = 0, begr = false, pause = 0, pos = RASTER * TEIL, v0 = 0, v1 = 0, nK = 0, tick = 0, tA = 0, an0 = 0, an1 = 0, n0 = 0, n1 = 0, n2 = 0, h0 = 0, h1 = 0, h2 = 0, pSaug = ATM;
-    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Uint8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER); let huell = 0, gAlt = 0, duck = 1;
+    let p = 0, phi = 0, r1 = 1000, dr = 0, schnitt = 0, gasN = 0, gasL = 0, frisch = 0, warLast = 0, salve = 0, salvSt = 0, gD = null, t0 = 0, t1 = 0, bT = 0, bAus = false, bD = 0, begr = false, pause = 0, pos = RASTER * TEIL, v0 = 0, v1 = 0, nK = 0, tick = 0, tA = 0, an0 = 0, an1 = 0, n0 = 0, n1 = 0, n2 = 0, h0 = 0, h1 = 0, h2 = 0, pSaug = ATM;
+    const kn = new Float64Array(KM), kt = new Float64Array(KM), kd = new Float64Array(KM), ks = new Int8Array(KM), O0 = new Float32Array(RASTER), O1 = new Float32Array(RASTER), TK = new Float32Array(RASTER); let gAlt = 0, duck = 1;
     const lese = (T, w) => { const i = w * 720, j = i | 0; return T[j] + (T[j + 1] - T[j]) * (i - j); };
     // Laufzeit in Samples aus Meter und Schallgeschwindigkeit
     const weg = (m, c) => Math.max(1.01, Math.min(RING - 40, m / c * sr - 1));
@@ -102726,12 +102763,14 @@
       P.gruppen.forEach((g, i) => { dG[i] = weg(g.rohr, P.cAus); }); P.enden.forEach((g, i) => { dE[i] = weg(g.rohr, P.cEnde); }); nK = 0;
     };
     K.samen = (x) => { s = x | 1; };
-    K.start = (rpm, last, takte) => { K.rpm = r1 = K.rpmZ = rpm; K.last = K.lastZ = last; const m = Math.min(6000, Math.ceil((takte || 4) * 120 / Math.max(300, rpm) * sr / RASTER)); for (let i = 0; i < m; i++) block(); v0 = O0[RASTER - 1]; v1 = O1[RASTER - 1]; };
-    const knall = (st, b, nach) => { if (!(st > 0) || !(K.knallLaut > 0) || nK >= KM) return; K.knaller++; kn[nK] = st * K.knallLaut * ATM * 1.1; kt[nK] = -(nach || 0); kd[nK] = 0.0009 + 0.0014 * zu(); ks[nK] = b % nG; nK++; };
+    K.start = (rpm, last, takte) => { K.rpm = r1 = K.rpmZ = rpm; K.last = K.lastZ = last; gD = null; gAlt = 0; const m = Math.min(6000, Math.ceil((takte || 4) * 120 / Math.max(300, rpm) * sr / RASTER)); for (let i = 0; i < m; i++) block(); v0 = O0[RASTER - 1]; v1 = O1[RASTER - 1]; };
+    // EIN KNALL ist unverbranntes Gemisch, das im Sammler abbrennt: ein Druckstoss, der in 5 bis 9 ms anschwillt und rauschend
+    // ausklingt. Bis v2.0.14 war es ein Stoss von 1 bis 2 ms, breitbandig bis 8 kHz: das gemeldete Klacken.
+    const knall = (st, b, nach) => { if (!(st > 0) || !(K.knallLaut > 0) || nK >= KM) return; K.knaller++; kn[nK] = st * K.knallLaut * ATM * 1.1; kt[nK] = -(nach || 0); kd[nK] = 0.005 + 0.004 * zu(); ks[nK] = b; nK++; };
     K.ereignis = (e) => {
-      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = e.knall || 0.0001; }
+      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; knall(e.knall, -1, 0.004); }   // der Schaltknall kommt mit dem Schnitt, durch den eigenen Auspuff
       if (e.gas > 0) { gasN = e.gas / 1000; gasL = e.last === undefined ? 0.75 : e.last; }
-      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, zu() * 7 | 0, (e.nach || 0) / 1000);
+      if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall, -1, (e.nach || 0) / 1000);
       if (e.begr !== undefined) { if (!!e.begr !== begr) { bT = 0; bAus = false; } begr = !!e.begr; }
       if (e.tc !== undefined) K.tc = e.tc;
       if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
@@ -102741,17 +102780,21 @@
       const rZ = Math.max(200, Math.min(P.max * 1.4, K.rpmZ || 0)), lZ = Math.max(0, Math.min(1, K.lastZ || 0));
       r1 = zieh(r1, rZ, tr); K.rpm = zieh(K.rpm, r1, tr); K.last = zieh(K.last, gasN > 0 ? Math.max(gasL, lZ) : lZ, 0.02); gasN -= bt; schnitt -= bt; pause -= bt;
       const l = K.last, x = Math.max(0.03, K.rpm / P.max), u = Math.max(0, Math.min(1, (K.rpm - P.min * 1.3) / (0.35 * (P.max - P.min)))), schub = u * u * (3 - 2 * u);
-      if (l > 0.5 && u > 0.5) warLast = 1; else if (warLast && l < 0.12 && !imSchnitt) { warLast = 0; frisch = schub; }
-      frisch *= Math.exp(-bt / 0.7); if (l > 0.3) frisch = 0;
-      if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.035 + 0.01 * zu() : 0.05 + 0.02 * zu(); if (!bAus) danach = Math.max(danach, P.knall * 0.35 * zu()); } }
-      const aus = imSchnitt || (begr && bAus); duck = zieh(duck, (imSchnitt ? 0.3 : aus ? 0.6 : 1) * (1 - 0.42 * (1 - l) * Math.min(1, 1.4 * x)), 0.005);   // ohne Zuendung, und im Schub, ist es deutlich leiser bD = zieh(bD, begr && bAus ? -0.02 : 0, 0.02);
+      // GAS WEG BEI DREHZAHL: eine gute Sekunde lang verbrennt Restgemisch zu spaet, in kurzen Salven, der Zylinder oeffnet noch unter
+      // Druck. Das Blubbern besteht damit aus echten, nur kraeftigeren Auspuffstoessen im Takt des Motors.
+      if (l > 0.5 && u > 0.5) warLast = 1; else if (warLast && l < 0.12 && !imSchnitt) { warLast = 0; frisch = schub; pause = 0.05 * zu(); salve = 0; }
+      frisch *= Math.exp(-bt / 0.8); if (l > 0.3) frisch = 0; salve -= bt;
+      if (frisch > 0.05 && pause <= 0 && P.knall > 0 && K.knallLaut > 0) { salve = 0.05 + 0.09 * zu(); salvSt = P.knall * K.knallLaut * (0.5 + 0.5 * zu()) * (0.35 + 0.65 * frisch); pause = salve + (0.07 + 0.25 * zu()) / (0.3 + 0.7 * frisch) * (1.6 - P.knall); K.knaller++; }
+      if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.035 + 0.01 * zu() : 0.05 + 0.02 * zu(); if (!bAus) knall(P.knall * 0.3 * zu(), -1, 0); } }
+      // Ohne Zuendung faellt der Motor von selbst ab; duck nimmt den Rest dazu und laesst ihn danach weich wiederkommen (wie bis 1.9.x).
+      const aus = imSchnitt || (begr && bAus), dZ = imSchnitt ? 0.4 : aus ? 0.65 : 1; duck = zieh(duck, dZ, dZ < duck ? 0.007 : begr ? 0.01 : 0.028); bD = zieh(bD, begr && bAus ? -0.02 : 0, 0.02);
       const kq = 1 - Math.exp(-6.28 * 2 * bt); dr += ((zu() - 0.5) * Math.sqrt(2 / kq) - dr) * kq;
       const dphi = K.rpm / 120 * (1 + bD + dr * P.wandern * (1 + 4 * (1 - schub))) / sr;
       const pZiel = ATM * (P.pLeer + (1 - P.pLeer) * Math.pow(l, 0.75)) * (1 + P.lade * Math.pow(l, 1.5) * Math.min(1, 1.6 * x * x + 0.15)), dpS = (pZiel - pSaug) / RASTER * 0.5;
       const vz = (P.vorZ + 14 * Math.min(1, x * 1.6)) / 720, dauer = (P.brenn + 26 * (1 - l) * (1 - 0.5 * x)) / 720, wirbel = Math.min(1, 0.22 + 1.5 * x) * (1 - 0.35 * (1 - l));
       const ZA = P.cRohr * MOL / P.qRohr, ZI = 345 * MOL / P.qSaug, eS = CV * P.tSaug * 1.4, kW = 100 * dt * P.flaeche, wS = 1 / Math.sqrt(R * P.tSaug), nu = P.rau * (0.35 + 0.65 * l), offen = P.klappe + (1 - P.klappe) * l, dA_ = P.dRohr, rV = P.steil / ATM, kF = P.fRohr, kFG = P.fAus, kM = P.fEnde, gE = P.gEnde, nR = P.zisch * l * (0.3 + 0.7 * x);
-      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.0004)), kH = 1 - Math.exp(-6.2832 * 300 / sr);
-      const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint; let summe = 0;
+      const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.001)), kD1 = 1 - Math.exp(-6.2832 * 220 / sr), kH = 1 - Math.exp(-6.2832 * 300 / sr);
+      const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint;
       for (let i = 0; i < RASTER; i++) {
         phi += dphi; if (phi >= 1) phi -= 1; pSaug += dpS; p = (p + 1) & RM;
         for (let g = 0; g < nG; g++) aG[g] = 0;
@@ -102764,11 +102807,11 @@
             let gut = 1; const verd = F[c] / m;
             if (aus || (K.tc > 0.1 && zu() < K.tc * 0.5)) gut = 0;
             else { const misch = 1 - wirbel * Math.min(1, verd * 1.12), wurf = 1 - P.streu * zu(); gut = misch * 0.7 * wurf + (1 - misch) * (1 - 0.04 * P.streu * zu()); if (l < 0.12 && schub > 0.15 && zu() < P.patsch * schub) gut *= 0.45; }
+            const spaet = salve > 0 && l < 0.2 && gut > 0 && zu() < 0.5;
             if (gut > 0) K.zuendungen++; else K.aussetzer++;
-            zd[c] = gut * F[c] * HEIZ; zf[c] = 0; zue[c] = 0; zg[c] = gut; if (P.mech) tick = Math.max(tick, P.mech * (0.6 + 0.4 * zu()));
-            if (gut > 0 && danach > 0) { if (danach > 0.01) knall(danach * (0.7 + 0.3 * zu()), gr[c], 0.002); danach = 0; }
+            zd[c] = gut * F[c] * HEIZ * (spaet ? 1 + SPAET * salvSt : 1); zf[c] = 0; zue[c] = spaet ? -0.05 - 0.05 * zu() : 0; zg[c] = gut; if (P.mech) tick = Math.max(tick, P.mech * (0.6 + 0.4 * zu()));
           }
-          if (zue[c] >= 0) { zue[c] += dphi; const q = zue[c] / dauer, z = q >= 1 ? 1 : WIEBE[(q * 256) | 0]; e += zd[c] * (z - zf[c]); zf[c] = z; if (q >= 1) { zue[c] = -1; F[c] *= 1 - zg[c]; } }
+          if (zue[c] > -1) { zue[c] += dphi; const q = zue[c] / dauer, z = q >= 1 ? 1 : q > 0 ? WIEBE[(q * 256) | 0] : 0; e += zd[c] * (z - zf[c]); zf[c] = z; if (q >= 1) { zue[c] = -1; F[c] *= 1 - zg[c]; } }
           pc = e / (2.5 * vn);
           // EINLASS: Ventil gegen das Saugrohr. ei = Welle, die vom offenen Ende kommt; geloest wird mit dem Druck, der sich dabei einstellt.
           { const D = rD[c], q = p - dC[c], j = Math.floor(q), t = q - j, ei = D[j & RM] * (1 - t) + D[(j + 1) & RM] * t; let mi = 0; const k = lese(KI, w);
@@ -102787,7 +102830,8 @@
           N[c] = m; E[c] = e > 1e-6 ? e : 1e-6;
         }
         // SAMMLER je Gruppe: Zylinderrohre und Abgasrohr treffen sich, jede Welle verteilt sich nach Querschnitt
-        for (let k = 0; k < nK; k++) { const t = kt[k]; kt[k] = t + dt; if (t >= 0) { const q = t / kd[k]; aG[ks[k]] += kn[k] * (q < 1 ? Math.sin(Math.PI * q) : 0) * (1 + 0.5 * w0r); if (q > 1) { nK--; kn[k] = kn[nK]; kt[k] = kt[nK]; kd[k] = kd[nK]; ks[k] = ks[nK]; k--; } } }
+        if (nK) { t0 += (zu() * 2 - 1 - t0) * kD1; t1 += (t0 - t1) * kD1; }
+        for (let k = 0; k < nK; k++) { const t = kt[k]; kt[k] = t + dt; if (t >= 0) { const q = t / kd[k], x = kn[k] * (q < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * q) : Math.exp((1 - q) / 2)) * (1 + 9 * t1); if (ks[k] < 0) for (let g = 0; g < nG; g++) aG[g] += x; else aG[ks[k] % nG] += x; if (q > 14) { nK--; kn[k] = kn[nK]; kt[k] = kt[nK]; kd[k] = kd[nK]; ks[k] = ks[nK]; k--; } } }
         for (let g = 0; g < nG; g++) { const q = p - dG[g], j = Math.floor(q), t = q - j, zr = tG[g][j & RM] * (1 - t) + tG[g][(j + 1) & RM] * t; bG[g] = zr; }
         for (let g = 0; g < nG; g++) { const pj = 2 * (aG[g] + yC * bG[g]) / (P.gruppen[g].n + yC); aG[g] = pj; fG[g] += (pj - bG[g] - fG[g]) * kFG; sG[g][p] = fG[g] * tL; }
         for (let c = 0; c < n; c++) rB[c][p] = (aG[gr[c]] - fA[c]) * dA_;
@@ -102808,16 +102852,16 @@
         }
         // Ansauggeraeusch: was an den offenen Saugrohren ankommt, durch die Drosselklappe
         const sa = saug / ATM; an0 += (sa - an0) * P.fSaug; const an = (an0 - an1) * P.ansaug * offen * 0.5; an1 = an0;
-        const wz = zu() * 2 - 1; tick *= ktk; const mT = tick * (wz + tA) * 0.5; tA = wz;
-        const a = o0 + an, b = o1 + an; summe += (a + b) * (a + b); O0[i] = a; O1[i] = b; TK[i] = mT;
+        tick *= ktk; tA += (zu() * 2 - 1 - tA) * 0.3; const mT = tick * tA * 1.4;
+        O0[i] = o0 + an; O1[i] = o1 + an; TK[i] = mT;
       }
-      // PEGEL: zwischen Leerlauf und Vollgas liegen echte 40 dB. Ein Aussteuern wie an einer Kamera im Auto holt das Leise heran,
-      // laesst aber jeden Lastwechsel hoerbar. Die Verstaerkung laeuft als Rampe, damit sie selbst nie knackt.
-      summe /= RASTER; huell += (summe - huell) * (1 - Math.exp(-bt / (summe > huell ? 0.02 : 0.22)));
-      const G = P.ausgleich, gN = G ? G.length - 1 : 1, xg = Math.max(0, Math.min(gN - 0.001, ((K.rpm - P.min) / (P.max - P.min) - 0.04) / 0.96 * gN)), jg = xg | 0, gNeu = P.pegel * (G ? G[jg] + (G[jg + 1] - G[jg]) * (xg - jg) : 1) * Math.pow(huell + 1e-9, -0.5 * P.naehe) * duck, gs = (gNeu - gAlt) / RASTER; let g = gAlt; if (!(g > 0)) g = gNeu;
+      // PEGEL aus einer festen Karte ueber Drehzahl und Last (motorSynthAntwort misst sie einmal je Motor). Bis v2.0.14 regelte hier eine
+      // Aussteuerung nach: sie zog den Motor nach jedem Schalten 0,3 s herunter und machte alle Motoren gleich laut.
+      const G = P.ausgleich, xg = (K.rpm - P.min) / (P.max - P.min), hol = (ab, n, x) => { const q = Math.max(0, Math.min(n - 1.001, x * (n - 1))), j = q | 0; return G[ab + j] + (G[ab + j + 1] - G[ab + j]) * (q - j); };
+      let dB = 0; if (G) { const m = hol(15, 5, xg); dB = l > 0.4 ? m + (hol(0, 15, (xg - 0.04) / 0.96) - m) * (l - 0.4) / 0.6 : m + (hol(20, 5, xg) - m) * (1 - l / 0.4); }
+      gD = gD === null ? dB : zieh(gD, dB, dB > gD ? 0.07 : 0.015); const gNeu = Math.exp(gD * 0.1151293) * duck; if (!(gAlt > 0)) gAlt = gNeu; let g = gAlt; const gs = (gNeu - g) / RASTER;
       for (let i = 0; i < RASTER; i++) { g += gs; O0[i] = O0[i] * g + TK[i]; O1[i] = O1[i] * g + TK[i]; }
       gAlt = gNeu;
-      if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.25 + 0.55 * zu()) * (0.4 + 0.6 * frisch), zu() * 7 | 0, 0); pause = 0.045 + 0.12 * zu(); }
     };
     K.fuellen = (L, Re, m) => { for (let i = 0; i < m; i++) { if (pos >= RASTER * TEIL) { block(); pos = 0; } const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j]; L[i] = v0 + (a - v0) * t; Re[i] = v1 + (b - v1) * t; if (t === 1) { v0 = a; v1 = b; } pos++; } };
     K.phase = () => phi;
@@ -102847,29 +102891,29 @@
   }
   // Spielt eine Tafel mit denselben Rufen wie der Kern. In sich geschlossen (Tonfaden).
   function motorSynthSpieler(sr) {
-    let s = 4711, P = null, T = null, ph = 0, rpm = 1000, last = 0, schnitt = 0, gasN = 0, gasL = 0, begr = false, bT = 0, bAus = false, dr = 0, g = 1, kA = 0, kT = 0, kD = 1, kR = 0, kS = 0, danach = 0, warLast = 0, frisch = 0, pause = 0;
+    let s = 4711, P = null, T = null, ph = 0, rpm = 1000, last = 0, schnitt = 0, gasN = 0, gasL = 0, begr = false, bT = 0, bAus = false, dr = 0, g = 1, kA = 0, kT = 0, kD = 1, kS = 0, kU = 0, kV = 0, warLast = 0, frisch = 0, pause = 0;
     const zu = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
     const K = { rpm: 1000, rpmZ: 1000, last: 0, lastZ: 0, tc: 0, knallLaut: 1, zuendungen: 0, aussetzer: 0, knaller: 0, samen: (x) => { s = x | 1; }, setze: (p, t) => { P = p; T = t; ph = zu() * T.Z; }, start: (r, l) => { K.rpm = K.rpmZ = rpm = r; K.last = K.lastZ = last = l; } };
-    const knall = (st) => { if (st > 0 && K.knallLaut > 0) { K.knaller++; kA = st * K.knallLaut; kT = 0; kD = 0.0012 + 0.0012 * zu(); } };
+    const knall = (st) => { if (st > 0 && K.knallLaut > 0) { K.knaller++; kA = st * K.knallLaut; kT = 0; kD = 0.005 + 0.004 * zu(); } };
     K.ereignis = (e) => {
-      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; danach = e.knall || 0; }
+      if (e.schnitt > 0) { schnitt = e.schnitt / 1000; knall(e.knall); }
       if (e.gas > 0) { gasN = e.gas / 1000; gasL = e.last === undefined ? 0.75 : e.last; }
       if (e.knall > 0 && !(e.schnitt > 0)) knall(e.knall);
       if (e.begr !== undefined) { begr = !!e.begr; bT = 0; bAus = false; } if (e.tc !== undefined) K.tc = e.tc; if (e.knallLaut !== undefined) K.knallLaut = e.knallLaut;
     };
     K.fuellen = (L, Re, n) => {
-      const dt = 1 / sr, bt = n / sr, zieh = (x, z, t) => x + (z - x) * (1 - Math.exp(-bt / t)), R = T.rpm.length, H = T.N * T.Z, r0 = rpm, l0 = last, g0 = g;
+      const dt = 1 / sr, bt = n / sr, kF = 1 - Math.exp(-6.2832 * 220 / sr), kH = sr * 0.0022, zieh = (x, z, t) => x + (z - x) * (1 - Math.exp(-bt / t)), R = T.rpm.length, H = T.N * T.Z, r0 = rpm, l0 = last, g0 = g;
       rpm = K.rpm = zieh(rpm, K.rpmZ, 0.014); last = K.last = zieh(last, gasN > 0 ? Math.max(gasL, K.lastZ) : K.lastZ, 0.025); gasN -= bt; pause -= bt;
       if (last > 0.5) warLast = 1; else if (warLast && last < 0.12 && !(schnitt > 0)) { warLast = 0; frisch = Math.min(1, Math.max(0, (rpm / P.max - 0.35) * 2.5)); }
-      frisch *= Math.exp(-bt / 0.7); if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.25 + 0.5 * zu())); pause = 0.05 + 0.12 * zu(); }
+      frisch *= Math.exp(-bt / 0.7); if (frisch > 0.05 && pause <= 0 && zu() < bt * 7 * P.knall * frisch) { knall(P.knall * (0.2 + 0.35 * zu()) * (0.35 + 0.65 * frisch)); pause = 0.09 + 0.25 * zu(); }
       if (begr) { bT -= bt; if (bT <= 0) { bAus = !bAus; bT = bAus ? 0.04 : 0.06; } }
-      const aus = schnitt > 0 || (begr && bAus); schnitt -= bt; if (!aus && danach > 0 && schnitt <= 0) { knall(danach); danach = 0; }
-      g = zieh(g, aus ? 0.16 : 1, 0.006); dr += (zu() - 0.5) * 0.1 - dr * 0.02;
+      const aus = schnitt > 0 || (begr && bAus); schnitt -= bt;
+      const gZ = schnitt > 0 ? 0.12 : aus ? 0.3 : 1; g = zieh(g, gZ, gZ < g ? 0.007 : begr ? 0.01 : 0.028); dr += (zu() - 0.5) * 0.1 - dr * 0.02;
       const f = rpm / 120 * (1 + dr * P.wandern), q = Math.max(0, Math.min(R - 1.001, Math.log(rpm / T.rpm[0]) / Math.log(T.rpm[1] / T.rpm[0]))), r = q | 0, u = q - r, D = T.d, a = 4 * r, w = Math.pow(Math.max(0, Math.min(1, last)), 0.8), w0 = Math.pow(Math.max(0, Math.min(1, l0)), 0.8);
       for (let i = 0; i < n; i++) {
         const t = i / n, z = ph * T.N, j = z | 0, v = z - j, wl = w0 + (w - w0) * t, gg = g0 + (g - g0) * t, A = (1 - u) * (1 - wl) * gg, B = (1 - u) * wl * gg, C = u * (1 - wl) * gg, E = u * wl * gg;
         const p = (X) => X[j] + (X[j + 1] - X[j]) * v; let x = A * p(D[a]) + B * p(D[a + 2]) + C * p(D[a + 4]) + E * p(D[a + 6]), y = A * p(D[a + 1]) + B * p(D[a + 3]) + C * p(D[a + 5]) + E * p(D[a + 7]);
-        if (kA > 0) { kS += (zu() * 2 - 1 - kS) * 0.35; const o = kA * T.laut * ((kT < kD ? Math.sin(Math.PI * kT / kD) : 0) + 0.5 * kS * Math.exp(-kT / 0.006)); kT += dt; if (kT > 0.05) kA = 0; x += o; y += o; }
+        if (kA > 0) { const q = kT / kD, h = q < 1 ? 0.5 - 0.5 * Math.cos(Math.PI * q) : Math.exp((1 - q) / 2); kS += (zu() * 2 - 1 - kS) * kF; kU += (kS - kU) * kF; const v = h * (1 + 9 * kU), o = kA * T.laut * (v - kV) * kH; kV = v; kT += dt; if (q > 14) { kA = 0; kV = 0; } x += o; y += o; }
         L[i] = x; Re[i] = y; ph += f * dt; if (ph >= T.Z) ph -= T.Z; if (j < 0 || j >= H) ph = 0;
       }
       K.zuendungen += f * bt * P.zyl.length * (aus ? 0 : 1);
@@ -102888,7 +102932,7 @@
     }
     if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
   }
-  // Gibt { ir: [A->L, A->R, B->L, B->R], ausgleich, pegel } zurueck. `roh` ist die Auspuffantwort als Int16Array mit `rate` Hz.
+  // Gibt { ir: [A->L, A->R, B->L, B->R], ausgleich } zurueck. `roh` ist die Auspuffantwort als Int16Array mit `rate` Hz.
   // `gemerkt`: ein frueher gerechneter Ausgleich desselben Motors, dann entfaellt der teure Teil (die Messung).
   function motorSynthAntwort(P, sr, roh, rate, Kern, FFT, gemerkt) {
     const N = sr > 60000 ? 32768 : 16384, H = N >> 1, M = Math.min(N >> 1, Math.round(sr * P.irS));
@@ -102901,29 +102945,40 @@
     // Aufnahmen (CC0) waren die Hoehen 12 dB zu leise. 8 davon kommen zurueck; ganz so hell wie dort soll es nicht werden.
     const bau = (ohr) => { const y = hochpass(kuhschwanz(kuhschwanz(kuhschwanz(kuhschwanz(strecke(P.irGroesse * ohr), 160, P.bass, false), 2400, P.hoehen, true), 850, 9, true), 105, 5, false), 32); let e = 0; for (const v of y) e += v * v; e = 1 / Math.sqrt(e); return y.map((v) => v * e); };
     const eins = P.enden.length < 2, fern = eins ? 1 : P.trennung, h = [[1, eins ? 0.998 : 1], [fern, 1.004], [fern, 0.996], [1, eins ? 1.002 : 1.001]].map(([g, o]) => bau(o).map((v) => v * g));
+    // DIE FARBE DES MOTORS (v2.0.16): zwoelf Stuetzen in dB, dazwischen weich, minimalphasig (nichts klingt vor). Erst sie gibt dem Motor
+    // seine Stimme. Bis v2.0.14 liefen alle durch denselben Abgleich und klangen deshalb fast gleich.
+    const farbe = [new Float64Array(N), new Float64Array(N)], lg = [50, 80, 125, 200, 315, 500, 800, 1250, 2000, 3150, 5000, 8000].map(Math.log);
+    { const [a, b] = farbe, D = P.farbe || lg.map(() => 0); let i = 0;
+      for (let k = 0; k <= H; k++) { const f = Math.log(Math.max(20, k * sr / N)); while (i < 10 && f > lg[i + 1]) i++; const t = Math.max(0, Math.min(1, (f - lg[i]) / (lg[i + 1] - lg[i]))); a[k] = (D[i] + (D[i + 1] - D[i]) * t * t * (3 - 2 * t)) * 0.1151293; if (k && k < H) a[N - k] = a[k]; }
+      FFT(a, b, true); for (let k = 1; k < H; k++) { a[k] *= 2; a[N - k] = 0; } b.fill(0); FFT(a, b); for (let k = 0; k < N; k++) { const e = Math.exp(a[k]); a[k] = e * Math.cos(b[k]); b[k] = e * Math.sin(b[k]); } }
     // Spitze Resonanzen der Antwort zur Haelfte abtragen: sie pfeifen, sobald eine Motorordnung darauf steht. Dazu wird jede
     // Frequenz mit dem Mittel ihrer Umgebung (rund eine Terz) verglichen.
     const sp = (x) => { const a = new Float64Array(N), b = new Float64Array(N); for (let i = 0; i < x.length; i++) a[i] = x[i]; FFT(a, b); return [a, b]; };
     for (const m of h) {
       const [a, b] = sp(m), kum = new Float64Array(H + 2); for (let k = 0; k <= H; k++) kum[k + 1] = kum[k] + a[k] * a[k] + b[k] * b[k];
-      for (let k = 1; k <= H; k++) { const u = Math.floor(k * 0.87), o = Math.min(H, Math.max(u + 3, Math.ceil(k * 1.15))), q = (a[k] * a[k] + b[k] * b[k]) / ((kum[o + 1] - kum[u]) / (o - u + 1) + 1e-12), g = q > 1 ? Math.pow(q, -0.3) : 1; a[k] *= g; b[k] *= g; if (k < H) { a[N - k] *= g; b[N - k] *= g; } }
+      for (let k = 1; k <= H; k++) { const u = Math.floor(k * 0.87), o = Math.min(H, Math.max(u + 3, Math.ceil(k * 1.15))), q = (a[k] * a[k] + b[k] * b[k]) / ((kum[o + 1] - kum[u]) / (o - u + 1) + 1e-12), g = q > 1 ? Math.pow(q, -0.3) : 1; const x = (a[k] * farbe[0][k] - b[k] * farbe[1][k]) * g; b[k] = (a[k] * farbe[1][k] + b[k] * farbe[0][k]) * g; a[k] = x; if (k < H) { a[N - k] = x; b[N - k] = -b[k]; } }
       FFT(a, b, true); for (let i = 0; i < M; i++) m[i] = a[i] * (i > M - 400 ? (M - i) / 400 : 1);
     }
+    // Das zweite Endrohr ist weiter weg: seine Stoesse kommen etwas spaeter. Ohne das loeschen sich die halben Ordnungen zweier Baenke
+    // auf einem einzelnen Lautsprecher aus, und gerade sie sind das Blubbern eines V8.
+    if (!eins && P.bankweg > 0) { const d = Math.round(P.bankweg / 1000 * sr); for (const m of [h[2], h[3]]) { m.copyWithin(d, 0); m.fill(0, 0, d); } }
     if (gemerkt) return { ir: h.map((m) => Float32Array.from(m)), ausgleich: gemerkt };
-    // LAUTHEIT: Vollgas bei fuenfzehn Drehzahlen rechnen und A-bewertet messen. Daraus kommt der Pegel des Motors und ein Ausgleich
-    // ueber die Drehzahl: ohne ihn droehnt jeder Motor dort, wo eine Ordnung auf eine Rohrresonanz trifft. Der unbewertete Pegel
-    // ist gedeckelt (voll), sonst bewegte ein tiefer Vierzylinder nur noch den Lautsprecher.
+    // DIE PEGELKARTE: rechnen, durch die Antwort schicken, A-bewertet messen, und zwar Vollgas bei fuenfzehn Drehzahlen, Teillast (0,4) und
+    // Schub bei je fuenf. Heraus kommt die Verstaerkung in dB, mit der der Motor so laut wird, wie sein Datenblatt es will (laut, anstieg,
+    // schub, leer). Der unbewertete Pegel ist gedeckelt (voll), sonst bewegte ein tiefer Vierzylinder nur noch den Lautsprecher.
     const n = N >> 1, K = Kern(sr), L = new Float32Array(n), R = new Float32Array(n), hS = h.map(sp), fenster = (x) => x.map((v, i) => v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n))), dB = (q) => 10 * Math.log10(q * 2 / (N * n) / 0.375 + 1e-20);
-    const ausgleich = []; K.samen(977); K.setze(Object.assign({}, P, { ausgleich: null }));
-    for (let r = 0; r < 15; r++) {
-      const x = r / 14; K.start(P.min + (0.04 + 0.96 * x) * (P.max - P.min), 1, 2.5); K.fuellen(L, R, 1024); K.fuellen(L, R, n); const A = sp(fenster(L)), B = sp(fenster(R)); let e = 0, v = 0;
+    K.samen(977); K.setze(Object.assign({}, P, { ausgleich: null }));
+    const soll = (x, l) => { const voll = P.laut - P.anstieg * (1 - x), s = Math.pow(1 - x, 4), schub = (voll - P.schub) * (1 - s) + (P.laut - P.leer) * s; return l === 1 ? voll : l === 0 ? schub : voll + 0.45 * (schub - voll); };
+    const mess = (u, x, l) => {
+      K.start(P.min + u * (P.max - P.min), l, 2.5); K.fuellen(L, R, 1024); K.fuellen(L, R, n); const A = sp(fenster(L)), B = sp(fenster(R)); let e = 0, v = 0;
       for (let k = 1; k < H; k++) { const f2 = Math.pow(k * sr / N, 2), a = 148693636 * f2 * f2 / ((f2 + 424.36) * Math.sqrt((f2 + 11599.29) * (f2 + 544496.41)) * (f2 + 148693636)) * 1.2589; // jedes Ohr fuer sich: die Antworten links und rechts sind verschieden, ihr Mittel loescht sich zum Teil aus
         for (let o = 0; o < 2; o++) { const p = hS[o], q = hS[o + 2], x = A[0][k] * p[0][k] - A[1][k] * p[1][k] + B[0][k] * q[0][k] - B[1][k] * q[1][k], y = A[0][k] * p[1][k] + A[1][k] * p[0][k] + B[0][k] * q[1][k] + B[1][k] * q[0][k], z = (x * x + y * y) / 2; e += z * a * a; v += z; } }
-      ausgleich.push(Math.min(P.laut - 6 * (1 - x) - dB(e), P.voll - 3 * (1 - x) - dB(v)));
-    }
-    // Geglaettet, aber nie viel mehr Verstaerkung als an der Stelle selbst oder nebenan gut ist: sonst bruellt eine Resonanz auf.
-    const nb = (i) => ausgleich[Math.max(0, Math.min(14, i))], glatt = ausgleich.map((v, i) => Math.min(0.5 * v + 0.25 * nb(i - 1) + 0.25 * nb(i + 1), v + 1.5, nb(i - 1) + 5, nb(i + 1) + 5));
-    return { ir: h.map((m) => Float32Array.from(m)), ausgleich: glatt.map((v) => Math.pow(10, v / 20)), pegel: ausgleich[12] };
+      const s = soll(x, l); return Math.min(s - dB(e), P.voll - 0.4 * (P.laut - s) - dB(v));
+    };
+    const voll = [], teil = [], schub = []; for (let r = 0; r < 15; r++) voll.push(mess(0.04 + 0.96 * r / 14, r / 14, 1)); for (let r = 0; r < 5; r++) { teil.push(mess(r / 4, r / 4, 0.4)); schub.push(mess(r / 4, r / 4, 0)); }
+    // Weit geglaettet: trifft eine Ordnung auf eine Resonanz, darf der Motor dort lauter werden (hoechstens 2,5 dB, ebenso leiser), das gehoert zu ihm.
+    const glatt = (V, w) => V.map((v, i) => { let a = 0, b = 0; w.forEach((g, j) => { for (const q of j ? [i - j, i + j] : [i]) if (q >= 0 && q < V.length) { a += V[q] * g; b += g; } }); return Math.max(v - 2.5, Math.min(a / b, v + 2.5)); });
+    return { ir: h.map((m) => Float32Array.from(m)), ausgleich: [...glatt(voll, [3, 2, 1]), ...glatt(teil, [2, 1]), ...glatt(schub, [2, 1])] };
   }
 
   // ---- 4. VOM DATENBLATT ZU DEN ZAHLEN -----------------------------------------------------------------------------
@@ -102959,6 +103014,28 @@
     dumpf:    { ir: 'dumpf',  groesse: 1.10, rohr: 2.8, hoehen: 0,  bass: 3, zurueck: 0.70, dumpf: 0.34 },
     topf:     { ir: 'serie',  groesse: 0.90, rohr: 1.6, hoehen: 4,  bass: 0, zurueck: 0.70, dumpf: 0.40 },
   };
+  // Die Stimmen: Klangfarbe in dB bei 50 80 125 200 315 500 800 1250 2000 3150 5000 8000 Hz. Im Datenblatt steht ein Name (farbe: 'heiser')
+  // oder eine eigene Liste. Fehlt die Angabe, sucht der Name des Motors eine aus (immer dieselbe): so klingt auch ein neuer Motor
+  // nicht wie sein Nachbar. BESTELLT (23.12.2026): "die normalen Autos klingen alle fast gleich".
+  const MOTOR_STIMMEN = {
+    __proto__: null,
+    neutral:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    dunkel:   [5, 6, 5, 2, 0, -2, -3, -5, -7, -8, -9, -9],
+    rund:     [1, 4, 6, 5, 2, -2, -3, -3, -5, -6, -6, -6],
+    hohl:     [-2, 0, 2, 5, 7, 0, -6, -3, 0, -1, -3, -5],
+    nasal:    [-5, -4, -2, 0, 3, 8, 2, -4, -3, -2, -3, -4],
+    blechern: [-6, -5, -4, -3, -2, 1, 7, 6, 0, -3, -4, -4],
+    heiser:   [-3, -3, -2, -2, -4, -2, 0, 4, 6, 3, 0, -2],
+    scharf:   [-7, -6, -5, -4, -2, 0, 0, 1, 4, 6, 5, 3],
+    voll:     [3, 5, 3, -1, -5, -3, 1, 3, 2, -1, -3, -5],
+  };
+  // Name der Stimme eines Datenblatts ('' = eigene Liste)
+  function motorStimme(D, name) {
+    if (Array.isArray(D.farbe)) return '';
+    if (MOTOR_STIMMEN[D.farbe]) return D.farbe;
+    let h = 5381; const n = String(D.name || name || ''); for (let i = 0; i < n.length; i++) h = (Math.imul(h, 33) ^ n.charCodeAt(i)) >>> 0;
+    const L = Object.keys(MOTOR_STIMMEN).slice(1); return L[((h ^ (h >>> 13)) >>> 0) % L.length];
+  }
   const MOTOR_NOCKEN = { zahm: [214, 116], strasse: [228, 114], sport: [244, 110], renn: [262, 106] };   // Oeffnung in Grad, Lage der Spitze
   const motorSynthSaetze = Object.create(null);
   // Der Satz eines Motors (gemerkt), oder null, wenn es kein Datenblatt gibt (Motorwerkstatt).
@@ -102967,6 +103044,10 @@
     const D = Object.prototype.hasOwnProperty.call(MOTOR_SYNTH, modell) ? MOTOR_SYNTH[modell] : null;
     return D ? (motorSynthSaetze[modell] = motorSynthRechne(D, modell)) : null;
   }
+  // MOTOR_KLANG_STAND hochzaehlen, wenn sich am Kern oder an der Auspuffantwort der Klang aendert, danach node tools/motor_pegel.js.
+  const MOTOR_KLANG_STAND = 2;
+  // Kurzzeichen eines Datenblatts: daran haengen die vorab gerechneten Pegelkarten (80f3) und die im Browser gemerkten.
+  function motorBlattStempel(D) { let h = 7; const s = MOTOR_KLANG_STAND + JSON.stringify(D); for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   // Was an einem Datenblatt nicht stimmt, als Liste von Saetzen (leer = in Ordnung). Fuer Werkstatt und Selbsttest.
   function motorBlattFehler(D) {
     const f = [], zahl = (k, a, b, pflicht) => { const v = D[k]; if (v === undefined && !pflicht) return; if (!(typeof v === 'number' && v >= a && v <= b)) f.push(k + ' muss eine Zahl von ' + a + ' bis ' + b + ' sein'); };
@@ -102975,7 +103056,11 @@
     if (D.auspuff !== undefined && !MOTOR_AUSPUFF[D.auspuff]) f.push('auspuff: unbekannt "' + D.auspuff + '" (moeglich: ' + Object.keys(MOTOR_AUSPUFF).join(', ') + ')');
     if (D.nocken !== undefined && !MOTOR_NOCKEN[D.nocken]) f.push('nocken: unbekannt "' + D.nocken + '" (moeglich: ' + Object.keys(MOTOR_NOCKEN).join(', ') + ')');
     zahl('liter', 0.2, 12, true); zahl('leerlauf', 400, 6000, true); zahl('begrenzer', 2500, 20000, true); if (D.begrenzer <= D.leerlauf * 1.5) f.push('begrenzer muss deutlich ueber leerlauf liegen');
-    zahl('lader', 0, 4); zahl('bohrung', 40, 140); zahl('hub', 35, 140); zahl('verdichtung', 5, 16); zahl('kruemmer', 0.15, 1.5); zahl('knallen', 0, 1); zahl('ansaugen', 0, 1); zahl('mechanik', 0, 1); zahl('rohr', 0.3, 5); zahl('groesse', 0.6, 1.6); zahl('hoehen', -12, 12); zahl('bass', -12, 12); zahl('rau', 0, 3); zahl('unrund', 0, 1); zahl('ungleich', 0, 0.6);
+    zahl('lader', 0, 4); zahl('bohrung', 40, 140); zahl('hub', 35, 140); zahl('verdichtung', 5, 16); zahl('kruemmer', 0.15, 1.5); zahl('knallen', 0, 1); zahl('ansaugen', 0, 1); zahl('mechanik', 0, 1); zahl('rohr', 0.3, 5); zahl('groesse', 0.6, 1.6); zahl('hoehen', -12, 12); zahl('bass', -12, 12); zahl('rau', 0, 10); zahl('unrund', 0, 1); zahl('ungleich', 0, 0.6);
+    zahl('laut', -12, 12); zahl('bankweg', 0, 6); zahl('fern', 0, 1); zahl('schub', 0, 20); zahl('leer', 4, 26); zahl('anstieg', 0, 16); zahl('bank2', 0, 1.2); zahl('saugrohr', 0.1, 0.8);
+    const reihe = (v, a, b, von, bis) => Array.isArray(v) && v.length >= a && v.length <= b && v.every((x) => typeof x === 'number' && x >= von && x <= bis);
+    if (D.sammel !== undefined && !reihe(D.sammel, 1, 4, 0.1, 2)) f.push('sammel muss eine Liste aus 1 bis 4 Laengen (0.1 bis 2 m) sein');
+    if (D.farbe !== undefined && !MOTOR_STIMMEN[D.farbe] && !reihe(D.farbe, 12, 12, -20, 12)) f.push('farbe: eine Stimme (' + Object.keys(MOTOR_STIMMEN).join(', ') + ') oder zwoelf Zahlen von -20 bis 12');
     return f;
   }
   function motorSynthRechne(D, name) {
@@ -102994,8 +103079,9 @@
     const P = { name, min, max, turbo: lade > 0.05 && !D.kompressor, vol, kAus, kEin, flaeche: A * 3 + Math.PI * bohr * hub * 0.5, qRohr, qSaug: qRohr * 1.25, qSammel: qRohr * 2.6, qEnde: qRohr * (nE < 2 && G.length > 1 ? 3.6 : 2.6), cRohr: 570, cAus: 520, cEnde: 480, vereint: !!(D.vereint !== undefined ? D.vereint : B.vereint),
       pLeer: 0.34, lade, tSaug: lade ? 325 : 305, vorZ: 12, brenn: 42, streu: D.unrund === undefined ? 0.45 : D.unrund, patsch: 0.03 + 0.14 * knallen, knall: knallen, wandern: 0.0012,
       rau: 0.012 * (D.rau === undefined ? 1 : D.rau), rauHz: 3500, zisch: 0.008 * (D.rau === undefined ? 1 : D.rau) * (lade ? 1.8 : 1), steil: 0.45, dRohr: 0.93, fRohr: 0.85, fAus: lade && !D.kompressor ? 0.45 : 0.85, fEnde: X.dumpf, gEnde: X.zurueck, abstr: 1, turboT: lade && !D.kompressor ? 0.6 : 1, turboR: lade && !D.kompressor ? 0.8 : 1,
-      ansaug: 0.05 + 0.5 * (D.ansaugen || 0), klappe: 0.12, fSaug: 0.5, mech: 0.013 * (D.mechanik || 0), pegel: 0.05, naehe: 0.62, ausgleich: null,
-      irName: X.ir, irGroesse: X.groesse * (D.groesse || 1), irAus: 0.09, irS: 0.16, bass: X.bass + (D.bass || 0), hoehen: X.hoehen + (D.hoehen || 0), trennung: 0.6, laut: -18 + (D.laut || 0), voll: -12.5, samen: s };
+      ansaug: 0.05 + 0.5 * (D.ansaugen || 0), klappe: 0.12, fSaug: 0.5, mech: 0.013 * (D.mechanik || 0), ausgleich: null,
+      irName: X.ir, irGroesse: X.groesse * (D.groesse || 1), irAus: 0.09, irS: 0.16, bass: X.bass + (D.bass || 0), hoehen: X.hoehen + (D.hoehen || 0), trennung: D.fern === undefined ? 0.6 : D.fern, laut: -16.5 + (D.laut || 0), voll: -11, samen: s,
+      anstieg: D.anstieg === undefined ? (lade ? 5 : max > 8300 ? 8 : 6) : D.anstieg, schub: D.schub === undefined ? (lade ? 11 : 8) + (/^(serie|dumpf|topf)$/.test(D.auspuff) ? 2 : 0) : D.schub, leer: D.leer === undefined ? 17 : D.leer, bankweg: D.bankweg || 0, farbe: Array.isArray(D.farbe) ? D.farbe : MOTOR_STIMMEN[motorStimme(D, name)] };
     P.enden = Array.from({ length: nE }, (_, i) => ({ rohr: rohr * (i ? 1.04 : 1), laut: i ? D.bank2 || 0.92 : 1, seite: i & 1 }));
     P.gruppen = G.map((b, g) => ({ n: folge.split(b).length - 1, rohr: sam[g % sam.length], ende: B.ende ? B.ende[g] : g % nE }));
     const lang = Array.from({ length: n }, (_, i) => (i + 0.5) / n * 2 - 1); for (let i = n - 1; i > 0; i--) { const j = Math.floor(zu() * (i + 1)), t = lang[i]; lang[i] = lang[j]; lang[j] = t; }
@@ -103039,91 +103125,98 @@
   //   rohr        Endrohrlaenge in m          groesse   Topf groesser (1.2) oder kleiner (0.85) = tiefer oder heller
   //   nocken      zahm strasse sport renn     kruemmer  Laenge der Kruemmerrohre in m     ungleich   wie verschieden lang sie sind (0 bis 0.6)
   //   bohrung, hub (mm), verdichtung          knallen   Schubknallen 0 bis 1              ansaugen   hoerbare Trichter 0 bis 1
-  //   mechanik    Ventiltrieb 0 bis 1         unrund    Streuung im Leerlauf 0 bis 1      rau        Stroemungsrauschen (1 = normal)
+  //   mechanik    Ventiltrieb 0 bis 1         unrund    Streuung im Leerlauf 0 bis 1      rau        Stroemungsrauschen (1 = normal, bis 10)
+  //   farbe       DIE STIMME, sie macht den groessten Unterschied: neutral dunkel rund hohl nasal blechern heiser scharf voll
+  //               (MOTOR_STIMMEN, 80f) oder zwoelf eigene dB-Werte bei 50 80 125 200 315 500 800 1250 2000 3150 5000 8000 Hz.
+  //               Ohne Angabe sucht der Name des Motors eine aus, immer dieselbe.
   //   hoehen, bass, laut   Feinabgleich in dB
+  //   anstieg     wieviel dB er von unten bis zum Begrenzer lauter wird      schub, leer   wieviel dB leiser er im Schub und im Leerlauf ist
+  //   bankweg     um wieviel ms das zweite Endrohr spaeter ankommt (0 bis 6): mehr Blubbern, vor allem bei V8
+  //   fern        wieviel jedes Rohr aufs andere Ohr kommt (0 bis 1)         bank2         Lautstaerke des zweiten Rohrs
+  //   sammel      Laengen der Sammelrohre in m, z. B. [0.3, 0.7]             saugrohr      Laenge der Ansaugrohre in m
   //
   // Hubraum, Bohrung, Hub, Bauart und Drehzahlen sind die des Vorbilds, soweit bekannt. Auspuff und Feinabgleich sind gewaehlt.
   const MOTOR_SYNTH = {
     // GT3 und GT-Rennmotoren
-    p992gt3r:  { bau: 'B6', liter: 4.2, bohrung: 102, hub: 85.5, leerlauf: 1200, begrenzer: 8800, auspuff: 'offen', knallen: 0.55, ansaugen: 0.5, kruemmer: 0.52, rohr: 0.8 },
-    m4gt3:     { bau: 'R6', liter: 3.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 7200, lader: 1.1, auspuff: 'renn', knallen: 0.61, rohr: 1.6, groesse: 1.08 },
-    mustang:   { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 7000, auspuff: 'kernig', knallen: 0.57, rohr: 1.5, enden: 2 },
-    mustang2v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8340, auspuff: 'kurz', knallen: 0.55, ansaugen: 0.35, rohr: 0.9, groesse: 1.12 },
-    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25 },
-    c5r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1050, begrenzer: 6800, auspuff: 'offen', knallen: 0.59, mechanik: 0.2, rohr: 1.7, groesse: 1.15, ungleich: 0.12 },
-    z06gt3r:   { bau: 'V8-flach', liter: 5.5, bohrung: 104.3, hub: 80, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.67, ansaugen: 0.3, rohr: 1.2 },
-    amggt3:    { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7700, auspuff: 'renn', knallen: 0.6, rohr: 1.1, groesse: 1.15 },
-    amg_gt3:   { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'offen', knallen: 0.55, ansaugen: 0.2, rohr: 1.4, groesse: 1.05 },
-    amg_gt3_dunkel: { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'dumpf', knallen: 0.75, rohr: 1.9, groesse: 1.2, bass: 2 },
-    f296gt3:   { bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1400, begrenzer: 8000, lader: 1.3, auspuff: 'offen', knallen: 0.63, rohr: 0.6, groesse: 0.9 },
-    huracan:   { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8700, auspuff: 'offen', knallen: 0.59, ansaugen: 0.4, rohr: 0.7, groesse: 0.92 },
-    huracan_gt3_evo: { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8600, auspuff: 'renn', knallen: 0.45, ansaugen: 0.6, rohr: 1.0, groesse: 1.05 },
-    vantagegt3: { bau: 'V8-X', folge: 'ABAABABB', liter: 4.0, bohrung: 83, hub: 92, leerlauf: 1200, begrenzer: 7200, lader: 1.2, auspuff: 'kernig', knallen: 0.65, rohr: 1.4 },
-    f1_2026:   { bau: 'V6', liter: 1.6, bohrung: 80, hub: 53, leerlauf: 4200, begrenzer: 12500, lader: 2.6, auspuff: 'offen', knallen: 0.37, enden: 1, vereint: true, rohr: 0.9, groesse: 0.85, rau: 1.6 },
-    rs5dtm:    { bau: 'R4', liter: 2.0, bohrung: 87.5, hub: 83, leerlauf: 1600, begrenzer: 9500, lader: 2.5, auspuff: 'renn', knallen: 0.75, rohr: 1.0, rau: 1.4 },
-    impalanascar: { bau: 'V8-X', liter: 5.86, bohrung: 106.3, hub: 82.5, leerlauf: 1000, begrenzer: 9800, auspuff: 'offen', knallen: 0.63, nocken: 'renn', ansaugen: 0.3, mechanik: 0.2, rohr: 1.8, groesse: 1.0, unrund: 0.6 },
+    p992gt3r:  { bau: 'B6', liter: 4.2, bohrung: 102, hub: 85.5, leerlauf: 1200, begrenzer: 8800, auspuff: 'offen', knallen: 0.55, ansaugen: 0.5, kruemmer: 0.52, rohr: 0.8, ungleich: 0.3, bankweg: 0.9, rau: 3.7, schub: 8, anstieg: 8, leer: 16, farbe: [-9, -9, -9, -9, -8.5, -1.5, 6.5, -3.5, -9, -3, -6, -18] },
+    m4gt3:     { bau: 'R6', liter: 3.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 7200, lader: 1.1, auspuff: 'renn', knallen: 0.61, rohr: 1.6, groesse: 1.08, ungleich: 0.3, sammel: [0.32, 0.72], rau: 10, schub: 11, anstieg: 5, farbe: [-9, -9, -3, 6.5, 6, -8.5, -9.5, -6.5, -16, -18, -18, -18] },
+    mustang:   { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 7000, auspuff: 'kernig', knallen: 0.57, rohr: 1.5, enden: 2, farbe: 'voll' },
+    mustang2v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8340, auspuff: 'kurz', knallen: 0.55, ansaugen: 0.35, rohr: 0.9, groesse: 1.12, ungleich: 0.175, bankweg: 1.2, rau: 10, schub: 9, anstieg: 5, leer: 14, farbe: [9, 9, 9, 2.5, -11, 3.5, -4, -9.5, -9.5, -10, -13, -18] },
+    c6r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1100, begrenzer: 7200, auspuff: 'kurz', knallen: 0.57, mechanik: 0.2, rohr: 0.7, groesse: 1.25, farbe: 'heiser' },
+    c5r:       { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1050, begrenzer: 6800, auspuff: 'offen', knallen: 0.59, mechanik: 0.2, rohr: 1.7, groesse: 1.15, ungleich: 0.3, bankweg: 2.4, rau: 3.3, schub: 6, anstieg: 4, leer: 13, farbe: [-0.5, 0, 1.5, -3.5, 2.5, 1.5, -0.5, -9, -10.5, -10.5, -10.5, -10.5] },
+    z06gt3r:   { bau: 'V8-flach', liter: 5.5, bohrung: 104.3, hub: 80, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.67, ansaugen: 0.3, rohr: 1.2, farbe: 'scharf' },
+    amggt3:    { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7700, auspuff: 'renn', knallen: 0.6, rohr: 1.1, groesse: 1.15, farbe: 'rund' },
+    amg_gt3:   { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'offen', knallen: 0.55, ansaugen: 0.2, rohr: 1.4, groesse: 1.05, ungleich: 0.282, bankweg: 2, rau: 2.8, schub: 9, anstieg: 4, leer: 13, farbe: [9, 9, 1, -4, -9.5, 2, -3.5, -9.5, -14, -18, -18, -18] },
+    amg_gt3_dunkel: { bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'dumpf', knallen: 0.75, rohr: 1.9, groesse: 1.2, bass: 2, ungleich: 0.13, bankweg: 2.8, rau: 1.7, schub: 6, anstieg: 3, leer: 13, farbe: [9, 9, 3, -6, -10.5, -10, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
+    f296gt3:   { bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1400, begrenzer: 8000, lader: 1.3, auspuff: 'offen', knallen: 0.63, rohr: 0.6, groesse: 0.9, ungleich: 0.004, rau: 0.4, schub: 13, anstieg: 6, leer: 19, farbe: [-9, -9, -9, -9, -5, 6.5, 3.5, -6, -12, -18, -18, -18], fern: 0.85 },
+    huracan:   { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8700, auspuff: 'offen', knallen: 0.59, ansaugen: 0.4, rohr: 0.7, groesse: 0.92, farbe: 'blechern' },
+    huracan_gt3_evo: { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8600, auspuff: 'renn', knallen: 0.45, ansaugen: 0.6, rohr: 1.0, groesse: 1.05, farbe: 'scharf' },
+    vantagegt3: { bau: 'V8-X', folge: 'ABAABABB', liter: 4.0, bohrung: 83, hub: 92, leerlauf: 1200, begrenzer: 7200, lader: 1.2, auspuff: 'kernig', knallen: 0.65, rohr: 1.4, farbe: 'hohl' },
+    f1_2026:   { bau: 'V6', liter: 1.6, bohrung: 80, hub: 53, leerlauf: 4200, begrenzer: 12500, lader: 2.6, auspuff: 'offen', knallen: 0.37, enden: 1, vereint: true, rohr: 0.9, groesse: 0.85, rau: 1.2, ungleich: 0.004, sammel: [0.3, 0.55], schub: 14, anstieg: 4, leer: 12, farbe: [-9, -9, -9, -9, -8.5, -0.5, 5.5, -5.5, -10.5, -18, -18, -18] },
+    rs5dtm:    { bau: 'R4', liter: 2.0, bohrung: 87.5, hub: 83, leerlauf: 1600, begrenzer: 9500, lader: 2.5, auspuff: 'renn', knallen: 0.75, rohr: 1.0, rau: 5, ungleich: 0.119, schub: 10, anstieg: 5, farbe: [-9, -9, -9, -3, 9, -15, -14, 5.5, -9, -18, -17.5, -18] },
+    impalanascar: { bau: 'V8-X', liter: 5.86, bohrung: 106.3, hub: 82.5, leerlauf: 1000, begrenzer: 9800, auspuff: 'offen', knallen: 0.63, nocken: 'renn', ansaugen: 0.3, mechanik: 0.2, rohr: 1.8, groesse: 1.0, unrund: 0.6, farbe: 'voll' },
     // Historische Rennwagen
-    gt40:      { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 6500, auspuff: 'offen', knallen: 0.54, ansaugen: 0.4, mechanik: 0.4, rohr: 0.9, kruemmer: 0.95, ungleich: 0.12, unrund: 0.7, groesse: 1.1 },   // ueber Kreuz gefuehrte Kruemmer
-    lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'kurz', knallen: 0.59, ansaugen: 0.5, mechanik: 0.4, rohr: 0.6, unrund: 0.7 },
-    f330p4:    { bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88 },
-    mc12:      { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'renn', knallen: 0.56, ansaugen: 0.3, rohr: 1.2, groesse: 1.02 },
-    listerstorm: { bau: 'V12', liter: 7.0, bohrung: 94, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kurz', knallen: 0.6, rohr: 1.3, groesse: 1.2, ungleich: 0.08 },
-    p935k4:    { bau: 'B6', liter: 3.2, bohrung: 95, hub: 74.4, leerlauf: 1200, begrenzer: 8500, lader: 1.6, auspuff: 'kurz', knallen: 0.51, enden: 1, vereint: true, rohr: 0.7, groesse: 1.1, mechanik: 0.3, rau: 1.4 },
-    capri_zakspeed: { bau: 'R4', liter: 1.7, bohrung: 86, hub: 73, leerlauf: 1800, begrenzer: 9500, lader: 1.6, auspuff: 'kurz', knallen: 0.48, rohr: 1.1, groesse: 0.95, mechanik: 0.2, rau: 1.3 },
+    gt40:      { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 6500, auspuff: 'offen', knallen: 0.54, ansaugen: 0.4, mechanik: 0.4, rohr: 0.9, kruemmer: 0.95, ungleich: 0.006, unrund: 0.7, groesse: 1.1, bankweg: 0.3, rau: 4.1, schub: 6, anstieg: 7, leer: 14, farbe: [-6, -6, -6, 4.5, -10.5, 9, 2, -1, -1.5, -3, 0.5, -10.5] },   // ueber Kreuz gefuehrte Kruemmer
+    lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'kurz', knallen: 0.59, ansaugen: 0.5, mechanik: 0.4, rohr: 0.6, unrund: 0.7, farbe: 'nasal' },
+    f330p4:    { bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf' },
+    mc12:      { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'renn', knallen: 0.56, ansaugen: 0.3, rohr: 1.2, groesse: 1.02, farbe: 'nasal' },
+    listerstorm: { bau: 'V12', liter: 7.0, bohrung: 94, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kurz', knallen: 0.6, rohr: 1.3, groesse: 1.2, ungleich: 0.054, bankweg: 1.2, rau: 0.7, schub: 9, anstieg: 6, farbe: [9, 9, 9, 0.5, -7.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
+    p935k4:    { bau: 'B6', liter: 3.2, bohrung: 95, hub: 74.4, leerlauf: 1200, begrenzer: 8500, lader: 1.6, auspuff: 'kurz', knallen: 0.51, enden: 1, vereint: true, rohr: 0.7, groesse: 1.1, mechanik: 0.3, rau: 1.4, farbe: 'heiser' },
+    capri_zakspeed: { bau: 'R4', liter: 1.7, bohrung: 86, hub: 73, leerlauf: 1800, begrenzer: 9500, lader: 1.6, auspuff: 'kurz', knallen: 0.48, rohr: 1.1, groesse: 0.95, mechanik: 0.2, rau: 7, ungleich: 0.3, schub: 9, anstieg: 5, farbe: [-6, 2, 9, 1, 1, -9.5, 6.5, -2, -7, -10.5, -10.5, -10.5] },
     // Strassenwagen
-    countach:  { bau: 'V12', liter: 5.0, bohrung: 85.5, hub: 73, leerlauf: 900, begrenzer: 7500, auspuff: 'sport', knallen: 0.54, ansaugen: 0.7, mechanik: 0.4, rohr: 1.3, unrund: 0.6 },
-    demon:     { bau: 'V8-X', folge: 'ABBABAAB', liter: 6.2, bohrung: 103.9, hub: 90.9, leerlauf: 750, begrenzer: 6500, lader: 1.0, kompressor: true, auspuff: 'kernig', knallen: 0.48, rohr: 3.2, groesse: 1.15, bass: 1 },
-    mustang68: { bau: 'V8', folge: 'ABAABABB', liter: 6.4, bohrung: 102.9, hub: 96, leerlauf: 700, begrenzer: 6000, auspuff: 'dumpf', knallen: 0.47, rohr: 3.0, ungleich: 0.18, unrund: 0.75, mechanik: 0.3, groesse: 1.05 },
-    blazer90:  { bau: 'V8', folge: 'ABBABAAB', liter: 5.7, bohrung: 101.6, hub: 88.4, leerlauf: 650, begrenzer: 5000, auspuff: 'serie', knallen: 0.39, enden: 1, vereint: true, rohr: 3.6, ungleich: 0.2, unrund: 0.6, mechanik: 0.3, groesse: 1.2 },
-    fordtudor37: { bau: 'V8', liter: 3.6, bohrung: 77.8, hub: 95.3, verdichtung: 6.3, leerlauf: 550, begrenzer: 3800, auspuff: 'serie', knallen: 0.3, enden: 1, vereint: true, rohr: 3.0, ungleich: 0.25, unrund: 0.9, mechanik: 0.7 },
-    impreza99: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 850, begrenzer: 7500, lader: 1.0, auspuff: 'sport', knallen: 0.63, rohr: 2.6, groesse: 1.12 },
-    kaefer1300: { bau: 'B4-gleich', liter: 1.3, bohrung: 77, hub: 69, verdichtung: 7.3, leerlauf: 850, begrenzer: 4200, auspuff: 'topf', knallen: 0.25, rohr: 0.6, unrund: 0.8, mechanik: 1.0, ungleich: 0.14 },
-    fusca1500: { bau: 'B4-gleich', liter: 1.5, bohrung: 83, hub: 69, leerlauf: 850, begrenzer: 7500, auspuff: 'topf', knallen: 0.12, rohr: 0.9, unrund: 0.7, mechanik: 0.8, ansaugen: 0.4, groesse: 1.15 },
-    boxster986: { bau: 'B6', liter: 2.5, bohrung: 85.5, hub: 72, leerlauf: 850, begrenzer: 6900, auspuff: 'serie', knallen: 0.34, rohr: 1.4, groesse: 0.92, ansaugen: 0.2, enden: 1, vereint: true },
+    countach:  { bau: 'V12', liter: 5.0, bohrung: 85.5, hub: 73, leerlauf: 900, begrenzer: 7500, auspuff: 'sport', knallen: 0.54, ansaugen: 0.7, mechanik: 0.4, rohr: 1.3, unrund: 0.6, farbe: 'hohl' },
+    demon:     { bau: 'V8-X', folge: 'ABBABAAB', liter: 6.2, bohrung: 103.9, hub: 90.9, leerlauf: 750, begrenzer: 6500, lader: 1.0, kompressor: true, auspuff: 'kernig', knallen: 0.48, rohr: 3.2, groesse: 1.15, bass: 1, farbe: 'voll' },
+    mustang68: { bau: 'V8', folge: 'ABAABABB', liter: 6.4, bohrung: 102.9, hub: 96, leerlauf: 700, begrenzer: 6000, auspuff: 'dumpf', knallen: 0.47, rohr: 3.0, ungleich: 0.18, unrund: 0.75, mechanik: 0.3, groesse: 1.05, farbe: 'rund' },
+    blazer90:  { bau: 'V8', folge: 'ABBABAAB', liter: 5.7, bohrung: 101.6, hub: 88.4, leerlauf: 650, begrenzer: 5000, auspuff: 'serie', knallen: 0.39, enden: 1, vereint: true, rohr: 3.6, ungleich: 0.2, unrund: 0.6, mechanik: 0.3, groesse: 1.2, farbe: 'dunkel' },
+    fordtudor37: { bau: 'V8', liter: 3.6, bohrung: 77.8, hub: 95.3, verdichtung: 6.3, leerlauf: 550, begrenzer: 3800, auspuff: 'serie', knallen: 0.3, enden: 1, vereint: true, rohr: 3.0, ungleich: 0.25, unrund: 0.9, mechanik: 0.7, farbe: 'nasal' },
+    impreza99: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 850, begrenzer: 7500, lader: 1.0, auspuff: 'sport', knallen: 0.63, rohr: 2.6, groesse: 1.12, farbe: 'rund' },
+    kaefer1300: { bau: 'B4-gleich', liter: 1.3, bohrung: 77, hub: 69, verdichtung: 7.3, leerlauf: 850, begrenzer: 4200, auspuff: 'topf', knallen: 0.25, rohr: 0.6, unrund: 0.8, mechanik: 1.0, ungleich: 0.14, farbe: 'blechern' },
+    fusca1500: { bau: 'B4-gleich', liter: 1.5, bohrung: 83, hub: 69, leerlauf: 850, begrenzer: 7500, auspuff: 'topf', knallen: 0.12, rohr: 0.9, unrund: 0.7, mechanik: 0.5, ansaugen: 0.4, groesse: 1.15, ungleich: 0.033, rau: 3.6, schub: 7, leer: 12, anstieg: 5, farbe: [-6, -6, -6, -6, -7, 4, 4, -4, 1.5, 4, -9.5, -10.5] },
+    boxster986: { bau: 'B6', liter: 2.5, bohrung: 85.5, hub: 72, leerlauf: 850, begrenzer: 6900, auspuff: 'serie', knallen: 0.34, rohr: 1.4, groesse: 0.92, ansaugen: 0.2, enden: 1, vereint: true, rau: 0.3, schub: 12, anstieg: 9, leer: 19, laut: -2, farbe: [8.5, 9, 9, 8.5, -6.5, -7.5, -10.5, -14, -18, -18, -18, -18], ungleich: 0.004 },
     // Die Autos aus Speed Dreams (nur die Namen; auch ihr Klang ist gerechnet)
-    sd_v8gt:    { bau: 'V8-flach', liter: 3.4, bohrung: 93, hub: 62.6, leerlauf: 1300, begrenzer: 9000, auspuff: 'offen', knallen: 0.45, rohr: 1.5, groesse: 0.9, ansaugen: 0.2 },
-    sd_v10:     { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1200, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.3, rohr: 1.3 },
-    sd_v8muscle: { bau: 'V8', liter: 5.0, bohrung: 102.7, hub: 75.7, leerlauf: 1100, begrenzer: 7500, auspuff: 'offen', knallen: 0.7, rohr: 2.3, groesse: 1.22, mechanik: 0.2 },
-    sd_v8alt:   { bau: 'V8', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 800, begrenzer: 6500, auspuff: 'sport', knallen: 0.6, rohr: 1.7, ungleich: 0.18, unrund: 0.8, mechanik: 0.5, ansaugen: 0.3 },
-    sd_v12:     { bau: 'V12', liter: 6.0, bohrung: 89, hub: 80, leerlauf: 1000, begrenzer: 8000, auspuff: 'renn', knallen: 0.35, ansaugen: 0.4, rohr: 1.7, groesse: 0.92 },
-    sd_v12weich: { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 900, begrenzer: 8400, auspuff: 'serie', knallen: 0.25, rohr: 2.4, groesse: 0.92, ansaugen: 0.2, enden: 2 },
-    sd_toro:    { bau: 'V12', liter: 6.0, bohrung: 87, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, rohr: 1.0, ansaugen: 0.3 },
-    sd_v5r:     { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1000, begrenzer: 6750, auspuff: 'kernig', knallen: 0.5, rohr: 0.8, groesse: 1.2, mechanik: 0.2, ansaugen: 0.2 },
-    sd_lynx:    { bau: 'V6', liter: 3.5, bohrung: 94, hub: 84, leerlauf: 1000, begrenzer: 7200, lader: 1.0, auspuff: 'sport', knallen: 0.4, rohr: 1.8, groesse: 1.15, autos: ['lynx220'] },
-    sd_fmc:     { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 7000, auspuff: 'renn', knallen: 0.45, ansaugen: 0.5, mechanik: 0.5, rohr: 1.0, kruemmer: 0.95, ungleich: 0.16, unrund: 0.8, groesse: 1.15 },
-    sd_boxer:   { bau: 'B6', liter: 3.6, bohrung: 100, hub: 76.4, leerlauf: 1000, begrenzer: 8500, auspuff: 'renn', knallen: 0.4, ansaugen: 0.5, rohr: 1.1, groesse: 1.05 },
-    sd_boxer_dunkel: { bau: 'B6', liter: 3.6, bohrung: 100, hub: 76.4, leerlauf: 1000, begrenzer: 8500, auspuff: 'kernig', knallen: 0.4, rohr: 1.6, groesse: 1.2, hoehen: -3, bass: 1 },
-    sd_carson:  { bau: 'B6', liter: 3.6, bohrung: 100, hub: 76.4, leerlauf: 900, begrenzer: 8500, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.4, rohr: 0.5, ungleich: 0.1, groesse: 1.05 },
-    sd_cavallo: { bau: 'V8-flach', liter: 3.6, bohrung: 85, hub: 79, leerlauf: 900, begrenzer: 8500, auspuff: 'sport', knallen: 0.45, ansaugen: 0.4, rohr: 1.2, groesse: 0.9 },
-    sd_nsx:     { bau: 'V6', liter: 3.0, bohrung: 90, hub: 78, leerlauf: 900, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.7, rohr: 1.5, groesse: 0.85 },
-    sd_spirit:  { bau: 'V6', liter: 3.0, bohrung: 87, hub: 84, leerlauf: 900, begrenzer: 8500, auspuff: 'renn', knallen: 0.35, rohr: 1.9, groesse: 1.0, ansaugen: 0.2, enden: 1, vereint: true },
-    sd_archer:  { bau: 'V12', liter: 6.0, bohrung: 89, hub: 79.5, leerlauf: 900, begrenzer: 9000, auspuff: 'offen', knallen: 0.35, rohr: 1.6, groesse: 1.12, ansaugen: 0.2 },
-    sd_vortex:  { bau: 'V6', liter: 3.2, bohrung: 89.9, hub: 84, leerlauf: 900, begrenzer: 7000, auspuff: 'serie', knallen: 0.4, rohr: 2.6, groesse: 1.05, ansaugen: 0.2 },
-    sd_kongei:  { bau: 'V8', liter: 4.7, bohrung: 90.6, hub: 94.6, leerlauf: 900, begrenzer: 7300, lader: 0.9, kompressor: true, auspuff: 'renn', knallen: 0.5, rohr: 1.4, groesse: 1.1 },
+    sd_v8gt:    { bau: 'V8-flach', liter: 3.4, bohrung: 93, hub: 62.6, leerlauf: 1300, begrenzer: 9000, auspuff: 'offen', knallen: 0.45, rohr: 1.5, groesse: 0.9, ansaugen: 0.2, farbe: 'scharf' },
+    sd_v10:     { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1200, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.3, rohr: 1.3, farbe: 'nasal' },
+    sd_v8muscle: { bau: 'V8', liter: 5.0, bohrung: 102.7, hub: 75.7, leerlauf: 1100, begrenzer: 7500, auspuff: 'offen', knallen: 0.7, rohr: 2.3, groesse: 1.22, mechanik: 0.2, ungleich: 0.3, bankweg: 3, rau: 7, schub: 8, anstieg: 4, leer: 14, farbe: [-6, -6, -6, -6, -3.5, 9, -2, -5, -10.5, -10.5, -10.5, -10.5] },
+    sd_v8alt:   { bau: 'V8', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 800, begrenzer: 6500, auspuff: 'sport', knallen: 0.6, rohr: 1.7, ungleich: 0.18, unrund: 0.8, mechanik: 0.5, ansaugen: 0.3, farbe: 'hohl' },
+    sd_v12:     { bau: 'V12', liter: 6.0, bohrung: 89, hub: 80, leerlauf: 1000, begrenzer: 8000, auspuff: 'renn', knallen: 0.35, ansaugen: 0.4, rohr: 1.7, groesse: 0.92, farbe: 'blechern' },
+    sd_v12weich: { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 900, begrenzer: 8400, auspuff: 'serie', knallen: 0.25, rohr: 2.4, groesse: 0.92, ansaugen: 0.2, enden: 2, farbe: 'rund' },
+    sd_toro:    { bau: 'V12', liter: 6.0, bohrung: 87, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, rohr: 1.0, ansaugen: 0.3, farbe: 'heiser' },
+    sd_v5r:     { bau: 'V8', liter: 7.0, bohrung: 104.8, hub: 101.6, leerlauf: 1000, begrenzer: 6750, auspuff: 'kernig', knallen: 0.5, rohr: 0.8, groesse: 1.2, mechanik: 0.2, ansaugen: 0.2, farbe: 'dunkel' },
+    sd_lynx:    { bau: 'V6', liter: 3.5, bohrung: 94, hub: 84, leerlauf: 1000, begrenzer: 7200, lader: 1.0, auspuff: 'sport', knallen: 0.4, rohr: 1.8, groesse: 1.15, ungleich: 0.088, bankweg: 1.8, rau: 7, schub: 11, anstieg: 5, farbe: [-4, 3.5, -0.5, 9, 9, 0, 1.5, -2, -10.5, -10.5, -10.5, -10.5], autos: ['lynx220'] },
+    sd_fmc:     { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 7000, auspuff: 'renn', knallen: 0.45, ansaugen: 0.5, mechanik: 0.5, rohr: 1.0, kruemmer: 0.95, ungleich: 0.16, unrund: 0.8, groesse: 1.15, farbe: 'blechern' },
+    sd_boxer:   { bau: 'B6', liter: 3.6, bohrung: 100, hub: 76.4, leerlauf: 1000, begrenzer: 8500, auspuff: 'renn', knallen: 0.4, ansaugen: 0.5, rohr: 1.1, groesse: 1.05, farbe: 'nasal' },
+    sd_boxer_dunkel: { bau: 'B6', liter: 3.6, bohrung: 100, hub: 76.4, leerlauf: 1000, begrenzer: 8500, auspuff: 'kernig', knallen: 0.4, rohr: 1.6, groesse: 1.2, hoehen: -3, bass: 1, ungleich: 0.3, bankweg: 1.5, rau: 7, schub: 8, anstieg: 6, farbe: [9, 9, 9, -4.5, 7.5, -10.5, -10.5, -1.5, -7, -10.5, -10.5, -10.5] },
+    sd_carson:  { bau: 'B6', liter: 3.6, bohrung: 100, hub: 76.4, leerlauf: 900, begrenzer: 8500, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.4, rohr: 0.5, ungleich: 0.004, groesse: 1.05, rau: 2.3, schub: 9, anstieg: 8, farbe: [-9, -9, -9, -4, -2.5, -7.5, 7.5, -0.5, 1, 3, 3, 9], fern: 0.8 },
+    sd_cavallo: { bau: 'V8-flach', liter: 3.6, bohrung: 85, hub: 79, leerlauf: 900, begrenzer: 8500, auspuff: 'sport', knallen: 0.45, ansaugen: 0.4, rohr: 1.2, groesse: 0.9, ungleich: 0.004, rau: 4.4, schub: 10, anstieg: 8, farbe: [-9, -9, -9, -9, 9, -0.5, -8, 4.5, -0.5, -10.5, -10.5, -18], fern: 0.85 },
+    sd_nsx:     { bau: 'V6', liter: 3.0, bohrung: 90, hub: 78, leerlauf: 900, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.7, rohr: 1.5, groesse: 0.85, ungleich: 0.004, rau: 1.1, schub: 9, anstieg: 9, farbe: [-9, -9, -9, -9, -7, -5.5, -4, 8, 2.5, -10.5, -10.5, -10.5], fern: 0.8 },
+    sd_spirit:  { bau: 'V6', liter: 3.0, bohrung: 87, hub: 84, leerlauf: 900, begrenzer: 8500, auspuff: 'renn', knallen: 0.35, rohr: 1.9, groesse: 1.0, ansaugen: 0.2, enden: 1, vereint: true, ungleich: 0.247, sammel: [0.35, 0.7], rau: 7, schub: 7, farbe: [-6, 5.5, 7.5, 0.5, 6, -4, -3, 7, -10, -10.5, -10.5, -10.5] },
+    sd_archer:  { bau: 'V12', liter: 6.0, bohrung: 89, hub: 79.5, leerlauf: 900, begrenzer: 9000, auspuff: 'offen', knallen: 0.35, rohr: 1.6, groesse: 1.12, ansaugen: 0.2, ungleich: 0.015, rau: 6.6, schub: 9, anstieg: 9, farbe: [-6, -6, -6, -2.5, -7.5, 8, 4.5, -8.5, -10.5, -10.5, -7.5, 1] },
+    sd_vortex:  { bau: 'V6', liter: 3.2, bohrung: 89.9, hub: 84, leerlauf: 900, begrenzer: 7000, auspuff: 'serie', knallen: 0.4, rohr: 2.6, groesse: 1.05, ansaugen: 0.2, ungleich: 0.004, bankweg: 1, rau: 3.3, schub: 9, anstieg: 6, farbe: [-6, -2.5, -2, 9, -3.5, -6, -6, -7, -7, -9.5, -10.5, -10.5] },
+    sd_kongei:  { bau: 'V8', liter: 4.7, bohrung: 90.6, hub: 94.6, leerlauf: 900, begrenzer: 7300, lader: 0.9, kompressor: true, auspuff: 'renn', knallen: 0.5, rohr: 1.4, groesse: 1.1, ungleich: 0.004, bankweg: 0.5, rau: 2, schub: 13, anstieg: 7, farbe: [-9, -9, -9, -9, -8, -5, -0.5, 9, -5, -10.5, -8, 5] },
     // Weitere virtuelle Autos mit eigenem Motor
-    mustanggt3_v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8000, auspuff: 'offen', knallen: 0.6, ansaugen: 0.25, rohr: 1.2, groesse: 1.12, autos: ['mustanggt3'] },
-    mc12gt1_v: { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'offen', knallen: 0.56, ansaugen: 0.35, rohr: 1.1, groesse: 0.98, autos: ['mc12gt1'] },
+    mustanggt3_v: { bau: 'V8', liter: 5.4, bohrung: 94, hub: 97.4, leerlauf: 1200, begrenzer: 8000, auspuff: 'offen', knallen: 0.6, ansaugen: 0.25, rohr: 1.2, groesse: 1.12, ungleich: 0.029, bankweg: 1.6, rau: 7, schub: 6, anstieg: 5, leer: 14, farbe: [-1.5, 9, 8, 4, -4, -1.5, -1, -3.5, -6, -9, -9, -10.5], autos: ['mustanggt3'] },
+    mc12gt1_v: { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'offen', knallen: 0.56, ansaugen: 0.35, rohr: 1.1, groesse: 0.98, ungleich: 0.004, rau: 0.3, schub: 10, anstieg: 10, farbe: [-9, -9, -9, -6.5, -2, -1, 5, -1.5, 0, 0.5, 4.5, -10.5], fern: 0.85, autos: ['mc12gt1'] },
     // Rallye: Leerlauf und Drehzahlende wie in der Fahrphysik (60d4-rallye.js), die Anzeige zeigt damit genau deren Drehzahl.
-    ral_yaris:   { bau: 'R4', liter: 1.6, bohrung: 83.8, hub: 72.5, leerlauf: 1750, begrenzer: 8500, lader: 1.6, auspuff: 'offen', knallen: 0.85, rohr: 2.2, groesse: 0.92, rau: 1.4, autos: ['rally_yaris'] },       // Umluft-Knallen
-    ral_s1:      { bau: 'R5', liter: 2.1, bohrung: 79.3, hub: 85.9, leerlauf: 1600, begrenzer: 8200, lader: 1.9, auspuff: 'kurz', knallen: 0.8, rohr: 1.4, groesse: 1.05, kruemmer: 0.42, ungleich: 0.3, ansaugen: 0.2, autos: ['rally_quattro'] },   // Reihen-5
-    ral_s4:      { bau: 'R4', liter: 1.76, bohrung: 88.5, hub: 71.5, leerlauf: 1600, begrenzer: 8500, lader: 2.0, auspuff: 'kurz', knallen: 0.8, rohr: 0.6, groesse: 0.9, ansaugen: 0.3, rau: 1.5, autos: ['rally_s4'] },   // Kompressor und Turbo
-    ral_rs200:   { bau: 'R4-421', liter: 1.8, bohrung: 86, hub: 77.6, leerlauf: 1600, begrenzer: 8400, lader: 1.8, auspuff: 'renn', knallen: 0.75, rohr: 0.9, autos: ['rally_rs200'] },
-    ral_205:     { bau: 'R4', liter: 1.78, bohrung: 83, hub: 82, leerlauf: 1600, begrenzer: 8300, lader: 1.9, auspuff: 'offen', knallen: 0.8, rohr: 0.8, groesse: 1.05, autos: ['rally_205t16'] },
-    ral_delta:   { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'sport', knallen: 0.7, rohr: 2.6, groesse: 1.05, autos: ['rally_delta'] },
-    ral_impreza: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 1450, begrenzer: 7800, lader: 1.8, auspuff: 'renn', knallen: 0.7, rohr: 2.4, groesse: 1.2, autos: ['rally_impreza'] },
-    ral_evo6:    { bau: 'R4', liter: 2.0, bohrung: 85, hub: 88, leerlauf: 1450, begrenzer: 7800, lader: 1.9, auspuff: 'renn', knallen: 0.85, rohr: 2.6, groesse: 1.12, rau: 1.3, autos: ['rally_evo6'] },
-    ral_celica:  { bau: 'R4-421', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'kernig', knallen: 0.65, rohr: 2.3, autos: ['rally_celica'] },
-    ral_cosworth: { bau: 'R4', liter: 2.0, bohrung: 90.8, hub: 77, leerlauf: 1450, begrenzer: 7700, lader: 1.7, auspuff: 'dumpf', knallen: 0.7, rohr: 2.8, groesse: 0.95, hoehen: 4, rau: 1.3, autos: ['rally_cosworth'] },
-    ral_wrc:     { bau: 'R4', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.7, auspuff: 'sport', knallen: 0.75, rohr: 1.9, groesse: 0.92, autos: ['fmccentre04', 'saxxon'] },
-    ral_stratos: { bau: 'V6', liter: 2.4, bohrung: 92.5, hub: 60, leerlauf: 1300, begrenzer: 8200, auspuff: 'kurz', knallen: 0.5, ansaugen: 0.8, mechanik: 0.5, rohr: 0.7, groesse: 0.95, ungleich: 0.12, unrund: 0.7, autos: ['rally_stratos'] },
-    ral_bda:     { bau: 'R4', liter: 2.0, bohrung: 90, hub: 78, leerlauf: 1300, begrenzer: 8400, auspuff: 'offen', knallen: 0.5, ansaugen: 0.9, mechanik: 0.5, rohr: 2.4, groesse: 0.95, unrund: 0.8, autos: ['rally_escort1800'] },   // offene Vergaser
-    ral_131:     { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 8000, auspuff: 'sport', knallen: 0.5, ansaugen: 0.7, mechanik: 0.5, rohr: 2.5, unrund: 0.8, autos: ['rally_fiat131'] },
-    ral_e30:     { bau: 'R4', liter: 2.3, bohrung: 93.4, hub: 84, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.5, ansaugen: 0.8, mechanik: 0.3, rohr: 2.5, groesse: 0.9, autos: ['rally_e30'] },
-    ral_911:     { bau: 'B6', liter: 3.0, bohrung: 95, hub: 70.4, leerlauf: 1300, begrenzer: 8000, auspuff: 'topf', knallen: 0.55, ansaugen: 0.5, mechanik: 0.9, rohr: 0.6, groesse: 1.1, ungleich: 0.1, unrund: 0.7, autos: ['rally_porsche911'] },   // luftgekuehlt
-    ral_r5:      { bau: 'R4', liter: 1.4, bohrung: 76, hub: 77, leerlauf: 1300, begrenzer: 7800, lader: 1.3, auspuff: 'kernig', knallen: 0.7, rohr: 0.7, groesse: 0.88, mechanik: 0.3, ungleich: 0.12, autos: ['rally_r5turbo'] },
-    ral_alpine:  { bau: 'R4-421', liter: 1.6, bohrung: 77.8, hub: 84, leerlauf: 1300, begrenzer: 7800, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.6, mechanik: 0.6, rohr: 0.8, groesse: 0.88, unrund: 0.8, autos: ['rally_alpine'] },
-    ral_fulvia:  { bau: 'V4', liter: 1.6, bohrung: 82, hub: 75, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, ansaugen: 0.5, mechanik: 0.6, rohr: 2.6, groesse: 0.92, unrund: 0.8, autos: ['rally_fulvia'] },
-    ral_mini:    { bau: 'R4', folge: 'ABBA', vereint: true, liter: 1.28, bohrung: 70.6, hub: 81.3, leerlauf: 1300, begrenzer: 7800, auspuff: 'topf', knallen: 0.45, ansaugen: 0.5, mechanik: 0.9, rohr: 1.8, groesse: 0.95, ungleich: 0.3, unrund: 0.9, autos: ['rally_mini'] },   // zwei Zylinder teilen einen Kanal
+    ral_yaris:   { bau: 'R4', liter: 1.6, bohrung: 83.8, hub: 72.5, leerlauf: 1750, begrenzer: 8500, lader: 1.6, auspuff: 'offen', knallen: 0.85, rohr: 2.2, groesse: 0.92, rau: 1.4, farbe: 'neutral', autos: ['rally_yaris'] },       // Umluft-Knallen
+    ral_s1:      { bau: 'R5', liter: 2.1, bohrung: 79.3, hub: 85.9, leerlauf: 1600, begrenzer: 8200, lader: 1.9, auspuff: 'kurz', knallen: 0.8, rohr: 1.4, groesse: 1.05, kruemmer: 0.42, ungleich: 0.3, ansaugen: 0.2, farbe: 'neutral', autos: ['rally_quattro'] },   // Reihen-5
+    ral_s4:      { bau: 'R4', liter: 1.76, bohrung: 88.5, hub: 71.5, leerlauf: 1600, begrenzer: 8500, lader: 2.0, auspuff: 'kurz', knallen: 0.8, rohr: 0.6, groesse: 0.9, ansaugen: 0.3, rau: 1.5, farbe: 'neutral', autos: ['rally_s4'] },   // Kompressor und Turbo
+    ral_rs200:   { bau: 'R4-421', liter: 1.8, bohrung: 86, hub: 77.6, leerlauf: 1600, begrenzer: 8400, lader: 1.8, auspuff: 'renn', knallen: 0.75, rohr: 0.9, farbe: 'neutral', autos: ['rally_rs200'] },
+    ral_205:     { bau: 'R4', liter: 1.78, bohrung: 83, hub: 82, leerlauf: 1600, begrenzer: 8300, lader: 1.9, auspuff: 'offen', knallen: 0.8, rohr: 0.8, groesse: 1.05, farbe: 'neutral', autos: ['rally_205t16'] },
+    ral_delta:   { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'sport', knallen: 0.7, rohr: 2.6, groesse: 1.05, farbe: 'neutral', autos: ['rally_delta'] },
+    ral_impreza: { bau: 'B4', liter: 2.0, bohrung: 92, hub: 75, leerlauf: 1450, begrenzer: 7800, lader: 1.8, auspuff: 'renn', knallen: 0.7, rohr: 2.4, groesse: 1.2, farbe: 'neutral', autos: ['rally_impreza'] },
+    ral_evo6:    { bau: 'R4', liter: 2.0, bohrung: 85, hub: 88, leerlauf: 1450, begrenzer: 7800, lader: 1.9, auspuff: 'renn', knallen: 0.85, rohr: 2.6, groesse: 1.12, rau: 1.3, farbe: 'neutral', autos: ['rally_evo6'] },
+    ral_celica:  { bau: 'R4-421', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.5, auspuff: 'kernig', knallen: 0.65, rohr: 2.3, farbe: 'neutral', autos: ['rally_celica'] },
+    ral_cosworth: { bau: 'R4', liter: 2.0, bohrung: 90.8, hub: 77, leerlauf: 1450, begrenzer: 7700, lader: 1.7, auspuff: 'dumpf', knallen: 0.7, rohr: 2.8, groesse: 0.95, hoehen: 4, rau: 1.3, farbe: 'neutral', autos: ['rally_cosworth'] },
+    ral_wrc:     { bau: 'R4', liter: 2.0, bohrung: 86, hub: 86, leerlauf: 1450, begrenzer: 7600, lader: 1.7, auspuff: 'sport', knallen: 0.75, rohr: 1.9, groesse: 0.92, farbe: 'neutral', autos: ['fmccentre04', 'saxxon'] },
+    ral_stratos: { bau: 'V6', liter: 2.4, bohrung: 92.5, hub: 60, leerlauf: 1300, begrenzer: 8200, auspuff: 'kurz', knallen: 0.5, ansaugen: 0.8, mechanik: 0.5, rohr: 0.7, groesse: 0.95, ungleich: 0.12, unrund: 0.7, farbe: 'neutral', autos: ['rally_stratos'] },
+    ral_bda:     { bau: 'R4', liter: 2.0, bohrung: 90, hub: 78, leerlauf: 1300, begrenzer: 8400, auspuff: 'offen', knallen: 0.5, ansaugen: 0.9, mechanik: 0.5, rohr: 2.4, groesse: 0.95, unrund: 0.8, farbe: 'neutral', autos: ['rally_escort1800'] },   // offene Vergaser
+    ral_131:     { bau: 'R4-421', liter: 2.0, bohrung: 84, hub: 90, leerlauf: 1300, begrenzer: 8000, auspuff: 'sport', knallen: 0.5, ansaugen: 0.7, mechanik: 0.5, rohr: 2.5, unrund: 0.8, farbe: 'neutral', autos: ['rally_fiat131'] },
+    ral_e30:     { bau: 'R4', liter: 2.3, bohrung: 93.4, hub: 84, leerlauf: 1300, begrenzer: 8600, auspuff: 'renn', knallen: 0.5, ansaugen: 0.8, mechanik: 0.3, rohr: 2.5, groesse: 0.9, farbe: 'neutral', autos: ['rally_e30'] },
+    ral_911:     { bau: 'B6', liter: 3.0, bohrung: 95, hub: 70.4, leerlauf: 1300, begrenzer: 8000, auspuff: 'topf', knallen: 0.55, ansaugen: 0.5, mechanik: 0.9, rohr: 0.6, groesse: 1.1, ungleich: 0.1, unrund: 0.7, farbe: 'neutral', autos: ['rally_porsche911'] },   // luftgekuehlt
+    ral_r5:      { bau: 'R4', liter: 1.4, bohrung: 76, hub: 77, leerlauf: 1300, begrenzer: 7800, lader: 1.3, auspuff: 'kernig', knallen: 0.7, rohr: 0.7, groesse: 0.88, mechanik: 0.3, ungleich: 0.12, farbe: 'neutral', autos: ['rally_r5turbo'] },
+    ral_alpine:  { bau: 'R4-421', liter: 1.6, bohrung: 77.8, hub: 84, leerlauf: 1300, begrenzer: 7800, auspuff: 'kurz', knallen: 0.4, ansaugen: 0.6, mechanik: 0.6, rohr: 0.8, groesse: 0.88, unrund: 0.8, farbe: 'neutral', autos: ['rally_alpine'] },
+    ral_fulvia:  { bau: 'V4', liter: 1.6, bohrung: 82, hub: 75, leerlauf: 1300, begrenzer: 8000, auspuff: 'kernig', knallen: 0.4, ansaugen: 0.5, mechanik: 0.6, rohr: 2.6, groesse: 0.92, unrund: 0.8, farbe: 'neutral', autos: ['rally_fulvia'] },
+    ral_mini:    { bau: 'R4', folge: 'ABBA', vereint: true, liter: 1.28, bohrung: 70.6, hub: 81.3, leerlauf: 1300, begrenzer: 7800, auspuff: 'topf', knallen: 0.45, ansaugen: 0.5, mechanik: 0.9, rohr: 1.8, groesse: 0.95, ungleich: 0.3, unrund: 0.9, farbe: 'neutral', autos: ['rally_mini'] },   // zwei Zylinder teilen einen Kanal
   };
   // Welches virtuelle Auto welchen Motor bekommt, gesammelt aus `autos`. Geht vor VF_MOTOR_FEST (60d-virtuell.js) und
   // VF_RALLYE_MOTOR (60d4-rallye.js); die gelten weiter fuer die alten Schleifen.
@@ -103131,6 +103224,88 @@
   for (const k of Object.keys(MOTOR_SYNTH)) for (const id of MOTOR_SYNTH[k].autos || []) MOTOR_SYNTH_AUTO[id] = k;
   // Eine neue Auspuffantwort (tools/auspuff_ir.py <datei.wav> <name>) ist ohne weiteres als `auspuff: '<name>'` waehlbar.
   for (const n of Object.keys(AUSPUFF_IR)) if (!MOTOR_AUSPUFF[n] && !Object.keys(MOTOR_AUSPUFF).some((k) => MOTOR_AUSPUFF[k].ir === n)) MOTOR_AUSPUFF[n] = { ir: n, groesse: 1, rohr: 1.6, hoehen: -2, bass: 2, zurueck: 0.76, dumpf: 0.45 };
+  // =========================================================================
+  // PEGELKARTEN DER MOTOREN. Erzeugt von tools/motor_pegel.js, nicht von Hand aendern.
+  // =========================================================================
+  // Je Motor: Stempel des Datenblatts, dann die Verstaerkung in Zehntel dB (15 Drehzahlen Vollgas, 5 Teillast, 5 Schub; siehe
+  // motorSynthAntwort in 80f). Spart beim ersten Anhoeren 0,3 s je Motor, auf dem Handy das Fuenffache. Passt der Stempel nicht
+  // mehr zum Datenblatt, misst die App selbst.
+  const MOTOR_PEGEL = {
+    p992gt3r: 'hkfhz8 401 388 372 350 330 314 300 287 273 261 247 240 235 235 233 429 363 284 233 232 416 335 256 205 188',
+    m4gt3: 'mxxx3 435 422 411 400 384 361 335 312 294 276 256 231 206 190 182 468 399 327 287 269 451 357 282 250 240',
+    mustang: 'c7zoe0 364 374 388 362 323 280 235 229 217 210 202 207 211 214 217 425 365 279 240 243 422 336 262 223 210',
+    mustang2v: 'x5imvj 292 285 277 261 244 229 221 225 228 230 206 186 174 179 188 312 274 233 212 224 350 284 226 188 192',
+    c6r: '5knm4d 381 371 356 332 300 269 242 223 204 189 175 185 191 193 190 364 319 257 221 210 314 289 254 216 191',
+    c5r: '18cyp9z 323 291 292 275 261 246 236 226 214 201 194 199 209 217 215 365 304 249 225 220 409 355 301 264 244',
+    z06gt3r: '27ujad 397 364 335 307 286 269 244 218 195 186 202 233 220 235 235 435 289 243 234 241 392 228 236 176 162',
+    amggt3: '1b2j3yk 342 337 293 323 280 262 239 226 211 196 179 186 190 191 190 350 317 224 188 195 366 288 201 179 188',
+    amg_gt3: 'uz9kun 312 304 296 287 278 269 256 240 223 212 212 227 242 252 249 327 305 278 264 260 384 347 283 239 226',
+    amg_gt3_dunkel: '1nf78x2 267 245 225 169 194 184 171 147 137 172 201 191 178 166 157 249 176 192 212 196 292 243 236 227 208',
+    f296gt3: 'af3k1m 445 429 426 426 415 394 362 334 312 294 273 260 250 260 243 497 418 329 271 242 443 345 270 211 171',
+    huracan: '1itz0wo 390 369 352 329 295 256 165 229 255 253 239 203 203 197 198 442 336 250 222 219 351 258 211 175 155',
+    huracan_gt3_evo: '18e4xcq 364 343 319 305 313 265 238 218 226 244 237 230 226 228 232 390 310 220 194 234 364 246 183 161 161',
+    vantagegt3: '1r3hrxr 402 409 419 426 417 416 331 375 330 320 304 303 301 301 300 452 430 397 378 376 460 382 307 304 303',
+    f1_2026: '12idvja 424 404 399 333 291 248 219 196 182 168 158 162 184 223 205 411 352 270 242 226 325 264 209 186 188',
+    rs5dtm: '1pudsg5 411 402 394 382 362 334 299 269 243 226 215 209 203 197 188 433 390 347 314 281 454 306 300 287 248',
+    impalanascar: '8hmy90 334 280 334 326 321 297 265 235 209 192 181 181 189 200 209 380 298 234 219 225 333 256 214 197 174',
+    gt40: 'ub1a3v 354 341 328 299 273 209 249 228 243 252 251 229 193 125 142 383 330 259 264 265 356 329 292 276 281',
+    lolat70: '1vbfomx 388 367 342 315 264 225 196 190 188 186 154 162 222 189 182 364 303 205 134 168 306 262 201 151 136',
+    f330p4: '1aroac0 362 352 343 332 329 318 298 247 175 197 199 210 225 241 249 330 308 289 272 264 269 242 217 205 197',
+    mc12: 'd1ntim 416 336 269 260 269 280 278 274 57 157 164 152 198 205 135 415 234 241 146 117 332 241 172 147 142',
+    listerstorm: 'hmgrdr 346 332 297 268 153 315 322 295 273 267 270 268 284 245 268 301 292 290 289 286 398 311 224 234 259',
+    p935k4: '1erkopr 380 377 373 365 356 343 325 304 282 261 242 226 215 206 202 343 326 303 283 269 272 263 248 230 219',
+    capri_zakspeed: 'j9couo 333 320 278 245 228 220 214 200 192 189 190 187 179 170 161 330 300 283 280 267 348 299 262 249 237',
+    countach: '1num0kf 391 384 373 356 340 319 337 322 234 231 295 281 282 273 263 367 348 320 285 264 320 301 283 270 254',
+    demon: '5toyy8 427 282 396 360 369 361 339 315 298 287 275 260 243 231 218 474 378 323 312 298 489 393 323 298 289',
+    mustang68: 'pzxyn0 308 268 244 208 181 159 152 144 137 119 108 101 102 103 101 363 221 150 120 114 313 228 159 115 93',
+    blazer90: '1vkm23d 338 306 313 298 279 258 245 240 227 211 184 182 171 163 155 364 310 245 204 191 318 290 244 209 201',
+    fordtudor37: '12bd1yt 304 308 303 299 287 277 263 249 235 223 220 221 220 215 192 295 268 242 224 206 229 213 199 192 180',
+    impreza99: 'mwmyy8 452 413 390 355 324 300 287 281 278 277 277 277 280 288 287 521 395 362 356 349 527 440 381 352 334',
+    kaefer1300: '14c4kqx 320 314 300 274 246 226 218 216 208 192 174 166 168 172 176 314 284 231 188 200 238 233 232 225 225',
+    fusca1500: 'elrk9x 319 302 280 277 277 253 233 219 216 221 226 232 231 233 230 360 298 251 248 257 398 309 247 226 219',
+    boxster986: '3os5fl 317 319 300 274 269 208 249 291 247 231 251 274 291 298 300 363 276 219 254 284 315 226 136 194 228',
+    sd_v8gt: '1no0s6l 394 323 332 321 306 284 255 236 205 195 195 216 231 239 242 436 343 241 242 267 397 284 202 168 149',
+    sd_v10: '1e5lk2p 386 379 363 341 304 295 226 266 272 278 269 262 257 263 247 431 328 234 201 209 418 259 214 205 191',
+    sd_v8muscle: 'dvd1nd 385 368 337 321 299 280 264 253 244 233 225 220 217 214 214 390 340 271 237 245 406 335 274 239 220',
+    sd_v8alt: '7t6n6a 373 360 271 331 307 298 284 272 265 252 245 241 249 259 270 358 329 288 277 288 316 293 273 263 254',
+    sd_v12: '1dylr2z 440 421 399 344 346 316 302 231 142 160 175 136 186 211 207 476 359 264 211 194 405 284 208 181 157',
+    sd_v12weich: '1k84rrf 342 335 327 310 291 219 325 261 188 194 190 188 192 177 192 356 302 238 212 205 375 274 182 172 173',
+    sd_toro: '1ura6t 466 452 430 400 375 359 353 306 180 199 222 203 247 256 261 482 419 345 278 258 436 339 240 226 204',
+    sd_v5r: 'eb2681 346 367 343 332 310 291 269 248 228 217 218 230 239 244 243 382 335 270 255 266 377 317 273 261 259',
+    sd_lynx: 'to0c0v 437 407 375 361 352 345 327 303 282 260 240 221 208 204 203 444 379 354 326 292 509 381 312 286 278',
+    sd_fmc: '1rph538 375 361 337 298 250 238 232 213 198 182 181 185 197 195 196 338 304 247 206 206 299 268 222 179 152',
+    sd_boxer: '1tij0wl 399 379 342 288 245 259 286 206 135 136 134 141 143 108 38 380 282 217 135 47 400 257 191 140 107',
+    sd_boxer_dunkel: '7selm8 352 339 325 306 289 278 262 250 227 232 236 250 251 242 231 399 322 261 236 231 354 296 259 228 216',
+    sd_carson: '1qkuhlj 377 365 348 326 306 291 276 240 200 199 214 205 206 202 195 427 339 276 241 208 405 311 249 221 205',
+    sd_cavallo: 'wgkxi4 408 397 385 369 351 329 310 286 270 219 265 277 289 294 296 448 383 283 270 281 446 359 261 215 215',
+    sd_nsx: '7r9cie 500 473 444 338 367 364 338 304 282 258 299 234 282 313 298 493 344 322 298 274 506 399 316 265 226',
+    sd_spirit: '1rt7r8t 374 333 319 309 309 276 237 214 204 205 208 206 205 204 211 403 324 251 228 237 435 308 219 192 185',
+    sd_archer: 'jgfshv 392 368 345 306 307 299 307 252 200 224 235 242 237 219 196 444 331 285 247 208 446 303 232 216 196',
+    sd_vortex: '1amiyev 364 338 295 313 264 202 227 225 208 177 188 180 169 132 144 360 322 258 186 179 414 279 241 216 199',
+    sd_kongei: '38722r 452 429 407 380 359 336 311 290 265 240 207 174 148 134 133 508 393 322 279 251 474 349 249 201 188',
+    mustanggt3_v: '145920b 282 282 279 283 236 197 226 240 214 190 169 182 198 216 225 316 311 274 201 254 340 316 274 233 234',
+    mc12gt1_v: 's2v1fz 419 378 366 297 325 314 286 257 114 188 234 216 261 274 286 469 318 301 283 276 408 251 173 213 213',
+    ral_yaris: 'zw2pt9 375 351 320 284 271 265 257 249 244 246 247 246 242 237 233 358 339 330 328 318 395 331 291 273 245',
+    ral_s1: '107kvvo 394 371 340 305 279 263 256 249 234 212 190 174 159 145 132 429 339 296 259 230 395 329 266 223 198',
+    ral_s4: '9sxca 401 373 342 304 278 264 260 257 250 235 223 214 210 205 200 406 365 334 311 300 422 340 288 258 236',
+    ral_rs200: '1b8alyx 464 398 388 369 362 350 332 312 292 269 245 217 232 241 248 468 441 392 337 324 455 373 296 254 224',
+    ral_205: '1ld35ku 381 321 297 278 271 267 269 274 269 252 223 221 218 219 218 378 355 334 312 304 417 327 298 266 244',
+    ral_delta: '171692s 430 436 431 380 311 332 330 345 309 298 296 303 304 302 299 480 453 430 414 419 517 443 396 357 336',
+    ral_impreza: 'tiq5zj 422 403 380 359 344 332 315 298 279 264 250 239 230 222 217 451 400 354 314 283 451 354 291 256 223',
+    ral_evo6: 'dx38op 385 371 346 324 295 338 298 274 246 228 221 219 217 214 208 411 380 350 335 331 448 347 296 270 251',
+    ral_celica: 'r0wk7x 490 472 437 361 385 374 382 345 325 299 283 265 257 252 252 440 421 415 365 338 470 405 353 310 269',
+    ral_cosworth: '4210c3 341 326 307 286 270 280 232 205 202 198 184 163 151 150 164 351 315 273 255 254 376 259 212 199 191',
+    ral_wrc: '13jjiuk 428 402 416 409 346 276 264 261 270 269 259 249 243 241 238 465 420 357 333 341 490 411 341 299 278',
+    ral_stratos: '1vi26lt 365 350 333 309 289 268 250 230 214 203 198 198 199 202 204 334 296 239 207 209 295 269 225 188 175',
+    ral_bda: '1he6uu5 319 326 298 256 261 254 227 208 205 216 239 236 238 239 243 320 252 237 263 271 262 233 212 197 174',
+    ral_131: 'jr79bz 382 379 370 353 331 319 306 315 260 289 295 297 273 243 189 354 340 328 306 202 276 280 280 247 186',
+    ral_e30: 'fjvbfj 373 357 334 311 277 250 202 203 179 201 224 249 261 253 244 350 313 256 228 234 317 262 212 177 160',
+    ral_911: 'ujhl7g 237 239 209 197 200 215 222 216 205 199 200 204 205 205 203 261 199 209 215 207 245 217 201 191 176',
+    ral_r5: '2c9es6 428 423 403 378 308 351 347 343 322 297 276 260 248 238 231 384 371 346 315 294 328 304 278 255 240',
+    ral_alpine: 'j09px2 367 363 354 348 340 327 299 269 208 259 275 272 270 170 136 332 320 299 238 150 277 266 248 193 124',
+    ral_fulvia: '1bl1r5v 357 354 347 338 330 317 298 278 263 260 263 266 251 231 164 335 310 284 245 173 255 255 247 206 155',
+    ral_mini: '16yyq87 262 248 233 217 207 179 150 131 119 117 123 130 133 130 128 261 216 177 166 164 217 193 172 170 165',
+  };
   // =========================================================================
   // DER LIVE GERECHNETE MOTORKLANG IN DER APP (v2.0.9, v2.0.12)
   // =========================================================================
@@ -103198,17 +103373,22 @@
     if (!M[name]) { const s = atob(AUSPUFF_IR[name] || AUSPUFF_IR.offen), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); M[name] = new Int16Array(b.buffer, 0, b.length >> 1); }
     return M[name];
   }
-  // Der Lautheitsausgleich ist der teure Teil der Vorbereitung und haengt nur am Datenblatt: gemerkt im Browser, damit ein Handy
-  // ihn je Motor nur einmal rechnet. MOTOR_KLANG_STAND hochzaehlen, wenn sich am Kern der Klang aendert.
-  const MOTOR_KLANG_STAND = 1, MOTOR_KLANG_STORE = 'omegasim-motor-ausgleich';
-  function motorAusgleichSchluessel(k) { let h = 7; const s = JSON.stringify(MOTOR_SYNTH[k]) + '|' + audioCtx.sampleRate; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return k + ':' + (h >>> 0).toString(36); }
+  // Die Pegelkarte ist der teure Teil der Vorbereitung und haengt nur am Datenblatt. Die mitgelieferten Motoren haben ihre schon
+  // fertig dabei (80f3), eigene Motoren werden einmal gemessen und im Browser gemerkt.
+  const MOTOR_KLANG_STORE = 'omegasim-motor-ausgleich';
+  // Ueber 50 kHz Tonrate klingt der Kern oben etwas anders, dort wird immer gemessen.
+  function motorPegelkarte(k, sr) {
+    const w = sr < 50000 && MOTOR_SYNTH[k] && Object.prototype.hasOwnProperty.call(MOTOR_PEGEL, k) ? MOTOR_PEGEL[k].split(' ') : [];
+    return w.length === 26 && w[0] === motorBlattStempel(MOTOR_SYNTH[k]) ? w.slice(1).map((x) => x / 10) : null;
+  }
+  function motorAusgleichSchluessel(k) { return k + ':' + motorBlattStempel(MOTOR_SYNTH[k]) + '-' + audioCtx.sampleRate; }
   function motorAusgleichLager() {
     if (!MS.lager) { try { MS.lager = JSON.parse(localStorage.getItem(MOTOR_KLANG_STORE) || 'null'); } catch (e) { MS.lager = null; } if (!MS.lager || MS.lager.stand !== MOTOR_KLANG_STAND) MS.lager = { stand: MOTOR_KLANG_STAND, w: {} }; }
     return MS.lager.w;
   }
-  function motorAusgleichLesen(k) { if (!MOTOR_SYNTH[k]) return null; const v = motorAusgleichLager()[motorAusgleichSchluessel(k)]; return Array.isArray(v) && v.length === 15 && v.every((x) => x > 0 && x < 1e4) ? v : null; }
+  function motorAusgleichLesen(k) { if (!MOTOR_SYNTH[k]) return null; const fest = motorPegelkarte(k, audioCtx.sampleRate); if (fest) return fest; const v = motorAusgleichLager()[motorAusgleichSchluessel(k)]; return Array.isArray(v) && v.length === 25 && v.every((x) => Number.isFinite(x) && Math.abs(x) < 120) ? v : null; }
   function motorAusgleichMerken(k, a) {
-    if (!MOTOR_SYNTH[k]) return;   // Probe der Motorwerkstatt
+    if (!MOTOR_SYNTH[k] || motorPegelkarte(k, audioCtx.sampleRate)) return;   // Probe der Motorwerkstatt oder schon dabei
     const L = motorAusgleichLager(), s = motorAusgleichSchluessel(k);
     for (const x of Object.keys(L)) if (x !== s && x.slice(0, x.lastIndexOf(':')) === k) delete L[x];   // altes Datenblatt
     L[s] = a.map((v) => +v.toPrecision(4));
@@ -103233,7 +103413,7 @@
     } catch (e) { MS.arbeiter = false; }
     return MS.arbeiter;
   }
-  // Einen Motor spielbereit machen (beim ersten Mal rund 200 ms im Web Worker, danach 20; auf dem Handy das Fuenffache). Mehrfach rufen schadet nicht.
+  // Einen Motor spielbereit machen (rund 20 ms im Web Worker, ohne Pegelkarte beim ersten Mal 300; auf dem Handy das Fuenffache). Mehrfach rufen schadet nicht.
   function motorKlangHolen(k) {
     const P = MS.an && audioCtx ? motorSynthSatz(k) : null;
     if (!P) return Promise.resolve(false);
@@ -129300,6 +129480,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const MB_REGLER = { liter: [' l', 1], leerlauf: ['/min', 0], begrenzer: ['/min', 0], lader: [' bar', 1], rohr: [' m', 1], groesse: ['×', 2], ungleich: ['', 2], knallen: ['', 2], ansaugen: ['', 2], mechanik: ['', 2], hoehen: [' dB', 1], bass: [' dB', 1] };
   const MB_BAUNAMEN = { R3: 'Reihen-3', R4: 'Reihen-4', 'R4-421': 'Reihen-4, Fächer 4-2-1', R5: 'Reihen-5', R6: 'Reihen-6', V4: 'V4', B4: 'Boxer-4, ungleiche Krümmer', 'B4-gleich': 'Boxer-4, gleiche Krümmer', V6: 'V6', 'V6-90': 'V6, 90 Grad', B6: 'Boxer-6', V8: 'V8, Cross-Plane', 'V8-X': 'V8, Cross-Plane, Bänke verbunden', 'V8-flach': 'V8, Flat-Plane', V10: 'V10', V12: 'V12' };
   const MB_AUSPUFFNAMEN = { offen: 'offene Rohre', renn: 'Rennanlage', kurz: 'kurze Rohre', sport: 'Sportauspuff', kernig: 'kerniger Sportauspuff', serie: 'Serienauspuff', dumpf: 'dumpfe Töpfe', topf: 'kleiner Topf' };
+  const MB_STIMMNAMEN = { neutral: 'neutral', dunkel: 'dunkel', rund: 'rund', hohl: 'hohl', nasal: 'nasal', blechern: 'blechern', heiser: 'heiser', scharf: 'scharf', voll: 'voll und breit' };
   let mbBasis = {}, mbProbe = null;
   const mbEl = (id) => $('mb-' + id);
   function mbAblage() { try { const o = JSON.parse(localStorage.getItem(MB_STORE) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
@@ -129316,6 +129497,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function mbSchreiben(D) {
     mbBasis = Object.assign({}, D); const V = Object.assign(mbVorgabe(D), D);
     mbEl('bau').value = D.bau; mbEl('auspuff').value = D.auspuff || 'sport';
+    mbEl('farbe').options[0].disabled = !Array.isArray(D.farbe); mbEl('farbe').value = motorStimme(D, mbEl('name').value.trim());   // '' = eigene Kurve
     for (const k of Object.keys(MB_REGLER)) mbEl(k).value = V[k];
     mbEl('auto').value = (D.autos || [])[0] || ''; if (mbEl('auto').selectedIndex < 0) mbEl('auto').value = '';
     mbZeigen();
@@ -129323,8 +129505,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function mbLesen() {
     const D = Object.assign({}, mbBasis, { bau: mbEl('bau').value, auspuff: mbEl('auspuff').value }), V = mbVorgabe(D);
     delete D.autos; delete D.name;
+    // Die Klangfarbe steht immer dabei, sonst suchte sich der Motor nach dem Speichern eine andere aus, als man gehoert hat.
+    if (mbEl('farbe').value) D.farbe = mbEl('farbe').value; else if (!Array.isArray(D.farbe)) D.farbe = 'neutral';
     // Zuendfolge und Bankwinkel gehoeren zur Bauart: mit einer anderen gelten sie nicht mehr.
-    if (mbBasis.bau !== D.bau) for (const k of ['folge', 'enden', 'vereint', 'bohrung', 'hub', 'sammel', 'kruemmer']) delete D[k];
+    if (mbBasis.bau !== D.bau) for (const k of ['folge', 'enden', 'vereint', 'bohrung', 'hub', 'sammel', 'kruemmer', 'bankweg', 'bank2', 'fern']) delete D[k];
     if (Math.abs(+mbEl('liter').value - (mbBasis.liter || 0)) > 0.051) { delete D.bohrung; delete D.hub; }
     for (const k of Object.keys(MB_REGLER)) {
       const v = +mbEl(k).value, schritt = +mbEl(k).step || 1, alt = mbBasis[k];
@@ -129341,7 +129525,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const kurz = String(D.name || 'meinmotor').normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'motor';
     return (/^\d/.test(kurz) ? 'm' + kurz : kurz) + ': { ' + alle.filter((k) => D[k] !== undefined).map((k) => k + ': ' + w(D[k])).join(', ') + ' },';
   }
-  const MB_FELDER = ['name', 'bau', 'liter', 'leerlauf', 'begrenzer', 'lader', 'kompressor', 'auspuff', 'rohr', 'groesse', 'nocken', 'kruemmer', 'ungleich', 'bohrung', 'hub', 'verdichtung', 'knallen', 'ansaugen', 'mechanik', 'unrund', 'rau', 'hoehen', 'bass', 'laut', 'enden', 'vereint', 'folge', 'autos'];
+  const MB_FELDER = ['name', 'bau', 'liter', 'leerlauf', 'begrenzer', 'lader', 'kompressor', 'auspuff', 'rohr', 'groesse', 'nocken', 'kruemmer', 'ungleich', 'bohrung', 'hub', 'verdichtung', 'knallen', 'ansaugen', 'mechanik', 'unrund', 'rau', 'farbe', 'hoehen', 'bass', 'laut', 'anstieg', 'schub', 'leer', 'enden', 'vereint', 'bankweg', 'bank2', 'fern', 'sammel', 'saugrohr', 'folge', 'autos'];
   // Liest eine Katalogzeile oder JSON, ohne sie auszufuehren. Gibt { D } oder { fehler: [...] } zurueck.
   function mbZeileLesen(text) {
     let s = String(text || '').replace(/\/\/[^\n]*$/gm, '').trim().replace(/,\s*$/, ''); const a = s.indexOf('{'); if (a < 0) return { fehler: ['{ … }'] };
@@ -129414,6 +129598,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     fuelle('vorlage', Object.keys(MOTOR_SYNTH).map((k) => [k, MOTOR_SYNTH[k].name || namen[k] || auto[k] || k.replace(/^ral_/, 'Rallye: '), true]), t('Vorlage wählen'));
     fuelle('bau', Object.keys(MOTOR_BAUARTEN).map((k) => [k, t(MB_BAUNAMEN[k] || k)]));
     fuelle('auspuff', Object.keys(MOTOR_AUSPUFF).map((k) => [k, t(MB_AUSPUFFNAMEN[k] || k)]));
+    fuelle('farbe', Object.keys(MOTOR_STIMMEN).map((k) => [k, t(MB_STIMMNAMEN[k] || k)]), t('eigene Kurve'));
     fuelle('auto', vfAutoListe().concat(typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : []).filter((a) => a.v !== 'hubschrauber' && a.v !== VF_HELI_EC135 && a.v !== VF_FLUGZEUG && a.v !== VF_FLUG_P51).map((a) => [a.v, a.name, true]), t('keinem'));
     fuelle('liste', Object.keys(mbAblage()).sort().map((n) => [n, n, true]), t('eigene Motoren'));
   }
@@ -129431,7 +129616,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   if (mbEl('block')) {
     mbListen(); mbSchreiben(MOTOR_SYNTH.sd_v8gt);
-    for (const k of ['bau', 'auspuff', 'auto', ...Object.keys(MB_REGLER)]) mbEl(k).addEventListener(/^(bau|auspuff|auto)$/.test(k) ? 'change' : 'input', mbGeaendert);
+    for (const k of ['bau', 'auspuff', 'farbe', 'auto', ...Object.keys(MB_REGLER)]) mbEl(k).addEventListener(/^(bau|auspuff|farbe|auto)$/.test(k) ? 'change' : 'input', mbGeaendert);
     mbEl('name').addEventListener('input', mbZeigen);
     mbEl('vorlage').addEventListener('change', () => { const D = MOTOR_SYNTH[mbEl('vorlage').value]; if (!D) return; mbSchreiben(Object.assign({}, D, { autos: undefined })); mbGeaendert(); });
     mbEl('listen').addEventListener('click', () => mbStart('fahrt'));
@@ -179759,12 +179944,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (fehlt.length) f.push('ohne Parametersatz: ' + fehlt.join(', '));
       let ms = 0, sek = 0;
       for (const k of Object.keys(MOTOR_SYNTH).filter((x) => !/^eigen:/.test(x))) {
-        const P = motorSynthSatz(k), d = D && D[k];
+        const P = motorSynthSatz(k), d = D && D[k], karte = motorPegelkarte(k, sr); if (!karte) f.push(k + ': Pegelkarte fehlt oder passt nicht mehr (node tools/motor_pegel.js)');
         // Begrenzer, Lader und Knallfreude wie bei den Schleifen; der Leerlauf darf tiefer liegen (manche Aufnahme begann erst bei 2000).
         if (d && (d.limiterRpm !== P.max || !(P.min >= 500 && P.min <= d.idleRpm) || (d.turbo && !P.turbo) || d.crackle !== P.knall)) f.push(k + ': Band ' + P.min + '-' + P.max + ' statt ' + d.idleRpm + '-' + d.limiterRpm);
         if (d && d.cylinders && d.cylinders !== P.zyl.length) f.push(k + ': ' + P.zyl.length + ' statt ' + d.cylinders + ' Zylinder');
         if (P.gruppen.reduce((n, g) => n + g.n, 0) !== P.zyl.length || P.zyl.some((z, i) => !(z.winkel >= 0 && z.winkel < 1) || (i && z.winkel <= P.zyl[i - 1].winkel) || !P.gruppen[z.gruppe]) || P.gruppen.some((g) => !P.vereint && !P.enden[g.ende])) f.push(k + ': Zuendfolge');
-        const K = motorSynthKern(sr); K.samen(99); K.setze(P); K.start(P.min + 0.8 * (P.max - P.min), 1);
+        const K = motorSynthKern(sr); K.samen(99); K.setze(Object.assign({}, P, { ausgleich: karte })); K.start(P.min + 0.8 * (P.max - P.min), 1);
         const t0 = performance.now(); stMotorLauf(K, 0.1, sr);
         const v = stMotorLauf(K, 0.15, sr); K.lastZ = 0; stMotorLauf(K, 0.12, sr); const s = stMotorLauf(K, 0.15, sr);
         ms += performance.now() - t0; sek += 0.52;
@@ -179777,7 +179962,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.slice(0, 8).join(' | ') : mass.join('; ') };
   });
   stAdd('Ton v2.0.9: Schalten, Begrenzer, Traktionskontrolle und Schubblubbern kommen aus den Zuendungen selbst', () => {
-    const f = [], mass = [], sr = 48000, P = motorSynthSatz('p992gt3r');
+    const f = [], mass = [], sr = 48000, P = motorSynthSatz('p992gt3r'); P.ausgleich = motorPegelkarte('p992gt3r', sr);
     try {
       const neu = (rpm, last, k) => { const Q = motorSynthSatz(k) || P, K = motorSynthKern(sr); K.samen(4242); K.setze(Q); K.start(rpm, last); stMotorLauf(K, 0.2, sr); return K; };
       // 1. Drehzahl = Zuendungen: sechs Zylinder bei 6000/min zuenden 300-mal je Sekunde.
@@ -179785,11 +179970,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // 2. Hochschalten: die Zuendung setzt aus, danach knallt es und der Motor ist wieder da.
       const vor = stMotorLauf(K, 0.1, sr); z = K.zuendungen; let kn = K.knaller;
       K.ereignis({ schnitt: 48, knall: 0.8 }); const im = stMotorLauf(K, 0.048, sr), zi = K.zuendungen - z, nach = stMotorLauf(K, 0.1, sr), zn = K.zuendungen - z - zi;
-      const q = stMotorRms(im[0], Math.round(0.02 * sr)) / stMotorRms(vor[0]);
-      if (zi > 1) f.push(zi + ' Zuendungen in der Schaltpause'); if (!(q < 0.7)) f.push('Schaltpause nicht leiser: ' + q.toFixed(2));
+      // Seit v2.0.16 sitzt der Schaltschlag am Anfang der Pause (wie bis v1.9.x): hoerbar, aber nicht lauter als der Motor. Dass nichts klackt, prueft "kein Knacken".
+      const q = stMotorRms(im[0]) / stMotorRms(vor[0]); if (zi > 1) f.push(zi + ' Zuendungen in der Schaltpause'); if (!(q > 0.35 && q < 2)) f.push('Schaltschlag ' + q.toFixed(2) + '-mal so laut wie der Motor');
       if (zn < 27) f.push('nach dem Schalten nur ' + zn + ' Zuendungen'); if (K.knaller === kn) f.push('kein Knall nach dem Schalten');
       if (!(stMotorRms(nach[0]) > stMotorRms(vor[0]) * 0.8)) f.push('Motor kommt nicht wieder');
-      mass.push('Schaltpause ' + (20 * Math.log10(q)).toFixed(0) + ' dB');
+      mass.push('Schaltschlag ' + (20 * Math.log10(q)).toFixed(0) + ' dB gegen den Motor');
       // 3. Begrenzer: echte Aussetzer im Wechsel, und danach wieder rund.
       let a = K.aussetzer; z = K.zuendungen; K.ereignis({ begr: true }); stMotorLauf(K, 0.5, sr); const anteil = (K.aussetzer - a) / (K.aussetzer - a + K.zuendungen - z);
       if (!(anteil > 0.25 && anteil < 0.7)) f.push('Begrenzer laesst ' + Math.round(anteil * 100) + ' % aus');
@@ -179809,6 +179994,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+  // A-bewerteter Pegel am linken Ohr bei fester Drehzahl (Anteil 0..1) und Last, mit der mitgelieferten Pegelkarte
+  const stMotorDbA = (k, u, last) => {
+    const sr = 48000, N = 32768, n = 16384, P = Object.assign({}, motorSynthSatz(k), { ausgleich: motorPegelkarte(k, 48000) }), A = motorSynthAntwort(P, sr, motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE, motorSynthKern, motorSynthFFT, P.ausgleich), K = motorSynthKern(sr);
+    K.samen(21); K.setze(P); K.start(P.min + u * (P.max - P.min), last, 2); stMotorLauf(K, 0.1, sr); const x = stMotorOhr(stMotorLauf(K, n / sr, sr), A.ir), a = new Float64Array(N), b = new Float64Array(N); let e = 0; for (let i = 0; i < n; i++) a[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)); motorSynthFFT(a, b);
+    for (let i = 1; i < N / 2; i++) { const q = Math.pow(i * sr / N, 2), g = 148693636 * q * q / ((q + 424.36) * Math.sqrt((q + 11599.29) * (q + 544496.41)) * (q + 148693636)) * 1.2589; e += (a[i] * a[i] + b[i] * b[i]) * g * g; } return 10 * Math.log10(e * 2 / (N * n) / 0.375 + 1e-20);
+  };
   stAdd('Ton v2.0.9: Auspuffantwort (sofort da, gleich laut je Motor, mono ohne Ausloeschung) und in sich geschlossener Text fuer Tonfaden und Web Worker', () => {
     const f = [], mass = [], sr = 48000;
     try {
@@ -179823,10 +180014,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // Pegel: 0,1 s Vollgas durch die Antwort gefaltet, Kopfhoerer links.
         const K = motorSynthKern(sr); K.samen(977); K.setze(P); K.start(P.min + 0.8 * (P.max - P.min), 1); stMotorLauf(K, 0.1, sr); const [a, b] = stMotorLauf(K, 0.26, sr), n = 2400, von = a.length - n, L = new Float32Array(n), M = ir[0].length;
         for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < M; j++) s += a[von + i - j] * ir[0][j] + b[von + i - j] * ir[2][j]; L[i] = s; }
-        const dB = 20 * Math.log10(stMotorRms(L)); pegel.push(dB); if (!(dB > -20 && dB < -5)) f.push(k + ': ' + dB.toFixed(1) + ' dB');
+        const dB = 20 * Math.log10(stMotorRms(L)); if (!(dB > -24 && dB < -5)) f.push(k + ': ' + dB.toFixed(1) + ' dB');
       }
-      if (Math.max(...pegel) - Math.min(...pegel) > 6) f.push('Motoren verschieden laut: ' + pegel.map((x) => x.toFixed(1)).join('/'));
-      mass.push('Pegel ' + pegel.map((x) => x.toFixed(1)).join(' / ') + ' dB');
+      // Gehoerrichtig (A-bewertet) gleich laut unter Vollgas; Schub und Leerlauf deutlich leiser. Tiefe Motoren duerfen etwas leiser sein (Deckel).
+      for (const k of ['p992gt3r', 'mustang2v', 'f296gt3', 'f1_2026', 'boxster986', 'kaefer1300', 'ral_s1']) {
+        const v = stMotorDbA(k, 0.95, 1), s = stMotorDbA(k, 0.75, 0), l = stMotorDbA(k, 0, 0); pegel.push(v); if (!(s < v - 4 && l < v - 8)) f.push(k + ': Vollgas ' + v.toFixed(1) + ', Schub ' + s.toFixed(1) + ', Leerlauf ' + l.toFixed(1));
+      }
+      if (Math.max(...pegel) - Math.min(...pegel) > 8) f.push('Motoren verschieden laut: ' + pegel.map((x) => x.toFixed(1)).join('/'));
+      mass.push('Vollgas ' + pegel.map((x) => x.toFixed(1)).join(' / ') + ' dB(A)');
       // Der Text fuer den Web Worker rechnet ohne die App dasselbe.
       const P = motorSynthSatz('sd_nsx'), extern = new Function([motorSynthKern, motorSynthFFT, motorSynthAntwort].map(String).join('\n') + '\nreturn motorSynthAntwort(arguments[0], 48000, arguments[1], arguments[2], motorSynthKern, motorSynthFFT).ir;')(structuredClone(P), motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE), hier = stMotorAntwort(P, 48000).ir;
       if (extern.some((x, i) => x.some((v, j) => v !== hier[i][j]))) f.push('Web Worker rechnet anders');
@@ -179926,13 +180121,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       for (const k of L) { F.push(stMotorTerzen(motorSynthSatz(k), 48000)); await new Promise((r) => setTimeout(r)); }
       const d = []; for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const e = Math.sqrt(F[i].reduce((s, v, k) => s + (v - F[j][k]) ** 2, 0) / F[i].length); d.push([e, L[i] + '/' + L[j]]); }
       d.sort((a, b) => a[0] - b[0]); const mitte = d[d.length >> 1][0];
-      if (d[0][0] < 2.5) f.push('verwechselbar: ' + d.filter((x) => x[0] < 2.5).map((x) => x[1] + ' ' + x[0].toFixed(1)).join(', ')); if (mitte < 6) f.push('im Mittel nur ' + mitte.toFixed(1) + ' dB Abstand');
+      if (d[0][0] < 4) f.push('verwechselbar: ' + d.filter((x) => x[0] < 4).map((x) => x[1] + ' ' + x[0].toFixed(1)).join(', ')); if (mitte < 10) f.push('im Mittel nur ' + mitte.toFixed(1) + ' dB Abstand');
       mass = 'Abstand im Mittel ' + mitte.toFixed(1) + ' dB, am aehnlichsten ' + d[0][1] + ' ' + d[0][0].toFixed(1) + ' dB';
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
   stAdd('Ton v2.0.12: kein Knacken (Vollgas, Halbgas, Rollen und Leerlauf ohne Einzelknackser, Lastwechsel ohne Sprung) und Pegel unter der Uebersteuerung', () => {
-    const f = [], sr = 48000; let schlimm = 0, wo = '', spitze = 0;
+    const f = [], sr = 48000; let schlimm = 0, wo = '', spitze = 0, klack = 0;
     // Knackser = 2 ms, in denen die schnellsten Anteile (zweite Differenz) weit ueber ihrer Umgebung von 80 ms liegen
     const klicks = (x) => { const n = 96, m = Math.floor(x.length / n), e = []; for (let i = 0; i < m; i++) { let g = 0; for (let j = Math.max(2, i * n); j < (i + 1) * n; j++) g = Math.max(g, Math.abs(x[j] - 2 * x[j - 1] + x[j - 2])); e.push(g); } let z = 0; const laut = Math.max(...x.map(Math.abs)); for (let i = 0; i < m; i++) { const u = e.slice(Math.max(0, i - 20), i + 21).sort((a, b) => a - b), q = u[u.length >> 1]; if (e[i] > 6 * q && e[i] > 0.03 * laut) z++; } return z; };
     try {
@@ -179942,13 +180137,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           const K = motorSynthKern(sr); K.samen(77); K.setze(P); K.start(P.min + u * (P.max - P.min), l); const z = klicks(stMotorOhr(stMotorLauf(K, 1.4, sr), A.ir).subarray(19200)); if (z > schlimm) { schlimm = z; wo = k + ' ' + u + '/' + l; }
           if (z > 4) f.push(k + ' bei Drehzahl ' + u + ', Last ' + l + ': ' + z + ' Knackser je Sekunde');
         }
+        // Schalten und Gas weg: kein heller Klack (bis v2.0.15 bis zum 18-fachen der Umgebung), und der Motor kommt sofort mit voller Kraft wieder.
+        { const X = motorSynthKern(sr), T = [[], []], dazu = (r) => { T[0].push(...r[0]); T[1].push(...r[1]); }, oben = P.max * 0.94, unten = P.max * 0.7; X.samen(4242); X.setze(P); X.start(oben, 1); stMotorLauf(X, 0.2, sr); dazu(stMotorLauf(X, 0.2, sr));
+          for (let g = 0; g < 2; g++) { X.ereignis({ schnitt: 48, knall: P.knall * 0.95 }); for (let i = 1; i < 5; i++) { X.rpmZ = oben + (unten - oben) * i / 4; dazu(stMotorLauf(X, 0.012, sr)); } for (let i = 1; i < 31; i++) { X.rpmZ = unten + (oben - unten) * i / 30; dazu(stMotorLauf(X, 0.012, sr)); } }
+          X.lastZ = 0; for (let i = 0; i < 50; i++) { X.rpmZ = P.max * (0.94 - 0.003 * i); dazu(stMotorLauf(X, 0.012, sr)); }
+          const y = stMotorOhr(T.map((x) => Float32Array.from(x)), A.ir), n = 96, e = []; for (let i = 0; i < Math.floor(y.length / n); i++) { let g = 0; for (let j = Math.max(2, i * n); j < (i + 1) * n; j++) g = Math.max(g, Math.abs(y[j] - 2 * y[j - 1] + y[j - 2])); e.push(g); }
+          let gr = 0; for (let i = 60; i < e.length; i++) { const u = e.slice(Math.max(0, i - 20), i + 21).sort((a, b) => a - b); gr = Math.max(gr, e[i] / u[u.length >> 1]); } klack = Math.max(klack, gr); if (gr > 5) f.push(k + ': Klack beim Schalten oder im Schub (' + gr.toFixed(1) + '-fach)');
+          const R = motorSynthKern(sr); R.samen(1); R.setze(P); R.start(P.max * 0.74, 1); stMotorLauf(R, 0.2, sr); const ruhig = stMotorRms(stMotorLauf(R, 0.2, sr)[0]), w = Math.round(0.3 * sr), nach = 20 * Math.log10(stMotorRms(Float32Array.from(T[0].slice(w, w + 4800))) / ruhig); if (nach < -3) f.push(k + ': nach dem Schalten ' + nach.toFixed(1) + ' dB zu leise'); }
         // Gas auf und zu: der Kern darf nirgends springen.
         const K = motorSynthKern(sr); K.samen(3); K.setze(P); K.start(P.max * 0.6, 0); K.ereignis({ knallLaut: 0 }); let vor = 0, sprung = 0, gr = 0; for (let i = 0; i < 40; i++) { K.lastZ = i % 8 < 4 ? 1 : 0; const [a] = stMotorLauf(K, 0.05, sr); for (const v of a) { sprung = Math.max(sprung, Math.abs(v - vor)); gr = Math.max(gr, Math.abs(v)); vor = v; } } if (sprung > gr * 0.6) f.push(k + ': Sprung von ' + (sprung / gr).toFixed(2));
         // Spitze hinter dem Auspuff bei Vollgas oben (die Klemme greift ab 0,7 / 1,35 / 0,7 Regler)
         const X = motorSynthKern(sr); X.samen(9); X.setze(P); X.start(P.max * 0.95, 1); const sp = Math.max(...stMotorOhr(stMotorLauf(X, 0.3, sr), A.ir).map(Math.abs)); spitze = Math.max(spitze, sp); if (!(sp > 0.15 && sp < 1.1)) f.push(k + ': Spitze ' + sp.toFixed(2));
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
-    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'hoechstens ' + schlimm + ' je Sekunde' + (wo ? ' (' + wo + ')' : '') + ', Spitze ' + spitze.toFixed(2) };
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'hoechstens ' + schlimm + ' je Sekunde' + (wo ? ' (' + wo + ')' : '') + ', Schalten hoechstens das ' + klack.toFixed(1) + '-Fache der Umgebung, Spitze ' + spitze.toFixed(2) };
   });
   stAdd('Ton v2.0.12: die Tafel (Gegner, langsame Geraete) spielt denselben Motor fuer einen Bruchteil der Rechenzeit', () => {
     const f = []; let mass = '';
@@ -179969,8 +180171,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   stAdd('Motorenkatalog v2.0.12: jedes Datenblatt stimmt, ein neuer Motor braucht nur eine Zeile (Auswahl, Auto, Drehzahlband, Ersatz bei alten Schleifen)', () => {
     const f = [], k = 'probe_neu', alt = { an: MS.an, s: MOTOR_WAHLEN.map((id) => $(id) && $(id).value) };
     try {
-      for (const m of Object.keys(MOTOR_SYNTH)) { const e = motorBlattFehler(MOTOR_SYNTH[m]); if (e.length) f.push(m + ': ' + e[0]); if (!AUSPUFF_IR[motorSynthSatz(m).irName]) f.push(m + ': Auspuffantwort fehlt'); const fremd = Object.keys(MOTOR_SYNTH[m]).filter((x) => !MB_FELDER.includes(x) && !['saugrohr', 'sammel', 'bank2'].includes(x)); if (fremd.length) f.push(m + ': unbekannte Angabe ' + fremd.join(', ')); }
-      for (const [D, was] of [[{}, 'leer'], [{ bau: 'V9', liter: 3, leerlauf: 900, begrenzer: 7000 }, 'Bauart'], [{ bau: 'V8', liter: 300, leerlauf: 900, begrenzer: 7000 }, 'Hubraum'], [{ bau: 'V8', liter: 3, leerlauf: 5000, begrenzer: 6000 }, 'Drehzahl'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, auspuff: 'x' }, 'Auspuff']]) if (!motorBlattFehler(D).length) f.push('nimmt an: ' + was);
+      for (const m of Object.keys(MOTOR_SYNTH)) { const e = motorBlattFehler(MOTOR_SYNTH[m]); if (e.length) f.push(m + ': ' + e[0]); if (!AUSPUFF_IR[motorSynthSatz(m).irName]) f.push(m + ': Auspuffantwort fehlt'); const fremd = Object.keys(MOTOR_SYNTH[m]).filter((x) => !MB_FELDER.includes(x)); if (fremd.length) f.push(m + ': unbekannte Angabe ' + fremd.join(', ')); }
+      for (const [D, was] of [[{}, 'leer'], [{ bau: 'V9', liter: 3, leerlauf: 900, begrenzer: 7000 }, 'Bauart'], [{ bau: 'V8', liter: 300, leerlauf: 900, begrenzer: 7000 }, 'Hubraum'], [{ bau: 'V8', liter: 3, leerlauf: 5000, begrenzer: 6000 }, 'Drehzahl'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, auspuff: 'x' }, 'Auspuff'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, farbe: 'constructor' }, 'Klangfarbe'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, farbe: [1, 2] }, 'kurze Klangkurve']]) if (!motorBlattFehler(D).length) f.push('nimmt an: ' + was);
       // Vier Angaben genuegen.
       const D = { name: 'Probe <b>V8</b>', bau: 'V8', liter: 3.8, leerlauf: 1000, begrenzer: 7600, autos: ['probe_auto'] };
       MS.an = true; motorAnmelden(k, D, 'Neue Motoren');
@@ -179986,6 +180188,25 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     finally { if (MOTOR_SYNTH[k]) motorAbmelden(k); delete sampleEngine.band[k]; MS.an = alt.an; }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : Object.keys(MOTOR_SYNTH).length + ' Datenblaetter' };
   });
+  stAdd('Ton v2.0.16: jeder Motor hat seine Klangfarbe (benannt, eigene Kurve oder vom Namen gewaehlt), Pegelkarten stimmen und sparen die Messung', () => {
+    const f = [], alt = { ctx: audioCtx, lager: MS.lager }; let mass = '';
+    try {
+      const B = { bau: 'V8', liter: 5, leerlauf: 900, begrenzer: 7000 }, namen = Object.keys(MOTOR_STIMMEN), auto = {};
+      for (const n of namen) { if (MOTOR_STIMMEN[n].length !== 12) f.push(n + ': ' + MOTOR_STIMMEN[n].length + ' Werte'); if (motorStimme(Object.assign({}, B, { farbe: n }), 'x') !== n) f.push('benannte Stimme ' + n); }
+      if (motorStimme({ farbe: Array(12).fill(0) }, 'x') !== '') f.push('eigene Kurve hat einen Namen');
+      for (let i = 0; i < 40; i++) { const w = motorStimme(B, 'neuerwagen' + i); if (w !== motorStimme(B, 'neuerwagen' + i) || !namen.includes(w) || w === 'neutral') f.push('Wahl nach Namen: ' + w); auto[w] = 1; } if (Object.keys(auto).length < 6) f.push('nur ' + Object.keys(auto).length + ' Stimmen fuer 40 neue Autos');
+      // Zwei neue Wagen mit denselben technischen Daten klingen nicht gleich.
+      const a = motorSynthRechne(Object.assign({ name: 'Wagen A' }, B), 'a').farbe, b = ['B', 'C', 'D', 'E'].map((n) => motorSynthRechne(Object.assign({ name: 'Wagen ' + n }, B), n).farbe); if (b.every((x) => x === a)) f.push('gleiche Daten, gleiche Stimme');
+      // Pegelkarten: da fuer jeden Motor, bei 44,1 und 48 kHz gueltig, darueber und fuer geaenderte Blaetter nicht; zwei nachgemessen.
+      const fehlt = Object.keys(MOTOR_SYNTH).filter((k) => !/^eigen:/.test(k) && !motorPegelkarte(k, 44100)); if (fehlt.length) f.push('ohne Pegelkarte (node tools/motor_pegel.js): ' + fehlt.join(', ')); if (motorPegelkarte('p992gt3r', 96000) || motorPegelkarte('gibtsnicht', 48000)) f.push('Pegelkarte gilt zu weit');
+      for (const k of ['kaefer1300', 'rs5dtm']) { const x = motorPegelkarte(k, 48000), y = stMotorAntwort(motorSynthSatz(k), 48000).ausgleich, d = Math.max(...y.map((v, i) => Math.abs(v - x[i]))); if (y.length !== 25 || !(d < 0.5)) f.push(k + ': Pegelkarte ' + d.toFixed(1) + ' dB daneben (MOTOR_KLANG_STAND erhoehen, node tools/motor_pegel.js)'); }
+      audioCtx = { sampleRate: 48000 }; MS.lager = { stand: MOTOR_KLANG_STAND, w: {} }; if (!motorAusgleichLesen('p992gt3r')) f.push('Pegelkarte wird nicht benutzt'); motorAusgleichMerken('p992gt3r', Array(25).fill(1)); if (Object.keys(MS.lager.w).length) f.push('Mitgeliefertes landet im Browserspeicher');
+      const D = MOTOR_SYNTH.c5r; try { MOTOR_SYNTH.c5r = Object.assign({}, D, { liter: 6.9 }); if (motorPegelkarte('c5r', 48000) || motorAusgleichLesen('c5r')) f.push('veraltete Pegelkarte gilt weiter'); } finally { MOTOR_SYNTH.c5r = D; }
+      mass = namen.length + ' Stimmen, ' + (Object.keys(MOTOR_PEGEL).length) + ' Pegelkarten';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { audioCtx = alt.ctx; MS.lager = alt.lager; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass };
+  });
   stAdd('Motorwerkstatt v2.0.12: Motor aus Datenblatt (Vorlage, Regler, Zeile hin und zurueck, speichern, laden, loeschen, DE/EN/ES)', () => {
     const f = [], alt = localStorage.getItem(MB_STORE), felder = {}; for (const e of document.querySelectorAll('#mb-block input, #mb-block select, #mb-block textarea')) felder[e.id] = e.value; const bas = mbBasis;
     try {
@@ -179994,14 +180215,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const gleich = (a, b) => { const x = motorSynthRechne(a, 'x'), y = motorSynthRechne(b, 'x'); return JSON.stringify([x, [...x.vol], [...x.kAus]]) === JSON.stringify([y, [...y.vol], [...y.kAus]]); };
       mbEl('name').value = ''; for (const k of Object.keys(MOTOR_SYNTH)) { const D = MOTOR_SYNTH[k]; mbSchreiben(Object.assign({}, D, { autos: undefined })); const r = mbZeileLesen(mbZeile(mbLesen())); if (r.fehler) f.push(k + ': ' + r.fehler[0]); else if (!gleich(D, r.D)) f.push(k + ': veraendert'); }
       // Andere Bauart: Zuendfolge und Zylindermasse der Vorlage gelten nicht mehr.
-      mbSchreiben(MOTOR_SYNTH.amg_gt3); mbEl('bau').value = 'V12'; const v = mbLesen(); if (v.folge || v.bohrung || motorSynthRechne(v, 'x').zyl.length !== 12) f.push('V8-Zuendfolge im V12');
+      mbSchreiben(MOTOR_SYNTH.amg_gt3); mbEl('bau').value = 'V12'; const v = mbLesen(); if (v.folge || v.bohrung || v.bankweg || motorSynthRechne(v, 'x').zyl.length !== 12) f.push('V8-Zuendfolge im V12');
+      // Klangfarbe: der Katalog zeigt sich, eine andere gewaehlte steht in der Zeile, und ein Motor ohne eigene Kurve bietet keine an.
+      if (mbEl('farbe').value !== '' || !Array.isArray(v.farbe)) f.push('eigene Kurve geht verloren'); mbEl('farbe').value = 'heiser'; if (mbLesen().farbe !== 'heiser' || !/farbe: 'heiser'/.test(mbZeile(mbLesen()))) f.push('gewaehlte Klangfarbe fehlt'); mbSchreiben({ bau: 'R4', liter: 2, leerlauf: 900, begrenzer: 7000 }); if (!mbEl('farbe').value || mbEl('farbe').value !== mbLesen().farbe || !mbEl('farbe').options[0].disabled) f.push('Klangfarbe ohne Angabe: ' + mbEl('farbe').value);
       // Die Zeile wird gelesen, nicht ausgefuehrt; Unsinn wird abgelehnt.
       const gut = mbZeileLesen("  neu: { name: 'O\\'Neil \"X\"', bau: 'R5', liter: 2.1, leerlauf: 900, begrenzer: 7200, autos: ['a1'], boese: 1 },  // Notiz"); if (gut.fehler || gut.D.name !== 'O\'Neil "X"' || gut.D.boese !== undefined || gut.D.autos[0] !== 'a1') f.push('Zeile: ' + JSON.stringify(gut)); window.__mbx = 0; for (const x of ['', '{', '{ bau: (window.__mbx = 1) }', "{ bau: 'V8' }", '{ bau: "V8", liter: 1e9, leerlauf: 900, begrenzer: 7000 }', "{ bau: 'V8', liter: 4, leerlauf: 900, begrenzer: 7000, folge: '<img>' }"]) if (!mbZeileLesen(x).fehler) f.push('nimmt an: ' + x); if (window.__mbx) f.push('Zeile wurde ausgefuehrt'); delete window.__mbx;
       // Speichern, waehlen, laden, loeschen.
       mbSchreiben(MOTOR_SYNTH.ral_s1); mbEl('name').value = ''; if (mbSpeichern()) f.push('speichert ohne Namen'); mbEl('name').value = 'Selbsttest R5'; mbEl('auto').value = 'mustanggt3'; const vorher = vfMotorVon('mustanggt3'), an = MS.an; if (!mbSpeichern()) f.push('speichert nicht'); MS.an = true; if (vfMotorVon('mustanggt3') !== 'eigen:Selbsttest R5') f.push('eigener Motor geht nicht vor: ' + vfMotorVon('mustanggt3')); MS.an = an;
       if (![...$('sound-profile').options].some((o) => o.value === 'eigen:Selbsttest R5') || ![...mbEl('liste').options].some((o) => o.value === 'Selbsttest R5') || !mbAblage()['Selbsttest R5']) f.push('nicht in der Auswahl');
       mbLoeschen('Selbsttest R5'); if (MOTOR_SYNTH['eigen:Selbsttest R5'] || vfMotorVon('mustanggt3') !== vorher || Object.keys(mbAblage()).length) f.push('bleibt nach dem Loeschen');
-      for (const k of ['Motor aus Datenblatt', 'Probefahrt anhören', 'Neue Motoren', 'Eigene Motoren', ...Object.values(MB_AUSPUFFNAMEN), ...Object.values(MB_BAUNAMEN).filter((x) => !/^V\d+$/.test(x))]) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      for (const k of ['Motor aus Datenblatt', 'Probefahrt anhören', 'Neue Motoren', 'Eigene Motoren', 'Klangfarbe', 'eigene Kurve', ...Object.values(MB_STIMMNAMEN), ...Object.values(MB_AUSPUFFNAMEN), ...Object.values(MB_BAUNAMEN).filter((x) => !/^V\d+$/.test(x))]) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
       for (const k of Object.keys(MOTOR_BAUARTEN)) if (!MB_BAUNAMEN[k]) f.push('Bauart ohne Namen: ' + k);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { if (MOTOR_SYNTH['eigen:Selbsttest R5']) motorAbmelden('eigen:Selbsttest R5'); if (alt === null) localStorage.removeItem(MB_STORE); else localStorage.setItem(MB_STORE, alt); mbMenueNeu(); for (const id of Object.keys(felder)) if ($(id)) $(id).value = felder[id]; mbBasis = bas; mbZeigen(); mbSagen(' '); }
@@ -180303,6 +180526,42 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (['rp', 'feder', 'rallyeBlick'].some((k2) => VF_SPLIT_FELDER.indexOf(k2) < 0)) f.push('zwei Spieler teilen sich das Fahrwerk');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'Flug/Landung ' + mass.join(', ') };
+  });
+
+  // ---- v2.0.16 GEMELDET (23.12.2026): "Die staubwolken sind in verfolger modus auch sehr stark, evtl. Etwas weniger (vor allem keine staubwolken auf asphalt)" ----
+  stAdd('Rallye-Staub v2.0.16: keine Wolken auf trockenem Asphalt (auch nicht im Rutsch), Gischt im Regen, in den Verfolgerkameras weniger, kleiner und duenner, vor der Kamera durchsichtig', () => {
+    const f = [], alt = [vfKameraId, vfRauchStufe]; let mass = '';
+    try {
+      let kam = 'verfolger'; vfKameraId = () => kam; vfRauchStufe = () => 1;
+      stRallyeProbe((P) => {
+        // 0,3 s mit 20 m/s im vollen Rutsch, gezaehlt und gemittelt (kuerzer, als bis die Hoechstzahl von 70 Wolken erreicht ist).
+        const lauf = (belag, o) => {
+          o = o || {}; kam = o.kam || 'verfolger'; P.auf('rally_yaris', stRallyeStrecke(belag, { n: 60 }), 20);
+          const R = VF.rallye; R.regen = o.regen || 0; VF.abseits = !!o.abseits; VF.rauch = []; VF.staubSoll = 0;
+          VF.rp = { slide: 1, spin: 0.5, nutzung: 1.2, fz4: [3e3, 3e3, 3e3, 3e3], nutz4: [1, 1, 1, 1], fw: { landStaub: o.lande || 0 } };
+          for (let i = 0; i < 18; i++) vfRallyeStaubSchritt(1 / 60, 20);
+          const L = VF.rauch, m = (k) => L.reduce((a, q) => a + q[k], 0) / Math.max(1, L.length);
+          return { n: L.length, dicht: m('a0'), gross: m('s1'), ok: L.every((q) => q.staub && [q.x, q.y, q.z, q.boden, q.a0, q.s1].every(Number.isFinite)) };
+        };
+        const asphalt = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'asphalt');
+        for (const k of ['verfolger', 'haube', 'tv']) { const a = lauf(asphalt, { kam: k, lande: 1 }); if (a.n) f.push(a.n + ' Wolken auf trockenem Asphalt (' + k + ')'); }
+        const nass = lauf(asphalt, { regen: 1 }), rand = lauf(asphalt, { abseits: true }); if (!(nass.n >= 6)) f.push('keine Gischt im Regen: ' + nass.n); if (!(rand.n >= 4)) f.push('kein Staub neben dem Asphalt: ' + rand.n);
+        VF_RALLYE_SURFACES.forEach((s, i) => {
+          if (i === asphalt) return;
+          const v = lauf(i, {}), h = lauf(i, { kam: 'haube' }); if (!v.ok || !h.ok) f.push(s.id + ': unvollstaendige Wolken');
+          if (!(h.n >= 10)) f.push(s.id + ': am Auto kaum Staub (' + h.n + ')'); if (!(v.n >= 5 && v.n < 0.85 * h.n)) f.push(s.id + ': Verfolger ' + v.n + ' statt ' + h.n + ' Wolken');
+          if (!(v.dicht < 0.8 * h.dicht) || !(v.gross < 0.95 * h.gross)) f.push(s.id + ': Verfolger zu dicht ' + (v.dicht / h.dicht).toFixed(2) + ' oder zu gross ' + (v.gross / h.gross).toFixed(2));
+          if (!mass) mass = 'Asphalt 0, Regen ' + nass.n + ', ' + s.id + ' ' + v.n + '/' + h.n + ' in 0,3 s, Deckkraft ' + (v.dicht / h.dicht * 100).toFixed(0) + ' %';
+        });
+        // Durchsicht: am Auto voll, auf halbem Weg duenner, dicht vor der Kamera weg; Motorhaube und andere Modi unveraendert.
+        VF.x = 0; VF.y = 0; const auge = [0, 5, 20], s = (z) => vfRallyeStaubSicht({ staub: true, x: 0, z }, auge);
+        if (s(0) !== 1 || s(-15) !== 1 || !(s(10) > 0.05 && s(10) < 0.6) || s(17) !== 0) f.push('Durchsicht ' + [0, 10, 17].map((z) => s(z).toFixed(2)).join('/'));
+        if (vfRallyeStaubSicht({ staub: true, x: 0, z: 1 }, [0, 2, 2]) !== 1 || vfRallyeStaubSicht({ x: 0, z: 17 }, auge) !== 1) f.push('Motorhaube oder Reifenrauch durchsichtig');
+        VF.rallye = null; if (s(17) !== 1) f.push('Durchsicht auch ohne Rallye');
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { [vfKameraId, vfRauchStufe] = alt; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass };
   });
 
   // ---- v2.0.14 BESTELLT (23.12.2026): "Danach probier, die Grafik der anderen modi (performance, quality) auf etwas zu verbessern, ohne dass dabei fps

@@ -50313,12 +50313,12 @@
       if (fehlt.length) f.push('ohne Parametersatz: ' + fehlt.join(', '));
       let ms = 0, sek = 0;
       for (const k of Object.keys(MOTOR_SYNTH).filter((x) => !/^eigen:/.test(x))) {
-        const P = motorSynthSatz(k), d = D && D[k];
+        const P = motorSynthSatz(k), d = D && D[k], karte = motorPegelkarte(k, sr); if (!karte) f.push(k + ': Pegelkarte fehlt oder passt nicht mehr (node tools/motor_pegel.js)');
         // Begrenzer, Lader und Knallfreude wie bei den Schleifen; der Leerlauf darf tiefer liegen (manche Aufnahme begann erst bei 2000).
         if (d && (d.limiterRpm !== P.max || !(P.min >= 500 && P.min <= d.idleRpm) || (d.turbo && !P.turbo) || d.crackle !== P.knall)) f.push(k + ': Band ' + P.min + '-' + P.max + ' statt ' + d.idleRpm + '-' + d.limiterRpm);
         if (d && d.cylinders && d.cylinders !== P.zyl.length) f.push(k + ': ' + P.zyl.length + ' statt ' + d.cylinders + ' Zylinder');
         if (P.gruppen.reduce((n, g) => n + g.n, 0) !== P.zyl.length || P.zyl.some((z, i) => !(z.winkel >= 0 && z.winkel < 1) || (i && z.winkel <= P.zyl[i - 1].winkel) || !P.gruppen[z.gruppe]) || P.gruppen.some((g) => !P.vereint && !P.enden[g.ende])) f.push(k + ': Zuendfolge');
-        const K = motorSynthKern(sr); K.samen(99); K.setze(P); K.start(P.min + 0.8 * (P.max - P.min), 1);
+        const K = motorSynthKern(sr); K.samen(99); K.setze(Object.assign({}, P, { ausgleich: karte })); K.start(P.min + 0.8 * (P.max - P.min), 1);
         const t0 = performance.now(); stMotorLauf(K, 0.1, sr);
         const v = stMotorLauf(K, 0.15, sr); K.lastZ = 0; stMotorLauf(K, 0.12, sr); const s = stMotorLauf(K, 0.15, sr);
         ms += performance.now() - t0; sek += 0.52;
@@ -50331,7 +50331,7 @@
     return { ok: !f.length, mass: f.length ? f.slice(0, 8).join(' | ') : mass.join('; ') };
   });
   stAdd('Ton v2.0.9: Schalten, Begrenzer, Traktionskontrolle und Schubblubbern kommen aus den Zuendungen selbst', () => {
-    const f = [], mass = [], sr = 48000, P = motorSynthSatz('p992gt3r');
+    const f = [], mass = [], sr = 48000, P = motorSynthSatz('p992gt3r'); P.ausgleich = motorPegelkarte('p992gt3r', sr);
     try {
       const neu = (rpm, last, k) => { const Q = motorSynthSatz(k) || P, K = motorSynthKern(sr); K.samen(4242); K.setze(Q); K.start(rpm, last); stMotorLauf(K, 0.2, sr); return K; };
       // 1. Drehzahl = Zuendungen: sechs Zylinder bei 6000/min zuenden 300-mal je Sekunde.
@@ -50339,11 +50339,11 @@
       // 2. Hochschalten: die Zuendung setzt aus, danach knallt es und der Motor ist wieder da.
       const vor = stMotorLauf(K, 0.1, sr); z = K.zuendungen; let kn = K.knaller;
       K.ereignis({ schnitt: 48, knall: 0.8 }); const im = stMotorLauf(K, 0.048, sr), zi = K.zuendungen - z, nach = stMotorLauf(K, 0.1, sr), zn = K.zuendungen - z - zi;
-      const q = stMotorRms(im[0], Math.round(0.02 * sr)) / stMotorRms(vor[0]);
-      if (zi > 1) f.push(zi + ' Zuendungen in der Schaltpause'); if (!(q < 0.7)) f.push('Schaltpause nicht leiser: ' + q.toFixed(2));
+      // Seit v2.0.16 sitzt der Schaltschlag am Anfang der Pause (wie bis v1.9.x): hoerbar, aber nicht lauter als der Motor. Dass nichts klackt, prueft "kein Knacken".
+      const q = stMotorRms(im[0]) / stMotorRms(vor[0]); if (zi > 1) f.push(zi + ' Zuendungen in der Schaltpause'); if (!(q > 0.35 && q < 2)) f.push('Schaltschlag ' + q.toFixed(2) + '-mal so laut wie der Motor');
       if (zn < 27) f.push('nach dem Schalten nur ' + zn + ' Zuendungen'); if (K.knaller === kn) f.push('kein Knall nach dem Schalten');
       if (!(stMotorRms(nach[0]) > stMotorRms(vor[0]) * 0.8)) f.push('Motor kommt nicht wieder');
-      mass.push('Schaltpause ' + (20 * Math.log10(q)).toFixed(0) + ' dB');
+      mass.push('Schaltschlag ' + (20 * Math.log10(q)).toFixed(0) + ' dB gegen den Motor');
       // 3. Begrenzer: echte Aussetzer im Wechsel, und danach wieder rund.
       let a = K.aussetzer; z = K.zuendungen; K.ereignis({ begr: true }); stMotorLauf(K, 0.5, sr); const anteil = (K.aussetzer - a) / (K.aussetzer - a + K.zuendungen - z);
       if (!(anteil > 0.25 && anteil < 0.7)) f.push('Begrenzer laesst ' + Math.round(anteil * 100) + ' % aus');
@@ -50363,6 +50363,12 @@
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+  // A-bewerteter Pegel am linken Ohr bei fester Drehzahl (Anteil 0..1) und Last, mit der mitgelieferten Pegelkarte
+  const stMotorDbA = (k, u, last) => {
+    const sr = 48000, N = 32768, n = 16384, P = Object.assign({}, motorSynthSatz(k), { ausgleich: motorPegelkarte(k, 48000) }), A = motorSynthAntwort(P, sr, motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE, motorSynthKern, motorSynthFFT, P.ausgleich), K = motorSynthKern(sr);
+    K.samen(21); K.setze(P); K.start(P.min + u * (P.max - P.min), last, 2); stMotorLauf(K, 0.1, sr); const x = stMotorOhr(stMotorLauf(K, n / sr, sr), A.ir), a = new Float64Array(N), b = new Float64Array(N); let e = 0; for (let i = 0; i < n; i++) a[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)); motorSynthFFT(a, b);
+    for (let i = 1; i < N / 2; i++) { const q = Math.pow(i * sr / N, 2), g = 148693636 * q * q / ((q + 424.36) * Math.sqrt((q + 11599.29) * (q + 544496.41)) * (q + 148693636)) * 1.2589; e += (a[i] * a[i] + b[i] * b[i]) * g * g; } return 10 * Math.log10(e * 2 / (N * n) / 0.375 + 1e-20);
+  };
   stAdd('Ton v2.0.9: Auspuffantwort (sofort da, gleich laut je Motor, mono ohne Ausloeschung) und in sich geschlossener Text fuer Tonfaden und Web Worker', () => {
     const f = [], mass = [], sr = 48000;
     try {
@@ -50377,10 +50383,14 @@
         // Pegel: 0,1 s Vollgas durch die Antwort gefaltet, Kopfhoerer links.
         const K = motorSynthKern(sr); K.samen(977); K.setze(P); K.start(P.min + 0.8 * (P.max - P.min), 1); stMotorLauf(K, 0.1, sr); const [a, b] = stMotorLauf(K, 0.26, sr), n = 2400, von = a.length - n, L = new Float32Array(n), M = ir[0].length;
         for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < M; j++) s += a[von + i - j] * ir[0][j] + b[von + i - j] * ir[2][j]; L[i] = s; }
-        const dB = 20 * Math.log10(stMotorRms(L)); pegel.push(dB); if (!(dB > -20 && dB < -5)) f.push(k + ': ' + dB.toFixed(1) + ' dB');
+        const dB = 20 * Math.log10(stMotorRms(L)); if (!(dB > -24 && dB < -5)) f.push(k + ': ' + dB.toFixed(1) + ' dB');
       }
-      if (Math.max(...pegel) - Math.min(...pegel) > 6) f.push('Motoren verschieden laut: ' + pegel.map((x) => x.toFixed(1)).join('/'));
-      mass.push('Pegel ' + pegel.map((x) => x.toFixed(1)).join(' / ') + ' dB');
+      // Gehoerrichtig (A-bewertet) gleich laut unter Vollgas; Schub und Leerlauf deutlich leiser. Tiefe Motoren duerfen etwas leiser sein (Deckel).
+      for (const k of ['p992gt3r', 'mustang2v', 'f296gt3', 'f1_2026', 'boxster986', 'kaefer1300', 'ral_s1']) {
+        const v = stMotorDbA(k, 0.95, 1), s = stMotorDbA(k, 0.75, 0), l = stMotorDbA(k, 0, 0); pegel.push(v); if (!(s < v - 4 && l < v - 8)) f.push(k + ': Vollgas ' + v.toFixed(1) + ', Schub ' + s.toFixed(1) + ', Leerlauf ' + l.toFixed(1));
+      }
+      if (Math.max(...pegel) - Math.min(...pegel) > 8) f.push('Motoren verschieden laut: ' + pegel.map((x) => x.toFixed(1)).join('/'));
+      mass.push('Vollgas ' + pegel.map((x) => x.toFixed(1)).join(' / ') + ' dB(A)');
       // Der Text fuer den Web Worker rechnet ohne die App dasselbe.
       const P = motorSynthSatz('sd_nsx'), extern = new Function([motorSynthKern, motorSynthFFT, motorSynthAntwort].map(String).join('\n') + '\nreturn motorSynthAntwort(arguments[0], 48000, arguments[1], arguments[2], motorSynthKern, motorSynthFFT).ir;')(structuredClone(P), motorAuspuffRoh(P.irName), AUSPUFF_IR_RATE), hier = stMotorAntwort(P, 48000).ir;
       if (extern.some((x, i) => x.some((v, j) => v !== hier[i][j]))) f.push('Web Worker rechnet anders');
@@ -50480,13 +50490,13 @@
       for (const k of L) { F.push(stMotorTerzen(motorSynthSatz(k), 48000)); await new Promise((r) => setTimeout(r)); }
       const d = []; for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const e = Math.sqrt(F[i].reduce((s, v, k) => s + (v - F[j][k]) ** 2, 0) / F[i].length); d.push([e, L[i] + '/' + L[j]]); }
       d.sort((a, b) => a[0] - b[0]); const mitte = d[d.length >> 1][0];
-      if (d[0][0] < 2.5) f.push('verwechselbar: ' + d.filter((x) => x[0] < 2.5).map((x) => x[1] + ' ' + x[0].toFixed(1)).join(', ')); if (mitte < 6) f.push('im Mittel nur ' + mitte.toFixed(1) + ' dB Abstand');
+      if (d[0][0] < 4) f.push('verwechselbar: ' + d.filter((x) => x[0] < 4).map((x) => x[1] + ' ' + x[0].toFixed(1)).join(', ')); if (mitte < 10) f.push('im Mittel nur ' + mitte.toFixed(1) + ' dB Abstand');
       mass = 'Abstand im Mittel ' + mitte.toFixed(1) + ' dB, am aehnlichsten ' + d[0][1] + ' ' + d[0][0].toFixed(1) + ' dB';
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
   stAdd('Ton v2.0.12: kein Knacken (Vollgas, Halbgas, Rollen und Leerlauf ohne Einzelknackser, Lastwechsel ohne Sprung) und Pegel unter der Uebersteuerung', () => {
-    const f = [], sr = 48000; let schlimm = 0, wo = '', spitze = 0;
+    const f = [], sr = 48000; let schlimm = 0, wo = '', spitze = 0, klack = 0;
     // Knackser = 2 ms, in denen die schnellsten Anteile (zweite Differenz) weit ueber ihrer Umgebung von 80 ms liegen
     const klicks = (x) => { const n = 96, m = Math.floor(x.length / n), e = []; for (let i = 0; i < m; i++) { let g = 0; for (let j = Math.max(2, i * n); j < (i + 1) * n; j++) g = Math.max(g, Math.abs(x[j] - 2 * x[j - 1] + x[j - 2])); e.push(g); } let z = 0; const laut = Math.max(...x.map(Math.abs)); for (let i = 0; i < m; i++) { const u = e.slice(Math.max(0, i - 20), i + 21).sort((a, b) => a - b), q = u[u.length >> 1]; if (e[i] > 6 * q && e[i] > 0.03 * laut) z++; } return z; };
     try {
@@ -50496,13 +50506,20 @@
           const K = motorSynthKern(sr); K.samen(77); K.setze(P); K.start(P.min + u * (P.max - P.min), l); const z = klicks(stMotorOhr(stMotorLauf(K, 1.4, sr), A.ir).subarray(19200)); if (z > schlimm) { schlimm = z; wo = k + ' ' + u + '/' + l; }
           if (z > 4) f.push(k + ' bei Drehzahl ' + u + ', Last ' + l + ': ' + z + ' Knackser je Sekunde');
         }
+        // Schalten und Gas weg: kein heller Klack (bis v2.0.15 bis zum 18-fachen der Umgebung), und der Motor kommt sofort mit voller Kraft wieder.
+        { const X = motorSynthKern(sr), T = [[], []], dazu = (r) => { T[0].push(...r[0]); T[1].push(...r[1]); }, oben = P.max * 0.94, unten = P.max * 0.7; X.samen(4242); X.setze(P); X.start(oben, 1); stMotorLauf(X, 0.2, sr); dazu(stMotorLauf(X, 0.2, sr));
+          for (let g = 0; g < 2; g++) { X.ereignis({ schnitt: 48, knall: P.knall * 0.95 }); for (let i = 1; i < 5; i++) { X.rpmZ = oben + (unten - oben) * i / 4; dazu(stMotorLauf(X, 0.012, sr)); } for (let i = 1; i < 31; i++) { X.rpmZ = unten + (oben - unten) * i / 30; dazu(stMotorLauf(X, 0.012, sr)); } }
+          X.lastZ = 0; for (let i = 0; i < 50; i++) { X.rpmZ = P.max * (0.94 - 0.003 * i); dazu(stMotorLauf(X, 0.012, sr)); }
+          const y = stMotorOhr(T.map((x) => Float32Array.from(x)), A.ir), n = 96, e = []; for (let i = 0; i < Math.floor(y.length / n); i++) { let g = 0; for (let j = Math.max(2, i * n); j < (i + 1) * n; j++) g = Math.max(g, Math.abs(y[j] - 2 * y[j - 1] + y[j - 2])); e.push(g); }
+          let gr = 0; for (let i = 60; i < e.length; i++) { const u = e.slice(Math.max(0, i - 20), i + 21).sort((a, b) => a - b); gr = Math.max(gr, e[i] / u[u.length >> 1]); } klack = Math.max(klack, gr); if (gr > 5) f.push(k + ': Klack beim Schalten oder im Schub (' + gr.toFixed(1) + '-fach)');
+          const R = motorSynthKern(sr); R.samen(1); R.setze(P); R.start(P.max * 0.74, 1); stMotorLauf(R, 0.2, sr); const ruhig = stMotorRms(stMotorLauf(R, 0.2, sr)[0]), w = Math.round(0.3 * sr), nach = 20 * Math.log10(stMotorRms(Float32Array.from(T[0].slice(w, w + 4800))) / ruhig); if (nach < -3) f.push(k + ': nach dem Schalten ' + nach.toFixed(1) + ' dB zu leise'); }
         // Gas auf und zu: der Kern darf nirgends springen.
         const K = motorSynthKern(sr); K.samen(3); K.setze(P); K.start(P.max * 0.6, 0); K.ereignis({ knallLaut: 0 }); let vor = 0, sprung = 0, gr = 0; for (let i = 0; i < 40; i++) { K.lastZ = i % 8 < 4 ? 1 : 0; const [a] = stMotorLauf(K, 0.05, sr); for (const v of a) { sprung = Math.max(sprung, Math.abs(v - vor)); gr = Math.max(gr, Math.abs(v)); vor = v; } } if (sprung > gr * 0.6) f.push(k + ': Sprung von ' + (sprung / gr).toFixed(2));
         // Spitze hinter dem Auspuff bei Vollgas oben (die Klemme greift ab 0,7 / 1,35 / 0,7 Regler)
         const X = motorSynthKern(sr); X.samen(9); X.setze(P); X.start(P.max * 0.95, 1); const sp = Math.max(...stMotorOhr(stMotorLauf(X, 0.3, sr), A.ir).map(Math.abs)); spitze = Math.max(spitze, sp); if (!(sp > 0.15 && sp < 1.1)) f.push(k + ': Spitze ' + sp.toFixed(2));
       }
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
-    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'hoechstens ' + schlimm + ' je Sekunde' + (wo ? ' (' + wo + ')' : '') + ', Spitze ' + spitze.toFixed(2) };
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'hoechstens ' + schlimm + ' je Sekunde' + (wo ? ' (' + wo + ')' : '') + ', Schalten hoechstens das ' + klack.toFixed(1) + '-Fache der Umgebung, Spitze ' + spitze.toFixed(2) };
   });
   stAdd('Ton v2.0.12: die Tafel (Gegner, langsame Geraete) spielt denselben Motor fuer einen Bruchteil der Rechenzeit', () => {
     const f = []; let mass = '';
@@ -50523,8 +50540,8 @@
   stAdd('Motorenkatalog v2.0.12: jedes Datenblatt stimmt, ein neuer Motor braucht nur eine Zeile (Auswahl, Auto, Drehzahlband, Ersatz bei alten Schleifen)', () => {
     const f = [], k = 'probe_neu', alt = { an: MS.an, s: MOTOR_WAHLEN.map((id) => $(id) && $(id).value) };
     try {
-      for (const m of Object.keys(MOTOR_SYNTH)) { const e = motorBlattFehler(MOTOR_SYNTH[m]); if (e.length) f.push(m + ': ' + e[0]); if (!AUSPUFF_IR[motorSynthSatz(m).irName]) f.push(m + ': Auspuffantwort fehlt'); const fremd = Object.keys(MOTOR_SYNTH[m]).filter((x) => !MB_FELDER.includes(x) && !['saugrohr', 'sammel', 'bank2'].includes(x)); if (fremd.length) f.push(m + ': unbekannte Angabe ' + fremd.join(', ')); }
-      for (const [D, was] of [[{}, 'leer'], [{ bau: 'V9', liter: 3, leerlauf: 900, begrenzer: 7000 }, 'Bauart'], [{ bau: 'V8', liter: 300, leerlauf: 900, begrenzer: 7000 }, 'Hubraum'], [{ bau: 'V8', liter: 3, leerlauf: 5000, begrenzer: 6000 }, 'Drehzahl'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, auspuff: 'x' }, 'Auspuff']]) if (!motorBlattFehler(D).length) f.push('nimmt an: ' + was);
+      for (const m of Object.keys(MOTOR_SYNTH)) { const e = motorBlattFehler(MOTOR_SYNTH[m]); if (e.length) f.push(m + ': ' + e[0]); if (!AUSPUFF_IR[motorSynthSatz(m).irName]) f.push(m + ': Auspuffantwort fehlt'); const fremd = Object.keys(MOTOR_SYNTH[m]).filter((x) => !MB_FELDER.includes(x)); if (fremd.length) f.push(m + ': unbekannte Angabe ' + fremd.join(', ')); }
+      for (const [D, was] of [[{}, 'leer'], [{ bau: 'V9', liter: 3, leerlauf: 900, begrenzer: 7000 }, 'Bauart'], [{ bau: 'V8', liter: 300, leerlauf: 900, begrenzer: 7000 }, 'Hubraum'], [{ bau: 'V8', liter: 3, leerlauf: 5000, begrenzer: 6000 }, 'Drehzahl'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, auspuff: 'x' }, 'Auspuff'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, farbe: 'constructor' }, 'Klangfarbe'], [{ bau: 'V8', liter: 3, leerlauf: 900, begrenzer: 7000, farbe: [1, 2] }, 'kurze Klangkurve']]) if (!motorBlattFehler(D).length) f.push('nimmt an: ' + was);
       // Vier Angaben genuegen.
       const D = { name: 'Probe <b>V8</b>', bau: 'V8', liter: 3.8, leerlauf: 1000, begrenzer: 7600, autos: ['probe_auto'] };
       MS.an = true; motorAnmelden(k, D, 'Neue Motoren');
@@ -50540,6 +50557,25 @@
     finally { if (MOTOR_SYNTH[k]) motorAbmelden(k); delete sampleEngine.band[k]; MS.an = alt.an; }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : Object.keys(MOTOR_SYNTH).length + ' Datenblaetter' };
   });
+  stAdd('Ton v2.0.16: jeder Motor hat seine Klangfarbe (benannt, eigene Kurve oder vom Namen gewaehlt), Pegelkarten stimmen und sparen die Messung', () => {
+    const f = [], alt = { ctx: audioCtx, lager: MS.lager }; let mass = '';
+    try {
+      const B = { bau: 'V8', liter: 5, leerlauf: 900, begrenzer: 7000 }, namen = Object.keys(MOTOR_STIMMEN), auto = {};
+      for (const n of namen) { if (MOTOR_STIMMEN[n].length !== 12) f.push(n + ': ' + MOTOR_STIMMEN[n].length + ' Werte'); if (motorStimme(Object.assign({}, B, { farbe: n }), 'x') !== n) f.push('benannte Stimme ' + n); }
+      if (motorStimme({ farbe: Array(12).fill(0) }, 'x') !== '') f.push('eigene Kurve hat einen Namen');
+      for (let i = 0; i < 40; i++) { const w = motorStimme(B, 'neuerwagen' + i); if (w !== motorStimme(B, 'neuerwagen' + i) || !namen.includes(w) || w === 'neutral') f.push('Wahl nach Namen: ' + w); auto[w] = 1; } if (Object.keys(auto).length < 6) f.push('nur ' + Object.keys(auto).length + ' Stimmen fuer 40 neue Autos');
+      // Zwei neue Wagen mit denselben technischen Daten klingen nicht gleich.
+      const a = motorSynthRechne(Object.assign({ name: 'Wagen A' }, B), 'a').farbe, b = ['B', 'C', 'D', 'E'].map((n) => motorSynthRechne(Object.assign({ name: 'Wagen ' + n }, B), n).farbe); if (b.every((x) => x === a)) f.push('gleiche Daten, gleiche Stimme');
+      // Pegelkarten: da fuer jeden Motor, bei 44,1 und 48 kHz gueltig, darueber und fuer geaenderte Blaetter nicht; zwei nachgemessen.
+      const fehlt = Object.keys(MOTOR_SYNTH).filter((k) => !/^eigen:/.test(k) && !motorPegelkarte(k, 44100)); if (fehlt.length) f.push('ohne Pegelkarte (node tools/motor_pegel.js): ' + fehlt.join(', ')); if (motorPegelkarte('p992gt3r', 96000) || motorPegelkarte('gibtsnicht', 48000)) f.push('Pegelkarte gilt zu weit');
+      for (const k of ['kaefer1300', 'rs5dtm']) { const x = motorPegelkarte(k, 48000), y = stMotorAntwort(motorSynthSatz(k), 48000).ausgleich, d = Math.max(...y.map((v, i) => Math.abs(v - x[i]))); if (y.length !== 25 || !(d < 0.5)) f.push(k + ': Pegelkarte ' + d.toFixed(1) + ' dB daneben (MOTOR_KLANG_STAND erhoehen, node tools/motor_pegel.js)'); }
+      audioCtx = { sampleRate: 48000 }; MS.lager = { stand: MOTOR_KLANG_STAND, w: {} }; if (!motorAusgleichLesen('p992gt3r')) f.push('Pegelkarte wird nicht benutzt'); motorAusgleichMerken('p992gt3r', Array(25).fill(1)); if (Object.keys(MS.lager.w).length) f.push('Mitgeliefertes landet im Browserspeicher');
+      const D = MOTOR_SYNTH.c5r; try { MOTOR_SYNTH.c5r = Object.assign({}, D, { liter: 6.9 }); if (motorPegelkarte('c5r', 48000) || motorAusgleichLesen('c5r')) f.push('veraltete Pegelkarte gilt weiter'); } finally { MOTOR_SYNTH.c5r = D; }
+      mass = namen.length + ' Stimmen, ' + (Object.keys(MOTOR_PEGEL).length) + ' Pegelkarten';
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { audioCtx = alt.ctx; MS.lager = alt.lager; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass };
+  });
   stAdd('Motorwerkstatt v2.0.12: Motor aus Datenblatt (Vorlage, Regler, Zeile hin und zurueck, speichern, laden, loeschen, DE/EN/ES)', () => {
     const f = [], alt = localStorage.getItem(MB_STORE), felder = {}; for (const e of document.querySelectorAll('#mb-block input, #mb-block select, #mb-block textarea')) felder[e.id] = e.value; const bas = mbBasis;
     try {
@@ -50548,14 +50584,16 @@
       const gleich = (a, b) => { const x = motorSynthRechne(a, 'x'), y = motorSynthRechne(b, 'x'); return JSON.stringify([x, [...x.vol], [...x.kAus]]) === JSON.stringify([y, [...y.vol], [...y.kAus]]); };
       mbEl('name').value = ''; for (const k of Object.keys(MOTOR_SYNTH)) { const D = MOTOR_SYNTH[k]; mbSchreiben(Object.assign({}, D, { autos: undefined })); const r = mbZeileLesen(mbZeile(mbLesen())); if (r.fehler) f.push(k + ': ' + r.fehler[0]); else if (!gleich(D, r.D)) f.push(k + ': veraendert'); }
       // Andere Bauart: Zuendfolge und Zylindermasse der Vorlage gelten nicht mehr.
-      mbSchreiben(MOTOR_SYNTH.amg_gt3); mbEl('bau').value = 'V12'; const v = mbLesen(); if (v.folge || v.bohrung || motorSynthRechne(v, 'x').zyl.length !== 12) f.push('V8-Zuendfolge im V12');
+      mbSchreiben(MOTOR_SYNTH.amg_gt3); mbEl('bau').value = 'V12'; const v = mbLesen(); if (v.folge || v.bohrung || v.bankweg || motorSynthRechne(v, 'x').zyl.length !== 12) f.push('V8-Zuendfolge im V12');
+      // Klangfarbe: der Katalog zeigt sich, eine andere gewaehlte steht in der Zeile, und ein Motor ohne eigene Kurve bietet keine an.
+      if (mbEl('farbe').value !== '' || !Array.isArray(v.farbe)) f.push('eigene Kurve geht verloren'); mbEl('farbe').value = 'heiser'; if (mbLesen().farbe !== 'heiser' || !/farbe: 'heiser'/.test(mbZeile(mbLesen()))) f.push('gewaehlte Klangfarbe fehlt'); mbSchreiben({ bau: 'R4', liter: 2, leerlauf: 900, begrenzer: 7000 }); if (!mbEl('farbe').value || mbEl('farbe').value !== mbLesen().farbe || !mbEl('farbe').options[0].disabled) f.push('Klangfarbe ohne Angabe: ' + mbEl('farbe').value);
       // Die Zeile wird gelesen, nicht ausgefuehrt; Unsinn wird abgelehnt.
       const gut = mbZeileLesen("  neu: { name: 'O\\'Neil \"X\"', bau: 'R5', liter: 2.1, leerlauf: 900, begrenzer: 7200, autos: ['a1'], boese: 1 },  // Notiz"); if (gut.fehler || gut.D.name !== 'O\'Neil "X"' || gut.D.boese !== undefined || gut.D.autos[0] !== 'a1') f.push('Zeile: ' + JSON.stringify(gut)); window.__mbx = 0; for (const x of ['', '{', '{ bau: (window.__mbx = 1) }', "{ bau: 'V8' }", '{ bau: "V8", liter: 1e9, leerlauf: 900, begrenzer: 7000 }', "{ bau: 'V8', liter: 4, leerlauf: 900, begrenzer: 7000, folge: '<img>' }"]) if (!mbZeileLesen(x).fehler) f.push('nimmt an: ' + x); if (window.__mbx) f.push('Zeile wurde ausgefuehrt'); delete window.__mbx;
       // Speichern, waehlen, laden, loeschen.
       mbSchreiben(MOTOR_SYNTH.ral_s1); mbEl('name').value = ''; if (mbSpeichern()) f.push('speichert ohne Namen'); mbEl('name').value = 'Selbsttest R5'; mbEl('auto').value = 'mustanggt3'; const vorher = vfMotorVon('mustanggt3'), an = MS.an; if (!mbSpeichern()) f.push('speichert nicht'); MS.an = true; if (vfMotorVon('mustanggt3') !== 'eigen:Selbsttest R5') f.push('eigener Motor geht nicht vor: ' + vfMotorVon('mustanggt3')); MS.an = an;
       if (![...$('sound-profile').options].some((o) => o.value === 'eigen:Selbsttest R5') || ![...mbEl('liste').options].some((o) => o.value === 'Selbsttest R5') || !mbAblage()['Selbsttest R5']) f.push('nicht in der Auswahl');
       mbLoeschen('Selbsttest R5'); if (MOTOR_SYNTH['eigen:Selbsttest R5'] || vfMotorVon('mustanggt3') !== vorher || Object.keys(mbAblage()).length) f.push('bleibt nach dem Loeschen');
-      for (const k of ['Motor aus Datenblatt', 'Probefahrt anhören', 'Neue Motoren', 'Eigene Motoren', ...Object.values(MB_AUSPUFFNAMEN), ...Object.values(MB_BAUNAMEN).filter((x) => !/^V\d+$/.test(x))]) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
+      for (const k of ['Motor aus Datenblatt', 'Probefahrt anhören', 'Neue Motoren', 'Eigene Motoren', 'Klangfarbe', 'eigene Kurve', ...Object.values(MB_STIMMNAMEN), ...Object.values(MB_AUSPUFFNAMEN), ...Object.values(MB_BAUNAMEN).filter((x) => !/^V\d+$/.test(x))]) if (!I18N_EN[k] || !I18N_ES[k]) f.push('Uebersetzung fehlt: ' + k);
       for (const k of Object.keys(MOTOR_BAUARTEN)) if (!MB_BAUNAMEN[k]) f.push('Bauart ohne Namen: ' + k);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     finally { if (MOTOR_SYNTH['eigen:Selbsttest R5']) motorAbmelden('eigen:Selbsttest R5'); if (alt === null) localStorage.removeItem(MB_STORE); else localStorage.setItem(MB_STORE, alt); mbMenueNeu(); for (const id of Object.keys(felder)) if ($(id)) $(id).value = felder[id]; mbBasis = bas; mbZeigen(); mbSagen(' '); }
@@ -50857,6 +50895,42 @@
       if (['rp', 'feder', 'rallyeBlick'].some((k2) => VF_SPLIT_FELDER.indexOf(k2) < 0)) f.push('zwei Spieler teilen sich das Fahrwerk');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
     return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : 'Flug/Landung ' + mass.join(', ') };
+  });
+
+  // ---- v2.0.16 GEMELDET (23.12.2026): "Die staubwolken sind in verfolger modus auch sehr stark, evtl. Etwas weniger (vor allem keine staubwolken auf asphalt)" ----
+  stAdd('Rallye-Staub v2.0.16: keine Wolken auf trockenem Asphalt (auch nicht im Rutsch), Gischt im Regen, in den Verfolgerkameras weniger, kleiner und duenner, vor der Kamera durchsichtig', () => {
+    const f = [], alt = [vfKameraId, vfRauchStufe]; let mass = '';
+    try {
+      let kam = 'verfolger'; vfKameraId = () => kam; vfRauchStufe = () => 1;
+      stRallyeProbe((P) => {
+        // 0,3 s mit 20 m/s im vollen Rutsch, gezaehlt und gemittelt (kuerzer, als bis die Hoechstzahl von 70 Wolken erreicht ist).
+        const lauf = (belag, o) => {
+          o = o || {}; kam = o.kam || 'verfolger'; P.auf('rally_yaris', stRallyeStrecke(belag, { n: 60 }), 20);
+          const R = VF.rallye; R.regen = o.regen || 0; VF.abseits = !!o.abseits; VF.rauch = []; VF.staubSoll = 0;
+          VF.rp = { slide: 1, spin: 0.5, nutzung: 1.2, fz4: [3e3, 3e3, 3e3, 3e3], nutz4: [1, 1, 1, 1], fw: { landStaub: o.lande || 0 } };
+          for (let i = 0; i < 18; i++) vfRallyeStaubSchritt(1 / 60, 20);
+          const L = VF.rauch, m = (k) => L.reduce((a, q) => a + q[k], 0) / Math.max(1, L.length);
+          return { n: L.length, dicht: m('a0'), gross: m('s1'), ok: L.every((q) => q.staub && [q.x, q.y, q.z, q.boden, q.a0, q.s1].every(Number.isFinite)) };
+        };
+        const asphalt = VF_RALLYE_SURFACES.findIndex((s) => s.id === 'asphalt');
+        for (const k of ['verfolger', 'haube', 'tv']) { const a = lauf(asphalt, { kam: k, lande: 1 }); if (a.n) f.push(a.n + ' Wolken auf trockenem Asphalt (' + k + ')'); }
+        const nass = lauf(asphalt, { regen: 1 }), rand = lauf(asphalt, { abseits: true }); if (!(nass.n >= 6)) f.push('keine Gischt im Regen: ' + nass.n); if (!(rand.n >= 4)) f.push('kein Staub neben dem Asphalt: ' + rand.n);
+        VF_RALLYE_SURFACES.forEach((s, i) => {
+          if (i === asphalt) return;
+          const v = lauf(i, {}), h = lauf(i, { kam: 'haube' }); if (!v.ok || !h.ok) f.push(s.id + ': unvollstaendige Wolken');
+          if (!(h.n >= 10)) f.push(s.id + ': am Auto kaum Staub (' + h.n + ')'); if (!(v.n >= 5 && v.n < 0.85 * h.n)) f.push(s.id + ': Verfolger ' + v.n + ' statt ' + h.n + ' Wolken');
+          if (!(v.dicht < 0.8 * h.dicht) || !(v.gross < 0.95 * h.gross)) f.push(s.id + ': Verfolger zu dicht ' + (v.dicht / h.dicht).toFixed(2) + ' oder zu gross ' + (v.gross / h.gross).toFixed(2));
+          if (!mass) mass = 'Asphalt 0, Regen ' + nass.n + ', ' + s.id + ' ' + v.n + '/' + h.n + ' in 0,3 s, Deckkraft ' + (v.dicht / h.dicht * 100).toFixed(0) + ' %';
+        });
+        // Durchsicht: am Auto voll, auf halbem Weg duenner, dicht vor der Kamera weg; Motorhaube und andere Modi unveraendert.
+        VF.x = 0; VF.y = 0; const auge = [0, 5, 20], s = (z) => vfRallyeStaubSicht({ staub: true, x: 0, z }, auge);
+        if (s(0) !== 1 || s(-15) !== 1 || !(s(10) > 0.05 && s(10) < 0.6) || s(17) !== 0) f.push('Durchsicht ' + [0, 10, 17].map((z) => s(z).toFixed(2)).join('/'));
+        if (vfRallyeStaubSicht({ staub: true, x: 0, z: 1 }, [0, 2, 2]) !== 1 || vfRallyeStaubSicht({ x: 0, z: 17 }, auge) !== 1) f.push('Motorhaube oder Reifenrauch durchsichtig');
+        VF.rallye = null; if (s(17) !== 1) f.push('Durchsicht auch ohne Rallye');
+      });
+    } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
+    finally { [vfKameraId, vfRauchStufe] = alt; }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 6).join(' | ') : mass };
   });
 
   // ---- v2.0.14 BESTELLT (23.12.2026): "Danach probier, die Grafik der anderen modi (performance, quality) auf etwas zu verbessern, ohne dass dabei fps
