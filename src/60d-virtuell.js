@@ -6729,7 +6729,8 @@
   const VF_SPLIT_FELDER = ['x', 'y', 'h', 'z', 'roll', 'rotor', 'heckRotor', 'prop', 'flug', 'ruder', 'radHaupt', 'radHeck', 'flugSteuer', 'flugAnim',
     'hubLuft', 'hubLast', 'hubSpeed', 'flugTempo', 'hubWrack', 'idx', 'dyn', 'dp', 'dpKmh', 'lenkIst', 'lhV', 'lenkWinkel', 'physRest', 'teilschritte', 'raddreh', 'feder',
     'pitch', 'ax', 'ay', 'tyreTemp', 'handbremse', 'rueckGas', 'rueckLief', 'rueckHalt', 'abseits', 'abseitsSeit', 'kerbJetzt', 'kerbSeit', 'wandSeit',
-    'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus'];
+    'spurLetzt', 'driftHitze', 'rauchSoll', 'splits', 'kam', 'dreh', 'drehLos', 'stick', 'stickL', 'tasten', 'fahrer', 'fahrerZoom', 'tv', 'kEff', 'fovPlus',
+    'rp', 'rallyeBlick'];   // v2.0.15: Rallye-Handling zu zweit: jeder hat seinen eigenen Fahrzustand (bisher teilten sich beide Autos einen)
   // v1.7.140 GEMELDET: "Mit 2 USB-Gamepads geht es nicht, einmal war nur 1 Auto da". Zwei billige USB-Pads melden oft EIN
   // Pad mit mapping 'standard' und eines ohne (oder umgekehrt): die alte Zaehlung nahm dann nur die gemappten (= 1) und
   // startete keinen geteilten Bildschirm. Jetzt zaehlt ein ungemapptes Pad mit, wenn kein gemapptes dieselbe Hersteller-/
@@ -6801,7 +6802,7 @@
     const quer = VF.hubschrauber ? (istFlugP ? (VF.flieger ? 22.0 : 14.0) : 11.0) : Math.min(5.5, vfHalbW() * 0.5);
     const back = VF.hubschrauber ? (istFlugP ? (VF.flieger ? 24.0 : 14.0) : 18.0) : 0;
     const S = {};
-    VF_SPLIT_FELDER.forEach((k) => { S[k] = (k === 'hubWrack' || k === 'flugAnim' || k === 'flug') ? null : vfSplitKlon(VF[k]); });
+    VF_SPLIT_FELDER.forEach((k) => { S[k] = (k === 'hubWrack' || k === 'flugAnim' || k === 'flug' || k === 'rp') ? null : vfSplitKlon(VF[k]); });
     if (VF.hubschrauber) {
       const hr = (VF.h || 0) * Math.PI / 180, fx = Math.sin(hr), fy = -Math.cos(hr);
       const nx2 = istFlugP ? -fy : n.x, ny2 = istFlugP ? fx : n.y;
@@ -6915,6 +6916,7 @@
     physEngine.state.speedKmh *= 0.9; physEngine2.state.speedKmh *= 0.9;
     if (VF.dp) VF.dp.vx *= 0.9;
     if (o.dp) o.dp.vx *= 0.9;
+    for (const z of [VF.rp, o.rp]) if (z) { z.vx *= 0.9; z.vy *= 0.9; }   // v2.0.15: Rallye-Handling rechnet mit eigenem Tempo
     const jetzt = rennZeitJetzt();
     if (jetzt - P.kontaktAt > 400) {
       P.kontaktAt = jetzt;
@@ -8059,10 +8061,10 @@
     const lage = M.flugW || vfMal(vfLage(x, y, h), vfS(s, s, s));   // v1.7.132: RC Flugzeug
     const g = fs || 1, fez = fe || { z: 0, th: 0, ph: 0 };
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
-    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
-    vfSchattenMerken(VF.schatte, schM, lage, M);
+    vfSchattenMerken(VF.schatte, schM, fez.rad4 ? aufbau : lage, M);   // v2.0.15: im Sprung liegt der Aufbau ueber der Fahrbahn, das Rechteck geht mit (sonst ab etwa 2 m Hoehe Reste in der Karte)
     matrix(aufbau);
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
     gl.enableVertexAttribArray(SP.ap);
@@ -8095,7 +8097,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, Z.b); gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 12, 0);
       for (let k = 0; k < 4; k++) {
         const seite = (k & 1) ? -1 : 1, ax = k < 2 ? 'vorn' : 'hinten', z = k < 2 ? d.vorderachse : d.hinterachse, r = d.reifen[ax];
-        matrix(vfKette(lage, vfT(seite * r.spur / 2, r.radius, z), vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0), vfS(seite * r.breite, 2 * r.radius, 2 * r.radius)));
+        matrix(vfKette(lage, vfRadOrt(seite * r.spur / 2, r.radius, z, fez, k), vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0), vfS(seite * r.breite, 2 * r.radius, 2 * r.radius)));
         gl.drawArrays(gl.TRIANGLES, 0, Z.n);
       }
     }
@@ -8984,7 +8986,8 @@
         VF.kerbPhase = ((VF.kerbPhase || 0) + vEk / 1.02 * Math.PI * 2 * sdt) % (Math.PI * 2);
         stoss += Math.sin(VF.kerbPhase) * VF.modell.d.masse * 5.2 * VF.echtKerbTiefe;
       }
-      vfFederung(VF.feder, VF.ax || 0, VF.ay || 0, sdt, VF.modell.d, stoss);
+      if (rallyePhysik && VF.rp && VF.rp.fw && typeof vfRallyeFederEben === 'function') vfRallyeFederEben(sdt, stoss);   // v2.0.15: Rallyefahrwerk auch auf normalen Strecken
+      else vfFederung(VF.feder, VF.ax || 0, VF.ay || 0, sdt, VF.modell.d, stoss);
     }
   }
   // ---- RC STUNT COPTER: EINGABE UND FLUG (v1.6.27, Issue #15) ----------------------------------
@@ -12594,9 +12597,9 @@
     const k = art === 'kreisen' ? k0 : vfDrehAnwenden(k0, art, D, VF.x, drehH, VF.y);
     // Bruecke (aus PR 4 von gnen54): die Kamera faehrt mit hoch; im Auto (Haube, Fahrer) neigt sich der Blick mit
     // der Rampe.
-    const H = vfHzSpieler();
+    const H0 = vfHzSpieler();
     // v1.8.274: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung (Verfolger, Nah, Naeher & Haube).
-    const pZiel = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (H.p || 0);
+    const pZiel = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (H0.p || 0);
     if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
     else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
     const pK = VF.kamPitch || 0, tanP = Math.tan(pK);
@@ -12604,6 +12607,9 @@
       // v1.8.70 / v1.8.274 (echte Strecke & Infinite Rallye): Verfolger neigen sich bergauf/bergab weich mit, Motorhaube folgt Steigung und Querneigung.
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
       const innenE = id === 'haube', obenE = id === 'oben';
+      // v2.0.15 Rallye: die Verfolger folgen dem Gelaende weich und nicht dem Aufbau (so sieht man das Auto federn und springen),
+      // die Kamera auf der Motorhaube sitzt am Aufbau.
+      const H = VF.rallye && typeof vfRallyeKamLage === 'function' ? vfRallyeKamLage(dt, H0, tanP, innenE) : H0;
       const weitE = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
       const dVorA = (k.auge[0] - VF.x) * fx + (k.auge[2] - VF.y) * fz;
       const dVorZ = (k.ziel[0] - VF.x) * fx + (k.ziel[2] - VF.y) * fz;
@@ -12616,6 +12622,7 @@
       if (innenE && H.r) { const w = VF.h * Math.PI / 180; E.oben = [Math.cos(w) * Math.sin(H.r) * -1, Math.cos(H.r), Math.sin(w) * Math.sin(H.r) * -1]; }
       return E;
     }
+    const H = H0;
     if (!H.z && !H.p && Math.abs(pK) < 1e-4) return k;
     const innen = id === 'haube' || id === 'fahrer' || id === 'fahrerzoom', oben = id === 'oben';
     const weit = Math.hypot(k.ziel[0] - k.auge[0], k.ziel[2] - k.auge[2]);
@@ -12684,6 +12691,14 @@
       const rK = VF.h * Math.PI / 180 + VF.driftBeta;
       fxK = Math.sin(rK); fzK = -Math.cos(rK);
     } else VF.driftBeta = 0;
+    // v2.0.15 Rallye: der Verfolger schaut ebenso zu 72 % dorthin, wohin das Auto faehrt, und nicht, wohin die Nase zeigt. Bis v2.0.12
+    // hing er starr hinter der Nase: im Rutsch drehte sich die Welt, den Rutschwinkel sah man nicht und beim Zurueckpendeln peitschte das Bild.
+    if (VF.rp && !VF.dp && !VF.hubschrauber) {
+      const vxR = VF.rp.vx || 0, soll = Math.atan2(VF.rp.vy || 0, Math.max(1.5, vxR)) * 0.72 * Math.max(0, Math.min(1, (vxR - 1.5) / 4));
+      VF.rallyeBlick = (VF.rallyeBlick || 0) + (soll - (VF.rallyeBlick || 0)) * (1 - Math.exp(-Math.max(0, dt) / 0.14));
+      const rK = VF.h * Math.PI / 180 + VF.rallyeBlick;
+      fxK = Math.sin(rK); fzK = -Math.cos(rK);
+    } else VF.rallyeBlick = 0;
     const k = vfDrehAnwenden({ auge: [VF.x - fxK * hinten, hoehe + hubH, VF.y - fzK * hinten], ziel: [VF.x + fxK * vor, zh + hubH, VF.y + fzK * vor] },
       art, D, VF.x, zh + hubH, VF.y);
     // Seitennah: zur Seite oder nach vorn geschwenkt bis zu 25 % naeher am Auto (gnen54, 42ab1c6).
@@ -12825,6 +12840,13 @@
     const senk = f.z * gg - x * Math.sin(f.ph * gg) + zRel * Math.sin((f.th + (nick || 0)) * gg * 0.55);
     return Math.max(0, Math.min(VF_REIFEN_Q.max, VF_REIFEN_Q.ruhe + VF_REIFEN_Q.k * senk / Math.max(1e-6, radius)));
   }
+  // v2.0.15 BESTELLT: "rally handling auf Dirt Rally 1.0 niveau bringen inkl federung am auto". Ort eines Rads am Auto: ohne fe.rad4
+  // wie bisher fest auf Reifenradius; mit fe.rad4 (Rallye, vfRallyeFederBild) auf seiner eigenen Hoehe ueber der Fahrbahnebene und
+  // mit dem Sturz der Aufhaengung (fe.sturz4, + = oben nach innen), gekippt um den Punkt, auf dem es steht. nr: 0 VL, 1 VR, 2 HL, 3 HR.
+  function vfRadOrt(x, y, z, fe, nr) {
+    if (!fe || !fe.rad4) return vfT(x, y, z);
+    return vfKette(vfT(x, fe.rad4[nr], z), vfRz((nr & 1 ? -1 : 1) * fe.sturz4[nr]), vfT(0, y, 0));
+  }
   // Ein Modell an einer Stelle zeichnen. Wird fuer das Spielerauto und fuer jeden NPC benutzt:
   // M ist das gebaute Modell (vfModellBauen), T das Texturprogramm, fe der Federungszustand.
   // v1.8.197: Materialtrennung je Fahrzeugteil wie auf Fotos 22587/22588: matte schwarze Aero-/Carbon-/Gitterteile
@@ -12856,7 +12878,7 @@
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
     const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
-    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + hub, zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + hub + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
       vfT(0, -d.schwerpunktHoehe, -zSp));
     if (VF.hdrZiel && !spiegel) vfTaaObjekt(gl, M, aufbau);   // v2.0.8: Nummer und Weg des Autos fuer die Kantenglaettung
     gl.useProgram(T.p);
@@ -13024,6 +13046,7 @@
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
     const halbW = d.breite / 2;
+    const eigen = fez.rad4 ? fez : null;   // v2.0.15: jedes Rad mit eigener Hoehe, eigenem Sturz, eigener Drehzahl (Rallye)
     for (let radNr = 0; radNr < 4; radNr++) {
       const seite = (radNr & 1) ? -1 : 1, ax = radNr < 2 ? 'vorn' : 'hinten', z = radNr < 2 ? d.vorderachse : d.hinterachse;
       const r = d.reifen[ax];
@@ -13031,9 +13054,9 @@
       if (boxAnim && boxAnim.weg[radNr]) continue;       // kurz ohne Rad: das alte ist ab, das neue noch nicht dran
       const radX = seite * ab * r.breite * 2.2, radY = hub;
       const dreh = vfRy(ax === 'vorn' ? -(lenkWinkel || 0) : 0);
-      const q = T.qual ? vfReifenQuetsch(fez, g, seite * r.spur / 2, z - zSp, r.radius, nick) : 0;
-      const quetsch = q ? vfS(1 + 0.6 * q, 1 - q, 1) : VF_EINS;
-      const w = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
+      const q = T.qual ? (eigen ? eigen.q4[radNr] : vfReifenQuetsch(fez, g, seite * r.spur / 2, z - zSp, r.radius, nick)) : 0;
+      const quetsch = q ? vfS(1 + 0.6 * q, 1 - q, 1) : VF_EINS, rollt = eigen ? eigen.dreh4[radNr] : (raddreh || 0);
+      const w = vfKette(lage, vfRadOrt(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, quetsch, vfRx(rollt),
         vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
       for (let ti = 0; ti < radTeile.length; ti++) {
         const t = radTeile[ti];
@@ -13043,11 +13066,11 @@
         teil(t, radIbo);
       }
       // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch zweimal leicht verdreht und durchscheinend.
-      const unsch = radTeile.length && !spiegel ? vfUltraRadUnschaerfe(x, y) : 0;
+      const unsch = radTeile.length && !spiegel ? vfUltraRadUnschaerfe(x, y) * (eigen ? eigen.lauf4[radNr] : 1) : 0;
       if (unsch > 0.05) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         for (const off of [-0.13, 0.13]) {   // v1.7.32 (Leistung): zwei statt vier Durchgaenge
-          const w2 = vfKette(lage, vfT(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx((raddreh || 0) + off),
+          const w2 = vfKette(lage, vfRadOrt(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, quetsch, vfRx(rollt + off),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           for (let ti = 0; ti < radTeile.length; ti++) { const t = radTeile[ti]; if (t.achse && t.achse !== ax) continue; setze(w2, VF_WEISS, 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t, radIbo); }
         }
@@ -13058,7 +13081,7 @@
         const radM = radModell;
         if (radM && radM.teile.length) {
           const xW = seite * vfRadX(r, halbW);
-          const wF = vfKette(lage, vfT(xW + radX, r.radius * (1 - q) + radY, z), dreh, quetsch, vfRx(raddreh || 0),
+          const wF = vfKette(lage, vfRadOrt(xW + radX, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, quetsch, vfRx(rollt),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
           const rGrp = radM.gruppen, rT = rGrp ? rGrp.teile : radM.teile, rIb = rGrp ? rGrp.ibo : radM.ibo;
           for (let ti = 0; ti < rT.length; ti++) {
@@ -15724,7 +15747,7 @@
     VF.mpHostNpc = false;   // v1.9.52
     VF_BOX_SEITE = -1;   // zurueck auf die Editor-Boxenseite (rechts)
     VF.hoehe = null;
-    VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
+    VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kamZ = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
     VF.echtKerb = null;   // v1.8.261
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
