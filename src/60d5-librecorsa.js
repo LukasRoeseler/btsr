@@ -22,7 +22,7 @@
   // ---- Reifenkurve ---------------------------------------------------------------------------------------------------
   // rho ist der Schlupf, geteilt durch den Schlupf der groessten Kraft: bei rho = 1 ist die Kraft am groessten, danach
   // faellt sie (mehr Lenken oder mehr Bremsen gibt dann WENIGER Kraft). ab: was im grossen Rutsch fehlt, w: wie weit hinter
-  // der Spitze. Vorn faellt sie deutlich (doppelter Schlupf -9 %, dreifacher -20 %), hinten sanfter (-4 %, -11 %): das Heck
+  // der Spitze. Vorn faellt sie deutlich (doppelter Schlupf -9 %, dreifacher -19 %), hinten sanfter (-3 %, -9 %): das Heck
   // kommt allmaehlich, nicht schlagartig.
   const VF_LP_C = 1.65, VF_LP_B = Math.tan(Math.PI / (2 * 1.65));
   function vfLpKurve(rho, ab, w) {
@@ -49,10 +49,10 @@
     rzV: 0.05, rzH: 0.09, anti: 0.25,
     // Luft: Abtriebsflaeche (cA*A in m^2) und wie weit ihr Druckpunkt hinter dem Schwerpunkt liegt (Anteil des Radstands:
     // mehr = bei Tempo ruhiger), Luftwiderstand (cW*A), Einfluss des Bodenabstands je m
-    ca: 2.30, caH0: 0.036, cwA: 1.27, nickV: 6.0, nickH: 2.0,
+    ca: 2.30, caH0: 0.046, cwA: 1.27, nickV: 6.0, nickH: 2.0,
     // Reifen: Reibwert laengs/quer bei Nennlast, Abnahme mit der Last, Schlupf der groessten Kraft (Grad, Schlupfanteil)
-    muV: 1.82, muH: 2.02, muLV: 1.62, muLH: 1.60, last: 0.13, fzV: 3300, fzH: 3700, alV: 7.2, alH: 5.3, kaV: 0.100, kaH: 0.098,
-    gleitV: 0.0035, abV: 0.32, abH: 0.25, wV: 2.6, wH: 5.0, einlV: 0.28, einlH: 0.30, einlL: 0.12, nachlauf: 0.034, nachlaufM: 0.024, lenkWeich: 3.1e-5, roll: 0.013,
+    muV: 1.82, muH: 2.10, muLV: 1.62, muLH: 1.60, last: 0.13, fzV: 3300, fzH: 3700, alV: 7.2, alH: 5.3, kaV: 0.100, kaH: 0.098,
+    gleitV: 0.0035, abV: 0.32, abH: 0.20, wV: 2.6, wH: 5.0, einlV: 0.28, einlH: 0.30, einlL: 0.12, nachlauf: 0.034, nachlaufM: 0.024, lenkWeich: 3.1e-5, roll: 0.013,
     // Antrieb
     kW: 408, motor: 'grund', jMot: 0.115, wirk: 0.93, schlepp: 105, gaenge: [104, 143, 180, 216, 252, 288], rueck: 62, tauAuf: 0.065,
     vorspann: 95, sperrZug: 0.40, sperrSchub: 0.30,
@@ -581,7 +581,10 @@
       E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1);
       E.grip = C.gripScale > 0 ? C.gripScale : 1; E.nass = typeof weather !== 'undefined' && weather === 'rain';
       const vz = (C.tyreWearPenalty || 0) * Math.max(0, Math.min(1, C.tyreEffect || 0));
-      for (let k = 0; k < 4; k++) z.ver[k] = Math.max(0, Math.min(0.6, vz * ((st.tyreWear4 && st.tyreWear4[k]) || 0)));
+      // Verschleiss: zwei Drittel gleich auf alle Raeder, ein Drittel je Rad. Der Verschleiss der App trifft die Hinterraeder viel
+      // staerker; ganz einzeln gerechnet waere jedes Auto nach wenigen Runden ein Uebersteuerer.
+      const A4 = st.tyreWear4, mitte = A4 && A4.length === 4 ? (A4[0] + A4[1] + A4[2] + A4[3]) * 0.25 : 0;
+      for (let k = 0; k < 4; k++) z.ver[k] = Math.max(0, Math.min(0.6, vz * (mitte + 0.33 * (((A4 && A4[k]) || 0) - mitte))));
       E.kerbHoch = !vfRandFlach(); E.abAn = vfAbseitsBremseAn(); E.kiesImmer = !!(F && F.kiesImmer); E.rau = F && F.szene === 'nordszene' ? VF_LP_BODEN.rau : F && F.massstab > 0 ? 1 : 0.8;
       E.vMax = C.speedLimitFactor < 1 ? (C.topSpeedKmh || 4) * C.speedLimitFactor * skala : 1e9;
       if (z.takt % 30 === 0) E.sog += (vfLpSog(jeM) - E.sog) * 0.25;
