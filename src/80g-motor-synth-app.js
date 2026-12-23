@@ -178,7 +178,8 @@
   const motorErsatzVon = Object.create(null);
   function motorErsatzWeg(k) { if (motorErsatzVon[k]) { delete motorErsatzVon[k]; delete sampleEngine.buffers[k]; } }
   function motorErsatzSchleifen(k) {
-    if (motorErsatzVon[k] || sampleEngine.buffers[k]) return;
+    if (motorErsatzVon[k] || sampleEngine.buffers[k] || sampleEngine.loading) return;
+    if (typeof sampleManifestCache !== 'undefined' && sampleManifestCache && sampleManifestCache[k]) return;
     const P = motorSynthSatz(k); if (!P) return;
     let best = null, gut = 1e9;
     for (const x of Object.keys(sampleEngine.buffers)) {
@@ -197,6 +198,11 @@
     if (MS.an && motorSynthSatz(k)) return !!MS.antwort[k] && (!MS.leicht || !!motorSynthTafelDa(k));
     if (!sampleEngine.buffers[k]) motorErsatzSchleifen(k);
     return !!(sampleEngine.buffers[k] && powerBands(k).length);
+  }
+  function motorKlangEchtDa(k) {
+    if (!k) return false;
+    if (MS.an && motorSynthSatz(k)) return !!MS.antwort[k] && (!MS.leicht || !!motorSynthTafelDa(k));
+    return !!(sampleEngine.buffers[k] && powerBands(k).length && !motorErsatzVon[k]);
   }
   // Laeuft der Ton gerade live gerechnet? Auch waehrend des Starts fragbar (die Dateien davor bauen schon ihre Seiten).
   function motorKlangLive() { try { return MS.an; } catch (e) { return false; } }
@@ -366,7 +372,7 @@
   }
   // Alles neu starten - nach dem Umschalten in den Optionen oder einem Ausfall. Laufende Motoren spielen danach weiter.
   function motorKlangNeu() {
-    const war = sampleEngine.nodes ? sampleEngine.car : null;
+    const war = (sampleEngine.nodes || sampleEngine.kern) ? sampleEngine.car : null;
     stopSampleEngine();
     if (typeof garage !== 'undefined') for (const c of garage) if (c.ghost && c.ghost.stimme) ghostStimmeStoppen(c);
     if (typeof vfNpcStimmenAus === 'function') vfNpcStimmenAus();
@@ -379,6 +385,15 @@
   function motorKlangStarten(k) {
     if (startSampleEngine(k)) return Promise.resolve(true);
     return (MS.leicht ? motorKlangHolenFern(k) : motorKlangHolen(k)).then((da) => da && startSampleEngine(k));
+  }
+  function motorKlangVorbereiten(k, fern) {
+    if (!soundEnabled || !audioCtx || !k) return Promise.resolve(false);
+    if (MS.an && motorSynthSatz(k)) {
+      return (fern || MS.leicht) ? motorKlangHolenFern(k) : motorKlangHolen(k);
+    }
+    if (motorKlangEchtDa(k)) return Promise.resolve(true);
+    if (location.protocol === 'file:') return Promise.resolve(motorKlangDa(k));
+    return sampleManifestLaden().then((m) => (m && m[k]) ? sampleAutoLaden(k, m) : motorKlangDa(k)).catch(() => motorKlangDa(k));
   }
   if ($('setting-motorklang-alt')) {
     const el = $('setting-motorklang-alt');

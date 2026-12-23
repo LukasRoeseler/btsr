@@ -4239,6 +4239,7 @@
     audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb'], ['gruen', 'Grün / Weiß']],
     // v1.8.277 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 4 markenfreien Lackierungen (tools/mc12_livree.py).
     mc12gt1: [['weissblau', 'Weiß / Blau'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
+    lolat70: [['rot', 'Rot / Weiß'], ['piper', 'Piper Grün'], ['brg', 'British Racing Green']],
     // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
     capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
@@ -4253,7 +4254,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', capri_gr5: 'mampe' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4268,11 +4269,11 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (auto === VF_FLUG_P51 || auto === VF_FLUG_JET || auto === VF_FLUG_STUNT || auto === VF_HELI_EC135) return true;
-    if (auto === 'porsche917k' || auto === 'ferrari512bb' || auto === 'ferrarisf26' || auto === 'lolat70') return true;
+    if (auto === 'porsche917k' || auto === 'ferrari512bb' || auto === 'ferrarisf26') return true;
     if (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_RALLYE_MODELL_PFADE, auto)) return true;
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
     return false;
@@ -6693,7 +6694,7 @@
     if (!VF.p2 || VF.laedt || VF.ampel || VF.p2.getauscht) return;
     try { physicsStepVon(zusatzPlatz(2)); } catch (e) { /* beim Laden */ }
     try {
-      if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
+      if (typeof stimmeZwei !== 'undefined' && !stimmeZwei.nodes && !stimmeZwei.kern && typeof sampleEngine !== 'undefined' && sampleEngine.car && typeof stimmeZweiAusgang === 'function')
         startSampleEngineIn(stimmeZwei, sampleEngine.car, stimmeZweiAusgang);
     } catch (e) { /* ohne Ton */ }
   }
@@ -13750,10 +13751,14 @@
     try {
       if (!soundEnabled || location.protocol === 'file:') return true;
       // v1.6.27 (Issue #15): der Hubschrauber hat keinen Motorsound - der Ladebildschirm soll nicht auf ihn warten.
-      if (VF.hubschrauber) return true;
+      if (VF.hubschrauber || VF.zuschauer) return true;
       if (jetzt - (VF.ladeAb || 0) > VF_LADE_TON_MAX_MS) return true;
-      if (vfTonGeladen(vfMotorZiel())) return true;
-      return !sampleEngine.loading;
+      if (VF.tonStartBereit) return true;
+      const k = vfMotorZiel();
+      if (!k) return true;
+      if (!sampleEngine.ready || sampleEngine.loading) return false;
+      if (typeof motorKlangEchtDa === 'function' ? !motorKlangEchtDa(k) : !vfTonGeladen(k)) return false;
+      return true;
     } catch (e) { return true; }
   }
   // Stand des Ladens: anteil 0..1, fertig, und was noch fehlt (Text).
@@ -14734,6 +14739,11 @@
       initEngineSound();
       if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
       if (!sampleEngine.ready && !sampleEngine.loading) loadEngineSamples();
+      const k = typeof vfMotorZiel === 'function' ? vfMotorZiel() : '';
+      if (k && typeof motorKlangVorbereiten === 'function') {
+        if (sampleEngine.ready) motorKlangVorbereiten(k, false);
+        else if (sampleEngine.loadPromise) sampleEngine.loadPromise.then(() => { const k2 = vfMotorZiel(); if (k2) motorKlangVorbereiten(k2, false); });
+      }
     } catch (e) { /* ohne Ton weiter */ }
   }
 
@@ -15675,26 +15685,54 @@
   // Motor wieder.
   function vfMotorsound() {
     try {
-      if (!soundEnabled) return;
+      if (!soundEnabled) { VF.tonStartBereit = true; return; }
+      const lauf = (VF.tonLauf = (VF.tonLauf || 0) + 1);
+      VF.tonStartBereit = false;
       vfTonVorbereiten();
-      VF.motorVorher = sampleEngine.nodes ? sampleEngine.car : null;
-      const starte = () => {
-        const k = vfMotorZiel();
-        if (!vfTonGeladen(k)) motorKlangHolen(k);   // v2.0.9: live gerechnet, der Takt nimmt ihn, sobald er da ist
-        const nimm = vfTonGeladen(k) ? k : SAMPLE_CARS.find(vfTonGeladen);
-        if (!nimm) return false;
-        if (!(sampleEngine.nodes && sampleEngine.car === nimm)) {
-          if (!startSampleEngine(nimm)) return false;
-          VF.motorVonUns = true;
-        }
-        return nimm === k || (!sampleEngine.loading && !vfTonGeladen(k));
-      };
-      clearInterval(VF.tonIv);
-      if (!starte()) {
-        let n = 0;
-        VF.tonIv = setInterval(() => { n++; if (!VF.aktiv || starte() || n > 240) clearInterval(VF.tonIv); }, 250);
+      VF.motorVorher = (sampleEngine.nodes || sampleEngine.kern) ? sampleEngine.car : null;
+      if (!audioCtx) { VF.tonStartBereit = true; return; }
+      const zielJetzt = vfMotorZiel();
+      if (sampleEngine.car && zielJetzt && sampleEngine.car !== zielJetzt) {
+        stopSampleEngine();
+        VF.motorVonUns = true;
       }
-    } catch (e) { /* ohne Ton weiterfahren */ }
+      clearInterval(VF.tonIv);
+      const vorbereiten = async () => {
+        try {
+          if (sampleEngine.loadPromise) { try { await sampleEngine.loadPromise; } catch (e) { /* weiter */ } }
+          if (!VF.aktiv || lauf !== VF.tonLauf) return;
+          const k = vfMotorZiel();
+          const npcMotoren = [...new Set((VF.npcs || []).map((n) => vfMotorVon(n.auto)).filter(Boolean))];
+          const npcWarten = (npcMotoren.length && typeof motorKlangVorbereiten === 'function')
+            ? Promise.race([Promise.allSettled(npcMotoren.map((nk) => motorKlangVorbereiten(nk, true))), new Promise((r) => setTimeout(r, 2500))])
+            : Promise.resolve();
+          if (k && typeof motorKlangVorbereiten === 'function') await motorKlangVorbereiten(k, false);
+          if (!VF.aktiv || lauf !== VF.tonLauf) return;
+          if (k && !((sampleEngine.nodes || sampleEngine.kern) && sampleEngine.car === k)) {
+            if (startSampleEngine(k)) VF.motorVonUns = true;
+          }
+          await npcWarten;
+        } finally {
+          if (lauf === VF.tonLauf) VF.tonStartBereit = true;
+        }
+      };
+      vorbereiten();
+      let n = 0;
+      VF.tonIv = setInterval(() => {
+        n++;
+        if (!VF.aktiv || lauf !== VF.tonLauf || n > 240) { clearInterval(VF.tonIv); return; }
+        const k = vfMotorZiel();
+        if (!k) { VF.tonStartBereit = true; clearInterval(VF.tonIv); return; }
+        if ((sampleEngine.nodes || sampleEngine.kern) && sampleEngine.car === k && VF.tonStartBereit) { clearInterval(VF.tonIv); return; }
+        if (vfTonGeladen(k)) {
+          if (!((sampleEngine.nodes || sampleEngine.kern) && sampleEngine.car === k) && startSampleEngine(k)) VF.motorVonUns = true;
+          if ((sampleEngine.nodes || sampleEngine.kern) && sampleEngine.car === k) { VF.tonStartBereit = true; clearInterval(VF.tonIv); }
+          return;
+        }
+        const msLaedt = typeof MS !== 'undefined' && MS.an && (MS.offen[k] || MS.tafelOffen[k]);
+        if (sampleEngine.ready && !sampleEngine.loading && !msLaedt && typeof motorKlangVorbereiten === 'function') motorKlangVorbereiten(k, false);
+      }, 250);
+    } catch (e) { VF.tonStartBereit = true; /* ohne Ton weiterfahren */ }
   }
   // v1.6.60: Schluessel und Name der Strecke fuer die virtuellen Zeiten, und das Fahrgefuehl als 'vf-<handling>'.
   function vfFahrgefuehlId() {
@@ -15845,6 +15883,8 @@
     }
     VF.tilesVorher = undefined;
     // Den selbst gestarteten Motor wieder aus, wenn kein echtes Auto mehr da ist.
+    VF.tonLauf = (VF.tonLauf || 0) + 1;
+    VF.tonStartBereit = false;
     clearInterval(VF.tonIv);
     try {
       if (VF.motorVorher && sampleEngine.car !== VF.motorVorher) startSampleEngine(VF.motorVorher);

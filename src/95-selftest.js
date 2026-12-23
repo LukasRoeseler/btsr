@@ -51142,8 +51142,17 @@
     for (const id of newCars) {
       if (!VF_MODELL_PFADE[id]) f.push('VF_MODELL_PFADE fehlt: ' + id);
       if (!MOTOR_SYNTH_AUTO[id]) f.push('MOTOR_SYNTH_AUTO fehlt: ' + id);
-      if (!vfOhneFarbe(id)) f.push('vfOhneFarbe false: ' + id);
+      if (id !== 'lolat70' && !vfOhneFarbe(id)) f.push('vfOhneFarbe false: ' + id);
     }
+    if (!vfNurLivrees('lolat70')) f.push('lolat70 nicht in VF_NUR_LIVREES');
+    if (vfLackFarbenFuer('lolat70').length !== 0) f.push('lolat70 bietet Lackfarben an');
+    if (VF_LIVREE_VORGABE.lolat70 !== 'rot') f.push('VF_LIVREE_VORGABE.lolat70 !== rot');
+    const lolaLivs = (VF_LIVREES.lolat70 || []).map(([lid]) => lid).join(',');
+    if (lolaLivs !== 'rot,piper,brg') f.push('VF_LIVREES.lolat70 falsch: ' + lolaLivs);
+    if (vfMotorVon('formel26') !== 'f1_2026') f.push('vfMotorVon(formel26) !== f1_2026');
+    if (vfMotorVon('ferrarisf26') !== 'f1_2026') f.push('vfMotorVon(ferrarisf26) !== f1_2026');
+    const vfMsSrc = String(vfMotorsound);
+    if (vfMsSrc.indexOf('motorKlangVorbereiten') < 0 || vfMsSrc.indexOf('tonStartBereit') < 0 || vfMsSrc.indexOf('sampleEngine.kern') < 0) f.push('vfMotorsound prueft motorKlangVorbereiten / tonStartBereit / sampleEngine.kern nicht');
     const lst = vfAutoListe();
     for (const id of newCars) if (!lst.some((a) => a.v === id)) f.push('vfAutoListe fehlt: ' + id);
 
@@ -51232,4 +51241,112 @@
       if (merkChOpt === null) localStorage.removeItem('omegasim-ch-online'); else localStorage.setItem('omegasim-ch-online', merkChOpt);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Autos + Live-Motoren, Jet/Stunt + Bugrad, Pacenotes-Icons + 56 OGG-Keys, Eis-Griff, 2x Strafe, >10% Cut & Online-Sperre ok' };
+  });
+
+  // v2.0.18: Sounds laden vor Rennstart, kein Haengenbleiben auf Fallback-Auto (p992gt3r) und kein Vergiften der Schleifen-Puffer.
+  stAdd('Ton v2.0.18: Sounds laden vor Rennstart, kein Haengenbleiben auf Fallback-Auto (p992gt3r) und kein Vergiften der Schleifen-Puffer', async () => {
+    const f = [];
+    const altLs = { auto: localStorage.getItem(VF_AUTO_STORE), str: localStorage.getItem(VF_STRECKE_STORE) };
+    const alt = {
+      msAn: MS.an,
+      msAntF1: MS.antwort.f1_2026,
+      seBufs: sampleEngine.buffers,
+      seReady: sampleEngine.ready,
+      seLoad: sampleEngine.loading,
+      seCar: sampleEngine.car,
+      seBand: Object.assign({}, sampleEngine.band),
+      manCache: sampleManifestCache,
+      ersatzF1: motorErsatzVon.f1_2026,
+      snd: soundEnabled,
+      vfAktiv: VF.aktiv,
+      vfHub: VF.hubschrauber,
+      vfZusch: VF.zuschauer,
+      vfLadeAb: VF.ladeAb,
+      vfTonBereit: VF.tonStartBereit,
+      vfNpcs: VF.npcs,
+      vfTonLauf: VF.tonLauf,
+      vfTonIv: VF.tonIv,
+    };
+    const notes = [];
+    try {
+      // 1) vfLadeTonFertig wartet auf Zielmotor f1_2026, auch wenn p992gt3r schon bereit ist und loading === false.
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      localStorage.setItem(VF_AUTO_STORE, 'ferrarisf26');
+      soundEnabled = true; VF.hubschrauber = false; VF.zuschauer = false; VF.ladeAb = performance.now(); VF.tonStartBereit = false;
+      MS.an = true; delete MS.antwort.f1_2026;
+      sampleEngine.ready = true; sampleEngine.loading = false;
+      if (vfLadeTonFertig(performance.now())) f.push('vfLadeTonFertig true trotz fehlendem f1_2026');
+      VF.tonStartBereit = true;
+      if (!vfLadeTonFertig(performance.now())) f.push('vfLadeTonFertig false trotz tonStartBereit');
+      VF.tonStartBereit = false;
+      if (alt.msAntF1) {
+        MS.antwort.f1_2026 = alt.msAntF1;
+        if (!vfLadeTonFertig(performance.now())) f.push('vfLadeTonFertig false trotz geladenem f1_2026');
+      }
+
+      // 2) Im Schleifen-Modus darf motorErsatzSchleifen() keinen Motor im Manifest mit p992gt3r vergiften.
+      MS.an = false;
+      sampleEngine.buffers = { p992gt3r: { idle: { buffer: {}, baseRpm: 1000 }, high: { buffer: {}, baseRpm: 8000 } } };
+      sampleManifestCache = { p992gt3r: {}, f1_2026: {} };
+      delete motorErsatzVon.f1_2026;
+      const daF1 = motorKlangDa('f1_2026');
+      if (daF1) f.push('motorKlangDa(f1_2026) war true mit Ersatzpuffer');
+      if (sampleEngine.buffers.f1_2026) f.push('sampleEngine.buffers.f1_2026 wurde mit Fallback vergiftet');
+      if (motorErsatzVon.f1_2026) f.push('motorErsatzVon.f1_2026 wurde gesetzt: ' + motorErsatzVon.f1_2026);
+      notes.push('Lade-Gate + Manifest-Schutz ok');
+
+      // 3) sampleAutoLaden ignoriert / entfernt alte Ersatzpuffer.
+      const salSrc = String(sampleAutoLaden);
+      if (salSrc.indexOf('motorErsatzVon') < 0) f.push('sampleAutoLaden ignoriert motorErsatzVon nicht');
+
+      // 4) Echter Wechsel mit vfMotorsound() (wenn AudioContext + AudioWorklet in dieser Umgebung laufen).
+      sampleEngine.buffers = alt.seBufs;
+      sampleManifestCache = alt.manCache;
+      MS.an = alt.msAn;
+      if (alt.msAntF1) MS.antwort.f1_2026 = alt.msAntF1; else delete MS.antwort.f1_2026;
+      sampleEngine.ready = alt.seReady;
+      sampleEngine.loading = alt.seLoad;
+      if (soundEnabled && (window.AudioContext || window.webkitAudioContext)) {
+        initEngineSound();
+        if (audioCtx && audioCtx.audioWorklet) {
+          VF.aktiv = true; VF.npcs = []; VF.hubschrauber = false; VF.zuschauer = false;
+          await loadEngineSamples();
+          startSampleEngine('p992gt3r');
+          for (const [autoId, sollMotor] of [['ferrarisf26', 'f1_2026'], ['lolat70', 'lolat70']]) {
+            localStorage.setItem(VF_AUTO_STORE, autoId);
+            vfMotorsound();
+            const ab = performance.now();
+            while (performance.now() - ab < 6000 && !(VF.tonStartBereit && sampleEngine.car === sollMotor)) {
+              await new Promise((r) => setTimeout(r, 40));
+            }
+            if (!VF.tonStartBereit) f.push(autoId + ': tonStartBereit blieb false');
+            if (sampleEngine.car !== sollMotor) f.push(autoId + ': sampleEngine.car=' + sampleEngine.car + ' statt ' + sollMotor);
+            if (MS.gesperrt) f.push(autoId + ': MS.gesperrt wurde true');
+          }
+          notes.push('Live-Wechsel p992gt3r -> f1_2026 -> lolat70 ok (MS.an=' + MS.an + ')');
+        } else {
+          notes.push('AudioWorklet nicht verfuegbar (skip live)');
+        }
+      }
+    } catch (e) {
+      f.push(String(e && e.message || e).slice(0, 200));
+    } finally {
+      clearInterval(VF.tonIv);
+      try { if (sampleEngine.car !== alt.seCar) { if (alt.seCar) startSampleEngine(alt.seCar); else stopSampleEngine(); } } catch (e) { /* egal */ }
+      sampleEngine.buffers = alt.seBufs;
+      sampleEngine.ready = alt.seReady;
+      sampleEngine.loading = alt.seLoad;
+      sampleEngine.band = alt.seBand;
+      sampleManifestCache = alt.manCache;
+      if (alt.ersatzF1 !== undefined) motorErsatzVon.f1_2026 = alt.ersatzF1; else delete motorErsatzVon.f1_2026;
+      MS.an = alt.msAn;
+      if (alt.msAntF1) MS.antwort.f1_2026 = alt.msAntF1; else delete MS.antwort.f1_2026;
+      soundEnabled = alt.snd;
+      VF.aktiv = alt.vfAktiv; VF.hubschrauber = alt.vfHub; VF.zuschauer = alt.vfZusch;
+      VF.ladeAb = alt.vfLadeAb; VF.tonStartBereit = alt.vfTonBereit; VF.npcs = alt.vfNpcs;
+      VF.tonLauf = alt.vfTonLauf; VF.tonIv = alt.vfTonIv;
+      if (altLs.auto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altLs.auto);
+      if (altLs.str === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altLs.str);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : notes.join('; ') };
   });

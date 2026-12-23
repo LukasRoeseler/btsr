@@ -206,7 +206,7 @@
                          // Ton gemeinsam laufen.
                          band: {},
                           nodes: null, over: null, car: null,
-                          master: null, ready: false, loading: false };
+                          master: null, ready: false, loading: false, loadPromise: null };
 
   // ====================================================================================
   // DIE DREHZAHL DES GEWAEHLTEN MOTORS
@@ -297,7 +297,7 @@
   }
   async function sampleAutoLaden(car, manifest) {
     if (!audioCtx || !car || !manifest || !manifest[car]) return false;
-    if (sampleEngine.buffers[car] && powerBands(car).length) return true;
+    if (sampleEngine.buffers[car] && powerBands(car).length && !(typeof motorErsatzVon !== 'undefined' && motorErsatzVon[car])) return true;
     if (npcLadeVersprechen[car]) return npcLadeVersprechen[car];
     const p = (async () => {
       const info = manifest[car];
@@ -318,7 +318,10 @@
           baseRpm: loop.baseRpm,
         };
       }
+      const warErsatz = typeof motorErsatzVon !== 'undefined' && !!motorErsatzVon[car];
+      if (warErsatz) delete motorErsatzVon[car];
       sampleEngine.buffers[car] = fertig;
+      if (warErsatz && sampleEngine.car === car && !sampleEngine.kern) startSampleEngine(car);
       return true;
     })().finally(() => { delete npcLadeVersprechen[car]; });
     npcLadeVersprechen[car] = p;
@@ -349,23 +352,33 @@
       for (let k = 0; k < parallel; k++) arbeiter();
     }).catch(() => { /* offline / ohne audio/ -> Synth-Rueckfall greift */ });
   }
-  async function loadEngineSamples() {
-    if (sampleEngine.ready || sampleEngine.loading || !audioCtx) return;
+  function loadEngineSamples() {
+    if (sampleEngine.ready || !audioCtx) return Promise.resolve();
+    if (sampleEngine.loadPromise) return sampleEngine.loadPromise;
+    if (sampleEngine.loading) return Promise.resolve();
     sampleEngine.loading = true;
+    const p = (async () => {
     const lauf = ++MS.lauf;
+    const imVirt = (typeof VF !== 'undefined' && VF.aktiv) || (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell());
+    const wahl = $('sound-profile') ? $('sound-profile').value : '';
+    const virt = typeof vfMotorZiel === 'function' ? vfMotorZiel() : '';
+    const ziel = (imVirt && virt) ? virt : (wahl || virt || 'p992gt3r');
     // v2.0.9 BESTELLT (22.12.2026): "Danach die Motortöne verbessern." Zuerst der live gerechnete Klang (80f/80g): er braucht
     // keine Tondatei und ist nach einem Augenblick da. Nur wenn das Geraet ihn nicht kann, laden darunter die Schleifen.
     try {
       if (await motorSynthLaden()) {
-        const wahl = $('sound-profile') ? $('sound-profile').value : '', virt = typeof vfMotorZiel === 'function' ? vfMotorZiel() : '';
-        const erst = [wahl, virt, 'p992gt3r'].filter((k, i, a) => motorSynthSatz(k) && a.indexOf(k) === i);
-        const da = await motorKlangHolen(erst[0]);
+        const erst = [ziel, virt, wahl, 'p992gt3r'].filter((k, i, a) => motorSynthSatz(k) && a.indexOf(k) === i);
+        const hole = (k) => (MS.leicht ? motorKlangHolenFern(k) : motorKlangHolen(k));
+        const da = await hole(erst[0]);
         if (lauf !== MS.lauf) return;
         if (da) {
           sampleEngine.ready = true; sampleEngine.loading = false;
-          erst.slice(1).forEach(motorKlangHolen);
-          const jetzt = $('sound-profile').value;
-          if (SAMPLE_CARS.includes(jetzt) && !sampleEngine.nodes) motorKlangStarten(jetzt);
+          erst.slice(1).forEach(hole);
+          const aktVirt = typeof VF !== 'undefined' && VF.aktiv && !VF.hubschrauber && !VF.zuschauer;
+          const jetzt = aktVirt && typeof vfMotorZiel === 'function' ? vfMotorZiel() : ($('sound-profile') ? $('sound-profile').value : '');
+          if (jetzt && (SAMPLE_CARS.includes(jetzt) || motorSynthSatz(jetzt)) && (!(sampleEngine.nodes || sampleEngine.kern) || (aktVirt && sampleEngine.car !== jetzt))) {
+            motorKlangStarten(jetzt);
+          }
           log('Motorklang: live gerechnet, ' + Object.keys(MOTOR_SYNTH).length + ' Motoren.', 'info');
           return;
         }
@@ -386,11 +399,7 @@
       // fertig war. Jetzt zuerst das GEWAEHLTE Auto laden, und sampleEngine.ready faellt
       // schon nach IHM, nicht erst nach allen 27 - der Rest laedt im selben Durchlauf
       // weiter, nur eben im Hintergrund, waehrend das gewaehlte Auto schon spielt.
-      const vorrang = $('sound-profile') ? $('sound-profile').value : null;
-      // Auch den Motor der virtuellen Fahrt frueh laden: sonst spielt dort der Ersatzton,
-      // bis der (zuletzt eingetragene) Vulture V5.R / Lynx 220 endlich an der Reihe ist.
-      const vfMotor = (typeof vfMotorZiel === 'function') ? vfMotorZiel() : null;
-      const prio = [vorrang, vfMotor, 'sd_v5r', 'sd_lynx', 'sd_fmc', 'sd_boxer'].filter((c, i, a) => c && manifest[c] && a.indexOf(c) === i);
+      const prio = [ziel, virt, wahl, 'sd_v5r', 'sd_lynx', 'sd_fmc', 'sd_boxer', 'p992gt3r'].filter((c, i, a) => c && manifest[c] && a.indexOf(c) === i);
       const reihenfolge = prio.length
         ? [...prio, ...Object.keys(manifest).filter((c) => !prio.includes(c))]
         : Object.keys(manifest);
@@ -400,10 +409,12 @@
         // Nach dem ERSTEN Auto (per reihenfolge das gewaehlte, siehe oben) faellt der
         // Schalter schon - die uebrigen laden im selben Durchlauf weiter, aber niemand
         // muss mehr auf sie warten, um ueberhaupt Sample-Ton zu hoeren.
-        if (!sampleEngine.ready) {
-          sampleEngine.ready = true;
-          const selFrueh = $('sound-profile').value;
-          if (SAMPLE_CARS.includes(selFrueh)) startSampleEngine(selFrueh);
+        if (!sampleEngine.ready) sampleEngine.ready = true;
+        const aktVirt = typeof VF !== 'undefined' && VF.aktiv && !VF.hubschrauber && !VF.zuschauer;
+        if (aktVirt) {
+          if (typeof vfMotorZiel === 'function' && vfMotorZiel() === car && sampleEngine.car !== car) startSampleEngine(car);
+        } else if ($('sound-profile') && $('sound-profile').value === car && sampleEngine.car !== car) {
+          startSampleEngine(car);
         }
       }
       log('Motorsamples geladen: ' + Object.keys(manifest).join(', '), 'info');
@@ -415,6 +426,10 @@
       log('Keine Motorsamples gefunden, synthetischer Motor bleibt aktiv.', 'info');
     }
     sampleEngine.loading = false;
+    })();
+    sampleEngine.loadPromise = p;
+    p.finally(() => { if (sampleEngine.loadPromise === p) sampleEngine.loadPromise = null; });
+    return p;
   }
 
   // ---- One-shot and looping effect samples ----
@@ -1991,7 +2006,7 @@
     const sel2 = typeof $ === 'function' ? $('sound-profile-2') : null;
     const modell = (sel2 && motorKlangDa(sel2.value)) ? sel2.value : sampleEngine.car;
     // v2.0.9: ist sein Motor noch nicht gerechnet, faehrt er so lange (einen Augenblick) den von Auto 1.
-    if (sel2 && sel2.value !== modell) motorKlangHolen(sel2.value).then((da) => { if (da && stimmeZwei.nodes && stimmeZwei.car === modell && sel2.value !== modell) stimmeZweiStarten(); });
+    if (sel2 && sel2.value !== modell) (MS.leicht ? motorKlangHolenFern(sel2.value) : motorKlangHolen(sel2.value)).then((da) => { if (da && (stimmeZwei.nodes || stimmeZwei.kern) && stimmeZwei.car === modell && sel2.value !== modell) stimmeZweiStarten(); });
     return startSampleEngineIn(stimmeZwei, modell, stimmeZweiAusgang);
   }
 
@@ -2015,7 +2030,7 @@
     if (!audioCtx || !sampleEngine.car) return false;
     const sel = $('sound-profile-' + z.nr) || $('sound-profile-2');
     const modell = (sel && motorKlangDa(sel.value)) ? sel.value : sampleEngine.car;
-    if (sel && sel.value !== modell) motorKlangHolen(sel.value).then((da) => { if (da && z.stimme.nodes && z.stimme.car === modell && sel.value !== modell) stimmeStartenVon(z); });
+    if (sel && sel.value !== modell) (MS.leicht ? motorKlangHolenFern(sel.value) : motorKlangHolen(sel.value)).then((da) => { if (da && (z.stimme.nodes || z.stimme.kern) && z.stimme.car === modell && sel.value !== modell) stimmeStartenVon(z); });
     return startSampleEngineIn(z.stimme, modell, () => stimmeAusgangVon(z));
   }
   function stimmeStoppenVon(z) { if (audioCtx) stopSampleEngineIn(z.stimme); }
@@ -2491,7 +2506,10 @@
     if (SAMPLE_CARS.includes(v)) {
       if (!startSampleEngine(v)) {
         // v2.0.9: live gerechnet ist der neue Motor in einem Augenblick da; bis dahin laeuft der alte weiter.
-        if (MS.an && motorSynthSatz(v)) { motorKlangHolen(v).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }); return; }
+        if (MS.an && motorSynthSatz(v)) { (MS.leicht ? motorKlangHolenFern(v) : motorKlangHolen(v)).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }); return; }
+        if (!MS.an) {
+          sampleManifestLaden().then((m) => m && m[v] ? sampleAutoLaden(v, m) : false).then((da) => { if (da && $('sound-profile').value === v) startSampleEngine(v); }).catch(() => {});
+        }
         // Schleifen noch nicht geladen: das ist normal und kein Fehler, sie kommen
         // asynchron. Der Rueckfall ist hier voruebergehend.
         soundProfile = SOUND_PROFILES.v8;
