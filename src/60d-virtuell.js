@@ -10071,7 +10071,7 @@
     if (VF.frei && VF.frei.flugplatz) {
       const rHit = istDr ? 1.4 : (VF.heliModell ? 2.8 : 2.0);
       const hit = vfFlugplatzKollision(VF.x, VF.y, VF.z || 0, rHit);
-      if (hit) { vfHubCrash(t('Kollision') + ': ' + t(hit)); return; }
+      if (hit) { if (hit === 'Baum') laubKlang(1); vfHubCrash(t('Kollision') + ': ' + t(hit)); return; }
     }
 
     // --- Rotor-Optik & Werte fuer den Ton.
@@ -11191,7 +11191,7 @@
     // VF.zielVor wird hier NICHT gesetzt: vfPaket (Takt) vergleicht es mit VF.idx, um die Start/Ziel-Linie zu zaehlen.
     vfMalen();
     vfHud();
-    klangraumBild();
+    klangraumBild(); laubFlug();   // v2.1.9 (80k): Zweige und Blätter
     // Rotor-Ton nach dem Malen (dann ist VF.augeJetzt frisch fuer die Entfernungsdaempfung).
     if (VF.flieger) vfFlugTonSchritt(); else vfHubTonSchritt(dt);
   }
@@ -11533,7 +11533,7 @@
     // v2.0.55: Kollisionen auf dem Modellflugplatz mit Baeumen, Gebaeuden, Hangar, Zaeunen und geparkten Fahrzeugen.
     if (VF.frei && VF.frei.flugplatz) {
       const hit = vfFlugplatzKollision(VF.x, VF.y, VF.z || 0, 2.6);
-      if (hit) { vfFlugCrash(t('Kollision') + ': ' + t(hit)); return; }
+      if (hit) { if (hit === 'Baum') laubKlang(1); vfFlugCrash(t('Kollision') + ': ' + t(hit)); return; }
     }
     // Fuer Kamera, Tore, Anzeige: Kurs aus der Nase (bleibt bei senkrechter Nase stehen), Werte fuer den Ton
     const fh = Math.hypot(S.F[0], S.F[2]);
@@ -13814,7 +13814,7 @@
   }
   function vfRegenMalen(gl, pv, auge, dt) {
     const st = vfRegenStaerke();
-    if (st < 0.02) return;
+    if (st < 0.02) { vfBlitzMalen(gl); return; }   // v2.1.9: der erste Blitz kommt vor dem Regen (80k)
     if (vfSchneeAktiv()) {   // v1.8.13: Flocken statt Tropfen, Schleier nur leicht
       if (!VF.u3) vfRegenSchleier(gl, st * 0.8);
       vfSchneeMalen(gl, pv, auge, dt, vfRegenRoh());
@@ -13850,6 +13850,7 @@
     gl.drawArrays(gl.LINES, 0, Math.max(2, Math.round(R.n * st) * 2));
     gl.depthMask(true); gl.disable(gl.BLEND);
     gl.disableVertexAttribArray(R.a);
+    vfBlitzMalen(gl);
   }
   // Grauer Schleier ueber dem Bild: ein Vollbild-Viereck im selben Kontext (ein DOM-Schleier ueber dem Canvas war
   // im Bild nicht zu sehen). Gemischt wird nur die Farbe (blendFuncSeparate, Ziel-Alpha bleibt 1): mit dem
@@ -17500,7 +17501,7 @@
       const aw = () => { try { localStorage.setItem(VF_AMBIENCE_STORE, amb ? 'aus' : 'an'); } catch (e) { /* egal */ } if (VF.aktiv) vfAmbienceAnwenden(); vfGarageNeu(); };
       const za = garWertZeile(t('Strecken-Ambience'), amb ? t('An') : t('Aus'), aw, aw);
       const la = za.querySelector('.gk-l'); la.classList.add('opt-label');
-      la.insertAdjacentHTML('beforeend', '<small>' + t('Teppich und Vorbeifahrten der Strecke während der virtuellen Fahrt (ab Werk aus). Beim echten Fahren gilt der Schalter unter Optionen > Ton.') + '</small>');
+      la.insertAdjacentHTML('beforeend', '<small>' + t('Zuschauer, Vorbeifahrten, Vögel und nachts Grillen während der virtuellen Fahrt (ab Werk aus). Regen, Donner und Wind hörst du immer. Beim echten Fahren gilt der Schalter unter Optionen > Ton.') + '</small>');
       rechts.appendChild(za);
     }
     // v1.5 (WIP): Tageszeit (Farbstimmung), in Performance und Quality.

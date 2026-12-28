@@ -3557,7 +3557,8 @@
     } catch (e) { return { skip: true, mass: 'Manifest nicht ladbar: ' + e.message }; }
     const imManifest = Object.keys(man);
     const schlecht = [];
-    for (const k of menue) if (imManifest.indexOf(k) < 0) schlecht.push(k + ' fehlt im Manifest');
+    // Seit v2.0.12 darf ein Motor ohne Schleifen auskommen (live gerechnet, 80f2) - dann braucht er ein Datenblatt.
+    for (const k of menue) if (imManifest.indexOf(k) < 0 && !motorSynthSatz(k)) schlecht.push(k + ' fehlt im Manifest');
     for (const k of imManifest) if (menue.indexOf(k) < 0) schlecht.push(k + ' fehlt im Menue');
     if (typeof SAMPLE_CARS !== 'undefined') {
       for (const k of menue) if (SAMPLE_CARS.indexOf(k) < 0) schlecht.push(k + ' fehlt in SAMPLE_CARS');
