@@ -4017,6 +4017,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Begruendung dafuer steht bei GHOST_READ_MIN: darunter liest das Auto die gedruckte
     // Strecke nicht mehr.
     speed: 0.55,        // fraction of top speed on a straight
+    // v2.0.x: Mindesttempo der NPCs (ghostFahrBoden). Steht hier ausdruecklich, weil Tests es
+    // abschalten und danach nur Schluessel zuruecksetzen, die es in den Vorgaben gibt: ohne diese
+    // Zeile blieb es fuer alle folgenden Tests aus.
+    fahrBoden: true,
     // v1.3.132: maximale NPC-Querlage AUSSEN (Option npc-querlage), beim Laden und bei change gelesen
     // statt je Takt aus dem DOM (npcQuerFaktor/npcQuerBegrenzen).
     npcQuer: 0.9,
