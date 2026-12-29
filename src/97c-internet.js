@@ -1513,7 +1513,7 @@
     const ra = typeof rammAb === 'function' ? rammAb() : (parseInt(($('race-ramm-ab') || {}).value, 10) || 0);
     const rs = typeof rammStrafeS === 'function' ? rammStrafeS() : (parseFloat(($('race-ramm-strafe') || {}).value) || 5);
     const ps = typeof racePitPenaltyS === 'number' ? racePitPenaltyS : (parseInt(($('race-pit-penalty') || {}).value, 10) || 10);
-    return { fl: fl ? 1 : 0, ra: Math.max(0, Math.min(5, ra | 0)), rs: Math.max(0, Math.min(60, Math.round(rs))), ps: Math.max(0, Math.min(300, ps | 0)) };
+    return { fl: fl ? 1 : 0, bt: boxTempoStrafeS(), ra: Math.max(0, Math.min(5, ra | 0)), rs: Math.max(0, Math.min(60, Math.round(rs))), ps: Math.max(0, Math.min(300, ps | 0)) };
   }
   // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
   // v1.9.28 BESTELLT: "virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka (wie echte CH Autos)", damit der
@@ -2327,6 +2327,7 @@
       if ($('race-fehlles-ungueltig')) chSetzen('race-fehlles-ungueltig', !!plan.rg.fl);
       if (plan.rg.ra !== undefined) chSetzen('race-ramm-ab', String(plan.rg.ra));
       if (plan.rg.rs !== undefined) chSetzen('race-ramm-strafe', String(plan.rg.rs));
+      if (plan.rg.bt !== undefined && ['0', '5', '10'].includes(String(plan.rg.bt))) chSetzen('race-pit-tempo', String(plan.rg.bt));
       if (plan.rg.ps !== undefined) {
         chSetzen('race-pit-penalty', String(plan.rg.ps));
         if (typeof racePitPenaltyS !== 'undefined') racePitPenaltyS = Number(plan.rg.ps) || 0;
@@ -5768,7 +5769,7 @@
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
     ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required', 'race-pit-penalty',
-     'race-ramm-ab', 'race-ramm-strafe', 'race-fehlles-ungueltig',
+     'race-ramm-ab', 'race-ramm-strafe', 'race-pit-tempo', 'race-fehlles-ungueltig',
      'race-fuel-start', 'race-auto-gelb', 'setting-crash-damage', 'setting-crash-schaden',
      'setting-fuel-drain', 'setting-tyres'].forEach((id) => {
       const el = $(id);

@@ -4379,6 +4379,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function ortPasst(typ, code) {
     if (typ === undefined || typ === null || code === undefined || code === null) return false;
     if (isStartCode(code)) return isStartCode(typ) || typ === TILE_TYPE.START;
+    if (typ === TILE_TYPE.PIT && code === TILE_TYPE.STRAIGHT) return true;   // zweite Haelfte des Boxenelements auf der Hauptspur (boxBleibt)
     return typ === codeZuTyp(code);
   }
 
@@ -4409,6 +4410,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const ORT_STIMMEN_MIN = 4;
   const ORT_VORSPRUNG = 3;
 
+  // Das Boxenelement (TILE_TYPE.PIT, 86 cm) zaehlt zwei Schritte: 0x0e und dann 0x0f (Bucht) oder 0x02 (Hauptspur). true: das Auto ist noch auf
+  // demselben Teil. Bis v2.1.28 galt das nur fuer die Bucht: wer vorbeifuhr, war bis Start/Ziel ein Teil zu weit, und von zwei Elementen direkt
+  // hintereinander kannte die Ortung nur eins. boxHalbK: das Teil, dessen zweite Haelfte schon gezaehlt ist; boxVorCode: der vorige Code.
+  // code undefined: ein Schritt, dessen Meldung verloren ging (spielerOrtTick kennt nur den letzten Code).
+  function boxBleibt(g, code) {
+    const tiles = currentTrackTiles, k = g.tileIndex, vor = g.boxVorCode;
+    g.boxVorCode = code;
+    if (k === null || k === undefined || !tiles || !tiles[k] || tiles[k].type !== TILE_TYPE.PIT) return false;
+    const kasten = isCarreraBoxCode(code), halb = g.boxHalbK === k;
+    if (code === CODE_BOX_EIN && halb && tiles[(k + 1) % tiles.length].type === TILE_TYPE.PIT) { g.boxHalbK = null; return false; }   // das naechste Element beginnt
+    if (code === CODE_BOX_EIN && !isCarreraBoxCode(vor)) { g.boxHalbK = null; return true; }      // erst jetzt wirklich hier
+    if (kasten || (!halb && (code === undefined || ((vor === CODE_BOX_EIN || vor === undefined) && code === TILE_TYPE.STRAIGHT)))) { g.boxHalbK = k; return true; }
+    g.boxHalbK = null;
+    return false;
+  }
   function ortAbgleich(car) {
     const g = car.ghost;
     const tiles = currentTrackTiles;
@@ -5882,7 +5898,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // nicht irgendwo.
   function pitPlatzSuchen(car) {
     pitPlaetzeAufraeumen();
-    const zahl = pitPlaetzeZahl(), gasse = npcBoxengasseAktiv();
+    const zahl = pitPlaetzeZahl(), gasse = npcBoxengasseAktiv(), boxen = gasse ? pitBoxIndizes() : [];
+    // v2.1.29 (Vorschlag 1.3 "Zwei Boxen richtig nutzen"): mit mehreren Boxengassen weiter nur ein NPC auf einmal, er nimmt aber die naechste in
+    // Fahrtrichtung, die kein Spieler braucht. Auf dem Teil der Box selbst ist die Einfahrt schon vorbei, dann erst nach einer Runde.
+    if (boxen.length > 1) {
+      const hat = pitPlaetze.indexOf(car);
+      if (hat >= 0) return hat;
+      if (pitPlaetze.filter((c) => c).length >= PIT_PLAETZE_MAX) return -1;
+      const weg = (k) => boxWeg(car, k) || currentTrackTiles.length, frei = boxen.slice(0, pitPlaetze.length).filter((k) => !boxSpielerAn(k));
+      return frei.length ? boxen.indexOf(frei.reduce((a, b) => (weg(b) < weg(a) ? b : a))) : -1;
+    }
     for (let i = 0; i < zahl; i++) {
       if (pitPlaetze[i] === car) return i;
       if (!pitPlaetze[i] && !(gasse && boxSpielerAn(pitKachelFuer(i)))) return i;   // 28.12.2026: ein Spieler will oder steht in dieser Bucht
@@ -5927,6 +5952,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const sc = typeof garage !== 'undefined' && garage.some((c) => c.role === 'safetycar' && c.device);
     if (!sc) return s;
     return npcBoxNeben(scParkKachel());
+  }
+  // Die Boxenkachel, vor der DIESES Auto entscheidet: bei mehreren Boxengassen die, die pitPlatzSuchen() ihm gaebe, sonst die von Platz 0.
+  function pitKachelVor(car) {
+    const p = npcBoxengasseAktiv() && pitBoxIndizes().length > 1 ? pitPlatzSuchen(car) : 0;
+    return p > 0 ? pitKachelFuer(p) : pitKachel();
+  }
+  // Liegt auf den hoechstens drei Teilen bis zu seiner Box noch eine andere (zwei Boxengassen direkt hintereinander)? Dann erst dahinter nach
+  // rechts, sonst zoege es in die falsche.
+  function pitFremdeBoxDavor(k, ziel) {
+    const n = currentTrackTiles ? currentTrackTiles.length : 0;
+    if (k === null || k === undefined || ziel < 0 || !n) return false;
+    const d = (ziel - k + n) % n;
+    return d > 0 && d <= 3 && pitBoxIndizes().some((b) => b !== ziel && (b - k + n) % n < d);
   }
   // v1.3.132: Engstelle und Box gelten als frei (vorher Wand), als zweites Teil auch eine weite 30-Grad-Kurve
   // (Radius 2) - auf ihr rollt die Folge geradeaus kaum zur Seite (einparkFreiTyp).
@@ -6626,7 +6664,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         pitPlatzRaeumen(car);
         return false;
       }
-      if (ort === 'boxengasse' && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
+      const fremd = ort === 'boxengasse' && pitFremdeBoxDavor(g.tileIndex, pk);   // erst an der anderen Box vorbei (links, pitBoxengasseMeiden)
+      if (ort === 'boxengasse' && !fremd && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
         p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);
         p.boxBayAt = (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT) ? now : 0;
@@ -6638,7 +6677,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         log(garageLabel(car) + ': zieht rechts in die Carrera Hybrid Boxengasse (<100 km/h).', 'info');
         return true;
       }
-      if (ort === 'boxengasse' && p.ort === 'boxengasse' && pk >= 0 && g.tileIndex !== vorPk3 && now - p.at > 400) {
+      if (ort === 'boxengasse' && p.ort === 'boxengasse' && pk >= 0 && g.tileIndex !== vorPk3 && !fremd && now - p.at > 400) {
         log(garageLabel(car) + ': Boxenanfahrt verpasst - naechster Versuch in der naechsten Runde.', 'info');
         g.pit = null;
         pitPlatzRaeumen(car);
@@ -6888,13 +6927,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // v2.0.58: Die Vorgaenger-Kachel (bi - 1) nur dann links halten, wenn sie eine Gerade ist (tileTightness === 0) -
   // niemals in einer Rechtskurve oder Haarnadel direkt vor der Boxengasse nach links zwingen!
   function pitBoxengasseMeiden(car) {
-    if (!npcBoxengasseAktiv() || !car || !car.ghost || car.ghost.pit) return false;
+    if (!npcBoxengasseAktiv() || !car || !car.ghost) return false;
+    // v2.1.29: mit eigenem Boxenstopp nur auf der Anfahrt, und nur an fremden Boxen vorbei.
+    const p = car.ghost.pit, ziel = p && p.phase === 'anfahrt' && p.ort === 'boxengasse' ? pitKachelFuer(p.platz) : -1;
+    if (p && ziel < 0) return false;
     const tiles = currentTrackTiles;
     if (!tiles || tiles.length < 3 || car.ghost.tileIndex === null || car.ghost.tileIndex === undefined) return false;
     const boxen = pitBoxIndizes();
     if (!boxen.length) return typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode);
     const n = tiles.length;
     return boxen.some((bi) => {
+      if (bi === ziel) return false;
       if (car.ghost.tileIndex === bi) return true;
       const vor = (bi - 1 + n) % n;
       return car.ghost.tileIndex === vor && tiles[vor] && tileTightness(tiles[vor].type) === 0;
@@ -6998,7 +7041,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (strafe > 0) p.laenge += strafe * 1000;
     npcBoxKlang(car, true);
     log(garageLabel(car) + ': steht in der Box, ' + (p.laenge / 1000).toFixed(1)
-        + ' s' + (strafe > 0 ? ' (davon ' + strafe + ' s Strafe)' : '') + '.', 'info');
+        + ' s' + (strafe > 0 ? ' (davon ' + strafe + ' s Strafe)' : '') + (p.plan && p.plan.klemmt ? ', eine Radmutter klemmt' : '') + '.', 'info');
+    if (p.plan && p.plan.klemmt) showHudToast(garageLabel(car) + ': ' + t('Radmutter klemmt'));
   }
   // v1.2.4 BESTELLT: "Es soll dann auch der Sound abgespielt werden von den Ratschen beim NPC-Boxenstopp." Die Ratsche
   // (pit_repair.ogg) als Schleife, solange der NPC steht, auf seiner Stereoseite.
@@ -7008,7 +7052,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // v2.1.6 BESTELLT (28.12.2026): "nur realistische Sounds, die man auf einer echten Rennstrecke erwarten würde". Der ganze Stopp nach
     // seinem Plan: anheben, Räder, tanken, ablassen beim Losfahren (80j). Ohne die Aufnahmen bleibt die Ratsche.
     const p = car.ghost && car.ghost.pit, plan = p && p.plan, s = Math.max(1, (p && p.laenge || 5000) / 1000);
-    if (boxNpc(id, !!an, { seite: pan, laut: 0.55, dauer: s, bisEnde: true, reifenS: !plan || plan.reifenWechsel !== false ? Math.min(PIT_TYRE_CHANGE_S, s * 0.9) : 0, tankS: plan ? Math.min(s * 0.95, (plan.nachfuellPct || 0) / PIT_FUEL_PER_SEC) : 0 }) && an) return;
+    if (boxNpc(id, !!an, { seite: pan, laut: 0.55, dauer: s, bisEnde: true, reifenS: !plan || plan.reifenWechsel !== false ? Math.min(plan && plan.reifenS > 0 ? plan.reifenS : PIT_TYRE_CHANGE_S, s * 0.95) : 0, tankS: plan ? Math.min(s * 0.95, (plan.nachfuellPct || 0) / PIT_FUEL_PER_SEC) : 0 }) && an) return;
     setPitLoopFuer(id, 'repair', !!an, pan);
   }
 
@@ -9586,13 +9630,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       g.tileStart = now;
       g.lastCount = c.tileCount;
-      // v2.0.43: 0x0e -> 0x0f sind zwei Zaehlerschritte innerhalb derselben doppelt langen Boxengassen-Kachel.
-      const bleibtAufBox = typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(c.tileCode)
-        && g.tileIndex !== null && currentTrackTiles[g.tileIndex] && currentTrackTiles[g.tileIndex].type === TILE_TYPE.PIT;
-      if (!bleibtAufBox) {
-        g.tileIndex = g.tileIndex === null ? 0 : (g.tileIndex + schritte) % currentTrackTiles.length;
-        g.tilesTotal = (g.tilesTotal || 0) + 1;
+      let weiter = false;
+      for (let i = schritte; i > 0; i--) {
+        if (boxBleibt(g, i > 1 ? undefined : c.tileCode)) continue;
+        g.tileIndex = g.tileIndex === null ? 0 : (g.tileIndex + 1) % currentTrackTiles.length;
+        weiter = true;
       }
+      if (weiter) g.tilesTotal = (g.tilesTotal || 0) + 1;
       // Und die Ausrichtung ueber den gemeldeten Code. Sie braucht einen Startwert, den die
       // Zeile darueber liefert - ortAbgleich() VERFEINERT den Index, es setzt ihn nicht.
       ortAbgleich(c);
@@ -11582,11 +11626,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // wuesste, wieviel davon noch zur alten gehoerte.
       g.kachelWeg = 0;
       g.lastCount = car.tileCount;
-      // v2.0.43: 0x0e -> 0x0f sind zwei Kachelzaehler-Schritte innerhalb der doppelt langen Boxengasse (TILE_TYPE.PIT).
-      const bleibtAufBoxG = typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(car.tileCode)
-        && g.tileIndex !== null && currentTrackTiles && currentTrackTiles[g.tileIndex]
-        && currentTrackTiles[g.tileIndex].type === TILE_TYPE.PIT;
-      if (!bleibtAufBoxG) {
+      if (!boxBleibt(g, car.tileCode)) {
         g.tilesTotal = (g.tilesTotal || 0) + 1;
         g.tileIndex = g.tileIndex === null ? 0 : g.tileIndex + 1;
       }
@@ -11666,7 +11706,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Die Anfahrt beginnt VOR der Linie, nicht auf ihr. Ein Auto, das mit Renntempo ueber
       // Start/Ziel kommt und dann anhalten soll, braucht eine Kachel zum Verzoegern - genau
       // so ist eine Boxeneinfahrt gebaut.
-      const pk0 = pitKachel();
+      const pk0 = pitKachelVor(car);
       // ---- WARUM GEPITTET WIRD, und die Reifen schlagen den Plan --------------------
       //
       // Zwei Gruende, und der Unterschied ist nicht Kosmetik: der Plan wartet auf seine

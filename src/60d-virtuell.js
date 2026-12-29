@@ -4475,9 +4475,19 @@
     // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - in der Gasse heisst: Wagenmitte im Servicebereich (Raster 3).
     return VF.frei && VF.frei.raster ? vfRasterGasse(VF.x, VF.y) : zus > VF.boxMax * 0.3 && Math.abs(o.quer) > vfHalbW() * 0.85;
   }
+  // v2.1.29 (Vorschlag 1.6): Tempostrafe nur in einer echten Boxengasse mit eigener Fahrbahn. Bei einer Haltebucht am Rand bekaeme sie auch, wer auf der
+  // Geraden nur weit aussen faehrt.
+  function vfBoxTempo(wer, o, drin) {
+    const M = VF.boxTempo || (VF.boxTempo = {});
+    if (!drin) { M[wer] = false; return; }
+    if (M[wer] || !VF.frei) return;
+    if (!VF.frei.raster && (Math.abs(o.quer) < vfHalbW() * 1.15 || !(VF.tiles || []).some((x) => x && x.type === TILE_TYPE.PIT && (x.steg || x.gasse)))) return;
+    M[wer] = true; boxTempoPruefen(wer);
+  }
   function vfBoxDurchfahrt(o, zus) {
     if (!VF.boxN) return;
     const drin = VF.inBox = vfBoxDrin(o, zus);
+    vfBoxTempo(1, o, drin);
     if (drin) { if (!VF.boxBesucht) VF.boxBesucht = { von: o.idx, bis: o.idx }; else VF.boxBesucht.bis = o.idx; return; }
     if (!VF.boxBesucht) return;
     const n = VF.pts.length, strecke = ((VF.boxBesucht.bis - VF.boxBesucht.von) % n + n) % n + 1;
@@ -6360,7 +6370,7 @@
     const vG = (B.vGerade || top) * (npc.faktor || 1) * K, vL = top * PIT_SPEED_FACTOR * K, aB = VF_NPC_BREMS * K;
     // v2.1.24: ohne Boxengasse gilt das Tempolimit nur rund um den eigenen Platz.
     const ein = O.bucht ? a(O.ein) : ((stop - L * 3.2) % R + R) % R, aus = O.bucht ? a(O.aus) : (stop + L * 2) % R;
-    // v2.1.27: Bremsweg aus dem Tempo, das er vor der Einfahrt wirklich faehrt (Tempoplan), nicht aus dem Hoechsttempo des Autos. Auf Stufe
+    // v2.1.28: Bremsweg aus dem Tempo, das er vor der Einfahrt wirklich faehrt (Tempoplan), nicht aus dem Hoechsttempo des Autos. Auf Stufe
     // Realistisch begann die Anfahrt auf kurzen Strecken sonst 40 % der Runde vorher, und so lange fuhr er am Rand entlang.
     let brems = Math.max(0, (vG * vG - vL * vL) / (2 * aB));
     const vT = B.tempo || B.vIdeal;
@@ -6440,9 +6450,10 @@
     // v2.1.24: Schaden reparieren wie beim Spieler, und nicht jeder Stopp sitzt gleich gut (selten klemmt eine Radmutter).
     X.repariert = !!(npc.fahrer && npc.fahrer.schaden > 8 && vfSchadenAn());
     const st = npc.fahrer ? 1 + Math.abs(nfGauss()) * 0.05 + (Math.random() < 0.07 ? 0.25 + 0.45 * Math.random() : 0) : 1;
-    const arbeit = Math.max(tankS, reifenS * st, X.repariert ? nfReparaturS(npc.fahrer.schaden) : 0) * VF_NPC_BOX.spiel;
+    const arbeit = Math.max(tankS, reifenS * st, X.repariert ? nfReparaturS(npc.fahrer.schaden) : 0);
     X.tankZiel = ziel; X.wechsel = wechsel; X.reifenS = reifenS * st * VF_NPC_BOX.spiel;
-    X.dauer = arbeit > 0.05 ? arbeit + PIT_ERHOL_BASE : 0;
+    // v2.1.29: wie ein Spieler mit gutem Boxenspiel, die Sekunde Erholung zaehlt zur Arbeit (pitSpielDauer, 70-race.js).
+    X.dauer = arbeit > 0.05 ? Math.max(PIT_MANDATORY_STAND_S, Math.max(0, arbeit - PIT_ERHOL_BASE) * VF_NPC_BOX.spiel + PIT_ERHOL_BASE) : 0;
     X.rest = X.dauer;
     return X.dauer;
   }
@@ -12179,7 +12190,7 @@
     // Fahrtrichtung (in der Gegenrichtung die andere Seite der Mittellinie).
     const bucht = (VF.boxBucht && o.quer * (VF.boxSeite || VF_BOX_SEITE) > 0) ? VF.boxBucht.b[o.idx] : 0;
     if (p1) vfBoxDurchfahrt(o, bucht);   // v1.7.24: Pflichtdurchfahrten zaehlen nur fuer Spieler 1
-    else if (VF.p2) VF.p2.inBox = vfBoxDrin(o, bucht);   // 28.12.2026: geteilter Bildschirm, auch Spieler 2 wird nur in der Bucht bedient
+    else if (VF.p2) { VF.p2.inBox = vfBoxDrin(o, bucht); vfBoxTempo(2, o, VF.p2.inBox); }   // 28.12.2026: geteilter Bildschirm, auch Spieler 2 wird nur in der Bucht bedient
     // ManyLaps-Ausgabe: auf der Innenseite einer Kurve liegt kein Randstein - dort beginnt "neben der Bahn" an der Kante.
     if (VF.ohneKerbPts !== VF.pts) { VF.ohneKerb = vfOhneKerbBauen(VF.pts, VF.nrm); VF.ohneKerbPts = VF.pts; }
     // v1.8.214: echte Strecken mit eigenen FIA-Kerbs (Hockenheim, Zolder): Randstein nur dort, wo markierungen.streifen liegt.
@@ -12676,7 +12687,9 @@
       : (VF.limit + ' min'));
     // Pflicht-Boxendurchfahrt (aus PR 4 von gnen54): je fehlender Durchfahrt die Zeitstrafe aus dem Renn-Setup.
     const fehlt = vfPflichtGilt() ? Math.max(0, vfPflichtBox() - (VF.boxDurch || 0)) : 0;
-    const strafe = fehlt ? ' · ' + t('Pflicht-Boxendurchfahrt fehlt') + ': +' + fehlt * (typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10) + ' s' : '';
+    const zuSchnell = rammTempoOffen(playerCar);   // v2.1.29: Tempostrafe aus der Boxengasse, die kein Stopp mehr abgesessen hat
+    const strafe = (fehlt ? ' · ' + t('Pflicht-Boxendurchfahrt fehlt') + ': +' + fehlt * (typeof racePitPenaltyS === 'number' ? racePitPenaltyS : 10) + ' s' : '')
+      + (zuSchnell > 0 ? ' · ' + t('Zu schnell in der Boxengasse') + ': +' + zuSchnell + ' s' : '');
     showHudToast((ergebnis || (t('Rennen beendet') + ': ' + was)) + strafe);
     // v2.1.6: auch das virtuelle Rennen endet hörbar (80j)
     { const F = vfErgebnisFeld(); playRaceEndFanfare(VF.modus === 'derby' ? VF.derbyHealth > 0 : VF.modus === 'knockout' ? VF.koLeben > 0 : !!(F && F.length > 1 && F[0].ich)); }
@@ -16234,6 +16247,8 @@
   // jede Fahrt beginnt mit vollem Tank und frischen Reifen (wie ein Service vor dem Start). Nur die eigene
   // Fahrt (nicht VF.extern): ein Rennen der App verwaltet Sprit und Reifen selbst.
   function vfRennenFrisch() {
+    if (raceState !== 'racing' && raceState !== 'finishing') rammReset();   // Tempostrafen der letzten Fahrt
+    VF.boxTempo = null;
     if (typeof fuel !== 'undefined' && fuel !== 100) fuel = 100;
     if (VF.p2) vfSplitFrisch();
     if (!VF.hubschrauber) {

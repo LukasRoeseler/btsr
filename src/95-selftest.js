@@ -12595,7 +12595,7 @@
       if (!r.rueckGesperrt) f.push('Rueckwaerts nicht gesperrt');
       if (!r.fertig) f.push('nicht fertig geworden (' + r.stand + ')');
       // v1.0.45: nach dem letzten Knopf 1 s Erholung (kein Fehler hier), danach erst fertig.
-      if (Math.abs(r.dauer - (r.T + PIT_ERHOL_BASE)) > 0.3) f.push('Dauer ' + r.dauer.toFixed(2) + ' s statt ' + (r.T + PIT_ERHOL_BASE).toFixed(2));
+      if (Math.abs(r.dauer - Math.max(PIT_MANDATORY_STAND_S, r.T + PIT_ERHOL_BASE)) > 0.3) f.push('Dauer ' + r.dauer.toFixed(2) + ' s statt ' + (r.T + PIT_ERHOL_BASE).toFixed(2));
       // v1.3.62: kein Zeitlimit je Knopf - ohne Druck bleibt der erste dran, und das Spiel endet
       // mit der Arbeit (Deckel gegen Warten: T plus Erholung, wie ohne Druck bisher).
       if (r.i !== 0) f.push(r.i + ' Knoepfe ohne Druck weitergesprungen');
@@ -13171,7 +13171,7 @@
       // v1.3.62: je richtigem Knopf 10 % von T mal (1 - Reaktion / 2 s). Der Prueflauf drueckt in
       // jedem 50-ms-Takt, sobald der Prellschutz frei ist - also nach 50 bis 100 ms: fast alles.
       if (!(a.bonus > 0.36 * a.T && a.bonus <= 0.4 * a.T + 1e-9)) f.push('Gutschrift ' + a.bonus.toFixed(2) + ' s bei T ' + a.T.toFixed(2));
-      const aSoll = a.T - a.bonus + PIT_ERHOL_BASE;
+      const aSoll = Math.max(PIT_MANDATORY_STAND_S, a.T - a.bonus + PIT_ERHOL_BASE);
       if (Math.abs(a.dauer - aSoll) > 0.12) f.push('mit 4 Treffern ' + a.dauer.toFixed(2) + ' s statt ' + aSoll.toFixed(2));
       if (b.treffer !== 0 || Math.abs(b.bonus + PIT_SPIEL_ANZAHL * PIT_SPIEL_STRAFE * b.T) > 1e-6) f.push('falsche Tasten: Treffer ' + b.treffer + ', Bonus ' + b.bonus);
       // Vier falsche kosten je 10 % (1,4 * T) plus Erholung mit 4 Fehlern (Strafzeit).
@@ -13225,7 +13225,7 @@
       if (zustand() !== 'jetzt,kommt,kommt,kommt') f.push('Start: ' + zustand());
       if ([...slots].some((x, k) => x.dataset.s !== sp.folge[k])) f.push('Plaetze zeigen nicht die Folge');
       // 2. Kein Zeitlimit: lange warten (aber vor dem Ende der Arbeit) - der erste bleibt dran.
-      const warte = Math.min(0.7 * T, 3);
+      const warte = Math.min(0.45 * T, 3);   // v2.1.29: die Arbeit dauert nur noch rund 3 s, alle vier Druecke muessen davor liegen
       pitSpielTick(warte);
       if (sp.i !== 0 || slots[0].dataset.zustand !== 'jetzt') f.push('nach ' + warte.toFixed(1) + ' s ohne Druck weitergesprungen');
       // 3. Richtig nach langer Bedenkzeit: Rahmen gruen, aber (fast) keine Gutschrift.
@@ -16238,10 +16238,10 @@
       fall('Pflicht erfuellt', { boxDurch: 1 }, '');
       localStorage.setItem(VF_PFLICHTBOX_STORE, '2');
       fall('Pflicht 2: letzte Gelegenheit', { boxDurch: 0, weg: 1700 }, 'pflicht');
-      // Standzeit: 88 % tanken (4 s bei 22 %/s) und Reifen (4 s) parallel, wie der Spieler mit gutem Boxenspiel plus Erholung.
+      // Standzeit: 88 % tanken (4 s bei 22 %/s) und Reifen (4 s) parallel, wie der Spieler mit gutem Boxenspiel (Erholung eingerechnet).
       Object.assign(npc, { tank: 12, proRundeTank: 10, reifen: 0.6, weg: 1000 });
       const dauer = vfNpcBoxDienst(npc, 10);
-      const spieler = Math.max(88 / PIT_FUEL_PER_SEC, PIT_TYRE_CHANGE_S) + PIT_ERHOL_BASE;
+      const spieler = Math.max(88 / PIT_FUEL_PER_SEC, PIT_TYRE_CHANGE_S);
       if (!(dauer > spieler * 0.7 && dauer <= spieler + 0.01)) f.push('Standzeit ' + dauer.toFixed(2) + ' s (Spieler ' + spieler.toFixed(2) + ' s)');
       if (npc.box.tankZiel !== 100 || !npc.box.wechsel) f.push('Dienst ' + npc.box.tankZiel + '/' + npc.box.wechsel);
       Object.assign(npc, { tank: 50, reifen: 0 });
@@ -53479,27 +53479,31 @@
       const wWeich = npcMischungVerschleiss(g4[1]), wMittel = npcMischungVerschleiss(g4[0]), wHart = npcMischungVerschleiss(g4[2]);
       if (!(wWeich > wMittel && wMittel > wHart)) f.push('Mischungs-Verschleiss falsch: ' + [wWeich, wMittel, wHart].join('/'));
 
-      // Tankmenge wirkt sich direkt & monoton auf die Standzeit aus
-      const cT = g4[0];
+      // v2.1.29: Reifen und Tanken laufen gleichzeitig wie beim Spieler, die laengere Arbeit zaehlt; ohne Reifenwechsel zaehlt allein die Tankmenge.
+      const cT = g4[0], dauer = (pct, reifen, rS) => npcBoxDauerMs(cT, { reifenWechsel: reifen, reifenS: rS || 0, nachfuellPct: pct });
+      const soll4 = Math.round(PIT_TYRE_CHANGE_S * 1000), reihe = [dauer(20, false), dauer(45, false), dauer(90, false)];
+      if (dauer(0, true) !== soll4 || dauer(60, true) !== soll4) f.push('Reifen und Tanken nicht gleichzeitig: ' + dauer(0, true) + '/' + dauer(60, true));
+      if (dauer(100, true) !== Math.round(100 / PIT_FUEL_PER_SEC * 1000)) f.push('voller Tank mit Reifen ' + dauer(100, true));
+      if (!(reihe[0] === 1200 && reihe[0] < reihe[1] && reihe[1] < reihe[2])) f.push('Standzeit waechst ohne Reifenwechsel nicht mit der Tankmenge: ' + reihe.join('/'));
+      ghostCfg.pitSek = 10; if (dauer(0, true) !== 2 * soll4) f.push('Regler wirkt nicht: ' + dauer(0, true)); ghostCfg.pitSek = 5;
       cT.ghost.npcRundeTank = 8; cT.ghost.npcReifen = 0.5;
       cT.ghost.npcTank = 80; const pKurz = npcBoxPlan(cT, 'verschleiss', 20);  // wenig nachtanken (~20 %)
-      cT.ghost.npcTank = 45; const pMid = npcBoxPlan(cT, 'verschleiss', 20);   // mittel nachtanken (~43 %)
       cT.ghost.npcTank = 10; const pVoll = npcBoxPlan(cT, 'sprit', 10);        // voll nachtanken (~80-90 %)
-      if (!(pKurz.dauerMs < pMid.dauerMs && pMid.dauerMs < pVoll.dauerMs)) {
-        f.push('Standzeit waechst nicht mit Tankmenge: ' + [pKurz.dauerMs, pMid.dauerMs, pVoll.dauerMs].join('/'));
-      }
-      // Aggressiv tankt leichter (kuerzere Standzeit) als Ausdauer im Mehr-Stint-Rennen
+      if (!(pKurz.nachfuellPct < pVoll.nachfuellPct) || !(pKurz.dauerMs > 2900 && pVoll.dauerMs > 2900)) f.push('Plaene ' + pKurz.dauerMs + '/' + pVoll.dauerMs);
+      // Menschliche Stopps: 400 Stueck streuen um 4 s, selten klemmt eine Radmutter und kostet 25 bis 70 % mehr.
+      const viele = Array.from({ length: 400 }, () => npcReifenwechsel()), glatt = viele.filter((x) => !x.klemmt).map((x) => x.s), fest = viele.filter((x) => x.klemmt).map((x) => x.s), mi = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+      if (Math.abs(mi(glatt) - PIT_TYRE_CHANGE_S) > 0.08 || new Set(glatt.map((x) => x.toFixed(1))).size < 6) f.push('Radwechsel streut nicht um 4 s: ' + mi(glatt).toFixed(2));
+      if (!(fest.length >= 8 && fest.length <= 60 && mi(fest) > 5)) f.push('Radmutter klemmt ' + fest.length + 'x, im Mittel ' + mi(fest).toFixed(2) + ' s');
+      // Aggressiv tankt leichter als Ausdauer im Mehr-Stint-Rennen
       g4[1].ghost.npcTank = 15; g4[1].ghost.npcRundeTank = 10;
       g4[2].ghost.npcTank = 15; g4[2].ghost.npcRundeTank = 10;
       const pAgg = npcBoxPlan(g4[1], 'sprit', 14);
       const pAus = npcBoxPlan(g4[2], 'sprit', 14);
-      if (!(pAgg.tankZiel < pAus.tankZiel && pAgg.dauerMs < pAus.dauerMs)) {
-        f.push('Aggressiv nicht leichter/kuerzer als Ausdauer: Tank ' + pAgg.tankZiel + '/' + pAus.tankZiel + ', ms ' + pAgg.dauerMs + '/' + pAus.dauerMs);
-      }
+      if (!(pAgg.tankZiel < pAus.tankZiel)) f.push('Aggressiv nicht leichter als Ausdauer: Tank ' + pAgg.tankZiel + '/' + pAus.tankZiel);
       // Anzeige enthaelt Mischung und genau zwei Teile
       const kurz = npcVerbrauchKurz(g4[1]);
       if (kurz.split('·').length !== 2 || kurz.indexOf('Weich') < 0) f.push('npcVerbrauchKurz: "' + kurz + '"');
-      mass.push('Strategien ' + strats.join('/') + ', Standzeit ' + (pKurz.dauerMs / 1000).toFixed(1) + '<' + (pMid.dauerMs / 1000).toFixed(1) + '<' + (pVoll.dauerMs / 1000).toFixed(1) + ' s');
+      mass.push('Strategien ' + strats.join('/') + ', nur Tanken ' + reihe.map((x) => (x / 1000).toFixed(1)).join('<') + ' s, mit Reifen ' + (soll4 / 1000).toFixed(1) + ' s, Radmutter klemmt ' + fest.length + ' von 400');
     } finally {
       Date.now = merk.now;
       currentTrackTiles = merk.tiles;

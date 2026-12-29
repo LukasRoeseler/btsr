@@ -158,7 +158,7 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : W.stops.length + ' Plaetze, 5 Stopps in ' + dauer.toFixed(0) + ' s, hoechstens ' + winkel.toFixed(0) + ' Grad zur Bahn, ' + u.kontakte + ' leichte Beruehrungen' };
   }));
 
-  stAdd('NPC-Fahrer v2.1.27: fuenf Gegner zugleich an der Box - in zehn Rennen auf Leicht und Realistisch beruehrt sich an der Box niemand, und alle kommen dran', () => {
+  stAdd('NPC-Fahrer v2.1.28: fuenf Gegner zugleich an der Box - in zehn Rennen auf Leicht und Realistisch beruehrt sich an der Box niemand, und alle kommen dran', () => {
     const f = [], aus = [];
     for (const stufe of ['leicht', 'realistisch']) {
       let zeit = 0, renn = 0;
@@ -173,7 +173,7 @@
     return { ok: !f.length, mass: f.length ? f.slice(0, 5).join(' | ') : aus.join('; ') };
   });
 
-  stAdd('NPC-Fahrer v2.1.27: Anfahrt zur Box - so lang wie der Bremsweg (nicht 40 % der Runde), und zum Rand erst, wenn dort niemand neben ihm faehrt', () => {
+  stAdd('NPC-Fahrer v2.1.28: Anfahrt zur Box - so lang wie der Bremsweg (nicht 40 % der Runde), und zum Rand erst, wenn dort niemand neben ihm faehrt', () => {
     const f = [], aus = [];
     for (const stufe of ['leicht', 'realistisch']) nfPruefstand({ bahn: NF_TEST_BOX, n: 2, saat: 1, box: true, stufe }, (u) => {
       u.lauf(1); const [a, b] = u.N, G = a.box.geo; if (!G) { f.push('keine Box'); return; }

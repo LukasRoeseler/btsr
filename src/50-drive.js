@@ -2304,13 +2304,13 @@
         fuss.textContent = t('P{n} Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
           .replace('{n}', zBox.nr)
           .replace('{a}', Math.round(Math.abs(zBox.motor.state.speedKmh) * TACHO_SCALE))
-          .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE));
+          .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE)) + (boxKurz(zBox.nr) ? ' \u00b7 ' + boxKurz(zBox.nr) : '');
       } else {
         const offen = [];
         if (zBox.tank.stand < 100 - 0.05) offen.push('tankt');
         if (zBox.schaden.wert > 0.05) offen.push('repariert');
         if (zBox.box.reifenS > 0 && !zBox.box.reifenFertig) offen.push('Reifenwechsel');
-        fuss.textContent = zBox.box.fertig ? ('P' + zBox.nr + ' Boxenstopp: fertig, losfahren!')
+        fuss.textContent = zBox.box.fertig ? boxFertigZeile(zBox.nr)
           : ('P' + zBox.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
       }
     } else if (fuss) {
@@ -2323,14 +2323,14 @@
         const schwelle = PIT_STANDSTILL_KMH * REAL_SCALE;
         fuss.textContent = t('P2 Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
           .replace('{a}', Math.round(kmh))
-          .replace('{b}', Math.round(schwelle));
+          .replace('{b}', Math.round(schwelle)) + (boxKurz(2) ? ' \u00b7 ' + boxKurz(2) : '');
       } else if (lage === 'service') {
         const offen = [];
         if (tankZweiStand() < 100 - 0.05) offen.push('tankt');
         if (schadenVon(2) > 0.05) offen.push('repariert');
         if (boxZwei.reifenS > 0 && !boxZwei.reifenFertig) offen.push('Reifenwechsel');
         fuss.textContent = boxZweiFertig()
-          ? 'P2 Boxenstopp: fertig, losfahren!'
+          ? boxFertigZeile(2)
           : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
       } else {
         fuss.textContent = (drei || vier) ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
@@ -2829,6 +2829,7 @@
       $('race-pit-text').textContent = pitState === 'limited'
         ? 'PIT LIMITER ENGAGED \u00b7 '
           + Math.round(PIT_SPEED_FACTOR * physEngine.config.topSpeedKmh * TACHO_SCALE) + ' KM/H'
+          + (boxKurz(1) ? ' \u00b7 ' + boxKurz(1) : '')
         : (pitSpielAktiv()
           ? 'PIT GAME \u00b7 ' + pitSpielRest().toFixed(1) + 's \u00b7 \u2713 ' + pitSpiel.treffer
             + '/' + PIT_SPIEL_ANZAHL

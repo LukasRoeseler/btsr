@@ -5429,6 +5429,8 @@
   /* Frei: gruene Platte, weisse Schrift, wie das Startsignal. */
   .gt3-board.go { background: #1e9d4e; color: #ffffff;
     box-shadow: inset 0 0 0 4px #eafff1; }
+  /* Fertig, aber ein Auto kommt (boxAmpel): rote Platte. */
+  .gt3-board.halt { background: #c62828; color: #ffffff; box-shadow: inset 0 0 0 4px #ffe3e3; }
   /* Ein kurzes Aufblitzen beim Umschalten, damit der Wechsel auffaellt, auch wenn man
      gerade nicht hinsieht. Wer Bewegung abgeschaltet hat, bekommt die Platte ohne. */
   @keyframes boardPop { 0% { transform: scale(.88); } 60% { transform: scale(1.04); }
@@ -6723,7 +6725,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.28</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.29</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8155,6 +8157,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
         <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
         <li>Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Ger&#228;ts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen f&#252;r Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unf&#228;llen, in der Meisterschaft und beim Ergebnis. Auch die Einf&#252;hrung sagt den neuen Namen. Kommt sp&#228;ter ein Name ohne Aufnahme dazu, hei&#223;t es &#8222;der rote Wagen&#8220;, statt mitten im Rennen die Stimme zu wechseln.</li>
         <li>Virtuelle Gegner fahren jetzt wie Menschen (WIP): Jeder hat einen Fahrstil (Angreifer, Metronom, Stratege, Neuling, Routinier), reagiert am Start verschieden und macht selten Fehler, &#246;fter bei Regen, kalten oder alten Reifen und unter Druck. Sie suchen sich zum &#220;berholen eine freie Spur, verteidigen einmal und lassen dann Platz. Ein stehendes oder langsames Auto umfahren sie &#252;berall, auch in der Haarnadel. In der Box fahren sie eine glatte Linie, halten jeder an einem eigenen Platz, warten vor dem Losfahren auf eine freie Gasse und stoppen nicht mehr alle in derselben Runde, auch auf Zolder, Hockenheim, Sachsenring, Meppen und Nordschleife. Neue St&#228;rke &#8222;Realistisch&#8220; in Optionen, Virtuelle NPCs. In Hockenheim steht kein Mauerst&#252;ck mehr in der Boxenausfahrt.</li>
@@ -12376,6 +12379,15 @@
           <option value="15">15 s</option>
           <option value="20">20 s</option>
         </select></div>
+      <div class="opt-row"><div class="opt-label">Zu schnell in der Boxengasse<span class="wip-tag">WIP</span><small>Das Limit ist 80&nbsp;km/h.
+          Wer im Rennen mit mehr als 100&nbsp;km/h in die Boxenbucht f&auml;hrt, steht beim Stopp so viel l&auml;nger. F&auml;hrt er durch, gilt
+          die Strafe beim n&auml;chsten Stopp, nach dem Ziel kommt sie zur Rennzeit dazu. Wer vorher den Boxenknopf dr&uuml;ckt, wird
+          rechtzeitig gebremst.</small></div>
+        <select id="race-pit-tempo">
+          <option value="0">aus</option>
+          <option value="5" selected>5 s</option>
+          <option value="10">10 s</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Abseits-Strafen &amp; Rundenpr&uuml;fung<span class="wip-tag">WIP</span><small>1 s abseits der Bahn ergibt +2 s Strafzeit. Werden mehr als 10 % der Streckenteile ausgelassen oder nicht erkannt, ist die Runde ung&uuml;ltig und z&auml;hlt nicht. Abschaltbar, dann werden Zeiten nicht online gespeichert.</small></div>
         <label class="tgl"><input type="checkbox" id="race-fehlles-ungueltig" checked><span></span></label></div>
       <!-- v1.3.88 ZUFALLSEVENTS (74-zufallsevents.js). Hauptschalter ab Werk aus, die Einzelschalter an:
@@ -13005,8 +13017,9 @@
           <b>Doppelter Start-Ausdruck</b>: zwei Ausdrucke im Abstand von 50&nbsp;cm. Kommt der
           zweite Musterkontakt innerhalb des Zeitfensters (darunter einstellbar, mindestens
           1&nbsp;s nach dem ersten), ist er eine Boxeneinfahrt: keine Runde, keine
-          Zeitansage. Danach piept es, das Tempolimit von 60&nbsp;km/h gilt 4&nbsp;s, und ein
-          Anhalten in dieser Zeit startet den Service.</small></div>
+          Zeitansage. Danach kommt ein Zeichen, das Tempolimit von 60&nbsp;km/h gilt 4&nbsp;s, und ein
+          Anhalten in dieser Zeit startet den Service. Gilt f&uuml;r jeden Spieler mit seinem eigenen
+          Auto. Der Boxenknopf l&ouml;st in dieser Einstellung nichts aus.</small></div>
         <select id="pit-trigger">
           <option value="anywhere" selected>&Uuml;berall halten</option>
           <option value="boxengasse">Carrera Hybrid Boxengasse (0x0E / 0x0F)</option>
@@ -13015,13 +13028,11 @@
         </select></div>
       <div class="opt-row"><div class="opt-label">Boxenstopp-Modus <span class="wip-tag">experimentell</span>
           <small>Standard: gemacht wird, was geplant ist, und losfahren beendet den Stopp.
-          Minigame: gewechselt wird alles, was simuliert wird &ndash; Reifen, Tank voll,
-          Reparatur &ndash;, und bis alles fertig ist, kommst du nicht los. In der Mitte
-          erscheinen nacheinander f&uuml;nf Tasten, Quadrat oder Kreis (Tastatur: K und I); darunter
-          stehen alle f&uuml;nf in einer Reihe, die erledigten blenden aus. Jede richtig gedr&uuml;ckte
-          k&uuml;rzt den Stopp um 8 Prozent (gr&uuml;ner Haken), alle f&uuml;nf k&uuml;rzen ihn um 40 Prozent;
-          eine falsche verl&auml;ngert ihn um 8 Prozent (rotes Kreuz); wer nichts dr&uuml;ckt, wartet die volle Zeit. Am Ende wartest du noch
-          mindestens eine Sekunde, bei falschen Tasten l&auml;nger. Abbrechen: Kreuz tippen.</small></div>
+          Minigame: gemacht wird auch, was geplant ist, aber du kommst erst los, wenn alles fertig ist. In der Mitte
+          stehen vier Tasten, Quadrat oder Kreis (Tastatur: K und I). Jede richtige spart bis zu 10&nbsp;Prozent der Arbeitszeit,
+          je schneller, desto mehr. Jede falsche kostet 10&nbsp;Prozent und danach noch 0,3&nbsp;Sekunden. Wer nichts dr&uuml;ckt,
+          steht so lange wie im Standardmodus, wer gut spielt, ist schneller. K&uuml;rzer als 3&nbsp;Sekunden wird kein Stopp.
+          Abbrechen: Kreuz tippen.</small></div>
         <select id="pit-modus" data-preset-skip>
           <option value="standard">Standard</option>
           <option value="minigame" selected>Minigame (experimentell)</option>
@@ -15043,14 +15054,14 @@
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstrategie <span class="wip-tag">WIP</span>
           <small>Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen)
-          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank
-          (k&uuml;rzere Stopps); Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
-          Sprit und tankt punktgenau. Wie voll ein NPC tankt, verl&auml;ngert direkt seine Standzeit (22&nbsp;%/s).
-          Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
+          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank;
+          Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
+          Sprit und tankt punktgenau. Reifen und Tanken laufen gleichzeitig wie bei dir, die l&auml;ngere Arbeit z&auml;hlt
+          (Reifen rund 4&nbsp;s, Tanken 22&nbsp;%/s). Selten klemmt eine Radmutter. Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
         <select id="npc-strategie">
           <option value="gemischt" selected>Gemischt (verschiedene Strategien)</option>
           <option value="ausgewogen">Alle Ausgewogen (Mittel)</option>
-          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stopps)</option>
+          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stints)</option>
           <option value="ausdauer">Alle Ausdauer (Hart, 1-Stopp)</option>
           <option value="spritsparer">Alle Spritsparer (knapp tanken)</option>
           <option value="aus">Aus (einheitlich, feste Standzeit)</option>
@@ -15068,10 +15079,9 @@
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
           <span class="wip-tag">experimentell</span>
-          <small>Wie lange ein NPC steht. 5&nbsp;s ist die Mitte des Bandes und keine
-          Messung &ndash; wie lang ein Boxenstopp aussehen soll, ist Geschmack. Der eigene
-          Boxenstopp braucht zum Vergleich 4&nbsp;s f&uuml;r die Reifen und mindestens
-          3&nbsp;s Standzeit, wenn er vorgeschrieben ist.</small></div>
+          <small>Wie schnell die Crew eines NPC arbeitet. Bei 5&nbsp;s so schnell wie deine: Reifen in rund 4&nbsp;s,
+          getankt wird gleichzeitig. Ohne NPC-Verbrauch oder ohne Boxenstrategie steht er genau
+          so lange, wie hier eingestellt.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="ghost-pit-sec" min="3" max="10" step="0.5" value="5">

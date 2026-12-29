@@ -527,7 +527,7 @@
   }
   // Auf so vielen Einheiten vor der Einfahrt wechselt er an den Rand (X.abD: spaeter, weil dort noch jemand neben ihm war).
   function nfAnlauf(G, X) { return Math.max(16, Math.min(G.vor, X.abD || Infinity)); }
-  // Anfahrt: an den Rand der Boxenseite erst, wenn dort niemand neben ihm faehrt; wer hinten liegt, laesst sich zurueckfallen (v2.1.27).
+  // Anfahrt: an den Rand der Boxenseite erst, wenn dort niemand neben ihm faehrt; wer hinten liegt, laesst sich zurueckfallen (v2.1.28).
   // Vorher zogen zwei, die nebeneinander zur Box fuhren, in dieselbe Spur.
   function nfAnfahrt(n, ich, G, R, L) {
     const X = n.box, sg = VF.boxSeite || VF_BOX_SEITE, B = VF_AUTO.B, d = vfNpcBoxVor(ich.s, G.ein, R);
@@ -541,7 +541,7 @@
       if (vorn && a.v > 3 && (weit > B * 0.35 || (auch && weit < -B * 0.35))) n.vSicher = Math.min(n.vSicher, Math.max(4, a.v - 6));
     }
   }
-  // Ausscheren aus dem Halteplatz: ist auf der Durchfahrtsspur jemand direkt neben ihm, bleibt er im Platz, bis der vorbei ist (v2.1.27).
+  // Ausscheren aus dem Halteplatz: ist auf der Durchfahrtsspur jemand direkt neben ihm, bleibt er im Platz, bis der vorbei ist (v2.1.28).
   // Vorher fuhren beide im selben Augenblick los und beruehrten sich.
   function nfAusscheren(n, ich, G, R, L) {
     const qP = nfPlatzQ(G, ich.idx), B = VF_AUTO.B;
@@ -865,7 +865,7 @@
         if (dH < hintD && dH < L * 1.6 + Math.max(ich.v, a.v) * 1.1 && !a.gedreht) { hint = a; hintD = dH; }
         if (dV >= R * 0.5 || dV > L * 6.5 + ich.v * 0.5 + Math.max(0, ich.v * ich.v - a.v * a.v) / (2 * b)) continue;
         // In der Box: was hinter dem eigenen Halteplatz liegt, geht ihn nichts an. Wer aber gerade aus genau diesem Platz ausschert und dabei
-        // aufgehalten wird, steht noch halb darin (v2.1.27: bis eine gute Wagenlaenge dahinter; der naechste Platz liegt fast zwei weiter).
+        // aufgehalten wird, steht noch halb darin (v2.1.28: bis eine gute Wagenlaenge dahinter; der naechste Platz liegt fast zwei weiter).
         const amPlatz = dV > bisHalt;
         if (dV > bisHalt + L * 1.05) continue;
         // Andere Spur? Gezaehlt wird die eigene Querlage dort vorn gegen seine jetzige und seine in kurzer Zeit (Spurwechsel, Rutschen) und
@@ -934,7 +934,7 @@
       if (D.nach < 1) n.nach *= D.nach;
       if (n.gefahr) n.nach *= 0.96;                                  // Unfall voraus: etwas Tempo herausnehmen, nicht ueberholen
       nfSpurFahren(n, D, ich, I, rand, h);
-      // Traegt es ihn ueber seine Spur hinaus auf den Nachbarn zu, geht er vom Gas (v2.1.27).
+      // Traegt es ihn ueber seine Spur hinaus auf den Nachbarn zu, geht er vom Gas (v2.1.28).
       if (neben && D.spur && n.spurM > 0.5 && !n.verbremser) { const hin = Math.sign(neben.q - ich.q) * (ich.q - n.spurQ); if (hin > 0.6 && Math.abs(neben.q - ich.q) < W * 2.2) n.nach *= 1 - 0.3 * Math.min(1, (hin - 0.6) / 2); }
       if (inK) n.nach *= 1 - 0.07 * Math.min(1, Math.abs((n.spurV || 0) + (n.spurF || 0)) / NF.QUER);   // in der Kurve die Spur wechseln kostet Griff
     }
@@ -1074,7 +1074,7 @@
   function nfSpurFahren(n, D, ich, I, rand, h) {
     const off = n.offset || 0, eile = D.eile || !!n.verbremser, kv = n.verbremser ? 0 : nfKurvenLast(n, ich, I), last = Math.min(1, Math.max(Math.abs(n.ay || 0) / vfNpcQuerMax(), Math.abs(kv))), aMax = (eile ? NF.QUER_A * 2.4 : NF.QUER_A) * (1 - 0.6 * last);
     // In der Kurve ist kaum Griff fuer die Seite uebrig, nach aussen am wenigsten: wer beim Einlenken noch hinauszieht, wird weit ueber seine
-    // Spur hinausgetragen, bis in den Nachbarn (v2.1.27).
+    // Spur hinausgetragen, bis in den Nachbarn (v2.1.28).
     const nachAussen = D.spur && kv && (D.zielQ - n.spurQ) * kv > 0;
     const vMax = Math.min((eile ? NF.QUER_EILE : NF.QUER) * (1 - (nachAussen ? 0.8 : 0.5) * last), NF.LENK * 1.2 * ich.v + 0.8);
     n.spurF = 0;
