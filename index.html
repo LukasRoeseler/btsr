@@ -6723,7 +6723,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.26</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.28</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8155,6 +8155,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
         <li>Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Ger&#228;ts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen f&#252;r Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unf&#228;llen, in der Meisterschaft und beim Ergebnis. Auch die Einf&#252;hrung sagt den neuen Namen. Kommt sp&#228;ter ein Name ohne Aufnahme dazu, hei&#223;t es &#8222;der rote Wagen&#8220;, statt mitten im Rennen die Stimme zu wechseln.</li>
         <li>Virtuelle Gegner fahren jetzt wie Menschen (WIP): Jeder hat einen Fahrstil (Angreifer, Metronom, Stratege, Neuling, Routinier), reagiert am Start verschieden und macht selten Fehler, &#246;fter bei Regen, kalten oder alten Reifen und unter Druck. Sie suchen sich zum &#220;berholen eine freie Spur, verteidigen einmal und lassen dann Platz. Ein stehendes oder langsames Auto umfahren sie &#252;berall, auch in der Haarnadel. In der Box fahren sie eine glatte Linie, halten jeder an einem eigenen Platz, warten vor dem Losfahren auf eine freie Gasse und stoppen nicht mehr alle in derselben Runde, auch auf Zolder, Hockenheim, Sachsenring, Meppen und Nordschleife. Neue St&#228;rke &#8222;Realistisch&#8220; in Optionen, Virtuelle NPCs. In Hockenheim steht kein Mauerst&#252;ck mehr in der Boxenausfahrt.</li>
         <li>Boxenstopp mit Bahnelement &#252;berarbeitet (WIP): Wer w&#228;hrend des Stopps noch umw&#228;hlt, bekommt genau das montiert und bezahlt auch die Zeit daf&#252;r, auch im Minispiel. Spieler 2 bis 4 werden wie Spieler 1 nur noch in der Box bedient, wenn die Strecke ein Boxenelement hat (ohne Element weiter &#252;berall), ihr Reifenwechsel kostet jetzt Zeit, und ihr Stopp beginnt auch mit Fahrhilfe. Zwei Autos fahren nicht mehr gleichzeitig in dieselbe Box: Es kommt &#8222;Box belegt&#8220; mit dem Namen, der Wunsch bleibt f&#252;r die n&#228;chste Runde stehen, und Menschen haben Vorrang vor NPCs. Im geteilten Bildschirm kann Spieler 2 in der virtuellen Box tanken und startet immer mit vollem Tank, ohne Schaden und mit frischen Reifen. Alle Boxenmeldungen erscheinen jetzt auch auf Englisch und Spanisch.</li>
@@ -17767,6 +17768,9 @@
   // stehen - das ist die Absicht, nicht ein Mangel: ein fehlender Eintrag faellt auf,
   // ein leerer Text nicht.
   const I18N_EN = {
+    "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Automatic gearbox, tyre model and fuel weight on, no tyre blankets. Also calculates the real car with the 4-wheel vehicle model from virtual driving, scaled to the real track to run just below Sport (downforce, brakes with ABS, traction control, tyre window). Every assigned model from the garage drives with its own profile (power, weight, balance, gearbox). The rear only steps out with the switch “Oversteer” (off by default).",
+    "Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Automatic gearbox, 2.6 s to 100, full grip, tyre model and fuel weight on, with the Pacejka steering model: below the limit of grip it drives like Physics, above it you clearly feel oversteer and understeer with squeal and vibration. Default driving feel.",
+    "Dynamisch mit Pacejka-Lenkmodell": "Dynamic, with the Pacejka steering model",
     "Bremsgeräusche": "Brake sounds",
     "Reifen beim virtuellen Fahren": "Tyres in virtual driving",
     "Gemeinfreie Aufnahmen, Herkunft in audio/CREDITS.md. Die App mischt sie je nach Tempo, Boden und Wetter. Die gerechneten Klänge darüber für Bremse, Reifen, Crash und Box sind nur noch der Ersatz. Stört dich einer, nenne seinen Dateinamen.": "Public domain recordings, sources in audio/CREDITS.md. The app mixes them by speed, ground and weather. The computed sounds above for brakes, tyres, crash and pit are only the fallback now. If one bothers you, tell us its file name.",
@@ -19778,7 +19782,6 @@
     "Schadensmodell ist aus": "Damage model is off",
     "NUR ÜBER DEN DOPPELTEN AUSDRUCK": "ONLY VIA THE DOUBLE PRINTOUT",
     "Evolutionary Learning": "Evolutionary Learning",
-    "Training starten": "Start training",
     "Bestzeit fahren": "Run best lap",
     "Abflug melden": "Report crash",
     "Lernstand zurücksetzen": "Reset learning state",
@@ -20146,7 +20149,7 @@
     "Keine Deko auf dieser Strecke": "No decorations on this track",
     "Nochmal tippen: alle {n} Objekte entfernen": "Tap again: remove all {n} objects",
     "NPC-Stärke": "NPC strength",
-    "Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer. Realistisch: Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer.": "Easy: as before. Medium: about 12 % faster. Dynamic: adapts to you (rubber banding): if you are far ahead they catch up, if they lead they slow down. Realistic: the opponents have a car like yours, without a speed cap and without rubber banding. Only the driver makes the difference.",
+    "Realistisch (Vorgabe): Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer. Leicht: gedrosseltes Tempo, für den Einstieg. Mittel: rund 12 % schneller als Leicht. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.": "Realistic (default): the opponents have a car like yours, without a speed cap and without rubber banding. Only the driver makes the difference. Easy: capped speed, for getting started. Medium: about 12 % faster than Easy. Dynamic: adapts to you (rubber banding): if you are far ahead they catch up, if they lead they slow down.",
     "Drivatar": "Drivatar",
     "Drivatar aktiv: Ziel {z}, gefahren {a}": "Drivatar active: target {z}, driven {a}",
     "Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}": "Drivatar at the limit: target {z}, this car manages about {a} here",
@@ -20714,6 +20717,7 @@
     "Boxenstopp mit Bahnelement überarbeitet (WIP): Wer während des Stopps noch umwählt, bekommt genau das montiert und bezahlt auch die Zeit dafür, auch im Minispiel. Spieler 2 bis 4 werden wie Spieler 1 nur noch in der Box bedient, wenn die Strecke ein Boxenelement hat (ohne Element weiter überall), ihr Reifenwechsel kostet jetzt Zeit, und ihr Stopp beginnt auch mit Fahrhilfe. Zwei Autos fahren nicht mehr gleichzeitig in dieselbe Box: Es kommt „Box belegt“ mit dem Namen, der Wunsch bleibt für die nächste Runde stehen, und Menschen haben Vorrang vor NPCs. Im geteilten Bildschirm kann Spieler 2 in der virtuellen Box tanken und startet immer mit vollem Tank, ohne Schaden und mit frischen Reifen. Alle Boxenmeldungen erscheinen jetzt auch auf Englisch und Spanisch.": "Pit stops with the pit lane element reworked (WIP): if you change your selection during the stop, you get exactly that fitted and pay the time for it, in the minigame too. Players 2 to 4 are now served only in the pit box like player 1 when the track has a pit element (without one, still anywhere), their tyre change now takes time, and their stop also starts with driving aid on. Two cars no longer enter the same box at once: you see “Pit bay occupied” with the name, your request stays for the next lap, and people have priority over NPCs. In split screen, player 2 can refuel in the virtual pits and always starts with a full tank, no damage and fresh tyres. All pit messages now also appear in English and Spanish.",
     "Virtuelle Gegner fahren jetzt wie Menschen (WIP): Jeder hat einen Fahrstil (Angreifer, Metronom, Stratege, Neuling, Routinier), reagiert am Start verschieden und macht selten Fehler, öfter bei Regen, kalten oder alten Reifen und unter Druck. Sie suchen sich zum Überholen eine freie Spur, verteidigen einmal und lassen dann Platz. Ein stehendes oder langsames Auto umfahren sie überall, auch in der Haarnadel. In der Box fahren sie eine glatte Linie, halten jeder an einem eigenen Platz, warten vor dem Losfahren auf eine freie Gasse und stoppen nicht mehr alle in derselben Runde, auch auf Zolder, Hockenheim, Sachsenring, Meppen und Nordschleife. Neue Stärke „Realistisch“ in Optionen, Virtuelle NPCs. In Hockenheim steht kein Mauerstück mehr in der Boxenausfahrt.": "Virtual opponents now drive like people (WIP): each has a driving style (attacker, metronome, strategist, rookie, veteran), reacts differently at the start and rarely makes mistakes, more often in rain, on cold or worn tyres and under pressure. To overtake they look for a free line, they defend once and then leave room. They drive around a stopped or slow car anywhere, even in the hairpin. In the pits they follow a smooth line, each stops at a place of its own, waits for a clear lane before leaving, and they no longer all pit on the same lap, on Zolder, Hockenheim, Sachsenring, Meppen and the Nordschleife too. New strength “Realistic” in Options, Virtual NPCs. At Hockenheim a piece of wall no longer blocks the pit exit.",
     "Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Geräts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen für Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unfällen, in der Meisterschaft und beim Ergebnis. Auch die Einführung sagt den neuen Namen. Kommt später ein Name ohne Aufnahme dazu, heißt es „der rote Wagen“, statt mitten im Rennen die Stimme zu wechseln.": "The track announcer now knows all the new car makes. Since the renaming in 2.1.23 the device voice read every sentence with a car, and in the Android app the sentence was missing altogether. There are now recordings for Bavaria, Boxer nine eleven, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formula GP and Hansa 1303, in every colour, in German and English: in the race standings, the introduction on the grid, after accidents, in the championship and for the result. The tutorial says the new name too. If a name without a recording is added later, it is called “the red car” instead of switching voices in the middle of a race.",
+    "Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, Überholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zurück auf Leicht, Mittel oder Dynamisch; eine schon gewählte Stufe bleibt. In der Boxengasse berühren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach außen. Langsame Drivatare behalten ihre gelernte Zeit.": "Virtual NPCs now drive at the Realistic level by default: with driver types, overtaking based on the speed difference, mistakes under pressure and their own pit strategy. If you prefer it calmer, go to Options, Virtual NPCs and pick Easy, Medium or Dynamic; a level you already chose stays. NPCs no longer touch in the pit lane: a car that wants to leave waits until the lane is clear, and on the way in they line up instead of moving to the edge side by side. They also no longer crawl for half a lap before a stop, pass standing cars more safely and no longer move to the outside before corners. Slow Drivatars keep the time they learned.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -23438,6 +23442,9 @@
   // nachzieht. Bewusst KEINE Ansagen (Rundenzeit, Tank, Schaden): dafuer gibt es noch keine
   // spanischen Aufnahmen, und die Sprachausgabe nutzt die englische als Platzhalter.
   const I18N_ES = {
+    "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Cambio automático, modelo de neumáticos y peso del combustible activados, sin mantas térmicas. También calcula el coche real con el modelo de 4 ruedas de la conducción virtual, ajustado a la escala de la pista real para quedar justo por debajo de Sport (carga aerodinámica, frenos con ABS, control de tracción, ventana de neumáticos). Cada modelo asignado del garaje conduce con su propio perfil (potencia, peso, equilibrio, cambio). La zaga solo se va con el interruptor «Sobreviraje» (desactivado por defecto).",
+    "Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Cambio automático, 2,6 s hasta 100, agarre completo, modelo de neumáticos y peso del combustible activados, con el modelo de dirección Pacejka: por debajo del límite de agarre se conduce como Física, por encima se notan claramente el sobreviraje y el subviraje, con chirrido y vibración. Sensación de conducción por defecto.",
+    "Dynamisch mit Pacejka-Lenkmodell": "Dinámico, con el modelo de dirección Pacejka",
     "Boxenstopp, Crash, Flugzeuge und Hubschrauber, Reifen und Bremsen, Gras, Kies und Rallyeböden, Randstein, Regen, Donner, Wind, Laub und Vögel: gemeinfreie Aufnahmen der Geräuscharchive der USC School of Cinematic Arts. Die Fanfaren spielt das freie Orchester VSCO 2 Community Edition.": "Parada en boxes, choque, aviones y helicópteros, neumáticos y frenos, hierba, grava y firmes de rally, pianos, lluvia, truenos, viento, hojas y pájaros: grabaciones de dominio público de los archivos sonoros de la USC School of Cinematic Arts. Las fanfarrias las toca la orquesta libre VSCO 2 Community Edition.",
     "Die folgenden Klänge stammen aus echten Aufnahmen, die meisten gemeinfrei, einige unter der Pixabay-Lizenz. Die unbearbeiteten Quelldateien sind nicht Teil dieses Projekts.": "Los siguientes sonidos proceden de grabaciones reales, la mayoría de dominio público, algunas con la licencia de Pixabay. Los archivos originales sin editar no forman parte de este proyecto.",
     "Bremsgeräusche": "Sonidos de los frenos",
@@ -24406,7 +24413,7 @@
     "Keine Deko auf dieser Strecke": "No hay decoración en esta pista",
     "Nochmal tippen: alle {n} Objekte entfernen": "Toca otra vez: eliminar los {n} objetos",
     "NPC-Stärke": "Nivel de los NPC",
-    "Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer. Realistisch: Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer.": "Fácil: como antes. Medio: un 12 % más rápido. Dinámico: se adapta a ti (efecto goma): si vas muy por delante te alcanzan, si ellos van delante frenan. Realista: los rivales tienen un coche como el tuyo, sin límite de velocidad y sin efecto goma. Solo el piloto marca la diferencia.",
+    "Realistisch (Vorgabe): Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer. Leicht: gedrosseltes Tempo, für den Einstieg. Mittel: rund 12 % schneller als Leicht. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.": "Realista (por defecto): los rivales tienen un coche como el tuyo, sin límite de velocidad y sin efecto goma. Solo el piloto marca la diferencia. Fácil: velocidad limitada, para empezar. Medio: un 12 % más rápido que Fácil. Dinámico: se adapta a ti (efecto goma): si vas muy por delante te alcanzan, si ellos van delante frenan.",
     "Drivatar": "Drivatar",
     "Drivatar aktiv: Ziel {z}, gefahren {a}": "Drivatar activo: objetivo {z}, conducido {a}",
     "Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}": "Drivatar al límite: objetivo {z}, este coche logra aquí unos {a}",
@@ -24750,7 +24757,6 @@
     "NUR ÜBER DEN DOPPELTEN AUSDRUCK": "SOLO CON LA DOBLE IMPRESIÓN",
     "Reifenwechsel läuft": "Cambio de neumáticos en curso",
     "Evolutionary Learning": "Aprendizaje evolutivo",
-    "Training starten": "Iniciar entrenamiento",
     "Bestzeit fahren": "Correr mejor vuelta",
     "Abflug melden": "Registrar salida de pista",
     "Lernstand zurücksetzen": "Reiniciar aprendizaje",
@@ -55148,7 +55154,9 @@
   // Eigene Uebersetzungen: "Mittel" steht im Woerterbuch schon als Statistik-Begriff ("Mean").
   const VF_NPC_STUFEN = [{ id: 'leicht', name: 'Leicht', en: 'Easy', es: 'Fácil' }, { id: 'mittel', name: 'Mittel', en: 'Medium', es: 'Medio' },
     { id: 'dynamisch', name: 'Dynamisch', en: 'Dynamic', es: 'Dinámico' }, { id: 'realistisch', name: 'Realistisch', en: 'Realistic', es: 'Realista' }];   // v2.1.24: siehe nfTempoForm (60d6)
-  function vfNpcStufe() { try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : 'leicht'; } catch (e) { return 'leicht'; } }
+  // BESTELLT (29.12.2026): "Virtuelle NPCs: realistisch verhalten sollte der default sein". Wer nichts gewaehlt hat, faehrt gegen Realistisch,
+  // eine eigene Wahl bleibt. Versuche mit ManyLaps behalten Leicht: dort muss das Gegnerfeld ueber alle Teilnehmenden gleich bleiben.
+  function vfNpcStufe() { const ab = VF_STUDIE ? 'leicht' : 'realistisch'; try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : ab; } catch (e) { return ab; } }
   function vfNpcStaerke(npc, runde) {
     const st = vfNpcStufe();
     if (st === 'mittel') return 1.12;
@@ -55240,7 +55248,7 @@
     // alten Grenzen. Gemessen wird weiter Summe f * dt: so bleibt die Schaetzung e unverzerrt, die Runde im Mittel gleich.
     Z.zeit += dt;
     const form = Z.form && k >= 0 && typeof dvFormWert === 'function' ? dvFormWert(Z.form[k], Z.zeit * 1000 / Z.h[k]) : 1;
-    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k] * form * (1 + (Z.eps || 0))));
+    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(B.dvUnten || VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k] * form * (1 + (Z.eps || 0))));
     Z.f += (ziel - Z.f) * (1 - Math.exp(-dt / 0.3));
     Z.basis += Z.f * dt;
     return Z.f;
@@ -55918,7 +55926,8 @@
       P[key] = { fo, vIdeal: profBauen(ideal.kr, ideal.bogen, ideal.lauf, fo), qS, vM: spur(0), vL: spur(qS), vR: spur(-qS) };
     }
     const S = P[key], v = profBauen(kr, bogen.bogen, lauf, S.fo);
-    npc.bahn = { quelle: pts, offset: npc.offset, stufe, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal: S.vIdeal, vGerade: S.fo.deckel, profil: pr, form: S.fo, spur: S };
+    npc.bahn = { quelle: pts, offset: npc.offset, stufe, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal: S.vIdeal, vGerade: S.fo.deckel, profil: pr, form: S.fo, spur: S,
+      dvUnten: VF_DV_GRENZE[0] * Math.min(1, deckel0 / S.fo.deckel) };   // 29.12.2026: Realistisch faehrt von Haus aus schneller; ein langsamer Drivatar faehrt trotzdem seine Zeit
     return npc.bahn;
   }
   // Punkt auf der Spur bei Bogenlaenge s (gewickelt), Suche ab Punkt j0.
@@ -56267,9 +56276,18 @@
     if (O.weg) { stop = ((a(O.ein) + O.weg.stops[platz]) % R + R) % R; wechsel = O.weg.w; }
     const top = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
     const vG = (B.vGerade || top) * (npc.faktor || 1) * K, vL = top * PIT_SPEED_FACTOR * K, aB = VF_NPC_BREMS * K;
-    const vor = Math.min(R * 0.4, Math.max(0, (vG * vG - vL * vL) / (2 * aB)) * 1.4 + L * 4);
     // v2.1.24: ohne Boxengasse gilt das Tempolimit nur rund um den eigenen Platz.
     const ein = O.bucht ? a(O.ein) : ((stop - L * 3.2) % R + R) % R, aus = O.bucht ? a(O.aus) : (stop + L * 2) % R;
+    // v2.1.27: Bremsweg aus dem Tempo, das er vor der Einfahrt wirklich faehrt (Tempoplan), nicht aus dem Hoechsttempo des Autos. Auf Stufe
+    // Realistisch begann die Anfahrt auf kurzen Strecken sonst 40 % der Runde vorher, und so lange fuhr er am Rand entlang.
+    let brems = Math.max(0, (vG * vG - vL * vL) / (2 * aB));
+    const vT = B.tempo || B.vIdeal;
+    if (vT && vT.length === n) {
+      let weit = 0;
+      for (let i = 0; i < n; i++) { const d = vfNpcBoxVor(a(i), ein, R), v = vT[i] * (npc.faktor || 1) * K; if (d > weit && d <= brems && v * v > vL * vL + 2 * aB * d) weit = d; }
+      brems = weit;
+    }
+    const vor = Math.min(R * 0.4, Math.max(brems * 1.4 + L * 4, L * 7));
     X.geo = { B, O, R, ein, aus, stop, vor, wechsel, entscheid: ((ein - vor) % R + R) % R };
     return X.geo;
   }
@@ -56368,7 +56386,7 @@
     if (platz >= 0 && platz !== (npc.boxPlatz || 0)) { npc.boxPlatz = platz; X.geo = null; }
     // 22.12.2026 (Gnen54, Gravel Park): Anfahrt ab der echten Querlage (Ideallinie), nicht ab der Spur - auf breiten Bahnen liegt
     // die Ideallinie weit neben der Spur; der Sprung des Ziels liess die NPCs bei vollem Tempo quer schlagen und drehen.
-    X.grund = grund; X.phase = 'anfahrt'; X.von = isFinite(npc.qIst) ? npc.qIst - (npc.offset || 0) : (npc.versatz || 0); X.frei = false;
+    X.grund = grund; X.phase = 'anfahrt'; X.von = isFinite(npc.qIst) ? npc.qIst - (npc.offset || 0) : (npc.versatz || 0); X.abD = Infinity; X.frei = false;
     VF.letzterBoxRivalAt = performance.now();
     X.name = npc.dv && npc.dv.x ? npc.dv.x.fahrer : (typeof vfAutoName === 'function' ? vfAutoName(npc.auto) : String(npc.auto || ''));
     vfNpcBoxDienst(npc, rest);
@@ -56481,7 +56499,7 @@
       ziel = durch + (zielBox - durch) * X.pw;
     }
     if (X.phase === 'anfahrt') {
-      const u = Math.max(0, Math.min(1, 1 - vfNpcBoxVor(npc.s, G.ein, G.R) / Math.max(1e-6, G.vor)));
+      const u = Math.max(0, Math.min(1, 1 - vfNpcBoxVor(npc.s, G.ein, G.R) / nfAnlauf(G, X)));
       X.pu = u * u * (3 - 2 * u);
       npc.versatz = X.von + (ziel - X.von) * u * u * (3 - 2 * u);
     } else if (X.phase === 'zurueck') {
@@ -56607,7 +56625,7 @@
     const B = vfNpcBahn(npc, pts, nrm);
     const I = vfNpcIdeallinie(pts, nrm);
     // Gnen54 (18.12.2026): npc.s ist die Bogenlaenge der Mittellinie (Projektion auf I). M nutzt die Punkte von B mit I.bogen.
-    const M = (B.mitte && B.mitte.bogen === I.bogen) ? B.mitte : (B.mitte = { lauf: B.lauf, bogen: I.bogen, runde: I.runde, vGerade: B.vGerade });
+    const M = (B.mitte && B.mitte.bogen === I.bogen) ? B.mitte : (B.mitte = { lauf: B.lauf, bogen: I.bogen, runde: I.runde, vGerade: B.vGerade, tempo: B.vIdeal });
     const n = pts.length, K = vfPfadK();
     const dMod = npc.modell && npc.modell.d;
     const achse = dMod ? (dMod.a + dMod.b) * VF_EINHEITEN_JE_M : VF_ACHSE;
@@ -67804,7 +67822,7 @@
         const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
         const z = garWertZeile(t('NPC-Stärke'), (lang !== 'de' && VF_NPC_STUFEN[sI][lang]) || VF_NPC_STUFEN[sI].name, () => w(-1), () => w(1));
         const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer. Realistisch: Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer.') + '</small>');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Realistisch (Vorgabe): Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer. Leicht: gedrosseltes Tempo, für den Einstieg. Mittel: rund 12 % schneller als Leicht. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
         z.dataset.feld = 'npc-stufe';
         rechts.appendChild(z);
       }
@@ -76714,7 +76732,7 @@
     const nb = G.O.bucht ? vfNpcBucht(VF.pts.length) : null, bb = nb ? nb[idx] || 0 : 0;
     const q = (VF.boxSeite || VF_BOX_SEITE) * (vfNpcBoxRand(G.O) + bb - (G.wechsel > 0 ? vfNpcBoxGasse(G.O, bb) : 0));
     if (X.phase !== 'anfahrt') return q;
-    const d = vfNpcBoxVor(s, G.ein, G.R), u = d > G.R / 2 ? 1 : nfKlemm(1 - d / Math.max(1e-6, G.vor), 0, 1), von = (n.offset || 0) + (X.von || 0);
+    const d = vfNpcBoxVor(s, G.ein, G.R), u = d > G.R / 2 ? 1 : nfKlemm(1 - d / nfAnlauf(G, X), 0, 1), von = (n.offset || 0) + (X.von || 0);
     return von + (q - von) * u * u * (3 - 2 * u);
   }
   // DER WEG DURCH DIE BOXENGASSE auf gebauten Strecken und auf echten ohne eingezeichnete Boxenfelder. Vorher folgte die Querlage der Buchttiefe Punkt fuer Punkt: die Gegner bogen mit
@@ -76849,7 +76867,7 @@
     nfBoxForm(W, x, nfBoxX(G, G.stop), X.dauer > 0, out);
     out.q *= sg; out.p *= sg; out.k *= sg;
     if (X.phase === 'anfahrt' && x < W.r0) {
-      const ab = -Math.max(20, G.vor), bis = W.r0 - 5, von = (n.offset || 0) + (X.von || 0), h = out.q - von;
+      const bis = W.r0 - 5, ab = -Math.max(20, Math.min(G.vor, X.abD || Infinity), 16 - bis), von = (n.offset || 0) + (X.von || 0), h = out.q - von;
       out.q = von; out.p = 0; out.k = 0; nfStufe(x, ab, bis, h, out);
     }
     return out;
@@ -76895,11 +76913,42 @@
       return;
     }
   }
+  // Querlage des eigenen Halteplatzes, mit Seite (idx: ein Punkt in seiner Naehe).
+  function nfPlatzQ(G, idx) {
+    const nb = G.O.bucht && !G.O.weg ? vfNpcBucht(VF.pts.length) : null;
+    return (VF.boxSeite || VF_BOX_SEITE) * (G.O.weg ? G.O.weg.qP : vfNpcBoxRand(G.O) + (nb ? nb[idx] || 0 : 0));
+  }
+  // Auf so vielen Einheiten vor der Einfahrt wechselt er an den Rand (X.abD: spaeter, weil dort noch jemand neben ihm war).
+  function nfAnlauf(G, X) { return Math.max(16, Math.min(G.vor, X.abD || Infinity)); }
+  // Anfahrt: an den Rand der Boxenseite erst, wenn dort niemand neben ihm faehrt; wer hinten liegt, laesst sich zurueckfallen (v2.1.27).
+  // Vorher zogen zwei, die nebeneinander zur Box fuhren, in dieselbe Spur.
+  function nfAnfahrt(n, ich, G, R, L) {
+    const X = n.box, sg = VF.boxSeite || VF_BOX_SEITE, B = VF_AUTO.B, d = vfNpcBoxVor(ich.s, G.ein, R);
+    if (d > R * 0.5) return;
+    for (let i = 0; i < NF_AUTOS.length; i++) {
+      const a = NF_AUTOS[i];
+      if (a === ich) continue;
+      const dV = (((a.s - ich.s) % R) + R) % R, dH = R - dV, vorn = dV < dH, weit = sg * (a.q - ich.q), auch = !!(a.wer && a.wer.box && a.wer.box.phase === 'anfahrt');
+      if (Math.abs(weit) > B * 4 || (vorn ? dV : dH) > L * 1.25 + Math.max(0, vorn ? ich.v - a.v : a.v - ich.v) * 0.6) continue;
+      if (weit > B * 0.35) { X.von = ich.q - (n.offset || 0); X.abD = d; }           // er liegt auf der Boxenseite: noch auf der eigenen Spur bleiben
+      if (vorn && a.v > 3 && (weit > B * 0.35 || (auch && weit < -B * 0.35))) n.vSicher = Math.min(n.vSicher, Math.max(4, a.v - 6));
+    }
+  }
+  // Ausscheren aus dem Halteplatz: ist auf der Durchfahrtsspur jemand direkt neben ihm, bleibt er im Platz, bis der vorbei ist (v2.1.27).
+  // Vorher fuhren beide im selben Augenblick los und beruehrten sich.
+  function nfAusscheren(n, ich, G, R, L) {
+    const qP = nfPlatzQ(G, ich.idx), B = VF_AUTO.B;
+    if (Math.abs(ich.q - qP) > B * 0.12) return;                 // schon draussen: jetzt hat er Vorrang
+    for (let i = 0; i < NF_AUTOS.length; i++) {
+      const a = NF_AUTOS[i], d = (((a.s - ich.s) % R) + R) % R, dq = Math.abs(a.q - qP);
+      if (a !== ich && Math.min(d, R - d) < L * 1.12 && dq > B * 0.9 && dq < B * 1.9) { n.vSicher = 0; return; }
+    }
+  }
   // Freigabe an der Box: erst losfahren, wenn auf der Durchfahrtsspur niemand kommt.
   function nfGasseFrei(npc) {
     const R = VF.npcRunde || 1, K = vfPfadK(), L = VF_AUTO.L, X = npc.box;
     const W = X.geo && X.geo.O.weg, sg = VF.boxSeite || VF_BOX_SEITE, qS = W ? sg * W.qL : npc.qIst || 0;
-    const im = (s, q, v) => { const dH = (((npc.s - s) % R) + R) % R, dV = R - dH; return Math.min(Math.abs(q - (npc.qIst || 0)), Math.abs(q - qS) + VF_AUTO.B * 0.5) < VF_AUTO.B * 1.9 && (dH < L * 1.25 + v * 1.4 || dV < L * 1.25) && v > 0.5; };
+    const im = (s, q, v) => { const dH = (((npc.s - s) % R) + R) % R, dV = R - dH; return Math.min(Math.abs(q - (npc.qIst || 0)), Math.abs(q - qS) + VF_AUTO.B * 0.5) < VF_AUTO.B * 1.9 && (v > 0.5 ? dH < L * 1.25 + v * 1.4 || dV < L * 1.25 : Math.min(dH, dV) < L * 1.12); };
     for (const a of (VF.npcs || [])) if (a !== npc && !a.koAus && !a.derbyAus && !a.raus && a.box && a.box.phase && a.box.phase !== 'stand' && isFinite(a.s) && im(a.s, a.qIst || 0, (a.kmh || 0) * K)) return false;
     if (VF.aktiv && VF.npcIdeal && VF.npcIdeal.pts === VF.pts && X.geo && X.geo.O.bucht) {
       const o = vfNpcProjizieren(VF.npcIdeal, VF.x, VF.y, VF.idx, NF_PROJ);
@@ -77208,10 +77257,13 @@
         if (a.gedreht && dV < ich.v * 3.5) n.gefahr = true;
         if (dH < hintD && dH < L * 1.6 + Math.max(ich.v, a.v) * 1.1 && !a.gedreht) { hint = a; hintD = dH; }
         if (dV >= R * 0.5 || dV > L * 6.5 + ich.v * 0.5 + Math.max(0, ich.v * ich.v - a.v * a.v) / (2 * b)) continue;
-        if (dV > bisHalt + L * 0.5) continue;                                              // in der Box: erst hinter dem eigenen Halteplatz
+        // In der Box: was hinter dem eigenen Halteplatz liegt, geht ihn nichts an. Wer aber gerade aus genau diesem Platz ausschert und dabei
+        // aufgehalten wird, steht noch halb darin (v2.1.27: bis eine gute Wagenlaenge dahinter; der naechste Platz liegt fast zwei weiter).
+        const amPlatz = dV > bisHalt;
+        if (dV > bisHalt + L * 1.05) continue;
         // Andere Spur? Gezaehlt wird die eigene Querlage dort vorn gegen seine jetzige und seine in kurzer Zeit (Spurwechsel, Rutschen) und
         // ob sich beide Plaene gleich kreuzen.
-        const qIch = nfPlanQ(n, I, ich, a.s, a.idx, dV), tA = Math.min(0.5, Math.max(0, a.lV) / Math.max(4, ich.v)), qA = a.q + a.vq * tA;
+        const qIch = amPlatz ? nfPlatzQ(G, a.idx) : nfPlanQ(n, I, ich, a.s, a.idx, dV), tA = Math.min(0.5, Math.max(0, a.lV) / Math.max(4, ich.v)), qA = a.q + a.vq * tA;
         const kreuzt = dV < L * 3.5 && nfKreuzt(ich, a, dV, L, Bp);
         if (!kreuzt && dV < L * 0.75 && dq > W * 0.5 + a.hw * 0.92) continue;                  // schon daneben
         const nah = Math.min(Math.abs(a.q - qIch), Math.abs(qA - qIch)), langsam = nfKlemm(1 - a.v / Math.max(8, will * 0.4), 0, 1);
@@ -77247,6 +77299,8 @@
       // v1.7.115: in der Box kein Ueberholen; zurueck auf die eigene Spur erst, wenn sie vorn und hinten frei ist.
       if (boxFahrt) {
         if (n.box.phase === 'raus' || n.box.phase === 'zurueck') n.box.frei = nfBoxFrei(ich, n.offset || 0, R, L, Bq);
+        if (n.box.phase === 'anfahrt' && G) nfAnfahrt(n, ich, G, R, L);
+        if (n.box.phase === 'raus' && G && n.box.dauer > 0) nfAusscheren(n, ich, G, R, L);
         if (n.box.phase === 'raus' && G && G.O.weg) nfAusfahrt(n, ich, G, R, L, Bq, b, h);
         D.modus = 'frei'; D.spur = false; n.spurM = 0; n.spurU = 0; n.spurV = 0; n.spurF = 0; n.versatzZiel = 0; n.lenkSpur = 0; n.rueck = 0; n.blockSeit = 0; n.rangAn = false;
         continue;
@@ -77273,6 +77327,8 @@
       if (D.nach < 1) n.nach *= D.nach;
       if (n.gefahr) n.nach *= 0.96;                                  // Unfall voraus: etwas Tempo herausnehmen, nicht ueberholen
       nfSpurFahren(n, D, ich, I, rand, h);
+      // Traegt es ihn ueber seine Spur hinaus auf den Nachbarn zu, geht er vom Gas (v2.1.27).
+      if (neben && D.spur && n.spurM > 0.5 && !n.verbremser) { const hin = Math.sign(neben.q - ich.q) * (ich.q - n.spurQ); if (hin > 0.6 && Math.abs(neben.q - ich.q) < W * 2.2) n.nach *= 1 - 0.3 * Math.min(1, (hin - 0.6) / 2); }
       if (inK) n.nach *= 1 - 0.07 * Math.min(1, Math.abs((n.spurV || 0) + (n.spurF || 0)) / NF.QUER);   // in der Kurve die Spur wechseln kostet Griff
     }
   }
@@ -77395,12 +77451,25 @@
       else if (Math.abs(q - ich.q) > W) D.zielQ = ich.q;
     }
   }
+  // Welchen Anteil des Griffs braucht die staerkste Kurve der naechsten 0,8 s (mit Vorzeichen, + = Aussenseite links von der Mitte, q > 0)?
+  function nfKurvenLast(n, ich, I) {
+    if (!I) return 0;
+    const kM = nfKurven(I).kM, B = n.bahn, soll = B && B.vIdeal ? B.vIdeal : null, K = vfPfadK(), g = nfMeter() * vfNpcQuerMax(); let best = 0;
+    for (let i = 0; i < 4; i++) {
+      const j = vfNpcIdealPunkt(I, ich.s + ich.v * 0.27 * i, ich.idx, NF_TMP2).j, v = soll ? Math.min(ich.v, soll[j] * (n.faktor || 1) * K * 1.05) : ich.v, a = kM[j] * v * v / g;
+      if (Math.abs(a) > Math.abs(best)) best = a;
+    }
+    return nfKlemm(best, -1, 1);
+  }
   // Die gewaehlte Spur weich anfahren: spurQ (Querlage), spurV (Tempo quer), spurM (1 = Spur, 0 = Ideallinie). Zurueck auf die Linie wird
   // ueberblendet (spurU laeuft von 1 nach 0, spurF ist das Tempo quer dabei): der Linie hinterherzufahren trug sie in Schikanen neben die Bahn.
   // versatz bleibt die Querlage gegen die Startspur, wie es Box, Mehrspieler und Selbsttests lesen.
   function nfSpurFahren(n, D, ich, I, rand, h) {
-    const off = n.offset || 0, eile = D.eile || !!n.verbremser, last = Math.min(1, Math.abs(n.ay || 0) / vfNpcQuerMax()), aMax = (eile ? NF.QUER_A * 2.4 : NF.QUER_A) * (1 - 0.6 * last);
-    const vMax = Math.min((eile ? NF.QUER_EILE : NF.QUER) * (1 - 0.5 * last), NF.LENK * 1.2 * ich.v + 0.8);   // in der Kurve ist kaum Griff fuer die Seite uebrig
+    const off = n.offset || 0, eile = D.eile || !!n.verbremser, kv = n.verbremser ? 0 : nfKurvenLast(n, ich, I), last = Math.min(1, Math.max(Math.abs(n.ay || 0) / vfNpcQuerMax(), Math.abs(kv))), aMax = (eile ? NF.QUER_A * 2.4 : NF.QUER_A) * (1 - 0.6 * last);
+    // In der Kurve ist kaum Griff fuer die Seite uebrig, nach aussen am wenigsten: wer beim Einlenken noch hinauszieht, wird weit ueber seine
+    // Spur hinausgetragen, bis in den Nachbarn (v2.1.27).
+    const nachAussen = D.spur && kv && (D.zielQ - n.spurQ) * kv > 0;
+    const vMax = Math.min((eile ? NF.QUER_EILE : NF.QUER) * (1 - (nachAussen ? 0.8 : 0.5) * last), NF.LENK * 1.2 * ich.v + 0.8);
     n.spurF = 0;
     if (D.spur) {
       const grenze = D.modus === 'ausweichen' ? rand + VF_AUTO.B : rand, ziel = nfKlemm(D.zielQ, -grenze, grenze);
@@ -113322,7 +113391,7 @@
   };
   // Gesprochen, nicht geschrieben: "911" liest die deutsche Stimme sonst "neunhundertelf".
   // Wer hier einen Namen aendert, muss ihn auch in tools/stimme_texte.py (MODELLE) aendern und neu sprechen (tools/stimme.py: sprechen, hoeren,
-  // packen sprecher_de sprecher_en). Sonst liest die Geraetestimme jeden Satz mit einem Auto; der Selbsttest "Stimmen" wird dann rot.
+  // packen sprecher_de sprecher_en). Bis dahin sagt der Sprecher bei diesem Auto "Wagen" (ansageAuto), und der Selbsttest "Stimmen" wird rot.
   const RENNSTAND_MODELLWORT = {
     de: { '': 'Wagen', bmw: 'Bavaria', porsche911: 'Boxer Neun Elf', fordmustang: 'FMC Stallion',
           ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
@@ -161559,8 +161628,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // NPC-Quergriff mit dem Griff-Faktor, GT3 unveraendert, Medaillen virtuell wie echt.
   stAdd('Virtuell v1.7.121: Pacejka auf echte Rundenzeiten abgeglichen (Tempo, Griff, NPCs, Medaillen)', () => {
     const f = [];
-    const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor;
+    const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor, merkSt = localStorage.getItem(VF_NPC_STUFE_STORE);
     try {
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht');   // 29.12.2026: Vorgabe ist Realistisch, das Verhaeltnis unten gilt fuer Leicht
       // v1.7.130: mit den neuen Zeiten (eigene Strecken echt / virtuell) Tempo 4,5 und Griff 2,3.
       if (!(VF_PACEJKA_TEMPO >= 3 && VF_PACEJKA_TEMPO <= 4)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
       // v1.8.105: Griff 2,8 (neu kalibriert, eigener Test "Virtuell v1.8.105").
@@ -161591,7 +161661,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
       if (!(CH_VIRTUELL_FAKTOREN.schnell >= 0.95 && CH_VIRTUELL_FAKTOREN.schnell <= 1.15)) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
-    finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
+    finally { if (merkSt === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merkSt); if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tempo x' + VF_PACEJKA_TEMPO + ', Griff x' + VF_PACEJKA_GRIFF + ', NPCs und Stoesse mit Tempofaktor, GT3 gleich, Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell };
   });
   // v1.8.105 BESTELLT: "Calibrate again the virtual handling 'pacejka like real cars' since you should have enough times
@@ -167180,8 +167250,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       e.vMittel = e.weg / npcs.length / sek / (100 * TRACK_UNITS_PER_CM / 3.6);
       return e;
     };
-    const kurvig = lauf(CH_DAUER.find((x) => x.id === 'dauer-balkonia').code, 40);
-    const lang = lauf('SG8R3G9R3', 40);
+    // 29.12.2026: Vorgabe ist Realistisch. Stufe 1 (dieser Test) ist die Stufe Leicht; danach dieselben Grenzen fuer Realistisch.
+    const merkSt = localStorage.getItem(VF_NPC_STUFE_STORE), balk = CH_DAUER.find((x) => x.id === 'dauer-balkonia').code;
+    let kurvig, lang, echtB, echtL;
+    try {
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht'); kurvig = lauf(balk, 40); lang = lauf('SG8R3G9R3', 40);
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'realistisch'); echtB = lauf(balk, 40); echtL = lauf('SG8R3G9R3', 40);
+    } finally { if (merkSt === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merkSt); }
+    for (const [name, e] of [['Balkonia', echtB], ['SG8R3G9R3', echtL]]) {
+      if (e.ayMax > VF_NPC_QUER_MAX * 1.35) f.push('Realistisch ' + name + ': Querbeschleunigung ' + e.ayMax.toFixed(1) + ' m/s^2');
+      if (e.dhMax > 2.6) f.push('Realistisch ' + name + ': Richtung springt um ' + e.dhMax.toFixed(1) + ' Grad je Bild');
+      if (d && e.phMax > 0.03) f.push('Realistisch ' + name + ': Rollen ' + (e.phMax * 180 / Math.PI).toFixed(1) + ' Grad');
+    }
+    if (!(echtL.vMittel > lang.vMittel)) f.push('Realistisch ist nicht schneller als Leicht: ' + echtL.vMittel.toFixed(2) + ' / ' + lang.vMittel.toFixed(2));
     for (const [name, e] of [['Balkonia', kurvig], ['SG8R3G9R3', lang]]) {
       if (e.vMax > vS * 1.01 + 0.01) f.push(name + ': schneller als Stufe 1: ' + e.vMax.toFixed(2) + ' > ' + vS.toFixed(2));
       if (e.ayMax > VF_NPC_QUER_MAX * 1.2) f.push(name + ': Querbeschleunigung ' + e.ayMax.toFixed(1) + ' m/s^2');
@@ -167194,7 +167275,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (String(vfNpcSteuern).indexOf('.update(') < 0) f.push('NPC ohne Fahrzeugmodell');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Stufe 1 = ' + vS.toFixed(2) + ' km/h (vorher 3,2), Spitze ' + lang.vMax.toFixed(2)
       + ', Balkonia Mittel ' + kurvig.vMittel.toFixed(2) + ' km/h, quer bis ' + Math.max(kurvig.ayMax, lang.ayMax).toFixed(1) + ' m/s^2 (vorher 225), Rollen bis '
-      + (d ? (Math.max(kurvig.phMax, lang.phMax) * 180 / Math.PI).toFixed(2) + ' Grad (vorher 34)' : 'ohne Modelldaten') + ', Richtung je Bild bis ' + Math.max(kurvig.dhMax, lang.dhMax).toFixed(2) + ' Grad' };
+      + (d ? (Math.max(kurvig.phMax, lang.phMax) * 180 / Math.PI).toFixed(2) + ' Grad (vorher 34)' : 'ohne Modelldaten') + ', Richtung je Bild bis ' + Math.max(kurvig.dhMax, lang.dhMax).toFixed(2) + ' Grad; Realistisch: Mittel ' + echtL.vMittel.toFixed(2) + ' statt ' + lang.vMittel.toFixed(2)
+      + ' km/h, quer bis ' + Math.max(echtB.ayMax, echtL.ayMax).toFixed(1) + ' m/s^2, Richtung je Bild bis ' + Math.max(echtB.dhMax, echtL.dhMax).toFixed(2) + ' Grad' };
   });
 
   stAdd('Aufstellung: Mittelgasse, versetzte Haltepunkte, Impuls mit Tempo und Dauer aus den Reglern', () => {
@@ -222614,7 +222696,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function nfPruefstand(o, fn) {
     const alt = Object.assign({}, VF), e = physEngine, m = { rnd: Math.random, zeit: rennZeitJetzt, hud: showHudToast, pad: padRumble, fx: playCrashFxStaerke, klang: crashKlang, funken: vfUltraFunken, box: boxNpc, stufe: vfNpcStufe, hand: vfHandling, zahl: vfNpcAnzahl,
       dv: vfDvListe, daten: vfModellDaten, stimme: vfNpcStimmeVorladen, boxAn: vfNpcBoxAn, schaden: vfSchadenAn, wetter: weather, rs: raceState, flag: flagState, form: raceFormationLap, kmh: e.state.speedKmh, top: e.config.topSpeedKmh, seite: VF_BOX_SEITE, drain: fuelDrainPerSec, reifen: tyres, eff: e.config.tyreEffect };
-    let s = ((o.saat || 1) * 7919 + 13) | 0; const u = { T: 5000000, t: 0, nn: 0, kontakte: 0, hart: 0, spieler: 0, spielerHart: 0, neben: 0, dreher: 0 }, zuletzt = {};
+    let s = ((o.saat || 1) * 7919 + 13) | 0; const u = { T: 5000000, t: 0, nn: 0, kontakte: 0, hart: 0, spieler: 0, spielerHart: 0, neben: 0, dreher: 0, paare: [] }, zuletzt = {};
     try {
       Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       rennZeitJetzt = () => u.T; showHudToast = padRumble = playCrashFxStaerke = crashKlang = vfUltraFunken = boxNpc = vfNpcStimmeVorladen = () => {};
@@ -222632,7 +222714,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       u.spielerSteht = (s0) => { const p = vfNpcIdealPunkt(I, s0, 0, {}), q = vfNpcIdealPunkt(I, s0 + 3, p.j, {}); VF.x = p.cx + p.nx * p.q; VF.y = p.cy + p.ny * p.q; VF.h = Math.atan2(q.cx + q.nx * q.q - VF.x, -(q.cy + q.ny * q.q - VF.y)) * 180 / Math.PI; VF.idx = p.j; VF.fort = s0 / I.runde; VF.aktiv = true; VF.tprog = null; e.state.speedKmh = 0; };
       const trifft = (a, b) => (Math.abs(a.x - b.x) > 14 || Math.abs(a.y - b.y) > 14 ? null : vfKontakt2(a.x, a.y, a.h, VF_AUTO.L, VF_AUTO.B, b.x, b.y, b.h, VF_AUTO.L, VF_AUTO.B));
       const tempo = (a) => { const h = a.h * Math.PI / 180, v = (a === VF ? 0 : a.kmh || 0) * K, vy = a === VF ? 0 : a.vy || 0; return [Math.sin(h) * v + Math.cos(h) * vy, -Math.cos(h) * v + Math.sin(h) * vy]; };
-      const zaehle = (a, b, key, sp) => { const k = trifft(a, b); if (!k) return; const va = tempo(a), vb = tempo(b), v = -((va[0] - vb[0]) * k.nx + (va[1] - vb[1]) * k.ny) / nfMeter(); if (v > 0.3 && !(u.t - (zuletzt[key] || -9) < 1)) { if (sp) { u.spieler++; if (v > 2) u.spielerHart++; } else { u.kontakte++; if (v > 2) u.hart++; } } zuletzt[key] = u.t; };
+      const zaehle = (a, b, key, sp) => { const k = trifft(a, b); if (!k) return; const va = tempo(a), vb = tempo(b), v = -((va[0] - vb[0]) * k.nx + (va[1] - vb[1]) * k.ny) / nfMeter(); if (v > 0.3 && !(u.t - (zuletzt[key] || -9) < 1)) { if (sp) { u.spieler++; if (v > 2) u.spielerHart++; } else { u.kontakte++; if (v > 2) { u.hart++; u.paare.push([+u.t.toFixed(1), key, +v.toFixed(1), !!((a.box && a.box.phase) || (b.box && b.box.phase))]); } } } zuletzt[key] = u.t; };
       // Rechnet s Sekunden in Bildern zu 1/60 s; bricht ab, sobald jeBild() wahr liefert. Rueckgabe: vergangene Sekunden.
       u.lauf = (sek, jeBild) => {
         const dt = 1 / 60, z = Math.round(sek * 60);
@@ -222715,10 +222797,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally { Math.random = rnd; weather = wAlt; }
   });
 
-  stAdd('NPC-Fahrer v2.1.24: Stufen - Leicht ist Vorgabe und so schnell wie bisher, Mittel und Realistisch schneller, Texte DE/EN/ES', () => {
+  stAdd('NPC-Fahrer v2.1.24: Stufen - Realistisch ist Vorgabe (Studien: Leicht), Leicht so schnell wie bisher, Mittel und Realistisch schneller, Texte DE/EN/ES', () => {
     const f = [], zeit = {};
     if (VF_NPC_STUFEN.map((x) => x.id).join() !== 'leicht,mittel,dynamisch,realistisch') f.push('Stufen ' + VF_NPC_STUFEN.map((x) => x.id).join());
-    { const a = localStorage.getItem(VF_NPC_STUFE_STORE); try { localStorage.removeItem(VF_NPC_STUFE_STORE); if (vfNpcStufe() !== 'leicht') f.push('Vorgabe ist ' + vfNpcStufe()); } finally { if (a !== null) localStorage.setItem(VF_NPC_STUFE_STORE, a); } }
+    { const a = localStorage.getItem(VF_NPC_STUFE_STORE); try { localStorage.removeItem(VF_NPC_STUFE_STORE); if (vfNpcStufe() !== (VF_STUDIE ? 'leicht' : 'realistisch')) f.push('Vorgabe ist ' + vfNpcStufe()); localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht'); if (vfNpcStufe() !== 'leicht') f.push('eigene Wahl Leicht gilt nicht'); localStorage.removeItem(VF_NPC_STUFE_STORE); } finally { if (a !== null) localStorage.setItem(VF_NPC_STUFE_STORE, a); } }
     for (const x of VF_NPC_STUFEN) if (!x.en || !x.es) f.push('ohne Uebersetzung: ' + x.id);
     for (const stufe of ['leicht', 'mittel', 'realistisch']) nfPruefstand({ bahn: NF_TEST_BAHN, n: 1, saat: 5, stufe }, (u) => {
       const n = u.N[0]; n.faktor = 1; n.fahrer = null; let start = null, alt = n.s;
@@ -222766,6 +222848,38 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const orte = Object.values(plaetze).map((s) => (((s - u.N[0].box.geo.ein) % u.R) + u.R) % u.R); for (const o of orte) if (!W.stops.some((x) => Math.abs(x - o) < 0.6)) f.push('steht bei ' + o.toFixed(1) + ' statt ' + W.stops.map((x) => x.toFixed(1)).join('/'));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : W.stops.length + ' Plaetze, 5 Stopps in ' + dauer.toFixed(0) + ' s, hoechstens ' + winkel.toFixed(0) + ' Grad zur Bahn, ' + u.kontakte + ' leichte Beruehrungen' };
   }));
+
+  stAdd('NPC-Fahrer v2.1.27: fuenf Gegner zugleich an der Box - in zehn Rennen auf Leicht und Realistisch beruehrt sich an der Box niemand, und alle kommen dran', () => {
+    const f = [], aus = [];
+    for (const stufe of ['leicht', 'realistisch']) {
+      let zeit = 0, renn = 0;
+      for (let saat = 1; saat <= 5; saat++) nfPruefstand({ bahn: NF_TEST_BOX, n: 5, saat, box: true, runden: 30, stufe }, (u) => {
+        u.N.forEach((n) => { n.tank = n.messTank = 14; });
+        zeit = Math.max(zeit, u.lauf(200, () => u.N.every((n) => n.stopps >= 1 && !n.box.phase)));
+        if (u.N.some((n) => !(n.stopps >= 1))) f.push(stufe + ' ' + saat + ': ohne Stopp ' + u.N.map((n) => n.stopps).join(' '));
+        for (const p of u.paare) if (p[3]) f.push(stufe + ' ' + saat + ': ' + p[1] + ' nach ' + p[0] + ' s mit ' + p[2] + ' m/s'); else renn++;
+      });
+      aus.push(stufe + ' alle fertig nach hoechstens ' + zeit.toFixed(0) + ' s' + (renn ? ', ' + renn + ' Beruehrungen im Rennen' : ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 5).join(' | ') : aus.join('; ') };
+  });
+
+  stAdd('NPC-Fahrer v2.1.27: Anfahrt zur Box - so lang wie der Bremsweg (nicht 40 % der Runde), und zum Rand erst, wenn dort niemand neben ihm faehrt', () => {
+    const f = [], aus = [];
+    for (const stufe of ['leicht', 'realistisch']) nfPruefstand({ bahn: NF_TEST_BOX, n: 2, saat: 1, box: true, stufe }, (u) => {
+      u.lauf(1); const [a, b] = u.N, G = a.box.geo; if (!G) { f.push('keine Box'); return; }
+      if (!(G.vor < u.R * 0.2 && G.vor > VF_AUTO.L * 5)) f.push(stufe + ': Anfahrt ' + G.vor.toFixed(0) + ' von ' + u.R.toFixed(0));
+      const sg = VF.boxSeite, L = VF_AUTO.L; NF_AUTOS.length = 0;
+      const ich = nfAuto(a, 'npc:0', 0, (G.ein - G.vor * 0.9 + u.R) % u.R, -sg * 2, 25, 1, false), er = nfAuto(b, 'npc:1', 0, (ich.s + L * 0.3) % u.R, sg * 5, 25, 1, false);
+      a.box.phase = b.box.phase = 'anfahrt'; a.box.abD = Infinity; a.vSicher = b.vSicher = Infinity; nfAnfahrt(a, ich, G, u.R, L); nfAnfahrt(b, er, b.box.geo || G, u.R, L);
+      if (!(a.box.abD < Infinity && a.vSicher < 25)) f.push(stufe + ': zieht trotz Nachbar hinueber'); if (b.vSicher < 25) f.push(stufe + ': der vordere am Rand bremst');
+      er.s = (ich.s - L * 0.3 + u.R) % u.R; a.box.abD = b.box.abD = Infinity; a.vSicher = b.vSicher = Infinity; nfAnfahrt(a, ich, G, u.R, L); nfAnfahrt(b, er, b.box.geo || G, u.R, L);
+      if (!(b.vSicher < 25) || a.vSicher < 25) f.push(stufe + ': liegt der am Rand hinten, muss er nachgeben'); if (!(a.box.abD < Infinity)) f.push(stufe + ': zieht vor ihm hinueber');
+      er.s = (ich.s + L * 4) % u.R; a.box.abD = Infinity; nfAnfahrt(a, ich, G, u.R, L); if (a.box.abD < Infinity) f.push(stufe + ': wartet, obwohl niemand neben ihm ist');
+      aus.push(stufe + ' ' + G.vor.toFixed(0) + ' von ' + u.R.toFixed(0) + ' Einheiten');
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : aus.join(', ') };
+  });
 
   stAdd('NPC-Fahrer v2.1.24: besetzte Boxen - jeder sucht einen freien Platz, der Spieler zaehlt mit, sind alle voll, faehrt er weiter (gebaute Strecke, Gravel Park)', async () => {
     const f = [], aus = [], bahnen = [NF_TEST_BOX]; if (/^https?:/.test(location.protocol)) bahnen.push(await vfFreiLaden('gravelpark'));

@@ -339,7 +339,7 @@
     const nb = G.O.bucht ? vfNpcBucht(VF.pts.length) : null, bb = nb ? nb[idx] || 0 : 0;
     const q = (VF.boxSeite || VF_BOX_SEITE) * (vfNpcBoxRand(G.O) + bb - (G.wechsel > 0 ? vfNpcBoxGasse(G.O, bb) : 0));
     if (X.phase !== 'anfahrt') return q;
-    const d = vfNpcBoxVor(s, G.ein, G.R), u = d > G.R / 2 ? 1 : nfKlemm(1 - d / Math.max(1e-6, G.vor), 0, 1), von = (n.offset || 0) + (X.von || 0);
+    const d = vfNpcBoxVor(s, G.ein, G.R), u = d > G.R / 2 ? 1 : nfKlemm(1 - d / nfAnlauf(G, X), 0, 1), von = (n.offset || 0) + (X.von || 0);
     return von + (q - von) * u * u * (3 - 2 * u);
   }
   // DER WEG DURCH DIE BOXENGASSE auf gebauten Strecken und auf echten ohne eingezeichnete Boxenfelder. Vorher folgte die Querlage der Buchttiefe Punkt fuer Punkt: die Gegner bogen mit
@@ -474,7 +474,7 @@
     nfBoxForm(W, x, nfBoxX(G, G.stop), X.dauer > 0, out);
     out.q *= sg; out.p *= sg; out.k *= sg;
     if (X.phase === 'anfahrt' && x < W.r0) {
-      const ab = -Math.max(20, G.vor), bis = W.r0 - 5, von = (n.offset || 0) + (X.von || 0), h = out.q - von;
+      const bis = W.r0 - 5, ab = -Math.max(20, Math.min(G.vor, X.abD || Infinity), 16 - bis), von = (n.offset || 0) + (X.von || 0), h = out.q - von;
       out.q = von; out.p = 0; out.k = 0; nfStufe(x, ab, bis, h, out);
     }
     return out;
@@ -520,11 +520,42 @@
       return;
     }
   }
+  // Querlage des eigenen Halteplatzes, mit Seite (idx: ein Punkt in seiner Naehe).
+  function nfPlatzQ(G, idx) {
+    const nb = G.O.bucht && !G.O.weg ? vfNpcBucht(VF.pts.length) : null;
+    return (VF.boxSeite || VF_BOX_SEITE) * (G.O.weg ? G.O.weg.qP : vfNpcBoxRand(G.O) + (nb ? nb[idx] || 0 : 0));
+  }
+  // Auf so vielen Einheiten vor der Einfahrt wechselt er an den Rand (X.abD: spaeter, weil dort noch jemand neben ihm war).
+  function nfAnlauf(G, X) { return Math.max(16, Math.min(G.vor, X.abD || Infinity)); }
+  // Anfahrt: an den Rand der Boxenseite erst, wenn dort niemand neben ihm faehrt; wer hinten liegt, laesst sich zurueckfallen (v2.1.27).
+  // Vorher zogen zwei, die nebeneinander zur Box fuhren, in dieselbe Spur.
+  function nfAnfahrt(n, ich, G, R, L) {
+    const X = n.box, sg = VF.boxSeite || VF_BOX_SEITE, B = VF_AUTO.B, d = vfNpcBoxVor(ich.s, G.ein, R);
+    if (d > R * 0.5) return;
+    for (let i = 0; i < NF_AUTOS.length; i++) {
+      const a = NF_AUTOS[i];
+      if (a === ich) continue;
+      const dV = (((a.s - ich.s) % R) + R) % R, dH = R - dV, vorn = dV < dH, weit = sg * (a.q - ich.q), auch = !!(a.wer && a.wer.box && a.wer.box.phase === 'anfahrt');
+      if (Math.abs(weit) > B * 4 || (vorn ? dV : dH) > L * 1.25 + Math.max(0, vorn ? ich.v - a.v : a.v - ich.v) * 0.6) continue;
+      if (weit > B * 0.35) { X.von = ich.q - (n.offset || 0); X.abD = d; }           // er liegt auf der Boxenseite: noch auf der eigenen Spur bleiben
+      if (vorn && a.v > 3 && (weit > B * 0.35 || (auch && weit < -B * 0.35))) n.vSicher = Math.min(n.vSicher, Math.max(4, a.v - 6));
+    }
+  }
+  // Ausscheren aus dem Halteplatz: ist auf der Durchfahrtsspur jemand direkt neben ihm, bleibt er im Platz, bis der vorbei ist (v2.1.27).
+  // Vorher fuhren beide im selben Augenblick los und beruehrten sich.
+  function nfAusscheren(n, ich, G, R, L) {
+    const qP = nfPlatzQ(G, ich.idx), B = VF_AUTO.B;
+    if (Math.abs(ich.q - qP) > B * 0.12) return;                 // schon draussen: jetzt hat er Vorrang
+    for (let i = 0; i < NF_AUTOS.length; i++) {
+      const a = NF_AUTOS[i], d = (((a.s - ich.s) % R) + R) % R, dq = Math.abs(a.q - qP);
+      if (a !== ich && Math.min(d, R - d) < L * 1.12 && dq > B * 0.9 && dq < B * 1.9) { n.vSicher = 0; return; }
+    }
+  }
   // Freigabe an der Box: erst losfahren, wenn auf der Durchfahrtsspur niemand kommt.
   function nfGasseFrei(npc) {
     const R = VF.npcRunde || 1, K = vfPfadK(), L = VF_AUTO.L, X = npc.box;
     const W = X.geo && X.geo.O.weg, sg = VF.boxSeite || VF_BOX_SEITE, qS = W ? sg * W.qL : npc.qIst || 0;
-    const im = (s, q, v) => { const dH = (((npc.s - s) % R) + R) % R, dV = R - dH; return Math.min(Math.abs(q - (npc.qIst || 0)), Math.abs(q - qS) + VF_AUTO.B * 0.5) < VF_AUTO.B * 1.9 && (dH < L * 1.25 + v * 1.4 || dV < L * 1.25) && v > 0.5; };
+    const im = (s, q, v) => { const dH = (((npc.s - s) % R) + R) % R, dV = R - dH; return Math.min(Math.abs(q - (npc.qIst || 0)), Math.abs(q - qS) + VF_AUTO.B * 0.5) < VF_AUTO.B * 1.9 && (v > 0.5 ? dH < L * 1.25 + v * 1.4 || dV < L * 1.25 : Math.min(dH, dV) < L * 1.12); };
     for (const a of (VF.npcs || [])) if (a !== npc && !a.koAus && !a.derbyAus && !a.raus && a.box && a.box.phase && a.box.phase !== 'stand' && isFinite(a.s) && im(a.s, a.qIst || 0, (a.kmh || 0) * K)) return false;
     if (VF.aktiv && VF.npcIdeal && VF.npcIdeal.pts === VF.pts && X.geo && X.geo.O.bucht) {
       const o = vfNpcProjizieren(VF.npcIdeal, VF.x, VF.y, VF.idx, NF_PROJ);
@@ -833,10 +864,13 @@
         if (a.gedreht && dV < ich.v * 3.5) n.gefahr = true;
         if (dH < hintD && dH < L * 1.6 + Math.max(ich.v, a.v) * 1.1 && !a.gedreht) { hint = a; hintD = dH; }
         if (dV >= R * 0.5 || dV > L * 6.5 + ich.v * 0.5 + Math.max(0, ich.v * ich.v - a.v * a.v) / (2 * b)) continue;
-        if (dV > bisHalt + L * 0.5) continue;                                              // in der Box: erst hinter dem eigenen Halteplatz
+        // In der Box: was hinter dem eigenen Halteplatz liegt, geht ihn nichts an. Wer aber gerade aus genau diesem Platz ausschert und dabei
+        // aufgehalten wird, steht noch halb darin (v2.1.27: bis eine gute Wagenlaenge dahinter; der naechste Platz liegt fast zwei weiter).
+        const amPlatz = dV > bisHalt;
+        if (dV > bisHalt + L * 1.05) continue;
         // Andere Spur? Gezaehlt wird die eigene Querlage dort vorn gegen seine jetzige und seine in kurzer Zeit (Spurwechsel, Rutschen) und
         // ob sich beide Plaene gleich kreuzen.
-        const qIch = nfPlanQ(n, I, ich, a.s, a.idx, dV), tA = Math.min(0.5, Math.max(0, a.lV) / Math.max(4, ich.v)), qA = a.q + a.vq * tA;
+        const qIch = amPlatz ? nfPlatzQ(G, a.idx) : nfPlanQ(n, I, ich, a.s, a.idx, dV), tA = Math.min(0.5, Math.max(0, a.lV) / Math.max(4, ich.v)), qA = a.q + a.vq * tA;
         const kreuzt = dV < L * 3.5 && nfKreuzt(ich, a, dV, L, Bp);
         if (!kreuzt && dV < L * 0.75 && dq > W * 0.5 + a.hw * 0.92) continue;                  // schon daneben
         const nah = Math.min(Math.abs(a.q - qIch), Math.abs(qA - qIch)), langsam = nfKlemm(1 - a.v / Math.max(8, will * 0.4), 0, 1);
@@ -872,6 +906,8 @@
       // v1.7.115: in der Box kein Ueberholen; zurueck auf die eigene Spur erst, wenn sie vorn und hinten frei ist.
       if (boxFahrt) {
         if (n.box.phase === 'raus' || n.box.phase === 'zurueck') n.box.frei = nfBoxFrei(ich, n.offset || 0, R, L, Bq);
+        if (n.box.phase === 'anfahrt' && G) nfAnfahrt(n, ich, G, R, L);
+        if (n.box.phase === 'raus' && G && n.box.dauer > 0) nfAusscheren(n, ich, G, R, L);
         if (n.box.phase === 'raus' && G && G.O.weg) nfAusfahrt(n, ich, G, R, L, Bq, b, h);
         D.modus = 'frei'; D.spur = false; n.spurM = 0; n.spurU = 0; n.spurV = 0; n.spurF = 0; n.versatzZiel = 0; n.lenkSpur = 0; n.rueck = 0; n.blockSeit = 0; n.rangAn = false;
         continue;
@@ -898,6 +934,8 @@
       if (D.nach < 1) n.nach *= D.nach;
       if (n.gefahr) n.nach *= 0.96;                                  // Unfall voraus: etwas Tempo herausnehmen, nicht ueberholen
       nfSpurFahren(n, D, ich, I, rand, h);
+      // Traegt es ihn ueber seine Spur hinaus auf den Nachbarn zu, geht er vom Gas (v2.1.27).
+      if (neben && D.spur && n.spurM > 0.5 && !n.verbremser) { const hin = Math.sign(neben.q - ich.q) * (ich.q - n.spurQ); if (hin > 0.6 && Math.abs(neben.q - ich.q) < W * 2.2) n.nach *= 1 - 0.3 * Math.min(1, (hin - 0.6) / 2); }
       if (inK) n.nach *= 1 - 0.07 * Math.min(1, Math.abs((n.spurV || 0) + (n.spurF || 0)) / NF.QUER);   // in der Kurve die Spur wechseln kostet Griff
     }
   }
@@ -1020,12 +1058,25 @@
       else if (Math.abs(q - ich.q) > W) D.zielQ = ich.q;
     }
   }
+  // Welchen Anteil des Griffs braucht die staerkste Kurve der naechsten 0,8 s (mit Vorzeichen, + = Aussenseite links von der Mitte, q > 0)?
+  function nfKurvenLast(n, ich, I) {
+    if (!I) return 0;
+    const kM = nfKurven(I).kM, B = n.bahn, soll = B && B.vIdeal ? B.vIdeal : null, K = vfPfadK(), g = nfMeter() * vfNpcQuerMax(); let best = 0;
+    for (let i = 0; i < 4; i++) {
+      const j = vfNpcIdealPunkt(I, ich.s + ich.v * 0.27 * i, ich.idx, NF_TMP2).j, v = soll ? Math.min(ich.v, soll[j] * (n.faktor || 1) * K * 1.05) : ich.v, a = kM[j] * v * v / g;
+      if (Math.abs(a) > Math.abs(best)) best = a;
+    }
+    return nfKlemm(best, -1, 1);
+  }
   // Die gewaehlte Spur weich anfahren: spurQ (Querlage), spurV (Tempo quer), spurM (1 = Spur, 0 = Ideallinie). Zurueck auf die Linie wird
   // ueberblendet (spurU laeuft von 1 nach 0, spurF ist das Tempo quer dabei): der Linie hinterherzufahren trug sie in Schikanen neben die Bahn.
   // versatz bleibt die Querlage gegen die Startspur, wie es Box, Mehrspieler und Selbsttests lesen.
   function nfSpurFahren(n, D, ich, I, rand, h) {
-    const off = n.offset || 0, eile = D.eile || !!n.verbremser, last = Math.min(1, Math.abs(n.ay || 0) / vfNpcQuerMax()), aMax = (eile ? NF.QUER_A * 2.4 : NF.QUER_A) * (1 - 0.6 * last);
-    const vMax = Math.min((eile ? NF.QUER_EILE : NF.QUER) * (1 - 0.5 * last), NF.LENK * 1.2 * ich.v + 0.8);   // in der Kurve ist kaum Griff fuer die Seite uebrig
+    const off = n.offset || 0, eile = D.eile || !!n.verbremser, kv = n.verbremser ? 0 : nfKurvenLast(n, ich, I), last = Math.min(1, Math.max(Math.abs(n.ay || 0) / vfNpcQuerMax(), Math.abs(kv))), aMax = (eile ? NF.QUER_A * 2.4 : NF.QUER_A) * (1 - 0.6 * last);
+    // In der Kurve ist kaum Griff fuer die Seite uebrig, nach aussen am wenigsten: wer beim Einlenken noch hinauszieht, wird weit ueber seine
+    // Spur hinausgetragen, bis in den Nachbarn (v2.1.27).
+    const nachAussen = D.spur && kv && (D.zielQ - n.spurQ) * kv > 0;
+    const vMax = Math.min((eile ? NF.QUER_EILE : NF.QUER) * (1 - (nachAussen ? 0.8 : 0.5) * last), NF.LENK * 1.2 * ich.v + 0.8);
     n.spurF = 0;
     if (D.spur) {
       const grenze = D.modus === 'ausweichen' ? rand + VF_AUTO.B : rand, ziel = nfKlemm(D.zielQ, -grenze, grenze);

@@ -5236,7 +5236,9 @@
   // Eigene Uebersetzungen: "Mittel" steht im Woerterbuch schon als Statistik-Begriff ("Mean").
   const VF_NPC_STUFEN = [{ id: 'leicht', name: 'Leicht', en: 'Easy', es: 'Fácil' }, { id: 'mittel', name: 'Mittel', en: 'Medium', es: 'Medio' },
     { id: 'dynamisch', name: 'Dynamisch', en: 'Dynamic', es: 'Dinámico' }, { id: 'realistisch', name: 'Realistisch', en: 'Realistic', es: 'Realista' }];   // v2.1.24: siehe nfTempoForm (60d6)
-  function vfNpcStufe() { try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : 'leicht'; } catch (e) { return 'leicht'; } }
+  // BESTELLT (29.12.2026): "Virtuelle NPCs: realistisch verhalten sollte der default sein". Wer nichts gewaehlt hat, faehrt gegen Realistisch,
+  // eine eigene Wahl bleibt. Versuche mit ManyLaps behalten Leicht: dort muss das Gegnerfeld ueber alle Teilnehmenden gleich bleiben.
+  function vfNpcStufe() { const ab = VF_STUDIE ? 'leicht' : 'realistisch'; try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : ab; } catch (e) { return ab; } }
   function vfNpcStaerke(npc, runde) {
     const st = vfNpcStufe();
     if (st === 'mittel') return 1.12;
@@ -5328,7 +5330,7 @@
     // alten Grenzen. Gemessen wird weiter Summe f * dt: so bleibt die Schaetzung e unverzerrt, die Runde im Mittel gleich.
     Z.zeit += dt;
     const form = Z.form && k >= 0 && typeof dvFormWert === 'function' ? dvFormWert(Z.form[k], Z.zeit * 1000 / Z.h[k]) : 1;
-    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k] * form * (1 + (Z.eps || 0))));
+    const ziel = (gelb || formation || !(k >= 0)) ? 1 : Math.max(B.dvUnten || VF_DV_GRENZE[0], Math.min(VF_DV_GRENZE[1], Z.e[k] / Z.h[k] * form * (1 + (Z.eps || 0))));
     Z.f += (ziel - Z.f) * (1 - Math.exp(-dt / 0.3));
     Z.basis += Z.f * dt;
     return Z.f;
@@ -6006,7 +6008,8 @@
       P[key] = { fo, vIdeal: profBauen(ideal.kr, ideal.bogen, ideal.lauf, fo), qS, vM: spur(0), vL: spur(qS), vR: spur(-qS) };
     }
     const S = P[key], v = profBauen(kr, bogen.bogen, lauf, S.fo);
-    npc.bahn = { quelle: pts, offset: npc.offset, stufe, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal: S.vIdeal, vGerade: S.fo.deckel, profil: pr, form: S.fo, spur: S };
+    npc.bahn = { quelle: pts, offset: npc.offset, stufe, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal: S.vIdeal, vGerade: S.fo.deckel, profil: pr, form: S.fo, spur: S,
+      dvUnten: VF_DV_GRENZE[0] * Math.min(1, deckel0 / S.fo.deckel) };   // 29.12.2026: Realistisch faehrt von Haus aus schneller; ein langsamer Drivatar faehrt trotzdem seine Zeit
     return npc.bahn;
   }
   // Punkt auf der Spur bei Bogenlaenge s (gewickelt), Suche ab Punkt j0.
@@ -6355,9 +6358,18 @@
     if (O.weg) { stop = ((a(O.ein) + O.weg.stops[platz]) % R + R) % R; wechsel = O.weg.w; }
     const top = (physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
     const vG = (B.vGerade || top) * (npc.faktor || 1) * K, vL = top * PIT_SPEED_FACTOR * K, aB = VF_NPC_BREMS * K;
-    const vor = Math.min(R * 0.4, Math.max(0, (vG * vG - vL * vL) / (2 * aB)) * 1.4 + L * 4);
     // v2.1.24: ohne Boxengasse gilt das Tempolimit nur rund um den eigenen Platz.
     const ein = O.bucht ? a(O.ein) : ((stop - L * 3.2) % R + R) % R, aus = O.bucht ? a(O.aus) : (stop + L * 2) % R;
+    // v2.1.27: Bremsweg aus dem Tempo, das er vor der Einfahrt wirklich faehrt (Tempoplan), nicht aus dem Hoechsttempo des Autos. Auf Stufe
+    // Realistisch begann die Anfahrt auf kurzen Strecken sonst 40 % der Runde vorher, und so lange fuhr er am Rand entlang.
+    let brems = Math.max(0, (vG * vG - vL * vL) / (2 * aB));
+    const vT = B.tempo || B.vIdeal;
+    if (vT && vT.length === n) {
+      let weit = 0;
+      for (let i = 0; i < n; i++) { const d = vfNpcBoxVor(a(i), ein, R), v = vT[i] * (npc.faktor || 1) * K; if (d > weit && d <= brems && v * v > vL * vL + 2 * aB * d) weit = d; }
+      brems = weit;
+    }
+    const vor = Math.min(R * 0.4, Math.max(brems * 1.4 + L * 4, L * 7));
     X.geo = { B, O, R, ein, aus, stop, vor, wechsel, entscheid: ((ein - vor) % R + R) % R };
     return X.geo;
   }
@@ -6456,7 +6468,7 @@
     if (platz >= 0 && platz !== (npc.boxPlatz || 0)) { npc.boxPlatz = platz; X.geo = null; }
     // 22.12.2026 (Gnen54, Gravel Park): Anfahrt ab der echten Querlage (Ideallinie), nicht ab der Spur - auf breiten Bahnen liegt
     // die Ideallinie weit neben der Spur; der Sprung des Ziels liess die NPCs bei vollem Tempo quer schlagen und drehen.
-    X.grund = grund; X.phase = 'anfahrt'; X.von = isFinite(npc.qIst) ? npc.qIst - (npc.offset || 0) : (npc.versatz || 0); X.frei = false;
+    X.grund = grund; X.phase = 'anfahrt'; X.von = isFinite(npc.qIst) ? npc.qIst - (npc.offset || 0) : (npc.versatz || 0); X.abD = Infinity; X.frei = false;
     VF.letzterBoxRivalAt = performance.now();
     X.name = npc.dv && npc.dv.x ? npc.dv.x.fahrer : (typeof vfAutoName === 'function' ? vfAutoName(npc.auto) : String(npc.auto || ''));
     vfNpcBoxDienst(npc, rest);
@@ -6569,7 +6581,7 @@
       ziel = durch + (zielBox - durch) * X.pw;
     }
     if (X.phase === 'anfahrt') {
-      const u = Math.max(0, Math.min(1, 1 - vfNpcBoxVor(npc.s, G.ein, G.R) / Math.max(1e-6, G.vor)));
+      const u = Math.max(0, Math.min(1, 1 - vfNpcBoxVor(npc.s, G.ein, G.R) / nfAnlauf(G, X)));
       X.pu = u * u * (3 - 2 * u);
       npc.versatz = X.von + (ziel - X.von) * u * u * (3 - 2 * u);
     } else if (X.phase === 'zurueck') {
@@ -6695,7 +6707,7 @@
     const B = vfNpcBahn(npc, pts, nrm);
     const I = vfNpcIdeallinie(pts, nrm);
     // Gnen54 (18.12.2026): npc.s ist die Bogenlaenge der Mittellinie (Projektion auf I). M nutzt die Punkte von B mit I.bogen.
-    const M = (B.mitte && B.mitte.bogen === I.bogen) ? B.mitte : (B.mitte = { lauf: B.lauf, bogen: I.bogen, runde: I.runde, vGerade: B.vGerade });
+    const M = (B.mitte && B.mitte.bogen === I.bogen) ? B.mitte : (B.mitte = { lauf: B.lauf, bogen: I.bogen, runde: I.runde, vGerade: B.vGerade, tempo: B.vIdeal });
     const n = pts.length, K = vfPfadK();
     const dMod = npc.modell && npc.modell.d;
     const achse = dMod ? (dMod.a + dMod.b) * VF_EINHEITEN_JE_M : VF_ACHSE;
@@ -17892,7 +17904,7 @@
         const w = (d) => { try { localStorage.setItem(VF_NPC_STUFE_STORE, VF_NPC_STUFEN[(sI + d + VF_NPC_STUFEN.length) % VF_NPC_STUFEN.length].id); } catch (e) { /* egal */ } vfGarageNeu(); };
         const z = garWertZeile(t('NPC-Stärke'), (lang !== 'de' && VF_NPC_STUFEN[sI][lang]) || VF_NPC_STUFEN[sI].name, () => w(-1), () => w(1));
         const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Leicht: wie bisher. Mittel: rund 12 % schneller. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer. Realistisch: Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer.') + '</small>');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Realistisch (Vorgabe): Die Gegner haben ein Auto wie deins, ohne gedrosseltes Tempo und ohne Gummiband. Den Unterschied macht nur der Fahrer. Leicht: gedrosseltes Tempo, für den Einstieg. Mittel: rund 12 % schneller als Leicht. Dynamisch: passt sich dir an (Gummiband), liegst du weit vorn, holen sie auf, liegen sie vorn, werden sie langsamer.') + '</small>');
         z.dataset.feld = 'npc-stufe';
         rechts.appendChild(z);
       }

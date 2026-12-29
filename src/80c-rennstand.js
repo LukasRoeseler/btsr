@@ -236,7 +236,7 @@
   };
   // Gesprochen, nicht geschrieben: "911" liest die deutsche Stimme sonst "neunhundertelf".
   // Wer hier einen Namen aendert, muss ihn auch in tools/stimme_texte.py (MODELLE) aendern und neu sprechen (tools/stimme.py: sprechen, hoeren,
-  // packen sprecher_de sprecher_en). Sonst liest die Geraetestimme jeden Satz mit einem Auto; der Selbsttest "Stimmen" wird dann rot.
+  // packen sprecher_de sprecher_en). Bis dahin sagt der Sprecher bei diesem Auto "Wagen" (ansageAuto), und der Selbsttest "Stimmen" wird rot.
   const RENNSTAND_MODELLWORT = {
     de: { '': 'Wagen', bmw: 'Bavaria', porsche911: 'Boxer Neun Elf', fordmustang: 'FMC Stallion',
           ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',

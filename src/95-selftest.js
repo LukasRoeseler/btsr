@@ -17786,8 +17786,9 @@
   // NPC-Quergriff mit dem Griff-Faktor, GT3 unveraendert, Medaillen virtuell wie echt.
   stAdd('Virtuell v1.7.121: Pacejka auf echte Rundenzeiten abgeglichen (Tempo, Griff, NPCs, Medaillen)', () => {
     const f = [];
-    const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor;
+    const merk = localStorage.getItem(VF_HANDLING_STORE), merkTf = VF.tempoFaktor, merkSt = localStorage.getItem(VF_NPC_STUFE_STORE);
     try {
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht');   // 29.12.2026: Vorgabe ist Realistisch, das Verhaeltnis unten gilt fuer Leicht
       // v1.7.130: mit den neuen Zeiten (eigene Strecken echt / virtuell) Tempo 4,5 und Griff 2,3.
       if (!(VF_PACEJKA_TEMPO >= 3 && VF_PACEJKA_TEMPO <= 4)) f.push('Tempofaktor ' + VF_PACEJKA_TEMPO);
       // v1.8.105: Griff 2,8 (neu kalibriert, eigener Test "Virtuell v1.8.105").
@@ -17818,7 +17819,7 @@
       if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
       if (!(CH_VIRTUELL_FAKTOREN.schnell >= 0.95 && CH_VIRTUELL_FAKTOREN.schnell <= 1.15)) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
-    finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
+    finally { if (merkSt === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merkSt); if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; VF.tempoFaktor = merkTf; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Tempo x' + VF_PACEJKA_TEMPO + ', Griff x' + VF_PACEJKA_GRIFF + ', NPCs und Stoesse mit Tempofaktor, GT3 gleich, Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell };
   });
   // v1.8.105 BESTELLT: "Calibrate again the virtual handling 'pacejka like real cars' since you should have enough times
@@ -23407,8 +23408,19 @@
       e.vMittel = e.weg / npcs.length / sek / (100 * TRACK_UNITS_PER_CM / 3.6);
       return e;
     };
-    const kurvig = lauf(CH_DAUER.find((x) => x.id === 'dauer-balkonia').code, 40);
-    const lang = lauf('SG8R3G9R3', 40);
+    // 29.12.2026: Vorgabe ist Realistisch. Stufe 1 (dieser Test) ist die Stufe Leicht; danach dieselben Grenzen fuer Realistisch.
+    const merkSt = localStorage.getItem(VF_NPC_STUFE_STORE), balk = CH_DAUER.find((x) => x.id === 'dauer-balkonia').code;
+    let kurvig, lang, echtB, echtL;
+    try {
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht'); kurvig = lauf(balk, 40); lang = lauf('SG8R3G9R3', 40);
+      localStorage.setItem(VF_NPC_STUFE_STORE, 'realistisch'); echtB = lauf(balk, 40); echtL = lauf('SG8R3G9R3', 40);
+    } finally { if (merkSt === null) localStorage.removeItem(VF_NPC_STUFE_STORE); else localStorage.setItem(VF_NPC_STUFE_STORE, merkSt); }
+    for (const [name, e] of [['Balkonia', echtB], ['SG8R3G9R3', echtL]]) {
+      if (e.ayMax > VF_NPC_QUER_MAX * 1.35) f.push('Realistisch ' + name + ': Querbeschleunigung ' + e.ayMax.toFixed(1) + ' m/s^2');
+      if (e.dhMax > 2.6) f.push('Realistisch ' + name + ': Richtung springt um ' + e.dhMax.toFixed(1) + ' Grad je Bild');
+      if (d && e.phMax > 0.03) f.push('Realistisch ' + name + ': Rollen ' + (e.phMax * 180 / Math.PI).toFixed(1) + ' Grad');
+    }
+    if (!(echtL.vMittel > lang.vMittel)) f.push('Realistisch ist nicht schneller als Leicht: ' + echtL.vMittel.toFixed(2) + ' / ' + lang.vMittel.toFixed(2));
     for (const [name, e] of [['Balkonia', kurvig], ['SG8R3G9R3', lang]]) {
       if (e.vMax > vS * 1.01 + 0.01) f.push(name + ': schneller als Stufe 1: ' + e.vMax.toFixed(2) + ' > ' + vS.toFixed(2));
       if (e.ayMax > VF_NPC_QUER_MAX * 1.2) f.push(name + ': Querbeschleunigung ' + e.ayMax.toFixed(1) + ' m/s^2');
@@ -23421,7 +23433,8 @@
     if (String(vfNpcSteuern).indexOf('.update(') < 0) f.push('NPC ohne Fahrzeugmodell');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Stufe 1 = ' + vS.toFixed(2) + ' km/h (vorher 3,2), Spitze ' + lang.vMax.toFixed(2)
       + ', Balkonia Mittel ' + kurvig.vMittel.toFixed(2) + ' km/h, quer bis ' + Math.max(kurvig.ayMax, lang.ayMax).toFixed(1) + ' m/s^2 (vorher 225), Rollen bis '
-      + (d ? (Math.max(kurvig.phMax, lang.phMax) * 180 / Math.PI).toFixed(2) + ' Grad (vorher 34)' : 'ohne Modelldaten') + ', Richtung je Bild bis ' + Math.max(kurvig.dhMax, lang.dhMax).toFixed(2) + ' Grad' };
+      + (d ? (Math.max(kurvig.phMax, lang.phMax) * 180 / Math.PI).toFixed(2) + ' Grad (vorher 34)' : 'ohne Modelldaten') + ', Richtung je Bild bis ' + Math.max(kurvig.dhMax, lang.dhMax).toFixed(2) + ' Grad; Realistisch: Mittel ' + echtL.vMittel.toFixed(2) + ' statt ' + lang.vMittel.toFixed(2)
+      + ' km/h, quer bis ' + Math.max(echtB.ayMax, echtL.ayMax).toFixed(1) + ' m/s^2, Richtung je Bild bis ' + Math.max(echtB.dhMax, echtL.dhMax).toFixed(2) + ' Grad' };
   });
 
   stAdd('Aufstellung: Mittelgasse, versetzte Haltepunkte, Impuls mit Tempo und Dauer aus den Reglern', () => {

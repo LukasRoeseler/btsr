@@ -5,7 +5,7 @@
   function nfPruefstand(o, fn) {
     const alt = Object.assign({}, VF), e = physEngine, m = { rnd: Math.random, zeit: rennZeitJetzt, hud: showHudToast, pad: padRumble, fx: playCrashFxStaerke, klang: crashKlang, funken: vfUltraFunken, box: boxNpc, stufe: vfNpcStufe, hand: vfHandling, zahl: vfNpcAnzahl,
       dv: vfDvListe, daten: vfModellDaten, stimme: vfNpcStimmeVorladen, boxAn: vfNpcBoxAn, schaden: vfSchadenAn, wetter: weather, rs: raceState, flag: flagState, form: raceFormationLap, kmh: e.state.speedKmh, top: e.config.topSpeedKmh, seite: VF_BOX_SEITE, drain: fuelDrainPerSec, reifen: tyres, eff: e.config.tyreEffect };
-    let s = ((o.saat || 1) * 7919 + 13) | 0; const u = { T: 5000000, t: 0, nn: 0, kontakte: 0, hart: 0, spieler: 0, spielerHart: 0, neben: 0, dreher: 0 }, zuletzt = {};
+    let s = ((o.saat || 1) * 7919 + 13) | 0; const u = { T: 5000000, t: 0, nn: 0, kontakte: 0, hart: 0, spieler: 0, spielerHart: 0, neben: 0, dreher: 0, paare: [] }, zuletzt = {};
     try {
       Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       rennZeitJetzt = () => u.T; showHudToast = padRumble = playCrashFxStaerke = crashKlang = vfUltraFunken = boxNpc = vfNpcStimmeVorladen = () => {};
@@ -23,7 +23,7 @@
       u.spielerSteht = (s0) => { const p = vfNpcIdealPunkt(I, s0, 0, {}), q = vfNpcIdealPunkt(I, s0 + 3, p.j, {}); VF.x = p.cx + p.nx * p.q; VF.y = p.cy + p.ny * p.q; VF.h = Math.atan2(q.cx + q.nx * q.q - VF.x, -(q.cy + q.ny * q.q - VF.y)) * 180 / Math.PI; VF.idx = p.j; VF.fort = s0 / I.runde; VF.aktiv = true; VF.tprog = null; e.state.speedKmh = 0; };
       const trifft = (a, b) => (Math.abs(a.x - b.x) > 14 || Math.abs(a.y - b.y) > 14 ? null : vfKontakt2(a.x, a.y, a.h, VF_AUTO.L, VF_AUTO.B, b.x, b.y, b.h, VF_AUTO.L, VF_AUTO.B));
       const tempo = (a) => { const h = a.h * Math.PI / 180, v = (a === VF ? 0 : a.kmh || 0) * K, vy = a === VF ? 0 : a.vy || 0; return [Math.sin(h) * v + Math.cos(h) * vy, -Math.cos(h) * v + Math.sin(h) * vy]; };
-      const zaehle = (a, b, key, sp) => { const k = trifft(a, b); if (!k) return; const va = tempo(a), vb = tempo(b), v = -((va[0] - vb[0]) * k.nx + (va[1] - vb[1]) * k.ny) / nfMeter(); if (v > 0.3 && !(u.t - (zuletzt[key] || -9) < 1)) { if (sp) { u.spieler++; if (v > 2) u.spielerHart++; } else { u.kontakte++; if (v > 2) u.hart++; } } zuletzt[key] = u.t; };
+      const zaehle = (a, b, key, sp) => { const k = trifft(a, b); if (!k) return; const va = tempo(a), vb = tempo(b), v = -((va[0] - vb[0]) * k.nx + (va[1] - vb[1]) * k.ny) / nfMeter(); if (v > 0.3 && !(u.t - (zuletzt[key] || -9) < 1)) { if (sp) { u.spieler++; if (v > 2) u.spielerHart++; } else { u.kontakte++; if (v > 2) { u.hart++; u.paare.push([+u.t.toFixed(1), key, +v.toFixed(1), !!((a.box && a.box.phase) || (b.box && b.box.phase))]); } } } zuletzt[key] = u.t; };
       // Rechnet s Sekunden in Bildern zu 1/60 s; bricht ab, sobald jeBild() wahr liefert. Rueckgabe: vergangene Sekunden.
       u.lauf = (sek, jeBild) => {
         const dt = 1 / 60, z = Math.round(sek * 60);
@@ -106,10 +106,10 @@
     } finally { Math.random = rnd; weather = wAlt; }
   });
 
-  stAdd('NPC-Fahrer v2.1.24: Stufen - Leicht ist Vorgabe und so schnell wie bisher, Mittel und Realistisch schneller, Texte DE/EN/ES', () => {
+  stAdd('NPC-Fahrer v2.1.24: Stufen - Realistisch ist Vorgabe (Studien: Leicht), Leicht so schnell wie bisher, Mittel und Realistisch schneller, Texte DE/EN/ES', () => {
     const f = [], zeit = {};
     if (VF_NPC_STUFEN.map((x) => x.id).join() !== 'leicht,mittel,dynamisch,realistisch') f.push('Stufen ' + VF_NPC_STUFEN.map((x) => x.id).join());
-    { const a = localStorage.getItem(VF_NPC_STUFE_STORE); try { localStorage.removeItem(VF_NPC_STUFE_STORE); if (vfNpcStufe() !== 'leicht') f.push('Vorgabe ist ' + vfNpcStufe()); } finally { if (a !== null) localStorage.setItem(VF_NPC_STUFE_STORE, a); } }
+    { const a = localStorage.getItem(VF_NPC_STUFE_STORE); try { localStorage.removeItem(VF_NPC_STUFE_STORE); if (vfNpcStufe() !== (VF_STUDIE ? 'leicht' : 'realistisch')) f.push('Vorgabe ist ' + vfNpcStufe()); localStorage.setItem(VF_NPC_STUFE_STORE, 'leicht'); if (vfNpcStufe() !== 'leicht') f.push('eigene Wahl Leicht gilt nicht'); localStorage.removeItem(VF_NPC_STUFE_STORE); } finally { if (a !== null) localStorage.setItem(VF_NPC_STUFE_STORE, a); } }
     for (const x of VF_NPC_STUFEN) if (!x.en || !x.es) f.push('ohne Uebersetzung: ' + x.id);
     for (const stufe of ['leicht', 'mittel', 'realistisch']) nfPruefstand({ bahn: NF_TEST_BAHN, n: 1, saat: 5, stufe }, (u) => {
       const n = u.N[0]; n.faktor = 1; n.fahrer = null; let start = null, alt = n.s;
@@ -157,6 +157,38 @@
     const orte = Object.values(plaetze).map((s) => (((s - u.N[0].box.geo.ein) % u.R) + u.R) % u.R); for (const o of orte) if (!W.stops.some((x) => Math.abs(x - o) < 0.6)) f.push('steht bei ' + o.toFixed(1) + ' statt ' + W.stops.map((x) => x.toFixed(1)).join('/'));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : W.stops.length + ' Plaetze, 5 Stopps in ' + dauer.toFixed(0) + ' s, hoechstens ' + winkel.toFixed(0) + ' Grad zur Bahn, ' + u.kontakte + ' leichte Beruehrungen' };
   }));
+
+  stAdd('NPC-Fahrer v2.1.27: fuenf Gegner zugleich an der Box - in zehn Rennen auf Leicht und Realistisch beruehrt sich an der Box niemand, und alle kommen dran', () => {
+    const f = [], aus = [];
+    for (const stufe of ['leicht', 'realistisch']) {
+      let zeit = 0, renn = 0;
+      for (let saat = 1; saat <= 5; saat++) nfPruefstand({ bahn: NF_TEST_BOX, n: 5, saat, box: true, runden: 30, stufe }, (u) => {
+        u.N.forEach((n) => { n.tank = n.messTank = 14; });
+        zeit = Math.max(zeit, u.lauf(200, () => u.N.every((n) => n.stopps >= 1 && !n.box.phase)));
+        if (u.N.some((n) => !(n.stopps >= 1))) f.push(stufe + ' ' + saat + ': ohne Stopp ' + u.N.map((n) => n.stopps).join(' '));
+        for (const p of u.paare) if (p[3]) f.push(stufe + ' ' + saat + ': ' + p[1] + ' nach ' + p[0] + ' s mit ' + p[2] + ' m/s'); else renn++;
+      });
+      aus.push(stufe + ' alle fertig nach hoechstens ' + zeit.toFixed(0) + ' s' + (renn ? ', ' + renn + ' Beruehrungen im Rennen' : ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.slice(0, 5).join(' | ') : aus.join('; ') };
+  });
+
+  stAdd('NPC-Fahrer v2.1.27: Anfahrt zur Box - so lang wie der Bremsweg (nicht 40 % der Runde), und zum Rand erst, wenn dort niemand neben ihm faehrt', () => {
+    const f = [], aus = [];
+    for (const stufe of ['leicht', 'realistisch']) nfPruefstand({ bahn: NF_TEST_BOX, n: 2, saat: 1, box: true, stufe }, (u) => {
+      u.lauf(1); const [a, b] = u.N, G = a.box.geo; if (!G) { f.push('keine Box'); return; }
+      if (!(G.vor < u.R * 0.2 && G.vor > VF_AUTO.L * 5)) f.push(stufe + ': Anfahrt ' + G.vor.toFixed(0) + ' von ' + u.R.toFixed(0));
+      const sg = VF.boxSeite, L = VF_AUTO.L; NF_AUTOS.length = 0;
+      const ich = nfAuto(a, 'npc:0', 0, (G.ein - G.vor * 0.9 + u.R) % u.R, -sg * 2, 25, 1, false), er = nfAuto(b, 'npc:1', 0, (ich.s + L * 0.3) % u.R, sg * 5, 25, 1, false);
+      a.box.phase = b.box.phase = 'anfahrt'; a.box.abD = Infinity; a.vSicher = b.vSicher = Infinity; nfAnfahrt(a, ich, G, u.R, L); nfAnfahrt(b, er, b.box.geo || G, u.R, L);
+      if (!(a.box.abD < Infinity && a.vSicher < 25)) f.push(stufe + ': zieht trotz Nachbar hinueber'); if (b.vSicher < 25) f.push(stufe + ': der vordere am Rand bremst');
+      er.s = (ich.s - L * 0.3 + u.R) % u.R; a.box.abD = b.box.abD = Infinity; a.vSicher = b.vSicher = Infinity; nfAnfahrt(a, ich, G, u.R, L); nfAnfahrt(b, er, b.box.geo || G, u.R, L);
+      if (!(b.vSicher < 25) || a.vSicher < 25) f.push(stufe + ': liegt der am Rand hinten, muss er nachgeben'); if (!(a.box.abD < Infinity)) f.push(stufe + ': zieht vor ihm hinueber');
+      er.s = (ich.s + L * 4) % u.R; a.box.abD = Infinity; nfAnfahrt(a, ich, G, u.R, L); if (a.box.abD < Infinity) f.push(stufe + ': wartet, obwohl niemand neben ihm ist');
+      aus.push(stufe + ' ' + G.vor.toFixed(0) + ' von ' + u.R.toFixed(0) + ' Einheiten');
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : aus.join(', ') };
+  });
 
   stAdd('NPC-Fahrer v2.1.24: besetzte Boxen - jeder sucht einen freien Platz, der Spieler zaehlt mit, sind alle voll, faehrt er weiter (gebaute Strecke, Gravel Park)', async () => {
     const f = [], aus = [], bahnen = [NF_TEST_BOX]; if (/^https?:/.test(location.protocol)) bahnen.push(await vfFreiLaden('gravelpark'));
