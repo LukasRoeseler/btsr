@@ -221,6 +221,12 @@ def export_omegasim(objs, rider_pivots):
         "neckPivot":   [round(x, 4) for x in rider_pivots["neckPivot"]],
         "hipL":        [round(x, 4) for x in rider_pivots["hipL"]],
         "hipR":        [round(x, 4) for x in rider_pivots["hipR"]],
+        "shoulderL":   [round(x, 4) for x in rider_pivots["shoulderL"]],
+        "elbowL":      [round(x, 4) for x in rider_pivots["elbowL"]],
+        "wristL":      [round(x, 4) for x in rider_pivots["wristL"]],
+        "shoulderR":   [round(x, 4) for x in rider_pivots["shoulderR"]],
+        "elbowR":      [round(x, 4) for x in rider_pivots["elbowR"]],
+        "wristR":      [round(x, 4) for x in rider_pivots["wristR"]],
         "forkParts":   fork_parts,
         "frontWheel":  "CB400_Wheel_F",
         "rearWheel":   "CB400_Wheel_R",
@@ -229,6 +235,10 @@ def export_omegasim(objs, rider_pivots):
         "headPart":    "Rider_Head",
         "legLPart":    "Rider_Leg_L",
         "legRPart":    "Rider_Leg_R",
+        "upperArmLPart": "Rider_UpperArm_L",
+        "forearmLPart":  "Rider_Forearm_L",
+        "upperArmRPart": "Rider_UpperArm_R",
+        "forearmRPart":  "Rider_Forearm_R",
     }
 
     livree = {
@@ -279,6 +289,7 @@ def export_omegasim(objs, rider_pivots):
         "cockpitFov": 72,
         "cockpitAusblenden": [
             "Rider_Pelvis", "Rider_Torso", "Rider_Head", "Rider_Leg_L", "Rider_Leg_R",
+            "Rider_UpperArm_L", "Rider_Forearm_L", "Rider_UpperArm_R", "Rider_Forearm_R",
             "CB400_FrontFork_Chrome", "CB400_FrontFork_Metal",
         ],
     }

@@ -4176,8 +4176,9 @@
     // v2.1.18: 5 neue Sketchfab-Fahrzeuge (CC BY / CC BY-NC-SA) mit markenfreien Rennlackierungen, PBR & 6-DOF VR-Cockpits.
     vantagegte: 'img/autos/vantagegte/', corvettec7: 'img/autos/corvettec7/', audir8lms: 'img/autos/audir8lms/',
     countach89: 'img/autos/countach89/', huracangt3: 'img/autos/huracangt3/',
-    // v2.1.24: Eigenbau 2013 FMC B-Max (tools/blender_fmc_bmax.py) & 1984 Murasama CB400 Rennmotorrad (tools/blender_cb400_84.py).
-    fmc_bmax: 'img/autos/fmc_bmax/', cb400_84: 'img/autos/cb400_84/' };
+    // v2.1.24-27: Eigenbau 2013 FMC B-Max + Motorraeder (Murasama CB400, Albion 900 Café Racer, Valenti Corse V4 RR).
+    fmc_bmax: 'img/autos/fmc_bmax/', cb400_84: 'img/autos/cb400_84/',
+    cafe_racer: 'img/autos/cafe_racer/', superbike_v4: 'img/autos/superbike_v4/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4563,6 +4564,8 @@
     huracangt3: [['omega786', 'Renzetti #786 (Neongelb / Carbon)'], ['magenta83', 'Magenta #83 (Pink / Schwarz)']],
     fmc_bmax: [['weiss', 'Frozen Weiß'], ['braun', 'Burnished Glow Braun'], ['silber', 'Tectonic Silber'], ['blau', 'Deep Impact Blau'], ['rot', 'Race Rot'], ['schwarz', 'Panther Schwarz']],
     cb400_84: [['rot', 'Monza Rot / Weiß'], ['schwarz', 'Jet Schwarz / Gold'], ['racing', 'Endurance #40 (Weiß / Blau / Rot)']],
+    cafe_racer: [['teal', 'Classic Teal / Leder'], ['brg', 'British Racing Green / Gold'], ['silver', 'Raw Alloy / Schwarz']],
+    superbike_v4: [['corse', 'Rosso Corse #74'], ['tricolore', 'Tricolore Carbon #11'], ['bianco', 'Bianco Corsa #21']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4578,7 +4581,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot', cafe_racer: 'teal', superbike_v4: 'corse' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -4593,7 +4596,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84', 'cafe_racer', 'superbike_v4'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -4745,6 +4748,8 @@
             { v: 'fusca', name: t('Hansa 1500 S (Gnen54, WIP)') },
             { v: 'fmc_bmax', name: t('FMC B-Max (2013)') },
             { v: 'cb400_84', name: t('Murasama CB400 (1984)') },
+            { v: 'cafe_racer', name: t('Albion 900 Café Racer') },
+            { v: 'superbike_v4', name: t('Valenti Corse V4 RR') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Speed Dreams)' },
             { v: 'cavallo360', name: 'Cavallo 360 (Speed Dreams)' },
@@ -4866,7 +4871,7 @@
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
     ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett',
     vantagegte: 'vantagegt3', corvettec7: 'c6r', audir8lms: 'huracan', countach89: 'countach', huracangt3: 'huracan_gt3_evo',
-    fmc_bmax: 'fmc_ecoboost', cb400_84: 'cb400_twin' };
+    fmc_bmax: 'fmc_ecoboost', cb400_84: 'cb400_twin', cafe_racer: 'cafe_twin900', superbike_v4: 'superbike_v4' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -4922,7 +4927,7 @@
     },
     motorrad: {
       id: 'motorrad', name: 'Motorräder', rang: 6,
-      autos: ['cb400_84'],
+      autos: ['cb400_84', 'cafe_racer', 'superbike_v4'],
     },
     rally: {
       id: 'rally', name: 'Rallye', rang: 7,
@@ -9127,6 +9132,7 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bufArr, gl.STATIC_DRAW);
     }
+    if (typeof vfWischerScheibeMessen === 'function') vfWischerScheibeMessen(ecken, indizes, out, meta);
     return out;
   }
   function vfSchattenPufferBauen(gl, ecken, indizes, teile) {
@@ -9785,7 +9791,7 @@
       vfMotoTeil(sdt, st, vfLenkEingang(steerX));
       return;
     }
-    VF.moto = null;
+    if (VF.moto && typeof vfMotoEnde === 'function') vfMotoEnde(); else VF.moto = null;
     // v2.1.6 LibreCorsa GT3: ein Fahrzeugmodell fuer Lenkung, Tempo und Weg (60d5-librecorsa.js), auch rueckwaerts.
     if (hand === 'librecorsa') { VF.dp = null; VF.rp = null; vfLpTeil(sdt, st, vfLenkEingang(steerX)); return; }
     if (VF.lp) vfLpEnde();
@@ -13086,6 +13092,7 @@
         if (VF.hdrZiel) gl.clearColor(vfVonBild(tzH[0]), vfVonBild(tzH[1]), vfVonBild(tzH[2]), 1); else gl.clearColor(tzH[0], tzH[1], tzH[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         try {
+          if (typeof vfWischerSchritt === 'function') vfWischerSchritt(VF.dtBild || 0.016);
           vfAnsichtMalen(gl, 0, F.W, F.H, true, true, false, true);
           if (VF.fotoKam && !(VF.flaeche && VF.flaeche.maskeDirekt)) vfFotoMaske(gl, F, VF.fotoKam.pv);
           if (F.Sm) vfFotoResolve(gl, F);
@@ -13097,12 +13104,13 @@
         // v1.7.116: kein zweiter Bloom ueber dem Lichthof des Fotolooks (60l-foto.js).
         if (VF.fotoKam) vfUltraBlendung(VF.fotoKam.k);
         try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); }
-        if (typeof vfWischerSchritt === 'function') { vfWischerSchritt(VF.dtBild || 0.016); vfWischerCockpitMalen(); }
+        if (typeof vfWischerCockpitMalen === 'function') vfWischerCockpitMalen();
         return;
       }
     }
+    if (typeof vfWischerSchritt === 'function') vfWischerSchritt(VF.dtBild || 0.016);
     vfAnsichtMalen(gl, 0, w, h, true, true, false);
-    if (typeof vfWischerSchritt === 'function') { vfWischerSchritt(VF.dtBild || 0.016); vfWischerCockpitMalen(); }
+    if (typeof vfWischerCockpitMalen === 'function') vfWischerCockpitMalen();
   }
   // v1.7.24: eine Ansicht (ganzes Bild oder eine Haelfte ab x0): Kamera, Himmel, Schatten, Szene, Regen. voll = ganzes
   // Bild (dann auch Leuchten und Spiegel), erste = erste Ansicht des Bildes (Umgebungskarte), schere = Scissor ist an.
@@ -14644,14 +14652,15 @@
     const lRefM = (VF.modell && VF.modell.meshLaenge > 2.0) ? VF.modell.meshLaenge
       : ((VF.modell && VF.modell.meta && VF.modell.meta.physik && VF.modell.meta.physik.laenge) || 4.4);
     const lOff = Math.max(-0.5, Math.min(1.0, lRefM - 4.4));
+    // v2.1.29 BESTELLT: Verfolgerkamera standardmaessig etwas tiefer im Winkel (flacherer Blick ueber Heck/Dach zur Strecke).
     const hinten = istLuft ? ((naeher ? 6.5 : (nah ? 9 : 15)) * fk)
-      : (naeher ? (8.2 + lOff * 0.65) : (nah ? (10.2 + lOff * 0.80) : (13.4 + lOff * 0.95)));
+      : (naeher ? (8.2 + lOff * 0.65) : (nah ? (10.2 + lOff * 0.80) : (12.6 + lOff * 0.90)));
     const hoehe = istLuft ? ((naeher ? 2.8 : (nah ? 3.8 : 8)) * fk)
-      : (naeher ? ((hRefM * 1.15 + 0.68) * sM) : (nah ? ((hRefM * 1.18 + 0.88) * sM) : ((hRefM * 1.25 + 1.25) * sM)));
+      : (naeher ? ((hRefM * 1.08 + 0.42) * sM) : (nah ? ((hRefM * 1.12 + 0.52) * sM) : ((hRefM * 1.18 + 0.70) * sM)));
     const tau = naeher ? 0.06 : (nah ? 0.08 : 0.15);
     // Gedreht kreist der SOLL-Ort um das Auto; die Nachfuehrung (tau) bleibt dieselbe.
     const zh = istLuft ? ((naeher ? 1.6 : (nah ? 2.0 : 1.4)) * fk)
-      : (naeher ? ((hRefM * 0.78 + 0.06) * sM) : (nah ? ((hRefM * 0.78 + 0.08) * sM) : ((hRefM * 0.72 + 0.12) * sM)));
+      : (naeher ? ((hRefM * 0.84 + 0.12) * sM) : (nah ? ((hRefM * 0.86 + 0.14) * sM) : ((hRefM * 0.86 + 0.16) * sM)));
     const vor = istLuft ? ((naeher ? 7 : (nah ? 8 : 12)) * fk) : (naeher ? 11.5 : (nah ? 13.0 : 14.0));
     // Der Hubschrauber fliegt in der Hoehe (VF.z): Kamera und Ziel folgen mit, der Kreis dreht um den Flugort.
     const hubH = VF.hubschrauber ? (VF.z || 0) : 0;
@@ -14994,7 +15003,7 @@
     }
     gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv);
     let dreckJetzt = 0;   // v1.7.26 (Ultra): Dreck nur auf Karosserieteilen
-    const nassJetzt = vfUltraAn() ? vfRegenStaerke() : 0;
+    const nassJetzt = (T.u3 || vfUltraAn()) ? vfRegenStaerke() : 0;
     if (u.nass) gl.uniform1f(u.nass, nassJetzt);
     if (u.haubeNah) gl.uniform1f(u.haubeNah, haubeAnsicht ? 1 : 0);
     let wGleich = false;   // erst nach dem ersten Upload in diesem Aufruf gueltig
@@ -15205,7 +15214,6 @@
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
     if (u.uInnenPass && vrCockpit) gl.uniform1f(u.uInnenPass, 0);
     if (vrCockpit && typeof vfVrCockpitMalen === 'function') { vaoAus(); vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; }); }
-    if (!vrCockpit && !spiegel && !vfGeistA && typeof vfWischer3dMalen === 'function') { vfWischer3dMalen(gl, T, M, aufbau, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; cVao = null; }); }
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen). Motorraeder zeichnen ihre 2 Raeder selbst!
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
@@ -15299,14 +15307,24 @@
       }
     }
     // 4. Scheiben und Scheinwerferglas (v2.0.63: Scheiben ab Werk normaldurchsichtig, optional undurchsichtig; Scheinwerfer immer klar!)
+    // v2.1.27: Exakte Scheiben- & Wischer-Uniforms fuer das aktuelle Modell M sowie uInnenPass im Cockpit aktiv lassen!
+    if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
+    if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
+      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0.7], g2: [0.6, -1.0, 1.0, 0.08] };
+      gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
+      if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
+      if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+    }
     gl.enable(gl.BLEND); if (T.u3) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    // v1.7.32: Glas leicht nach vorn geschoben - es liegt bei manchen Modellen deckungsgleich auf der Karosserie.
-    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    // v1.7.32 / v2.1.30: Aussen Glas leicht nach vorn; im Cockpit minimal nach aussen (+1,4 cm radial) & hinter Coplanar-Blenden,
+    // damit schwarz ueberklebte Scheibenteile (Sonnenblendstreifen, Frit, Aufkleber) von innen keine Regentropfen zeigen!
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(vrCockpit ? 2 : -1, vrCockpit ? 4 : -2);
     for (const t of Q.glasTeile) {
       if (!t._meta) vfTeilMeta(t, M.meta);
       if (vrCockpit && (t._fahrer || (ckAusbl && ckAusbl.indexOf(t.name) >= 0))) continue;
       if (spiegel && t._glasArt) continue;   // Lampenglas: die Lampe darunter genuegt dem Spiegelbild
-      const gW = (M.wrackW && M.wrackW.get(t)) || (M.animW && M.animW.get(t)) || aufbau;
+      const gW0 = (M.wrackW && M.wrackW.get(t)) || (M.animW && M.animW.get(t)) || aufbau;
+      const gW = (vrCockpit && !t._glasArt) ? vfKette(gW0, vfT(0, 0.58, -0.08), vfS(1.022, 1.022, 1.022), vfT(0, -0.58, 0.08)) : gW0;
       const gIbo = t._ibo || Q.ibo;
       if (t._glasArt === 1) {
         const re = (M._hatRlMesh ? (bremst ? 1.15 : (lk > 0 ? 0.55 * lk : 0.02)) : (bremst ? 2.60 : (lk > 0 ? 1.20 * lk : 0.03))) * (arL ? arL.emis : 1);
@@ -15332,6 +15350,7 @@
       }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (u.uInnenPass && vrCockpit) gl.uniform1f(u.uInnenPass, 0);
     // v1.9.99: Ausgeblendete Rotor-/Propellerblaetter & Motion-Blur-Scheiben (RGBA, beidseitig)
     if (blattFade.length) {
       const ba = M.blattAlpha;
@@ -18284,7 +18303,7 @@
     VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kamZ = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
     VF.echtKerb = null;   // v1.8.261
     vfLpEnde();   // v2.1.6 LibreCorsa: physEngine rechnet wieder allein
-    VF.moto = null;
+    if (typeof vfMotoEnde === 'function') vfMotoEnde(); else VF.moto = null;
     if (typeof vfWischerOverlayAus === 'function') vfWischerOverlayAus();
     if (typeof vfWischerTonStop === 'function') vfWischerTonStop();
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen

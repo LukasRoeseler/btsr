@@ -44,6 +44,36 @@
    0.8975,
    -0.2701
   ],
+  "shoulderL": [
+   0.1556,
+   1.3411,
+   -0.0901
+  ],
+  "elbowL": [
+   0.3077,
+   1.1327,
+   -0.0031
+  ],
+  "wristL": [
+   0.308,
+   1.045,
+   0.221
+  ],
+  "shoulderR": [
+   -0.1556,
+   1.3411,
+   -0.0901
+  ],
+  "elbowR": [
+   -0.3077,
+   1.1327,
+   -0.0031
+  ],
+  "wristR": [
+   -0.308,
+   1.045,
+   0.221
+  ],
   "forkParts": [
    "CB400_FrontFork_Paint",
    "CB400_FrontFork_Chrome",
@@ -57,7 +87,11 @@
   "torsoPart": "Rider_Torso",
   "headPart": "Rider_Head",
   "legLPart": "Rider_Leg_L",
-  "legRPart": "Rider_Leg_R"
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
  },
  "quelle": "1984er CB400N Euro-Umbau in Blender 5.3 (tools/blender_cb400_84.py) auf Basis von Alex.Ka. (Sketchfab f121301624174b179ca4d50158797b03, CC BY 4.0) & asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0), markenfrei",
  "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
@@ -204,12 +238,16 @@
   "Rider_Head",
   "Rider_Leg_L",
   "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
   "CB400_FrontFork_Chrome",
   "CB400_FrontFork_Metal"
  ],
- "ecken": 50344,
- "indizes": 155544,
- "indexAb": 1611008,
+ "ecken": 50800,
+ "indizes": 157560,
+ "indexAb": 1625600,
  "teile": [
   {
    "name": "CB400_Chassis_Paint",
@@ -349,18 +387,18 @@
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
    "ecke0": 39368,
-   "ecken": 3769,
+   "ecken": 1637,
    "index0": 115029,
-   "indizes": 15372
+   "indizes": 5916
   },
   {
    "name": "Rider_Head",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 43137,
+   "ecke0": 41005,
    "ecken": 1431,
-   "index0": 130401,
+   "index0": 120945,
    "indizes": 5826
   },
   {
@@ -368,9 +406,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 44568,
+   "ecke0": 42436,
    "ecken": 2760,
-   "index0": 136227,
+   "index0": 126771,
    "indizes": 8994
   },
   {
@@ -378,15 +416,50 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 47328,
+   "ecke0": 45196,
    "ecken": 3016,
-   "index0": 145221,
+   "index0": 135765,
    "indizes": 10323
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 48212,
+   "ecken": 291,
+   "index0": 146088,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 48503,
+   "ecken": 1003,
+   "index0": 147432,
+   "indizes": 4401
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 49506,
+   "ecken": 277,
+   "index0": 151833,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 49783,
+   "ecken": 1017,
+   "index0": 153117,
+   "indizes": 4443
   }
- ],
- "pbr": {
-  "tex": "cb400_rot.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
+ ]
 }

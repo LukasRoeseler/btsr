@@ -286,6 +286,7 @@ def export_cockpit_bin(objs, out_dir, mirror_pos=None, vr_eye=None):
         "cockpitNeig": 10.0,
         "cockpitAusblenden": [
             "Rider_Pelvis", "Rider_Torso", "Rider_Head", "Rider_Leg_L", "Rider_Leg_R",
+            "Rider_UpperArm_L", "Rider_Forearm_L", "Rider_UpperArm_R", "Rider_Forearm_R",
             "CB400_FrontFork_Chrome", "CB400_FrontFork_Metal",
         ],
         "hide_old_interior": False,

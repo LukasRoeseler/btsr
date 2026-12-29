@@ -1,0 +1,519 @@
+{
+ "name": "Valenti Corse V4 RR",
+ "kennung": "superbike_v4",
+ "motorrad": true,
+ "moto": {
+  "rakeDeg": 24.0,
+  "steerHead": [
+   0.0,
+   0.891,
+   0.4617
+  ],
+  "frontAxle": [
+   0.0,
+   0.2853,
+   0.7336
+  ],
+  "rearAxle": [
+   0.0,
+   0.328,
+   -0.7352
+  ],
+  "pelvisPivot": [
+   -0.0,
+   0.868,
+   -0.28
+  ],
+  "torsoPivot": [
+   -0.0,
+   0.9434,
+   -0.2255
+  ],
+  "neckPivot": [
+   -0.0,
+   1.1391,
+   0.0985
+  ],
+  "hipL": [
+   0.0901,
+   0.8738,
+   -0.2797
+  ],
+  "hipR": [
+   -0.0901,
+   0.8738,
+   -0.2797
+  ],
+  "shoulderL": [
+   0.154,
+   1.1517,
+   0.1064
+  ],
+  "elbowL": [
+   0.2914,
+   0.9546,
+   0.2284
+  ],
+  "wristL": [
+   0.312,
+   0.858,
+   0.445
+  ],
+  "shoulderR": [
+   -0.154,
+   1.1517,
+   0.1064
+  ],
+  "elbowR": [
+   -0.2914,
+   0.9546,
+   0.2284
+  ],
+  "wristR": [
+   -0.312,
+   0.858,
+   0.445
+  ],
+  "forkParts": [
+   "SBK_FrontFork_Paint",
+   "SBK_FrontFork_Lower",
+   "SBK_FrontFork_Upper"
+  ],
+  "frontWheel": "SBK_Wheel_F",
+  "rearWheel": "SBK_Wheel_R",
+  "pelvisPart": "Rider_Pelvis",
+  "torsoPart": "Rider_Torso",
+  "headPart": "Rider_Head",
+  "legLPart": "Rider_Leg_L",
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
+ },
+ "quelle": "WSBK/MotoGP-Superbike-Umbau in Blender 5.3 (tools/blender_superbike_v4.py) auf Basis von roy.3dartist (Sketchfab 47f87e3d70f644289e34cbff91255d0c, CC BY 4.0) & asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0), markenfrei",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.125,
+    0.725,
+    0.785,
+    0.065
+   ],
+   [
+    -0.125,
+    0.725,
+    0.785,
+    0.065
+   ]
+  ],
+  "rueck": [
+   [
+    0.08,
+    0.96,
+    -0.735,
+    0.055
+   ],
+   [
+    -0.08,
+    0.96,
+    -0.735,
+    0.055
+   ]
+  ],
+  "brems": [
+   [
+    0.08,
+    0.96,
+    -0.735,
+    0.085
+   ],
+   [
+    -0.08,
+    0.96,
+    -0.735,
+    0.085
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.36,
+  "hoch": 1.12
+ },
+ "glas": {
+  "alpha": 0.28,
+  "tint": [
+   0.58,
+   0.65,
+   0.76
+  ],
+  "glanz": 0.96
+ },
+ "physik": {
+  "masse": 268.0,
+  "schwerpunktHoehe": 0.54,
+  "radstand": 1.469,
+  "a": 0.734,
+  "b": 0.735,
+  "vorderachse": 0.7336,
+  "hinterachse": -0.7352,
+  "laenge": 2.0822,
+  "breite": 0.8998,
+  "hoehe": 1.4135,
+  "massenVerteilung": 0.52,
+  "lenkGrad": 24.0,
+  "bremsVorn": 0.85,
+  "cx": 0.34,
+  "stirnflaeche": 0.56,
+  "auftriebVorn": -0.08,
+  "auftriebHinten": -0.04,
+  "fluegelVorn": 0.06,
+  "fluegelHinten": 0.02,
+  "leerlauf": 1450.0,
+  "begrenzer": 16500.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2853,
+    "breite": 0.1116,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.62
+   },
+   "hinten": {
+    "radius": 0.328,
+    "breite": 0.2046,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.68
+   }
+  },
+  "gefedert": 240.0,
+  "feder": {
+   "vorn": {
+    "k": 23500.0,
+    "druck": 1850.0,
+    "zug": 2750.0,
+    "weg": 0.12,
+    "stab": 0.0
+   },
+   "hinten": {
+    "k": 29000.0,
+    "druck": 2250.0,
+    "zug": 3200.0,
+    "weg": 0.11,
+    "stab": 0.0
+   }
+  }
+ },
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "sbk_corse.webp",
+  "neutral": "sbk_corse.webp",
+  "list": [
+   {
+    "id": "corse",
+    "name": "Rosso Corse #74",
+    "tex": "sbk_corse.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "tricolore",
+    "name": "Tricolore Carbon #11",
+    "tex": "sbk_tricolore.webp",
+    "vorschau": "vorschau_tricolore.webp"
+   },
+   {
+    "id": "bianco",
+    "name": "Bianco Corsa #21",
+    "tex": "sbk_bianco.webp",
+    "vorschau": "vorschau_bianco.webp"
+   }
+  ]
+ },
+ "steckbrief": {
+  "jahr": 2024,
+  "klasse": "Rennmotorrad / WSBK Superbike",
+  "motor": "998 cm³ 90°-V4 Desmo, 240 PS @ 15.500/min",
+  "antrieb": "Kette · 6-Gang Quickshifter · 193 kg",
+  "gewicht": "193 kg (+ Fahrer)",
+  "charakter": "Italienisches WSBK-Superbike mit 90°-V4, Öhlins-USD-Gabel, Einarmschwinge, Race-Slicks & 9-teilig animiertem MotoGP-Fahrer"
+ },
+ "vr_eye": [
+  0.0,
+  1.2574,
+  0.3097
+ ],
+ "cockpitFov": 72,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "SBK_FrontFork_Upper",
+  "SBK_ExtMirrorGlass",
+  "SBK_ExtDash"
+ ],
+ "ecken": 17085,
+ "indizes": 67047,
+ "indexAb": 239190,
+ "teile": [
+  {
+   "name": "SBK_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sbk_corse.webp",
+   "ecke0": 0,
+   "ecken": 1940,
+   "index0": 0,
+   "indizes": 9045
+  },
+  {
+   "name": "SBK_FrontFork_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sbk_corse.webp",
+   "ecke0": 1940,
+   "ecken": 194,
+   "index0": 9045,
+   "indizes": 1176
+  },
+  {
+   "name": "SBK_FrontFork_Lower",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 2134,
+   "ecken": 662,
+   "index0": 10221,
+   "indizes": 2943
+  },
+  {
+   "name": "SBK_FrontFork_Upper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 2796,
+   "ecken": 845,
+   "index0": 13164,
+   "indizes": 2943
+  },
+  {
+   "name": "SBK_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 3641,
+   "ecken": 2297,
+   "index0": 16107,
+   "indizes": 9030
+  },
+  {
+   "name": "SBK_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 5938,
+   "ecken": 979,
+   "index0": 25137,
+   "indizes": 5889
+  },
+  {
+   "name": "SBK_Body_Frame",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 6917,
+   "ecken": 1707,
+   "index0": 31026,
+   "indizes": 6153
+  },
+  {
+   "name": "SBK_Body_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 8624,
+   "ecken": 3859,
+   "index0": 37179,
+   "indizes": 12696
+  },
+  {
+   "name": "SBK_Windscreen",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "sbk_glass.webp",
+   "ecke0": 12483,
+   "ecken": 114,
+   "index0": 49875,
+   "indizes": 510
+  },
+  {
+   "name": "SBK_Headlight",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 12597,
+   "ecken": 186,
+   "index0": 50385,
+   "indizes": 642,
+   "licht": "front"
+  },
+  {
+   "name": "SBK_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "sbk_glass.webp",
+   "ecke0": 12783,
+   "ecken": 186,
+   "index0": 51027,
+   "indizes": 540
+  },
+  {
+   "name": "SBK_Taillight",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 12969,
+   "ecken": 155,
+   "index0": 51567,
+   "indizes": 906,
+   "licht": "rueck"
+  },
+  {
+   "name": "SBK_ExtMirrorGlass",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 13124,
+   "ecken": 64,
+   "index0": 52473,
+   "indizes": 360
+  },
+  {
+   "name": "SBK_ExtDash",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 13188,
+   "ecken": 86,
+   "index0": 52833,
+   "indizes": 477
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 13274,
+   "ecken": 163,
+   "index0": 53310,
+   "indizes": 477
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 13437,
+   "ecken": 606,
+   "index0": 53787,
+   "indizes": 2601
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 14043,
+   "ecken": 526,
+   "index0": 56388,
+   "indizes": 1872
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 14569,
+   "ecken": 834,
+   "index0": 58260,
+   "indizes": 2808
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 15403,
+   "ecken": 844,
+   "index0": 61068,
+   "indizes": 2811
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 16247,
+   "ecken": 156,
+   "index0": 63879,
+   "indizes": 597
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 16403,
+   "ecken": 267,
+   "index0": 64476,
+   "indizes": 999
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 16670,
+   "ecken": 152,
+   "index0": 65475,
+   "indizes": 573
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 16822,
+   "ecken": 263,
+   "index0": 66048,
+   "indizes": 999
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.007492199540138245,
+   0.6820814907550812,
+   -0.044675201177597046,
+   1.3643914202285772e-05,
+   2.2319320043704186e-05,
+   3.095813352282324e-05
+  ],
+  "uv": [
+   0.499897837638855,
+   0.4994525909423828,
+   1.5136923967371288e-05,
+   1.5123659491840963e-05
+  ]
+ }
+}

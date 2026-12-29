@@ -44,6 +44,36 @@
    0.8975,
    -0.2701
   ],
+  "shoulderL": [
+   0.1556,
+   1.3411,
+   -0.0901
+  ],
+  "elbowL": [
+   0.3077,
+   1.1327,
+   -0.0031
+  ],
+  "wristL": [
+   0.308,
+   1.045,
+   0.221
+  ],
+  "shoulderR": [
+   -0.1556,
+   1.3411,
+   -0.0901
+  ],
+  "elbowR": [
+   -0.3077,
+   1.1327,
+   -0.0031
+  ],
+  "wristR": [
+   -0.308,
+   1.045,
+   0.221
+  ],
   "forkParts": [
    "CB400_FrontFork_Paint",
    "CB400_FrontFork_Chrome",
@@ -57,7 +87,11 @@
   "torsoPart": "Rider_Torso",
   "headPart": "Rider_Head",
   "legLPart": "Rider_Leg_L",
-  "legRPart": "Rider_Leg_R"
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
  },
  "quelle": "1984er CB400N Euro-Umbau in Blender 5.3 (tools/blender_cb400_84.py) auf Basis von Alex.Ka. (Sketchfab f121301624174b179ca4d50158797b03, CC BY 4.0) & asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0), markenfrei",
  "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
@@ -204,12 +238,16 @@
   "Rider_Head",
   "Rider_Leg_L",
   "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
   "CB400_FrontFork_Chrome",
   "CB400_FrontFork_Metal"
  ],
- "ecken": 38671,
- "indizes": 134202,
- "indexAb": 541394,
+ "ecken": 39086,
+ "indizes": 136107,
+ "indexAb": 547204,
  "teile": [
   {
    "name": "CB400_Chassis_Paint",
@@ -227,28 +265,28 @@
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
    "ecke0": 770,
-   "ecken": 5496,
+   "ecken": 5490,
    "index0": 3678,
-   "indizes": 18561
+   "indizes": 18549
   },
   {
    "name": "CB400_Chassis_Engine",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 6266,
-   "ecken": 4118,
-   "index0": 22239,
-   "indizes": 15153
+   "ecke0": 6260,
+   "ecken": 4112,
+   "index0": 22227,
+   "indizes": 15147
   },
   {
    "name": "CB400_Chassis_Seat",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 10384,
+   "ecke0": 10372,
    "ecken": 1247,
-   "index0": 37392,
+   "index0": 37374,
    "indizes": 5610
   },
   {
@@ -256,9 +294,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 11631,
+   "ecke0": 11619,
    "ecken": 116,
-   "index0": 43002,
+   "index0": 42984,
    "indizes": 396,
    "licht": "rueck"
   },
@@ -267,9 +305,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "cb400_rot.webp",
-   "ecke0": 11747,
+   "ecke0": 11735,
    "ecken": 96,
-   "index0": 43398,
+   "index0": 43380,
    "indizes": 432
   },
   {
@@ -277,9 +315,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 11843,
+   "ecke0": 11831,
    "ecken": 3150,
-   "index0": 43830,
+   "index0": 43812,
    "indizes": 12705
   },
   {
@@ -287,9 +325,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 14993,
+   "ecke0": 14981,
    "ecken": 3416,
-   "index0": 56535,
+   "index0": 56517,
    "indizes": 12648
   },
   {
@@ -297,9 +335,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 18409,
+   "ecke0": 18397,
    "ecken": 80,
-   "index0": 69183,
+   "index0": 69165,
    "indizes": 360,
    "licht": "front"
   },
@@ -308,9 +346,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "cb400_glass.webp",
-   "ecke0": 18489,
+   "ecke0": 18477,
    "ecken": 80,
-   "index0": 69543,
+   "index0": 69525,
    "indizes": 360
   },
   {
@@ -318,29 +356,29 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 18569,
-   "ecken": 5648,
-   "index0": 69903,
-   "indizes": 14418
+   "ecke0": 18557,
+   "ecken": 5650,
+   "index0": 69885,
+   "indizes": 14406
   },
   {
    "name": "CB400_Wheel_R",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_metal.webp",
-   "ecke0": 24217,
-   "ecken": 5664,
-   "index0": 84321,
-   "indizes": 14214
+   "ecke0": 24207,
+   "ecken": 5655,
+   "index0": 84291,
+   "indizes": 14184
   },
   {
    "name": "Rider_Pelvis",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 29881,
+   "ecke0": 29862,
    "ecken": 182,
-   "index0": 98535,
+   "index0": 98475,
    "indizes": 528
   },
   {
@@ -348,19 +386,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 30063,
-   "ecken": 3087,
-   "index0": 99063,
-   "indizes": 13155
+   "ecke0": 30044,
+   "ecken": 1137,
+   "index0": 99003,
+   "indizes": 4338
   },
   {
    "name": "Rider_Head",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 33150,
+   "ecke0": 31181,
    "ecken": 1261,
-   "index0": 112218,
+   "index0": 103341,
    "indizes": 4878
   },
   {
@@ -368,20 +406,60 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 34411,
-   "ecken": 2041,
-   "index0": 117096,
-   "indizes": 8256
+   "ecke0": 32442,
+   "ecken": 2039,
+   "index0": 108219,
+   "indizes": 8253
   },
   {
    "name": "Rider_Leg_R",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "cb400_rider.webp",
-   "ecke0": 36452,
-   "ecken": 2219,
-   "index0": 125352,
-   "indizes": 8850
+   "ecke0": 34481,
+   "ecken": 2215,
+   "index0": 116472,
+   "indizes": 8853
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 36696,
+   "ecken": 291,
+   "index0": 125325,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 36987,
+   "ecken": 905,
+   "index0": 126669,
+   "indizes": 4005
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 37892,
+   "ecken": 277,
+   "index0": 130674,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 38169,
+   "ecken": 917,
+   "index0": 131958,
+   "indizes": 4149
   }
  ],
  "format": "k16",

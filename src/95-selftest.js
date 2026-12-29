@@ -55701,8 +55701,9 @@
         const kCarV = vfKameraBasis('verfolger', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
         VF.kam = null; VF.kamRel = null;
         const kCarN = vfKameraBasis('nah', 0, -1, 0.016, 'kreisen', { g: 0, n: 0 });
-        if (!(kCarV.auge[1] > 1.76 * VF_EINHEITEN_JE_M * 1.85)) f.push('Caravelle verfolger zu niedrig: ' + kCarV.auge[1].toFixed(2));
-        if (!(kCarN.auge[1] > 1.76 * VF_EINHEITEN_JE_M * 1.60)) f.push('Caravelle nah zu niedrig: ' + kCarN.auge[1].toFixed(2));
+        // v2.1.30: Verfolgerkamera standardmaessig etwas tiefer im Winkel (Caravelle-Dach weiterhin klar unter Augenhoehe)
+        if (!(kCarV.auge[1] > 1.76 * VF_EINHEITEN_JE_M * 1.45)) f.push('Caravelle verfolger zu niedrig: ' + kCarV.auge[1].toFixed(2));
+        if (!(kCarN.auge[1] > 1.76 * VF_EINHEITEN_JE_M * 1.30)) f.push('Caravelle nah zu niedrig: ' + kCarN.auge[1].toFixed(2));
         mass.push('Kameras ok (Rally/Echt=4, 1 Nebensteh, 0 Vogel, Verfolger+Cockpit 57 Autos)');
       } finally {
         VF.rallye = kAlt.rallye; VF.frei = kAlt.frei; VF.flaeche = kAlt.flaeche; VF.aktiv = kAlt.aktiv;
@@ -56008,48 +56009,100 @@
         VF.moto = altMoto;
         try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
       }
-      // 7. Ultrarealistische Regen-Scheibenwischer, GT3 Wind-Flattern, Lenk-G-Flex & Tropfen-Wegschieben
-      const wpGt3 = vfWischerProfil('p992gt3r');
-      const wpBmax = vfWischerProfil('fmc_bmax');
-      const wpF1 = vfWischerProfil('formel26');
-      const wpMoto = vfWischerProfil('cb400_84');
-      if (!wpGt3 || wpGt3.typ !== 'mono' || !wpGt3.gt3) f.push('GT3 Monowischer Profil falsch');
-      if (!wpBmax || wpBmax.typ !== 'opposed') f.push('B-Max Schmetterlingswischer Profil falsch');
-      if (wpF1 !== null || wpMoto !== null) f.push('F1/Motorrad duerfen keinen Scheibenwischer haben');
-      const altFront = typeof wxFront === 'number' ? wxFront : -1;
-      const altSpd = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
-      const altAy = VF.ay;
-      const altDp = VF.dp;
-      try {
-        try { localStorage.setItem(VF_AUTO_STORE, 'p992gt3r'); } catch (e) {}
-        wxFront = 0.15; // wxRainLevel() === 0.85
-        VF.dp = null;
-        if (physEngine && physEngine.state) physEngine.state.speedKmh = 240 / (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1);
-        VF.ay = 18.0;
-        VF_WISCHER_ST.tropfen = vfWischerTropfenInit();
-        let maxFlut = 0, maxFlex = 0, maxOm = 0;
-        for (let i = 0; i < 40; i++) {
-          vfWischerSchritt(0.02);
-          maxFlut = Math.max(maxFlut, Math.abs(VF_WISCHER_ST.flutter));
-          maxFlex = Math.max(maxFlex, Math.abs(VF_WISCHER_ST.bladeFlex));
-          maxOm = Math.max(maxOm, Math.abs(VF_WISCHER_ST.omega));
-        }
-        const gewischt = VF_WISCHER_ST.tropfen.filter((d) => d.wischAlter < 0.05).length;
-        if (!(maxOm > 1.0 && maxFlut > 0.004 && maxFlex > 0.015 && gewischt > 10)) {
-          f.push('Wischer-Physik/Wischen unzureichend: om=' + maxOm.toFixed(2) + ' flut=' + maxFlut.toFixed(4) + ' flex=' + maxFlex.toFixed(4) + ' gewischt=' + gewischt);
-        }
-      } finally {
-        wxFront = altFront;
-        VF.dp = altDp;
-        if (physEngine && physEngine.state) physEngine.state.speedKmh = altSpd;
-        VF.ay = altAy;
-        try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
+      // 7. v2.1.30: Animierte 3D-Wischer vorerst ausgebaut; fotorealistische 3D-Scheiben-Regentropfen exakt auf Glas
+      if (typeof vfRegenGlasGlsl !== 'function' || typeof vfWischerShaderDaten !== 'function') {
+        f.push('3D-Regentropfen-Shader-Funktionen fehlen');
       }
-      mass.push('Option B (4.35/1.12x), 3+4 Fahrstile, ABS/TC pro Auto, FMC B-Max (6 Farben), 1984 CB400 + Moto-Physik/Hanging-Off, Regen-Wischer + GT3-Flattern + Tropfen-Wischen');
+      if (VF_WISCHER_ST.cv !== null) f.push('2D-Wischer-Overlay noch aktiv');
+      mass.push('Option B (4.35/1.12x), 3+4 Fahrstile, ABS/TC pro Auto, FMC B-Max (6 Farben), 1984 CB400 + Moto-Physik/Hanging-Off, 3D-Scheiben-Regentropfen');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     } finally {
       vfLcHilfenModusSetzen(merkHilfen);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.1.30: Huracan GT3 Evo2 Mesh-Fix, Motorraeder (CB400 Anfahren + 9-Teile-Arm-IK + Cafe Racer + Superbike V4),
+  // fotorealistische 3D-Scheibenregentropfen ohne Wischer & ohne Tropfen auf schwarz ueberklebten Scheibenteilen, Verfolgerkamera tiefer
+  stAdd('v2.1.30: Huracan Mesh-Fix, 3 Motorraeder (Anfahren + Arm-IK + Cafe Racer + Superbike V4), 3D-Regentropfen ohne Wischer/Klebefolie & Verfolgerkamera-Winkel', async () => {
+    const f = [], mass = [];
+    const altAuto = vfAutoWahl(), altMoto = VF.moto;
+    try {
+      // 1. Huracan GT3 Evo2 Mesh & Cockpit-Metadaten intakt
+      const hj = await (await fetch('img/autos/huracangt3/auto.json', { cache: 'no-store' })).json();
+      if (!hj || !Array.isArray(hj.teile) || hj.teile.length < 5) f.push('huracangt3 auto.json ungueltig');
+      if (!hj || !Array.isArray(hj.cockpitAusblenden) || hj.cockpitAusblenden.indexOf('INT_Huracan_Cabin') < 0) {
+        f.push('huracangt3 INT_Huracan_Cabin nicht in cockpitAusblenden');
+      }
+      // 2. Alle 3 Motorraeder vollstaendig registriert + eigene Motoren + 9-Teile-Rig
+      const bikes = [
+        ['cb400_84', 'cb400_twin', 'R2'],
+        ['cafe_racer', 'cafe_twin900', 'R2'],
+        ['superbike_v4', 'superbike_v4', 'V4'],
+      ];
+      for (const [bid, eid, bau] of bikes) {
+        if (!VF_MODELL_PFADE[bid] || !VF_LIVREES[bid] || VF_LIVREES[bid].length < 3 || !VF_MOTO_DATEN[bid]) {
+          f.push(bid + ' Registrierung/Liveries/Physik unvollstaendig');
+        }
+        if (!VF_AUTO_KLASSEN.motorrad || VF_AUTO_KLASSEN.motorrad.autos.indexOf(bid) < 0) {
+          f.push(bid + ' fehlt in Klasse motorrad');
+        }
+        if (!MOTOR_SYNTH[eid] || MOTOR_SYNTH[eid].bau !== bau) f.push('Motor ' + eid + ' (' + bau + ') fehlt');
+        const bj = await (await fetch('img/autos/' + bid + '/auto.json', { cache: 'no-store' })).json();
+        const rig = bj && bj.moto;
+        if (!rig || !rig.upperArmLPart || !rig.forearmLPart || !rig.shoulderL || !rig.elbowL || !rig.wristL || !rig.steerHead) {
+          f.push(bid + ' 9-Teile-Arm-Rig fehlt in auto.json');
+        } else {
+          const sh = rig.steerHead, rk = (rig.rakeDeg || 25) * Math.PI / 180;
+          const mkF = (ang) => vfKette(vfT(sh[0], sh[1], sh[2]), vfRx(-rk), vfRy(ang), vfRx(rk), vfT(-sh[0], -sh[1], -sh[2]));
+          const ikL = vfMotoArmIK(VF_EINS, VF_EINS, mkF(-0.45), rig.shoulderL, rig.elbowL, rig.wristL);
+          const ikR = vfMotoArmIK(VF_EINS, VF_EINS, mkF( 0.45), rig.shoulderL, rig.elbowL, rig.wristL);
+          const diff = (ikL && ikR && ikL.foreW && ikR.foreW)
+            ? (Math.abs(ikL.foreW[12] - ikR.foreW[12]) + Math.abs(ikL.foreW[14] - ikR.foreW[14])) : 0;
+          if (!(diff > 0.05)) f.push(bid + ' Arm-IK bewegt sich beim Lenken nicht: diff=' + diff.toFixed(4));
+        }
+      }
+      // 3. Echtes Anfahren aus Leerlauf ('neutral' -> 'forward') ueber throttleY = 1
+      const altTy = typeof throttleY === 'number' ? throttleY : 0;
+      try {
+        try { localStorage.setItem(VF_AUTO_STORE, 'superbike_v4'); } catch (e) {}
+        VF.moto = vfMotoNeu('superbike_v4');
+        const st0 = { driveMode: 'neutral', currentGear: 0, gear: 1, speedKmh: 0, rpm: 1500, rpmFrac: 0.1, neutralRpm: 0 };
+        throttleY = 1.0;
+        for (let i = 0; i < 60; i++) vfMotoTeil(0.016, st0, 0);
+        if (st0.driveMode !== 'forward' || !(VF.moto.vx > 5.0)) {
+          f.push('Motorrad faehrt aus neutral nicht los: mode=' + st0.driveMode + ' vx=' + (VF.moto.vx * 3.6).toFixed(1));
+        }
+      } finally {
+        throttleY = altTy;
+        VF.moto = altMoto;
+        try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
+      }
+      // 4. Fotorealistische 3D-Scheiben-Regentropfen ohne Wischer & ohne Tropfen auf schwarz ueberklebten Teilen
+      if (vfWischerProfil('p992gt3r') !== null || vfWischerProfil('ferrari296gt3') !== null) {
+        f.push('Animierte Wischer muessen vorerst aus sein');
+      }
+      const glsl = vfRegenGlasGlsl(true);
+      if (glsl.indexOf('tropfenSchicht') < 0 || glsl.indexOf('regenGlasOptik') < 0) f.push('vfRegenGlasGlsl unvollstaendig');
+      if (String(vfU3AutoProg).indexOf('klebeFolie') < 0 || String(vfU3AutoProgL).indexOf('klebeFolie') < 0) {
+        f.push('klebeFolie-Maske gegen Regentropfen auf schwarz ueberklebtem Glas fehlt');
+      }
+      // 5. Verfolgerkamera standardmaessig etwas tiefer im Winkel (flacherer Blick ueber Heck zur Strecke)
+      const altMod = VF.modell, altKam = VF.kam, altKamR = VF.kamRel;
+      try {
+        VF.modell = { meta: { physik: { hoehe: 1.24, laenge: 4.56 } }, meshHoehe: 1.24, meshLaenge: 4.56, d: { reifen: { vorn: { bodenfreiheit: 0 }, hinten: { bodenfreiheit: 0 } } } };
+        VF.kam = null; VF.kamRel = null;
+        const kV = vfKameraBasis('verfolger', 0, -1, 0.016, 'fest', { g: 0, n: 0 });
+        const dZ = Math.hypot(kV.ziel[0] - kV.auge[0], kV.ziel[2] - kV.auge[2]);
+        const pitchDeg = Math.atan2(kV.auge[1] - kV.ziel[1], dZ) * 180 / Math.PI;
+        if (!(pitchDeg > 2.2 && pitchDeg < 5.0)) f.push('Verfolgerkamera-Winkel ausserhalb Zielbereich: ' + pitchDeg.toFixed(2) + ' Grad');
+      } finally {
+        VF.modell = altMod; VF.kam = altKam; VF.kamRel = altKamR;
+      }
+      mass.push('Huracan intakt, 3 Motorraeder (CB400/Cafe Racer/Superbike V4) inkl. Anfahren & Arm-IK, 3D-Regentropfen ohne Wischer/Klebefolie, Verfolgerkamera tiefer');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

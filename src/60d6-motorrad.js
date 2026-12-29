@@ -1,9 +1,12 @@
   // =========================================================================
-  // RENNMOTORRAD-PHYSIK, GEGENLENKEN & ARTIKULIERTER 3D-FAHRER (v2.1.24)
+  // RENNMOTORRAD-PHYSIK, GEGENLENKEN & ARTIKULIERTER 9-TEILE-FAHRER (v2.1.27)
   // =========================================================================
-  // Wiederverwendbare Architektur fuer alle Renn- & Sportmotorraeder (Ride-5-/MotoGP-Niveau).
-  // Erstes Modell: 1984 Murasama CB400 (cb400_84, 395 cm3 R2 360 Grad, 43 PS, 6-Gang, 175 kg).
-  // Jedes weitere Motorrad braucht nur einen Eintrag in VF_MOTO_DATEN + auto.json "motorrad": true.
+  // Wiederverwendbare Architektur fuer alle Renn-, Cafe-Racer- & Sportmotorraeder (Ride-5-/MotoGP-Niveau).
+  // Modelle:
+  //   - cb400_84:     Murasama CB400 (1984) — 395 cm3 R2 360°, 45 PS, 6-Gang, 175 kg
+  //   - cafe_racer:   Albion 900 Café Racer — 865 cm3 R2 270°, 76 PS, 5-Gang, 203 kg
+  //   - superbike_v4: Valenti Corse V4 RR   — 998 cm3 V4 90°, 220 PS, 6-Gang, 173 kg
+  // Jedes Motorrad traegt nur einen Eintrag in VF_MOTO_DATEN + auto.json "motorrad": true.
 
   const VF_MOTO_DATEN = {
     cb400_84: {
@@ -12,29 +15,89 @@
       radstand: 1.390,      // m
       cgH: 0.56,            // m Schwerpunktshoehe
       cgVorn: 0.49,         // Anteil Vorderachse
-      rV: 0.320, rH: 0.312, // Reifenradien vorn (19") / hinten (18")
+      rV: 0.3318, rH: 0.3314,
       rakeDeg: 26.0,        // Lenkkopfwinkel in Grad
-      kW: 33.5,             // ~45 PS (leicht sportlich abgestimmte 1984er CB400N)
+      kW: 33.5,             // ~45 PS
       leerlauf: 1200,
       begrenzer: 11000,
       gaenge: [58, 92, 122, 148, 170, 188],
       sUp: 0.085, sDown: 0.105,
-      cwA: 0.44,            // aufrecht; bei Aero-Tuck -22 % Luftwiderstand
+      cwA: 0.44,
       tuckBonus: 0.22,
-      maxLeanDeg: 50.0,     // maximale Schraeglage auf klassischem 80er-Sportreifen
-      muV: 1.34, muH: 1.38, // Reibwert trocken (Reifen + Sturzschub)
-      bremsG: 1.28,         // maximale Verzoegerung aufrecht (Doppelscheibe vorn + Trommel hinten)
+      maxLeanDeg: 50.0,
+      muV: 1.34, muH: 1.38,
+      bremsG: 1.28,
       bremsV: 0.78,
-      hatAbs: false, hatTc: false,   // 1984 rein mechanisch (mit fein dosierbarer Pedalkurve)
-      rollRateMax: 2.85,    // rad/s maximale Umlegegeschwindigkeit (Wechselkurven!)
-      gyroFaktor: 0.0115,   // geschwindigkeitsabhaengige Kreiselstabilitaet
-      wheelieSchwelle: 0.85,// ab welcher Laengs-G das Vorderrad abhebt (CB400 sanft, Superbikes stark)
+      hatAbs: false, hatTc: false,
+      rollRateMax: 2.85,
+      gyroFaktor: 0.0115,
+      wheelieSchwelle: 0.85,
       stoppieSchwelle: 1.05,
-      forkTravel: 0.115,    // m Gabel-Einfederweg beim Anbremsen
-      riderHangMax: 0.145,  // m seitlicher Hueft-Versatz beim Hanging-Off
-      kneeOutMaxDeg: 38.0,  // Grad max. Knie-Abspreizung fuer Knee-Down
+      forkTravel: 0.115,
+      riderHangMax: 0.145,
+      kneeOutMaxDeg: 38.0,
       tuckStartKmh: 72,
       tuckFullKmh: 165,
+    },
+    cafe_racer: {
+      name: 'Albion 900 Café Racer',
+      m: 278.0,             // kg fahrfertig (203 kg Café Racer + 75 kg Fahrer)
+      radstand: 1.410,
+      cgH: 0.55,
+      cgVorn: 0.50,
+      rV: 0.318, rH: 0.318,
+      rakeDeg: 25.5,
+      kW: 56.0,             // ~76 PS drehmomentstarker 270°-Twin
+      leerlauf: 1050,
+      begrenzer: 8800,
+      gaenge: [74, 114, 150, 184, 214],
+      sUp: 0.080, sDown: 0.100,
+      cwA: 0.42,
+      tuckBonus: 0.24,
+      maxLeanDeg: 52.0,
+      muV: 1.38, muH: 1.42,
+      bremsG: 1.35,
+      bremsV: 0.78,
+      hatAbs: false, hatTc: false,
+      rollRateMax: 2.95,
+      gyroFaktor: 0.0110,
+      wheelieSchwelle: 0.76,
+      stoppieSchwelle: 1.02,
+      forkTravel: 0.115,
+      riderHangMax: 0.155,
+      kneeOutMaxDeg: 40.0,
+      tuckStartKmh: 82,
+      tuckFullKmh: 185,
+    },
+    superbike_v4: {
+      name: 'Valenti Corse V4 RR',
+      m: 248.0,             // kg fahrfertig (173 kg Carbon-Superbike + 75 kg Fahrer)
+      radstand: 1.469,
+      cgH: 0.58,
+      cgVorn: 0.52,
+      rV: 0.310, rH: 0.320,
+      rakeDeg: 24.5,
+      kW: 162.0,            // ~220 PS V4-Rennmotor bis 15.800/min!
+      leerlauf: 1500,
+      begrenzer: 15800,
+      gaenge: [122, 168, 212, 250, 282, 312],
+      sUp: 0.045, sDown: 0.065,
+      cwA: 0.31,
+      tuckBonus: 0.28,
+      maxLeanDeg: 61.0,
+      muV: 1.62, muH: 1.68,
+      bremsG: 1.62,
+      bremsV: 0.82,
+      hatAbs: true, hatTc: true,
+      rollRateMax: 3.40,
+      gyroFaktor: 0.0095,
+      wheelieSchwelle: 0.88,
+      stoppieSchwelle: 1.12,
+      forkTravel: 0.120,
+      riderHangMax: 0.185,
+      kneeOutMaxDeg: 48.0,
+      tuckStartKmh: 95,
+      tuckFullKmh: 225,
     },
   };
 
@@ -48,10 +111,10 @@
     return VF_MOTO_DATEN[a] || VF_MOTO_DATEN.cb400_84;
   }
 
-  // Motor-Drehmomentkurve hochdrehender 4-Takt-Motorradmotor (kraftvolle Mitte + Drehfreude bis 11.000/min)
+  // Motor-Drehmomentkurve hochdrehender 4-Takt-Motorradmotor
   function vfMotoMoment(rpmFrac) {
     const u = Math.max(0, Math.min(1.08, rpmFrac));
-    const k = [0.44, 0.56, 0.70, 0.83, 0.93, 0.99, 1.00, 0.97, 0.88, 0.72];
+    const k = [0.46, 0.58, 0.72, 0.85, 0.94, 0.99, 1.00, 0.97, 0.88, 0.72];
     const x = u * (k.length - 1), i = Math.min(k.length - 2, Math.floor(x)), f = x - i;
     return k[i] + (k[i + 1] - k[i]) * f;
   }
@@ -66,7 +129,7 @@
       yawRate: 0,           // rad/s Gierrate
       lean: 0,              // rad Schraeglage (+ = Rechtskurve, - = Linkskurve)
       leanRate: 0,          // rad/s Rollgeschwindigkeit
-      steerHead: 0,         // rad realer Lenkkopfwinkel (zeigt echtes Gegenlenken!)
+      steerHead: 0,         // rad realer Lenkkopfwinkel (zeigt echtes Gegenlenken & Stand-Lenken!)
       forkDive: 0,          // m Einfederung Telegabel vorn (0..forkTravel)
       rearSquat: 0,         // m Einfederung Schwinge hinten
       wheelie: 0,           // rad Vorderrad-Wheelie (+) / Stoppie (-)
@@ -77,14 +140,66 @@
       hangOff: 0,           // -1..+1 weicher Fahrer-Koerperverlagerungs-Anteil (+ = rechts)
       kneeL: 0, kneeR: 0,   // 0..1 Knie-Abspreizung links / rechts (Knee-Down!)
       wheelRotF: 0, wheelRotR: 0,
-      gang: 1,
+      gang: 1,              // 1-basiert (1..P.gaenge.length)
       schaltT: 0,
       rpm: P.leerlauf,
       rpmFrac: 0,
       ax: 0, ay: 0,
       gasAlt: 0, bremseAlt: 0,
+      gasKappe: 1, bremsMin: 0,
       scrape: 0,            // 0..1 Fussrasten-/Knieschleifer-Kontakt bei Max-Schraeglage
+      merk: {},
     };
+  }
+
+  // ---- physEngine-Anbindung wie LibreCorsa (60d5): physEngine ueberschreibt Tempo/Gang/Drehzahl NICHT! ----
+  const VF_MOTO_MERK = ['speedKmh', 'currentGear', 'rpm', 'rpmFrac', 'isShifting', 'shiftLeft', 'onLimiter', 'engineLoad', 'neutralRpm', 'gLong', 'gLongV', 'virtualSpeed'];
+  function vfMotoMotorGilt(e) { return !!(e && e.vfMoto && VF.aktiv && vfIstMotorrad()); }
+  function vfMotoMotorAus(e) { if (e && e.vfMoto) { delete e.update; delete e.triggerShift; e.vfMoto = null; } }
+  function vfMotoMotorAn(e, M) { if (!e) return; e.vfMoto = M; e.update = vfMotoMotorUpdate; e.triggerShift = vfMotoMotorSchalten; }
+  function vfMotoEnde() {
+    if (typeof physEngine !== 'undefined' && physEngine && physEngine.vfMoto) vfMotoMotorAus(physEngine);
+    VF.moto = null;
+  }
+  function vfMotoMotorUpdate(ein, dt) {
+    const K = Object.getPrototypeOf(this);
+    if (!vfMotoMotorGilt(this)) { vfMotoMotorAus(this); return K.update.call(this, ein, dt); }
+    const st = this.state, M = this.vfMoto, C = this.config, mk = M.merk;
+    const ty = this.spieler === 2 ? (typeof p2Throttle === 'number' ? p2Throttle : 0) : (typeof throttleY === 'number' ? throttleY : 0);
+    const g0 = typeof gasKennlinie === 'function' ? gasKennlinie(Math.max(0, ty), C.throttleGamma) : Math.max(0, ty);
+    const b0 = typeof gasKennlinie === 'function' ? gasKennlinie(Math.max(0, -ty), C.brakeGamma) : Math.max(0, -ty);
+    M.gasKappe = (ein && g0 > 0.02) ? Math.max(0, Math.min(1, ein.throttle / g0)) : 1;
+    M.bremsMin = (ein && ein.brake > b0 + 0.02) ? ein.brake : 0;
+    for (let i = 0; i < VF_MOTO_MERK.length; i++) mk[VF_MOTO_MERK[i]] = st[VF_MOTO_MERK[i]];
+    const modus = st.driveMode;
+    st.currentGear = Math.max(0, Math.min((C.gears ? C.gears.length : 6) - 1, (M.gang || 1) - 1));
+    const aus = K.update.call(this, ein, dt);
+    if (st.driveMode === modus) {
+      for (let i = 0; i < VF_MOTO_MERK.length; i++) st[VF_MOTO_MERK[i]] = mk[VF_MOTO_MERK[i]];
+    } else {
+      st.speedKmh = mk.speedKmh;
+      st.currentGear = 0;
+    }
+    return aus;
+  }
+  function vfMotoMotorSchalten(dir, quelle) {
+    const K = Object.getPrototypeOf(this);
+    if (!vfMotoMotorGilt(this)) { vfMotoMotorAus(this); return K.triggerShift.call(this, dir, quelle); }
+    if (quelle === 'auto') return undefined;
+    const M = this.vfMoto, st = this.state, P = M.P;
+    if (!this.config.autoShift && st.driveMode === 'forward') {
+      if (dir < 0 && M.gang <= 1) return K.triggerShift.call(this, dir, quelle);
+      const next = Math.max(1, Math.min(P.gaenge.length, (M.gang || 1) + dir));
+      if (next === M.gang) return undefined;
+      M.gang = next;
+      M.schaltT = dir > 0 ? P.sUp : P.sDown;
+      st.currentGear = next - 1;
+      st.isShifting = true;
+      st.shiftLeft = M.schaltT;
+      if (typeof this.schaltTon === 'function') this.schaltTon(dir);
+      return undefined;
+    }
+    return K.triggerShift.call(this, dir, quelle);
   }
 
   // Haupt-Teilschritt (500 Hz) fuer Rennmotorraeder: Gegenlenken, Sturzschub, Trail-Braking-Aufstellmoment,
@@ -93,12 +208,35 @@
     const id = typeof vfAutoWahl === 'function' ? vfAutoWahl() : 'cb400_84';
     if (!VF.moto || VF.moto.id !== id) VF.moto = vfMotoNeu(id);
     const M = VF.moto, P = M.P;
+    const e = (typeof physEngine !== 'undefined' && physEngine) ? physEngine : null;
+    if (e && VF.aktiv && (e.vfMoto !== M || e.update !== vfMotoMotorUpdate)) vfMotoMotorAn(e, M);
     const g = 9.81;
 
-    // 1. Eingaben lesen (Gas, Bremse, Lenkung, Griff / Regen / Abseits)
-    const gasIn = Math.max(0, Math.min(1, st && typeof st.throttle === 'number' ? st.throttle : (typeof throttleVal === 'number' ? throttleVal : 0)));
-    const brIn = Math.max(0, Math.min(1, st && typeof st.brake === 'number' ? st.brake : (typeof brakeVal === 'number' ? brakeVal : 0)));
+    // 1. Echte OmegaSim-Eingaben lesen (Tastatur/Touch/Gamepad ueber throttleY & Split-Pedale + Test-Fallback)
+    const ty = (typeof throttleY === 'number') ? throttleY : 0;
+    let gasIn = Math.max(0, ty), brIn = Math.max(0, -ty);
+    if (typeof pedalRawGas === 'number' && typeof pedalRawBrake === 'number'
+      && pedalRawGas > 0.01 && pedalRawBrake > 0.01 && !(VF.p2 && VF.p2.getauscht)) {
+      gasIn = pedalRawGas;
+      brIn = pedalRawBrake;
+    }
+    if (st && typeof st.throttle === 'number' && gasIn < 0.001) gasIn = Math.max(0, Math.min(1, st.throttle));
+    if (st && typeof st.brake === 'number' && brIn < 0.001) brIn = Math.max(0, Math.min(1, st.brake));
+    gasIn = Math.max(0, Math.min(1, gasIn * (M.gasKappe !== undefined ? M.gasKappe : 1)));
+    brIn = Math.max(0, Math.min(1, Math.max(brIn, M.bremsMin || 0)));
+    M.gasAlt = gasIn; M.bremseAlt = brIn;
+    // Automatik darf nie im Leerlauf haengen bleiben (wie 40-physics.js Z. 2767): bei Gas sofort 1. Gang einlegen!
+    const autoShiftAn = !e || !e.config || e.config.autoShift !== false;
+    if (autoShiftAn && st && st.driveMode === 'neutral' && gasIn > 0.02) {
+      st.driveMode = 'forward'; st.currentGear = 0; st.neutralRpm = 0; M.gang = 1;
+    }
     const rueck = !!(st && st.driveMode === 'reverse');
+    const leer = !!(st && st.driveMode === 'neutral');
+
+    // Einheitliche Welt-Skala wie LibreCorsa (60d5-librecorsa.js)
+    const echt = !!(VF.frei && VF.frei.massstab > 0);
+    const skala = (echt ? TACHO_SCALE : REAL_SCALE) / 3.6;
+    const jeM = (VF.tempoFaktor || 1) * 100 * TRACK_UNITS_PER_CM / 3.6 / skala;
 
     // Sanftes Rueckwaerts-Rangieren mit den Fuessen (max. 7 km/h)
     if (rueck && M.vx <= 0.4) {
@@ -106,24 +244,24 @@
       M.vx += (vBack - M.vx) * Math.min(1, sdt * 6);
       M.lean += (0 - M.lean) * Math.min(1, sdt * 8);
       M.leanRate = 0; M.wheelie = 0; M.forkDive = 0; M.hangOff *= Math.exp(-sdt * 6);
-      M.steerHead += (steerRoh * 0.42 - M.steerHead) * Math.min(1, sdt * 10);
+      M.steerHead += (steerRoh * 0.46 - M.steerHead) * Math.min(1, sdt * 12);
       M.yawRate = (M.vx / P.radstand) * Math.tan(M.steerHead) * 0.7;
       VF.h += M.yawRate * sdt * 180 / Math.PI;
       const rH = VF.h * Math.PI / 180;
-      const vE = (M.vx * 3.6 / (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1)) / 3.6 * 100 * TRACK_UNITS_PER_CM;
-      VF.x += Math.sin(rH) * vE * sdt; VF.y -= Math.cos(rH) * vE * sdt;
+      VF.x += Math.sin(rH) * M.vx * jeM * sdt;
+      VF.y -= Math.cos(rH) * M.vx * jeM * sdt;
       M.wheelRotF = (M.wheelRotF + M.vx * sdt / P.rV) % (Math.PI * 2);
       M.wheelRotR = (M.wheelRotR + M.vx * sdt / P.rH) % (Math.PI * 2);
-      vfMotoSyncApp(M, st, 0, brIn);
+      vfMotoSyncApp(M, st, gasIn, brIn, skala);
       return;
     }
 
     // Oberflaechengriff (Asphalt / Regen / Kies / Rasen / Kerb)
     const regen = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
-    let muBoden = (physEngine && physEngine.config && physEngine.config.gripScale) || 1.0;
+    let muBoden = (e && e.config && e.config.gripScale) || 1.0;
     if (VF.abseits && typeof vfAbseitsGriff === 'function') muBoden *= Math.max(0.46, vfAbseitsGriff());
     if (VF.frei && VF.frei.raster && typeof vfSandGriff === 'function') muBoden *= vfSandGriff(VF.x, VF.y);
-    if (regen > 0.02) muBoden *= (1 - 0.24 * regen);   // Naesse reduziert max. Schraeglage spuerbar!
+    if (regen > 0.02) muBoden *= (1 - 0.24 * regen);
     if (VF.echtKerbTiefe > 0) muBoden *= (1 - 0.06 * VF.echtKerbTiefe);
     const muEff = Math.max(0.42, muBoden);
 
@@ -131,21 +269,16 @@
     const v = Math.max(0, M.vx);
     const kmhEcht = v * 3.6;
     const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04));
-    // Bei Schrittgeschwindigkeit (< 18 km/h) geringere Schraeglage + klassisches Lenken; darueber volle Renn-Schraeglage!
     const speedBlend = Math.max(0, Math.min(1, (kmhEcht - 6) / 28));
-    // Lenkeingang (+ = rechts -> positive Schraeglage +lean!)
     const steerCmd = Math.max(-1, Math.min(1, steerRoh));
-    // Trail-Braking-Aufstellmoment: hartes Bremsen in Schraeglage richtet das Motorrad sanft auf (wie in echt!)
     const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * 0.22 * speedBlend;
     const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45;
 
-    // Geschwindigkeitsabhaengige Kreiseltraegheit: bei 60 km/h blitzschnell umlegbar, bei 180 km/h satt & stabil!
     const gyro = 1 + v * P.gyroFaktor;
-    const omegaN = (6.6 / Math.sqrt(gyro));         // Eigenfrequenz Rollachse
-    const zeta = 0.84;                               // knackig gedaempft ohne Gummiband-Nachschwingen
+    const omegaN = (6.6 / Math.sqrt(gyro));
+    const zeta = 0.84;
     const leanErr = leanZiel - M.lean;
-    let leanAcc = omegaN * omegaN * leanErr - 2 * zeta * omegaN * M.leanRate;
-    // Sanfter Gegen-Impuls am Limit
+    const leanAcc = omegaN * omegaN * leanErr - 2 * zeta * omegaN * M.leanRate;
     M.leanRate += leanAcc * sdt;
     const maxRate = P.rollRateMax / Math.sqrt(0.55 + v * 0.015);
     if (M.leanRate > maxRate) M.leanRate = maxRate;
@@ -157,37 +290,41 @@
     }
     M.scrape = Math.max(0, Math.min(1, (Math.abs(M.lean) - maxLeanRad * 0.88) / Math.max(0.05, maxLeanRad * 0.14)));
 
-    // Echter Lenkkopfwinkel: beim schnellen Einlenken kurzer GEGENLENK-Ausschlag (-leanRate), im stationaeren
-    // Bogen leichter Nachlauf-Einlenkwinkel; bei Langsamfahrt klassisches Lenken!
-    const lowSpeedSteer = steerCmd * 0.46 * (1 - speedBlend);
-    const counterSteer = (-M.leanRate * 0.085 + M.lean * 0.065 - (M.vy / Math.max(4, v)) * 0.45) * speedBlend;
-    const targetHead = Math.max(-0.52, Math.min(0.52, lowSpeedSteer + counterSteer));
+    // Echter Lenkkopfwinkel: im Stand & bei Langsamfahrt klassisches Lenken (±28°), bei Tempo Gegenlenken + Nachlauf!
+    const lowSpeedSteer = steerCmd * 0.49 * (1 - speedBlend);
+    const counterSteer = (-M.leanRate * 0.085 + M.lean * 0.095 - (M.vy / Math.max(4, v)) * 0.45) * speedBlend;
+    const targetHead = Math.max(-0.54, Math.min(0.54, lowSpeedSteer + counterSteer));
     M.steerHead += (targetHead - M.steerHead) * Math.min(1, sdt * 24);
 
-    // 3. Getriebe (6-Gang sequentiell) & Motorleistung + Aero-Tuck
+    // 3. Getriebe (5-/6-Gang sequentiell) & Motorleistung + Aero-Tuck
     const tuckZiel = Math.max(0, Math.min(1, (kmhEcht - P.tuckStartKmh) / Math.max(10, P.tuckFullKmh - P.tuckStartKmh)))
-      * Math.max(0.25, 1 - brIn * 0.95);   // beim harten Bremsen richtet sich der Fahrer als Luftbremse auf!
+      * Math.max(0.25, 1 - brIn * 0.95);
     M.tuck += (tuckZiel - M.tuck) * Math.min(1, sdt * 4.5);
 
     if (M.schaltT > 0) M.schaltT = Math.max(0, M.schaltT - sdt);
     const gMaxV = (P.gaenge[M.gang - 1] || 180) / 3.6;
     const radRpm = P.leerlauf + (P.begrenzer - P.leerlauf) * Math.max(0, v / Math.max(5, gMaxV));
-    // Auto-Schaltung im Motorrad-Modus (oder manuell falls Spieler schaltet)
-    const manuell = typeof gearMode !== 'undefined' && gearMode === 'manual';
-    if (!manuell && M.schaltT <= 0) {
+    const manuell = (e && e.config && e.config.autoShift === false) || (typeof gearMode !== 'undefined' && gearMode === 'manual');
+    if (!manuell && !leer && M.schaltT <= 0) {
       if (M.gang < P.gaenge.length && radRpm > P.begrenzer * 0.94 && gasIn > 0.25) {
         M.gang++; M.schaltT = P.sUp;
+        if (e && typeof e.schaltTon === 'function') e.schaltTon(1);
       } else if (M.gang > 1) {
         const gUntenV = P.gaenge[M.gang - 2] / 3.6;
         const rpmUnten = P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(5, gUntenV));
         if (rpmUnten < P.begrenzer * (brIn > 0.2 ? 0.80 : 0.66)) {
           M.gang--; M.schaltT = P.sDown;
+          if (e && typeof e.schaltTon === 'function') e.schaltTon(-1);
         }
       }
     }
     const gNowV = (P.gaenge[M.gang - 1] || 180) / 3.6;
-    const rpmZiel = Math.max(P.leerlauf, Math.min(P.begrenzer * 1.02,
-      P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(4, gNowV)) + (M.rearSlip * 1800) + (M.schaltT > 0 ? -450 : 0)));
+    // Beim Anfahren rutscht die Kupplung sauber ein (Drehzahl steigt sofort mit Gas auf Anfahrdrehzahl!)
+    const kupplRpm = (v < 8.0 && gasIn > 0.05 && !leer) ? (P.leerlauf + (P.begrenzer - P.leerlauf) * 0.26 * gasIn * (1 - v / 8.0)) : 0;
+    const rpmZiel = leer
+      ? (P.leerlauf + (P.begrenzer - P.leerlauf) * gasIn * 0.95)
+      : Math.max(P.leerlauf, kupplRpm, Math.min(P.begrenzer * 1.02,
+          P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(4, gNowV)) + (M.rearSlip * 1800) + (M.schaltT > 0 ? -450 : 0)));
     M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * 26);
     M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
@@ -198,17 +335,14 @@
     const muMaxQuer = P.muH * muEff * g;
     const ayEff = Math.max(-muMaxQuer, Math.min(muMaxQuer, ayCamber));
     const querAuslast = Math.min(0.96, Math.abs(ayEff) / Math.max(1, muMaxQuer));
-    // Verbleibender Laengsgrip im Kamm'schen Reibkreis (sanft progressiv fuer Rennspiel-Fahrbarkeit!)
     const laengsReserve = Math.sqrt(Math.max(0.14, 1 - querAuslast * querAuslast * 0.78));
 
-    // Vortriebskraft am Hinterrad
-    const cut = M.schaltT > 0 ? 0.12 : 1.0;
+    const cut = (M.schaltT > 0 || leer) ? (leer ? 0 : 0.12) : 1.0;
     const moment = vfMotoMoment(M.rpmFrac);
-    const pWatt = P.kW * 1000 * moment * (0.35 + 0.65 * Math.min(1, M.rpmFrac * 1.45 + 0.18));
-    const fAntriebRoh = gasIn * cut * Math.min(P.m * g * 1.05, pWatt / Math.max(4.5, v));
-    // Progressives Hinterrad-Durchdrehen bei Vollgas in starker Schraeglage (kontrollierbarer Powerslide!)
-    const fTraktMax = P.m * g * P.muH * muEff * (0.58 + 0.16 * (1 - cosL)) * laengsReserve;
-    const hilfen = (typeof vfLcEffektivStufen === 'function') ? vfLcEffektivStufen(id) : { tc: 0, abs: 0 };
+    const pWatt = P.kW * 1000 * moment * (0.42 + 0.58 * Math.min(1, M.rpmFrac * 1.45 + 0.22));
+    const fAntriebRoh = gasIn * cut * Math.min(P.m * g * 1.15, pWatt / Math.max(4.0, v));
+    const fTraktMax = P.m * g * P.muH * muEff * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
+    const hilfen = (typeof vfLcEffektivStufen === 'function') ? vfLcEffektivStufen(id) : { tc: P.hatTc ? 4 : 0, abs: P.hatAbs ? 4 : 0 };
     const tcAktiv = hilfen.tc > 0 ? (0.45 + 0.08 * hilfen.tc) : 0;
     let fAntrieb = fAntriebRoh;
     let slipZiel = 0;
@@ -224,16 +358,14 @@
     }
     M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 14);
 
-    // Progressive Bremskurve (vorn 78 % + hinten 22 % gekoppelt, ohne ABS sauber dosierbar!)
     const brProg = hilfen.abs > 0 ? brIn : (brIn < 0.75 ? brIn * 0.90 : 0.675 + (brIn - 0.75) * 1.30);
     const fBremsMax = P.m * g * P.bremsG * muEff * Math.max(0.42, laengsReserve * 1.08);
-    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * 1.05) * (v > 0.15 ? 1 : 0);
+    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * 1.05) * (v > 0.12 ? 1 : 0);
     M.frontSlip = (brIn > 0.78 && absLean > 0.55 && hilfen.abs <= 0) ? Math.min(0.5, (brIn - 0.78) * absLean * 1.4) : 0;
 
-    // Motorbremse + Luftwiderstand (Aero-Tuck reduziert cwA!) + Rollwiderstand
     const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck);
     const fLuft = 0.5 * 1.225 * cwEff * v * v;
-    const fRoll = P.m * g * (0.015 + (VF.abseits ? 0.045 : 0)) * (v > 0.05 ? 1 : 0);
+    const fRoll = P.m * g * (0.015 + (VF.abseits ? 0.045 : 0)) * (v > 0.04 ? 1 : 0);
     const fSchlepp = (1 - gasIn) * (v > 1.2 ? (45 + 115 * M.rpmFrac) : 0);
 
     const ax = (fAntrieb - fBrems - fLuft - fRoll - fSchlepp) / P.m;
@@ -243,26 +375,21 @@
 
     // 5. Kurvenfahrt (echte Motorrad-Kinematik R = v^2 / ay + sanfter Powerslide am Heck!)
     let yawZiel = 0;
-    if (M.vx > 0.6) {
+    if (M.vx > 0.4) {
       const yawLow = (M.vx / P.radstand) * Math.tan(M.steerHead) * (1 - speedBlend);
       const yawHigh = (ayEff / Math.max(3.5, M.vx)) * speedBlend;
       yawZiel = yawLow + yawHigh;
     }
-    // Kontrollierbarer Powerslide am Kurvenausgang bei Hinterradschlupf in Schraeglage
     const slideZiel = Math.sign(M.lean) * M.rearSlip * Math.min(1, absLean / 0.55) * Math.min(3.8, M.vx * 0.16);
     M.vy += (slideZiel - M.vy) * Math.min(1, sdt * 8.5);
     M.yawRate += (yawZiel - M.yawRate) * Math.min(1, sdt * 16);
     M.ay = M.vx * M.yawRate;
 
-    // Welt-Position & Kurs in OmegaSim-Bahnkoordinaten fortschreiben
+    // Welt-Position & Kurs in OmegaSim-Bahnkoordinaten fortschreiben (identisch zu vfLpTeil!)
     VF.h += M.yawRate * sdt * 180 / Math.PI;
-    const beta = Math.atan2(M.vy, Math.max(1.0, M.vx));
-    const rich = VF.h * Math.PI / 180 + beta;
-    const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : 0;
-    const vSkala = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / (3.6 * mEcht)) : ((typeof REAL_SCALE === 'number' ? REAL_SCALE : 1) / 3.6);
-    const vEinheit = (M.vx / Math.max(1e-6, vSkala)) / 3.6 * 100 * TRACK_UNITS_PER_CM;
-    VF.x += Math.sin(rich) * vEinheit * sdt;
-    VF.y -= Math.cos(rich) * vEinheit * sdt;
+    const rH = VF.h * Math.PI / 180, sH = Math.sin(rH), cH = Math.cos(rH);
+    VF.x += (sH * M.vx + cH * M.vy) * jeM * sdt;
+    VF.y += (sH * M.vy - cH * M.vx) * jeM * sdt;
 
     // 6. Telegabel-Eintauchen, Schwingen-Squat, Wheelie & Stoppie!
     const axG = ax / g;
@@ -271,7 +398,6 @@
     const squatZiel = Math.max(0, Math.min(0.065, (axG / 1.10) * 0.055));
     M.rearSquat += (squatZiel - M.rearSquat) * Math.min(1, sdt * 14);
 
-    // Wheelie (Gas stark in Gang 1/2, aufrecht) & Stoppie (Vollbremsung aufrecht)
     let pitchZiel = 0;
     if (axG > P.wheelieSchwelle && absLean < 0.25 && M.gang <= 2) {
       pitchZiel = Math.min(0.32, (axG - P.wheelieSchwelle) * 0.45);
@@ -283,10 +409,8 @@
     M.wheelie = Math.max(-0.18, Math.min(0.38, M.wheelie + M.wheelieRate * sdt));
 
     // 7. Realistische Fahrer-Koerperverlagerung (Hanging-Off + Knee-Down!)
-    // Der Fahrer verlagert sein Gewicht sanft und etwas VOR dem vollen Schraeglagenwinkel zur Kurveninnenseite!
     const hangZiel = Math.max(-1, Math.min(1, (M.lean / Math.max(0.25, maxLeanRad * 0.85)) * 0.82 + steerCmd * 0.28 * speedBlend));
     M.hangOff += (hangZiel - M.hangOff) * Math.min(1, sdt * 7.5);
-    // Linkes Knie klappt bei Linkskurve (lean < 0, hangOff < 0) weit heraus; rechtes bei Rechtskurve!
     const kLZiel = Math.max(0, Math.min(1, (-M.hangOff - 0.14) / 0.62));
     const kRZiel = Math.max(0, Math.min(1, ( M.hangOff - 0.14) / 0.62));
     M.kneeL += (kLZiel - M.kneeL) * Math.min(1, sdt * 9.5);
@@ -296,15 +420,15 @@
     M.wheelRotF = (M.wheelRotF + M.vx * sdt / P.rV) % (Math.PI * 2);
     M.wheelRotR = (M.wheelRotR + M.vx * (1 + M.rearSlip * 0.55) * sdt / P.rH) % (Math.PI * 2);
 
-    // Powerslide-Rauch am Hinterrad
     if (M.rearSlip > 0.22 && typeof vfRauchSchritt === 'function') {
       vfRauchSchritt(sdt, M.vx, true);
     }
 
-    vfMotoSyncApp(M, st, gasIn, brIn);
+    vfMotoSyncApp(M, st, gasIn, brIn, skala);
   }
 
-  function vfMotoSyncApp(M, st, gasIn, brIn) {
+  function vfMotoSyncApp(M, st, gasIn, brIn, skala) {
+    const P = M.P;
     VF.ax = M.ax;
     VF.ay = M.ay;
     VF.lenkWinkel = M.steerHead;
@@ -314,15 +438,22 @@
     VF.feder.z = M.rearSquat * 0.4 + M.forkDive * 0.4;
     VF.feder.th = M.forkDive * 0.55 - M.rearSquat * 0.45 - M.wheelie;
     VF.feder.ph = M.lean;
-    // Sync mit physEngine fuer Tacho, Drehzahlmesser, Gang, Bremslicht & Motorsound!
     if (st) {
-      const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : 0;
-      const sc = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / mEcht) : (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1);
-      st.speedKmh = (M.vx * 3.6) / Math.max(0.01, sc);
+      const sk = skala || (((VF.frei && VF.frei.massstab > 0) ? TACHO_SCALE : REAL_SCALE) / 3.6);
+      const steht = Math.abs(M.vx) < 0.05 && gasIn < 0.02;
+      st.speedKmh = steht ? 0 : (M.vx / Math.max(1e-6, sk));
+      st.currentGear = Math.max(0, (M.gang || 1) - 1);
       st.gear = M.gang;
       st.rpm = M.rpm;
       st.rpmFrac = M.rpmFrac;
-      st.gLong = Math.max(-2, Math.min(2, M.ax / 9.81));
+      if (st.driveMode === 'neutral') st.neutralRpm = M.rpmFrac;
+      st.engineLoad = M.schaltT > 0 ? 0.05 : Math.max(0, Math.min(1, gasIn));
+      st.isShifting = M.schaltT > 0;
+      st.shiftLeft = M.schaltT;
+      st.onLimiter = M.rpm >= P.begrenzer * 0.995;
+      const topKmh = (typeof physEngine !== 'undefined' && physEngine && physEngine.config && physEngine.config.topSpeedKmh) || 4;
+      st.virtualSpeed = Math.abs(st.speedKmh) / Math.max(0.5, topKmh);
+      st.gLong = st.gLongV = Math.max(-2, Math.min(2, M.ax / 9.81));
       st.gLat = Math.max(-2.5, Math.min(2.5, M.ay / 9.81));
       st.rearSlip = M.rearSlip;
     }
@@ -332,7 +463,89 @@
     }
   }
 
-  // ---- Pro Bild: 3D-Matrizen fuer Motorrad-Schraeglage, Gabel-Gegenlenken, Raeder & Hanging-Off-Fahrer ----
+  // ---- Exakte 3D-2-Knochen-Arm-IK: Haende bleiben zu 100 % am drehenden Lenkergriff! ----
+  function vfMotoPt(m, p) {
+    return [
+      m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],
+      m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13],
+      m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14],
+    ];
+  }
+  function vfMotoDir(m, d) {
+    return [
+      m[0] * d[0] + m[4] * d[1] + m[8] * d[2],
+      m[1] * d[0] + m[5] * d[1] + m[9] * d[2],
+      m[2] * d[0] + m[6] * d[1] + m[10] * d[2],
+    ];
+  }
+  function vfMotoNorm(v, fb) {
+    const l = Math.hypot(v[0], v[1], v[2]);
+    return l > 1e-6 ? [v[0] / l, v[1] / l, v[2] / l] : (fb || [0, 1, 0]);
+  }
+  function vfMotoCross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function vfMotoBasis(dir, pole) {
+    const y = vfMotoNorm(dir, [0, 0, 1]);
+    const dp = pole[0] * y[0] + pole[1] * y[1] + pole[2] * y[2];
+    const z = vfMotoNorm([pole[0] - y[0] * dp, pole[1] - y[1] * dp, pole[2] - y[2] * dp], [0, -1, 0]);
+    const x = vfMotoCross(y, z);
+    return [x, y, z];
+  }
+  function vfMotoSegMat(p0, b0, p1, b1) {
+    const x0 = b0[0], y0 = b0[1], z0 = b0[2], x1 = b1[0], y1 = b1[1], z1 = b1[2];
+    const r00 = x1[0] * x0[0] + y1[0] * y0[0] + z1[0] * z0[0];
+    const r10 = x1[1] * x0[0] + y1[1] * y0[0] + z1[1] * z0[0];
+    const r20 = x1[2] * x0[0] + y1[2] * y0[0] + z1[2] * z0[0];
+    const r01 = x1[0] * x0[1] + y1[0] * y0[1] + z1[0] * z0[1];
+    const r11 = x1[1] * x0[1] + y1[1] * y0[1] + z1[1] * z0[1];
+    const r21 = x1[2] * x0[1] + y1[2] * y0[1] + z1[2] * z0[1];
+    const r02 = x1[0] * x0[2] + y1[0] * y0[2] + z1[0] * z0[2];
+    const r12 = x1[1] * x0[2] + y1[1] * y0[2] + z1[1] * z0[2];
+    const r22 = x1[2] * x0[2] + y1[2] * y0[2] + z1[2] * z0[2];
+    const tx = p1[0] - (r00 * p0[0] + r01 * p0[1] + r02 * p0[2]);
+    const ty = p1[1] - (r10 * p0[0] + r11 * p0[1] + r12 * p0[2]);
+    const tz = p1[2] - (r20 * p0[0] + r21 * p0[1] + r22 * p0[2]);
+    return new Float32Array([r00, r10, r20, 0, r01, r11, r21, 0, r02, r12, r22, 0, tx, ty, tz, 1]);
+  }
+  function vfMotoArmIK(bikeW, torsoLoc, forkLoc, S0, E0, W0) {
+    const u0 = [E0[0] - S0[0], E0[1] - S0[1], E0[2] - S0[2]];
+    const v0 = [W0[0] - E0[0], W0[1] - E0[1], W0[2] - E0[2]];
+    const l1 = Math.hypot(u0[0], u0[1], u0[2]);
+    const l2 = Math.hypot(v0[0], v0[1], v0[2]);
+    if (l1 < 0.05 || l2 < 0.05) return null;
+    const d0Vec = [W0[0] - S0[0], W0[1] - S0[1], W0[2] - S0[2]];
+    const d0Hat = vfMotoNorm(d0Vec, [0, 0, 1]);
+    const uDotD0 = u0[0] * d0Hat[0] + u0[1] * d0Hat[1] + u0[2] * d0Hat[2];
+    const pole0 = vfMotoNorm([u0[0] - d0Hat[0] * uDotD0, u0[1] - d0Hat[1] * uDotD0, u0[2] - d0Hat[2] * uDotD0], [S0[0] >= 0 ? 0.65 : -0.65, -0.74, -0.15]);
+
+    const S1 = vfMotoPt(torsoLoc, S0);
+    const W1 = vfMotoPt(forkLoc, W0);
+    const dVec = [W1[0] - S1[0], W1[1] - S1[1], W1[2] - S1[2]];
+    const dRaw = Math.hypot(dVec[0], dVec[1], dVec[2]);
+    const dHat = dRaw > 1e-5 ? [dVec[0] / dRaw, dVec[1] / dRaw, dVec[2] / dRaw] : d0Hat;
+    const d = Math.max(Math.abs(l1 - l2) + 0.012, Math.min((l1 + l2) * 0.996, dRaw));
+
+    const poleRot = vfMotoDir(torsoLoc, pole0);
+    const prDot = poleRot[0] * dHat[0] + poleRot[1] * dHat[1] + poleRot[2] * dHat[2];
+    const pPerp = vfMotoNorm([poleRot[0] - dHat[0] * prDot, poleRot[1] - dHat[1] * prDot, poleRot[2] - dHat[2] * prDot], pole0);
+
+    const a = (l1 * l1 + d * d - l2 * l2) / (2 * d);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    const E1 = [S1[0] + dHat[0] * a + pPerp[0] * h, S1[1] + dHat[1] * a + pPerp[1] * h, S1[2] + dHat[2] * a + pPerp[2] * h];
+
+    const u1 = [E1[0] - S1[0], E1[1] - S1[1], E1[2] - S1[2]];
+    const v1 = [W1[0] - E1[0], W1[1] - E1[1], W1[2] - E1[2]];
+
+    const upperLoc = vfMotoSegMat(S0, vfMotoBasis(u0, pole0), S1, vfMotoBasis(u1, pPerp));
+    const foreLoc  = vfMotoSegMat(E0, vfMotoBasis(v0, pole0), E1, vfMotoBasis(v1, pPerp));
+    return {
+      upperW: vfMal(bikeW, upperLoc),
+      foreW:  vfMal(bikeW, foreLoc),
+    };
+  }
+
+  // ---- Pro Bild: 3D-Matrizen fuer Motorrad-Schraeglage, Gabel-Gegenlenken, Raeder, Hanging-Off & 2-Bone-Arm-IK ----
   // OmegaSim-Achsen (+X links, +Y oben, +Z vorn):
   //   vfRz(a): +X -> (+X cos a, +X sin a) => a > 0 hebt links (+X), kippt Motorrad nach RECHTS (+lean)!
   //   vfRx(a): +Z -> (+Z cos a, -Z sin a) => a < 0 hebt Nase (Wheelie!), a > 0 taucht Nase (Bremsen!)
@@ -345,8 +558,7 @@
     const s = VF_EINHEITEN_JE_M;
     const lage = vfMal(vfLage(VF.x, VF.y, VF.h), vfS(s, s, s));
 
-    // 1. Motorrad-Gesamtlage: kippt exakt um den Reifen-Aufstandspunkt (y = 0, x = +-tireWidth/2*sin(lean))!
-    // Durch den runden Reifenquerschnitt wandert der Kontaktpunkt leicht zur Kurveninnenseite -> kein Boden-Schweben!
+    // 1. Motorrad-Gesamtlage: kippt exakt um den Reifen-Aufstandspunkt (y = 0)
     const contactShiftX = -Math.sin(M.lean) * 0.048;
     const pitchRad = (M.forkDive * 0.42 - M.rearSquat * 0.35) - M.wheelie;
     const zPivot = M.wheelie > 0.01 ? rig.rearAxle[2] : (M.wheelie < -0.01 ? rig.frontAxle[2] : 0.0);
@@ -359,18 +571,18 @@
     );
     mod.motoW = bikeW;
 
-    // 2. Lenkbare Telegabel um echte 26-Grad-Lenkkopfachse + Gabel-Eintauchen!
+    // 2. Lenkbare Telegabel um echte Lenkkopfachse (bike-local + world!)
     const sh = rig.steerHead, rake = (rig.rakeDeg || 26) * Math.PI / 180;
-    const forkSteer = vfKette(
-      bikeW,
+    const forkLoc = vfKette(
       vfT(sh[0], sh[1], sh[2]),
       vfRx(-rake),
       vfRy(-M.steerHead),   // +steerHead = rechts -> -vfRy
       vfRx(rake),
       vfT(-sh[0], -sh[1], -sh[2])
     );
+    const forkSteer = vfMal(bikeW, forkLoc);
 
-    // 3. Vorder- & Hinterrad (Vorderrad lenkt + federt entlang Gabelachse ein + rotiert!)
+    // 3. Vorder- & Hinterrad
     const fa = rig.frontAxle, ra = rig.rearAxle;
     const diveDy = M.forkDive * Math.cos(rake), diveDz = -M.forkDive * Math.sin(rake);
     const wheelFW = vfKette(
@@ -386,9 +598,7 @@
       vfT(-ra[0], -ra[1], -ra[2])
     );
 
-    // 4. Artikulierter 3D-Rennfahrer: Hanging-Off (Huefte rutscht nach innen), Torso-Lean + Aero-Tuck,
-    //    Helm-Horizontausgleich & Apex-Blick, sowie Knee-Down-Beinabspreizung!
-    // Hinweis Vorzeichen: +hangOff = Rechtskurve -> Innen ist RECHTS = -X in OmegaSim!
+    // 4. Artikulierter 9-Teile-3D-Fahrer: Hanging-Off, Aero-Tuck, Horizont-Helm, Knee-Down & 2-Bone-Arm-IK!
     const hShiftX = -M.hangOff * P.riderHangMax;
     const hShiftY = -Math.abs(M.hangOff) * 0.035;
     const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
@@ -401,21 +611,19 @@
       vfT(-pelvP[0], -pelvP[1], -pelvP[2])
     );
 
-    // Oberkoerper: kippt staerker in die Kurve (+0.32 * hangOff), duckt sich bei hohem Tempo tief ueber den Tank (tuck)!
-    const tuckPitch = M.tuck * 0.36 - Math.max(0, -M.ax / 9.81) * 0.10;   // +vfRx kippt Oberkoerper nach vorn/unten!
-    const torsoW = vfKette(
-      bikeW,
+    const tuckPitch = M.tuck * 0.36 - Math.max(0, -M.ax / 9.81) * 0.10;
+    const torsoLoc = vfKette(
       vfT(torP[0] + hShiftX * 1.12, torP[1] + hShiftY - M.tuck * 0.045, torP[2] + M.tuck * 0.035),
       vfRz(M.hangOff * 0.30),
       vfRx(tuckPitch),
       vfT(-torP[0], -torP[1], -torP[2])
     );
+    const torsoW = vfMal(bikeW, torsoLoc);
 
-    // Helm: bleibt deutlich waagerechter zum Horizont (-55 % der Gesamt-Schraeglage!) und schaut in den Scheitelpunkt!
     const totalTorsoRoll = M.lean + M.hangOff * 0.30;
     const headCounterRoll = -totalTorsoRoll * 0.56;
-    const apexYaw = -M.hangOff * 0.24;     // Rechtskurve (+hangOff) -> Kopf dreht nach rechts (-vfRy)!
-    const headPitchUp = -tuckPitch * 0.72; // bei Aero-Tuck hebt Fahrer den Blick nach vorn!
+    const apexYaw = -M.hangOff * 0.24;
+    const headPitchUp = -tuckPitch * 0.72;
     const headW = vfKette(
       torsoW,
       vfT(neckP[0], neckP[1], neckP[2]),
@@ -425,23 +633,27 @@
       vfT(-neckP[0], -neckP[1], -neckP[2])
     );
 
-    // Linkes & rechtes Bein: kurveninneres Knie schwenkt weit heraus Richtung Asphalt (Knee-Down!),
-    // kurvenaeusseres Bein schmiegt sich eng an den Tank!
     const kMax = (P.kneeOutMaxDeg || 38) * Math.PI / 180;
     const legLW = vfKette(
       bikeW,
       vfT(hipL[0] + hShiftX * 0.85, hipL[1] + hShiftY, hipL[2]),
-      vfRy(M.kneeL * kMax * 0.55),     // Knie nach aussen-vorn (+X = links -> +vfRy dreht nach links!)
-      vfRz(-M.kneeL * kMax * 0.78),    // Abduktion nach links aussen!
+      vfRy(M.kneeL * kMax * 0.55),
+      vfRz(-M.kneeL * kMax * 0.78),
       vfT(-hipL[0], -hipL[1], -hipL[2])
     );
     const legRW = vfKette(
       bikeW,
       vfT(hipR[0] + hShiftX * 0.85, hipR[1] + hShiftY, hipR[2]),
-      vfRy(-M.kneeR * kMax * 0.55),    // Knie nach rechts aussen (-vfRy!)
-      vfRz(M.kneeR * kMax * 0.78),     // Abduktion nach rechts aussen!
+      vfRy(-M.kneeR * kMax * 0.55),
+      vfRz(M.kneeR * kMax * 0.78),
       vfT(-hipR[0], -hipR[1], -hipR[2])
     );
+
+    // 5. Exakte 2-Knochen-Arm-IK fuer linke & rechte Ober-/Unterarme + Haende (folgen Lenker & Hang-Off exakt!)
+    const armL = (rig.shoulderL && rig.elbowL && rig.wristL)
+      ? vfMotoArmIK(bikeW, torsoLoc, forkLoc, rig.shoulderL, rig.elbowL, rig.wristL) : null;
+    const armR = (rig.shoulderR && rig.elbowR && rig.wristR)
+      ? vfMotoArmIK(bikeW, torsoLoc, forkLoc, rig.shoulderR, rig.elbowR, rig.wristR) : null;
 
     // Alle animierten Teile in M.animW (auf voll + LOD!) eintragen
     const setMap = (sub) => {
@@ -458,6 +670,10 @@
         else if (n === rig.headPart) map.set(t, headW);
         else if (n === rig.legLPart) map.set(t, legLW);
         else if (n === rig.legRPart) map.set(t, legRW);
+        else if (armL && n === rig.upperArmLPart) map.set(t, armL.upperW);
+        else if (armL && n === rig.forearmLPart) map.set(t, armL.foreW);
+        else if (armR && n === rig.upperArmRPart) map.set(t, armR.upperW);
+        else if (armR && n === rig.forearmRPart) map.set(t, armR.foreW);
         else map.set(t, bikeW);
       }
       if (sub.glasTeile) {
@@ -480,18 +696,17 @@
     const lx = fz, lz = -fx;   // +X Modell (links) in Weltkoordinaten
     const rx = -fz, rz = fx;   // -X Modell (rechts) in Weltkoordinaten
 
-    // 1. Helm- / Cockpit-Ansicht (Ride-5-/MotoGP-Gefuehl: faehrt mit Hanging-Off & Tuck mit + 42 % Horizont-Stabilisierung!)
+    // 1. Helm- / Cockpit-Ansicht (Ride-5-/MotoGP-Gefuehl: faehrt mit Hanging-Off & Tuck mit + 44 % Horizont-Stabilisierung!)
     if (id === 'cockpit' || id === 'haube') {
       const P = M.P;
       const isHood = (id === 'haube');
       const ckEye = (!isHood && VF.modell && VF.modell.vrCockpit && VF.modell.vrCockpit.meta && Array.isArray(VF.modell.vrCockpit.meta.vr_eye))
         ? VF.modell.vrCockpit.meta.vr_eye : null;
-      const eyeY = ckEye ? (ckEye[1] - 0.025) : 1.44;
+      const eyeY = ckEye ? (ckEye[1] - 0.025) : 1.38;
       const eyeZ = ckEye ? (ckEye[2] - 0.075) : -0.02;
-      const baseY = isHood ? 1.24 : (eyeY - M.tuck * 0.14);
+      const baseY = isHood ? 1.18 : (eyeY - M.tuck * 0.14);
       const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * 0.12);
       const baseX = isHood ? 0.0 : (-M.hangOff * P.riderHangMax * 1.25);
-      // Auge rotiert mit Motorrad-Schraeglage um Reifen-Aufstandspunkt!
       const cL = Math.cos(M.lean), sL = Math.sin(M.lean);
       const xLoc = baseX * cL - baseY * sL;
       const yLoc = Math.max(0.42, baseX * sL + baseY * cL);
@@ -501,7 +716,6 @@
         yLoc * s,
         VF.y + (lz * xLoc + fz * zLoc) * s,
       ];
-      // Blick leicht in den Kurvenscheitelpunkt + 42 % Horizont-Ausgleich (spuerbare Schraeglage ohne Schwindel!)
       const apexRad = M.hangOff * 0.085;
       const rB = VF.h * Math.PI / 180 + apexRad;
       const bFx = Math.sin(rB), bFz = -Math.cos(rB);
@@ -518,14 +732,13 @@
       return kc;
     }
 
-    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher'): nah am schlanken Motorrad mit dynamischem Apex-Blick!
+    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher')
     if (id === 'verfolger' || id === 'nah' || id === 'naeher') {
       const nah = id === 'nah', naeher = id === 'naeher';
-      const hinten = (naeher ? 2.55 : nah ? 3.25 : 4.15) * s;
-      const hoehe  = (naeher ? 1.48 : nah ? 1.72 : 2.02) * s;
-      const zielH  = (naeher ? 0.96 : nah ? 1.02 : 1.08) * s;
+      const hinten = (naeher ? 2.55 : nah ? 3.25 : 4.05) * s;
+      const hoehe  = (naeher ? 1.38 : nah ? 1.56 : 1.76) * s;
+      const zielH  = (naeher ? 1.00 : nah ? 1.06 : 1.12) * s;
       const vor    = (naeher ? 5.0 : nah ? 6.5 : 8.0) * s;
-      // Kamera schwenkt weich zur Kurveninnenseite, damit man Schraeglage & Knee-Down optimal sieht!
       const apexBlick = M.hangOff * 0.14;
       const rK = VF.h * Math.PI / 180 + apexBlick;
       const fxK = Math.sin(rK), fzK = -Math.cos(rK);
