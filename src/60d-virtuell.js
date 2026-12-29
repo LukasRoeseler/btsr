@@ -546,7 +546,10 @@
   function vfMpZwangNorm(z) {
     if (!z || typeof z !== 'object') return null;
     const o = {};
-    if (typeof z.fg === 'string' && typeof VF_HANDLING_MODI !== 'undefined' && VF_HANDLING_MODI.some((m) => m.id === z.fg)) o.fg = z.fg;
+    if (typeof z.fg === 'string' && typeof VF_HANDLING_MODI !== 'undefined') {
+      const fgEff = (typeof VF_HANDLING_ENTFERNT !== 'undefined' && VF_HANDLING_ENTFERNT[z.fg]) || z.fg;
+      if (VF_HANDLING_MODI.some((m) => m.id === fgEff)) o.fg = fgEff;
+    }
     if (typeof z.spr === 'string' && typeof VF_SPRIT_STUFEN !== 'undefined' && VF_SPRIT_STUFEN.some((s) => s.id === z.spr)) o.spr = z.spr;
     if (typeof z.rei === 'string' && typeof VF_REIFEN_STUFEN !== 'undefined' && VF_REIFEN_STUFEN.some((s) => s.id === z.rei)) o.rei = z.rei;
     if (typeof z.auto === 'string' && z.auto) {
@@ -5380,7 +5383,7 @@
   // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
   // v2.1.24: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Simulation (librecorsa) ist neuer Standard.
   // Altes 'gt3' (sowie entferntes 'gran'/'acc') landet sauber in 'librecorsa'; 'rcdrift' landet in 'drift'.
-  const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt (Pacejka)' },
+  const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt' },
                             { id: 'rallye', name: 'Rallye' }, { id: 'drift', name: 'Drift' }];
   const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa', gt3: 'librecorsa', rcdrift: 'drift' };
   // Abtrieb fuer Profile ohne eigene Werte (VF_GT3 hat kein kV/kH): N je (m/s)^2 je Achse, etwa
@@ -15934,16 +15937,30 @@
         if (!(r > 0)) return;   // verborgen (Groesse 0): sonst 0/0 = NaN als Lenkwert
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
         applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
+        let dyVis = 0;
+        if (typeof vfIstMotorrad === 'function' && vfIstMotorrad()) {
+          const cy = rect.top + rect.height / 2, ry = rect.height / 2;
+          const dy = ry > 0 ? Math.max(-1, Math.min(1, (e.clientY - cy) / ry)) : 0;
+          const m = Math.abs(dy);
+          VF.touchMotoLeanY = m > 0.18 ? -Math.sign(dy) * Math.min(1, (m - 0.18) / 0.82) : 0;
+          dyVis = dy;
+        } else {
+          VF.touchMotoLeanY = 0;
+        }
         const kn = lenk.querySelector('.vf-touch-knauf');
         if (kn) {
           const maxX = Math.max(0, (lenk.clientWidth - kn.offsetWidth) / 2);
-          kn.style.transform = 'translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)';
+          const maxY = Math.max(0, (lenk.clientHeight - kn.offsetHeight) / 2);
+          kn.style.transform = dyVis
+            ? ('translate(' + (dx * Math.min(r * 0.55, maxX)) + 'px,' + (dyVis * Math.min(rect.height * 0.28, maxY)) + 'px)')
+            : ('translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)');
         }
       };
       const los = (e) => {
         if (zeiger === null || (e.pointerId !== undefined && e.pointerId !== zeiger)) return;
         zeiger = null;
         releaseSteerInput(SRC.TOUCH);
+        VF.touchMotoLeanY = 0;
         const kn = lenk.querySelector('.vf-touch-knauf');
         if (kn) kn.style.transform = '';
       };
@@ -16642,7 +16659,7 @@
     }
     vfHudBauen(schicht);
     vfCockpitHudKlasse();
-    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {};
+    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0;
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;
@@ -17692,7 +17709,7 @@
     const hId = rallyeZwang ? 'rallye' : (imZw || vfHandling());
     const hWahl = (dd) => {
       if (rallyeZwang) { showHudToast(t('Infinite Rallye nutzt automatisch das Rallye-Handling (DiRT).')); return; }
-      if (hErzw) { showHudToast(t('Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
+      if (hErzw) { showHudToast(t('Im Raum erzwungen: Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
       const i = Math.max(0, VF_HANDLING_MODI.findIndex((m) => m.id === hId));
       vfHandlingSetzen(VF_HANDLING_MODI[(i + dd + VF_HANDLING_MODI.length) % VF_HANDLING_MODI.length].id);
       vfGarageNeu();
@@ -17700,7 +17717,7 @@
     const hZeile = garWertZeile(t('Handling'), vfHandlingName(hId) + (hErzw ? ' (' + t('erzwungen') + ')' : ''), () => hWahl(-1), () => hWahl(1));
     if (imZw) {
       const hl = hZeile.querySelector('.gk-l'); hl.classList.add('opt-label');
-      hl.insertAdjacentHTML('beforeend', '<small>' + t('Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.') + '</small>');
+      hl.insertAdjacentHTML('beforeend', '<small>' + t('Im Raum fahren virtuelle Gäste Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.') + '</small>');
     }
     hZeile.dataset.vfHandling = hErzw ? 'erzwungen' : '1';
     rechts.appendChild(hZeile);

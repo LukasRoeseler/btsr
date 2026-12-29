@@ -6725,7 +6725,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.30</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.31</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12885,8 +12885,8 @@
           oder vom Pedal gehen. Beides vibriert und quietscht. Experimentell.</small></div>
         <select id="phys-mode">
           <option value="physik">Physik</option>
-          <option value="pacejka" selected>Sport (Pacejka)</option>
-          <option value="librecorsa">Simulation (LibreCorsa)</option>
+          <option value="pacejka" selected>Sport</option>
+          <option value="librecorsa">Simulation</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
           <option value="aus">RC-Direkt</option>
@@ -12894,14 +12894,14 @@
       <!-- BESTELLT: "Eventuell sage ich spaeter, dass das Uebersteuern abgeschaltet werden
            soll" - deshalb von Anfang an ein eigener Schalter. -->
       <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Sport, Simulation)
-          <small>Im Modus Sport (Pacejka) und Simulation (LibreCorsa). An: unter Vollgas in der Kurve und beim Anbremsen
+          <small>Im Modus Sport und Simulation. An: unter Vollgas in der Kurve und beim Anbremsen
           kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">LibreCorsa Echt-Tempo
-          <small>Nur im Modus Simulation (LibreCorsa) beim Fahren echter BLE-Autos. 100 % entspricht der
-          abgestimmten Echt-Bahn-Skalierung knapp unter Sport/Pacejka (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
+      <div class="opt-row"><div class="opt-label">Simulation Echt-Tempo
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der
+          abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
           Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
@@ -14222,11 +14222,11 @@
           der Gasse rollt.</small></div>
         <label class="tgl"><input type="checkbox" id="vib-box" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Heck kommt)
-          <small>Nur im Modus Pacejka. Ein kr&auml;ftiger Sto&szlig;, wenn das Heck ausbricht &ndash; je weiter, desto
+          <small>Nur im Modus Sport. Ein kr&auml;ftiger Sto&szlig;, wenn das Heck ausbricht &ndash; je weiter, desto
           st&auml;rker; kam es unter Gas, ein kurzer zweiter Sto&szlig; hinterher. Sagt dir: gegenlenken oder vom Gas.</small></div>
         <label class="tgl"><input type="checkbox" id="vib-rutschen" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Untersteuern (Front schiebt)
-          <small>Nur im Modus Pacejka. Leises Brummen im schwachen Motor, solange die Vorderr&auml;der wirklich
+          <small>Nur im Modus Sport. Leises Brummen im schwachen Motor, solange die Vorderr&auml;der wirklich
           &uuml;ber der Haftgrenze sind &ndash; zu schnell in die Kurve, das Auto schiebt geradeaus. Seit v1.1.42 nicht
           mehr bei blo&szlig;em Gasgeben (die Lenkentlastung unter Gas l&ouml;ste es vorher dauernd aus).</small></div>
         <label class="tgl"><input type="checkbox" id="vib-untersteuern" checked><span></span></label></div>
@@ -17902,7 +17902,7 @@
     "Aktuell kein pausierbarer Fahrbetrieb": "There is currently no driving session to pause",
     "Pause beendet: Mehrspieler aktiv": "Pause ended: multiplayer active",
     "RC (WIP)": "RC (WIP)",
-    "Alle: RC (WIP)": "All: RC (WIP)",
+    "Alle: RC-Direkt": "All: RC-Direct",
     "Arcade, nur viel extremer: wie ein Fernsteuerungsauto": "Arcade, only much more extreme: like a remote-control car",
     "Der Stick geht direkt ans Auto wie bei einer Fernsteuerung, ohne Gänge: Gas weg läuft in zwei Sekunden aus, die Bremse greift sofort, ein zweiter Bremsdruck im Stand fährt rückwärts. Lenkung, Bremse und Anzug stehen am Anschlag, kein Reifenverschleiß, kein Tankgewicht, Crashs ohne Schaden.": "The stick goes straight to the car like a remote control, without gears: lifting off coasts out in two seconds, the brake bites at once, a second brake press at standstill drives backwards. Steering, brake and acceleration are at the limit, no tyre wear, no fuel weight, crashes without damage.",
     "Aktuell keine Ergebnisse verfügbar. Nach einem Rennen stehen sie hier.": "No results available yet. They appear here after a race.",
@@ -18299,7 +18299,8 @@
     "Alle verbundenen Autos": "All connected cars",
     "Alle: Arcade": "All: Arcade",
     "Alle: Pro": "All: Pro",
-    "Alle: Pacejka": "All: Pacejka",
+    "Alle: Sport": "All: Sport",
+    "Alle: Simulation": "All: Simulation",
     "Alle: Sim+": "All: Sim+",
     "Automatisch": "Automatic",
     "Beste zuerst": "Best first",
@@ -19145,9 +19146,9 @@
     "Stufe MAX": "Level MAX",
     "Wann der Controller rüttelt: Schalten, ABS, Quietschen, Unter- und Übersteuern, Aufprall, Box.": "When the controller rumbles: shifting, ABS, squeal, under- and oversteer, impact, pit.",
     "v1.1.42 BESTELLT: jede Vibration soll etwas über das Renngeschehen sagen. Darum ein Schalter je Auslöser – leicht heißt Hinweis (Quietschen, Untersteuern, Box), stark heißt Ereignis (Aufprall, Heck kommt).": "v1.1.42, as ordered: every vibration should tell you something about the race. Hence one switch per trigger – light means a hint (squeal, understeer, pit), strong means an event (impact, rear steps out).",
-    "Nur im Modus Pacejka. Leises Brummen im schwachen Motor, solange die Vorderräder wirklich über der Haftgrenze sind – zu schnell in die Kurve, das Auto schiebt geradeaus. Seit v1.1.42 nicht mehr bei bloßem Gasgeben (die Lenkentlastung unter Gas löste es vorher dauernd aus).": "Pacejka mode only. A soft hum in the weak motor while the front wheels are really beyond the grip limit – too fast into the corner, the car pushes straight on. Since v1.1.42 no longer from merely accelerating (the steering relief under throttle triggered it constantly before).",
+    "Nur im Modus Sport. Leises Brummen im schwachen Motor, solange die Vorderräder wirklich über der Haftgrenze sind – zu schnell in die Kurve, das Auto schiebt geradeaus. Seit v1.1.42 nicht mehr bei bloßem Gasgeben (die Lenkentlastung unter Gas löste es vorher dauernd aus).": "Sport mode only. A soft hum in the weak motor while the front wheels are really beyond the grip limit – too fast into the corner, the car pushes straight on. Since v1.1.42 no longer from merely accelerating (the steering relief under throttle triggered it constantly before).",
     "Untersteuern (Front schiebt)": "Understeer (front pushes)",
-    "Nur im Modus Pacejka. Ein kräftiger Stoß, wenn das Heck ausbricht – je weiter, desto stärker; kam es unter Gas, ein kurzer zweiter Stoß hinterher. Sagt dir: gegenlenken oder vom Gas.": "Pacejka mode only. A strong jolt when the rear steps out – the further, the stronger; if it came under throttle, a short second jolt follows. Tells you: countersteer or lift.",
+    "Nur im Modus Sport. Ein kräftiger Stoß, wenn das Heck ausbricht – je weiter, desto stärker; kam es unter Gas, ein kurzer zweiter Stoß hinterher. Sagt dir: gegenlenken oder vom Gas.": "Sport mode only. A strong jolt when the rear steps out – the further, the stronger; if it came under throttle, a short second jolt follows. Tells you: countersteer or lift.",
     "Übersteuern (Heck kommt)": "Oversteer (rear steps out)",
     "Wie stark sich weich, mittel, hart und Regen unterscheiden. Der Regler bewegt alle Werte zugleich – Grip und Verschleiß – und zwar als Abstand zum Mittelreifen. Bei 0 rechnen alle drei Slicks wie mittel, bei 100 Prozent gilt die Tabelle (weich +20 % Grip und 2,6-facher Verschleiß, hart −15 % und 0,4-facher), darüber ist der Unterschied größer. Standard seit v1.1.42: 150 % (weich +30 % Grip und 3,4-facher Verschleiß, hart −22 % und 0,1-facher), bis 300 %. Steht die Reifensimulation darüber auf aus, fahren ohnehin alle den Mittelreifen, egal was hier steht.": "How much soft, medium, hard and wet differ. The slider moves all values at once – grip and wear – as the distance to the medium tyre. At 0 all three slicks behave like medium, at 100 percent the table applies (soft +20 % grip and 2.6× wear, hard −15 % and 0.4×), above that the difference is larger. Default since v1.1.42: 150 % (soft +30 % grip and 3.4× wear, hard −22 % and 0.1×), up to 300 %. If the tyre simulation above is off, everyone runs the medium tyre anyway, whatever is set here.",
     "An: In diesem Rennen gibt es keine weichen Reifen. Die Reifenwahl im Boxenschirm überspringt „weich“, und wer beim Start weiche Reifen drauf hat, bekommt mittlere – auch Spieler 2 und 3. Aus (Standard): alle Mischungen erlaubt.": "On: there are no soft tyres in this race. The tyre choice on the pit screen skips \"soft\", and anyone on soft tyres at the start gets mediums – players 2 and 3 too. Off (default): all compounds allowed.",
@@ -19437,7 +19438,7 @@
     "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen LibreCorsa in 1:1-Bahnskalierung für realistische Rundenzeiten und identisches Fahrverhalten (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Automatic, tyre model and fuel weight on, no tyre blankets. Runs the exact same 4-wheel vehicle model as virtual LibreCorsa at 1:1 track scale for realistic lap times and identical handling (downforce, ABS brakes, traction control, tyre window). Each assigned garage model drives with its own profile (power, weight, balance, gearbox). The rear only steps out with the switch “Oversteer” (off by default).",
     "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Abgestimmt auf den GT3 aus dem freien Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten): viel Grip, der mit dem Tempo durch Abtrieb weiter wächst, kräftiger Antritt, eine sehr starke Bremse mit ABS (die Lenkung bleibt beim Bremsen zum großen Teil), leichtes Untersteuern am Limit und ein Reifenfenster: kalt rutschen die Reifen, warm greifen sie am besten. Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Automatic, tyre model and fuel weight on, no tyre blankets. Tuned to the GT3 of the free racing simulator LibreCorsa (from its published measurements): lots of grip that keeps growing with speed through downforce, strong acceleration, very strong brakes with ABS (most of the steering stays while braking), slight understeer at the limit and a tyre window: cold tyres slide, warm ones grip best. The rear only steps out with the switch “Oversteer” (off by default).",
     "Übersteuern (Pacejka, LibreCorsa)": "Oversteer (Pacejka, LibreCorsa)",
-    "Im Modus Pacejka und LibreCorsa. An: unter Vollgas in der Kurve und beim Anbremsen kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du gegenlenkst oder vom Pedal gehst (höchstens 2 s). Aus (Vorgabe): das Auto lenkt nie von selbst weiter, nur das Schieben über die Vorderräder bleibt.": "In Pacejka and LibreCorsa mode. On: at full throttle in a corner and when braking into it the rear steps out, the car keeps turning in by itself and loses drive until you countersteer or come off the pedal (at most 2 s). Off (default): the car never keeps steering by itself, only pushing over the front wheels remains.",
+    "Im Modus Sport und Simulation. An: unter Vollgas in der Kurve und beim Anbremsen kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du gegenlenkst oder vom Pedal gehst (höchstens 2 s). Aus (Vorgabe): das Auto lenkt nie von selbst weiter, nur das Schieben über die Vorderräder bleibt.": "In Sport and Simulation mode. On: at full throttle in a corner and when braking into it the rear steps out, the car keeps turning in by itself and loses drive until you countersteer or come off the pedal (at most 2 s). Off (default): the car never keeps steering by itself, only pushing over the front wheels remains.",
     "Neues Fahrgefühl „LibreCorsa“ (WIP) für die echten Autos: abgestimmt auf den GT3 aus dem freien Rennsimulator LibreCorsa (nach dessen veröffentlichten Messwerten, kein Code übernommen): viel Grip, der mit dem Tempo durch Abtrieb wächst, kräftiger Antritt, eine sehr starke Bremse mit ABS (die Lenkung bleibt beim Bremsen zum großen Teil), leichtes Untersteuern am Limit und ein Reifenfenster. Das Heck kommt nur mit dem Schalter „Übersteuern“, ab Werk aus. Gran Hybrismo und Assetto Carrera sind entfernt; wer sie gewählt hatte (auch in gespeicherten Presets, Profilen und Meisterschaften, und im virtuellen Fahren), fährt jetzt LibreCorsa. Für Online-Bestzeiten mit LibreCorsa muss das Apps Script neu bereitgestellt werden.": "New driving feel “LibreCorsa” (WIP) for the real cars: tuned to the GT3 of the free racing simulator LibreCorsa (from its published measurements, no code taken): lots of grip that grows with speed through downforce, strong acceleration, very strong brakes with ABS (most of the steering stays while braking), slight understeer at the limit and a tyre window. The rear only steps out with the switch “Oversteer”, off by default. Gran Hybrismo and Assetto Carrera are removed; whoever had chosen them (also in saved presets, profiles and championships, and in virtual driving) now drives LibreCorsa. For online best times with LibreCorsa the Apps Script needs to be redeployed.",
     "DualSense: Trigger wie bei LibreCorsa": "DualSense: triggers as in LibreCorsa",
     "Der linke Trigger ist die Bremse: ein Widerstand, der nach unten fester wird; regelt das ABS, vibriert er, blockiert ein Rad, vibriert er langsamer. Der rechte ist das Gas: leichter Widerstand, drehen die Hinterräder durch oder regelt die Traktionskontrolle, vibriert er. Nahe der Haftgrenze summen beide leicht. Gilt, wenn Bremse und Gas auf den Triggern liegen und „Trigger-Vibration“ an ist. Die adaptiven Trigger erreicht nur WebHID: Chrome oder Edge am Rechner, einmal „Verbinden“.": "The left trigger is the brake: a resistance that gets firmer further down; when the ABS works it vibrates, when a wheel locks it vibrates more slowly. The right one is the throttle: light resistance, it vibrates when the rear wheels spin or the traction control cuts in. Near the grip limit both buzz lightly. Applies when brake and throttle are on the triggers and “Trigger vibration” is on. The adaptive triggers are only reachable through WebHID: Chrome or Edge on a computer, “Connect” once.",
@@ -20053,9 +20054,9 @@
     "Arcade-Fahrgefühl, Automatik, kein Tankverbrauch, kein Reifenverschleiß, kein Schaden, Rundenzeiten nur als Ton, keine Sektoren und kein Ambiente; Ansagen nur für Box und Akku. Die Ansicht wird Einfach.": "Arcade handling, automatic gearbox, no fuel use, no tyre wear, no damage, lap times as a tone only, no sectors and no ambience; announcements only for pit and battery. The view becomes Simple.",
     "Alle Menüs (ohne Tastenbelegung) auf die Werkseinstellung: Tank, Reifen, Schaden und alle Ansagen wie ausgeliefert. Die Ansicht wird Erweitert.": "All menus (except button mapping) back to factory settings: fuel, tyres, damage and all announcements as shipped. The view becomes Complex.",
     "Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.": "For several players: arcade handling, no damage, short races (5 laps), race standings announcements and ambience on.",
-    "Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.": "Pro (Pacejka), manual gearbox, normal fuel use and tyre wear (times 1), damage on, brake fade and three sectors.",
+    "Sport, Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.": "Sport, manual gearbox, normal fuel use and tyre wear (times 1), damage on, brake fade and three sectors.",
     "Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.": "How many options do you want to see? Simple shows only the most important ones, Complex all of them. You can switch at any time at the top of the options.",
-    "Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.": "How should the car feel? Arcade forgives a lot, Sim+ is balanced, Pro (Pacejka) and LibreCorsa are demanding.",
+    "Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Sport und Simulation sind fordernd.": "How should the car feel? Arcade forgives a lot, Sim+ is balanced, Sport and Simulation are demanding.",
     "Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?": "After every lap: announce the time or just the lap tone?",
     "Hintergrundgeräusche": "Background sounds",
     "Streckenambiente (Publikum, Umgebung) beim Fahren?": "Track ambience (crowd, surroundings) while driving?",
@@ -20331,9 +20332,10 @@
     "Realistisch (Original)": "Realistic (Original)",
     "Immer erlaubt": "Always allowed",
     "Nicht verbaut": "Not fitted",
-    "Hybrid-Echt (Pacejka)": "Hybrid-Real (Pacejka)",
+    "Hybrid-Echt": "Hybrid-Real",
     "RC-Direkt": "RC-Direct",
-    "LibreCorsa Echt-Tempo": "LibreCorsa Real Speed",
+    "Simulation Echt-Tempo": "Simulation Real Speed",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt). Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. 100% matches the tuned real-track scaling just below Sport (GT3 up to ~86% BLE throttle, +12% launch). Virtual driving stays 1:1 unchanged.",
     "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "This car has no factory traction control (adjustable under Options > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "This car has no factory ABS (adjustable under Options > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein TC (unter Optionen > Virtuell anpassbar).": "This car has no factory TC (adjustable under Options > Virtual).",
@@ -20633,8 +20635,8 @@
     "Virtuelles Fahren: Neue echte Rennstrecke Racepark Meppen (WIP) aus OpenStreetMap (Circuit Meppen), Copernicus-Höhenprofil (EU-DEM 25 m) und Satelliten-Auslaufzonen im 1:1-GT3-Maßstab. Sie bietet den echten ~2,12 km langen Kurs im Uhrzeigersinn mit Querneigung, Kiesbetten, Asphalt-Auslaufzonen, schwarz-weißen Randsteinen mit Kunstrasen und Fahrwerksrattern, linker Boxengasse, Leitplanken und Reifenstapeln sowie der markanten 3D-Szenerie mit dem 131 m hohen bemalten Kühlturm, dem ehemaligen Kraftwerk, Boxengebäude, Startampel-Gantry und OSM-Waldgürtel.": "Virtual driving: Added the real Racepark Meppen (WIP) circuit built from OpenStreetMap (Circuit Meppen), Copernicus EU-DEM 25 m elevation and satellite-derived run-off zones in 1:1 GT3 scale. Features the authentic ~2.12 km clockwise layout with corner banking, gravel traps, asphalt run-offs, charcoal-and-white kerbs with astroturf and suspension chatter, left-side pit lane, guardrails and tire stacks, plus custom 3D scenery featuring the iconic 131 m painted cooling tower, former power station, pit building, start-lights gantry and surrounding OSM woodland.",
     "Im virtuellen Mehrspieler übernehmen Gäste jetzt die Streckenumgebung des Hosts (Boden wie Rasen oder Eiche, Fahrbahnbelag, Tageszeit, Bewölkung, Zimmerwände, Bäume, Leitplanken, flache oder erhabene Randstreifen und Schnee), ohne ihre eigenen Solo-Einstellungen zu überschreiben. RC Stunt Copter und RC Flugzeug funktionieren jetzt im Mehrspieler (Internet und WLAN) mit synchronisierter Umgebung, 20-Hz-Positions- und Höhenübertragung sowie 3D-Darstellung fliegender Mitspieler inklusive drehender Rotoren bzw. Propeller.": "Virtual multiplayer now synchronizes the host's track surroundings (floor such as grass or oak, track surface, time of day, clouds, room walls, trees, barriers, flat or raised kerbs, and snow) for all guests without changing their solo settings. RC Stunt Copter and RC Airplane now work in multiplayer (Internet and Wi-Fi) with synchronized surroundings, 20 Hz 3D position and altitude streaming, and 3D rendering of remote aircraft with spinning rotors and propellers.",
     "Tägliches Training": "Daily Practice",
-    "Tägliches Training (Pacejka)": "Daily Practice (Pacejka)",
-    "Tägliches Training (GT3)": "Daily Practice (GT3)",
+    "Tägliches Training (Hybrid-Echt)": "Daily Practice (Hybrid-Real)",
+    "Tägliches Training (Simulation)": "Daily Practice (Simulation)",
     "Für alle erzwingen": "Enforce for everyone",
     "Strecke: immer identisch": "Track: always identical",
     "Streckenumgebung": "Track surroundings",
@@ -20681,9 +20683,9 @@
     "Drivatare verbessert (WIP): \"Online-Drivatare laden\" findet jetzt auch die Community- und Challenge-Zeiten der gelegten Strecke (auch gespiegelt), nicht nur die Streckenzeiten. Jeder Drivatar hat einen eigenen Fahrcharakter aus der Spur der Person: wo sie spät bremst oder früh Gas gibt, und wie stark ihre Runden streuen. Echte NPCs werden dadurch nie schneller als das MAX-Profil, im Mittel fahren echte und virtuelle NPCs weiter die Zielzeit. Im Rennstand steht der Name der Person neben dem Helm, in der Startaufstellung mit Herkunft (Challenge, Community, Streckenzeiten), im virtuellen Fahren zeigt die Moduszeile den Drivatar vor dir. Das KI-Fenster nennt Herkunft, Brems-/Gaspunkte und Streuung. Mit dem neu bereitgestellten Apps Script lädt alles in einer Abfrage.": "Improved drivatars (WIP): \"Load online drivatars\" now also finds the community and challenge times of the current track (mirrored too), not just the track times. Each drivatar has its own driving character from the person's trace: where they brake late or get on the throttle early, and how much their laps vary. Real NPCs never get faster than the MAX profile because of it; on average real and virtual NPCs still hit the target lap time. The standings show the person's name next to the helmet, the grid screen also shows the source (challenge, community, track times), and in virtual driving the mode line shows the drivatar ahead of you. The AI window lists source, braking/throttle points and lap spread. With the redeployed Apps Script everything loads in one request.",
     "Versatz": "Offset",
     "Lokaler Zwilling synchroner (WIP): Das Zwillingsauto folgt im Internet-Mehrspieler jetzt der hochgerechneten Lage deines Partners im selben Moment statt seiner Lage von vor 0,1 bis 2 Sekunden. Es lernt seine eigene Reaktionszeit (Bluetooth und Motor) und bremst oder beschleunigt um diese Zeit früher, wenn der Partner ungewohnt bremst. Über den EU-Server und P2P liegt der Versatz in der Simulation im Mittel unter 0,1 s (vorher rund 0,1 s mit festem Nachlauf), über das Apps-Script-Relais bei etwa 0,2 s statt 1,1 s. Beim langsamen Relais kann der Zwilling nach einer plötzlichen Vollbremsung des Partners kurz vorbeirollen und wartet dann. Der aktuelle Versatz steht in der Zwillingszeile des Mehrspieler-Stands (\"Versatz 0,12 s\"). Weiterhin nie schneller als das sichere Profil, Randhalt bei Abflug des Partners bleibt.": "Local Twin in better sync (WIP): in Internet Multiplayer the twin car now follows your partner's predicted position at the same moment instead of where they were 0.1 to 2 seconds ago. It learns its own reaction time (Bluetooth and motor) and brakes or accelerates that much earlier when the partner brakes unexpectedly. Over the EU server and P2P the simulated offset is below 0.1 s on average (before: about 0.1 s with a constant lag), over the Apps Script relay about 0.2 s instead of 1.1 s. On the slow relay the twin may roll a little past the spot where the partner suddenly stopped and then waits. The current offset is shown in the twin line of the multiplayer standings (\"Offset 0.12 s\"). Still never faster than the safe profile; it still pulls over when the partner leaves the track.",
-    "Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt": "Virtual guests drive Pacejka (like real CH cars) because the host drives real cars",
-    "Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.": "Enforced in the room: Pacejka (like real CH cars), because the host drives real cars.",
-    "Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.": "In this room virtual guests drive Pacejka (like real CH cars) because the host drives real cars. Your own choice applies again outside the room.",
+    "Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt": "Virtual guests drive Hybrid-Real (like real CH cars) because the host drives real cars",
+    "Im Raum erzwungen: Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt.": "Enforced in the room: Hybrid-Real (like real CH cars), because the host drives real cars.",
+    "Im Raum fahren virtuelle Gäste Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.": "In this room virtual guests drive Hybrid-Real (like real CH cars) because the host drives real cars. Your own choice applies again outside the room.",
     "Virtuelle Gäste in einem echten Rennen fahren automatisch Pacejka (WIP): Fährt der Host im Internet-Multiplayer echte Autos und jemand tritt virtuell bei, fährt der virtuelle Gast in diesem Raum automatisch \"Pacejka (wie echte CH Autos)\", damit der Lokale Zwilling des Hosts mithalten kann. Das gilt auch beim Einsteigen in ein laufendes Rennen und wenn der Host Einstellungen ändert. Die eigene Handling-Wahl des Gasts bleibt unverändert und gilt wieder außerhalb des Raums. Hubschrauber und Flugzeug fahren wie gewählt. Der Raumüberblick nennt die Regel, und in der virtuellen Garage steht Handling im Raum als erzwungen. Ältere App-Versionen laufen unverändert weiter.": "Virtual guests in a real race drive Pacejka automatically (WIP): when the host of an Internet Multiplayer room drives real cars and someone joins virtually, the virtual guest automatically drives \"Pacejka (like real CH cars)\" in that room, so the host's Local Twin can keep up. This also applies when joining a running race and when the host changes settings. The guest's own handling choice stays untouched and applies again outside the room. Helicopters and planes drive as chosen. The room overview states the rule, and the virtual garage shows Handling as enforced while in the room. Older app versions keep working unchanged.",
     "Zeiten für Handling: {h}": "Times for handling: {h}",
     "Raumoptionen": "Room options",
@@ -23033,7 +23035,7 @@
     "Gas geben": "Accelerate",
     "Bremsen": "Braking",
     "Fahrgefühl: Arcade": "Driving feel: Arcade",
-    "Fahrgefühl: Pacejka": "Driving feel: Pacejka",
+    "Fahrgefühl: Sport": "Driving feel: Sport",
     "Beschleunigung": "Acceleration",
     "Boxen-Minispiel": "Pit minigame",
     "Geschafft": "Done",
@@ -23608,7 +23610,9 @@
     "Aktuell kein pausierbarer Fahrbetrieb": "No hay ninguna sesión de conducción que pausar",
     "Pause beendet: Mehrspieler aktiv": "Pausa terminada: multijugador activo",
     "RC (WIP)": "RC (WIP)",
-    "Alle: RC (WIP)": "Todos: RC (WIP)",
+    "Alle: RC-Direkt": "Todos: RC-Directo",
+    "Alle: Sport": "Todos: Sport",
+    "Alle: Simulation": "Todos: Simulación",
     "Arcade, nur viel extremer: wie ein Fernsteuerungsauto": "Arcade, pero mucho más extremo: como un coche teledirigido",
     "Der Stick geht direkt ans Auto wie bei einer Fernsteuerung, ohne Gänge: Gas weg läuft in zwei Sekunden aus, die Bremse greift sofort, ein zweiter Bremsdruck im Stand fährt rückwärts. Lenkung, Bremse und Anzug stehen am Anschlag, kein Reifenverschleiß, kein Tankgewicht, Crashs ohne Schaden.": "El stick va directo al coche como un mando a distancia, sin marchas: al soltar el gas rueda dos segundos, el freno actúa al instante y una segunda pulsación parado va marcha atrás. Dirección, freno y aceleración al máximo, sin desgaste de neumáticos, sin peso de combustible, choques sin daño.",
     "Aktuell keine Ergebnisse verfügbar. Nach einem Rennen stehen sie hier.": "Aún no hay resultados. Aparecerán aquí después de una carrera.",
@@ -24034,9 +24038,9 @@
     "fährt bei dir": "corre en tu casa",
     "nur online": "solo en línea",
     "Karte: Ring = nur online, hohl = NPC eines anderen, blass = dein Zwilling": "Mapa: anillo = solo en línea, hueco = NPC de otro jugador, pálido = tu gemelo",
-    "Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt": "Los invitados virtuales conducen Pacejka (como los coches CH reales) porque el anfitrión conduce coches reales",
-    "Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.": "Forzado en la sala: Pacejka (como los coches CH reales), porque el anfitrión conduce coches reales.",
-    "Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.": "En esta sala los invitados virtuales conducen Pacejka (como los coches CH reales) porque el anfitrión conduce coches reales. Tu propia elección vuelve a valer fuera de la sala.",
+    "Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt": "Los invitados virtuales conducen Híbrido-Real (como los coches CH reales) porque el anfitrión conduce coches reales",
+    "Im Raum erzwungen: Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt.": "Forzado en la sala: Híbrido-Real (como los coches CH reales), porque el anfitrión conduce coches reales.",
+    "Im Raum fahren virtuelle Gäste Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.": "En esta sala los invitados virtuales conducen Híbrido-Real (como los coches CH reales) porque el anfitrión conduce coches reales. Tu propia elección vuelve a valer fuera de la sala.",
     "Versatz": "Desfase",
     // v1.9.14 Drivatare
     "Streckenzeiten": "Tiempos del circuito",
@@ -24060,8 +24064,8 @@
     "Positionsdaten veraltet": "datos de posición desactualizados",
     "kein Mitspieler im Rennen": "ningún otro jugador en la carrera",
     "Tägliches Training": "Entrenamiento diario",
-    "Tägliches Training (Pacejka)": "Entrenamiento diario (Pacejka)",
-    "Tägliches Training (GT3)": "Entrenamiento diario (GT3)",
+    "Tägliches Training (Hybrid-Echt)": "Entrenamiento diario (Híbrido-Real)",
+    "Tägliches Training (Simulation)": "Entrenamiento diario (Simulación)",
     "Für alle erzwingen": "Forzar para todos",
     "Strecke: immer identisch": "Pista: siempre idéntica",
     "Streckenumgebung": "Entorno de la pista",
@@ -24351,9 +24355,10 @@
     "Realistisch (Original)": "Realista (Original)",
     "Immer erlaubt": "Siempre permitidas",
     "Nicht verbaut": "No equipado",
-    "Hybrid-Echt (Pacejka)": "Híbrido-Real (Pacejka)",
+    "Hybrid-Echt": "Híbrido-Real",
     "RC-Direkt": "RC-Directo",
-    "LibreCorsa Echt-Tempo": "Velocidad Real LibreCorsa",
+    "Simulation Echt-Tempo": "Velocidad Real Simulación",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt). Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. El 100 % equivale a la escala de pista real justo por debajo de Sport (GT3 hasta ~86 % de gas BLE, +12 % de salida). La conducción virtual sigue 1:1 sin cambios.",
     "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "Este coche no tiene control de tracción de serie (ajustable en Opciones > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "Este coche no tiene ABS de serie (ajustable en Opciones > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein TC (unter Optionen > Virtuell anpassbar).": "Este coche no tiene TC de serie (ajustable en Opciones > Virtual).",
@@ -24569,9 +24574,9 @@
     "Arcade-Fahrgefühl, Automatik, kein Tankverbrauch, kein Reifenverschleiß, kein Schaden, Rundenzeiten nur als Ton, keine Sektoren und kein Ambiente; Ansagen nur für Box und Akku. Die Ansicht wird Einfach.": "Conducción arcade, cambio automático, sin consumo, sin desgaste de neumáticos, sin daños, tiempos de vuelta solo como tono, sin sectores ni ambiente; anuncios solo para boxes y batería. La vista pasa a Sencillo.",
     "Alle Menüs (ohne Tastenbelegung) auf die Werkseinstellung: Tank, Reifen, Schaden und alle Ansagen wie ausgeliefert. Die Ansicht wird Erweitert.": "Todos los menús (salvo la asignación de botones) a los valores de fábrica: combustible, neumáticos, daños y todos los anuncios como vienen. La vista pasa a Avanzado.",
     "Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.": "Para varios jugadores: conducción arcade, sin daños, carreras cortas (5 vueltas), anuncios de clasificación y ambiente activados.",
-    "Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.": "Pro (Pacejka), cambio manual, consumo y desgaste normales (por 1), daños activados, fatiga de frenos y tres sectores.",
+    "Sport, Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.": "Sport, cambio manual, consumo y desgaste normales (por 1), daños activados, fatiga de frenos y tres sectores.",
     "Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.": "¿Cuántas opciones quieres ver? Sencillo muestra solo las más importantes, Avanzado todas. Puedes cambiar en cualquier momento arriba en las opciones.",
-    "Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.": "¿Cómo debe sentirse el coche? Arcade perdona mucho, Sim+ es equilibrado, Pro (Pacejka) y LibreCorsa son exigentes.",
+    "Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Sport und Simulation sind fordernd.": "¿Cómo debe sentirse el coche? Arcade perdona mucho, Sim+ es equilibrado, Sport y Simulación son exigentes.",
     "Rundenzeiten": "Tiempos de vuelta",
     "Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?": "Tras cada vuelta: ¿anunciar el tiempo o solo el tono de vuelta?",
     "Hintergrundgeräusche": "Sonidos de fondo",
@@ -25123,7 +25128,7 @@
     "DualSense: Trigger wie bei LibreCorsa": "DualSense: gatillos como en LibreCorsa",
     "Der linke Trigger ist die Bremse: ein Widerstand, der nach unten fester wird; regelt das ABS, vibriert er, blockiert ein Rad, vibriert er langsamer. Der rechte ist das Gas: leichter Widerstand, drehen die Hinterräder durch oder regelt die Traktionskontrolle, vibriert er. Nahe der Haftgrenze summen beide leicht. Gilt, wenn Bremse und Gas auf den Triggern liegen und „Trigger-Vibration“ an ist. Die adaptiven Trigger erreicht nur WebHID: Chrome oder Edge am Rechner, einmal „Verbinden“.": "El gatillo izquierdo es el freno: una resistencia que se endurece hacia abajo; cuando actúa el ABS vibra, si se bloquea una rueda vibra más despacio. El derecho es el acelerador: resistencia ligera, vibra cuando patinan las ruedas traseras o actúa el control de tracción. Cerca del límite de agarre ambos zumban levemente. Se aplica cuando freno y acelerador están en los gatillos y «Vibración de gatillos» está activada. Los gatillos adaptativos solo son accesibles por WebHID: Chrome o Edge en el ordenador, «Conectar» una vez.",
     "Übersteuern (Pacejka, LibreCorsa)": "Sobreviraje (Pacejka, LibreCorsa)",
-    "Im Modus Pacejka und LibreCorsa. An: unter Vollgas in der Kurve und beim Anbremsen kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du gegenlenkst oder vom Pedal gehst (höchstens 2 s). Aus (Vorgabe): das Auto lenkt nie von selbst weiter, nur das Schieben über die Vorderräder bleibt.": "En los modos Pacejka y LibreCorsa. Activado: a fondo en curva y al frenar en la entrada la trasera derrapa, el coche sigue girando solo y pierde tracción hasta que contravolantees o sueltes el pedal (como máximo 2 s). Desactivado (por defecto): el coche nunca sigue girando solo, solo queda el empuje de las ruedas delanteras.",
+    "Im Modus Sport und Simulation. An: unter Vollgas in der Kurve und beim Anbremsen kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du gegenlenkst oder vom Pedal gehst (höchstens 2 s). Aus (Vorgabe): das Auto lenkt nie von selbst weiter, nur das Schieben über die Vorderräder bleibt.": "En los modos Sport y Simulación. Activado: a fondo en curva y al frenar en la entrada la trasera derrapa, el coche sigue girando solo y pierde tracción hasta que contravolantees o sueltes el pedal (como máximo 2 s). Desactivado (por defecto): el coche nunca sigue girando solo, solo queda el empuje de las ruedas delanteras.",
     "LibreCorsa (WIP)": "LibreCorsa (WIP)",
     "Alle: LibreCorsa (WIP)": "Todos: LibreCorsa (WIP)",
     "GT3 wie im Rennsimulator LibreCorsa: Abtrieb, starke Bremse, Reifenfenster": "GT3 como en el simulador LibreCorsa: carga aerodinámica, frenos fuertes, ventana de neumáticos",
@@ -26193,7 +26198,7 @@
     "Gas geben": "Acelerar",
     "Bremsen": "Frenar",
     "Fahrgefühl: Arcade": "Sensación de conducción: Arcade",
-    "Fahrgefühl: Pacejka": "Sensación de conducción: Pacejka",
+    "Fahrgefühl: Sport": "Sensación de conducción: Sport",
     "Beschleunigung": "Aceleración",
     "Untersteuern": "Subviraje",
     "Boxen-Minispiel": "Minijuego de boxes",
@@ -38791,7 +38796,7 @@
       if (typeof im !== 'undefined' && im && im.an) {
         inRaum = true;
         const fest = !!(im.raum && im.raum.fest);
-        const rName = fest ? t(im.raum.rname || 'Tägliches Training') : (im.code || '');
+        const rName = fest ? (typeof imFestRaumName === 'function' ? imFestRaumName(im.raum) : t(im.raum.rname || 'Tägliches Training')) : (im.code || '');
         const host = typeof imIstHost === 'function' && imIstHost();
         text = (host ? t('Host:') : t('Raum:')) + ' ' + rName;
       } else if (mpAppHost.laeuft) {
@@ -40373,7 +40378,7 @@
     // "nach X Sekunden": 20 s Arcade ab Beginn des Schritts (der Clip zaehlt mit).
     { id: 'arcade', titel: 'Fahrgefühl: Arcade', clip: 'arcade', min: 20, modus: 'bahn' },
     { id: 'arcade_boden', titel: 'Fahrgefühl: Arcade', clip: 'arcade_boden', min: 20, modus: 'boden' },
-    { id: 'pacejka', titel: 'Fahrgefühl: Pacejka', clip: 'pacejka', vorher: 'pacejka' },
+    { id: 'pacejka', titel: 'Fahrgefühl: Sport', clip: 'pacejka', vorher: 'pacejka' },
     { id: 'beschleunigung', titel: 'Beschleunigung', clip: 'beschleunigung', min: 6 },
     { id: 'untersteuern', titel: 'Untersteuern', clip: 'untersteuern', min: 10 },
     // Rueckwaertsgang, wie er mit den Einstellungen der Einfuehrung (Pacejka, Automatik) geht:
@@ -50505,7 +50510,10 @@
   function vfMpZwangNorm(z) {
     if (!z || typeof z !== 'object') return null;
     const o = {};
-    if (typeof z.fg === 'string' && typeof VF_HANDLING_MODI !== 'undefined' && VF_HANDLING_MODI.some((m) => m.id === z.fg)) o.fg = z.fg;
+    if (typeof z.fg === 'string' && typeof VF_HANDLING_MODI !== 'undefined') {
+      const fgEff = (typeof VF_HANDLING_ENTFERNT !== 'undefined' && VF_HANDLING_ENTFERNT[z.fg]) || z.fg;
+      if (VF_HANDLING_MODI.some((m) => m.id === fgEff)) o.fg = fgEff;
+    }
     if (typeof z.spr === 'string' && typeof VF_SPRIT_STUFEN !== 'undefined' && VF_SPRIT_STUFEN.some((s) => s.id === z.spr)) o.spr = z.spr;
     if (typeof z.rei === 'string' && typeof VF_REIFEN_STUFEN !== 'undefined' && VF_REIFEN_STUFEN.some((s) => s.id === z.rei)) o.rei = z.rei;
     if (typeof z.auto === 'string' && z.auto) {
@@ -55339,7 +55347,7 @@
   // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
   // v2.1.24: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Simulation (librecorsa) ist neuer Standard.
   // Altes 'gt3' (sowie entferntes 'gran'/'acc') landet sauber in 'librecorsa'; 'rcdrift' landet in 'drift'.
-  const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt (Pacejka)' },
+  const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt' },
                             { id: 'rallye', name: 'Rallye' }, { id: 'drift', name: 'Drift' }];
   const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa', gt3: 'librecorsa', rcdrift: 'drift' };
   // Abtrieb fuer Profile ohne eigene Werte (VF_GT3 hat kein kV/kH): N je (m/s)^2 je Achse, etwa
@@ -65893,16 +65901,30 @@
         if (!(r > 0)) return;   // verborgen (Groesse 0): sonst 0/0 = NaN als Lenkwert
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
         applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
+        let dyVis = 0;
+        if (typeof vfIstMotorrad === 'function' && vfIstMotorrad()) {
+          const cy = rect.top + rect.height / 2, ry = rect.height / 2;
+          const dy = ry > 0 ? Math.max(-1, Math.min(1, (e.clientY - cy) / ry)) : 0;
+          const m = Math.abs(dy);
+          VF.touchMotoLeanY = m > 0.18 ? -Math.sign(dy) * Math.min(1, (m - 0.18) / 0.82) : 0;
+          dyVis = dy;
+        } else {
+          VF.touchMotoLeanY = 0;
+        }
         const kn = lenk.querySelector('.vf-touch-knauf');
         if (kn) {
           const maxX = Math.max(0, (lenk.clientWidth - kn.offsetWidth) / 2);
-          kn.style.transform = 'translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)';
+          const maxY = Math.max(0, (lenk.clientHeight - kn.offsetHeight) / 2);
+          kn.style.transform = dyVis
+            ? ('translate(' + (dx * Math.min(r * 0.55, maxX)) + 'px,' + (dyVis * Math.min(rect.height * 0.28, maxY)) + 'px)')
+            : ('translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)');
         }
       };
       const los = (e) => {
         if (zeiger === null || (e.pointerId !== undefined && e.pointerId !== zeiger)) return;
         zeiger = null;
         releaseSteerInput(SRC.TOUCH);
+        VF.touchMotoLeanY = 0;
         const kn = lenk.querySelector('.vf-touch-knauf');
         if (kn) kn.style.transform = '';
       };
@@ -66601,7 +66623,7 @@
     }
     vfHudBauen(schicht);
     vfCockpitHudKlasse();
-    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {};
+    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0;
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;
@@ -67651,7 +67673,7 @@
     const hId = rallyeZwang ? 'rallye' : (imZw || vfHandling());
     const hWahl = (dd) => {
       if (rallyeZwang) { showHudToast(t('Infinite Rallye nutzt automatisch das Rallye-Handling (DiRT).')); return; }
-      if (hErzw) { showHudToast(t('Im Raum erzwungen: Pacejka (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
+      if (hErzw) { showHudToast(t('Im Raum erzwungen: Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
       const i = Math.max(0, VF_HANDLING_MODI.findIndex((m) => m.id === hId));
       vfHandlingSetzen(VF_HANDLING_MODI[(i + dd + VF_HANDLING_MODI.length) % VF_HANDLING_MODI.length].id);
       vfGarageNeu();
@@ -67659,7 +67681,7 @@
     const hZeile = garWertZeile(t('Handling'), vfHandlingName(hId) + (hErzw ? ' (' + t('erzwungen') + ')' : ''), () => hWahl(-1), () => hWahl(1));
     if (imZw) {
       const hl = hZeile.querySelector('.gk-l'); hl.classList.add('opt-label');
-      hl.insertAdjacentHTML('beforeend', '<small>' + t('Im Raum fahren virtuelle Gäste Pacejka (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.') + '</small>');
+      hl.insertAdjacentHTML('beforeend', '<small>' + t('Im Raum fahren virtuelle Gäste Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt. Deine eigene Wahl gilt wieder außerhalb des Raums.') + '</small>');
     }
     hZeile.dataset.vfHandling = hErzw ? 'erzwungen' : '1';
     rechts.appendChild(hZeile);
@@ -76056,6 +76078,8 @@
       wheelieRate: 0,
       rearSlip: 0,          // Hinterrad-Schlupf (0..1)
       frontSlip: 0,
+      leanY: 0,             // -1 = nach hinten/aufrecht (Luftbremse, mehr Heckgrip, Wheelie), +1 = nach vorn/Tuck (Aero, Anti-Wheelie, Stoppie)
+      leanYCmd: 0,
       tuck: 0,              // 0 = aufrecht, 1 = voller Aero-Tuck hinter Tank/Cockpit
       hangOff: 0,           // -1..+1 weicher Fahrer-Koerperverlagerungs-Anteil (+ = rechts)
       kneeL: 0, kneeR: 0,   // 0..1 Knie-Abspreizung links / rechts (Knee-Down!)
@@ -76122,9 +76146,34 @@
     return K.triggerShift.call(this, dir, quelle);
   }
 
+  // v2.1.31: Laengs-Gewichtsverlagerung des Fahrers (wie MotoGP 3 URT):
+  //   +1 = nach vorn lehnen (Linker Stick hoch / Shift / E / Touch-Lenkfeld hoch)
+  //   -1 = nach hinten lehnen / aufrichten (Linker Stick runter / Ctrl / Q / Touch-Lenkfeld runter)
+  function vfMotoLeanYEingabe(override) {
+    if (typeof override === 'number' && Number.isFinite(override)) {
+      return Math.max(-1, Math.min(1, override));
+    }
+    let val = 0;
+    const sL = (typeof VF !== 'undefined' && VF) ? VF.stickL : null;
+    const padMs = (typeof VF_DREH_PAD_MS === 'number') ? VF_DREH_PAD_MS : 450;
+    if (sL && performance.now() - sL.t < padMs && Number.isFinite(sL.y)) {
+      val += -sL.y;   // Standard-Gamepad: axes[1] = -1 hoch (vor), +1 runter (zurueck)
+    }
+    if (!(typeof VF !== 'undefined' && VF && VF.p2 && VF.p2.getauscht)) {
+      if (typeof VF !== 'undefined' && VF && typeof VF.touchMotoLeanY === 'number' && Number.isFinite(VF.touchMotoLeanY)) {
+        val += VF.touchMotoLeanY;
+      }
+      if (typeof keys !== 'undefined' && keys && typeof keys.has === 'function') {
+        if (keys.has('Shift') || keys.has('e')) val += 1;
+        if (keys.has('Control') || keys.has('q')) val -= 1;
+      }
+    }
+    return Math.max(-1, Math.min(1, val));
+  }
+
   // Haupt-Teilschritt (500 Hz) fuer Rennmotorraeder: Gegenlenken, Sturzschub, Trail-Braking-Aufstellmoment,
-  // Wheelie/Stoppie, Gabeltauchen, kombinierter Reibkreis & kontrollierbarer Powerslide.
-  function vfMotoTeil(sdt, st, steerRoh) {
+  // MotoGP-Laengsbalance (linker Stick Y: vor/zurueck), Wheelie/Stoppie, Gabeltauchen, kombinierter Reibkreis & Powerslide.
+  function vfMotoTeil(sdt, st, steerRoh, leanYOpt) {
     const id = typeof vfAutoWahl === 'function' ? vfAutoWahl() : 'cb400_84';
     if (!VF.moto || VF.moto.id !== id) VF.moto = vfMotoNeu(id);
     const M = VF.moto, P = M.P;
@@ -76145,6 +76194,11 @@
     gasIn = Math.max(0, Math.min(1, gasIn * (M.gasKappe !== undefined ? M.gasKappe : 1)));
     brIn = Math.max(0, Math.min(1, Math.max(brIn, M.bremsMin || 0)));
     M.gasAlt = gasIn; M.bremseAlt = brIn;
+    // Laengs-Balance des Fahrers (-1 = zurueck/aufrecht, 0 = neutral, +1 = nach vorn/Tuck)
+    M.leanYCmd = vfMotoLeanYEingabe(leanYOpt);
+    M.leanY += (M.leanYCmd - M.leanY) * Math.min(1, sdt * 7.5);
+    const leanFwd = Math.max(0, M.leanY);
+    const leanBack = Math.max(0, -M.leanY);
     // Automatik darf nie im Leerlauf haengen bleiben (wie 40-physics.js Z. 2767): bei Gas sofort 1. Gang einlegen!
     const autoShiftAn = !e || !e.config || e.config.autoShift !== false;
     if (autoShiftAn && st && st.driveMode === 'neutral' && gasIn > 0.02) {
@@ -76190,17 +76244,21 @@
     const kmhEcht = v * 3.6;
     const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04));
     const speedBlend = Math.max(0, Math.min(1, (kmhEcht - 6) / 28));
-    const steerCmd = Math.max(-1, Math.min(1, steerRoh));
-    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * 0.22 * speedBlend;
+    // Bei starkem Wheelie hat das abgehobene Vorderrad weniger Lenkautoritaet
+    const airSteer = Math.max(0.32, 1 - Math.max(0, M.wheelie - 0.08) * 2.2);
+    const steerCmd = Math.max(-1, Math.min(1, steerRoh)) * airSteer;
+    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * (0.22 + 0.06 * leanFwd - 0.05 * leanBack) * speedBlend;
     const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45;
 
     const gyro = 1 + v * P.gyroFaktor;
-    const omegaN = (6.6 / Math.sqrt(gyro));
+    // Gewicht nach vorn belastet Vorderrad fuer leicht knackigeres Einlenken (+7 %), nach hinten ruhiger Geradeauslauf
+    const agilF = 1 + 0.07 * leanFwd - 0.05 * leanBack;
+    const omegaN = (6.6 / Math.sqrt(gyro)) * agilF;
     const zeta = 0.84;
     const leanErr = leanZiel - M.lean;
     const leanAcc = omegaN * omegaN * leanErr - 2 * zeta * omegaN * M.leanRate;
     M.leanRate += leanAcc * sdt;
-    const maxRate = P.rollRateMax / Math.sqrt(0.55 + v * 0.015);
+    const maxRate = (P.rollRateMax * agilF) / Math.sqrt(0.55 + v * 0.015);
     if (M.leanRate > maxRate) M.leanRate = maxRate;
     else if (M.leanRate < -maxRate) M.leanRate = -maxRate;
     M.lean += M.leanRate * sdt;
@@ -76216,10 +76274,13 @@
     const targetHead = Math.max(-0.54, Math.min(0.54, lowSpeedSteer + counterSteer));
     M.steerHead += (targetHead - M.steerHead) * Math.min(1, sdt * 24);
 
-    // 3. Getriebe (5-/6-Gang sequentiell) & Motorleistung + Aero-Tuck
-    const tuckZiel = Math.max(0, Math.min(1, (kmhEcht - P.tuckStartKmh) / Math.max(10, P.tuckFullKmh - P.tuckStartKmh)))
-      * Math.max(0.25, 1 - brIn * 0.95);
-    M.tuck += (tuckZiel - M.tuck) * Math.min(1, sdt * 4.5);
+    // 3. Getriebe (5-/6-Gang sequentiell) & Motorleistung + aktiver Aero-Tuck (MotoGP 3 URT)
+    // Neutral: natuerliches sportliches Ducken bei hohem Tempo (bis 0,55); Stick nach vorn: voller Aero-Tuck (1,0); Stick zurueck: aufrecht (0,0)
+    const autoTuck = Math.max(0, Math.min(1, (kmhEcht - P.tuckStartKmh) / Math.max(10, P.tuckFullKmh - P.tuckStartKmh)))
+      * Math.max(0.15, 1 - brIn * 0.92);
+    const tuckBasis = autoTuck * 0.55 * (1 - leanBack);
+    const tuckZiel = Math.max(0, Math.min(1, tuckBasis + leanFwd * (1 - tuckBasis)));
+    M.tuck += (tuckZiel - M.tuck) * Math.min(1, sdt * 8.0);
 
     if (M.schaltT > 0) M.schaltT = Math.max(0, M.schaltT - sdt);
     const gMaxV = (P.gaenge[M.gang - 1] || 180) / 3.6;
@@ -76248,7 +76309,7 @@
     M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * 26);
     M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
-    // 4. Kombinierter Reibkreis, Antriebskraft, Bremskraft & Powerslide
+    // 4. Kombinierter Reibkreis, Antriebskraft, Bremskraft & Powerslide (abhaengig von Laengs-Lehnung!)
     const absLean = Math.abs(M.lean);
     const cosL = Math.cos(absLean);
     const ayCamber = g * Math.tan(Math.max(-1.08, Math.min(1.08, M.lean)));
@@ -76260,8 +76321,12 @@
     const cut = (M.schaltT > 0 || leer) ? (leer ? 0 : 0.12) : 1.0;
     const moment = vfMotoMoment(M.rpmFrac);
     const pWatt = P.kW * 1000 * moment * (0.42 + 0.58 * Math.min(1, M.rpmFrac * 1.45 + 0.22));
-    const fAntriebRoh = gasIn * cut * Math.min(P.m * g * 1.15, pWatt / Math.max(4.0, v));
-    const fTraktMax = P.m * g * P.muH * muEff * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
+    // Starker Wheelie nimmt Vortrieb weg (MotoGP 3: nach vorn lehnen haelt Vorderrad unten & beschleunigt sauberer!)
+    const wheelieDriveF = 1 - Math.max(0, M.wheelie - 0.14) * 0.85;
+    const fAntriebRoh = gasIn * cut * Math.max(0.45, wheelieDriveF) * Math.min(P.m * g * 1.18, pWatt / Math.max(4.0, v));
+    // Nach hinten lehnen bringt +14 % Hinterrad-Traktion (Anfahren / Kurvenausgang), nach vorn -8 % statische Hecklast
+    const traktLean = 1 + 0.14 * leanBack - 0.08 * leanFwd;
+    const fTraktMax = P.m * g * P.muH * muEff * traktLean * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
     const hilfen = (typeof vfLcEffektivStufen === 'function') ? vfLcEffektivStufen(id) : { tc: P.hatTc ? 4 : 0, abs: P.hatAbs ? 4 : 0 };
     const tcAktiv = hilfen.tc > 0 ? (0.45 + 0.08 * hilfen.tc) : 0;
     let fAntrieb = fAntriebRoh;
@@ -76278,12 +76343,19 @@
     }
     M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 14);
 
+    // Bremsen je nach Lehnung (MotoGP 3 URT):
+    //   Nach hinten lehnen: +12 % nutzbare Bremskraft + Luftbremse, Hinterrad bleibt satt am Boden!
+    //   Nach vorn lehnen:   Front wird ueberlastet, Hinterrad entlastet/steigt -> -12 % Bremskraft & frueherer Front-Schlupf!
     const brProg = hilfen.abs > 0 ? brIn : (brIn < 0.75 ? brIn * 0.90 : 0.675 + (brIn - 0.75) * 1.30);
-    const fBremsMax = P.m * g * P.bremsG * muEff * Math.max(0.42, laengsReserve * 1.08);
-    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * 1.05) * (v > 0.12 ? 1 : 0);
-    M.frontSlip = (brIn > 0.78 && absLean > 0.55 && hilfen.abs <= 0) ? Math.min(0.5, (brIn - 0.78) * absLean * 1.4) : 0;
+    const stoppieBremsAbzug = Math.max(0, -M.wheelie) * 0.45;
+    const bremsLean = Math.max(0.72, 1 + 0.12 * leanBack - 0.12 * leanFwd - stoppieBremsAbzug);
+    const fBremsMax = P.m * g * P.bremsG * bremsLean * muEff * Math.max(0.42, laengsReserve * 1.08);
+    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * bremsLean * 1.05) * (v > 0.12 ? 1 : 0);
+    const frontSlipF = Math.max(0.55, 1 + 0.35 * leanFwd - 0.35 * leanBack);
+    M.frontSlip = (brIn > 0.74 && absLean > 0.50 && hilfen.abs <= 0) ? Math.min(0.6, (brIn - 0.74) * absLean * 1.4 * frontSlipF) : 0;
 
-    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck);
+    // Aero-Tuck (-tuckBonus) vs. Aufrecht-Luftbremse (+65 % cwA beim Zuruecklehnen: reale MotoGP-Stirnflaeche ~2x!)
+    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck + 0.65 * leanBack);
     const fLuft = 0.5 * 1.225 * cwEff * v * v;
     const fRoll = P.m * g * (0.015 + (VF.abseits ? 0.045 : 0)) * (v > 0.04 ? 1 : 0);
     const fSchlepp = (1 - gasIn) * (v > 1.2 ? (45 + 115 * M.rpmFrac) : 0);
@@ -76311,22 +76383,34 @@
     VF.x += (sH * M.vx + cH * M.vy) * jeM * sdt;
     VF.y += (sH * M.vy - cH * M.vx) * jeM * sdt;
 
-    // 6. Telegabel-Eintauchen, Schwingen-Squat, Wheelie & Stoppie!
+    // 6. Telegabel-Eintauchen, Schwingen-Squat, Wheelie & Stoppie (MotoGP 3 URT-Balance)!
     const axG = ax / g;
-    const diveZiel = Math.max(0, Math.min(P.forkTravel, (-axG / 1.25) * P.forkTravel * 0.92));
+    const diveLean = 1 + 0.18 * leanFwd - 0.15 * leanBack;
+    const diveZiel = Math.max(0, Math.min(P.forkTravel, (-axG / 1.25) * P.forkTravel * 0.92 * diveLean));
     M.forkDive += (diveZiel - M.forkDive) * Math.min(1, sdt * 16);
-    const squatZiel = Math.max(0, Math.min(0.065, (axG / 1.10) * 0.055));
+    const squatLean = 1 + 0.16 * leanBack - 0.12 * leanFwd;
+    const squatZiel = Math.max(0, Math.min(0.068, (axG / 1.10) * 0.055 * squatLean));
     M.rearSquat += (squatZiel - M.rearSquat) * Math.min(1, sdt * 14);
 
+    // Wheelie: nach vorn lehnen unterdrueckt Wheelies deutlich (+0.48 g); nach hinten lehnen erleichtert sie (-0.38 g).
+    // Stoppie (BESTELLT v2.1.31): Hinterrad hebt beim Bremsen AUSNAHMSLOS NUR ab, wenn sich der Fahrer mit dem linken Stick
+    // aktiv nach vorn lehnt (leanFwd > 0.22)! Bei neutralem oder zurueckgelehntem Fahrer bleibt das Hinterrad immer am Boden.
+    const wheelieSchwelle = Math.max(0.32, P.wheelieSchwelle + leanFwd * 0.48 - leanBack * 0.38);
+    const stoppieSchwelle = Math.max(0.55, P.stoppieSchwelle - leanFwd * 0.42);
     let pitchZiel = 0;
-    if (axG > P.wheelieSchwelle && absLean < 0.25 && M.gang <= 2) {
-      pitchZiel = Math.min(0.32, (axG - P.wheelieSchwelle) * 0.45);
-    } else if (-axG > P.stoppieSchwelle && absLean < 0.20 && M.vx > 5) {
-      pitchZiel = -Math.min(0.14, (-axG - P.stoppieSchwelle) * 0.22);
+    if (axG > wheelieSchwelle && absLean < 0.28 && M.gang <= (leanBack > 0.35 ? 3 : 2)) {
+      pitchZiel = Math.min(0.38, (axG - wheelieSchwelle) * (0.46 + leanBack * 0.24));
+    } else if (leanFwd > 0.22 && brIn > 0.35 && -axG > stoppieSchwelle && absLean < 0.22 && M.vx > 4.0) {
+      const stoppieF = Math.min(1, (leanFwd - 0.22) / 0.78);
+      pitchZiel = -Math.min(0.24, (-axG - stoppieSchwelle) * 0.32 * stoppieF);
     }
-    const pAcc = 42 * (pitchZiel - M.wheelie) - 10 * M.wheelieRate;
+    const pAcc = 44 * (pitchZiel - M.wheelie) - 11 * M.wheelieRate;
     M.wheelieRate += pAcc * sdt;
-    M.wheelie = Math.max(-0.18, Math.min(0.38, M.wheelie + M.wheelieRate * sdt));
+    M.wheelie = Math.max(-0.26, Math.min(0.42, M.wheelie + M.wheelieRate * sdt));
+    if (pitchZiel >= 0 && M.wheelie < 0 && leanFwd <= 0.22 && Math.abs(M.wheelie) < 0.004) {
+      M.wheelie = 0;
+      if (M.wheelieRate < 0) M.wheelieRate = 0;
+    }
 
     // 7. Realistische Fahrer-Koerperverlagerung (Hanging-Off + Knee-Down!)
     const hangZiel = Math.max(-1, Math.min(1, (M.lean / Math.max(0.25, maxLeanRad * 0.85)) * 0.82 + steerCmd * 0.28 * speedBlend));
@@ -76524,16 +76608,20 @@
     const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
     const hipL = rig.hipL, hipR = rig.hipR;
 
+    const pelvShiftZ = (M.leanY || 0) * 0.036;
     const pelvisW = vfKette(
       bikeW,
-      vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY, pelvP[2]),
+      vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY, pelvP[2] + pelvShiftZ),
       vfRz(M.hangOff * 0.16),
       vfT(-pelvP[0], -pelvP[1], -pelvP[2])
     );
 
-    const tuckPitch = M.tuck * 0.36 - Math.max(0, -M.ax / 9.81) * 0.10;
+    const leanBackVis = Math.max(0, -(M.leanY || 0));
+    const tuckPitch = M.tuck * 0.40 - leanBackVis * 0.24 - Math.max(0, -M.ax / 9.81) * 0.06 * (1 - Math.max(0, M.leanY || 0));
+    const torsoShiftY = hShiftY - M.tuck * 0.052 + leanBackVis * 0.036;
+    const torsoShiftZ = M.tuck * 0.042 - leanBackVis * 0.052;
     const torsoLoc = vfKette(
-      vfT(torP[0] + hShiftX * 1.12, torP[1] + hShiftY - M.tuck * 0.045, torP[2] + M.tuck * 0.035),
+      vfT(torP[0] + hShiftX * 1.12, torP[1] + torsoShiftY, torP[2] + torsoShiftZ),
       vfRz(M.hangOff * 0.30),
       vfRx(tuckPitch),
       vfT(-torP[0], -torP[1], -torP[2])
@@ -76624,8 +76712,9 @@
         ? VF.modell.vrCockpit.meta.vr_eye : null;
       const eyeY = ckEye ? (ckEye[1] - 0.025) : 1.38;
       const eyeZ = ckEye ? (ckEye[2] - 0.075) : -0.02;
-      const baseY = isHood ? 1.18 : (eyeY - M.tuck * 0.14);
-      const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * 0.12);
+      const leanBackCam = Math.max(0, -(M.leanY || 0));
+      const baseY = isHood ? 1.18 : (eyeY - M.tuck * 0.14 + leanBackCam * 0.08);
+      const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * 0.12 - leanBackCam * 0.08);
       const baseX = isHood ? 0.0 : (-M.hangOff * P.riderHangMax * 1.25);
       const cL = Math.cos(M.lean), sL = Math.sin(M.lean);
       const xLoc = baseX * cL - baseY * sL;
@@ -101458,6 +101547,7 @@
   // (alte Eintraege, fremde Online-Zeiten) das aktuell gewaehlte Handling, dasselbe wie im Medaillen-Hinweis.
   function chHandlingId(fg) {
     let id = String(fg || '').replace(/^vf-/, '');
+    if (Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id)) return id;
     if (typeof VF_HANDLING_ENTFERNT !== 'undefined' && VF_HANDLING_ENTFERNT[id]) id = VF_HANDLING_ENTFERNT[id];
     return Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id) ? id : chHandlingAktuell();
   }
@@ -103027,7 +103117,7 @@
       e.hidden = false;
       const schl = chSchluessel(chLetzt.id, chLetzt.modus, chLetzt.preset, !!chLetzt.virtuell);
       $('ch-erg-titel').textContent = t(CH_MODUS_NAME[chLetzt.modus]) + ' · '
-        + (def.community ? communityPresetName(chLetzt.preset) : 'Pro');
+        + (chLetzt.virtuell ? chHandlingName(chLetzt.fahrgefuehl) : communityPresetName(chLetzt.preset || chPreset));
       $('ch-erg-zeit').textContent = chLetzt.gueltig ? chZeit(chLetzt.zeit) : t('Nicht gewertet');
       $('ch-erg-text').textContent = chLetzt.gueltig ? chRangText(schl, chLetzt.zeit) : chGrundText(chLetzt);
       const ergSterne = chLetzt.gueltig ? chSterne(chDef(chWahl), chLetzt.modus, chLetzt.zeit, !!chLetzt.virtuell, chLetzt.fahrgefuehl) : 0;
@@ -105137,7 +105227,7 @@
     ['letztes', 'Wie letztes Ergebnis'], ['zufall', 'Zufall']];
   const MEISTER_GLOBAL = [
     { id: 'fahrgefuehl', l: 'Fahrgefühl', w: [['garage', 'Wie in der Garage'], ['p1', 'Alle wie Spieler 1'],
-      ['arcade', 'Alle: Arcade'], ['simplus', 'Alle: Sim+'], ['pro', 'Alle: Pro'], ['propacejka', 'Alle: Pacejka'], ['librecorsa', 'Alle: LibreCorsa (WIP)'], ['omega', 'Alle: Omega'], ['rc', 'Alle: RC (WIP)']] },
+      ['arcade', 'Alle: Arcade'], ['simplus', 'Alle: Sim+'], ['pro', 'Alle: Pro'], ['propacejka', 'Alle: Sport'], ['librecorsa', 'Alle: Simulation'], ['omega', 'Alle: Omega'], ['rc', 'Alle: RC-Direkt']] },
     { id: 'start1', l: 'Startaufstellung 1. Event', w: [['zufall', 'Zufall'], ['beste_zuletzt', 'Beste zuletzt'],
       ['beste_zuerst', 'Beste zuerst'], ['garage', 'Garagen-Reihenfolge']] },
     { id: 'punkte', l: 'Punkte', w: [['f1', 'F1 · 25-18-15-12-10'], ['klassisch', 'Klassisch · 10-6-4-3-2'],
@@ -167035,8 +167125,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!(schnell.lenkGrad > VF_GT3.lenkGrad)) f.push('Schnell: kein Einschlag-Gewinn');
       const zGT3 = lauf(VF_GT3, 30, 0.5, 2), zSchnell = lauf(schnell, 30, 0.5, 2);
       if (!(Math.abs(zSchnell.r) > Math.abs(zGT3.r))) f.push('Schnell dreht nicht enger: ' + zSchnell.r + ' / ' + zGT3.r);
-      // v2.1.24: klarer Name 'Hybrid-Echt (Pacejka)', Reifenkurve mit dem Formfaktor des echten Fahrens.
-      if (vfHandlingName('schnell') !== t('Hybrid-Echt (Pacejka)')) f.push('Name ' + vfHandlingName('schnell'));
+      // v2.1.31: klarer Name 'Hybrid-Echt' (ohne Pacejka), Reifenkurve mit dem Formfaktor des echten Fahrens.
+      if (vfHandlingName('schnell') !== t('Hybrid-Echt')) f.push('Name ' + vfHandlingName('schnell'));
       if (physEngine && physEngine.config && Math.abs(schnell.C - physEngine.config.pacejkaC) > 1e-9) f.push('C ' + schnell.C + ' statt ' + physEngine.config.pacejkaC);
       // Ungueltiger Wert faellt auf Simulation (librecorsa) zurueck.
       vfHandlingSetzen('gibtsnicht');
@@ -189366,7 +189456,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (pd.umg !== undefined) f.push('umg im Plan obwohl zwUmg=0');
       const zw = imPlanZwang(plan);
-      if (!zw || zw.fg !== 'gt3' || zw.spr !== 'eins' || zw.rei !== 'eins' || zw.auto !== 'v5r') {
+      if (!zw || zw.fg !== 'librecorsa' || zw.spr !== 'eins' || zw.rei !== 'eins' || zw.auto !== 'v5r') {
         f.push('imPlanZwang fehlerhaft: ' + JSON.stringify(zw));
       }
 
@@ -189552,12 +189642,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       im.raum.plan = planEcht;
       imZeichnen();
       const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
-      if (ovAuto.indexOf('Pacejka') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
-        f.push('Raum-Ueberblick nennt Pacejka fuer virtuelle Gaeste nicht: ' + ovAuto);
+      if (ovAuto.indexOf('Hybrid-Echt') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
+        f.push('Raum-Ueberblick nennt Hybrid-Echt fuer virtuelle Gaeste nicht: ' + ovAuto);
       }
       im.raum.plan = planVirtOhne;
       imZeichnen();
-      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Pacejka (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
+      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Hybrid-Echt (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
       im.raum.plan = planEcht;
 
       im.rennen = { nr: 3001, at: Date.now() - 4000, gestartet: true, pt: 'v' };
@@ -190372,7 +190462,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       imZeichnen();
       if ($('im-druck-um').hidden || $('im-druck-text').textContent.indexOf(t('Von einer ausgedruckten Strecke gibt es kein virtuelles Modell: virtuell kannst du hier nicht mitfahren. Mit echtem Auto und derselben ausgedruckten Strecke geht es.')) < 0) f.push('Hinweis fuer virtuelle Gaeste fehlt');
       if ($('im-lobby').textContent.indexOf(t('virtuell nicht möglich')) < 0) f.push('Lobby nennt es nicht');
-      if ($('im-ov-auto').textContent.indexOf('Pacejka') >= 0) f.push('Pacejka-Hinweis trotz Ausdruck');
+      if ($('im-ov-auto').textContent.indexOf('Hybrid-Echt') >= 0 || $('im-ov-auto').textContent.indexOf('Pacejka') >= 0) f.push('Hybrid-Echt-Hinweis trotz Ausdruck');
       if (imRennenUebernehmen(imPlanAuspacken(plan), Date.now() + 5000) !== false || virt || ampel) f.push('virtuell gestartet (' + virt + '/' + ampel + ')');
       if (imZuschauenStarten() || virt) f.push('Zuschauen gestartet');
       $('im-druck-um').click();
@@ -200143,6 +200233,99 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.1.31: Multiplayer-Raumnamen & Challenges ohne 'Pacejka' + MotoGP-3-Laengsbalance (Stoppie nur bei Vorlehnen)
+  stAdd('v2.1.31: MP-Raumnamen & Challenges ohne Pacejka + Motorrad-Laengsbalance (Stoppie nur bei Stick vorn, Brems/Gas-Effekt)', () => {
+    const f = [], mass = [];
+    const altAuto = localStorage.getItem(VF_AUTO_STORE);
+    const altHand = localStorage.getItem(VF_HANDLING_STORE);
+    const altFm = localStorage.getItem(FAHR_MODUS_STORE);
+    const altMoto = VF.moto;
+    const altTy = typeof throttleY === 'number' ? throttleY : 0;
+    try {
+      // 1. Multiplayer-Raumnamen (inkl. Alt-Worker-Normalisierung) & Challenges frei von 'Pacejka'
+      const n24 = imFestRaumName({ code: 'DAY24', rname: 'Tägliches Training (Pacejka)' });
+      const nGt = imFestRaumName({ code: 'DAYGT', rname: 'Tägliches Training (GT3)' });
+      if (n24 !== t('Tägliches Training (Hybrid-Echt)') || /Pacejka/i.test(n24)) f.push('DAY24 Name: ' + n24);
+      if (nGt !== t('Tägliches Training (Simulation)') || /GT3|Pacejka/i.test(nGt)) f.push('DAYGT Name: ' + nGt);
+      const zGt = vfMpZwangNorm({ fg: 'gt3' });
+      if (!zGt || zGt.fg !== 'librecorsa') f.push('vfMpZwangNorm(gt3) -> ' + JSON.stringify(zGt));
+      if (VF_HANDLING_MODI.some((m) => /Pacejka/i.test(m.name))) f.push('Pacejka noch in VF_HANDLING_MODI');
+      const vFg = vfFahrgefuehlName('vf-schnell');
+      if (/Pacejka/i.test(vFg) || vFg.indexOf(t('Hybrid-Echt')) < 0) f.push('vfFahrgefuehlName(vf-schnell): ' + vFg);
+      if (/Pacejka/i.test(skFgName('vf-schnell'))) f.push('skFgName(vf-schnell): ' + skFgName('vf-schnell'));
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      vfHandlingSetzen('schnell');
+      const chHin = chMedailleHinweis(chDef('wa01-imolina'), 'hotlap');
+      if (/Pacejka/i.test(chHin) || chHin.indexOf(t('Hybrid-Echt')) < 0) f.push('chMedailleHinweis: ' + chHin);
+      const mg = MEISTER_GLOBAL.find((x) => x.id === 'fahrgefuehl');
+      if (!mg || mg.w.some(([, txt]) => /Pacejka|LibreCorsa|WIP/i.test(txt))) f.push('MEISTER_GLOBAL alt: ' + JSON.stringify(mg && mg.w));
+      if (/Pacejka/i.test(OPT_SCHNELL.simulation.text)) f.push('OPT_SCHNELL.simulation nennt noch Pacejka');
+      if (OPT_SETUP.some((s) => /Pacejka|LibreCorsa/i.test(s.text) || s.wahl.some(([w]) => /Pacejka|LibreCorsa/i.test(w)))) {
+        f.push('OPT_SETUP nennt noch Pacejka/LibreCorsa');
+      }
+
+      // 2. Motorrad-Laengsbalance (MotoGP 3 URT): Bremsen & Stoppie nur bei Vorlehnen (+1)
+      const simBremsen = (leanYVal) => {
+        localStorage.setItem(VF_AUTO_STORE, 'superbike_v4');
+        VF.moto = vfMotoNeu('superbike_v4');
+        VF.moto.vx = 42.0; VF.moto.gang = 3; VF.moto.leanY = leanYVal;
+        const st = { driveMode: 'forward', currentGear: 2, gear: 3, speedKmh: 42 * 3.6, rpm: 11000, rpmFrac: 0.7, neutralRpm: 0 };
+        throttleY = -1.0;
+        let minWh = 0, sumAx = 0;
+        for (let i = 0; i < 60; i++) {
+          vfMotoTeil(0.016, st, 0, leanYVal);
+          if (VF.moto.wheelie < minWh) minWh = VF.moto.wheelie;
+          sumAx += VF.moto.ax;
+        }
+        return { minWh, meanDecel: -sumAx / 60, endVx: VF.moto.vx };
+      };
+      const bNeu = simBremsen(0);
+      const bBack = simBremsen(-1);
+      const bFwd = simBremsen(1);
+      if (bNeu.minWh < -0.001) f.push('Stoppie bei neutraler Lehnung: ' + bNeu.minWh.toFixed(4));
+      if (bBack.minWh < -0.001) f.push('Stoppie bei Zuruecklehnen: ' + bBack.minWh.toFixed(4));
+      if (!(bFwd.minWh < -0.05)) f.push('Kein Stoppie trotz Vorlehnen + Vollbremsung: ' + bFwd.minWh.toFixed(4));
+      if (!(bBack.meanDecel > bNeu.meanDecel * 1.06 && bNeu.meanDecel > bFwd.meanDecel * 1.05)) {
+        f.push('Bremsleistung nach Lehnung falsch (back/neu/fwd): ' + bBack.meanDecel.toFixed(2) + '/' + bNeu.meanDecel.toFixed(2) + '/' + bFwd.meanDecel.toFixed(2));
+      }
+
+      // 3. Beschleunigung, Wheelie & Topspeed je nach Lehnung
+      const simGas = (leanYVal, startVx, steps) => {
+        localStorage.setItem(VF_AUTO_STORE, 'superbike_v4');
+        VF.moto = vfMotoNeu('superbike_v4');
+        VF.moto.vx = startVx; VF.moto.gang = startVx > 30 ? 4 : 1; VF.moto.leanY = leanYVal;
+        const st = { driveMode: 'forward', currentGear: VF.moto.gang - 1, gear: VF.moto.gang, speedKmh: startVx * 3.6, rpm: 8000, rpmFrac: 0.5, neutralRpm: 0 };
+        throttleY = 1.0;
+        let maxWh = 0;
+        for (let i = 0; i < steps; i++) {
+          vfMotoTeil(0.016, st, 0, leanYVal);
+          if (VF.moto.wheelie > maxWh) maxWh = VF.moto.wheelie;
+        }
+        return { maxWh, endVx: VF.moto.vx };
+      };
+      const gBack = simGas(-1, 14, 45);
+      const gFwd = simGas(1, 14, 45);
+      if (!(gBack.maxWh > gFwd.maxWh + 0.08 && gBack.maxWh > 0.12)) {
+        f.push('Wheelie-Unterschied (back vs fwd) zu klein: ' + gBack.maxWh.toFixed(3) + ' vs ' + gFwd.maxWh.toFixed(3));
+      }
+      const hiBack = simGas(-1, 56, 150);
+      const hiFwd = simGas(1, 56, 150);
+      if (!(hiFwd.endVx > hiBack.endVx + 3.0)) {
+        f.push('Aero-Tuck-Vorteil bei Hochtempo zu klein (fwd vs back): ' + (hiFwd.endVx * 3.6).toFixed(1) + ' vs ' + (hiBack.endVx * 3.6).toFixed(1));
+      }
+      mass.push('0 Pacejka in MP/Challenges/Optionen, Stoppie nur bei Vorlehnen (' + (bFwd.minWh * 180 / Math.PI).toFixed(1) + '°), Bremsen back/neu/fwd=' + bBack.meanDecel.toFixed(1) + '/' + bNeu.meanDecel.toFixed(1) + '/' + bFwd.meanDecel.toFixed(1) + ' m/s², Highspeed fwd/back=' + (hiFwd.endVx * 3.6).toFixed(0) + '/' + (hiBack.endVx * 3.6).toFixed(0) + ' km/h');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      throttleY = altTy;
+      VF.moto = altMoto;
+      if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
+      if (altHand === null) { localStorage.removeItem(VF_HANDLING_STORE); vfHandlingCache = null; } else vfHandlingSetzen(altHand);
+      if (altFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, altFm);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -206644,6 +206827,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } catch (e) { /* ohne Vorschau */ }
     return '';
   }
+  // v2.1.31: Feste Trainingsraeume einheitlich benennen (auch gegen noch nicht neu bereitgestellte Worker).
+  function imFestRaumName(r) {
+    const raw = (r && typeof r === 'object') ? (r.rname || '') : String(r || '');
+    const code = (r && typeof r === 'object') ? String(r.code || '').toUpperCase() : '';
+    if (code === 'DAY24' || raw === 'Tägliches Training (Pacejka)') return t('Tägliches Training (Hybrid-Echt)');
+    if (code === 'DAYGT' || raw === 'Tägliches Training (GT3)') return t('Tägliches Training (Simulation)');
+    return t(raw || 'Tägliches Training');
+  }
   function imBrowserZeichnen(raeume, jetzt) {
     const tb = $('im-liste');
     if (!tb) return;
@@ -206661,7 +206852,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
     tb.innerHTML = liste.map((r) => {
       const fest = !!r.fest;
-      const titel = fest ? t(r.rname || 'Tägliches Training') : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
+      const titel = fest ? imFestRaumName(r) : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
       const voll = (r.n || 0) >= (r.max || 8);
       const st = imBrowserStatusText(r, now);
       const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
@@ -206832,8 +207023,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const autoTeile = [];
     const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
     autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
-    // v1.9.28: Echter Host, virtuelle Gaeste fahren automatisch Pacejka (der Lokale Zwilling soll mithalten koennen).
-    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
+    // v1.9.28/v2.1.31: Echter Host, virtuelle Gaeste fahren automatisch Hybrid-Echt (der Lokale Zwilling soll mithalten koennen).
+    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt'));
     if (fz && fz.zwAuto && fz.auto) {
       autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
     }
@@ -206944,7 +207135,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ti.textContent = beitreten ? (fest ? t('Training starten') : (hatRj ? t('Rennen wieder beitreten') : t('Rennen beitreten'))) : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
       un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
-        : (fest ? t(im.raum.rname || 'Tägliches Training') : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
+        : (fest ? imFestRaumName(im.raum) : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
         + ' · ' + n + (fest ? '/' + (im.raum.max || 8) : '') + ' ' + t('Fahrer');
     } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
   }
@@ -206963,8 +207154,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (im.an && raum) {
       const fest = !!raum.fest;
       if ($('im-code')) $('im-code').textContent = im.code;
-      if ($('im-vis')) $('im-vis').textContent = fest ? (t(raum.rname || 'Tägliches Training') + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
-      if ($('im-plan')) $('im-plan').textContent = (fest ? t(raum.rname || 'Tägliches Training') : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      if ($('im-vis')) $('im-vis').textContent = fest ? (imFestRaumName(raum) + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
+      if ($('im-plan')) $('im-plan').textContent = (fest ? imFestRaumName(raum) : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
       imUeberblickZeichnen(raum);
       imMeisterZeichnen();
       const meins = imStrecke();
@@ -207010,7 +207201,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) {
         imStatus(fest
-          ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
+          ? (imFestRaumName(raum) + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
           : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
       }
     } else {
@@ -219099,7 +219290,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       text: 'Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.',
       v: { 'setting-crash-schaden': false, 'race-mode': 'laps', 'race-limit': 5, 'setting-announce-stand': true, 'amb-enable': true, 'setting-autoshift': true } },
     simulation: { name: 'Simulation', fahr: 'propacejka',
-      text: 'Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.',
+      text: 'Sport, Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.',
       v: { 'setting-fuel-drain': 1, 'setting-tyres': 1, 'setting-crash-damage': true, 'setting-crash-schaden': true, 'setting-autoshift': false,
         'setting-brake-fade': true, 'sector-count': '3' },
       vf: { 'omegasim-vf-schaltung': 'manuell' } },
@@ -219198,8 +219389,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const OPT_SETUP = [
     { titel: 'Ansicht', text: 'Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.',
       wahl: [['Einfach', { stufe: 'einfach' }], ['Erweitert', { stufe: 'erweitert' }]] },
-    { titel: 'Fahrgefühl', text: 'Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.',
-      wahl: [['Arcade', { fahr: 'arcade' }], ['Sim+', { fahr: 'simplus' }], ['Pro (Pacejka)', { fahr: 'propacejka' }], ['LibreCorsa', { fahr: 'librecorsa' }]] },
+    { titel: 'Fahrgefühl', text: 'Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Sport und Simulation sind fordernd.',
+      wahl: [['Arcade', { fahr: 'arcade' }], ['Sim+', { fahr: 'simplus' }], ['Sport', { fahr: 'propacejka' }], ['Simulation', { fahr: 'librecorsa' }]] },
     { titel: 'Rundenzeiten', text: 'Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?',
       wahl: [['Ansagen', { v: { 'setting-announce': true } }], ['Nur Ton', { v: { 'setting-announce': false } }]] },
     { titel: 'Hintergrundgeräusche', text: 'Streckenambiente (Publikum, Umgebung) beim Fahren?',

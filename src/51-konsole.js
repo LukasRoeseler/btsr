@@ -478,7 +478,7 @@
       if (typeof im !== 'undefined' && im && im.an) {
         inRaum = true;
         const fest = !!(im.raum && im.raum.fest);
-        const rName = fest ? t(im.raum.rname || 'Tägliches Training') : (im.code || '');
+        const rName = fest ? (typeof imFestRaumName === 'function' ? imFestRaumName(im.raum) : t(im.raum.rname || 'Tägliches Training')) : (im.code || '');
         const host = typeof imIstHost === 'function' && imIstHost();
         text = (host ? t('Host:') : t('Raum:')) + ' ' + rName;
       } else if (mpAppHost.laeuft) {

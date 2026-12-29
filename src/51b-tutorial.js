@@ -459,7 +459,7 @@
     // "nach X Sekunden": 20 s Arcade ab Beginn des Schritts (der Clip zaehlt mit).
     { id: 'arcade', titel: 'Fahrgefühl: Arcade', clip: 'arcade', min: 20, modus: 'bahn' },
     { id: 'arcade_boden', titel: 'Fahrgefühl: Arcade', clip: 'arcade_boden', min: 20, modus: 'boden' },
-    { id: 'pacejka', titel: 'Fahrgefühl: Pacejka', clip: 'pacejka', vorher: 'pacejka' },
+    { id: 'pacejka', titel: 'Fahrgefühl: Sport', clip: 'pacejka', vorher: 'pacejka' },
     { id: 'beschleunigung', titel: 'Beschleunigung', clip: 'beschleunigung', min: 6 },
     { id: 'untersteuern', titel: 'Untersteuern', clip: 'untersteuern', min: 10 },
     // Rueckwaertsgang, wie er mit den Einstellungen der Einfuehrung (Pacejka, Automatik) geht:

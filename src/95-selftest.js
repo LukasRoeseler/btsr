@@ -22998,8 +22998,8 @@
       if (!(schnell.lenkGrad > VF_GT3.lenkGrad)) f.push('Schnell: kein Einschlag-Gewinn');
       const zGT3 = lauf(VF_GT3, 30, 0.5, 2), zSchnell = lauf(schnell, 30, 0.5, 2);
       if (!(Math.abs(zSchnell.r) > Math.abs(zGT3.r))) f.push('Schnell dreht nicht enger: ' + zSchnell.r + ' / ' + zGT3.r);
-      // v2.1.24: klarer Name 'Hybrid-Echt (Pacejka)', Reifenkurve mit dem Formfaktor des echten Fahrens.
-      if (vfHandlingName('schnell') !== t('Hybrid-Echt (Pacejka)')) f.push('Name ' + vfHandlingName('schnell'));
+      // v2.1.31: klarer Name 'Hybrid-Echt' (ohne Pacejka), Reifenkurve mit dem Formfaktor des echten Fahrens.
+      if (vfHandlingName('schnell') !== t('Hybrid-Echt')) f.push('Name ' + vfHandlingName('schnell'));
       if (physEngine && physEngine.config && Math.abs(schnell.C - physEngine.config.pacejkaC) > 1e-9) f.push('C ' + schnell.C + ' statt ' + physEngine.config.pacejkaC);
       // Ungueltiger Wert faellt auf Simulation (librecorsa) zurueck.
       vfHandlingSetzen('gibtsnicht');
@@ -45329,7 +45329,7 @@
       }
       if (pd.umg !== undefined) f.push('umg im Plan obwohl zwUmg=0');
       const zw = imPlanZwang(plan);
-      if (!zw || zw.fg !== 'gt3' || zw.spr !== 'eins' || zw.rei !== 'eins' || zw.auto !== 'v5r') {
+      if (!zw || zw.fg !== 'librecorsa' || zw.spr !== 'eins' || zw.rei !== 'eins' || zw.auto !== 'v5r') {
         f.push('imPlanZwang fehlerhaft: ' + JSON.stringify(zw));
       }
 
@@ -45515,12 +45515,12 @@
       im.raum.plan = planEcht;
       imZeichnen();
       const ovAuto = ($('im-ov-auto') && $('im-ov-auto').textContent) || '';
-      if (ovAuto.indexOf('Pacejka') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
-        f.push('Raum-Ueberblick nennt Pacejka fuer virtuelle Gaeste nicht: ' + ovAuto);
+      if (ovAuto.indexOf('Hybrid-Echt') < 0 || ovAuto.indexOf(t('Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt')) < 0) {
+        f.push('Raum-Ueberblick nennt Hybrid-Echt fuer virtuelle Gaeste nicht: ' + ovAuto);
       }
       im.raum.plan = planVirtOhne;
       imZeichnen();
-      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Pacejka (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
+      if ((($('im-ov-auto') && $('im-ov-auto').textContent) || '').indexOf('Hybrid-Echt (wie echte CH Autos), weil') >= 0) f.push('Ueberblick bei virtuellem Host nennt den Echt-Host-Hinweis');
       im.raum.plan = planEcht;
 
       im.rennen = { nr: 3001, at: Date.now() - 4000, gestartet: true, pt: 'v' };
@@ -46335,7 +46335,7 @@
       imZeichnen();
       if ($('im-druck-um').hidden || $('im-druck-text').textContent.indexOf(t('Von einer ausgedruckten Strecke gibt es kein virtuelles Modell: virtuell kannst du hier nicht mitfahren. Mit echtem Auto und derselben ausgedruckten Strecke geht es.')) < 0) f.push('Hinweis fuer virtuelle Gaeste fehlt');
       if ($('im-lobby').textContent.indexOf(t('virtuell nicht möglich')) < 0) f.push('Lobby nennt es nicht');
-      if ($('im-ov-auto').textContent.indexOf('Pacejka') >= 0) f.push('Pacejka-Hinweis trotz Ausdruck');
+      if ($('im-ov-auto').textContent.indexOf('Hybrid-Echt') >= 0 || $('im-ov-auto').textContent.indexOf('Pacejka') >= 0) f.push('Hybrid-Echt-Hinweis trotz Ausdruck');
       if (imRennenUebernehmen(imPlanAuspacken(plan), Date.now() + 5000) !== false || virt || ampel) f.push('virtuell gestartet (' + virt + '/' + ampel + ')');
       if (imZuschauenStarten() || virt) f.push('Zuschauen gestartet');
       $('im-druck-um').click();
@@ -56103,6 +56103,99 @@
       mass.push('Huracan intakt, 3 Motorraeder (CB400/Cafe Racer/Superbike V4) inkl. Anfahren & Arm-IK, 3D-Regentropfen ohne Wischer/Klebefolie, Verfolgerkamera tiefer');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.1.31: Multiplayer-Raumnamen & Challenges ohne 'Pacejka' + MotoGP-3-Laengsbalance (Stoppie nur bei Vorlehnen)
+  stAdd('v2.1.31: MP-Raumnamen & Challenges ohne Pacejka + Motorrad-Laengsbalance (Stoppie nur bei Stick vorn, Brems/Gas-Effekt)', () => {
+    const f = [], mass = [];
+    const altAuto = localStorage.getItem(VF_AUTO_STORE);
+    const altHand = localStorage.getItem(VF_HANDLING_STORE);
+    const altFm = localStorage.getItem(FAHR_MODUS_STORE);
+    const altMoto = VF.moto;
+    const altTy = typeof throttleY === 'number' ? throttleY : 0;
+    try {
+      // 1. Multiplayer-Raumnamen (inkl. Alt-Worker-Normalisierung) & Challenges frei von 'Pacejka'
+      const n24 = imFestRaumName({ code: 'DAY24', rname: 'Tägliches Training (Pacejka)' });
+      const nGt = imFestRaumName({ code: 'DAYGT', rname: 'Tägliches Training (GT3)' });
+      if (n24 !== t('Tägliches Training (Hybrid-Echt)') || /Pacejka/i.test(n24)) f.push('DAY24 Name: ' + n24);
+      if (nGt !== t('Tägliches Training (Simulation)') || /GT3|Pacejka/i.test(nGt)) f.push('DAYGT Name: ' + nGt);
+      const zGt = vfMpZwangNorm({ fg: 'gt3' });
+      if (!zGt || zGt.fg !== 'librecorsa') f.push('vfMpZwangNorm(gt3) -> ' + JSON.stringify(zGt));
+      if (VF_HANDLING_MODI.some((m) => /Pacejka/i.test(m.name))) f.push('Pacejka noch in VF_HANDLING_MODI');
+      const vFg = vfFahrgefuehlName('vf-schnell');
+      if (/Pacejka/i.test(vFg) || vFg.indexOf(t('Hybrid-Echt')) < 0) f.push('vfFahrgefuehlName(vf-schnell): ' + vFg);
+      if (/Pacejka/i.test(skFgName('vf-schnell'))) f.push('skFgName(vf-schnell): ' + skFgName('vf-schnell'));
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      vfHandlingSetzen('schnell');
+      const chHin = chMedailleHinweis(chDef('wa01-imolina'), 'hotlap');
+      if (/Pacejka/i.test(chHin) || chHin.indexOf(t('Hybrid-Echt')) < 0) f.push('chMedailleHinweis: ' + chHin);
+      const mg = MEISTER_GLOBAL.find((x) => x.id === 'fahrgefuehl');
+      if (!mg || mg.w.some(([, txt]) => /Pacejka|LibreCorsa|WIP/i.test(txt))) f.push('MEISTER_GLOBAL alt: ' + JSON.stringify(mg && mg.w));
+      if (/Pacejka/i.test(OPT_SCHNELL.simulation.text)) f.push('OPT_SCHNELL.simulation nennt noch Pacejka');
+      if (OPT_SETUP.some((s) => /Pacejka|LibreCorsa/i.test(s.text) || s.wahl.some(([w]) => /Pacejka|LibreCorsa/i.test(w)))) {
+        f.push('OPT_SETUP nennt noch Pacejka/LibreCorsa');
+      }
+
+      // 2. Motorrad-Laengsbalance (MotoGP 3 URT): Bremsen & Stoppie nur bei Vorlehnen (+1)
+      const simBremsen = (leanYVal) => {
+        localStorage.setItem(VF_AUTO_STORE, 'superbike_v4');
+        VF.moto = vfMotoNeu('superbike_v4');
+        VF.moto.vx = 42.0; VF.moto.gang = 3; VF.moto.leanY = leanYVal;
+        const st = { driveMode: 'forward', currentGear: 2, gear: 3, speedKmh: 42 * 3.6, rpm: 11000, rpmFrac: 0.7, neutralRpm: 0 };
+        throttleY = -1.0;
+        let minWh = 0, sumAx = 0;
+        for (let i = 0; i < 60; i++) {
+          vfMotoTeil(0.016, st, 0, leanYVal);
+          if (VF.moto.wheelie < minWh) minWh = VF.moto.wheelie;
+          sumAx += VF.moto.ax;
+        }
+        return { minWh, meanDecel: -sumAx / 60, endVx: VF.moto.vx };
+      };
+      const bNeu = simBremsen(0);
+      const bBack = simBremsen(-1);
+      const bFwd = simBremsen(1);
+      if (bNeu.minWh < -0.001) f.push('Stoppie bei neutraler Lehnung: ' + bNeu.minWh.toFixed(4));
+      if (bBack.minWh < -0.001) f.push('Stoppie bei Zuruecklehnen: ' + bBack.minWh.toFixed(4));
+      if (!(bFwd.minWh < -0.05)) f.push('Kein Stoppie trotz Vorlehnen + Vollbremsung: ' + bFwd.minWh.toFixed(4));
+      if (!(bBack.meanDecel > bNeu.meanDecel * 1.06 && bNeu.meanDecel > bFwd.meanDecel * 1.05)) {
+        f.push('Bremsleistung nach Lehnung falsch (back/neu/fwd): ' + bBack.meanDecel.toFixed(2) + '/' + bNeu.meanDecel.toFixed(2) + '/' + bFwd.meanDecel.toFixed(2));
+      }
+
+      // 3. Beschleunigung, Wheelie & Topspeed je nach Lehnung
+      const simGas = (leanYVal, startVx, steps) => {
+        localStorage.setItem(VF_AUTO_STORE, 'superbike_v4');
+        VF.moto = vfMotoNeu('superbike_v4');
+        VF.moto.vx = startVx; VF.moto.gang = startVx > 30 ? 4 : 1; VF.moto.leanY = leanYVal;
+        const st = { driveMode: 'forward', currentGear: VF.moto.gang - 1, gear: VF.moto.gang, speedKmh: startVx * 3.6, rpm: 8000, rpmFrac: 0.5, neutralRpm: 0 };
+        throttleY = 1.0;
+        let maxWh = 0;
+        for (let i = 0; i < steps; i++) {
+          vfMotoTeil(0.016, st, 0, leanYVal);
+          if (VF.moto.wheelie > maxWh) maxWh = VF.moto.wheelie;
+        }
+        return { maxWh, endVx: VF.moto.vx };
+      };
+      const gBack = simGas(-1, 14, 45);
+      const gFwd = simGas(1, 14, 45);
+      if (!(gBack.maxWh > gFwd.maxWh + 0.08 && gBack.maxWh > 0.12)) {
+        f.push('Wheelie-Unterschied (back vs fwd) zu klein: ' + gBack.maxWh.toFixed(3) + ' vs ' + gFwd.maxWh.toFixed(3));
+      }
+      const hiBack = simGas(-1, 56, 150);
+      const hiFwd = simGas(1, 56, 150);
+      if (!(hiFwd.endVx > hiBack.endVx + 3.0)) {
+        f.push('Aero-Tuck-Vorteil bei Hochtempo zu klein (fwd vs back): ' + (hiFwd.endVx * 3.6).toFixed(1) + ' vs ' + (hiBack.endVx * 3.6).toFixed(1));
+      }
+      mass.push('0 Pacejka in MP/Challenges/Optionen, Stoppie nur bei Vorlehnen (' + (bFwd.minWh * 180 / Math.PI).toFixed(1) + '°), Bremsen back/neu/fwd=' + bBack.meanDecel.toFixed(1) + '/' + bNeu.meanDecel.toFixed(1) + '/' + bFwd.meanDecel.toFixed(1) + ' m/s², Highspeed fwd/back=' + (hiFwd.endVx * 3.6).toFixed(0) + '/' + (hiBack.endVx * 3.6).toFixed(0) + ' km/h');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      throttleY = altTy;
+      VF.moto = altMoto;
+      if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
+      if (altHand === null) { localStorage.removeItem(VF_HANDLING_STORE); vfHandlingCache = null; } else vfHandlingSetzen(altHand);
+      if (altFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, altFm);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

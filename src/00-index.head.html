@@ -6725,7 +6725,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.30</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.31</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12885,8 +12885,8 @@
           oder vom Pedal gehen. Beides vibriert und quietscht. Experimentell.</small></div>
         <select id="phys-mode">
           <option value="physik">Physik</option>
-          <option value="pacejka" selected>Sport (Pacejka)</option>
-          <option value="librecorsa">Simulation (LibreCorsa)</option>
+          <option value="pacejka" selected>Sport</option>
+          <option value="librecorsa">Simulation</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
           <option value="aus">RC-Direkt</option>
@@ -12894,14 +12894,14 @@
       <!-- BESTELLT: "Eventuell sage ich spaeter, dass das Uebersteuern abgeschaltet werden
            soll" - deshalb von Anfang an ein eigener Schalter. -->
       <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Sport, Simulation)
-          <small>Im Modus Sport (Pacejka) und Simulation (LibreCorsa). An: unter Vollgas in der Kurve und beim Anbremsen
+          <small>Im Modus Sport und Simulation. An: unter Vollgas in der Kurve und beim Anbremsen
           kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">LibreCorsa Echt-Tempo
-          <small>Nur im Modus Simulation (LibreCorsa) beim Fahren echter BLE-Autos. 100 % entspricht der
-          abgestimmten Echt-Bahn-Skalierung knapp unter Sport/Pacejka (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
+      <div class="opt-row"><div class="opt-label">Simulation Echt-Tempo
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der
+          abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
           Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
@@ -14222,11 +14222,11 @@
           der Gasse rollt.</small></div>
         <label class="tgl"><input type="checkbox" id="vib-box" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Heck kommt)
-          <small>Nur im Modus Pacejka. Ein kr&auml;ftiger Sto&szlig;, wenn das Heck ausbricht &ndash; je weiter, desto
+          <small>Nur im Modus Sport. Ein kr&auml;ftiger Sto&szlig;, wenn das Heck ausbricht &ndash; je weiter, desto
           st&auml;rker; kam es unter Gas, ein kurzer zweiter Sto&szlig; hinterher. Sagt dir: gegenlenken oder vom Gas.</small></div>
         <label class="tgl"><input type="checkbox" id="vib-rutschen" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Untersteuern (Front schiebt)
-          <small>Nur im Modus Pacejka. Leises Brummen im schwachen Motor, solange die Vorderr&auml;der wirklich
+          <small>Nur im Modus Sport. Leises Brummen im schwachen Motor, solange die Vorderr&auml;der wirklich
           &uuml;ber der Haftgrenze sind &ndash; zu schnell in die Kurve, das Auto schiebt geradeaus. Seit v1.1.42 nicht
           mehr bei blo&szlig;em Gasgeben (die Lenkentlastung unter Gas l&ouml;ste es vorher dauernd aus).</small></div>
         <label class="tgl"><input type="checkbox" id="vib-untersteuern" checked><span></span></label></div>

@@ -136,6 +136,8 @@
       wheelieRate: 0,
       rearSlip: 0,          // Hinterrad-Schlupf (0..1)
       frontSlip: 0,
+      leanY: 0,             // -1 = nach hinten/aufrecht (Luftbremse, mehr Heckgrip, Wheelie), +1 = nach vorn/Tuck (Aero, Anti-Wheelie, Stoppie)
+      leanYCmd: 0,
       tuck: 0,              // 0 = aufrecht, 1 = voller Aero-Tuck hinter Tank/Cockpit
       hangOff: 0,           // -1..+1 weicher Fahrer-Koerperverlagerungs-Anteil (+ = rechts)
       kneeL: 0, kneeR: 0,   // 0..1 Knie-Abspreizung links / rechts (Knee-Down!)
@@ -202,9 +204,34 @@
     return K.triggerShift.call(this, dir, quelle);
   }
 
+  // v2.1.31: Laengs-Gewichtsverlagerung des Fahrers (wie MotoGP 3 URT):
+  //   +1 = nach vorn lehnen (Linker Stick hoch / Shift / E / Touch-Lenkfeld hoch)
+  //   -1 = nach hinten lehnen / aufrichten (Linker Stick runter / Ctrl / Q / Touch-Lenkfeld runter)
+  function vfMotoLeanYEingabe(override) {
+    if (typeof override === 'number' && Number.isFinite(override)) {
+      return Math.max(-1, Math.min(1, override));
+    }
+    let val = 0;
+    const sL = (typeof VF !== 'undefined' && VF) ? VF.stickL : null;
+    const padMs = (typeof VF_DREH_PAD_MS === 'number') ? VF_DREH_PAD_MS : 450;
+    if (sL && performance.now() - sL.t < padMs && Number.isFinite(sL.y)) {
+      val += -sL.y;   // Standard-Gamepad: axes[1] = -1 hoch (vor), +1 runter (zurueck)
+    }
+    if (!(typeof VF !== 'undefined' && VF && VF.p2 && VF.p2.getauscht)) {
+      if (typeof VF !== 'undefined' && VF && typeof VF.touchMotoLeanY === 'number' && Number.isFinite(VF.touchMotoLeanY)) {
+        val += VF.touchMotoLeanY;
+      }
+      if (typeof keys !== 'undefined' && keys && typeof keys.has === 'function') {
+        if (keys.has('Shift') || keys.has('e')) val += 1;
+        if (keys.has('Control') || keys.has('q')) val -= 1;
+      }
+    }
+    return Math.max(-1, Math.min(1, val));
+  }
+
   // Haupt-Teilschritt (500 Hz) fuer Rennmotorraeder: Gegenlenken, Sturzschub, Trail-Braking-Aufstellmoment,
-  // Wheelie/Stoppie, Gabeltauchen, kombinierter Reibkreis & kontrollierbarer Powerslide.
-  function vfMotoTeil(sdt, st, steerRoh) {
+  // MotoGP-Laengsbalance (linker Stick Y: vor/zurueck), Wheelie/Stoppie, Gabeltauchen, kombinierter Reibkreis & Powerslide.
+  function vfMotoTeil(sdt, st, steerRoh, leanYOpt) {
     const id = typeof vfAutoWahl === 'function' ? vfAutoWahl() : 'cb400_84';
     if (!VF.moto || VF.moto.id !== id) VF.moto = vfMotoNeu(id);
     const M = VF.moto, P = M.P;
@@ -225,6 +252,11 @@
     gasIn = Math.max(0, Math.min(1, gasIn * (M.gasKappe !== undefined ? M.gasKappe : 1)));
     brIn = Math.max(0, Math.min(1, Math.max(brIn, M.bremsMin || 0)));
     M.gasAlt = gasIn; M.bremseAlt = brIn;
+    // Laengs-Balance des Fahrers (-1 = zurueck/aufrecht, 0 = neutral, +1 = nach vorn/Tuck)
+    M.leanYCmd = vfMotoLeanYEingabe(leanYOpt);
+    M.leanY += (M.leanYCmd - M.leanY) * Math.min(1, sdt * 7.5);
+    const leanFwd = Math.max(0, M.leanY);
+    const leanBack = Math.max(0, -M.leanY);
     // Automatik darf nie im Leerlauf haengen bleiben (wie 40-physics.js Z. 2767): bei Gas sofort 1. Gang einlegen!
     const autoShiftAn = !e || !e.config || e.config.autoShift !== false;
     if (autoShiftAn && st && st.driveMode === 'neutral' && gasIn > 0.02) {
@@ -270,17 +302,21 @@
     const kmhEcht = v * 3.6;
     const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04));
     const speedBlend = Math.max(0, Math.min(1, (kmhEcht - 6) / 28));
-    const steerCmd = Math.max(-1, Math.min(1, steerRoh));
-    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * 0.22 * speedBlend;
+    // Bei starkem Wheelie hat das abgehobene Vorderrad weniger Lenkautoritaet
+    const airSteer = Math.max(0.32, 1 - Math.max(0, M.wheelie - 0.08) * 2.2);
+    const steerCmd = Math.max(-1, Math.min(1, steerRoh)) * airSteer;
+    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * (0.22 + 0.06 * leanFwd - 0.05 * leanBack) * speedBlend;
     const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45;
 
     const gyro = 1 + v * P.gyroFaktor;
-    const omegaN = (6.6 / Math.sqrt(gyro));
+    // Gewicht nach vorn belastet Vorderrad fuer leicht knackigeres Einlenken (+7 %), nach hinten ruhiger Geradeauslauf
+    const agilF = 1 + 0.07 * leanFwd - 0.05 * leanBack;
+    const omegaN = (6.6 / Math.sqrt(gyro)) * agilF;
     const zeta = 0.84;
     const leanErr = leanZiel - M.lean;
     const leanAcc = omegaN * omegaN * leanErr - 2 * zeta * omegaN * M.leanRate;
     M.leanRate += leanAcc * sdt;
-    const maxRate = P.rollRateMax / Math.sqrt(0.55 + v * 0.015);
+    const maxRate = (P.rollRateMax * agilF) / Math.sqrt(0.55 + v * 0.015);
     if (M.leanRate > maxRate) M.leanRate = maxRate;
     else if (M.leanRate < -maxRate) M.leanRate = -maxRate;
     M.lean += M.leanRate * sdt;
@@ -296,10 +332,13 @@
     const targetHead = Math.max(-0.54, Math.min(0.54, lowSpeedSteer + counterSteer));
     M.steerHead += (targetHead - M.steerHead) * Math.min(1, sdt * 24);
 
-    // 3. Getriebe (5-/6-Gang sequentiell) & Motorleistung + Aero-Tuck
-    const tuckZiel = Math.max(0, Math.min(1, (kmhEcht - P.tuckStartKmh) / Math.max(10, P.tuckFullKmh - P.tuckStartKmh)))
-      * Math.max(0.25, 1 - brIn * 0.95);
-    M.tuck += (tuckZiel - M.tuck) * Math.min(1, sdt * 4.5);
+    // 3. Getriebe (5-/6-Gang sequentiell) & Motorleistung + aktiver Aero-Tuck (MotoGP 3 URT)
+    // Neutral: natuerliches sportliches Ducken bei hohem Tempo (bis 0,55); Stick nach vorn: voller Aero-Tuck (1,0); Stick zurueck: aufrecht (0,0)
+    const autoTuck = Math.max(0, Math.min(1, (kmhEcht - P.tuckStartKmh) / Math.max(10, P.tuckFullKmh - P.tuckStartKmh)))
+      * Math.max(0.15, 1 - brIn * 0.92);
+    const tuckBasis = autoTuck * 0.55 * (1 - leanBack);
+    const tuckZiel = Math.max(0, Math.min(1, tuckBasis + leanFwd * (1 - tuckBasis)));
+    M.tuck += (tuckZiel - M.tuck) * Math.min(1, sdt * 8.0);
 
     if (M.schaltT > 0) M.schaltT = Math.max(0, M.schaltT - sdt);
     const gMaxV = (P.gaenge[M.gang - 1] || 180) / 3.6;
@@ -328,7 +367,7 @@
     M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * 26);
     M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
-    // 4. Kombinierter Reibkreis, Antriebskraft, Bremskraft & Powerslide
+    // 4. Kombinierter Reibkreis, Antriebskraft, Bremskraft & Powerslide (abhaengig von Laengs-Lehnung!)
     const absLean = Math.abs(M.lean);
     const cosL = Math.cos(absLean);
     const ayCamber = g * Math.tan(Math.max(-1.08, Math.min(1.08, M.lean)));
@@ -340,8 +379,12 @@
     const cut = (M.schaltT > 0 || leer) ? (leer ? 0 : 0.12) : 1.0;
     const moment = vfMotoMoment(M.rpmFrac);
     const pWatt = P.kW * 1000 * moment * (0.42 + 0.58 * Math.min(1, M.rpmFrac * 1.45 + 0.22));
-    const fAntriebRoh = gasIn * cut * Math.min(P.m * g * 1.15, pWatt / Math.max(4.0, v));
-    const fTraktMax = P.m * g * P.muH * muEff * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
+    // Starker Wheelie nimmt Vortrieb weg (MotoGP 3: nach vorn lehnen haelt Vorderrad unten & beschleunigt sauberer!)
+    const wheelieDriveF = 1 - Math.max(0, M.wheelie - 0.14) * 0.85;
+    const fAntriebRoh = gasIn * cut * Math.max(0.45, wheelieDriveF) * Math.min(P.m * g * 1.18, pWatt / Math.max(4.0, v));
+    // Nach hinten lehnen bringt +14 % Hinterrad-Traktion (Anfahren / Kurvenausgang), nach vorn -8 % statische Hecklast
+    const traktLean = 1 + 0.14 * leanBack - 0.08 * leanFwd;
+    const fTraktMax = P.m * g * P.muH * muEff * traktLean * (0.60 + 0.16 * (1 - cosL)) * laengsReserve;
     const hilfen = (typeof vfLcEffektivStufen === 'function') ? vfLcEffektivStufen(id) : { tc: P.hatTc ? 4 : 0, abs: P.hatAbs ? 4 : 0 };
     const tcAktiv = hilfen.tc > 0 ? (0.45 + 0.08 * hilfen.tc) : 0;
     let fAntrieb = fAntriebRoh;
@@ -358,12 +401,19 @@
     }
     M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 14);
 
+    // Bremsen je nach Lehnung (MotoGP 3 URT):
+    //   Nach hinten lehnen: +12 % nutzbare Bremskraft + Luftbremse, Hinterrad bleibt satt am Boden!
+    //   Nach vorn lehnen:   Front wird ueberlastet, Hinterrad entlastet/steigt -> -12 % Bremskraft & frueherer Front-Schlupf!
     const brProg = hilfen.abs > 0 ? brIn : (brIn < 0.75 ? brIn * 0.90 : 0.675 + (brIn - 0.75) * 1.30);
-    const fBremsMax = P.m * g * P.bremsG * muEff * Math.max(0.42, laengsReserve * 1.08);
-    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * 1.05) * (v > 0.12 ? 1 : 0);
-    M.frontSlip = (brIn > 0.78 && absLean > 0.55 && hilfen.abs <= 0) ? Math.min(0.5, (brIn - 0.78) * absLean * 1.4) : 0;
+    const stoppieBremsAbzug = Math.max(0, -M.wheelie) * 0.45;
+    const bremsLean = Math.max(0.72, 1 + 0.12 * leanBack - 0.12 * leanFwd - stoppieBremsAbzug);
+    const fBremsMax = P.m * g * P.bremsG * bremsLean * muEff * Math.max(0.42, laengsReserve * 1.08);
+    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * bremsLean * 1.05) * (v > 0.12 ? 1 : 0);
+    const frontSlipF = Math.max(0.55, 1 + 0.35 * leanFwd - 0.35 * leanBack);
+    M.frontSlip = (brIn > 0.74 && absLean > 0.50 && hilfen.abs <= 0) ? Math.min(0.6, (brIn - 0.74) * absLean * 1.4 * frontSlipF) : 0;
 
-    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck);
+    // Aero-Tuck (-tuckBonus) vs. Aufrecht-Luftbremse (+65 % cwA beim Zuruecklehnen: reale MotoGP-Stirnflaeche ~2x!)
+    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck + 0.65 * leanBack);
     const fLuft = 0.5 * 1.225 * cwEff * v * v;
     const fRoll = P.m * g * (0.015 + (VF.abseits ? 0.045 : 0)) * (v > 0.04 ? 1 : 0);
     const fSchlepp = (1 - gasIn) * (v > 1.2 ? (45 + 115 * M.rpmFrac) : 0);
@@ -391,22 +441,34 @@
     VF.x += (sH * M.vx + cH * M.vy) * jeM * sdt;
     VF.y += (sH * M.vy - cH * M.vx) * jeM * sdt;
 
-    // 6. Telegabel-Eintauchen, Schwingen-Squat, Wheelie & Stoppie!
+    // 6. Telegabel-Eintauchen, Schwingen-Squat, Wheelie & Stoppie (MotoGP 3 URT-Balance)!
     const axG = ax / g;
-    const diveZiel = Math.max(0, Math.min(P.forkTravel, (-axG / 1.25) * P.forkTravel * 0.92));
+    const diveLean = 1 + 0.18 * leanFwd - 0.15 * leanBack;
+    const diveZiel = Math.max(0, Math.min(P.forkTravel, (-axG / 1.25) * P.forkTravel * 0.92 * diveLean));
     M.forkDive += (diveZiel - M.forkDive) * Math.min(1, sdt * 16);
-    const squatZiel = Math.max(0, Math.min(0.065, (axG / 1.10) * 0.055));
+    const squatLean = 1 + 0.16 * leanBack - 0.12 * leanFwd;
+    const squatZiel = Math.max(0, Math.min(0.068, (axG / 1.10) * 0.055 * squatLean));
     M.rearSquat += (squatZiel - M.rearSquat) * Math.min(1, sdt * 14);
 
+    // Wheelie: nach vorn lehnen unterdrueckt Wheelies deutlich (+0.48 g); nach hinten lehnen erleichtert sie (-0.38 g).
+    // Stoppie (BESTELLT v2.1.31): Hinterrad hebt beim Bremsen AUSNAHMSLOS NUR ab, wenn sich der Fahrer mit dem linken Stick
+    // aktiv nach vorn lehnt (leanFwd > 0.22)! Bei neutralem oder zurueckgelehntem Fahrer bleibt das Hinterrad immer am Boden.
+    const wheelieSchwelle = Math.max(0.32, P.wheelieSchwelle + leanFwd * 0.48 - leanBack * 0.38);
+    const stoppieSchwelle = Math.max(0.55, P.stoppieSchwelle - leanFwd * 0.42);
     let pitchZiel = 0;
-    if (axG > P.wheelieSchwelle && absLean < 0.25 && M.gang <= 2) {
-      pitchZiel = Math.min(0.32, (axG - P.wheelieSchwelle) * 0.45);
-    } else if (-axG > P.stoppieSchwelle && absLean < 0.20 && M.vx > 5) {
-      pitchZiel = -Math.min(0.14, (-axG - P.stoppieSchwelle) * 0.22);
+    if (axG > wheelieSchwelle && absLean < 0.28 && M.gang <= (leanBack > 0.35 ? 3 : 2)) {
+      pitchZiel = Math.min(0.38, (axG - wheelieSchwelle) * (0.46 + leanBack * 0.24));
+    } else if (leanFwd > 0.22 && brIn > 0.35 && -axG > stoppieSchwelle && absLean < 0.22 && M.vx > 4.0) {
+      const stoppieF = Math.min(1, (leanFwd - 0.22) / 0.78);
+      pitchZiel = -Math.min(0.24, (-axG - stoppieSchwelle) * 0.32 * stoppieF);
     }
-    const pAcc = 42 * (pitchZiel - M.wheelie) - 10 * M.wheelieRate;
+    const pAcc = 44 * (pitchZiel - M.wheelie) - 11 * M.wheelieRate;
     M.wheelieRate += pAcc * sdt;
-    M.wheelie = Math.max(-0.18, Math.min(0.38, M.wheelie + M.wheelieRate * sdt));
+    M.wheelie = Math.max(-0.26, Math.min(0.42, M.wheelie + M.wheelieRate * sdt));
+    if (pitchZiel >= 0 && M.wheelie < 0 && leanFwd <= 0.22 && Math.abs(M.wheelie) < 0.004) {
+      M.wheelie = 0;
+      if (M.wheelieRate < 0) M.wheelieRate = 0;
+    }
 
     // 7. Realistische Fahrer-Koerperverlagerung (Hanging-Off + Knee-Down!)
     const hangZiel = Math.max(-1, Math.min(1, (M.lean / Math.max(0.25, maxLeanRad * 0.85)) * 0.82 + steerCmd * 0.28 * speedBlend));
@@ -604,16 +666,20 @@
     const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
     const hipL = rig.hipL, hipR = rig.hipR;
 
+    const pelvShiftZ = (M.leanY || 0) * 0.036;
     const pelvisW = vfKette(
       bikeW,
-      vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY, pelvP[2]),
+      vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY, pelvP[2] + pelvShiftZ),
       vfRz(M.hangOff * 0.16),
       vfT(-pelvP[0], -pelvP[1], -pelvP[2])
     );
 
-    const tuckPitch = M.tuck * 0.36 - Math.max(0, -M.ax / 9.81) * 0.10;
+    const leanBackVis = Math.max(0, -(M.leanY || 0));
+    const tuckPitch = M.tuck * 0.40 - leanBackVis * 0.24 - Math.max(0, -M.ax / 9.81) * 0.06 * (1 - Math.max(0, M.leanY || 0));
+    const torsoShiftY = hShiftY - M.tuck * 0.052 + leanBackVis * 0.036;
+    const torsoShiftZ = M.tuck * 0.042 - leanBackVis * 0.052;
     const torsoLoc = vfKette(
-      vfT(torP[0] + hShiftX * 1.12, torP[1] + hShiftY - M.tuck * 0.045, torP[2] + M.tuck * 0.035),
+      vfT(torP[0] + hShiftX * 1.12, torP[1] + torsoShiftY, torP[2] + torsoShiftZ),
       vfRz(M.hangOff * 0.30),
       vfRx(tuckPitch),
       vfT(-torP[0], -torP[1], -torP[2])
@@ -704,8 +770,9 @@
         ? VF.modell.vrCockpit.meta.vr_eye : null;
       const eyeY = ckEye ? (ckEye[1] - 0.025) : 1.38;
       const eyeZ = ckEye ? (ckEye[2] - 0.075) : -0.02;
-      const baseY = isHood ? 1.18 : (eyeY - M.tuck * 0.14);
-      const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * 0.12);
+      const leanBackCam = Math.max(0, -(M.leanY || 0));
+      const baseY = isHood ? 1.18 : (eyeY - M.tuck * 0.14 + leanBackCam * 0.08);
+      const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * 0.12 - leanBackCam * 0.08);
       const baseX = isHood ? 0.0 : (-M.hangOff * P.riderHangMax * 1.25);
       const cL = Math.cos(M.lean), sL = Math.sin(M.lean);
       const xLoc = baseX * cL - baseY * sL;

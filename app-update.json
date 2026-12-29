@@ -1,5 +1,5 @@
-{"version":"2.1.30","apk":2,"dateien":[
-{"p":"index.html","h":"d9ea46d4ba2f95972784cb3e64a38de8c1490f775adf8ab4dda82f76241f9f37","g":15777451},
+{"version":"2.1.31","apk":2,"dateien":[
+{"p":"index.html","h":"b9377c39c66bd1c7ba64ee547f4d9dbd31fb3f9f5f28b3ff6495a2021ce2d5fe","g":15791085},
 {"p":"mp-overview.html","h":"61388dad99cb805de167fe9a10b9ffdb1d4655c450f175f4eeb9ede3a24d04aa","g":9956},
 {"p":"manifest.webmanifest","h":"868416fe2c9d41ebed0b5d479f07bbd16679dd4835e9c526da9eae8046e1e36a","g":639},
 {"p":"favicon.svg","h":"bc804f771d409b0efff2f2a78238a91d843d8d02efc2c614c6bdc544763de931","g":5456},
@@ -552,7 +552,7 @@
 {"p":"audio/z06gt3r_mid.ogg","h":"88c517e9ea39c8d4b90d6dba3075d1634e4ac5f7933aeef192ac252f8ed081fd","g":7314},
 {"p":"audio/z06gt3r_over.ogg","h":"a1caad2be39f0fc0eece80e90b78af65f009d21a66823bf4cc98c09e515d230f","g":11420},
 {"p":"audio/z06gt3r_start.ogg","h":"df77c3f6007e9ece2be1988470ad44f0782aefe67e22dfd5d82980bb2319e59d","g":15251},
-{"p":"hilfe/virtuelles-fahren.html","h":"3cb28f8eb07308497d159ef6e0b0dd57a8a6623d4a9fe25b667b4e914a05f2d0","g":16490},
+{"p":"hilfe/virtuelles-fahren.html","h":"3cefb49fe115e8b7a28052ee8fe3706de3a82822667541d329ac40a5b7956180","g":16520},
 {"p":"icons/icon-192.png","h":"6b3d7ce0550d3e4c2376756e4d94798e86873f7035419ba203c6ed5ec0972c2b","g":50465},
 {"p":"icons/icon-512.png","h":"6dd2018815bcb390117d49b3471804bcf522b3aa6d934cc1854788a9390d023d","g":257596},
 {"p":"icons/icon-maskable-512.png","h":"9fff86206da8c6d721e1c0a8899aadebeda8c96832b6a8c774306ac04cbbdfca","g":179701},

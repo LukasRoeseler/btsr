@@ -423,6 +423,7 @@
   // (alte Eintraege, fremde Online-Zeiten) das aktuell gewaehlte Handling, dasselbe wie im Medaillen-Hinweis.
   function chHandlingId(fg) {
     let id = String(fg || '').replace(/^vf-/, '');
+    if (Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id)) return id;
     if (typeof VF_HANDLING_ENTFERNT !== 'undefined' && VF_HANDLING_ENTFERNT[id]) id = VF_HANDLING_ENTFERNT[id];
     return Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id) ? id : chHandlingAktuell();
   }
@@ -1992,7 +1993,7 @@
       e.hidden = false;
       const schl = chSchluessel(chLetzt.id, chLetzt.modus, chLetzt.preset, !!chLetzt.virtuell);
       $('ch-erg-titel').textContent = t(CH_MODUS_NAME[chLetzt.modus]) + ' · '
-        + (def.community ? communityPresetName(chLetzt.preset) : 'Pro');
+        + (chLetzt.virtuell ? chHandlingName(chLetzt.fahrgefuehl) : communityPresetName(chLetzt.preset || chPreset));
       $('ch-erg-zeit').textContent = chLetzt.gueltig ? chZeit(chLetzt.zeit) : t('Nicht gewertet');
       $('ch-erg-text').textContent = chLetzt.gueltig ? chRangText(schl, chLetzt.zeit) : chGrundText(chLetzt);
       const ergSterne = chLetzt.gueltig ? chSterne(chDef(chWahl), chLetzt.modus, chLetzt.zeit, !!chLetzt.virtuell, chLetzt.fahrgefuehl) : 0;

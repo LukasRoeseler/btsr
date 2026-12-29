@@ -4213,6 +4213,14 @@
     } catch (e) { /* ohne Vorschau */ }
     return '';
   }
+  // v2.1.31: Feste Trainingsraeume einheitlich benennen (auch gegen noch nicht neu bereitgestellte Worker).
+  function imFestRaumName(r) {
+    const raw = (r && typeof r === 'object') ? (r.rname || '') : String(r || '');
+    const code = (r && typeof r === 'object') ? String(r.code || '').toUpperCase() : '';
+    if (code === 'DAY24' || raw === 'Tägliches Training (Pacejka)') return t('Tägliches Training (Hybrid-Echt)');
+    if (code === 'DAYGT' || raw === 'Tägliches Training (GT3)') return t('Tägliches Training (Simulation)');
+    return t(raw || 'Tägliches Training');
+  }
   function imBrowserZeichnen(raeume, jetzt) {
     const tb = $('im-liste');
     if (!tb) return;
@@ -4230,7 +4238,7 @@
     const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
     tb.innerHTML = liste.map((r) => {
       const fest = !!r.fest;
-      const titel = fest ? t(r.rname || 'Tägliches Training') : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
+      const titel = fest ? imFestRaumName(r) : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
       const voll = (r.n || 0) >= (r.max || 8);
       const st = imBrowserStatusText(r, now);
       const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
@@ -4401,8 +4409,8 @@
     const autoTeile = [];
     const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
     autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
-    // v1.9.28: Echter Host, virtuelle Gaeste fahren automatisch Pacejka (der Lokale Zwilling soll mithalten koennen).
-    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
+    // v1.9.28/v2.1.31: Echter Host, virtuelle Gaeste fahren automatisch Hybrid-Echt (der Lokale Zwilling soll mithalten koennen).
+    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt'));
     if (fz && fz.zwAuto && fz.auto) {
       autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
     }
@@ -4513,7 +4521,7 @@
       ti.textContent = beitreten ? (fest ? t('Training starten') : (hatRj ? t('Rennen wieder beitreten') : t('Rennen beitreten'))) : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
       un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
-        : (fest ? t(im.raum.rname || 'Tägliches Training') : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
+        : (fest ? imFestRaumName(im.raum) : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
         + ' · ' + n + (fest ? '/' + (im.raum.max || 8) : '') + ' ' + t('Fahrer');
     } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
   }
@@ -4532,8 +4540,8 @@
     if (im.an && raum) {
       const fest = !!raum.fest;
       if ($('im-code')) $('im-code').textContent = im.code;
-      if ($('im-vis')) $('im-vis').textContent = fest ? (t(raum.rname || 'Tägliches Training') + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
-      if ($('im-plan')) $('im-plan').textContent = (fest ? t(raum.rname || 'Tägliches Training') : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      if ($('im-vis')) $('im-vis').textContent = fest ? (imFestRaumName(raum) + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
+      if ($('im-plan')) $('im-plan').textContent = (fest ? imFestRaumName(raum) : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
       imUeberblickZeichnen(raum);
       imMeisterZeichnen();
       const meins = imStrecke();
@@ -4579,7 +4587,7 @@
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) {
         imStatus(fest
-          ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
+          ? (imFestRaumName(raum) + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
           : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
       }
     } else {
