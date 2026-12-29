@@ -283,11 +283,12 @@
   // 1.2.66: 1.2.48 hatte die drei Werte auch als Vorgabe ins Markup geschrieben, damit galten
   // sie global). Der erste Start bekommt das Preset ausdruecklich (98b-sicherung.js), und der
   // Selbsttest "Markup-Vorgaben sind die Pacejka-Grundlage" liest diese Liste.
-  const PACEJKA_EIGEN = { 'phys-accel': 1.1, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
+  // v2.1.35 BESTELLT: Beschleunigung im Sport-Modus (ehem. Pacejka) auf 100 % zurueck (3,2 s von 0 auf 100, phys-accel 1.0 wie Pro).
+  const PACEJKA_EIGEN = { 'setting-zero-to-top': 3.2, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
   PRESETS.propacejka = {
     label: 'Sport',
     kurz: 'Dynamisch mit Pacejka-Lenkmodell',
-    text: 'Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit '
+    text: 'Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit '
         + 'Pacejka-Lenkmodell: unterhalb der Haftgrenze f\u00e4hrt es sich wie Physik, dar\u00fcber '
         + 'sp\u00fcrbar \u00dcber- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgef\u00fchl.',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'pacejka' }, PACEJKA_EIGEN),

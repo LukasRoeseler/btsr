@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.34</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.35</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
         <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
         <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
         <li>Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Ger&#228;ts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen f&#252;r Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unf&#228;llen, in der Meisterschaft und beim Ergebnis. Auch die Einf&#252;hrung sagt den neuen Namen. Kommt sp&#228;ter ein Name ohne Aufnahme dazu, hei&#223;t es &#8222;der rote Wagen&#8220;, statt mitten im Rennen die Stimme zu wechseln.</li>
@@ -14644,27 +14645,10 @@
           alle war nicht zu unterscheiden, woran eine Beobachtung lag. Alle experimentell:
           keine ist am Auto gemessen, alle sind gew&auml;hlt.</small></div>
         <span class="muted" style="font-size:11px">&#9660;</span></div>
-      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver
-          <small>Ein Verfolger, der 0,9&nbsp;s dicht dran h&auml;ngt, setzt an: erst zur
-          Seite, dann Schub, dann vorne wieder einordnen. Der Vorausfahrende weicht zur
-          anderen Seite aus &ndash; zwei Autos auf 25&nbsp;cm Bahnbreite brauchen beide
-          H&auml;lften. Klappt es nach 5&nbsp;s nicht, bricht er ab und wartet 6&nbsp;s; ohne
-          diesen Abbruch klebte der Verfolger neben dem anderen, bis die Uhr ablief, und
-          genau dort ber&uuml;hren sie sich.
-          <br>Seit v0.5.44 auch in Kurven, und die Erlaubnis h&auml;ngt nicht an der
-          Kachelart, sondern am freien Platz: 1 minus dem Anteil des Anschlags, den die
-          Ideallinie hier schon belegt. Unter 30&nbsp;% passt kein zweites Auto daneben, und
-          die Wahrscheinlichkeit w&auml;chst mit dem Platz. Gemessen in 1500&nbsp;Takten:
-          bei 0,70&nbsp;Platz 34&nbsp;Versuche, bei 0,14 keiner &ndash; egal ob Gerade oder
-          Haarnadel. Auf deiner Vorgabestrecke haben 11 von 13&nbsp;Kacheln genug Platz.
-          Nur in eine Haarnadel hinein wird nicht angesetzt: ein Versuch dauert bis
-          zu 5&nbsp;s, eine Kachel rund 0,7 &ndash; wer davor ausholt, ist beim Einlenken
-          noch daneben.
-          <br>Die Seite ist die, auf der der andere nicht ist. Vorher war es die andere Seite
-          als die eigene Linie; auf einer Geraden ist das dasselbe, in einer Kurve nicht.
-          Wer viel Bahnbreite f&uuml;r die Ideallinie ausgibt (Regler &bdquo;Kurven
-          &ouml;ffnen&ldquo;), l&auml;sst weniger f&uuml;r &Uuml;berholman&ouml;ver &uuml;brig
-          &ndash; das ist derselbe Platz.</small></div>
+      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver <span class="wip-tag">WIP</span>
+          <small>Ein NPC setzt an, wenn die Rechnung aufgeht: Aus den Zeiten je Bahnteil der letzten Runde wei&szlig; die App, ob er vor der n&auml;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&uuml;rzer ist. Reicht es nicht, bleibt er dahinter und rechnet beim n&auml;chsten Teil neu.
+          <br>Vorher gibt er Lichthupe, dann f&auml;hrt er zur Seite, bekommt 7&nbsp;% Schub und ordnet sich vorne wieder ein. Der Vorausfahrende h&auml;lt so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6&nbsp;s.
+          <br>Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann w&uuml;rfelt er wie fr&uuml;her und gibt nach 5&nbsp;s auf.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-pass" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Abstand halten
           <small>Ein NPC lupft das Gas, wenn er zu schnell auflaufen w&uuml;rde. Gerechnet
@@ -14683,8 +14667,8 @@
       <div class="opt-row"><div class="opt-label">Fahrfehler
           <small>Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5&nbsp;%
           Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9&nbsp;s mit 45&nbsp;%
-          weniger Tempo. Gew&uuml;rfelt wird einmal je Kurve und nicht je Takt &ndash; sonst
-          h&auml;ngt die Fehlerrate an der Rechenfrequenz statt am Rennen.</small></div>
+          weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit.
+          Wer dahinter f&auml;hrt, kann ihn zum &Uuml;berholen nutzen.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-fehler"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Windschatten
           <small>Wer auf einer Geraden dicht hinter einem anderen h&auml;ngt, f&auml;hrt bis

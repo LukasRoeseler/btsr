@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.34</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.35</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
         <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
         <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
         <li>Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Ger&#228;ts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen f&#252;r Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unf&#228;llen, in der Meisterschaft und beim Ergebnis. Auch die Einf&#252;hrung sagt den neuen Namen. Kommt sp&#228;ter ein Name ohne Aufnahme dazu, hei&#223;t es &#8222;der rote Wagen&#8220;, statt mitten im Rennen die Stimme zu wechseln.</li>
@@ -14644,27 +14645,10 @@
           alle war nicht zu unterscheiden, woran eine Beobachtung lag. Alle experimentell:
           keine ist am Auto gemessen, alle sind gew&auml;hlt.</small></div>
         <span class="muted" style="font-size:11px">&#9660;</span></div>
-      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver
-          <small>Ein Verfolger, der 0,9&nbsp;s dicht dran h&auml;ngt, setzt an: erst zur
-          Seite, dann Schub, dann vorne wieder einordnen. Der Vorausfahrende weicht zur
-          anderen Seite aus &ndash; zwei Autos auf 25&nbsp;cm Bahnbreite brauchen beide
-          H&auml;lften. Klappt es nach 5&nbsp;s nicht, bricht er ab und wartet 6&nbsp;s; ohne
-          diesen Abbruch klebte der Verfolger neben dem anderen, bis die Uhr ablief, und
-          genau dort ber&uuml;hren sie sich.
-          <br>Seit v0.5.44 auch in Kurven, und die Erlaubnis h&auml;ngt nicht an der
-          Kachelart, sondern am freien Platz: 1 minus dem Anteil des Anschlags, den die
-          Ideallinie hier schon belegt. Unter 30&nbsp;% passt kein zweites Auto daneben, und
-          die Wahrscheinlichkeit w&auml;chst mit dem Platz. Gemessen in 1500&nbsp;Takten:
-          bei 0,70&nbsp;Platz 34&nbsp;Versuche, bei 0,14 keiner &ndash; egal ob Gerade oder
-          Haarnadel. Auf deiner Vorgabestrecke haben 11 von 13&nbsp;Kacheln genug Platz.
-          Nur in eine Haarnadel hinein wird nicht angesetzt: ein Versuch dauert bis
-          zu 5&nbsp;s, eine Kachel rund 0,7 &ndash; wer davor ausholt, ist beim Einlenken
-          noch daneben.
-          <br>Die Seite ist die, auf der der andere nicht ist. Vorher war es die andere Seite
-          als die eigene Linie; auf einer Geraden ist das dasselbe, in einer Kurve nicht.
-          Wer viel Bahnbreite f&uuml;r die Ideallinie ausgibt (Regler &bdquo;Kurven
-          &ouml;ffnen&ldquo;), l&auml;sst weniger f&uuml;r &Uuml;berholman&ouml;ver &uuml;brig
-          &ndash; das ist derselbe Platz.</small></div>
+      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver <span class="wip-tag">WIP</span>
+          <small>Ein NPC setzt an, wenn die Rechnung aufgeht: Aus den Zeiten je Bahnteil der letzten Runde wei&szlig; die App, ob er vor der n&auml;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&uuml;rzer ist. Reicht es nicht, bleibt er dahinter und rechnet beim n&auml;chsten Teil neu.
+          <br>Vorher gibt er Lichthupe, dann f&auml;hrt er zur Seite, bekommt 7&nbsp;% Schub und ordnet sich vorne wieder ein. Der Vorausfahrende h&auml;lt so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6&nbsp;s.
+          <br>Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann w&uuml;rfelt er wie fr&uuml;her und gibt nach 5&nbsp;s auf.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-pass" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Abstand halten
           <small>Ein NPC lupft das Gas, wenn er zu schnell auflaufen w&uuml;rde. Gerechnet
@@ -14683,8 +14667,8 @@
       <div class="opt-row"><div class="opt-label">Fahrfehler
           <small>Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5&nbsp;%
           Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9&nbsp;s mit 45&nbsp;%
-          weniger Tempo. Gew&uuml;rfelt wird einmal je Kurve und nicht je Takt &ndash; sonst
-          h&auml;ngt die Fehlerrate an der Rechenfrequenz statt am Rennen.</small></div>
+          weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit.
+          Wer dahinter f&auml;hrt, kann ihn zum &Uuml;berholen nutzen.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-fehler"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Windschatten
           <small>Wer auf einer Geraden dicht hinter einem anderen h&auml;ngt, f&auml;hrt bis
@@ -17816,6 +17800,10 @@
   // stehen - das ist die Absicht, nicht ein Mangel: ein fehlender Eintrag faellt auf,
   // ein leerer Text nicht.
   const I18N_EN = {
+    "Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5 % Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9 s mit 45 % weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit. Wer dahinter fährt, kann ihn zum Überholen nutzen.": "Braking into a corner, an NPC occasionally locks up: 5.5% chance per corner braked for, then 0.4 to 0.9 s at 45% less pace. The car stays on its line, a mistake only costs time. Whoever is behind can use it to overtake.",
+    "Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann würfelt er wie früher und gibt nach 5 s auf.": "Without a track in the editor there are no times per piece. It then rolls the dice as before and gives up after 5 s.",
+    "Vorher gibt er Lichthupe, dann fährt er zur Seite, bekommt 7 % Schub und ordnet sich vorne wieder ein. Der Vorausfahrende hält so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6 s.": "It flashes its headlights first, then moves to the side, gets 7 % extra push and tucks back in ahead. The car in front keeps to the other side for that long. If it turns out on the way that it is not enough, it backs out while it is still behind, and waits 6 s.",
+    "Ein NPC setzt an, wenn die Rechnung aufgeht: Aus den Zeiten je Bahnteil der letzten Runde weiß die App, ob er vor der nächsten Haarnadel vorbeikommt und auf welcher Seite der Weg kürzer ist. Reicht es nicht, bleibt er dahinter und rechnet beim nächsten Teil neu.": "An NPC goes for it when the sums work out: from the times per track piece of the last lap the app knows whether it gets past before the next hairpin and on which side the way is shorter. If it is not enough, it stays behind and works it out again at the next piece.",
     "Das Limit ist 80 km/h. Wer im Rennen mit mehr als 100 km/h in die Boxenbucht fährt, steht beim Stopp so viel länger. Fährt er durch, gilt die Strafe beim nächsten Stopp, nach dem Ziel kommt sie zur Rennzeit dazu. Wer vorher den Boxenknopf drückt, wird rechtzeitig gebremst.": "The limit is 80 km/h. Anyone who enters the pit bay at more than 100 km/h in a race stands still that much longer at the stop. If they drive through, the penalty applies at the next stop, and after the finish it is added to the race time. Press the pit button beforehand and the limiter slows you down in time.",
     "P{n} Boxenstopp: fertig, aber Auto kommt": "P{n} pit stop: done, but a car is coming",
     "P{n} Boxenstopp: fertig, losfahren!": "P{n} pit stop: done, go!",
@@ -17834,7 +17822,7 @@
     "Stopp zu kurz, kein Pflichtstopp": "Stop too short, not a mandatory stop",
     "Radmutter klemmt": "Wheel nut stuck",
     "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Automatic gearbox, tyre model and fuel weight on, no tyre blankets. Also calculates the real car with the 4-wheel vehicle model from virtual driving, scaled to the real track to run just below Sport (downforce, brakes with ABS, traction control, tyre window). Every assigned model from the garage drives with its own profile (power, weight, balance, gearbox). The rear only steps out with the switch “Oversteer” (off by default).",
-    "Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Automatic gearbox, 2.6 s to 100, full grip, tyre model and fuel weight on, with the Pacejka steering model: below the limit of grip it drives like Physics, above it you clearly feel oversteer and understeer with squeal and vibration. Default driving feel.",
+    "Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Automatic gearbox, 3.2 s to 100, full grip, tyre model and fuel weight on, with the Pacejka steering model: below the limit of grip it drives like Physics, above it you clearly feel oversteer and understeer with squeal and vibration. Default driving feel.",
     "Dynamisch mit Pacejka-Lenkmodell": "Dynamic, with the Pacejka steering model",
     "Bremsgeräusche": "Brake sounds",
     "Reifen beim virtuellen Fahren": "Tyres in virtual driving",
@@ -20786,6 +20774,7 @@
     "Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Geräts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen für Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unfällen, in der Meisterschaft und beim Ergebnis. Auch die Einführung sagt den neuen Namen. Kommt später ein Name ohne Aufnahme dazu, heißt es „der rote Wagen“, statt mitten im Rennen die Stimme zu wechseln.": "The track announcer now knows all the new car makes. Since the renaming in 2.1.23 the device voice read every sentence with a car, and in the Android app the sentence was missing altogether. There are now recordings for Bavaria, Boxer nine eleven, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formula GP and Hansa 1303, in every colour, in German and English: in the race standings, the introduction on the grid, after accidents, in the championship and for the result. The tutorial says the new name too. If a name without a recording is added later, it is called “the red car” instead of switching voices in the middle of a race.",
     "Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, Überholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zurück auf Leicht, Mittel oder Dynamisch; eine schon gewählte Stufe bleibt. In der Boxengasse berühren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach außen. Langsame Drivatare behalten ihre gelernte Zeit.": "Virtual NPCs now drive at the Realistic level by default: with driver types, overtaking based on the speed difference, mistakes under pressure and their own pit strategy. If you prefer it calmer, go to Options, Virtual NPCs and pick Easy, Medium or Dynamic; a level you already chose stays. NPCs no longer touch in the pit lane: a car that wants to leave waits until the lane is clear, and on the way in they line up instead of moving to the edge side by side. They also no longer crawl for half a lap before a stop, pass standing cars more safely and no longer move to the outside before corners. Slow Drivatars keep the time they learned.",
     "Boxenstopp überarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die nächste freie, die anderen warten der Reihe nach und hören, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern über 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt für alle vier Spieler. Neu (WIP): Wer im Rennen mit über 100 km/h in die Bucht fährt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil zählte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.": "Pit stops reworked. Two pit bays on the track: whoever asks first gets the next free one, the others queue in order and are told when their bay is free. The minigame pays off: about 4 s without any keys, 3 s when played well, over 6 s with four mistakes. NPCs follow the same times, tyres and fuel now run in parallel for them too. The double start printout now works for all four players. New (WIP): entering the bay above 100 km/h in a race costs a 5 s penalty (can be switched off in the race settings), and an exit light shows whether a car is coming. Fixed: on the pit element the app counted one tile too many when a car passed on the main lane.",
+    "Echte NPCs überholen nach Rechnung statt nach Würfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde weiß die App, ob ein NPC vor der nächsten Haarnadel vorbeikommt und auf welcher Seite der Weg kürzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim Überholen gab es keine Berührung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der Überholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie trägt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt kürzer als außen. Im Fahrgefühl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).": "Real NPCs overtake by calculation instead of by dice (WIP): from the times per track piece of the last lap the app knows whether an NPC gets past before the next hairpin and on which side the way is shorter. Only then does it attack, otherwise it stays behind. In the race simulation 97 percent of the attempts now succeed, up from 19 percent, and there was no contact while overtaking. This also applies behind your car. Nobody attacks next to a third car, and the overtaken car does not strike back at once. Driving mistakes now only cost real NPCs speed, none of them leaves the line any more. In the race simulation the inner lane is now shorter than the outer one. In the Sport driving feel (formerly Pacejka) acceleration is back to 100 percent (3.2 s to 100 km/h instead of 2.6 s).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -22703,12 +22692,6 @@
     "Wie schnell die Crew eines NPC arbeitet. Bei 5 s so schnell wie deine: Reifen in rund 4 s, getankt wird gleichzeitig. Ohne NPC-Verbrauch oder ohne Boxenstrategie steht er genau so lange, wie hier eingestellt.": "How fast an NPC's crew works. At 5 s as fast as yours: tyres in about 4 s, refuelling at the same time. Without NPC consumption or without a pit strategy it stands exactly as long as set here.",
     "Die untere Grenze des Bandes, aus dem jeder NPC seine nächste Fälligkeit zieht – in Runden, nach jedem Stopp neu gezogen. Dieselbe Bauform wie der Wetterwechsel, damit nicht alle im Gleichschritt pitten. Schiebt man diesen Regler über den nächsten, geht der mit.": "The lower bound of the range each NPC draws its next due date from – in laps, drawn afresh after every stop. The same shape as the weather change, so that they do not all pit in lockstep. Push this slider past the next one and that one moves with it.",
     "Die obere Grenze desselben Bandes, in Runden. Bei gleichen Werten pittet jeder NPC genau nach dieser Rundenzahl – dann ist nichts mehr zufällig, und das ist eine gültige Einstellung. Mit „NPC: Verbrauch“ Aus bestimmt dieses Band allein den Stopp. Mit Verbrauch entscheiden Tank und Reifen, und das Band gilt nur noch, wenn du es selbst verstellt hast (seit v1.8.105).": "The upper bound of the same range, in laps. With both set alike every NPC pits after exactly that many laps – nothing is random then, and that is a valid setting. With “NPC: Consumption” Off this range alone decides the stop. With consumption, fuel and tyres decide, and the range only applies if you changed it yourself (since v1.8.105).",
-    "Ein Verfolger, der 0,9 s dicht dran hängt, setzt an: erst zur Seite, dann Schub, dann vorne wieder einordnen. Der Vorausfahrende weicht zur anderen Seite aus – zwei Autos auf 25 cm Bahnbreite brauchen beide Hälften. Klappt es nach 5 s nicht, bricht er ab und wartet 6 s; ohne diesen Abbruch klebte der Verfolger neben dem anderen, bis die Uhr ablief, und genau dort berühren sie sich.":
-      "A chaser hanging on within 0.9 s has a go: first out to the side, then the extra push, then tuck back in ahead. The car in front moves the other way – two cars on 25 cm of track width need both halves. If it has not worked after 5 s he backs out and waits 6 s; without that exit the chaser stuck alongside until the clock ran out, and that is exactly where they touch.",
-    "Seit v0.5.44 auch in Kurven, und die Erlaubnis hängt nicht an der Kachelart, sondern am freien Platz: 1 minus dem Anteil des Anschlags, den die Ideallinie hier schon belegt. Unter 30 % passt kein zweites Auto daneben, und die Wahrscheinlichkeit wächst mit dem Platz. Gemessen in 1500 Takten: bei 0,70 Platz 34 Versuche, bei 0,14 keiner – egal ob Gerade oder Haarnadel. Auf deiner Vorgabestrecke haben 11 von 13 Kacheln genug Platz. Nur in eine Haarnadel hinein wird nicht angesetzt: ein Versuch dauert bis zu 5 s, eine Kachel rund 0,7 – wer davor ausholt, ist beim Einlenken noch daneben.":
-      "Since v0.5.44 in corners too, and permission does not depend on the kind of tile but on the free room: 1 minus the share of full lock the racing line already uses here. Below 30% no second car fits alongside, and the probability grows with the room. Measured over 1500 ticks: at 0.70 of room 34 attempts, at 0.14 none – straight or hairpin alike. On your default track 11 of 13 tiles have enough room. Only into a hairpin is nothing attempted: an attempt lasts up to 5 s and a tile about 0.7 – whoever pulls out before one is still alongside at the turn-in.",
-    "Die Seite ist die, auf der der andere nicht ist. Vorher war es die andere Seite als die eigene Linie; auf einer Geraden ist das dasselbe, in einer Kurve nicht. Wer viel Bahnbreite für die Ideallinie ausgibt (Regler „Kurven öffnen“), lässt weniger für Überholmanöver übrig – das ist derselbe Platz.":
-      "The side is the one the other car is not on. Before it was the side opposite one's own line; on a straight that is the same thing, in a corner it is not. Spend a lot of track width on the racing line (the „open up the corners“ slider) and less is left for overtaking – it is the same room.",
     "Wie weit außen eine Kurve angefahren und verlassen wird und wie tief der Scheitel innen liegt, als Anteil des Weges zum Rand. Seit v0.5.43 ist das eine Schranke für die Optimierung und kein Nachlauf mehr: die Suche darf alles, was diese Form einhält, und findet darin das schnellste. Vorher wurde die fertige Linie hinterher nach außen geschoben – das kostete gemessen rund vier Sekunden Modellzeit, ohne dass die Zielfunktion davon wusste.":
       "How far out a corner is entered and left, and how deep the apex sits on the inside, as a fraction of the way to the edge. Since v0.5.43 this is a constraint on the optimisation and no longer a post-pass: the search may do anything that keeps this shape, and finds the fastest within it. Before, the finished line was pushed outward afterwards – measured, that cost about four seconds of model time without the objective knowing about it.",
     "Bei 0 entscheidet die Zielfunktion allein, und dann kommt fast die Mittellinie heraus. Das ist kein Fehler, sondern die Geometrie einer Carrera-Kurve: sie ist ein Bogen mit festem Radius von 37 cm. Nachgemessen an einer reinen Rechtskurve, mittlerer Bahnradius bei konstantem Versatz: Mittellinie 34,7 Einheiten, 4 nach außen gibt 38,8, 4 nach innen nur 30,7. Auf einer echten Strecke wählt man mit dem Scheitel den Radius – hier ist er vorgegeben, und Eintauchen macht ihn kleiner. Die zeitschnellste Linie hat deshalb gar keinen Scheitel.":
@@ -22793,7 +22776,6 @@
       "Each car holds a slightly different steady pace, and it drifts slowly – a random walk within a band of ±7.5%, one step every 2.6 s. That way no two laps are alike, and the field reorders itself.",
     "Fahrfehler":
       "Driving errors",
-    "Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5 % Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9 s mit 45 % weniger Tempo. Gewürfelt wird einmal je Kurve und nicht je Takt – sonst hängt die Fehlerrate an der Rechenfrequenz statt am Rennen.": "Braking into a corner, an NPC occasionally locks up: 5.5% chance per corner braked for, then 0.4 to 0.9 s at 45% less pace. The dice are rolled once per corner and not per tick – otherwise the error rate would depend on the compute frequency rather than on the race.",
     "Windschatten":
       "Slipstream",
     "Wer auf einer Geraden dicht hinter einem anderen hängt, fährt bis zu 11 % schneller, linear abnehmend bis 1,3 Kacheln Abstand. Nur auf der Geraden: in der Kurve wäre es Abtriebsverlust, also das Gegenteil, und das bildet die Physik der NPCs nicht ab.": "Sitting close behind another car on a straight is worth up to 11% more pace, falling off linearly to 1.3 tiles of gap. On straights only: in a corner it would be a loss of downforce, so the opposite, and the NPCs' physics does not model that.",
@@ -23510,6 +23492,10 @@
   // nachzieht. Bewusst KEINE Ansagen (Rundenzeit, Tank, Schaden): dafuer gibt es noch keine
   // spanischen Aufnahmen, und die Sprachausgabe nutzt die englische als Platzhalter.
   const I18N_ES = {
+    "Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5 % Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9 s mit 45 % weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit. Wer dahinter fährt, kann ihn zum Überholen nutzen.": "Al frenar para una curva, un NPC se pasa de frenada de vez en cuando: 5,5 % de probabilidad por curva, y luego de 0,4 a 0,9 s con un 45 % menos de ritmo. El coche se queda en su línea, un error solo cuesta tiempo. Quien va detrás puede aprovecharlo para adelantar.",
+    "Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann würfelt er wie früher und gibt nach 5 s auf.": "Sin circuito en el editor no hay tiempos por pieza. Entonces tira los dados como antes y se rinde a los 5 s.",
+    "Vorher gibt er Lichthupe, dann fährt er zur Seite, bekommt 7 % Schub und ordnet sich vorne wieder ein. Der Vorausfahrende hält so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6 s.": "Primero hace ráfagas con las luces, luego se va a un lado, recibe un 7 % de empuje extra y se vuelve a colocar delante. Mientras tanto, el coche de delante se mantiene en el otro lado. Si por el camino se ve que no alcanza, abandona mientras aún va detrás y espera 6 s.",
+    "Ein NPC setzt an, wenn die Rechnung aufgeht: Aus den Zeiten je Bahnteil der letzten Runde weiß die App, ob er vor der nächsten Haarnadel vorbeikommt und auf welcher Seite der Weg kürzer ist. Reicht es nicht, bleibt er dahinter und rechnet beim nächsten Teil neu.": "Un NPC lo intenta cuando salen las cuentas: con los tiempos por pieza de la última vuelta la app sabe si pasará antes de la próxima horquilla y por qué lado el camino es más corto. Si no alcanza, se queda detrás y vuelve a calcular en la siguiente pieza.",
     "Das Limit ist 80 km/h. Wer im Rennen mit mehr als 100 km/h in die Boxenbucht fährt, steht beim Stopp so viel länger. Fährt er durch, gilt die Strafe beim nächsten Stopp, nach dem Ziel kommt sie zur Rennzeit dazu. Wer vorher den Boxenknopf drückt, wird rechtzeitig gebremst.": "El límite es 80 km/h. Quien entra en la zona de boxes a más de 100 km/h en carrera se queda parado ese tiempo de más en la parada. Si pasa de largo, la penalización vale para la siguiente parada y, tras la meta, se suma al tiempo de carrera. Si pulsas antes el botón de boxes, el limitador te frena a tiempo.",
     "P{n} Boxenstopp: fertig, aber Auto kommt": "P{n} parada en boxes: listo, pero viene un coche",
     "P{n} Boxenstopp: fertig, losfahren!": "P{n} parada en boxes: listo, ¡sal!",
@@ -23530,7 +23516,7 @@
     "Stopp zu kurz, kein Pflichtstopp": "Parada demasiado corta, no cuenta como obligatoria",
     "Radmutter klemmt": "Tuerca atascada",
     "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Cambio automático, modelo de neumáticos y peso del combustible activados, sin mantas térmicas. También calcula el coche real con el modelo de 4 ruedas de la conducción virtual, ajustado a la escala de la pista real para quedar justo por debajo de Sport (carga aerodinámica, frenos con ABS, control de tracción, ventana de neumáticos). Cada modelo asignado del garaje conduce con su propio perfil (potencia, peso, equilibrio, cambio). La zaga solo se va con el interruptor «Sobreviraje» (desactivado por defecto).",
-    "Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Cambio automático, 2,6 s hasta 100, agarre completo, modelo de neumáticos y peso del combustible activados, con el modelo de dirección Pacejka: por debajo del límite de agarre se conduce como Física, por encima se notan claramente el sobreviraje y el subviraje, con chirrido y vibración. Sensación de conducción por defecto.",
+    "Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Cambio automático, 3,2 s hasta 100, agarre completo, modelo de neumáticos y peso del combustible activados, con el modelo de dirección Pacejka: por debajo del límite de agarre se conduce como Física, por encima se notan claramente el sobreviraje y el subviraje, con chirrido y vibración. Sensación de conducción por defecto.",
     "Dynamisch mit Pacejka-Lenkmodell": "Dinámico, con el modelo de dirección Pacejka",
     "Boxenstopp, Crash, Flugzeuge und Hubschrauber, Reifen und Bremsen, Gras, Kies und Rallyeböden, Randstein, Regen, Donner, Wind, Laub und Vögel: gemeinfreie Aufnahmen der Geräuscharchive der USC School of Cinematic Arts. Die Fanfaren spielt das freie Orchester VSCO 2 Community Edition.": "Parada en boxes, choque, aviones y helicópteros, neumáticos y frenos, hierba, grava y firmes de rally, pianos, lluvia, truenos, viento, hojas y pájaros: grabaciones de dominio público de los archivos sonoros de la USC School of Cinematic Arts. Las fanfarrias las toca la orquesta libre VSCO 2 Community Edition.",
     "Die folgenden Klänge stammen aus echten Aufnahmen, die meisten gemeinfrei, einige unter der Pixabay-Lizenz. Die unbearbeiteten Quelldateien sind nicht Teil dieses Projekts.": "Los siguientes sonidos proceden de grabaciones reales, la mayoría de dominio público, algunas con la licencia de Pixabay. Los archivos originales sin editar no forman parte de este proyecto.",
@@ -122422,6 +122408,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Begruendung dafuer steht bei GHOST_READ_MIN: darunter liest das Auto die gedruckte
     // Strecke nicht mehr.
     speed: 0.55,        // fraction of top speed on a straight
+    // v2.1.35: Mindesttempo der NPCs (ghostFahrBoden). Steht hier ausdruecklich, weil Tests es
+    // abschalten und danach nur Schluessel zuruecksetzen, die es in den Vorgaben gibt: ohne diese
+    // Zeile blieb es fuer alle folgenden Tests aus.
+    fahrBoden: true,
     // v1.3.132: maximale NPC-Querlage AUSSEN (Option npc-querlage), beim Laden und bei change gelesen
     // statt je Takt aus dem DOM (npcQuerFaktor/npcQuerBegrenzen).
     npcQuer: 0.9,
@@ -127025,7 +127015,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const SPICE_MISTAKE_P = 0.055;   // Wahrscheinlichkeit je angebremster Kurve
   const SPICE_MISTAKE_MS = [420, 900];
   const SPICE_MISTAKE_CUT = 0.45;  // wieviel Tempo der Fehler kostet
-  const SPICE_FEHLER_QUER = 0.35;  // und wieviel Querlage - nach aussen getragen
   const SPICE_SLIP_TILES = 1.3;    // bis hierher wirkt Windschatten
   const SPICE_SLIP_GAIN = 0.11;
   const SPICE_ATTACK_MS = 2600;
@@ -128012,7 +128001,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Und die Ausrichtung ueber den gemeldeten Code. Sie braucht einen Startwert, den die
       // Zeile darueber liefert - ortAbgleich() VERFEINERT den Index, es setzt ihn nicht.
       ortAbgleich(c);
+      // v2.1.35: Zeitstempel und Teilzeiten wie bei den NPCs. Damit misst ein NPC auch hinter dem Fahrerauto eine
+      // Zeitluecke statt ganzer Teile, und der Ueberholplan kann rechnen, ob er an ihm vorbeikommt.
+      ghostKachelZeitNotieren(c);
+      ghostDauerNotieren(c, now);
     }
+    g.hebelSumme = (g.hebelSumme || 0) + 1; g.querSumme = (g.querSumme || 0) + (g.querSoll || 0); g.hebelZeit = (g.hebelZeit || 0) + 1;
     // ---- DER VORAUSBLICK, und nur wenn die Fahrhilfe wirklich greift -------------
     //
     // GEMELDET, NACHDEM DIESE ZEILE FRISCH WAR: "Wenn ich jetzt fahre, kann ich gar nicht
@@ -128132,15 +128126,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // BESTELLT: "es soll höchstens ein Überholmanöver pro vier Autos gleichzeitig geben."
   // Gemessen war das Gegenteil: bei drei Autos nebeneinander in der Kurve schoben sie sich
   // gegenseitig von der Strecke, weil gleichzeitig mehrere Angreifer aussen oder innen
-  // lagen. Gezaehlt werden die AKTIVEN Sequenzen (g.attackUntil gesetzt, Phase 'raus'/'vorbei'
-  // - die Ansage und das Einordnen zaehlen nicht, da ist noch kein zweites Auto bedraengt).
+  // lagen. Gezaehlt werden die AKTIVEN Sequenzen (g.attackUntil gesetzt, Phase 'raus'/'vorbei', seit v2.1.35 auch
+  // 'ansage': aus ihr wird immer ein Angriff, und solange sie nicht zaehlte, konnten zwei Autos in derselben halben
+  // Sekunde ansetzen. Das Einordnen zaehlt nicht, da ist niemand mehr bedraengt).
   // Bei mehr als einem Viertel der Rennwagen im Angriff wird nicht angesetzt.
   function ghostAttackeAktiv(car) {
     const feld = ghostFieldRacing();
     let n = 0;
     for (const o of feld) {
       if (!o.ghost) continue;
-      if (o.ghost.attackUntil && (o.ghost.passPhase === 'raus' || o.ghost.passPhase === 'vorbei')) n++;
+      if (o.ghost.attackUntil && o.ghost.passPhase !== 'rein') n++;
     }
     return n;
   }
@@ -128156,7 +128151,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function ueberholKontoGilt() { return raceState === 'racing' || raceState === 'finishing'; }
   function ueberholKontoTick(now) {
     if (!ueberholKontoGilt()) { ueberholKonto.guthaben = 0; ueberholKonto.stand = null; return; }
-    if (now - ueberholKonto.at < 200) return;
+    if (now >= ueberholKonto.at && now - ueberholKonto.at < 200) return;   // nach einer Simulation (eigene Uhr) kann at vorn liegen
     ueberholKonto.at = now;
     const feld = ghostFieldRacing();
     const L = (currentTrackTiles && currentTrackTiles.length) || 0;
@@ -128168,10 +128163,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     ueberholKonto.guthaben = Math.min(1.5, ueberholKonto.guthaben
       + (ghostCfg.ueberholRate || 0) * (feld.length / 4) * d);
   }
-  function ghostAttackeErlaubt(car) {
+  function ghostAttackeErlaubt(car, ziel) {
     const feld = ghostFieldRacing();
     const autos = feld.filter((o) => o.ghost).length;
     if (autos <= 1) return true;
+    // v2.1.35: wer selbst gerade ueberholt wird, setzt nicht an, und niemand greift ein Auto an, das schon in einem
+    // Manoever steckt - bei acht und mehr Autos duerfen zwei Angriffe zugleich laufen, aber nicht im selben Knaeuel.
+    if (feld.some((o) => o !== car && o.ghost && o.ghost.attackUntil && (o.ghost.passZiel === car || o === ziel || (ziel && o.ghost.passZiel === ziel)))) return false;
+    // Faehrt neben dem Vordermann schon ein Drittes, ist die Bahn voll: er koennte nur in dieses hinein ausweichen.
+    // Gerechnet mit vier Autos ueber 54 Minuten waren das fuenf der acht Beruehrungen.
+    if (ziel && feld.some((o) => o !== car && o !== ziel && o.ghost && ghostNahe(ziel, o))) return false;
     const erlaubt = Math.max(1, Math.floor(autos / 4));
     return ghostAttackeAktiv(car) < erlaubt;
   }
@@ -128367,27 +128368,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } else if (aheadTight.tight === 0) {
       g.mistakeArmed = null;
     }
-    // ---- UND DER FEHLER KOSTET AUCH DIE LINIE ------------------------------------
+    // ---- EIN FEHLER KOSTET TEMPO UND SONST NICHTS (v2.1.35) -------------------------
     //
-    // Bisher zog ein Verbremser nur Tempo ab - die Linie blieb perfekt. Ein Fehler, der
-    // niemanden vorbeilaesst, ist aber kein Fehler, sondern ein Tempoloch: der Verfolger
-    // faehrt auf, haelt Abstand und bleibt hinten.
+    // BESTELLT (29.12., Vorschlag 2.7): "Fahrfehler nur als Tempoverlust. Bei echten Autos nie absichtlich von der
+    // Bahn fahren lassen, das kostet Autos und Nerven. Einen verpassten Bremspunkt sieht man auch so."
+    // Seit v0.6.40 trug der Verbremser das Auto zusaetzlich um ein Drittel der halben Bahnbreite nach aussen. Dass ein
+    // Fehler jemanden vorbeilaesst, besorgt jetzt der Ueberholplan: er rechnet den Zeitverlust als Gelegenheit
+    // (ghostZielTempo in 90a2-npc-ueberholplan.js).
     //
-    // NACH AUSSEN getragen, also auf die Gegenseite der naechsten Kurve - das ist, was
-    // beim Verbremsen wirklich passiert. Der Ausschlag ist ADDITIV und modest (kein
-    // Ersetzen der Linie wie beim Ueberholen): SPICE_FEHLER_QUER von einem Anschlag, der
-    // bei 1,0 liegt, also gut ein Drittel der halben Bahnbreite. Ein voller Versatz waere
-    // ein Abflug, und den entscheidet die Bahn und nicht dieser Regler.
-    let fehlerQuer = 0;
-    if (g.mistakeUntil && now < g.mistakeUntil) {
-      f *= (1 - SPICE_MISTAKE_CUT);
-      let drehung = 0;
-      for (let k = 0; k <= SPICE_SEITE_VORAUS && drehung === 0; k++) {
-        drehung = ghostTurnDir(car, k);
-      }
-      const lo2 = ghostLineOffset(car);
-      fehlerQuer = SPICE_FEHLER_QUER * (drehung !== 0 ? -drehung : (lo2 >= 0 ? 1 : -1));
-    }
+    // stoer laeuft neben f mit: nur das, was dieses Auto GERADE bremst oder schiebt (Verbremser, Windschatten,
+    // Angriff, blaue Flagge, Abstand). Daraus wird die Teilzeit bei freier Fahrt (ghostHebelNotieren).
+    let stoer = 1;
+    if (g.mistakeUntil && now < g.mistakeUntil) { f *= 1 - SPICE_MISTAKE_CUT; stoer *= 1 - SPICE_MISTAKE_CUT; }
 
     const ah = ghostAhead(car);
     // BESTELLT (experimentell): "Feld auffächern" (0-100 %) vergrößert den Abstand, die
@@ -128408,7 +128400,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // 3. Windschatten
     if (ghostCfg.wuerzeWindschatten && ah && ah.gap <= SPICE_SLIP_TILES * feldF && onStraight) {
-      f *= 1 + SPICE_SLIP_GAIN * (1 - ah.gap / (SPICE_SLIP_TILES * feldF));
+      const sog = 1 + SPICE_SLIP_GAIN * (1 - ah.gap / (SPICE_SLIP_TILES * feldF));
+      f *= sog; stoer *= sog;
     }
 
     // 4. Attacke
@@ -128426,6 +128419,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         && ghostProgress(car) > ghostProgress(ziel) + SPICE_PASS_CLEAR;
       if (g.passPhase !== 'rein' && durch) {
         g.passPhase = 'rein'; g.passAt = now;
+        // v2.1.35: kein sofortiger Konter - der Ueberholte wartet so lange wie nach einem Abbruch.
+        if (!ziel.ghost.nurOrt) ziel.ghost.passBlockUntil = Math.max(ziel.ghost.passBlockUntil || 0, now + SPICE_PASS_BLOCK_MS);
         log(garageLabel(car) + ': vorbei an '
             + (ziel ? garageLabel(ziel) : '?') + ', ordnet sich ein.', 'info');
       } else if (g.passPhase === 'ansage'
@@ -128439,6 +128434,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         g.passSince = now;
       } else if (g.passPhase === 'raus' && seit > SPICE_ATTACK_SIDE_MS) {
         g.passPhase = 'vorbei';
+      }
+      // ---- GEHT DIE RECHNUNG NOCH AUF? (v2.1.35) --------------------------------------
+      // Sonst abbrechen, solange er noch hinten liegt (ghostUeberAbbruch, 90a2-npc-ueberholplan.js). Und solange
+      // es weitergeht, haelt der andere seine Seite: bis v2.1.35 wich er feste 2,6 s aus und fuhr dann auf seine Spur
+      // zurueck, auch wenn der Angreifer noch daneben lag.
+      if (g.passPhase === 'raus' || g.passPhase === 'vorbei') {
+        const warum = ghostUeberAbbruch(car, ziel);
+        if (warum) {
+          g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
+          g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+          log(garageLabel(car) + ': bricht ab und bleibt dahinter, ' + warum + '.', 'info');
+        } else if (ziel && ziel.ghost && !ziel.ghost.nurOrt && !ziel.ghost.verteidigt && ziel.ghost.yieldSide) {
+          ziel.ghost.yieldUntil = Math.max(ziel.ghost.yieldUntil || 0, now + SPICE_PASS_TUCK_MS);
+        }
       }
       // ---- WIRD MEINE SEITE GEDECKT? Dann einmal wechseln, sonst abbrechen ----------
       //
@@ -128471,7 +128480,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (g.passPhase === 'rein' && now - g.passAt > SPICE_PASS_TUCK_MS) {
         g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
-      } else if (g.passPhase !== 'rein' && seit > SPICE_PASS_MAX_MS) {
+      } else if (g.attackUntil && g.passPhase !== 'rein' && seit > (g.passMaxMs || SPICE_PASS_MAX_MS)
+                 // v2.1.35: nicht im schlechtesten Augenblick. Liegt er genau daneben, darf er bis UEB_VERSUCH_MAX_MS zu
+                 // Ende fahren - die Zeit ist sonst um, waehrend er gerade vorbeizieht.
+                 && !(g.passPlan && seit < UEB_VERSUCH_MAX_MS && ziel && ghostProgress(car) > ghostProgress(ziel) - 0.3)) {
         // ABBRUCH. Der wichtigste Ausgang: ohne ihn klebt der Verfolger neben dem anderen,
         // bis die Uhr ablaeuft, und genau dort beruehren sich zwei Autos.
         g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
@@ -128560,19 +128572,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         && platz >= SPICE_PASS_PLATZ_MIN
         && !haarnadelVoraus
         && irgendeineSeiteFrei
-        && ghostAttackeErlaubt(car)
+        && ghostAttackeErlaubt(car, ah ? ah.car : null)
         && (!ueberholKontoGilt() || ueberholKonto.guthaben >= 1)
-        && now > (g.passBlockUntil || 0)
-        && now - (g.attackTriedAt || 0) > SPICE_ATTACK_RETRY_MS) {
-      g.attackTriedAt = now;
+        && now > (g.passBlockUntil || 0)) {
+      // ---- RECHNEN STATT WUERFELN (v2.1.35) -------------------------------------------
+      // Plan da: es geht vor der naechsten Haarnadel auf, also los. Plan false: es geht nicht auf, dahinter bleiben und
+      // am naechsten Teil neu fragen. Plan null: die App weiss zu wenig (keine Strecke, noch keine Teilzeiten), dann
+      // gilt die alte Regel mit dem Wuerfel. Begruendung und Rechnung: 90a2-npc-ueberholplan.js.
+      const plan = SPICE_ATTACK_P > 0 && ah.car ? ghostUeberPlan(car, ah.car, seitenFrei, ghostUeberReserve(car), false) : null;
+      const wuerfel = plan === null && now - (g.attackTriedAt || 0) > SPICE_ATTACK_RETRY_MS;
+      if (wuerfel) g.attackTriedAt = now;
       // Die Angriffslust dieses Fahrers multipliziert mit - siehe charakterZiehen().
-      if (Math.random() < SPICE_ATTACK_P * platz * ghostCharakter(car).angriff) {
+      if (plan || (wuerfel && Math.random() < SPICE_ATTACK_P * platz * ghostCharakter(car).angriff)) {
+        g.passPlan = plan || null; g.planTeil = g.tileIndex; g.planFehl = 0;
+        g.passMaxMs = plan ? Math.max(UEB_VERSUCH_MIN_MS, Math.min(UEB_VERSUCH_MAX_MS, plan.zeit * 1400)) : SPICE_PASS_MAX_MS;
         // attackUntil bleibt als "eine Sequenz laeuft"-Marke; die Phasen entscheiden.
         // Die Obergrenze steht jetzt bei SPICE_PASS_MAX_MS, nicht bei SPICE_ATTACK_MS.
         // Die Obergrenze deckt die Ansage MIT ab: attackUntil ist die Marke "eine
         // Sequenz laeuft", und ohne die Ansage darin waere sie einen Wimpernschlag zu
         // frueh abgelaufen.
-        g.attackUntil = now + SPICE_ANSAGE_MS + SPICE_PASS_MAX_MS + SPICE_PASS_TUCK_MS;
+        g.attackUntil = now + SPICE_ANSAGE_MS + g.passMaxMs + SPICE_PASS_TUCK_MS;
         g.passSince = now;
         if (ueberholKontoGilt()) ueberholKonto.guthaben -= 1;
         // ---- ERST ANSAGEN, DANN AUSSCHWENKEN --------------------------------------
@@ -128604,7 +128623,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         //    eingesammelt: der Ueberholte hat dann die kuerzere Linie und zieht vorbei.
         //    Die Richtung kommt aus demselben Vorausblick, der ohnehin schon gerechnet ist.
         const frei = seitenFrei;
-        if (!frei[String(seite)] && frei[String(-seite)]) seite = -seite;
+        if (plan) seite = plan.seite;               // v2.1.35: die Seite, auf der es schneller aufgeht
+        else if (!frei[String(seite)] && frei[String(-seite)]) seite = -seite;
         else if (frei['-1'] && frei['1']) {
           // Die ERSTE Kurve in Reichweite, nicht die naechste Kachel: dazwischen liegen
           // meist Geraden, und ghostTurnDir() gibt fuer die 0. Gesucht ist die Richtung,
@@ -128676,7 +128696,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Der Schub gilt NUR in der Phase 'vorbei': in 'raus' baut sich erst der Versatz auf,
     // in 'rein' ist das Manoever gelaufen und ein Schub waere nur noch Draengeln.
     if (g.attackUntil && g.passPhase === 'vorbei') {
-      f *= 1 + SPICE_ATTACK_GAIN;
+      f *= 1 + SPICE_ATTACK_GAIN; stoer *= 1 + SPICE_ATTACK_GAIN;
     }
 
     // ---- BLAUE FLAGGE: EINE RUNDE ZURUECK, ALSO AUS DEM WEG ------------------------
@@ -128703,7 +128723,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const lo = ghostLineOffset(car);
         g.yieldSide = drehung !== 0 ? -drehung : (lo >= 0 ? -1 : 1);
         g.yieldUntil = Math.max(g.yieldUntil || 0, now + SPICE_BLAU_MS);
-        f *= 1 - SPICE_BLAU_LIFT;
+        f *= 1 - SPICE_BLAU_LIFT; stoer *= 1 - SPICE_BLAU_LIFT;
         // Einmal melden, nicht je Takt: der Zustand haelt Sekunden, die Meldung nicht.
         if (!g.blauSeit || now - g.blauSeit > 4000) {
           g.blauSeit = now;
@@ -128737,13 +128757,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // DER ABHUB WAECHST JETZT WIRKLICH MIT DER NAEHE. Vorher war ah.gap immer 1,00 und
         // noetig 1,2 - der Abhub also eine Konstante von 0,167 mal LIFT, bei 43 cm wie bei
         // 0 cm. Mit der Zeitluecke geht er gegen den vollen Wert, wenn es eng wird.
-        f *= 1 - SPICE_GAP_LIFT * (1 - luecke / noetigS);
+        const ab = 1 - SPICE_GAP_LIFT * (1 - luecke / noetigS);
+        f *= ab; stoer *= ab;
         haeltAbstand = true;
       }
     } else if (ghostCfg.wuerzeAbstand && ah && !g.attackUntil) {
       const noetig = SPICE_GAP_MIN + SPICE_GAP_PER_CLOSING * Math.max(0, naehern);
       if (ah.gap < noetig) {
-        f *= 1 - SPICE_GAP_LIFT * (1 - ah.gap / noetig);
+        const ab = 1 - SPICE_GAP_LIFT * (1 - ah.gap / noetig);
+        f *= ab; stoer *= ab;
         haeltAbstand = true;
       }
     }
@@ -128770,8 +128792,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         : (g.attackSide || 0);
     // haeltAbstand geht mit hinaus, weil der Aufrufer den Vorrang entscheiden muss - siehe
     // dort. Hier waere er falsch: das Feld zusammenzuhalten ist keine Wuerze.
-    return { factor: f, attack: versatz, phase: g.passPhase || null, haeltAbstand,
-             fehlerQuer };
+    return { factor: f, attack: versatz, phase: g.passPhase || null, haeltAbstand, stoer };
   }
 
   // ---- Die Ideallinie ----
@@ -130065,6 +130086,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // ortAbgleich(), damit g.tileIndex schon die neue Kachel ist: mit der alten waere
       // jeder Stempel eine Kachel zu frueh, und der Abstand systematisch falsch.
       ghostKachelZeitNotieren(car);
+      ghostDauerNotieren(car, now);      // v2.1.35: Teilzeiten fuer den Ueberholplan (90a2-npc-ueberholplan.js)
       // Die Lenkmessung zaehlt hier mit, wo Kachelwechsel und Rundenschluss ohnehin
       // durchlaufen. Ein eigener Zeitgeber waere ein zweiter Ort fuer dieselbe Zaehlung.
       lmTick(car, lmRundeVoll);
@@ -130523,7 +130545,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorHaarnadel = haarnadelNah || here >= 2;
       target *= vorHaarnadel ? Math.min(1, spice.factor) : spice.factor;
       // v1.0.31: hinter einem fremden Paar und vor der Haarnadel hintereinander (ghostReiheFaktor).
-      if (!underYellow && car.role !== 'online') target *= ghostReiheFaktor(car);
+      const reiheF = !underYellow && car.role !== 'online' ? ghostReiheFaktor(car) : 1;
+      target *= reiheF;
       // Was gilt: die Kachel unter dem Auto, oder die naechste enge in Reichweite. Die
       // Reichweite haengt von der Enge ab - vor einer Haarnadel zwei Kacheln, vor einer
       // normalen Kurve eine.
@@ -130589,7 +130612,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // damit alle Stufen gleich schnell in die Kurve gehen. Nur wenn ueberhaupt ein Abzug
       // greift - auf einer reinen Geraden bleibt das Stufen-Tempo.
       if (!maxProfil && Math.max(abzugProfil, abzugKachel) > 0) {
-        target = Math.min(target, (ghostCfg.speed || 0.55) * (1 - Math.max(abzugProfil, abzugKachel)));
+        // v2.1.35: der Ueberholschub gilt auch in normalen Kurven. Der Deckel schnitt ihn dort ganz ab, und auf einer
+        // Strecke mit vielen Kurven blieb vom Schub nichts uebrig. Vor und in der Haarnadel gilt er weiter nicht.
+        const schub = spice.phase === 'vorbei' && !vorHaarnadel ? 1 + SPICE_ATTACK_GAIN : 1;
+        target = Math.min(target, (ghostCfg.speed || 0.55) * schub * (1 - Math.max(abzugProfil, abzugKachel)));
       }
       // BESTELLT: "wenn sie nah beieinander fahren ... 5% langsamer fahren in den kurven."
       // Nur in der Kurve (Abzug aktiv) und nur bei nahem Nachbarn.
@@ -130737,6 +130763,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.0.21: der Challenger folgt seiner Spur oder dir (90d-challenger.js).
       // v1.0.28: jeder NPC mit Challenger-Auftrag (Time Attack), nicht mehr eine eigene Rolle.
       if (g.challenger && typeof challengerZiel === 'function') target = challengerZiel(car, target, spice);
+      // v2.1.35: was bremst oder schiebt gerade? Fuer die Teilzeit bei freier Fahrt (90a2-npc-ueberholplan.js).
+      ghostHebelNotieren(car, target, (vorHaarnadel ? Math.min(1, spice.stoer || 1) : spice.stoer || 1) * reiheF, dt);
       target = ghostFahrBoden(car, target, now);
       // v2.0.58: Ausfahrrampe aus der Carrera Hybrid Boxengasse NACH ghostFahrBoden (sonst hebt der Fahrboden
       // den Deckel wieder an!) — startet sanft bei 0,32 (in 0x0F <= 0,34) gegen Firmware-Ausschuss.
@@ -131014,9 +131042,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // haelt ein Boxenstopp (pq !== null) exakt den Randwert, ohne Zusatz.
         const querRohSumme = car.role === 'reinig' ? reinigQuer(car) : pq !== null ? quer : (quer
               + g.bias * ghostCfg.lateral * 0.25
-              + (paar !== null ? 0 : ghostLane(car) * ghostCfg.lanes * GHOST_LANE_STEER * spurGewicht)
-              // Der Querausschlag eines Verbremsers, additiv - siehe SPICE_FEHLER_QUER.
-              + (spice.fehlerQuer || 0));
+              + (paar !== null ? 0 : ghostLane(car) * ghostCfg.lanes * GHOST_LANE_STEER * spurGewicht));
         // ---- QUERTRAEGHEIT: eine RATENBEGRENZUNG und kein Tiefpass ------------------
         //
         // Der Unterschied ist wichtig. Ein Tiefpass (neu = alt + (soll-alt) * k) naehert sich
@@ -131592,6 +131618,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const gs = garage.filter(c => c.role === 'ghost' && c.ghost && c.ghost.running);
     if (gs.length < 2) return 1;
     const ort = new Map(gs.map(c => [c, ghostOrtGes(c)]));
+    // ---- WAEHREND EINES ANGRIFFS BLEIBEN DIE PLAETZE STEHEN (v2.1.35) -----------------
+    // Die Staffel rechnet nach Platz. Sobald der Angreifer eine Nasenlaenge vorn lag, tauschten die beiden ihre Faktoren:
+    // er wurde bei vier Autos 9 % langsamer, der andere 9 % schneller, und beide klebten nebeneinander fest, bis die
+    // Zeit um war. Der Angreifer zaehlt deshalb bis zum Einordnen als der Hintere.
+    for (const c of gs) {
+      const zi = c.ghost.attackUntil && c.ghost.passZiel, za = zi ? ort.get(zi) : null, ich = ort.get(c);
+      if (za !== null && za !== undefined && ich !== null && ich >= za) ort.set(c, za - 1e-6);
+    }
     const sortiert = gs.slice().sort((a, b) => {
       const oa = ort.get(a), ob = ort.get(b);
       if (oa === null && ob === null) return 0;
@@ -133359,6 +133393,161 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return teile.join(' · ');
   }
   // =====================================================================================
+  // ECHTE NPCs: UEBERHOLEN NACH PLATZ STATT NACH WUERFEL (v2.1.35)
+  // =====================================================================================
+  // BESTELLT (29.12., Vorschlag 2.4 der Liste, freigegeben mit "sonst dort auch alles umsetzen"): "Ueberholen nach
+  // Platz statt nach Wuerfel. Heute wird alle 1,2 Sekunden gewuerfelt, nach 5 Sekunden wird abgebrochen. Besser: aus
+  // dem Tempounterschied ausrechnen, ob das Manoever vor der naechsten Haarnadel fertig wird, und nur dann ansetzen.
+  // Das vermeidet Abbrueche neben dem anderen Auto, und genau dort beruehren sie sich."
+  //
+  // GEMESSEN in der Rennsimulation (npc_ueberholen.py, vier Autos, drei Strecken, je vier Laeufe von 180 s): von 310
+  // gewuerfelten Versuchen kamen 16 vorbei, also 5 Prozent. Der Rest fuhr fuenf Sekunden nebenher und gab auf.
+  //
+  // WAS DIE APP DAFUER WEISS, und es ist alles gemessen: wie lange jedes Auto in der letzten Runde auf jedem Teil
+  // war. Das melden die Autos selbst (Teilwechsel), auch die der Spieler. Die Summe ueber mehrere Teile hat nur zwei
+  // Messfehler, den am Anfang und den am Ende, deshalb reicht eine Runde.
+  //
+  //   kachelDauer[i]  Sekunden auf Teil i in der letzten Runde, umgerechnet auf die Bahnmitte
+  //   kachelFrei[i]   dieselbe Zeit ohne das, was das Auto dort gebremst oder geschoben hat (Abstand halten,
+  //                   Verbremser, blaue Flagge, Windschatten, Angriff): gemessene Dauer mal mittlerer Tempofaktor
+  //   kachelQuer[i]   mittlere Querlage auf dem Teil, -1 links bis +1 rechts
+  //
+  // DIE KURVE ZAEHLT MIT. Ein Auto auf der Innenseite faehrt den kuerzeren Weg: in einer 60-Grad-Kurve sind das bei
+  // 13 cm Abstand der beiden Autos knapp 14 cm, ein Drittel eines Teils. Wer aussen angreift, verliert genau das.
+  // Deshalb wird fuer beide Seiten getrennt gerechnet, und die schnellere gewinnt. Und deshalb stehen die Zeiten auf
+  // der Bahnmitte: wer letzte Runde innen fuhr und jetzt aussen, ist sonst scheinbar langsamer geworden.
+  const UEB_HUB = 6;                 // Zeichnungseinheiten (6,5 cm): so weit neben der Mitte rechnet der Plan ein Auto
+                                     // mit vollem Versatz. Platz waere fuer 10,6 cm; gerechnet wird vorsichtig.
+  const UEB_MAX_S = 9;               // laenger darf ein Manoever nicht geplant sein
+  const UEB_VERSUCH_MIN_MS = 3000, UEB_VERSUCH_MAX_MS = 10000;   // und so lange darf es hoechstens dauern
+  const UEB_RESERVE = 1.15;          // so viel mehr Gewinn als noetig muss die Rechnung zeigen (mittlerer Fahrer)
+  const UEB_DANEBEN_S = 0.3;         // naeher als das: er ist schon daneben, dann wird durchgezogen
+  const UEB_HAARNADEL_ENDE = 2;      // so viele Teile vor der Haarnadel ist Schluss, wenn er noch hinten liegt
+
+  // Anteil der Mittellinie, den ein Auto mit Querlage q auf diesem Teil faehrt: innen kuerzer, aussen laenger.
+  function spurWeg(typ, q, hub) {
+    const dir = ghostTurnOf(typ);
+    if (!dir) return 1;
+    return Math.max(0.55, 1 - dir * Math.max(-1, Math.min(1, q || 0)) * hub / tileRadius(typ));
+  }
+
+  // Je Takt: was hat das Auto gerade gebremst oder geschoben? hebel = gefahrenes Zieltempo geteilt durch das Ziel ohne
+  // Stoerung. Der Fahrboden zaehlt mit: wer ohnehin am Mindesttempo faehrt, wird vom Abstandhalter nicht langsamer.
+  function ghostHebelNotieren(car, ziel, stoer, dt) {
+    const g = car && car.ghost;
+    if (!g) return;
+    const boden = Math.min(GHOST_FAHR_MIN, ghostCfg.speed || GHOST_FAHR_MIN);
+    const hebel = stoer > 0 ? Math.max(boden, ziel) / Math.max(boden, ziel / stoer) : 1;
+    g.hebelSumme = (g.hebelSumme || 0) + hebel * dt;
+    g.querSumme = (g.querSumme || 0) + (g.querSoll || 0) * dt;
+    g.hebelZeit = (g.hebelZeit || 0) + dt;
+  }
+
+  // Beim Teilwechsel, fuer NPCs (ghostTick) und Spielerautos (spielerOrtTick) gleich.
+  function ghostDauerNotieren(car, now) {
+    const g = car && car.ghost, tiles = currentTrackTiles, n = tiles ? tiles.length : 0;
+    if (!g) return;
+    const t = g.tileIndex, alt = g.dauerTeil;
+    if (t === alt && g.dauerBahn === tiles) return;          // zweite Haelfte des Boxenteils: noch dasselbe Teil
+    const d = g.dauerSeit ? (now - g.dauerSeit) / 1000 : 0, mitte = g.hebelZeit > 0;
+    const hebel = mitte ? g.hebelSumme / g.hebelZeit : 1, quer = mitte ? g.querSumme / g.hebelZeit : (g.querSoll || 0);
+    g.hebelSumme = 0; g.querSumme = 0; g.hebelZeit = 0; g.dauerTeil = t; g.dauerSeit = now;
+    if (g.dauerBahn !== tiles) {                             // andere Strecke: die alten Zeiten gelten nicht mehr
+      g.dauerBahn = tiles; g.kachelDauer = []; g.kachelFrei = []; g.kachelQuer = []; g.tempoVerh = 1; g.dauerRing = null;
+      return;
+    }
+    if (n < 3 || !Number.isInteger(t) || !Number.isInteger(alt) || t !== (alt + 1) % n) return;   // Ortung nachgestellt
+    if (!(d > 0.08 && d < 8) || flagState !== 'green' || raceFormationLap || g.pit) { g.tempoVerh = 1; g.dauerRing = null; return; }
+    const dm = d / spurWeg(tiles[alt].type, quer, UEB_HUB);  // auf der Bahnmitte
+    const vor = g.kachelDauer[alt], soll = vor || (g.tileMs ? g.tileMs / 1000 * ghostTileLenFactor(alt) : dm);
+    if (dm > 2.5 * soll) { g.tempoVerh = Math.min(3, dm / soll); g.dauerRing = null; return; }   // gestanden, gepittet oder abgeflogen: keine Rundenzeit
+    // Tempo gegen die Vorrunde aus der SUMME der letzten drei Teile: ein einzelnes Teil hat zwei Messfehler von einem
+    // Funktakt (45 ms auf 0,8 s), drei zusammen auch nur zwei. Was darunter bleibt, ist Rauschen und zaehlt als gleich.
+    if (vor) {
+      g.dauerRing = g.dauerRing || []; g.dauerRing.push([dm, vor]); if (g.dauerRing.length > 3) g.dauerRing.shift();
+      const v = g.dauerRing.reduce((s, x) => s + x[0], 0) / g.dauerRing.reduce((s, x) => s + x[1], 0) - 1;
+      g.tempoVerh = g.dauerRing.length < 3 ? 1 : 1 + Math.sign(v) * Math.max(0, Math.min(2, Math.abs(v)) - 0.07);
+    }
+    g.kachelDauer[alt] = dm; g.kachelFrei[alt] = dm * hebel; g.kachelQuer[alt] = quer;
+  }
+
+  // Wie schnell ist der Vordermann JETZT, gemessen an seiner letzten Runde? faktor gilt fuer seine naechsten Teile,
+  // verlust sind Sekunden, die er gerade liegen laesst: ein stehendes Auto meldet kein neues Teil mehr, und ein
+  // Verbremser ist die beste Gelegenheit, die es gibt.
+  function ghostZielTempo(z, now) {
+    const f = Math.max(0.8, Math.min(3, z.tempoVerh || 1)), tiles = currentTrackTiles, t = z.tileIndex;
+    const soll = z.kachelDauer && tiles && tiles[t] ? (z.kachelDauer[t] || 0) * spurWeg(tiles[t].type, z.querSoll, UEB_HUB) : 0;
+    const da = z.dauerSeit ? (now - z.dauerSeit) / 1000 : 0, steht = soll > 0 ? Math.max(0, da - soll * f - 0.15) : 0;
+    const fehler = z.mistakeUntil > now ? (z.mistakeUntil - now) / 1000 * SPICE_MISTAKE_CUT : 0;
+    return { faktor: steht > 0 ? Math.min(6, Math.max(f, da / soll)) : f, verlust: steht + fehler };
+  }
+
+  // Teile bis zur naechsten Haarnadel oder Engstelle, 0 = darauf, Infinity = keine auf der Strecke.
+  function ghostBisHaarnadel(i) {
+    const tiles = currentTrackTiles, n = tiles ? tiles.length : 0;
+    if (!n || !Number.isInteger(i)) return Infinity;
+    for (let k = 0; k < n; k++) if (tileTightness(tiles[(i + k) % n].type) >= 2) return k;
+    return Infinity;
+  }
+
+  // ---- DER PLAN ---------------------------------------------------------------------------
+  // Rueckgabe: { seite, zeit, teile } wenn es aufgeht, false wenn nicht, null wenn die App es nicht wissen kann (keine
+  // Strecke gebaut oder gescannt, oder noch keine einzige Teilzeit). Bei null gilt die alte Regel mit dem Wuerfel.
+  // laeuft: der Angriff laeuft schon, also ohne Anlauf (Lichthupe und Ausscheren) rechnen.
+  function ghostUeberPlan(car, ziel, seiten, reserve, laeuft) {
+    const tiles = currentTrackTiles, n = tiles ? tiles.length : 0, g = car && car.ghost, z = ziel && ziel.ghost;
+    if (!g || !z || n < 3 || !Number.isInteger(g.tileIndex) || !g.kachelFrei || !z.kachelDauer) return null;
+    const luecke = ghostZeitLuecke(car, { car: ziel });
+    if (luecke === null) return false;
+    const now = rennZeitJetzt(), jetzt = ghostZielTempo(z, now), bis = ghostBisHaarnadel(g.tileIndex), weicht = !z.nurOrt;
+    const anlauf = laeuft ? 0 : (SPICE_ANSAGE_MS + SPICE_ATTACK_SIDE_MS) / 1000;
+    // Der Rest des laufenden Teils kostet Zeit, zaehlt aber nicht als Gewinn.
+    const rest0 = Math.max(0, (g.kachelFrei[g.tileIndex] || 0.7) - (g.dauerSeit ? (now - g.dauerSeit) / 1000 : 0));
+    let best = null;
+    for (const s of [-1, 1]) {
+      if (!seiten[String(s)]) continue;
+      let gewinn = jetzt.verlust, zeit = rest0;
+      for (let k = 1; k < n && k < bis; k++) {               // ab dem naechsten Teil, bis vor die Haarnadel
+        const i = (g.tileIndex + k) % n, typ = tiles[i].type, rest = bis - k;
+        let ta = g.kachelFrei[i], tb = z.kachelDauer[i];
+        if (!(ta > 0) || !(tb > 0)) break;                   // dieses Teil ist er noch nicht gefahren
+        if (rest <= UEB_HAARNADEL_ENDE) ta = tb;             // vor der Haarnadel fahren alle gleich langsam
+        else if (rest > SPICE_PASS_KEIN_HAARNADEL_VORAUS && zeit >= anlauf) ta /= 1 + SPICE_ATTACK_GAIN;
+        ta *= spurWeg(typ, s, UEB_HUB);
+        tb *= jetzt.faktor * spurWeg(typ, weicht ? -s : z.kachelQuer[i], UEB_HUB);
+        gewinn += tb - ta; zeit += ta;
+        if (zeit > UEB_MAX_S) break;
+        if (gewinn >= (luecke + SPICE_PASS_CLEAR * tb) * reserve) {
+          if (!best || zeit < best.zeit) best = { seite: s, zeit, teile: k };
+          break;
+        }
+      }
+    }
+    return best || false;
+  }
+
+  // Wie viel Sicherheit dieser Fahrer verlangt: Rennhaerte (50 % = 1) mal seine Angriffslust. Mutige setzen knapper an
+  // und liegen dafuer auch einmal daneben. Rennhaerte 0 heisst: nie.
+  function ghostUeberReserve(car) {
+    const mut = Math.max(0, Math.min(2, SPICE_ATTACK_P / 0.45 * ghostCharakter(car).angriff));
+    return Math.max(0.9, UEB_RESERVE + 0.35 * (1 - mut));
+  }
+
+  // Waehrend des Angriffs: lohnt es sich noch? '' = weiter, sonst der Grund fuer den Abbruch. Abgebrochen wird, solange
+  // er noch HINTEN liegt; wer schon daneben ist, zieht durch - dort stehen zu bleiben ist genau das, was weg soll.
+  function ghostUeberAbbruch(car, ziel) {
+    const g = car.ghost, z = ziel && ziel.ghost;
+    if (!g.passPlan || !z) return '';
+    if (ghostProgress(car) > ghostProgress(ziel)) return '';
+    if (ghostBisHaarnadel(g.tileIndex) <= UEB_HAARNADEL_ENDE) return 'die Haarnadel kommt';
+    if (g.planTeil === g.tileIndex) return '';               // einmal je Teil
+    g.planTeil = g.tileIndex;
+    const l = ghostZeitLuecke(car, { car: ziel });
+    if (l === null || l < UEB_DANEBEN_S) { g.planFehl = 0; return ''; }
+    g.planFehl = ghostUeberPlan(car, ziel, { [String(g.attackSide)]: true }, 0.85, true) === false ? (g.planFehl || 0) + 1 : 0;
+    return g.planFehl >= 2 ? 'es reicht nicht' : '';
+  }
+  // =====================================================================================
   // RENNEN SIMULIEREN
   // =====================================================================================
   //
@@ -133679,7 +133868,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // "deliberately UNSIGNED" steht dort genau deshalb als Gegensatz dazu) - das
         // Vorzeichen bleibt jetzt erhalten.
         const v = g.engine.state.speedKmh || 0;
-        a.s += simEinheitenProSek(v) * dt;
+        // v2.1.35: INNEN IST DER WEG KUERZER. a.s zaehlt auf der Mittellinie; wer in der Kurve innen liegt, kommt darauf
+        // bei gleichem Tempo schneller voran. Ohne das war es in der Simulation gleich, auf welcher Seite einer angreift,
+        // auf der Bahn entscheidet es das Manoever. Derselbe Versatz wie im Ueberholplan (UEB_HUB, 6,5 cm neben der
+        // Mitte bei vollem Ausschlag, 90a2-npc-ueberholplan.js): wie weit ein echtes Auto wirklich geht, meldet es nicht.
+        const teil = a.kachel === undefined || a.kachel === null ? null : st.tiles[a.kachel];
+        a.s += simEinheitenProSek(v) * dt / (teil ? spurWeg(teil.type, g.querSoll || 0, UEB_HUB) : 1);
         // Rueckwaerts ueber die Ziellinie: KEINE Runde abziehen, nur den Weg im Kreis
         // halten. Eine "negative Runde" ist keine Groesse, die diese App irgendwo
         // fuehrt - eine Rueckwaertsfahrt ueber die Linie waere ohnehin ein Sonderfall,
@@ -138948,11 +139142,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     },
 
-    // ---- KOSTET EIN FEHLER AUCH DIE LINIE? ----------------------------------------
+    // ---- KOSTET EIN FEHLER NUR TEMPO? ---------------------------------------------
     //
-    // Der Verbremser zog bisher nur Tempo ab. Diese Sonde erzwingt einen (Math.random auf
-    // 0, eine enge Kachel voraus) und liest, was ghostSpice() zurueckgibt: Tempofaktor UND
-    // Querausschlag.
+    // Diese Sonde erzwingt einen Verbremser (Math.random auf 0, eine enge Kachel voraus) und
+    // liest, was ghostSpice() zurueckgibt. Seit v2.1.35 ist das nur noch ein Tempofaktor; `quer`
+    // nennt jedes Feld der Rueckgabe, das eine Querlage traegt, ausser dem Angriff (attack).
     fehlerProbe() {
       const merkGarage = garage.splice(0, garage.length);
       const merkTiles = currentTrackTiles;
@@ -138984,7 +139178,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         eng.key = a.ghost.tileIndex + ':' + eng.dist;
         const spice = ghostSpice(a, eng);
         return { faktor: +(spice.factor || 1).toFixed(4),
-                 fehlerQuer: +(spice.fehlerQuer || 0).toFixed(4),
+                 quer: Object.keys(spice).filter((k) => /quer|seite|versatz/i.test(k) && spice[k]).concat(spice.attack ? ['attack'] : []),
                  engVoraus: { tight: eng.tight, dist: eng.dist },
                  fehlerLaeuft: !!(a.ghost.mistakeUntil
                                   && a.ghost.mistakeUntil > Date.now()) };
@@ -155371,7 +155565,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // dem Fehler eine Gelegenheit wird, ist damit plausibel und nicht bewiesen; belegt ist
   // hier nur, DASS der Querausschlag entsteht - und das ist die Frage, die ein Selbsttest
   // ueberhaupt beantworten kann.
-  stAdd('Fehler: kostet Tempo und traegt nach aussen', () => {
+  //
+  // v2.1.35 BESTELLT (29.12., Vorschlag 2.7): "Fahrfehler nur als Tempoverlust. Bei echten Autos nie absichtlich von der
+  // Bahn fahren lassen." Der Querausschlag ist weg; dass die Querlage in einem ganzen Rennen dieselbe bleibt, prueft
+  // "Echte NPCs v2.1.35: ein Fahrfehler kostet Tempo und nie die Spur" (98x2-npc-echt-test.js).
+  stAdd('Fehler: kostet Tempo und sonst nichts', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.fehlerProbe) {
       return { skip: true, mass: 'fehlerProbe nicht vorhanden' };
     }
@@ -155382,17 +155580,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // hereingefallen (die Kennung der engen Stelle fehlte, also fiel nie ein Wurf).
     if (!r.fehlerLaeuft) fehler.push('es kam gar kein Fehler zustande');
     if (!(r.faktor < 1)) fehler.push('kein Tempoabzug (' + r.faktor + ')');
-    if (!(Math.abs(r.fehlerQuer) > 0.01)) {
-      fehler.push('kein Querausschlag (' + r.fehlerQuer + ')');
-    }
-    // Nach AUSSEN: die naechste Kachel ist eine Kurve, und der Ausschlag muss ihrer
-    // Drehrichtung entgegenstehen. Die Sonde stellt sich vor eine Kurve, also ist die
-    // Richtung bestimmt - welche, sagt das Layout, deshalb wird nur das Vorzeichen
-    // gegen die Kurvenrichtung geprueft.
-    if (r.fehlerQuer === 0) fehler.push('Richtung nicht pruefbar');
+    if (r.quer.length) fehler.push('ghostSpice gibt eine Querlage zurueck: ' + r.quer.join(', '));
     return { ok: !fehler.length,
-             mass: 'Faktor ' + r.faktor + ', Querausschlag ' + r.fehlerQuer
-                 + ', enge Kachel in ' + r.engVoraus.dist + ' (Enge ' + r.engVoraus.tight + ')'
+             mass: 'Faktor ' + r.faktor + ', keine Querlage, enge Kachel in ' + r.engVoraus.dist
+                 + ' (Enge ' + r.engVoraus.tight + ')'
                  + (fehler.length ? ' || ' + fehler.join('; ') : '') };
   });
 
@@ -166314,13 +166505,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         x ^= x << 5; x >>>= 0;
         return x / 4294967296;
       };
-      const r = await OMEGA_TEST.ghostSweep([{ name: 'det' }],
+      // v2.1.35: mit Tagesform. Seit Ueberholmanoever gerechnet und nicht mehr gewuerfelt werden, haengt in den
+      // Vorgaben nichts Messbares mehr am Zufall, und "andere Saat, andere Zahlen" braucht einen Baustein, der wuerfelt.
+      const r = await OMEGA_TEST.ghostSweep([{ name: 'det', cfg: { wuerzeForm: true } }],
         { sekunden: 20, laeufe: 1, autos: 3, aufwaermSekunden: 5 });
       const m = r.varianten[0].einzeln[0];
       return { wuerfe: n, k: m.kontakte, u: m.ueberholt,
                rs: m.rundeSpanneAutos, mr: m.mittlereRundeS, br: m.besteRundeS };
     };
     try {
+      // Ein Lauf vorweg, der nicht zaehlt: der erste nach dem Laden baut einmalige Dinge (Rauschpuffer des Tons, 24000
+      // Zufallszahlen), und einzeln gestartet war der Test deshalb rot.
+      await lauf(1);
       const a = await lauf(20260915);
       const b = await lauf(20260915);
       // Und eine ANDERE Saat muss etwas anderes ergeben - sonst prueft der Test nur, dass
@@ -212669,11 +212865,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // 1.2.66: 1.2.48 hatte die drei Werte auch als Vorgabe ins Markup geschrieben, damit galten
   // sie global). Der erste Start bekommt das Preset ausdruecklich (98b-sicherung.js), und der
   // Selbsttest "Markup-Vorgaben sind die Pacejka-Grundlage" liest diese Liste.
-  const PACEJKA_EIGEN = { 'phys-accel': 1.1, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
+  // v2.1.35 BESTELLT: Beschleunigung im Sport-Modus (ehem. Pacejka) auf 100 % zurueck (3,2 s von 0 auf 100, phys-accel 1.0 wie Pro).
+  const PACEJKA_EIGEN = { 'setting-zero-to-top': 3.2, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
   PRESETS.propacejka = {
     label: 'Sport',
     kurz: 'Dynamisch mit Pacejka-Lenkmodell',
-    text: 'Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit '
+    text: 'Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit '
         + 'Pacejka-Lenkmodell: unterhalb der Haftgrenze f\u00e4hrt es sich wie Physik, dar\u00fcber '
         + 'sp\u00fcrbar \u00dcber- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgef\u00fchl.',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'pacejka' }, PACEJKA_EIGEN),
@@ -214033,6 +214230,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Ohne Selbstsicherung heisst: nie etwas verstellt (jede Aenderung schreibt sie). Dann
   // jedes Mal dasselbe Preset, bis der Nutzer etwas aendert.
   if (!autoGeladen && typeof applyPreset === 'function') applyPreset('propacejka');
+  // v2.1.35: Einmalige Migration fuer gespeichertes Sport-Preset (alt 2,6 s / 1.1 -> neu 3,2 s / 1.0 = 100 %).
+  try {
+    const migKey = 'omegasim-mig-sport-accel-32';
+    if (autoGeladen && !localStorage.getItem(migKey)) {
+      if (typeof presetZuletzt !== 'undefined' && presetZuletzt === 'propacejka'
+          && $('phys-mode') && $('phys-mode').value === 'pacejka'
+          && $('setting-zero-to-top') && Math.abs(parseFloat($('setting-zero-to-top').value) - 2.6) < 1e-6
+          && $('phys-accel') && Math.abs(parseFloat($('phys-accel').value) - 1.1) < 1e-6) {
+        presetSet('setting-zero-to-top', 3.2);
+        presetSet('phys-accel', 1.0);
+        autoSicherungSpeichern();
+      }
+      localStorage.setItem(migKey, '1');
+    }
+  } catch (e) { /* privat */ }
   // v1.0.44: Der gewichtsverlagerungs-gekoppelte Bremssteal haengt am AKTIVEN Preset
   // (98-presets.js setzeBrakeStealLast). Nachdem die Selbstsicherung die Regler
   // zurueckgeholt hat, stimmt das aktive Preset - also den Schalter jetzt setzen.
@@ -224688,6 +224900,146 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (nah) f.push('Hockenheim: ' + nah + ' Dreiecke der Szenerie auf der Durchfahrtsspur');
     });
     return { ok: !f.length, mass: f.length ? f.join(' | ') : aus.join(', ') + '; ' + weg + ' Dreiecke der Mauer an der Ausfahrt entfernt' };
+  });
+  // ===== SELBSTTESTS: ECHTE NPCs, VORSCHLAEGE 2.1 BIS 2.7 (29.12.2026), v2.1.35 =====
+  // BESTELLT: "Beinechten NPC Vorschlägen nicht den rückweg ab werk an, sonst dort auch alles umsetzen".
+  // Ein kleines Feld ohne Funk, mit gestellter Uhr; danach steht alles wieder wie vorher.
+  // o: { code: Streckencode, cfg: Werte fuer ghostCfg }
+  function nePruefstand(o, fn) {
+    const M = { g: garage.splice(0, garage.length), t: currentTrackTiles, c: Object.assign({}, ghostCfg), z: rennZeitJetzt, r: Math.random, rs: raceState, fs: flagState, fl: raceFormationLap, p: playerCar, hud: showHudToast, log }, u = { T: 9000000, autos: [], log: [] };
+    try {
+      currentTrackTiles = codeToTrack(o.code).tiles; lineCache = null; Object.assign(ghostCfg, WUERZE_AUS, { wuerzeUeberholen: true }, o.cfg || {});
+      rennZeitJetzt = () => u.T; showHudToast = () => {}; log = (x) => u.log.push(x); raceState = 'idle'; flagState = 'green'; raceFormationLap = false; playerCar = null; u.n = currentTrackTiles.length;
+      // Ein Auto auf Teil `teil`, `frueher` Sekunden vor der gestellten Uhr dort angekommen, je Teil `dauer` Sekunden (Zahl oder Funktion).
+      u.auto = (name, teil, frueher, dauer) => {
+        const c = OMEGA_TEST.attrappeGhost(name), g = c.ghost, d = (i) => (typeof dauer === 'function' ? dauer(i) : dauer); garage.push(c); u.autos.push(c); g.running = true;
+        g.tileIndex = teil; g.tilesTotal = teil; g.querSoll = 0; g.dauerTeil = teil; g.dauerBahn = currentTrackTiles; g.dauerSeit = u.T - frueher * 1000; g.tempoVerh = 1;
+        g.kachelDauer = []; g.kachelFrei = []; g.kachelQuer = []; g.kachelZeit = []; for (let i = 0; i < u.n && dauer; i++) { g.kachelDauer[i] = g.kachelFrei[i] = d(i); g.kachelQuer[i] = 0; } g.kachelZeit[teil] = u.T - frueher * 1000; return c;
+      };
+      return fn(u);
+    } finally {
+      for (const c of u.autos) stopGhost(c);
+      garage.splice(0, garage.length); for (const c of M.g) garage.push(c);
+      Math.random = M.r; rennZeitJetzt = M.z; showHudToast = M.hud; log = M.log; raceState = M.rs; flagState = M.fs; raceFormationLap = M.fl; playerCar = M.p; currentTrackTiles = M.t; lineCache = null; Object.assign(ghostCfg, M.c);
+    }
+  }
+  // Ein Rennen in der Rennsimulation der App, mit festem Zufall. o: { code, saat, sekunden, cfg, tempo: [je Auto Prozent mehr oder weniger auf der Geraden], start: [Sekunden, je Auto], jeTakt(st) }
+  function neRennen(o) {
+    const M = { r: Math.random, t: currentTrackTiles, c: Object.assign({}, ghostCfg), rs: raceState, fs: flagState, fl: raceFormationLap, hud: showHudToast, log, g: $('sim-ghosts').value, l: $('sim-laps').value, f: $('sim-fast').checked, k: Object.assign({}, ueberholKonto) }, L = [];
+    let s = (o.saat || 1) * 7919 + 13; const n = o.tempo.length;
+    try {
+      Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; showHudToast = () => {}; log = (x) => L.push(x); raceState = 'idle'; flagState = 'green'; raceFormationLap = false; Object.assign(ueberholKonto, { at: 0, guthaben: 0, stand: null });
+      currentTrackTiles = codeToTrack(o.code).tiles; lineCache = null; Object.assign(ghostCfg, WUERZE_AUS, { wuerzeUeberholen: true, wuerzeAbstand: true, pitAn: false }, o.cfg || {});
+      $('sim-ghosts').value = String(n); $('sim-laps').value = '10'; $('sim-fast').checked = false; simStart(); const st = simState; if (!st) return null; clearInterval(st.timer); st.runden = 1e9;
+      const alle = st.autos.slice(); ghostCfg.tempoStreuung = 100; alle.forEach((a, i) => { a.car.ghost.tempoZ = o.tempo[i] / 100; }); st.autos.length = 0; const erg = { st, alle, log: L, hinten: 0, vorn: null };
+      for (let k = 0; k * SIM_TAKT_MS < o.sekunden * 1000 && simState; k++) {
+        while (st.autos.length < n && k * SIM_TAKT_MS >= (o.start ? o.start[st.autos.length] : 0) * 1000) { const a = alle[st.autos.length]; a.rundenStart = st.uhr; st.autos.push(a); }
+        simSchritt(SIM_TAKT_MS); if (o.jeTakt) o.jeTakt(st, k);
+      }
+      erg.ort = alle.map((a) => ghostProgress(a.car)); erg.kontakte = st.kontakte; erg.runden = alle.map((a) => a.zeiten.slice(1).map((x) => x / 1000)); return erg;
+    } finally {
+      if (simState) simStop('Selbsttest');
+      Math.random = M.r; showHudToast = M.hud; log = M.log; raceState = M.rs; flagState = M.fs; raceFormationLap = M.fl; currentTrackTiles = M.t; lineCache = null; Object.assign(ghostCfg, M.c); Object.assign(ueberholKonto, M.k); $('sim-ghosts').value = M.g; $('sim-laps').value = M.l; $('sim-fast').checked = M.f;
+    }
+  }
+
+  // ---- 2.4 UEBERHOLEN NACH RECHNUNG (90a2-npc-ueberholplan.js) ----
+  stAdd('Echte NPCs v2.1.35: Ueberholplan - schneller ja, gleich schnell nein, vor der Haarnadel nur wenn es reicht, die kuerzere Seite', () => {
+    const f = [], m = [], beide = { '-1': true, '1': true }, OHNE = 'SG8R3G9R3';
+    // Der Hintere 0,6 s zurueck auf Teil 1; `a` und `b` sind die Sekunden je Teil des Hinteren und des Vorderen.
+    const plan = (code, a, b, o) => nePruefstand({ code }, (u) => { const x = o || {}, hi = u.auto('H', 1, 0, a), vo = u.auto('V', 1, 0.6, b); if (x.fn) x.fn(hi.ghost, vo.ghost, u); return ghostUeberPlan(hi, vo, x.seiten || beide, 1.15, false); });
+    const p = plan(OHNE, 0.70, 0.84), GERADE = 'SG14R3G15R3', gleich = plan(GERADE, 0.76, 0.76), langsamer = plan(GERADE, 0.84, 0.70);
+    if (!p || !(p.zeit > 2.5 && p.zeit < 8)) f.push('20 % schneller: ' + JSON.stringify(p)); else m.push('20 % schneller: ' + p.zeit.toFixed(1) + ' s, ' + p.teile + ' Teile');
+    if (gleich !== false) f.push('gleich schnell: ' + JSON.stringify(gleich)); if (langsamer !== false) f.push('langsamer: ' + JSON.stringify(langsamer));
+    // Dieselben Autos, aber eine Haarnadel nach fuenf Teilen: es reicht nicht mehr. Nach zwoelf reicht es.
+    const nah = plan('SG5HG5H', 0.70, 0.84), weit = plan('SG12HG12H', 0.70, 0.84); if (nah !== false) f.push('Haarnadel in fuenf Teilen: ' + JSON.stringify(nah)); if (!weit) f.push('Haarnadel in zwoelf Teilen: kein Plan');
+    // Die Innenseite der ersten Kurven ist kuerzer. Ist sie belegt, bleibt die andere oder keine.
+    const re = plan('SGR3G9R3G9', 0.70, 0.80), li = plan('SGL3G9L3G9', 0.70, 0.80), zu = plan('SGR3G9R3G9', 0.70, 0.80, { seiten: { '-1': true, '1': false } });
+    if (!re || re.seite !== 1) f.push('Rechtskurve: ' + JSON.stringify(re)); if (!li || li.seite !== -1) f.push('Linkskurve: ' + JSON.stringify(li)); if (zu && zu.seite !== -1) f.push('belegte Seite gewaehlt'); if (re && zu && !(zu.zeit > re.zeit)) f.push('aussen herum nicht laenger: ' + zu.zeit + ' / ' + re.zeit);
+    if (plan('SGR3G9R3G9', 0.70, 0.80, { seiten: { '-1': false, '1': false } }) !== false) f.push('keine Seite frei, trotzdem ein Plan');
+    // Ein stehendes Auto und ein Verbremser sind Gelegenheiten, auch bei gleichem Tempo.
+    const steht = plan(GERADE, 0.76, 0.76, { fn: (h, v, u) => { v.dauerSeit = u.T - 4000; } }), ohneFehler = plan(OHNE, 0.70, 0.80), mitFehler = plan(OHNE, 0.70, 0.80, { fn: (h, v, u) => { v.mistakeUntil = u.T + 900; } });
+    if (!steht) f.push('stehendes Auto: kein Plan'); if (!ohneFehler || !mitFehler || !(mitFehler.zeit < ohneFehler.zeit)) f.push('Verbremser hilft nicht: ' + JSON.stringify([ohneFehler, mitFehler]));
+    // Ohne Zeiten je Teil weiss die App nichts: dann gilt der alte Wuerfel (null), und ohne Strecke auch.
+    if (plan(OHNE, 0.70, null, { fn: (h, v) => { v.kachelDauer = null; } }) !== null) f.push('ohne Teilzeiten kein null'); if (plan(OHNE, 0.70, 0.84, { fn: () => { currentTrackTiles = []; } }) !== null) f.push('ohne Strecke kein null');
+    // Mutige Fahrer und viel Rennhaerte verlangen weniger Reserve.
+    const r = nePruefstand({ code: OHNE, cfg: { charakter: true } }, (u) => [0.75, 1, 1.25].map((x) => { const c = u.auto('R' + x, 1, 0, 0.7); c.ghost.charakter = Object.assign({}, CHARAKTER_EINS, { angriff: x }); return ghostUeberReserve(c); }));
+    if (!(r[0] > r[1] && r[1] > r[2] && r[2] >= 0.9)) f.push('Reserve ' + r.map((x) => x.toFixed(2)).join('/'));
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join(', ') + '; Reserve vorsichtig/mittel/mutig ' + r.map((x) => x.toFixed(2)).join('/') };
+  });
+
+  stAdd('Echte NPCs v2.1.35: laufendes Manoever - Abbruch vor der Haarnadel nur von hinten, Plaetze bleiben stehen, nur ein Angriff je Paar', () => {
+    const f = [];
+    nePruefstand({ code: 'SG5HG5H' }, (u) => {
+      const h = u.auto('H', 4, 0, 0.7), v = u.auto('V', 4, 0.5, 0.8); h.ghost.passPlan = { seite: 1, zeit: 4, teile: 5 }; h.ghost.attackSide = 1; h.ghost.passZiel = v; h.ghost.tilesTotal = 4; v.ghost.tilesTotal = 4.6;
+      if (ghostUeberAbbruch(h, v) !== 'die Haarnadel kommt') f.push('zwei Teile vor der Haarnadel: "' + ghostUeberAbbruch(h, v) + '"');
+      h.ghost.tilesTotal = 5.2; if (ghostUeberAbbruch(h, v)) f.push('Abbruch, obwohl er schon vorn liegt'); h.ghost.tilesTotal = 4; h.ghost.passPlan = null; if (ghostUeberAbbruch(h, v)) f.push('Abbruch ohne Plan');
+    });
+    // Die Feldstaffel: solange der Angriff laeuft, bleibt der Angreifer der Hintere, auch eine Nasenlaenge vorn.
+    nePruefstand({ code: 'SG8R3G9R3', cfg: { leaderBrake: true } }, (u) => {
+      const h = u.auto('H', 4, 0, 0.7), v = u.auto('V', 4, 0.5, 0.8); h.ghost.tilesTotal = 4; v.ghost.tilesTotal = 5; h.ghost.laps = v.ghost.laps = 0; v.ghost.tileIndex = 5; const st = () => [ghostFeldStaffel(h), ghostFeldStaffel(v)];
+      const vorher = st(); if (!(vorher[0] > 1 && vorher[1] < 1)) f.push('Staffel vorher ' + vorher.map((x) => x.toFixed(3)).join('/'));
+      h.ghost.tileIndex = 6; v.ghost.tileIndex = 5; h.ghost.tilesTotal = 6; const frei = st(); h.ghost.attackUntil = u.T + 9000; h.ghost.passZiel = v; const im = st();
+      if (!(frei[0] < 1 && frei[1] > 1)) f.push('ohne Angriff tauschen die Plaetze nicht: ' + frei.map((x) => x.toFixed(3)).join('/')); if (!(im[0] > 1 && im[1] < 1)) f.push('im Angriff getauscht: ' + im.map((x) => x.toFixed(3)).join('/'));
+    });
+    // Acht Autos: zwei Angriffe zugleich, aber nie zwei auf dasselbe Auto und keiner von einem, der gerade ueberholt wird.
+    nePruefstand({ code: 'SG8R3G9R3' }, (u) => {
+      const a = []; for (let i = 0; i < 8; i++) a.push(u.auto('A' + i, 2 * i, 0, 0.7)); a[0].ghost.attackUntil = u.T + 9000; a[0].ghost.passZiel = a[1]; a[0].ghost.passPhase = 'ansage';
+      if (ghostAttackeErlaubt(a[2], a[1])) f.push('zweiter Angriff auf dasselbe Auto'); if (ghostAttackeErlaubt(a[1], a[3])) f.push('der Ueberholte greift an'); if (ghostAttackeErlaubt(a[2], a[0])) f.push('Angriff auf den Angreifer');
+      if (!ghostAttackeErlaubt(a[4], a[5])) f.push('ein zweites Paar bei acht Autos gesperrt'); a[4].ghost.attackUntil = u.T + 9000; a[4].ghost.passZiel = a[5]; a[4].ghost.passPhase = 'vorbei'; if (ghostAttackeErlaubt(a[6], a[7])) f.push('dritter Angriff bei acht Autos'); a[0].ghost.passPhase = 'rein'; if (!ghostAttackeErlaubt(a[6], a[7])) f.push('Einordnen zaehlt noch als Angriff');
+      // Neben dem Vordermann faehrt schon ein Drittes: kein Platz zum Ausweichen.
+      a[0].ghost.attackUntil = a[4].ghost.attackUntil = 0; if (!ghostAttackeErlaubt(a[1], a[2])) f.push('ohne Nachbarn gesperrt'); a[3].ghost.tileIndex = a[2].ghost.tileIndex; a[3].ghost.tilesTotal = a[2].ghost.tilesTotal; if (ghostAttackeErlaubt(a[1], a[2])) f.push('Angriff auf ein Auto, neben dem schon eines faehrt');
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Abbruch nur von hinten, Staffel steht waehrend des Angriffs, bei acht Autos zwei getrennte Paare' };
+  });
+
+  stAdd('Echte NPCs v2.1.35: Ueberholen in der Rennsimulation - der Schnellere kommt ohne Abbruch und ohne Beruehrung vorbei, gleich schnelle bleiben hintereinander', () => {
+    const f = [], m = [], zahl = (e, re) => e.log.filter((x) => re.test(x)).length;
+    // Die dritte Strecke hat alle paar Teile eine Haarnadel: der Schnellere kommt nur langsam heran, und innen ist der Weg kuerzer, die Plaetze
+    // wechseln dort auch ohne Manoever. Deshalb mehr Zeit und keine Aussage, wer am Ende vorn liegt.
+    for (const [code, tempo, sekunden, wendig] of [['SR3GLR2GR2G2', 10, 90], ['SG8R3G9R3', 5, 90], ['SG2RLGR3LGHLGLJR4G3R2', 8, 150, true]]) {
+      const e = neRennen({ code, saat: 1, sekunden, tempo: [-tempo, tempo], start: [0, 1.2], cfg: { leaderBrake: false } }); if (!e) { f.push('keine Simulation'); break; }
+      const an = zahl(e, /setzt zum/), gut = zahl(e, /vorbei an/), ab = zahl(e, /bricht ab|kommt nicht vorbei/); m.push(code + ' ' + an + '/' + gut + '/' + ab + ', ' + e.kontakte + ' Beruehrungen');
+      if (!(gut >= 1) || ab || an - gut > 1 || (an !== gut && !e.alle.some((a) => a.car.ghost.attackUntil))) f.push(code + ': ' + an + ' Versuche, ' + gut + ' geschafft, ' + ab + ' abgebrochen'); if (e.kontakte > 1) f.push(code + ': ' + e.kontakte + ' Beruehrungen'); if (!wendig && !(e.ort[1] > e.ort[0])) f.push(code + ': der Schnellere liegt hinten');
+      // Jeder misst seine Zeiten je Teil.
+      const d = e.alle.map((a) => (a.car.ghost.kachelFrei || []).filter((x) => x > 0.2).length); if (d.some((x) => x < codeToTrack(code).tiles.length - 1)) f.push(code + ': Teilzeiten ' + d.join('/'));
+    }
+    const g = neRennen({ code: 'SG8R3G9R3', saat: 4, sekunden: 60, tempo: [0, 0], start: [0, 1.2], cfg: { leaderBrake: false } }); if (g && zahl(g, /setzt zum/)) f.push('gleich schnell, trotzdem ' + zahl(g, /setzt zum/) + ' Versuche');
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + 'Versuche/geschafft/abgebrochen: ' + m.join('; ') + '; gleich schnell 0 Versuche' };
+  });
+
+  stAdd('Echte NPCs v2.1.35: auch die Zeiten der Spielerautos je Teil werden gemessen, Stillstand und Box zaehlen nicht als Rundenzeit', () => nePruefstand({ code: 'SG8R3G9R3' }, (u) => {
+    const f = [], c = { role: 'player', alias: 'Fahrer', tileCount: 0, tileCode: 0x02, tileAt: 0, device: { id: 'ne-spieler', name: 'P' } }; c.ghost = null; garage.push(c); const alt = playerCar; playerCar = c;
+    try {
+      spielerOrtTick(c); const g = c.ghost; if (!g) return { ok: false, mass: 'keine Ortung' };
+      const weiter = (ms) => { for (let t = 0; t < ms; t += 45) { u.T += 45; spielerOrtTick(c); } c.tileCount = (c.tileCount + 1) & 0xff; c.tileAt = u.T; spielerOrtTick(c); };
+      for (let i = 0; i < 2 * u.n + 2; i++) weiter(720); const z = (g.kachelDauer || []).filter((x) => x > 0.6 && x < 0.85).length; if (z < u.n - 1) f.push('nur ' + z + ' von ' + u.n + ' Teilen gemessen: ' + (g.kachelDauer || []).map((x) => (x || 0).toFixed(2)).join(' ')); if (!(g.kachelZeit && g.kachelZeit.filter(Boolean).length >= u.n - 1)) f.push('Zeitstempel fehlen');
+      const i = g.tileIndex, vor = g.kachelDauer[i]; weiter(5000); if (g.kachelDauer[i] !== vor) f.push('Stillstand als Rundenzeit gespeichert'); if (!(g.tempoVerh > 1.5)) f.push('Stillstand nicht als langsam gemerkt: ' + g.tempoVerh);
+      for (let k = 0; k < 4; k++) weiter(720); if (!(Math.abs(g.tempoVerh - 1) < 0.02)) f.push('danach nicht wieder normal: ' + g.tempoVerh); currentTrackTiles = codeToTrack('SG4R3G5R3').tiles; weiter(720); if ((g.kachelDauer || []).some(Boolean)) f.push('Zeiten der alten Strecke behalten');
+    } finally { playerCar = alt; const i = garage.indexOf(c); if (i >= 0) garage.splice(i, 1); }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : u.n + ' Teile gemessen, Stillstand zaehlt nicht, neue Strecke faengt neu an' };
+  }));
+
+  // ---- 2.7 EIN FEHLER KOSTET NUR TEMPO ----
+  stAdd('Echte NPCs v2.1.35: ein Fahrfehler kostet Tempo und nie die Spur (Rennsimulation: gleiche Querlage mit und ohne Fehler)', () => {
+    const f = [], lauf = (fehler) => { const q = [], v = []; neRennen({ code: 'SR3GLR2GR2G2', saat: 5, sekunden: 14, tempo: [0, 0], start: [0, 60], cfg: { leaderBrake: false, wuerzeFehler: true, wuerzeUeberholen: false }, jeTakt: (st, k) => { const g = st.autos[0].car.ghost; g.mistakeArmed = 'x'; g.mistakeUntil = fehler && k >= 180 ? st.uhr + 500 : 0; if (k >= 180) { q.push([st.autos[0].s, g.querSoll]); v.push(g.engine.state.speedKmh); } } }); return { q, v }; };
+    const ohne = lauf(false), mit = lauf(true), mi = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), vo = mi(ohne.v), vm = mi(mit.v); if (!(vm < vo * 0.93)) f.push('kein Tempoverlust: ' + vm.toFixed(2) + ' gegen ' + vo.toFixed(2));
+    // Gleicher Ort auf der Bahn, gleiche Querlage: je Bahnabschnitt das Mittel beider Fahrten.
+    const ort = (r) => { const b = {}; for (const [s, q] of r.q) { const k = Math.floor(s / 20); (b[k] = b[k] || []).push(q); } return b; }, A = ort(ohne), B = ort(mit); let gr = 0, n = 0; for (const k of Object.keys(A)) if (B[k]) { n++; gr = Math.max(gr, Math.abs(mi(A[k]) - mi(B[k]))); }
+    if (n < 5) f.push('nur ' + n + ' gemeinsame Abschnitte'); if (gr > 0.2) f.push('Querlage bis ' + gr.toFixed(2) + ' anders');
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + 'Tempo ' + vo.toFixed(2) + ' -> ' + vm.toFixed(2) + ', Querlage je Abschnitt hoechstens ' + gr.toFixed(2) + ' anders (' + n + ' Abschnitte)' };
+  });
+
+  // ---- SPORT (EHEM. PACEJKA): BESCHLEUNIGUNG 100 % (3,2 s AUF 100) ----
+  stAdd('Sport-Modus v2.1.35: Beschleunigung 100 % (3,2 s auf 100, phys-accel 1.0)', () => {
+    const f = [], pv = PRESETS.propacejka && PRESETS.propacejka.v;
+    if (!pv) return { ok: false, mass: 'PRESETS.propacejka fehlt' };
+    if (pv['setting-zero-to-top'] !== 3.2) f.push('setting-zero-to-top=' + pv['setting-zero-to-top']);
+    if (pv['phys-accel'] !== 1.0) f.push('phys-accel=' + pv['phys-accel']);
+    const lbl = typeof accelLabel === 'function' ? accelLabel(pv['setting-zero-to-top']) : '';
+    if (lbl !== '100 % (3,2 s auf 100)') f.push('accelLabel=' + lbl);
+    if (PRESETS.propacejka.text.indexOf('3,2 s auf 100') < 0) f.push('Text nennt nicht 3,2 s');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : lbl + ', phys-accel=' + pv['phys-accel'] };
   });
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------

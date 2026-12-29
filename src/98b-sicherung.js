@@ -763,6 +763,21 @@
   // Ohne Selbstsicherung heisst: nie etwas verstellt (jede Aenderung schreibt sie). Dann
   // jedes Mal dasselbe Preset, bis der Nutzer etwas aendert.
   if (!autoGeladen && typeof applyPreset === 'function') applyPreset('propacejka');
+  // v2.1.35: Einmalige Migration fuer gespeichertes Sport-Preset (alt 2,6 s / 1.1 -> neu 3,2 s / 1.0 = 100 %).
+  try {
+    const migKey = 'omegasim-mig-sport-accel-32';
+    if (autoGeladen && !localStorage.getItem(migKey)) {
+      if (typeof presetZuletzt !== 'undefined' && presetZuletzt === 'propacejka'
+          && $('phys-mode') && $('phys-mode').value === 'pacejka'
+          && $('setting-zero-to-top') && Math.abs(parseFloat($('setting-zero-to-top').value) - 2.6) < 1e-6
+          && $('phys-accel') && Math.abs(parseFloat($('phys-accel').value) - 1.1) < 1e-6) {
+        presetSet('setting-zero-to-top', 3.2);
+        presetSet('phys-accel', 1.0);
+        autoSicherungSpeichern();
+      }
+      localStorage.setItem(migKey, '1');
+    }
+  } catch (e) { /* privat */ }
   // v1.0.44: Der gewichtsverlagerungs-gekoppelte Bremssteal haengt am AKTIVEN Preset
   // (98-presets.js setzeBrakeStealLast). Nachdem die Selbstsicherung die Regler
   // zurueckgeholt hat, stimmt das aktive Preset - also den Schalter jetzt setzen.

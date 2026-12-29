@@ -4050,6 +4050,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Begruendung dafuer steht bei GHOST_READ_MIN: darunter liest das Auto die gedruckte
     // Strecke nicht mehr.
     speed: 0.55,        // fraction of top speed on a straight
+    // v2.1.35: Mindesttempo der NPCs (ghostFahrBoden). Steht hier ausdruecklich, weil Tests es
+    // abschalten und danach nur Schluessel zuruecksetzen, die es in den Vorgaben gibt: ohne diese
+    // Zeile blieb es fuer alle folgenden Tests aus.
+    fahrBoden: true,
     // v1.3.132: maximale NPC-Querlage AUSSEN (Option npc-querlage), beim Laden und bei change gelesen
     // statt je Takt aus dem DOM (npcQuerFaktor/npcQuerBegrenzen).
     npcQuer: 0.9,
@@ -8653,7 +8657,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const SPICE_MISTAKE_P = 0.055;   // Wahrscheinlichkeit je angebremster Kurve
   const SPICE_MISTAKE_MS = [420, 900];
   const SPICE_MISTAKE_CUT = 0.45;  // wieviel Tempo der Fehler kostet
-  const SPICE_FEHLER_QUER = 0.35;  // und wieviel Querlage - nach aussen getragen
   const SPICE_SLIP_TILES = 1.3;    // bis hierher wirkt Windschatten
   const SPICE_SLIP_GAIN = 0.11;
   const SPICE_ATTACK_MS = 2600;
@@ -9640,7 +9643,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Und die Ausrichtung ueber den gemeldeten Code. Sie braucht einen Startwert, den die
       // Zeile darueber liefert - ortAbgleich() VERFEINERT den Index, es setzt ihn nicht.
       ortAbgleich(c);
+      // v2.1.35: Zeitstempel und Teilzeiten wie bei den NPCs. Damit misst ein NPC auch hinter dem Fahrerauto eine
+      // Zeitluecke statt ganzer Teile, und der Ueberholplan kann rechnen, ob er an ihm vorbeikommt.
+      ghostKachelZeitNotieren(c);
+      ghostDauerNotieren(c, now);
     }
+    g.hebelSumme = (g.hebelSumme || 0) + 1; g.querSumme = (g.querSumme || 0) + (g.querSoll || 0); g.hebelZeit = (g.hebelZeit || 0) + 1;
     // ---- DER VORAUSBLICK, und nur wenn die Fahrhilfe wirklich greift -------------
     //
     // GEMELDET, NACHDEM DIESE ZEILE FRISCH WAR: "Wenn ich jetzt fahre, kann ich gar nicht
@@ -9760,15 +9768,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // BESTELLT: "es soll höchstens ein Überholmanöver pro vier Autos gleichzeitig geben."
   // Gemessen war das Gegenteil: bei drei Autos nebeneinander in der Kurve schoben sie sich
   // gegenseitig von der Strecke, weil gleichzeitig mehrere Angreifer aussen oder innen
-  // lagen. Gezaehlt werden die AKTIVEN Sequenzen (g.attackUntil gesetzt, Phase 'raus'/'vorbei'
-  // - die Ansage und das Einordnen zaehlen nicht, da ist noch kein zweites Auto bedraengt).
+  // lagen. Gezaehlt werden die AKTIVEN Sequenzen (g.attackUntil gesetzt, Phase 'raus'/'vorbei', seit v2.1.35 auch
+  // 'ansage': aus ihr wird immer ein Angriff, und solange sie nicht zaehlte, konnten zwei Autos in derselben halben
+  // Sekunde ansetzen. Das Einordnen zaehlt nicht, da ist niemand mehr bedraengt).
   // Bei mehr als einem Viertel der Rennwagen im Angriff wird nicht angesetzt.
   function ghostAttackeAktiv(car) {
     const feld = ghostFieldRacing();
     let n = 0;
     for (const o of feld) {
       if (!o.ghost) continue;
-      if (o.ghost.attackUntil && (o.ghost.passPhase === 'raus' || o.ghost.passPhase === 'vorbei')) n++;
+      if (o.ghost.attackUntil && o.ghost.passPhase !== 'rein') n++;
     }
     return n;
   }
@@ -9784,7 +9793,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function ueberholKontoGilt() { return raceState === 'racing' || raceState === 'finishing'; }
   function ueberholKontoTick(now) {
     if (!ueberholKontoGilt()) { ueberholKonto.guthaben = 0; ueberholKonto.stand = null; return; }
-    if (now - ueberholKonto.at < 200) return;
+    if (now >= ueberholKonto.at && now - ueberholKonto.at < 200) return;   // nach einer Simulation (eigene Uhr) kann at vorn liegen
     ueberholKonto.at = now;
     const feld = ghostFieldRacing();
     const L = (currentTrackTiles && currentTrackTiles.length) || 0;
@@ -9796,10 +9805,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     ueberholKonto.guthaben = Math.min(1.5, ueberholKonto.guthaben
       + (ghostCfg.ueberholRate || 0) * (feld.length / 4) * d);
   }
-  function ghostAttackeErlaubt(car) {
+  function ghostAttackeErlaubt(car, ziel) {
     const feld = ghostFieldRacing();
     const autos = feld.filter((o) => o.ghost).length;
     if (autos <= 1) return true;
+    // v2.1.35: wer selbst gerade ueberholt wird, setzt nicht an, und niemand greift ein Auto an, das schon in einem
+    // Manoever steckt - bei acht und mehr Autos duerfen zwei Angriffe zugleich laufen, aber nicht im selben Knaeuel.
+    if (feld.some((o) => o !== car && o.ghost && o.ghost.attackUntil && (o.ghost.passZiel === car || o === ziel || (ziel && o.ghost.passZiel === ziel)))) return false;
+    // Faehrt neben dem Vordermann schon ein Drittes, ist die Bahn voll: er koennte nur in dieses hinein ausweichen.
+    // Gerechnet mit vier Autos ueber 54 Minuten waren das fuenf der acht Beruehrungen.
+    if (ziel && feld.some((o) => o !== car && o !== ziel && o.ghost && ghostNahe(ziel, o))) return false;
     const erlaubt = Math.max(1, Math.floor(autos / 4));
     return ghostAttackeAktiv(car) < erlaubt;
   }
@@ -9995,27 +10010,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } else if (aheadTight.tight === 0) {
       g.mistakeArmed = null;
     }
-    // ---- UND DER FEHLER KOSTET AUCH DIE LINIE ------------------------------------
+    // ---- EIN FEHLER KOSTET TEMPO UND SONST NICHTS (v2.1.35) -------------------------
     //
-    // Bisher zog ein Verbremser nur Tempo ab - die Linie blieb perfekt. Ein Fehler, der
-    // niemanden vorbeilaesst, ist aber kein Fehler, sondern ein Tempoloch: der Verfolger
-    // faehrt auf, haelt Abstand und bleibt hinten.
+    // BESTELLT (29.12., Vorschlag 2.7): "Fahrfehler nur als Tempoverlust. Bei echten Autos nie absichtlich von der
+    // Bahn fahren lassen, das kostet Autos und Nerven. Einen verpassten Bremspunkt sieht man auch so."
+    // Seit v0.6.40 trug der Verbremser das Auto zusaetzlich um ein Drittel der halben Bahnbreite nach aussen. Dass ein
+    // Fehler jemanden vorbeilaesst, besorgt jetzt der Ueberholplan: er rechnet den Zeitverlust als Gelegenheit
+    // (ghostZielTempo in 90a2-npc-ueberholplan.js).
     //
-    // NACH AUSSEN getragen, also auf die Gegenseite der naechsten Kurve - das ist, was
-    // beim Verbremsen wirklich passiert. Der Ausschlag ist ADDITIV und modest (kein
-    // Ersetzen der Linie wie beim Ueberholen): SPICE_FEHLER_QUER von einem Anschlag, der
-    // bei 1,0 liegt, also gut ein Drittel der halben Bahnbreite. Ein voller Versatz waere
-    // ein Abflug, und den entscheidet die Bahn und nicht dieser Regler.
-    let fehlerQuer = 0;
-    if (g.mistakeUntil && now < g.mistakeUntil) {
-      f *= (1 - SPICE_MISTAKE_CUT);
-      let drehung = 0;
-      for (let k = 0; k <= SPICE_SEITE_VORAUS && drehung === 0; k++) {
-        drehung = ghostTurnDir(car, k);
-      }
-      const lo2 = ghostLineOffset(car);
-      fehlerQuer = SPICE_FEHLER_QUER * (drehung !== 0 ? -drehung : (lo2 >= 0 ? 1 : -1));
-    }
+    // stoer laeuft neben f mit: nur das, was dieses Auto GERADE bremst oder schiebt (Verbremser, Windschatten,
+    // Angriff, blaue Flagge, Abstand). Daraus wird die Teilzeit bei freier Fahrt (ghostHebelNotieren).
+    let stoer = 1;
+    if (g.mistakeUntil && now < g.mistakeUntil) { f *= 1 - SPICE_MISTAKE_CUT; stoer *= 1 - SPICE_MISTAKE_CUT; }
 
     const ah = ghostAhead(car);
     // BESTELLT (experimentell): "Feld auffächern" (0-100 %) vergrößert den Abstand, die
@@ -10036,7 +10042,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // 3. Windschatten
     if (ghostCfg.wuerzeWindschatten && ah && ah.gap <= SPICE_SLIP_TILES * feldF && onStraight) {
-      f *= 1 + SPICE_SLIP_GAIN * (1 - ah.gap / (SPICE_SLIP_TILES * feldF));
+      const sog = 1 + SPICE_SLIP_GAIN * (1 - ah.gap / (SPICE_SLIP_TILES * feldF));
+      f *= sog; stoer *= sog;
     }
 
     // 4. Attacke
@@ -10054,6 +10061,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         && ghostProgress(car) > ghostProgress(ziel) + SPICE_PASS_CLEAR;
       if (g.passPhase !== 'rein' && durch) {
         g.passPhase = 'rein'; g.passAt = now;
+        // v2.1.35: kein sofortiger Konter - der Ueberholte wartet so lange wie nach einem Abbruch.
+        if (!ziel.ghost.nurOrt) ziel.ghost.passBlockUntil = Math.max(ziel.ghost.passBlockUntil || 0, now + SPICE_PASS_BLOCK_MS);
         log(garageLabel(car) + ': vorbei an '
             + (ziel ? garageLabel(ziel) : '?') + ', ordnet sich ein.', 'info');
       } else if (g.passPhase === 'ansage'
@@ -10067,6 +10076,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         g.passSince = now;
       } else if (g.passPhase === 'raus' && seit > SPICE_ATTACK_SIDE_MS) {
         g.passPhase = 'vorbei';
+      }
+      // ---- GEHT DIE RECHNUNG NOCH AUF? (v2.1.35) --------------------------------------
+      // Sonst abbrechen, solange er noch hinten liegt (ghostUeberAbbruch, 90a2-npc-ueberholplan.js). Und solange
+      // es weitergeht, haelt der andere seine Seite: bis v2.1.35 wich er feste 2,6 s aus und fuhr dann auf seine Spur
+      // zurueck, auch wenn der Angreifer noch daneben lag.
+      if (g.passPhase === 'raus' || g.passPhase === 'vorbei') {
+        const warum = ghostUeberAbbruch(car, ziel);
+        if (warum) {
+          g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
+          g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+          log(garageLabel(car) + ': bricht ab und bleibt dahinter, ' + warum + '.', 'info');
+        } else if (ziel && ziel.ghost && !ziel.ghost.nurOrt && !ziel.ghost.verteidigt && ziel.ghost.yieldSide) {
+          ziel.ghost.yieldUntil = Math.max(ziel.ghost.yieldUntil || 0, now + SPICE_PASS_TUCK_MS);
+        }
       }
       // ---- WIRD MEINE SEITE GEDECKT? Dann einmal wechseln, sonst abbrechen ----------
       //
@@ -10099,7 +10122,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (g.passPhase === 'rein' && now - g.passAt > SPICE_PASS_TUCK_MS) {
         g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
-      } else if (g.passPhase !== 'rein' && seit > SPICE_PASS_MAX_MS) {
+      } else if (g.attackUntil && g.passPhase !== 'rein' && seit > (g.passMaxMs || SPICE_PASS_MAX_MS)
+                 // v2.1.35: nicht im schlechtesten Augenblick. Liegt er genau daneben, darf er bis UEB_VERSUCH_MAX_MS zu
+                 // Ende fahren - die Zeit ist sonst um, waehrend er gerade vorbeizieht.
+                 && !(g.passPlan && seit < UEB_VERSUCH_MAX_MS && ziel && ghostProgress(car) > ghostProgress(ziel) - 0.3)) {
         // ABBRUCH. Der wichtigste Ausgang: ohne ihn klebt der Verfolger neben dem anderen,
         // bis die Uhr ablaeuft, und genau dort beruehren sich zwei Autos.
         g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
@@ -10188,19 +10214,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         && platz >= SPICE_PASS_PLATZ_MIN
         && !haarnadelVoraus
         && irgendeineSeiteFrei
-        && ghostAttackeErlaubt(car)
+        && ghostAttackeErlaubt(car, ah ? ah.car : null)
         && (!ueberholKontoGilt() || ueberholKonto.guthaben >= 1)
-        && now > (g.passBlockUntil || 0)
-        && now - (g.attackTriedAt || 0) > SPICE_ATTACK_RETRY_MS) {
-      g.attackTriedAt = now;
+        && now > (g.passBlockUntil || 0)) {
+      // ---- RECHNEN STATT WUERFELN (v2.1.35) -------------------------------------------
+      // Plan da: es geht vor der naechsten Haarnadel auf, also los. Plan false: es geht nicht auf, dahinter bleiben und
+      // am naechsten Teil neu fragen. Plan null: die App weiss zu wenig (keine Strecke, noch keine Teilzeiten), dann
+      // gilt die alte Regel mit dem Wuerfel. Begruendung und Rechnung: 90a2-npc-ueberholplan.js.
+      const plan = SPICE_ATTACK_P > 0 && ah.car ? ghostUeberPlan(car, ah.car, seitenFrei, ghostUeberReserve(car), false) : null;
+      const wuerfel = plan === null && now - (g.attackTriedAt || 0) > SPICE_ATTACK_RETRY_MS;
+      if (wuerfel) g.attackTriedAt = now;
       // Die Angriffslust dieses Fahrers multipliziert mit - siehe charakterZiehen().
-      if (Math.random() < SPICE_ATTACK_P * platz * ghostCharakter(car).angriff) {
+      if (plan || (wuerfel && Math.random() < SPICE_ATTACK_P * platz * ghostCharakter(car).angriff)) {
+        g.passPlan = plan || null; g.planTeil = g.tileIndex; g.planFehl = 0;
+        g.passMaxMs = plan ? Math.max(UEB_VERSUCH_MIN_MS, Math.min(UEB_VERSUCH_MAX_MS, plan.zeit * 1400)) : SPICE_PASS_MAX_MS;
         // attackUntil bleibt als "eine Sequenz laeuft"-Marke; die Phasen entscheiden.
         // Die Obergrenze steht jetzt bei SPICE_PASS_MAX_MS, nicht bei SPICE_ATTACK_MS.
         // Die Obergrenze deckt die Ansage MIT ab: attackUntil ist die Marke "eine
         // Sequenz laeuft", und ohne die Ansage darin waere sie einen Wimpernschlag zu
         // frueh abgelaufen.
-        g.attackUntil = now + SPICE_ANSAGE_MS + SPICE_PASS_MAX_MS + SPICE_PASS_TUCK_MS;
+        g.attackUntil = now + SPICE_ANSAGE_MS + g.passMaxMs + SPICE_PASS_TUCK_MS;
         g.passSince = now;
         if (ueberholKontoGilt()) ueberholKonto.guthaben -= 1;
         // ---- ERST ANSAGEN, DANN AUSSCHWENKEN --------------------------------------
@@ -10232,7 +10265,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         //    eingesammelt: der Ueberholte hat dann die kuerzere Linie und zieht vorbei.
         //    Die Richtung kommt aus demselben Vorausblick, der ohnehin schon gerechnet ist.
         const frei = seitenFrei;
-        if (!frei[String(seite)] && frei[String(-seite)]) seite = -seite;
+        if (plan) seite = plan.seite;               // v2.1.35: die Seite, auf der es schneller aufgeht
+        else if (!frei[String(seite)] && frei[String(-seite)]) seite = -seite;
         else if (frei['-1'] && frei['1']) {
           // Die ERSTE Kurve in Reichweite, nicht die naechste Kachel: dazwischen liegen
           // meist Geraden, und ghostTurnDir() gibt fuer die 0. Gesucht ist die Richtung,
@@ -10304,7 +10338,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Der Schub gilt NUR in der Phase 'vorbei': in 'raus' baut sich erst der Versatz auf,
     // in 'rein' ist das Manoever gelaufen und ein Schub waere nur noch Draengeln.
     if (g.attackUntil && g.passPhase === 'vorbei') {
-      f *= 1 + SPICE_ATTACK_GAIN;
+      f *= 1 + SPICE_ATTACK_GAIN; stoer *= 1 + SPICE_ATTACK_GAIN;
     }
 
     // ---- BLAUE FLAGGE: EINE RUNDE ZURUECK, ALSO AUS DEM WEG ------------------------
@@ -10331,7 +10365,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const lo = ghostLineOffset(car);
         g.yieldSide = drehung !== 0 ? -drehung : (lo >= 0 ? -1 : 1);
         g.yieldUntil = Math.max(g.yieldUntil || 0, now + SPICE_BLAU_MS);
-        f *= 1 - SPICE_BLAU_LIFT;
+        f *= 1 - SPICE_BLAU_LIFT; stoer *= 1 - SPICE_BLAU_LIFT;
         // Einmal melden, nicht je Takt: der Zustand haelt Sekunden, die Meldung nicht.
         if (!g.blauSeit || now - g.blauSeit > 4000) {
           g.blauSeit = now;
@@ -10365,13 +10399,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // DER ABHUB WAECHST JETZT WIRKLICH MIT DER NAEHE. Vorher war ah.gap immer 1,00 und
         // noetig 1,2 - der Abhub also eine Konstante von 0,167 mal LIFT, bei 43 cm wie bei
         // 0 cm. Mit der Zeitluecke geht er gegen den vollen Wert, wenn es eng wird.
-        f *= 1 - SPICE_GAP_LIFT * (1 - luecke / noetigS);
+        const ab = 1 - SPICE_GAP_LIFT * (1 - luecke / noetigS);
+        f *= ab; stoer *= ab;
         haeltAbstand = true;
       }
     } else if (ghostCfg.wuerzeAbstand && ah && !g.attackUntil) {
       const noetig = SPICE_GAP_MIN + SPICE_GAP_PER_CLOSING * Math.max(0, naehern);
       if (ah.gap < noetig) {
-        f *= 1 - SPICE_GAP_LIFT * (1 - ah.gap / noetig);
+        const ab = 1 - SPICE_GAP_LIFT * (1 - ah.gap / noetig);
+        f *= ab; stoer *= ab;
         haeltAbstand = true;
       }
     }
@@ -10398,8 +10434,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         : (g.attackSide || 0);
     // haeltAbstand geht mit hinaus, weil der Aufrufer den Vorrang entscheiden muss - siehe
     // dort. Hier waere er falsch: das Feld zusammenzuhalten ist keine Wuerze.
-    return { factor: f, attack: versatz, phase: g.passPhase || null, haeltAbstand,
-             fehlerQuer };
+    return { factor: f, attack: versatz, phase: g.passPhase || null, haeltAbstand, stoer };
   }
 
   // ---- Die Ideallinie ----
@@ -11693,6 +11728,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // ortAbgleich(), damit g.tileIndex schon die neue Kachel ist: mit der alten waere
       // jeder Stempel eine Kachel zu frueh, und der Abstand systematisch falsch.
       ghostKachelZeitNotieren(car);
+      ghostDauerNotieren(car, now);      // v2.1.35: Teilzeiten fuer den Ueberholplan (90a2-npc-ueberholplan.js)
       // Die Lenkmessung zaehlt hier mit, wo Kachelwechsel und Rundenschluss ohnehin
       // durchlaufen. Ein eigener Zeitgeber waere ein zweiter Ort fuer dieselbe Zaehlung.
       lmTick(car, lmRundeVoll);
@@ -12151,7 +12187,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vorHaarnadel = haarnadelNah || here >= 2;
       target *= vorHaarnadel ? Math.min(1, spice.factor) : spice.factor;
       // v1.0.31: hinter einem fremden Paar und vor der Haarnadel hintereinander (ghostReiheFaktor).
-      if (!underYellow && car.role !== 'online') target *= ghostReiheFaktor(car);
+      const reiheF = !underYellow && car.role !== 'online' ? ghostReiheFaktor(car) : 1;
+      target *= reiheF;
       // Was gilt: die Kachel unter dem Auto, oder die naechste enge in Reichweite. Die
       // Reichweite haengt von der Enge ab - vor einer Haarnadel zwei Kacheln, vor einer
       // normalen Kurve eine.
@@ -12217,7 +12254,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // damit alle Stufen gleich schnell in die Kurve gehen. Nur wenn ueberhaupt ein Abzug
       // greift - auf einer reinen Geraden bleibt das Stufen-Tempo.
       if (!maxProfil && Math.max(abzugProfil, abzugKachel) > 0) {
-        target = Math.min(target, (ghostCfg.speed || 0.55) * (1 - Math.max(abzugProfil, abzugKachel)));
+        // v2.1.35: der Ueberholschub gilt auch in normalen Kurven. Der Deckel schnitt ihn dort ganz ab, und auf einer
+        // Strecke mit vielen Kurven blieb vom Schub nichts uebrig. Vor und in der Haarnadel gilt er weiter nicht.
+        const schub = spice.phase === 'vorbei' && !vorHaarnadel ? 1 + SPICE_ATTACK_GAIN : 1;
+        target = Math.min(target, (ghostCfg.speed || 0.55) * schub * (1 - Math.max(abzugProfil, abzugKachel)));
       }
       // BESTELLT: "wenn sie nah beieinander fahren ... 5% langsamer fahren in den kurven."
       // Nur in der Kurve (Abzug aktiv) und nur bei nahem Nachbarn.
@@ -12365,6 +12405,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.0.21: der Challenger folgt seiner Spur oder dir (90d-challenger.js).
       // v1.0.28: jeder NPC mit Challenger-Auftrag (Time Attack), nicht mehr eine eigene Rolle.
       if (g.challenger && typeof challengerZiel === 'function') target = challengerZiel(car, target, spice);
+      // v2.1.35: was bremst oder schiebt gerade? Fuer die Teilzeit bei freier Fahrt (90a2-npc-ueberholplan.js).
+      ghostHebelNotieren(car, target, (vorHaarnadel ? Math.min(1, spice.stoer || 1) : spice.stoer || 1) * reiheF, dt);
       target = ghostFahrBoden(car, target, now);
       // v2.0.58: Ausfahrrampe aus der Carrera Hybrid Boxengasse NACH ghostFahrBoden (sonst hebt der Fahrboden
       // den Deckel wieder an!) — startet sanft bei 0,32 (in 0x0F <= 0,34) gegen Firmware-Ausschuss.
@@ -12642,9 +12684,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // haelt ein Boxenstopp (pq !== null) exakt den Randwert, ohne Zusatz.
         const querRohSumme = car.role === 'reinig' ? reinigQuer(car) : pq !== null ? quer : (quer
               + g.bias * ghostCfg.lateral * 0.25
-              + (paar !== null ? 0 : ghostLane(car) * ghostCfg.lanes * GHOST_LANE_STEER * spurGewicht)
-              // Der Querausschlag eines Verbremsers, additiv - siehe SPICE_FEHLER_QUER.
-              + (spice.fehlerQuer || 0));
+              + (paar !== null ? 0 : ghostLane(car) * ghostCfg.lanes * GHOST_LANE_STEER * spurGewicht));
         // ---- QUERTRAEGHEIT: eine RATENBEGRENZUNG und kein Tiefpass ------------------
         //
         // Der Unterschied ist wichtig. Ein Tiefpass (neu = alt + (soll-alt) * k) naehert sich
@@ -13220,6 +13260,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const gs = garage.filter(c => c.role === 'ghost' && c.ghost && c.ghost.running);
     if (gs.length < 2) return 1;
     const ort = new Map(gs.map(c => [c, ghostOrtGes(c)]));
+    // ---- WAEHREND EINES ANGRIFFS BLEIBEN DIE PLAETZE STEHEN (v2.1.35) -----------------
+    // Die Staffel rechnet nach Platz. Sobald der Angreifer eine Nasenlaenge vorn lag, tauschten die beiden ihre Faktoren:
+    // er wurde bei vier Autos 9 % langsamer, der andere 9 % schneller, und beide klebten nebeneinander fest, bis die
+    // Zeit um war. Der Angreifer zaehlt deshalb bis zum Einordnen als der Hintere.
+    for (const c of gs) {
+      const zi = c.ghost.attackUntil && c.ghost.passZiel, za = zi ? ort.get(zi) : null, ich = ort.get(c);
+      if (za !== null && za !== undefined && ich !== null && ich >= za) ort.set(c, za - 1e-6);
+    }
     const sortiert = gs.slice().sort((a, b) => {
       const oa = ort.get(a), ob = ort.get(b);
       if (oa === null && ob === null) return 0;
