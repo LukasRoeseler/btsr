@@ -133,9 +133,9 @@
    "es": "4,5 L B12 atmosférico (~600 CV)"
   }
  },
- "ecken": 194114,
- "indizes": 969891,
- "indexAb": 6211648,
+ "ecken": 193153,
+ "indizes": 964275,
+ "indexAb": 6180896,
  "schritt": 32,
  "teile": [
   {
@@ -2480,9 +2480,10 @@
   },
   {
    "name": "silver011",
-   "rolle": "anbau",
-   "gruppe": "auto",
+   "rolle": "rad",
+   "gruppe": "rad",
    "tex": "tx_1_2.webp",
+   "achse": "vorn",
    "ecke0": 150544,
    "ecken": 961,
    "index0": 736203,
@@ -2529,23 +2530,13 @@
    "indizes": 17376
   },
   {
-   "name": "silver10",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "tx_1_2.webp",
-   "ecke0": 157932,
-   "ecken": 961,
-   "index0": 777879,
-   "indizes": 5616
-  },
-  {
    "name": "Sphere001",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_1.webp",
-   "ecke0": 158893,
+   "ecke0": 157932,
    "ecken": 759,
-   "index0": 783495,
+   "index0": 777879,
    "indizes": 3744
   },
   {
@@ -2553,9 +2544,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_material__10.webp",
-   "ecke0": 159652,
+   "ecke0": 158691,
    "ecken": 759,
-   "index0": 787239,
+   "index0": 781623,
    "indizes": 3744
   },
   {
@@ -2563,9 +2554,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_1_2.webp",
-   "ecke0": 160411,
+   "ecke0": 159450,
    "ecken": 449,
-   "index0": 790983,
+   "index0": 785367,
    "indizes": 2592
   },
   {
@@ -2573,9 +2564,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_1_2.webp",
-   "ecke0": 160860,
+   "ecke0": 159899,
    "ecken": 2944,
-   "index0": 793575,
+   "index0": 787959,
    "indizes": 13440
   },
   {
@@ -2583,9 +2574,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_glass.webp",
-   "ecke0": 163804,
+   "ecke0": 162843,
    "ecken": 3494,
-   "index0": 807015,
+   "index0": 801399,
    "indizes": 16428
   },
   {
@@ -2593,9 +2584,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gum.webp",
-   "ecke0": 167298,
+   "ecke0": 166337,
    "ecken": 584,
-   "index0": 823443,
+   "index0": 817827,
    "indizes": 2640
   },
   {
@@ -2603,9 +2594,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gum.webp",
-   "ecke0": 167882,
+   "ecke0": 166921,
    "ecken": 587,
-   "index0": 826083,
+   "index0": 820467,
    "indizes": 2640
   },
   {
@@ -2613,9 +2604,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gum.webp",
-   "ecke0": 168469,
+   "ecke0": 167508,
    "ecken": 881,
-   "index0": 828723,
+   "index0": 823107,
    "indizes": 3612
   },
   {
@@ -2623,9 +2614,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gum.webp",
-   "ecke0": 169350,
+   "ecke0": 168389,
    "ecken": 984,
-   "index0": 832335,
+   "index0": 826719,
    "indizes": 4089
   },
   {
@@ -2633,9 +2624,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gum.webp",
-   "ecke0": 170334,
+   "ecke0": 169373,
    "ecken": 2729,
-   "index0": 836424,
+   "index0": 830808,
    "indizes": 12099
   },
   {
@@ -2644,9 +2635,9 @@
    "gruppe": "rad",
    "tex": "tx_tyre.webp",
    "achse": "vorn",
-   "ecke0": 173063,
+   "ecke0": 172102,
    "ecken": 1179,
-   "index0": 848523,
+   "index0": 842907,
    "indizes": 5724
   },
   {
@@ -2655,9 +2646,9 @@
    "gruppe": "rad",
    "tex": "porsche917k_felge.webp",
    "achse": "vorn",
-   "ecke0": 174242,
+   "ecke0": 173281,
    "ecken": 9062,
-   "index0": 854247,
+   "index0": 848631,
    "indizes": 53328
   },
   {
@@ -2666,9 +2657,9 @@
    "gruppe": "rad",
    "tex": "tx_tyre.webp",
    "achse": "hinten",
-   "ecke0": 183304,
+   "ecke0": 182343,
    "ecken": 1107,
-   "index0": 907575,
+   "index0": 901959,
    "indizes": 5292
   },
   {
@@ -2677,9 +2668,9 @@
    "gruppe": "rad",
    "tex": "porsche917k_felge.webp",
    "achse": "hinten",
-   "ecke0": 184411,
+   "ecke0": 183450,
    "ecken": 9703,
-   "index0": 912867,
+   "index0": 907251,
    "indizes": 57024
   }
  ],

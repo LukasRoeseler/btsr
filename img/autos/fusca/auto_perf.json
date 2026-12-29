@@ -139,46 +139,54 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
+   "achse": "vorn",
    "ecke0": 88659,
    "ecken": 1800,
    "index0": 538683,
-   "indizes": 10800,
-   "achse": "vorn"
+   "indizes": 10800
   },
   {
    "name": "Felge vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
+   "achse": "vorn",
    "ecke0": 90459,
    "ecken": 1782,
    "index0": 549483,
-   "indizes": 10800,
-   "achse": "vorn"
+   "indizes": 10800
   },
   {
    "name": "Reifen hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
+   "achse": "hinten",
    "ecke0": 92241,
    "ecken": 750,
    "index0": 560283,
-   "indizes": 4500,
-   "achse": "hinten"
+   "indizes": 4500
   },
   {
    "name": "Felge hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
+   "achse": "hinten",
    "ecke0": 92991,
    "ecken": 1782,
    "index0": 564783,
-   "indizes": 10800,
-   "achse": "hinten"
+   "indizes": 10800
   }
  ],
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Lenkrad",
+  "Innenraum",
+  "Kasten Kofferraum",
+  "Außenspiegel"
+ ],
+ "name": "Hansa 1500 S",
  "format": "k16",
  "quant": {
   "pos": [
@@ -195,13 +203,5 @@
    1.5259254737998596e-05,
    1.5259254737998596e-05
   ]
- },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Lenkrad",
-  "Innenraum",
-  "Kasten Kofferraum",
-  "Außenspiegel"
- ],
- "name": "Hansa 1500 S"
+ }
 }

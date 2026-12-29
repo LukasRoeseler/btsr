@@ -543,6 +543,7 @@
    "indizes": 8772
   }
  ],
+ "name": "FMC Stallion GT3",
  "format": "k16",
  "quant": {
   "pos": [
@@ -559,6 +560,5 @@
    1.5251899800038822e-05,
    1.523521878799586e-05
   ]
- },
- "name": "FMC Stallion GT3"
+ }
 }

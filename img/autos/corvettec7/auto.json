@@ -121,6 +121,78 @@
    "es": "6,2 L V8 atmosférico (~560 CV)"
   }
  },
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "tx_ext_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_ext_body.webp",
+  "list": [
+   {
+    "id": "omega13",
+    "name": "KTV #13 (Blau / Türkis)",
+    "tex": "corvettec7_livree_omega13.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "flammen9",
+    "name": "Flammen #9 (Rot / Blau)",
+    "tex": "corvettec7_livree_flammen9.webp",
+    "vorschau": "vorschau_flammen9.webp"
+   },
+   {
+    "id": "hawaii10",
+    "name": "Kailua #701 (Gelb / Blau)",
+    "tex": "corvettec7_livree_hawaii10.webp",
+    "vorschau": "vorschau_hawaii10.webp"
+   }
+  ]
+ },
+ "vr_eye": [
+  0.364,
+  0.915,
+  -0.415
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.0,
+ "cockpitAusblenden": [
+  "SCREEN_SCREEN_0",
+  "int_black_int_black_0",
+  "int_blackglass_int_blackglass_0",
+  "int_bolt_int_bolts_0",
+  "int_carbon_SUB0_int_carbon_0",
+  "int_carbon_SUB1_int_carbon_glass_0",
+  "int_chrome_SUB0_int_chrome_0",
+  "int_chrome_SUB1_int_chrome_red_0",
+  "int_dome_int_dome_0",
+  "int_glass_int_glass_0",
+  "int_glassbolt_int_glassbolt_0",
+  "int_insulator_int_insulator_0",
+  "int_label_SUB0_int_label_button_0",
+  "int_label_SUB1_int_label_0",
+  "int_mirror_mirror_0",
+  "int_mottled_SUB0_int_mottled_0",
+  "int_mottled_SUB1_int_mottled_carbon_0",
+  "int_numberplate_cpit_numberplate_0",
+  "int_nuts_int_nuts_0",
+  "int_plastic_SUB0_int_plastic_0",
+  "int_plastic_SUB1_int_plastic_blue_0",
+  "int_plastic_SUB2_int_plastic_red_0",
+  "int_plastic_SUB3_int_plastic_green_0",
+  "int_rollcage_int_rollcage_0",
+  "int_rubber_int_rubber_0",
+  "int_windshield_banner_int_windshield_banner_0",
+  "int_windshield_int_windshield_0",
+  "mirror_mirror_0",
+  "steer_hr_sub0_steer_carbon_0",
+  "steer_hr_sub1_steer_metal_0",
+  "steer_hr_sub2_steer_mottled_0",
+  "steer_hr_sub3_steer_bolts_0",
+  "steer_hr_sub5_steer_rubber_0",
+  "steer_hr_sub6_steer_label_0"
+ ],
  "ecken": 114582,
  "indizes": 338994,
  "indexAb": 3666624,
@@ -162,7 +234,7 @@
    "gruppe": "auto",
    "tex": "tx_ext_carbon.webp",
    "ecke0": 17425,
-   "ecken": 15186,
+   "ecken": 14793,
    "index0": 73587,
    "indizes": 39414
   },
@@ -848,77 +920,5 @@
    "index0": 337914,
    "indizes": 1080
   }
- ],
- "perf": "auto_perf",
- "pbr": {
-  "tex": "tx_ext_body.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- },
- "livree": {
-  "paint": "tx_ext_body.webp",
-  "list": [
-   {
-    "id": "omega13",
-    "name": "KTV #13 (Blau / Türkis)",
-    "tex": "corvettec7_livree_omega13.webp",
-    "vorschau": "vorschau.webp"
-   },
-   {
-    "id": "flammen9",
-    "name": "Flammen #9 (Rot / Blau)",
-    "tex": "corvettec7_livree_flammen9.webp",
-    "vorschau": "vorschau_flammen9.webp"
-   },
-   {
-    "id": "hawaii10",
-    "name": "Kailua #701 (Gelb / Blau)",
-    "tex": "corvettec7_livree_hawaii10.webp",
-    "vorschau": "vorschau_hawaii10.webp"
-   }
-  ]
- },
- "vr_eye": [
-  0.364,
-  0.915,
-  -0.415
- ],
- "cockpitFov": 68,
- "cockpitNeig": 4.0,
- "cockpitAusblenden": [
-  "SCREEN_SCREEN_0",
-  "int_black_int_black_0",
-  "int_blackglass_int_blackglass_0",
-  "int_bolt_int_bolts_0",
-  "int_carbon_SUB0_int_carbon_0",
-  "int_carbon_SUB1_int_carbon_glass_0",
-  "int_chrome_SUB0_int_chrome_0",
-  "int_chrome_SUB1_int_chrome_red_0",
-  "int_dome_int_dome_0",
-  "int_glass_int_glass_0",
-  "int_glassbolt_int_glassbolt_0",
-  "int_insulator_int_insulator_0",
-  "int_label_SUB0_int_label_button_0",
-  "int_label_SUB1_int_label_0",
-  "int_mirror_mirror_0",
-  "int_mottled_SUB0_int_mottled_0",
-  "int_mottled_SUB1_int_mottled_carbon_0",
-  "int_numberplate_cpit_numberplate_0",
-  "int_nuts_int_nuts_0",
-  "int_plastic_SUB0_int_plastic_0",
-  "int_plastic_SUB1_int_plastic_blue_0",
-  "int_plastic_SUB2_int_plastic_red_0",
-  "int_plastic_SUB3_int_plastic_green_0",
-  "int_rollcage_int_rollcage_0",
-  "int_rubber_int_rubber_0",
-  "int_windshield_banner_int_windshield_banner_0",
-  "int_windshield_int_windshield_0",
-  "mirror_mirror_0",
-  "steer_hr_sub0_steer_carbon_0",
-  "steer_hr_sub1_steer_metal_0",
-  "steer_hr_sub2_steer_mottled_0",
-  "steer_hr_sub3_steer_bolts_0",
-  "steer_hr_sub5_steer_rubber_0",
-  "steer_hr_sub6_steer_label_0"
  ]
 }

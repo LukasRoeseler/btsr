@@ -133,9 +133,65 @@
    "es": "3,0 L V6 Biturbo (~600 CV)"
   }
  },
- "ecken": 131196,
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.312,
+  0.861,
+  -0.103
+ ],
+ "cockpitFov": 66,
+ "lenkrad": {
+  "pivot": [
+   0.3122,
+   0.6407,
+   0.3139
+  ],
+  "tilt_deg": 7.27,
+  "faktor": 2.6,
+  "teile": [
+   "Object_98"
+  ]
+ },
+ "cockpitAusblenden": [
+  "Object_44",
+  "Object_46",
+  "Object_68",
+  "Object_70"
+ ],
+ "spiegel3d": {
+  "L": {
+   "pos": [
+    1.076,
+    0.843,
+    0.447
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -1.076,
+    0.844,
+    0.447
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.21,
+    -2.191
+   ],
+   "yaw": 0.0
+  }
+ },
+ "pbr": {
+  "tex": "tx_mat_220.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "ecken": 131310,
  "indizes": 402174,
- "indexAb": 4198272,
+ "indexAb": 4201920,
  "schritt": 32,
  "teile": [
   {
@@ -333,8 +389,8 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
-   "ecke0": 24912,
-   "ecken": 2722,
+   "ecke0": 27634,
+   "ecken": 114,
    "index0": 85446,
    "indizes": 72
   },
@@ -343,7 +399,7 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_ar3dmat_pbr_light_cool_white.webp",
-   "ecke0": 27634,
+   "ecke0": 27748,
    "ecken": 69,
    "index0": 85518,
    "indizes": 168
@@ -353,7 +409,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_262.webp",
-   "ecke0": 27703,
+   "ecke0": 27817,
    "ecken": 764,
    "index0": 85686,
    "indizes": 2232
@@ -363,7 +419,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_263.webp",
-   "ecke0": 28467,
+   "ecke0": 28581,
    "ecken": 420,
    "index0": 87918,
    "indizes": 1521
@@ -373,7 +429,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_f296_glas.webp",
-   "ecke0": 28887,
+   "ecke0": 29001,
    "ecken": 130,
    "index0": 89439,
    "indizes": 480
@@ -383,7 +439,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_265.webp",
-   "ecke0": 29017,
+   "ecke0": 29131,
    "ecken": 24,
    "index0": 89919,
    "indizes": 60
@@ -393,7 +449,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_50.webp",
-   "ecke0": 29041,
+   "ecke0": 29155,
    "ecken": 21,
    "index0": 89979,
    "indizes": 72
@@ -403,7 +459,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_50.webp",
-   "ecke0": 29062,
+   "ecke0": 29176,
    "ecken": 21,
    "index0": 90051,
    "indizes": 72
@@ -413,7 +469,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_f296_glas.webp",
-   "ecke0": 29083,
+   "ecke0": 29197,
    "ecken": 56,
    "index0": 90123,
    "indizes": 144
@@ -423,7 +479,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_37.webp",
-   "ecke0": 29139,
+   "ecke0": 29253,
    "ecken": 2277,
    "index0": 90267,
    "indizes": 5292
@@ -433,7 +489,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_37.webp",
-   "ecke0": 31416,
+   "ecke0": 31530,
    "ecken": 98,
    "index0": 95559,
    "indizes": 204
@@ -443,7 +499,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_45.webp",
-   "ecke0": 31514,
+   "ecke0": 31628,
    "ecken": 148,
    "index0": 95763,
    "indizes": 222
@@ -453,7 +509,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_46.webp",
-   "ecke0": 31662,
+   "ecke0": 31776,
    "ecken": 3625,
    "index0": 95985,
    "indizes": 8457
@@ -463,7 +519,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_47.webp",
-   "ecke0": 35287,
+   "ecke0": 35401,
    "ecken": 117,
    "index0": 104442,
    "indizes": 327
@@ -473,7 +529,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_50.webp",
-   "ecke0": 35404,
+   "ecke0": 35518,
    "ecken": 21,
    "index0": 104769,
    "indizes": 72
@@ -483,7 +539,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_50.webp",
-   "ecke0": 35425,
+   "ecke0": 35539,
    "ecken": 21,
    "index0": 104841,
    "indizes": 72
@@ -493,7 +549,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_f296_glas.webp",
-   "ecke0": 35446,
+   "ecke0": 35560,
    "ecken": 337,
    "index0": 104913,
    "indizes": 1548
@@ -503,7 +559,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_73.webp",
-   "ecke0": 35783,
+   "ecke0": 35897,
    "ecken": 233,
    "index0": 106461,
    "indizes": 963
@@ -513,7 +569,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_74.webp",
-   "ecke0": 36016,
+   "ecke0": 36130,
    "ecken": 4334,
    "index0": 107424,
    "indizes": 14988
@@ -523,7 +579,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_74.webp",
-   "ecke0": 40350,
+   "ecke0": 40464,
    "ecken": 686,
    "index0": 122412,
    "indizes": 2460
@@ -533,7 +589,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_75.webp",
-   "ecke0": 41036,
+   "ecke0": 41150,
    "ecken": 168,
    "index0": 124872,
    "indizes": 456
@@ -543,7 +599,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_75.webp",
-   "ecke0": 41204,
+   "ecke0": 41318,
    "ecken": 168,
    "index0": 125328,
    "indizes": 456
@@ -553,7 +609,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_75.webp",
-   "ecke0": 41372,
+   "ecke0": 41486,
    "ecken": 172,
    "index0": 125784,
    "indizes": 462
@@ -563,7 +619,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_f296_glas.webp",
-   "ecke0": 41544,
+   "ecke0": 41658,
    "ecken": 2704,
    "index0": 126246,
    "indizes": 9426
@@ -573,7 +629,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_75.webp",
-   "ecke0": 44248,
+   "ecke0": 44362,
    "ecken": 172,
    "index0": 135672,
    "indizes": 462
@@ -583,7 +639,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_211.webp",
-   "ecke0": 44420,
+   "ecke0": 44534,
    "ecken": 4182,
    "index0": 136134,
    "indizes": 9192
@@ -593,7 +649,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_214.webp",
-   "ecke0": 48602,
+   "ecke0": 48716,
    "ecken": 1687,
    "index0": 145326,
    "indizes": 7134
@@ -603,7 +659,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_215.webp",
-   "ecke0": 50289,
+   "ecke0": 50403,
    "ecken": 3480,
    "index0": 152460,
    "indizes": 13092
@@ -613,7 +669,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_216.webp",
-   "ecke0": 53769,
+   "ecke0": 53883,
    "ecken": 1596,
    "index0": 165552,
    "indizes": 7431
@@ -623,7 +679,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_217.webp",
-   "ecke0": 55365,
+   "ecke0": 55479,
    "ecken": 4765,
    "index0": 172983,
    "indizes": 11919
@@ -633,7 +689,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_218.webp",
-   "ecke0": 60130,
+   "ecke0": 60244,
    "ecken": 2771,
    "index0": 184902,
    "indizes": 8085
@@ -643,7 +699,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_219.webp",
-   "ecke0": 62901,
+   "ecke0": 63015,
    "ecken": 6469,
    "index0": 192987,
    "indizes": 15060
@@ -653,7 +709,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_220.webp",
-   "ecke0": 69370,
+   "ecke0": 69484,
    "ecken": 2647,
    "index0": 208047,
    "indizes": 11082
@@ -663,7 +719,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_mat_220.webp",
-   "ecke0": 72017,
+   "ecke0": 72131,
    "ecken": 17393,
    "index0": 219129,
    "indizes": 70656
@@ -673,7 +729,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_221.webp",
-   "ecke0": 89410,
+   "ecke0": 89524,
    "ecken": 951,
    "index0": 289785,
    "indizes": 4104
@@ -683,7 +739,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_light_grey_metallic_plastic.webp",
-   "ecke0": 90361,
+   "ecke0": 90475,
    "ecken": 872,
    "index0": 293889,
    "indizes": 2691
@@ -693,7 +749,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_223.webp",
-   "ecke0": 91233,
+   "ecke0": 91347,
    "ecken": 3198,
    "index0": 296580,
    "indizes": 8358
@@ -703,7 +759,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_light_grey_metallic_plastic.webp",
-   "ecke0": 94431,
+   "ecke0": 94545,
    "ecken": 5107,
    "index0": 304938,
    "indizes": 14403
@@ -713,7 +769,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_plastic_grey_material.webp",
-   "ecke0": 99538,
+   "ecke0": 99652,
    "ecken": 4832,
    "index0": 319341,
    "indizes": 10482
@@ -723,7 +779,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_214.webp",
-   "ecke0": 104370,
+   "ecke0": 104484,
    "ecken": 1809,
    "index0": 329823,
    "indizes": 5721
@@ -733,7 +789,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_224.webp",
-   "ecke0": 106179,
+   "ecke0": 106293,
    "ecken": 5069,
    "index0": 335544,
    "indizes": 14490
@@ -743,7 +799,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_224.webp",
-   "ecke0": 111248,
+   "ecke0": 111362,
    "ecken": 9591,
    "index0": 350034,
    "indizes": 19734
@@ -753,7 +809,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mat_225.webp",
-   "ecke0": 120839,
+   "ecke0": 120953,
    "ecken": 3474,
    "index0": 369768,
    "indizes": 8658
@@ -764,7 +820,7 @@
    "gruppe": "rad",
    "tex": "tx_mat_235.webp",
    "achse": "vorn",
-   "ecke0": 124313,
+   "ecke0": 124427,
    "ecken": 1056,
    "index0": 378426,
    "indizes": 4998
@@ -775,7 +831,7 @@
    "gruppe": "rad",
    "tex": "tx_mat_75.webp",
    "achse": "vorn",
-   "ecke0": 125369,
+   "ecke0": 125483,
    "ecken": 2313,
    "index0": 383424,
    "indizes": 6756
@@ -786,7 +842,7 @@
    "gruppe": "rad",
    "tex": "tx_mat_235.webp",
    "achse": "hinten",
-   "ecke0": 127682,
+   "ecke0": 127796,
    "ecken": 1055,
    "index0": 390180,
    "indizes": 4995
@@ -797,66 +853,10 @@
    "gruppe": "rad",
    "tex": "tx_mat_75.webp",
    "achse": "hinten",
-   "ecke0": 128737,
+   "ecke0": 128851,
    "ecken": 2459,
    "index0": 395175,
    "indizes": 6999
   }
- ],
- "perf": "auto_perf",
- "vr_eye": [
-  0.312,
-  0.861,
-  -0.103
- ],
- "cockpitFov": 66,
- "lenkrad": {
-  "pivot": [
-   0.3122,
-   0.6407,
-   0.3139
-  ],
-  "tilt_deg": 7.27,
-  "faktor": 2.6,
-  "teile": [
-   "Object_98"
-  ]
- },
- "cockpitAusblenden": [
-  "Object_44",
-  "Object_46",
-  "Object_68",
-  "Object_70"
- ],
- "spiegel3d": {
-  "L": {
-   "pos": [
-    1.076,
-    0.843,
-    0.447
-   ],
-   "yaw": 14.0
-  },
-  "R": {
-   "pos": [
-    -1.076,
-    0.844,
-    0.447
-   ],
-   "yaw": -14.0
-  },
-  "M": {
-   "pos": [
-    0.0,
-    1.21,
-    -2.191
-   ],
-   "yaw": 0.0
-  }
- },
- "pbr": {
-  "tex": "tx_mat_220.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
+ ]
 }

@@ -95,7 +95,6 @@
  "quelle": "Albion 900 Café Racer in Blender 5.3 (tools/blender_cafe_racer.py) auf Basis von kowalski_30 (Sketchfab 0147bd2a14584c519af85f4da4873424, CC BY 4.0) & asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0), markenfrei",
  "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
   "front": [
@@ -244,9 +243,15 @@
   "Cafe_FrontFork_Chrome",
   "Cafe_FrontFork_Metal"
  ],
+ "pbr": {
+  "tex": "cafe_teal.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
  "ecken": 27820,
  "indizes": 103674,
  "indexAb": 890240,
+ "schritt": 32,
  "teile": [
   {
    "name": "Cafe_Paint",
@@ -293,11 +298,11 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "cafe_metal.webp",
+   "licht": "rueck",
    "ecke0": 8524,
    "ecken": 183,
    "index0": 32319,
-   "indizes": 720,
-   "licht": "rueck"
+   "indizes": 720
   },
   {
    "name": "Cafe_FrontFork_Chrome",
@@ -324,11 +329,11 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "cafe_metal.webp",
+   "licht": "front",
    "ecke0": 14210,
    "ecken": 231,
    "index0": 50895,
-   "indizes": 720,
-   "licht": "front"
+   "indizes": 720
   },
   {
    "name": "Cafe_FrontFork_HeadlightGlass",
@@ -450,10 +455,5 @@
    "index0": 100974,
    "indizes": 2700
   }
- ],
- "pbr": {
-  "tex": "cafe_teal.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
+ ]
 }

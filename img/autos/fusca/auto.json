@@ -154,44 +154,44 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
+   "achse": "vorn",
    "ecke0": 153381,
    "ecken": 2176,
    "index0": 921006,
-   "indizes": 13056,
-   "achse": "vorn"
+   "indizes": 13056
   },
   {
    "name": "Felge vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
+   "achse": "vorn",
    "ecke0": 155557,
    "ecken": 5982,
    "index0": 934062,
-   "indizes": 36000,
-   "achse": "vorn"
+   "indizes": 36000
   },
   {
    "name": "Reifen hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
+   "achse": "hinten",
    "ecke0": 161539,
    "ecken": 2174,
    "index0": 970062,
-   "indizes": 13044,
-   "achse": "hinten"
+   "indizes": 13044
   },
   {
    "name": "Felge hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
+   "achse": "hinten",
    "ecke0": 163713,
    "ecken": 5982,
    "index0": 983106,
-   "indizes": 36000,
-   "achse": "hinten"
+   "indizes": 36000
   }
  ],
  "schatten": "shadow.png",

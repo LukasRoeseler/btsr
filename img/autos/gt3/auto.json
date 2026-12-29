@@ -4,10 +4,6 @@
  "quelle": "Karosserie von Vehicle World (Designerin Revantika), Aufbau und Anbauteile von Gnen54, 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 163796,
- "indizes": 551301,
- "indexAb": 5241472,
- "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
   "front": [
@@ -105,6 +101,95 @@
   "vor": 0.6,
   "hoch": 1.16
  },
+ "physik": {
+  "masse": 1250.0,
+  "schwerpunktHoehe": 0.3,
+  "radstand": 2.515,
+  "a": 1.4084,
+  "b": 1.1066,
+  "vorderachse": 1.0375,
+  "hinterachse": -1.4775,
+  "laenge": 4.847,
+  "breite": 2.001,
+  "hoehe": 1.383,
+  "massenVerteilung": 0.85,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.58,
+  "cx": 0.4,
+  "stirnflaeche": 2.0,
+  "auftriebVorn": 0.42,
+  "auftriebHinten": 0.46,
+  "fluegelVorn": 0.2,
+  "fluegelHinten": 0.45,
+  "leerlauf": 2000.0,
+  "begrenzer": 8500.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.325,
+    "breite": 0.28,
+    "spur": 1.62,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   },
+   "hinten": {
+    "radius": 0.35000000000000003,
+    "breite": 0.405,
+    "spur": 1.525,
+    "bodenfreiheit": 0.0,
+    "mu": 1.25
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 280000,
+    "druck": 18000,
+    "zug": 27000,
+    "weg": 0.06,
+    "stab": 118000
+   },
+   "hinten": {
+    "k": 265000,
+    "druck": 16500,
+    "zug": 25500,
+    "weg": 0.06,
+    "stab": 82000
+   }
+  },
+  "gefedert": 1150.0
+ },
+ "perf": "auto_perf",
+ "steckbrief": {
+  "charakter": {
+   "de": "Ausgewogener Rennwagen: präzise und berechenbar.",
+   "en": "Balanced race car: precise and predictable.",
+   "es": "Coche de carreras equilibrado: preciso y previsible."
+  },
+  "motor": {
+   "de": "4,0-l-Boxer-Sechszylinder",
+   "en": "4.0 l flat six",
+   "es": "Bóxer de seis cilindros de 4,0 l"
+  }
+ },
+ "lodVoll": "v1.8.78: 279976 statt 2023494 Dreiecke (tools/modell_klein.py)",
+ "vr_eye": [
+  0.33,
+  1.0,
+  -0.185
+ ],
+ "cockpitFov": 66,
+ "cockpitNeig": 4.2,
+ "glas": {
+  "schwarz": true
+ },
+ "pbr": {
+  "tex": "gt3_weiss.png",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "ecken": 163796,
+ "indizes": 551301,
+ "indexAb": 5241472,
+ "schritt": 32,
  "teile": [
   {
    "name": "Karosserie 1",
@@ -260,90 +345,5 @@
    "index0": 543225,
    "indizes": 8076
   }
- ],
- "physik": {
-  "masse": 1250.0,
-  "schwerpunktHoehe": 0.3,
-  "radstand": 2.515,
-  "a": 1.4084,
-  "b": 1.1066,
-  "vorderachse": 1.0375,
-  "hinterachse": -1.4775,
-  "laenge": 4.847,
-  "breite": 2.001,
-  "hoehe": 1.383,
-  "massenVerteilung": 0.85,
-  "lenkGrad": 40.0,
-  "bremsVorn": 0.58,
-  "cx": 0.4,
-  "stirnflaeche": 2.0,
-  "auftriebVorn": 0.42,
-  "auftriebHinten": 0.46,
-  "fluegelVorn": 0.2,
-  "fluegelHinten": 0.45,
-  "leerlauf": 2000.0,
-  "begrenzer": 8500.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.325,
-    "breite": 0.28,
-    "spur": 1.62,
-    "bodenfreiheit": 0.0,
-    "mu": 1.25
-   },
-   "hinten": {
-    "radius": 0.35000000000000003,
-    "breite": 0.405,
-    "spur": 1.525,
-    "bodenfreiheit": 0.0,
-    "mu": 1.25
-   }
-  },
-  "feder": {
-   "vorn": {
-    "k": 280000,
-    "druck": 18000,
-    "zug": 27000,
-    "weg": 0.06,
-    "stab": 118000
-   },
-   "hinten": {
-    "k": 265000,
-    "druck": 16500,
-    "zug": 25500,
-    "weg": 0.06,
-    "stab": 82000
-   }
-  },
-  "gefedert": 1150.0
- },
- "perf": "auto_perf",
- "steckbrief": {
-  "charakter": {
-   "de": "Ausgewogener Rennwagen: präzise und berechenbar.",
-   "en": "Balanced race car: precise and predictable.",
-   "es": "Coche de carreras equilibrado: preciso y previsible."
-  },
-  "motor": {
-   "de": "4,0-l-Boxer-Sechszylinder",
-   "en": "4.0 l flat six",
-   "es": "Bóxer de seis cilindros de 4,0 l"
-  }
- },
- "lodVoll": "v1.8.78: 279976 statt 2023494 Dreiecke (tools/modell_klein.py)",
- "vr_eye": [
-  0.33,
-  1.0,
-  -0.185
- ],
- "cockpitFov": 66,
- "cockpitNeig": 4.2,
- "glas": {
-  "schwarz": true
- },
- "pbr": {
-  "tex": "gt3_weiss.png",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
+ ]
 }

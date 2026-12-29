@@ -169,14 +169,20 @@
    "indizes": 4500
   }
  ],
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Armaturenbrett",
+  "Innenraum"
+ ],
+ "name": "Hansa T3 Bus",
  "format": "k16",
  "quant": {
   "pos": [
    0.002029716968536377,
-   0.6297599971294403,
+   0.6305240988731384,
    -0.2971777319908142,
    3.566862400513738e-05,
-   3.453962923016689e-05,
+   3.451630998386122e-05,
    6.32626513309626e-05
   ],
   "uv": [
@@ -185,11 +191,5 @@
    1.5259254737998596e-05,
    1.5259254737998596e-05
   ]
- },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Armaturenbrett",
-  "Innenraum"
- ],
- "name": "Hansa T3 Bus"
+ }
 }

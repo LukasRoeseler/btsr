@@ -121,6 +121,50 @@
    "es": "5,2 L V12 atmosférico (455 CV)"
   }
  },
+ "perf": "auto_perf",
+ "pbr": {
+  "tex": "tx_bodymetal.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "tx_bodymetal.webp",
+  "list": [
+   {
+    "id": "rosso",
+    "name": "Rosso Siviglia (Rot)",
+    "tex": "countach89_livree_rosso.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "bianco",
+    "name": "Bianco Polo (Weiß)",
+    "tex": "countach89_livree_bianco.webp",
+    "vorschau": "vorschau_bianco.webp"
+   },
+   {
+    "id": "giallo",
+    "name": "Giallo Fly (Gelb)",
+    "tex": "countach89_livree_giallo.webp",
+    "vorschau": "vorschau_giallo.webp"
+   }
+  ]
+ },
+ "vr_eye": [
+  0.358,
+  0.865,
+  0.165
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "Object_18",
+  "Object_19",
+  "Object_20",
+  "Object_22",
+  "Object_23",
+  "Object_5"
+ ],
  "ecken": 36946,
  "indizes": 103515,
  "indexAb": 1182272,
@@ -343,6 +387,7 @@
    "achse": "vorn",
    "tex": "tx_countach_tire.webp",
    "ecke0": 29162,
+   "ecken": 833,
    "index0": 69519,
    "indizes": 4608
   },
@@ -353,6 +398,7 @@
    "achse": "vorn",
    "tex": "tx_countach_chrome.webp",
    "ecke0": 29995,
+   "ecken": 588,
    "index0": 74127,
    "indizes": 3168
   },
@@ -363,6 +409,7 @@
    "achse": "vorn",
    "tex": "tx_countach_rim_face.webp",
    "ecke0": 30583,
+   "ecken": 1011,
    "index0": 77295,
    "indizes": 5394
   },
@@ -373,6 +420,7 @@
    "achse": "vorn",
    "tex": "tx_countach_chrome.webp",
    "ecke0": 31594,
+   "ecken": 1044,
    "index0": 82689,
    "indizes": 1740
   },
@@ -383,6 +431,7 @@
    "achse": "vorn",
    "tex": "tx_countach_cap.webp",
    "ecke0": 32638,
+   "ecken": 128,
    "index0": 84429,
    "indizes": 576
   },
@@ -393,6 +442,7 @@
    "achse": "vorn",
    "tex": "tx_countach_rotor.webp",
    "ecke0": 32766,
+   "ecken": 288,
    "index0": 85005,
    "indizes": 1512
   },
@@ -403,6 +453,7 @@
    "achse": "hinten",
    "tex": "tx_countach_tire.webp",
    "ecke0": 33054,
+   "ecken": 833,
    "index0": 86517,
    "indizes": 4608
   },
@@ -413,6 +464,7 @@
    "achse": "hinten",
    "tex": "tx_countach_chrome.webp",
    "ecke0": 33887,
+   "ecken": 588,
    "index0": 91125,
    "indizes": 3168
   },
@@ -423,6 +475,7 @@
    "achse": "hinten",
    "tex": "tx_countach_rim_face.webp",
    "ecke0": 34475,
+   "ecken": 1011,
    "index0": 94293,
    "indizes": 5394
   },
@@ -433,6 +486,7 @@
    "achse": "hinten",
    "tex": "tx_countach_chrome.webp",
    "ecke0": 35486,
+   "ecken": 1044,
    "index0": 99687,
    "indizes": 1740
   },
@@ -443,6 +497,7 @@
    "achse": "hinten",
    "tex": "tx_countach_cap.webp",
    "ecke0": 36530,
+   "ecken": 128,
    "index0": 101427,
    "indizes": 576
   },
@@ -453,52 +508,9 @@
    "achse": "hinten",
    "tex": "tx_countach_rotor.webp",
    "ecke0": 36658,
+   "ecken": 288,
    "index0": 102003,
    "indizes": 1512
   }
- ],
- "perf": "auto_perf",
- "pbr": {
-  "tex": "tx_bodymetal.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- },
- "livree": {
-  "paint": "tx_bodymetal.webp",
-  "list": [
-   {
-    "id": "rosso",
-    "name": "Rosso Siviglia (Rot)",
-    "tex": "countach89_livree_rosso.webp",
-    "vorschau": "vorschau.webp"
-   },
-   {
-    "id": "bianco",
-    "name": "Bianco Polo (Weiß)",
-    "tex": "countach89_livree_bianco.webp",
-    "vorschau": "vorschau_bianco.webp"
-   },
-   {
-    "id": "giallo",
-    "name": "Giallo Fly (Gelb)",
-    "tex": "countach89_livree_giallo.webp",
-    "vorschau": "vorschau_giallo.webp"
-   }
-  ]
- },
- "vr_eye": [
-  0.358,
-  0.865,
-  0.165
- ],
- "cockpitFov": 68,
- "cockpitNeig": 4.2,
- "cockpitAusblenden": [
-  "Object_18",
-  "Object_19",
-  "Object_20",
-  "Object_22",
-  "Object_23",
-  "Object_5"
  ]
 }
