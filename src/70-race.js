@@ -1919,7 +1919,7 @@
         + `<span class="grid-handle" draggable="true" title="Ziehen zum Umsortieren">&#8942;&#8942;</span>`
         + gridAutoBild(car)
         // v1.9.14 BESTELLT: "Verbessere die Drivatars." NPC mit Drivatar: Helm, Name der Person und Herkunft.
-        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
+        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof kiTypKurz === 'function' && kiTypKurz(car) ? ' · ' + kiTypKurz(car) : ''}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
         + `<span class="grid-move">`
         + `<button data-mv="up" ${i === 0 ? 'disabled' : ''} aria-label="nach vorn">&#9650;</button>`
         + `<button data-mv="down" ${i === cars.length - 1 ? 'disabled' : ''} aria-label="nach hinten">&#9660;</button>`
@@ -9010,6 +9010,7 @@
       const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
       const eoZus = z.online && typeof eoOvZusatzText === 'function' ? eoOvZusatzText(z) : '';
       const npcVr = eoZus || (npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '');
+      const npcTyp = npcAuto && typeof kiTypKurz === 'function' ? kiTypKurz(npcAuto) : '';   // v2.1.36 (Vorschlag 2.2): "der Typ sollte in der Rennübersicht stehen"
       const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.
@@ -9027,7 +9028,7 @@
         + '<span class="ov-name" data-i18n-skip>' + z.name
         + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (mitWo ? ' ' + eoWoHtml(!z.online) : '')
-        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '')) + '</span>'
+        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcTyp || npcVr ? '<small class="ov-npc-vr">' + (npcTyp ? '<span class="ov-npc-typ">' + npcTyp + '</span>' : '') + (npcTyp && npcVr ? ' · ' : '') + npcVr + '</small>' : '')) + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix

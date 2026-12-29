@@ -1791,20 +1791,6 @@
     if (typeof funkPrioRolleGeaendert === 'function') funkPrioRolleGeaendert();
   }
 
-  // ---- Der Fahrercharakter als Zeile in der Garage --------------------------------
-  //
-  // NUR ANZEIGE und kein Regler: der Charakter wird je Rennen gewuerfelt (siehe
-  // charakterZiehen()), und ein Schieber daran waere ein Wert, den der naechste Start
-  // ueberschreibt. Wer einzelne Autos verschieden einstellen will, hat den Temporegler
-  // darueber - der ist dauerhaft.
-  //
-  // Vor dem Start gibt es noch keinen Satz: dann steht dort, dass gewuerfelt wird. Die
-  // Zeile erscheint ueberhaupt nur fuer Ghosts und nur bei eingeschaltetem Schalter,
-  // damit die Garage nicht mit Zahlen zugeht, die gerade nichts tun.
-  //
-  // charakterZiehen() und ghostCfg stehen WEITER UNTEN in dieser Datei. Das ist kein
-  // Problem, weil diese Funktion erst beim Zeichnen laeuft, also lange nach dem Aufbau -
-  // dieselbe Hochziehung, auf der auch renderGarage() selbst beruht.
   // ---- Karten der Garage: Rollen, aufgeklappte Zeile, Fotos -------------------------
   const GAR_ROLLEN = [
     { id: 'player', name: 'Spieler 1', kurz: 'SPIELER 1' },
@@ -1992,9 +1978,6 @@
         };
         box.appendChild(garWertZeile('NPC-Motor', werte[j].name, () => motorWahl(-1), () => motorWahl(1)));
       }
-      const ch = document.createElement('div');
-      ch.innerHTML = charakterZeile(car);
-      if (ch.firstElementChild) box.appendChild(ch.firstElementChild);
     } else {
       // v0.10.5 BESTELLT: "Lass mich in der Garage bei gesteuerten Autos das Fahrgefuehl ueber
       // Preset einstellen." Dieselben vier wie im FAHREN-Menue. Die Abstimmung gilt fuer alle
@@ -2109,22 +2092,6 @@
         }
       }).catch(() => konsoleFrage(t('Kein Bild'), t('Diese Datei ließ sich nicht als Bild lesen.'), [[t('Schließen'), null]]));
     });
-  }
-
-  function charakterZeile(car) {
-    if (car.role !== 'ghost' || !ghostCfg.charakter) return '';
-    const ch = car.ghost && car.ghost.charakter;
-    if (!ch) {
-      return '<div class="gar-speed"><label>Charakter</label>'
-           + '<b>wird beim Start gewürfelt</b></div>';
-    }
-    const p = (x) => Math.round(x * 100) + '%';
-    const versatz = ch.pitVersatz > 0 ? '+' + ch.pitVersatz : String(ch.pitVersatz);
-    return '<div class="gar-speed"><label>Charakter</label><b>Angriff ' + p(ch.angriff)
-         + ' · Verteidigung ' + p(ch.verteidigung)
-         + ' · Fehler ' + p(ch.fehler)
-         + ' · Kurve ' + p(ch.kurvenAbzug)
-         + ' · Box ' + versatz + '</b></div>';
   }
 
   let garFokusZeile = null;
@@ -4249,8 +4216,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Kennzahlensonde in einem eigenen Schritt.
     wuerzeVerteidigen: false,
     wuerzeBlau: false,
-    // Fahrercharakter je Auto und Rennen, und die Startreaktion. Beide Standard AUS.
-    charakter: false,
+    // Der Fahrer im NPC: 0 aus, 1 dezent, 2 ausgepraegt (98j-ki-persoenlichkeit.js, Regler ghost-fahrer). Bis v2.1.29 hiess das
+    // `charakter`, wuerfelte je Rennen und war ab Werk aus. Die Startreaktion bleibt ein eigener Schalter, Standard AUS.
+    fahrer: 1,
     wuerzeStart: false,
     // v0.9.5 (experimentell): Tempo-Streuung in Prozent (0 = alle gleich), Startversatz je
     // Zweierreihe, und zu zweit in Kurven innen/Mitte. Siehe ghostStreuFaktor, ghostStaffelMs,
@@ -6266,7 +6234,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     //
     // KEIN ghostCharakter(g) hier: diese Funktion bekommt den GHOST-Satz und nicht das
     // Auto, und sie laeuft aus dem Literal heraus, in dem der Satz gerade entsteht.
-    const versatz = (ghostCfg.charakter && g.charakter) ? (g.charakter.pitVersatz || 0) : 0;
+    const versatz = g.charakter ? (g.charakter.pitVersatz || 0) : 0;
     const zufall = Math.floor(Math.random() * (hi - lo + 1));
     g.pitFaellig = (g.laps || 0) + Math.max(1, lo + zufall + versatz);
   }
@@ -8643,7 +8611,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const WUERZE_AUS = { wuerzeUeberholen: false, wuerzeAbstand: false, wuerzeForm: false,
                        wuerzeFehler: false, wuerzeWindschatten: false,
                        wuerzeVerteidigen: false, wuerzeBlau: false,
-                       wuerzeStart: false };
+                       wuerzeStart: false, fahrer: 0 };
   function wuerzeAn() {
     return !!(ghostCfg.wuerzeUeberholen || ghostCfg.wuerzeAbstand || ghostCfg.wuerzeForm
               || ghostCfg.wuerzeFehler || ghostCfg.wuerzeWindschatten
@@ -8888,7 +8856,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const SPICE_DEFEND_P = 0.5;          // wie oft verteidigt wird, wenn es erlaubt ist
 
   // ====================================================================================
-  // FAHRERCHARAKTER: VIER FAKTOREN UND EIN BOXENFENSTER, JE AUTO UND RENNEN
+  // FAHRERCHARAKTER: VIER FAKTOREN UND EIN BOXENFENSTER, JE AUTO
   // ====================================================================================
   //
   // WAS FEHLTE: alle Ghosts sind derselbe Fahrer. Es gibt car.ghostSpeed (ein Tempo je
@@ -8908,26 +8876,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //                  genau diese Umkehrung vergisst man beim naechsten Lesen.
   //   pitVersatz     Runden, um die das Boxenfenster dieses Autos verschoben ist
   //
-  // JE RENNEN NEU GEWUERFELT, wie bestellt. Gezogen wird im car.ghost-Literal von
-  // startGhost() - das ist der EINZIGE Startweg, den echtes Rennen (launchGhosts) und
-  // Rennsimulation (simStart) gemeinsam haben, und `car.ghost` wird dort ohnehin komplett
-  // ersetzt. "Je Rennen neu" ist damit eine Eigenschaft der Ablage und braucht keine
-  // eigene Ruecksetzung. Nichts davon wird in chc.cars.v1 gespeichert.
+  // BIS v2.1.29 JE RENNEN NEU GEWUERFELT. Seit v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Ein Auto
+  // sollte überall derselbe Fahrer sein". Die Werte folgen jetzt dem Fahrertyp des Autos (kiCharakter in
+  // 98j-ki-persoenlichkeit.js) und bleiben ueber alle Rennen gleich. Eingetragen werden sie im
+  // car.ghost-Literal von startGhost() - das ist der EINZIGE Startweg, den echtes Rennen (launchGhosts)
+  // und Rennsimulation (simStart) gemeinsam haben - und nachgezogen, wenn jemand den Fahrer oder den
+  // Regler verstellt.
   //
   // DIE SPANNE IST SCHMAL, und das ist Absicht: +/-25 Prozent auf eine Wahrscheinlichkeit
-  // sind im Rennen sichtbar, ohne dass ein Auto zum Statisten wird. Das Tempo bleibt
-  // ausdruecklich draussen - dafuer gibt es car.ghostSpeed und den Regler in der Garage.
-  const CHARAKTER_SPANNE = 0.25;
-  const CHARAKTER_PIT_VERSATZ = 2;     // Runden nach beiden Seiten
-  function charakterZiehen() {
-    const f = () => 1 + (Math.random() * 2 - 1) * CHARAKTER_SPANNE;
-    return {
-      angriff: +f().toFixed(3),
-      verteidigung: +f().toFixed(3),
-      fehler: +f().toFixed(3),
-      kurvenAbzug: +f().toFixed(3),
-      pitVersatz: Math.round((Math.random() * 2 - 1) * CHARAKTER_PIT_VERSATZ),
-    };
+  // sind im Rennen sichtbar, ohne dass ein Auto zum Statisten wird.
+  function charakterZiehen(car) { return typeof kiCharakter === 'function' && kiStaerke(car) > 0 ? kiCharakter(car) : Object.assign({}, CHARAKTER_EINS); }
+  function ghostFahrerSetzen(stufe) {
+    ghostCfg.fahrer = stufe;
+    for (const c of garage) if (c.ghost && c.role === 'ghost') c.ghost.charakter = charakterZiehen(c);
   }
 
   // Der Charakter eines Autos, oder die Eins, wenn es keinen hat. EIN Zugang, damit jeder
@@ -9045,6 +9006,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     el.addEventListener('change', an);
     an();
   }
+  // v2.1.36 (Vorschlag 2.2): der Fahrer in jedem NPC, aus / dezent / ausgepraegt (98j-ki-persoenlichkeit.js).
+  if ($('ghost-fahrer')) {
+    const el = $('ghost-fahrer'), wert = () => Math.max(0, Math.min(2, parseInt(el.value, 10) || 0));
+    el.addEventListener('change', () => { ghostFahrerSetzen(wert()); renderGarage(); });
+    ghostCfg.fahrer = wert();
+  }
   function ghostIstMax(car) { return !!car && car.ghostStufe === GHOST_STUFE_MAX; }
   // Zuschlag auf haarnadelMax je Abstand (Teile) vor einer Haarnadel, fuer MAX-NPCs (ghostMaxTempo).
   var MAX_HAARNADEL_RAMPE = { 2: 0.12, 3: 0.3 };   // var: ghostTick kann beim Laden vor dieser Zeile laufen
@@ -9149,15 +9116,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const GHOST_START_REAKTION_MS = [80, 300];
   const GHOST_START_VORSICHT_MS = 2500;
   const GHOST_START_VORSICHT = 0.85;
-  function startReaktionZiehen() {
-    const [lo, hi] = GHOST_START_REAKTION_MS;
-    return Math.round(lo + Math.random() * (hi - lo));
+  // v2.1.36: der Angreifer kommt frueh weg, der Neuling spaet (Startwert des Fahrers), jeder Start ein wenig anders.
+  function startReaktionZiehen(car) {
+    const [lo, hi] = GHOST_START_REAKTION_MS, z = Math.random(), s = typeof kiStartWert === 'function' ? kiStartWert(car) : null;
+    return Math.round(lo + (s === null ? z : 0.65 * (1 - s) + 0.35 * z) * (hi - lo));
   }
 
   const CHARAKTER_EINS = { angriff: 1, verteidigung: 1, fehler: 1, kurvenAbzug: 1,
                            pitVersatz: 0 };
   function ghostCharakter(car) {
-    if (!ghostCfg.charakter) return CHARAKTER_EINS;
     const g = car && car.ghost;
     return (g && g.charakter) ? g.charakter : CHARAKTER_EINS;
   }
@@ -11224,15 +11191,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   // Die Kachelabstaende der letzten Wechsel, fuer die Plausibilitaet des
                   // Zaehlers. Leer heisst "noch nichts gesehen", und dann zaehlt er nicht.
                   tileRing: [],
-                  // Der Fahrercharakter, EINMAL je Rennen gezogen - Begruendung und die
-                  // fuenf Werte stehen bei charakterZiehen(). Er wird immer gezogen, auch
-                  // wenn der Schalter aus ist: ghostCharakter() gibt dann die Eins zurueck,
-                  // und ein Einschalten mitten im Rennen findet einen fertigen Charakter
-                  // statt eines halben.
-                  charakter: charakterZiehen(),
+                  // Was der Fahrer dieses Autos im Rennen aendert, ohne Fahrer ueberall 1 -
+                  // Begruendung und die fuenf Werte stehen bei charakterZiehen().
+                  charakter: charakterZiehen(car),
                   // Die Reaktionszeit dieses Fahrers am Start, in Millisekunden. Auch sie
                   // wird immer gezogen und nur bei eingeschaltetem Schalter gelesen.
-                  startReaktion: startReaktionZiehen(),
+                  startReaktion: startReaktionZiehen(car),
                   // Lage dieses Fahrers in der Tempo-Streuung, -1..1, EINMAL je Rennen gezogen
                   // und nur gelesen, wenn der Regler nicht auf 0 steht.
                   tempoZ: Math.random() * 2 - 1,

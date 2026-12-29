@@ -10550,21 +10550,13 @@
                  + (fehler.length ? ' || ' + fehler.join('; ') : '') };
   });
 
-  // ---- Fahrercharakter: gezogen, in der Spanne, und verschieden ----
+  // ---- Fahrercharakter: je Auto fest, in der Spanne, und verschieden ----
   //
-  // Bis v0.6.40 waren alle Ghosts derselbe Fahrer: ein globales ghostCfg fuer jeden, dazu
-  // car.ghostSpeed. Jetzt wuerfelt jedes Auto zu Rennbeginn vier Faktoren (+/-25 %) und ein
-  // Boxenfenster; gezogen wird im car.ghost-Literal von startGhost(), dem einzigen
-  // Startweg, den echtes Rennen und Simulation gemeinsam haben.
-  //
-  // GEPRUEFT WIRD DAS ZIEHEN und nicht die Wirkung - an einer Zufallszahl ist die Spanne
-  // pruefbar, der Einzelwert nicht. Die Wirkung steht in der Kennzahlensonde: fuenf Autos,
-  // 120 s, je drei Laeufe, Spanne der mittleren Rundenzeit ZWISCHEN den Autos 0,122 s ohne
-  // gegen 0,274 s mit Charakter, bei einer Streuung von 0,095 bzw. 0,055 - der Unterschied
-  // liegt also ausserhalb des Rauschens. Beruehrungen und Ueberholmanoever gehen dabei
-  // zurueck (24,0 -> 10,8 und 13,2 -> 7,5), weil ein unterschiedlich schnelles Feld sich
-  // auseinanderzieht. Das ist der Preis und in der Oberflaeche benannt.
-  stAdd('Fahrercharakter: gezogen, in der Spanne, und verschieden', () => {
+  // Bis v0.6.40 waren alle Ghosts derselbe Fahrer. Danach wuerfelte jedes Auto zu Rennbeginn vier
+  // Faktoren (+/-25 %) und ein Boxenfenster. Seit v2.1.36 (Vorschlag 2.2) folgen sie dem Fahrertyp des
+  // Autos: derselbe Name, derselbe Fahrer, in jedem Rennen. Dass Typ und Werte zusammenpassen, prueft
+  // "Echte NPCs v2.1.36: ein Auto, ein Fahrer" (98x2-npc-echt-test.js).
+  stAdd('Fahrercharakter: je Auto fest, in der Spanne, und verschieden', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.charakterProbe) {
       return { skip: true, mass: 'charakterProbe nicht vorhanden' };
     }
@@ -10580,11 +10572,11 @@
       if (s.min < 0.75 || s.max > 1.25) {
         fehler.push(f + ' liegt mit ' + s.min + '..' + s.max + ' ausserhalb 0,75..1,25');
       }
-      // 2. Und die Autos sind verschieden. Bei sechs Zuegen aus einem stetigen Bereich
-      //    waeren zwei gleiche ein Zufall von praktisch null - alle gleich heisst, dass
-      //    gar nicht je Auto gezogen wird.
+      // 2. Und die Autos sind verschieden: unter C0 bis C5 sind mindestens zwei Typen.
       if (s.verschieden < 2) fehler.push(f + ': alle sechs Autos haben denselben Wert');
     }
+    if (!r.gleich) fehler.push('derselbe Name, anderer Fahrer');
+    if (!r.neutral) fehler.push('ohne NPC-Fahrer nicht ueberall 1');
     // 3. Die Startreaktion, dieselben zwei Fragen.
     if (!(r.reaktionMin >= 80 && r.reaktionMax <= 300)) {
       fehler.push('Startreaktion ' + r.reaktionMin + '..' + r.reaktionMax
@@ -10594,7 +10586,7 @@
     return { ok: !fehler.length,
              mass: zeilen.join(', ') + ' | Reaktion ' + r.reaktionMin + '-' + r.reaktionMax
                  + ' ms (' + r.reaktionVerschieden + ' verschiedene)'
-                 + ' | Boxenversatz ' + r.pitVersatz.join(',')
+                 + ' | Boxenversatz ' + r.pitVersatz.join(',') + ' | ' + r.typen.join(', ')
                  + (fehler.length ? ' || ' + fehler.join('; ') : '') };
   });
 
@@ -22387,7 +22379,6 @@
       ['ghost-w-slip', () => ghostCfg.wuerzeWindschatten],
       ['ghost-w-defend', () => ghostCfg.wuerzeVerteidigen],
       ['ghost-w-blau', () => ghostCfg.wuerzeBlau],
-      ['ghost-charakter', () => ghostCfg.charakter],
       ['ghost-w-start', () => ghostCfg.wuerzeStart],
       ['ghost-w-recovery', () => ghostCfg.wuerzeRecovery],
       ['ghost-w-recovery-lenk', () => ghostCfg.rueckwegLenkung],

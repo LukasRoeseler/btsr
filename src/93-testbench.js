@@ -4039,19 +4039,16 @@
       }
     },
 
-    // ---- FAHRERCHARAKTER: GEZOGEN, IN DER SPANNE, UND VERSCHIEDEN -----------------
+    // ---- FAHRERCHARAKTER: JE AUTO FEST, IN DER SPANNE, UND VERSCHIEDEN -------------
     //
-    // Geprueft wird das ZIEHEN, nicht die Wirkung: die Wirkung haengt an fuenf Groessen und
-    // ist in der Kennzahlensonde zu sehen (die Rundenzeit-Spanne im Feld verdoppelt sich).
-    // Hier geht es um die Zusicherungen, die man an einer Zufallszahl ueberhaupt pruefen
-    // kann: liegt sie im dokumentierten Band, und sind die Autos verschieden?
-    //
-    // attrappeGhost() ruft startGhost(), und dort wird gezogen - die Sonde muss also nichts
-    // weiter tun als Autos anzulegen und hinzusehen.
+    // attrappeGhost() ruft startGhost(), und dort traegt charakterZiehen() die Werte des Fahrers
+    // ein (seit v2.1.36 aus dem Typ des Autos, vorher gewuerfelt). Jedes Auto wird zweimal
+    // gestartet: derselbe Name muss denselben Fahrer ergeben.
     charakterProbe(n) {
-      const zahl = Math.max(2, Math.min(8, n || 6));
+      const zahl = Math.max(2, Math.min(8, n || 6)), merk = ghostCfg.fahrer;
       const autos = [];
       try {
+        ghostCfg.fahrer = 2;
         for (let i = 0; i < zahl; i++) autos.push(OMEGA_TEST.attrappeGhost('C' + i));
         const werte = autos.map((c) => c.ghost.charakter);
         const reaktionen = autos.map((c) => c.ghost.startReaktion);
@@ -4062,15 +4059,21 @@
           spanne[f] = w.length ? { min: Math.min.apply(null, w), max: Math.max.apply(null, w),
                                    verschieden: new Set(w).size } : null;
         }
+        const typen = autos.map((c) => kiPerson(c).typ.id);
+        for (let i = 0; i < zahl; i++) autos.push(OMEGA_TEST.attrappeGhost('C' + i));
+        const gleich = autos.slice(zahl).every((c, i) => JSON.stringify(c.ghost.charakter) === JSON.stringify(werte[i]));
+        ghostCfg.fahrer = 0;
+        const aus = OMEGA_TEST.attrappeGhost('C0'); autos.push(aus);
         return {
           autos: zahl,
-          spanne,
+          spanne, typen, gleich, neutral: JSON.stringify(aus.ghost.charakter) === JSON.stringify(CHARAKTER_EINS),
           pitVersatz: werte.map((x) => x && x.pitVersatz),
           reaktionMin: Math.min.apply(null, reaktionen),
           reaktionMax: Math.max.apply(null, reaktionen),
           reaktionVerschieden: new Set(reaktionen).size,
         };
       } finally {
+        ghostCfg.fahrer = merk;
         for (const c of autos) stopGhost(c);
       }
     },

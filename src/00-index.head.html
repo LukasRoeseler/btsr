@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.35</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.36</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>
         <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
         <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
         <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
@@ -14692,17 +14693,18 @@
           Sekunden zu wehren und danach sechs Sekunden gesperrt zu sein. Der Schnellere
           bekommt die Ideallinie, kein Vier-Phasen-Man&ouml;ver n&ouml;tig.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-blau"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Fahrercharakter
-          <small>Bisher sind alle NPCs derselbe Fahrer: ein globaler Satz Regler f&uuml;r
-          jeden. Mit dieser Einstellung w&uuml;rfelt jedes Auto zu Rennbeginn vier Faktoren
-          in einer Spanne von &plusmn;25&nbsp;% &ndash; Angriffslust, Verteidigung,
-          Fehlerneigung und Kurvenabzug &ndash; und ein eigenes Boxenfenster von bis zu zwei
-          Runden Versatz.
-          <br>Es ist kein neues Verhalten, sondern das vorhandene unterschiedlich
-          eingestellt. Das Tempo bleibt ausdr&uuml;cklich drau&szlig;en: daf&uuml;r gibt es
-          den Regler je Auto in der Garage. Angezeigt wird der Charakter dort ebenfalls,
-          sobald das Rennen l&auml;uft.</small></div>
-        <label class="tgl"><input type="checkbox" id="ghost-charakter"><span></span></label></div>
+      <!-- v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Dieselben Fahrer wie im virtuellen Fahren. ... Ein Auto sollte überall derselbe
+           Fahrer sein, und der Typ sollte in der Rennübersicht stehen. Heute ist die Persönlichkeit je Auto von Hand einzuschalten."
+           Ersetzt das Kaestchen "Fahrercharakter" (ghost-charakter), das je Rennen gewuerfelt hat. -->
+      <div class="opt-row"><div class="opt-label">NPC-Fahrer <span class="wip-tag">WIP</span>
+          <small>In jedem NPC sitzt einer von f&uuml;nf Fahrern: Angreifer, Metronom, Stratege, Neuling oder Routinier. Der Typ kommt aus dem Namen des Autos und bleibt gleich, auch beim virtuellen Gegner mit demselben Modell. Er steht in der Startaufstellung und in der Renn&uuml;bersicht; &auml;ndern l&auml;sst er sich in der Garage unter KI-Pers&ouml;nlichkeit.
+          <br>Dezent: Das Tempo schwankt leicht, der Fahrer z&ouml;gert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Angriffslust, Kurventempo und Boxenfenster folgen dem Typ.
+          <br>Ausgepr&auml;gt: Dazu lernt er die Strecke Teil f&uuml;r Teil und greift an, wo es schon geklappt hat. Das Tempo liegt dann zwischen 85 und 104&nbsp;% der Stufe.</small></div>
+        <select id="ghost-fahrer">
+          <option value="0">Aus</option>
+          <option value="1" selected>Dezent</option>
+          <option value="2">Ausgepr&auml;gt</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Startreaktion
           <small>Bisher l&ouml;sen alle im selben Takt aus. Jetzt hat jedes Auto eine eigene
           Reaktionszeit zwischen 80 und 300&nbsp;ms &ndash; die Spanne, die ein Mensch am

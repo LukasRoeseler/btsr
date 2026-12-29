@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.35</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.36</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>
         <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
         <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
         <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
@@ -14692,17 +14693,18 @@
           Sekunden zu wehren und danach sechs Sekunden gesperrt zu sein. Der Schnellere
           bekommt die Ideallinie, kein Vier-Phasen-Man&ouml;ver n&ouml;tig.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-blau"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Fahrercharakter
-          <small>Bisher sind alle NPCs derselbe Fahrer: ein globaler Satz Regler f&uuml;r
-          jeden. Mit dieser Einstellung w&uuml;rfelt jedes Auto zu Rennbeginn vier Faktoren
-          in einer Spanne von &plusmn;25&nbsp;% &ndash; Angriffslust, Verteidigung,
-          Fehlerneigung und Kurvenabzug &ndash; und ein eigenes Boxenfenster von bis zu zwei
-          Runden Versatz.
-          <br>Es ist kein neues Verhalten, sondern das vorhandene unterschiedlich
-          eingestellt. Das Tempo bleibt ausdr&uuml;cklich drau&szlig;en: daf&uuml;r gibt es
-          den Regler je Auto in der Garage. Angezeigt wird der Charakter dort ebenfalls,
-          sobald das Rennen l&auml;uft.</small></div>
-        <label class="tgl"><input type="checkbox" id="ghost-charakter"><span></span></label></div>
+      <!-- v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Dieselben Fahrer wie im virtuellen Fahren. ... Ein Auto sollte überall derselbe
+           Fahrer sein, und der Typ sollte in der Rennübersicht stehen. Heute ist die Persönlichkeit je Auto von Hand einzuschalten."
+           Ersetzt das Kaestchen "Fahrercharakter" (ghost-charakter), das je Rennen gewuerfelt hat. -->
+      <div class="opt-row"><div class="opt-label">NPC-Fahrer <span class="wip-tag">WIP</span>
+          <small>In jedem NPC sitzt einer von f&uuml;nf Fahrern: Angreifer, Metronom, Stratege, Neuling oder Routinier. Der Typ kommt aus dem Namen des Autos und bleibt gleich, auch beim virtuellen Gegner mit demselben Modell. Er steht in der Startaufstellung und in der Renn&uuml;bersicht; &auml;ndern l&auml;sst er sich in der Garage unter KI-Pers&ouml;nlichkeit.
+          <br>Dezent: Das Tempo schwankt leicht, der Fahrer z&ouml;gert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Angriffslust, Kurventempo und Boxenfenster folgen dem Typ.
+          <br>Ausgepr&auml;gt: Dazu lernt er die Strecke Teil f&uuml;r Teil und greift an, wo es schon geklappt hat. Das Tempo liegt dann zwischen 85 und 104&nbsp;% der Stufe.</small></div>
+        <select id="ghost-fahrer">
+          <option value="0">Aus</option>
+          <option value="1" selected>Dezent</option>
+          <option value="2">Ausgepr&auml;gt</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Startreaktion
           <small>Bisher l&ouml;sen alle im selben Takt aus. Jetzt hat jedes Auto eine eigene
           Reaktionszeit zwischen 80 und 300&nbsp;ms &ndash; die Spanne, die ein Mensch am
@@ -17800,6 +17802,19 @@
   // stehen - das ist die Absicht, nicht ein Mangel: ein fehlender Eintrag faellt auf,
   // ein leerer Text nicht.
   const I18N_EN = {
+    "Streckengedächtnis nur bei „Ausgeprägt“.": "Track memory only with \"Pronounced\".",
+    "Box {n} Rd. früher": "pit stop {n} lap(s) earlier",
+    "Box {n} Rd. später": "pit stop {n} lap(s) later",
+    "Im Rennen: Angriffslust {a} %, Verteidigung {v} %, Fehler {f} %, Abzug in Kurven {k} %": "In the race: attacking {a} %, defending {v} %, mistakes {f} %, slowdown in corners {k} %",
+    "Kommt aus dem Namen des Autos und bleibt gleich. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Eine andere Wahl setzt die fünf Eigenschaften unten neu.": "Comes from the name of the car and stays the same. If the same model drives as a virtual opponent, it has the same driver. Choosing another type resets the five traits below.",
+    "Fahrertyp": "Driver type",
+    "Die Vorgabe steht in den Optionen unter NPC-Fahrer. Dezent: Das Tempo schwankt leicht, der Fahrer zögert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Ausgeprägt: Dazu lernt er die Strecke Teil für Teil, merkt sich Abflüge und Überholstellen und fährt mit 85 bis 104 % der Stufe. Unter Gelb, in der Box und in der Startrunde gilt es nicht.": "The default is set in the options under NPC drivers. Subtle: the pace varies a little, the driver hesitates under pressure, turns cautious after leaving the track and saves the tyres when alone, but is never faster than the level you set. Pronounced: on top of that it learns the track piece by piece, remembers departures and overtaking spots and drives at 85 to 104 % of the level. It does not apply under yellow, in the pits or on the formation lap.",
+    "Ausgeprägt: Dazu lernt er die Strecke Teil für Teil und greift an, wo es schon geklappt hat. Das Tempo liegt dann zwischen 85 und 104 % der Stufe.": "Pronounced: on top of that it learns the track piece by piece and attacks where it has worked before. The pace is then between 85 and 104 % of the level.",
+    "Dezent: Das Tempo schwankt leicht, der Fahrer zögert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Angriffslust, Kurventempo und Boxenfenster folgen dem Typ.": "Subtle: the pace varies a little, the driver hesitates under pressure, turns cautious after leaving the track and saves the tyres when alone, but is never faster than the level you set. Eagerness to attack, corner pace and pit window follow the type.",
+    "In jedem NPC sitzt einer von fünf Fahrern: Angreifer, Metronom, Stratege, Neuling oder Routinier. Der Typ kommt aus dem Namen des Autos und bleibt gleich, auch beim virtuellen Gegner mit demselben Modell. Er steht in der Startaufstellung und in der Rennübersicht; ändern lässt er sich in der Garage unter KI-Persönlichkeit.": "Every NPC has one of five drivers: Aggressor, Metronome, Strategist, Rookie or Veteran. The type comes from the name of the car and stays the same, also in the virtual opponent with the same model. It is shown on the starting grid and in the race overview; you can change it in the garage under AI personality.",
+    "Ausgeprägt": "Pronounced",
+    "Dezent": "Subtle",
+    "NPC-Fahrer": "NPC drivers",
     "Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5 % Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9 s mit 45 % weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit. Wer dahinter fährt, kann ihn zum Überholen nutzen.": "Braking into a corner, an NPC occasionally locks up: 5.5% chance per corner braked for, then 0.4 to 0.9 s at 45% less pace. The car stays on its line, a mistake only costs time. Whoever is behind can use it to overtake.",
     "Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann würfelt er wie früher und gibt nach 5 s auf.": "Without a track in the editor there are no times per piece. It then rolls the dice as before and gives up after 5 s.",
     "Vorher gibt er Lichthupe, dann fährt er zur Seite, bekommt 7 % Schub und ordnet sich vorne wieder ein. Der Vorausfahrende hält so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6 s.": "It flashes its headlights first, then moves to the side, gets 7 % extra push and tucks back in ahead. The car in front keeps to the other side for that long. If it turns out on the way that it is not enough, it backs out while it is still behind, and waits 6 s.",
@@ -18947,10 +18962,6 @@
       "Instead of parking right away, the car tries for up to 3 seconds to steer itself back onto the track - based on the last known spot and the racing line there. If it makes no progress (likely an obstacle), or doesn't succeed within 3 seconds, it parks as before. It doesn't have to rejoin at the same spot.",
     "Wie oft und wie schnell NPCs einen Überholversuch starten. Weich: seltener, geduldiger, mehr Abstand - ein Feld, das sauber und leicht versetzt hintereinanderfährt. Hart: häufiger, schneller, eine kleinere Lücke reicht schon. 50% ist die bisherige, gemessene Abstimmung.": "How often and how quickly NPCs start an overtaking attempt. Soft: rarer, more patient, more space - a field that runs cleanly and slightly staggered, nose to tail. Hard: more often, quicker, a smaller gap is already enough. 50% is the previous, measured tuning.",
     "Verteidigen": "Defending",
-    "Fahrercharakter": "Driver character",
-    "Bisher sind alle NPCs derselbe Fahrer: ein globaler Satz Regler für jeden. Mit dieser Einstellung würfelt jedes Auto zu Rennbeginn vier Faktoren in einer Spanne von ±25 % – Angriffslust, Verteidigung, Fehlerneigung und Kurvenabzug – und ein eigenes Boxenfenster von bis zu zwei Runden Versatz.": "Until now every NPC was the same driver: one global set of sliders for all of them. With this setting each car rolls four factors at the start of a race, within a range of ±25 % – attacking appetite, defending, mistake tendency and corner slowdown – plus a pit window of its own, offset by up to two laps.",
-    "Es ist kein neues Verhalten, sondern das vorhandene unterschiedlich eingestellt. Das Tempo bleibt ausdrücklich draußen: dafür gibt es den Regler je Auto in der Garage. Angezeigt wird der Charakter dort ebenfalls, sobald das Rennen läuft.":
-      "It is not new behaviour, just the existing behaviour set differently per car. Pace is deliberately left out: that is what the per-car slider in the garage is for. The character is shown there too, once the race is running.",
     "Startreaktion": "Start reaction",
     "Bisher lösen alle im selben Takt aus. Jetzt hat jedes Auto eine eigene Reaktionszeit zwischen 80 und 300 ms – die Spanne, die ein Mensch am Startknopf auch hat – und fährt die ersten 2,5 Sekunden mit 85 % Tempo, weil die erste Kurve die ist, in der sich ein Feld selbst aufräumt. Gemessen ist der Start ohnehin die dichteste Phase: 82 Berührungen je Minute in den ersten zehn Sekunden gegen 34 im Dauerbetrieb, und dabei 2 statt 24 Überholmanöver.":
       "Until now they all launched on the same tick. Now each car has its own reaction time between 80 and 300 ms – the range a human at the start button has too – and runs the first 2.5 seconds at 85 % pace, because the first corner is where a field either sorts itself out or does not. The start is the densest phase anyway, measured: 82 contacts per minute in the first ten seconds against 34 in steady running, with 2 overtakes instead of 24.",
@@ -19513,7 +19524,6 @@
     "Routinier": "Veteran",
     "Kennt eine Strecke nach drei Runden und macht selten Fehler.": "Learns a track in three laps and rarely makes mistakes.",
     "Menschliche KI": "Human-like AI",
-    "Ab Werk aus. An: dieser NPC lernt die Strecke Kachel für Kachel, merkt sich Abflüge und Überholstellen und fährt mit den Eigenschaften unten. Das Tempo bleibt in engen Grenzen um die eingestellte Stufe (85 bis 104 %), unter Gelb, in der Box und in der Startrunde gilt es nicht.": "Off by default. On: this NPC learns the track piece by piece, remembers offs and passing places and drives with the traits below. The pace stays within tight limits around the set level (85 to 104 %); it does not apply under yellow, in the pit or on the formation lap.",
     "Keine Strecke im Editor.": "No track in the editor.",
     "Kennt diese Strecke noch nicht und beginnt mit Besichtigungstempo.": "Does not know this track yet and starts at a sighting pace.",
     "Kennt diese Strecke: {p} % · {r} Runden": "Knows this track: {p} % · {r} laps",
@@ -20775,6 +20785,7 @@
     "Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, Überholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zurück auf Leicht, Mittel oder Dynamisch; eine schon gewählte Stufe bleibt. In der Boxengasse berühren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach außen. Langsame Drivatare behalten ihre gelernte Zeit.": "Virtual NPCs now drive at the Realistic level by default: with driver types, overtaking based on the speed difference, mistakes under pressure and their own pit strategy. If you prefer it calmer, go to Options, Virtual NPCs and pick Easy, Medium or Dynamic; a level you already chose stays. NPCs no longer touch in the pit lane: a car that wants to leave waits until the lane is clear, and on the way in they line up instead of moving to the edge side by side. They also no longer crawl for half a lap before a stop, pass standing cars more safely and no longer move to the outside before corners. Slow Drivatars keep the time they learned.",
     "Boxenstopp überarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die nächste freie, die anderen warten der Reihe nach und hören, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern über 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt für alle vier Spieler. Neu (WIP): Wer im Rennen mit über 100 km/h in die Bucht fährt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil zählte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.": "Pit stops reworked. Two pit bays on the track: whoever asks first gets the next free one, the others queue in order and are told when their bay is free. The minigame pays off: about 4 s without any keys, 3 s when played well, over 6 s with four mistakes. NPCs follow the same times, tyres and fuel now run in parallel for them too. The double start printout now works for all four players. New (WIP): entering the bay above 100 km/h in a race costs a 5 s penalty (can be switched off in the race settings), and an exit light shows whether a car is coming. Fixed: on the pit element the app counted one tile too many when a car passed on the main lane.",
     "Echte NPCs überholen nach Rechnung statt nach Würfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde weiß die App, ob ein NPC vor der nächsten Haarnadel vorbeikommt und auf welcher Seite der Weg kürzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim Überholen gab es keine Berührung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der Überholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie trägt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt kürzer als außen. Im Fahrgefühl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).": "Real NPCs overtake by calculation instead of by dice (WIP): from the times per track piece of the last lap the app knows whether an NPC gets past before the next hairpin and on which side the way is shorter. Only then does it attack, otherwise it stays behind. In the race simulation 97 percent of the attempts now succeed, up from 19 percent, and there was no contact while overtaking. This also applies behind your car. Nobody attacks next to a third car, and the overtaken car does not strike back at once. Driving mistakes now only cost real NPCs speed, none of them leaves the line any more. In the race simulation the inner lane is now shorter than the outer one. In the Sport driving feel (formerly Pacejka) acceleration is back to 100 percent (3.2 s to 100 km/h instead of 2.6 s).",
+    "Ein Auto hat jetzt überall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der fünf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu würfeln. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Rennübersicht und lässt sich in der Garage unter KI-Persönlichkeit anpassen. Ab Werk läuft „NPC-Fahrer“ auf „Dezent“: Tempowellen, Zögern unter Druck, Vorsicht nach Abflügen und Reifenschonung, aber nie schneller als die eingestellte Stufe; „Ausgeprägt“ schaltet zusätzlich das Streckengedächtnis und Angriffstempo (85 bis 104 Prozent) ein.": "Each car now has the same driver everywhere (WIP): every real NPC gets one of the five driver types from virtual driving (Aggressor, Metronome, Strategist, Rookie or Veteran) derived from its name instead of rolling anew each race. If the same model enters as a virtual opponent, the same driver sits in it. The type is shown on the starting grid and in the race overview and can be changed in the garage under AI personality. By default \"NPC drivers\" runs on \"Subtle\": pace waves, hesitation under pressure, caution after departures and tyre saving, but never faster than the level you set; \"Pronounced\" also turns on track memory and attack pace (85 to 104 percent).",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -23492,6 +23503,19 @@
   // nachzieht. Bewusst KEINE Ansagen (Rundenzeit, Tank, Schaden): dafuer gibt es noch keine
   // spanischen Aufnahmen, und die Sprachausgabe nutzt die englische als Platzhalter.
   const I18N_ES = {
+    "Streckengedächtnis nur bei „Ausgeprägt“.": "Memoria del circuito solo con \"Marcado\".",
+    "Box {n} Rd. früher": "boxes {n} v. antes",
+    "Box {n} Rd. später": "boxes {n} v. más tarde",
+    "Im Rennen: Angriffslust {a} %, Verteidigung {v} %, Fehler {f} %, Abzug in Kurven {k} %": "En carrera: ataque {a} %, defensa {v} %, errores {f} %, reducción en curvas {k} %",
+    "Kommt aus dem Namen des Autos und bleibt gleich. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Eine andere Wahl setzt die fünf Eigenschaften unten neu.": "Sale del nombre del coche y no cambia. Si el mismo modelo corre como rival virtual, lleva el mismo piloto. Elegir otro tipo reinicia los cinco rasgos de abajo.",
+    "Fahrertyp": "Tipo de piloto",
+    "Die Vorgabe steht in den Optionen unter NPC-Fahrer. Dezent: Das Tempo schwankt leicht, der Fahrer zögert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Ausgeprägt: Dazu lernt er die Strecke Teil für Teil, merkt sich Abflüge und Überholstellen und fährt mit 85 bis 104 % der Stufe. Unter Gelb, in der Box und in der Startrunde gilt es nicht.": "El valor predeterminado está en las opciones, en Pilotos NPC. Sutil: el ritmo varía un poco, el piloto duda bajo presión, se vuelve prudente tras una salida y cuida los neumáticos cuando va solo, pero nunca es más rápido que el nivel elegido. Marcado: además aprende el circuito pieza a pieza, recuerda salidas de pista y puntos de adelantamiento y rueda al 85-104 % del nivel. No vale con bandera amarilla, en boxes ni en la vuelta de formación.",
+    "Ausgeprägt: Dazu lernt er die Strecke Teil für Teil und greift an, wo es schon geklappt hat. Das Tempo liegt dann zwischen 85 und 104 % der Stufe.": "Marcado: además aprende el circuito pieza a pieza y ataca donde ya le funcionó. El ritmo queda entonces entre el 85 y el 104 % del nivel.",
+    "Dezent: Das Tempo schwankt leicht, der Fahrer zögert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Angriffslust, Kurventempo und Boxenfenster folgen dem Typ.": "Sutil: el ritmo varía un poco, el piloto duda bajo presión, se vuelve prudente tras una salida y cuida los neumáticos cuando va solo, pero nunca es más rápido que el nivel elegido. Las ganas de atacar, el ritmo en curva y la ventana de boxes dependen del tipo.",
+    "In jedem NPC sitzt einer von fünf Fahrern: Angreifer, Metronom, Stratege, Neuling oder Routinier. Der Typ kommt aus dem Namen des Autos und bleibt gleich, auch beim virtuellen Gegner mit demselben Modell. Er steht in der Startaufstellung und in der Rennübersicht; ändern lässt er sich in der Garage unter KI-Persönlichkeit.": "En cada NPC hay uno de cinco pilotos: Agresivo, Metrónomo, Estratega, Novato o Veterano. El tipo sale del nombre del coche y no cambia, tampoco en el rival virtual con el mismo modelo. Aparece en la parrilla y en el resumen de carrera; se cambia en el garaje, en Personalidad IA.",
+    "Ausgeprägt": "Marcado",
+    "Dezent": "Sutil",
+    "NPC-Fahrer": "Pilotos NPC",
     "Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5 % Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9 s mit 45 % weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit. Wer dahinter fährt, kann ihn zum Überholen nutzen.": "Al frenar para una curva, un NPC se pasa de frenada de vez en cuando: 5,5 % de probabilidad por curva, y luego de 0,4 a 0,9 s con un 45 % menos de ritmo. El coche se queda en su línea, un error solo cuesta tiempo. Quien va detrás puede aprovecharlo para adelantar.",
     "Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann würfelt er wie früher und gibt nach 5 s auf.": "Sin circuito en el editor no hay tiempos por pieza. Entonces tira los dados como antes y se rinde a los 5 s.",
     "Vorher gibt er Lichthupe, dann fährt er zur Seite, bekommt 7 % Schub und ordnet sich vorne wieder ein. Der Vorausfahrende hält so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6 s.": "Primero hace ráfagas con las luces, luego se va a un lado, recibe un 7 % de empuje extra y se vuelve a colocar delante. Mientras tanto, el coche de delante se mantiene en el otro lado. Si por el camino se ve que no alcanza, abandona mientras aún va detrás y espera 6 s.",
@@ -25123,7 +25147,6 @@
     "Routinier": "Veterano",
     "Kennt eine Strecke nach drei Runden und macht selten Fehler.": "Aprende un circuito en tres vueltas y rara vez se equivoca.",
     "Menschliche KI": "IA humana",
-    "Ab Werk aus. An: dieser NPC lernt die Strecke Kachel für Kachel, merkt sich Abflüge und Überholstellen und fährt mit den Eigenschaften unten. Das Tempo bleibt in engen Grenzen um die eingestellte Stufe (85 bis 104 %), unter Gelb, in der Box und in der Startrunde gilt es nicht.": "Desactivado por defecto. Activado: este NPC aprende el circuito pieza a pieza, recuerda salidas y lugares de adelantamiento y conduce con los rasgos de abajo. El ritmo se mantiene en límites estrechos alrededor del nivel ajustado (85 a 104 %); no se aplica bajo amarilla, en boxes ni en la vuelta de formación.",
     "Keine Strecke im Editor.": "No hay circuito en el editor.",
     "Kennt diese Strecke noch nicht und beginnt mit Besichtigungstempo.": "Aún no conoce este circuito y empieza a ritmo de reconocimiento.",
     "Kennt diese Strecke: {p} % · {r} Runden": "Conoce este circuito: {p} % · {r} vueltas",
@@ -25438,7 +25461,6 @@
     "NPC: Überholmanöver je Runde": "NPC: adelantamientos por vuelta",
     "NPC: Rückweg nach einem Abgang": "NPC: regreso tras salirse",
     "Verteidigen": "Defender",
-    "Fahrercharakter": "Carácter del piloto",
     "Startreaktion": "Reacción de salida",
     "Blaue Flagge": "Bandera azul",
     "Mehrspieler": "Multijugador",
@@ -57914,10 +57936,12 @@
     const querGrid = Math.min(3.0, Math.max(1.5, vfHalbW() * 0.42));
     const zielStart = typeof VF.zielIdx === 'number' ? VF.zielIdx : start;
     // v2.1.24: jeder Gegner bekommt einen Fahrer (60d6). Die Schnellen stehen meist vorn, aber nicht immer (Qualifying mit Streuung).
-    const fahrerFeld = VF_STUDIE ? null : nfStartfeld(nAnzahl), pole = VF.mpGitter ? null : vfStartGitterPlatz(0, zielStart);
+    // v2.1.36 BESTELLT (29.12., Vorschlag 2.2): "Ein Auto sollte überall derselbe Fahrer sein". Der Typ gehoert zum Auto (kiFahrerVirtuell, 98j).
+    const belegt = new Set(), fahrerJe = VF_STUDIE ? null : Array.from({ length: nAnzahl }, (_, k) => kiFahrerVirtuell((plan[k] || {}).auto || VF_NPC_POOL[k % VF_NPC_POOL.length], (plan[k] || {}).livree, belegt));
+    const fahrerFeld = fahrerJe ? nfStartfeld(nAnzahl, fahrerJe.map((x) => x.typ)) : null, pole = VF.mpGitter ? null : vfStartGitterPlatz(0, zielStart);
     VF.npcPoleE = pole && typeof pole.backE === 'number' ? pole.backE : 0;
     for (let k = 0; k < nAnzahl; k++) {
-      const eintrag = plan[k] || { auto: VF_NPC_POOL[k % VF_NPC_POOL.length], livree: '' };
+      const nr = fahrerFeld ? fahrerFeld[k].nr : k, eintrag = plan[nr] || { auto: VF_NPC_POOL[nr % VF_NPC_POOL.length], livree: '' };
       const auto = eintrag.auto;
       const reihe = Math.floor((k + 1) / 2);
       // v1.9.52: Alle NPCs stehen strikt hinter der Startlinie und sauber versetzt hinter dem Spieler (Pole = Platz 0).
@@ -57941,7 +57965,7 @@
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
       if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
-      if (fahrerFeld) { npc.fahrer = nfFahrer(fahrerFeld[k].typ); npc.aggro = 0.30 + 0.62 * npc.fahrer.mut; }
+      if (fahrerFeld) { npc.fahrer = nfFahrer(fahrerFeld[k].typ, fahrerJe[nr].werte); npc.aggro = 0.30 + 0.62 * npc.fahrer.mut; }
       // v2.1.24: der Weg zaehlt ab dem Startplatz des Spielers. Vorher ab dem eigenen: ein Gegner aus der letzten Reihe lag im Ergebnis
       // schon vor dir, wenn er auf der Bahn noch hinter dir war.
       if (pole && platz && typeof platz.backE === 'number') npc.weg = npc.wegAb = Math.min(0, VF.npcPoleE - platz.backE);
@@ -62729,7 +62753,7 @@
       const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0, box: VF.boxDurch || 0, ziel: Infinity }];
       for (const n of npcs) {
         const auto = typeof vfAutoName === 'function' ? vfAutoName(n.auto) : String(n.auto || '');
-        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0, box: n.boxDurch || 0, ziel: n.zielT || Infinity });
+        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : n.fahrer ? nfTypName(n.fahrer.typ) : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0, box: n.boxDurch || 0, ziel: n.zielT || Infinity });
       }
       feld.sort((a, b) => (a.ziel === b.ziel ? b.weg - a.weg : a.ziel - b.ziel));   // v2.1.24: im Ziel zaehlt die Ankunft, danach der Weg
       return feld.map((x, i) => ({ pos: i + 1, name: x.name, auto: x.auto, dv: x.dv, ich: x.ich, rueck: i ? Math.max(0, feld[0].weg - x.weg) / L : 0, box: x.box }));
@@ -76890,9 +76914,10 @@
     while (l.length < n) l.push(alle[Math.floor(Math.random() * alle.length)]);
     return l;
   }
-  function nfFahrer(typ) {
-    const g = NF_TYP[typ] || NF_TYP.veteran, z = (x) => nfKlemm(x + (Math.random() - 0.5) * 0.16, 0.05, 0.98);
-    const F = { typ: NF_TYP[typ] ? typ : 'veteran', konstanz: z(g.konstanz), mut: z(g.mut), nerven: z(g.nerven), regen: z(g.regen), start: z(g.start), pflege: z(g.pflege),
+  // fest: Werte dieses Fahrers (v2.1.36, kiFahrerVirtuell in 98j: zu jedem Auto gehoert immer derselbe), was fehlt, streut um den Typ.
+  function nfFahrer(typ, fest) {
+    const g = NF_TYP[typ] || NF_TYP.veteran, z = (k) => nfKlemm(fest && typeof fest[k] === 'number' ? fest[k] : g[k] + (Math.random() - 0.5) * 0.16, 0.05, 0.98);
+    const F = { typ: NF_TYP[typ] ? typ : 'veteran', konstanz: z('konstanz'), mut: z('mut'), nerven: z('nerven'), regen: z('regen'), start: z('start'), pflege: z('pflege'),
       // was vfNpcSteuern in diesem Bild daraus nimmt (Bedeutung wie in NF_NEUTRAL)
       tempo: 1, gerade: 1, voraus: 0, gas: 1, gripV: 1, gripH: 1, q: 0, steht: false, sog: 0,
       // Zustand
@@ -76915,11 +76940,14 @@
   // drei Bahnen mit 3 und 7 Gegnern gleiche Rundenzeit im Mittel (auf 1 %), der Schnellste rund 2,5 % schneller als der Zug von frueher.
   // Die Reihenfolge kommt aus einem Qualifying mit Streuung: der Schnellste steht meist, aber nicht immer vorn.
   const NF_TYP_TEMPO = { aggressor: 0.003, metronom: 0, stratege: -0.001, rookie: -0.010, veteran: 0.005 };
-  function nfStartfeld(n) {
-    const echt = vfNpcStufe() === 'realistisch', typen = nfTypenFeld(n), spanne = echt ? 0.022 : n <= 3 ? 0.012 : 0.016, mitte = echt ? 0.985 : n <= 3 ? 0.975 : 0.953, l = [];
-    for (let i = 0; i < n; i++) l.push({ typ: typen[i], tempo: (n > 1 ? spanne * (1 - 2 * i / (n - 1)) : 0) + NF_TYP_TEMPO[typen[i]] });
+  // typenVor: Typ je Auto (Reihenfolge des Gegnerplans); nr sagt danach, welches Auto auf dem Startplatz steht. Wie gut einer ist, wird je Rennen gelost.
+  function nfStartfeld(n, typenVor) {
+    const echt = vfNpcStufe() === 'realistisch', typen = typenVor || nfTypenFeld(n), spanne = echt ? 0.022 : n <= 3 ? 0.012 : 0.016, mitte = echt ? 0.985 : n <= 3 ? 0.975 : 0.953, l = [];
+    const rang = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = rang[i]; rang[i] = rang[j]; rang[j] = x; }
+    for (let i = 0; i < n; i++) l.push({ nr: i, typ: typen[i], tempo: (n > 1 ? spanne * (1 - 2 * rang[i] / (n - 1)) : 0) + NF_TYP_TEMPO[typen[i]] });
     const schnitt = l.reduce((a, x) => a + x.tempo, 0) / Math.max(1, n);
-    for (const x of l) { x.tempo = mitte + x.tempo - schnitt; x.quali = x.tempo + nfGauss() * 0.010; }
+    for (const x of l) { x.tempo = mitte + x.tempo - schnitt; x.quali = x.tempo + nfGauss() * 0.020; }
     return l.sort((a, b) => b.quali - a.quali);
   }
   // Reparatur in Sekunden, dieselbe Rechnung wie beim Spieler (repairRateAt, 70-race.js).
@@ -93454,7 +93482,7 @@
         + `<span class="grid-handle" draggable="true" title="Ziehen zum Umsortieren">&#8942;&#8942;</span>`
         + gridAutoBild(car)
         // v1.9.14 BESTELLT: "Verbessere die Drivatars." NPC mit Drivatar: Helm, Name der Person und Herkunft.
-        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
+        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof kiTypKurz === 'function' && kiTypKurz(car) ? ' · ' + kiTypKurz(car) : ''}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
         + `<span class="grid-move">`
         + `<button data-mv="up" ${i === 0 ? 'disabled' : ''} aria-label="nach vorn">&#9650;</button>`
         + `<button data-mv="down" ${i === cars.length - 1 ? 'disabled' : ''} aria-label="nach hinten">&#9660;</button>`
@@ -100545,6 +100573,7 @@
       const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
       const eoZus = z.online && typeof eoOvZusatzText === 'function' ? eoOvZusatzText(z) : '';
       const npcVr = eoZus || (npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '');
+      const npcTyp = npcAuto && typeof kiTypKurz === 'function' ? kiTypKurz(npcAuto) : '';   // v2.1.36 (Vorschlag 2.2): "der Typ sollte in der Rennübersicht stehen"
       const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.
@@ -100562,7 +100591,7 @@
         + '<span class="ov-name" data-i18n-skip>' + z.name
         + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (mitWo ? ' ' + eoWoHtml(!z.online) : '')
-        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '')) + '</span>'
+        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcTyp || npcVr ? '<small class="ov-npc-vr">' + (npcTyp ? '<span class="ov-npc-typ">' + npcTyp + '</span>' : '') + (npcTyp && npcVr ? ' · ' : '') + npcVr + '</small>' : '')) + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix
@@ -112501,7 +112530,6 @@
     ['ghost-w-slip', 'wuerzeWindschatten'],
     ['ghost-w-defend', 'wuerzeVerteidigen'],
     ['ghost-w-blau', 'wuerzeBlau'],
-    ['ghost-charakter', 'charakter'],
     ['ghost-w-start', 'wuerzeStart'],
     ['ghost-w-recovery', 'wuerzeRecovery'],
     ['ghost-w-recovery-lenk', 'rueckwegLenkung'],
@@ -120149,20 +120177,6 @@
     if (typeof funkPrioRolleGeaendert === 'function') funkPrioRolleGeaendert();
   }
 
-  // ---- Der Fahrercharakter als Zeile in der Garage --------------------------------
-  //
-  // NUR ANZEIGE und kein Regler: der Charakter wird je Rennen gewuerfelt (siehe
-  // charakterZiehen()), und ein Schieber daran waere ein Wert, den der naechste Start
-  // ueberschreibt. Wer einzelne Autos verschieden einstellen will, hat den Temporegler
-  // darueber - der ist dauerhaft.
-  //
-  // Vor dem Start gibt es noch keinen Satz: dann steht dort, dass gewuerfelt wird. Die
-  // Zeile erscheint ueberhaupt nur fuer Ghosts und nur bei eingeschaltetem Schalter,
-  // damit die Garage nicht mit Zahlen zugeht, die gerade nichts tun.
-  //
-  // charakterZiehen() und ghostCfg stehen WEITER UNTEN in dieser Datei. Das ist kein
-  // Problem, weil diese Funktion erst beim Zeichnen laeuft, also lange nach dem Aufbau -
-  // dieselbe Hochziehung, auf der auch renderGarage() selbst beruht.
   // ---- Karten der Garage: Rollen, aufgeklappte Zeile, Fotos -------------------------
   const GAR_ROLLEN = [
     { id: 'player', name: 'Spieler 1', kurz: 'SPIELER 1' },
@@ -120350,9 +120364,6 @@
         };
         box.appendChild(garWertZeile('NPC-Motor', werte[j].name, () => motorWahl(-1), () => motorWahl(1)));
       }
-      const ch = document.createElement('div');
-      ch.innerHTML = charakterZeile(car);
-      if (ch.firstElementChild) box.appendChild(ch.firstElementChild);
     } else {
       // v0.10.5 BESTELLT: "Lass mich in der Garage bei gesteuerten Autos das Fahrgefuehl ueber
       // Preset einstellen." Dieselben vier wie im FAHREN-Menue. Die Abstimmung gilt fuer alle
@@ -120467,22 +120478,6 @@
         }
       }).catch(() => konsoleFrage(t('Kein Bild'), t('Diese Datei ließ sich nicht als Bild lesen.'), [[t('Schließen'), null]]));
     });
-  }
-
-  function charakterZeile(car) {
-    if (car.role !== 'ghost' || !ghostCfg.charakter) return '';
-    const ch = car.ghost && car.ghost.charakter;
-    if (!ch) {
-      return '<div class="gar-speed"><label>Charakter</label>'
-           + '<b>wird beim Start gewürfelt</b></div>';
-    }
-    const p = (x) => Math.round(x * 100) + '%';
-    const versatz = ch.pitVersatz > 0 ? '+' + ch.pitVersatz : String(ch.pitVersatz);
-    return '<div class="gar-speed"><label>Charakter</label><b>Angriff ' + p(ch.angriff)
-         + ' · Verteidigung ' + p(ch.verteidigung)
-         + ' · Fehler ' + p(ch.fehler)
-         + ' · Kurve ' + p(ch.kurvenAbzug)
-         + ' · Box ' + versatz + '</b></div>';
   }
 
   let garFokusZeile = null;
@@ -122607,8 +122602,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Kennzahlensonde in einem eigenen Schritt.
     wuerzeVerteidigen: false,
     wuerzeBlau: false,
-    // Fahrercharakter je Auto und Rennen, und die Startreaktion. Beide Standard AUS.
-    charakter: false,
+    // Der Fahrer im NPC: 0 aus, 1 dezent, 2 ausgepraegt (98j-ki-persoenlichkeit.js, Regler ghost-fahrer). Bis v2.1.29 hiess das
+    // `charakter`, wuerfelte je Rennen und war ab Werk aus. Die Startreaktion bleibt ein eigener Schalter, Standard AUS.
+    fahrer: 1,
     wuerzeStart: false,
     // v0.9.5 (experimentell): Tempo-Streuung in Prozent (0 = alle gleich), Startversatz je
     // Zweierreihe, und zu zweit in Kurven innen/Mitte. Siehe ghostStreuFaktor, ghostStaffelMs,
@@ -124624,7 +124620,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     //
     // KEIN ghostCharakter(g) hier: diese Funktion bekommt den GHOST-Satz und nicht das
     // Auto, und sie laeuft aus dem Literal heraus, in dem der Satz gerade entsteht.
-    const versatz = (ghostCfg.charakter && g.charakter) ? (g.charakter.pitVersatz || 0) : 0;
+    const versatz = g.charakter ? (g.charakter.pitVersatz || 0) : 0;
     const zufall = Math.floor(Math.random() * (hi - lo + 1));
     g.pitFaellig = (g.laps || 0) + Math.max(1, lo + zufall + versatz);
   }
@@ -127001,7 +126997,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const WUERZE_AUS = { wuerzeUeberholen: false, wuerzeAbstand: false, wuerzeForm: false,
                        wuerzeFehler: false, wuerzeWindschatten: false,
                        wuerzeVerteidigen: false, wuerzeBlau: false,
-                       wuerzeStart: false };
+                       wuerzeStart: false, fahrer: 0 };
   function wuerzeAn() {
     return !!(ghostCfg.wuerzeUeberholen || ghostCfg.wuerzeAbstand || ghostCfg.wuerzeForm
               || ghostCfg.wuerzeFehler || ghostCfg.wuerzeWindschatten
@@ -127246,7 +127242,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const SPICE_DEFEND_P = 0.5;          // wie oft verteidigt wird, wenn es erlaubt ist
 
   // ====================================================================================
-  // FAHRERCHARAKTER: VIER FAKTOREN UND EIN BOXENFENSTER, JE AUTO UND RENNEN
+  // FAHRERCHARAKTER: VIER FAKTOREN UND EIN BOXENFENSTER, JE AUTO
   // ====================================================================================
   //
   // WAS FEHLTE: alle Ghosts sind derselbe Fahrer. Es gibt car.ghostSpeed (ein Tempo je
@@ -127266,26 +127262,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //                  genau diese Umkehrung vergisst man beim naechsten Lesen.
   //   pitVersatz     Runden, um die das Boxenfenster dieses Autos verschoben ist
   //
-  // JE RENNEN NEU GEWUERFELT, wie bestellt. Gezogen wird im car.ghost-Literal von
-  // startGhost() - das ist der EINZIGE Startweg, den echtes Rennen (launchGhosts) und
-  // Rennsimulation (simStart) gemeinsam haben, und `car.ghost` wird dort ohnehin komplett
-  // ersetzt. "Je Rennen neu" ist damit eine Eigenschaft der Ablage und braucht keine
-  // eigene Ruecksetzung. Nichts davon wird in chc.cars.v1 gespeichert.
+  // BIS v2.1.29 JE RENNEN NEU GEWUERFELT. Seit v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Ein Auto
+  // sollte überall derselbe Fahrer sein". Die Werte folgen jetzt dem Fahrertyp des Autos (kiCharakter in
+  // 98j-ki-persoenlichkeit.js) und bleiben ueber alle Rennen gleich. Eingetragen werden sie im
+  // car.ghost-Literal von startGhost() - das ist der EINZIGE Startweg, den echtes Rennen (launchGhosts)
+  // und Rennsimulation (simStart) gemeinsam haben - und nachgezogen, wenn jemand den Fahrer oder den
+  // Regler verstellt.
   //
   // DIE SPANNE IST SCHMAL, und das ist Absicht: +/-25 Prozent auf eine Wahrscheinlichkeit
-  // sind im Rennen sichtbar, ohne dass ein Auto zum Statisten wird. Das Tempo bleibt
-  // ausdruecklich draussen - dafuer gibt es car.ghostSpeed und den Regler in der Garage.
-  const CHARAKTER_SPANNE = 0.25;
-  const CHARAKTER_PIT_VERSATZ = 2;     // Runden nach beiden Seiten
-  function charakterZiehen() {
-    const f = () => 1 + (Math.random() * 2 - 1) * CHARAKTER_SPANNE;
-    return {
-      angriff: +f().toFixed(3),
-      verteidigung: +f().toFixed(3),
-      fehler: +f().toFixed(3),
-      kurvenAbzug: +f().toFixed(3),
-      pitVersatz: Math.round((Math.random() * 2 - 1) * CHARAKTER_PIT_VERSATZ),
-    };
+  // sind im Rennen sichtbar, ohne dass ein Auto zum Statisten wird.
+  function charakterZiehen(car) { return typeof kiCharakter === 'function' && kiStaerke(car) > 0 ? kiCharakter(car) : Object.assign({}, CHARAKTER_EINS); }
+  function ghostFahrerSetzen(stufe) {
+    ghostCfg.fahrer = stufe;
+    for (const c of garage) if (c.ghost && c.role === 'ghost') c.ghost.charakter = charakterZiehen(c);
   }
 
   // Der Charakter eines Autos, oder die Eins, wenn es keinen hat. EIN Zugang, damit jeder
@@ -127403,6 +127392,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     el.addEventListener('change', an);
     an();
   }
+  // v2.1.36 (Vorschlag 2.2): der Fahrer in jedem NPC, aus / dezent / ausgepraegt (98j-ki-persoenlichkeit.js).
+  if ($('ghost-fahrer')) {
+    const el = $('ghost-fahrer'), wert = () => Math.max(0, Math.min(2, parseInt(el.value, 10) || 0));
+    el.addEventListener('change', () => { ghostFahrerSetzen(wert()); renderGarage(); });
+    ghostCfg.fahrer = wert();
+  }
   function ghostIstMax(car) { return !!car && car.ghostStufe === GHOST_STUFE_MAX; }
   // Zuschlag auf haarnadelMax je Abstand (Teile) vor einer Haarnadel, fuer MAX-NPCs (ghostMaxTempo).
   var MAX_HAARNADEL_RAMPE = { 2: 0.12, 3: 0.3 };   // var: ghostTick kann beim Laden vor dieser Zeile laufen
@@ -127507,15 +127502,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const GHOST_START_REAKTION_MS = [80, 300];
   const GHOST_START_VORSICHT_MS = 2500;
   const GHOST_START_VORSICHT = 0.85;
-  function startReaktionZiehen() {
-    const [lo, hi] = GHOST_START_REAKTION_MS;
-    return Math.round(lo + Math.random() * (hi - lo));
+  // v2.1.36: der Angreifer kommt frueh weg, der Neuling spaet (Startwert des Fahrers), jeder Start ein wenig anders.
+  function startReaktionZiehen(car) {
+    const [lo, hi] = GHOST_START_REAKTION_MS, z = Math.random(), s = typeof kiStartWert === 'function' ? kiStartWert(car) : null;
+    return Math.round(lo + (s === null ? z : 0.65 * (1 - s) + 0.35 * z) * (hi - lo));
   }
 
   const CHARAKTER_EINS = { angriff: 1, verteidigung: 1, fehler: 1, kurvenAbzug: 1,
                            pitVersatz: 0 };
   function ghostCharakter(car) {
-    if (!ghostCfg.charakter) return CHARAKTER_EINS;
     const g = car && car.ghost;
     return (g && g.charakter) ? g.charakter : CHARAKTER_EINS;
   }
@@ -129582,15 +129577,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                   // Die Kachelabstaende der letzten Wechsel, fuer die Plausibilitaet des
                   // Zaehlers. Leer heisst "noch nichts gesehen", und dann zaehlt er nicht.
                   tileRing: [],
-                  // Der Fahrercharakter, EINMAL je Rennen gezogen - Begruendung und die
-                  // fuenf Werte stehen bei charakterZiehen(). Er wird immer gezogen, auch
-                  // wenn der Schalter aus ist: ghostCharakter() gibt dann die Eins zurueck,
-                  // und ein Einschalten mitten im Rennen findet einen fertigen Charakter
-                  // statt eines halben.
-                  charakter: charakterZiehen(),
+                  // Was der Fahrer dieses Autos im Rennen aendert, ohne Fahrer ueberall 1 -
+                  // Begruendung und die fuenf Werte stehen bei charakterZiehen().
+                  charakter: charakterZiehen(car),
                   // Die Reaktionszeit dieses Fahrers am Start, in Millisekunden. Auch sie
                   // wird immer gezogen und nur bei eingeschaltetem Schalter gelesen.
-                  startReaktion: startReaktionZiehen(),
+                  startReaktion: startReaktionZiehen(car),
                   // Lage dieses Fahrers in der Tempo-Streuung, -1..1, EINMAL je Rennen gezogen
                   // und nur gelesen, wenn der Regler nicht auf 0 steht.
                   tempoZ: Math.random() * 2 - 1,
@@ -139221,19 +139213,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
     },
 
-    // ---- FAHRERCHARAKTER: GEZOGEN, IN DER SPANNE, UND VERSCHIEDEN -----------------
+    // ---- FAHRERCHARAKTER: JE AUTO FEST, IN DER SPANNE, UND VERSCHIEDEN -------------
     //
-    // Geprueft wird das ZIEHEN, nicht die Wirkung: die Wirkung haengt an fuenf Groessen und
-    // ist in der Kennzahlensonde zu sehen (die Rundenzeit-Spanne im Feld verdoppelt sich).
-    // Hier geht es um die Zusicherungen, die man an einer Zufallszahl ueberhaupt pruefen
-    // kann: liegt sie im dokumentierten Band, und sind die Autos verschieden?
-    //
-    // attrappeGhost() ruft startGhost(), und dort wird gezogen - die Sonde muss also nichts
-    // weiter tun als Autos anzulegen und hinzusehen.
+    // attrappeGhost() ruft startGhost(), und dort traegt charakterZiehen() die Werte des Fahrers
+    // ein (seit v2.1.36 aus dem Typ des Autos, vorher gewuerfelt). Jedes Auto wird zweimal
+    // gestartet: derselbe Name muss denselben Fahrer ergeben.
     charakterProbe(n) {
-      const zahl = Math.max(2, Math.min(8, n || 6));
+      const zahl = Math.max(2, Math.min(8, n || 6)), merk = ghostCfg.fahrer;
       const autos = [];
       try {
+        ghostCfg.fahrer = 2;
         for (let i = 0; i < zahl; i++) autos.push(OMEGA_TEST.attrappeGhost('C' + i));
         const werte = autos.map((c) => c.ghost.charakter);
         const reaktionen = autos.map((c) => c.ghost.startReaktion);
@@ -139244,15 +139233,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           spanne[f] = w.length ? { min: Math.min.apply(null, w), max: Math.max.apply(null, w),
                                    verschieden: new Set(w).size } : null;
         }
+        const typen = autos.map((c) => kiPerson(c).typ.id);
+        for (let i = 0; i < zahl; i++) autos.push(OMEGA_TEST.attrappeGhost('C' + i));
+        const gleich = autos.slice(zahl).every((c, i) => JSON.stringify(c.ghost.charakter) === JSON.stringify(werte[i]));
+        ghostCfg.fahrer = 0;
+        const aus = OMEGA_TEST.attrappeGhost('C0'); autos.push(aus);
         return {
           autos: zahl,
-          spanne,
+          spanne, typen, gleich, neutral: JSON.stringify(aus.ghost.charakter) === JSON.stringify(CHARAKTER_EINS),
           pitVersatz: werte.map((x) => x && x.pitVersatz),
           reaktionMin: Math.min.apply(null, reaktionen),
           reaktionMax: Math.max.apply(null, reaktionen),
           reaktionVerschieden: new Set(reaktionen).size,
         };
       } finally {
+        ghostCfg.fahrer = merk;
         for (const c of autos) stopGhost(c);
       }
     },
@@ -155587,21 +155582,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                  + (fehler.length ? ' || ' + fehler.join('; ') : '') };
   });
 
-  // ---- Fahrercharakter: gezogen, in der Spanne, und verschieden ----
+  // ---- Fahrercharakter: je Auto fest, in der Spanne, und verschieden ----
   //
-  // Bis v0.6.40 waren alle Ghosts derselbe Fahrer: ein globales ghostCfg fuer jeden, dazu
-  // car.ghostSpeed. Jetzt wuerfelt jedes Auto zu Rennbeginn vier Faktoren (+/-25 %) und ein
-  // Boxenfenster; gezogen wird im car.ghost-Literal von startGhost(), dem einzigen
-  // Startweg, den echtes Rennen und Simulation gemeinsam haben.
-  //
-  // GEPRUEFT WIRD DAS ZIEHEN und nicht die Wirkung - an einer Zufallszahl ist die Spanne
-  // pruefbar, der Einzelwert nicht. Die Wirkung steht in der Kennzahlensonde: fuenf Autos,
-  // 120 s, je drei Laeufe, Spanne der mittleren Rundenzeit ZWISCHEN den Autos 0,122 s ohne
-  // gegen 0,274 s mit Charakter, bei einer Streuung von 0,095 bzw. 0,055 - der Unterschied
-  // liegt also ausserhalb des Rauschens. Beruehrungen und Ueberholmanoever gehen dabei
-  // zurueck (24,0 -> 10,8 und 13,2 -> 7,5), weil ein unterschiedlich schnelles Feld sich
-  // auseinanderzieht. Das ist der Preis und in der Oberflaeche benannt.
-  stAdd('Fahrercharakter: gezogen, in der Spanne, und verschieden', () => {
+  // Bis v0.6.40 waren alle Ghosts derselbe Fahrer. Danach wuerfelte jedes Auto zu Rennbeginn vier
+  // Faktoren (+/-25 %) und ein Boxenfenster. Seit v2.1.36 (Vorschlag 2.2) folgen sie dem Fahrertyp des
+  // Autos: derselbe Name, derselbe Fahrer, in jedem Rennen. Dass Typ und Werte zusammenpassen, prueft
+  // "Echte NPCs v2.1.36: ein Auto, ein Fahrer" (98x2-npc-echt-test.js).
+  stAdd('Fahrercharakter: je Auto fest, in der Spanne, und verschieden', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.charakterProbe) {
       return { skip: true, mass: 'charakterProbe nicht vorhanden' };
     }
@@ -155617,11 +155604,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (s.min < 0.75 || s.max > 1.25) {
         fehler.push(f + ' liegt mit ' + s.min + '..' + s.max + ' ausserhalb 0,75..1,25');
       }
-      // 2. Und die Autos sind verschieden. Bei sechs Zuegen aus einem stetigen Bereich
-      //    waeren zwei gleiche ein Zufall von praktisch null - alle gleich heisst, dass
-      //    gar nicht je Auto gezogen wird.
+      // 2. Und die Autos sind verschieden: unter C0 bis C5 sind mindestens zwei Typen.
       if (s.verschieden < 2) fehler.push(f + ': alle sechs Autos haben denselben Wert');
     }
+    if (!r.gleich) fehler.push('derselbe Name, anderer Fahrer');
+    if (!r.neutral) fehler.push('ohne NPC-Fahrer nicht ueberall 1');
     // 3. Die Startreaktion, dieselben zwei Fragen.
     if (!(r.reaktionMin >= 80 && r.reaktionMax <= 300)) {
       fehler.push('Startreaktion ' + r.reaktionMin + '..' + r.reaktionMax
@@ -155631,7 +155618,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !fehler.length,
              mass: zeilen.join(', ') + ' | Reaktion ' + r.reaktionMin + '-' + r.reaktionMax
                  + ' ms (' + r.reaktionVerschieden + ' verschiedene)'
-                 + ' | Boxenversatz ' + r.pitVersatz.join(',')
+                 + ' | Boxenversatz ' + r.pitVersatz.join(',') + ' | ' + r.typen.join(', ')
                  + (fehler.length ? ' || ' + fehler.join('; ') : '') };
   });
 
@@ -167424,7 +167411,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       ['ghost-w-slip', () => ghostCfg.wuerzeWindschatten],
       ['ghost-w-defend', () => ghostCfg.wuerzeVerteidigen],
       ['ghost-w-blau', () => ghostCfg.wuerzeBlau],
-      ['ghost-charakter', () => ghostCfg.charakter],
       ['ghost-w-start', () => ghostCfg.wuerzeStart],
       ['ghost-w-recovery', () => ghostCfg.wuerzeRecovery],
       ['ghost-w-recovery-lenk', () => ghostCfg.rueckwegLenkung],
@@ -218091,13 +218077,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //
   // Uebernommen aus Hybrid-Dash 4.0 von Mo Kamit (MIT-Lizenz), Datei 98zd-hd4-ki.js ("The driver
   // brain"), angepasst an OmegaSim 1.5:
-  //   - ein Schalter JE NPC und ab Werk AUS: das Fahrverhalten echter Autos aendert sich nur, wer es
-  //     will (der Fahrercharakter je Rennen in den Optionen bleibt davon unberuehrt);
   //   - die fuenf Eigenschaften kommen wie bei Mokamit aus dem Namen (bleiben also gleich), lassen
   //     sich aber im Fenster einzeln verstellen;
   //   - engere Grenzen als bei Mokamit (0,85 bis 1,04 statt 0,78 bis 1,14), weil echte Autos unter
   //     etwa 35 % die Bahn nicht mehr lesen und ueber der eingestellten Stufe abfliegen;
   //   - ein Haken statt zwei: kiTempo() in ghostTick (90-ghosts.js) erkennt den Kachelwechsel selbst.
+  //
+  // v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Dieselben Fahrer wie im virtuellen Fahren. Angreifer, Metronom, Stratege, Neuling,
+  // Routinier gibt es auf beiden Seiten. Ein Auto sollte überall derselbe Fahrer sein, und der Typ sollte in der Rennübersicht stehen.
+  // Heute ist die Persönlichkeit je Auto von Hand einzuschalten."
+  //   - Der TYP kommt aus dem Namen des Autos, seine Werte aus derselben Tabelle wie beim virtuellen Gegner (NF_TYP, 60d6). Bis v2.1.29
+  //     waren die fuenf Werte frei gezogen und der Typ nur die Ueberschrift dazu.
+  //   - Faehrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer (kiFahrerVirtuell, aus vfNpcStarten).
+  //   - Er faehrt ab Werk mit, aber DEZENT: Tempowellen, Zoegern unter Druck, Vorsicht nach einem Abflug, Reifenschonung, nie schneller
+  //     als die eingestellte Stufe. AUSGEPRAEGT gibt Streckengedaechtnis und Angriffstempo dazu (0,85 bis 1,04). Fuer alle in den Optionen
+  //     (ghost-fahrer), je Auto im Fenster.
+  //   - Angriffslust, Verteidigung, Fehler, Kurventempo und Boxenfenster wurden je Rennen gewuerfelt (charakterZiehen, 90-ghosts.js).
+  //     Jetzt folgen sie dem Fahrer (kiCharakter), in derselben Spanne.
   //
   // Was die KI tut (nur bei Gruen im Rennen, nie unter Gelb, in der Box oder in der Startrunde):
   //   1. Streckengedaechtnis: je Kachel ein Tempofaktor. Neue Strecke: Besichtigungstempo; jede
@@ -218119,6 +218115,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     { id: 'lern', name: 'Lerntempo', text: 'Wie schnell eine neue Strecke Kachel für Kachel schneller wird.' },
     { id: 'pflege', name: 'Reifenschonung', text: 'Allein auf der Strecke fährt ein schonender Fahrer einen haltbaren Rhythmus statt Qualifikationsrunden.' },
   ];
+  // Die Typen; ihre Grundwerte stehen in NF_TYP (60d6-npc-fahrer.js), nur das Lerntempo gibt es dort nicht.
   const KI_TYPEN = [
     { id: 'aggressor', name: 'Angreifer', text: 'Spät auf der Bremse, als Erster im Angriff.' },
     { id: 'metronom', name: 'Metronom', text: 'Runde für Runde auf eine Zehntel genau.' },
@@ -218126,6 +218123,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     { id: 'rookie', name: 'Neuling', text: 'Schnell, aber wackelt unter Druck.' },
     { id: 'veteran', name: 'Routinier', text: 'Kennt eine Strecke nach drei Runden und macht selten Fehler.' },
   ];
+  const KI_LERN = { aggressor: 0.5, metronom: 0.5, stratege: 0.5, rookie: 0.35, veteran: 0.9 };
+  const KI_STAERKEN = ['Aus', 'Dezent', 'Ausgeprägt'];   // 0, 1, 2 wie ghostCfg.fahrer
 
   function kiLesen() {
     try {
@@ -218158,24 +218157,71 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try { return currentTrackTiles && currentTrackTiles.length >= 3 ? bestzeitSchluessel(currentTrackTiles) : null; } catch (e) { return null; }
   }
 
-  // ---- Persoenlichkeit: aus dem Namen, einzeln verstellbar ----
-  function kiVorgabe(car) {
-    const name = (car && car.device && car.device.name ? car.device.name : '') + '|' + (kiAutoId(car) || '');
-    const r = (salz) => Math.round(kiZufall01(name, salz) * 10) / 10;
-    return { an: false, mut: r('mut'), konstanz: r('konstanz'), nerven: r('nerven'), lern: r('lern'), pflege: r('pflege') };
+  // ---- Persoenlichkeit: Typ aus dem Namen, Werte aus dem Typ, einzeln verstellbar ----
+  function kiName(car) { return (car && car.device && car.device.name ? car.device.name : '') + '|' + (kiAutoId(car) || ''); }
+  function kiTypAusName(name) { return KI_TYPEN[Math.floor(kiZufall01(name, 'typ') * KI_TYPEN.length)].id; }
+  function kiTypGrund(typ) { const g = NF_TYP[typ]; return { mut: g.mut, konstanz: g.konstanz, nerven: g.nerven, lern: KI_LERN[typ], pflege: g.pflege }; }
+  // Die Werte eines Fahrers: Grundwert des Typs, je Name hoechstens 0,08 daneben, auf Zehntel wie die Knoepfe im Fenster.
+  function kiFahrerWerte(name, typ) {
+    const g = kiTypGrund(typ), w = {};
+    for (const k of Object.keys(g)) w[k] = Math.round(kiKlemme(g[k] + (kiZufall01(name, k) - 0.5) * 0.16, 0, 1) * 10) / 10;
+    return w;
   }
+  function kiVorgabe(car, typ) {
+    const name = kiName(car), T = typ || kiTypAusName(name);
+    return Object.assign({ typ: T }, kiFahrerWerte(name, T));
+  }
+  // Welcher Typ passt zu den Werten? Der bisherige bleibt, bis ein anderer deutlich naeher liegt (einzelne Werte sind von Hand verstellbar).
+  function kiTypNaechster(p, bisher) {
+    const abstand = (typ) => { const g = kiTypGrund(typ); return Math.sqrt(Object.keys(g).reduce((s, k) => s + (p[k] - g[k]) * (p[k] - g[k]), 0)); };
+    let best = bisher, bd = abstand(bisher) - 0.15;
+    for (const x of KI_TYPEN) { const d = abstand(x.id); if (d < bd) { bd = d; best = x.id; } }
+    return best;
+  }
+  function kiEigen(car) { const id = kiAutoId(car), p = id ? kiD().personen[id] : null; return p && typeof p === 'object' ? p : {}; }
   function kiPerson(car) {
-    const id = kiAutoId(car);
-    const p = Object.assign(kiVorgabe(car), (id && kiD().personen[id]) || {});
+    const eigen = kiEigen(car), vor = kiVorgabe(car, NF_TYP[eigen.typ] ? eigen.typ : ''), p = Object.assign({}, vor);
+    for (const e of KI_EIGENSCHAFTEN) if (typeof eigen[e.id] === 'number') p[e.id] = eigen[e.id];
     p.lernrate = 0.6 + 0.8 * p.lern;
-    // Der Typ ist die Ueberschrift der staerksten Eigenschaft: er beschreibt die Zahlen, er setzt sie nicht.
-    let typ = 'metronom';
-    if (p.mut > 0.66 && p.mut >= p.konstanz) typ = 'aggressor';
-    else if (p.nerven < 0.3) typ = 'rookie';
-    else if (p.lernrate > 1.15 && p.nerven > 0.6) typ = 'veteran';
-    else if (p.pflege > 0.65) typ = 'stratege';
-    p.typ = KI_TYPEN.find((x) => x.id === typ);
+    p.typ = KI_TYPEN.find((x) => x.id === kiTypNaechster(p, vor.typ));
     return p;
+  }
+  // Wie stark der Fahrer wirkt: 0 aus, 1 dezent, 2 ausgepraegt. Eigene Wahl je Auto oder null; bis v2.1.29 stand dort true/false.
+  function kiStaerkeEigen(car) { const a = kiEigen(car).an; return a === true ? 2 : a === false ? 0 : a === 0 || a === 1 || a === 2 ? a : null; }
+  function kiStaerke(car) {
+    if (!car || car.role !== 'ghost') return 0;
+    const s = kiStaerkeEigen(car);
+    return s !== null ? s : ghostCfg.fahrer === 0 || ghostCfg.fahrer === 2 ? ghostCfg.fahrer : 1;
+  }
+  // Was der Fahrer im Rennen aendert: dieselben fuenf Groessen wie frueher der gewuerfelte Fahrercharakter, in derselben Spanne (0,75 bis
+  // 1,25, zwei Runden). Dezent faehrt niemand Kurven schneller als eingestellt.
+  function kiCharakter(car) {
+    const P = kiPerson(car), r = (x) => Math.round(x * 1000) / 1000, box = Math.round(kiZufall01(kiName(car), 'box') * 2 - 1);
+    return {
+      angriff: r(0.75 + 0.5 * P.mut),
+      verteidigung: r(0.75 + 0.25 * P.mut + 0.25 * P.nerven),
+      fehler: r(1.25 - 0.3 * P.konstanz - 0.2 * P.nerven),
+      kurvenAbzug: r(kiKlemme(1 + 0.625 * (0.6 - P.mut), kiStaerke(car) === 2 ? 0.85 : 1, 1.25)),
+      pitVersatz: kiKlemme(Math.round((P.pflege - 0.6) * 4) + box, -2, 2),
+    };
+  }
+  // Antritt am Start (0 = spaet, 1 = frueh) fuer startReaktionZiehen, null ohne Fahrer.
+  function kiStartWert(car) {
+    if (!kiStaerke(car)) return null;
+    return kiKlemme(NF_TYP[kiPerson(car).typ.id].start + (kiZufall01(kiName(car), 'start') - 0.5) * 0.16, 0, 1);
+  }
+  // Der Fahrertyp fuer Rennuebersicht und Startaufstellung. Mit Drivatar faehrt dort eine echte Person, ihr Name steht schon da.
+  function kiTypKurz(car) {
+    if (!kiStaerke(car) || (typeof dvWahlImTakt === 'function' && dvWahlImTakt(car))) return '';
+    return t(kiPerson(car).typ.name);
+  }
+  // Wer sitzt in diesem virtuellen Gegner? Faehrt das Modell als NPC in der Garage, dann dessen Fahrer, sonst immer derselbe zu Auto und
+  // Lackierung. belegt: Set der schon vergebenen Garagenautos (zwei gleiche Modelle, zwei Fahrer).
+  function kiFahrerVirtuell(auto, livree, belegt) {
+    const echt = garage.find((c) => c.role === 'ghost' && !c.sim && !(belegt && belegt.has(c)) && c.modellId && lcEchtAutoFuer(carModellWert(c.modellId)) === auto);
+    if (echt) { if (belegt) belegt.add(echt); const P = kiPerson(echt); return { typ: P.typ.id, werte: P, echt }; }
+    const name = auto + '|' + (livree || ''), typ = kiTypAusName(name);
+    return { typ, werte: kiFahrerWerte(name, typ), echt: null };
   }
   function kiPersonSetzen(car, aenderung) {
     const id = kiAutoId(car);
@@ -218190,13 +218236,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     kiSchmutzig = true; kiSichern();
     if (car.kiZ) car.kiZ.P = null;
+    if (car.ghost && typeof charakterZiehen === 'function') car.ghost.charakter = charakterZiehen(car);
   }
-  function kiAn(car) { return !!(car && car.role === 'ghost' && kiPerson(car).an); }
+  function kiAn(car) { return kiStaerke(car) > 0; }
 
   // ---- Streckengedaechtnis ----
   function kiSpeicher(car, anlegen) {
     const sk = kiStreckeKey(), id = kiAutoId(car);
-    if (!sk || !id) return null;
+    if (!sk || !id || car.sim) return null;
     const n = currentTrackTiles.length;
     const d = kiD();
     let s = d.strecken[sk];
@@ -218223,7 +218270,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return car.kiZ;
   }
   function kiNah(car, st, now) {
-    if (st.nah && now - st.nahAt < 220) return st.nah;
+    if (st.nah && now >= st.nahAt && now - st.nahAt < 220) return st.nah;
     let vorn = null, hinten = null;
     try { vorn = ghostAhead(car); } catch (e) { vorn = null; }
     try { hinten = ghostHinterMir(car); } catch (e) { hinten = null; }
@@ -218233,26 +218280,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Nur bei Gruen im laufenden Rennen, nicht in der Box und nicht in der Startrunde.
   function kiLage(car) {
     try {
-      if (raceState !== 'racing' && raceState !== 'finishing') return false;
+      if (raceState !== 'racing' && raceState !== 'finishing' && !(car.sim && typeof simAn === 'function' && simAn())) return false;   // v2.1.36: auch in der Rennsimulation
       if (flagState !== 'green' || raceFormationLap) return false;
     } catch (e) { return false; }
     return !(car.ghost && car.ghost.pit);
   }
 
   // Beim Wechsel auf eine neue Kachel: die gerade gefahrene bewerten, Gegner nachfuehren.
-  function kiKachel(car, st, k, n, now) {
-    const m = kiSpeicher(car, true);
-    if (!m) return;
+  function kiKachel(car, st, k, n, now, voll) {
     const P = st.P;
     const offs = (car.race && car.race.offLap) || 0;
     if (st.offsVor === null) st.offsVor = offs;
-    if (offs > st.offsVor) {
-      // Abgeflogen: Kachel und Anfahrt merken, die naechsten Sekunden vorsichtig.
+    const ab = offs > st.offsVor;
+    // Abgeflogen: die naechsten Sekunden vorsichtig.
+    if (ab) st.vorsichtBis = now + 3500 + 3000 * (1 - P.nerven);
+    const m = voll ? kiSpeicher(car, true) : null;
+    if (!m) { st.offsVor = offs; return; }
+    if (ab) {
+      // Und Kachel und Anfahrt merken.
       m.ab[k] = Math.min(9, (m.ab[k] || 0) + 1);
       m.f[k] = Math.max(0.88, m.f[k] * 0.95);
       const vor = (k - 1 + n) % n;
       m.f[vor] = Math.max(0.90, m.f[vor] * 0.97);
-      st.vorsichtBis = now + 3500 + 3000 * (1 - P.nerven);
     } else {
       // Sauber: etwas mehr Vertrauen, erst zuegig, dann in Zehnteln. Wo er schon abflog, liegt die Decke tiefer.
       const decke = 1.0 + 0.04 * P.mut - 0.02 * Math.min(3, m.ab[k] || 0) / 3;
@@ -218270,7 +218319,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const r = m.rivalen[st.vorn] || (m.rivalen[st.vorn] = { vorbei: 0, verloren: 0, zone: {} });
       r.vorbei++; r.zone[k] = (r.zone[k] || 0) + 1;
       const anderer = garage.find((c) => kiAutoId(c) === st.vorn);
-      if (anderer && kiAn(anderer)) {
+      if (anderer && kiStaerke(anderer) === 2) {
         const m2 = kiSpeicher(anderer, true);
         if (m2) { const r2 = m2.rivalen[st.id] || (m2.rivalen[st.id] = { vorbei: 0, verloren: 0, zone: {} }); r2.verloren++; }
       }
@@ -218283,25 +218332,30 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function kiTempo(car) {
     // v1.7.78: Drivatar (98p-drivatar.js). v1.8.151: nicht mehr hier, sondern am Ende der Tempokette in ghostTick
     // (dvZielTempo), damit Kurven- und Haarnadel-Deckel ihn nicht wieder auf das Mittel-Tempo druecken.
-    if (!kiAn(car) || !car.ghost || !kiLage(car)) return 1;
+    const stark = car && car.ghost ? kiStaerke(car) : 0, voll = stark === 2;
+    if (!stark || !kiLage(car)) return 1;
+    // Ein Drivatar faehrt die Runde einer Person mit deren eigener Streuung; der dezente Fahrer redet da nicht hinein.
+    if (!voll && typeof dvWahlImTakt === 'function' && dvWahlImTakt(car)) return 1;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
-    const now = performance.now();
+    const now = rennZeitJetzt();   // v2.1.36: die Renn-Uhr (vorher performance.now), eine Pause zaehlt nicht mit
     const st = kiZustand(car);
-    const dt = st.letzt ? Math.min(0.2, (now - st.letzt) / 1000) : 0.045;
+    const dt = st.letzt ? Math.max(0, Math.min(0.2, (now - st.letzt) / 1000)) : 0.045;
     st.letzt = now;
     const k = ((ti % n) + n) % n;
-    if (st.kachel !== null && st.kachel !== k) kiKachel(car, st, st.kachel, n, now);
+    if (st.kachel !== null && st.kachel !== k) kiKachel(car, st, st.kachel, n, now, voll);
     st.kachel = k;
-    const m = kiSpeicher(car, true);
+    const m = voll ? kiSpeicher(car, true) : null;
     const P = st.P;
     let f = 1;
     // 1. was er ueber diese Kachel weiss (und schon ueber die naechste)
     if (m) f *= 0.6 * m.f[k] + 0.4 * m.f[(k + 1) % n];
     // 2. das Menschliche
     st.phase += dt * (0.05 + 0.04 * P.mut);
-    f *= 1 + 0.02 * (1 - P.konstanz) * Math.sin(st.phase);
+    const welle = 0.02 * (1 - P.konstanz) * Math.sin(st.phase);
+    // Dezent: dieselbe Welle halb so hoch, dazu Grundabstand unterhalb der Stufe nach Mut und Pflege (nie ueber 1,0).
+    f *= voll ? 1 + welle : (1 - 0.01 * (1 - P.konstanz) + welle / 2) * (1 - 0.022 * (1 - P.mut) - 0.008 * P.pflege);
     const nah = kiNah(car, st, now);
     const hintenNah = nah.hinten && nah.hinten.gap < 0.7;
     const vornNah = nah.vorn && nah.vorn.gap < 2.5;
@@ -218309,12 +218363,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!st.druckSeit) st.druckSeit = now;
       if (now - st.druckSeit > 5000) {
         if (now > st.zoegernBis && Math.random() < dt * 0.05 * (1 - P.nerven)) st.zoegernBis = now + 450;
-        else if (P.nerven > 0.6) f *= 1.008;
+        else if (voll && P.nerven > 0.6) f *= 1.008;
       }
     } else st.druckSeit = 0;
     if (now < st.zoegernBis) f *= 0.92;
     if (now < st.vorsichtBis) f *= 0.96;
-    const allein = (!nah.vorn || nah.vorn.gap > 4) && (!nah.hinten || nah.hinten.gap > 4);
+    const allein = (!nah.vorn || nah.vorn.gap > 2.2) && (!nah.hinten || nah.hinten.gap > 2.2);
     if (allein && (car.ghost.laps || 0) >= 2) f *= 1 - 0.014 * P.pflege;
     // 3. Gegner: angreifen, wo es schon geklappt hat; Geduld, wo es nie klappt
     if (vornNah && m) {
@@ -218325,7 +218379,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         else if (r.verloren > r.vorbei + 2) f *= 0.992;
       } else if (nah.vorn.gap < 1.2) f *= 1 + 0.008 * P.mut;
     }
-    f = kiKlemme(f, KI_GRENZE[0], KI_GRENZE[1]);
+    f = kiKlemme(f, KI_GRENZE[0], voll ? KI_GRENZE[1] : 1);
     st.faktor = f;
     return f;
   }
@@ -218414,10 +218468,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const d = $('ki-dialog');
     if (!car || !d) return;
     if (garage.indexOf(car) < 0 || car.role !== 'ghost') { kiSchliessen(); return; }
-    const P = kiPerson(car);
+    const P = kiPerson(car), stark = kiStaerke(car), eigen = kiStaerkeEigen(car);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const scroll = d.scrollTop;
-    kiFenster.classList.toggle('ki-aus', !P.an);
+    kiFenster.classList.toggle('ki-aus', !stark);
     d.innerHTML = '';
     const h = document.createElement('h2');
     h.className = 'ki-kopf';
@@ -218427,11 +218481,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     typ.className = 'muted ki-typ';
     typ.textContent = t(P.typ.name) + ': ' + t(P.typ.text);
     d.appendChild(typ);
-    // An/Aus
-    const schalten = () => { kiPersonSetzen(car, { an: !P.an }); kiZeichnen(); };
+    // Vorgabe (aus den Optionen), aus, dezent, ausgepraegt
+    const STUFEN = [undefined, 0, 1, 2], stufe = (r) => { const i = eigen === null ? 0 : eigen + 1; kiPersonSetzen(car, { an: STUFEN[(i + r + 4) % 4] }); kiZeichnen(); };
     d.appendChild(kiWertZeile('ki-an', t('Menschliche KI'),
-      t('Ab Werk aus. An: dieser NPC lernt die Strecke Kachel für Kachel, merkt sich Abflüge und Überholstellen und fährt mit den Eigenschaften unten. Das Tempo bleibt in engen Grenzen um die eingestellte Stufe (85 bis 104 %), unter Gelb, in der Box und in der Startrunde gilt es nicht.'),
-      esc(P.an ? t('An') : t('Aus')), schalten, schalten));
+      t('Die Vorgabe steht in den Optionen unter NPC-Fahrer. Dezent: Das Tempo schwankt leicht, der Fahrer zögert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Ausgeprägt: Dazu lernt er die Strecke Teil für Teil, merkt sich Abflüge und Überholstellen und fährt mit 85 bis 104 % der Stufe. Unter Gelb, in der Box und in der Startrunde gilt es nicht.'),
+      esc(eigen === null ? t('Vorgabe') + ' (' + t(KI_STAERKEN[stark]) + ')' : t(KI_STAERKEN[stark])), () => stufe(-1), () => stufe(1)));
+    // Der Fahrertyp: einer von fuenf, setzt die fuenf Werte darunter
+    const typWahl = (r) => {
+      const neu = KI_TYPEN[(KI_TYPEN.indexOf(P.typ) + r + KI_TYPEN.length) % KI_TYPEN.length].id;
+      kiPersonSetzen(car, { typ: neu === kiTypAusName(kiName(car)) ? undefined : neu, mut: undefined, konstanz: undefined, nerven: undefined, lern: undefined, pflege: undefined });
+      kiZeichnen();
+    };
+    d.appendChild(kiWertZeile('ki-fahrertyp', t('Fahrertyp'),
+      t('Kommt aus dem Namen des Autos und bleibt gleich. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Eine andere Wahl setzt die fünf Eigenschaften unten neu.'),
+      esc(t(P.typ.name)), () => typWahl(-1), () => typWahl(1)));
     if (typeof dvKiZeilen === 'function') dvKiZeilen(car, d, esc);   // v1.7.78
     // Die fuenf Eigenschaften
     KI_EIGENSCHAFTEN.forEach((e) => {
@@ -218443,11 +218506,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       z.dataset.feld = e.id;
       d.appendChild(z);
     });
+    // Was das im Rennen heisst (kiCharakter)
+    if (stark) {
+      const c = kiCharakter(car), p = (x) => Math.round(x * 100), w = document.createElement('div');
+      w.className = 'ki-wissen ki-wirkung';
+      w.textContent = t('Im Rennen: Angriffslust {a} %, Verteidigung {v} %, Fehler {f} %, Abzug in Kurven {k} %').replace('{a}', p(c.angriff)).replace('{v}', p(c.verteidigung))
+        .replace('{f}', p(c.fehler)).replace('{k}', p(c.kurvenAbzug))
+        + (c.pitVersatz ? ', ' + (c.pitVersatz > 0 ? t('Box {n} Rd. später') : t('Box {n} Rd. früher')).replace('{n}', Math.abs(c.pitVersatz)) : '');
+      d.appendChild(w);
+    }
     // Streckengedaechtnis
     const m = kiSpeicher(car, false);
     const wissen = document.createElement('div');
     wissen.className = 'ki-wissen';
-    if (!kiStreckeKey()) wissen.textContent = t('Keine Strecke im Editor.');
+    if (stark !== 2) wissen.textContent = t('Streckengedächtnis nur bei „Ausgeprägt“.');
+    else if (!kiStreckeKey()) wissen.textContent = t('Keine Strecke im Editor.');
     else if (!m) wissen.textContent = t('Kennt diese Strecke noch nicht und beginnt mit Besichtigungstempo.');
     else {
       const gefahr = m.ab.map((x, i) => (x > 0 ? 'T' + (i + 1) : null)).filter(Boolean);
@@ -218481,7 +218554,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       z.appendChild(b);
       knoepfe.appendChild(z);
     };
-    knopf('ki-standard', t('Eigenschaften aus dem Namen'), () => { kiPersonSetzen(car, { mut: undefined, konstanz: undefined, nerven: undefined, lern: undefined, pflege: undefined }); kiZeichnen(); });
+    knopf('ki-standard', t('Eigenschaften aus dem Namen'), () => { kiPersonSetzen(car, { typ: undefined, mut: undefined, konstanz: undefined, nerven: undefined, lern: undefined, pflege: undefined }); kiZeichnen(); });
     knopf('ki-vergessen', t('Strecke vergessen'), () => {
       const sk = kiStreckeKey(), dd = kiD();
       if (sk && dd.strecken[sk]) { delete dd.strecken[sk].fahrer[kiAutoId(car)]; kiSchmutzig = true; kiSichern(); }
@@ -218501,10 +218574,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.act = 'ki';
-    const P = kiPerson(car);
-    const dvx = typeof dvWahl === 'function' ? dvWahl(car) : null;
-    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + (P.an ? t(P.typ.name) : (dvx ? '' : t('Aus')))
-      + (dvx ? (P.an ? ' + ' : '') + t('Drivatar') + ' ' + dvx.fahrer : '')));
+    const dvx = typeof dvWahl === 'function' ? dvWahl(car) : null, stark = kiStaerke(car);
+    const typ = stark && !(dvx && stark === 1) ? t(kiPerson(car).typ.name) : dvx ? '' : t('Aus');   // dezent und mit Drivatar faehrt die Person allein
+    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + typ + (dvx ? (typ ? ' + ' : '') + t('Drivatar') + ' ' + dvx.fahrer : '')));
     const w = document.createElement('span');
     w.className = 'wip-tag';
     w.textContent = 'WIP';
@@ -218543,14 +218615,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return f;
   }
 
-  stAdd('KI-Persoenlichkeit v1.5: Knopf je NPC (WIP), Fenster mit fuenf Eigenschaften, ab Werk aus', () => {
+  stAdd('KI-Persoenlichkeit v1.5: Knopf je NPC (WIP), Fenster mit fuenf Eigenschaften, ab Werk dezent', () => {
+    const merkF = ghostCfg.fahrer; ghostCfg.fahrer = 1;
     const f = kiTestRahmen((f, car) => {
       garAufAuto = car; garVirtuellAuf = false; garKameraAuf = false; renderGarage();
       const b = $('gar-list').querySelector('.gar-a-rechts [data-act="ki"]');
       if (!b) { f.push('kein KI-Knopf beim NPC'); return; }
       if (!b.querySelector('.wip-tag')) f.push('Knopf ohne WIP');
-      if (kiAn(car)) f.push('ab Werk an');
-      if (kiTempo(car) !== 1) f.push('aus, aber Faktor ' + kiTempo(car));
+      if (kiStaerke(car) !== 1 || b.textContent.indexOf(t(kiPerson(car).typ.name)) < 0) f.push('ab Werk nicht dezent: ' + kiStaerke(car) + ', ' + b.textContent);
+      if (kiTempo(car) !== 1) f.push('ohne Rennen Faktor ' + kiTempo(car));
       b.click();
       if (!kiFensterOffen()) { f.push('Klick oeffnet nicht'); return; }
       if (typeof menuNavContainer === 'function' && menuNavContainer() !== $('ki-fenster')) f.push('Steuerkreuz bleibt in der Garage');
@@ -218561,11 +218634,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       $('ki-dialog').querySelector('.ki-wert[data-feld="mut"] [data-d="1"]').click();
       const nachher = kiPerson(car).mut;
       if (Math.abs(nachher - Math.min(1, vorher + 0.1)) > 1e-9) f.push('Mut ' + vorher + ' -> ' + nachher);
-      $('ki-dialog').querySelector('.ki-an [data-d="1"]').click();
-      if (!kiAn(car)) f.push('Schalter schaltet nicht ein');
-      // Bleibt gespeichert, auch nach dem Neuladen der Ablage.
+      // Vorgabe, aus, dezent, ausgepraegt, wieder Vorgabe
+      const st = [kiStaerkeEigen(car)];
+      for (let i = 0; i < 4; i++) { $('ki-dialog').querySelector('.ki-an [data-d="1"]').click(); st.push(kiStaerkeEigen(car)); }
+      if (st.join() !== ',0,1,2,') f.push('Stufen ' + st.join());
+      $('ki-dialog').querySelector('.ki-an [data-d="-1"]').click();
+      if (kiStaerke(car) !== 2) f.push('zurueck fuehrt nicht auf ausgepraegt: ' + kiStaerke(car));
+      // Bleibt gespeichert, auch nach dem Neuladen der Ablage. Die alte Ablage (true/false) gilt weiter.
       kiSichern(); kiDaten = null;
-      if (!kiAn(car) || Math.abs(kiPerson(car).mut - nachher) > 1e-9) f.push('nicht gespeichert');
+      if (kiStaerke(car) !== 2 || Math.abs(kiPerson(car).mut - nachher) > 1e-9) f.push('nicht gespeichert');
+      kiPersonSetzen(car, { an: false }); if (kiAn(car)) f.push('alt aus wirkt noch'); kiPersonSetzen(car, { an: true }); if (kiStaerke(car) !== 2) f.push('alt an ist nicht ausgepraegt');
       $('ki-dialog').querySelector('[data-act="ki-standard"]').click();
       if (Math.abs(kiPerson(car).mut - kiVorgabe(car).mut) > 1e-9) f.push('Standard stellt Mut nicht zurueck');
       if (!kiAn(car)) f.push('Standard schaltet die KI aus');
@@ -218575,7 +218653,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ($('gar-list').querySelector('.gar-a-rechts [data-act="ki"]')) f.push('Spieler hat einen KI-Knopf');
       car.role = 'ghost';
     });
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC-Knopf mit WIP, ab Werk aus (Faktor 1), fuenf Eigenschaften, gespeichert, Kreis schliesst' };
+    ghostCfg.fahrer = merkF;
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC-Knopf mit WIP, ab Werk dezent, vier Stufen je Auto, fuenf Eigenschaften, gespeichert, Kreis schliesst' };
   });
 
   stAdd('KI-Persoenlichkeit v1.5: lernt die Strecke, Abflug kostet, Faktor bleibt in 0,85 bis 1,04, nie unter Gelb', () => {
@@ -221206,7 +221285,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!$('ki-dialog').querySelector('[data-act="dv-laden"]')) f.push('kein Knopf Online-Drivatare laden');
       z.querySelector('[data-d="1"]') ? z.querySelector('[data-d="1"]').click() : dvWahlSetzen(car, x.id);
       if (!dvWahl(car) || dvWahl(car).id !== x.id) f.push('Wahl greift nicht');
-      if (kiAn(car)) f.push('Menschliche KI wurde angeschaltet');
+      if (kiStaerkeEigen(car) !== null) f.push('Menschliche KI wurde verstellt');
       // Unter Gelb / ausserhalb des Rennens: 1. v1.8.151: der Drivatar steckt nicht mehr in kiTempo, sondern in dvTempo
       // (ghostTick wendet ihn am Ende der Tempokette an); kiTempo bleibt ohne Menschliche KI 1.
       raceState = 'idle';
@@ -224963,7 +225042,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Ohne Zeiten je Teil weiss die App nichts: dann gilt der alte Wuerfel (null), und ohne Strecke auch.
     if (plan(OHNE, 0.70, null, { fn: (h, v) => { v.kachelDauer = null; } }) !== null) f.push('ohne Teilzeiten kein null'); if (plan(OHNE, 0.70, 0.84, { fn: () => { currentTrackTiles = []; } }) !== null) f.push('ohne Strecke kein null');
     // Mutige Fahrer und viel Rennhaerte verlangen weniger Reserve.
-    const r = nePruefstand({ code: OHNE, cfg: { charakter: true } }, (u) => [0.75, 1, 1.25].map((x) => { const c = u.auto('R' + x, 1, 0, 0.7); c.ghost.charakter = Object.assign({}, CHARAKTER_EINS, { angriff: x }); return ghostUeberReserve(c); }));
+    const r = nePruefstand({ code: OHNE }, (u) => [0.75, 1, 1.25].map((x) => { const c = u.auto('R' + x, 1, 0, 0.7); c.ghost.charakter = Object.assign({}, CHARAKTER_EINS, { angriff: x }); return ghostUeberReserve(c); }));
     if (!(r[0] > r[1] && r[1] > r[2] && r[2] >= 0.9)) f.push('Reserve ' + r.map((x) => x.toFixed(2)).join('/'));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join(', ') + '; Reserve vorsichtig/mittel/mutig ' + r.map((x) => x.toFixed(2)).join('/') };
   });
@@ -225040,6 +225119,83 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (lbl !== '100 % (3,2 s auf 100)') f.push('accelLabel=' + lbl);
     if (PRESETS.propacejka.text.indexOf('3,2 s auf 100') < 0) f.push('Text nennt nicht 3,2 s');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : lbl + ', phys-accel=' + pv['phys-accel'] };
+  });
+
+  // ---- 2.2 DIESELBEN FAHRER WIE IM VIRTUELLEN FAHREN (98j-ki-persoenlichkeit.js, 60d6-npc-fahrer.js) ----
+  stAdd('Echte NPCs v2.1.36: ein Auto, ein Fahrer - Typ und Werte aus dem Namen, dieselbe Tabelle wie virtuell, Wahl von Hand', () => {
+    let m = ''; const f = kiTestRahmen((f, car) => {
+      const auto = (i) => ({ role: 'ghost', device: { id: 'fahrer-' + i, name: 'Hybrid ' + (i % 7) } }), zahl = {}; let falsch = 0, weit = 0, gleich = true;
+      for (let i = 0; i < 2000; i++) {
+        const c = auto(i), P = kiPerson(c), typ = kiTypAusName(kiName(c)), g = kiTypGrund(typ); zahl[P.typ.id] = (zahl[P.typ.id] || 0) + 1; if (P.typ.id !== typ) falsch++;
+        for (const k of Object.keys(g)) weit = Math.max(weit, Math.abs(P[k] - g[k])); if (i < 50 && JSON.stringify(kiPerson(auto(i))) !== JSON.stringify(P)) gleich = false;
+      }
+      if (falsch) f.push(falsch + ' Autos mit anderem Typ als ihrem Namen'); if (weit > 0.131) f.push('Werte bis ' + weit.toFixed(2) + ' neben dem Typ'); if (!gleich) f.push('derselbe Name, anderer Fahrer');
+      const an = KI_TYPEN.map((x) => (zahl[x.id] || 0) / 20); if (an.some((x) => x < 14 || x > 26)) f.push('Typen ungleich verteilt: ' + an.map((x) => x.toFixed(0)).join('/') + ' %'); m = 'je Typ ' + an.map((x) => x.toFixed(0)).join('/') + ' %';
+      // Von Hand: ein anderer Typ setzt alle Werte, ein einzelner Wert noch keinen anderen Typ, viele schon.
+      for (const x of KI_TYPEN) { kiPersonSetzen(car, null); kiPersonSetzen(car, { typ: x.id }); const P = kiPerson(car); if (P.typ.id !== x.id) f.push('gewaehlt ' + x.id + ', angezeigt ' + P.typ.id); }
+      kiPersonSetzen(car, null); kiPersonSetzen(car, { typ: 'veteran' }); kiPersonSetzen(car, { mut: Math.round((kiPerson(car).mut + 0.1) * 10) / 10 }); if (kiPerson(car).typ.id !== 'veteran') f.push('ein Schritt Mut macht einen anderen Typ');
+      kiPersonSetzen(car, { mut: 0.9, konstanz: 0.2, nerven: 0.2, lern: 0.3, pflege: 0.3 }); if (kiPerson(car).typ.id !== 'rookie') f.push('Werte eines Neulings heissen ' + kiPerson(car).typ.id); kiPersonSetzen(car, { typ: 'gibtsnicht' }); if (!kiPerson(car).typ) f.push('unbekannter Typ');
+      // Im Fenster: die Zeile Fahrertyp geht alle fuenf durch und kommt wieder an.
+      kiPersonSetzen(car, null); const erst = kiPerson(car).typ.id, folge = []; kiOeffnen(car); for (let i = 0; i < 5; i++) { $('ki-dialog').querySelector('.ki-fahrertyp [data-d="1"]').click(); folge.push(kiPerson(car).typ.id); }
+      if (new Set(folge).size !== 5 || folge[4] !== erst || kiEigen(car).typ !== undefined) f.push('Zeile Fahrertyp: ' + folge.join(',')); if (!$('ki-dialog').querySelector('.ki-wirkung')) f.push('keine Zeile zur Wirkung im Rennen');
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2000 Namen: Typ immer wie der Name, ' + m + ', Werte hoechstens 0,13 neben dem Typ, Zeile Fahrertyp geht alle fuenf durch' };
+  });
+
+  stAdd('Echte NPCs v2.1.36: NPC-Fahrer dezent nie schneller als die Stufe, ausgepraegt bis 104 %, aus und unter Gelb genau 1; Charakter in der Spanne', () => {
+    const merkF = ghostCfg.fahrer, merkZ = rennZeitJetzt, merkR = Math.random, m = [];
+    const f = kiTestRahmen((f, car) => {
+      let T0 = 5000000, s = 11; rennZeitJetzt = () => T0; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      currentTrackTiles = codeToTrack('SG8R3G9R3').tiles; raceState = 'racing'; flagState = 'green'; const n = currentTrackTiles.length;
+      const lauf = (typ, stufe) => { kiPersonSetzen(car, null); kiPersonSetzen(car, { typ }); ghostCfg.fahrer = stufe; car.kiZ = null; car.race = { offLap: 0 }; const w = []; for (let k = 0; k < 6000; k++) { T0 += 45; car.ghost.tileIndex = Math.floor(k / 16) % n; car.ghost.laps = Math.floor(k / 16 / n); if (k === 3000) car.race.offLap = 1; w.push(kiTempo(car)); } return w; };
+      for (const x of KI_TYPEN) {
+        const d = lauf(x.id, 1), v = lauf(x.id, 2), a = lauf(x.id, 0), mi = (l) => l.reduce((p, q) => p + q, 0) / l.length; if (a.some((y) => y !== 1)) f.push(x.id + ': aus, aber nicht 1');
+        if (Math.max(...d) > 1 || Math.min(...d) < 0.85) f.push(x.id + ' dezent ' + Math.min(...d).toFixed(3) + ' bis ' + Math.max(...d).toFixed(3)); if (!(mi(d) > 0.955)) f.push(x.id + ' dezent im Mittel ' + mi(d).toFixed(3)); if (Math.max(...v) > KI_GRENZE[1] + 1e-9 || Math.min(...v) < KI_GRENZE[0] - 1e-9) f.push(x.id + ' ausgepraegt ausserhalb');
+        if (!(mi(d.slice(3000, 3060)) < mi(d.slice(2900, 2960)) - 0.02)) f.push(x.id + ': nach dem Abflug nicht vorsichtiger'); m.push(x.name + ' ' + (mi(d) * 100).toFixed(1) + '/' + (mi(v) * 100).toFixed(1));
+      }
+      ghostCfg.fahrer = 1; flagState = 'yellow'; if (kiTempo(car) !== 1) f.push('wirkt unter Gelb'); flagState = 'green'; raceState = 'idle'; if (kiTempo(car) !== 1) f.push('wirkt ohne Rennen');
+      // Der Charakter im Rennen: Spanne, Richtung und der Boxenversatz, und dezent keine Kurve schneller als eingestellt.
+      const c = {}; for (const x of KI_TYPEN) { kiPersonSetzen(car, null); kiPersonSetzen(car, { typ: x.id }); ghostCfg.fahrer = 1; const d = kiCharakter(car); ghostCfg.fahrer = 2; c[x.id] = kiCharakter(car); if (d.kurvenAbzug < 1) f.push(x.id + ' dezent in Kurven schneller'); for (const k of ['angriff', 'verteidigung', 'fehler', 'kurvenAbzug']) if (!(c[x.id][k] >= 0.75 && c[x.id][k] <= 1.25)) f.push(x.id + ' ' + k + ' ' + c[x.id][k]); if (Math.abs(c[x.id].pitVersatz) > 2) f.push(x.id + ' Box ' + c[x.id].pitVersatz); }
+      if (!(c.aggressor.angriff > c.metronom.angriff && c.rookie.fehler > c.veteran.fehler && c.aggressor.kurvenAbzug < c.metronom.kurvenAbzug && c.stratege.pitVersatz >= c.aggressor.pitVersatz)) f.push('Charakter passt nicht zum Typ: ' + JSON.stringify(c));
+      // Im Rennen umgestellt: der laufende NPC bekommt es sofort.
+      car.ghost.charakter = null; ghostFahrerSetzen(0); if (JSON.stringify(ghostCharakter(car)) !== JSON.stringify(CHARAKTER_EINS)) f.push('aus, aber mit Charakter'); ghostFahrerSetzen(2); if (JSON.stringify(ghostCharakter(car)) !== JSON.stringify(kiCharakter(car))) f.push('umgestellt, aber alter Charakter');
+    });
+    ghostCfg.fahrer = merkF; rennZeitJetzt = merkZ; Math.random = merkR;
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + 'Tempo im Mittel dezent/ausgepraegt in %: ' + m.join(', ') };
+  });
+
+  stAdd('Echte NPCs v2.1.36: der virtuelle Gegner hat denselben Fahrer - fest je Auto und Lackierung, vom NPC in der Garage, wenn das Modell passt', () => {
+    const f = kiTestRahmen((f, car) => {
+      const a = kiFahrerVirtuell('bmwm4gt3', 'x'), b = kiFahrerVirtuell('bmwm4gt3', 'x'); if (JSON.stringify(a) !== JSON.stringify(b)) f.push('zweimal dasselbe Auto, zwei Fahrer');
+      const viele = new Set(); for (let i = 0; i < 40; i++) viele.add(kiFahrerVirtuell('bmwm4gt3', 'l' + i).typ); if (viele.size < 4) f.push('40 Lackierungen, nur ' + viele.size + ' Typen');
+      // Der NPC in der Garage ist ein BMW: sein Fahrer sitzt im ersten virtuellen BMW, der zweite hat seinen eigenen.
+      car.modellId = 'bmw'; kiPersonSetzen(car, { typ: 'rookie', mut: 0.7 }); const belegt = new Set(), e = kiFahrerVirtuell('bmwm4gt3', 'x', belegt), z = kiFahrerVirtuell('bmwm4gt3', 'x', belegt), an = kiFahrerVirtuell('p992gt3r', 'x', belegt);
+      if (e.echt !== car || e.typ !== 'rookie' || e.werte.mut !== 0.7) f.push('Garagenfahrer: ' + e.typ + ' ' + e.werte.mut); if (z.echt || JSON.stringify(z) !== JSON.stringify(a)) f.push('zweiter BMW: ' + z.typ); if (an.echt) f.push('Porsche mit dem Fahrer des BMW');
+      car.role = 'player'; if (kiFahrerVirtuell('bmwm4gt3', 'x').echt) f.push('Spielerauto als Gegner'); car.role = 'ghost';
+      // Startfeld: der Typ bleibt beim Auto, auch wenn das Qualifying die Reihenfolge mischt; die Werte kommen an.
+      for (let r = 0; r < 20; r++) { const typen = ['rookie', 'veteran', 'aggressor', 'stratege', 'metronom', 'rookie'], l = nfStartfeld(6, typen); if (l.map((x) => x.nr).sort().join() !== '0,1,2,3,4,5' || l.some((x) => x.typ !== typen[x.nr])) { f.push('Startfeld vertauscht: ' + JSON.stringify(l)); break; } }
+      const F = nfFahrer('stratege', { mut: 0.3, konstanz: 0.9, nerven: 0.8, pflege: 1 }); if (F.mut !== 0.3 || F.konstanz !== 0.9 || F.pflege !== 0.98 || Math.abs(F.abrieb - (1.15 - 0.30 * 0.98)) > 1e-9) f.push('Werte nicht uebernommen: ' + JSON.stringify([F.mut, F.konstanz, F.pflege, F.abrieb]));
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'fest je Auto und Lackierung, erster BMW mit dem Fahrer aus der Garage, Startfeld laesst Typ und Auto zusammen' };
+  });
+
+  stAdd('Echte NPCs v2.1.36: der Fahrertyp steht in der Rennuebersicht und in der Startaufstellung, nicht ohne Fahrer', () => {
+    const f = [], merkO = JSON.stringify(raceGridOrder || null);
+    nePruefstand({ code: 'SG8R3G9R3', cfg: { fahrer: 1 } }, (u) => {
+      const a = u.auto('A', 3, 0, 0.7), b = u.auto('B', 1, 0, 0.7); for (const c of [a, b]) c.race = { laps: [{ ms: 9100 }, { ms: 9000 }] }; raceState = 'racing';
+      const zeigt = () => { ovScreenRender(); return [...$('ov-tab').querySelectorAll('.ov-npc-typ')].map((x) => x.textContent); }, soll = [a, b].map((c) => t(kiPerson(c).typ.name)).sort().join();
+      const mit = zeigt(); if (mit.slice().sort().join() !== soll) f.push('Uebersicht: ' + mit.join() + ' statt ' + soll); ghostCfg.fahrer = 0; if (zeigt().length) f.push('Typ ohne Fahrer');
+      const h = document.createElement('div'); raceGridZeilen(h); if (/ · (Angreifer|Aggressor)/.test(h.textContent)) f.push('Aufstellung zeigt den Typ ohne Fahrer'); ghostCfg.fahrer = 1; raceGridZeilen(h); for (const c of [a, b]) if (h.textContent.indexOf(' · ' + t(kiPerson(c).typ.name)) < 0) f.push('Aufstellung ohne ' + kiPerson(c).typ.name);
+    });
+    try { ovScreenRender(); } catch (e) { /* ohne Rennen leer */ }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Typ unter dem Namen und in der Aufstellung, ohne NPC-Fahrer nicht' };
+  });
+
+  stAdd('Echte NPCs v2.1.36: in der Rennsimulation fahren die Fahrer verschieden schnell, dezent keiner schneller als ohne', () => {
+    const f = [], lauf = (fahrer) => { const e = neRennen({ code: 'SR3GLR2GR2G2', saat: 3, sekunden: 100, tempo: [0, 0, 0, 0], start: [0, 3, 6, 9], cfg: { fahrer, leaderBrake: false, wuerzeUeberholen: false } }); return e.runden.map((l) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)); };
+    const o = lauf(0), d = lauf(1), v = lauf(2), sp = (l) => Math.max(...l) - Math.min(...l), typ = [1, 2, 3, 4].map((i) => kiPerson({ role: 'ghost', device: { name: 'Sim ' + i, id: 'sim-' + i } }).typ.name);
+    d.forEach((x, i) => { if (!(x > o[i] * 0.997 && x < o[i] * 1.07)) f.push('Auto ' + (i + 1) + ' dezent ' + x.toFixed(2) + ' s, ohne ' + o[i].toFixed(2) + ' s'); }); if (!(sp(d) > sp(o) + 0.04)) f.push('dezent alle gleich schnell: ' + d.map((x) => x.toFixed(2)).join('/'));
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + typ.join(', ') + ': ohne ' + o.map((x) => x.toFixed(2)).join('/') + ' s, dezent ' + d.map((x) => x.toFixed(2)).join('/') + ' s, ausgepraegt ' + v.map((x) => x.toFixed(2)).join('/') + ' s' };
   });
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------
