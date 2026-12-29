@@ -48,8 +48,10 @@ def gross(s): return s[:1].upper() + s[1:]
 
 FARBEN = {'de': ['weiße', 'schwarze', 'rote', 'blaue', 'grüne', 'gelbe', 'lilafarbene', 'orangene', 'mehrfarbige', ''],
           'en': ['white', 'black', 'red', 'blue', 'green', 'yellow', 'purple', 'orange', 'multicoloured', '']}
-MODELLE = {'de': ['Wagen', 'BMW', 'Porsche Neun Elf', 'Ford Mustang', 'Ferrari', 'Audi', 'McLaren', 'Mercedes', 'Red Bull', 'VW Käfer'],
-           'en': ['car', 'BMW', 'Porsche Nine Eleven', 'Ford Mustang', 'Ferrari', 'Audi', 'McLaren', 'Mercedes', 'Red Bull', 'Volkswagen Beetle']}
+# Die Namen aus RENNSTAND_MODELLWORT (src/80c-rennstand.js), genau so geschrieben. Wer dort einen aendert, muss ihn hier nachziehen und sprechen.
+MODELLE = {'de': ['Wagen', 'Bavaria', 'Boxer Neun Elf', 'FMC Stallion', 'Cavallo', 'Vektor', 'Apex GT', 'Mercora', 'Formel GP', 'Hansa 1303'],
+           'en': ['car', 'Bavaria', 'Boxer nine eleven', 'FMC Stallion', 'Cavallo', 'Vektor', 'Apex GT', 'Mercora', 'Formula GP', 'Hansa 1303']}
+GESPROCHEN = {'de': {'1303': 'Dreizehn Null Drei'}, 'en': {'1303': 'thirteen oh three'}}   # so liest man es vor
 NAMEN = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta', 'Iota', 'Kappa', 'Lambda', 'My']
 
 
@@ -130,8 +132,9 @@ def sprecher(spr):
     S = []; de = spr == 'de'; Z = lambda n: zahl(n, spr); _zahlen(S, spr, 99)
     for f in FARBEN[spr]:
         for m in MODELLE[spr]:
-            t = ('der ' if de else 'the ') + (f + ' ' if f else '') + m
-            S.append([('', 'Das war' if de else 'Here you are,'), (norm(t, spr) + '.', t + '.')])
+            t = laut = ('der ' if de else 'the ') + (f + ' ' if f else '') + m
+            for a, b in GESPROCHEN[spr].items(): laut = laut.replace(a, b)
+            S.append([('', 'Das war' if de else 'Here you are,'), (norm(t, spr) + '.', laut + '.')])
     if de:
         for d in range(1, 10): S.append([('', 'Zwölf Komma'), ('%d sekunden rückstand' % d, Z(d) + ' Sekunden Rückstand,'), ('', 'der BMW.')]); S.append([('', 'Zwölf Komma'), ('%d sekunden' % d, Z(d) + ' Sekunden'), ('', 'für Peter.')])
         for m in range(2, 10): S.append([('', 'Dahinter mit'), ('%d minuten und' % m, Z(m) + ' Minuten und'), ('', 'zwei Sekunden.')])

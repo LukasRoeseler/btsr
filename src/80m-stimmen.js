@@ -63,6 +63,8 @@
     for (let i = 0; i < n;) { const { key, bis } = weg[i]; folge.push({ key: stimmeFassung(P, key), pause: STIMME_PAUSE[W[bis].nach] }); i = bis + 1; }
     return folge;
   }
+  // Gibt es das als Aufnahme? Ist das Paket (noch) nicht da oder spricht ohnehin das Geraet, gilt: ja.
+  function stimmeKennt(text, spr, wer) { return !ST.pakete[wer + '_' + stimmeSprache(spr)] || stimmeNurGeraet() || !!stimmeFolge(text, spr, wer); }
   // Von manchen Saetzen gibt es mehrere Fassungen; nie zweimal hintereinander dieselbe.
   function stimmeFassung(P, key) {
     const n = P.v.get(key) || 1; if (n < 2) return key;

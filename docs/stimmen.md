@@ -38,4 +38,10 @@ python tools/build.py
 schreibt `audio/stimme_*.ogg` (alle Bausteine hintereinander) mit dem Verzeichnis `audio/stimme_*.json`. Beide gehören ins Repository, Modell und
 Arbeitsordner nicht. `tutorial` spricht die Einführung neu (`sprech` in `audio/tutorial.json`).
 
+## Eine Automarke umbenennen
+
+`RENNSTAND_MODELLWORT` (src/80c-rennstand.js) und `MODELLE` (tools/stimme_texte.py) gleich schreiben. Spricht man den Namen anders, als er geschrieben wird
+("1303"), kommt er auch in `GESPROCHEN`. Danach `sprechen`, `hoeren` und `packen` nur für `sprecher_de sprecher_en`. Bis es die Aufnahme gibt, sagt der
+Streckensprecher "der rote Wagen" (`stimmeKennt()`), und der Selbsttest "Stimmen: jeder Satz der App hat Aufnahmen" nennt die fehlende Marke.
+
 Herkunft und Lizenz: `audio/CREDITS.md`, Abschnitt "Alles Gesprochene".

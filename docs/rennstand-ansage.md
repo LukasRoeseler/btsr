@@ -20,7 +20,8 @@ Nach Ablauf der Wartezeit werden nur vorhandene Messwerte gesprochen.
 Fehlende Durchfahrten werden nicht als Ueberrundung ausgegeben.
 
 Einstieg: „Nach 3 Runden: Es führt …“. Farbe, Modell und gegebenenfalls lokale
-Spielerkennung („Spieler 2, der rote BMW“) identifizieren die Fahrzeuge. Nicht zugeordnet: „Wagen“.
+Spielerkennung („Spieler 2, der rote Bavaria“) identifizieren die Fahrzeuge. Nicht zugeordnet: „Wagen“.
+Eine Marke ohne Aufnahme heißt ebenfalls „Wagen“ (Umbenennen: siehe [stimmen.md](stimmen.md)).
 Die Ergebnisansage beginnt mit „Gewonnen hat …“ und verwendet die finale
 Rennwertung; sie ist von der Zwischenstands-Messung getrennt.
 

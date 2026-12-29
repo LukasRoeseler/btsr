@@ -407,7 +407,7 @@
     box_erklaerung: 'Zeit für einen Boxenstopp. Gleich erscheinen Tasten auf dem Schirm. Drückst du sie schnell und richtig, ist die Crew schneller.',
     box: 'Tippe jetzt die Boxenstopp-Taste und halte an.',
     box_fertig: 'Die Regenreifen sind drauf. Fahr weiter.',
-    motor: 'Der Motorsound wird nun geändert zu Ford Mustang.',
+    motor: 'Der Motorsound wird nun geändert zu FMC Stallion.',
     garage: 'Im Garagenmenü passt du den Motorsound für jedes Auto einzeln an.',
     optionen: 'Ansagen, Tastenbelegung, Fahrverhalten und vieles mehr stellst du im Optionenmenü ein.',
     abschluss: 'Du hast die Einführung abgeschlossen. Herzlich willkommen bei OmegaSim!',
@@ -507,7 +507,7 @@
   // ein Stopp statt zwei, dafuer Rueckwaertsgang und Handschaltung: weiter hoechstens 4 min.
   const TUT_MAX_S = 240;
   const TUT_SCHWELLE = 0.5;      // Gas, Bremse, Lenkausschlag
-  // Ziel des Motorklang-Schritts. Die Ansage sagt "Ford Mustang"; steht schon der Mustang v2
+  // Ziel des Motorklang-Schritts. Die Ansage sagt "FMC Stallion" (bis v2.1.22 "Ford Mustang"); steht schon der Mustang v2
   // drin, wird es der andere Mustang.
   const TUT_MOTOR = 'mustang2v';
   const TUT_MOTOR_ERSATZ = 'mustang';

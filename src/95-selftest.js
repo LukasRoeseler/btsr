@@ -26911,11 +26911,11 @@
     const f = [];
     const ist = rennintroSaetze('laps', 5, 'dry', 0, [{ farbeId: 'rot', modellId: 'ferrari' }], 'de').join(' ');
     const soll = 'Willkommen am Start! Das Rundenrennen beginnt gleich. Die Renndistanz beträgt 5 Runden. Es sind keine Pflichtboxenstopps vorgesehen. '
-      + 'Wir haben heute einen Teilnehmer am Start. Auf Position 1: der rote Ferrari. Wir starten bei trockener Strecke. Gleich beginnt die Startampel. Macht euch bereit!';
+      + 'Wir haben heute einen Teilnehmer am Start. Auf Position 1: der rote Cavallo. Wir starten bei trockener Strecke. Gleich beginnt die Startampel. Macht euch bereit!';
     if (ist !== soll) f.push('Rennen 5 Runden: ' + ist);
     const zeit = rennintroSaetze('endurance', 1, 'rain', 2, [{ farbeId: 'keine', modellId: '' }, { farbeId: 'blau', modellId: 'bmw' }], 'en').join(' ');
     for (const k of ['The endurance race is about to begin.', 'The time limit is one minute.', '2 pit stops are mandatory.', 'Today we have 2 competitors on the grid.',
-      'In position 1: the car.', 'In position 2: the blue BMW.', 'We start in the rain.']) if (zeit.indexOf(k) < 0) f.push('Langstrecke ohne "' + k + '": ' + zeit);
+      'In position 1: the car.', 'In position 2: the blue Bavaria.', 'We start in the rain.']) if (zeit.indexOf(k) < 0) f.push('Langstrecke ohne "' + k + '": ' + zeit);
     if (rennintroSaetze('practice', 0, 'dry', 0, [], 'de').indexOf('Wir fahren ohne Zeitlimit.') < 0) f.push('Training ohne Limit fehlt');
     if (rennintroSaetze('laps', 1, 'dry', 1, [], 'de').join(' ').indexOf('beträgt eine Runde. Ein Boxenstopp ist Pflicht.') < 0) f.push('eine Runde, ein Stopp: Einzahl fehlt');
     // Ein Satz ohne Aufnahme faellt allein weg, der Rest wird gespielt.

@@ -235,6 +235,8 @@
           mehrfarbig: 'the multicoloured' },
   };
   // Gesprochen, nicht geschrieben: "911" liest die deutsche Stimme sonst "neunhundertelf".
+  // Wer hier einen Namen aendert, muss ihn auch in tools/stimme_texte.py (MODELLE) aendern und neu sprechen (tools/stimme.py: sprechen, hoeren,
+  // packen sprecher_de sprecher_en). Sonst liest die Geraetestimme jeden Satz mit einem Auto; der Selbsttest "Stimmen" wird dann rot.
   const RENNSTAND_MODELLWORT = {
     de: { '': 'Wagen', bmw: 'Bavaria', porsche911: 'Boxer Neun Elf', fordmustang: 'FMC Stallion',
           ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
@@ -250,9 +252,9 @@
     const de = spr === 'de', L = de ? 'de' : 'en', name = ohneNamen ? '' : rennstandNameVon(x);
     if (name && rennstandNamensart === 'fahrer') return name;
     const farbe = CAR_COLORS.find((c) => c.id === x.farbeId) || CAR_COLORS.find((c) => String(c.hex).toLowerCase() === String(x.farbe || '').toLowerCase());
-    const nr = x.nr || rennstandSpielerNr(x.role);
-    return (nr ? (de ? 'Spieler ' : 'player ') + nr + ', ' : '') + ((farbe && RENNSTAND_FARBWORT[L][farbe.id]) || (de ? 'der' : 'the')) + ' '
-      + (name || RENNSTAND_MODELLWORT[L][carModellWert(x.modellId)] || RENNSTAND_MODELLWORT[L]['']);
+    const nr = x.nr || rennstandSpielerNr(x.role), der = ((farbe && RENNSTAND_FARBWORT[L][farbe.id]) || (de ? 'der' : 'the')) + ' ', marke = RENNSTAND_MODELLWORT[L][carModellWert(x.modellId)];
+    // Eine Marke ohne Aufnahme (umbenannt, noch nicht gesprochen) heisst "Wagen". Sonst laese die Geraetestimme den ganzen Satz, und in der Android-App bliebe er stumm.
+    return (nr ? (de ? 'Spieler ' : 'player ') + nr + ', ' : '') + der + (name || (marke && stimmeKennt(der + marke + '.', spr, 'sprecher') ? marke : RENNSTAND_MODELLWORT[L]['']));
   }
   // z in Zehntelsekunden: "3,4 Sekunden", "einer Sekunde" / "3.4 seconds", "one second"
   function ansageSekunden(z, de) {

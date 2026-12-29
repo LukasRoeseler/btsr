@@ -220,9 +220,9 @@ def kanon(s, spr):
     return s
 
 
-GLEICH_DE = [(r'\b9 11\b', '911'), (r'\bvolkswagen\b', 'vw'), (r'\bein(e|en|er|em)?\b', '1'), (r'\borange?ne?r?\b', 'orange'), (r'\bboxenstop\b', 'boxenstopp'), (r'\bpflicht boxenstopps\b', 'pflichtboxenstopps'), (r'\bmc laren\b', 'mclaren'), (r'\bredbull\b', 'red bull'),
+GLEICH_DE = [(r'\b9 11\b', '911'), (r'\b13 0 3\b', '1303'), (r'\bkavallo\b', 'cavallo'), (r'\bmerkora\b', 'mercora'), (r'\bhanser\b', 'hansa'), (r'\bvolkswagen\b', 'vw'), (r'\bein(e|en|er|em)?\b', '1'), (r'\borange?ne?r?\b', 'orange'), (r'\bboxenstop\b', 'boxenstopp'), (r'\bpflicht boxenstopps\b', 'pflichtboxenstopps'), (r'\bmc laren\b', 'mclaren'), (r'\bredbull\b', 'red bull'),
              (r'\bknock out\b', 'knockout'), (r'\btimeattack\b', 'time attack'), (r'\bboxbox\b', 'box box'), (r'\büber kuppe\b', 'überkuppe'), (r'\bkomma\b', ',')]
-GLEICH_EN = [(r'\b9 11\b', '911'), (r'\btires\b', 'tyres'), (r'\bliters\b', 'litres'), (r'\bmulti ?colou?red\b', 'multicoloured'), (r'\bcolored\b', 'coloured'), (r'\bmc laren\b', 'mclaren'), (r'\bredbull\b', 'red bull'), (r'\bkilos\b', 'kg'), (r'\bkilograms\b', 'kg'), (r'\bcurb\b', 'kerb'), (r'\bpoint\b', ','), (r'\ba\b', '1')]
+GLEICH_EN = [(r'\b9 11\b', '911'), (r'\b13 oh 3\b', '1303'), (r'\bcavalo\b', 'cavallo'), (r'\bvector\b', 'vektor'), (r'\btires\b', 'tyres'), (r'\bliters\b', 'litres'), (r'\bmulti ?colou?red\b', 'multicoloured'), (r'\bcolored\b', 'coloured'), (r'\bmc laren\b', 'mclaren'), (r'\bredbull\b', 'red bull'), (r'\bkilos\b', 'kg'), (r'\bkilograms\b', 'kg'), (r'\bcurb\b', 'kerb'), (r'\bpoint\b', ','), (r'\ba\b', '1')]
 
 
 def aehnlich(a, b):

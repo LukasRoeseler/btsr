@@ -3,9 +3,9 @@
   function stimmenAlleSaetze(spr) {
     const de = spr === 'de', S = { funk: new Set(), sprecher: new Set(), beifahrer: new Set() }, F = (s) => S.funk.add(s), N = (s) => S.sprecher.add(s), B = (s) => S.beifahrer.add(s);
     const m = { lang, einr: ansagenEinreihen, an: Object.assign({}, ansageAn), statusAn, statusFeld, statusAbstand, statusBestZeit, zustand: ansagenZustand, uhr: rennZeitJetzt, latch: Object.assign({}, ansageLatch), q: ansageWarteschlange, ev: rennEreignisAn.damage,
-      rs: raceState, rm: raceMode, rl: raceLimit, rt: raceLapTimes, ab: raceStartedAt, dmg: damage, ty: tyres, fu: fuel, hud: showHudToast, batt: new Set(batteryLatchSet), krit: new Set(batteryKritLatchSet), blink: typeof blinkCar === 'function' ? blinkCar : null };
+      pakete: ST.pakete, rs: raceState, rm: raceMode, rl: raceLimit, rt: raceLapTimes, ab: raceStartedAt, dmg: damage, ty: tyres, fu: fuel, hud: showHudToast, batt: new Set(batteryLatchSet), krit: new Set(batteryKritLatchSet), blink: typeof blinkCar === 'function' ? blinkCar : null };
     try {
-      lang = spr;
+      lang = spr; ST.pakete = {};   // sonst stuende fuer eine Marke ohne Aufnahme schon "Wagen" im Satz (stimmeKennt), und der Test saehe sie nicht
       // Renningenieur: Runden, Sektoren, Warnungen, Status
       for (let z = 0; z < 36000; z += z < 2100 ? 1 : 37) F(lapSpeechText(z * 100, z % 3 === 0));
       for (let nr = 1; nr <= 10; nr++) for (let z = nr; z < 2500; z += 11) F(sektorAnsageText(nr, z * 100));
@@ -42,7 +42,7 @@
       for (const w of VF_RALLYE_WEITEN) B(w + '.'); for (const surf of Object.keys(VF_RALLYE_BELAGWORT)) B(vfRallyeSprechText({ typ: 'belag', surf }, spr)); for (const n of [{ typ: 'wetter', mod: 'schnee' }, { typ: 'wetter' }, { typ: 'kuppe' }]) B(vfRallyeSprechText(n, spr));
       for (const w of ['funk', 'beifahrer']) S[w].add(STIMME_PROBE[w][spr]);
     } finally {
-      lang = m.lang; ansagenEinreihen = m.einr; Object.assign(ansageAn, m.an); statusAn = m.statusAn; statusFeld = m.statusFeld; statusAbstand = m.statusAbstand; statusBestZeit = m.statusBestZeit; ansagenZustand = m.zustand; rennZeitJetzt = m.uhr; Object.assign(ansageLatch, m.latch); ansageWarteschlange = m.q; rennEreignisAn.damage = m.ev;
+      ST.pakete = m.pakete; lang = m.lang; ansagenEinreihen = m.einr; Object.assign(ansageAn, m.an); statusAn = m.statusAn; statusFeld = m.statusFeld; statusAbstand = m.statusAbstand; statusBestZeit = m.statusBestZeit; ansagenZustand = m.zustand; rennZeitJetzt = m.uhr; Object.assign(ansageLatch, m.latch); ansageWarteschlange = m.q; rennEreignisAn.damage = m.ev;
       raceState = m.rs; raceMode = m.rm; raceLimit = m.rl; raceLapTimes = m.rt; raceStartedAt = m.ab; damage = m.dmg; tyres = m.ty; fuel = m.fu; showHudToast = m.hud; if (m.blink) blinkCar = m.blink;
       batteryLatchSet.clear(); batteryKritLatchSet.clear(); for (const c of m.batt) batteryLatchSet.add(c); for (const c of m.krit) batteryKritLatchSet.add(c);
     }
@@ -105,6 +105,19 @@
       }
     } finally { audioCtx = m.ctx; ST.pakete = m.pakete; ST.puffer = m.puffer; ST.log = m.log; rennstandStimmenModus = m.modus; rennstandWebSpeechVerfuegbar = m.da; ansagenPufferSpielen = m.spiel; ansagenTextSpielen = m.text; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'automatisch, nur Aufnahmen, nur Gerätestimme, mit und ohne Stimme im Gerät, abgebrochen = still' };
+  });
+
+  stAdd('Stimmen v2.1.25: eine Marke ohne Aufnahme heißt „Wagen“, statt den ganzen Satz der Gerätestimme zu geben', () => {
+    const f = [], m = { p: ST.pakete, modus: rennstandStimmenModus, da: rennstandWebSpeechVerfuegbar }, x = { farbeId: 'rot', modellId: 'ferrari' }, marke = RENNSTAND_MODELLWORT.de.ferrari;
+    const pruef = (was, soll) => { const ist = ansageAuto(x, 'de', true); if (ist !== soll) f.push(was + ': ' + ist + ' statt ' + soll); };
+    try {
+      rennstandStimmenModus = 'auto'; rennstandWebSpeechVerfuegbar = () => true;
+      ST.pakete = {}; pruef('Paket noch nicht da', 'der rote ' + marke);
+      ST.pakete = { sprecher_de: stimmeTestPaket('der rote ' + marke.toLowerCase() + '.', 'der rote wagen.') }; pruef('mit Aufnahme', 'der rote ' + marke);
+      ST.pakete = { sprecher_de: stimmeTestPaket('der rote ferrari.', 'der rote wagen.') }; pruef('umbenannt, nicht gesprochen', 'der rote Wagen');
+      rennstandStimmenModus = 'browser'; pruef('nur Gerätestimme', 'der rote ' + marke);
+    } finally { ST.pakete = m.p; rennstandStimmenModus = m.modus; rennstandWebSpeechVerfuegbar = m.da; }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'mit Aufnahme, ohne Aufnahme, Paket fehlt noch, nur Gerätestimme' };
   });
 
   stAdd('Stimmen v2.1.21: passt das Verzeichnis nicht zum Ton (Zwischenspeicher nach einem Update), wird beides frisch geholt', async () => {

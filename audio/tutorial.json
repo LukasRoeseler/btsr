@@ -93,9 +93,9 @@
     },
     "motor": {
       "datei": "tutorial_motor_de.ogg",
-      "dauer": 2.52,
-      "text": "Der Motorsound wird nun geändert zu Ford Mustang.",
-      "sprech": "Der Motorsound wird nun geändert zu Ford Mas Täng."
+      "dauer": 2.65,
+      "text": "Der Motorsound wird nun geändert zu FMC Stallion.",
+      "sprech": "Der Motorsound wird nun geändert zu FMC Stallion."
     },
     "garage": {
       "datei": "tutorial_garage_de.ogg",
@@ -366,9 +366,9 @@
     },
     "motor": {
       "datei": "tutorial_motor_en.ogg",
-      "dauer": 2.09,
-      "text": "The engine sound will now change to Ford Mustang.",
-      "sprech": "The engine sound will now change to Ford Mustang."
+      "dauer": 2.52,
+      "text": "The engine sound will now change to FMC Stallion.",
+      "sprech": "The engine sound will now change to FMC Stallion."
     },
     "garage": {
       "datei": "tutorial_garage_en.ogg",
