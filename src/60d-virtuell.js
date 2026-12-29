@@ -8825,8 +8825,9 @@
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
     vfSchattenMerken(VF.schatte, schM, fez.rad4 ? aufbau : lage, M);   // v2.0.15: im Sprung liegt der Aufbau ueber der Fahrbahn, das Rechteck geht mit (sonst ab etwa 2 m Hoehe Reste in der Karte)
     matrix(aufbau);
+    const wischerMat = (typeof vfWischerMatrizen === 'function') ? vfWischerMatrizen(M, aufbau, false) : null;
     const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
-    if (SQ.schattenPuffer && !M.wrackW && !M.stellW && !M.animW) {
+    if (SQ.schattenPuffer && !M.wrackW && !M.stellW && !M.animW && !wischerMat) {
       if (vfGl2VaoHolen(gl, SQ.schattenPuffer, SP.ap, () => {
         gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
         gl.enableVertexAttribArray(SP.ap);
@@ -8849,7 +8850,7 @@
       // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
       let eckeAlt = -1;
       for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
-        if (M.wrackW || M.stellW || M.animW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau);   // v1.8.13 / v1.9.99: Wrackteile, Ruder & Animationen mit eigener Lage
+        if (M.wrackW || M.stellW || M.animW || wischerMat) matrix((t._wischer && wischerMat && wischerMat[t._wischer]) || (M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau);   // v1.8.13 / v1.9.99 / v2.1.33: Wrackteile, Ruder, Wischer & Animationen mit eigener Lage
         const e0 = t.ecke0 || 0;
         if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
         gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
@@ -9056,6 +9057,10 @@
     if (!t) return t;
     if (meta) {
       if (meta.lenkrad && Array.isArray(meta.lenkrad.teile) && meta.lenkrad.teile.indexOf(t.name) >= 0) t._lenkrad = true;
+      if (meta.wischer) {
+        if (t.name === meta.wischer.arm) t._wischer = 'arm';
+        else if (t.name === meta.wischer.blatt) t._wischer = 'blatt';
+      }
       if (Array.isArray(meta.cockpitAusblenden) && meta.cockpitAusblenden.indexOf(t.name) >= 0) t._fahrer = true;
     }
     if (t._meta) return t;
@@ -9163,7 +9168,7 @@
     const map = new Map(), liste = [];
     for (let i = 0; i < teile.length; i++) {
       const t = vfTeilMeta(teile[i]);
-      if (!istRad && (t.prop || t.nabe || t._lenkrad || t._fahrer || t._figur)) { liste.push([t]); continue; }
+      if (!istRad && (t.prop || t.nabe || t._lenkrad || t._wischer || t._fahrer || t._figur)) { liste.push([t]); continue; }
       const rKey = istRad ? (t.achse || '') + '|' + t._felge
         : ((t.rolle === 'scheinwerfer' || t.rolle === 'ruecklicht') ? t.rolle : '') + '|' + (t._innen ? 1 : 0) + '|' + (t._lack ? 1 : 0) + '|' + t._klarKat;
       const schl = (uint32Ok ? '0' : (t.ecke0 || 0)) + '|' + t.tex + '|' + rKey;
@@ -15168,6 +15173,8 @@
       const lr = M.meta.lenkrad, p = lr.pivot, tilt = (lr.tilt_deg || 18) * Math.PI / 180;
       nativeLenkW = vfKette(aufbau, vfT(p[0], p[1], p[2]), vfRx(tilt), vfRz((lenkWinkel || 0) * (lr.faktor || 2.6)), vfRx(-tilt), vfT(-p[0], -p[1], -p[2]));
     }
+    // v2.1.33: Originale 3D-Scheibenwischer-Teile (arm/blatt) entlang gekruemmter 3D-Windschutzscheibe animieren.
+    const wischerMat = (typeof vfWischerMatrizen === 'function') ? vfWischerMatrizen(M, aufbau, vrCockpit) : null;
     // v1.7.32 / v1.8.203 / v1.8.220 (Leistung): vorberechnete Teilmerkmale + gebuendelte Teilgruppen ohne RegExp je Bild.
     // v2.1.12 (Ultra): Pro-Auto PBR ORM- & Fugen-Normalmap an Einheiten 6 & 5 fuer Haupt-Karosserieteile.
     const hatPbr = !!(T.u3 && u.pbrOrm && M.pbrTex && M.pbrOrm);
@@ -15193,6 +15200,7 @@
       const teilTint = lackTeil ? lackTint : (istSw && lk > 0 ? swTint : (istRl && (lk > 0 || bremst) ? VF_TINT_RL : VF_WEISS));
       const teilKlar = vfTeilKlar(t, ((M.livree && t.tex === M.livree.paint) ? klarLack : 0.5) * ((lackEig && t.tex === lackEig.tex) ? lackEig.glanz : 1));
       const teilW = (t._lenkrad && nativeLenkW) ? nativeLenkW
+        : (t._wischer && wischerMat && wischerMat[t._wischer]) ? wischerMat[t._wischer]
         : (M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau;
       if (u.uVrCut && ckMetaCut) {
         const hit = vrCutTeileRe.test(String(t.name || ''));
@@ -15313,7 +15321,7 @@
     // v2.1.27: Exakte Scheiben- & Wischer-Uniforms fuer das aktuelle Modell M sowie uInnenPass im Cockpit aktiv lassen!
     if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
     if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
-      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0.7], g2: [0.6, -1.0, 1.0, 0.08] };
+      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0.7], g2: [0, 0.25, 0.87, 0] };
       gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
       if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
       if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);

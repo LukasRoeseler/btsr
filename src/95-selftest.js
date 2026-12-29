@@ -56260,3 +56260,59 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.1.33: Porsche 992 GT3 R Original-Wischer-Prototyp (3-DOF Scheibenkruemmungs-Kinematik, Regen-Sync & andere Autos unberuehrt)
+  stAdd('v2.1.33: p992gt3r Original-Wischer-Animation (3-DOF Glas-Anlage, A-Saeulen-Abstand, Regen-Sync, kein Fremd-Wischer)', async () => {
+    const f = [], mass = [];
+    try {
+      const mA = await (await fetch('img/autos/p992gt3r/auto.json')).json();
+      const mP = await (await fetch('img/autos/p992gt3r/auto_perf.json')).json();
+      const w = mA && mA.wischer;
+      if (!w || w.arm !== 'EXT_Mechanics_1' || w.blatt !== 'EXT_Mechanics_0') f.push('p992gt3r auto.json wischer fehlt/falsch');
+      for (const nm of ['EXT_Mechanics_1', 'EXT_Mechanics_0']) {
+        if (!mA.teile.some((t) => t.name === nm)) f.push('auto.json fehlt ' + nm);
+        if (!mP.teile.some((t) => t.name === nm)) f.push('auto_perf.json fehlt ' + nm);
+      }
+      if (typeof vfWischerProfil !== 'function' || typeof vfWischerKinematikLoessen !== 'function') {
+        f.push('Wischer-Kinematik-Funktionen fehlen');
+      } else if (w) {
+        const fakeM = { meta: mA, d: mA.physik };
+        const C = vfWischerProfil(fakeM);
+        if (!C) f.push('vfWischerProfil liefert null');
+        else {
+          let minGapAll = Infinity, maxTopX = 0, maxJointErr = 0;
+          const mulPt = (mat, p) => [
+            mat[0] * p[0] + mat[4] * p[1] + mat[8] * p[2] + mat[12],
+            mat[1] * p[0] + mat[5] * p[1] + mat[9] * p[2] + mat[13],
+            mat[2] * p[0] + mat[6] * p[1] + mat[10] * p[2] + mat[14],
+          ];
+          for (const deg of [-49, -30, -15, 0, 15, 30, 45]) {
+            const k = vfWischerKinematikLoessen(C, deg * Math.PI / 180, 0, 0);
+            const jArm = mulPt(k.matArm, C.J0);
+            const jBld = mulPt(k.matBlatt, C.J0);
+            const jErr = Math.hypot(jArm[0] - jBld[0], jArm[1] - jBld[1], jArm[2] - jBld[2]);
+            if (jErr > maxJointErr) maxJointErr = jErr;
+            if (Math.abs(k.bTop[0]) > maxTopX) maxTopX = Math.abs(k.bTop[0]);
+            for (const lp0 of C.lips) {
+              const lp = mulPt(k.matBlatt, lp0);
+              const g = vwGlasGap(w, lp);
+              if (!isFinite(g)) f.push('NaN gap bei ' + deg);
+              if (g < minGapAll) minGapAll = g;
+            }
+          }
+          if (maxJointErr > 0.0005) f.push('Arm-Blatt-Gelenk klafft: ' + (maxJointErr * 1000).toFixed(2) + ' mm');
+          if (minGapAll < 0.0004) f.push('Wischerlippe sticht ins Glas: ' + (minGapAll * 1000).toFixed(2) + ' mm');
+          if (maxTopX > 0.635) f.push('Wischerspitze trifft A-Saeule: x=' + maxTopX.toFixed(3));
+          // Regen-Shader-Uniform-Check: ohne Wischer -> g2[3]=0; anderes Auto unberuehrt
+          const mVan = await (await fetch('img/autos/vantagegte/auto.json')).json();
+          if (mVan && mVan.wischer) f.push('vantagegte darf noch keinen wischer haben');
+          const sdVan = vfWischerShaderDaten({ meta: mVan, d: mVan.physik });
+          if (sdVan.g2[3] !== 0) f.push('Fremdauto hat g2.w=' + sdVan.g2[3]);
+          mass.push('Gelenk=' + (maxJointErr * 1000).toFixed(2) + ' mm, minLipGap=' + (minGapAll * 1000).toFixed(2) + ' mm, maxTopX=' + maxTopX.toFixed(3) + ' m, Fremdautos unberuehrt');
+        }
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
