@@ -2407,10 +2407,10 @@
       // unter EN/ES rot, ohne dass etwas kaputt ist.
       const de = lang === 'de';
       const soll = de
-        ? { best: 'Bestzeit', rest: 'Noch 8 Runden', tank: 'Tank 66 Liter',
-            schaden: 'Schaden 20 Prozent', reifen: 'Reifen' }
-        : { best: 'Best lap', rest: '8 laps to go', tank: 'Fuel 66 litres',
-            schaden: 'Damage 20 percent', reifen: 'Tyres' };
+        ? { best: 'Bestzeit', rest: 'Noch 8 Runden', tank: 'Tank: 66 Liter',
+            schaden: 'Schaden: 20 Prozent', reifen: 'Reifen' }
+        : { best: 'Best lap', rest: '8 laps to go', tank: 'Fuel: 66 litres',
+            schaden: 'Damage: 20 percent', reifen: 'Tyres' };
       if (statusBestZeit() !== 11000) schlecht.push('Bestzeit ' + statusBestZeit() + ' statt 11000');
       if (statusRest() !== soll.rest) schlecht.push('Rest ' + statusRest() + ' statt ' + soll.rest);
       const text = statusAnsageText();
@@ -5512,8 +5512,7 @@
   // 10 %. Geprueft wird deshalb eine FOLGE von Zustaenden, und die Gegenproben sind die
   // Wiederholungen, bei denen nichts kommen darf.
   //
-  // Ohne Stimme im System kaeme nichts zurueck; der Aufbau haengt deshalb eine Attrappe
-  // ein. Geprueft wird die Regel, nicht das Betriebssystem.
+  // Geprueft wird die Regel, nicht die Stimme: der Aufbau haelt den Satz fest, statt zu sprechen.
   stAdd('Ansagen: jede Meldung einmal, und erst nach Erholung wieder', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.ansagenFolge) {
       return { skip: true, mass: 'ansagenFolge nicht vorhanden' };
@@ -5626,102 +5625,9 @@
              mass: gefallen + ' Meldungen, ' + r.gesagt.length + ' Saetze (soll 0 und 0)' };
   });
 
-  // ---- Ohne speechSynthesis: dieselbe Regel zieht die richtige Aufnahme -------------
-  //
-  // BESTELLT: "einen Funk-Filter draufsetzen, sodass es auch klappt, wenn ein Browser es
-  // nicht unterstuetzt." Dieselbe Zustandsfolge wie im Test darueber (dieselben fuenf
-  // Meldungen, derselbe Fall-und-Erholung), aber diesmal OHNE speechSynthesis im
-  // Fenster. Die Aufnahme greift seit der Korrektur oben ohnehin IMMER zuerst - dieser
-  // Test bleibt trotzdem stehen, weil er den Fall abdeckt, in dem es gar keine
-  // Live-Stimme gibt, mit der man sich verwechseln koennte. Wichtig ist der SCHLUESSEL:
-  // 'rain' hat zwei Aufnahmen (an/aus), und eine falsche Zuordnung wuerde "es regnet"
-  // abspielen, wenn der Regen gerade aufhoert.
-  stAdd('Ansagen ohne speechSynthesis: die richtige Aufnahme je Meldung', () => {
-    if (!window.OMEGA_TEST || !OMEGA_TEST.ansagenFunkProbe) {
-      return { skip: true, mass: 'ansagenFunkProbe nicht vorhanden' };
-    }
-    const voll = { health: 1, fuel: 1, tyre: 1, rain: false };
-    const folge = [
-      voll,
-      { health: 0.5, fuel: 0.5, tyre: 0.5, rain: false },
-      { health: 0.08, fuel: 1, tyre: 1, rain: false },   // Schaden faellt
-      { health: 0.05, fuel: 1, tyre: 1, rain: false },   // Gegenprobe: nicht nochmal
-      { health: 0.03, fuel: 0.09, tyre: 1, rain: false },// Tank faellt
-      { health: 1, fuel: 0.05, tyre: 0.07, rain: true }, // Reifen und Regen an
-      { health: 1, fuel: 1, tyre: 1, rain: true },       // Gegenprobe: Regen steht
-      voll,                                              // Regen hoert auf
-      { health: 0.05, fuel: 1, tyre: 1, rain: false },   // Schaden wieder scharf
-    ];
-    const r = OMEGA_TEST.ansagenFunkProbe(folge);
-    const schluessel = r.abgespielt.map((m) => (m || '').split('/')[0]);
-    const soll = ['damage', 'fuel', 'tyre', 'rainstart', 'rainstop', 'damage'];
-    const schlecht = [];
-    if (schluessel.length !== soll.length) {
-      schlecht.push(schluessel.length + ' Aufnahmen statt ' + soll.length);
-    }
-    for (let i = 0; i < Math.min(schluessel.length, soll.length); i++) {
-      if (schluessel[i] !== soll[i]) {
-        schlecht.push('Schritt ' + i + ': "' + schluessel[i] + '" statt "' + soll[i] + '"');
-      }
-    }
-    return { ok: schlecht.length === 0,
-             mass: schluessel.join(' ') + ' (Umgebung hatte speechSynthesis: '
-                   + r.hatteSpeechEcht + ')' + (schlecht.length ? ' || ' + schlecht.join('; ') : '') };
-  });
-
-  // ---- Die Aufnahme hat Vorrang, auch mit speechSynthesis im Fenster ---------------
-  //
-  // BESTELLT (Korrektur): "Aufnahmen immer benutzen." Vorher griff die Aufnahme nur,
-  // wenn der Browser gar kein speechSynthesis hatte - das war praktisch nie der Fall,
-  // der Funk-Klang also so gut wie nie zu hoeren. Diese Probe haelt BEIDE Wege
-  // gleichzeitig bereit und prueft, dass die Aufnahme gezogen wird, nicht die
-  // Live-Stimme.
-  stAdd('Ansagen: die Aufnahme hat Vorrang vor der Live-Stimme', () => {
-    if (!window.OMEGA_TEST || !OMEGA_TEST.ansagenVorrangProbe) {
-      return { skip: true, mass: 'ansagenVorrangProbe nicht vorhanden' };
-    }
-    const r = OMEGA_TEST.ansagenVorrangProbe();
-    const schlecht = [];
-    if (r.fiel.indexOf('damage') < 0) schlecht.push('damage ist nicht gefallen');
-    if (r.abgespielt.length !== 1 || r.abgespielt[0] !== 'damage/de') {
-      schlecht.push('Aufnahme ' + JSON.stringify(r.abgespielt) + ' statt ["damage/de"]');
-    }
-    if (r.gesagt.length !== 0) {
-      schlecht.push('Live-Stimme wurde trotzdem gerufen: ' + r.gesagt.join(', '));
-    }
-    return { ok: schlecht.length === 0,
-             mass: 'gefallen: ' + r.fiel.join(',') + ' | Aufnahme: ' + r.abgespielt.join(',')
-                 + ' | Live-Saetze: ' + r.gesagt.length
-                 + (schlecht.length ? ' || ' + schlecht.join('; ') : '') };
-  });
-
-  // ---- Jede der Meldungen hat eine Aufnahme in beiden Sprachen --------------------
-  //
-  // Statischer Gegencheck zur Regel oben: die Regel kann den richtigen SCHLUESSEL
-  // ziehen und trotzdem leer ausgehen, wenn audio/voice.json eine Sprache oder eine
-  // Meldung vergisst. tools/voice_synth.py schreibt die Datei; dieser Test haelt sie
-  // gegen die Schluessel, die ansage()/ansagenPruefen() tatsaechlich benutzen.
-  stAdd('Ansage-Aufnahmen: alle Meldungen, beide Sprachen, im Manifest', async () => {
-    if (location.protocol === 'file:') {
-      return { skip: true, mass: 'ohne Server kein Manifest' };
-    }
-    let man;
-    try {
-      man = await fetch('audio/voice.json', { cache: 'reload' }).then((r) => r.json());
-    } catch (e) { return { skip: true, mass: 'Manifest nicht ladbar: ' + e.message }; }
-    const erwartet = ['damage', 'fuel', 'tyre', 'rainstart', 'rainstop', 'battery'];
-    const schlecht = [];
-    for (const k of erwartet) {
-      if (!man[k]) { schlecht.push(k + ' fehlt ganz'); continue; }
-      for (const spr of ['de', 'en']) {
-        if (!man[k][spr]) schlecht.push(k + '/' + spr + ' fehlt');
-      }
-    }
-    for (const k of Object.keys(man)) if (erwartet.indexOf(k) < 0) schlecht.push(k + ' unerwartet im Manifest');
-    return { ok: schlecht.length === 0,
-             mass: erwartet.length + ' Meldungen x 2 Sprachen geprueft'
-                   + (schlecht.length ? ' || ' + schlecht.join('; ') : '') };
-  });
+  // v2.1.21: "Ansagen ohne speechSynthesis: die richtige Aufnahme je Meldung", "die Aufnahme hat Vorrang vor der
+  // Live-Stimme" und "alle Meldungen, beide Sprachen, im Manifest" stehen jetzt in 98v-stimmen-test.js: eine Meldung waehlt
+  // keine Aufnahme mehr aus, sie baut ihren Satz, und dort wird JEDER Satz der App gegen die Aufnahmen geprueft.
 
   // ---- Gaskennlinie und Anfahrschub ----
   //
@@ -8527,77 +8433,46 @@
                    + (schlecht.length ? ' || ' + schlecht.join('; ') : '') };
   });
 
-  // ---- Rundenzeit aus Clips (App ohne speechSynthesis) ----
-  stAdd('Rundenansage aus Clips: Folge stimmt, alle Clips im Manifest', async () => {
-    const f = [];
-    const soll = [[12400, false, '12 komma 4'], [63200, false, 'minute 3 komma 2'],
-                  [125000, true, '2 minuten 5 komma 0 bestzeit'], [59960, false, 'minute 0 komma 0'],
-                  [9040, false, '9 komma 0']];
-    for (const [ms, b, text] of soll) {
-      const ist = lapClipFolge(ms, b).join(' ');
-      if (ist !== text) f.push(ms + ': "' + ist + '" statt "' + text + '"');
-    }
-    if (location.protocol !== 'file:') {
-      try {
-        const man = await fetch('audio/zahlen.json', { cache: 'reload' }).then((r) => r.json());
-        const noetig = ['komma', 'minute', 'minuten', 'bestzeit'];
-        for (let n = 0; n <= 60; n++) noetig.push(String(n));
-        for (const spr of ['de', 'en']) {
-          const fehlt = noetig.filter((k) => !(man[spr] && man[spr][k]));
-          if (fehlt.length) f.push(spr + ' fehlt: ' + fehlt.slice(0, 5).join(','));
-        }
-      } catch (e) { f.push('zahlen.json: ' + e.message); }
-    }
-    return { ok: !f.length, mass: f.length ? f.join('; ') : '5 Zeiten richtig zerlegt, 65 Clips je Sprache' };
-  });
-
   // ---- Ansage: jede Aeusserung bricht die vorherige ab ----
   //
   // Zwei Runden kurz hintereinander duerfen sich nicht stapeln, sonst laeuft die Stimme
   // nach und sagt die vorletzte Zeit, waehrend man schon in der naechsten Runde ist.
-  // Geprueft wird an den Zaehlern und nicht am Lautsprecher: ob wirklich Ton kommt, haengt
-  // an den Stimmen des Systems, aber DASS vor jeder Aeusserung abgebrochen wird, ist eine
-  // Eigenschaft des Codes.
+  // Geprueft wird mit einer Stimme, die erst aufhoert, wenn ihr Satz nicht mehr gilt - nicht
+  // am Lautsprecher: DASS vor jeder Aeusserung abgebrochen wird, ist eine Eigenschaft des Codes.
   // v1.3.39: gilt mit "Ansagen in Warteschlange" AUS (das Verhalten vor PR #11). Mit
   // Warteschlange prueft das "Ansagen v1.3.39: Warteschlange abschaltbar ...".
-  stAdd('Ansage: stapelt sich nicht', () => {
-    if (!window.OMEGA_TEST || !OMEGA_TEST.ansage || typeof speakLap !== 'function') {
-      return { skip: true, mass: 'Messaufbau nicht vorhanden' };
-    }
-    if (!('speechSynthesis' in window)) return { skip: true, mass: 'keine Sprachausgabe' };
-    const el = $('setting-announce');
-    const merk = el ? el.checked : null;
-    const qEl = $('setting-announce-queue');
-    const merkQ = qEl ? qEl.checked : null;
+  stAdd('Ansage: stapelt sich nicht', async () => {
+    const el = $('setting-announce'), qEl = $('setting-announce-queue');
+    if (!window.OMEGA_TEST || !OMEGA_TEST.ansage || !el || !qEl) return { ok: false, mass: 'Messaufbau oder Schalter fehlt' };
+    const merk = { an: el.checked, q: qEl.checked, ton: soundEnabled, sprechen: ansagenSprechen }, gesagt = [], f = [];
+    const setze = (x, an) => { if (x.checked !== an) { x.checked = an; x.dispatchEvent(new Event('change', { bubbles: true })); } };
+    const kurz = () => new Promise((r) => setTimeout(r, 40));
     try {
-      if (qEl && qEl.checked) { qEl.checked = false; qEl.dispatchEvent(new Event('change', { bubbles: true })); }
-      if (el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }
-      const vor = OMEGA_TEST.ansage();
-      speakLap(58300, false);
+      soundEnabled = true; setze(qEl, false); setze(el, true);
+      ansagenSprechen = async (text, spr, wer, o) => { gesagt.push({ text, gilt: o.gueltig }); while (o.gueltig()) await new Promise((r) => setTimeout(r, 10)); return false; };
+      const vor = OMEGA_TEST.ansage().cancels;
+      speakLap(58300, false); await kurz();
+      if (gesagt.length !== 1 || !gesagt[0].gilt()) f.push('erste Rundenzeit spricht nicht');
       speakLap(59100, true);
-      const nach = OMEGA_TEST.ansage();
-      const rufe = nach.calls - vor.calls;
-      const abbr = nach.cancels - vor.cancels;
-      // Und die Gegenprobe: ausgeschaltet darf gar nichts passieren.
-      if (el) { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); }
-      speakLap(60000, false);
-      const aus = OMEGA_TEST.ansage();
-      const stillRufe = aus.calls - nach.calls;
-      const ok = rufe === 2 && abbr === 2 && stillRufe === 0 && !ansagenWarten();
-      return { ok, mass: '(ohne Warteschlange) ' + rufe + ' Aeusserungen, ' + abbr + ' Abbrueche, ausgeschaltet '
-                         + stillRufe + ' Aeusserungen' };
+      if (gesagt[0] && gesagt[0].gilt()) f.push('die zweite beendet die erste nicht');
+      await kurz();
+      if (gesagt.length !== 2 || !gesagt[1].gilt()) f.push('zweite Rundenzeit spricht nicht (' + gesagt.length + ')');
+      const abbr = OMEGA_TEST.ansage().cancels - vor;
+      if (abbr !== 2) f.push(abbr + ' Abbrueche statt 2');
+      // Zwei im selben Augenblick: nur die letzte wird ueberhaupt gesprochen.
+      speakLap(51000, false); speakLap(52000, false); await kurz();
+      if (gesagt.length !== 3 || !/^52[.,]0$/.test(gesagt[2].text)) f.push('zwei zugleich: ' + gesagt.slice(2).map((x) => x.text).join(' / '));
+      // Und die Gegenprobe: ausgeschaltet wird die laufende still, und es kommt keine neue.
+      setze(el, false);
+      if (gesagt.some((x) => x.gilt())) f.push('ausgeschaltet spricht weiter');
+      speakLap(60000, false); await kurz();
+      if (gesagt.length !== 3) f.push('ausgeschaltet kommt eine neue');
+      if (ansagenWarten()) f.push('es wartet noch etwas');
+      return { ok: !f.length, mass: f.length ? f.join('; ') : '(ohne Warteschlange) jede neue Zeit beendet die laufende, zugleich nur die letzte, ausgeschaltet still' };
     } finally {
-      if (el && merk !== null) {
-        el.checked = merk;
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if (qEl && merkQ !== null && qEl.checked !== merkQ) {
-        qEl.checked = merkQ;
-        qEl.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      // Eine stumm geschaltete Stimme meldet kein Ende: nicht als laufend liegen lassen.
-      lapAnsageBeendet(); lapAnsageRuheBis = 0;
+      ansagenSprechen = merk.sprechen; soundEnabled = merk.ton;
+      setze(el, merk.an); setze(qEl, merk.q);
+      ansagenReset(); lapAnsageBeendet(); lapAnsageRuheBis = 0;
     }
   });
 
@@ -8639,7 +8514,7 @@
       f.push('anders gespeichert als setting-announce');
     }
     const merk = { q: qEl.checked, sound: soundEnabled, verfall: ansageLapVerfallMs,
-      an: Object.assign({}, ansageAn), fuelClip: voiceBuffers.fuel };
+      an: Object.assign({}, ansageAn), modus: rennstandStimmenModus };
     const echteStimme = window.speechSynthesis;
     const gesagt = []; let abbrueche = 0, laufend = null;
     const setzeQ = (an) => { qEl.checked = an; qEl.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -8648,7 +8523,7 @@
     const bis = async (fn, ms) => { const t0 = performance.now(); while (!fn() && performance.now() - t0 < ms) await warte(20); return fn(); };
     try {
       soundEnabled = true;
-      delete voiceBuffers.fuel;   // Tankmeldung als Text, damit die Attrappe sie hoert
+      rennstandStimmenModus = 'browser';   // nur die Stimme des Geraets: die Attrappe hoert jeden Satz
       ansageAn.lap = true; ansageAn.fuel = true; ansageAn.rain = true;
       ansagenReset(); lapAnsageRuheBis = 0;
       // Stimme, die erst beim Abbruch endet (ein "langer Satz").
@@ -8659,8 +8534,9 @@
 
       // ---- AUS: keine Schlange, kein Nachsehen ----
       setzeQ(false);
-      speakLap(7000, false); speakLap(7100, false);
+      speakLap(7000, false); await warte(30); speakLap(7100, false);
       if (rennAnsagen.jobs.length || rennAnsagen.timer !== null || rennAnsagen.aktiv) f.push('AUS: Schlange laeuft');
+      await warte(30);   // die Stimme kommt einen Wimpernschlag nach dem Aufruf (die Aufnahmen werden asynchron geholt)
       if (gesagt.length !== 2) f.push('AUS: ' + gesagt.length + ' statt 2 Rundenzeiten sofort');
       ansage('fuel', 'Tank fast leer');
       if (rennAnsagen.jobs.length || rennAnsagen.timer !== null) f.push('AUS: Meldung wartet');
@@ -8727,7 +8603,7 @@
       Object.assign(ansageAn, merk.an);
       if (qEl.checked !== merk.q) setzeQ(merk.q);
       soundEnabled = merk.sound;
-      if (merk.fuelClip) voiceBuffers.fuel = merk.fuelClip;
+      rennstandStimmenModus = merk.modus;
     }
     return { ok: !f.length, mass: f.length ? f.join('; ')
       : 'AUS: sofort, keine Schlange; AN: Verfall nach ' + merk.verfall + ' ms, Ausschalten sofort still' };
@@ -13713,7 +13589,7 @@
         if (e.text !== TUT_SPRUCH[k]) f.push('Wortlaut weicht ab: ' + k);
         if (!/^tutorial_\w+_de\.ogg$/.test(e.datei || '')) f.push('Datei: ' + k);
         // Getrennter Sprechtext; "Tutorial" heisst gesprochen und auf der Karte "Einfuehrung",
-        // englische Woerter bekommt Piper in Lautschreibung (GEMELDET: deutsch ausgesprochen).
+        // englische Woerter bekommt die Computerstimme in Lautschreibung (GEMELDET: deutsch ausgesprochen).
         if (typeof e.sprech !== 'string' || !e.sprech) f.push('Sprechtext fehlt: ' + k);
         else if (/Tutorial|\bApp\b|Gamepad|Arcade|OmegaSim|Mustang|Crew/.test(e.sprech)) f.push('Sprechtext mit englischer Schreibung: ' + k);
         if (/Tutorial/.test(TUT_SPRUCH[k])) f.push('Ansagetext sagt Tutorial: ' + k);
@@ -20874,8 +20750,8 @@
   //
   // GEFAHREN WIRD UEBER playerLapCrossed(), den echten Weg. Ein Prueflauf, der speakLap()
   // direkt riefe, prueefte die Stimme und nicht die Bedingung, an der es lag.
-  // v1.3.39 (PR #11): zweimal gefahren. Ohne Warteschlange wie bisher synchron; mit
-  // Warteschlange spricht die Schlange asynchron - dann wird mit einer Attrappe, die
+  // v1.3.39 (PR #11): zweimal gefahren. Ohne Warteschlange zaehlt der Satz, den die Runde baut; mit
+  // Warteschlange spricht die Schlange nacheinander - dann wird mit einer Attrappe, die
   // ein Ende meldet, auf die leere Schlange gewartet und dieselbe Erwartung geprueft.
   // Absichtlich so gewaehlt, dass die MITTLERE Runde die schnellste ist: damit zeigt sich,
   // ob die Bestzeit an der Zeit haengt und nicht an der Reihenfolge.
@@ -20894,18 +20770,14 @@
       if (!r1) return { skip: true, mass: 'kein Lauf' };
       r1.mass = '(ohne Warteschlange) ' + r1.mass;
       teile.push(r1);
-      // Die Attrappe der Probe meldet kein Ende: den letzten Satz als beendet buchen, sonst
-      // haelt lapAnsageAktuell die Schlange (und den Rennstand) fest.
       lapAnsageBeendet(); lapAnsageRuheBis = 0;
       // MIT Warteschlange: eigene Stimmen-Attrappe, die bis zum Leerlaufen der Schlange bleibt.
       setzeQ(true);
       ansagenReset();
       soundEnabled = true;
-      const echteStimme = window.speechSynthesis;
+      const sprechenEcht = ansagenSprechen;
       const gesagt = [];
-      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
-        speaking: false, pending: false, cancel() {},
-        speak(u) { gesagt.push(u.text); setTimeout(() => { if (u.onend) u.onend(); }, 10); } } });
+      ansagenSprechen = (text) => { gesagt.push(text); return new Promise((r) => setTimeout(r, 10, true)); };
       let r2;
       try {
         const roh = OMEGA_TEST.freieRundeProbe({ zeiten: [9000, 8000, 8500], eigeneStimme: true });
@@ -20921,8 +20793,7 @@
           + Math.round(performance.now() - t0) + ' ms';
       } finally {
         ansagenReset();
-        if (echteStimme) Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: echteStimme });
-        else delete window.speechSynthesis;
+        ansagenSprechen = sprechenEcht;
       }
       teile.push(r2);
       return { ok: teile.every((x) => x.ok), mass: teile.map((x) => x.mass).join(' || ') };
@@ -27044,45 +26915,37 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Vorschau, Zeitgrenze, Ruecknahme, Altdaten und Spanisch stimmen' };
   });
 
-  // Rennintro (80d-rennintro.js, PR #8): Reihenfolge der Ansage, jede Aufnahme im Manifest,
-  // einzelne fehlende Clips werden ausgelassen, Challenges ohne Intro, Fruehstart ab Intro.
-  stAdd('Rennintro v1.2.15: Folge, Manifest, fehlende Clips, Challenges, Fruehstart', async () => {
+  // Rennintro (80d-rennintro.js, PR #8): Reihenfolge und Wortlaut der Saetze, ein Satz ohne Aufnahme
+  // wird ausgelassen, Challenges ohne Intro, Fruehstart ab Intro. (Ob es zu jedem Satz Aufnahmen gibt: 98v.)
+  stAdd('Rennintro v1.2.15: Folge, fehlende Aufnahmen, Challenges, Fruehstart', async () => {
     const f = [];
-    const z = (n) => rennstandZahlFolge(n);
-    const soll = ['i:willkommen', 'i:modus_laps', 'i:distanz', ...z(5), 'i:runden', 'i:boxenstopps_keine',
-      'i:teilnehmer_einer', 'i:startposition', ...z(1), 'i:startposition_wagen', 'i:startfarbe_rot',
-      'i:startmodell_ferrari', 'i:wetter_trocken', 'i:bereit'];
-    const ist = rennintroFolge('laps', 5, 'dry', 0, [{ farbeId: 'rot', modellId: 'ferrari' }]);
-    if (JSON.stringify(ist) !== JSON.stringify(soll)) f.push('Rennen 5 Runden: ' + ist.join(' '));
-    const zeit = rennintroFolge('endurance', 1, 'rain', 2, [{ farbeId: 'keine', modellId: '' }, { farbeId: 'blau', modellId: 'bmw' }]);
-    for (const k of ['i:zeitlimit', 'i:minute', 'i:boxenstopps_anzahl', 'i:boxenstopps_pflicht', 'i:teilnehmer_anfang',
-      'i:teilnehmer_ende', 'i:startfarbe_unbekannt', 'i:startmodell_auto', 'i:startmodell_bmw', 'i:wetter_regen']) {
-      if (zeit.indexOf(k) < 0) f.push('Langstrecke ohne ' + k);
+    const ist = rennintroSaetze('laps', 5, 'dry', 0, [{ farbeId: 'rot', modellId: 'ferrari' }], 'de').join(' ');
+    const soll = 'Willkommen am Start! Das Rundenrennen beginnt gleich. Die Renndistanz beträgt 5 Runden. Es sind keine Pflichtboxenstopps vorgesehen. '
+      + 'Wir haben heute einen Teilnehmer am Start. Auf Position 1: der rote Ferrari. Wir starten bei trockener Strecke. Gleich beginnt die Startampel. Macht euch bereit!';
+    if (ist !== soll) f.push('Rennen 5 Runden: ' + ist);
+    const zeit = rennintroSaetze('endurance', 1, 'rain', 2, [{ farbeId: 'keine', modellId: '' }, { farbeId: 'blau', modellId: 'bmw' }], 'en').join(' ');
+    for (const k of ['The endurance race is about to begin.', 'The time limit is one minute.', '2 pit stops are mandatory.', 'Today we have 2 competitors on the grid.',
+      'In position 1: the car.', 'In position 2: the blue BMW.', 'We start in the rain.']) if (zeit.indexOf(k) < 0) f.push('Langstrecke ohne "' + k + '": ' + zeit);
+    if (rennintroSaetze('practice', 0, 'dry', 0, [], 'de').indexOf('Wir fahren ohne Zeitlimit.') < 0) f.push('Training ohne Limit fehlt');
+    if (rennintroSaetze('laps', 1, 'dry', 1, [], 'de').join(' ').indexOf('beträgt eine Runde. Ein Boxenstopp ist Pflicht.') < 0) f.push('eine Runde, ein Stopp: Einzahl fehlt');
+    // Ein Satz ohne Aufnahme faellt allein weg, der Rest wird gespielt.
+    const merk = { satz: stimmeSatz, planen: stimmePlanen, ctx: audioCtx, an: rennintroAn, ton: soundEnabled, rs: raceState, laut: rennstandLautstaerke, modus: rennstandStimmenModus };
+    let geplant = null;
+    try {
+      audioCtx = { state: 'running', currentTime: 0, resume: async () => {} }; rennintroAn = true; soundEnabled = true; raceState = 'countdown'; rennstandLautstaerke = 1; rennstandStimmenModus = 'auto';
+      stimmeSatz = async (text) => (/Position|ampel|lights/.test(text) ? null : [{ buffer: { duration: 0.01 }, pause: 0, key: text }]);
+      stimmePlanen = (teile) => {
+        geplant = teile.map((x) => x.key);
+        const quellen = teile.map(() => ({ stop() {}, disconnect() {}, onended: null })), letzte = quellen[quellen.length - 1];
+        setTimeout(() => { if (letzte.onended) letzte.onended(); }, 20); return { quellen, ende: 0 };
+      };
+      const ok = await rennintroVorAmpel();
+      if (ok !== true || !geplant || geplant.length < 5 || geplant.some((x) => /Position|ampel|lights/.test(x))) f.push('fehlender Satz: ' + ok + ' ' + JSON.stringify(geplant));
+      stimmeSatz = async () => null; geplant = null;
+      if (await rennintroVorAmpel() !== false || geplant || rennintroAktiv) f.push('ohne jede Aufnahme geht es nicht ohne Intro weiter');
+    } catch (e) { f.push('fehlender Satz bricht ab: ' + e.message); } finally {
+      rennintroAbbrechen(); stimmeSatz = merk.satz; stimmePlanen = merk.planen; audioCtx = merk.ctx; rennintroAn = merk.an; soundEnabled = merk.ton; raceState = merk.rs; rennstandLautstaerke = merk.laut; rennstandStimmenModus = merk.modus;
     }
-    if (rennintroFolge('practice', 0, 'dry').indexOf('i:ohne_limit') < 0) f.push('Training ohne Limit fehlt');
-    if (rennintroFolge('laps', 1, 'dry').indexOf('i:runde') < 0) f.push('eine Runde: Einzahl fehlt');
-    // Jede moegliche Aufnahme muss im Manifest stehen, in beiden Sprachen.
-    try {
-      const m = await (await fetch('audio/rennintro.json')).json();
-      const alle = new Set();
-      const autos = CAR_COLORS.map((c, i) => ({ farbeId: c.id, modellId: CAR_MODELLE[i % CAR_MODELLE.length].id }));
-      for (const modus of Object.keys(RACE_MODES)) {
-        for (const lim of [0, 1, 7]) for (const st of [0, 1, 3]) for (const wx of ['dry', 'rain']) {
-          rennintroFolge(modus, lim, wx, st, autos).forEach((k) => { if (k.startsWith('i:')) alle.add(k.slice(2)); });
-        }
-      }
-      CAR_MODELLE.forEach((mo) => rennintroFolge('laps', 1, 'dry', 0, [{ farbeId: 'rot', modellId: mo.id }])
-        .forEach((k) => { if (k.startsWith('i:')) alle.add(k.slice(2)); }));
-      for (const spr of ['de', 'en']) {
-        const fehlt = [...alle].filter((k) => !(m[spr] && m[spr][k]));
-        if (fehlt.length) f.push(spr + ' fehlt im Manifest: ' + fehlt.slice(0, 4).join(', '));
-      }
-    } catch (e) { f.push('Manifest nicht lesbar: ' + e.message); }
-    // Ein fehlender Clip bricht nicht das ganze Laden ab
-    try {
-      const r = await rennintroClipsLaden(['i:gibt_es_nicht', 'x:unbekannt'], 'de', new AbortController().signal);
-      if (!r || !Array.isArray(r.fehlend) || r.fehlend.length !== 2 || Object.keys(r.satz).length) f.push('fehlende Clips falsch gemeldet');
-    } catch (e) { f.push('fehlender Clip bricht ab: ' + e.message); }
     if (!/challengeLaeuft/.test(String(rennintroErlaubt))) f.push('Challenges nicht ausgeschlossen');
     if (RENINTRO_LADE_MS < 20000) f.push('Ladelimit ' + RENINTRO_LADE_MS + ' ms');
     const q = String(startRaceCountdown);
@@ -27090,7 +26953,7 @@
     if (iFrueh < 0 || iAmpel < 0 || iFrueh > iAmpel || q.indexOf('fruehstartBeginnen()', iAmpel) >= 0) {
       f.push('Fruehstart-Erkennung nicht ab Intro-Beginn');
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Folge, Manifest DE/EN, Auslassen, Challenges, Fruehstart stimmen' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Folge und Wortlaut, Auslassen, Challenges, Fruehstart stimmen' };
   });
 
   stAdd('Spiegeln: jede Challenge-Strecke schliesst gespiegelt wie im Original', () => {
@@ -30109,7 +29972,7 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : sperren.length + ' Sperren, jeweils nachgeholt; Gelb/SC beenden still' };
   }));
 
-  stAdd('Zufallsevents v1.3.88: Ansagen mit Sektor (Attrappe), Texte und Clip-Manifest vollstaendig', async () => {
+  stAdd('Zufallsevents v1.3.88: Ansagen mit Sektor (Attrappe), Texte vollstaendig', async () => {
     const f = [];
     const r = zevTestUmgebung((u) => {
       const tiles = zevTestStrecke();
@@ -30133,22 +29996,9 @@
         if (!txt || txt === k || /undefined/.test(txt) || txt.indexOf('—') >= 0) { f.push('Text ' + k + '/' + spr); break; }
       }
     }
-    if (zevAnsageText('gelb_3', 'de') !== 'Gelbe Flagge in Sektor drei. Abbremsen auf achtzig.') f.push('Wortlaut gelb_3');
-    try {
-      const res = await fetch('audio/zufallsevents.json', { cache: 'no-store' });
-      if (!res.ok) f.push('Manifest fehlt');
-      else {
-        const m = await res.json();
-        for (const spr of ['de', 'en']) {
-          const fehlt = keys.filter((k) => !(m[spr] && m[spr][k]));
-          if (fehlt.length) f.push(spr + ': ' + fehlt.length + ' Clips fehlen, z. B. ' + fehlt[0]);
-          if (m[spr] && Object.keys(m[spr]).length !== keys.length) f.push(spr + ': ' + Object.keys(m[spr]).length + ' Eintraege statt ' + keys.length);
-          const anders = keys.filter((k) => !m.texte || !m.texte[spr] || m.texte[spr][k] !== zevAnsageText(k, spr));
-          if (anders.length) f.push(spr + ': Wortlaut im Generator anders, z. B. ' + anders[0]);
-        }
-      }
-    } catch (e) { f.push('Manifest: ' + e.message); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : keys.length + ' Ansagen je Sprache, Sektor in der Ansage, Manifest vollstaendig' };
+    if (zevAnsageText('gelb_3', 'de') !== 'Gelbe Flagge in Sektor 3. Abbremsen auf 80!') f.push('Wortlaut gelb_3: ' + zevAnsageText('gelb_3', 'de'));
+    if (zevAnsageText('teile_2_links', 'en') !== 'Debris in sector 2. Left side.') f.push('Wortlaut teile_2: ' + zevAnsageText('teile_2_links', 'en'));
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : keys.length + ' Ansagen je Sprache, Sektor in der Ansage' };
   });
 
   stAdd('Zufallsevents v1.3.88: Karte - Bereich farbig genau ueber dem Sektor, Truemmer-Dreieck seitenrichtig, danach weg', () => zevTestUmgebung((u) => {
@@ -30567,39 +30417,25 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Band faehrt ein, Event 2/3, Format/Umfang/Wetter, Ballast, Vorbeifahrt, nach 3,2 s weg' };
   });
 
-  stAdd('Meisterschaft v1.4.54: Ansagen mit richtigen Texten und Bausteinen (Attrappe)', async () => {
+  stAdd('Meisterschaft v1.4.54: Ansagen mit richtigen Texten (Attrappe)', async () => {
     const f = [];
-    const T = (art, d, spr) => meisterAnsageTeile(art, d, spr);
-    const pruef = (name, ist, text, folge) => {
-      if (!ist) { f.push(name + ': nichts'); return; }
-      if (ist.text !== text) f.push(name + ': "' + ist.text + '" statt "' + text + '"');
-      if (folge !== undefined && JSON.stringify(ist.folge) !== JSON.stringify(folge)) f.push(name + ': ' + JSON.stringify(ist.folge));
-    };
-    pruef('Willkommen', T('willkommen', { n: 6 }, 'de'), 'Willkommen zur Meisterschaft. 6 Events stehen an.', ['m:willkommen', 'n:6', 'm:events_an']);
-    pruef('Welcome', T('willkommen', { n: 6 }, 'en'), 'Welcome to the championship. 6 events lie ahead.');
-    pruef('Willkommen 1', T('willkommen', { n: 1 }, 'de'), 'Willkommen zur Meisterschaft. Ein Event steht an.', ['m:willkommen', 'm:event_einer']);
+    const pruef = (name, art, d, spr, text, ohne) => { const ist = meisterAnsageSatz(art, d, spr, ohne); if (ist !== text) f.push(name + ': "' + ist + '" statt "' + text + '"'); };
+    pruef('Willkommen', 'willkommen', { n: 6 }, 'de', 'Willkommen zur Meisterschaft! 6 Events stehen an.');
+    pruef('Welcome', 'willkommen', { n: 6 }, 'en', 'Welcome to the championship! 6 events lie ahead.');
+    pruef('Willkommen 1', 'willkommen', { n: 1 }, 'de', 'Willkommen zur Meisterschaft! Ein Event steht an.');
     const ev = Object.assign(meisterEventNeu(), { format: 'runden', umfang: 15, wetter: 'rain' });
-    pruef('Intro', T('intro', { nr: 3, von: 6, ev, ballast: true }, 'de'), 'Event 3 von 6. Rennen über 15 Runden. Bei Regen. Mit Erfolgsballast.',
-      ['m:event', 'n:3', 'm:von', 'n:6', 'm:format_runden', 'n:15', 'm:umfang_runden', 'm:wetter_regen', 'm:ballast']);
-    pruef('Intro Quali', T('intro', { nr: 1, von: 2, ev: Object.assign(meisterEventNeu(), { format: 'qualifying', umfang: 1 }) }, 'en'),
-      'Event 1 of 2. Qualifying. One minute.', ['m:event', 'n:1', 'm:von', 'n:2', 'm:format_qualifying', 'm:umfang_eine_minute']);
+    pruef('Intro', 'intro', { nr: 3, von: 6, ev, ballast: true }, 'de', 'Event 3 von 6. Rennen über 15 Runden. Bei Regen. Mit Erfolgsballast.');
+    pruef('Intro Quali', 'intro', { nr: 1, von: 2, ev: Object.assign(meisterEventNeu(), { format: 'qualifying', umfang: 1 }) }, 'en', 'Event 1 of 2. Qualifying. One minute.');
     const rot = { key: 'c:p', name: 'P', rolle: 'player', farbeId: 'rot', modellId: 'porsche911', alias: '' };
-    pruef('Sieger', T('sieger', { nr: 3, x: rot }, 'de'), 'Sieger von Event 3: der rote Porsche Neun Elf von Spieler 1.',
-      ['m:sieger_event', 'n:3', 'e:farbe_rot', 'e:modell_porsche911', 'e:spieler1']);
+    pruef('Sieger', 'sieger', { nr: 3, x: rot }, 'de', 'Sieger von Event 3: Spieler 1, der rote Porsche Neun Elf.');
     const npc = { key: 'c:n', name: 'N', rolle: 'ghost', farbeId: 'blau', modellId: '', alias: '' };
-    pruef('Meister', T('abschluss', { x: npc, pkt: 75 }, 'de'), 'Meister ist der blaue Wagen mit 75 Punkten.',
-      ['m:meister_ist', 'e:farbe_blau', 'e:modell_auto', 'm:mit', 'v:number_75', 'm:punkten']);
-    const name = T('sieger', { nr: 2, x: Object.assign({}, npc, { alias: 'Max' }) }, 'en');
-    pruef('eigener Name', name, 'Winner of event 2: Max.', null);
-    // Bausteine = Manifest der Clips (tools/voice_meisterschaft.py)
-    try {
-      const m = await (await fetch('audio/meisterschaft.json', { cache: 'no-store' })).json();
-      for (const k of Object.keys(MEISTER_CLIP_TEXT)) {
-        if (!m.de[k] || !m.en[k]) f.push('Clip fehlt im Manifest: ' + k);
-        else if (m.texte.de[k] !== MEISTER_CLIP_TEXT[k][0] || m.texte.en[k] !== MEISTER_CLIP_TEXT[k][1]) f.push('Wortlaut ' + k + ' weicht ab');
-      }
-      if (Object.keys(m.de).length !== Object.keys(MEISTER_CLIP_TEXT).length) f.push('Manifest hat ' + Object.keys(m.de).length + ' Bausteine');
-    } catch (e) { f.push('Manifest nicht lesbar: ' + e.message); }
+    pruef('Meister', 'abschluss', { x: npc, pkt: 75 }, 'de', 'Meister ist der blaue Wagen! Mit 75 Punkten.');
+    pruef('ein Punkt', 'abschluss', { x: npc, pkt: 1 }, 'en', 'The champion is the blue car! With one point.');
+    const max = Object.assign({}, npc, { alias: 'Max' });
+    pruef('eigener Name', 'sieger', { nr: 2, x: max }, 'en', 'Winner of event 2: Max.');
+    pruef('ohne Namen', 'sieger', { nr: 2, x: max }, 'en', 'Winner of event 2: the blue car.', true);   // Ersatzsatz, wenn das Geraet keine Stimme hat
+    pruef('Ende', 'ende', { nr: 1, von: 3, x: npc, pkt: 25, naechstes: ev, kg: 20 }, 'de', 'Event 1 von 3 beendet. Nächstes Event: Rennen. Erfolgsballast: der blaue Wagen. Mit 20 Kilo.');
+    pruef('Schluss', 'ende', { nr: 3, von: 3, fertig: true, x: npc, pkt: 60 }, 'de', 'Meisterschaft vorbei. Meister ist der blaue Wagen! Mit 60 Punkten.');
     // Ueber die Ansagen-Warteschlange, je Art eigener Name; aus = keine Ansage.
     const merk = { ein: rennAnsagen.einreihen, so: soundEnabled, an: Object.assign({}, meisterAnsageAn), q: ansageWarteschlange };
     const reihe = [];
@@ -30613,7 +30449,7 @@
     } finally {
       rennAnsagen.einreihen = merk.ein; soundEnabled = merk.so; ansageWarteschlange = merk.q; Object.assign(meisterAnsageAn, merk.an);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Willkommen/Intro/Sieger/Meister DE+EN, Bausteine = Manifest, Schlange je Art, Schalter aus = still' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Willkommen/Intro/Sieger/Meister/Event-Ende DE+EN, Schlange je Art, Schalter aus = still' };
   });
 
   stAdd('Meisterschaft v1.4.54: Sieger je Rennen und Abschluss mit Fanfare und Gesamtsieger', () => {
@@ -30639,7 +30475,7 @@
       meisterWerten();
       const log1 = meisterAnsageLog.slice(merk.lg);
       const s1 = log1.find((x) => x.art === 'sieger');
-      if (!s1 || s1.text.indexOf(meisterClipWort('sieger_event', lang === 'de' ? 'de' : 'en') + ' 1') !== 0 || s1.folge.indexOf('e:modell_ferrari') < 0) f.push('Sieger Event 1: ' + JSON.stringify(s1));
+      if (!s1 || !/^(Sieger von Event|Winner of event) 1: .*Ferrari\.$/.test(s1.text)) f.push('Sieger Event 1: ' + JSON.stringify(s1));
       if (log1.some((x) => x.art === 'abschluss')) f.push('Abschluss schon nach Event 1');
       if (!alt.length) f.push('Event-Ende-Ansage fehlt');
       // Letztes Event: B gewinnt, A hat die schnellste Runde und bleibt Gesamtsieger (26 + 19 = 45 gegen 18 + 25 = 43).
@@ -30650,10 +30486,10 @@
       meisterWerten();
       const log2 = meisterAnsageLog.slice(merk.lg + log1.length);
       const s2 = log2.find((x) => x.art === 'sieger'), ab = log2.find((x) => x.art === 'abschluss');
-      if (!s2 || s2.folge.indexOf('e:modell_audi') < 0 || s2.folge.indexOf('e:spieler1') < 0) f.push('Sieger Event 2: ' + JSON.stringify(s2));
+      if (!s2 || !/(Spieler|player) 1, .*Audi\.$/.test(s2.text)) f.push('Sieger Event 2: ' + JSON.stringify(s2));
       const top = meisterTabelle(meister.lauf)[0];
       if (!top || top.key !== 'c:a') f.push('Gesamtsieger ' + (top && top.key));
-      if (!ab || !ab.fanfare || ab.folge.indexOf('e:modell_ferrari') < 0 || ab.text.indexOf(' ' + top.pkt + ' ') < 0) f.push('Abschluss: ' + JSON.stringify(ab));
+      if (!ab || !ab.fanfare || !/Ferrari!/.test(ab.text) || ab.text.indexOf(' ' + top.pkt + ' ') < 0) f.push('Abschluss: ' + JSON.stringify(ab));
       if (alt.length) f.push('"Meisterschaft vorbei" trotz Abschluss: ' + alt.join());
       if (reihe.join() !== 'meister-sieger,meister-sieger,meister-abschluss') f.push('Schlange: ' + reihe.join());
     } finally {
@@ -31388,31 +31224,23 @@
   // ---- Ausfuehren und anzeigen ----
   // ---- Rennstand-Ansage: reine Logik, keine echten Autos oder Audioausgabe ----
 
-  stAdd('Rennstand: Browser-Ansage spricht Rundenzahlen als Grundzahl', () => {
-    const faelle = [[3, 'Nach Runde drei.'], [6, 'Nach Runde sechs.'],
-      [9, 'Nach Runde neun.'], [21, 'Nach Runde einundzwanzig.'],
-      [60, 'Nach Runde sechzig.'], [61, 'Nach Runde sechs eins.']];
+  // "Nach 3 Runden:" statt "Nach Runde 3.": eine Zahl mit Punkt am Satzende liest manche Geraetestimme als "dritte".
+  stAdd('Rennstand: Ansage spricht Rundenzahlen als Grundzahl', () => {
+    const faelle = [[1, 'Nach einer Runde:'], [3, 'Nach 3 Runden:'], [21, 'Nach 21 Runden:'], [60, 'Nach 60 Runden:']];
     const stimmen = faelle.every(([n, soll]) => rennstandText([], n, false, 'de') === soll);
-    const englisch = rennstandText([], 3, false, 'en') === 'After lap 3.';
+    const englisch = rennstandText([], 3, false, 'en') === 'After 3 laps:' && rennstandText([], 1, false, 'en') === 'After one lap:';
     return { ok: stimmen && englisch,
       mass: faelle.map(([n]) => rennstandText([], n, false, 'de')).join(' | ') };
   });
 
-  stAdd('Rennstand: Stimmenauswahl erzwingt Clips oder Browser-TTS', () => {
+  stAdd('Rennstand: Stimmenauswahl erzwingt Aufnahmen oder Geraetestimme', () => {
     const alterModus = rennstandStimmenModus;
     try {
-      const ohneNamen = [{ alias: '' }, { alias: '' }, { alias: '' }];
-      const mitNamen = [{ alias: 'Luuke' }, { alias: '' }, { alias: '' }];
-      const systemVerfuegbar = rennstandWebSpeechVerfuegbar();
-      rennstandStimmenModus = 'clips';
-      const clipsBleibenClips = !rennstandStimmeNoetig(mitNamen);
-      rennstandStimmenModus = 'browser';
-      const browserErzwingbar = rennstandStimmeNoetig(ohneNamen) === systemVerfuegbar;
-      rennstandStimmenModus = 'auto';
-      const autoBleibtClip = !rennstandStimmeNoetig(ohneNamen);
-      const autoWechseltBeiNamen = rennstandStimmeNoetig(mitNamen) === systemVerfuegbar;
-      return { ok: clipsBleibenClips && browserErzwingbar && autoBleibtClip && autoWechseltBeiNamen,
-        mass: JSON.stringify({ systemVerfuegbar, clipsBleibenClips, browserErzwingbar, autoBleibtClip, autoWechseltBeiNamen }) };
+      const da = rennstandWebSpeechVerfuegbar(), ist = {};
+      for (const m of ['auto', 'clips', 'browser']) { rennstandStimmenModus = m; ist[m] = [stimmeNurGeraet(), stimmeGeraetDarf()]; }
+      // auto: Aufnahmen, fuer eigene Namen die Stimme des Geraets. clips: nie das Geraet. browser: nur das Geraet, wenn es eine Stimme hat.
+      const soll = { auto: [false, da], clips: [false, false], browser: [da, da] };
+      return { ok: JSON.stringify(ist) === JSON.stringify(soll), mass: '[nur Geraet, Geraet darf] ' + JSON.stringify(ist) + ' (Geraetestimme da: ' + da + ')' };
     } finally { rennstandStimmenModus = alterModus; }
   });
 
@@ -31423,11 +31251,10 @@
       { platz: 3, role: 'player3', farbeId: 'keine', modellId: 'bmw', rundenZurueck: 1, msZurueck: null },
       { platz: 4, role: 'ghost', farbeId: 'blau', modellId: 'audi', rundenZurueck: 1, msZurueck: null },
     ];
-    const keys = rennstandClipFolge(rows, 3, true).map((x) => x.key);
-    const soll = ['e:gewonnen', 'e:farbe_rot', 'e:modell_ferrari', 'e:spieler1',
-      'e:zweiter', 'n:5', 'e:sekunden', 'e:farbe_gelb', 'e:modell_porsche911',
-      'e:dritter', 'e:eine_runde', 'e:farbe_unbekannt', 'e:modell_bmw', 'e:spieler3'];
-    return { ok: JSON.stringify(keys) === JSON.stringify(soll), mass: keys.join(', ') };
+    const ist = rennstandText(rows, 3, true, 'de');
+    const soll = 'Gewonnen hat Spieler 1, der rote Ferrari! Dahinter mit 5 Sekunden Rückstand, der gelbe Porsche Neun Elf. '
+      + 'Auf Platz drei mit einer Runde Rückstand, Spieler 3, der BMW.';
+    return { ok: ist === soll, mass: ist };
   });
   stAdd('Rennstand: Ergebnis benutzt Tabellenwertung, keine leeren Teilnehmer', () => {
     const echt = raceAllCars;
@@ -31511,25 +31338,25 @@
       { platz: 3, farbe: hex('rot'), modellId: 'ferrari', rundenZurueck: 1, msZurueck: null },
       { platz: 4, farbe: hex('gruen'), modellId: 'audi', rundenZurueck: 2, msZurueck: null },
     ];
-    const keys = rennstandClipFolge(rows, 3).map((x) => x.key);
-    const soll = ['e:runde', 'n:3', 'e:fuehrt_start', 'e:farbe_blau', 'e:modell_bmw',
-      'e:zweiter', 'n:5', 'e:sekunden', 'e:farbe_gelb', 'e:modell_porsche911',
-      'e:dritter', 'e:eine_runde', 'e:farbe_rot', 'e:modell_ferrari'];
-    return { ok: JSON.stringify(keys) === JSON.stringify(soll), mass: keys.join(', ') };
+    const ist = rennstandText(rows, 3, false, 'de');
+    const soll = 'Nach 3 Runden: Es führt der blaue BMW. Dahinter mit 5 Sekunden Rückstand, der gelbe Porsche Neun Elf. '
+      + 'Auf Platz drei mit einer Runde Rückstand, der rote Ferrari.';
+    return { ok: ist === soll, mass: ist };
   });
   stAdd('Rennstand: Sekunden, Minuten und unbekannte Fahrzeuge', () => {
-    const keys = (ms, laps = 0) => rennstandClipFolge([
-      { platz: 2, modellId: 'ungueltig', farbe: null, rundenZurueck: laps, msZurueck: ms },
-    ], 60).map((x) => x.key).join(',');
-    const ok = keys(1000).includes('e:eine_sekunde')
-      && keys(1250).includes('n:1,n:komma,n:3,e:sekunden')
-      && keys(65000).includes('e:eine_minute,e:und,n:5,e:sekunden')
-      && keys(null).includes('e:unbekannt') && keys(0).includes('e:gleich')
-      && keys(null, 2).includes('n:2,e:runden')
-      && keys(5000).endsWith('e:farbe_unbekannt,e:modell_auto')
-      && rennstandZahlFolge(123).join(',') === 'n:1,n:2,n:3'
-      && rennstandZahlFolge(NaN).length === 0;
-    return { ok, mass: 'Singular, Dezimal, Minuten, Gleichstand, Fallback und grosse Zahlen' };
+    const f = [], satz = (ms, laps = 0, spr = 'de') => rennstandText([{ platz: 2, modellId: 'ungueltig', farbe: null, rundenZurueck: laps, msZurueck: ms }], 60, true, spr);
+    const pruef = (ist, soll) => { if (ist !== soll) f.push('"' + ist + '" statt "' + soll + '"'); };
+    pruef(satz(1000), 'Dahinter mit einer Sekunde Rückstand, der Wagen.');
+    pruef(satz(1250), 'Dahinter mit 1,3 Sekunden Rückstand, der Wagen.');
+    pruef(satz(60000), 'Dahinter mit einer Minute Rückstand, der Wagen.');
+    pruef(satz(65000), 'Dahinter mit einer Minute und 5 Sekunden Rückstand, der Wagen.');
+    pruef(satz(125400), 'Dahinter mit 2 Minuten und 5,4 Sekunden Rückstand, der Wagen.');
+    pruef(satz(0), 'Dahinter zeitgleich der Wagen.');
+    pruef(satz(null), 'Dahinter: der Wagen.');   // kein gemessener Abstand: keiner wird erfunden
+    pruef(satz(null, 2), 'Dahinter mit 2 Runden Rückstand, der Wagen.');
+    pruef(satz(3400, 0, 'en'), 'Next, 3.4 seconds behind, the car.');
+    pruef(satz(null, 1, 'en'), 'Next, one lap behind, the car.');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Singular, Dezimal, Minuten, Gleichstand, ohne Messung, Runden, Englisch' };
   });
   stAdd('Rennstand: Stimmhoehe-Regler und dauerhafte Einstellungsaufnahme', () => {
     const el = $('setting-announce-stand-pitch');
@@ -31555,11 +31382,13 @@
     const error = Math.max(...original.map((x, i) => Math.abs(real[i] - x)));
     return { ok: error < 1e-10 && imag.every((x) => Math.abs(x) < 1e-10), mass: 'FFT und inverse FFT stimmen ueberein' };
   });
-  stAdd('Rennstand: Testansage verwendet lokale Rennstand-Clips', () => {
-    const keys = rennstandTestClipFolge().map((x) => x.key).join(',');
-    const ok = keys === 'e:runde,n:5,e:fuehrt_start,e:farbe_rot,e:modell_porsche911'
-      && $('setting-announce-stand-test-status')?.getAttribute('aria-live') === 'polite';
-    return { ok, mass: 'lokale deutsche Clips fuer Runde 5 und roten Porsche' };
+  // Die Testansage klingt wie ein echter Zwischenstand: derselbe Satzbau wie rennstandText().
+  stAdd('Rennstand: Testansage ist ein echter Rennstand-Satz', () => {
+    const rows = [{ platz: 1, farbeId: 'rot', modellId: 'porsche911', role: 'ghost', rundenZurueck: 0, msZurueck: 0 },
+      { platz: 2, farbeId: 'blau', modellId: 'bmw', role: 'ghost', rundenZurueck: 0, msZurueck: 3400 }];
+    const gleich = (spr) => RENNSTAND_PROBE[spr].toLowerCase() === rennstandText(rows, 5, false, spr).toLowerCase();
+    const ok = gleich('de') && gleich('en') && $('setting-announce-stand-test-status')?.getAttribute('aria-live') === 'polite';
+    return { ok, mass: rennstandText(rows, 5, false, 'de') };
   });
   stAdd('Rennstand: Tempo und eigene Lautstaerke begrenzt', () => {
     const got = [rennstandTempoWert(undefined), rennstandTempoWert(0),
@@ -31590,21 +31419,15 @@
 
 
   stAdd('Rennstand: Sonderfarben und Spieler 1 bis 3', () => {
-    const keys = (id, role) => rennstandClipFolge([{ platz: 1, farbeId: id,
-      farbe: '#f08a24', role, modellId: 'fordmustang', rundenZurueck: 0, msZurueck: 0 }], 3)
-      .map((x) => x.key).join(',');
-    const soll = 'e:runde,n:3,e:fuehrt_start,e:farbe_unbekannt,e:modell_fordmustang,e:spieler1';
-    const ok = keys('keine', 'player') === soll
-      && keys('mehrfarbig', 'player2').endsWith('e:farbe_mehrfarbig,e:modell_fordmustang,e:spieler2')
-      && keys('orange', 'player3').endsWith('e:farbe_orange,e:modell_fordmustang,e:spieler3')
-      && !keys('gelb', 'ghost').includes('e:spieler')
-      && !keys('gelb', 'challenger').includes('e:spieler')
-      && !keys('keine', 'none').includes('e:spieler')
-      && rennstandClipFolge([{ platz: 2, farbeId: 'gelb', role: 'player2',
-          modellId: 'porsche911', rundenZurueck: 0, msZurueck: 5000 }], 3)
-        .map((x) => x.key).join(',')
-        === 'e:runde,n:3,e:zweiter,n:5,e:sekunden,e:farbe_gelb,e:modell_porsche911,e:spieler2';
-    return { ok, mass: 'Keine Farbe bei keine; Sonderfarbe; Spielerrolle statt Platz; NPC ohne Zusatz' };
+    const auto = (id, role) => rennstandText([{ platz: 1, farbeId: id,
+      farbe: '#f08a24', role, modellId: 'fordmustang', rundenZurueck: 0, msZurueck: 0 }], 3, true, 'de');
+    const ist = [auto('keine', 'player'), auto('mehrfarbig', 'player2'), auto('orange', 'player3'), auto('gelb', 'ghost'), auto('gelb', 'challenger'), auto('gelb', 'none'),
+      rennstandText([{ platz: 2, farbeId: 'gelb', role: 'player2', modellId: 'porsche911', rundenZurueck: 0, msZurueck: 5000 }], 3, false, 'de')];
+    const soll = ['Gewonnen hat Spieler 1, der Ford Mustang!', 'Gewonnen hat Spieler 2, der mehrfarbige Ford Mustang!', 'Gewonnen hat Spieler 3, der orangene Ford Mustang!',
+      'Gewonnen hat der gelbe Ford Mustang!', 'Gewonnen hat der gelbe Ford Mustang!', 'Gewonnen hat der gelbe Ford Mustang!',
+      'Nach 3 Runden: Dahinter mit 5 Sekunden Rückstand, Spieler 2, der gelbe Porsche Neun Elf.'];
+    const falsch = ist.filter((x, i) => x !== soll[i]);
+    return { ok: !falsch.length, mass: 'Keine Farbe bei keine; Sonderfarbe; Spielerrolle statt Platz; NPC ohne Zusatz' + (falsch.length ? ' || ' + falsch.join(' | ') : '') };
   });
   stAdd('Rennstand: Sonderfarben speichern, doppelt laden, nicht automatisch vergeben', () => {
     const alt = localStorage.getItem(CAR_STORE), vorhanden = garage.slice();
@@ -33379,8 +33202,8 @@
     ];
     const x = rennstandWerten(cars, true, 20)[1];
     if (x.rundenZurueck !== 0 || Math.abs(x.msZurueck - 300) > 0.001) throw new Error(JSON.stringify(x));
-    const keys = rennstandClipFolge(rennstandWerten(cars, true, 20), 2).map((x) => x.key);
-    if (keys.includes('e:eine_runde') || !keys.includes('n:komma')) throw new Error(keys.join(','));
+    const satz = rennstandText(rennstandWerten(cars, true, 20), 2, false, 'de');
+    if (/Runde Rückstand/.test(satz) || satz.indexOf('mit 0,3 Sekunden Rückstand') < 0) throw new Error(satz);
     return { ok: true, mass: '0,3 Sekunden trotz kurzfristig unterschiedlicher Rundenzahl' };
   });
   stAdd('Rennstand: echte Ueberrundung und Ergebnis bleiben getrennt', () => {
@@ -33510,18 +33333,19 @@
     try {
       rennstandNamensart = 'auto';
       const auto = rennstandText(rows, 5, true, 'de');
-      if (auto.indexOf('Gewonnen hat der rote Porsche.') < 0
-          || auto.indexOf('der gelbe Ford Mustang von Spieler 1') < 0
+      if (auto.indexOf('Gewonnen hat der rote Porsche!') < 0
+          || auto.indexOf('Spieler 1, der gelbe Ford Mustang.') < 0
           || auto.indexOf('der blaue Max Mustermann') < 0
           || auto.indexOf('1,4 Sekunden Rückstand') < 0) return { ok: false, mass: auto };
       rennstandNamensart = 'fahrer';
       const fahrer = rennstandText(rows, 5, false, 'de');
-      if (fahrer.indexOf('Es führt aktuell Porsche.') < 0 || /blaue|rote/.test(fahrer)
-          || fahrer.indexOf('einer Runde Rückstand Max Mustermann.') < 0
+      if (fahrer.indexOf('Es führt Porsche.') < 0 || /blaue|rote/.test(fahrer)
+          || fahrer.indexOf('einer Runde Rückstand, Max Mustermann.') < 0
           || fahrer.indexOf('der gelbe Ford Mustang') < 0) return { ok: false, mass: fahrer };
       const en = rennstandText(rows, 5, true, 'en');
-      if (en.indexOf('The winner is Porsche.') < 0) return { ok: false, mass: en };
-      if (rennstandStimmeNoetig([rows[1]])) return { ok: false, mass: 'ohne Namen trotzdem Systemstimme' };
+      if (en.indexOf('The winner is Porsche!') < 0) return { ok: false, mass: en };
+      const ohne = rennstandText(rows, 5, true, 'de', true);   // der Ersatzsatz fuer Geraete ohne Stimme nennt keinen Namen
+      if (/Mustermann/.test(ohne) || ohne.indexOf('der blaue Wagen') < 0) return { ok: false, mass: ohne };
       return { ok: true, mass: auto + ' | ' + fahrer };
     } finally { rennstandNamensart = merk; }
   });
@@ -35931,14 +35755,11 @@
       rennstandNamensart = 'fahrer';
       txtFahrer = autoGelbText(x, 'de');
     } finally { rennstandNamensart = merkArt; }
-    if (txt !== 'Gelbe Flagge. Der rote Rot 7 hat einen Unfall gebaut.') f.push('Text ' + txt);
-    if (txtFahrer !== 'Gelbe Flagge. Rot 7 hat einen Unfall gebaut.') f.push('Fahrername ' + txtFahrer);
+    if (txt !== 'Gelbe Flagge. Unfall: der rote Rot 7.') f.push('Text ' + txt);
+    if (txtFahrer !== 'Gelbe Flagge. Unfall: Rot 7.') f.push('Fahrername ' + txtFahrer);
+    if (autoGelbText(x, 'de', true) !== 'Gelbe Flagge. Unfall: der rote BMW.') f.push('ohne Namen ' + autoGelbText(x, 'de', true));
     const en = autoGelbText(Object.assign({}, x, { alias: '', nr: 2, sektor: 3 }), 'en');
-    if (en !== 'Yellow flag. The red BMW driven by player 2 has crashed in sector three.') f.push('EN ' + en);
-    const clips = autoGelbClipFolge('start', Object.assign({}, x, { nr: 1, sektor: 2 })).join();
-    if (clips !== 'z:gelb_2,e:farbe_rot,e:modell_bmw,e:spieler1') f.push('Clips ' + clips);
-    // Jeder Clip der Folge muss es in den Manifesten geben (zufallsevents.json, rennstand-erweitert.json).
-    if (zevAnsageSchluessel().indexOf('gelb_2') < 0 || zevAnsageSchluessel().indexOf('gruen_0') < 0) f.push('Zufallsevent-Clip fehlt');
+    if (en !== 'Yellow flag in sector 3. Accident: player 2, the red BMW.') f.push('EN ' + en);
     if (autoGelbBannerText().indexOf('ROT 7') !== 0) f.push('Banner ' + autoGelbBannerText());
     // Kein zweites Gelb fuer dasselbe Auto.
     u.lauf(1000);
@@ -35975,8 +35796,7 @@
     if (flagState !== 'yellow') f.push('kein Gelb nach 1 s');
     const log = autoGelb.ansageLog.join();
     if (log !== 'start:Spielerauto:' + k) f.push('Ansage ' + log + ' (Sektor ' + k + ' erwartet)');
-    if (k && autoGelbText(autoGelb.liste[0], 'de').indexOf('in Sektor zwei') < 0) f.push('Sektor fehlt im Text: ' + autoGelbText(autoGelb.liste[0], 'de'));
-    if (k && autoGelbClipFolge('start', autoGelb.liste[0])[0] !== 'z:gelb_2') f.push('Clip ohne Sektor');
+    if (k && autoGelbText(autoGelb.liste[0], 'de').indexOf('in Sektor 2.') < 0) f.push('Sektor fehlt im Text: ' + autoGelbText(autoGelb.liste[0], 'de'));
     if (autoGelb.liste[0] && autoGelb.liste[0].nr !== 1) f.push('Spielernummer ' + autoGelb.liste[0].nr);
     return { ok: !f.length, mass: f.length ? f.join(' | ') : '0,8 s: nichts, Ausdruck: nichts, 1 s: Gelb' + (k ? ' in Sektor 2' : ' (ohne Teststrecke kein Sektor)') };
   }));
@@ -36004,7 +35824,6 @@
     u.lauf(200, [npc]);
     if (autoGelb.phase !== 'aus') f.push('Phase nach Gruen ' + autoGelb.phase);
     if (autoGelb.ansageLog.join() !== 'start:Gelb 3:0,ende:0') f.push('Ansagen ' + autoGelb.ansageLog.join());
-    if (autoGelbClipFolge('ende', { sektor: 0 }).join() !== 'z:gruen_0') f.push('Ende-Clip');
     // Ein 0x00 unterbricht die 3 s: die Uhr beginnt von vorn.
     npc.parked = 'Bahn verlassen'; u.lauf(200);
     npc.parked = false; npc.tileAt = u.T;
@@ -37085,7 +36904,7 @@
       const de = lang === 'de';
       if (t.indexOf(de ? 'Platz 2 von 2' : 'Position 2 of 2') < 0) f.push('Position fehlt: ' + t);
       if (t.indexOf(de ? 'Letzte Runde' : 'Last lap') < 0) f.push('Letzte Runde fehlt: ' + t);
-      if (t.indexOf(de ? 'Vorne 2,0 Sekunden' : 'Ahead 2.0 seconds') < 0) f.push('Abstand vorn fehlt: ' + t);
+      if (t.indexOf(de ? 'Vorne: 2,0 Sekunden' : 'Ahead: 2.0 seconds') < 0) f.push('Abstand vorn fehlt: ' + t);
       if (t.indexOf(de ? 'Hinten' : 'Behind') >= 0) f.push('Abstand hinten trotz letztem Platz');
       return { ok: !f.length, mass: f.length ? f.join('; ') : t };
     } finally {
@@ -51737,8 +51556,8 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass };
   });
 
-  // Phase 1 Integrations-Selbsttest: 4 neue Autos + Motorenkatalog, RC-Jet/Stunt + Bugrad, Pacenotes + OGG + Eis-Griff, Bahn-Strafen & Online-Sperre.
-  stAdd('Phase 1: Neue Autos, Motoren, RC-Jet/Stunt, Pacenotes-OGGs, Eis-Griff & Bahn-Strafen', async () => {
+  // Phase 1 Integrations-Selbsttest: 4 neue Autos + Motorenkatalog, RC-Jet/Stunt + Bugrad, Pacenotes + Eis-Griff, Bahn-Strafen & Online-Sperre.
+  stAdd('Phase 1: Neue Autos, Motoren, RC-Jet/Stunt, Pacenotes, Eis-Griff & Bahn-Strafen', async () => {
     const f = [];
     const newCars = ['porsche917k', 'ferrari512bb', 'ferrarisf26', 'lolat70'];
     for (const id of newCars) {
@@ -51768,16 +51587,12 @@
     const tj = vfFlugTonParam(0.8, 0.9, 'jet'), ts = vfFlugTonParam(0.8, 0.9, 'stunt');
     if (!(tj.hz > ts.hz * 3)) f.push('Jet-Ton nicht deutlich hoeher als Stunt-Ton');
 
-    // Ice grip check + OGG keys check (all 56 files covered)
+    // Ice grip check + the co-driver's words (the recordings behind them: 98v-stimmen-test.js)
     const sEis = VF_RALLYE_SURFACES.find((x) => x.id === 'eis'), sSchnee = VF_RALLYE_SURFACES.find((x) => x.id === 'schnee');
     if (!sEis || !sSchnee || !(sEis.mu < sSchnee.mu && sEis.mu >= 0.30)) f.push('Eis-Griff unerwartet: ' + JSON.stringify(sEis && sEis.mu));
-    const k1 = vfRallyeNoteOggKeys({ typ: 'kurve', grad: 1, dir: -1, mod: 'machtZu' });
-    const k2 = vfRallyeNoteOggKeys({ typ: 'belag', surf: 'eis' });
-    const k3 = vfRallyeNoteOggKeys({ typ: 'wetter', mod: 'schnee' });
-    const k4 = vfRallyeNoteOggKeys({ typ: 'kuppe' });
-    if (k1.join(',') !== 'haarnadel_l,mod_machtzu' || k2[0] !== 'belag_eis' || k3[0] !== 'wetter_schnee' || k4[0] !== 'kuppe_voll') {
-      f.push('OGG-Mapping falsch: ' + [k1, k2, k3, k4].join(' | '));
-    }
+    const noten = [{ typ: 'kurve', grad: 1, dir: -1, mod: 'machtZu' }, { typ: 'kurve', grad: 4, dir: 1, mod: 'in' }, { typ: 'belag', surf: 'eis' }, { typ: 'wetter', mod: 'schnee' }, { typ: 'kuppe' }];
+    const sagt = ['de', 'en'].map((spr) => noten.map((n) => vfRallyeSprechText(n, spr)).join(' ')).join(' | ');
+    if (sagt !== 'Haarnadel links, macht zu. Direkt rechts 4. Achtung, Eis! Schneefall setzt ein. Kuppe voll. | Hairpin left, tightens. Into right 4. Caution, ice! Snow starting. Flat crest.') f.push('Beifahrer sagt: ' + sagt);
 
     // Check compact icon-only Pacenotes markup (no .vf-rn-dist, no .vf-rn-txt)
     const rnAlt = (() => { try { return localStorage.getItem(VF_RALLYE_NOTEN_STORE); } catch (e) { return null; } })();
@@ -51842,7 +51657,7 @@
       if (merkSkOpt === null) localStorage.removeItem(SK_OPT_STORE); else localStorage.setItem(SK_OPT_STORE, merkSkOpt);
       if (merkChOpt === null) localStorage.removeItem('omegasim-ch-online'); else localStorage.setItem('omegasim-ch-online', merkChOpt);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Autos + Live-Motoren, Jet/Stunt + Bugrad, Pacenotes-Icons + 56 OGG-Keys, Eis-Griff, 2x Strafe, >10% Cut & Online-Sperre ok' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '4 Autos + Live-Motoren, Jet/Stunt + Bugrad, Pacenotes-Icons + Beifahrertext, Eis-Griff, 2x Strafe, >10% Cut & Online-Sperre ok' };
   });
 
   // v2.0.18: Sounds laden vor Rennstart, kein Haengenbleiben auf Fallback-Auto (p992gt3r) und kein Vergiften der Schleifen-Puffer.

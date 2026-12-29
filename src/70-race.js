@@ -4114,8 +4114,8 @@
     return b;
   }
   function sektorAnsageText(nr, ms) {
-    const z = (ms / 1000).toFixed(1);
-    return t('Sektor') + ' ' + nr + ', ' + t('Bestzeit') + ', ' + (lang === 'en' ? z : z.replace('.', ',')) + ' ' + t('Sekunden');
+    const z = (ms / 1000).toFixed(1), de = lang === 'de';   // gesprochen wird deutsch oder englisch (80m)
+    return (de ? 'Sektor ' : 'Sector ') + nr + ': ' + (de ? z.replace('.', ',') + ' Sekunden. Bestzeit!' : z + ' seconds. Best time!');
   }
   function sektorEnde(nr, ms) {
     sektorKartePuls(nr);
@@ -5799,8 +5799,8 @@
       setPitState('limited');
       // Nur HIER abbrechen: eine noch laufende Rundenansage der ersten Ueberfahrt soll der
       // Boxen-Ansage nicht im Weg stehen.
-      if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); lapAnsageBeendet(); }
-      ansage('pit', t('Boxenstopp eingeleitet'));
+      ansagenArtStoppen('lap'); if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); lapAnsageBeendet(); }
+      ansage('pit', lang === 'de' ? 'Boxenstopp eingeleitet' : 'Pit stop initiated');
       if (!pitSignalMechanisch('gasse')) {
         playTone(880, 0.12, 'square', 0.16);
         rennZeitTimeout(() => playTone(880, 0.12, 'square', 0.16), 180);

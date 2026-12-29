@@ -6692,7 +6692,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.18</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.21</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8124,6 +8124,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Alle Ansagen neu gesprochen (WIP), mit vier deutlich nat&#252;rlicheren Computerstimmen: Renningenieur im Funk, Streckensprecher, Beifahrerin in der Rallye und Einf&#252;hrung. Zeiten, Pl&#228;tze, Autos und Farben kommen als ganze S&#228;tze mit richtiger Betonung, auf jedem Ger&#228;t gleich, auch in der Android-App. Solange jemand spricht, wird der Motor leiser. Neu unter Optionen, Ansagen: Funkklang, Funk-Lautst&#228;rke, Motor leiser w&#228;hrend der Ansage und Kn&#246;pfe zum Probeh&#246;ren. Autos hei&#223;en jetzt zum Beispiel &#8222;Spieler 2, der rote BMW&#8220;. Die Beifahrerin spricht jeden Satz zu Ende, nennt die Meter bis zur n&#228;chsten Kurve und piept nicht mehr. Eigene Autonamen spricht weiter die Stimme des Ger&#228;ts, ebenso alles auf iPads und in Safari vor Version 18.4.</li>
         <li>Streckenklang neu (WIP), aus gemeinfreien Aufnahmen: Jeder Untergrund klingt anders (Asphalt, Kies, Erde, Gras, Matsch, Schnee, Eis, N&#228;sse), Steine schlagen gegen den Unterboden, Randsteine rattern dumpf im Takt ihrer Rippen. Regen prasselt je nach St&#228;rke, im Cockpit auch aufs Dach. Donner kommt mit der Entfernung verz&#246;gert, Blitze erhellen jetzt auch die virtuelle Welt. Dazu Wind und B&#246;en, V&#246;gel am Tag, Grillen in der Nacht, und beim Fliegen durch Baumkronen peitschen die Zweige. Reifen und Bremsen: dumpfes Schaben beim Rutschen, Zischen auf N&#228;sse, blockierende und durchdrehende R&#228;der, ABS, Bremsbel&#228;ge und ein kurzes Quietschen kurz vor dem Stillstand. Beim virtuellen Fahren bleibt das hohe Quietschen aus (Ausnahme LibreCorsa), einstellbar unter &#8222;Reifen beim virtuellen Fahren&#8220;. Alle Aufnahmen lassen sich in der Doku unter &#8222;T&#246;ne&#8220; einzeln anh&#246;ren. Vier Motoren nutzen als alte Schleifen jetzt die eines &#228;hnlichen Motors, der neue Motorklang &#228;ndert sich nicht.</li>
         <li>Sound &#252;berarbeitet (WIP): satterer Klang mit mehr Tiefe, etwas Nachhall der Strecke und ohne &#220;bersteuern. Im Cockpit (vor allem mit Kopfh&#246;rern und in VR) h&#246;rt man jetzt r&#228;umlich: Motor, Getriebe, Reifen, Fahrtwind und Gegner kommen aus ihrer Richtung, der Auspuff klingt durch die Karosserie ged&#228;mpft. F&#252;r echte Autos unter Optionen, Ton w&#228;hlbar: Au&#223;en, satter, Cockpit 3D oder Wie bisher. Die TV-Kamera h&#246;rt die echte Vorbeifahrt mit Doppler. Boxenstopp (Pressluftheber, Schlagschrauber, Tankkupplung, Ablassen als Startzeichen), Crash, Fanfaren, Glocke der letzten Runde, Flugzeuge und Hubschrauber klingen nach echten Aufnahmen. Beim Tanken steht der Motor (abschaltbar), in der Pause ist es still.</li>
       </ul>
@@ -14230,20 +14231,43 @@
 <div class="opt-head">Ansagen</div>
       <div class="opt-row"><div class="opt-label">Rundenzeiten ansagen
           <small>Nach jeder Runde die Zeit, und bei einer eigenen Bestzeit ein Wort dazu.
-          Gesprochen von der eingebauten Stimme des Browsers &ndash; kein Dienst, kein Netz,
-          nichts verl&auml;sst das Ger&auml;t. Absichtlich kurz gehalten, damit die Ansage
-          vor der n&auml;chsten Kurve fertig ist. Kommt eine zweite Runde herein, w&auml;hrend
-          noch geredet wird, entscheidet der Schalter &bdquo;Ansagen in Warteschlange&ldquo;, ob
-          sie wartet oder die alte Ansage abbricht. Ob es &uuml;berhaupt spricht, h&auml;ngt an den Stimmen des Systems
-          &ndash; unter Windows sind sie lokal vorhanden, auf Android k&ouml;nnen sie fehlen.
-          Fehlt eine, steht das einmal im Protokoll und nicht bei jeder Runde.</small></div>
+          Es spricht der Renningenieur: eine Computerstimme, deren Aufnahmen in der App liegen.
+          Kein Dienst, kein Netz, auf jedem Ger&auml;t dieselbe Stimme, auch in der Android-App.
+          Absichtlich kurz gehalten, damit die Ansage vor der n&auml;chsten Kurve fertig ist.
+          Kommt eine zweite Runde herein, w&auml;hrend noch geredet wird, entscheidet der Schalter
+          &bdquo;Ansagen in Warteschlange&ldquo;, ob sie wartet oder die alte Ansage abbricht.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Ansagen in Warteschlange <span class="wip-tag">WIP</span>
           <small>An: Eine laufende Ansage wird zu Ende gesprochen, neue warten, bis sie dran sind. Rennereignisse kommen vor wartenden Rundenzeiten; eine Rundenzeit, die l&auml;nger als 2,5 Sekunden warten m&uuml;sste, entf&auml;llt.
           Aus: keine Warteschlange. Jede neue Ansage beendet die laufende sofort, und nichts wird nachgeholt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-queue" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Funkklang <span class="wip-tag">WIP</span>
+          <small>Renningenieur und Rallye-Beifahrer klingen wie &uuml;ber Helmfunk, ohne Knacken und Rauschen. So sind sie im Motorl&auml;rm besser zu verstehen. Aus: ungefiltert.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-voice-funk" checked data-preset-skip><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Funk-Lautst&auml;rke <span class="wip-tag">WIP</span>
+          <small>Renningenieur und Rallye-Beifahrer. Der Streckensprecher hat weiter unten seine eigenen Regler.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-voice-volume" min="0" max="2" step="0.05" value="1" data-preset-skip>
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-voice-volume-val">100%</span>
+        </div></div>
+      <div class="opt-row"><div class="opt-label">Motor leiser w&auml;hrend der Ansage <span class="wip-tag">WIP</span>
+          <small>So viel leiser werden Motor, Reifen und Umgebung, solange jemand spricht. 0 dB: gar nicht. Wirkt nicht mit dem Klang &bdquo;Wie bisher&ldquo;.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-voice-duck" min="0" max="12" step="1" value="5" data-preset-skip>
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-voice-duck-val">5 dB</span>
+        </div></div>
+      <div class="opt-row"><div class="opt-label">Stimmen testen <span class="wip-tag">WIP</span>
+          <small>Je ein Satz vom Renningenieur und vom Rallye-Beifahrer mit den jetzigen Reglern. Den Beifahrer schaltest du in den Optionen unter &bdquo;Virtuell&ldquo; ab.</small></div>
+        <div class="row" style="gap:8px; align-items:center">
+          <button type="button" id="voice-test-funk">Renningenieur</button>
+          <button type="button" id="voice-test-beifahrer">Beifahrer</button>
+        </div></div>
       <div class="opt-row"><div class="opt-label">Rennintro vor der Ampel <span class="wip-tag">WIP</span>
-          <small>Lokale Starts: Modus, Runden- oder Zeitlimit, Pflichtstopps, Startaufstellung und Startwetter als Piper-Aufnahmen.
+          <small>Lokale Starts: Der Streckensprecher nennt Modus, Runden- oder Zeitlimit, Pflichtstopps, Startaufstellung und Startwetter.
           Die Ampel beginnt erst danach; wer w&auml;hrend des Intros losf&auml;hrt, macht einen Fr&uuml;hstart.
           Standard aus; nicht in Challenges und nicht im WLAN-Mehrspieler.
           Nutzt Sprache, Sprechgeschwindigkeit, Lautst&auml;rke und Hall der Rennstand-Ansagen.
@@ -14254,7 +14278,7 @@
           Nach jeder eingestellten Zahl vollendeter Runden des f&uuml;hrenden Fahrzeugs.
           Die Ansage wartet auf die ersten drei Durchfahrten derselben Messrunde.
           Sekundenr&uuml;ckst&auml;nde stammen aus diesen Durchfahrtszeiten, nicht aus Live-Abst&auml;nden.
-          Nur Rundenrennen und Endurance. Vorproduzierte Clips, auch in der Android-App.</small></div>
+          Nur Rundenrennen und Endurance. Auch in der Android-App.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-stand" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Rennstand alle X Runden
           <small>1 bis 20, Standard 5. Zum Beispiel nach Runde 5, 10 und 15.</small></div>
@@ -14269,10 +14293,10 @@
           <small>Wie Rennstand und Ergebnis ein Auto mit eigenem Namen nennen. Autobezeichnungen: der Name steht statt der Marke hinter der Farbe, aus &bdquo;Porsche&ldquo; wird &bdquo;Gewonnen hat der rote Porsche&ldquo;. Fahrernamen: nur der Name, ohne Farbe, &bdquo;Gewonnen hat Max Mustermann&ldquo;. Autos ohne eigenen Namen hei&szlig;en immer nach Farbe und Marke. Eigene Namen spricht die Stimme des Ger&auml;ts, nicht die Aufnahmen; der Hall und Lautst&auml;rken &uuml;ber 100&nbsp;% wirken dann nicht. Hat das Ger&auml;t keine Stimme (Android-App), kommen Farbe und Marke. Standard: Autobezeichnungen.</small></div>
         <select id="setting-announce-stand-namensart" data-preset-skip><option value="auto" selected>Autobezeichnungen</option><option value="fahrer">Fahrernamen</option></select></div>
       <div class="opt-row"><div class="opt-label">Ansagestimme
-          <small id="setting-announce-stand-voice-help">Automatisch: bei eigenen Garagennamen Browserstimme, sonst vorproduzierte Clips.</small></div>
+          <small id="setting-announce-stand-voice-help">Automatisch: die Aufnahmen; nur Sätze mit eigenen Autonamen spricht die Stimme des Geräts.</small></div>
         <select id="setting-announce-stand-voice-mode" data-preset-skip>
           <option value="auto" selected>Automatisch</option>
-          <option value="clips">Vorproduzierte Stimme</option>
+          <option value="clips">Aufnahmen (Computerstimmen)</option>
           <option value="browser">Browser-/Gerätestimme</option>
         </select></div>
       <div class="opt-row"><div class="opt-label">Browser-/Gerätestimme
@@ -14290,7 +14314,7 @@
           <span class="opt-val" id="setting-announce-stand-speed-val">100%</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Rennstand-Stimmhöhe
-          <small>Unabhängig vom Sprechtempo: −6 bis +6 Halbtöne; Standard 0 = Originalstimme. Nur Rennstand- und Ergebnisansagen.</small></div>
+          <small>Unabhängig vom Sprechtempo: −6 bis +6 Halbtöne; Standard 0 = Originalstimme. Für alles, was der Streckensprecher sagt.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-announce-stand-pitch" min="-6" max="6" step="1" value="0" data-preset-skip>
@@ -14298,7 +14322,7 @@
           <span class="opt-val" id="setting-announce-stand-pitch-val" data-i18n-skip>0 Halbtöne</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Rennstand-Lautstärke
-          <small>Nur die Rennstand-Ansagen. Bis 200 % mit Boost; 0 % stumm. Regen, Motoren und Warnungen bleiben unverändert.</small></div>
+          <small>Der Streckensprecher: Rennstand, Ergebnis, Intro, Rennereignisse und Meisterschaft. Bis 200 % mit Boost; 0 % stumm. Regen, Motoren und Warnungen bleiben unverändert.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-announce-stand-volume" min="0" max="2" step="0.05" value="1" data-preset-skip>
@@ -14306,7 +14330,7 @@
           <span class="opt-val" id="setting-announce-stand-volume-val">100%</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Rennstand-Stadionhall
-          <small>Nur Rennstand und Ergebnis. 0 % ist trocken; dezenter Hall ab 20 %.</small></div>
+          <small>Nur der Streckensprecher. 0 % ist trocken; dezenter Hall ab 20 %.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-announce-stand-reverb" min="0" max="1" step="0.05" value="0" data-preset-skip>
@@ -14314,7 +14338,7 @@
           <span class="opt-val" id="setting-announce-stand-reverb-val">0%</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Beispielansage testen
-          <small>Spielt die ausgewählte Stimme mit Tempo und Stimmhöhe. Vorproduzierte Clips nutzen auch Hall; die Browserstimme nutzt den gewählten Geräteton, aber keinen Hall oder Lautstärke-Boost.</small></div>
+          <small>Der Streckensprecher mit den jetzigen Reglern. Hall und Lautstärken über 100 % gibt es nur bei den Aufnahmen, nicht bei der Stimme des Geräts.</small></div>
         <div class="row" style="gap:8px; align-items:center">
           <button type="button" id="setting-announce-stand-test" data-i18n-skip>Testen</button>
           <span class="muted" id="setting-announce-stand-test-status" aria-live="polite"></span>
@@ -14322,7 +14346,7 @@
       <div class="opt-head">Erweiterte Rennereignisse</div>
       <div class="opt-row"><div class="opt-label">Schwere Besch&auml;digung ansagen <span class="wip-tag">WIP</span>
         <small>Farbe, Modell und Spieler. Nur bei aktivem Schaden; einmal unter der Zustandsgrenze. Nach Reparatur um 8 Prozentpunkte &uuml;ber die Grenze wieder freigegeben. Ersetzt dann die allgemeine Schadenswarnung.</small>
-        <small>F&uuml;r alle drei Rennereignisse: lokale Spieler 1 bis 3, Standard aus. Die Sprachclips nutzen Stadionhall, Lautst&auml;rke und Tempo der Rennstand-Regler. Fehlen die Clips, spricht die Ger&auml;testimme ohne Hall.</small></div>
+        <small>F&uuml;r alle drei Rennereignisse: lokale Spieler 1 bis 4, Standard aus. Es spricht der Streckensprecher, mit Hall, Lautst&auml;rke und Tempo der Rennstand-Regler.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-event-damage" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Zustandsgrenze f&uuml;r Schadensansage <span class="wip-tag">WIP</span>
         <small>Verbleibender Fahrzeugzustand in Prozent, 1 bis 100; Standard 30. Strikt darunter, nicht genau am Grenzwert.</small></div>
@@ -14345,7 +14369,7 @@
       <div class="opt-row"><div class="opt-label">Boxenstopp ansagen<small>Wenn der Stopp &uuml;ber den doppelten Start-Ausdruck ausgel&ouml;st wird: &bdquo;Boxenstopp eingeleitet&ldquo;. Nicht beim Knopf.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-pit" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Sektor-Bestzeiten ansagen <span class="wip-tag">WIP</span>
-        <small>Wenn ein Sektor schneller war als jeder fr&uuml;here dieser Sitzung: &bdquo;Sektor 2, Bestzeit, 4,3 Sekunden&ldquo;. Der Sektor pulsiert dabei auf der Streckenkarte.</small></div>
+        <small>Wenn ein Sektor schneller war als jeder fr&uuml;here dieser Sitzung: &bdquo;Sektor 2: 4,3 Sekunden. Bestzeit!&ldquo;. Der Sektor pulsiert dabei auf der Streckenkarte.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-sektor"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Startansage <span class="wip-tag">WIP</span>
         <small>Beim Start im Fenster &bdquo;Bringe die Autos in Position&ldquo; und an der Startampel der virtuellen Fahrt: &bdquo;Gentlemen, start your engines&ldquo; (immer englisch). Der Countdown beginnt, wenn der Satz gesprochen ist. Aus der Startampel von Gnen54.</small></div>
