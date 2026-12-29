@@ -16287,6 +16287,7 @@
         if (X.phase === 'stand') {
           standS += dt;
           if (standX === null) { standX = { x: npc.x, y: npc.y }; tankVor = npc.tank; }
+          else if (standS < 0.55) { if (Math.hypot(npc.x - standX.x, npc.y - standX.y) > 0.3) ruckt = 1; standX = { x: npc.x, y: npc.y }; }   // v2.1.24: rollt weich auf den genauen Platz
           else ruckt = Math.max(ruckt, Math.hypot(npc.x - standX.x, npc.y - standX.y));
           const o = vfOrt(pts, nrm, npc.x, npc.y, npc.idx || 0);
           if (!(o.quer * VF.boxSeite > halb)) imRand = false;
@@ -16384,36 +16385,24 @@
       VF.pts = pts; VF.nrm = nrm; VF.npcBogen = bg.bogen; VF.npcRunde = bg.runde; VF.aktiv = false;
       const neu = (idx, offset, faktor) => ({ auto: 'v5r', idx, s: null, kmh: 0, motor: vfNpcMotor(), bahn: null, offset, faktor, x: 0, y: 0, h: 0,
         feder: { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 } });
-      // 1. Zwei NPCs in derselben Spur, der hintere schneller; die andere Spur ist durch einen dritten belegt.
+      // v2.1.24: keine festen Spuren mehr. Geprueft wird das Verhalten: der Schnelle faehrt niemandem auf, beruehrt niemanden und kommt vorbei.
+      // 1. Zwei langsame NPCs fast nebeneinander, dahinter ein schneller.
       const a = neu(0, 3, 1.0), b = neu(12, 3, 0.5), c = neu(10, -3, 0.5);
       VF.npcs = [a, b, c];
       VF.npcs.forEach((n) => vfNpcSteuern(n, 0, pts, nrm));
-      let minLuecke = Infinity, uebLauf = false;
-      const dt = 1 / 30;
-      for (let k = 0; k < 30 * 40; k++) {
-        vfNpcVerkehrPlanen(dt);
-        VF.npcs.forEach((n) => vfNpcSteuern(n, dt, pts, nrm));
-        // Jedes Paar: gleiche Breite (quer naeher als eine Wagenbreite) und laengs naeher als eine Wagenlaenge = Ueberlappung.
-        for (const p of VF.npcs) for (const q of VF.npcs) {
-          if (p === q) continue;
-          const d = ((VF.npcBogen[q.idx] - VF.npcBogen[p.idx]) % VF.npcRunde + VF.npcRunde) % VF.npcRunde;
-          if (Math.abs((p.offset + (p.versatz || 0)) - (q.offset + (q.versatz || 0))) < VF_AUTO.B && d < VF.npcRunde / 2) minLuecke = Math.min(minLuecke, d - VF_AUTO.L);
-        }
-        if (a.versatz && k < 30 * 3) uebLauf = true;   // in den ersten 3 s ist die andere Spur sicher belegt
-      }
-      if (minLuecke < 0) f.push('Auffahren: Luecke ' + minLuecke.toFixed(2));
-      if (uebLauf) f.push('Spurwechsel trotz belegter Spur');
-      // 2. Andere Spur frei: der schnelle NPC wechselt hinueber.
+      let beruehrt = 0;
+      const dt = 1 / 30, trifft = (p, q) => Math.abs(p.x - q.x) < 14 && Math.abs(p.y - q.y) < 14 && vfKontakt2(p.x, p.y, p.h, VF_AUTO.L * 0.98, VF_AUTO.B * 0.98, q.x, q.y, q.h, VF_AUTO.L * 0.98, VF_AUTO.B * 0.98);
+      const fahren = (sek, fertig) => { for (let k = 0; k < 30 * sek; k++) { vfNpcVerkehrPlanen(dt); VF.npcs.forEach((n) => vfNpcSteuern(n, dt, pts, nrm)); for (let i = 0; i < VF.npcs.length; i++) for (let j = i + 1; j < VF.npcs.length; j++) if (trifft(VF.npcs[i], VF.npcs[j])) beruehrt++; if (fertig()) return true; } return false; };
+      const weg0 = (n) => { const d = ((VF.npcBogen[n.idx] - VF.npcBogen[0]) % VF.npcRunde + VF.npcRunde) % VF.npcRunde; n.weg = 0; return d; };
+      let da = weg0(a), db = weg0(b), dc = weg0(c);
+      if (!fahren(60, () => da + a.weg > db + b.weg + VF_AUTO.L * 1.5 && da + a.weg > dc + c.weg + VF_AUTO.L * 1.5)) f.push('kommt an zwei langsamen nicht vorbei');
+      // 2. Ein Langsamer allein: der Schnelle ueberholt.
       const a2 = neu(0, 3, 1.0), b2 = neu(12, 3, 0.5);
       VF.npcs = [a2, b2];
       VF.npcs.forEach((n) => vfNpcSteuern(n, 0, pts, nrm));
-      let gewechselt = false;
-      for (let k = 0; k < 30 * 40 && !gewechselt; k++) {
-        vfNpcVerkehrPlanen(dt);
-        VF.npcs.forEach((n) => vfNpcSteuern(n, dt, pts, nrm));
-        if (Math.abs(a2.versatz || 0) > 5.99 && Math.abs((a2.versatz || 0) - (a2.versatzZiel || 0)) < 0.01) gewechselt = true;
-      }
-      if (!gewechselt) f.push('kein Spurwechsel bei freier Spur');
+      da = weg0(a2); db = weg0(b2);
+      if (!fahren(40, () => da + a2.weg > db + b2.weg + VF_AUTO.L * 1.5)) f.push('ueberholt einen langsamen nicht');
+      if (beruehrt) f.push('Beruehrung in ' + beruehrt + ' Bildern');
       // 3. Raus nach dem Stoss: neben die Bahn, dreht sich, setzt danach auf der Spur wieder an.
       const r = neu(20, 3, 1);
       vfNpcSteuern(r, 0, pts, nrm);
@@ -16432,7 +16421,7 @@
       }
       if (!(VF_NPC_NEIGUNG < 1)) f.push('NPC-Neigung nicht gesenkt');
     } finally { Object.assign(VF, { pts: merk.pts, nrm: merk.nrm, npcBogen: merk.bogen, npcRunde: merk.runde, npcs: merk.npcs, aktiv: merk.aktiv }); }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'kein Auffahren, Spurwechsel nur auf freie Spur, Stoss von hinten: raus, dreht, setzt neu an' };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'ohne Beruehrung an einem und an zwei langsamen vorbei, Stoss von hinten: raus, dreht, setzt neu an' };
   });
   stAdd('Fahren v1.7.4: Einfuehrungsrunde ruhiger (ohne Schlaengeln, mit Abstand, nie unter der Leseschwelle); virtuelles Rennen ueber das Rennen der App', () => {
     const f = [];
@@ -17824,7 +17813,8 @@
       const bG = vfNpcBahn({ offset: 0 }, pts, nrm);
       const soll = Math.sqrt(VF_PACEJKA_GRIFF) / VF_PACEJKA_TEMPO * VF_NPC_LENK.planSchnell / VF_NPC_LENK.plan;   // v2.0.10: Kurventempo plan
       const ist = bP.v[10] / bG.v[10];
-      if (bG.v[10] < bG.vGerade && Math.abs(ist / soll - 1) > 0.02) f.push('NPC-Kurventempo ' + ist.toFixed(3) + ' statt ' + soll.toFixed(3));
+      // seit v2.0.24 wirkt dazu der Abtrieb der Fahrzeugklasse, bei verschiedenem Tempo verschieden stark: bis 4 % Abweichung
+      if (bG.v[10] < bG.vGerade && Math.abs(ist / soll - 1) > 0.04) f.push('NPC-Kurventempo ' + ist.toFixed(3) + ' statt ' + soll.toFixed(3));
       if (VF.tempoFaktor !== 1 || vfNpcQuerMax() !== VF_NPC_QUER_MAX) f.push('GT3 veraendert');
       if (!(CH_VIRTUELL_FAKTOREN.schnell >= 0.95 && CH_VIRTUELL_FAKTOREN.schnell <= 1.15)) f.push('Medaillen virtuell x' + CH_VIRTUELL_FAKTOREN.schnell);
     } catch (e) { f.push(String(e && e.message || e).slice(0, 200)); }
@@ -50112,7 +50102,8 @@
       if (!vfRasterSteg(m[0], m[1])) f.push('Steg nicht im Raster');
     } finally { VF.frei = altF; }
     // Box besetzt: ein zweiter NPC mit demselben Feld faehrt eine Runde spaeter.
-    if (vfNpcBoxEntscheiden.toString().indexOf('vfNpcBoxFeldNr(o) === vfNpcBoxFeldNr(npc)') < 0) f.push('Feld-Sperre');
+    // v2.1.24: nfBoxPlatz (60d6) sucht erst ein anderes freies Feld; das Verhalten prueft 98x-npc-fahrer-test.js.
+    if (vfNpcBoxEntscheiden.toString().indexOf('nfBoxPlatz(npc)') < 0 || nfBoxPlatz.toString().indexOf('vfNpcFeldK(') < 0) f.push('Feld-Sperre');
     // Nur Rallye-Autos (Spieler und NPCs) wie bei der Infinite Rallye
     if (typeof vfIstGravelModus !== 'function' || vfAutoListe.toString().indexOf('vfIstGravelModus()') < 0 || vfAutoWahl.toString().indexOf('vfIstGravelModus()') < 0
       || vfNpcGegnerPlan.toString().indexOf('vfIstGravelModus()') < 0) f.push('Rallye-Autos');
