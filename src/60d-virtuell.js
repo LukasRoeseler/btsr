@@ -4432,15 +4432,18 @@
   function vfBoxOrtOk() { try { return !VF.aktiv || !VF.boxN || !!VF.inBox; } catch (e) { return true; } }
   // Je Bild: ist das Auto in der Bucht (tiefer als 30 % der Bucht und ueber die halbe Bucht hinaus)? Von-bis statt
   // Einzelpunkte: bei hohem Tempo springt der Index mehrere Punkte je Bild.
-  function vfBoxDurchfahrt(o, zus) {
-    if (!VF.boxN) return;
+  function vfBoxDrin(o, zus) {
+    if (!VF.boxN) return false;
     // v1.6.58 GEMELDET: "Der Pit Button funktioniert nicht ... sodass ich irgendwann einen leeren Tank habe". Der Service
     // beginnt nur in der Bucht, und "in der Bucht" hiess: mehr als halb so tief drin wie die Bucht breit ist. Wer neben der
     // Bucht am Fahrbahnrand hielt, bekam nur "In die Boxengasse fahren". Jetzt genuegt es, mit dem Auto in die Bucht zu
     // ragen (ueber den Fahrbahnrand hinaus, auf Hoehe der Bucht).
     // 22.12.2026 (Gravel Park): unterschiedlich breite Bahn - in der Gasse heisst: Wagenmitte im Servicebereich (Raster 3).
-    const drin = VF.frei && VF.frei.raster ? vfRasterGasse(VF.x, VF.y) : zus > VF.boxMax * 0.3 && Math.abs(o.quer) > vfHalbW() * 0.85;
-    VF.inBox = drin;
+    return VF.frei && VF.frei.raster ? vfRasterGasse(VF.x, VF.y) : zus > VF.boxMax * 0.3 && Math.abs(o.quer) > vfHalbW() * 0.85;
+  }
+  function vfBoxDurchfahrt(o, zus) {
+    if (!VF.boxN) return;
+    const drin = VF.inBox = vfBoxDrin(o, zus);
     if (drin) { if (!VF.boxBesucht) VF.boxBesucht = { von: o.idx, bis: o.idx }; else VF.boxBesucht.bis = o.idx; return; }
     if (!VF.boxBesucht) return;
     const n = VF.pts.length, strecke = ((VF.boxBesucht.bis - VF.boxBesucht.von) % n + n) % n + 1;
@@ -7406,6 +7409,7 @@
     p2Steer = 0; p2Throttle = 0;
     zweiSpieler = true;
     try { const z = zusatzPlatz(2); z.lastTime = null; } catch (e) { /* egal */ }
+    vfSplitFrisch();
     // v2.0.55: Im Splitscreen bekommen BEIDE Spieler eigenen Ton (Stereo links/rechts).
     if (!VF.hubschrauber && vfHandling() !== 'rcdrift' && typeof soundEnabled !== 'undefined' && soundEnabled) {
       try {
@@ -7435,6 +7439,10 @@
       VF.p2.hud = d;
     }
     showHudToast(t('Zwei Controller: geteilter Bildschirm (WIP)'));
+  }
+  // 28.12.2026: auch Spieler 2 beginnt mit vollem Tank, heilem Auto, frischen Reifen und ohne alten Boxenstopp (vorher blieb der Stand der letzten Fahrt).
+  function vfSplitFrisch() {
+    try { const z = zusatzPlatz(2); tankFuellenVon(z, 100); schadenZuruecksetzenVon(z); boxLeeren(z, 'aus'); if (!VF.hubschrauber) resetTyres(z.motor); } catch (e) { /* beim Laden */ }
   }
   // Tauscht Spieler 2 in VF hinein (und beim zweiten Ruf wieder heraus).
   function vfSplitTausch() {
@@ -12224,7 +12232,8 @@
     // v1.5.84: in der Boxenbucht ist die Fahrbahn auf der Boxenseite breiter. VF.boxSeite ist die Boxenseite in
     // Fahrtrichtung (in der Gegenrichtung die andere Seite der Mittellinie).
     const bucht = (VF.boxBucht && o.quer * (VF.boxSeite || VF_BOX_SEITE) > 0) ? VF.boxBucht.b[o.idx] : 0;
-    if (p1) vfBoxDurchfahrt(o, bucht);   // v1.7.24: Box nur fuer Spieler 1
+    if (p1) vfBoxDurchfahrt(o, bucht);   // v1.7.24: Pflichtdurchfahrten zaehlen nur fuer Spieler 1
+    else if (VF.p2) VF.p2.inBox = vfBoxDrin(o, bucht);   // 28.12.2026: geteilter Bildschirm, auch Spieler 2 wird nur in der Bucht bedient
     // ManyLaps-Ausgabe: auf der Innenseite einer Kurve liegt kein Randstein - dort beginnt "neben der Bahn" an der Kante.
     if (VF.ohneKerbPts !== VF.pts) { VF.ohneKerb = vfOhneKerbBauen(VF.pts, VF.nrm); VF.ohneKerbPts = VF.pts; }
     // v1.8.214: echte Strecken mit eigenen FIA-Kerbs (Hockenheim, Zolder): Randstein nur dort, wo markierungen.streifen liegt.
@@ -16240,6 +16249,7 @@
   // Fahrt (nicht VF.extern): ein Rennen der App verwaltet Sprit und Reifen selbst.
   function vfRennenFrisch() {
     if (typeof fuel !== 'undefined' && fuel !== 100) fuel = 100;
+    if (VF.p2) vfSplitFrisch();
     if (!VF.hubschrauber) {
       try {
         if (typeof resetTyres === 'function') resetTyres(physEngine);

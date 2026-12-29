@@ -5882,10 +5882,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // nicht irgendwo.
   function pitPlatzSuchen(car) {
     pitPlaetzeAufraeumen();
-    const zahl = pitPlaetzeZahl();
+    const zahl = pitPlaetzeZahl(), gasse = npcBoxengasseAktiv();
     for (let i = 0; i < zahl; i++) {
       if (pitPlaetze[i] === car) return i;
-      if (!pitPlaetze[i]) return i;
+      if (!pitPlaetze[i] && !(gasse && boxSpielerAn(pitKachelFuer(i)))) return i;   // 28.12.2026: ein Spieler will oder steht in dieser Bucht
     }
     return -1;
   }
@@ -6620,6 +6620,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         ? (pk - 2 + nT) % nT : vorPk;
       const vorPk3 = (pk >= 0 && nT >= 5) ? (pk - 3 + nT) % nT : -1;
       const ort = npcTankort();
+      if (ort === 'boxengasse' && boxSpielerAn(pk)) {
+        log(garageLabel(car) + ': ein Spieler will in die Box, naechster Versuch in der naechsten Runde.', 'info');
+        g.pit = null;
+        pitPlatzRaeumen(car);
+        return false;
+      }
       if (ort === 'boxengasse' && ((pk >= 0 && (g.tileIndex === pk || g.tileIndex === vorPk || g.tileIndex === vorPk2)) || (typeof isBoxCode === 'function' && isBoxCode(car.tileCode)))) {
         p.ort = 'boxengasse'; p.phase = 'box_einfahrt'; p.at = now;
         p.boxGesehen = typeof isBoxCode === 'function' && isBoxCode(car.tileCode);

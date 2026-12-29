@@ -2299,6 +2299,7 @@
         const offen = [];
         if (zBox.tank.stand < 100 - 0.05) offen.push('tankt');
         if (zBox.schaden.wert > 0.05) offen.push('repariert');
+        if (zBox.box.reifenS > 0 && !zBox.box.reifenFertig) offen.push('Reifenwechsel');
         fuss.textContent = zBox.box.fertig ? ('P' + zBox.nr + ' Boxenstopp: fertig, losfahren!')
           : ('P' + zBox.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
       }
@@ -2317,6 +2318,7 @@
         const offen = [];
         if (tankZweiStand() < 100 - 0.05) offen.push('tankt');
         if (schadenVon(2) > 0.05) offen.push('repariert');
+        if (boxZwei.reifenS > 0 && !boxZwei.reifenFertig) offen.push('Reifenwechsel');
         fuss.textContent = boxZweiFertig()
           ? 'P2 Boxenstopp: fertig, losfahren!'
           : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
@@ -4011,7 +4013,7 @@
   function physicsStepVon(z) {
     // v1.7.116: in der Pause den Zeitstempel verwerfen, sonst grosses dt beim Weiterfahren.
     if (rennPauseAktiv()) { z.lastTime = null; return; }
-    z.apTakt = false;
+    z.apTakt = false; z.apLenkt = false;
     // v1.2.4: eigener Modus je Spieler (spielerPhysikAn, 49-spieler.js).
     if (!spielerPhysikAn(z)) {
       if (!autopilotGreiftFuer(z.nr)) { if (z.apVorher) apUebergabeVon(z); z.apVorher = false; z.lastTime = null; return; }
@@ -4072,7 +4074,7 @@
     let bremse = gasKennlinie(Math.max(0, -z.throttle), z.motor.config.brakeGamma);
     const ap2 = autopilot(bremse, z.nr);
     if (!ap2 && z.apVorher) apUebergabeVon(z);   // v1.7.140: Uebergabe ohne Temposprung auch fuer Spieler 2/3
-    z.apVorher = !!ap2;
+    z.apVorher = !!ap2; z.apLenkt = !!(ap2 && ap2.lenkt);
     if (ap2) {
       gas = ap2.throttle;
       bremse = ap2.brake;
@@ -4109,6 +4111,7 @@
       }
       if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && z.derbyTot) { gas = 0; bremse = 1; }
     } catch (e) { /* beim Laden */ }
+    if (boxGesperrtVon(z)) gas = 0;   // Raeder ab: auch der Autopilot unter Gelb faehrt nicht los
     // Und das Rumpeln, an seinen eigenen Pad. Bis v0.6.45 waere es der Pad von Spieler 1
     // gewesen; jetzt hat jeder Stoss eine Adresse.
     if (abseitsJetztFuer(z.nr)) {

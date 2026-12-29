@@ -360,9 +360,7 @@
       } finally {
         Date.now = uhrEcht;
         performance.now = perfEcht;
-        if (typeof boxZweiAnfordern === 'function' && boxZweiLage() !== 'aus') {
-          boxZweiAnfordern();
-        }
+        boxZweiEnde('abgebrochen');
         zweiSpieler = merk.zwei;
         playerCar = merk.p1;
         playerCar2 = merk.p2;
@@ -417,11 +415,12 @@
         const lagen = [];
         const anfordern = boxZweiAnfordern();
         lagen.push(boxZweiLage());
+        let reifenS = 0;
         const takte = Math.round((opt.sekunden === undefined ? 12 : opt.sekunden)
                                  * 1000 / CONTROL_SEND_INTERVAL_MS);
         for (let i = 0; i < takte; i++) {
           spielerZweiSenden();
-          const l = boxZweiLage();
+          const l = boxZweiLage(); reifenS = zusatzPlatz(2).box.reifenS || reifenS;
           if (lagen[lagen.length - 1] !== l) lagen.push(l);
           if (i % 20 === 0 || i === takte - 1) {
             reihe.push({
@@ -447,15 +446,13 @@
           lichtEnde: this.schadenZweiLesen().licht,
           fertigNachS: fertigNach ? fertigNach.s : null,
           // Die Raten, mit denen Auto 1 arbeitet - zum Vergleich in einem Zug.
-          rateTank: PIT_FUEL_PER_SEC, mindestStandS: PIT_EMPTY_STOP_S,
+          rateTank: PIT_FUEL_PER_SEC, mindestStandS: reifenS,
           deckelSoll: PIT_SPEED_FACTOR,
         };
       } finally {
         Date.now = uhrEcht;
         performance.now = perfEcht;
-        if (typeof boxZweiAnfordern === 'function' && boxZweiLage() !== 'aus') {
-          boxZweiAnfordern();     // bricht ab
-        }
+        boxZweiEnde('abgebrochen');
         zweiSpieler = merk.zwei;
         playerCar2 = merk.p2;
         p2Throttle = merk.gas;

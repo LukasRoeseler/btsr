@@ -21218,8 +21218,7 @@
     if (!(r.tankEnde > 99)) maengel.push('Tank endet bei ' + r.tankEnde);
     if (r.schadenEnde !== 0) maengel.push('Schaden endet bei ' + r.schadenEnde);
     // 3. Der Deckel, solange der Stopp laeuft.
-    const ungedeckelt = r.reihe.filter((x) => x.lage !== 'aus'
-                                        && Math.abs(x.deckel - r.deckelSoll) > 1e-9);
+    const ungedeckelt = r.reihe.filter((x) => x.lage !== 'aus' && x.deckel > r.deckelSoll + 1e-9);   // 0, solange die Raeder ab sind
     if (ungedeckelt.length) {
       maengel.push(ungedeckelt.length + ' Takte ohne Tempodeckel');
     }
@@ -21227,10 +21226,11 @@
     if (r.lichtEnde.front || r.lichtEnde.rear) {
       maengel.push('Lampen bleiben aus: ' + JSON.stringify(r.lichtEnde));
     }
-    // Und der Mindestaufenthalt: fertig darf nicht vor PIT_EMPTY_STOP_S gemeldet werden.
-    if (r.fertigNachS !== null && r.fertigNachS < r.mindestStandS - 0.5) {
-      maengel.push('fertig nach ' + r.fertigNachS + ' s, Mindestaufenthalt '
-                   + r.mindestStandS + ' s');
+    // Und der Reifenwechsel braucht seine Zeit, wie bei Auto 1 (bis v2.1.x kostete er nichts, dafuer galten immer 5 s).
+    if (!(r.mindestStandS >= 1.5)) maengel.push('kein Reifenwechsel');
+    if (r.fertigNachS === null || r.fertigNachS < r.mindestStandS - 0.5) {
+      maengel.push('fertig nach ' + r.fertigNachS + ' s, Reifenwechsel '
+                   + r.mindestStandS.toFixed(1) + ' s');
     }
     return { ok: !maengel.length,
              mass: 'Tank ' + r.tankAnfang + '->' + r.tankEnde + ' %, Schaden '
