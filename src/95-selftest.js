@@ -22984,11 +22984,10 @@
     const merk = localStorage.getItem(VF_HANDLING_STORE);
     const lauf = (P, v, l, sek) => { const z = { vy: 0, r: 0 }; for (let i = 0; i < sek * 60; i++) vfDynamik(z, v, 0, 0, l, 1 / 60, 1, P); return z; };
     try {
-      // GT3 (Standard): kein Tempo-Faktor, das Profil bleibt dasselbe Objekt.
+      // v2.1.24: Simulation (librecorsa) ist neuer Standard; altes 'gt3' mappt sauber auf 'librecorsa'.
       vfHandlingSetzen('gt3');
-      if (vfHandling() !== 'gt3') f.push('GT3 nicht uebernommen');
-      if (vfTempoFaktor() !== 1.0) f.push('GT3: Tempo nicht 1.0');
-      if (vfHandlingProfil(VF_GT3) !== VF_GT3) f.push('GT3: Profil wird veraendert');
+      if (vfHandling() !== 'librecorsa') f.push('GT3-Altmap nicht auf librecorsa');
+      if (vfTempoFaktor() !== 1.0) f.push('Simulation: Tempo nicht 1.0');
       // Schnell: mehr Grip, mehr Einschlag, Tempo-Faktor und eine engere Kurve.
       vfHandlingSetzen('schnell');
       if (vfHandling() !== 'schnell') f.push('schnell nicht uebernommen');
@@ -22998,12 +22997,12 @@
       if (!(schnell.lenkGrad > VF_GT3.lenkGrad)) f.push('Schnell: kein Einschlag-Gewinn');
       const zGT3 = lauf(VF_GT3, 30, 0.5, 2), zSchnell = lauf(schnell, 30, 0.5, 2);
       if (!(Math.abs(zSchnell.r) > Math.abs(zGT3.r))) f.push('Schnell dreht nicht enger: ' + zSchnell.r + ' / ' + zGT3.r);
-      // v1.6.25 (Issue #9): heisst Pacejka, Reifenkurve mit dem Formfaktor des echten Fahrens.
-      if (vfHandlingName('schnell') !== t('Pacejka (wie echte CH Autos, WIP)')) f.push('Name ' + vfHandlingName('schnell'));
+      // v2.1.24: klarer Name 'Hybrid-Echt (Pacejka)', Reifenkurve mit dem Formfaktor des echten Fahrens.
+      if (vfHandlingName('schnell') !== t('Hybrid-Echt (Pacejka)')) f.push('Name ' + vfHandlingName('schnell'));
       if (physEngine && physEngine.config && Math.abs(schnell.C - physEngine.config.pacejkaC) > 1e-9) f.push('C ' + schnell.C + ' statt ' + physEngine.config.pacejkaC);
-      // Ungueltiger Wert faellt auf GT3 zurueck.
+      // Ungueltiger Wert faellt auf Simulation (librecorsa) zurueck.
       vfHandlingSetzen('gibtsnicht');
-      if (vfHandling() !== 'gt3') f.push('ungueltiger Modus faellt nicht auf GT3 zurueck');
+      if (vfHandling() !== 'librecorsa') f.push('ungueltiger Modus faellt nicht auf librecorsa zurueck');
     } finally { if (merk === null) { localStorage.removeItem(VF_HANDLING_STORE); vfHandlingCache = null; } else vfHandlingSetzen(merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'GT3 unveraendert, Schnell +Grip/+Einschlag/+Tempo' };
   });
@@ -27627,10 +27626,10 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auslaufen 2 s, Bremse bis Stillstand, Rueckwaerts erst beim neuen Druck' };
   });
 
-  stAdd('Abstimmungen: FAHREN zeigt Arcade, Sim+, Pacejka, LibreCorsa; Lenkeinschlag erreichbar ausser Realismus GT3', () => {
+  stAdd('Abstimmungen: FAHREN zeigt Arcade, Sport, Simulation; Lenkeinschlag erreichbar ausser Realismus GT3', () => {
     const f = [];
     const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
-    if (fahren.join(',') !== 'arcade,simplus,propacejka,librecorsa') f.push('FAHREN: ' + fahren.join(','));
+    if (fahren.join(',') !== 'arcade,propacejka,librecorsa') f.push('FAHREN: ' + fahren.join(','));
     for (const k of ['arcade', 'simplus', 'gt3', 'f1']) {
       const v = window.__presetValues(k) || {};
       const resp = v['phys-steerresp'] === undefined ? 3 : v['phys-steerresp'];
@@ -45523,7 +45522,7 @@
       }
       if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling nach dem Raum nicht gt3: ' + localStorage.getItem(VF_HANDLING_STORE));
       vfHandlingCache = null;
-      if (vfHandling() !== 'gt3') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo gt3: ' + vfHandling());
+      if (vfHandling() !== 'librecorsa') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo librecorsa: ' + vfHandling());
       im.an = false; im.raum = null;
       if (imGastHandlingZwang() !== null) f.push('Garage-Zwang ausserhalb eines Raums');
       mass.push('echter Host -> Pacejka (Laufzeit, Solo unberuehrt), virtueller Host & Heli unveraendert, Ueberblick-Text');
@@ -54368,11 +54367,11 @@
       return e;
     };
 
-    // 2. Exakte 1:1 Beschleunigungs-, Brems- & Bahngeschwindigkeits-Paritaet zu virtuell vfLpSchritt (Porsche 911)
+    // 2. Exakte Beschleunigungs-, Brems- & Option-B-Bahngeschwindigkeits-Paritaet zu virtuell vfLpSchritt (Porsche 911)
     const eP = bauEcht('porsche911');
     const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
     zv.T.fill(80); zv.Tk.fill(80);
-    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = 1;
+    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = LC_ECHT_LEISTUNG_FAKTOR;
     const fakeSt = { driveMode: 'forward', currentGear: 0 };
     const fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
     let outE;
@@ -54392,12 +54391,12 @@
     if (Math.abs(kmhEcht45 - kmhVirt45) > 2.0) {
       f.push('4,5s Beschleunigung weicht ab: echt=' + kmhEcht45.toFixed(1) + ' vs virt=' + kmhVirt45.toFixed(1));
     }
-    // Bahngeschwindigkeit: motorPWM * 5,45 km/h === st.speedKmh === v_virt / REAL_SCALE
-    const erwartetPwm = Math.min(1, eP.state.speedKmh / LC_ECHT_VOLL_KMH);
+    // Option-B Bahngeschwindigkeit: motorPWM = min(1, st.speedKmh / lcEchtVollKmh(cfg)) mit LC_ECHT_VOLL_KMH = 4.35
+    const erwartetPwm = Math.min(1, eP.state.speedKmh / lcEchtVollKmh(eP.config));
     if (Math.abs(outE.motorPWM - erwartetPwm) > 1e-3) {
       f.push('motorPWM-Skala falsch: ' + outE.motorPWM.toFixed(4) + ' vs ' + erwartetPwm.toFixed(4));
     }
-    mass.push('Porsche 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
+    mass.push('Boxer 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt(1.12x) ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
 
     // Brems-Paritaet aus 200 km/h (1,5 s Vollbremsung mit ABS 5)
     eP.state.speedKmh = 200 / REAL_SCALE;
@@ -55907,6 +55906,133 @@
       mass.push('0 Realmarken in UI, 4 bereinigte Original-Liveries, 5x Haube+Vantage-HUD, Verfolger-HUD-Split, Rallye ohne Tank/Reifen-Sim ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.1.26: LibreCorsa Echt-Skalierung Option B, 3/4 klare Fahrstile (Echt+Virtuell), realistisches ABS/TC, FMC B-Max, 1984 CB400 + Moto-Physik & Regen-Scheibenwischer
+  stAdd('v2.1.26: LibreCorsa Option B, klare Fahrstile (Arcade/Sport/Simulation + 4 virtuell), ABS/TC je Auto, FMC B-Max, CB400 + Moto-Physik & Regen-Wischer', () => {
+    const f = [], mass = [];
+    const merkHilfen = vfLcHilfenModus();
+    try {
+      // 1. Option B Skalierung (LC_ECHT_VOLL_KMH = 4.35, +12 % Echt-Leistung, Echt-Tempo-Regler 0.8..1.2)
+      if (Math.abs(LC_ECHT_VOLL_KMH - 4.35) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.12) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      const sl = $('setting-lc-echt-tempo');
+      if (!sl || sl.min !== '0.8' || sl.max !== '1.2' || sl.value !== '1') f.push('setting-lc-echt-tempo falsch');
+      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 4.35) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
+      if (!(lcEchtVollKmh({ lcEchtTempo: 1.2 }) < lcEchtVollKmh({ lcEchtTempo: 0.8 }))) f.push('lcEchtVollKmh monotonie falsch');
+      // 2. Fahrstile Echt & Virtuell
+      const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
+      if (fahren.join(',') !== 'arcade,propacejka,librecorsa') f.push('PRESETS_FAHREN=' + fahren.join(','));
+      if (PRESETS.propacejka.label !== 'Sport' || PRESETS.librecorsa.label !== 'Simulation' || PRESETS.rc.label !== 'RC-Direkt') {
+        f.push('Labels: ' + [PRESETS.propacejka.label, PRESETS.librecorsa.label, PRESETS.rc.label].join('/'));
+      }
+      if (PRESETS.librecorsa.wip) f.push('librecorsa noch wip');
+      if (PRESETS_REIHENFOLGE.slice(0, 4).join(',') !== 'arcade,propacejka,librecorsa,rc') f.push('PRESETS_REIHENFOLGE=' + PRESETS_REIHENFOLGE.slice(0, 4).join(','));
+      if (!PRESETS.pro || !PRESETS.simplus || !PRESETS.omega) f.push('Legacy-Presets fehlen im Fahrgefuehl-Menue');
+      if (VF_HANDLING_MODI.map((m) => m.id).join(',') !== 'librecorsa,schnell,rallye,drift') f.push('VF_HANDLING_MODI=' + VF_HANDLING_MODI.map((m) => m.id).join(','));
+      if (VF_HANDLING_MODI.some((m) => /WIP/i.test(m.name))) f.push('WIP noch in VF_HANDLING_MODI');
+      // 3. Realistisches ABS/TC pro Auto
+      vfLcHilfenModusSetzen('realistisch');
+      const hGt3 = vfLcEffektivStufen('p992gt3r');
+      const hF1 = vfLcEffektivStufen('formel26');
+      const h412 = vfLcEffektivStufen('ferrari412p');
+      const hNsx = vfLcEffektivStufen('nsx');
+      const hKae = vfLcEffektivStufen('kaefer');
+      if (!hGt3.hatAbs || !hGt3.hatTc) f.push('GT3 ohne ABS/TC');
+      if (hF1.hatAbs || hF1.hatTc || hF1.abs !== 0 || hF1.tc !== 0) f.push('F1 hat ABS/TC');
+      if (h412.hatAbs || h412.hatTc || h412.abs !== 0 || h412.tc !== 0) f.push('412P hat ABS/TC');
+      if (!hNsx.hatAbs || hNsx.hatTc || hNsx.tc !== 0) f.push('NSX nicht ABS-only');
+      if (hKae.hatAbs || hKae.hatTc) f.push('Kaefer hat ABS/TC');
+      vfLcHilfenModusSetzen('alle');
+      const h412Alle = vfLcEffektivStufen('ferrari412p');
+      if (!h412Alle.hatAbs || !h412Alle.hatTc) f.push('Hilfen-Modus alle greift nicht');
+      vfLcHilfenModusSetzen('realistisch');
+      // 4. Fahrbarkeit ohne ABS: 412P bei 75 % Bremspedal aus 160 km/h blockiert nicht sofort voll, bremst sauber
+      const W4 = vfLpWagen('ferrari412p', 0), z4 = vfLpNeu(W4);
+      z4.T.fill(83); z4.Tk.fill(83); z4.vx = 160 / 3.6;
+      for (let k = 0; k < 4; k++) z4.w[k] = z4.vx / W4.R[k];
+      const E4 = z4.E; E4.abs = 0; E4.tc = 0; E4.grip = 1; E4.bremse = 0.75; E4.gas = 0;
+      let maxBl75 = 0;
+      for (let i = 0; i < 200; i++) { vfLpSchritt(z4, E4, 0.002); if (z4.blockV > maxBl75) maxBl75 = z4.blockV; }
+      if (!(z4.vx < 148 / 3.6 && maxBl75 < 0.55)) f.push('412P 75% Bremse zu giftig/schwach: v=' + (z4.vx * 3.6).toFixed(1) + ' block=' + maxBl75.toFixed(2));
+      // 5. 2013 FMC B-Max (fmc_bmax): Frozen Weiss Standard, 6 Farben, FWD 5-Gang mit ABS+TC, R3 EcoBoost
+      if (!VF_MODELL_PFADE.fmc_bmax || !VF_LIVREES.fmc_bmax || VF_LIVREES.fmc_bmax.length !== 6 || VF_LIVREE_VORGABE.fmc_bmax !== 'weiss') {
+        f.push('fmc_bmax Registrierung/Farben unvollstaendig');
+      }
+      const hBmax = vfLcEffektivStufen('fmc_bmax');
+      const lpBmax = vfLpWagen('fmc_bmax', 0);
+      if (!hBmax.hatAbs || !hBmax.hatTc || lpBmax.antrieb !== 'fwd' || lpBmax.gaenge.length !== 5) {
+        f.push('fmc_bmax Physik/ABS/TC falsch');
+      }
+      if (!MOTOR_SYNTH.fmc_ecoboost || MOTOR_SYNTH.fmc_ecoboost.bau !== 'R3') f.push('fmc_ecoboost R3 fehlt');
+      // 6. 1984 Murasama CB400 (cb400_84) + wiederverwendbare Rennmotorrad-Physik & aktiver Hanging-Off-Fahrer
+      if (!VF_MODELL_PFADE.cb400_84 || !VF_AUTO_KLASSEN.motorrad || VF_AUTO_KLASSEN.motorrad.autos.indexOf('cb400_84') < 0) {
+        f.push('cb400_84 / Klasse motorrad fehlt');
+      }
+      if (!vfIstMotorrad('cb400_84') || vfIstMotorrad('p992gt3r')) f.push('vfIstMotorrad falsch');
+      if (!MOTOR_SYNTH.cb400_twin || MOTOR_SYNTH.cb400_twin.bau !== 'R2') f.push('cb400_twin R2 fehlt');
+      const altMoto = VF.moto, altAuto = vfAutoWahl();
+      try {
+        try { localStorage.setItem(VF_AUTO_STORE, 'cb400_84'); } catch (e) {}
+        VF.moto = vfMotoNeu('cb400_84');
+        VF.moto.vx = 110 / 3.6;
+        const stM = { throttle: 0.75, brake: 0, driveMode: 'drive', speedKmh: 0, gear: 1, rpm: 3000, rpmFrac: 0.2 };
+        for (let i = 0; i < 240; i++) vfMotoTeil(0.002, stM, 0.85);
+        if (!(VF.moto.lean > 0.30 && VF.moto.hangOff > 0.30 && VF.moto.kneeR > 0.20)) {
+          f.push('CB400 Schraeglage/Hanging-Off/Knee-Down zu schwach: lean=' + (VF.moto.lean * 57.3).toFixed(1) + ' hang=' + VF.moto.hangOff.toFixed(2) + ' kneeR=' + VF.moto.kneeR.toFixed(2));
+        }
+        // Aero-Tuck bei hohem Tempo
+        VF.moto.vx = 165 / 3.6;
+        for (let i = 0; i < 160; i++) vfMotoTeil(0.002, stM, 0);
+        if (!(VF.moto.tuck > 0.45)) f.push('CB400 Aero-Tuck fehlt: tuck=' + VF.moto.tuck.toFixed(2));
+      } finally {
+        VF.moto = altMoto;
+        try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
+      }
+      // 7. Ultrarealistische Regen-Scheibenwischer, GT3 Wind-Flattern, Lenk-G-Flex & Tropfen-Wegschieben
+      const wpGt3 = vfWischerProfil('p992gt3r');
+      const wpBmax = vfWischerProfil('fmc_bmax');
+      const wpF1 = vfWischerProfil('formel26');
+      const wpMoto = vfWischerProfil('cb400_84');
+      if (!wpGt3 || wpGt3.typ !== 'mono' || !wpGt3.gt3) f.push('GT3 Monowischer Profil falsch');
+      if (!wpBmax || wpBmax.typ !== 'opposed') f.push('B-Max Schmetterlingswischer Profil falsch');
+      if (wpF1 !== null || wpMoto !== null) f.push('F1/Motorrad duerfen keinen Scheibenwischer haben');
+      const altFront = typeof wxFront === 'number' ? wxFront : -1;
+      const altSpd = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
+      const altAy = VF.ay;
+      const altDp = VF.dp;
+      try {
+        try { localStorage.setItem(VF_AUTO_STORE, 'p992gt3r'); } catch (e) {}
+        wxFront = 0.15; // wxRainLevel() === 0.85
+        VF.dp = null;
+        if (physEngine && physEngine.state) physEngine.state.speedKmh = 240 / (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1);
+        VF.ay = 18.0;
+        VF_WISCHER_ST.tropfen = vfWischerTropfenInit();
+        let maxFlut = 0, maxFlex = 0, maxOm = 0;
+        for (let i = 0; i < 40; i++) {
+          vfWischerSchritt(0.02);
+          maxFlut = Math.max(maxFlut, Math.abs(VF_WISCHER_ST.flutter));
+          maxFlex = Math.max(maxFlex, Math.abs(VF_WISCHER_ST.bladeFlex));
+          maxOm = Math.max(maxOm, Math.abs(VF_WISCHER_ST.omega));
+        }
+        const gewischt = VF_WISCHER_ST.tropfen.filter((d) => d.wischAlter < 0.05).length;
+        if (!(maxOm > 1.0 && maxFlut > 0.004 && maxFlex > 0.015 && gewischt > 10)) {
+          f.push('Wischer-Physik/Wischen unzureichend: om=' + maxOm.toFixed(2) + ' flut=' + maxFlut.toFixed(4) + ' flex=' + maxFlex.toFixed(4) + ' gewischt=' + gewischt);
+        }
+      } finally {
+        wxFront = altFront;
+        VF.dp = altDp;
+        if (physEngine && physEngine.state) physEngine.state.speedKmh = altSpd;
+        VF.ay = altAy;
+        try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
+      }
+      mass.push('Option B (4.35/1.12x), 3+4 Fahrstile, ABS/TC pro Auto, FMC B-Max (6 Farben), 1984 CB400 + Moto-Physik/Hanging-Off, Regen-Wischer + GT3-Flattern + Tropfen-Wischen');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      vfLcHilfenModusSetzen(merkHilfen);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

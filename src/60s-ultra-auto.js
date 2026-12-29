@@ -17,7 +17,7 @@
       + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
-      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut;'
+      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer;'
       // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder klassischen Mip-Rueckfall.
       + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : max(0.0, log2(ra * ra * 300.0));'
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, max(0.0, lv - 1.0)).rgb;')
@@ -68,7 +68,8 @@
       + ' float dropMask = 0.0; float dropRim = 0.0;'
       + ' if (nass > 0.04 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5) { float istGl = step(0.05, glas), flW = max(istGl, lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
       + '  if (flW * dFade > 0.02) { vec3 dr = regenTropfen(vlp, N, uZeit, uRegenOff, uRegenVel); vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); vec3 Tr = normalize(cross(upR, N)), Br = cross(N, Tr);'
-      + '   float dSt = (istGl > 0.5 ? 0.30 : 0.14) * nass * flW * dFade; N = normalize(N + (Tr * dr.x + Br * dr.y) * dSt); dropMask = dr.z * nass * flW * dFade; dropRim = clamp(length(dr.xy), 0.0, 1.0) * nass * flW * dFade; ra = mix(ra, 0.018, dropMask * 0.85); } }'
+      + '   float wClear = 1.0; if (istGl > 0.5 && uWischer.z > 0.5 && vlp.z > 0.05 && abs(N.x) < 0.55) { float thW = atan(-vlp.x, max(0.08, vlp.y - 0.58)); float dBl = abs(thW - uWischer.x); wClear = mix(0.10, 1.0, smoothstep(0.05, 0.42, dBl)); }'
+      + '   float dSt = (istGl > 0.5 ? 0.30 : 0.14) * nass * flW * dFade * wClear; N = normalize(N + (Tr * dr.x + Br * dr.y) * dSt); dropMask = dr.z * nass * flW * dFade * wClear; dropRim = clamp(length(dr.xy), 0.0, 1.0) * nass * flW * dFade * wClear; ra = mix(ra, 0.018, dropMask * 0.85); } }'
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = nl > 0.0 ? k.r * (1.0 - autoSchatten(vsp)) : 0.0;'
       // v2.1.12: Analytische 3D-Kabinen-AO im VR-Cockpit (Fussraum, Unter-Armaturenbrett, Schweller, Dachhimmel).
       + ' float ckDeck = ckPass > 0.5 ? smoothstep(-0.20, -0.68, N.y) : 0.0; float ckAo = 1.0;'
@@ -180,6 +181,10 @@
       const fl = vfRegenTropfenFluss();
       if (u.uRegenOff) gl.uniform2f(u.uRegenOff, fl.ox, fl.oz);
       if (u.uRegenVel) gl.uniform2f(u.uRegenVel, fl.vx, fl.vz);
+    }
+    if (u.uWischer && typeof vfWischerUniform === 'function') {
+      const wu = vfWischerUniform();
+      gl.uniform4f(u.uWischer, wu[0], wu[1], wu[2], wu[3]);
     }
     if (u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
     gl.activeTexture(gl.TEXTURE0);

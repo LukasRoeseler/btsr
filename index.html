@@ -4343,6 +4343,7 @@
   .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
   .vf-lc-abs.vf-lc-an { background: #38bdf8; border-color: #7dd3fc; color: #081320; }
+  .vf-lc-btn.vf-lc-aus { opacity: .45; color: #9aa4b4; border-style: dashed; }
   .vf-acc-reifen, .vf-acc-tank { padding: .4em .55em; display: grid; align-content: start; gap: .3em; justify-items: center; }
   .vf-reifen { display: grid; grid-template-columns: repeat(2, 2.3em); gap: 3px .55em; }
   .vf-reifen > i { display: block; font-style: normal; font-weight: 700; font-size: .78em; text-align: center; padding: .28em 0;
@@ -6722,7 +6723,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.25</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.26</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12871,21 +12872,30 @@
           oder vom Pedal gehen. Beides vibriert und quietscht. Experimentell.</small></div>
         <select id="phys-mode">
           <option value="physik">Physik</option>
-          <option value="pacejka" selected>Pacejka (experimentell)</option>
-          <option value="librecorsa">LibreCorsa (WIP)</option>
+          <option value="pacejka" selected>Sport (Pacejka)</option>
+          <option value="librecorsa">Simulation (LibreCorsa)</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
-          <option value="aus">RC (experimentell)</option>
+          <option value="aus">RC-Direkt</option>
         </select></div>
       <!-- BESTELLT: "Eventuell sage ich spaeter, dass das Uebersteuern abgeschaltet werden
            soll" - deshalb von Anfang an ein eigener Schalter. -->
-      <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Pacejka, LibreCorsa)
-          <span class="wip-tag">experimentell</span>
-          <small>Im Modus Pacejka und LibreCorsa. An: unter Vollgas in der Kurve und beim Anbremsen
+      <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Sport, Simulation)
+          <small>Im Modus Sport (Pacejka) und Simulation (LibreCorsa). An: unter Vollgas in der Kurve und beim Anbremsen
           kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">LibreCorsa Echt-Tempo
+          <small>Nur im Modus Simulation (LibreCorsa) beim Fahren echter BLE-Autos. 100 % entspricht der
+          abgestimmten Echt-Bahn-Skalierung knapp unter Sport/Pacejka (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
+          Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-lc-echt-tempo" data-preset-skip min="0.8" max="1.2" step="0.05" value="1">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-lc-echt-tempo-val">100%</span>
+        </div></div>
       <div class="opt-row" hidden><div class="opt-label">Haftgrenze (Pacejka)
           <span class="wip-tag">experimentell</span>
           <small>Nur im Modus Pacejka. Wo der Scheitel der Reifenkurve liegt, gemessen an der
@@ -13928,7 +13938,7 @@
         <div class="mw-row"><label for="mb-bau">Bauart</label><div class="mw-ctl">
           <select id="mb-bau" data-preset-skip></select></div></div>
         <div class="mw-row"><label for="mb-liter">Hubraum</label><div class="mw-ctl">
-          <input type="range" id="mb-liter" data-preset-skip min="0.5" max="8.5" step="0.1" value="5">
+          <input type="range" id="mb-liter" data-preset-skip min="0.2" max="8.5" step="0.05" value="5">
           <span class="mw-val" id="mb-liter-val"></span></div></div>
         <div class="mw-row"><label for="mb-leerlauf">Leerlauf</label><div class="mw-ctl">
           <input type="range" id="mb-leerlauf" data-preset-skip min="500" max="4500" step="50" value="1000">
@@ -19191,6 +19201,7 @@
     "kopiert": "copied",
     "übernommen": "applied",
     "Die Zeile passt nicht:": "The line does not fit:",
+    "Reihen-2": "Inline-2",
     "Reihen-3": "Inline-3",
     "Reihen-4": "Inline-4",
     "Reihen-4, Fächer 4-2-1": "Inline-4, 4-2-1 headers",
@@ -20286,10 +20297,33 @@
     "Normaldurchsichtig": "Normal transparent",
     "Durchsichtig": "Transparent",
     "Normaldurchsichtig (Standard): freie Sicht durch die Scheiben in den Innenraum. Original (undurchsichtig): seidenmatte Scheiben wie bei den echten Carrera-Hybrid-Autos. Scheinwerfer bleiben immer klar.": "Normal transparent (default): clear view through the windows into the interior. Original (opaque): satin windows like on the real Carrera Hybrid cars. Headlights always stay clear.",
-    "Traktionskontrolle (LibreCorsa)": "Traction control (LibreCorsa)",
-    "ABS (LibreCorsa)": "ABS (LibreCorsa)",
-    "Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang (Leistungsübersteuern); höhere Stufen nehmen Antriebskraft weg. Wie die TC-Stufen im Assetto Corsa Competizione. Vorgabe 5.": "LibreCorsa feel only (four-wheel model): level 0 = off, the rear steps out under throttle on corner exit (power oversteer); higher levels cut drive force. Like the TC levels in Assetto Corsa Competizione. Default 5.",
-    "Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 5.": "LibreCorsa feel only (four-wheel model): level 0 = off, the wheels can lock under braking; higher levels intervene earlier. Like the ABS levels in Assetto Corsa Competizione. Default 5.",
+    "Traktionskontrolle (Simulation)": "Traction control (Simulation)",
+    "ABS (Simulation)": "ABS (Simulation)",
+    "Fahrhilfen (ABS/TC)": "Driving aids (ABS/TC)",
+    "Realistisch (Original)": "Realistic (Original)",
+    "Immer erlaubt": "Always allowed",
+    "Nicht verbaut": "Not fitted",
+    "Hybrid-Echt (Pacejka)": "Hybrid-Real (Pacejka)",
+    "RC-Direkt": "RC-Direct",
+    "LibreCorsa Echt-Tempo": "LibreCorsa Real Speed",
+    "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "This car has no factory traction control (adjustable under Options > Virtual).",
+    "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "This car has no factory ABS (adjustable under Options > Virtual).",
+    "Dieses Fahrzeug hat serienmäßig kein TC (unter Optionen > Virtuell anpassbar).": "This car has no factory TC (adjustable under Options > Virtual).",
+    "FMC B-Max (2013)": "FMC B-Max (2013)",
+    "Frozen Weiß": "Frozen White",
+    "Burnished Glow Braun": "Burnished Glow Brown",
+    "Tectonic Silber": "Tectonic Silver",
+    "Deep Impact Blau": "Deep Impact Blue",
+    "Race Rot": "Race Red",
+    "Panther Schwarz": "Panther Black",
+    "Murasama CB400 (1984)": "Murasama CB400 (1984)",
+    "Motorräder": "Motorcycles",
+    "Monza Rot / Weiß": "Monza Red / White",
+    "Jet Schwarz / Gold": "Jet Black / Gold",
+    "Endurance #40 (Weiß / Blau / Rot)": "Endurance #40 (White / Blue / Red)",
+    "Realistisch (Vorgabe): Nur Fahrzeuge, die im Original ABS oder TC besitzen (z. B. GT3, LMH, moderne Sportwagen), nutzen diese Hilfen; Klassiker, Rallye-Autos und Formel 1 fahren rein mechanisch mit abgestimmter Bremspedalkurve. Immer erlaubt: aktiviert ABS/TC-Regler für alle Autos.": "Realistic (default): Only cars fitted with ABS or TC in reality (e.g. GT3, LMH, modern sports cars) use these aids; classics, rally cars and Formula 1 run purely mechanically with a tuned brake-pedal curve. Always allowed: enables ABS/TC sliders on all cars.",
+    "Im Fahrgefühl Simulation (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang; höhere Stufen nehmen Antriebskraft weg. Vorgabe 5.": "Simulation driving feel (four-wheel model): level 0 = off, the rear steps out under throttle on corner exit; higher levels cut drive force. Default 5.",
+    "Im Fahrgefühl Simulation (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Vorgabe 5.": "Simulation driving feel (four-wheel model): level 0 = off, wheels can lock under braking; higher levels intervene earlier. Default 5.",
     "Startseite: Der Zeiten-Knopf sitzt jetzt als Stoppuhr-Symbol unten rechts über dem Patchnotes-Knopf, grün wenn Rundenzeiten online gespeichert werden, sonst grau. Echtes Fahren: Der Links-Rechts-Impuls bei der Box über die Querlage kommt jetzt erst nach dem Boxenstopp, wenn danach eine Linkskurve folgt. Motorklang und Getriebe folgen dem in der Garage gewählten Fahrzeug, unter Optionen > Ton kannst du auf Eigene umstellen. Der linke Stick sagt den Status an (Position, letzte Runde, Abstände), die Auswahl steht in den erweiterten Optionen. Neu (WIP): echtes Auto durch Neigen des Handys lenken. Virtuell: Das Flugzeug hat bewegte Höhen-, Seiten- und Querruder, zerbricht beim Absturz in Teile wie der Heli und klingt tiefer und knatternder. Select wechselt die Kamera, die Knopfleiste oben verschwindet nach 5 Sekunden. Neben Regen gibt es Schnee (bleibt nicht liegen) und eine Option für flache Randstreifen wie auf der echten Bahn. Die Bahn sieht den Fotos ähnlicher (dunkle Oberfläche, Randfarben, schwarze Punkte an den Stößen, neue Eichenböden). Neue freie Strecke Hockenheimring (WIP, nur Streckenverlauf, Modell von SidewalkNZ, CC BY 4.0). Shell-Tanksäule im Deko-Editor. LibreCorsa: Vierrad-Modell mit Übersteuern, Traktionskontrolle und ABS in Stufen und Reifenquietschen je Reifen, dessen Tonhöhe mit der Rutschgeschwindigkeit steigt. Pacejka zeigt Gang und Drehzahl passend zum Tempo. Ultra läuft schneller (Auflösungsbudget, Spiegelungen in Viertelauflösung, Raumspiegelung im Stand seltener). Scheibentönung der Autos wählbar. Virtuelle Boxenstopps hängen nicht mehr am echten Auslöser. Sonstiges: Sicherung speichern fragt in Chrome und Edge nach dem Speicherort und merkt ihn sich. Das echte Auto bekommt beim Start und Ende einer virtuellen Fahrt einen Halt-Befehl. Kamerastream sparsamer, DualSense-Rumpeln auch mit älterer Firmware und als zweites Pad.": "Start page: The times button is now a stopwatch icon at the bottom right above the patch notes button, green when lap times are stored online, otherwise grey. Real driving: The left-right impulse for a pit stop via lateral position now comes after the stop, when a left curve follows. Engine sound and gearbox follow the car chosen in the garage, under Options > Sound you can switch to Custom. The left stick announces the status (position, last lap, gaps), the choice is in the advanced options. New (WIP): steer the real car by tilting the phone. Virtual: The plane has moving elevator, rudder and ailerons, breaks into parts in a crash like the heli and sounds deeper and more rattling. Select changes the camera, the button row at the top hides after 5 seconds. Besides rain there is snow (does not settle) and an option for flat kerbs like on the real track. The track looks more like the photos (dark surface, kerb colours, black dots at the joints, new oak floors). New free track Hockenheimring (WIP, layout only, model by SidewalkNZ, CC BY 4.0). Shell petrol pump in the deco editor. LibreCorsa: four-wheel model with oversteer, traction control and ABS levels and tyre squeal per tyre, with pitch rising with slip speed. Pacejka shows gear and rpm matching the speed. Ultra runs faster (resolution budget, reflections at quarter resolution, room reflection updated less often when standing). Window tint of the cars selectable. Virtual pit stops no longer depend on the real trigger. Other: Saving a backup asks for the location in Chrome and Edge and remembers it. The real car gets a stop command when a virtual drive starts and ends. Camera stream more efficient, DualSense rumble also with older firmware and as second pad.",
     "Virtuell: Hockenheimring mit Tribünen, Boxengebäuden und Leitplanken aus dem Modell, Randsteinen an den echten Stellen, Boxengasse mit Mauer, Start und Ziel wie auf der echten Strecke und einem gemalten Himmel mit Baumring am Horizont statt der Zimmerwände, dazu größere Sichtweite. Neue freie Strecke Circuit Zolder (WIP, nur Streckenverlauf, aus OpenStreetMap). LibreCorsa ist gutmütiger: das Heck bricht weicher aus, Gegenlenken fängt es leichter, Randsteine stoßen weniger, Traktionskontrolle und ABS ab Werk auf 5. Die beiden Regler erscheinen nur noch beim Fahrgefühl LibreCorsa. Schnee steht in der Garage jetzt direkt unter Wetter. Ultra: Spiegelungen auf der Bahn nicht mehr körnig, und die Beschleunigung aus 1.8.44 (Auflösungsbudget, Spiegelungen in Viertelauflösung) ist jetzt wirklich drin.": "Virtual: Hockenheimring with grandstands, pit buildings and barriers from the model, kerbs in their real places, pit lane with a wall, start and finish as on the real track and a painted sky with a ring of trees on the horizon instead of the room walls, plus a longer view distance. New free track Circuit Zolder (WIP, layout only, from OpenStreetMap). LibreCorsa is more forgiving: the rear breaks away more gently, countersteering catches it more easily, kerbs kick less, traction control and ABS default to 5. Both settings only appear with the LibreCorsa driving feel. Snow is now listed directly under weather in the garage. Ultra: reflections on the track are no longer grainy, and the speed-up from 1.8.44 (resolution budget, reflections at quarter resolution) is now really included.",
     "Strecke wählen": "Choose track",
@@ -23874,6 +23908,7 @@
     "kopiert": "copiado",
     "übernommen": "aplicado",
     "Die Zeile passt nicht:": "La línea no es válida:",
+    "Reihen-2": "2 en línea",
     "Reihen-3": "3 en línea",
     "Reihen-4": "4 en línea",
     "Reihen-4, Fächer 4-2-1": "4 en línea, colector 4-2-1",
@@ -24260,10 +24295,33 @@
     "Normaldurchsichtig": "Transparente normal",
     "Durchsichtig": "Transparente",
     "Normaldurchsichtig (Standard): freie Sicht durch die Scheiben in den Innenraum. Original (undurchsichtig): seidenmatte Scheiben wie bei den echten Carrera-Hybrid-Autos. Scheinwerfer bleiben immer klar.": "Transparente normal (estándar): vista clara a través de las ventanillas hacia el interior. Original (opaco): ventanillas satinadas como en los coches Carrera Hybrid reales. Los faros siempre permanecen claros.",
-    "Traktionskontrolle (LibreCorsa)": "Control de tracción (LibreCorsa)",
-    "ABS (LibreCorsa)": "ABS (LibreCorsa)",
-    "Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang (Leistungsübersteuern); höhere Stufen nehmen Antriebskraft weg. Wie die TC-Stufen im Assetto Corsa Competizione. Vorgabe 5.": "Solo en la sensación LibreCorsa (modelo de cuatro ruedas): nivel 0 = apagado, la trasera se escapa con gas a la salida de la curva (sobreviraje de potencia); niveles más altos quitan fuerza de tracción. Como los niveles de TC en Assetto Corsa Competizione. Estándar 5.",
-    "Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 5.": "Solo en la sensación LibreCorsa (modelo de cuatro ruedas): nivel 0 = apagado, las ruedas pueden bloquearse al frenar; niveles más altos regulan antes. Como los niveles de ABS en Assetto Corsa Competizione. Estándar 5.",
+    "Traktionskontrolle (Simulation)": "Control de tracción (Simulación)",
+    "ABS (Simulation)": "ABS (Simulación)",
+    "Fahrhilfen (ABS/TC)": "Ayudas (ABS/TC)",
+    "Realistisch (Original)": "Realista (Original)",
+    "Immer erlaubt": "Siempre permitidas",
+    "Nicht verbaut": "No equipado",
+    "Hybrid-Echt (Pacejka)": "Híbrido-Real (Pacejka)",
+    "RC-Direkt": "RC-Directo",
+    "LibreCorsa Echt-Tempo": "Velocidad Real LibreCorsa",
+    "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "Este coche no tiene control de tracción de serie (ajustable en Opciones > Virtual).",
+    "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "Este coche no tiene ABS de serie (ajustable en Opciones > Virtual).",
+    "Dieses Fahrzeug hat serienmäßig kein TC (unter Optionen > Virtuell anpassbar).": "Este coche no tiene TC de serie (ajustable en Opciones > Virtual).",
+    "FMC B-Max (2013)": "FMC B-Max (2013)",
+    "Frozen Weiß": "Blanco Frozen",
+    "Burnished Glow Braun": "Marrón Burnished Glow",
+    "Tectonic Silber": "Plata Tectonic",
+    "Deep Impact Blau": "Azul Deep Impact",
+    "Race Rot": "Rojo Race",
+    "Panther Schwarz": "Negro Panther",
+    "Murasama CB400 (1984)": "Murasama CB400 (1984)",
+    "Motorräder": "Motocicletas",
+    "Monza Rot / Weiß": "Rojo Monza / Blanco",
+    "Jet Schwarz / Gold": "Negro Jet / Oro",
+    "Endurance #40 (Weiß / Blau / Rot)": "Endurance #40 (Blanco / Azul / Rojo)",
+    "Realistisch (Vorgabe): Nur Fahrzeuge, die im Original ABS oder TC besitzen (z. B. GT3, LMH, moderne Sportwagen), nutzen diese Hilfen; Klassiker, Rallye-Autos und Formel 1 fahren rein mechanisch mit abgestimmter Bremspedalkurve. Immer erlaubt: aktiviert ABS/TC-Regler für alle Autos.": "Realista (estándar): Solo los coches con ABS o TC en realidad (GT3, LMH, deportivos modernos) usan estas ayudas; clásicos, rally y Fórmula 1 van puramente mecánicos con curva de pedal progresiva. Siempre permitidas: activa ABS/TC en todos.",
+    "Im Fahrgefühl Simulation (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang; höhere Stufen nehmen Antriebskraft weg. Vorgabe 5.": "Sensación Simulación (modelo 4 ruedas): nivel 0 = apagado, la trasera desliza al acelerar; niveles más altos recortan tracción. Estándar 5.",
+    "Im Fahrgefühl Simulation (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Vorgabe 5.": "Sensación Simulación (modelo 4 ruedas): nivel 0 = apagado, las ruedas bloquean al frenar; niveles más altos regulan antes. Estándar 5.",
     "Tanksäule (Shell)": "Surtidor (Shell)",
     "Tanksäule (Shell) im Deko-Editor: Modell von einem Mitentwickler, für OmegaSim bereitgestellt (img/deko/tanksaeule/LIZENZ.txt); wird als GLB direkt geladen.": "Surtidor (Shell) en el editor de decoración: modelo de un colaborador, proporcionado para OmegaSim (img/deko/tanksaeule/LIZENZ.txt); se carga directamente como GLB.",
     "Rundenzeiten werden online gespeichert": "Los tiempos por vuelta se guardan online",
@@ -33349,6 +33407,16 @@
     };
     $('setting-pac-ueber').addEventListener('change', ueber);
     ueber();
+  }
+  if ($('setting-lc-echt-tempo')) {
+    const lcTempo = () => {
+      const v = Math.max(0.8, Math.min(1.2, parseFloat($('setting-lc-echt-tempo').value) || 1));
+      physEngine.config.lcEchtTempo = physEngine2.config.lcEchtTempo = v;
+      if ($('setting-lc-echt-tempo-val')) $('setting-lc-echt-tempo-val').textContent = Math.round(v * 100) + '%';
+    };
+    $('setting-lc-echt-tempo').addEventListener('input', lcTempo);
+    $('setting-lc-echt-tempo').addEventListener('change', lcTempo);
+    lcTempo();
   }
   // ---- RUECKWAERTSGANG: GAS UND BREMSE ZUSAMMEN (WIP) ------------------------------------
   // BESTELLT: "Rueckwaertsgang ausloesen, wenn im Stand Gas und Bremse gleichzeitig gedrueckt werden, wie in der
@@ -53956,8 +54024,23 @@
   // Das Fahrzeugmodell selbst steht seit v2.1.6 in 60d5-librecorsa.js (vorher hier: Zweispurmodell v1.8.13 / v1.8.273, dem
   // das Tempo nicht gehoerte). Hier bleiben die Einstellungen und die Reifentemperatur, die auch HUD und Garage lesen.
   const VF_LC_TC_STORE = 'omegasim-vf-lc-tc', VF_LC_ABS_STORE = 'omegasim-vf-lc-abs';
+  const VF_LC_HILFEN_STORE = 'omegasim-vf-lc-hilfen';
   const VF_LC_STUFE_VORGABE = 5;   // v1.8.45: 5 statt 4 (BESTELLT: besser kontrollierbar)
   let vfLcStufenCache = null;
+  let vfLcHilfenCache = null;
+  function vfLcHilfenModus() {
+    if (vfLcHilfenCache === null) {
+      try { vfLcHilfenCache = localStorage.getItem(VF_LC_HILFEN_STORE) === 'alle' ? 'alle' : 'realistisch'; }
+      catch (e) { vfLcHilfenCache = 'realistisch'; }
+    }
+    return vfLcHilfenCache;
+  }
+  function vfLcHilfenModusSetzen(m) {
+    const v = m === 'alle' ? 'alle' : 'realistisch';
+    try { localStorage.setItem(VF_LC_HILFEN_STORE, v); } catch (e) { /* privat */ }
+    vfLcHilfenCache = v;
+    return v;
+  }
   function vfLcStufen() {
     if (vfLcStufenCache === null) {
       const lies = (k) => { try { const v = localStorage.getItem(k); const n = v === null ? NaN : +v; return n >= 0 && n <= 10 ? Math.round(n) : VF_LC_STUFE_VORGABE; } catch (e) { return VF_LC_STUFE_VORGABE; } };
@@ -54004,7 +54087,9 @@
     ferrari412p: 'img/autos/ferrari412p/',
     // v2.1.18: 5 neue Sketchfab-Fahrzeuge (CC BY / CC BY-NC-SA) mit markenfreien Rennlackierungen, PBR & 6-DOF VR-Cockpits.
     vantagegte: 'img/autos/vantagegte/', corvettec7: 'img/autos/corvettec7/', audir8lms: 'img/autos/audir8lms/',
-    countach89: 'img/autos/countach89/', huracangt3: 'img/autos/huracangt3/' };
+    countach89: 'img/autos/countach89/', huracangt3: 'img/autos/huracangt3/',
+    // v2.1.24: Eigenbau 2013 FMC B-Max (tools/blender_fmc_bmax.py) & 1984 Murasama CB400 Rennmotorrad (tools/blender_cb400_84.py).
+    fmc_bmax: 'img/autos/fmc_bmax/', cb400_84: 'img/autos/cb400_84/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -54378,6 +54463,8 @@
     audir8lms: [['omega6', 'Vektor Sport #6 (Blau / Weiß)'], ['werk1', 'Werkslack #1 (Weiß / Rot)']],
     countach89: [['rosso', 'Rosso Siviglia (Rot)'], ['bianco', 'Bianco Polo (Weiß)'], ['giallo', 'Giallo Fly (Gelb)']],
     huracangt3: [['omega786', 'Renzetti #786 (Neongelb / Carbon)'], ['magenta83', 'Magenta #83 (Pink / Schwarz)']],
+    fmc_bmax: [['weiss', 'Frozen Weiß'], ['braun', 'Burnished Glow Braun'], ['silber', 'Tectonic Silber'], ['blau', 'Deep Impact Blau'], ['rot', 'Race Rot'], ['schwarz', 'Panther Schwarz']],
+    cb400_84: [['rot', 'Monza Rot / Weiß'], ['schwarz', 'Jet Schwarz / Gold'], ['racing', 'Endurance #40 (Weiß / Blau / Rot)']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -54393,7 +54480,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -54408,7 +54495,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -54558,6 +54645,8 @@
             { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
             { v: 'caravelle', name: t('Hansa T3 Bus (Gnen54, WIP)') },
             { v: 'fusca', name: t('Hansa 1500 S (Gnen54, WIP)') },
+            { v: 'fmc_bmax', name: t('FMC B-Max (2013)') },
+            { v: 'cb400_84', name: t('Murasama CB400 (1984)') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Speed Dreams)' },
             { v: 'cavallo360', name: 'Cavallo 360 (Speed Dreams)' },
@@ -54678,7 +54767,8 @@
     ferrarisf26: 'f1_2026', lolat70: 'lolat70',
     bmwm4gt3: 'm4gt3', ferrari296gt3: 'f296gt3', corvettec6r: 'c6r',
     ferrari499p: 'f499p', amggt3evo: 'amggt3', corvettec8r: 'z06gt3r', gtr_r34: 'rb26dett',
-    vantagegte: 'vantagegt3', corvettec7: 'c6r', audir8lms: 'huracan', countach89: 'countach', huracangt3: 'huracan_gt3_evo' };
+    vantagegte: 'vantagegt3', corvettec7: 'c6r', audir8lms: 'huracan', countach89: 'countach', huracangt3: 'huracan_gt3_evo',
+    fmc_bmax: 'fmc_ecoboost', cb400_84: 'cb400_twin' };
   // v2.0.9: live gerechnet haben auch die Rallyeautos und einige andere ihren eigenen Motor (MOTOR_SYNTH_AUTO, 80f2). v2.0.12: ein
   // neues Auto braucht hier nichts mehr, sein Motor steht mit `autos: ['<id>']` im Motorenkatalog 80f2-motorenkatalog.js.
   function vfMotorVon(id) {
@@ -54730,10 +54820,14 @@
     },
     classic_fun: {
       id: 'classic_fun', name: 'Klassiker & Straßenwagen', rang: 5,
-      autos: ['kaefer', 'fusca', 'caravelle'],
+      autos: ['fmc_bmax', 'kaefer', 'fusca', 'caravelle'],
+    },
+    motorrad: {
+      id: 'motorrad', name: 'Motorräder', rang: 6,
+      autos: ['cb400_84'],
     },
     rally: {
-      id: 'rally', name: 'Rallye', rang: 6,
+      id: 'rally', name: 'Rallye', rang: 7,
       autos: [
         'rally_205t16', 'rally_alpine', 'rally_celica', 'rally_cosworth', 'rally_delta', 'rally_e30',
         'rally_escort1800', 'rally_evo6', 'rally_fiat131', 'rally_fulvia', 'rally_impreza', 'rally_mini',
@@ -54742,11 +54836,11 @@
       ],
     },
     flug: {
-      id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 7,
+      id: 'flug', name: 'RC Flugzeuge & Helikopter', rang: 8,
       autos: ['rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcflug', 'rcheli_ec135', 'rcdrohne', 'rcdrohne_sigma', 'hubschrauber'],
     },
   };
-  const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'rally', 'flug'];
+  const VF_AUTO_KLASSE_REIHENFOLGE = ['gt3', 'f1', 'supercar', 'classic_race', 'classic_fun', 'motorrad', 'rally', 'flug'];
   const VF_RALLYE_UNTERKLASSEN = [
     { id: 'rally1', name: 'Rally1 Hybrid' },
     { id: 'groupB', name: 'Rallye Gruppe B' },
@@ -55179,12 +55273,11 @@
   // v1.6.25 (Issue #9) BESTELLT: "Schnell" heisst "Pacejka" - die Kennung 'schnell' bleibt (gespeicherte Wahl).
   // v1.8.210 BESTELLT: "Hide the RC DRIFT handling option and improve the RC [Drift] handling option."
   // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
-  const VF_HANDLING_MODI = [{ id: 'gt3', name: 'GT3' }, { id: 'schnell', name: 'Pacejka (wie echte CH Autos, WIP)' },
-                            { id: 'librecorsa', name: 'LibreCorsa GT3 (WIP)' }, { id: 'rallye', name: 'Rallye (DiRT, WIP)' },
-                            { id: 'drift', name: 'Drift (WIP)' }];
-  // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt; eine gespeicherte Wahl faehrt als LibreCorsa GT3.
-  // v1.8.210: rcdrift faellt auf drift zurueck.
-  const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa', rcdrift: 'drift' };
+  // v2.1.24: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Simulation (librecorsa) ist neuer Standard.
+  // Altes 'gt3' (sowie entferntes 'gran'/'acc') landet sauber in 'librecorsa'; 'rcdrift' landet in 'drift'.
+  const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt (Pacejka)' },
+                            { id: 'rallye', name: 'Rallye' }, { id: 'drift', name: 'Drift' }];
+  const VF_HANDLING_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa', gt3: 'librecorsa', rcdrift: 'drift' };
   // Abtrieb fuer Profile ohne eigene Werte (VF_GT3 hat kein kV/kH): N je (m/s)^2 je Achse, etwa
   // 19 % des Gewichts bei 216 km/h. Bis 1.3.4 rechnete Gran mit (P.kV || 0) * 1,5 - beim
   // Standardauto also mit null Abtrieb.
@@ -55201,7 +55294,7 @@
       let v = null;
       try { v = localStorage.getItem(VF_HANDLING_STORE); } catch (e) { /* privat */ }
       if (VF_HANDLING_ENTFERNT[v]) v = VF_HANDLING_ENTFERNT[v];
-      vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'gt3';
+      vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'librecorsa';
     }
     return vfHandlingCache;
   }
@@ -55209,7 +55302,11 @@
     try { localStorage.setItem(VF_HANDLING_STORE, id); } catch (e) { /* privat */ }
     vfHandlingCache = null;
   }
-  function vfHandlingName(id) { const m = VF_HANDLING_MODI.find((x) => x.id === id); return m ? t(m.name) : t('GT3'); }
+  function vfHandlingName(id) {
+    const eff = VF_HANDLING_ENTFERNT[id] || id;
+    const m = VF_HANDLING_MODI.find((x) => x.id === eff);
+    return m ? t(m.name) : t('Simulation');
+  }
   // v1.6.25 (Issue #9): Pacejka soll Rundenzeiten wie mit dem echten Auto ergeben. Der Tempofaktor ist die eine
   // Abgleichzahl dafuer (bis 1.6.24 fest 1,15 fuer "Schnell"); abgeglichen wird sie mit Rundenzeiten je Strecke, echt
   // und virtuell, sobald der Nutzer sie liefert (offen in Issue #9).
@@ -59519,7 +59616,8 @@
       VF.physRest -= VF_TEIL.dt; n++;
     }
     if (n >= VF_TEIL.max) VF.physRest = 0;
-    if (VF.lp) vfLpBild(dt);   // v2.1.6 LibreCorsa: Aufbau und Raeder im Bild (60d5)
+    if (VF.moto && typeof vfMotoBild === 'function') vfMotoBild(dt);   // v2.1.24 Motorrad: Schraeglage, Gegenlenken & Hanging-Off-Fahrer (60d6)
+    else if (VF.lp) vfLpBild(dt);   // v2.1.6 LibreCorsa: Aufbau und Raeder im Bild (60d5)
     VF.teilschritte = n;
     return n;
   }
@@ -59570,6 +59668,13 @@
     return { s, w };
   }
   function vfFahrTeilschritt(sdt, kmh, st, hand, reifenModus) {
+    // v2.1.24 Rennmotorrad-Physik (60d6-motorrad.js): echtes Gegenlenken, Schraeglage, Hanging-Off & Wheelie/Stoppie.
+    if (typeof vfIstMotorrad === 'function' && vfIstMotorrad() && typeof vfMotoTeil === 'function') {
+      VF.dp = null; VF.rp = null; if (VF.lp) vfLpEnde();
+      vfMotoTeil(sdt, st, vfLenkEingang(steerX));
+      return;
+    }
+    VF.moto = null;
     // v2.1.6 LibreCorsa GT3: ein Fahrzeugmodell fuer Lenkung, Tempo und Weg (60d5-librecorsa.js), auch rueckwaerts.
     if (hand === 'librecorsa') { VF.dp = null; VF.rp = null; vfLpTeil(sdt, st, vfLenkEingang(steerX)); return; }
     if (VF.lp) vfLpEnde();
@@ -62879,10 +62984,12 @@
         // v1.7.116: kein zweiter Bloom ueber dem Lichthof des Fotolooks (60l-foto.js).
         if (VF.fotoKam) vfUltraBlendung(VF.fotoKam.k);
         try { vfSpiegelMalen(gl, w, h); } catch (e) { vfSpiegelRahmen(null); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); }
+        if (typeof vfWischerSchritt === 'function') { vfWischerSchritt(VF.dtBild || 0.016); vfWischerCockpitMalen(); }
         return;
       }
     }
     vfAnsichtMalen(gl, 0, w, h, true, true, false);
+    if (typeof vfWischerSchritt === 'function') { vfWischerSchritt(VF.dtBild || 0.016); vfWischerCockpitMalen(); }
   }
   // v1.7.24: eine Ansicht (ganzes Bild oder eine Haelfte ab x0): Kamera, Himmel, Schatten, Szene, Regen. voll = ganzes
   // Bild (dann auch Leuchten und Spiegel), erste = erste Ansicht des Bildes (Umgebungskarte), schere = Scissor ist an.
@@ -63638,7 +63745,7 @@
   // v2.1.12: Einheitlicher Umgebungswind (m/s in Welt-XZ) mit natuerlichen Boeen fuer fallenden Regen & Scheibentropfen.
   function vfUmgebungsWind(t, regen) {
     const r = Math.max(0, Math.min(1, regen === undefined ? vfRegenStaerke() : regen));
-    const st = (1.6 + 6.4 * r) * (0.78 + 0.22 * Math.sin(t * 0.27) + 0.14 * Math.sin(t * 0.71 + 1.3));
+    const st = (2.2 + 6.4 * r) * (0.78 + 0.22 * Math.sin(t * 0.27) + 0.14 * Math.sin(t * 0.71 + 1.3));
     const ang = 0.62 + 0.24 * Math.sin(t * 0.09);
     return [Math.cos(ang) * st, Math.sin(ang) * st];
   }
@@ -64275,6 +64382,11 @@
       VF.kam = null; return vfFahrerKamera(VF.fahrerZoom, VF.x, VF.y, dt);
     }
     if (id === 'tv' && VF.tv && VF.tv.posten.length) { VF.kam = null; return vfTvKamera(VF.tv, VF.x, VF.y, dt, VF.idx); }
+    // v2.1.24 Motorrad-Kameras (Helm-Kamera mit Horizont-Stabilisierung & dynamische Verfolger-Kamera):
+    if (VF.moto && typeof vfMotoKamera === 'function') {
+      const mk = vfMotoKamera(id, fx, fz, dt);
+      if (mk) return mk;
+    }
     if (id === 'cockpit') {
       // v2.0.24: Echte Innenraumkamera (Desktop/Mobile), teilt vr_eye mit WebXR-VR.
       const s = VF_EINHEITEN_JE_M, M = VF.modell;
@@ -64732,8 +64844,8 @@
     const zSp = d.vorderachse - d.a, boden = (d.reifen.vorn.bodenfreiheit + d.reifen.hinten.bodenfreiheit) / 2;
     // Aufbau: um den Schwerpunkt genickt und gerollt, eingefedert nach unten.
     const hub = boxAnim ? boxAnim.hub : 0;   // v1.7.6: aufgebockt beim Boxenstopp (vfBoxAnim)
-    const aufbau = M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + hub + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
-      vfT(0, -d.schwerpunktHoehe, -zSp));
+    const aufbau = M.motoW || (M.flugW ? lage : vfKette(lage, vfT(0, boden - fez.z * g + hub + (fez.rad4 ? fez.flug : 0), zSp), vfT(0, d.schwerpunktHoehe, 0), vfRx((fez.th + (nick || 0)) * g * 0.55), vfRz(fez.ph * g),
+      vfT(0, -d.schwerpunktHoehe, -zSp)));
     if (VF.hdrZiel && !spiegel) vfTaaObjekt(gl, M, aufbau);   // v2.0.8: Nummer und Weg des Autos fuer die Kantenglaettung
     gl.useProgram(T.p);
     for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
@@ -64980,16 +65092,18 @@
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
     if (u.uInnenPass && vrCockpit) gl.uniform1f(u.uInnenPass, 0);
     if (vrCockpit && typeof vfVrCockpitMalen === 'function') { vaoAus(); vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; }); }
+    if (!vrCockpit && !spiegel && !vfGeistA && typeof vfWischer3dMalen === 'function') { vfWischer3dMalen(gl, T, M, aufbau, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; cVao = null; }); }
     dreckJetzt = 0;
-    // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen)
+    // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen). Motorraeder zeichnen ihre 2 Raeder selbst!
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
     const halbW = d.breite / 2;
     const eigen = fez.rad4 ? fez : null;   // v2.0.15: jedes Rad mit eigener Hoehe, eigenem Sturz, eigener Drehzahl (Rallye)
+    const istMoto = !!(M.meta && M.meta.motorrad);
     // v2.1.12: Belueftete 3D-Bremsscheiben mit echter Schwarzkoerper-Temperaturglut aus brakeTemp4[0..3] hinter den Felgenspeichen.
-    const zeigBremse = !!(T.u3 && u.uBremsGlut && !spiegel && !fern && !M.flugW && !M.parkSk && !(M.meta && (M.meta.flugzeug || M.meta.helikopter)));
+    const zeigBremse = !!(T.u3 && u.uBremsGlut && !spiegel && !fern && !M.flugW && !M.parkSk && !istMoto && !(M.meta && (M.meta.flugzeug || M.meta.helikopter)));
     if (zeigBremse && (!VF.bremsScheibe || VF.bremsScheibe.gl !== gl)) vaoAus();
     const bremsMesh = zeigBremse ? vfBremsscheibeBauen(gl) : null;
-    for (let radNr = 0; radNr < 4; radNr++) {
+    for (let radNr = 0; radNr < (istMoto ? 0 : 4); radNr++) {
       const seite = (radNr & 1) ? -1 : 1, ax = radNr < 2 ? 'vorn' : 'hinten', z = radNr < 2 ? d.vorderachse : d.hinterachse;
       const r = d.reifen[ax];
       const ab = boxAnim ? boxAnim.raus[radNr] : 0;
@@ -65298,10 +65412,22 @@
                 luftV: q('.vf-ck-luft-v'),
               },
               alt: {} };
-    if (VF.ui.lc.tc) VF.ui.lc.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
-    if (VF.ui.lc.abs) VF.ui.lc.abs.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('abs', (vfLcStufen().abs + 1) % 11); vfHud(); });
-    if (VF.ui.ck.tc) VF.ui.ck.tc.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('tc', (vfLcStufen().tc + 1) % 11); vfHud(); });
-    if (VF.ui.ck.abs) VF.ui.ck.abs.addEventListener('click', (e) => { e.stopPropagation(); vfLcStufeSetzen('abs', (vfLcStufen().abs + 1) % 11); vfHud(); });
+    const lcKlick = (art) => (e) => {
+      e.stopPropagation();
+      const eff = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : { hatTc: true, hatAbs: true };
+      if ((art === 'tc' && !eff.hatTc) || (art === 'abs' && !eff.hatAbs)) {
+        showHudToast(art === 'tc'
+          ? t('Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).')
+          : t('Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).'));
+        return;
+      }
+      vfLcStufeSetzen(art, (vfLcStufen()[art] + 1) % 11);
+      vfHud();
+    };
+    if (VF.ui.lc.tc) VF.ui.lc.tc.addEventListener('click', lcKlick('tc'));
+    if (VF.ui.lc.abs) VF.ui.lc.abs.addEventListener('click', lcKlick('abs'));
+    if (VF.ui.ck.tc) VF.ui.ck.tc.addEventListener('click', lcKlick('tc'));
+    if (VF.ui.ck.abs) VF.ui.ck.abs.addEventListener('click', lcKlick('abs'));
     VF.wetterKnopf = q('[data-vf="wetter"]'); VF.wetterNass = null;
   }
   function vfCockpitHudKlasse() {
@@ -65435,20 +65561,24 @@
       const schalt = seg >= 19;
       if (A.schalt !== schalt) { A.schalt = schalt; u.acc.classList.toggle('vf-schalt', schalt); }
     }
-    // v1.8.273 (ACC): Live TC-/ABS-Anzeige im LibreCorsa-Modus (blinkt bei Eingriff, Klick wechselt Stufe 0..10).
+    // v1.8.273 / v2.1.24: Live TC-/ABS-Anzeige im Simulations-Modus (je Fahrzeug realistisch, Klick wechselt Stufe 0..10).
     if (u.lc && u.lc.box) {
       const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
       if (A.lcAn !== lcAn) { A.lcAn = lcAn; u.lc.box.hidden = !lcAn; }
       if (lcAn) {
-        const stf = vfLcStufen(), dyn = VF.dyn || {};
+        const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
         if (u.lc.tc) {
-          txt(u.lc.tc, 'lct', 'TC ' + stf.tc);
-          const tcA = (dyn.tcAktiv || 0) > 0.08;
+          txt(u.lc.tc, 'lct', stf.hatTc ? 'TC ' + stf.tc : 'TC —');
+          const tcAus = !stf.hatTc;
+          if (A.tcAus !== tcAus) { A.tcAus = tcAus; u.lc.tc.classList.toggle('vf-lc-aus', tcAus); }
+          const tcA = stf.hatTc && (dyn.tcAktiv || 0) > 0.08;
           if (A.tca !== tcA) { A.tca = tcA; u.lc.tc.classList.toggle('vf-lc-an', tcA); }
         }
         if (u.lc.abs) {
-          txt(u.lc.abs, 'lca', 'ABS ' + stf.abs);
-          const absA = (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15;
+          txt(u.lc.abs, 'lca', stf.hatAbs ? 'ABS ' + stf.abs : 'ABS —');
+          const absAus = !stf.hatAbs;
+          if (A.absAus !== absAus) { A.absAus = absAus; u.lc.abs.classList.toggle('vf-lc-aus', absAus); }
+          const absA = stf.hatAbs ? ((dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15) : ((dyn.blockV || 0) > 0.45);
           if (A.absa !== absA) { A.absa = absA; u.lc.abs.classList.toggle('vf-lc-an', absA); }
         }
       }
@@ -65469,15 +65599,19 @@
         const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber;
         if (A.ckLcAn !== lcAn) { A.ckLcAn = lcAn; u.ck.elek.hidden = !lcAn; }
         if (lcAn) {
-          const stf = vfLcStufen(), dyn = VF.dyn || {};
+          const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
           if (u.ck.tc) {
-            txt(u.ck.tc, 'cklct', 'TC ' + stf.tc);
-            const tcA = (dyn.tcAktiv || 0) > 0.08;
+            txt(u.ck.tc, 'cklct', stf.hatTc ? 'TC ' + stf.tc : 'TC —');
+            const tcAus = !stf.hatTc;
+            if (A.ckTcAus !== tcAus) { A.ckTcAus = tcAus; u.ck.tc.classList.toggle('vf-lc-aus', tcAus); }
+            const tcA = stf.hatTc && (dyn.tcAktiv || 0) > 0.08;
             if (A.cktca !== tcA) { A.cktca = tcA; u.ck.tc.classList.toggle('vf-lc-an', tcA); }
           }
           if (u.ck.abs) {
-            txt(u.ck.abs, 'cklca', 'ABS ' + stf.abs);
-            const absA = (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15;
+            txt(u.ck.abs, 'cklca', stf.hatAbs ? 'ABS ' + stf.abs : 'ABS —');
+            const absAus = !stf.hatAbs;
+            if (A.ckAbsAus !== absAus) { A.ckAbsAus = absAus; u.ck.abs.classList.toggle('vf-lc-aus', absAus); }
+            const absA = stf.hatAbs ? ((dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15) : ((dyn.blockV || 0) > 0.45);
             if (A.ckabsa !== absA) { A.ckabsa = absA; u.ck.abs.classList.toggle('vf-lc-an', absA); }
           }
         }
@@ -66925,7 +67059,7 @@
   // a useful division of settings. The garage should of course still have the NPCs, car, driving feel." Optionen > Virtuell:
   // Steuerung, Strecke und Regeln, Ton. Optionen > Darstellung: Grafik, Bahn und Umgebung, Kamera und Auto. Die Garage
   // behaelt Auto, Lackfarbe, Strecke, Handling (Fahrgefuehl), Reifen und NPCs.
-  const VF_OPT_FAHRT_GRUPPEN = [['Steuerung', ['Schaltung', 'Lenkkurve', 'Totzone Neigen', 'Drift-Gyro']],
+  const VF_OPT_FAHRT_GRUPPEN = [['Steuerung', ['Schaltung', 'Lenkkurve', 'Totzone Neigen', 'Drift-Gyro', 'Fahrhilfen (ABS/TC)']],
     ['Strecke und Regeln', ['Kein Tempoverlust neben der Bahn', 'Zurücksetzen neben der Bahn', 'Pflicht-Boxendurchfahrt', 'Geist folgt meiner Linie', 'Rallye-Pacenotes anzeigen', 'Rallye-Beifahrer-Ansagen']],
     ['Ton', ['Strecken-Ambience']]];
   // v1.7.93 BESTELLT: "Create a sub-menu for virtual driving where all the track settings (floor, tree type, background, time of
@@ -67476,17 +67610,29 @@
       const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
       l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Nur im Fahrgefühl Drift: Gegenlenk-Hilfe wie der Gyro eines RC-Driftautos. Mit Hilfe lenkt der Stick relativ zur Fahrtrichtung (Mitte = Räder in Fahrtrichtung) und der Gyro fängt das Eindrehen ab. Aus = reine Physik, für Lenkräder. X ist im Drift die Handbremse.') + '</small>');
       rechts.appendChild(z);
-      // v1.8.13 BESTELLT (ACC-Gefuehl): ABS- und TC-Stufe des LibreCorsa-Zweispurmodells (0 = aus, 10 = maximal, Vorgabe 4).
-      // v1.8.45 BESTELLT: "Only show the traction and abs settings for librecorsa handling" (die Zeilen entstehen nur dort;
-      // Handling-Wechsel baut die Seite neu, versteckte Zeilen gibt es nicht und sind darum auch per Pad nicht erreichbar).
+      // v2.1.24: Fahrhilfen-Modus (Realistisch pro Auto vs. Immer erlaubt fuer Einsteiger)
+      {
+        const hm = vfLcHilfenModus();
+        const hw = () => { vfLcHilfenModusSetzen(hm === 'alle' ? 'realistisch' : 'alle'); vfGarageNeu(); };
+        const zh = garWertZeile(t('Fahrhilfen (ABS/TC)'), hm === 'alle' ? t('Immer erlaubt') : t('Realistisch (Original)'), hw, hw);
+        const lh = zh.querySelector('.gk-l'); lh.classList.add('opt-label');
+        lh.insertAdjacentHTML('beforeend', '<small>' + t('Realistisch (Vorgabe): Nur Fahrzeuge, die im Original ABS oder TC besitzen (z. B. GT3, LMH, moderne Sportwagen), nutzen diese Hilfen; Klassiker, Rallye-Autos und Formel 1 fahren rein mechanisch mit abgestimmter Bremspedalkurve. Immer erlaubt: aktiviert ABS/TC-Regler für alle Autos.') + '</small>');
+        rechts.appendChild(zh);
+      }
+      // v1.8.13 / v1.8.45 / v2.1.24: ABS- und TC-Stufe nur im Simulations-Handling; zeigt pro Auto realistisch ob verbaut.
+      const effH = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen());
       for (const art of (vfHandling() === 'librecorsa' ? ['tc', 'abs'] : [])) {
+        const hat = art === 'tc' ? effH.hatTc : effH.hatAbs;
         const n = vfLcStufen()[art];
-        const zl = garWertZeile(art === 'tc' ? t('Traktionskontrolle (LibreCorsa)') : t('ABS (LibreCorsa)'), n === 0 ? t('Aus') : String(n) + (n === VF_LC_STUFE_VORGABE ? ' (' + t('Vorgabe') + ')' : ''),
-          () => { vfLcStufeSetzen(art, n - 1 < 0 ? 10 : n - 1); vfGarageNeu(); }, () => { vfLcStufeSetzen(art, n + 1 > 10 ? 0 : n + 1); vfGarageNeu(); });
+        const wertTxt = !hat ? t('Nicht verbaut') : (n === 0 ? t('Aus') : String(n) + (n === VF_LC_STUFE_VORGABE ? ' (' + t('Vorgabe') + ')' : ''));
+        const nichtDa = () => { showHudToast(t('Dieses Fahrzeug hat serienmäßig kein ' + (art === 'tc' ? 'TC' : 'ABS') + ' (unter Optionen > Virtuell anpassbar).')); };
+        const zl = garWertZeile(art === 'tc' ? t('Traktionskontrolle (Simulation)') : t('ABS (Simulation)'), wertTxt,
+          hat ? () => { vfLcStufeSetzen(art, n - 1 < 0 ? 10 : n - 1); vfGarageNeu(); } : nichtDa,
+          hat ? () => { vfLcStufeSetzen(art, n + 1 > 10 ? 0 : n + 1); vfGarageNeu(); } : nichtDa);
         const ll = zl.querySelector('.gk-l'); ll.classList.add('opt-label');
-        ll.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + (art === 'tc'
-          ? t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang (Leistungsübersteuern); höhere Stufen nehmen Antriebskraft weg. Wie die TC-Stufen im Assetto Corsa Competizione. Vorgabe 5.')
-          : t('Nur im Fahrgefühl LibreCorsa (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Wie die ABS-Stufen im Assetto Corsa Competizione. Vorgabe 5.')) + '</small>');
+        ll.insertAdjacentHTML('beforeend', '<small>' + (art === 'tc'
+          ? t('Im Fahrgefühl Simulation (Vierrad-Modell): Stufe 0 = aus, das Heck kommt unter Gas am Kurvenausgang; höhere Stufen nehmen Antriebskraft weg. Vorgabe 5.')
+          : t('Im Fahrgefühl Simulation (Vierrad-Modell): Stufe 0 = aus, die Räder können beim Bremsen blockieren; höhere Stufen regeln früher. Vorgabe 5.')) + '</small>');
         rechts.appendChild(zl);
       }
       const amb = vfAmbienceAn();
@@ -68023,6 +68169,9 @@
     VF.gel = null; VF.gelP = undefined; VF.gelR = undefined; VF.kamPitch = undefined; VF.kamZ = undefined; VF.kompG = 1; VF.hangPitchAlt = undefined;   // v1.8.70 / v1.8.274
     VF.echtKerb = null;   // v1.8.261
     vfLpEnde();   // v2.1.6 LibreCorsa: physEngine rechnet wieder allein
+    VF.moto = null;
+    if (typeof vfWischerOverlayAus === 'function') vfWischerOverlayAus();
+    if (typeof vfWischerTonStop === 'function') vfWischerTonStop();
     VF.tempoFaktor = 1;   // v1.8.261: nach echten 1:1-Strecken sauber auf Standard-Wegfaktor zuruecksetzen
     rennPauseBeenden();
     if (VF.hubschrauber) { vfHubTon.ausblenden(); vfHubTon2.ausblenden(); }
@@ -74153,8 +74302,8 @@
     kW: 408, motor: 'grund', antrieb: 'rwd', splitV: 0, jMot: 0.115, wirk: 0.93, schlepp: 105,
     gaenge: [104, 143, 180, 216, 252, 288], rueck: 62, sUp: 0.030, sDown: 0.050, tauAuf: 0.065,
     vorspann: 95, sperrZug: 0.40, sperrSchub: 0.30,
-    // Bremse: groesste Verzoegerung der Anlage in g, Anteil vorn
-    bremsG: 2.35, bremsV: 0.665,
+    // Bremse: groesste Verzoegerung der Anlage in g, Anteil vorn; serienmaessige Fahrhilfen (v2.1.24)
+    bremsG: 2.35, bremsV: 0.665, hatAbs: true, hatTc: true,
     lenk: 20, lenkTempo: 1,
   };
   // ---- Bauarten: was ein Front-, Mittel- und Heckmotor-GT3 anders macht ------------------------------------------------
@@ -74166,24 +74315,25 @@
     mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 5.0, sV: 62e3, sH: 44e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
     // Heckmotor: 60 % der Last auf den Antriebsraedern: Traktion, leichte Vorderachse, dreht beim Lupfen ein.
     heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 58e3, sH: 48e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
-    // Formel-Rennwagen (2026er F1): 798 kg, 720+ kW, 8-Gang nahtlos (18 ms), massiver Abtrieb, Carbonbremsen.
+    // Formel-Rennwagen (2026er F1): 798 kg, 720+ kW, 8-Gang nahtlos (18 ms), massiver Abtrieb, Carbonbremsen, per Reglement ohne ABS/TC.
     formel: {
       m: 798, iz: 1220, ix: 280, iy: 1180, vorn: 0.455, h: 0.27, spurV: 1.66, spurH: 1.60,
       rV: 0.360, rH: 0.360, jV: 1.05, jH: 1.25, mRad: 26, fzV: 1900, fzH: 2250, hubMax: 0.035,
       kV: 380e3, kH: 400e3, sV: 165e3, sH: 145e3, dV: 10500, dH: 11200, anti: 0.45, rzV: 0.04, rzH: 0.06,
       ca: 4.20, caH0: 0.050, cwA: 1.12, nickV: 8.5, nickH: 3.0,
-      muV: 2.15, muH: 2.48, muLV: 1.88, muLH: 1.92, last: 0.12, alV: 6.2, alH: 4.8, kaV: 0.092, kaH: 0.090,
+      muV: 2.15, muH: 2.48, muLV: 1.88, muLH: 1.92, last: 0.12, alV: 6.2, alH: 4.8, kaV: 0.096, kaH: 0.102,
+      abH: 0.16, wH: 6.2,
       kW: 720, motor: 'v10', jMot: 0.075, gaenge: [124, 160, 194, 228, 262, 294, 326, 354], sUp: 0.018, sDown: 0.026,
-      sperrZug: 0.45, sperrSchub: 0.25, vorspann: 85, bremsG: 4.50, bremsV: 0.615,
-      lenk: 18, lenkTempo: 1.22, tauAuf: 0.038, gQuer: 2.30, gQuerV: 5.2e-4,
+      sperrZug: 0.45, sperrSchub: 0.25, vorspann: 85, bremsG: 3.85, bremsV: 0.615, hatAbs: false, hatTc: false,
+      lenk: 18, lenkTempo: 1.22, tauAuf: 0.048, gQuer: 2.30, gQuerV: 5.2e-4,
     },
-    // Klassische 60er/70er/80er Le-Mans- & Gruppe-5-Rennwagen: leicht, breiter Grenzbereich, 5-Gang Kulisse, weniger Abtrieb.
+    // Klassische 60er/70er/80er Le-Mans- & Gruppe-5-Rennwagen: leicht, breiter Grenzbereich, 5-Gang Kulisse, rein mechanisch (kein ABS/TC).
     klassik_renn: {
       mRad: 32, kR: 255e3, dR: 620, jV: 1.05, jH: 1.38, hubMax: 0.065,
       kV: 132e3, kH: 148e3, sV: 44e3, sH: 28e3, dV: 6800, dH: 7600, rzV: 0.06, rzH: 0.10, anti: 0.18,
-      muV: 1.54, muH: 1.82, muLV: 1.44, muLH: 1.46, last: 0.14, alV: 8.6, alH: 6.6, kaV: 0.115, kaH: 0.112,
-      abV: 0.24, abH: 0.16, wV: 3.6, wH: 6.2, einlV: 0.34, einlH: 0.36,
-      sperrZug: 0.48, sperrSchub: 0.16, vorspann: 70, bremsG: 1.85, bremsV: 0.635,
+      muV: 1.54, muH: 1.82, muLV: 1.44, muLH: 1.46, last: 0.14, alV: 8.6, alH: 6.6, kaV: 0.118, kaH: 0.120,
+      abV: 0.22, abH: 0.14, wV: 3.8, wH: 7.0, einlV: 0.34, einlH: 0.36,
+      sperrZug: 0.48, sperrSchub: 0.16, vorspann: 70, bremsG: 1.54, bremsV: 0.635, hatAbs: false, hatTc: false,
       sUp: 0.140, sDown: 0.165, lenk: 23, lenkTempo: 1.04, gQuer: 1.48, gQuerV: 9.0e-5,
     },
     // Leichte Mittelmotor-Supercars & Trackday-Sportwagen: direkt, agil, Strassen-/Semi-Slick-Reifen, hohes Tempo.
@@ -74192,61 +74342,61 @@
       kV: 155e3, kH: 170e3, sV: 54e3, sH: 34e3, dV: 7800, dH: 8600, rzV: 0.06, rzH: 0.10, anti: 0.22,
       muV: 1.66, muH: 1.94, muLV: 1.52, muLH: 1.52, last: 0.13, alV: 7.8, alH: 5.9, kaV: 0.106, kaH: 0.104,
       abV: 0.28, abH: 0.18, wV: 3.0, wH: 5.4, einlV: 0.30, einlH: 0.32,
-      sperrZug: 0.38, sperrSchub: 0.22, vorspann: 80, bremsG: 2.05, bremsV: 0.655,
+      sperrZug: 0.38, sperrSchub: 0.22, vorspann: 80, bremsG: 2.05, bremsV: 0.655, hatAbs: true, hatTc: true,
       sUp: 0.095, sDown: 0.115, lenk: 22, lenkTempo: 1.05, gQuer: 1.52, gQuerV: 1.1e-4,
     },
-    // Klassische Heckmotor-Strassenautos (Kaefer / Fusca): stark hecklastig, weich gefedert, schmale Spur, spuerbare Lastwechsel.
+    // Klassische Heckmotor-Strassenautos (Kaefer / Fusca): stark hecklastig, weich gefedert, rein mechanisch (kein ABS/TC).
     klassik_strasse: {
       mRad: 28, kR: 215e3, dR: 540, jV: 0.90, jH: 1.08, hubMax: 0.085,
       kV: 66e3, kH: 76e3, sV: 30e3, sH: 13e3, dV: 4600, dH: 5200, rzV: 0.08, rzH: 0.13, anti: 0.12,
       ca: 0.26, caH0: 0.04, cwA: 0.84, nickV: 2.0, nickH: 1.0,
-      muV: 1.24, muH: 1.52, muLV: 1.22, muLH: 1.26, last: 0.14, alV: 9.8, alH: 6.9, kaV: 0.122, kaH: 0.120,
-      abV: 0.22, abH: 0.14, wV: 4.0, wH: 6.8, einlV: 0.40, einlH: 0.42,
-      sperrZug: 0.26, sperrSchub: 0.16, vorspann: 45, bremsG: 1.42, bremsV: 0.610,
-      sUp: 0.175, sDown: 0.195, lenk: 26, lenkTempo: 0.94, tauAuf: 0.080, gQuer: 1.22, gQuerV: 2.0e-5,
+      muV: 1.24, muH: 1.52, muLV: 1.22, muLH: 1.26, last: 0.14, alV: 9.8, alH: 6.9, kaV: 0.124, kaH: 0.126,
+      abV: 0.20, abH: 0.13, wV: 4.2, wH: 7.2, einlV: 0.40, einlH: 0.42,
+      sperrZug: 0.26, sperrSchub: 0.16, vorspann: 45, bremsG: 1.24, bremsV: 0.610, hatAbs: false, hatTc: false,
+      sUp: 0.175, sDown: 0.195, lenk: 26, lenkTempo: 0.94, tauAuf: 0.085, gQuer: 1.22, gQuerV: 2.0e-5,
     },
-    // Schwerer klassischer Bus / Van (VW Caravelle T3): hoher Schwerpunkt, starkes Wanken/Nicken, gutmuetige Strassenreifen.
+    // Schwerer klassischer Bus / Van (Hansa T3): hoher Schwerpunkt, starkes Wanken/Nicken, rein mechanisch (kein ABS/TC).
     bus: {
       mRad: 44, kR: 250e3, dR: 620, jV: 1.35, jH: 1.50, hubMax: 0.095,
       kV: 84e3, kH: 96e3, sV: 36e3, sH: 14e3, dV: 6800, dH: 7600, rzV: 0.11, rzH: 0.16, anti: 0.10,
       ca: 0.10, caH0: 0.03, cwA: 1.52, nickV: 1.2, nickH: 0.8,
-      muV: 1.04, muH: 1.28, muLV: 1.02, muLH: 1.06, last: 0.13, alV: 11.2, alH: 7.8, kaV: 0.130, kaH: 0.128,
-      abV: 0.20, abH: 0.13, wV: 4.4, wH: 7.2, einlV: 0.46, einlH: 0.48,
-      sperrZug: 0.22, sperrSchub: 0.16, vorspann: 40, bremsG: 1.25, bremsV: 0.650,
+      muV: 1.04, muH: 1.28, muLV: 1.02, muLH: 1.06, last: 0.13, alV: 11.2, alH: 7.8, kaV: 0.132, kaH: 0.132,
+      abV: 0.19, abH: 0.12, wV: 4.5, wH: 7.4, einlV: 0.46, einlH: 0.48,
+      sperrZug: 0.22, sperrSchub: 0.16, vorspann: 40, bremsG: 1.08, bremsV: 0.650, hatAbs: false, hatTc: false,
       sUp: 0.210, sDown: 0.225, lenk: 27, lenkTempo: 0.78, tauAuf: 0.095, gQuer: 1.04, gQuerV: 1.0e-5,
     },
-    // Asphalt-Rallye-Abstimmung (Allrad-Gruppe-A/WRC/B): kurzes Getriebe, weich, flink, echte Allradtraktion.
+    // Asphalt-Rallye-Abstimmung (Allrad-Gruppe-A/WRC/B): kurzes Getriebe, weich, flink, echte Allradtraktion, ohne ABS/TC.
     rally_asphalt: {
       mRad: 36, kR: 260e3, dR: 620, jV: 1.10, jH: 1.25, hubMax: 0.085,
       antrieb: 'awd', splitV: 0.42,
       kV: 108e3, kH: 102e3, sV: 36e3, sH: 28e3, dV: 6400, dH: 6200, rzV: 0.08, rzH: 0.12, anti: 0.18,
       ca: 0.90, caH0: 0.04, cwA: 0.96, nickV: 3.0, nickH: 1.5,
-      muV: 1.58, muH: 1.86, muLV: 1.48, muLH: 1.52, last: 0.13, alV: 8.4, alH: 6.4, kaV: 0.112, kaH: 0.110,
-      abV: 0.25, abH: 0.17, wV: 3.4, wH: 5.8, einlV: 0.34, einlH: 0.36,
-      sperrZug: 0.55, sperrSchub: 0.28, vorspann: 95, bremsG: 1.85, bremsV: 0.630,
+      muV: 1.58, muH: 1.86, muLV: 1.48, muLH: 1.52, last: 0.13, alV: 8.4, alH: 6.4, kaV: 0.116, kaH: 0.116,
+      abV: 0.23, abH: 0.15, wV: 3.6, wH: 6.4, einlV: 0.34, einlH: 0.36,
+      sperrZug: 0.55, sperrSchub: 0.28, vorspann: 95, bremsG: 1.56, bremsV: 0.630, hatAbs: false, hatTc: false,
       sUp: 0.082, sDown: 0.092, lenk: 24, lenkTempo: 1.12, tauAuf: 0.095, gQuer: 1.46, gQuerV: 6.0e-5,
     },
-    // Historische RWD-Rallye-Klassiker (70er/80er): leicht, langer Federweg, spielerisches Heck, 5-Gang H-Schaltung.
+    // Historische RWD-Rallye-Klassiker (70er/80er): leicht, langer Federweg, spielerisches Heck, rein mechanisch (kein ABS/TC).
     rally_rwd: {
       mRad: 30, kR: 235e3, dR: 580, jV: 0.96, jH: 1.14, hubMax: 0.092,
       antrieb: 'rwd', splitV: 0,
       kV: 88e3, kH: 92e3, sV: 30e3, sH: 22e3, dV: 5400, dH: 5600, rzV: 0.08, rzH: 0.13, anti: 0.15,
       ca: 0.38, caH0: 0.04, cwA: 0.88, nickV: 2.2, nickH: 1.2,
-      muV: 1.46, muH: 1.72, muLV: 1.38, muLH: 1.42, last: 0.14, alV: 9.0, alH: 6.8, kaV: 0.118, kaH: 0.115,
-      abV: 0.24, abH: 0.15, wV: 3.8, wH: 6.4, einlV: 0.38, einlH: 0.40,
-      sperrZug: 0.58, sperrSchub: 0.22, vorspann: 75, bremsG: 1.68, bremsV: 0.610,
-      sUp: 0.150, sDown: 0.165, lenk: 26, lenkTempo: 1.08, tauAuf: 0.072, gQuer: 1.38, gQuerV: 3.5e-5,
+      muV: 1.46, muH: 1.72, muLV: 1.38, muLH: 1.42, last: 0.14, alV: 9.0, alH: 6.8, kaV: 0.120, kaH: 0.122,
+      abV: 0.22, abH: 0.14, wV: 4.0, wH: 7.0, einlV: 0.38, einlH: 0.40,
+      sperrZug: 0.58, sperrSchub: 0.22, vorspann: 75, bremsG: 1.44, bremsV: 0.610, hatAbs: false, hatTc: false,
+      sUp: 0.150, sDown: 0.165, lenk: 26, lenkTempo: 1.08, tauAuf: 0.082, gQuer: 1.38, gQuerV: 3.5e-5,
     },
-    // Historische FWD-Rallye-Klassiker (Mini Cooper S, Lancia Fulvia): echter Frontantrieb, superleicht, wendig.
+    // Historische FWD-Rallye-Klassiker (Albion/Piemonte): echter Frontantrieb, superleicht, wendig, rein mechanisch (kein ABS/TC).
     rally_fwd: {
       mRad: 24, kR: 220e3, dR: 540, jV: 0.82, jH: 0.78, hubMax: 0.088,
       antrieb: 'fwd', splitV: 1.0,
       kV: 84e3, kH: 78e3, sV: 28e3, sH: 24e3, dV: 5000, dH: 4800, rzV: 0.07, rzH: 0.11, anti: 0.16,
       ca: 0.22, caH0: 0.03, cwA: 0.78, nickV: 1.8, nickH: 1.0,
-      muV: 1.44, muH: 1.66, muLV: 1.38, muLH: 1.36, last: 0.13, alV: 8.8, alH: 6.6, kaV: 0.118, kaH: 0.116,
-      abV: 0.24, abH: 0.15, wV: 3.8, wH: 6.2, einlV: 0.36, einlH: 0.38,
-      sperrZug: 0.52, sperrSchub: 0.14, vorspann: 55, bremsG: 1.60, bremsV: 0.665,
-      sUp: 0.165, sDown: 0.178, lenk: 26, lenkTempo: 1.10, tauAuf: 0.070, gQuer: 1.34, gQuerV: 2.5e-5,
+      muV: 1.44, muH: 1.66, muLV: 1.38, muLH: 1.36, last: 0.13, alV: 8.8, alH: 6.6, kaV: 0.120, kaH: 0.118,
+      abV: 0.22, abH: 0.14, wV: 4.0, wH: 6.6, einlV: 0.36, einlH: 0.38,
+      sperrZug: 0.52, sperrSchub: 0.14, vorspann: 55, bremsG: 1.38, bremsV: 0.665, hatAbs: false, hatTc: false,
+      sUp: 0.165, sDown: 0.178, lenk: 26, lenkTempo: 1.10, tauAuf: 0.076, gQuer: 1.34, gQuerV: 2.5e-5,
     },
   };
   // Garage: jedes der 57 Fahrzeuge mit eigenem authentischem Fahrverhalten, Antriebskonzept (RWD/AWD/FWD),
@@ -74259,7 +74409,7 @@
     amggt3evo:     { art: 'front', m: 1335, l: 2.687, vorn: 0.495, kW: 408, motor: 'v8', gaenge: [108, 146, 183, 220, 255, 290], sUp: 0.032, sDown: 0.050 },
     bmwm4gt3:      { art: 'front', m: 1325, l: 2.917, vorn: 0.495, kW: 412, motor: 'grund', gaenge: [104, 142, 179, 215, 251, 288], sUp: 0.030, sDown: 0.048 },
     archerr9:      { art: 'front', m: 1315, l: 2.760, vorn: 0.500, kW: 410, motor: 'v8', gaenge: [106, 144, 182, 218, 255, 292], sUp: 0.034, sDown: 0.052 },
-    corvettec6r:   { art: 'front', m: 1245, iz: 2040, l: 2.685, vorn: 0.495, kW: 442, motor: 'v8', ca: 2.38, cwA: 1.22, gaenge: [112, 150, 188, 226, 264, 304], sUp: 0.038, sDown: 0.056 },
+    corvettec6r:   { art: 'front', m: 1245, iz: 2040, l: 2.685, vorn: 0.495, kW: 442, motor: 'v8', ca: 2.38, cwA: 1.22, gaenge: [112, 150, 188, 226, 264, 304], sUp: 0.038, sDown: 0.056, hatAbs: true, hatTc: false },
     corvettec7:    { art: 'front', m: 1290, l: 2.710, vorn: 0.492, kW: 412, motor: 'v8', gaenge: [108, 146, 184, 220, 256, 292], sUp: 0.032, sDown: 0.050 },
     vantagegte:    { art: 'front', m: 1295, l: 2.754, vorn: 0.490, kW: 404, motor: 'v8', gaenge: [106, 144, 182, 218, 254, 290], sUp: 0.030, sDown: 0.048 },
     corvettec8r:   { art: 'mitte', m: 1295, l: 2.618, vorn: 0.435, kW: 412, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 289], sUp: 0.028, sDown: 0.045 },
@@ -74268,21 +74418,21 @@
     ferrari296gt3: { art: 'mitte', m: 1285, l: 2.660, vorn: 0.435, kW: 415, motor: 'v10', gaenge: [106, 143, 180, 216, 253, 288], sUp: 0.026, sDown: 0.042 },
     p992gt3r:      { art: 'heck',  m: 1300, l: 2.507, vorn: 0.400, kW: 416, motor: 'boxer', gaenge: [106, 144, 180, 216, 252, 286], sUp: 0.030, sDown: 0.048 },
     gt3:           { art: 'heck',  m: 1310, l: 2.457, vorn: 0.402, kW: 408, motor: 'boxer', gaenge: [104, 142, 179, 215, 251, 286], sUp: 0.030, sDown: 0.048 },
-    // Audi RS5 DTM (Class 1): deutlich leichter, extrem hoher Abtrieb, 6-Gang Paddle
+    // Vektor RS5 DTM (Class 1): deutlich leichter, extrem hoher Abtrieb, 6-Gang Paddle (nur ABS, kein TC)
     audirs5: {
       art: 'front', m: 1110, iz: 1760, ix: 390, iy: 1680, l: 2.750, vorn: 0.485, h: 0.37,
       fzV: 2950, fzH: 3150, ca: 2.95, caH0: 0.050, cwA: 1.30, kW: 450, motor: 'v8', tauAuf: 0.048,
       gaenge: [106, 142, 178, 214, 250, 286], sUp: 0.025, sDown: 0.038,
       kV: 225e3, kH: 240e3, dV: 9800, dH: 10600, sV: 84e3, sH: 52e3,
-      muV: 1.92, muH: 2.26, bremsG: 2.65, bremsV: 0.650, lenkTempo: 1.08, gQuer: 1.78, gQuerV: 2.2e-4,
+      muV: 1.92, muH: 2.26, bremsG: 2.65, bremsV: 0.650, hatAbs: true, hatTc: false, lenkTempo: 1.08, gQuer: 1.78, gQuerV: 2.2e-4,
     },
-    // Maserati MC12 GT1: 1150 kg, 6,0 l V12, langer Radstand, hohes Tempo, 6-Gang sequentiell
+    // Valenti MC12 GT1: 1150 kg, 6,0 l V12, langer Radstand, hohes Tempo, 6-Gang sequentiell (nur ABS, kein TC)
     mc12gt1: {
       art: 'mitte', m: 1150, iz: 1740, ix: 400, iy: 1720, l: 2.800, vorn: 0.430, h: 0.38,
       fzV: 2700, fzH: 3580, ca: 2.68, caH0: 0.052, cwA: 1.18, kW: 465, motor: 'flat12', tauAuf: 0.056,
       gaenge: [112, 150, 190, 230, 272, 316], sUp: 0.036, sDown: 0.052,
       kV: 210e3, kH: 225e3, dV: 9400, dH: 10200, sV: 74e3, sH: 50e3,
-      muV: 1.90, muH: 2.24, bremsG: 2.55, bremsV: 0.655, lenkTempo: 1.06, gQuer: 1.72, gQuerV: 1.9e-4,
+      muV: 1.90, muH: 2.24, bremsG: 2.55, bremsV: 0.655, hatAbs: true, hatTc: false, lenkTempo: 1.06, gQuer: 1.72, gQuerV: 1.9e-4,
     },
     // Ferrari 499P LMH Hypercar: 1060 kg, 500 kW, Allrad-Hybrid-E-Achse, 7-Gang Xtrac sequentiell
     ferrari499p: {
@@ -74322,13 +74472,13 @@
       muV: 1.66, muH: 1.92, muLV: 1.58, muLH: 1.62, sperrZug: 0.54, sperrSchub: 0.28, vorspann: 95,
       bremsG: 1.98, bremsV: 0.645, lenk: 22, lenkTempo: 1.06, gQuer: 1.54, gQuerV: 8.0e-5,
     },
-    // 1989 Lamborghini Countach 25th Anniversary (5,2 l V12 Sauger, offenes 5-Gang-Schaltgetriebe, breite Hinterreifen)
+    // 1989 Torero Countach 25th Anniversary (5,2 l V12 Sauger, offenes 5-Gang-Schaltgetriebe, rein mechanisch ohne ABS/TC)
     countach89: {
       art: 'supercar', m: 1490, iz: 2240, ix: 510, iy: 2180, l: 2.500, vorn: 0.420, h: 0.40, spurV: 1.54, spurH: 1.61,
-      fzV: 3200, fzH: 4450, ca: 0.48, caH0: 0.040, cwA: 0.86, kW: 335, motor: 'flat12', tauAuf: 0.062,
+      fzV: 3200, fzH: 4450, ca: 0.48, caH0: 0.040, cwA: 0.86, kW: 335, motor: 'flat12', tauAuf: 0.072,
       gaenge: [88, 138, 190, 242, 295], sUp: 0.145, sDown: 0.165,
       kV: 132e3, kH: 148e3, dV: 6900, dH: 7700, sV: 44e3, sH: 30e3,
-      muV: 1.52, muH: 1.82, bremsG: 1.84, bremsV: 0.635, lenk: 23, lenkTempo: 0.98, gQuer: 1.44, gQuerV: 5.5e-5,
+      muV: 1.52, muH: 1.82, bremsG: 1.58, bremsV: 0.635, hatAbs: false, hatTc: false, abH: 0.15, wH: 6.4, lenk: 23, lenkTempo: 0.98, gQuer: 1.44, gQuerV: 5.5e-5,
     },
     kongei: {
       art: 'supercar', m: 1280, iz: 1860, ix: 420, iy: 1820, l: 2.660, vorn: 0.440, h: 0.39, spurV: 1.65, spurH: 1.68,
@@ -74342,7 +74492,7 @@
       fzV: 3500, fzH: 4450, ca: 1.10, caH0: 0.046, cwA: 0.80, kW: 405, motor: 'turbo', tauAuf: 0.098,
       gaenge: [98, 152, 210, 272, 338], sUp: 0.130, sDown: 0.150,
       kV: 146e3, kH: 160e3, dV: 7600, dH: 8400, sV: 50e3, sH: 32e3,
-      muV: 1.60, muH: 1.88, bremsG: 1.92, lenkTempo: 1.00, gQuer: 1.48, gQuerV: 8.5e-5,
+      muV: 1.60, muH: 1.88, bremsG: 1.92, hatAbs: true, hatTc: false, lenkTempo: 1.00, gQuer: 1.48, gQuerV: 8.5e-5,
     },
     cavallo360: {
       art: 'supercar', m: 1390, iz: 1920, ix: 460, iy: 1880, l: 2.620, vorn: 0.435, h: 0.41, spurV: 1.64, spurH: 1.62,
@@ -74356,14 +74506,14 @@
       fzV: 3250, fzH: 4120, ca: 0.58, caH0: 0.042, cwA: 0.72, kW: 206, motor: 'boxer', tauAuf: 0.052,
       gaenge: [76, 122, 168, 216, 268], sUp: 0.125, sDown: 0.145,
       kV: 134e3, kH: 146e3, dV: 7000, dH: 7600, sV: 46e3, sH: 32e3,
-      muV: 1.56, muH: 1.84, bremsG: 1.88, lenkTempo: 1.10, gQuer: 1.44, gQuerV: 5.5e-5,
+      muV: 1.56, muH: 1.84, bremsG: 1.88, hatAbs: true, hatTc: false, lenkTempo: 1.10, gQuer: 1.44, gQuerV: 5.5e-5,
     },
     spirit300: {
       art: 'supercar', m: 1440, iz: 2380, ix: 540, iy: 2280, l: 2.735, vorn: 0.515, h: 0.46, spurV: 1.56, spurH: 1.60, rV: 0.318, rH: 0.327,
       fzV: 3900, fzH: 3700, ca: 1.05, caH0: 0.04, cwA: 0.88, kW: 365, motor: 'turbo', tauAuf: 0.090,
       gaenge: [86, 126, 168, 212, 256, 294], sUp: 0.110, sDown: 0.130,
       kV: 138e3, kH: 146e3, dV: 7400, dH: 7900, sV: 48e3, sH: 28e3,
-      muV: 1.58, muH: 1.84, bremsG: 1.90, lenkTempo: 0.94, gQuer: 1.44, gQuerV: 7.0e-5,
+      muV: 1.58, muH: 1.84, bremsG: 1.90, hatAbs: true, hatTc: false, lenkTempo: 0.94, gQuer: 1.44, gQuerV: 7.0e-5,
     },
     vortexgt: {
       art: 'supercar', m: 1070, iz: 1480, ix: 390, iy: 1460, l: 2.490, vorn: 0.430, h: 0.40, spurV: 1.66, spurH: 1.64, rV: 0.336, rH: 0.364,
@@ -74381,10 +74531,10 @@
     },
     spider: {
       art: 'supercar', m: 900, iz: 1180, ix: 310, iy: 1120, l: 2.515, vorn: 0.440, h: 0.37, spurV: 1.62, spurH: 1.60, rV: 0.325, rH: 0.350,
-      mRad: 30, kR: 255e3, jV: 1.00, jH: 1.25, fzV: 2100, fzH: 2700, ca: 1.35, caH0: 0.048, cwA: 0.86, kW: 255, motor: 'boxer', tauAuf: 0.052,
+      mRad: 30, kR: 255e3, jV: 1.00, jH: 1.25, fzV: 2100, fzH: 2700, ca: 1.35, caH0: 0.048, cwA: 0.86, kW: 255, motor: 'boxer', tauAuf: 0.062,
       gaenge: [84, 122, 160, 198, 236, 268], sUp: 0.048, sDown: 0.064,
       kV: 112e3, kH: 120e3, dV: 6000, dH: 6600, sV: 48e3, sH: 22e3,
-      muV: 1.60, muH: 1.96, alV: 8.0, alH: 5.7, bremsG: 2.05, lenkTempo: 1.14, gQuer: 1.52, gQuerV: 1.0e-4,
+      muV: 1.60, muH: 1.96, alV: 8.0, alH: 5.7, bremsG: 1.68, hatAbs: false, hatTc: false, abH: 0.14, wH: 6.6, lenkTempo: 1.14, gQuer: 1.52, gQuerV: 1.0e-4,
     },
     // ---- Historische Rennwagen (5-Gang Transaxle / Kulisse & GT40) ----
     porsche917k: {
@@ -74450,6 +74600,15 @@
       art: 'bus', m: 1750, iz: 2850, ix: 880, iy: 2900, l: 2.515, vorn: 0.490, h: 0.58, spurV: 1.62, spurH: 1.58, rV: 0.325, rH: 0.350,
       fzV: 4550, fzH: 4750, kW: 132, motor: 'classic',
       gaenge: [52, 86, 120, 154, 184], sUp: 0.215, sDown: 0.230,
+    },
+    // 2013 FMC B-Max 1.0 EcoBoost (125 PS / 92 kW, 1279 kg, 5-Gang Frontantrieb, Serien-ABS & ESP/TC)
+    fmc_bmax: {
+      art: 'klassik_strasse', m: 1279, iz: 1980, ix: 540, iy: 2040, l: 2.489, vorn: 0.585, h: 0.56, spurV: 1.492, spurH: 1.482, rV: 0.309, rH: 0.309,
+      antrieb: 'fwd', splitV: 1.0, mRad: 29, kR: 225e3, fzV: 3670, fzH: 2600, ca: 0.08, cwA: 0.81, kW: 92, motor: 'turbo', tauAuf: 0.095,
+      gaenge: [52, 88, 128, 166, 196], sUp: 0.145, sDown: 0.165,
+      kV: 44e3, kH: 38e3, dV: 4300, dH: 3700, sV: 22e3, sH: 14e3,
+      muV: 1.24, muH: 1.38, muLV: 1.18, muLH: 1.22, alV: 9.2, alH: 7.4,
+      bremsG: 1.35, bremsV: 0.68, hatAbs: true, hatTc: true, lenk: 30, lenkTempo: 0.98, gQuer: 1.14, gQuerV: 1.2e-5,
     },
     // ---- Rallye & Offroad (alle 21 Fahrzeuge mit eigenem Antrieb, Getriebe & Fahrwerk) ----
     baja: {
@@ -74556,6 +74715,22 @@
     },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
+  // v2.1.24: Serienmaessige Fahrhilfen je Fahrzeug (ABS / TC). Unbekannte / Standard-GT3 haben beides.
+  function vfLpAutoHilfen(id) {
+    const K = id ? VF_LP_AUTOS[id] : null;
+    const A = K && K.art ? VF_LP_ART[K.art] : null;
+    const hatAbs = K && K.hatAbs !== undefined ? !!K.hatAbs : (A && A.hatAbs !== undefined ? !!A.hatAbs : !!VF_LP_GRUND.hatAbs);
+    const hatTc = K && K.hatTc !== undefined ? !!K.hatTc : (A && A.hatTc !== undefined ? !!A.hatTc : !!VF_LP_GRUND.hatTc);
+    return { abs: hatAbs, tc: hatTc };
+  }
+  function vfLcEffektivStufen(id) {
+    const S = typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 5, abs: 5 };
+    const alle = typeof vfLcHilfenModus === 'function' && vfLcHilfenModus() === 'alle';
+    const H = vfLpAutoHilfen(id);
+    const hatTc = alle || H.tc;
+    const hatAbs = alle || H.abs;
+    return { tc: hatTc ? S.tc : 0, abs: hatAbs ? S.abs : 0, hatTc, hatAbs, werkTc: H.tc, werkAbs: H.abs };
+  }
 
   // Aus den Zahlen oben ein rechenfertiger Wagen (Achsabstaende, Uebersetzungen, Drehmomenttabelle). ab: Verschiebung des
   // Schwerpunkts (Anteil des Radstands), wenn das gewaehlte Modell keine eigene Bauart hat (wie bisher, vfHandlingProfil).
@@ -74681,7 +74856,9 @@
     const nRad = i * wAntr / VF_LP_RAD;                                     // Drehzahl, die die Antriebsraeder verlangen
     z.sSeit += dt;
     const gas = E.gas;
-    z.last += (gas - z.last) * Math.min(1, dt / (gas > z.last ? W.tauAuf : 0.030));
+    // v2.1.24: Mechanische Autos ohne TC bekommen eine etwas sanftere Gas-Aufbaurampe (gutmuetige Dosierbarkeit an Pad/Tastatur).
+    const tauGasAuf = E.tc === 0 && !W.hatTc ? Math.max(W.tauAuf, 0.095) : W.tauAuf;
+    z.last += (gas - z.last) * Math.min(1, dt / (gas > z.last ? tauGasAuf : 0.030));
     if (z.n > VF_LP_NMAX) z.begr = 1; else if (z.n < VF_LP_NMAX - 130) z.begr = 0;
     const schl = W.schlepp * (0.35 + 0.65 * z.n / VF_LP_NMAX) * Math.max(0, Math.min(1, (z.n - VF_LP_NLEER) / 900));
     let voll = vfLpMoment(W, z.n) * E.leistung * (z.begr ? 0 : 1) * z.nachS;
@@ -74745,8 +74922,16 @@
       else if (z.sPh === 2 && nRad < VF_LP_NLEER + 300) z.sPh = 0;
     }
     if (z.nachS < 1) z.nachS = Math.min(1, z.nachS + dt / 0.030);
-    // ---- 5. Bremse: Druck je Rad, das ABS senkt ihn nach dem Schlupf ------------------------------------------------------
-    const ped = E.bremse, bGes = W.bremsM * E.bremsK, regelt = E.abs > 0 && vx > 2.4;
+    // ---- 5. Bremse: Druck je Rad, das ABS senkt ihn nach dem Schlupf; ohne ABS progressive Druckpunkt-Kennlinie (v2.1.24) -
+    const pedRoh = E.bremse, bGes = W.bremsM * E.bremsK, regelt = E.abs > 0 && vx > 2.4;
+    // Ohne ABS: fühlbares Druckpunkt-Plateau bei 70–82 % Pedalweg (sauber modulierbar an Gamepad/Touch, ab >82 % echte Blockierkraft)
+    const ped = (E.abs === 0 && pedRoh > 0.002)
+      ? (pedRoh <= 0.70 ? pedRoh * 0.88 : (pedRoh <= 0.82 ? 0.616 + (pedRoh - 0.70) * 0.80 : 0.712 + (pedRoh - 0.82) * 1.60))
+      : pedRoh;
+    // Ohne ABS in der Kurve ganz leicht nach vorn stabilisiert (+2,4 %), damit starkes Anbremsen eher schiebt als unkontrolliert auskeilt
+    const bremsVEff = (E.abs === 0 && pedRoh > 0.25)
+      ? Math.min(0.76, E.bremsV + 0.024 * Math.min(1, Math.abs(z.delta) / 0.14))
+      : E.bremsV;
     let mB0 = 0, mB1 = 0, mB2 = 0, mB3 = 0, absHit = 0;
     if (ped > 0.002 || z.absP[0] < 1 || z.absP[1] < 1 || z.absP[2] < 1) {
       for (let k = 0; k < 3; k++) {
@@ -74765,7 +74950,7 @@
         z.absAn[k] = Math.max(0, z.absAn[k] - dt / 0.22);
         if (z.absAn[k] > 0.05 && ped > p - 0.02) absHit = Math.max(absHit, k === 2 ? 0.6 * z.absAn[k] : z.absAn[k]);
       }
-      const bv = bGes * E.bremsV * 0.5 * W.rV, bh = bGes * (1 - E.bremsV) * 0.5 * W.rH;
+      const bv = bGes * bremsVEff * 0.5 * W.rV, bh = bGes * (1 - bremsVEff) * 0.5 * W.rH;
       mB0 = Math.min(ped, z.absP[0]) * bv; mB1 = Math.min(ped, z.absP[1]) * bv; mB2 = mB3 = Math.min(ped, z.absP[2]) * bh;
     } else { z.absAn[0] = z.absAn[1] = z.absAn[2] = 0; }
     z.absZeit = absHit;
@@ -74856,7 +75041,13 @@
       const o = z.rad[k];
       o.fz = F; o.d = Dy; o.dx = Dx; o.fx = Fx; o.fy = Fy; o.al = Math.atan2(Vy, Math.max(0.5, Math.abs(Vx))); o.alL = Math.atan(sy[k]);
       o.kap = Math.min(1.5, Math.abs(sx[k])); o.nutz = rho; o.gleit = z.vg[k]; o.sq = Math.sqrt(sy[k] * sy[k] / 0.0092 + sx[k] * sx[k] / 0.0144); o.temp = 0.5 * (z.T[k] + z.Tk[k]);
-      if (vorn) { if (F > 300 && rho > nutzV) nutzV = rho; if (vx > 3 && w[k] * R < 0.45 * vx) block = Math.max(block, 1 - w[k] * R / vx); }
+      if (vorn) {
+        if (F > 300 && rho > nutzV) nutzV = rho;
+        if (vx > 3 && w[k] * R < 0.78 * vx) {
+          const slipB = 1 - w[k] * R / vx;
+          block = Math.max(block, slipB >= 0.55 ? slipB : (slipB - 0.22) * 0.75);
+        }
+      }
       else if (F > 300 && rho > nutzH) nutzH = rho;
       if (E.warm) vfLpWaerme(z, k, F, Math.abs(Fx * vs) + Math.abs(Fy * Vy), v, vorn ? (k === 0 ? mB0 : mB1) : mB2, E, dt);
     }
@@ -75076,7 +75267,7 @@
     let g = Math.max(0, ty), b = Math.max(0, -ty);
     if (pedalRawGas > 0.01 && pedalRawBrake > 0.01 && !(VF.p2 && VF.p2.getauscht)) { g = pedalRawGas; b = pedalRawBrake; }   // linker Fuss bremst: beide Pedale zugleich
     if (z.takt % 10 === 0) {   // alles, was sich nur langsam aendert (50-mal je Sekunde)
-      const S = vfLcStufen(), F = VF.frei;
+      const S = vfLcEffektivStufen(z.W && z.W.id), F = VF.frei;
       E.tc = S.tc; E.abs = S.abs;
       E.masse = (1 + 0.065 * Math.max(0, Math.min(2, C.fuelWeightEffect === undefined ? 1 : C.fuelWeightEffect)) * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
       E.leistung = st.setupLeistung || 1; E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
@@ -75260,7 +75451,7 @@
     const W = (P && P.wagen) || vfLpStandard || (vfLpStandard = vfLpWagen('', 0));
     let q = z.lp;
     if (!q || q.W !== W) { q = z.lp = vfLpNeu(W); const T0 = z.tempStart !== undefined ? z.tempStart : 83; q.T.fill(T0); q.Tk.fill(T0); z.vyAlt = z.rAlt = 0; }
-    const E = q.E, S = vfLcStufen(), n = Math.max(1, Math.round(dt / 0.002)), h = dt / n;
+    const E = q.E, S = vfLcEffektivStufen(W && W.id), n = Math.max(1, Math.round(dt / 0.002)), h = dt / n;
     q.vy += (z.vy || 0) - z.vyAlt; q.r += (z.r || 0) - z.rAlt;
     if (!(Math.abs(q.vx - vx) < 1.5)) for (let k = 0; k < 4; k++) q.w[k] = vx / W.R[k];
     q.vx = vx; q.delta = Math.max(-1, Math.min(1, lenk)) * P.lenkGrad * Math.PI / 180;
@@ -75308,7 +75499,15 @@
     vwkaefer:    'kaefer',
   };
   const LC_ECHT_LAYOUT_ART = { front: 'front', mid: 'mitte', rear: 'heck' };
-  const LC_ECHT_VOLL_KMH = 4.0 * (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 68.125) / 50;   // 5,45 km/h real bei Byte 127
+  // v2.1.24 (Vorschlag B): Echt-Bahn-Skalierung knapp unter Sport/Pacejka (4.0) fuer echte BLE-Autos:
+  // 4.35 -> 100 km/h ~ 31 %, 200 km/h ~ 62 %, 275 km/h GT3 ~ 86 % BLE-Gas, 330 km/h F1 = 100 %.
+  // +12 % Echt-Bahn-Antritt (nur im echten BLE-Modus; virtuelles LibreCorsa bleibt 1:1 unveraendert!).
+  const LC_ECHT_VOLL_KMH = 4.35;
+  const LC_ECHT_LEISTUNG_FAKTOR = 1.12;
+  function lcEchtVollKmh(cfg) {
+    const f = cfg && cfg.lcEchtTempo > 0 ? Math.max(0.8, Math.min(1.2, cfg.lcEchtTempo)) : 1;
+    return LC_ECHT_VOLL_KMH / f;
+  }
   const LC_CH_RADSTAND_M = 0.054;
   const LC_CH_LOCK_RAD = 26 * Math.PI / 180;
 
@@ -75412,7 +75611,7 @@
     E.abs = absLvl;
     E.tc = tcLvl;
     E.masse = st.massFactor || 1;
-    E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1);
+    E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1) * LC_ECHT_LEISTUNG_FAKTOR;
     E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
     const dreck = (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0));
     E.luftV = (1 + 0.6 * (st.setupAero || 0)) * Math.max(0.35, 1 - 2.6 * dreck);
@@ -75551,14 +75750,15 @@
       if (!st.pacZustand) st.pacRichtung = 0;
     }
 
-    // 1:1 Bahngeschwindigkeit -> BLE motorPWM (gemessen 5,45 km/h real bei motorPWM = 1,0 & topSpeedScale = 1,0)
+    // Echt-Bahn-Skalierung -> BLE motorPWM (Option B: LC_ECHT_VOLL_KMH = 4.35, optional skalierbar 80–120 % ueber #setting-lc-echt-tempo)
+    const vollKmh = lcEchtVollKmh(cfg);
     let output;
     if (E.rueck) {
-      output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / LC_ECHT_VOLL_KMH);
+      output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / vollKmh);
       if (gasIn > 0.02) output = Math.min(output, -cfg.minMoveThrottle * gasIn * cfg.reverseOutputSpan);
       output = Math.max(-cfg.reverseOutputSpan, Math.min(0, output));
     } else {
-      output = Math.min(1, Math.max(0, st.speedKmh) / LC_ECHT_VOLL_KMH);
+      output = Math.min(1, Math.max(0, st.speedKmh) / vollKmh);
       if (gasIn > 0.02 && !E.leer) output = Math.max(output, cfg.minMoveThrottle * gasIn);
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
@@ -75624,6 +75824,554 @@
     engine.outputs.lights.head = !!inputs.headlights;
     engine.outputs.lights.brake = !E.rueck && bremsIn > 0.02;
     return engine.outputs;
+  }
+  // =========================================================================
+  // RENNMOTORRAD-PHYSIK, GEGENLENKEN & ARTIKULIERTER 3D-FAHRER (v2.1.24)
+  // =========================================================================
+  // Wiederverwendbare Architektur fuer alle Renn- & Sportmotorraeder (Ride-5-/MotoGP-Niveau).
+  // Erstes Modell: 1984 Murasama CB400 (cb400_84, 395 cm3 R2 360 Grad, 43 PS, 6-Gang, 175 kg).
+  // Jedes weitere Motorrad braucht nur einen Eintrag in VF_MOTO_DATEN + auto.json "motorrad": true.
+
+  const VF_MOTO_DATEN = {
+    cb400_84: {
+      name: 'Murasama CB400 (1984)',
+      m: 250.5,             // kg fahrfertig (175,5 kg Motorrad + 75 kg Fahrer)
+      radstand: 1.390,      // m
+      cgH: 0.56,            // m Schwerpunktshoehe
+      cgVorn: 0.49,         // Anteil Vorderachse
+      rV: 0.320, rH: 0.312, // Reifenradien vorn (19") / hinten (18")
+      rakeDeg: 26.0,        // Lenkkopfwinkel in Grad
+      kW: 33.5,             // ~45 PS (leicht sportlich abgestimmte 1984er CB400N)
+      leerlauf: 1200,
+      begrenzer: 11000,
+      gaenge: [58, 92, 122, 148, 170, 188],
+      sUp: 0.085, sDown: 0.105,
+      cwA: 0.44,            // aufrecht; bei Aero-Tuck -22 % Luftwiderstand
+      tuckBonus: 0.22,
+      maxLeanDeg: 50.0,     // maximale Schraeglage auf klassischem 80er-Sportreifen
+      muV: 1.34, muH: 1.38, // Reibwert trocken (Reifen + Sturzschub)
+      bremsG: 1.28,         // maximale Verzoegerung aufrecht (Doppelscheibe vorn + Trommel hinten)
+      bremsV: 0.78,
+      hatAbs: false, hatTc: false,   // 1984 rein mechanisch (mit fein dosierbarer Pedalkurve)
+      rollRateMax: 2.85,    // rad/s maximale Umlegegeschwindigkeit (Wechselkurven!)
+      gyroFaktor: 0.0115,   // geschwindigkeitsabhaengige Kreiselstabilitaet
+      wheelieSchwelle: 0.85,// ab welcher Laengs-G das Vorderrad abhebt (CB400 sanft, Superbikes stark)
+      stoppieSchwelle: 1.05,
+      forkTravel: 0.115,    // m Gabel-Einfederweg beim Anbremsen
+      riderHangMax: 0.145,  // m seitlicher Hueft-Versatz beim Hanging-Off
+      kneeOutMaxDeg: 38.0,  // Grad max. Knie-Abspreizung fuer Knee-Down
+      tuckStartKmh: 72,
+      tuckFullKmh: 165,
+    },
+  };
+
+  function vfIstMotorrad(id) {
+    const a = id || (typeof vfAutoWahl === 'function' ? vfAutoWahl() : '');
+    return !!(a && Object.prototype.hasOwnProperty.call(VF_MOTO_DATEN, a));
+  }
+
+  function vfMotoSpec(id) {
+    const a = id || (typeof vfAutoWahl === 'function' ? vfAutoWahl() : '');
+    return VF_MOTO_DATEN[a] || VF_MOTO_DATEN.cb400_84;
+  }
+
+  // Motor-Drehmomentkurve hochdrehender 4-Takt-Motorradmotor (kraftvolle Mitte + Drehfreude bis 11.000/min)
+  function vfMotoMoment(rpmFrac) {
+    const u = Math.max(0, Math.min(1.08, rpmFrac));
+    const k = [0.44, 0.56, 0.70, 0.83, 0.93, 0.99, 1.00, 0.97, 0.88, 0.72];
+    const x = u * (k.length - 1), i = Math.min(k.length - 2, Math.floor(x)), f = x - i;
+    return k[i] + (k[i + 1] - k[i]) * f;
+  }
+
+  function vfMotoNeu(id) {
+    const P = vfMotoSpec(id);
+    return {
+      id: id || 'cb400_84',
+      P,
+      vx: 0,                // m/s Vorwaertstempo (echte Skala)
+      vy: 0,                // m/s Querschlupf (Powerslide am Kurvenausgang)
+      yawRate: 0,           // rad/s Gierrate
+      lean: 0,              // rad Schraeglage (+ = Rechtskurve, - = Linkskurve)
+      leanRate: 0,          // rad/s Rollgeschwindigkeit
+      steerHead: 0,         // rad realer Lenkkopfwinkel (zeigt echtes Gegenlenken!)
+      forkDive: 0,          // m Einfederung Telegabel vorn (0..forkTravel)
+      rearSquat: 0,         // m Einfederung Schwinge hinten
+      wheelie: 0,           // rad Vorderrad-Wheelie (+) / Stoppie (-)
+      wheelieRate: 0,
+      rearSlip: 0,          // Hinterrad-Schlupf (0..1)
+      frontSlip: 0,
+      tuck: 0,              // 0 = aufrecht, 1 = voller Aero-Tuck hinter Tank/Cockpit
+      hangOff: 0,           // -1..+1 weicher Fahrer-Koerperverlagerungs-Anteil (+ = rechts)
+      kneeL: 0, kneeR: 0,   // 0..1 Knie-Abspreizung links / rechts (Knee-Down!)
+      wheelRotF: 0, wheelRotR: 0,
+      gang: 1,
+      schaltT: 0,
+      rpm: P.leerlauf,
+      rpmFrac: 0,
+      ax: 0, ay: 0,
+      gasAlt: 0, bremseAlt: 0,
+      scrape: 0,            // 0..1 Fussrasten-/Knieschleifer-Kontakt bei Max-Schraeglage
+    };
+  }
+
+  // Haupt-Teilschritt (500 Hz) fuer Rennmotorraeder: Gegenlenken, Sturzschub, Trail-Braking-Aufstellmoment,
+  // Wheelie/Stoppie, Gabeltauchen, kombinierter Reibkreis & kontrollierbarer Powerslide.
+  function vfMotoTeil(sdt, st, steerRoh) {
+    const id = typeof vfAutoWahl === 'function' ? vfAutoWahl() : 'cb400_84';
+    if (!VF.moto || VF.moto.id !== id) VF.moto = vfMotoNeu(id);
+    const M = VF.moto, P = M.P;
+    const g = 9.81;
+
+    // 1. Eingaben lesen (Gas, Bremse, Lenkung, Griff / Regen / Abseits)
+    const gasIn = Math.max(0, Math.min(1, st && typeof st.throttle === 'number' ? st.throttle : (typeof throttleVal === 'number' ? throttleVal : 0)));
+    const brIn = Math.max(0, Math.min(1, st && typeof st.brake === 'number' ? st.brake : (typeof brakeVal === 'number' ? brakeVal : 0)));
+    const rueck = !!(st && st.driveMode === 'reverse');
+
+    // Sanftes Rueckwaerts-Rangieren mit den Fuessen (max. 7 km/h)
+    if (rueck && M.vx <= 0.4) {
+      const vBack = -gasIn * 1.9;
+      M.vx += (vBack - M.vx) * Math.min(1, sdt * 6);
+      M.lean += (0 - M.lean) * Math.min(1, sdt * 8);
+      M.leanRate = 0; M.wheelie = 0; M.forkDive = 0; M.hangOff *= Math.exp(-sdt * 6);
+      M.steerHead += (steerRoh * 0.42 - M.steerHead) * Math.min(1, sdt * 10);
+      M.yawRate = (M.vx / P.radstand) * Math.tan(M.steerHead) * 0.7;
+      VF.h += M.yawRate * sdt * 180 / Math.PI;
+      const rH = VF.h * Math.PI / 180;
+      const vE = (M.vx * 3.6 / (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1)) / 3.6 * 100 * TRACK_UNITS_PER_CM;
+      VF.x += Math.sin(rH) * vE * sdt; VF.y -= Math.cos(rH) * vE * sdt;
+      M.wheelRotF = (M.wheelRotF + M.vx * sdt / P.rV) % (Math.PI * 2);
+      M.wheelRotR = (M.wheelRotR + M.vx * sdt / P.rH) % (Math.PI * 2);
+      vfMotoSyncApp(M, st, 0, brIn);
+      return;
+    }
+
+    // Oberflaechengriff (Asphalt / Regen / Kies / Rasen / Kerb)
+    const regen = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
+    let muBoden = (physEngine && physEngine.config && physEngine.config.gripScale) || 1.0;
+    if (VF.abseits && typeof vfAbseitsGriff === 'function') muBoden *= Math.max(0.46, vfAbseitsGriff());
+    if (VF.frei && VF.frei.raster && typeof vfSandGriff === 'function') muBoden *= vfSandGriff(VF.x, VF.y);
+    if (regen > 0.02) muBoden *= (1 - 0.24 * regen);   // Naesse reduziert max. Schraeglage spuerbar!
+    if (VF.echtKerbTiefe > 0) muBoden *= (1 - 0.06 * VF.echtKerbTiefe);
+    const muEff = Math.max(0.42, muBoden);
+
+    // 2. Lenk- & Schraeglagen-Dynamik (Ride-5-/MotoGP-Gefuehl: direkt, natuerlich, mit Gegenlenk-Impuls!)
+    const v = Math.max(0, M.vx);
+    const kmhEcht = v * 3.6;
+    const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04));
+    // Bei Schrittgeschwindigkeit (< 18 km/h) geringere Schraeglage + klassisches Lenken; darueber volle Renn-Schraeglage!
+    const speedBlend = Math.max(0, Math.min(1, (kmhEcht - 6) / 28));
+    // Lenkeingang (+ = rechts -> positive Schraeglage +lean!)
+    const steerCmd = Math.max(-1, Math.min(1, steerRoh));
+    // Trail-Braking-Aufstellmoment: hartes Bremsen in Schraeglage richtet das Motorrad sanft auf (wie in echt!)
+    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * 0.22 * speedBlend;
+    const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45;
+
+    // Geschwindigkeitsabhaengige Kreiseltraegheit: bei 60 km/h blitzschnell umlegbar, bei 180 km/h satt & stabil!
+    const gyro = 1 + v * P.gyroFaktor;
+    const omegaN = (6.6 / Math.sqrt(gyro));         // Eigenfrequenz Rollachse
+    const zeta = 0.84;                               // knackig gedaempft ohne Gummiband-Nachschwingen
+    const leanErr = leanZiel - M.lean;
+    let leanAcc = omegaN * omegaN * leanErr - 2 * zeta * omegaN * M.leanRate;
+    // Sanfter Gegen-Impuls am Limit
+    M.leanRate += leanAcc * sdt;
+    const maxRate = P.rollRateMax / Math.sqrt(0.55 + v * 0.015);
+    if (M.leanRate > maxRate) M.leanRate = maxRate;
+    else if (M.leanRate < -maxRate) M.leanRate = -maxRate;
+    M.lean += M.leanRate * sdt;
+    if (Math.abs(M.lean) > maxLeanRad * 1.04) {
+      M.lean = Math.sign(M.lean) * maxLeanRad * 1.04;
+      M.leanRate *= 0.2;
+    }
+    M.scrape = Math.max(0, Math.min(1, (Math.abs(M.lean) - maxLeanRad * 0.88) / Math.max(0.05, maxLeanRad * 0.14)));
+
+    // Echter Lenkkopfwinkel: beim schnellen Einlenken kurzer GEGENLENK-Ausschlag (-leanRate), im stationaeren
+    // Bogen leichter Nachlauf-Einlenkwinkel; bei Langsamfahrt klassisches Lenken!
+    const lowSpeedSteer = steerCmd * 0.46 * (1 - speedBlend);
+    const counterSteer = (-M.leanRate * 0.085 + M.lean * 0.065 - (M.vy / Math.max(4, v)) * 0.45) * speedBlend;
+    const targetHead = Math.max(-0.52, Math.min(0.52, lowSpeedSteer + counterSteer));
+    M.steerHead += (targetHead - M.steerHead) * Math.min(1, sdt * 24);
+
+    // 3. Getriebe (6-Gang sequentiell) & Motorleistung + Aero-Tuck
+    const tuckZiel = Math.max(0, Math.min(1, (kmhEcht - P.tuckStartKmh) / Math.max(10, P.tuckFullKmh - P.tuckStartKmh)))
+      * Math.max(0.25, 1 - brIn * 0.95);   // beim harten Bremsen richtet sich der Fahrer als Luftbremse auf!
+    M.tuck += (tuckZiel - M.tuck) * Math.min(1, sdt * 4.5);
+
+    if (M.schaltT > 0) M.schaltT = Math.max(0, M.schaltT - sdt);
+    const gMaxV = (P.gaenge[M.gang - 1] || 180) / 3.6;
+    const radRpm = P.leerlauf + (P.begrenzer - P.leerlauf) * Math.max(0, v / Math.max(5, gMaxV));
+    // Auto-Schaltung im Motorrad-Modus (oder manuell falls Spieler schaltet)
+    const manuell = typeof gearMode !== 'undefined' && gearMode === 'manual';
+    if (!manuell && M.schaltT <= 0) {
+      if (M.gang < P.gaenge.length && radRpm > P.begrenzer * 0.94 && gasIn > 0.25) {
+        M.gang++; M.schaltT = P.sUp;
+      } else if (M.gang > 1) {
+        const gUntenV = P.gaenge[M.gang - 2] / 3.6;
+        const rpmUnten = P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(5, gUntenV));
+        if (rpmUnten < P.begrenzer * (brIn > 0.2 ? 0.80 : 0.66)) {
+          M.gang--; M.schaltT = P.sDown;
+        }
+      }
+    }
+    const gNowV = (P.gaenge[M.gang - 1] || 180) / 3.6;
+    const rpmZiel = Math.max(P.leerlauf, Math.min(P.begrenzer * 1.02,
+      P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(4, gNowV)) + (M.rearSlip * 1800) + (M.schaltT > 0 ? -450 : 0)));
+    M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * 26);
+    M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
+
+    // 4. Kombinierter Reibkreis, Antriebskraft, Bremskraft & Powerslide
+    const absLean = Math.abs(M.lean);
+    const cosL = Math.cos(absLean);
+    const ayCamber = g * Math.tan(Math.max(-1.08, Math.min(1.08, M.lean)));
+    const muMaxQuer = P.muH * muEff * g;
+    const ayEff = Math.max(-muMaxQuer, Math.min(muMaxQuer, ayCamber));
+    const querAuslast = Math.min(0.96, Math.abs(ayEff) / Math.max(1, muMaxQuer));
+    // Verbleibender Laengsgrip im Kamm'schen Reibkreis (sanft progressiv fuer Rennspiel-Fahrbarkeit!)
+    const laengsReserve = Math.sqrt(Math.max(0.14, 1 - querAuslast * querAuslast * 0.78));
+
+    // Vortriebskraft am Hinterrad
+    const cut = M.schaltT > 0 ? 0.12 : 1.0;
+    const moment = vfMotoMoment(M.rpmFrac);
+    const pWatt = P.kW * 1000 * moment * (0.35 + 0.65 * Math.min(1, M.rpmFrac * 1.45 + 0.18));
+    const fAntriebRoh = gasIn * cut * Math.min(P.m * g * 1.05, pWatt / Math.max(4.5, v));
+    // Progressives Hinterrad-Durchdrehen bei Vollgas in starker Schraeglage (kontrollierbarer Powerslide!)
+    const fTraktMax = P.m * g * P.muH * muEff * (0.58 + 0.16 * (1 - cosL)) * laengsReserve;
+    const hilfen = (typeof vfLcEffektivStufen === 'function') ? vfLcEffektivStufen(id) : { tc: 0, abs: 0 };
+    const tcAktiv = hilfen.tc > 0 ? (0.45 + 0.08 * hilfen.tc) : 0;
+    let fAntrieb = fAntriebRoh;
+    let slipZiel = 0;
+    if (fAntrieb > fTraktMax) {
+      const ueber = (fAntrieb - fTraktMax) / Math.max(100, fTraktMax);
+      if (tcAktiv > 0) {
+        fAntrieb = fTraktMax * (1 + ueber * (1 - tcAktiv) * 0.25);
+        slipZiel = ueber * (1 - tcAktiv) * 0.35;
+      } else {
+        fAntrieb = fTraktMax * (1.0 - Math.min(0.16, ueber * 0.12));
+        slipZiel = Math.min(0.85, ueber * 0.75);
+      }
+    }
+    M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 14);
+
+    // Progressive Bremskurve (vorn 78 % + hinten 22 % gekoppelt, ohne ABS sauber dosierbar!)
+    const brProg = hilfen.abs > 0 ? brIn : (brIn < 0.75 ? brIn * 0.90 : 0.675 + (brIn - 0.75) * 1.30);
+    const fBremsMax = P.m * g * P.bremsG * muEff * Math.max(0.42, laengsReserve * 1.08);
+    const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * 1.05) * (v > 0.15 ? 1 : 0);
+    M.frontSlip = (brIn > 0.78 && absLean > 0.55 && hilfen.abs <= 0) ? Math.min(0.5, (brIn - 0.78) * absLean * 1.4) : 0;
+
+    // Motorbremse + Luftwiderstand (Aero-Tuck reduziert cwA!) + Rollwiderstand
+    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck);
+    const fLuft = 0.5 * 1.225 * cwEff * v * v;
+    const fRoll = P.m * g * (0.015 + (VF.abseits ? 0.045 : 0)) * (v > 0.05 ? 1 : 0);
+    const fSchlepp = (1 - gasIn) * (v > 1.2 ? (45 + 115 * M.rpmFrac) : 0);
+
+    const ax = (fAntrieb - fBrems - fLuft - fRoll - fSchlepp) / P.m;
+    M.ax = ax;
+    M.vx = Math.max(0, v + ax * sdt);
+    if (M.vx < 0.08 && gasIn < 0.02 && brIn > 0.1) M.vx = 0;
+
+    // 5. Kurvenfahrt (echte Motorrad-Kinematik R = v^2 / ay + sanfter Powerslide am Heck!)
+    let yawZiel = 0;
+    if (M.vx > 0.6) {
+      const yawLow = (M.vx / P.radstand) * Math.tan(M.steerHead) * (1 - speedBlend);
+      const yawHigh = (ayEff / Math.max(3.5, M.vx)) * speedBlend;
+      yawZiel = yawLow + yawHigh;
+    }
+    // Kontrollierbarer Powerslide am Kurvenausgang bei Hinterradschlupf in Schraeglage
+    const slideZiel = Math.sign(M.lean) * M.rearSlip * Math.min(1, absLean / 0.55) * Math.min(3.8, M.vx * 0.16);
+    M.vy += (slideZiel - M.vy) * Math.min(1, sdt * 8.5);
+    M.yawRate += (yawZiel - M.yawRate) * Math.min(1, sdt * 16);
+    M.ay = M.vx * M.yawRate;
+
+    // Welt-Position & Kurs in OmegaSim-Bahnkoordinaten fortschreiben
+    VF.h += M.yawRate * sdt * 180 / Math.PI;
+    const beta = Math.atan2(M.vy, Math.max(1.0, M.vx));
+    const rich = VF.h * Math.PI / 180 + beta;
+    const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : 0;
+    const vSkala = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / (3.6 * mEcht)) : ((typeof REAL_SCALE === 'number' ? REAL_SCALE : 1) / 3.6);
+    const vEinheit = (M.vx / Math.max(1e-6, vSkala)) / 3.6 * 100 * TRACK_UNITS_PER_CM;
+    VF.x += Math.sin(rich) * vEinheit * sdt;
+    VF.y -= Math.cos(rich) * vEinheit * sdt;
+
+    // 6. Telegabel-Eintauchen, Schwingen-Squat, Wheelie & Stoppie!
+    const axG = ax / g;
+    const diveZiel = Math.max(0, Math.min(P.forkTravel, (-axG / 1.25) * P.forkTravel * 0.92));
+    M.forkDive += (diveZiel - M.forkDive) * Math.min(1, sdt * 16);
+    const squatZiel = Math.max(0, Math.min(0.065, (axG / 1.10) * 0.055));
+    M.rearSquat += (squatZiel - M.rearSquat) * Math.min(1, sdt * 14);
+
+    // Wheelie (Gas stark in Gang 1/2, aufrecht) & Stoppie (Vollbremsung aufrecht)
+    let pitchZiel = 0;
+    if (axG > P.wheelieSchwelle && absLean < 0.25 && M.gang <= 2) {
+      pitchZiel = Math.min(0.32, (axG - P.wheelieSchwelle) * 0.45);
+    } else if (-axG > P.stoppieSchwelle && absLean < 0.20 && M.vx > 5) {
+      pitchZiel = -Math.min(0.14, (-axG - P.stoppieSchwelle) * 0.22);
+    }
+    const pAcc = 42 * (pitchZiel - M.wheelie) - 10 * M.wheelieRate;
+    M.wheelieRate += pAcc * sdt;
+    M.wheelie = Math.max(-0.18, Math.min(0.38, M.wheelie + M.wheelieRate * sdt));
+
+    // 7. Realistische Fahrer-Koerperverlagerung (Hanging-Off + Knee-Down!)
+    // Der Fahrer verlagert sein Gewicht sanft und etwas VOR dem vollen Schraeglagenwinkel zur Kurveninnenseite!
+    const hangZiel = Math.max(-1, Math.min(1, (M.lean / Math.max(0.25, maxLeanRad * 0.85)) * 0.82 + steerCmd * 0.28 * speedBlend));
+    M.hangOff += (hangZiel - M.hangOff) * Math.min(1, sdt * 7.5);
+    // Linkes Knie klappt bei Linkskurve (lean < 0, hangOff < 0) weit heraus; rechtes bei Rechtskurve!
+    const kLZiel = Math.max(0, Math.min(1, (-M.hangOff - 0.14) / 0.62));
+    const kRZiel = Math.max(0, Math.min(1, ( M.hangOff - 0.14) / 0.62));
+    M.kneeL += (kLZiel - M.kneeL) * Math.min(1, sdt * 9.5);
+    M.kneeR += (kRZiel - M.kneeR) * Math.min(1, sdt * 9.5);
+
+    // Rad-Drehung (Hinterrad dreht bei Powerslide schneller!)
+    M.wheelRotF = (M.wheelRotF + M.vx * sdt / P.rV) % (Math.PI * 2);
+    M.wheelRotR = (M.wheelRotR + M.vx * (1 + M.rearSlip * 0.55) * sdt / P.rH) % (Math.PI * 2);
+
+    // Powerslide-Rauch am Hinterrad
+    if (M.rearSlip > 0.22 && typeof vfRauchSchritt === 'function') {
+      vfRauchSchritt(sdt, M.vx, true);
+    }
+
+    vfMotoSyncApp(M, st, gasIn, brIn);
+  }
+
+  function vfMotoSyncApp(M, st, gasIn, brIn) {
+    VF.ax = M.ax;
+    VF.ay = M.ay;
+    VF.lenkWinkel = M.steerHead;
+    VF.raddreh = M.wheelRotR;
+    VF.pitch = M.wheelie - M.forkDive * 0.35;
+    if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
+    VF.feder.z = M.rearSquat * 0.4 + M.forkDive * 0.4;
+    VF.feder.th = M.forkDive * 0.55 - M.rearSquat * 0.45 - M.wheelie;
+    VF.feder.ph = M.lean;
+    // Sync mit physEngine fuer Tacho, Drehzahlmesser, Gang, Bremslicht & Motorsound!
+    if (st) {
+      const mEcht = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : 0;
+      const sc = mEcht > 0 ? (100 * TRACK_UNITS_PER_CM / mEcht) : (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1);
+      st.speedKmh = (M.vx * 3.6) / Math.max(0.01, sc);
+      st.gear = M.gang;
+      st.rpm = M.rpm;
+      st.rpmFrac = M.rpmFrac;
+      st.gLong = Math.max(-2, Math.min(2, M.ax / 9.81));
+      st.gLat = Math.max(-2.5, Math.min(2.5, M.ay / 9.81));
+      st.rearSlip = M.rearSlip;
+    }
+    if (typeof physEngine !== 'undefined' && physEngine && physEngine.outputs) {
+      if (!physEngine.outputs.lights) physEngine.outputs.lights = {};
+      physEngine.outputs.lights.brake = brIn > 0.08;
+    }
+  }
+
+  // ---- Pro Bild: 3D-Matrizen fuer Motorrad-Schraeglage, Gabel-Gegenlenken, Raeder & Hanging-Off-Fahrer ----
+  // OmegaSim-Achsen (+X links, +Y oben, +Z vorn):
+  //   vfRz(a): +X -> (+X cos a, +X sin a) => a > 0 hebt links (+X), kippt Motorrad nach RECHTS (+lean)!
+  //   vfRx(a): +Z -> (+Z cos a, -Z sin a) => a < 0 hebt Nase (Wheelie!), a > 0 taucht Nase (Bremsen!)
+  //   vfRy(a): +Z -> (+Z sin a, +Z cos a) => a > 0 dreht Nase nach LINKS (+X); a < 0 nach RECHTS (-X)!
+  function vfMotoBild() {
+    const M = VF.moto, mod = VF.modell;
+    if (!M || !mod || !mod.meta || !mod.meta.motorrad || !mod.meta.moto) return;
+    const rig = mod.meta.moto;
+    const P = M.P;
+    const s = VF_EINHEITEN_JE_M;
+    const lage = vfMal(vfLage(VF.x, VF.y, VF.h), vfS(s, s, s));
+
+    // 1. Motorrad-Gesamtlage: kippt exakt um den Reifen-Aufstandspunkt (y = 0, x = +-tireWidth/2*sin(lean))!
+    // Durch den runden Reifenquerschnitt wandert der Kontaktpunkt leicht zur Kurveninnenseite -> kein Boden-Schweben!
+    const contactShiftX = -Math.sin(M.lean) * 0.048;
+    const pitchRad = (M.forkDive * 0.42 - M.rearSquat * 0.35) - M.wheelie;
+    const zPivot = M.wheelie > 0.01 ? rig.rearAxle[2] : (M.wheelie < -0.01 ? rig.frontAxle[2] : 0.0);
+    const bikeW = vfKette(
+      lage,
+      vfT(contactShiftX, 0, zPivot),
+      vfRz(M.lean),
+      vfRx(pitchRad),
+      vfT(-contactShiftX, -(M.forkDive * 0.25 + M.rearSquat * 0.25), -zPivot)
+    );
+    mod.motoW = bikeW;
+
+    // 2. Lenkbare Telegabel um echte 26-Grad-Lenkkopfachse + Gabel-Eintauchen!
+    const sh = rig.steerHead, rake = (rig.rakeDeg || 26) * Math.PI / 180;
+    const forkSteer = vfKette(
+      bikeW,
+      vfT(sh[0], sh[1], sh[2]),
+      vfRx(-rake),
+      vfRy(-M.steerHead),   // +steerHead = rechts -> -vfRy
+      vfRx(rake),
+      vfT(-sh[0], -sh[1], -sh[2])
+    );
+
+    // 3. Vorder- & Hinterrad (Vorderrad lenkt + federt entlang Gabelachse ein + rotiert!)
+    const fa = rig.frontAxle, ra = rig.rearAxle;
+    const diveDy = M.forkDive * Math.cos(rake), diveDz = -M.forkDive * Math.sin(rake);
+    const wheelFW = vfKette(
+      forkSteer,
+      vfT(fa[0], fa[1] + diveDy, fa[2] + diveDz),
+      vfRx(M.wheelRotF),
+      vfT(-fa[0], -fa[1], -fa[2])
+    );
+    const wheelRW = vfKette(
+      bikeW,
+      vfT(ra[0], ra[1] + M.rearSquat * 0.65, ra[2]),
+      vfRx(M.wheelRotR),
+      vfT(-ra[0], -ra[1], -ra[2])
+    );
+
+    // 4. Artikulierter 3D-Rennfahrer: Hanging-Off (Huefte rutscht nach innen), Torso-Lean + Aero-Tuck,
+    //    Helm-Horizontausgleich & Apex-Blick, sowie Knee-Down-Beinabspreizung!
+    // Hinweis Vorzeichen: +hangOff = Rechtskurve -> Innen ist RECHTS = -X in OmegaSim!
+    const hShiftX = -M.hangOff * P.riderHangMax;
+    const hShiftY = -Math.abs(M.hangOff) * 0.035;
+    const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
+    const hipL = rig.hipL, hipR = rig.hipR;
+
+    const pelvisW = vfKette(
+      bikeW,
+      vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY, pelvP[2]),
+      vfRz(M.hangOff * 0.16),
+      vfT(-pelvP[0], -pelvP[1], -pelvP[2])
+    );
+
+    // Oberkoerper: kippt staerker in die Kurve (+0.32 * hangOff), duckt sich bei hohem Tempo tief ueber den Tank (tuck)!
+    const tuckPitch = M.tuck * 0.36 - Math.max(0, -M.ax / 9.81) * 0.10;   // +vfRx kippt Oberkoerper nach vorn/unten!
+    const torsoW = vfKette(
+      bikeW,
+      vfT(torP[0] + hShiftX * 1.12, torP[1] + hShiftY - M.tuck * 0.045, torP[2] + M.tuck * 0.035),
+      vfRz(M.hangOff * 0.30),
+      vfRx(tuckPitch),
+      vfT(-torP[0], -torP[1], -torP[2])
+    );
+
+    // Helm: bleibt deutlich waagerechter zum Horizont (-55 % der Gesamt-Schraeglage!) und schaut in den Scheitelpunkt!
+    const totalTorsoRoll = M.lean + M.hangOff * 0.30;
+    const headCounterRoll = -totalTorsoRoll * 0.56;
+    const apexYaw = -M.hangOff * 0.24;     // Rechtskurve (+hangOff) -> Kopf dreht nach rechts (-vfRy)!
+    const headPitchUp = -tuckPitch * 0.72; // bei Aero-Tuck hebt Fahrer den Blick nach vorn!
+    const headW = vfKette(
+      torsoW,
+      vfT(neckP[0], neckP[1], neckP[2]),
+      vfRy(apexYaw),
+      vfRz(headCounterRoll),
+      vfRx(headPitchUp),
+      vfT(-neckP[0], -neckP[1], -neckP[2])
+    );
+
+    // Linkes & rechtes Bein: kurveninneres Knie schwenkt weit heraus Richtung Asphalt (Knee-Down!),
+    // kurvenaeusseres Bein schmiegt sich eng an den Tank!
+    const kMax = (P.kneeOutMaxDeg || 38) * Math.PI / 180;
+    const legLW = vfKette(
+      bikeW,
+      vfT(hipL[0] + hShiftX * 0.85, hipL[1] + hShiftY, hipL[2]),
+      vfRy(M.kneeL * kMax * 0.55),     // Knie nach aussen-vorn (+X = links -> +vfRy dreht nach links!)
+      vfRz(-M.kneeL * kMax * 0.78),    // Abduktion nach links aussen!
+      vfT(-hipL[0], -hipL[1], -hipL[2])
+    );
+    const legRW = vfKette(
+      bikeW,
+      vfT(hipR[0] + hShiftX * 0.85, hipR[1] + hShiftY, hipR[2]),
+      vfRy(-M.kneeR * kMax * 0.55),    // Knie nach rechts aussen (-vfRy!)
+      vfRz(M.kneeR * kMax * 0.78),     // Abduktion nach rechts aussen!
+      vfT(-hipR[0], -hipR[1], -hipR[2])
+    );
+
+    // Alle animierten Teile in M.animW (auf voll + LOD!) eintragen
+    const setMap = (sub) => {
+      if (!sub || !sub.aufbauTeile) return;
+      const map = mod.animW || (mod.animW = new Map());
+      const forkSet = rig.forkParts || [];
+      for (const t of sub.aufbauTeile) {
+        const n = t.name;
+        if (forkSet.indexOf(n) >= 0) map.set(t, forkSteer);
+        else if (n === rig.frontWheel) map.set(t, wheelFW);
+        else if (n === rig.rearWheel) map.set(t, wheelRW);
+        else if (n === rig.pelvisPart) map.set(t, pelvisW);
+        else if (n === rig.torsoPart) map.set(t, torsoW);
+        else if (n === rig.headPart) map.set(t, headW);
+        else if (n === rig.legLPart) map.set(t, legLW);
+        else if (n === rig.legRPart) map.set(t, legRW);
+        else map.set(t, bikeW);
+      }
+      if (sub.glasTeile) {
+        for (const t of sub.glasTeile) {
+          if (forkSet.indexOf(t.name) >= 0) map.set(t, forkSteer);
+          else map.set(t, bikeW);
+        }
+      }
+    };
+    mod.animW = new Map();
+    setMap(mod);
+    if (mod.lod) setMap(mod.lod);
+  }
+
+  // ---- Motorrad-Kameras (Helm-Kamera mit Horizont-Stabilisierung + dynamische Verfolger-Kamera) ----
+  function vfMotoKamera(id, fx, fz, dt) {
+    const M = VF.moto;
+    if (!M) return null;
+    const s = VF_EINHEITEN_JE_M;
+    const lx = fz, lz = -fx;   // +X Modell (links) in Weltkoordinaten
+    const rx = -fz, rz = fx;   // -X Modell (rechts) in Weltkoordinaten
+
+    // 1. Helm- / Cockpit-Ansicht (Ride-5-/MotoGP-Gefuehl: faehrt mit Hanging-Off & Tuck mit + 42 % Horizont-Stabilisierung!)
+    if (id === 'cockpit' || id === 'haube') {
+      const P = M.P;
+      const isHood = (id === 'haube');
+      const ckEye = (!isHood && VF.modell && VF.modell.vrCockpit && VF.modell.vrCockpit.meta && Array.isArray(VF.modell.vrCockpit.meta.vr_eye))
+        ? VF.modell.vrCockpit.meta.vr_eye : null;
+      const eyeY = ckEye ? (ckEye[1] - 0.025) : 1.44;
+      const eyeZ = ckEye ? (ckEye[2] - 0.075) : -0.02;
+      const baseY = isHood ? 1.24 : (eyeY - M.tuck * 0.14);
+      const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * 0.12);
+      const baseX = isHood ? 0.0 : (-M.hangOff * P.riderHangMax * 1.25);
+      // Auge rotiert mit Motorrad-Schraeglage um Reifen-Aufstandspunkt!
+      const cL = Math.cos(M.lean), sL = Math.sin(M.lean);
+      const xLoc = baseX * cL - baseY * sL;
+      const yLoc = Math.max(0.42, baseX * sL + baseY * cL);
+      const zLoc = baseZ;
+      const auge = [
+        VF.x + (lx * xLoc + fx * zLoc) * s,
+        yLoc * s,
+        VF.y + (lz * xLoc + fz * zLoc) * s,
+      ];
+      // Blick leicht in den Kurvenscheitelpunkt + 42 % Horizont-Ausgleich (spuerbare Schraeglage ohne Schwindel!)
+      const apexRad = M.hangOff * 0.085;
+      const rB = VF.h * Math.PI / 180 + apexRad;
+      const bFx = Math.sin(rB), bFz = -Math.cos(rB);
+      const camRoll = M.lean * (isHood ? 0.65 : 0.56);
+      const sinkt = Math.tan((isHood ? 0.085 : 0.178) - M.wheelie * 0.45 + M.forkDive * 0.45) * 30;
+      const kc = {
+        auge,
+        ziel: [auge[0] + bFx * 30, auge[1] - sinkt, auge[2] + bFz * 30],
+        oben: [rx * Math.sin(camRoll), Math.cos(camRoll), rz * Math.sin(camRoll)],
+        fov: isHood ? 72 : (72 + Math.min(8, (M.vx * 3.6) / 28)),
+        nah: 0.05,
+      };
+      VF.kam = kc.auge;
+      return kc;
+    }
+
+    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher'): nah am schlanken Motorrad mit dynamischem Apex-Blick!
+    if (id === 'verfolger' || id === 'nah' || id === 'naeher') {
+      const nah = id === 'nah', naeher = id === 'naeher';
+      const hinten = (naeher ? 2.55 : nah ? 3.25 : 4.15) * s;
+      const hoehe  = (naeher ? 1.48 : nah ? 1.72 : 2.02) * s;
+      const zielH  = (naeher ? 0.96 : nah ? 1.02 : 1.08) * s;
+      const vor    = (naeher ? 5.0 : nah ? 6.5 : 8.0) * s;
+      // Kamera schwenkt weich zur Kurveninnenseite, damit man Schraeglage & Knee-Down optimal sieht!
+      const apexBlick = M.hangOff * 0.14;
+      const rK = VF.h * Math.PI / 180 + apexBlick;
+      const fxK = Math.sin(rK), fzK = -Math.cos(rK);
+      const seitOff = -M.hangOff * 0.24 * s;
+      const sollRel = [-fxK * hinten + lx * seitOff, hoehe, -fzK * hinten + lz * seitOff];
+      const tau = naeher ? 0.06 : nah ? 0.08 : 0.12;
+      const a = 1 - Math.exp(-Math.max(0, dt || 0.016) / tau);
+      VF.kamRel = (VF.kam && VF.kamRel) ? VF.kamRel.map((q, i) => q + (sollRel[i] - q) * a) : sollRel;
+      VF.kam = [VF.x + VF.kamRel[0], VF.kamRel[1], VF.y + VF.kamRel[2]];
+      const chaseRoll = M.lean * 0.18;
+      return {
+        auge: VF.kam,
+        ziel: [VF.x + fxK * vor, zielH, VF.y + fzK * vor],
+        oben: [rx * Math.sin(chaseRoll), Math.cos(chaseRoll), rz * Math.sin(chaseRoll)],
+        fov: naeher ? 62 : nah ? 58 : 56,
+        nah: 0.2,
+      };
+    }
+    return null;
   }
   // ============================== DER FAHRER IM VIRTUELLEN NPC (v2.1.24) ==============================
   // BESTELLT (28.12.2026): "Dann mache das virtuelle NPC Verhalten so realistisch wie möglich".
@@ -77773,7 +78521,9 @@
     const tank = typeof fuel !== 'undefined' ? Math.max(0, Math.min(100, fuel)) : 100;
     const fuelL = typeof fuelLiters === 'function' ? fuelLiters(tank) : String(Math.round(tank));
     const lc = typeof vfHandling === 'function' && vfHandling() === 'librecorsa';
-    const stf = lc && typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 0, abs: 0 };
+    const stf = lc && typeof vfLcEffektivStufen === 'function'
+      ? vfLcEffektivStufen(typeof vfAutoWahl === 'function' ? vfAutoWahl() : '')
+      : (lc && typeof vfLcStufen === 'function' ? Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()) : { tc: 0, abs: 0, hatTc: false, hatAbs: false });
     const dyn = (typeof VF !== 'undefined' && VF.dyn) || {};
     const load = Math.max(0, Math.min(1, st.engineLoad || 0));
     const boost = Math.max(0, Math.min(1, load * rpmFrac));
@@ -87652,7 +88402,7 @@
       + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
-      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut;'
+      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer;'
       // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder klassischen Mip-Rueckfall.
       + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : max(0.0, log2(ra * ra * 300.0));'
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, max(0.0, lv - 1.0)).rgb;')
@@ -87703,7 +88453,8 @@
       + ' float dropMask = 0.0; float dropRim = 0.0;'
       + ' if (nass > 0.04 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5) { float istGl = step(0.05, glas), flW = max(istGl, lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
       + '  if (flW * dFade > 0.02) { vec3 dr = regenTropfen(vlp, N, uZeit, uRegenOff, uRegenVel); vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); vec3 Tr = normalize(cross(upR, N)), Br = cross(N, Tr);'
-      + '   float dSt = (istGl > 0.5 ? 0.30 : 0.14) * nass * flW * dFade; N = normalize(N + (Tr * dr.x + Br * dr.y) * dSt); dropMask = dr.z * nass * flW * dFade; dropRim = clamp(length(dr.xy), 0.0, 1.0) * nass * flW * dFade; ra = mix(ra, 0.018, dropMask * 0.85); } }'
+      + '   float wClear = 1.0; if (istGl > 0.5 && uWischer.z > 0.5 && vlp.z > 0.05 && abs(N.x) < 0.55) { float thW = atan(-vlp.x, max(0.08, vlp.y - 0.58)); float dBl = abs(thW - uWischer.x); wClear = mix(0.10, 1.0, smoothstep(0.05, 0.42, dBl)); }'
+      + '   float dSt = (istGl > 0.5 ? 0.30 : 0.14) * nass * flW * dFade * wClear; N = normalize(N + (Tr * dr.x + Br * dr.y) * dSt); dropMask = dr.z * nass * flW * dFade * wClear; dropRim = clamp(length(dr.xy), 0.0, 1.0) * nass * flW * dFade * wClear; ra = mix(ra, 0.018, dropMask * 0.85); } }'
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = nl > 0.0 ? k.r * (1.0 - autoSchatten(vsp)) : 0.0;'
       // v2.1.12: Analytische 3D-Kabinen-AO im VR-Cockpit (Fussraum, Unter-Armaturenbrett, Schweller, Dachhimmel).
       + ' float ckDeck = ckPass > 0.5 ? smoothstep(-0.20, -0.68, N.y) : 0.0; float ckAo = 1.0;'
@@ -87815,6 +88566,10 @@
       const fl = vfRegenTropfenFluss();
       if (u.uRegenOff) gl.uniform2f(u.uRegenOff, fl.ox, fl.oz);
       if (u.uRegenVel) gl.uniform2f(u.uRegenVel, fl.vx, fl.vz);
+    }
+    if (u.uWischer && typeof vfWischerUniform === 'function') {
+      const wu = vfWischerUniform();
+      gl.uniform4f(u.uWischer, wu[0], wu[1], wu[2], wu[3]);
     }
     if (u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
     gl.activeTexture(gl.TEXTURE0);
@@ -88907,6 +89662,659 @@
     const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     for (let i = 0; i + 2 < n; i += VF_RALLYE_TER_FLOATS) for (let j = 0; j < 3; j++) { const x = a[i + j]; if (x < b[j]) b[j] = x; if (x > b[j + 3]) b[j + 3] = x; }
     return b;
+  }
+  // =========================================================================
+  // ULTRAREALISTISCHE SCHEIBENWISCHER, WIND-FLATTERN, TROPFEN-WISCHEN & TON (v2.1.24)
+  // =========================================================================
+  // BESTELLT: "Baue fuer Regen bei allen Autos ultrarealistische Scheibenwischer und dazu
+  // passende Sounds ein. Bei hohen Geschwindigkeiten sollten sie vom Wind wackeln (va bei GT3
+  // Autos und in der Cockpitansicht aufs Lenken reagieren), sie sollten die virtuellen
+  // Regentropfen akkurat wegschieben."
+  //
+  // Architektur:
+  //   1. Pro Fahrzeug passendes Wischer-Layout (vfWischerProfil):
+  //      - GT3 / GTE / DTM / LMH / Prototypen: zentraler Renn-Monowischer (stehend/leicht angewinkelt,
+  //        markantes Aero-Flattern bei > 90 km/h & seitliches Flexen durch Lenk-G-Kraefte!).
+  //      - Strassenwagen / MPV (FMC B-Max) / Supercars / Rallye / Klassiker: synchronisierte Doppelwischer
+  //        (bzw. gegenlaeufige Schmetterlingswischer beim B-Max!).
+  //      - Offene Formelwagen (F1), Motorraeder, Flugzeuge & Helis: automatisch deaktiviert.
+  //   2. Physikalischer Wischerzustand (vfWischerSchritt):
+  //      - Automatische Regen-Aktivierung (Intervall bei Niesel, mittel bei Regen, schnell bei Starkregen)
+  //      - Mehrstimmiges aerodynamisches Wind-Flattern (Vortex-Shedding ~11 Hz + ~23 Hz proportional v^2)
+  //      - Elastische Traegheits-Auslenkung auf Lenkeinschlag & Querbeschleunigung im Cockpit!
+  //   3. Exaktes Wegschieben virtueller Regentropfen:
+  //      - 340+ physikalische Cockpit-Frontscheibentropfen (G-Kraefte + Fahrtwind + Seitenwind + Schlieren)
+  //      - Jeder Tropfen im ueberstrichenen Bogen [prevWinkel..winkel] wird physisch an der Gummilippe
+  //        mitgeschoben (Bugwelle/Wasserfilm am Blatt) und dahinter kristallklar weggewischt!
+  //      - Zusaetzlich Shader-Uniform uWischer fuer die 3D-Scheibe in 60s-ultra-auto.js!
+  //   4. 3D-Aussenwischer in WebGL (sichtbar auf allen geschlossenen Autos von aussen) +
+  //      prozeduraler WebAudio-Wischerton (DC-Servomotor + Gummilippen-Wischen + Trocken-Rubbeln + Umkehr-Klack).
+
+  const VF_WISCHER_OHNE = /^(formel26|ferrarisf26|spider|hubschrauber|rcheli_|rcdrohne|rcflug|cb400_)/;
+  const VF_WISCHER_MONO = /^(p992gt3r|mustanggt3|audirs5|mc12gt1|bmwm4gt3|ferrari296gt3|corvettec6r|corvettec7|ferrari499p|amggt3evo|corvettec8r|vantagegte|audir8lms|huracangt3|porsche917k|ferrari412p|ferrari512bb|lolat70|capri_gr5|v5r|fmcgt4|boxer96|carson96|archerr9|vortexgt|kongei|amggt|gt3)$/;
+  const VF_WISCHER_OPPOSED = /^(fmc_bmax)$/;
+
+  function vfWischerProfil(autoId) {
+    const id = autoId || (typeof vfAutoWahl === 'function' ? vfAutoWahl() : '');
+    if (!id || VF_WISCHER_OHNE.test(id) || (typeof vfIstMotorrad === 'function' && vfIstMotorrad(id))
+      || (typeof vfIstLuftId === 'function' && vfIstLuftId(id))) {
+      return null;
+    }
+    if (VF_WISCHER_MONO.test(id)) {
+      // GT3 / GTE / Prototyp: Einzel-Zentral-Monowischer auf der Windschutzscheiben-Unterkante (cowl y=0.58)
+      return {
+        typ: 'mono',
+        gt3: true,
+        parkWinkel: 0.24,      // ~14 Grad rechts von senkrecht (echter GT3-Look!)
+        minWinkel: -1.12,      // ~-64 Grad links
+        maxWinkel: 1.12,       // ~+64 Grad rechts
+        pivots: [{ x: 0.50, y: 0.575, rMin: 0.04, rMax: 0.455, seite: 0 }],
+        flutterMul: 1.45,
+        gFlexMul: 1.40,
+        motorLaut: 1.15,
+      };
+    }
+    if (VF_WISCHER_OPPOSED.test(id)) {
+      // 2013 FMC B-Max: gegenlaeufige Schmetterlings-Frontscheibenwischer sauber innerhalb der A-Saeulen ueber dem Armaturenbrett!
+      return {
+        typ: 'opposed',
+        gt3: false,
+        parkWinkel: 0.08,
+        minWinkel: 0.08,
+        maxWinkel: 1.20,
+        pivots: [
+          { x: 0.30, y: 0.560, rMin: 0.03, rMax: 0.36, seite: -1 },
+          { x: 0.70, y: 0.560, rMin: 0.03, rMax: 0.36, seite:  1 },
+        ],
+        flutterMul: 0.65,
+        gFlexMul: 0.72,
+        motorLaut: 0.78,
+      };
+    }
+    // Standard Strassenwagen / Rallye / Klassiker: synchronisierte Doppelwischer auf der Scheiben-Unterkante
+    return {
+      typ: 'dual',
+      gt3: false,
+      parkWinkel: 1.24,        // unten rechts geparkt
+      minWinkel: -0.92,
+      maxWinkel: 1.24,
+      pivots: [
+        { x: 0.30, y: 0.580, rMin: 0.04, rMax: 0.43, seite: 0 },
+        { x: 0.64, y: 0.580, rMin: 0.04, rMax: 0.42, seite: 0 },
+      ],
+      flutterMul: 0.82,
+      gFlexMul: 0.85,
+      motorLaut: 0.88,
+    };
+  }
+
+  const VF_WISCHER_ST = {
+    autoId: '',
+    profil: null,
+    aktiv: false,
+    phase: 0,                  // 0..2*PI (0..PI Hinlauf, PI..2*PI Ruecklauf)
+    winkel: 0.24,
+    prevWinkel: 0.24,
+    omega: 0,                  // rad/s Winkelgeschwindigkeit
+    flutter: 0,                // rad hochfrequentes Wind-Flattern
+    bladeFlex: 0,              // rad seitliches Flexen durch Lenk-G & Fahrtwind
+    bladeFlexVel: 0,
+    pauseT: 0,                 // Intervall-Pause bei leichtem Nieselregen
+    t: 0,
+    prevLenk: 0,
+    umkehrKlick: 0,            // 0..1 Impuls an den Wendepunkten
+    tropfen: null,             // Cockpit-Regentropfen-Pool (340 Tropfen)
+    cv: null, ctx: null,
+    ton: null,
+    mesh: null,                // WebGL-3D-Wischermesh fuer Aussenansichten
+    lastAt: 0,
+  };
+
+  function vfWischerTropfenInit() {
+    const N = 340, arr = new Array(N);
+    for (let i = 0; i < N; i++) {
+      arr[i] = {
+        x: 0.08 + Math.random() * 0.84,
+        y: 0.08 + Math.random() * 0.50,
+        r: 1.1 + Math.random() * 2.8,
+        vx: 0, vy: 0,
+        leben: Math.random(),
+        schliere: 0,
+        wischAlter: 1.0,       // 0 = frisch weggewischt, waechst langsam im Regen
+        amBlatt: 0,            // >0 wenn gerade von Gummilippe geschoben
+      };
+    }
+    return arr;
+  }
+
+  // ---- Physikalischer Schritt fuer Wischerbewegung, Wind-Flattern & Lenk-G-Reaktion ----
+  function vfWischerSchritt(dtIn) {
+    const jetzt = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, dtIn !== undefined ? dtIn : (VF_WISCHER_ST.lastAt ? (jetzt - VF_WISCHER_ST.lastAt) * 0.001 : 0.016)));
+    VF_WISCHER_ST.lastAt = jetzt;
+    VF_WISCHER_ST.t += dt;
+
+    const id = typeof vfAutoWahl === 'function' ? vfAutoWahl() : '';
+    if (id !== VF_WISCHER_ST.autoId) {
+      VF_WISCHER_ST.autoId = id;
+      VF_WISCHER_ST.profil = vfWischerProfil(id);
+      if (VF_WISCHER_ST.profil) {
+        VF_WISCHER_ST.winkel = VF_WISCHER_ST.profil.parkWinkel;
+        VF_WISCHER_ST.prevWinkel = VF_WISCHER_ST.profil.parkWinkel;
+      }
+      VF_WISCHER_ST.phase = 0;
+      VF_WISCHER_ST.pauseT = 0;
+      VF_WISCHER_ST.bladeFlex = 0;
+      VF_WISCHER_ST.bladeFlexVel = 0;
+    }
+    const P = VF_WISCHER_ST.profil;
+    if (!P) {
+      VF_WISCHER_ST.aktiv = false;
+      vfWischerTonStop();
+      return VF_WISCHER_ST;
+    }
+
+    const regen = (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0);
+    const schnee = (typeof vfSchneeAktiv === 'function' && vfSchneeAktiv());
+    const nass = schnee ? regen * 0.55 : regen;
+    const st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) ? physEngine.state : null;
+    const sc = (typeof REAL_SCALE === 'number' && REAL_SCALE > 0) ? REAL_SCALE : 1;
+    const vMs = Math.max(0, Math.min(100, VF.dp ? Math.abs(VF.dp.vx || 0) : (st ? Math.abs(st.speedKmh || 0) * sc / 3.6 : 0)));
+    const kmh = vMs * 3.6;
+    const gLat = Math.max(-3.0, Math.min(3.0, (typeof VF.ay === 'number' && Math.abs(VF.ay) > 1e-4) ? (VF.ay / 9.81) : ((st && st.gLat) || 0) * 1.5));
+    const gLong = Math.max(-2.8, Math.min(2.0, (typeof VF.ax === 'number' && Math.abs(VF.ax) > 1e-4) ? (VF.ax / 9.81) : ((st && st.gLong) || 0) * 1.4));
+    const lenkNow = (typeof VF !== 'undefined' && typeof VF.lenkWinkel === 'number') ? VF.lenkWinkel : 0;
+    const lenkRate = Math.max(-4.5, Math.min(4.5, (lenkNow - VF_WISCHER_ST.prevLenk) / dt));
+    VF_WISCHER_ST.prevLenk = lenkNow;
+
+    // 1. Hochgeschwindigkeits-Wind-Flattern (Vortex-Shedding proportional v^2 ab ~75 km/h; besonders markant bei GT3!)
+    const aeroNorm = Math.max(0, (kmh - 70) / 190);
+    const aeroSq = Math.min(2.2, aeroNorm * aeroNorm);
+    const t = VF_WISCHER_ST.t;
+    const boe = 0.65 + 0.35 * Math.sin(t * 2.7) * Math.cos(t * 4.3);
+    const flutterRoh = (Math.sin(t * 71.0) * 0.58 + Math.sin(t * 143.0 + 1.1) * 0.32 + Math.sin(t * 29.0 + 2.4) * 0.25) * aeroSq * boe;
+    VF_WISCHER_ST.flutter = flutterRoh * 0.026 * P.flutterMul;
+
+    // 2. Lenk- & Quer-G-Reaktion des Wischerarms (Feder-Daempfer-System im Cockpit spuerbar!)
+    const gZiel = (gLat * 0.024 + lenkRate * 0.016) * P.gFlexMul * (0.45 + 0.65 * Math.min(1.4, aeroNorm + 0.35));
+    const fAcc = 140 * (gZiel - VF_WISCHER_ST.bladeFlex) - 16 * VF_WISCHER_ST.bladeFlexVel;
+    VF_WISCHER_ST.bladeFlexVel += fAcc * dt;
+    VF_WISCHER_ST.bladeFlex = Math.max(-0.085, Math.min(0.085, VF_WISCHER_ST.bladeFlex + VF_WISCHER_ST.bladeFlexVel * dt));
+
+    // 3. Wisch-Zyklus (Intervall / Normal / Schnell je nach Regenstaerke, sauberes Parken im Trockenen)
+    VF_WISCHER_ST.prevWinkel = VF_WISCHER_ST.winkel;
+    VF_WISCHER_ST.umkehrKlick = 0;
+    const sollLaufen = nass >= 0.035;
+    if (sollLaufen) {
+      VF_WISCHER_ST.aktiv = true;
+      if (VF_WISCHER_ST.pauseT > 0) {
+        VF_WISCHER_ST.pauseT = Math.max(0, VF_WISCHER_ST.pauseT - dt);
+        VF_WISCHER_ST.omega = 0;
+      } else {
+        // Wischfrequenz: 0.62 Hz bei leichtem Regen -> 1.48 Hz bei Wolkenbruch!
+        const freqHz = 0.62 + 0.86 * Math.min(1, nass * 1.15);
+        const altPhase = VF_WISCHER_ST.phase;
+        VF_WISCHER_ST.phase += freqHz * Math.PI * 2 * dt;
+        // Wendepunkt-Erkennung fuer realistisches Umkehr-Klack-Geraeusch
+        if (altPhase < Math.PI && VF_WISCHER_ST.phase >= Math.PI) VF_WISCHER_ST.umkehrKlick = 1.0;
+        if (VF_WISCHER_ST.phase >= Math.PI * 2) {
+          VF_WISCHER_ST.phase -= Math.PI * 2;
+          VF_WISCHER_ST.umkehrKlick = 1.0;
+          // Intervallpause nur bei leichtem Nieselregen (< 0.28)
+          if (nass < 0.28) VF_WISCHER_ST.pauseT = (0.28 - nass) * 6.5;
+        }
+        // Weiche sinusfoermige Kurbelkinematik (realistischer E-Motor-Kurbeltrieb!)
+        const s01 = 0.5 - 0.5 * Math.cos(VF_WISCHER_ST.phase);
+        const wSpan = P.maxWinkel - P.minWinkel;
+        let wBasis;
+        if (P.typ === 'mono') {
+          // Zentraler GT3-Wischer fegt ueber die volle Scheibe von -66 bis +66 Grad
+          wBasis = P.minWinkel + wSpan * s01;
+        } else if (P.typ === 'opposed') {
+          wBasis = P.minWinkel + wSpan * s01;
+        } else {
+          // Doppelwischer von rechts geparkt (maxWinkel) nach links (minWinkel) und zurueck
+          wBasis = P.maxWinkel - wSpan * s01;
+        }
+        VF_WISCHER_ST.winkel = wBasis;
+        VF_WISCHER_ST.omega = (VF_WISCHER_ST.winkel - VF_WISCHER_ST.prevWinkel) / dt;
+      }
+    } else if (VF_WISCHER_ST.aktiv) {
+      // Sauber in Parkposition zurueckfahren!
+      const diff = P.parkWinkel - VF_WISCHER_ST.winkel;
+      const schritt = 2.6 * dt;
+      if (Math.abs(diff) <= schritt) {
+        VF_WISCHER_ST.winkel = P.parkWinkel;
+        VF_WISCHER_ST.aktiv = false;
+        VF_WISCHER_ST.omega = 0;
+        VF_WISCHER_ST.phase = 0;
+      } else {
+        VF_WISCHER_ST.winkel += Math.sign(diff) * schritt;
+        VF_WISCHER_ST.omega = Math.sign(diff) * 2.6;
+      }
+    } else {
+      VF_WISCHER_ST.winkel = P.parkWinkel;
+      VF_WISCHER_ST.omega = 0;
+    }
+
+    // 4. Cockpit-Regentropfen integrieren & durch Wischerblatt akkurat wegschieben!
+    const inCockpit = (typeof vfKameraId === 'function' && vfKameraId() === 'cockpit');
+    if (nass >= 0.02 || VF_WISCHER_ST.aktiv) {
+      if (!VF_WISCHER_ST.tropfen) VF_WISCHER_ST.tropfen = vfWischerTropfenInit();
+      const tr = VF_WISCHER_ST.tropfen;
+      const wnd = typeof vfUmgebungsWind === 'function' ? vfUmgebungsWind(t) : [2.5, 1.5];
+      const hr = (VF.h || 0) * Math.PI / 180;
+      const seitenWind = (-wnd[0] * Math.cos(hr) - wnd[1] * Math.sin(hr)) * 0.015;
+      // Fahrtwind schiebt Tropfen die geneigte Scheibe HOCH (-y auf Canvas!), Schwerkraft nach UNTEN (+y),
+      // Quer-G (Rechtskurve gLat > 0) drueckt Tropfen nach LINKS (-x auf Canvas)!
+      const luftHoch = Math.min(1.65, (kmh * kmh) / 14500);
+      const axForce = -gLat * 0.42 + seitenWind;
+      const ayForce = 0.16 - luftHoch * 0.95 + Math.max(0, -gLong) * 0.32;
+
+      const wAlt = VF_WISCHER_ST.prevWinkel + VF_WISCHER_ST.bladeFlex;
+      const wNeu = VF_WISCHER_ST.winkel + VF_WISCHER_ST.bladeFlex + VF_WISCHER_ST.flutter;
+      const bewegt = Math.abs(wNeu - wAlt) > 0.0025;
+      const wMin = Math.min(wAlt, wNeu) - 0.035, wMax = Math.max(wAlt, wNeu) + 0.035;
+      const dirSign = wNeu >= wAlt ? 1 : -1;
+
+      for (let i = 0; i < tr.length; i++) {
+        const d = tr[i];
+        // Neubildung von Tropfen innerhalb der Windschutzscheibe proportional zur Regenstaerke
+        if (d.wischAlter < 0.05) {
+          if (Math.random() < nass * dt * 1.45) {
+            d.x = 0.08 + Math.random() * 0.84; d.y = 0.08 + Math.random() * 0.50;
+            d.r = 1.1 + Math.random() * 2.8;
+            d.vx = 0; d.vy = 0; d.schliere = 0; d.wischAlter = 1.0; d.amBlatt = 0;
+          }
+          continue;
+        }
+        // Kraefte auf den Tropfen (groessere Tropfen loesen sich frueher durch geringere Haftung!)
+        const haft = 0.14 / Math.max(0.8, d.r * 0.55);
+        const fMag = Math.hypot(axForce, ayForce);
+        if (fMag > haft) {
+          const skala = (fMag - haft) / fMag * (0.24 + 0.14 * d.r);
+          d.vx += (axForce * skala - d.vx) * Math.min(1, dt * 6.0);
+          d.vy += (ayForce * skala - d.vy) * Math.min(1, dt * 6.0);
+        } else {
+          d.vx *= Math.exp(-dt * 8); d.vy *= Math.exp(-dt * 8);
+        }
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.schliere = Math.min(20, Math.hypot(d.vx, d.vy) * 26);
+        if (d.x < 0.04 || d.x > 0.96 || d.y < 0.05 || d.y > 0.60) {
+          d.x = 0.08 + Math.random() * 0.84; d.y = 0.08 + Math.random() * 0.50; d.vx = 0; d.vy = 0; d.amBlatt = 0;
+          d.wischAlter = nass > 0.02 ? 1.0 : 0.0;
+          continue;
+        }
+        // Akkurate Geometrie-Kollision mit jedem Wischerblatt: Tropfen im ueberstrichenen Bogen
+        // werden physisch entlang der Gummilippe weggeschoben und dahinter komplett geloescht!
+        if (bewegt) {
+          for (let pi = 0; pi < P.pivots.length; pi++) {
+            const pv = P.pivots[pi];
+            // Seiten-Korrektur fuer gegenlaeufige Schmetterlingswischer (B-Max)
+            let pMin = wMin, pMax = wMax, pNeu = wNeu, pDir = dirSign;
+            if (P.typ === 'opposed') {
+              const a0 = pv.seite < 0 ? (1.35 - wAlt) : (-1.35 + wAlt);
+              const a1 = pv.seite < 0 ? (1.35 - wNeu) : (-1.35 + wNeu);
+              pMin = Math.min(a0, a1) - 0.035; pMax = Math.max(a0, a1) + 0.035;
+              pNeu = a1; pDir = a1 >= a0 ? 1 : -1;
+            }
+            // Winkel theta relativ zur Senkrechten (0 = gerade hoch, + = rechts, - = links)
+            const dx = (d.x - pv.x) * 1.45;   // Seitenverhaeltnis-kompensiert
+            const dy = (pv.y - d.y);
+            const r = Math.hypot(dx, dy);
+            if (r >= pv.rMin && r <= pv.rMax && dy > -0.05) {
+              const th = Math.atan2(dx, Math.max(0.01, dy));
+              if (th >= pMin && th <= pMax) {
+                // 30 % der Tropfen sammeln sich kurz als wandernde Bugwelle direkt vor der Gummilippe,
+                // 70 % werden sofort restlos weggewischt!
+                if (Math.random() < 0.28 && d.amBlatt < 3) {
+                  const thNeu = pNeu + pDir * 0.028;
+                  d.x = pv.x + (Math.sin(thNeu) * r) / 1.45;
+                  d.y = pv.y - Math.cos(thNeu) * r;
+                  d.r = Math.min(5.8, d.r + 0.55);
+                  d.amBlatt++;
+                  d.schliere = 0;
+                } else {
+                  d.wischAlter = 0.0;
+                  d.amBlatt = 0;
+                }
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Realistischer WebAudio-Wischerton (Motor + Gummi-Wischen + Trocken-Rubbeln + Umkehr-Klack + Wind-Surren)
+    vfWischerTonSchritt(P, nass, kmh, inCockpit);
+    return VF_WISCHER_ST;
+  }
+
+  // ---- Prozeduraler WebAudio-Wischerton (100 % sicher auf Desktop & Tablet!) ----
+  function vfWischerTonStop() {
+    const T = VF_WISCHER_ST.ton;
+    if (!T) return;
+    try {
+      const now = T.ctx.currentTime;
+      T.swishG.gain.setTargetAtTime(0, now, 0.04);
+      T.motorG.gain.setTargetAtTime(0, now, 0.04);
+      T.flutG.gain.setTargetAtTime(0, now, 0.04);
+    } catch (e) { /* egal */ }
+  }
+
+  function vfWischerTonInit() {
+    if (typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') return null;
+    if (VF_WISCHER_ST.ton && VF_WISCHER_ST.ton.ctx === audioCtx) return VF_WISCHER_ST.ton;
+    const c = audioCtx;
+    // 1 s Rauschpuffer fuer Gummilippen-Wischen & Wind-Flattern
+    const len = Math.floor(c.sampleRate * 1.0);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const ch = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048;
+      ch[i] = (b0 + b1 + b2 + w * 0.22) * 0.55;
+    }
+    const noiseSrc = c.createBufferSource();
+    noiseSrc.buffer = buf; noiseSrc.loop = true;
+    const swishF = c.createBiquadFilter();
+    swishF.type = 'bandpass'; swishF.frequency.value = 1150; swishF.Q.value = 1.6;
+    const swishG = c.createGain(); swishG.gain.value = 0;
+    noiseSrc.connect(swishF); swishF.connect(swishG); swishG.connect(c.destination);
+    noiseSrc.start();
+
+    // DC-Wischermotor-Surren (weiche Dreieckwelle + Tiefpass)
+    const motorOsc = c.createOscillator();
+    motorOsc.type = 'triangle'; motorOsc.frequency.value = 165;
+    const motorF = c.createBiquadFilter();
+    motorF.type = 'lowpass'; motorF.frequency.value = 420;
+    const motorG = c.createGain(); motorG.gain.value = 0;
+    motorOsc.connect(motorF); motorF.connect(motorG); motorG.connect(c.destination);
+    motorOsc.start();
+
+    // Hochgeschwindigkeits-Wind-Flattern am GT3-Wischerblatt
+    const flutSrc = c.createBufferSource();
+    flutSrc.buffer = buf; flutSrc.loop = true;
+    const flutF = c.createBiquadFilter();
+    flutF.type = 'bandpass'; flutF.frequency.value = 340; flutF.Q.value = 3.2;
+    const flutG = c.createGain(); flutG.gain.value = 0;
+    flutSrc.connect(flutF); flutF.connect(flutG); flutG.connect(c.destination);
+    flutSrc.start();
+
+    return (VF_WISCHER_ST.ton = { ctx: c, swishF, swishG, motorOsc, motorG, flutF, flutG });
+  }
+
+  function vfWischerTonKlick(c, vol) {
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.055);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(now); osc.stop(now + 0.06);
+    } catch (e) { /* egal */ }
+  }
+
+  function vfWischerTonSchritt(P, nass, kmh, inCockpit) {
+    if (typeof soundEnabled === 'undefined' || !soundEnabled || !VF.aktiv || VF.pausiert) {
+      vfWischerTonStop(); return;
+    }
+    const volMaster = (typeof soundVolume === 'number' ? soundVolume : 0.7) * (inCockpit ? 1.0 : 0.28);
+    const omegaAbs = Math.abs(VF_WISCHER_ST.omega || 0);
+    const flutAmp = Math.abs(VF_WISCHER_ST.flutter || 0);
+    if (omegaAbs < 0.05 && flutAmp < 0.006 && VF_WISCHER_ST.umkehrKlick <= 0) {
+      vfWischerTonStop(); return;
+    }
+    const T = vfWischerTonInit();
+    if (!T) return;
+    const now = T.ctx.currentTime;
+    const vNorm = Math.min(1.0, omegaAbs / 4.2);
+    // Bei halbtrockener Scheibe (< 0.20) hoeheres, kernigeres Gummi-Wischen; bei Starkregen seidiges Wasser-Wischen!
+    const trockenF = Math.max(0, 1 - nass / 0.22);
+    const swishFreq = 820 + vNorm * 1180 + trockenF * 780;
+    const swishQ = 1.4 + trockenF * 3.8;
+    const swishVol = vNorm * (0.045 + trockenF * 0.032) * volMaster;
+    T.swishF.frequency.setTargetAtTime(swishFreq, now, 0.025);
+    T.swishF.Q.setTargetAtTime(swishQ, now, 0.03);
+    T.swishG.gain.setTargetAtTime(swishVol, now, 0.025);
+
+    // Elektrischer Wischermotor-Servoton (bei GT3 etwas mechanischer hoerbar!)
+    const motorVol = vNorm * 0.024 * P.motorLaut * volMaster;
+    T.motorOsc.frequency.setTargetAtTime(142 + vNorm * 58 + (P.gt3 ? 28 : 0), now, 0.03);
+    T.motorG.gain.setTargetAtTime(motorVol, now, 0.03);
+
+    // Wind-Flattern-Surren ab ~150 km/h im Cockpit
+    const flutVol = inCockpit && kmh > 135 ? Math.min(0.032, flutAmp * 1.15) * volMaster : 0;
+    T.flutF.frequency.setTargetAtTime(260 + Math.min(340, kmh * 1.1), now, 0.04);
+    T.flutG.gain.setTargetAtTime(flutVol, now, 0.04);
+
+    // Mechanisches Umkehr-Klack + Gummilippen-Umklappen an den Wendepunkten
+    if (VF_WISCHER_ST.umkehrKlick > 0.5 && volMaster > 0.05) {
+      vfWischerTonKlick(T.ctx, 0.048 * P.motorLaut * volMaster);
+    }
+  }
+
+  // ---- Cockpit-Overlay: Physikalische Regentropfen + Ultrarealistische 3D-schattierte Scheibenwischer ----
+  function vfWischerCanvasHolen() {
+    if (!VF.cv || !VF.cv.parentNode) return null;
+    if (VF_WISCHER_ST.cv && VF_WISCHER_ST.cv.parentNode === VF.cv.parentNode) return VF_WISCHER_ST.cv;
+    const cv = document.createElement('canvas');
+    cv.id = 'vf-wischer-cv';
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;';
+    VF.cv.parentNode.insertBefore(cv, VF.cv.nextSibling);
+    VF_WISCHER_ST.cv = cv;
+    VF_WISCHER_ST.ctx = cv.getContext('2d');
+    return cv;
+  }
+
+  function vfWischerOverlayAus() {
+    if (VF_WISCHER_ST.cv) {
+      const ctx = VF_WISCHER_ST.ctx;
+      if (ctx) ctx.clearRect(0, 0, VF_WISCHER_ST.cv.width, VF_WISCHER_ST.cv.height);
+      VF_WISCHER_ST.cv.style.display = 'none';
+    }
+  }
+
+  function vfWischerCockpitMalen() {
+    const P = VF_WISCHER_ST.profil;
+    const inCockpit = (typeof vfKameraId === 'function' && vfKameraId() === 'cockpit') && !VF.vr && !VF.ar && !VF.p2;
+    const regen = (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0);
+    // Im Cockpit anzeigen bei Regen ODER bei GT3-Monowischer (steht sichtbar in der Mitte und flattert im Wind!)
+    const zeigen = !!(P && inCockpit && (regen >= 0.02 || VF_WISCHER_ST.aktiv || P.gt3));
+    if (!zeigen) { vfWischerOverlayAus(); return; }
+    const cv = vfWischerCanvasHolen();
+    if (!cv || !VF_WISCHER_ST.ctx) return;
+    cv.style.display = 'block';
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(VF.cv.clientWidth * dpr));
+    const H = Math.max(1, Math.round(VF.cv.clientHeight * dpr));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = VF_WISCHER_ST.ctx;
+    g.clearRect(0, 0, W, H);
+
+    // Exakter Trapez-Zuschnitt auf die Windschutzscheibe (nie ueber Dachhimmel, A-Saeulen, Armaturenbrett oder Lenkrad!)
+    g.save();
+    g.beginPath();
+    if (P.typ === 'opposed') {
+      g.moveTo(W * 0.28, H * 0.13);
+      g.lineTo(W * 0.72, H * 0.13);
+      g.lineTo(W * 0.84, H * 0.565);
+      g.lineTo(W * 0.24, H * 0.565);
+    } else {
+      g.moveTo(W * 0.17, H * 0.095);
+      g.lineTo(W * 0.83, H * 0.095);
+      g.lineTo(W * 0.91, H * 0.580);
+      g.lineTo(W * 0.09, H * 0.580);
+    }
+    g.closePath();
+    g.clip();
+
+    // 1. Physikalische Cockpit-Frontscheibentropfen (lichtbrechende glasklare Tropfen + feine Schlieren + Bugwelle am Blatt!)
+    const tr = VF_WISCHER_ST.tropfen;
+    if (tr && (regen >= 0.02 || VF_WISCHER_ST.aktiv)) {
+      const visOp = Math.min(1, Math.max(regen * 1.25, VF_WISCHER_ST.aktiv ? 0.45 : 0));
+      for (let i = 0; i < tr.length; i++) {
+        const d = tr[i];
+        if (d.wischAlter < 0.05) continue;
+        const px = d.x * W, py = d.y * H, rr = d.r * dpr;
+        // Feine Ablauf-Schliere hinter bewegten Tropfen
+        if (d.schliere > 2.0) {
+          const sp = Math.hypot(d.vx, d.vy) || 1;
+          const tx = px - (d.vx / sp) * d.schliere * dpr;
+          const ty = py - (d.vy / sp) * d.schliere * dpr;
+          g.strokeStyle = 'rgba(215, 232, 248, ' + (0.14 * visOp).toFixed(3) + ')';
+          g.lineWidth = Math.max(0.8, rr * 0.42);
+          g.beginPath(); g.moveTo(tx, ty); g.lineTo(px, py); g.stroke();
+        }
+        // Glasklarer Wassertropfen: dezenter Meniskus-Schattenrand + transparenter Koerper + winziger Himmels-Reflex
+        g.fillStyle = 'rgba(15, 24, 34, ' + (0.20 * visOp).toFixed(3) + ')';
+        g.beginPath(); g.arc(px + rr * 0.14, py + rr * 0.24, rr * 1.02, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(215, 234, 250, ' + (0.22 * visOp).toFixed(3) + ')';
+        g.beginPath(); g.arc(px, py, rr, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255, 255, 255, ' + (0.58 * visOp).toFixed(3) + ')';
+        g.beginPath(); g.arc(px - rr * 0.28, py - rr * 0.30, Math.max(0.6, rr * 0.26), 0, Math.PI * 2); g.fill();
+      }
+    }
+
+    // 2. Ultrarealistische mehrteilige Scheibenwischer-Arme & Aero-Wischerblaetter (mit Wind-Flattern & G-Flex!)
+    const wBasis = VF_WISCHER_ST.winkel + VF_WISCHER_ST.bladeFlex + VF_WISCHER_ST.flutter;
+    const tipVib = VF_WISCHER_ST.flutter * 2.15 + VF_WISCHER_ST.bladeFlex * 0.65;
+    for (let pi = 0; pi < P.pivots.length; pi++) {
+      const pv = P.pivots[pi];
+      let ang = wBasis;
+      if (P.typ === 'opposed') {
+        ang = pv.seite < 0 ? (1.35 - wBasis) : (-1.35 + wBasis);
+      }
+      const px0 = pv.x * W, py0 = pv.y * H;
+      const armLen = H * (pv.rMin + (pv.rMax - pv.rMin) * 0.42);
+      const bMin = H * pv.rMin, bMax = H * pv.rMax;
+      const sa = Math.sin(ang), ca = Math.cos(ang);
+      const saTip = Math.sin(ang + tipVib * 0.38), caTip = Math.cos(ang + tipVib * 0.38);
+
+      // Basis-Wischerarm (metallisch-matt-schwarzes Profil mit leichtem Glanz)
+      const ax1 = px0 + sa * armLen * 0.85, ay1 = py0 - ca * armLen * 0.85;
+      const ax2 = px0 + sa * (bMin + bMax) * 0.5, ay2 = py0 - ca * (bMin + bMax) * 0.5;
+      g.save();
+      g.lineCap = 'round';
+      // Weicher Schatten auf der Scheibe
+      g.strokeStyle = 'rgba(0, 0, 0, 0.32)';
+      g.lineWidth = (P.gt3 ? 8.2 : 6.4) * dpr;
+      g.beginPath(); g.moveTo(px0 + 2.5 * dpr, py0 + 2.5 * dpr); g.lineTo(ax1 + 2.5 * dpr, ay1 + 2.5 * dpr); g.lineTo(ax2 + 2.5 * dpr, ay2 + 2.5 * dpr); g.stroke();
+      // Haupt-Metallarm
+      g.strokeStyle = '#181b20';
+      g.lineWidth = (P.gt3 ? 6.6 : 5.2) * dpr;
+      g.beginPath(); g.moveTo(px0, py0); g.lineTo(ax1, ay1); g.lineTo(ax2, ay2); g.stroke();
+      // Metallische Glanzkante am Wischerarm
+      g.strokeStyle = 'rgba(185, 198, 215, 0.36)';
+      g.lineWidth = 1.4 * dpr;
+      g.beginPath(); g.moveTo(px0 - ca * 1.4 * dpr, py0 - sa * 1.4 * dpr); g.lineTo(ax2 - ca * 1.4 * dpr, ay2 - sa * 1.4 * dpr); g.stroke();
+
+      // Federstahl-Aero-Wischerblatt + Gummilippe (biegt & flattert an der Spitze leicht im Fahrtwind!)
+      const bx0 = px0 + sa * bMin, by0 = py0 - ca * bMin;
+      const bxMid = px0 + sa * (bMin + bMax) * 0.52, byMid = py0 - ca * (bMin + bMax) * 0.52;
+      const bx1 = px0 + saTip * bMax, by1 = py0 - caTip * bMax;
+
+      // Gelenk-Kralle in der Blattmitte (GT3 Pantograph-Kopf)
+      g.fillStyle = '#252a32';
+      g.beginPath(); g.arc(bxMid, byMid, (P.gt3 ? 5.6 : 4.2) * dpr, 0, Math.PI * 2); g.fill();
+      // Gummilippe (schmal, leicht gebogen durch Wind-Flattern!)
+      g.strokeStyle = '#0d0f12';
+      g.lineWidth = (P.gt3 ? 4.8 : 3.8) * dpr;
+      g.beginPath(); g.moveTo(bx0, by0); g.quadraticCurveTo(bxMid, byMid, bx1, by1); g.stroke();
+      // Feiner nasser Glanzstreifen auf der Gummilippe
+      if (regen >= 0.02) {
+        g.strokeStyle = 'rgba(205, 226, 248, 0.48)';
+        g.lineWidth = 1.2 * dpr;
+        g.beginPath(); g.moveTo(bx0 + ca * 1.8 * dpr, by0 + sa * 1.8 * dpr); g.quadraticCurveTo(bxMid + ca * 1.8 * dpr, byMid + sa * 1.8 * dpr, bx1 + ca * 1.8 * dpr, by1 + sa * 1.8 * dpr); g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // ---- 3D-Aussen-Scheibenwischer in WebGL (sichtbar in Verfolger-/Seiten-/Haubenkamera!) ----
+  function vfWischer3dPuffer(gl) {
+    if (VF_WISCHER_ST.mesh && VF_WISCHER_ST.mesh.gl === gl) return VF_WISCHER_ST.mesh;
+    if (typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
+    // Einfaches 3D-Wischer-Stab- & Aero-Blatt-Mesh entlang +Y (Laenge 0..1 m, Breite 0.024 m, Tiefe 0.018 m)
+    const v = [], idx = [];
+    const box = (x0, y0, z0, x1, y1, z1) => {
+      const b = v.length / 8;
+      const add = (x, y, z, nx, ny, nz) => v.push(x, y, z, nx, ny, nz, 0.5, 0.5);
+      // 6 Seiten eines duennen Quaders
+      add(x0, y0, z1, 0, 0, 1); add(x1, y0, z1, 0, 0, 1); add(x1, y1, z1, 0, 0, 1); add(x0, y1, z1, 0, 0, 1);
+      add(x1, y0, z0, 0, 0, -1); add(x0, y0, z0, 0, 0, -1); add(x0, y1, z0, 0, 0, -1); add(x1, y1, z0, 0, 0, -1);
+      add(x0, y0, z0, -1, 0, 0); add(x0, y0, z1, -1, 0, 0); add(x0, y1, z1, -1, 0, 0); add(x0, y1, z0, -1, 0, 0);
+      add(x1, y0, z1, 1, 0, 0); add(x1, y0, z0, 1, 0, 0); add(x1, y1, z0, 1, 0, 0); add(x1, y1, z1, 1, 0, 0);
+      for (let s = 0; s < 4; s++) { const o = b + s * 4; idx.push(o, o + 1, o + 2, o, o + 2, o + 3); }
+    };
+    box(-0.008, 0.0, -0.005, 0.008, 0.58, 0.008);    // Wischerarm
+    box(-0.012, 0.16, -0.009, 0.012, 0.96, 0.005);   // Aero-Wischerblatt + Gummilippe
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([22, 24, 28, 255]));
+    return (VF_WISCHER_ST.mesh = { gl, vbo, ibo, n: idx.length, tex });
+  }
+
+  function vfWischer3dMalen(gl, T, M, aufbau, setze, resetCache) {
+    const P = VF_WISCHER_ST.profil;
+    if (!P || !M || M !== VF.modell || !M.d) return;
+    const regen = (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0);
+    if (regen < 0.02 && !VF_WISCHER_ST.aktiv && !P.gt3) return;
+    if (typeof vfKameraId === 'function' && vfKameraId() === 'cockpit') return;   // Cockpit nutzt eigenes HD-Overlay
+    const mesh = vfWischer3dPuffer(gl);
+    if (!mesh) return;
+    const d = M.d, hb = M.meta && M.meta.haube;
+    // Windschutzscheiben-Fuss grob aus Haube/Dachhoehe ableiten (funktioniert fuer alle geschlossenen Autos!)
+    const zBase = (hb && hb.vor) ? (hb.vor * 0.72) : (d.laenge * 0.18);
+    const yBase = (hb && hb.hoch) ? (hb.hoch - 0.05) : ((d.hoehe || 1.25) * 0.64);
+    const rake = P.gt3 ? 1.02 : 0.92;   // Scheibenneigung (~53..58 Grad)
+    const len = Math.min(0.68, Math.max(0.42, (d.hoehe || 1.25) * 0.40));
+    const wNow = VF_WISCHER_ST.winkel + VF_WISCHER_ST.bladeFlex + VF_WISCHER_ST.flutter;
+
+    if (typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+    gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
+    gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
+    gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+    gl.bindTexture(gl.TEXTURE_2D, mesh.tex);
+
+    for (let pi = 0; pi < P.pivots.length; pi++) {
+      const pv = P.pivots[pi];
+      const px = (0.5 - pv.x) * (d.breite || 1.8) * 0.65;
+      let ang = wNow;
+      if (P.typ === 'opposed') ang = pv.seite < 0 ? (1.35 - wNow) : (-1.35 + wNow);
+      const wM = vfKette(
+        aufbau,
+        vfT(px, yBase, zBase),
+        vfRx(-rake),          // legt Wischer flach auf die geneigte Frontscheibe!
+        vfRz(ang),            // schwenkt ueber die Scheibe (inkl. Wind-Flattern!)
+        vfS(1, len, 1)
+      );
+      setze(wM, [1, 1, 1], 0, 1, 0, 1, 0.14, 0, 0);
+      gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
+    }
+    if (resetCache) resetCache();
+  }
+
+  // Liefert Shader-Uniforms fuer die 3D-Scheiben-Regentropfen in 60s-ultra-auto.js: [winkel, altWinkel, aktiv, typ]
+  function vfWischerUniform() {
+    const P = VF_WISCHER_ST.profil;
+    if (!P || !VF_WISCHER_ST.aktiv) return [0, 0, 0, 0];
+    return [
+      VF_WISCHER_ST.winkel + VF_WISCHER_ST.bladeFlex + VF_WISCHER_ST.flutter,
+      VF_WISCHER_ST.prevWinkel + VF_WISCHER_ST.bladeFlex,
+      1.0,
+      P.typ === 'mono' ? 1.0 : 2.0,
+    ];
   }
   // ============================== SIMULATOR-LINIE (v1.0.14, WIP) ==============================
   //
@@ -111473,7 +112881,9 @@
     const an = !!(dsVibEl.trig ? dsVibEl.trig.checked : true);
     if (!an || !physicsEnabled || !st) return { physik: false };
     const lcAktiv = typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad;
-    const lcStf = lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null;
+    const lcStf = lcAktiv && typeof vfLcEffektivStufen === 'function'
+      ? vfLcEffektivStufen(typeof vfAutoWahl === 'function' ? vfAutoWahl() : '')
+      : (lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null);
     // v2.0.32: Echt-Auto LibreCorsa GT3 speist dieselben Live-Signale (ABS, Blockieren, TC, Schlupf) in die Trigger.
     const lcEcht = !lcAktiv && !!(physEngine && physEngine.config && physEngine.config.granArt === 'librecorsa');
     const absOk = !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true);
@@ -113156,6 +114566,7 @@
   // Die Bauarten: welche Zylinder nacheinander zuenden und in welchem Sammelrohr sie landen (A, B, ...). `ende` sagt, an welchem
   // Endrohr ein Sammler haengt; `vereint`: alle Sammler treffen sich vor den Endrohren. `winkel` nur bei ungleichem Zuendabstand.
   const MOTOR_BAUARTEN = {
+    R2: { folge: 'AB', enden: 2, ungleich: 0.04 },                     // 360-Grad-Parallel-Twin (1984 CB400N, zwei Megaphone)
     R3: { folge: 'AAA', enden: 1 },
     R4: { folge: 'AAAA', enden: 1 },                                   // vier Rohre auf eins
     'R4-421': { folge: 'ABAB', enden: 1, vereint: true },              // 1-3-4-2 in Paaren 1+4 und 2+3
@@ -113349,6 +114760,8 @@
     fusca1500: { bau: 'B4-gleich', liter: 1.5, bohrung: 83, hub: 69, leerlauf: 850, begrenzer: 7500, auspuff: 'topf', knallen: 0.12, rohr: 0.9, unrund: 0.7, mechanik: 0.5, ansaugen: 0.4, groesse: 1.15, ungleich: 0.033, rau: 3.6, schub: 7, leer: 12, anstieg: 5, farbe: [-6, -6, -6, -6, -7, 4, 4, -4, 1.5, 4, -9.5, -10.5] },
     boxster986: { bau: 'B6', liter: 2.5, bohrung: 85.5, hub: 72, leerlauf: 850, begrenzer: 6900, auspuff: 'serie', knallen: 0.34, rohr: 1.4, groesse: 0.92, ansaugen: 0.2, enden: 1, vereint: true, rau: 0.3, schub: 12, anstieg: 9, leer: 19, laut: -2, farbe: [8.5, 9, 9, 8.5, -6.5, -7.5, -10.5, -14, -18, -18, -18, -18], ungleich: 0.004 },
     rb26dett:  { name: 'Kurogane R34 Turbo (2,6 l R6 Biturbo)', bau: 'R6', liter: 2.6, bohrung: 86, hub: 73.7, leerlauf: 950, begrenzer: 8500, lader: 1.5, auspuff: 'offen', knallen: 0.74, ansaugen: 0.72, mechanik: 0.28, kruemmer: 0.36, saugrohr: 0.24, rohr: 1.8, groesse: 0.94, ungleich: 0.04, sammel: [0.34, 0.56], rau: 4.8, schub: 10, anstieg: 8, leer: 16, fern: 0.82, farbe: [4.5, 6.0, 2.0, -2.0, 2.0, 6.5, 8.5, 6.0, 1.0, -4.5, -10.5, -15], autos: ['gtr_r34'] },
+    fmc_ecoboost: { name: 'FMC B-Max (1,0 l R3 EcoBoost Turbo)', schleifen: 'boxster986', bau: 'R3', liter: 1.0, bohrung: 71.9, hub: 82.0, leerlauf: 850, begrenzer: 6500, lader: 1.4, auspuff: 'serie', knallen: 0.15, rohr: 2.2, groesse: 0.90, enden: 1, vereint: true, rau: 1.6, schub: 11, anstieg: 7, leer: 18, farbe: 'rund', autos: ['fmc_bmax'] },
+    cb400_twin: { name: 'Murasama CB400 (0,4 l R2 360°)', schleifen: 'boxster986', bau: 'R2', liter: 0.4, bohrung: 70.5, hub: 50.6, leerlauf: 1200, begrenzer: 11000, auspuff: 'kurz', knallen: 0.40, ansaugen: 0.55, mechanik: 0.65, rohr: 0.7, groesse: 0.78, rau: 3.4, schub: 8, anstieg: 9, leer: 15, farbe: 'heiser', autos: ['cb400_84'] },
     // Die Autos aus Speed Dreams (nur die Namen; auch ihr Klang ist gerechnet)
     sd_v8gt:    { bau: 'V8-flach', liter: 3.4, bohrung: 93, hub: 62.6, leerlauf: 1300, begrenzer: 9000, auspuff: 'offen', knallen: 0.45, rohr: 1.5, groesse: 0.9, ansaugen: 0.2, farbe: 'scharf' },
     sd_v10:     { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1200, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.3, rohr: 1.3, farbe: 'nasal' },
@@ -113445,6 +114858,8 @@
     fusca1500: 'elrk9x 319 302 280 277 277 253 233 219 216 221 226 232 231 233 230 360 298 251 248 257 398 309 247 226 219',
     boxster986: '3os5fl 317 319 300 274 269 208 249 291 247 231 251 274 291 298 300 363 276 219 254 284 315 226 136 194 228',
     rb26dett: 'c68xhk 356 329 314 302 295 279 255 222 192 162 134 110 89 78 73 349 310 260 243 255 318 276 211 153 119',
+    fmc_ecoboost: '1qrgj8r 372 350 330 289 298 300 265 226 188 168 167 175 183 185 185 408 321 268 253 254 504 340 263 244 248',
+    cb400_twin: 'rtshu4 343 326 309 289 274 261 252 240 234 226 221 210 194 182 170 328 284 239 219 209 301 244 194 172 161',
     sd_v8gt: '1no0s6l 394 323 332 321 306 284 255 236 205 195 195 216 231 239 242 436 343 241 242 267 397 284 202 168 149',
     sd_v10: '1e5lk2p 386 379 363 341 304 295 226 266 272 278 269 262 257 263 247 431 328 234 201 209 418 259 214 205 191',
     sd_v8muscle: 'dvd1nd 385 368 337 321 299 280 264 253 244 233 225 220 217 214 214 390 340 271 237 245 406 335 274 239 220',
@@ -142205,7 +143620,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const MB_STORE = 'omegasim-motorblaetter', MB_PRAEFIX = 'eigen:', MB_PROBE = '~probe';
   // Feld -> Einheit und Nachkommastellen der Anzeige
   const MB_REGLER = { liter: [' l', 1], leerlauf: ['/min', 0], begrenzer: ['/min', 0], lader: [' bar', 1], rohr: [' m', 1], groesse: ['×', 2], ungleich: ['', 2], knallen: ['', 2], ansaugen: ['', 2], mechanik: ['', 2], hoehen: [' dB', 1], bass: [' dB', 1] };
-  const MB_BAUNAMEN = { R3: 'Reihen-3', R4: 'Reihen-4', 'R4-421': 'Reihen-4, Fächer 4-2-1', R5: 'Reihen-5', R6: 'Reihen-6', V4: 'V4', B4: 'Boxer-4, ungleiche Krümmer', 'B4-gleich': 'Boxer-4, gleiche Krümmer', V6: 'V6', 'V6-90': 'V6, 90 Grad', B6: 'Boxer-6', V8: 'V8, Cross-Plane', 'V8-X': 'V8, Cross-Plane, Bänke verbunden', 'V8-flach': 'V8, Flat-Plane', V10: 'V10', V12: 'V12' };
+  const MB_BAUNAMEN = { R2: 'Reihen-2', R3: 'Reihen-3', R4: 'Reihen-4', 'R4-421': 'Reihen-4, Fächer 4-2-1', R5: 'Reihen-5', R6: 'Reihen-6', V4: 'V4', B4: 'Boxer-4, ungleiche Krümmer', 'B4-gleich': 'Boxer-4, gleiche Krümmer', V6: 'V6', 'V6-90': 'V6, 90 Grad', B6: 'Boxer-6', V8: 'V8, Cross-Plane', 'V8-X': 'V8, Cross-Plane, Bänke verbunden', 'V8-flach': 'V8, Flat-Plane', V10: 'V10', V12: 'V12' };
   const MB_AUSPUFFNAMEN = { offen: 'offene Rohre', renn: 'Rennanlage', kurz: 'kurze Rohre', sport: 'Sportauspuff', kernig: 'kerniger Sportauspuff', serie: 'Serienauspuff', dumpf: 'dumpfe Töpfe', topf: 'kleiner Topf' };
   const MB_STIMMNAMEN = { neutral: 'neutral', dunkel: 'dunkel', rund: 'rund', hohl: 'hohl', nasal: 'nasal', blechern: 'blechern', heiser: 'heiser', scharf: 'scharf', voll: 'voll und breit' };
   let mbBasis = {}, mbProbe = null;
@@ -165342,11 +166757,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const merk = localStorage.getItem(VF_HANDLING_STORE);
     const lauf = (P, v, l, sek) => { const z = { vy: 0, r: 0 }; for (let i = 0; i < sek * 60; i++) vfDynamik(z, v, 0, 0, l, 1 / 60, 1, P); return z; };
     try {
-      // GT3 (Standard): kein Tempo-Faktor, das Profil bleibt dasselbe Objekt.
+      // v2.1.24: Simulation (librecorsa) ist neuer Standard; altes 'gt3' mappt sauber auf 'librecorsa'.
       vfHandlingSetzen('gt3');
-      if (vfHandling() !== 'gt3') f.push('GT3 nicht uebernommen');
-      if (vfTempoFaktor() !== 1.0) f.push('GT3: Tempo nicht 1.0');
-      if (vfHandlingProfil(VF_GT3) !== VF_GT3) f.push('GT3: Profil wird veraendert');
+      if (vfHandling() !== 'librecorsa') f.push('GT3-Altmap nicht auf librecorsa');
+      if (vfTempoFaktor() !== 1.0) f.push('Simulation: Tempo nicht 1.0');
       // Schnell: mehr Grip, mehr Einschlag, Tempo-Faktor und eine engere Kurve.
       vfHandlingSetzen('schnell');
       if (vfHandling() !== 'schnell') f.push('schnell nicht uebernommen');
@@ -165356,12 +166770,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!(schnell.lenkGrad > VF_GT3.lenkGrad)) f.push('Schnell: kein Einschlag-Gewinn');
       const zGT3 = lauf(VF_GT3, 30, 0.5, 2), zSchnell = lauf(schnell, 30, 0.5, 2);
       if (!(Math.abs(zSchnell.r) > Math.abs(zGT3.r))) f.push('Schnell dreht nicht enger: ' + zSchnell.r + ' / ' + zGT3.r);
-      // v1.6.25 (Issue #9): heisst Pacejka, Reifenkurve mit dem Formfaktor des echten Fahrens.
-      if (vfHandlingName('schnell') !== t('Pacejka (wie echte CH Autos, WIP)')) f.push('Name ' + vfHandlingName('schnell'));
+      // v2.1.24: klarer Name 'Hybrid-Echt (Pacejka)', Reifenkurve mit dem Formfaktor des echten Fahrens.
+      if (vfHandlingName('schnell') !== t('Hybrid-Echt (Pacejka)')) f.push('Name ' + vfHandlingName('schnell'));
       if (physEngine && physEngine.config && Math.abs(schnell.C - physEngine.config.pacejkaC) > 1e-9) f.push('C ' + schnell.C + ' statt ' + physEngine.config.pacejkaC);
-      // Ungueltiger Wert faellt auf GT3 zurueck.
+      // Ungueltiger Wert faellt auf Simulation (librecorsa) zurueck.
       vfHandlingSetzen('gibtsnicht');
-      if (vfHandling() !== 'gt3') f.push('ungueltiger Modus faellt nicht auf GT3 zurueck');
+      if (vfHandling() !== 'librecorsa') f.push('ungueltiger Modus faellt nicht auf librecorsa zurueck');
     } finally { if (merk === null) { localStorage.removeItem(VF_HANDLING_STORE); vfHandlingCache = null; } else vfHandlingSetzen(merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'GT3 unveraendert, Schnell +Grip/+Einschlag/+Tempo' };
   });
@@ -169985,10 +171399,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Auslaufen 2 s, Bremse bis Stillstand, Rueckwaerts erst beim neuen Druck' };
   });
 
-  stAdd('Abstimmungen: FAHREN zeigt Arcade, Sim+, Pacejka, LibreCorsa; Lenkeinschlag erreichbar ausser Realismus GT3', () => {
+  stAdd('Abstimmungen: FAHREN zeigt Arcade, Sport, Simulation; Lenkeinschlag erreichbar ausser Realismus GT3', () => {
     const f = [];
     const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
-    if (fahren.join(',') !== 'arcade,simplus,propacejka,librecorsa') f.push('FAHREN: ' + fahren.join(','));
+    if (fahren.join(',') !== 'arcade,propacejka,librecorsa') f.push('FAHREN: ' + fahren.join(','));
     for (const k of ['arcade', 'simplus', 'gt3', 'f1']) {
       const v = window.__presetValues(k) || {};
       const resp = v['phys-steerresp'] === undefined ? 3 : v['phys-steerresp'];
@@ -187881,7 +189295,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (localStorage.getItem(VF_HANDLING_STORE) !== 'gt3') f.push('Solo-Handling nach dem Raum nicht gt3: ' + localStorage.getItem(VF_HANDLING_STORE));
       vfHandlingCache = null;
-      if (vfHandling() !== 'gt3') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo gt3: ' + vfHandling());
+      if (vfHandling() !== 'librecorsa') f.push('Handling nach virtuellBeenden nicht zurueck auf Solo librecorsa: ' + vfHandling());
       im.an = false; im.raum = null;
       if (imGastHandlingZwang() !== null) f.push('Garage-Zwang ausserhalb eines Raums');
       mass.push('echter Host -> Pacejka (Laufzeit, Solo unberuehrt), virtueller Host & Heli unveraendert, Ueberblick-Text');
@@ -196726,11 +198140,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return e;
     };
 
-    // 2. Exakte 1:1 Beschleunigungs-, Brems- & Bahngeschwindigkeits-Paritaet zu virtuell vfLpSchritt (Porsche 911)
+    // 2. Exakte Beschleunigungs-, Brems- & Option-B-Bahngeschwindigkeits-Paritaet zu virtuell vfLpSchritt (Porsche 911)
     const eP = bauEcht('porsche911');
     const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
     zv.T.fill(80); zv.Tk.fill(80);
-    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = 1;
+    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = LC_ECHT_LEISTUNG_FAKTOR;
     const fakeSt = { driveMode: 'forward', currentGear: 0 };
     const fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
     let outE;
@@ -196750,12 +198164,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (Math.abs(kmhEcht45 - kmhVirt45) > 2.0) {
       f.push('4,5s Beschleunigung weicht ab: echt=' + kmhEcht45.toFixed(1) + ' vs virt=' + kmhVirt45.toFixed(1));
     }
-    // Bahngeschwindigkeit: motorPWM * 5,45 km/h === st.speedKmh === v_virt / REAL_SCALE
-    const erwartetPwm = Math.min(1, eP.state.speedKmh / LC_ECHT_VOLL_KMH);
+    // Option-B Bahngeschwindigkeit: motorPWM = min(1, st.speedKmh / lcEchtVollKmh(cfg)) mit LC_ECHT_VOLL_KMH = 4.35
+    const erwartetPwm = Math.min(1, eP.state.speedKmh / lcEchtVollKmh(eP.config));
     if (Math.abs(outE.motorPWM - erwartetPwm) > 1e-3) {
       f.push('motorPWM-Skala falsch: ' + outE.motorPWM.toFixed(4) + ' vs ' + erwartetPwm.toFixed(4));
     }
-    mass.push('Porsche 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
+    mass.push('Boxer 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt(1.12x) ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
 
     // Brems-Paritaet aus 200 km/h (1,5 s Vollbremsung mit ABS 5)
     eP.state.speedKmh = 200 / REAL_SCALE;
@@ -198265,6 +199679,133 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       mass.push('0 Realmarken in UI, 4 bereinigte Original-Liveries, 5x Haube+Vantage-HUD, Verfolger-HUD-Split, Rallye ohne Tank/Reifen-Sim ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.1.26: LibreCorsa Echt-Skalierung Option B, 3/4 klare Fahrstile (Echt+Virtuell), realistisches ABS/TC, FMC B-Max, 1984 CB400 + Moto-Physik & Regen-Scheibenwischer
+  stAdd('v2.1.26: LibreCorsa Option B, klare Fahrstile (Arcade/Sport/Simulation + 4 virtuell), ABS/TC je Auto, FMC B-Max, CB400 + Moto-Physik & Regen-Wischer', () => {
+    const f = [], mass = [];
+    const merkHilfen = vfLcHilfenModus();
+    try {
+      // 1. Option B Skalierung (LC_ECHT_VOLL_KMH = 4.35, +12 % Echt-Leistung, Echt-Tempo-Regler 0.8..1.2)
+      if (Math.abs(LC_ECHT_VOLL_KMH - 4.35) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.12) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      const sl = $('setting-lc-echt-tempo');
+      if (!sl || sl.min !== '0.8' || sl.max !== '1.2' || sl.value !== '1') f.push('setting-lc-echt-tempo falsch');
+      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 4.35) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
+      if (!(lcEchtVollKmh({ lcEchtTempo: 1.2 }) < lcEchtVollKmh({ lcEchtTempo: 0.8 }))) f.push('lcEchtVollKmh monotonie falsch');
+      // 2. Fahrstile Echt & Virtuell
+      const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
+      if (fahren.join(',') !== 'arcade,propacejka,librecorsa') f.push('PRESETS_FAHREN=' + fahren.join(','));
+      if (PRESETS.propacejka.label !== 'Sport' || PRESETS.librecorsa.label !== 'Simulation' || PRESETS.rc.label !== 'RC-Direkt') {
+        f.push('Labels: ' + [PRESETS.propacejka.label, PRESETS.librecorsa.label, PRESETS.rc.label].join('/'));
+      }
+      if (PRESETS.librecorsa.wip) f.push('librecorsa noch wip');
+      if (PRESETS_REIHENFOLGE.slice(0, 4).join(',') !== 'arcade,propacejka,librecorsa,rc') f.push('PRESETS_REIHENFOLGE=' + PRESETS_REIHENFOLGE.slice(0, 4).join(','));
+      if (!PRESETS.pro || !PRESETS.simplus || !PRESETS.omega) f.push('Legacy-Presets fehlen im Fahrgefuehl-Menue');
+      if (VF_HANDLING_MODI.map((m) => m.id).join(',') !== 'librecorsa,schnell,rallye,drift') f.push('VF_HANDLING_MODI=' + VF_HANDLING_MODI.map((m) => m.id).join(','));
+      if (VF_HANDLING_MODI.some((m) => /WIP/i.test(m.name))) f.push('WIP noch in VF_HANDLING_MODI');
+      // 3. Realistisches ABS/TC pro Auto
+      vfLcHilfenModusSetzen('realistisch');
+      const hGt3 = vfLcEffektivStufen('p992gt3r');
+      const hF1 = vfLcEffektivStufen('formel26');
+      const h412 = vfLcEffektivStufen('ferrari412p');
+      const hNsx = vfLcEffektivStufen('nsx');
+      const hKae = vfLcEffektivStufen('kaefer');
+      if (!hGt3.hatAbs || !hGt3.hatTc) f.push('GT3 ohne ABS/TC');
+      if (hF1.hatAbs || hF1.hatTc || hF1.abs !== 0 || hF1.tc !== 0) f.push('F1 hat ABS/TC');
+      if (h412.hatAbs || h412.hatTc || h412.abs !== 0 || h412.tc !== 0) f.push('412P hat ABS/TC');
+      if (!hNsx.hatAbs || hNsx.hatTc || hNsx.tc !== 0) f.push('NSX nicht ABS-only');
+      if (hKae.hatAbs || hKae.hatTc) f.push('Kaefer hat ABS/TC');
+      vfLcHilfenModusSetzen('alle');
+      const h412Alle = vfLcEffektivStufen('ferrari412p');
+      if (!h412Alle.hatAbs || !h412Alle.hatTc) f.push('Hilfen-Modus alle greift nicht');
+      vfLcHilfenModusSetzen('realistisch');
+      // 4. Fahrbarkeit ohne ABS: 412P bei 75 % Bremspedal aus 160 km/h blockiert nicht sofort voll, bremst sauber
+      const W4 = vfLpWagen('ferrari412p', 0), z4 = vfLpNeu(W4);
+      z4.T.fill(83); z4.Tk.fill(83); z4.vx = 160 / 3.6;
+      for (let k = 0; k < 4; k++) z4.w[k] = z4.vx / W4.R[k];
+      const E4 = z4.E; E4.abs = 0; E4.tc = 0; E4.grip = 1; E4.bremse = 0.75; E4.gas = 0;
+      let maxBl75 = 0;
+      for (let i = 0; i < 200; i++) { vfLpSchritt(z4, E4, 0.002); if (z4.blockV > maxBl75) maxBl75 = z4.blockV; }
+      if (!(z4.vx < 148 / 3.6 && maxBl75 < 0.55)) f.push('412P 75% Bremse zu giftig/schwach: v=' + (z4.vx * 3.6).toFixed(1) + ' block=' + maxBl75.toFixed(2));
+      // 5. 2013 FMC B-Max (fmc_bmax): Frozen Weiss Standard, 6 Farben, FWD 5-Gang mit ABS+TC, R3 EcoBoost
+      if (!VF_MODELL_PFADE.fmc_bmax || !VF_LIVREES.fmc_bmax || VF_LIVREES.fmc_bmax.length !== 6 || VF_LIVREE_VORGABE.fmc_bmax !== 'weiss') {
+        f.push('fmc_bmax Registrierung/Farben unvollstaendig');
+      }
+      const hBmax = vfLcEffektivStufen('fmc_bmax');
+      const lpBmax = vfLpWagen('fmc_bmax', 0);
+      if (!hBmax.hatAbs || !hBmax.hatTc || lpBmax.antrieb !== 'fwd' || lpBmax.gaenge.length !== 5) {
+        f.push('fmc_bmax Physik/ABS/TC falsch');
+      }
+      if (!MOTOR_SYNTH.fmc_ecoboost || MOTOR_SYNTH.fmc_ecoboost.bau !== 'R3') f.push('fmc_ecoboost R3 fehlt');
+      // 6. 1984 Murasama CB400 (cb400_84) + wiederverwendbare Rennmotorrad-Physik & aktiver Hanging-Off-Fahrer
+      if (!VF_MODELL_PFADE.cb400_84 || !VF_AUTO_KLASSEN.motorrad || VF_AUTO_KLASSEN.motorrad.autos.indexOf('cb400_84') < 0) {
+        f.push('cb400_84 / Klasse motorrad fehlt');
+      }
+      if (!vfIstMotorrad('cb400_84') || vfIstMotorrad('p992gt3r')) f.push('vfIstMotorrad falsch');
+      if (!MOTOR_SYNTH.cb400_twin || MOTOR_SYNTH.cb400_twin.bau !== 'R2') f.push('cb400_twin R2 fehlt');
+      const altMoto = VF.moto, altAuto = vfAutoWahl();
+      try {
+        try { localStorage.setItem(VF_AUTO_STORE, 'cb400_84'); } catch (e) {}
+        VF.moto = vfMotoNeu('cb400_84');
+        VF.moto.vx = 110 / 3.6;
+        const stM = { throttle: 0.75, brake: 0, driveMode: 'drive', speedKmh: 0, gear: 1, rpm: 3000, rpmFrac: 0.2 };
+        for (let i = 0; i < 240; i++) vfMotoTeil(0.002, stM, 0.85);
+        if (!(VF.moto.lean > 0.30 && VF.moto.hangOff > 0.30 && VF.moto.kneeR > 0.20)) {
+          f.push('CB400 Schraeglage/Hanging-Off/Knee-Down zu schwach: lean=' + (VF.moto.lean * 57.3).toFixed(1) + ' hang=' + VF.moto.hangOff.toFixed(2) + ' kneeR=' + VF.moto.kneeR.toFixed(2));
+        }
+        // Aero-Tuck bei hohem Tempo
+        VF.moto.vx = 165 / 3.6;
+        for (let i = 0; i < 160; i++) vfMotoTeil(0.002, stM, 0);
+        if (!(VF.moto.tuck > 0.45)) f.push('CB400 Aero-Tuck fehlt: tuck=' + VF.moto.tuck.toFixed(2));
+      } finally {
+        VF.moto = altMoto;
+        try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
+      }
+      // 7. Ultrarealistische Regen-Scheibenwischer, GT3 Wind-Flattern, Lenk-G-Flex & Tropfen-Wegschieben
+      const wpGt3 = vfWischerProfil('p992gt3r');
+      const wpBmax = vfWischerProfil('fmc_bmax');
+      const wpF1 = vfWischerProfil('formel26');
+      const wpMoto = vfWischerProfil('cb400_84');
+      if (!wpGt3 || wpGt3.typ !== 'mono' || !wpGt3.gt3) f.push('GT3 Monowischer Profil falsch');
+      if (!wpBmax || wpBmax.typ !== 'opposed') f.push('B-Max Schmetterlingswischer Profil falsch');
+      if (wpF1 !== null || wpMoto !== null) f.push('F1/Motorrad duerfen keinen Scheibenwischer haben');
+      const altFront = typeof wxFront === 'number' ? wxFront : -1;
+      const altSpd = physEngine && physEngine.state ? physEngine.state.speedKmh : 0;
+      const altAy = VF.ay;
+      const altDp = VF.dp;
+      try {
+        try { localStorage.setItem(VF_AUTO_STORE, 'p992gt3r'); } catch (e) {}
+        wxFront = 0.15; // wxRainLevel() === 0.85
+        VF.dp = null;
+        if (physEngine && physEngine.state) physEngine.state.speedKmh = 240 / (typeof REAL_SCALE === 'number' ? REAL_SCALE : 1);
+        VF.ay = 18.0;
+        VF_WISCHER_ST.tropfen = vfWischerTropfenInit();
+        let maxFlut = 0, maxFlex = 0, maxOm = 0;
+        for (let i = 0; i < 40; i++) {
+          vfWischerSchritt(0.02);
+          maxFlut = Math.max(maxFlut, Math.abs(VF_WISCHER_ST.flutter));
+          maxFlex = Math.max(maxFlex, Math.abs(VF_WISCHER_ST.bladeFlex));
+          maxOm = Math.max(maxOm, Math.abs(VF_WISCHER_ST.omega));
+        }
+        const gewischt = VF_WISCHER_ST.tropfen.filter((d) => d.wischAlter < 0.05).length;
+        if (!(maxOm > 1.0 && maxFlut > 0.004 && maxFlex > 0.015 && gewischt > 10)) {
+          f.push('Wischer-Physik/Wischen unzureichend: om=' + maxOm.toFixed(2) + ' flut=' + maxFlut.toFixed(4) + ' flex=' + maxFlex.toFixed(4) + ' gewischt=' + gewischt);
+        }
+      } finally {
+        wxFront = altFront;
+        VF.dp = altDp;
+        if (physEngine && physEngine.state) physEngine.state.speedKmh = altSpd;
+        VF.ay = altAy;
+        try { localStorage.setItem(VF_AUTO_STORE, altAuto); } catch (e) {}
+      }
+      mass.push('Option B (4.35/1.12x), 3+4 Fahrstile, ABS/TC pro Auto, FMC B-Max (6 Farben), 1984 CB400 + Moto-Physik/Hanging-Off, Regen-Wischer + GT3-Flattern + Tropfen-Wischen');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      vfLcHilfenModusSetzen(merkHilfen);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
@@ -209632,13 +211173,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Selbsttest "Markup-Vorgaben sind die Pacejka-Grundlage" liest diese Liste.
   const PACEJKA_EIGEN = { 'phys-accel': 1.1, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
   PRESETS.propacejka = {
-    label: 'Pacejka',
-    kurz: 'Pro mit Pacejka-Lenkmodell',
-    text: 'Die Pro-Abstimmung (Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und '
-        + 'Tankgewicht an) mit dem experimentellen Pacejka-Lenkmodell: unterhalb der '
-        + 'Haftgrenze f\u00e4hrt es sich wie Physik, dar\u00fcber sp\u00fcrbar \u00dcbersteuern und '
-        + 'Untersteuern, beides vibriert und quietscht. Zum Ausprobieren der Magic Formula, '
-        + 'ohne die Klassen-Abstimmung.',
+    label: 'Sport',
+    kurz: 'Dynamisch mit Pacejka-Lenkmodell',
+    text: 'Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und Tankgewicht an — mit '
+        + 'Pacejka-Lenkmodell: unterhalb der Haftgrenze f\u00e4hrt es sich wie Physik, dar\u00fcber '
+        + 'sp\u00fcrbar \u00dcber- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgef\u00fchl.',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'pacejka' }, PACEJKA_EIGEN),
   };
   // ---- GRAN HYBRISMO UND ASSETTO CARRERA (v1.2.62 als "Gran Accelerato", zwei Modi seit v1.3.5) ----
@@ -209661,12 +211200,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // wie im virtuellen LibreCorsa inkl. modellspezifischer Fahrzeugprofile (CAR_MODELLE -> VF_LP_AUTOS).
   // Uebersteuern aus (Schalter bleibt bedienbar).
   PRESETS.librecorsa = {
-    label: 'LibreCorsa',
-    wip: true,
-    kurz: '1:1 wie virtuelles LibreCorsa: echte Skalierung, Rundenzeiten & Fahrzeugprofile',
+    label: 'Simulation',
+    kurz: 'LibreCorsa 4-Rad-Physik, fahrzeugspezifische Profile & Echt-Bahn-Skalierung',
     text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem '
-        + '4-Rad-Fahrzeugmodell aus dem virtuellen LibreCorsa in 1:1-Bahnskalierung für realistische Rundenzeiten '
-        + 'und identisches Fahrverhalten (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). '
+        + '4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport '
+        + '(Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). '
         + 'Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). '
         + 'Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
@@ -209723,8 +211261,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Fernsteuerung, Gas weg laeuft in 2 s aus, Bremse sofort, zweiter Bremsdruck im Stand
   // rueckwaerts. Der Steuerungsmodus haengt damit nur noch am Fahrgefuehl.
   PRESETS.rc = {
-    // v1.0.25 BESTELLT: "Safety Car und RC-Modus beides als WIP labeln."
-    label: 'RC (WIP)',
+    label: 'RC-Direkt',
     kurz: 'Arcade, nur viel extremer: wie ein Fernsteuerungsauto',
     text: 'Der Stick geht direkt ans Auto wie bei einer Fernsteuerung, ohne G\u00e4nge: Gas weg '
         + 'l\u00e4uft in zwei Sekunden aus, die Bremse greift sofort, ein zweiter Bremsdruck im '
@@ -209742,24 +211279,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // jedes Fahrgefuehl ihn, damit ein Wechsel von Omega den alten Wert nicht stehen laesst.
     if (!Object.prototype.hasOwnProperty.call(PRESETS[k].v, 'phys-brake-tau')) PRESETS[k].v['phys-brake-tau'] = 0.12;
   });
-  // Im FAHREN-Menue und am Cockpit-Knopf nur diese (BESTELLT: "die anderen Modi noch im
-  // Optionen-Menue lassen, aber nicht im FAHREN-Menue in der Kachel anzeigen"). Seit der
-  // Reduzierung (BESTELLT: "Behalte dabei: arcade, sim+, pacejka; pacejka als standard")
-  // sind es nur noch die drei - sie erscheinen auch in der Garage, die uebrigen bleiben in
-  // den Optionen.
-  const PRESETS_FAHREN = ['arcade', 'simplus', 'propacejka', 'librecorsa'];
-  // Reihenfolge im Optionen-Menue (preset-buttons und die Preset-Liste je Menue): die drei
-  // gebraeuchlichen zuerst, der Rest darunter (BESTELLT: "schiebe ein paar nach unten").
-  const PRESETS_REIHENFOLGE = ['arcade', 'simplus', 'propacejka', 'librecorsa',
-                               'pro', 'gt3', 'f1', 'realgt3', 'omega', 'rc'];
+  // v2.1.24: Im Cockpit, FAHREN-Menue und in der Garage nur die 3 Hauptmodi: Arcade, Sport, Simulation.
+  // Die 4 Hauptmodi stehen oben im Optionen-/Fahrgefuehl-Menue, alle aelteren Modi bleiben darunter erhalten.
+  const PRESETS_FAHREN = ['arcade', 'propacejka', 'librecorsa'];
+  const PRESETS_REIHENFOLGE = ['arcade', 'propacejka', 'librecorsa', 'rc',
+                               'simplus', 'pro', 'gt3', 'f1', 'realgt3', 'omega'];
   // Bis v0.4 hiess GT3 "real". Aeltere exportierte Abstimmungen und der Knopf im
   // Garagenschirm duerfen den alten Namen weiter benutzen.
   // v1.3.5: "Gran Accelerato" heisst jetzt Gran Hybrismo (Schluessel 'gran' unveraendert); der alte
   // Name und die Schreibweisen ohne Leerzeichen laden weiter.
   // v1.5.25: die entfernten Modi Gran Hybrismo ('gran') und Assetto Carrera ('acc') laden als LibreCorsa.
+  // v2.1.24: neue Hauptnamen Sport ('propacejka'), Simulation ('librecorsa'), RC-Direkt ('rc') + alte Namen als Alias.
   const PRESET_ALIAS = { real: 'gt3', realismus: 'gt3', 'Gran Accelerato': 'librecorsa', granaccelerato: 'librecorsa',
                          'gran accelerato': 'librecorsa', granhybrismo: 'librecorsa', 'Gran Hybrismo': 'librecorsa',
-                         assettocarrera: 'librecorsa', 'Assetto Carrera': 'librecorsa', gran: 'librecorsa', acc: 'librecorsa' };
+                         assettocarrera: 'librecorsa', 'Assetto Carrera': 'librecorsa', gran: 'librecorsa', acc: 'librecorsa',
+                         Pacejka: 'propacejka', pacejka: 'propacejka', Sport: 'propacejka', sport: 'propacejka',
+                         LibreCorsa: 'librecorsa', Simulation: 'librecorsa', simulation: 'librecorsa',
+                         'RC (WIP)': 'rc', 'RC-Direkt': 'rc', rcdirekt: 'rc' };
 
   // Every control in an option row, found by walking the DOM rather than from a list. A
   // hand-kept list would silently omit whatever gets added next, and the omission would only

@@ -4343,6 +4343,7 @@
   .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
   .vf-lc-abs.vf-lc-an { background: #38bdf8; border-color: #7dd3fc; color: #081320; }
+  .vf-lc-btn.vf-lc-aus { opacity: .45; color: #9aa4b4; border-style: dashed; }
   .vf-acc-reifen, .vf-acc-tank { padding: .4em .55em; display: grid; align-content: start; gap: .3em; justify-items: center; }
   .vf-reifen { display: grid; grid-template-columns: repeat(2, 2.3em); gap: 3px .55em; }
   .vf-reifen > i { display: block; font-style: normal; font-weight: 700; font-size: .78em; text-align: center; padding: .28em 0;
@@ -6722,7 +6723,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.25</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.26</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -12871,21 +12872,30 @@
           oder vom Pedal gehen. Beides vibriert und quietscht. Experimentell.</small></div>
         <select id="phys-mode">
           <option value="physik">Physik</option>
-          <option value="pacejka" selected>Pacejka (experimentell)</option>
-          <option value="librecorsa">LibreCorsa (WIP)</option>
+          <option value="pacejka" selected>Sport (Pacejka)</option>
+          <option value="librecorsa">Simulation (LibreCorsa)</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
-          <option value="aus">RC (experimentell)</option>
+          <option value="aus">RC-Direkt</option>
         </select></div>
       <!-- BESTELLT: "Eventuell sage ich spaeter, dass das Uebersteuern abgeschaltet werden
            soll" - deshalb von Anfang an ein eigener Schalter. -->
-      <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Pacejka, LibreCorsa)
-          <span class="wip-tag">experimentell</span>
-          <small>Im Modus Pacejka und LibreCorsa. An: unter Vollgas in der Kurve und beim Anbremsen
+      <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Sport, Simulation)
+          <small>Im Modus Sport (Pacejka) und Simulation (LibreCorsa). An: unter Vollgas in der Kurve und beim Anbremsen
           kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">LibreCorsa Echt-Tempo
+          <small>Nur im Modus Simulation (LibreCorsa) beim Fahren echter BLE-Autos. 100 % entspricht der
+          abgestimmten Echt-Bahn-Skalierung knapp unter Sport/Pacejka (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
+          Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-lc-echt-tempo" data-preset-skip min="0.8" max="1.2" step="0.05" value="1">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-lc-echt-tempo-val">100%</span>
+        </div></div>
       <div class="opt-row" hidden><div class="opt-label">Haftgrenze (Pacejka)
           <span class="wip-tag">experimentell</span>
           <small>Nur im Modus Pacejka. Wo der Scheitel der Reifenkurve liegt, gemessen an der
@@ -13928,7 +13938,7 @@
         <div class="mw-row"><label for="mb-bau">Bauart</label><div class="mw-ctl">
           <select id="mb-bau" data-preset-skip></select></div></div>
         <div class="mw-row"><label for="mb-liter">Hubraum</label><div class="mw-ctl">
-          <input type="range" id="mb-liter" data-preset-skip min="0.5" max="8.5" step="0.1" value="5">
+          <input type="range" id="mb-liter" data-preset-skip min="0.2" max="8.5" step="0.05" value="5">
           <span class="mw-val" id="mb-liter-val"></span></div></div>
         <div class="mw-row"><label for="mb-leerlauf">Leerlauf</label><div class="mw-ctl">
           <input type="range" id="mb-leerlauf" data-preset-skip min="500" max="4500" step="50" value="1000">
