@@ -2675,7 +2675,6 @@
     ['ghost-w-slip', 'wuerzeWindschatten'],
     ['ghost-w-defend', 'wuerzeVerteidigen'],
     ['ghost-w-blau', 'wuerzeBlau'],
-    ['ghost-charakter', 'charakter'],
     ['ghost-w-start', 'wuerzeStart'],
     ['ghost-w-recovery', 'wuerzeRecovery'],
     ['ghost-w-recovery-lenk', 'rueckwegLenkung'],

@@ -7912,10 +7912,12 @@
     const querGrid = Math.min(3.0, Math.max(1.5, vfHalbW() * 0.42));
     const zielStart = typeof VF.zielIdx === 'number' ? VF.zielIdx : start;
     // v2.1.24: jeder Gegner bekommt einen Fahrer (60d6). Die Schnellen stehen meist vorn, aber nicht immer (Qualifying mit Streuung).
-    const fahrerFeld = VF_STUDIE ? null : nfStartfeld(nAnzahl), pole = VF.mpGitter ? null : vfStartGitterPlatz(0, zielStart);
+    // v2.0.x BESTELLT (29.12., Vorschlag 2.2): "Ein Auto sollte überall derselbe Fahrer sein". Der Typ gehoert zum Auto (kiFahrerVirtuell, 98j).
+    const belegt = new Set(), fahrerJe = VF_STUDIE ? null : Array.from({ length: nAnzahl }, (_, k) => kiFahrerVirtuell((plan[k] || {}).auto || VF_NPC_POOL[k % VF_NPC_POOL.length], (plan[k] || {}).livree, belegt));
+    const fahrerFeld = fahrerJe ? nfStartfeld(nAnzahl, fahrerJe.map((x) => x.typ)) : null, pole = VF.mpGitter ? null : vfStartGitterPlatz(0, zielStart);
     VF.npcPoleE = pole && typeof pole.backE === 'number' ? pole.backE : 0;
     for (let k = 0; k < nAnzahl; k++) {
-      const eintrag = plan[k] || { auto: VF_NPC_POOL[k % VF_NPC_POOL.length], livree: '' };
+      const nr = fahrerFeld ? fahrerFeld[k].nr : k, eintrag = plan[nr] || { auto: VF_NPC_POOL[nr % VF_NPC_POOL.length], livree: '' };
       const auto = eintrag.auto;
       const reihe = Math.floor((k + 1) / 2);
       // v1.9.52: Alle NPCs stehen strikt hinter der Startlinie und sauber versetzt hinter dem Spieler (Pole = Platz 0).
@@ -7939,7 +7941,7 @@
         koLeben: 3, koAus: false, derbyHealth: 100, derbyKills: 0, derbyAus: false,
       };
       if (dvL[k]) npc.dv = vfDvZustand(dvL[k], VF.tiles);
-      if (fahrerFeld) { npc.fahrer = nfFahrer(fahrerFeld[k].typ); npc.aggro = 0.30 + 0.62 * npc.fahrer.mut; }
+      if (fahrerFeld) { npc.fahrer = nfFahrer(fahrerFeld[k].typ, fahrerJe[nr].werte); npc.aggro = 0.30 + 0.62 * npc.fahrer.mut; }
       // v2.1.24: der Weg zaehlt ab dem Startplatz des Spielers. Vorher ab dem eigenen: ein Gegner aus der letzten Reihe lag im Ergebnis
       // schon vor dir, wenn er auf der Bahn noch hinter dir war.
       if (pole && platz && typeof platz.backE === 'number') npc.weg = npc.wegAb = Math.min(0, VF.npcPoleE - platz.backE);
@@ -12712,7 +12714,7 @@
       const feld = [{ ich: true, name: t('Du'), auto: typeof vfAutoName === 'function' ? vfAutoName(vfAutoWahl()) : '', weg: VF.weg || 0, box: VF.boxDurch || 0, ziel: Infinity }];
       for (const n of npcs) {
         const auto = typeof vfAutoName === 'function' ? vfAutoName(n.auto) : String(n.auto || '');
-        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0, box: n.boxDurch || 0, ziel: n.zielT || Infinity });
+        feld.push({ ich: false, name: n.dv && n.dv.x ? n.dv.x.fahrer : auto, auto: n.dv && n.dv.x ? auto : n.fahrer ? nfTypName(n.fahrer.typ) : '', dv: !!(n.dv && n.dv.x), weg: n.weg || 0, box: n.boxDurch || 0, ziel: n.zielT || Infinity });
       }
       feld.sort((a, b) => (a.ziel === b.ziel ? b.weg - a.weg : a.ziel - b.ziel));   // v2.1.24: im Ziel zaehlt die Ankunft, danach der Weg
       return feld.map((x, i) => ({ pos: i + 1, name: x.name, auto: x.auto, dv: x.dv, ich: x.ich, rueck: i ? Math.max(0, feld[0].weg - x.weg) / L : 0, box: x.box }));

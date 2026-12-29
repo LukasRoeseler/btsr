@@ -60,7 +60,7 @@
     // Ohne Zeiten je Teil weiss die App nichts: dann gilt der alte Wuerfel (null), und ohne Strecke auch.
     if (plan(OHNE, 0.70, null, { fn: (h, v) => { v.kachelDauer = null; } }) !== null) f.push('ohne Teilzeiten kein null'); if (plan(OHNE, 0.70, 0.84, { fn: () => { currentTrackTiles = []; } }) !== null) f.push('ohne Strecke kein null');
     // Mutige Fahrer und viel Rennhaerte verlangen weniger Reserve.
-    const r = nePruefstand({ code: OHNE, cfg: { charakter: true } }, (u) => [0.75, 1, 1.25].map((x) => { const c = u.auto('R' + x, 1, 0, 0.7); c.ghost.charakter = Object.assign({}, CHARAKTER_EINS, { angriff: x }); return ghostUeberReserve(c); }));
+    const r = nePruefstand({ code: OHNE }, (u) => [0.75, 1, 1.25].map((x) => { const c = u.auto('R' + x, 1, 0, 0.7); c.ghost.charakter = Object.assign({}, CHARAKTER_EINS, { angriff: x }); return ghostUeberReserve(c); }));
     if (!(r[0] > r[1] && r[1] > r[2] && r[2] >= 0.9)) f.push('Reserve ' + r.map((x) => x.toFixed(2)).join('/'));
     return { ok: !f.length, mass: f.length ? f.join(' | ') : m.join(', ') + '; Reserve vorsichtig/mittel/mutig ' + r.map((x) => x.toFixed(2)).join('/') };
   });
@@ -125,4 +125,81 @@
     const ort = (r) => { const b = {}; for (const [s, q] of r.q) { const k = Math.floor(s / 20); (b[k] = b[k] || []).push(q); } return b; }, A = ort(ohne), B = ort(mit); let gr = 0, n = 0; for (const k of Object.keys(A)) if (B[k]) { n++; gr = Math.max(gr, Math.abs(mi(A[k]) - mi(B[k]))); }
     if (n < 5) f.push('nur ' + n + ' gemeinsame Abschnitte'); if (gr > 0.2) f.push('Querlage bis ' + gr.toFixed(2) + ' anders');
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + 'Tempo ' + vo.toFixed(2) + ' -> ' + vm.toFixed(2) + ', Querlage je Abschnitt hoechstens ' + gr.toFixed(2) + ' anders (' + n + ' Abschnitte)' };
+  });
+
+  // ---- 2.2 DIESELBEN FAHRER WIE IM VIRTUELLEN FAHREN (98j-ki-persoenlichkeit.js, 60d6-npc-fahrer.js) ----
+  stAdd('Echte NPCs v2.0.x: ein Auto, ein Fahrer - Typ und Werte aus dem Namen, dieselbe Tabelle wie virtuell, Wahl von Hand', () => {
+    let m = ''; const f = kiTestRahmen((f, car) => {
+      const auto = (i) => ({ role: 'ghost', device: { id: 'fahrer-' + i, name: 'Hybrid ' + (i % 7) } }), zahl = {}; let falsch = 0, weit = 0, gleich = true;
+      for (let i = 0; i < 2000; i++) {
+        const c = auto(i), P = kiPerson(c), typ = kiTypAusName(kiName(c)), g = kiTypGrund(typ); zahl[P.typ.id] = (zahl[P.typ.id] || 0) + 1; if (P.typ.id !== typ) falsch++;
+        for (const k of Object.keys(g)) weit = Math.max(weit, Math.abs(P[k] - g[k])); if (i < 50 && JSON.stringify(kiPerson(auto(i))) !== JSON.stringify(P)) gleich = false;
+      }
+      if (falsch) f.push(falsch + ' Autos mit anderem Typ als ihrem Namen'); if (weit > 0.131) f.push('Werte bis ' + weit.toFixed(2) + ' neben dem Typ'); if (!gleich) f.push('derselbe Name, anderer Fahrer');
+      const an = KI_TYPEN.map((x) => (zahl[x.id] || 0) / 20); if (an.some((x) => x < 14 || x > 26)) f.push('Typen ungleich verteilt: ' + an.map((x) => x.toFixed(0)).join('/') + ' %'); m = 'je Typ ' + an.map((x) => x.toFixed(0)).join('/') + ' %';
+      // Von Hand: ein anderer Typ setzt alle Werte, ein einzelner Wert noch keinen anderen Typ, viele schon.
+      for (const x of KI_TYPEN) { kiPersonSetzen(car, null); kiPersonSetzen(car, { typ: x.id }); const P = kiPerson(car); if (P.typ.id !== x.id) f.push('gewaehlt ' + x.id + ', angezeigt ' + P.typ.id); }
+      kiPersonSetzen(car, null); kiPersonSetzen(car, { typ: 'veteran' }); kiPersonSetzen(car, { mut: Math.round((kiPerson(car).mut + 0.1) * 10) / 10 }); if (kiPerson(car).typ.id !== 'veteran') f.push('ein Schritt Mut macht einen anderen Typ');
+      kiPersonSetzen(car, { mut: 0.9, konstanz: 0.2, nerven: 0.2, lern: 0.3, pflege: 0.3 }); if (kiPerson(car).typ.id !== 'rookie') f.push('Werte eines Neulings heissen ' + kiPerson(car).typ.id); kiPersonSetzen(car, { typ: 'gibtsnicht' }); if (!kiPerson(car).typ) f.push('unbekannter Typ');
+      // Im Fenster: die Zeile Fahrertyp geht alle fuenf durch und kommt wieder an.
+      kiPersonSetzen(car, null); const erst = kiPerson(car).typ.id, folge = []; kiOeffnen(car); for (let i = 0; i < 5; i++) { $('ki-dialog').querySelector('.ki-fahrertyp [data-d="1"]').click(); folge.push(kiPerson(car).typ.id); }
+      if (new Set(folge).size !== 5 || folge[4] !== erst || kiEigen(car).typ !== undefined) f.push('Zeile Fahrertyp: ' + folge.join(',')); if (!$('ki-dialog').querySelector('.ki-wirkung')) f.push('keine Zeile zur Wirkung im Rennen');
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : '2000 Namen: Typ immer wie der Name, ' + m + ', Werte hoechstens 0,13 neben dem Typ, Zeile Fahrertyp geht alle fuenf durch' };
+  });
+
+  stAdd('Echte NPCs v2.0.x: NPC-Fahrer dezent nie schneller als die Stufe, ausgepraegt bis 104 %, aus und unter Gelb genau 1; Charakter in der Spanne', () => {
+    const merkF = ghostCfg.fahrer, merkZ = rennZeitJetzt, merkR = Math.random, m = [];
+    const f = kiTestRahmen((f, car) => {
+      let T0 = 5000000, s = 11; rennZeitJetzt = () => T0; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      currentTrackTiles = codeToTrack('SG8R3G9R3').tiles; raceState = 'racing'; flagState = 'green'; const n = currentTrackTiles.length;
+      const lauf = (typ, stufe) => { kiPersonSetzen(car, null); kiPersonSetzen(car, { typ }); ghostCfg.fahrer = stufe; car.kiZ = null; car.race = { offLap: 0 }; const w = []; for (let k = 0; k < 6000; k++) { T0 += 45; car.ghost.tileIndex = Math.floor(k / 16) % n; car.ghost.laps = Math.floor(k / 16 / n); if (k === 3000) car.race.offLap = 1; w.push(kiTempo(car)); } return w; };
+      for (const x of KI_TYPEN) {
+        const d = lauf(x.id, 1), v = lauf(x.id, 2), a = lauf(x.id, 0), mi = (l) => l.reduce((p, q) => p + q, 0) / l.length; if (a.some((y) => y !== 1)) f.push(x.id + ': aus, aber nicht 1');
+        if (Math.max(...d) > 1 || Math.min(...d) < 0.85) f.push(x.id + ' dezent ' + Math.min(...d).toFixed(3) + ' bis ' + Math.max(...d).toFixed(3)); if (!(mi(d) > 0.955)) f.push(x.id + ' dezent im Mittel ' + mi(d).toFixed(3)); if (Math.max(...v) > KI_GRENZE[1] + 1e-9 || Math.min(...v) < KI_GRENZE[0] - 1e-9) f.push(x.id + ' ausgepraegt ausserhalb');
+        if (!(mi(d.slice(3000, 3060)) < mi(d.slice(2900, 2960)) - 0.02)) f.push(x.id + ': nach dem Abflug nicht vorsichtiger'); m.push(x.name + ' ' + (mi(d) * 100).toFixed(1) + '/' + (mi(v) * 100).toFixed(1));
+      }
+      ghostCfg.fahrer = 1; flagState = 'yellow'; if (kiTempo(car) !== 1) f.push('wirkt unter Gelb'); flagState = 'green'; raceState = 'idle'; if (kiTempo(car) !== 1) f.push('wirkt ohne Rennen');
+      // Der Charakter im Rennen: Spanne, Richtung und der Boxenversatz, und dezent keine Kurve schneller als eingestellt.
+      const c = {}; for (const x of KI_TYPEN) { kiPersonSetzen(car, null); kiPersonSetzen(car, { typ: x.id }); ghostCfg.fahrer = 1; const d = kiCharakter(car); ghostCfg.fahrer = 2; c[x.id] = kiCharakter(car); if (d.kurvenAbzug < 1) f.push(x.id + ' dezent in Kurven schneller'); for (const k of ['angriff', 'verteidigung', 'fehler', 'kurvenAbzug']) if (!(c[x.id][k] >= 0.75 && c[x.id][k] <= 1.25)) f.push(x.id + ' ' + k + ' ' + c[x.id][k]); if (Math.abs(c[x.id].pitVersatz) > 2) f.push(x.id + ' Box ' + c[x.id].pitVersatz); }
+      if (!(c.aggressor.angriff > c.metronom.angriff && c.rookie.fehler > c.veteran.fehler && c.aggressor.kurvenAbzug < c.metronom.kurvenAbzug && c.stratege.pitVersatz >= c.aggressor.pitVersatz)) f.push('Charakter passt nicht zum Typ: ' + JSON.stringify(c));
+      // Im Rennen umgestellt: der laufende NPC bekommt es sofort.
+      car.ghost.charakter = null; ghostFahrerSetzen(0); if (JSON.stringify(ghostCharakter(car)) !== JSON.stringify(CHARAKTER_EINS)) f.push('aus, aber mit Charakter'); ghostFahrerSetzen(2); if (JSON.stringify(ghostCharakter(car)) !== JSON.stringify(kiCharakter(car))) f.push('umgestellt, aber alter Charakter');
+    });
+    ghostCfg.fahrer = merkF; rennZeitJetzt = merkZ; Math.random = merkR;
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + 'Tempo im Mittel dezent/ausgepraegt in %: ' + m.join(', ') };
+  });
+
+  stAdd('Echte NPCs v2.0.x: der virtuelle Gegner hat denselben Fahrer - fest je Auto und Lackierung, vom NPC in der Garage, wenn das Modell passt', () => {
+    const f = kiTestRahmen((f, car) => {
+      const a = kiFahrerVirtuell('bmwm4gt3', 'x'), b = kiFahrerVirtuell('bmwm4gt3', 'x'); if (JSON.stringify(a) !== JSON.stringify(b)) f.push('zweimal dasselbe Auto, zwei Fahrer');
+      const viele = new Set(); for (let i = 0; i < 40; i++) viele.add(kiFahrerVirtuell('bmwm4gt3', 'l' + i).typ); if (viele.size < 4) f.push('40 Lackierungen, nur ' + viele.size + ' Typen');
+      // Der NPC in der Garage ist ein BMW: sein Fahrer sitzt im ersten virtuellen BMW, der zweite hat seinen eigenen.
+      car.modellId = 'bmw'; kiPersonSetzen(car, { typ: 'rookie', mut: 0.7 }); const belegt = new Set(), e = kiFahrerVirtuell('bmwm4gt3', 'x', belegt), z = kiFahrerVirtuell('bmwm4gt3', 'x', belegt), an = kiFahrerVirtuell('p992gt3r', 'x', belegt);
+      if (e.echt !== car || e.typ !== 'rookie' || e.werte.mut !== 0.7) f.push('Garagenfahrer: ' + e.typ + ' ' + e.werte.mut); if (z.echt || JSON.stringify(z) !== JSON.stringify(a)) f.push('zweiter BMW: ' + z.typ); if (an.echt) f.push('Porsche mit dem Fahrer des BMW');
+      car.role = 'player'; if (kiFahrerVirtuell('bmwm4gt3', 'x').echt) f.push('Spielerauto als Gegner'); car.role = 'ghost';
+      // Startfeld: der Typ bleibt beim Auto, auch wenn das Qualifying die Reihenfolge mischt; die Werte kommen an.
+      for (let r = 0; r < 20; r++) { const typen = ['rookie', 'veteran', 'aggressor', 'stratege', 'metronom', 'rookie'], l = nfStartfeld(6, typen); if (l.map((x) => x.nr).sort().join() !== '0,1,2,3,4,5' || l.some((x) => x.typ !== typen[x.nr])) { f.push('Startfeld vertauscht: ' + JSON.stringify(l)); break; } }
+      const F = nfFahrer('stratege', { mut: 0.3, konstanz: 0.9, nerven: 0.8, pflege: 1 }); if (F.mut !== 0.3 || F.konstanz !== 0.9 || F.pflege !== 0.98 || Math.abs(F.abrieb - (1.15 - 0.30 * 0.98)) > 1e-9) f.push('Werte nicht uebernommen: ' + JSON.stringify([F.mut, F.konstanz, F.pflege, F.abrieb]));
+    });
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'fest je Auto und Lackierung, erster BMW mit dem Fahrer aus der Garage, Startfeld laesst Typ und Auto zusammen' };
+  });
+
+  stAdd('Echte NPCs v2.0.x: der Fahrertyp steht in der Rennuebersicht und in der Startaufstellung, nicht ohne Fahrer', () => {
+    const f = [], merkO = JSON.stringify(raceGridOrder || null);
+    nePruefstand({ code: 'SG8R3G9R3', cfg: { fahrer: 1 } }, (u) => {
+      const a = u.auto('A', 3, 0, 0.7), b = u.auto('B', 1, 0, 0.7); for (const c of [a, b]) c.race = { laps: [{ ms: 9100 }, { ms: 9000 }] }; raceState = 'racing';
+      const zeigt = () => { ovScreenRender(); return [...$('ov-tab').querySelectorAll('.ov-npc-typ')].map((x) => x.textContent); }, soll = [a, b].map((c) => t(kiPerson(c).typ.name)).sort().join();
+      const mit = zeigt(); if (mit.slice().sort().join() !== soll) f.push('Uebersicht: ' + mit.join() + ' statt ' + soll); ghostCfg.fahrer = 0; if (zeigt().length) f.push('Typ ohne Fahrer');
+      const h = document.createElement('div'); raceGridZeilen(h); if (/ · (Angreifer|Aggressor)/.test(h.textContent)) f.push('Aufstellung zeigt den Typ ohne Fahrer'); ghostCfg.fahrer = 1; raceGridZeilen(h); for (const c of [a, b]) if (h.textContent.indexOf(' · ' + t(kiPerson(c).typ.name)) < 0) f.push('Aufstellung ohne ' + kiPerson(c).typ.name);
+    });
+    try { ovScreenRender(); } catch (e) { /* ohne Rennen leer */ }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Typ unter dem Namen und in der Aufstellung, ohne NPC-Fahrer nicht' };
+  });
+
+  stAdd('Echte NPCs v2.0.x: in der Rennsimulation fahren die Fahrer verschieden schnell, dezent keiner schneller als ohne', () => {
+    const f = [], lauf = (fahrer) => { const e = neRennen({ code: 'SR3GLR2GR2G2', saat: 3, sekunden: 100, tempo: [0, 0, 0, 0], start: [0, 3, 6, 9], cfg: { fahrer, leaderBrake: false, wuerzeUeberholen: false } }); return e.runden.map((l) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)); };
+    const o = lauf(0), d = lauf(1), v = lauf(2), sp = (l) => Math.max(...l) - Math.min(...l), typ = [1, 2, 3, 4].map((i) => kiPerson({ role: 'ghost', device: { name: 'Sim ' + i, id: 'sim-' + i } }).typ.name);
+    d.forEach((x, i) => { if (!(x > o[i] * 0.997 && x < o[i] * 1.07)) f.push('Auto ' + (i + 1) + ' dezent ' + x.toFixed(2) + ' s, ohne ' + o[i].toFixed(2) + ' s'); }); if (!(sp(d) > sp(o) + 0.04)) f.push('dezent alle gleich schnell: ' + d.map((x) => x.toFixed(2)).join('/'));
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + typ.join(', ') + ': ohne ' + o.map((x) => x.toFixed(2)).join('/') + ' s, dezent ' + d.map((x) => x.toFixed(2)).join('/') + ' s, ausgepraegt ' + v.map((x) => x.toFixed(2)).join('/') + ' s' };
   });

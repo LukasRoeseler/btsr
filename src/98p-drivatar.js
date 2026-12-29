@@ -552,7 +552,7 @@
       if (!$('ki-dialog').querySelector('[data-act="dv-laden"]')) f.push('kein Knopf Online-Drivatare laden');
       z.querySelector('[data-d="1"]') ? z.querySelector('[data-d="1"]').click() : dvWahlSetzen(car, x.id);
       if (!dvWahl(car) || dvWahl(car).id !== x.id) f.push('Wahl greift nicht');
-      if (kiAn(car)) f.push('Menschliche KI wurde angeschaltet');
+      if (kiStaerkeEigen(car) !== null) f.push('Menschliche KI wurde verstellt');
       // Unter Gelb / ausserhalb des Rennens: 1. v1.8.151: der Drivatar steckt nicht mehr in kiTempo, sondern in dvTempo
       // (ghostTick wendet ihn am Ende der Tempokette an); kiTempo bleibt ohne Menschliche KI 1.
       raceState = 'idle';

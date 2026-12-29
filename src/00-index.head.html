@@ -14651,17 +14651,18 @@
           Sekunden zu wehren und danach sechs Sekunden gesperrt zu sein. Der Schnellere
           bekommt die Ideallinie, kein Vier-Phasen-Man&ouml;ver n&ouml;tig.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-blau"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Fahrercharakter
-          <small>Bisher sind alle NPCs derselbe Fahrer: ein globaler Satz Regler f&uuml;r
-          jeden. Mit dieser Einstellung w&uuml;rfelt jedes Auto zu Rennbeginn vier Faktoren
-          in einer Spanne von &plusmn;25&nbsp;% &ndash; Angriffslust, Verteidigung,
-          Fehlerneigung und Kurvenabzug &ndash; und ein eigenes Boxenfenster von bis zu zwei
-          Runden Versatz.
-          <br>Es ist kein neues Verhalten, sondern das vorhandene unterschiedlich
-          eingestellt. Das Tempo bleibt ausdr&uuml;cklich drau&szlig;en: daf&uuml;r gibt es
-          den Regler je Auto in der Garage. Angezeigt wird der Charakter dort ebenfalls,
-          sobald das Rennen l&auml;uft.</small></div>
-        <label class="tgl"><input type="checkbox" id="ghost-charakter"><span></span></label></div>
+      <!-- v2.0.x BESTELLT (29.12.2026, Vorschlag 2.2): "Dieselben Fahrer wie im virtuellen Fahren. ... Ein Auto sollte überall derselbe
+           Fahrer sein, und der Typ sollte in der Rennübersicht stehen. Heute ist die Persönlichkeit je Auto von Hand einzuschalten."
+           Ersetzt das Kaestchen "Fahrercharakter" (ghost-charakter), das je Rennen gewuerfelt hat. -->
+      <div class="opt-row"><div class="opt-label">NPC-Fahrer <span class="wip-tag">WIP</span>
+          <small>In jedem NPC sitzt einer von f&uuml;nf Fahrern: Angreifer, Metronom, Stratege, Neuling oder Routinier. Der Typ kommt aus dem Namen des Autos und bleibt gleich, auch beim virtuellen Gegner mit demselben Modell. Er steht in der Startaufstellung und in der Renn&uuml;bersicht; &auml;ndern l&auml;sst er sich in der Garage unter KI-Pers&ouml;nlichkeit.
+          <br>Dezent: Das Tempo schwankt leicht, der Fahrer z&ouml;gert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Angriffslust, Kurventempo und Boxenfenster folgen dem Typ.
+          <br>Ausgepr&auml;gt: Dazu lernt er die Strecke Teil f&uuml;r Teil und greift an, wo es schon geklappt hat. Das Tempo liegt dann zwischen 85 und 104&nbsp;% der Stufe.</small></div>
+        <select id="ghost-fahrer">
+          <option value="0">Aus</option>
+          <option value="1" selected>Dezent</option>
+          <option value="2">Ausgepr&auml;gt</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Startreaktion
           <small>Bisher l&ouml;sen alle im selben Takt aus. Jetzt hat jedes Auto eine eigene
           Reaktionszeit zwischen 80 und 300&nbsp;ms &ndash; die Spanne, die ein Mensch am

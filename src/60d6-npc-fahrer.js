@@ -54,9 +54,10 @@
     while (l.length < n) l.push(alle[Math.floor(Math.random() * alle.length)]);
     return l;
   }
-  function nfFahrer(typ) {
-    const g = NF_TYP[typ] || NF_TYP.veteran, z = (x) => nfKlemm(x + (Math.random() - 0.5) * 0.16, 0.05, 0.98);
-    const F = { typ: NF_TYP[typ] ? typ : 'veteran', konstanz: z(g.konstanz), mut: z(g.mut), nerven: z(g.nerven), regen: z(g.regen), start: z(g.start), pflege: z(g.pflege),
+  // fest: Werte dieses Fahrers (v2.0.x, kiFahrerVirtuell in 98j: zu jedem Auto gehoert immer derselbe), was fehlt, streut um den Typ.
+  function nfFahrer(typ, fest) {
+    const g = NF_TYP[typ] || NF_TYP.veteran, z = (k) => nfKlemm(fest && typeof fest[k] === 'number' ? fest[k] : g[k] + (Math.random() - 0.5) * 0.16, 0.05, 0.98);
+    const F = { typ: NF_TYP[typ] ? typ : 'veteran', konstanz: z('konstanz'), mut: z('mut'), nerven: z('nerven'), regen: z('regen'), start: z('start'), pflege: z('pflege'),
       // was vfNpcSteuern in diesem Bild daraus nimmt (Bedeutung wie in NF_NEUTRAL)
       tempo: 1, gerade: 1, voraus: 0, gas: 1, gripV: 1, gripH: 1, q: 0, steht: false, sog: 0,
       // Zustand
@@ -79,9 +80,10 @@
   // drei Bahnen mit 3 und 7 Gegnern gleiche Rundenzeit im Mittel (auf 1 %), der Schnellste rund 2,5 % schneller als der Zug von frueher.
   // Die Reihenfolge kommt aus einem Qualifying mit Streuung: der Schnellste steht meist, aber nicht immer vorn.
   const NF_TYP_TEMPO = { aggressor: 0.003, metronom: 0, stratege: -0.001, rookie: -0.010, veteran: 0.005 };
-  function nfStartfeld(n) {
-    const echt = vfNpcStufe() === 'realistisch', typen = nfTypenFeld(n), spanne = echt ? 0.022 : n <= 3 ? 0.012 : 0.016, mitte = echt ? 0.985 : n <= 3 ? 0.975 : 0.953, l = [];
-    for (let i = 0; i < n; i++) l.push({ typ: typen[i], tempo: (n > 1 ? spanne * (1 - 2 * i / (n - 1)) : 0) + NF_TYP_TEMPO[typen[i]] });
+  // typenVor: Typ je Auto (Reihenfolge des Gegnerplans); nr sagt danach, welches Auto auf dem Startplatz steht. Wie gut einer ist, wird je Rennen gelost.
+  function nfStartfeld(n, typenVor) {
+    const echt = vfNpcStufe() === 'realistisch', typen = typenVor || nfTypenFeld(n), spanne = echt ? 0.022 : n <= 3 ? 0.012 : 0.016, mitte = echt ? 0.985 : n <= 3 ? 0.975 : 0.953, l = [];
+    for (let i = 0; i < n; i++) l.push({ nr: i, typ: typen[i], tempo: (n > 1 ? spanne * (1 - 2 * i / (n - 1)) : 0) + NF_TYP_TEMPO[typen[i]] });
     const schnitt = l.reduce((a, x) => a + x.tempo, 0) / Math.max(1, n);
     for (const x of l) { x.tempo = mitte + x.tempo - schnitt; x.quali = x.tempo + nfGauss() * 0.010; }
     return l.sort((a, b) => b.quali - a.quali);
