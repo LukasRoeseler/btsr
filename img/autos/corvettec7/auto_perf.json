@@ -814,5 +814,76 @@
   "steer_hr_sub5_steer_rubber_0",
   "steer_hr_sub6_steer_label_0"
  ],
- "lod": "Performance-Fassung: 52676 statt 112998 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 52676 statt 112998 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "wiper_sub0_ext_wiper_0",
+  "pivot": [
+   0.668,
+   0.8007,
+   0.4796
+  ],
+  "gelenk": [
+   0.4624,
+   0.794,
+   0.5916
+  ],
+  "unten": [
+   0.6911,
+   0.8018,
+   0.4667
+  ],
+  "oben": [
+   0.2337,
+   0.7862,
+   0.7165
+  ],
+  "achse": [
+   0.2922,
+   0.8458,
+   0.4464
+  ],
+  "winkel": [
+   -102.0,
+   0.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.6498,
+    0.7939,
+    0.4851
+   ],
+   [
+    0.557,
+    0.8003,
+    0.5412
+   ],
+   [
+    0.4499,
+    0.7988,
+    0.6009
+   ],
+   [
+    0.3389,
+    0.7911,
+    0.6592
+   ],
+   [
+    0.238,
+    0.7774,
+    0.7085
+   ]
+  ],
+  "blatt": "wiper_sub1_ext_wiper_0",
+  "art": "mono",
+  "glasZ0": 0.3062,
+  "glasY": [
+   0.977971,
+   -0.445409,
+   -0.14962,
+   -0.080324,
+   -0.036868,
+   -0.334332
+  ]
+ }
 }

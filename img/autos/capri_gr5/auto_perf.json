@@ -479,5 +479,76 @@
  "cockpitAusblenden": [
   "Object_78_PAINT_FLAT1_CPIT"
  ],
- "lod": "Performance-Fassung: 39916 statt 98766 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 39916 statt 98766 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "Object_98_MISC_SKIN",
+  "pivot": [
+   0.0007,
+   0.717,
+   0.6586
+  ],
+  "gelenk": [
+   -0.0214,
+   0.8827,
+   0.438
+  ],
+  "unten": [
+   0.0007,
+   0.7135,
+   0.6764
+  ],
+  "oben": [
+   -0.0434,
+   1.0519,
+   0.1997
+  ],
+  "achse": [
+   -0.0007,
+   0.7796,
+   0.6263
+  ],
+  "winkel": [
+   -50.0,
+   50.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0051,
+    0.7331,
+    0.6478
+   ],
+   [
+    -0.0089,
+    0.7953,
+    0.55
+   ],
+   [
+    -0.0196,
+    0.8811,
+    0.4374
+   ],
+   [
+    -0.0304,
+    0.9629,
+    0.3287
+   ],
+   [
+    -0.0407,
+    1.0532,
+    0.215
+   ]
+  ],
+  "blatt": null,
+  "art": "mono",
+  "glasZ0": 0.4953,
+  "glasY": [
+   0.816296,
+   -0.79755,
+   -0.071962,
+   -0.029853,
+   0.161095,
+   -0.38028
+  ]
+ }
 }

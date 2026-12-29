@@ -29,9 +29,19 @@
    "gruppe": "auto",
    "tex": "tx_chassis.webp",
    "ecke0": 27516,
-   "ecken": 7126,
+   "ecken": 6891,
    "index0": 93588,
-   "indizes": 14997
+   "indizes": 14661
+  },
+  {
+   "name": "WISCHER_ORIG_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_chassis.webp",
+   "ecke0": 34407,
+   "ecken": 235,
+   "index0": 108249,
+   "indizes": 336
   },
   {
    "name": "Huracan_Calipers",
@@ -300,6 +310,77 @@
     "tex": "huracangt3_livree_magenta83.webp",
     "vorschau": "vorschau_magenta83.webp"
    }
+  ]
+ },
+ "wischer": {
+  "arm": "WISCHER_ORIG_0",
+  "pivot": [
+   0.0057,
+   0.6827,
+   1.3513
+  ],
+  "gelenk": [
+   -0.3332,
+   0.736,
+   1.196
+  ],
+  "unten": [
+   0.0085,
+   0.6872,
+   1.3501
+  ],
+  "oben": [
+   -0.675,
+   0.7848,
+   1.0419
+  ],
+  "achse": [
+   -0.0265,
+   0.888,
+   0.4591
+  ],
+  "winkel": [
+   -65.3,
+   0.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.0187,
+    0.6805,
+    1.3434
+   ],
+   [
+    -0.2243,
+    0.7168,
+    1.2464
+   ],
+   [
+    -0.277,
+    0.7287,
+    1.215
+   ],
+   [
+    -0.4903,
+    0.7593,
+    1.119
+   ],
+   [
+    -0.663,
+    0.7777,
+    1.0421
+   ]
+  ],
+  "blatt": null,
+  "art": "mono",
+  "glasZ0": 1.3243,
+  "glasY": [
+   0.680452,
+   -0.512363,
+   0.034477,
+   -0.054269,
+   -0.011441,
+   -0.132814
   ]
  }
 }

@@ -1134,5 +1134,80 @@
   "Object_97",
   "Object_99"
  ],
- "lod": "Performance-Fassung: 66741 statt 138137 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 66741 statt 138137 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "Object_231",
+  "pivot": [
+   0.4444,
+   0.7334,
+   1.0328
+  ],
+  "gelenk": [
+   0.3744,
+   0.7202,
+   1.0571
+  ],
+  "unten": [
+   0.6872,
+   0.7321,
+   0.9115
+  ],
+  "oben": [
+   0.1659,
+   0.7123,
+   1.1542
+  ],
+  "achse": [
+   0.1503,
+   0.8736,
+   0.4629
+  ],
+  "winkel": [
+   -102.0,
+   0.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.67,
+    0.7248,
+    0.9156
+   ],
+   [
+    0.5484,
+    0.7233,
+    0.9821
+   ],
+   [
+    0.4429,
+    0.7213,
+    1.0294
+   ],
+   [
+    0.3115,
+    0.7224,
+    1.0817
+   ],
+   [
+    0.1769,
+    0.7067,
+    1.1439
+   ]
+  ],
+  "blatt": "Object_233",
+  "blattTeile": [
+   "Object_233",
+   "Object_235"
+  ],
+  "art": "mono",
+  "glasZ0": 0.8859,
+  "glasY": [
+   0.817785,
+   -0.48839,
+   -0.136923,
+   -0.151077,
+   0.014073,
+   -0.187307
+  ]
+ }
 }

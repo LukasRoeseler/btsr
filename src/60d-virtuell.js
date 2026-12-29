@@ -9058,8 +9058,17 @@
     if (meta) {
       if (meta.lenkrad && Array.isArray(meta.lenkrad.teile) && meta.lenkrad.teile.indexOf(t.name) >= 0) t._lenkrad = true;
       if (meta.wischer) {
-        if (t.name === meta.wischer.arm) t._wischer = 'arm';
-        else if (t.name === meta.wischer.blatt) t._wischer = 'blatt';
+        if (Array.isArray(meta.wischer.paare)) {
+          for (let wi = 0; wi < meta.wischer.paare.length; wi++) {
+            const wp = meta.wischer.paare[wi];
+            if (!wp) continue;
+            if (t.name === wp.arm || (Array.isArray(wp.armTeile) && wp.armTeile.indexOf(t.name) >= 0)) t._wischer = 'arm' + wi;
+            else if (t.name === wp.blatt || (Array.isArray(wp.blattTeile) && wp.blattTeile.indexOf(t.name) >= 0)) t._wischer = 'blatt' + wi;
+          }
+        } else {
+          if (t.name === meta.wischer.arm || (Array.isArray(meta.wischer.armTeile) && meta.wischer.armTeile.indexOf(t.name) >= 0)) t._wischer = 'arm';
+          else if (t.name === meta.wischer.blatt || (Array.isArray(meta.wischer.blattTeile) && meta.wischer.blattTeile.indexOf(t.name) >= 0)) t._wischer = 'blatt';
+        }
       }
       if (Array.isArray(meta.cockpitAusblenden) && meta.cockpitAusblenden.indexOf(t.name) >= 0) t._fahrer = true;
     }
@@ -15321,10 +15330,12 @@
     // v2.1.27: Exakte Scheiben- & Wischer-Uniforms fuer das aktuelle Modell M sowie uInnenPass im Cockpit aktiv lassen!
     if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
     if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
-      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0.7], g2: [0, 0.25, 0.87, 0] };
+      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0], g2: [0, 0, 0.25, 0], wB: [0, 1, 0, 0], g2B: [0, 0, 0.25, 0] };
       gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
       if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
       if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
+      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
     }
     gl.enable(gl.BLEND); if (T.u3) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     // v1.7.32 / v2.1.30: Aussen Glas leicht nach vorn; im Cockpit minimal nach aussen (+1,4 cm radial) & hinter Coplanar-Blenden,
@@ -15855,7 +15866,7 @@
   let vfNeigMitte = null;
   const vfIstIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function vfNeigenEreignis(e) {
-    if (!VF.aktiv || VF.laedt || VF.hubschrauber || vfTouchModus() !== 'neigen') return;
+    if (!VF.aktiv || VF.laedt || VF.hubschrauber || VF.touchMotoActive || vfTouchModus() !== 'neigen') return;
     const g = e.accelerationIncludingGravity;
     if (!g || typeof g.x !== 'number' || typeof g.y !== 'number') return;
     const ang = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (+window.orientation || 0);
@@ -15868,9 +15879,19 @@
   function vfTouchElement() { return VF.schicht ? VF.schicht.querySelector('.vf-touch') : null; }
   function vfTouchAnzeigen(an) {
     const el = vfTouchElement(), m = vfTouchModus(), heli = !!VF.hubschrauber;
+    const moto = !heli && typeof vfIstMotorrad === 'function' && vfIstMotorrad();
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
-    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse()); }
+    // v2.1.34: Bei Motorraedern bleibt links ein 2D-Touch-Feld fuer Lenken + Vor-/Zuruecklehnen aktiv (auch im Neigen-Modus).
+    if (el) {
+      el.hidden = !an;
+      el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli);
+      el.classList.toggle('vf-touch-heli-an', heli);
+      el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse());
+      el.classList.toggle('vf-touch-moto', moto);
+      const lbl = el.querySelector('.vf-touch-lenk-txt');
+      if (lbl) lbl.textContent = moto ? (t('Lenken') + ' · ' + t('Lehnen')) : t('Lenken');
+    }
     if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
@@ -15944,13 +15965,15 @@
         const cx = rect.left + rect.width / 2, r = rect.width / 2;
         if (!(r > 0)) return;   // verborgen (Groesse 0): sonst 0/0 = NaN als Lenkwert
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
-        applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
-        let dyVis = 0;
-        if (typeof vfIstMotorrad === 'function' && vfIstMotorrad()) {
-          const cy = rect.top + rect.height / 2, ry = rect.height / 2;
+        const istMoto = typeof vfIstMotorrad === 'function' && vfIstMotorrad();
+        if (istMoto) VF.touchMotoActive = true;
+        applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve; bei Motorraedern links Lenken + Lehnen!
+        let dyVis = 0, ry = rect.height / 2;
+        if (istMoto) {
+          const cy = rect.top + ry;
           const dy = ry > 0 ? Math.max(-1, Math.min(1, (e.clientY - cy) / ry)) : 0;
           const m = Math.abs(dy);
-          VF.touchMotoLeanY = m > 0.18 ? -Math.sign(dy) * Math.min(1, (m - 0.18) / 0.82) : 0;
+          VF.touchMotoLeanY = m > 0.10 ? -Math.sign(dy) * Math.min(1, (m - 0.10) / 0.90) : 0;
           dyVis = dy;
         } else {
           VF.touchMotoLeanY = 0;
@@ -15959,14 +15982,16 @@
         if (kn) {
           const maxX = Math.max(0, (lenk.clientWidth - kn.offsetWidth) / 2);
           const maxY = Math.max(0, (lenk.clientHeight - kn.offsetHeight) / 2);
-          kn.style.transform = dyVis
-            ? ('translate(' + (dx * Math.min(r * 0.55, maxX)) + 'px,' + (dyVis * Math.min(rect.height * 0.28, maxY)) + 'px)')
-            : ('translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)');
+          const frac = istMoto ? 0.62 : 0.55;
+          kn.style.transform = istMoto
+            ? ('translate(' + (dx * Math.min(r * frac, maxX)) + 'px,' + (dyVis * Math.min(ry * frac, maxY)) + 'px)')
+            : ('translateX(' + (dx * Math.min(r * frac, maxX)) + 'px)');
         }
       };
       const los = (e) => {
         if (zeiger === null || (e.pointerId !== undefined && e.pointerId !== zeiger)) return;
         zeiger = null;
+        VF.touchMotoActive = false;
         releaseSteerInput(SRC.TOUCH);
         VF.touchMotoLeanY = 0;
         const kn = lenk.querySelector('.vf-touch-knauf');
@@ -16541,7 +16566,7 @@
       + '<button type="button" class="vf-z-raum" data-vf="z-raum">' + t('Zurück zum Raum') + '</button></div>'
       + '<span class="vf-kamfrei" hidden data-i18n-skip>' + t('Kamera frei') + ' · R3 / V: ' + t('Standard') + ' <span class="wip-tag">WIP</span></span>'
       // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
-      + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Lenken') + '</span></div>'
+      + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-moto-vor">&#9650; ' + t('Vor') + '</span><span class="vf-touch-hinweis vf-touch-lenk-txt">' + t('Lenken') + '</span><span class="vf-touch-hinweis vf-touch-moto-zurueck">&#9660; ' + t('Zurück') + '</span></div>'
       + '<div class="vf-touch-gas"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-gas-oben">' + t('Gas') + '</span><span class="vf-touch-hinweis vf-touch-gas-unten">' + t('Bremse') + '</span></div>'
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
@@ -16667,7 +16692,7 @@
     }
     vfHudBauen(schicht);
     vfCockpitHudKlasse();
-    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0;
+    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0; VF.touchMotoActive = false;
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;

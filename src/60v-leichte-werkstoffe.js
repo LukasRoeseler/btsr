@@ -260,8 +260,8 @@
       + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vln = n;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
     const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying vec3 vln; uniform vec3 auge;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass; uniform float ckPass; uniform float uInnenPass; uniform float uBremsGlut;'
-      + 'uniform float uZeit; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2;'
-      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(false) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
+      + 'uniform float uZeit; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
+      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(false) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + (q ? (vfGl2HwSchatten(gl)
         ? 'varying vec3 vsp; uniform highp sampler2DShadow sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
           + 'float autoSchatten(vec3 s){ if (s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0; float t = 0.5 / schG.x, z = s.z - schG.y;'
@@ -288,7 +288,7 @@
       + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
       + ' if (nass > 0.02 && glas > 0.05 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && w < 36.0 && klebeFolie < 0.98) {'
       + '  float dFade = (1.0 - smoothstep(14.0, 36.0, w)) * (1.0 - klebeFolie);'
-      + '  vec4 wm = wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, nass);'
+      + '  vec4 wm = wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass);'
       + '  vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
       + '  vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
       + '  N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * (0.40 * nass * dFade));'

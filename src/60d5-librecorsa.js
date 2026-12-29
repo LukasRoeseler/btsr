@@ -1257,11 +1257,14 @@
     vwkaefer:    'kaefer',
   };
   const LC_ECHT_LAYOUT_ART = { front: 'front', mid: 'mitte', rear: 'heck' };
-  // v2.1.24 (Vorschlag B): Echt-Bahn-Skalierung knapp unter Sport/Pacejka (4.0) fuer echte BLE-Autos:
-  // 4.35 -> 100 km/h ~ 31 %, 200 km/h ~ 62 %, 275 km/h GT3 ~ 86 % BLE-Gas, 330 km/h F1 = 100 %.
-  // +12 % Echt-Bahn-Antritt (nur im echten BLE-Modus; virtuelles LibreCorsa bleibt 1:1 unveraendert!).
-  const LC_ECHT_VOLL_KMH = 4.35;
-  const LC_ECHT_LEISTUNG_FAKTOR = 1.12;
+  // v2.1.34: Echt-Bahn-Skalierung fuer echte BLE-Autos lebhafter abgestimmt (vorher 4.35 / 1.12x war auf
+  // echten Bahnen zu traege): 3.55 -> 100 km/h ~ 38 %, 150 km/h ~ 57 %, 200 km/h ~ 76 %, 260 km/h GT3 ~ 100 %.
+  // +28 % Echt-Bahn-Antritt, +12 % Bremse & direkteres Pedal (nur im echten BLE-Modus; virtuelles LibreCorsa 1:1!).
+  const LC_ECHT_VOLL_KMH = 3.55;
+  const LC_ECHT_LEISTUNG_FAKTOR = 1.28;
+  const LC_ECHT_BREMS_FAKTOR = 1.12;
+  const LC_ECHT_GAS_AUF = 17, LC_ECHT_GAS_AB = 22;
+  const LC_ECHT_BREMS_AUF = 22, LC_ECHT_BREMS_AB = 24;
   function lcEchtVollKmh(cfg) {
     const f = cfg && cfg.lcEchtTempo > 0 ? Math.max(0.8, Math.min(1.2, cfg.lcEchtTempo)) : 1;
     return LC_ECHT_VOLL_KMH / f;
@@ -1377,7 +1380,7 @@
     const bias = st.setupBias > 0 ? st.setupBias : (cfg.brakeBias || 0.62);
     E.bremsV = bias > 0.4 && bias < 0.85 ? Math.max(0.55, Math.min(0.76, W.bremsV + (bias - 0.62) * 0.8)) : W.bremsV;
     const bremsSlider = Math.max(0.25, Math.min(2.5, (cfg.brakeDecelBase || 0.72) / 0.72));
-    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider;
+    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider * LC_ECHT_BREMS_FAKTOR;
     E.grip = cfg.gripScale > 0 ? cfg.gripScale : 1;
     E.nass = (typeof weather !== 'undefined' && weather === 'rain') || E.grip < 0.75;
     E.warm = cfg.tyreEffect > 0;
@@ -1412,8 +1415,8 @@
         g = 0;
         if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
       }
-      E.gas += Math.max(-h * 16, Math.min(h * 11, g - E.gas));
-      E.bremse += Math.max(-h * 18, Math.min(h * 15, b - E.bremse));
+      E.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, g - E.gas));
+      E.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, b - E.bremse));
       if (g < 0.02 && b < 0.14 && st.driveMode !== 'neutral' && Math.abs(z.vx) < 1.1) E.bremse = Math.max(E.bremse, 0.14);
 
       vfLpGetriebe(z, E, st, engine, h);
@@ -1563,7 +1566,7 @@
       // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
       // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
       const kmhReal = vxAbs * 3.6;
-      const tempoF = 1 / (1 + 0.78 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
+      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
       // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
       const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
       const gRef = 1.68 + 1.2e-4 * v2;

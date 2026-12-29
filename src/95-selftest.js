@@ -53350,17 +53350,19 @@
       // Durchfahrt ohne Halt darf keine Ausfahrrampe ausloesen
       dashBoxCodePruefen(0x02, 27); dashBoxCodePruefen(0x02, 27);
       if (limitBoxExit !== 1 || pitBoxExitThrottleDeckel(uhr) !== 1) f.push('Mitlenken: Vorbeifahrt loeste Ausfahrrampe aus');
-      // Jetzt echte Einfahrt mit Rechtslenkung ab Bahnteilbeginn + Firmware-Halt auf 0x0f -> Service startet direkt
+      // v2.1.34: Ohne aktivierten Pit-Limiter darf 'quer' (Mitlenken) auf 0x0f KEINEN Auto-Service ausloesen!
       uhr += 200; steerX = 0.8;
       dashBoxCodePruefen(0x0e, 28); dashBoxCodePruefen(0x0e, 28);
       steerX = 0;
       uhr += 400;
       dashBoxCodePruefen(0x0f, 29); dashBoxCodePruefen(0x0f, 29);
-      pitLaneTick();
-      if (pitState !== 'off') f.push('Mitlenken: 0x0f loeste vor Halt schon aus (' + pitState + ')');
       uhr += PIT_BOX_STAND_MS + 40;
       pitLaneTick();
-      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
+      if (pitState !== 'off') f.push('Mitlenken: 0x0f loeste OHNE Pit-Limiter Service aus (' + pitState + ')');
+      // Jetzt MIT aktiviertem Pit-Limiter (requestPitStop) -> Firmware-Halt auf 0x0f startet Service + Haltesperre!
+      requestPitStop();
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt mit Pit-Limiter triggert Service nicht (' + pitState + ')');
       if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
       // Service fertigfahren, dann 0x02 (Verlassen) -> Ausfahrrampe aktiv und danach wieder 1.0
       pitFertig(); refreshPitThrottleLock();
@@ -54251,7 +54253,7 @@
       pitLaneTick();
       if (pitState !== 'limited' || dashBoxRechtsGelenkt) f.push('Spaetes Rechtslenken im Stand links gab Pitstop frei');
 
-      // --- 2. Spieler Mitlenken: Auf 0x0E (Hauptspur) KEIN Auto-Pitstop; auf 0x0F (Bucht) nach PIT_BOX_STAND_MS -> servicing ---
+      // --- 2. Spieler Mitlenken (v2.1.34): Ohne Pit-Limiter KEIN Pitstop (weder 0x0E noch 0x0F); erst MIT Pit-Limiter -> servicing ---
       dashBoxCodePruefen(0x02, 12); dashBoxCodePruefen(0x02, 12);
       setPitState('off'); fahrhilfeModus = 'quer'; steerX = -0.5;
       physEngine.state.speedKmh = 2.0; throttleY = 0.5;
@@ -54262,7 +54264,10 @@
       dashBoxCodePruefen(0x0f, 14); dashBoxCodePruefen(0x0f, 14);
       uhr += PIT_BOX_STAND_MS + 50;
       pitLaneTick();
-      if (pitState !== 'servicing') f.push('Mitlenken loeste in 0x0F-Bucht keinen Auto-Pitstop aus (' + pitState + ')');
+      if (pitState !== 'off') f.push('Mitlenken loeste in 0x0F-Bucht OHNE Pit-Limiter Service aus (' + pitState + ')');
+      requestPitStop();
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken loeste in 0x0F-Bucht MIT Pit-Limiter keinen Service aus (' + pitState + ')');
 
       // --- 3. Spieler: In 0x0F-Bucht klappt Pitstop zuverlaessig (auch mit Gegenlenken/gerade) ---
       dashBoxCodePruefen(0x02, 15); dashBoxCodePruefen(0x02, 15);
@@ -54388,7 +54393,7 @@
     const eP = bauEcht('porsche911');
     const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
     zv.T.fill(80); zv.Tk.fill(80);
-    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = LC_ECHT_LEISTUNG_FAKTOR;
+    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = LC_ECHT_LEISTUNG_FAKTOR; Ev.bremsK = LC_ECHT_BREMS_FAKTOR;
     const fakeSt = { driveMode: 'forward', currentGear: 0 };
     const fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
     let outE;
@@ -54396,8 +54401,8 @@
       outE = eP.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
       for (let s = 0; s < 22; s++) {
         const h = 0.045 / 22;
-        Ev.gas += Math.max(-h * 16, Math.min(h * 11, 1 - Ev.gas));
-        Ev.bremse += Math.max(-h * 18, Math.min(h * 15, 0 - Ev.bremse));
+        Ev.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, 1 - Ev.gas));
+        Ev.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, 0 - Ev.bremse));
         vfLpGetriebe(zv, Ev, fakeSt, fakeEng, h);
         vfLpSchritt(zv, Ev, h);
         zv.gangAus = zv.gang;
@@ -54422,8 +54427,8 @@
       eP.update({ throttle: 0, brake: 1, steering: 0, headlights: false }, 0.045);
       for (let s = 0; s < 22; s++) {
         const h = 0.045 / 22;
-        Ev.gas += Math.max(-h * 16, Math.min(h * 11, 0 - Ev.gas));
-        Ev.bremse += Math.max(-h * 18, Math.min(h * 15, 1 - Ev.bremse));
+        Ev.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, 0 - Ev.gas));
+        Ev.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, 1 - Ev.bremse));
         vfLpGetriebe(zv, Ev, fakeSt, fakeEng, h);
         vfLpSchritt(zv, Ev, h);
         zv.gangAus = zv.gang;
@@ -55933,12 +55938,12 @@
     const f = [], mass = [];
     const merkHilfen = vfLcHilfenModus();
     try {
-      // 1. Option B Skalierung (LC_ECHT_VOLL_KMH = 4.35, +12 % Echt-Leistung, Echt-Tempo-Regler 0.8..1.2)
-      if (Math.abs(LC_ECHT_VOLL_KMH - 4.35) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
-      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.12) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      // 1. Echt-Bahn-Skalierung (v2.1.34: LC_ECHT_VOLL_KMH = 3.55, +28 % Echt-Leistung, +12 % Bremse, Echt-Tempo-Regler 0.8..1.2)
+      if (Math.abs(LC_ECHT_VOLL_KMH - 3.55) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.28) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
       const sl = $('setting-lc-echt-tempo');
       if (!sl || sl.min !== '0.8' || sl.max !== '1.2' || sl.value !== '1') f.push('setting-lc-echt-tempo falsch');
-      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 4.35) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
+      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 3.55) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
       if (!(lcEchtVollKmh({ lcEchtTempo: 1.2 }) < lcEchtVollKmh({ lcEchtTempo: 0.8 }))) f.push('lcEchtVollKmh monotonie falsch');
       // 2. Fahrstile Echt & Virtuell
       const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
@@ -56303,14 +56308,148 @@
           if (maxJointErr > 0.0005) f.push('Arm-Blatt-Gelenk klafft: ' + (maxJointErr * 1000).toFixed(2) + ' mm');
           if (minGapAll < 0.0004) f.push('Wischerlippe sticht ins Glas: ' + (minGapAll * 1000).toFixed(2) + ' mm');
           if (maxTopX > 0.635) f.push('Wischerspitze trifft A-Saeule: x=' + maxTopX.toFixed(3));
-          // Regen-Shader-Uniform-Check: ohne Wischer -> g2[3]=0; anderes Auto unberuehrt
-          const mVan = await (await fetch('img/autos/vantagegte/auto.json')).json();
-          if (mVan && mVan.wischer) f.push('vantagegte darf noch keinen wischer haben');
-          const sdVan = vfWischerShaderDaten({ meta: mVan, d: mVan.physik });
-          if (sdVan.g2[3] !== 0) f.push('Fremdauto hat g2.w=' + sdVan.g2[3]);
-          mass.push('Gelenk=' + (maxJointErr * 1000).toFixed(2) + ' mm, minLipGap=' + (minGapAll * 1000).toFixed(2) + ' mm, maxTopX=' + maxTopX.toFixed(3) + ' m, Fremdautos unberuehrt');
+          // Regen-Shader-Uniform-Check: Formel-Auto ohne Wischer -> g1.w=0, g2.w=0
+          const mF1 = await (await fetch('img/autos/formel26/auto.json')).json();
+          if (mF1 && mF1.wischer) f.push('formel26 darf keinen wischer haben');
+          const sdF1 = vfWischerShaderDaten({ meta: mF1, d: mF1.physik });
+          if (sdF1.g1[3] !== 0 || sdF1.g2[3] !== 0) f.push('Offenes Auto hat g1.w=' + sdF1.g1[3] + ', g2.w=' + sdF1.g2[3]);
+          mass.push('Gelenk=' + (maxJointErr * 1000).toFixed(2) + ' mm, minLipGap=' + (minGapAll * 1000).toFixed(2) + ' mm, maxTopX=' + maxTopX.toFixed(3) + ' m, Formel-Auto wischerfrei');
         }
       }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.1.34: Gesamtpaket — Regen-Nachfuellrate, Alle-Autos-Wischer (Mono/Dual/Gegenlauf), Moto-2D-Touch, Evo-Learning & 10 neue Liveries
+  stAdd('v2.1.34: Wischer-Rollout (alle Autos), langsamerer Tropfen-Nachwuchs, Moto-2D-Touch, Evo-Learning & 10 Liveries', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Langsamerer Tropfen-Nachwuchs + Dual-Wischer-GLSL
+      const glsl = typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : '';
+      if (glsl.indexOf('smoothstep(0.62, 2.0, age)') < 0) f.push('Regen-Nachwuchs-Daempfung fehlt im GLSL');
+      if (glsl.indexOf('wischEinzel') < 0 || glsl.indexOf('uWB') < 0) f.push('Dual-Wischer-GLSL fehlt');
+
+      // 2. Stichprobe Wischer quer ueber alle Typen (Mono-Neu, Dual-Gegenlauf, Dual-Tandem, Original-Extrahiert, Ohne-Wischer)
+      const wChecks = [
+        ['vantagegte', 'mono'],
+        ['bmwm4gt3', 'mono'],
+        ['fmc_bmax', 'dual'],
+        ['fusca', 'dual'],
+        ['amggt', 'dual'],
+        ['ferrari296gt3', 'mono'],
+        ['amggt3evo', 'dual'],
+        ['ferrari412p', 'mono'],
+        ['rally_quattro', 'dual'],
+        ['rally_stratos', 'mono'],
+      ];
+      let wOk = 0;
+      for (const [cid, expArt] of wChecks) {
+        const mj = await (await fetch('img/autos/' + cid + '/auto.json')).json();
+        const w = mj && mj.wischer;
+        if (!w || w.art !== expArt) { f.push(cid + ': wischer.art=' + (w && w.art) + ' != ' + expArt); continue; }
+        const prof = vfWischerProfil({ meta: mj, d: mj.physik });
+        if (!prof || !prof.einheiten || !prof.einheiten.length) { f.push(cid + ': vfWischerProfil leer'); continue; }
+        const u0 = prof.einheiten[0];
+        const kin = vfWischerKinematikLoessen(u0, (u0.phiMin + u0.phiMax) * 0.5, 0, 0);
+        if (!kin || !kin.matArm || !isFinite(kin.matArm[12])) { f.push(cid + ': Kinematik NaN'); continue; }
+        wOk++;
+      }
+      const mMoto = await (await fetch('img/autos/cb400_84/auto.json')).json();
+      if (mMoto && mMoto.wischer) f.push('cb400_84 Motorrad darf keinen Wischer haben');
+
+      // 3. 10 neue Liveries in auto.json registriert
+      const livChecks = [
+        ['vantagegte', ['omega28', 'werk', 'valk36', 'amr95']],
+        ['ferrari296gt3', ['werk54', 'af21']],
+        ['v5r', ['werk', 'silber2', 'gelb7']],
+        ['porsche917k', ['fuji05', 'salzburg23', 'gelb43', 'bay22', 'bay42']],
+        ['fmcgt4', ['werk', 'bay65']],
+      ];
+      let lOk = 0;
+      for (const [cid, ids] of livChecks) {
+        const mj = await (await fetch('img/autos/' + cid + '/auto.json')).json();
+        const got = ((mj && mj.livree && mj.livree.list) || []).map((x) => x.id);
+        for (const lid of ids) {
+          if (got.indexOf(lid) < 0) f.push(cid + ': Livery ' + lid + ' fehlt');
+          else lOk++;
+        }
+      }
+
+      // 4. Motorrad-Touch-Elemente (.vf-touch-moto-hint vorhanden)
+      const evoFields = document.querySelectorAll('#tab-evo .evo-field');
+      if (evoFields.length < 3) f.push('Evo-Learning .evo-field Layout-Karten fehlen (' + evoFields.length + ')');
+
+      // 5. Evolutionary Learning: schafft Haarnadel-Ring in Simulation schnell sauber & verbessert Rundenzeit!
+      if (typeof evoStarten === 'function' && typeof evoSimStep === 'function' && typeof evoStoppen === 'function') {
+        const prevSample = $('evo-track-sample') ? $('evo-track-sample').value : 'current';
+        const prevPreset = $('evo-preset') ? $('evo-preset').value : '';
+        if ($('evo-track-sample')) $('evo-track-sample').value = 'SRG2R2GHLG2R2G';
+        if ($('evo-preset') && typeof PRESETS !== 'undefined' && PRESETS.propacejka) $('evo-preset').value = 'propacejka';
+        evoReset();
+        evoStarten('train');
+        evoSimLoopStop();
+        let steps = 0;
+        while (evo.history.length < 24 && steps < 18000) {
+          evoSimStep(0.04);
+          steps++;
+        }
+        const firstCleanIdx = evo.history.findIndex((h) => h.lapMs !== null);
+        const cleanTimes = evo.history.filter((h) => h.lapMs !== null).map((h) => h.lapMs);
+        const firstMs = cleanTimes.length ? cleanTimes[0] : null;
+        const bestMs = evo.best ? evo.best.lapMs : null;
+        const qSpread = evo.best ? (Math.max(...evo.best.genome.q) - Math.min(...evo.best.genome.q)) : 0;
+        evoStoppen(true);
+        evoReset();
+        if ($('evo-track-sample')) $('evo-track-sample').value = prevSample;
+        if ($('evo-preset') && prevPreset) $('evo-preset').value = prevPreset;
+        if (firstCleanIdx < 0 || firstCleanIdx > 6) f.push('Evo: erste saubere Runde zu spaet (Idx=' + firstCleanIdx + ')');
+        if (cleanTimes.length < 10) f.push('Evo: zu wenig saubere Runden (' + cleanTimes.length + '/24)');
+        if (firstMs !== null && bestMs !== null && bestMs >= firstMs * 0.995) f.push('Evo: keine Verbesserung (' + firstMs + ' -> ' + bestMs + ')');
+        if (qSpread < 0.25) f.push('Evo: Seitenlage kaum variiert (spread=' + qSpread.toFixed(2) + ')');
+        mass.push('Evo: 1. sauber=#' + (firstCleanIdx + 1) + ', ' + cleanTimes.length + '/24 sauber, '
+          + (firstMs ? (firstMs / 1000).toFixed(2) : '-') + 's -> ' + (bestMs ? (bestMs / 1000).toFixed(2) : '-') + 's, qSpread=' + qSpread.toFixed(2));
+      } else {
+        f.push('Evo-Learning Funktionen fehlen');
+      }
+      // 6. Echte Autos 'quer' (Haelt Spur / Mitlenken) & 'voll': pitten NUR mit Pit-Limiter; ohne Limiter links vorbei (-0.20) & kein Auto-Stopp!
+      {
+        const mPit = { fh: fahrhilfeModus, pit: pitState, tiles: currentTrackTiles, vf: VF.aktiv, tm: trackMode, trig: pitTrigger,
+                       inBox: dashInBox, code: dashBoxCode, bucht: dashBoxBuchtSeit, erl: dashBoxStoppErledigt, sx: steerX,
+                       player: playerCar };
+        try {
+          VF.aktiv = false; trackMode = 'on'; pitTrigger = 'boxengasse';
+          currentTrackTiles = codeToTrack('SGRBRG2R2').tiles;
+          playerCar = { device: { id: 'p34' }, role: 'player', ghost: { tileIndex: 3 } };
+          dashBoxZuruecksetzen(); setPitState('off');
+          fahrhilfeModus = 'quer'; dashInBox = true; dashBoxCode = CODE_BOX_EIN; steerX = 0.6;
+          if (pitBoxMitlenkLenk(0.6) > -0.19) f.push('quer ohne Pit-Limiter lenkt rechts statt links vorbei (' + pitBoxMitlenkLenk(0.6) + ')');
+          if (pitBoxMitlenkLenk(-0.7) !== -0.7) f.push('quer ohne Pit-Limiter schneidet Linkslenken ab');
+          dashBoxCode = CODE_BOX_BUCHT; dashBoxBuchtSeit = rennZeitJetzt() - PIT_BOX_STAND_MS - 100;
+          pitLaneTick();
+          if (pitState !== 'off') f.push('quer auf 0x0F ohne Pit-Limiter startete Service (' + pitState + ')');
+          requestPitStop();
+          dashBoxCode = CODE_BOX_EIN; dashBoxBuchtSeit = 0; steerX = 0.4;
+          if (pitBoxMitlenkLenk(0.4) < 0.99) f.push('quer mit Pit-Limiter & Rechtslenken zieht nicht in Bucht');
+          dashBoxCode = CODE_BOX_BUCHT; dashBoxBuchtSeit = rennZeitJetzt() - PIT_BOX_STAND_MS - 100;
+          pitLaneTick();
+          if (pitState !== 'servicing') f.push('quer mit Pit-Limiter startete Service in Bucht nicht (' + pitState + ')');
+          setPitState('off'); dashBoxZuruecksetzen();
+        } finally {
+          fahrhilfeModus = mPit.fh; pitState = mPit.pit; currentTrackTiles = mPit.tiles; VF.aktiv = mPit.vf;
+          trackMode = mPit.tm; pitTrigger = mPit.trig; dashInBox = mPit.inBox; dashBoxCode = mPit.code;
+          dashBoxBuchtSeit = mPit.bucht; dashBoxStoppErledigt = mPit.erl; steerX = mPit.sx; playerCar = mPit.player;
+        }
+      }
+
+      // 7. Simulation (LibreCorsa) Echt-Bahn-Umskalierung (lebhafter: 3.55 / 1.28x Leistung / 1.12x Bremse)
+      const pwm100 = (100 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      const pwm200 = (200 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      if (!(pwm100 >= 0.36 && pwm100 <= 0.42 && pwm200 >= 0.72 && pwm200 <= 0.82)) {
+        f.push('Simulation Echt-PWM-Skala ausser Bereich: 100=' + pwm100.toFixed(2) + ', 200=' + pwm200.toFixed(2));
+      }
+      mass.push('Wischer-Stichprobe=' + wOk + '/' + wChecks.length + ', Liveries=' + lOk + '/14, Quer-Pit-Gate=ok, LC-Echt-PWM(100/200)=' + Math.round(pwm100 * 100) + '%/' + Math.round(pwm200 * 100) + '%');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

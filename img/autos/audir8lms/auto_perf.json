@@ -1572,5 +1572,76 @@
   "RPM_LED_8_2_INT_LEDS_0",
   "RPM_LED_9_2_INT_LEDS_0"
  ],
- "lod": "Performance-Fassung: 55618 statt 123443 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 55618 statt 123443 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "GEO_wiper_2_EXT_Wipers_0",
+  "pivot": [
+   -0.5242,
+   0.8098,
+   1.076
+  ],
+  "gelenk": [
+   -0.4427,
+   0.7831,
+   1.108
+  ],
+  "unten": [
+   -0.7024,
+   0.803,
+   0.9475
+  ],
+  "oben": [
+   -0.2695,
+   0.7699,
+   1.215
+  ],
+  "achse": [
+   -0.2364,
+   0.8369,
+   0.4937
+  ],
+  "winkel": [
+   0.0,
+   102.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.6878,
+    0.8017,
+    0.9514
+   ],
+   [
+    -0.6038,
+    0.7991,
+    1.0074
+   ],
+   [
+    -0.486,
+    0.7849,
+    1.0807
+   ],
+   [
+    -0.3671,
+    0.7815,
+    1.1538
+   ],
+   [
+    -0.2793,
+    0.7709,
+    1.2039
+   ]
+  ],
+  "blatt": "GEO_wiper_brush_2_EXT_Wipers_0",
+  "art": "mono",
+  "glasZ0": 0.9431,
+  "glasY": [
+   0.920581,
+   -0.536967,
+   -0.14572,
+   -0.229642,
+   -0.039388,
+   -0.126259
+  ]
+ }
 }

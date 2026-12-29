@@ -2551,6 +2551,42 @@
     "radTex": {
      "porsche917k_felge.webp": "porsche917k_felge_gold.webp"
     }
+   },
+   {
+    "id": "salzburg23",
+    "name": "Salzburg #23 (Rot / Weiß)",
+    "tex": "porsche917k_livree_salzburg23.webp",
+    "vorschau": "vorschau_salzburg23.webp",
+    "radTex": {
+     "porsche917k_felge.webp": "porsche917k_felge_schwarz.webp"
+    }
+   },
+   {
+    "id": "gelb43",
+    "name": "Solar #43 (Gelb / Rot)",
+    "tex": "porsche917k_livree_gelb43.webp",
+    "vorschau": "vorschau_gelb43.webp",
+    "radTex": {
+     "porsche917k_felge.webp": "porsche917k_felge_schwarz.webp"
+    }
+   },
+   {
+    "id": "bay22",
+    "name": "Bay #22 (Hellblau / Orange Dach)",
+    "tex": "porsche917k_livree_bay22.webp",
+    "vorschau": "vorschau_bay22.webp",
+    "radTex": {
+     "porsche917k_felge.webp": "porsche917k_felge_schwarz.webp"
+    }
+   },
+   {
+    "id": "bay42",
+    "name": "Bay #42 (Hellblau / Orange Streifen)",
+    "tex": "porsche917k_livree_bay42.webp",
+    "vorschau": "vorschau_bay42.webp",
+    "radTex": {
+     "porsche917k_felge.webp": "porsche917k_felge_schwarz.webp"
+    }
    }
   ]
  },
@@ -2602,6 +2638,81 @@
    244.9271011352539,
    0.01607929345805946,
    0.008650502385256961
+  ]
+ },
+ "wischer": {
+  "arm": "wiper_c1",
+  "pivot": [
+   -0.0841,
+   0.5745,
+   1.3426
+  ],
+  "gelenk": [
+   0.1492,
+   0.7177,
+   0.9966
+  ],
+  "unten": [
+   0.0948,
+   0.6312,
+   1.2215
+  ],
+  "oben": [
+   0.2036,
+   0.8043,
+   0.7718
+  ],
+  "achse": [
+   0.0544,
+   0.8895,
+   0.4537
+  ],
+  "winkel": [
+   0.0,
+   65.3
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0977,
+    0.6323,
+    1.2076
+   ],
+   [
+    0.1219,
+    0.6791,
+    1.1029
+   ],
+   [
+    0.1479,
+    0.7227,
+    0.998
+   ],
+   [
+    0.173,
+    0.7608,
+    0.8909
+   ],
+   [
+    0.2002,
+    0.7944,
+    0.7833
+   ]
+  ],
+  "armTeile": [
+   "wiper_c1",
+   "wiper_c2"
+  ],
+  "blatt": "wiper_c_b",
+  "art": "mono",
+  "glasZ0": 0.4151,
+  "glasY": [
+   0.94428,
+   -0.268942,
+   -0.169252,
+   -0.644504,
+   0.459904,
+   -2.2216
   ]
  }
 }

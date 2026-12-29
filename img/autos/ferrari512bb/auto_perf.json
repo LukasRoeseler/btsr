@@ -1858,5 +1858,76 @@
   "MIRRORS.001",
   "Object118.001"
  ],
- "lod": "Performance-Fassung: 89483 statt 234487 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 89483 statt 234487 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "wipers_a.001",
+  "pivot": [
+   -0.5244,
+   0.8359,
+   0.7021
+  ],
+  "gelenk": [
+   -0.1601,
+   0.8101,
+   0.8855
+  ],
+  "unten": [
+   -0.5253,
+   0.8495,
+   0.7049
+  ],
+  "oben": [
+   0.205,
+   0.7706,
+   1.0661
+  ],
+  "achse": [
+   -0.1149,
+   0.925,
+   0.3621
+  ],
+  "winkel": [
+   0.0,
+   65.3
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.5,
+    0.8389,
+    0.7148
+   ],
+   [
+    -0.3164,
+    0.8313,
+    0.8063
+   ],
+   [
+    -0.1622,
+    0.8089,
+    0.8864
+   ],
+   [
+    0.0182,
+    0.807,
+    0.9762
+   ],
+   [
+    0.1764,
+    0.7766,
+    1.0497
+   ]
+  ],
+  "blatt": null,
+  "art": "mono",
+  "glasZ0": 0.4304,
+  "glasY": [
+   0.94968,
+   -0.404947,
+   -0.00842,
+   0.025499,
+   0.145401,
+   -0.644313
+  ]
+ }
 }

@@ -17,13 +17,13 @@
       + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
-      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2;'
+      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
       // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder klassischen Mip-Rueckfall.
       + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : max(0.0, log2(ra * ra * 300.0));'
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, max(0.0, lv - 1.0)).rgb;')
       + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, umwHdr > 0.5 ? 0.86 : 0.72); }'
       // v2.1.27: Fotorealistische 3D-Scheiben-Regentropfen (regenTropfen), Wischbogen-Maske & Lack-Tropfen (60w-wischer.js).
-      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
+      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       // Lichtpunkte, Flecken und Ausgeblendetes (licht 0): eigenes Licht, ohne Beleuchtung.
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), a); return; }'
@@ -51,7 +51,7 @@
       + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
       + ' if (nass > 0.02 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && klebeFolie < 0.98) { float istGl = step(0.05, glas), flW = max(istGl * (1.0 - klebeFolie), lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
       + '  if (flW * dFade > 0.02) {'
-      + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
+      + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
       + '   vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
       + '   vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
       + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
@@ -196,6 +196,8 @@
       gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
       if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
       if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
+      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
     }
     if (u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
     gl.activeTexture(gl.TEXTURE0);

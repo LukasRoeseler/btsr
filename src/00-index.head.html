@@ -4647,6 +4647,18 @@
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-lenk::after { content: ""; position: absolute; inset: 0 50% 0 auto; width: 50%; height: 1px;
     background: rgba(255,255,255,.12); transform: translateY(-50%); }
+  /* v2.1.34: Motorrad-Touch-Stick links (2D-Steuerfeld fuer Lenken + Vor-/Zuruecklehnen, auch bei Neigen sichtbar). */
+  .vf-touch.vf-touch-moto .vf-touch-lenk {
+    width: min(44vw, 48vh, 236px); height: min(42vw, 46vh, 224px); border-radius: 26px;
+  }
+  .vf-touch.vf-touch-moto .vf-touch-lenk::before { inset: 0 auto 0 50%; width: 1px; height: 100%; background: rgba(255,255,255,.16); }
+  .vf-touch.vf-touch-moto .vf-touch-lenk::after { inset: 50% 0 auto 0; width: 100%; height: 1px; background: rgba(255,255,255,.16); }
+  .vf-touch.vf-touch-moto .vf-touch-lenk .vf-touch-knauf { width: 34%; height: 34%; border-radius: 50%; }
+  .vf-touch.vf-touch-moto.vf-touch-neigen .vf-touch-lenk { display: grid; }
+  .vf-touch-moto-vor, .vf-touch-moto-zurueck { display: none; left: 50%; transform: translateX(-50%); }
+  .vf-touch.vf-touch-moto .vf-touch-moto-vor { display: block; top: 5%; }
+  .vf-touch.vf-touch-moto .vf-touch-moto-zurueck { display: block; bottom: 5%; }
+  .vf-touch.vf-touch-moto .vf-touch-lenk-txt { top: 50%; bottom: auto; transform: translate(-50%, -50%); color: #f2f9ff; opacity: .94; font-size: calc(var(--vf-s) * .42); text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.75); z-index: 2; }
   /* v1.6.113 BESTELLT: "Gas/Bremse-Rechteck vergroessern und etwas anheben, damit die Bremse nicht
      ganz am unteren Rand liegt." Groesser und um 24px angehoben (Bremse = unteres Ende des Rechtecks). */
   .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
@@ -5683,8 +5695,30 @@
      dunkle Tinte - der wip-tag bringt seine eigene mit, und die ist hell. */
   .gar-roles button.on.zwei .wip-tag { background: rgba(6,18,31,.22); color: #06121f; }
   .gar-roles button.on.ghost { background: #7a6bd0; color: #f2eeff; }
-  /* ---- Evolutionary Learning (v2.0.59, Entwicklertools -> tab-evo) ---- */
+  /* ---- Evolutionary Learning (v2.0.59 / v2.1.34, Entwicklertools -> tab-evo) ---- */
   .evo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .evo-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .evo-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 10px 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);
+    min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .evo-field .opt-label { font-size: 12px; font-weight: 600; white-space: normal; overflow-wrap: break-word; }
+  .evo-field .opt-label small { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); }
+  .evo-field-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+  .evo-field select, .evo-grid .opt-row select { width: 100%; max-width: 100%; min-width: 0;
+    box-sizing: border-box; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .evo-field-row select { flex: 1 1 0; width: auto; min-width: 0; }
+  .evo-field-row button { flex: 0 0 auto; }
+  .evo-grid .opt-row { min-width: 0; max-width: 100%; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); padding: 9px 12px; gap: 10px; box-sizing: border-box; }
+  .evo-grid .opt-row .opt-label { min-width: 0; overflow-wrap: break-word; }
+  .evo-grid .opt-row > .row { min-width: 0; flex-shrink: 0; }
+  @media (max-width: 760px) {
+    .evo-grid { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; }
+    .evo-vis-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .evo-grid { grid-template-columns: 1fr; }
+  }
   .evo-vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
   .evo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
   .evo-kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -6725,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.33</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.34</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -9033,18 +9067,18 @@
       </p>
 
       <div class="evo-grid" style="margin-top:10px">
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Auto / Modus</div>
-          <div class="row" style="gap:6px">
-            <select id="evo-car" data-preset-skip style="flex:1"></select>
+          <div class="evo-field-row">
+            <select id="evo-car" data-preset-skip></select>
             <button type="button" id="evo-car-refresh" title="Garage neu einlesen">&#8635;</button>
           </div>
         </div>
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Fahrgef&uuml;hl (Physik-Preset)</div>
           <select id="evo-preset" data-preset-skip></select>
         </div>
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Strecke <small id="evo-track-info" data-i18n-skip></small></div>
           <select id="evo-track-sample" data-preset-skip>
             <option value="current">Aktuelle Strecke (Editor / Scan)</option>
@@ -9057,22 +9091,28 @@
       </div>
 
       <div class="evo-grid" style="margin-top:10px">
-        <div class="opt-row"><div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
-          <div class="row" style="gap:6px; align-items:center">
-            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="width:95px">
+        <div class="evo-field">
+          <div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
+          <div class="evo-field-row">
+            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="flex:1; min-width:0">
             <span class="opt-val" id="evo-lambda-val" data-i18n-skip>4</span>
-          </div></div>
-        <div class="opt-row"><div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
-          <div class="row" style="gap:6px; align-items:center">
-            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="width:95px">
+          </div>
+        </div>
+        <div class="evo-field">
+          <div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
+          <div class="evo-field-row">
+            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="flex:1; min-width:0">
             <span class="opt-val" id="evo-sigma-val" data-i18n-skip>10 %</span>
-          </div></div>
-        <div class="opt-row"><div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
+          </div>
+        </div>
+        <div class="evo-field">
+          <div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
           <select id="evo-simspeed" data-preset-skip>
             <option value="1">1&times; (Echtzeit)</option>
             <option value="5" selected>5&times; (flott)</option>
             <option value="20">20&times; (Zeitraffer)</option>
-          </select></div>
+          </select>
+        </div>
       </div>
 
       <div class="evo-grid" style="margin-top:6px">

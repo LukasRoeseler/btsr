@@ -5366,8 +5366,8 @@
   //       der Boxenkachel und auf 0x0E voll rechts (+1.0) — und falls Layout kein B / noch keine Ortung hat,
   //       durchgehend rechts (+1.0) auf der rechten Spur bis 0x0F erreicht ist; in 0x0F gerade (0).
   //     - In 'quer': auf 0x0E bei Rechtslenken voll rechts (+1.0), in 0x0F gerade (0).
-  //  3) In 'voll' OHNE Boxenwunsch (pitState === 'off'): an der Boxengasse sanft links (-0.20) bleiben
-  //     (wie pitBoxengasseMeiden bei NPCs), ausser der Fahrer drueckt bewusst hart rechts (>= 0.45) auf 0x0E.
+  //  3) In 'quer' & 'voll' OHNE Boxenwunsch (pitState === 'off', v2.1.34): an der Boxengasse links bleiben (-0.20),
+  //     damit Mitlenken-/Spurhalte-Autos NICHT jede Runde ungewollt in die Boxengasse abbiegen — Pitten NUR mit Pit-Limiter!
   function pitBoxMitlenkLenk(steerIn) {
     try {
       if (typeof VF !== 'undefined' && VF && VF.aktiv) return steerIn;
@@ -5404,11 +5404,7 @@
           return 1.0;
         }
       }
-      if (fh === 'voll' && pitState === 'off' && !dashBoxStoppErledigt) {
-        if (dashInBox && typeof steerX === 'number' && steerX >= 0.45) {
-          dashBoxRechtsGelenkt = true;
-          return 1.0;
-        }
+      if (pitState === 'off' && !dashBoxStoppErledigt) {
         const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
         const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
         const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
@@ -5419,7 +5415,7 @@
             return pIdx === vor && currentTrackTiles[vor] && typeof tileTightness === 'function'
               && tileTightness(currentTrackTiles[vor].type) === 0;
           }));
-        if (anBox) return -0.20;
+        if (anBox) return fh === 'voll' ? -0.20 : Math.min(steerIn, -0.20);
       }
     } catch (e) { /* sicherer Rueckfall */ }
     return steerIn;
@@ -5889,9 +5885,9 @@
     const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
-    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll'):
-    //  - Nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten & Gas sperren, damit das Auto
-    //    sauber in die Bucht einziehen kann und die Firmware es danach nicht wieder herausschiesst.
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34):
+    //  - Pitten NUR wenn der Pit-Limiter aktiviert ist (pitState === 'limited')! Ohne Limiter wird KEIN
+    //    automatischer Stopp auf 0x0F ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
@@ -5900,7 +5896,7 @@
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
     if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse'
-        && (boxFirmwareHalt || boxRcStand) && now >= pitRearmBlockedUntil) {
+        && boxRcStand && now >= pitRearmBlockedUntil) {
       pitBoxAutoAusgeloest = true;
       physEngine.state.speedKmh = 0;
       if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
@@ -6735,8 +6731,9 @@
       if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || boxNah(z.car, false) ? -0.2 : steer) : B.drin || boxNah(z.car, true) ? 1 : steer;
       return B.drin && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
     }
-    if (!voll || B.erledigt) return steer;
-    return B.drin && rechts >= 0.45 ? 1 : B.drin || boxNah(z.car, false) ? -0.2 : steer;   // ohne Boxenwunsch an der Gasse vorbei
+    if (B.erledigt) return steer;
+    // v2.1.34: Ohne Pit-Limiter (B.lage === 'aus') bleiben 'quer' UND 'voll' links an der Boxengasse vorbei (kein ungewolltes Pitten!)
+    return (B.drin || boxNah(z.car, false)) ? (voll ? -0.2 : Math.min(steer, -0.2)) : steer;
   }
 
   // ---- DAS AUSDRUCKPAAR FUER SPIELER 2 BIS 4 (v2.1.29) ----
@@ -6844,8 +6841,9 @@
     if (!steht || !inBucht) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
     if (B.lage === 'aus') {
       B.letzterTick = null;
-      // In der Boxenbucht beginnt der Stopp auch ohne Knopf, wie bei Auto 1: im Stand, mit Fahrhilfe sobald die Firmware das Auto anhaelt.
-      if (!inBucht || !pitLaneEnabled || now < B.sperreBis || !(haelt || (!boxFirmwareVon(z) && B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS))) return;
+      // v2.1.34: Ohne Pit-Limiter loest NUR manuelles Fahren ('aus') im echten Stand auf 0x0F aus;
+      // mit Fahrhilfe ('quer' / 'voll') wird ausschliesslich bei aktiviertem Pit-Limiter (B.lage === 'angefordert') gepittet!
+      if (!inBucht || !pitLaneEnabled || now < B.sperreBis || boxFirmwareVon(z) || !(B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS)) return;
       boxLeeren(z, 'angefordert');
     }
     const dt = B.letzterTick !== null ? Math.max(0, Math.min(0.5, (now - B.letzterTick) / 1000)) : 0;

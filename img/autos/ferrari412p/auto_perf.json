@@ -69,9 +69,19 @@
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
    "ecke0": 21797,
-   "ecken": 8674,
+   "ecken": 8486,
    "index0": 79101,
-   "indizes": 24552
+   "indizes": 23946
+  },
+  {
+   "name": "WISCHER_ORIG_A",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 30283,
+   "ecken": 188,
+   "index0": 103047,
+   "indizes": 606
   },
   {
    "name": "CHROME_Teile",
@@ -79,9 +89,19 @@
    "gruppe": "auto",
    "tex": "ferrari412p_details.webp",
    "ecke0": 30471,
-   "ecken": 12948,
+   "ecken": 12712,
    "index0": 103653,
-   "indizes": 34752
+   "indizes": 34206
+  },
+  {
+   "name": "WISCHER_ORIG_B",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "ferrari412p_details.webp",
+   "ecke0": 43183,
+   "ecken": 236,
+   "index0": 137859,
+   "indizes": 546
   },
   {
    "name": "Scheinwerfer",
@@ -233,5 +253,80 @@
  "cockpitAusblenden": [
   "INT_Shell"
  ],
- "lod": "Performance-Fassung: 69887 statt 165496 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 69887 statt 165496 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "WISCHER_ORIG_A",
+  "pivot": [
+   -0.056,
+   0.6141,
+   0.8945
+  ],
+  "gelenk": [
+   0.1883,
+   0.6404,
+   0.7908
+  ],
+  "unten": [
+   -0.0373,
+   0.6172,
+   0.9242
+  ],
+  "oben": [
+   0.4139,
+   0.6635,
+   0.6574
+  ],
+  "achse": [
+   0.0716,
+   0.9081,
+   0.4126
+  ],
+  "winkel": [
+   0.0,
+   102.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.016,
+    0.6142,
+    0.9042
+   ],
+   [
+    0.0952,
+    0.637,
+    0.8539
+   ],
+   [
+    0.1833,
+    0.6458,
+    0.8079
+   ],
+   [
+    0.294,
+    0.6529,
+    0.7279
+   ],
+   [
+    0.3761,
+    0.6575,
+    0.6577
+   ]
+  ],
+  "armTeile": [
+   "WISCHER_ORIG_A",
+   "WISCHER_ORIG_B"
+  ],
+  "blatt": null,
+  "art": "mono",
+  "glasZ0": 0.5373,
+  "glasY": [
+   0.777717,
+   -0.45198,
+   -0.001819,
+   -0.425634,
+   -0.060443,
+   -0.756906
+  ]
+ }
 }

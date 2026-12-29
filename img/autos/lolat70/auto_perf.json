@@ -19,9 +19,19 @@
    "gruppe": "auto",
    "tex": "lolat70_details.webp",
    "ecke0": 11451,
-   "ecken": 12168,
+   "ecken": 12018,
    "index0": 48540,
-   "indizes": 24441
+   "indizes": 23961
+  },
+  {
+   "name": "WISCHER_ORIG_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "lolat70_details.webp",
+   "ecke0": 23469,
+   "ecken": 150,
+   "index0": 72501,
+   "indizes": 480
   },
   {
    "name": "CHROME_Teile",
@@ -185,5 +195,76 @@
  "cockpitAusblenden": [
   "INT_Cockpit"
  ],
- "lod": "Performance-Fassung: 39385 statt 74920 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 39385 statt 74920 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "arm": "WISCHER_ORIG_0",
+  "pivot": [
+   -0.0879,
+   0.6059,
+   0.6171
+  ],
+  "gelenk": [
+   0.1999,
+   0.6674,
+   0.502
+  ],
+  "unten": [
+   -0.0781,
+   0.6077,
+   0.6426
+  ],
+  "oben": [
+   0.4778,
+   0.7272,
+   0.3614
+  ],
+  "achse": [
+   0.0283,
+   0.8111,
+   0.5842
+  ],
+  "winkel": [
+   0.0,
+   65.3
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.0867,
+    0.601,
+    0.6282
+   ],
+   [
+    0.0874,
+    0.6352,
+    0.5721
+   ],
+   [
+    0.2075,
+    0.6601,
+    0.5229
+   ],
+   [
+    0.35,
+    0.6907,
+    0.446
+   ],
+   [
+    0.4438,
+    0.7142,
+    0.3651
+   ]
+  ],
+  "blatt": null,
+  "art": "mono",
+  "glasZ0": 0.4135,
+  "glasY": [
+   0.731646,
+   -0.725147,
+   0.004511,
+   -0.111461,
+   0.145276,
+   -1.201333
+  ]
+ }
 }

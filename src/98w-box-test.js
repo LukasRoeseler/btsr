@@ -95,16 +95,17 @@
       if (Math.abs(leer - PIT_EMPTY_STOP_S) > 0.2) f.push(P + 'leerer Stopp ' + leer.toFixed(2) + ' s'); boxEndeVon(z, 'fertig'); fahr(0x02, 4);
       if (nr === 2) mass.push('Service nur auf 0x0f, ' + s.toFixed(1) + ' s mit ' + reif.toFixed(1) + ' s Reifen'); else mass.push('ohne Knopf nach ' + auto.toFixed(2) + ' s'); garage.pop(); z.car = null;
     }
-    // 5. Mit Fahrhilfe haelt die Firmware das Auto in der Bucht: der Stopp beginnt von selbst, das Gas bleibt zu, danach geht es sanft hinaus.
+    // 5. Mit Fahrhilfe haelt die Firmware das Auto in der Bucht: v2.1.34 NUR bei aktiviertem Pit-Limiter! Ohne Limiter kein ungewollter Stopp.
     const z = u.auto(2, 0x02, 0, 'voll'), B = z.box, tick = () => { boxTickVon(z); }; tankFuellenVon(z, 60); z.throttle = 0.5; z.motor.state.speedKmh = 1; u.T += 9000; u.lauf(0.2, tick);
-    z.car.tileCode = 0x0f; z.car.ghost.tileIndex = 3; const an = u.lauf(2, () => { tick(); return B.lage === 'service'; }); if (!(an >= 0.2 && an < 0.4)) f.push('Fahrhilfe: Stopp nach ' + an.toFixed(2) + ' s'); if (z.motor.state.speedKmh !== 0) f.push('Fahrhilfe: Tacho laeuft weiter');
+    z.car.tileCode = 0x0f; z.car.ghost.tileIndex = 3; u.lauf(0.5, tick); if (B.lage !== 'aus') f.push('Fahrhilfe: stoppte ohne Pit-Limiter (' + B.lage + ')');
+    boxAnfordernVon(z); const an = u.lauf(2, () => { tick(); return B.lage === 'service'; }); if (!(an >= 0.0 && an < 0.4)) f.push('Fahrhilfe: Stopp nach ' + an.toFixed(2) + ' s'); if (z.motor.state.speedKmh !== 0) f.push('Fahrhilfe: Tacho laeuft weiter');
     let auf = 0; u.lauf(12, () => { tick(); if (!B.fertig) auf = Math.max(auf, boxDeckelVon(z)); return B.fertig; }); if (auf !== 0 || !B.fertig) f.push('Fahrhilfe: Gas im Stopp ' + auf + ', fertig ' + B.fertig);
     z.motor.state.speedKmh = 0.6; tick(); if (B.lage !== 'aus') f.push('Fahrhilfe: endet nicht'); const r0 = boxDeckelVon(z); u.T += PIT_BOX_EXIT_RAMPE_MS / 2; const r1 = boxDeckelVon(z); u.T += PIT_BOX_EXIT_RAMPE_MS; const r2 = boxDeckelVon(z);
     if (!(r0 < 0.4 && r1 > r0 + 0.2 && r1 < 0.9 && r2 === 1)) f.push('Rampe ' + [r0, r1, r2].map((x) => x.toFixed(2)).join('/')); mass.push('Rampe ' + r0.toFixed(2) + ' > ' + r1.toFixed(2) + ' > 1');
     // 6. Lenkung mit Fahrhilfe: mit Boxenwunsch hinein, ohne vorbei, im Stand und hinaus gerade.
     const L = (hilfe, lage, kachel, teil, st, mehr) => { boxLeeren(z, lage); Object.assign(B, { drin: false, buchtSeit: 0, erledigt: false }, mehr); z.car.fahrhilfe = hilfe; z.car.tileCode = kachel; z.car.ghost.tileIndex = teil; z.steer = st; if (kachel === 0x0e || kachel === 0x0f) B.drin = true; if (kachel === 0x0f && !B.buchtSeit) B.buchtSeit = u.T; return boxMitlenkLenkVon(z, st); };
     for (const [soll, ...a] of [[0.1, 'aus', 'angefordert', 0x0e, 3, 0.1], [1, 'voll', 'angefordert', 0x02, 2, 0], [0, 'voll', 'angefordert', 0x02, 5, 0], [1, 'voll', 'angefordert', 0x0e, 3, 0], [1, 'voll', 'angefordert', 0x0f, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0, { buchtSeit: 1 }], [0, 'voll', 'service', 0x0f, 3, 0.8],
-      [-0.2, 'voll', 'aus', 0x0e, 3, 0], [1, 'voll', 'aus', 0x0e, 3, 0.6], [0, 'voll', 'aus', 0x0f, 3, 0.6, { erledigt: true }], [1, 'quer', 'angefordert', 0x0e, 3, 0.3], [0.1, 'quer', 'angefordert', 0x0e, 3, 0.1], [0, 'quer', 'service', 0x0f, 3, 0.7], [-0.5, 'quer', 'service', 0x0f, 3, -0.5], [0.4, 'quer', 'aus', 0x0e, 3, 0.4]]) {
+      [-0.2, 'voll', 'aus', 0x0e, 3, 0], [-0.2, 'voll', 'aus', 0x0e, 3, 0.6], [0, 'voll', 'aus', 0x0f, 3, 0.6, { erledigt: true }], [1, 'quer', 'angefordert', 0x0e, 3, 0.3], [0.1, 'quer', 'angefordert', 0x0e, 3, 0.1], [0, 'quer', 'service', 0x0f, 3, 0.7], [-0.5, 'quer', 'service', 0x0f, 3, -0.5], [-0.2, 'quer', 'aus', 0x0e, 3, 0.4], [-0.5, 'quer', 'aus', 0x0e, 3, -0.5]]) {
       const ist = L(...a); if (Math.abs(ist - soll) > 1e-9) f.push('Lenkung ' + a.slice(0, 5).join('/') + ': ' + ist + ' statt ' + soll);
     }
     // 7. Ohne Auto, im Derby und mit Ausloeser "ueberall": Auto 3 wird auch auf der Bahn bedient, wie bisher.

@@ -1,7 +1,7 @@
 {
- "ecken": 81547,
- "indizes": 225360,
- "indexAb": 1141658,
+ "ecken": 82959,
+ "indizes": 232308,
+ "indexAb": 1161426,
  "teile": [
   {
    "name": "GTE:Paint_Geo_lodA_Paint_Geo_lodA_AstonMartin_Va",
@@ -264,6 +264,26 @@
    "ecken": 4512,
    "index0": 211860,
    "indizes": 13500
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 81547,
+   "index0": 225360,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 82287,
+   "index0": 228672,
+   "indizes": 3636,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 672
   }
  ],
  "name": "Archer V8 GTE (2020)",
@@ -281,6 +301,18 @@
     "name": "Werkslack (Smaragdgrün)",
     "tex": "vantagegte_livree_werk.webp",
     "vorschau": "vorschau_werk.webp"
+   },
+   {
+    "id": "valk36",
+    "name": "Valkenhorst #36 (Pink / Blau / Schwarz)",
+    "tex": "vantagegte_livree_valk36.webp",
+    "vorschau": "vorschau_valk36.webp"
+   },
+   {
+    "id": "amr95",
+    "name": "GTE Pro #95 (Limette / Rot)",
+    "tex": "vantagegte_livree_amr95.webp",
+    "vorschau": "vorschau_amr95.webp"
    }
   ]
  },
@@ -318,5 +350,77 @@
    0.007877590258491775,
    0.007322534867397076
   ]
+ },
+ "wischer": {
+  "pivot": [
+   0.0,
+   0.8971,
+   0.6298
+  ],
+  "gelenk": [
+   0.0,
+   1.0005,
+   0.4603
+  ],
+  "unten": [
+   0.0,
+   0.9202,
+   0.5996
+  ],
+  "oben": [
+   0.0,
+   1.053,
+   0.3084
+  ],
+  "achse": [
+   0.0,
+   0.9055,
+   0.4243
+  ],
+  "winkel": [
+   -38.0,
+   38.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0,
+    0.9202,
+    0.5996
+   ],
+   [
+    0.0,
+    0.9545,
+    0.5273
+   ],
+   [
+    0.0,
+    0.988,
+    0.4546
+   ],
+   [
+    0.0,
+    1.0209,
+    0.3816
+   ],
+   [
+    0.0,
+    1.053,
+    0.3084
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.5195,
+  "glasY": [
+   0.956083,
+   -0.466294,
+   -0.078327,
+   -0.10729,
+   0.009137,
+   -0.176874
+  ],
+  "neuGebaut": true
  }
 }

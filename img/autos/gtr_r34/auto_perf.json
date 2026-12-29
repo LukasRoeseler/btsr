@@ -294,24 +294,44 @@
    "indizes": 576
   },
   {
-   "name": "WIPER_Object_24",
+   "name": "WISCHER_ARM_L",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_rubber_trim.webp",
    "ecke0": 35222,
-   "ecken": 195,
+   "ecken": 91,
    "index0": 126198,
-   "indizes": 906
+   "indizes": 414
   },
   {
-   "name": "WIPER_Object_26",
+   "name": "WISCHER_ARM_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_rubber_trim.webp",
+   "ecke0": 35313,
+   "ecken": 104,
+   "index0": 126612,
+   "indizes": 492
+  },
+  {
+   "name": "WISCHER_BLATT_L",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_rubber_trim.webp",
    "ecke0": 35417,
-   "ecken": 124,
+   "ecken": 56,
    "index0": 127104,
-   "indizes": 720
+   "indizes": 324
+  },
+  {
+   "name": "WISCHER_BLATT_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_rubber_trim.webp",
+   "ecke0": 35473,
+   "ecken": 68,
+   "index0": 127428,
+   "indizes": 396
   },
   {
    "name": "BODY_Object_28",
@@ -954,5 +974,141 @@
   "INT_CabinPreview_Seats",
   "INT_CabinPreview_MFD"
  ],
- "lod": "Performance-Fassung: 115401 statt 251087 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+ "lod": "Performance-Fassung: 115401 statt 251087 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.6121,
+  "glasY": [
+   1.163015,
+   -0.527405,
+   -0.062464,
+   -0.1632,
+   0.173862,
+   -0.212493
+  ],
+  "paare": [
+   {
+    "arm": "WISCHER_ARM_L",
+    "pivot": [
+     0.5636,
+     0.9623,
+     0.904
+    ],
+    "gelenk": [
+     0.1538,
+     1.021,
+     0.8651
+    ],
+    "unten": [
+     0.3723,
+     1.019,
+     0.8459
+    ],
+    "oben": [
+     -0.0647,
+     1.023,
+     0.8844
+    ],
+    "achse": [
+     0.1284,
+     0.8747,
+     0.4673
+    ],
+    "winkel": [
+     -78.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3654,
+      1.013,
+      0.8454
+     ],
+     [
+      0.2734,
+      1.0187,
+      0.8537
+     ],
+     [
+      0.1513,
+      1.0229,
+      0.8656
+     ],
+     [
+      0.0314,
+      1.0217,
+      0.8756
+     ],
+     [
+      -0.0582,
+      1.0167,
+      0.8831
+     ]
+    ],
+    "blatt": "WISCHER_BLATT_L"
+   },
+   {
+    "arm": "WISCHER_ARM_R",
+    "pivot": [
+     -0.0406,
+     0.9839,
+     0.9912
+    ],
+    "gelenk": [
+     -0.4393,
+     0.9987,
+     0.8425
+    ],
+    "unten": [
+     -0.2204,
+     1.0072,
+     0.9057
+    ],
+    "oben": [
+     -0.6583,
+     0.9902,
+     0.7794
+    ],
+    "achse": [
+     -0.0901,
+     0.8742,
+     0.4772
+    ],
+    "winkel": [
+     -78.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.2254,
+      0.9974,
+      0.9001
+     ],
+     [
+      -0.3152,
+      1.0029,
+      0.8775
+     ],
+     [
+      -0.434,
+      1.0032,
+      0.8474
+     ],
+     [
+      -0.5425,
+      0.9969,
+      0.8175
+     ],
+     [
+      -0.6413,
+      0.9868,
+      0.7805
+     ]
+    ],
+    "blatt": "WISCHER_BLATT_R"
+   }
+  ]
+ }
 }

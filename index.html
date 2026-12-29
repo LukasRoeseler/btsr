@@ -4647,6 +4647,18 @@
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-lenk::after { content: ""; position: absolute; inset: 0 50% 0 auto; width: 50%; height: 1px;
     background: rgba(255,255,255,.12); transform: translateY(-50%); }
+  /* v2.1.34: Motorrad-Touch-Stick links (2D-Steuerfeld fuer Lenken + Vor-/Zuruecklehnen, auch bei Neigen sichtbar). */
+  .vf-touch.vf-touch-moto .vf-touch-lenk {
+    width: min(44vw, 48vh, 236px); height: min(42vw, 46vh, 224px); border-radius: 26px;
+  }
+  .vf-touch.vf-touch-moto .vf-touch-lenk::before { inset: 0 auto 0 50%; width: 1px; height: 100%; background: rgba(255,255,255,.16); }
+  .vf-touch.vf-touch-moto .vf-touch-lenk::after { inset: 50% 0 auto 0; width: 100%; height: 1px; background: rgba(255,255,255,.16); }
+  .vf-touch.vf-touch-moto .vf-touch-lenk .vf-touch-knauf { width: 34%; height: 34%; border-radius: 50%; }
+  .vf-touch.vf-touch-moto.vf-touch-neigen .vf-touch-lenk { display: grid; }
+  .vf-touch-moto-vor, .vf-touch-moto-zurueck { display: none; left: 50%; transform: translateX(-50%); }
+  .vf-touch.vf-touch-moto .vf-touch-moto-vor { display: block; top: 5%; }
+  .vf-touch.vf-touch-moto .vf-touch-moto-zurueck { display: block; bottom: 5%; }
+  .vf-touch.vf-touch-moto .vf-touch-lenk-txt { top: 50%; bottom: auto; transform: translate(-50%, -50%); color: #f2f9ff; opacity: .94; font-size: calc(var(--vf-s) * .42); text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.75); z-index: 2; }
   /* v1.6.113 BESTELLT: "Gas/Bremse-Rechteck vergroessern und etwas anheben, damit die Bremse nicht
      ganz am unteren Rand liegt." Groesser und um 24px angehoben (Bremse = unteres Ende des Rechtecks). */
   .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
@@ -5683,8 +5695,30 @@
      dunkle Tinte - der wip-tag bringt seine eigene mit, und die ist hell. */
   .gar-roles button.on.zwei .wip-tag { background: rgba(6,18,31,.22); color: #06121f; }
   .gar-roles button.on.ghost { background: #7a6bd0; color: #f2eeff; }
-  /* ---- Evolutionary Learning (v2.0.59, Entwicklertools -> tab-evo) ---- */
+  /* ---- Evolutionary Learning (v2.0.59 / v2.1.34, Entwicklertools -> tab-evo) ---- */
   .evo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .evo-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .evo-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 10px 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);
+    min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .evo-field .opt-label { font-size: 12px; font-weight: 600; white-space: normal; overflow-wrap: break-word; }
+  .evo-field .opt-label small { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); }
+  .evo-field-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+  .evo-field select, .evo-grid .opt-row select { width: 100%; max-width: 100%; min-width: 0;
+    box-sizing: border-box; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .evo-field-row select { flex: 1 1 0; width: auto; min-width: 0; }
+  .evo-field-row button { flex: 0 0 auto; }
+  .evo-grid .opt-row { min-width: 0; max-width: 100%; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); padding: 9px 12px; gap: 10px; box-sizing: border-box; }
+  .evo-grid .opt-row .opt-label { min-width: 0; overflow-wrap: break-word; }
+  .evo-grid .opt-row > .row { min-width: 0; flex-shrink: 0; }
+  @media (max-width: 760px) {
+    .evo-grid { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; }
+    .evo-vis-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .evo-grid { grid-template-columns: 1fr; }
+  }
   .evo-vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
   .evo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
   .evo-kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -6725,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.33</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.34</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -9033,18 +9067,18 @@
       </p>
 
       <div class="evo-grid" style="margin-top:10px">
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Auto / Modus</div>
-          <div class="row" style="gap:6px">
-            <select id="evo-car" data-preset-skip style="flex:1"></select>
+          <div class="evo-field-row">
+            <select id="evo-car" data-preset-skip></select>
             <button type="button" id="evo-car-refresh" title="Garage neu einlesen">&#8635;</button>
           </div>
         </div>
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Fahrgef&uuml;hl (Physik-Preset)</div>
           <select id="evo-preset" data-preset-skip></select>
         </div>
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Strecke <small id="evo-track-info" data-i18n-skip></small></div>
           <select id="evo-track-sample" data-preset-skip>
             <option value="current">Aktuelle Strecke (Editor / Scan)</option>
@@ -9057,22 +9091,28 @@
       </div>
 
       <div class="evo-grid" style="margin-top:10px">
-        <div class="opt-row"><div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
-          <div class="row" style="gap:6px; align-items:center">
-            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="width:95px">
+        <div class="evo-field">
+          <div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
+          <div class="evo-field-row">
+            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="flex:1; min-width:0">
             <span class="opt-val" id="evo-lambda-val" data-i18n-skip>4</span>
-          </div></div>
-        <div class="opt-row"><div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
-          <div class="row" style="gap:6px; align-items:center">
-            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="width:95px">
+          </div>
+        </div>
+        <div class="evo-field">
+          <div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
+          <div class="evo-field-row">
+            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="flex:1; min-width:0">
             <span class="opt-val" id="evo-sigma-val" data-i18n-skip>10 %</span>
-          </div></div>
-        <div class="opt-row"><div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
+          </div>
+        </div>
+        <div class="evo-field">
+          <div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
           <select id="evo-simspeed" data-preset-skip>
             <option value="1">1&times; (Echtzeit)</option>
             <option value="5" selected>5&times; (flott)</option>
             <option value="20">20&times; (Zeitraffer)</option>
-          </select></div>
+          </select>
+        </div>
       </div>
 
       <div class="evo-grid" style="margin-top:6px">
@@ -21159,6 +21199,8 @@
     "Gas und Bremse": "Throttle and brake",
     "Der linke Stick lenkt.": "The left stick steers.",
     "Lenken": "Steering",
+    "Lehnen": "Lean",
+    "Vor": "Forward",
     "Kreis schaltet hoch, Quadrat runter. Im Stand geht Quadrat bis in den Rückwärtsgang.": "Circle shifts up, square down. At a standstill square goes down to reverse.",
     "Schalten": "Shifting",
     "Kreuz tippen fordert den Boxenstopp an. Eine Sekunde halten zeigt die gelbe Flagge.": "Tap cross to request a pit stop. Hold it for one second for the yellow flag.",
@@ -25814,6 +25856,8 @@
     "Gas und Bremse": "Gas y freno",
     "Der linke Stick lenkt.": "El stick izquierdo dirige.",
     "Lenken": "Dirigir",
+    "Lehnen": "Inclinar",
+    "Vor": "Adelante",
     "Kreis schaltet hoch, Quadrat runter. Im Stand geht Quadrat bis in den Rückwärtsgang.": "Círculo sube de marcha, cuadrado baja. En parado, cuadrado baja hasta la marcha atrás.",
     "Schalten": "Cambiar",
     "Kreuz tippen fordert den Boxenstopp an. Eine Sekunde halten zeigt die gelbe Flagge.": "Toca cruz para solicitar la parada en boxes. Mantén un segundo para la bandera amarilla.",
@@ -59022,8 +59066,17 @@
     if (meta) {
       if (meta.lenkrad && Array.isArray(meta.lenkrad.teile) && meta.lenkrad.teile.indexOf(t.name) >= 0) t._lenkrad = true;
       if (meta.wischer) {
-        if (t.name === meta.wischer.arm) t._wischer = 'arm';
-        else if (t.name === meta.wischer.blatt) t._wischer = 'blatt';
+        if (Array.isArray(meta.wischer.paare)) {
+          for (let wi = 0; wi < meta.wischer.paare.length; wi++) {
+            const wp = meta.wischer.paare[wi];
+            if (!wp) continue;
+            if (t.name === wp.arm || (Array.isArray(wp.armTeile) && wp.armTeile.indexOf(t.name) >= 0)) t._wischer = 'arm' + wi;
+            else if (t.name === wp.blatt || (Array.isArray(wp.blattTeile) && wp.blattTeile.indexOf(t.name) >= 0)) t._wischer = 'blatt' + wi;
+          }
+        } else {
+          if (t.name === meta.wischer.arm || (Array.isArray(meta.wischer.armTeile) && meta.wischer.armTeile.indexOf(t.name) >= 0)) t._wischer = 'arm';
+          else if (t.name === meta.wischer.blatt || (Array.isArray(meta.wischer.blattTeile) && meta.wischer.blattTeile.indexOf(t.name) >= 0)) t._wischer = 'blatt';
+        }
       }
       if (Array.isArray(meta.cockpitAusblenden) && meta.cockpitAusblenden.indexOf(t.name) >= 0) t._fahrer = true;
     }
@@ -65285,10 +65338,12 @@
     // v2.1.27: Exakte Scheiben- & Wischer-Uniforms fuer das aktuelle Modell M sowie uInnenPass im Cockpit aktiv lassen!
     if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
     if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
-      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0.7], g2: [0, 0.25, 0.87, 0] };
+      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0], g2: [0, 0, 0.25, 0], wB: [0, 1, 0, 0], g2B: [0, 0, 0.25, 0] };
       gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
       if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
       if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
+      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
     }
     gl.enable(gl.BLEND); if (T.u3) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     // v1.7.32 / v2.1.30: Aussen Glas leicht nach vorn; im Cockpit minimal nach aussen (+1,4 cm radial) & hinter Coplanar-Blenden,
@@ -65819,7 +65874,7 @@
   let vfNeigMitte = null;
   const vfIstIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function vfNeigenEreignis(e) {
-    if (!VF.aktiv || VF.laedt || VF.hubschrauber || vfTouchModus() !== 'neigen') return;
+    if (!VF.aktiv || VF.laedt || VF.hubschrauber || VF.touchMotoActive || vfTouchModus() !== 'neigen') return;
     const g = e.accelerationIncludingGravity;
     if (!g || typeof g.x !== 'number' || typeof g.y !== 'number') return;
     const ang = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (+window.orientation || 0);
@@ -65832,9 +65887,19 @@
   function vfTouchElement() { return VF.schicht ? VF.schicht.querySelector('.vf-touch') : null; }
   function vfTouchAnzeigen(an) {
     const el = vfTouchElement(), m = vfTouchModus(), heli = !!VF.hubschrauber;
+    const moto = !heli && typeof vfIstMotorrad === 'function' && vfIstMotorrad();
     // v1.6.37 BESTELLT: "The rc helicopter must get its own dual stick virtual control on mobile (if no gamepad is
     // connected)". Im Hubschrauber zwei Sticks statt Lenkung und Pedal; Neigen gilt dort nicht (zaehlt als Touch).
-    if (el) { el.hidden = !an; el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli); el.classList.toggle('vf-touch-heli-an', heli); el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse()); }
+    // v2.1.34: Bei Motorraedern bleibt links ein 2D-Touch-Feld fuer Lenken + Vor-/Zuruecklehnen aktiv (auch im Neigen-Modus).
+    if (el) {
+      el.hidden = !an;
+      el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli);
+      el.classList.toggle('vf-touch-heli-an', heli);
+      el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse());
+      el.classList.toggle('vf-touch-moto', moto);
+      const lbl = el.querySelector('.vf-touch-lenk-txt');
+      if (lbl) lbl.textContent = moto ? (t('Lenken') + ' · ' + t('Lehnen')) : t('Lenken');
+    }
     if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
@@ -65908,13 +65973,15 @@
         const cx = rect.left + rect.width / 2, r = rect.width / 2;
         if (!(r > 0)) return;   // verborgen (Groesse 0): sonst 0/0 = NaN als Lenkwert
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / r));
-        applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve
-        let dyVis = 0;
-        if (typeof vfIstMotorrad === 'function' && vfIstMotorrad()) {
-          const cy = rect.top + rect.height / 2, ry = rect.height / 2;
+        const istMoto = typeof vfIstMotorrad === 'function' && vfIstMotorrad();
+        if (istMoto) VF.touchMotoActive = true;
+        applySteerInput(SRC.TOUCH, vfTouchLenkwert(dx));   // v1.7.6: Totzone und Lenkkurve; bei Motorraedern links Lenken + Lehnen!
+        let dyVis = 0, ry = rect.height / 2;
+        if (istMoto) {
+          const cy = rect.top + ry;
           const dy = ry > 0 ? Math.max(-1, Math.min(1, (e.clientY - cy) / ry)) : 0;
           const m = Math.abs(dy);
-          VF.touchMotoLeanY = m > 0.18 ? -Math.sign(dy) * Math.min(1, (m - 0.18) / 0.82) : 0;
+          VF.touchMotoLeanY = m > 0.10 ? -Math.sign(dy) * Math.min(1, (m - 0.10) / 0.90) : 0;
           dyVis = dy;
         } else {
           VF.touchMotoLeanY = 0;
@@ -65923,14 +65990,16 @@
         if (kn) {
           const maxX = Math.max(0, (lenk.clientWidth - kn.offsetWidth) / 2);
           const maxY = Math.max(0, (lenk.clientHeight - kn.offsetHeight) / 2);
-          kn.style.transform = dyVis
-            ? ('translate(' + (dx * Math.min(r * 0.55, maxX)) + 'px,' + (dyVis * Math.min(rect.height * 0.28, maxY)) + 'px)')
-            : ('translateX(' + (dx * Math.min(r * 0.55, maxX)) + 'px)');
+          const frac = istMoto ? 0.62 : 0.55;
+          kn.style.transform = istMoto
+            ? ('translate(' + (dx * Math.min(r * frac, maxX)) + 'px,' + (dyVis * Math.min(ry * frac, maxY)) + 'px)')
+            : ('translateX(' + (dx * Math.min(r * frac, maxX)) + 'px)');
         }
       };
       const los = (e) => {
         if (zeiger === null || (e.pointerId !== undefined && e.pointerId !== zeiger)) return;
         zeiger = null;
+        VF.touchMotoActive = false;
         releaseSteerInput(SRC.TOUCH);
         VF.touchMotoLeanY = 0;
         const kn = lenk.querySelector('.vf-touch-knauf');
@@ -66505,7 +66574,7 @@
       + '<button type="button" class="vf-z-raum" data-vf="z-raum">' + t('Zurück zum Raum') + '</button></div>'
       + '<span class="vf-kamfrei" hidden data-i18n-skip>' + t('Kamera frei') + ' · R3 / V: ' + t('Standard') + ' <span class="wip-tag">WIP</span></span>'
       // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
-      + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Lenken') + '</span></div>'
+      + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-moto-vor">&#9650; ' + t('Vor') + '</span><span class="vf-touch-hinweis vf-touch-lenk-txt">' + t('Lenken') + '</span><span class="vf-touch-hinweis vf-touch-moto-zurueck">&#9660; ' + t('Zurück') + '</span></div>'
       + '<div class="vf-touch-gas"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-gas-oben">' + t('Gas') + '</span><span class="vf-touch-hinweis vf-touch-gas-unten">' + t('Bremse') + '</span></div>'
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
@@ -66631,7 +66700,7 @@
     }
     vfHudBauen(schicht);
     vfCockpitHudKlasse();
-    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0;
+    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0; VF.touchMotoActive = false;
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;
@@ -75622,11 +75691,14 @@
     vwkaefer:    'kaefer',
   };
   const LC_ECHT_LAYOUT_ART = { front: 'front', mid: 'mitte', rear: 'heck' };
-  // v2.1.24 (Vorschlag B): Echt-Bahn-Skalierung knapp unter Sport/Pacejka (4.0) fuer echte BLE-Autos:
-  // 4.35 -> 100 km/h ~ 31 %, 200 km/h ~ 62 %, 275 km/h GT3 ~ 86 % BLE-Gas, 330 km/h F1 = 100 %.
-  // +12 % Echt-Bahn-Antritt (nur im echten BLE-Modus; virtuelles LibreCorsa bleibt 1:1 unveraendert!).
-  const LC_ECHT_VOLL_KMH = 4.35;
-  const LC_ECHT_LEISTUNG_FAKTOR = 1.12;
+  // v2.1.34: Echt-Bahn-Skalierung fuer echte BLE-Autos lebhafter abgestimmt (vorher 4.35 / 1.12x war auf
+  // echten Bahnen zu traege): 3.55 -> 100 km/h ~ 38 %, 150 km/h ~ 57 %, 200 km/h ~ 76 %, 260 km/h GT3 ~ 100 %.
+  // +28 % Echt-Bahn-Antritt, +12 % Bremse & direkteres Pedal (nur im echten BLE-Modus; virtuelles LibreCorsa 1:1!).
+  const LC_ECHT_VOLL_KMH = 3.55;
+  const LC_ECHT_LEISTUNG_FAKTOR = 1.28;
+  const LC_ECHT_BREMS_FAKTOR = 1.12;
+  const LC_ECHT_GAS_AUF = 17, LC_ECHT_GAS_AB = 22;
+  const LC_ECHT_BREMS_AUF = 22, LC_ECHT_BREMS_AB = 24;
   function lcEchtVollKmh(cfg) {
     const f = cfg && cfg.lcEchtTempo > 0 ? Math.max(0.8, Math.min(1.2, cfg.lcEchtTempo)) : 1;
     return LC_ECHT_VOLL_KMH / f;
@@ -75742,7 +75814,7 @@
     const bias = st.setupBias > 0 ? st.setupBias : (cfg.brakeBias || 0.62);
     E.bremsV = bias > 0.4 && bias < 0.85 ? Math.max(0.55, Math.min(0.76, W.bremsV + (bias - 0.62) * 0.8)) : W.bremsV;
     const bremsSlider = Math.max(0.25, Math.min(2.5, (cfg.brakeDecelBase || 0.72) / 0.72));
-    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider;
+    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider * LC_ECHT_BREMS_FAKTOR;
     E.grip = cfg.gripScale > 0 ? cfg.gripScale : 1;
     E.nass = (typeof weather !== 'undefined' && weather === 'rain') || E.grip < 0.75;
     E.warm = cfg.tyreEffect > 0;
@@ -75777,8 +75849,8 @@
         g = 0;
         if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
       }
-      E.gas += Math.max(-h * 16, Math.min(h * 11, g - E.gas));
-      E.bremse += Math.max(-h * 18, Math.min(h * 15, b - E.bremse));
+      E.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, g - E.gas));
+      E.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, b - E.bremse));
       if (g < 0.02 && b < 0.14 && st.driveMode !== 'neutral' && Math.abs(z.vx) < 1.1) E.bremse = Math.max(E.bremse, 0.14);
 
       vfLpGetriebe(z, E, st, engine, h);
@@ -75928,7 +76000,7 @@
       // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
       // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
       const kmhReal = vxAbs * 3.6;
-      const tempoF = 1 / (1 + 0.78 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
+      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
       // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
       const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
       const gRef = 1.68 + 1.2e-4 * v2;
@@ -88856,13 +88928,13 @@
       + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
-      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2;'
+      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
       // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder klassischen Mip-Rueckfall.
       + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : max(0.0, log2(ra * ra * 300.0));'
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, max(0.0, lv - 1.0)).rgb;')
       + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, umwHdr > 0.5 ? 0.86 : 0.72); }'
       // v2.1.27: Fotorealistische 3D-Scheiben-Regentropfen (regenTropfen), Wischbogen-Maske & Lack-Tropfen (60w-wischer.js).
-      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
+      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       // Lichtpunkte, Flecken und Ausgeblendetes (licht 0): eigenes Licht, ohne Beleuchtung.
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), a); return; }'
@@ -88890,7 +88962,7 @@
       + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
       + ' if (nass > 0.02 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && klebeFolie < 0.98) { float istGl = step(0.05, glas), flW = max(istGl * (1.0 - klebeFolie), lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
       + '  if (flW * dFade > 0.02) {'
-      + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
+      + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
       + '   vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
       + '   vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
       + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
@@ -89035,6 +89107,8 @@
       gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
       if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
       if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
+      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
     }
     if (u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
     gl.activeTexture(gl.TEXTURE0);
@@ -89698,8 +89772,8 @@
       + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vln = n;' + (q ? ' vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.09, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
     const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vlp; varying vec3 vln; uniform vec3 auge;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass; uniform float ckPass; uniform float uInnenPass; uniform float uBremsGlut;'
-      + 'uniform float uZeit; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2;'
-      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(false) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
+      + 'uniform float uZeit; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
+      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(false) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + (q ? (vfGl2HwSchatten(gl)
         ? 'varying vec3 vsp; uniform highp sampler2DShadow sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
           + 'float autoSchatten(vec3 s){ if (s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0; float t = 0.5 / schG.x, z = s.z - schG.y;'
@@ -89726,7 +89800,7 @@
       + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
       + ' if (nass > 0.02 && glas > 0.05 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && w < 36.0 && klebeFolie < 0.98) {'
       + '  float dFade = (1.0 - smoothstep(14.0, 36.0, w)) * (1.0 - klebeFolie);'
-      + '  vec4 wm = wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, nass);'
+      + '  vec4 wm = wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass);'
       + '  vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
       + '  vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
       + '  N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * (0.40 * nass * dFade));'
@@ -90159,44 +90233,53 @@
     return b;
   }
   // =========================================================================
-  // FOTOREALISTISCHE 3D-SCHEIBENREGENTROPFEN & ORIGINAL-WISCHER-KINEMATIK (v2.1.33)
+  // FOTOREALISTISCHE 3D-SCHEIBENREGENTROPFEN & 3-DOF-WISCHER-KINEMATIK (v2.1.34)
   // =========================================================================
   // BESTELLT:
   //   - Fotorealistische Regentropfen EXAKT auf dem echten 3D-Cockpit-Glas (nie vor Lenkrad/Armaturenbrett!)
+  //   - Realistische, langsamere Tropfen-Neubildung nach jedem Wischvorgang (glasklarer Wischstreifen)
   //   - Automatische 3D-Windschutzscheiben-Vermessung je Fahrzeug fuer exakte Tropfen-Projektion & G-Kraft-/Wind-Fluss
-  //   - Animierte ORIGINAL-Scheibenwischer-Teile (keine Prozedural-Platzhalter!) ueber 3-DOF-Scheibenkruemmungs-Kinematik
-  //     (Prototyp zuerst am Boxer 992 GT3 R: EXT_Mechanics_1 Arm + EXT_Mechanics_0 Blatt, freigegeben vor Ausrollung).
+  //   - Animierte 1-Arm- (Mono) UND 2-Arm- (Tandem / Gegenlauf) 3D-Scheibenwischer fuer ALLE geschlossenen Autos
+  //     mit 3-DOF-Scheibenkruemmungs-Kinematik, Fahrtwind-Flattern, Lenk-/G-Flex, Regen-Sync & Nass-Audio.
 
   const VF_WISCHER_ST = {
     autoId: '',
     profil: null,
     aktiv: false,
     wischAktiv: 0,       // 0..1 weiches Ein-/Ausblenden der Wischmaske
-    phase: 0,            // 0..2*PI Zyklus (0 = Mitte/Park -> links -> rechts -> Mitte)
-    winkel: 0,           // aktueller Schwenkwinkel phi in Radiant (inkl. Aero-Flattern & G-Flex)
-    basisWinkel: 0,      // reiner Kurbelwinkel ohne Flattern
+    phase: 0,            // 0..2*PI Zyklus (startet exakt in Parkposition)
+    winkel: 0,           // primaerer Schwenkwinkel phi in Radiant (Blatt 0, fuer Audio & Diagnose)
+    basisWinkel: 0,
     prevWinkel: 0,
-    dir: -1,             // -1 nach links (Fahrer, +x), +1 nach rechts (Beifahrer, -x)
-    omega: 0,            // rad/s
-    flutter: 0,          // rad (Fahrtwind-Flattern bei hohem Tempo)
-    aeroLift: 0,         // rad (minimale aerodynamische Blatt-Entlastung > 160 km/h)
-    bladeFlex: 0,        // rad (G-Kraft-/Lenk-Traegheitsauslenkung)
+    dir: -1,
+    omega: 0,
+    flutter: 0,
+    aeroLift: 0,
+    bladeFlex: 0,
     bladeFlexVel: 0,
-    lipFlip: 0,          // rad (Gummilippen-Umkehrkippung +/-4.5 deg)
+    lipFlip: 0,
     pauseT: 0,
     t: 0,
     prevLenk: 0,
     umkehrKlick: 0,
-    // Aktuelle 3D-Ergebnisse in Auto-Lokalkoordinaten (null wenn geparkt / nicht vorhanden)
+    // Aktuelle 3D-Ergebnisse in Auto-Lokalkoordinaten je Blatt (Index 0 und optional 1)
     matArm: null,
     matBlatt: null,
-    angBlade: 0,         // exakter Polarwinkel der echten Gummilippe im Scheiben-UV
+    matArmB: null,
+    matBlattB: null,
+    blaetter: [
+      { angBlade: 0, dir: -1, angMin: -0.82, angMax: 0.82, puvX: 0, puvY: -0.25, rMin: 0.25, rMax: 0.87, aktiv: false },
+      { angBlade: 0, dir: -1, angMin: -0.82, angMax: 0.82, puvX: 0, puvY: -0.25, rMin: 0.25, rMax: 0.0, aktiv: false },
+    ],
+    // Rueckwaertskompatible Felder fuer Blatt 0 (Tests & Diagnose)
+    angBlade: 0,
     angMin: -0.82,
     angMax: 0.82,
     rMin: 0.25,
     rMax: 0.87,
+    puvX: 0,
     puvY: -0.25,
-    // Test-/Verifikations-Hook (normalerweise null): erzwingt exakten Winkel phi (Grad) + Richtung
+    // Test-/Verifikations-Hook (normalerweise null): erzwingt exakten Winkel phi (Grad) oder Norm-Position [0..1]
     testPhiDeg: null,
     testDir: null,
     cv: null, ctx: null,
@@ -90210,7 +90293,6 @@
   function vwDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function vwCross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function vwNorm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
-  // 3x3 Rodrigues-Rotation (zeilenweise [r00,r01,r02, r10,r11,r12, r20,r21,r22])
   function vwRodrigues(ax, ang) {
     const u = vwNorm(ax), x = u[0], y = u[1], z = u[2];
     const c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
@@ -90234,7 +90316,6 @@
       R[6] * v[0] + R[7] * v[1] + R[8] * v[2],
     ];
   }
-  // OpenGL spaltenweise 4x4-Matrix fuer p' = dest + R * (p - src)
   function vwRigidMat4(R, src, dest) {
     const rs = vwMul3V(R, src);
     const tx = dest[0] - rs[0], ty = dest[1] - rs[1], tz = dest[2] - rs[2];
@@ -90263,26 +90344,25 @@
     return (pt[1] - gy) * n[1];
   }
 
-  // Einmalige Vorbereitung der Ruhelage & Scheiben-UV-Referenz fuer ein Modell mit meta.wischer
-  function vfWischerProfil(M) {
-    const mod = M || (typeof VF !== 'undefined' && VF && VF.modell);
-    const meta = mod && mod.meta;
-    const w = meta && meta.wischer;
-    if (!w || !Array.isArray(w.pivot) || !Array.isArray(w.gelenk) || !Array.isArray(w.glasY)) return null;
-    if (w._cache) return w._cache;
-
-    const P = w.pivot, J0 = w.gelenk, Bbot0 = w.unten, Boben0 = w.oben;
-    const sAx = vwNorm(w.achse || vwGlasNorm(w, 0, w.glasZ0 || 0.62));
+  // Bereitet eine einzelne Wischer-Einheit (Arm + Blatt) vor
+  function vwEinheitBauen(wRoot, u) {
+    if (!u || !Array.isArray(u.pivot) || !Array.isArray(u.gelenk) || !Array.isArray(wRoot.glasY)) return null;
+    const P = u.pivot, J0 = u.gelenk;
+    const Bbot0 = Array.isArray(u.unten) ? u.unten : J0;
+    const Boben0 = Array.isArray(u.oben) ? u.oben : J0;
+    const sAx = vwNorm(u.achse || wRoot.achse || vwGlasNorm(wRoot, P[0], wRoot.glasZ0 || 0.62));
     const armV = vwSub(J0, P);
     const proj = vwDot(armV, sAx);
-    const u0 = vwNorm([armV[0] - proj * sAx[0], armV[1] - proj * sAx[1], armV[2] - proj * sAx[2]]);
+    let u0 = [armV[0] - proj * sAx[0], armV[1] - proj * sAx[1], armV[2] - proj * sAx[2]];
+    if (Math.hypot(u0[0], u0[1], u0[2]) < 1e-4) u0 = [0, 0, -1];
+    u0 = vwNorm(u0);
     const r0 = vwNorm(vwCross(u0, sAx));
 
-    const bu0 = vwNorm(vwSub(Boben0, Bbot0));
-    const gnJ0 = vwGlasNorm(w, J0[0], J0[2]);
+    const bSpan = vwSub(Boben0, Bbot0);
+    const bu0 = Math.hypot(bSpan[0], bSpan[1], bSpan[2]) > 1e-4 ? vwNorm(bSpan) : u0;
+    const gnJ0 = vwGlasNorm(wRoot, J0[0], J0[2]);
     const br0 = vwNorm(vwCross(bu0, gnJ0));
     const bn0 = vwNorm(vwCross(br0, bu0));
-    // B0^T (zeilenweise: [br0; bu0; bn0])
     const B0T = [
       br0[0], br0[1], br0[2],
       bu0[0], bu0[1], bu0[2],
@@ -90290,41 +90370,74 @@
     ];
     const sBot = vwDot(vwSub(Bbot0, J0), bu0);
     const sTop = vwDot(vwSub(Boben0, J0), bu0);
-    const lips = Array.isArray(w.lippen) && w.lippen.length ? w.lippen : [Bbot0, J0, Boben0];
+    const lips = Array.isArray(u.lippen) && u.lippen.length ? u.lippen : [Bbot0, J0, Boben0];
     let restMinGap = Infinity;
     for (let i = 0; i < lips.length; i++) {
-      const g = vwGlasGap(w, lips[i]);
+      const g = vwGlasGap(wRoot, lips[i]);
       if (g < restMinGap) restMinGap = g;
     }
-    const deg = Array.isArray(w.winkel) ? w.winkel : [-49, 45];
-    const phiMin = deg[0] * Math.PI / 180;
-    const phiMax = deg[1] * Math.PI / 180;
-    const park = (w.park || 0) * Math.PI / 180;
-
-    const cache = {
-      w, P, J0, Bbot0, Boben0, sAx, r0, bu0, B0T, sBot, sTop, lips,
+    const deg = Array.isArray(u.winkel) ? u.winkel : [-49, 45];
+    const phiMin = Math.min(deg[0], deg[1]) * Math.PI / 180;
+    const phiMax = Math.max(deg[0], deg[1]) * Math.PI / 180;
+    const park = (u.park || 0) * Math.PI / 180;
+    const mitte = 0.5 * (phiMin + phiMax);
+    const halbSpan = Math.max(0.05, 0.5 * (phiMax - phiMin));
+    const parkNorm = Math.max(-1, Math.min(1, (park - mitte) / halbSpan));
+    const phase0 = Math.asin(-parkNorm);
+    return {
+      w: wRoot, u, P, J0, Bbot0, Boben0, sAx, r0, bu0, B0T, sBot, sTop, lips,
       restMinGap: Math.max(0.0005, restMinGap),
-      phiMin, phiMax, park,
+      phiMin, phiMax, park, mitte, halbSpan, phase0,
+      phaseSign: u.phaseSign === -1 ? -1 : 1,
+      starr: !u.blatt || u.blatt === u.arm,
       uvInit: false,
-      puvY: -0.25, rMin: 0.25, rMax: 0.87, angMin: phiMin, angMax: phiMax,
+      puvX: 0, puvY: -0.25, rMin: 0.20, rMax: 0.85, angMin: phiMin, angMax: phiMax,
+      phi: park, basisPhi: park, prevPhi: park, dir: -1, omega: 0, lipFlip: 0,
+    };
+  }
+
+  // Einmalige Vorbereitung der Ruhelage & Scheiben-UV-Referenz fuer Mono- oder Dual-Wischer
+  function vfWischerProfil(M) {
+    const mod = M || (typeof VF !== 'undefined' && VF && VF.modell);
+    const meta = mod && mod.meta;
+    const w = meta && meta.wischer;
+    if (!w || !Array.isArray(w.glasY)) return null;
+    if (w._cache) return w._cache;
+
+    const einheiten = [];
+    if (Array.isArray(w.paare) && w.paare.length) {
+      for (let i = 0; i < Math.min(2, w.paare.length); i++) {
+        const e = vwEinheitBauen(w, w.paare[i]);
+        if (e) einheiten.push(e);
+      }
+    } else if (Array.isArray(w.pivot) && Array.isArray(w.gelenk)) {
+      const e = vwEinheitBauen(w, w);
+      if (e) einheiten.push(e);
+    }
+    if (!einheiten.length) return null;
+
+    const c0 = einheiten[0];
+    const cache = {
+      w,
+      einheiten,
+      // Rueckwaertskompatible Felder auf Einheit 0
+      P: c0.P, J0: c0.J0, Bbot0: c0.Bbot0, Boben0: c0.Boben0,
+      sAx: c0.sAx, r0: c0.r0, bu0: c0.bu0, B0T: c0.B0T, sBot: c0.sBot, sTop: c0.sTop, lips: c0.lips,
+      restMinGap: c0.restMinGap, phiMin: c0.phiMin, phiMax: c0.phiMax, park: c0.park,
+      mitte: c0.mitte, halbSpan: c0.halbSpan, phase0: c0.phase0,
     };
     w._cache = cache;
     return cache;
   }
 
-  // Loest exakt die 3-DOF-Gelenkkinematik fuer Schwenkwinkel phi (rad), Aero-Lift & Lippen-Kippung:
-  //   1. Schwenk um Windlauf-Welle sAx um phi
-  //   2. Analytische Arm-Federgelenk-Neigung theta (Newton-Iteration auf 0,1 mm), sodass Gummilippe
-  //      exakt buendig auf der 16-cm-gewoelbten Scheibe gleitet (kein Durchstechen, kein Abheben)
-  //   3. Blatt-Gelenk R_blade am Arm-Endpunkt J(phi, theta): folgt lokal Scheibentangente + Scheibennormale
+  // Loest exakt die 3-DOF-Gelenkkinematik fuer eine Wischer-Einheit C bei Schwenkwinkel phi (rad)
   function vfWischerKinematikLoessen(C, phi, aeroLift, lipFlip) {
     const w = C.w, P = C.P, J0 = C.J0, dJP = vwSub(J0, P);
     const Rsw = vwRodrigues(C.sAx, phi);
     const hAx = vwMul3V(Rsw, C.r0);
 
-    // Ziel-Spalt: bei phi=0 exakt Ruhelage (0 Sprung!), im Schwenk sauber +1.4 mm ueber Glas + ggf. winziger Aero-Lift
-    const phiFrac = Math.min(1, Math.abs(phi) / 0.22);
-    const targetGap = C.restMinGap * (1 - phiFrac) + 0.0014 * phiFrac;
+    const phiFrac = Math.min(1, Math.abs(phi - C.park) / 0.22);
+    const targetGap = C.restMinGap * (1 - phiFrac) + 0.0016 * phiFrac;
 
     let theta = 0;
     let Rarm = Rsw, J = vwAdd(P, vwMul3V(Rarm, dJP)), Rblade = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -90332,58 +90445,59 @@
       Rarm = vwMul3(vwRodrigues(hAx, theta), Rsw);
       J = vwAdd(P, vwMul3V(Rarm, dJP));
       const nJ = vwGlasNorm(w, J[0], J[2]);
-      const uInit = vwMul3V(Rarm, C.bu0);
-      const udn = vwDot(uInit, nJ);
-      const uTan = vwNorm([uInit[0] - udn * nJ[0], uInit[1] - udn * nJ[1], uInit[2] - udn * nJ[2]]);
-      const pb = [J[0] + C.sBot * uTan[0], J[1] + C.sBot * uTan[1], J[2] + C.sBot * uTan[2]];
-      const pt = [J[0] + C.sTop * uTan[0], J[1] + C.sTop * uTan[1], J[2] + C.sTop * uTan[2]];
-      const pbg = [pb[0], vwGlasY(w, pb[0], pb[2]), pb[2]];
-      const ptg = [pt[0], vwGlasY(w, pt[0], pt[2]), pt[2]];
-      const uNew = vwNorm(vwSub(ptg, pbg));
-      const rNew = vwNorm(vwCross(uNew, nJ));
-      const nNew = vwNorm(vwCross(rNew, uNew));
-      // B1 (Spalten: rNew, uNew, nNew) * B0T
-      const B1 = [
-        rNew[0], uNew[0], nNew[0],
-        rNew[1], uNew[1], nNew[1],
-        rNew[2], uNew[2], nNew[2],
-      ];
-      Rblade = vwMul3(B1, C.B0T);
+      if (C.starr) {
+        Rblade = Rarm;
+      } else {
+        const uInit = vwMul3V(Rarm, C.bu0);
+        const udn = vwDot(uInit, nJ);
+        const uTan = vwNorm([uInit[0] - udn * nJ[0], uInit[1] - udn * nJ[1], uInit[2] - udn * nJ[2]]);
+        const pb = [J[0] + C.sBot * uTan[0], J[1] + C.sBot * uTan[1], J[2] + C.sBot * uTan[2]];
+        const pt = [J[0] + C.sTop * uTan[0], J[1] + C.sTop * uTan[1], J[2] + C.sTop * uTan[2]];
+        const pbg = [pb[0], vwGlasY(w, pb[0], pb[2]), pb[2]];
+        const ptg = [pt[0], vwGlasY(w, pt[0], pt[2]), pt[2]];
+        const uNew = vwNorm(vwSub(ptg, pbg));
+        const rNew = vwNorm(vwCross(uNew, nJ));
+        const nNew = vwNorm(vwCross(rNew, uNew));
+        const B1 = [
+          rNew[0], uNew[0], nNew[0],
+          rNew[1], uNew[1], nNew[1],
+          rNew[2], uNew[2], nNew[2],
+        ];
+        Rblade = vwMul3(B1, C.B0T);
+      }
       let minG = Infinity;
       for (let i = 0; i < C.lips.length; i++) {
-        const lp = vwAdd(J, vwMul3V(Rblade, vwSub(C.lips[i], J0)));
+        const lp = C.starr
+          ? vwAdd(P, vwMul3V(Rarm, vwSub(C.lips[i], P)))
+          : vwAdd(J, vwMul3V(Rblade, vwSub(C.lips[i], J0)));
         const g = vwGlasGap(w, lp);
         if (g < minG) minG = g;
       }
       const err = minG - targetGap;
-      if (Math.abs(err) < 0.00015) break;
+      if (Math.abs(err) < 0.00018) break;
       const dJ = vwCross(hAx, vwSub(J, P));
       const dGap = vwDot(dJ, nJ);
       if (Math.abs(dGap) < 1e-5) break;
-      theta -= err / dGap;
+      theta = Math.max(-0.32, Math.min(0.32, theta - err / dGap));
     }
 
-    // Minimaler Fahrtwind-Auftrieb bei > 160 km/h (hebt Arm/Blatt um max 0.25 deg)
     if (aeroLift) {
       Rarm = vwMul3(vwRodrigues(hAx, theta + aeroLift), Rsw);
       J = vwAdd(P, vwMul3V(Rarm, dJP));
+      if (C.starr) Rblade = Rarm;
     }
-    // Gummilippen-Umkehrkippung (+/-4.5 deg um die Blatt-Laengsachse uNew)
     let RbladeEff = Rblade;
-    if (lipFlip) {
+    if (lipFlip && !C.starr) {
       const uAxis = vwMul3V(Rblade, C.bu0);
       RbladeEff = vwMul3(vwRodrigues(uAxis, lipFlip), Rblade);
     }
 
-    const bBot = vwAdd(J, vwMul3V(RbladeEff, vwSub(C.Bbot0, J0)));
-    const bTop = vwAdd(J, vwMul3V(RbladeEff, vwSub(C.Boben0, J0)));
+    const bBot = C.starr ? vwAdd(P, vwMul3V(Rarm, vwSub(C.Bbot0, P))) : vwAdd(J, vwMul3V(RbladeEff, vwSub(C.Bbot0, J0)));
+    const bTop = C.starr ? vwAdd(P, vwMul3V(Rarm, vwSub(C.Boben0, P))) : vwAdd(J, vwMul3V(RbladeEff, vwSub(C.Boben0, J0)));
     return {
       matArm: vwRigidMat4(Rarm, P, P),
-      matBlatt: vwRigidMat4(RbladeEff, J0, J),
-      bBot,
-      bTop,
-      J,
-      theta,
+      matBlatt: C.starr ? vwRigidMat4(Rarm, P, P) : vwRigidMat4(RbladeEff, J0, J),
+      bBot, bTop, J, theta,
     };
   }
 
@@ -90393,23 +90507,34 @@
     return [-pt[0], (pt[1] - G.yBot) * cr - (pt[2] - G.zBot) * sr];
   }
 
+  function vwBlattPolar(kin, C, G) {
+    const uMid = vwPunktZuScheibenUv(kin.J, G);
+    const uTop = vwPunktZuScheibenUv(kin.bTop, G);
+    const rx = (uTop[0] - C.puvX) * 0.65 + (uMid[0] - C.puvX) * 0.35;
+    const ry = (uTop[1] - C.puvY) * 0.65 + (uMid[1] - C.puvY) * 0.35;
+    return Math.atan2(rx, ry);
+  }
+
   function vwUvBoundsSichern(C, G) {
     if (C.uvInit && C._uvYBot === G.yBot && C._uvRake === G.rake) return;
     C._uvYBot = G.yBot; C._uvRake = G.rake;
     const puv = vwPunktZuScheibenUv(C.P, G);
+    C.puvX = puv[0];
     C.puvY = puv[1];
-    // Berechne exakte Polarwinkel & Radien an beiden Endanschlaegen (phiMin, phiMax)
     const kMin = vfWischerKinematikLoessen(C, C.phiMin, 0, 0);
     const kMax = vfWischerKinematikLoessen(C, C.phiMax, 0, 0);
-    const kMid = vfWischerKinematikLoessen(C, 0, 0, 0);
-    const rel = (pt) => { const u = vwPunktZuScheibenUv(pt, G); return [u[0], u[1] - C.puvY]; };
-    const rMinB = rel(kMid.bBot), rMaxT = rel(kMid.bTop);
-    const rLTop = rel(kMin.bTop), rRTop = rel(kMax.bTop);
-    const rLMid = rel(kMin.J), rRMid = rel(kMax.J);
-    C.rMin = Math.max(0.12, Math.hypot(rMinB[0], rMinB[1]) - 0.015);
-    C.rMax = Math.hypot(rMaxT[0], rMaxT[1]) + 0.012;
-    C.angMin = Math.atan2(rLTop[0] * 0.65 + rLMid[0] * 0.35, rLTop[1] * 0.65 + rLMid[1] * 0.35);
-    C.angMax = Math.atan2(rRTop[0] * 0.65 + rRMid[0] * 0.35, rRTop[1] * 0.65 + rRMid[1] * 0.35);
+    const kMid = vfWischerKinematikLoessen(C, C.mitte, 0, 0);
+    const radOf = (pt) => { const u = vwPunktZuScheibenUv(pt, G); return Math.hypot(u[0] - C.puvX, u[1] - C.puvY); };
+    const rB = Math.min(radOf(kMid.bBot), radOf(kMin.bBot), radOf(kMax.bBot));
+    const rT = Math.max(radOf(kMid.bTop), radOf(kMin.bTop), radOf(kMax.bTop));
+    C.rMin = Math.max(0.08, rB - 0.014);
+    C.rMax = Math.max(C.rMin + 0.14, rT + 0.012);
+    const a1 = vwBlattPolar(kMin, C, G);
+    const a2 = vwBlattPolar(kMax, C, G);
+    C.angMin = Math.min(a1, a2);
+    C.angMax = Math.max(a1, a2);
+    // Richtungsumkehr pruefen (ob steigendes phi steigendes ang liefert)
+    C.angSign = a2 >= a1 ? 1 : -1;
     C.uvInit = true;
   }
 
@@ -90430,7 +90555,6 @@
     if (prev && prev.ctx === audioCtx) return prev;
     try {
       const c = audioCtx;
-      // 2 s weisses Rauschen als Schleife fuer das feuchte Gummi-auf-Glas-Gleiten
       const len = Math.floor(c.sampleRate * 2);
       const buf = c.createBuffer(1, len, c.sampleRate);
       const d = buf.getChannelData(0);
@@ -90446,7 +90570,6 @@
       bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 1.6;
       const swGain = c.createGain(); swGain.gain.value = 0;
 
-      // Sanfter GT3-Wischermotor-Servoton (gedaempftes Dreieck + Tiefpass)
       const osc = c.createOscillator();
       osc.type = 'triangle'; osc.frequency.value = 155;
       const moLp = c.createBiquadFilter();
@@ -90471,16 +90594,15 @@
     }
   }
 
-  function vfWischerKlick(T, vol, nass, panVal) {
+  function vfWischerKlick(T, vol, nass) {
     if (!T || !T.ctx || vol < 0.004) return;
     const now = T.ctx.currentTime;
-    if (now - T.lastClick < 0.22) return;
+    if (now - T.lastClick < 0.24) return;
     T.lastClick = now;
     try {
       const c = T.ctx;
       const o = c.createOscillator(), g = c.createGain();
       o.type = 'sine';
-      // Etwas dumpfer bei viel Wasser, minimal knackiger bei halbtrockener Scheibe
       const f0 = 115 - 28 * nass;
       o.frequency.setValueAtTime(f0, now);
       o.frequency.exponentialRampToValueAtTime(48, now + 0.048);
@@ -90505,21 +90627,19 @@
     const kamF = kam === 'cockpit' ? 1.0 : kam === 'haube' ? 0.52 : 0.18;
     const rVol = (typeof rainVolume === 'number' ? rainVolume : 0.25) / 0.25;
     const vol = Math.min(1.4, Math.max(0, rVol)) * kamF;
-    const spd = Math.min(1.3, Math.abs(st.omega) / 3.4);
+    const spd = Math.min(1.3, Math.abs(st.omega) / 3.2);
     const now = T.ctx.currentTime;
     const panVal = Math.max(-0.42, Math.min(0.42, -Math.sin(st.winkel) * 0.42));
     try {
       if (T.pan) T.pan.pan.setTargetAtTime(panVal, now, 0.04);
-      // Gummi-Wischgeraeusch: weicher & rauschender bei Starkregen, fein bei Niesel
       const swAmp = vol * (0.018 + 0.030 * (1 - 0.35 * nass)) * Math.pow(spd, 1.15);
       T.bp.frequency.setTargetAtTime(340 + 420 * spd + 140 * (1 - nass), now, 0.05);
       T.bp.Q.setTargetAtTime(1.35 + 0.85 * (1 - nass), now, 0.08);
       T.swGain.gain.setTargetAtTime(swAmp, now, 0.035);
-      // GT3-Servomotor-Summen (im Cockpit dezent hoerbar, aussen fast unhoerbar)
-      const moAmp = vol * (kam === 'cockpit' ? 0.016 : 0.004) * Math.min(1, spd * 1.25);
+      const moAmp = vol * (kam === 'cockpit' ? 0.015 : 0.004) * Math.min(1, spd * 1.25);
       T.osc.frequency.setTargetAtTime(138 + 52 * spd, now, 0.04);
       T.moGain.gain.setTargetAtTime(moAmp, now, 0.035);
-      if (klick) vfWischerKlick(T, vol, nass, panVal);
+      if (klick) vfWischerKlick(T, vol, nass);
     } catch (e) {}
   }
 
@@ -90527,24 +90647,31 @@
   function vfWischerSchritt(dtRoh) {
     const st = VF_WISCHER_ST;
     const mod = (typeof VF !== 'undefined' && VF) ? VF.modell : null;
-    const C = vfWischerProfil(mod);
-    if (!C || !mod || (VF && (VF.laedt || VF.flieger || VF.heliModell))) {
-      st.aktiv = false; st.wischAktiv = 0; st.matArm = null; st.matBlatt = null;
+    const P = vfWischerProfil(mod);
+    if (!P || !mod || (VF && (VF.laedt || VF.flieger || VF.heliModell))) {
+      st.aktiv = false; st.wischAktiv = 0; st.matArm = null; st.matBlatt = null; st.matArmB = null; st.matBlattB = null;
+      st.blaetter[0].aktiv = false; st.blaetter[1].aktiv = false;
       vfWischerTonStop();
       return st;
     }
     const id = (mod.meta && (mod.meta.kennung || mod.meta.name)) || '';
+    const ein = P.einheiten;
     if (st.autoId !== id) {
-      st.autoId = id; st.profil = C; st.phase = 0; st.winkel = C.park; st.basisWinkel = C.park;
-      st.prevWinkel = C.park; st.dir = -1; st.omega = 0; st.flutter = 0; st.aeroLift = 0;
+      st.autoId = id; st.profil = P; st.phase = 0;
+      st.winkel = ein[0].park; st.basisWinkel = ein[0].park; st.prevWinkel = ein[0].park;
+      st.dir = -1; st.omega = 0; st.flutter = 0; st.aeroLift = 0;
       st.bladeFlex = 0; st.bladeFlexVel = 0; st.lipFlip = 0; st.pauseT = 0; st.wischAktiv = 0;
+      for (let i = 0; i < ein.length; i++) {
+        ein[i].phi = ein[i].park; ein[i].basisPhi = ein[i].park; ein[i].prevPhi = ein[i].park;
+        ein[i].dir = -1; ein[i].omega = 0; ein[i].lipFlip = 0;
+      }
     }
     const dt = Math.min(0.05, Math.max(0.001, dtRoh || 0.016));
     const pausiert = typeof rennPauseAktiv === 'function' && rennPauseAktiv();
     if (!pausiert) st.t += dt;
 
     const G = vfWischerGeoFuer(mod);
-    vwUvBoundsSichern(C, G);
+    for (let i = 0; i < ein.length; i++) vwUvBoundsSichern(ein[i], G);
 
     const nass = (typeof vfRegenRoh === 'function') ? vfRegenRoh() : 0;
     const schnee = (typeof vfSchneeAktiv === 'function') && vfSchneeAktiv();
@@ -90552,84 +90679,96 @@
 
     // Deterministischer Test-/Screenshot-Override fuer exakte Winkelpruefung
     if (st.testPhiDeg !== null && isFinite(st.testPhiDeg)) {
-      const phiT = st.testPhiDeg * Math.PI / 180;
-      st.aktiv = true;
-      st.wischAktiv = 1;
-      st.basisWinkel = phiT;
-      st.winkel = phiT;
-      st.dir = (st.testDir === 1 || st.testDir === -1) ? st.testDir : (phiT < 0 ? 1 : -1);
-      st.omega = st.dir * 2.4;
-      st.lipFlip = st.dir * 0.07;
-      const kin = vfWischerKinematikLoessen(C, phiT, 0, st.lipFlip);
-      st.matArm = kin.matArm;
-      st.matBlatt = kin.matBlatt;
-      const uMid = vwPunktZuScheibenUv(kin.J, G);
-      const uTop = vwPunktZuScheibenUv(kin.bTop, G);
-      st.angBlade = Math.atan2(uTop[0] * 0.65 + uMid[0] * 0.35, (uTop[1] - C.puvY) * 0.65 + (uMid[1] - C.puvY) * 0.35);
-      st.angMin = C.angMin; st.angMax = C.angMax; st.rMin = C.rMin; st.rMax = C.rMax; st.puvY = C.puvY;
+      st.aktiv = true; st.wischAktiv = 1;
+      for (let i = 0; i < ein.length; i++) {
+        const C = ein[i];
+        // Bei Dual-Wischern proportional im eigenen Schwenkbereich abbilden
+        let phiT = st.testPhiDeg * Math.PI / 180;
+        if (i > 0) {
+          const t0 = (phiT - ein[0].phiMin) / Math.max(0.05, ein[0].phiMax - ein[0].phiMin);
+          const tt = C.phaseSign === ein[0].phaseSign ? t0 : (1 - t0);
+          phiT = C.phiMin + Math.max(0, Math.min(1, tt)) * (C.phiMax - C.phiMin);
+        } else {
+          phiT = Math.max(C.phiMin, Math.min(C.phiMax, phiT));
+        }
+        C.phi = phiT; C.basisPhi = phiT;
+        C.dir = (st.testDir === 1 || st.testDir === -1) ? st.testDir : (phiT < C.mitte ? 1 : -1);
+        C.lipFlip = C.dir * 0.07;
+        const kin = vfWischerKinematikLoessen(C, phiT, 0, C.lipFlip);
+        if (i === 0) { st.matArm = kin.matArm; st.matBlatt = kin.matBlatt; st.winkel = phiT; st.basisWinkel = phiT; st.dir = C.dir; st.omega = C.dir * 2.4; }
+        else { st.matArmB = kin.matArm; st.matBlattB = kin.matBlatt; }
+        const bOut = st.blaetter[i];
+        bOut.angBlade = vwBlattPolar(kin, C, G);
+        bOut.dir = C.dir * C.angSign;
+        bOut.angMin = C.angMin; bOut.angMax = C.angMax;
+        bOut.puvX = C.puvX; bOut.puvY = C.puvY; bOut.rMin = C.rMin; bOut.rMax = C.rMax;
+        bOut.aktiv = true;
+      }
+      if (ein.length < 2) { st.matArmB = null; st.matBlattB = null; st.blaetter[1].aktiv = false; st.blaetter[1].rMax = 0; }
+      const b0 = st.blaetter[0];
+      st.angBlade = b0.angBlade; st.angMin = b0.angMin; st.angMax = b0.angMax;
+      st.puvX = b0.puvX; st.puvY = b0.puvY; st.rMin = b0.rMin; st.rMax = b0.rMax;
       return st;
     }
 
     const sollWischen = effNass >= 0.035;
-    const halbSpan = 0.5 * (C.phiMax - C.phiMin);
-    const mitte = 0.5 * (C.phiMax + C.phiMin);
     let klick = false;
 
     if (!pausiert) {
       if (sollWischen) {
         st.aktiv = true;
-        st.wischAktiv = Math.min(1, st.wischAktiv + dt * 2.6);
+        st.wischAktiv = Math.min(1, st.wischAktiv + dt * 2.4);
         if (st.pauseT > 0) {
           st.pauseT = Math.max(0, st.pauseT - dt);
           st.omega = 0;
         } else {
-          // Realistische GT3-Wischfrequenz: 0.65 Hz (Niesel) .. 1.05 Hz (Mittel) .. 1.44 Hz (Starkregen)
-          const hz = 0.62 + 0.82 * Math.pow(Math.min(1, effNass), 0.78);
+          // Realistische Wischfrequenz: 0.50 Hz (Niesel) .. 0.82 Hz (Mittel) .. 1.08 Hz (Starkregen)
+          const hz = 0.48 + 0.60 * Math.pow(Math.min(1, effNass), 0.82);
           const prevPh = st.phase;
           st.phase = (st.phase + dt * hz * Math.PI * 2) % (Math.PI * 2);
-          // Natuerliche kurze Intervall-Pause in Parkposition nur bei sehr leichtem Niesel (< 0.16)
-          if (effNass < 0.16 && prevPh > Math.PI * 1.5 && st.phase < Math.PI * 0.5) {
+          if (effNass < 0.22 && prevPh > Math.PI * 1.5 && st.phase < Math.PI * 0.5) {
             st.phase = 0;
-            st.pauseT = 1.4 * (1 - effNass / 0.16);
+            st.pauseT = 1.6 * (1 - effNass / 0.22);
           }
-          // Kurbel-Schwingen-Verlauf: startet bei phase=0 genau auf park (0 deg), sanftes Abbremsen an den A-Saeulen!
-          // sin(phase): 0 -> -1 (Fahrer, phiMin) -> 0 -> +1 (Beifahrer, phiMax) -> 0
-          const s = -Math.sin(st.phase);
-          // Etwas verrundeter Umkehrpunkt wie echter Kurbelantrieb
-          const sKurbel = s * (1.0 + 0.055 * (1 - s * s));
-          st.basisWinkel = mitte + halbSpan * Math.max(-1, Math.min(1, sKurbel));
+          for (let i = 0; i < ein.length; i++) {
+            const C = ein[i];
+            const ph = C.phaseSign < 0 ? (Math.PI * 2 - st.phase) : st.phase;
+            const s = -Math.sin(ph + C.phase0);
+            const sKurbel = s * (1.0 + 0.048 * (1 - s * s));
+            C.basisPhi = C.mitte + C.halbSpan * Math.max(-1, Math.min(1, sKurbel));
+          }
         }
       } else if (st.aktiv) {
-        // Regen vorbei: sauber in die authentische GT3-Mittel-Parkposition (0 deg) zurueckfahren!
-        const diff = C.park - st.basisWinkel;
-        const step = Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4);
-        st.basisWinkel += step;
+        let alleGeparkt = true;
+        for (let i = 0; i < ein.length; i++) {
+          const C = ein[i];
+          const diff = C.park - C.basisPhi;
+          const step = Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4);
+          C.basisPhi += step;
+          if (Math.abs(C.park - C.basisPhi) >= 0.004) alleGeparkt = false;
+          else C.basisPhi = C.park;
+        }
         st.wischAktiv = Math.max(0, st.wischAktiv - dt * 1.4);
-        if (Math.abs(C.park - st.basisWinkel) < 0.004) {
-          st.basisWinkel = C.park;
-          st.winkel = C.park;
-          st.prevWinkel = C.park;
-          st.phase = 0;
-          st.aktiv = false;
-          st.omega = 0;
-          st.flutter = 0;
-          st.aeroLift = 0;
-          st.bladeFlex = 0;
-          st.bladeFlexVel = 0;
-          st.lipFlip = 0;
-          st.matArm = null;
-          st.matBlatt = null;
+        if (alleGeparkt) {
+          for (let i = 0; i < ein.length; i++) {
+            ein[i].phi = ein[i].park; ein[i].prevPhi = ein[i].park; ein[i].omega = 0; ein[i].lipFlip = 0;
+          }
+          st.basisWinkel = ein[0].park; st.winkel = ein[0].park; st.prevWinkel = ein[0].park;
+          st.phase = 0; st.aktiv = false; st.omega = 0; st.flutter = 0; st.aeroLift = 0;
+          st.bladeFlex = 0; st.bladeFlexVel = 0; st.lipFlip = 0;
+          st.matArm = null; st.matBlatt = null; st.matArmB = null; st.matBlattB = null;
+          st.blaetter[0].aktiv = false; st.blaetter[1].aktiv = false;
           vfWischerTonStop();
           return st;
         }
       } else {
         st.wischAktiv = Math.max(0, st.wischAktiv - dt * 1.8);
-        st.matArm = null; st.matBlatt = null;
+        st.matArm = null; st.matBlatt = null; st.matArmB = null; st.matBlattB = null;
+        st.blaetter[0].aktiv = false; st.blaetter[1].aktiv = false;
         vfWischerTonStop();
         return st;
       }
 
-      // Geschwindigkeit, Lenk-Ruck & Querbeschleunigung fuer GT3-Fahrtwind-Flattern & Cockpit-Lenkreaktion
       const pst = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) ? physEngine.state : null;
       const kmh = Math.max(0, (pst && pst.speedKmh) || 0);
       const vNorm = Math.max(0, Math.min(1.35, (kmh - 95) / 175));
@@ -90639,63 +90778,78 @@
       st.prevLenk = lenk;
       const latG = Math.max(-3.2, Math.min(3.2, (pst && isFinite(pst.latG) ? pst.latG : (lenk * Math.min(1, kmh / 95) * 1.6))));
 
-      // Aero-Flattern (v^2): im hohen Geschwindigkeitsbereich (va > 150 km/h) spuerbares, authentisches GT3-Wischer-Zittern
-      const centerWind = 0.45 + 0.55 * Math.cos(st.basisWinkel * 1.4);
+      const centerWind = 0.45 + 0.55 * Math.cos(ein[0].basisPhi * 1.4);
       const buffet = (Math.sin(st.t * 73.0) * 0.52 + Math.sin(st.t * 119.0 + 1.4) * 0.30 + Math.cos(st.t * 41.0 + 0.6) * 0.18);
-      const flZ = v2 * centerWind * buffet * 0.022; // ca. +/-0.6..0.9 deg bei 265 km/h
+      const flZ = v2 * centerWind * buffet * 0.022;
       st.flutter += (flZ - st.flutter) * Math.min(1, dt * 34);
-      st.aeroLift = v2 * centerWind * (0.0026 + 0.0018 * Math.abs(buffet)); // max ~+0.30 deg
+      st.aeroLift = v2 * centerWind * (0.0026 + 0.0018 * Math.abs(buffet));
 
-      // Gedaempftes Feder-Masse-System fuer Lenk- & Querkraft-Auslenkung des langen GT3-Monowischers
       const kraft = (-latG * 0.0115 - lenkVel * 0.0042) * (0.45 + 0.55 * Math.min(1, kmh / 80));
       const acc = (kraft - st.bladeFlex) * 145 - st.bladeFlexVel * 13.5;
       st.bladeFlexVel += acc * dt;
       st.bladeFlex = Math.max(-0.028, Math.min(0.028, st.bladeFlex + st.bladeFlexVel * dt));
 
-      const neuWinkel = Math.max(C.phiMin - 0.012, Math.min(C.phiMax + 0.012, st.basisWinkel + st.flutter + st.bladeFlex));
-      const neuOmega = (neuWinkel - st.prevWinkel) / dt;
-      const prevDir = st.dir;
-      if (Math.abs(neuOmega) > 0.18) {
-        st.dir = neuOmega > 0 ? 1 : -1;
-        if (st.dir !== prevDir && Math.abs(st.basisWinkel - mitte) > halbSpan * 0.65) klick = true;
+      for (let i = 0; i < ein.length; i++) {
+        const C = ein[i];
+        const neuW = Math.max(C.phiMin - 0.012, Math.min(C.phiMax + 0.012, C.basisPhi + st.flutter + st.bladeFlex));
+        const neuOm = (neuW - C.prevPhi) / dt;
+        const prevDir = C.dir;
+        if (Math.abs(neuOm) > 0.16) {
+          C.dir = neuOm > 0 ? 1 : -1;
+          if (i === 0 && C.dir !== prevDir && Math.abs(C.basisPhi - C.mitte) > C.halbSpan * 0.65) klick = true;
+        }
+        C.omega = C.omega * 0.55 + neuOm * 0.45;
+        C.prevPhi = neuW;
+        C.phi = neuW;
+        const zielFlip = Math.tanh(C.omega * 1.6) * 0.078;
+        C.lipFlip += (zielFlip - C.lipFlip) * Math.min(1, dt * 22);
       }
-      st.omega = st.omega * 0.55 + neuOmega * 0.45;
-      st.prevWinkel = neuWinkel;
-      st.winkel = neuWinkel;
-
-      // Gummilippen-Umkehrkippung (+/-4.5 deg sanft beim Richtungswechsel)
-      const zielFlip = Math.tanh(st.omega * 1.6) * 0.078;
-      st.lipFlip += (zielFlip - st.lipFlip) * Math.min(1, dt * 22);
+      st.basisWinkel = ein[0].basisPhi;
+      st.winkel = ein[0].phi;
+      st.prevWinkel = ein[0].prevPhi;
+      st.dir = ein[0].dir;
+      st.omega = ein[0].omega;
+      st.lipFlip = ein[0].lipFlip;
     }
 
-    // Exakte 3-DOF-Matrizen & Scheiben-UV-Wischkante berechnen
-    const kin = vfWischerKinematikLoessen(C, st.winkel, st.aeroLift, st.lipFlip);
-    st.matArm = kin.matArm;
-    st.matBlatt = kin.matBlatt;
-    const uMid = vwPunktZuScheibenUv(kin.J, G);
-    const uTop = vwPunktZuScheibenUv(kin.bTop, G);
-    st.angBlade = Math.atan2(uTop[0] * 0.65 + uMid[0] * 0.35, (uTop[1] - C.puvY) * 0.65 + (uMid[1] - C.puvY) * 0.35);
-    st.angMin = C.angMin; st.angMax = C.angMax; st.rMin = C.rMin; st.rMax = C.rMax; st.puvY = C.puvY;
+    for (let i = 0; i < ein.length; i++) {
+      const C = ein[i];
+      const kin = vfWischerKinematikLoessen(C, C.phi, st.aeroLift, C.lipFlip);
+      if (i === 0) { st.matArm = kin.matArm; st.matBlatt = kin.matBlatt; }
+      else { st.matArmB = kin.matArm; st.matBlattB = kin.matBlatt; }
+      const bOut = st.blaetter[i];
+      bOut.angBlade = vwBlattPolar(kin, C, G);
+      bOut.dir = C.dir * C.angSign;
+      bOut.angMin = C.angMin; bOut.angMax = C.angMax;
+      bOut.puvX = C.puvX; bOut.puvY = C.puvY; bOut.rMin = C.rMin; bOut.rMax = C.rMax;
+      bOut.aktiv = true;
+    }
+    if (ein.length < 2) { st.matArmB = null; st.matBlattB = null; st.blaetter[1].aktiv = false; st.blaetter[1].rMax = 0; }
+    const b0 = st.blaetter[0];
+    st.angBlade = b0.angBlade; st.angMin = b0.angMin; st.angMax = b0.angMax;
+    st.puvX = b0.puvX; st.puvY = b0.puvY; st.rMin = b0.rMin; st.rMax = b0.rMax;
 
     vfWischerTonSchritt(st, effNass, klick);
     return st;
   }
 
-  // Liefert die fertigen Weltmatrizen { arm, blatt } fuer vfModellMalen & vfModellSchatten (null wenn inaktiv/anderes Auto)
+  // Liefert die fertigen Weltmatrizen { arm, blatt, arm0, blatt0, arm1, blatt1 } fuer vfModellMalen & vfModellSchatten
   function vfWischerMatrizen(M, aufbau, vrCockpit) {
     const st = VF_WISCHER_ST;
     if (!M || !M.meta || !M.meta.wischer || !st.matArm || !st.matBlatt) return null;
     if (typeof VF !== 'undefined' && VF && M !== VF.modell) return null;
     if (!st.aktiv && st.testPhiDeg === null) return null;
-    // Im Cockpit wird EXT_Windows um 1.022 um (0, 0.58, -0.08) nach aussen skaliert -> Wischer exakt mitfuehren,
-    // damit kein Z-Schnitt durch das Wischerblatt entsteht und der Wischer sauber AUSSEN auf dem Glas laeuft!
     const basis = vrCockpit
       ? vfKette(aufbau, vfT(0, 0.58, -0.08), vfS(1.022, 1.022, 1.022), vfT(0, -0.58, 0.08))
       : aufbau;
-    return {
-      arm: vfMal(basis, st.matArm),
-      blatt: vfMal(basis, st.matBlatt),
-    };
+    const arm0 = vfMal(basis, st.matArm);
+    const blatt0 = vfMal(basis, st.matBlatt);
+    const out = { arm: arm0, blatt: blatt0, arm0, blatt0 };
+    if (st.matArmB && st.matBlattB) {
+      out.arm1 = vfMal(basis, st.matArmB);
+      out.blatt1 = vfMal(basis, st.matBlattB);
+    }
+    return out;
   }
 
   function vfWischerOverlayAus() {
@@ -90712,8 +90866,6 @@
   }
 
   // ---- Automatische 3D-Windschutzscheiben-Vermessung je Modell beim Laden (in vfGlasTeileAufbereiten) ----
-  // Misst aus den echten lokalen 3D-Glasdreiecken (t._glasArt === 0) die exakte Windschutzscheiben-Neigung & -Ebene,
-  // damit Regentropfen & G-Kraft-/Wind-Ablaufspuren exakt entlang der Scheibe laufen (nie vor Lenkrad/Armaturenbrett!).
   function vfWischerScheibeMessen(ecken, indizes, glasTeile, meta) {
     if (!ecken || !indizes || !glasTeile || !glasTeile.length || !meta) return null;
     if (meta.motorrad || meta.flugzeug || meta.helikopter) return null;
@@ -90817,57 +90969,65 @@
     if (!hatW) {
       return {
         w: [0, 1, 0, 0],
-        g1: [G.yBot, G.zBot, G.rake, G.spanH],
-        g2: [0, 0.25, 0.87, 0],
+        g1: [G.yBot, G.zBot, G.rake, 0],
+        g2: [0, 0, 0.25, 0],
+        wB: [0, 1, 0, 0],
+        g2B: [0, 0, 0.25, 0],
       };
     }
+    const b0 = st.blaetter[0], b1 = st.blaetter[1];
     return {
-      w: [st.angBlade, st.dir, st.angMin, st.angMax],
-      g1: [G.yBot, G.zBot, G.rake, G.spanH],
-      g2: [st.puvY, st.rMin, st.rMax, st.wischAktiv],
+      w: [b0.angBlade, b0.dir, b0.angMin, b0.angMax],
+      g1: [G.yBot, G.zBot, G.rake, st.wischAktiv],
+      g2: [b0.puvX, b0.puvY, b0.rMin, b0.rMax],
+      wB: b1.aktiv ? [b1.angBlade, b1.dir, b1.angMin, b1.angMax] : [0, 1, 0, 0],
+      g2B: b1.aktiv ? [b1.puvX, b1.puvY, b1.rMin, b1.rMax] : [0, 0, 0.25, 0],
     };
   }
 
   // ---- Fotorealistischer 3D-Scheiben-Regentropfen-GLSL-Baustein (Ultra, Quality & Performance) ----
-  // 100 % auf dem echten 3D-Glasmesh (hinter Lenkrad, A-Saeulen, Armaturenbrett & Dachhimmel!),
-  // reagiert physisch auf G-Kraefte, Fahrtwind & Seitenwind, und loescht Tropfen millimetergenau hinter
-  // der echten Gummilippe des animierten 3D-Wischers (C0-stetig ueber beide Umkehrpunkte!).
+  // Unterstuetzt 1 ODER 2 Scheibenwischer (Mono, Tandem, Gegenlauf), exakt auf dem 3D-Glasmesh,
+  // mit realistisch verzoegerter Tropfen-Neubildung nach jedem Wischvorgang!
   function vfRegenGlasGlsl(voll) {
     return ''
       + 'vec2 rH2(vec2 p){ vec2 q = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(q) * 43758.5453); }'
-      + 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, float nass){'
-      + ' float act = g2.w; if (act < 0.01) return vec4(1.0, 0.0, 0.0, 0.0);'
-      + ' vec3 nl = normalize(ln);'
-      + ' if (abs(nl.x) > 0.58 || lp.z < 0.14 || nl.y < 0.15) return vec4(1.0, 0.0, 0.0, 0.0);'
-      + ' float cr = cos(g1.z), sr = sin(g1.z);'
-      + ' vec2 rel = vec2(-lp.x, (lp.y - g1.x) * cr - (lp.z - g1.y) * sr - g2.x);'
+      + 'vec3 wischEinzel(vec2 uv, vec4 uW, vec4 g2, float act, float nass){'
+      + ' if (g2.w <= 0.05) return vec3(1.0, 0.0, 0.0);'
+      + ' vec2 rel = uv - g2.xy;'
       + ' float r = length(rel);'
-      + ' float ang = atan(rel.x, max(0.02, rel.y));'
-      + ' float aMin = uW.z, aMax = uW.w, span = max(0.2, aMax - aMin);'
-      + ' float inR = smoothstep(g2.y - 0.022, g2.y + 0.018, r) * (1.0 - smoothstep(g2.z - 0.016, g2.z + 0.022, r));'
+      + ' float ang = atan(rel.x, rel.y);'
+      + ' float aMin = uW.z, aMax = uW.w, span = max(0.18, aMax - aMin);'
+      + ' float inR = smoothstep(g2.z - 0.022, g2.z + 0.018, r) * (1.0 - smoothstep(g2.w - 0.016, g2.w + 0.022, r));'
       + ' float inA = smoothstep(aMin - 0.035, aMin + 0.025, ang) * (1.0 - smoothstep(aMax - 0.025, aMax + 0.035, ang));'
       + ' float inSec = inR * inA;'
-      // Feiner Wasserwulst am oberen Wischbogen-Rand & an den A-Saeulen-Umkehrkanten
-      + ' float rimR = exp(-pow((r - g2.z) / 0.018, 2.0)) * inA;'
+      + ' float rimR = exp(-pow((r - g2.w) / 0.018, 2.0)) * inA;'
       + ' float rimA = (exp(-pow((ang - aMin) / 0.028, 2.0)) + exp(-pow((ang - aMax) / 0.028, 2.0))) * inR;'
-      + ' float arcRim = clamp((rimR + rimA * 0.72) * act * nass, 0.0, 1.0);'
-      + ' if (inSec < 0.005) return vec4(1.0, 0.0, arcRim, 0.0);'
+      + ' float arcRim = clamp((rimR + rimA * 0.68) * act * nass, 0.0, 1.0);'
+      + ' if (inSec < 0.005) return vec3(1.0, 0.0, arcRim);'
       // C0-stetiges Tropfen-Alter [0..2] hinter der echten Gummilippe (null Flackern an den Umkehrpunkten!)
       + ' float p = clamp((ang - aMin) / span, 0.0, 1.0);'
       + ' float b = clamp((uW.x - aMin) / span, 0.0, 1.0);'
       + ' float dir = uW.y;'
       + ' float age = dir > 0.0 ? (p <= b ? (b - p) : (p + b)) : (p >= b ? (p - b) : ((1.0 - p) + (1.0 - b)));'
-      // Scharfe, glasklare Wischkante exakt an der fuehrenden Gummilippe (ahead > 0.014 = knapp VOR dem Blatt; 0 Tropfen AUF dem Blatt!)
       + ' float ahead = (p - b) * dir;'
-      + ' float edge = smoothstep(0.008, 0.022, ahead);'
-      + ' float regrow = mix(0.0, 0.22 + 0.68 * nass, smoothstep(0.24, 1.85, age));'
+      // v2.1.34: Realistisch langsame Tropfen-Neubildung! Frisch gewischte Scheibe bleibt glasklar bis age=0.62,
+      // danach bauen sich erst feine Perlen sanft konvex bis max. ~28-34% Benetzung auf (kein sofortiges Zuschlagen!).
+      + ' float regrowT = smoothstep(0.62, 2.0, age);'
+      + ' float regrow = (0.04 + 0.28 * nass) * pow(regrowT, 1.75);'
       + ' float bladeClean = 1.0 - smoothstep(-0.020, -0.008, ahead) * (1.0 - smoothstep(0.008, 0.020, ahead));'
-      + ' float sweptWet = mix(regrow, max(regrow, 0.34 + 0.62 * nass), edge * smoothstep(0.14, 0.55, age)) * bladeClean;'
-      // Bugwelle / geschobener Wasserstreifen strikt VOR der fuehrenden Gummilippe (nie ueber das schwarze Blatt!)
-      + ' float bow = smoothstep(0.056, 0.024, ahead) * smoothstep(0.012, 0.022, ahead) * inSec * act * clamp(nass * 1.35, 0.0, 1.0);'
+      + ' float sweptWet = regrow * bladeClean;'
+      + ' float bow = smoothstep(0.054, 0.022, ahead) * smoothstep(0.010, 0.020, ahead) * inSec * act * clamp(nass * 1.15, 0.0, 1.0);'
       + ' float wWet = mix(1.0, sweptWet, inSec * act);'
-      + ' return vec4(wWet, bow, arcRim, 0.0); }'
-      // Einzelne organische, fotorealistische Wassertropfen-Schicht mit fwidth()-Anti-Aliasing, Tropfen-Birnenform & Halbkugel-Linse!
+      + ' return vec3(wWet, bow, arcRim); }'
+      + 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float nass){'
+      + ' float act = g1.w; if (act < 0.01) return vec4(1.0, 0.0, 0.0, 0.0);'
+      + ' vec3 nl = normalize(ln);'
+      + ' if (abs(nl.x) > 0.58 || lp.z < -0.10 || nl.y < 0.14) return vec4(1.0, 0.0, 0.0, 0.0);'
+      + ' float cr = cos(g1.z), sr = sin(g1.z);'
+      + ' vec2 uv = vec2(-lp.x, (lp.y - g1.x) * cr - (lp.z - g1.y) * sr);'
+      + ' vec3 m0 = wischEinzel(uv, uW, g2, act, nass);'
+      + ' if (g2B.w > 0.05) { vec3 m1 = wischEinzel(uv, uWB, g2B, act, nass); return vec4(min(m0.x, m1.x), max(m0.y, m1.y), max(m0.z, m1.z), 0.0); }'
+      + ' return vec4(m0, 0.0); }'
       + 'vec4 tropfenSchicht(vec2 uv, float scale, float dens, float t, float seed){'
       + ' vec2 g = uv * scale + seed, id = floor(g), f = fract(g) - 0.5;'
       + ' vec2 rn = rH2(id + seed * 3.1); float rn3 = fract(rn.x * 31.7 + rn.y * 17.3);'
@@ -90887,7 +91047,6 @@
       + ' float dome = sqrt(max(0.0, 1.0 - min(1.0, rr * rr)));'
       + ' vec2 dn = (d / max(0.02, rad)) * (m * (0.44 + 0.56 * dome));'
       + ' return vec4(dn, m, rim); }'
-      // Fotorealistische feine 3-Skalen-Regentropfen (kristallklare 1.0-4.2 mm Perlen + G-Kraft-/Wind-Laeufer, perfekte Streckensicht!)
       + 'vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rOff, vec2 rVel, float wWet, float bow, float arcRim, float nass, vec4 g1){'
       + ' vec3 nl = normalize(ln); bool seite = abs(nl.x) > 0.60;'
       + ' float cr = cos(g1.z), sr = sin(g1.z);'
@@ -90895,30 +91054,27 @@
       + ' vec2 vPlane = seite ? vec2(rVel.y, -0.28) : vec2(-rVel.x, -rVel.y);'
       + ' vec2 oPlane = seite ? vec2(rOff.y, -t * 0.24) : vec2(-rOff.x, -rOff.y);'
       + ' float spd = length(vPlane); vec2 dir = spd > 0.08 ? (vPlane / spd) : vec2(0.0, -1.0), perp = vec2(-dir.y, dir.x);'
-      + ' float effWet = clamp(wWet * nass + bow * 0.42 + arcRim * 0.32, 0.0, 1.0);'
-      + ' if (effWet < 0.025) return vec4(0.0);'
-      // Frontscheibe etwas luftiger (klare Sicht bei 260 km/h), Seitenscheiben dichter benetzt
+      + ' float effWet = clamp(wWet * nass + bow * 0.36 + arcRim * 0.28, 0.0, 1.0);'
+      + ' if (effWet < 0.018) return vec4(0.0);'
       + ' float frontD = seite ? 1.05 : 0.78;'
-      // Schicht 1: Feinste 1.0-1.8 mm Mikro-Perlen
-      + ' vec4 s1 = tropfenSchicht(uv - oPlane * 0.012, 255.0, effWet * 0.62 * frontD, t, 1.7);'
-      + (voll ? ' vec4 s1b = tropfenSchicht(uv * mat2(0.85, -0.52, 0.52, 0.85) - oPlane * 0.007, 365.0, effWet * 0.52 * frontD, t, 5.3);' : ' vec4 s1b = vec4(0.0);')
-      // Schicht 2: Kristallklare 2.2-4.2 mm Tropfenperlen
-      + ' vec4 s2 = tropfenSchicht(uv - oPlane * 0.042, 132.0, effWet * 0.48 * frontD, t, 11.4);'
-      + (voll ? ' vec4 s2b = tropfenSchicht(uv * mat2(0.92, 0.39, -0.39, 0.92) - oPlane * 0.028, 86.0, effWet * 0.26 * frontD, t, 23.1);' : ' vec4 s2b = vec4(0.0);')
-      // Schicht 3: Lebendige G-Kraft-/Wind-Tropfen & feine Ablauf-Spuren
+      // Nach dem Wischen erscheinen zuerst vereinzelte Mikro-Perlen, dicke Tropfen & Laeufer erst viel spaeter!
+      + ' float bigW = pow(clamp(wWet, 0.0, 1.0), 1.45) * nass + bow * 0.30 + arcRim * 0.24;'
+      + ' vec4 s1 = tropfenSchicht(uv - oPlane * 0.012, 255.0, effWet * 0.60 * frontD, t, 1.7);'
+      + (voll ? ' vec4 s1b = tropfenSchicht(uv * mat2(0.85, -0.52, 0.52, 0.85) - oPlane * 0.007, 365.0, effWet * 0.48 * frontD, t, 5.3);' : ' vec4 s1b = vec4(0.0);')
+      + ' vec4 s2 = tropfenSchicht(uv - oPlane * 0.042, 132.0, clamp(bigW, 0.0, 1.0) * 0.48 * frontD, t, 11.4);'
+      + (voll ? ' vec4 s2b = tropfenSchicht(uv * mat2(0.92, 0.39, -0.39, 0.92) - oPlane * 0.028, 86.0, clamp(bigW, 0.0, 1.0) * 0.26 * frontD, t, 23.1);' : ' vec4 s2b = vec4(0.0);')
       + ' vec2 fp = vec2(dot(uv, perp), dot(uv, dir) - dot(oPlane, dir));'
       + ' float stretch = mix(46.0, 20.0, clamp(spd * 0.22, 0.0, 1.0));'
       + ' vec2 g3 = vec2(fp.x * 88.0, fp.y * stretch);'
       + ' float crR = fract(sin(floor(g3.x) * 91.7) * 43758.5453); g3.y += crR * 13.7;'
       + ' vec2 id3 = floor(g3), f3 = fract(g3) - 0.5;'
       + ' float wig = sin(fp.y * 56.0 + crR * 6.283) * (0.10 / (1.0 + spd * 0.22));'
-      + ' float on3 = step(1.0 - clamp(effWet * 0.42 * frontD, 0.0, 0.58), rH2(id3).x);'
+      + ' float on3 = step(1.0 - clamp(bigW * 0.40 * frontD, 0.0, 0.58), rH2(id3).x);'
       + ' vec2 dh = vec2((f3.x - wig) * 1.70, (f3.y - 0.24) * 2.55);'
       + ' float r3 = length(dh); float m3 = smoothstep(0.32, 0.13, r3) * on3;'
       + ' float tr3 = smoothstep(0.040, 0.0, abs(f3.x - wig)) * smoothstep(0.22, -0.05, f3.y) * smoothstep(-0.46, 0.14, f3.y) * smoothstep(0.25, 2.5, spd) * 0.50 * on3;'
       + ' vec2 n3 = (perp * dh.x + dir * dh.y) * (m3 * 2.0);'
-      // Feiner Bugwellen- & Wischrand-Glanz entlang der bewegten Lippe
-      + ' float bowBead = (bow * 0.48 + arcRim * 0.28) * (0.55 + 0.45 * sin(uv.y * 95.0 + uv.x * 60.0));'
+      + ' float bowBead = (bow * 0.44 + arcRim * 0.26) * (0.55 + 0.45 * sin(uv.y * 95.0 + uv.x * 60.0));'
       + ' vec2 dn = s1.xy * 0.55 + s1b.xy * 0.40 + s2.xy * 1.15 + s2b.xy * 1.35 + n3 + vec2(bow * 0.55, arcRim * 0.35);'
       + ' float mask = clamp(s1.z * 0.44 + s1b.z * 0.30 + s2.z * 0.85 + s2b.z * 0.94 + m3 + tr3 * 0.58 + bowBead, 0.0, 1.0);'
       + ' float rim = clamp(s1.w * 0.54 + s1b.w * 0.38 + s2.w * 0.94 + s2b.w * 1.0 + m3 * 0.54 + bowBead * 0.85, 0.0, 1.0);'
@@ -96759,8 +96915,8 @@
   //       der Boxenkachel und auf 0x0E voll rechts (+1.0) — und falls Layout kein B / noch keine Ortung hat,
   //       durchgehend rechts (+1.0) auf der rechten Spur bis 0x0F erreicht ist; in 0x0F gerade (0).
   //     - In 'quer': auf 0x0E bei Rechtslenken voll rechts (+1.0), in 0x0F gerade (0).
-  //  3) In 'voll' OHNE Boxenwunsch (pitState === 'off'): an der Boxengasse sanft links (-0.20) bleiben
-  //     (wie pitBoxengasseMeiden bei NPCs), ausser der Fahrer drueckt bewusst hart rechts (>= 0.45) auf 0x0E.
+  //  3) In 'quer' & 'voll' OHNE Boxenwunsch (pitState === 'off', v2.1.34): an der Boxengasse links bleiben (-0.20),
+  //     damit Mitlenken-/Spurhalte-Autos NICHT jede Runde ungewollt in die Boxengasse abbiegen — Pitten NUR mit Pit-Limiter!
   function pitBoxMitlenkLenk(steerIn) {
     try {
       if (typeof VF !== 'undefined' && VF && VF.aktiv) return steerIn;
@@ -96797,11 +96953,7 @@
           return 1.0;
         }
       }
-      if (fh === 'voll' && pitState === 'off' && !dashBoxStoppErledigt) {
-        if (dashInBox && typeof steerX === 'number' && steerX >= 0.45) {
-          dashBoxRechtsGelenkt = true;
-          return 1.0;
-        }
+      if (pitState === 'off' && !dashBoxStoppErledigt) {
         const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
         const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
         const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
@@ -96812,7 +96964,7 @@
             return pIdx === vor && currentTrackTiles[vor] && typeof tileTightness === 'function'
               && tileTightness(currentTrackTiles[vor].type) === 0;
           }));
-        if (anBox) return -0.20;
+        if (anBox) return fh === 'voll' ? -0.20 : Math.min(steerIn, -0.20);
       }
     } catch (e) { /* sicherer Rueckfall */ }
     return steerIn;
@@ -97282,9 +97434,9 @@
     const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
-    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll'):
-    //  - Nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten & Gas sperren, damit das Auto
-    //    sauber in die Bucht einziehen kann und die Firmware es danach nicht wieder herausschiesst.
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34):
+    //  - Pitten NUR wenn der Pit-Limiter aktiviert ist (pitState === 'limited')! Ohne Limiter wird KEIN
+    //    automatischer Stopp auf 0x0F ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
@@ -97293,7 +97445,7 @@
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
     if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse'
-        && (boxFirmwareHalt || boxRcStand) && now >= pitRearmBlockedUntil) {
+        && boxRcStand && now >= pitRearmBlockedUntil) {
       pitBoxAutoAusgeloest = true;
       physEngine.state.speedKmh = 0;
       if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
@@ -98128,8 +98280,9 @@
       if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || boxNah(z.car, false) ? -0.2 : steer) : B.drin || boxNah(z.car, true) ? 1 : steer;
       return B.drin && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
     }
-    if (!voll || B.erledigt) return steer;
-    return B.drin && rechts >= 0.45 ? 1 : B.drin || boxNah(z.car, false) ? -0.2 : steer;   // ohne Boxenwunsch an der Gasse vorbei
+    if (B.erledigt) return steer;
+    // v2.1.34: Ohne Pit-Limiter (B.lage === 'aus') bleiben 'quer' UND 'voll' links an der Boxengasse vorbei (kein ungewolltes Pitten!)
+    return (B.drin || boxNah(z.car, false)) ? (voll ? -0.2 : Math.min(steer, -0.2)) : steer;
   }
 
   // ---- DAS AUSDRUCKPAAR FUER SPIELER 2 BIS 4 (v2.1.29) ----
@@ -98237,8 +98390,9 @@
     if (!steht || !inBucht) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
     if (B.lage === 'aus') {
       B.letzterTick = null;
-      // In der Boxenbucht beginnt der Stopp auch ohne Knopf, wie bei Auto 1: im Stand, mit Fahrhilfe sobald die Firmware das Auto anhaelt.
-      if (!inBucht || !pitLaneEnabled || now < B.sperreBis || !(haelt || (!boxFirmwareVon(z) && B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS))) return;
+      // v2.1.34: Ohne Pit-Limiter loest NUR manuelles Fahren ('aus') im echten Stand auf 0x0F aus;
+      // mit Fahrhilfe ('quer' / 'voll') wird ausschliesslich bei aktiviertem Pit-Limiter (B.lage === 'angefordert') gepittet!
+      if (!inBucht || !pitLaneEnabled || now < B.sperreBis || boxFirmwareVon(z) || !(B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS)) return;
       boxLeeren(z, 'angefordert');
     }
     const dt = B.letzterTick !== null ? Math.max(0, Math.min(0.5, (now - B.letzterTick) / 1000)) : 0;
@@ -198039,17 +198193,19 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Durchfahrt ohne Halt darf keine Ausfahrrampe ausloesen
       dashBoxCodePruefen(0x02, 27); dashBoxCodePruefen(0x02, 27);
       if (limitBoxExit !== 1 || pitBoxExitThrottleDeckel(uhr) !== 1) f.push('Mitlenken: Vorbeifahrt loeste Ausfahrrampe aus');
-      // Jetzt echte Einfahrt mit Rechtslenkung ab Bahnteilbeginn + Firmware-Halt auf 0x0f -> Service startet direkt
+      // v2.1.34: Ohne aktivierten Pit-Limiter darf 'quer' (Mitlenken) auf 0x0f KEINEN Auto-Service ausloesen!
       uhr += 200; steerX = 0.8;
       dashBoxCodePruefen(0x0e, 28); dashBoxCodePruefen(0x0e, 28);
       steerX = 0;
       uhr += 400;
       dashBoxCodePruefen(0x0f, 29); dashBoxCodePruefen(0x0f, 29);
-      pitLaneTick();
-      if (pitState !== 'off') f.push('Mitlenken: 0x0f loeste vor Halt schon aus (' + pitState + ')');
       uhr += PIT_BOX_STAND_MS + 40;
       pitLaneTick();
-      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt triggert Service nicht automatisch (' + pitState + ')');
+      if (pitState !== 'off') f.push('Mitlenken: 0x0f loeste OHNE Pit-Limiter Service aus (' + pitState + ')');
+      // Jetzt MIT aktiviertem Pit-Limiter (requestPitStop) -> Firmware-Halt auf 0x0f startet Service + Haltesperre!
+      requestPitStop();
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken: 0x0f Halt mit Pit-Limiter triggert Service nicht (' + pitState + ')');
       if (!pitThrottleLock) f.push('Mitlenken: pitThrottleLock waehrend Service nicht aktiv');
       // Service fertigfahren, dann 0x02 (Verlassen) -> Ausfahrrampe aktiv und danach wieder 1.0
       pitFertig(); refreshPitThrottleLock();
@@ -198940,7 +199096,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       pitLaneTick();
       if (pitState !== 'limited' || dashBoxRechtsGelenkt) f.push('Spaetes Rechtslenken im Stand links gab Pitstop frei');
 
-      // --- 2. Spieler Mitlenken: Auf 0x0E (Hauptspur) KEIN Auto-Pitstop; auf 0x0F (Bucht) nach PIT_BOX_STAND_MS -> servicing ---
+      // --- 2. Spieler Mitlenken (v2.1.34): Ohne Pit-Limiter KEIN Pitstop (weder 0x0E noch 0x0F); erst MIT Pit-Limiter -> servicing ---
       dashBoxCodePruefen(0x02, 12); dashBoxCodePruefen(0x02, 12);
       setPitState('off'); fahrhilfeModus = 'quer'; steerX = -0.5;
       physEngine.state.speedKmh = 2.0; throttleY = 0.5;
@@ -198951,7 +199107,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       dashBoxCodePruefen(0x0f, 14); dashBoxCodePruefen(0x0f, 14);
       uhr += PIT_BOX_STAND_MS + 50;
       pitLaneTick();
-      if (pitState !== 'servicing') f.push('Mitlenken loeste in 0x0F-Bucht keinen Auto-Pitstop aus (' + pitState + ')');
+      if (pitState !== 'off') f.push('Mitlenken loeste in 0x0F-Bucht OHNE Pit-Limiter Service aus (' + pitState + ')');
+      requestPitStop();
+      pitLaneTick();
+      if (pitState !== 'servicing') f.push('Mitlenken loeste in 0x0F-Bucht MIT Pit-Limiter keinen Service aus (' + pitState + ')');
 
       // --- 3. Spieler: In 0x0F-Bucht klappt Pitstop zuverlaessig (auch mit Gegenlenken/gerade) ---
       dashBoxCodePruefen(0x02, 15); dashBoxCodePruefen(0x02, 15);
@@ -199077,7 +199236,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const eP = bauEcht('porsche911');
     const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
     zv.T.fill(80); zv.Tk.fill(80);
-    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = LC_ECHT_LEISTUNG_FAKTOR;
+    const Ev = zv.E; Ev.abs = 5; Ev.tc = 5; Ev.warm = true; Ev.grip = 1; Ev.masse = 1; Ev.leistung = LC_ECHT_LEISTUNG_FAKTOR; Ev.bremsK = LC_ECHT_BREMS_FAKTOR;
     const fakeSt = { driveMode: 'forward', currentGear: 0 };
     const fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
     let outE;
@@ -199085,8 +199244,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       outE = eP.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
       for (let s = 0; s < 22; s++) {
         const h = 0.045 / 22;
-        Ev.gas += Math.max(-h * 16, Math.min(h * 11, 1 - Ev.gas));
-        Ev.bremse += Math.max(-h * 18, Math.min(h * 15, 0 - Ev.bremse));
+        Ev.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, 1 - Ev.gas));
+        Ev.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, 0 - Ev.bremse));
         vfLpGetriebe(zv, Ev, fakeSt, fakeEng, h);
         vfLpSchritt(zv, Ev, h);
         zv.gangAus = zv.gang;
@@ -199111,8 +199270,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       eP.update({ throttle: 0, brake: 1, steering: 0, headlights: false }, 0.045);
       for (let s = 0; s < 22; s++) {
         const h = 0.045 / 22;
-        Ev.gas += Math.max(-h * 16, Math.min(h * 11, 0 - Ev.gas));
-        Ev.bremse += Math.max(-h * 18, Math.min(h * 15, 1 - Ev.bremse));
+        Ev.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, 0 - Ev.gas));
+        Ev.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, 1 - Ev.bremse));
         vfLpGetriebe(zv, Ev, fakeSt, fakeEng, h);
         vfLpSchritt(zv, Ev, h);
         zv.gangAus = zv.gang;
@@ -200622,12 +200781,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const f = [], mass = [];
     const merkHilfen = vfLcHilfenModus();
     try {
-      // 1. Option B Skalierung (LC_ECHT_VOLL_KMH = 4.35, +12 % Echt-Leistung, Echt-Tempo-Regler 0.8..1.2)
-      if (Math.abs(LC_ECHT_VOLL_KMH - 4.35) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
-      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.12) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      // 1. Echt-Bahn-Skalierung (v2.1.34: LC_ECHT_VOLL_KMH = 3.55, +28 % Echt-Leistung, +12 % Bremse, Echt-Tempo-Regler 0.8..1.2)
+      if (Math.abs(LC_ECHT_VOLL_KMH - 3.55) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.28) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
       const sl = $('setting-lc-echt-tempo');
       if (!sl || sl.min !== '0.8' || sl.max !== '1.2' || sl.value !== '1') f.push('setting-lc-echt-tempo falsch');
-      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 4.35) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
+      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 3.55) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
       if (!(lcEchtVollKmh({ lcEchtTempo: 1.2 }) < lcEchtVollKmh({ lcEchtTempo: 0.8 }))) f.push('lcEchtVollKmh monotonie falsch');
       // 2. Fahrstile Echt & Virtuell
       const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
@@ -200992,14 +201151,148 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (maxJointErr > 0.0005) f.push('Arm-Blatt-Gelenk klafft: ' + (maxJointErr * 1000).toFixed(2) + ' mm');
           if (minGapAll < 0.0004) f.push('Wischerlippe sticht ins Glas: ' + (minGapAll * 1000).toFixed(2) + ' mm');
           if (maxTopX > 0.635) f.push('Wischerspitze trifft A-Saeule: x=' + maxTopX.toFixed(3));
-          // Regen-Shader-Uniform-Check: ohne Wischer -> g2[3]=0; anderes Auto unberuehrt
-          const mVan = await (await fetch('img/autos/vantagegte/auto.json')).json();
-          if (mVan && mVan.wischer) f.push('vantagegte darf noch keinen wischer haben');
-          const sdVan = vfWischerShaderDaten({ meta: mVan, d: mVan.physik });
-          if (sdVan.g2[3] !== 0) f.push('Fremdauto hat g2.w=' + sdVan.g2[3]);
-          mass.push('Gelenk=' + (maxJointErr * 1000).toFixed(2) + ' mm, minLipGap=' + (minGapAll * 1000).toFixed(2) + ' mm, maxTopX=' + maxTopX.toFixed(3) + ' m, Fremdautos unberuehrt');
+          // Regen-Shader-Uniform-Check: Formel-Auto ohne Wischer -> g1.w=0, g2.w=0
+          const mF1 = await (await fetch('img/autos/formel26/auto.json')).json();
+          if (mF1 && mF1.wischer) f.push('formel26 darf keinen wischer haben');
+          const sdF1 = vfWischerShaderDaten({ meta: mF1, d: mF1.physik });
+          if (sdF1.g1[3] !== 0 || sdF1.g2[3] !== 0) f.push('Offenes Auto hat g1.w=' + sdF1.g1[3] + ', g2.w=' + sdF1.g2[3]);
+          mass.push('Gelenk=' + (maxJointErr * 1000).toFixed(2) + ' mm, minLipGap=' + (minGapAll * 1000).toFixed(2) + ' mm, maxTopX=' + maxTopX.toFixed(3) + ' m, Formel-Auto wischerfrei');
         }
       }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // v2.1.34: Gesamtpaket — Regen-Nachfuellrate, Alle-Autos-Wischer (Mono/Dual/Gegenlauf), Moto-2D-Touch, Evo-Learning & 10 neue Liveries
+  stAdd('v2.1.34: Wischer-Rollout (alle Autos), langsamerer Tropfen-Nachwuchs, Moto-2D-Touch, Evo-Learning & 10 Liveries', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Langsamerer Tropfen-Nachwuchs + Dual-Wischer-GLSL
+      const glsl = typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : '';
+      if (glsl.indexOf('smoothstep(0.62, 2.0, age)') < 0) f.push('Regen-Nachwuchs-Daempfung fehlt im GLSL');
+      if (glsl.indexOf('wischEinzel') < 0 || glsl.indexOf('uWB') < 0) f.push('Dual-Wischer-GLSL fehlt');
+
+      // 2. Stichprobe Wischer quer ueber alle Typen (Mono-Neu, Dual-Gegenlauf, Dual-Tandem, Original-Extrahiert, Ohne-Wischer)
+      const wChecks = [
+        ['vantagegte', 'mono'],
+        ['bmwm4gt3', 'mono'],
+        ['fmc_bmax', 'dual'],
+        ['fusca', 'dual'],
+        ['amggt', 'dual'],
+        ['ferrari296gt3', 'mono'],
+        ['amggt3evo', 'dual'],
+        ['ferrari412p', 'mono'],
+        ['rally_quattro', 'dual'],
+        ['rally_stratos', 'mono'],
+      ];
+      let wOk = 0;
+      for (const [cid, expArt] of wChecks) {
+        const mj = await (await fetch('img/autos/' + cid + '/auto.json')).json();
+        const w = mj && mj.wischer;
+        if (!w || w.art !== expArt) { f.push(cid + ': wischer.art=' + (w && w.art) + ' != ' + expArt); continue; }
+        const prof = vfWischerProfil({ meta: mj, d: mj.physik });
+        if (!prof || !prof.einheiten || !prof.einheiten.length) { f.push(cid + ': vfWischerProfil leer'); continue; }
+        const u0 = prof.einheiten[0];
+        const kin = vfWischerKinematikLoessen(u0, (u0.phiMin + u0.phiMax) * 0.5, 0, 0);
+        if (!kin || !kin.matArm || !isFinite(kin.matArm[12])) { f.push(cid + ': Kinematik NaN'); continue; }
+        wOk++;
+      }
+      const mMoto = await (await fetch('img/autos/cb400_84/auto.json')).json();
+      if (mMoto && mMoto.wischer) f.push('cb400_84 Motorrad darf keinen Wischer haben');
+
+      // 3. 10 neue Liveries in auto.json registriert
+      const livChecks = [
+        ['vantagegte', ['omega28', 'werk', 'valk36', 'amr95']],
+        ['ferrari296gt3', ['werk54', 'af21']],
+        ['v5r', ['werk', 'silber2', 'gelb7']],
+        ['porsche917k', ['fuji05', 'salzburg23', 'gelb43', 'bay22', 'bay42']],
+        ['fmcgt4', ['werk', 'bay65']],
+      ];
+      let lOk = 0;
+      for (const [cid, ids] of livChecks) {
+        const mj = await (await fetch('img/autos/' + cid + '/auto.json')).json();
+        const got = ((mj && mj.livree && mj.livree.list) || []).map((x) => x.id);
+        for (const lid of ids) {
+          if (got.indexOf(lid) < 0) f.push(cid + ': Livery ' + lid + ' fehlt');
+          else lOk++;
+        }
+      }
+
+      // 4. Motorrad-Touch-Elemente (.vf-touch-moto-hint vorhanden)
+      const evoFields = document.querySelectorAll('#tab-evo .evo-field');
+      if (evoFields.length < 3) f.push('Evo-Learning .evo-field Layout-Karten fehlen (' + evoFields.length + ')');
+
+      // 5. Evolutionary Learning: schafft Haarnadel-Ring in Simulation schnell sauber & verbessert Rundenzeit!
+      if (typeof evoStarten === 'function' && typeof evoSimStep === 'function' && typeof evoStoppen === 'function') {
+        const prevSample = $('evo-track-sample') ? $('evo-track-sample').value : 'current';
+        const prevPreset = $('evo-preset') ? $('evo-preset').value : '';
+        if ($('evo-track-sample')) $('evo-track-sample').value = 'SRG2R2GHLG2R2G';
+        if ($('evo-preset') && typeof PRESETS !== 'undefined' && PRESETS.propacejka) $('evo-preset').value = 'propacejka';
+        evoReset();
+        evoStarten('train');
+        evoSimLoopStop();
+        let steps = 0;
+        while (evo.history.length < 24 && steps < 18000) {
+          evoSimStep(0.04);
+          steps++;
+        }
+        const firstCleanIdx = evo.history.findIndex((h) => h.lapMs !== null);
+        const cleanTimes = evo.history.filter((h) => h.lapMs !== null).map((h) => h.lapMs);
+        const firstMs = cleanTimes.length ? cleanTimes[0] : null;
+        const bestMs = evo.best ? evo.best.lapMs : null;
+        const qSpread = evo.best ? (Math.max(...evo.best.genome.q) - Math.min(...evo.best.genome.q)) : 0;
+        evoStoppen(true);
+        evoReset();
+        if ($('evo-track-sample')) $('evo-track-sample').value = prevSample;
+        if ($('evo-preset') && prevPreset) $('evo-preset').value = prevPreset;
+        if (firstCleanIdx < 0 || firstCleanIdx > 6) f.push('Evo: erste saubere Runde zu spaet (Idx=' + firstCleanIdx + ')');
+        if (cleanTimes.length < 10) f.push('Evo: zu wenig saubere Runden (' + cleanTimes.length + '/24)');
+        if (firstMs !== null && bestMs !== null && bestMs >= firstMs * 0.995) f.push('Evo: keine Verbesserung (' + firstMs + ' -> ' + bestMs + ')');
+        if (qSpread < 0.25) f.push('Evo: Seitenlage kaum variiert (spread=' + qSpread.toFixed(2) + ')');
+        mass.push('Evo: 1. sauber=#' + (firstCleanIdx + 1) + ', ' + cleanTimes.length + '/24 sauber, '
+          + (firstMs ? (firstMs / 1000).toFixed(2) : '-') + 's -> ' + (bestMs ? (bestMs / 1000).toFixed(2) : '-') + 's, qSpread=' + qSpread.toFixed(2));
+      } else {
+        f.push('Evo-Learning Funktionen fehlen');
+      }
+      // 6. Echte Autos 'quer' (Haelt Spur / Mitlenken) & 'voll': pitten NUR mit Pit-Limiter; ohne Limiter links vorbei (-0.20) & kein Auto-Stopp!
+      {
+        const mPit = { fh: fahrhilfeModus, pit: pitState, tiles: currentTrackTiles, vf: VF.aktiv, tm: trackMode, trig: pitTrigger,
+                       inBox: dashInBox, code: dashBoxCode, bucht: dashBoxBuchtSeit, erl: dashBoxStoppErledigt, sx: steerX,
+                       player: playerCar };
+        try {
+          VF.aktiv = false; trackMode = 'on'; pitTrigger = 'boxengasse';
+          currentTrackTiles = codeToTrack('SGRBRG2R2').tiles;
+          playerCar = { device: { id: 'p34' }, role: 'player', ghost: { tileIndex: 3 } };
+          dashBoxZuruecksetzen(); setPitState('off');
+          fahrhilfeModus = 'quer'; dashInBox = true; dashBoxCode = CODE_BOX_EIN; steerX = 0.6;
+          if (pitBoxMitlenkLenk(0.6) > -0.19) f.push('quer ohne Pit-Limiter lenkt rechts statt links vorbei (' + pitBoxMitlenkLenk(0.6) + ')');
+          if (pitBoxMitlenkLenk(-0.7) !== -0.7) f.push('quer ohne Pit-Limiter schneidet Linkslenken ab');
+          dashBoxCode = CODE_BOX_BUCHT; dashBoxBuchtSeit = rennZeitJetzt() - PIT_BOX_STAND_MS - 100;
+          pitLaneTick();
+          if (pitState !== 'off') f.push('quer auf 0x0F ohne Pit-Limiter startete Service (' + pitState + ')');
+          requestPitStop();
+          dashBoxCode = CODE_BOX_EIN; dashBoxBuchtSeit = 0; steerX = 0.4;
+          if (pitBoxMitlenkLenk(0.4) < 0.99) f.push('quer mit Pit-Limiter & Rechtslenken zieht nicht in Bucht');
+          dashBoxCode = CODE_BOX_BUCHT; dashBoxBuchtSeit = rennZeitJetzt() - PIT_BOX_STAND_MS - 100;
+          pitLaneTick();
+          if (pitState !== 'servicing') f.push('quer mit Pit-Limiter startete Service in Bucht nicht (' + pitState + ')');
+          setPitState('off'); dashBoxZuruecksetzen();
+        } finally {
+          fahrhilfeModus = mPit.fh; pitState = mPit.pit; currentTrackTiles = mPit.tiles; VF.aktiv = mPit.vf;
+          trackMode = mPit.tm; pitTrigger = mPit.trig; dashInBox = mPit.inBox; dashBoxCode = mPit.code;
+          dashBoxBuchtSeit = mPit.bucht; dashBoxStoppErledigt = mPit.erl; steerX = mPit.sx; playerCar = mPit.player;
+        }
+      }
+
+      // 7. Simulation (LibreCorsa) Echt-Bahn-Umskalierung (lebhafter: 3.55 / 1.28x Leistung / 1.12x Bremse)
+      const pwm100 = (100 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      const pwm200 = (200 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      if (!(pwm100 >= 0.36 && pwm100 <= 0.42 && pwm200 >= 0.72 && pwm200 <= 0.82)) {
+        f.push('Simulation Echt-PWM-Skala ausser Bereich: 100=' + pwm100.toFixed(2) + ', 200=' + pwm200.toFixed(2));
+      }
+      mass.push('Wischer-Stichprobe=' + wOk + '/' + wChecks.length + ', Liveries=' + lOk + '/14, Quer-Pit-Gate=ok, LC-Echt-PWM(100/200)=' + Math.round(pwm100 * 100) + '%/' + Math.round(pwm200 * 100) + '%');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }
@@ -221690,8 +221983,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   //    als auch im eingebauten Trockenlauf (Physik-Simulation zum schnellen
   //    Ausprobieren ohne Hardware).
 
-  const EVO_STORE = 'omegasim-evo-learn-v1';
-  const EVO_V_MIN = 0.36;
+  const EVO_STORE = 'omegasim-evo-learn-v2';
+  const EVO_V_MIN = 0.20;
   const EVO_V_MAX = 1.00;
   const EVO_OFFTRACK_MS = 850;       // anhaltendes 0x00 -> Abflug erkannt
   const EVO_STALL_MS = 2400;         // kein Kachelwechsel trotz Gas -> haengt/Abflug
@@ -221870,18 +222163,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     for (let i = 0; i < n; i++) {
       const tight = evoTileTight(tiles[i]);
       const nextTight = evoTileTight(tiles[(i + 1) % n]);
+      const next2Tight = evoTileTight(tiles[(i + 2) % n]);
       const turn = evoTileTurn(tiles[i]);
       const nextTurn = evoTileTurn(tiles[(i + 1) % n]);
-      // Sicherer Startpunkt (Generation 0): kommt auf echten Bahnen i.d.R. ohne Abflug herum
-      const vBase = tight >= 2 ? 0.38 : tight >= 1.2 ? 0.46 : tight >= 1 ? 0.50 : tight > 0 ? 0.58 : 0.68;
-      const bBase = nextTight >= 2 ? 0.65 : nextTight >= 1 ? 0.35 : nextTight > 0 ? 0.15 : 0.05;
-      // Einfache Aussen-Innen-Ideallinie als Startgen: in Kurven nach innen (+turn), vor Kurven leicht aussen (-nextTurn)
-      const qBase = turn !== 0 ? turn * 0.55 : (nextTurn !== 0 ? -nextTurn * 0.35 : 0);
+      // Sicherer Startpunkt (Phase 1): kommt bereits in Generation 1 zuverlaessig ohne Abflug herum,
+      // bevor Phase 2 gezielt Tempo hochzieht und die Seitenlage (Ideallinie) variiert.
+      const vBase = tight >= 2 ? 0.29 : tight >= 1.2 ? 0.37 : tight >= 1 ? 0.44 : tight > 0 ? 0.54 : 0.62;
+      const bBase = nextTight >= 2 ? 0.86 : nextTight >= 1 ? 0.58 : (next2Tight >= 2 ? 0.48 : (nextTight > 0 ? 0.26 : 0.08));
+      // Milder Startwert fuer die Seitenlage, damit Evolution die Aussen-Innen-Aussen-Linie aktiv erlernt
+      const qBase = turn !== 0 ? turn * 0.24 : (nextTurn !== 0 ? -nextTurn * 0.16 : 0);
       v.push(Number(vBase.toFixed(3)));
       b.push(Number(bBase.toFixed(3)));
       q.push(Number(qBase.toFixed(3)));
     }
-    return { v, b, q, brakeGain: 1.0, lineGain: 0.9 };
+    return { v, b, q, brakeGain: 1.08, lineGain: 0.95 };
   }
 
   function evoCloneGenom(g) {
@@ -221896,11 +222191,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   function evoCrossover(gA, gB) {
     const n = gA.v.length;
-    const cut = 1 + Math.floor(Math.random() * Math.max(1, n - 1));
+    const cut1 = 1 + Math.floor(Math.random() * Math.max(1, n - 2));
+    const cut2 = cut1 + 1 + Math.floor(Math.random() * Math.max(1, n - cut1));
     const out = evoCloneGenom(gA);
     for (let i = 0; i < n; i++) {
-      // Segment-Crossover + leichte Mittelung an der Schnittstelle
-      if (i >= cut) {
+      // Sektor-Crossover (erhaelt zusammenhaengende Kurvenkombinationen)
+      if (i >= cut1 && i < cut2) {
         out.v[i] = gB.v[i];
         out.b[i] = gB.b[i];
         out.q[i] = gB.q[i];
@@ -221911,41 +222207,148 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return out;
   }
 
-  function evoMutate(parent, sigma, tiles, crashTiles, creditAssign) {
+  // Dauerhafte Fehler-Korrektur fuer Unfallkachel k (und die 2 Anbrems-Kacheln davor)
+  function evoApplyCrashCredit(g, crashTiles, sigma, tiles, aggressive) {
+    const n = g.v.length;
+    const touched = [];
+    const drop = Math.max(aggressive ? 0.065 : 0.038, sigma * (aggressive ? 1.15 : 0.85));
+    for (const k of crashTiles) {
+      const idx = ((k % n) + n) % n;
+      const prev = (idx - 1 + n) % n;
+      const prev2 = (idx - 2 + n) % n;
+      const turn = evoTileTurn(tiles[idx]);
+      g.v[idx] = Number(evoClamp(g.v[idx] - drop * (0.85 + Math.random() * 0.4), EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.v[prev] = Number(evoClamp(g.v[prev] - drop * 0.72, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.v[prev2] = Number(evoClamp(g.v[prev2] - drop * 0.35, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.b[prev] = Number(evoClamp(g.b[prev] + drop * 1.9, 0, 1).toFixed(3));
+      g.b[prev2] = Number(evoClamp(g.b[prev2] + drop * 1.1, 0, 1).toFixed(3));
+      // Bei Kurven-Abflug sofort kluge Aussen-Innen-Seitenlage nachsteuern!
+      if (turn !== 0) {
+        g.q[idx] = Number(evoClamp(g.q[idx] + turn * 0.22, -0.92, 0.92).toFixed(3));
+        if (evoTileTurn(tiles[prev]) === 0) {
+          g.q[prev] = Number(evoClamp(g.q[prev] - turn * 0.24, -0.92, 0.92).toFixed(3));
+        }
+      }
+      if (touched.indexOf(idx) < 0) touched.push(idx);
+      if (touched.indexOf(prev) < 0) touched.push(prev);
+    }
+    if (aggressive) {
+      g.brakeGain = Number(evoClamp(g.brakeGain + 0.08, 0.65, 1.65).toFixed(3));
+    }
+    return touched;
+  }
+
+  function evoMutate(parent, sigma, tiles, crashTiles, creditAssign, mode) {
     const n = parent.v.length;
     const g = evoCloneGenom(parent);
     const mutatedTiles = [];
     const crashSet = new Set(creditAssign && Array.isArray(crashTiles) ? crashTiles : []);
 
-    // Gezielte Kreditvergabe (Credit Assignment): Unfallkachel k und Vorgaenger k-1 bremsen/drosseln!
+    // Gezielte Kreditvergabe (Credit Assignment): Unfallkachel k und Anbremszone k-1/k-2 korrigieren
     if (creditAssign && crashSet.size > 0) {
-      for (const k of crashSet) {
-        const idx = ((k % n) + n) % n;
-        const prev = (idx - 1 + n) % n;
-        const drop = Math.max(0.035, sigma * 0.85);
-        g.v[idx] = Number(evoClamp(g.v[idx] - drop * (0.7 + Math.random() * 0.6), EVO_V_MIN, EVO_V_MAX).toFixed(3));
-        g.v[prev] = Number(evoClamp(g.v[prev] - drop * 0.65, EVO_V_MIN, EVO_V_MAX).toFixed(3));
-        g.b[prev] = Number(evoClamp(g.b[prev] + drop * 1.4, 0, 1).toFixed(3));
-        mutatedTiles.push(idx, prev);
-      }
+      const touched = evoApplyCrashCredit(g, crashSet, sigma, tiles, mode === 'safe');
+      for (const tIdx of touched) if (mutatedTiles.indexOf(tIdx) < 0) mutatedTiles.push(tIdx);
     }
 
-    // Mutationen auf 2 bis max. ceil(n/3) Kacheln: lokal genug, damit man sieht, was wirkt
+    if (mode === 'safe') {
+      // Phase 1 (noch keine saubere Runde): Kurven gezielt entschaerfen & sauber durchkommen
+      for (let i = 0; i < n; i++) {
+        const tight = evoTileTight(tiles[i]);
+        const turn = evoTileTurn(tiles[i]);
+        if (tight > 0) {
+          g.v[i] = Number(evoClamp(g.v[i] - (0.025 + Math.random() * 0.045) * Math.min(2, tight), EVO_V_MIN, EVO_V_MAX).toFixed(3));
+          const prev = (i - 1 + n) % n;
+          g.b[prev] = Number(evoClamp(g.b[prev] + 0.12, 0, 1).toFixed(3));
+          if (turn !== 0) {
+            g.q[i] = Number(evoClamp(g.q[i] * 0.6 + turn * 0.35, -0.90, 0.90).toFixed(3));
+            if (evoTileTurn(tiles[prev]) === 0) g.q[prev] = Number(evoClamp(g.q[prev] * 0.6 - turn * 0.28, -0.90, 0.90).toFixed(3));
+          }
+          if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
+        }
+      }
+      return { genome: g, mutatedTiles };
+    }
+
+    if (mode === 'line') {
+      // Phase 2 — Kluge Seitenlagen-Suche: variiert Kurven-Triplets (Anfahrt -> Scheitel -> Ausgang) & S-Kurven
+      const curveIdxs = [];
+      for (let i = 0; i < n; i++) if (evoTileTurn(tiles[i]) !== 0) curveIdxs.push(i);
+      const picks = Math.max(1, Math.min(3, Math.ceil(curveIdxs.length * 0.45)));
+      for (let p = 0; p < picks && curveIdxs.length; p++) {
+        const c = curveIdxs[Math.floor(Math.random() * curveIdxs.length)];
+        const prev = (c - 1 + n) % n;
+        const next = (c + 1) % n;
+        const turn = evoTileTurn(tiles[c]);
+        const prevTurn = evoTileTurn(tiles[prev]);
+        const nextTurn = evoTileTurn(tiles[next]);
+        const stepQ = Math.max(0.10, sigma * 1.9);
+        // Scheitel nach innen (+turn) mit gezielter Variation
+        const qApex = turn * (0.58 + Math.random() * 0.34);
+        g.q[c] = Number(evoClamp(g.q[c] * 0.45 + qApex * 0.55 + evoGauss() * stepQ * 0.4, -0.92, 0.92).toFixed(3));
+        // Anfahrt: vor Einzelkurve weit aussen (-turn); bei S-Kurve fliessender Uebergang!
+        if (prevTurn === 0) {
+          const qIn = -turn * (0.45 + Math.random() * 0.42);
+          g.q[prev] = Number(evoClamp(g.q[prev] * 0.45 + qIn * 0.55 + evoGauss() * stepQ * 0.35, -0.92, 0.92).toFixed(3));
+        } else if (prevTurn === -turn) {
+          // S-Kurve / Schikane: Uebergang glaetten statt wild hin-und-her
+          g.q[prev] = Number(evoClamp(prevTurn * (0.35 + Math.random() * 0.30), -0.88, 0.88).toFixed(3));
+        }
+        // Ausgang: weit raus tragen lassen (-turn), ausser naechste Kurve geht in Gegenrichtung
+        if (nextTurn === 0) {
+          const qOut = -turn * (0.38 + Math.random() * 0.42);
+          g.q[next] = Number(evoClamp(g.q[next] * 0.5 + qOut * 0.5 + evoGauss() * stepQ * 0.35, -0.92, 0.92).toFixed(3));
+        }
+        // Bessere Linie erlaubt direkt etwas mehr Kurventempo!
+        if (!crashSet.has(c) && (evo.crashHeat[c] || 0) < 3) {
+          g.v[c] = Number(evoClamp(g.v[c] + (0.28 + Math.random() * 0.55) * sigma, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+        }
+        if (mutatedTiles.indexOf(c) < 0) mutatedTiles.push(c);
+        if (mutatedTiles.indexOf(prev) < 0) mutatedTiles.push(prev);
+      }
+      g.lineGain = Number(evoClamp(g.lineGain + (0.04 + evoGauss() * sigma * 0.45), 0.55, 1.30).toFixed(3));
+      return { genome: g, mutatedTiles };
+    }
+
+    if (mode === 'pace') {
+      // Phase 2 — Tempo-Schub: zieht gezielt Geraden & sichere Kurven (wenig Crash-Hitze) an
+      const kCount = Math.max(2, Math.min(n, Math.ceil(n * 0.42)));
+      for (let m = 0; m < kCount; m++) {
+        const i = Math.floor(Math.random() * n);
+        if (crashSet.has(i)) continue;
+        const heat = evo.crashHeat[i] || 0;
+        const tight = evoTileTight(tiles[i]);
+        const bias = tight === 0 ? 0.85 : (heat === 0 ? 0.55 : 0.18);
+        const dv = (Math.abs(evoGauss()) * 0.65 + bias) * sigma * (heat > 2 ? 0.45 : 1.0);
+        g.v[i] = Number(evoClamp(g.v[i] + dv, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+        // Bremspunkt etwas spaeter setzen, wenn sicher
+        if (heat === 0 && Math.random() < 0.55) {
+          g.b[i] = Number(evoClamp(g.b[i] - Math.abs(evoGauss()) * sigma * 0.65, 0, 1).toFixed(3));
+        }
+        // Kleine Seitenlagen-Anpassung mitnehmen
+        if (Math.random() < 0.45) {
+          g.q[i] = Number(evoClamp(g.q[i] + evoGauss() * sigma * 1.1, -0.92, 0.92).toFixed(3));
+        }
+        if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
+      }
+      return { genome: g, mutatedTiles };
+    }
+
+    // Standard-Mutation (Fein-Exploration rund um Champion)
     const kCount = Math.max(2, Math.min(n, Math.ceil(n * 0.35)));
     for (let m = 0; m < kCount; m++) {
       const i = Math.floor(Math.random() * n);
       if (crashSet.has(i)) continue;
-      // Leicht positiver Druck nach oben (+0.22 * sigma), damit die KI aktiv Bestzeiten sucht
-      const dv = (evoGauss() + 0.22) * sigma;
-      const db = evoGauss() * sigma * 0.9;
-      const dq = evoGauss() * sigma * 1.4;
+      const heat = evo.crashHeat[i] || 0;
+      const dv = (evoGauss() + (heat === 0 ? 0.32 : 0.08)) * sigma;
+      const db = evoGauss() * sigma * 0.85;
+      const dq = evoGauss() * sigma * 1.5;
       g.v[i] = Number(evoClamp(g.v[i] + dv, EVO_V_MIN, EVO_V_MAX).toFixed(3));
       g.b[i] = Number(evoClamp(g.b[i] + db, 0, 1).toFixed(3));
       g.q[i] = Number(evoClamp(g.q[i] + dq, -0.92, 0.92).toFixed(3));
       if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
     }
-    g.brakeGain = Number(evoClamp(g.brakeGain + evoGauss() * sigma * 0.5, 0.6, 1.6).toFixed(3));
-    g.lineGain = Number(evoClamp(g.lineGain + evoGauss() * sigma * 0.5, 0.4, 1.3).toFixed(3));
+    g.brakeGain = Number(evoClamp(g.brakeGain + evoGauss() * sigma * 0.45, 0.65, 1.65).toFixed(3));
+    g.lineGain = Number(evoClamp(g.lineGain + evoGauss() * sigma * 0.45, 0.55, 1.30).toFixed(3));
     return { genome: g, mutatedTiles };
   }
 
@@ -222019,7 +222422,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
   // ---- Population einer Generation bauen ----
   function evoBuildGeneration(prevResults) {
-    const n = evo.tiles.length;
     if (!evo.parent) evo.parent = evoBasisGenom(evo.tiles);
     const crashTiles = [];
     if (Array.isArray(prevResults)) {
@@ -222027,32 +222429,70 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (r.crashed && r.crashTile !== null && r.crashTile !== undefined) crashTiles.push(r.crashTile);
       }
     }
+    // Phase 1 (noch keine saubere Runde): Eltern-Genom IMMER dauerhaft aus dem weitesten Versuch
+    // + Crash-Kreditvergabe weiterentwickeln, damit das Auto nie in einer Abflug-Schleife haengenbleibt!
+    if (!evo.best && Array.isArray(prevResults) && prevResults.length) {
+      const furthest = prevResults.slice().sort((a, b) => (b.progress || 0) - (a.progress || 0))[0];
+      if (furthest && furthest.genome) {
+        evo.parent = evoCloneGenom(furthest.genome);
+      }
+      if (crashTiles.length) {
+        evoApplyCrashCredit(evo.parent, new Set(crashTiles), Math.max(evo.sigma, 0.08), evo.tiles, true);
+      }
+    }
+
     evo.gen++;
     evo.candIdx = 0;
     evo.genResults = [];
     evo.pop = [];
 
-    // Generation 1 startet mit dem sicheren Basis-Genom (oder geladenem Best-Genom) als Referenz
-    if (evo.gen === 1 && !evo.best) {
-      evo.pop.push({ genome: evoCloneGenom(evo.parent), origin: 'Basis', mutatedTiles: [] });
-    } else if (evo.best) {
-      // Elitismus: Referenz-Kind mit kleiner Fein-Exploration rund um den Champion
-      const fine = evoMutate(evo.best.genome, evo.sigma * 0.55, evo.tiles, crashTiles, evo.creditAssign);
-      evo.pop.push({ genome: fine.genome, origin: 'Fein-Mut.', mutatedTiles: fine.mutatedTiles });
+    // Phase 1: Erst sicher um die Strecke kommen!
+    if (!evo.best) {
+      evo.pop.push({
+        genome: evoCloneGenom(evo.parent),
+        origin: evo.gen === 1 ? 'Basis' : 'Sicher-Korr.',
+        mutatedTiles: [],
+      });
+      while (evo.pop.length < evo.lambda) {
+        const idxSlot = evo.pop.length;
+        const mut = evoMutate(evo.parent, Math.max(evo.sigma, 0.08), evo.tiles, crashTiles, true, idxSlot === 1 ? 'safe' : 'line');
+        evo.pop.push({
+          genome: mut.genome,
+          origin: idxSlot === 1 ? 'Sicherheits-Lauf' : 'Linien-Check',
+          mutatedTiles: mut.mutatedTiles,
+        });
+      }
+      return;
     }
 
-    // Optional Crossover der 2 besten sauberen Kandidaten aus der vorigen Generation
+    // Phase 2 (saubere Runde geschafft!): Tempo gezielt anziehen + Seitenlage klug variieren!
+    // Slot 1: Tempo-Schub auf sicheren Kacheln & Geraden
+    const pace = evoMutate(evo.best.genome, evo.sigma, evo.tiles, crashTiles, evo.creditAssign, 'pace');
+    evo.pop.push({ genome: pace.genome, origin: 'Tempo-Schub', mutatedTiles: pace.mutatedTiles });
+
+    // Slot 2: Kluge Seitenlagen-Variation (Aussen-Innen-Aussen & S-Kurven)
+    if (evo.pop.length < evo.lambda) {
+      const line = evoMutate(evo.best.genome, evo.sigma * 0.9, evo.tiles, crashTiles, evo.creditAssign, 'line');
+      evo.pop.push({ genome: line.genome, origin: 'Linien-Suche', mutatedTiles: line.mutatedTiles });
+    }
+
+    // Slot 3: Sektor-Crossover der 2 besten sauberen Kandidaten (falls verfuegbar)
     const cleanPrev = (prevResults || []).filter((r) => !r.crashed).sort((a, b) => b.fitness - a.fitness);
     if (evo.useCrossover && cleanPrev.length >= 2 && evo.pop.length < evo.lambda) {
       const childX = evoCrossover(cleanPrev[0].genome, cleanPrev[1].genome);
-      const mutX = evoMutate(childX, evo.sigma * 0.7, evo.tiles, crashTiles, evo.creditAssign);
+      const mutX = evoMutate(childX, evo.sigma * 0.65, evo.tiles, crashTiles, evo.creditAssign, 'std');
       evo.pop.push({ genome: mutX.genome, origin: 'Crossover', mutatedTiles: mutX.mutatedTiles });
     }
 
+    // Restliche Slots: Fein-Mutation & Exploration rund um den Champion
     while (evo.pop.length < evo.lambda) {
-      const base = evo.best ? evo.best.genome : evo.parent;
-      const mut = evoMutate(base, evo.sigma, evo.tiles, crashTiles, evo.creditAssign);
-      evo.pop.push({ genome: mut.genome, origin: crashTiles.length && evo.creditAssign ? 'Crash-Mut.' : 'Mutation', mutatedTiles: mut.mutatedTiles });
+      const isFine = evo.pop.length === evo.lambda - 1;
+      const mut = evoMutate(evo.best.genome, isFine ? evo.sigma * 0.55 : evo.sigma, evo.tiles, crashTiles, evo.creditAssign, isFine ? 'std' : 'pace');
+      evo.pop.push({
+        genome: mut.genome,
+        origin: crashTiles.length && evo.creditAssign ? 'Crash-Mut.' : (isFine ? 'Fein-Mut.' : 'Mutation'),
+        mutatedTiles: mut.mutatedTiles,
+      });
     }
   }
 
@@ -222065,24 +222505,31 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function evoSollTempoUndQuer(genome, tileIdx, phase) {
     const n = evo.tiles.length;
     const i = ((tileIdx % n) + n) % n;
-    const next = (i + 1) % n;
-    const next2 = (i + 2) % n;
     let target = genome.v[i];
-    // Brems-Vorwegnahme zum Ende der Kachel vor engerer Folge-Kachel
-    const vNext = genome.v[next];
-    const bAnt = genome.b[i] || 0;
-    const bStart = evoClamp(1 - bAnt * 0.85, 0.15, 0.95);
-    if (vNext < target && phase >= bStart) {
-      const f = evoClamp((phase - bStart) / Math.max(0.08, 1 - bStart), 0, 1);
-      target = target + (vNext - target) * f * evoClamp(genome.brakeGain, 0.6, 1.6);
-      target = Math.max(vNext, target);
-    }
-    // Haarnadel 2 Kacheln voraus sanft mit einbeziehen
-    if (evoTileTight(evo.tiles[next2]) >= 2 && genome.v[next2] < target && phase > 0.5) {
-      target = Math.min(target, (target + genome.v[next2]) * 0.55);
+    const bGain = evoClamp(genome.brakeGain || 1.0, 0.65, 1.65);
+
+    // Kinematische Mehrkachel-Bremsvorschau (1..3 Kacheln voraus): verhindert Verbremsen vor Haarnadeln!
+    const lenCur = evoSimTileLenM(evo.tiles[i]);
+    let distM = Math.max(0, (1 - evoClamp(phase, 0, 1)) * lenCur);
+    for (let k = 1; k <= 3 && k < n; k++) {
+      const j = (i + k) % n;
+      const vAhead = genome.v[j];
+      if (vAhead < target) {
+        const bPrev = evoClamp(genome.b[(j - 1 + n) % n] || 0.25, 0, 1);
+        // Hohes b = frueher anbremsen (kleinere erlaubte Verzoegerung = mehr Reserve)
+        const aEnv = (0.52 - 0.34 * bPrev) / bGain;
+        const vAllow = Math.sqrt(vAhead * vAhead + 2 * Math.max(0.08, aEnv) * distM);
+        if (vAllow < target) target = vAllow;
+      }
+      distM += evoSimTileLenM(evo.tiles[j]);
     }
     target = evoClamp(target, EVO_V_MIN, EVO_V_MAX);
-    const quer = evoClamp((genome.q[i] || 0) * (genome.lineGain || 1), -0.95, 0.95);
+    // Weicher Seitenlagen-Uebergang in die Folge-Kachel fuer fliessende Ideallinie
+    const q0 = genome.q[i] || 0;
+    const q1 = genome.q[(i + 1) % n] || 0;
+    const blend = evoClamp((phase - 0.65) / 0.35, 0, 1);
+    const qSmooth = q0 + (q1 - q0) * blend * 0.45;
+    const quer = evoClamp(qSmooth * (genome.lineGain || 1), -0.95, 0.95);
     return { target, quer };
   }
 
@@ -222183,14 +222630,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Naechster Kandidat oder Generationswechsel
     evo.candIdx++;
     if (evo.candIdx >= evo.pop.length) {
-      // 1/5-Erfolgsregel nach Rechenberg
-      if (evo.adaptSigma && evo.gen > 1) {
-        const prevRefFit = evo.best ? evo.best.fitness : 0;
+      // 1/5-Erfolgsregel nach Rechenberg — erst aktiv sobald mindestens eine saubere Runde steht
+      // (sonst wuerde sigma in Phase 1 verhungern, bevor der erste Durchlauf steht!)
+      if (evo.adaptSigma && evo.gen > 1 && evo.best) {
+        const prevRefFit = evo.best.fitness || 0;
         const verbessert = evo.genResults.filter((r) => !r.crashed && (r.status === 'Neue Bestzeit' || r.fitness >= prevRefFit * 0.995)).length;
         const quote = verbessert / Math.max(1, evo.genResults.length);
         const altS = evo.sigma;
-        if (quote > 0.22) evo.sigma = evoClamp(evo.sigma * 1.22, 0.025, 0.26);
-        else if (quote < 0.18) evo.sigma = evoClamp(evo.sigma * 0.82, 0.025, 0.26);
+        if (quote > 0.22) evo.sigma = evoClamp(evo.sigma * 1.22, 0.03, 0.26);
+        else if (quote < 0.18) evo.sigma = evoClamp(evo.sigma * 0.85, 0.03, 0.26);
         if (Math.abs(evo.sigma - altS) > 0.002) {
           evoNarrate(
             '<b>Generation ' + evo.gen + ' abgeschlossen</b> (' + verbessert + '/' + evo.genResults.length
@@ -222525,20 +222973,25 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function evoSimKurvenLimit(tile, prevTile, genome, idx) {
     const tight = evoTileTight(tile);
     const turn = evoTileTurn(tile);
-    // Physisches Haftlimit abhaengig von Kurventyp + Fahrgefuehl (Grip & Pacejka) + gewaehlter Ideallinie!
+    // Physisches Haftlimit abhaengig von Kurventyp + Fahrgefuehl (Grip & LibreCorsa) + gewaehlter Seitenlage!
     const prof = evoPresetProfil(evo.presetKey);
-    const gripBonus = 0.85 + 0.15 * evoClamp(prof.grip, 0.5, 1.3);
+    const gripBonus = 0.86 + 0.14 * evoClamp(prof.grip, 0.5, 1.3);
     const pacejkaPenalty = prof.pacejka ? 0.94 : 1.0;
-    let baseLim = tight >= 2 ? 0.45 : tight >= 1.2 ? 0.56 : tight >= 1 ? 0.64 : tight > 0 ? 0.82 : 1.15;
-    // Gute Ideallinie (innen in der Kurve, leicht aussen davor) bringt bis zu +10 % mehr Kurvenspeed!
-    const qCur = (genome.q[idx] || 0) * (genome.lineGain || 1);
+    let baseLim = tight >= 2 ? 0.46 : tight >= 1.2 ? 0.57 : tight >= 1 ? 0.65 : tight > 0 ? 0.83 : 1.15;
+    // Kluge Seitenlage (Aussen anfahren -> innen am Scheitel -> weit raus tragen) vergroessert den Kurvenradius
+    // und bringt bis zu +16 % mehr Kurventempo; zackiges Hin-und-Her kostet Haftung!
     const n = evo.tiles.length;
-    const qPrev = (genome.q[(idx - 1 + n) % n] || 0) * (genome.lineGain || 1);
+    const lg = genome.lineGain || 1;
+    const qCur = evoClamp((genome.q[idx] || 0) * lg, -0.95, 0.95);
+    const qPrev = evoClamp((genome.q[(idx - 1 + n) % n] || 0) * lg, -0.95, 0.95);
+    const qNext = evoClamp((genome.q[(idx + 1) % n] || 0) * lg, -0.95, 0.95);
+    const nextTurn = evoTileTurn(evo.tiles[(idx + 1) % n]);
     let lineBonus = 1.0;
     if (turn !== 0) {
       const innenTreffer = evoClamp(qCur * turn, -1, 1);        // +1 = innen am Scheitel
       const anfahrtAussen = evoClamp(-qPrev * turn, -1, 1);     // +1 = aussen angefahren
-      lineBonus = 0.93 + 0.08 * innenTreffer + 0.04 * anfahrtAussen;
+      const ausgangWeit = nextTurn === 0 ? evoClamp(-qNext * turn, -1, 1) : evoClamp(qNext * nextTurn, -1, 1) * 0.6;
+      lineBonus = 0.91 + 0.105 * innenTreffer + 0.065 * anfahrtAussen + 0.045 * ausgangWeit;
     }
     return baseLim * gripBonus * pacejkaPenalty * lineBonus;
   }
@@ -222563,14 +223016,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     const { target, quer } = evoSollTempoUndQuer(genome, evo.tileIndex, evo.tilePhase);
     const err = target - vNorm;
-    const throttle = err > 0.01 ? evoClamp(0.35 + err * 2.4, 0, 1) : 0;
-    const brake = err < -0.01 ? evoClamp(-err * 3.2, 0, 1) : 0;
+    const throttle = err > 0.008 ? evoClamp(0.35 + err * 2.5, 0, 1) : 0;
+    const brake = err < -0.008 ? evoClamp(-err * 4.2, 0, 1) : 0;
     e.update({ steering: quer, throttle, brake, headlights: true }, simDt);
 
     const vNow = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
-    const realMs = Math.max(0.18, vNow * 2.55 * evo.simSpeedMul); // ~2.55 m/s bei Vollgas
+    // Geometrischer Wegvorteil am Scheitel + leichter Scrub-Verlust bei unnoetigem Zickzack auf Geraden
+    const turn = evoTileTurn(curTile);
+    const qPrev = (genome.q[(evo.tileIndex - 1 + n) % n] || 0) * (genome.lineGain || 1);
+    const qCur = (genome.q[evo.tileIndex] || 0) * (genome.lineGain || 1);
+    const apexShort = turn !== 0 ? (1 - 0.045 * evoClamp(qCur * turn, -0.8, 1)) : 1;
+    const scrubSlow = turn === 0 ? (1 - 0.025 * Math.min(1, Math.abs(qCur - qPrev))) : 1;
+    const realMs = Math.max(0.18, vNow * 2.55 * evo.simSpeedMul * scrubSlow); // ~2.55 m/s bei Vollgas
     const ds = realMs * simDt;
-    evo.tilePhase += ds / lenM;
+    evo.tilePhase += ds / Math.max(0.25, lenM * apexShort);
     evo.simS += simDt * 1000;
 
     // Haftungspruefung in Kurven (mit kleinem realistischem Rauschen)
@@ -222624,7 +223083,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (evo.engine) {
       // Fliegender Start mit typischem Start/Ziel-Tempo
       const g = evoAktuellesGenom();
-      const v0 = g ? evoClamp(g.v[startIdx] * 0.88, 0.36, 0.92) : 0.55;
+      const v0 = g ? evoClamp(g.v[startIdx] * 0.85, EVO_V_MIN, 0.90) : 0.48;
       evo.engine.state.speedKmh = evo.engine.config.topSpeedKmh * v0;
       evo.engine.state.virtualSpeed = v0;
     }
@@ -222929,8 +223388,35 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       for (let j = a; j <= b; j++) seg.push(sx(pts[j]) + ',' + sy(pts[j]));
       if (i === n - 1) seg.push(sx(pts[0]) + ',' + sy(pts[0]));
       const col = evoSpeedColor(genome.v[i] !== undefined ? genome.v[i] : 0.55);
-      svg += '<polyline fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="' + seg.join(' ') + '"/>';
-      // Crash-Markierung auf Kachelmitte
+      svg += '<polyline fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" points="' + seg.join(' ') + '"/>';
+    }
+    // Gelernte Ideallinie (Seitenlage q[i]) als feine weisse Spur auf dem Band einzeichnen!
+    const linePts = [];
+    for (let j = 0; j < pts.length; j++) {
+      const pPrev = pts[(j - 1 + pts.length) % pts.length];
+      const pCur = pts[j];
+      const pNext = pts[(j + 1) % pts.length];
+      const tx = pNext.x - pPrev.x, ty = pNext.y - pPrev.y;
+      const tl = Math.hypot(tx, ty) || 1;
+      // Rechts-Normale in SVG-Koordinaten (y nach unten: Rechtskurve -> +y bei +x)
+      const nx = -ty / tl, ny = tx / tl;
+      const tf = (j / pts.length) * n;
+      const ti = Math.floor(tf) % n;
+      const ph = tf - Math.floor(tf);
+      const qA = (genome.q[ti] || 0), qB = (genome.q[(ti + 1) % n] || 0);
+      const qVal = evoClamp((qA + (qB - qA) * ph) * (genome.lineGain || 1), -0.95, 0.95);
+      const lx = (pCur.x * sc + ox) + nx * qVal * 4.5;
+      const ly = (pCur.y * sc + oy) + ny * qVal * 4.5;
+      linePts.push(lx.toFixed(1) + ',' + ly.toFixed(1));
+    }
+    if (linePts.length >= 4) {
+      linePts.push(linePts[0]);
+      svg += '<polyline fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" opacity="0.92" points="' + linePts.join(' ') + '"/>';
+    }
+    // Crash-Markierungen ueber dem Band
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(i * perTile);
+      const b = Math.min(pts.length - 1, Math.ceil((i + 1) * perTile));
       const mid = pts[Math.min(pts.length - 1, Math.floor((a + b) * 0.5))];
       if (evo.crashHeat[i] > 0) {
         svg += '<circle cx="' + sx(mid) + '" cy="' + sy(mid) + '" r="6" fill="var(--bad)" stroke="#fff" stroke-width="1.2"/>';
@@ -222943,7 +223429,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const cp = pts[pIdx];
       svg += '<circle cx="' + sx(cp) + '" cy="' + sy(cp) + '" r="5.5" fill="#ffffff" stroke="#0b1220" stroke-width="2"/>';
     }
-    svg += '<text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" fill="var(--muted)" font-size="9.5">Blau = langsam/bremst \u00b7 Gr\u00fcn/Gelb = mittel \u00b7 Rot = Vollgas \u00b7 roter Kreis = Abfl\u00fcge</text>';
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" fill="var(--muted)" font-size="9.5">Blau = bremst \u00b7 Gr\u00fcn/Gelb = mittel \u00b7 Rot = Vollgas \u00b7 wei\u00dfe Linie = Seitenlage \u00b7 Kreis = Abfl\u00fcge</text>';
     svg += '</svg>';
     host.innerHTML = svg;
   }
@@ -223758,16 +224244,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (Math.abs(leer - PIT_EMPTY_STOP_S) > 0.2) f.push(P + 'leerer Stopp ' + leer.toFixed(2) + ' s'); boxEndeVon(z, 'fertig'); fahr(0x02, 4);
       if (nr === 2) mass.push('Service nur auf 0x0f, ' + s.toFixed(1) + ' s mit ' + reif.toFixed(1) + ' s Reifen'); else mass.push('ohne Knopf nach ' + auto.toFixed(2) + ' s'); garage.pop(); z.car = null;
     }
-    // 5. Mit Fahrhilfe haelt die Firmware das Auto in der Bucht: der Stopp beginnt von selbst, das Gas bleibt zu, danach geht es sanft hinaus.
+    // 5. Mit Fahrhilfe haelt die Firmware das Auto in der Bucht: v2.1.34 NUR bei aktiviertem Pit-Limiter! Ohne Limiter kein ungewollter Stopp.
     const z = u.auto(2, 0x02, 0, 'voll'), B = z.box, tick = () => { boxTickVon(z); }; tankFuellenVon(z, 60); z.throttle = 0.5; z.motor.state.speedKmh = 1; u.T += 9000; u.lauf(0.2, tick);
-    z.car.tileCode = 0x0f; z.car.ghost.tileIndex = 3; const an = u.lauf(2, () => { tick(); return B.lage === 'service'; }); if (!(an >= 0.2 && an < 0.4)) f.push('Fahrhilfe: Stopp nach ' + an.toFixed(2) + ' s'); if (z.motor.state.speedKmh !== 0) f.push('Fahrhilfe: Tacho laeuft weiter');
+    z.car.tileCode = 0x0f; z.car.ghost.tileIndex = 3; u.lauf(0.5, tick); if (B.lage !== 'aus') f.push('Fahrhilfe: stoppte ohne Pit-Limiter (' + B.lage + ')');
+    boxAnfordernVon(z); const an = u.lauf(2, () => { tick(); return B.lage === 'service'; }); if (!(an >= 0.0 && an < 0.4)) f.push('Fahrhilfe: Stopp nach ' + an.toFixed(2) + ' s'); if (z.motor.state.speedKmh !== 0) f.push('Fahrhilfe: Tacho laeuft weiter');
     let auf = 0; u.lauf(12, () => { tick(); if (!B.fertig) auf = Math.max(auf, boxDeckelVon(z)); return B.fertig; }); if (auf !== 0 || !B.fertig) f.push('Fahrhilfe: Gas im Stopp ' + auf + ', fertig ' + B.fertig);
     z.motor.state.speedKmh = 0.6; tick(); if (B.lage !== 'aus') f.push('Fahrhilfe: endet nicht'); const r0 = boxDeckelVon(z); u.T += PIT_BOX_EXIT_RAMPE_MS / 2; const r1 = boxDeckelVon(z); u.T += PIT_BOX_EXIT_RAMPE_MS; const r2 = boxDeckelVon(z);
     if (!(r0 < 0.4 && r1 > r0 + 0.2 && r1 < 0.9 && r2 === 1)) f.push('Rampe ' + [r0, r1, r2].map((x) => x.toFixed(2)).join('/')); mass.push('Rampe ' + r0.toFixed(2) + ' > ' + r1.toFixed(2) + ' > 1');
     // 6. Lenkung mit Fahrhilfe: mit Boxenwunsch hinein, ohne vorbei, im Stand und hinaus gerade.
     const L = (hilfe, lage, kachel, teil, st, mehr) => { boxLeeren(z, lage); Object.assign(B, { drin: false, buchtSeit: 0, erledigt: false }, mehr); z.car.fahrhilfe = hilfe; z.car.tileCode = kachel; z.car.ghost.tileIndex = teil; z.steer = st; if (kachel === 0x0e || kachel === 0x0f) B.drin = true; if (kachel === 0x0f && !B.buchtSeit) B.buchtSeit = u.T; return boxMitlenkLenkVon(z, st); };
     for (const [soll, ...a] of [[0.1, 'aus', 'angefordert', 0x0e, 3, 0.1], [1, 'voll', 'angefordert', 0x02, 2, 0], [0, 'voll', 'angefordert', 0x02, 5, 0], [1, 'voll', 'angefordert', 0x0e, 3, 0], [1, 'voll', 'angefordert', 0x0f, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0, { buchtSeit: 1 }], [0, 'voll', 'service', 0x0f, 3, 0.8],
-      [-0.2, 'voll', 'aus', 0x0e, 3, 0], [1, 'voll', 'aus', 0x0e, 3, 0.6], [0, 'voll', 'aus', 0x0f, 3, 0.6, { erledigt: true }], [1, 'quer', 'angefordert', 0x0e, 3, 0.3], [0.1, 'quer', 'angefordert', 0x0e, 3, 0.1], [0, 'quer', 'service', 0x0f, 3, 0.7], [-0.5, 'quer', 'service', 0x0f, 3, -0.5], [0.4, 'quer', 'aus', 0x0e, 3, 0.4]]) {
+      [-0.2, 'voll', 'aus', 0x0e, 3, 0], [-0.2, 'voll', 'aus', 0x0e, 3, 0.6], [0, 'voll', 'aus', 0x0f, 3, 0.6, { erledigt: true }], [1, 'quer', 'angefordert', 0x0e, 3, 0.3], [0.1, 'quer', 'angefordert', 0x0e, 3, 0.1], [0, 'quer', 'service', 0x0f, 3, 0.7], [-0.5, 'quer', 'service', 0x0f, 3, -0.5], [-0.2, 'quer', 'aus', 0x0e, 3, 0.4], [-0.5, 'quer', 'aus', 0x0e, 3, -0.5]]) {
       const ist = L(...a); if (Math.abs(ist - soll) > 1e-9) f.push('Lenkung ' + a.slice(0, 5).join('/') + ': ' + ist + ' statt ' + soll);
     }
     // 7. Ohne Auto, im Derby und mit Ausloeser "ueberall": Auto 3 wird auch auf der Bahn bedient, wie bisher.

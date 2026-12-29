@@ -1,7 +1,7 @@
 {
- "ecken": 107436,
- "indizes": 379545,
- "indexAb": 1504104,
+ "ecken": 110605,
+ "indizes": 394329,
+ "indexAb": 1548470,
  "teile": [
   {
    "name": "Front",
@@ -79,7 +79,7 @@
    "gruppe": "auto",
    "tex": "kaefer_ruecklicht.png",
    "ecke0": 14636,
-   "ecken": 874,
+   "ecken": 766,
    "index0": 53577,
    "indizes": 1044
   },
@@ -88,8 +88,8 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "kaefer_glas.png",
-   "ecke0": 15510,
-   "ecken": 4313,
+   "ecke0": 15402,
+   "ecken": 4310,
    "index0": 54621,
    "indizes": 9000
   },
@@ -98,7 +98,7 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "kaefer_scheinwerfer.png",
-   "ecke0": 19823,
+   "ecke0": 19712,
    "ecken": 2021,
    "index0": 63621,
    "indizes": 7200
@@ -108,7 +108,7 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_rad.png",
-   "ecke0": 21844,
+   "ecke0": 21733,
    "ecken": 2708,
    "index0": 70821,
    "indizes": 13044
@@ -118,7 +118,7 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_felge.png",
-   "ecke0": 24552,
+   "ecke0": 24441,
    "ecken": 25340,
    "index0": 83865,
    "indizes": 89022
@@ -128,7 +128,7 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 49892,
+   "ecke0": 49781,
    "ecken": 31988,
    "index0": 172887,
    "indizes": 131850
@@ -138,7 +138,7 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "kaefer_reflektor.png",
-   "ecke0": 81880,
+   "ecke0": 81769,
    "ecken": 6158,
    "index0": 304737,
    "indizes": 36900
@@ -148,7 +148,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_kennzeichen.webp",
-   "ecke0": 88038,
+   "ecke0": 87927,
    "ecken": 8,
    "index0": 341637,
    "indizes": 12
@@ -158,7 +158,7 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 88046,
+   "ecke0": 87935,
    "ecken": 36,
    "index0": 341649,
    "indizes": 36
@@ -168,7 +168,7 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_innen.png",
-   "ecke0": 88082,
+   "ecke0": 87971,
    "ecken": 1017,
    "index0": 341685,
    "indizes": 2085
@@ -178,7 +178,7 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_lenkrad.png",
-   "ecke0": 89099,
+   "ecke0": 88988,
    "ecken": 14826,
    "index0": 343770,
    "indizes": 23181
@@ -188,10 +188,50 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_fahrer.png",
-   "ecke0": 103925,
+   "ecke0": 103814,
    "ecken": 3511,
    "index0": 366951,
    "indizes": 12594
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 107325,
+   "index0": 379545,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 108065,
+   "index0": 382857,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 108965,
+   "index0": 386937,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 109705,
+   "index0": 390249,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
   }
  ],
  "name": "Hansa 1303 RS",
@@ -233,5 +273,142 @@
    1.5259254737998596e-05,
    1.5259254737998596e-05
   ]
+ },
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.4404,
+  "glasY": [
+   1.304668,
+   -0.939904,
+   -1.549798,
+   -0.103664,
+   -0.070942,
+   0.120638
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3,
+     0.9937,
+     0.6652
+    ],
+    "gelenk": [
+     0.1367,
+     1.054,
+     0.6578
+    ],
+    "unten": [
+     0.2854,
+     1.0302,
+     0.6524
+    ],
+    "oben": [
+     -0.013,
+     1.0586,
+     0.64
+    ],
+    "achse": [
+     0.0228,
+     0.5271,
+     0.8495
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.2854,
+      1.0302,
+      0.6524
+     ],
+     [
+      0.211,
+      1.0389,
+      0.6493
+     ],
+     [
+      0.1364,
+      1.0467,
+      0.6462
+     ],
+     [
+      0.0618,
+      1.0533,
+      0.6431
+     ],
+     [
+      -0.013,
+      1.0586,
+      0.64
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0115,
+     0.9969,
+     0.6692
+    ],
+    "gelenk": [
+     -0.1602,
+     1.0534,
+     0.6577
+    ],
+    "unten": [
+     -0.0263,
+     1.0302,
+     0.6579
+    ],
+    "oben": [
+     -0.2938,
+     1.0582,
+     0.6343
+    ],
+    "achse": [
+     -0.0112,
+     0.5265,
+     0.8501
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0263,
+      1.0302,
+      0.6579
+     ],
+     [
+      -0.093,
+      1.0387,
+      0.652
+     ],
+     [
+      -0.1599,
+      1.0461,
+      0.6461
+     ],
+     [
+      -0.2268,
+      1.0526,
+      0.6402
+     ],
+     [
+      -0.2938,
+      1.0582,
+      0.6343
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
  }
 }
