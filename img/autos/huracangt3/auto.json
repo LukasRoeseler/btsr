@@ -1,5 +1,5 @@
 {
- "name": "Lamborghini Huracán GT3",
+ "name": "Torero V10 GT3",
  "kennung": "huracangt3",
  "quelle": "Sketchfab: Lamborghini Huracan GT3 (96b91c8d81ba4152bb4c7e3c0e59a110)",
  "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
@@ -50,8 +50,8 @@
   ]
  },
  "haube": {
-  "vor": 0.78,
-  "hoch": 0.98
+  "vor": 1.42,
+  "hoch": 0.94
  },
  "physik": {
   "masse": 1230.0,
@@ -95,14 +95,14 @@
   "reifen": {
    "vorn": {
     "radius": 0.3259,
-    "breite": 0.3907,
+    "breite": 0.315,
     "spur": 1.5652,
     "bodenfreiheit": 0.05,
     "mu": 1.34
    },
    "hinten": {
     "radius": 0.3354,
-    "breite": 0.3897,
+    "breite": 0.335,
     "spur": 1.5643,
     "bodenfreiheit": 0.05,
     "mu": 1.34
@@ -121,9 +121,9 @@
    "es": "5,2 L V10 atmosférico (~585 CV)"
   }
  },
- "ecken": 128164,
- "indizes": 404811,
- "indexAb": 4101248,
+ "ecken": 122657,
+ "indizes": 397320,
+ "indexAb": 3925024,
  "schritt": 32,
  "teile": [
   {
@@ -997,136 +997,144 @@
    "indizes": 90
   },
   {
-   "name": "Object_154",
+   "name": "Tire_ToreroGT3_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tire.webp",
    "achse": "vorn",
+   "tex": "tx_huracan_tire.webp",
    "ecke0": 117335,
-   "ecken": 689,
    "index0": 371760,
-   "indizes": 3279
+   "indizes": 4032
   },
   {
-   "name": "Object_220",
+   "name": "Rim_ToreroGT3_Barrel_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 118024,
-   "ecken": 704,
-   "index0": 375039,
-   "indizes": 1914
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 118070,
+   "index0": 375792,
+   "indizes": 2304
   },
   {
-   "name": "Object_222",
+   "name": "Rim_ToreroGT3_Spokes_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 118728,
-   "ecken": 819,
-   "index0": 376953,
-   "indizes": 2412
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 118511,
+   "index0": 378096,
+   "indizes": 3060
   },
   {
-   "name": "Object_224",
+   "name": "Rim_ToreroGT3_Accent_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 119547,
-   "ecken": 805,
-   "index0": 379365,
-   "indizes": 2232
+   "tex": "tx_huracan_rim_yellow.webp",
+   "ecke0": 119231,
+   "index0": 381156,
+   "indizes": 696
   },
   {
-   "name": "Object_226",
+   "name": "Rim_ToreroGT3_Hub_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 120352,
-   "ecken": 2317,
-   "index0": 381597,
-   "indizes": 6447
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 119379,
+   "index0": 381852,
+   "indizes": 768
   },
   {
-   "name": "Object_228",
+   "name": "Rim_ToreroGT3_Centerlock_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 122669,
-   "ecken": 80,
-   "index0": 388044,
+   "tex": "tx_huracan_centerlock.webp",
+   "ecke0": 119544,
+   "index0": 382620,
    "indizes": 240
   },
   {
-   "name": "Object_156",
+   "name": "Wheel_ToreroGT3_Rotor_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tire.webp",
-   "achse": "hinten",
-   "ecke0": 122749,
-   "ecken": 689,
-   "index0": 388284,
-   "indizes": 3282
+   "achse": "vorn",
+   "tex": "tx_huracan_rotor.webp",
+   "ecke0": 119676,
+   "index0": 382860,
+   "indizes": 1680
   },
   {
-   "name": "Object_163",
+   "name": "Tire_ToreroGT3_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 123438,
-   "ecken": 2319,
-   "index0": 391566,
-   "indizes": 6447
+   "tex": "tx_huracan_tire.webp",
+   "ecke0": 119996,
+   "index0": 384540,
+   "indizes": 4032
   },
   {
-   "name": "Object_167",
+   "name": "Rim_ToreroGT3_Barrel_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 125757,
-   "ecken": 819,
-   "index0": 398013,
-   "indizes": 2412
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 120731,
+   "index0": 388572,
+   "indizes": 2304
   },
   {
-   "name": "Object_169",
+   "name": "Rim_ToreroGT3_Spokes_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 126576,
-   "ecken": 80,
-   "index0": 400425,
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 121172,
+   "index0": 390876,
+   "indizes": 3060
+  },
+  {
+   "name": "Rim_ToreroGT3_Accent_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_huracan_rim_yellow.webp",
+   "ecke0": 121892,
+   "index0": 393936,
+   "indizes": 696
+  },
+  {
+   "name": "Rim_ToreroGT3_Hub_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 122040,
+   "index0": 394632,
+   "indizes": 768
+  },
+  {
+   "name": "Rim_ToreroGT3_Centerlock_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_huracan_centerlock.webp",
+   "ecke0": 122205,
+   "index0": 395400,
    "indizes": 240
   },
   {
-   "name": "Object_175",
+   "name": "Wheel_ToreroGT3_Rotor_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 126656,
-   "ecken": 805,
-   "index0": 400665,
-   "indizes": 2232
-  },
-  {
-   "name": "Object_177",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tx_wheel.webp",
-   "achse": "hinten",
-   "ecke0": 127461,
-   "ecken": 703,
-   "index0": 402897,
-   "indizes": 1914
+   "tex": "tx_huracan_rotor.webp",
+   "ecke0": 122337,
+   "index0": 395640,
+   "indizes": 1680
   }
  ],
  "perf": "auto_perf",
@@ -1140,10 +1148,48 @@
   "list": [
    {
     "id": "omega786",
-    "name": "Omega #786 (Neongelb / Carbon)",
+    "name": "Renzetti #786 (Neongelb / Carbon)",
     "tex": "huracangt3_livree_omega786.webp",
     "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "magenta83",
+    "name": "Magenta #83 (Pink / Schwarz)",
+    "tex": "huracangt3_livree_magenta83.webp",
+    "vorschau": "vorschau_magenta83.webp"
    }
   ]
- }
+ },
+ "vr_eye": [
+  0.33,
+  0.88,
+  -0.02
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.6,
+ "cockpitAusblenden": [
+  "Object_108",
+  "Object_110",
+  "Object_112",
+  "Object_114",
+  "Object_116",
+  "Object_118",
+  "Object_120",
+  "Object_122",
+  "Object_124",
+  "Object_126",
+  "Object_128",
+  "Object_130",
+  "Object_132",
+  "Object_134",
+  "Object_136",
+  "Object_138",
+  "Object_140",
+  "Object_142",
+  "Object_144",
+  "Object_146",
+  "Object_148",
+  "Object_150",
+  "Object_152"
+ ]
 }

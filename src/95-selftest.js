@@ -30427,7 +30427,7 @@
     pruef('Intro', 'intro', { nr: 3, von: 6, ev, ballast: true }, 'de', 'Event 3 von 6. Rennen über 15 Runden. Bei Regen. Mit Erfolgsballast.');
     pruef('Intro Quali', 'intro', { nr: 1, von: 2, ev: Object.assign(meisterEventNeu(), { format: 'qualifying', umfang: 1 }) }, 'en', 'Event 1 of 2. Qualifying. One minute.');
     const rot = { key: 'c:p', name: 'P', rolle: 'player', farbeId: 'rot', modellId: 'porsche911', alias: '' };
-    pruef('Sieger', 'sieger', { nr: 3, x: rot }, 'de', 'Sieger von Event 3: Spieler 1, der rote Porsche Neun Elf.');
+    pruef('Sieger', 'sieger', { nr: 3, x: rot }, 'de', 'Sieger von Event 3: Spieler 1, der rote Boxer Neun Elf.');
     const npc = { key: 'c:n', name: 'N', rolle: 'ghost', farbeId: 'blau', modellId: '', alias: '' };
     pruef('Meister', 'abschluss', { x: npc, pkt: 75 }, 'de', 'Meister ist der blaue Wagen! Mit 75 Punkten.');
     pruef('ein Punkt', 'abschluss', { x: npc, pkt: 1 }, 'en', 'The champion is the blue car! With one point.');
@@ -30475,7 +30475,7 @@
       meisterWerten();
       const log1 = meisterAnsageLog.slice(merk.lg);
       const s1 = log1.find((x) => x.art === 'sieger');
-      if (!s1 || !/^(Sieger von Event|Winner of event) 1: .*Ferrari\.$/.test(s1.text)) f.push('Sieger Event 1: ' + JSON.stringify(s1));
+      if (!s1 || !/^(Sieger von Event|Winner of event) 1: .*Cavallo\.$/.test(s1.text)) f.push('Sieger Event 1: ' + JSON.stringify(s1));
       if (log1.some((x) => x.art === 'abschluss')) f.push('Abschluss schon nach Event 1');
       if (!alt.length) f.push('Event-Ende-Ansage fehlt');
       // Letztes Event: B gewinnt, A hat die schnellste Runde und bleibt Gesamtsieger (26 + 19 = 45 gegen 18 + 25 = 43).
@@ -30486,10 +30486,10 @@
       meisterWerten();
       const log2 = meisterAnsageLog.slice(merk.lg + log1.length);
       const s2 = log2.find((x) => x.art === 'sieger'), ab = log2.find((x) => x.art === 'abschluss');
-      if (!s2 || !/(Spieler|player) 1, .*Audi\.$/.test(s2.text)) f.push('Sieger Event 2: ' + JSON.stringify(s2));
+      if (!s2 || !/(Spieler|player) 1, .*Vektor\.$/.test(s2.text)) f.push('Sieger Event 2: ' + JSON.stringify(s2));
       const top = meisterTabelle(meister.lauf)[0];
       if (!top || top.key !== 'c:a') f.push('Gesamtsieger ' + (top && top.key));
-      if (!ab || !ab.fanfare || !/Ferrari!/.test(ab.text) || ab.text.indexOf(' ' + top.pkt + ' ') < 0) f.push('Abschluss: ' + JSON.stringify(ab));
+      if (!ab || !ab.fanfare || !/Cavallo!/.test(ab.text) || ab.text.indexOf(' ' + top.pkt + ' ') < 0) f.push('Abschluss: ' + JSON.stringify(ab));
       if (alt.length) f.push('"Meisterschaft vorbei" trotz Abschluss: ' + alt.join());
       if (reihe.join() !== 'meister-sieger,meister-sieger,meister-abschluss') f.push('Schlange: ' + reihe.join());
     } finally {
@@ -31252,8 +31252,8 @@
       { platz: 4, role: 'ghost', farbeId: 'blau', modellId: 'audi', rundenZurueck: 1, msZurueck: null },
     ];
     const ist = rennstandText(rows, 3, true, 'de');
-    const soll = 'Gewonnen hat Spieler 1, der rote Ferrari! Dahinter mit 5 Sekunden Rückstand, der gelbe Porsche Neun Elf. '
-      + 'Auf Platz drei mit einer Runde Rückstand, Spieler 3, der BMW.';
+    const soll = 'Gewonnen hat Spieler 1, der rote Cavallo! Dahinter mit 5 Sekunden Rückstand, der gelbe Boxer Neun Elf. '
+      + 'Auf Platz drei mit einer Runde Rückstand, Spieler 3, der Bavaria.';
     return { ok: ist === soll, mass: ist };
   });
   stAdd('Rennstand: Ergebnis benutzt Tabellenwertung, keine leeren Teilnehmer', () => {
@@ -31339,8 +31339,8 @@
       { platz: 4, farbe: hex('gruen'), modellId: 'audi', rundenZurueck: 2, msZurueck: null },
     ];
     const ist = rennstandText(rows, 3, false, 'de');
-    const soll = 'Nach 3 Runden: Es führt der blaue BMW. Dahinter mit 5 Sekunden Rückstand, der gelbe Porsche Neun Elf. '
-      + 'Auf Platz drei mit einer Runde Rückstand, der rote Ferrari.';
+    const soll = 'Nach 3 Runden: Es führt der blaue Bavaria. Dahinter mit 5 Sekunden Rückstand, der gelbe Boxer Neun Elf. '
+      + 'Auf Platz drei mit einer Runde Rückstand, der rote Cavallo.';
     return { ok: ist === soll, mass: ist };
   });
   stAdd('Rennstand: Sekunden, Minuten und unbekannte Fahrzeuge', () => {
@@ -31423,9 +31423,9 @@
       farbe: '#f08a24', role, modellId: 'fordmustang', rundenZurueck: 0, msZurueck: 0 }], 3, true, 'de');
     const ist = [auto('keine', 'player'), auto('mehrfarbig', 'player2'), auto('orange', 'player3'), auto('gelb', 'ghost'), auto('gelb', 'challenger'), auto('gelb', 'none'),
       rennstandText([{ platz: 2, farbeId: 'gelb', role: 'player2', modellId: 'porsche911', rundenZurueck: 0, msZurueck: 5000 }], 3, false, 'de')];
-    const soll = ['Gewonnen hat Spieler 1, der Ford Mustang!', 'Gewonnen hat Spieler 2, der mehrfarbige Ford Mustang!', 'Gewonnen hat Spieler 3, der orangene Ford Mustang!',
-      'Gewonnen hat der gelbe Ford Mustang!', 'Gewonnen hat der gelbe Ford Mustang!', 'Gewonnen hat der gelbe Ford Mustang!',
-      'Nach 3 Runden: Dahinter mit 5 Sekunden Rückstand, Spieler 2, der gelbe Porsche Neun Elf.'];
+    const soll = ['Gewonnen hat Spieler 1, der FMC Stallion!', 'Gewonnen hat Spieler 2, der mehrfarbige FMC Stallion!', 'Gewonnen hat Spieler 3, der orangene FMC Stallion!',
+      'Gewonnen hat der gelbe FMC Stallion!', 'Gewonnen hat der gelbe FMC Stallion!', 'Gewonnen hat der gelbe FMC Stallion!',
+      'Nach 3 Runden: Dahinter mit 5 Sekunden Rückstand, Spieler 2, der gelbe Boxer Neun Elf.'];
     const falsch = ist.filter((x, i) => x !== soll[i]);
     return { ok: !falsch.length, mass: 'Keine Farbe bei keine; Sonderfarbe; Spielerrolle statt Platz; NPC ohne Zusatz' + (falsch.length ? ' || ' + falsch.join(' | ') : '') };
   });
@@ -33334,14 +33334,14 @@
       rennstandNamensart = 'auto';
       const auto = rennstandText(rows, 5, true, 'de');
       if (auto.indexOf('Gewonnen hat der rote Porsche!') < 0
-          || auto.indexOf('Spieler 1, der gelbe Ford Mustang.') < 0
+          || auto.indexOf('Spieler 1, der gelbe FMC Stallion.') < 0
           || auto.indexOf('der blaue Max Mustermann') < 0
           || auto.indexOf('1,4 Sekunden Rückstand') < 0) return { ok: false, mass: auto };
       rennstandNamensart = 'fahrer';
       const fahrer = rennstandText(rows, 5, false, 'de');
       if (fahrer.indexOf('Es führt Porsche.') < 0 || /blaue|rote/.test(fahrer)
           || fahrer.indexOf('einer Runde Rückstand, Max Mustermann.') < 0
-          || fahrer.indexOf('der gelbe Ford Mustang') < 0) return { ok: false, mass: fahrer };
+          || fahrer.indexOf('der gelbe FMC Stallion') < 0) return { ok: false, mass: fahrer };
       const en = rennstandText(rows, 5, true, 'en');
       if (en.indexOf('The winner is Porsche!') < 0) return { ok: false, mass: en };
       const ohne = rennstandText(rows, 5, true, 'de', true);   // der Ersatzsatz fuer Geraete ohne Stimme nennt keinen Namen
@@ -35757,9 +35757,9 @@
     } finally { rennstandNamensart = merkArt; }
     if (txt !== 'Gelbe Flagge. Unfall: der rote Rot 7.') f.push('Text ' + txt);
     if (txtFahrer !== 'Gelbe Flagge. Unfall: Rot 7.') f.push('Fahrername ' + txtFahrer);
-    if (autoGelbText(x, 'de', true) !== 'Gelbe Flagge. Unfall: der rote BMW.') f.push('ohne Namen ' + autoGelbText(x, 'de', true));
+    if (autoGelbText(x, 'de', true) !== 'Gelbe Flagge. Unfall: der rote Bavaria.') f.push('ohne Namen ' + autoGelbText(x, 'de', true));
     const en = autoGelbText(Object.assign({}, x, { alias: '', nr: 2, sektor: 3 }), 'en');
-    if (en !== 'Yellow flag in sector 3. Accident: player 2, the red BMW.') f.push('EN ' + en);
+    if (en !== 'Yellow flag in sector 3. Accident: player 2, the red Bavaria.') f.push('EN ' + en);
     if (autoGelbBannerText().indexOf('ROT 7') !== 0) f.push('Banner ' + autoGelbBannerText());
     // Kein zweites Gelb fuer dasselbe Auto.
     u.lauf(1000);
@@ -55835,6 +55835,85 @@
       }
       if (!VF_SW_WARM_RE.test('countach89')) f.push('countach89 nicht in VF_SW_WARM_RE');
       mass.push('5 Autos (4 GT3 + Countach 5-Gang), 8 Lackierungen, k16 Perf & VR-Cockpits (3 Spiegel+Emissive), PBR ORM+NRM, 0x rolle:licht');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.19: Speed-Dreams Markennamen, 4 bereinigte Original-Lackierungen, 5-Auto-Check, gesplittetes Verfolger-HUD & Rallye ohne Tank/Reifen ----
+  stAdd('v2.1.19: Speed-Dreams Markensystem, 4 Original-Lackierungen, 5-Auto-Cockpit/Haube, Verfolger-HUD-Split & Rallye ohne Tank/Reifen', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Einheitliche Speed-Dreams-Markennamen in Garage, Rallye & CAR_MODELLE (keine echten Herstellernamen in UI-Listen)
+      const verboten = /\b(Porsche|Ferrari|Lamborghini|Aston Martin|Chevrolet|Corvette|Mercedes-AMG|Maserati|Nissan|Volkswagen|Subaru|Mitsubishi|Toyota|Peugeot|Renault|Lancia|Fiat|Audi|BMW)\b/i;
+      for (const a of vfAutoListe()) {
+        if (verboten.test(a.name)) f.push('Auto-Name mit Realmarke: ' + a.v + '=' + a.name);
+      }
+      for (const a of VF_RALLYE_NUR_AUTOS) {
+        if (verboten.test(a.name)) f.push('Rallye-Name mit Realmarke: ' + a.v + '=' + a.name);
+      }
+      for (const m of CAR_MODELLE) {
+        if (verboten.test(m.name)) f.push('CAR_MODELLE mit Realmarke: ' + m.id + '=' + m.name);
+      }
+      // 2. Alle 4 bereinigten Original-Lackierungen in VF_LIVREES, auto.json & auto_perf.json + Vorschau 4..40 KB
+      const origLivs = [
+        ['vantagegte', 'werk', 'vorschau_werk.webp'],
+        ['corvettec7', 'hawaii10', 'vorschau_hawaii10.webp'],
+        ['audir8lms', 'werk1', 'vorschau_werk1.webp'],
+        ['huracangt3', 'magenta83', 'vorschau_magenta83.webp'],
+      ];
+      for (const [cid, lid, vFn] of origLivs) {
+        if (!(VF_LIVREES[cid] || []).some(([id]) => id === lid)) f.push(cid + ': ' + lid + ' fehlt in VF_LIVREES');
+        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        const e = ((aj.livree || {}).list || []).find((x) => x.id === lid);
+        if (!e) { f.push(cid + ': ' + lid + ' fehlt in auto.json'); continue; }
+        const tr = await fetch('img/autos/' + cid + '/' + e.tex, { method: 'HEAD', cache: 'no-store' });
+        if (!tr.ok) f.push(cid + '/' + e.tex + ' HTTP ' + tr.status);
+        const vb = (await (await fetch('img/autos/' + cid + '/' + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+        if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' Groesse ' + vb);
+      }
+      // 3. Kalibrierte Motorhauben-Kameras & Vantage-Innenraum-Split (fuer sichtbares Cockpit-HUD)
+      const sollHaube = { vantagegte: 0.96, corvettec7: 0.94, audir8lms: 1.26, countach89: 1.18, huracangt3: 1.42 };
+      for (const [cid, vor] of Object.entries(sollHaube)) {
+        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        if (!aj.haube || Math.abs(aj.haube.vor - vor) > 0.02) f.push(cid + ': haube.vor=' + (aj.haube && aj.haube.vor));
+        if (cid === 'vantagegte' && !(aj.teile || []).some((t) => t.name === 'GTE:Cabin_Old_Interior')) {
+          f.push('vantagegte: GTE:Cabin_Old_Interior Split fehlt');
+        }
+      }
+      // 4. Split-HUD-Klasse vf-verfolger-ansicht (aktiv bei verfolger/nah, aus bei haube/cockpit)
+      const kAlt = { schicht: VF.schicht, kam: VF.kamera, zusch: VF.zuschauer, rallye: VF.rallye, aktiv: VF.aktiv };
+      const dummy = document.createElement('div');
+      try {
+        VF.schicht = dummy; VF.zuschauer = false; VF.rallye = null; VF.aktiv = true;
+        VF.kamera = 'verfolger'; vfCockpitHudKlasse();
+        if (!dummy.classList.contains('vf-verfolger-ansicht') || dummy.classList.contains('vf-cockpit-ansicht')) f.push('verfolger ohne vf-verfolger-ansicht');
+        VF.kamera = 'haube'; vfCockpitHudKlasse();
+        if (dummy.classList.contains('vf-verfolger-ansicht')) f.push('haube hat vf-verfolger-ansicht');
+        VF.kamera = 'cockpit'; vfCockpitHudKlasse();
+        if (!dummy.classList.contains('vf-cockpit-ansicht') || dummy.classList.contains('vf-verfolger-ansicht')) f.push('cockpit Klasse falsch');
+        // 5. Rallye: keine Tank- & Reifensimulation, kein Verbrauch, keine Temperatur-/Verschleiss-Aenderung
+        VF.rallye = {};
+        if (vfSpritFaktor() !== 0) f.push('Rallye vfSpritFaktor != 0');
+        if (vfReifenFaktor() !== 0) f.push('Rallye vfReifenFaktor != 0');
+        if (fuelSimOn()) f.push('Rallye fuelSimOn() noch true');
+        if (tyreSimOn()) f.push('Rallye tyreSimOn() noch true');
+        const e = new CarreraPhysicsEngine();
+        e.config.tyreEffect = 2.0; e.config.fuelWeightEffect = 1.0; e.state.driveMode = 'forward';
+        e.state.fuelLoad = 1.0; e.state.tyreTempC = 30; e.state.tyreWear = 0.25;
+        for (let i = 0; i < 30; i++) e.update({ throttle: 1, brake: 0, steering: 0.6, headlights: false }, 0.045);
+        if (e.state.tyreWear !== 0 || e.state.tyreGrip !== 1 || e.state.tyreTempC !== e.config.tyreOptimalC) {
+          f.push('Rallye Reifen-Sim noch aktiv: wear=' + e.state.tyreWear + ' grip=' + e.state.tyreGrip + ' T=' + e.state.tyreTempC);
+        }
+        if (Math.abs(e.state.massFactor - e.state.ballastFaktor) > 1e-6) f.push('Rallye Tankgewicht noch aktiv: mass=' + e.state.massFactor);
+        const fuelVor = fuel;
+        fuelTankTick(1.0, 1);
+        if (fuel !== fuelVor) f.push('Rallye fuelTankTick hat Sprit verbraucht');
+      } finally {
+        VF.schicht = kAlt.schicht; VF.kamera = kAlt.kam; VF.zuschauer = kAlt.zusch; VF.rallye = kAlt.rallye; VF.aktiv = kAlt.aktiv;
+      }
+      mass.push('0 Realmarken in UI, 4 bereinigte Original-Liveries, 5x Haube+Vantage-HUD, Verfolger-HUD-Split, Rallye ohne Tank/Reifen-Sim ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

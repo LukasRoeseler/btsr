@@ -70,7 +70,7 @@
     // ---- Garage mit Schein-Autos (v0.9.12): fuer Sichtpruefung und Selbsttests der Garage.
     // Die Autos haben keine Verbindung (rx/tx fehlen); garageProbeWeg() nimmt sie wieder heraus.
     garageProbe(n) {
-      const namen = ['Porsche 911', 'BMW M4', 'Mustang', 'Ferrari 296'];
+      const namen = ['Boxer 911', 'Bavaria M4', 'FMC Stallion', 'Cavallo 296'];
       const farben = ['gruen', 'gelb', 'blau', 'rot'];
       for (let i = 0; i < (n || 3); i++) {
         garage.push({ role: i === 0 ? 'player' : 'ghost', device: { id: 'probe-garage-' + i, name: 'Probe' },
@@ -1430,10 +1430,10 @@
           alias: name, color, tag: 'P' + nr, rx: { battery: bat },
           race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })) }, testSenke: []
         });
-        const c1 = mk(1, 'Porsche GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
-        const c2 = mk(2, 'Audi RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
-        const c3 = mk(3, 'BMW M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
-        const c4 = mk(4, 'Maserati MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
+        const c1 = mk(1, 'Boxer GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
+        const c2 = mk(2, 'Vektor RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
+        const c3 = mk(3, 'Bavaria M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
+        const c4 = mk(4, 'Valenti MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
         garage.length = 0; garage.push(c1, c2, c3, c4);
         raceLapTimes.length = 0; c1.race.laps.forEach((l) => raceLapTimes.push(l));
         playerCar = c1; z2.car = c2; z3.car = c3; z4.car = c4;

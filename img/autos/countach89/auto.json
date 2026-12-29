@@ -1,5 +1,5 @@
 {
- "name": "Lamborghini Countach (1989)",
+ "name": "Torero Cuneo V12 (1989)",
  "kennung": "countach89",
  "quelle": "Sketchfab: 1989 Lamborghini Countach (525b7214f99247758f6532e4e8f79605)",
  "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
@@ -50,8 +50,8 @@
   ]
  },
  "haube": {
-  "vor": 0.66,
-  "hoch": 0.94
+  "vor": 1.18,
+  "hoch": 0.99
  },
  "physik": {
   "masse": 1490.0,
@@ -121,9 +121,9 @@
    "es": "5,2 L V12 atmosférico (455 CV)"
   }
  },
- "ecken": 36376,
- "indizes": 94386,
- "indexAb": 1164032,
+ "ecken": 36946,
+ "indizes": 103515,
+ "indexAb": 1182272,
  "schritt": 32,
  "teile": [
   {
@@ -337,48 +337,124 @@
    "indizes": 15504
   },
   {
-   "name": "Object_16_fl",
+   "name": "Tire_Countach_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tires.webp",
    "achse": "vorn",
+   "tex": "tx_countach_tire.webp",
    "ecke0": 29162,
-   "ecken": 1442,
    "index0": 69519,
-   "indizes": 6000
+   "indizes": 4608
   },
   {
-   "name": "Object_17_fl",
+   "name": "Rim_Countach_Barrel_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheelmetal.webp",
    "achse": "vorn",
-   "ecke0": 30604,
-   "ecken": 2153,
-   "index0": 75519,
-   "indizes": 6363
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 29995,
+   "index0": 74127,
+   "indizes": 3168
   },
   {
-   "name": "Object_16_rl",
+   "name": "Rim_Countach_Face_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tires.webp",
-   "achse": "hinten",
-   "ecke0": 32757,
-   "ecken": 1435,
-   "index0": 81882,
-   "indizes": 6165
+   "achse": "vorn",
+   "tex": "tx_countach_rim_face.webp",
+   "ecke0": 30583,
+   "index0": 77295,
+   "indizes": 5394
   },
   {
-   "name": "Object_17_rl",
+   "name": "Rim_Countach_Bolts_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheelmetal.webp",
+   "achse": "vorn",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 31594,
+   "index0": 82689,
+   "indizes": 1740
+  },
+  {
+   "name": "Rim_Countach_Cap_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "vorn",
+   "tex": "tx_countach_cap.webp",
+   "ecke0": 32638,
+   "index0": 84429,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_Countach_Rotor_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "vorn",
+   "tex": "tx_countach_rotor.webp",
+   "ecke0": 32766,
+   "index0": 85005,
+   "indizes": 1512
+  },
+  {
+   "name": "Tire_Countach_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
    "achse": "hinten",
-   "ecke0": 34192,
-   "ecken": 2184,
-   "index0": 88047,
-   "indizes": 6339
+   "tex": "tx_countach_tire.webp",
+   "ecke0": 33054,
+   "index0": 86517,
+   "indizes": 4608
+  },
+  {
+   "name": "Rim_Countach_Barrel_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 33887,
+   "index0": 91125,
+   "indizes": 3168
+  },
+  {
+   "name": "Rim_Countach_Face_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_rim_face.webp",
+   "ecke0": 34475,
+   "index0": 94293,
+   "indizes": 5394
+  },
+  {
+   "name": "Rim_Countach_Bolts_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 35486,
+   "index0": 99687,
+   "indizes": 1740
+  },
+  {
+   "name": "Rim_Countach_Cap_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_cap.webp",
+   "ecke0": 36530,
+   "index0": 101427,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_Countach_Rotor_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_rotor.webp",
+   "ecke0": 36658,
+   "index0": 102003,
+   "indizes": 1512
   }
  ],
  "perf": "auto_perf",
@@ -409,5 +485,20 @@
     "vorschau": "vorschau_giallo.webp"
    }
   ]
- }
+ },
+ "vr_eye": [
+  0.358,
+  0.865,
+  0.165
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "Object_18",
+  "Object_19",
+  "Object_20",
+  "Object_22",
+  "Object_23",
+  "Object_5"
+ ]
 }

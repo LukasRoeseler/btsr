@@ -1,7 +1,7 @@
 {
- "ecken": 47510,
- "indizes": 121797,
- "indexAb": 665140,
+ "ecken": 42003,
+ "indizes": 114306,
+ "indexAb": 588042,
  "teile": [
   {
    "name": "Object_10",
@@ -874,153 +874,161 @@
    "indizes": 90
   },
   {
-   "name": "Object_154",
+   "name": "Tire_ToreroGT3_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tire.webp",
    "achse": "vorn",
+   "tex": "tx_huracan_tire.webp",
    "ecke0": 36681,
-   "ecken": 689,
    "index0": 88746,
-   "indizes": 3279
+   "indizes": 4032
   },
   {
-   "name": "Object_220",
+   "name": "Rim_ToreroGT3_Barrel_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 37370,
-   "ecken": 704,
-   "index0": 92025,
-   "indizes": 1914
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 37416,
+   "index0": 92778,
+   "indizes": 2304
   },
   {
-   "name": "Object_222",
+   "name": "Rim_ToreroGT3_Spokes_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 38074,
-   "ecken": 819,
-   "index0": 93939,
-   "indizes": 2412
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 37857,
+   "index0": 95082,
+   "indizes": 3060
   },
   {
-   "name": "Object_224",
+   "name": "Rim_ToreroGT3_Accent_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 38893,
-   "ecken": 805,
-   "index0": 96351,
-   "indizes": 2232
+   "tex": "tx_huracan_rim_yellow.webp",
+   "ecke0": 38577,
+   "index0": 98142,
+   "indizes": 696
   },
   {
-   "name": "Object_226",
+   "name": "Rim_ToreroGT3_Hub_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 39698,
-   "ecken": 2317,
-   "index0": 98583,
-   "indizes": 6447
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 38725,
+   "index0": 98838,
+   "indizes": 768
   },
   {
-   "name": "Object_228",
+   "name": "Rim_ToreroGT3_Centerlock_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "vorn",
-   "ecke0": 42015,
-   "ecken": 80,
-   "index0": 105030,
+   "tex": "tx_huracan_centerlock.webp",
+   "ecke0": 38890,
+   "index0": 99606,
    "indizes": 240
   },
   {
-   "name": "Object_156",
+   "name": "Wheel_ToreroGT3_Rotor_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tire.webp",
-   "achse": "hinten",
-   "ecke0": 42095,
-   "ecken": 689,
-   "index0": 105270,
-   "indizes": 3282
+   "achse": "vorn",
+   "tex": "tx_huracan_rotor.webp",
+   "ecke0": 39022,
+   "index0": 99846,
+   "indizes": 1680
   },
   {
-   "name": "Object_163",
+   "name": "Tire_ToreroGT3_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 42784,
-   "ecken": 2319,
-   "index0": 108552,
-   "indizes": 6447
+   "tex": "tx_huracan_tire.webp",
+   "ecke0": 39342,
+   "index0": 101526,
+   "indizes": 4032
   },
   {
-   "name": "Object_167",
+   "name": "Rim_ToreroGT3_Barrel_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 45103,
-   "ecken": 819,
-   "index0": 114999,
-   "indizes": 2412
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 40077,
+   "index0": 105558,
+   "indizes": 2304
   },
   {
-   "name": "Object_169",
+   "name": "Rim_ToreroGT3_Spokes_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 45922,
-   "ecken": 80,
-   "index0": 117411,
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 40518,
+   "index0": 107862,
+   "indizes": 3060
+  },
+  {
+   "name": "Rim_ToreroGT3_Accent_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_huracan_rim_yellow.webp",
+   "ecke0": 41238,
+   "index0": 110922,
+   "indizes": 696
+  },
+  {
+   "name": "Rim_ToreroGT3_Hub_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_huracan_rim_dark.webp",
+   "ecke0": 41386,
+   "index0": 111618,
+   "indizes": 768
+  },
+  {
+   "name": "Rim_ToreroGT3_Centerlock_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_huracan_centerlock.webp",
+   "ecke0": 41551,
+   "index0": 112386,
    "indizes": 240
   },
   {
-   "name": "Object_175",
+   "name": "Wheel_ToreroGT3_Rotor_hinten",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheel.webp",
    "achse": "hinten",
-   "ecke0": 46002,
-   "ecken": 805,
-   "index0": 117651,
-   "indizes": 2232
-  },
-  {
-   "name": "Object_177",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tx_wheel.webp",
-   "achse": "hinten",
-   "ecke0": 46807,
-   "ecken": 703,
-   "index0": 119883,
-   "indizes": 1914
+   "tex": "tx_huracan_rotor.webp",
+   "ecke0": 41683,
+   "index0": 112626,
+   "indizes": 1680
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
    -7.003545761108398e-05,
-   0.384522408246994,
+   0.3847205191850662,
    -0.0013982057571411133,
    3.267482169129157e-05,
-   2.7006396689376997e-05,
+   2.700035063883614e-05,
    6.93887525814535e-05
   ],
   "uv": [
-   0.5000187674086192,
-   0.500621497631073,
-   1.526214180809179e-05,
-   1.5240287556655386e-05
+   0.4999999962322912,
+   0.5,
+   1.5259254852983454e-05,
+   1.5259254737998596e-05
   ]
  },
  "livree": {
@@ -1028,10 +1036,53 @@
   "list": [
    {
     "id": "omega786",
-    "name": "Omega #786 (Neongelb / Carbon)",
+    "name": "Renzetti #786 (Neongelb / Carbon)",
     "tex": "huracangt3_livree_omega786.webp",
     "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "magenta83",
+    "name": "Magenta #83 (Pink / Schwarz)",
+    "tex": "huracangt3_livree_magenta83.webp",
+    "vorschau": "vorschau_magenta83.webp"
    }
   ]
- }
+ },
+ "haube": {
+  "vor": 1.42,
+  "hoch": 0.94
+ },
+ "vr_eye": [
+  0.33,
+  0.88,
+  -0.02
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.6,
+ "cockpitAusblenden": [
+  "Object_108",
+  "Object_110",
+  "Object_112",
+  "Object_114",
+  "Object_116",
+  "Object_118",
+  "Object_120",
+  "Object_122",
+  "Object_124",
+  "Object_126",
+  "Object_128",
+  "Object_130",
+  "Object_132",
+  "Object_134",
+  "Object_136",
+  "Object_138",
+  "Object_140",
+  "Object_142",
+  "Object_144",
+  "Object_146",
+  "Object_148",
+  "Object_150",
+  "Object_152"
+ ],
+ "name": "Torero V10 GT3"
 }

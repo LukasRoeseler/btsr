@@ -1,7 +1,7 @@
 {
- "ecken": 32369,
- "indizes": 78663,
- "indexAb": 453166,
+ "ecken": 32939,
+ "indizes": 87792,
+ "indexAb": 461146,
  "teile": [
   {
    "name": "Object_10_scheinwerfer",
@@ -214,65 +214,141 @@
    "indizes": 11628
   },
   {
-   "name": "Object_16_fl",
+   "name": "Tire_Countach_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tires.webp",
    "achse": "vorn",
+   "tex": "tx_countach_tire.webp",
    "ecke0": 25155,
-   "ecken": 1442,
    "index0": 53796,
-   "indizes": 6000
+   "indizes": 4608
   },
   {
-   "name": "Object_17_fl",
+   "name": "Rim_Countach_Barrel_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheelmetal.webp",
    "achse": "vorn",
-   "ecke0": 26597,
-   "ecken": 2153,
-   "index0": 59796,
-   "indizes": 6363
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 25988,
+   "index0": 58404,
+   "indizes": 3168
   },
   {
-   "name": "Object_16_rl",
+   "name": "Rim_Countach_Face_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tires.webp",
-   "achse": "hinten",
-   "ecke0": 28750,
-   "ecken": 1435,
-   "index0": 66159,
-   "indizes": 6165
+   "achse": "vorn",
+   "tex": "tx_countach_rim_face.webp",
+   "ecke0": 26576,
+   "index0": 61572,
+   "indizes": 5394
   },
   {
-   "name": "Object_17_rl",
+   "name": "Rim_Countach_Bolts_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheelmetal.webp",
+   "achse": "vorn",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 27587,
+   "index0": 66966,
+   "indizes": 1740
+  },
+  {
+   "name": "Rim_Countach_Cap_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "vorn",
+   "tex": "tx_countach_cap.webp",
+   "ecke0": 28631,
+   "index0": 68706,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_Countach_Rotor_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "vorn",
+   "tex": "tx_countach_rotor.webp",
+   "ecke0": 28759,
+   "index0": 69282,
+   "indizes": 1512
+  },
+  {
+   "name": "Tire_Countach_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
    "achse": "hinten",
-   "ecke0": 30185,
-   "ecken": 2184,
-   "index0": 72324,
-   "indizes": 6339
+   "tex": "tx_countach_tire.webp",
+   "ecke0": 29047,
+   "index0": 70794,
+   "indizes": 4608
+  },
+  {
+   "name": "Rim_Countach_Barrel_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 29880,
+   "index0": 75402,
+   "indizes": 3168
+  },
+  {
+   "name": "Rim_Countach_Face_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_rim_face.webp",
+   "ecke0": 30468,
+   "index0": 78570,
+   "indizes": 5394
+  },
+  {
+   "name": "Rim_Countach_Bolts_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 31479,
+   "index0": 83964,
+   "indizes": 1740
+  },
+  {
+   "name": "Rim_Countach_Cap_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_cap.webp",
+   "ecke0": 32523,
+   "index0": 85704,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_Countach_Rotor_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_rotor.webp",
+   "ecke0": 32651,
+   "index0": 86280,
+   "indizes": 1512
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
    0.004794001579284668,
-   0.508846640586853,
+   0.5088383555412292,
    -0.0027904510498046875,
    3.223359961350647e-05,
-   3.078799006609105e-05,
+   3.078824291333443e-05,
    6.409868983167074e-05
   ],
   "uv": [
-   0.5002685750368983,
-   0.5005297064781189,
-   1.5202793509423392e-05,
-   1.5146104687064314e-05
+   0.49999998871842877,
+   0.5,
+   1.5259255082295334e-05,
+   1.5335549119881877e-05
   ]
  },
  "livree": {
@@ -297,5 +373,25 @@
     "vorschau": "vorschau_giallo.webp"
    }
   ]
- }
+ },
+ "haube": {
+  "vor": 1.18,
+  "hoch": 0.99
+ },
+ "vr_eye": [
+  0.358,
+  0.865,
+  0.165
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "Object_18",
+  "Object_19",
+  "Object_20",
+  "Object_22",
+  "Object_23",
+  "Object_5"
+ ],
+ "name": "Torero Cuneo V12 (1989)"
 }

@@ -11,26 +11,26 @@
 
   // 18 importierte Rallye-Fahrzeuge (ausschliesslich in Infinite Rallye waehlbar) + 2 Speed-Dreams-Rallyeautos.
   const VF_RALLYE_NUR_AUTOS = [
-    { v: 'rally_quattro',    name: 'Audi Sport Quattro S1 (1985, supercarmodels)' },
-    { v: 'rally_s4',         name: 'Lancia Delta S4 (1986, supercarmodels)' },
-    { v: 'rally_rs200',      name: 'Ford RS200 (1986, supercarmodels)' },
-    { v: 'rally_205t16',     name: 'Peugeot 205 Turbo 16 (1985, supercarmodels)' },
-    { v: 'rally_delta',      name: 'Lancia Delta HF Integrale (1992, supercarmodels)' },
-    { v: 'rally_impreza',    name: 'Subaru Impreza 555 WRC (1998, supercarmodels)' },
-    { v: 'rally_evo6',       name: 'Mitsubishi Lancer Evo VI (1999, supercarmodels)' },
-    { v: 'rally_celica',     name: 'Toyota Celica GT-Four (1993, supercarmodels)' },
-    { v: 'rally_cosworth',   name: 'Ford Escort RS Cosworth (1993, supercarmodels)' },
-    { v: 'rally_stratos',    name: 'Lancia Stratos HF (1976, supercarmodels)' },
-    { v: 'rally_escort1800', name: 'Ford Escort RS1800 Mk2 (1979, supercarmodels)' },
-    { v: 'rally_fiat131',    name: 'Fiat 131 Abarth Rally (1978, supercarmodels)' },
-    { v: 'rally_e30',        name: 'BMW M3 E30 Rally (1988, supercarmodels)' },
-    { v: 'rally_porsche911', name: 'Porsche 911 SC RS Rally (1984, supercarmodels)' },
-    { v: 'rally_r5turbo',    name: 'Renault 5 Turbo (1982, supercarmodels)' },
-    { v: 'rally_alpine',     name: 'Alpine A110 1600S (1973, supercarmodels)' },
-    { v: 'rally_fulvia',     name: 'Lancia Fulvia HF (1972, supercarmodels)' },
-    { v: 'rally_mini',       name: 'Mini Cooper S 1275 (1965, supercarmodels)' },
-    // PR Gnen54 (25.12.2026): Baja-Kaefer, siehe img/autos/baja/LIZENZ.txt
-    { v: 'baja',             name: 'Baja-Käfer (Gnen54, WIP)' },
+    { v: 'rally_quattro',    name: 'Vektor S1 Sport 4x4 (1985, supercarmodels)' },
+    { v: 'rally_s4',         name: 'Torino Delta S4 (1986, supercarmodels)' },
+    { v: 'rally_rs200',      name: 'FMC RS200 (1986, supercarmodels)' },
+    { v: 'rally_205t16',     name: 'Valois 205 Turbo 16 (1985, supercarmodels)' },
+    { v: 'rally_delta',      name: 'Torino Delta HF 4x4 (1992, supercarmodels)' },
+    { v: 'rally_impreza',    name: 'Hokuto 555 WRC (1998, supercarmodels)' },
+    { v: 'rally_evo6',       name: 'Shogun Evo VI (1999, supercarmodels)' },
+    { v: 'rally_celica',     name: 'Takeda GT-Four (1993, supercarmodels)' },
+    { v: 'rally_cosworth',   name: 'FMC Rallye RS 4x4 (1993, supercarmodels)' },
+    { v: 'rally_stratos',    name: 'Torino Stratos HF (1976, supercarmodels)' },
+    { v: 'rally_escort1800', name: 'FMC Mk2 RS1800 (1979, supercarmodels)' },
+    { v: 'rally_fiat131',    name: 'Piemonte 131 Rally (1978, supercarmodels)' },
+    { v: 'rally_e30',        name: 'Bavaria E30 Rally (1988, supercarmodels)' },
+    { v: 'rally_porsche911', name: 'Boxer 911 SC RS Rally (1984, supercarmodels)' },
+    { v: 'rally_r5turbo',    name: 'Garonne R5 Turbo (1982, supercarmodels)' },
+    { v: 'rally_alpine',     name: 'Garonne A110 1600S (1973, supercarmodels)' },
+    { v: 'rally_fulvia',     name: 'Torino Fulvia HF (1972, supercarmodels)' },
+    { v: 'rally_mini',       name: 'Albion 1275 S (1965, supercarmodels)' },
+    // PR Gnen54 (25.12.2026): Baja, siehe img/autos/baja/LIZENZ.txt
+    { v: 'baja',             name: 'Hansa Baja (Gnen54, WIP)' },
   ];
   const VF_RALLYE_MODELL_PFADE = {};
   VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + a.v + '/'; });
@@ -3950,10 +3950,8 @@
     if (u.dreh) {
       const frac = Math.max(0, Math.min(1, st.rpmFrac || 0));
       const segs = Math.round(frac * 20);
-      if (ua.ds !== segs) { ua.ds = segs; u.dreh.style.setProperty('--p', (segs / 20).toFixed(2)); }
+      if (ua.ds !== segs) { ua.ds = segs; u.dreh.style.setProperty('--f', (segs / 20).toFixed(2)); }
     }
-    if (u.tank) set(u.tank, 'tk', '100 %');
-    if (u.tankBar) u.tankBar.style.transform = 'scaleX(1)';
   }
 
   function vfRallyePollerSchritt(R, dt, carX, carY, carZ, carH, carVx, carVz, vMs, nr) {

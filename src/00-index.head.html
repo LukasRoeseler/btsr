@@ -4335,10 +4335,10 @@
   .vf-gang { min-width: 1.35em; text-align: center; font-size: 2.6em; font-weight: 700; line-height: 1; padding: .02em .12em 0;
     border-bottom: 2px solid var(--vf-linie); background: rgba(255,255,255,.05); }
   .vf-acc.vf-schalt .vf-gang { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
-  .vf-acc-elek { display: flex; justify-content: center; gap: .25em; margin-top: 0; }
+  .vf-acc-elek { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: .34em .44em; pointer-events: auto; }
   .vf-acc-elek[hidden] { display: none !important; }
-  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .52em; line-height: 1.05;
-    letter-spacing: .04em; padding: 1px 4px; min-height: 0; min-width: 0; border-radius: 2px;
+  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .58em; line-height: 1.05;
+    letter-spacing: .04em; padding: 2px 5px; min-height: 0; min-width: 0; border-radius: 2px;
     border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #cfd6e2; }
   .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
@@ -4357,6 +4357,32 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v2.1.19: In Verfolgerkamera das untere HUD aufsplitten: km/h + Gang + Drehzahl nach rechts, Rest (Reifen, Tank, TC/ABS) nach links,
+     damit die Bildmitte ueber dem Auto frei bleibt. */
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    transform: none;
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-reifen { order: 1; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-tank { order: 2; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-elek { order: 3; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-kern { order: 4; margin-left: auto; }
+  @media (min-width: 920px) {
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc {
+      left: calc(max(12px, env(safe-area-inset-left)) + min(54vw, 62vh, 320px) + 8px);
+      right: calc(max(12px, env(safe-area-inset-right)) + min(26vw, 32vh, 150px) + 8px);
+      transform: none;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-reifen { order: 1; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-tank { order: 2; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-elek { order: 3; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-kern { order: 4; margin-left: auto; }
+  }
   /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
   .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
   .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
@@ -4406,6 +4432,10 @@
   .vf-schicht.vf-rallye-aktiv .vf-hud { width: max-content; min-width: 11.8em; max-width: min(21em, 46vw); }
   .vf-schicht.vf-rallye-aktiv .vf-hud > .vf-z { display: none; }
   .vf-schicht.vf-rallye-aktiv .vf-knoepfe [data-vf="wetter"] { display: none !important; }
+  /* v2.1.19: Bei Rallye keine Tank- und Reifensimulation und keine Anzeige dafuer. */
+  .vf-schicht.vf-rallye-aktiv .vf-acc-reifen,
+  .vf-schicht.vf-rallye-aktiv .vf-acc-tank,
+  .vf-schicht.vf-rallye-aktiv .vf-ck-rest { display: none !important; }
   .vf-r-belag { font-size: .88em; }
   .vf-r-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vf-rallye-noten { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
@@ -6692,7 +6722,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.22</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.23</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -13754,8 +13784,8 @@
           Zylinderzahl, Kurbelwelle, Bankaufteilung und Z&uuml;ndfolge gerechnet &ndash; keine
           Aufnahme. Bei den aufgeladenen Originalen fehlt der Lader. Die sechs mit WIP sind
           noch nicht nach Geh&ouml;r gepr&uuml;ft; beim Maserati kommt dazu, dass dieses Modell
-          den Bankwinkel gar nicht darstellt, weshalb er sich vom Ferrari-V12 nur in Drehzahl
-          und Rohrl&auml;nge unterscheidet. Der Boxer-Rumpel des Subaru kommt aus ungleich
+          den Bankwinkel gar nicht darstellt, weshalb er sich vom Cavallo-V12 nur in Drehzahl
+          und Rohrl&auml;nge unterscheidet. Der Boxer-Rumpel des Hokuto kommt aus ungleich
           langen Kr&uuml;mmerrohren; das Modell tr&auml;gt feste Zeitversätze je Zylinder und
           damit die richtige Art von Unregelm&auml;&szlig;igkeit, aber ihr genaues Muster ist
           gew&auml;hlt und nicht aus Rohrl&auml;ngen gerechnet.</small></div>
@@ -13768,91 +13798,91 @@
                nennt ausdruecklich "DIESELBE REIHENFOLGE WIE IM MENUE" als Grund, warum
                zwei Listen zusammengehalten werden muessen. -->
           <optgroup label="GT3 und GT-Rennmotoren">
-          <option value="p992gt3r" selected>Porsche 911 GT3 R: Boxer-6, Einzeldrosseln</option>
-          <option value="m4gt3">BMW M4 GT3: Reihen-6</option>
-          <option value="mustang">Ford Mustang GT3: V8, Cross-Plane</option>
-          <option value="mustang2v">Ford Mustang GT3 v2: V8, Cross-Plane, 8340/min</option>
-          <option value="f296gt3">Ferrari 296 GT3: V6, 120 Grad</option>
-          <option value="amggt3">Mercedes-AMG GT3: V8, Cross-Plane</option>
-          <option value="c6r">Corvette C6.R: V8, Cross-Plane, OHV</option>
-          <option value="c5r">Corvette C5-R: V8, Cross-Plane, OHV, 7,0 l</option>
-          <option value="z06gt3r">Corvette Z06 GT3.R: V8, Flat-Plane</option>
-          <option value="vantagegt3">Aston Martin Vantage GT3: V8, Cross-Plane</option>
-          <option value="huracan">Huracan GT3 / R8 LMS: V10, Split-Pin</option>
+          <option value="p992gt3r" selected>Boxer 911 GT3 R: Boxer-6, Einzeldrosseln</option>
+          <option value="m4gt3">Bavaria M4 GT3: Reihen-6</option>
+          <option value="mustang">FMC Stallion GT3: V8, Cross-Plane</option>
+          <option value="mustang2v">FMC Stallion GT3 v2: V8, Cross-Plane, 8340/min</option>
+          <option value="f296gt3">Cavallo 296 GT3: V6, 120 Grad</option>
+          <option value="amggt3">Mercora GT3: V8, Cross-Plane</option>
+          <option value="c6r">Vulture C6.R: V8, Cross-Plane, OHV</option>
+          <option value="c5r">Vulture C5-R: V8, Cross-Plane, OHV, 7,0 l</option>
+          <option value="z06gt3r">Vulture C8.R GT3: V8, Flat-Plane</option>
+          <option value="vantagegt3">Archer V8 GT3: V8, Cross-Plane</option>
+          <option value="huracan">Torero V10 GT3 / Vektor R8: V10, Split-Pin</option>
           </optgroup>
           <optgroup label="Formel 1">
           <option value="f1_2026">Formel 1 2026: V6 Turbo-Hybrid, 1,6 l</option>
           </optgroup>
           <optgroup label="Langstrecken-Prototypen (WIP)">
-          <option value="listerstorm">Lister Storm LMP: Jaguar-V12, 60 Grad, 7,0 l</option>
+          <option value="listerstorm">Spider LMP: V12, 60 Grad, 7,0 l</option>
           </optgroup>
           <optgroup label="Tourenwagen, DTM und NASCAR (WIP)">
-          <option value="rs5dtm">Audi RS5 DTM 2019: Reihen-4 Turbo, 2,0 l</option>
-          <option value="impalanascar">Chevrolet Impala SS NASCAR: V8, OHV, 9000/min</option>
+          <option value="rs5dtm">Vektor RS5 DTM 2019: Reihen-4 Turbo, 2,0 l</option>
+          <option value="impalanascar">Stockcar V8: V8, OHV, 9000/min</option>
           </optgroup>
           <optgroup label="Historische Rennwagen (WIP)">
-          <option value="gt40">Ford GT40 Mk I: V8, Cross-Plane, 4,7 l</option>
-          <option value="lolat70">Lola T70 Mk3B: Chevrolet-V8, Cross-Plane</option>
-          <option value="f330p4">Ferrari 330 P4 / 412P: V12, 60 Grad</option>
-          <option value="mc12">Maserati MC12: V12, 65 Grad</option>
-          <option value="capri_zakspeed">Ford Capri Zakspeed Turbo 1981: Reihen-4, 1,7 l</option>
-          <option value="p935k4">Porsche 935 K4 Kremer 1981: Flat-6, Twin-Turbo</option>
+          <option value="gt40">FMC GT4 Mk I: V8, Cross-Plane, 4,7 l</option>
+          <option value="lolat70">Solis T70 Mk3B: V8, Cross-Plane</option>
+          <option value="f330p4">Cavallo 330 P4 / 412P: V12, 60 Grad</option>
+          <option value="mc12">Valenti MC12: V12, 65 Grad</option>
+          <option value="capri_zakspeed">FMC Gr. 5 Turbo 1981: Reihen-4, 1,7 l</option>
+          <option value="p935k4">Boxer 935 Turbo 1981: Flat-6, Twin-Turbo</option>
           </optgroup>
           <!-- EIGENE GRUPPE, und das ist keine Ordnungsfrage: beide sind Strassenmotoren
                mit Schalldaempfer, laengeren Rohren und niedrigeren Drehzahlen. Neben einem
                GT3 hoert man den Unterschied sonst als "leiser" statt als "anders". -->
           <optgroup label="Stra&szlig;en- und Rallyeklassiker (WIP)">
-          <option value="countach">Lamborghini Countach LP500: V12, 60 Grad, sechs Weber</option>
-          <option value="impreza99">Subaru Impreza WRX STI 1999: Boxer-4, Turbo</option>
+          <option value="countach">Torero Cuneo V12: V12, 60 Grad, sechs Vergaser</option>
+          <option value="impreza99">Hokuto 555 WRC 1999: Boxer-4, Turbo</option>
           </optgroup>
           <!-- EIGENE GRUPPE FUER DIE DREI AMERIKANER, und der Grund ist derselbe wie bei
                der Gruppe darueber: ihre Ersatzrohrlaengen liegen bei 38 bis 40 Zoll, also
                84 bis 89 Hz Resonanz gegen die 165 eines GT3. Neben einem Rennmotor hoert
                man das nicht als "anderer Motor", sondern als "dumpf". -->
           <optgroup label="Amerikanische Stra&szlig;enmotoren (WIP)">
-          <option value="demon">Dodge Challenger SRT Demon: HEMI-V8, Kompressor, 6,2 l</option>
-          <option value="mustang68">Ford Mustang 390 GT 1968: FE-V8, Cross-Plane, 6,4 l</option>
-          <option value="blazer90">Chevrolet Blazer 1990: Small-Block-V8, TBI, 5,7 l</option>
+          <option value="demon">Muscle V8 Kompressor: V8, Kompressor, 6,2 l</option>
+          <option value="mustang68">FMC Stallion 1968: V8, Cross-Plane, 6,4 l</option>
+          <option value="blazer90">Classic V8 Truck 1990: Small-Block-V8, 5,7 l</option>
           </optgroup>
           <!-- BESTELLT: "motorsounds: ford tudor slantback 1937 und vw käfer 1300
                (herbie)." Eigene Gruppe: beide sind vor 1970, ohne Rennbezug, und mit
                Abstand die am tiefsten drehenden im ganzen Satz - neben den Rennmotoren
                waeren sie dort verloren. -->
           <optgroup label="Alltagsklassiker vor 1970 (WIP)">
-          <option value="fordtudor37">Ford Tudor Slantback 1937: Flathead-V8, 3,6 l</option>
-          <option value="kaefer1300">VW K&auml;fer 1300: Boxer-4, luftgek&uuml;hlt</option>
-          <option value="boxster986">Porsche Boxster 986: 2,5 l Boxer-6 (WIP)</option>
+          <option value="fordtudor37">FMC Classic 1937: Flathead-V8, 3,6 l</option>
+          <option value="kaefer1300">Hansa 1300: Boxer-4, luftgek&uuml;hlt</option>
+          <option value="boxster986">Boxer 986: 2,5 l Boxer-6 (WIP)</option>
           </optgroup>
           <!-- v1.0.13 BESTELLT: Klaenge aus Speed Dreams. Echte Aufnahmen (CC0), anders als alle
                Gruppen darueber - deshalb eine eigene Gruppe. tools/sd_engines.py, audio/CREDITS.md. -->
           <optgroup label="Speed Dreams, Aufnahmen (WIP)">
-          <option value="sd_v8gt">Nissan GT-R GT500 2013: 3,4 l V8 (Vorbeifahrt)</option>
-          <option value="sd_v10">Audi R8 LMS: 5,2 l V10</option>
-          <option value="sd_v8muscle">Holden Commodore VF V8 Supercar: 5,0 l V8</option>
-          <option value="sd_v8alt">Shelby GT350 1965: 289 Hi-Po, 4,7 l V8</option>
-          <option value="sd_v12">Ferrari 575 GTC: 6,0 l V12</option>
-          <option value="sd_v12weich">Ferrari 599 GTB Fiorano: 6,0 l V12</option>
-          <option value="sd_toro">Lamborghini Murci&eacute;lago R-GT (Toro R-GT): 6,0 l V12</option>
+          <option value="sd_v8gt">Kurogane GT500: 3,4 l V8 (Vorbeifahrt)</option>
+          <option value="sd_v10">Vektor R8 GT3: 5,2 l V10</option>
+          <option value="sd_v8muscle">V8 Supercar: 5,0 l V8</option>
+          <option value="sd_v8alt">FMC GT350 1965: 289 Hi-Po, 4,7 l V8</option>
+          <option value="sd_v12">Cavallo 575 GTC: 6,0 l V12</option>
+          <option value="sd_v12weich">Cavallo 599 GT: 6,0 l V12</option>
+          <option value="sd_toro">Torero R-GT (Toro R-GT): 6,0 l V12</option>
           <option value="sd_v5r">Vulture V5.R (Speed Dreams): 7,0 l V8</option>
-          <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
-          <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
-          <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
-          <option value="sd_boxer_dunkel">Porsche 911 GT3: Boxer-6, dunkel (Speed Dreams)</option>
-          <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
-          <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
+          <option value="sd_lynx">Lynx 220 (Speed Dreams): 3,5 l V6 Turbo</option>
+          <option value="sd_fmc">FMC GT4 (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_boxer">Boxer 96 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_boxer_dunkel">Boxer 96: Boxer-6, dunkel (Speed Dreams)</option>
+          <option value="sd_cavallo">Cavallo 360 (Speed Dreams): 3,6 l V8</option>
+          <option value="sd_nsx">Murasama NSX (Speed Dreams): 3,0 l V6</option>
           <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
-          <option value="sd_archer">Archer R-9 / Aston Martin DBR9 (Speed Dreams): 6,0 l V12</option>
+          <option value="sd_archer">Archer R-9 (Speed Dreams): 6,0 l V12</option>
           <option value="sd_vortex">Vortex GT (Speed Dreams): 3,2 l V6</option>
-          <option value="sd_kongei">Kongei KK8S / Koenigsegg CC8S (Speed Dreams): 4,7 l V8</option>
-          <option value="sd_carson">Boxer 96 Carson Tuners Edition / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_kongei">Kongei KK8S (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_carson">Boxer 96 Carson Tuners Edition (Speed Dreams): 3,6 l Boxer-6</option>
           </optgroup>
           <!-- Live gerechnete Motoren (80f2), die keine eigenen Schleifen haben: mit den alten Schleifen
                leihen sie sich die eines aehnlichen Motors (motorErsatzFuer, 80g). -->
           <optgroup label="Weitere Motoren (WIP)">
-          <option value="amg_gt3">AMG GT3 v2: V8, Cross-Plane</option>
-          <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
-          <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
-          <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin</option>
+          <option value="amg_gt3">Mercora GT3 v2: V8, Cross-Plane</option>
+          <option value="amg_gt3_dunkel">Mercora GT3: V8, dunkel</option>
+          <option value="fusca1500">Hansa 1500 S: Boxer-4 (Gnen54)</option>
+          <option value="huracan_gt3_evo">Torero V10 GT3 Evo: V10, Split-Pin</option>
           </optgroup>
         </select></div>
       <!-- BESTELLT: "Spieler 1 und Spieler 2 sollen verschiedene Motorsounds haben

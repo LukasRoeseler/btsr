@@ -649,7 +649,7 @@
    },
    {
     "id": "pink",
-    "name": "Omega #1 (Pink / Blau)",
+    "name": "Vistair #1 (Pink / Blau)",
     "tex": "amggt3evo_livree_pink.webp",
     "vorschau": "vorschau_pink.webp",
     "radTex": {
@@ -660,5 +660,6 @@
     }
    }
   ]
- }
+ },
+ "name": "Mercora GT3 Evo (2020)"
 }

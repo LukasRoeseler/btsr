@@ -1,7 +1,7 @@
 {
- "ecken": 40263,
+ "ecken": 40547,
  "indizes": 96477,
- "indexAb": 563682,
+ "indexAb": 567658,
  "teile": [
   {
    "name": "GTE:Base_Geo_lodA_Base_Geo_lodA_AstonMartin_Vant",
@@ -11,26 +11,26 @@
    "ecke0": 0,
    "ecken": 511,
    "index0": 0,
-   "indizes": 1164
+   "indizes": 984
   },
   {
    "name": "GTE:Carbon1_Geo_lodA_Carbon1_Geo_lodA_AstonMarti",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020carbon1det.webp",
-   "ecke0": 511,
+   "ecke0": 421,
    "ecken": 2921,
-   "index0": 1164,
-   "indizes": 7080
+   "index0": 984,
+   "indizes": 4374
   },
   {
    "name": "GTE:Carbon1Details_Geo_lodA_Carbon1Details_Geo_l",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020carbon1det.webp",
-   "ecke0": 3432,
+   "ecke0": 2362,
    "ecken": 426,
-   "index0": 8244,
+   "index0": 5358,
    "indizes": 1341
   },
   {
@@ -38,19 +38,19 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020coloured_m.webp",
-   "ecke0": 3858,
+   "ecke0": 2788,
    "ecken": 5855,
-   "index0": 9585,
-   "indizes": 12744
+   "index0": 6699,
+   "indizes": 10692
   },
   {
    "name": "GTE:Grille1_Geo_lodA_Grille1_Geo_lodA_AstonMarti",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020grille1a_m.webp",
-   "ecke0": 9713,
+   "ecke0": 7659,
    "ecken": 310,
-   "index0": 22329,
+   "index0": 17391,
    "indizes": 450
   },
   {
@@ -58,9 +58,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020grille2a_m.webp",
-   "ecke0": 10023,
+   "ecke0": 7969,
    "ecken": 586,
-   "index0": 22779,
+   "index0": 17841,
    "indizes": 1356
   },
   {
@@ -68,9 +68,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020grille3a_m.webp",
-   "ecke0": 10609,
+   "ecke0": 8555,
    "ecken": 445,
-   "index0": 24135,
+   "index0": 19197,
    "indizes": 1731
   },
   {
@@ -78,9 +78,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020grille4a_m.webp",
-   "ecke0": 11054,
+   "ecke0": 9000,
    "ecken": 20,
-   "index0": 25866,
+   "index0": 20928,
    "indizes": 36
   },
   {
@@ -88,9 +88,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020interiora_.webp",
-   "ecke0": 11074,
+   "ecke0": 9020,
    "ecken": 3063,
-   "index0": 25902,
+   "index0": 20964,
    "indizes": 5457
   },
   {
@@ -98,9 +98,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020lighta_mat.webp",
-   "ecke0": 14137,
+   "ecke0": 12083,
    "ecken": 2873,
-   "index0": 31359,
+   "index0": 26421,
    "indizes": 7224
   },
   {
@@ -108,9 +108,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020lighta_mat.webp",
-   "ecke0": 17010,
+   "ecke0": 14956,
    "ecken": 2464,
-   "index0": 38583,
+   "index0": 33645,
    "indizes": 7098
   },
   {
@@ -118,9 +118,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020painta_mat.webp",
-   "ecke0": 19474,
+   "ecke0": 17420,
    "ecken": 7757,
-   "index0": 45681,
+   "index0": 40743,
    "indizes": 15924
   },
   {
@@ -128,9 +128,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020coloured_m.webp",
-   "ecke0": 27231,
+   "ecke0": 25177,
    "ecken": 405,
-   "index0": 61605,
+   "index0": 56667,
    "indizes": 750
   },
   {
@@ -138,9 +138,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_glas_tinted.webp",
-   "ecke0": 27636,
+   "ecke0": 25582,
    "ecken": 327,
-   "index0": 62355,
+   "index0": 57417,
    "indizes": 1410
   },
   {
@@ -148,9 +148,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "tx_scheinwerferglas.webp",
-   "ecke0": 27963,
+   "ecke0": 25909,
    "ecken": 247,
-   "index0": 63765,
+   "index0": 58827,
    "indizes": 978
   },
   {
@@ -158,9 +158,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_light_glass.webp",
-   "ecke0": 28210,
+   "ecke0": 26156,
    "ecken": 286,
-   "index0": 64743,
+   "index0": 59805,
    "indizes": 1320
   },
   {
@@ -168,9 +168,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_red_glass.webp",
-   "ecke0": 28496,
+   "ecke0": 26442,
    "ecken": 748,
-   "index0": 66063,
+   "index0": 61125,
    "indizes": 3828
   },
   {
@@ -178,9 +178,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_yellow_glass.webp",
-   "ecke0": 29244,
+   "ecke0": 27190,
    "ecken": 180,
-   "index0": 69891,
+   "index0": 64953,
    "indizes": 504
   },
   {
@@ -188,9 +188,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_glas_tinted.webp",
-   "ecke0": 29424,
+   "ecke0": 27370,
    "ecken": 234,
-   "index0": 70395,
+   "index0": 65457,
    "indizes": 804
   },
   {
@@ -198,9 +198,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
-   "ecke0": 29658,
+   "ecke0": 27604,
    "ecken": 829,
-   "index0": 71199,
+   "index0": 66261,
    "indizes": 1347
   },
   {
@@ -208,9 +208,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
-   "ecke0": 30487,
+   "ecke0": 28433,
    "ecken": 821,
-   "index0": 72546,
+   "index0": 67608,
    "indizes": 1347
   },
   {
@@ -218,9 +218,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
-   "ecke0": 31308,
+   "ecke0": 29254,
    "ecken": 673,
-   "index0": 73893,
+   "index0": 68955,
    "indizes": 1293
   },
   {
@@ -228,9 +228,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_gteastonmartin_vantagegte_2020_callipers.webp",
-   "ecke0": 31981,
+   "ecke0": 29927,
    "ecken": 653,
-   "index0": 75186,
+   "index0": 70248,
    "indizes": 1293
   },
   {
@@ -239,9 +239,9 @@
    "gruppe": "rad",
    "tex": "tx_gteastonmartin_vantagegte_2020_wheel1a_3.webp",
    "achse": "vorn",
-   "ecke0": 32634,
+   "ecke0": 30580,
    "ecken": 3843,
-   "index0": 76479,
+   "index0": 71541,
    "indizes": 9999
   },
   {
@@ -250,10 +250,19 @@
    "gruppe": "rad",
    "tex": "tx_gteastonmartin_vantagegte_2020_wheel1a_3.webp",
    "achse": "hinten",
-   "ecke0": 36477,
+   "ecke0": 34423,
    "ecken": 3786,
-   "index0": 86478,
+   "index0": 81540,
    "indizes": 9999
+  },
+  {
+   "name": "GTE:Cabin_Old_Interior",
+   "rolle": "anbau",
+   "gruppe": "aufbau",
+   "tex": "tx_gteastonmartin_vantagegte_2020carbon1det.webp",
+   "ecke0": 38209,
+   "index0": 91539,
+   "indizes": 4938
   }
  ],
  "format": "k16",
@@ -278,10 +287,35 @@
   "list": [
    {
     "id": "omega28",
-    "name": "Omega #28 (Mint / Weiß)",
+    "name": "Duramex #28 (Mint / Weiß)",
     "tex": "vantagegte_livree_omega28.webp",
     "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "werk",
+    "name": "Werkslack (Smaragdgrün)",
+    "tex": "vantagegte_livree_werk.webp",
+    "vorschau": "vorschau_werk.webp"
    }
   ]
- }
+ },
+ "haube": {
+  "vor": 0.96,
+  "hoch": 1.11
+ },
+ "vr_eye": [
+  0.38,
+  0.945,
+  -0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "GTE:Cabin_Old_Interior",
+  "GTE:Grille1_Geo_lodA_Grille1_Geo_lodA_AstonMarti",
+  "GTE:Grille2_Geo_lodA_Grille2_Geo_lodA_AstonMarti",
+  "GTE:Interior_Geo_lodA_Interior_Geo_lodA_AstonMar",
+  "GTE:SeatBelt_Geo_lodA_SeatBelt_Geo_lodA_AstonMar"
+ ],
+ "name": "Archer V8 GTE (2020)"
 }

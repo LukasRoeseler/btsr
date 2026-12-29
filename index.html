@@ -4335,10 +4335,10 @@
   .vf-gang { min-width: 1.35em; text-align: center; font-size: 2.6em; font-weight: 700; line-height: 1; padding: .02em .12em 0;
     border-bottom: 2px solid var(--vf-linie); background: rgba(255,255,255,.05); }
   .vf-acc.vf-schalt .vf-gang { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
-  .vf-acc-elek { display: flex; justify-content: center; gap: .25em; margin-top: 0; }
+  .vf-acc-elek { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: .34em .44em; pointer-events: auto; }
   .vf-acc-elek[hidden] { display: none !important; }
-  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .52em; line-height: 1.05;
-    letter-spacing: .04em; padding: 1px 4px; min-height: 0; min-width: 0; border-radius: 2px;
+  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .58em; line-height: 1.05;
+    letter-spacing: .04em; padding: 2px 5px; min-height: 0; min-width: 0; border-radius: 2px;
     border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #cfd6e2; }
   .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
@@ -4357,6 +4357,32 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v2.1.19: In Verfolgerkamera das untere HUD aufsplitten: km/h + Gang + Drehzahl nach rechts, Rest (Reifen, Tank, TC/ABS) nach links,
+     damit die Bildmitte ueber dem Auto frei bleibt. */
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    transform: none;
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-reifen { order: 1; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-tank { order: 2; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-elek { order: 3; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-kern { order: 4; margin-left: auto; }
+  @media (min-width: 920px) {
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc {
+      left: calc(max(12px, env(safe-area-inset-left)) + min(54vw, 62vh, 320px) + 8px);
+      right: calc(max(12px, env(safe-area-inset-right)) + min(26vw, 32vh, 150px) + 8px);
+      transform: none;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-reifen { order: 1; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-tank { order: 2; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-elek { order: 3; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-kern { order: 4; margin-left: auto; }
+  }
   /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
   .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
   .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
@@ -4406,6 +4432,10 @@
   .vf-schicht.vf-rallye-aktiv .vf-hud { width: max-content; min-width: 11.8em; max-width: min(21em, 46vw); }
   .vf-schicht.vf-rallye-aktiv .vf-hud > .vf-z { display: none; }
   .vf-schicht.vf-rallye-aktiv .vf-knoepfe [data-vf="wetter"] { display: none !important; }
+  /* v2.1.19: Bei Rallye keine Tank- und Reifensimulation und keine Anzeige dafuer. */
+  .vf-schicht.vf-rallye-aktiv .vf-acc-reifen,
+  .vf-schicht.vf-rallye-aktiv .vf-acc-tank,
+  .vf-schicht.vf-rallye-aktiv .vf-ck-rest { display: none !important; }
   .vf-r-belag { font-size: .88em; }
   .vf-r-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vf-rallye-noten { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
@@ -6692,7 +6722,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.22</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.23</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -13754,8 +13784,8 @@
           Zylinderzahl, Kurbelwelle, Bankaufteilung und Z&uuml;ndfolge gerechnet &ndash; keine
           Aufnahme. Bei den aufgeladenen Originalen fehlt der Lader. Die sechs mit WIP sind
           noch nicht nach Geh&ouml;r gepr&uuml;ft; beim Maserati kommt dazu, dass dieses Modell
-          den Bankwinkel gar nicht darstellt, weshalb er sich vom Ferrari-V12 nur in Drehzahl
-          und Rohrl&auml;nge unterscheidet. Der Boxer-Rumpel des Subaru kommt aus ungleich
+          den Bankwinkel gar nicht darstellt, weshalb er sich vom Cavallo-V12 nur in Drehzahl
+          und Rohrl&auml;nge unterscheidet. Der Boxer-Rumpel des Hokuto kommt aus ungleich
           langen Kr&uuml;mmerrohren; das Modell tr&auml;gt feste Zeitversätze je Zylinder und
           damit die richtige Art von Unregelm&auml;&szlig;igkeit, aber ihr genaues Muster ist
           gew&auml;hlt und nicht aus Rohrl&auml;ngen gerechnet.</small></div>
@@ -13768,91 +13798,91 @@
                nennt ausdruecklich "DIESELBE REIHENFOLGE WIE IM MENUE" als Grund, warum
                zwei Listen zusammengehalten werden muessen. -->
           <optgroup label="GT3 und GT-Rennmotoren">
-          <option value="p992gt3r" selected>Porsche 911 GT3 R: Boxer-6, Einzeldrosseln</option>
-          <option value="m4gt3">BMW M4 GT3: Reihen-6</option>
-          <option value="mustang">Ford Mustang GT3: V8, Cross-Plane</option>
-          <option value="mustang2v">Ford Mustang GT3 v2: V8, Cross-Plane, 8340/min</option>
-          <option value="f296gt3">Ferrari 296 GT3: V6, 120 Grad</option>
-          <option value="amggt3">Mercedes-AMG GT3: V8, Cross-Plane</option>
-          <option value="c6r">Corvette C6.R: V8, Cross-Plane, OHV</option>
-          <option value="c5r">Corvette C5-R: V8, Cross-Plane, OHV, 7,0 l</option>
-          <option value="z06gt3r">Corvette Z06 GT3.R: V8, Flat-Plane</option>
-          <option value="vantagegt3">Aston Martin Vantage GT3: V8, Cross-Plane</option>
-          <option value="huracan">Huracan GT3 / R8 LMS: V10, Split-Pin</option>
+          <option value="p992gt3r" selected>Boxer 911 GT3 R: Boxer-6, Einzeldrosseln</option>
+          <option value="m4gt3">Bavaria M4 GT3: Reihen-6</option>
+          <option value="mustang">FMC Stallion GT3: V8, Cross-Plane</option>
+          <option value="mustang2v">FMC Stallion GT3 v2: V8, Cross-Plane, 8340/min</option>
+          <option value="f296gt3">Cavallo 296 GT3: V6, 120 Grad</option>
+          <option value="amggt3">Mercora GT3: V8, Cross-Plane</option>
+          <option value="c6r">Vulture C6.R: V8, Cross-Plane, OHV</option>
+          <option value="c5r">Vulture C5-R: V8, Cross-Plane, OHV, 7,0 l</option>
+          <option value="z06gt3r">Vulture C8.R GT3: V8, Flat-Plane</option>
+          <option value="vantagegt3">Archer V8 GT3: V8, Cross-Plane</option>
+          <option value="huracan">Torero V10 GT3 / Vektor R8: V10, Split-Pin</option>
           </optgroup>
           <optgroup label="Formel 1">
           <option value="f1_2026">Formel 1 2026: V6 Turbo-Hybrid, 1,6 l</option>
           </optgroup>
           <optgroup label="Langstrecken-Prototypen (WIP)">
-          <option value="listerstorm">Lister Storm LMP: Jaguar-V12, 60 Grad, 7,0 l</option>
+          <option value="listerstorm">Spider LMP: V12, 60 Grad, 7,0 l</option>
           </optgroup>
           <optgroup label="Tourenwagen, DTM und NASCAR (WIP)">
-          <option value="rs5dtm">Audi RS5 DTM 2019: Reihen-4 Turbo, 2,0 l</option>
-          <option value="impalanascar">Chevrolet Impala SS NASCAR: V8, OHV, 9000/min</option>
+          <option value="rs5dtm">Vektor RS5 DTM 2019: Reihen-4 Turbo, 2,0 l</option>
+          <option value="impalanascar">Stockcar V8: V8, OHV, 9000/min</option>
           </optgroup>
           <optgroup label="Historische Rennwagen (WIP)">
-          <option value="gt40">Ford GT40 Mk I: V8, Cross-Plane, 4,7 l</option>
-          <option value="lolat70">Lola T70 Mk3B: Chevrolet-V8, Cross-Plane</option>
-          <option value="f330p4">Ferrari 330 P4 / 412P: V12, 60 Grad</option>
-          <option value="mc12">Maserati MC12: V12, 65 Grad</option>
-          <option value="capri_zakspeed">Ford Capri Zakspeed Turbo 1981: Reihen-4, 1,7 l</option>
-          <option value="p935k4">Porsche 935 K4 Kremer 1981: Flat-6, Twin-Turbo</option>
+          <option value="gt40">FMC GT4 Mk I: V8, Cross-Plane, 4,7 l</option>
+          <option value="lolat70">Solis T70 Mk3B: V8, Cross-Plane</option>
+          <option value="f330p4">Cavallo 330 P4 / 412P: V12, 60 Grad</option>
+          <option value="mc12">Valenti MC12: V12, 65 Grad</option>
+          <option value="capri_zakspeed">FMC Gr. 5 Turbo 1981: Reihen-4, 1,7 l</option>
+          <option value="p935k4">Boxer 935 Turbo 1981: Flat-6, Twin-Turbo</option>
           </optgroup>
           <!-- EIGENE GRUPPE, und das ist keine Ordnungsfrage: beide sind Strassenmotoren
                mit Schalldaempfer, laengeren Rohren und niedrigeren Drehzahlen. Neben einem
                GT3 hoert man den Unterschied sonst als "leiser" statt als "anders". -->
           <optgroup label="Stra&szlig;en- und Rallyeklassiker (WIP)">
-          <option value="countach">Lamborghini Countach LP500: V12, 60 Grad, sechs Weber</option>
-          <option value="impreza99">Subaru Impreza WRX STI 1999: Boxer-4, Turbo</option>
+          <option value="countach">Torero Cuneo V12: V12, 60 Grad, sechs Vergaser</option>
+          <option value="impreza99">Hokuto 555 WRC 1999: Boxer-4, Turbo</option>
           </optgroup>
           <!-- EIGENE GRUPPE FUER DIE DREI AMERIKANER, und der Grund ist derselbe wie bei
                der Gruppe darueber: ihre Ersatzrohrlaengen liegen bei 38 bis 40 Zoll, also
                84 bis 89 Hz Resonanz gegen die 165 eines GT3. Neben einem Rennmotor hoert
                man das nicht als "anderer Motor", sondern als "dumpf". -->
           <optgroup label="Amerikanische Stra&szlig;enmotoren (WIP)">
-          <option value="demon">Dodge Challenger SRT Demon: HEMI-V8, Kompressor, 6,2 l</option>
-          <option value="mustang68">Ford Mustang 390 GT 1968: FE-V8, Cross-Plane, 6,4 l</option>
-          <option value="blazer90">Chevrolet Blazer 1990: Small-Block-V8, TBI, 5,7 l</option>
+          <option value="demon">Muscle V8 Kompressor: V8, Kompressor, 6,2 l</option>
+          <option value="mustang68">FMC Stallion 1968: V8, Cross-Plane, 6,4 l</option>
+          <option value="blazer90">Classic V8 Truck 1990: Small-Block-V8, 5,7 l</option>
           </optgroup>
           <!-- BESTELLT: "motorsounds: ford tudor slantback 1937 und vw käfer 1300
                (herbie)." Eigene Gruppe: beide sind vor 1970, ohne Rennbezug, und mit
                Abstand die am tiefsten drehenden im ganzen Satz - neben den Rennmotoren
                waeren sie dort verloren. -->
           <optgroup label="Alltagsklassiker vor 1970 (WIP)">
-          <option value="fordtudor37">Ford Tudor Slantback 1937: Flathead-V8, 3,6 l</option>
-          <option value="kaefer1300">VW K&auml;fer 1300: Boxer-4, luftgek&uuml;hlt</option>
-          <option value="boxster986">Porsche Boxster 986: 2,5 l Boxer-6 (WIP)</option>
+          <option value="fordtudor37">FMC Classic 1937: Flathead-V8, 3,6 l</option>
+          <option value="kaefer1300">Hansa 1300: Boxer-4, luftgek&uuml;hlt</option>
+          <option value="boxster986">Boxer 986: 2,5 l Boxer-6 (WIP)</option>
           </optgroup>
           <!-- v1.0.13 BESTELLT: Klaenge aus Speed Dreams. Echte Aufnahmen (CC0), anders als alle
                Gruppen darueber - deshalb eine eigene Gruppe. tools/sd_engines.py, audio/CREDITS.md. -->
           <optgroup label="Speed Dreams, Aufnahmen (WIP)">
-          <option value="sd_v8gt">Nissan GT-R GT500 2013: 3,4 l V8 (Vorbeifahrt)</option>
-          <option value="sd_v10">Audi R8 LMS: 5,2 l V10</option>
-          <option value="sd_v8muscle">Holden Commodore VF V8 Supercar: 5,0 l V8</option>
-          <option value="sd_v8alt">Shelby GT350 1965: 289 Hi-Po, 4,7 l V8</option>
-          <option value="sd_v12">Ferrari 575 GTC: 6,0 l V12</option>
-          <option value="sd_v12weich">Ferrari 599 GTB Fiorano: 6,0 l V12</option>
-          <option value="sd_toro">Lamborghini Murci&eacute;lago R-GT (Toro R-GT): 6,0 l V12</option>
+          <option value="sd_v8gt">Kurogane GT500: 3,4 l V8 (Vorbeifahrt)</option>
+          <option value="sd_v10">Vektor R8 GT3: 5,2 l V10</option>
+          <option value="sd_v8muscle">V8 Supercar: 5,0 l V8</option>
+          <option value="sd_v8alt">FMC GT350 1965: 289 Hi-Po, 4,7 l V8</option>
+          <option value="sd_v12">Cavallo 575 GTC: 6,0 l V12</option>
+          <option value="sd_v12weich">Cavallo 599 GT: 6,0 l V12</option>
+          <option value="sd_toro">Torero R-GT (Toro R-GT): 6,0 l V12</option>
           <option value="sd_v5r">Vulture V5.R (Speed Dreams): 7,0 l V8</option>
-          <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
-          <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
-          <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
-          <option value="sd_boxer_dunkel">Porsche 911 GT3: Boxer-6, dunkel (Speed Dreams)</option>
-          <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
-          <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
+          <option value="sd_lynx">Lynx 220 (Speed Dreams): 3,5 l V6 Turbo</option>
+          <option value="sd_fmc">FMC GT4 (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_boxer">Boxer 96 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_boxer_dunkel">Boxer 96: Boxer-6, dunkel (Speed Dreams)</option>
+          <option value="sd_cavallo">Cavallo 360 (Speed Dreams): 3,6 l V8</option>
+          <option value="sd_nsx">Murasama NSX (Speed Dreams): 3,0 l V6</option>
           <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
-          <option value="sd_archer">Archer R-9 / Aston Martin DBR9 (Speed Dreams): 6,0 l V12</option>
+          <option value="sd_archer">Archer R-9 (Speed Dreams): 6,0 l V12</option>
           <option value="sd_vortex">Vortex GT (Speed Dreams): 3,2 l V6</option>
-          <option value="sd_kongei">Kongei KK8S / Koenigsegg CC8S (Speed Dreams): 4,7 l V8</option>
-          <option value="sd_carson">Boxer 96 Carson Tuners Edition / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_kongei">Kongei KK8S (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_carson">Boxer 96 Carson Tuners Edition (Speed Dreams): 3,6 l Boxer-6</option>
           </optgroup>
           <!-- Live gerechnete Motoren (80f2), die keine eigenen Schleifen haben: mit den alten Schleifen
                leihen sie sich die eines aehnlichen Motors (motorErsatzFuer, 80g). -->
           <optgroup label="Weitere Motoren (WIP)">
-          <option value="amg_gt3">AMG GT3 v2: V8, Cross-Plane</option>
-          <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
-          <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
-          <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin</option>
+          <option value="amg_gt3">Mercora GT3 v2: V8, Cross-Plane</option>
+          <option value="amg_gt3_dunkel">Mercora GT3: V8, dunkel</option>
+          <option value="fusca1500">Hansa 1500 S: Boxer-4 (Gnen54)</option>
+          <option value="huracan_gt3_evo">Torero V10 GT3 Evo: V10, Split-Pin</option>
           </optgroup>
         </select></div>
       <!-- BESTELLT: "Spieler 1 und Spieler 2 sollen verschiedene Motorsounds haben
@@ -17756,8 +17786,8 @@
     "wankend": "rolling",
     "Charakter": "Character",
     "Motor": "Engine",
-    "Porsche 911 GT3 (Gnen54, WIP)": "Porsche 911 GT3 (Gnen54, WIP)",
-    "Mercedes-AMG GT (Gnen54, WIP)": "Mercedes-AMG GT (Gnen54, WIP)",
+    "Boxer 911 GT3 (Gnen54, WIP)": "Boxer 911 GT3 (Gnen54, WIP)",
+    "Mercora GT (Gnen54, WIP)": "Mercora GT (Gnen54, WIP)",
     "Automatische Gelbe Flagge": "Automatic yellow flag",
     "Meldet ein NPC (oder bei „Bei allen Autos“ auch ein Spielerauto) im Rennen, dass es neben der Bahn ist, ruft die App selbst Gelb aus und sagt an, welches Auto wo verunfallt ist. Alle anderen fahren gedrosselt weiter, Spielerautos im Autopiloten – du kannst also aufstehen und das Auto wieder auf die Bahn stellen (NPCs kurz schütteln). Fährt es danach 3 s lang wieder, startet die Anfahrt-Ampel; sind die Lampen aus, ist Grün, und du fährst wieder selbst. Mehrere Abflüge: erst wenn alle wieder fahren. Nicht in Countdown, Einführungsrunde, Pause, Tutorial und Challenge, und nicht, wenn schon Gelb ist. Spieler gelten erst nach 1 s neben der Bahn als abgeflogen. Im WLAN-Mehrspieler folgen die anderen Telefone.": "If an NPC (or, with “For all cars”, also a player car) reports during the race that it is off the track, the app calls a yellow flag by itself and announces which car crashed where. Everyone else keeps driving at reduced speed, player cars on autopilot – so you can get up and put the car back on the track (shake NPCs briefly). Once it has been driving again for 3 s, the restart lights begin; when the lights go out it is green and you drive yourself again. Several cars off: only when all of them are driving again. Not during the countdown, formation lap, pause, tutorial or challenge, and not when yellow is already out. Players only count as off after 1 s beside the track. In WLAN multiplayer the other phones follow.",
     "Nur bei NPCs": "Only for NPCs",
@@ -18025,13 +18055,13 @@
     "Ziel": "Finish",
     "B gespiegelt gefahren: nur Zeiten, keine Tempokurve.": "B was driven mirrored: times only, no speed curve.",
     "Safety Car: Es blieb am Rand stehen, weil es nie einen Sendetakt bekam (den bekamen nur Ghosts) – behoben. Dein Auto drosselt unter Gelb jetzt wie die Ghosts schon vor Kurven und Haarnadeln (vor einer Haarnadel zwei Teile vorher) statt erst darauf und fliegt nicht mehr mit etwa 45 % aus der Haarnadel. Haarnadel-Kerbs enden an der Teilgrenze: kein weißer Rand mehr auf dem nächsten Teil; die Formen am Ausgang sind dafür um rund 3 % gestaucht (das Foto-Teil hat dort noch ein kurzes gerades Stück, unser Teil nicht). Speed-Dreams-Motoren (WIP): Bei V10, den beiden V12 und dem Toro R-GT war die Aufnahmedrehzahl 2- bis 4-fach zu niedrig geschätzt, sie klangen deshalb oben bis zu anderthalb Oktaven zu hoch – neu gerechnet. Neu (WIP): echte Crash-Aufnahmen (CC0) statt der gerechneten und ein Auspuffknall (Free Art License) für die Schubknaller der Motorton-Zusätze; Quellen in audio/CREDITS.md. Die Speed-Dreams-Motoren heißen jetzt nach den Autos, denen sie entsprechen, mit deren Leerlauf und Begrenzer: Nissan GT-R GT500 2013 (bis 9000/min), Audi R8 LMS (8500), Holden Commodore VF V8 Supercar (7500), Shelby GT350 1965 (6500), Ferrari 575 GTC (8000), Ferrari 599 GTB Fiorano (8400), Lamborghini Murciélago R-GT (8000).": "Safety car: it stayed parked at the side because it never got a send slot (only ghosts did) – fixed. Under yellow your car now slows for corners and hairpins ahead of time like the ghosts (two pieces before a hairpin) instead of only on them, so it no longer flies out of the hairpin at about 45 %. Hairpin kerbs end at the piece boundary: no more white border on the next piece; in exchange the shapes at the exit are compressed by about 3 % (the photographed piece has a short straight there, ours does not). Speed Dreams engines (WIP): for the V10, both V12s and the Toro R-GT the recording rpm was estimated 2 to 4 times too low, so at the top they sounded up to one and a half octaves too high – recalculated. New (WIP): real crash recordings (CC0) instead of the calculated ones and an exhaust pop (Free Art License) for the overrun pops of the engine extras; sources in audio/CREDITS.md. The Speed Dreams engines are now named after the cars they stand for, with their idle and rev limit: Nissan GT-R GT500 2013 (up to 9000 rpm), Audi R8 LMS (8500), Holden Commodore VF V8 Supercar (7500), Shelby GT350 1965 (6500), Ferrari 575 GTC (8000), Ferrari 599 GTB Fiorano (8400), Lamborghini Murciélago R-GT (8000).",
-    "Nissan GT-R GT500 2013: 3,4 l V8 (Vorbeifahrt)": "Nissan GT-R GT500 2013: 3.4 l V8 (fly-by)",
-    "Audi R8 LMS: 5,2 l V10": "Audi R8 LMS: 5.2 l V10",
-    "Holden Commodore VF V8 Supercar: 5,0 l V8": "Holden Commodore VF V8 Supercar: 5.0 l V8",
-    "Shelby GT350 1965: 289 Hi-Po, 4,7 l V8": "Shelby GT350 1965: 289 Hi-Po, 4.7 l V8",
-    "Ferrari 575 GTC: 6,0 l V12": "Ferrari 575 GTC: 6.0 l V12",
-    "Ferrari 599 GTB Fiorano: 6,0 l V12": "Ferrari 599 GTB Fiorano: 6.0 l V12",
-    "Lamborghini Murciélago R-GT (Toro R-GT): 6,0 l V12": "Lamborghini Murciélago R-GT (Toro R-GT): 6.0 l V12",
+    "Kurogane GT500: 3,4 l V8 (Vorbeifahrt)": "Kurogane GT500: 3.4 l V8 (pass-by)",
+    "Vektor R8 GT3: 5,2 l V10": "Vektor R8 GT3: 5.2 l V10",
+    "V8 Supercar: 5,0 l V8": "V8 Supercar: 5.0 l V8",
+    "FMC GT350 1965: 289 Hi-Po, 4,7 l V8": "FMC GT350 1965: 289 Hi-Po, 4.7 l V8",
+    "Cavallo 575 GTC: 6,0 l V12": "Cavallo 575 GTC: 6.0 l V12",
+    "Cavallo 599 GT: 6,0 l V12": "Cavallo 599 GT: 6.0 l V12",
+    "Torero R-GT (Toro R-GT): 6,0 l V12": "Torero R-GT (Toro R-GT): 6.0 l V12",
     "Sieben mechanische Geräusche über dem Motorton, alle an diesem einen Schalter – zum Vergleichen einfach ausschalten. Bis auf den Auspuffknall (seit 1.0.21 eine Aufnahme aus Speed Dreams, WIP) sind alle sieben gerechnet und hängen an Werten, die die Simulation ohnehin führt: die Höhen laufen mit der Last (ein Motor im Schub ist dunkler und nicht nur leiser), am Begrenzer stottert die Zündung mit 28 Hz, beim Gaswegnehmen knallt es im Auspuff, beim Hochschalten unter Last einmal kräftig, das Getriebe heult mit der Raddrehzahl statt mit der Motordrehzahl, die drei aufgeladenen Motoren bekommen ein Laderpfeifen samt Abblasen, und beim Rollen rauschen Reifen und Fahrtwind, lauter und heller mit dem Tempo. Wie stark ein Motor knallt, steht je Motor in den Tondaten – der Formel 1 mit Turbo knallt kaum, der Flat-Plane-V8 ohne Lader am meisten.": "Seven mechanical noises on top of the engine sound, all on this one switch – turn it off to compare. Apart from the exhaust pop (since 1.0.21 a recording from Speed Dreams, WIP) all seven are calculated and hang on values the simulation keeps anyway: the highs follow the load (an engine on a closed throttle is darker, not just quieter), at the limiter the ignition stutters at 28 Hz, lifting off the throttle pops in the exhaust, an upshift under load bangs once, the gearbox whines with wheel speed rather than engine speed, the three forced-induction engines get a turbo whistle with a blow-off, and when rolling, tyres and wind rush, louder and brighter with speed. How much an engine pops is stored per engine in the sound data – the turbocharged Formula 1 barely pops, the naturally aspirated flat-plane V8 the most.",
     "Crash, Aufnahme 1": "Crash, recording 1",
     "Crash, Aufnahme 2": "Crash, recording 2",
@@ -19380,13 +19410,13 @@
     "Die Cockpit-Ansicht „Mokamit“ (Digital Dash), die KI-Persönlichkeit der NPCs, der Showroom, die Karriere und der Modus mit zwei Laptops stammen aus Hybrid-Dash von Mo Kamit, MIT-Lizenz.": "The cockpit view “Mokamit” (Digital Dash), the NPCs’ AI personality, the showroom, the career and the two-laptop mode come from Hybrid-Dash by Mo Kamit, MIT licence.",
     "Position": "Position",
     "Neue Cockpit-Ansicht „Mokamit: Digital Dash“ (WIP, Optionen > Allgemein > Cockpit-Ansicht): die Kachel-Tafel aus Hybrid-Dash von Mo Kamit (MIT-Lizenz) mit Status, Fahrhilfe-Chips, Akku, Position, Tank, Neben der Bahn, Tempo, Gang, Reifen, Rundenzeiten, Zustand, Gas- und Bremsbalken sowie Knöpfen für Boxenstopp, Gelbe Flagge, Licht und Wetter. Sie liegt über dem Haupt-Schirm des Cockpits und liest dessen Werte; die Knöpfe drücken die normalen Knöpfe, es gelten also dieselben Regeln. Texte auf Deutsch, Englisch und Spanisch.": "New cockpit view “Mokamit: Digital Dash” (WIP, options > general > cockpit view): the tile dashboard from Hybrid-Dash by Mo Kamit (MIT licence) with status, driving-aid chips, battery, position, fuel, off track, speed, gear, tyres, lap times, condition, throttle and brake bars and buttons for pit stop, yellow flag, lights and weather. It sits over the main cockpit screen and reads its values; the buttons press the normal buttons, so the same rules apply. Texts in German, English and Spanish.",
-    "VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)": "VW Beetle 1303 RS with Boxster engine (Gnen54, WIP)",
+    "Hansa 1303 RS mit Boxer-Motor (Gnen54, WIP)": "Hansa 1303 RS with Boxer engine (Gnen54, WIP)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Leerlauf (850/min)": "Porsche Boxster 986 (2.5 flat-6, naturally aspirated), idle (850 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Zwischenband (1844/min)": "Porsche Boxster 986 (2.5 flat-6, naturally aspirated), low band (1844 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Mittelband (4000/min)": "Porsche Boxster 986 (2.5 flat-6, naturally aspirated), mid band (4000 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), oberes Band (6600/min)": "Porsche Boxster 986 (2.5 flat-6, naturally aspirated), high band (6600 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Schub (4000/min)": "Porsche Boxster 986 (2.5 flat-6, naturally aspirated), overrun (4000 rpm)",
-    "Porsche Boxster 986: 2,5 l Boxer-6 (WIP)": "Porsche Boxster 986: 2.5 l flat-6 (WIP)",
+    "Boxer 986: 2,5 l Boxer-6 (WIP)": "Boxer 986: 2.5 l flat-6 (WIP)",
     "vollständig synthetisiert, nicht nach Gehör geprüft": "fully synthesised, not checked by ear",
     "Safety Car: Ist an Start/Ziel zu wenig Platz zum Einparken (Kurve direkt vor und nach einer kurzen Startgeraden), parkt es auf dem nächsten Teil, wo der Platz reicht, bevorzugt bis drei Teile vor Start/Ziel und nie in einer Kurve; das Live-Log nennt das Teil. Ein ausdrücklich gewähltes Teil bleibt, mit Hinweis, wenn der Platz nicht reicht. Dazu: Käfer-Name und Boxster-Hörproben übersetzt.": "Safety car: if there is too little room to park at start/finish (a corner right before and after a short start straight), it parks on the next piece with enough room, preferably up to three pieces before start/finish and never in a corner; the live log names the piece. An explicitly chosen piece stays, with a note if the room is not enough. Also: Beetle name and Boxster sound samples translated.",
     "Onboard-Kamera (WIP): Livebild aus dem Auto als Cockpit-Schirm „Onboard“, mit Aufnahme als Video (Grundlage: gnen54s Zweig onboard, danke). Eingeschaltet wird sie in der Garage unter „Onboard-Kamera“. Quelle ist eine USB-Kamera bzw. ein FPV-Empfänger oder neu eine M5Stack Timer Camera im WLAN (MJPEG, Adresse eintragen). Die Anzeige im Bild ist im Stil des virtuellen Fahrens: Zeiten oben links, Tempo, Gang und Tank unten in der Mitte. Auf der https-Webseite lädt das WLAN-Bild nicht, in der App und über Start OmegaSim.bat schon. Video speichern in der App braucht die neue APK.": "Onboard camera (WIP): live picture from the car as the cockpit screen “Onboard”, with recording as video (based on gnen54's onboard branch, thanks). Turn it on in the Garage under “Onboard camera”. The source is a USB camera or FPV receiver, or new: an M5Stack Timer Camera over Wi-Fi (MJPEG, enter its address). The overlay looks like virtual driving: times at the top left, speed, gear and fuel at the bottom centre. On the https website the Wi-Fi picture does not load; in the app and via Start OmegaSim.bat it does. Saving videos in the app needs the new APK.",
@@ -19638,17 +19668,17 @@
     "Zurück / Vor": "Back / forward",
     "Blick nach unten": "Look down",
     "Zurück auf Vorgabe": "Reset to default",
-    "Porsche 917K (WIP)": "Porsche 917K (WIP)",
-    "Ferrari 512 BB LM (WIP)": "Ferrari 512 BB LM (WIP)",
-    "Ferrari SF-26 (WIP)": "Ferrari SF-26 (WIP)",
-    "Lola T70 MkIII GT (WIP)": "Lola T70 MkIII GT (WIP)",
-    "BMW M4 GT3 (WIP)": "BMW M4 GT3 (WIP)",
-    "Ferrari 296 GT3 (MattDoesBlender, WIP)": "Ferrari 296 GT3 (MattDoesBlender, WIP)",
-    "Chevrolet Corvette C6.R (WIP)": "Chevrolet Corvette C6.R (WIP)",
-    "Ferrari 499P LMH (vecarz, WIP)": "Ferrari 499P LMH (vecarz, WIP)",
-    "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
-    "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
-    "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)": "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)",
+    "Boxer 917K (WIP)": "Boxer 917K (WIP)",
+    "Cavallo 512 BB LM (WIP)": "Cavallo 512 BB LM (WIP)",
+    "Cavallo SF-26 (WIP)": "Cavallo SF-26 (WIP)",
+    "Solis T70 MkIII GT (WIP)": "Solis T70 MkIII GT (WIP)",
+    "Bavaria M4 GT3 (WIP)": "Bavaria M4 GT3 (WIP)",
+    "Cavallo 296 GT3 (MattDoesBlender, WIP)": "Cavallo 296 GT3 (MattDoesBlender, WIP)",
+    "Vulture C6.R GT1 (WIP)": "Vulture C6.R GT1 (WIP)",
+    "Cavallo 499P LMH (vecarz, WIP)": "Cavallo 499P LMH (vecarz, WIP)",
+    "Mercora GT3 Evo 2020 (vecarz, WIP)": "Mercora GT3 Evo 2020 (vecarz, WIP)",
+    "Vulture C8.R GT3 (vecarz, WIP)": "Vulture C8.R GT3 (vecarz, WIP)",
+    "Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)": "Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)",
     "RC Sport-Jet (EDF)": "RC Sport Jet (EDF)",
     "RC 3D-Kunstflugzeug": "RC 3D Aerobatic Plane",
     "Pacenotes": "Pacenotes",
@@ -19694,8 +19724,8 @@
     "Virtuelles Fahren: Neues Auto von Gnen54 (WIP). Baja-Käfer für die Infinite Rallye und den InDeQ Gravel Park: 2,3-l-Boxer im Heck, langer Federweg, grobe Reifen, Fensternetze statt Seitenscheiben, eigener bollernder Motorklang, kurz abgestufte Gänge.": "Virtual driving: New car by Gnen54 (WIP). Baja Beetle for the Infinite Rally and InDeQ Gravel Park: 2.3 l flat four in the tail, long suspension travel, chunky tyres, window nets instead of side windows, its own burbling engine sound, short gear ratios.",
     "Baja-Käfer: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Die Freigabe von Vehicle World vom 07.12.2026 (Cults-Nachricht) gilt für ihre Karosserien. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/baja/LIZENZ.txt.": "Baja Beetle: built by Gnen54 (OmegaSim CAD) on a body by Vehicle World (designer Revantika). The permission from Vehicle World of 7 Dec 2026 (Cults message) covers their bodies. Own parts, colours and vehicle data: Gnen54, CC BY 4.0. See img/autos/baja/LIZENZ.txt.",
     "Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.": "Hockenheimring track (WIP): model “Hockenheimring” by SidewalkNZ (Sketchfab), Creative Commons Attribution 4.0 (CC BY 4.0). Centre line, road width, kerbs and scenery (grandstands, pit buildings, barriers) were taken from the model, scaled down, simplified and modified for OmegaSim.",
-    "VW Caravelle Oettinger (Gnen54, WIP)": "VW Caravelle Oettinger (Gnen54, WIP)",
-    "VW Fusca 1500 Oettinger (Gnen54, WIP)": "VW Fusca 1500 Oettinger (Gnen54, WIP)",
+    "Hansa T3 Bus (Gnen54, WIP)": "Hansa T3 Bus (Gnen54, WIP)",
+    "Hansa 1500 S (Gnen54, WIP)": "Hansa 1500 S (Gnen54, WIP)",
     "Strecke konnte nicht geladen werden": "Track could not be loaded",
     "Korrekturen: Der Quality-Modus im virtuellen Fahren lief seit 1.5.154 gar nicht (ein Shaderfehler ließ alle Autos still auf Performance zurückfallen): jetzt wieder mit Eigenschatten und Lackspiegel, dadurch ist auch der zu helle Fleck unter dem Auto weg; der Schattenkern ist kleiner (am Handy schneller). Im virtuellen Fahren zeigt der erste Gang „1“ statt „N“, und die Räder zeigen im Drift das Gegenlenken. MAX-NPCs bremsen vor der Haarnadel früher (drei Teile vorher). DualSense: die Griffmotoren schalten nach einem Rutscher wieder ab. Latenz-Diagnosen laufen nur noch auf Wunsch. Lizenzhinweise zur AGPL vervollständigt (mitgelieferte Modelle und Strecken haben eigene Lizenzen), Credits für VW Caravelle und Törnerschleife ergänzt.": "Fixes: Quality mode in virtual driving had not worked since 1.5.154 (a shader error made every car fall back to Performance silently): it is back with self-shadows and paint reflections, which also removes the too bright patch under the car; the shadow kernel is smaller (faster on phones). In virtual driving first gear shows “1” instead of “N”, and in a drift the wheels show the countersteer. MAX NPCs brake earlier before a hairpin (three pieces ahead). DualSense: the grip motors switch off again after a slide. Latency diagnostics only run on request. AGPL license notes completed (bundled models and tracks have their own licenses), credits for the VW Caravelle and Törnerschleife added.",
     "Wenig freier Speicher auf dem Gerät: das kann beim Fahren mit mehreren Autos zu Verzögerungen führen.": "Little free storage on this device: this can cause delays when driving with several cars.",
@@ -19801,9 +19831,9 @@
     "Virtuelle Garage": "Virtual garage",
     "Virtuelle Garage (WIP) als eigene Seite, auch fürs Handy gebaut: quer links das große Vorschaubild mit Name, Losfahren und Anleitung, rechts alle Optionen der virtuellen Fahrt; hochkant steht die Vorschau oben. Sie öffnet sich über FAHREN im Modus Virtuell (Garage oder Autos-Kachel) und nach jeder virtuellen Fahrt. Die echte Garage zeigt keine virtuellen Optionen mehr, ihr Knopf „Virtuell fahren“ führt in die virtuelle Garage. Die Steuer-Optionen des RC Stunt Copters (Gyro, Rollen und Nicken umkehren) stehen jetzt dort statt unter Optionen.": "Virtual garage (WIP) as its own page, built for phones too: in landscape the large preview with name, start and guide on the left and all virtual driving options on the right; in portrait the preview sits on top. It opens from DRIVE in virtual mode (garage or cars tile) and after every virtual drive. The real garage no longer shows virtual options, its “Drive virtually” button leads to the virtual garage. The RC stunt copter control options (gyro, invert roll and pitch) are now there instead of under Options.",
     "Virtuelle Fahrt: Grafik und Steuerung des RC Stunt Copters.": "Virtual driving: graphics and controls of the RC stunt copter.",
-    "Audi RS5 DTM 2019 (Dave Love, WIP)": "Audi RS5 DTM 2019 (Dave Love, WIP)",
-    "Maserati MC12 GT1 (Dave Love, WIP)": "Maserati MC12 GT1 (Dave Love, WIP)",
-    "Mustang GT3 (toddeppe, WIP)": "Mustang GT3 (toddeppe, WIP)",
+    "Vektor RS5 DTM 2019 (Dave Love, WIP)": "Vektor RS5 DTM 2019 (Dave Love, WIP)",
+    "Valenti MC12 GT1 (Dave Love, WIP)": "Valenti MC12 GT1 (Dave Love, WIP)",
+    "FMC Stallion GT3 (toddeppe, WIP)": "FMC Stallion GT3 (toddeppe, WIP)",
     "Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.": "Audi RS5 DTM 2019: model “2019 Audi RS5 DTM” by Dave Love (Sketchfab), Creative Commons Attribution 4.0 (CC BY 4.0). Converted and reduced for OmegaSim, driving data estimated. Brands and logos on the livery belong to their owners.",
     "Maserati MC12 GT1: Modell „2005 Maserati MC12 GT1 Redbull“ von Dave Love SketchFab, Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und mit vier eigenen markenfreien Lackierungen versehen, Fahrdaten geschätzt.": "Maserati MC12 GT1: model “2005 Maserati MC12 GT1 Redbull” by Dave Love SketchFab, Creative Commons Attribution 4.0 (CC BY 4.0). Converted, reduced and repainted with four brand-free racing liveries for OmegaSim, driving data estimated.",
     "Virtuelles Fahren: Neues Fahrzeug Maserati MC12 GT1 (WIP, Modell „2005 Maserati MC12 GT1 Redbull“ von Dave Love SketchFab, CC BY 4.0) mit kompaktem Performance-Modell, 6,0-l-V12-Motorklang, FIA-GT1-Fahrdaten und vier eigenen markenfreien Rennlackierungen (Weiß / Blau als Vorgabe mit silbernen Felgen, Schwarz / Silber, Dunkelblau / Gelb sowie Rot / Weiß mit goldenen Felgen) samt Studio-Vorschaubildern.": "Virtual driving: New car Maserati MC12 GT1 (WIP, model “2005 Maserati MC12 GT1 Redbull” by Dave Love SketchFab, CC BY 4.0) with compact performance LOD, 6.0 L V12 engine sound, FIA GT1 physics and four custom brand-free racing liveries (White / Blue default with silver rims, Black / Silver, Dark Blue / Yellow and Red / White with gold rims) including studio preview images.",
@@ -20188,12 +20218,12 @@
     "Rosso Siviglia (Rot)": "Rosso Siviglia (Red)",
     "Bianco Polo (Weiß)": "Bianco Polo (White)",
     "Giallo Fly (Gelb)": "Giallo Fly (Yellow)",
-    "Aston Martin Vantage GTE (2020)": "Aston Martin Vantage GTE (2020)",
-    "Chevrolet Corvette C7 GT3-R": "Chevrolet Corvette C7 GT3-R",
-    "Audi R8 LMS GT3 (2015)": "Audi R8 LMS GT3 (2015)",
-    "Lamborghini Huracán GT3": "Lamborghini Huracán GT3",
-    "Lamborghini Countach (1989)": "Lamborghini Countach (1989)",
-    "Ferrari 412P (1967)": "Ferrari 412P (1967)",
+    "Archer V8 GTE (2020)": "Archer V8 GTE (2020)",
+    "Vulture C7 GT3-R": "Vulture C7 GT3-R",
+    "Vektor R8 GT3 (2015)": "Vektor R8 GT3 (2015)",
+    "Torero V10 GT3": "Torero V10 GT3",
+    "Torero Cuneo V12 (1989)": "Torero Cuneo V12 (1989)",
+    "Cavallo 412P (1967)": "Cavallo 412P (1967)",
     "British Racing Green": "British Racing Green",
     "Dunkelblau (AF Corse)": "Dark Blue (AF Corse)",
     "Vitaphone (Schwarz / Türkis)": "Vitaphone (Black / Turquoise)",
@@ -20303,7 +20333,7 @@
     "Ablauf in der Box": "In the pit box",
     "NPC-Boxenstopp": "NPC pit stop",
     "Wann NPCs an die Box fahren: Tank, Reifen, Tankort, Standzeit.": "When NPCs pit: fuel, tyres, refuel spot, stop time.",
-    "VW Käfer": "VW Beetle",
+    "Hansa 1303": "Hansa 1303",
     "Echte NPCs: Die Boxenstopp-Einstellungen haben einen eigenen Bereich NPC-Boxenstopp. Ab Werk verbrauchen NPCs Sprit und Reifen etwa wie dein Auto und kommen rechtzeitig an die Box. Ist die Box belegt, versuchen sie es in der nächsten Runde, mit leerem Tank werden sie langsam.": "Real NPCs: the pit stop settings have their own section NPC pit stop. By default NPCs use fuel and tyres about like your car and come to the pits in time. If the box is busy they try again next lap; with an empty tank they slow down.",
     "Virtuell Pacejka: neu abgeglichen mit den Online-Zeiten, mehr Griff in Kurven (Runden etwa 5 % schneller, Höchsttempo unverändert).": "Virtual Pacejka: recalibrated with the online times, more grip in corners (laps about 5 % faster, top speed unchanged).",
     "Echtes Fahren: Jedes Auto hat jetzt seinen festen Motorklang. Unter Optionen > Ton > Motorton lässt sich je Auto ein anderer Motor oder ein eigener aus der Motorwerkstatt wählen. Die Motorwerkstatt speichert unter einem eigenen Namen und kann umbenennen. Die Motorsound-Zeile in der Garage ist ausgeblendet.": "Real driving: every car now has its own fixed engine sound. Under Options > Sound > Engine sound you can pick another engine or your own from the engine workshop for each car. The engine workshop saves under your own name and can rename. The engine sound row in the garage is hidden.",
@@ -21514,7 +21544,7 @@
     "Zeit fahren": "Run for a time",
     "Zeiten anzeigen": "Show times",
     "RC Flugzeug": "RC plane",
-    "P-51D Mustang RC": "P-51D Mustang RC",
+    "Warbird P-51 RC": "Warbird P-51 RC",
     "H135 Rettungsheli": "H135 rescue helicopter",
     "FPV Renndrohne": "FPV Racing Drone",
     "Sigma": "Sigma",
@@ -21885,12 +21915,10 @@
     "noch nichts gespeichert": "nothing stored yet",
     "Bremsbalance": "Brake bias",
     "Furz 2": "Fart 2",
-    "Porsche 911 GT3 R: Boxer-6, Einzeldrosseln": "Porsche 911 GT3 R: flat-6, individual throttle bodies",
+    "Boxer 911 GT3 R: Boxer-6, Einzeldrosseln": "Boxer 911 GT3 R: flat-6, individual throttle bodies",
     "Stra\u00dfen- und Rallyeklassiker (WIP)": "Road and rally classics (WIP)",
-    "Lamborghini Countach LP500: V12, 60 Grad, sechs Weber":
-      "Lamborghini Countach LP500: V12, 60 degrees, six Webers",
-    "Subaru Impreza WRX STI 1999: Boxer-4, Turbo":
-      "Subaru Impreza WRX STI 1999: flat-4, turbo",
+    "Torero Cuneo V12: V12, 60 Grad, sechs Vergaser": "Torero Cuneo V12: V12, 60 degrees, six carbs",
+    "Hokuto 555 WRC 1999: Boxer-4, Turbo": "Hokuto 555 WRC 1999: flat-4, turbo",
     "Bremsenquietschen": "Brake squeal",
     "Die Beläge an der Scheibe, das Rattern des ABS und manchmal ein kurzes Quietschen, bevor das Auto steht. Im virtuellen Fahren quietscht es nur beim Boxenstopp.": "The pads on the disc, the rattle of the ABS and sometimes a short squeak before the car stops. In virtual driving it only squeaks at the pit stop.",
     "Balance / Lenkung": "Bias / steering",
@@ -22260,9 +22288,9 @@
     "Layout": "Layout",
     "Welches Auto du fährst, nicht wie es abgestimmt ist. Die drei GT3-Varianten unterscheiden sich NUR in Achslast, Radstand und Trägheitsmoment; Leistung, Reifen und Bremse bleiben gleich. Deshalb zeigt der Wechsel, was die Motorlage macht. Ein Heckmotor hat weniger Vorderachslast und lenkt unter Bremsen schlechter ein; ein kleines Trägheitsmoment antwortet schneller. Die Zahlen sind Schätzungen aus der Fahrzeugklasse und keine Messungen. Nicht zu verwechseln mit der Voreinstellung „F1“ weiter oben: die ist eine Abstimmung, das hier ist ein Auto, und die Voreinstellungen fassen es absichtlich nicht an.": "Which car you drive, not how it is tuned. The three GT3 variants differ ONLY in axle load, wheelbase and yaw inertia; power, tyres and brakes stay the same. That is why switching shows what the engine position does. A rear engine has less front axle load and turns in worse under braking; a small yaw inertia answers faster. The figures are estimates from the vehicle class and not measurements. Not to be confused with the “F1” preset above: that is a tuning, this is a car, and the presets deliberately do not touch it.",
     "Neutral, kalibriert": "Neutral, as calibrated",
-    "GT3, Frontmotor – BMW M4 GT3": "GT3, front engine – BMW M4 GT3",
-    "GT3, Mittelmotor – Ferrari 296 GT3": "GT3, mid engine – Ferrari 296 GT3",
-    "GT3, Heckmotor – Porsche 911 GT3 R": "GT3, rear engine – Porsche 911 GT3 R",
+    "GT3, Frontmotor – Bavaria M4 GT3": "GT3, front engine – Bavaria M4 GT3",
+    "GT3, Mittelmotor – Cavallo 296 GT3": "GT3, mid engine – Cavallo 296 GT3",
+    "GT3, Heckmotor – Boxer 911 GT3 R": "GT3, rear engine – Boxer 911 GT3 R",
     "Formel-1-Monoposto": "Formula 1 single-seater",
     "Daten des Layouts": "Layout figures",
     "Gerechnet und nicht eingetippt: die Nickgrenzen folgen aus der statischen Achslast und dem Verlagerungsanteil.": "Computed, not typed in: the pitch limits follow from the static axle load and the transfer share.",
@@ -22536,32 +22564,21 @@
       "Touring cars, DTM and NASCAR (WIP)",
     "Amerikanische Straßenmotoren (WIP)":
       "American road engines (WIP)",
-    "Corvette C5-R: V8, Cross-Plane, OHV, 7,0 l":
-      "Corvette C5-R: V8, cross-plane, OHV, 7.0 l",
-    "Lister Storm LMP: Jaguar-V12, 60 Grad, 7,0 l":
-      "Lister Storm LMP: Jaguar V12, 60 degrees, 7.0 l",
-    "Audi RS5 DTM 2019: Reihen-4 Turbo, 2,0 l":
-      "Audi RS5 DTM 2019: turbo inline-4, 2.0 l",
-    "Chevrolet Impala SS NASCAR: V8, OHV, 9000/min":
-      "Chevrolet Impala SS NASCAR: V8, OHV, 9000 rpm",
-    "Ford Capri Zakspeed Turbo 1981: Reihen-4, 1,7 l":
-      "Ford Capri Zakspeed Turbo 1981: inline-4, 1.7 l",
-    "Porsche 935 K4 Kremer 1981: Flat-6, Twin-Turbo":
-      "Porsche 935 K4 Kremer 1981: flat-6, twin-turbo",
-    "Dodge Challenger SRT Demon: HEMI-V8, Kompressor, 6,2 l":
-      "Dodge Challenger SRT Demon: HEMI V8, supercharged, 6.2 l",
-    "Ford Mustang 390 GT 1968: FE-V8, Cross-Plane, 6,4 l":
-      "Ford Mustang 390 GT 1968: FE V8, cross-plane, 6.4 l",
-    "Chevrolet Blazer 1990: Small-Block-V8, TBI, 5,7 l":
-      "Chevrolet Blazer 1990: small-block V8, TBI, 5.7 l",
+    "Vulture C5-R: V8, Cross-Plane, OHV, 7,0 l": "Vulture C5-R: V8, cross-plane, OHV, 7.0 l",
+    "Spider LMP: V12, 60 Grad, 7,0 l": "Spider LMP: V12, 60 degrees, 7.0 l",
+    "Vektor RS5 DTM 2019: Reihen-4 Turbo, 2,0 l": "Vektor RS5 DTM 2019: inline-4 turbo, 2.0 l",
+    "Stockcar V8: V8, OHV, 9000/min": "Stockcar V8: V8, OHV, 9000 rpm",
+    "FMC Gr. 5 Turbo 1981: Reihen-4, 1,7 l": "FMC Gr. 5 Turbo 1981: inline-4, 1.7 l",
+    "Boxer 935 Turbo 1981: Flat-6, Twin-Turbo": "Boxer 935 Turbo 1981: flat-6, twin-turbo",
+    "Muscle V8 Kompressor: V8, Kompressor, 6,2 l": "Muscle V8 Supercharged: V8, supercharger, 6.2 l",
+    "FMC Stallion 1968: V8, Cross-Plane, 6,4 l": "FMC Stallion 1968: V8, cross-plane, 6.4 l",
+    "Classic V8 Truck 1990: Small-Block-V8, 5,7 l": "Classic V8 Truck 1990: small-block V8, 5.7 l",
     "Alltagsklassiker vor 1970 (WIP)": "Everyday classics before 1970 (WIP)",
     "Weitere Motoren (WIP)": "More engines (WIP)",
     "Streckenscan": "Track scan",
     "Scan abbrechen": "Cancel scan",
-    "Ford Tudor Slantback 1937: Flathead-V8, 3,6 l":
-      "Ford Tudor Slantback 1937: flathead V8, 3.6 l",
-    "VW Käfer 1300: Boxer-4, luftgekühlt":
-      "VW Beetle 1300: flat-4, air-cooled",
+    "FMC Classic 1937: Flathead-V8, 3,6 l": "FMC Classic 1937: flathead V8, 3.6 l",
+    "Hansa 1300: Boxer-4, luftgekühlt": "Hansa 1300: flat-4, air-cooled",
     "Regenreifen: setzt Regen ein, kommt jeder NPC so früh wie möglich herein und rüstet um – und beim Wechsel zurück auf trocken genauso. Solange die falschen Reifen drauf sind, fährt er langsamer: 0,64 gegen 0,85 mit Regenreifen im Regen, abgeleitet aus derselben Grifftabelle, die dein Auto benutzt. Bei leichtem Regen ist der Slick noch vorn – der Nachteil kommt mit dem Wasser, nicht mit der Meldung. Ist dieser Schalter aus, können NPCs keine falschen Reifen haben, sonst kröchen sie nach dem ersten Regen ohne Ausweg.": "Rain tyres: when rain sets in, every NPC comes in as early as it can and changes – and the same on a change back to dry. While it is on the wrong tyres it drives slower: 0.64 against 0.85 on rain tyres in the rain, derived from the same grip table your own car uses. In light rain the slick is still ahead – the penalty arrives with the water, not with the announcement. With this switch off NPCs cannot have the wrong tyres, because otherwise they would crawl after the first shower with no way out.",
     "Ein NPC parkt zum Stopp wie das Safety Car: Einfahrt mit dessen Einparkfolge an den rechten Rand, im Stand läuft die Ratsche, Ausfahrt mit der Ausparkfolge (seit v1.2.4). Es steht immer nur ein Auto in der Box; wer gleichzeitig fällig ist, wartet, bis sie frei ist. Die Box liegt auf der Start/Ziel-Kachel – steht ein Safety Car in der Garage, auf dem ersten Stück mit zwei Geraden ab drei Teilen hinter dessen Parkplatz, damit sich beide nicht in die Quere kommen. Die Anfahrt beginnt schon auf der Kachel davor, im Formationstempo. Standardmäßig AN (seit v1.8.105): die NPCs verbrauchen Sprit und Reifen etwa wie dein Auto und kommen rechtzeitig zum Stopp.": "An NPC parks for its stop like the safety car: it drives in to the right edge with the safety car’s parking sequence, the ratchet runs while it stands, and it leaves with the exit sequence (since v1.2.4). Only one car is ever in the pit; anyone due at the same time waits until it is free. The pit is on the start/finish piece – if there is a safety car in the garage, on the first stretch with two straights from three pieces behind its parking spot, so the two do not get in each other’s way. The approach starts on the piece before, at formation speed. On by default (since v1.8.105): NPCs use fuel and tyres about like your car and come in to pit in time.",
     "NPC: Boxenstopp": "NPC: pit stop",
@@ -23347,6 +23364,34 @@
     "Fluggeschwindigkeit": "Flight speed",
     "Gyro": "Gyro",
     "Sigma: Gyro immer aktiv": "Sigma: Gyro always active",
+    "Boxer 992 GT3 R (vecarz, WIP)": "Boxer 992 GT3 R (vecarz, WIP)",
+    "Cavallo 412P, 5-Gang Transaxle": "Cavallo 412P, 5-speed transaxle",
+    "Bavaria M4 GT3: Reihen-6": "Bavaria M4 GT3: inline-6",
+    "FMC Stallion GT3: V8, Cross-Plane": "FMC Stallion GT3: V8, cross-plane",
+    "FMC Stallion GT3 v2: V8, Cross-Plane, 8340/min": "FMC Stallion GT3 v2: V8, cross-plane, 8340 rpm",
+    "Cavallo 296 GT3: V6, 120 Grad": "Cavallo 296 GT3: V6, 120 degrees",
+    "Mercora GT3: V8, Cross-Plane": "Mercora GT3: V8, cross-plane",
+    "Vulture C6.R: V8, Cross-Plane, OHV": "Vulture C6.R: V8, cross-plane, OHV",
+    "Vulture C8.R GT3: V8, Flat-Plane": "Vulture C8.R GT3: V8, flat-plane",
+    "Archer V8 GT3: V8, Cross-Plane": "Archer V8 GT3: V8, cross-plane",
+    "Torero V10 GT3 / Vektor R8: V10, Split-Pin": "Torero V10 GT3 / Vektor R8: V10, split-pin",
+    "FMC GT4 Mk I: V8, Cross-Plane, 4,7 l": "FMC GT4 Mk I: V8, cross-plane, 4.7 l",
+    "Solis T70 Mk3B: V8, Cross-Plane": "Solis T70 Mk3B: V8, cross-plane",
+    "Cavallo 330 P4 / 412P: V12, 60 Grad": "Cavallo 330 P4 / 412P: V12, 60 degrees",
+    "Valenti MC12: V12, 65 Grad": "Valenti MC12: V12, 65 degrees",
+    "Lynx 220 (Speed Dreams): 3,5 l V6 Turbo": "Lynx 220 (Speed Dreams): 3.5 l V6 turbo",
+    "FMC GT4 (Speed Dreams): 4,7 l V8": "FMC GT4 (Speed Dreams): 4.7 l V8",
+    "Boxer 96 (Speed Dreams): 3,6 l Boxer-6": "Boxer 96 (Speed Dreams): 3.6 l flat-6",
+    "Boxer 96: Boxer-6, dunkel (Speed Dreams)": "Boxer 96: flat-6, dark (Speed Dreams)",
+    "Cavallo 360 (Speed Dreams): 3,6 l V8": "Cavallo 360 (Speed Dreams): 3.6 l V8",
+    "Murasama NSX (Speed Dreams): 3,0 l V6": "Murasama NSX (Speed Dreams): 3.0 l V6",
+    "Archer R-9 (Speed Dreams): 6,0 l V12": "Archer R-9 (Speed Dreams): 6.0 l V12",
+    "Kongei KK8S (Speed Dreams): 4,7 l V8": "Kongei KK8S (Speed Dreams): 4.7 l V8",
+    "Boxer 96 Carson Tuners Edition (Speed Dreams): 3,6 l Boxer-6": "Boxer 96 Carson Tuners Edition (Speed Dreams): 3.6 l flat-6",
+    "Mercora GT3 v2: V8, Cross-Plane": "Mercora GT3 v2: V8, cross-plane",
+    "Mercora GT3: V8, dunkel": "Mercora GT3: V8, dark",
+    "Hansa 1500 S: Boxer-4 (Gnen54)": "Hansa 1500 S: flat-4 (Gnen54)",
+    "Torero V10 GT3 Evo: V10, Split-Pin": "Torero V10 GT3 Evo: V10, split-pin",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -23396,8 +23441,8 @@
     "wankend": "balanceo",
     "Charakter": "Carácter",
     "Motor": "Motor",
-    "Porsche 911 GT3 (Gnen54, WIP)": "Porsche 911 GT3 (Gnen54, WIP)",
-    "Mercedes-AMG GT (Gnen54, WIP)": "Mercedes-AMG GT (Gnen54, WIP)",
+    "Boxer 911 GT3 (Gnen54, WIP)": "Boxer 911 GT3 (Gnen54, WIP)",
+    "Mercora GT (Gnen54, WIP)": "Mercora GT (Gnen54, WIP)",
     "Automatische Gelbe Flagge": "Bandera amarilla automática",
     "Meldet ein NPC (oder bei „Bei allen Autos“ auch ein Spielerauto) im Rennen, dass es neben der Bahn ist, ruft die App selbst Gelb aus und sagt an, welches Auto wo verunfallt ist. Alle anderen fahren gedrosselt weiter, Spielerautos im Autopiloten – du kannst also aufstehen und das Auto wieder auf die Bahn stellen (NPCs kurz schütteln). Fährt es danach 3 s lang wieder, startet die Anfahrt-Ampel; sind die Lampen aus, ist Grün, und du fährst wieder selbst. Mehrere Abflüge: erst wenn alle wieder fahren. Nicht in Countdown, Einführungsrunde, Pause, Tutorial und Challenge, und nicht, wenn schon Gelb ist. Spieler gelten erst nach 1 s neben der Bahn als abgeflogen. Im WLAN-Mehrspieler folgen die anderen Telefone.": "Si un NPC (o, con «En todos los coches», también un coche de jugador) indica durante la carrera que está fuera de la pista, la app saca la bandera amarilla por sí sola y anuncia qué coche ha tenido un accidente y dónde. Los demás siguen a velocidad reducida, los coches de jugador con piloto automático: así puedes levantarte y volver a poner el coche en la pista (a los NPC, sacudirlos un poco). Cuando vuelve a circular durante 3 s, arranca el semáforo de reanudación; al apagarse las luces es verde y vuelves a conducir tú. Varios fuera: solo cuando todos vuelven a circular. No durante la cuenta atrás, la vuelta de formación, la pausa, el tutorial ni los desafíos, y no si ya hay amarilla. Los jugadores solo cuentan como fuera tras 1 s junto a la pista. En el multijugador WLAN los demás teléfonos siguen.",
     "Nur bei NPCs": "Solo con NPC",
@@ -24139,7 +24184,7 @@
     "Verbunden": "Conectado",
     "läuft": "en curso",
     "zu schnell": "demasiado rápido",
-    "VW Käfer": "VW Escarabajo",
+    "Hansa 1303": "Hansa 1303",
     "Keine Strecke im Editor - es geht auf die Strecke mit den neuesten Zeiten": "Ninguna pista en el editor: se conduce en la pista con los tiempos más recientes",
     "Ersatzstrecke (neueste Zeiten)": "Circuito de reserva (tiempos más recientes)",
     "Motorton": "Sonido del motor",
@@ -24247,12 +24292,12 @@
     "Rosso Siviglia (Rot)": "Rosso Siviglia (Rojo)",
     "Bianco Polo (Weiß)": "Bianco Polo (Blanco)",
     "Giallo Fly (Gelb)": "Giallo Fly (Amarillo)",
-    "Aston Martin Vantage GTE (2020)": "Aston Martin Vantage GTE (2020)",
-    "Chevrolet Corvette C7 GT3-R": "Chevrolet Corvette C7 GT3-R",
-    "Audi R8 LMS GT3 (2015)": "Audi R8 LMS GT3 (2015)",
-    "Lamborghini Huracán GT3": "Lamborghini Huracán GT3",
-    "Lamborghini Countach (1989)": "Lamborghini Countach (1989)",
-    "Ferrari 412P (1967)": "Ferrari 412P (1967)",
+    "Archer V8 GTE (2020)": "Archer V8 GTE (2020)",
+    "Vulture C7 GT3-R": "Vulture C7 GT3-R",
+    "Vektor R8 GT3 (2015)": "Vektor R8 GT3 (2015)",
+    "Torero V10 GT3": "Torero V10 GT3",
+    "Torero Cuneo V12 (1989)": "Torero Cuneo V12 (1989)",
+    "Cavallo 412P (1967)": "Cavallo 412P (1967)",
     "British Racing Green": "Verde Racing Británico",
     "Dunkelblau (AF Corse)": "Azul oscuro (AF Corse)",
     "Vitaphone (Schwarz / Türkis)": "Vitaphone (Negro / Turquesa)",
@@ -24554,9 +24599,9 @@
     "Steigen / Drehen": "Subir / girar",
     "Neigen / Rollen": "Cabeceo / alabeo",
     "Virtuelle Garage": "Garaje virtual",
-    "Audi RS5 DTM 2019 (Dave Love, WIP)": "Audi RS5 DTM 2019 (Dave Love, WIP)",
-    "Maserati MC12 GT1 (Dave Love, WIP)": "Maserati MC12 GT1 (Dave Love, WIP)",
-    "Mustang GT3 (toddeppe, WIP)": "Mustang GT3 (toddeppe, WIP)",
+    "Vektor RS5 DTM 2019 (Dave Love, WIP)": "Vektor RS5 DTM 2019 (Dave Love, WIP)",
+    "Valenti MC12 GT1 (Dave Love, WIP)": "Valenti MC12 GT1 (Dave Love, WIP)",
+    "FMC Stallion GT3 (toddeppe, WIP)": "FMC Stallion GT3 (toddeppe, WIP)",
     "Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.": "Audi RS5 DTM 2019: modelo “2019 Audi RS5 DTM” de Dave Love (Sketchfab), Creative Commons Reconocimiento 4.0 (CC BY 4.0). Convertido y reducido para OmegaSim, datos de conducción estimados. Las marcas y logotipos de la decoración pertenecen a sus propietarios.",
     "Maserati MC12 GT1: Modell „2005 Maserati MC12 GT1 Redbull“ von Dave Love SketchFab, Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und mit vier eigenen markenfreien Lackierungen versehen, Fahrdaten geschätzt.": "Maserati MC12 GT1: modelo “2005 Maserati MC12 GT1 Redbull” de Dave Love SketchFab, Creative Commons Reconocimiento 4.0 (CC BY 4.0). Convertido, reducido y repintado con cuatro decoraciones de competición sin marcas para OmegaSim, datos de conducción estimados.",
     "Virtuelles Fahren: Neues Fahrzeug Maserati MC12 GT1 (WIP, Modell „2005 Maserati MC12 GT1 Redbull“ von Dave Love SketchFab, CC BY 4.0) mit kompaktem Performance-Modell, 6,0-l-V12-Motorklang, FIA-GT1-Fahrdaten und vier eigenen markenfreien Rennlackierungen (Weiß / Blau als Vorgabe mit silbernen Felgen, Schwarz / Silber, Dunkelblau / Gelb sowie Rot / Weiß mit goldenen Felgen) samt Studio-Vorschaubildern.": "Conducción virtual: Nuevo coche Maserati MC12 GT1 (WIP, modelo “2005 Maserati MC12 GT1 Redbull” de Dave Love SketchFab, CC BY 4.0) con modelo compacto de rendimiento, sonido de motor V12 de 6,0 l, física FIA GT1 y cuatro decoraciones de competición propias sin marcas (Blanco / Azul por defecto con llantas plateadas, Negro / Plata, Azul oscuro / Amarillo y Rojo / Blanco con llantas doradas) con imágenes de vista previa.",
@@ -24672,8 +24717,8 @@
     "InDeQ-Ring by Ingo Törner (Streckenführung, Matte, Kamera & Kollision): Neue, exklusiv für den InDeQ-Ring aufbereitete Druckbild-Matte (matte_ring.jpg; die drei älteren Törnerschleifen behalten unverändert matte.jpg): beide ungenutzten blauen Abkürzungen und störende weiße Querlinien wurden entfernt, tote Asphaltäste durch Rasen ersetzt und saubere Randlinien ergänzt. Neue in Blender modellierte 1:50-Leitpfeile (Links, Rechts, Doppel-Links mit Warnleuchten) und FIA-Trennblöcke sichern zusammen mit Rennbanden, Reifenstapeln und Curbs alle Kurven, den Kreisel und den schmalen Mittelteiler ab. Zusätzlich wurden die fehlende Boxen-Trennwand, die dunkle Westwand des Boxengebäudes, die Schotter-Höhe, Gras durch Curbs, Kontaktschatten und Reifenspuren über der Matte sowie die Verfolgerkamera unter der Dunlop-Brücke korrigiert.": "InDeQ-Ring by Ingo Törner (guiado de pista, alfombra, cámara y colisión): Nueva alfombra impresa preparada exclusivamente para InDeQ-Ring (matte_ring.jpg; los tres bucles Törner anteriores mantienen matte.jpg sin cambios): se eliminaron ambos atajos azules no usados y líneas blancas que cruzaban la pista, las ramas muertas de asfalto se sustituyeron por césped y se añadieron bordes limpios. Nuevas señales de chevron 1:50 modeladas en Blender (izquierda, derecha, doble izquierda con balizas) y separadores FIA junto con vallas, neumáticos y pianos guían todas las curvas, la rotonda y la mediana estrecha. Además se corrigieron el muro divisor de boxes que faltaba, la pared oeste oscura del edificio de boxes, la altura de la grava, el césped en los pianos, las sombras y marcas de neumáticos sobre la alfombra y la cámara de persecución bajo el puente Dunlop.",
     "Rennmodus-Popup: Die Auswahlkacheln zeigen jetzt für jeden Rennmodus dasselbe Foto wie die Rennoptionen-Kachel auf FAHREN statt der Piktogramme.": "Ventana de modo de carrera: Las casillas de selección muestran ahora la misma foto que la casilla de opciones de carrera en CONDUCIR para cada modo en lugar de los pictogramas.",
     "Strecke Hockenheimring (WIP): Modell „Hockenheimring“ von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.": "Circuito Hockenheimring (WIP): modelo «Hockenheimring» de SidewalkNZ (Sketchfab), Creative Commons Atribución 4.0 (CC BY 4.0). Del modelo se tomaron la línea central, el ancho de la pista, los bordillos y el entorno (gradas, edificios de boxes, barreras), reducidos, simplificados y modificados para OmegaSim.",
-    "VW Caravelle Oettinger (Gnen54, WIP)": "VW Caravelle Oettinger (Gnen54, WIP)",
-    "VW Fusca 1500 Oettinger (Gnen54, WIP)": "VW Fusca 1500 Oettinger (Gnen54, WIP)",
+    "Hansa T3 Bus (Gnen54, WIP)": "Hansa T3 Bus (Gnen54, WIP)",
+    "Hansa 1500 S (Gnen54, WIP)": "Hansa 1500 S (Gnen54, WIP)",
     "Strecke konnte nicht geladen werden": "No se pudo cargar el circuito",
     "Reifenzustand": "Estado de neumáticos",
     "Batterie": "Batería",
@@ -24688,17 +24733,17 @@
     "Zurück / Vor": "Atrás / adelante",
     "Blick nach unten": "Mirar hacia abajo",
     "Zurück auf Vorgabe": "Restablecer valores",
-    "Porsche 917K (WIP)": "Porsche 917K (WIP)",
-    "Ferrari 512 BB LM (WIP)": "Ferrari 512 BB LM (WIP)",
-    "Ferrari SF-26 (WIP)": "Ferrari SF-26 (WIP)",
-    "Lola T70 MkIII GT (WIP)": "Lola T70 MkIII GT (WIP)",
-    "BMW M4 GT3 (WIP)": "BMW M4 GT3 (WIP)",
-    "Ferrari 296 GT3 (MattDoesBlender, WIP)": "Ferrari 296 GT3 (MattDoesBlender, WIP)",
-    "Chevrolet Corvette C6.R (WIP)": "Chevrolet Corvette C6.R (WIP)",
-    "Ferrari 499P LMH (vecarz, WIP)": "Ferrari 499P LMH (vecarz, WIP)",
-    "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
-    "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)": "Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)",
-    "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)": "Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)",
+    "Boxer 917K (WIP)": "Boxer 917K (WIP)",
+    "Cavallo 512 BB LM (WIP)": "Cavallo 512 BB LM (WIP)",
+    "Cavallo SF-26 (WIP)": "Cavallo SF-26 (WIP)",
+    "Solis T70 MkIII GT (WIP)": "Solis T70 MkIII GT (WIP)",
+    "Bavaria M4 GT3 (WIP)": "Bavaria M4 GT3 (WIP)",
+    "Cavallo 296 GT3 (MattDoesBlender, WIP)": "Cavallo 296 GT3 (MattDoesBlender, WIP)",
+    "Vulture C6.R GT1 (WIP)": "Vulture C6.R GT1 (WIP)",
+    "Cavallo 499P LMH (vecarz, WIP)": "Cavallo 499P LMH (vecarz, WIP)",
+    "Mercora GT3 Evo 2020 (vecarz, WIP)": "Mercora GT3 Evo 2020 (vecarz, WIP)",
+    "Vulture C8.R GT3 (vecarz, WIP)": "Vulture C8.R GT3 (vecarz, WIP)",
+    "Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)": "Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)",
     "RC Sport-Jet (EDF)": "Jet deportivo RC (EDF)",
     "RC 3D-Kunstflugzeug": "Avión acrobático 3D RC",
     "Pacenotes": "Notas de ruta",
@@ -24943,13 +24988,13 @@
     "{n}: {v}× überholt, {l}× verloren": "{n}: adelantado {v}×, perdido {l}×",
     "Eigenschaften aus dem Namen": "Rasgos según el nombre",
     "Strecke vergessen": "Olvidar circuito",
-    "VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)": "VW Escarabajo 1303 RS con motor Boxster (Gnen54, WIP)",
+    "Hansa 1303 RS mit Boxer-Motor (Gnen54, WIP)": "Hansa 1303 RS con motor bóxer (Gnen54, WIP)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Leerlauf (850/min)": "Porsche Boxster 986 (2.5 bóxer 6, atmosférico), ralentí (850 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Zwischenband (1844/min)": "Porsche Boxster 986 (2.5 bóxer 6, atmosférico), banda baja (1844 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Mittelband (4000/min)": "Porsche Boxster 986 (2.5 bóxer 6, atmosférico), banda media (4000 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), oberes Band (6600/min)": "Porsche Boxster 986 (2.5 bóxer 6, atmosférico), banda alta (6600 rpm)",
     "Porsche Boxster 986 (2.5 Boxer-6, Saugmotor), Schub (4000/min)": "Porsche Boxster 986 (2.5 bóxer 6, atmosférico), retención (4000 rpm)",
-    "Porsche Boxster 986: 2,5 l Boxer-6 (WIP)": "Porsche Boxster 986: 2,5 l bóxer 6 (WIP)",
+    "Boxer 986: 2,5 l Boxer-6 (WIP)": "Boxer 986: 2,5 l bóxer 6 (WIP)",
     "vollständig synthetisiert, nicht nach Gehör geprüft": "totalmente sintetizado, no comprobado de oído",
     "Keine Sitzung": "Sin sesión",
     "Trocken": "Seco",
@@ -25522,7 +25567,7 @@
     "Zeiten": "tiempos",
     "Zeiten anzeigen": "Ver tiempos",
     "RC Flugzeug": "Avión RC",
-    "P-51D Mustang RC": "P-51D Mustang RC",
+    "Warbird P-51 RC": "Warbird P-51 RC",
     "H135 Rettungsheli": "Helicóptero de rescate H135",
     "FPV Renndrohne": "Dron de carreras FPV",
     "Sigma": "Sigma",
@@ -26517,6 +26562,58 @@
     "Fluggeschwindigkeit": "Velocidad de vuelo",
     "Gyro": "Giroscopio",
     "Sigma: Gyro immer aktiv": "Sigma: giroscopio siempre activo",
+    "Boxer 992 GT3 R (vecarz, WIP)": "Boxer 992 GT3 R (vecarz, WIP)",
+    "GT3, Frontmotor – Bavaria M4 GT3": "GT3, motor delantero – Bavaria M4 GT3",
+    "GT3, Mittelmotor – Cavallo 296 GT3": "GT3, motor central – Cavallo 296 GT3",
+    "GT3, Heckmotor – Boxer 911 GT3 R": "GT3, motor trasero – Boxer 911 GT3 R",
+    "Cavallo 412P, 5-Gang Transaxle": "Cavallo 412P, transaxle de 5 marchas",
+    "Boxer 911 GT3 R: Boxer-6, Einzeldrosseln": "Boxer 911 GT3 R: bóxer 6, mariposas individuales",
+    "Bavaria M4 GT3: Reihen-6": "Bavaria M4 GT3: 6 en línea",
+    "FMC Stallion GT3: V8, Cross-Plane": "FMC Stallion GT3: V8, cigüeñal en cruz",
+    "FMC Stallion GT3 v2: V8, Cross-Plane, 8340/min": "FMC Stallion GT3 v2: V8, cigüeñal en cruz, 8340 rpm",
+    "Cavallo 296 GT3: V6, 120 Grad": "Cavallo 296 GT3: V6, 120 grados",
+    "Mercora GT3: V8, Cross-Plane": "Mercora GT3: V8, cigüeñal en cruz",
+    "Vulture C6.R: V8, Cross-Plane, OHV": "Vulture C6.R: V8, cigüeñal en cruz, OHV",
+    "Vulture C5-R: V8, Cross-Plane, OHV, 7,0 l": "Vulture C5-R: V8, cigüeñal en cruz, OHV, 7,0 l",
+    "Vulture C8.R GT3: V8, Flat-Plane": "Vulture C8.R GT3: V8, cigüeñal plano",
+    "Archer V8 GT3: V8, Cross-Plane": "Archer V8 GT3: V8, cigüeñal en cruz",
+    "Torero V10 GT3 / Vektor R8: V10, Split-Pin": "Torero V10 GT3 / Vektor R8: V10, muñequilla partida",
+    "Spider LMP: V12, 60 Grad, 7,0 l": "Spider LMP: V12, 60 grados, 7,0 l",
+    "Vektor RS5 DTM 2019: Reihen-4 Turbo, 2,0 l": "Vektor RS5 DTM 2019: 4 en línea turbo, 2,0 l",
+    "Stockcar V8: V8, OHV, 9000/min": "Stockcar V8: V8, OHV, 9000 rpm",
+    "FMC GT4 Mk I: V8, Cross-Plane, 4,7 l": "FMC GT4 Mk I: V8, cigüeñal en cruz, 4,7 l",
+    "Solis T70 Mk3B: V8, Cross-Plane": "Solis T70 Mk3B: V8, cigüeñal en cruz",
+    "Cavallo 330 P4 / 412P: V12, 60 Grad": "Cavallo 330 P4 / 412P: V12, 60 grados",
+    "Valenti MC12: V12, 65 Grad": "Valenti MC12: V12, 65 grados",
+    "FMC Gr. 5 Turbo 1981: Reihen-4, 1,7 l": "FMC Gr. 5 Turbo 1981: 4 en línea, 1,7 l",
+    "Boxer 935 Turbo 1981: Flat-6, Twin-Turbo": "Boxer 935 Turbo 1981: bóxer 6, biturbo",
+    "Torero Cuneo V12: V12, 60 Grad, sechs Vergaser": "Torero Cuneo V12: V12, 60 grados, seis carburadores",
+    "Hokuto 555 WRC 1999: Boxer-4, Turbo": "Hokuto 555 WRC 1999: bóxer 4, turbo",
+    "Muscle V8 Kompressor: V8, Kompressor, 6,2 l": "Muscle V8 Compresor: V8, compresor, 6,2 l",
+    "FMC Stallion 1968: V8, Cross-Plane, 6,4 l": "FMC Stallion 1968: V8, cigüeñal en cruz, 6,4 l",
+    "Classic V8 Truck 1990: Small-Block-V8, 5,7 l": "Classic V8 Truck 1990: V8 small-block, 5,7 l",
+    "FMC Classic 1937: Flathead-V8, 3,6 l": "FMC Classic 1937: V8 flathead, 3,6 l",
+    "Hansa 1300: Boxer-4, luftgekühlt": "Hansa 1300: bóxer 4, refrigerado por aire",
+    "Kurogane GT500: 3,4 l V8 (Vorbeifahrt)": "Kurogane GT500: 3,4 l V8 (paso)",
+    "Vektor R8 GT3: 5,2 l V10": "Vektor R8 GT3: 5,2 l V10",
+    "V8 Supercar: 5,0 l V8": "V8 Supercar: 5,0 l V8",
+    "FMC GT350 1965: 289 Hi-Po, 4,7 l V8": "FMC GT350 1965: 289 Hi-Po, 4,7 l V8",
+    "Cavallo 575 GTC: 6,0 l V12": "Cavallo 575 GTC: 6,0 l V12",
+    "Cavallo 599 GT: 6,0 l V12": "Cavallo 599 GT: 6,0 l V12",
+    "Torero R-GT (Toro R-GT): 6,0 l V12": "Torero R-GT (Toro R-GT): 6,0 l V12",
+    "Lynx 220 (Speed Dreams): 3,5 l V6 Turbo": "Lynx 220 (Speed Dreams): 3,5 l V6 turbo",
+    "FMC GT4 (Speed Dreams): 4,7 l V8": "FMC GT4 (Speed Dreams): 4,7 l V8",
+    "Boxer 96 (Speed Dreams): 3,6 l Boxer-6": "Boxer 96 (Speed Dreams): 3,6 l bóxer 6",
+    "Boxer 96: Boxer-6, dunkel (Speed Dreams)": "Boxer 96: bóxer 6, oscuro (Speed Dreams)",
+    "Cavallo 360 (Speed Dreams): 3,6 l V8": "Cavallo 360 (Speed Dreams): 3,6 l V8",
+    "Murasama NSX (Speed Dreams): 3,0 l V6": "Murasama NSX (Speed Dreams): 3,0 l V6",
+    "Archer R-9 (Speed Dreams): 6,0 l V12": "Archer R-9 (Speed Dreams): 6,0 l V12",
+    "Kongei KK8S (Speed Dreams): 4,7 l V8": "Kongei KK8S (Speed Dreams): 4,7 l V8",
+    "Boxer 96 Carson Tuners Edition (Speed Dreams): 3,6 l Boxer-6": "Boxer 96 Carson Tuners Edition (Speed Dreams): 3,6 l bóxer 6",
+    "Mercora GT3 v2: V8, Cross-Plane": "Mercora GT3 v2: V8, cigüeñal en cruz",
+    "Mercora GT3: V8, dunkel": "Mercora GT3: V8, oscuro",
+    "Hansa 1500 S: Boxer-4 (Gnen54)": "Hansa 1500 S: bóxer 4 (Gnen54)",
+    "Torero V10 GT3 Evo: V10, Split-Pin": "Torero V10 GT3 Evo: V10, muñequilla partida",
   };
 
   // ============================================================================
@@ -28940,7 +29037,7 @@
     // stehen, damit man sieht, dass die Grenze beim Programm liegt und nicht beim Getriebe.
     f1: { label: 'Formel 1, 8-Gang', gears: F1_GEARS,
           upshiftRpm: 8850, downshiftRpm: 5600, shiftMs: 40 },
-    p412: { label: 'Ferrari 412P, 5-Gang Transaxle', gears: P412_GEARS,
+    p412: { label: 'Cavallo 412P, 5-Gang Transaxle', gears: P412_GEARS,
             upshiftRpm: 8600, downshiftRpm: 3400, shiftMs: 350 },
   };
   // Das Produkt, aus dem die Uebersetzungen kommen. Steht hier als Konstante, damit der
@@ -29035,9 +29132,9 @@
   // ist damit rein additiv, und ein Selbsttest beweist es.
   const LAYOUTS = {
     neutral: { label: 'Neutral, kalibriert', vorn: 0.50, radstand: 2.60, iz: 2000 },
-    gt3front: { label: 'GT3, Frontmotor \u2013 BMW M4 GT3', vorn: 0.50, radstand: 2.85, iz: 2500 },
-    gt3mid: { label: 'GT3, Mittelmotor \u2013 Ferrari 296 GT3', vorn: 0.44, radstand: 2.60, iz: 1800 },
-    gt3rear: { label: 'GT3, Heckmotor \u2013 Porsche 911 GT3 R', vorn: 0.39, radstand: 2.50, iz: 2200 },
+    gt3front: { label: 'GT3, Frontmotor \u2013 Bavaria M4 GT3', vorn: 0.50, radstand: 2.85, iz: 2500 },
+    gt3mid: { label: 'GT3, Mittelmotor \u2013 Cavallo 296 GT3', vorn: 0.44, radstand: 2.60, iz: 1800 },
+    gt3rear: { label: 'GT3, Heckmotor \u2013 Boxer 911 GT3 R', vorn: 0.39, radstand: 2.50, iz: 2200 },
     f1: { label: 'Formel-1-Monoposto', vorn: 0.45, radstand: 3.60, iz: 1000 },
   };
   // Der Bezug, an dem die Lenkgeschwindigkeit haengt: bei diesem Traegheitsmoment gilt genau
@@ -30317,9 +30414,10 @@
       // Reifen: granTempEinfluss skaliert, wie stark der Reifenzustand (kalt, heiss, abgefahren)
       // auf die Haftgrenze durchschlaegt (Hybrismo wenig, Assetto Carrera mehr als Pacejka), und
       // granTempOpt legt im warmen Fenster um tyreOptimalC einen Griff-Zuschlag darauf.
-      const tg = st.tyreGrip === undefined ? 1 : st.tyreGrip;
+      const rallyeOhneSim = typeof VF !== 'undefined' && VF && VF.aktiv && !!VF.rallye;
+      const tg = rallyeOhneSim ? 1 : (st.tyreGrip === undefined ? 1 : st.tyreGrip);
       let reifen = 1 + cfg.granTempEinfluss * (tg - 1);
-      if (cfg.granTempOpt > 0 && cfg.tyreEffect > 0 && typeof st.tyreTempC === 'number') {
+      if (!rallyeOhneSim && cfg.granTempOpt > 0 && cfg.tyreEffect > 0 && typeof st.tyreTempC === 'number') {
         const d = (st.tyreTempC - cfg.tyreOptimalC) / 12;
         reifen *= 1 + cfg.granTempOpt * Math.min(1, cfg.tyreEffect) * Math.exp(-d * d);
       }
@@ -31376,7 +31474,23 @@
       // ---- Fuel mass ----
       // Ballast (Meisterschaft) wirkt wie das Tankgewicht: traeger beim Beschleunigen und Bremsen, und weil
       // der Fahrwiderstand nicht durch die Masse geteilt wird, auch ein wenig weniger Hoechsttempo.
-      st.massFactor = (1 + cfg.fuelWeightEffect * cfg.fuelMassSpan * st.fuelLoad) * st.ballastFaktor;
+      // v2.1.19: In Infinite Rallye keine Tank- und keine Reifensimulation.
+      const rallyeOhneSim = typeof VF !== 'undefined' && VF && VF.aktiv && !!VF.rallye;
+      const effFuelW = rallyeOhneSim ? 0 : cfg.fuelWeightEffect;
+      st.massFactor = (1 + effFuelW * cfg.fuelMassSpan * st.fuelLoad) * st.ballastFaktor;
+      const asymAn4 = cfg.tyreAsymEffect > 0;
+
+      if (rallyeOhneSim) {
+        const optC = cfg.tyreOptimalC;
+        st.tyreTemp4 = [optC, optC, optC, optC];
+        st.tyreTempC = optC;
+        st.tyreWear4 = [0, 0, 0, 0];
+        st.tyreWearL = 0;
+        st.tyreWearR = 0;
+        st.tyreWear = 0;
+        st.tyrePull = 0;
+        st.tyreGrip = 1;
+      } else {
 
       // ---- Tyre temperature ----
       // Heat comes from the work the tyres are actually doing: cornering load plus
@@ -31403,7 +31517,6 @@
       // Last: ein entlastetes Innenrad wird kaum warm, ein belastetes Aussenrad umso mehr.
       // Die Kuehlung ist fuer alle vier dieselbe - sie haengt an der Umgebung und nicht am
       // Rad.
-      const asymAn4 = cfg.tyreAsymEffect > 0;
       if (istLc) {
         // v2.0.32: GT3-Temperaturhaushalt fuer Echt-Auto LibreCorsa (Ziel ~80..88 °C bei flotter Fahrt, Ueberhitzen bei viel Schlupf).
         const lcCoolLuft = 0.72 + 0.38 * vFrac;
@@ -31513,6 +31626,7 @@
       // Rand hinaus. Was der Regler oberhalb von 100 % steigert, sind die RATEN weiter
       // oben - Verschleiss und Erwaermung -, und die wirken ueber eine Rennlaenge.
       st.tyreGrip = 1 + Math.min(1, cfg.tyreEffect) * (tGrip - 1);
+      }
 
       // ---- Bremstemperatur und Fading (Block 4.1) --------------------------------------
       //
@@ -54222,27 +54336,27 @@
     // v1.8.206 BESTELLT: klassische gruen-weiss-rote Rennlackierung ("Grün / Weiß", bereinigt ohne Markennamen/Nummern) wieder ergaenzt.
     audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb'], ['gruen', 'Grün / Weiß']],
     // v1.8.277 / v2.0.22 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 6 markenfreien Lackierungen (tools/mc12_livree.py).
-    mc12gt1: [['weissblau', 'Weiß / Blau'], ['afcorse', 'Dunkelblau (AF Corse)'], ['vitaphone', 'Vitaphone (Schwarz / Türkis)'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
+    mc12gt1: [['weissblau', 'Weiß / Blau'], ['afcorse', 'Dunkelblau (Corsa)'], ['vitaphone', 'Schwarz / Türkis'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
     lolat70: [['rot', 'Rot / Weiß'], ['piper', 'Piper Grün'], ['brg', 'British Racing Green']],
-    // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
-    capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
-    // v2.0.32 BESTELLT: Corvette C6.R #3 Compuware Lackierung (tools/corvettec6r_livree.py) zusaetzlich zur Basis-Lackierung.
-    corvettec6r: [['compuware', 'Compuware #3']],
-    // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
+    // v1.9.77 / v2.1.19: FMC Gr. 5 Turbo (Tiaan.Pretorius, CC BY 4.0) mit 2 markenfreien Rennlackierungen.
+    capri_gr5: [['mampe', 'Schwarz / Weiß #52'], ['dw', 'Weiß / Blau #55']],
+    // v2.0.32 / v2.1.19: Vulture C6.R #3 Cortexware Lackierung (markenfrei).
+    corvettec6r: [['compuware', 'Cortexware #3 (Gelb)']],
+    // v2.0.60 BESTELLT: Vulture C8.R GT3 (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
-    // v2.0.65 BESTELLT: Ferrari 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
+    // v2.0.65 BESTELLT: Cavallo 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
     ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rotweiss', 'Rot / Weiß #22'], ['rotgelb', 'Rot / Gelb #24'], ['rot', 'Rosso Corsa']],
-    // v2.1.14 - v2.1.16 BESTELLT: Markenfreie GT3- & Classic-Lackierungen fuer AMG GT3 Evo (5), AMG GT, BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) - nur eigene Lackierungen.
-    amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)'], ['pink', 'Omega #1 (Pink / Blau)']],
+    // v2.1.14 - v2.1.19: Markenfreie GT3- & Classic-Lackierungen (nur 2 Werks-Omega-Autos: Bavaria #15 & Mercora #77).
+    amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)'], ['pink', 'Vistair #1 (Pink / Blau)']],
     amggt: [['greenhell', 'Green Hell Magno']],
-    bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Omega #99 (Gelb / Silber)']],
+    bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Kronos #99 (Gelb / Silber)']],
     porsche917k: [['fuji05', 'Fuji #05 (Grün / Silber)']],
-    // v2.1.18 BESTELLT: Markenfreie Rennlackierungen & Werkslacke fuer die 5 neuen Sketchfab-Fahrzeuge.
-    vantagegte: [['omega28', 'Omega #28 (Mint / Weiß)']],
-    corvettec7: [['omega13', 'Omega #13 (Blau / Türkis)'], ['flammen9', 'Omega #9 (Flammen)']],
-    audir8lms: [['omega6', 'Omega #6 (Blau / Weiß)']],
+    // v2.1.18 - v2.1.19: Markenfreie Rennlackierungen + bereinigte Original-Lackierungen der 5 neuen Sketchfab-Fahrzeuge.
+    vantagegte: [['omega28', 'Duramex #28 (Mint / Weiß)'], ['werk', 'Werkslack (Smaragdgrün)']],
+    corvettec7: [['omega13', 'KTV #13 (Blau / Türkis)'], ['flammen9', 'Flammen #9 (Rot / Blau)'], ['hawaii10', 'Kailua #701 (Gelb / Blau)']],
+    audir8lms: [['omega6', 'Vektor Sport #6 (Blau / Weiß)'], ['werk1', 'Werkslack #1 (Weiß / Rot)']],
     countach89: [['rosso', 'Rosso Siviglia (Rot)'], ['bianco', 'Bianco Polo (Weiß)'], ['giallo', 'Giallo Fly (Gelb)']],
-    huracangt3: [['omega786', 'Omega #786 (Neongelb / Carbon)']],
+    huracangt3: [['omega786', 'Renzetti #786 (Neongelb / Carbon)'], ['magenta83', 'Magenta #83 (Pink / Schwarz)']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -54392,82 +54506,52 @@
     // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
     // der RC Stunt Copter und das RC Flugzeug. Die Vorgabe vfAutoWahl() ist weiter 'v5r' (per Id, nicht per Index).
     const voll = [
-            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
-            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
-            // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
-            // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
-            // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
-            // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
-            // v1.8.277 BESTELLT: "Maserati MC12 GT1 mit verschiedenen Lackierungen" - "2005 Maserati MC12 GT1 Redbull" von
-            // Dave Love SketchFab (CC BY 4.0), umgewandelt mit tools/mc12_auto.py & tools/mc12_livree.py (markenfrei), siehe
-            // img/autos/mc12gt1/LIZENZ.txt. WIP: FIA-GT1-Fahrdaten geschaetzt (6.0 l V12, 1150 kg).
-            { v: 'mc12gt1', name: t('Maserati MC12 GT1 (Dave Love, WIP)') },
-            { v: 'bmwm4gt3', name: t('BMW M4 GT3 (WIP)') },
-            { v: 'ferrari296gt3', name: t('Ferrari 296 GT3 (MattDoesBlender, WIP)') },
-            { v: 'corvettec6r', name: t('Chevrolet Corvette C6.R (WIP)') },
-            { v: 'ferrari499p', name: t('Ferrari 499P LMH (vecarz, WIP)') },
-            { v: 'amggt3evo', name: t('Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)') },
-            { v: 'corvettec8r', name: t('Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)') },
-            { v: 'vantagegte', name: t('Aston Martin Vantage GTE (2020)') },
-            { v: 'corvettec7', name: t('Chevrolet Corvette C7 GT3-R') },
-            { v: 'audir8lms', name: t('Audi R8 LMS GT3 (2015)') },
-            { v: 'huracangt3', name: t('Lamborghini Huracán GT3') },
-            { v: 'gtr_r34', name: t('Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)') },
-            { v: 'countach89', name: t('Lamborghini Countach (1989)') },
-            { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
-            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
-            // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
-            // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
+            // v2.1.19: Einheitliche Speed-Dreams-Marken (Boxer, Vulture, Cavallo, Archer, FMC, Torero, Vektor, Bavaria, Mercora, Valenti, Kurogane, Solis, Hansa).
+            // CC-Namensnennungen bleiben in img/autos/*/LIZENZ.txt unveraendert erhalten.
+            { v: 'p992gt3r', name: t('Boxer 992 GT3 R (vecarz, WIP)') },
+            { v: 'mustanggt3', name: t('FMC Stallion GT3 (toddeppe, WIP)') },
+            { v: 'audirs5', name: t('Vektor RS5 DTM 2019 (Dave Love, WIP)') },
+            { v: 'mc12gt1', name: t('Valenti MC12 GT1 (Dave Love, WIP)') },
+            { v: 'bmwm4gt3', name: t('Bavaria M4 GT3 (WIP)') },
+            { v: 'ferrari296gt3', name: t('Cavallo 296 GT3 (MattDoesBlender, WIP)') },
+            { v: 'corvettec6r', name: t('Vulture C6.R GT1 (WIP)') },
+            { v: 'ferrari499p', name: t('Cavallo 499P LMH (vecarz, WIP)') },
+            { v: 'amggt3evo', name: t('Mercora GT3 Evo 2020 (vecarz, WIP)') },
+            { v: 'corvettec8r', name: t('Vulture C8.R GT3 (vecarz, WIP)') },
+            { v: 'vantagegte', name: t('Archer V8 GTE (2020)') },
+            { v: 'corvettec7', name: t('Vulture C7 GT3-R') },
+            { v: 'audir8lms', name: t('Vektor R8 GT3 (2015)') },
+            { v: 'huracangt3', name: t('Torero V10 GT3') },
+            { v: 'gtr_r34', name: t('Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)') },
+            { v: 'countach89', name: t('Torero Cuneo V12 (1989)') },
+            { v: 'capri_gr5', name: 'FMC Gr. 5 Turbo (Tiaan.Pretorius, WIP)' },
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
-            { v: 'porsche917k', name: t('Porsche 917K (WIP)') },
-            { v: 'ferrari412p', name: t('Ferrari 412P (1967)') },
-            { v: 'ferrari512bb', name: t('Ferrari 512 BB LM (WIP)') },
-            { v: 'ferrarisf26', name: t('Ferrari SF-26 (WIP)') },
-            { v: 'lolat70', name: t('Lola T70 MkIII GT (WIP)') },
-            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
-            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
-            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
-            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
-            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
-            // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
-            // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
+            { v: 'porsche917k', name: t('Boxer 917K (WIP)') },
+            { v: 'ferrari412p', name: t('Cavallo 412P (1967)') },
+            { v: 'ferrari512bb', name: t('Cavallo 512 BB LM (WIP)') },
+            { v: 'ferrarisf26', name: t('Cavallo SF-26 (WIP)') },
+            { v: 'lolat70', name: t('Solis T70 MkIII GT (WIP)') },
+            { v: 'gt3', name: t('Boxer 911 GT3 (Gnen54, WIP)') },
+            { v: 'amggt', name: t('Mercora GT (Gnen54, WIP)') },
+            { v: 'kaefer', name: t('Hansa 1303 RS mit Boxer-Motor (Gnen54, WIP)') },
             { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
-            // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
-            // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
-            // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
-            // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
-            { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
-            { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
-            { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
-            // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
-            // License 1.3, Fahrzeugdaten GPL-2.0-or-later), umgewandelt mit
-            // tools/sd_auto.py, siehe img/autos/<id>/LIZENZ.txt. Jeweils zwei Alternativ-Lackierungen,
-            // wählbar in der Garage in der Farbwahl („Lackfarbe“) - Fahrdaten aus der .xml, kein WIP noetig.
-            { v: 'cavallo360', name: 'Cavallo 360 (Ferrari 360 Modena, Speed Dreams)' },
-            { v: 'nsx', name: 'Murasama NSX (Honda/Acura NSX 1991, Speed Dreams)' },
-            { v: 'spirit300', name: 'Spirit 300 (Lotus M250, Speed Dreams)' },
-            // v1.6.96 BESTELLT: der Archer R-9 (Aston Martin DBR9) aus Speed Dreams, Modell und Texturen
-            // Free Art License 1.3, Fahrzeugdaten GPL-2.0-or-later,
-            // umgewandelt mit tools/sd_auto.py, siehe img/autos/archerr9/LIZENZ.txt. Elf Liveries.
-            { v: 'archerr9', name: 'Archer R-9 (Aston Martin DBR9, Speed Dreams)' },
-            // v1.6.99 BESTELLT: sechs weitere Speed-Dreams-Autos (Modell und Texturen Free Art License 1.3,
-            // Fahrzeugdaten GPL-2.0-or-later; beim Kongei CC-BY fuer das Originalmodell), umgewandelt mit
-            // tools/sd_auto.py, siehe img/autos/<id>/LIZENZ.txt. Jeweils zwei Alternativ-Lackierungen beim
-            // Morley R900 und Kongei KK8S, eine beim FMC Centre RS1; Fahrdaten aus der .xml, kein WIP noetig.
+            { v: 'caravelle', name: t('Hansa T3 Bus (Gnen54, WIP)') },
+            { v: 'fusca', name: t('Hansa 1500 S (Gnen54, WIP)') },
+            { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Speed Dreams)' },
+            { v: 'fmcgt4', name: 'FMC GT4 (Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Speed Dreams)' },
+            { v: 'cavallo360', name: 'Cavallo 360 (Speed Dreams)' },
+            { v: 'nsx', name: 'Murasama NSX (Speed Dreams)' },
+            { v: 'spirit300', name: 'Spirit 300 (Speed Dreams)' },
+            { v: 'archerr9', name: 'Archer R-9 (Speed Dreams)' },
             { v: 'morley900', name: 'Morley R900 (Speed Dreams)' },
             { v: 'vortexgt', name: 'Vortex GT (Speed Dreams)' },
-            { v: 'kongei', name: 'Kongei KK8S (Koenigsegg CC8S, Speed Dreams)' },
-            { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
+            { v: 'kongei', name: 'Kongei KK8S (Speed Dreams)' },
+            { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Speed Dreams)' },
             { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
             { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }];
     if (vfIstFlugplatzModus()) {
       return [
-        { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (WIP)' },
+        { v: VF_FLUG_P51, name: t('Warbird P-51 RC') + ' (WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (WIP)' },
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
@@ -55788,6 +55872,7 @@
   // Faktor auf den echten Verbrauchsregler: 1 ausserhalb der virtuellen Fahrt (echtes Fahren, BLE, unveraendert).
   function vfSpritFaktor() {
     if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
+    if (VF.rallye) return 0;
     return vfSpritStufe().f * vfSpritStreckenFaktor();
   }
   // v1.8.214 BESTELLT: "In der virtuellen Garage neben Fuel Consumption auch Tyre wear einstellen lassen - die sind sonst nach
@@ -65283,8 +65368,11 @@
   }
   function vfCockpitHudKlasse() {
     if (!VF.schicht) return false;
-    const an = vfKameraId() === 'cockpit' && !VF.zuschauer;
+    const kid = vfKameraId();
+    const an = kid === 'cockpit' && !VF.zuschauer;
+    const verf = (kid === 'verfolger' || kid === 'nah' || kid === 'naeher') && !VF.zuschauer;
     VF.schicht.classList.toggle('vf-cockpit-ansicht', an);
+    VF.schicht.classList.toggle('vf-verfolger-ansicht', verf);
     return an;
   }
   function vfHud() {
@@ -66190,15 +66278,15 @@
       + '<div class="vf-mp-block" hidden>'
       + '<div class="vf-z vf-mp-srv" hidden>' + lbl(t('Server')) + '<span class="vf-mp-status"></span></div>'
       + '<div class="vf-mp-liste" hidden></div></div></div>'
-      // Tacho-Block unten Mitte: Reifen | Drehzahl, Tempo, Gang | Tank.
+      // Tacho-Block unten Mitte (in Verfolgerkamera links/rechts aufgesplittet): Reifen | Drehzahl, Tempo, Gang | Tank | TC/ABS.
       + '<div class="vf-acc" data-i18n-skip>'
       + '<div class="vf-kachel vf-acc-reifen">' + lbl(t('Reifen')) + '<div class="vf-reifen"><i></i><i></i><i></i><i></i></div></div>'
       + '<div class="vf-kachel vf-acc-kern"><div class="vf-acc-dreh"><i class="vf-dreh-stab"></i></div>'
       + '<div class="vf-acc-werte"><div class="vf-acc-wert"><b class="vf-tempo"></b>' + lbl('km/h') + '</div>'
-      + '<b class="vf-gang"></b><div class="vf-acc-wert"><b class="vf-rpm"></b>' + lbl('1/min') + '</div></div>'
-      + '<div class="vf-acc-elek" hidden><button type="button" class="vf-lc-btn vf-lc-tc" title="TC (0–10)">TC 5</button>'
+      + '<b class="vf-gang"></b><div class="vf-acc-wert"><b class="vf-rpm"></b>' + lbl('1/min') + '</div></div></div>'
+      + '<div class="vf-kachel vf-acc-tank">' + lbl(t('Tank')) + '<b class="vf-tank"></b><i class="vf-tank-bar"><i></i></i></div>'
+      + '<div class="vf-kachel vf-acc-elek" hidden><button type="button" class="vf-lc-btn vf-lc-tc" title="TC (0–10)">TC 5</button>'
       + '<button type="button" class="vf-lc-btn vf-lc-abs" title="ABS (0–10)">ABS 5</button></div></div>'
-      + '<div class="vf-kachel vf-acc-tank">' + lbl(t('Tank')) + '<b class="vf-tank"></b><i class="vf-tank-bar"><i></i></i></div></div>'
       // v1.6.27 / v2.1.11: Helikopter-/Flugzeug-Anzeige (nur Hoehe & Tempo, wie vorher ohne Speed-/Gyro-Knoepfe).
       + '<div class="vf-acc vf-hub" hidden data-i18n-skip>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'
@@ -69631,26 +69719,26 @@
 
   // 18 importierte Rallye-Fahrzeuge (ausschliesslich in Infinite Rallye waehlbar) + 2 Speed-Dreams-Rallyeautos.
   const VF_RALLYE_NUR_AUTOS = [
-    { v: 'rally_quattro',    name: 'Audi Sport Quattro S1 (1985, supercarmodels)' },
-    { v: 'rally_s4',         name: 'Lancia Delta S4 (1986, supercarmodels)' },
-    { v: 'rally_rs200',      name: 'Ford RS200 (1986, supercarmodels)' },
-    { v: 'rally_205t16',     name: 'Peugeot 205 Turbo 16 (1985, supercarmodels)' },
-    { v: 'rally_delta',      name: 'Lancia Delta HF Integrale (1992, supercarmodels)' },
-    { v: 'rally_impreza',    name: 'Subaru Impreza 555 WRC (1998, supercarmodels)' },
-    { v: 'rally_evo6',       name: 'Mitsubishi Lancer Evo VI (1999, supercarmodels)' },
-    { v: 'rally_celica',     name: 'Toyota Celica GT-Four (1993, supercarmodels)' },
-    { v: 'rally_cosworth',   name: 'Ford Escort RS Cosworth (1993, supercarmodels)' },
-    { v: 'rally_stratos',    name: 'Lancia Stratos HF (1976, supercarmodels)' },
-    { v: 'rally_escort1800', name: 'Ford Escort RS1800 Mk2 (1979, supercarmodels)' },
-    { v: 'rally_fiat131',    name: 'Fiat 131 Abarth Rally (1978, supercarmodels)' },
-    { v: 'rally_e30',        name: 'BMW M3 E30 Rally (1988, supercarmodels)' },
-    { v: 'rally_porsche911', name: 'Porsche 911 SC RS Rally (1984, supercarmodels)' },
-    { v: 'rally_r5turbo',    name: 'Renault 5 Turbo (1982, supercarmodels)' },
-    { v: 'rally_alpine',     name: 'Alpine A110 1600S (1973, supercarmodels)' },
-    { v: 'rally_fulvia',     name: 'Lancia Fulvia HF (1972, supercarmodels)' },
-    { v: 'rally_mini',       name: 'Mini Cooper S 1275 (1965, supercarmodels)' },
-    // PR Gnen54 (25.12.2026): Baja-Kaefer, siehe img/autos/baja/LIZENZ.txt
-    { v: 'baja',             name: 'Baja-Käfer (Gnen54, WIP)' },
+    { v: 'rally_quattro',    name: 'Vektor S1 Sport 4x4 (1985, supercarmodels)' },
+    { v: 'rally_s4',         name: 'Torino Delta S4 (1986, supercarmodels)' },
+    { v: 'rally_rs200',      name: 'FMC RS200 (1986, supercarmodels)' },
+    { v: 'rally_205t16',     name: 'Valois 205 Turbo 16 (1985, supercarmodels)' },
+    { v: 'rally_delta',      name: 'Torino Delta HF 4x4 (1992, supercarmodels)' },
+    { v: 'rally_impreza',    name: 'Hokuto 555 WRC (1998, supercarmodels)' },
+    { v: 'rally_evo6',       name: 'Shogun Evo VI (1999, supercarmodels)' },
+    { v: 'rally_celica',     name: 'Takeda GT-Four (1993, supercarmodels)' },
+    { v: 'rally_cosworth',   name: 'FMC Rallye RS 4x4 (1993, supercarmodels)' },
+    { v: 'rally_stratos',    name: 'Torino Stratos HF (1976, supercarmodels)' },
+    { v: 'rally_escort1800', name: 'FMC Mk2 RS1800 (1979, supercarmodels)' },
+    { v: 'rally_fiat131',    name: 'Piemonte 131 Rally (1978, supercarmodels)' },
+    { v: 'rally_e30',        name: 'Bavaria E30 Rally (1988, supercarmodels)' },
+    { v: 'rally_porsche911', name: 'Boxer 911 SC RS Rally (1984, supercarmodels)' },
+    { v: 'rally_r5turbo',    name: 'Garonne R5 Turbo (1982, supercarmodels)' },
+    { v: 'rally_alpine',     name: 'Garonne A110 1600S (1973, supercarmodels)' },
+    { v: 'rally_fulvia',     name: 'Torino Fulvia HF (1972, supercarmodels)' },
+    { v: 'rally_mini',       name: 'Albion 1275 S (1965, supercarmodels)' },
+    // PR Gnen54 (25.12.2026): Baja, siehe img/autos/baja/LIZENZ.txt
+    { v: 'baja',             name: 'Hansa Baja (Gnen54, WIP)' },
   ];
   const VF_RALLYE_MODELL_PFADE = {};
   VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + a.v + '/'; });
@@ -73570,10 +73658,8 @@
     if (u.dreh) {
       const frac = Math.max(0, Math.min(1, st.rpmFrac || 0));
       const segs = Math.round(frac * 20);
-      if (ua.ds !== segs) { ua.ds = segs; u.dreh.style.setProperty('--p', (segs / 20).toFixed(2)); }
+      if (ua.ds !== segs) { ua.ds = segs; u.dreh.style.setProperty('--f', (segs / 20).toFixed(2)); }
     }
-    if (u.tank) set(u.tank, 'tk', '100 %');
-    if (u.tankBar) u.tankBar.style.transform = 'scaleX(1)';
   }
 
   function vfRallyePollerSchritt(R, dt, carX, carY, carZ, carH, carVx, carVz, vMs, nr) {
@@ -95676,6 +95762,11 @@
   // Auto 1, weil nur Auto 1 in die Box fahren kann.
   function fuelTankTick(throttle, wer) {
     if (rennPauseAktiv()) return;
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye) {
+      physEngine.state.fuelLoad = 0;
+      fuelLastTickTime = rennZeitJetzt();
+      return;
+    }
     if (wer >= 2) return tankTickVon(zusatzPlatz(wer), throttle);
     const now = rennZeitJetzt();
     if (fuelLastTickTime !== null && pitState !== 'servicing') {
@@ -110773,12 +110864,12 @@
   };
   // Gesprochen, nicht geschrieben: "911" liest die deutsche Stimme sonst "neunhundertelf".
   const RENNSTAND_MODELLWORT = {
-    de: { '': 'Wagen', bmw: 'BMW', porsche911: 'Porsche Neun Elf', fordmustang: 'Ford Mustang',
-          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
-          redbull: 'Red Bull', vwkaefer: 'VW Käfer' },
-    en: { '': 'car', bmw: 'BMW', porsche911: 'Porsche nine eleven', fordmustang: 'Ford Mustang',
-          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
-          redbull: 'Red Bull', vwkaefer: 'Volkswagen Beetle' },
+    de: { '': 'Wagen', bmw: 'Bavaria', porsche911: 'Boxer Neun Elf', fordmustang: 'FMC Stallion',
+          ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
+          redbull: 'Formel GP', vwkaefer: 'Hansa 1303' },
+    en: { '': 'car', bmw: 'Bavaria', porsche911: 'Boxer nine eleven', fordmustang: 'FMC Stallion',
+          ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
+          redbull: 'Formula GP', vwkaefer: 'Hansa 1303' },
   };
   // Das Auto, wie es angesagt wird. Fahrername: nur der Name, ohne Farbe und ohne "Spieler eins" - der Name sagt schon, wer es ist.
   // Autobezeichnung: der Name steht an der Stelle der Marke ("Spieler 2, der rote Porsche s42"). x: { farbeId | farbe, modellId, alias, nr | role }
@@ -110893,8 +110984,8 @@
     }
   }
 
-  const RENNSTAND_PROBE = { de: 'Nach 5 Runden: Es führt der rote Porsche Neun Elf. Dahinter mit 3,4 Sekunden Rückstand, der blaue BMW.',
-    en: 'After 5 laps: In the lead is the red Porsche Nine Eleven. Next, 3.4 seconds behind, the blue BMW.' };
+  const RENNSTAND_PROBE = { de: 'Nach 5 Runden: Es führt der rote Boxer Neun Elf. Dahinter mit 3,4 Sekunden Rückstand, der blaue Bavaria.',
+    en: 'After 5 laps: In the lead is the red Boxer Nine Eleven. Next, 3.4 seconds behind, the blue Bavaria.' };
 
   function rennstandTestSetBusy(busy) {
     const button = $('setting-announce-stand-test');
@@ -112180,7 +112271,7 @@
     amg_gt3:   { schleifen: 'amggt3', bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'offen', knallen: 0.55, ansaugen: 0.2, rohr: 1.4, groesse: 1.05, ungleich: 0.282, bankweg: 2, rau: 2.8, schub: 9, anstieg: 4, leer: 13, farbe: [9, 9, 1, -4, -9.5, 2, -3.5, -9.5, -14, -18, -18, -18] },
     amg_gt3_dunkel: { schleifen: 'c5r', bau: 'V8', folge: 'ABAABABB', liter: 6.2, bohrung: 102.2, hub: 94.6, leerlauf: 1200, begrenzer: 7600, auspuff: 'dumpf', knallen: 0.75, rohr: 1.9, groesse: 1.2, bass: 2, ungleich: 0.13, bankweg: 2.8, rau: 1.7, schub: 6, anstieg: 3, leer: 13, farbe: [9, 9, 3, -6, -10.5, -10, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
     f296gt3:   { bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1400, begrenzer: 8000, lader: 1.3, auspuff: 'offen', knallen: 0.63, rohr: 0.6, groesse: 0.9, ungleich: 0.004, rau: 0.4, schub: 13, anstieg: 6, leer: 19, farbe: [-9, -9, -9, -9, -5, 6.5, 3.5, -6, -12, -18, -18, -18], fern: 0.85, autos: ['ferrari296gt3'] },
-    f499p:     { name: 'Ferrari 499P LMH (3,0 l V6 Biturbo)', bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1600, begrenzer: 8500, lader: 1.45, auspuff: 'offen', knallen: 0.58, ansaugen: 0.45, rohr: 0.58, groesse: 0.88, ungleich: 0.004, rau: 0.6, schub: 14, anstieg: 7, leer: 18, farbe: [-9, -9, -9, -8, -4, 7.0, 4.5, -4, -10, -16, -18, -18], fern: 0.85, autos: ['ferrari499p'] },
+    f499p:     { name: 'Cavallo 499P LMH (3,0 l V6 Biturbo)', bau: 'V6', liter: 3.0, bohrung: 88, hub: 82, leerlauf: 1600, begrenzer: 8500, lader: 1.45, auspuff: 'offen', knallen: 0.58, ansaugen: 0.45, rohr: 0.58, groesse: 0.88, ungleich: 0.004, rau: 0.6, schub: 14, anstieg: 7, leer: 18, farbe: [-9, -9, -9, -8, -4, 7.0, 4.5, -4, -10, -16, -18, -18], fern: 0.85, autos: ['ferrari499p'] },
     huracan:   { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8700, auspuff: 'offen', knallen: 0.59, ansaugen: 0.4, rohr: 0.7, groesse: 0.92, farbe: 'blechern', autos: ['audir8lms'] },
     huracan_gt3_evo: { schleifen: 'huracan', bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1400, begrenzer: 8600, auspuff: 'renn', knallen: 0.45, ansaugen: 0.6, rohr: 1.0, groesse: 1.05, farbe: 'scharf', autos: ['huracangt3'] },
     vantagegt3: { bau: 'V8-X', folge: 'ABAABABB', liter: 4.0, bohrung: 83, hub: 92, leerlauf: 1200, begrenzer: 7200, lader: 1.2, auspuff: 'kernig', knallen: 0.65, rohr: 1.4, farbe: 'hohl', autos: ['vantagegte'] },
@@ -112190,9 +112281,9 @@
     // Historische Rennwagen
     gt40:      { bau: 'V8', folge: 'ABABABAB', liter: 4.7, bohrung: 101.6, hub: 72.9, leerlauf: 900, begrenzer: 6500, auspuff: 'offen', knallen: 0.54, ansaugen: 0.4, mechanik: 0.4, rohr: 0.9, kruemmer: 0.95, ungleich: 0.006, unrund: 0.7, groesse: 1.1, bankweg: 0.3, rau: 4.1, schub: 6, anstieg: 7, leer: 14, farbe: [-6, -6, -6, 4.5, -10.5, 9, 2, -1, -1.5, -3, 0.5, -10.5] },   // ueber Kreuz gefuehrte Kruemmer
     lolat70:   { bau: 'V8', folge: 'ABBABAAB', liter: 5.0, bohrung: 101.6, hub: 76.2, leerlauf: 1000, begrenzer: 7000, auspuff: 'offen', knallen: 0.59, ansaugen: 0.55, mechanik: 0.4, kruemmer: 0.78, rohr: 0.75, groesse: 1.12, ungleich: 0.22, unrund: 0.7, bankweg: 2.0, rau: 5.8, schub: 7, anstieg: 6, leer: 14, farbe: [7, 4.5, 9, 2, -6.5, 3, -4.5, -10.5, -14.5, -17, -18, -18], autos: ['lolat70'] },
-    porsche917k: { name: 'Porsche 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.65, kruemmer: 0.48, rohr: 0.65, groesse: 0.94, ungleich: 0.09, unrund: 0.55, bankweg: 0.8, rau: 5.5, schub: 8, anstieg: 8, leer: 15, fern: 0.7, farbe: [-4, 1, 6.5, 3.5, -8.5, 6, 1.5, -6.5, -12, -15, -17, -18], autos: ['porsche917k'] },
-    ferrari512bb: { name: 'Ferrari 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.3, rohr: 1.45, groesse: 1.08, ungleich: 0.03, unrund: 0.4, bankweg: 0.5, rau: 3.4, schub: 9, anstieg: 8, leer: 16, fern: 0.82, farbe: [3, 6, 7.5, 1, -7, -1, 5.5, -4, -10.5, -14.5, -17, -18], autos: ['ferrari512bb'] },
-    f330p4:    { name: 'Ferrari 412P / 330 P4 (4,0 l V12)', bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf', autos: ['ferrari412p'] },
+    porsche917k: { name: 'Boxer 917K (4,5 l B12)', bau: 'V12', liter: 4.5, bohrung: 85, hub: 66, leerlauf: 1800, begrenzer: 8600, auspuff: 'offen', knallen: 0.65, ansaugen: 0.55, mechanik: 0.65, kruemmer: 0.48, rohr: 0.65, groesse: 0.94, ungleich: 0.09, unrund: 0.55, bankweg: 0.8, rau: 5.5, schub: 8, anstieg: 8, leer: 15, fern: 0.7, farbe: [-4, 1, 6.5, 3.5, -8.5, 6, 1.5, -6.5, -12, -15, -17, -18], autos: ['porsche917k'] },
+    ferrari512bb: { name: 'Cavallo 512 BB LM (4,9 l B12)', bau: 'V12', liter: 4.94, bohrung: 82, hub: 78, leerlauf: 1400, begrenzer: 7400, auspuff: 'renn', knallen: 0.58, ansaugen: 0.5, mechanik: 0.3, rohr: 1.45, groesse: 1.08, ungleich: 0.03, unrund: 0.4, bankweg: 0.5, rau: 3.4, schub: 9, anstieg: 8, leer: 16, fern: 0.82, farbe: [3, 6, 7.5, 1, -7, -1, 5.5, -4, -10.5, -14.5, -17, -18], autos: ['ferrari512bb'] },
+    f330p4:    { name: 'Cavallo 412P / 330 P4 (4,0 l V12)', bau: 'V12', liter: 4.0, bohrung: 77, hub: 71, leerlauf: 1400, begrenzer: 8200, auspuff: 'offen', knallen: 0.6, ansaugen: 0.6, mechanik: 0.3, rohr: 0.9, groesse: 0.88, farbe: 'scharf', autos: ['ferrari412p'] },
     mc12:      { bau: 'V12', liter: 6.0, bohrung: 92, hub: 75.2, leerlauf: 1300, begrenzer: 7800, auspuff: 'renn', knallen: 0.56, ansaugen: 0.3, rohr: 1.2, groesse: 1.02, farbe: 'nasal' },
     listerstorm: { bau: 'V12', liter: 7.0, bohrung: 94, hub: 84, leerlauf: 1100, begrenzer: 8000, auspuff: 'kurz', knallen: 0.6, rohr: 1.3, groesse: 1.2, ungleich: 0.054, bankweg: 1.2, rau: 0.7, schub: 9, anstieg: 6, farbe: [9, 9, 9, 0.5, -7.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5, -10.5] },
     p935k4:    { bau: 'B6', liter: 3.2, bohrung: 95, hub: 74.4, leerlauf: 1200, begrenzer: 8500, lader: 1.6, auspuff: 'kurz', knallen: 0.51, enden: 1, vereint: true, rohr: 0.7, groesse: 1.1, mechanik: 0.3, rau: 1.4, farbe: 'heiser' },
@@ -112207,7 +112298,7 @@
     kaefer1300: { bau: 'B4-gleich', liter: 1.3, bohrung: 77, hub: 69, verdichtung: 7.3, leerlauf: 850, begrenzer: 4200, auspuff: 'topf', knallen: 0.25, rohr: 0.6, unrund: 0.8, mechanik: 1.0, ungleich: 0.14, farbe: 'blechern' },
     fusca1500: { bau: 'B4-gleich', liter: 1.5, bohrung: 83, hub: 69, leerlauf: 850, begrenzer: 7500, auspuff: 'topf', knallen: 0.12, rohr: 0.9, unrund: 0.7, mechanik: 0.5, ansaugen: 0.4, groesse: 1.15, ungleich: 0.033, rau: 3.6, schub: 7, leer: 12, anstieg: 5, farbe: [-6, -6, -6, -6, -7, 4, 4, -4, 1.5, 4, -9.5, -10.5] },
     boxster986: { bau: 'B6', liter: 2.5, bohrung: 85.5, hub: 72, leerlauf: 850, begrenzer: 6900, auspuff: 'serie', knallen: 0.34, rohr: 1.4, groesse: 0.92, ansaugen: 0.2, enden: 1, vereint: true, rau: 0.3, schub: 12, anstieg: 9, leer: 19, laut: -2, farbe: [8.5, 9, 9, 8.5, -6.5, -7.5, -10.5, -14, -18, -18, -18, -18], ungleich: 0.004 },
-    rb26dett:  { name: 'Nissan Skyline GT-R R34 (2,6 l R6 Biturbo)', bau: 'R6', liter: 2.6, bohrung: 86, hub: 73.7, leerlauf: 950, begrenzer: 8500, lader: 1.5, auspuff: 'offen', knallen: 0.74, ansaugen: 0.72, mechanik: 0.28, kruemmer: 0.36, saugrohr: 0.24, rohr: 1.8, groesse: 0.94, ungleich: 0.04, sammel: [0.34, 0.56], rau: 4.8, schub: 10, anstieg: 8, leer: 16, fern: 0.82, farbe: [4.5, 6.0, 2.0, -2.0, 2.0, 6.5, 8.5, 6.0, 1.0, -4.5, -10.5, -15], autos: ['gtr_r34'] },
+    rb26dett:  { name: 'Kurogane R34 Turbo (2,6 l R6 Biturbo)', bau: 'R6', liter: 2.6, bohrung: 86, hub: 73.7, leerlauf: 950, begrenzer: 8500, lader: 1.5, auspuff: 'offen', knallen: 0.74, ansaugen: 0.72, mechanik: 0.28, kruemmer: 0.36, saugrohr: 0.24, rohr: 1.8, groesse: 0.94, ungleich: 0.04, sammel: [0.34, 0.56], rau: 4.8, schub: 10, anstieg: 8, leer: 16, fern: 0.82, farbe: [4.5, 6.0, 2.0, -2.0, 2.0, 6.5, 8.5, 6.0, 1.0, -4.5, -10.5, -15], autos: ['gtr_r34'] },
     // Die Autos aus Speed Dreams (nur die Namen; auch ihr Klang ist gerechnet)
     sd_v8gt:    { bau: 'V8-flach', liter: 3.4, bohrung: 93, hub: 62.6, leerlauf: 1300, begrenzer: 9000, auspuff: 'offen', knallen: 0.45, rohr: 1.5, groesse: 0.9, ansaugen: 0.2, farbe: 'scharf' },
     sd_v10:     { bau: 'V10', liter: 5.2, bohrung: 84.5, hub: 92.8, leerlauf: 1200, begrenzer: 8500, auspuff: 'sport', knallen: 0.35, ansaugen: 0.3, rohr: 1.3, farbe: 'nasal' },
@@ -112278,7 +112369,7 @@
     amg_gt3: '1dxasth 312 304 296 287 278 269 256 240 223 212 212 227 242 252 249 327 305 278 264 260 384 347 283 239 226',
     amg_gt3_dunkel: 'kfzcm3 267 245 225 169 194 184 171 147 137 172 201 191 178 166 157 249 176 192 212 196 292 243 236 227 208',
     f296gt3: '17c01i4 445 429 426 426 415 394 362 334 312 294 273 260 250 260 243 497 418 329 271 242 443 345 270 211 171',
-    f499p: '1rd79qp 409 401 396 391 383 368 326 281 255 231 203 202 199 198 192 469 374 286 240 218 423 307 221 182 165',
+    f499p: 'midgro 409 401 396 391 383 368 326 281 255 231 203 202 199 198 192 469 374 286 240 218 423 307 221 182 165',
     huracan: '1mwp1p3 390 369 352 329 295 256 165 229 255 253 239 203 203 197 198 442 336 250 222 219 351 258 211 175 155',
     huracan_gt3_evo: '1vpqxn3 364 343 319 305 313 265 238 218 226 244 237 230 226 228 232 390 310 220 194 234 364 246 183 161 161',
     vantagegt3: 'zmegp 402 409 419 426 417 416 331 375 330 320 304 303 301 301 300 452 430 397 378 376 460 382 307 304 303',
@@ -112287,9 +112378,9 @@
     impalanascar: '8hmy90 334 280 334 326 321 297 265 235 209 192 181 181 189 200 209 380 298 234 219 225 333 256 214 197 174',
     gt40: 'ub1a3v 354 341 328 299 273 209 249 228 243 252 251 229 193 125 142 383 330 259 264 265 356 329 292 276 281',
     lolat70: '1n6d6rp 304 292 275 253 235 226 226 223 219 210 203 200 199 214 223 330 292 253 251 263 371 312 261 248 251',
-    porsche917k: '7dvmer 351 342 334 323 311 300 286 277 261 241 216 198 184 172 159 323 293 244 195 165 310 269 203 153 131',
-    ferrari512bb: '1ahvy2u 350 334 312 261 276 267 245 206 145 154 158 172 189 206 224 350 250 233 226 230 297 226 185 188 187',
-    f330p4: '55ki8k 362 352 343 332 329 318 298 247 175 197 199 210 225 241 249 330 308 289 272 264 269 242 217 205 197',
+    porsche917k: '18k84uj 351 342 334 323 311 300 286 277 261 241 216 198 184 172 159 323 293 244 195 165 310 269 203 153 131',
+    ferrari512bb: '13j46kz 350 334 312 261 276 267 245 206 145 154 158 172 189 206 224 350 250 233 226 230 297 226 185 188 187',
+    f330p4: 'kqity9 362 352 343 332 329 318 298 247 175 197 199 210 225 241 249 330 308 289 272 264 269 242 217 205 197',
     mc12: 'd1ntim 416 336 269 260 269 280 278 274 57 157 164 152 198 205 135 415 234 241 146 117 332 241 172 147 142',
     listerstorm: 'hmgrdr 346 332 297 268 153 315 322 295 273 267 270 268 284 245 268 301 292 290 289 286 398 311 224 234 259',
     p935k4: '1erkopr 380 377 373 365 356 343 325 304 282 261 242 226 215 206 202 343 326 303 283 269 272 263 248 230 219',
@@ -112303,7 +112394,7 @@
     kaefer1300: '14c4kqx 320 314 300 274 246 226 218 216 208 192 174 166 168 172 176 314 284 231 188 200 238 233 232 225 225',
     fusca1500: 'elrk9x 319 302 280 277 277 253 233 219 216 221 226 232 231 233 230 360 298 251 248 257 398 309 247 226 219',
     boxster986: '3os5fl 317 319 300 274 269 208 249 291 247 231 251 274 291 298 300 363 276 219 254 284 315 226 136 194 228',
-    rb26dett: '1gcfdwj 356 329 314 302 295 279 255 222 192 162 134 110 89 78 73 349 310 260 243 255 318 276 211 153 119',
+    rb26dett: 'c68xhk 356 329 314 302 295 279 255 222 192 162 134 110 89 78 73 349 310 260 243 255 318 276 211 153 119',
     sd_v8gt: '1no0s6l 394 323 332 321 306 284 255 236 205 195 195 216 231 239 242 436 343 241 242 267 397 284 202 168 149',
     sd_v10: '1e5lk2p 386 379 363 341 304 295 226 266 272 278 269 262 257 263 247 431 328 234 201 209 418 259 214 205 191',
     sd_v8muscle: 'dvd1nd 385 368 337 321 299 280 264 253 244 233 225 220 217 214 214 390 340 271 237 245 406 335 274 239 220',
@@ -115913,15 +116004,15 @@
   // Fahrzeugidentitaet, unabhaengig von Alias, Motorsound und Physik.
   const CAR_MODELLE = [
     { id: '', name: 'Nicht zugeordnet' },
-    { id: 'bmw', name: 'BMW' },
-    { id: 'porsche911', name: 'Porsche 911' },
-    { id: 'fordmustang', name: 'Ford Mustang' },
-    { id: 'ferrari', name: 'Ferrari' },
-    { id: 'audi', name: 'Audi' },
-    { id: 'mclaren', name: 'McLaren' },
-    { id: 'mercedes', name: 'Mercedes' },
-    { id: 'redbull', name: 'Red Bull' },
-    { id: 'vwkaefer', name: 'VW Käfer' },
+    { id: 'bmw', name: 'Bavaria' },
+    { id: 'porsche911', name: 'Boxer 911' },
+    { id: 'fordmustang', name: 'FMC Stallion' },
+    { id: 'ferrari', name: 'Cavallo' },
+    { id: 'audi', name: 'Vektor' },
+    { id: 'mclaren', name: 'Apex GT' },
+    { id: 'mercedes', name: 'Mercora' },
+    { id: 'redbull', name: 'Formel GP' },
+    { id: 'vwkaefer', name: 'Hansa 1303' },
   ];
   const CAR_MODELL_BILD = {
     bmw: 'img/autos/bmwm4gt3/vorschau.webp',
@@ -131430,7 +131521,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // ---- Garage mit Schein-Autos (v0.9.12): fuer Sichtpruefung und Selbsttests der Garage.
     // Die Autos haben keine Verbindung (rx/tx fehlen); garageProbeWeg() nimmt sie wieder heraus.
     garageProbe(n) {
-      const namen = ['Porsche 911', 'BMW M4', 'Mustang', 'Ferrari 296'];
+      const namen = ['Boxer 911', 'Bavaria M4', 'FMC Stallion', 'Cavallo 296'];
       const farben = ['gruen', 'gelb', 'blau', 'rot'];
       for (let i = 0; i < (n || 3); i++) {
         garage.push({ role: i === 0 ? 'player' : 'ghost', device: { id: 'probe-garage-' + i, name: 'Probe' },
@@ -132790,10 +132881,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           alias: name, color, tag: 'P' + nr, rx: { battery: bat },
           race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })) }, testSenke: []
         });
-        const c1 = mk(1, 'Porsche GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
-        const c2 = mk(2, 'Audi RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
-        const c3 = mk(3, 'BMW M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
-        const c4 = mk(4, 'Maserati MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
+        const c1 = mk(1, 'Boxer GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
+        const c2 = mk(2, 'Vektor RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
+        const c3 = mk(3, 'Bavaria M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
+        const c4 = mk(4, 'Valenti MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
         garage.length = 0; garage.push(c1, c2, c3, c4);
         raceLapTimes.length = 0; c1.race.laps.forEach((l) => raceLapTimes.push(l));
         playerCar = c1; z2.car = c2; z3.car = c3; z4.car = c4;
@@ -140143,26 +140234,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // 'lader' merkt an, wo dieses Modell etwas nicht kann: es hat keinen Lader. Geometrie,
   // Kurbelwelle und Zuendfolge stimmen, der Ladedruck fehlt.
   const MW_PRESETS = [
-    { id: 'c6r', name: 'Corvette C6.R', motor: 'LS7.R 7.0 V8, Cross-Plane, OHV',
+    { id: 'c6r', name: 'Vulture C6.R', motor: 'LS7.R 7.0 V8, Cross-Plane, OHV',
       cyl: 8, layout: 'v', crank: 'cross', rpm: 7200,
       order: [1, 8, 7, 2, 6, 5, 4, 3], banking: 'oddeven', lader: false,
       // Tiefer Cross-Plane-Bass: langes Rohr, breiter Impuls, viel Saettigung. Der LS ist
       // ein Stossstangenmotor, also darf der Ventiltrieb hoerbar sein.
       gewaehlt: { pipe: 30, pulse: 4.2, decay: 165, drive: 3.4, clatter: 0.22,
                   scatter: 0.014, intake: 0.20, load: 1 } },
-    { id: 'z06gt3r', name: 'Corvette Z06 GT3.R', motor: 'LT6.R 5.5 V8, Flat-Plane, DOHC',
+    { id: 'z06gt3r', name: 'Vulture C8.R GT3', motor: 'LT6.R 5.5 V8, Flat-Plane, DOHC',
       cyl: 8, layout: 'v', crank: 'even', rpm: 8600,
       order: [1, 4, 3, 6, 8, 5, 2, 7], banking: 'oddeven', lader: false,
       // Flat-Plane heisst hier 'even': beide Baenke zuenden gleichmaessig, daraus kommt das
       // Kreischen statt des Blubberns. Kurzes Rohr, schmaler Impuls, wenig Saettigung.
       gewaehlt: { pipe: 19, pulse: 2.4, decay: 105, drive: 2.2, clatter: 0.10,
                   scatter: 0.010, intake: 0.34, load: 1 } },
-    { id: 'amggt3', name: 'Mercedes-AMG GT3', motor: 'M159 6.2 V8, Cross-Plane, DOHC',
+    { id: 'amggt3', name: 'Mercora GT3', motor: 'M159 6.2 V8, Cross-Plane, DOHC',
       cyl: 8, layout: 'v', crank: 'cross', rpm: 7700,
       order: [1, 5, 4, 2, 6, 3, 7, 8], banking: 'half', lader: false,
       gewaehlt: { pipe: 27, pulse: 3.8, decay: 150, drive: 3.0, clatter: 0.14,
                   scatter: 0.012, intake: 0.26, load: 1 } },
-    { id: 'f296gt3', name: 'Ferrari 296 GT3', motor: 'F163CE 3.0 V6 120 Grad, Twin-Turbo',
+    { id: 'f296gt3', name: 'Cavallo 296 GT3', motor: 'F163CE 3.0 V6 120 Grad, Twin-Turbo',
       cyl: 6, layout: 'v', crank: 'even', rpm: 8000,
       order: [1, 2, 3, 4, 5, 6], banking: 'oddeven', lader: true,
       // Ohne Lader bleibt der schmale, hohe Ton eines gleichmaessig zuendenden V6. Der
@@ -140170,21 +140261,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Zugestaendnis an das fehlende Modell, keine Nachbildung.
       gewaehlt: { pipe: 17, pulse: 2.2, decay: 95, drive: 2.0, clatter: 0.08,
                   scatter: 0.009, intake: 0.42, load: 1 } },
-    { id: 'm4gt3', name: 'BMW M4 GT3', motor: 'P58 3.0 Reihensechser, Twin-Turbo',
+    { id: 'm4gt3', name: 'Bavaria M4 GT3', motor: 'P58 3.0 Reihensechser, Twin-Turbo',
       cyl: 6, layout: 'inline', crank: 'even', rpm: 7200,
       order: [1, 5, 3, 6, 2, 4], banking: 'half', lader: true,
       // Ein Reihensechser hat einen Kruemmer und zuendet alle 120 Grad. Deshalb klingt er
       // glatt, und deshalb braucht er kein Klappern, um Charakter zu haben.
       gewaehlt: { pipe: 21, pulse: 2.8, decay: 120, drive: 2.4, clatter: 0.07,
                   scatter: 0.008, intake: 0.38, load: 1 } },
-    { id: 'huracan', name: 'Huracan GT3 / R8 LMS', motor: '5.2 V10 90 Grad, Split-Pin, DOHC',
+    { id: 'huracan', name: 'Torero V10 GT3 / Vektor R8', motor: '5.2 V10 90 Grad, Split-Pin, DOHC',
       cyl: 10, layout: 'v', crank: 'even', rpm: 8700,
       order: [1, 6, 5, 10, 2, 7, 3, 8, 4, 9], banking: 'half', lader: false,
       // Zehn Zuendungen auf 720 Grad sind 144 Grad Abstand, und die Split-Pin-Kurbelwelle
       // verteilt sie sauber auf beide Baenke. Hohe Zuendrate, kurzes Rohr, kaum Saettigung.
       gewaehlt: { pipe: 16, pulse: 2.0, decay: 90, drive: 1.9, clatter: 0.09,
                   scatter: 0.008, intake: 0.30, load: 1 } },
-    { id: 'vantagegt3', name: 'Aston Martin Vantage GT3',
+    { id: 'vantagegt3', name: 'Archer V8 GT3',
       motor: 'M177 4.0 V8, Cross-Plane, Twin-Turbo',
       cyl: 8, layout: 'v', crank: 'cross', rpm: 7200,
       order: [1, 5, 4, 2, 6, 3, 7, 8], banking: 'half', lader: true,
@@ -171642,7 +171733,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     pruef('Intro', 'intro', { nr: 3, von: 6, ev, ballast: true }, 'de', 'Event 3 von 6. Rennen über 15 Runden. Bei Regen. Mit Erfolgsballast.');
     pruef('Intro Quali', 'intro', { nr: 1, von: 2, ev: Object.assign(meisterEventNeu(), { format: 'qualifying', umfang: 1 }) }, 'en', 'Event 1 of 2. Qualifying. One minute.');
     const rot = { key: 'c:p', name: 'P', rolle: 'player', farbeId: 'rot', modellId: 'porsche911', alias: '' };
-    pruef('Sieger', 'sieger', { nr: 3, x: rot }, 'de', 'Sieger von Event 3: Spieler 1, der rote Porsche Neun Elf.');
+    pruef('Sieger', 'sieger', { nr: 3, x: rot }, 'de', 'Sieger von Event 3: Spieler 1, der rote Boxer Neun Elf.');
     const npc = { key: 'c:n', name: 'N', rolle: 'ghost', farbeId: 'blau', modellId: '', alias: '' };
     pruef('Meister', 'abschluss', { x: npc, pkt: 75 }, 'de', 'Meister ist der blaue Wagen! Mit 75 Punkten.');
     pruef('ein Punkt', 'abschluss', { x: npc, pkt: 1 }, 'en', 'The champion is the blue car! With one point.');
@@ -171690,7 +171781,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       meisterWerten();
       const log1 = meisterAnsageLog.slice(merk.lg);
       const s1 = log1.find((x) => x.art === 'sieger');
-      if (!s1 || !/^(Sieger von Event|Winner of event) 1: .*Ferrari\.$/.test(s1.text)) f.push('Sieger Event 1: ' + JSON.stringify(s1));
+      if (!s1 || !/^(Sieger von Event|Winner of event) 1: .*Cavallo\.$/.test(s1.text)) f.push('Sieger Event 1: ' + JSON.stringify(s1));
       if (log1.some((x) => x.art === 'abschluss')) f.push('Abschluss schon nach Event 1');
       if (!alt.length) f.push('Event-Ende-Ansage fehlt');
       // Letztes Event: B gewinnt, A hat die schnellste Runde und bleibt Gesamtsieger (26 + 19 = 45 gegen 18 + 25 = 43).
@@ -171701,10 +171792,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       meisterWerten();
       const log2 = meisterAnsageLog.slice(merk.lg + log1.length);
       const s2 = log2.find((x) => x.art === 'sieger'), ab = log2.find((x) => x.art === 'abschluss');
-      if (!s2 || !/(Spieler|player) 1, .*Audi\.$/.test(s2.text)) f.push('Sieger Event 2: ' + JSON.stringify(s2));
+      if (!s2 || !/(Spieler|player) 1, .*Vektor\.$/.test(s2.text)) f.push('Sieger Event 2: ' + JSON.stringify(s2));
       const top = meisterTabelle(meister.lauf)[0];
       if (!top || top.key !== 'c:a') f.push('Gesamtsieger ' + (top && top.key));
-      if (!ab || !ab.fanfare || !/Ferrari!/.test(ab.text) || ab.text.indexOf(' ' + top.pkt + ' ') < 0) f.push('Abschluss: ' + JSON.stringify(ab));
+      if (!ab || !ab.fanfare || !/Cavallo!/.test(ab.text) || ab.text.indexOf(' ' + top.pkt + ' ') < 0) f.push('Abschluss: ' + JSON.stringify(ab));
       if (alt.length) f.push('"Meisterschaft vorbei" trotz Abschluss: ' + alt.join());
       if (reihe.join() !== 'meister-sieger,meister-sieger,meister-abschluss') f.push('Schlange: ' + reihe.join());
     } finally {
@@ -172467,8 +172558,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       { platz: 4, role: 'ghost', farbeId: 'blau', modellId: 'audi', rundenZurueck: 1, msZurueck: null },
     ];
     const ist = rennstandText(rows, 3, true, 'de');
-    const soll = 'Gewonnen hat Spieler 1, der rote Ferrari! Dahinter mit 5 Sekunden Rückstand, der gelbe Porsche Neun Elf. '
-      + 'Auf Platz drei mit einer Runde Rückstand, Spieler 3, der BMW.';
+    const soll = 'Gewonnen hat Spieler 1, der rote Cavallo! Dahinter mit 5 Sekunden Rückstand, der gelbe Boxer Neun Elf. '
+      + 'Auf Platz drei mit einer Runde Rückstand, Spieler 3, der Bavaria.';
     return { ok: ist === soll, mass: ist };
   });
   stAdd('Rennstand: Ergebnis benutzt Tabellenwertung, keine leeren Teilnehmer', () => {
@@ -172554,8 +172645,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       { platz: 4, farbe: hex('gruen'), modellId: 'audi', rundenZurueck: 2, msZurueck: null },
     ];
     const ist = rennstandText(rows, 3, false, 'de');
-    const soll = 'Nach 3 Runden: Es führt der blaue BMW. Dahinter mit 5 Sekunden Rückstand, der gelbe Porsche Neun Elf. '
-      + 'Auf Platz drei mit einer Runde Rückstand, der rote Ferrari.';
+    const soll = 'Nach 3 Runden: Es führt der blaue Bavaria. Dahinter mit 5 Sekunden Rückstand, der gelbe Boxer Neun Elf. '
+      + 'Auf Platz drei mit einer Runde Rückstand, der rote Cavallo.';
     return { ok: ist === soll, mass: ist };
   });
   stAdd('Rennstand: Sekunden, Minuten und unbekannte Fahrzeuge', () => {
@@ -172638,9 +172729,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       farbe: '#f08a24', role, modellId: 'fordmustang', rundenZurueck: 0, msZurueck: 0 }], 3, true, 'de');
     const ist = [auto('keine', 'player'), auto('mehrfarbig', 'player2'), auto('orange', 'player3'), auto('gelb', 'ghost'), auto('gelb', 'challenger'), auto('gelb', 'none'),
       rennstandText([{ platz: 2, farbeId: 'gelb', role: 'player2', modellId: 'porsche911', rundenZurueck: 0, msZurueck: 5000 }], 3, false, 'de')];
-    const soll = ['Gewonnen hat Spieler 1, der Ford Mustang!', 'Gewonnen hat Spieler 2, der mehrfarbige Ford Mustang!', 'Gewonnen hat Spieler 3, der orangene Ford Mustang!',
-      'Gewonnen hat der gelbe Ford Mustang!', 'Gewonnen hat der gelbe Ford Mustang!', 'Gewonnen hat der gelbe Ford Mustang!',
-      'Nach 3 Runden: Dahinter mit 5 Sekunden Rückstand, Spieler 2, der gelbe Porsche Neun Elf.'];
+    const soll = ['Gewonnen hat Spieler 1, der FMC Stallion!', 'Gewonnen hat Spieler 2, der mehrfarbige FMC Stallion!', 'Gewonnen hat Spieler 3, der orangene FMC Stallion!',
+      'Gewonnen hat der gelbe FMC Stallion!', 'Gewonnen hat der gelbe FMC Stallion!', 'Gewonnen hat der gelbe FMC Stallion!',
+      'Nach 3 Runden: Dahinter mit 5 Sekunden Rückstand, Spieler 2, der gelbe Boxer Neun Elf.'];
     const falsch = ist.filter((x, i) => x !== soll[i]);
     return { ok: !falsch.length, mass: 'Keine Farbe bei keine; Sonderfarbe; Spielerrolle statt Platz; NPC ohne Zusatz' + (falsch.length ? ' || ' + falsch.join(' | ') : '') };
   });
@@ -174549,14 +174640,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       rennstandNamensart = 'auto';
       const auto = rennstandText(rows, 5, true, 'de');
       if (auto.indexOf('Gewonnen hat der rote Porsche!') < 0
-          || auto.indexOf('Spieler 1, der gelbe Ford Mustang.') < 0
+          || auto.indexOf('Spieler 1, der gelbe FMC Stallion.') < 0
           || auto.indexOf('der blaue Max Mustermann') < 0
           || auto.indexOf('1,4 Sekunden Rückstand') < 0) return { ok: false, mass: auto };
       rennstandNamensart = 'fahrer';
       const fahrer = rennstandText(rows, 5, false, 'de');
       if (fahrer.indexOf('Es führt Porsche.') < 0 || /blaue|rote/.test(fahrer)
           || fahrer.indexOf('einer Runde Rückstand, Max Mustermann.') < 0
-          || fahrer.indexOf('der gelbe Ford Mustang') < 0) return { ok: false, mass: fahrer };
+          || fahrer.indexOf('der gelbe FMC Stallion') < 0) return { ok: false, mass: fahrer };
       const en = rennstandText(rows, 5, true, 'en');
       if (en.indexOf('The winner is Porsche!') < 0) return { ok: false, mass: en };
       const ohne = rennstandText(rows, 5, true, 'de', true);   // der Ersatzsatz fuer Geraete ohne Stimme nennt keinen Namen
@@ -176972,9 +177063,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally { rennstandNamensart = merkArt; }
     if (txt !== 'Gelbe Flagge. Unfall: der rote Rot 7.') f.push('Text ' + txt);
     if (txtFahrer !== 'Gelbe Flagge. Unfall: Rot 7.') f.push('Fahrername ' + txtFahrer);
-    if (autoGelbText(x, 'de', true) !== 'Gelbe Flagge. Unfall: der rote BMW.') f.push('ohne Namen ' + autoGelbText(x, 'de', true));
+    if (autoGelbText(x, 'de', true) !== 'Gelbe Flagge. Unfall: der rote Bavaria.') f.push('ohne Namen ' + autoGelbText(x, 'de', true));
     const en = autoGelbText(Object.assign({}, x, { alias: '', nr: 2, sektor: 3 }), 'en');
-    if (en !== 'Yellow flag in sector 3. Accident: player 2, the red BMW.') f.push('EN ' + en);
+    if (en !== 'Yellow flag in sector 3. Accident: player 2, the red Bavaria.') f.push('EN ' + en);
     if (autoGelbBannerText().indexOf('ROT 7') !== 0) f.push('Banner ' + autoGelbBannerText());
     // Kein zweites Gelb fuer dasselbe Auto.
     u.lauf(1000);
@@ -197050,6 +197141,85 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
       if (!VF_SW_WARM_RE.test('countach89')) f.push('countach89 nicht in VF_SW_WARM_RE');
       mass.push('5 Autos (4 GT3 + Countach 5-Gang), 8 Lackierungen, k16 Perf & VR-Cockpits (3 Spiegel+Emissive), PBR ORM+NRM, 0x rolle:licht');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.19: Speed-Dreams Markennamen, 4 bereinigte Original-Lackierungen, 5-Auto-Check, gesplittetes Verfolger-HUD & Rallye ohne Tank/Reifen ----
+  stAdd('v2.1.19: Speed-Dreams Markensystem, 4 Original-Lackierungen, 5-Auto-Cockpit/Haube, Verfolger-HUD-Split & Rallye ohne Tank/Reifen', async () => {
+    const f = [], mass = [];
+    try {
+      // 1. Einheitliche Speed-Dreams-Markennamen in Garage, Rallye & CAR_MODELLE (keine echten Herstellernamen in UI-Listen)
+      const verboten = /\b(Porsche|Ferrari|Lamborghini|Aston Martin|Chevrolet|Corvette|Mercedes-AMG|Maserati|Nissan|Volkswagen|Subaru|Mitsubishi|Toyota|Peugeot|Renault|Lancia|Fiat|Audi|BMW)\b/i;
+      for (const a of vfAutoListe()) {
+        if (verboten.test(a.name)) f.push('Auto-Name mit Realmarke: ' + a.v + '=' + a.name);
+      }
+      for (const a of VF_RALLYE_NUR_AUTOS) {
+        if (verboten.test(a.name)) f.push('Rallye-Name mit Realmarke: ' + a.v + '=' + a.name);
+      }
+      for (const m of CAR_MODELLE) {
+        if (verboten.test(m.name)) f.push('CAR_MODELLE mit Realmarke: ' + m.id + '=' + m.name);
+      }
+      // 2. Alle 4 bereinigten Original-Lackierungen in VF_LIVREES, auto.json & auto_perf.json + Vorschau 4..40 KB
+      const origLivs = [
+        ['vantagegte', 'werk', 'vorschau_werk.webp'],
+        ['corvettec7', 'hawaii10', 'vorschau_hawaii10.webp'],
+        ['audir8lms', 'werk1', 'vorschau_werk1.webp'],
+        ['huracangt3', 'magenta83', 'vorschau_magenta83.webp'],
+      ];
+      for (const [cid, lid, vFn] of origLivs) {
+        if (!(VF_LIVREES[cid] || []).some(([id]) => id === lid)) f.push(cid + ': ' + lid + ' fehlt in VF_LIVREES');
+        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        const e = ((aj.livree || {}).list || []).find((x) => x.id === lid);
+        if (!e) { f.push(cid + ': ' + lid + ' fehlt in auto.json'); continue; }
+        const tr = await fetch('img/autos/' + cid + '/' + e.tex, { method: 'HEAD', cache: 'no-store' });
+        if (!tr.ok) f.push(cid + '/' + e.tex + ' HTTP ' + tr.status);
+        const vb = (await (await fetch('img/autos/' + cid + '/' + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+        if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' Groesse ' + vb);
+      }
+      // 3. Kalibrierte Motorhauben-Kameras & Vantage-Innenraum-Split (fuer sichtbares Cockpit-HUD)
+      const sollHaube = { vantagegte: 0.96, corvettec7: 0.94, audir8lms: 1.26, countach89: 1.18, huracangt3: 1.42 };
+      for (const [cid, vor] of Object.entries(sollHaube)) {
+        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        if (!aj.haube || Math.abs(aj.haube.vor - vor) > 0.02) f.push(cid + ': haube.vor=' + (aj.haube && aj.haube.vor));
+        if (cid === 'vantagegte' && !(aj.teile || []).some((t) => t.name === 'GTE:Cabin_Old_Interior')) {
+          f.push('vantagegte: GTE:Cabin_Old_Interior Split fehlt');
+        }
+      }
+      // 4. Split-HUD-Klasse vf-verfolger-ansicht (aktiv bei verfolger/nah, aus bei haube/cockpit)
+      const kAlt = { schicht: VF.schicht, kam: VF.kamera, zusch: VF.zuschauer, rallye: VF.rallye, aktiv: VF.aktiv };
+      const dummy = document.createElement('div');
+      try {
+        VF.schicht = dummy; VF.zuschauer = false; VF.rallye = null; VF.aktiv = true;
+        VF.kamera = 'verfolger'; vfCockpitHudKlasse();
+        if (!dummy.classList.contains('vf-verfolger-ansicht') || dummy.classList.contains('vf-cockpit-ansicht')) f.push('verfolger ohne vf-verfolger-ansicht');
+        VF.kamera = 'haube'; vfCockpitHudKlasse();
+        if (dummy.classList.contains('vf-verfolger-ansicht')) f.push('haube hat vf-verfolger-ansicht');
+        VF.kamera = 'cockpit'; vfCockpitHudKlasse();
+        if (!dummy.classList.contains('vf-cockpit-ansicht') || dummy.classList.contains('vf-verfolger-ansicht')) f.push('cockpit Klasse falsch');
+        // 5. Rallye: keine Tank- & Reifensimulation, kein Verbrauch, keine Temperatur-/Verschleiss-Aenderung
+        VF.rallye = {};
+        if (vfSpritFaktor() !== 0) f.push('Rallye vfSpritFaktor != 0');
+        if (vfReifenFaktor() !== 0) f.push('Rallye vfReifenFaktor != 0');
+        if (fuelSimOn()) f.push('Rallye fuelSimOn() noch true');
+        if (tyreSimOn()) f.push('Rallye tyreSimOn() noch true');
+        const e = new CarreraPhysicsEngine();
+        e.config.tyreEffect = 2.0; e.config.fuelWeightEffect = 1.0; e.state.driveMode = 'forward';
+        e.state.fuelLoad = 1.0; e.state.tyreTempC = 30; e.state.tyreWear = 0.25;
+        for (let i = 0; i < 30; i++) e.update({ throttle: 1, brake: 0, steering: 0.6, headlights: false }, 0.045);
+        if (e.state.tyreWear !== 0 || e.state.tyreGrip !== 1 || e.state.tyreTempC !== e.config.tyreOptimalC) {
+          f.push('Rallye Reifen-Sim noch aktiv: wear=' + e.state.tyreWear + ' grip=' + e.state.tyreGrip + ' T=' + e.state.tyreTempC);
+        }
+        if (Math.abs(e.state.massFactor - e.state.ballastFaktor) > 1e-6) f.push('Rallye Tankgewicht noch aktiv: mass=' + e.state.massFactor);
+        const fuelVor = fuel;
+        fuelTankTick(1.0, 1);
+        if (fuel !== fuelVor) f.push('Rallye fuelTankTick hat Sprit verbraucht');
+      } finally {
+        VF.schicht = kAlt.schicht; VF.kamera = kAlt.kam; VF.zuschauer = kAlt.zusch; VF.rallye = kAlt.rallye; VF.aktiv = kAlt.aktiv;
+      }
+      mass.push('0 Realmarken in UI, 4 bereinigte Original-Liveries, 5x Haube+Vantage-HUD, Verfolger-HUD-Split, Rallye ohne Tank/Reifen-Sim ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }

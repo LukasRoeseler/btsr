@@ -236,12 +236,12 @@
   };
   // Gesprochen, nicht geschrieben: "911" liest die deutsche Stimme sonst "neunhundertelf".
   const RENNSTAND_MODELLWORT = {
-    de: { '': 'Wagen', bmw: 'BMW', porsche911: 'Porsche Neun Elf', fordmustang: 'Ford Mustang',
-          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
-          redbull: 'Red Bull', vwkaefer: 'VW Käfer' },
-    en: { '': 'car', bmw: 'BMW', porsche911: 'Porsche nine eleven', fordmustang: 'Ford Mustang',
-          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
-          redbull: 'Red Bull', vwkaefer: 'Volkswagen Beetle' },
+    de: { '': 'Wagen', bmw: 'Bavaria', porsche911: 'Boxer Neun Elf', fordmustang: 'FMC Stallion',
+          ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
+          redbull: 'Formel GP', vwkaefer: 'Hansa 1303' },
+    en: { '': 'car', bmw: 'Bavaria', porsche911: 'Boxer nine eleven', fordmustang: 'FMC Stallion',
+          ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
+          redbull: 'Formula GP', vwkaefer: 'Hansa 1303' },
   };
   // Das Auto, wie es angesagt wird. Fahrername: nur der Name, ohne Farbe und ohne "Spieler eins" - der Name sagt schon, wer es ist.
   // Autobezeichnung: der Name steht an der Stelle der Marke ("Spieler 2, der rote Porsche s42"). x: { farbeId | farbe, modellId, alias, nr | role }
@@ -356,8 +356,8 @@
     }
   }
 
-  const RENNSTAND_PROBE = { de: 'Nach 5 Runden: Es führt der rote Porsche Neun Elf. Dahinter mit 3,4 Sekunden Rückstand, der blaue BMW.',
-    en: 'After 5 laps: In the lead is the red Porsche Nine Eleven. Next, 3.4 seconds behind, the blue BMW.' };
+  const RENNSTAND_PROBE = { de: 'Nach 5 Runden: Es führt der rote Boxer Neun Elf. Dahinter mit 3,4 Sekunden Rückstand, der blaue Bavaria.',
+    en: 'After 5 laps: In the lead is the red Boxer Nine Eleven. Next, 3.4 seconds behind, the blue Bavaria.' };
 
   function rennstandTestSetBusy(busy) {
     const button = $('setting-announce-stand-test');

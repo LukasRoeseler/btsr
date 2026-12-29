@@ -4496,27 +4496,27 @@
     // v1.8.206 BESTELLT: klassische gruen-weiss-rote Rennlackierung ("Grün / Weiß", bereinigt ohne Markennamen/Nummern) wieder ergaenzt.
     audirs5: [['weiss', 'Weiß / Rot'], ['schwarz', 'Schwarz / Rot'], ['rot', 'Rot / Weiß'], ['blau', 'Blau / Neongelb'], ['gruen', 'Grün / Weiß']],
     // v1.8.277 / v2.0.22 BESTELLT: Maserati MC12 GT1 (Dave Love SketchFab, CC BY 4.0) mit 6 markenfreien Lackierungen (tools/mc12_livree.py).
-    mc12gt1: [['weissblau', 'Weiß / Blau'], ['afcorse', 'Dunkelblau (AF Corse)'], ['vitaphone', 'Vitaphone (Schwarz / Türkis)'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
+    mc12gt1: [['weissblau', 'Weiß / Blau'], ['afcorse', 'Dunkelblau (Corsa)'], ['vitaphone', 'Schwarz / Türkis'], ['schwarzsilber', 'Schwarz / Silber'], ['blaugelb', 'Dunkelblau / Gelb'], ['rotweiss', 'Rot / Weiß']],
     lolat70: [['rot', 'Rot / Weiß'], ['piper', 'Piper Grün'], ['brg', 'British Racing Green']],
-    // v1.9.77 BESTELLT: Zakspeed Ford Capri Gr. 5 (Tiaan.Pretorius, CC BY 4.0) mit Mampe & D&W Rennlackierungen (tools/capri_livree.py).
-    capri_gr5: [['mampe', 'Mampe'], ['dw', 'D&W']],
-    // v2.0.32 BESTELLT: Corvette C6.R #3 Compuware Lackierung (tools/corvettec6r_livree.py) zusaetzlich zur Basis-Lackierung.
-    corvettec6r: [['compuware', 'Compuware #3']],
-    // v2.0.60 BESTELLT: Corvette Z06 GT3.R (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
+    // v1.9.77 / v2.1.19: FMC Gr. 5 Turbo (Tiaan.Pretorius, CC BY 4.0) mit 2 markenfreien Rennlackierungen.
+    capri_gr5: [['mampe', 'Schwarz / Weiß #52'], ['dw', 'Weiß / Blau #55']],
+    // v2.0.32 / v2.1.19: Vulture C6.R #3 Cortexware Lackierung (markenfrei).
+    corvettec6r: [['compuware', 'Cortexware #3 (Gelb)']],
+    // v2.0.60 BESTELLT: Vulture C8.R GT3 (corvettec8r) 3 markenbereinigte Rennlackierungen (tools/corvettec8r_livree.py).
     corvettec8r: [['gelbschwarz', 'Gelb / Schwarz #81'], ['schwarzgelb', 'Schwarz / Gelb #82'], ['weissrot', 'Weiß / Rot #24']],
-    // v2.0.65 BESTELLT: Ferrari 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
+    // v2.0.65 BESTELLT: Cavallo 412P (1967) 5 markenbereinigte Lackierungen (Weiss/Blau #25, Rot/Blau #26, Rot/Weiss #22, Rot/Gelb #24, Rosso Corsa).
     ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rotweiss', 'Rot / Weiß #22'], ['rotgelb', 'Rot / Gelb #24'], ['rot', 'Rosso Corsa']],
-    // v2.1.14 - v2.1.16 BESTELLT: Markenfreie GT3- & Classic-Lackierungen fuer AMG GT3 Evo (5), AMG GT, BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) - nur eigene Lackierungen.
-    amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)'], ['pink', 'Omega #1 (Pink / Blau)']],
+    // v2.1.14 - v2.1.19: Markenfreie GT3- & Classic-Lackierungen (nur 2 Werks-Omega-Autos: Bavaria #15 & Mercora #77).
+    amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)'], ['pink', 'Vistair #1 (Pink / Blau)']],
     amggt: [['greenhell', 'Green Hell Magno']],
-    bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Omega #99 (Gelb / Silber)']],
+    bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Kronos #99 (Gelb / Silber)']],
     porsche917k: [['fuji05', 'Fuji #05 (Grün / Silber)']],
-    // v2.1.18 BESTELLT: Markenfreie Rennlackierungen & Werkslacke fuer die 5 neuen Sketchfab-Fahrzeuge.
-    vantagegte: [['omega28', 'Omega #28 (Mint / Weiß)']],
-    corvettec7: [['omega13', 'Omega #13 (Blau / Türkis)'], ['flammen9', 'Omega #9 (Flammen)']],
-    audir8lms: [['omega6', 'Omega #6 (Blau / Weiß)']],
+    // v2.1.18 - v2.1.19: Markenfreie Rennlackierungen + bereinigte Original-Lackierungen der 5 neuen Sketchfab-Fahrzeuge.
+    vantagegte: [['omega28', 'Duramex #28 (Mint / Weiß)'], ['werk', 'Werkslack (Smaragdgrün)']],
+    corvettec7: [['omega13', 'KTV #13 (Blau / Türkis)'], ['flammen9', 'Flammen #9 (Rot / Blau)'], ['hawaii10', 'Kailua #701 (Gelb / Blau)']],
+    audir8lms: [['omega6', 'Vektor Sport #6 (Blau / Weiß)'], ['werk1', 'Werkslack #1 (Weiß / Rot)']],
     countach89: [['rosso', 'Rosso Siviglia (Rot)'], ['bianco', 'Bianco Polo (Weiß)'], ['giallo', 'Giallo Fly (Gelb)']],
-    huracangt3: [['omega786', 'Omega #786 (Neongelb / Carbon)']],
+    huracangt3: [['omega786', 'Renzetti #786 (Neongelb / Carbon)'], ['magenta83', 'Magenta #83 (Pink / Schwarz)']],
     spirit300: [['GTR', 'GTR'], ['sport', 'Sport']],
     // v1.6.96: die elf Lackierungen des Archer R-9 (Namen aus Speed Dreams, die Texturen liegen
     // in auto.json unter "livree"; sie ersetzen die Karosserietextur).
@@ -4666,82 +4666,52 @@
     // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
     // der RC Stunt Copter und das RC Flugzeug. Die Vorgabe vfAutoWahl() ist weiter 'v5r' (per Id, nicht per Index).
     const voll = [
-            // v1.6.103: "Porsche 992 GT3 R" von vecarz (Sketchfab, CC BY-NC-SA 4.0), umgewandelt mit tools/glb_auto.py,
-            // siehe img/autos/p992gt3r/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'p992gt3r', name: t('Porsche 992 GT3 R (vecarz, WIP)') },
-            // v1.7.90 BESTELLT: "Mustang as a car" - "Mustang GT3-77" von toddeppe (Sketchfab, CC BY 4.0), aus dem USDZ mit
-            // tools/usdz_glb.py und tools/glb_auto.py, siehe img/autos/mustanggt3/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'mustanggt3', name: t('Mustang GT3 (toddeppe, WIP)') },
-            // v1.6.27: "2019 Audi RS5 DTM" von Dave Love (Sketchfab, CC BY 4.0), umgewandelt mit tools/glb_auto.py, siehe
-            // img/autos/audirs5/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'audirs5', name: t('Audi RS5 DTM 2019 (Dave Love, WIP)') },
-            // v1.8.277 BESTELLT: "Maserati MC12 GT1 mit verschiedenen Lackierungen" - "2005 Maserati MC12 GT1 Redbull" von
-            // Dave Love SketchFab (CC BY 4.0), umgewandelt mit tools/mc12_auto.py & tools/mc12_livree.py (markenfrei), siehe
-            // img/autos/mc12gt1/LIZENZ.txt. WIP: FIA-GT1-Fahrdaten geschaetzt (6.0 l V12, 1150 kg).
-            { v: 'mc12gt1', name: t('Maserati MC12 GT1 (Dave Love, WIP)') },
-            { v: 'bmwm4gt3', name: t('BMW M4 GT3 (WIP)') },
-            { v: 'ferrari296gt3', name: t('Ferrari 296 GT3 (MattDoesBlender, WIP)') },
-            { v: 'corvettec6r', name: t('Chevrolet Corvette C6.R (WIP)') },
-            { v: 'ferrari499p', name: t('Ferrari 499P LMH (vecarz, WIP)') },
-            { v: 'amggt3evo', name: t('Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)') },
-            { v: 'corvettec8r', name: t('Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP)') },
-            { v: 'vantagegte', name: t('Aston Martin Vantage GTE (2020)') },
-            { v: 'corvettec7', name: t('Chevrolet Corvette C7 GT3-R') },
-            { v: 'audir8lms', name: t('Audi R8 LMS GT3 (2015)') },
-            { v: 'huracangt3', name: t('Lamborghini Huracán GT3') },
-            { v: 'gtr_r34', name: t('Nissan Skyline GT-R R34 (Pooya_dh, CC BY 4.0)') },
-            { v: 'countach89', name: t('Lamborghini Countach (1989)') },
-            { v: 'capri_gr5', name: 'Ford Capri Zakspeed Gr. 5 (Tiaan.Pretorius, WIP)' },
-            // v1.7.115 BESTELLT: "Add the F1 car" - "NEW F1 CAR 2026 NEW CAR" von Abu Saif (Sketchfab, CC BY 4.0), mit
-            // tools/f1_auto.py vereinfacht (1,6 Mio. -> 167 000 Dreiecke), eigene UVs und Lackierungen, siehe
-            // img/autos/formel26/LIZENZ.txt. WIP: Fahrdaten geschaetzt (800 kg, viel Abtrieb).
+            // v2.1.19: Einheitliche Speed-Dreams-Marken (Boxer, Vulture, Cavallo, Archer, FMC, Torero, Vektor, Bavaria, Mercora, Valenti, Kurogane, Solis, Hansa).
+            // CC-Namensnennungen bleiben in img/autos/*/LIZENZ.txt unveraendert erhalten.
+            { v: 'p992gt3r', name: t('Boxer 992 GT3 R (vecarz, WIP)') },
+            { v: 'mustanggt3', name: t('FMC Stallion GT3 (toddeppe, WIP)') },
+            { v: 'audirs5', name: t('Vektor RS5 DTM 2019 (Dave Love, WIP)') },
+            { v: 'mc12gt1', name: t('Valenti MC12 GT1 (Dave Love, WIP)') },
+            { v: 'bmwm4gt3', name: t('Bavaria M4 GT3 (WIP)') },
+            { v: 'ferrari296gt3', name: t('Cavallo 296 GT3 (MattDoesBlender, WIP)') },
+            { v: 'corvettec6r', name: t('Vulture C6.R GT1 (WIP)') },
+            { v: 'ferrari499p', name: t('Cavallo 499P LMH (vecarz, WIP)') },
+            { v: 'amggt3evo', name: t('Mercora GT3 Evo 2020 (vecarz, WIP)') },
+            { v: 'corvettec8r', name: t('Vulture C8.R GT3 (vecarz, WIP)') },
+            { v: 'vantagegte', name: t('Archer V8 GTE (2020)') },
+            { v: 'corvettec7', name: t('Vulture C7 GT3-R') },
+            { v: 'audir8lms', name: t('Vektor R8 GT3 (2015)') },
+            { v: 'huracangt3', name: t('Torero V10 GT3') },
+            { v: 'gtr_r34', name: t('Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)') },
+            { v: 'countach89', name: t('Torero Cuneo V12 (1989)') },
+            { v: 'capri_gr5', name: 'FMC Gr. 5 Turbo (Tiaan.Pretorius, WIP)' },
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
-            { v: 'porsche917k', name: t('Porsche 917K (WIP)') },
-            { v: 'ferrari412p', name: t('Ferrari 412P (1967)') },
-            { v: 'ferrari512bb', name: t('Ferrari 512 BB LM (WIP)') },
-            { v: 'ferrarisf26', name: t('Ferrari SF-26 (WIP)') },
-            { v: 'lolat70', name: t('Lola T70 MkIII GT (WIP)') },
-            // PR von gnen54 (07.12.2026): Eigenbauten auf Karosserien von Vehicle World (Freigabe 07.12.2026), siehe
-            // img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'gt3', name: t('Porsche 911 GT3 (Gnen54, WIP)') },
-            { v: 'amggt', name: t('Mercedes-AMG GT (Gnen54, WIP)') },
-            // Eigenbau von Gnen54 (CC BY 4.0), WIP: Fahrdaten geschaetzt, siehe img/autos/kaefer/LIZENZ.txt
-            { v: 'kaefer', name: t('VW Käfer 1303 RS mit Boxster-Motor (Gnen54, WIP)') },
-            // v1.5.104: Eigenbau von Gnen54 auf der Modiplay-MP1-Karosserie (Freigabe Sturmkind, nicht kommerziell),
-            // PR 3 auf Luuke42/omegasim. WIP: Fahrdaten geschaetzt (Lister Storm LMP), siehe img/autos/spider/LIZENZ.txt
+            { v: 'porsche917k', name: t('Boxer 917K (WIP)') },
+            { v: 'ferrari412p', name: t('Cavallo 412P (1967)') },
+            { v: 'ferrari512bb', name: t('Cavallo 512 BB LM (WIP)') },
+            { v: 'ferrarisf26', name: t('Cavallo SF-26 (WIP)') },
+            { v: 'lolat70', name: t('Solis T70 MkIII GT (WIP)') },
+            { v: 'gt3', name: t('Boxer 911 GT3 (Gnen54, WIP)') },
+            { v: 'amggt', name: t('Mercora GT (Gnen54, WIP)') },
+            { v: 'kaefer', name: t('Hansa 1303 RS mit Boxer-Motor (Gnen54, WIP)') },
             { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
-            // v1.5.150: Eigenbau von Gnen54 auf der Vehicle-World-Karosserie (schriftliche Freigabe),
-            // siehe img/autos/caravelle/LIZENZ.txt. WIP: Fahrdaten geschaetzt.
-            { v: 'caravelle', name: t('VW Caravelle Oettinger (Gnen54, WIP)') },
-            // PR von Gnen54 (08.12.2026): Eigenbau (CC BY 4.0) auf derselben Basis wie der Kaefer 1303 RS, tiefergelegt,
-            // dunkelblau mit Laengsstreifen. WIP: Fahrdaten geschaetzt, siehe img/autos/fusca/LIZENZ.txt
-            { v: 'fusca', name: t('VW Fusca 1500 Oettinger (Gnen54, WIP)') },
-            { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Jaguar XJ220, Speed Dreams)' },
-            { v: 'fmcgt4', name: 'FMC GT4 (Ford GT40 Mk1, Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Porsche 911 GT3, Speed Dreams)' },
-            // v1.6.85 (Issue #17): die drei weiteren Speed-Dreams-Autos (Modell und Texturen Free Art
-            // License 1.3, Fahrzeugdaten GPL-2.0-or-later), umgewandelt mit
-            // tools/sd_auto.py, siehe img/autos/<id>/LIZENZ.txt. Jeweils zwei Alternativ-Lackierungen,
-            // wählbar in der Garage in der Farbwahl („Lackfarbe“) - Fahrdaten aus der .xml, kein WIP noetig.
-            { v: 'cavallo360', name: 'Cavallo 360 (Ferrari 360 Modena, Speed Dreams)' },
-            { v: 'nsx', name: 'Murasama NSX (Honda/Acura NSX 1991, Speed Dreams)' },
-            { v: 'spirit300', name: 'Spirit 300 (Lotus M250, Speed Dreams)' },
-            // v1.6.96 BESTELLT: der Archer R-9 (Aston Martin DBR9) aus Speed Dreams, Modell und Texturen
-            // Free Art License 1.3, Fahrzeugdaten GPL-2.0-or-later,
-            // umgewandelt mit tools/sd_auto.py, siehe img/autos/archerr9/LIZENZ.txt. Elf Liveries.
-            { v: 'archerr9', name: 'Archer R-9 (Aston Martin DBR9, Speed Dreams)' },
-            // v1.6.99 BESTELLT: sechs weitere Speed-Dreams-Autos (Modell und Texturen Free Art License 1.3,
-            // Fahrzeugdaten GPL-2.0-or-later; beim Kongei CC-BY fuer das Originalmodell), umgewandelt mit
-            // tools/sd_auto.py, siehe img/autos/<id>/LIZENZ.txt. Jeweils zwei Alternativ-Lackierungen beim
-            // Morley R900 und Kongei KK8S, eine beim FMC Centre RS1; Fahrdaten aus der .xml, kein WIP noetig.
+            { v: 'caravelle', name: t('Hansa T3 Bus (Gnen54, WIP)') },
+            { v: 'fusca', name: t('Hansa 1500 S (Gnen54, WIP)') },
+            { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Speed Dreams)' },
+            { v: 'fmcgt4', name: 'FMC GT4 (Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Speed Dreams)' },
+            { v: 'cavallo360', name: 'Cavallo 360 (Speed Dreams)' },
+            { v: 'nsx', name: 'Murasama NSX (Speed Dreams)' },
+            { v: 'spirit300', name: 'Spirit 300 (Speed Dreams)' },
+            { v: 'archerr9', name: 'Archer R-9 (Speed Dreams)' },
             { v: 'morley900', name: 'Morley R900 (Speed Dreams)' },
             { v: 'vortexgt', name: 'Vortex GT (Speed Dreams)' },
-            { v: 'kongei', name: 'Kongei KK8S (Koenigsegg CC8S, Speed Dreams)' },
-            { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Porsche 911, Speed Dreams)' },
+            { v: 'kongei', name: 'Kongei KK8S (Speed Dreams)' },
+            { v: 'carson96', name: 'Boxer 96 Carson Tuners Edition (Speed Dreams)' },
             { v: 'fmccentre04', name: 'FMC Centre RS1 (Speed Dreams)' },
             { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }];
     if (vfIstFlugplatzModus()) {
       return [
-        { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (WIP)' },
+        { v: VF_FLUG_P51, name: t('Warbird P-51 RC') + ' (WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (WIP)' },
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (WIP)' },
         { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
@@ -6062,6 +6032,7 @@
   // Faktor auf den echten Verbrauchsregler: 1 ausserhalb der virtuellen Fahrt (echtes Fahren, BLE, unveraendert).
   function vfSpritFaktor() {
     if (typeof VF === 'undefined' || !VF || !VF.aktiv) return 1;
+    if (VF.rallye) return 0;
     return vfSpritStufe().f * vfSpritStreckenFaktor();
   }
   // v1.8.214 BESTELLT: "In der virtuellen Garage neben Fuel Consumption auch Tyre wear einstellen lassen - die sind sonst nach
@@ -15557,8 +15528,11 @@
   }
   function vfCockpitHudKlasse() {
     if (!VF.schicht) return false;
-    const an = vfKameraId() === 'cockpit' && !VF.zuschauer;
+    const kid = vfKameraId();
+    const an = kid === 'cockpit' && !VF.zuschauer;
+    const verf = (kid === 'verfolger' || kid === 'nah' || kid === 'naeher') && !VF.zuschauer;
     VF.schicht.classList.toggle('vf-cockpit-ansicht', an);
+    VF.schicht.classList.toggle('vf-verfolger-ansicht', verf);
     return an;
   }
   function vfHud() {
@@ -16464,15 +16438,15 @@
       + '<div class="vf-mp-block" hidden>'
       + '<div class="vf-z vf-mp-srv" hidden>' + lbl(t('Server')) + '<span class="vf-mp-status"></span></div>'
       + '<div class="vf-mp-liste" hidden></div></div></div>'
-      // Tacho-Block unten Mitte: Reifen | Drehzahl, Tempo, Gang | Tank.
+      // Tacho-Block unten Mitte (in Verfolgerkamera links/rechts aufgesplittet): Reifen | Drehzahl, Tempo, Gang | Tank | TC/ABS.
       + '<div class="vf-acc" data-i18n-skip>'
       + '<div class="vf-kachel vf-acc-reifen">' + lbl(t('Reifen')) + '<div class="vf-reifen"><i></i><i></i><i></i><i></i></div></div>'
       + '<div class="vf-kachel vf-acc-kern"><div class="vf-acc-dreh"><i class="vf-dreh-stab"></i></div>'
       + '<div class="vf-acc-werte"><div class="vf-acc-wert"><b class="vf-tempo"></b>' + lbl('km/h') + '</div>'
-      + '<b class="vf-gang"></b><div class="vf-acc-wert"><b class="vf-rpm"></b>' + lbl('1/min') + '</div></div>'
-      + '<div class="vf-acc-elek" hidden><button type="button" class="vf-lc-btn vf-lc-tc" title="TC (0–10)">TC 5</button>'
+      + '<b class="vf-gang"></b><div class="vf-acc-wert"><b class="vf-rpm"></b>' + lbl('1/min') + '</div></div></div>'
+      + '<div class="vf-kachel vf-acc-tank">' + lbl(t('Tank')) + '<b class="vf-tank"></b><i class="vf-tank-bar"><i></i></i></div>'
+      + '<div class="vf-kachel vf-acc-elek" hidden><button type="button" class="vf-lc-btn vf-lc-tc" title="TC (0–10)">TC 5</button>'
       + '<button type="button" class="vf-lc-btn vf-lc-abs" title="ABS (0–10)">ABS 5</button></div></div>'
-      + '<div class="vf-kachel vf-acc-tank">' + lbl(t('Tank')) + '<b class="vf-tank"></b><i class="vf-tank-bar"><i></i></i></div></div>'
       // v1.6.27 / v2.1.11: Helikopter-/Flugzeug-Anzeige (nur Hoehe & Tempo, wie vorher ohne Speed-/Gyro-Knoepfe).
       + '<div class="vf-acc vf-hub" hidden data-i18n-skip>'
       + '<div class="vf-kachel vf-hub-k"><div class="vf-hub-lbl">' + lbl(t('Höhe')) + '</div><b class="vf-hub-z"></b></div>'

@@ -1,5 +1,5 @@
 {
- "name": "Mercedes-AMG GT3 Evo 2020 (vecarz, WIP)",
+ "name": "Mercora GT3 Evo (2020)",
  "kennung": "amggt3evo",
  "quelle": "Downloads-Archiv (vecarz.com: 2020 Mercedes-AMG GT3 Evo)",
  "lizenz": "Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)",
@@ -794,7 +794,7 @@
    },
    {
     "id": "pink",
-    "name": "Omega #1 (Pink / Blau)",
+    "name": "Vistair #1 (Pink / Blau)",
     "tex": "amggt3evo_livree_pink.webp",
     "vorschau": "vorschau_pink.webp",
     "radTex": {

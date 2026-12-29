@@ -7433,6 +7433,11 @@
   // Auto 1, weil nur Auto 1 in die Box fahren kann.
   function fuelTankTick(throttle, wer) {
     if (rennPauseAktiv()) return;
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye) {
+      physEngine.state.fuelLoad = 0;
+      fuelLastTickTime = rennZeitJetzt();
+      return;
+    }
     if (wer >= 2) return tankTickVon(zusatzPlatz(wer), throttle);
     const now = rennZeitJetzt();
     if (fuelLastTickTime !== null && pitState !== 'servicing') {

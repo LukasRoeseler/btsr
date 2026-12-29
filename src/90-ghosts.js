@@ -1117,15 +1117,15 @@
   // Fahrzeugidentitaet, unabhaengig von Alias, Motorsound und Physik.
   const CAR_MODELLE = [
     { id: '', name: 'Nicht zugeordnet' },
-    { id: 'bmw', name: 'BMW' },
-    { id: 'porsche911', name: 'Porsche 911' },
-    { id: 'fordmustang', name: 'Ford Mustang' },
-    { id: 'ferrari', name: 'Ferrari' },
-    { id: 'audi', name: 'Audi' },
-    { id: 'mclaren', name: 'McLaren' },
-    { id: 'mercedes', name: 'Mercedes' },
-    { id: 'redbull', name: 'Red Bull' },
-    { id: 'vwkaefer', name: 'VW Käfer' },
+    { id: 'bmw', name: 'Bavaria' },
+    { id: 'porsche911', name: 'Boxer 911' },
+    { id: 'fordmustang', name: 'FMC Stallion' },
+    { id: 'ferrari', name: 'Cavallo' },
+    { id: 'audi', name: 'Vektor' },
+    { id: 'mclaren', name: 'Apex GT' },
+    { id: 'mercedes', name: 'Mercora' },
+    { id: 'redbull', name: 'Formel GP' },
+    { id: 'vwkaefer', name: 'Hansa 1303' },
   ];
   const CAR_MODELL_BILD = {
     bmw: 'img/autos/bmwm4gt3/vorschau.webp',

@@ -1,5 +1,5 @@
 {
- "name": "BMW M4 GT3 (WIP)",
+ "name": "Bavaria M4 GT3",
  "kennung": "bmwm4gt3",
  "quelle": "Downloads-Archiv (BMW M4 GT3 Prototype, Adobe Substance 3D Stager)",
  "lizenz": "Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)",
@@ -1445,7 +1445,7 @@
    },
    {
     "id": "rowe99",
-    "name": "Omega #99 (Gelb / Silber)",
+    "name": "Kronos #99 (Gelb / Silber)",
     "tex": "bmwm4gt3_livree_rowe99.webp",
     "vorschau": "vorschau_rowe99.webp"
    }
