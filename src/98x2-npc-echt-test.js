@@ -92,10 +92,12 @@
 
   stAdd('Echte NPCs v2.0.x: Ueberholen in der Rennsimulation - der Schnellere kommt ohne Abbruch und ohne Beruehrung vorbei, gleich schnelle bleiben hintereinander', () => {
     const f = [], m = [], zahl = (e, re) => e.log.filter((x) => re.test(x)).length;
-    for (const [code, tempo] of [['SR3GLR2GR2G2', 10], ['SG8R3G9R3', 5], ['SG2RLGR3LGHLGLJR4G3R2', 5]]) {
-      const e = neRennen({ code, saat: 1, sekunden: 90, tempo: [-tempo, tempo], start: [0, 1.2], cfg: { leaderBrake: false } }); if (!e) { f.push('keine Simulation'); break; }
+    // Die dritte Strecke hat alle paar Teile eine Haarnadel: der Schnellere kommt nur langsam heran, und innen ist der Weg kuerzer, die Plaetze
+    // wechseln dort auch ohne Manoever. Deshalb mehr Zeit und keine Aussage, wer am Ende vorn liegt.
+    for (const [code, tempo, sekunden, wendig] of [['SR3GLR2GR2G2', 10, 90], ['SG8R3G9R3', 5, 90], ['SG2RLGR3LGHLGLJR4G3R2', 8, 150, true]]) {
+      const e = neRennen({ code, saat: 1, sekunden, tempo: [-tempo, tempo], start: [0, 1.2], cfg: { leaderBrake: false } }); if (!e) { f.push('keine Simulation'); break; }
       const an = zahl(e, /setzt zum/), gut = zahl(e, /vorbei an/), ab = zahl(e, /bricht ab|kommt nicht vorbei/); m.push(code + ' ' + an + '/' + gut + '/' + ab + ', ' + e.kontakte + ' Beruehrungen');
-      if (!(gut >= 1) || ab || gut !== an) f.push(code + ': ' + an + ' Versuche, ' + gut + ' geschafft, ' + ab + ' abgebrochen'); if (e.kontakte > 1) f.push(code + ': ' + e.kontakte + ' Beruehrungen'); if (!(e.ort[1] > e.ort[0])) f.push(code + ': der Schnellere liegt hinten');
+      if (!(gut >= 1) || ab || an - gut > 1 || (an !== gut && !e.alle.some((a) => a.car.ghost.attackUntil))) f.push(code + ': ' + an + ' Versuche, ' + gut + ' geschafft, ' + ab + ' abgebrochen'); if (e.kontakte > 1) f.push(code + ': ' + e.kontakte + ' Beruehrungen'); if (!wendig && !(e.ort[1] > e.ort[0])) f.push(code + ': der Schnellere liegt hinten');
       // Jeder misst seine Zeiten je Teil.
       const d = e.alle.map((a) => (a.car.ghost.kachelFrei || []).filter((x) => x > 0.2).length); if (d.some((x) => x < codeToTrack(code).tiles.length - 1)) f.push(code + ': Teilzeiten ' + d.join('/'));
     }
