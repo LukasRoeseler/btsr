@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.36</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.37</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>
         <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>
         <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
         <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
@@ -12941,6 +12942,13 @@
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Simulation Echt-Ma&szlig;stab <span class="wip-tag">WIP</span>
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gew&auml;hlten Ma&szlig;stab &uuml;ber die Bahn fahren w&uuml;rde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabh&auml;ngige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zus&auml;tzlich. Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+        <select id="setting-lc-echt-massstab" data-preset-skip>
+          <option value="50" selected>1:50 (Standard)</option>
+          <option value="43">1:43</option>
+          <option value="36">1:36</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Simulation Echt-Tempo
           <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der
           abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
@@ -14529,6 +14537,20 @@
         einer Null.
       </p>
 <div class="opt-head">NPCs</div>
+      <!-- v2.1.37 (Vorschlag 2.1): ein Schalter fuer die Rennbausteine echter NPCs, Einzelschalter bleiben fuer Fortgeschrittene.
+           Vorgabe bleibt "Rennen" (genau die heutigen Werte); ghost-w-recovery und ghost-w-recovery-lenk bleiben unberuehrt. -->
+      <div class="opt-row"><div class="opt-label">Rennverhalten <span class="wip-tag">WIP</span>
+          <small>Stellt die Rennbausteine echter NPCs gemeinsam ein. Der R&uuml;ckweg nach einem Abgang bleibt dabei immer unber&uuml;hrt.
+          <br>Ruhig: nur Abstand halten und blaue Flagge, ohne &Uuml;berholman&ouml;ver und ohne NPC-Fahrer.
+          <br>Rennen: &Uuml;berholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).
+          <br>Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgepr&auml;gte NPC-Fahrer).
+          <br>Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.</small></div>
+        <select id="ghost-verhalten" data-preset-skip>
+          <option value="ruhig">Ruhig</option>
+          <option value="rennen" selected>Rennen</option>
+          <option value="realistisch">Realistisch</option>
+          <option value="eigen" hidden>Eigene Einstellungen</option>
+        </select></div>
       <!-- BESTELLT (Phase 12, Punkt 13): "Leitplankenmodus nicht abschaltbar." Das
            Kontrollkaestchen ist raus, ghostCfg.railMode (90-ghosts.js) bleibt fest auf
            true - ein Ghost ohne Leitplanken-Modus lenkt ueberhaupt nicht (nur Gas plus
@@ -20373,6 +20395,17 @@
     "Hybrid-Echt": "Hybrid-Real",
     "RC-Direkt": "RC-Direct",
     "Simulation Echt-Tempo": "Simulation Real Speed",
+    "Simulation Echt-Maßstab": "Simulation Real Scale",
+    "1:50 (Standard)": "1:50 (Default)",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gewählten Maßstab über die Bahn fahren würde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabhängige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zusätzlich. Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. Sets how fast and direct a car at the chosen scale would drive across the track: 1:50 (default, factor 1.00), 1:43 (factor 1.16) or 1:36 (factor 1.39). Motor PWM and the speed-dependent steering curve scale together, while the Simulation Real Speed fine slider still applies on top. Virtual driving stays 1:1 unchanged.",
+    "Rennverhalten": "Race behaviour",
+    "Ruhig": "Calm",
+    "Eigene Einstellungen": "Custom settings",
+    "Stellt die Rennbausteine echter NPCs gemeinsam ein. Der Rückweg nach einem Abgang bleibt dabei immer unberührt.": "Sets the race building blocks for real NPCs together. Recovery after leaving the track is never touched.",
+    "Ruhig: nur Abstand halten und blaue Flagge, ohne Überholmanöver und ohne NPC-Fahrer.": "Calm: keep distance and blue flag only, without overtaking manoeuvres or NPC drivers.",
+    "Rennen: Überholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).": "Race: calculated overtaking, keep distance and subtle NPC drivers (default, same values as before).",
+    "Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgeprägte NPC-Fahrer).": "Realistic: all race building blocks enabled together (daily form, mistakes, slipstream, defending, blue flag, start reaction and pronounced NPC drivers).",
+    "Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.": "If you change any individual switch below, the selector switches to Custom settings.",
     "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt). Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. 100% matches the tuned real-track scaling just below Sport (GT3 up to ~86% BLE throttle, +12% launch). Virtual driving stays 1:1 unchanged.",
     "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "This car has no factory traction control (adjustable under Options > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "This car has no factory ABS (adjustable under Options > Virtual).",
@@ -20786,6 +20819,7 @@
     "Boxenstopp überarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die nächste freie, die anderen warten der Reihe nach und hören, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern über 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt für alle vier Spieler. Neu (WIP): Wer im Rennen mit über 100 km/h in die Bucht fährt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil zählte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.": "Pit stops reworked. Two pit bays on the track: whoever asks first gets the next free one, the others queue in order and are told when their bay is free. The minigame pays off: about 4 s without any keys, 3 s when played well, over 6 s with four mistakes. NPCs follow the same times, tyres and fuel now run in parallel for them too. The double start printout now works for all four players. New (WIP): entering the bay above 100 km/h in a race costs a 5 s penalty (can be switched off in the race settings), and an exit light shows whether a car is coming. Fixed: on the pit element the app counted one tile too many when a car passed on the main lane.",
     "Echte NPCs überholen nach Rechnung statt nach Würfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde weiß die App, ob ein NPC vor der nächsten Haarnadel vorbeikommt und auf welcher Seite der Weg kürzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim Überholen gab es keine Berührung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der Überholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie trägt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt kürzer als außen. Im Fahrgefühl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).": "Real NPCs overtake by calculation instead of by dice (WIP): from the times per track piece of the last lap the app knows whether an NPC gets past before the next hairpin and on which side the way is shorter. Only then does it attack, otherwise it stays behind. In the race simulation 97 percent of the attempts now succeed, up from 19 percent, and there was no contact while overtaking. This also applies behind your car. Nobody attacks next to a third car, and the overtaken car does not strike back at once. Driving mistakes now only cost real NPCs speed, none of them leaves the line any more. In the race simulation the inner lane is now shorter than the outer one. In the Sport driving feel (formerly Pacejka) acceleration is back to 100 percent (3.2 s to 100 km/h instead of 2.6 s).",
     "Ein Auto hat jetzt überall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der fünf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu würfeln. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Rennübersicht und lässt sich in der Garage unter KI-Persönlichkeit anpassen. Ab Werk läuft „NPC-Fahrer“ auf „Dezent“: Tempowellen, Zögern unter Druck, Vorsicht nach Abflügen und Reifenschonung, aber nie schneller als die eingestellte Stufe; „Ausgeprägt“ schaltet zusätzlich das Streckengedächtnis und Angriffstempo (85 bis 104 Prozent) ein.": "Each car now has the same driver everywhere (WIP): every real NPC gets one of the five driver types from virtual driving (Aggressor, Metronome, Strategist, Rookie or Veteran) derived from its name instead of rolling anew each race. If the same model enters as a virtual opponent, the same driver sits in it. The type is shown on the starting grid and in the race overview and can be changed in the garage under AI personality. By default \"NPC drivers\" runs on \"Subtle\": pace waves, hesitation under pressure, caution after departures and tyre saving, but never faster than the level you set; \"Pronounced\" also turns on track memory and attack pace (85 to 104 percent).",
+    "Echte NPCs: neuer Schalter „Rennverhalten“ (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, lässt den Rückweg nach einem Abgang aber immer unberührt; ändert man unten einen Einzelschalter, zeigt er „Eigene Einstellungen“. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus Überholversuchen, Erfolgen, Abbrüchen, Berührungen und Abflügen. Außerdem neu im Fahrgefühl Simulation für echte BLE-Autos: „Simulation Echt-Maßstab“ (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten größerer Maßstäbe auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unverändert.": "Real NPCs: new \"Race behaviour\" switch (WIP) at the top of Options, NPCs with the levels Calm, Race (default, same values as before) and Realistic. It switches all nine race building blocks together while never touching recovery after leaving the track; changing any individual switch below changes it to \"Custom settings\". The app also logs a per-race NPC tally of overtaking attempts, passes, aborts, contacts and departures. Also new in Simulation driving feel for real BLE cars: \"Simulation Real Scale\" (WIP) with 1:50 (default), 1:43 and 1:36 presets to match the speed and steering feel of larger scales on the real track; virtual driving stays unchanged.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -24410,6 +24444,17 @@
     "Hybrid-Echt": "Híbrido-Real",
     "RC-Direkt": "RC-Directo",
     "Simulation Echt-Tempo": "Velocidad Real Simulación",
+    "Simulation Echt-Maßstab": "Escala Real Simulación",
+    "1:50 (Standard)": "1:50 (Estándar)",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gewählten Maßstab über die Bahn fahren würde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabhängige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zusätzlich. Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. Ajusta cuán rápido y directo rodaría por la pista un coche a la escala elegida: 1:50 (estándar, factor 1,00), 1:43 (factor 1,16) o 1:36 (factor 1,39). El PWM del motor y la curva de dirección por velocidad se escalan juntos, mientras el deslizador fino Velocidad Real Simulación sigue aplicándose encima. La conducción virtual queda 1:1 sin cambios.",
+    "Rennverhalten": "Comportamiento en carrera",
+    "Ruhig": "Tranquilo",
+    "Eigene Einstellungen": "Ajustes propios",
+    "Stellt die Rennbausteine echter NPCs gemeinsam ein. Der Rückweg nach einem Abgang bleibt dabei immer unberührt.": "Ajusta juntos los módulos de carrera de los NPC reales. El regreso tras una salida de pista nunca se toca.",
+    "Ruhig: nur Abstand halten und blaue Flagge, ohne Überholmanöver und ohne NPC-Fahrer.": "Tranquilo: solo mantener distancia y bandera azul, sin adelantamientos ni pilotos NPC.",
+    "Rennen: Überholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).": "Carrera: adelantamientos calculados, mantener distancia y pilotos NPC sutiles (valor predeterminado, igual que antes).",
+    "Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgeprägte NPC-Fahrer).": "Realista: todos los módulos de carrera activos a la vez (forma diaria, errores, rebufo, defensa, bandera azul, reacción de salida y pilotos NPC marcados).",
+    "Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.": "Si cambias algún interruptor individual abajo, la selección pasa a Ajustes propios.",
     "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt). Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. El 100 % equivale a la escala de pista real justo por debajo de Sport (GT3 hasta ~86 % de gas BLE, +12 % de salida). La conducción virtual sigue 1:1 sin cambios.",
     "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "Este coche no tiene control de tracción de serie (ajustable en Opciones > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "Este coche no tiene ABS de serie (ajustable en Opciones > Virtual).",
@@ -33521,6 +33566,16 @@
     $('setting-lc-echt-tempo').addEventListener('change', lcTempo);
     lcTempo();
   }
+  if ($('setting-lc-echt-massstab')) {
+    const lcMass = () => {
+      const raw = parseInt($('setting-lc-echt-massstab').value, 10);
+      const v = raw === 43 || raw === 36 ? raw : 50;
+      physEngine.config.lcEchtMassstab = physEngine2.config.lcEchtMassstab = v;
+    };
+    $('setting-lc-echt-massstab').addEventListener('input', lcMass);
+    $('setting-lc-echt-massstab').addEventListener('change', lcMass);
+    lcMass();
+  }
   // ---- RUECKWAERTSGANG: GAS UND BREMSE ZUSAMMEN (WIP) ------------------------------------
   // BESTELLT: "Rueckwaertsgang ausloesen, wenn im Stand Gas und Bremse gleichzeitig gedrueckt werden, wie in der
   // Original-App. Ich fahre nur rueckwaerts, wenn beide Tasten gedrueckt sind. Ich fahre wieder vorwaerts, wenn
@@ -38277,8 +38332,11 @@
       // kann, sondern direkt viele".
       const n = row.control.options.length;
       const i0 = row.control.selectedIndex;
-      const roh = i0 + (dir === 'left' ? -1 : 1);
-      const i1 = Math.max(0, Math.min(n - 1, roh));
+      const schritt = dir === 'left' ? -1 : 1;
+      let i1 = i0;
+      for (let j = i0 + schritt; j >= 0 && j < n; j += schritt) {
+        if (!row.control.options[j].hidden) { i1 = j; break; }
+      }
       if (i1 !== i0) {
         row.control.selectedIndex = i1;
         row.control.dispatchEvent(new Event('change', { bubbles: true }));
@@ -75709,9 +75767,20 @@
   const LC_ECHT_BREMS_FAKTOR = 1.12;
   const LC_ECHT_GAS_AUF = 17, LC_ECHT_GAS_AB = 22;
   const LC_ECHT_BREMS_AUF = 22, LC_ECHT_BREMS_AB = 24;
+  // v2.1.37: Massstabs-Preset fuer echte BLE-Autos im Modus Simulation (Standard 1:50 = Faktor 1,00;
+  // 1:43 = 50/43 = 1,1628; 1:36 = 50/36 = 1,3889). Skaliert BLE-Tempo und Schnellfahr-Lenkung gemeinsam;
+  // virtuelles Fahren bleibt 1:1 unveraendert.
+  const LC_ECHT_MASSSTAB_BASIS = 50;
+  function lcEchtMassstab(cfg) {
+    const m = cfg && Number(cfg.lcEchtMassstab);
+    return m === 43 || m === 36 ? m : LC_ECHT_MASSSTAB_BASIS;
+  }
+  function lcEchtMassstabFaktor(cfg) {
+    return LC_ECHT_MASSSTAB_BASIS / lcEchtMassstab(cfg);
+  }
   function lcEchtVollKmh(cfg) {
     const f = cfg && cfg.lcEchtTempo > 0 ? Math.max(0.8, Math.min(1.2, cfg.lcEchtTempo)) : 1;
-    return LC_ECHT_VOLL_KMH / f;
+    return LC_ECHT_VOLL_KMH / (f * lcEchtMassstabFaktor(cfg));
   }
   const LC_CH_RADSTAND_M = 0.054;
   const LC_CH_LOCK_RAD = 26 * Math.PI / 180;
@@ -76010,7 +76079,8 @@
       // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
       // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
       const kmhReal = vxAbs * 3.6;
-      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
+      const kmhBahnEff = kmhReal * lcEchtMassstabFaktor(cfg);
+      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhBahnEff - 40) / 100, 1.65));
       // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
       const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
       const gRef = 1.68 + 1.2e-4 * v2;
@@ -93909,6 +93979,7 @@
     raceRejoinAnlauf = false;
     raceWarBahnModus = istBahnModusAktiv();
     bahnStatResetP1();
+    if (typeof npcRennZaehlerNeu === 'function') npcRennZaehlerNeu();
     // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
     if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
@@ -94477,6 +94548,12 @@
     });
     // v1.0.30: mit dem Rennende verstummen die NPCs (80-sound.js).
     if (typeof ghostStimmenRennende === 'function') ghostStimmenRennende();
+    // v2.1.37 (Vorschlag 2.1): NPC-Rennbilanz ins Protokoll schreiben (Testabend mit echten Autos).
+    if (typeof npcRennZaehler === 'object' && typeof npcRennZaehlerText === 'function') {
+      const hatNpc = garage.some((c) => c.role === 'ghost')
+        || npcRennZaehler.versuche > 0 || npcRennZaehler.beruehrungen > 0 || npcRennZaehler.abfluege > 0;
+      if (hatNpc) log(npcRennZaehlerText(), 'info');
+    }
     if (willAuslaufen && garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.auslauf)) {
       showHudToast(t('NPCs fahren die Runde zu Ende'));
     }
@@ -101782,7 +101859,10 @@
   // Die Bytes eines Ghosts (eigenes gleitendes Mittel, dieselbe Schwelle wie bei Spielern).
   function rammMessenGeist(car, bytes) {
     if (!car || !car.ghost || !car.ghost.running || car.ghost.pit) return;
-    if (raceState !== 'racing' || !(rammAb() > 0)) return;
+    if (raceState !== 'racing') return;
+    const strafeAn = rammAb() > 0;
+    const zaehlen = car.role === 'ghost' && typeof npcRennZaehler === 'object';
+    if (!strafeAn && !zaehlen) return;
     const L = car.rammL || (car.rammL = { avg1: null, avg3: null, letzter: 0 });
     const v1 = s8signed(bytes[1]), v3 = s8signed(bytes[3]);
     if (L.avg1 === null) { L.avg1 = v1; L.avg3 = v3; return; }
@@ -101793,7 +101873,8 @@
     const jetzt = rennZeitJetzt();
     if (dev > crashThreshold && jetzt - L.letzter > CRASH_REFRACTORY_MS) {
       L.letzter = jetzt;
-      crashEreignis(car, crashRichtung(d1, d3));
+      if (zaehlen) npcRennZaehler.beruehrungen++;
+      if (strafeAn) crashEreignis(car, crashRichtung(d1, d3));
     }
   }
   // Rotes Label im Rennergebnis: Strafe nicht abgesessen.
@@ -112543,7 +112624,10 @@
   ];
   for (const [id, feld] of WUERZE_SCHALTER) {
     const el = $(id);
-    if (el) el.addEventListener('change', (e) => { ghostCfg[feld] = e.target.checked; });
+    if (el) el.addEventListener('change', (e) => {
+      ghostCfg[feld] = e.target.checked;
+      if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
+    });
   }
 
   // Der Kurvenausgang liegt in 60-track.js (setLineExit), nicht in ghostCfg: gezeichnete
@@ -123637,6 +123721,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       car.race.offLap = (car.race.offLap || 0) + 1;
       // v1.9.32: der Lokale Zwilling ist kein Gegner: kein Knockout-Aus und kein NPC-Vorfall.
       if (car.role !== 'online') {
+        if (car.role === 'ghost' && typeof npcRennZaehler === 'object') npcRennZaehler.abfluege++;
         if (typeof knockoutGeistRaus === 'function') knockoutGeistRaus(car);
         // v1.5 (WIP): Vorfallkarte (98g-telemetrie-seite.js).
         if (typeof vorfallMerkenAuto === 'function') vorfallMerkenAuto('off', car);
@@ -127395,8 +127480,107 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // v2.1.36 (Vorschlag 2.2): der Fahrer in jedem NPC, aus / dezent / ausgepraegt (98j-ki-persoenlichkeit.js).
   if ($('ghost-fahrer')) {
     const el = $('ghost-fahrer'), wert = () => Math.max(0, Math.min(2, parseInt(el.value, 10) || 0));
-    el.addEventListener('change', () => { ghostFahrerSetzen(wert()); renderGarage(); });
+    el.addEventListener('change', () => { ghostFahrerSetzen(wert()); renderGarage(); ghostVerhaltenSync(); });
     ghostCfg.fahrer = wert();
+  }
+  // v2.1.37 (Vorschlag 2.1): Schalter "Rennverhalten" (ruhig / Rennen / realistisch / Eigene Einstellungen).
+  // Stellt ausschliesslich diese neun Einzelschalter; ghost-w-recovery und ghost-w-recovery-lenk bleiben unberuehrt.
+  const GHOST_VERHALTEN = {
+    ruhig: {
+      'ghost-w-pass': false, 'ghost-w-gap': true, 'ghost-w-form': false, 'ghost-w-fehler': false,
+      'ghost-w-slip': false, 'ghost-w-defend': false, 'ghost-w-blau': true, 'ghost-fahrer': '0',
+      'ghost-w-start': false,
+    },
+    rennen: {
+      'ghost-w-pass': true, 'ghost-w-gap': true, 'ghost-w-form': false, 'ghost-w-fehler': false,
+      'ghost-w-slip': false, 'ghost-w-defend': false, 'ghost-w-blau': false, 'ghost-fahrer': '1',
+      'ghost-w-start': false,
+    },
+    realistisch: {
+      'ghost-w-pass': true, 'ghost-w-gap': true, 'ghost-w-form': true, 'ghost-w-fehler': true,
+      'ghost-w-slip': true, 'ghost-w-defend': true, 'ghost-w-blau': true, 'ghost-fahrer': '2',
+      'ghost-w-start': true,
+    },
+  };
+  let ghostVerhaltenSperre = false;
+  function ghostVerhaltenErkennen() {
+    for (const stufe of ['ruhig', 'rennen', 'realistisch']) {
+      const soll = GHOST_VERHALTEN[stufe];
+      let passt = true;
+      for (const [id, wert] of Object.entries(soll)) {
+        const el = $(id);
+        if (!el) { passt = false; break; }
+        const ist = el.type === 'checkbox' ? !!el.checked : String(el.value);
+        if (ist !== wert) { passt = false; break; }
+      }
+      if (passt) return stufe;
+    }
+    return 'eigen';
+  }
+  function ghostVerhaltenSync() {
+    if (ghostVerhaltenSperre) return;
+    const el = $('ghost-verhalten');
+    if (!el) return;
+    const stufe = ghostVerhaltenErkennen();
+    if (el.value !== stufe) {
+      el.value = stufe;
+      if (typeof blaetternAuffrischen === 'function') blaetternAuffrischen();
+    }
+    return stufe;
+  }
+  function ghostVerhaltenAnwenden(modus) {
+    const soll = GHOST_VERHALTEN[modus];
+    if (!soll) return false;
+    ghostVerhaltenSperre = true;
+    try {
+      for (const [id, wert] of Object.entries(soll)) {
+        const el = $(id);
+        if (!el) continue;
+        if (el.type === 'checkbox') {
+          if (el.checked !== !!wert) {
+            el.checked = !!wert;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (String(el.value) !== String(wert)) {
+          el.value = String(wert);
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+      const sel = $('ghost-verhalten');
+      if (sel) sel.value = modus;
+    } finally {
+      ghostVerhaltenSperre = false;
+    }
+    if (typeof blaetternAuffrischen === 'function') blaetternAuffrischen();
+    if (typeof optGeaendertMarkieren === 'function') optGeaendertMarkieren($('sub-opt-ghosts'));
+    if (typeof autoSicherungPlanen === 'function') autoSicherungPlanen();
+    return true;
+  }
+  if ($('ghost-verhalten')) {
+    $('ghost-verhalten').addEventListener('change', (e) => {
+      if (ghostVerhaltenSperre) return;
+      ghostVerhaltenAnwenden(e.target.value);
+    });
+    ghostVerhaltenSync();
+  }
+  // v2.1.37 (Vorschlag 2.1): Rennzaehler fuer echte NPCs (Testabend mit echten Autos und Rennsimulation).
+  const npcRennZaehler = { versuche: 0, geschafft: 0, abgebrochen: 0, beruehrungen: 0, abfluege: 0, verhalten: 'rennen' };
+  function npcRennZaehlerNeu() {
+    npcRennZaehler.versuche = 0;
+    npcRennZaehler.geschafft = 0;
+    npcRennZaehler.abgebrochen = 0;
+    npcRennZaehler.beruehrungen = 0;
+    npcRennZaehler.abfluege = 0;
+    npcRennZaehler.verhalten = ghostVerhaltenErkennen();
+  }
+  function npcRennZaehlerText() {
+    const z = npcRennZaehler;
+    return 'NPC-Bilanz (' + z.verhalten + '): '
+      + z.versuche + ' Versuche, '
+      + z.geschafft + ' geschafft, '
+      + z.abgebrochen + ' abgebrochen, '
+      + z.beruehrungen + ' Beruehrungen, '
+      + z.abfluege + ' Abfluege.';
   }
   function ghostIstMax(car) { return !!car && car.ghostStufe === GHOST_STUFE_MAX; }
   // Zuschlag auf haarnadelMax je Abstand (Teile) vor einer Haarnadel, fuer MAX-NPCs (ghostMaxTempo).
@@ -128414,6 +128598,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         && ghostProgress(car) > ghostProgress(ziel) + SPICE_PASS_CLEAR;
       if (g.passPhase !== 'rein' && durch) {
         g.passPhase = 'rein'; g.passAt = now;
+        npcRennZaehler.geschafft++;
         // v2.1.35: kein sofortiger Konter - der Ueberholte wartet so lange wie nach einem Abbruch.
         if (!ziel.ghost.nurOrt) ziel.ghost.passBlockUntil = Math.max(ziel.ghost.passBlockUntil || 0, now + SPICE_PASS_BLOCK_MS);
         log(garageLabel(car) + ': vorbei an '
@@ -128439,6 +128624,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (warum) {
           g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
           g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+          npcRennZaehler.abgebrochen++;
           log(garageLabel(car) + ': bricht ab und bleibt dahinter, ' + warum + '.', 'info');
         } else if (ziel && ziel.ghost && !ziel.ghost.nurOrt && !ziel.ghost.verteidigt && ziel.ghost.yieldSide) {
           ziel.ghost.yieldUntil = Math.max(ziel.ghost.yieldUntil || 0, now + SPICE_PASS_TUCK_MS);
@@ -128469,6 +128655,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           } else {
             g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
             g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+            npcRennZaehler.abgebrochen++;
             log(garageLabel(car) + ': Seite gedeckt, bricht ab.', 'info');
           }
         }
@@ -128483,6 +128670,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // bis die Uhr ablaeuft, und genau dort beruehren sich zwei Autos.
         g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
         g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+        npcRennZaehler.abgebrochen++;
         log(garageLabel(car) + ': kommt nicht vorbei, ordnet sich wieder ein.', 'info');
       }
     }
@@ -128681,6 +128869,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           ah.car.ghost.verteidigt = verteidigt;
         }
         g.seiteGewechselt = false;      // einmal wechseln ist erlaubt, siehe unten
+        npcRennZaehler.versuche++;
         log(garageLabel(car) + ': setzt zum Ueberholen an, '
             + (ah.car ? garageLabel(ah.car) + (verteidigt ? ' verteidigt.' : ' weicht aus.')
                       : 'freie Bahn.'), 'info');
@@ -133698,6 +133887,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     const bahn = simBahn(tiles);
     const uhrStart = rennZeitJetzt();
+    if (typeof npcRennZaehlerNeu === 'function') npcRennZaehlerNeu();
     simState = {
       tiles, bahn, runden, doppelt, geliehen,
       // Die eigene Uhr der Simulation. Sie laeuft mit der Wandzeit, bei doppelter
@@ -134016,6 +134206,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (beruehrt) {
           if (!st.kontaktAn[key] && st.uhr - (st.kontaktSeit[key] || -1e9) > SIM_KONTAKT_SPERRE_MS) {
             st.kontakte++;
+            if (typeof npcRennZaehler === 'object') npcRennZaehler.beruehrungen++;
             st.kontaktSeit[key] = st.uhr;
             // Die engste gemessene Lage mitfuehren - sie sagt, WIE dicht es war.
             if (dl < st.kontaktEngst) st.kontaktEngst = dl;
@@ -135218,6 +135409,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     studieSpringen(schritt) { if (!st) st = studieNeu(); st.schritt = schritt; studieZeichnen(); return st.schritt; },
     studieStand() { return st ? { schritt: st.schritt, art: st.fahrtArt || null, bahn: !!st.fahrt, virtuell: !!st.fahrtVirtuell } : null; },
     vfStand() { return { aktiv: vfAktiv(), kamera: vfKameraId(), studie: !!VF.studie, chLauf: !!chLauf, phase: chLauf ? chLauf.phase : null }; },
+    npcRennZaehler() { return typeof npcRennZaehler === 'object' ? Object.assign({}, npcRennZaehler) : null; },
     motorLesen() {
       const s = physEngine.state;
       return { rpm: Math.round(s.rpm), md: Math.round(motorDrehzahl(s)), gang: s.currentGear, kmh: +(s.speedKmh * REAL_SCALE).toFixed(0),
@@ -213529,7 +213721,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Sitzung trocken und ohne Wechsel; gewaehlt wird je Rennen.
     // v1.8.191: on-cf-url / on-turn-* haben eigene localStorage-Ablagen (omegasim-im-cf-url / omegasim-im-turn) und
     // gehoeren nicht in die Regler-Liste (sonst ueberschreibt ein altes leeres AUTO_STORE die EU-Standard-URL).
-    const AUS = new Set(['race-wx-start', 'race-wx-change', 'on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass']);
+    // v2.1.37: ghost-verhalten ist aus den neun Einzelschaltern abgeleitet und wird nicht getrennt gesichert.
+    const AUS = new Set(['race-wx-start', 'race-wx-change', 'on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass', 'ghost-verhalten']);
     return els.filter((el) => !AUS.has(el.id));
   }
 
@@ -213655,9 +213848,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     let nRegler = 0;
     const AUS_REGLER = new Set(['on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass']);
     for (const [id, val] of Object.entries(b.regler || {})) {
-      if (AUS_REGLER.has(id)) continue;
+      if (AUS_REGLER.has(id) || id === 'ghost-verhalten') continue;
       if (presetSet(id, val)) nRegler++;
     }
+    if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
     return Object.assign(p, { nRegler, nAblagen });
   }
 
@@ -213882,9 +214076,10 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const AUS_AUTO = new Set(['on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass']);
     let n = 0;
     for (const [id, val] of Object.entries(cfg)) {
-      if (schlecht.has(id) || AUS_AUTO.has(id)) continue;
+      if (schlecht.has(id) || AUS_AUTO.has(id) || id === 'ghost-verhalten') continue;
       if (presetSet(id, val)) n++;
     }
+    if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
     return n;
   }
 
@@ -214444,7 +214639,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         e.stopPropagation();
         const n = sel.options.length;
         if (!n || sel.disabled) return;
-        sel.selectedIndex = ((sel.selectedIndex + d) % n + n) % n;
+        let idx = sel.selectedIndex;
+        for (let k = 0; k < n; k++) {
+          idx = ((idx + d) % n + n) % n;
+          if (!sel.options[idx].hidden) break;
+        }
+        sel.selectedIndex = idx;
         sel.dispatchEvent(new Event('input', { bubbles: true }));
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });
@@ -220409,7 +220609,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const OPT_NUR_ECHT = ['setting-ontrack', 'setting-battery-comp', 'setting-battery-ref', 'setting-announce-battery', 'setting-announce-battery-crit', 'pit-trigger'];
   // Regler ohne sinnvolle Werkseinstellung (kein Punkt, kein Zuruecksetzen).
   const OPT_OHNE_WERK = ['setting-sprache', 'setting-announce-stand-browser-voice', 'setting-announce-stand-browser-voice-key', 'ghost-motor', 'mw-cyl',
-    'sess-plot-pick', 'race-wx-seed', 'sim-ghosts', 'sim-laps', 'sim-fast'];
+    'sess-plot-pick', 'race-wx-seed', 'sim-ghosts', 'sim-laps', 'sim-fast', 'ghost-verhalten'];
   // Seiten mit Zuruecksetzen-Knopf.
   const OPT_SEITEN = ['sub-opt-general', 'sub-opt-feel', 'sub-opt-sound', 'sub-opt-ansagen', 'sub-opt-vibration', 'sub-opt-ghosts', 'sub-opt-npcbox', 'sub-opt-safetycar', 'tab-control'];   // v1.8.105: NPC-Boxenstopp
 
@@ -220529,6 +220729,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!el || OPT_OHNE_WERK.includes(el.id) || !optAbweichend(el)) return;
       if (presetSet(el.id, optWerk(el))) n++;
     });
+    if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
     optGeaendertMarkieren(s);
     return n;
   }
@@ -225196,6 +225397,129 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const o = lauf(0), d = lauf(1), v = lauf(2), sp = (l) => Math.max(...l) - Math.min(...l), typ = [1, 2, 3, 4].map((i) => kiPerson({ role: 'ghost', device: { name: 'Sim ' + i, id: 'sim-' + i } }).typ.name);
     d.forEach((x, i) => { if (!(x > o[i] * 0.997 && x < o[i] * 1.07)) f.push('Auto ' + (i + 1) + ' dezent ' + x.toFixed(2) + ' s, ohne ' + o[i].toFixed(2) + ' s'); }); if (!(sp(d) > sp(o) + 0.04)) f.push('dezent alle gleich schnell: ' + d.map((x) => x.toFixed(2)).join('/'));
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + typ.join(', ') + ': ohne ' + o.map((x) => x.toFixed(2)).join('/') + ' s, dezent ' + d.map((x) => x.toFixed(2)).join('/') + ' s, ausgepraegt ' + v.map((x) => x.toFixed(2)).join('/') + ' s' };
+  });
+
+  // ---- 2.1 SCHALTER RENNVERHALTEN & RENN-ZAEHLER (v2.1.37) ----
+  stAdd('Echte NPCs v2.1.37: Rennverhalten-Schalter (Ruhig/Rennen/Realistisch/Eigene Einstellungen), Rueckweg unberuehrt, Rennzaehler', () => {
+    const f = [], sel = $('ghost-verhalten'), rec = $('ghost-w-recovery'), recL = $('ghost-w-recovery-lenk');
+    if (!sel) return { ok: false, mass: '#ghost-verhalten fehlt' };
+    const ids = Object.keys(GHOST_VERHALTEN.rennen);
+    const merk = { cfg: Object.assign({}, ghostCfg), rec: rec ? rec.checked : false, recL: recL ? recL.checked : false, z: Object.assign({}, npcRennZaehler), vals: {} };
+    for (const id of ids) { const el = $(id); if (el) merk.vals[id] = el.type === 'checkbox' ? el.checked : el.value; }
+    try {
+      // Erste Zeile direkt unter dem Kopf "NPCs"
+      const kopf = [...document.querySelectorAll('#sub-opt-ghosts .opt-head')].find((h) => h.textContent.trim() === 'NPCs');
+      if (!kopf || !kopf.nextElementSibling || !kopf.nextElementSibling.contains(sel)) f.push('nicht erste Zeile unter NPCs');
+      if (!sel.closest('.opt-row').querySelector('.wip-tag')) f.push('WIP-Marke fehlt');
+      if (sicherungRegler().some((el) => el.id === 'ghost-verhalten')) f.push('ghost-verhalten in sicherungRegler');
+      // Vorgabe entspricht exakt "Rennen"
+      ghostVerhaltenAnwenden('rennen');
+      if (sel.value !== 'rennen' || ghostVerhaltenErkennen() !== 'rennen') f.push('Vorgabe nicht rennen: ' + sel.value);
+      // Rueckweg bleibt in jeder Stufe unberuehrt (an wie aus)
+      for (const rWert of [false, true]) {
+        if (rec) { rec.checked = rWert; ghostCfg.wuerzeRecovery = rWert; }
+        if (recL) { recL.checked = rWert; ghostCfg.rueckwegLenkung = rWert; }
+        for (const stufe of ['ruhig', 'realistisch', 'rennen']) {
+          sel.value = stufe; sel.dispatchEvent(new Event('change', { bubbles: true }));
+          if (sel.value !== stufe || ghostVerhaltenErkennen() !== stufe) f.push('Stufe ' + stufe + ' nicht erkannt: ' + sel.value);
+          if (rec && (rec.checked !== rWert || ghostCfg.wuerzeRecovery !== rWert)) f.push('ghost-w-recovery bei ' + stufe + ' verstellt');
+          if (recL && (recL.checked !== rWert || ghostCfg.rueckwegLenkung !== rWert)) f.push('ghost-w-recovery-lenk bei ' + stufe + ' verstellt');
+          const soll = GHOST_VERHALTEN[stufe];
+          for (const [id, w] of Object.entries(soll)) {
+            const el = $(id);
+            const ist = el.type === 'checkbox' ? el.checked : String(el.value);
+            if (ist !== w) f.push(stufe + ' ' + id + '=' + ist + ' statt ' + w);
+          }
+          if (ghostCfg.fahrer !== parseInt(soll['ghost-fahrer'], 10)) f.push(stufe + ' ghostCfg.fahrer=' + ghostCfg.fahrer);
+        }
+      }
+      // Einzelschalter aendern -> Eigene Einstellungen; Blaetter-Pfeil ueberspringt die versteckte Option
+      const slip = $('ghost-w-slip');
+      slip.checked = true; slip.dispatchEvent(new Event('change', { bubbles: true }));
+      if (sel.value !== 'eigen' || ghostVerhaltenErkennen() !== 'eigen') f.push('Einzelschalter ergibt nicht eigen: ' + sel.value);
+      const pf = sel.nextElementSibling && sel.nextElementSibling.querySelectorAll('.ob-pf');
+      if (pf && pf.length === 2) {
+        pf[1].click();
+        if (sel.value === 'eigen') f.push('Weiter-Pfeil blieb auf eigen');
+        const gesehen = new Set();
+        for (let i = 0; i < 6; i++) { pf[1].click(); gesehen.add(sel.value); }
+        if (gesehen.has('eigen') || gesehen.size !== 3) f.push('Pfeile zeigen falsche Stufen: ' + [...gesehen].join(','));
+      }
+      // Rennzaehler in der Rennsimulation (Versuche/geschafft/abgebrochen/Beruehrungen)
+      const sim = neRennen({ code: 'SR3GLR2GR2G2', saat: 1, sekunden: 90, tempo: [-10, 10], start: [0, 1.2], cfg: { leaderBrake: false } });
+      const rz = OMEGA_TEST.npcRennZaehler ? OMEGA_TEST.npcRennZaehler() : null;
+      if (!sim || !rz || !(rz.versuche >= 1 && rz.geschafft >= 1)) f.push('Rennzaehler nach Sim: ' + JSON.stringify(rz));
+      const txt = npcRennZaehlerText();
+      if (txt.indexOf('NPC-Bilanz') < 0 || txt.indexOf('Versuche') < 0) f.push('Bilanztext: ' + txt);
+    } finally {
+      for (const [id, v] of Object.entries(merk.vals)) {
+        const el = $(id); if (!el) continue;
+        if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+      }
+      if (rec) rec.checked = merk.rec;
+      if (recL) recL.checked = merk.recL;
+      Object.assign(ghostCfg, merk.cfg);
+      Object.assign(npcRennZaehler, merk.z);
+      ghostVerhaltenSync();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ruhig/Rennen/Realistisch/Eigene Einstellungen, Rueckweg unberuehrt, Blaetterpfeile sauber, Rennzaehler aktiv' };
+  });
+
+  // ---- SIMULATION ECHT: MASSSTABS-PRESET 1:50 / 1:43 / 1:36 (v2.1.37) ----
+  stAdd('Simulation Echt v2.1.37: Massstabs-Preset (1:50 Standard, 1:43, 1:36) skaliert BLE-PWM und Schnellfahr-Lenkung, virtuell unveraendert', () => {
+    const f = [], sel = $('setting-lc-echt-massstab');
+    if (!sel) return { ok: false, mass: '#setting-lc-echt-massstab fehlt' };
+    const merkVal = sel.value, merkM1 = physEngine.config.lcEchtMassstab, merkM2 = physEngine2.config.lcEchtMassstab;
+    const merkT1 = physEngine.config.lcEchtTempo, merkT2 = physEngine2.config.lcEchtTempo;
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : null;
+    try {
+      if (sel.value !== '50' && merkVal === '50') f.push('Standard nicht 50');
+      const opts = [...sel.options].map((o) => o.value).join(',');
+      if (opts !== '50,43,36') f.push('Optionen: ' + opts);
+      if (!sel.hasAttribute('data-preset-skip')) f.push('data-preset-skip fehlt');
+      if (!sel.closest('.opt-row').querySelector('.wip-tag')) f.push('WIP-Marke fehlt');
+      if (!sicherungRegler().some((el) => el.id === 'setting-lc-echt-massstab')) f.push('nicht in sicherungRegler');
+      // UI -> Engine-Konfiguration
+      sel.value = '43'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (physEngine.config.lcEchtMassstab !== 43 || physEngine2.config.lcEchtMassstab !== 43) f.push('UI 43 nicht uebernommen');
+      sel.value = '36'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (physEngine.config.lcEchtMassstab !== 36 || physEngine2.config.lcEchtMassstab !== 36) f.push('UI 36 nicht uebernommen');
+      sel.value = '50'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (physEngine.config.lcEchtMassstab !== 50) f.push('UI 50 nicht uebernommen');
+      // Exakte Faktoren & Komposition mit Simulation Echt-Tempo
+      const v50 = lcEchtVollKmh({ lcEchtTempo: 1, lcEchtMassstab: 50 });
+      const v43 = lcEchtVollKmh({ lcEchtTempo: 1, lcEchtMassstab: 43 });
+      const v36 = lcEchtVollKmh({ lcEchtTempo: 1, lcEchtMassstab: 36 });
+      if (Math.abs(v50 - LC_ECHT_VOLL_KMH) > 1e-6) f.push('1:50 vollKmh=' + v50);
+      if (Math.abs(v43 - LC_ECHT_VOLL_KMH * 43 / 50) > 1e-6) f.push('1:43 vollKmh=' + v43);
+      if (Math.abs(v36 - LC_ECHT_VOLL_KMH * 36 / 50) > 1e-6) f.push('1:36 vollKmh=' + v36);
+      const v43T = lcEchtVollKmh({ lcEchtTempo: 1.1, lcEchtMassstab: 43 });
+      if (Math.abs(v43T - v43 / 1.1) > 1e-6) f.push('Komposition mit Echt-Tempo falsch');
+      // Reale Schrittprobe bei 120 km/h: 1:36 liefert hoeheres BLE-PWM und ruhigere Schnellfahr-Lenkung als 1:43 und 1:50
+      if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
+      const probe = (m) => {
+        const eng = new CarreraPhysicsEngine();
+        Object.assign(eng.config, physEngine.config, { gran: true, granArt: 'librecorsa', lcEchtTempo: 1, lcEchtMassstab: m, steerExpo: 1, steerResponse: 3 });
+        eng.lcAutoId = 'p992gt3r';
+        eng.state.driveMode = 'forward';
+        eng.state.speedKmh = 120 / REAL_SCALE;
+        let out = null;
+        for (let i = 0; i < 6; i++) out = lcEchtSchritt(eng, { throttle: 0.4, brake: 0, steering: 0.5 }, 0.045);
+        return { pwm: out.motorPWM, servo: Math.abs(out.servoAngle), kmh: eng.state.speedKmh * REAL_SCALE };
+      };
+      const p50 = probe(50), p43 = probe(43), p36 = probe(36);
+      if (!(p50.pwm < p43.pwm && p43.pwm < p36.pwm)) f.push('BLE-PWM nicht monoton: ' + [p50.pwm, p43.pwm, p36.pwm].map((x) => x.toFixed(3)).join('/'));
+      if (!(p50.servo > p43.servo && p43.servo > p36.servo)) f.push('Lenkkurve nicht ruhiger bei groesserem Massstab: ' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(3)).join('/'));
+      if (Math.abs(p50.kmh - p36.kmh) > 0.5) f.push('Tacho-Tempo verschoben: ' + p50.kmh.toFixed(1) + ' vs ' + p36.kmh.toFixed(1));
+      return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + '120 km/h PWM 1:50/1:43/1:36=' + [p50.pwm, p43.pwm, p36.pwm].map((x) => (x * 100).toFixed(1) + '%').join('/') + ', Servo=' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(2)).join('/') };
+    } finally {
+      if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
+      sel.value = merkVal;
+      physEngine.config.lcEchtMassstab = merkM1;
+      physEngine2.config.lcEchtMassstab = merkM2;
+      physEngine.config.lcEchtTempo = merkT1;
+      physEngine2.config.lcEchtTempo = merkT2;
+    }
   });
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------

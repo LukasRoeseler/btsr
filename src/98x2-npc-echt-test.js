@@ -215,3 +215,126 @@
     d.forEach((x, i) => { if (!(x > o[i] * 0.997 && x < o[i] * 1.07)) f.push('Auto ' + (i + 1) + ' dezent ' + x.toFixed(2) + ' s, ohne ' + o[i].toFixed(2) + ' s'); }); if (!(sp(d) > sp(o) + 0.04)) f.push('dezent alle gleich schnell: ' + d.map((x) => x.toFixed(2)).join('/'));
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + typ.join(', ') + ': ohne ' + o.map((x) => x.toFixed(2)).join('/') + ' s, dezent ' + d.map((x) => x.toFixed(2)).join('/') + ' s, ausgepraegt ' + v.map((x) => x.toFixed(2)).join('/') + ' s' };
   });
+
+  // ---- 2.1 SCHALTER RENNVERHALTEN & RENN-ZAEHLER (v2.1.37) ----
+  stAdd('Echte NPCs v2.1.37: Rennverhalten-Schalter (Ruhig/Rennen/Realistisch/Eigene Einstellungen), Rueckweg unberuehrt, Rennzaehler', () => {
+    const f = [], sel = $('ghost-verhalten'), rec = $('ghost-w-recovery'), recL = $('ghost-w-recovery-lenk');
+    if (!sel) return { ok: false, mass: '#ghost-verhalten fehlt' };
+    const ids = Object.keys(GHOST_VERHALTEN.rennen);
+    const merk = { cfg: Object.assign({}, ghostCfg), rec: rec ? rec.checked : false, recL: recL ? recL.checked : false, z: Object.assign({}, npcRennZaehler), vals: {} };
+    for (const id of ids) { const el = $(id); if (el) merk.vals[id] = el.type === 'checkbox' ? el.checked : el.value; }
+    try {
+      // Erste Zeile direkt unter dem Kopf "NPCs"
+      const kopf = [...document.querySelectorAll('#sub-opt-ghosts .opt-head')].find((h) => h.textContent.trim() === 'NPCs');
+      if (!kopf || !kopf.nextElementSibling || !kopf.nextElementSibling.contains(sel)) f.push('nicht erste Zeile unter NPCs');
+      if (!sel.closest('.opt-row').querySelector('.wip-tag')) f.push('WIP-Marke fehlt');
+      if (sicherungRegler().some((el) => el.id === 'ghost-verhalten')) f.push('ghost-verhalten in sicherungRegler');
+      // Vorgabe entspricht exakt "Rennen"
+      ghostVerhaltenAnwenden('rennen');
+      if (sel.value !== 'rennen' || ghostVerhaltenErkennen() !== 'rennen') f.push('Vorgabe nicht rennen: ' + sel.value);
+      // Rueckweg bleibt in jeder Stufe unberuehrt (an wie aus)
+      for (const rWert of [false, true]) {
+        if (rec) { rec.checked = rWert; ghostCfg.wuerzeRecovery = rWert; }
+        if (recL) { recL.checked = rWert; ghostCfg.rueckwegLenkung = rWert; }
+        for (const stufe of ['ruhig', 'realistisch', 'rennen']) {
+          sel.value = stufe; sel.dispatchEvent(new Event('change', { bubbles: true }));
+          if (sel.value !== stufe || ghostVerhaltenErkennen() !== stufe) f.push('Stufe ' + stufe + ' nicht erkannt: ' + sel.value);
+          if (rec && (rec.checked !== rWert || ghostCfg.wuerzeRecovery !== rWert)) f.push('ghost-w-recovery bei ' + stufe + ' verstellt');
+          if (recL && (recL.checked !== rWert || ghostCfg.rueckwegLenkung !== rWert)) f.push('ghost-w-recovery-lenk bei ' + stufe + ' verstellt');
+          const soll = GHOST_VERHALTEN[stufe];
+          for (const [id, w] of Object.entries(soll)) {
+            const el = $(id);
+            const ist = el.type === 'checkbox' ? el.checked : String(el.value);
+            if (ist !== w) f.push(stufe + ' ' + id + '=' + ist + ' statt ' + w);
+          }
+          if (ghostCfg.fahrer !== parseInt(soll['ghost-fahrer'], 10)) f.push(stufe + ' ghostCfg.fahrer=' + ghostCfg.fahrer);
+        }
+      }
+      // Einzelschalter aendern -> Eigene Einstellungen; Blaetter-Pfeil ueberspringt die versteckte Option
+      const slip = $('ghost-w-slip');
+      slip.checked = true; slip.dispatchEvent(new Event('change', { bubbles: true }));
+      if (sel.value !== 'eigen' || ghostVerhaltenErkennen() !== 'eigen') f.push('Einzelschalter ergibt nicht eigen: ' + sel.value);
+      const pf = sel.nextElementSibling && sel.nextElementSibling.querySelectorAll('.ob-pf');
+      if (pf && pf.length === 2) {
+        pf[1].click();
+        if (sel.value === 'eigen') f.push('Weiter-Pfeil blieb auf eigen');
+        const gesehen = new Set();
+        for (let i = 0; i < 6; i++) { pf[1].click(); gesehen.add(sel.value); }
+        if (gesehen.has('eigen') || gesehen.size !== 3) f.push('Pfeile zeigen falsche Stufen: ' + [...gesehen].join(','));
+      }
+      // Rennzaehler in der Rennsimulation (Versuche/geschafft/abgebrochen/Beruehrungen)
+      const sim = neRennen({ code: 'SR3GLR2GR2G2', saat: 1, sekunden: 90, tempo: [-10, 10], start: [0, 1.2], cfg: { leaderBrake: false } });
+      const rz = OMEGA_TEST.npcRennZaehler ? OMEGA_TEST.npcRennZaehler() : null;
+      if (!sim || !rz || !(rz.versuche >= 1 && rz.geschafft >= 1)) f.push('Rennzaehler nach Sim: ' + JSON.stringify(rz));
+      const txt = npcRennZaehlerText();
+      if (txt.indexOf('NPC-Bilanz') < 0 || txt.indexOf('Versuche') < 0) f.push('Bilanztext: ' + txt);
+    } finally {
+      for (const [id, v] of Object.entries(merk.vals)) {
+        const el = $(id); if (!el) continue;
+        if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+      }
+      if (rec) rec.checked = merk.rec;
+      if (recL) recL.checked = merk.recL;
+      Object.assign(ghostCfg, merk.cfg);
+      Object.assign(npcRennZaehler, merk.z);
+      ghostVerhaltenSync();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Ruhig/Rennen/Realistisch/Eigene Einstellungen, Rueckweg unberuehrt, Blaetterpfeile sauber, Rennzaehler aktiv' };
+  });
+
+  // ---- SIMULATION ECHT: MASSSTABS-PRESET 1:50 / 1:43 / 1:36 (v2.1.37) ----
+  stAdd('Simulation Echt v2.1.37: Massstabs-Preset (1:50 Standard, 1:43, 1:36) skaliert BLE-PWM und Schnellfahr-Lenkung, virtuell unveraendert', () => {
+    const f = [], sel = $('setting-lc-echt-massstab');
+    if (!sel) return { ok: false, mass: '#setting-lc-echt-massstab fehlt' };
+    const merkVal = sel.value, merkM1 = physEngine.config.lcEchtMassstab, merkM2 = physEngine2.config.lcEchtMassstab;
+    const merkT1 = physEngine.config.lcEchtTempo, merkT2 = physEngine2.config.lcEchtTempo;
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : null;
+    try {
+      if (sel.value !== '50' && merkVal === '50') f.push('Standard nicht 50');
+      const opts = [...sel.options].map((o) => o.value).join(',');
+      if (opts !== '50,43,36') f.push('Optionen: ' + opts);
+      if (!sel.hasAttribute('data-preset-skip')) f.push('data-preset-skip fehlt');
+      if (!sel.closest('.opt-row').querySelector('.wip-tag')) f.push('WIP-Marke fehlt');
+      if (!sicherungRegler().some((el) => el.id === 'setting-lc-echt-massstab')) f.push('nicht in sicherungRegler');
+      // UI -> Engine-Konfiguration
+      sel.value = '43'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (physEngine.config.lcEchtMassstab !== 43 || physEngine2.config.lcEchtMassstab !== 43) f.push('UI 43 nicht uebernommen');
+      sel.value = '36'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (physEngine.config.lcEchtMassstab !== 36 || physEngine2.config.lcEchtMassstab !== 36) f.push('UI 36 nicht uebernommen');
+      sel.value = '50'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      if (physEngine.config.lcEchtMassstab !== 50) f.push('UI 50 nicht uebernommen');
+      // Exakte Faktoren & Komposition mit Simulation Echt-Tempo
+      const v50 = lcEchtVollKmh({ lcEchtTempo: 1, lcEchtMassstab: 50 });
+      const v43 = lcEchtVollKmh({ lcEchtTempo: 1, lcEchtMassstab: 43 });
+      const v36 = lcEchtVollKmh({ lcEchtTempo: 1, lcEchtMassstab: 36 });
+      if (Math.abs(v50 - LC_ECHT_VOLL_KMH) > 1e-6) f.push('1:50 vollKmh=' + v50);
+      if (Math.abs(v43 - LC_ECHT_VOLL_KMH * 43 / 50) > 1e-6) f.push('1:43 vollKmh=' + v43);
+      if (Math.abs(v36 - LC_ECHT_VOLL_KMH * 36 / 50) > 1e-6) f.push('1:36 vollKmh=' + v36);
+      const v43T = lcEchtVollKmh({ lcEchtTempo: 1.1, lcEchtMassstab: 43 });
+      if (Math.abs(v43T - v43 / 1.1) > 1e-6) f.push('Komposition mit Echt-Tempo falsch');
+      // Reale Schrittprobe bei 120 km/h: 1:36 liefert hoeheres BLE-PWM und ruhigere Schnellfahr-Lenkung als 1:43 und 1:50
+      if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
+      const probe = (m) => {
+        const eng = new CarreraPhysicsEngine();
+        Object.assign(eng.config, physEngine.config, { gran: true, granArt: 'librecorsa', lcEchtTempo: 1, lcEchtMassstab: m, steerExpo: 1, steerResponse: 3 });
+        eng.lcAutoId = 'p992gt3r';
+        eng.state.driveMode = 'forward';
+        eng.state.speedKmh = 120 / REAL_SCALE;
+        let out = null;
+        for (let i = 0; i < 6; i++) out = lcEchtSchritt(eng, { throttle: 0.4, brake: 0, steering: 0.5 }, 0.045);
+        return { pwm: out.motorPWM, servo: Math.abs(out.servoAngle), kmh: eng.state.speedKmh * REAL_SCALE };
+      };
+      const p50 = probe(50), p43 = probe(43), p36 = probe(36);
+      if (!(p50.pwm < p43.pwm && p43.pwm < p36.pwm)) f.push('BLE-PWM nicht monoton: ' + [p50.pwm, p43.pwm, p36.pwm].map((x) => x.toFixed(3)).join('/'));
+      if (!(p50.servo > p43.servo && p43.servo > p36.servo)) f.push('Lenkkurve nicht ruhiger bei groesserem Massstab: ' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(3)).join('/'));
+      if (Math.abs(p50.kmh - p36.kmh) > 0.5) f.push('Tacho-Tempo verschoben: ' + p50.kmh.toFixed(1) + ' vs ' + p36.kmh.toFixed(1));
+      return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + '120 km/h PWM 1:50/1:43/1:36=' + [p50.pwm, p43.pwm, p36.pwm].map((x) => (x * 100).toFixed(1) + '%').join('/') + ', Servo=' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(2)).join('/') };
+    } finally {
+      if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
+      sel.value = merkVal;
+      physEngine.config.lcEchtMassstab = merkM1;
+      physEngine2.config.lcEchtMassstab = merkM2;
+      physEngine.config.lcEchtTempo = merkT1;
+      physEngine2.config.lcEchtTempo = merkT2;
+    }
+  });

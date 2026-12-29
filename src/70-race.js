@@ -2346,6 +2346,7 @@
     raceRejoinAnlauf = false;
     raceWarBahnModus = istBahnModusAktiv();
     bahnStatResetP1();
+    if (typeof npcRennZaehlerNeu === 'function') npcRennZaehlerNeu();
     // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
     if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
@@ -2914,6 +2915,12 @@
     });
     // v1.0.30: mit dem Rennende verstummen die NPCs (80-sound.js).
     if (typeof ghostStimmenRennende === 'function') ghostStimmenRennende();
+    // v2.1.37 (Vorschlag 2.1): NPC-Rennbilanz ins Protokoll schreiben (Testabend mit echten Autos).
+    if (typeof npcRennZaehler === 'object' && typeof npcRennZaehlerText === 'function') {
+      const hatNpc = garage.some((c) => c.role === 'ghost')
+        || npcRennZaehler.versuche > 0 || npcRennZaehler.beruehrungen > 0 || npcRennZaehler.abfluege > 0;
+      if (hatNpc) log(npcRennZaehlerText(), 'info');
+    }
     if (willAuslaufen && garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.auslauf)) {
       showHudToast(t('NPCs fahren die Runde zu Ende'));
     }

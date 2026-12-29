@@ -5251,6 +5251,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       car.race.offLap = (car.race.offLap || 0) + 1;
       // v1.9.32: der Lokale Zwilling ist kein Gegner: kein Knockout-Aus und kein NPC-Vorfall.
       if (car.role !== 'online') {
+        if (car.role === 'ghost' && typeof npcRennZaehler === 'object') npcRennZaehler.abfluege++;
         if (typeof knockoutGeistRaus === 'function') knockoutGeistRaus(car);
         // v1.5 (WIP): Vorfallkarte (98g-telemetrie-seite.js).
         if (typeof vorfallMerkenAuto === 'function') vorfallMerkenAuto('off', car);
@@ -9009,8 +9010,107 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // v2.1.36 (Vorschlag 2.2): der Fahrer in jedem NPC, aus / dezent / ausgepraegt (98j-ki-persoenlichkeit.js).
   if ($('ghost-fahrer')) {
     const el = $('ghost-fahrer'), wert = () => Math.max(0, Math.min(2, parseInt(el.value, 10) || 0));
-    el.addEventListener('change', () => { ghostFahrerSetzen(wert()); renderGarage(); });
+    el.addEventListener('change', () => { ghostFahrerSetzen(wert()); renderGarage(); ghostVerhaltenSync(); });
     ghostCfg.fahrer = wert();
+  }
+  // v2.1.37 (Vorschlag 2.1): Schalter "Rennverhalten" (ruhig / Rennen / realistisch / Eigene Einstellungen).
+  // Stellt ausschliesslich diese neun Einzelschalter; ghost-w-recovery und ghost-w-recovery-lenk bleiben unberuehrt.
+  const GHOST_VERHALTEN = {
+    ruhig: {
+      'ghost-w-pass': false, 'ghost-w-gap': true, 'ghost-w-form': false, 'ghost-w-fehler': false,
+      'ghost-w-slip': false, 'ghost-w-defend': false, 'ghost-w-blau': true, 'ghost-fahrer': '0',
+      'ghost-w-start': false,
+    },
+    rennen: {
+      'ghost-w-pass': true, 'ghost-w-gap': true, 'ghost-w-form': false, 'ghost-w-fehler': false,
+      'ghost-w-slip': false, 'ghost-w-defend': false, 'ghost-w-blau': false, 'ghost-fahrer': '1',
+      'ghost-w-start': false,
+    },
+    realistisch: {
+      'ghost-w-pass': true, 'ghost-w-gap': true, 'ghost-w-form': true, 'ghost-w-fehler': true,
+      'ghost-w-slip': true, 'ghost-w-defend': true, 'ghost-w-blau': true, 'ghost-fahrer': '2',
+      'ghost-w-start': true,
+    },
+  };
+  let ghostVerhaltenSperre = false;
+  function ghostVerhaltenErkennen() {
+    for (const stufe of ['ruhig', 'rennen', 'realistisch']) {
+      const soll = GHOST_VERHALTEN[stufe];
+      let passt = true;
+      for (const [id, wert] of Object.entries(soll)) {
+        const el = $(id);
+        if (!el) { passt = false; break; }
+        const ist = el.type === 'checkbox' ? !!el.checked : String(el.value);
+        if (ist !== wert) { passt = false; break; }
+      }
+      if (passt) return stufe;
+    }
+    return 'eigen';
+  }
+  function ghostVerhaltenSync() {
+    if (ghostVerhaltenSperre) return;
+    const el = $('ghost-verhalten');
+    if (!el) return;
+    const stufe = ghostVerhaltenErkennen();
+    if (el.value !== stufe) {
+      el.value = stufe;
+      if (typeof blaetternAuffrischen === 'function') blaetternAuffrischen();
+    }
+    return stufe;
+  }
+  function ghostVerhaltenAnwenden(modus) {
+    const soll = GHOST_VERHALTEN[modus];
+    if (!soll) return false;
+    ghostVerhaltenSperre = true;
+    try {
+      for (const [id, wert] of Object.entries(soll)) {
+        const el = $(id);
+        if (!el) continue;
+        if (el.type === 'checkbox') {
+          if (el.checked !== !!wert) {
+            el.checked = !!wert;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (String(el.value) !== String(wert)) {
+          el.value = String(wert);
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+      const sel = $('ghost-verhalten');
+      if (sel) sel.value = modus;
+    } finally {
+      ghostVerhaltenSperre = false;
+    }
+    if (typeof blaetternAuffrischen === 'function') blaetternAuffrischen();
+    if (typeof optGeaendertMarkieren === 'function') optGeaendertMarkieren($('sub-opt-ghosts'));
+    if (typeof autoSicherungPlanen === 'function') autoSicherungPlanen();
+    return true;
+  }
+  if ($('ghost-verhalten')) {
+    $('ghost-verhalten').addEventListener('change', (e) => {
+      if (ghostVerhaltenSperre) return;
+      ghostVerhaltenAnwenden(e.target.value);
+    });
+    ghostVerhaltenSync();
+  }
+  // v2.1.37 (Vorschlag 2.1): Rennzaehler fuer echte NPCs (Testabend mit echten Autos und Rennsimulation).
+  const npcRennZaehler = { versuche: 0, geschafft: 0, abgebrochen: 0, beruehrungen: 0, abfluege: 0, verhalten: 'rennen' };
+  function npcRennZaehlerNeu() {
+    npcRennZaehler.versuche = 0;
+    npcRennZaehler.geschafft = 0;
+    npcRennZaehler.abgebrochen = 0;
+    npcRennZaehler.beruehrungen = 0;
+    npcRennZaehler.abfluege = 0;
+    npcRennZaehler.verhalten = ghostVerhaltenErkennen();
+  }
+  function npcRennZaehlerText() {
+    const z = npcRennZaehler;
+    return 'NPC-Bilanz (' + z.verhalten + '): '
+      + z.versuche + ' Versuche, '
+      + z.geschafft + ' geschafft, '
+      + z.abgebrochen + ' abgebrochen, '
+      + z.beruehrungen + ' Beruehrungen, '
+      + z.abfluege + ' Abfluege.';
   }
   function ghostIstMax(car) { return !!car && car.ghostStufe === GHOST_STUFE_MAX; }
   // Zuschlag auf haarnadelMax je Abstand (Teile) vor einer Haarnadel, fuer MAX-NPCs (ghostMaxTempo).
@@ -10028,6 +10128,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         && ghostProgress(car) > ghostProgress(ziel) + SPICE_PASS_CLEAR;
       if (g.passPhase !== 'rein' && durch) {
         g.passPhase = 'rein'; g.passAt = now;
+        npcRennZaehler.geschafft++;
         // v2.1.35: kein sofortiger Konter - der Ueberholte wartet so lange wie nach einem Abbruch.
         if (!ziel.ghost.nurOrt) ziel.ghost.passBlockUntil = Math.max(ziel.ghost.passBlockUntil || 0, now + SPICE_PASS_BLOCK_MS);
         log(garageLabel(car) + ': vorbei an '
@@ -10053,6 +10154,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         if (warum) {
           g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
           g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+          npcRennZaehler.abgebrochen++;
           log(garageLabel(car) + ': bricht ab und bleibt dahinter, ' + warum + '.', 'info');
         } else if (ziel && ziel.ghost && !ziel.ghost.nurOrt && !ziel.ghost.verteidigt && ziel.ghost.yieldSide) {
           ziel.ghost.yieldUntil = Math.max(ziel.ghost.yieldUntil || 0, now + SPICE_PASS_TUCK_MS);
@@ -10083,6 +10185,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           } else {
             g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
             g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+            npcRennZaehler.abgebrochen++;
             log(garageLabel(car) + ': Seite gedeckt, bricht ab.', 'info');
           }
         }
@@ -10097,6 +10200,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         // bis die Uhr ablaeuft, und genau dort beruehren sich zwei Autos.
         g.attackUntil = 0; g.attackSide = 0; g.passZiel = null; g.passPhase = null;
         g.passBlockUntil = now + SPICE_PASS_BLOCK_MS;
+        npcRennZaehler.abgebrochen++;
         log(garageLabel(car) + ': kommt nicht vorbei, ordnet sich wieder ein.', 'info');
       }
     }
@@ -10295,6 +10399,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           ah.car.ghost.verteidigt = verteidigt;
         }
         g.seiteGewechselt = false;      // einmal wechseln ist erlaubt, siehe unten
+        npcRennZaehler.versuche++;
         log(garageLabel(car) + ': setzt zum Ueberholen an, '
             + (ah.car ? garageLabel(ah.car) + (verteidigt ? ' verteidigt.' : ' weicht aus.')
                       : 'freie Bahn.'), 'info');

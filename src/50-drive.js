@@ -614,6 +614,16 @@
     $('setting-lc-echt-tempo').addEventListener('change', lcTempo);
     lcTempo();
   }
+  if ($('setting-lc-echt-massstab')) {
+    const lcMass = () => {
+      const raw = parseInt($('setting-lc-echt-massstab').value, 10);
+      const v = raw === 43 || raw === 36 ? raw : 50;
+      physEngine.config.lcEchtMassstab = physEngine2.config.lcEchtMassstab = v;
+    };
+    $('setting-lc-echt-massstab').addEventListener('input', lcMass);
+    $('setting-lc-echt-massstab').addEventListener('change', lcMass);
+    lcMass();
+  }
   // ---- RUECKWAERTSGANG: GAS UND BREMSE ZUSAMMEN (WIP) ------------------------------------
   // BESTELLT: "Rueckwaertsgang ausloesen, wenn im Stand Gas und Bremse gleichzeitig gedrueckt werden, wie in der
   // Original-App. Ich fahre nur rueckwaerts, wenn beide Tasten gedrueckt sind. Ich fahre wieder vorwaerts, wenn

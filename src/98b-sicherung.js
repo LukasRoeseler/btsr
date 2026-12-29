@@ -76,7 +76,8 @@
     // Sitzung trocken und ohne Wechsel; gewaehlt wird je Rennen.
     // v1.8.191: on-cf-url / on-turn-* haben eigene localStorage-Ablagen (omegasim-im-cf-url / omegasim-im-turn) und
     // gehoeren nicht in die Regler-Liste (sonst ueberschreibt ein altes leeres AUTO_STORE die EU-Standard-URL).
-    const AUS = new Set(['race-wx-start', 'race-wx-change', 'on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass']);
+    // v2.1.37: ghost-verhalten ist aus den neun Einzelschaltern abgeleitet und wird nicht getrennt gesichert.
+    const AUS = new Set(['race-wx-start', 'race-wx-change', 'on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass', 'ghost-verhalten']);
     return els.filter((el) => !AUS.has(el.id));
   }
 
@@ -202,9 +203,10 @@
     let nRegler = 0;
     const AUS_REGLER = new Set(['on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass']);
     for (const [id, val] of Object.entries(b.regler || {})) {
-      if (AUS_REGLER.has(id)) continue;
+      if (AUS_REGLER.has(id) || id === 'ghost-verhalten') continue;
       if (presetSet(id, val)) nRegler++;
     }
+    if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
     return Object.assign(p, { nRegler, nAblagen });
   }
 
@@ -429,9 +431,10 @@
     const AUS_AUTO = new Set(['on-cf-url', 'on-turn-url', 'on-turn-user', 'on-turn-pass']);
     let n = 0;
     for (const [id, val] of Object.entries(cfg)) {
-      if (schlecht.has(id) || AUS_AUTO.has(id)) continue;
+      if (schlecht.has(id) || AUS_AUTO.has(id) || id === 'ghost-verhalten') continue;
       if (presetSet(id, val)) n++;
     }
+    if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
     return n;
   }
 
@@ -991,7 +994,12 @@
         e.stopPropagation();
         const n = sel.options.length;
         if (!n || sel.disabled) return;
-        sel.selectedIndex = ((sel.selectedIndex + d) % n + n) % n;
+        let idx = sel.selectedIndex;
+        for (let k = 0; k < n; k++) {
+          idx = ((idx + d) % n + n) % n;
+          if (!sel.options[idx].hidden) break;
+        }
+        sel.selectedIndex = idx;
         sel.dispatchEvent(new Event('input', { bubbles: true }));
         sel.dispatchEvent(new Event('change', { bubbles: true }));
       });

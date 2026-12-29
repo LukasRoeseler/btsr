@@ -122,7 +122,10 @@
   // Die Bytes eines Ghosts (eigenes gleitendes Mittel, dieselbe Schwelle wie bei Spielern).
   function rammMessenGeist(car, bytes) {
     if (!car || !car.ghost || !car.ghost.running || car.ghost.pit) return;
-    if (raceState !== 'racing' || !(rammAb() > 0)) return;
+    if (raceState !== 'racing') return;
+    const strafeAn = rammAb() > 0;
+    const zaehlen = car.role === 'ghost' && typeof npcRennZaehler === 'object';
+    if (!strafeAn && !zaehlen) return;
     const L = car.rammL || (car.rammL = { avg1: null, avg3: null, letzter: 0 });
     const v1 = s8signed(bytes[1]), v3 = s8signed(bytes[3]);
     if (L.avg1 === null) { L.avg1 = v1; L.avg3 = v3; return; }
@@ -133,7 +136,8 @@
     const jetzt = rennZeitJetzt();
     if (dev > crashThreshold && jetzt - L.letzter > CRASH_REFRACTORY_MS) {
       L.letzter = jetzt;
-      crashEreignis(car, crashRichtung(d1, d3));
+      if (zaehlen) npcRennZaehler.beruehrungen++;
+      if (strafeAn) crashEreignis(car, crashRichtung(d1, d3));
     }
   }
   // Rotes Label im Rennergebnis: Strafe nicht abgesessen.

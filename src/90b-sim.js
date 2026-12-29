@@ -157,6 +157,7 @@
 
     const bahn = simBahn(tiles);
     const uhrStart = rennZeitJetzt();
+    if (typeof npcRennZaehlerNeu === 'function') npcRennZaehlerNeu();
     simState = {
       tiles, bahn, runden, doppelt, geliehen,
       // Die eigene Uhr der Simulation. Sie laeuft mit der Wandzeit, bei doppelter
@@ -475,6 +476,7 @@
         if (beruehrt) {
           if (!st.kontaktAn[key] && st.uhr - (st.kontaktSeit[key] || -1e9) > SIM_KONTAKT_SPERRE_MS) {
             st.kontakte++;
+            if (typeof npcRennZaehler === 'object') npcRennZaehler.beruehrungen++;
             st.kontaktSeit[key] = st.uhr;
             // Die engste gemessene Lage mitfuehren - sie sagt, WIE dicht es war.
             if (dl < st.kontaktEngst) st.kontaktEngst = dl;

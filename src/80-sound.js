@@ -2688,7 +2688,10 @@
   ];
   for (const [id, feld] of WUERZE_SCHALTER) {
     const el = $(id);
-    if (el) el.addEventListener('change', (e) => { ghostCfg[feld] = e.target.checked; });
+    if (el) el.addEventListener('change', (e) => {
+      ghostCfg[feld] = e.target.checked;
+      if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
+    });
   }
 
   // Der Kurvenausgang liegt in 60-track.js (setLineExit), nicht in ghostCfg: gezeichnete

@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.36</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.37</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>
         <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>
         <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
         <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
@@ -12941,6 +12942,13 @@
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Simulation Echt-Ma&szlig;stab <span class="wip-tag">WIP</span>
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gew&auml;hlten Ma&szlig;stab &uuml;ber die Bahn fahren w&uuml;rde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabh&auml;ngige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zus&auml;tzlich. Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+        <select id="setting-lc-echt-massstab" data-preset-skip>
+          <option value="50" selected>1:50 (Standard)</option>
+          <option value="43">1:43</option>
+          <option value="36">1:36</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Simulation Echt-Tempo
           <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der
           abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
@@ -14529,6 +14537,20 @@
         einer Null.
       </p>
 <div class="opt-head">NPCs</div>
+      <!-- v2.1.37 (Vorschlag 2.1): ein Schalter fuer die Rennbausteine echter NPCs, Einzelschalter bleiben fuer Fortgeschrittene.
+           Vorgabe bleibt "Rennen" (genau die heutigen Werte); ghost-w-recovery und ghost-w-recovery-lenk bleiben unberuehrt. -->
+      <div class="opt-row"><div class="opt-label">Rennverhalten <span class="wip-tag">WIP</span>
+          <small>Stellt die Rennbausteine echter NPCs gemeinsam ein. Der R&uuml;ckweg nach einem Abgang bleibt dabei immer unber&uuml;hrt.
+          <br>Ruhig: nur Abstand halten und blaue Flagge, ohne &Uuml;berholman&ouml;ver und ohne NPC-Fahrer.
+          <br>Rennen: &Uuml;berholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).
+          <br>Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgepr&auml;gte NPC-Fahrer).
+          <br>Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.</small></div>
+        <select id="ghost-verhalten" data-preset-skip>
+          <option value="ruhig">Ruhig</option>
+          <option value="rennen" selected>Rennen</option>
+          <option value="realistisch">Realistisch</option>
+          <option value="eigen" hidden>Eigene Einstellungen</option>
+        </select></div>
       <!-- BESTELLT (Phase 12, Punkt 13): "Leitplankenmodus nicht abschaltbar." Das
            Kontrollkaestchen ist raus, ghostCfg.railMode (90-ghosts.js) bleibt fest auf
            true - ein Ghost ohne Leitplanken-Modus lenkt ueberhaupt nicht (nur Gas plus

@@ -1265,9 +1265,20 @@
   const LC_ECHT_BREMS_FAKTOR = 1.12;
   const LC_ECHT_GAS_AUF = 17, LC_ECHT_GAS_AB = 22;
   const LC_ECHT_BREMS_AUF = 22, LC_ECHT_BREMS_AB = 24;
+  // v2.1.37: Massstabs-Preset fuer echte BLE-Autos im Modus Simulation (Standard 1:50 = Faktor 1,00;
+  // 1:43 = 50/43 = 1,1628; 1:36 = 50/36 = 1,3889). Skaliert BLE-Tempo und Schnellfahr-Lenkung gemeinsam;
+  // virtuelles Fahren bleibt 1:1 unveraendert.
+  const LC_ECHT_MASSSTAB_BASIS = 50;
+  function lcEchtMassstab(cfg) {
+    const m = cfg && Number(cfg.lcEchtMassstab);
+    return m === 43 || m === 36 ? m : LC_ECHT_MASSSTAB_BASIS;
+  }
+  function lcEchtMassstabFaktor(cfg) {
+    return LC_ECHT_MASSSTAB_BASIS / lcEchtMassstab(cfg);
+  }
   function lcEchtVollKmh(cfg) {
     const f = cfg && cfg.lcEchtTempo > 0 ? Math.max(0.8, Math.min(1.2, cfg.lcEchtTempo)) : 1;
-    return LC_ECHT_VOLL_KMH / f;
+    return LC_ECHT_VOLL_KMH / (f * lcEchtMassstabFaktor(cfg));
   }
   const LC_CH_RADSTAND_M = 0.054;
   const LC_CH_LOCK_RAD = 26 * Math.PI / 180;
@@ -1566,7 +1577,8 @@
       // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
       // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
       const kmhReal = vxAbs * 3.6;
-      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
+      const kmhBahnEff = kmhReal * lcEchtMassstabFaktor(cfg);
+      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhBahnEff - 40) / 100, 1.65));
       // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
       const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
       const gRef = 1.68 + 1.2e-4 * v2;

@@ -573,8 +573,11 @@
       // kann, sondern direkt viele".
       const n = row.control.options.length;
       const i0 = row.control.selectedIndex;
-      const roh = i0 + (dir === 'left' ? -1 : 1);
-      const i1 = Math.max(0, Math.min(n - 1, roh));
+      const schritt = dir === 'left' ? -1 : 1;
+      let i1 = i0;
+      for (let j = i0 + schritt; j >= 0 && j < n; j += schritt) {
+        if (!row.control.options[j].hidden) { i1 = j; break; }
+      }
       if (i1 !== i0) {
         row.control.selectedIndex = i1;
         row.control.dispatchEvent(new Event('change', { bubbles: true }));
