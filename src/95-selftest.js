@@ -10528,7 +10528,11 @@
   // dem Fehler eine Gelegenheit wird, ist damit plausibel und nicht bewiesen; belegt ist
   // hier nur, DASS der Querausschlag entsteht - und das ist die Frage, die ein Selbsttest
   // ueberhaupt beantworten kann.
-  stAdd('Fehler: kostet Tempo und traegt nach aussen', () => {
+  //
+  // v2.0.x BESTELLT (29.12., Vorschlag 2.7): "Fahrfehler nur als Tempoverlust. Bei echten Autos nie absichtlich von der
+  // Bahn fahren lassen." Der Querausschlag ist weg; dass die Querlage in einem ganzen Rennen dieselbe bleibt, prueft
+  // "Echte NPCs v2.0.x: ein Fahrfehler kostet Tempo und nie die Spur" (98x2-npc-echt-test.js).
+  stAdd('Fehler: kostet Tempo und sonst nichts', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.fehlerProbe) {
       return { skip: true, mass: 'fehlerProbe nicht vorhanden' };
     }
@@ -10539,17 +10543,10 @@
     // hereingefallen (die Kennung der engen Stelle fehlte, also fiel nie ein Wurf).
     if (!r.fehlerLaeuft) fehler.push('es kam gar kein Fehler zustande');
     if (!(r.faktor < 1)) fehler.push('kein Tempoabzug (' + r.faktor + ')');
-    if (!(Math.abs(r.fehlerQuer) > 0.01)) {
-      fehler.push('kein Querausschlag (' + r.fehlerQuer + ')');
-    }
-    // Nach AUSSEN: die naechste Kachel ist eine Kurve, und der Ausschlag muss ihrer
-    // Drehrichtung entgegenstehen. Die Sonde stellt sich vor eine Kurve, also ist die
-    // Richtung bestimmt - welche, sagt das Layout, deshalb wird nur das Vorzeichen
-    // gegen die Kurvenrichtung geprueft.
-    if (r.fehlerQuer === 0) fehler.push('Richtung nicht pruefbar');
+    if (r.quer.length) fehler.push('ghostSpice gibt eine Querlage zurueck: ' + r.quer.join(', '));
     return { ok: !fehler.length,
-             mass: 'Faktor ' + r.faktor + ', Querausschlag ' + r.fehlerQuer
-                 + ', enge Kachel in ' + r.engVoraus.dist + ' (Enge ' + r.engVoraus.tight + ')'
+             mass: 'Faktor ' + r.faktor + ', keine Querlage, enge Kachel in ' + r.engVoraus.dist
+                 + ' (Enge ' + r.engVoraus.tight + ')'
                  + (fehler.length ? ' || ' + fehler.join('; ') : '') };
   });
 
@@ -21471,13 +21468,18 @@
         x ^= x << 5; x >>>= 0;
         return x / 4294967296;
       };
-      const r = await OMEGA_TEST.ghostSweep([{ name: 'det' }],
+      // v2.0.x: mit Tagesform. Seit Ueberholmanoever gerechnet und nicht mehr gewuerfelt werden, haengt in den
+      // Vorgaben nichts Messbares mehr am Zufall, und "andere Saat, andere Zahlen" braucht einen Baustein, der wuerfelt.
+      const r = await OMEGA_TEST.ghostSweep([{ name: 'det', cfg: { wuerzeForm: true } }],
         { sekunden: 20, laeufe: 1, autos: 3, aufwaermSekunden: 5 });
       const m = r.varianten[0].einzeln[0];
       return { wuerfe: n, k: m.kontakte, u: m.ueberholt,
                rs: m.rundeSpanneAutos, mr: m.mittlereRundeS, br: m.besteRundeS };
     };
     try {
+      // Ein Lauf vorweg, der nicht zaehlt: der erste nach dem Laden baut einmalige Dinge (Rauschpuffer des Tons, 24000
+      // Zufallszahlen), und einzeln gestartet war der Test deshalb rot.
+      await lauf(1);
       const a = await lauf(20260915);
       const b = await lauf(20260915);
       // Und eine ANDERE Saat muss etwas anderes ergeben - sonst prueft der Test nur, dass

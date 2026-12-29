@@ -3960,11 +3960,11 @@
       }
     },
 
-    // ---- KOSTET EIN FEHLER AUCH DIE LINIE? ----------------------------------------
+    // ---- KOSTET EIN FEHLER NUR TEMPO? ---------------------------------------------
     //
-    // Der Verbremser zog bisher nur Tempo ab. Diese Sonde erzwingt einen (Math.random auf
-    // 0, eine enge Kachel voraus) und liest, was ghostSpice() zurueckgibt: Tempofaktor UND
-    // Querausschlag.
+    // Diese Sonde erzwingt einen Verbremser (Math.random auf 0, eine enge Kachel voraus) und
+    // liest, was ghostSpice() zurueckgibt. Seit v2.0.x ist das nur noch ein Tempofaktor; `quer`
+    // nennt jedes Feld der Rueckgabe, das eine Querlage traegt, ausser dem Angriff (attack).
     fehlerProbe() {
       const merkGarage = garage.splice(0, garage.length);
       const merkTiles = currentTrackTiles;
@@ -3996,7 +3996,7 @@
         eng.key = a.ghost.tileIndex + ':' + eng.dist;
         const spice = ghostSpice(a, eng);
         return { faktor: +(spice.factor || 1).toFixed(4),
-                 fehlerQuer: +(spice.fehlerQuer || 0).toFixed(4),
+                 quer: Object.keys(spice).filter((k) => /quer|seite|versatz/i.test(k) && spice[k]).concat(spice.attack ? ['attack'] : []),
                  engVoraus: { tight: eng.tight, dist: eng.dist },
                  fehlerLaeuft: !!(a.ghost.mistakeUntil
                                   && a.ghost.mistakeUntil > Date.now()) };

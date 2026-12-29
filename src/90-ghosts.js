@@ -9808,6 +9808,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // v2.0.x: wer selbst gerade ueberholt wird, setzt nicht an, und niemand greift ein Auto an, das schon in einem
     // Manoever steckt - bei acht und mehr Autos duerfen zwei Angriffe zugleich laufen, aber nicht im selben Knaeuel.
     if (feld.some((o) => o !== car && o.ghost && o.ghost.attackUntil && (o.ghost.passZiel === car || o === ziel || (ziel && o.ghost.passZiel === ziel)))) return false;
+    // Faehrt neben dem Vordermann schon ein Drittes, ist die Bahn voll: er koennte nur in dieses hinein ausweichen.
+    // Gerechnet mit vier Autos ueber 54 Minuten waren das fuenf der acht Beruehrungen.
+    if (ziel && feld.some((o) => o !== car && o !== ziel && o.ghost && ghostNahe(ziel, o))) return false;
     const erlaubt = Math.max(1, Math.floor(autos / 4));
     return ghostAttackeAktiv(car) < erlaubt;
   }

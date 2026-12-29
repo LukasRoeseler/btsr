@@ -14604,27 +14604,10 @@
           alle war nicht zu unterscheiden, woran eine Beobachtung lag. Alle experimentell:
           keine ist am Auto gemessen, alle sind gew&auml;hlt.</small></div>
         <span class="muted" style="font-size:11px">&#9660;</span></div>
-      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver
-          <small>Ein Verfolger, der 0,9&nbsp;s dicht dran h&auml;ngt, setzt an: erst zur
-          Seite, dann Schub, dann vorne wieder einordnen. Der Vorausfahrende weicht zur
-          anderen Seite aus &ndash; zwei Autos auf 25&nbsp;cm Bahnbreite brauchen beide
-          H&auml;lften. Klappt es nach 5&nbsp;s nicht, bricht er ab und wartet 6&nbsp;s; ohne
-          diesen Abbruch klebte der Verfolger neben dem anderen, bis die Uhr ablief, und
-          genau dort ber&uuml;hren sie sich.
-          <br>Seit v0.5.44 auch in Kurven, und die Erlaubnis h&auml;ngt nicht an der
-          Kachelart, sondern am freien Platz: 1 minus dem Anteil des Anschlags, den die
-          Ideallinie hier schon belegt. Unter 30&nbsp;% passt kein zweites Auto daneben, und
-          die Wahrscheinlichkeit w&auml;chst mit dem Platz. Gemessen in 1500&nbsp;Takten:
-          bei 0,70&nbsp;Platz 34&nbsp;Versuche, bei 0,14 keiner &ndash; egal ob Gerade oder
-          Haarnadel. Auf deiner Vorgabestrecke haben 11 von 13&nbsp;Kacheln genug Platz.
-          Nur in eine Haarnadel hinein wird nicht angesetzt: ein Versuch dauert bis
-          zu 5&nbsp;s, eine Kachel rund 0,7 &ndash; wer davor ausholt, ist beim Einlenken
-          noch daneben.
-          <br>Die Seite ist die, auf der der andere nicht ist. Vorher war es die andere Seite
-          als die eigene Linie; auf einer Geraden ist das dasselbe, in einer Kurve nicht.
-          Wer viel Bahnbreite f&uuml;r die Ideallinie ausgibt (Regler &bdquo;Kurven
-          &ouml;ffnen&ldquo;), l&auml;sst weniger f&uuml;r &Uuml;berholman&ouml;ver &uuml;brig
-          &ndash; das ist derselbe Platz.</small></div>
+      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver <span class="wip-tag">WIP</span>
+          <small>Ein NPC setzt an, wenn die Rechnung aufgeht: Aus den Zeiten je Bahnteil der letzten Runde wei&szlig; die App, ob er vor der n&auml;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&uuml;rzer ist. Reicht es nicht, bleibt er dahinter und rechnet beim n&auml;chsten Teil neu.
+          <br>Vorher gibt er Lichthupe, dann f&auml;hrt er zur Seite, bekommt 7&nbsp;% Schub und ordnet sich vorne wieder ein. Der Vorausfahrende h&auml;lt so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6&nbsp;s.
+          <br>Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann w&uuml;rfelt er wie fr&uuml;her und gibt nach 5&nbsp;s auf.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-pass" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Abstand halten
           <small>Ein NPC lupft das Gas, wenn er zu schnell auflaufen w&uuml;rde. Gerechnet
@@ -14643,8 +14626,8 @@
       <div class="opt-row"><div class="opt-label">Fahrfehler
           <small>Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5&nbsp;%
           Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9&nbsp;s mit 45&nbsp;%
-          weniger Tempo. Gew&uuml;rfelt wird einmal je Kurve und nicht je Takt &ndash; sonst
-          h&auml;ngt die Fehlerrate an der Rechenfrequenz statt am Rennen.</small></div>
+          weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit.
+          Wer dahinter f&auml;hrt, kann ihn zum &Uuml;berholen nutzen.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-fehler"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Windschatten
           <small>Wer auf einer Geraden dicht hinter einem anderen h&auml;ngt, f&auml;hrt bis
