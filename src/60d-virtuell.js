@@ -4382,6 +4382,7 @@
     const l = vfStreckenListe(), j = Math.max(0, l.indexOf(vfStreckeWahl()));
     const n = l[(j + (dir || 1) + l.length) % l.length];
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    vfHandlingCache = null;
     if (n && n !== 'rallye' && n !== 'mp_tag') vfFreiLaden(n).catch(() => {});
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
     return n;
@@ -4390,6 +4391,7 @@
   function vfStreckeSetzen(k) {
     const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
     try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    vfHandlingCache = null;
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
     if (n && n !== 'rallye' && n !== 'mp_tag') vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
     else if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
@@ -5395,6 +5397,35 @@
   // Handys je Bild spuerbar. Gelesen wird einmal (und neu beim Start einer Fahrt), geschrieben
   // nur ueber vfHandlingSetzen(), das den Zwischenspeicher mitzieht.
   let vfHandlingCache = null;
+  // v2.1.39: Kontextabhaengiges virtuelles Handling:
+  // - Rallye-Handling nur auf Infinite Rallye (erzwungen) und Offroad (InDeQ Gravel Park).
+  // - Drift-Handling nur fuer Sportwagen (Klasse 'supercar': Supercars & Sportwagen).
+  // - In allen anderen Faellen stehen nur Simulation (librecorsa) und Hybrid-Echt (schnell) bereit.
+  function vfHandlingStreckeKontext(streckeId) {
+    if (streckeId !== undefined && streckeId !== null) return String(streckeId);
+    if (VF && VF.aktiv) {
+      if (VF.rallye) return 'rallye';
+      if (VF.freiId) return String(VF.freiId);
+      if (VF.frei && VF.frei.szene === 'gravelparkmatte') return 'gravelpark';
+      return '';
+    }
+    return typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
+  }
+  function vfHandlingModiFuer(autoId, streckeId) {
+    const sk = vfHandlingStreckeKontext(streckeId);
+    if (sk === 'rallye') return VF_HANDLING_MODI.filter((m) => m.id === 'rallye');
+    const erlaubte = ['librecorsa', 'schnell'];
+    if (sk === 'gravelpark') erlaubte.push('rallye');
+    const aId = autoId === undefined || autoId === null
+      ? (typeof vfAutoWahl === 'function' ? vfAutoWahl() : '')
+      : String(autoId);
+    if (typeof vfAutoKlasse === 'function' && vfAutoKlasse(aId) === 'supercar') erlaubte.push('drift');
+    return VF_HANDLING_MODI.filter((m) => erlaubte.indexOf(m.id) >= 0);
+  }
+  function vfHandlingErlaubt(id, autoId, streckeId) {
+    const eff = VF_HANDLING_ENTFERNT[id] || id;
+    return vfHandlingModiFuer(autoId, streckeId).some((m) => m.id === eff);
+  }
   function vfHandling() {
     if (vfMpZwang && vfMpZwang.fg) return vfMpZwang.fg;
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return 'rallye';
@@ -5404,7 +5435,7 @@
       if (VF_HANDLING_ENTFERNT[v]) v = VF_HANDLING_ENTFERNT[v];
       vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'librecorsa';
     }
-    return vfHandlingCache;
+    return vfHandlingErlaubt(vfHandlingCache) ? vfHandlingCache : 'librecorsa';
   }
   function vfHandlingSetzen(id) {
     try { localStorage.setItem(VF_HANDLING_STORE, id); } catch (e) { /* privat */ }
@@ -9569,7 +9600,7 @@
     }
     e.letzte = [neuMs].concat(e.letzte || []).slice(0, 10);
     const neu = !(e.beste > 0) || ms < e.beste;
-    if (neu) { e.beste = Math.round(ms); e.datum = Date.now(); e.splits = splits || null; }
+    if (neu) { e.beste = Math.round(ms); e.datum = typeof zeitTagMs === 'function' ? zeitTagMs() : Date.now(); e.splits = splits || null; }
     try { localStorage.setItem(VF_ZEITEN_STORE, JSON.stringify(alle)); } catch (err) { /* voll */ }
     return neu && e.runden > 1;
   }
@@ -9618,7 +9649,10 @@
     zeilen.forEach((z) => {
       const r2 = tab.insertRow();
       const drei = z.beste3 ? vfZeitAcc(Math.round(z.beste3 / 3), 3) : '–';
-      [z.strecke, z.auto, vfZeitAcc(z.beste, 3), drei, z.datum ? new Date(z.datum).toLocaleDateString(spr) : '–']
+      const tagTxt = z.datum
+        ? (typeof zeitTagAnzeige === 'function' ? zeitTagAnzeige(z.datum) : new Date(z.datum).toLocaleDateString(spr))
+        : '–';
+      [z.strecke, z.auto, vfZeitAcc(z.beste, 3), drei, tagTxt || '–']
         .forEach((w) => { const c = r2.insertCell(); c.textContent = w; c.style.padding = '2px 6px 2px 0'; });
     });
     box.appendChild(tab);
@@ -9654,7 +9688,20 @@
       VF.letzte = (jetzt - VF.rundeAb) + strafeMs;
       if (strafeMs >= 100) showHudToast('+' + (strafeMs / 1000).toFixed(1) + ' s ' + t('Abseits-Strafe'));
       // v1.6.60: jede volle Runde fuer die virtuellen Streckenzeiten (nicht in einer Challenge/Studie/Rennen der App).
-      if (VF.zeitLauf && (!VF.extern || VF.mpZeiten) && !VF.studie && VF.zeitLauf.runden.length < 200) VF.zeitLauf.runden.push(Math.round(VF.letzte));
+      if (VF.zeitLauf && (!VF.extern || VF.mpZeiten) && !VF.studie && VF.zeitLauf.runden.length < 200) {
+        VF.zeitLauf.runden.push(Math.round(VF.letzte));
+        // v2.1.39: Im virtuellen Training gemessene Runden nach einer Ruhepause auch ohne Verlassen der Fahrt sichern & synchronisieren.
+        if (VF.modus === 'practice' || !VF.extern) {
+          if (VF.zeitFlushTimer) clearTimeout(VF.zeitFlushTimer);
+          const warteMs = Math.max(25000, Math.min(90000, Math.round(VF.letzte * 2.2)));
+          VF.zeitFlushTimer = setTimeout(() => {
+            VF.zeitFlushTimer = null;
+            if (VF.aktiv && !VF.zuschauer && VF.zeitLauf && VF.zeitLauf.runden.length) {
+              try { vfZeitenAbschluss(true); } catch (e) { /* egal */ }
+            }
+          }, warteMs);
+        }
+      }
       // Delta (HUD): die Zwischenzeiten der besten Runde je Punkt der Mittellinie.
       const best = VF.beste === null || VF.letzte < VF.beste;
       if (best) { VF.beste = VF.letzte; VF.besteSplits = VF.splits; }
@@ -17741,12 +17788,15 @@
     const imZw = typeof imGastHandlingZwang === 'function' ? imGastHandlingZwang() : null;
     const rallyeZwang = !imZw && !(vfMpZwang && vfMpZwang.fg) && typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const hErzw = !!(imZw || (vfMpZwang && vfMpZwang.fg) || rallyeZwang);
+    const hModi = vfHandlingModiFuer();
     const hId = rallyeZwang ? 'rallye' : (imZw || vfHandling());
     const hWahl = (dd) => {
       if (rallyeZwang) { showHudToast(t('Infinite Rallye nutzt automatisch das Rallye-Handling (DiRT).')); return; }
       if (hErzw) { showHudToast(t('Im Raum erzwungen: Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt.')); return; }
-      const i = Math.max(0, VF_HANDLING_MODI.findIndex((m) => m.id === hId));
-      vfHandlingSetzen(VF_HANDLING_MODI[(i + dd + VF_HANDLING_MODI.length) % VF_HANDLING_MODI.length].id);
+      const modi = vfHandlingModiFuer();
+      if (!modi.length) return;
+      const i = Math.max(0, modi.findIndex((m) => m.id === hId));
+      vfHandlingSetzen(modi[(i + dd + modi.length) % modi.length].id);
       vfGarageNeu();
     };
     const hZeile = garWertZeile(t('Handling'), vfHandlingName(hId) + (hErzw ? ' (' + t('erzwungen') + ')' : ''), () => hWahl(-1), () => hWahl(1));
@@ -18308,9 +18358,10 @@
     const k = VF.tiles && typeof skSchluessel === 'function' ? skSchluessel(VF.tiles) : '';
     return (k && typeof skStreckenName === 'function' ? skStreckenName(k) : '') + (VF.gegen ? ' (' + t('Gegenrichtung') + ')' : '');
   }
-  function vfZeitenAbschluss() {
+  function vfZeitenAbschluss(behalteLauf) {
+    if (VF.zeitFlushTimer) { clearTimeout(VF.zeitFlushTimer); VF.zeitFlushTimer = null; }
     const lauf = VF.zeitLauf;
-    VF.zeitLauf = null;
+    VF.zeitLauf = behalteLauf ? { runden: [], minMs: lauf && lauf.minMs ? lauf.minMs : 1000 } : null;
     if (!lauf || !lauf.runden.length || (VF.extern && !VF.mpZeiten) || VF.studie || typeof skVirtuellFahrtEnde !== 'function') return;
     const key = vfZeitSchluessel();
     if (!key) return;
@@ -18331,6 +18382,7 @@
     return true;
   }
   function virtuellBeenden() {
+    if (VF.zeitFlushTimer) { clearTimeout(VF.zeitFlushTimer); VF.zeitFlushTimer = null; }
     const warAktiv = !!VF.aktiv;
     const warExtern = VF.extern;
     const warZuschauer = !!VF.zuschauer;

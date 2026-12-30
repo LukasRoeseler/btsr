@@ -2200,7 +2200,7 @@
       ? vfAutoName(vfAutoWahl()) : (car ? garageLabel(car) : '');
     f.runden += 1;
     const neu = f.beste === null || ms < f.beste;
-    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); if (autoName) f.auto = autoName; }
+    if (neu) { f.beste = Math.round(ms); f.datum = typeof zeitTagMs === 'function' ? zeitTagMs() : Date.now(); if (autoName) f.auto = autoName; }
     if (sterne > f.medaille) f.medaille = sterne;
     bestzeitSchreiben(alle);
     return { sterne, neu };
@@ -2469,6 +2469,7 @@
     trackTimeReset();
     realSpeedReset();
     learnReset();
+    if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
     raceLapStart = null;
     $('race-results').style.display = 'none';
     if ($('race-results-leer')) $('race-results-leer').hidden = false;
@@ -3860,11 +3861,11 @@
       autoSekGrenze(autoSekSp, counter, jetztT);
       renderSectors();
     }
-    // v2.0.55: Doppel-Lesung der Carrera Hybrid Boxengasse (0x0E Einfahrt -> 0x0F Bucht = EINE Kachel)
+    // v2.0.55 / v2.1.39: Doppel-Lesung der Carrera Hybrid Boxengasse (0x0E <-> 0x0F = EINE Kachel, beide Richtungen)
     // fuer Telemetrie, Drivatare, Challenges & Streckenzeiten zusammenfassen, sonst verfaelscht die
     // zweite Halbkachel die Teilezahl auf kurzen Strecken (< 90 % Quote -> keine Drivatar-Spur!).
-    const boxZweiteHaelfte = typeof CODE_BOX_BUCHT !== 'undefined' && typeof CODE_BOX_EIN !== 'undefined'
-      && type === CODE_BOX_BUCHT && dashLetzteKachelCode === CODE_BOX_EIN;
+    const boxZweiteHaelfte = typeof isCarreraBoxCode === 'function'
+      && isCarreraBoxCode(type) && isCarreraBoxCode(dashLetzteKachelCode) && type !== dashLetzteKachelCode;
     dashLetzteKachelCode = type;
     if (!boxZweiteHaelfte) {
       // Telemetrie (70b-telemetrie.js): jeder bestaetigte Teilwechsel mit Zeit.
@@ -4303,6 +4304,7 @@
       raceLapStart = now; raceStartedAt = now;
       raceVorlaufMs = raceGreenAt !== null ? Math.max(0, now - raceGreenAt) : 0;
       bahnStatP1.gelesen = [];
+      if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
       if (dashLapStart !== null) dashLapStart = now;
       autoSekSync(autoSekSp, dashLapZaehler, now);
       return false;
@@ -4319,6 +4321,7 @@
         if (raceLapStart !== null) raceVorlaufMs += Math.max(0, now - raceLapStart);
         raceLapStart = now;
         bahnStatP1.gelesen = [];
+        if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
         if (dashLapStart !== null) dashLapStart = now;
         autoSekSync(autoSekSp, dashLapZaehler, now);
         return false;
@@ -4358,6 +4361,7 @@
         raceLapStart = now;
         raceVorlaufMs = raceGreenAt !== null ? Math.max(0, now - raceGreenAt) : raceVorlaufMs;
         bahnStatP1.gelesen = [];
+        if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
         if (dashLapStart !== null) dashLapStart = now;
         autoSekSync(autoSekSp, dashLapZaehler, now);
         return false;
@@ -4399,6 +4403,7 @@
             bahnStatP1.fehllesRunden++;
             if (raceStrafenAktiv()) {
               raceLapStart = now;
+              if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
               playLapChimeUngueltig();
               showHudToast(t('Runde ungültig') + ': ' + flErg.erkannt + '/' + flErg.soll + ' ' + t('Teile gelesen'));
               $('race-status').textContent = t('Runde ungültig (>10% Fehllesungen)');

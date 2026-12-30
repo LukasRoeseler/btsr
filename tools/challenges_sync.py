@@ -69,8 +69,19 @@ def kennungen():
     return ids
 
 
+def tag_anonym(wert):
+    s = str(wert or '').strip()
+    m = re.match(r'^(\d{4}-\d{2}-\d{2})', s)
+    return m.group(1) if m else ''
+
+
 def eintrag(j):
-    zeiten = [{k: z.get(k) for k in FELDER} for z in (j.get('zeiten') or [])][:MAX]
+    zeiten = []
+    for z in (j.get('zeiten') or [])[:MAX]:
+        row = {k: z.get(k) for k in FELDER}
+        if row.get('zeitpunkt'):
+            row['zeitpunkt'] = tag_anonym(row['zeitpunkt'])
+        zeiten.append(row)
     return {'anzahl': j.get('anzahl', len(zeiten)), 'zeiten': zeiten}
 
 

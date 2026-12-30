@@ -451,3 +451,161 @@
     }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
+
+  // ---- VIRTUELL v2.1.39: KONTEXTABHAENGIGES HANDLING (RALLYE NUR RALLYE/OFFROAD, DRIFT NUR SPORTWAGEN) ----
+  stAdd('Virtuell v2.1.39: Kontextabhaengiges Handling (Rallye nur auf Rallye/Gravel Park, Drift nur fuer Sportwagen, sonst Simulation & Hybrid-Echt)', () => {
+    const f = [], mass = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+    const merkH = lies(VF_HANDLING_STORE), merkA = lies(VF_AUTO_STORE), merkS = lies(VF_STRECKE_STORE), merkAkt = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      const ids = (a, s) => vfHandlingModiFuer(a, s).map((m) => m.id).join(',');
+      if (ids('p992gt3r', '') !== 'librecorsa,schnell') f.push('GT3 auf Bahn: ' + ids('p992gt3r', ''));
+      if (ids('formel26', 'hockenheim') !== 'librecorsa,schnell') f.push('F1 auf Hockenheim: ' + ids('formel26', 'hockenheim'));
+      if (ids('p917k', 'nordschleife') !== 'librecorsa,schnell') f.push('Classic Race auf Nordschleife: ' + ids('p917k', 'nordschleife'));
+      if (ids('gtr_r34', '') !== 'librecorsa,schnell,drift') f.push('Sportwagen auf Bahn: ' + ids('gtr_r34', ''));
+      if (ids('countach89', 'hockenheim') !== 'librecorsa,schnell,drift') f.push('Countach auf Hockenheim: ' + ids('countach89', 'hockenheim'));
+      if (ids('rally_quattro', 'gravelpark') !== 'librecorsa,schnell,rallye') f.push('Gravel Park: ' + ids('rally_quattro', 'gravelpark'));
+      if (ids('rally_quattro', 'rallye') !== 'rallye') f.push('Infinite Rallye: ' + ids('rally_quattro', 'rallye'));
+      // Gespeicherte Wahl 'drift' faellt bei GT3 sauber auf 'librecorsa' zurueck, gilt aber sofort wieder bei Sportwagen
+      setz(VF_STRECKE_STORE, '');
+      setz(VF_AUTO_STORE, 'gtr_r34'); vfHandlingSetzen('drift');
+      if (vfHandling() !== 'drift') f.push('Sportwagen + drift -> ' + vfHandling());
+      setz(VF_AUTO_STORE, 'p992gt3r'); vfHandlingCache = null;
+      if (vfHandling() !== 'librecorsa') f.push('GT3 + gespeichertes drift fiel nicht auf librecorsa: ' + vfHandling());
+      setz(VF_STRECKE_STORE, 'gravelpark'); vfHandlingSetzen('rallye');
+      if (vfHandling() !== 'rallye') f.push('Gravel Park + rallye -> ' + vfHandling());
+      setz(VF_STRECKE_STORE, 'hockenheim'); vfHandlingCache = null;
+      if (vfHandling() !== 'librecorsa') f.push('Hockenheim + gespeichertes rallye fiel nicht auf librecorsa: ' + vfHandling());
+      mass.push('GT3=' + ids('p992gt3r', '') + ', Supercar=' + ids('gtr_r34', '') + ', Gravel=' + ids('rally_quattro', 'gravelpark') + ', Rallye=' + ids('rally_quattro', 'rallye'));
+    } finally {
+      VF.aktiv = merkAkt;
+      setz(VF_HANDLING_STORE, merkH); setz(VF_AUTO_STORE, merkA); setz(VF_STRECKE_STORE, merkS);
+      vfHandlingCache = null;
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- TON v2.1.39: NATUERLICHES ANFAHREN OHNE HOHES DREHZAHL-PLATEAU ----
+  stAdd('Ton v2.1.39: Natuerliches Anfahren ohne hohes Drehzahl-Plateau (LibreCorsa-Kupplung & Motor-Synth, 0-100 km/h intakt)', () => {
+    const f = [], mass = [];
+    const alt = { ctx: audioCtx, an: extrasOn, kl: knallVolume };
+    try {
+      // 1. LibreCorsa GT3 Vollgas-Start: kein 5800-RPM-CVT-Plateau bei 10-40 km/h, 0-100 bleibt ~2,7-3,8 s
+      const w = vfLpWagen('p992gt3r', 0), z = vfLpNeu(w);
+      let rpm20 = 0, rpm60 = 0, t100 = null;
+      const eVoll = Object.assign({}, z.E, { gas: 1, bremse: 0, abs: 5, tc: 5, autoShift: true, leer: false, rueck: false });
+      for (let i = 1; i <= 2500; i++) {
+        vfLpSchritt(z, eVoll, 0.002);
+        const kmh = z.vx * 3.6;
+        if (!rpm20 && kmh >= 20) rpm20 = z.n;
+        if (!rpm60 && kmh >= 60) rpm60 = z.n;
+        if (t100 === null && kmh >= 100) t100 = i * 0.002;
+      }
+      if (!(rpm20 > 2000 && rpm20 < 4300)) f.push('GT3 Anfahr-Drehzahl bei 20 km/h zu hoch/tief: ' + Math.round(rpm20));
+      if (!(rpm60 > rpm20 + 600)) f.push('GT3 Drehzahl steigt nicht deutlich von 20 auf 60 km/h: ' + Math.round(rpm20) + ' -> ' + Math.round(rpm60));
+      if (t100 === null || t100 < 2.3 || t100 > 4.2) f.push('GT3 0-100 km/h unplausibel: ' + (t100 ? t100.toFixed(2) : '>5') + ' s');
+      mass.push('GT3 20/60 km/h=' + Math.round(rpm20) + '/' + Math.round(rpm60) + ' norm, 0-100=' + (t100 ? t100.toFixed(2) : '?') + ' s');
+
+      // 2. Motor-Synth: bei aktivem LibreCorsa (st.lcAutoId) kein kuenstlicher K.schleif-Boden
+      const param = () => { const p = { ziel: null, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime(v) { p.ziel = v; }, setTargetAtTime(v) { p.ziel = v; } }; return p; };
+      audioCtx = { currentTime: 1 }; extrasOn = true; knallVolume = 0.5;
+      const P = motorSynthSatz('p992gt3r');
+      const S = { laut: 1, master: { gain: param() }, nodes: [], kern: { node: { port: { postMessage() {} } }, P, fern: null, rpm: param(), last: param(), r: [P.min, 0, P.min, 0], l: [0, 0, 0, 0], ab: performance.now(), takt: 0.045, lastVor: 0, rpmVor: 0, schleif: 0, gang: 0, begrAb: 0, begr: false, tc: 0, knallLaut: 0.5, stillAb: 0, wach: true, cpu: 0 } };
+      const M = { state: { currentGear: 0, isShifting: false, onLimiter: false, driveMode: 'forward', lcAutoId: 'p992gt3r', speedKmh: 0.2 }, config: { shiftMs: 120 } };
+      for (let i = 0; i < 30; i++) { S.kern.ab = performance.now() - 45; motorSynthTakt(S, P.min + 400, 1, false, M, 1); }
+      if (Math.abs(S.kern.rpm.ziel - (P.min + 400)) > 5) f.push('LibreCorsa-RPM vom Synth kuenstlich angehoben: ' + Math.round(S.kern.rpm.ziel) + ' statt ' + Math.round(P.min + 400));
+      mass.push('Synth LC-Durchreichung=' + Math.round(S.kern.rpm.ziel) + ' RPM');
+    } finally {
+      audioCtx = alt.ctx; extrasOn = alt.an; knallVolume = alt.kl;
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- ONLINE v2.1.39: GESCANNTE STRECKE + TRAINING (ECHT & VIRTUELL) + TAGES-ANONYMISIERUNG ----
+  stAdd('Online v2.1.39: Gescannte Strecke + Training (Echt & Virtuell) speichert online & anonymisiert Zeitstempel auf Tag (YYYY-MM-DD)', () => {
+    const f = [], mass = [];
+    const m = stSkMerken();
+    const merkTiles = currentTrackTiles, merkState = raceState, merkMode = raceMode, merkTm = trackMode;
+    const merkSend = typeof chAusgangSenden === 'function' ? chAusgangSenden : null;
+    const merkSkStrecke = localStorage.getItem(VF_STRECKE_STORE);
+    const merkVF = { aktiv: VF.aktiv, extern: VF.extern, mpZeiten: VF.mpZeiten, studie: VF.studie, freiId: VF.freiId, gegen: VF.gegen, tiles: VF.tiles, zeitLauf: VF.zeitLauf, modus: VF.modus };
+    const merkScan = Object.assign({}, garageScan);
+    try {
+      // 1. Tages-Anonymisierung: niemals Stunden/Minuten/Sekunden in ISO, ms oder Anzeige
+      const probeIso = '2026-12-30T14:37:52.123Z';
+      if (zeitTagIso(probeIso) !== '2026-12-30') f.push('zeitTagIso: ' + zeitTagIso(probeIso));
+      const msTag = zeitTagMs(probeIso);
+      if (msTag !== Date.UTC(2026, 11, 30) || (msTag % 86400000) !== 0) f.push('zeitTagMs nicht Mitternacht UTC: ' + msTag);
+      const anz = zeitTagAnzeige(probeIso);
+      if (!anz || /:/.test(anz) || anz.indexOf('14') >= 0 || anz.indexOf('37') >= 0) f.push('zeitTagAnzeige enthaelt Uhrzeit: ' + anz);
+
+      // 2. Gescannte Strecke (garageScanTick) setzt currentTrackTiles & virtuelle Strecke auf gebaute Bahn, ohne Scan-Kacheln zu verschleppen
+      localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+      garageScan.aktiv = true; garageScan.car = null; garageScan.seq = []; garageScan.roh = [];
+      garageScan.boxPaarOffen = false; garageScan.started = false; garageScan.sperreVor = false;
+      garageScan.sperreFlanke = false; garageScan.versuch = 1; garageScan.lastCount = null; garageScan.votes = {};
+      const scanPaket = (cnt, code) => { const b = new Uint8Array(19); b[0] = 0xaf; b[2] = 0x9c; b[11] = cnt & 0xff; b[12] = code; return b; };
+      const scanCodes = [0x02, 0x01, 0x02, 0x04, 0x04, 0x04, 0x02, 0x02, 0x04, 0x04, 0x04, 0x01, 0x02];
+      let sc = 1;
+      for (const c of scanCodes) { for (let k = 0; k < 3; k++) garageScanTick(scanPaket(sc, c)); sc++; }
+      if (!currentTrackTiles || currentTrackTiles.length < 7) f.push('Scan-Strecke nicht uebernommen: ' + (currentTrackTiles && currentTrackTiles.length));
+      if (vfStreckeWahl() !== '') f.push('Scan schaltet virtuelle Strecke nicht auf gebaute Bahn: ' + vfStreckeWahl());
+      const key = skSchluessel(currentTrackTiles);
+      const minMs = chMinRundeMs({ code: trackToCode(currentTrackTiles, 0), runden: 1 });
+      const gelesen = currentTrackTiles.slice(1).map((x) => x.type);
+
+      // 3. Echtes Training (practice) auf der gescannten Strecke: Online-Upload + Tages-Anonymisierung
+      let sends = 0;
+      chAusgangSenden = () => { sends++; };
+      localStorage.setItem(CH_AUSGANG, '[]');
+      localStorage.removeItem(SK_STORE);
+      localStorage.removeItem(SK_V_STORE);
+      skOptSetzen({ sync: true });
+      trackMode = 'on'; raceMode = 'practice'; raceState = 'racing';
+      VF.aktiv = false; skLauf = null; skFreiLauf = null; skGelesenLeeren();
+      // Simuliere verschmutzte Anlauf-Kacheln + Reset via skGelesenLeeren (wie nach Scan/Anlauf)
+      skTeilGelesen(0x02); skTeilGelesen(0x02); skGelesenLeeren();
+      gelesen.forEach((c) => skTeilGelesen(c));
+      const rEchtMs = Math.round(minMs * 1.45);
+      skRunde(0, rEchtMs, false);
+      const ergEcht = skTrainAbschliessen(true);
+      if (!ergEcht || !ergEcht.gesendet) f.push('Echtes Training auf gescannter Strecke nicht online gesendet');
+      if (ergEcht && (ergEcht.eintrag.datum % 86400000) !== 0) f.push('Echtes Training Datum nicht tagesanonym: ' + ergEcht.eintrag.datum);
+
+      // 4. Freie Fahrt nach beendeter Sitzung (raceState === 'finished') sammelt Kacheln weiter sauber ein
+      raceState = 'finished'; skGelesenLeeren();
+      gelesen.forEach((c) => skTeilGelesen(c));
+      if (skGelesen.length !== gelesen.length) f.push('raceState=finished ignoriert Kacheln: ' + skGelesen.length + '/' + gelesen.length);
+
+      // 5. Virtuelles Training auf derselben gescannten Strecke: Online-Upload + Tages-Anonymisierung
+      VF.aktiv = true; VF.extern = null; VF.mpZeiten = false; VF.studie = false; VF.freiId = ''; VF.gegen = false;
+      VF.tiles = currentTrackTiles.slice(); VF.modus = 'practice';
+      const rVirtMs = Math.round(minMs * 1.85);
+      VF.zeitLauf = { runden: [rVirtMs], minMs };
+      vfZeitenAbschluss(true);
+      const qV = chAusgangLesen().filter((x) => x.art === 'strecke-zeit' && x.fahrt === 'virtuell' && x.strecke === key);
+      if (qV.length !== 1 || qV[0].zeit_ms !== rVirtMs) f.push('Virtuelles Training auf gescannter Strecke nicht online: ' + JSON.stringify(qV));
+      const vLok = skVLokalAlle()[key] || [];
+      if (!vLok.length || (vLok[0].datum % 86400000) !== 0) f.push('Virtuelles Training Datum nicht tagesanonym: ' + JSON.stringify(vLok));
+      if (!VF.zeitLauf || VF.zeitLauf.runden.length !== 0) f.push('vfZeitenAbschluss(true) setzt zeitLauf nicht sauber zurueck');
+
+      // 6. Bestenlisten-Anzeige zeigt nur Tag (kein HH:MM)
+      const host = document.createElement('div');
+      skOnline.zeiten[key] = { at: Date.now(), stand: Date.now(), zeiten: [{ zeitpunkt: probeIso, zeit_ms: rEchtMs, fahrer: 'Lukas', geraet: 'gTest', runden_ms: [rEchtMs], fahrgefuehl: skFgAktuell() }] };
+      skFgWahl = skFgAktuell();
+      skZeichnen(host, key);
+      if (host.textContent.indexOf(anz) < 0 || /14:37/.test(host.textContent)) f.push('skZeichnen zeigt falschen Tag/Uhrzeit: ' + host.textContent.slice(0, 180));
+      if (sends < 2) f.push('Online-Versand nicht fuer Echt + Virtuell angestossen: sends=' + sends);
+      mass.push('Key=' + key + ', Tag=' + anz + ', Echt+Virtuell=' + sends + ' Uploads');
+    } finally {
+      Object.assign(garageScan, merkScan);
+      Object.assign(VF, merkVF);
+      if (merkSend) chAusgangSenden = merkSend;
+      currentTrackTiles = merkTiles; raceState = merkState; raceMode = merkMode; trackMode = merkTm;
+      if (merkSkStrecke === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkSkStrecke);
+      stSkZurueck(m);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });

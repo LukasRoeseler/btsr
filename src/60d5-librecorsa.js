@@ -669,8 +669,13 @@
       let mk;
       if (z.sPh === 2) { mk = Math.sign(dn) * W.mMax * (z.sR > 0 ? 0.62 : 0.5); if (z.sR > 0) mot = Math.min(mot, 0); }
       else {
-        const nS = 3300 + 3300 * z.last, zu = Math.max(0, Math.min(1, (z.n - 1900) / (nS - 1900)));
-        mk = Math.sign(dn) * W.mMax * 1.25 * zu * Math.sqrt(zu) * (gas > 0.02 || nRad > 2100 ? 1 : 0) * (1 - 0.85 * z.tcC);
+        // v2.1.39: Natuerliches Anfahren statt hochdrehendem CVT-Plateau (vorher 3300+3300*last = 6600/min ueber ~70 km/h):
+        // Kupplung greift progressiv ab ~2050-2300/min (Strasse ~2900/min, Rennwagen ~3550/min) sauber zu, sodass die Drehzahl
+        // hoerbar mit dem Tempo hochzieht.
+        const stra = W.art === 'klassik_strasse' || W.art === 'bus' || W.kW < 220;
+        const nS = (stra ? 2050 : 2300) + (stra ? 850 : 1250) * z.last;
+        const zu = Math.max(0, Math.min(1, (z.n - 1750) / (nS - 1750)));
+        mk = Math.sign(dn) * W.mMax * 1.65 * zu * Math.sqrt(zu) * (gas > 0.02 || nRad > 1950 ? 1 : 0) * (1 - 0.85 * z.tcC);
       }
       const vor = dn;
       z.n += (mot - mk) / W.jMot / VF_LP_RAD * dt;

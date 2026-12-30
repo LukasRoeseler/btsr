@@ -3770,6 +3770,7 @@
   .sk-block #sk-editor-auffrischen { margin-top: 8px; }
   .sk-lokal { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 0 5px;
     border: 1px solid var(--muted); border-radius: 4px; color: var(--muted); white-space: nowrap; }
+  .sk-tag { display: inline-block; font-size: 10px; font-weight: 500; color: var(--muted); opacity: .82; white-space: nowrap; }
   .sk-karte { max-width: 420px; display: flex; justify-content: center; background: rgba(0,0,0,.25);
     border-radius: 8px; overflow: hidden; margin: 6px 0; }
   .sk-karte svg { display: block; max-width: 100%; max-height: 280px; width: auto; height: auto; }
@@ -6759,7 +6760,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.38</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.39</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8192,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch f&uuml;r Sportwagen (Supercars &amp; Sportwagen); auf allen &uuml;brigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt nat&uuml;rlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern f&uuml;r echtes und virtuelles Fahren zuverl&auml;ssig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).</li>
         <li>Fahrgef&uuml;hl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne k&uuml;nstliche Leistungs-, Brems- oder Lenkzuschl&auml;ge. Lenkung (Ackermann-Kr&uuml;mmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45&deg;), Beschleunigung, Bremsen, Pedalkennlinien und serienm&auml;&szlig;iges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Ma&szlig;stab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), w&auml;hrend virtuelle Autos ihr volles reales Spitzentempo erreichen.</li>
         <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>
         <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>

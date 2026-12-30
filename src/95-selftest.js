@@ -14872,18 +14872,24 @@
       if (!(chGeoGold({ code: 'SH' }) > chGeoGold({ code: 'SR3' }))) f.push('Haarnadel nicht langsamer als drei Kurven');
       // 2. Virtuell: ein Faktor je Handling, und der Hinweis nennt das Handling.
       const imo = chDef('wa01-imolina'), g = chSterneSchwellen(imo, false).gold;
-      setz(FAHR_MODUS_STORE, 'virtuell'); setz(VF_AUTO_STORE, 'p992gt3r');
+      const merkSk = localStorage.getItem(VF_STRECKE_STORE);
+      setz(FAHR_MODUS_STORE, 'virtuell'); setz(VF_AUTO_STORE, 'p992gt3r'); setz(VF_STRECKE_STORE, '');
       for (const h of VF_HANDLING_MODI) {
         const fk = CH_VIRTUELL_FAKTOREN[h.id];
         if (!(fk >= 1 && fk < 4)) { f.push('kein Faktor fuer ' + h.id); continue; }
         const v = chSterneSchwellen(imo, true, h.id);
         if (Math.abs(v.gold - g * fk) > 2 || Math.abs(v.silber / v.gold - 1.5) > 0.001) f.push(h.id + ': ' + v.gold + ' / ' + v.silber);
         if (chSterneSchwellen(imo, true, 'vf-' + h.id).gold !== v.gold) f.push('vf-' + h.id + ' nicht erkannt');
+        // v2.1.39: Kontextabhaengiges Handling (Drift nur Sportwagen, Rallye nur Rallye/Gravel Park)
+        setz(VF_AUTO_STORE, h.id === 'drift' ? 'gtr_r34' : 'p992gt3r');
+        setz(VF_STRECKE_STORE, h.id === 'rallye' ? 'gravelpark' : '');
         vfHandlingSetzen(h.id);
         if (chSterneSchwellen(imo).gold !== v.gold) f.push(h.id + ': aktuelles Handling wirkt nicht');
         const hin = chMedailleHinweis(imo, 'hotlap');
         if (hin.indexOf(vfHandlingName(h.id)) < 0 || hin.indexOf(chSekunden(v.gold)) < 0) f.push(h.id + ': Hinweis ' + hin.slice(-120));
       }
+      setz(VF_STRECKE_STORE, merkSk);
+      setz(VF_AUTO_STORE, 'p992gt3r');
       if (chHandlingId('acc') !== 'librecorsa' || chHandlingId('rcdrift') !== 'drift') f.push('entfernte Handlings');
       if (!(CH_VIRTUELL_FAKTOREN.schnell < CH_VIRTUELL_FAKTOREN.librecorsa && CH_VIRTUELL_FAKTOREN.librecorsa <= CH_VIRTUELL_FAKTOREN.gt3
         && CH_VIRTUELL_FAKTOREN.gt3 < CH_VIRTUELL_FAKTOREN.drift)) f.push('Reihenfolge der Faktoren');
@@ -15250,9 +15256,10 @@
   stAdd('Virtuell v1.7.6: RC DRIFT (seit v1.8.210 ausgeblendet, faellt auf Drift zurueck) - Direktantriebs-Profil & Brushless-Ton intakt', () => {
     const f = [];
     if (VF_HANDLING_MODI.some((m) => m.id === 'rcdrift')) f.push('rcdrift noch in VF_HANDLING_MODI sichtbar');
-    const merk = localStorage.getItem(VF_HANDLING_STORE);
+    const merk = localStorage.getItem(VF_HANDLING_STORE), merkA = localStorage.getItem(VF_AUTO_STORE), merkSk = localStorage.getItem(VF_STRECKE_STORE);
     try {
-      vfHandlingSetzen('rcdrift');   // v1.8.210: gespeicherte Wahl migriert auf 'drift'
+      localStorage.setItem(VF_AUTO_STORE, 'gtr_r34'); localStorage.setItem(VF_STRECKE_STORE, '');
+      vfHandlingSetzen('rcdrift');   // v1.8.210 / v2.1.39: gespeicherte Wahl migriert bei Sportwagen auf 'drift'
       if (vfHandling() !== 'drift' || !vfIstDrift() || vfDriftAuto() !== VF_DRIFT_AUTO) f.push('rcdrift faellt nicht auf drift zurueck: ' + vfHandling());
       const P = VF_DRIFT_PROFIL(Object.assign({}, VF_GT3), VF_RCDRIFT_AUTO);
       if (P.lenkGrad !== 60) f.push('Einschlag ' + P.lenkGrad);
@@ -15274,7 +15281,7 @@
       if (vfRcTon.update.toString().indexOf('80 + 480') < 0 || /7800|pwm/.test(vfRcTon.init.toString())) f.push('Ton noch hoch/Pfeifen');
       { const d = document.createElement('div'); d.className = 'vf-schicht vf-rcdrift'; d.innerHTML = '<div class="vf-acc-kern"></div>'; document.body.appendChild(d);
         const aus = getComputedStyle(d.firstChild).display === 'none'; d.remove(); if (!aus) f.push('Tacho-Block sichtbar'); }
-    } finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); vfHandlingCache = null; }
+    } finally { if (merk === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, merk); if (merkA === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkA); if (merkSk === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkSk); vfHandlingCache = null; }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'RC DRIFT ausgeblendet (-> Drift), Brushless-Ton & Direktantrieb-Helfer intakt' };
   });
   stAdd('Virtuell v1.7.6: Boxenstopp - Auto aufgebockt, abgebaute Raeder gleiten nach aussen, kurz weg, neue herein', () => {
@@ -19280,8 +19287,9 @@
     { const b = lauf(0, () => ({ lenk: 0, gas: 1 }), 5), x = b.find((q) => q[2] >= 10); if (!x || x[0] > 2.5) f.push('Anfahren 0-10 m/s ' + (x ? x[0].toFixed(1) : '> 5') + ' s'); }
     // Drift-Gyro skaliert die Hilfe; X ist nur im Drift die Handbremse.
     const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const merkDg = lies(VF_DRIFT_GYRO_STORE), merkH = vfHandling(), merkA = VF.aktiv, merkHb = VF.handbremse, merkHeli = VF.hubschrauber;
+    const merkDg = lies(VF_DRIFT_GYRO_STORE), merkH = vfHandling(), merkA = VF.aktiv, merkHb = VF.handbremse, merkHeli = VF.hubschrauber, merkAuto = lies(VF_AUTO_STORE), merkSk = lies(VF_STRECKE_STORE);
     try {
+      localStorage.setItem(VF_AUTO_STORE, 'gtr_r34'); localStorage.setItem(VF_STRECKE_STORE, '');
       localStorage.setItem(VF_DRIFT_GYRO_STORE, '2');
       if (Math.abs(vfDriftHilfe().hilfe - 2 * VF_DRIFT_HILFE) > 1e-9) f.push('Drift-Gyro 200 % wirkt nicht');
       localStorage.setItem(VF_DRIFT_GYRO_STORE, '0');
@@ -19294,6 +19302,7 @@
       if (vfHandbremse(true) || VF.handbremse) f.push('X ist ausserhalb des Drifts Handbremse');
     } finally {
       VF.aktiv = merkA; VF.handbremse = merkHb; VF.hubschrauber = merkHeli; vfHandlingSetzen(merkH);
+      try { if (merkAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, merkAuto); if (merkSk === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkSk); vfHandlingCache = null; } catch (e) { /* egal */ }
       try { if (merkDg === null) localStorage.removeItem(VF_DRIFT_GYRO_STORE); else localStorage.setItem(VF_DRIFT_GYRO_STORE, merkDg); } catch (e) { /* egal */ }
     }
     // Rauch: leicht am Anfang, mehr mit heissen Reifen.
@@ -50536,8 +50545,8 @@
       gesagt.length = 0; takt(5000, 0, gang(4)); if (hat('schnitt').length) f.push('Schnitt ohne Gas'); takt(5000, 1, gang(4)); M.config.shiftMs = 350; takt(4000, 0, gang(5, { isShifting: true })); if (hat('schnitt').length) f.push('Schnitt bei H-Schaltung'); M.config.shiftMs = 120;
       // Begrenzer erst, wenn er ansteht.
       gesagt.length = 0; takt(8800, 1, gang(5, { onLimiter: true })); if (hat('begr').length) f.push('Begrenzer sofort'); K.begrAb -= 100; takt(8800, 1, gang(5, { onLimiter: true })); if (hat('begr').length !== 1 || !hat('begr')[0].begr) f.push('Begrenzer kommt nicht'); takt(8000, 1, gang(5)); if (hat('begr').length !== 2 || hat('begr')[1].begr) f.push('Begrenzer bleibt');
-      // Anfahren: Vollgas im ersten Gang laesst die Kupplung schleifen, der Motor steht nicht im Leerlauf.
-      for (let i = 0; i < 40; i++) takt(P.min, 1, gang(0)); if (!(K.rpm.ziel > P.min + 0.3 * (P.max - P.min))) f.push('Anfahren bei ' + Math.round(K.rpm.ziel)); for (let i = 0; i < 40; i++) takt(P.min, 0, gang(0)); if (K.rpm.ziel > P.min * 1.05) f.push('Leerlauf bei ' + Math.round(K.rpm.ziel));
+      // Anfahren: Vollgas im ersten Gang laesst die Kupplung sanft schleifen (v2.1.39: natuerliches Niveau statt 38 % Hochdrehen).
+      for (let i = 0; i < 40; i++) takt(P.min, 1, gang(0)); if (!(K.rpm.ziel > P.min + 0.12 * (P.max - P.min) && K.rpm.ziel < P.min + 0.28 * (P.max - P.min))) f.push('Anfahren bei ' + Math.round(K.rpm.ziel)); for (let i = 0; i < 60; i++) takt(P.min, 0, gang(0)); if (K.rpm.ziel > P.min * 1.05) f.push('Leerlauf bei ' + Math.round(K.rpm.ziel));
       // Stille: erst leise, nach gut einer Sekunde schlaeft die Stimme; Gas weckt sie.
       gesagt.length = 0; takt(P.min, 0, gang(0), true); if (S.master.gain.ziel !== 0 || hat('wach').length) f.push('Stille'); K.stillAb -= 1500; takt(P.min, 0, gang(0), true); if (hat('wach').length !== 1 || K.wach) f.push('schlaeft nicht'); takt(P.min, 0.5, gang(0)); if (hat('wach').length !== 2 || !K.wach) f.push('wacht nicht auf');
       // Ohne Takt (Ton aus, Helikopter) schlaeft sie auch: der Waechter sieht es.
