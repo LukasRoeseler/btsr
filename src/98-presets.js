@@ -314,12 +314,12 @@
   // Uebersteuern aus (Schalter bleibt bedienbar).
   PRESETS.librecorsa = {
     label: 'Simulation',
-    kurz: 'LibreCorsa 4-Rad-Physik, fahrzeugspezifische Profile & Echt-Bahn-Skalierung',
-    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem '
-        + '4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport '
-        + '(Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). '
-        + 'Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). '
-        + 'Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
+    kurz: '100 % echte 4-Rad-Fahrzeugphysik (Echt & Virtuell)',
+    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Fährt echt und virtuell 100 % nach '
+        + 'echter Fahrzeugphysik (Lenkung, Beschleunigung, Bremse, Abtrieb, ABS/TC je Modell, Reifenfenster) '
+        + 'ohne künstliche Zuschläge. Einzige technische Grenzen am echten Auto: maximal 45° Lenkeinschlag und '
+        + 'Hardware-Höchstgeschwindigkeit (272,5 km/h im Maßstab 1:50). Jedes zugeordnete Modell fährt mit '
+        + 'eigenem Profil; das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
       'setting-topspeed': 1.0, 'phys-accel': 1.0, 'setting-brakepower': 1.0,
       'setting-brakebias': 62, 'phys-steerresp': 3.0, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,

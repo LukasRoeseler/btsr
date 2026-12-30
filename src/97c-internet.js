@@ -540,6 +540,11 @@
         const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
         if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
         vE = sp / rs * 100 * upc;
+      } else if (VF.lp && Number.isFinite(VF.lp.vx)) {
+        const sp = Math.hypot(VF.lp.vx, VF.lp.vy || 0);
+        if (sp > 0.05) rich += Math.atan2(VF.lp.vy || 0, VF.lp.vx);
+        const jeM = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : VF_EINHEITEN_JE_M;
+        vE = sp * jeM;
       } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
         const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
         const vVoll = kmh * rs / 3.6;

@@ -312,23 +312,23 @@
       if (Math.abs(v36 - LC_ECHT_VOLL_KMH * 36 / 50) > 1e-6) f.push('1:36 vollKmh=' + v36);
       const v43T = lcEchtVollKmh({ lcEchtTempo: 1.1, lcEchtMassstab: 43 });
       if (Math.abs(v43T - v43 / 1.1) > 1e-6) f.push('Komposition mit Echt-Tempo falsch');
-      // Reale Schrittprobe bei 120 km/h: 1:36 liefert hoeheres BLE-PWM und ruhigere Schnellfahr-Lenkung als 1:43 und 1:50
+      // Reale Schrittprobe bei 120 km/h: 1:36 liefert hoeheres BLE-PWM und flacheren Ackermann-Lenkwinkel als 1:43 und 1:50
       if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
       const probe = (m) => {
         const eng = new CarreraPhysicsEngine();
         Object.assign(eng.config, physEngine.config, { gran: true, granArt: 'librecorsa', lcEchtTempo: 1, lcEchtMassstab: m, steerExpo: 1, steerResponse: 3 });
         eng.lcAutoId = 'p992gt3r';
         eng.state.driveMode = 'forward';
-        eng.state.speedKmh = 120 / REAL_SCALE;
+        eng.state.speedKmh = 120 / TACHO_SCALE;
         let out = null;
         for (let i = 0; i < 6; i++) out = lcEchtSchritt(eng, { throttle: 0.4, brake: 0, steering: 0.5 }, 0.045);
-        return { pwm: out.motorPWM, servo: Math.abs(out.servoAngle), kmh: eng.state.speedKmh * REAL_SCALE };
+        return { pwm: out.motorPWM, servo: Math.abs(out.servoAngle), kmh: eng.state.speedKmh * TACHO_SCALE };
       };
       const p50 = probe(50), p43 = probe(43), p36 = probe(36);
       if (!(p50.pwm < p43.pwm && p43.pwm < p36.pwm)) f.push('BLE-PWM nicht monoton: ' + [p50.pwm, p43.pwm, p36.pwm].map((x) => x.toFixed(3)).join('/'));
       if (!(p50.servo > p43.servo && p43.servo > p36.servo)) f.push('Lenkkurve nicht ruhiger bei groesserem Massstab: ' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(3)).join('/'));
       if (Math.abs(p50.kmh - p36.kmh) > 0.5) f.push('Tacho-Tempo verschoben: ' + p50.kmh.toFixed(1) + ' vs ' + p36.kmh.toFixed(1));
-      return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + '120 km/h PWM 1:50/1:43/1:36=' + [p50.pwm, p43.pwm, p36.pwm].map((x) => (x * 100).toFixed(1) + '%').join('/') + ', Servo=' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(2)).join('/') };
+      return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + '120 km/h PWM 1:50/1:43/1:36=' + [p50.pwm, p43.pwm, p36.pwm].map((x) => (x * 100).toFixed(1) + '%').join('/') + ', Servo=' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(3)).join('/') };
     } finally {
       if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
       sel.value = merkVal;
@@ -337,4 +337,117 @@
       physEngine.config.lcEchtTempo = merkT1;
       physEngine2.config.lcEchtTempo = merkT2;
     }
+  });
+
+  // ---- SIMULATION v2.1.38: 100 % ECHTES AUTO (ECHT & VIRTUELL), 45-GRAD-GRENZE & ECHT-VMAX-DECKEL ----
+  stAdd('Simulation v2.1.38: 100 % echtes Auto (Echt & Virtuell), 1:1 Beschleunigung/Bremse/Tacho, 1:50-Geometrie, 45-Grad-Grenze & Echt-Vmax-Deckel', () => {
+    const f = [], mass = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : null;
+    const merkHilfen = typeof vfLcHilfenModus === 'function' ? vfLcHilfenModus() : 'realistisch';
+    const merkVf = {
+      aktiv: VF.aktiv, x: VF.x, y: VF.y, h: VF.h, pts: VF.pts, nrm: VF.nrm, idx: VF.idx,
+      frei: VF.frei, gel: VF.gel, lp: VF.lp, P: VF.P, dyn: VF.dyn, tempoFaktor: VF.tempoFaktor,
+      rallye: VF.rallye, hub: VF.hubschrauber, feder: VF.feder,
+    };
+    const merkHand = typeof vfHandling === 'function' ? vfHandling() : 'librecorsa';
+    const merkThr = typeof throttleY === 'number' ? throttleY : 0;
+    const merkSt = Object.assign({}, physEngine.state);
+    const merkCfg = Object.assign({}, physEngine.config);
+    try {
+      // 1. Keine kuenstlichen Faktoren mehr; identische Pedalrampen und 45-Grad-Anschlag
+      if (LC_ECHT_VOLL_KMH !== 4.0) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (LC_ECHT_LEISTUNG_FAKTOR !== 1.0) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      if (LC_ECHT_BREMS_FAKTOR !== 1.0) f.push('LC_ECHT_BREMS_FAKTOR=' + LC_ECHT_BREMS_FAKTOR);
+      if (LC_ECHT_GAS_AUF !== 11 || LC_ECHT_GAS_AB !== 16 || LC_ECHT_BREMS_AUF !== 15 || LC_ECHT_BREMS_AB !== 18) {
+        f.push('Pedalrampen abweichend: ' + [LC_ECHT_GAS_AUF, LC_ECHT_GAS_AB, LC_ECHT_BREMS_AUF, LC_ECHT_BREMS_AB].join('/'));
+      }
+      if (Math.abs(LC_CH_LOCK_RAD - 45 * Math.PI / 180) > 1e-6) f.push('LC_CH_LOCK_RAD != 45 deg');
+
+      // 2. 45-Grad-Grenze auch im 4-Rad-Modell (vfLpLenkung) strikt erzwungen
+      const wTest = Object.assign(vfLpWagen('p992gt3r', 0), { lenk: 65 });
+      const zTest = vfLpNeu(wTest);
+      for (let i = 0; i < 400; i++) vfLpLenkung(zTest, 1, zTest.E, false, 0.002, false);
+      const maxDeg = Math.abs(zTest.delta) * 180 / Math.PI;
+      if (!(maxDeg <= 45.01 && maxDeg > 40)) f.push('vfLpLenkung 45-Grad-Deckel verletzt: ' + maxDeg.toFixed(2));
+      mass.push('Max-Lenkwinkel=' + maxDeg.toFixed(1) + ' deg');
+
+      // 3. Virtuelles Simulation (1:50 gebaute Bahn): exakte Tacho-Paritaet & exakte 1:50 Weg-Skala (VF_EINHEITEN_JE_M)
+      vfHandlingSetzen('librecorsa');
+      VF.aktiv = true; VF.rallye = false; VF.hubschrauber = false; VF.frei = null; VF.gel = null;
+      VF.pts = null; VF.nrm = null; VF.lp = null; VF.dyn = { vy: 0, r: 0 };
+      VF.P = vfLpProfil(VF_GT3, 'p992gt3r'); VF.tempoFaktor = 1;
+      VF.x = 0; VF.y = 0; VF.h = 0;
+      Object.assign(physEngine.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, speedLimitFactor: 1, throttleGamma: 1, brakeGamma: 1, autoShift: true, topSpeedKmh: 4 });
+      physEngine.state.driveMode = 'forward';
+      physEngine.state.speedKmh = 100 / TACHO_SCALE;
+      throttleY = 0;
+      const y0 = VF.y;
+      for (let i = 0; i < 50; i++) vfLpTeil(0.002, physEngine.state, 0); // 0.1 s bei ~100 km/h
+      const distUnits = -(VF.y - y0);
+      const vRealMs = VF.lp.vx;
+      const erwartUnits = vRealMs * VF_EINHEITEN_JE_M * 0.1;
+      const tachoKmh = physEngine.state.speedKmh * TACHO_SCALE;
+      if (Math.abs(distUnits - erwartUnits) / Math.max(0.1, erwartUnits) > 0.025) {
+        f.push('Virtuell 1:50 Weg falsch: ' + distUnits.toFixed(3) + ' vs ' + erwartUnits.toFixed(3));
+      }
+      if (Math.abs(tachoKmh - vRealMs * 3.6) > 0.2) {
+        f.push('Virtuell Tacho-Abweichung: ' + tachoKmh.toFixed(2) + ' vs ' + (vRealMs * 3.6).toFixed(2));
+      }
+      mass.push('Virtuell 1:50 Weg=' + distUnits.toFixed(2) + '/' + erwartUnits.toFixed(2) + ' Einh, Tacho=' + tachoKmh.toFixed(1) + ' km/h');
+
+      // 4. Technischer Echt-Vmax-Deckel (272.5 / 234.4 / 196.2 km/h) + sofortiges Bremsansprechen ohne Totzone,
+      //    waehrend virtuelles F1 unbegrenzt ueber 315 km/h laeuft
+      if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
+      if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen('realistisch');
+      const laufVmax = (m) => {
+        const eng = new CarreraPhysicsEngine();
+        Object.assign(eng.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, lcEchtTempo: 1, lcEchtMassstab: m, autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1 });
+        eng.setLcAuto('redbull');
+        eng.state.driveMode = 'forward';
+        let out = null;
+        for (let i = 0; i < 320; i++) out = lcEchtSchritt(eng, { throttle: 1, brake: 0, steering: 0 }, 0.045); // 14.4 s Vollgas
+        const vmax = eng.state.speedKmh * TACHO_SCALE;
+        const pwmTop = out.motorPWM;
+        // 3 Brems-Takte (135 ms): PWM muss sofort deutlich fallen (keine Totzone ueber Hardware-Vmax)
+        let outB = null;
+        for (let i = 0; i < 3; i++) outB = lcEchtSchritt(eng, { throttle: 0, brake: 1, steering: 0 }, 0.045);
+        return { vmax, pwmTop, pwmAfterBrake: outB.motorPWM, abs: eng.state.lcAbsLvl, tc: eng.state.lcTcLvl };
+      };
+      const r50 = laufVmax(50), r43 = laufVmax(43), r36 = laufVmax(36);
+      if (Math.abs(r50.vmax - 272.5) > 1.5 || r50.pwmTop < 0.99) f.push('Echt 1:50 Vmax-Deckel: ' + r50.vmax.toFixed(1) + ' PWM=' + r50.pwmTop.toFixed(3));
+      if (Math.abs(r43.vmax - 234.35) > 1.5 || r43.pwmTop < 0.99) f.push('Echt 1:43 Vmax-Deckel: ' + r43.vmax.toFixed(1));
+      if (Math.abs(r36.vmax - 196.2) > 1.5 || r36.pwmTop < 0.99) f.push('Echt 1:36 Vmax-Deckel: ' + r36.vmax.toFixed(1));
+      if (!(r50.pwmAfterBrake < 0.96)) f.push('Echt Vmax Brems-Totzone: pwmAfterBrake=' + r50.pwmAfterBrake.toFixed(3));
+      if (r50.abs !== 0 || r50.tc !== 0) f.push('Echt F1 hat serienwidrig ABS/TC: ' + r50.abs + '/' + r50.tc);
+
+      // Virtuell F1 ohne Hardware-Vmax-Deckel: erreicht > 315 km/h
+      VF.lp = null; VF.P = vfLpProfil(VF_GT3, 'formel26');
+      physEngine.state.driveMode = 'forward'; physEngine.state.speedKmh = 0; throttleY = 1;
+      for (let i = 0; i < 6000; i++) vfLpTeil(0.002, physEngine.state, 0); // 12 s Vollgas
+      const virtF1Vmax = physEngine.state.speedKmh * TACHO_SCALE;
+      if (!(virtF1Vmax > 315)) f.push('Virtuell F1 faelschlich gedeckelt: ' + virtF1Vmax.toFixed(1) + ' km/h');
+      mass.push('Echt Vmax 1:50/1:43/1:36=' + [r50.vmax, r43.vmax, r36.vmax].map((x) => x.toFixed(1)).join('/') + ' km/h (Bremse->' + (r50.pwmAfterBrake * 100).toFixed(0) + '%), Virt F1=' + virtF1Vmax.toFixed(0) + ' km/h');
+
+      // 5. Echte 1:50 Stand-Kinematik & ABS=0 Blockier-Untersteuern ohne Heuristik
+      const eKin = new CarreraPhysicsEngine();
+      Object.assign(eKin.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, steerResponse: 3.0, lcEchtMassstab: 50, lcEchtTempo: 1 });
+      eKin.setLcAuto('porsche911');
+      eKin.state.driveMode = 'forward'; eKin.state.speedKmh = 0;
+      let sStand = 0;
+      for (let i = 0; i < 20; i++) sStand = lcEchtSchritt(eKin, { throttle: 0, brake: 0, steering: 1 }, 0.045).servoAngle;
+      const degStand = sStand * 45;
+      const erwStand = Math.atan((0.054 * 50 / 2.507) * Math.tan(20 * Math.PI / 180)) * 180 / Math.PI;
+      if (Math.abs(degStand - erwStand) > 1.2) f.push('Stand-Ackermann falsch: ' + degStand.toFixed(2) + ' vs ' + erwStand.toFixed(2) + ' deg');
+      mass.push('Stand-Ackermann=' + degStand.toFixed(1) + ' deg (soll ' + erwStand.toFixed(1) + ')');
+    } finally {
+      if (typeof vfLpEnde === 'function') vfLpEnde();
+      if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
+      if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen(merkHilfen);
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(merkHand);
+      Object.assign(VF, merkVf);
+      throttleY = merkThr;
+      Object.assign(physEngine.state, merkSt);
+      Object.assign(physEngine.config, merkCfg);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });

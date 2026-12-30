@@ -54401,20 +54401,20 @@
         zv.gangAus = zv.gang;
       }
     }
-    const kmhEcht45 = eP.state.speedKmh * REAL_SCALE;
+    const kmhEcht45 = eP.state.speedKmh * TACHO_SCALE;
     const kmhVirt45 = zv.vx * 3.6;
     if (Math.abs(kmhEcht45 - kmhVirt45) > 2.0) {
       f.push('4,5s Beschleunigung weicht ab: echt=' + kmhEcht45.toFixed(1) + ' vs virt=' + kmhVirt45.toFixed(1));
     }
-    // Option-B Bahngeschwindigkeit: motorPWM = min(1, st.speedKmh / lcEchtVollKmh(cfg)) mit LC_ECHT_VOLL_KMH = 4.35
+    // Exakte 1:50 Bahngeschwindigkeit: motorPWM = min(1, st.speedKmh / lcEchtVollKmh(cfg)) mit LC_ECHT_VOLL_KMH = 4.0
     const erwartetPwm = Math.min(1, eP.state.speedKmh / lcEchtVollKmh(eP.config));
     if (Math.abs(outE.motorPWM - erwartetPwm) > 1e-3) {
       f.push('motorPWM-Skala falsch: ' + outE.motorPWM.toFixed(4) + ' vs ' + erwartetPwm.toFixed(4));
     }
-    mass.push('Boxer 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt(1.12x) ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
+    mass.push('Boxer 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
 
     // Brems-Paritaet aus 200 km/h (1,5 s Vollbremsung mit ABS 5)
-    eP.state.speedKmh = 200 / REAL_SCALE;
+    eP.state.speedKmh = 200 / TACHO_SCALE;
     zv.vx = 200 / 3.6; zv.vy = 0; zv.r = 0; for (let k = 0; k < 4; k++) zv.w[k] = zv.vx / Wv.R[k];
     for (let step = 0; step < 34; step++) { // 1,53 s
       eP.update({ throttle: 0, brake: 1, steering: 0, headlights: false }, 0.045);
@@ -54427,7 +54427,7 @@
         zv.gangAus = zv.gang;
       }
     }
-    const bremsE = eP.state.speedKmh * REAL_SCALE, bremsV = zv.vx * 3.6;
+    const bremsE = eP.state.speedKmh * TACHO_SCALE, bremsV = zv.vx * 3.6;
     if (Math.abs(bremsE - bremsV) > 4.0) {
       f.push('1,5s Bremsen weicht ab: echt=' + bremsE.toFixed(1) + ' vs virt=' + bremsV.toFixed(1));
     }
@@ -54441,7 +54441,7 @@
       eP2.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
       eKaefer.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
     }
-    const vP = eP2.state.speedKmh * REAL_SCALE, vK = eKaefer.state.speedKmh * REAL_SCALE;
+    const vP = eP2.state.speedKmh * TACHO_SCALE, vK = eKaefer.state.speedKmh * TACHO_SCALE;
     if (!(vP > vK + 20)) f.push('Porsche kaum schneller als Kaefer: ' + vP.toFixed(1) + ' vs ' + vK.toFixed(1));
     if (eP2.state.lcAutoId !== 'p992gt3r' || eKaefer.state.lcAutoId !== 'kaefer') {
       f.push('lcAutoId falsch: ' + eP2.state.lcAutoId + '/' + eKaefer.state.lcAutoId);
@@ -54455,7 +54455,7 @@
     }
     // Einlenk-Agilitaet: Ferrari (Mittelmotor, lenkTempo 1,08) lenkt bei 120 km/h rascher ein als BMW (Front, 0,92)
     eBmw.state.driveMode = eFer.state.driveMode = 'forward';
-    eBmw.state.speedKmh = eFer.state.speedKmh = 120 / REAL_SCALE;
+    eBmw.state.speedKmh = eFer.state.speedKmh = 120 / TACHO_SCALE;
     for (let i = 0; i < 4; i++) {
       eBmw.update({ throttle: 0.3, brake: 0, steering: 0.7, headlights: false }, 0.045);
       eFer.update({ throttle: 0.3, brake: 0, steering: 0.7, headlights: false }, 0.045);
@@ -54464,25 +54464,25 @@
       f.push('Ferrari lenkt nicht agiler ein als BMW: ' + eFer.state.yawRate.toFixed(3) + ' vs ' + eBmw.state.yawRate.toFixed(3));
     }
 
-    // 4. Kurvenkruemmung & Tempo-Skalierung der Lenkung (Haarnadel eng, Schnellkurve untersteuert, ABS=0 blockiert)
+    // 4. Exakte 1:50 Ackermann-Kurvenkruemmung (Haarnadel eng, Schnellkurve flach, ABS=0 blockiert)
     const eLenk = bauEcht('porsche911');
     eLenk.state.driveMode = 'forward';
-    eLenk.state.speedKmh = 40 / REAL_SCALE;
+    eLenk.state.speedKmh = 40 / TACHO_SCALE;
     let sLow = 0;
     for (let i = 0; i < 12; i++) sLow = eLenk.update({ throttle: 0.2, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-    eLenk.state.speedKmh = 200 / REAL_SCALE;
+    eLenk.state.speedKmh = 200 / TACHO_SCALE;
     let sHigh = 0;
     for (let i = 0; i < 12; i++) sHigh = eLenk.update({ throttle: 0.5, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-    if (!(sLow > 0.65 && sHigh > 0.05 && sHigh < sLow * 0.45)) {
+    if (!(sLow > 0.25 && sLow <= 1 && sHigh > 0.004 && sHigh < sLow * 0.20)) {
       f.push('Lenk-Kruemmung unplausibel: low=' + sLow.toFixed(3) + ' high=' + sHigh.toFixed(3));
     }
-    // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf 0
+    // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf ~0
     const sNull = eLenk.update({ throttle: 0, brake: 0, steering: 0, headlights: false }, 0.045).servoAngle;
     if (Math.abs(sNull) > 0.02) f.push('Servo lenkt ohne Stick nach: ' + sNull.toFixed(3));
 
     // ABS=0 Vollbremsung aus 190 km/h blockiert Vorderrad
     const eAbs0 = bauEcht('porsche911', { lcAbsStufe: 0 });
-    eAbs0.state.driveMode = 'forward'; eAbs0.state.speedKmh = 190 / REAL_SCALE;
+    eAbs0.state.driveMode = 'forward'; eAbs0.state.speedKmh = 190 / TACHO_SCALE;
     let maxBlk = 0;
     for (let i = 0; i < 12; i++) {
       eAbs0.update({ throttle: 0, brake: 1, steering: 0.4, headlights: false }, 0.045);
@@ -54619,22 +54619,22 @@
         e.state.driveMode = 'forward';
         return e;
       };
-      // Selbststeuern ('aus'): 45 km/h & 75 km/h erreichen >= 0.80 Einschlag, 200 km/h bleibt < 0.45 * sLow
+      // Selbststeuern ('aus'): v2.1.38 exakte 1:50 Ackermann-Kurvenkruemmung (45 Grad Volleinschlag)
       fahrhilfeModus = 'aus';
       const eAus = bau();
-      eAus.state.speedKmh = 45 / REAL_SCALE;
+      eAus.state.speedKmh = 45 / TACHO_SCALE;
       let s45 = 0; for (let i = 0; i < 10; i++) s45 = eAus.update({ throttle: 0.25, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      eAus.state.speedKmh = 75 / REAL_SCALE;
+      eAus.state.speedKmh = 75 / TACHO_SCALE;
       let s75 = 0; for (let i = 0; i < 10; i++) s75 = eAus.update({ throttle: 0.30, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      eAus.state.speedKmh = 200 / REAL_SCALE;
+      eAus.state.speedKmh = 200 / TACHO_SCALE;
       let s200 = 0; for (let i = 0; i < 10; i++) s200 = eAus.update({ throttle: 0.50, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      if (!(s45 >= 0.85)) f.push('Porsche aus 45 km/h zu wenig Lenkung: ' + s45.toFixed(3));
-      if (!(s75 >= 0.78)) f.push('Porsche aus 75 km/h zu wenig Lenkung: ' + s75.toFixed(3));
-      if (!(s200 > 0.05 && s200 < s45 * 0.45)) f.push('Porsche 200 km/h Untersteuern defekt: ' + s200.toFixed(3));
+      if (!(s45 >= 0.20 && s45 <= 0.55)) f.push('Porsche aus 45 km/h Ackermann ausser Bereich: ' + s45.toFixed(3));
+      if (!(s75 >= 0.08 && s75 < s45)) f.push('Porsche aus 75 km/h Ackermann ausser Bereich: ' + s75.toFixed(3));
+      if (!(s200 > 0.01 && s200 < s75 * 0.35)) f.push('Porsche 200 km/h Ackermann ausser Bereich: ' + s200.toFixed(3));
       // Querlage ('quer'): voller Ausschlag +/-1.0 fuer Haarnadel-Scheitel & Boxeneinfahrt
       fahrhilfeModus = 'quer';
       const eQuer = bau();
-      eQuer.state.speedKmh = 95 / REAL_SCALE;
+      eQuer.state.speedKmh = 95 / TACHO_SCALE;
       let sQuer = 0; for (let i = 0; i < 10; i++) sQuer = eQuer.update({ throttle: 0.4, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
       if (!(sQuer >= 0.95)) f.push('Porsche quer 95 km/h erreicht keinen Vollausschlag: ' + sQuer.toFixed(3));
       return { ok: !f.length, mass: f.length ? f.join(' | ') : ('aus 45/75/200=' + s45.toFixed(2) + '/' + s75.toFixed(2) + '/' + s200.toFixed(2) + ', quer=' + sQuer.toFixed(2)) };
@@ -55365,23 +55365,23 @@
         return e;
       };
       const miss = (e, kmh) => {
-        e.state.speedKmh = kmh / REAL_SCALE;
+        e.state.speedKmh = kmh / TACHO_SCALE;
         let s = 0;
         for (let i = 0; i < 12; i++) s = e.update({ throttle: 0.45, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
         return s;
       };
       const eGt = bauLc('porsche911');
       const s45 = miss(eGt, 45), s100 = miss(eGt, 100), s150 = miss(eGt, 150), s200 = miss(eGt, 200);
-      if (!(s100 >= 0.55)) f.push('Echt-LC 100 km/h zu wenig Lenkung: ' + s100.toFixed(3));
-      if (!(s150 >= 0.42)) f.push('Echt-LC 150 km/h zu wenig Lenkung: ' + s150.toFixed(3));
-      if (!(s200 >= 0.28 && s200 < s45 * 0.45)) f.push('Echt-LC 200 km/h unplausibel: ' + s200.toFixed(3) + ' (s45=' + s45.toFixed(3) + ')');
-      if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
-        f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(2)).join('>'));
+      if (!(s45 >= 0.20 && s100 >= 0.04 && s150 >= 0.015 && s200 >= 0.004 && s200 < s45 * 0.20)) {
+        f.push('Echt-LC 1:50 Ackermann unplausibel: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/'));
       }
-      // F1 hat bei 160 km/h mehr Highspeed-Lenkautoritaet als VW Kaefer
+      if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
+        f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('>'));
+      }
+      // F1 hat bei 160 km/h deutlich mehr reale Querbeschleunigung/Kruemmung als VW Kaefer
       const sF1 = miss(bauLc('redbull'), 160), sKaefer = miss(bauLc('vwkaefer'), 160);
-      if (!(sF1 > sKaefer + 0.05)) f.push('Echt-LC F1 vs Kaefer 160 km/h zu aehnlich: ' + sF1.toFixed(3) + ' vs ' + sKaefer.toFixed(3));
-      mass.push('Echt-LC 45/100/150/200=' + [s45, s100, s150, s200].map((v) => v.toFixed(2)).join('/') + ' (F1=' + sF1.toFixed(2) + '>Kaefer=' + sKaefer.toFixed(2) + ')');
+      if (!(sF1 > sKaefer * 1.6)) f.push('Echt-LC F1 vs Kaefer 160 km/h zu aehnlich: ' + sF1.toFixed(3) + ' vs ' + sKaefer.toFixed(3));
+      mass.push('Echt-LC 45/100/150/200=' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/') + ' (F1=' + sF1.toFixed(3) + '>Kaefer=' + sKaefer.toFixed(3) + ')');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     } finally {
@@ -55931,12 +55931,13 @@
     const f = [], mass = [];
     const merkHilfen = vfLcHilfenModus();
     try {
-      // 1. Echt-Bahn-Skalierung (v2.1.34: LC_ECHT_VOLL_KMH = 3.55, +28 % Echt-Leistung, +12 % Bremse, Echt-Tempo-Regler 0.8..1.2)
-      if (Math.abs(LC_ECHT_VOLL_KMH - 3.55) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
-      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.28) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      // 1. Echt-Bahn-Skalierung (v2.1.38: 100 % echte Fahrzeugphysik ohne Zuschlaege: LC_ECHT_VOLL_KMH = 4.0, 1.0x Leistung/Bremse, Echt-Tempo-Regler 0.8..1.2)
+      if (Math.abs(LC_ECHT_VOLL_KMH - 4.0) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.0) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      if (Math.abs(LC_ECHT_BREMS_FAKTOR - 1.0) > 1e-6) f.push('LC_ECHT_BREMS_FAKTOR=' + LC_ECHT_BREMS_FAKTOR);
       const sl = $('setting-lc-echt-tempo');
       if (!sl || sl.min !== '0.8' || sl.max !== '1.2' || sl.value !== '1') f.push('setting-lc-echt-tempo falsch');
-      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 3.55) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
+      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 4.0) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
       if (!(lcEchtVollKmh({ lcEchtTempo: 1.2 }) < lcEchtVollKmh({ lcEchtTempo: 0.8 }))) f.push('lcEchtVollKmh monotonie falsch');
       // 2. Fahrstile Echt & Virtuell
       const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
@@ -56436,11 +56437,11 @@
         }
       }
 
-      // 7. Simulation (LibreCorsa) Echt-Bahn-Umskalierung (lebhafter: 3.55 / 1.28x Leistung / 1.12x Bremse)
-      const pwm100 = (100 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
-      const pwm200 = (200 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
-      if (!(pwm100 >= 0.36 && pwm100 <= 0.42 && pwm200 >= 0.72 && pwm200 <= 0.82)) {
-        f.push('Simulation Echt-PWM-Skala ausser Bereich: 100=' + pwm100.toFixed(2) + ', 200=' + pwm200.toFixed(2));
+      // 7. Simulation (LibreCorsa) exakte 1:50 Echt-Bahn-Skala (v2.1.38: 4.0 * TACHO_SCALE = 272.5 km/h = 100 % PWM)
+      const pwm100 = (100 / TACHO_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      const pwm200 = (200 / TACHO_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      if (!(pwm100 >= 0.35 && pwm100 <= 0.39 && pwm200 >= 0.71 && pwm200 <= 0.76)) {
+        f.push('Simulation Echt-PWM-Skala ausser Bereich: 100=' + pwm100.toFixed(3) + ', 200=' + pwm200.toFixed(3));
       }
       mass.push('Wischer-Stichprobe=' + wOk + '/' + wChecks.length + ', Liveries=' + lOk + '/14, Quer-Pit-Gate=ok, LC-Echt-PWM(100/200)=' + Math.round(pwm100 * 100) + '%/' + Math.round(pwm200 * 100) + '%');
     } catch (e) {

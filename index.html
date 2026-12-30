@@ -6759,7 +6759,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.37</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.38</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8191,6 +8191,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Fahrgef&uuml;hl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne k&uuml;nstliche Leistungs-, Brems- oder Lenkzuschl&auml;ge. Lenkung (Ackermann-Kr&uuml;mmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45&deg;), Beschleunigung, Bremsen, Pedalkennlinien und serienm&auml;&szlig;iges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Ma&szlig;stab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), w&auml;hrend virtuelle Autos ihr volles reales Spitzentempo erreichen.</li>
         <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>
         <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>
         <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
@@ -12943,16 +12944,14 @@
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Simulation Echt-Ma&szlig;stab <span class="wip-tag">WIP</span>
-          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gew&auml;hlten Ma&szlig;stab &uuml;ber die Bahn fahren w&uuml;rde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabh&auml;ngige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zus&auml;tzlich. Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und eng ein Auto im gew&auml;hlten Ma&szlig;stab &uuml;ber die Bahn fahren w&uuml;rde: 1:50 (Standard, bis 272,5 km/h), 1:43 (bis 234,4 km/h) oder 1:36 (bis 196,2 km/h). Motor-PWM, technischer Vmax-Deckel und Ackermann-Lenkkr&uuml;mmung (max. 45&deg;) skalieren geometrisch exakt mit; der Feinschieber Simulation Echt-Tempo wirkt weiter zus&auml;tzlich. Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
         <select id="setting-lc-echt-massstab" data-preset-skip>
           <option value="50" selected>1:50 (Standard)</option>
           <option value="43">1:43</option>
           <option value="36">1:36</option>
         </select></div>
       <div class="opt-row"><div class="opt-label">Simulation Echt-Tempo
-          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der
-          abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt).
-          Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht exakt der echten 1:50-Fahrzeugphysik ohne k&uuml;nstliche Faktoren (Vollgas = 5,45 km/h echt = 272,5 km/h im Ma&szlig;stab 1:50). Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-lc-echt-tempo" data-preset-skip min="0.8" max="1.2" step="0.05" value="1">
@@ -17858,7 +17857,8 @@
     "Box {n} ist frei": "Pit bay {n} is free",
     "Stopp zu kurz, kein Pflichtstopp": "Stop too short, not a mandatory stop",
     "Radmutter klemmt": "Wheel nut stuck",
-    "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Automatic gearbox, tyre model and fuel weight on, no tyre blankets. Also calculates the real car with the 4-wheel vehicle model from virtual driving, scaled to the real track to run just below Sport (downforce, brakes with ABS, traction control, tyre window). Every assigned model from the garage drives with its own profile (power, weight, balance, gearbox). The rear only steps out with the switch “Oversteer” (off by default).",
+    "100 % echte 4-Rad-Fahrzeugphysik (Echt & Virtuell)": "100% real 4-wheel car physics (real & virtual)",
+    "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Fährt echt und virtuell 100 % nach echter Fahrzeugphysik (Lenkung, Beschleunigung, Bremse, Abtrieb, ABS/TC je Modell, Reifenfenster) ohne künstliche Zuschläge. Einzige technische Grenzen am echten Auto: maximal 45° Lenkeinschlag und Hardware-Höchstgeschwindigkeit (272,5 km/h im Maßstab 1:50). Jedes zugeordnete Modell fährt mit eigenem Profil; das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Automatic gearbox, tyre model and fuel weight on, no tyre blankets. Runs 100% real car physics both real and virtual (steering, acceleration, braking, downforce, per-model ABS/TC, tyre window) with no artificial multipliers. Only technical limits on the real car: max 45° steering lock and hardware top speed (272.5 km/h at 1:50 scale). Every assigned model drives with its own profile; the rear only steps out with the “Oversteer” switch (off by default).",
     "Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Automatic gearbox, 3.2 s to 100, full grip, tyre model and fuel weight on, with the Pacejka steering model: below the limit of grip it drives like Physics, above it you clearly feel oversteer and understeer with squeal and vibration. Default driving feel.",
     "Dynamisch mit Pacejka-Lenkmodell": "Dynamic, with the Pacejka steering model",
     "Bremsgeräusche": "Brake sounds",
@@ -20397,7 +20397,7 @@
     "Simulation Echt-Tempo": "Simulation Real Speed",
     "Simulation Echt-Maßstab": "Simulation Real Scale",
     "1:50 (Standard)": "1:50 (Default)",
-    "Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gewählten Maßstab über die Bahn fahren würde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabhängige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zusätzlich. Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. Sets how fast and direct a car at the chosen scale would drive across the track: 1:50 (default, factor 1.00), 1:43 (factor 1.16) or 1:36 (factor 1.39). Motor PWM and the speed-dependent steering curve scale together, while the Simulation Real Speed fine slider still applies on top. Virtual driving stays 1:1 unchanged.",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und eng ein Auto im gewählten Maßstab über die Bahn fahren würde: 1:50 (Standard, bis 272,5 km/h), 1:43 (bis 234,4 km/h) oder 1:36 (bis 196,2 km/h). Motor-PWM, technischer Vmax-Deckel und Ackermann-Lenkkrümmung (max. 45°) skalieren geometrisch exakt mit; der Feinschieber Simulation Echt-Tempo wirkt weiter zusätzlich. Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. Sets how fast and tightly a car at the chosen scale would drive across the track: 1:50 (default, up to 272.5 km/h), 1:43 (up to 234.4 km/h) or 1:36 (up to 196.2 km/h). Motor PWM, hardware Vmax ceiling and Ackermann steering curvature (max 45°) scale geometrically together; the Simulation Real Speed fine slider still applies on top. Virtual driving stays 1:1 unchanged.",
     "Rennverhalten": "Race behaviour",
     "Ruhig": "Calm",
     "Eigene Einstellungen": "Custom settings",
@@ -20406,7 +20406,7 @@
     "Rennen: Überholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).": "Race: calculated overtaking, keep distance and subtle NPC drivers (default, same values as before).",
     "Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgeprägte NPC-Fahrer).": "Realistic: all race building blocks enabled together (daily form, mistakes, slipstream, defending, blue flag, start reaction and pronounced NPC drivers).",
     "Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.": "If you change any individual switch below, the selector switches to Custom settings.",
-    "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt). Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. 100% matches the tuned real-track scaling just below Sport (GT3 up to ~86% BLE throttle, +12% launch). Virtual driving stays 1:1 unchanged.",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht exakt der echten 1:50-Fahrzeugphysik ohne künstliche Faktoren (Vollgas = 5,45 km/h echt = 272,5 km/h im Maßstab 1:50). Virtuelles Fahren bleibt 1:1 unverändert.": "Only in Simulation mode when driving real BLE cars. 100% matches exact 1:50 real-car physics with no artificial factors (full throttle = 5.45 km/h real = 272.5 km/h at 1:50 scale). Virtual driving stays 1:1 unchanged.",
     "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "This car has no factory traction control (adjustable under Options > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "This car has no factory ABS (adjustable under Options > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein TC (unter Optionen > Virtuell anpassbar).": "This car has no factory TC (adjustable under Options > Virtual).",
@@ -20820,6 +20820,7 @@
     "Echte NPCs überholen nach Rechnung statt nach Würfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde weiß die App, ob ein NPC vor der nächsten Haarnadel vorbeikommt und auf welcher Seite der Weg kürzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim Überholen gab es keine Berührung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der Überholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie trägt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt kürzer als außen. Im Fahrgefühl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).": "Real NPCs overtake by calculation instead of by dice (WIP): from the times per track piece of the last lap the app knows whether an NPC gets past before the next hairpin and on which side the way is shorter. Only then does it attack, otherwise it stays behind. In the race simulation 97 percent of the attempts now succeed, up from 19 percent, and there was no contact while overtaking. This also applies behind your car. Nobody attacks next to a third car, and the overtaken car does not strike back at once. Driving mistakes now only cost real NPCs speed, none of them leaves the line any more. In the race simulation the inner lane is now shorter than the outer one. In the Sport driving feel (formerly Pacejka) acceleration is back to 100 percent (3.2 s to 100 km/h instead of 2.6 s).",
     "Ein Auto hat jetzt überall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der fünf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu würfeln. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Rennübersicht und lässt sich in der Garage unter KI-Persönlichkeit anpassen. Ab Werk läuft „NPC-Fahrer“ auf „Dezent“: Tempowellen, Zögern unter Druck, Vorsicht nach Abflügen und Reifenschonung, aber nie schneller als die eingestellte Stufe; „Ausgeprägt“ schaltet zusätzlich das Streckengedächtnis und Angriffstempo (85 bis 104 Prozent) ein.": "Each car now has the same driver everywhere (WIP): every real NPC gets one of the five driver types from virtual driving (Aggressor, Metronome, Strategist, Rookie or Veteran) derived from its name instead of rolling anew each race. If the same model enters as a virtual opponent, the same driver sits in it. The type is shown on the starting grid and in the race overview and can be changed in the garage under AI personality. By default \"NPC drivers\" runs on \"Subtle\": pace waves, hesitation under pressure, caution after departures and tyre saving, but never faster than the level you set; \"Pronounced\" also turns on track memory and attack pace (85 to 104 percent).",
     "Echte NPCs: neuer Schalter „Rennverhalten“ (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, lässt den Rückweg nach einem Abgang aber immer unberührt; ändert man unten einen Einzelschalter, zeigt er „Eigene Einstellungen“. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus Überholversuchen, Erfolgen, Abbrüchen, Berührungen und Abflügen. Außerdem neu im Fahrgefühl Simulation für echte BLE-Autos: „Simulation Echt-Maßstab“ (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten größerer Maßstäbe auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unverändert.": "Real NPCs: new \"Race behaviour\" switch (WIP) at the top of Options, NPCs with the levels Calm, Race (default, same values as before) and Realistic. It switches all nine race building blocks together while never touching recovery after leaving the track; changing any individual switch below changes it to \"Custom settings\". The app also logs a per-race NPC tally of overtaking attempts, passes, aborts, contacts and departures. Also new in Simulation driving feel for real BLE cars: \"Simulation Real Scale\" (WIP) with 1:50 (default), 1:43 and 1:36 presets to match the speed and steering feel of larger scales on the real track; virtual driving stays unchanged.",
+    "Fahrgefühl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne künstliche Leistungs-, Brems- oder Lenkzuschläge. Lenkung (Ackermann-Krümmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45°), Beschleunigung, Bremsen, Pedalkennlinien und serienmäßiges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Maßstab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), während virtuelle Autos ihr volles reales Spitzentempo erreichen.": "Simulation driving feel (real and virtual): 100% real car physics without artificial power, brake or steering multipliers. Steering (Ackermann curvature from the 4-wheel model, technically capped at 45°), acceleration, braking, pedal ramps and factory ABS/TC per model now match identically between real and virtual cars. On built 1:50 tracks virtual cars now run at exact 1:50 scale (previously 1:73.75) with an exact speedometer free of the 7.6% offset. On real BLE cars the technical Vmax cap engages at full motor output (5.45 km/h real = 272.5 km/h at 1:50, 234.4 km/h at 1:43, 196.2 km/h at 1:36), while virtual cars reach their full real top speed.",
     "Community-Bestzeiten: Jede Strecke hat jetzt eine eigene Seite wie die Wochenstrecken, geöffnet mit einem Tipp auf Bild oder Namen in der Liste: große Karte (Tipp für Vollbild), Spiegeln, Länge, Platzbedarf und Abstimmung, Teileprüfung, Medaillen, Start und die Bestenliste mit allen Zeiten. Zurück (oder Kreis) führt in die Liste. Die Liste bleibt nicht mehr bei „Lade …“ stehen. Auf luuke42.github.io/omegasim führt der APK-Link immer zum Release, damit jeder Download gezählt wird.": "Community best times: every track now has its own page like the weekly tracks, opened by tapping its picture or name in the list: large map (tap for full screen), mirroring, length, footprint and setup, parts check, medals, start and the leaderboard with all times. Back (or circle) returns to the list. The list no longer gets stuck on “Loading …”. On luuke42.github.io/omegasim the APK link always goes to the release, so every download is counted.",
     "Töne nach echten Aufnahmen nachgestimmt (gerechnet, keine Aufnahme in der App): Reifenquietschen höher (um 800 Hz statt 620) und mit zitternder Tonhöhe wie haftendes und rutschendes Gummi; Schalten mit rauschendem Metall-Klacken statt Ton; Abblasventil länger (0,6 s) und mit langsamem Flattern; Auspuffknaller tiefer und voller; Laderpfeifen endet bei 5,8 kHz statt 7. Neu unter den Motorton-Zusätzen (experimentell): Abrollgeräusch, Reifen und Fahrtwind werden mit dem Tempo lauter und heller.": "Sounds retuned against real recordings (still synthesised, no recording in the app): tyre squeal higher (around 800 Hz instead of 620) with a jittering pitch like rubber gripping and slipping; gearshift with a noisy metal clack instead of a tone; blow-off valve longer (0.6 s) with a slow flutter; exhaust pops lower and fuller; turbo whistle tops out at 5.8 kHz instead of 7. New among the engine sound extras (experimental): rolling noise, tyres and wind get louder and brighter with speed.",
     "Raum hat ein eigenes Menü (Strecke → Raum, und „Raum“ in der FAHREN-Streckenkachel auf der Bahn): Größe, Raumgestalter, Tutorial und gespeicherte Räume mit Namen zum Laden und Löschen. Im Editor blendet der Schalter „Raum“ den Raum aus; ausgeblendet zählt er auch für Zufallsstrecken nicht. Ziehen im Editor: die Strecke folgt jetzt Finger, Maus und rechtem Stick, der Raum bleibt liegen. Alle Streckenbilder (Fahren-Kachel, Übersicht, Startaufstellung, Listen) zeigen die Originalteile mit Pfeilen. Neue Ladeanimation: ein Streckenteil dreht sich, abwechselnd Gerade und Rechtskurve. Community-Bestzeiten (vorher Community-Strecken): beim Einreichen wählt man die Abstimmung (Arcade, Pro, GT3, F1, Realismus GT3), die Liste zeigt sie, und gefahren wird damit. Einzelrennen nach einem Mehrspieler-Rennen fragt nicht mehr „für alle?“, wenn niemand sonst da ist.": "Room has its own menu (Track → Room, and “Room” in the DRIVE track tile on the rail): size, room designer, tutorial and saved rooms with names to load and delete. In the editor the “Room” switch hides the room; hidden, it is also ignored for random tracks. Dragging in the editor: the track now follows finger, mouse and right stick, the room stays put. All track pictures (drive tile, overview, starting grid, lists) show the original pieces with arrows. New loading animation: a track piece spins, alternating straight and right curve. Community best times (formerly community tracks): when submitting you choose the setup (Arcade, Pro, GT3, F1, Realism GT3), the list shows it, and it is driven with it. A single-player race after a multiplayer race no longer asks “for everyone?” when nobody else is there.",
@@ -23573,7 +23574,8 @@
     "Wie schnell die Crew eines NPC arbeitet. Bei 5 s so schnell wie deine: Reifen in rund 4 s, getankt wird gleichzeitig. Ohne NPC-Verbrauch oder ohne Boxenstrategie steht er genau so lange, wie hier eingestellt.": "Lo rápido que trabaja el equipo de un NPC. Con 5 s, tan rápido como el tuyo: neumáticos en unos 4 s y el repostaje a la vez. Sin consumo de los NPC o sin estrategia de boxes está parado exactamente el tiempo ajustado aquí.",
     "Stopp zu kurz, kein Pflichtstopp": "Parada demasiado corta, no cuenta como obligatoria",
     "Radmutter klemmt": "Tuerca atascada",
-    "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem 4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Cambio automático, modelo de neumáticos y peso del combustible activados, sin mantas térmicas. También calcula el coche real con el modelo de 4 ruedas de la conducción virtual, ajustado a la escala de la pista real para quedar justo por debajo de Sport (carga aerodinámica, frenos con ABS, control de tracción, ventana de neumáticos). Cada modelo asignado del garaje conduce con su propio perfil (potencia, peso, equilibrio, cambio). La zaga solo se va con el interruptor «Sobreviraje» (desactivado por defecto).",
+    "100 % echte 4-Rad-Fahrzeugphysik (Echt & Virtuell)": "Física real 100 % de 4 ruedas (real y virtual)",
+    "Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Fährt echt und virtuell 100 % nach echter Fahrzeugphysik (Lenkung, Beschleunigung, Bremse, Abtrieb, ABS/TC je Modell, Reifenfenster) ohne künstliche Zuschläge. Einzige technische Grenzen am echten Auto: maximal 45° Lenkeinschlag und Hardware-Höchstgeschwindigkeit (272,5 km/h im Maßstab 1:50). Jedes zugeordnete Modell fährt mit eigenem Profil; das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).": "Cambio automático, modelo de neumáticos y peso del combustible activados, sin mantas térmicas. Aplica física real al 100 % tanto en coches reales como virtuales (dirección, aceleración, frenada, carga aerodinámica, ABS/TC de serie por modelo, ventana de neumáticos) sin multiplicadores artificiales. Únicos límites técnicos del coche real: máximo 45° de giro y velocidad punta de hardware (272,5 km/h a escala 1:50). Cada modelo asignado usa su propio perfil; la zaga solo se va con el interruptor «Sobreviraje» (desactivado por defecto).",
     "Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit Pacejka-Lenkmodell: unterhalb der Haftgrenze fährt es sich wie Physik, darüber spürbar Über- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgefühl.": "Cambio automático, 3,2 s hasta 100, agarre completo, modelo de neumáticos y peso del combustible activados, con el modelo de dirección Pacejka: por debajo del límite de agarre se conduce como Física, por encima se notan claramente el sobreviraje y el subviraje, con chirrido y vibración. Sensación de conducción por defecto.",
     "Dynamisch mit Pacejka-Lenkmodell": "Dinámico, con el modelo de dirección Pacejka",
     "Boxenstopp, Crash, Flugzeuge und Hubschrauber, Reifen und Bremsen, Gras, Kies und Rallyeböden, Randstein, Regen, Donner, Wind, Laub und Vögel: gemeinfreie Aufnahmen der Geräuscharchive der USC School of Cinematic Arts. Die Fanfaren spielt das freie Orchester VSCO 2 Community Edition.": "Parada en boxes, choque, aviones y helicópteros, neumáticos y frenos, hierba, grava y firmes de rally, pianos, lluvia, truenos, viento, hojas y pájaros: grabaciones de dominio público de los archivos sonoros de la USC School of Cinematic Arts. Las fanfarrias las toca la orquesta libre VSCO 2 Community Edition.",
@@ -24446,7 +24448,7 @@
     "Simulation Echt-Tempo": "Velocidad Real Simulación",
     "Simulation Echt-Maßstab": "Escala Real Simulación",
     "1:50 (Standard)": "1:50 (Estándar)",
-    "Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und direkt ein Auto im gewählten Maßstab über die Bahn fahren würde: 1:50 (Standard, Faktor 1,00), 1:43 (Faktor 1,16) oder 1:36 (Faktor 1,39). Motor-PWM und geschwindigkeitsabhängige Lenkkurve werden gemeinsam skaliert, der Feinschieber Simulation Echt-Tempo wirkt weiter zusätzlich. Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. Ajusta cuán rápido y directo rodaría por la pista un coche a la escala elegida: 1:50 (estándar, factor 1,00), 1:43 (factor 1,16) o 1:36 (factor 1,39). El PWM del motor y la curva de dirección por velocidad se escalan juntos, mientras el deslizador fino Velocidad Real Simulación sigue aplicándose encima. La conducción virtual queda 1:1 sin cambios.",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und eng ein Auto im gewählten Maßstab über die Bahn fahren würde: 1:50 (Standard, bis 272,5 km/h), 1:43 (bis 234,4 km/h) oder 1:36 (bis 196,2 km/h). Motor-PWM, technischer Vmax-Deckel und Ackermann-Lenkkrümmung (max. 45°) skalieren geometrisch exakt mit; der Feinschieber Simulation Echt-Tempo wirkt weiter zusätzlich. Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. Ajusta cuán rápido y cerrado rodaría por la pista un coche a la escala elegida: 1:50 (estándar, hasta 272,5 km/h), 1:43 (hasta 234,4 km/h) o 1:36 (hasta 196,2 km/h). El PWM del motor, el límite técnico de Vmax y la curvatura Ackermann (máx. 45°) escalan geométricamente juntos; el deslizador fino Velocidad Real Simulación sigue aplicándose encima. La conducción virtual queda 1:1 sin cambios.",
     "Rennverhalten": "Comportamiento en carrera",
     "Ruhig": "Tranquilo",
     "Eigene Einstellungen": "Ajustes propios",
@@ -24455,7 +24457,7 @@
     "Rennen: Überholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).": "Carrera: adelantamientos calculados, mantener distancia y pilotos NPC sutiles (valor predeterminado, igual que antes).",
     "Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgeprägte NPC-Fahrer).": "Realista: todos los módulos de carrera activos a la vez (forma diaria, errores, rebufo, defensa, bandera azul, reacción de salida y pilotos NPC marcados).",
     "Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.": "Si cambias algún interruptor individual abajo, la selección pasa a Ajustes propios.",
-    "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht der abgestimmten Echt-Bahn-Skalierung knapp unter Sport (GT3 bis ~86 % BLE-Gas, +12 % Antritt). Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. El 100 % equivale a la escala de pista real justo por debajo de Sport (GT3 hasta ~86 % de gas BLE, +12 % de salida). La conducción virtual sigue 1:1 sin cambios.",
+    "Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht exakt der echten 1:50-Fahrzeugphysik ohne künstliche Faktoren (Vollgas = 5,45 km/h echt = 272,5 km/h im Maßstab 1:50). Virtuelles Fahren bleibt 1:1 unverändert.": "Solo en modo Simulación al conducir coches BLE reales. El 100 % equivale exactamente a la física real 1:50 sin factores artificiales (gas a fondo = 5,45 km/h reales = 272,5 km/h a escala 1:50). La conducción virtual sigue 1:1 sin cambios.",
     "Dieses Fahrzeug hat serienmäßig keine Traktionskontrolle (unter Optionen > Virtuell anpassbar).": "Este coche no tiene control de tracción de serie (ajustable en Opciones > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein ABS (unter Optionen > Virtuell anpassbar).": "Este coche no tiene ABS de serie (ajustable en Opciones > Virtual).",
     "Dieses Fahrzeug hat serienmäßig kein TC (unter Optionen > Virtuell anpassbar).": "Este coche no tiene TC de serie (ajustable en Opciones > Virtual).",
@@ -75443,7 +75445,8 @@
   // Schlupfs der groessten Kraft) ueber die Fahrtrichtung hinaus.
   const VF_LP_LENK = { ueber: 1.34, taste: 0.86, gegen: 0.50, tauRein: 0.055, tauTempo: 0.095, tauRaus: 0.042, grad: 90, gradTempo: 20, ueberTempo: 1.12, gradRaus: 125, nachlauf: 0.85, tauNach: 0.075 };
   function vfLpLenkung(z, u, E, taste, dt, ohneHilfe) {
-    const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, lock = W.lenk * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
+    const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, maxGrad = typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45;
+    const lock = Math.min(maxGrad, W.lenk) * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
     if (taste) {   // Tasten kennen nur ganz oder gar nicht: die Hand faehrt den Weg ab, bei Tempo langsamer
       const rate = Math.abs(u) > Math.abs(z.tasten) && u * z.tasten >= 0 ? 4.6 / (1 + vx / 38) : 7.5;
       z.tasten += Math.max(-rate * dt, Math.min(rate * dt, u - z.tasten)); u = z.tasten;
@@ -75631,11 +75634,15 @@
     if (e.vfLp !== z || e.update !== vfLpMotorUpdate) vfLpMotorAn(e, z);
     // v2.1.11: Jedes Fahrzeug mit eigenem Profil (W.id) behaelt sein echtes Getriebe (z. B. 412P = 5 Gaenge, F1 = 8, 499P = 7, Fusca/Mini = 4)!
     if (!W.id && e.config.gears && e.config.gears.length !== W.i.length) vfLpGangzahl(W, e.config.gears.length);
-    const skala = (echt ? TACHO_SCALE : REAL_SCALE) / 3.6, jeM = (VF.tempoFaktor || 1) * 100 * TRACK_UNITS_PER_CM / 3.6 / skala, E = z.E;
+    // v2.1.38: 100 % echte Fahrzeugphysik und exakte Massstabs- & Tachoparitaet auf allen Strecken:
+    // skala = TACHO_SCALE / 3.6 -> Tacho (st.speedKmh * TACHO_SCALE) === z.vx * 3.6 (0 % Abweichung).
+    // jeM = VF.frei.massstab auf 1:1-Rennstrecken, VF_EINHEITEN_JE_M auf gebauten 1:50-Bahnen (exakt 1:50,
+    // identische Bahngeschwindigkeit, Kurvenradien und Raddrehung wie beim echten 1:50-Auto).
+    const skala = TACHO_SCALE / 3.6, jeM = echt ? VF.frei.massstab : VF_EINHEITEN_JE_M, E = z.E;
     vfLpAbgleich(z, st, skala);
     vfLpEingabe(z, st, e, skala, jeM, dt);
     vfLpGetriebe(z, E, st, e, dt);
-    vfLpLenkung(z, u, E, !(VF.p2 && VF.p2.getauscht) && !!steerClaim[SRC.KEY], dt);
+    vfLpLenkung(z, u, E, !(VF.p2 && VF.p2.getauscht) && !!steerClaim[SRC.KEY], dt, e.config.lenkHilfe === false);
     vfLpGrund(z, E, jeM, dt);
     vfLpSchritt(z, E, dt);
     z.takt++;
@@ -75664,7 +75671,8 @@
     D.absPh = z.absZeit > 0.05 ? ((D.absPh || 0) + dt * 14) % 1 : 0;
     D.aV = (z.rad[0].alL + z.rad[1].alL) * 0.5; D.aH = (z.rad[2].alL + z.rad[3].alL) * 0.5;
     if (z.takt % 5 === 0) {
-      VF.lenkIst = z.delta / (W.lenk * Math.PI / 180);
+      const lockRad = Math.min(typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45, W.lenk) * Math.PI / 180;
+      VF.lenkIst = z.delta / lockRad;
       if (st.tyreTemp4 && st.tyreTemp4.length === 4) { for (let k = 0; k < 4; k++) st.tyreTemp4[k] = z.rad[k].temp; st.tyreTempC = (z.rad[0].temp + z.rad[1].temp + z.rad[2].temp + z.rad[3].temp) / 4; }
       vfRauchSchritt(dt * 5, v, false);
     }
@@ -75684,7 +75692,7 @@
   function vfLpBild(dt) {
     const z = VF.lp, d = VF.modell && VF.modell.d;
     if (!z) return;
-    const W = z.W, tf = (VF.tempoFaktor || 1) * 100 * TRACK_UNITS_PER_CM / 3.6, je = VF_EINHEITEN_JE_M, skala = (VF.frei && VF.frei.massstab > 0 ? TACHO_SCALE : REAL_SCALE) / 3.6, jeM = tf / skala;
+    const W = z.W, je = VF_EINHEITEN_JE_M, echt = !!(VF.frei && VF.frei.massstab > 0), jeM = echt ? VF.frei.massstab : je;
     VF.lenkWinkel = z.delta; VF.pitch = 0;
     VF.raddreh = ((VF.raddreh || 0) + (z.w[0] + z.w[1]) * 0.5 * W.rV * jeM / (0.335 * je) * dt) % (Math.PI * 2);
     if (!d || !d.reifen || !d.reifen.vorn) return;
@@ -75759,17 +75767,20 @@
     vwkaefer:    'kaefer',
   };
   const LC_ECHT_LAYOUT_ART = { front: 'front', mid: 'mitte', rear: 'heck' };
-  // v2.1.34: Echt-Bahn-Skalierung fuer echte BLE-Autos lebhafter abgestimmt (vorher 4.35 / 1.12x war auf
-  // echten Bahnen zu traege): 3.55 -> 100 km/h ~ 38 %, 150 km/h ~ 57 %, 200 km/h ~ 76 %, 260 km/h GT3 ~ 100 %.
-  // +28 % Echt-Bahn-Antritt, +12 % Bremse & direkteres Pedal (nur im echten BLE-Modus; virtuelles LibreCorsa 1:1!).
-  const LC_ECHT_VOLL_KMH = 3.55;
-  const LC_ECHT_LEISTUNG_FAKTOR = 1.28;
-  const LC_ECHT_BREMS_FAKTOR = 1.12;
-  const LC_ECHT_GAS_AUF = 17, LC_ECHT_GAS_AB = 22;
-  const LC_ECHT_BREMS_AUF = 22, LC_ECHT_BREMS_AB = 24;
-  // v2.1.37: Massstabs-Preset fuer echte BLE-Autos im Modus Simulation (Standard 1:50 = Faktor 1,00;
-  // 1:43 = 50/43 = 1,1628; 1:36 = 50/36 = 1,3889). Skaliert BLE-Tempo und Schnellfahr-Lenkung gemeinsam;
-  // virtuelles Fahren bleibt 1:1 unveraendert.
+  // v2.1.38: 100 % echte Fahrzeugphysik ohne kuenstliche Faktoren (Echt & Virtuell identisch):
+  // - LC_ECHT_VOLL_KMH = 4.0 -> 4.0 * TACHO_SCALE = 272.5 km/h (= 50 * 5.45 km/h gemessene Vollgas-Bodengeschwindigkeit).
+  // - Leistung 1.0x, Bremse 1.0x, identische Gas-/Bremsrampen wie virtuell (11/16, 15/18).
+  // - Einzige technische Grenzen des echten Carrera-Hybrid-Autos: Lenkung max. 45 Grad (STEER_MAX_DEG)
+  //   und technischer Hoechstgeschwindigkeits-Deckel bei vollKmh * TACHO_SCALE (1:50 = 272,5 km/h, 1:43 = 234,4, 1:36 = 196,2).
+  // - Virtuelle Autos nutzen exakt dasselbe 4-Rad-Modell auf exaktem 1:50-Massstab (ohne Hardware-Vmax-Deckel).
+  const LC_ECHT_VOLL_KMH = 4.0;
+  const LC_ECHT_LEISTUNG_FAKTOR = 1.0;
+  const LC_ECHT_BREMS_FAKTOR = 1.0;
+  const LC_ECHT_GAS_AUF = 11, LC_ECHT_GAS_AB = 16;
+  const LC_ECHT_BREMS_AUF = 15, LC_ECHT_BREMS_AB = 18;
+  // v2.1.37 / v2.1.38: Massstabs-Preset fuer echte BLE-Autos im Modus Simulation (Standard 1:50 = Faktor 1,00;
+  // 1:43 = 50/43 = 1,1628; 1:36 = 50/36 = 1,3889). Skaliert BLE-Tempo, Vmax-Deckel und Ackermann-Kruemmung
+  // gemeinsam exakt geometrisch fuer den gewaehlten Massstab M; virtuelles Fahren bleibt 1:50 bzw. 1:1.
   const LC_ECHT_MASSSTAB_BASIS = 50;
   function lcEchtMassstab(cfg) {
     const m = cfg && Number(cfg.lcEchtMassstab);
@@ -75783,7 +75794,7 @@
     return LC_ECHT_VOLL_KMH / (f * lcEchtMassstabFaktor(cfg));
   }
   const LC_CH_RADSTAND_M = 0.054;
-  const LC_CH_LOCK_RAD = 26 * Math.PI / 180;
+  const LC_CH_LOCK_RAD = (typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45) * Math.PI / 180;
 
   function lcEchtAutoFuer(modellId) {
     if (!modellId) return '';
@@ -75824,7 +75835,7 @@
   function lcEchtSchritt(engine, inputs, dt) {
     const st = engine.state, cfg = engine.config;
     const safeDt = Math.max(0.001, Math.min(0.25, Number.isFinite(dt) ? dt : 0.045));
-    const skala = REAL_SCALE / 3.6;
+    const skala = TACHO_SCALE / 3.6;
     const gLen = cfg.gears && cfg.gears.length ? cfg.gears.length : 6;
     const autoId = lcEchtAutoFuer(engine.lcAutoId || '');
     const sig = autoId + '|' + (engine.layoutName || 'neutral') + '|' + gLen;
@@ -75863,12 +75874,13 @@
         z.kmhAus = kmhIn;
       } else {
         const alt = z.kmhAus === z.kmhAus ? z.kmhAus * skala : 0;
-        if (Math.abs(alt) > 0.5 && neu * alt > 0) {
+        if (Math.abs(alt) > 0.5 && neu * alt > 0 && Math.abs(neu - alt) <= 4) {
           const f = neu / alt;
           z.vx *= f; z.vy *= f;
           for (let k = 0; k < 4; k++) z.w[k] *= f;
         } else {
           z.vx = neu; z.vy = 0; z.r = 0;
+          z.sx.fill(0); z.sy.fill(0);
           for (let k = 0; k < 4; k++) z.w[k] = neu / W.R[k];
         }
         if (Math.abs(neu - alt) > 4) z.gangNeu = true;
@@ -75880,8 +75892,12 @@
     const bremsIn = Math.max(0, Math.min(1, inputs.brake || 0));
     const rohLenk = Math.max(-1, Math.min(1, inputs.steering === undefined ? 0 : inputs.steering));
     const u = typeof lenkKennlinie === 'function' ? lenkKennlinie(rohLenk, cfg.steerExpo) : rohLenk;
-    const absLvl = typeof lcAbsStufeLies === 'function' ? lcAbsStufeLies(cfg, st) : 5;
-    const tcLvl = typeof lcTcStufeLies === 'function' ? lcTcStufeLies(cfg, st) : 5;
+    const rawAbs = typeof lcAbsStufeLies === 'function' ? lcAbsStufeLies(cfg, st) : 5;
+    const rawTc = typeof lcTcStufeLies === 'function' ? lcTcStufeLies(cfg, st) : 5;
+    const alleHilfen = typeof vfLcHilfenModus === 'function' && vfLcHilfenModus() === 'alle';
+    const werkHilfen = vfLpAutoHilfen(W.id);
+    const absLvl = (alleHilfen || werkHilfen.abs) ? rawAbs : 0;
+    const tcLvl = (alleHilfen || werkHilfen.tc) ? rawTc : 0;
     E.abs = absLvl;
     E.tc = tcLvl;
     E.masse = st.massFactor || 1;
@@ -75907,11 +75923,16 @@
     z.mu.fill(oelMu); z.zieh.fill(0); z.zs.fill(0); z.zsV.fill(0);
     if (z.ortNeu) { z.z = 0; z.vz = 0; z.ortNeu = false; }
 
-    // Tempolimit (Boxengasse, Gelb, Abseits): sonst bestimmt jedes Auto sein Vmax aus Motor, Getriebe & Luftwiderstand.
+    // Tempolimit (Boxengasse, Gelb, Abseits) und technischer Hardware-Deckel des echten BLE-Autos
+    // (1:50: 4.0 * TACHO_SCALE = 272,5 km/h = 5,45 km/h echt; 1:43: 234,4 km/h; 1:36: 196,2 km/h).
+    const vollKmh = lcEchtVollKmh(cfg);
+    const echtVmaxMs = vollKmh * skala;
     const revAnteil = inputs.apFaehrt ? 1 : Math.max(0.05, Math.min(1, cfg.reverseTempo === undefined ? 1 : cfg.reverseTempo));
-    E.vMax = cfg.speedLimitFactor < 1
+    const limitMs = cfg.speedLimitFactor < 1
       ? (cfg.topSpeedKmh || 4) * cfg.speedLimitFactor * skala
       : (st.driveMode === 'reverse' ? (W.rueck / 3.6) * revAnteil : 1e9);
+    const hartDeckel = st.driveMode !== 'reverse' && echtVmaxMs < limitMs;
+    E.vMax = Math.min(limitMs, echtVmaxMs);
 
     const isKey = typeof steerClaim !== 'undefined' && typeof SRC !== 'undefined' && !!steerClaim[SRC.KEY] && engine.spieler === 1;
     const ohneHilfe = cfg.lenkHilfe === false;
@@ -75924,6 +75945,12 @@
       if (st.driveMode === 'reverse') {
         // Im Rueckwaertsgang: Gas faehrt rueckwaerts, Bremse verzoegert.
         if (Math.abs(z.vx) > E.vMax * 0.985) { g = 0; if (Math.abs(z.vx) > E.vMax * 1.01) b = Math.max(b, 0.25); }
+      } else if (hartDeckel) {
+        // Technischer Vmax-Deckel des echten Autos: volle Beschleunigung bis direkt davor, dann sanft bei 100 % PWM halten.
+        if (z.vx > E.vMax * 0.992) {
+          const rest = Math.max(0, (E.vMax - z.vx) / (0.008 * E.vMax));
+          g = Math.min(g, rest);
+        }
       } else if (z.vx > E.vMax * 0.985) {
         g = 0;
         if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
@@ -75935,13 +75962,19 @@
       vfLpGetriebe(z, E, st, engine, h);
       vfLpLenkung(z, u, E, isKey, h, ohneHilfe);
       vfLpSchritt(z, E, h);
+      if (hartDeckel && z.vx > E.vMax) {
+        z.vx = E.vMax;
+        for (let k = 0; k < 4; k++) if (z.w[k] * W.R[k] > E.vMax) z.w[k] = E.vMax / W.R[k];
+      }
 
-      // Ohne Schalter "Uebersteuern" bleibt das Heck sicher eingefangen (kein unkontrollierter Dreher auf der Bahn).
+      // Ohne Schalter "Uebersteuern" bleibt das Heck sicher eingefangen (kein unkontrollierter Dreher auf der Bahn),
+      // wobei die Ziel-Gierrate strikt am realen Reifen- und Abtriebslimit bleibt (nie unphysikalische rKin bei Hochtempo).
       if (!cfg.pacejkaUebersteuern && !cfg.zevOel && z.vx > 4) {
         const beta = Math.atan2(z.vy, z.vx);
         if (Math.abs(beta) > 0.13) {
           z.vy *= Math.max(0, 1 - 14 * h);
-          const rKin = Math.tan(z.delta) * z.vx / W.l;
+          const rMax = ((W.gQuer || 1.6) + (W.gQuerV || 1.6e-4) * z.vx * z.vx) * 9.81 * Math.min(1, E.grip) / z.vx;
+          const rKin = Math.max(-rMax, Math.min(rMax, Math.tan(z.delta) * z.vx / W.l));
           z.r += (rKin - z.r) * Math.min(1, 8 * h);
         }
       }
@@ -76003,7 +76036,8 @@
       }
     }
 
-    const lock = W.lenk * Math.PI / 180;
+    const maxGrad = typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45;
+    const lock = Math.min(maxGrad, W.lenk) * Math.PI / 180;
     st.dampedSteering = Math.max(-1, Math.min(1, z.delta / lock));
     st.pacNutzV = maxNutzV;
     st.pacNutzH = maxNutzH;
@@ -76024,8 +76058,7 @@
       if (!st.pacZustand) st.pacRichtung = 0;
     }
 
-    // Echt-Bahn-Skalierung -> BLE motorPWM (Option B: LC_ECHT_VOLL_KMH = 4.35, optional skalierbar 80–120 % ueber #setting-lc-echt-tempo)
-    const vollKmh = lcEchtVollKmh(cfg);
+    // Exakte 1:M-Bahngeschwindigkeit -> BLE motorPWM (1:50: 4.0 * TACHO_SCALE = 272.5 km/h = 5.45 km/h echt)
     let output;
     if (E.rueck) {
       output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / vollKmh);
@@ -76037,19 +76070,12 @@
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
 
-    // 1:1 Kurvenfuehrung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
-    // v2.0.55 / v2.0.61:
-    //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
-    //    dort darf die Physik die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
-    //  - In Selbststeuern ('aus'): Die bisherige rein geometrische 1/v^2-Ackermann-Umrechnung
-    //    (atan(0.054 * REAL_SCALE * kappa) / 26 Grad) lieferte ab 100 km/h nur noch 0,19..0,05 (Byte 7 = 24..7)
-    //    und verschwand vollstaendig im mechanischen Lenkspiel / der Firmware-Daempfung realer Autos.
-    //    Jetzt bildet der normierte LibreCorsa-Vorderradeinschlag (z.delta / vollNorm aus vfLpLenkung)
-    //    zusammen mit realer Untersteuer-Wirkung (st.pacUnter), Fahrzeug-Querhaftung/Abtrieb (W.gQuer + W.gQuerV*v^2),
-    //    Reifengrip (E.grip), Bremsblockieren (maxBlock) und einer sauber dosierbaren Geschwindigkeitskurve
-    //    das Fahrverhalten direkt aufs echte Lenkservo ab:
-    //      45 km/h ~ 0,94 (Byte 120) | 75 km/h ~ 0,83 (105) | 100 km/h ~ 0,68 (86) |
-    //      150 km/h ~ 0,51 (65)      | 200 km/h ~ 0,36 (46)
+    // Exakte physikalische 1:M-Ackermann-Kurvenkruemmung -> BLE servoAngle (max. 45 Grad mechanisch, STEER_MAX_DEG)
+    //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel.
+    //  - In Selbststeuern ('aus'): reale Bahn-Kruemmung kappa_bahn = M * (z.r / v) ueber den Radstand des
+    //    Carrera-Hybrid-Autos (5,4 cm) direkt auf seinen mechanischen Volleinschlag (45 Grad) abgebildet.
+    //    Im Stand / Rueckwaertsgang gilt die kinematische 1:M-Geometrie tan(delta_bahn) = (L_ch * M / W.l) * tan(z.delta).
+    //    Untersteuern, Blockieren bei ABS=0, Reifengrip, Abtrieb und Uebersteuern folgen direkt aus z.r ohne Heuristik.
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
     const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
@@ -76058,41 +76084,15 @@
     if (istEchtQuer) {
       servoOut = u + zug * 0.4;
     } else {
-      const vxAbs = Math.abs(z.vx);
-      const v2 = Math.max(16, vxAbs * vxAbs);
-      const G = Math.PI / 180;
-      const spV = W.alV * G;
-      const ueberF = ohneHilfe ? 1.55 : 1;
-      const vollRef = Math.min(
-        lock,
-        W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2
-          + (isKey ? VF_LP_LENK.taste : (VF_LP_LENK.ueber + (VF_LP_LENK.ueberTempo - VF_LP_LENK.ueber) * Math.min(1, vxAbs / 62)) * ueberF) * spV
-          - 0.8 * W.alH * G + 0.02
-      );
-      let lenkAnteil = Math.max(-1, Math.min(1, z.delta / Math.max(0.035, vollRef)));
-      if (!ueberAn) {
-        if (Math.abs(u) < 0.03) lenkAnteil = 0;
-        else if (lenkAnteil * u < 0) lenkAnteil = 0;
-      }
-      // Reale Geschwindigkeits-Lenkkurve fuer 1:50-Servos (volle Autoritaet in Haarnadeln,
-      // satt steuerbar bei 100..200 km/h, trotzdem streng monoton progressiv):
-      // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
-      // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
-      const kmhReal = vxAbs * 3.6;
-      const kmhBahnEff = kmhReal * lcEchtMassstabFaktor(cfg);
-      const tempoF = 1 / (1 + 0.72 * Math.pow(Math.max(0, kmhBahnEff - 40) / 100, 1.65));
-      // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
-      const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
-      const gRef = 1.68 + 1.2e-4 * v2;
-      const autoGripF = Math.max(0.76, Math.min(1.16, Math.pow(gAuto / gRef, 0.55)));
-      const bodenGripF = Math.pow(Math.max(0.35, Math.min(1, E.grip)), 0.45);
-      // Echtes LibreCorsa-Untersteuern blendet ueber Haarnadel-Tempo (>75 km/h) sanft ein,
-      // damit enge 45..75 km/h Haarnadeln vollen Anschlag behalten und 100..200 km/h streng monoton bleiben.
-      const uBlend = Math.max(0, Math.min(1, (kmhReal - 75) / 55));
-      const unterF = 1 - 0.24 * uBlend * (1 - Math.max(0.30, Math.min(1, st.pacUnter)));
-      const blockF = maxBlock > 0.05 ? Math.max(0.28, 1 - 0.65 * maxBlock) : 1;
-      const ueberZuschlag = ueberAn && st.pacUeber > 0.02 ? (st.pacRichtung * st.pacUeber) : 0;
-      servoOut = (lenkAnteil * tempoF * autoGripF * bodenGripF * unterF * blockF + ueberZuschlag) * trim + zug;
+      const M = lcEchtMassstab(cfg);
+      const vAbs = Math.hypot(z.vx, z.vy);
+      const tanKin = (LC_CH_RADSTAND_M * M / Math.max(1.5, W.l)) * Math.tan(z.delta);
+      const tanDyn = vAbs > 0.25 ? (LC_CH_RADSTAND_M * M * z.r / vAbs) : tanKin;
+      const dynBlend = Math.max(0, Math.min(1, (vAbs - 0.8) / 1.2));
+      let tanBahn = E.rueck ? tanKin : (tanKin + (tanDyn - tanKin) * dynBlend);
+      if (!ueberAn && Math.abs(u) < 0.03 && Math.abs(z.r) < 0.02) tanBahn = 0;
+      const deltaBahn = Math.max(-LC_CH_LOCK_RAD, Math.min(LC_CH_LOCK_RAD, Math.atan(tanBahn)));
+      servoOut = (deltaBahn / LC_CH_LOCK_RAD) * trim + zug;
     }
     engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));
@@ -199625,20 +199625,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         zv.gangAus = zv.gang;
       }
     }
-    const kmhEcht45 = eP.state.speedKmh * REAL_SCALE;
+    const kmhEcht45 = eP.state.speedKmh * TACHO_SCALE;
     const kmhVirt45 = zv.vx * 3.6;
     if (Math.abs(kmhEcht45 - kmhVirt45) > 2.0) {
       f.push('4,5s Beschleunigung weicht ab: echt=' + kmhEcht45.toFixed(1) + ' vs virt=' + kmhVirt45.toFixed(1));
     }
-    // Option-B Bahngeschwindigkeit: motorPWM = min(1, st.speedKmh / lcEchtVollKmh(cfg)) mit LC_ECHT_VOLL_KMH = 4.35
+    // Exakte 1:50 Bahngeschwindigkeit: motorPWM = min(1, st.speedKmh / lcEchtVollKmh(cfg)) mit LC_ECHT_VOLL_KMH = 4.0
     const erwartetPwm = Math.min(1, eP.state.speedKmh / lcEchtVollKmh(eP.config));
     if (Math.abs(outE.motorPWM - erwartetPwm) > 1e-3) {
       f.push('motorPWM-Skala falsch: ' + outE.motorPWM.toFixed(4) + ' vs ' + erwartetPwm.toFixed(4));
     }
-    mass.push('Boxer 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt(1.12x) ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
+    mass.push('Boxer 4,5s: echt ' + kmhEcht45.toFixed(1) + ' vs virt ' + kmhVirt45.toFixed(1) + ' km/h (PWM ' + outE.motorPWM.toFixed(3) + ')');
 
     // Brems-Paritaet aus 200 km/h (1,5 s Vollbremsung mit ABS 5)
-    eP.state.speedKmh = 200 / REAL_SCALE;
+    eP.state.speedKmh = 200 / TACHO_SCALE;
     zv.vx = 200 / 3.6; zv.vy = 0; zv.r = 0; for (let k = 0; k < 4; k++) zv.w[k] = zv.vx / Wv.R[k];
     for (let step = 0; step < 34; step++) { // 1,53 s
       eP.update({ throttle: 0, brake: 1, steering: 0, headlights: false }, 0.045);
@@ -199651,7 +199651,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         zv.gangAus = zv.gang;
       }
     }
-    const bremsE = eP.state.speedKmh * REAL_SCALE, bremsV = zv.vx * 3.6;
+    const bremsE = eP.state.speedKmh * TACHO_SCALE, bremsV = zv.vx * 3.6;
     if (Math.abs(bremsE - bremsV) > 4.0) {
       f.push('1,5s Bremsen weicht ab: echt=' + bremsE.toFixed(1) + ' vs virt=' + bremsV.toFixed(1));
     }
@@ -199665,7 +199665,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       eP2.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
       eKaefer.update({ throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
     }
-    const vP = eP2.state.speedKmh * REAL_SCALE, vK = eKaefer.state.speedKmh * REAL_SCALE;
+    const vP = eP2.state.speedKmh * TACHO_SCALE, vK = eKaefer.state.speedKmh * TACHO_SCALE;
     if (!(vP > vK + 20)) f.push('Porsche kaum schneller als Kaefer: ' + vP.toFixed(1) + ' vs ' + vK.toFixed(1));
     if (eP2.state.lcAutoId !== 'p992gt3r' || eKaefer.state.lcAutoId !== 'kaefer') {
       f.push('lcAutoId falsch: ' + eP2.state.lcAutoId + '/' + eKaefer.state.lcAutoId);
@@ -199679,7 +199679,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     // Einlenk-Agilitaet: Ferrari (Mittelmotor, lenkTempo 1,08) lenkt bei 120 km/h rascher ein als BMW (Front, 0,92)
     eBmw.state.driveMode = eFer.state.driveMode = 'forward';
-    eBmw.state.speedKmh = eFer.state.speedKmh = 120 / REAL_SCALE;
+    eBmw.state.speedKmh = eFer.state.speedKmh = 120 / TACHO_SCALE;
     for (let i = 0; i < 4; i++) {
       eBmw.update({ throttle: 0.3, brake: 0, steering: 0.7, headlights: false }, 0.045);
       eFer.update({ throttle: 0.3, brake: 0, steering: 0.7, headlights: false }, 0.045);
@@ -199688,25 +199688,25 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       f.push('Ferrari lenkt nicht agiler ein als BMW: ' + eFer.state.yawRate.toFixed(3) + ' vs ' + eBmw.state.yawRate.toFixed(3));
     }
 
-    // 4. Kurvenkruemmung & Tempo-Skalierung der Lenkung (Haarnadel eng, Schnellkurve untersteuert, ABS=0 blockiert)
+    // 4. Exakte 1:50 Ackermann-Kurvenkruemmung (Haarnadel eng, Schnellkurve flach, ABS=0 blockiert)
     const eLenk = bauEcht('porsche911');
     eLenk.state.driveMode = 'forward';
-    eLenk.state.speedKmh = 40 / REAL_SCALE;
+    eLenk.state.speedKmh = 40 / TACHO_SCALE;
     let sLow = 0;
     for (let i = 0; i < 12; i++) sLow = eLenk.update({ throttle: 0.2, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-    eLenk.state.speedKmh = 200 / REAL_SCALE;
+    eLenk.state.speedKmh = 200 / TACHO_SCALE;
     let sHigh = 0;
     for (let i = 0; i < 12; i++) sHigh = eLenk.update({ throttle: 0.5, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-    if (!(sLow > 0.65 && sHigh > 0.05 && sHigh < sLow * 0.45)) {
+    if (!(sLow > 0.25 && sLow <= 1 && sHigh > 0.004 && sHigh < sLow * 0.20)) {
       f.push('Lenk-Kruemmung unplausibel: low=' + sLow.toFixed(3) + ' high=' + sHigh.toFixed(3));
     }
-    // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf 0
+    // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf ~0
     const sNull = eLenk.update({ throttle: 0, brake: 0, steering: 0, headlights: false }, 0.045).servoAngle;
     if (Math.abs(sNull) > 0.02) f.push('Servo lenkt ohne Stick nach: ' + sNull.toFixed(3));
 
     // ABS=0 Vollbremsung aus 190 km/h blockiert Vorderrad
     const eAbs0 = bauEcht('porsche911', { lcAbsStufe: 0 });
-    eAbs0.state.driveMode = 'forward'; eAbs0.state.speedKmh = 190 / REAL_SCALE;
+    eAbs0.state.driveMode = 'forward'; eAbs0.state.speedKmh = 190 / TACHO_SCALE;
     let maxBlk = 0;
     for (let i = 0; i < 12; i++) {
       eAbs0.update({ throttle: 0, brake: 1, steering: 0.4, headlights: false }, 0.045);
@@ -199843,22 +199843,22 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         e.state.driveMode = 'forward';
         return e;
       };
-      // Selbststeuern ('aus'): 45 km/h & 75 km/h erreichen >= 0.80 Einschlag, 200 km/h bleibt < 0.45 * sLow
+      // Selbststeuern ('aus'): v2.1.38 exakte 1:50 Ackermann-Kurvenkruemmung (45 Grad Volleinschlag)
       fahrhilfeModus = 'aus';
       const eAus = bau();
-      eAus.state.speedKmh = 45 / REAL_SCALE;
+      eAus.state.speedKmh = 45 / TACHO_SCALE;
       let s45 = 0; for (let i = 0; i < 10; i++) s45 = eAus.update({ throttle: 0.25, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      eAus.state.speedKmh = 75 / REAL_SCALE;
+      eAus.state.speedKmh = 75 / TACHO_SCALE;
       let s75 = 0; for (let i = 0; i < 10; i++) s75 = eAus.update({ throttle: 0.30, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      eAus.state.speedKmh = 200 / REAL_SCALE;
+      eAus.state.speedKmh = 200 / TACHO_SCALE;
       let s200 = 0; for (let i = 0; i < 10; i++) s200 = eAus.update({ throttle: 0.50, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      if (!(s45 >= 0.85)) f.push('Porsche aus 45 km/h zu wenig Lenkung: ' + s45.toFixed(3));
-      if (!(s75 >= 0.78)) f.push('Porsche aus 75 km/h zu wenig Lenkung: ' + s75.toFixed(3));
-      if (!(s200 > 0.05 && s200 < s45 * 0.45)) f.push('Porsche 200 km/h Untersteuern defekt: ' + s200.toFixed(3));
+      if (!(s45 >= 0.20 && s45 <= 0.55)) f.push('Porsche aus 45 km/h Ackermann ausser Bereich: ' + s45.toFixed(3));
+      if (!(s75 >= 0.08 && s75 < s45)) f.push('Porsche aus 75 km/h Ackermann ausser Bereich: ' + s75.toFixed(3));
+      if (!(s200 > 0.01 && s200 < s75 * 0.35)) f.push('Porsche 200 km/h Ackermann ausser Bereich: ' + s200.toFixed(3));
       // Querlage ('quer'): voller Ausschlag +/-1.0 fuer Haarnadel-Scheitel & Boxeneinfahrt
       fahrhilfeModus = 'quer';
       const eQuer = bau();
-      eQuer.state.speedKmh = 95 / REAL_SCALE;
+      eQuer.state.speedKmh = 95 / TACHO_SCALE;
       let sQuer = 0; for (let i = 0; i < 10; i++) sQuer = eQuer.update({ throttle: 0.4, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
       if (!(sQuer >= 0.95)) f.push('Porsche quer 95 km/h erreicht keinen Vollausschlag: ' + sQuer.toFixed(3));
       return { ok: !f.length, mass: f.length ? f.join(' | ') : ('aus 45/75/200=' + s45.toFixed(2) + '/' + s75.toFixed(2) + '/' + s200.toFixed(2) + ', quer=' + sQuer.toFixed(2)) };
@@ -200589,23 +200589,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         return e;
       };
       const miss = (e, kmh) => {
-        e.state.speedKmh = kmh / REAL_SCALE;
+        e.state.speedKmh = kmh / TACHO_SCALE;
         let s = 0;
         for (let i = 0; i < 12; i++) s = e.update({ throttle: 0.45, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
         return s;
       };
       const eGt = bauLc('porsche911');
       const s45 = miss(eGt, 45), s100 = miss(eGt, 100), s150 = miss(eGt, 150), s200 = miss(eGt, 200);
-      if (!(s100 >= 0.55)) f.push('Echt-LC 100 km/h zu wenig Lenkung: ' + s100.toFixed(3));
-      if (!(s150 >= 0.42)) f.push('Echt-LC 150 km/h zu wenig Lenkung: ' + s150.toFixed(3));
-      if (!(s200 >= 0.28 && s200 < s45 * 0.45)) f.push('Echt-LC 200 km/h unplausibel: ' + s200.toFixed(3) + ' (s45=' + s45.toFixed(3) + ')');
-      if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
-        f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(2)).join('>'));
+      if (!(s45 >= 0.20 && s100 >= 0.04 && s150 >= 0.015 && s200 >= 0.004 && s200 < s45 * 0.20)) {
+        f.push('Echt-LC 1:50 Ackermann unplausibel: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/'));
       }
-      // F1 hat bei 160 km/h mehr Highspeed-Lenkautoritaet als VW Kaefer
+      if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
+        f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('>'));
+      }
+      // F1 hat bei 160 km/h deutlich mehr reale Querbeschleunigung/Kruemmung als VW Kaefer
       const sF1 = miss(bauLc('redbull'), 160), sKaefer = miss(bauLc('vwkaefer'), 160);
-      if (!(sF1 > sKaefer + 0.05)) f.push('Echt-LC F1 vs Kaefer 160 km/h zu aehnlich: ' + sF1.toFixed(3) + ' vs ' + sKaefer.toFixed(3));
-      mass.push('Echt-LC 45/100/150/200=' + [s45, s100, s150, s200].map((v) => v.toFixed(2)).join('/') + ' (F1=' + sF1.toFixed(2) + '>Kaefer=' + sKaefer.toFixed(2) + ')');
+      if (!(sF1 > sKaefer * 1.6)) f.push('Echt-LC F1 vs Kaefer 160 km/h zu aehnlich: ' + sF1.toFixed(3) + ' vs ' + sKaefer.toFixed(3));
+      mass.push('Echt-LC 45/100/150/200=' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/') + ' (F1=' + sF1.toFixed(3) + '>Kaefer=' + sKaefer.toFixed(3) + ')');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     } finally {
@@ -201155,12 +201155,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const f = [], mass = [];
     const merkHilfen = vfLcHilfenModus();
     try {
-      // 1. Echt-Bahn-Skalierung (v2.1.34: LC_ECHT_VOLL_KMH = 3.55, +28 % Echt-Leistung, +12 % Bremse, Echt-Tempo-Regler 0.8..1.2)
-      if (Math.abs(LC_ECHT_VOLL_KMH - 3.55) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
-      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.28) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      // 1. Echt-Bahn-Skalierung (v2.1.38: 100 % echte Fahrzeugphysik ohne Zuschlaege: LC_ECHT_VOLL_KMH = 4.0, 1.0x Leistung/Bremse, Echt-Tempo-Regler 0.8..1.2)
+      if (Math.abs(LC_ECHT_VOLL_KMH - 4.0) > 1e-6) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (Math.abs(LC_ECHT_LEISTUNG_FAKTOR - 1.0) > 1e-6) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      if (Math.abs(LC_ECHT_BREMS_FAKTOR - 1.0) > 1e-6) f.push('LC_ECHT_BREMS_FAKTOR=' + LC_ECHT_BREMS_FAKTOR);
       const sl = $('setting-lc-echt-tempo');
       if (!sl || sl.min !== '0.8' || sl.max !== '1.2' || sl.value !== '1') f.push('setting-lc-echt-tempo falsch');
-      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 3.55) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
+      if (Math.abs(lcEchtVollKmh({ lcEchtTempo: 1.0 }) - 4.0) > 1e-6) f.push('lcEchtVollKmh(1.0) falsch');
       if (!(lcEchtVollKmh({ lcEchtTempo: 1.2 }) < lcEchtVollKmh({ lcEchtTempo: 0.8 }))) f.push('lcEchtVollKmh monotonie falsch');
       // 2. Fahrstile Echt & Virtuell
       const fahren = window.__presetKeysFahren ? window.__presetKeysFahren() : [];
@@ -201660,11 +201661,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         }
       }
 
-      // 7. Simulation (LibreCorsa) Echt-Bahn-Umskalierung (lebhafter: 3.55 / 1.28x Leistung / 1.12x Bremse)
-      const pwm100 = (100 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
-      const pwm200 = (200 / REAL_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
-      if (!(pwm100 >= 0.36 && pwm100 <= 0.42 && pwm200 >= 0.72 && pwm200 <= 0.82)) {
-        f.push('Simulation Echt-PWM-Skala ausser Bereich: 100=' + pwm100.toFixed(2) + ', 200=' + pwm200.toFixed(2));
+      // 7. Simulation (LibreCorsa) exakte 1:50 Echt-Bahn-Skala (v2.1.38: 4.0 * TACHO_SCALE = 272.5 km/h = 100 % PWM)
+      const pwm100 = (100 / TACHO_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      const pwm200 = (200 / TACHO_SCALE) / lcEchtVollKmh({ lcEchtTempo: 1.0 });
+      if (!(pwm100 >= 0.35 && pwm100 <= 0.39 && pwm200 >= 0.71 && pwm200 <= 0.76)) {
+        f.push('Simulation Echt-PWM-Skala ausser Bereich: 100=' + pwm100.toFixed(3) + ', 200=' + pwm200.toFixed(3));
       }
       mass.push('Wischer-Stichprobe=' + wOk + '/' + wChecks.length + ', Liveries=' + lOk + '/14, Quer-Pit-Gate=ok, LC-Echt-PWM(100/200)=' + Math.round(pwm100 * 100) + '%/' + Math.round(pwm200 * 100) + '%');
     } catch (e) {
@@ -204500,6 +204501,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
         if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
         vE = sp / rs * 100 * upc;
+      } else if (VF.lp && Number.isFinite(VF.lp.vx)) {
+        const sp = Math.hypot(VF.lp.vx, VF.lp.vy || 0);
+        if (sp > 0.05) rich += Math.atan2(VF.lp.vy || 0, VF.lp.vx);
+        const jeM = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : VF_EINHEITEN_JE_M;
+        vE = sp * jeM;
       } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
         const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
         const vVoll = kmh * rs / 3.6;
@@ -213074,12 +213080,12 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Uebersteuern aus (Schalter bleibt bedienbar).
   PRESETS.librecorsa = {
     label: 'Simulation',
-    kurz: 'LibreCorsa 4-Rad-Physik, fahrzeugspezifische Profile & Echt-Bahn-Skalierung',
-    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem '
-        + '4-Rad-Fahrzeugmodell aus dem virtuellen Fahren in abgestimmter Echt-Bahn-Skalierung knapp unter Sport '
-        + '(Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). '
-        + 'Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). '
-        + 'Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
+    kurz: '100 % echte 4-Rad-Fahrzeugphysik (Echt & Virtuell)',
+    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Fährt echt und virtuell 100 % nach '
+        + 'echter Fahrzeugphysik (Lenkung, Beschleunigung, Bremse, Abtrieb, ABS/TC je Modell, Reifenfenster) '
+        + 'ohne künstliche Zuschläge. Einzige technische Grenzen am echten Auto: maximal 45° Lenkeinschlag und '
+        + 'Hardware-Höchstgeschwindigkeit (272,5 km/h im Maßstab 1:50). Jedes zugeordnete Modell fährt mit '
+        + 'eigenem Profil; das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
       'setting-topspeed': 1.0, 'phys-accel': 1.0, 'setting-brakepower': 1.0,
       'setting-brakebias': 62, 'phys-steerresp': 3.0, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,
@@ -225495,23 +225501,23 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (Math.abs(v36 - LC_ECHT_VOLL_KMH * 36 / 50) > 1e-6) f.push('1:36 vollKmh=' + v36);
       const v43T = lcEchtVollKmh({ lcEchtTempo: 1.1, lcEchtMassstab: 43 });
       if (Math.abs(v43T - v43 / 1.1) > 1e-6) f.push('Komposition mit Echt-Tempo falsch');
-      // Reale Schrittprobe bei 120 km/h: 1:36 liefert hoeheres BLE-PWM und ruhigere Schnellfahr-Lenkung als 1:43 und 1:50
+      // Reale Schrittprobe bei 120 km/h: 1:36 liefert hoeheres BLE-PWM und flacheren Ackermann-Lenkwinkel als 1:43 und 1:50
       if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
       const probe = (m) => {
         const eng = new CarreraPhysicsEngine();
         Object.assign(eng.config, physEngine.config, { gran: true, granArt: 'librecorsa', lcEchtTempo: 1, lcEchtMassstab: m, steerExpo: 1, steerResponse: 3 });
         eng.lcAutoId = 'p992gt3r';
         eng.state.driveMode = 'forward';
-        eng.state.speedKmh = 120 / REAL_SCALE;
+        eng.state.speedKmh = 120 / TACHO_SCALE;
         let out = null;
         for (let i = 0; i < 6; i++) out = lcEchtSchritt(eng, { throttle: 0.4, brake: 0, steering: 0.5 }, 0.045);
-        return { pwm: out.motorPWM, servo: Math.abs(out.servoAngle), kmh: eng.state.speedKmh * REAL_SCALE };
+        return { pwm: out.motorPWM, servo: Math.abs(out.servoAngle), kmh: eng.state.speedKmh * TACHO_SCALE };
       };
       const p50 = probe(50), p43 = probe(43), p36 = probe(36);
       if (!(p50.pwm < p43.pwm && p43.pwm < p36.pwm)) f.push('BLE-PWM nicht monoton: ' + [p50.pwm, p43.pwm, p36.pwm].map((x) => x.toFixed(3)).join('/'));
       if (!(p50.servo > p43.servo && p43.servo > p36.servo)) f.push('Lenkkurve nicht ruhiger bei groesserem Massstab: ' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(3)).join('/'));
       if (Math.abs(p50.kmh - p36.kmh) > 0.5) f.push('Tacho-Tempo verschoben: ' + p50.kmh.toFixed(1) + ' vs ' + p36.kmh.toFixed(1));
-      return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + '120 km/h PWM 1:50/1:43/1:36=' + [p50.pwm, p43.pwm, p36.pwm].map((x) => (x * 100).toFixed(1) + '%').join('/') + ', Servo=' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(2)).join('/') };
+      return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + '120 km/h PWM 1:50/1:43/1:36=' + [p50.pwm, p43.pwm, p36.pwm].map((x) => (x * 100).toFixed(1) + '%').join('/') + ', Servo=' + [p50.servo, p43.servo, p36.servo].map((x) => x.toFixed(3)).join('/') };
     } finally {
       if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
       sel.value = merkVal;
@@ -225520,6 +225526,119 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       physEngine.config.lcEchtTempo = merkT1;
       physEngine2.config.lcEchtTempo = merkT2;
     }
+  });
+
+  // ---- SIMULATION v2.1.38: 100 % ECHTES AUTO (ECHT & VIRTUELL), 45-GRAD-GRENZE & ECHT-VMAX-DECKEL ----
+  stAdd('Simulation v2.1.38: 100 % echtes Auto (Echt & Virtuell), 1:1 Beschleunigung/Bremse/Tacho, 1:50-Geometrie, 45-Grad-Grenze & Echt-Vmax-Deckel', () => {
+    const f = [], mass = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : null;
+    const merkHilfen = typeof vfLcHilfenModus === 'function' ? vfLcHilfenModus() : 'realistisch';
+    const merkVf = {
+      aktiv: VF.aktiv, x: VF.x, y: VF.y, h: VF.h, pts: VF.pts, nrm: VF.nrm, idx: VF.idx,
+      frei: VF.frei, gel: VF.gel, lp: VF.lp, P: VF.P, dyn: VF.dyn, tempoFaktor: VF.tempoFaktor,
+      rallye: VF.rallye, hub: VF.hubschrauber, feder: VF.feder,
+    };
+    const merkHand = typeof vfHandling === 'function' ? vfHandling() : 'librecorsa';
+    const merkThr = typeof throttleY === 'number' ? throttleY : 0;
+    const merkSt = Object.assign({}, physEngine.state);
+    const merkCfg = Object.assign({}, physEngine.config);
+    try {
+      // 1. Keine kuenstlichen Faktoren mehr; identische Pedalrampen und 45-Grad-Anschlag
+      if (LC_ECHT_VOLL_KMH !== 4.0) f.push('LC_ECHT_VOLL_KMH=' + LC_ECHT_VOLL_KMH);
+      if (LC_ECHT_LEISTUNG_FAKTOR !== 1.0) f.push('LC_ECHT_LEISTUNG_FAKTOR=' + LC_ECHT_LEISTUNG_FAKTOR);
+      if (LC_ECHT_BREMS_FAKTOR !== 1.0) f.push('LC_ECHT_BREMS_FAKTOR=' + LC_ECHT_BREMS_FAKTOR);
+      if (LC_ECHT_GAS_AUF !== 11 || LC_ECHT_GAS_AB !== 16 || LC_ECHT_BREMS_AUF !== 15 || LC_ECHT_BREMS_AB !== 18) {
+        f.push('Pedalrampen abweichend: ' + [LC_ECHT_GAS_AUF, LC_ECHT_GAS_AB, LC_ECHT_BREMS_AUF, LC_ECHT_BREMS_AB].join('/'));
+      }
+      if (Math.abs(LC_CH_LOCK_RAD - 45 * Math.PI / 180) > 1e-6) f.push('LC_CH_LOCK_RAD != 45 deg');
+
+      // 2. 45-Grad-Grenze auch im 4-Rad-Modell (vfLpLenkung) strikt erzwungen
+      const wTest = Object.assign(vfLpWagen('p992gt3r', 0), { lenk: 65 });
+      const zTest = vfLpNeu(wTest);
+      for (let i = 0; i < 400; i++) vfLpLenkung(zTest, 1, zTest.E, false, 0.002, false);
+      const maxDeg = Math.abs(zTest.delta) * 180 / Math.PI;
+      if (!(maxDeg <= 45.01 && maxDeg > 40)) f.push('vfLpLenkung 45-Grad-Deckel verletzt: ' + maxDeg.toFixed(2));
+      mass.push('Max-Lenkwinkel=' + maxDeg.toFixed(1) + ' deg');
+
+      // 3. Virtuelles Simulation (1:50 gebaute Bahn): exakte Tacho-Paritaet & exakte 1:50 Weg-Skala (VF_EINHEITEN_JE_M)
+      vfHandlingSetzen('librecorsa');
+      VF.aktiv = true; VF.rallye = false; VF.hubschrauber = false; VF.frei = null; VF.gel = null;
+      VF.pts = null; VF.nrm = null; VF.lp = null; VF.dyn = { vy: 0, r: 0 };
+      VF.P = vfLpProfil(VF_GT3, 'p992gt3r'); VF.tempoFaktor = 1;
+      VF.x = 0; VF.y = 0; VF.h = 0;
+      Object.assign(physEngine.config, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 1, speedLimitFactor: 1, throttleGamma: 1, brakeGamma: 1, autoShift: true, topSpeedKmh: 4 });
+      physEngine.state.driveMode = 'forward';
+      physEngine.state.speedKmh = 100 / TACHO_SCALE;
+      throttleY = 0;
+      const y0 = VF.y;
+      for (let i = 0; i < 50; i++) vfLpTeil(0.002, physEngine.state, 0); // 0.1 s bei ~100 km/h
+      const distUnits = -(VF.y - y0);
+      const vRealMs = VF.lp.vx;
+      const erwartUnits = vRealMs * VF_EINHEITEN_JE_M * 0.1;
+      const tachoKmh = physEngine.state.speedKmh * TACHO_SCALE;
+      if (Math.abs(distUnits - erwartUnits) / Math.max(0.1, erwartUnits) > 0.025) {
+        f.push('Virtuell 1:50 Weg falsch: ' + distUnits.toFixed(3) + ' vs ' + erwartUnits.toFixed(3));
+      }
+      if (Math.abs(tachoKmh - vRealMs * 3.6) > 0.2) {
+        f.push('Virtuell Tacho-Abweichung: ' + tachoKmh.toFixed(2) + ' vs ' + (vRealMs * 3.6).toFixed(2));
+      }
+      mass.push('Virtuell 1:50 Weg=' + distUnits.toFixed(2) + '/' + erwartUnits.toFixed(2) + ' Einh, Tacho=' + tachoKmh.toFixed(1) + ' km/h');
+
+      // 4. Technischer Echt-Vmax-Deckel (272.5 / 234.4 / 196.2 km/h) + sofortiges Bremsansprechen ohne Totzone,
+      //    waehrend virtuelles F1 unbegrenzt ueber 315 km/h laeuft
+      if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
+      if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen('realistisch');
+      const laufVmax = (m) => {
+        const eng = new CarreraPhysicsEngine();
+        Object.assign(eng.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 0, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, lcEchtTempo: 1, lcEchtMassstab: m, autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1 });
+        eng.setLcAuto('redbull');
+        eng.state.driveMode = 'forward';
+        let out = null;
+        for (let i = 0; i < 320; i++) out = lcEchtSchritt(eng, { throttle: 1, brake: 0, steering: 0 }, 0.045); // 14.4 s Vollgas
+        const vmax = eng.state.speedKmh * TACHO_SCALE;
+        const pwmTop = out.motorPWM;
+        // 3 Brems-Takte (135 ms): PWM muss sofort deutlich fallen (keine Totzone ueber Hardware-Vmax)
+        let outB = null;
+        for (let i = 0; i < 3; i++) outB = lcEchtSchritt(eng, { throttle: 0, brake: 1, steering: 0 }, 0.045);
+        return { vmax, pwmTop, pwmAfterBrake: outB.motorPWM, abs: eng.state.lcAbsLvl, tc: eng.state.lcTcLvl };
+      };
+      const r50 = laufVmax(50), r43 = laufVmax(43), r36 = laufVmax(36);
+      if (Math.abs(r50.vmax - 272.5) > 1.5 || r50.pwmTop < 0.99) f.push('Echt 1:50 Vmax-Deckel: ' + r50.vmax.toFixed(1) + ' PWM=' + r50.pwmTop.toFixed(3));
+      if (Math.abs(r43.vmax - 234.35) > 1.5 || r43.pwmTop < 0.99) f.push('Echt 1:43 Vmax-Deckel: ' + r43.vmax.toFixed(1));
+      if (Math.abs(r36.vmax - 196.2) > 1.5 || r36.pwmTop < 0.99) f.push('Echt 1:36 Vmax-Deckel: ' + r36.vmax.toFixed(1));
+      if (!(r50.pwmAfterBrake < 0.96)) f.push('Echt Vmax Brems-Totzone: pwmAfterBrake=' + r50.pwmAfterBrake.toFixed(3));
+      if (r50.abs !== 0 || r50.tc !== 0) f.push('Echt F1 hat serienwidrig ABS/TC: ' + r50.abs + '/' + r50.tc);
+
+      // Virtuell F1 ohne Hardware-Vmax-Deckel: erreicht > 315 km/h
+      VF.lp = null; VF.P = vfLpProfil(VF_GT3, 'formel26');
+      physEngine.state.driveMode = 'forward'; physEngine.state.speedKmh = 0; throttleY = 1;
+      for (let i = 0; i < 6000; i++) vfLpTeil(0.002, physEngine.state, 0); // 12 s Vollgas
+      const virtF1Vmax = physEngine.state.speedKmh * TACHO_SCALE;
+      if (!(virtF1Vmax > 315)) f.push('Virtuell F1 faelschlich gedeckelt: ' + virtF1Vmax.toFixed(1) + ' km/h');
+      mass.push('Echt Vmax 1:50/1:43/1:36=' + [r50.vmax, r43.vmax, r36.vmax].map((x) => x.toFixed(1)).join('/') + ' km/h (Bremse->' + (r50.pwmAfterBrake * 100).toFixed(0) + '%), Virt F1=' + virtF1Vmax.toFixed(0) + ' km/h');
+
+      // 5. Echte 1:50 Stand-Kinematik & ABS=0 Blockier-Untersteuern ohne Heuristik
+      const eKin = new CarreraPhysicsEngine();
+      Object.assign(eKin.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, steerResponse: 3.0, lcEchtMassstab: 50, lcEchtTempo: 1 });
+      eKin.setLcAuto('porsche911');
+      eKin.state.driveMode = 'forward'; eKin.state.speedKmh = 0;
+      let sStand = 0;
+      for (let i = 0; i < 20; i++) sStand = lcEchtSchritt(eKin, { throttle: 0, brake: 0, steering: 1 }, 0.045).servoAngle;
+      const degStand = sStand * 45;
+      const erwStand = Math.atan((0.054 * 50 / 2.507) * Math.tan(20 * Math.PI / 180)) * 180 / Math.PI;
+      if (Math.abs(degStand - erwStand) > 1.2) f.push('Stand-Ackermann falsch: ' + degStand.toFixed(2) + ' vs ' + erwStand.toFixed(2) + ' deg');
+      mass.push('Stand-Ackermann=' + degStand.toFixed(1) + ' deg (soll ' + erwStand.toFixed(1) + ')');
+    } finally {
+      if (typeof vfLpEnde === 'function') vfLpEnde();
+      if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
+      if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen(merkHilfen);
+      if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(merkHand);
+      Object.assign(VF, merkVf);
+      throttleY = merkThr;
+      Object.assign(physEngine.state, merkSt);
+      Object.assign(physEngine.config, merkCfg);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 
   // ---- ENDE DES GEMEINSAMEN GUELTIGKEITSBEREICHS --------------------------------
