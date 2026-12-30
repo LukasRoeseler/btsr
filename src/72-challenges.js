@@ -214,6 +214,7 @@
   // Die gemeinsame Bestenliste, fuer alle Kopien der App (btsr, omegasim, APK). BESTELLT: "Die
   // URL soll von beiden Repos genutzt werden." Unter Challenges > Online laesst sie sich
   // ueberschreiben; ein leeres Feld heisst "nur lokal".
+  const CH_ALT_GOOGLE_URL = 'https://script.google.com/macros/s/AKfycbxCgxLcORkrqnp1QU_9d3r1x6HuBor2ZlB6vFQFf1cT_noiVm_ePWPMWcKfbDsB7G-C/exec';
   const CH_STANDARD_URL = 'https://script.google.com/macros/s/AKfycbxCgxLcORkrqnp1QU_9d3r1x6HuBor2ZlB6vFQFf1cT_noiVm_ePWPMWcKfbDsB7G-C/exec';
   const CH_GERAET_STORE = 'omegasim-geraet';
   const CH_STILL_MS = 1000;        // so lange muss das Auto stehen, bevor die Ampel kommt
@@ -684,7 +685,11 @@
     return g;
   }
   function chOnline() {
-    return Object.assign({ url: CH_STANDARD_URL, fahrer: '', hochladen: true }, chLesen(CH_ONLINE_STORE, {}));
+    const o = Object.assign({ url: CH_STANDARD_URL, fahrer: '', hochladen: true }, chLesen(CH_ONLINE_STORE, {}));
+    // Migration Google Apps Script -> Cloudflare D1: alte Standard-URL automatisch auf neue Standard-URL heben;
+    // eigene Benutzer-URLs oder bewusst leeres Feld ("nur lokal") bleiben unberuehrt.
+    if (o.url === CH_ALT_GOOGLE_URL && CH_STANDARD_URL !== CH_ALT_GOOGLE_URL) o.url = CH_STANDARD_URL;
+    return o;
   }
   function chLokal(schl) { return (chLesen(CH_STORE, {})[schl] || []); }
   function chLokalSpeichern(erg) {

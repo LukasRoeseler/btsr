@@ -1172,7 +1172,15 @@
   }
 
   // ---- Server ----------------------------------------------------------------------------------------------------
-  function imUrl() { try { return chOnline().url || CH_STANDARD_URL; } catch (e) { return CH_STANDARD_URL; } }
+  function imUrl() {
+    try {
+      const u = chOnline().url || CH_STANDARD_URL;
+      // Legacy Apps-Script-Raum-Fallback: falls CH_STANDARD_URL auf Cloudflare Zeiten (cf-zeiten) steht,
+      // fuer art='raum' weiter das Apps Script nutzen (Haupt-MP laeuft ueber IM_CF_STANDARD_URL).
+      if (u && /omegasim-zeiten\./.test(u) && typeof CH_ALT_GOOGLE_URL === 'string') return CH_ALT_GOOGLE_URL;
+      return u;
+    } catch (e) { return CH_STANDARD_URL; }
+  }
   async function imPost(d, timeoutMs) {
     const t0 = Date.now();
     // text/plain ohne JSON-Kopf: kein CORS-Vorabruf (wie chEintragSenden).
