@@ -19038,7 +19038,8 @@
       vfGarageZeigen();
       const tg = titel($('vg-optionen'));
       VF_OPT_FAHRT.concat(VF_OPT_HELI).forEach((x) => { if (tg.indexOf(t(x)) >= 0) f.push('Garage zeigt noch ' + x); });
-      ['Auto', 'Strecke', 'Handling', 'NPCs'].forEach((x) => { if (tg.indexOf(t(x)) < 0) f.push('Garage ohne ' + x); });
+      // v2.1.40: Auto, Lackierung und Strecke wurden rechts entfernt; Handling und NPCs bleiben in Auto/Umgebung gruppiert.
+      ['Handling', 'NPCs'].forEach((x) => { if (tg.indexOf(t(x)) < 0) f.push('Garage ohne ' + x); });
       if (!$('vg-einstellungen')) f.push('kein Knopf zu den Optionen');
     } finally {
       try { if (merkGeist === null) localStorage.removeItem(VF_GEIST_STORE); else localStorage.setItem(VF_GEIST_STORE, merkGeist); } catch (e) { /* egal */ }
@@ -19438,7 +19439,8 @@
       const vor = $('vg-vorschau'), opt = $('vg-optionen');
       if (!vor.querySelector('.vf-los-zeile [data-vf="los"]')) f.push('Losfahren nicht bei der Vorschau');
       if (!vor.querySelector('.vg-name') || vor.querySelector('.vg-name').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Name fehlt');
-      if (!opt.querySelector('[data-vf-strecke]')) f.push('Optionen fehlen');
+      // v2.1.40: Auto/Lackierung/Strecke rechts entfernt; Handling- und Umgebungszeilen stehen gruppiert rechts.
+      if (!opt.querySelector('[data-vf-handling]')) f.push('Optionen fehlen');
       if (vor.getBoundingClientRect().width > 0 && opt.getBoundingClientRect().width > 0) {
         const r1 = vor.getBoundingClientRect(), r2 = opt.getBoundingClientRect();
         const quer = innerWidth > innerHeight;
@@ -19448,10 +19450,11 @@
         mass = (quer ? 'quer' : 'hoch') + ' ' + Math.round(r1.width) + '+' + Math.round(r2.width) + ' px';
       }
       // Eine Aenderung zeichnet die virtuelle Garage neu, nicht die echte.
-      const stZeile = opt.querySelector('[data-vf-strecke]');
-      const vorher = stZeile.textContent;
-      stZeile.querySelector('[data-d="1"]').click();
-      if (!vfGarageSeiteOffen() || $('vg-optionen').querySelector('[data-vf-strecke]').textContent === vorher) f.push('Streckenwahl zeichnet nicht neu');
+      const tzZeile = opt.querySelector('[data-feld="tageszeit"]') || opt.querySelector('[data-vf-handling]');
+      const vorher = tzZeile.textContent;
+      tzZeile.querySelector('[data-d="1"]').click();
+      const tzNeu = $('vg-optionen').querySelector('[data-feld="tageszeit"]') || $('vg-optionen').querySelector('[data-vf-handling]');
+      if (!vfGarageSeiteOffen() || !tzNeu || tzNeu.textContent === vorher) f.push('Optionswahl zeichnet nicht neu');
       // Heli (Training): seine Optionen stehen hier.
       if (rm && [...rm.options].some((o) => o.value === 'practice')) {
         rm.value = 'practice';
@@ -19509,9 +19512,9 @@
       if ($('fa-auto-bild').style.backgroundImage.search(/vorschau\.(png|webp)/) < 0) f.push('kein Vorschaubild');
       if ($('fa-auto-info').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Autoname fehlt: ' + $('fa-auto-info').textContent);
       if ($('fa-start-titel').textContent !== t('Virtuell fahren')) f.push('Start: ' + $('fa-start-titel').textContent);
-      // Garage oeffnet die eigenstaendige virtuelle Garage (v1.6.32).
+      // Garage oeffnet die eigenstaendige virtuelle Garage (v1.6.32 / v2.1.40).
       $('fa-garage').click();
-      if (!vfGarageSeiteOffen() || !$('vg-optionen').querySelector('[data-vf-strecke]')) f.push('Garage oeffnet nicht die virtuelle Garage');
+      if (!vfGarageSeiteOffen() || !$('vg-optionen').querySelector('[data-vf-handling]')) f.push('Garage oeffnet nicht die virtuelle Garage');
       // Start startet die virtuelle Fahrt (abgefangen).
       virtuellStarten = () => { gestartet++; return false; };
       if (!kRennenLaeuft()) { $('fa-start').click(); if (gestartet !== 1) f.push('Start startet nicht virtuell'); }
@@ -37569,9 +37572,8 @@
     try {
       localStorage.setItem(VF_STRECKE_STORE, '');
       vfGarageZeigen();
-      const zeile = () => $('vg-optionen').querySelector('[data-vf-strecke]');
-      if (!zeile()) { f.push('Zeile Strecke fehlt'); return { ok: false, mass: f.join(' | ') }; }
-      zeile().querySelector('b').click();
+      // v2.1.40: Strecke steht nicht mehr als Zeile rechts in #vg-optionen (nur ueber FAHREN / vfStreckePopupOeffnen).
+      vfStreckePopupOeffnen();
       if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
       const pop = $('vf-strecke-popup');
       const keys = [...pop.querySelectorAll('button[data-strecke]')].map((b) => b.dataset.strecke);
@@ -37584,33 +37586,26 @@
       // Escape / Zurueck schliessen
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       if (vfStreckePopupOffen()) f.push('Escape schliesst nicht');
-      zeile().querySelector('b').click();
+      vfStreckePopupOeffnen();
       if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
-      zeile().querySelector('b').click();
+      vfStreckePopupOeffnen();
       pop.click();
       if (vfStreckePopupOffen()) f.push('Tipp daneben schliesst nicht');
-      // Bestaetigen per Steuerkreuz auf der Zeile oeffnet das Popup
       if (menuNavContainer() === pop) f.push('Container bleibt Popup');
-      menuNavEnsureContext();
-      const ri = menuNavRows().findIndex((r) => r.el === zeile());
-      if (ri < 0) f.push('Zeile nicht in der Menuefuehrung: ' + (menuNavContainer() && menuNavContainer().id) + ' ' + menuNavRows().length + ' ' + menuNavSichtbar(zeile()));
-      else { menuNavIndex = ri; menuNavActivate(); if (!vfStreckePopupOffen()) f.push('Bestaetigen oeffnet nicht'); vfStreckePopupZu(); }
       // Auswahl uebernehmen, bleibt gespeichert, Garage neu gebaut
       for (const k of Object.keys(VF_FREIE)) {
-        zeile().querySelector('b').click();
+        vfStreckePopupOeffnen();
         const b = pop.querySelector('button[data-strecke="' + k + '"]');
         if (!b) { f.push('Eintrag fehlt: ' + k); continue; }
         b.click();
         if (vfStreckePopupOffen()) f.push(k + ': Popup bleibt offen');
         if (localStorage.getItem(VF_STRECKE_STORE) !== k) f.push(k + ': nicht gespeichert');
-        if (zeile().querySelector('b').textContent.indexOf(t(VF_FREIE[k].name)) < 0) f.push(k + ': Zeile zeigt ' + zeile().querySelector('b').textContent);
+        const vName = $('vg-vorschau') && $('vg-vorschau').querySelector('.vg-name');
+        if (!vName || vName.textContent.indexOf(t(VF_FREIE[k].name)) < 0) f.push(k + ': Vorschau zeigt ' + (vName ? vName.textContent : 'nichts'));
       }
-      zeile().querySelector('b').click();
+      vfStreckePopupOeffnen();
       pop.querySelector('button[data-strecke=""]').click();
       if (vfFreiWahl() !== '') f.push('Editor-Strecke nicht gewaehlt');
-      // Pfeile blaettern weiter
-      zeile().querySelector('[data-d="1"]').click();
-      if (vfStreckeWahl() === '') f.push('Pfeil blaettert nicht');
     } finally {
       try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
       try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
@@ -37715,14 +37710,9 @@
       localStorage.setItem(VF_AUTO_STORE, 'v5r'); localStorage.setItem(VF_LACK_STORE, ''); localStorage.setItem(VF_LIVREE_STORE, '');
       vfGarageZeigen();
       const opt = () => $('vg-optionen'), vor = () => $('vg-vorschau');
-      // keine Pfeile fuer das Auto mehr, andere Zeilen behalten ihre Pfeile
-      const az = opt().querySelector('[data-vf-auto]');
-      if (!az) f.push('Zeile Auto fehlt');
-      else {
-        if (az.querySelector('[data-d]')) f.push('Auto-Zeile hat noch Pfeile');
-        if (az.querySelector('input[type="range"]')) f.push('Auto-Zeile hat noch den versteckten Schieber');
-      }
-      if (!opt().querySelector('[data-vf-strecke] [data-d="1"]')) f.push('Strecken-Zeile hat ihre Pfeile verloren');
+      // v2.1.40: Auto, Lackierung und Strecke wurden rechts entfernt; andere Zeilen behalten ihre Pfeile.
+      if (opt().querySelector('[data-vf-auto]') || opt().querySelector('[data-vf-strecke]')) f.push('Auto/Strecke stehen noch rechts');
+      if (!opt().querySelector('[data-vf-handling] [data-d="1"]')) f.push('Handling-Zeile hat ihre Pfeile verloren');
       const thumb = vor().querySelector('.vf-vorschau[data-vf-auto-wahl]');
       if (!thumb) f.push('Vorschaubild oeffnet nichts (kein data-vf-auto-wahl)');
       if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief fehlt');
@@ -37779,7 +37769,6 @@
       if (vfAutoPopupOffen()) f.push('Popup bleibt nach der Farbwahl offen');
       if (vfAutoWahl() !== wahlAuto.v) f.push('Auto nicht uebernommen: ' + vfAutoWahl());
       if ((oLetzt.livree && vfLivree(wahlAuto.v) !== oLetzt.livree) || (!oLetzt.livree && vfLack() !== oLetzt.v)) f.push('Farbe/Lackierung nicht uebernommen');
-      if (opt().querySelector('[data-vf-auto] b').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Garage zeigt das neue Auto nicht');
       if (!vor().querySelector('.vg-name') || vor().querySelector('.vg-name').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Vorschau-Name zeigt das neue Auto nicht');
       if (vfLackIndex(wahlAuto.v) !== optL.length - 1) f.push('Index der Farbe ' + vfLackIndex(wahlAuto.v));
       if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief nach der Wahl weg');

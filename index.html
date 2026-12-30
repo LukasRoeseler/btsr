@@ -4825,9 +4825,23 @@
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 auto; min-height: 44px; font-size: 1.05em; }
   .vg-optionen { min-width: 0; }
   .vg-optionen .gar-a-titel { margin-top: 0; }
-  .vg-optionen .gk-zeile { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); align-items: center; gap: 4px 8px; }
+  .vg-optionen .vg-gruppe-titel { margin: 14px 0 6px; padding: 5px 10px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.03));
+    border-left: 3px solid var(--k-blau); font-size: 12.5px; letter-spacing: .1em; color: #f3f4f6; }
+  .vg-optionen .vg-gruppe-titel:first-child { margin-top: 0; }
+  .vg-optionen .vf-opt-weiter { margin: 8px 0 2px; }
+  .vg-optionen .gk-zeile { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); align-items: center; gap: 4px 8px;
+    border-radius: 8px; transition: background .12s ease, box-shadow .12s ease; }
   .vg-optionen .gk-w { flex-wrap: wrap; justify-content: center; }
   .vg-optionen .gk-w > b { width: auto; flex: 1 1 6em; min-width: 0; }
+  #tab-vgarage .gk-zeile.menu-nav-sel { background: rgba(0,163,224,.14); outline: 2px solid var(--k-blau); outline-offset: -1px; }
+  #tab-vgarage .gk-zeile.menu-nav-armed { background: rgba(61,220,132,.18); outline: 3px solid var(--good, #3ddc84);
+    outline-offset: -1px; box-shadow: 0 0 12px rgba(61,220,132,.26); }
+  #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > button { color: var(--good, #3ddc84); transform: scale(1.22); }
+  #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > b { color: #fff; }
+  #tab-vgarage .vg-zurueck.menu-nav-sel, #tab-vgarage .vf-opt-weiter.menu-nav-sel,
+  #tab-vgarage .vf-los-zeile button.menu-nav-sel, #tab-vgarage .vg-gyro-badge.menu-nav-sel {
+    outline: 3px solid var(--k-blau); outline-offset: 2px; border-radius: 8px; }
   .vg-optionen .vf-lack-palette { display: flex; flex-wrap: wrap; justify-content: center; flex: 1 1 100%; margin: 4px 0 0; }
   .vg-vorschau .vf-los-zeile .vf-hilfe { flex: 0 0 44px; min-height: 44px; }
   @media (orientation: portrait) {
@@ -6760,7 +6774,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.39</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.40</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8192,6 +8206,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelle Garage (Layout &amp; Controller) und strecken&uuml;bergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links &uuml;ber das Vorschaubild, Strecke auf FAHREN). Die &uuml;brigen Einstellungen sind klar in zwei Bl&ouml;cke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschlei&szlig;), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) w&auml;hlt eine Einstellungszeile zum &Auml;ndern per Links/Rechts an (X oder Kreis beendet das &Auml;ndern). Drivatare k&ouml;nnen jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten f&uuml;r jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf &bdquo;Drivatar&ldquo; &ouml;ffnet eine Auswahl mit gemessenen und gesch&auml;tzten Rundenzeiten.</li>
         <li>Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch f&uuml;r Sportwagen (Supercars &amp; Sportwagen); auf allen &uuml;brigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt nat&uuml;rlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern f&uuml;r echtes und virtuelles Fahren zuverl&auml;ssig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).</li>
         <li>Fahrgef&uuml;hl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne k&uuml;nstliche Leistungs-, Brems- oder Lenkzuschl&auml;ge. Lenkung (Ackermann-Kr&uuml;mmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45&deg;), Beschleunigung, Bremsen, Pedalkennlinien und serienm&auml;&szlig;iges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Ma&szlig;stab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), w&auml;hrend virtuelle Autos ihr volles reales Spitzentempo erreichen.</li>
         <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>
@@ -20244,7 +20259,7 @@
     "Drivatar lernt: {k} von {n} Teilen gemessen": "Drivatar learning: {k} of {n} pieces measured",
     "Drivatare werden geladen …": "Loading drivatars …",
     "Erst unter Optionen > Online eine Adresse eintragen": "First enter an address under Options > Online",
-    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.": "Drives in the rhythm of a real person: from their fastest lap (times per track piece). The NPC measures its own piece times and adjusts its speed on each piece until it drives their times, at most as fast as the car can safely go (like MAX). Works without “Human-like AI” too.",
+    "Fährt im Rhythmus einer echten Person: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Namen öffnet die Auswahl mit geschätzter Rundenzeit. Gilt auch ohne „Menschliche KI“.": "Drives in the rhythm of a real person: directly from their fastest lap on known tracks, or transferred to unseen tracks with estimated times per tile type. Tap the name to open the selector with estimated lap times. Works without “Human-like AI” too.",
     "Keine neuen Drivatare für diese Strecke": "No new drivatars for this track",
     "Online-Drivatare laden": "Load online drivatars",
     "Unbekannt": "Unknown",
@@ -20261,7 +20276,7 @@
     "Foto: Birken (Maine)": "Photo: birches (Maine)",
     "Drivatare": "Drivatars",
     "Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.": "Grass only: what the posters on the walls show. Painted: forest pictures generated in the game. Photo: a real forest photo (Wikimedia Commons, CC0). Applies immediately, also while driving.",
-    "Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "The NPCs drive in the rhythm of real people: one drivatar of this track per NPC (fastest first), from the fastest lap with its time per track piece. On every piece the NPC drives just fast enough to match the person's time there, from the first lap on, and keeps measuring. Replaces the NPC strength for these NPCs. Built tracks in normal direction only. Drivatars are created when times are uploaded (Options > Online).",
+    "Die NPCs fahren im Rhythmus echter Personen: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Wert öffnet die Auswahl mit geschätzter Rundenzeit. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "The NPCs drive in the rhythm of real people: directly from their fastest lap on known tracks, or transferred to unseen tracks with estimated times per tile type. Tap the value to open the selector with estimated lap times. Replaces the NPC strength for these NPCs. Built tracks in normal direction only. Drivatars are created when times are uploaded (Options > Online).",
     "Drivatare jetzt auch im virtuellen Fahren (WIP): Jeder virtuelle NPC bekommt einen Drivatar dieser Strecke (schnellster zuerst) und fährt auf jedem Bahnteil so schnell, dass er dort die Zeit der Person erreicht, schon ab der ersten Runde, und misst Runde für Runde nach. Für diese NPCs ersetzt das die NPC-Stärke; unter Gelb und in der Einführungsrunde wirkt es nicht. Schalter und Namen in der Garage bei den NPCs („Drivatare“, ab Werk an), nur gebaute Strecken in normaler Richtung. Waldposter: unter Optionen > Darstellung > Bahn und Umgebung lässt sich statt der gemalten Bilder ein echtes Waldfoto wählen (Birken in Maine, Wikimedia Commons, CC0); gilt sofort, auch während der Fahrt.": "Drivatars now also in virtual driving (WIP): every virtual NPC gets a drivatar of this track (fastest first) and drives each track piece just fast enough to match that person's time there, from the first lap on, re-measuring every lap. For these NPCs this replaces the NPC strength; it does not apply under yellow or on the formation lap. Switch and names in the garage next to the NPCs (“Drivatars”, on by default), built tracks in normal direction only. Forest posters: under Options > Display > Track and surroundings a real forest photo can be chosen instead of the painted pictures (birches in Maine, Wikimedia Commons, CC0); applies immediately, also while driving.",
     "Modellbäume": "Model trees",
     "Low-Poly": "Low poly",
@@ -23533,6 +23548,23 @@
     "Hansa 1500 S: Boxer-4 (Gnen54)": "Hansa 1500 S: flat-4 (Gnen54)",
     "Torero V10 GT3 Evo: V10, Split-Pin": "Torero V10 GT3 Evo: V10, split-pin",
     "Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch für Sportwagen (Supercars & Sportwagen); auf allen übrigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt natürlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern für echtes und virtuelles Fahren zuverlässig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).": "Virtual handling, launch sound and online practice times: In virtual driving, Rallye handling is now only available on Infinite Rallye (automatic) and the offroad course InDeQ Gravel Park, while Drift handling is only available for sports cars (Supercars & Sports Cars); all other combinations offer Simulation and Hybrid-Real. The launch engine sound now rises naturally with road speed instead of staying stuck at high RPM in first gear (both in the LibreCorsa clutch and the motor synth). Lap times on freshly scanned tracks during Practice are reliably saved and uploaded online when online sync is enabled for both real and virtual driving (including clean tile resets after scan/run-up and automatic idle-pause saving), and timestamps are anonymised to calendar day only (date without exact time of day).",
+    "Drivatar wählen": "Choose drivatar",
+    "Aktuelle Strecke ({n} Teile) · gemessene und geschätzte Rundenzeiten": "Current track ({n} pieces) · measured and estimated lap times",
+    "Aus (kein Drivatar)": "Off (no drivatar)",
+    "Aktiv": "Active",
+    "NPC fährt mit seiner normalen Geschwindigkeitsstufe und KI-Persönlichkeit.": "NPC drives with its normal speed tier and AI personality.",
+    "Automatisch (schnellste)": "Automatic (fastest)",
+    "Virtuelle NPCs fahren ohne Drivatar nach eingestellter NPC-Stärke.": "Virtual NPCs drive without a drivatar using the chosen NPC strength.",
+    "Wählt automatisch die schnellsten verfügbaren Drivatare (zuerst gemessene, dann geschätzte).": "Automatically picks the fastest available drivatars (measured first, then estimated).",
+    "Auf dieser Strecke gefahren": "Driven on this track",
+    "Von anderen Strecken übertragen": "Transferred from other tracks",
+    "Gemessen": "Measured",
+    "Geschätzt": "Estimated",
+    "Geschätzt aus 1 Strecke": "Estimated from 1 track",
+    "Geschätzt aus {s} Strecken": "Estimated from {s} tracks",
+    "Noch keine Drivatare vorhanden. Fahre eine Runde oder lade Online-Drivatare.": "No drivatars available yet. Drive a lap or load online drivatars.",
+    "Kurve": "Corner",
+    "Virtuelle Garage (Layout & Controller) und streckenübergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links über das Vorschaubild, Strecke auf FAHREN). Die übrigen Einstellungen sind klar in zwei Blöcke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschleiß), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) wählt eine Einstellungszeile zum Ändern per Links/Rechts an (X oder Kreis beendet das Ändern). Drivatare können jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten für jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf „Drivatar“ öffnet eine Auswahl mit gemessenen und geschätzten Rundenzeiten.": "Virtual Garage (layout & controller) and cross-track drivatars (WIP): The right side of the virtual garage removes the duplicate Car, Livery and Track rows (car and livery stay on the left via the preview image, track on DRIVE). Remaining settings are clearly grouped into two stacked sections: Car first (Handling, TC/ABS, Tyres, Fuel consumption, Tyre wear), followed by Ambience below (Time of day, Sky, Weather, NPCs, Field). With a controller, the D-pad now navigates intuitively in all directions across the left preview, right list and header; pressing X (Enter) arms a setting row for Left/Right adjustment (X or Circle exits edit mode). Drivatars can now race on unseen tracks too: from all tracks a driver has recorded, a tile-type and context transfer model learns their pace on straights, braking zones, corners and hairpins along with braking character and lap consistency, projecting target times onto any new layout (real and virtual NPCs). Clicking or pressing X on “Drivatar” opens a selector showing measured and estimated lap times.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -24557,7 +24589,7 @@
     "Foto: Birken (Maine)": "Foto: abedules (Maine)",
     "Drivatare": "Drivatares",
     "Nur auf Rasen: was die Poster an den Wänden zeigen. Gemalt: im Spiel erzeugte Waldbilder. Foto: echtes Waldfoto (Wikimedia Commons, CC0). Gilt sofort, auch während der Fahrt.": "Solo en césped: lo que muestran los pósteres de las paredes. Pintados: imágenes de bosque generadas en el juego. Foto: una foto real de bosque (Wikimedia Commons, CC0). Se aplica al instante, también durante la conducción.",
-    "Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "Los NPC conducen al ritmo de personas reales: un drivatar de esta pista por NPC (el más rápido primero), de la vuelta más rápida con su tiempo por pieza. En cada pieza el NPC va justo lo bastante rápido para igualar el tiempo de la persona, desde la primera vuelta, y sigue midiendo. Sustituye la fuerza de los NPC para estos NPC. Solo pistas construidas en sentido normal. Los drivatares se crean al subir tiempos (Opciones > Online).",
+    "Die NPCs fahren im Rhythmus echter Personen: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Wert öffnet die Auswahl mit geschätzter Rundenzeit. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).": "Los NPC conducen al ritmo de personas reales: directamente según su vuelta más rápida en pistas conocidas, o transferidos a pistas nuevas con tiempo estimado por tipo de pieza. Toca el valor para abrir la selección con tiempo estimado. Sustituye el nivel de NPC para estos NPC. Solo pistas construidas en sentido normal. Los drivatares se crean al subir tiempos (Opciones > Online).",
     "Bäume": "Árboles",
     "Alle Deko entfernt": "Toda la decoración eliminada",
     "Keine Deko auf dieser Strecke": "No hay decoración en esta pista",
@@ -24570,7 +24602,7 @@
     "Drivatar lernt: {k} von {n} Teilen gemessen": "Drivatar aprendiendo: {k} de {n} piezas medidas",
     "Drivatare werden geladen …": "Cargando drivatars …",
     "Erst unter Optionen > Online eine Adresse eintragen": "Primero introduce una dirección en Opciones > Online",
-    "Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.": "Conduce al ritmo de una persona real: a partir de su vuelta más rápida (tiempos por pieza). El NPC mide sus propios tiempos por pieza y ajusta su velocidad en cada pieza hasta lograr sus tiempos, como máximo tan rápido como el coche puede ir con seguridad (como MAX). Funciona también sin «IA humana».",
+    "Fährt im Rhythmus einer echten Person: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Namen öffnet die Auswahl mit geschätzter Rundenzeit. Gilt auch ohne „Menschliche KI“.": "Conduce al ritmo de una persona real: directamente según su vuelta más rápida en pistas conocidas, o transferido a pistas nuevas con tiempo estimado por tipo de pieza. Toca el nombre para abrir la selección con tiempo estimado. Funciona también sin «IA humana».",
     "Keine neuen Drivatare für diese Strecke": "No hay drivatars nuevos para esta pista",
     "Online-Drivatare laden": "Cargar drivatars online",
     "Unbekannt": "Desconocido",
@@ -26834,6 +26866,23 @@
     "Hansa 1500 S: Boxer-4 (Gnen54)": "Hansa 1500 S: bóxer 4 (Gnen54)",
     "Torero V10 GT3 Evo: V10, Split-Pin": "Torero V10 GT3 Evo: V10, muñequilla partida",
     "Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch für Sportwagen (Supercars & Sportwagen); auf allen übrigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt natürlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern für echtes und virtuelles Fahren zuverlässig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).": "Conducción virtual, sonido de arranque y tiempos de entrenamiento en línea: En conducción virtual, el modo Rallye ahora solo está disponible en Infinite Rallye (automático) y en el circuito offroad InDeQ Gravel Park, y el modo Drift solo para deportivos (Superdeportivos); el resto de combinaciones ofrecen Simulación e Híbrido Real. El sonido del motor al arrancar ahora sube de forma natural con la velocidad en lugar de quedarse alto en primera marcha (tanto en el embrague LibreCorsa como en el sintetizador). Los tiempos de vuelta en circuitos recién escaneados durante el entrenamiento se guardan y suben en línea de forma fiable tanto en conducción real como virtual cuando la sincronización está activada, y las marcas de tiempo se anonimizan por día (solo fecha sin hora exacta).",
+    "Drivatar wählen": "Elegir drivatar",
+    "Aktuelle Strecke ({n} Teile) · gemessene und geschätzte Rundenzeiten": "Pista actual ({n} piezas) · tiempos medidos y estimados",
+    "Aus (kein Drivatar)": "Desactivado (sin drivatar)",
+    "Aktiv": "Activo",
+    "NPC fährt mit seiner normalen Geschwindigkeitsstufe und KI-Persönlichkeit.": "El NPC conduce con su nivel de velocidad normal y personalidad IA.",
+    "Automatisch (schnellste)": "Automático (más rápidos)",
+    "Virtuelle NPCs fahren ohne Drivatar nach eingestellter NPC-Stärke.": "Los NPC virtuales conducen sin drivatar según el nivel elegido.",
+    "Wählt automatisch die schnellsten verfügbaren Drivatare (zuerst gemessene, dann geschätzte).": "Elige automáticamente los drivatares disponibles más rápidos (primero medidos, luego estimados).",
+    "Auf dieser Strecke gefahren": "Conducido en esta pista",
+    "Von anderen Strecken übertragen": "Transferido de otras pistas",
+    "Gemessen": "Medido",
+    "Geschätzt": "Estimado",
+    "Geschätzt aus 1 Strecke": "Estimado desde 1 pista",
+    "Geschätzt aus {s} Strecken": "Estimado desde {s} pistas",
+    "Noch keine Drivatare vorhanden. Fahre eine Runde oder lade Online-Drivatare.": "Aún no hay drivatares. Completa una vuelta o carga drivatares online.",
+    "Kurve": "Curva",
+    "Virtuelle Garage (Layout & Controller) und streckenübergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links über das Vorschaubild, Strecke auf FAHREN). Die übrigen Einstellungen sind klar in zwei Blöcke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschleiß), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) wählt eine Einstellungszeile zum Ändern per Links/Rechts an (X oder Kreis beendet das Ändern). Drivatare können jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten für jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf „Drivatar“ öffnet eine Auswahl mit gemessenen und geschätzten Rundenzeiten.": "Garaje virtual (diseño y mando) y drivatares entre pistas (WIP): En el lado derecho del garaje virtual se eliminan las filas duplicadas Coche, Diseño y Pista (coche y diseño permanecen a la izquierda en la vista previa y pista en CONDUCIR). El resto se agrupa en dos bloques apilados: primero Coche (Manejo, TC/ABS, Neumáticos, Consumo, Desgaste) y debajo Ambiente (Hora del día, Cielo, Clima, NPCs, Parrilla). Con mando, la cruceta navega libremente en todas direcciones entre vista previa, lista derecha y cabecera; pulsar X (Enter) activa una fila para ajustarla con Izquierda/Derecha (X o Círculo sale del ajuste). Los drivatares ahora también corren en pistas desconocidas: un modelo de transferencia por tipo de pieza y contexto aprende el ritmo en rectas, frenadas, curvas y horquillas junto con el estilo de frenada y consistencia, proyectando tiempos objetivo a cualquier trazado nuevo (NPC reales y virtuales). Pulsar o hacer clic en «Drivatar» abre la selección con tiempos medidos y estimados.",
   };
 
   // =====================================================================  // Sprachumschaltung DE/EN
@@ -37860,6 +37909,8 @@
     // v1.4.33: das Setup-Fenster eines Autos (98i-setup.js) liegt ueber der Garage.
     if (typeof setupFensterOffen === 'function' && setupFensterOffen()) return $('setup-fenster');
     // v1.5: das Fenster der KI-Persoenlichkeit eines NPCs (98j-ki-persoenlichkeit.js), ebenso.
+    // v2.1.40: das Drivatar-Auswahl-Popup (98p-drivatar.js) liegt ggf. ueber dem KI-Fenster oder den Optionen.
+    if (typeof dvAuswahlOffen === 'function' && dvAuswahlOffen()) return $('dv-wahl-popup');
     if (typeof kiFensterOffen === 'function' && kiFensterOffen()) return $('ki-fenster');
     if (typeof showFensterOffen === 'function' && showFensterOffen()) return $('show-fenster');
     if (typeof karFensterOffen === 'function' && karFensterOffen()) return $('kar-fenster');
@@ -37933,9 +37984,101 @@
   //
   // Nur SICHTBARE Zeilen zaehlen - offsetParent ist null bei jedem display:none, egal
   // ob ueber eine Media-Query, ein bedingtes Feature oder eine geschlossene Unterseite.
+  function menuNavIstVGarage(host) {
+    const h = host || menuNavContainer();
+    return !!(h && h.id === 'tab-vgarage');
+  }
+  function menuNavVGarageZweispaltig() {
+    const vor = $('vg-vorschau'), opt = $('vg-optionen');
+    if (!vor || !opt) return false;
+    const r1 = vor.getBoundingClientRect(), r2 = opt.getBoundingClientRect();
+    return r1.width > 0 && r2.width > 0 && r1.right <= r2.left + 8;
+  }
+  function menuNavVGarageRows(host) {
+    const rows = [];
+    const kopf = host.querySelector('.vg-kopf');
+    if (kopf) {
+      ['#vg-zurueck', '#vg-einstellungen'].forEach((sel) => {
+        const b = kopf.querySelector(sel);
+        if (b && !b.disabled && menuNavSichtbar(b)) {
+          rows.push({ el: b, kind: 'button', control: b, zeile: kopf, vgZone: 'kopf', vgKey: b.id });
+        }
+      });
+    }
+    const vor = host.querySelector('#vg-vorschau');
+    if (vor) {
+      const bild = vor.querySelector('.vf-vorschau[data-vf-auto-wahl]');
+      if (bild && menuNavSichtbar(bild)) {
+        rows.push({ el: bild, kind: 'button', control: bild, vgZone: 'links', vgKey: 'vf-vorschau' });
+      }
+      const gyro = vor.querySelector('.vg-gyro-badge');
+      if (gyro && !gyro.disabled && menuNavSichtbar(gyro)) {
+        rows.push({ el: gyro, kind: 'button', control: gyro, vgZone: 'links', vgKey: 'vg-gyro' });
+      }
+      const losZeile = vor.querySelector('.vf-los-zeile');
+      if (losZeile && menuNavSichtbar(losZeile)) {
+        [...losZeile.querySelectorAll('button:not(.opt-info-btn)')]
+          .filter((b) => !b.disabled && menuNavSichtbar(b))
+          .forEach((b, bi) => {
+            rows.push({
+              el: b, kind: 'button', control: b, zeile: losZeile, vgZone: 'links',
+              vgKey: 'los:' + (b.dataset.vf || bi),
+            });
+          });
+      }
+    }
+    const opt = host.querySelector('#vg-optionen');
+    if (opt) {
+      [...opt.children].forEach((ch, ci) => {
+        if (!menuNavSichtbar(ch)) return;
+        if (ch.classList.contains('opt-row') || ch.classList.contains('gk-zeile')) {
+          const control = menuNavControlFor(ch) || ((ch.dataset.xSprung || typeof ch.onclick === 'function') ? ch : null);
+          if (!control) return;
+          rows.push({
+            el: ch, kind: menuNavKindOf(control), control, vgZone: 'rechts',
+            vgKey: ch.dataset.vgKey || ('opt:' + ci),
+          });
+        } else if (ch.tagName === 'BUTTON' && !ch.disabled) {
+          rows.push({
+            el: ch, kind: 'button', control: ch, vgZone: 'rechts',
+            vgKey: ch.dataset.vgKey || ('btn:' + (ch.dataset.ziel || ci)),
+          });
+        }
+      });
+    }
+    return rows;
+  }
+  function menuNavVGarageStand() {
+    if (menuNavContextKey !== 'tab-vgarage') return null;
+    const rows = menuNavRows();
+    const cur = rows[menuNavIndex];
+    if (!cur) return null;
+    return {
+      vgKey: cur.vgKey || '',
+      armed: !!menuNavArmed,
+      gezeigt: !!(menuNavGezeigt || (cur.el && cur.el.classList.contains('menu-nav-sel'))),
+    };
+  }
+  function menuNavVGarageWiederherstellen(stand) {
+    if (!stand || menuNavContextKey !== 'tab-vgarage') return;
+    const rows = menuNavRows();
+    if (!rows.length) return;
+    if (stand.vgKey) {
+      const idx = rows.findIndex((r) => r.vgKey === stand.vgKey);
+      if (idx >= 0) menuNavIndex = idx;
+    }
+    menuNavIndex = Math.max(0, Math.min(rows.length - 1, menuNavIndex));
+    const neu = rows[menuNavIndex];
+    menuNavArmed = !!(stand.armed && neu && (neu.kind === 'range' || neu.kind === 'select' || neu.kind === 'toggle'));
+    if (stand.gezeigt) {
+      menuNavGezeigt = true;
+      menuNavRender();
+    }
+  }
   function menuNavRows() {
     const host = menuNavContainer();
     if (!host) return [];
+    if (host.id === 'tab-vgarage') return menuNavVGarageRows(host);
     // .k-kachel/.k-knopf: die Kacheln des ACC-Menues (Hauptmenue, Fahren) samt der Knoepfe
     // IN einer Kachel (Scan/Editor/Laden auf STRECKE). Alle Kacheln werden RAEUMLICH
     // angesteuert (menuNavRaum), nicht mehr in einer Liste.
@@ -38029,7 +38172,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup', 'renntyp-popup'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'dv-wahl-popup', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup', 'renntyp-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();
@@ -38049,6 +38192,11 @@
         menuNavGezeigt = true;
       } else {
         menuNavIndex = 0;
+        if (key === 'tab-vgarage') {
+          const r0 = menuNavRows();
+          const iVor = r0.findIndex((r) => r.vgKey === 'vf-vorschau');
+          if (iVor >= 0) menuNavIndex = iVor;
+        }
         menuNavGezeigt = false;
       }
     }
@@ -38137,14 +38285,141 @@
     const rows = menuNavRows();
     return rows.length > 0 && rows.every((r) => r.kind === 'tile');
   }
+  // v2.1.40: In der virtuellen Garage navigiert links/rechts frei zwischen den Bereichen;
+  // erst nach X (menuNavArmed) verstellt links/rechts eine Einstellungszeile.
+  function menuNavVGarageSeitwaerts(dir, gehalten, rows) {
+    if (menuNavIndex >= rows.length) menuNavIndex = 0;
+    const row = rows[menuNavIndex];
+    if (!row) return false;
+    if (menuNavArmed && ['range', 'select', 'toggle'].includes(row.kind)) {
+      menuNavGezeigt = true;
+      menuNavAdjustGehalten(dir, gehalten !== false);
+      return true;
+    }
+    if (gehalten === false) { menuNavSeitSperre = null; return true; }
+    if (menuNavSeitSperre === dir) return true;
+    menuNavSeitSperre = dir;
+    if (!menuNavGezeigt && !row.el.classList.contains('menu-nav-sel')) {
+      menuNavGezeigt = true;
+      menuNavRender();
+      menuNavTonBewegen();
+      return true;
+    }
+    menuNavGezeigt = true;
+    menuNavTextfeldLoesen();
+    // 1. Geschwister in derselben horizontalen Zeile (.vg-kopf: Zurueck <-> Optionen, .vf-los-zeile: Losfahren <-> AR <-> ?).
+    if (row.zeile) {
+      const geschw = rows.map((r, i) => i).filter((i) => rows[i].zeile === row.zeile);
+      const pos = geschw.indexOf(menuNavIndex);
+      if (dir === 'right' && pos >= 0 && pos + 1 < geschw.length) {
+        menuNavIndex = geschw[pos + 1]; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+      }
+      if (dir === 'left' && pos > 0) {
+        menuNavIndex = geschw[pos - 1]; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+      }
+    }
+    // 2. Querformat: zwischen linker Vorschauspalte und rechter Optionsspalte wechseln.
+    if (menuNavVGarageZweispaltig()) {
+      const a = row.el.getBoundingClientRect();
+      const ay = row.vgKey === 'vf-vorschau' ? Math.min(a.top + 36, a.top + a.height / 2) : (a.top + a.height / 2);
+      if (dir === 'right' && row.vgZone === 'links') {
+        const ziele = rows.map((r, i) => i).filter((i) => rows[i].vgZone === 'rechts');
+        if (ziele.length) {
+          let best = ziele[0], bestD = Infinity;
+          ziele.forEach((i) => {
+            const b = rows[i].el.getBoundingClientRect();
+            const d = Math.abs((b.top + b.height / 2) - ay);
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          menuNavIndex = best; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+        }
+      }
+      if (dir === 'left' && row.vgZone === 'rechts') {
+        const ziele = [];
+        const gesehen = new Set();
+        rows.forEach((r, i) => {
+          if (r.vgZone !== 'links') return;
+          if (r.zeile) {
+            if (gesehen.has(r.zeile)) return;
+            gesehen.add(r.zeile);
+            const iLos = rows.findIndex((x) => x.zeile === r.zeile && x.vgKey === 'los:los');
+            ziele.push(iLos >= 0 ? iLos : i);
+          } else {
+            ziele.push(i);
+          }
+        });
+        if (ziele.length) {
+          let best = ziele[0], bestD = Infinity;
+          ziele.forEach((i) => {
+            const b = rows[i].el.getBoundingClientRect();
+            const innen = ay >= b.top && ay <= b.bottom;
+            const d = innen ? 0 : Math.min(Math.abs(ay - b.top), Math.abs(ay - b.bottom));
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          menuNavIndex = best; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+        }
+      }
+    }
+    return true;
+  }
+  function menuNavVGarageMove(dir, rows) {
+    if (menuNavIndex >= rows.length) menuNavIndex = 0;
+    const cur = rows[menuNavIndex];
+    menuNavArmed = false;
+    if (!menuNavGezeigt && !cur.el.classList.contains('menu-nav-sel')) {
+      menuNavGezeigt = true;
+      menuNavRender();
+      menuNavTonBewegen();
+      return;
+    }
+    const zeileVon = (r) => r.zeile || r.el;
+    let spur;
+    if (menuNavVGarageZweispaltig()) {
+      const rechts = cur.vgZone === 'rechts' || cur.vgKey === 'vg-einstellungen';
+      spur = rows.map((r, i) => i).filter((i) => {
+        const r = rows[i];
+        return rechts ? (r.vgKey === 'vg-einstellungen' || r.vgZone === 'rechts')
+          : (r.vgKey === 'vg-zurueck' || r.vgZone === 'links');
+      });
+    } else {
+      spur = rows.map((r, i) => i);
+    }
+    const kompakt = [];
+    const gesehen = new Set();
+    spur.forEach((i) => {
+      const r = rows[i];
+      const z = zeileVon(r);
+      if (gesehen.has(z)) return;
+      gesehen.add(z);
+      if (r.zeile && z === zeileVon(cur)) kompakt.push(menuNavIndex);
+      else if (r.zeile && r.vgZone === 'links') {
+        const iLos = spur.find((j) => rows[j].zeile === r.zeile && rows[j].vgKey === 'los:los');
+        kompakt.push(iLos !== undefined ? iLos : i);
+      } else kompakt.push(i);
+    });
+    const k = Math.max(0, kompakt.findIndex((i) => zeileVon(rows[i]) === zeileVon(cur)));
+    menuNavIndex = kompakt[((k + (dir === 'up' ? -1 : 1)) % kompakt.length + kompakt.length) % kompakt.length];
+    menuNavGezeigt = true;
+    menuNavRender();
+    menuNavTonBewegen();
+  }
+  function menuNavAbwaehlen() {
+    if (!menuNavArmed) return false;
+    menuNavArmed = false;
+    menuNavRender();
+    menuNavTonAbwaehlen();
+    return true;
+  }
   // Links/rechts: auf Kacheln zum Nachbarn, auf einer Einstellungszeile DIREKT den Wert -
   // ohne vorheriges Anwaehlen, seit links/rechts keine Tabs mehr wechselt (das tun L1/R1).
+  // In der virtuellen Garage (v2.1.40): frei nach links/rechts navigieren, X waehlt zum Aendern an.
   // Gibt zurueck, ob die Taste verbraucht wurde.
   function menuNavSeitwaerts(dir, gehalten) {
     if (typeof optInfoOffen === 'function' && optInfoOffen()) return true;
     menuNavEnsureContext();
     const rows = menuNavRows();
     if (!rows.length) return false;
+    if (menuNavIstVGarage()) return menuNavVGarageSeitwaerts(dir, gehalten, rows);
     if (menuNavIstRaum()) { if (gehalten !== false) return menuNavRaum(dir); return true; }
     const row = rows[menuNavIndex];
     if (!row) return false;
@@ -38181,6 +38456,7 @@
     menuNavEnsureContext();
     const rows = menuNavRows();
     if (!rows.length) return;
+    if (menuNavIstVGarage()) { menuNavVGarageMove(dir, rows); return; }
     if (rows.every((r) => r.kind === 'tile')) { menuNavRaum(dir); return; }
     menuNavArmed = false;
     // Der ERSTE Tastendruck in einem frischen Menue zeigt nur Zeile 0 - er bewegt noch
@@ -38603,6 +38879,7 @@
     if (typeof optInfoOffen === 'function' && optInfoOffen()) { optInfoSchliessen(); return true; }
     // v1.4.33: Kreis schliesst das Setup-Fenster (98i-setup.js) und bleibt in der Garage.
     if (typeof setupFensterOffen === 'function' && setupFensterOffen()) { setupSchliessen(); return true; }
+    if (typeof dvAuswahlOffen === 'function' && dvAuswahlOffen()) { dvAuswahlSchliessen(); return true; }
     if (typeof kiFensterOffen === 'function' && kiFensterOffen()) { kiSchliessen(); return true; }
     if (typeof showFensterOffen === 'function' && showFensterOffen()) { showSchliessen(); return true; }
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
@@ -38624,6 +38901,7 @@
     const lb = $('lb-wrap');
     if (lb && lb.classList.contains('on') && $('lb-close')) { $('lb-close').click(); return true; }
     if (typeof streckenbildOffen === 'function' && streckenbildOffen()) { streckenbildZu(); return true; }
+    if (typeof menuNavAbwaehlen === 'function' && menuNavAbwaehlen()) return true;
     if (typeof menuNavGarageZurueck === 'function' && menuNavGarageZurueck()) return true;
     const tab = kAktiverTab();
     // Eine Community-Strecke (v0.9.49) geht zurueck in ihre Liste, nicht auf die Kacheln.
@@ -55361,11 +55639,40 @@
   // Nicht unter Gelb und in der Einfuehrungsrunde (1); nur gebaute Strecken in normaler Richtung (sonst passen die Teile
   // nicht). Schalter in der Garage bei den NPCs, ab Werk an (ohne passenden Drivatar aendert sich nichts).
   const VF_DV_STORE = 'omegasim-vf-drivatar';
+  const VF_DV_WAHL_STORE = 'omegasim-vf-drivatar-wahl';
   const VF_DV_GRENZE = [0.5, 2.0];
   function vfDvAn() { try { return localStorage.getItem(VF_DV_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfDvGepinnt() {
+    try {
+      const a = JSON.parse(localStorage.getItem(VF_DV_WAHL_STORE) || '[]');
+      return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : [];
+    } catch (e) { return []; }
+  }
+  function vfDvGepinntSetzen(liste) {
+    try {
+      const clean = Array.isArray(liste) ? [...new Set(liste.filter((x) => typeof x === 'string' && x))] : [];
+      if (clean.length) localStorage.setItem(VF_DV_WAHL_STORE, JSON.stringify(clean));
+      else localStorage.removeItem(VF_DV_WAHL_STORE);
+    } catch (e) { /* egal */ }
+  }
+  function vfDvGepinntUmschalten(pk) {
+    if (!pk) return;
+    const alt = vfDvGepinnt();
+    const i = alt.indexOf(pk);
+    if (i >= 0) alt.splice(i, 1); else alt.push(pk);
+    vfDvGepinntSetzen(alt);
+  }
   function vfDvListe(tiles, gegen, frei) {
-    if (!vfDvAn() || frei || gegen || typeof dvFuerStrecke !== 'function' || !tiles || tiles.length < 3) return [];
-    try { return dvFuerStrecke(tiles); } catch (e) { return []; }
+    if (!vfDvAn() || frei || gegen || !tiles || tiles.length < 3) return [];
+    const fn = typeof dvAlleFuerStrecke === 'function' ? dvAlleFuerStrecke : (typeof dvFuerStrecke === 'function' ? dvFuerStrecke : null);
+    if (!fn) return [];
+    try {
+      const alle = fn(tiles);
+      const gepinnt = vfDvGepinnt();
+      if (!gepinnt.length || typeof dvPersonKey !== 'function') return alle;
+      const gewaehlt = alle.filter((x) => gepinnt.indexOf(dvPersonKey(x)) >= 0);
+      return gewaehlt.length ? gewaehlt : alle;
+    } catch (e) { return []; }
   }
   function vfDvZustand(x, tiles) {
     const z = typeof dvTeile === 'function' ? dvTeile(x, tiles) : null, n = tiles.length;
@@ -67556,9 +67863,27 @@
     if (vg && livree === vg) return p + 'vorschau.webp';
     return (VF_LIVREES[id] && VF_LIVREES[id].some(([x]) => x === livree)) ? p + 'vorschau_' + livree + '.webp' : p + 'vorschau.webp';
   }
+  // v2.1.40: Rechte Spalte der virtuellen Garage ohne Auto/Lackierung/Strecke, klar getrennt in Auto und Umgebung.
+  const VF_GARAGE_ENTFERNT = ['Auto', 'Lackierung', 'Strecke'];
+  const VF_GARAGE_AUTO_REIHENFOLGE = [
+    'Handling',
+    'Traktionskontrolle (Simulation)',
+    'ABS (Simulation)',
+    'Reifen',
+    'Tankverbrauch',
+    'Reifenverschleiß',
+  ];
+  const VF_GARAGE_UMGEBUNG_REIHENFOLGE = [
+    'Tageszeit',
+    'Himmel',
+    'Wetter',
+    'NPCs',
+    'Gegnerfeld',
+  ];
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
     if (!host || !vor) return;
+    const navStand = typeof menuNavVGarageStand === 'function' ? menuNavVGarageStand() : null;
     const y = host.scrollTop;
     host.innerHTML = '';
     vfGarageOptionen(host);
@@ -67567,22 +67892,14 @@
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
     // v1.7.115: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
     // darunter ein Knopf zur NPC-Seite.
+    // v2.1.40: Auto, Lackierung und Strecke nicht mehr rechts doppeln (Fahrzeug/Lackierung links ueber Vorschaubild,
+    // Strecke auf FAHREN); uebrige Punkte klar in Auto und Umgebung gruppieren und untereinander ordnen.
     const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const flugAn = typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
     const auchGarage = rallyeAn ? [] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld'];
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
-    {
-      const npcZ = vfZeilenWahl(host, ['Gegnerfeld'])[0] || vfZeilenWahl(host, ['NPCs'])[0];
-      if (npcZ) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'vf-opt-weiter';
-        b.dataset.ziel = 'opt-vnpc';
-        b.textContent = t('Virtuelle NPCs') + ' ▸';
-        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vnpc'); else if (typeof showSubpage === 'function') showSubpage('opt-vnpc'); });
-        npcZ.after(b);
-      }
-    }
+    vfZeilenWahl(host, VF_GARAGE_ENTFERNT.concat(
+      VF_OPT_FAHRT, VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC,
+    ).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -67609,8 +67926,59 @@
     vfSteckbriefZeigen(vor, vfAutoWahl());
     const los = host.querySelector('.vf-los-zeile');
     if (los) vor.appendChild(los);
+    // Uebrige Zeilen rechts in zwei klare Gruppen ordnen: erst Auto, darunter Umgebung.
+    const autoTitel = VF_GARAGE_AUTO_REIHENFOLGE.map((x) => t(x));
+    const umgTitel = VF_GARAGE_UMGEBUNG_REIHENFOLGE.map((x) => t(x));
+    const alleZeilen = [...host.children].filter((z) => z.classList.contains('gk-zeile') || z.classList.contains('opt-row'));
+    const autoZeilen = [], umgZeilen = [];
+    alleZeilen.forEach((z) => {
+      const titel = vfZeileTitel(z);
+      const iu = umgTitel.indexOf(titel);
+      if (iu >= 0) {
+        z.dataset.vgKey = 'umg:' + VF_GARAGE_UMGEBUNG_REIHENFOLGE[iu];
+        z.dataset.vgGruppe = 'umgebung';
+        umgZeilen.push({ i: iu, z });
+      } else {
+        const ia = autoTitel.indexOf(titel);
+        z.dataset.vgKey = 'auto:' + (ia >= 0 ? VF_GARAGE_AUTO_REIHENFOLGE[ia] : (z.dataset.feld || titel));
+        z.dataset.vgGruppe = 'auto';
+        autoZeilen.push({ i: ia >= 0 ? ia : 999, z });
+      }
+    });
+    autoZeilen.sort((a, b) => a.i - b.i);
+    umgZeilen.sort((a, b) => a.i - b.i);
+    host.innerHTML = '';
+    const gruppeKopf = (schluessel, id) => {
+      const h = document.createElement('h3');
+      h.className = 'gar-a-titel vg-gruppe-titel';
+      h.dataset.vgGruppe = id;
+      h.textContent = t(schluessel);
+      return h;
+    };
+    if (autoZeilen.length) {
+      host.appendChild(gruppeKopf('Auto', 'auto'));
+      autoZeilen.forEach((x) => host.appendChild(x.z));
+    }
+    if (umgZeilen.length) {
+      host.appendChild(gruppeKopf('Umgebung', 'umgebung'));
+      umgZeilen.forEach((x) => host.appendChild(x.z));
+      const npcZ = umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:Gegnerfeld')
+        || umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:NPCs');
+      if (npcZ) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-opt-weiter';
+        b.dataset.ziel = 'opt-vnpc';
+        b.dataset.vgKey = 'ziel:opt-vnpc';
+        b.dataset.vgGruppe = 'umgebung';
+        b.textContent = t('Virtuelle NPCs') + ' ▸';
+        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vnpc'); else if (typeof showSubpage === 'function') showSubpage('opt-vnpc'); });
+        npcZ.z.after(b);
+      }
+    }
     host.scrollTop = y;
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
+    if (navStand && typeof menuNavVGarageWiederherstellen === 'function') menuNavVGarageWiederherstellen(navStand);
   }
   // STECKBRIEF (WIP, BESTELLT Gnen54 06.12.2026: "Steckbrief der Fahrzeuge, damit der Fahrer weiss, mit welchem
   // Fahrverhalten er zu rechnen hat"). Unter dem Vorschaubild der Garage: Lenkung, Gewicht und Kurvenlage als
@@ -68126,16 +68494,21 @@
         z.dataset.feld = 'npc-stufe';
         rechts.appendChild(z);
       }
-      // v1.7.86: Drivatare fuer die virtuellen NPCs (Namen der Personen, die mitfahren).
+      // v1.7.86 / v2.1.40: Drivatare fuer die virtuellen NPCs (inkl. streckenuebergreifend geschaetzter Drivatare & Auswahl-Popup).
       {
         const an = vfDvAn();
         const L = an ? vfDvListe(currentTrackTiles, vfGegenAn(), vfFreiWahl() !== '').slice(0, nNpc) : [];
-        const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map((x) => x.fahrer).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
+        const kurz = (x) => x.fahrer + (typeof dvZeitText === 'function' ? ' (' + (x.geschaetzt ? '~' : '') + dvZeitText(x.ms) + ')' : '');
+        const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map(kurz).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
         const w = () => { try { localStorage.setItem(VF_DV_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
         const z = garWertZeile(t('Drivatare'), wert, w, w);
         const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Wert öffnet die Auswahl mit geschätzter Rundenzeit. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
         z.dataset.feld = 'npc-drivatar';
+        const bVal = z.querySelector('b');
+        if (bVal && typeof dvAuswahlOeffnen === 'function') bVal.onclick = (e) => { e.stopPropagation(); dvAuswahlOeffnen(null); };
+        z.onclick = (e) => { if (!e.target.closest('button') && typeof dvAuswahlOeffnen === 'function') dvAuswahlOeffnen(null); };
+        z._bestaetigen = () => { if (typeof dvAuswahlOeffnen === 'function') dvAuswahlOeffnen(null); };
         rechts.appendChild(z);
       }
       // v1.7.115: Boxenstopps der virtuellen NPCs (ab Werk an).
@@ -164434,7 +164807,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       vfGarageZeigen();
       const tg = titel($('vg-optionen'));
       VF_OPT_FAHRT.concat(VF_OPT_HELI).forEach((x) => { if (tg.indexOf(t(x)) >= 0) f.push('Garage zeigt noch ' + x); });
-      ['Auto', 'Strecke', 'Handling', 'NPCs'].forEach((x) => { if (tg.indexOf(t(x)) < 0) f.push('Garage ohne ' + x); });
+      // v2.1.40: Auto, Lackierung und Strecke wurden rechts entfernt; Handling und NPCs bleiben in Auto/Umgebung gruppiert.
+      ['Handling', 'NPCs'].forEach((x) => { if (tg.indexOf(t(x)) < 0) f.push('Garage ohne ' + x); });
       if (!$('vg-einstellungen')) f.push('kein Knopf zu den Optionen');
     } finally {
       try { if (merkGeist === null) localStorage.removeItem(VF_GEIST_STORE); else localStorage.setItem(VF_GEIST_STORE, merkGeist); } catch (e) { /* egal */ }
@@ -164834,7 +165208,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const vor = $('vg-vorschau'), opt = $('vg-optionen');
       if (!vor.querySelector('.vf-los-zeile [data-vf="los"]')) f.push('Losfahren nicht bei der Vorschau');
       if (!vor.querySelector('.vg-name') || vor.querySelector('.vg-name').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Name fehlt');
-      if (!opt.querySelector('[data-vf-strecke]')) f.push('Optionen fehlen');
+      // v2.1.40: Auto/Lackierung/Strecke rechts entfernt; Handling- und Umgebungszeilen stehen gruppiert rechts.
+      if (!opt.querySelector('[data-vf-handling]')) f.push('Optionen fehlen');
       if (vor.getBoundingClientRect().width > 0 && opt.getBoundingClientRect().width > 0) {
         const r1 = vor.getBoundingClientRect(), r2 = opt.getBoundingClientRect();
         const quer = innerWidth > innerHeight;
@@ -164844,10 +165219,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         mass = (quer ? 'quer' : 'hoch') + ' ' + Math.round(r1.width) + '+' + Math.round(r2.width) + ' px';
       }
       // Eine Aenderung zeichnet die virtuelle Garage neu, nicht die echte.
-      const stZeile = opt.querySelector('[data-vf-strecke]');
-      const vorher = stZeile.textContent;
-      stZeile.querySelector('[data-d="1"]').click();
-      if (!vfGarageSeiteOffen() || $('vg-optionen').querySelector('[data-vf-strecke]').textContent === vorher) f.push('Streckenwahl zeichnet nicht neu');
+      const tzZeile = opt.querySelector('[data-feld="tageszeit"]') || opt.querySelector('[data-vf-handling]');
+      const vorher = tzZeile.textContent;
+      tzZeile.querySelector('[data-d="1"]').click();
+      const tzNeu = $('vg-optionen').querySelector('[data-feld="tageszeit"]') || $('vg-optionen').querySelector('[data-vf-handling]');
+      if (!vfGarageSeiteOffen() || !tzNeu || tzNeu.textContent === vorher) f.push('Optionswahl zeichnet nicht neu');
       // Heli (Training): seine Optionen stehen hier.
       if (rm && [...rm.options].some((o) => o.value === 'practice')) {
         rm.value = 'practice';
@@ -164905,9 +165281,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if ($('fa-auto-bild').style.backgroundImage.search(/vorschau\.(png|webp)/) < 0) f.push('kein Vorschaubild');
       if ($('fa-auto-info').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Autoname fehlt: ' + $('fa-auto-info').textContent);
       if ($('fa-start-titel').textContent !== t('Virtuell fahren')) f.push('Start: ' + $('fa-start-titel').textContent);
-      // Garage oeffnet die eigenstaendige virtuelle Garage (v1.6.32).
+      // Garage oeffnet die eigenstaendige virtuelle Garage (v1.6.32 / v2.1.40).
       $('fa-garage').click();
-      if (!vfGarageSeiteOffen() || !$('vg-optionen').querySelector('[data-vf-strecke]')) f.push('Garage oeffnet nicht die virtuelle Garage');
+      if (!vfGarageSeiteOffen() || !$('vg-optionen').querySelector('[data-vf-handling]')) f.push('Garage oeffnet nicht die virtuelle Garage');
       // Start startet die virtuelle Fahrt (abgefangen).
       virtuellStarten = () => { gestartet++; return false; };
       if (!kRennenLaeuft()) { $('fa-start').click(); if (gestartet !== 1) f.push('Start startet nicht virtuell'); }
@@ -182965,9 +183341,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try {
       localStorage.setItem(VF_STRECKE_STORE, '');
       vfGarageZeigen();
-      const zeile = () => $('vg-optionen').querySelector('[data-vf-strecke]');
-      if (!zeile()) { f.push('Zeile Strecke fehlt'); return { ok: false, mass: f.join(' | ') }; }
-      zeile().querySelector('b').click();
+      // v2.1.40: Strecke steht nicht mehr als Zeile rechts in #vg-optionen (nur ueber FAHREN / vfStreckePopupOeffnen).
+      vfStreckePopupOeffnen();
       if (!vfStreckePopupOffen()) f.push('Popup oeffnet nicht');
       const pop = $('vf-strecke-popup');
       const keys = [...pop.querySelectorAll('button[data-strecke]')].map((b) => b.dataset.strecke);
@@ -182980,33 +183355,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Escape / Zurueck schliessen
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       if (vfStreckePopupOffen()) f.push('Escape schliesst nicht');
-      zeile().querySelector('b').click();
+      vfStreckePopupOeffnen();
       if (typeof konsoleZurueck !== 'function' || !konsoleZurueck() || vfStreckePopupOffen()) f.push('Zurueck schliesst nicht');
-      zeile().querySelector('b').click();
+      vfStreckePopupOeffnen();
       pop.click();
       if (vfStreckePopupOffen()) f.push('Tipp daneben schliesst nicht');
-      // Bestaetigen per Steuerkreuz auf der Zeile oeffnet das Popup
       if (menuNavContainer() === pop) f.push('Container bleibt Popup');
-      menuNavEnsureContext();
-      const ri = menuNavRows().findIndex((r) => r.el === zeile());
-      if (ri < 0) f.push('Zeile nicht in der Menuefuehrung: ' + (menuNavContainer() && menuNavContainer().id) + ' ' + menuNavRows().length + ' ' + menuNavSichtbar(zeile()));
-      else { menuNavIndex = ri; menuNavActivate(); if (!vfStreckePopupOffen()) f.push('Bestaetigen oeffnet nicht'); vfStreckePopupZu(); }
       // Auswahl uebernehmen, bleibt gespeichert, Garage neu gebaut
       for (const k of Object.keys(VF_FREIE)) {
-        zeile().querySelector('b').click();
+        vfStreckePopupOeffnen();
         const b = pop.querySelector('button[data-strecke="' + k + '"]');
         if (!b) { f.push('Eintrag fehlt: ' + k); continue; }
         b.click();
         if (vfStreckePopupOffen()) f.push(k + ': Popup bleibt offen');
         if (localStorage.getItem(VF_STRECKE_STORE) !== k) f.push(k + ': nicht gespeichert');
-        if (zeile().querySelector('b').textContent.indexOf(t(VF_FREIE[k].name)) < 0) f.push(k + ': Zeile zeigt ' + zeile().querySelector('b').textContent);
+        const vName = $('vg-vorschau') && $('vg-vorschau').querySelector('.vg-name');
+        if (!vName || vName.textContent.indexOf(t(VF_FREIE[k].name)) < 0) f.push(k + ': Vorschau zeigt ' + (vName ? vName.textContent : 'nichts'));
       }
-      zeile().querySelector('b').click();
+      vfStreckePopupOeffnen();
       pop.querySelector('button[data-strecke=""]').click();
       if (vfFreiWahl() !== '') f.push('Editor-Strecke nicht gewaehlt');
-      // Pfeile blaettern weiter
-      zeile().querySelector('[data-d="1"]').click();
-      if (vfStreckeWahl() === '') f.push('Pfeil blaettert nicht');
     } finally {
       try { vfStreckePopupZu(); } catch (e) { /* weiter */ }
       try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm); } catch (e) { /* weiter */ }
@@ -183111,14 +183479,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       localStorage.setItem(VF_AUTO_STORE, 'v5r'); localStorage.setItem(VF_LACK_STORE, ''); localStorage.setItem(VF_LIVREE_STORE, '');
       vfGarageZeigen();
       const opt = () => $('vg-optionen'), vor = () => $('vg-vorschau');
-      // keine Pfeile fuer das Auto mehr, andere Zeilen behalten ihre Pfeile
-      const az = opt().querySelector('[data-vf-auto]');
-      if (!az) f.push('Zeile Auto fehlt');
-      else {
-        if (az.querySelector('[data-d]')) f.push('Auto-Zeile hat noch Pfeile');
-        if (az.querySelector('input[type="range"]')) f.push('Auto-Zeile hat noch den versteckten Schieber');
-      }
-      if (!opt().querySelector('[data-vf-strecke] [data-d="1"]')) f.push('Strecken-Zeile hat ihre Pfeile verloren');
+      // v2.1.40: Auto, Lackierung und Strecke wurden rechts entfernt; andere Zeilen behalten ihre Pfeile.
+      if (opt().querySelector('[data-vf-auto]') || opt().querySelector('[data-vf-strecke]')) f.push('Auto/Strecke stehen noch rechts');
+      if (!opt().querySelector('[data-vf-handling] [data-d="1"]')) f.push('Handling-Zeile hat ihre Pfeile verloren');
       const thumb = vor().querySelector('.vf-vorschau[data-vf-auto-wahl]');
       if (!thumb) f.push('Vorschaubild oeffnet nichts (kein data-vf-auto-wahl)');
       if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief fehlt');
@@ -183175,7 +183538,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (vfAutoPopupOffen()) f.push('Popup bleibt nach der Farbwahl offen');
       if (vfAutoWahl() !== wahlAuto.v) f.push('Auto nicht uebernommen: ' + vfAutoWahl());
       if ((oLetzt.livree && vfLivree(wahlAuto.v) !== oLetzt.livree) || (!oLetzt.livree && vfLack() !== oLetzt.v)) f.push('Farbe/Lackierung nicht uebernommen');
-      if (opt().querySelector('[data-vf-auto] b').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Garage zeigt das neue Auto nicht');
       if (!vor().querySelector('.vg-name') || vor().querySelector('.vg-name').textContent.indexOf(vfAutoName(wahlAuto.v)) < 0) f.push('Vorschau-Name zeigt das neue Auto nicht');
       if (vfLackIndex(wahlAuto.v) !== optL.length - 1) f.push('Index der Farbe ' + vfLackIndex(wahlAuto.v));
       if (!vor().querySelector('.vg-steckbrief')) f.push('Steckbrief nach der Wahl weg');
@@ -221222,6 +221584,209 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     dvSichern();
     return e;
   }
+  // ---- v2.1.40: Streckenuebergreifende Drivatare (Transfer-Modell je Kacheltyp & Kontext) ----
+  //
+  // Ein Drivatar, der bisher nur auf anderen Strecken gefahren ist, wird ueber ein physikalisches
+  // Referenzmodell auf jede beliebige gebaute/gescannte Strecke uebertragen:
+  //   1. Referenzzeit je Kachel (dvRefZeiten): reale Bogenlaenge je Carrera-Hybrid-Bauteil (Gerade 43 cm,
+  //      Box 86 cm, 60°-Kurve 38,7 cm, 30°-Kurve eng 19,4 cm, 30°-R2 weit 58,6 cm, Haarnadel ~80,0 cm)
+  //      geteilt durch Referenztempo je Typ inkl. Anbrems- und Beschleunigungskontext der Nachbarkacheln.
+  //   2. Fahrer-Fingerabdruck (dvProfilBauen): aus allen gespeicherten Strecken einer Person wird das
+  //      Verhaeltnis gemessen/Referenz je Gesamt, Gruppe (Gerade/Kurve/Haarnadel), Feintyp und Kontext
+  //      (Bremszone, Kurvenausgang, Vollgasgerade) gebildet und per Empirical-Bayes-Shrinkage (Vorwissen w0)
+  //      stabilisiert, damit auch wenige oder kurze Strecken nicht ueberanpassen. Tempoform (Brems-/Gaspunkte)
+  //      und Rundenstreuung werden ebenso uebertragen.
+  //   3. Projektion (dvUebertragen): synthetisiert Zielzeiten je Kachel, geschaetzte Rundenzeit und Charakter
+  //      fuer die Zielstrecke; echte & virtuelle NPCs nutzen sie direkt wie eine gemessene Runde.
+  const DV_REF_BASIS_CMS = 66;
+  const DV_REF_SPEED = { gerade: 1.00, enge: 0.86, kurve30w: 0.85, kurve30k: 0.72, kurve60: 0.67, haarnadel: 0.45 };
+  function dvKachelKat(tp) {
+    if (typeof TILE_TYPE === 'undefined') return 'gerade';
+    if (tp === TILE_TYPE.HAIRPIN || tp === TILE_TYPE.HAIRPIN_LEFT) return 'haarnadel';
+    if (tp === TILE_TYPE.CURVE_LEFT || tp === TILE_TYPE.CURVE_RIGHT) return 'kurve60';
+    if (tp === TILE_TYPE.KLEIN_LEFT || tp === TILE_TYPE.KLEIN_RIGHT) return 'kurve30k';
+    if (tp === TILE_TYPE.WEIT_LEFT || tp === TILE_TYPE.WEIT_RIGHT) return 'kurve30w';
+    if (tp === TILE_TYPE.ENGE) return 'enge';
+    return 'gerade';
+  }
+  function dvKachelGruppe(kat) {
+    if (kat === 'haarnadel') return 'haarnadel';
+    if (kat === 'kurve60' || kat === 'kurve30k' || kat === 'kurve30w') return 'kurve';
+    return 'gerade';
+  }
+  function dvKachelLaengeCm(tp) {
+    const L = typeof TRACK_TILE_CM === 'number' ? TRACK_TILE_CM : 43;
+    const R = typeof TRACK_RADIUS_CM === 'number' ? TRACK_RADIUS_CM : 37;
+    const R2 = typeof TRACK_R2_CM === 'number' ? TRACK_R2_CM : 112;
+    const RH = typeof TRACK_HAIRPIN_RADIUS_CM === 'number' ? TRACK_HAIRPIN_RADIUS_CM : R / 2;
+    const lead = typeof TRACK_HAIRPIN_LEAD_CM === 'number' ? TRACK_HAIRPIN_LEAD_CM : 2 * (L - R * Math.cos(Math.PI / 6));
+    if (typeof TILE_TYPE === 'undefined') return L;
+    if (tp === TILE_TYPE.PIT) return L * 2;
+    if (tp === TILE_TYPE.CURVE_LEFT || tp === TILE_TYPE.CURVE_RIGHT) return R * Math.PI / 3;
+    if (tp === TILE_TYPE.KLEIN_LEFT || tp === TILE_TYPE.KLEIN_RIGHT) return R * Math.PI / 6;
+    if (tp === TILE_TYPE.WEIT_LEFT || tp === TILE_TYPE.WEIT_RIGHT) return R2 * Math.PI / 6;
+    if (tp === TILE_TYPE.HAIRPIN || tp === TILE_TYPE.HAIRPIN_LEFT) return RH * Math.PI + lead;
+    return L;
+  }
+  function dvRefZeiten(tiles) {
+    const n = tiles.length;
+    const kats = tiles.map((tl) => dvKachelKat(tl && tl.type));
+    const v0 = kats.map((k) => DV_REF_SPEED[k] || 1);
+    const ref = new Array(n);
+    const ctx = new Array(n);
+    for (let k = 0; k < n; k++) {
+      const vp = v0[(k - 1 + n) % n], vn = v0[(k + 1) % n], vk = v0[k];
+      const vIn = Math.min(vk, 0.65 * vk + 0.35 * vp);
+      const vOut = Math.min(vk, 0.65 * vk + 0.35 * vn);
+      const vEff = 0.50 * vk + 0.25 * vIn + 0.25 * vOut;
+      ref[k] = (dvKachelLaengeCm(tiles[k] && tiles[k].type) / (vEff * DV_REF_BASIS_CMS)) * 1000;
+      if (kats[k] === 'gerade') {
+        const pSlow = vp < 0.80, nSlow = vn < 0.80;
+        ctx[k] = (nSlow && !pSlow) ? 'brems' : (pSlow && !nSlow) ? 'ausgang' : (pSlow && nSlow) ? 'kurz' : 'vollgas';
+      } else {
+        ctx[k] = kats[k];
+      }
+    }
+    return { ref, kats, ctx };
+  }
+  function dvPersonKey(x) {
+    if (!x) return '';
+    if (x.personKey) return x.personKey;
+    const q = x.quelle === 'eigen' ? 'eigen' : 'on';
+    const id = x.geraet ? String(x.geraet) : String(x.fahrer || '').trim().toLowerCase();
+    return q + '|' + id;
+  }
+  function dvPersonKeyAusId(id) {
+    if (!id) return '';
+    const s = String(id);
+    const teile = s.split('|');
+    if (teile[0] === 'ueber' && teile.length >= 3) return teile[1] + '|' + teile[2];
+    if (teile.length >= 2) return (teile[0] === 'eigen' ? 'eigen' : 'on') + '|' + teile[1];
+    return '';
+  }
+  function dvProfilBauen(eintraege) {
+    const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
+    const acc = () => ({ dt: 0, ref: 0, n: 0 });
+    const gesamt = acc(), grp = {}, kat = {}, ctx = {}, formS = {};
+    let streuSum = 0, streuN = 0;
+    const streckenSet = new Set();
+    const add = (map, key, dt, rf) => {
+      const m = map[key] || (map[key] = acc());
+      m.dt += dt; m.ref += rf; m.n++;
+    };
+    eintraege.forEach((x) => {
+      if (!x || !Array.isArray(x.teile) || x.teile.length < 3 || !(x.ms > 1000)) return;
+      let p = null;
+      try { p = codeToTrack(String(x.code || '')); } catch (e) { p = null; }
+      if (!p || !p.tiles || p.tiles.length !== x.teile.length) return;
+      const src = p.tiles, n = src.length;
+      const rz = dvRefZeiten(src);
+      let okKacheln = 0;
+      for (let k = 0; k < n; k++) {
+        const dt = (k + 1 < n ? x.teile[k + 1] : x.ms) - x.teile[k];
+        const rf = rz.ref[k];
+        if (!(dt > 50) || !(rf > 50)) continue;
+        const ratio = dt / rf;
+        if (!(ratio > 0.25 && ratio < 4.0)) continue;
+        okKacheln++;
+        gesamt.dt += dt; gesamt.ref += rf; gesamt.n++;
+        const kt = rz.kats[k], gr = dvKachelGruppe(kt), cx = rz.ctx[k];
+        add(grp, gr, dt, rf);
+        add(kat, kt, dt, rf);
+        add(ctx, cx, dt, rf);
+        if (x.ch && Array.isArray(x.ch.form) && x.ch.form[k] && x.ch.form[k].length === 3) {
+          const fs = formS[cx] || (formS[cx] = { s: [0, 0, 0], n: 0 });
+          fs.s[0] += x.ch.form[k][0]; fs.s[1] += x.ch.form[k][1]; fs.s[2] += x.ch.form[k][2]; fs.n++;
+        }
+      }
+      if (okKacheln > 0) {
+        streckenSet.add(x.strecke || x.code || x.id);
+        if (x.ch && x.ch.streu > 0) { streuSum += x.ch.streu; streuN++; }
+      }
+    });
+    if (!(gesamt.n >= 3 && gesamt.ref > 0)) return null;
+    const gesamtRatio = klemme(gesamt.dt / gesamt.ref, 0.35, 2.5);
+    const shrink = (m, basis, w0, loF, hiF) => {
+      if (!m || !(m.n > 0) || !(m.ref > 0)) return basis;
+      const roh = m.dt / m.ref;
+      const gemischt = (m.n * roh + w0 * basis) / (m.n + w0);
+      return klemme(gemischt, basis * loF, basis * hiF);
+    };
+    const rGrp = {
+      gerade: shrink(grp.gerade, gesamtRatio, 2.0, 0.75, 1.30),
+      kurve: shrink(grp.kurve, gesamtRatio, 2.0, 0.75, 1.30),
+      haarnadel: shrink(grp.haarnadel, gesamtRatio, 2.0, 0.75, 1.30),
+    };
+    const rKat = {};
+    ['gerade', 'enge', 'kurve60', 'kurve30k', 'kurve30w', 'haarnadel'].forEach((k) => {
+      const b = rGrp[dvKachelGruppe(k)] || gesamtRatio;
+      rKat[k] = shrink(kat[k], b, 2.0, 0.78, 1.28);
+    });
+    const rCtx = {};
+    ['brems', 'ausgang', 'kurz', 'vollgas'].forEach((c) => {
+      rCtx[c] = shrink(ctx[c], rKat.gerade, 3.0, 0.82, 1.22);
+    });
+    const formCtx = {};
+    Object.keys(formS).forEach((c) => {
+      const fs = formS[c];
+      if (!fs || fs.n < 1) return;
+      let f = fs.s.map((v) => klemme(v / fs.n, DV_FORM_GRENZE[0], DV_FORM_GRENZE[1]));
+      const mw = (f[0] + f[1] + f[2]) / 3 || 1;
+      f = f.map((v) => Math.round(klemme(v / mw, DV_FORM_GRENZE[0], DV_FORM_GRENZE[1]) * 100) / 100);
+      if (Math.max(...f) - Math.min(...f) > 0.04) formCtx[c] = f;
+    });
+    return {
+      gesamt: gesamtRatio,
+      rGrp, rKat, rCtx,
+      beobachtet: { gerade: !!(grp.gerade && grp.gerade.n), kurve: !!(grp.kurve && grp.kurve.n), haarnadel: !!(grp.haarnadel && grp.haarnadel.n) },
+      formCtx,
+      streu: streuN ? Math.round(klemme(streuSum / streuN, DV_STREU_GRENZE[0], DV_STREU_GRENZE[1]) * 10000) / 10000 : 0,
+      strecken: streckenSet.size,
+      kacheln: gesamt.n,
+    };
+  }
+  function dvUebertragen(eintraege, dstTiles) {
+    if (!Array.isArray(eintraege) || !eintraege.length || !dstTiles || dstTiles.length < 3) return null;
+    const profil = dvProfilBauen(eintraege);
+    if (!profil) return null;
+    const rz = dvRefZeiten(dstTiles), n = dstTiles.length;
+    const h = new Array(n);
+    const form = new Array(n);
+    let hatForm = false;
+    for (let k = 0; k < n; k++) {
+      const kt = rz.kats[k], cx = rz.ctx[k];
+      const fak = kt === 'gerade' ? (profil.rCtx[cx] || profil.rKat.gerade) : (profil.rKat[kt] || profil.gesamt);
+      h[k] = Math.max(80, Math.round(rz.ref[k] * fak));
+      if (profil.formCtx[cx]) { form[k] = profil.formCtx[cx]; hatForm = true; }
+      else form[k] = [1, 1, 1];
+    }
+    const teile = [0];
+    for (let k = 1; k < n; k++) teile.push(teile[k - 1] + h[k - 1]);
+    const ms = teile[n - 1] + h[n - 1];
+    const neuester = eintraege.slice().sort((a, b) => (b.datum || 0) - (a.datum || 0))[0];
+    const pKey = dvPersonKey(neuester);
+    const skDst = typeof skSchluessel === 'function' ? skSchluessel(dstTiles) : trackToCode(dstTiles, 0);
+    const ch = (hatForm || profil.streu > 0) ? { streu: profil.streu, sq: 'uebertrag' } : null;
+    if (ch && hatForm) ch.form = form;
+    const out = {
+      id: 'ueber|' + pKey + '|' + skDst,
+      personKey: pKey,
+      fahrer: neuester.fahrer,
+      geraet: neuester.geraet || '',
+      quelle: neuester.quelle || 'online',
+      strecke: skDst,
+      code: trackToCode(dstTiles, 0),
+      n, ms, teile,
+      datum: neuester.datum || Date.now(),
+      liste: neuester.liste || '',
+      geschaetzt: true,
+      quellStrecken: profil.strecken,
+      quellKacheln: profil.kacheln,
+      profil,
+    };
+    if (ch) out.ch = ch;
+    return out;
+  }
   // Drivatare, die auf die Strecke im Editor passen (gleich, gespiegelt oder B<->G2-aequivalent), schnellste zuerst.
   function dvFuerStrecke(tiles) {
     dvAusTelemetrieNachladen();
@@ -221232,6 +221797,28 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (x.n === tiles.length && dvTeile(x, tiles)) return true;
       return !!(skJetzt && x.strecke && x.strecke === skJetzt && dvTeile(x, tiles));
     }).sort((a, b) => a.ms - b.ms);
+  }
+  // v2.1.40: Alle verfuegbaren Drivatare fuer eine Strecke: erst exakt gemessene (schnellste zuerst),
+  // danach alle von anderen Strecken uebertragenen Fahrer (je Person zusammengefuehrt, schnellste geschaetzte zuerst).
+  function dvAlleFuerStrecke(tiles) {
+    dvAusTelemetrieNachladen();
+    tiles = tiles || currentTrackTiles;
+    if (!tiles || tiles.length < 3) return [];
+    const exakt = dvFuerStrecke(tiles);
+    const gesehen = new Set(exakt.map(dvPersonKey));
+    const gruppen = {};
+    dvD().liste.forEach((x) => {
+      const pk = dvPersonKey(x);
+      if (!pk || gesehen.has(pk)) return;
+      (gruppen[pk] || (gruppen[pk] = [])).push(x);
+    });
+    const ueber = [];
+    Object.keys(gruppen).forEach((pk) => {
+      const p = dvUebertragen(gruppen[pk], tiles);
+      if (p) ueber.push(p);
+    });
+    ueber.sort((a, b) => a.ms - b.ms);
+    return exakt.concat(ueber);
   }
   function dvTeile(x, tiles) {
     try {
@@ -221371,14 +221958,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function dvHelmFuerAuto(car, kurz, mitHerkunft) {
     try { const x = car && car.role === 'ghost' ? dvWahl(car) : null; return x ? dvHelmHtml(x.fahrer, kurz, dvHerkunftText(x), mitHerkunft) : ''; } catch (e) { return ''; }
   }
-  function dvName(x) { return x ? x.fahrer + ' · ' + dvZeitText(x.ms) : t('Aus'); }
+  function dvName(x) { return x ? x.fahrer + ' · ' + (x.geschaetzt ? '~' : '') + dvZeitText(x.ms) : t('Aus'); }
   function dvZeitText(ms) { return (ms / 1000).toFixed(2).replace('.', lang === 'en' ? '.' : ',') + ' s'; }
-  function dvWahl(car) {
+  function dvWahl(car, tiles) {
     const id = typeof kiAutoId === 'function' ? kiAutoId(car) : null;
     if (!id) return null;
     const w = dvD().wahl[id];
     if (!w) return null;
-    return dvFuerStrecke().find((x) => x.id === w) || null;
+    const alle = dvAlleFuerStrecke(tiles);
+    const direkt = alle.find((x) => x.id === w);
+    if (direkt) return direkt;
+    // v2.1.40: Wechselt die Strecke, bleibt die gewaehlte Person ueber ihren Personenschluessel aktiv
+    // (exakt falls dort schon gefahren, sonst geschaetzt uebertragen).
+    const pk = dvPersonKeyAusId(w);
+    return pk ? (alle.find((x) => dvPersonKey(x) === pk) || null) : null;
   }
   function dvWahlSetzen(car, dvId) {
     const id = kiAutoId(car);
@@ -221387,6 +221980,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (dvId) d.wahl[id] = dvId; else delete d.wahl[id];
     dvSichern();
     car.dvZ = null;
+    car.dvWahlMerk = null;
   }
   // Fremde Spuren dieser Strecke holen (Streckenzeiten, passende Community-Strecken und Challenges) und merken.
   // v1.9.14 BESTELLT: "Verbessere die Drivatars." Der Community-Zweig fragte `typeof communityStrecken` ab, eine Funktion,
@@ -221590,25 +222184,295 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return t;
   }
 
-  // ---- Fenster: Zeile im KI-Fenster und Knopf zum Laden ----
+  // ---- Fenster: Zeile im KI-Fenster, Auswahl-Popup mit geschaetzter Zeit und Knopf zum Laden ----
+  function dvProfilKurzText(x) {
+    const teile = [];
+    if (x && x.geschaetzt) {
+      const s = x.quellStrecken || 1;
+      teile.push(s === 1 ? t('Geschätzt aus 1 Strecke') : t('Geschätzt aus {s} Strecken').replace('{s}', s));
+      if (x.profil && x.profil.rGrp && x.profil.gesamt) {
+        const g = x.profil.gesamt, b = x.profil.beobachtet || {};
+        const diff = (r) => Math.round((g / r - 1) * 100);   // positiv = hier staerker als im eigenen Schnitt
+        const fmt = (lbl, r) => {
+          const d = diff(r);
+          return lbl + ' ' + (d >= 0 ? '+' : '') + d + ' %';
+        };
+        const werte = [];
+        if (b.gerade) werte.push(fmt(t('Gerade'), x.profil.rGrp.gerade));
+        if (b.kurve) werte.push(fmt(t('Kurve'), x.profil.rGrp.kurve));
+        if (b.haarnadel) werte.push(fmt(t('Haarnadel'), x.profil.rGrp.haarnadel));
+        if (werte.length) teile.push(werte.join(' · '));
+      }
+    }
+    return teile.join(' · ');
+  }
+  const dvWahlStil = document.createElement('style');
+  dvWahlStil.textContent = `
+    .dv-wahl-popup .k-pause-dialog { width: min(640px, 95vw); max-height: 92vh; max-height: 92dvh;
+      display: flex; flex-direction: column; gap: 8px; overflow: hidden; box-sizing: border-box; }
+    .dv-wahl-popup h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 16px; flex: 0 0 auto; }
+    .dv-wahl-unter { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); flex: 0 0 auto; }
+    .dv-wahl-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
+    .dv-wahl-kat { margin: 6px 0 2px; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; color: #f3f4f6;
+      background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.03)); border-left: 3px solid var(--k-blau); }
+    .dv-wahl-kat:first-child { margin-top: 0; }
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag { display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+      padding: 9px 12px; border-radius: 8px; border: 2px solid rgba(255,255,255,.08); background: #191d25; color: #fff;
+      text-align: left; text-transform: none; letter-spacing: 0; min-height: 0; cursor: pointer; }
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag:hover,
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag.menu-nav-sel { background: #242a36; border-color: #fff; color: #fff; outline: 0; }
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag.aktuell { border-color: var(--k-blau); background: rgba(0,163,224,.14); }
+    .dv-wahl-zeile-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dv-wahl-links { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; font-size: 14px; }
+    .dv-wahl-links .dv-helm-bild { width: 16px; height: 16px; flex: 0 0 auto; color: var(--k-blau); }
+    .dv-wahl-rechts { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+    .dv-wahl-zeit { font-weight: 800; font-size: 14.5px; font-variant-numeric: tabular-nums; color: #fff; }
+    .dv-wahl-eintrag.geschaetzt .dv-wahl-zeit { color: #ffd166; }
+    .dv-wahl-badge { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; background: rgba(61,220,132,.18); border: 1px solid rgba(61,220,132,.45); color: #9cf5c3; }
+    .dv-wahl-eintrag.geschaetzt .dv-wahl-badge { background: rgba(255,209,102,.16); border-color: rgba(255,209,102,.45); color: #ffe399; }
+    .dv-wahl-sub { font-size: 11.5px; color: var(--muted, #9aa4b1); line-height: 1.3; }
+    .dv-wahl-fuss { display: flex; gap: 8px; flex: 0 0 auto; }
+    .dv-wahl-fuss button { flex: 1 1 auto; min-height: 38px; text-align: center; }
+    .dv-wahl-leer { padding: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+    .ki-dv .gk-w > b, [data-feld="npc-drivatar"] .gk-w > b { cursor: pointer; }
+    .ki-dv .gk-w > b::after, [data-feld="npc-drivatar"] .gk-w > b::after { content: ' \\25BE'; opacity: .65; }
+  `;
+  document.head.appendChild(dvWahlStil);
+  let dvAuswahlAuto = null;
+  let dvAuswahlModus = 'echt';
+  function dvAuswahlOffen() { const f = document.getElementById('dv-wahl-popup'); return !!(f && !f.hidden); }
+  function dvAuswahlSchliessen() {
+    const f = document.getElementById('dv-wahl-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    dvAuswahlAuto = null;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  function dvAuswahlZeichnen() {
+    const f = document.getElementById('dv-wahl-popup');
+    if (!f || f.hidden) return;
+    const dlg = f.querySelector('.k-pause-dialog');
+    if (!dlg) return;
+    const tiles = currentTrackTiles;
+    const alle = dvAlleFuerStrecke(tiles);
+    const exakt = alle.filter((x) => !x.geschaetzt);
+    const ueber = alle.filter((x) => x.geschaetzt);
+    const istVirt = dvAuswahlModus === 'virtuell';
+    const aktivEcht = !istVirt && dvAuswahlAuto ? dvWahl(dvAuswahlAuto, tiles) : null;
+    const virtAn = istVirt && typeof vfDvAn === 'function' ? vfDvAn() : false;
+    const virtWahl = istVirt && typeof vfDvGepinnt === 'function' ? vfDvGepinnt() : [];
+    const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    dlg.innerHTML = '';
+    const h = document.createElement('h2');
+    h.innerHTML = esc(t('Drivatar wählen')) + ' <span class="wip-tag">WIP</span>';
+    dlg.appendChild(h);
+    const u = document.createElement('div');
+    u.className = 'dv-wahl-unter';
+    const nTeile = tiles && tiles.length ? tiles.length : 0;
+    u.textContent = nTeile >= 3
+      ? t('Aktuelle Strecke ({n} Teile) · gemessene und geschätzte Rundenzeiten').replace('{n}', nTeile)
+      : t('Keine Strecke im Editor.');
+    dlg.appendChild(u);
+    const liste = document.createElement('div');
+    liste.className = 'dv-wahl-liste';
+    const zeileKnopf = (opts) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'k-knopf dv-wahl-eintrag' + (opts.aktuell ? ' aktuell' : '') + (opts.geschaetzt ? ' geschaetzt' : '');
+      if (opts.id !== undefined) b.dataset.dvId = opts.id;
+      if (opts.pk) b.dataset.dvPk = opts.pk;
+      if (opts.ms) b.dataset.dvMs = String(opts.ms);
+      b.innerHTML = '<div class="dv-wahl-zeile-kopf"><span class="dv-wahl-links">' + opts.linksHtml + '</span>'
+        + '<span class="dv-wahl-rechts">' + (opts.rechtsHtml || '') + '</span></div>'
+        + (opts.sub ? '<div class="dv-wahl-sub">' + esc(opts.sub) + '</div>' : '');
+      b.onclick = (e) => { e.stopPropagation(); opts.onClick(); };
+      liste.appendChild(b);
+      return b;
+    };
+    if (istVirt) {
+      zeileKnopf({
+        id: 'aus',
+        aktuell: !virtAn,
+        linksHtml: esc(t('Aus')),
+        rechtsHtml: !virtAn ? '<span class="dv-wahl-badge">' + esc(t('Aktiv')) + '</span>' : '',
+        sub: t('Virtuelle NPCs fahren ohne Drivatar nach eingestellter NPC-Stärke.'),
+        onClick: () => {
+          try { localStorage.setItem(VF_DV_STORE, 'aus'); } catch (e) { /* egal */ }
+          dvAuswahlSchliessen();
+          if (typeof vfGarageNeu === 'function') vfGarageNeu();
+        },
+      });
+      zeileKnopf({
+        id: 'auto',
+        aktuell: virtAn && !virtWahl.length,
+        linksHtml: esc(t('Automatisch (schnellste)')),
+        rechtsHtml: virtAn && !virtWahl.length ? '<span class="dv-wahl-badge">' + esc(t('Aktiv')) + '</span>' : '',
+        sub: t('Wählt automatisch die schnellsten verfügbaren Drivatare (zuerst gemessene, dann geschätzte).'),
+        onClick: () => {
+          try { localStorage.setItem(VF_DV_STORE, 'an'); } catch (e) { /* egal */ }
+          if (typeof vfDvGepinntSetzen === 'function') vfDvGepinntSetzen([]);
+          dvAuswahlSchliessen();
+          if (typeof vfGarageNeu === 'function') vfGarageNeu();
+        },
+      });
+    } else {
+      zeileKnopf({
+        id: '',
+        aktuell: !aktivEcht,
+        linksHtml: esc(t('Aus (kein Drivatar)')),
+        rechtsHtml: !aktivEcht ? '<span class="dv-wahl-badge">' + esc(t('Aktiv')) + '</span>' : '',
+        sub: t('NPC fährt mit seiner normalen Geschwindigkeitsstufe und KI-Persönlichkeit.'),
+        onClick: () => {
+          if (dvAuswahlAuto) dvWahlSetzen(dvAuswahlAuto, null);
+          dvAuswahlSchliessen();
+          if (typeof kiZeichnen === 'function' && kiFensterOffen()) kiZeichnen();
+        },
+      });
+    }
+    const eintragBau = (x) => {
+      const pk = dvPersonKey(x);
+      const aktiv = istVirt ? (virtAn && virtWahl.indexOf(pk) >= 0) : !!(aktivEcht && (aktivEcht.id === x.id || dvPersonKey(aktivEcht) === pk));
+      const hTxt = dvHerkunftText(x);
+      const subTeile = [];
+      if (x.geschaetzt) {
+        const pkTxt = dvProfilKurzText(x);
+        if (pkTxt) subTeile.push(pkTxt);
+      } else if (hTxt) {
+        subTeile.push(hTxt);
+      }
+      const ch = dvCharakterFuer(x, tiles || []);
+      if (ch.streu > 0) subTeile.push(t('Streuung je Runde ±{s} %').replace('{s}', (ch.streu * 100).toFixed(1).replace('.', lang === 'en' ? '.' : ',')));
+      if (x.geschaetzt && hTxt) subTeile.push(hTxt);
+      const zeitStr = (x.geschaetzt ? '~' : '') + dvZeitText(x.ms);
+      const badge = x.geschaetzt ? t('Geschätzt') : t('Gemessen');
+      zeileKnopf({
+        id: x.id,
+        pk,
+        ms: x.ms,
+        aktuell: aktiv,
+        geschaetzt: !!x.geschaetzt,
+        linksHtml: DV_HELM_SVG + '<span>' + esc(x.fahrer) + '</span>' + (aktiv ? ' <span>✓</span>' : ''),
+        rechtsHtml: '<span class="dv-wahl-zeit">' + esc(zeitStr) + '</span><span class="dv-wahl-badge">' + esc(badge) + '</span>',
+        sub: subTeile.join(' · '),
+        onClick: () => {
+          if (istVirt) {
+            try { localStorage.setItem(VF_DV_STORE, 'an'); } catch (e) { /* egal */ }
+            if (typeof vfDvGepinntUmschalten === 'function') vfDvGepinntUmschalten(pk);
+            if (typeof vfGarageNeu === 'function') vfGarageNeu();
+            dvAuswahlZeichnen();
+          } else {
+            if (dvAuswahlAuto) dvWahlSetzen(dvAuswahlAuto, x.id);
+            dvAuswahlSchliessen();
+            if (typeof kiZeichnen === 'function' && kiFensterOffen()) kiZeichnen();
+          }
+        },
+      });
+    };
+    if (exakt.length) {
+      const k1 = document.createElement('div');
+      k1.className = 'dv-wahl-kat';
+      k1.textContent = t('Auf dieser Strecke gefahren');
+      liste.appendChild(k1);
+      exakt.forEach(eintragBau);
+    }
+    if (ueber.length) {
+      const k2 = document.createElement('div');
+      k2.className = 'dv-wahl-kat';
+      k2.textContent = t('Von anderen Strecken übertragen');
+      liste.appendChild(k2);
+      ueber.forEach(eintragBau);
+    }
+    if (!alle.length) {
+      const leer = document.createElement('div');
+      leer.className = 'dv-wahl-leer';
+      leer.textContent = t('Noch keine Drivatare vorhanden. Fahre eine Runde oder lade Online-Drivatare.');
+      liste.appendChild(leer);
+    }
+    dlg.appendChild(liste);
+    const fuss = document.createElement('div');
+    fuss.className = 'dv-wahl-fuss';
+    const bLaden = document.createElement('button');
+    bLaden.type = 'button';
+    bLaden.className = 'k-knopf';
+    bLaden.dataset.act = 'dv-popup-laden';
+    bLaden.textContent = t('Online-Drivatare laden');
+    bLaden.onclick = (e) => {
+      e.stopPropagation();
+      if (typeof spurUrl !== 'function' || !spurUrl()) { showHudToast(t('Erst unter Optionen > Online eine Adresse eintragen')); return; }
+      showHudToast(t('Drivatare werden geladen …'));
+      dvOnlineLaden().then((neu) => {
+        showHudToast(neu > 0 ? t('{n} neue Drivatare').replace('{n}', neu) : t('Keine neuen Drivatare für diese Strecke'));
+        dvAuswahlZeichnen();
+        if (typeof kiZeichnen === 'function' && kiFensterOffen()) kiZeichnen();
+      });
+    };
+    const bZu = document.createElement('button');
+    bZu.type = 'button';
+    bZu.className = 'k-knopf';
+    bZu.dataset.act = 'dv-popup-zu';
+    bZu.textContent = t('Schließen');
+    bZu.onclick = (e) => { e.stopPropagation(); dvAuswahlSchliessen(); };
+    fuss.appendChild(bLaden);
+    fuss.appendChild(bZu);
+    dlg.appendChild(fuss);
+    if (typeof menuNavEnsureContext === 'function') {
+      menuNavEnsureContext();
+      const rows = typeof menuNavRows === 'function' ? menuNavRows() : [];
+      const iAkt = rows.findIndex((r) => r.el && r.el.classList && r.el.classList.contains('aktuell'));
+      if (iAkt >= 0) menuNavIndex = iAkt;
+      menuNavGezeigt = true; menuNavArmed = false;
+      menuNavRender();
+    }
+  }
+  function dvAuswahlOeffnen(car) {
+    let f = document.getElementById('dv-wahl-popup');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'k-pause dv-wahl-popup';
+      f.id = 'dv-wahl-popup';
+      f.hidden = true;
+      f.setAttribute('data-i18n-skip', '');
+      f.setAttribute('role', 'dialog');
+      f.setAttribute('aria-modal', 'true');
+      f.innerHTML = '<div class="k-pause-dialog"></div>';
+      f.addEventListener('click', (e) => { if (e.target === f) dvAuswahlSchliessen(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dvAuswahlOffen()) { e.preventDefault(); e.stopImmediatePropagation(); dvAuswahlSchliessen(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (dvAuswahlOffen()) dvAuswahlZeichnen(); });
+    }
+    dvAuswahlAuto = car || null;
+    dvAuswahlModus = car ? 'echt' : 'virtuell';
+    f.hidden = false;
+    dvAuswahlZeichnen();
+    return true;
+  }
   function dvKiZeilen(car, d, esc) {
-    const liste = dvFuerStrecke(), x = dvWahl(car);
+    const liste = dvAlleFuerStrecke(), x = dvWahl(car);
     const weiter = (r) => {
-      const i = x ? liste.findIndex((y) => y.id === x.id) : -1;
+      const i = x ? liste.findIndex((y) => y.id === x.id || dvPersonKey(y) === dvPersonKey(x)) : -1;
       const j = i + r < -1 ? liste.length - 1 : i + r >= liste.length ? -1 : i + r;
       dvWahlSetzen(car, j < 0 ? null : liste[j].id);
       kiZeichnen();
     };
     const z = kiWertZeile('ki-dv', t('Drivatar'),
-      t('Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.'),
+      t('Fährt im Rhythmus einer echten Person: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Namen öffnet die Auswahl mit geschätzter Rundenzeit. Gilt auch ohne „Menschliche KI“.'),
       esc(x ? dvName(x) : (liste.length ? t('Aus') : t('keiner für diese Strecke'))), () => weiter(-1), () => weiter(1));
     z.dataset.feld = 'drivatar';
+    const bVal = z.querySelector('b');
+    if (bVal) bVal.onclick = (e) => { e.stopPropagation(); dvAuswahlOeffnen(car); };
+    z.onclick = (e) => { if (!e.target.closest('button')) dvAuswahlOeffnen(car); };
+    z._bestaetigen = () => dvAuswahlOeffnen(car);
     const w = document.createElement('span');
     w.className = 'wip-tag';
     w.textContent = 'WIP';
     z.querySelector('.gk-l').insertBefore(w, z.querySelector('.gk-l small'));
     d.appendChild(z);
-    // v1.9.14: Herkunft und Fahrcharakter des gewaehlten Drivatars.
+    // v1.9.14 / v2.1.40: Herkunft, Uebertragung und Fahrcharakter des gewaehlten Drivatars.
     if (x) {
       const q = document.createElement('div');
       q.className = 'ki-wissen ki-dv-charakter';
@@ -221619,16 +222483,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const st = car.dvZ, gemessen = st.a.filter((v) => v > 0).length, A = dvRundeGemessen(st);
       const p = document.createElement('div');
       p.className = 'ki-wissen ki-dv-stand';
+      const zielTxt = (x.geschaetzt ? '~' : '') + dvZeitText(x.ms);
       // v1.8.151: Ziel und gefahrene Runde; am Limit sagt es, dass dieses Auto die Zeit nicht schafft.
       p.textContent = gemessen < st.n ? t('Drivatar lernt: {k} von {n} Teilen gemessen').replace('{k}', gemessen).replace('{n}', st.n)
-        : dvAmLimit(st) ? t('Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}').replace('{z}', dvZeitText(x.ms)).replace('{a}', dvZeitText(A))
-          : t('Drivatar aktiv: Ziel {z}, gefahren {a}').replace('{z}', dvZeitText(x.ms)).replace('{a}', dvZeitText(A));
+        : dvAmLimit(st) ? t('Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}').replace('{z}', zielTxt).replace('{a}', dvZeitText(A))
+          : t('Drivatar aktiv: Ziel {z}, gefahren {a}').replace('{z}', zielTxt).replace('{a}', dvZeitText(A));
       d.appendChild(p);
     }
   }
-  // v1.9.14: eine Zeile zum Charakter: Herkunft, Brems-/Gaspunkte (Teile mit deutlicher Tempoform), Streuung je Runde.
+  // v1.9.14 / v2.1.40: eine Zeile zum Charakter: Herkunft, Uebertragung (falls geschaetzt), Brems-/Gaspunkte, Streuung je Runde.
   function dvCharakterText(x, tiles) {
     const teile = [];
+    if (x && x.geschaetzt) {
+      const pTxt = dvProfilKurzText(x);
+      if (pTxt) teile.push(pTxt);
+    }
     const h = dvHerkunftText(x);
     if (h) teile.push(t('Herkunft') + ': ' + h);
     const ch = dvCharakterFuer(x, tiles || currentTrackTiles || []);
@@ -225977,6 +226846,203 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (merkSkStrecke === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkSkStrecke);
       stSkZurueck(m);
     }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- VIRTUELL v2.1.40: GARAGE RECHTS BEREINIGT & GRUPPIERT + 2D-CONTROLLER-NAVIGATION MIT X-AKTIVIERUNG ----
+  stAdd('Virtuell v2.1.40: Garage ohne Auto/Lackierung/Strecke rechts, Auto vor Umgebung gruppiert, 2D-Controller-Navigation & X zum Aendern', () => {
+    const f = [], mass = [];
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkSt = localStorage.getItem(VF_STRECKE_STORE);
+    const merkTz = typeof vfTageszeit === 'function' ? vfTageszeit().id : null;
+    const merkHand = typeof vfHandling === 'function' ? vfHandling() : null;
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfHandlingSetzen('librecorsa');
+      vfGarageZeigen();
+      const opt = $('vg-optionen'), vor = $('vg-vorschau');
+      if (!opt || !vor) return { ok: false, mass: 'Garage DOM fehlt' };
+      // 1. Rechts kein Auto, Lackierung, Strecke
+      const titel = [...opt.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+      for (const weg of ['Auto', 'Lackierung', 'Strecke']) {
+        if (titel.indexOf(t(weg)) >= 0) f.push('Verbotene Zeile rechts noch vorhanden: ' + weg);
+      }
+      if (!vor.querySelector('.vf-vorschau[data-vf-auto-wahl]')) f.push('Vorschaubild-Wahl links fehlt');
+      // 2. Gruppen: erst Auto, darunter Umgebung
+      const koepfe = [...opt.querySelectorAll('.vg-gruppe-titel')].map((h) => h.dataset.vgGruppe);
+      if (koepfe.join(',') !== 'auto,umgebung') f.push('Gruppenkoepfe falsch: ' + koepfe.join(','));
+      const gruppenFolge = [...opt.querySelectorAll('.gk-zeile, .vf-opt-weiter')].map((el) => el.dataset.vgGruppe);
+      const ersterUmg = gruppenFolge.indexOf('umgebung');
+      const letzterAuto = gruppenFolge.lastIndexOf('auto');
+      if (ersterUmg < 0 || letzterAuto < 0 || !(letzterAuto < ersterUmg)) {
+        f.push('Auto- und Umgebungspunkte gemischt: ' + gruppenFolge.join(','));
+      }
+      const zSprit = opt.querySelector('[data-feld="sprit"]');
+      const zReif = opt.querySelector('[data-feld="reifen-verschleiss"]');
+      if (!zSprit || !zReif || zSprit.dataset.vgGruppe !== 'auto' || zReif.dataset.vgGruppe !== 'auto') {
+        f.push('Tankverbrauch/Reifenverschleiss nicht in Gruppe Auto');
+      }
+      // 3. 2D-Controller-Navigation & X-Aktivierung
+      menuNavEnsureContext();
+      const rows = () => menuNavRows();
+      const cur = () => rows()[menuNavIndex] || null;
+      const seite = (dir) => { menuNavSeitwaerts(dir, true); menuNavAdjustGehalten(dir, false); };
+      // Kopfzeile erreichbar und links <-> rechts schaltbar
+      const iZur = rows().findIndex((r) => r.vgKey === 'vg-zurueck');
+      const iEin = rows().findIndex((r) => r.vgKey === 'vg-einstellungen');
+      if (iZur < 0 || iEin < 0) f.push('Kopfzeile nicht in menuNavRows');
+      else {
+        menuNavIndex = iZur; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+        seite('right');
+        if (!cur() || cur().vgKey !== 'vg-einstellungen') f.push('Kopf rechts springt nicht auf Optionen Virtuell: ' + (cur() && cur().vgKey));
+        seite('left');
+        if (!cur() || cur().vgKey !== 'vg-zurueck') f.push('Kopf links springt nicht auf Fahren: ' + (cur() && cur().vgKey));
+      }
+      // Links <-> Rechts zwischen Vorschau und Optionen ohne versehentliche Wertaenderung
+      const iVor = rows().findIndex((r) => r.vgKey === 'vf-vorschau');
+      if (iVor < 0) f.push('Vorschau nicht in menuNavRows');
+      else if (menuNavVGarageZweispaltig()) {
+        menuNavIndex = iVor; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+        const tzVorher = vfTageszeit().id;
+        seite('right');
+        if (!cur() || cur().vgZone !== 'rechts') f.push('Rechts von Vorschau bleibt in Zone ' + (cur() && cur().vgZone));
+        seite('left');
+        if (!cur() || cur().vgZone !== 'links') f.push('Links von Optionen (unbewaffnet) wechselt nicht nach links: ' + (cur() && cur().vgZone));
+        if (vfTageszeit().id !== tzVorher) f.push('Unbewaffnetes Links/Rechts hat Tageszeit veraendert');
+      }
+      // X bewaffnet eine Einstellungszeile, erst dann aendert Rechts den Wert und haelt Fokus + Armed-Zustand
+      const iTz = rows().findIndex((r) => r.el && r.el.dataset && r.el.dataset.feld === 'tageszeit');
+      if (iTz < 0) f.push('Tageszeit nicht in menuNavRows');
+      else {
+        menuNavIndex = iTz; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+        const tz0 = vfTageszeit().id;
+        seite('right');
+        if (vfTageszeit().id !== tz0) f.push('Rechts ohne X hat Tageszeit verstellt');
+        // X druecken -> armed
+        menuNavIndex = rows().findIndex((r) => r.el && r.el.dataset && r.el.dataset.feld === 'tageszeit');
+        menuNavActivate();
+        if (!menuNavArmed) f.push('X bewaffnet Tageszeit nicht');
+        if (!cur() || !cur().el.classList.contains('menu-nav-armed')) f.push('menu-nav-armed Klasse fehlt');
+        seite('right');
+        if (vfTageszeit().id === tz0) f.push('Rechts nach X verstellt Tageszeit nicht');
+        if (!menuNavArmed) f.push('Armed-Zustand ging beim Neuzeichnen verloren');
+        if (!cur() || cur().el.dataset.feld !== 'tageszeit') f.push('Fokus sprang beim Aendern weg: ' + (cur() && cur().vgKey));
+        // Kreis (konsoleZurueck) beendet Aendern statt die Garage zu verlassen
+        if (!konsoleZurueck() || !vfGarageSeiteOffen() || menuNavArmed) f.push('Kreis im Armed-Modus verlaesst Garage oder loest nicht ab');
+        // X erneut: bewaffnen und wieder abwaehlen
+        menuNavActivate();
+        if (!menuNavArmed) f.push('Zweites X bewaffnet nicht');
+        menuNavActivate();
+        if (menuNavArmed) f.push('X loest Armed-Modus nicht wieder auf');
+      }
+      mass.push('Gruppen=' + koepfe.join('/') + ', Zeilen=' + titel.length + ', 2D+X ok');
+    } finally {
+      menuNavArmed = false;
+      if (merkSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkSt);
+      if (merkTz !== null && typeof vfTageszeitSetzen === 'function') vfTageszeitSetzen(merkTz);
+      if (merkHand) vfHandlingSetzen(merkHand);
+      if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm);
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- DRIVATAR v2.1.40: STRECKENUEBERGREIFENDE DRIVATARE & AUSWAHL-POPUP MIT GESCHAETZTER ZEIT ----
+  stAdd('Drivatar v2.1.40: Streckenuebergreifende Drivatare (Transfer-Modell) & Auswahl-Popup mit geschaetzter Zeit', () => {
+    const f = [], mass = [];
+    let roh = null;
+    try { roh = localStorage.getItem(DV_STORE); } catch (e) { roh = null; }
+    const merkVfDv = localStorage.getItem(VF_DV_STORE);
+    const merkVfWahl = localStorage.getItem(VF_DV_WAHL_STORE);
+    const merkTiles = currentTrackTiles;
+    const fKi = kiTestRahmen((fe, car) => {
+      localStorage.removeItem(DV_STORE); dvDaten = null;
+      localStorage.removeItem(VF_DV_STORE); localStorage.removeItem(VF_DV_WAHL_STORE);
+      // Strecke A: schnelle Person (Faktor ~0,82 zur Referenz) mit Brems-/Gas-Proben & Runden
+      const tilesA = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const rzA = dvRefZeiten(tilesA), tA = [0];
+      const hA = rzA.ref.map((rf, k) => Math.round(rf * (rzA.kats[k] === 'haarnadel' ? 0.92 : 0.80)));
+      for (let k = 1; k < tilesA.length; k++) tA.push(tA[k - 1] + hA[k - 1]);
+      const msA = tA[tilesA.length - 1] + hA[tilesA.length - 1];
+      const spA = { v: 1, code: trackToCode(tilesA, 0), n: tilesA.length, ms: msA, teile: tA, proben: dvTestProben(tA, msA, 0.14, 12) };
+      const xSchnell = dvAusSpur(spA, 'Lukas', 'gLukas', 'online', { liste: 'community|c1', runden: [msA, msA + 120, msA - 90, msA + 60] });
+      // Strecke B: langsamere Person (Faktor ~1,12 zur Referenz) auf einem Oval ohne Haarnadeln
+      const tilesB = codeToTrack('SR3G2R3G').tiles;
+      const rzB = dvRefZeiten(tilesB), tB = [0];
+      const hB = rzB.ref.map((rf) => Math.round(rf * 1.12));
+      for (let k = 1; k < tilesB.length; k++) tB.push(tB[k - 1] + hB[k - 1]);
+      const msB = tB[tilesB.length - 1] + hB[tilesB.length - 1];
+      dvAusSpur({ v: 1, code: trackToCode(tilesB, 0), n: tilesB.length, ms: msB, teile: tB }, 'Mira', 'gMira', 'online', { liste: 'strecke|b' });
+      // Strecke C: fuer beide komplett UNBEKANNTE Strecke mit Geraden, Kurven und Haarnadel
+      const tilesC = codeToTrack('SG3HG2R3G2R3').tiles;
+      currentTrackTiles = tilesC;
+      // 1. dvFuerStrecke bleibt exakt-only, dvAlleFuerStrecke liefert beide uebertragen & sortiert
+      if (dvFuerStrecke(tilesC).length !== 0) fe.push('dvFuerStrecke enthaelt fremde Strecken');
+      const alleC = dvAlleFuerStrecke(tilesC);
+      if (alleC.length !== 2) { fe.push('dvAlleFuerStrecke(C): ' + alleC.length + ' statt 2'); return; }
+      const pLukas = alleC.find((x) => x.fahrer === 'Lukas'), pMira = alleC.find((x) => x.fahrer === 'Mira');
+      if (!pLukas || !pMira || !pLukas.geschaetzt || !pMira.geschaetzt) fe.push('Uebertragene Drivatare nicht als geschaetzt markiert');
+      if (!(pLukas.ms < pMira.ms)) fe.push('Schnellere Person nicht schneller geschaetzt: ' + pLukas.ms + ' vs ' + pMira.ms);
+      if (alleC[0].fahrer !== 'Lukas') fe.push('Reihenfolge nicht schnellster zuerst');
+      if (pLukas.teile.length !== tilesC.length || pLukas.teile[0] !== 0) fe.push('Uebertragene Teilzeiten ungueltig');
+      if (!pLukas.ch || !(pLukas.ch.streu > 0)) fe.push('Streuung wurde nicht uebertragen');
+      // 2. Selbstkonsistenz: Projektion von Lukas auf seine eigene Strecke A trifft innerhalb 5 %
+      const selbstA = dvUebertragen([xSchnell], tilesA);
+      const abwSelbst = Math.abs(selbstA.ms / msA - 1);
+      if (!(abwSelbst < 0.05)) fe.push('Selbstkonsistenz ' + (abwSelbst * 100).toFixed(1) + ' % daneben');
+      // 3. Streckenwechsel behaelt gewaehlte Person (A -> C ueber Personenschluessel)
+      dvWahlSetzen(car, xSchnell.id);
+      const wC = dvWahl(car, tilesC);
+      if (!wC || wC.fahrer !== 'Lukas' || !wC.geschaetzt) fe.push('dvWahl folgt Person beim Streckenwechsel nicht');
+      // 4. Virtuelle NPCs nutzen uebertragene Drivatare auf unbekannter Strecke C
+      const vL = vfDvListe(tilesC, false, '');
+      if (vL.length !== 2 || !vL[0].geschaetzt) fe.push('vfDvListe liefert keine uebertragenen Drivatare: ' + vL.length);
+      const vZ = vfDvZustand(vL[0], tilesC);
+      if (!vZ || vZ.h.length !== tilesC.length) fe.push('vfDvZustand scheitert bei uebertragenem Drivatar');
+      // 5. Klick auf Drivatar im KI-Fenster oeffnet Auswahl-Popup mit geschaetzter Zeit
+      dvWahlSetzen(car, null);
+      kiOeffnen(car);
+      const zDv = $('ki-dialog').querySelector('[data-feld="drivatar"]');
+      if (!zDv) { fe.push('Drivatar-Zeile im KI-Fenster fehlt'); return; }
+      zDv.querySelector('b').click();
+      if (!dvAuswahlOffen()) fe.push('Klick auf Drivatar oeffnet Auswahl-Popup nicht');
+      const pop = $('dv-wahl-popup');
+      const eintraege = pop ? [...pop.querySelectorAll('.dv-wahl-eintrag[data-dv-pk]')] : [];
+      if (eintraege.length !== 2) fe.push('Popup zeigt ' + eintraege.length + ' statt 2 Drivatare');
+      if (eintraege.some((b) => b.textContent.indexOf('~') < 0 || b.textContent.indexOf(t('Geschätzt')) < 0)) {
+        fe.push('Popup zeigt geschaetzte Zeit/Badge nicht');
+      }
+      if (menuNavContainer() !== pop) fe.push('menuNavContainer nicht auf dv-wahl-popup');
+      // Mira im Popup waehlen -> uebernommen & Popup zu
+      const bMira = eintraege.find((b) => b.textContent.indexOf('Mira') >= 0);
+      if (!bMira) fe.push('Mira fehlt im Popup');
+      else {
+        bMira.click();
+        if (dvAuswahlOffen()) fe.push('Popup schliesst nach Wahl nicht');
+        const gew = dvWahl(car, tilesC);
+        if (!gew || gew.fahrer !== 'Mira' || !gew.geschaetzt) fe.push('Popup-Wahl nicht uebernommen');
+        if ($('ki-dialog').querySelector('[data-feld="drivatar"] b').textContent.indexOf('~') < 0) fe.push('KI-Zeile zeigt ~Zeit nicht');
+      }
+      // Escape / Kreis schliesst Popup
+      zDv.querySelector('b').click();
+      if (!konsoleZurueck() || dvAuswahlOffen()) fe.push('Kreis schliesst Drivatar-Popup nicht');
+      // 6. Virtuelles Popup: Drivatar anpinnen wirkt auf vfDvListe
+      dvAuswahlOeffnen(null);
+      if (!dvAuswahlOffen()) fe.push('Virtuelles Drivatar-Popup oeffnet nicht');
+      const bVirtMira = [...$('dv-wahl-popup').querySelectorAll('.dv-wahl-eintrag[data-dv-pk]')].find((b) => b.textContent.indexOf('Mira') >= 0);
+      if (bVirtMira) bVirtMira.click();
+      const vPin = vfDvListe(tilesC, false, '');
+      if (vPin.length !== 1 || vPin[0].fahrer !== 'Mira') fe.push('Virtuelles Anpinnen greift nicht: ' + vPin.map((x) => x.fahrer).join(','));
+      dvAuswahlSchliessen();
+      mass.push('Lukas ~' + dvZeitText(pLukas.ms) + ', Mira ~' + dvZeitText(pMira.ms) + ', Selbst-Abw ' + (abwSelbst * 100).toFixed(1) + '%');
+    });
+    f.push(...fKi);
+    try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
+    if (merkVfDv === null) localStorage.removeItem(VF_DV_STORE); else localStorage.setItem(VF_DV_STORE, merkVfDv);
+    if (merkVfWahl === null) localStorage.removeItem(VF_DV_WAHL_STORE); else localStorage.setItem(VF_DV_WAHL_STORE, merkVfWahl);
+    currentTrackTiles = merkTiles;
+    dvDaten = null;
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 

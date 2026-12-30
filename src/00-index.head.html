@@ -4825,9 +4825,23 @@
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 auto; min-height: 44px; font-size: 1.05em; }
   .vg-optionen { min-width: 0; }
   .vg-optionen .gar-a-titel { margin-top: 0; }
-  .vg-optionen .gk-zeile { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); align-items: center; gap: 4px 8px; }
+  .vg-optionen .vg-gruppe-titel { margin: 14px 0 6px; padding: 5px 10px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.03));
+    border-left: 3px solid var(--k-blau); font-size: 12.5px; letter-spacing: .1em; color: #f3f4f6; }
+  .vg-optionen .vg-gruppe-titel:first-child { margin-top: 0; }
+  .vg-optionen .vf-opt-weiter { margin: 8px 0 2px; }
+  .vg-optionen .gk-zeile { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); align-items: center; gap: 4px 8px;
+    border-radius: 8px; transition: background .12s ease, box-shadow .12s ease; }
   .vg-optionen .gk-w { flex-wrap: wrap; justify-content: center; }
   .vg-optionen .gk-w > b { width: auto; flex: 1 1 6em; min-width: 0; }
+  #tab-vgarage .gk-zeile.menu-nav-sel { background: rgba(0,163,224,.14); outline: 2px solid var(--k-blau); outline-offset: -1px; }
+  #tab-vgarage .gk-zeile.menu-nav-armed { background: rgba(61,220,132,.18); outline: 3px solid var(--good, #3ddc84);
+    outline-offset: -1px; box-shadow: 0 0 12px rgba(61,220,132,.26); }
+  #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > button { color: var(--good, #3ddc84); transform: scale(1.22); }
+  #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > b { color: #fff; }
+  #tab-vgarage .vg-zurueck.menu-nav-sel, #tab-vgarage .vf-opt-weiter.menu-nav-sel,
+  #tab-vgarage .vf-los-zeile button.menu-nav-sel, #tab-vgarage .vg-gyro-badge.menu-nav-sel {
+    outline: 3px solid var(--k-blau); outline-offset: 2px; border-radius: 8px; }
   .vg-optionen .vf-lack-palette { display: flex; flex-wrap: wrap; justify-content: center; flex: 1 1 100%; margin: 4px 0 0; }
   .vg-vorschau .vf-los-zeile .vf-hilfe { flex: 0 0 44px; min-height: 44px; }
   @media (orientation: portrait) {
@@ -6760,7 +6774,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.39</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.40</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8192,6 +8206,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Virtuelle Garage (Layout &amp; Controller) und strecken&uuml;bergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links &uuml;ber das Vorschaubild, Strecke auf FAHREN). Die &uuml;brigen Einstellungen sind klar in zwei Bl&ouml;cke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschlei&szlig;), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) w&auml;hlt eine Einstellungszeile zum &Auml;ndern per Links/Rechts an (X oder Kreis beendet das &Auml;ndern). Drivatare k&ouml;nnen jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten f&uuml;r jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf &bdquo;Drivatar&ldquo; &ouml;ffnet eine Auswahl mit gemessenen und gesch&auml;tzten Rundenzeiten.</li>
         <li>Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch f&uuml;r Sportwagen (Supercars &amp; Sportwagen); auf allen &uuml;brigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt nat&uuml;rlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern f&uuml;r echtes und virtuelles Fahren zuverl&auml;ssig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).</li>
         <li>Fahrgef&uuml;hl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne k&uuml;nstliche Leistungs-, Brems- oder Lenkzuschl&auml;ge. Lenkung (Ackermann-Kr&uuml;mmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45&deg;), Beschleunigung, Bremsen, Pedalkennlinien und serienm&auml;&szlig;iges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Ma&szlig;stab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), w&auml;hrend virtuelle Autos ihr volles reales Spitzentempo erreichen.</li>
         <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>

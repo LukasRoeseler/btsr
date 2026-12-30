@@ -5279,11 +5279,40 @@
   // Nicht unter Gelb und in der Einfuehrungsrunde (1); nur gebaute Strecken in normaler Richtung (sonst passen die Teile
   // nicht). Schalter in der Garage bei den NPCs, ab Werk an (ohne passenden Drivatar aendert sich nichts).
   const VF_DV_STORE = 'omegasim-vf-drivatar';
+  const VF_DV_WAHL_STORE = 'omegasim-vf-drivatar-wahl';
   const VF_DV_GRENZE = [0.5, 2.0];
   function vfDvAn() { try { return localStorage.getItem(VF_DV_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfDvGepinnt() {
+    try {
+      const a = JSON.parse(localStorage.getItem(VF_DV_WAHL_STORE) || '[]');
+      return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : [];
+    } catch (e) { return []; }
+  }
+  function vfDvGepinntSetzen(liste) {
+    try {
+      const clean = Array.isArray(liste) ? [...new Set(liste.filter((x) => typeof x === 'string' && x))] : [];
+      if (clean.length) localStorage.setItem(VF_DV_WAHL_STORE, JSON.stringify(clean));
+      else localStorage.removeItem(VF_DV_WAHL_STORE);
+    } catch (e) { /* egal */ }
+  }
+  function vfDvGepinntUmschalten(pk) {
+    if (!pk) return;
+    const alt = vfDvGepinnt();
+    const i = alt.indexOf(pk);
+    if (i >= 0) alt.splice(i, 1); else alt.push(pk);
+    vfDvGepinntSetzen(alt);
+  }
   function vfDvListe(tiles, gegen, frei) {
-    if (!vfDvAn() || frei || gegen || typeof dvFuerStrecke !== 'function' || !tiles || tiles.length < 3) return [];
-    try { return dvFuerStrecke(tiles); } catch (e) { return []; }
+    if (!vfDvAn() || frei || gegen || !tiles || tiles.length < 3) return [];
+    const fn = typeof dvAlleFuerStrecke === 'function' ? dvAlleFuerStrecke : (typeof dvFuerStrecke === 'function' ? dvFuerStrecke : null);
+    if (!fn) return [];
+    try {
+      const alle = fn(tiles);
+      const gepinnt = vfDvGepinnt();
+      if (!gepinnt.length || typeof dvPersonKey !== 'function') return alle;
+      const gewaehlt = alle.filter((x) => gepinnt.indexOf(dvPersonKey(x)) >= 0);
+      return gewaehlt.length ? gewaehlt : alle;
+    } catch (e) { return []; }
   }
   function vfDvZustand(x, tiles) {
     const z = typeof dvTeile === 'function' ? dvTeile(x, tiles) : null, n = tiles.length;
@@ -17474,9 +17503,27 @@
     if (vg && livree === vg) return p + 'vorschau.webp';
     return (VF_LIVREES[id] && VF_LIVREES[id].some(([x]) => x === livree)) ? p + 'vorschau_' + livree + '.webp' : p + 'vorschau.webp';
   }
+  // v2.1.40: Rechte Spalte der virtuellen Garage ohne Auto/Lackierung/Strecke, klar getrennt in Auto und Umgebung.
+  const VF_GARAGE_ENTFERNT = ['Auto', 'Lackierung', 'Strecke'];
+  const VF_GARAGE_AUTO_REIHENFOLGE = [
+    'Handling',
+    'Traktionskontrolle (Simulation)',
+    'ABS (Simulation)',
+    'Reifen',
+    'Tankverbrauch',
+    'Reifenverschleiß',
+  ];
+  const VF_GARAGE_UMGEBUNG_REIHENFOLGE = [
+    'Tageszeit',
+    'Himmel',
+    'Wetter',
+    'NPCs',
+    'Gegnerfeld',
+  ];
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
     if (!host || !vor) return;
+    const navStand = typeof menuNavVGarageStand === 'function' ? menuNavVGarageStand() : null;
     const y = host.scrollTop;
     host.innerHTML = '';
     vfGarageOptionen(host);
@@ -17485,22 +17532,14 @@
     // Tageszeit und Himmel stehen jetzt auch in der Garage (zusaetzlich zu Optionen > Darstellung).
     // v1.7.115: NPC-Staerke, Drivatare und NPC-Boxenstopps stehen unter Optionen > Virtuelle NPCs, die Anzahl bleibt hier,
     // darunter ein Knopf zur NPC-Seite.
+    // v2.1.40: Auto, Lackierung und Strecke nicht mehr rechts doppeln (Fahrzeug/Lackierung links ueber Vorschaubild,
+    // Strecke auf FAHREN); uebrige Punkte klar in Auto und Umgebung gruppieren und untereinander ordnen.
     const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const flugAn = typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
     const auchGarage = rallyeAn ? [] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld'];
-    vfZeilenWahl(host, VF_OPT_FAHRT.concat(VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
-    {
-      const npcZ = vfZeilenWahl(host, ['Gegnerfeld'])[0] || vfZeilenWahl(host, ['NPCs'])[0];
-      if (npcZ) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'vf-opt-weiter';
-        b.dataset.ziel = 'opt-vnpc';
-        b.textContent = t('Virtuelle NPCs') + ' ▸';
-        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vnpc'); else if (typeof showSubpage === 'function') showSubpage('opt-vnpc'); });
-        npcZ.after(b);
-      }
-    }
+    vfZeilenWahl(host, VF_GARAGE_ENTFERNT.concat(
+      VF_OPT_FAHRT, VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC,
+    ).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
     vor.innerHTML = '';
     // v1.6.56 BESTELLT: "Mach einfach den ganzen Hintergrund durchsichtig und die Menue-Hintergrundfarbe ist dann da" -
     // kein Boden mehr hinter dem Bild, nur das transparente Auto bzw. der Hubschrauber.
@@ -17527,8 +17566,59 @@
     vfSteckbriefZeigen(vor, vfAutoWahl());
     const los = host.querySelector('.vf-los-zeile');
     if (los) vor.appendChild(los);
+    // Uebrige Zeilen rechts in zwei klare Gruppen ordnen: erst Auto, darunter Umgebung.
+    const autoTitel = VF_GARAGE_AUTO_REIHENFOLGE.map((x) => t(x));
+    const umgTitel = VF_GARAGE_UMGEBUNG_REIHENFOLGE.map((x) => t(x));
+    const alleZeilen = [...host.children].filter((z) => z.classList.contains('gk-zeile') || z.classList.contains('opt-row'));
+    const autoZeilen = [], umgZeilen = [];
+    alleZeilen.forEach((z) => {
+      const titel = vfZeileTitel(z);
+      const iu = umgTitel.indexOf(titel);
+      if (iu >= 0) {
+        z.dataset.vgKey = 'umg:' + VF_GARAGE_UMGEBUNG_REIHENFOLGE[iu];
+        z.dataset.vgGruppe = 'umgebung';
+        umgZeilen.push({ i: iu, z });
+      } else {
+        const ia = autoTitel.indexOf(titel);
+        z.dataset.vgKey = 'auto:' + (ia >= 0 ? VF_GARAGE_AUTO_REIHENFOLGE[ia] : (z.dataset.feld || titel));
+        z.dataset.vgGruppe = 'auto';
+        autoZeilen.push({ i: ia >= 0 ? ia : 999, z });
+      }
+    });
+    autoZeilen.sort((a, b) => a.i - b.i);
+    umgZeilen.sort((a, b) => a.i - b.i);
+    host.innerHTML = '';
+    const gruppeKopf = (schluessel, id) => {
+      const h = document.createElement('h3');
+      h.className = 'gar-a-titel vg-gruppe-titel';
+      h.dataset.vgGruppe = id;
+      h.textContent = t(schluessel);
+      return h;
+    };
+    if (autoZeilen.length) {
+      host.appendChild(gruppeKopf('Auto', 'auto'));
+      autoZeilen.forEach((x) => host.appendChild(x.z));
+    }
+    if (umgZeilen.length) {
+      host.appendChild(gruppeKopf('Umgebung', 'umgebung'));
+      umgZeilen.forEach((x) => host.appendChild(x.z));
+      const npcZ = umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:Gegnerfeld')
+        || umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:NPCs');
+      if (npcZ) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-opt-weiter';
+        b.dataset.ziel = 'opt-vnpc';
+        b.dataset.vgKey = 'ziel:opt-vnpc';
+        b.dataset.vgGruppe = 'umgebung';
+        b.textContent = t('Virtuelle NPCs') + ' ▸';
+        b.addEventListener('click', () => { if (typeof konsoleZeige === 'function') konsoleZeige('options', 'opt-vnpc'); else if (typeof showSubpage === 'function') showSubpage('opt-vnpc'); });
+        npcZ.z.after(b);
+      }
+    }
     host.scrollTop = y;
     if (host.querySelector('.opt-label small:not(.opt-info-versteckt)') && typeof optInfoEinrichten === 'function') optInfoEinrichten();
+    if (navStand && typeof menuNavVGarageWiederherstellen === 'function') menuNavVGarageWiederherstellen(navStand);
   }
   // STECKBRIEF (WIP, BESTELLT Gnen54 06.12.2026: "Steckbrief der Fahrzeuge, damit der Fahrer weiss, mit welchem
   // Fahrverhalten er zu rechnen hat"). Unter dem Vorschaubild der Garage: Lenkung, Gewicht und Kurvenlage als
@@ -18044,16 +18134,21 @@
         z.dataset.feld = 'npc-stufe';
         rechts.appendChild(z);
       }
-      // v1.7.86: Drivatare fuer die virtuellen NPCs (Namen der Personen, die mitfahren).
+      // v1.7.86 / v2.1.40: Drivatare fuer die virtuellen NPCs (inkl. streckenuebergreifend geschaetzter Drivatare & Auswahl-Popup).
       {
         const an = vfDvAn();
         const L = an ? vfDvListe(currentTrackTiles, vfGegenAn(), vfFreiWahl() !== '').slice(0, nNpc) : [];
-        const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map((x) => x.fahrer).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
+        const kurz = (x) => x.fahrer + (typeof dvZeitText === 'function' ? ' (' + (x.geschaetzt ? '~' : '') + dvZeitText(x.ms) + ')' : '');
+        const wert = !an ? t('Aus') : L.length ? t('An') + ': ' + L.map(kurz).join(', ') : t('An') + ' (' + t('keiner für diese Strecke') + ')';
         const w = () => { try { localStorage.setItem(VF_DV_STORE, an ? 'aus' : 'an'); } catch (e) { /* egal */ } vfGarageNeu(); };
         const z = garWertZeile(t('Drivatare'), wert, w, w);
         const l = z.querySelector('.gk-l'); l.classList.add('opt-label');
-        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: je NPC ein Drivatar dieser Strecke (schnellster zuerst), aus der schnellsten Runde mit den Zeiten je Bahnteil. Der NPC fährt auf jedem Teil so schnell, dass er dort die Zeit der Person erreicht, ab der ersten Runde, und misst nach. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
+        l.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Die NPCs fahren im Rhythmus echter Personen: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Wert öffnet die Auswahl mit geschätzter Rundenzeit. Ersetzt für diese NPCs die NPC-Stärke. Nur gebaute Strecken in normaler Richtung. Drivatare entstehen beim Hochladen von Zeiten (Optionen > Online).') + '</small>');
         z.dataset.feld = 'npc-drivatar';
+        const bVal = z.querySelector('b');
+        if (bVal && typeof dvAuswahlOeffnen === 'function') bVal.onclick = (e) => { e.stopPropagation(); dvAuswahlOeffnen(null); };
+        z.onclick = (e) => { if (!e.target.closest('button') && typeof dvAuswahlOeffnen === 'function') dvAuswahlOeffnen(null); };
+        z._bestaetigen = () => { if (typeof dvAuswahlOeffnen === 'function') dvAuswahlOeffnen(null); };
         rechts.appendChild(z);
       }
       // v1.7.115: Boxenstopps der virtuellen NPCs (ab Werk an).

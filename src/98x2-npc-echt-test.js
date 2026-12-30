@@ -609,3 +609,200 @@
     }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
+
+  // ---- VIRTUELL v2.1.40: GARAGE RECHTS BEREINIGT & GRUPPIERT + 2D-CONTROLLER-NAVIGATION MIT X-AKTIVIERUNG ----
+  stAdd('Virtuell v2.1.40: Garage ohne Auto/Lackierung/Strecke rechts, Auto vor Umgebung gruppiert, 2D-Controller-Navigation & X zum Aendern', () => {
+    const f = [], mass = [];
+    const merkTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    const merkFm = localStorage.getItem(FAHR_MODUS_STORE);
+    const merkSt = localStorage.getItem(VF_STRECKE_STORE);
+    const merkTz = typeof vfTageszeit === 'function' ? vfTageszeit().id : null;
+    const merkHand = typeof vfHandling === 'function' ? vfHandling() : null;
+    try {
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfHandlingSetzen('librecorsa');
+      vfGarageZeigen();
+      const opt = $('vg-optionen'), vor = $('vg-vorschau');
+      if (!opt || !vor) return { ok: false, mass: 'Garage DOM fehlt' };
+      // 1. Rechts kein Auto, Lackierung, Strecke
+      const titel = [...opt.querySelectorAll('.gk-zeile')].map((z) => vfZeileTitel(z));
+      for (const weg of ['Auto', 'Lackierung', 'Strecke']) {
+        if (titel.indexOf(t(weg)) >= 0) f.push('Verbotene Zeile rechts noch vorhanden: ' + weg);
+      }
+      if (!vor.querySelector('.vf-vorschau[data-vf-auto-wahl]')) f.push('Vorschaubild-Wahl links fehlt');
+      // 2. Gruppen: erst Auto, darunter Umgebung
+      const koepfe = [...opt.querySelectorAll('.vg-gruppe-titel')].map((h) => h.dataset.vgGruppe);
+      if (koepfe.join(',') !== 'auto,umgebung') f.push('Gruppenkoepfe falsch: ' + koepfe.join(','));
+      const gruppenFolge = [...opt.querySelectorAll('.gk-zeile, .vf-opt-weiter')].map((el) => el.dataset.vgGruppe);
+      const ersterUmg = gruppenFolge.indexOf('umgebung');
+      const letzterAuto = gruppenFolge.lastIndexOf('auto');
+      if (ersterUmg < 0 || letzterAuto < 0 || !(letzterAuto < ersterUmg)) {
+        f.push('Auto- und Umgebungspunkte gemischt: ' + gruppenFolge.join(','));
+      }
+      const zSprit = opt.querySelector('[data-feld="sprit"]');
+      const zReif = opt.querySelector('[data-feld="reifen-verschleiss"]');
+      if (!zSprit || !zReif || zSprit.dataset.vgGruppe !== 'auto' || zReif.dataset.vgGruppe !== 'auto') {
+        f.push('Tankverbrauch/Reifenverschleiss nicht in Gruppe Auto');
+      }
+      // 3. 2D-Controller-Navigation & X-Aktivierung
+      menuNavEnsureContext();
+      const rows = () => menuNavRows();
+      const cur = () => rows()[menuNavIndex] || null;
+      const seite = (dir) => { menuNavSeitwaerts(dir, true); menuNavAdjustGehalten(dir, false); };
+      // Kopfzeile erreichbar und links <-> rechts schaltbar
+      const iZur = rows().findIndex((r) => r.vgKey === 'vg-zurueck');
+      const iEin = rows().findIndex((r) => r.vgKey === 'vg-einstellungen');
+      if (iZur < 0 || iEin < 0) f.push('Kopfzeile nicht in menuNavRows');
+      else {
+        menuNavIndex = iZur; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+        seite('right');
+        if (!cur() || cur().vgKey !== 'vg-einstellungen') f.push('Kopf rechts springt nicht auf Optionen Virtuell: ' + (cur() && cur().vgKey));
+        seite('left');
+        if (!cur() || cur().vgKey !== 'vg-zurueck') f.push('Kopf links springt nicht auf Fahren: ' + (cur() && cur().vgKey));
+      }
+      // Links <-> Rechts zwischen Vorschau und Optionen ohne versehentliche Wertaenderung
+      const iVor = rows().findIndex((r) => r.vgKey === 'vf-vorschau');
+      if (iVor < 0) f.push('Vorschau nicht in menuNavRows');
+      else if (menuNavVGarageZweispaltig()) {
+        menuNavIndex = iVor; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+        const tzVorher = vfTageszeit().id;
+        seite('right');
+        if (!cur() || cur().vgZone !== 'rechts') f.push('Rechts von Vorschau bleibt in Zone ' + (cur() && cur().vgZone));
+        seite('left');
+        if (!cur() || cur().vgZone !== 'links') f.push('Links von Optionen (unbewaffnet) wechselt nicht nach links: ' + (cur() && cur().vgZone));
+        if (vfTageszeit().id !== tzVorher) f.push('Unbewaffnetes Links/Rechts hat Tageszeit veraendert');
+      }
+      // X bewaffnet eine Einstellungszeile, erst dann aendert Rechts den Wert und haelt Fokus + Armed-Zustand
+      const iTz = rows().findIndex((r) => r.el && r.el.dataset && r.el.dataset.feld === 'tageszeit');
+      if (iTz < 0) f.push('Tageszeit nicht in menuNavRows');
+      else {
+        menuNavIndex = iTz; menuNavGezeigt = true; menuNavArmed = false; menuNavRender();
+        const tz0 = vfTageszeit().id;
+        seite('right');
+        if (vfTageszeit().id !== tz0) f.push('Rechts ohne X hat Tageszeit verstellt');
+        // X druecken -> armed
+        menuNavIndex = rows().findIndex((r) => r.el && r.el.dataset && r.el.dataset.feld === 'tageszeit');
+        menuNavActivate();
+        if (!menuNavArmed) f.push('X bewaffnet Tageszeit nicht');
+        if (!cur() || !cur().el.classList.contains('menu-nav-armed')) f.push('menu-nav-armed Klasse fehlt');
+        seite('right');
+        if (vfTageszeit().id === tz0) f.push('Rechts nach X verstellt Tageszeit nicht');
+        if (!menuNavArmed) f.push('Armed-Zustand ging beim Neuzeichnen verloren');
+        if (!cur() || cur().el.dataset.feld !== 'tageszeit') f.push('Fokus sprang beim Aendern weg: ' + (cur() && cur().vgKey));
+        // Kreis (konsoleZurueck) beendet Aendern statt die Garage zu verlassen
+        if (!konsoleZurueck() || !vfGarageSeiteOffen() || menuNavArmed) f.push('Kreis im Armed-Modus verlaesst Garage oder loest nicht ab');
+        // X erneut: bewaffnen und wieder abwaehlen
+        menuNavActivate();
+        if (!menuNavArmed) f.push('Zweites X bewaffnet nicht');
+        menuNavActivate();
+        if (menuNavArmed) f.push('X loest Armed-Modus nicht wieder auf');
+      }
+      mass.push('Gruppen=' + koepfe.join('/') + ', Zeilen=' + titel.length + ', 2D+X ok');
+    } finally {
+      menuNavArmed = false;
+      if (merkSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkSt);
+      if (merkTz !== null && typeof vfTageszeitSetzen === 'function') vfTageszeitSetzen(merkTz);
+      if (merkHand) vfHandlingSetzen(merkHand);
+      if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else fahrModusSetzen(merkFm);
+      if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- DRIVATAR v2.1.40: STRECKENUEBERGREIFENDE DRIVATARE & AUSWAHL-POPUP MIT GESCHAETZTER ZEIT ----
+  stAdd('Drivatar v2.1.40: Streckenuebergreifende Drivatare (Transfer-Modell) & Auswahl-Popup mit geschaetzter Zeit', () => {
+    const f = [], mass = [];
+    let roh = null;
+    try { roh = localStorage.getItem(DV_STORE); } catch (e) { roh = null; }
+    const merkVfDv = localStorage.getItem(VF_DV_STORE);
+    const merkVfWahl = localStorage.getItem(VF_DV_WAHL_STORE);
+    const merkTiles = currentTrackTiles;
+    const fKi = kiTestRahmen((fe, car) => {
+      localStorage.removeItem(DV_STORE); dvDaten = null;
+      localStorage.removeItem(VF_DV_STORE); localStorage.removeItem(VF_DV_WAHL_STORE);
+      // Strecke A: schnelle Person (Faktor ~0,82 zur Referenz) mit Brems-/Gas-Proben & Runden
+      const tilesA = codeToTrack('SG2RLGR3LGHLGLJR4G3R2').tiles;
+      const rzA = dvRefZeiten(tilesA), tA = [0];
+      const hA = rzA.ref.map((rf, k) => Math.round(rf * (rzA.kats[k] === 'haarnadel' ? 0.92 : 0.80)));
+      for (let k = 1; k < tilesA.length; k++) tA.push(tA[k - 1] + hA[k - 1]);
+      const msA = tA[tilesA.length - 1] + hA[tilesA.length - 1];
+      const spA = { v: 1, code: trackToCode(tilesA, 0), n: tilesA.length, ms: msA, teile: tA, proben: dvTestProben(tA, msA, 0.14, 12) };
+      const xSchnell = dvAusSpur(spA, 'Lukas', 'gLukas', 'online', { liste: 'community|c1', runden: [msA, msA + 120, msA - 90, msA + 60] });
+      // Strecke B: langsamere Person (Faktor ~1,12 zur Referenz) auf einem Oval ohne Haarnadeln
+      const tilesB = codeToTrack('SR3G2R3G').tiles;
+      const rzB = dvRefZeiten(tilesB), tB = [0];
+      const hB = rzB.ref.map((rf) => Math.round(rf * 1.12));
+      for (let k = 1; k < tilesB.length; k++) tB.push(tB[k - 1] + hB[k - 1]);
+      const msB = tB[tilesB.length - 1] + hB[tilesB.length - 1];
+      dvAusSpur({ v: 1, code: trackToCode(tilesB, 0), n: tilesB.length, ms: msB, teile: tB }, 'Mira', 'gMira', 'online', { liste: 'strecke|b' });
+      // Strecke C: fuer beide komplett UNBEKANNTE Strecke mit Geraden, Kurven und Haarnadel
+      const tilesC = codeToTrack('SG3HG2R3G2R3').tiles;
+      currentTrackTiles = tilesC;
+      // 1. dvFuerStrecke bleibt exakt-only, dvAlleFuerStrecke liefert beide uebertragen & sortiert
+      if (dvFuerStrecke(tilesC).length !== 0) fe.push('dvFuerStrecke enthaelt fremde Strecken');
+      const alleC = dvAlleFuerStrecke(tilesC);
+      if (alleC.length !== 2) { fe.push('dvAlleFuerStrecke(C): ' + alleC.length + ' statt 2'); return; }
+      const pLukas = alleC.find((x) => x.fahrer === 'Lukas'), pMira = alleC.find((x) => x.fahrer === 'Mira');
+      if (!pLukas || !pMira || !pLukas.geschaetzt || !pMira.geschaetzt) fe.push('Uebertragene Drivatare nicht als geschaetzt markiert');
+      if (!(pLukas.ms < pMira.ms)) fe.push('Schnellere Person nicht schneller geschaetzt: ' + pLukas.ms + ' vs ' + pMira.ms);
+      if (alleC[0].fahrer !== 'Lukas') fe.push('Reihenfolge nicht schnellster zuerst');
+      if (pLukas.teile.length !== tilesC.length || pLukas.teile[0] !== 0) fe.push('Uebertragene Teilzeiten ungueltig');
+      if (!pLukas.ch || !(pLukas.ch.streu > 0)) fe.push('Streuung wurde nicht uebertragen');
+      // 2. Selbstkonsistenz: Projektion von Lukas auf seine eigene Strecke A trifft innerhalb 5 %
+      const selbstA = dvUebertragen([xSchnell], tilesA);
+      const abwSelbst = Math.abs(selbstA.ms / msA - 1);
+      if (!(abwSelbst < 0.05)) fe.push('Selbstkonsistenz ' + (abwSelbst * 100).toFixed(1) + ' % daneben');
+      // 3. Streckenwechsel behaelt gewaehlte Person (A -> C ueber Personenschluessel)
+      dvWahlSetzen(car, xSchnell.id);
+      const wC = dvWahl(car, tilesC);
+      if (!wC || wC.fahrer !== 'Lukas' || !wC.geschaetzt) fe.push('dvWahl folgt Person beim Streckenwechsel nicht');
+      // 4. Virtuelle NPCs nutzen uebertragene Drivatare auf unbekannter Strecke C
+      const vL = vfDvListe(tilesC, false, '');
+      if (vL.length !== 2 || !vL[0].geschaetzt) fe.push('vfDvListe liefert keine uebertragenen Drivatare: ' + vL.length);
+      const vZ = vfDvZustand(vL[0], tilesC);
+      if (!vZ || vZ.h.length !== tilesC.length) fe.push('vfDvZustand scheitert bei uebertragenem Drivatar');
+      // 5. Klick auf Drivatar im KI-Fenster oeffnet Auswahl-Popup mit geschaetzter Zeit
+      dvWahlSetzen(car, null);
+      kiOeffnen(car);
+      const zDv = $('ki-dialog').querySelector('[data-feld="drivatar"]');
+      if (!zDv) { fe.push('Drivatar-Zeile im KI-Fenster fehlt'); return; }
+      zDv.querySelector('b').click();
+      if (!dvAuswahlOffen()) fe.push('Klick auf Drivatar oeffnet Auswahl-Popup nicht');
+      const pop = $('dv-wahl-popup');
+      const eintraege = pop ? [...pop.querySelectorAll('.dv-wahl-eintrag[data-dv-pk]')] : [];
+      if (eintraege.length !== 2) fe.push('Popup zeigt ' + eintraege.length + ' statt 2 Drivatare');
+      if (eintraege.some((b) => b.textContent.indexOf('~') < 0 || b.textContent.indexOf(t('Geschätzt')) < 0)) {
+        fe.push('Popup zeigt geschaetzte Zeit/Badge nicht');
+      }
+      if (menuNavContainer() !== pop) fe.push('menuNavContainer nicht auf dv-wahl-popup');
+      // Mira im Popup waehlen -> uebernommen & Popup zu
+      const bMira = eintraege.find((b) => b.textContent.indexOf('Mira') >= 0);
+      if (!bMira) fe.push('Mira fehlt im Popup');
+      else {
+        bMira.click();
+        if (dvAuswahlOffen()) fe.push('Popup schliesst nach Wahl nicht');
+        const gew = dvWahl(car, tilesC);
+        if (!gew || gew.fahrer !== 'Mira' || !gew.geschaetzt) fe.push('Popup-Wahl nicht uebernommen');
+        if ($('ki-dialog').querySelector('[data-feld="drivatar"] b').textContent.indexOf('~') < 0) fe.push('KI-Zeile zeigt ~Zeit nicht');
+      }
+      // Escape / Kreis schliesst Popup
+      zDv.querySelector('b').click();
+      if (!konsoleZurueck() || dvAuswahlOffen()) fe.push('Kreis schliesst Drivatar-Popup nicht');
+      // 6. Virtuelles Popup: Drivatar anpinnen wirkt auf vfDvListe
+      dvAuswahlOeffnen(null);
+      if (!dvAuswahlOffen()) fe.push('Virtuelles Drivatar-Popup oeffnet nicht');
+      const bVirtMira = [...$('dv-wahl-popup').querySelectorAll('.dv-wahl-eintrag[data-dv-pk]')].find((b) => b.textContent.indexOf('Mira') >= 0);
+      if (bVirtMira) bVirtMira.click();
+      const vPin = vfDvListe(tilesC, false, '');
+      if (vPin.length !== 1 || vPin[0].fahrer !== 'Mira') fe.push('Virtuelles Anpinnen greift nicht: ' + vPin.map((x) => x.fahrer).join(','));
+      dvAuswahlSchliessen();
+      mass.push('Lukas ~' + dvZeitText(pLukas.ms) + ', Mira ~' + dvZeitText(pMira.ms) + ', Selbst-Abw ' + (abwSelbst * 100).toFixed(1) + '%');
+    });
+    f.push(...fKi);
+    try { if (roh === null) localStorage.removeItem(DV_STORE); else localStorage.setItem(DV_STORE, roh); } catch (e) { /* egal */ }
+    if (merkVfDv === null) localStorage.removeItem(VF_DV_STORE); else localStorage.setItem(VF_DV_STORE, merkVfDv);
+    if (merkVfWahl === null) localStorage.removeItem(VF_DV_WAHL_STORE); else localStorage.setItem(VF_DV_WAHL_STORE, merkVfWahl);
+    currentTrackTiles = merkTiles;
+    dvDaten = null;
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
