@@ -54462,7 +54462,7 @@
       f.push('Ferrari lenkt nicht agiler ein als BMW: ' + eFer.state.yawRate.toFixed(3) + ' vs ' + eBmw.state.yawRate.toFixed(3));
     }
 
-    // 4. Exakte 1:50 Ackermann-Kurvenkruemmung (Haarnadel eng, Schnellkurve flach, ABS=0 blockiert)
+    // 4. Kalibrierte 1:50 CH-Kurvenkruemmung (Haarnadel eng, Schnellkurve flach, ABS=0 blockiert)
     const eLenk = bauEcht('porsche911');
     eLenk.state.driveMode = 'forward';
     eLenk.state.speedKmh = 40 / TACHO_SCALE;
@@ -54471,7 +54471,7 @@
     eLenk.state.speedKmh = 200 / TACHO_SCALE;
     let sHigh = 0;
     for (let i = 0; i < 12; i++) sHigh = eLenk.update({ throttle: 0.5, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-    if (!(sLow > 0.25 && sLow <= 1 && sHigh > 0.004 && sHigh < sLow * 0.20)) {
+    if (!(sLow >= 0.85 && sLow <= 1 && sHigh >= 0.25 && sHigh < sLow * 0.45)) {
       f.push('Lenk-Kruemmung unplausibel: low=' + sLow.toFixed(3) + ' high=' + sHigh.toFixed(3));
     }
     // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf ~0
@@ -54617,7 +54617,7 @@
         e.state.driveMode = 'forward';
         return e;
       };
-      // Selbststeuern ('aus'): v2.1.38 exakte 1:50 Ackermann-Kurvenkruemmung (45 Grad Volleinschlag)
+      // Selbststeuern ('aus'): v2.1.41 kalibrierte 1:50 CH-Kurvenkruemmung (25 Grad CH-Volleinschlag + Firmware-Invers)
       fahrhilfeModus = 'aus';
       const eAus = bau();
       eAus.state.speedKmh = 45 / TACHO_SCALE;
@@ -54626,9 +54626,9 @@
       let s75 = 0; for (let i = 0; i < 10; i++) s75 = eAus.update({ throttle: 0.30, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
       eAus.state.speedKmh = 200 / TACHO_SCALE;
       let s200 = 0; for (let i = 0; i < 10; i++) s200 = eAus.update({ throttle: 0.50, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      if (!(s45 >= 0.20 && s45 <= 0.55)) f.push('Porsche aus 45 km/h Ackermann ausser Bereich: ' + s45.toFixed(3));
-      if (!(s75 >= 0.08 && s75 < s45)) f.push('Porsche aus 75 km/h Ackermann ausser Bereich: ' + s75.toFixed(3));
-      if (!(s200 > 0.01 && s200 < s75 * 0.35)) f.push('Porsche 200 km/h Ackermann ausser Bereich: ' + s200.toFixed(3));
+      if (!(s45 >= 0.85 && s45 <= 1.0)) f.push('Porsche aus 45 km/h CH-Lenkung ausser Bereich: ' + s45.toFixed(3));
+      if (!(s75 >= 0.50 && s75 < s45)) f.push('Porsche aus 75 km/h CH-Lenkung ausser Bereich: ' + s75.toFixed(3));
+      if (!(s200 >= 0.25 && s200 < s75 * 0.65)) f.push('Porsche 200 km/h CH-Lenkung ausser Bereich: ' + s200.toFixed(3));
       // Querlage ('quer'): voller Ausschlag +/-1.0 fuer Haarnadel-Scheitel & Boxeneinfahrt
       fahrhilfeModus = 'quer';
       const eQuer = bau();
@@ -55370,8 +55370,8 @@
       };
       const eGt = bauLc('porsche911');
       const s45 = miss(eGt, 45), s100 = miss(eGt, 100), s150 = miss(eGt, 150), s200 = miss(eGt, 200);
-      if (!(s45 >= 0.20 && s100 >= 0.04 && s150 >= 0.015 && s200 >= 0.004 && s200 < s45 * 0.20)) {
-        f.push('Echt-LC 1:50 Ackermann unplausibel: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/'));
+      if (!(s45 >= 0.80 && s100 >= 0.45 && s150 >= 0.32 && s200 >= 0.25 && s200 < s45 * 0.45)) {
+        f.push('Echt-LC 1:50 CH-Lenkung unplausibel: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/'));
       }
       if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
         f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('>'));

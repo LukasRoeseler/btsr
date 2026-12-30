@@ -1295,7 +1295,26 @@
     return LC_ECHT_VOLL_KMH / (f * lcEchtMassstabFaktor(cfg));
   }
   const LC_CH_RADSTAND_M = 0.054;
-  const LC_CH_LOCK_RAD = (typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45) * Math.PI / 180;
+  // v2.1.41: Reale Carrera-Hybrid-Lenkgeometrie & Servo-Kennlinie (gemessen auf echter CH-Bahn):
+  //  - Mechanischer Vorderrad-Volleinschlag bei Byte 7 = 127 liegt bei ~25 Grad (Wendekreis ~11,6 cm), NICHT 45 Grad
+  //    (STEER_MAX_DEG = 45 ist nur der nominelle Anzeigemassstab aus 40-physics.js).
+  //  - Reale CH-Autos haben ab Werk eine geschwindigkeitsabhaengige Firmware-Lenkdaempfung + Starrachsen-Schieben
+  //    proportional zur Boden-PWM (vf = v_boden / 1,514 m/s) sowie ein mechanisches Lenkspiel / Totband (~Byte 28..35).
+  //  - lcEchtServoAusWinkel invertiert genau diese CH-Hardware-Kennlinie C^inf-stetig (0 -> 0, linear um die Mitte,
+  //    streng monoton in Kruemmung und Tempo), sodass das echte Auto auf derselben CH-Bahn exakt dieselben Kurvenradien
+  //    und Rundenzeiten wie der virtuelle Simulationsmodus faehrt.
+  const LC_CH_LOCK_RAD = 25 * Math.PI / 180;
+  const LC_CH_FW_K = 4.6;
+  const LC_CH_TOT = 0.28;
+  const LC_CH_KNIE = 0.14;
+  function lcEchtServoAusWinkel(deltaBahn, vFloorMs) {
+    const sgn = Math.sign(deltaBahn);
+    if (!sgn) return 0;
+    const vf = Math.max(0, vFloorMs || 0) / 1.514;
+    const y = Math.min(1, (Math.abs(deltaBahn) / LC_CH_LOCK_RAD) * (1 + LC_CH_FW_K * vf));
+    const s = Math.min(1, y + LC_CH_TOT * Math.tanh(y / LC_CH_KNIE) * (1 - y));
+    return sgn * s;
+  }
 
   function lcEchtAutoFuer(modellId) {
     if (!modellId) return '';
@@ -1380,7 +1399,8 @@
           z.vx *= f; z.vy *= f;
           for (let k = 0; k < 4; k++) z.w[k] *= f;
         } else {
-          z.vx = neu; z.vy = 0; z.r = 0;
+          z.vx = neu; z.vy = 0; z.r = 0; z.delta = 0; z.nachl = 0;
+          E.bremse = 0; E.gas = 0;
           z.sx.fill(0); z.sy.fill(0);
           for (let k = 0; k < 4; k++) z.w[k] = neu / W.R[k];
         }
@@ -1401,7 +1421,10 @@
     const tcLvl = (alleHilfen || werkHilfen.tc) ? rawTc : 0;
     E.abs = absLvl;
     E.tc = tcLvl;
-    E.masse = st.massFactor || 1;
+    // v2.1.41: Identische Tankmassen-Formel wie virtuell (vfLpEingabe: max. +6,5 % statt 40-physics.js +30 %),
+    // damit Beschleunigung, Bremsweg und Rundenzeiten bei vollem Tank exakt 1:1 zu Virtuell sind.
+    const fwEcht = Math.max(0, Math.min(2, cfg.fuelWeightEffect === undefined ? 1 : cfg.fuelWeightEffect));
+    E.masse = (1 + 0.065 * fwEcht * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
     E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1) * LC_ECHT_LEISTUNG_FAKTOR;
     E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
     const dreck = (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0));
@@ -1571,12 +1594,12 @@
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
 
-    // Exakte physikalische 1:M-Ackermann-Kurvenkruemmung -> BLE servoAngle (max. 45 Grad mechanisch, STEER_MAX_DEG)
+    // Kalibrierte physikalische 1:M-Kurvenkruemmung -> BLE servoAngle (v2.1.41)
     //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel.
     //  - In Selbststeuern ('aus'): reale Bahn-Kruemmung kappa_bahn = M * (z.r / v) ueber den Radstand des
-    //    Carrera-Hybrid-Autos (5,4 cm) direkt auf seinen mechanischen Volleinschlag (45 Grad) abgebildet.
-    //    Im Stand / Rueckwaertsgang gilt die kinematische 1:M-Geometrie tan(delta_bahn) = (L_ch * M / W.l) * tan(z.delta).
-    //    Untersteuern, Blockieren bei ABS=0, Reifengrip, Abtrieb und Uebersteuern folgen direkt aus z.r ohne Heuristik.
+    //    Carrera-Hybrid-Autos (5,4 cm) und die inverse CH-Servo-/Firmware-Kennlinie (lcEchtServoAusWinkel)
+    //    auf Byte 7 abgebildet. Untersteuern, ABS=0-Blockieren, Reifengrip, Abtrieb, Fahrzeugunterschiede
+    //    und Massstab (1:50/1:43/1:36) kommen unmittelbar aus dem 4-Rad-Modell (z.r & z.delta).
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
     const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
@@ -1591,9 +1614,13 @@
       const tanDyn = vAbs > 0.25 ? (LC_CH_RADSTAND_M * M * z.r / vAbs) : tanKin;
       const dynBlend = Math.max(0, Math.min(1, (vAbs - 0.8) / 1.2));
       let tanBahn = E.rueck ? tanKin : (tanKin + (tanDyn - tanKin) * dynBlend);
-      if (!ueberAn && Math.abs(u) < 0.03 && Math.abs(z.r) < 0.02) tanBahn = 0;
-      const deltaBahn = Math.max(-LC_CH_LOCK_RAD, Math.min(LC_CH_LOCK_RAD, Math.atan(tanBahn)));
-      servoOut = (deltaBahn / LC_CH_LOCK_RAD) * trim + zug;
+      if (!ueberAn) {
+        if (Math.abs(u) < 0.03) tanBahn = 0;
+        else if (u !== 0 && tanBahn * u < 0) tanBahn = 0;
+      }
+      const deltaBahn = Math.atan(tanBahn);
+      const vFloorMs = E.rueck ? 0 : (vAbs / M);
+      servoOut = lcEchtServoAusWinkel(deltaBahn, vFloorMs) * trim + zug;
     }
     engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));

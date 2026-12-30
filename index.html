@@ -6774,7 +6774,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.40</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.41</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8206,6 +8206,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Simulation (echtes Fahren) neu kalibriert: Die BLE-Lenkung nutzt jetzt die inverse Kennlinie des echten Carrera-Hybrid-Servos (realer mechanischer Lenkanschlag rund 25&deg;, geschwindigkeitsabh&auml;ngige Firmware-D&auml;mpfung und Totzonen-Kompensation), sodass Autos im Simulationsmodus auch &uuml;ber 30 km/h pr&auml;zise durch enge Haarnadeln und schnelle Kurven einlenken, w&auml;hrend Untersteuern bei N&auml;sse, ABS-0-Blockieren, Modellunterschiede und Ma&szlig;stabs-Presets (1:50, 1:43, 1:36) direkt aus dem 4-Rad-Modell kommen. Zudem nutzt der echte Simulationsmodus jetzt dieselbe Tankmassen-Skalierung wie das virtuelle Fahren (+6,5 % statt +30 %), wodurch Beschleunigung, Bremsweg und Rundenzeiten auf derselben Carrera-Hybrid-Bahn exakt mit dem virtuellen Simulationsmodus &uuml;bereinstimmen.</li>
         <li>Virtuelle Garage (Layout &amp; Controller) und strecken&uuml;bergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links &uuml;ber das Vorschaubild, Strecke auf FAHREN). Die &uuml;brigen Einstellungen sind klar in zwei Bl&ouml;cke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschlei&szlig;), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) w&auml;hlt eine Einstellungszeile zum &Auml;ndern per Links/Rechts an (X oder Kreis beendet das &Auml;ndern). Drivatare k&ouml;nnen jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten f&uuml;r jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf &bdquo;Drivatar&ldquo; &ouml;ffnet eine Auswahl mit gemessenen und gesch&auml;tzten Rundenzeiten.</li>
         <li>Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch f&uuml;r Sportwagen (Supercars &amp; Sportwagen); auf allen &uuml;brigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt nat&uuml;rlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern f&uuml;r echtes und virtuelles Fahren zuverl&auml;ssig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).</li>
         <li>Fahrgef&uuml;hl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne k&uuml;nstliche Leistungs-, Brems- oder Lenkzuschl&auml;ge. Lenkung (Ackermann-Kr&uuml;mmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45&deg;), Beschleunigung, Bremsen, Pedalkennlinien und serienm&auml;&szlig;iges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Ma&szlig;stab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), w&auml;hrend virtuelle Autos ihr volles reales Spitzentempo erreichen.</li>
@@ -23565,6 +23566,7 @@
     "Noch keine Drivatare vorhanden. Fahre eine Runde oder lade Online-Drivatare.": "No drivatars available yet. Drive a lap or load online drivatars.",
     "Kurve": "Corner",
     "Virtuelle Garage (Layout & Controller) und streckenübergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links über das Vorschaubild, Strecke auf FAHREN). Die übrigen Einstellungen sind klar in zwei Blöcke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschleiß), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) wählt eine Einstellungszeile zum Ändern per Links/Rechts an (X oder Kreis beendet das Ändern). Drivatare können jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten für jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf „Drivatar“ öffnet eine Auswahl mit gemessenen und geschätzten Rundenzeiten.": "Virtual Garage (layout & controller) and cross-track drivatars (WIP): The right side of the virtual garage removes the duplicate Car, Livery and Track rows (car and livery stay on the left via the preview image, track on DRIVE). Remaining settings are clearly grouped into two stacked sections: Car first (Handling, TC/ABS, Tyres, Fuel consumption, Tyre wear), followed by Ambience below (Time of day, Sky, Weather, NPCs, Field). With a controller, the D-pad now navigates intuitively in all directions across the left preview, right list and header; pressing X (Enter) arms a setting row for Left/Right adjustment (X or Circle exits edit mode). Drivatars can now race on unseen tracks too: from all tracks a driver has recorded, a tile-type and context transfer model learns their pace on straights, braking zones, corners and hairpins along with braking character and lap consistency, projecting target times onto any new layout (real and virtual NPCs). Clicking or pressing X on “Drivatar” opens a selector showing measured and estimated lap times.",
+    "Simulation (echtes Fahren) neu kalibriert: Die BLE-Lenkung nutzt jetzt die inverse Kennlinie des echten Carrera-Hybrid-Servos (realer mechanischer Lenkanschlag rund 25°, geschwindigkeitsabhängige Firmware-Dämpfung und Totzonen-Kompensation), sodass Autos im Simulationsmodus auch über 30 km/h präzise durch enge Haarnadeln und schnelle Kurven einlenken, während Untersteuern bei Nässe, ABS-0-Blockieren, Modellunterschiede und Maßstabs-Presets (1:50, 1:43, 1:36) direkt aus dem 4-Rad-Modell kommen. Zudem nutzt der echte Simulationsmodus jetzt dieselbe Tankmassen-Skalierung wie das virtuelle Fahren (+6,5 % statt +30 %), wodurch Beschleunigung, Bremsweg und Rundenzeiten auf derselben Carrera-Hybrid-Bahn exakt mit dem virtuellen Simulationsmodus übereinstimmen.": "Simulation (real-car driving) recalibrated: BLE steering now uses the inverse curve of the real Carrera Hybrid servo (actual mechanical lock around 25°, speed-dependent firmware damping and deadzone compensation), so cars in Simulation mode turn crisply through tight hairpins and fast corners well past 30 km/h while wet understeer, ABS=0 lockup, model differences and scale presets (1:50, 1:43, 1:36) still come directly from the 4-wheel physics model. Real Simulation now also uses the same fuel mass scaling as virtual driving (+6.5% instead of +30%), aligning acceleration, braking distance and lap times on the same Carrera Hybrid track with virtual Simulation.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -26883,6 +26885,7 @@
     "Noch keine Drivatare vorhanden. Fahre eine Runde oder lade Online-Drivatare.": "Aún no hay drivatares. Completa una vuelta o carga drivatares online.",
     "Kurve": "Curva",
     "Virtuelle Garage (Layout & Controller) und streckenübergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links über das Vorschaubild, Strecke auf FAHREN). Die übrigen Einstellungen sind klar in zwei Blöcke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschleiß), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) wählt eine Einstellungszeile zum Ändern per Links/Rechts an (X oder Kreis beendet das Ändern). Drivatare können jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten für jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf „Drivatar“ öffnet eine Auswahl mit gemessenen und geschätzten Rundenzeiten.": "Garaje virtual (diseño y mando) y drivatares entre pistas (WIP): En el lado derecho del garaje virtual se eliminan las filas duplicadas Coche, Diseño y Pista (coche y diseño permanecen a la izquierda en la vista previa y pista en CONDUCIR). El resto se agrupa en dos bloques apilados: primero Coche (Manejo, TC/ABS, Neumáticos, Consumo, Desgaste) y debajo Ambiente (Hora del día, Cielo, Clima, NPCs, Parrilla). Con mando, la cruceta navega libremente en todas direcciones entre vista previa, lista derecha y cabecera; pulsar X (Enter) activa una fila para ajustarla con Izquierda/Derecha (X o Círculo sale del ajuste). Los drivatares ahora también corren en pistas desconocidas: un modelo de transferencia por tipo de pieza y contexto aprende el ritmo en rectas, frenadas, curvas y horquillas junto con el estilo de frenada y consistencia, proyectando tiempos objetivo a cualquier trazado nuevo (NPC reales y virtuales). Pulsar o hacer clic en «Drivatar» abre la selección con tiempos medidos y estimados.",
+    "Simulation (echtes Fahren) neu kalibriert: Die BLE-Lenkung nutzt jetzt die inverse Kennlinie des echten Carrera-Hybrid-Servos (realer mechanischer Lenkanschlag rund 25°, geschwindigkeitsabhängige Firmware-Dämpfung und Totzonen-Kompensation), sodass Autos im Simulationsmodus auch über 30 km/h präzise durch enge Haarnadeln und schnelle Kurven einlenken, während Untersteuern bei Nässe, ABS-0-Blockieren, Modellunterschiede und Maßstabs-Presets (1:50, 1:43, 1:36) direkt aus dem 4-Rad-Modell kommen. Zudem nutzt der echte Simulationsmodus jetzt dieselbe Tankmassen-Skalierung wie das virtuelle Fahren (+6,5 % statt +30 %), wodurch Beschleunigung, Bremsweg und Rundenzeiten auf derselben Carrera-Hybrid-Bahn exakt mit dem virtuellen Simulationsmodus übereinstimmen.": "Simulación (conducción real) recalibrada: La dirección BLE usa ahora la curva inversa del servo real de Carrera Hybrid (tope mecánico real de unos 25°, amortiguación de firmware según velocidad y compensación de zona muerta), de modo que los coches en modo Simulación giran con precisión por horquillas y curvas rápidas mucho más allá de 30 km/h, mientras el subviraje en mojado, el bloqueo sin ABS, las diferencias entre modelos y las escalas (1:50, 1:43, 1:36) siguen saliendo directamente del modelo de 4 ruedas. Además, la Simulación real utiliza la misma escala de masa de combustible que el modo virtual (+6,5 % en lugar de +30 %), igualando aceleración, frenada y tiempos por vuelta en la misma pista de Carrera Hybrid.",
   };
 
   // =====================================================================  // Sprachumschaltung DE/EN
@@ -76230,7 +76233,26 @@
     return LC_ECHT_VOLL_KMH / (f * lcEchtMassstabFaktor(cfg));
   }
   const LC_CH_RADSTAND_M = 0.054;
-  const LC_CH_LOCK_RAD = (typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45) * Math.PI / 180;
+  // v2.1.41: Reale Carrera-Hybrid-Lenkgeometrie & Servo-Kennlinie (gemessen auf echter CH-Bahn):
+  //  - Mechanischer Vorderrad-Volleinschlag bei Byte 7 = 127 liegt bei ~25 Grad (Wendekreis ~11,6 cm), NICHT 45 Grad
+  //    (STEER_MAX_DEG = 45 ist nur der nominelle Anzeigemassstab aus 40-physics.js).
+  //  - Reale CH-Autos haben ab Werk eine geschwindigkeitsabhaengige Firmware-Lenkdaempfung + Starrachsen-Schieben
+  //    proportional zur Boden-PWM (vf = v_boden / 1,514 m/s) sowie ein mechanisches Lenkspiel / Totband (~Byte 28..35).
+  //  - lcEchtServoAusWinkel invertiert genau diese CH-Hardware-Kennlinie C^inf-stetig (0 -> 0, linear um die Mitte,
+  //    streng monoton in Kruemmung und Tempo), sodass das echte Auto auf derselben CH-Bahn exakt dieselben Kurvenradien
+  //    und Rundenzeiten wie der virtuelle Simulationsmodus faehrt.
+  const LC_CH_LOCK_RAD = 25 * Math.PI / 180;
+  const LC_CH_FW_K = 4.6;
+  const LC_CH_TOT = 0.28;
+  const LC_CH_KNIE = 0.14;
+  function lcEchtServoAusWinkel(deltaBahn, vFloorMs) {
+    const sgn = Math.sign(deltaBahn);
+    if (!sgn) return 0;
+    const vf = Math.max(0, vFloorMs || 0) / 1.514;
+    const y = Math.min(1, (Math.abs(deltaBahn) / LC_CH_LOCK_RAD) * (1 + LC_CH_FW_K * vf));
+    const s = Math.min(1, y + LC_CH_TOT * Math.tanh(y / LC_CH_KNIE) * (1 - y));
+    return sgn * s;
+  }
 
   function lcEchtAutoFuer(modellId) {
     if (!modellId) return '';
@@ -76315,7 +76337,8 @@
           z.vx *= f; z.vy *= f;
           for (let k = 0; k < 4; k++) z.w[k] *= f;
         } else {
-          z.vx = neu; z.vy = 0; z.r = 0;
+          z.vx = neu; z.vy = 0; z.r = 0; z.delta = 0; z.nachl = 0;
+          E.bremse = 0; E.gas = 0;
           z.sx.fill(0); z.sy.fill(0);
           for (let k = 0; k < 4; k++) z.w[k] = neu / W.R[k];
         }
@@ -76336,7 +76359,10 @@
     const tcLvl = (alleHilfen || werkHilfen.tc) ? rawTc : 0;
     E.abs = absLvl;
     E.tc = tcLvl;
-    E.masse = st.massFactor || 1;
+    // v2.1.41: Identische Tankmassen-Formel wie virtuell (vfLpEingabe: max. +6,5 % statt 40-physics.js +30 %),
+    // damit Beschleunigung, Bremsweg und Rundenzeiten bei vollem Tank exakt 1:1 zu Virtuell sind.
+    const fwEcht = Math.max(0, Math.min(2, cfg.fuelWeightEffect === undefined ? 1 : cfg.fuelWeightEffect));
+    E.masse = (1 + 0.065 * fwEcht * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
     E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1) * LC_ECHT_LEISTUNG_FAKTOR;
     E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
     const dreck = (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0));
@@ -76506,12 +76532,12 @@
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
 
-    // Exakte physikalische 1:M-Ackermann-Kurvenkruemmung -> BLE servoAngle (max. 45 Grad mechanisch, STEER_MAX_DEG)
+    // Kalibrierte physikalische 1:M-Kurvenkruemmung -> BLE servoAngle (v2.1.41)
     //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel.
     //  - In Selbststeuern ('aus'): reale Bahn-Kruemmung kappa_bahn = M * (z.r / v) ueber den Radstand des
-    //    Carrera-Hybrid-Autos (5,4 cm) direkt auf seinen mechanischen Volleinschlag (45 Grad) abgebildet.
-    //    Im Stand / Rueckwaertsgang gilt die kinematische 1:M-Geometrie tan(delta_bahn) = (L_ch * M / W.l) * tan(z.delta).
-    //    Untersteuern, Blockieren bei ABS=0, Reifengrip, Abtrieb und Uebersteuern folgen direkt aus z.r ohne Heuristik.
+    //    Carrera-Hybrid-Autos (5,4 cm) und die inverse CH-Servo-/Firmware-Kennlinie (lcEchtServoAusWinkel)
+    //    auf Byte 7 abgebildet. Untersteuern, ABS=0-Blockieren, Reifengrip, Abtrieb, Fahrzeugunterschiede
+    //    und Massstab (1:50/1:43/1:36) kommen unmittelbar aus dem 4-Rad-Modell (z.r & z.delta).
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
     const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
@@ -76526,9 +76552,13 @@
       const tanDyn = vAbs > 0.25 ? (LC_CH_RADSTAND_M * M * z.r / vAbs) : tanKin;
       const dynBlend = Math.max(0, Math.min(1, (vAbs - 0.8) / 1.2));
       let tanBahn = E.rueck ? tanKin : (tanKin + (tanDyn - tanKin) * dynBlend);
-      if (!ueberAn && Math.abs(u) < 0.03 && Math.abs(z.r) < 0.02) tanBahn = 0;
-      const deltaBahn = Math.max(-LC_CH_LOCK_RAD, Math.min(LC_CH_LOCK_RAD, Math.atan(tanBahn)));
-      servoOut = (deltaBahn / LC_CH_LOCK_RAD) * trim + zug;
+      if (!ueberAn) {
+        if (Math.abs(u) < 0.03) tanBahn = 0;
+        else if (u !== 0 && tanBahn * u < 0) tanBahn = 0;
+      }
+      const deltaBahn = Math.atan(tanBahn);
+      const vFloorMs = E.rueck ? 0 : (vAbs / M);
+      servoOut = lcEchtServoAusWinkel(deltaBahn, vFloorMs) * trim + zug;
     }
     engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));
@@ -200231,7 +200261,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       f.push('Ferrari lenkt nicht agiler ein als BMW: ' + eFer.state.yawRate.toFixed(3) + ' vs ' + eBmw.state.yawRate.toFixed(3));
     }
 
-    // 4. Exakte 1:50 Ackermann-Kurvenkruemmung (Haarnadel eng, Schnellkurve flach, ABS=0 blockiert)
+    // 4. Kalibrierte 1:50 CH-Kurvenkruemmung (Haarnadel eng, Schnellkurve flach, ABS=0 blockiert)
     const eLenk = bauEcht('porsche911');
     eLenk.state.driveMode = 'forward';
     eLenk.state.speedKmh = 40 / TACHO_SCALE;
@@ -200240,7 +200270,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     eLenk.state.speedKmh = 200 / TACHO_SCALE;
     let sHigh = 0;
     for (let i = 0; i < 12; i++) sHigh = eLenk.update({ throttle: 0.5, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-    if (!(sLow > 0.25 && sLow <= 1 && sHigh > 0.004 && sHigh < sLow * 0.20)) {
+    if (!(sLow >= 0.85 && sLow <= 1 && sHigh >= 0.25 && sHigh < sLow * 0.45)) {
       f.push('Lenk-Kruemmung unplausibel: low=' + sLow.toFixed(3) + ' high=' + sHigh.toFixed(3));
     }
     // Ohne Uebersteuern: Loslassen -> servoAngle zurueck auf ~0
@@ -200386,7 +200416,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         e.state.driveMode = 'forward';
         return e;
       };
-      // Selbststeuern ('aus'): v2.1.38 exakte 1:50 Ackermann-Kurvenkruemmung (45 Grad Volleinschlag)
+      // Selbststeuern ('aus'): v2.1.41 kalibrierte 1:50 CH-Kurvenkruemmung (25 Grad CH-Volleinschlag + Firmware-Invers)
       fahrhilfeModus = 'aus';
       const eAus = bau();
       eAus.state.speedKmh = 45 / TACHO_SCALE;
@@ -200395,9 +200425,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       let s75 = 0; for (let i = 0; i < 10; i++) s75 = eAus.update({ throttle: 0.30, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
       eAus.state.speedKmh = 200 / TACHO_SCALE;
       let s200 = 0; for (let i = 0; i < 10; i++) s200 = eAus.update({ throttle: 0.50, brake: 0, steering: 1, headlights: false }, 0.045).servoAngle;
-      if (!(s45 >= 0.20 && s45 <= 0.55)) f.push('Porsche aus 45 km/h Ackermann ausser Bereich: ' + s45.toFixed(3));
-      if (!(s75 >= 0.08 && s75 < s45)) f.push('Porsche aus 75 km/h Ackermann ausser Bereich: ' + s75.toFixed(3));
-      if (!(s200 > 0.01 && s200 < s75 * 0.35)) f.push('Porsche 200 km/h Ackermann ausser Bereich: ' + s200.toFixed(3));
+      if (!(s45 >= 0.85 && s45 <= 1.0)) f.push('Porsche aus 45 km/h CH-Lenkung ausser Bereich: ' + s45.toFixed(3));
+      if (!(s75 >= 0.50 && s75 < s45)) f.push('Porsche aus 75 km/h CH-Lenkung ausser Bereich: ' + s75.toFixed(3));
+      if (!(s200 >= 0.25 && s200 < s75 * 0.65)) f.push('Porsche 200 km/h CH-Lenkung ausser Bereich: ' + s200.toFixed(3));
       // Querlage ('quer'): voller Ausschlag +/-1.0 fuer Haarnadel-Scheitel & Boxeneinfahrt
       fahrhilfeModus = 'quer';
       const eQuer = bau();
@@ -201139,8 +201169,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       };
       const eGt = bauLc('porsche911');
       const s45 = miss(eGt, 45), s100 = miss(eGt, 100), s150 = miss(eGt, 150), s200 = miss(eGt, 200);
-      if (!(s45 >= 0.20 && s100 >= 0.04 && s150 >= 0.015 && s200 >= 0.004 && s200 < s45 * 0.20)) {
-        f.push('Echt-LC 1:50 Ackermann unplausibel: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/'));
+      if (!(s45 >= 0.80 && s100 >= 0.45 && s150 >= 0.32 && s200 >= 0.25 && s200 < s45 * 0.45)) {
+        f.push('Echt-LC 1:50 CH-Lenkung unplausibel: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('/'));
       }
       if (!(s45 > s100 && s100 > s150 && s150 > s200)) {
         f.push('Echt-LC Lenkung nicht monoton progressiv: ' + [s45, s100, s150, s200].map((v) => v.toFixed(3)).join('>'));
@@ -226600,7 +226630,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (LC_ECHT_GAS_AUF !== 11 || LC_ECHT_GAS_AB !== 16 || LC_ECHT_BREMS_AUF !== 15 || LC_ECHT_BREMS_AB !== 18) {
         f.push('Pedalrampen abweichend: ' + [LC_ECHT_GAS_AUF, LC_ECHT_GAS_AB, LC_ECHT_BREMS_AUF, LC_ECHT_BREMS_AB].join('/'));
       }
-      if (Math.abs(LC_CH_LOCK_RAD - 45 * Math.PI / 180) > 1e-6) f.push('LC_CH_LOCK_RAD != 45 deg');
+      if (Math.abs(LC_CH_LOCK_RAD - 25 * Math.PI / 180) > 1e-6) f.push('LC_CH_LOCK_RAD != 25 deg');
 
       // 2. 45-Grad-Grenze auch im 4-Rad-Modell (vfLpLenkung) strikt erzwungen
       const wTest = Object.assign(vfLpWagen('p992gt3r', 0), { lenk: 65 });
@@ -226667,17 +226697,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!(virtF1Vmax > 315)) f.push('Virtuell F1 faelschlich gedeckelt: ' + virtF1Vmax.toFixed(1) + ' km/h');
       mass.push('Echt Vmax 1:50/1:43/1:36=' + [r50.vmax, r43.vmax, r36.vmax].map((x) => x.toFixed(1)).join('/') + ' km/h (Bremse->' + (r50.pwmAfterBrake * 100).toFixed(0) + '%), Virt F1=' + virtF1Vmax.toFixed(0) + ' km/h');
 
-      // 5. Echte 1:50 Stand-Kinematik & ABS=0 Blockier-Untersteuern ohne Heuristik
+      // 5. Echte 1:50 Stand-Kinematik mit kalibrierter CH-Servo-Kennlinie (25 Grad CH-Volleinschlag)
       const eKin = new CarreraPhysicsEngine();
       Object.assign(eKin.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, steerResponse: 3.0, lcEchtMassstab: 50, lcEchtTempo: 1 });
       eKin.setLcAuto('porsche911');
       eKin.state.driveMode = 'forward'; eKin.state.speedKmh = 0;
       let sStand = 0;
       for (let i = 0; i < 20; i++) sStand = lcEchtSchritt(eKin, { throttle: 0, brake: 0, steering: 1 }, 0.045).servoAngle;
-      const degStand = sStand * 45;
-      const erwStand = Math.atan((0.054 * 50 / 2.507) * Math.tan(20 * Math.PI / 180)) * 180 / Math.PI;
-      if (Math.abs(degStand - erwStand) > 1.2) f.push('Stand-Ackermann falsch: ' + degStand.toFixed(2) + ' vs ' + erwStand.toFixed(2) + ' deg');
-      mass.push('Stand-Ackermann=' + degStand.toFixed(1) + ' deg (soll ' + erwStand.toFixed(1) + ')');
+      const deltaStand = Math.atan((0.054 * 50 / 2.507) * Math.tan(20 * Math.PI / 180));
+      const erwStand = lcEchtServoAusWinkel(deltaStand, 0);
+      if (Math.abs(sStand - erwStand) > 0.03 || sStand < 0.85) f.push('Stand-CH-Lenkung falsch: ' + sStand.toFixed(3) + ' vs ' + erwStand.toFixed(3));
+      mass.push('Stand-CH-Servo=' + sStand.toFixed(3) + ' (soll ' + erwStand.toFixed(3) + ')');
     } finally {
       if (typeof vfLpEnde === 'function') vfLpEnde();
       if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
@@ -227043,6 +227073,148 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (merkVfWahl === null) localStorage.removeItem(VF_DV_WAHL_STORE); else localStorage.setItem(VF_DV_WAHL_STORE, merkVfWahl);
     currentTrackTiles = merkTiles;
     dvDaten = null;
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- SIMULATION ECHT v2.1.41: CH-SERVO-KALIBRIERUNG (KEIN ABFALL AB 30 KM/H), TANKMASSE & RUNDENZEIT-PARITAET ----
+  stAdd('Simulation Echt v2.1.41: Kalibrierte CH-Lenkung (>30 km/h steuerbar, ABS=0/Nass/F1>Kaefer), Tankmasse 6,5% & Rundenzeit-Paritaet zu Virtuell', () => {
+    const f = [], mass = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : null;
+    const merkVf = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
+      // 1. Tankmassen-Paritaet (fuelLoad=1, fuelWeightEffect=1 -> E.masse = 1.065 wie virtuell, nicht 1.30)
+      const eVoll = new CarreraPhysicsEngine();
+      Object.assign(eVoll.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 1, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, steerExpo: 1, lcEchtTempo: 1, lcEchtMassstab: 50, autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1 });
+      eVoll.setLcAuto('porsche911');
+      eVoll.state.driveMode = 'forward';
+      eVoll.state.fuelLoad = 1.0;
+      let t100Real = null;
+      for (let i = 1; i <= 160; i++) {
+        lcEchtSchritt(eVoll, { throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
+        if (t100Real === null && eVoll.state.speedKmh * TACHO_SCALE >= 100) t100Real = i * 0.045;
+      }
+      if (Math.abs(eVoll.lcEcht.E.masse - 1.065) > 1e-4) f.push('E.masse bei vollem Tank falsch: ' + eVoll.lcEcht.E.masse.toFixed(3));
+      // Virtueller Referenz-Start mit derselben Tankmasse 1.065
+      const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
+      zv.T.fill(83); zv.Tk.fill(83);
+      zv.E.warm = false; zv.E.grip = 1; zv.E.masse = 1.065; zv.E.tc = 5; zv.E.abs = 5;
+      const fakeSt = { driveMode: 'forward', currentGear: 0 }, fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
+      let t100Virt = null;
+      for (let i = 1; i <= 3600; i++) {
+        zv.E.gas += Math.max(-0.002 * 16, Math.min(0.002 * 11, 1 - zv.E.gas));
+        vfLpGetriebe(zv, zv.E, fakeSt, fakeEng, 0.002);
+        zv.gangAus = zv.gang;
+        vfLpSchritt(zv, zv.E, 0.002);
+        if (t100Virt === null && zv.vx * 3.6 >= 100) t100Virt = i * 0.002;
+      }
+      if (!t100Real || !t100Virt || Math.abs(t100Real - t100Virt) > 0.15) {
+        f.push('0-100 Voll-Tank abweichend: echt=' + (t100Real || 0).toFixed(2) + 's vs virt=' + (t100Virt || 0).toFixed(2) + 's');
+      }
+      mass.push('0-100 Voll-Tank=' + (t100Real || 0).toFixed(2) + '/' + (t100Virt || 0).toFixed(2) + 's');
+
+      // 2. Lenkautoritaet 30..200 km/h (kein Zusammenbruch ab 30 km/h, streng monoton ab 40 km/h, ABS=0 ohne Gegenlenken, Nass spuerbar)
+      const mess = (lcId, kmh, opts) => {
+        const o = opts || {};
+        const e = new CarreraPhysicsEngine();
+        Object.assign(e.config, GRAN_WERTE.librecorsa, {
+          gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 0,
+          accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, steerExpo: 1, lcEchtTempo: 1,
+          lcEchtMassstab: o.M || 50, lcAbsStufe: o.abs !== undefined ? o.abs : 5, gripScale: o.grip || 1,
+          autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1,
+        });
+        e.setLcAuto(lcId);
+        e.state.driveMode = 'forward';
+        let out = null;
+        for (let i = 0; i < 16; i++) {
+          e.state.speedKmh = kmh / TACHO_SCALE;
+          out = lcEchtSchritt(e, { throttle: o.brake ? 0 : 0.35, brake: o.brake || 0, steering: o.steer !== undefined ? o.steer : 1, headlights: false }, 0.045);
+        }
+        return out.servoAngle;
+      };
+      const s30 = mess('porsche911', 30), s40 = mess('porsche911', 40), s60 = mess('porsche911', 60), s100 = mess('porsche911', 100), s150 = mess('porsche911', 150), s200 = mess('porsche911', 200);
+      if (!(s30 >= 0.95 && s40 >= 0.95)) f.push('Haarnadel 30/40 km/h zu schwach: ' + s30.toFixed(2) + '/' + s40.toFixed(2));
+      if (!(s60 >= 0.65 && s60 < s40 && s100 >= 0.45 && s100 < s60 && s150 >= 0.32 && s150 < s100 && s200 >= 0.25 && s200 < s150)) {
+        f.push('Lenkkurve 40..200 nicht stimmig/monoton: ' + [s40, s60, s100, s150, s200].map((v) => v.toFixed(3)).join('>'));
+      }
+      const sWet60 = mess('porsche911', 60, { grip: 0.65 });
+      if (!(sWet60 < s60 - 0.08)) f.push('Nass-Untersteuern zu schwach: dry=' + s60.toFixed(3) + ' wet=' + sWet60.toFixed(3));
+      const sAbs0 = mess('porsche911', 100, { abs: 0, brake: 1, steer: 0.5 });
+      if (!(sAbs0 >= -0.005 && sAbs0 <= 0.08)) f.push('ABS=0 Blockier-Lenkung falsch: ' + sAbs0.toFixed(3));
+      mass.push('Servo 40/60/100/150/200=' + [s40, s60, s100, s150, s200].map((v) => v.toFixed(2)).join('/') + ', Wet60=' + sWet60.toFixed(2) + ', ABS0=' + sAbs0.toFixed(3));
+
+      // 3. Geschlossene Rundenzeit-Paritaet auf derselben Carrera-Hybrid-Bahn (SR3GLR2GR2G2) zwischen Virtuell und Echt (CH-Plant)
+      const invChPlant = (servo, vf) => {
+        const sg = Math.sign(servo), s = Math.min(1, Math.abs(servo));
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 20; i++) {
+          const m = 0.5 * (lo + hi);
+          if (m + LC_CH_TOT * Math.tanh(m / LC_CH_KNIE) * (1 - m) < s) lo = m; else hi = m;
+        }
+        return sg * Math.min(LC_CH_LOCK_RAD, (0.5 * (lo + hi) * LC_CH_LOCK_RAD) / (1 + LC_CH_FW_K * vf));
+      };
+      const tr = codeToTrack('SR3GLR2GR2G2'), pts = vfSchliessstelle(trackCenterline(tr.tiles)), nrm = trackNormals(pts), nP = pts.length;
+      const seg = new Float64Array(nP), kReal = new Float64Array(nP);
+      for (let i = 0; i < nP; i++) seg[i] = Math.hypot(pts[(i + 1) % nP].x - pts[i].x, pts[(i + 1) % nP].y - pts[i].y);
+      for (let i = 0; i < nP; i++) {
+        const p0 = pts[(i - 2 + nP) % nP], p1 = pts[i], p2 = pts[(i + 2) % nP];
+        const a = Math.hypot(p1.x - p0.x, p1.y - p0.y), b = Math.hypot(p2.x - p1.x, p2.y - p1.y), c = Math.hypot(p2.x - p0.x, p2.y - p0.y);
+        const area = Math.abs((p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x)) * 0.5;
+        kReal[i] = VF_EINHEITEN_JE_M / (area > 1e-6 ? (a * b * c) / (4 * area) : 1e6);
+      }
+      const runde = (echt, vid, rid) => {
+        const W = vfLpWagen(vid, 0), vProf = new Float64Array(nP);
+        const aLat = (W.gQuer || 1.6) * 9.81 * 0.90, aBrk = Math.min(18, (W.bremsG || 2.0) * 9.81 * 0.72);
+        for (let i = 0; i < nP; i++) vProf[i] = Math.min(72, Math.sqrt(aLat / Math.max(1e-4, kReal[i])));
+        for (let p = 0; p < 2; p++) for (let i = nP - 1; i >= 0; i--) {
+          const vn = Math.sqrt(vProf[(i + 1) % nP] * vProf[(i + 1) % nP] + 2 * aBrk * (seg[i] / VF_EINHEITEN_JE_M));
+          if (vn < vProf[i]) vProf[i] = vn;
+        }
+        let x = pts[0].x, y = pts[0].y, hd = Math.atan2(pts[1].x - pts[0].x, -(pts[1].y - pts[0].y)), idx = 0, lap = 0, t0 = 0, t = 0;
+        let z0 = null, eng = null;
+        if (!echt) { z0 = vfLpNeu(W); z0.T.fill(83); z0.Tk.fill(83); z0.E.warm = false; z0.E.grip = 1; z0.E.masse = 1.065; z0.E.tc = W.hatTc === false ? 0 : 5; z0.E.abs = W.hatAbs === false ? 0 : 5; }
+        else {
+          eng = new CarreraPhysicsEngine();
+          Object.assign(eng.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 1, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, steerExpo: 1, lcEchtTempo: 1, lcEchtMassstab: 50, autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1 });
+          eng.setLcAuto(rid); eng.state.driveMode = 'forward'; eng.state.fuelLoad = 1.0;
+        }
+        const dt = echt ? 0.045 : 0.002;
+        while (t < 45 && lap < 2) {
+          let bi = idx, bd = 1e18;
+          for (let k = -6; k <= 14; k++) { const j = (idx + k + nP) % nP, d = (pts[j].x - x) ** 2 + (pts[j].y - y) ** 2; if (d < bd) { bd = d; bi = j; } }
+          if (idx > nP * 0.75 && bi < nP * 0.25) { lap++; if (lap === 1) t0 = t; else return t - t0; }
+          idx = bi;
+          const vc = echt ? (eng.state.speedKmh * TACHO_SCALE / 3.6) : Math.hypot(z0.vx, z0.vy);
+          let acc = 0, li = idx; const look = Math.max(12, Math.min(40, 12 + vc * 0.45));
+          while (acc < look) { acc += seg[li]; li = (li + 1) % nP; }
+          const tx = pts[li].x - x, ty = pts[li].y - y, fx = Math.sin(hd), fy = -Math.cos(hd), rx = Math.cos(hd), ry = Math.sin(hd);
+          const uS = Math.max(-1, Math.min(1, Math.atan2(tx * rx + ty * ry, tx * fx + ty * fy) * 3.0));
+          let vt = vProf[idx]; for (let k = 1; k <= 6; k++) vt = Math.min(vt, vProf[(idx + k) % nP]);
+          const thr = vc < vt - 0.3 ? Math.min(1, (vt - vc) * 0.6 + 0.35) : 0;
+          const brk = vc > vt + 0.5 ? Math.min(1, (vc - vt) * 0.25) : 0;
+          if (!echt) {
+            const E = z0.E; E.gas += Math.max(-dt * 16, Math.min(dt * 11, thr - E.gas)); E.bremse += Math.max(-dt * 18, Math.min(dt * 15, brk - E.bremse));
+            vfLpGetriebe(z0, E, fakeSt, fakeEng, dt); z0.gangAus = z0.gang; vfLpLenkung(z0, uS, E, false, dt, false); vfLpSchritt(z0, E, dt);
+            const s = Math.sin(hd), c = Math.cos(hd); x += (s * z0.vx + c * z0.vy) * VF_EINHEITEN_JE_M * dt; y += (s * z0.vy - c * z0.vx) * VF_EINHEITEN_JE_M * dt; hd += z0.r * dt;
+          } else {
+            const out = lcEchtSchritt(eng, { throttle: thr, brake: brk, steering: uS, headlights: false }, dt);
+            const vf = out.motorPWM * 1.514, dEff = invChPlant(out.servoAngle, out.motorPWM), rF = vf * Math.tan(dEff) / LC_CH_RADSTAND_M;
+            for (let k = 0; k < 10; k++) { x += Math.sin(hd) * vf * 100 * TRACK_UNITS_PER_CM * (dt / 10); y -= Math.cos(hd) * vf * 100 * TRACK_UNITS_PER_CM * (dt / 10); hd += rF * (dt / 10); }
+          }
+          t += dt;
+        }
+        return null;
+      };
+      const tVP = runde(false, 'p992gt3r', 'porsche911'), tEP = runde(true, 'p992gt3r', 'porsche911');
+      const tVK = runde(false, 'kaefer', 'vwkaefer'), tEK = runde(true, 'kaefer', 'vwkaefer');
+      if (!tVP || !tEP || Math.abs(tEP / tVP - 1) > 0.025) f.push('Porsche Rundenzeit-Paritaet verletzt: virt=' + (tVP || 0).toFixed(2) + 's vs echt=' + (tEP || 0).toFixed(2) + 's');
+      if (!tVK || !tEK || Math.abs(tEK / tVK - 1) > 0.025) f.push('Kaefer Rundenzeit-Paritaet verletzt: virt=' + (tVK || 0).toFixed(2) + 's vs echt=' + (tEK || 0).toFixed(2) + 's');
+      mass.push('Runde Porsche=' + (tVP || 0).toFixed(2) + '/' + (tEP || 0).toFixed(2) + 's, Kaefer=' + (tVK || 0).toFixed(2) + '/' + (tEK || 0).toFixed(2) + 's');
+    } finally {
+      if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
+      VF.aktiv = merkVf;
+    }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
 

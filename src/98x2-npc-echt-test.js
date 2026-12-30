@@ -361,7 +361,7 @@
       if (LC_ECHT_GAS_AUF !== 11 || LC_ECHT_GAS_AB !== 16 || LC_ECHT_BREMS_AUF !== 15 || LC_ECHT_BREMS_AB !== 18) {
         f.push('Pedalrampen abweichend: ' + [LC_ECHT_GAS_AUF, LC_ECHT_GAS_AB, LC_ECHT_BREMS_AUF, LC_ECHT_BREMS_AB].join('/'));
       }
-      if (Math.abs(LC_CH_LOCK_RAD - 45 * Math.PI / 180) > 1e-6) f.push('LC_CH_LOCK_RAD != 45 deg');
+      if (Math.abs(LC_CH_LOCK_RAD - 25 * Math.PI / 180) > 1e-6) f.push('LC_CH_LOCK_RAD != 25 deg');
 
       // 2. 45-Grad-Grenze auch im 4-Rad-Modell (vfLpLenkung) strikt erzwungen
       const wTest = Object.assign(vfLpWagen('p992gt3r', 0), { lenk: 65 });
@@ -428,17 +428,17 @@
       if (!(virtF1Vmax > 315)) f.push('Virtuell F1 faelschlich gedeckelt: ' + virtF1Vmax.toFixed(1) + ' km/h');
       mass.push('Echt Vmax 1:50/1:43/1:36=' + [r50.vmax, r43.vmax, r36.vmax].map((x) => x.toFixed(1)).join('/') + ' km/h (Bremse->' + (r50.pwmAfterBrake * 100).toFixed(0) + '%), Virt F1=' + virtF1Vmax.toFixed(0) + ' km/h');
 
-      // 5. Echte 1:50 Stand-Kinematik & ABS=0 Blockier-Untersteuern ohne Heuristik
+      // 5. Echte 1:50 Stand-Kinematik mit kalibrierter CH-Servo-Kennlinie (25 Grad CH-Volleinschlag)
       const eKin = new CarreraPhysicsEngine();
       Object.assign(eKin.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, steerResponse: 3.0, lcEchtMassstab: 50, lcEchtTempo: 1 });
       eKin.setLcAuto('porsche911');
       eKin.state.driveMode = 'forward'; eKin.state.speedKmh = 0;
       let sStand = 0;
       for (let i = 0; i < 20; i++) sStand = lcEchtSchritt(eKin, { throttle: 0, brake: 0, steering: 1 }, 0.045).servoAngle;
-      const degStand = sStand * 45;
-      const erwStand = Math.atan((0.054 * 50 / 2.507) * Math.tan(20 * Math.PI / 180)) * 180 / Math.PI;
-      if (Math.abs(degStand - erwStand) > 1.2) f.push('Stand-Ackermann falsch: ' + degStand.toFixed(2) + ' vs ' + erwStand.toFixed(2) + ' deg');
-      mass.push('Stand-Ackermann=' + degStand.toFixed(1) + ' deg (soll ' + erwStand.toFixed(1) + ')');
+      const deltaStand = Math.atan((0.054 * 50 / 2.507) * Math.tan(20 * Math.PI / 180));
+      const erwStand = lcEchtServoAusWinkel(deltaStand, 0);
+      if (Math.abs(sStand - erwStand) > 0.03 || sStand < 0.85) f.push('Stand-CH-Lenkung falsch: ' + sStand.toFixed(3) + ' vs ' + erwStand.toFixed(3));
+      mass.push('Stand-CH-Servo=' + sStand.toFixed(3) + ' (soll ' + erwStand.toFixed(3) + ')');
     } finally {
       if (typeof vfLpEnde === 'function') vfLpEnde();
       if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
@@ -804,5 +804,147 @@
     if (merkVfWahl === null) localStorage.removeItem(VF_DV_WAHL_STORE); else localStorage.setItem(VF_DV_WAHL_STORE, merkVfWahl);
     currentTrackTiles = merkTiles;
     dvDaten = null;
+    return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- SIMULATION ECHT v2.1.41: CH-SERVO-KALIBRIERUNG (KEIN ABFALL AB 30 KM/H), TANKMASSE & RUNDENZEIT-PARITAET ----
+  stAdd('Simulation Echt v2.1.41: Kalibrierte CH-Lenkung (>30 km/h steuerbar, ABS=0/Nass/F1>Kaefer), Tankmasse 6,5% & Rundenzeit-Paritaet zu Virtuell', () => {
+    const f = [], mass = [];
+    const merkFh = typeof fahrhilfeModus !== 'undefined' ? fahrhilfeModus : null;
+    const merkVf = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      if (typeof fahrhilfeModus === 'string') fahrhilfeModus = 'aus';
+      // 1. Tankmassen-Paritaet (fuelLoad=1, fuelWeightEffect=1 -> E.masse = 1.065 wie virtuell, nicht 1.30)
+      const eVoll = new CarreraPhysicsEngine();
+      Object.assign(eVoll.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 1, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, steerExpo: 1, lcEchtTempo: 1, lcEchtMassstab: 50, autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1 });
+      eVoll.setLcAuto('porsche911');
+      eVoll.state.driveMode = 'forward';
+      eVoll.state.fuelLoad = 1.0;
+      let t100Real = null;
+      for (let i = 1; i <= 160; i++) {
+        lcEchtSchritt(eVoll, { throttle: 1, brake: 0, steering: 0, headlights: false }, 0.045);
+        if (t100Real === null && eVoll.state.speedKmh * TACHO_SCALE >= 100) t100Real = i * 0.045;
+      }
+      if (Math.abs(eVoll.lcEcht.E.masse - 1.065) > 1e-4) f.push('E.masse bei vollem Tank falsch: ' + eVoll.lcEcht.E.masse.toFixed(3));
+      // Virtueller Referenz-Start mit derselben Tankmasse 1.065
+      const Wv = vfLpWagen('p992gt3r', 0), zv = vfLpNeu(Wv);
+      zv.T.fill(83); zv.Tk.fill(83);
+      zv.E.warm = false; zv.E.grip = 1; zv.E.masse = 1.065; zv.E.tc = 5; zv.E.abs = 5;
+      const fakeSt = { driveMode: 'forward', currentGear: 0 }, fakeEng = { config: { autoShift: true }, ruck() {}, schaltTon() {} };
+      let t100Virt = null;
+      for (let i = 1; i <= 3600; i++) {
+        zv.E.gas += Math.max(-0.002 * 16, Math.min(0.002 * 11, 1 - zv.E.gas));
+        vfLpGetriebe(zv, zv.E, fakeSt, fakeEng, 0.002);
+        zv.gangAus = zv.gang;
+        vfLpSchritt(zv, zv.E, 0.002);
+        if (t100Virt === null && zv.vx * 3.6 >= 100) t100Virt = i * 0.002;
+      }
+      if (!t100Real || !t100Virt || Math.abs(t100Real - t100Virt) > 0.15) {
+        f.push('0-100 Voll-Tank abweichend: echt=' + (t100Real || 0).toFixed(2) + 's vs virt=' + (t100Virt || 0).toFixed(2) + 's');
+      }
+      mass.push('0-100 Voll-Tank=' + (t100Real || 0).toFixed(2) + '/' + (t100Virt || 0).toFixed(2) + 's');
+
+      // 2. Lenkautoritaet 30..200 km/h (kein Zusammenbruch ab 30 km/h, streng monoton ab 40 km/h, ABS=0 ohne Gegenlenken, Nass spuerbar)
+      const mess = (lcId, kmh, opts) => {
+        const o = opts || {};
+        const e = new CarreraPhysicsEngine();
+        Object.assign(e.config, GRAN_WERTE.librecorsa, {
+          gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 0,
+          accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, steerExpo: 1, lcEchtTempo: 1,
+          lcEchtMassstab: o.M || 50, lcAbsStufe: o.abs !== undefined ? o.abs : 5, gripScale: o.grip || 1,
+          autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1,
+        });
+        e.setLcAuto(lcId);
+        e.state.driveMode = 'forward';
+        let out = null;
+        for (let i = 0; i < 16; i++) {
+          e.state.speedKmh = kmh / TACHO_SCALE;
+          out = lcEchtSchritt(e, { throttle: o.brake ? 0 : 0.35, brake: o.brake || 0, steering: o.steer !== undefined ? o.steer : 1, headlights: false }, 0.045);
+        }
+        return out.servoAngle;
+      };
+      const s30 = mess('porsche911', 30), s40 = mess('porsche911', 40), s60 = mess('porsche911', 60), s100 = mess('porsche911', 100), s150 = mess('porsche911', 150), s200 = mess('porsche911', 200);
+      if (!(s30 >= 0.95 && s40 >= 0.95)) f.push('Haarnadel 30/40 km/h zu schwach: ' + s30.toFixed(2) + '/' + s40.toFixed(2));
+      if (!(s60 >= 0.65 && s60 < s40 && s100 >= 0.45 && s100 < s60 && s150 >= 0.32 && s150 < s100 && s200 >= 0.25 && s200 < s150)) {
+        f.push('Lenkkurve 40..200 nicht stimmig/monoton: ' + [s40, s60, s100, s150, s200].map((v) => v.toFixed(3)).join('>'));
+      }
+      const sWet60 = mess('porsche911', 60, { grip: 0.65 });
+      if (!(sWet60 < s60 - 0.08)) f.push('Nass-Untersteuern zu schwach: dry=' + s60.toFixed(3) + ' wet=' + sWet60.toFixed(3));
+      const sAbs0 = mess('porsche911', 100, { abs: 0, brake: 1, steer: 0.5 });
+      if (!(sAbs0 >= -0.005 && sAbs0 <= 0.08)) f.push('ABS=0 Blockier-Lenkung falsch: ' + sAbs0.toFixed(3));
+      mass.push('Servo 40/60/100/150/200=' + [s40, s60, s100, s150, s200].map((v) => v.toFixed(2)).join('/') + ', Wet60=' + sWet60.toFixed(2) + ', ABS0=' + sAbs0.toFixed(3));
+
+      // 3. Geschlossene Rundenzeit-Paritaet auf derselben Carrera-Hybrid-Bahn (SR3GLR2GR2G2) zwischen Virtuell und Echt (CH-Plant)
+      const invChPlant = (servo, vf) => {
+        const sg = Math.sign(servo), s = Math.min(1, Math.abs(servo));
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 20; i++) {
+          const m = 0.5 * (lo + hi);
+          if (m + LC_CH_TOT * Math.tanh(m / LC_CH_KNIE) * (1 - m) < s) lo = m; else hi = m;
+        }
+        return sg * Math.min(LC_CH_LOCK_RAD, (0.5 * (lo + hi) * LC_CH_LOCK_RAD) / (1 + LC_CH_FW_K * vf));
+      };
+      const tr = codeToTrack('SR3GLR2GR2G2'), pts = vfSchliessstelle(trackCenterline(tr.tiles)), nrm = trackNormals(pts), nP = pts.length;
+      const seg = new Float64Array(nP), kReal = new Float64Array(nP);
+      for (let i = 0; i < nP; i++) seg[i] = Math.hypot(pts[(i + 1) % nP].x - pts[i].x, pts[(i + 1) % nP].y - pts[i].y);
+      for (let i = 0; i < nP; i++) {
+        const p0 = pts[(i - 2 + nP) % nP], p1 = pts[i], p2 = pts[(i + 2) % nP];
+        const a = Math.hypot(p1.x - p0.x, p1.y - p0.y), b = Math.hypot(p2.x - p1.x, p2.y - p1.y), c = Math.hypot(p2.x - p0.x, p2.y - p0.y);
+        const area = Math.abs((p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x)) * 0.5;
+        kReal[i] = VF_EINHEITEN_JE_M / (area > 1e-6 ? (a * b * c) / (4 * area) : 1e6);
+      }
+      const runde = (echt, vid, rid) => {
+        const W = vfLpWagen(vid, 0), vProf = new Float64Array(nP);
+        const aLat = (W.gQuer || 1.6) * 9.81 * 0.90, aBrk = Math.min(18, (W.bremsG || 2.0) * 9.81 * 0.72);
+        for (let i = 0; i < nP; i++) vProf[i] = Math.min(72, Math.sqrt(aLat / Math.max(1e-4, kReal[i])));
+        for (let p = 0; p < 2; p++) for (let i = nP - 1; i >= 0; i--) {
+          const vn = Math.sqrt(vProf[(i + 1) % nP] * vProf[(i + 1) % nP] + 2 * aBrk * (seg[i] / VF_EINHEITEN_JE_M));
+          if (vn < vProf[i]) vProf[i] = vn;
+        }
+        let x = pts[0].x, y = pts[0].y, hd = Math.atan2(pts[1].x - pts[0].x, -(pts[1].y - pts[0].y)), idx = 0, lap = 0, t0 = 0, t = 0;
+        let z0 = null, eng = null;
+        if (!echt) { z0 = vfLpNeu(W); z0.T.fill(83); z0.Tk.fill(83); z0.E.warm = false; z0.E.grip = 1; z0.E.masse = 1.065; z0.E.tc = W.hatTc === false ? 0 : 5; z0.E.abs = W.hatAbs === false ? 0 : 5; }
+        else {
+          eng = new CarreraPhysicsEngine();
+          Object.assign(eng.config, GRAN_WERTE.librecorsa, { gran: true, pacejka: true, tyreBlankets: true, tyreEffect: 0, brakeFadeEffect: 0, fuelWeightEffect: 1, accelerationFactor: 1, brakeDecelBase: 0.72, steerResponse: 3.0, steerExpo: 1, lcEchtTempo: 1, lcEchtMassstab: 50, autoShift: true, topSpeedKmh: 4, speedLimitFactor: 1 });
+          eng.setLcAuto(rid); eng.state.driveMode = 'forward'; eng.state.fuelLoad = 1.0;
+        }
+        const dt = echt ? 0.045 : 0.002;
+        while (t < 45 && lap < 2) {
+          let bi = idx, bd = 1e18;
+          for (let k = -6; k <= 14; k++) { const j = (idx + k + nP) % nP, d = (pts[j].x - x) ** 2 + (pts[j].y - y) ** 2; if (d < bd) { bd = d; bi = j; } }
+          if (idx > nP * 0.75 && bi < nP * 0.25) { lap++; if (lap === 1) t0 = t; else return t - t0; }
+          idx = bi;
+          const vc = echt ? (eng.state.speedKmh * TACHO_SCALE / 3.6) : Math.hypot(z0.vx, z0.vy);
+          let acc = 0, li = idx; const look = Math.max(12, Math.min(40, 12 + vc * 0.45));
+          while (acc < look) { acc += seg[li]; li = (li + 1) % nP; }
+          const tx = pts[li].x - x, ty = pts[li].y - y, fx = Math.sin(hd), fy = -Math.cos(hd), rx = Math.cos(hd), ry = Math.sin(hd);
+          const uS = Math.max(-1, Math.min(1, Math.atan2(tx * rx + ty * ry, tx * fx + ty * fy) * 3.0));
+          let vt = vProf[idx]; for (let k = 1; k <= 6; k++) vt = Math.min(vt, vProf[(idx + k) % nP]);
+          const thr = vc < vt - 0.3 ? Math.min(1, (vt - vc) * 0.6 + 0.35) : 0;
+          const brk = vc > vt + 0.5 ? Math.min(1, (vc - vt) * 0.25) : 0;
+          if (!echt) {
+            const E = z0.E; E.gas += Math.max(-dt * 16, Math.min(dt * 11, thr - E.gas)); E.bremse += Math.max(-dt * 18, Math.min(dt * 15, brk - E.bremse));
+            vfLpGetriebe(z0, E, fakeSt, fakeEng, dt); z0.gangAus = z0.gang; vfLpLenkung(z0, uS, E, false, dt, false); vfLpSchritt(z0, E, dt);
+            const s = Math.sin(hd), c = Math.cos(hd); x += (s * z0.vx + c * z0.vy) * VF_EINHEITEN_JE_M * dt; y += (s * z0.vy - c * z0.vx) * VF_EINHEITEN_JE_M * dt; hd += z0.r * dt;
+          } else {
+            const out = lcEchtSchritt(eng, { throttle: thr, brake: brk, steering: uS, headlights: false }, dt);
+            const vf = out.motorPWM * 1.514, dEff = invChPlant(out.servoAngle, out.motorPWM), rF = vf * Math.tan(dEff) / LC_CH_RADSTAND_M;
+            for (let k = 0; k < 10; k++) { x += Math.sin(hd) * vf * 100 * TRACK_UNITS_PER_CM * (dt / 10); y -= Math.cos(hd) * vf * 100 * TRACK_UNITS_PER_CM * (dt / 10); hd += rF * (dt / 10); }
+          }
+          t += dt;
+        }
+        return null;
+      };
+      const tVP = runde(false, 'p992gt3r', 'porsche911'), tEP = runde(true, 'p992gt3r', 'porsche911');
+      const tVK = runde(false, 'kaefer', 'vwkaefer'), tEK = runde(true, 'kaefer', 'vwkaefer');
+      if (!tVP || !tEP || Math.abs(tEP / tVP - 1) > 0.025) f.push('Porsche Rundenzeit-Paritaet verletzt: virt=' + (tVP || 0).toFixed(2) + 's vs echt=' + (tEP || 0).toFixed(2) + 's');
+      if (!tVK || !tEK || Math.abs(tEK / tVK - 1) > 0.025) f.push('Kaefer Rundenzeit-Paritaet verletzt: virt=' + (tVK || 0).toFixed(2) + 's vs echt=' + (tEK || 0).toFixed(2) + 's');
+      mass.push('Runde Porsche=' + (tVP || 0).toFixed(2) + '/' + (tEP || 0).toFixed(2) + 's, Kaefer=' + (tVK || 0).toFixed(2) + '/' + (tEK || 0).toFixed(2) + 's');
+    } finally {
+      if (merkFh !== null && typeof fahrhilfeModus === 'string') fahrhilfeModus = merkFh;
+      VF.aktiv = merkVf;
+    }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
   });
