@@ -442,6 +442,38 @@
    "anzahl": 0,
    "zeiten": []
   },
+  "wa14-oscherlingen|hotlap|propacejka": {
+   "anzahl": 1,
+   "zeiten": [
+    {
+     "auto": "Ferrari",
+     "fahrer": "AndreasM7",
+     "geraet": "gnm4a1he3zdh9",
+     "runden": 17,
+     "runden_ms": [
+      7707,
+      7034,
+      6832,
+      6452,
+      6378,
+      15545,
+      6617,
+      6362,
+      8368,
+      6356,
+      14390,
+      6966,
+      6018,
+      6309,
+      6245,
+      6795,
+      6031
+     ],
+     "zeit_ms": 6031,
+     "zeitpunkt": "2026-12-31"
+    }
+   ]
+  },
   "wa14-oscherlingen|rennen|arcade": {
    "anzahl": 0,
    "zeiten": []
@@ -1577,5 +1609,5 @@
    "zeiten": []
   }
  },
- "stand": "2026-12-31T11:07:33Z"
+ "stand": "2026-12-31T18:50:56Z"
 }
